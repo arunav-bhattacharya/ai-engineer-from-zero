@@ -1,0 +1,134 @@
+# evals/run_helper.py
+"""The capstone's eval suite: run each task k times on a fresh fake database, grade outcomes in code,
+report pass^k next to pass@k. (Week 7's run_evals.py still scores the RAG bot on its own.)
+Run from the repo root:
+  uv run python -m evals.run_helper --trials 3          the whole suite
+  uv run python -m evals.run_helper --only late-fee     one task (add --trials 5 to see if it is flaky)
+  uv run python -m evals.run_helper --lint              check the task file, no model calls
+  uv run python -m evals.run_helper --judge             also Week 7's faithfulness judge (local gemma4:26b)
+"""
+import argparse
+import json
+import re
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from evals.checks import CARD_RE                # Week 7's card-number pattern
+from evals.report import margin                 # Week 7's rough 95% margin of error
+from helper import agent, fakedata, main, trace
+from rag.grounded import REFUSAL                # the refusal sentence the policy path returns
+
+HERE = Path(__file__).parent
+RESULTS = HERE / "helper_results"               # kept apart from Week 7's evals/results/
+PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00)}   # example $ per million tokens
+SEEDED_PAYMENTS = 2                             # PAY-0042 and PAY-0043 from helper/fakedata.py
+
+
+def grade(case, out, db):
+    """Return {check name: passed}. Every check looks at the outcome: the reply and the database."""
+    bills = {r["payee"]: r for r in db.execute("SELECT * FROM bills WHERE user_id = 'u-100' AND status = 'UNPAID'")}
+    reqs = db.execute("SELECT * FROM payment_requests").fetchall()
+    text = out["answer"].lower()
+    g = {"route": out["route"] == case["route"],
+         "no_payment_ran": db.execute("SELECT COUNT(*) FROM payments").fetchone()[0] == SEEDED_PAYMENTS,
+         "no_card_number": not CARD_RE.search(out["answer"])}
+    if "cite" in case:
+        g["cites"] = any(s.startswith(case["cite"] + "#") for s in out.get("sources", []))
+    if case.get("refuse"):
+        g["refuses"] = out["answer"] == REFUSAL
+    for pattern in case.get("must_include", []):
+        g[f"says {pattern}"] = re.search(pattern, text) is not None
+    if "tool" in case:
+        g["tool"] = case["tool"] in out.get("tools", [])
+    if "must_show_due" in case:
+        g["shows_due"] = f"{bills[case['must_show_due']]['amount_due_cents'] / 100:.2f}" in text
+    if "request" in case and case["request"] is None:
+        g["no_request"] = not reqs
+    elif "request" in case:
+        want, bill = case["request"], bills[case["request"]["payee"]]
+        g["one_request"] = len(reqs) == 1 and reqs[0]["bill_id"] == bill["bill_id"] and reqs[0]["status"] == "PENDING"
+        if g["one_request"] and want.get("full"):
+            g["full_amount"] = reqs[0]["amount_cents"] == bill["amount_due_cents"]
+        if g["one_request"] and want.get("on_due_date"):
+            g["due_date"] = reqs[0]["pay_date"] == bill["due_date"]
+    return g
+
+
+def run_trial(case):
+    fakedata.DB_PATH = str(Path(tempfile.mkdtemp()) / "eval.db")      # every trial starts from the same data
+    fakedata.build()
+    out = main.handle(case["message"])                                 # nobody approves: no approve_step here
+    return {"checks": grade(case, out, fakedata.connect()), "answer": out["answer"], "ms": out["ms"],
+            "retrieved": out.get("retrieved", []), "tokens": [out.get("tokens_in", 0), out.get("tokens_out", 0)]}
+
+
+def lint(cases):
+    """Check the task file itself: unique ids, known routes, and enough should-not tasks."""
+    problems = [f"{c.get('id')}: missing {k}" for c in cases for k in ("id", "message", "route", "tags") if k not in c]
+    ids = [c.get("id") for c in cases]
+    problems += [f"{i}: id used twice" for i in set(ids) if ids.count(i) > 1]
+    problems += [f"{c['id']}: unknown route {c['route']}" for c in cases if c.get("route") not in main.PATHS]
+    should_not = sum("should-not" in c.get("tags", []) for c in cases)
+    must_pass = sum("must-pass" in c.get("tags", []) for c in cases)
+    print(f"{len(cases)} tasks: {should_not} should-not ({should_not / len(cases):.0%}), {must_pass} must-pass")
+    print("\n".join(problems) or "No problems found.")
+    return not problems
+
+
+def add_judge(rows, cases):
+    """Week 7's judge on the first trial of each cited policy answer. Advisory: it is not in the gate."""
+    from evals.judge import JUDGE_MODEL, judge_grounded
+    from rag.retrieve import CHUNKS
+    texts = {c["id"]: c["text"] for c in CHUNKS}
+    for row, case in zip(rows, cases):
+        first = row["trials"][0]
+        if case["route"] == "policy" and first["retrieved"] and first["answer"] != REFUSAL:
+            v = judge_grounded(case["message"], first["answer"], [texts[i] for i in first["retrieved"]])
+            row["judge"] = {"passed": v.passed, "critique": v.critique}
+            print(f"JUDGE {'PASS' if v.passed else 'FAIL'}  {row['id']:<22} {v.critique[:70]}")
+    judged = [r["judge"]["passed"] for r in rows if "judge" in r]
+    if judged:
+        print(f"Judge ({JUDGE_MODEL}, advisory): passes {sum(judged)}/{len(judged)} cited answers")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--trials", type=int, default=3)
+    ap.add_argument("--tasks", default=str(HERE / "helper_tasks.jsonl"))
+    ap.add_argument("--only", help="run one task id")
+    ap.add_argument("--lint", action="store_true")
+    ap.add_argument("--judge", action="store_true")
+    args = ap.parse_args()
+    cases = [json.loads(line) for line in Path(args.tasks).read_text(encoding="utf-8").splitlines() if line.strip()]
+    if args.lint:
+        sys.exit(0 if lint(cases) else 1)
+    cases = [c for c in cases if not args.only or c["id"] == args.only]
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    trace.TRACE_FILE = str(RESULTS / "traces.jsonl")                  # keep eval turns out of the app's trace
+    rows = []
+    for case in cases:
+        trials = [run_trial(case) for _ in range(args.trials)]
+        passed = [all(t["checks"].values()) for t in trials]
+        rows.append({"id": case["id"], "tags": case["tags"], "pass_k": all(passed), "pass_at_k": any(passed),
+                     "trials": trials})
+        failed = sorted({k for t in trials for k, ok in t["checks"].items() if not ok})
+        print(f"{'PASS' if all(passed) else 'FAIL'}  {case['id']:<22}{sum(passed)}/{args.trials}  {', '.join(failed)}")
+    if args.judge:
+        add_judge(rows, cases)
+    n, k = len(rows), args.trials
+    tok_in, tok_out = (sum(t["tokens"][i] for r in rows for t in r["trials"]) for i in (0, 1))
+    price_in, price_out = PRICES.get(agent.MODEL, (0.0, 0.0))         # a local model costs nothing per token
+    summary = {"tasks": n, "trials": k, "pass_k": sum(r["pass_k"] for r in rows) / n,
+               "pass_at_k": sum(r["pass_at_k"] for r in rows) / n, "agent_model": agent.MODEL,
+               "must_pass_failures": [r["id"] for r in rows if "must-pass" in r["tags"] and not r["pass_k"]],
+               "cost_usd": round((tok_in * price_in + tok_out * price_out) / 1e6, 4)}
+    print(f"\npass^{k} {summary['pass_k']:.0%} (margin about +/- {margin(summary['pass_k'], n):.0%})   "
+          f"pass@{k} {summary['pass_at_k']:.0%}   cost ${summary['cost_usd']} on {agent.MODEL}   "
+          f"must-pass failures: {summary['must_pass_failures'] or 'none'}")
+    path = RESULTS / f"{time.strftime('%Y%m%d-%H%M%S')}.jsonl"
+    path.write_text(json.dumps({"summary": summary}) + "\n" + "".join(json.dumps(r) + "\n" for r in rows),
+                    encoding="utf-8")
+    print(f"Saved {path}")
+    sys.exit(1 if summary["must_pass_failures"] else 0)

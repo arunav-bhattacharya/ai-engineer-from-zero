@@ -1,0 +1,23 @@
+# w11/intent_lora.yaml: LoRA settings for the intent labeller (Lesson 5).
+# Train:      uv run mlx_lm.lora -c w11/intent_lora.yaml --train
+# Test loss:  uv run mlx_lm.lora -c w11/intent_lora.yaml --test
+# A flag on the command line wins over the same key here, for example --iters 50.
+model: mlx-community/Qwen3.5-2B-4bit   # a 4-bit base, so this is QLoRA; about 1.7 GB to download
+data: ft_data                     # train.jsonl, valid.jsonl and test.jsonl in chat format
+adapter_path: adapters/intent     # the adapter lands here (about 67 MB at rank 16 on every layer)
+mask_prompt: true                 # loss on the reply (the label) only, not on the system line or message
+fine_tune_type: lora
+num_layers: -1                    # adapt every layer (the default is the last 16)
+lora_parameters:
+  rank: 16
+  scale: 2.0                      # mlx-lm's name for alpha / rank: 32 / 16 = 2.0
+  dropout: 0.05
+learning_rate: 2.0e-4             # about 10x a full fine-tune; fits scale 2.0 (mlx-lm's default pair is 1e-5 with scale 20)
+batch_size: 4
+iters: 100                        # 192 rows / batch 4 = 48 steps per epoch, so about 2 epochs
+steps_per_report: 10              # print the training loss every 10 steps
+steps_per_eval: 25                # print the validation loss every 25 steps
+val_batches: -1                   # use all of valid.jsonl for that loss
+save_every: 50
+max_seq_length: 256               # our rows are short; longer rows would be cut
+seed: 7

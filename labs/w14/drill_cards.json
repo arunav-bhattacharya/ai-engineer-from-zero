@@ -1,0 +1,246 @@
+[
+ {
+  "id": "generate",
+  "from": "Week 2",
+  "q": "How does an LLM write text?",
+  "core": [
+   "It predicts a probability for every possible next token, picks one, adds it, and repeats.",
+   "Sampling settings shape the pick; on hosted models nothing makes it fully repeatable.",
+   "On the current Claude API you steer with effort, not temperature."
+  ],
+  "trap": "Saying 'set temperature to 0 for deterministic output'. Claude's API version 2026-10-21 rejects temperature."
+ },
+ {
+  "id": "tokens",
+  "from": "Week 2",
+  "q": "What is a token, and why does it matter for cost?",
+  "core": [
+   "A token is a piece of a word, from a tokenizer such as BPE.",
+   "About 0.75 English words per token; code and non-English text use more tokens.",
+   "You pay per input and output token; Claude output costs about 5x input."
+  ]
+ },
+ {
+  "id": "context",
+  "from": "Weeks 2 and 4",
+  "q": "Why is the context window limited, and what is context rot?",
+  "core": [
+   "Attention compares every token with every other, so cost grows with the square of length.",
+   "The KV cache grows with length, so memory limits it too.",
+   "Quality drops as input grows, even inside the window: keep the smallest high-signal context."
+  ],
+  "trap": "Saying a 1M-token window means you can paste everything."
+ },
+ {
+  "id": "kvcache",
+  "from": "Weeks 2 and 11",
+  "q": "What is the KV cache? What are prefill and decode?",
+  "core": [
+   "It stores the keys and values of earlier tokens so each new token does not redo them.",
+   "Prefill reads the prompt in one pass and is compute-bound; decode makes one token at a time and is memory-bandwidth-bound.",
+   "Its memory grows with context length times concurrent users; GQA and MQA shrink it."
+  ]
+ },
+ {
+  "id": "embeddings",
+  "from": "Weeks 2 and 5",
+  "q": "What is an embedding? Cosine or dot product?",
+  "core": [
+   "A list of numbers that stands for meaning; close vectors mean similar text.",
+   "On normalized (unit-length) vectors, cosine and dot product give the same ranking.",
+   "Use the same model for questions and documents, and re-embed everything when you change models."
+  ]
+ },
+ {
+  "id": "rag-ft",
+  "from": "Weeks 5 and 11",
+  "q": "RAG, fine-tuning or long context: how do you choose?",
+  "core": [
+   "Under about 200K tokens of knowledge: put it all in a cached prompt.",
+   "Facts that change, or answers that need citations: RAG.",
+   "Fine-tune for behavior, format or a narrow skill, never for changing facts; compare on one eval set."
+  ]
+ },
+ {
+  "id": "retrieval",
+  "from": "Weeks 5 and 6",
+  "q": "How do you improve retrieval quality?",
+  "core": [
+   "Measure first: labeled questions and recall@k.",
+   "Hybrid search: BM25 plus vectors, fused by rank with RRF (k about 60).",
+   "Rerank the top 30 to 50 down to about 5; pick chunk size by measurement."
+  ],
+  "trap": "Using 512-token chunks with no reason. One prep site calls that the lazy default."
+ },
+ {
+  "id": "hallucination",
+  "from": "Weeks 4 and 6",
+  "q": "How do you reduce hallucination in a support bot?",
+  "core": [
+   "Ground answers in retrieved text, with citations checked in code.",
+   "Allow 'I don't know', and refuse when evidence is thin.",
+   "Amounts and dates come from systems of record; measure the error rate and the refusal rate."
+  ]
+ },
+ {
+  "id": "evals",
+  "from": "Week 7",
+  "q": "How do you evaluate an LLM app?",
+  "core": [
+   "Start with error analysis on real traces, and group the failures.",
+   "Code checks first; an LLM judge only for subjective failures, validated against human labels.",
+   "Gate releases in CI and sample production; use pass^k for money flows."
+  ]
+ },
+ {
+  "id": "judge-bias",
+  "from": "Week 7",
+  "q": "What biases does an LLM judge have?",
+  "core": [
+   "Position, length and self-preference.",
+   "Binary pass or fail with a short critique beats a 1 to 10 score.",
+   "Measure agreement with humans (true positive and true negative rates) before trusting it."
+  ]
+ },
+ {
+  "id": "workflow-agent",
+  "from": "Weeks 8 and 9",
+  "q": "Workflow or agent? When multi-agent?",
+  "core": [
+   "A workflow follows code paths you wrote; an agent picks its own next step.",
+   "Use a workflow when you can map the decisions; start simple.",
+   "Multi-agent costs about 15x the tokens of chat; use it for parallel research, not a payment flow."
+  ]
+ },
+ {
+  "id": "agent-parts",
+  "from": "Week 8",
+  "q": "What does an agent need beyond the model?",
+  "core": [
+   "Tools with strict schemas, and a loop with clear stop conditions.",
+   "State, plus budgets for steps, dollars and time.",
+   "Guardrails, approvals for risky actions, and tracing."
+  ]
+ },
+ {
+  "id": "mcp",
+  "from": "Week 9",
+  "q": "What is MCP, and what changed in 2026?",
+  "core": [
+   "A protocol for connecting tools and data to AI apps: hosts, clients and servers over JSON-RPC.",
+   "Servers offer tools, resources and prompts.",
+   "Spec 2026-07-28 is stateless: no initialize handshake, no session id, and a required server/discover."
+  ],
+  "trap": "Describing the old session handshake as current."
+ },
+ {
+  "id": "injection",
+  "from": "Week 10",
+  "q": "What is prompt injection, and how do you defend against it?",
+  "core": [
+   "Untrusted text (a web page, a document, a tool result) that the model follows as instructions.",
+   "No complete defense exists, so design for it: the lethal trifecta and the Rule of Two.",
+   "Least privilege, approvals and limits in code, and tool output treated as untrusted."
+  ]
+ },
+ {
+  "id": "caching",
+  "from": "Weeks 3 and 10",
+  "q": "Prompt caching or semantic caching?",
+  "core": [
+   "Prompt caching reuses an exact processed prefix; the answer is still generated fresh.",
+   "Cache reads cost a small fraction of input (0.05x on Sonnet and Opus 5.5).",
+   "A semantic cache returns an old answer for a similar question; a bad match returns a wrong answer."
+  ]
+ },
+ {
+  "id": "cost-latency",
+  "from": "Weeks 3 and 10",
+  "q": "Costs tripled. What do you check and change?",
+  "core": [
+   "Measure tokens per feature, history growth, cache hit rate and retry storms.",
+   "Route easy traffic to a small model, cache the stable prefix, batch offline work (50% off).",
+   "Cap max_tokens and agent steps; stream to cut the wait the user feels."
+  ]
+ },
+ {
+  "id": "structured",
+  "from": "Week 3",
+  "q": "Why use structured output instead of 'please return JSON'?",
+  "core": [
+   "Schema-constrained output guarantees the shape, so parsing does not fail.",
+   "Still handle refusals and replies cut off by max_tokens.",
+   "Rules such as amount limits are checked in code; strict schemas cannot express them."
+  ]
+ },
+ {
+  "id": "reliable-call",
+  "from": "Week 3",
+  "q": "How do you make an LLM call reliable inside a payment flow?",
+  "core": [
+   "A timeout, and retries in one layer only, with jittered backoff that honors retry-after.",
+   "Retry 429, 529 and 5xx; never retry 400, 401 or a spend-cap error.",
+   "Keep side effects out of the retried unit or use idempotency keys; add a circuit breaker and a fallback."
+  ]
+ },
+ {
+  "id": "durable",
+  "from": "Weeks 9 and 12",
+  "q": "How does an agent survive a crash or a deploy?",
+  "core": [
+   "Each LLM call and tool call is a Temporal Activity with retries and timeouts.",
+   "On restart the workflow replays its history; finished steps are not called again.",
+   "Writes carry a key from the Run ID plus the Activity ID; approvals wait on a Signal with a timeout."
+  ]
+ },
+ {
+  "id": "tracing",
+  "from": "Weeks 10 and 13",
+  "q": "How do you observe an LLM app in production?",
+  "core": [
+   "One trace per request, with spans for each model call and tool call (OTel GenAI names).",
+   "Record tokens, latency and finish reason; capturing prompt text is opt-in and redacted.",
+   "Track cost per successful task, and read traces for error analysis."
+  ]
+ },
+ {
+  "id": "pan",
+  "from": "Week 10",
+  "q": "How do you handle card numbers in an AI feature?",
+  "core": [
+   "Never send a full card number or CVV to the model.",
+   "Detect with a pattern plus the Luhn check, and redact before the prompt and before logs and traces.",
+   "Show only the last 4 digits; use tokens and a detokenize step outside the model."
+  ]
+ },
+ {
+  "id": "lora",
+  "from": "Week 11",
+  "q": "Explain quantization and LoRA in a minute.",
+  "core": [
+   "Quantization stores weights in fewer bits: bf16 is 2 bytes per parameter, 4-bit is about 0.5.",
+   "LoRA freezes the base model and trains small low-rank adapters; QLoRA does this on a 4-bit base.",
+   "Check the quality loss with your own evals."
+  ]
+ },
+ {
+  "id": "open-closed",
+  "from": "Week 11",
+  "q": "Open-weight model or closed API for a payments assistant?",
+  "core": [
+   "Compare quality on your own tasks first.",
+   "Then data handling (retention, zero data retention, where data lives) and the license.",
+   "Then cost and the work of running GPUs yourself, plus the risk of a model being retired."
+  ]
+ },
+ {
+  "id": "context-eng",
+  "from": "Week 4",
+  "q": "Prompt engineering or context engineering?",
+  "core": [
+   "Prompt engineering is the wording of the instructions.",
+   "Context engineering decides everything the model sees each turn: instructions, examples, documents, tools, history.",
+   "Because of context rot, aim for the smallest high-signal set."
+  ]
+ }
+]

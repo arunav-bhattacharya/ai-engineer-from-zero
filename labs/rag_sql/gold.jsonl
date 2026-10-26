@@ -1,0 +1,8 @@
+{"question": "How many accounts have AutoPay turned on?", "gold_sql": "SELECT COUNT(*) FROM v_accounts WHERE autopay_on = 1"}
+{"question": "What is the total amount due on unpaid bills for ACC-1002?", "gold_sql": "SELECT SUM(amount_due_usd) FROM v_bills WHERE account_id = 'ACC-1002' AND status = 'UNPAID'"}
+{"question": "How much has ACC-1001 paid in total?", "gold_sql": "SELECT SUM(amount_usd) FROM v_payments WHERE account_id = 'ACC-1001' AND status = 'POSTED'"}
+{"question": "Which payments failed in October 2026?", "gold_sql": "SELECT payment_id FROM v_payments WHERE status = 'FAILED' AND paid_on BETWEEN '2026-10-01' AND '2026-10-31'"}
+{"question": "Which payee has the largest total of unpaid bills?", "gold_sql": "SELECT payee FROM v_bills WHERE status = 'UNPAID' GROUP BY payee ORDER BY SUM(amount_due_usd) DESC LIMIT 1"}
+{"question": "List the bills due between 2026-10-20 and 2026-10-31.", "gold_sql": "SELECT bill_id FROM v_bills WHERE due_date BETWEEN '2026-10-20' AND '2026-10-31'"}
+{"question": "How many overdue bills does each plan have?", "gold_sql": "SELECT a.plan, COUNT(*) FROM v_bills b JOIN v_accounts a ON a.account_id = b.account_id WHERE b.status = 'OVERDUE' GROUP BY a.plan"}
+{"question": "What was the average posted payment amount by bank transfer?", "gold_sql": "SELECT AVG(amount_usd) FROM v_payments WHERE status = 'POSTED' AND method = 'BANK'"}

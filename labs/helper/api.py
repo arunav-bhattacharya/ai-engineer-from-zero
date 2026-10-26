@@ -1,0 +1,67 @@
+# helper/api.py
+"""The helper over HTTP, for the deployed demo. Fake data only.
+Run from the repo root: HELPER_DEMO_KEY=letmein uv run uvicorn helper.api:app --host 127.0.0.1 --port 8080
+(once first: uv add fastapi uvicorn, if Week 10 did not already add them)
+"""
+import os
+import secrets
+
+from fastapi import FastAPI, Header, HTTPException
+from pydantic import BaseModel, Field
+
+from helper import fakedata, guard, main, payments, trace
+from rag.retrieve import CHUNKS, META                # the Week 6 index the policy path searches
+
+DEMO_USER = os.getenv("HELPER_DEMO_USER", "u-100")   # a real app takes this from login, never from the request
+DEMO_KEY = os.getenv("HELPER_DEMO_KEY", "")          # a shared passcode, so strangers cannot spend your budget
+app = FastAPI(title="Bill-pay helper (fake data)")
+
+
+class Chat(BaseModel):
+    message: str = Field(min_length=1, max_length=guard.MAX_CHARS)   # too long: FastAPI answers 422
+
+
+class Decision(BaseModel):
+    request_id: str = Field(max_length=20)
+    approve: bool
+
+
+def check_key(key):
+    if DEMO_KEY and not secrets.compare_digest(key or "", DEMO_KEY):
+        raise HTTPException(401, "Ask the owner for the demo passcode.")
+
+
+@app.get("/health")
+def health():                       # liveness: the process is up
+    return {"ok": True}
+
+
+@app.get("/ready")
+def ready():                        # readiness: the fake data and the docs index are loaded
+    bills = fakedata.connect().execute("SELECT COUNT(*) FROM bills").fetchone()[0]
+    if not bills or not CHUNKS:
+        raise HTTPException(503, "not ready")
+    return {"ok": True, "bills": bills, "chunks": len(CHUNKS), "index": META["embed_model"]}
+
+
+@app.post("/chat")
+def chat(body: Chat, x_demo_key: str | None = Header(default=None)):
+    check_key(x_demo_key)
+    out = main.handle(body.message, DEMO_USER)
+    approvals = [{"request_id": r["request_id"], "summary": r["summary"]} for r in out.get("requests", [])]
+    return {"answer": out["answer"], "route": out["route"], "sources": out.get("sources", []),
+            "approvals": approvals, "trace_id": out["trace_id"], "ms": out["ms"]}
+
+
+@app.post("/approve")
+def approve(body: Decision, x_demo_key: str | None = Header(default=None)):
+    """A person's tap on Approve or Deny. No model is anywhere in this code path."""
+    check_key(x_demo_key)
+    conn = fakedata.connect()
+    try:
+        status = payments.decide(conn, body.request_id, DEMO_USER, body.approve)
+        done = payments.execute(conn, body.request_id) if status == "APPROVED" else {}
+    except payments.Refused as e:
+        raise HTTPException(409, str(e)) from None
+    trace.write(user_id=DEMO_USER, route="approval", request_id=body.request_id, approved=body.approve)
+    return {"status": status, **done}

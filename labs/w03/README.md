@@ -1,0 +1,24 @@
+# Week 3: Calling models from code
+
+Run everything from the repo root (`~/code/ai-from-zero-labs`). Lesson w03d1 creates `llm.py` at the root; every later week imports it with `from llm import chat, embed`. Start the Ollama app first. Setup (uv, Ollama, Keychain keys, direnv) is in lesson w00s.
+
+| Lesson | Files | Main command |
+|---|---|---|
+| w03d1 Setup and first API call | `llm.py` (repo root), `w03/first_call.py`, `w03/hello_all.py`; try: `temperature_trap.py` | `uv run python w03/hello_all.py` |
+| w03d2 Messages, roles, system prompt | `w03/roles_demo.py`, `w03/system_prompts.py`, `w03/stop_reasons.py` (Claude); tries: `rule_test.py`, `fake_turns.py`, `stop_local.py`, `system_split.py` | `uv run python w03/roles_demo.py` |
+| w03d3 Streaming | `w03/stream_ollama.py`, `w03/stream_claude.py`, `w03/stream_openai.py`, `w03/fake_overload.py`; tries: `ttft_compare.py`, `test_stream.py` | `uv run python w03/stream_ollama.py` |
+| w03d4 Structured JSON output | `w03/payment_schema.py`, `w03/extract_local.py`, `w03/extract_claude.py`, `w03/extract_openai.py`; tries: `json_by_hand.py`, `ollama_format.py`, `schema_check.py`, `business_rules.py` | `uv run python w03/extract_local.py` |
+| w03d5 Errors, retries, rate limits | `w03/retry.py`; tries: `error_zoo.py`, `token_bucket.py`, `two_tries.py`, `stacked_retries.py` | `ANTHROPIC_BASE_URL=http://localhost:9 uv run python w03/retry.py` |
+| w03d6 Cost, latency, caching | `w03/cost.py`, `w03/cache_demo.py` (Claude), `w03/batch_demo.py` (Claude); tries: `count_both.py`, `length_vs_time.py` | `uv run python w03/cost.py` |
+| w03d7 Build: CLI chat app | `w03/chat/` (`providers.py`, `chat_cli.py`); try: `peek.py` | `uv run python w03/chat/chat_cli.py` |
+
+## Notes
+
+- Free first: every script runs on Ollama unless its name or the lesson says Claude or OpenAI. Switch `llm.py` for one run with `LLM_PROVIDER=claude uv run python w03/roles_demo.py`.
+- Set a spend limit in the Claude Console and the OpenAI dashboard before the first paid call. Keys come from the Keychain through direnv; nothing in this folder holds a key.
+- Paid calls are tiny: Claude Haiku 5.5 and `gpt-6-luna` at $0.10 input and $0.50 output per million tokens (example prices, Oct 2026). One call with `max_tokens=1024` costs at most about $0.0005. The whole week costs a few cents at most.
+- `llm.py` sends `reasoning_effort="none"` to Ollama, because `qwen3.5:4b` thinks before it answers by default. Pass `think=True` to `chat()` to let it think. `w03/stop_local.py` leaves thinking on, on purpose.
+- Free failure drills: `fake_overload.py` is a fake Claude server on 127.0.0.1:8099 that breaks a stream after HTTP 200 (`ANTHROPIC_BASE_URL=http://127.0.0.1:8099 ANTHROPIC_API_KEY=fake uv run python w03/stream_claude.py`). `ANTHROPIC_BASE_URL=http://127.0.0.1:9` gives connection errors; `ANTHROPIC_API_KEY=bad` gives a 401. None of these reach a model.
+- `w03/test_stream.py` runs with `uv run pytest -q w03/test_stream.py` and needs Ollama.
+- The chat app's trace stretch writes `w03/chat/traces/turns.jsonl`; `traces/` is git-ignored.
+- Commit at the end of each lesson: `git add -A && git commit -m "w03d1"`.

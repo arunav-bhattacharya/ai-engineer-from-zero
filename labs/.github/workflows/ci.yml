@@ -1,0 +1,110 @@
+# .github/workflows/ci.yml: replaces Week 7's evals.yml, so delete that file (or the suite runs twice).
+# Pull request: lint and unit tests (no model), then a smoke eval gated against main, if AI files changed.
+# Push to main: the same, then the results become main's new baseline, then deploy.yml runs.
+# Nightly: the full suite with 3 trials and the paid Claude judge. Run w10/ci_local.sh on your Mac first.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:                       # a new push to a pull request cancels its older run, so you pay once
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+      - run: uv sync --locked                         # Python 3.13 and the exact versions in uv.lock
+      - run: uv run ruff check --select E9,F .        # syntax errors, undefined names, unused imports
+      - name: Unit tests (every model call is faked, so no key and no cost)
+        run: uv run pytest tests ui evals -q
+      - run: uv run python evals/lint_testset.py
+
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      ai: ${{ steps.filter.outputs.ai }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            ai:
+              - 'w10/app.py'
+              - 'llm.py'
+              - 'rag/**'
+              - 'prompts/**'
+              - 'evals/**'
+              - 'uv.lock'
+              - 'w10/requirements.txt'
+
+  evals:
+    needs: [test, changes]
+    if: github.event_name != 'pull_request' || needs.changes.outputs.ai == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read                # to download main's last results
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+      - run: uv sync --locked
+      - name: Start Ollama and pull the bot's two small models (about 4 GB in all)
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (ollama serve > ollama.log 2>&1 &)
+          until curl -s http://localhost:11434 > /dev/null; do sleep 1; done
+          ollama pull qwen3.5:4b
+          ollama pull nomic-embed-text
+      - run: uv run python rag/ingest.py
+      - name: Download main's last smoke results
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_ID=$(gh run list --workflow ci.yml --branch main --event push --status success \
+                   --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -n "$RUN_ID" ]; then gh run download "$RUN_ID" --name smoke-results --dir evals/results; fi
+      - name: Smoke eval with code checks only (pull request and main; free, local model, no judge)
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: uv run python evals/run_evals.py --set evals/smoke.jsonl
+      - name: Gate against main (runs even if the step above failed, to show what changed)
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: uv run python evals/gate.py
+      - name: Full suite with 3 trials and the paid Claude judge (nightly)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          JUDGE_PROVIDER: claude     # the local judge, gemma4:26b, needs 16 to 19 GB: more than a runner's disk
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_CI }}   # a CI workspace key with a spend limit
+        run: uv run python evals/run_evals.py --trials 3 --judge
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full-results' || 'smoke-results' }}
+          path: evals/results/
+
+  deploy:
+    needs: [test, evals]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

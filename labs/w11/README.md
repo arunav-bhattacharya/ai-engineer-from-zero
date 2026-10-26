@@ -1,0 +1,29 @@
+# Week 11: Open models and fine-tuning
+
+Run everything from the repo root (`~/code/ai-from-zero-labs`). You need the Ollama app running with
+`qwen3.5:4b` (`make models`) and `llm.py` from Week 3. All data here is fake.
+
+Add this week's libraries once:
+
+```zsh
+uv add "mlx-lm[train]"          # Lesson 2 and Lesson 5: run and fine-tune on the Apple GPU
+uv add pillow                   # Lesson 6: draw the fake bill
+brew install ffmpeg && uv add mlx-whisper   # Lesson 6: local speech to text
+```
+
+| Lesson | Files | Commands |
+|---|---|---|
+| w11d1 Open vs closed | `w11/side_by_side.py`, `w11/license_flags.py`, `w11/cost_shape.py` | `PROVIDERS=ollama uv run python w11/side_by_side.py`<br>`uv run python w11/license_flags.py qwen3.5:4b` |
+| w11d2 Running locally | `w11/mem_math.py`, `w11/ollama_native.py` | `uv run python w11/mem_math.py`<br>`NUM_CTX=8192 uv run python w11/ollama_native.py` |
+| w11d3 When to fine-tune | `ft_data/make_intents.py`, `w11/baseline.py`, `w11/fact_or_habit.py`, `w11/prompt_cost.py`, `w11/merge_toy.py`, `w11/leak_check.py` | `uv run python ft_data/make_intents.py`<br>`uv run python w11/baseline.py` |
+| w11d4 LoRA | `w11/lora_toy.py`, `w11/train_memory.py`, `w11/merge_cost.py`, `w11/peft_sizes.py`, `w11/lora_count.py` | `uv run python w11/lora_toy.py`<br>`uv run python w11/lora_count.py` |
+| w11d5 Build: small fine-tune | `w11/intent_lora.yaml`, `w11/eval_adapter.py`, `w11/eval_served.py`, `w11/Modelfile`, `w11/fine_tune.sh`; fallback: `w11/colab/train_lora.py` | `uv run mlx_lm.lora -c w11/intent_lora.yaml --train`<br>`uv run python w11/eval_adapter.py`<br>`SERVER=mlx uv run python w11/eval_served.py` |
+| w11d6 Images and audio | `w11/image_tokens.py`, `w11/make_bill.py`, `w11/read_bill.py`, `w11/transcribe.py`, `w11/voice_turn.py` | `uv run python w11/read_bill.py w11/bill.png`<br>`uv run python w11/transcribe.py w11/call.aiff` |
+| w11d7 Review (rebuild) | `w11/rebuild.py`, `w11/check_rebuild.py`, `w11/rebuild_reference.py` | `uv run python w11/check_rebuild.py` |
+| w11d8 Inference optimization | `w11/ttft_local.py`, `w11/fake_server.py`, `w11/bench_stream.py`, `w11/batching_sim.py` | `uv run python w11/fake_server.py` (one tab)<br>`uv run python w11/bench_stream.py` (another tab) |
+| w11d9 Dataset engineering | `ft_data/make_logs.py`, `ft_data/scrub.py`, `ft_data/near_dupes.py`, `ft_data/pipeline.py`, `ft_data/learning_curve.py`, `w11/inspect_set.py`, `w11/kappa.py`, `w11/synth_rows.py`, `w11/show_dupes.py` | `uv run python ft_data/make_logs.py`<br>`uv run python ft_data/pipeline.py`<br>`uv run python ft_data/learning_curve.py` |
+
+- `ft_data/` ships the Lesson 3 set (`train.jsonl` 192 rows, `valid.jsonl` and `test.jsonl` 48 each), in the chat format mlx-lm reads.
+- The base model `mlx-community/Qwen3.5-2B-4bit` (about 1.7 GB) downloads to `~/.cache/huggingface/hub` on first use.
+- `adapters/` and `models/` are git-ignored. A fused model is about 4 GB.
+- `llm.py` passes `max_tokens` to Claude only, so on Ollama the scripts keep replies short with the prompt.

@@ -1,0 +1,45 @@
+{
+ "rag": {
+  "checklist": [
+   ["numbers: calls per second and dollars", "per second|/s\\b|qps|\\$|dollars|per day"],
+   ["permission filter inside retrieval", "filter.{0,40}(retriev|query|search)|(retriev|query|search).{0,40}filter|tenant|acl"],
+   ["offline ingestion and re-indexing", "ingest|re-?index|embed.{0,20}(job|batch|offline)"],
+   ["a router or a small model", "router|route|small model|haiku|classifier"],
+   ["caching, and which kind", "cache|caching"],
+   ["fallbacks when a part fails", "fallback|fail ?over|circuit|degraded|timeout"],
+   ["a human handoff", "human|handoff|hand off|escalat"],
+   ["offline evals", "recall@|recall|faithful|golden|labeled|labelled"],
+   ["online evals", "escalation rate|refusal rate|per solved|per success|thumbs|feedback"],
+   ["a close with risk and trade-off", "trade-?off"]
+  ],
+  "cases": [
+   ["Uber Genie", "access|cite|citation|feedback|golden", "index only what users may read, cite every answer, build a golden set"],
+   ["Dropbox Dash", "keyword|bm25|latency budget|no vector", "a latency budget can rule out the expected design"],
+   ["LinkedIn customer-service RAG", "graph|structure|ticket", "keep the structure in the data"],
+   ["DoorDash support bot", "two-tier|cheap check|judge", "a cheap check on every answer, the judge only when it flags"],
+   ["Klarna", "human|handoff|escalat", "a working path to a human"]
+  ]
+ },
+ "agent": {
+  "checklist": [
+   ["numbers: runs, steps and dollars per run", "per second|/s\\b|per run|\\$|steps"],
+   ["durable runs that resume", "temporal|durable|workflow|resume|replay|checkpoint"],
+   ["idempotency keys on writes", "idempot|key"],
+   ["a tool gateway with scoped credentials", "gateway|scoped|credential|least privilege|allow-?list"],
+   ["approval for risky actions", "approv|human|signal"],
+   ["prompt injection: the Rule of Two", "rule of two|trifecta|untrusted|injection"],
+   ["a sandbox for code", "sandbox|microvm|gvisor|no network|egress"],
+   ["budgets checked in code", "budget|cap|limit|kill switch"],
+   ["loop detection", "loop|repeat"],
+   ["traces and replay", "trace|span|otel|opentelemetry|replay"],
+   ["evals per step and pass^k", "pass\\^|pass\\^k|eval"]
+  ],
+  "cases": [
+   ["Anthropic research system", "orchestrat|subagent|parallel|plan", "parallel agents for broad research; the plan lives outside the context"],
+   ["Spotify Honk", "container|verif|judge|small box", "a small box, and code checks before a person reviews"],
+   ["Shopify Sidekick", "just-in-time|jit|tool count|simulat|kappa", "tool count is a scaling limit; judges tuned against humans"],
+   ["PocketOS incident", "scoped|token|least privilege", "an over-scoped token let an agent delete production"],
+   ["Temporal human-in-the-loop", "signal|timeout|expire", "the approval waits on a Signal, and silence never approves"]
+  ]
+ }
+}
