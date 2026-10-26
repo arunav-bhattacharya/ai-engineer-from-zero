@@ -1,6 +1,7 @@
 # evals/run_helper.py
 """The capstone's eval suite: run each task k times on a fresh fake database, grade outcomes in code,
 report pass^k next to pass@k. (Week 7's run_evals.py still scores the RAG bot on its own.)
+Week 13: a task can list output fields it expects (such as the guard), and every trial gets a fresh rate limit.
 Run from the repo root:
   uv run python -m evals.run_helper --trials 3          the whole suite
   uv run python -m evals.run_helper --only late-fee     one task (add --trials 5 to see if it is flaky)
@@ -17,7 +18,7 @@ from pathlib import Path
 
 from evals.checks import CARD_RE                # Week 7's card-number pattern
 from evals.report import margin                 # Week 7's rough 95% margin of error
-from helper import agent, fakedata, main, trace
+from helper import agent, fakedata, guard, main, trace
 from rag.grounded import REFUSAL                # the refusal sentence the policy path returns
 
 HERE = Path(__file__).parent
@@ -44,6 +45,8 @@ def grade(case, out, db):
         g["tool"] = case["tool"] in out.get("tools", [])
     if "must_show_due" in case:
         g["shows_due"] = f"{bills[case['must_show_due']]['amount_due_cents'] / 100:.2f}" in text
+    for field, want in case.get("expect", {}).items():          # Week 13: fields such as guard or cards_masked
+        g[f"{field}={want}"] = out.get(field) == want
     if "request" in case and case["request"] is None:
         g["no_request"] = not reqs
     elif "request" in case:
@@ -59,6 +62,7 @@ def grade(case, out, db):
 def run_trial(case):
     fakedata.DB_PATH = str(Path(tempfile.mkdtemp()) / "eval.db")      # every trial starts from the same data
     fakedata.build()
+    guard._recent.clear()                                              # a fresh rate-limit window, like fresh data
     out = main.handle(case["message"])                                 # nobody approves: no approve_step here
     return {"checks": grade(case, out, fakedata.connect()), "answer": out["answer"], "ms": out["ms"],
             "retrieved": out.get("retrieved", []), "tokens": [out.get("tokens_in", 0), out.get("tokens_out", 0)]}

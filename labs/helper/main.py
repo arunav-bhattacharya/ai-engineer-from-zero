@@ -1,12 +1,13 @@
 # helper/main.py
 """The entry point, with all three paths and the human approval step.
+Week 13: a root span per turn (Lesson 1) and the guardrails, cheapest first (Lesson 2).
 Run from the repo root: uv run python -m helper.main "Pay my City Power bill in full on its due date"
 or chat: uv run python -m helper.main   (empty line quits)
 """
 import sys
 import time
 
-from helper import agent, fakedata, intent, payments, policy, trace
+from helper import agent, fakedata, guard, intent, payments, policy, trace
 
 USER_ID = "u-100"        # from login in a real app, never from the model
 HANDOFF = "I can help with Acme BillPay rules, your bills and payments. For anything else, please contact support."
@@ -21,11 +22,26 @@ PATHS = {"policy": policy.answer, "account": agent.answer, "other": handoff}
 
 def handle(message, user_id=USER_ID):
     start = time.perf_counter()
-    route = intent.classify(message)
-    text, meta = PATHS[route](message, user_id)
-    ms = round((time.perf_counter() - start) * 1000)
-    trace.write(user_id=user_id, route=route, message=message, answer=text, ms=ms, **meta)
-    return {"route": route, "answer": text, "ms": ms, **meta}
+    with trace.span("invoke_agent bill-pay-helper", user_id=user_id) as root:
+        stop = guard.check_input(message, user_id)            # 1. size and rate: free, no model
+        message, cards = guard.mask_cards(message)            # 2. no model, log or trace sees a card number
+        route, meta = "none", {}
+        if stop is None:
+            route = intent.classify(message)                  # 3. route, as before
+            if route == "account":
+                stop = guard.screen(message)                  # 4. one cheap screen, only where tools can act
+        if stop:
+            text = guard.MESSAGES[stop]
+        else:
+            text, meta = PATHS[route](message, user_id)
+            text = guard.mask_cards(text)[0]                  # 5. never echo a card number back
+        ms = round((time.perf_counter() - start) * 1000)
+        root.update(route=route, guard=stop, cards_masked=cards, ms=ms, tools=meta.get("tools", []),
+                    sources=meta.get("sources", []), note=meta.get("note", "ok"))
+        trace.content(root, "input", message)
+        trace.content(root, "output", text)
+        return {"route": route, "answer": text, "ms": ms, "guard": stop, "cards_masked": cards,
+                "trace_id": trace.trace_id(), **meta}
 
 
 def ask(prompt):
@@ -52,5 +68,5 @@ def approve_step(requests, user_id, ask=ask):
 if __name__ == "__main__":
     for message in sys.argv[1:] or iter(lambda: ask("\nyou> "), ""):
         out = handle(message)
-        print(f"[{out['route']}, {out['ms']} ms]\n{out['answer']}")
+        print(f"[{out['route']}, {out['ms']} ms, trace {out['trace_id'][:8]}]\n{out['answer']}")
         approve_step(out.get("requests", []), USER_ID)

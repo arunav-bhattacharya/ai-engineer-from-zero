@@ -1,6 +1,7 @@
 # helper/agent.py
 """The account path: a small tool loop over helper/tools.py. It can only REQUEST a payment;
 paying needs a person (see helper/main.py). Imported by helper/main.py.
+Week 13: one "chat" span per model call and one "execute_tool" span per tool call.
 Claude Haiku by default (about a tenth of a cent a turn at example prices).
 HELPER_AGENT=ollama runs it free on your Mac with qwen3.5:9b (ollama pull qwen3.5:9b once).
 """
@@ -11,6 +12,7 @@ from datetime import date
 import anthropic
 from openai import OpenAI
 
+from helper import trace
 from helper.tools import TOOLS, run_tool
 
 PROVIDER = os.getenv("HELPER_AGENT", "claude")              # "claude" or "ollama"
@@ -63,15 +65,21 @@ def answer(message, user_id):
     step = claude_step if PROVIDER == "claude" else ollama_step
     messages = [{"role": "user", "content": message}]
     meta = {"tools": [], "requests": [], "tokens_in": 0, "tokens_out": 0, "model": MODEL}
-    for _ in range(MAX_STEPS):
-        text, calls, tokens_in, tokens_out = step(messages)
+    for n in range(1, MAX_STEPS + 1):
+        with trace.span(f"chat {MODEL}", step=f"agent {n}") as a:
+            text, calls, tokens_in, tokens_out = step(messages)
+            a.update({"gen_ai.usage.input_tokens": tokens_in, "gen_ai.usage.output_tokens": tokens_out,
+                      "gen_ai.response.finish_reasons": ["tool_use" if calls else "end_turn"]})
         meta["tokens_in"] += tokens_in
         meta["tokens_out"] += tokens_out
         if not calls:
             return text, meta
         results = []
         for call_id, name, args in calls:
-            out, is_error = run_tool(name, args, user_id)            # user_id from login, never from the model
+            with trace.span(f"execute_tool {name}", **{"gen_ai.tool.name": name}) as a:
+                out, is_error = run_tool(name, args, user_id)        # user_id from login, never from the model
+                a["is_error"] = is_error
+                trace.content(a, "arguments", json.dumps(args))      # arguments can hold user data: opt in
             meta["tools"].append(name)
             if name == "billpay_request_payment" and not is_error:
                 meta["requests"].append(json.loads(out))

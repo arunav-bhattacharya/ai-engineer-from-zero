@@ -2,14 +2,15 @@
 
 Run everything from the repo root (`~/code/ai-from-zero-labs`). Week 13 finishes the Bill-pay helper in `helper/`: tracing, guardrails, a Cloud Run deploy, the README, the demo, the eval fixes and the release. The `w13/` scripts are the small try-it boxes at the end of each section.
 
-Week 13 edits five Week 12 files in place, plus the eval runner and its task file. Their Week 13 versions wait in `w13/helper_updates/`, so this folder never overwrites Week 12's copies. Copy each one over when its lesson says so:
+Week 13 edits five Week 12 files in place (`helper/trace.py`, `helper/agent.py`, `helper/intent.py`, `helper/policy.py` and `helper/main.py`), plus the eval runner `evals/run_helper.py` and its task file `evals/helper_tasks.jsonl`. This repo holds their final Week 13 state:
 
-| Lesson | Copy from `w13/helper_updates/` | To |
+| File | Final state here | Earlier steps |
 |---|---|---|
-| w13d1 | `helper/trace.py`, `helper/agent.py`, `helper/main_lesson1.py` | `helper/trace.py`, `helper/agent.py`, `helper/main.py` |
-| w13d1 task (a solution) | `helper/intent.py` (router span), `helper/policy.py` (retrieval and answer spans) | `helper/` |
-| w13d2 | `helper/main.py`, `evals/run_helper.py`, `evals/helper_tasks.jsonl` (first 15 lines) | `helper/main.py`, `evals/` |
-| w13d6 | `evals/helper_tasks.jsonl` (all 23 tasks); `helper/intent.py` also holds the Lesson 6 router rule | `evals/`, `helper/` |
+| `helper/trace.py`, `helper/agent.py` | w13d1 | Week 12's versions are in w12d3 and w12d5 |
+| `helper/main.py` | w13d2 (guardrails) | the w13d1 version is in that lesson's Code section |
+| `helper/intent.py`, `helper/policy.py` | w13d6, and they also hold the w13d1 task's spans (a solution: try the task first) | Week 12's versions are in w12d3 and w12d4 |
+| `evals/run_helper.py` | w13d2 (the `expect` loop and the rate-limit reset) | Week 12's version is in w12d6 |
+| `evals/helper_tasks.jsonl` | w13d6 (all 23 tasks) | w12d6 has the first 12; w13d2 changes two and adds three |
 
 `w13/samples/FAILURES.md` shows the failure log from the course's offline run.
 

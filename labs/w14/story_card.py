@@ -1,18 +1,19 @@
 # w14/story_card.py: fill your two-minute project story with real numbers from the Bill-pay helper.
-#   uv run python w14/story_card.py                            your capstone, in helper/
+#   uv run python w14/story_card.py                            your capstone: helper/ and evals/helper_results/
 #   uv run python w14/story_card.py --root w14/sample_capstone  a fake sample, to see the shape
-# Run your evals first: uv run python -m helper.evals.run --trials 3
+# Run your evals first: uv run python -m evals.run_helper --trials 3
 import argparse
 import json
 import re
 from pathlib import Path
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--root", default="helper", help="the capstone folder")
+ap.add_argument("--root", default=".", help="the folder that holds helper/ and evals/ (the repo root)")
 root = Path(ap.parse_args().root)
-runs = sorted((root / "evals" / "results").glob("2*.jsonl"))
+results = root / "evals" / "helper_results"
+runs = sorted(results.glob("2*.jsonl"))
 if not runs:
-    raise SystemExit(f"No eval results in {root}/evals/results. Run: uv run python -m helper.evals.run --trials 3")
+    raise SystemExit(f"No eval results in {results}. Run: uv run python -m evals.run_helper --trials 3")
 lines = [json.loads(x) for x in runs[-1].read_text(encoding="utf-8").splitlines()]
 summary, rows = lines[0]["summary"], lines[1:]
 k, n = summary["trials"], summary["tasks"]
@@ -24,7 +25,7 @@ failing = [r["id"] for r in rows if not r["pass_k"]]
 
 def section(file, heading=None):
     """Lines of a markdown file, or of one '## heading' section of it."""
-    path = root / file
+    path = root / "helper" / file
     if not path.exists():
         return []
     text = path.read_text(encoding="utf-8")

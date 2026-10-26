@@ -2,6 +2,7 @@
 # Type your answer, then an empty line. Type "done" on its own to end the round and get scored.
 #   uv run python w14/interviewer.py design      (or agent, story); free on your local model
 #   LLM_PROVIDER=claude uv run python w14/interviewer.py design      a sharper interviewer (paid, cents)
+#   uv run python w14/interviewer.py design --prompt "Design ..."    practise on a new question
 import json
 import sys
 from datetime import date
@@ -9,12 +10,16 @@ from pathlib import Path
 
 from llm import chat
 
-ROUND = sys.argv[1] if len(sys.argv) > 1 else "design"
+args = sys.argv[1:]
+NEW = args[args.index("--prompt") + 1] if "--prompt" in args[:-1] else None
+ROUND = args[0] if args and not args[0].startswith("--") else "design"
 PROMPTS = {
     "design": "Design a support assistant for a card bill-pay product with 1M conversations a day.",
     "agent": "Design an agent platform that lets many teams run agents that can schedule payments.",
     "story": "Walk me through a project you built, and tell me what broke.",
 }
+if NEW:
+    PROMPTS[ROUND] = NEW
 AXES = ["problem solving", "trade-offs", "reliability", "evals", "security", "communication"]
 MAX_PROBES = 6
 LOG = Path(__file__).parent / "mock_log.jsonl"   # shared with mock.py; these rows say "by": "model"

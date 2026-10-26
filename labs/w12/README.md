@@ -27,7 +27,8 @@ Before you start, check four things:
 
 ## Notes
 
-- `helper/main.py` here is the Lesson 5 version, with all three paths. Lesson 3 starts it with stubs, and Lesson 4 changes one line.
+- This repo holds the capstone's final state, after Week 13. Seven files grew in Week 13: `helper/trace.py`, `helper/agent.py`, `helper/intent.py`, `helper/policy.py`, `helper/main.py`, `evals/run_helper.py` and `evals/helper_tasks.jsonl` (12 tasks in Week 12, 23 after Week 13). For Week 12, use the versions in each lesson's Code section; the outputs the Week 12 lessons show come from those versions. See `w13/README.md`.
+- In Week 12, `helper/main.py` ends as the Lesson 5 version, with all three paths. Lesson 3 starts it with stubs, and Lesson 4 changes one line.
 - Run the helper as a package, with `-m` (`uv run python -m helper.main`), from the repo root.
 - The policy file is `helper/policy.py`, not `helper/rag.py`. A `rag.py` inside `helper/` would hide the `rag/` package whenever you run a file in `helper/` as a script.
 - The account agent uses Claude Haiku by default. Each turn costs about a tenth of a cent at example prices. For free runs, put `HELPER_AGENT=ollama` in front of a command; it uses `qwen3.5:9b`, so run `ollama pull qwen3.5:9b` once. The router and the policy path always run locally.
