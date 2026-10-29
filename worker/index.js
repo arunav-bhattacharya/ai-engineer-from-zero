@@ -62,25 +62,37 @@ async function session(request, env) {
 
 const LOGIN = (clientId) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sign in · AI Engineer from Zero</title><style>
-:root{--bg:#0a0a0a;--fg:#ede8e0;--mute:#b5ada2;--acc:#e07a3a;--rule:#2c2c2c}
-@media (prefers-color-scheme:light){:root{--bg:#e8dac0;--fg:#24262d;--mute:#50473a;--acc:#a2401a;--rule:#cbb48c}}
+:root{--bg:#0a0a0a;--fg:#ede8e0;--mute:#b5ada2;--acc:#e07a3a}
+:root.light{--bg:#e8dac0;--fg:#24262d;--mute:#50473a;--acc:#a2401a}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:17px/1.5 Georgia,serif;padding:24px}
 .card{max-width:420px;width:100%;text-align:center;display:grid;gap:18px;justify-items:center}
-img{width:220px;height:220px;opacity:.95}h1{font-weight:400;font-size:40px;line-height:1.05;margin:0}h1 em{color:var(--acc)}
-p{margin:0;color:var(--mute)}.err{color:#e0634b;min-height:1.5em;font:14px -apple-system,sans-serif}</style>
-<script src="https://accounts.google.com/gsi/client" async></script></head><body><div class="card">
-<img src="/art/orbits-dark.webp" alt="" onerror="this.remove()"><h1>AI Engineer,<br><em>from zero</em></h1>
-<p>Sign in with an invited Google account to open every lesson.</p><p><a href="/" style="color:var(--acc)">Or keep browsing the free lessons</a></p>
-<div id="g"></div><div class="err" id="err"></div></div>
+.art{width:220px;height:220px}.art img{width:100%;height:100%}:root.light .d,:root:not(.light) .l{display:none}
+h1{font-weight:400;font-size:40px;line-height:1.05;margin:0}h1 em{color:var(--acc)}
+p{margin:0;color:var(--mute)}a{color:var(--acc)}#g{min-height:44px;display:grid;place-items:center}
+.msg{min-height:1.5em;font:14px -apple-system,system-ui,sans-serif;color:var(--mute)}.msg.bad{color:#e0634b}</style>
+<script>try{if((JSON.parse(localStorage.getItem('aiez-prefs-v2')||'{}').theme||'dark')==='light')document.documentElement.className='light'}catch(e){}</script>
+</head><body><div class="card">
+<div class="art"><img class="d" src="/art/orbits-dark.webp" alt=""><img class="l" src="/art/orbits-light.webp" alt=""></div>
+<h1>AI Engineer,<br><em>from zero</em></h1>
+<p>Sign in with an invited Google account to open every lesson.</p>
+<div id="g"></div><div class="msg" id="msg">Loading Google sign-in…</div>
+<p><a href="/">Or keep browsing the free lessons</a></p></div>
 <script>
-async function done(r){const e=document.getElementById('err');e.textContent='Checking…';
- const x=await fetch('/api/session',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({credential:r.credential})});
- if(x.ok){let n=new URLSearchParams(location.search).get('next')||'/';if(!/^\/(?!\/)/.test(n))n='/';location.replace(n);}
- else{e.textContent=x.status===403?'This Google account is not invited. Ask the course owner to add it.':'Sign-in failed. Please try again.';}}
-window.onload=function(){google.accounts.id.initialize({client_id:${JSON.stringify(clientId)},callback:done,auto_select:true});
- google.accounts.id.renderButton(document.getElementById('g'),{theme:matchMedia('(prefers-color-scheme: light)').matches?'outline':'filled_black',size:'large',shape:'pill',text:'signin_with'});
- google.accounts.id.prompt();};
-</script></body></html>`;
+var msg=document.getElementById('msg');
+function say(t,bad){msg.textContent=t;msg.className='msg'+(bad?' bad':'');}
+async function done(r){say('Checking…');
+ var x=await fetch('/api/session',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({credential:r.credential})});
+ if(x.ok){var n=new URLSearchParams(location.search).get('next')||'/';if(n.charAt(0)!=='/'||n.charAt(1)==='/')n='/';location.replace(n);}
+ else say(x.status===403?'This Google account is not invited. Ask the course owner to add it.':'Sign-in failed. Please try again.',true);}
+function start(){
+ var light=document.documentElement.className==='light';
+ google.accounts.id.initialize({client_id:${JSON.stringify(clientId)},callback:done,auto_select:true,itp_support:true});
+ google.accounts.id.renderButton(document.getElementById('g'),{theme:light?'outline':'filled_black',size:'large',shape:'pill',text:'signin_with',width:260});
+ google.accounts.id.prompt();
+ setTimeout(function(){if(document.querySelector('#g iframe, #g div[role=button]'))say('');else say('Google sign-in did not load. If this site was set up just now, Google can take up to a few hours to allow it. Please try again later.',true);},5000);}
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="start()" onerror="say('Could not reach Google. Check your connection and reload.',true)"></script>
+</body></html>`;
 
 export default {
   async fetch(request, env) {
