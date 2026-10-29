@@ -1,5 +1,9 @@
 {
   "name": "ai-engineer-from-zero",
   "compatibility_date": "2026-10-01",
-  "assets": { "directory": "./web" }
+  "main": "worker/index.js",
+  // static site; only /api/* runs the worker (progress sync for signed-in learners)
+  "assets": { "directory": "./web", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "kv_namespaces": [{ "binding": "PROGRESS", "id": "db7a4fe1777f4276b3bf62828c86b331" }],
+  "vars": { "GOOGLE_CLIENT_ID": "213282967449-rkdia4efp2ptkh0i57ih2vo6fej68qpv.apps.googleusercontent.com" }
 }
