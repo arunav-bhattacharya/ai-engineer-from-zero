@@ -63,7 +63,7 @@ async function session(request, env) {
 const LOGIN = (clientId) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sign in · AI Engineer from Zero</title><style>
 :root{--bg:#0a0a0a;--fg:#ede8e0;--mute:#b5ada2;--acc:#e07a3a}
-:root.light{--bg:#e8dac0;--fg:#24262d;--mute:#50473a;--acc:#a2401a}
+:root.light{--bg:#f8f4ee;--fg:#24262d;--mute:#50473a;--acc:#a2401a}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:17px/1.5 Georgia,serif;padding:24px}
 .card{max-width:420px;width:100%;text-align:center;display:grid;gap:18px;justify-items:center}
 .art{width:220px;height:220px}.art img{width:100%;height:100%}:root.light .d,:root:not(.light) .l{display:none}
