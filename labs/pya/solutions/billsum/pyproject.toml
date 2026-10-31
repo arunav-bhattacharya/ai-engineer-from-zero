@@ -1,0 +1,22 @@
+[project]
+name = "billsum"
+version = "0.1.0"
+description = "Summarize a JSON file of fake bill payments (course appendix A, lesson 7)."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "httpx>=0.28.1",
+    "pydantic>=2.14.2",
+]
+
+[project.scripts]
+billsum = "billsum:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
