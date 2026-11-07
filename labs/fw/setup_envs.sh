@@ -1,6 +1,6 @@
 # fw/setup_envs.sh
 # Two separate uv projects for the frameworks. Their integration packages pin older SDKs than llm.py uses:
-# langchain-anthropic needs anthropic<2, and llama-index-llms-openai needs openai<3.
+# langchain-anthropic 1.7.6 needs anthropic<2, and llama-index-llms-openai 0.8.3 needs openai<3.
 # Run once from the repo root: zsh fw/setup_envs.sh   (safe to run again; versions tested in October 2026)
 set -e
 [ -f envs/langchain/pyproject.toml ] || uv init --bare --no-workspace --name env-langchain envs/langchain

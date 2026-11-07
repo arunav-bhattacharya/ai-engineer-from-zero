@@ -14,7 +14,7 @@ from langgraph.types import Command
 
 from lg.graph import build_graph
 
-RECURSION_LIMIT = 14     # default: 1,000 in the docs, 10,007 in langgraph 1.2.17. One step is one node run.
+RECURSION_LIMIT = 14     # default: 10,007 since langgraph 1.1.4. One step is one node run.
 TRACE = Path(__file__).parent / "trace.jsonl"
 
 

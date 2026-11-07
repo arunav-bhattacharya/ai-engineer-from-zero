@@ -21,7 +21,7 @@ TOTAL_PARAMS = float(sys.argv[2]) if len(sys.argv) > 2 else 117e9
 ACTIVE_PARAMS = float(sys.argv[3]) if len(sys.argv) > 3 else 5.1e9   # used per token (mixture of experts)
 CONTEXT = 32_768       # tokens you plan to keep in the context window
 BYTES_PER_PARAM = {"16-bit": 2, "8-bit": 1, "4-bit": 0.5}
-GPU_GB = 32 * 0.75     # about 24 GB: the share of a 32 GB Mac the GPU may use by default
+GPU_GB = 32 * 2 / 3    # about 21 GB: the share of a 32 GB Mac the GPU may use by default
 
 # Llama 3 405B, from its paper: a dense model, so every parameter is active.
 LLAMA_PARAMS, LLAMA_TOKENS, LLAMA_REPORTED_FLOPS = 405e9, 15.6e12, 3.8e25

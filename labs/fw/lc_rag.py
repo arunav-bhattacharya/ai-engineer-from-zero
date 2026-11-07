@@ -1,6 +1,6 @@
 # fw/lc_rag.py
 """Week 5's RAG bot rebuilt with LangChain: load, chunk, embed, retrieve, answer with chunk ids.
-Lives in its own uv project, envs/langchain (langchain-anthropic needs anthropic<2, llm.py needs 2.x).
+Lives in its own uv project, envs/langchain (langchain-anthropic 1.7.6 needs anthropic<2, llm.py needs 2.x).
 Run from the repo root: uv run --project envs/langchain python -m fw.lc_rag "When does AutoPay run?"
 Switch the chat model with LLM_PROVIDER=claude or LLM_PROVIDER=openai. Embeddings stay on Ollama.
 """

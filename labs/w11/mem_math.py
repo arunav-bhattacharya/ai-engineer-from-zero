@@ -1,6 +1,6 @@
 # w11/mem_math.py
 # Rough memory needed to run a model locally: weights + KV cache.
-# Leave room for macOS and your other apps: by default the GPU can use about 75% of a Mac's memory.
+# Leave room for macOS and your other apps: by default the GPU can use about two thirds to three quarters of a Mac's memory.
 PARAMS_B = 8.0                           # billions of parameters
 LAYERS, KV_HEADS, HEAD_DIM = 32, 8, 128  # an example 8B shape; read yours from the model's config.json
 CONTEXT = 32_768                         # tokens per request (num_ctx)
