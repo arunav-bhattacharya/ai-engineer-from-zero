@@ -19,6 +19,7 @@ Each lesson has:
 | `site/` | The course website (React + TypeScript + Tailwind) |
 | `site/build/index.html` | The built website as one HTML file |
 | `site/tools/` | Scripts that compile the lessons, record narration and assemble the site |
+| `site/look/` | How the site looks: the stylesheet, the fonts and the script that puts them on the built page |
 | `labs/` | The starter repo the lessons build (`~/code/ai-from-zero-labs` on your Mac) |
 | `media/audio/` | Narration audio: `us-f/` and `in-m/` (`.webm` + chapter `.json`); older `.ogg` files at the top level |
 | `media/video/` | Videos (`.mp4`), posters (`.jpg`) and captions (`.vtt`) |
