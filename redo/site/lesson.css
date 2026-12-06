@@ -216,6 +216,31 @@ details.fold[open] > summary { margin-bottom: 16px; }
 .theater__nav { display: flex; align-items: center; gap: 6px; }
 .theater__nav small { margin-left: 6px; }
 .ido-pl { max-height: calc(100vh - 64px); }
+/* Audio playlist: a side panel with its own player above the course audio list. The track keeps playing when it closes. */
+.stylebtn.is-playing { position: relative; }
+.stylebtn.is-playing::after { content: ""; position: absolute; top: -4px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--green-3); border: 1.5px solid var(--card); animation: apl-pulse 1.6s ease-in-out infinite; }
+@keyframes apl-pulse { 50% { transform: scale(.72); opacity: .65; } }
+.apl { position: fixed; inset: 0; z-index: 60; display: flex; justify-content: flex-end; background: #14110e8c; backdrop-filter: blur(2px); }
+.apl[hidden] { display: none; }
+.apl__box { display: flex; flex-direction: column; gap: 12px; width: min(440px, 100%); height: 100%; overflow: auto; padding: 14px; background: var(--card); border-left: 1px solid var(--line-strong); box-shadow: -18px 0 40px -24px #0009; }
+.apl__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.apl__head b { display: block; font-size: 16px; font-weight: var(--w-head, 600); }
+.apl__head small { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.apl__now { display: grid; gap: 9px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--stage); }
+.apl__what { display: grid; gap: 3px; }
+.apl__what b { font-size: 15px; font-weight: var(--w-head, 600); line-height: 1.3; }
+.apl__what small { font-size: 11.5px; color: var(--muted); }
+.apl__ctl { display: flex; align-items: center; gap: 6px; }
+.apl__ctl .seg { margin-left: auto; }
+.apl__bar { width: 100%; margin: 0; }
+.apl__times { display: flex; justify-content: space-between; margin-top: -4px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.apl__chapters { display: grid; gap: 2px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.apl__chapters button { display: flex; justify-content: space-between; gap: 10px; padding: 5px 8px; border: 1.2px solid transparent; border-radius: 7px; background: none; font: inherit; font-size: 12px; color: var(--ink-2); text-align: left; cursor: pointer; }
+.apl__chapters button small { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.apl__chapters button:hover { background: var(--card); }
+.apl__chapters button.is-now { background: var(--green-tile); border-color: var(--green-tile-line); color: var(--ink); }
+.apl .ido-pl { flex: 1 1 auto; min-height: 280px; max-height: none; }
+@media (prefers-reduced-motion: reduce) { .stylebtn.is-playing::after { animation: none; } }
 
 /* Narrow screens */
 @media (max-width: 980px) {

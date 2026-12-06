@@ -16,6 +16,7 @@
   <div class="brand"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 25 8.5 14 14 3 8.5Z" fill="#cfe3b2" stroke="#211e1b" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 8.5V19.5L14 25V14Z" fill="#cbbae6" stroke="#211e1b" stroke-width="1.4" stroke-linejoin="round"/><path d="M25 8.5V19.5L14 25V14Z" fill="#a9c5e8" stroke="#211e1b" stroke-width="1.4" stroke-linejoin="round"/></svg><span>AI Engineer, <mark>from zero</mark></span></div>
   <div class="style-wrap">
     <button class="stylebtn" id="plBtn" aria-label="Play all videos as a playlist" title="Video playlist"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13M3 11h13M3 16h7"/><path d="M15 14.5v6.5l5.5-3.25z" fill="currentColor"/></svg></button>
+    <button class="stylebtn" id="aplBtn" aria-label="Audio lessons playlist" aria-expanded="false" aria-controls="apl" title="Audio lessons"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.2" y="14" width="4.6" height="6.6" rx="1.7"/><rect x="16.2" y="14" width="4.6" height="6.6" rx="1.7"/></svg></button>
     <button class="stylebtn" id="styleBtn" aria-label="Font, text size and colours" aria-expanded="false" aria-controls="stylePop" title="Style"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11.5" r="1.1" fill="currentColor"/><circle cx="10" cy="7.2" r="1.1" fill="currentColor"/><circle cx="14.8" cy="7.2" r="1.1" fill="currentColor"/></svg></button>
     <button class="switch" id="theme" role="switch" aria-checked="false" aria-label="Dark theme"></button>
     <div class="stylepop" id="stylePop" role="dialog" aria-label="Style" hidden>
@@ -98,6 +99,28 @@
       <div class="ido-pl__list" id="thList"></div>
       <div class="ido-pl__total" id="thTotal"></div>
     </aside>
+  </div>
+</div>
+<div class="apl" id="apl" role="dialog" aria-modal="true" aria-label="Audio lessons" hidden>
+  <div class="apl__box">
+    <div class="apl__head"><div><b>Audio lessons</b><small>Every lesson as one narrated track. It keeps playing when you close this panel.</small></div><button class="ido-ctl" id="aplClose" aria-label="Close the audio lessons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <section class="apl__now" aria-label="Now playing">
+      <div class="apl__what"><span class="ido-pl__label" id="aplWeek"></span><b id="aplTitle"></b><small id="aplSub"></small></div>
+      <div class="apl__ctl">
+        <button class="ido-ctl" id="aplPrev" aria-label="Previous lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-8 6 8 6"/></svg></button>
+        <button class="ido-ctl ido-ctl--main" id="aplPlay" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true" id="aplIcon"></svg></button>
+        <button class="ido-ctl" id="aplNext" aria-label="Next lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 6l8 6-8 6"/></svg></button>
+        <div class="seg" id="aplRate" role="group" aria-label="Playback speed"><button data-rate="0.9" aria-pressed="false">Slow</button><button data-rate="1" aria-pressed="true">Medium</button><button data-rate="1.15" aria-pressed="false">Fast</button></div>
+      </div>
+      <input class="listen__bar apl__bar" id="aplBar" type="range" min="0" max="1000" value="0" aria-label="Position">
+      <div class="apl__times"><span id="aplT">0:00</span><span id="aplD"></span></div>
+      <div class="apl__chapters" id="aplCh" role="group" aria-label="Chapters"></div>
+    </section>
+    <div class="ido-pl apl__pl">
+      <div class="ido-pl__head"><b>Course audio</b><div class="ido-pl__tools"><button data-aplall="open">Expand all</button><button data-aplall="close">Collapse all</button></div></div>
+      <div class="ido-pl__list" id="aplList"></div>
+      <div class="ido-pl__total" id="aplTotal"></div>
+    </div>
   </div>
 </div>
 <script>{{BUNDLE}}</script>

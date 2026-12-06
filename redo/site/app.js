@@ -123,7 +123,7 @@
   $('voice').onclick = function () { setVoice(!st.voice); };
   $('dots').onclick = function (e) { var b = e.target.closest('[data-s]'); if (b) go(+b.dataset.s); };
   document.addEventListener('keydown', function (e) {
-    if (e.metaKey || e.ctrlKey || e.altKey || !$('theater').hidden) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || !$('theater').hidden || !$('apl').hidden) return;
     if (e.target.closest && e.target.closest('input,textarea,select,video,.stylepop')) return;
     var k = e.key;
     if (k === 'ArrowRight') go(st.s + 1);
@@ -397,8 +397,8 @@
   // The triangle's centre of mass sits on the circle's centre, so it looks centred
   var PL_IC = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.65 2.2 8.45 5 3.65 7.8z" fill="currentColor"/></svg>';
   function tally(items) { var c = { n: items.length, r: 0, t: 0 }; items.forEach(function (it) { if (it.has) { c.r++; c.t += it.sec || 0; } }); return c; }
-  function tallyCount(c) { var n = c.n + (c.n === 1 ? ' video' : ' videos'); return c.r === c.n || !c.r ? n : c.r + ' of ' + n + ' ready'; }
-  function tallyLine(c) { return tallyCount(c) + ' · ' + (c.r ? span(c.t) : 'coming soon'); }
+  function tallyCount(c, noun) { noun = noun || 'video'; var n = c.n + ' ' + noun + (c.n === 1 ? '' : 's'); return c.r === c.n || !c.r ? n : c.r + ' of ' + n + ' ready'; }
+  function tallyLine(c, noun) { return tallyCount(c, noun) + ' · ' + (c.r ? span(c.t) : 'coming soon'); }
   function media(it) {
     if (it.base === '' && (MEDIA.cues || {})[it.slug]) return Promise.resolve({ cues: MEDIA.cues[it.slug], sent: MEDIA.sent[it.slug], vlen: MEDIA.vlen[it.slug] });
     if (!MCACHE[it.slug]) MCACHE[it.slug] = fetch(it.base + 'video/' + it.slug + '.media.json').then(function (r) { return r.json(); });
@@ -472,6 +472,125 @@
   $('thPrev').onclick = function () { thPlay(avail(thI - 1, -1), 0, true); };
   $('thNext').onclick = function () { thPlay(avail(thI + 1, 1), 0, true); };
   if (!PL.some(function (it) { return it.has; })) $('plBtn').hidden = true;
+
+  /* ---------------- Audio playlist: every lesson's Listen track, in course order ----------------
+     It plays on its own: closing the panel keeps the track going, and the header button shows it is playing.
+     Any other player (Listen, a video, the guided tour) pauses it, and it pauses them. */
+  var APL = MEDIA.aplaylist || [], apA = new Audio(), apI = -1, apL = null, apBuilt = false, ACACHE = {}, apRate = 1;
+  apA.preload = 'metadata';
+  var AVNAME = { algieba: 'Algieba · male voice', despina: 'Despina · female voice' };
+  function apListen(it) {
+    if (it.base === '' && MEDIA.listen) return Promise.resolve(MEDIA.listen);
+    if (!ACACHE[it.lid]) ACACHE[it.lid] = fetch(it.base + 'audio/listen.json').then(function (r) { return r.json(); });
+    return ACACHE[it.lid];
+  }
+  function apVoice(L) { return L.voices[vopt.voice] ? vopt.voice : Object.keys(L.voices)[0]; }
+  function apBuild() {
+    var weeks = [], byW = {};
+    APL.forEach(function (it, i) {
+      it.i = i; var w = byW[it.week];
+      if (!w) { w = byW[it.week] = { week: it.week, title: it.wtitle, items: [] }; weeks.push(w); }
+      w.items.push(it);
+    });
+    $('aplList').innerHTML = weeks.map(function (w) {
+      return '<details class="ido-pl__week" data-week="' + w.week + '"><summary><span class="ido-pl__name"><small>Week ' + w.week + '</small>' + esc(w.title) + '</span>' +
+        '<span class="ido-pl__sum">' + tallyLine(tally(w.items), 'lesson') + '</span></summary><div class="ido-pl__lesson">' +
+        w.items.map(function (it) {
+          return '<button class="ido-pl__item" data-ai="' + it.i + '"' + (it.has ? '' : ' disabled title="Not recorded yet"') + '><i class="ido-pl__ic">' + PL_IC + '</i>' +
+            '<span class="ido-pl__t">' + esc(it.title) + '</span><small class="ido-pl__len">' + (it.has ? (it.sec ? mss(it.sec) : '') : 'soon') + '</small></button>';
+        }).join('') + '</div></details>';
+    }).join('');
+    var all = tally(APL);
+    $('aplTotal').innerHTML = '<div><span class="ido-pl__label">All audio lessons</span><small>' + tallyCount(all, 'lesson') + ' · ' + weeks.length + ' weeks</small></div><b>' + span(all.t) + '</b>';
+    apBuilt = true;
+  }
+  function apMark() {
+    if (!apBuilt) apBuild();
+    [].forEach.call($('aplList').querySelectorAll('.is-now, .has-now'), function (x) { x.classList.remove('is-now', 'has-now'); x.removeAttribute('aria-current'); });
+    var b = $('aplList').querySelector('[data-ai="' + apI + '"]'); if (!b) return;
+    b.classList.add('is-now'); b.setAttribute('aria-current', 'true');
+    var d = b.closest('details'); d.classList.add('has-now'); d.open = true;
+    b.scrollIntoView({ block: 'center' });
+  }
+  function apAvail(from, dir) { for (var i = from; i >= 0 && i < APL.length; i += dir) if (APL[i].has) return i; return -1; }
+  function apIcon() {
+    var on = !apA.paused;
+    $('aplIcon').innerHTML = on ? IC.pause : IC.play; $('aplPlay').setAttribute('aria-label', on ? 'Pause' : 'Play');
+    $('aplBtn').classList.toggle('is-playing', on);
+  }
+  function apChapters() {
+    var t = apA.currentTime, bs = $('aplCh').querySelectorAll('[data-t]'), cur = -1;
+    [].forEach.call(bs, function (b, k) { if (t + 0.3 >= +b.dataset.t) cur = k; });
+    [].forEach.call(bs, function (b, k) { b.classList.toggle('is-now', k === cur); });
+  }
+  function apTime() {
+    var d = apA.duration || (apL && apL.voices[apVoice(apL)].duration) || 0, t = apA.currentTime || 0;
+    $('aplBar').value = String(Math.round(1000 * t / (d || 1)));
+    $('aplT').textContent = mss(t); $('aplD').textContent = '−' + mss(Math.max(0, d - t));
+    apChapters();
+  }
+  function apLoad(i, t0, autoplay) {
+    if (i < 0) return; apI = i; var it = APL[i];
+    $('aplWeek').textContent = 'Week ' + it.week + ' · ' + it.wtitle; $('aplTitle').textContent = it.title;
+    $('aplPrev').disabled = apAvail(i - 1, -1) < 0; $('aplNext').disabled = apAvail(i + 1, 1) < 0;
+    apMark();
+    apListen(it).then(function (L) {
+      if (apI !== i) return;
+      apL = L; var v = apVoice(L), V = L.voices[v];
+      $('aplSub').textContent = AVNAME[v] + ' · ' + mss(V.duration);
+      $('aplCh').innerHTML = (V.chapters || []).map(function (c) { return '<button data-t="' + c.t + '"><span>' + esc(c.title) + '</span><small>' + mss(c.t) + '</small></button>'; }).join('');
+      apA.src = it.base + V.src; apA.defaultPlaybackRate = apA.playbackRate = apRate;
+      apA.addEventListener('loadedmetadata', function f() {
+        apA.removeEventListener('loadedmetadata', f);
+        if (t0) apA.currentTime = Math.min(t0, (apA.duration || V.duration) - 1);
+        apTime(); if (autoplay) { hush('apl'); apA.play(); }
+      });
+      apTime();
+    });
+    store.set('afz-apl', { lid: it.lid, t: t0 || 0 });
+  }
+  hushers.apl = function () { apA.pause(); };
+  apA.addEventListener('play', apIcon); apA.addEventListener('pause', apIcon);
+  apA.addEventListener('ended', function () { var n = apAvail(apI + 1, 1); if (n >= 0) apLoad(n, 0, true); });
+  var apSaved = 0;
+  apA.addEventListener('timeupdate', function () {
+    apTime(); var now = Date.now();
+    if (now - apSaved > 3000 && apI >= 0) { apSaved = now; store.set('afz-apl', { lid: APL[apI].lid, t: apA.currentTime }); }
+  });
+  function apOpen() {
+    $('apl').hidden = false; $('aplBtn').setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden';
+    if (apI >= 0) { apMark(); } else {
+      var saved = store.get('afz-apl', null), i = -1;
+      if (saved) APL.forEach(function (it, k) { if (it.lid === saved.lid && it.has) i = k; });
+      if (i >= 0) apLoad(i, saved.t, false); else apLoad(apAvail(0, 1), 0, false);
+    }
+    $('aplPlay').focus();
+  }
+  function apClose() { $('apl').hidden = true; $('aplBtn').setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; $('aplBtn').focus(); }
+  $('aplBtn').onclick = function () { if ($('apl').hidden) apOpen(); else apClose(); };
+  $('aplClose').onclick = apClose;
+  $('aplPlay').onclick = function () { if (!apA.src) return; if (apA.paused) { hush('apl'); apA.play(); } else apA.pause(); };
+  $('aplPrev').onclick = function () { apLoad(apAvail(apI - 1, -1), 0, true); };
+  $('aplNext').onclick = function () { apLoad(apAvail(apI + 1, 1), 0, true); };
+  $('aplBar').oninput = function () { var d = apA.duration || 0; if (d) apA.currentTime = (+this.value / 1000) * d; };
+  $('aplRate').onclick = function (e) {
+    var b = e.target.closest('[data-rate]'); if (!b) return; apRate = +b.dataset.rate; apA.defaultPlaybackRate = apA.playbackRate = apRate;
+    [].forEach.call(this.querySelectorAll('[data-rate]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+  };
+  $('aplCh').onclick = function (e) { var b = e.target.closest('[data-t]'); if (!b) return; apA.currentTime = +b.dataset.t; if (apA.paused) { hush('apl'); apA.play(); } };
+  $('aplList').onclick = function (e) { var b = e.target.closest('[data-ai]'); if (b && !b.disabled) apLoad(+b.dataset.ai, 0, true); };
+  $('apl').addEventListener('click', function (e) {
+    if (e.target === $('apl')) return apClose();
+    var b = e.target.closest('[data-aplall]'); if (b) [].forEach.call($('aplList').querySelectorAll('details'), function (d) { d.open = b.dataset.aplall === 'open'; });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('apl').hidden) apClose(); });
+  // the Style menu's Voice choice also switches the track's voice, at the same point
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-vk="voice"]'); if (!b || !apL || apI < 0 || !apL.voices[b.dataset.v] || apA.src.indexOf('/' + b.dataset.v + '/') >= 0) return;
+    var was = !apA.paused; apLoad(apI, apA.currentTime, was);
+  });
+  if (!APL.some(function (it) { return it.has; })) $('aplBtn').hidden = true;
+  apIcon();
 
   /* ---------------- Reset and start ---------------- */
   $('styleReset').onclick = function () {

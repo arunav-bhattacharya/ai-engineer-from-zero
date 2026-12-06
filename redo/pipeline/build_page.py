@@ -152,6 +152,22 @@ for lid in CF["order"]:
         pl.append({"slug": v["slug"], "title": NEWT.get(v["slug"], v["title"]), "lid": lid, "ltitle": les["title"], "week": les["week"],
                    "wtitle": WTS.get(les["week"], ""), "base": base, "has": has, "sec": vlen_of(v["slug"], base) if has else None})
 MEDIA["playlist"] = pl
+# Audio playlist: every lesson's Listen track in course order. Each lesson writes audio/listen.json (voices, lengths,
+# chapters) so another lesson's page can list it and play it.
+if MEDIA.get("listen"):
+    (OUT / "audio").mkdir(parents=True, exist_ok=True)
+    json.dump(MEDIA["listen"], open(OUT / "audio" / "listen.json", "w"), ensure_ascii=False)
+def alen_of(base):  # a lesson track's length in the first voice, or None when the lesson has no audio yet
+    f = OUT / base / "audio" / "listen.json"
+    if not f.exists(): return None
+    vs = json.load(open(f))["voices"]; v = next(iter(vs.values()), None)
+    return round(v["duration"]) if v and (OUT / base / v["src"]).exists() else None
+apl = []
+for lid in CF["order"]:
+    les = CF["lessons"][lid]; base = "" if lid == X["id"] else f"../{lid}/"; sec = alen_of(base)
+    apl.append({"lid": lid, "title": X["title"] if lid == X["id"] else les["title"], "week": les["week"], "wtitle": WTS.get(les["week"], ""),
+                "base": base, "has": sec is not None, "sec": sec})
+MEDIA["aplaylist"] = apl
 # each video's cues and sentence timings, for the playlist to fetch from another lesson
 for v in videos:
     sl = v["slug"]; (OUT / "video").mkdir(parents=True, exist_ok=True)
