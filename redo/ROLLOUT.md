@@ -54,6 +54,8 @@ Run everything from the repo root with the voice venv: `PY=~/voice-samples/.venv
 7. Optional browser check: `python3 redo/pipeline/serve.py redo/sample PORT` with your own port (8770 plus your week number), then open `http://localhost:PORT/LID/`.
 8. Commit the sources and `redo/sample/LID/` (media stays in git). End the message with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
+9. Send one line to the parent session: "LID ready: <commit sha>". The parent checks the lesson and makes it live with `redo/pipeline/golive.sh` from the main checkout. A lesson with no planned video is ready after its Listen and tour are committed.
+
 Then the next lesson. Write a lesson's sources while an earlier lesson waits for the lock.
 
 ## Shared files
