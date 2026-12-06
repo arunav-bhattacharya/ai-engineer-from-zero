@@ -1,0 +1,130 @@
+{
+ "lesson": "w01d5",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w01d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks your support bot: did payment P-1003 go through?",
+     "say": "A customer asks your support bot: did payment P one zero zero three go through?"
+    },
+    {
+     "text": "Your app sends the question to the model. The policy docs say nothing about this payment."
+    },
+    {
+     "text": "The model cannot open your payments database. It only writes text. So it guesses: probably fine."
+    },
+    {
+     "text": "The payment failed an hour ago. The answer sounds sure, and it is wrong."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A guess about live data sounds sure and is often wrong."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now we fix it. Your app sends the question, and also a list of tools."
+    },
+    {
+     "text": "The model does not answer yet. It writes a tool call: get_payment_status, for P-1003.",
+     "say": "The model does not answer yet. It writes a tool call: get payment status, for P one zero zero three."
+    },
+    {
+     "text": "Your code checks the tool name. Then it runs the real function."
+    },
+    {
+     "text": "The payments database returns the fact: failed, card expired."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A new hire with a list of extensions. The model dials, and your code picks up."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Your code adds the result to the messages, as a tool message. Then it calls the model again."
+    },
+    {
+     "text": "Now the model has a fact. It answers: the payment failed, because the card expired."
+    },
+    {
+     "text": "Notice who did the work. The model only asked. Your code decided what runs."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The model only writes a request. Your code decides what runs."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now a customer asks about three payments at once."
+    },
+    {
+     "text": "The model asks for one lookup, then another, then a third. Each result goes back into the messages."
+    },
+    {
+     "text": "Each turn sends the whole history again. So the cost grows with every turn."
+    },
+    {
+     "text": "When the model gives a final answer, the loop stops. A step limit stops it earlier, if it must."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Cap every loop with a step limit and a cost budget."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Same question, new design. Your code finds the payment ID by itself."
+    },
+    {
+     "text": "Your code runs the lookup. The model takes no part in this step."
+    },
+    {
+     "text": "Then one model call turns the fact into one sentence. One call, and no loop."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Quick test",
+    "If you can draw the flowchart first, write a workflow."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now the bot gets a tool that moves money: refund_payment.",
+     "say": "Now the bot gets a tool that moves money: refund payment."
+    },
+    {
+     "text": "A customer asks for a $5,000 refund on P-1002. That payment belongs to another customer.",
+     "say": "A customer asks for a five thousand dollar refund on P one zero zero two. That payment belongs to another customer."
+    },
+    {
+     "text": "The model asks for the refund. The gate in your code checks the owner, and stays closed."
+    },
+    {
+     "text": "A rule in the prompt is only a request. So check permissions in your code, never in the prompt."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Check permissions in code, never in the prompt."
+   ]
+  }
+ ]
+}

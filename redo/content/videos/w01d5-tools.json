@@ -1,0 +1,101 @@
+{
+ "slug": "w01d5-tools",
+ "title": "Tool calling: the model asks, your code acts",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A customer asks your support bot a simple question.",
+    "Did my payment go through?",
+    "The bot answers at once. Your payment is probably fine.",
+    "The payment failed an hour ago.",
+    "So why did the bot not look it up? ..."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with what you already know.",
+    "A model only writes text, one token at a time.",
+    "It cannot open your database. It cannot call your A P I.",
+    "The status of a payment lives in a database, and it changes every minute.",
+    "So the model does what it always does. It writes the most likely words.",
+    "Here is the wish. Let the model ask your code for the fact. Then let it answer."
+   ]
+  },
+  {
+   "id": "paste",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Perhaps you think: easy. Paste the whole payments table into the prompt.",
+    "Now watch what happens.",
+    "Say you have two million payments. The prompt overflows long before the question.",
+    "And the table is old the moment you paste it.",
+    "Worse, the payments of every customer now sit in one prompt.",
+    "Well. That is not the fix we wanted."
+   ]
+  },
+  {
+   "id": "phone",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a new hire on the first day.",
+    "The new hire has a phone, and a printed list of extensions.",
+    "A customer asks about a payment. The new hire does not know the answer, so the new hire calls someone who does.",
+    "A colleague picks up, looks it up, and reads the answer back.",
+    "Now map it, part by part.",
+    "The new hire is the model.",
+    "The list of extensions is your tool descriptions.",
+    "A call to an extension is a tool call.",
+    "And the colleague who picks up is your code."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Same model. Same question. But now your app sends one tool with it.",
+    "Pause, and make a guess. Does the model answer now?",
+    "Not yet. It writes a request. Get payment status, for this payment.",
+    "Your code runs the function, and sends back the fact. Failed, card expired.",
+    "Then the model answers. The card expired."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This idea has a name. Tool calling.",
+    "The tool is the function that you describe: a name, a description, and its inputs.",
+    "The tool call is the request that the model writes.",
+    "The result goes back to the model as a tool message.",
+    "Notice the word call. The model calls nothing. It only asks."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does the picture break?",
+    "A real new hire remembers tomorrow. The model forgets when the task ends.",
+    "A real new hire notices a strange number. The model can invent an ID that looks real.",
+    "So your code checks every input, and every permission.",
+    "And a tool that moves money waits behind a check in code, never behind a rule in the prompt."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. Why did the bot not look it up?",
+    "Because a model only writes text. It cannot look anything up.",
+    "With tool calling, it can ask. Your code does the lookup.",
+    "The model only writes a request. Your code decides what runs.",
+    "Next, we let the model ask again and again, in a loop."
+   ]
+  }
+ ]
+}
