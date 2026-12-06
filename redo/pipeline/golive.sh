@@ -34,8 +34,10 @@ for L in $live; do
   $PY redo/pipeline/lesson.py "$L" build >/dev/null && $PY redo/pipeline/lesson.py "$L" publish >/dev/null && echo "built and published $L"
 done
 
+python3 redo/pipeline/live_index.py   # the main page sends live lessons to their redo page
+
 [ $DRY = 1 ] && { echo "dry run: nothing committed"; exit 0; }
-git add redo/content redo/videos redo/site redo/sample web/redo
+git add redo/content redo/videos redo/site redo/sample web/redo web/index.html
 git commit -q -m "Go live: $*
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"

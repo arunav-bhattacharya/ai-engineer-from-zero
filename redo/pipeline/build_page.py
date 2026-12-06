@@ -31,7 +31,8 @@ def lid_chip(m):
     lid = m.group(1)
     if lid not in TITLES: return m.group(0)
     t = esc(TITLES[lid][2])
-    return f'<a class="lid" href="../{lid}/" title="{t}">{lid}</a>' if built(lid) and lid != X["id"] else f'<span class="lid" title="{t}">{lid}</span>'
+    if lid == X["id"]: return f'<span class="lid" title="{t}">{lid}</span>'
+    return f'<a class="lid" href="../{lid}/" title="{t}">{lid}</a>' if built(lid) else f'<a class="lid" href="../../#{lid}" title="{t} (older page)" data-old="1">{lid}</a>'
 def lids(h):
     parts = re.split(r"(<[^>]+>)", h); out, in_code = [], 0
     for s in parts:
@@ -148,8 +149,8 @@ for w in weeks:
     items = []
     for j, r in enumerate(w["lessons"]):
         cur = r["id"] == X["id"]
-        href = "#top" if cur else (f'../{r["id"]}/' if built(r["id"]) else f'#{r["id"]}')
-        items.append(f'<a href="{href}"' + (' aria-current="page"' if cur else ('' if built(r["id"]) else ' aria-disabled="true"')) + f'><span class="num">{j + 1}</span><span><b>{esc(r["title"])}</b><small>{r["dow"]} {r["date"][5:]}</small></span></a>')
+        href = "#top" if cur else (f'../{r["id"]}/' if built(r["id"]) else f'../../#{r["id"]}')  # not redone yet: the older page on the main site
+        items.append(f'<a href="{href}"' + (' aria-current="page"' if cur else ('' if built(r["id"]) else ' data-old="1"')) + f'><span class="num">{j + 1}</span><span><b>{esc(r["title"])}</b><small>{r["dow"]} {r["date"][5:]}</small></span></a>')
     op = " open" if w["week"] == X["week"] else ""
     navh.append(f'<details{op}><summary>Week {w["week"]} · {esc(w["title"])}<small>{len(w["lessons"])}</small></summary>{"".join(items)}</details>')
 
