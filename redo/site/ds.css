@@ -3,8 +3,9 @@
 :root{--space-4:4px;--space-6:6px;--space-8:8px;--space-12:12px;--space-14:14px;--space-18:18px;--space-24:24px;--radius-card:12px;--radius-callout:10px;--radius-chip:9px;--radius-btn:8px;--radius-kbd:5px;--radius-code:4px;--radius-tag:13px;--radius-pill:10.5px;--stroke-link:1.9px;--stroke-slab:1.5px;--stroke-device:1.4px;--stroke-pill:1.3px;--stroke-off:1.6px;--font-mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;--text-scale:1}
 /* Isometric Lesson Diagrams: interface pieces. Values come from tokens.css. */
 .ido-root, .ido-root * { box-sizing: border-box; }
-.ido-root { font-family: var(--font-mono); color: var(--ink); }
-.ido-stage-svg { width: 100%; height: 100%; display: block; overflow: visible; font-family: var(--diagram-font, var(--font-mono)); }
+.ido-root { font-family: var(--text-font, Comfortaa, system-ui, sans-serif); color: var(--ink); }
+.ido-root code, .ido-root kbd, .ido-root pre { font-family: var(--font-mono); }
+.ido-stage-svg { width: 100%; height: 100%; display: block; overflow: visible; font-family: var(--diagram-font, Comfortaa, system-ui, sans-serif); }
 .ido-stage-svg text { white-space: pre; }
 /* Dark theme: links lie on the dark floor, so they and their arrowheads take a light ink. Objects keep their light art and dark outlines. */
 [data-theme="dark"] .ido-stage-svg .ido-link[stroke="#211e1b"] { stroke: #e6dccb; }
@@ -76,8 +77,6 @@ html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-pill, html[data-dfont]:not
 .ido-tag--sand { background: var(--sand); }
 .ido-tag--violet { background: var(--violet); }
 .ido-tag--mint { background: var(--mint); }
-.ido-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border: 1.3px solid var(--problem-ink); border-radius: 6px; background: var(--problem-tile); color: var(--problem-ink); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.ido-badge--good { border-color: var(--good-ink); background: var(--green-tile); color: var(--good-ink); }
 
 .ido-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; height: 36px; padding: 0 14px 0 16px; border-radius: var(--radius-btn); font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
 .ido-btn--pop { background: var(--green); border: 1.5px solid var(--ink); box-shadow: var(--shadow-pop); font-weight: 600; }
@@ -122,8 +121,6 @@ html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-pill, html[data-dfont]:not
 .ido-toc a.is-now { border-left-color: var(--ink); color: var(--ink); font-weight: var(--w-head, 600); background: var(--next-tile); }
 .ido-toc a.is-now .tn { color: var(--ink); }
 
-.ido-code { padding: 0 4px; border: 1px solid var(--line); border-radius: var(--radius-code); background: var(--code-bg); font-size: 11.8px; color: var(--ink-2); }
-.ido-kbd { padding: 0 5px; border: 1px solid #c5bcb0; border-radius: var(--radius-kbd); background: var(--card); font-size: 11px; font-weight: 600; color: var(--muted); }
 .ido-eyebrow { font-size: 11px; font-weight: var(--w-head, 600); letter-spacing: 0.06em; text-transform: uppercase; }
 @media (prefers-reduced-motion: reduce) { .ido-enter, .ido-chip.is-changed { animation: none; } .ido-dots button { transition: none; } }
 
