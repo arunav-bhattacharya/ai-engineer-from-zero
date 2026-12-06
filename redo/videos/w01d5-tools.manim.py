@@ -100,7 +100,7 @@ class ToolCalling(Scene):
         # 2 · Why it guesses
         s = "why"; self.title(2, "Why it guesses")
         model = node("Model", BLUE, w=2.2).shift(UP * 1.2)
-        toks = VGroup(*[T(w, 34) for w in ["Your", "payment", "is", "probably", "fine."]]).arrange(RIGHT, buff=0.3).next_to(model, DOWN, buff=0.8)
+        toks = Tex("Your", "payment", "is", "probably", "fine.", arg_separator=" ", font_size=34, color=INK).next_to(model, DOWN, buff=0.8)  # one baseline, one part per word
         self.go(s, 0, FadeIn(model))
         self.go(s, 1, *[FadeIn(t, shift=RIGHT * 0.2) for t in toks], rt=1.2)
         api, db = node("Your API", BLUE, w=2.4), node("Payments DB", VIOLET, w=2.6)
@@ -128,7 +128,7 @@ class ToolCalling(Scene):
         self.play(FadeIn(over), run_time=0.5)
         stale = T(r"old the moment you paste it", 30, GOLD).next_to(rows, DOWN, buff=0.3)
         self.go(s, 3, Write(stale))
-        leak = T(r"every customer’s payments in one prompt", 32, RED).next_to(model, DOWN, buff=1.4)
+        leak = T(r"every customer’s payments in one prompt", 32, RED).move_to(DOWN * 2.0)
         self.go(s, 4, Write(leak))
         well = T(r"Well. That is not the fix we wanted.", 36, DIM).to_edge(DOWN, buff=0.6)
         self.go(s, 5, FadeIn(well))

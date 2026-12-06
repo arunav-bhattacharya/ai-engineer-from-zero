@@ -31,7 +31,7 @@
   var B = { api: G.server(-224, -84, 40), bot: G.model(0, 28), db: G.dot(224, -84, 34) };
   var C = { db: G.dot(-224, -28, 34), mid: G.docs(-84, 42), bot: G.model(56, -28), cust: G.person(196, 42) };
   var E = { cust: G.person(-252, -42), hire: G.person(-84, 42), list: G.docs(-14, -91), col: G.person(56, -28), db: G.dot(196, 42, 34) };
-  var Sy = { app: G.app(0, 0), cust: G.person(140, -70), llm: G.model(140, 70), gate: G.gate(-84, 42), tool: G.tool(-168, 84), db: G.dot(-280, 28, 34) };
+  var Sy = { app: G.app(28, -14), cust: G.person(154, -77), llm: G.model(154, 49), gate: G.gate(-84, 42), tool: G.tool(-196, 98), db: G.dot(-308, 42, 34) };
 
   var S = {
     ask: function (lt, L) {
@@ -122,7 +122,7 @@
     var over = name(Sy.db, 'Payments DB', 'database') + name(Sy.tool, 'get_payment_status') + name(Sy.app, 'Your code', 'server') + name(Sy.llm, 'The model', 'zap') + name(Sy.cust, 'Customer', 'user') +
       (guard ? name(Sy.gate, 'Permission check', 'lock', 'mint') : '');
     var pk = '', links = c.svg + m.svg + t1.svg + (t2 ? t2.svg : '') + d.svg;
-    var CALL = { x: 290, y: 30 }, RES = { x: -200, y: -40 };
+    var CALL = { x: 300, y: 30 }, RES = { x: -200, y: -40 };
     if (k === 'guess') {
       over += railL('same model · same question · now with one tool', 'violet', inA(lt, L[0]) * (lt < L[1] ? 1 : 0));
       over += fade(P({ x: Sy.llm.x, y: Sy.llm.y - 52, text: '?', tone: 'ink' }), inA(lt, L[1]) * (lt < L[2] ? 1 : 0));
