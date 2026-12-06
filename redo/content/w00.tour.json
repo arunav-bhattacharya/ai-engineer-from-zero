@@ -1,0 +1,144 @@
+{
+ "lesson": "w00",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w00.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Your manager wants an AI feature. A model is one part of that product, and someone else trained it.",
+     "say": "Your manager wants an A I feature. A model is one part of that product, and someone else trained it."
+    },
+    {
+     "text": "The middle of the map is one model call. Your app builds a prompt, sends it through an API, and gets an answer back.",
+     "say": "The middle of the map is one model call. Your app builds a prompt, sends it through an A P I, and gets an answer back."
+    },
+    {
+     "text": "Every other box does one job for that call. RAG and agents feed it, evals check it, and production runs it.",
+     "say": "Every other box does one job for that call. Rag and agents feed it, evals check it, and production runs it."
+    },
+    {
+     "text": "In 889 job postings from January 2026, about 70% built apps on models. Under 2% were about model training.",
+     "say": "In eight hundred and eighty-nine job postings from January twenty twenty-six, about seventy percent built apps on models. Under two percent were about model training."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "RAG and agents feed the call. Evals check it. Production runs it. Fine-tuning changes the model."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "An LLM is a fixed math function. For \"Your bill is due on the\", it gives \"15th\" 30%, \"1st\" 20% and \"last\" 8%.",
+     "say": "An L L M is a fixed math function. For, your bill is due on the, it gives fifteenth thirty percent, first twenty percent, and last eight percent."
+    },
+    {
+     "text": "It picks one token, adds it to the text, and goes around again. That is why replies appear word by word."
+    },
+    {
+     "text": "At temperature 0, one prompt run 1,000 times still gave 80 different completions. Server batching shifts the math slightly.",
+     "say": "At temperature zero, one prompt run a thousand times still gave eighty different completions. Server batching shifts the math slightly."
+    },
+    {
+     "text": "The weights stay fixed after training. A chat with the model does not change them."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Temperature 0 does not make a hosted model fully repeatable. Batching changes the math."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "From your code, a model call is an HTTP call. Messages go out as JSON, and text plus token counts come back.",
+     "say": "From your code, a model call is an H T T P call. Messages go out as jason, and text plus token counts come back."
+    },
+    {
+     "text": "Each call starts from zero. Call 2 cannot see call 1, unless the app sends the history again.",
+     "say": "Each call starts from zero. Call two cannot see call one, unless the app sends the history again."
+    },
+    {
+     "text": "Those earlier tokens count as input again, so a long chat costs more with each message."
+    },
+    {
+     "text": "Output tokens cost about 5 times as much as input. The top model costs about 100 times the smallest.",
+     "say": "Output tokens cost about five times as much as input. The top model costs about a hundred times the smallest."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Use the cheapest model that passes your tests."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The model does not know your documents. Your fee policy was never part of its training text."
+    },
+    {
+     "text": "Ahead of time, the app splits the docs into chunks, and stores each chunk with its embedding."
+    },
+    {
+     "text": "On each question, search finds the closest chunks, and the app pastes them into the prompt."
+    },
+    {
+     "text": "The model answers from those chunks, and cites them. The model itself never changes."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "When a RAG answer is wrong, look at what the search found before you touch the prompt."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "With tools, the model can ask your code to act, such as a lookup of a payment."
+    },
+    {
+     "text": "The model replies with a structured request: get_payment_status, with a payment ID.",
+     "say": "The model replies with a structured request: get payment status, with a payment I D."
+    },
+    {
+     "text": "Your code checks permissions, runs the function, and sends the result back. The model never runs it."
+    },
+    {
+     "text": "An agent runs tools in a loop until the task is done. Give it a step limit and a cost cap."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "The model never runs your function. Your code is the place for the careful work."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Evals run realistic inputs and grade each answer, pass or fail. Read real traces first."
+    },
+    {
+     "text": "Production adds cost control, traces and guardrails. 100,000 calls a day at example prices cost $700.",
+     "say": "Production adds cost control, traces and guardrails. A hundred thousand calls a day, at example prices, cost seven hundred dollars."
+    },
+    {
+     "text": "Prompt injection has no filter fix. Never give one agent private data, untrusted input and a way out."
+    },
+    {
+     "text": "Fine-tuning is the only box that changes the weights. Try prompts, RAG and tools first.",
+     "say": "Fine-tuning is the only box that changes the weights. Try prompts, rag and tools first."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Never give one agent private data, untrusted input and a way to send data out."
+   ]
+  }
+ ]
+}

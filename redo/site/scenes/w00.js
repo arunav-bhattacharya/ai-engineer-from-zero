@@ -1,0 +1,128 @@
+/* w00 · The whole map, in one sitting: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   The one call runs up the V axis: Customer -V(10)-> Your app -V(10)-> LLM -V(10)-> Traces.
+   Across it, along U: Your docs -U(10)-> Your app -U(10)-> Tools, and Your examples -U(10)-> LLM -U(10)-> Evals.
+   Each step is a run of beats (content/w00.tour.json): scene(step, beat) draws the moment a beat is spoken. */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
+  var O = {
+    cust: G.person(-252, 112), app: G.app(-112, 42), llm: G.model(28, -28), trace: G.docs(168, -98),
+    vdb: G.vdb(-252, -28), tool: G.tool(28, 112), ex: G.docs(-112, -98), evals: G.gate(168, 42)
+  };
+  var TY = [-172, -146], RX = 316, RY = [-40, -12, 16], BX = 270, BY = [138, 164, 190];
+  var STEPS = [
+    { t: 'One call sits in the middle of the map', short: 'Tokens', sec: 0 },
+    { t: 'The model writes one token at a time', short: 'One call', sec: 1 },
+    { t: 'Each call starts from zero', short: 'RAG', sec: 2 },
+    { t: 'RAG puts the right text in the prompt', short: 'Tools', sec: 4 },
+    { t: 'The model asks, and your code runs the tool', short: 'The rest', sec: 6 },
+    { t: 'Evals, production and fine-tuning wrap the call', short: '', sec: 7 }
+  ];
+  var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
+  var ALL = ['cust', 'app', 'llm', 'trace', 'vdb', 'tool', 'ex', 'evals'];
+  var SHOW = [ALL, ['app', 'llm', 'ex'], ['cust', 'app', 'llm'], ['cust', 'app', 'llm', 'vdb'], ['cust', 'app', 'llm', 'tool'], ALL];
+  var HI = [[['app'], ['app', 'llm'], [], []], [['llm'], ['llm'], ['llm'], ['ex']], [['app'], ['app'], ['llm'], ['llm']],
+    [['vdb'], ['vdb'], ['vdb', 'app'], ['llm']], [['tool'], ['llm'], ['app', 'tool'], ['tool']], [['evals'], ['trace'], ['tool'], ['ex', 'llm']]];
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var show = {}, hi = {}; SHOW[s].forEach(function (k) { show[k] = true; }); HI[s][b].forEach(function (k) { hi[k] = true; });
+    var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    if (s === 0 && !at(2)) { show.trace = show.vdb = show.tool = show.ex = show.evals = false; }
+    var L = {};
+    if (show.cust && show.app) L.ca = D.Connect(O.cust, O.app, { id: 'ca', heads: 'both' });
+    if (show.app && show.llm) L.al = D.Connect(O.app, O.llm, { id: 'al', heads: 'both', busy: s === 1 && b === 1 });
+    if (show.llm && show.trace) L.lt = D.Connect(O.llm, O.trace, { id: 'lt', variant: 'dashed' });
+    if (show.vdb && show.app) L.va = D.Connect(O.app, O.vdb, { id: 'va', heads: 'both' });
+    if (show.app && show.tool) L.at = D.Connect(O.app, O.tool, { id: 'at', heads: 'both' });
+    if (show.ex && show.llm) L.el = D.Connect(O.ex, O.llm, { id: 'el', variant: s === 5 && b === 3 ? 'solid' : 'dashed' });
+    if (show.llm && show.evals) L.le = D.Connect(O.llm, O.evals, { id: 'le' });
+    var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
+    var ents = (show.ex ? D.Docs({ x: O.ex.x, y: O.ex.y, count: 6, highlight: hi.ex, dim: s === 1 && b < 3 }) : '') +
+      (show.trace ? D.Docs({ x: O.trace.x, y: O.trace.y, count: 4, highlight: hi.trace }) : '') +
+      (show.vdb ? D.VectorDB({ x: O.vdb.x, y: O.vdb.y, highlight: hi.vdb, hit: s === 3 && b >= 2 ? ['#9fd28f'] : null }) : '') +
+      (show.llm ? D.Model({ x: O.llm.x, y: O.llm.y, mat: 'purple', highlight: hi.llm, glow: hi.llm }) : '') +
+      (show.app ? D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) : '') +
+      (show.evals ? D.Gate({ x: O.evals.x, y: O.evals.y, state: 'open', highlight: hi.evals }) : '') +
+      (show.tool ? D.Tool({ x: O.tool.x, y: O.tool.y, mat: 'green', highlight: hi.tool }) : '') +
+      (show.cust ? D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', face: 'right', highlight: hi.cust }) : '');
+    var names = { cust: 'Customer', app: 'Your app', llm: 'LLM', trace: 'Traces', vdb: 'Your docs', tool: 'Tools', ex: 'Your examples', evals: 'Evals' };
+    var over = Object.keys(names).map(function (k) {
+      if (!show[k]) return '';
+      var q = O[k]; return P({ x: q.x, y: G.under(q), text: names[k], tone: hi[k] ? 'mint' : 'plain' });
+    }).join('');
+    var pk = '', anims = [];
+    var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
+    var go = function (link, id, kind, opt) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, opt || {})]); };
+    if (s === 0) {
+      over += note(0, TY[0], 'a model: one part of the product', 'sand', 0);
+      if (at(1)) over += note(RX, RY[0], '1 · build a prompt', 'violet', 1) + note(RX, RY[1], '2 · send it through an API', 'violet', 1) + note(RX, RY[2], '3 · get an answer back', 'violet', 1);
+      if (at(2)) over += note(0, TY[1], 'RAG, agents feed it · evals check it · production runs it', 'mint', 2);
+      if (at(3)) over += note(BX, BY[0], '889 postings: ~70% apps on models', 'mint', 3) + note(BX, BY[1], 'under 2%: model training', 'sand', 3);
+      if (now(0)) go('ca', 'q', 'req');
+      if (now(1)) { go('al', 'p', 'msg'); go('al', 'a', 'back', { delay: 1300, back: true }); }
+    }
+    if (s === 1) {
+      over += note(0, TY[0], '"Your bill is due on the" → 15th 30% · 1st 20% · last 8%', 'violet', 0);
+      if (at(1)) over += note(RX, RY[0], 'pick one token, add it, go again', 'mint', 1);
+      if (at(2)) over += note(BX, BY[0], 'temperature 0: 80 completions from 1,000 runs', 'danger', 2) + note(BX, BY[1], 'cause: batching on the server', 'sand', 2);
+      if (at(3)) over += note(-300, -98, 'weights: fixed after training', 'sand', 3);
+      if (now(1)) { go('al', 't1', 'back', { back: true, duration: 700 }); go('al', 't2', 'back', { back: true, duration: 700, delay: 700 }); go('al', 't3', 'back', { back: true, duration: 700, delay: 1400 }); }
+    }
+    if (s === 2) {
+      over += note(0, TY[0], 'messages out as JSON · text and token counts back', 'violet', 0);
+      if (at(1)) over += note(RX, RY[0], 'call 2, no history: it cannot know', 'danger', 1) + note(RX, RY[1], 'call 3, history sent again: it knows', 'mint', 1);
+      if (at(2)) over += note(BX, BY[0], 'old tokens billed again on every turn', 'sand', 2);
+      if (at(3)) over += note(BX, BY[1], 'output ≈ 5 × input · top model ≈ 100 × smallest', 'sand', 3);
+      if (now(0)) { go('al', 'p', 'msg'); go('al', 'a', 'back', { delay: 1300, back: true }); }
+      if (now(1)) { go('ca', 'q', 'req'); go('al', 'h', 'heavy', { delay: 1300 }); }
+    }
+    if (s === 3) {
+      over += note(0, TY[0], 'your fee policy: never in the training text', 'sand', 0);
+      if (at(1)) over += note(-252, -110, 'chunks + embeddings, ahead of time', 'violet', 1);
+      if (at(2)) over += note(RX, RY[0], 'closest chunks → into the prompt', 'mint', 2);
+      if (at(3)) over += note(RX, RY[1], 'answer from the chunks, with citations', 'mint', 3) + note(BX, BY[0], 'the model itself never changes', 'violet', 3);
+      if (now(1)) { go('va', 'w', 'write'); }
+      if (now(2)) { go('ca', 'q', 'req'); go('va', 'r', 'req', { delay: 1300 }); go('va', 'c', 'back', { delay: 2600, back: true }); }
+      if (now(3)) { go('al', 'p', 'msg'); go('al', 'a', 'back', { delay: 1300, back: true }); }
+    }
+    if (s === 4) {
+      over += note(0, TY[0], 'tools: the model asks your code to act', 'sand', 0);
+      if (at(1)) over += note(RX, RY[0], 'get_payment_status {"payment_id": "P-123"}', 'violet', 1);
+      if (at(2)) over += note(BX, BY[0], 'your code: permissions · inputs · logs', 'mint', 2);
+      if (at(3)) over += note(BX, BY[1], 'an agent: tools in a loop · a step limit, a cost cap', 'sand', 3);
+      if (now(1)) go('al', 'r', 'msg', { back: true });
+      if (now(2)) { go('at', 'c', 'req'); go('at', 'v', 'back', { delay: 1300, back: true }); go('al', 'p', 'msg', { delay: 2600 }); }
+    }
+    if (s === 5) {
+      over += note(RX, RY[2] + 30, 'pass or fail · read traces first', 'mint', 0);
+      if (at(1)) over += note(0, TY[0], '100,000 calls a day at $2 and $10 per million: $700', 'sand', 1);
+      if (at(2)) over += note(BX, BY[0], 'never give one agent all three:', 'danger', 2) + note(BX, BY[1], 'private data · untrusted input · a way out', 'danger', 2);
+      if (at(3)) over += note(0, TY[1], 'fine-tuning: the only box that changes the weights', 'violet', 3);
+      if (now(0)) go('le', 'e', 'msg');
+      if (now(1)) { go('lt', 't', 'write'); go('lt', 't2', 'write', { delay: 500 }); }
+      if (now(3)) { go('el', 'x', 'write'); go('el', 'x2', 'write', { delay: 500 }); }
+    }
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims,
+      label: 'The map of AI engineering on an isometric floor. A customer talks to your app, and your app calls the LLM in the middle. Your docs feed the app, tools sit beside it, evals check the LLM, traces record each call, and your examples can change the model.' };
+  }
+  // Readouts: questions a newcomer would ask, answered in plain words.
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var box = [['The one call', 'The one call', 'Every box', 'The job ads'][b], 'The LLM', 'The API call', 'RAG', 'Tools and agents', ['Evals', 'Production', 'Security', 'Fine-tuning'][b]][s];
+    var job = [['Build a product on a model', 'Prompt out, answer back', 'Feed, check, run, change', 'Mostly apps on models'][b],
+      ['Guess the next token', 'One token per turn', 'Sample with some randomness', 'Weights stay fixed'][b],
+      ['Messages out, text back', 'Send the history again', 'Pay for old tokens again', 'Pick the cheapest that passes'][b],
+      ['Add facts it never saw', 'Index the docs ahead', 'Find the closest chunks', 'Answer from the chunks'][b],
+      ['Let the model ask to act', 'A structured request', 'Your code runs it', 'Loop until done'][b],
+      ['Score each answer', 'Cost, traces, guardrails', 'Design out the trifecta', 'Change the weights'][b]][s];
+    var risk = [['A vague picture', 'warn'], ['Repeatable at temperature 0?', 'warn'], ['It forgets every call', 'warn'], ['The right chunk is missing', 'warn'],
+      ['A retry pays twice', 'warn'], [['Tuning by gut feel', 'warn'], ['A runaway bill', 'warn'], ['Prompt injection', 'warn'], ['Facts still go stale', 'warn']][b]][s];
+    return [['Which box?', box, 'good'], ['What does it do?', job, 'good'], ['What can go wrong?', risk[0], risk[1]]];
+  }
+  window.LESSON_STAGE = {
+    id: 'w00', title: 'The whole map, in one sitting', level: 'Beginner',
+    legend: [['request', '#f3b47f'], ['answer', '#9fd28f'], ['prompt', '#efb041', 1], ['data', '#5d5466', 1]],
+    viewBox: [-440, -190, 880, 392],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
+  };
+})();
