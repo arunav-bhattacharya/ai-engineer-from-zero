@@ -215,11 +215,16 @@
     Object.keys(MATS).forEach(function (k) {
       var c = MATS[k];
       s += '<linearGradient id="ido-' + k + '-top" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient>' +
-        '<linearGradient id="ido-' + k + '-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c[2] + '"/><stop offset="1" stop-color="' + c[3] + '"/></linearGradient>';
+        '<linearGradient id="ido-' + k + '-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c[2] + '"/><stop offset="1" stop-color="' + c[3] + '"/></linearGradient>' +
+        '<linearGradient id="ido-' + k + '-round" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + c[0] + '"/><stop offset=".5" stop-color="' + c[2] + '"/><stop offset="1" stop-color="' + c[3] + '"/></linearGradient>';
     });
     s += '<linearGradient id="ido-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3d6f3"/><stop offset="1" stop-color="#c9b5e6"/></linearGradient>' +
       '<linearGradient id="ido-screen-glare" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
       '<linearGradient id="ido-cyl-sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#4b2f6b" stop-opacity=".08"/></linearGradient>' +
+      '<radialGradient id="ido-skin-light" cx=".38" cy=".34" r=".78"><stop offset="0" stop-color="#fbe6d4"/><stop offset="1" stop-color="#e2ad86"/></radialGradient>' +
+      '<radialGradient id="ido-skin-mid" cx=".38" cy=".34" r=".78"><stop offset="0" stop-color="#efc39e"/><stop offset="1" stop-color="#c38658"/></radialGradient>' +
+      '<radialGradient id="ido-skin-deep" cx=".38" cy=".34" r=".78"><stop offset="0" stop-color="#c99069"/><stop offset="1" stop-color="#875334"/></radialGradient>' +
+      '<radialGradient id="ido-globe" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#e4f3fb"/><stop offset=".6" stop-color="#a9d3ec"/><stop offset="1" stop-color="#7aaed3"/></radialGradient>' +
       '<filter id="ido-blur-sm" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>' +
       '<filter id="ido-blur-md" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>' +
       '<filter id="ido-blur-lg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6.5"/></filter>' +

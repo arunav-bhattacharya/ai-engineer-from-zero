@@ -1,0 +1,54 @@
+{
+  "lesson": "w01d4",
+  "note": "Guided tour of the stage. One beat = one narration line and the diagram state while it is spoken (scenes/w01d4.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+  "steps": [
+    {
+      "beats": [
+        { "text": "A customer asks your support bot a simple question: what is the late fee?" },
+        { "text": "Your app sends the question to the model, and nothing else." },
+        { "text": "The model never saw your fee schedule. So it writes the most likely answer: $35.", "say": "The model never saw your fee schedule. So it writes the most likely answer: thirty-five dollars." },
+        { "text": "Your rule says $25. The answer sounds sure, and it is wrong.", "say": "Your rule says twenty-five dollars. The answer sounds sure, and it is wrong." }
+      ],
+      "rule": ["warn", "The trap", "An answer that sounds sure and is wrong costs more than no answer."]
+    },
+    {
+      "beats": [
+        { "text": "Now we fix it. The work starts before any customer asks." },
+        { "text": "Your code reads the five policy documents." },
+        { "text": "The chunker cuts each document into chunks of a few hundred tokens." }
+      ]
+    },
+    {
+      "beats": [
+        { "text": "The embedding model reads each chunk and writes a list of 768 numbers.", "say": "The embedding model reads each chunk and writes a list of seven hundred and sixty-eight numbers." },
+        { "text": "Think of the list as a profile of the text. Close numbers mean close topics." },
+        { "text": "The vector database keeps each chunk next to its numbers." }
+      ],
+      "rule": ["tip", "Analogy", "A vector is a personality profile for text. Close scores mean close topics."]
+    },
+    {
+      "beats": [
+        { "text": "Now the customer asks the same question again." },
+        { "text": "Your app turns the question into numbers with the same embedding model." },
+        { "text": "The vector database returns the chunks with the closest numbers. The app keeps the top two." }
+      ]
+    },
+    {
+      "beats": [
+        { "text": "The app puts the two chunks and the question into one prompt." },
+        { "text": "The model reads the fee chunk and answers: $25.", "say": "The model reads the fee chunk and answers: twenty-five dollars." },
+        { "text": "The app also shows the source line. The model stays the same. Only what it reads changes." }
+      ],
+      "rule": ["insight", "Key idea", "The model stays the same. Only what it reads changes."]
+    },
+    {
+      "beats": [
+        { "text": "Now we break it on purpose. A customer writes: I was charged twice." },
+        { "text": "The refund chunk has the answer, but it ranks third. A top two search drops it." },
+        { "text": "The model never sees the refund text. The honest answer is: I do not know." },
+        { "text": "So when an answer is wrong, print what the search found before you change the prompt." }
+      ],
+      "rule": ["next", "Rule", "Print what was retrieved before you touch the prompt."]
+    }
+  ]
+}
