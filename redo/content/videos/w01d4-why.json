@@ -1,0 +1,100 @@
+{
+ "slug": "w01d4-why",
+ "title": "Why RAG: the open-book exam",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A customer asks your support bot a simple question.",
+    "What is the late fee?",
+    "The bot answers at once. Usually, thirty-five dollars.",
+    "Your fee schedule says twenty-five.",
+    "So where did thirty-five come from? ..."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with what you already know.",
+    "A model learns from public text, up to a cutoff date.",
+    "Your fee schedule was never in that text.",
+    "So the model does what it always does. It writes the most likely next words.",
+    "Thirty-five dollars is a likely late fee on the web. It is wrong for you.",
+    "Here is the wish. Let the model read your rule first. Then let it answer."
+   ]
+  },
+  {
+   "id": "tune",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Perhaps you think: easy. Train the model on the fee schedule.",
+    "That is fine-tuning. Now watch what happens on Monday.",
+    "The fee changes. You train again, and that takes hours.",
+    "Then a customer asks: which page says that?",
+    "The model cannot point to a page. The rule is now a blur in its weights.",
+    "Well. That is not the fix we wanted."
+   ]
+  },
+  {
+   "id": "exam",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of an open-book exam.",
+    "The student is smart, but never read your handbook.",
+    "Before each question, a librarian finds the two right pages, and puts them on the desk.",
+    "The student answers from those pages.",
+    "Now map it, part by part.",
+    "The student is the model.",
+    "The handbook is your documents.",
+    "The librarian is the search step in your code.",
+    "And the pages on the desk are chunks of text in the prompt."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Same model. Same question. But now the late-fee page sits in the prompt.",
+    "Pause, and make a guess. What does the bot say now?",
+    "Twenty-five dollars. And it can show the page that it used.",
+    "Notice what changed. The model stayed the same. Only what it reads changed."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This idea has a long name. Retrieval-augmented generation.",
+    "Retrieval: the librarian fetches the pages.",
+    "Augmented: the pages go into the prompt.",
+    "Generation: the model writes the answer.",
+    "Everyone just says RAG."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does the picture break?",
+    "A real student notices when the pages do not answer the question.",
+    "A model can still guess. So tell it to say, I do not know.",
+    "And if the librarian brings the wrong pages, the answer is wrong, even from a perfect student.",
+    "One more limit. If all your documents fit in the prompt, you can skip the search."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. Where did thirty-five come from?",
+    "From the memory of the model. Blurry, and old.",
+    "RAG puts the real page on the desk, where the text is sharp.",
+    "The model stays the same. Only the pages change.",
+    "Next, we look inside the librarian, and see how it finds the right pages."
+   ]
+  }
+ ]
+}

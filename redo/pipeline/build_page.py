@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Build one lesson page in the Isometric Lesson Diagrams layout.
+usage: build_page.py LESSON.json OLD_COMPILED.json MEDIA.json OUT_DIR
+LESSON.json is a lesson in the content/v2 schema plus an "iso" block; the stage scenes live in redo/site/scenes/<id>.js.
+OLD_COMPILED.json is the lesson from web/data/course-full.json (id, k, week, day, date, dow).
+MEDIA.json comes from assemble.py: video cues and sentence timings, Listen tracks."""
+import html, json, pathlib, re, sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parent.parent
+SITE = HERE.parent / "site"
+sys.path.insert(0, str(HERE))
+import compile_lesson as C  # md(), inline(), hl() and lesson() from the course compiler
+
+LF, OLDF, MF, OUT = sys.argv[1:5]
+L = json.load(open(LF)); OLD = json.load(open(OLDF)); MEDIA = json.load(open(MF)); OUT = pathlib.Path(OUT)
+R = {k: OLD[k] for k in ("id", "k", "title", "date", "dow")}
+X = C.lesson(L, R, OLD["week"], OLD["day"], {})
+esc = html.escape
+
+# lesson ids (w01d2, w00s) become small links; titles come from the schedule
+TITLES = {}
+for line in (REPO / "brief/schedule.txt").read_text().splitlines():
+    p = line.split(None, 3)
+    if len(p) == 4: TITLES[p[1]] = (p[0], p[2], p[3])
+def lids(h):
+    parts = re.split(r"(<[^>]+>)", h); out, in_code = [], 0
+    for s in parts:
+        if s.startswith("<"):
+            if re.match(r"<(code|pre|a)\b", s): in_code += 1
+            elif re.match(r"</(code|pre|a)>", s): in_code = max(0, in_code - 1)
+            out.append(s); continue
+        if not in_code:
+            s = re.sub(r"\b(w\d\d(?:d\d+|s)?)\b", lambda m: f'<a class="lid" href="#{m.group(1)}" title="{esc(TITLES.get(m.group(1), ("", "", ""))[2])}">{m.group(1)}</a>' if m.group(1) in TITLES else m.group(0), s)
+        out.append(s)
+    return "".join(out)
+
+ICON = {"warn": "!", "tip": "✓", "insight": "i", "next": "→"}
+def callout(kind, title, body):
+    return f'<div class="ido-callout ido-callout--{kind}"><div class="ido-callout__icon" aria-hidden="true">{ICON[kind]}</div><div><div class="ido-callout__title">{title}</div>{body}</div></div>'
+
+def quiz(q, cls=""):
+    opts = "".join(f'<button class="quiz__opt" data-i="{i}">{C.inline(o)}</button>' for i, o in enumerate(q["options"]))
+    return f'<div class="quiz {cls}" data-answer="{q["answer"]}"><div class="quiz__q">{C.inline(q["q"])}</div><div class="quiz__opts">{opts}</div><div class="quiz__why">{C.inline(q["why"])}</div></div>'
+
+def tryit(t):
+    if not t: return ""
+    steps = "".join(f"<li>{re.sub(r'^<p>|</p>$', '', s)}</li>" for s in t["steps"])
+    exp = f'<div class="tryit__expect"><b>You should see:</b> {re.sub(r"^<p>|</p>$", "", t["expect"])}</div>' if t.get("expect") else ""
+    return f'<div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · {t["minutes"]} min</span>{t["title"]}</div><ol>{steps}</ol>{exp}</div>'
+
+def video_block(v):
+    sid = "vid-" + v["slug"]
+    rate = "".join(f'<button data-rate="{r}" aria-pressed="{str(r == 1).lower()}">{n}</button>' for r, n in ((0.85, "Slow"), (1, "Medium"), (1.2, "Fast")))
+    return (f'<section class="vidcard ido-card"><div class="vidcard__head"><b>{esc(v["title"])}</b><span class="ido-tag ido-tag--violet">Video · {MEDIA["vlen"][v["slug"]]}</span></div>'
+            f'<div class="vid" data-topic="{v["slug"]}"><div class="vid__frame"><video id="{sid}" controls preload="metadata" playsinline></video><div class="vid__cap" aria-live="off"></div></div><audio preload="auto"></audio>'
+            f'<div class="vid__meta"><div><small class="vid__sub"></small></div><div class="vid__rate" data-for="{sid}"><div class="seg" role="group" aria-label="Playback speed">{rate}</div></div></div></div></section>')
+
+n = len(X["sections"])
+body = []
+# Before you start: what you need from earlier lessons, then a guess before you read
+before = "".join(f'<div><a class="lid" href="#{b["id"]}">{b["id"]}</a> {b["idea"]}</div>' for b in X["before"])
+body.append(f'<section class="lead ido-card"><div class="ido-eyebrow">Before you start</div><div class="before">{before}</div>'
+            f'<div class="ido-eyebrow">Make a guess first</div>{quiz(X["guess"])}</section>')
+videos = MEDIA.get("videos", [])
+for i, s in enumerate(X["sections"]):
+    refs = "".join(f'<a href="{esc(r["url"])}" target="_blank" rel="noopener">{r["title"]}</a>' for r in s["refs"])
+    body.append(f'<article class="sec ido-card" id="sec-{i + 1}" data-sec="{i}"><div class="eyebrow-row"><span class="ido-eyebrow">Part {i + 1} of {n}</span></div>'
+                f'<h2>{esc(s["h"])}</h2><div class="prose">{lids(s["html"])}</div>{tryit(s["try"])}<div class="refs">{refs}</div></article>')
+    for v in [v for v in videos if v["after"] == i]:
+        body.append(video_block(v))
+    if i == 0 and MEDIA.get("later"):
+        body.append('<div class="soon">' + MEDIA["later"] + '</div>')
+
+# The picture in words, then the worked example
+body.append(f'<section class="extra ido-card"><div class="ido-eyebrow">The picture to keep</div>{callout("tip", "Analogy", lids(X["analogy"]))}</section>')
+steps = "".join(f'<li><div class="prose">{lids(w["say"])}</div>' + (f'<div class="code"><pre>{w["code"]}</pre></div>' if w["code"] else "") + "</li>" for w in X["worked"]["steps"])
+body.append(f'<section class="extra ido-card"><div class="ido-eyebrow">Worked example</div><h2>{esc(X["worked"]["title"])}</h2><ol class="worked">{steps}</ol></section>')
+tabs = "".join(f'<button data-tab="c{i}" aria-pressed="{str(i == 0).lower()}">{esc(c["title"])}</button>' for i, c in enumerate(X["code"]))
+panes = "".join(f'<div class="code" data-pane="c{i}"{" hidden" if i else ""}><div class="code__bar">{esc(c["title"])}<span>{esc(c["run"])}</span></div><pre>{c["html"]}</pre></div>' for i, c in enumerate(X["code"]))
+body.append(f'<section class="extra ido-card codeset"><div class="ido-eyebrow">The code</div><div class="tabs seg" role="group">{tabs}</div>{panes}'
+            f'{callout("insight", "For JVM engineers", lids(X["kotlin"]))}</section>')
+body.append(f'<section class="extra ido-card">{callout("warn", "Common mistake", lids(X["mistake"]))}<div style="height:10px"></div>{callout("next", "At work", lids(X["tieIn"]))}</section>')
+T = X["task"]
+body.append(f'<section class="extra ido-card"><div class="ido-eyebrow">Your task</div><h2>{T["title"]}</h2><div class="prose"><ol>' + "".join(f"<li>{s}</li>" for s in T["steps"]) + "</ol>"
+            + "<p><b>Hints</b></p><ul>" + "".join(f"<li>{h}</li>" for h in T["hints"]) + f'</ul><p><b>Done when:</b> {T["doneWhen"]}</p></div></section>')
+E = X["explainBack"]
+body.append(f'<section class="extra ido-card explain"><div class="ido-eyebrow">Explain it back</div><p class="prose">{C.inline(E["prompt"])}</p><textarea aria-label="Your explanation"></textarea>'
+            f'<details><summary>Compare with a model answer</summary><p class="prose">{C.inline(E["answer"])}</p></details></section>')
+checks = "".join('<div class="ido-check is-done"><span class="ido-check__box"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>' + r + "</div>" for r in X["recap"])
+body.append(f'<section class="extra ido-card"><div class="ido-eyebrow">Recap</div><div style="display:grid;gap:9px;margin-top:8px">{checks}</div></section>')
+body.append('<section class="extra ido-card"><div class="ido-eyebrow">Check yourself</div>' + "".join(quiz(q) for q in X["check"]) + "</section>")
+terms = "".join(f'<div><b>{esc(t["term"])}</b>{C.inline(t["plain"])}</div>' for t in X["terms"])
+body.append(f'<section class="extra ido-card"><div class="ido-eyebrow">Key terms</div><div class="terms" style="margin-top:8px">{terms}</div></section>')
+D = X["deeper"]
+src = "".join(f'<li><a href="{esc(s["url"])}" target="_blank" rel="noopener">{esc(s["title"])}</a></li>' for s in X["sources"])
+body.append(f'<section class="extra ido-card"><details><summary>Go deeper · {D["minutes"]} min</summary><div class="prose" style="margin-top:10px">{lids(D["html"])}</div></details>'
+            f'<div class="ido-eyebrow" style="margin-top:14px">Sources</div><ul class="prose">{src}</ul></section>')
+
+# Course contents
+weeks = json.load(open(REPO / "brief/index.json"))
+navh = ['<h2>Course contents</h2><div class="nav__tools"><button data-all="open">Expand all</button><button data-all="close">Collapse all</button></div>']
+for w in weeks:
+    items = []
+    for j, r in enumerate(w["lessons"]):
+        cur = r["id"] == X["id"]
+        items.append(f'<a href="#{r["id"]}"' + (' aria-current="page"' if cur else ' aria-disabled="true"') + f'><span class="num">{j + 1}</span><span><b>{esc(r["title"])}</b><small>{r["dow"]} {r["date"][5:]}</small></span></a>')
+    op = " open" if w["week"] == X["week"] else ""
+    navh.append(f'<details{op}><summary>Week {w["week"]} · {esc(w["title"])}<small>{len(w["lessons"])}</small></summary>{"".join(items)}</details>')
+
+WT = next(w["title"] for w in weeks if w["week"] == X["week"])
+META = {"id": X["id"], "title": X["title"], "goal": L["goal"], "minutes": X["minutes"], "crumb": f"Week {X['week']} · {WT}  /  Day {X['day']} · {X['dow']} {X['date']}"}
+iso = L["iso"]
+
+listen = ""
+if MEDIA.get("listen"):
+    rate = "".join(f'<button data-rate="{r}" aria-pressed="{str(r == 1).lower()}">{n}</button>' for r, n in ((0.9, "Slow"), (1, "Medium"), (1.15, "Fast")))
+    listen = (f'<section class="listen ido-card" id="listen"><div class="ido-eyebrow">Listen to this lesson</div><div class="listen__voice" id="lsVoice"></div>'
+              f'<div class="listen__row"><button class="ido-btn ido-btn--pop listen__play" id="lsPlay" aria-label="Play or pause"></button><input class="listen__bar" id="lsBar" type="range" min="0" max="1000" value="0" aria-label="Position"><span class="listen__time" id="lsTime"></span></div>'
+              f'<div class="seg" id="lsRate" role="group" aria-label="Speed" style="margin-top:10px">{rate}</div><div class="chap" id="lsChap"></div></section>')
+
+ex = (SITE.parent.parent / "redo/site/shell.html").read_text()
+page = (ex.replace("{{TITLE}}", esc(X["title"]) + " · AI Engineer, from zero")
+          .replace("{{CSS}}", (SITE / "ds.css").read_text() + "\n" + (SITE / "lesson.css").read_text())
+          .replace("{{NAV}}", "".join(navh)).replace("{{BODY}}", "\n".join(body)).replace("{{LISTEN}}", listen)
+          .replace("{{BUNDLE}}", (SITE / "bundle.js").read_text())
+          .replace("{{SCENE}}", (SITE / f"scenes/{X['id']}.js").read_text())
+          .replace("{{DATA}}", "window.LESSON_META = " + json.dumps(META, ensure_ascii=False) + ";\nwindow.LESSON_MEDIA = " + json.dumps(MEDIA, ensure_ascii=False).replace("</", "<\\/") + ";")
+          .replace("{{APP}}", (SITE / "app.js").read_text()).replace("{{LESSON_JS}}", (SITE / "lesson.js").read_text()))
+OUT.mkdir(parents=True, exist_ok=True)
+(OUT / "index.html").write_text(page)
+print("wrote", OUT / "index.html", len(page) // 1024, "KB")

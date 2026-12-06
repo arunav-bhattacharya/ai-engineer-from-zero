@@ -1,0 +1,82 @@
+#!/usr/bin/env node
+/* Render a House 3D video: headless Chrome draws each frame from time alone, ffmpeg encodes it.
+   usage: node render_iso.js SCENE_JS TIMELINE_JSON OUT_MP4 [--scenes=a,b] [--stills=DIR] [--jobs=4]
+   1280 x 720 viewport at deviceScaleFactor 2 = 2560 x 1440, 30 fps, JPEG q92 frames, H.264 CRF 20 veryfast yuv420p +faststart.
+   One file per scene, rendered in parallel, then joined with the concat demuxer (-c copy). */
+const fs = require('fs'), path = require('path'), os = require('os'), { spawn, execFileSync } = require('child_process');
+const puppeteer = require(process.env.PPTR || 'puppeteer-core');
+const [sceneJs, timelineJson, outMp4] = process.argv.slice(2);
+const opt = Object.fromEntries(process.argv.slice(5).filter(a => a.startsWith('--')).map(a => a.slice(2).split('=')));
+const SITE = path.join(__dirname, '..', 'site'), FPS = 30;
+const TL = JSON.parse(fs.readFileSync(timelineJson, 'utf8'));
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+
+function framePage() {
+  const css = fs.readFileSync(path.join(SITE, 'ds.css'), 'utf8');
+  return `<!doctype html><html data-theme="light"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400..700&display=swap">
+<style>${css}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:var(--paper)}
+#f{position:relative;width:1280px;height:720px;font-family:Comfortaa,system-ui,sans-serif}
+#f .ido-stage-svg, #f .ido-stage-svg text{font-family:Comfortaa,system-ui,sans-serif}
+#c{position:absolute;inset:0}
+#c svg{width:1280px;height:720px;display:block}
+.beat{position:absolute;left:34px;top:28px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px;color:var(--ink)}
+.beat i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.6px solid var(--ink);background:var(--green);font-size:13px}
+.big{position:absolute;left:0;right:0;text-align:center;font-weight:700;color:var(--ink);letter-spacing:-.3px}
+.brand{position:absolute;right:30px;bottom:22px;font-size:12px;font-weight:700;color:var(--muted)}
+</style></head><body><div id="f"><div id="c"></div><div class="beat" id="beat"></div><div id="big"></div><div class="brand">AI Engineer, from zero</div></div>
+<script>${fs.readFileSync(path.join(SITE, 'bundle.js'), 'utf8')}</script>
+<script>window.TL = ${JSON.stringify(TL)};</script>
+<script>${fs.readFileSync(sceneJs, 'utf8')}</script>
+</body></html>`;
+}
+
+async function renderScene(browser, sc, idx, file) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 2 });
+  const html = path.join(os.tmpdir(), `iso-frame-${process.pid}.html`);
+  fs.writeFileSync(html, framePage());
+  await page.goto('file://' + html, { waitUntil: 'networkidle0' });
+  await page.evaluate(async () => { for (const w of [400, 500, 600, 700]) await document.fonts.load(w + ' 16px Comfortaa'); await document.fonts.ready; window.setupMeasure(); });
+  const n = Math.round((sc.end - sc.start) * FPS);
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
+    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-movflags', '+faststart', file], { stdio: ['pipe', 'inherit', 'inherit'] });
+  for (let i = 0; i < n; i++) {
+    await page.evaluate((t) => window.draw(t), sc.start + i / FPS);
+    const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
+    if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
+  }
+  ff.stdin.end(); await new Promise(r => ff.on('close', r)); await page.close();
+  process.stdout.write(`  scene ${idx + 1} ${sc.id}: ${n} frames\n`);
+}
+
+(async () => {
+  const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--hide-scrollbars', '--font-render-hinting=none'] });
+  if (opt.stills) {  // check before the full render: the busiest moment of each scene, full size
+    fs.mkdirSync(opt.stills, { recursive: true });
+    const page = await browser.newPage(); await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 2 });
+    const html = path.join(os.tmpdir(), `iso-still-${process.pid}.html`); fs.writeFileSync(html, framePage());
+    await page.goto('file://' + html, { waitUntil: 'networkidle0' });
+    await page.evaluate(async () => { for (const w of [400, 500, 600, 700]) await document.fonts.load(w + ' 16px Comfortaa'); window.setupMeasure(); });
+    for (const [i, sc] of TL.scenes.entries()) {
+      const t = await page.evaluate((id) => window.busiest(id), sc.id);
+      await page.evaluate((t) => window.draw(t), t);
+      await page.screenshot({ path: path.join(opt.stills, `${String(i + 1).padStart(2, '0')}-${sc.id}.jpg`), type: 'jpeg', quality: 88 });
+    }
+    await browser.close(); console.log('stills ->', opt.stills); return;
+  }
+  const want = opt.scenes ? opt.scenes.split(',') : TL.scenes.map(s => s.id);
+  const work = TL.scenes.map((s, i) => [s, i]).filter(([s]) => want.includes(s.id));
+  const dir = path.resolve(outMp4.replace(/\.mp4$/, '.parts')); fs.mkdirSync(dir, { recursive: true });
+  const jobs = +(opt.jobs || 4); let k = 0;
+  await Promise.all(Array.from({ length: jobs }, async () => {
+    while (k < work.length) { const [sc, i] = work[k++]; await renderScene(browser, sc, i, path.join(dir, `${String(i).padStart(2, '0')}.mp4`)); }
+  }));
+  await browser.close();
+  const list = path.join(dir, 'list.txt');
+  fs.writeFileSync(list, TL.scenes.map((s, i) => `file '${path.join(dir, String(i).padStart(2, '0') + '.mp4')}'`).join('\n'));
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', outMp4]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(TL.scenes[1] ? TL.scenes[1].start + 3 : 2), '-i', outMp4, '-frames:v', '1', '-q:v', '3', outMp4.replace(/\.mp4$/, '.jpg')]);
+  console.log('video ->', outMp4);
+})();

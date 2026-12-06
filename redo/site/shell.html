@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M16 3 28 10v12L16 29 4 22V10z%22 fill=%22%23cbbae6%22 stroke=%22%23222%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@300..800&family=Comfortaa:wght@400..700&display=swap">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 25 8.5 14 14 3 8.5Z" fill="#cfe3b2" stroke="#211e1b" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 8.5V19.5L14 25V14Z" fill="#cbbae6" stroke="#211e1b" stroke-width="1.4" stroke-linejoin="round"/><path d="M25 8.5V19.5L14 25V14Z" fill="#a9c5e8" stroke="#211e1b" stroke-width="1.4" stroke-linejoin="round"/></svg><span>AI Engineer, <mark>from zero</mark></span></div>
+  <div class="style-wrap">
+    <button class="stylebtn" id="styleBtn" aria-label="Font and colours" aria-expanded="false" aria-controls="stylePop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11.5" r="1.1" fill="currentColor"/><circle cx="10" cy="7.2" r="1.1" fill="currentColor"/><circle cx="14.8" cy="7.2" r="1.1" fill="currentColor"/></svg></button>
+    <button class="switch" id="theme" role="switch" aria-checked="false" aria-label="Dark theme"></button>
+    <div class="stylepop" id="stylePop" role="dialog" aria-label="Font and colours" hidden>
+      <div class="stylepop__head"><b>Style</b><button class="ido-btn ido-btn--ghost stylepop__small" id="styleReset">Reset</button></div>
+      <section class="fontbar" aria-label="Diagram font">
+        <div class="fontbar__head"><span class="ido-eyebrow">Font for</span><div class="seg" id="fontTarget" role="group" aria-label="Apply font to"><button data-target="diagram" aria-pressed="true">Diagram</button><button data-target="text" aria-pressed="false">Text</button></div></div>
+        <div class="fontbar__now" id="fontNow"></div>
+        <div class="fontbar__tabs" role="tablist" aria-label="Font groups" id="fontTabs"></div>
+        <div class="fontbar__list" id="fontList" role="group" aria-label="Fonts"></div>
+      </section>
+      <hr class="stylepop__rule">
+      <section class="palbar" aria-label="Colour palette">
+        <div class="palbar__head"><span class="ido-eyebrow">Colours</span><span class="palbar__mode" id="palMode"></span><button class="ido-btn ido-btn--ghost palbar__swap stylepop__small" id="palSwap"></button></div>
+        <div class="palbar__list" id="palList" role="group" aria-label="Palettes"></div>
+      </section>
+      <hr class="stylepop__rule">
+      <section class="dopts" aria-label="Diagram options">
+        <div class="palbar__head"><span class="ido-eyebrow">Diagram</span></div>
+        <div class="dopts__grid" id="dOpts"></div>
+      </section>
+      <hr class="stylepop__rule">
+      <section class="dopts" aria-label="Video options">
+        <div class="palbar__head"><span class="ido-eyebrow">Videos</span></div>
+        <div class="dopts__grid" id="vOpts"></div>
+      </section>
+    </div>
+  </div>
+</header>
+<div class="layout ido-root">
+  <nav class="nav ido-card" aria-label="Course contents">{{NAV}}<div id="nav" hidden></div></nav>
+  <main class="main">
+    <section class="head ido-card">
+      <div class="crumb" id="crumb"></div>
+      <div class="head__row"><h1 id="title"></h1><div class="tags" id="tags"></div></div>
+      <p class="intro" id="intro"></p>
+    </section>
+    <section class="stage ido-stage" id="stage" aria-label="Diagram">
+      <div class="ido-stage__hud" id="hud"></div>
+      <div class="ido-stage__canvas" id="canvas"></div>
+      <div class="ido-stage__legend" id="legend"></div>
+      <div class="ido-stage__tools">
+        <button class="ido-btn ido-btn--ghost ido-btn--icon" id="replay" aria-label="Replay this lesson"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+        <button class="ido-btn ido-btn--ghost ido-btn--icon" id="pause" aria-label="Pause the animation"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" id="pauseIcon"><path d="M9 5v14M15 5v14"/></svg></button>
+      </div>
+    </section>
+    <section class="steps-card ido-card">
+      <div class="steps-card__row"><span class="ido-eyebrow" style="color:var(--ink)">The lesson in one picture</span><span id="count"></span></div>
+      <div class="ido-steps" id="steps"></div>
+      <div class="autobar" aria-hidden="true"><i id="autobar"></i></div>
+    </section>
+{{BODY}}
+  </main>
+  <aside class="panel">
+    <section class="step ido-card" aria-live="polite">
+      <div class="step__top"><span class="ido-eyebrow" id="stepNo"></span><span id="badge"></span></div>
+      <h3 id="stepTitle"></h3>
+      <p class="step__body" id="stepBody"></p>
+      <div id="callout"></div>
+      <div class="step__nav"><button class="ido-btn ido-btn--ghost" id="back">← Back</button><button class="ido-btn ido-btn--pop" id="next" style="flex:1"></button></div>
+      <div class="hint"><span class="ido-kbd">←</span><span class="ido-kbd">→</span> step · <span class="ido-kbd">R</span> replay · <span class="ido-kbd">Space</span> pause</div>
+    </section>
+    <section class="learn ido-card"><div class="ido-eyebrow">You’ll learn</div><div id="learn" style="display:grid;gap:10px"></div></section>
+{{LISTEN}}
+  </aside>
+</div>
+<script>{{BUNDLE}}</script>
+<script>{{SCENE}}</script>
+<script>{{DATA}}</script>
+<script>{{APP}}</script>
+<script>{{LESSON_JS}}</script>
+</body>
+</html>
