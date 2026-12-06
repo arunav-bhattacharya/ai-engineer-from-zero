@@ -28,7 +28,7 @@
   var aud = new Audio(); aud.preload = 'auto';
   var stops = [], lastChips = {}, raf = 0, last = 0;
   var IC = {
-    play: '<path d="M7.5 4.8 19 12 7.5 19.2z" fill="currentColor"/>',
+    play: '<path d="M8.2 4.8 19.6 12 8.2 19.2z" fill="currentColor"/>',
     pause: '<path d="M9 5.5v13M15 5.5v13" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>',
     on: '<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
     off: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/>'
@@ -130,7 +130,8 @@
     else if (k === 'ArrowLeft') go(st.s - 1);
     else if (k === 'r' || k === 'R') replay();
     else if (k === 'v' || k === 'V') setVoice(!st.voice);
-    else if (k === ' ' && (e.target === document.body || e.target.closest('#stage'))) { e.preventDefault(); if (st.playing) pause(); else play(); }
+    // Space on a focused button presses that button; anywhere else on the stage (or the page body) it plays or pauses
+    else if (k === ' ' && !e.target.closest('button,a,summary') && (e.target === document.body || e.target.closest('#stage'))) { e.preventDefault(); if (st.playing) pause(); else play(); }
   });
   $('canvas').style.aspectRatio = L.viewBox[2] + ' / ' + L.viewBox[3];
   $('legend').innerHTML = (L.legend || []).map(function (g) { return '<span><i class="ido-dot' + (g[2] ? ' ido-dot--sq' : '') + '" style="background:' + g[1] + '"></i>' + g[0] + '</span>'; }).join('');
@@ -203,10 +204,11 @@
   $('fontTarget').onclick = function (e) { var b = e.target.closest('[data-target]'); if (b) { fs.target = b.dataset.target; fontUI(); } };
 
   /* ---------------- Style menu: text size ---------------- */
-  var TS = [['s', 'Small', 0.92], ['m', 'Medium', 1], ['l', 'Large', 1.1], ['xl', 'XL', 1.22]];
+  // Five steps of about 10% each. Medium is the old Large: reading text 16px, code 13.5px.
+  var TS = [['xs', 'XS', 0.92, 'Extra small'], ['s', 'S', 1, 'Small'], ['m', 'M', 1.1, 'Medium'], ['l', 'L', 1.21, 'Large'], ['xl', 'XL', 1.33, 'Extra large']];
   var tsz = store.get('afz-tsize', 'm'); if (!TS.some(function (o) { return o[0] === tsz; })) tsz = 'm';
   function tsUI() {
-    $('textSize').innerHTML = TS.map(function (o) { return '<button data-ts="' + o[0] + '" aria-pressed="' + (tsz === o[0]) + '"' + (o[0] === 'xl' ? ' aria-label="Extra large"' : '') + '>' + o[1] + '</button>'; }).join('');
+    $('textSize').innerHTML = TS.map(function (o) { return '<button data-ts="' + o[0] + '" aria-pressed="' + (tsz === o[0]) + '" aria-label="' + o[3] + '" title="' + o[3] + '">' + o[1] + '</button>'; }).join('');
     document.documentElement.style.setProperty('--text-scale', TS.filter(function (o) { return o[0] === tsz; })[0][2]);
   }
   $('textSize').onclick = function (e) { var b = e.target.closest('[data-ts]'); if (!b) return; tsz = b.dataset.ts; store.set('afz-tsize', tsz); tsUI(); };
@@ -380,28 +382,60 @@
   });
 
   /* ---------------- Playlist theatre: every lesson video, in course order ---------------- */
-  var PL = MEDIA.playlist || [], thP = null, thI = -1, MCACHE = {};
+  var PL = MEDIA.playlist || [], thP = null, thI = -1, MCACHE = {}, plBuilt = false;
+  // One video's length as m:ss; a week's or the course's total in words
+  var mss = function (t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); };
+  var span = function (t) { t = Math.round(t); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60; return h ? h + ' h ' + m + ' min' : m ? m + ' min' + (x ? ' ' + x + ' s' : '') : x + ' s'; };
+  // The triangle's centre of mass sits on the circle's centre, so it looks centred
+  var PL_IC = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.65 2.2 8.45 5 3.65 7.8z" fill="currentColor"/></svg>';
+  function tally(items) { var c = { n: items.length, r: 0, t: 0 }; items.forEach(function (it) { if (it.has) { c.r++; c.t += it.sec || 0; } }); return c; }
+  function tallyCount(c) { var n = c.n + (c.n === 1 ? ' video' : ' videos'); return c.r === c.n || !c.r ? n : c.r + ' of ' + n + ' ready'; }
+  function tallyLine(c) { return tallyCount(c) + ' · ' + (c.r ? span(c.t) : 'coming soon'); }
   function media(it) {
     if (it.base === '' && (MEDIA.cues || {})[it.slug]) return Promise.resolve({ cues: MEDIA.cues[it.slug], sent: MEDIA.sent[it.slug], vlen: MEDIA.vlen[it.slug] });
     if (!MCACHE[it.slug]) MCACHE[it.slug] = fetch(it.base + 'video/' + it.slug + '.media.json').then(function (r) { return r.json(); });
     return MCACHE[it.slug];
   }
-  function thList() {
-    var html = '', wk = null, ls = null;
+  // Weeks fold; each shows its count and total time under its title. The list is drawn once, then only the mark moves.
+  function plBuild() {
+    var weeks = [], byW = {};
     PL.forEach(function (it, i) {
-      if (it.week !== wk) { wk = it.week; html += '<h3>Week ' + it.week + ' · ' + esc(it.wtitle) + '</h3>'; ls = null; }
-      if (it.lid !== ls) { ls = it.lid; html += '<h4>' + esc(it.ltitle) + '</h4>'; }
-      html += '<button class="pl-item' + (i === thI ? ' is-now' : '') + '" data-i="' + i + '"' + (it.has ? '' : ' disabled title="Not made yet"') + '><i>' + (i === thI ? '▶' : '') + '</i><span>' + esc(it.title) + '</span></button>';
+      it.i = i; var w = byW[it.week];
+      if (!w) { w = byW[it.week] = { week: it.week, title: it.wtitle, items: [], lessons: [] }; weeks.push(w); }
+      var l = w.lessons[w.lessons.length - 1];
+      if (!l || l.lid !== it.lid) { l = { lid: it.lid, title: it.ltitle, items: [] }; w.lessons.push(l); }
+      w.items.push(it); l.items.push(it);
     });
-    $('thList').innerHTML = html;
-    var cur = $('thList').querySelector('.is-now'); if (cur) cur.scrollIntoView({ block: 'nearest' });
+    $('thList').innerHTML = weeks.map(function (w) {
+      return '<details class="pl-week" data-week="' + w.week + '"><summary><span class="pl-week__name"><small>Week ' + w.week + '</small>' + esc(w.title) + '</span>' +
+        '<span class="pl-week__sum">' + tallyLine(tally(w.items)) + '</span></summary>' +
+        w.lessons.map(function (l) {
+          var c = tally(l.items);
+          return '<div class="pl-lesson"><div class="pl-lesson__head"><span>' + esc(l.title) + '</span>' + (c.r ? '<small>' + span(c.t) + '</small>' : '') + '</div>' +
+            l.items.map(function (it) {
+              return '<button class="pl-item" data-i="' + it.i + '"' + (it.has ? '' : ' disabled title="Not made yet"') + '><i class="pl-ic">' + PL_IC + '</i>' +
+                '<span class="pl-item__t">' + esc(it.title) + '</span><small class="pl-item__len">' + (it.has ? (it.sec ? mss(it.sec) : '') : 'soon') + '</small></button>';
+            }).join('') + '</div>';
+        }).join('') + '</details>';
+    }).join('');
+    var all = tally(PL);
+    $('thTotal').innerHTML = '<div><span class="pl-total__label">All videos</span><small>' + tallyCount(all) + ' · ' + weeks.length + ' weeks</small></div><b>' + span(all.t) + '</b>';
+    plBuilt = true;
+  }
+  function plMark() {
+    if (!plBuilt) plBuild();
+    [].forEach.call($('thList').querySelectorAll('.is-now, .has-now'), function (x) { x.classList.remove('is-now', 'has-now'); x.removeAttribute('aria-current'); });
+    var b = $('thList').querySelector('[data-i="' + thI + '"]'); if (!b) return;
+    b.classList.add('is-now'); b.setAttribute('aria-current', 'true');
+    var d = b.closest('details'); d.classList.add('has-now'); d.open = true;
+    b.scrollIntoView({ block: 'center' });
   }
   function avail(from, dir) { for (var i = from; i >= 0 && i < PL.length; i += dir) if (PL[i].has) return i; return -1; }
   function thPlay(i, t0, autoplay) {
     if (i < 0) return; thI = i; var it = PL[i];
     $('thTitle').textContent = it.title; $('thSub').textContent = 'Week ' + it.week + ' · ' + it.ltitle;
     $('thPrev').disabled = avail(i - 1, -1) < 0; $('thNext').disabled = avail(i + 1, 1) < 0;
-    thList();
+    plMark();
     media(it).then(function (m) { thP.open({ slug: it.slug, base: it.base, cues: m.cues, sent: m.sent, vlen: m.vlen }, t0 || 0, autoplay); });
     store.set('afz-pl', { slug: it.slug, t: t0 || 0 });
   }
@@ -415,13 +449,16 @@
     $('theater').hidden = false; document.body.style.overflow = 'hidden';
     var saved = store.get('afz-pl', null), i = -1;
     if (saved) PL.forEach(function (it, k) { if (it.slug === saved.slug && it.has) i = k; });
-    if (thI >= 0) { thList(); return; }
+    if (thI >= 0) { plMark(); return; }
     if (i >= 0) thPlay(i, saved.t, false); else thPlay(avail(0, 1), 0, false);
   }
   function thClose() { $('theater').hidden = true; document.body.style.overflow = ''; if (thP) thP.v.pause(); $('plBtn').focus(); }
   $('plBtn').onclick = thOpen;
   $('thClose').onclick = thClose;
-  $('theater').addEventListener('click', function (e) { if (e.target === $('theater')) thClose(); });
+  $('theater').addEventListener('click', function (e) {
+    if (e.target === $('theater')) return thClose();
+    var b = e.target.closest('[data-plall]'); if (b) [].forEach.call($('thList').querySelectorAll('details'), function (d) { d.open = b.dataset.plall === 'open'; });
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('theater').hidden) thClose(); });
   $('thList').onclick = function (e) { var b = e.target.closest('[data-i]'); if (b && !b.disabled) thPlay(+b.dataset.i, 0, true); };
   $('thPrev').onclick = function () { thPlay(avail(thI - 1, -1), 0, true); };

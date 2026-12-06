@@ -137,13 +137,20 @@ if OPT.get("tour") and TJ.exists():
 CF = json.load(open(REPO / "web/data/course-full.json"))
 WTS = {w["week"]: w["title"] for w in CF["weeks"]}
 NEWT = {v["slug"]: v["title"] for v in videos}
+def secs(mss):  # "3:30" -> 210
+    m, s = str(mss).split(":"); return int(m) * 60 + int(s)
+def vlen_of(slug, base):  # a made video's length, from this page or from the other lesson's media file
+    if base == "": return secs(MEDIA["vlen"][slug]) if slug in MEDIA["vlen"] else None
+    f = OUT / base / "video" / f"{slug}.media.json"
+    return secs(json.load(open(f))["vlen"]) if f.exists() else None
 pl = []
 for lid in CF["order"]:
     les = CF["lessons"][lid]
     for v in les.get("videos", []):
         base = "" if lid == X["id"] else f"../{lid}/"
+        has = (OUT / base / "video" / f'{v["slug"]}-iso.mp4').exists()
         pl.append({"slug": v["slug"], "title": NEWT.get(v["slug"], v["title"]), "lid": lid, "ltitle": les["title"], "week": les["week"],
-                   "wtitle": WTS.get(les["week"], ""), "base": base, "has": (OUT / base / "video" / f'{v["slug"]}-iso.mp4').exists()})
+                   "wtitle": WTS.get(les["week"], ""), "base": base, "has": has, "sec": vlen_of(v["slug"], base) if has else None})
 MEDIA["playlist"] = pl
 # each video's cues and sentence timings, for the playlist to fetch from another lesson
 for v in videos:

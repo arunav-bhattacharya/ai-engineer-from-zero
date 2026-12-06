@@ -93,7 +93,7 @@
     if (t) a.addEventListener('loadedmetadata', function f() { a.removeEventListener('loadedmetadata', f); a.currentTime = Math.min(t, V.duration - 1); if (was) a.play(); });
     $('lsTime').textContent = '0:00 / ' + fmt(V.duration);
   }
-  function icon() { $('lsPlay').innerHTML = a.paused ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg>'; $('lsPlay').setAttribute('aria-label', a.paused ? 'Play the lesson audio' : 'Pause the lesson audio'); }
+  function icon() { $('lsPlay').innerHTML = a.paused ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7.7 4l13 8-13 8z"/></svg>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg>'; $('lsPlay').setAttribute('aria-label', a.paused ? 'Play the lesson audio' : 'Pause the lesson audio'); }
   $('lsPlay').onclick = function () { if (a.paused) { AFZ.hush('listen'); a.play(); } else a.pause(); };
   AFZ.hushers.listen = function () { a.pause(); };
   a.addEventListener('play', icon); a.addEventListener('pause', icon);

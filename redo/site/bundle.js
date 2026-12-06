@@ -234,12 +234,13 @@
     return s + '</defs>';
   }
 
+  // The floor reaches far past the viewBox (the SVG overflows), so it takes no clicks: a mask does not stop hit-testing.
   function grid(cx, cy, r) {
     var id = 'ido-fade-' + (++uid);
     return '<defs><radialGradient id="' + id + '-g" gradientUnits="userSpaceOnUse" cx="' + n(cx) + '" cy="' + n(cy) + '" r="' + n(r) + '" gradientTransform="translate(' + n(cx) + ' ' + n(cy) + ') scale(1 0.6) translate(' + n(-cx) + ' ' + n(-cy) + ')">' +
       '<stop offset="0" stop-color="#fff"/><stop offset=".42" stop-color="#fff" stop-opacity=".92"/><stop offset=".78" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
       '<mask id="' + id + '" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#' + id + '-g)"/></mask></defs>' +
-      '<rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#ido-iso-grid)" mask="url(#' + id + ')"/>';
+      '<rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#ido-iso-grid)" mask="url(#' + id + ')" pointer-events="none"/>';
   }
 
   // Render a scene into an element. scene = { viewBox:[x,y,w,h], floor, links, packets, ents, over } (SVG strings).
