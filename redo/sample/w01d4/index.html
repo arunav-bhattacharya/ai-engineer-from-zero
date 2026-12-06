@@ -204,38 +204,48 @@ code, kbd, pre, .code { font-family: "JetBrains Mono", ui-monospace, monospace; 
 .stylebtn:focus-visible, .switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* Style menu */
-.stylepop { position: absolute; top: calc(100% + 10px); right: 0; width: min(440px, calc(100vw - 24px)); max-height: min(80vh, 760px); overflow-y: auto; padding: 14px 16px 16px; display: grid; gap: 12px; background: var(--card); border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: inset 0 1px 0 #ffffff59, 0 26px 50px -20px #3c281499; }
+.stylepop { position: absolute; top: calc(100% + 10px); right: 0; width: min(384px, calc(100vw - 24px)); max-height: min(86vh, 760px); overflow-y: auto; padding: 12px 14px 14px; display: grid; gap: 0; background: var(--card); border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: inset 0 1px 0 #ffffff59, 0 26px 50px -20px #3c281499; scrollbar-width: thin; }
 .stylepop[hidden] { display: none; }
-.stylepop__head { display: flex; justify-content: space-between; align-items: center; }
+.stylepop__head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; }
 .stylepop__head b { font-size: 14px; font-weight: var(--w-head, 600); }
-.stylepop__small { height: 30px; padding: 0 12px; font-size: 11.5px; }
-.stylepop__rule { border: 0; border-top: 1px solid var(--line); margin: 2px 0; }
-.fontbar, .palbar { display: grid; gap: 10px; }
-.fontbar__head, .palbar__head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.fontbar__now, .palbar__mode { font-size: 11.5px; color: var(--muted); }
-.fontbar__tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.ftab { height: 28px; padding: 0 11px; border: 1.2px solid var(--line-strong); border-radius: 14px; background: transparent; font-size: 11.5px; font-weight: 500; color: var(--ink); cursor: pointer; }
-.ftab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.fontbar__list, .palbar__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 2px; }
-.fontbar__list { max-height: 248px; overflow-y: auto; padding: 2px 4px 6px 2px; scrollbar-width: thin; }
-.fchip { min-width: 0; height: 50px; padding: 6px 12px; display: flex; flex-direction: column; justify-content: center; gap: 3px; text-align: left; border: 1.2px solid var(--line-strong); border-radius: 10px; background: var(--next-tile); box-shadow: var(--shadow-ghost); color: var(--ink); cursor: pointer; }
-.fchip b { font-size: 15px; font-weight: 600; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fchip small { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+.stylepop__small { height: 26px; padding: 0 10px; font-size: 11px; }
+/* three sections (Text, Colours, Audio and video), each a short stack with a hairline above it */
+.sp-sec { display: grid; gap: 8px; padding: 11px 0 12px; border-top: 1px solid var(--line); }
+.sp-sec:last-child { padding-bottom: 0; }
+.sp-row { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.sp-row > .seg, .sp-row > .sp-link { margin-left: auto; }
+.sp-row > .ido-eyebrow { color: var(--ink); }
+.sp-link { border: 0; background: none; padding: 2px 0; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); cursor: pointer; }
+.sp-link:hover { text-decoration-color: currentColor; }
+.palbar__mode, .fontbar__now { font-size: 11px; color: var(--muted); }
+.fontbar__now { margin-top: -2px; }
+/* fonts: a 3-column list of names drawn in their own face */
+.fontbar__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-height: 158px; overflow-y: auto; padding: 2px 4px 4px 2px; scrollbar-width: thin; }
+.fchip { position: relative; min-width: 0; height: 34px; padding: 0 8px; display: flex; align-items: center; gap: 5px; text-align: left; border: 1.2px solid var(--line-strong); border-radius: 8px; background: var(--next-tile); box-shadow: var(--shadow-ghost); color: var(--ink); cursor: pointer; }
+.fchip b { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fchip > i { position: absolute; top: -6px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; font: 700 8.5px/1 var(--font-mono); font-style: normal; background: var(--ink); color: var(--paper); box-shadow: 0 0 0 2px var(--card); }
+.fchip > i:last-of-type { right: -5px; } .fchip > i:nth-last-of-type(2) { right: 13px; }
+.fontbar__now i { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-right: 4px; border-radius: 50%; font: 700 8px/1 var(--font-mono); font-style: normal; background: var(--ink); color: var(--paper); vertical-align: -2px; }
+/* colours: a 4-column grid of swatch tiles */
+.palbar__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 2px; }
+.pchip { min-width: 0; display: grid; gap: 5px; padding: 6px 6px 5px; border: 1.2px solid var(--line-strong); border-radius: 9px; background: var(--next-tile); box-shadow: var(--shadow-ghost); color: var(--ink); font: inherit; font-size: 11px; font-weight: 500; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.pchip__sw { display: flex; height: 14px; border: 1.2px solid var(--ink-2); border-radius: 5px; overflow: hidden; }
+.pchip__sw i { flex: 1; }
 .fchip[aria-pressed="true"], .pchip[aria-pressed="true"] { background: var(--green); border-color: var(--ink); box-shadow: var(--shadow-pop); }
-.pchip { min-width: 0; display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px 0 8px; border: 1.2px solid var(--line-strong); border-radius: 10px; background: var(--next-tile); box-shadow: var(--shadow-ghost); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
-.pchip__sw { display: flex; border: 1.2px solid var(--ink-2); border-radius: 6px; overflow: hidden; }
-.pchip__sw i { width: 12px; height: 26px; }
-.palbar__swap { margin-left: auto; }
-.ftab:focus-visible, .fchip:focus-visible, .pchip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.fchip:focus-visible, .pchip:focus-visible, .sp-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* segmented controls */
 .seg { display: inline-flex; border: 1.2px solid var(--ink-2); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-ghost); }
-.seg button { min-height: 28px; padding: 0 10px; border: 0; background: var(--next-tile); font: inherit; font-size: 11.5px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.seg button { min-height: 26px; padding: 0 10px; border: 0; background: var(--next-tile); font: inherit; font-size: 11.5px; font-weight: 500; color: var(--ink); cursor: pointer; }
 .seg button + button { border-left: 1.2px solid var(--ink-2); }
-.seg button[aria-pressed="true"] { background: var(--green); font-weight: 600; }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--green); font-weight: 600; }
+.seg button:disabled { color: var(--muted); cursor: not-allowed; background: repeating-linear-gradient(135deg, var(--next-tile) 0 5px, var(--card-2) 5px 10px); }
 .seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
-.dopts, .dopts__grid { display: grid; gap: 8px; }
-.dopt { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+.seg--fill { display: flex; }
+.seg--fill button { flex: 1 1 auto; padding: 0 4px; font-size: 11px; }
+/* audio and video: label left, control right */
+.sp-opts { display: grid; gap: 6px; }
+.dopt { display: flex; align-items: center; gap: 10px; font-size: 12px; min-height: 26px; }
 .dopt > span { flex: 1; color: var(--ink-2); }
-.dopt > .ido-eyebrow { color: var(--ink); }
 
 /* Three columns; each side rail folds to a slim tab and the lesson takes the width */
 .layout { --navw: 248px; --tocw: 228px; display: grid; grid-template-columns: var(--navw) minmax(0, 1fr) var(--tocw); gap: 14px; padding: 14px 18px 28px; max-width: 1640px; margin: 0 auto; transition: grid-template-columns .25s ease; }
@@ -458,29 +468,24 @@ details.fold[open] > summary { margin-bottom: 16px; }
   <div class="style-wrap">
     <button class="stylebtn" id="plBtn" aria-label="Play all videos as a playlist" title="Video playlist"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13M3 11h13M3 16h7"/><path d="M15 14.5v6.5l5.5-3.25z" fill="currentColor"/></svg></button>
     <button class="stylebtn" id="aplBtn" aria-label="Audio lessons playlist" aria-expanded="false" aria-controls="apl" title="Audio lessons"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.2" y="14" width="4.6" height="6.6" rx="1.7"/><rect x="16.2" y="14" width="4.6" height="6.6" rx="1.7"/></svg></button>
-    <button class="stylebtn" id="styleBtn" aria-label="Font, text size and colours" aria-expanded="false" aria-controls="stylePop" title="Style"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11.5" r="1.1" fill="currentColor"/><circle cx="10" cy="7.2" r="1.1" fill="currentColor"/><circle cx="14.8" cy="7.2" r="1.1" fill="currentColor"/></svg></button>
+    <button class="stylebtn" id="styleBtn" aria-label="Style: fonts, colours, audio and video" aria-expanded="false" aria-controls="stylePop" title="Style"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11.5" r="1.1" fill="currentColor"/><circle cx="10" cy="7.2" r="1.1" fill="currentColor"/><circle cx="14.8" cy="7.2" r="1.1" fill="currentColor"/></svg></button>
     <button class="switch" id="theme" role="switch" aria-checked="false" aria-label="Dark theme"></button>
     <div class="stylepop" id="stylePop" role="dialog" aria-label="Style" hidden>
       <div class="stylepop__head"><b>Style</b><button class="ido-btn ido-btn--ghost stylepop__small" id="styleReset">Reset</button></div>
-      <section class="fontbar" aria-label="Fonts">
-        <div class="fontbar__head"><span class="ido-eyebrow">Font for</span><div class="seg" id="fontTarget" role="group" aria-label="Apply font to"><button data-target="diagram" aria-pressed="true">Diagram</button><button data-target="text" aria-pressed="false">Text</button></div></div>
-        <div class="fontbar__now" id="fontNow"></div>
-        <div class="fontbar__tabs" role="tablist" aria-label="Font groups" id="fontTabs"></div>
+      <section class="sp-sec" aria-label="Text">
+        <div class="sp-row"><span class="ido-eyebrow">Font for</span><div class="seg" id="fontTarget" role="group" aria-label="Apply font to"><button data-target="diagram" aria-pressed="true">Diagram</button><button data-target="text" aria-pressed="false">Text</button></div></div>
+        <div class="seg seg--fill" role="tablist" aria-label="Font groups" id="fontTabs"></div>
         <div class="fontbar__list" id="fontList" role="group" aria-label="Fonts"></div>
+        <div class="fontbar__now" id="fontNow"></div>
+        <div class="sp-row"><span class="ido-eyebrow">Text size</span><div class="seg" id="textSize" role="group" aria-label="Text size"></div></div>
       </section>
-      <hr class="stylepop__rule">
-      <section class="dopts" aria-label="Text size">
-        <div class="dopt"><span class="ido-eyebrow">Text size</span><div class="seg" id="textSize" role="group" aria-label="Text size"></div></div>
-      </section>
-      <hr class="stylepop__rule">
-      <section class="palbar" aria-label="Colour palette">
-        <div class="palbar__head"><span class="ido-eyebrow">Colours</span><span class="palbar__mode" id="palMode"></span><button class="ido-btn ido-btn--ghost palbar__swap stylepop__small" id="palSwap"></button></div>
+      <section class="sp-sec" aria-label="Colour palette">
+        <div class="sp-row"><span class="ido-eyebrow">Colours</span><span class="palbar__mode" id="palMode"></span><button class="sp-link" id="palSwap"></button></div>
         <div class="palbar__list" id="palList" role="group" aria-label="Palettes"></div>
       </section>
-      <hr class="stylepop__rule">
-      <section class="dopts" aria-label="Video options">
-        <div class="palbar__head"><span class="ido-eyebrow">Videos</span></div>
-        <div class="dopts__grid" id="vOpts"></div>
+      <section class="sp-sec" aria-label="Audio and video">
+        <div class="sp-row"><span class="ido-eyebrow">Audio and video</span></div>
+        <div class="sp-opts" id="vOpts"></div>
       </section>
     </div>
   </div>
@@ -1726,11 +1731,12 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w01d4-why", "
   var mctx = document.createElement('canvas').getContext('2d');
   D.measure = function (t) { mctx.font = (fs.diagram === 'Comfortaa' ? '700' : '500') + ' 10.5px ' + stack(fs.diagram); return mctx.measureText(t).width; };
   function fontUI() {
-    $('fontTabs').innerHTML = CATS.map(function (c) { return '<button class="ftab" role="tab" aria-selected="' + (c === fs.cat) + '" data-cat="' + c + '">' + c + '</button>'; }).join('');
+    $('fontTabs').innerHTML = CATS.map(function (c) { return '<button role="tab" aria-selected="' + (c === fs.cat) + '" data-cat="' + c + '">' + c + '</button>'; }).join('');
     $('fontList').innerHTML = FONTS.filter(function (f) { return fs.cat === 'All' || f[1] === fs.cat; }).map(function (f) {
-      return '<button class="fchip" data-font="' + f[0] + '" aria-pressed="' + (f[0] === fs[fs.target]) + '"><b style="font-family:' + stack(f[0]).replace(/"/g, '&quot;') + '">' + f[0] + '</b><small>' + f[1] + (f[3] ? ' · Apple' : '') + (f[0] === fs.diagram ? ' · diagram' : '') + (f[0] === fs.text ? ' · text' : '') + '</small></button>';
+      return '<button class="fchip" data-font="' + f[0] + '" aria-pressed="' + (f[0] === fs[fs.target]) + '" title="' + f[0] + ' · ' + f[1] + (f[3] ? ' · Apple, shown if installed' : '') + '"><b style="font-family:' + stack(f[0]).replace(/"/g, '&quot;') + '">' + f[0] + '</b>' +
+        (f[0] === fs.diagram ? '<i title="Diagram font">D</i>' : '') + (f[0] === fs.text ? '<i title="Text font">T</i>' : '') + '</button>';
     }).join('');
-    $('fontNow').textContent = 'Diagram: ' + fs.diagram + '  ·  Text: ' + fs.text;
+    $('fontNow').innerHTML = '<i>D</i>Diagram: ' + fs.diagram + ' &nbsp;·&nbsp; <i>T</i>Text: ' + fs.text;
     [].forEach.call($('fontTarget').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.target === fs.target)); });
   }
   function setFontVars() { var h = document.documentElement, r = h.style; r.setProperty('--diagram-font', stack(fs.diagram)); r.setProperty('--text-font', stack(fs.text)); h.setAttribute('data-dfont', fs.diagram); h.setAttribute('data-tfont', fs.text); }
@@ -1786,7 +1792,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w01d4-why", "
     { id: 'forest', name: 'Forest', slab: ['#f1f6ef', '#e4ede0', '#d7e3d2', '#c6d6bf'],
       light: M(['#e7ede4', '#eef3eb', '#f3f7f1', '#f8faf6', '#dee7d9', '#ccd9c6', '#a6bb9d', '#13201a', '#24352c', '#4a5e52', '#9fd3a8', '#d3ebd6', '#a9d3b0']),
       dark: M(['#101a15', '#15211b', '#19261f', '#1e2d25', '#0c1410', '#25362c', '#3a5143', '#e3efe6', '#cadbcf', '#8eaa97', '#2f6b44', '#21402e', '#2a5139']) },
-    { id: 'contrast', name: 'High contrast', slab: ['#ffffff', '#f3f3f3', '#e4e4e4', '#d4d4d4'],
+    { id: 'contrast', name: 'High contrast', short: 'Contrast', slab: ['#ffffff', '#f3f3f3', '#e4e4e4', '#d4d4d4'],
       light: M(['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#f0f0f0', '#8a8a8a', '#3a3a3a', '#000000', '#111111', '#3d3d3d', '#ffe14d', '#fff4b8', '#000000']),
       dark: M(['#000000', '#0a0a0a', '#0d0d0d', '#141414', '#1a1a1a', '#6e6e6e', '#bdbdbd', '#ffffff', '#f0f0f0', '#c8c8c8', '#7a5f00', '#3a3000', '#8a7400']) }
   ];
@@ -1801,11 +1807,11 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w01d4-why", "
   }
   function palUI() {
     var m = curMode();
-    $('palMode').textContent = 'for ' + m + ' mode';
-    $('palSwap').textContent = 'Edit ' + (m === 'dark' ? 'light' : 'dark') + ' palette';
+    $('palMode').textContent = m === 'dark' ? 'dark mode' : 'light mode';
+    $('palSwap').textContent = 'Edit ' + (m === 'dark' ? 'light' : 'dark') + ' mode';
     $('palList').innerHTML = PALS.map(function (p) {
       var v = p[m]; var sw = [v.paper, v.card, v.green, v.ink].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('');
-      return '<button class="pchip" data-pal="' + p.id + '" aria-pressed="' + (pal[m] === p.id) + '"><span class="pchip__sw" aria-hidden="true">' + sw + '</span>' + p.name + '</button>';
+      return '<button class="pchip" data-pal="' + p.id + '" aria-pressed="' + (pal[m] === p.id) + '" title="' + p.name + '"><span class="pchip__sw" aria-hidden="true">' + sw + '</span>' + (p.short || p.name) + '</button>';
     }).join('');
   }
   $('palList').onclick = function (e) { var b = e.target.closest('[data-pal]'); if (!b) return; pal[curMode()] = b.dataset.pal; store.set('afz-palette', pal); palCSS(); palUI(); redraw(); };
@@ -1823,14 +1829,15 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w01d4-why", "
   /* ---------------- Videos: style, voice, captions ---------------- */
   // Each video is silent; the chosen voice plays beside it in sync.
   var VSTYLE = { iso: { label: 'House 3D', file: 'iso' }, manim: { label: '3Blue1Brown style (Manim)', file: 'manim' } };
-  var VNAME = { algieba: 'Algieba · male', despina: 'Despina · female' };
+  var VNAME = { algieba: 'Male', despina: 'Female' }, VHAVE = MEDIA.voices || ['algieba'];
   var VOPT_DEFAULT = { style: 'iso', voice: 'algieba', caps: 'on' };
-  var VOPT_ROWS = [['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['voice', 'Voice', (MEDIA.voices || ['algieba']).map(function (k) { return [k, VNAME[k]]; })], ['caps', 'Captions', [['on', 'On'], ['off', 'Off']]]];
+  var VOPT_ROWS = [['voice', 'Voice', [['algieba', 'Male'], ['despina', 'Female']]], ['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['caps', 'Captions', [['on', 'On'], ['off', 'Off']]]];
   var vopt = Object.assign({}, VOPT_DEFAULT), sv = store.get('afz-vopts', null);
-  if (sv) VOPT_ROWS.forEach(function (r) { if (r[2].some(function (o) { return o[0] === sv[r[0]]; })) vopt[r[0]] = sv[r[0]]; });
+  var vok = function (k, v) { return k !== 'voice' || VHAVE.indexOf(v) >= 0; };
+  if (sv) VOPT_ROWS.forEach(function (r) { if (r[2].some(function (o) { return o[0] === sv[r[0]]; }) && vok(r[0], sv[r[0]])) vopt[r[0]] = sv[r[0]]; });
   function voptUI() {
     $('vOpts').innerHTML = VOPT_ROWS.map(function (r) {
-      return '<div class="dopt"><span>' + r[1] + '</span><div class="seg" role="group" aria-label="' + r[1] + '">' + r[2].map(function (o) { return '<button data-vk="' + r[0] + '" data-v="' + o[0] + '" aria-pressed="' + (vopt[r[0]] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+      return '<div class="dopt"><span>' + r[1] + '</span><div class="seg" role="group" aria-label="' + r[1] + '">' + r[2].map(function (o) { return '<button data-vk="' + r[0] + '" data-v="' + o[0] + '" aria-pressed="' + (vopt[r[0]] === o[0]) + '"' + (vok(r[0], o[0]) ? '' : ' disabled title="' + o[1] + ' voice: coming soon"') + '>' + o[1] + '</button>'; }).join('') + '</div></div>';
     }).join('');
   }
   // Narration plays sentence by sentence through Web Audio, never time-stretched: each sentence starts when the
@@ -1891,7 +1898,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w01d4-why", "
       var it = P.item; if (!it) return;
       var t = t0 != null ? t0 : (v.currentTime || 0), was = autoplay != null ? autoplay : !v.paused, vo = voiceFor(it);
       var vs = it.base + 'video/' + it.slug + '-' + VSTYLE[vopt.style].file + '.mp4', as = it.base + 'vvoice/' + vo + '/' + it.slug + '.mp3';
-      if (P.sub) P.sub.textContent = VSTYLE[vopt.style].label + ' · ' + VNAME[vo] + (it.vlen ? ' · ' + it.vlen : '');
+      if (P.sub) P.sub.textContent = VSTYLE[vopt.style].label + ' · ' + VNAME[vo] + ' voice' + (it.vlen ? ' · ' + it.vlen : '');
       if (v.getAttribute('src') !== vs) {
         stopAll(); v.pause(); v.setAttribute('poster', it.base + 'video/' + it.slug + '-' + VSTYLE[vopt.style].file + '.jpg'); v.setAttribute('src', vs);
         v.addEventListener('loadedmetadata', function f() { v.removeEventListener('loadedmetadata', f); if (t > 0) v.currentTime = Math.min(t, (v.duration || t + 1) - 0.5); if (was) v.play(); });
@@ -2007,7 +2014,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w01d4-why", "
      Any other player (Listen, a video, the guided tour) pauses it, and it pauses them. */
   var APL = MEDIA.aplaylist || [], apA = new Audio(), apI = -1, apL = null, apBuilt = false, ACACHE = {}, apRate = 1;
   apA.preload = 'metadata';
-  var AVNAME = { algieba: 'Algieba · male voice', despina: 'Despina · female voice' };
+  var AVNAME = { algieba: 'Male voice', despina: 'Female voice' };
   function apListen(it) {
     if (it.base === '' && MEDIA.listen) return Promise.resolve(MEDIA.listen);
     if (!ACACHE[it.lid]) ACACHE[it.lid] = fetch(it.base + 'audio/listen.json').then(function (r) { return r.json(); });
@@ -2222,7 +2229,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w01d4-why", "
   var voices = Object.keys(Lt.voices), voice = voices[0], sv = store.get('afz-vopts', null);
   if (sv && Lt.voices[sv.voice]) voice = sv.voice;
   var fmt = function (t) { t = Math.max(0, Math.round(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); };
-  var NAMES = { algieba: 'Algieba · male voice', despina: 'Despina · female voice' };
+  var NAMES = { algieba: 'Male voice', despina: 'Female voice' };
   function load() {
     var V = Lt.voices[voice], t = a.currentTime || 0, was = !a.paused;
     a.src = V.src; $('lsVoice').textContent = NAMES[voice] + ' · ' + fmt(V.duration);

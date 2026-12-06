@@ -197,11 +197,12 @@
   var mctx = document.createElement('canvas').getContext('2d');
   D.measure = function (t) { mctx.font = (fs.diagram === 'Comfortaa' ? '700' : '500') + ' 10.5px ' + stack(fs.diagram); return mctx.measureText(t).width; };
   function fontUI() {
-    $('fontTabs').innerHTML = CATS.map(function (c) { return '<button class="ftab" role="tab" aria-selected="' + (c === fs.cat) + '" data-cat="' + c + '">' + c + '</button>'; }).join('');
+    $('fontTabs').innerHTML = CATS.map(function (c) { return '<button role="tab" aria-selected="' + (c === fs.cat) + '" data-cat="' + c + '">' + c + '</button>'; }).join('');
     $('fontList').innerHTML = FONTS.filter(function (f) { return fs.cat === 'All' || f[1] === fs.cat; }).map(function (f) {
-      return '<button class="fchip" data-font="' + f[0] + '" aria-pressed="' + (f[0] === fs[fs.target]) + '"><b style="font-family:' + stack(f[0]).replace(/"/g, '&quot;') + '">' + f[0] + '</b><small>' + f[1] + (f[3] ? ' · Apple' : '') + (f[0] === fs.diagram ? ' · diagram' : '') + (f[0] === fs.text ? ' · text' : '') + '</small></button>';
+      return '<button class="fchip" data-font="' + f[0] + '" aria-pressed="' + (f[0] === fs[fs.target]) + '" title="' + f[0] + ' · ' + f[1] + (f[3] ? ' · Apple, shown if installed' : '') + '"><b style="font-family:' + stack(f[0]).replace(/"/g, '&quot;') + '">' + f[0] + '</b>' +
+        (f[0] === fs.diagram ? '<i title="Diagram font">D</i>' : '') + (f[0] === fs.text ? '<i title="Text font">T</i>' : '') + '</button>';
     }).join('');
-    $('fontNow').textContent = 'Diagram: ' + fs.diagram + '  ·  Text: ' + fs.text;
+    $('fontNow').innerHTML = '<i>D</i>Diagram: ' + fs.diagram + ' &nbsp;·&nbsp; <i>T</i>Text: ' + fs.text;
     [].forEach.call($('fontTarget').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.target === fs.target)); });
   }
   function setFontVars() { var h = document.documentElement, r = h.style; r.setProperty('--diagram-font', stack(fs.diagram)); r.setProperty('--text-font', stack(fs.text)); h.setAttribute('data-dfont', fs.diagram); h.setAttribute('data-tfont', fs.text); }
@@ -257,7 +258,7 @@
     { id: 'forest', name: 'Forest', slab: ['#f1f6ef', '#e4ede0', '#d7e3d2', '#c6d6bf'],
       light: M(['#e7ede4', '#eef3eb', '#f3f7f1', '#f8faf6', '#dee7d9', '#ccd9c6', '#a6bb9d', '#13201a', '#24352c', '#4a5e52', '#9fd3a8', '#d3ebd6', '#a9d3b0']),
       dark: M(['#101a15', '#15211b', '#19261f', '#1e2d25', '#0c1410', '#25362c', '#3a5143', '#e3efe6', '#cadbcf', '#8eaa97', '#2f6b44', '#21402e', '#2a5139']) },
-    { id: 'contrast', name: 'High contrast', slab: ['#ffffff', '#f3f3f3', '#e4e4e4', '#d4d4d4'],
+    { id: 'contrast', name: 'High contrast', short: 'Contrast', slab: ['#ffffff', '#f3f3f3', '#e4e4e4', '#d4d4d4'],
       light: M(['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#f0f0f0', '#8a8a8a', '#3a3a3a', '#000000', '#111111', '#3d3d3d', '#ffe14d', '#fff4b8', '#000000']),
       dark: M(['#000000', '#0a0a0a', '#0d0d0d', '#141414', '#1a1a1a', '#6e6e6e', '#bdbdbd', '#ffffff', '#f0f0f0', '#c8c8c8', '#7a5f00', '#3a3000', '#8a7400']) }
   ];
@@ -272,11 +273,11 @@
   }
   function palUI() {
     var m = curMode();
-    $('palMode').textContent = 'for ' + m + ' mode';
-    $('palSwap').textContent = 'Edit ' + (m === 'dark' ? 'light' : 'dark') + ' palette';
+    $('palMode').textContent = m === 'dark' ? 'dark mode' : 'light mode';
+    $('palSwap').textContent = 'Edit ' + (m === 'dark' ? 'light' : 'dark') + ' mode';
     $('palList').innerHTML = PALS.map(function (p) {
       var v = p[m]; var sw = [v.paper, v.card, v.green, v.ink].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('');
-      return '<button class="pchip" data-pal="' + p.id + '" aria-pressed="' + (pal[m] === p.id) + '"><span class="pchip__sw" aria-hidden="true">' + sw + '</span>' + p.name + '</button>';
+      return '<button class="pchip" data-pal="' + p.id + '" aria-pressed="' + (pal[m] === p.id) + '" title="' + p.name + '"><span class="pchip__sw" aria-hidden="true">' + sw + '</span>' + (p.short || p.name) + '</button>';
     }).join('');
   }
   $('palList').onclick = function (e) { var b = e.target.closest('[data-pal]'); if (!b) return; pal[curMode()] = b.dataset.pal; store.set('afz-palette', pal); palCSS(); palUI(); redraw(); };
@@ -294,14 +295,15 @@
   /* ---------------- Videos: style, voice, captions ---------------- */
   // Each video is silent; the chosen voice plays beside it in sync.
   var VSTYLE = { iso: { label: 'House 3D', file: 'iso' }, manim: { label: '3Blue1Brown style (Manim)', file: 'manim' } };
-  var VNAME = { algieba: 'Algieba · male', despina: 'Despina · female' };
+  var VNAME = { algieba: 'Male', despina: 'Female' }, VHAVE = MEDIA.voices || ['algieba'];
   var VOPT_DEFAULT = { style: 'iso', voice: 'algieba', caps: 'on' };
-  var VOPT_ROWS = [['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['voice', 'Voice', (MEDIA.voices || ['algieba']).map(function (k) { return [k, VNAME[k]]; })], ['caps', 'Captions', [['on', 'On'], ['off', 'Off']]]];
+  var VOPT_ROWS = [['voice', 'Voice', [['algieba', 'Male'], ['despina', 'Female']]], ['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['caps', 'Captions', [['on', 'On'], ['off', 'Off']]]];
   var vopt = Object.assign({}, VOPT_DEFAULT), sv = store.get('afz-vopts', null);
-  if (sv) VOPT_ROWS.forEach(function (r) { if (r[2].some(function (o) { return o[0] === sv[r[0]]; })) vopt[r[0]] = sv[r[0]]; });
+  var vok = function (k, v) { return k !== 'voice' || VHAVE.indexOf(v) >= 0; };
+  if (sv) VOPT_ROWS.forEach(function (r) { if (r[2].some(function (o) { return o[0] === sv[r[0]]; }) && vok(r[0], sv[r[0]])) vopt[r[0]] = sv[r[0]]; });
   function voptUI() {
     $('vOpts').innerHTML = VOPT_ROWS.map(function (r) {
-      return '<div class="dopt"><span>' + r[1] + '</span><div class="seg" role="group" aria-label="' + r[1] + '">' + r[2].map(function (o) { return '<button data-vk="' + r[0] + '" data-v="' + o[0] + '" aria-pressed="' + (vopt[r[0]] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+      return '<div class="dopt"><span>' + r[1] + '</span><div class="seg" role="group" aria-label="' + r[1] + '">' + r[2].map(function (o) { return '<button data-vk="' + r[0] + '" data-v="' + o[0] + '" aria-pressed="' + (vopt[r[0]] === o[0]) + '"' + (vok(r[0], o[0]) ? '' : ' disabled title="' + o[1] + ' voice: coming soon"') + '>' + o[1] + '</button>'; }).join('') + '</div></div>';
     }).join('');
   }
   // Narration plays sentence by sentence through Web Audio, never time-stretched: each sentence starts when the
@@ -362,7 +364,7 @@
       var it = P.item; if (!it) return;
       var t = t0 != null ? t0 : (v.currentTime || 0), was = autoplay != null ? autoplay : !v.paused, vo = voiceFor(it);
       var vs = it.base + 'video/' + it.slug + '-' + VSTYLE[vopt.style].file + '.mp4', as = it.base + 'vvoice/' + vo + '/' + it.slug + '.mp3';
-      if (P.sub) P.sub.textContent = VSTYLE[vopt.style].label + ' · ' + VNAME[vo] + (it.vlen ? ' · ' + it.vlen : '');
+      if (P.sub) P.sub.textContent = VSTYLE[vopt.style].label + ' · ' + VNAME[vo] + ' voice' + (it.vlen ? ' · ' + it.vlen : '');
       if (v.getAttribute('src') !== vs) {
         stopAll(); v.pause(); v.setAttribute('poster', it.base + 'video/' + it.slug + '-' + VSTYLE[vopt.style].file + '.jpg'); v.setAttribute('src', vs);
         v.addEventListener('loadedmetadata', function f() { v.removeEventListener('loadedmetadata', f); if (t > 0) v.currentTime = Math.min(t, (v.duration || t + 1) - 0.5); if (was) v.play(); });
@@ -478,7 +480,7 @@
      Any other player (Listen, a video, the guided tour) pauses it, and it pauses them. */
   var APL = MEDIA.aplaylist || [], apA = new Audio(), apI = -1, apL = null, apBuilt = false, ACACHE = {}, apRate = 1;
   apA.preload = 'metadata';
-  var AVNAME = { algieba: 'Algieba · male voice', despina: 'Despina · female voice' };
+  var AVNAME = { algieba: 'Male voice', despina: 'Female voice' };
   function apListen(it) {
     if (it.base === '' && MEDIA.listen) return Promise.resolve(MEDIA.listen);
     if (!ACACHE[it.lid]) ACACHE[it.lid] = fetch(it.base + 'audio/listen.json').then(function (r) { return r.json(); });

@@ -86,7 +86,7 @@
   var voices = Object.keys(Lt.voices), voice = voices[0], sv = store.get('afz-vopts', null);
   if (sv && Lt.voices[sv.voice]) voice = sv.voice;
   var fmt = function (t) { t = Math.max(0, Math.round(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); };
-  var NAMES = { algieba: 'Algieba · male voice', despina: 'Despina · female voice' };
+  var NAMES = { algieba: 'Male voice', despina: 'Female voice' };
   function load() {
     var V = Lt.voices[voice], t = a.currentTime || 0, was = !a.paused;
     a.src = V.src; $('lsVoice').textContent = NAMES[voice] + ' · ' + fmt(V.duration);
