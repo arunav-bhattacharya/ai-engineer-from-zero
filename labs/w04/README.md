@@ -6,7 +6,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Every script use
 |---|---|---|
 | w04d1 Anatomy of a good prompt | `w04/prompt_anatomy.py`; tries: `tags_test.py`, `rule_compare.py`, `samples.py`, `prefill_400.py` (Claude key, optional) | `uv run python w04/prompt_anatomy.py` |
 | w04d2 Few-shot examples | `w04/few_shot_billers.py`, `w04/ten_tickets.py`; try: `example_cost.py` | `uv run python w04/few_shot_billers.py` |
-| w04d3 Reasoning and chain of thought | `w04/cot_compare.py`, `w04/effort_compare.py` (Claude key), `w04/test_time_compute.py`; tries: `show_thinking.py`, `think_dial.py`, `planted_hint.py` | `uv run python w04/cot_compare.py` |
+| w04d3 Reasoning and chain of thought | `w04/cot_compare.py`, `w04/effort_compare.py` (Claude key), `w04/test_time_compute.py`, `w04/tot_cost.py` (no model needed); tries: `show_thinking.py`, `think_dial.py`, `planted_hint.py` | `uv run python w04/cot_compare.py` |
 | w04d4 Context engineering | `w04/context_builder.py`; tries: `distractors.py`, `cache_breaker.py`, `notes_demo.py`, `ctx_cut.py` | `uv run python w04/context_builder.py` |
 | w04d5 Prompt templates and versions | `prompts/ticket_summary.py` (repo root), `w04/summarize.py`, `w04/golden_check.py`; tries: `try_builder.py`, `fill_template.py` | `uv run python w04/golden_check.py` |
 | w04d6 Cutting hallucination | `w04/grounded_answer.py`; tries: `catch_hallucination.py`, `wrong_answer_cost.py`, `try_verify.py`, `enum_guard.py` | `uv run python w04/grounded_answer.py` |

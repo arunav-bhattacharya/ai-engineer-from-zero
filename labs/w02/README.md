@@ -18,7 +18,8 @@ Most scripts call the local Ollama app at `localhost:11434`. Scripts that call C
 | w02d5 Attention | `toy_attention.py`, `attention_numpy.py` | `uv run python w02/attention_numpy.py --time` |
 | w02d6 Picking a model | `compare_models.py`, `pick_model.py`, `ifeval_mini.py`, `blind_vote.py`, `latency_p95.py` | `uv run python w02/compare_models.py` |
 | w02d7 Review | `rebuild.py` (you fill it in), `check_rebuild.py`, `rebuild_reference.py` | `uv run python w02/check_rebuild.py` (add `--reference` to check the answer file) |
-| w02d8 How models are trained | `model_math.py`, `raw_vs_chat.py`, `pushback.py` | `uv run python w02/model_math.py w02/gpt-oss-20b.json 21e9 3.6e9` after downloading the config |
+| w02d8 How models are trained | `model_math.py`, `raw_vs_chat.py`, `pushback.py`, `dpo_by_hand.py`, `moe_router.py` | `uv run python w02/model_math.py w02/gpt-oss-20b.json 21e9 3.6e9` after downloading the config<br>`uv run python w02/dpo_by_hand.py` and `uv run python w02/moe_router.py` (no model needed) |
+| w02d9 One decoder block, with shapes | `decoder_block.py`, `shape_bugs.py` (you fix it), `rope_check.py` | `uv run python w02/decoder_block.py --tokens 5 --heads 4`<br>`uv run python w02/shape_bugs.py`<br>`uv run python w02/rope_check.py --base 500000` |
 
 Notes:
 
