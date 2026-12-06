@@ -1,111 +1,120 @@
 /* w01d4 · RAG in one picture: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   Indexing runs down one U line: Docs -> Chunker -> Embed -> Vector DB.
+   Indexing runs down one U line: Docs -> Chunker -> Embedder -> Vector DB.
    Your app is the hub: Customer -(-V, 10 cells)-> App, App -(-V, 8)-> Vector DB, App -(U, 10)-> LLM.
-   Note pills sit in free cells: above Embed, right of the customer, right of the LLM, and below the app. */
+   Each step is a run of beats (content/w01d4.tour.json): scene(step, beat) draws the moment a beat is spoken.
+   Speech is a Say bubble: the customer's at CUST_SAY (tail to the customer), the bot's at BOT_SAY (tail to the app). */
 (function () {
-  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
-    docs: G.box(-336, -112, 40, 30), chunk: G.box(-224, -56, 36, 28), embed: G.box(-112, 0, 40, 30),
-    vdb: G.dot(0, 56, 34), app: G.box(112, 0, 44, 32), llm: G.box(252, 70, 44, 32), cust: G.device(252, -70)
+    docs: G.docs(-336, -112), chunk: G.chunker(-224, -56), embed: G.embedder(-112, 0),
+    vdb: G.vdb(0, 56), app: G.app(112, 0), llm: G.model(252, 70), cust: G.person(252, -70)
   };
-  // free cells for note pills (checked against every object's outline)
-  var NOTE_T = { x: -40, y: -96 }, NOTE_TL = { x: -190, y: -150 }, NOTE_R = { x: 368, y: 30 }, NOTE_B = { x: 100, y: 152 }, ASK = { x: 110, y: -110 };
-  var NAMES = { docs: ['Docs · 5 policies', 'file'], chunk: ['Chunker', 'zap'], embed: ['Embed model', 'zap'], vdb: ['Vector DB', 'database'],
-    app: ['Your app', 'server'], llm: ['LLM', 'zap'], cust: ['Customer', 'user'] };
+  // free cells for notes and bubbles (checked against every object's outline)
+  var NOTE_T = { x: -40, y: -96 }, NOTE_TL = { x: -190, y: -150 }, NOTE_B = { x: 100, y: 152 }, RULE = { x: -336, y: -168 },
+    CUST_SAY = { x: 340, y: -130 }, BOT_SAY = { x: 150, y: -110 }, SRC = { x: 150, y: -76 };
+  var NAMES = { docs: 'Policy docs', chunk: 'Chunker', embed: 'Embedding model', vdb: 'Vector DB', app: 'Your app', llm: 'LLM', cust: 'Customer' };
   var STEPS = [
-    { t: 'The bare bot guesses the fee', short: 'Indexing', sec: 0,
-      b: 'The customer asks for the late fee. The model never saw your fee schedule, so it writes the most likely answer: <i>$35</i>. Your rule says $25.',
-      c: ['warn', 'The trap', 'An answer that sounds sure and is wrong costs more than no answer.'] },
-    { t: 'Indexing runs before anyone asks', short: 'Embeddings', sec: 1,
-      b: 'Ahead of time, your code splits each doc into chunks of a few hundred tokens and sends each chunk to the embedding model.' },
-    { t: 'Each chunk becomes 768 numbers', short: 'Search', sec: 1,
-      b: 'The embedding model turns each chunk into a vector. The vector database stores each chunk next to its vector.',
-      c: ['tip', 'Analogy', 'A vector is a personality profile for text. Close scores mean close topics.'] },
-    { t: 'The question is searched by meaning', short: 'Answer', sec: 2,
-      b: 'The app embeds the question with the <i>same</i> model and asks the store for the closest chunks. It keeps the top 2.' },
-    { t: 'The model answers from the page', short: 'Break it', sec: 2,
-      b: 'The app puts the 2 chunks and the question into one prompt. The model answers <code>$25</code>, and the app shows the source line.',
-      c: ['insight', 'Key idea', 'The model stays the same. Only what it reads changes.'] },
-    { t: 'A missing chunk means a missing answer', short: '', sec: 3,
-      b: 'The refund chunk ranks third, so a top-k of 2 drops it. No prompt text can bring it back. Print what was retrieved first.',
-      c: ['next', 'Rule', 'Print what was retrieved before you touch the prompt.'] }
+    { t: 'The bare bot guesses the fee', short: 'Indexing', sec: 0 },
+    { t: 'Indexing runs before anyone asks', short: 'Embeddings', sec: 1 },
+    { t: 'Each chunk becomes 768 numbers', short: 'Search', sec: 1 },
+    { t: 'The question is searched by meaning', short: 'Answer', sec: 2 },
+    { t: 'The model answers from the page', short: 'Break it', sec: 2 },
+    { t: 'A missing chunk means a missing answer', short: '', sec: 3 }
   ];
-  function scene(s) {
-    var idx = s >= 1 && s <= 2, ask = s === 0 || s >= 3;
-    var v = function (on, done) { return on ? 'solid' : (done ? 'dashed' : 'off'); };
+  var NB = [4, 3, 3, 3, 3, 4];  // beats per step, as in the tour script
+  // links that carry traffic in each beat
+  var HOT = [[['ca'], ['al'], ['al', 'ca'], []], [[], ['dc'], ['ce']], [[], [], ['ev']], [['ca'], [], ['av']], [['al'], ['al', 'ca'], []], [['ca'], ['av'], ['al', 'ca'], []]];
+  var HI = [[['cust'], ['app'], ['llm'], ['docs', 'cust']], [['docs'], ['docs', 'chunk'], ['chunk']], [['embed'], ['embed'], ['vdb']],
+    [['cust', 'app'], ['app', 'embed'], ['vdb', 'app']], [['app', 'llm'], ['llm'], ['app']], [['cust'], ['vdb'], ['llm'], ['app']]];
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
+    var built = { dc: s > 1 || (s === 1 && b > 1), ce: s > 1, ev: s > 2, av: s >= 3 };
+    var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : (built[id] === false ? 'off' : 'dashed'); };
     var L = {
-      dc: D.Connect(O.docs, O.chunk, { id: 'dc', variant: v(s === 1, s > 1) }),
-      ce: D.Connect(O.chunk, O.embed, { id: 'ce', variant: v(s === 1, s > 1) }),
-      ev: D.Connect(O.embed, O.vdb, { id: 'ev', variant: v(s === 2, s > 2) }),
-      av: D.Connect(O.app, O.vdb, { id: 'av', heads: 'both', variant: v(s === 3 || s === 5, s === 4) }),
-      ca: D.Connect(O.cust, O.app, { id: 'ca', heads: 'both', variant: v(ask, false) }),
-      al: D.Connect(O.app, O.llm, { id: 'al', heads: 'both', variant: v(s === 0 || s === 4 || s === 5, s === 3) })
+      dc: D.Connect(O.docs, O.chunk, { id: 'dc', variant: v('dc') }),
+      ce: D.Connect(O.chunk, O.embed, { id: 'ce', variant: v('ce') }),
+      ev: D.Connect(O.embed, O.vdb, { id: 'ev', variant: v('ev') }),
+      av: D.Connect(O.app, O.vdb, { id: 'av', heads: 'both', variant: v('av') }),
+      ca: D.Connect(O.cust, O.app, { id: 'ca', heads: 'both', variant: v('ca') }),
+      al: D.Connect(O.app, O.llm, { id: 'al', heads: 'both', variant: v('al') })
     };
     var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
-    var hi = { docs: s === 1, chunk: s === 1, embed: s === 2 || s === 3, vdb: s === 2 || s === 3 || s === 5, app: s === 3 || s === 4, llm: s === 0 || s === 4, cust: s === 0 };
+    var dimIdx = s === 0, guess = s === 0 && b >= 2;
     var ents =
-      D.Block({ x: O.docs.x, y: O.docs.y, a: 40, t: 30, mat: 'purple', icon: 'file', label: '', highlight: hi.docs }) +
-      D.Block({ x: O.chunk.x, y: O.chunk.y, a: 36, t: 28, mat: 'green', icon: false, label: '', highlight: hi.chunk }) +
-      D.Block({ x: O.embed.x, y: O.embed.y, a: 40, t: 30, mat: 'green', icon: 'zap', label: '', highlight: hi.embed }) +
-      D.Cylinder({ x: O.vdb.x, y: O.vdb.y, mat: 'store', icon: 'database' }) +
-      D.Block({ x: O.app.x, y: O.app.y, a: 44, t: 32, mat: 'blue', icon: 'server', label: '', highlight: hi.app }) +
-      D.Block({ x: O.llm.x, y: O.llm.y, a: 44, t: 32, mat: s === 0 ? 'orange' : 'blue', icon: 'zap', label: '', highlight: hi.llm }) +
-      D.Device({ x: O.cust.x, y: O.cust.y, highlight: hi.cust, screen: s === 0 ? 'danger' : (s === 4 ? 'green' : 'violet') });
+      D.Docs({ x: O.docs.x, y: O.docs.y, count: 5, highlight: hi.docs, dim: dimIdx && b < 3 }) +
+      D.Chunker({ x: O.chunk.x, y: O.chunk.y, highlight: hi.chunk, dim: dimIdx }) +
+      D.Embedder({ x: O.embed.x, y: O.embed.y, highlight: hi.embed, dim: dimIdx }) +
+      D.VectorDB({ x: O.vdb.x, y: O.vdb.y, highlight: hi.vdb, dim: dimIdx || s === 1, hit: (s === 3 && b === 2) || s === 4 ? ['#9fd28f', '#f3b47f'] : (s === 5 && b >= 1 ? ['#a9c5e8', '#cbbae6'] : null) }) +
+      D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
+      D.Model({ x: O.llm.x, y: O.llm.y, mat: guess ? 'orange' : 'blue', highlight: hi.llm, glow: hi.llm }) +
+      D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', face: 'left', highlight: hi.cust });
     var over = Object.keys(NAMES).map(function (k) {
       var o = O[k], tone = hi[k] ? 'mint' : 'plain';
-      if (s === 0 && (k === 'docs' || k === 'chunk' || k === 'embed' || k === 'vdb')) tone = 'plain';
-      return P({ x: o.x, y: G.under(o), text: NAMES[k][0], icon: NAMES[k][1], tone: tone });
+      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
     }).join('');
-    var mid = function (pts, dy) { var m = G.pathMid(pts); return [m[0], m[1] + dy]; };
-    var pk = '', anims = [], m;
+    var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    var say = function (where, text, tone, tail, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: tail, enter: now(k) }); };
+    var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
     if (s === 0) {
-      over += P({ x: NOTE_R.x, y: NOTE_R.y, text: '“Usually $35.”', tone: 'danger' });
-      over += P({ x: ASK.x, y: ASK.y, text: 'What is the late fee?', tone: 'sand' });
-      pk = K({ id: 'q', kind: 'req' }) + K({ id: 'a', kind: 'back' });
-      anims.push(['ca', 'q', { duration: 1300 }], ['al', 'a', { duration: 1300 }]);
+      over += say(CUST_SAY, 'What is the late fee?', 'ask', 'bl', 0);
+      if (at(2)) over += say(BOT_SAY, 'Usually $35.', 'bad', 'bl', 2);
+      if (at(3)) over += note(RULE, 'Your rule: late fee $25', 'mint', 3);
+      if (now(0)) { pk = K({ id: 'q', kind: 'req' }); anims.push(['ca', 'q', { duration: 1300 }]); }
+      if (now(1)) { pk = K({ id: 'q', kind: 'req' }); anims.push(['al', 'q', { duration: 1300 }]); }
+      if (now(2)) { pk = K({ id: 'a', kind: 'back' }) + K({ id: 'a2', kind: 'back' }); anims.push(['al', 'a', { duration: 1100, back: true }], ['ca', 'a2', { duration: 1100, back: true, delay: 1100 }]); }
     }
     if (s === 1) {
-      pk = K({ id: 'p1', kind: 'write', shape: 'rect' }) + K({ id: 'p2', kind: 'write', shape: 'rect' });
-      anims.push(['dc', 'p1', { duration: 1400 }], ['ce', 'p2', { duration: 1400 }]);
-      over += P({ x: NOTE_TL.x, y: NOTE_TL.y, text: 'a few hundred tokens each', tone: 'sand' });
+      if (now(1)) { pk = K({ id: 'p1', kind: 'write', shape: 'rect' }); anims.push(['dc', 'p1', { duration: 1400 }]); }
+      if (now(2)) { pk = K({ id: 'p2', kind: 'msg' }); anims.push(['ce', 'p2', { duration: 1400 }]); }
+      if (at(2)) over += note(NOTE_TL, 'a few hundred tokens each', 'sand', 2);
     }
     if (s === 2) {
-      pk = K({ id: 'v1', kind: 'mine' });
-      anims.push(['ev', 'v1', { duration: 1500 }]);
-      over += P({ x: NOTE_T.x, y: NOTE_T.y, text: '[0.12, -0.48, …] · 768 numbers', tone: 'violet' });
+      over += note(NOTE_T, '[0.12, -0.48, …] · 768 numbers', 'violet', 0);
+      if (at(1)) over += note(NOTE_B, 'close numbers = close topics', 'sand', 1);
+      if (now(2)) { pk = K({ id: 'v1', kind: 'mine' }); anims.push(['ev', 'v1', { duration: 1500 }]); }
     }
     if (s === 3) {
-      pk = K({ id: 'q', kind: 'req' }) + K({ id: 'h', kind: 'back' });
-      anims.push(['ca', 'q', { duration: 1200 }], ['av', 'h', { duration: 1400, back: true }]);
-      over += P({ x: NOTE_T.x, y: NOTE_T.y, text: 'same model for the question', tone: 'violet' });
-      over += P({ x: NOTE_B.x, y: NOTE_B.y, text: 'top 2: refund · late fee', tone: 'mint' });
+      over += say(CUST_SAY, 'What is the late fee?', 'ask', 'bl', 0);
+      if (at(1)) over += note(NOTE_T, 'same model for the question', 'violet', 1);
+      if (at(2)) over += note(NOTE_B, 'top 2: late fee · refund', 'mint', 2);
+      if (now(0)) { pk = K({ id: 'q', kind: 'req' }); anims.push(['ca', 'q', { duration: 1200 }]); }
+      if (now(2)) { pk = K({ id: 'h', kind: 'msg' }); anims.push(['av', 'h', { duration: 1400, back: true }]); }
     }
     if (s === 4) {
-      pk = K({ id: 'pr', kind: 'req' }) + K({ id: 'an', kind: 'back' });
-      anims.push(['al', 'pr', { duration: 1300 }], ['ca', 'an', { duration: 1300, back: true }]);
-      over += P({ x: NOTE_R.x, y: NOTE_R.y, text: '“$25” · source: Late fee', tone: 'mint' });
+      over += note(NOTE_B, 'prompt = 2 chunks + the question', 'sand', 0);
+      if (at(1)) over += say(BOT_SAY, 'The late fee is $25.', 'good', 'bl', 1);
+      if (at(2)) over += note(SRC, 'source: Late fee policy', 'mint', 2);
+      if (now(0)) { pk = K({ id: 'pr', kind: 'msg' }); anims.push(['al', 'pr', { duration: 1300 }]); }
+      if (now(1)) { pk = K({ id: 'an', kind: 'back' }) + K({ id: 'an2', kind: 'back' }); anims.push(['al', 'an', { duration: 1100, back: true }], ['ca', 'an2', { duration: 1100, back: true, delay: 1100 }]); }
     }
     if (s === 5) {
-      pk = K({ id: 'h', kind: 'empty' });
-      anims.push(['av', 'h', { duration: 1400, back: true }]);
-      over += P({ x: NOTE_B.x, y: NOTE_B.y, text: 'refund ranked #3 · dropped', tone: 'danger' });
-      over += P({ x: NOTE_R.x, y: NOTE_R.y, text: '“I don’t know.”', tone: 'sand' });
+      over += say(CUST_SAY, 'I was charged twice.', 'ask', 'bl', 0);
+      if (at(1)) over += note(NOTE_B, 'refund ranked #3 · dropped', 'danger', 1);
+      if (at(2)) over += say(BOT_SAY, 'I do not know.', 'bot', 'bl', 2);
+      if (at(3)) over += note(NOTE_T, 'print(retrieved)', 'ink', 3);
+      if (now(0)) { pk = K({ id: 'q', kind: 'req' }); anims.push(['ca', 'q', { duration: 1200 }]); }
+      if (now(1)) { pk = K({ id: 'h', kind: 'empty' }); anims.push(['av', 'h', { duration: 1400, back: true }]); }
+      if (now(2)) { pk = K({ id: 'a', kind: 'back' }) + K({ id: 'a2', kind: 'back' }); anims.push(['al', 'a', { duration: 1100, back: true }], ['ca', 'a2', { duration: 1100, back: true, delay: 1100 }]); }
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
-      label: 'A RAG system on an isometric floor. Docs flow through a chunker and an embedding model into a vector database. A customer asks your app, the app searches the store, and the LLM answers from the chunks.' };
+      label: 'A RAG system on an isometric floor. Policy docs flow through a chunker and an embedding model into a vector database. A customer asks your app, the app searches the store, and the LLM answers from the chunks.' };
+  }
+  // Readouts: questions a newcomer would ask, answered in plain words.
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var read = s === 0 ? ['Only its training', 'bad'] : s === 1 ? [['Only its training', '5 policy docs', '5 docs, cut into chunks'][b], 'warn']
+      : s === 2 && b < 2 ? ['Chunks, as numbers', 'warn'] : ['5 docs, ready to search', 'good'];
+    var found = s < 3 || (s === 3 && b < 2) ? ['No search yet', 'warn'] : s === 5 && b >= 1 ? ['2 chunks, not the refund one', 'bad'] : ['2 closest chunks', 'good'];
+    var said = s === 0 ? (b < 2 ? ['Nothing yet', 'warn'] : ['$35, a guess', 'bad']) : s === 4 && b >= 1 ? ['$25, from the page', 'good']
+      : s === 5 ? (b >= 2 ? ['I do not know (honest)', 'warn'] : ['Nothing yet', 'warn']) : ['Nothing yet', 'warn'];
+    return [['What can the bot read?', read[0], read[1]], ['What did the search find?', found[0], found[1]], ['What does it answer?', said[0], said[1]]];
   }
   window.LESSON_STAGE = {
     id: 'w01d4', title: 'RAG in one picture', level: 'Beginner',
-    intro: 'A bot that guessed the fee learns to read the page first. Step through both halves of RAG.',
-    learn: ['Why a bare model guesses', 'What indexing stores', 'How a question finds chunks', 'How the prompt grounds the answer', 'Where RAG breaks first'],
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['chunk', '#efb041', 1], ['vector', '#cbbae6']],
-    viewBox: [-440, -205, 880, 385],
-    steps: STEPS,
-    chips: function (s) {
-      return [['Docs indexed', s === 0 ? '0' : (s === 1 ? 'chunking' : '5'), s === 0 ? 'bad' : (s === 1 ? 'warn' : 'good')],
-        ['Top-k', s >= 3 ? '2' : '–', s === 5 ? 'warn' : (s >= 3 ? 'good' : 'warn')],
-        ['Answer', ['$35 · a guess', 'not yet', 'not yet', 'not yet', '$25 · grounded', 'I don’t know'][s], s === 4 ? 'good' : (s === 0 ? 'bad' : 'warn')]];
-    },
-    scene: scene
+    viewBox: [-440, -190, 880, 365],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

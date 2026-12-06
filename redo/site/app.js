@@ -1,126 +1,192 @@
+/* The lesson stage with its guided tour, the style menu, the video players and the playlist theatre. */
 (function () {
-  var D = window.IsoDiagram, LS = [window.LESSON_STAGE], META = window.LESSON_META, MEDIA = window.LESSON_MEDIA || {};
+  var D = window.IsoDiagram, L = window.LESSON_STAGE, META = window.LESSON_META, MEDIA = window.LESSON_MEDIA || {};
   var $ = function (id) { return document.getElementById(id); };
-  var state = { l: 0, s: 0, paused: false }, stops = [], lastChips = {}, autoT = 0;
-  try { var h = location.hash.slice(1).split('-'); var li = LS.findIndex(function (x) { return x.id === h[0]; }); if (li >= 0) { state.l = li; state.s = Math.min(+h[1] || 0, LS[li].steps.length - 1); } } catch (e) {}
-  var TICK = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-  var ICON = { warn: '!', tip: TICK.replace(/10/g, '14'), insight: 'i', next: '→' };
-  // Diagram options
-  var DOPT_DEFAULT = { auto: 'on', grid: 'on', labels: 'on', shadows: 'on', lines: 'normal', speed: 'normal', zoom: 'm' };
-  var DOPT_ROWS = [['auto', 'Auto-play steps', [['on', 'On'], ['off', 'Off']]], ['grid', 'Floor grid', [['on', 'On'], ['off', 'Off']]], ['labels', 'Labels', [['on', 'On'], ['off', 'Off']]], ['shadows', 'Soft shadows', [['on', 'On'], ['off', 'Off']]],
-    ['lines', 'Arrow weight', [['thin', 'Thin'], ['normal', 'Normal'], ['bold', 'Bold']]], ['speed', 'Packet speed', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']]], ['zoom', 'Diagram size', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']]]];
-  var dopt = Object.assign({}, DOPT_DEFAULT);
-  try { var so = JSON.parse(localStorage.getItem('afz-dopts') || 'null'); if (so) DOPT_ROWS.forEach(function (r) { if (r[2].some(function (o) { return o[0] === so[r[0]]; })) dopt[r[0]] = so[r[0]]; }); } catch (e) {}
-  var SPEED = { slow: 1.6, normal: 1, fast: 0.6 }, ZOOM = { s: 1.18, m: 1, l: 0.86 };
-  function saveDopt() { try { localStorage.setItem('afz-dopts', JSON.stringify(dopt)); } catch (e) {} }
-  function zoomVB(vb) { var z = ZOOM[dopt.zoom], w = vb[2] * z, h = vb[3] * z; return [vb[0] + (vb[2] - w) / 2, vb[1] + (vb[3] - h) / 2, w, h]; }
-  function doptUI() {
-    $('dOpts').innerHTML = DOPT_ROWS.map(function (r) {
-      return '<div class="dopt"><span>' + r[1] + '</span><div class="seg" role="group" aria-label="' + r[1] + '">' + r[2].map(function (o) { return '<button data-k="' + r[0] + '" data-v="' + o[0] + '" aria-pressed="' + (dopt[r[0]] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
-    }).join('');
-  }
+  var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var store = {
+    get: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  var reduceMo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function nav() {}
-  function stopAll() { stops.forEach(function (f) { f(); }); stops = []; }
-  function render() {
-    var L = LS[state.l], S = L.steps[state.s], n = L.steps.length;
-    document.title = META.title + ' · AI Engineer, from zero';
-    $('crumb').textContent = META.crumb;
-    $('title').textContent = L.title;
-    $('intro').textContent = META.goal;
-    $('tags').innerHTML = '<span class="ido-tag ido-tag--sand">' + META.minutes + ' min' + '</span><span class="ido-tag ido-tag--mint">' + L.level + '</span><span class="ido-tag ido-tag--violet">' + n + ' steps</span>';
-    var chips = L.chips(state.s);
-    $('hud').innerHTML = chips.map(function (c) {
-      var key = state.l + c[0], changed = lastChips[key] != null && lastChips[key] !== c[1]; lastChips[key] = c[1];
+  // One sound at a time: the tour voice, Listen and the videos hush each other.
+  var hushers = {};
+  function hush(by, el) { Object.keys(hushers).forEach(function (k) { if (k !== by) hushers[k](by); }); [].forEach.call(document.querySelectorAll('video'), function (v) { if (v !== el) v.pause(); }); }
+
+  /* ---------------- Stage and guided tour ---------------- */
+  var N = L.steps.length, TOUR = MEDIA.tour || null;
+  var NB = function (s) { return (L.beats || [])[s] || 1; };
+  // A step's timeline: from the voice clips when there is a tour, else even beats
+  function tl(s) {
+    if (TOUR && TOUR.steps[s]) return TOUR.steps[s];
+    var nb = NB(s), d = 5.6 / nb, b = [];
+    for (var i = 0; i < nb; i++) b.push({ t: i * d, d: d, text: '' });
+    return { dur: 6.2, beats: b };
+  }
+  var st = { s: 0, b: -1, t: 0, playing: false, voice: false, done: false, vis: false, started: false };
+  try { var h = location.hash.slice(1).split('-'); if (h[0] === L.id && +h[1] >= 0) st.s = Math.min(+h[1], N - 1); } catch (e) {}
+  var aud = new Audio(); aud.preload = 'auto';
+  var stops = [], lastChips = {}, raf = 0, last = 0;
+  var IC = {
+    play: '<path d="M7.5 4.8 19 12 7.5 19.2z" fill="currentColor"/>',
+    pause: '<path d="M9 5.5v13M15 5.5v13" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>',
+    on: '<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+    off: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/>'
+  };
+  function tourVoice() { var vs = (TOUR && TOUR.voices) || []; return vs.indexOf(vopt.voice) >= 0 ? vopt.voice : vs[0]; }
+  function stopAnims() { stops.forEach(function (f) { f(); }); stops = []; }
+  function draw(s, b, moving) {
+    st.b = b;
+    $('stNo').textContent = 'Step ' + (s + 1) + ' of ' + N;
+    $('stName').textContent = L.steps[s].t;
+    $('hud').innerHTML = L.chips(s, b).map(function (c) {
+      var changed = lastChips[c[0]] != null && lastChips[c[0]] !== c[1]; lastChips[c[0]] = c[1];
       return '<div class="ido-chip' + (changed ? ' is-changed' : '') + '" data-level="' + c[2] + '"><span class="ido-chip__label">' + c[0] + '</span><span class="ido-chip__value">' + c[1] + '</span></div>';
     }).join('');
-    $('legend').innerHTML = L.legend.map(function (g) { return '<span><i class="ido-dot' + (g[2] ? ' ido-dot--sq' : '') + '" style="background:' + g[1] + '"></i>' + g[0] + '</span>'; }).join('');
-    var sc = L.scene(state.s); sc.viewBox = zoomVB(L.viewBox); sc.grid = L.grid !== false && dopt.grid === 'on';
-    stopAll(); D.Stage($('canvas'), sc);
-    $('canvas').className = 'ido-stage__canvas' + (dopt.labels === 'off' ? ' no-labels' : '') + (dopt.shadows === 'off' ? ' no-shadows' : '') + (dopt.lines !== 'normal' ? ' lw-' + dopt.lines : '');
-    if (!state.paused) (sc.anims || []).forEach(function (a, k) {
-      var o = Object.assign({}, a[2] || {}); o.duration = (o.duration || 1300) * SPEED[dopt.speed]; var delay = k * 320 * SPEED[dopt.speed];
-      var t = setTimeout(function () { stops.push(D.animate($('canvas'), a[0], a[1], o)); }, delay);
-      stops.push(function () { clearTimeout(t); });
+    var sc = L.scene(s, b); sc.viewBox = L.viewBox; sc.grid = L.grid !== false;
+    stopAnims(); D.Stage($('canvas'), sc);
+    (sc.anims || []).forEach(function (a) {
+      var o = Object.assign({}, a[2] || {}), delay = o.delay || 0; delete o.delay;
+      if (!moving || reduceMo) { stops.push(D.animate($('canvas'), a[0], a[1], { loop: false, duration: 1 })); return; }
+      var tm = setTimeout(function () { stops.push(D.animate($('canvas'), a[0], a[1], o)); }, delay);
+      stops.push(function () { clearTimeout(tm); });
     });
-    else (sc.anims || []).forEach(function (a) { var f = D.animate($('canvas'), a[0], a[1], { loop: false, duration: 1 }); stops.push(f); });
-    $('stepNo').textContent = 'Step ' + (state.s + 1) + ' / ' + n;
-    $('badge').innerHTML = state.s === 0 ? '<span class="ido-badge">Start</span>' : (state.s === n - 1 ? '<span class="ido-badge ido-badge--good">Takeaway</span>' : '');
-    $('stepTitle').textContent = S.t;
-    $('stepBody').innerHTML = S.b;
-    $('callout').innerHTML = S.c ? '<div class="ido-callout ido-callout--' + S.c[0] + '"><div class="ido-callout__icon" aria-hidden="true">' + ICON[S.c[0]] + '</div><div><div class="ido-callout__title">' + S.c[1] + '</div><p>' + S.c[2] + '</p></div></div>' : '';
-    $('back').disabled = state.s === 0 && state.l === 0;
-    var last = state.s === n - 1;
-    $('next').innerHTML = '<span>' + (last ? (state.l < LS.length - 1 ? 'Next style: ' + LS[state.l + 1].style : 'Start again') : 'Next: ' + S.short) + '</span><span aria-hidden="true">→</span>';
-    $('count').textContent = 'Step ' + (state.s + 1) + ' of ' + n;
-    // Auto-play: move to the next step on its own, with a progress bar
-    clearTimeout(autoT); var bar = $('autobar'); bar.style.transition = 'none'; bar.style.width = '0';
-    var reduceMo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!state.paused && dopt.auto === 'on' && !reduceMo && state.s < n - 1) {
-      var dwell = Math.round(Math.max(4500, 5600 * SPEED[dopt.speed]));
-      void bar.offsetWidth; bar.style.transition = 'width ' + dwell + 'ms linear'; bar.style.width = '100%';
-      var at = { l: state.l, s: state.s };
-      autoT = setTimeout(function () { if (state.l === at.l && state.s === at.s && !state.paused && stageSeen()) go(state.l, state.s + 1); }, dwell);
-    }
-    $('steps').innerHTML = L.steps.map(function (x, i) {
-      return (i ? '<span class="ido-steps__line"></span>' : '') + '<button class="ido-step' + (i === state.s ? ' is-current' : (i < state.s ? ' is-done' : '')) + '" data-s="' + i + '"' + (i === state.s ? ' aria-current="step"' : '') + ' aria-label="Step ' + (i + 1) + ': ' + x.t + '">' + (i + 1) + '</button>';
-    }).join('');
-    $('learn').innerHTML = L.learn.map(function (t, i) { var d = i <= state.s; return '<div class="ido-check' + (d ? ' is-done' : '') + '"><span class="ido-check__box">' + (d ? TICK : '') + '</span>' + t + '</div>'; }).join('');
-    nav();
-    try { history.replaceState(null, '', '#' + L.id + '-' + state.s); } catch (e) {}
+    // Caption: the step's narration, the sentence being spoken highlighted; the step's rule once it is earned
+    var T = tl(s), rule = TOUR && TOUR.steps[s] && TOUR.steps[s].rule;
+    var said = T.beats.map(function (x, i) { return x.text ? '<span class="' + (i < b ? 'is-said' : i === b ? 'is-now' : '') + '">' + x.text + '</span>' : ''; }).join(' ');
+    $('cap').innerHTML = (said.trim() ? '<p>' + said + '</p>' : '') + (rule && b === NB(s) - 1 ? '<div class="ido-rule ido-rule--' + rule[0] + '"><b>' + rule[1] + '</b><span>' + rule[2] + '</span></div>' : '');
   }
-  function stageSeen() { var r = $('stage').getBoundingClientRect(); return r.bottom > 80 && r.top < innerHeight - 80; }
-  function go(l, s) { state.l = l; state.s = s; render(); }
-  function next() { var L = LS[state.l]; if (state.s < L.steps.length - 1) go(state.l, state.s + 1); else go((state.l + 1) % LS.length, 0); }
-  function back() { if (state.s > 0) go(state.l, state.s - 1); else if (state.l > 0) go(state.l - 1, LS[state.l - 1].steps.length - 1); }
-  function pause() { state.paused = !state.paused; $('pause').setAttribute('aria-label', state.paused ? 'Play the animation' : 'Pause the animation'); $('pauseIcon').innerHTML = state.paused ? '<path d="M7 4l13 8-13 8z"/>' : '<path d="M9 5v14M15 5v14"/>'; render(); }
-  $('next').onclick = next; $('back').onclick = back; $('pause').onclick = pause; $('replay').onclick = function () { lastChips = {}; go(state.l, 0); };
-  $('steps').onclick = function (e) { var b = e.target.closest('[data-s]'); if (b) go(state.l, +b.dataset.s); };
+  function setStep(s) {
+    st.s = s; st.b = -1;
+    $('dots').innerHTML = L.steps.map(function (x, i) {
+      return '<button class="' + (i < s ? 'is-done' : i === s ? 'is-now' : '') + '" data-s="' + i + '" aria-label="Step ' + (i + 1) + ': ' + esc(x.t) + '"' + (i === s ? ' aria-current="step"' : '') + '>' + (i === s ? '<i id="prog"></i>' : '') + '</button>';
+    }).join('');
+    $('back').disabled = s === 0; $('next').disabled = s === N - 1;
+    try { history.replaceState(null, '', '#' + L.id + '-' + s); } catch (e) {}
+  }
+  function prog(f) { var p = $('prog'); if (p) p.style.width = Math.max(0, Math.min(100, 100 * f)) + '%'; }
+  function icons() {
+    $('playIcon').innerHTML = st.playing ? IC.pause : IC.play;
+    $('play').setAttribute('aria-label', st.playing ? 'Pause' : 'Play');
+    $('voiceIcon').innerHTML = st.voice ? IC.on : IC.off;
+    $('voice').setAttribute('aria-pressed', String(st.voice));
+    $('voice').title = st.voice ? 'Guided tour voice: on (V)' : 'Guided tour voice: off (V)';
+  }
+  function playAudio(s, at) {
+    var src = 'tour/' + tourVoice() + '/' + L.id + '-' + s + '.mp3';
+    if (aud.getAttribute('src') !== src) aud.setAttribute('src', src);
+    try { aud.currentTime = at || 0; } catch (e) {}
+    var p = aud.play(); if (p && p.catch) p.catch(function () { st.voice = false; icons(); });
+  }
+  aud.addEventListener('error', function () { if (st.voice) { st.voice = false; icons(); } });
+  // Start step s at its first beat, moving
+  function enter(s) { setStep(s); st.t = 0; if (st.voice) playAudio(s, 0); draw(s, 0, true); prog(0); }
+  // Show step s still: its full picture (the last beat)
+  function show(s) { aud.pause(); setStep(s); st.t = tl(s).dur; draw(s, NB(s) - 1, false); prog(1); }
+  function frame(ts) {
+    raf = 0; if (!st.playing) return;
+    var dt = last ? Math.min(1, (ts - last) / 1000) : 0, T = tl(st.s); last = ts;  // capped, so a long stall does not skip beats
+    if (st.voice && !aud.paused && aud.readyState > 1) st.t = aud.currentTime;
+    else if (st.voice && aud.ended) st.t += dt;
+    else if (!st.voice && st.vis) st.t += dt;
+    var b = 0; T.beats.forEach(function (x, i) { if (st.t >= x.t - 0.08) b = i; });
+    if (b !== st.b) draw(st.s, b, true);
+    prog(st.t / T.dur);
+    if (st.t >= T.dur) {
+      if (st.s < N - 1) enter(st.s + 1);
+      else { st.playing = false; st.done = true; aud.pause(); stopAnims(); icons(); return; }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function loop() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+  function play() {
+    if (st.playing) return;
+    if (st.voice) hush('tour');
+    st.playing = true; st.started = true; icons();
+    if (st.done || st.t >= tl(st.s).dur - 0.05) { var s0 = st.done ? 0 : st.s; st.done = false; if (s0 === 0) lastChips = {}; enter(s0); }
+    else { if (st.voice) playAudio(st.s, st.t); draw(st.s, Math.max(0, st.b), true); }
+    loop();
+  }
+  function pause() { st.playing = false; aud.pause(); if (raf) cancelAnimationFrame(raf); raf = 0; stopAnims(); icons(); }
+  function go(s) { s = Math.max(0, Math.min(N - 1, s)); st.done = false; if (st.playing) enter(s); else show(s); }
+  function setVoice(on) {
+    st.voice = on; icons();
+    if (on) { hush('tour'); st.done = false; st.playing = true; icons(); enter(st.s); loop(); }
+    else aud.pause();
+  }
+  function replay() { lastChips = {}; st.done = false; st.started = true; if (!st.playing) { st.playing = true; icons(); } enter(0); loop(); }
+  hushers.tour = function (by) { if (by === 'video') { if (st.playing) pause(); } else if (st.voice) setVoice(false); };
+  $('play').onclick = function () { if (st.playing) pause(); else play(); };
+  $('back').onclick = function () { go(st.s - 1); };
+  $('next').onclick = function () { go(st.s + 1); };
+  $('replay').onclick = replay;
+  $('voice').onclick = function () { setVoice(!st.voice); };
+  $('dots').onclick = function (e) { var b = e.target.closest('[data-s]'); if (b) go(+b.dataset.s); };
   document.addEventListener('keydown', function (e) {
-    if (e.target.closest && e.target.closest('input,textarea,.stylepop')) return;
-    if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') back();
-    else if (e.key === 'r' || e.key === 'R') $('replay').click(); else if (e.key === ' ' && e.target === document.body) { e.preventDefault(); pause(); }
+    if (e.metaKey || e.ctrlKey || e.altKey || !$('theater').hidden) return;
+    if (e.target.closest && e.target.closest('input,textarea,select,video,.stylepop')) return;
+    var k = e.key;
+    if (k === 'ArrowRight') go(st.s + 1);
+    else if (k === 'ArrowLeft') go(st.s - 1);
+    else if (k === 'r' || k === 'R') replay();
+    else if (k === 'v' || k === 'V') setVoice(!st.voice);
+    else if (k === ' ' && (e.target === document.body || e.target.closest('#stage'))) { e.preventDefault(); if (st.playing) pause(); else play(); }
   });
+  $('canvas').style.aspectRatio = L.viewBox[2] + ' / ' + L.viewBox[3];
+  $('legend').innerHTML = (L.legend || []).map(function (g) { return '<span><i class="ido-dot' + (g[2] ? ' ido-dot--sq' : '') + '" style="background:' + g[1] + '"></i>' + g[0] + '</span>'; }).join('');
+  // Auto-play starts the first time the stage comes into view; silent play holds while the stage is off screen.
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+    es.forEach(function (en) { st.vis = en.isIntersecting; if (st.vis && !st.started && !reduceMo) play(); });
+  }, { threshold: 0.35 }).observe($('stage'));
+  else st.vis = true;
+  function redraw() { if (st.b >= 0) draw(st.s, st.b, st.playing); }
+
+  /* ---------------- Head ---------------- */
+  document.title = META.title + ' · AI Engineer, from zero';
+  $('crumb').textContent = META.crumb;
+  $('title').textContent = L.title;
+  $('intro').textContent = META.goal;
+  $('tags').innerHTML = '<span class="ido-tag ido-tag--sand">' + META.minutes + ' min</span><span class="ido-tag ido-tag--mint">' + L.level + '</span><span class="ido-tag ido-tag--violet">' + N + ' steps</span>';
   $('theme').onclick = function () { var dark = document.documentElement.dataset.theme !== 'dark'; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; this.setAttribute('aria-checked', String(dark)); try { localStorage.setItem('afz-theme', dark ? 'dark' : 'light'); } catch (e) {} };
   try { if (localStorage.getItem('afz-theme') === 'dark') $('theme').click(); } catch (e) {}
 
-  // Diagram font picker
+  /* ---------------- Style menu: fonts ---------------- */
   var FONTS = [
-    ['Google Sans Code', 'Mono', 'wght@300..800'], ['JetBrains Mono', 'Mono', 'wght@400..800'], ['IBM Plex Mono', 'Mono', 'wght@400;500;600;700'], ['Space Mono', 'Mono', 'wght@400;700'],
+    ['JetBrains Mono', 'Mono', 'wght@400..800'], ['Google Sans Code', 'Mono', 'wght@300..800'], ['IBM Plex Mono', 'Mono', 'wght@400;500;600;700'], ['Space Mono', 'Mono', 'wght@400;700'],
     ['DM Mono', 'Mono', 'wght@400;500'], ['Geist Mono', 'Mono', 'wght@400..800'], ['Fira Code', 'Mono', 'wght@400..700'], ['Red Hat Mono', 'Mono', 'wght@400..700'],
+    ['Source Code Pro', 'Mono', 'wght@400..800'], ['Martian Mono', 'Mono', 'wght@400..800'], ['Azeret Mono', 'Mono', 'wght@400..800'], ['Spline Sans Mono', 'Mono', 'wght@400..700'], ['Victor Mono', 'Mono', 'wght@400..700'], ['Ubuntu Mono', 'Mono', 'wght@400;700'],
     ['Inter', 'Sans', 'wght@400..800'], ['Space Grotesk', 'Sans', 'wght@400..700'], ['Outfit', 'Sans', 'wght@400..800'], ['Manrope', 'Sans', 'wght@400..800'],
     ['Plus Jakarta Sans', 'Sans', 'wght@400..800'], ['Instrument Sans', 'Sans', 'wght@400..700'], ['Archivo', 'Sans', 'wght@400..800'],
-    ['Nunito', 'Rounded', 'wght@400..800'], ['Quicksand', 'Rounded', 'wght@400..700'], ['Fredoka', 'Rounded', 'wght@400..700'], ['Varela Round', 'Rounded', ''],
-    ['Fraunces', 'Serif', 'wght@400..800'], ['Source Serif 4', 'Serif', 'wght@400..800'], ['IBM Plex Serif', 'Serif', 'wght@400;700'], ['Young Serif', 'Serif', ''],
-    ['Caveat', 'Hand', 'wght@400..700'], ['Kalam', 'Hand', 'wght@400;700'], ['Patrick Hand', 'Hand', ''], ['Architects Daughter', 'Hand', ''],
-    ['Source Code Pro', 'Mono', 'wght@400..800'], ['Martian Mono', 'Mono', 'wght@400..800'], ['Azeret Mono', 'Mono', 'wght@400..800'], ['Spline Sans Mono', 'Mono', 'wght@400..700'], ['Victor Mono', 'Mono', 'wght@400..700'], ['Ubuntu Mono', 'Mono', 'wght@400;700'],
     ['DM Sans', 'Sans', 'wght@400..800'], ['Sora', 'Sans', 'wght@400..800'], ['Lexend', 'Sans', 'wght@400..800'], ['Figtree', 'Sans', 'wght@400..800'], ['Work Sans', 'Sans', 'wght@400..800'], ['Rubik', 'Sans', 'wght@400..800'],
-    ['M PLUS Rounded 1c', 'Rounded', 'wght@400;500;700;800'], ['Comfortaa', 'Rounded', 'wght@400..700'], ['Baloo 2', 'Rounded', 'wght@400..800'],
+    ['Comfortaa', 'Rounded', 'wght@400..700'], ['Nunito', 'Rounded', 'wght@400..800'], ['Quicksand', 'Rounded', 'wght@400..700'], ['Fredoka', 'Rounded', 'wght@400..700'], ['Varela Round', 'Rounded', ''],
+    ['M PLUS Rounded 1c', 'Rounded', 'wght@400;500;700;800'], ['Baloo 2', 'Rounded', 'wght@400..800'],
+    ['Newsreader', 'Serif', 'opsz,wght@6..72,400..800'], ['Fraunces', 'Serif', 'wght@400..800'], ['Source Serif 4', 'Serif', 'wght@400..800'], ['IBM Plex Serif', 'Serif', 'wght@400;700'], ['Young Serif', 'Serif', ''],
     ['Lora', 'Serif', 'wght@400..700'], ['Merriweather', 'Serif', 'wght@400;700'], ['Roboto Slab', 'Serif', 'wght@400..800'], ['Zilla Slab', 'Serif', 'wght@400;500;600;700'], ['Bitter', 'Serif', 'wght@400..800'],
+    ['Caveat', 'Hand', 'wght@400..700'], ['Kalam', 'Hand', 'wght@400;700'], ['Patrick Hand', 'Hand', ''], ['Architects Daughter', 'Hand', ''],
     ['Shantell Sans', 'Hand', 'wght@400..800'], ['Gochi Hand', 'Hand', ''], ['Indie Flower', 'Hand', ''], ['Gaegu', 'Hand', 'wght@400;700'],
     ['Chakra Petch', 'Tech', 'wght@400;500;600;700'], ['Orbitron', 'Tech', 'wght@400..800'], ['Exo 2', 'Tech', 'wght@400..800'], ['Oxanium', 'Tech', 'wght@400..800'], ['Silkscreen', 'Tech', 'wght@400;700'], ['Press Start 2P', 'Tech', '']
   ];
   var CATS = ['All', 'Mono', 'Sans', 'Rounded', 'Serif', 'Hand', 'Tech'];
-  FONTS.sort(function (a, b) { return CATS.indexOf(a[1]) - CATS.indexOf(b[1]); });
   var FALLBACK = { Mono: 'ui-monospace, monospace', Sans: 'system-ui, sans-serif', Rounded: 'system-ui, sans-serif', Serif: 'Georgia, serif', Hand: 'cursive', Tech: 'system-ui, sans-serif' };
-  var fs = { cat: 'All', target: 'diagram', diagram: 'Comfortaa', text: 'Comfortaa' }, loaded = { 'Google Sans Code': true };
-  try { var sv = JSON.parse(localStorage.getItem('afz-font2') || 'null'); var okF = function (n) { return FONTS.some(function (f) { return f[0] === n; }); }; if (sv) { if (okF(sv.diagram)) fs.diagram = sv.diagram; if (okF(sv.text)) fs.text = sv.text; } } catch (e) {}
+  var okF = function (n) { return FONTS.some(function (f) { return f[0] === n; }); };
+  var fs = { cat: 'All', target: 'diagram', diagram: 'Comfortaa', text: 'Comfortaa' }, loaded = { 'JetBrains Mono': true, Comfortaa: true };
+  var sf = store.get('afz-font2', null); if (sf) { if (okF(sf.diagram)) fs.diagram = sf.diagram; if (okF(sf.text)) fs.text = sf.text; }
   var info = function (name) { return FONTS.filter(function (f) { return f[0] === name; })[0]; };
   var stack = function (name) { return '"' + name + '", ' + FALLBACK[info(name)[1]]; };
   var addLink = function (href) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); return l; };
-  var chars = Array.from(new Set(FONTS.map(function (f) { return f[0]; }).join('') + 'Aa')).join('');
-  addLink('https://fonts.googleapis.com/css2?' + FONTS.slice(1).map(function (f) { return 'family=' + f[0].replace(/ /g, '+'); }).join('&') + '&text=' + encodeURIComponent(chars) + '&display=swap');
+  // one small request draws every font's name in its own face
+  addLink('https://fonts.googleapis.com/css2?' + FONTS.slice(1).map(function (f) { return 'family=' + f[0].replace(/ /g, '+'); }).join('&') + '&text=' + encodeURIComponent(Array.from(new Set(FONTS.map(function (f) { return f[0]; }).join('') + 'Aa')).join('')) + '&display=swap');
   function loadFont(name) {
-    if (loaded[name]) return Promise.resolve();
+    if (loaded[name]) return document.fonts ? Promise.all([document.fonts.load('600 13px "' + name + '"'), document.fonts.load('700 13px "' + name + '"')]).then(null, function () {}) : Promise.resolve();
     loaded[name] = true; var f = info(name);
     return new Promise(function (res) {
       var l = addLink('https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + (f[2] ? ':' + f[2] : '') + '&display=swap');
-      l.onload = function () { if (!document.fonts) return res(); Promise.all([document.fonts.load('400 13px "' + name + '"'), document.fonts.load('700 13px "' + name + '"'), document.fonts.load('800 13px "' + name + '"')]).then(res, res); };
+      l.onload = function () { if (!document.fonts) return res(); Promise.all([document.fonts.load('400 13px "' + name + '"'), document.fonts.load('600 13px "' + name + '"'), document.fonts.load('700 13px "' + name + '"')]).then(res, res); };
       l.onerror = res;
     });
   }
-  var ctx = document.createElement('canvas').getContext('2d');
-  D.measure = function (t) { ctx.font = '700 10.5px ' + stack(fs.diagram); return ctx.measureText(t).width; };
+  var mctx = document.createElement('canvas').getContext('2d');
+  D.measure = function (t) { mctx.font = '700 10.5px ' + stack(fs.diagram); return mctx.measureText(t).width; };
   function fontUI() {
     $('fontTabs').innerHTML = CATS.map(function (c) { return '<button class="ftab" role="tab" aria-selected="' + (c === fs.cat) + '" data-cat="' + c + '">' + c + '</button>'; }).join('');
     $('fontList').innerHTML = FONTS.filter(function (f) { return fs.cat === 'All' || f[1] === fs.cat; }).map(function (f) {
@@ -130,16 +196,22 @@
     [].forEach.call($('fontTarget').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.target === fs.target)); });
   }
   function setFontVars() { var r = document.documentElement.style; r.setProperty('--diagram-font', stack(fs.diagram)); r.setProperty('--text-font', stack(fs.text)); }
-  function applyFont() {
-    setFontVars();
-    try { localStorage.setItem('afz-font2', JSON.stringify({ diagram: fs.diagram, text: fs.text })); } catch (e) {}
-    fontUI(); render();
-  }
-  function pick(name) { var t = fs.target; fs[t] = name; applyFont(); loadFont(name).then(function () { if (fs[t] === name) render(); }); }
+  function applyFont() { setFontVars(); store.set('afz-font2', { diagram: fs.diagram, text: fs.text }); fontUI(); redraw(); }
+  function pick(name) { var t = fs.target; fs[t] = name; applyFont(); loadFont(name).then(function () { if (fs[t] === name) redraw(); }); }
   $('fontTabs').onclick = function (e) { var b = e.target.closest('[data-cat]'); if (b) { fs.cat = b.dataset.cat; fontUI(); } };
   $('fontList').onclick = function (e) { var b = e.target.closest('[data-font]'); if (b) pick(b.dataset.font); };
   $('fontTarget').onclick = function (e) { var b = e.target.closest('[data-target]'); if (b) { fs.target = b.dataset.target; fontUI(); } };
-  // Colour palettes: one choice for light mode, one for dark mode
+
+  /* ---------------- Style menu: text size ---------------- */
+  var TS = [['s', 'Small', 0.92], ['m', 'Medium', 1], ['l', 'Large', 1.1], ['xl', 'XL', 1.22]];
+  var tsz = store.get('afz-tsize', 'm'); if (!TS.some(function (o) { return o[0] === tsz; })) tsz = 'm';
+  function tsUI() {
+    $('textSize').innerHTML = TS.map(function (o) { return '<button data-ts="' + o[0] + '" aria-pressed="' + (tsz === o[0]) + '"' + (o[0] === 'xl' ? ' aria-label="Extra large"' : '') + '>' + o[1] + '</button>'; }).join('');
+    document.documentElement.style.setProperty('--text-scale', TS.filter(function (o) { return o[0] === tsz; })[0][2]);
+  }
+  $('textSize').onclick = function (e) { var b = e.target.closest('[data-ts]'); if (!b) return; tsz = b.dataset.ts; store.set('afz-tsize', tsz); tsUI(); };
+
+  /* ---------------- Style menu: colours ---------------- */
   var M = function (a) { return { paper: a[0], 'paper-2': a[0], card: a[1], 'card-2': a[1], stage: a[2], 'next-tile': a[3], 'code-bg': a[4], line: a[5], 'line-soft': a[5], 'line-strong': a[6], ink: a[7], 'ink-2': a[8], muted: a[9], green: a[10], 'green-tile': a[11], 'green-tile-line': a[12] }; };
   var PALS = [
     { id: 'paper', name: 'Paper', slab: ['#f7f0e7', '#f0e7dc', '#ece2d5', '#e3d7c8'],
@@ -179,11 +251,11 @@
       light: M(['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#f0f0f0', '#8a8a8a', '#3a3a3a', '#000000', '#111111', '#3d3d3d', '#ffe14d', '#fff4b8', '#000000']),
       dark: M(['#000000', '#0a0a0a', '#0d0d0d', '#141414', '#1a1a1a', '#6e6e6e', '#bdbdbd', '#ffffff', '#f0f0f0', '#c8c8c8', '#7a5f00', '#3a3000', '#8a7400']) }
   ];
-  var pal = { light: 'paper', dark: 'paper' };
-  try { var sp = JSON.parse(localStorage.getItem('afz-palette') || 'null'); if (sp) { if (PALS.some(function (p) { return p.id === sp.light; })) pal.light = sp.light; if (PALS.some(function (p) { return p.id === sp.dark; })) pal.dark = sp.dark; } } catch (e) {}
+  var pal = { light: 'paper', dark: 'paper' }, sp = store.get('afz-palette', null);
   var getPal = function (id) { return PALS.filter(function (p) { return p.id === id; })[0] || PALS[0]; };
+  if (sp) { if (PALS.some(function (p) { return p.id === sp.light; })) pal.light = sp.light; if (PALS.some(function (p) { return p.id === sp.dark; })) pal.dark = sp.dark; }
   var curMode = function () { return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; };
-  var palStyle = document.createElement('style'); palStyle.id = 'palStyle'; document.head.appendChild(palStyle);
+  var palStyle = document.createElement('style'); document.head.appendChild(palStyle);
   function palCSS() {
     palStyle.textContent = ['light', 'dark'].map(function (m) { var v = getPal(pal[m])[m]; return 'html[data-theme="' + m + '"]{' + Object.keys(v).map(function (k) { return '--' + k + ':' + v[k]; }).join(';') + '}'; }).join('\n');
     D.materialStops.slab = getPal(pal[curMode()]).slab.slice();
@@ -197,79 +269,76 @@
       return '<button class="pchip" data-pal="' + p.id + '" aria-pressed="' + (pal[m] === p.id) + '"><span class="pchip__sw" aria-hidden="true">' + sw + '</span>' + p.name + '</button>';
     }).join('');
   }
-  $('palList').onclick = function (e) { var b = e.target.closest('[data-pal]'); if (!b) return; pal[curMode()] = b.dataset.pal; try { localStorage.setItem('afz-palette', JSON.stringify(pal)); } catch (er) {} palCSS(); palUI(); render(); };
+  $('palList').onclick = function (e) { var b = e.target.closest('[data-pal]'); if (!b) return; pal[curMode()] = b.dataset.pal; store.set('afz-palette', pal); palCSS(); palUI(); redraw(); };
   $('palSwap').onclick = function () { $('theme').click(); };
-  $('theme').addEventListener('click', function () { palCSS(); palUI(); render(); });
+  $('theme').addEventListener('click', function () { palCSS(); palUI(); redraw(); });
   palCSS(); palUI();
 
-  // Style menu: open, close, reset
+  /* ---------------- Style menu: open, close ---------------- */
   var pop = $('stylePop'), sbtn = $('styleBtn');
   function setPop(open) { pop.hidden = !open; sbtn.setAttribute('aria-expanded', String(open)); if (open) { var cur = pop.querySelector('.fchip[aria-pressed="true"]'); if (cur) cur.scrollIntoView({ block: 'nearest' }); } }
   sbtn.onclick = function (e) { e.stopPropagation(); setPop(pop.hidden); };
   document.addEventListener('click', function (e) { if (!pop.hidden && e.composedPath().indexOf(pop.parentNode) < 0) setPop(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { setPop(false); sbtn.focus(); } });
-  $('dOpts').onclick = function (e) { var b = e.target.closest('[data-k]'); if (!b) return; dopt[b.dataset.k] = b.dataset.v; saveDopt(); doptUI(); render(); };
-  doptUI();
-  // Videos: style, voice and captions. Each video is silent; the chosen voice plays beside it in sync.
-  var CUES = MEDIA.cues || {};
-  var VSTYLE = { iso: { label: 'Isometric 3D, in this design system', file: 'iso' }, manim: { label: '3Blue1Brown style, made with Manim', file: 'manim' } };
-  var VOICE = { algieba: 'Algieba · male voice', despina: 'Despina · female voice' };
-  var VLEN = MEDIA.vlen || {};
+
+  /* ---------------- Videos: style, voice, captions ---------------- */
+  // Each video is silent; the chosen voice plays beside it in sync.
+  var VSTYLE = { iso: { label: 'House 3D', file: 'iso' }, manim: { label: '3Blue1Brown style (Manim)', file: 'manim' } };
+  var VNAME = { algieba: 'Algieba · male', despina: 'Despina · female' };
   var VOPT_DEFAULT = { style: 'iso', voice: 'algieba', caps: 'on' };
-  var VOPT_ROWS = [['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['voice', 'Voice', (MEDIA.voices || ['algieba']).map(function (k) { return [k, { algieba: 'Algieba · male', despina: 'Despina · female' }[k]]; })], ['caps', 'Captions', [['on', 'On'], ['off', 'Off']]]];
-  var vopt = Object.assign({}, VOPT_DEFAULT);
-  try { var sv = JSON.parse(localStorage.getItem('afz-vopts') || 'null'); if (sv) VOPT_ROWS.forEach(function (r) { if (r[2].some(function (o) { return o[0] === sv[r[0]]; })) vopt[r[0]] = sv[r[0]]; }); } catch (e) {}
+  var VOPT_ROWS = [['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['voice', 'Voice', (MEDIA.voices || ['algieba']).map(function (k) { return [k, VNAME[k]]; })], ['caps', 'Captions', [['on', 'On'], ['off', 'Off']]]];
+  var vopt = Object.assign({}, VOPT_DEFAULT), sv = store.get('afz-vopts', null);
+  if (sv) VOPT_ROWS.forEach(function (r) { if (r[2].some(function (o) { return o[0] === sv[r[0]]; })) vopt[r[0]] = sv[r[0]]; });
   function voptUI() {
     $('vOpts').innerHTML = VOPT_ROWS.map(function (r) {
       return '<div class="dopt"><span>' + r[1] + '</span><div class="seg" role="group" aria-label="' + r[1] + '">' + r[2].map(function (o) { return '<button data-vk="' + r[0] + '" data-v="' + o[0] + '" aria-pressed="' + (vopt[r[0]] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
     }).join('');
   }
-  // Narration plays sentence by sentence through Web Audio, never time-stretched.
-  // Speed changes only the spacing: each sentence starts when the video reaches it (later if the one before is
-  // still speaking), always at natural speed. Slow = longer pauses; Fast = shorter pauses.
-  var SENT = MEDIA.sent || {};
+  // Narration plays sentence by sentence through Web Audio, never time-stretched: each sentence starts when the
+  // video reaches it (later if the one before is still speaking), so a faster video only shortens the pauses.
   var AC = null, BUF = {};
-  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = false; } } return AC; }
+  function ac() { if (AC === null) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = false; } } return AC; }
   function buffer(src) {
     if (!BUF[src]) BUF[src] = fetch(src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(function (ab) { return new Promise(function (ok, no) { ac().decodeAudioData(ab, ok, no); }); });
     return BUF[src];
   }
-  var players = [].map.call(document.querySelectorAll('.vid[data-topic]'), function (box) {
-    var P = { topic: box.dataset.topic, v: box.querySelector('video'), a: box.querySelector('audio'), cap: box.querySelector('.vid__cap'), sub: box.querySelector('.vid__sub'), nodes: [], gain: null, src: '', anchor: null, mode: 'web' };
+  function voiceFor(it) { var s = it.sent || {}; return s[vopt.voice] ? vopt.voice : (Object.keys(s)[0] || vopt.voice); }
+  // A player for one video box. item = {slug, base, cues, sent, vlen, title}
+  function Player(box) {
+    var P = { v: box.querySelector('video'), a: box.querySelector('audio'), cap: box.querySelector('.vid__cap'), sub: box.querySelector('.vid__sub'), nodes: [], gain: null, src: '', anchor: null, mode: 'web', item: null, gen: 0 };
     var v = P.v, a = P.a;
-    function stopAll() { P.gen = (P.gen || 0) + 1; P.nodes.forEach(function (n) { try { n.stop(); } catch (e) {} }); P.nodes = []; P.anchor = null; if (P.mode === 'el') a.pause(); }
-    // fallback when Web Audio is not available: the plain audio element, kept in step with the video
+    function stopAll() { P.gen++; P.nodes.forEach(function (n) { try { n.stop(); } catch (e) {} }); P.nodes = []; P.anchor = null; if (P.mode === 'el') a.pause(); }
     function elSync(force) { if (a.readyState === 0) return; if (force || Math.abs(a.currentTime - v.currentTime) > 0.25) { try { a.currentTime = v.currentTime; } catch (e) {} } a.playbackRate = v.playbackRate; if (!v.paused) { var p = a.play(); if (p && p.catch) p.catch(function () {}); } }
     function schedule() {
       stopAll();
-      if (v.paused || v.ended) return;
+      if (v.paused || v.ended || !P.item) return;
       if (P.mode === 'el') { elSync(true); return; }
       var ctx = ac(); if (!ctx) { P.mode = 'el'; a.setAttribute('src', P.src); elSync(true); return; }
       if (ctx.state === 'suspended') ctx.resume();
-      var src = P.src, list = SENT[P.topic][vopt.voice], gen = P.gen;
+      var src = P.src, list = (P.item.sent || {})[voiceFor(P.item)] || [], gen = P.gen;
       buffer(src).then(function (buf) {
         if (gen !== P.gen || src !== P.src || v.paused) return;
         if (!P.gain) { P.gain = ctx.createGain(); P.gain.connect(ctx.destination); }
         P.gain.gain.value = v.muted ? 0 : v.volume;
-        var r = v.playbackRate || 1, vt = v.currentTime, now = ctx.currentTime + 0.06, free = now, when; P.plan = [];
+        var r = v.playbackRate || 1, vt = v.currentTime, now = ctx.currentTime + 0.06, free = now, when;
         P.anchor = { wall: now, vt: vt, r: r };
         list.forEach(function (q) {
           var s = q[0], d = q[1]; if (s + d <= vt + 0.05) return;
           var n = ctx.createBufferSource(); n.buffer = buf; n.connect(P.gain);
-          if (s <= vt) { when = now; n.start(now, vt, s + d - vt); free = now + (s + d - vt); }
+          if (s <= vt) { n.start(now, vt, s + d - vt); free = now + (s + d - vt); }
           else { when = Math.max(now + (s - vt) / r, free + 0.18); n.start(when, s, d); free = when + d; }
-          P.nodes.push(n); P.plan.push([s, when === undefined ? now : when, d]);
+          P.nodes.push(n);
         });
       }).catch(function () { P.mode = 'el'; a.setAttribute('src', P.src); elSync(true); });
     }
-    // if the video clock and the audio clock part ways (buffering, tab in background), plan again
-    function drift() {
-      if (P.mode !== 'web' || !P.anchor || v.paused || !AC) return;
-      var exp = P.anchor.vt + (AC.currentTime - P.anchor.wall) * P.anchor.r;
-      if (Math.abs(v.currentTime - exp) > 0.35) schedule();
+    function drift() { if (P.mode !== 'web' || !P.anchor || v.paused || !AC) return; var exp = P.anchor.vt + (AC.currentTime - P.anchor.wall) * P.anchor.r; if (Math.abs(v.currentTime - exp) > 0.35) schedule(); }
+    function showCap() {
+      var t = v.currentTime, c = '';
+      if (vopt.caps === 'on' && P.item) (P.item.cues || []).some(function (q) { if (t >= q[0] && t < q[1]) { c = q[2]; return true; } return q[0] > t; });
+      if (P.capText !== c) { P.capText = c; P.cap.innerHTML = c ? '<span>' + c + '</span>' : ''; }
     }
-    P.schedule = schedule; P.stopAll = stopAll;
-    v.addEventListener('play', function () { [].forEach.call(document.querySelectorAll('.vid video'), function (o) { if (o !== v) o.pause(); }); if (!state.paused) pause(); schedule(); tick(); });
+    function tick() { showCap(); if (!v.paused && !v.ended) requestAnimationFrame(tick); }
+    v.addEventListener('play', function () { hush('video', v); schedule(); tick(); });
     v.addEventListener('pause', stopAll);
     v.addEventListener('waiting', stopAll);
     v.addEventListener('playing', schedule);
@@ -278,45 +347,96 @@
     v.addEventListener('ratechange', function () { if (!v.paused) schedule(); });
     v.addEventListener('volumechange', function () { if (P.gain) P.gain.gain.value = v.muted ? 0 : v.volume; a.volume = v.volume; a.muted = v.muted; });
     v.addEventListener('timeupdate', function () { if (P.mode === 'el' && !v.paused) elSync(false); else drift(); showCap(); });
-    function showCap() {
-      var t = v.currentTime, c = '';
-      if (vopt.caps === 'on') CUES[P.topic].some(function (q) { if (t >= q[0] && t < q[1]) { c = q[2]; return true; } return q[0] > t; });
-      if (P.capText !== c) { P.capText = c; P.cap.innerHTML = c ? '<span>' + c + '</span>' : ''; }
-    }
-    function tick() { showCap(); if (!v.paused && !v.ended) requestAnimationFrame(tick); }
-    P.showCap = showCap;
+    // Point the player at the chosen style and voice; keep the place unless a new item starts at t0
+    P.refresh = function (t0, autoplay) {
+      var it = P.item; if (!it) return;
+      var t = t0 != null ? t0 : (v.currentTime || 0), was = autoplay != null ? autoplay : !v.paused, vo = voiceFor(it);
+      var vs = it.base + 'video/' + it.slug + '-' + VSTYLE[vopt.style].file + '.mp4', as = it.base + 'vvoice/' + vo + '/' + it.slug + '.mp3';
+      if (P.sub) P.sub.textContent = VSTYLE[vopt.style].label + ' · ' + VNAME[vo] + (it.vlen ? ' · ' + it.vlen : '');
+      if (v.getAttribute('src') !== vs) {
+        stopAll(); v.pause(); v.setAttribute('poster', it.base + 'video/' + it.slug + '-' + VSTYLE[vopt.style].file + '.jpg'); v.setAttribute('src', vs);
+        v.addEventListener('loadedmetadata', function f() { v.removeEventListener('loadedmetadata', f); if (t > 0) v.currentTime = Math.min(t, (v.duration || t + 1) - 0.5); if (was) v.play(); });
+      } else if (t0 != null) { v.currentTime = t0; if (was) v.play(); }
+      if (P.src !== as) { P.src = as; if (P.mode === 'el') { a.setAttribute('src', as); a.load(); } if (!v.paused) schedule(); }
+      showCap();
+    };
+    P.open = function (item, t0, autoplay) { P.item = item; P.refresh(t0 || 0, !!autoplay); };
+    return P;
+  }
+  var players = [].map.call(document.querySelectorAll('.vidcard .vid[data-topic]'), function (box) {
+    var slug = box.dataset.topic, P = Player(box);
+    P.item = { slug: slug, base: '', cues: (MEDIA.cues || {})[slug], sent: (MEDIA.sent || {})[slug], vlen: (MEDIA.vlen || {})[slug] };
     return P;
   });
-  function loadMedia() {
-    players.forEach(function (P) {
-      var v = P.v, t = v.currentTime || 0, was = !v.paused;
-      var vs = 'video/' + P.topic + '-' + VSTYLE[vopt.style].file + '.mp4', as = 'vvoice/' + vopt.voice + '/' + P.topic + '.mp3';
-      P.sub.textContent = VSTYLE[vopt.style].label + ' · ' + VOICE[vopt.voice] + ' · ' + VLEN[P.topic];
-      if (v.getAttribute('src') !== vs) {
-        P.stopAll(); v.pause(); v.setAttribute('poster', 'video/' + P.topic + '-' + VSTYLE[vopt.style].file + '.jpg'); v.setAttribute('src', vs);
-        if (t > 0) v.addEventListener('loadedmetadata', function f() { v.removeEventListener('loadedmetadata', f); v.currentTime = t; if (was) v.play(); });
-      }
-      if (P.src !== as) { P.src = as; if (P.mode === 'el') { P.a.setAttribute('src', as); P.a.load(); } if (!v.paused) P.schedule(); }
-      P.showCap();
-    });
-  }
-  $('vOpts').onclick = function (e) { var b = e.target.closest('[data-vk]'); if (!b) return; vopt[b.dataset.vk] = b.dataset.v; try { localStorage.setItem('afz-vopts', JSON.stringify(vopt)); } catch (er) {} voptUI(); loadMedia(); };
-  voptUI(); loadMedia();
-  // Video speed buttons
+  function refreshAll() { players.forEach(function (P) { P.refresh(); }); if (thP && thP.item) thP.refresh(); }
+  $('vOpts').onclick = function (e) {
+    var b = e.target.closest('[data-vk]'); if (!b) return; vopt[b.dataset.vk] = b.dataset.v; store.set('afz-vopts', vopt); voptUI(); refreshAll();
+    if (b.dataset.vk === 'voice' && st.voice) { playAudio(st.s, st.t); }
+  };
+  // Speed buttons under each video
   [].forEach.call(document.querySelectorAll('.vid__rate'), function (r) {
     var v = $(r.dataset.for);
     r.onclick = function (e) { var b = e.target.closest('[data-rate]'); if (!b) return; v.playbackRate = +b.dataset.rate; v.defaultPlaybackRate = +b.dataset.rate; [].forEach.call(r.querySelectorAll('[data-rate]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); };
   });
-  $('styleReset').onclick = function () {
-    fs.diagram = 'Comfortaa'; fs.text = 'Comfortaa'; fs.cat = 'All'; pal = { light: 'paper', dark: 'paper' };
-    dopt = Object.assign({}, DOPT_DEFAULT); saveDopt(); doptUI(); vopt = Object.assign({}, VOPT_DEFAULT); try { localStorage.setItem('afz-vopts', JSON.stringify(vopt)); } catch (e) {} voptUI(); loadMedia(); loadFont('Comfortaa').then(function () { render(); });
-    try { localStorage.setItem('afz-palette', JSON.stringify(pal)); } catch (e) {}
-    palCSS(); palUI(); applyFont();
-  };
 
-  fontUI(); setFontVars();
-  Promise.all([loadFont(fs.diagram), loadFont(fs.text)]).then(function () { render(); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { render(); });
-  window.AFZ = { go: function (st) { if (st !== state.s) go(0, st); }, state: state, stageSeen: stageSeen, steps: LS[0].steps };
-  render();
+  /* ---------------- Playlist theatre: every lesson video, in course order ---------------- */
+  var PL = MEDIA.playlist || [], thP = null, thI = -1, MCACHE = {};
+  function media(it) {
+    if (it.base === '' && (MEDIA.cues || {})[it.slug]) return Promise.resolve({ cues: MEDIA.cues[it.slug], sent: MEDIA.sent[it.slug], vlen: MEDIA.vlen[it.slug] });
+    if (!MCACHE[it.slug]) MCACHE[it.slug] = fetch(it.base + 'video/' + it.slug + '.media.json').then(function (r) { return r.json(); });
+    return MCACHE[it.slug];
+  }
+  function thList() {
+    var html = '', wk = null, ls = null;
+    PL.forEach(function (it, i) {
+      if (it.week !== wk) { wk = it.week; html += '<h3>Week ' + it.week + ' · ' + esc(it.wtitle) + '</h3>'; ls = null; }
+      if (it.lid !== ls) { ls = it.lid; html += '<h4>' + esc(it.ltitle) + '</h4>'; }
+      html += '<button class="pl-item' + (i === thI ? ' is-now' : '') + '" data-i="' + i + '"' + (it.has ? '' : ' disabled title="Not made yet"') + '><i>' + (i === thI ? '▶' : '') + '</i><span>' + esc(it.title) + '</span></button>';
+    });
+    $('thList').innerHTML = html;
+    var cur = $('thList').querySelector('.is-now'); if (cur) cur.scrollIntoView({ block: 'nearest' });
+  }
+  function avail(from, dir) { for (var i = from; i >= 0 && i < PL.length; i += dir) if (PL[i].has) return i; return -1; }
+  function thPlay(i, t0, autoplay) {
+    if (i < 0) return; thI = i; var it = PL[i];
+    $('thTitle').textContent = it.title; $('thSub').textContent = 'Week ' + it.week + ' · ' + it.ltitle;
+    $('thPrev').disabled = avail(i - 1, -1) < 0; $('thNext').disabled = avail(i + 1, 1) < 0;
+    thList();
+    media(it).then(function (m) { thP.open({ slug: it.slug, base: it.base, cues: m.cues, sent: m.sent, vlen: m.vlen }, t0 || 0, autoplay); });
+    store.set('afz-pl', { slug: it.slug, t: t0 || 0 });
+  }
+  function thOpen() {
+    if (!thP) {
+      thP = Player($('thVid'));
+      thP.v.addEventListener('ended', function () { var n = avail(thI + 1, 1); if (n >= 0) thPlay(n, 0, true); });
+      var lastSave = 0;
+      thP.v.addEventListener('timeupdate', function () { var now = Date.now(); if (now - lastSave > 3000 && thI >= 0) { lastSave = now; store.set('afz-pl', { slug: PL[thI].slug, t: thP.v.currentTime }); } });
+    }
+    $('theater').hidden = false; document.body.style.overflow = 'hidden';
+    var saved = store.get('afz-pl', null), i = -1;
+    if (saved) PL.forEach(function (it, k) { if (it.slug === saved.slug && it.has) i = k; });
+    if (thI >= 0) { thList(); return; }
+    if (i >= 0) thPlay(i, saved.t, false); else thPlay(avail(0, 1), 0, false);
+  }
+  function thClose() { $('theater').hidden = true; document.body.style.overflow = ''; if (thP) thP.v.pause(); $('plBtn').focus(); }
+  $('plBtn').onclick = thOpen;
+  $('thClose').onclick = thClose;
+  $('theater').addEventListener('click', function (e) { if (e.target === $('theater')) thClose(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('theater').hidden) thClose(); });
+  $('thList').onclick = function (e) { var b = e.target.closest('[data-i]'); if (b && !b.disabled) thPlay(+b.dataset.i, 0, true); };
+  $('thPrev').onclick = function () { thPlay(avail(thI - 1, -1), 0, true); };
+  $('thNext').onclick = function () { thPlay(avail(thI + 1, 1), 0, true); };
+  if (!PL.some(function (it) { return it.has; })) $('plBtn').hidden = true;
+
+  /* ---------------- Reset and start ---------------- */
+  $('styleReset').onclick = function () {
+    fs.diagram = 'Comfortaa'; fs.text = 'Comfortaa'; fs.cat = 'All'; pal = { light: 'paper', dark: 'paper' }; tsz = 'm';
+    vopt = Object.assign({}, VOPT_DEFAULT); store.set('afz-vopts', vopt); store.set('afz-palette', pal); store.set('afz-tsize', tsz);
+    voptUI(); tsUI(); refreshAll(); palCSS(); palUI(); applyFont();
+  };
+  voptUI(); tsUI(); fontUI(); setFontVars(); refreshAll(); icons();
+  show(st.s);
+  Promise.all([loadFont(fs.diagram), loadFont(fs.text)]).then(redraw);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+  window.AFZ = { hush: hush, hushers: hushers, state: st, go: go };
 })();
