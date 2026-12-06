@@ -69,11 +69,20 @@ before = "".join(f'<div><a class="lid" href="#{b["id"]}">{b["id"]}</a> {b["idea"
 card("start", "Before you start", f'<section class="lead ido-card" id="start"><div class="ido-eyebrow">Before you start</div><div class="before">{before}</div>'
      f'<div class="ido-eyebrow">Make a guess first</div>{quiz(X["guess"])}</section>')
 videos = MEDIA.get("videos", [])
-# Theory: the numbered parts (and any video between them) sit in one group, in the body and in "On this page"
+# Groups: after Before you start, the cards fall into runs by what the reader does with them.
+# Theory (learn it), Practice (use it), Review (check it), Reference (look it up). Each is a tray in the body
+# with a head (name, then a count), and its cards nest under one entry in "On this page".
+def plural(k, word): return f"{k} {word}" + ("" if k == 1 else "s")
+def group_open(gid, label, meta):
+    global GROUP
+    GROUP = (gid, label)
+    body.append(f'<section class="group" id="{gid}" aria-labelledby="{gid}-h"><div class="group__head"><h2 class="group__title" id="{gid}-h">{label}</h2>'
+                f'<span class="group__meta">{meta}</span></div>')
+def group_close():
+    global GROUP
+    body.append('</section>'); GROUP = None
 nv = len([v for v in videos if v["after"] < n])
-GROUP = ("theory", "Theory")
-body.append(f'<section class="group" id="theory" aria-labelledby="theory-h"><div class="group__head"><h2 class="group__title" id="theory-h">Theory</h2>'
-            f'<span class="group__meta">{n} parts' + (f' · {nv} video' + ("s" if nv > 1 else "") if nv else "") + '</span></div>')
+group_open("theory", "Theory", plural(n, "part") + (" · " + plural(nv, "video") if nv else ""))
 for i, s in enumerate(X["sections"]):
     refs = "".join(f'<a href="{esc(r["url"])}" target="_blank" rel="noopener">{r["title"]}</a>' for r in s["refs"])
     card(f"sec-{i + 1}", s["h"], f'<article class="sec ido-card" id="sec-{i + 1}" data-sec="{i}"><div class="eyebrow-row"><span class="ido-eyebrow">Part {i + 1} of {n}</span></div>'
@@ -82,32 +91,38 @@ for i, s in enumerate(X["sections"]):
         card(f'v-{v["slug"]}', "Video: " + v["title"], video_block(v), "▶")
     if i == 0 and MEDIA.get("later"):
         body.append('<div class="soon">' + MEDIA["later"] + '</div>')
-body.append('</section>'); GROUP = None
 
-# The picture in words, then the worked example
+# The picture in words closes Theory; then the worked example opens Practice
 card("picture", "The picture to keep", f'<section class="extra ido-card" id="picture"><div class="ido-eyebrow">The picture to keep</div>{callout("tip", "Analogy", lids(X["analogy"]))}</section>')
+group_close()
+group_open("practice", "Practice", plural(len(X["code"]), "code file") + " · 1 task")
 steps = "".join(f'<li><div class="prose">{lids(w["say"])}</div>' + (f'<div class="code"><pre>{w["code"]}</pre></div>' if w["code"] else "") + "</li>" for w in X["worked"]["steps"])
-card("worked", "Worked example", f'<section class="extra ido-card" id="worked"><div class="ido-eyebrow">Worked example</div><h2>{esc(X["worked"]["title"])}</h2><ol class="worked">{steps}</ol></section>')
+card("worked", "Worked example", f'<section class="extra ido-card" id="worked"><div class="ido-eyebrow">Worked example</div><h3>{esc(X["worked"]["title"])}</h3><ol class="worked">{steps}</ol></section>')
 tabs = "".join(f'<button data-tab="c{i}" aria-pressed="{str(i == 0).lower()}">{esc(c["title"])}</button>' for i, c in enumerate(X["code"]))
 panes = "".join(f'<div class="code" data-pane="c{i}"{" hidden" if i else ""}><div class="code__bar">{esc(c["title"])}<span>{esc(c["run"])}</span></div><pre>{c["html"]}</pre></div>' for i, c in enumerate(X["code"]))
 card("code", "The code", f'<section class="extra ido-card codeset" id="code"><div class="ido-eyebrow">The code</div><div class="tabs seg" role="group">{tabs}</div>{panes}'
      f'{callout("insight", "For JVM engineers", lids(X["kotlin"]))}</section>')
 card("mistake", "Common mistake", f'<section class="extra ido-card" id="mistake">{callout("warn", "Common mistake", lids(X["mistake"]))}<div style="height:10px"></div>{callout("next", "At work", lids(X["tieIn"]))}</section>')
 T = X["task"]
-card("task", "Your task", f'<section class="extra ido-card" id="task"><div class="ido-eyebrow">Your task</div><h2>{T["title"]}</h2><div class="prose"><ol>' + "".join(f"<li>{s}</li>" for s in T["steps"]) + "</ol>"
+card("task", "Your task", f'<section class="extra ido-card" id="task"><div class="ido-eyebrow">Your task</div><h3>{T["title"]}</h3><div class="prose"><ol>' + "".join(f"<li>{s}</li>" for s in T["steps"]) + "</ol>"
      + "<p><b>Hints</b></p><ul>" + "".join(f"<li>{h}</li>" for h in T["hints"]) + f'</ul><p><b>Done when:</b> {T["doneWhen"]}</p></div></section>')
+group_close()
+group_open("review", "Review", plural(len(X["recap"]), "recap point") + " · " + plural(len(X["check"]), "question"))
 E = X["explainBack"]
 card("explain", "Explain it back", f'<section class="extra ido-card explain" id="explain"><div class="ido-eyebrow">Explain it back</div><p class="prose">{C.inline(E["prompt"])}</p><textarea aria-label="Your explanation"></textarea>'
      f'<details><summary>Compare with a model answer</summary><p class="prose">{C.inline(E["answer"])}</p></details></section>')
 checks = "".join('<div class="ido-check is-done"><span class="ido-check__box"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>' + r + "</div>" for r in X["recap"])
 card("recap", "Recap", f'<section class="extra ido-card" id="recap"><div class="ido-eyebrow">Recap</div><div style="display:grid;gap:9px;margin-top:8px">{checks}</div></section>')
 card("check", "Check yourself", f'<details class="extra ido-card fold" id="check"><summary><span class="ido-eyebrow">Check yourself</span><small>{len(X["check"])} questions</small></summary>' + "".join(quiz(q) for q in X["check"]) + "</details>")
+group_close()
+group_open("reference", "Reference", plural(len(X["terms"]), "term") + " · " + plural(len(X["sources"]), "source"))
 terms = "".join(f'<div><b>{esc(t["term"])}</b>{C.inline(t["plain"])}</div>' for t in X["terms"])
 card("terms", "Key terms", f'<section class="extra ido-card" id="terms"><div class="ido-eyebrow">Key terms</div><div class="terms" style="margin-top:8px">{terms}</div></section>')
 D = X["deeper"]
 src = "".join(f'<li><a href="{esc(s["url"])}" target="_blank" rel="noopener">{esc(s["title"])}</a></li>' for s in X["sources"])
 card("deeper", "Go deeper", f'<section class="extra ido-card" id="deeper"><details class="fold"><summary><span class="ido-eyebrow">Go deeper</span><small>{D["minutes"]} min</small></summary><div class="prose">{lids(D["html"])}</div></details>'
      f'<div class="ido-eyebrow" style="margin-top:14px">Sources</div><ul class="prose">{src}</ul></section>')
+group_close()
 def toc_li(tid, mark, label): return f'<li><a href="#{tid}"><span class="tn">{mark}</span><span>{esc(label)}</span></a></li>'
 tocl, k = [], 0
 while k < len(toc):
