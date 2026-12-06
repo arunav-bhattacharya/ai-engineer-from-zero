@@ -1,0 +1,301 @@
+{
+ "slug": "w01d5-tools",
+ "title": "Tool calling: the model asks, your code acts",
+ "duration": 223.738,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 18.587,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 3.825,
+     "text": "A customer asks your support bot a simple question."
+    },
+    {
+     "start": 4.775,
+     "end": 6.093,
+     "text": "Did my payment go through?"
+    },
+    {
+     "start": 7.493,
+     "end": 11.632,
+     "text": "The bot answers at once. Your payment is probably fine."
+    },
+    {
+     "start": 12.582,
+     "end": 14.305,
+     "text": "The payment failed an hour ago."
+    },
+    {
+     "start": 15.455,
+     "end": 17.387,
+     "text": "So why did the bot not look it up? ..."
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "FAMILIAR + PAIN",
+   "start": 18.587,
+   "end": 48.734,
+   "lines": [
+    {
+     "start": 19.387,
+     "end": 20.925,
+     "text": "Start with what you already know."
+    },
+    {
+     "start": 21.875,
+     "end": 25.088,
+     "text": "A model only writes text, one token at a time."
+    },
+    {
+     "start": 26.038,
+     "end": 30.219,
+     "text": "It cannot open your database. It cannot call your A P I."
+    },
+    {
+     "start": 31.169,
+     "end": 35.039,
+     "text": "The status of a payment lives in a database, and it changes every minute."
+    },
+    {
+     "start": 36.189,
+     "end": 40.589,
+     "text": "So the model does what it always does. It writes the most likely words."
+    },
+    {
+     "start": 41.539,
+     "end": 47.534,
+     "text": "Here is the wish. Let the model ask your code for the fact. Then let it answer."
+    }
+   ]
+  },
+  {
+   "id": "paste",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 48.734,
+   "end": 76.122,
+   "lines": [
+    {
+     "start": 49.534,
+     "end": 54.168,
+     "text": "Perhaps you think: easy. Paste the whole payments table into the prompt."
+    },
+    {
+     "start": 55.318,
+     "end": 56.603,
+     "text": "Now watch what happens."
+    },
+    {
+     "start": 57.553,
+     "end": 62.773,
+     "text": "Say you have two million payments. The prompt overflows long before the question."
+    },
+    {
+     "start": 63.723,
+     "end": 65.869,
+     "text": "And the table is old the moment you paste it."
+    },
+    {
+     "start": 66.819,
+     "end": 70.903,
+     "text": "Worse, the payments of every customer now sit in one prompt."
+    },
+    {
+     "start": 71.853,
+     "end": 74.922,
+     "text": "Well. That is not the fix we wanted."
+    }
+   ]
+  },
+  {
+   "id": "phone",
+   "beat": "ANALOGY + MAP",
+   "start": 76.122,
+   "end": 112.77,
+   "lines": [
+    {
+     "start": 76.922,
+     "end": 79.069,
+     "text": "Think of a new hire on the first day."
+    },
+    {
+     "start": 80.019,
+     "end": 83.1,
+     "text": "The new hire has a phone, and a printed list of extensions."
+    },
+    {
+     "start": 84.05,
+     "end": 91.235,
+     "text": "A customer asks about a payment. The new hire does not know the answer, so the new hire calls someone who does."
+    },
+    {
+     "start": 92.185,
+     "end": 95.493,
+     "text": "A colleague picks up, looks it up, and reads the answer back."
+    },
+    {
+     "start": 96.643,
+     "end": 98.773,
+     "text": "Now map it, part by part."
+    },
+    {
+     "start": 99.723,
+     "end": 101.374,
+     "text": "The new hire is the model."
+    },
+    {
+     "start": 102.324,
+     "end": 104.77,
+     "text": "The list of extensions is your tool descriptions."
+    },
+    {
+     "start": 105.72,
+     "end": 108.101,
+     "text": "A call to an extension is a tool call."
+    },
+    {
+     "start": 109.051,
+     "end": 111.57,
+     "text": "And the colleague who picks up is your code."
+    }
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + SHOW",
+   "start": 112.77,
+   "end": 145.098,
+   "lines": [
+    {
+     "start": 113.57,
+     "end": 119.188,
+     "text": "Same model. Same question. But now your app sends one tool with it."
+    },
+    {
+     "start": 120.138,
+     "end": 123.832,
+     "text": "Pause, and make a guess. Does the model answer now?"
+    },
+    {
+     "start": 127.032,
+     "end": 132.821,
+     "text": "Not yet. It writes a request. Get payment status, for this payment."
+    },
+    {
+     "start": 133.771,
+     "end": 139.447,
+     "text": "Your code runs the function, and sends back the fact. Failed, card expired."
+    },
+    {
+     "start": 140.597,
+     "end": 143.898,
+     "text": "Then the model answers. The card expired."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 145.098,
+   "end": 169.542,
+   "lines": [
+    {
+     "start": 145.898,
+     "end": 148.584,
+     "text": "This idea has a name. Tool calling."
+    },
+    {
+     "start": 149.534,
+     "end": 154.128,
+     "text": "The tool is the function that you describe: a name, a description, and its inputs."
+    },
+    {
+     "start": 155.078,
+     "end": 158.075,
+     "text": "The tool call is the request that the model writes."
+    },
+    {
+     "start": 159.025,
+     "end": 161.773,
+     "text": "The result goes back to the model as a tool message."
+    },
+    {
+     "start": 162.923,
+     "end": 168.342,
+     "text": "Notice the word call. The model calls nothing. It only asks."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 169.542,
+   "end": 196.98,
+   "lines": [
+    {
+     "start": 170.342,
+     "end": 172.12,
+     "text": "Now, where does the picture break?"
+    },
+    {
+     "start": 173.52,
+     "end": 178.289,
+     "text": "A real new hire remembers tomorrow. The model forgets when the task ends."
+    },
+    {
+     "start": 179.239,
+     "end": 185.516,
+     "text": "A real new hire notices a strange number. The model can invent an ID that looks real."
+    },
+    {
+     "start": 186.666,
+     "end": 189.743,
+     "text": "So your code checks every input, and every permission."
+    },
+    {
+     "start": 190.693,
+     "end": 195.78,
+     "text": "And a tool that moves money waits behind a check in code, never behind a rule in the prompt."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 196.98,
+   "end": 223.738,
+   "lines": [
+    {
+     "start": 197.78,
+     "end": 201.521,
+     "text": "So, back to our question. Why did the bot not look it up?"
+    },
+    {
+     "start": 202.921,
+     "end": 207.174,
+     "text": "Because a model only writes text. It cannot look anything up."
+    },
+    {
+     "start": 208.124,
+     "end": 213.281,
+     "text": "With tool calling, it can ask. Your code does the lookup."
+    },
+    {
+     "start": 214.231,
+     "end": 218.178,
+     "text": "The model only writes a request. Your code decides what runs."
+    },
+    {
+     "start": 219.128,
+     "end": 222.538,
+     "text": "Next, we let the model ask again and again, in a loop."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,147 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 25.968,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.71,
+     "text": "A customer asks your support bot: did payment P-1003 go through?"
+    },
+    {
+     "t": 5.96,
+     "d": 5.377,
+     "text": "Your app sends the question to the model. The policy docs say nothing about this payment."
+    },
+    {
+     "t": 12.087,
+     "d": 7.239,
+     "text": "The model cannot open your payments database. It only writes text. So it guesses: probably fine."
+    },
+    {
+     "t": 20.075,
+     "d": 4.593,
+     "text": "The payment failed an hour ago. The answer sounds sure, and it is wrong."
+    }
+   ]
+  },
+  {
+   "dur": 24.26,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.937,
+     "text": "Now we fix it. Your app sends the question, and also a list of tools."
+    },
+    {
+     "t": 6.187,
+     "d": 7.351,
+     "text": "The model does not answer yet. It writes a tool call: get_payment_status, for P-1003."
+    },
+    {
+     "t": 14.288,
+     "d": 4.233,
+     "text": "Your code checks the tool name. Then it runs the real function."
+    },
+    {
+     "t": 19.271,
+     "d": 3.689,
+     "text": "The payments database returns the fact: failed, card expired."
+    }
+   ]
+  },
+  {
+   "dur": 21.024,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.313,
+     "text": "Your code adds the result to the messages, as a tool message. Then it calls the model again."
+    },
+    {
+     "t": 7.563,
+     "d": 5.45,
+     "text": "Now the model has a fact. It answers: the payment failed, because the card expired."
+    },
+    {
+     "t": 13.764,
+     "d": 5.961,
+     "text": "Notice who did the work. The model only asked. Your code decided what runs."
+    }
+   ]
+  },
+  {
+   "dur": 24.905,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.137,
+     "text": "Now a customer asks about three payments at once."
+    },
+    {
+     "t": 4.387,
+     "d": 6.658,
+     "text": "The model asks for one lookup, then another, then a third. Each result goes back into the messages."
+    },
+    {
+     "t": 11.795,
+     "d": 5.218,
+     "text": "Each turn sends the whole history again. So the cost grows with every turn."
+    },
+    {
+     "t": 17.762,
+     "d": 5.843,
+     "text": "When the model gives a final answer, the loop stops. A step limit stops it earlier, if it must."
+    }
+   ]
+  },
+  {
+   "dur": 18.354,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.027,
+     "text": "Same question, new design. Your code finds the payment ID by itself."
+    },
+    {
+     "t": 6.277,
+     "d": 4.071,
+     "text": "Your code runs the lookup. The model takes no part in this step."
+    },
+    {
+     "t": 11.099,
+     "d": 5.956,
+     "text": "Then one model call turns the fact into one sentence. One call, and no loop."
+    }
+   ]
+  },
+  {
+   "dur": 26.763,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.703,
+     "text": "Now the bot gets a tool that moves money: refund_payment."
+    },
+    {
+     "t": 4.953,
+     "d": 7.625,
+     "text": "A customer asks for a $5,000 refund on P-1002. That payment belongs to another customer."
+    },
+    {
+     "t": 13.328,
+     "d": 5.618,
+     "text": "The model asks for the refund. The gate in your code checks the owner, and stays closed."
+    },
+    {
+     "t": 19.696,
+     "d": 5.767,
+     "text": "A rule in the prompt is only a request. So check permissions in your code, never in the prompt."
+    }
+   ]
+  }
+ ]
+}
