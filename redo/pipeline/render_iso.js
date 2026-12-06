@@ -27,6 +27,7 @@ html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:var(--pa
 .brand{position:absolute;right:30px;bottom:22px;font-size:12px;font-weight:700;color:var(--muted)}
 </style></head><body><div id="f"><div id="c"></div><div class="beat" id="beat"></div><div id="big"></div><div class="brand">AI Engineer, from zero</div></div>
 <script>${fs.readFileSync(path.join(SITE, 'bundle.js'), 'utf8')}</script>
+<script>${fs.readFileSync(path.join(SITE, 'library.js'), 'utf8')}</script>
 <script>window.TL = ${JSON.stringify(TL)};</script>
 <script>${fs.readFileSync(sceneJs, 'utf8')}</script>
 </body></html>`;

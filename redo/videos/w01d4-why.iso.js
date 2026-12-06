@@ -2,7 +2,7 @@
    draw(t) renders the frame at time t from window.TL alone. Every object sits on a grid node (x = 14i, y = 7j, i + j even),
    links come from Connect along the U and V axes, packets ride the pts that Connect returns. */
 (function () {
-  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
@@ -18,23 +18,28 @@
     if (lt < t0 || lt > t1) return ''; var k = (lt - t0) % (dur + 0.5); return k > dur ? '' : ride(pts, k, 0, dur, kind, back, shape);
   }
   function name(o, text, icon, tone) { return P({ x: o.x, y: G.under(o), text: text, icon: icon, tone: tone || 'plain' }); }
+  // Chat: a person speaks from just above and right of the head (tail bottom-left)
+  var bw = function (t) { return (D.measure ? D.measure(t) : t.length * 6.3) * 1.04 + 22; };
+  function says(p, text, tone, a) { return fade(Say({ x: p.x + 8 + bw(text) / 2, y: p.y - 50, text: text, tone: tone || 'ask', tail: 'bl' }), a); }
 
   // shared layouts (top-face centres on grid nodes)
-  var A = { cust: G.device(-224, -42), bot: G.box(0, 70, 48, 34), docs: G.box(224, -42, 42, 30) };
-  var B = { web: G.box(-224, -84, 44, 30), bot: G.box(0, 28, 48, 34), docs: G.box(224, -84, 42, 30) };
-  var C = { docs: G.box(-224, -28, 42, 30), mid: G.box(-84, 42, 40, 30), bot: G.box(56, -28, 48, 34), cust: G.device(196, 42) };
+  var A = { cust: G.person(-224, -42), bot: G.model(0, 70), docs: G.docs(224, -42) };
+  var B = { web: G.globe(-224, -84), bot: G.model(0, 28), docs: G.docs(224, -84) };
+  var C = { docs: G.docs(-224, -28), mid: G.vdb(-84, 42), bot: G.model(56, -28), cust: G.person(196, 42) };
+  var E = { shelf: G.shelf(-224, -28), lib: G.person(-84, 42), stu: G.person(56, -28) };  // the open-book exam
+  var F = { docs: C.docs, mid: G.hourglass(-84, 42), bot: C.bot, cust: C.cust };          // fine-tuning
   function rail(text, tone, a, row) { return fade(P({ x: 0, y: row ? -118 : -152, text: text, tone: tone }), a); }  // statements sit on a rail at the top
 
   var S = {
     ask: function (lt, L) {
       var l1 = D.Connect(A.cust, A.bot, { heads: 'both', variant: lt >= L[1] ? 'solid' : 'dashed' });
       var l2 = D.Connect(A.bot, A.docs, { heads: 'none', variant: 'off' });
-      var ents = D.Device({ x: A.cust.x, y: A.cust.y, highlight: lt < L[2], screen: lt >= L[2] ? 'danger' : 'violet' }) +
-        D.Block({ x: A.bot.x, y: A.bot.y, a: 48, t: 34, mat: lt >= L[2] ? 'orange' : 'blue', icon: 'zap', label: '', highlight: lt >= L[2] && lt < L[3] }) +
-        fade(D.Block({ x: A.docs.x, y: A.docs.y, a: 42, t: 30, mat: 'purple', icon: 'file', label: '', highlight: lt >= L[3] }), cl((lt - L[3] + .2) / .5) * .9 + (lt >= L[3] ? .1 : .1));
+      var ents = D.Person({ x: A.cust.x, y: A.cust.y, role: 'customer', face: 'right', highlight: lt < L[2] }) +
+        D.Model({ x: A.bot.x, y: A.bot.y, mat: lt >= L[2] ? 'orange' : 'blue', glow: lt >= L[1] && lt < L[3], highlight: lt >= L[2] && lt < L[3] }) +
+        fade(D.Docs({ x: A.docs.x, y: A.docs.y, highlight: lt >= L[3] }), lt >= L[3] ? 1 : .35);
       var over = name(A.cust, 'Customer', 'user') + name(A.bot, 'Support bot', 'zap') + fade(name(A.docs, 'Fee schedule', 'file', lt >= L[3] ? 'mint' : 'plain'), lt >= L[3] ? 1 : .35);
-      over += fade(P({ x: -150, y: -112, text: 'What is the late fee?', tone: 'sand' }), cl((lt - L[1]) / .4));
-      over += fade(P({ x: 112, y: 140, text: '“Usually $35.”', tone: 'danger' }), cl((lt - L[2] - .6) / .4));
+      over += says(A.cust, 'What is the late fee?', 'ask', cl((lt - L[1]) / .4));
+      over += fade(Say({ x: 0, y: 28, text: 'Usually $35.', tone: 'bad', tail: 'bl' }), cl((lt - L[2] - .6) / .4));
       over += fade(P({ x: 224, y: -126, text: 'Late fee: $25', tone: 'mint' }), cl((lt - L[3]) / .4));
       over += fade(P({ x: 0, y: -10, text: 'Where did 35 come from?', tone: 'ink' }), cl((lt - L[4]) / .4));
       var pk = ride(l1.pts, lt, L[1], 1.4, 'req') + ride(l1.pts, lt, L[2], 1.3, 'back', true);
@@ -43,9 +48,9 @@
     why: function (lt, L) {
       var t = D.Connect(B.web, B.bot, { variant: lt < L[1] ? 'dashed' : 'solid' });
       var w = D.Connect(B.docs, B.bot, { variant: lt >= L[5] ? 'dashed' : (lt >= L[2] ? 'cut' : 'off') });
-      var ents = D.Block({ x: B.web.x, y: B.web.y, a: 44, t: 30, mat: 'yellow', icon: 'globe', label: '', highlight: lt >= L[1] && lt < L[2] }) +
-        D.Block({ x: B.bot.x, y: B.bot.y, a: 48, t: 34, mat: 'blue', icon: 'zap', label: '', highlight: lt >= L[3] && lt < L[5] }) +
-        D.Block({ x: B.docs.x, y: B.docs.y, a: 42, t: 30, mat: 'purple', icon: 'file', label: '', highlight: lt >= L[5] });
+      var ents = D.Globe({ x: B.web.x, y: B.web.y, highlight: lt >= L[1] && lt < L[2] }) +
+        D.Model({ x: B.bot.x, y: B.bot.y, mat: lt >= L[3] && lt < L[5] ? 'orange' : 'blue', glow: lt >= L[3] && lt < L[5], highlight: lt >= L[3] && lt < L[5] }) +
+        D.Docs({ x: B.docs.x, y: B.docs.y, highlight: lt >= L[5] });
       var over = name(B.web, 'Public web text', 'globe') + name(B.bot, 'The model', 'zap') + name(B.docs, 'Your fee schedule', 'file');
       over += rail('it learned from public text, up to a cutoff date', 'sand', cl((lt - L[1]) / .4));
       over += rail('your fee schedule was never in that text', 'danger', cl((lt - L[2]) / .4) * (lt < L[5] ? 1 : 0), 1);
@@ -55,29 +60,29 @@
       return { links: t.svg + w.svg, ents: ents, packets: pk, over: over };
     },
     tune: function (lt, L) {
-      var a = D.Connect(C.docs, C.mid, { variant: lt >= L[1] ? 'solid' : 'dashed' }), b = D.Connect(C.mid, C.bot, { variant: lt >= L[1] ? 'solid' : 'dashed' });
-      var c = D.Connect(C.cust, C.bot, { heads: 'both', variant: lt >= L[3] ? 'solid' : 'off' });
-      var ents = D.Block({ x: C.docs.x, y: C.docs.y, a: 42, t: 30, mat: 'purple', icon: 'file', label: '', highlight: lt >= L[2] && lt < L[3] }) +
-        D.Block({ x: C.mid.x, y: C.mid.y, a: 40, t: 30, mat: 'orange', icon: 'clock', label: '', highlight: lt >= L[1] && lt < L[3] }) +
-        D.Block({ x: C.bot.x, y: C.bot.y, a: 48, t: 34, mat: 'blue', icon: 'zap', label: '', highlight: lt >= L[4] }) +
-        D.Device({ x: C.cust.x, y: C.cust.y, highlight: lt >= L[3] && lt < L[4] });
-      var over = name(C.docs, lt >= L[2] ? 'Fee schedule · v2' : 'Fee schedule', 'file', lt >= L[2] && lt < L[3] ? 'mint' : 'plain') + name(C.mid, 'Fine-tune', 'clock') + name(C.bot, 'The model', 'zap') + name(C.cust, 'Customer', 'user');
+      var a = D.Connect(F.docs, F.mid, { variant: lt >= L[1] ? 'solid' : 'dashed' }), b = D.Connect(F.mid, F.bot, { variant: lt >= L[1] ? 'solid' : 'dashed' });
+      var c = D.Connect(F.cust, F.bot, { heads: 'both', variant: lt >= L[3] ? 'solid' : 'off' });
+      var ents = D.Docs({ x: F.docs.x, y: F.docs.y, highlight: lt >= L[2] && lt < L[3] }) +
+        D.Hourglass({ x: F.mid.x, y: F.mid.y, fill: cl((lt - L[1]) / Math.max(1, L[3] - L[1])), highlight: lt >= L[1] && lt < L[3] }) +
+        D.Model({ x: F.bot.x, y: F.bot.y, highlight: lt >= L[4] }) +
+        D.Person({ x: F.cust.x, y: F.cust.y, role: 'customer', face: 'left', highlight: lt >= L[3] && lt < L[4] });
+      var over = name(F.docs, lt >= L[2] ? 'Fee schedule · v2' : 'Fee schedule', 'file', lt >= L[2] && lt < L[3] ? 'mint' : 'plain') + name(F.mid, 'Fine-tune', 'clock') + name(F.bot, 'The model', 'zap') + name(F.cust, 'Customer', 'user');
       over += rail('train again · it takes hours', 'sand', cl((lt - L[2]) / .4), 1);
-      over += fade(P({ x: C.cust.x, y: C.cust.y - 92, text: 'Which page says that?', tone: 'sand' }), cl((lt - L[3]) / .4));
+      over += says(F.cust, 'Which page says that?', 'ask', cl((lt - L[3]) / .4));
       over += rail('no page to point to', 'danger', cl((lt - L[4]) / .4));
       var pk = loop(a.pts, lt, L[1], L[3], 2.4, 'slow', false, 'rect') + loop(b.pts, lt, L[1] + 1.2, L[3], 2.4, 'slow', false, 'rect') + ride(c.pts, lt, L[3], 1.3, 'req');
       return { links: a.svg + b.svg + c.svg, ents: ents, packets: pk, over: over };
     },
     exam: function (lt, L) {
-      var a = D.Connect(C.docs, C.mid, { variant: lt >= L[2] ? 'solid' : 'dashed' }), b = D.Connect(C.mid, C.bot, { variant: lt >= L[2] ? 'solid' : 'dashed' });
-      var ents = D.Server({ x: C.docs.x, y: C.docs.y, units: 3, mat: 'purple', highlight: lt >= L[6] && lt < L[7] }) +
-        D.Block({ x: C.mid.x, y: C.mid.y, a: 40, t: 30, mat: 'green', icon: 'eye', label: '', highlight: (lt >= L[2] && lt < L[3]) || (lt >= L[7] && lt < L[8]) }) +
-        D.Device({ x: C.bot.x, y: C.bot.y, highlight: (lt >= L[1] && lt < L[2]) || (lt >= L[3] && lt < L[4]) || (lt >= L[5] && lt < L[6]), screen: 'green' });
-      var over = name(C.docs, 'Handbook shelf', 'file') + name(C.mid, 'Librarian', 'eye') + name(C.bot, 'Student at a desk', 'user');
+      var a = D.Connect(E.shelf, E.lib, { variant: lt >= L[2] ? 'solid' : 'dashed' }), b = D.Connect(E.lib, E.stu, { variant: lt >= L[2] ? 'solid' : 'dashed' });
+      var ents = D.Shelf({ x: E.shelf.x, y: E.shelf.y, highlight: lt >= L[6] && lt < L[7] }) +
+        D.Person({ x: E.lib.x, y: E.lib.y, role: 'librarian', face: 'right', highlight: (lt >= L[2] && lt < L[3]) || (lt >= L[7] && lt < L[8]) }) +
+        D.Person({ x: E.stu.x, y: E.stu.y, role: 'student', face: 'left', highlight: (lt >= L[1] && lt < L[2]) || (lt >= L[3] && lt < L[4]) || (lt >= L[5] && lt < L[6]) });
+      var over = name(E.shelf, 'Handbook shelf', 'file') + name(E.lib, 'Librarian', 'eye') + name(E.stu, 'Student', 'user');
       over += rail('the student answers from the two pages', 'mint', cl((lt - L[3]) / .4) * (lt < L[5] ? 1 : 0));
-      over += fade(P({ x: C.bot.x, y: G.under(C.bot) + 30, text: 'student = the model', tone: 'violet' }), cl((lt - L[5]) / .4));
-      over += fade(P({ x: C.docs.x, y: G.under(C.docs) + 30, text: 'handbook = your documents', tone: 'violet' }), cl((lt - L[6]) / .4));
-      over += fade(P({ x: C.mid.x, y: G.under(C.mid) + 30, text: 'librarian = the search step', tone: 'violet' }), cl((lt - L[7]) / .4));
+      over += fade(P({ x: E.stu.x, y: G.under(E.stu) + 30, text: 'student = the model', tone: 'violet' }), cl((lt - L[5]) / .4));
+      over += fade(P({ x: E.shelf.x, y: G.under(E.shelf) + 30, text: 'handbook = your documents', tone: 'violet' }), cl((lt - L[6]) / .4));
+      over += fade(P({ x: E.lib.x, y: G.under(E.lib) + 30, text: 'librarian = the search step', tone: 'violet' }), cl((lt - L[7]) / .4));
       over += rail('pages on the desk = chunks in the prompt', 'violet', cl((lt - L[8]) / .4));
       var pk = loop(a.pts, lt, L[2], L[4], 1.4, 'msg', false, 'rect') + loop(b.pts, lt, L[2] + .8, L[4], 1.4, 'msg', false, 'rect') + loop(b.pts, lt, L[8], 99, 1.4, 'msg', false, 'rect');
       return { links: a.svg + b.svg, ents: ents, packets: pk, over: over };
@@ -93,16 +98,17 @@
     var a = D.Connect(C.docs, C.mid, { variant: k === 'limits' && on(4) ? 'off' : 'solid' }), b = D.Connect(C.mid, C.bot, { variant: 'solid', busy: k === 'name' && during(2, 3) });
     var c = D.Connect(C.cust, C.bot, { heads: 'both' });
     var hiS = (k === 'name' && during(1, 2)) || (k === 'moral' && on(4)), hiB = (k === 'name' && during(3, 4)) || (k === 'guess' && during(3)) || (k === 'limits' && during(2, 3));
-    var ents = D.Block({ x: C.docs.x, y: C.docs.y, a: 42, t: 30, mat: 'purple', icon: 'file', label: '', highlight: k === 'guess' && during(0, 1) }) +
-      D.Block({ x: C.mid.x, y: C.mid.y, a: 40, t: 30, mat: 'green', icon: 'eye', label: '', highlight: hiS }) +
-      D.Block({ x: C.bot.x, y: C.bot.y, a: 48, t: 34, mat: 'blue', icon: 'zap', label: '', highlight: hiB }) +
-      D.Device({ x: C.cust.x, y: C.cust.y, highlight: (k === 'guess' && during(2, 3)), screen: k === 'limits' && on(3) ? 'danger' : 'green' });
+    var fetch = (k === 'name' && during(1, 3)) || (k === 'guess' && during(0, 1)) || (k === 'moral' && on(2));
+    var ents = D.Docs({ x: C.docs.x, y: C.docs.y, count: 5, highlight: k === 'guess' && during(0, 1) }) +
+      D.VectorDB({ x: C.mid.x, y: C.mid.y, highlight: hiS, hit: fetch ? ['#9fd28f', '#f3b47f'] : (k === 'limits' && on(3) ? ['#e5534b'] : null) }) +
+      D.Model({ x: C.bot.x, y: C.bot.y, highlight: hiB, glow: hiB }) +
+      D.Person({ x: C.cust.x, y: C.cust.y, role: 'customer', face: 'left', highlight: (k === 'guess' && during(2, 3)) });
     var over = name(C.docs, 'Your docs', 'file') + name(C.mid, 'Search', 'eye') + name(C.bot, 'The model', 'zap') + name(C.cust, 'Customer', 'user');
     var pk = '';
     if (k === 'guess') {
       over += fade(P({ x: 0, y: -152, text: 'prompt = late-fee rule + question', tone: 'sand' }), cl((lt - L[0]) / .4) * (lt < L[2] ? 1 : 0));
       over += fade(P({ x: C.cust.x, y: C.cust.y - 92, text: 'What does it say now?', tone: 'ink' }), cl((lt - L[1]) / .4) * (lt < L[2] ? 1 : 0));
-      over += fade(P({ x: 0, y: -152, text: '“$25” · source: Late fee', tone: 'mint' }), cl((lt - L[2]) / .4));
+      over += fade(Say({ x: 140, y: -92, text: '$25 · source: Late fee policy', tone: 'good', tail: 'bl' }), cl((lt - L[2]) / .4));
       over += fade(P({ x: 0, y: -118, text: 'same model · new pages', tone: 'violet' }), cl((lt - L[3]) / .4));
       pk = loop(a.pts, lt, L[0], L[1], 1.3, 'msg', false, 'rect') + loop(b.pts, lt, L[0] + .7, L[1], 1.3, 'msg', false, 'rect') + ride(c.pts, lt, L[2], 1.3, 'back', true);
     }
