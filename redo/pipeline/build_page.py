@@ -60,22 +60,29 @@ def video_block(v):
             f'<div class="vid__meta"><div><small class="vid__sub"></small></div><div class="vid__rate" data-for="{sid}"><div class="seg" role="group" aria-label="Playback speed">{rate}</div></div></div></div></section>')
 
 n = len(X["sections"])
-body, toc = [], [("stage", "•", "Lesson diagram")]
+body, toc = [], [("stage", "•", "Lesson diagram", None)]
+GROUP = None  # (id, label) while cards belong to a group: they nest under it in "On this page"
 def card(tid, label, html, mark="•"):
-    toc.append((tid, mark, label)); body.append(html)
+    toc.append((tid, mark, label, GROUP)); body.append(html)
 # Before you start: what you need from earlier lessons, then a guess before you read
 before = "".join(f'<div><a class="lid" href="#{b["id"]}">{b["id"]}</a> {b["idea"]}</div>' for b in X["before"])
 card("start", "Before you start", f'<section class="lead ido-card" id="start"><div class="ido-eyebrow">Before you start</div><div class="before">{before}</div>'
      f'<div class="ido-eyebrow">Make a guess first</div>{quiz(X["guess"])}</section>')
 videos = MEDIA.get("videos", [])
+# Theory: the numbered parts (and any video between them) sit in one group, in the body and in "On this page"
+nv = len([v for v in videos if v["after"] < n])
+GROUP = ("theory", "Theory")
+body.append(f'<section class="group" id="theory" aria-labelledby="theory-h"><div class="group__head"><h2 class="group__title" id="theory-h">Theory</h2>'
+            f'<span class="group__meta">{n} parts' + (f' · {nv} video' + ("s" if nv > 1 else "") if nv else "") + '</span></div>')
 for i, s in enumerate(X["sections"]):
     refs = "".join(f'<a href="{esc(r["url"])}" target="_blank" rel="noopener">{r["title"]}</a>' for r in s["refs"])
     card(f"sec-{i + 1}", s["h"], f'<article class="sec ido-card" id="sec-{i + 1}" data-sec="{i}"><div class="eyebrow-row"><span class="ido-eyebrow">Part {i + 1} of {n}</span></div>'
-         f'<h2>{esc(s["h"])}</h2><div class="prose">{lids(s["html"])}</div>{tryit(s["try"])}<div class="refs">{refs}</div></article>', str(i + 1))
+         f'<h3>{esc(s["h"])}</h3><div class="prose">{lids(s["html"])}</div>{tryit(s["try"])}<div class="refs">{refs}</div></article>', str(i + 1))
     for v in [v for v in videos if v["after"] == i]:
         card(f'v-{v["slug"]}', "Video: " + v["title"], video_block(v), "▶")
     if i == 0 and MEDIA.get("later"):
         body.append('<div class="soon">' + MEDIA["later"] + '</div>')
+body.append('</section>'); GROUP = None
 
 # The picture in words, then the worked example
 card("picture", "The picture to keep", f'<section class="extra ido-card" id="picture"><div class="ido-eyebrow">The picture to keep</div>{callout("tip", "Analogy", lids(X["analogy"]))}</section>')
@@ -101,7 +108,15 @@ D = X["deeper"]
 src = "".join(f'<li><a href="{esc(s["url"])}" target="_blank" rel="noopener">{esc(s["title"])}</a></li>' for s in X["sources"])
 card("deeper", "Go deeper", f'<section class="extra ido-card" id="deeper"><details class="fold"><summary><span class="ido-eyebrow">Go deeper</span><small>{D["minutes"]} min</small></summary><div class="prose">{lids(D["html"])}</div></details>'
      f'<div class="ido-eyebrow" style="margin-top:14px">Sources</div><ul class="prose">{src}</ul></section>')
-tocs = '<ol>' + "".join(f'<li><a href="#{tid}"><span class="tn">{mark}</span><span>{esc(label)}</span></a></li>' for tid, mark, label in toc) + '</ol>'
+def toc_li(tid, mark, label): return f'<li><a href="#{tid}"><span class="tn">{mark}</span><span>{esc(label)}</span></a></li>'
+tocl, k = [], 0
+while k < len(toc):
+    grp = toc[k][3]
+    if not grp: tocl.append(toc_li(*toc[k][:3])); k += 1; continue
+    kids = []
+    while k < len(toc) and toc[k][3] == grp: kids.append(toc_li(*toc[k][:3])); k += 1
+    tocl.append(f'<li class="toc-group"><a href="#{grp[0]}"><span class="tn">•</span><span>{esc(grp[1])}</span></a><ol>{"".join(kids)}</ol></li>')
+tocs = '<ol>' + "".join(tocl) + '</ol>'
 
 # Course contents
 weeks = json.load(open(REPO / "brief/index.json"))
