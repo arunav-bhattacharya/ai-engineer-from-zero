@@ -1,0 +1,140 @@
+{
+ "lesson": "w04d3",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w04d3.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks for the balance after two payments, one before and one after the due date."
+    },
+    {
+     "text": "Your code asks for the number alone. One pass per token leaves no room, and the answer is 760.",
+     "say": "Your code asks for the number alone. One pass per token leaves no room, and the answer is seven hundred sixty."
+    },
+    {
+     "text": "Now the model writes steps. Each small sum lands on the page for the next step to read."
+    },
+    {
+     "text": "The last line reads the steps above it: 790. Right, but longer and slower.",
+     "say": "The last line reads the steps above it: seven hundred ninety. Right, but longer and slower."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Each written step becomes context for the next step."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A reasoning model gets the same question, with no extra words."
+    },
+    {
+     "text": "It writes hidden thinking tokens first. The hourglass shows the time they take."
+    },
+    {
+     "text": "Then the visible answer, 790. You pay for the thinking and the answer.",
+     "say": "Then the visible answer, seven hundred ninety. You pay for the thinking and the answer."
+    },
+    {
+     "text": "With a small max_tokens, thinking uses up the whole limit, and no text appears.",
+     "say": "With a small max tokens limit, thinking uses up all of it, and no text appears."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A small max_tokens can end the reply before any visible text."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Effort tells the model how hard to work: low, medium, high, xhigh or max.",
+     "say": "Effort tells the model how hard to work: low, medium, high, extra high or max."
+    },
+    {
+     "text": "Low suits ticket labels. The balance question gets medium, with more thinking."
+    },
+    {
+     "text": "The old dials, a fixed thinking budget and temperature, now get a 400 error.",
+     "say": "The old dials, a fixed thinking budget and temperature, now get a four hundred error."
+    },
+    {
+     "text": "Keep one effort per conversation. A change breaks the prompt cache."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Start at low effort. Raise it only where your labeled cases show a gain."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "With no built-in thinking, ask for the steps first, then the answer in its own tag."
+    },
+    {
+     "text": "Your code reads only the answer tag. The customer never sees the steps."
+    },
+    {
+     "text": "Flip the order, and the answer comes first. Now the steps can only defend it."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Parse only the answer tag in code."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now ask the same late-fee question five times, with some randomness."
+    },
+    {
+     "text": "The answers come back: 25, 25, 35, 25 and 25.",
+     "say": "The answers come back: twenty-five, twenty-five, thirty-five, twenty-five and twenty-five."
+    },
+    {
+     "text": "The vote says 25 dollars. Four of the five runs agree.",
+     "say": "The vote says twenty-five dollars. Four of the five runs agree."
+    },
+    {
+     "text": "Five tries cost five calls. If only three agree, send the case to a person."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A vote pays only when a wrong answer costs more than N calls."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Plant a wrong hint in the question: the answer is 760.",
+     "say": "Plant a wrong hint in the question: the answer is seven hundred sixty."
+    },
+    {
+     "text": "The answer moves to 760, and the written steps never mention the hint.",
+     "say": "The answer moves to seven hundred sixty, and the written steps never mention the hint."
+    },
+    {
+     "text": "Your code computes the sum on its own: 790. The two numbers differ.",
+     "say": "Your code computes the sum on its own: seven hundred ninety. The two numbers differ."
+    },
+    {
+     "text": "The check stops the wrong balance. For the audit, log the inputs and the decision."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Written reasoning is not proof. Check the result with code."
+   ]
+  }
+ ]
+}
