@@ -64,12 +64,8 @@ body, toc = [], [("stage", "•", "Lesson diagram", None)]
 GROUP = None  # (id, label) while cards belong to a group: they nest under it in "On this page"
 def card(tid, label, html, mark="•"):
     toc.append((tid, mark, label, GROUP)); body.append(html)
-# Before you start: what you need from earlier lessons, then a guess before you read
-before = "".join(f'<div><a class="lid" href="#{b["id"]}">{b["id"]}</a> {b["idea"]}</div>' for b in X["before"])
-card("start", "Before you start", f'<section class="lead ido-card" id="start"><div class="ido-eyebrow">Before you start</div><div class="before">{before}</div>'
-     f'<div class="ido-eyebrow">Make a guess first</div>{quiz(X["guess"])}</section>')
 videos = MEDIA.get("videos", [])
-# Groups: after Before you start, the cards fall into runs by what the reader does with them.
+# Groups: after the diagram, the cards fall into runs by what the reader does with them.
 # Theory (learn it), Practice (use it), Review (check it), Reference (look it up). Each is a tray in the body
 # with a head (name, then a count), and its cards nest under one entry in "On this page".
 def plural(k, word): return f"{k} {word}" + ("" if k == 1 else "s")
