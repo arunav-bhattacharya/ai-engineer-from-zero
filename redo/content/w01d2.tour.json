@@ -1,0 +1,138 @@
+{
+ "lesson": "w01d2",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w01d2.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Your app sends one line of text to the model: Your late fee is $25.",
+     "say": "Your app sends one line of text to the model: your late fee is twenty-five dollars."
+    },
+    {
+     "text": "First, a tokenizer splits the text into tokens: Your, late, fee, is, the dollar sign, and 25.",
+     "say": "First, a tokenizer splits the text into tokens: your, late, fee, is, the dollar sign, and twenty-five."
+    },
+    {
+     "text": "Each token becomes a number, its token ID. The model works only with those numbers.",
+     "say": "Each token becomes a number, its token I D. The model works only with those numbers."
+    },
+    {
+     "text": "So providers count your bill and your limits in tokens."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Text becomes tokens, and tokens become numbers."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now the model writes. The text so far is: Your bill is due."
+    },
+    {
+     "text": "The model scores every token in its vocabulary. GPT-4 has about 100,000 of them.",
+     "say": "The model scores every token in its vocabulary. G P T four has about one hundred thousand of them."
+    },
+    {
+     "text": "The token on gets a high chance. The token banana gets a tiny one."
+    },
+    {
+     "text": "One token is picked, and it goes on the end. Then the loop runs again."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "Your phone keyboard suggests the next word. An LLM does that hundreds of times in a row."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The reply streams to the customer, one token per pass."
+    },
+    {
+     "text": "Each new token is one more pass through the model. So a long reply takes longer and costs more."
+    },
+    {
+     "text": "The loop stops at a special end token, or at your max_tokens cap.",
+     "say": "The loop stops at a special end token, or at your max tokens cap."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "A short reply is a fast reply. Cap it with max_tokens."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now the customer asks the same question twice."
+    },
+    {
+     "text": "The model gives the same scores both times. The model itself is fixed math."
+    },
+    {
+     "text": "The pick is random, weighted by the chances. The first run says Friday. The second run says tomorrow."
+    },
+    {
+     "text": "Temperature sets how random the pick is. A low temperature keeps the wording steady."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Same scores, random pick. Temperature sets how random."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "At temperature 0, the app takes the top token every time.",
+     "say": "At temperature zero, the app takes the top token every time."
+    },
+    {
+     "text": "But a hosted server groups the requests of many users into one batch."
+    },
+    {
+     "text": "The batch size shifts the math very slightly. When two tokens are almost tied, the pick can flip."
+    },
+    {
+     "text": "In one test, 1,000 runs at temperature 0 gave 80 different replies.",
+     "say": "In one test, one thousand runs at temperature zero gave eighty different replies."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Temperature 0 is not a promise. Never test for an exact string."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Training reads a huge amount of text and sets the weights. Then the weights freeze."
+    },
+    {
+     "text": "A customer asks for the late fee at PayRiver. The fee is not in the prompt, so the model guesses.",
+     "say": "A customer asks for the late fee at Pay River. The fee is not in the prompt, so the model guesses."
+    },
+    {
+     "text": "Now your app puts the fee policy in the prompt. The model reads it in the context window."
+    },
+    {
+     "text": "The answer is right: a 7 dollar fee after a 3-day grace period.",
+     "say": "The answer is right: a seven dollar fee, after a three day grace period."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "If a fact is not in the prompt, the model guesses. Put the fact in the prompt."
+   ]
+  }
+ ]
+}

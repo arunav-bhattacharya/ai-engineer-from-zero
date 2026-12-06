@@ -1,0 +1,358 @@
+{
+ "id": "w01d2",
+ "title": "How an LLM writes text",
+ "minutes": 35,
+ "goal": "By the end, you can explain the next-token loop, why one prompt can give two answers, and where the knowledge of a model lives.",
+ "guess": {
+  "q": "A team sends the same prompt to a large model 1,000 times, with the temperature at 0 (the least random setting). How many different replies come back?",
+  "options": [
+   "Exactly 1",
+   "About 80",
+   "About 500",
+   "All 1,000 differ"
+  ],
+  "answer": 1,
+  "why": "In a 2025 test by Thinking Machines, 1,000 runs at temperature 0 gave 80 different replies. Busy servers group requests into batches, and the batch size changes the math very slightly."
+ },
+ "terms": [
+  {
+   "term": "Token",
+   "plain": "A chunk of text, often a word or a part of a word. The model reads and writes tokens."
+  },
+  {
+   "term": "Tokenizer",
+   "plain": "The program that splits text into tokens and turns each token into a number, its token ID."
+  },
+  {
+   "term": "Vocabulary",
+   "plain": "The fixed list of every token that a tokenizer can make. The model scores all of them at each step."
+  },
+  {
+   "term": "Next-token prediction",
+   "plain": "The model gives a chance to every possible next token, based on the text so far."
+  },
+  {
+   "term": "Temperature",
+   "plain": "A setting that controls how random the pick of the next token is."
+  },
+  {
+   "term": "Weights",
+   "plain": "The billions of numbers inside a model. Training sets them, and they hold everything that the model learned."
+  },
+  {
+   "term": "Context window",
+   "plain": "All the text that the model can see in one call. It is the only working memory of the model."
+  },
+  {
+   "term": "Hallucination",
+   "plain": "A confident answer that is false. The model writes likely text, and no real fact stands behind it."
+  }
+ ],
+ "sections": [
+  {
+   "h": "The model never sees a word",
+   "body": "Picture a Monday morning. You connect a model to the support bot of PayRiver, a made-up bill-pay app. By lunch, three things surprise you. The reply arrives word by word. The same question gets two different answers. And the bot quotes a late fee that PayRiver never charges.\n\nThis trap catches smart engineers, because a chat feels like a person who reads your words and knows the facts. The model does something much simpler, many times in a row. In w01d1, we looked at the work of an AI engineer from the outside. Now we open the model itself.\n\nIn this lesson, we follow one reply from your text to its last token. On the way, we find the cause of each surprise.\n\nStart with the input. An LLM (large language model) reads and writes text, and it never sees letters or words. It is a big math function, and math works on numbers. So a tokenizer first splits your text into tokens. A token is a chunk of text, such as a short word or a part of a long word. Then the tokenizer turns each token into a number, its token ID. Here is a made-up split of \"Your late fee is $25\":\n\n- Tokens: \"Your\", \" late\", \" fee\", \" is\", \" $\", \"25\".\n- Token IDs: 7120, 3389, 11307, 374, 400, 914.\n\nLook at the second token. The space belongs to the token of the next word.\n\nThese facts help you plan:\n\n- A common word, such as \"payment\", is often one token. A rare word can split into several tokens.\n- [OpenAI's rule of thumb](https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them) for English: 1 token is about 4 characters, or 3/4 of a word.\n- So 100 tokens is about 75 words, and 1,500 words is about 2,000 tokens.\n- Other languages often need more tokens for the same meaning, so they cost more.\n- Each model family has its own tokenizer. [Anthropic says](https://platform.claude.com/docs/en/about-claude/glossary) that newer Claude models make about 30% more tokens for the same text than older ones.\n\nProviders count your bill and your limits in tokens.\n\nTokens also explain some odd failures. Ask a model how many r's are in \"strawberry\". You see ten letters. The model sees a few chunks, so the count is hard for it, and harder-looking tasks go fine. (It can explain compound interest and still lose count in a fruit.) When you need an exact count or arithmetic, ask the model to write code that does it.\n\nThe tokens are now inside the model. Next, we watch the model write its reply.",
+   "refs": [
+    {
+     "title": "Let us build the GPT Tokenizer",
+     "url": "https://www.youtube.com/watch?v=zduSFxRajkE",
+     "kind": "watch"
+    },
+    {
+     "title": "What are tokens and how to count them?",
+     "url": "https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Count tokens with Ollama",
+    "minutes": 3,
+    "steps": [
+     "Run `ollama run qwen3.5:4b --think=false --verbose \"Pay my credit card bill\"`.",
+     "Under the reply, find `prompt eval count`. That number is how many tokens the model read.",
+     "Run the command again with the same words in another language that you know, or with a row of emoji. Compare the counts."
+    ],
+    "expect": "A short reply, then a block of timing stats. `prompt eval count` is the tokens of your sentence plus a few that the chat format adds. The other language or the emoji usually needs more tokens for the same meaning."
+   }
+  },
+  {
+   "h": "One token at a time, in a loop",
+   "body": "Back to Monday. The reply of the support bot appears word by word, as if somebody types it. Here is what happens behind the screen.\n\nThe model does one thing again and again. It reads all the tokens so far, and it gives a chance to every possible next token. One token is picked and added to the end. Then the model runs again.\n\nSay the text so far is \"Your bill is due\".\n\n1. The model scores every token in its vocabulary. The vocabulary is the fixed list of all tokens that its tokenizer can make. The vocabulary of GPT-4, an OpenAI model, has about 100,000 tokens.\n2. Tokens such as \" on\" and \" tomorrow\" get high chances. A token such as \" banana\" gets a tiny chance. In the training text, \"due\" often came before \" on\", and almost never before \" banana\".\n3. One token is picked, for example \" on\".\n4. The text is now \"Your bill is due on\", and the loop runs again.\n5. The loop stops when the model picks a special end token, or when the reply reaches your `max_tokens` limit. That limit is a cap that you set on the number of tokens in the reply.\n\nPerhaps you think that the word-by-word display is a trick of the user interface. It is the loop itself. Each pass adds one token, so the reply really arrives one token at a time. This is also why a long reply takes longer and costs more. Each new token is one more pass through the model.\n\nThe math video channel [3Blue1Brown describes](https://www.3blue1brown.com/lessons/mini-llm/) a chatbot as a movie script with the lines of the assistant missing. The model fills in those lines, one token at a time. Your question and the earlier turns are the script so far.\n\nThe loop explains the first surprise. It does not explain the second one, two answers to one question. Next, we look closely at the pick.",
+   "refs": [
+    {
+     "title": "Large Language Models explained briefly",
+     "url": "https://www.3blue1brown.com/lessons/mini-llm/",
+     "kind": "watch"
+    },
+    {
+     "title": "Transformers, the tech behind LLMs",
+     "url": "https://www.youtube.com/watch?v=wjZofJX0v4M",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "Time a short and a long reply",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w01/toy_writer.py`, and read how each sentence grew.",
+     "Run `ollama run qwen3.5:4b --think=false --verbose \"Say hello in three words.\"`.",
+     "Run it again with `\"Explain autopay in about 150 words.\"` Compare `eval count` and `eval duration` across the two runs."
+    ],
+    "expect": "`eval rate`, in tokens per second, stays about the same in both runs. So the `eval duration` of the long reply is many times longer: each output token is one more pass through the model."
+   }
+  },
+  {
+   "h": "Same prompt, different answers",
+   "body": "Now the second surprise. You ask the support bot the same question twice, and you get two different answers. Is the model broken?\n\nThe model itself is fixed math. If you give it the same tokens, it gives the same scores. The randomness comes in step 3, the pick.\n\nApps usually do not take the top token every time. They pick at random, weighted by the chances, because that makes the text sound more natural. A reply that always takes the top token tends to sound flat and repetitive. Temperature is the setting that controls how random the pick is. Say \" on\" has a 60% chance and \" tomorrow\" has a 30% chance (made-up numbers). At a low temperature, these become about 95% and 5%. At a high temperature, they become about 45% and 35%.\n\n- A low temperature makes the top token even more likely, so the wording stays steady.\n- A high temperature spreads the chances out, so the wording varies more.\n- Use a low temperature for labels and extraction, and a higher one for brainstorming.\n- One early pick steers the rest of the reply, because every later token builds on it.\n- Hosted APIs (APIs that run on the servers of a provider) differ. Current Claude models reject a temperature setting. GPT-6 models accept one only when reasoning is off. Reasoning means that the model first writes hidden working notes.\n\nHere is the part that surprises most people. Temperature 0 means \"always take the top token\", so you expect the same reply every time. On a hosted model, it is not fully repeatable, and Anthropic says so in [its own glossary](https://platform.claude.com/docs/en/about-claude/glossary). In a 2025 test, [Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) ran a large open model (a model that anyone can download) 1,000 times at temperature 0. They got 80 different replies.\n\nWhy? Servers group the requests of many users into batches, and the batch size shifts the math very slightly. When two tokens are almost tied, that small shift can flip the pick. From there, the reply goes a different way. Go deeper explains how.\n\n**Temperature 0 is not a promise. Never test a model for an exact string.**\n\nThe pick explains the two answers. The third surprise, a late fee that does not exist, needs one more idea: where the model keeps what it knows.",
+   "refs": [
+    {
+     "title": "Defeating Nondeterminism in LLM Inference",
+     "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/",
+     "kind": "read"
+    },
+    {
+     "title": "Glossary (Claude Docs)",
+     "url": "https://platform.claude.com/docs/en/about-claude/glossary",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Ask the same thing three times",
+    "minutes": 4,
+    "steps": [
+     "Run `ollama run qwen3.5:4b --think=false` to open a chat.",
+     "Ask `Suggest one name for a bill-pay app. Reply with the name only.` Then type `/clear`, which deletes the chat history, and ask again. Do this three times.",
+     "Type `/set parameter temperature 0`, and do step 2 again. Type `/bye` to leave."
+    ],
+    "expect": "Different names at the default temperature. At temperature 0, you usually get the same name each time. Your Mac serves only you, so the batching effect from this section seldom shows."
+   }
+  },
+  {
+   "h": "The knowledge is frozen in the weights",
+   "body": "Now the third surprise. A customer asks, \"What is the late fee at PayRiver?\" The bot answers at once, with a number. PayRiver never published that number. So where did it come from?\n\nEverything that the model knows sits in its weights: billions of numbers inside the model, set during training. At answer time, the model looks nothing up. The one exception is the prompt, the text that you send.\n\n- Pretraining: the model learns to predict the next token over a huge amount of text. It guesses, checks the real next token, and moves its weights a tiny bit toward it. It does this over trillions of tokens.\n- To guess what follows \"The capital of France is\", it helps to store \"Paris\". Facts get in as a side effect of good guesses.\n- AI researcher Andrej Karpathy calls the result [a lossy zip file of the internet](https://www.youtube.com/watch?v=zjkBMFhNj_g). Lossy is the key word.\n- The model keeps a blurry impression. So it rebuilds likely text, and it does not fetch records.\n- Fine-tuning comes next: more training on good answers and on human preferences, so that the model acts like an assistant.\n- The knowledge cutoff is the date when the training data stops. The model knows nothing about later events.\n- The weights do not change while you chat. A conversation teaches the model nothing.\n\nEach call sees only its context window: the text sent in that one call, plus the reply so far. Chat apps send the whole conversation again on every call. That is how they seem to remember.\n\nPut those facts together, and you get hallucination. When the facts are not there, the loop still writes likely tokens. The model has no built-in \"I am not sure\" check. Text in the context window is sharp, and knowledge in the weights is blurry.\n\n**If a fact is not in the prompt, the model guesses. Put the fact in the prompt.**\n\nWe started with three surprises on a Monday morning. The reply streams because each pass adds one token. The two answers differ because the pick is random. The late fee is a guess, because the fee was not in the prompt. In your own work, find one prompt that asks for a fact, and check that the prompt holds that fact. Next, in w01d3, we call a model from code and meet the context window directly. Then w01d4, on RAG (retrieval-augmented generation), puts your documents into the prompt.",
+   "refs": [
+    {
+     "title": "[1hr Talk] Intro to Large Language Models",
+     "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g",
+     "kind": "watch"
+    },
+    {
+     "title": "Deep Dive into LLMs like ChatGPT",
+     "url": "https://www.youtube.com/watch?v=7xTGNNLPyMI",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "Find the edge of its knowledge",
+    "minutes": 3,
+    "steps": [
+     "Run `ollama run qwen3.5:4b --think=false \"What is the late fee at PayRiver? One sentence.\"` (PayRiver is a made-up bill-pay app.)",
+     "Run it with the rule in the prompt: `ollama run qwen3.5:4b --think=false \"Policy: PayRiver charges a 7 dollar late fee after a 3-day grace period. What is the late fee at PayRiver? One sentence.\"`",
+     "Run the first command once more."
+    ],
+    "expect": "The first answer is a guess or a polite refusal. The second answer uses your rule, because the rule sat in the context window. The third answer forgets it again: each run starts fresh, and a chat never changes the weights."
+   }
+  }
+ ],
+ "analogy": "Your phone keyboard suggests the next word while you type. An LLM is that idea, trained on far more text. It picks a likely next token, then asks again, hundreds of times. Map it part by part. The words that you typed are the tokens so far. The suggestions above the keys are the top scores. Your tap on one suggestion is the pick. The picture breaks at one point. A phone keyboard only finishes your sentence. An LLM also learned to follow instructions and to act like an assistant.",
+ "diagram": "<svg viewBox=\"0 0 520 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The next-token loop: tokens so far go into the LLM, which scores every next token; one is picked and appended, and the loop repeats.\"><rect class=\"bx\" x=\"12\" y=\"16\" width=\"128\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"76\" y=\"40.5\" font-size=\"13\" text-anchor=\"middle\">Tokens so far</text><rect class=\"bxg\" x=\"172\" y=\"16\" width=\"80\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"212\" y=\"40.5\" font-size=\"13\" text-anchor=\"middle\">LLM</text><rect class=\"bx\" x=\"284\" y=\"16\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"332\" y=\"40.5\" font-size=\"13\" text-anchor=\"middle\">Scores</text><rect class=\"bxo\" x=\"412\" y=\"16\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"460\" y=\"40.5\" font-size=\"13\" text-anchor=\"middle\">Pick one</text><line class=\"ln\" x1=\"142\" y1=\"36\" x2=\"168\" y2=\"36\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"254\" y1=\"36\" x2=\"280\" y2=\"36\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"382\" y1=\"36\" x2=\"408\" y2=\"36\" marker-end=\"url(#ar)\"/><path class=\"ln\" d=\"M460 58 V100 H76 V62\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"268\" y=\"92\" font-size=\"11\" text-anchor=\"middle\">append it, go again</text><rect class=\"bx\" x=\"76\" y=\"132\" width=\"64\" height=\"34\" rx=\"10\"/><text class=\"t\" x=\"108\" y=\"153.5\" font-size=\"13\" text-anchor=\"middle\">The</text><rect class=\"bx\" x=\"152\" y=\"132\" width=\"64\" height=\"34\" rx=\"10\"/><text class=\"t\" x=\"184\" y=\"153.5\" font-size=\"13\" text-anchor=\"middle\">bill</text><rect class=\"bx\" x=\"228\" y=\"132\" width=\"64\" height=\"34\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"153.5\" font-size=\"13\" text-anchor=\"middle\">is</text><rect class=\"bx\" x=\"304\" y=\"132\" width=\"64\" height=\"34\" rx=\"10\"/><text class=\"t\" x=\"336\" y=\"153.5\" font-size=\"13\" text-anchor=\"middle\">due</text><rect class=\"bxo\" x=\"380\" y=\"132\" width=\"64\" height=\"34\" rx=\"10\"/><text class=\"tk\" x=\"412\" y=\"153.5\" font-size=\"13\" text-anchor=\"middle\">on</text><text class=\"ts\" x=\"452\" y=\"184\" font-size=\"11\" text-anchor=\"middle\">new token</text></svg>",
+ "diagram_caption": "One pass, one token. The new token goes on the end, and the loop runs again.",
+ "worked": {
+  "title": "Write a short reply by hand",
+  "steps": [
+   {
+    "say": "Start with the text \"Your payment was\". The model reads all of it and scores every possible next token. Here are the top few, as made-up chances.",
+    "code": "\" received\"   0.55\n\" declined\"   0.25\n\" late\"       0.15\n\" banana\"     0.0001",
+    "lang": "text"
+   },
+   {
+    "say": "The app picks at random, weighted by those chances. This time it picks \" received\". At a very low temperature, \" received\" wins almost every time."
+   },
+   {
+    "say": "The new token goes on the end. The model now scores again from the start, and it reads all four tokens.",
+    "code": "Your payment was received\n\n\".\"        0.40\n\" on\"      0.35\n\" today\"   0.20",
+    "lang": "text"
+   },
+   {
+    "say": "It picks \".\", and then the special end token, so the loop stops. Each of those picks was a full pass through the model. More output tokens mean more passes, more time and more cost."
+   },
+   {
+    "say": "Run it again, and the first pick can be \" declined\". Every later token now follows that word, so the whole reply changes. One early pick steered the rest."
+   },
+   {
+    "say": "Now set `max_tokens` to 1. The loop stops after \" received\", in the middle of the sentence. The API reports this with `finish_reason` set to \"length\", so your code can tell a cut reply from a finished one."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w01/toy_writer.py",
+   "src": "# w01/toy_writer.py\n# A pretend model that writes one token at a time, the way an LLM does.\n# Its \"knowledge\" is a tiny table of made-up chances. A real model reads ALL\n# the text so far and scores about 100,000 possible tokens on every pass.\nimport random\n\n# Config\nSTART = [\"Your\", \" bill\"]\nTEMPERATURE = 1.0   # 0 = always take the top token; higher = more random\nMAX_TOKENS = 8      # stop here even if the sentence is not finished\nRUNS = 5\nEND = \"<end>\"\nNEXT = {  # last token -> {next token: chance}\n    \" bill\": {\" is\": 0.8, \" was\": 0.2},\n    \" is\": {\" due\": 0.7, \" paid\": 0.2, \" late\": 0.1},\n    \" was\": {\" paid\": 0.7, \" declined\": 0.3},\n    \" due\": {\" on\": 0.5, \" tomorrow\": 0.3, \" soon\": 0.2},\n    \" on\": {\" Friday\": 0.6, \" the\": 0.4},\n    \" the\": {\" 15th\": 1.0},\n    \" Friday\": {\".\": 1.0}, \" 15th\": {\".\": 1.0}, \" tomorrow\": {\".\": 1.0}, \" soon\": {\".\": 1.0},\n    \" paid\": {\".\": 1.0}, \" late\": {\".\": 1.0}, \" declined\": {\".\": 1.0},\n    \".\": {END: 1.0},\n}\n\n\ndef pick(chances):\n    if TEMPERATURE == 0:\n        return max(chances, key=chances.get)  # always the top token\n    # Raise each chance to the power 1/T. T below 1 widens the gaps, above 1 shrinks them.\n    weights = [p ** (1 / TEMPERATURE) for p in chances.values()]\n    return random.choices(list(chances), weights=weights)[0]\n\n\nfor run in range(1, RUNS + 1):\n    tokens = list(START)\n    reason = \"MAX_TOKENS\"  # unless the end token comes first\n    while len(tokens) - len(START) < MAX_TOKENS:\n        nxt = pick(NEXT.get(tokens[-1], {END: 1.0}))  # unknown token: just stop\n        if nxt == END:\n            reason = \"end token\"\n            break\n        tokens.append(nxt)\n    print(f\"run {run}: {''.join(tokens)!r:34} stopped by {reason}\")\n",
+   "run": "uv run python w01/toy_writer.py"
+  }
+ ],
+ "kotlin": "This lesson is about the model itself, so nothing here depends on the JVM. If you want to port the toy, the weighted pick is a few lines of plain Kotlin:\n\n```kotlin\nimport kotlin.math.pow\nimport kotlin.random.Random\n\nfun pick(chances: Map<String, Double>, temperature: Double): String {\n    if (temperature == 0.0) return chances.maxByOrNull { it.value }!!.key\n    val weights = chances.mapValues { it.value.pow(1 / temperature) }\n    var r = Random.nextDouble() * weights.values.sum()\n    for ((token, w) in weights) {\n        r -= w\n        if (r <= 0) return token\n    }\n    return weights.keys.last()\n}\n```",
+ "mistake": "The usual mistake: you treat the model like a database that looks facts up. The model rebuilds likely text from a blurry memory, so a confident answer can still be false. When facts matter, put them in the prompt (that is RAG, in w01d4), and test the answers.",
+ "tie_in": "Reply time grows with the length of the output. So on a payments assistant, a short reply is a fast reply. A `max_tokens` cap works like a timeout: it limits the worst case for time and cost.",
+ "task": {
+  "title": "Play with a toy model",
+  "steps": [
+   "Run `uv run python w01/toy_writer.py`, and note how each of the five runs stopped.",
+   "Set `MAX_TOKENS = 3`, and run it again. Find the runs that stopped early.",
+   "Add a new branch to `NEXT`: after \" declined\", let the model pick \" again\" or \".\". Run it until you see your branch.",
+   "Set `RUNS = 50`, collect the sentences in a set, and print how many different sentences you got.",
+   "Do that count again at `TEMPERATURE` 0, 0.5, 1.0 and 2.0. Write the four counts in `w01/NOTES.md`.",
+   "Commit: `git add -A && git commit -m \"w01d2\"`."
+  ],
+  "hints": [
+   "At temperature 0, every run is the same, and that is correct. The first two lines of `pick()` show why: it always takes the top token.",
+   "A new branch needs two edits. Add the word to a list of choices. Then give the word its own entry, so that the loop knows what can follow it.",
+   "A set keeps one copy of each item, so the length of the set is the number of different sentences."
+  ],
+  "done_when": "You saw a run cut by MAX_TOKENS, your own branch in the output, and a count of different sentences at four temperatures."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 or 4 sentences why the same prompt can give two different answers. Mention tokens, the pick and temperature.",
+  "answer": "The model reads the tokens so far and gives every possible next token a chance. The app then picks one at random, weighted by those chances, adds it to the end, and repeats. Temperature controls how random the pick is, and one different early pick changes everything after it. Even at temperature 0, a hosted model can vary a little, because the batches on the server change the math slightly."
+ },
+ "recap": [
+  "Text becomes tokens, and tokens become numbers. In English, 100 tokens is about 75 words.",
+  "The model scores every possible next token. One token is picked and added to the end, and the loop repeats.",
+  "The loop stops at an end token or at your max_tokens limit.",
+  "Temperature sets how random the pick is. Temperature 0 is still not fully repeatable on hosted models.",
+  "Knowledge lives in frozen weights. It is blurry, and it stops at a cutoff date.",
+  "Hallucination: when the facts are not there, the loop still writes likely text."
+ ],
+ "check": [
+  {
+   "q": "You ask a model to count the letter \"r\" in a long product name, and it gets the count wrong. What is the best fix?",
+   "options": [
+    "Raise the temperature",
+    "Ask it to write and run code that counts the letters",
+    "Ask the same question three times",
+    "Use a longer system prompt"
+   ],
+   "answer": 1,
+   "why": "The model sees tokens and never sees the letters. So exact counts work better in code."
+  },
+  {
+   "q": "The replies of a support bot have about 600 tokens on average, and users say that it feels slow. Which change cuts the wait the most?",
+   "options": [
+    "Ask for shorter replies, about 150 tokens",
+    "Raise the temperature",
+    "Send the question twice",
+    "Add more examples to the prompt"
+   ],
+   "answer": 0,
+   "why": "Each output token is one more pass through the model, so fewer output tokens means less time."
+  },
+  {
+   "q": "A model trained on data up to early 2026 gets a question about a fee rule that your company added last week. It answers with confidence. What is most likely true?",
+   "options": [
+    "It looked the rule up online",
+    "It learned the rule from earlier chats",
+    "It guessed, and wrote likely text without the real rule",
+    "It found the rule in its weights"
+   ],
+   "answer": 2,
+   "why": "The rule is newer than its training data and is not in the prompt. So the confident answer is a guess that sounds likely."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Most engineers expect temperature 0 to give repeatable output. On your Mac, with one user, it often does. On a busy hosted server, it does not. Interviews ask about the reason, so learn it.\n\n[Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) (Horace He and colleagues, September 2025) ran a large open model, Qwen3-235B, 1,000 times at temperature 0. The prompt was \"Tell me about Richard Feynman\". They got 80 different completions. All 1,000 matched for the first 102 tokens and split at token 103.\n\nThe common story is \"GPU threads plus rounding errors\". The paper says that this story is only part of the cause. The main cause is batch non-invariance. A server groups requests from many users into one batch. The batch size depends on the load, which you do not control. Different batch sizes take slightly different math paths, so tiny rounding differences appear. When the top two tokens have almost equal scores, a tiny change can flip the pick. After that, every later token builds on a different start, so the replies split for good.\n\nWith math code that gives the same result at any batch size, all 1,000 runs matched. Most providers do not promise that today. [Anthropic's glossary](https://platform.claude.com/docs/en/about-claude/glossary) says plainly that results at temperature 0 are not fully deterministic.\n\nThree things follow for your work:\n\n- Do not write tests that expect an exact string from a model. Week 7 shows evals that score meaning and format instead.\n- If you need the same answer for the same input, such as a label on a ticket, store the first answer and use it again. That is a cache keyed on the input, which you already know how to build.\n- When you compare two prompts, run each one several times. One run of each tells you little.\n\nOne more idea. Karpathy calls model skill [\"jagged\"](https://www.youtube.com/watch?v=7xTGNNLPyMI): strong on hard problems, odd on some simple ones, such as which number is bigger, 9.11 or 9.9. He also notes that models do better when they write out steps across many tokens, and do not jump straight to an answer. For exact work, such as counts or arithmetic, his advice is to have the model write code. You use that idea again when you give models tools in Week 8."
+ },
+ "sources": [
+  {
+   "title": "Large Language Models explained briefly, 3Blue1Brown",
+   "url": "https://www.3blue1brown.com/lessons/mini-llm/"
+  },
+  {
+   "title": "Defeating nondeterminism in LLM inference, Thinking Machines",
+   "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/"
+  },
+  {
+   "title": "Glossary, Claude docs",
+   "url": "https://platform.claude.com/docs/en/about-claude/glossary"
+  },
+  {
+   "title": "What are tokens and how to count them?, OpenAI Help",
+   "url": "https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them"
+  }
+ ],
+ "before": [],
+ "iso": {
+  "intro": "One reply, followed from your text to its last token. Step through tokens, the loop, the random pick and the frozen weights.",
+  "learn": [
+   "Why the model never sees a word",
+   "How one pass adds one token",
+   "When the loop stops",
+   "Why the same prompt varies",
+   "Why temperature 0 still varies",
+   "Where the knowledge lives"
+  ],
+  "steps": [
+   {
+    "t": "The model never sees a word",
+    "sec": 0,
+    "b": "A tokenizer splits the text into tokens, and each token becomes a number, its token ID. The model works only with those numbers.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Text becomes tokens, and tokens become numbers."
+    ]
+   },
+   {
+    "t": "Each pass adds one token",
+    "sec": 1,
+    "b": "The model scores every token in its vocabulary. One token is picked and goes on the end. Then the loop runs again.",
+    "c": [
+     "tip",
+     "Analogy",
+     "Your phone keyboard suggests the next word. An LLM does that hundreds of times in a row."
+    ]
+   },
+   {
+    "t": "The loop stops at an end token or a cap",
+    "sec": 1,
+    "b": "The reply streams one token per pass. A long reply takes longer and costs more. <code>max_tokens</code> caps the worst case.",
+    "c": [
+     "tip",
+     "Tip",
+     "A short reply is a fast reply. Cap it with max_tokens."
+    ]
+   },
+   {
+    "t": "The pick adds the chance",
+    "sec": 2,
+    "b": "The same tokens get the same scores. The pick is random, weighted by the chances, so one question can get two answers.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Same scores, random pick. Temperature sets how random."
+    ]
+   },
+   {
+    "t": "Temperature 0 still varies on a busy server",
+    "sec": 2,
+    "b": "A hosted server groups requests into batches. The batch size shifts the math slightly, and a near tie can flip the pick.",
+    "c": [
+     "warn",
+     "The trap",
+     "Temperature 0 is not a promise. Never test for an exact string."
+    ]
+   },
+   {
+    "t": "The knowledge is frozen in the weights",
+    "sec": 3,
+    "b": "Training sets the weights, and then they freeze. A fact that is not in the prompt gets a guess. Put the fact in the prompt.",
+    "c": [
+     "next",
+     "Rule",
+     "If a fact is not in the prompt, the model guesses. Put the fact in the prompt."
+    ]
+   }
+  ]
+ }
+}
