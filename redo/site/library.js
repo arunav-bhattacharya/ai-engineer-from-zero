@@ -255,32 +255,56 @@
   }
 
   /* ---------- Chat bubble ---------- */
-  // Say: a message bubble for anything someone says or types. Centre (x, y).
-  // o: text, tone ask | bot | bad | good | note, tail 'bl' | 'br' | 'tl' | 'tr' | 'none' (the corner nearest the speaker),
-  //    max (wrap width, px), who (a small name above), enter.
-  var SAY = { ask: { fill: '#fffdf8', text: INK }, bot: { fill: '#e7ddf5', text: INK }, bad: { fill: '#f8d5cf', text: '#8f2a22' }, good: { fill: '#dff0de', text: '#1f4d22' }, note: { fill: '#f6e6c9', text: INK } };
-  function width(t) { return (D.measure ? D.measure(t) : t.length * 6.3) * 1.04; }
+  // Say: a chat message, for anything a person or a bot says or types. Centre (x, y).
+  // Conversation must read apart from notes and name pills, so a bubble is a bright, speaker-coloured
+  // sticker: tangerine for a person, sky blue for the bot, an orange and blue pair as in a chat app, neither used on the floor,
+  // with an avatar badge on its top-left corner and, for a bot answer that is right or wrong, a tick or a cross.
+  // o: text, from 'person' | 'bot' | 'none', verdict 'right' | 'wrong', tail 'bl' | 'br' | 'tl' | 'tr' | 'none'
+  //    (the corner nearest the speaker), max (wrap width, px), who (a small name above), enter.
+  //    Older calls pass tone: ask = a person; bot = the bot; good = the bot, right; bad = the bot, wrong; note = a pastel aside.
+  var SAY = { person: { fill: '#ffad61', text: INK }, bot: { fill: '#86cbf7', text: INK }, none: { fill: '#f6e6c9', text: INK } };
+  var TONE_SAY = { ask: ['person'], bot: ['bot'], good: ['bot', 'right'], bad: ['bot', 'wrong'], note: ['none'] };
+  var SAY_FS = 11.5;
+  function width(t) { return (D.measure ? D.measure(t) : t.length * 6.3) * 1.04 * SAY_FS / 10.5; }
   function wrap(text, max) {
     var words = String(text).split(' '), lines = [], cur = '';
     words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (cur && width(t) > max) { lines.push(cur); cur = w; } else cur = t; });
     if (cur) lines.push(cur);
     return lines;
   }
+  function avatar(kind, cx, cy) {
+    var s = '<circle cx="' + n(cx) + '" cy="' + n(cy + 1.5) + '" r="8.6" fill="' + INK + '"/><circle cx="' + n(cx) + '" cy="' + n(cy) + '" r="8.6" fill="#fffdf8" stroke="' + INK + '" stroke-width="1.3"/>';
+    if (kind === 'person') s += '<circle cx="' + n(cx) + '" cy="' + n(cy - 2.4) + '" r="2.6" fill="' + INK + '"/><path d="M' + P([cx - 4.6, cy + 5.2]) + ' C' + P([cx - 4.6, cy + 0.4]) + ' ' + P([cx + 4.6, cy + 0.4]) + ' ' + P([cx + 4.6, cy + 5.2]) + ' Z" fill="' + INK + '"/>';
+    else s += '<path d="M' + P([cx, cy - 2.8]) + ' V' + n(cy - 5) + '" stroke="' + INK + '" stroke-width="1.2" stroke-linecap="round"/><circle cx="' + n(cx) + '" cy="' + n(cy - 5.6) + '" r="1.25" fill="' + INK + '"/>' +
+      '<rect x="' + n(cx - 5) + '" y="' + n(cy - 2.8) + '" width="10" height="7.4" rx="2.2" fill="' + INK + '"/><circle cx="' + n(cx - 2.1) + '" cy="' + n(cy + 0.9) + '" r="1.15" fill="#9fe3ff"/><circle cx="' + n(cx + 2.1) + '" cy="' + n(cy + 0.9) + '" r="1.15" fill="#9fe3ff"/>';
+    return '<g class="ido-say__avatar">' + s + '</g>';
+  }
+  function verdict(kind, cx, cy) {
+    var right = kind === 'right', s = '<circle cx="' + n(cx) + '" cy="' + n(cy + 1.5) + '" r="7.4" fill="' + INK + '"/><circle cx="' + n(cx) + '" cy="' + n(cy) + '" r="7.4" fill="' + (right ? '#3fa456' : '#e5534b') + '" stroke="' + INK + '" stroke-width="1.3"/>';
+    s += right ? '<path d="M' + P([cx - 3.2, cy + 0.2]) + ' L' + P([cx - 0.9, cy + 2.6]) + ' L' + P([cx + 3.4, cy - 2.4]) + '" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>'
+      : '<path d="M' + P([cx - 2.6, cy - 2.6]) + ' L' + P([cx + 2.6, cy + 2.6]) + ' M' + P([cx + 2.6, cy - 2.6]) + ' L' + P([cx - 2.6, cy + 2.6]) + '" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>';
+    return '<g class="ido-say__verdict">' + s + '</g>';
+  }
   function Say(o) {
-    o = o || {}; var tone = SAY[o.tone || 'ask'] || SAY.ask, lines = wrap(o.text || '', o.max || 170), lh = 14;
-    var w = n(Math.max.apply(null, lines.map(width)) + 22), h = n(lines.length * lh + 13), x0 = n(o.x - w / 2), y0 = n(o.y - h / 2), r = 10;
+    o = o || {}; var map = TONE_SAY[o.tone] || [], from = o.from || map[0] || 'person', vd = o.verdict || map[1];
+    var tone = SAY[from] || SAY.person, lines = wrap(o.text || '', o.max || 170), lh = 14;
+    var w = n(Math.max.apply(null, lines.map(width)) + 26), h = n(lines.length * lh + 13), x0 = n(o.x - w / 2), y0 = n(o.y - h / 2), r = 10;
     var tail = o.tail || 'bl', tl = '';
     if (tail !== 'none') {
       var left = tail[1] === 'l', bottom = tail[0] === 'b', bx = left ? x0 + 16 : x0 + w - 16, by = bottom ? y0 + h : y0, dy = bottom ? 9 : -9, sx = left ? -7 : 7;
       tl = 'M' + P([bx - 6, by - (bottom ? 1 : -1)]) + ' L' + P([bx + sx, by + dy]) + ' L' + P([bx + 6, by - (bottom ? 1 : -1)]);
     }
     var box = 'M' + P([x0 + r, y0]) + ' H' + n(x0 + w - r) + ' Q' + P([x0 + w, y0]) + ' ' + P([x0 + w, y0 + r]) + ' V' + n(y0 + h - r) + ' Q' + P([x0 + w, y0 + h]) + ' ' + P([x0 + w - r, y0 + h]) + ' H' + n(x0 + r) + ' Q' + P([x0, y0 + h]) + ' ' + P([x0, y0 + h - r]) + ' V' + n(y0 + r) + ' Q' + P([x0, y0]) + ' ' + P([x0 + r, y0]) + ' Z';
-    var s = '<g transform="translate(0 2)"><path d="' + box + '" fill="' + INK + '"/>' + (tl ? '<path d="' + tl + ' Z" fill="' + INK + '"/>' : '') + '</g>' +
-      '<path d="' + box + '" fill="' + tone.fill + '" stroke="' + INK + '" stroke-width="1.3"/>';
-    if (tl) s += '<path d="' + tl + '" fill="' + tone.fill + '" stroke="' + INK + '" stroke-width="1.3" stroke-linejoin="round"/><path d="M' + P([(tail[1] === 'l' ? x0 + 16 : x0 + w - 16) - 5, tail[0] === 'b' ? y0 + h - 0.6 : y0 + 0.6]) + ' h10" stroke="' + tone.fill + '" stroke-width="2.4"/>';
-    lines.forEach(function (ln, i) { s += '<text x="' + n(o.x) + '" y="' + n(y0 + 10.5 + lh * i + 7) + '" class="ido-t-say" text-anchor="middle" font-size="11" font-weight="600" fill="' + tone.text + '">' + esc(ln) + '</text>'; });
-    if (o.who) s += '<text x="' + n(x0 + 4) + '" y="' + n(y0 - 5) + '" class="ido-t-who" font-size="9" font-weight="700" fill="#6f6658">' + esc(o.who) + '</text>';
-    return '<g class="ido-say' + (o.enter ? ' ido-enter' : '') + '">' + s + '</g>';
+    // a hard sticker shadow down and to the right, the bubble, its tail, then a soft highlight along the top edge
+    var s = '<g transform="translate(1.5 2.5)"><path d="' + box + '" fill="' + INK + '"/>' + (tl ? '<path d="' + tl + ' Z" fill="' + INK + '"/>' : '') + '</g>' +
+      '<path d="' + box + '" fill="' + tone.fill + '" stroke="' + INK + '" stroke-width="1.4"/>';
+    if (tl) s += '<path d="' + tl + '" fill="' + tone.fill + '" stroke="' + INK + '" stroke-width="1.4" stroke-linejoin="round"/><path d="M' + P([(tail[1] === 'l' ? x0 + 16 : x0 + w - 16) - 5, tail[0] === 'b' ? y0 + h - 0.7 : y0 + 0.7]) + ' h10" stroke="' + tone.fill + '" stroke-width="2.5"/>';
+    if (from !== 'none') s += '<path d="M' + P([x0 + r + 2, y0 + 2.4]) + ' H' + n(x0 + w - r - 2) + '" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round"/>';
+    lines.forEach(function (ln, i) { s += '<text x="' + n(o.x) + '" y="' + n(y0 + 10.5 + lh * i + 7.4) + '" class="ido-t-say" text-anchor="middle" font-size="' + SAY_FS + '" font-weight="600" fill="' + tone.text + '">' + esc(ln) + '</text>'; });
+    if (from !== 'none' && o.avatar !== false) s += avatar(from, x0 + 1, y0 + 1);
+    if (vd === 'right' || vd === 'wrong') s += verdict(vd, x0 + w - 1, y0 + 1);
+    if (o.who) s += '<text x="' + n(x0 + 12) + '" y="' + n(y0 - 5) + '" class="ido-t-who" font-size="9" font-weight="700" fill="#6f6658">' + esc(o.who) + '</text>';
+    return '<g class="ido-say ido-say--' + from + (o.enter ? ' ido-enter' : '') + '">' + s + '</g>';
   }
 
   /* ---------- Outlines and catalog ---------- */
@@ -306,7 +330,7 @@
     { name: 'VectorDB', geo: 'vdb', what: 'a vector store; points close together mean close topics' },
     { name: 'Globe', geo: 'globe', what: 'the public web, training data' },
     { name: 'Hourglass', geo: 'hourglass', what: 'something slow: training, a batch job, a wait' },
-    { name: 'Say', geo: null, what: 'a chat message: anything a person or a bot says' },
+    { name: 'Say', geo: null, what: 'a chat message: anything a person or a bot says (bright, with an avatar; from person | bot, verdict right | wrong)' },
     { name: 'Device', geo: 'device', what: 'a laptop on a desk (core)' },
     { name: 'Server', geo: 'server', what: 'a rack of machines (core)' },
     { name: 'Cylinder', geo: 'dot', what: 'a plain database or cache (core)' }
