@@ -17,7 +17,7 @@ Order of rules when they clash: project rules (brief/BRIEF_v2.md) first, then ST
 
 ## The sample: w01d4
 
-Open it: `python3 -m http.server 8765 --directory redo/sample/w01d4`, then http://localhost:8765.
+Open it: `python3 redo/pipeline/serve.py redo/sample/w01d4 8765`, then http://localhost:8765. (This server answers byte ranges, so videos can seek; `python -m http.server` cannot.)
 
 - Lesson text: `redo/content/w01d4.json`. 4 sections in STE with a Venkat arc (a bot says "$35", the rule says $25, we fix it, then break it). STE checker 0 issues, `validate_v2` clean.
 - Podcast script: `redo/content/w01d4.narration.json`. 6 chapters, 1219 words, 7:50 in Algieba.
@@ -67,6 +67,6 @@ The 20 old animations fold into the stage, which already steps through each less
 
 - **Repo size.** The git pack is already 5.0 GiB. GitHub refuses a push over 2 GB and any file over 100 MB, and flags repos past about 5 GB. A commit per lesson keeps pushes small, but the total still grows. Moving media to R2 or Git LFS would fix this. Your call; the plan keeps git, as you asked.
 - **Cloudflare asset limit.** Each served file must be under 25 MiB. A 3:30 House 3D video is 12 MB, so keep videos under about 6 minutes, or raise CRF for long ones.
-- **LaTeX.** BasicTeX lacks `standalone`, `preview` and `dvisvgm`, so the Manim twin uses Pango text (Palatino). For real LaTeX math: `sudo tlmgr install standalone preview dvisvgm`.
+- **LaTeX.** Done: `standalone`, `preview` and `dvisvgm` are installed, and the Manim twin uses LaTeX (Computer Modern). Its `tex()` helper escapes `$` and maps `<b>`, `<i>` and arrows, so scripts stay plain text.
 - **Voice clone terms.** Not verified: whether Google's terms allow commercial use of a clone of Gemini output. Check before public or paid use.
 - **Old voices.** `us-f` and `in-m` go away; Algieba and Despina replace them.

@@ -9,11 +9,23 @@ SC = {s["id"]: s for s in TL["scenes"]}
 BG, INK, DIM = "#0f1013", "#ece6da", "#6b6f7a"
 BLUE, GREEN, RED, GOLD, VIOLET = "#58c4dd", "#83c167", "#fc6255", "#f0c674", "#b294f0"
 config.background_color = BG
-FONT = "Palatino"  # LaTeX (standalone, preview, dvisvgm) is not installed here; Pango serif stands in
+
+# Scripts write plain text with a little markup; tex() turns it into LaTeX, so "$25" stays a price, not math.
+TEX_ESC = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
+           "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
+TEX_SUB = [("<b>", r"\textbf{"), ("</b>", "}"), ("<i>", r"\emph{"), ("</i>", "}"), ('<span size="smaller">', r"{\small "), ("</span>", "}"),
+           ("“", "``"), ("”", "''"), ("→", r"$\rightarrow$"), ("←", r"$\leftarrow$"), ("⇒", r"$\Rightarrow$"), ("    ", r"\quad ")]
+
+
+def tex(s):
+    s = "".join(TEX_ESC.get(c, c) for c in s)
+    for a, b in TEX_SUB:
+        s = s.replace(a, b)
+    return s
 
 
 def T(s, size=36, color=INK):
-    return MarkupText(s, font=FONT, font_size=size * 0.9, color=color)
+    return Tex(tex(s), font_size=size, color=color)
 
 
 def node(label, color, w=2.3, h=0.9):
@@ -55,7 +67,7 @@ class WhyRag(Scene):
         s = "ask"; self.title(1, "The question")
         cust, bot, doc = node("Customer", BLUE), node("Support bot", GOLD), node("Fee schedule", GREEN)
         VGroup(cust, bot, doc).arrange(RIGHT, buff=1.6).shift(DOWN * 0.4)
-        doc.set_opacity(0.25)
+        doc_on = doc.copy(); doc.set_opacity(0.25)  # fade in to its normal look later, not to a solid fill
         self.go(s, 0, FadeIn(cust, shift=UP * 0.2), FadeIn(bot, shift=UP * 0.2), FadeIn(doc))
         q = T("“What is the late fee?”", 34).next_to(cust, UP, buff=0.5)
         a1 = arrow(cust, bot); dot = Dot(color=GOLD).move_to(a1.get_start())
@@ -65,7 +77,7 @@ class WhyRag(Scene):
         ans = T("“Usually $35.”", 38, RED).next_to(bot, DOWN, buff=0.5)
         self.go(s, 2, Write(ans))
         rule = T("Late fee: $25", 34, GREEN).next_to(doc, UP, buff=0.5)
-        self.go(s, 3, doc.animate.set_opacity(1), Write(rule))
+        self.go(s, 3, Transform(doc, doc_on), Write(rule))
         qm = T(r"Where did 35 come from?", 44).to_edge(UP, buff=1.2)
         self.go(s, 4, Write(qm), Indicate(ans, color=RED))
         self.close(s)
@@ -116,7 +128,7 @@ class WhyRag(Scene):
         s = "exam"; self.title(4, "An open-book exam")
         shelf = VGroup(*[Rectangle(width=0.28, height=1.1 + 0.15 * (i % 3), fill_color=c, fill_opacity=0.8, stroke_width=0) for i, c in enumerate([GREEN, BLUE, GOLD, VIOLET, GREEN, RED])]).arrange(RIGHT, buff=0.06, aligned_edge=DOWN)
         lib = VGroup(Circle(0.32, color=GREEN, fill_opacity=0.3), RoundedRectangle(corner_radius=0.2, width=0.9, height=0.8, color=GREEN, fill_opacity=0.15)).arrange(DOWN, buff=0.08)
-        stu = VGroup(Circle(0.32, color=BLUE, fill_opacity=0.3), Rectangle(width=1.8, height=0.18, color=INK, fill_opacity=0.6)).arrange(DOWN, buff=0.3)
+        stu = VGroup(Circle(0.32, color=BLUE, fill_opacity=0.3), Rectangle(width=1.8, height=0.18, color=INK, fill_opacity=0.6)).arrange(DOWN, buff=0.85)  # room for the pages on the desk
         row = VGroup(shelf, lib, stu).arrange(RIGHT, buff=2.4).shift(UP * 0.9)
         names = VGroup(T("handbook", 28).next_to(shelf, DOWN), T("librarian", 28).next_to(lib, DOWN), T("student", 28).next_to(stu, DOWN))
         self.go(s, 0, FadeIn(row), FadeIn(names))
@@ -127,7 +139,11 @@ class WhyRag(Scene):
         self.play(pages.animate.next_to(stu[1], UP, buff=0.05), run_time=1.0)
         self.go(s, 3, Indicate(stu, color=GREEN))
         rows = [(r"student", r"the model"), (r"handbook", r"your documents"), (r"librarian", r"the search step in your code"), (r"pages on the desk", r"chunks of text in the prompt")]
-        table = VGroup(*[VGroup(T(a, 32, GOLD), T("→", 32, DIM), T(b, 32)).arrange(RIGHT, buff=0.35) for a, b in rows]).arrange(DOWN, aligned_edge=LEFT, buff=0.28).to_edge(DOWN, buff=0.45)
+        table = VGroup(*[VGroup(T(a, 32, GOLD), T("→", 32, DIM), T(b, 32)) for a, b in rows])
+        w = max(r[0].width for r in table)
+        for r in table:  # arrows in one column
+            r[1].next_to(r[0], RIGHT, buff=0.35 + w - r[0].width); r[2].next_to(r[1], RIGHT, buff=0.35)
+        table.arrange(DOWN, aligned_edge=LEFT, buff=0.28).to_edge(DOWN, buff=0.45)
         self.go(s, 4, Indicate(lib, color=GREEN))
         for k in range(4):
             self.go(s, 5 + k, FadeIn(table[k], shift=RIGHT * 0.2), rt=0.6)
