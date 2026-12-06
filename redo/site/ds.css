@@ -9,6 +9,11 @@
 /* Dark theme: links lie on the dark floor, so they and their arrowheads take a light ink. Objects keep their light art and dark outlines. */
 [data-theme="dark"] .ido-stage-svg .ido-link[stroke="#211e1b"] { stroke: #e6dccb; }
 [data-theme="dark"] .ido-stage-svg #ido-arrow path { fill: #e6dccb; stroke: #e6dccb; }
+/* Weights follow the face. Comfortaa, the house face, is thin, so it keeps the original weights (the var fallbacks and the
+   SVG attributes). Any other face, named on <html> as data-tfont / data-dfont, takes the lighter set below. */
+html[data-tfont]:not([data-tfont="Comfortaa"]) { --w-head: 500; --w-label: 500; --w-callout: 600; }
+html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-obj, html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-count { font-weight: 600; }
+html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-pill, html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-say, html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-who { font-weight: 500; }
 /* new bubbles, notes and objects pop in on the beat that names them */
 .ido-enter { animation: ido-pop .5s cubic-bezier(.2, 1.35, .4, 1) both; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes ido-pop { from { opacity: 0; transform: translateY(8px) scale(.8); } }
@@ -20,8 +25,8 @@
 .ido-stage__top, .ido-stage__hud, .ido-stage__foot { position: relative; z-index: 2; }
 .ido-stage__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 12px 14px 0 18px; }
 .ido-stage__title { display: grid; gap: 3px; min-width: 0; }
-.ido-stage__no { font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.ido-stage__name { font-size: 17px; font-weight: 500; line-height: 1.25; letter-spacing: -.1px; }
+.ido-stage__no { font-size: 10.5px; font-weight: var(--w-head, 600); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ido-stage__name { font-size: 17px; font-weight: var(--w-head, 600); line-height: 1.25; letter-spacing: -.1px; }
 .ido-stage__ctl { display: flex; gap: 5px; flex: none; }
 .ido-ctl { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 1.2px solid var(--ink-2); border-radius: 7px; background: var(--next-tile); color: var(--ink); box-shadow: var(--shadow-ghost); cursor: pointer; }
 .ido-ctl svg { width: 14px; height: 14px; display: block; }
@@ -82,7 +87,7 @@
 
 .ido-callout { display: flex; gap: 11px; padding: 11px 12px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-callout); }
 .ido-callout__icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 1.2px solid var(--ink-2); border-radius: var(--radius-btn); background: var(--next-tile); font-size: 12px; }
-.ido-callout__title { margin-bottom: 3px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.ido-callout__title { margin-bottom: 3px; font-size: 10px; font-weight: var(--w-callout, 700); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .ido-callout p { margin: 0; font-size: 12.8px; line-height: 1.6; color: var(--ink-2); }
 .ido-callout--warn { background: var(--problem-tile); border-color: var(--problem-line); }
 .ido-callout--warn .ido-callout__icon { background: var(--problem-icon); color: var(--problem-ink); }
@@ -114,18 +119,18 @@
 .ido-toc a { display: flex; gap: 8px; padding: 5px 8px 5px 10px; margin-left: -1.5px; border-left: 2.5px solid transparent; border-radius: 0 6px 6px 0; font-size: 12px; line-height: 1.38; color: var(--ink-2); text-decoration: none; }
 .ido-toc a:hover { color: var(--ink); background: var(--card-2); }
 .ido-toc .tn { flex: none; min-width: 13px; color: var(--muted-2); font-variant-numeric: tabular-nums; }
-.ido-toc a.is-now { border-left-color: var(--ink); color: var(--ink); font-weight: 500; background: var(--next-tile); }
+.ido-toc a.is-now { border-left-color: var(--ink); color: var(--ink); font-weight: var(--w-head, 600); background: var(--next-tile); }
 .ido-toc a.is-now .tn { color: var(--ink); }
 
 .ido-code { padding: 0 4px; border: 1px solid var(--line); border-radius: var(--radius-code); background: var(--code-bg); font-size: 11.8px; color: var(--ink-2); }
 .ido-kbd { padding: 0 5px; border: 1px solid #c5bcb0; border-radius: var(--radius-kbd); background: var(--card); font-size: 11px; font-weight: 600; color: var(--muted); }
-.ido-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.ido-eyebrow { font-size: 11px; font-weight: var(--w-head, 600); letter-spacing: 0.06em; text-transform: uppercase; }
 @media (prefers-reduced-motion: reduce) { .ido-enter, .ido-chip.is-changed { animation: none; } .ido-dots button { transition: none; } }
 
 /* Playlist: folding weeks with counts and total time, lessons on a dashed line, a row per video, the course total at the foot */
 .ido-pl { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card-2); overflow: hidden; }
 .ido-pl__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--line); }
-.ido-pl__head b { font-size: 13px; font-weight: 500; }
+.ido-pl__head b { font-size: 13px; font-weight: var(--w-head, 600); }
 .ido-pl__tools { display: flex; gap: 6px; }
 .ido-pl__tools button { font: inherit; font-size: 10.5px; font-weight: 500; padding: 4px 8px; border-radius: 7px; border: 1.2px solid var(--line-strong); background: var(--card); color: var(--ink); cursor: pointer; }
 .ido-pl__tools button:hover { background: var(--next-tile); }
@@ -138,13 +143,13 @@
 .ido-pl__week > summary::before { content: ""; grid-row: 1 / span 2; align-self: center; justify-self: center; width: 6px; height: 6px; border-right: 1.8px solid var(--ink-2); border-bottom: 1.8px solid var(--ink-2); transform: rotate(-45deg); transition: transform .15s; }
 .ido-pl__week[open] > summary::before { transform: rotate(45deg); }
 .ido-pl__week > summary:hover { background: var(--card); }
-.ido-pl__name { font-size: 13px; font-weight: 500; line-height: 1.3; color: var(--ink); }
-.ido-pl__name small { margin-right: 7px; font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ido-pl__name { font-size: 13px; font-weight: var(--w-head, 600); line-height: 1.3; color: var(--ink); }
+.ido-pl__name small { margin-right: 7px; font-size: 10.5px; font-weight: var(--w-label, 650); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .ido-pl__week.has-now .ido-pl__name small { color: var(--ink); }
 .ido-pl__sum { grid-column: 2; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* A lesson inside a week, its videos hung off a dashed line */
 .ido-pl__lesson { margin: 2px 0 8px 15px; padding-left: 10px; border-left: 1.4px dashed var(--line-strong); }
-.ido-pl__lhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 6px 8px 3px; font-size: 11.5px; font-weight: 500; color: var(--ink-2); }
+.ido-pl__lhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 6px 8px 3px; font-size: 11.5px; font-weight: var(--w-head, 600); color: var(--ink-2); }
 .ido-pl__lhead small { flex: none; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ido-pl__item { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 6px 8px; border: 1.2px solid transparent; border-radius: 8px; background: none; text-align: left; font: inherit; font-size: 12.5px; line-height: 1.35; color: var(--ink); cursor: pointer; }
 .ido-pl__ic { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 1.3px solid var(--line-strong); color: var(--muted); font-style: normal; }
@@ -152,7 +157,7 @@
 .ido-pl__len { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ido-pl__item:hover { background: var(--card); }
 .ido-pl__item:hover .ido-pl__ic { color: var(--ink); border-color: var(--ink-2); }
-.ido-pl__item.is-now { background: var(--green-tile); border-color: var(--green-tile-line); font-weight: 500; }
+.ido-pl__item.is-now { background: var(--green-tile); border-color: var(--green-tile-line); font-weight: var(--w-head, 600); }
 .ido-pl__item.is-now .ido-pl__ic { background: var(--green-3); border-color: var(--ink-2); color: #fff; }
 .ido-pl__item.is-now .ido-pl__len { color: var(--ink-2); }
 .ido-pl__item:disabled { color: var(--muted-2); cursor: default; }
@@ -162,6 +167,6 @@
 /* The whole course at the foot */
 .ido-pl__total { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--line); background: var(--card); }
 .ido-pl__total > div { display: grid; gap: 2px; }
-.ido-pl__label { font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ido-pl__label { font-size: 10.5px; font-weight: var(--w-label, 650); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .ido-pl__total small { font-size: 12px; color: var(--ink-2); }
-.ido-pl__total b { font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ido-pl__total b { font-size: 17px; font-weight: var(--w-label, 650); font-variant-numeric: tabular-nums; white-space: nowrap; }

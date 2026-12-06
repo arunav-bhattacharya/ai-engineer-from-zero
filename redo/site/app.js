@@ -195,7 +195,7 @@
     });
   }
   var mctx = document.createElement('canvas').getContext('2d');
-  D.measure = function (t) { mctx.font = '500 10.5px ' + stack(fs.diagram); return mctx.measureText(t).width; };
+  D.measure = function (t) { mctx.font = (fs.diagram === 'Comfortaa' ? '700' : '500') + ' 10.5px ' + stack(fs.diagram); return mctx.measureText(t).width; };
   function fontUI() {
     $('fontTabs').innerHTML = CATS.map(function (c) { return '<button class="ftab" role="tab" aria-selected="' + (c === fs.cat) + '" data-cat="' + c + '">' + c + '</button>'; }).join('');
     $('fontList').innerHTML = FONTS.filter(function (f) { return fs.cat === 'All' || f[1] === fs.cat; }).map(function (f) {
@@ -204,7 +204,7 @@
     $('fontNow').textContent = 'Diagram: ' + fs.diagram + '  ·  Text: ' + fs.text;
     [].forEach.call($('fontTarget').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.target === fs.target)); });
   }
-  function setFontVars() { var r = document.documentElement.style; r.setProperty('--diagram-font', stack(fs.diagram)); r.setProperty('--text-font', stack(fs.text)); }
+  function setFontVars() { var h = document.documentElement, r = h.style; r.setProperty('--diagram-font', stack(fs.diagram)); r.setProperty('--text-font', stack(fs.text)); h.setAttribute('data-dfont', fs.diagram); h.setAttribute('data-tfont', fs.text); }
   function applyFont() { setFontVars(); store.set('afz-font2', { diagram: fs.diagram, text: fs.text }); fontUI(); redraw(); }
   function pick(name) { var t = fs.target; fs[t] = name; applyFont(); loadFont(name).then(function () { if (fs[t] === name) redraw(); }); }
   $('fontTabs').onclick = function (e) { var b = e.target.closest('[data-cat]'); if (b) { fs.cat = b.dataset.cat; fontUI(); } };

@@ -112,7 +112,7 @@
     var iy = o.y - 13 - (lines.length ? 0 : -6);
     if (o.icon !== false) s += icon(o.icon || 'file', o.x - 12, iy, 24, '#1d1b19', 1.9);
     lines.forEach(function (ln, i) {
-      s += '<text x="' + n(o.x) + '" y="' + n(o.y + 26.1 + i * 15.5) + '" text-anchor="middle" font-size="13" font-weight="600" fill="' + INK + '">' + esc(ln) + '</text>';
+      s += '<text x="' + n(o.x) + '" y="' + n(o.y + 26.1 + i * 15.5) + '" class="ido-t-obj" text-anchor="middle" font-size="13" font-weight="800" fill="' + INK + '">' + esc(ln) + '</text>';
     });
     return '<g class="ido-ent ido-block">' + s + '</g>';
   }
@@ -183,7 +183,7 @@
     var s = '<rect x="' + x0 + '" y="' + n(y0 + 2) + '" width="' + w + '" height="' + h + '" rx="10.5" fill="#1c1a17"/>' +
       '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" rx="10.5" fill="' + tone.fill + '" stroke="' + INK + '" stroke-width="1.3"/>';
     if (o.icon) s += icon(o.icon, x0 + 9, y0 + 4.5, 12, tone.text, 2.2);
-    s += '<text x="' + n(x0 + 9 + iw + tw / 2) + '" y="' + n(y0 + 14.3) + '" text-anchor="middle" font-size="10.5" font-weight="500" fill="' + tone.text + '">' + esc(txt) + '</text>';
+    s += '<text x="' + n(x0 + 9 + iw + tw / 2) + '" y="' + n(y0 + 14.3) + '" class="ido-t-pill" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + tone.text + '">' + esc(txt) + '</text>';
     return '<g class="ido-pill">' + s + '</g>';
   }
 
