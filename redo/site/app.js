@@ -407,19 +407,19 @@
       w.items.push(it); l.items.push(it);
     });
     $('thList').innerHTML = weeks.map(function (w) {
-      return '<details class="pl-week" data-week="' + w.week + '"><summary><span class="pl-week__name"><small>Week ' + w.week + '</small>' + esc(w.title) + '</span>' +
-        '<span class="pl-week__sum">' + tallyLine(tally(w.items)) + '</span></summary>' +
+      return '<details class="ido-pl__week" data-week="' + w.week + '"><summary><span class="ido-pl__name"><small>Week ' + w.week + '</small>' + esc(w.title) + '</span>' +
+        '<span class="ido-pl__sum">' + tallyLine(tally(w.items)) + '</span></summary>' +
         w.lessons.map(function (l) {
           var c = tally(l.items);
-          return '<div class="pl-lesson"><div class="pl-lesson__head"><span>' + esc(l.title) + '</span>' + (c.r ? '<small>' + span(c.t) + '</small>' : '') + '</div>' +
+          return '<div class="ido-pl__lesson"><div class="ido-pl__lhead"><span>' + esc(l.title) + '</span>' + (c.r ? '<small>' + span(c.t) + '</small>' : '') + '</div>' +
             l.items.map(function (it) {
-              return '<button class="pl-item" data-i="' + it.i + '"' + (it.has ? '' : ' disabled title="Not made yet"') + '><i class="pl-ic">' + PL_IC + '</i>' +
-                '<span class="pl-item__t">' + esc(it.title) + '</span><small class="pl-item__len">' + (it.has ? (it.sec ? mss(it.sec) : '') : 'soon') + '</small></button>';
+              return '<button class="ido-pl__item" data-i="' + it.i + '"' + (it.has ? '' : ' disabled title="Not made yet"') + '><i class="ido-pl__ic">' + PL_IC + '</i>' +
+                '<span class="ido-pl__t">' + esc(it.title) + '</span><small class="ido-pl__len">' + (it.has ? (it.sec ? mss(it.sec) : '') : 'soon') + '</small></button>';
             }).join('') + '</div>';
         }).join('') + '</details>';
     }).join('');
     var all = tally(PL);
-    $('thTotal').innerHTML = '<div><span class="pl-total__label">All videos</span><small>' + tallyCount(all) + ' · ' + weeks.length + ' weeks</small></div><b>' + span(all.t) + '</b>';
+    $('thTotal').innerHTML = '<div><span class="ido-pl__label">All videos</span><small>' + tallyCount(all) + ' · ' + weeks.length + ' weeks</small></div><b>' + span(all.t) + '</b>';
     plBuilt = true;
   }
   function plMark() {
