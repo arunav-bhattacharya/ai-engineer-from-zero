@@ -13,6 +13,9 @@ Sources (written by hand, per the isometric-lesson-diagrams skill):
   redo/videos/SLUG.manim.py         the Manim twin, one Scene class
 Stages:
   check    the sources exist and parse; prints what is missing
+  preview  build the page with no media yet (redo/sample/LID/index.html), to check text and the stage before TTS
+  stage    stills of the stage at the last beat of every step, light and dark, into .work/LID/stage/ (after preview or build)
+  estills  House 3D stills on an estimated timeline, into .work/LID/est-stills/SLUG/ (before TTS)
   jobs     .work/LID/jobs.json: one TTS job per sentence of the tour (T_), the videos (V_) and the Listen track (P_)
   tts      clips in .work/LID/clips/VOICE/ for each voice (voice venv, MLX); finished clips are skipped
   audio    tour MP3s, video voice MP3s, timelines and the Listen MP3 into redo/sample/LID; media JSON next to them
@@ -21,12 +24,17 @@ Stages:
   build    the page: redo/sample/LID/index.html
   publish  copy redo/sample/LID to web/redo/LID (what the worker serves)
   all      jobs tts audio render build
-Tools live in .tools/ (mvenv: manim, pygments; node_modules: puppeteer-core); the voice venv is ~/voice-samples/.venv."""
+Tools live in .tools/ (mvenv: manim, pygments; node_modules: puppeteer-core); the voice venv is ~/voice-samples/.venv.
+In a git worktree without .tools/, the main checkout's .tools/ is used.
+tts and render take a machine-wide lock (~/.cache/afz-redo/machine.lock), so parallel sessions queue for the GPU and CPU."""
 import json, os, pathlib, re, shutil, subprocess, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 TOOLS = REPO / ".tools"
+if not TOOLS.exists():  # a worktree: use the main checkout's tools (both are ignored by git)
+    _common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=REPO, capture_output=True, text=True).stdout.strip()
+    TOOLS = pathlib.Path(_common).parent / ".tools"
 MPY = str(TOOLS / "mvenv/bin/python")
 VPY = os.path.expanduser("~/voice-samples/.venv/bin/python")
 PPTR = str(TOOLS / "node_modules/puppeteer-core")
@@ -43,6 +51,20 @@ SRC = {"lesson": C / f"{LID}.json", "tour": C / f"{LID}.tour.json", "narration":
 WORK = REPO / ".work" / LID
 OUT = REPO / "redo/sample" / LID
 CLIPS = WORK / "clips"
+
+
+def machine_lock():
+    """One TTS or render at a time on this Mac, across sessions and worktrees."""
+    import fcntl, time
+    d = pathlib.Path.home() / ".cache/afz-redo"; d.mkdir(parents=True, exist_ok=True)
+    f = open(d / "machine.lock", "w")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("  waiting for the machine lock (another lesson is voicing or rendering)", flush=True); t = time.time()
+        fcntl.flock(f, fcntl.LOCK_EX); print(f"  got the lock after {time.time() - t:.0f} s", flush=True)
+    f.write(f"{LID} {os.getpid()}\n"); f.flush()
+    return f
 
 
 def videos():
@@ -70,7 +92,9 @@ def check():
         if not p.exists(): print(f"  MISSING {k}: {p.relative_to(REPO)}"); ok = False
         elif p.suffix == ".json": json.load(open(p))
     vs = videos()
-    if not vs: print("  MISSING video scripts: redo/content/videos/" + LID + "-*.json"); ok = False
+    planned = json.load(open(REPO / "web/data/course-full.json"))["lessons"][LID].get("videos", [])
+    if planned: print("  first video (phase 1): " + planned[0]["slug"] + ": " + planned[0]["title"])
+    if not vs and planned: print("  MISSING video script: redo/content/videos/" + planned[0]["slug"] + ".json"); ok = False
     for v in vs:
         slug = v.stem
         for ext in (".iso.js", ".manim.py"):
@@ -93,6 +117,7 @@ def jobs():
 
 
 def tts():
+    lk = machine_lock()
     for v in VOICES:
         run([VPY, HERE / "tts_run.py", WORK / "jobs.json", v, CLIPS / v])
 
@@ -118,6 +143,7 @@ def stills():
 
 
 def render():
+    lk = machine_lock()
     env = dict(os.environ, PPTR=PPTR)
     for v in videos():
         slug = v.stem; tl = OUT / f"video/{slug}.timeline.json"
@@ -139,12 +165,42 @@ def build():
     run([MPY, HERE / "build_page.py", SRC["lesson"], old_meta(), OUT / "media.json", OUT, f"--tour={OUT / 'tour/media.json'}"])
 
 
+def preview():
+    stub = WORK / "media.stub.json"; WORK.mkdir(parents=True, exist_ok=True); stub.write_text("{}")
+    run([MPY, HERE / "build_page.py", SRC["lesson"], old_meta(), stub, OUT])
+
+
+def stage():
+    steps = json.load(open(SRC["tour"]))["steps"]
+    sb = ",".join(f"{i}:{max(0, len(st['beats']) - 1)}" for i, st in enumerate(steps))
+    d = WORK / "stage"; d.mkdir(parents=True, exist_ok=True)
+    for theme in ("light", "dark"):
+        run(["node", HERE / "stage_stills.js", OUT / "index.html", d, theme, sb], env=dict(os.environ, PPTR=PPTR))
+
+
+def estills():
+    """A timeline guessed from the script (2.6 words a second plus the pacing pauses), for stills before any voice exists."""
+    env = dict(os.environ, PPTR=PPTR)
+    for v in videos():
+        V = json.load(open(v)); t = 0.0; sc = []
+        for scn in V["scenes"]:
+            st = t; t += 0.8; L = []
+            for ln in scn["lines"]:
+                txt = ln if isinstance(ln, str) else ln.get("text", "")
+                d = len(txt.split()) / 2.6; L.append({"start": round(t, 2), "end": round(t + d, 2), "text": txt}); t += d + 0.95
+            t += 1.2; sc.append({"id": scn["id"], "beat": scn.get("beat", ""), "start": round(st, 2), "end": round(t, 2), "lines": L})
+        tl = WORK / f"{v.stem}.est.timeline.json"
+        json.dump({"slug": V["slug"], "title": V["title"], "duration": round(t, 2), "scenes": sc}, open(tl, "w"), indent=1)
+        run(["node", HERE / "render_iso.js", REPO / f"redo/videos/{v.stem}.iso.js", tl, WORK / "est.mp4", f"--stills={WORK / 'est-stills' / v.stem}"], env=env)
+
+
 def publish():
     dst = REPO / "web/redo" / LID; dst.mkdir(parents=True, exist_ok=True)
     run(["rsync", "-a", "--delete", f"{OUT}/", f"{dst}/"])
 
 
-STEPS = {"check": check, "jobs": jobs, "tts": tts, "audio": audio, "stills": stills, "render": render, "build": build, "publish": publish}
+STEPS = {"check": check, "preview": preview, "stage": stage, "estills": estills, "jobs": jobs, "tts": tts, "audio": audio,
+         "stills": stills, "render": render, "build": build, "publish": publish}
 for s in (["jobs", "tts", "audio", "render", "build"] if STAGES == ["all"] else STAGES):
     print(f"[{LID}] {s}", flush=True)
     STEPS[s]()

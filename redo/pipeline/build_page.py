@@ -179,7 +179,7 @@ NEWT = {v["slug"]: v["title"] for v in videos}
 def secs(mss):  # "3:30" -> 210
     m, s = str(mss).split(":"); return int(m) * 60 + int(s)
 def vlen_of(slug, base):  # a made video's length, from this page or from the other lesson's media file
-    if base == "": return secs(MEDIA["vlen"][slug]) if slug in MEDIA["vlen"] else None
+    if base == "": return secs(MEDIA["vlen"][slug]) if slug in MEDIA.get("vlen", {}) else None
     f = OUT / base / "video" / f"{slug}.media.json"
     return secs(json.load(open(f))["vlen"]) if f.exists() else None
 pl = []

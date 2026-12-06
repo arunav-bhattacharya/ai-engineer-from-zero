@@ -1,0 +1,75 @@
+# Redo rollout: one week per session
+
+This file is the brief for each session that redoes one week of lessons. Read all of it before you start.
+
+## The request
+
+The owner asked for every page, paragraph and line of the site to be redone:
+
+- the words in the venkat-voice style (written text) and the venkat-style-video style (video and audio narration),
+- every word in ASD-STE100 Simplified Technical English,
+- every diagram and video in the isometric-lesson-diagrams design system,
+- audio in the cloned voices from the my-clone-voices skill.
+
+Use those four skills. The isometric-lesson-diagrams skill (`~/.claude/skills/isometric-lesson-diagrams/SKILL.md`) is the master recipe: it has the page layout, the geometry rules, the object library, the writing rules, the Listen and video script shapes, the voicing pipeline and the video rules.
+
+Two lessons are done and are the models to copy: **w01d5** (the newest, follow it first) and w01d4. Read all seven w01d5 sources before you write anything.
+
+## Scope of this phase
+
+For each lesson in your week, make:
+
+1. the lesson text (`redo/content/LID.json`),
+2. the guided tour (`redo/content/LID.tour.json`) and its stage scenes (`redo/site/scenes/LID.js`),
+3. the Listen track (`redo/content/LID.narration.json`),
+4. the **first** video only, in both styles: the script (`redo/content/videos/SLUG.json`), House 3D (`redo/videos/SLUG.iso.js`) and Manim (`redo/videos/SLUG.manim.py`). `lesson.py LID check` prints the slug and title of the first video. A lesson with no planned video gets no video.
+
+Male voice (algieba) only. The Female voice and the other videos come later. Do not ask about this.
+
+## Where the facts come from
+
+The old lesson is `web/data/course-full.json` → `lessons[LID]`: its sections, terms, worked example, code, sources, numbers and video titles. Keep every fact, number, source and code listing. Re-voice the words; do not add new facts. Copy code blocks unchanged. The new JSON follows the w01d5 shape (`id, title, minutes, goal, guess, terms, sections[{h, body, refs, try}], analogy, diagram, diagram_caption, worked, code, kotlin, mistake, tie_in, task, explain_back, recap, check, deeper, sources, before, iso{intro, learn, steps}`).
+
+## Rules (when two rules conflict: project rules, then STE, then Venkat)
+
+- No em or en dashes anywhere. No contractions anywhere, narration included.
+- STE: sentences of 25 words or fewer (20 in a procedure), active voice, no would/could/might/should, no perfect or continuous tenses, few -ing words.
+- A list for 3 or more items. Inline links for named sources. At most 2 bold spans per lesson, and only for rules. A try box in every section. No "not X, but Y" framing. Refer to other lessons by lesson id (for example w01d4).
+- Never name a real bank or employer: use made-up companies and data.
+- Readers never see the clone names (Algieba, Despina). Say Male voice or Female voice.
+- Spoken text (tour `say`, narration, video lines): numbers in words, IDs spelled out ("P one zero zero three"), no code, paths, URLs or symbols.
+
+## The steps for one lesson
+
+Run everything from the repo root with the voice venv: `PY=~/voice-samples/.venv/bin/python`.
+
+1. Write the seven sources (six if the lesson has no video).
+2. `python3 redo/pipeline/lint.py LID` must print 0 errors. Read the notes too.
+3. `$PY redo/pipeline/lesson.py LID check preview stage estills`. Look at every PNG in `.work/LID/stage/` (light and dark) and `.work/LID/est-stills/SLUG/`. Fix overlaps, clipped pills, links off the axes, hidden arrowheads. Repeat until clean.
+4. Test Manim at low quality before the voice run:
+   `TIMELINE=$PWD/.work/LID/SLUG.est.timeline.json .tools/mvenv/bin/python -m manim -ql --media_dir .work/LID/mq --disable_caching -v WARNING redo/videos/SLUG.manim.py CLASS` (CLASS is the Scene class in that file)
+   (in a worktree, use the main checkout's `.tools/mvenv/bin/python`). Grab one frame per scene with ffmpeg and look at them.
+5. `$PY redo/pipeline/lesson.py LID jobs tts audio stills`. `tts` and `render` take a machine-wide lock, so they wait while another session voices or renders: that is expected. Read the `CHECK` lines (see the skill) and look at the stills.
+6. `$PY redo/pipeline/lesson.py LID render build`. Check with ffprobe that each video and its voice track have the same length (within 0.1 s).
+7. Optional browser check: `python3 redo/pipeline/serve.py redo/sample PORT` with your own port (8770 plus your week number), then open `http://localhost:PORT/LID/`.
+8. Commit the sources and `redo/sample/LID/` (media stays in git). End the message with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+
+Then the next lesson. Write a lesson's sources while an earlier lesson waits for the lock.
+
+## Shared files
+
+Other sessions work on other weeks at the same time, on their own branches. To keep the merge easy:
+
+- Do not change `redo/site/app.js`, `lesson.js`, `lesson.css`, `shell.html`, `bundle.js`, `ds.css` or anything in `redo/pipeline/`. If one of them has a bug, note it in your final report instead.
+- If a lesson needs an object that is not in the library, add it to `redo/site/library.js` as its own block just before the `/* ---------- Outlines and catalog ---------- */` line, with its `G.name` outline and a catalog entry. Render a sheet of it next to its neighbours and look at it first. Name every added object in your final report.
+- Links to lessons that are not built yet show as plain text. That is fine: all pages are rebuilt after the merge.
+
+## Never
+
+- Never push, deploy, run `publish`, or copy into `web/redo/`. That happens after the merge, when the owner asks.
+- Never commit `.claude/`, `.wrangler/` or `.work/`.
+- Never send the owner's email address anywhere. Never type passwords.
+
+## The final report
+
+List each lesson: done or not, its Listen length and video length, and anything you could not fix. List any library objects you added and any shared-file bugs you found.
