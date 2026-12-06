@@ -21,10 +21,10 @@ html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:var(--pa
 #f .ido-stage-svg, #f .ido-stage-svg text{font-family:Comfortaa,system-ui,sans-serif}
 #c{position:absolute;inset:0}
 #c svg{width:1280px;height:720px;display:block}
-.beat{position:absolute;left:34px;top:28px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px;color:var(--ink)}
+.beat{position:absolute;left:34px;top:28px;display:flex;gap:10px;align-items:center;font-weight:500;font-size:15px;color:var(--ink)}
 .beat i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.6px solid var(--ink);background:var(--green);font-size:13px}
-.big{position:absolute;left:0;right:0;text-align:center;font-weight:700;color:var(--ink);letter-spacing:-.3px}
-.brand{position:absolute;right:30px;bottom:22px;font-size:12px;font-weight:700;color:var(--muted)}
+.big{position:absolute;left:0;right:0;text-align:center;font-weight:500;color:var(--ink);letter-spacing:-.3px}
+.brand{position:absolute;right:30px;bottom:22px;font-size:12px;font-weight:500;color:var(--muted)}
 </style></head><body><div id="f"><div id="c"></div><div class="beat" id="beat"></div><div id="big"></div><div class="brand">AI Engineer, from zero</div></div>
 <script>${fs.readFileSync(path.join(SITE, 'bundle.js'), 'utf8')}</script>
 <script>${fs.readFileSync(path.join(SITE, 'library.js'), 'utf8')}</script>

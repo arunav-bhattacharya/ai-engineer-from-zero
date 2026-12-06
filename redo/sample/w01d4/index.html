@@ -749,7 +749,7 @@ Question: I was charged twice. When do I get my money back?
     var iy = o.y - 13 - (lines.length ? 0 : -6);
     if (o.icon !== false) s += icon(o.icon || 'file', o.x - 12, iy, 24, '#1d1b19', 1.9);
     lines.forEach(function (ln, i) {
-      s += '<text x="' + n(o.x) + '" y="' + n(o.y + 26.1 + i * 15.5) + '" text-anchor="middle" font-size="13" font-weight="800" fill="' + INK + '">' + esc(ln) + '</text>';
+      s += '<text x="' + n(o.x) + '" y="' + n(o.y + 26.1 + i * 15.5) + '" text-anchor="middle" font-size="13" font-weight="600" fill="' + INK + '">' + esc(ln) + '</text>';
     });
     return '<g class="ido-ent ido-block">' + s + '</g>';
   }
@@ -820,7 +820,7 @@ Question: I was charged twice. When do I get my money back?
     var s = '<rect x="' + x0 + '" y="' + n(y0 + 2) + '" width="' + w + '" height="' + h + '" rx="10.5" fill="#1c1a17"/>' +
       '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" rx="10.5" fill="' + tone.fill + '" stroke="' + INK + '" stroke-width="1.3"/>';
     if (o.icon) s += icon(o.icon, x0 + 9, y0 + 4.5, 12, tone.text, 2.2);
-    s += '<text x="' + n(x0 + 9 + iw + tw / 2) + '" y="' + n(y0 + 14.3) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + tone.text + '">' + esc(txt) + '</text>';
+    s += '<text x="' + n(x0 + 9 + iw + tw / 2) + '" y="' + n(y0 + 14.3) + '" text-anchor="middle" font-size="10.5" font-weight="500" fill="' + tone.text + '">' + esc(txt) + '</text>';
     return '<g class="ido-pill">' + s + '</g>';
   }
 
@@ -1149,7 +1149,7 @@ Question: I was charged twice. When do I get my money back?
       '<rect x="-9" y="5" width="9" height="1.8" rx=".9" fill="#b79ce6"/>' +
       [1.6, -1.8, -5.2].map(function (b, k) { return '<rect x="-9" y="' + n(b) + '" width="' + [16, 13, 15][k] + '" height="1.5" rx=".75" fill="#cfc5b8"/>'; }).join('') + '</g>';
     s += '<path d="' + poly([Q(tx, ty, 8.6, 9.6), Q(tx, ty, 12.6, 9.6), Q(tx, ty, 12.6, 5.6)]) + '" fill="#e7ddd0" stroke="' + INK + '" stroke-width=".9" stroke-linejoin="round"/>';
-    if (o.count) { var c = Q(x, y + 9, 15, 0, -3); s += '<g transform="translate(' + n(c[0] + 3) + ' ' + n(c[1]) + ')"><rect x="-1" y="-7" width="' + n(9 + String(o.count).length * 6) + '" height="13" rx="6.5" fill="' + INK + '"/><text x="' + n(3.5 + String(o.count).length * 3) + '" y="3" text-anchor="middle" font-size="9" font-weight="700" fill="#fbf6ef">×' + esc(o.count) + '</text></g>'; }
+    if (o.count) { var c = Q(x, y + 9, 15, 0, -3); s += '<g transform="translate(' + n(c[0] + 3) + ' ' + n(c[1]) + ')"><rect x="-1" y="-7" width="' + n(9 + String(o.count).length * 6) + '" height="13" rx="6.5" fill="' + INK + '"/><text x="' + n(3.5 + String(o.count).length * 3) + '" y="3" text-anchor="middle" font-size="9" font-weight="600" fill="#fbf6ef">×' + esc(o.count) + '</text></g>'; }
     return wrapG('ido-docs', s, o);
   }
   // Shelf: a bookcase full of books (a handbook, a library, a knowledge base). Outline {a: 34, t: 50}.
@@ -1277,8 +1277,8 @@ Question: I was charged twice. When do I get my money back?
     var s = '<g transform="translate(0 2)"><path d="' + box + '" fill="' + INK + '"/>' + (tl ? '<path d="' + tl + ' Z" fill="' + INK + '"/>' : '') + '</g>' +
       '<path d="' + box + '" fill="' + tone.fill + '" stroke="' + INK + '" stroke-width="1.3"/>';
     if (tl) s += '<path d="' + tl + '" fill="' + tone.fill + '" stroke="' + INK + '" stroke-width="1.3" stroke-linejoin="round"/><path d="M' + P([(tail[1] === 'l' ? x0 + 16 : x0 + w - 16) - 5, tail[0] === 'b' ? y0 + h - 0.6 : y0 + 0.6]) + ' h10" stroke="' + tone.fill + '" stroke-width="2.4"/>';
-    lines.forEach(function (ln, i) { s += '<text x="' + n(o.x) + '" y="' + n(y0 + 10.5 + lh * i + 7) + '" text-anchor="middle" font-size="11" font-weight="600" fill="' + tone.text + '">' + esc(ln) + '</text>'; });
-    if (o.who) s += '<text x="' + n(x0 + 4) + '" y="' + n(y0 - 5) + '" font-size="9" font-weight="700" fill="#6f6658">' + esc(o.who) + '</text>';
+    lines.forEach(function (ln, i) { s += '<text x="' + n(o.x) + '" y="' + n(y0 + 10.5 + lh * i + 7) + '" text-anchor="middle" font-size="11" font-weight="500" fill="' + tone.text + '">' + esc(ln) + '</text>'; });
+    if (o.who) s += '<text x="' + n(x0 + 4) + '" y="' + n(y0 - 5) + '" font-size="9" font-weight="500" fill="#6f6658">' + esc(o.who) + '</text>';
     return '<g class="ido-say' + (o.enter ? ' ido-enter' : '') + '">' + s + '</g>';
   }
 
@@ -1594,13 +1594,14 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w01d4-why", "
   // [name, group, Google axis, local stack]. Apple's SF faces have a local stack and are never downloaded: Apple's licence
   // does not allow serving them as web fonts. They show on Macs with the fonts installed; other devices get the system face.
   var SF_MONO = '"SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+    SF_PRO_V = '"SF Pro", "SF Pro Text", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif',
     SF_PRO = '"SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif',
     SF_ROUND = '"SF Pro Rounded", ui-rounded, -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
   var FONTS = [
     ['JetBrains Mono', 'Mono', 'wght@400..800'], ['SF Mono', 'Mono', '', SF_MONO], ['Google Sans Code', 'Mono', 'wght@300..800'], ['IBM Plex Mono', 'Mono', 'wght@400;500;600;700'], ['Space Mono', 'Mono', 'wght@400;700'],
     ['DM Mono', 'Mono', 'wght@400;500'], ['Geist Mono', 'Mono', 'wght@400..800'], ['Fira Code', 'Mono', 'wght@400..700'], ['Red Hat Mono', 'Mono', 'wght@400..700'],
     ['Source Code Pro', 'Mono', 'wght@400..800'], ['Martian Mono', 'Mono', 'wght@400..800'], ['Azeret Mono', 'Mono', 'wght@400..800'], ['Spline Sans Mono', 'Mono', 'wght@400..700'], ['Victor Mono', 'Mono', 'wght@400..700'], ['Ubuntu Mono', 'Mono', 'wght@400;700'],
-    ['SF Pro Display', 'Sans', '', SF_PRO], ['Inter', 'Sans', 'wght@400..800'], ['Space Grotesk', 'Sans', 'wght@400..700'], ['Outfit', 'Sans', 'wght@400..800'], ['Manrope', 'Sans', 'wght@400..800'],
+    ['SF Pro', 'Sans', '', SF_PRO_V], ['SF Pro Display', 'Sans', '', SF_PRO], ['Inter', 'Sans', 'wght@400..800'], ['Space Grotesk', 'Sans', 'wght@400..700'], ['Outfit', 'Sans', 'wght@400..800'], ['Manrope', 'Sans', 'wght@400..800'],
     ['Plus Jakarta Sans', 'Sans', 'wght@400..800'], ['Instrument Sans', 'Sans', 'wght@400..700'], ['Archivo', 'Sans', 'wght@400..800'],
     ['DM Sans', 'Sans', 'wght@400..800'], ['Sora', 'Sans', 'wght@400..800'], ['Lexend', 'Sans', 'wght@400..800'], ['Figtree', 'Sans', 'wght@400..800'], ['Work Sans', 'Sans', 'wght@400..800'], ['Rubik', 'Sans', 'wght@400..800'],
     ['Comfortaa', 'Rounded', 'wght@400..700'], ['SF Pro Rounded', 'Rounded', '', SF_ROUND], ['Nunito', 'Rounded', 'wght@400..800'], ['Quicksand', 'Rounded', 'wght@400..700'], ['Fredoka', 'Rounded', 'wght@400..700'], ['Varela Round', 'Rounded', ''],
@@ -1633,7 +1634,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w01d4-why", "
     });
   }
   var mctx = document.createElement('canvas').getContext('2d');
-  D.measure = function (t) { mctx.font = '700 10.5px ' + stack(fs.diagram); return mctx.measureText(t).width; };
+  D.measure = function (t) { mctx.font = '500 10.5px ' + stack(fs.diagram); return mctx.measureText(t).width; };
   function fontUI() {
     $('fontTabs').innerHTML = CATS.map(function (c) { return '<button class="ftab" role="tab" aria-selected="' + (c === fs.cat) + '" data-cat="' + c + '">' + c + '</button>'; }).join('');
     $('fontList').innerHTML = FONTS.filter(function (f) { return fs.cat === 'All' || f[1] === fs.cat; }).map(function (f) {

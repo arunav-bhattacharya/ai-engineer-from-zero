@@ -4,7 +4,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
-  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
+  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '500 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { ask: 'The question', why: 'Why it guesses', tune: 'The obvious fix', exam: 'An open-book exam', guess: 'Make a guess', name: 'Name it', limits: 'Where it breaks', moral: 'The moral' };
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };

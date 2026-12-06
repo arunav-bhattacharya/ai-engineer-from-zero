@@ -150,7 +150,7 @@
       '<rect x="-9" y="5" width="9" height="1.8" rx=".9" fill="#b79ce6"/>' +
       [1.6, -1.8, -5.2].map(function (b, k) { return '<rect x="-9" y="' + n(b) + '" width="' + [16, 13, 15][k] + '" height="1.5" rx=".75" fill="#cfc5b8"/>'; }).join('') + '</g>';
     s += '<path d="' + poly([Q(tx, ty, 8.6, 9.6), Q(tx, ty, 12.6, 9.6), Q(tx, ty, 12.6, 5.6)]) + '" fill="#e7ddd0" stroke="' + INK + '" stroke-width=".9" stroke-linejoin="round"/>';
-    if (o.count) { var c = Q(x, y + 9, 15, 0, -3); s += '<g transform="translate(' + n(c[0] + 3) + ' ' + n(c[1]) + ')"><rect x="-1" y="-7" width="' + n(9 + String(o.count).length * 6) + '" height="13" rx="6.5" fill="' + INK + '"/><text x="' + n(3.5 + String(o.count).length * 3) + '" y="3" text-anchor="middle" font-size="9" font-weight="700" fill="#fbf6ef">×' + esc(o.count) + '</text></g>'; }
+    if (o.count) { var c = Q(x, y + 9, 15, 0, -3); s += '<g transform="translate(' + n(c[0] + 3) + ' ' + n(c[1]) + ')"><rect x="-1" y="-7" width="' + n(9 + String(o.count).length * 6) + '" height="13" rx="6.5" fill="' + INK + '"/><text x="' + n(3.5 + String(o.count).length * 3) + '" y="3" text-anchor="middle" font-size="9" font-weight="600" fill="#fbf6ef">×' + esc(o.count) + '</text></g>'; }
     return wrapG('ido-docs', s, o);
   }
   // Shelf: a bookcase full of books (a handbook, a library, a knowledge base). Outline {a: 34, t: 50}.
@@ -278,8 +278,8 @@
     var s = '<g transform="translate(0 2)"><path d="' + box + '" fill="' + INK + '"/>' + (tl ? '<path d="' + tl + ' Z" fill="' + INK + '"/>' : '') + '</g>' +
       '<path d="' + box + '" fill="' + tone.fill + '" stroke="' + INK + '" stroke-width="1.3"/>';
     if (tl) s += '<path d="' + tl + '" fill="' + tone.fill + '" stroke="' + INK + '" stroke-width="1.3" stroke-linejoin="round"/><path d="M' + P([(tail[1] === 'l' ? x0 + 16 : x0 + w - 16) - 5, tail[0] === 'b' ? y0 + h - 0.6 : y0 + 0.6]) + ' h10" stroke="' + tone.fill + '" stroke-width="2.4"/>';
-    lines.forEach(function (ln, i) { s += '<text x="' + n(o.x) + '" y="' + n(y0 + 10.5 + lh * i + 7) + '" text-anchor="middle" font-size="11" font-weight="600" fill="' + tone.text + '">' + esc(ln) + '</text>'; });
-    if (o.who) s += '<text x="' + n(x0 + 4) + '" y="' + n(y0 - 5) + '" font-size="9" font-weight="700" fill="#6f6658">' + esc(o.who) + '</text>';
+    lines.forEach(function (ln, i) { s += '<text x="' + n(o.x) + '" y="' + n(y0 + 10.5 + lh * i + 7) + '" text-anchor="middle" font-size="11" font-weight="500" fill="' + tone.text + '">' + esc(ln) + '</text>'; });
+    if (o.who) s += '<text x="' + n(x0 + 4) + '" y="' + n(y0 - 5) + '" font-size="9" font-weight="500" fill="#6f6658">' + esc(o.who) + '</text>';
     return '<g class="ido-say' + (o.enter ? ' ido-enter' : '') + '">' + s + '</g>';
   }
 
