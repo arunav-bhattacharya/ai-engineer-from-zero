@@ -254,6 +254,44 @@
     return wrapG('ido-hourglass', s, o);
   }
 
+  /* ---------- Tools and checks ---------- */
+  // Tool: a function your code runs when the model asks for it; a small toolbox with a handle, a wrench on the
+  // front face and a name tag on the side. Outline {a: 30, t: 18}. o: mat (default green: a worker), highlight, dim, enter.
+  function Tool(o) {
+    o = o || {}; var x = o.x, y = o.y, hu = 15, h = 18, s = '';
+    if (o.highlight) s += ring(x, y + h + 5, hu + 9, hu + 9);
+    s += prism(x, y, hu, hu, h, o.mat || 'green', { sdy: 5 });
+    // the lid seam, 6 px under the top edge, round the two visible faces
+    s += '<path d="M' + P(Q(x, y + 6, -hu, -hu)) + ' L' + P(Q(x, y + 6, hu, -hu)) + ' L' + P(Q(x, y + 6, hu, hu)) + '" fill="none" stroke="' + INK + '" stroke-opacity=".55" stroke-width="1.1"/>';
+    // the handle: two posts on the V axis of the lid and a bar between them
+    var a1 = Q(x, y, 0, -7), a2 = Q(x, y, 0, 7), up = 7;
+    s += '<path d="M' + P(a1) + ' V' + n(a1[1] - up) + ' L' + P([a2[0], a2[1] - up]) + ' V' + n(a2[1]) + '" fill="none" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="M' + P(a1) + ' V' + n(a1[1] - up) + ' L' + P([a2[0], a2[1] - up]) + ' V' + n(a2[1]) + '" fill="none" stroke="#efb041" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>';
+    // a wrench on the front face (local: a along U, z down from the top edge)
+    s += '<g transform="' + onLeft(x, y, hu) + '" fill="none" stroke="' + INK + '" stroke-width="2.5" stroke-linecap="round">' +
+      '<path d="M-9,15 L3.2,9"' + NS + '/><path d="M3.6,4.6 A4.4,4.4 0 1 0 10.4,10"' + NS + '/></g>';
+    // a paper name tag on the side face (local: b along V, z down)
+    s += '<g transform="' + onRight(x, y, hu) + '"><rect x="-7" y="9" width="14" height="6.5" rx="1.2" fill="' + PAPER.top + '" stroke="' + INK + '" stroke-width=".9"' + NS + '/>' +
+      '<path d="M-4.5,12.2 H4.5" stroke="#b9b1a7" stroke-width="1"' + NS + '/></g>';
+    return wrapG('ido-tool', s, o);
+  }
+  // Gate: a check in your code that runs before a tool does (a permission check, an input check, a human sign-off).
+  // A post with a light on a small base, and a striped barrier arm along U. Outline {a: 24, t: 30}.
+  // o: state 'closed' (default: the arm is down, the light red) | 'open' (the arm is up, the light green), highlight, dim, enter.
+  function Gate(o) {
+    o = o || {}; var x = o.x, y = o.y, open = o.state === 'open', s = '';
+    if (o.highlight) s += ring(x, y + 34, 22, 22);
+    s += prism(x, y + 26, 12, 12, 4, 'slab', { sdy: 3 });                     // the base, on the floor
+    s += prism(x, y, 5, 5, 26, o.mat || 'blue', { shadow: false, sw: 1.4 });  // the post
+    var p0 = Q(x, y + 7, 6, 0), p1 = open ? [p0[0] + 9, p0[1] - 36] : Q(x, y + 7, 46, 0);
+    var arm = 'M' + P(p0) + ' L' + P(p1);
+    s += '<path d="' + arm + '" stroke="' + INK + '" stroke-width="6.4" stroke-linecap="round"/><path d="' + arm + '" stroke="#fffdf8" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="' + arm + '" stroke="#e5534b" stroke-width="4" stroke-dasharray="5 5" stroke-dashoffset="2"/>';
+    s += '<circle cx="' + n(x) + '" cy="' + n(y - 4) + '" r="3.6" fill="' + (open ? '#7fc278' : '#e5534b') + '" stroke="' + INK + '" stroke-width="1.2"/>' +
+      '<circle cx="' + n(x - 1) + '" cy="' + n(y - 5.2) + '" r="1" fill="#fff" opacity=".8"/>';
+    return wrapG('ido-gate' + (open ? ' ido-gate--open' : ''), s, o);
+  }
+
   /* ---------- Chat bubble ---------- */
   // Say: a chat message, for anything a person or a bot says or types. Centre (x, y).
   // Conversation must read apart from notes and name pills, so a bubble is a bright, speaker-coloured
@@ -318,6 +356,8 @@
   G.vdb = function (x, y) { return { x: x, y: y, r: 34 }; };
   G.globe = function (x, y) { return { x: x, y: y, r: 24 }; };
   G.hourglass = function (x, y) { return { x: x, y: y, a: 16, t: 40 }; };
+  G.tool = function (x, y) { return { x: x, y: y, a: 30, t: 18 }; };
+  G.gate = function (x, y) { return { x: x, y: y, a: 24, t: 30 }; };
 
   var CATALOG = [
     { name: 'Person', geo: 'person', what: 'a user, customer, student, librarian, engineer, support agent, teacher', roles: Object.keys(ROLES) },
@@ -330,11 +370,13 @@
     { name: 'VectorDB', geo: 'vdb', what: 'a vector store; points close together mean close topics' },
     { name: 'Globe', geo: 'globe', what: 'the public web, training data' },
     { name: 'Hourglass', geo: 'hourglass', what: 'something slow: training, a batch job, a wait' },
+    { name: 'Tool', geo: 'tool', what: 'a function your code runs when the model asks: a tool, a lookup, an action' },
+    { name: 'Gate', geo: 'gate', what: 'a check in your code before an action: permission, input check, human sign-off (state closed | open)' },
     { name: 'Say', geo: null, what: 'a chat message: anything a person or a bot says (bright, with an avatar; from person | bot, verdict right | wrong)' },
     { name: 'Device', geo: 'device', what: 'a laptop on a desk (core)' },
     { name: 'Server', geo: 'server', what: 'a rack of machines (core)' },
     { name: 'Cylinder', geo: 'dot', what: 'a plain database or cache (core)' }
   ];
-  Object.assign(D, { Person: Person, Docs: Docs, Shelf: Shelf, Model: Model, App: App, Chunker: Chunker, Embedder: Embedder, VectorDB: VectorDB, Globe: Globe, Hourglass: Hourglass, Say: Say,
+  Object.assign(D, { Person: Person, Docs: Docs, Shelf: Shelf, Model: Model, App: App, Chunker: Chunker, Embedder: Embedder, VectorDB: VectorDB, Globe: Globe, Hourglass: Hourglass, Tool: Tool, Gate: Gate, Say: Say,
     library: CATALOG, roles: Object.keys(ROLES), prism: prism, cyl: cyl });
 })();
