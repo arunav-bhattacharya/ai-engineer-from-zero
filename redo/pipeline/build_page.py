@@ -25,6 +25,13 @@ TITLES = {}
 for line in (REPO / "brief/schedule.txt").read_text().splitlines():
     p = line.split(None, 3)
     if len(p) == 4: TITLES[p[1]] = (p[0], p[2], p[3])
+def built(lid):  # a lesson page exists next to this one (redo/sample/<lid>/index.html)
+    return (OUT.parent / lid / "index.html").exists()
+def lid_chip(m):
+    lid = m.group(1)
+    if lid not in TITLES: return m.group(0)
+    t = esc(TITLES[lid][2])
+    return f'<a class="lid" href="../{lid}/" title="{t}">{lid}</a>' if built(lid) and lid != X["id"] else f'<span class="lid" title="{t}">{lid}</span>'
 def lids(h):
     parts = re.split(r"(<[^>]+>)", h); out, in_code = [], 0
     for s in parts:
@@ -33,7 +40,7 @@ def lids(h):
             elif re.match(r"</(code|pre|a)>", s): in_code = max(0, in_code - 1)
             out.append(s); continue
         if not in_code:
-            s = re.sub(r"\b(w\d\d(?:d\d+|s)?)\b", lambda m: f'<a class="lid" href="#{m.group(1)}" title="{esc(TITLES.get(m.group(1), ("", "", ""))[2])}">{m.group(1)}</a>' if m.group(1) in TITLES else m.group(0), s)
+            s = re.sub(r"\b(w\d\d(?:d\d+|s)?)\b", lid_chip, s)
         out.append(s)
     return "".join(out)
 
@@ -65,6 +72,11 @@ GROUP = None  # (id, label) while cards belong to a group: they nest under it in
 def card(tid, label, html, mark="•"):
     toc.append((tid, mark, label, GROUP)); body.append(html)
 videos = MEDIA.get("videos", [])
+CF0 = json.load(open(REPO / "web/data/course-full.json"))
+_made = {v["slug"] for v in videos}
+_rest = [v for v in CF0["lessons"].get(X["id"], {}).get("videos", []) if v["slug"] not in _made]
+LATER = ("Coming next: this lesson gets " + ("one more video" if len(_rest) == 1 else f"{len(_rest)} more videos") + ", "
+         + " and ".join(f"<em>{esc(v['title'])}</em>" for v in _rest) + ".") if _rest and videos else ""
 # Groups: after the diagram, the cards fall into runs by what the reader does with them.
 # Theory (learn it), Practice (use it), Review (check it), Reference (look it up). Each is a tray in the body
 # with a head (name, then a count), and its cards nest under one entry in "On this page".
@@ -85,8 +97,8 @@ for i, s in enumerate(X["sections"]):
          f'<h3>{esc(s["h"])}</h3><div class="prose">{lids(s["html"])}</div>{tryit(s["try"])}<div class="refs">{refs}</div></article>', str(i + 1))
     for v in [v for v in videos if v["after"] == i]:
         card(f'v-{v["slug"]}', "Video: " + v["title"], video_block(v), "▶")
-    if i == 0 and MEDIA.get("later"):
-        body.append('<div class="soon">' + MEDIA["later"] + '</div>')
+    if i == 0 and LATER:
+        body.append('<div class="soon">' + LATER + '</div>')
 
 # The picture in words closes Theory; then the worked example opens Practice
 card("picture", "The picture to keep", f'<section class="extra ido-card" id="picture"><div class="ido-eyebrow">The picture to keep</div>{callout("tip", "Analogy", lids(X["analogy"]))}</section>')
@@ -136,7 +148,8 @@ for w in weeks:
     items = []
     for j, r in enumerate(w["lessons"]):
         cur = r["id"] == X["id"]
-        items.append(f'<a href="#{r["id"]}"' + (' aria-current="page"' if cur else ' aria-disabled="true"') + f'><span class="num">{j + 1}</span><span><b>{esc(r["title"])}</b><small>{r["dow"]} {r["date"][5:]}</small></span></a>')
+        href = "#top" if cur else (f'../{r["id"]}/' if built(r["id"]) else f'#{r["id"]}')
+        items.append(f'<a href="{href}"' + (' aria-current="page"' if cur else ('' if built(r["id"]) else ' aria-disabled="true"')) + f'><span class="num">{j + 1}</span><span><b>{esc(r["title"])}</b><small>{r["dow"]} {r["date"][5:]}</small></span></a>')
     op = " open" if w["week"] == X["week"] else ""
     navh.append(f'<details{op}><summary>Week {w["week"]} · {esc(w["title"])}<small>{len(w["lessons"])}</small></summary>{"".join(items)}</details>')
 
