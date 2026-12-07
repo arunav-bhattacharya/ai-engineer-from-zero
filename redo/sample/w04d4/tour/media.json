@@ -4,151 +4,151 @@
  ],
  "steps": [
   {
-   "dur": 27.169,
+   "dur": 27.112,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.209,
+     "d": 4.036,
      "text": "A customer asks the bill-pay bot: why was I charged a late fee?"
     },
     {
-     "t": 5.459,
-     "d": 5.844,
+     "t": 5.286,
+     "d": 6.289,
      "text": "The model knows only its training and what your code sends. Your code builds the context from parts."
     },
     {
-     "t": 12.053,
-     "d": 8.039,
+     "t": 12.326,
+     "d": 8.049,
      "text": "The rules take 600 tokens, three policy sections 1,500, a summary 200, and the last four turns 400."
     },
     {
-     "t": 20.842,
-     "d": 5.028,
+     "t": 21.125,
+     "d": 4.687,
      "text": "The question takes about 10 tokens. That is under 1 percent of the call."
     }
    ]
   },
   {
-   "dur": 30.419,
+   "dur": 28.48,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.155,
+     "d": 6.526,
      "text": "Now your code sends the whole manual and the full history: 41,000 and 6,200 tokens."
     },
     {
-     "t": 7.405,
-     "d": 5.496,
+     "t": 7.776,
+     "d": 5.007,
      "text": "Attention is shared. The one line with the fee rule competes with everything else."
     },
     {
-     "t": 13.651,
-     "d": 6.906,
+     "t": 13.533,
+     "d": 6.495,
      "text": "The manual still holds the fee table of last year. The two rules clash, and the bot says $35."
     },
     {
-     "t": 21.307,
-     "d": 7.812,
+     "t": 20.778,
+     "d": 6.402,
      "text": "Drew Breunig names four failures: poisoning, distraction, confusion and clash. Context is not free."
     }
    ]
   },
   {
-   "dur": 32.347,
+   "dur": 32.52,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.024,
+     "d": 6.258,
      "text": "Stable parts go first: the rules, the tool definitions, the fixed examples, then the documents."
     },
     {
-     "t": 7.274,
-     "d": 5.552,
+     "t": 7.508,
+     "d": 5.448,
      "text": "The parts that change go last: the summary, the recent turns, and the question at the very end."
     },
     {
-     "t": 13.576,
-     "d": 8.69,
+     "t": 13.706,
+     "d": 9.116,
      "text": "A timestamp at the top changes the start on every call. Only 21 of 148 characters match, so the cache misses."
     },
     {
-     "t": 23.016,
-     "d": 8.031,
+     "t": 23.572,
+     "d": 7.648,
      "text": "Move the timestamp to the end. Now 147 of 148 characters match, and the cache hits."
     }
    ]
   },
   {
-   "dur": 27.02,
+   "dur": 25.29,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.792,
+     "d": 5.223,
      "text": "The chat now has 31 turns and 6,200 tokens, and most of it is small talk."
     },
     {
-     "t": 7.042,
-     "d": 5.056,
+     "t": 6.473,
+     "d": 4.875,
      "text": "Your code keeps the last four turns word for word, with a rule that you can unit test."
     },
     {
-     "t": 12.848,
-     "d": 4.845,
+     "t": 12.098,
+     "d": 4.528,
      "text": "A second call turns the older 27 turns into a short summary of 90 tokens."
     },
     {
-     "t": 18.443,
-     "d": 7.277,
+     "t": 17.375,
+     "d": 6.614,
      "text": "The summary keeps the exact facts: the $25 fee, 3 October and reference BP-48213."
     }
    ]
   },
   {
-   "dur": 26.643,
+   "dur": 26.054,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.686,
+     "d": 5.706,
      "text": "An agent works through failed payments for an hour. Its context grows with every tool call."
     },
     {
-     "t": 6.936,
-     "d": 5.541,
+     "t": 6.956,
+     "d": 5.242,
      "text": "Compaction: near the limit, the model summarizes the work so far and carries on from the summary."
     },
     {
-     "t": 13.227,
-     "d": 4.664,
+     "t": 12.949,
+     "d": 4.889,
      "text": "Structured notes: the model writes NOTES.md outside the window, and reads it back later."
     },
     {
-     "t": 18.641,
-     "d": 6.702,
+     "t": 18.587,
+     "d": 6.167,
      "text": "Sub-agents work in clean windows. Just-in-time retrieval keeps pointers and loads the data with a tool."
     }
    ]
   },
   {
-   "dur": 30.272,
+   "dur": 31.772,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.152,
+     "d": 7.323,
      "text": "Count tokens per part, and log them. The fixed bot sends 875 tokens in all."
     },
     {
-     "t": 7.402,
-     "d": 3.924,
+     "t": 8.573,
+     "d": 4.185,
      "text": "Give each part a budget, and alert when a call gets close to the limit."
     },
     {
-     "t": 12.075,
-     "d": 8.697,
+     "t": 13.508,
+     "d": 8.546,
      "text": "A local model on Ollama cuts long input at about 4,096 tokens, with no error. The code on line 1 is gone."
     },
     {
-     "t": 21.522,
-     "d": 7.449,
+     "t": 22.804,
+     "d": 7.668,
      "text": "Raise num_ctx to 16,384. The model reads the whole prompt and answers ZEBRA-42."
     }
    ]
