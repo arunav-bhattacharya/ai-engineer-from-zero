@@ -1,0 +1,73 @@
+{
+ "slug": "w03d7-loop",
+ "title": "One turn of the chat loop",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "You type a question, and a reply streams back. It feels like one step.",
+    "So how many steps does your loop really take, every turn? ..."
+   ]
+  },
+  {
+   "id": "board",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of an old telephone switchboard.",
+    "The operator keeps the call log, and connects each call to an exchange. That is your loop, and the provider.",
+    "When the call ends, the operator writes the charge on a ticket. That is the cost line.",
+    "Here the picture stops. A real operator remembers the caller. Your loop hands over the whole call log, every time."
+   ]
+  },
+  {
+   "id": "steps",
+   "beat": "SHOW",
+   "lines": [
+    "One. Read a line, and handle commands first.",
+    "Two. Append the question to the history.",
+    "Three. Stream the reply, piece by piece.",
+    "Four. Append the whole reply.",
+    "Five. Trim the oldest pair.",
+    "Six. Count the tokens and the cost, and print one line."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Now the stream breaks after three words. Make a guess. Retry at once? ...",
+    "The user already sees three words. A retry prints a second answer under the first.",
+    "So the loop drops the turn, and asks the user to try again.",
+    "Before any text, a retry is safe. So the loop retries once."
+   ]
+  },
+  {
+   "id": "pairs",
+   "beat": "NAME",
+   "lines": [
+    "And why trim in pairs?",
+    "A provider expects the history to start with a user message, and to alternate.",
+    "Drop one message alone, and the list starts with an answer to a question that is gone."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Trimming caps the cost. It also forgets.",
+    "A due date from turn one is gone by turn fifteen.",
+    "Real apps summarize the old turns, or pin the key facts. That comes next week."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "Read, append, stream, append, trim, count.",
+    "Every turn, the same way. A boring loop is a loop that you can debug."
+   ]
+  }
+ ]
+}

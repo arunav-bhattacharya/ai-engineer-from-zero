@@ -1,0 +1,183 @@
+{
+ "slug": "w03d7-loop",
+ "title": "One turn of the chat loop",
+ "duration": 137.429,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 11.573,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 5.892,
+     "text": "You type a question, and a reply streams back. It feels like one step."
+    },
+    {
+     "start": 7.042,
+     "end": 10.373,
+     "text": "So how many steps does your loop really take, every turn? ..."
+    }
+   ]
+  },
+  {
+   "id": "board",
+   "beat": "ANALOGY + MAP",
+   "start": 11.573,
+   "end": 38.181,
+   "lines": [
+    {
+     "start": 12.373,
+     "end": 14.151,
+     "text": "Think of an old telephone switchboard."
+    },
+    {
+     "start": 15.101,
+     "end": 22.418,
+     "text": "The operator keeps the call log, and connects each call to an exchange. That is your loop, and the provider."
+    },
+    {
+     "start": 23.368,
+     "end": 28.637,
+     "text": "When the call ends, the operator writes the charge on a ticket. That is the cost line."
+    },
+    {
+     "start": 29.587,
+     "end": 36.981,
+     "text": "Here the picture stops. A real operator remembers the caller. Your loop hands over the whole call log, every time."
+    }
+   ]
+  },
+  {
+   "id": "steps",
+   "beat": "SHOW",
+   "start": 38.181,
+   "end": 65.654,
+   "lines": [
+    {
+     "start": 38.981,
+     "end": 42.876,
+     "text": "One. Read a line, and handle commands first."
+    },
+    {
+     "start": 43.826,
+     "end": 47.209,
+     "text": "Two. Append the question to the history."
+    },
+    {
+     "start": 48.159,
+     "end": 51.57,
+     "text": "Three. Stream the reply, piece by piece."
+    },
+    {
+     "start": 52.52,
+     "end": 55.416,
+     "text": "Four. Append the whole reply."
+    },
+    {
+     "start": 56.366,
+     "end": 59.232,
+     "text": "Five. Trim the oldest pair."
+    },
+    {
+     "start": 60.182,
+     "end": 64.454,
+     "text": "Six. Count the tokens and the cost, and print one line."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "PREDICT + BREAK",
+   "start": 65.654,
+   "end": 94.334,
+   "lines": [
+    {
+     "start": 66.454,
+     "end": 73.027,
+     "text": "Now the stream breaks after three words. Make a guess. Retry at once? ..."
+    },
+    {
+     "start": 76.227,
+     "end": 82.083,
+     "text": "The user already sees three words. A retry prints a second answer under the first."
+    },
+    {
+     "start": 83.233,
+     "end": 86.977,
+     "text": "So the loop drops the turn, and asks the user to try again."
+    },
+    {
+     "start": 87.927,
+     "end": 93.134,
+     "text": "Before any text, a retry is safe. So the loop retries once."
+    }
+   ]
+  },
+  {
+   "id": "pairs",
+   "beat": "NAME",
+   "start": 94.334,
+   "end": 108.963,
+   "lines": [
+    {
+     "start": 95.134,
+     "end": 96.797,
+     "text": "And why trim in pairs?"
+    },
+    {
+     "start": 98.197,
+     "end": 102.418,
+     "text": "A provider expects the history to start with a user message, and to alternate."
+    },
+    {
+     "start": 103.368,
+     "end": 107.763,
+     "text": "Drop one message alone, and the list starts with an answer to a question that is gone."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 108.963,
+   "end": 125.497,
+   "lines": [
+    {
+     "start": 109.763,
+     "end": 113.304,
+     "text": "Trimming caps the cost. It also forgets."
+    },
+    {
+     "start": 114.254,
+     "end": 117.493,
+     "text": "A due date from turn one is gone by turn fifteen."
+    },
+    {
+     "start": 118.443,
+     "end": 124.297,
+     "text": "Real apps summarize the old turns, or pin the key facts. That comes next week."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 125.497,
+   "end": 137.429,
+   "lines": [
+    {
+     "start": 126.297,
+     "end": 130.693,
+     "text": "Read, append, stream, append, trim, count."
+    },
+    {
+     "start": 131.643,
+     "end": 136.229,
+     "text": "Every turn, the same way. A boring loop is a loop that you can debug."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,407 @@
+{
+ "id": "w03d7",
+ "title": "Build: CLI chat app",
+ "minutes": 45,
+ "goal": "By the end, you can run a chat app in the terminal that streams replies on any provider, and keeps working when calls fail.",
+ "guess": {
+  "q": "Your chat app trims the history to the last 20 messages. A user gives a due date in turn 1, and asks about it in turn 15. What happens?",
+  "options": [
+   "The model no longer sees the date, so it guesses or asks again",
+   "The model still knows, because it saw the date earlier",
+   "The provider restores the old turns from its cache",
+   "The request fails with a context error"
+  ],
+  "answer": 0,
+  "why": "A trimmed message is gone from the request. Trimming caps the cost, and it also forgets. So real apps summarize old turns, or pin key facts."
+ },
+ "terms": [
+  {
+   "term": "Chat loop",
+   "plain": "The cycle of read, send, print and save that runs once for every turn of the user."
+  },
+  {
+   "term": "History trimming",
+   "plain": "Your code drops the oldest messages, so that each request stays under a limit of size and cost."
+  },
+  {
+   "term": "Generator",
+   "plain": "A Python function that uses `yield` to hand back values one at a time. Here, the values are the pieces of a reply."
+  },
+  {
+   "term": "Automatic caching",
+   "plain": "On Claude, one top-level `cache_control` setting caches the conversation so far. The cache point moves forward each turn."
+  }
+ ],
+ "sections": [
+  {
+   "h": "One small app for the whole week",
+   "body": "Picture a demo on Friday afternoon. Your team asks to see what the week produced. You open a terminal, type a question, and the reply streams back. Then someone asks, \"What happens when the network drops?\"\n\nThat question is fair, and the first version of every chat app fails it. A loop that calls a model looks finished after ten lines. The hard part is the turn that goes wrong.\n\nAll week, we built the parts one lesson at a time. Today, we put them together in one small app. It runs in the terminal, and it works with Ollama, Claude or OpenAI. Each feature comes from an earlier lesson:\n\n- It keeps the conversation history, and trims the oldest turns, because every turn sends the whole history again (w03d2).\n- It streams each reply while the model writes it (w03d3).\n- It shows the tokens and an estimated cost after every reply, with cache reads counted (w03d6).\n- It retries a stream that broke before any text, and never saves half a reply (w03d3 and w03d5).\n- It supports `/reset`, `/cost` and `/quit`, and it survives Ctrl+C.\n\nThe capstone, the final project of the course, builds its bill-pay helper on this loop. So it pays to build the loop with care.\n\nFirst, we split the app into two files, and see why the split matters.",
+   "refs": [
+    {
+     "title": "llm usage docs (Simon Willison)",
+     "url": "https://llm.datasette.io/en/stable/usage.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Show Me The Prompt (Hamel Husain)",
+     "url": "https://hamel.dev/blog/posts/prompt/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Run the finished app for free",
+    "minutes": 4,
+    "steps": [
+     "Create `w03/chat/providers.py` and `w03/chat/chat_cli.py` from The code.",
+     "Run `uv run python w03/chat/chat_cli.py`. It uses Ollama by default.",
+     "Chat for two turns. Then type `/cost`, then `/quit`."
+    ],
+    "expect": "`Chatting with ollama. Commands: /reset /cost /quit`, then streamed replies. Each reply ends with a line like `[47 in, 0 cached, 63 out, $0.00000 this turn, $0.0000 total]`. Local turns cost nothing."
+   }
+  },
+  {
+   "h": "Two files, one job each",
+   "body": "Keep the details of the providers in one file, and the chat loop in another. Both files go in the `w03/chat/` folder.\n\n**Keep provider details in one file. The loop never asks which model answers.**\n\n`w03/chat/providers.py` has one generator, `stream_reply()`. A generator is a function that hands back values one at a time with `yield`. This one does three jobs:\n\n- It yields the text pieces of the reply.\n- It fills a `usage` dict when the stream ends.\n- It raises `StreamBroke` when a stream fails after it started. The loop can then tell that case apart from other errors.\n\nFor Claude, it turns on automatic caching with one top-level `cache_control`. The cache point moves forward each turn, so the growing history is read from the cache.\n\n`w03/chat/chat_cli.py` reads the input, keeps the history, prints the pieces, and does the cost math with example prices.\n\nYou may be thinking, \"`llm.py` already talks to all three providers.\" It does, and it returns whole replies. The app streams, so it has its own streaming function. `LLM_PROVIDER` picks the provider, the same switch that `llm.py` uses.\n\nWith the provider details out of the way, the loop itself can stay simple. Next, one turn of it.",
+   "refs": [
+    {
+     "title": "Python SDK (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/api/sdks/python",
+     "kind": "docs"
+    },
+    {
+     "title": "OpenAI compatibility (Ollama docs)",
+     "url": "https://docs.ollama.com/api/openai-compatibility",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Drive the generator by hand",
+    "minutes": 3,
+    "steps": [
+     "Save the file below as `w03/chat/peek.py`, and run it on Ollama.",
+     "Run it one time on Claude with `LLM_PROVIDER=claude uv run python w03/chat/peek.py`. That is one short Haiku call, well under a tenth of a cent."
+    ],
+    "expect": "The number of pieces with the first few fragments, the joined sentence, then `usage` with `in` and `out`. On Claude, `usage` also has `write` and `read`, both 0 for a prompt this short.",
+    "code": {
+     "lang": "python",
+     "title": "w03/chat/peek.py",
+     "src": "# w03/chat/peek.py: drive the stream_reply generator by hand, outside the chat loop\nimport os\nfrom w03.chat.providers import stream_reply\n\nprovider = os.getenv(\"LLM_PROVIDER\", \"ollama\")\nusage = {}\nmessages = [{\"role\": \"user\", \"content\": \"Name two ways to pay a card bill.\"}]\npieces = list(stream_reply(provider, messages, \"Answer in one short sentence.\", usage))\n\nprint(f\"{provider}: {len(pieces)} pieces, first five: {pieces[:5]}\")\nprint(\"joined:\", \"\".join(pieces))\nprint(\"usage:\", usage)\n",
+     "run": "uv run python w03/chat/peek.py"
+    }
+   }
+  },
+  {
+   "h": "One turn of the loop",
+   "body": "Every turn follows the same path. A boring path is easy to debug, and that is the point:\n\n1. Read a line, and handle the commands before any model call.\n2. Append the user message to the history.\n3. Stream the reply. Print each piece, and collect the full text.\n4. If the stream broke before any text, retry once. If it broke after text, drop the turn and say so. A retry then prints a second, different answer under the first one.\n5. Append the full reply as an `assistant` message.\n6. Trim the history to the last 20 messages. Drop the oldest user message and its answer together.\n7. Add the tokens and the cost of this turn to the session totals, and print them.\n\nStep 6 deserves a second look. Why drop two messages at a time? A provider expects the history to start with a user message, and to alternate. If you drop one message, the list can start with an answer to a question that is gone.\n\nTrimming has a second effect, and it surprises people. A trimmed message is gone from the request. If the user gave a due date in turn 1, the model no longer sees it in turn 15. Trimming caps the cost, and it also forgets.\n\nThat is the happy path. Real users and real networks take other paths. Next, what the loop does when a turn goes wrong.",
+   "refs": [
+    {
+     "title": "Streaming messages (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+     "kind": "docs"
+    },
+    {
+     "title": "Conversation state (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/guides/conversation-state",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Watch the history stay valid",
+    "minutes": 4,
+    "steps": [
+     "In `main()` of `w03/chat/chat_cli.py`, add the line below right after the `while len(history) > MAX_MESSAGES` loop.",
+     "Set `MAX_MESSAGES = 4`, run the app on Ollama, and chat for four turns.",
+     "Remove the line, and set `MAX_MESSAGES` back to 20."
+    ],
+    "expect": "The count goes 2, 4, 4, 4. The roles always start with `user` and alternate, because the loop drops a whole pair at a time.",
+    "code": {
+     "lang": "python",
+     "title": "add to w03/chat/chat_cli.py",
+     "src": "        print(f\"\\n[history: {len(history)} messages, roles {[m['role'] for m in history]}]\")\n"
+    }
+   }
+  },
+  {
+   "h": "When a turn goes wrong",
+   "body": "Real users press Ctrl+C in the middle of a reply, and networks fail. In each case, the app reports the problem and keeps the chat alive:\n\n- On an API error, it prints the error class and drops the user message. So the history holds no unanswered question.\n- On a stream that broke after text was shown, it drops the turn too.\n- On Ctrl+C during a reply, it keeps the partial text, and marks it `[stopped by user]`. The model then knows that the reply was cut.\n\n**A half reply saved as a whole one misleads the model later. Save a reply only when it is whole.**\n\nA stopped reply can still be billed, and the estimate misses it. For an estimate, that is fine.\n\nTwo details of the providers show up here. On Claude, nothing is cached until the prompt passes 512 tokens, so `cached` stays at 0 for the first few turns.\n\nOn Ollama, the [default context](https://docs.ollama.com/context-length) is only about 4,000 tokens on machines with under 24 GiB of GPU memory. Your 32 GB Mac is under that line, because macOS lets the GPU use only part of the shared memory. Ollama cuts longer prompts without a warning. For long chats, raise the limit with the context slider in the settings of Ollama. Or run `launchctl setenv OLLAMA_CONTEXT_LENGTH 32768`, and restart the app.\n\nTrimming has a cost on Claude too. When the loop drops the oldest pair, the start of the prompt changes. The cache then misses, and the prompt goes into the cache again (w03d6).\n\nThe app now survives the common failures. If you have time left, the next section has ideas to stretch it.",
+   "refs": [
+    {
+     "title": "Errors (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/api/errors",
+     "kind": "docs"
+    },
+    {
+     "title": "Context length (Ollama docs)",
+     "url": "https://docs.ollama.com/context-length",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Break it three ways",
+    "minutes": 5,
+    "steps": [
+     "Run the app on Ollama, ask for a long answer, and press Ctrl+C while it streams.",
+     "Quit Ollama from its icon in the menu bar, and ask one more question. Then open Ollama again.",
+     "Run the app with a bad Claude key: `LLM_PROVIDER=claude ANTHROPIC_API_KEY=bad uv run python w03/chat/chat_cli.py`. A rejected key costs nothing."
+    ],
+    "expect": "`[stopped]` after the partial reply. Then `[error] APIConnectionError: Connection error.` after a few seconds of SDK retries. Then `[error] AuthenticationError: ...`. After each one, the app shows `you>` again."
+   }
+  },
+  {
+   "h": "Stretch ideas",
+   "body": "If you finish early, pick one idea. Each one previews a later week:\n\n- Add `/model <name>` to switch models in the middle of a chat, and compare the answers.\n- Write each turn to a JSONL file, one JSON record per line, with tokens, timings and the request id (tracing, Week 10).\n- Add `/tokens`, which calls `client.messages.count_tokens` on the current history before you send it.\n- Summarize the oldest turns into one short message, instead of dropping them (Week 4).\n- Add `/extract`, which runs the `PaymentRequest` extraction from w03d4 on the last user message.\n\nWe started with a demo and one fair question: what happens when the network drops? Now the app has an answer for that, and for a broken stream, a bad key and Ctrl+C.\n\nIn your own code, find every place that appends to a chat history. Check what happens there when the call fails. Next week, we turn from the plumbing to the prompt itself, starting with w04d1.",
+   "refs": [
+    {
+     "title": "AI Services Reference (Quarkus LangChain4j docs)",
+     "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Spring AI 2.0.0 GA Available Now (Spring blog)",
+     "url": "https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Add a trace file",
+    "minutes": 5,
+    "steps": [
+     "Add the lines below to `w03/chat/chat_cli.py`, in the two places that the comments name.",
+     "Chat for two turns on Ollama, then quit.",
+     "Run `tail -n 2 w03/chat/traces/turns.jsonl`, then `git status`."
+    ],
+    "expect": "Two JSON lines, one for each turn, with the provider, your text, the start of the reply, the token counts and the cost. `git status` does not list the file, because `.gitignore` already ignores `traces/` folders.",
+    "code": {
+     "lang": "python",
+     "title": "add to w03/chat/chat_cli.py",
+     "src": "# 1. at the top, after the other imports\nimport json\nimport time\nfrom pathlib import Path\nLOG = Path(__file__).parent / \"traces\" / \"turns.jsonl\"\n\n# 2. in main(), right after the print() that shows the cost\n        LOG.parent.mkdir(exist_ok=True)\n        with LOG.open(\"a\") as f:\n            f.write(json.dumps({\"ts\": time.time(), \"provider\": PROVIDER, \"user\": text,\n                                \"reply\": reply[:200], **usage, \"usd\": cost}) + \"\\n\")\n"
+    }
+   }
+  }
+ ],
+ "analogy": "The app is a small telephone switchboard. The operator, your loop, keeps the call log, and connects each call to the exchange that `LLM_PROVIDER` names. When a call ends, the operator writes the charge on the ticket: the cost line. The analogy breaks on memory. A real operator remembers the caller. Your loop hands the whole call log to the exchange on every call.",
+ "diagram": "<svg viewBox=\"0 0 520 214\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Chat loop: read input, append user, stream reply, append reply, update cost, repeat\"><rect class=\"bx\" x=\"12\" y=\"30\" width=\"140\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"82\" y=\"57\" font-size=\"13\" text-anchor=\"middle\">Read input</text><line class=\"ln\" x1=\"156\" y1=\"52\" x2=\"184\" y2=\"52\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"190\" y=\"30\" width=\"140\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"57\" font-size=\"13\" text-anchor=\"middle\">Append user</text><line class=\"ln\" x1=\"334\" y1=\"52\" x2=\"362\" y2=\"52\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"368\" y=\"30\" width=\"140\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"438\" y=\"57\" font-size=\"13\" text-anchor=\"middle\">Stream reply</text><line class=\"ln\" x1=\"438\" y1=\"78\" x2=\"438\" y2=\"124\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"368\" y=\"130\" width=\"140\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"438\" y=\"157\" font-size=\"13\" text-anchor=\"middle\">Append reply</text><line class=\"ln\" x1=\"364\" y1=\"152\" x2=\"336\" y2=\"152\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"190\" y=\"130\" width=\"140\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"157\" font-size=\"13\" text-anchor=\"middle\">Update cost</text><path class=\"ln\" d=\"M186 152 H82 V80\" fill=\"none\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"90\" y=\"112\" font-size=\"11\">next turn</text><text class=\"ts\" x=\"260\" y=\"196\" font-size=\"11\" text-anchor=\"middle\">tokens x price</text><text class=\"ts\" x=\"438\" y=\"196\" font-size=\"11\" text-anchor=\"middle\">trim to 20 messages</text></svg>",
+ "diagram_caption": "One turn of the loop: read, append, stream, append, count.",
+ "worked": {
+  "title": "Trace one turn that breaks halfway, then recovers",
+  "steps": [
+   {
+    "say": "It is turn 9 of a Claude chat, and the history holds 16 messages. The user asks about autopay. `chat_cli.py` appends the question, so the history now has 17 messages.",
+    "code": "you> Does autopay pay the full statement balance?\nhistory: 17 messages, the last one is this question\n",
+    "lang": "text"
+   },
+   {
+    "say": "The stream starts. Claude sends a few words, then an overload error arrives as an event. `providers.py` sees an `APIStatusError` with status 200, and raises `StreamBroke`.",
+    "code": "bot> Autopay pays the amount you\n[reply was cut off and not saved; please ask again]\n",
+    "lang": "text"
+   },
+   {
+    "say": "`get_reply()` returns the status `broken`, with some text already shown. A retry now prints a second answer under the first one. So the loop pops the question instead. The history is back to 16 messages, as if the turn never happened.",
+    "code": "elif status != \"ok\":\n    history.pop()  # never save half a reply as if it were whole\n",
+    "lang": "python"
+   },
+   {
+    "say": "The user asks again, and this time the stream completes. The loop appends the reply. The cost line shows the cache at work: earlier turns wrote most of the input to the cache, and this turn reads it. The numbers are example output.",
+    "code": "bot> Autopay pays the full statement balance on the due date.\n[38 in, 1412 cached, 64 out, $0.00005 this turn, $0.0004 total]\n",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w03/chat/providers.py",
+   "src": "# w03/chat/providers.py: stream a reply from any provider and report token usage\nimport anthropic\nfrom openai import OpenAI\n\nMODELS = {\"ollama\": \"qwen3.5:4b\", \"claude\": \"claude-haiku-5-5\", \"openai\": \"gpt-6-luna\"}\nMAX_TOKENS = 2048  # on Claude this cap also covers hidden thinking\n\n\nclass StreamBroke(Exception):\n    \"\"\"The stream failed after it started, so the SDK did not retry it.\"\"\"\n\n\ndef stream_reply(provider, messages, system, usage):\n    \"\"\"Yield text pieces. Fill usage (in, out, write, read) when the stream ends.\"\"\"\n    model = MODELS[provider]\n    if provider == \"claude\":\n        try:\n            with anthropic.Anthropic().messages.stream(\n                model=model, max_tokens=MAX_TOKENS, system=system, messages=messages,\n                cache_control={\"type\": \"ephemeral\"},  # automatic caching: the cache point moves forward each turn\n            ) as s:\n                for text in s.text_stream:\n                    yield text\n                u = s.get_final_message().usage\n        except anthropic.APIStatusError as e:\n            if e.status_code == 200:  # an error event that arrived after HTTP 200\n                raise StreamBroke(str(e)) from e\n            raise\n        usage.update({\"in\": u.input_tokens, \"out\": u.output_tokens,\n                      \"write\": u.cache_creation_input_tokens or 0, \"read\": u.cache_read_input_tokens or 0})\n    elif provider == \"openai\":\n        stream = OpenAI().responses.create(model=model, instructions=system, input=messages, stream=True)\n        for event in stream:\n            if event.type == \"response.output_text.delta\":\n                yield event.delta\n            elif event.type == \"response.completed\":\n                u = event.response.usage\n                cached = u.input_tokens_details.cached_tokens or 0  # on OpenAI, part of input_tokens\n                usage.update({\"in\": u.input_tokens - cached, \"read\": cached, \"out\": u.output_tokens})\n            elif event.type in (\"response.failed\", \"response.incomplete\", \"error\"):\n                raise StreamBroke(event.type)\n    else:  # Ollama speaks Chat Completions\n        client = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n        stream = client.chat.completions.create(\n            model=model, messages=[{\"role\": \"system\", \"content\": system}] + messages,\n            stream=True, stream_options={\"include_usage\": True},\n            reasoning_effort=\"none\",  # like llm.py: no hidden thinking on the local model\n        )\n        for chunk in stream:\n            if chunk.choices and chunk.choices[0].delta.content:\n                yield chunk.choices[0].delta.content\n            if chunk.usage:\n                usage.update({\"in\": chunk.usage.prompt_tokens, \"out\": chunk.usage.completion_tokens})\n",
+   "run": ""
+  },
+  {
+   "lang": "python",
+   "title": "w03/chat/chat_cli.py",
+   "src": "# w03/chat/chat_cli.py: terminal chat with history, streaming, cost and safe error handling\nimport os\nfrom w03.chat.providers import StreamBroke, stream_reply  # the repo root is on the import path\n\nPROVIDER = os.getenv(\"LLM_PROVIDER\", \"ollama\")\nSYSTEM = \"You are a helpful assistant for a fake bill-payment app. Answer in short, plain sentences.\"\nMAX_MESSAGES = 20  # keep the last 10 user/assistant pairs\n# EXAMPLE prices in dollars per million tokens: input, output, cache write, cache read (Oct 2026)\nPRICES = {\"ollama\": (0, 0, 0, 0), \"claude\": (0.10, 0.50, 0.125, 0.01), \"openai\": (0.10, 0.50, 0.125, 0.01)}\n\n\ndef turn_cost(u):\n    p_in, p_out, p_write, p_read = PRICES[PROVIDER]\n    return (u[\"in\"] * p_in + u[\"out\"] * p_out + u[\"write\"] * p_write + u[\"read\"] * p_read) / 1_000_000\n\n\ndef get_reply(history):\n    \"\"\"Stream one reply. Retry once if the stream broke before any text was shown.\"\"\"\n    for attempt in (1, 2):\n        usage, reply = {\"in\": 0, \"out\": 0, \"write\": 0, \"read\": 0}, \"\"\n        try:\n            for piece in stream_reply(PROVIDER, history, SYSTEM, usage):\n                reply += piece\n                print(piece, end=\"\", flush=True)\n            return reply, usage, \"ok\"\n        except KeyboardInterrupt:\n            print(\" [stopped]\")\n            return reply, usage, \"stopped\"\n        except StreamBroke:\n            if reply or attempt == 2:\n                return reply, usage, \"broken\"\n            print(\"[stream broke before any text; retrying once]\")\n        except Exception as e:  # bad key, spend cap, network: the SDK already retried what it could\n            print(f\"\\n[error] {type(e).__name__}: {e}\")\n            return \"\", usage, \"error\"\n\n\ndef main():\n    history, total = [], {\"in\": 0, \"out\": 0, \"usd\": 0.0}\n    print(f\"Chatting with {PROVIDER}. Commands: /reset /cost /quit\")\n    while True:\n        try:\n            text = input(\"\\nyou> \").strip()\n        except (EOFError, KeyboardInterrupt):\n            break\n        if text == \"/quit\":\n            break\n        if text == \"/reset\":\n            history.clear()\n            print(\"History cleared.\")\n            continue\n        if text == \"/cost\":\n            print(f\"Session: {total['in']} in, {total['out']} out, about ${total['usd']:.4f}\")\n            continue\n        if not text:\n            continue\n\n        history.append({\"role\": \"user\", \"content\": text})\n        print(\"bot> \", end=\"\", flush=True)\n        reply, usage, status = get_reply(history)\n        if status == \"stopped\" and reply:\n            reply += \" [stopped by user]\"  # keep it, but mark it as unfinished\n        elif status != \"ok\":\n            history.pop()  # never save half a reply as if it were whole\n            if status == \"broken\":\n                print(\"\\n[reply was cut off and not saved; please ask again]\")\n            continue\n        history.append({\"role\": \"assistant\", \"content\": reply})\n        while len(history) > MAX_MESSAGES:\n            del history[:2]  # drop the oldest user + assistant pair together\n\n        cost = turn_cost(usage)\n        total[\"in\"] += usage[\"in\"] + usage[\"write\"] + usage[\"read\"]\n        total[\"out\"] += usage[\"out\"]\n        total[\"usd\"] += cost\n        print(f\"\\n[{usage['in']} in, {usage['read']} cached, {usage['out']} out, \"\n              f\"${cost:.5f} this turn, ${total['usd']:.4f} total]\")\n    print(\"\\nBye.\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "run": "uv run python w03/chat/chat_cli.py"
+  }
+ ],
+ "kotlin": "On the JVM, the same app is a Quarkus command-line app (the Picocli extension), or a plain Kotlin `main`. A LangChain4j chat model takes the history list directly.\n\n```kotlin\nfun main() {\n    val history = mutableListOf<ChatMessage>(SystemMessage.from(\"Answer in short, plain sentences.\"))\n    while (true) {\n        print(\"you> \")\n        val text = readlnOrNull()?.trim() ?: break\n        if (text == \"/quit\") break\n        history += UserMessage.from(text)\n        val response = model.chat(history)   // a LangChain4j ChatModel\n        history += response.aiMessage()\n        val u = response.tokenUsage()\n        println(\"bot> ${response.aiMessage().text()}  [${u.inputTokenCount()} in, ${u.outputTokenCount()} out]\")\n    }\n}\n```\n\nFor streaming, a streaming chat model takes a handler with callbacks such as `onPartialResponse` and `onCompleteResponse`. A Quarkus AI service can return `Multi` instead. Check the current LangChain4j docs for the handler API.",
+ "mistake": "The usual mistake: you leave an unanswered user message in the history after an error. Every later call then carries a question with no answer. That confuses the model, and breaks the turn order. Remove the failed turn, or append both messages only after a full reply arrives.",
+ "tie_in": "The history list is session state. In a service, you key it by a session id in Postgres or Redis. Temporal workflow state works too, and then a restart does not lose the chat.",
+ "task": {
+  "title": "Build the CLI chat app",
+  "steps": [
+   "Create `w03/chat/providers.py` and `w03/chat/chat_cli.py` in your course repo.",
+   "Run `uv run python w03/chat/chat_cli.py` with Ollama, and have a chat of five turns. Ask one question that depends on an earlier turn.",
+   "Type `/cost`, then `/reset`. Then ask the same question again, and see that the bot forgot it.",
+   "Run with `LLM_PROVIDER=claude` for at least 10 turns. Note the turn where `cached` first rises above 0.",
+   "Run with `LLM_PROVIDER=openai`, and compare the speed and the cost lines.",
+   "Press Ctrl+C in the middle of a long reply. Check that the app keeps running, and that the reply is marked as stopped.",
+   "Set a bad key for one provider. Confirm that you get an error line, and that the question is gone from the history.",
+   "Fake a broken stream: raise `StreamBroke` yourself in the Claude branch. Do it one time before any text, and one time after some text.",
+   "Set `MAX_MESSAGES = 4`, chat for a while, and confirm that the app forgets old turns.",
+   "Pick one stretch idea, add it, and commit with `git add -A && git commit -m \"w03d7\"`."
+  ],
+  "hints": [
+   "If `cached` stays at 0 on Claude, the prompt is still under 512 tokens. Paste one long question to push it over.",
+   "To fake the break only one time, keep a counter at the top of `providers.py`, and raise only when it is 1.",
+   "For the test of forgetting, tell the bot a fact in turn 1. Then ask for it after three more turns."
+  ],
+  "done_when": "You can chat on all three providers, and see a cost line after each reply. The session also survives Ctrl+C, a bad key and a broken stream."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, what happens in one turn of your chat app. Include how it handles a reply that breaks halfway.",
+  "answer": "Each turn appends the message of the user, and streams the reply to the screen. When the stream ends, the app saves the full reply, and prints the tokens and the cost. The app trims the history in pairs of user and assistant messages, so the list stays valid and the cost stays capped. If the stream breaks before any text, the app retries once. If it breaks after text, the app drops the turn and asks the user to try again, so no partial reply sits in the history."
+ },
+ "recap": [
+  "Provider code lives in `providers.py`. The loop in `chat_cli.py` never asks which model answers.",
+  "Each turn: read, append the question, stream, append the reply, trim, count the cost.",
+  "A broken stream gets a retry only if nothing was shown. Otherwise, the loop drops the turn.",
+  "Trim in pairs, so the history always starts with a user message. Trimming also forgets.",
+  "On Claude, automatic caching starts to pay off once the chat passes 512 tokens.",
+  "Raise the context length of Ollama for long chats."
+ ],
+ "check": [
+  {
+   "q": "Why does the app trim the history by deleting two messages at a time?",
+   "options": [
+    "Providers bill per pair of messages",
+    "Python lists shrink faster that way",
+    "It makes streaming faster",
+    "So the list still starts with a user message, and each question stays with its answer"
+   ],
+   "answer": 3,
+   "why": "A user message and its answer leave together, so the turn order stays valid."
+  },
+  {
+   "q": "A Claude stream breaks after two sentences were shown. What does the app do, and why?",
+   "options": [
+    "It saves the partial reply, because the user already saw it",
+    "It retries at once, and prints a second answer below the first",
+    "It drops the turn and asks the user to try again, so a partial reply never looks complete",
+    "It switches to Ollama for the rest of the session"
+   ],
+   "answer": 2,
+   "why": "A half reply in the history looks like a full answer to the model on the next turn."
+  },
+  {
+   "q": "On Claude, why does the `cached` count stay at 0 for the first few turns, then start to grow?",
+   "options": [
+    "Automatic caching starts after a fixed number of turns",
+    "The conversation is under 512 tokens at first, and shorter prompts are not cached",
+    "Caching starts only after the first `/cost` command",
+    "The SDK turns caching off for streams"
+   ],
+   "answer": 1,
+   "why": "Claude skips caching without a warning for prompts under the minimum length."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "When this loop becomes part of a service, a few things change:\n\n- The history moves out of memory. Key it by an opaque session id in Postgres or Redis, or keep it in Temporal workflow state.\n- The stream goes to a browser over server-sent events, for example as a Quarkus `Multi`.\n- The service reuses one SDK client per process for every request.\n- Each turn writes one log line. It holds the request id, the token and cache counts, the time to first token, the total time and the stop reason.\n\nIt helps to compare your app with a mature one. The [`llm` tool](https://llm.datasette.io/en/stable/usage.html) of Simon Willison has an `llm chat` mode with ideas worth a look:\n\n- It keeps one conversation going, and `exit` or `quit` ends it.\n- `!multi` and `!end` wrap input that spans several lines.\n- `-s` sets a system prompt, and `-c` continues the last conversation.\n- It logs prompts to a database, and `-n` skips the logging.\n\nFinally, look at what goes over the wire. Run your app with `ANTHROPIC_LOG=debug`, and count the HTTP calls per turn. You expect exactly one, plus any retries.\n\nFrameworks can hide far more. In a [2024 post](https://hamel.dev/blog/posts/prompt/), Hamel Husain intercepted the HTTP traffic of several popular libraries. A \"minimal\" DSPy example made hundreds of calls, and a Guidance example made 7. Those numbers are from early 2024, and the libraries changed since then. The habit still holds: before you trust a framework, look at the requests that it really sends.\n\nOne privacy note carries over from w03d1. If you tag requests by user with `metadata.user_id`, send an opaque session or user id there. Never send an email or a name."
+ },
+ "sources": [
+  {
+   "title": "llm: usage (Simon Willison)",
+   "url": "https://llm.datasette.io/en/stable/usage.html"
+  },
+  {
+   "title": "Prompt caching (Anthropic)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  },
+  {
+   "title": "Python SDK (Anthropic)",
+   "url": "https://platform.claude.com/docs/en/api/sdks/python"
+  },
+  {
+   "title": "Show Me The Prompt (Hamel Husain, 2024)",
+   "url": "https://hamel.dev/blog/posts/prompt/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d3",
+   "idea": "The context window is the most tokens that a model can read in one call. Ollama cuts longer prompts without any warning."
+  },
+  {
+   "id": "w03d2",
+   "idea": "The model remembers nothing between calls. So your code keeps the chat as a list of user and assistant messages, and sends it again every turn."
+  },
+  {
+   "id": "w03d3",
+   "idea": "A stream can fail after HTTP 200, in the middle of a reply. So you retry only if no text was shown, and save a reply only after the final event."
+  },
+  {
+   "id": "w03d6",
+   "idea": "Prompt caching makes a repeat call cheaper when its prompt starts with exactly the same text as a recent call."
+  }
+ ],
+ "iso": {
+  "intro": "One small chat app that puts the week together. Step through the two files, one turn of the loop, trimming in pairs, and the turns that go wrong.",
+  "learn": [
+   "What each of the two files does",
+   "The six steps of one turn",
+   "Why the history is trimmed in pairs",
+   "What the loop does with a broken stream",
+   "How Ctrl+C and a bad key keep the chat alive"
+  ],
+  "steps": [
+   {
+    "t": "One app for the week",
+    "sec": 0,
+    "b": "History, streaming, a cost line, safe retries and three commands, in one loop.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Each feature comes from an earlier lesson this week."
+    ]
+   },
+   {
+    "t": "Two files, one job each",
+    "sec": 1,
+    "b": "providers.py talks to the model. chat_cli.py runs the loop.",
+    "c": [
+     "next",
+     "Rule",
+     "Keep provider details in one file. The loop never asks which model answers."
+    ]
+   },
+   {
+    "t": "One turn of the loop",
+    "sec": 2,
+    "b": "Read, append the question, stream, append the reply, trim, count the cost.",
+    "c": [
+     "tip",
+     "Tip",
+     "Keep the loop boring. A boring loop is easy to debug."
+    ]
+   },
+   {
+    "t": "Trim in pairs",
+    "sec": 2,
+    "b": "Past 20 messages, the loop drops the oldest question and its answer together.",
+    "c": [
+     "warn",
+     "Watch out",
+     "Trimming caps the cost, and it also forgets."
+    ]
+   },
+   {
+    "t": "A stream breaks halfway",
+    "sec": 3,
+    "b": "Text is already on the screen, so the loop drops the turn. Before any text, it retries once.",
+    "c": [
+     "next",
+     "Rule",
+     "Save a reply only when it is whole."
+    ]
+   },
+   {
+    "t": "Ctrl+C and a bad key",
+    "sec": 3,
+    "b": "A stopped reply stays, marked. A failed question leaves the history.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Report the problem, and keep the chat alive."
+    ]
+   }
+  ]
+ }
+}
