@@ -144,18 +144,20 @@ tocs = '<ol>' + "".join(tocl) + '</ol>'
 
 # Course contents
 weeks = json.load(open(REPO / "brief/index.json"))
+ORDER = [r["id"] for w in weeks for r in w["lessons"]]  # course day = place in the whole course, as on the main site
+def cday(lid): return f"Day {ORDER.index(lid) + 1}" if lid in ORDER else "Appendix"
 navh = ['<div class="nav__tools"><button data-all="open">Expand all</button><button data-all="close">Collapse all</button></div>']
 for w in weeks:
     items = []
     for j, r in enumerate(w["lessons"]):
         cur = r["id"] == X["id"]
         href = "#top" if cur else (f'../{r["id"]}/' if built(r["id"]) else f'../../#{r["id"]}')  # not redone yet: the older page on the main site
-        items.append(f'<a href="{href}"' + (' aria-current="page"' if cur else ('' if built(r["id"]) else ' data-old="1"')) + f'><span class="num">{j + 1}</span><span><b>{esc(r["title"])}</b><small>{r["dow"]} {r["date"][5:]}</small></span></a>')
+        items.append(f'<a href="{href}"' + (' aria-current="page"' if cur else ('' if built(r["id"]) else ' data-old="1"')) + f'><span class="num">{j + 1}</span><span><b>{esc(r["title"])}</b><small>{cday(r["id"])}</small></span></a>')
     op = " open" if w["week"] == X["week"] else ""
     navh.append(f'<details{op}><summary>Week {w["week"]} · {esc(w["title"])}<small>{len(w["lessons"])}</small></summary>{"".join(items)}</details>')
 
 WT = next(w["title"] for w in weeks if w["week"] == X["week"])
-META = {"id": X["id"], "title": X["title"], "goal": L["goal"], "minutes": X["minutes"], "crumb": f"Week {X['week']} · {WT}  /  Day {X['day']} · {X['dow']} {X['date']}"}
+META = {"id": X["id"], "title": X["title"], "goal": L["goal"], "minutes": X["minutes"], "crumb": f"Week {X['week']} · {WT}  /  Lesson {X['day']} · {cday(X['id'])}"}
 iso = L["iso"]
 
 listen = ""
