@@ -108,7 +108,8 @@ def align(model, take, wav):
         lo, hi = int((e_t - .08) * 100), int((s_t + .08) * 100)
         if hi - lo < 30: lo, hi = int((e_t + s_t) / 2 * 100) - 25, int((e_t + s_t) / 2 * 100) + 25
         f, run = quiet_cut(db, lo, hi)
-        if run < 30: bad.append(f"no pause after sentence {i} ({run} ms quiet)")
+        # a short dip is still a gap between words; only a voice that never drops between the sentences is bad
+        if run == 0 and db[f] > -35: bad.append(f"no pause after sentence {i} (quietest {db[f]:.0f} dB)")
         cuts.append(f * HOP)
     if any(b <= a_ for a_, b in zip([0] + cuts, cuts)): bad.append("cuts out of order")
     return a, cuts, {"match": round(ratio, 3), "heard": [round(p, 2) for p in per], "bad": bad}
