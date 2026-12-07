@@ -40,7 +40,9 @@ async function renderScene(browser, sc, idx, file) {
   fs.writeFileSync(html, framePage());
   await page.goto('file://' + html, { waitUntil: 'networkidle0' });
   await page.evaluate(async () => { for (const w of [400, 500, 600, 700]) await document.fonts.load(w + ' 16px Comfortaa'); await document.fonts.ready; window.setupMeasure(); });
-  const n = Math.round((sc.end - sc.start) * FPS);
+  // round the scene's start and end frame, not its length: per-scene rounding lost up to half a frame per scene, so an
+  // 8-scene video came out about 0.08 s shorter than its voice (found on w06d4)
+  const n = Math.round(sc.end * FPS) - Math.round(sc.start * FPS);
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-movflags', '+faststart', file], { stdio: ['pipe', 'inherit', 'inherit'] });
   for (let i = 0; i < n; i++) {
