@@ -4,131 +4,131 @@
  ],
  "steps": [
   {
-   "dur": 23.371,
+   "dur": 23.337,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.1,
+     "d": 4.5,
      "text": "A customer asks your support bot a simple question: what is the late fee?"
     },
     {
-     "t": 5.35,
-     "d": 3.494,
+     "t": 5.75,
+     "d": 3.118,
      "text": "Your app sends the question to the model, and nothing else."
     },
     {
-     "t": 9.594,
-     "d": 6.296,
+     "t": 9.618,
+     "d": 6.105,
      "text": "The model never saw your fee schedule. So it writes the most likely answer: $35."
     },
     {
-     "t": 16.64,
-     "d": 5.431,
+     "t": 16.473,
+     "d": 5.564,
      "text": "Your rule says $25. The answer sounds sure, and it is wrong."
     }
    ]
   },
   {
-   "dur": 14.045,
+   "dur": 14.1,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.459,
+     "d": 4.732,
      "text": "Now we fix it. The work starts before any customer asks."
     },
     {
-     "t": 5.709,
-     "d": 2.408,
+     "t": 5.982,
+     "d": 2.527,
      "text": "Your code reads the five policy documents."
     },
     {
-     "t": 8.867,
-     "d": 3.878,
+     "t": 9.259,
+     "d": 3.54,
      "text": "The chunker cuts each document into chunks of a few hundred tokens."
     }
    ]
   },
   {
-   "dur": 17.344,
+   "dur": 15.889,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.109,
+     "d": 4.606,
      "text": "The embedding model reads each chunk and writes a list of 768 numbers."
     },
     {
-     "t": 6.359,
-     "d": 5.258,
+     "t": 5.856,
+     "d": 5.072,
      "text": "Think of the list as a profile of the text. Close numbers mean close topics."
     },
     {
-     "t": 12.367,
-     "d": 3.677,
+     "t": 11.679,
+     "d": 2.91,
      "text": "The vector database keeps each chunk next to its numbers."
     }
    ]
   },
   {
-   "dur": 15.174,
+   "dur": 15.592,
    "beats": [
     {
      "t": 0.5,
-     "d": 2.721,
+     "d": 3.099,
      "text": "Now the customer asks the same question again."
     },
     {
-     "t": 3.971,
-     "d": 3.879,
+     "t": 4.349,
+     "d": 4.077,
      "text": "Your app turns the question into numbers with the same embedding model."
     },
     {
-     "t": 8.6,
-     "d": 5.274,
+     "t": 9.176,
+     "d": 5.116,
      "text": "The vector database returns the chunks with the closest numbers. The app keeps the top two."
     }
    ]
   },
   {
-   "dur": 15.743,
+   "dur": 16.383,
    "beats": [
     {
      "t": 0.5,
-     "d": 2.878,
+     "d": 3.382,
      "text": "The app puts the two chunks and the question into one prompt."
     },
     {
-     "t": 4.128,
-     "d": 3.478,
+     "t": 4.632,
+     "d": 3.61,
      "text": "The model reads the fee chunk and answers: $25."
     },
     {
-     "t": 8.356,
-     "d": 6.087,
+     "t": 8.992,
+     "d": 6.092,
      "text": "The app also shows the source line. The model stays the same. Only what it reads changes."
     }
    ]
   },
   {
-   "dur": 23.364,
+   "dur": 22.918,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.477,
+     "d": 4.867,
      "text": "Now we break it on purpose. A customer writes: I was charged twice."
     },
     {
-     "t": 5.727,
-     "d": 5.155,
+     "t": 6.117,
+     "d": 4.799,
      "text": "The refund chunk has the answer, but it ranks third. A top two search drops it."
     },
     {
-     "t": 11.631,
-     "d": 5.297,
+     "t": 11.665,
+     "d": 4.965,
      "text": "The model never sees the refund text. The honest answer is: I do not know."
     },
     {
-     "t": 17.679,
-     "d": 4.386,
+     "t": 17.381,
+     "d": 4.237,
      "text": "So when an answer is wrong, print what the search found before you change the prompt."
     }
    ]
