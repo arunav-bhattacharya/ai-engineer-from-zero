@@ -1201,6 +1201,239 @@
   G.chunks = function (x, y, count, over) { var half = ((count || 3) - 1) * chunkPitch(over) / 2; return { x: x, y: y, a: 2 * (half + CHUNK.hv) + 12, t: 3 }; };
   D.Chunks = Chunks;
 
+  /* ---------- Flat and 2.5D kinds (added for mixed diagrams: Sequence, Flowchart, Tiles, Stack, Spot) ----------
+     Depth does not help every idea. Pick, for each step or scene, the kind that shows the idea best
+     (the skill's "Choose the kind" table):
+       Sequence   who says what, and when: time runs down, solid arrow = a request, dashed = a reply
+       Flowchart  decisions and if-then logic: rounded ends, boxes for steps, diamonds for questions
+       Tiles      a short ordered process: numbered cards with a thick edge (2.5D)
+       Stack      levels, each one relies on the one below; explode: true = "what is this made of?"
+       Spot       a numbered marker on an analogy scene; the key goes in pills
+     Sequence, Flowchart, Tiles and Spot use screen coordinates, not grid nodes: a scene of only those returns
+     grid: false, so the stage draws no floor. Stack is iso (a column of slabs) and sits on or off the floor.
+     Same theme as the iso objects: ink outlines, the material colours, the diagram font, and the hard offset shadow
+     of the pills. Text sits inside a box, a card or a pill (light fills), so it reads in the dark theme too.
+     Arrows are ido-link paths, so the dark theme recolours them like every other link. */
+  var FLAT = { blue: ['#dfebf9', '#a9c5e8'], green: ['#e2f2d7', '#b3d79f'], orange: ['#fee6cc', '#f3b47f'], yellow: ['#fff3d6', '#f6cd82'],
+    purple: ['#f2eaf9', '#cbbae6'], paper: ['#fdfaf5', '#d9cdbd'], red: ['#fbebe7', '#e5a397'] };
+  var flatMat = function (m) { return FLAT[m] || FLAT[m === 'violet' ? 'purple' : 'paper']; };
+  var textW = function (t, px) { var w = D.measure ? D.measure(String(t)) : String(t).length * 6.3; return w * (px || 10.5) / 10.5; };
+  // Break text into lines that fit maxW at font size px. "\n" forces a break.
+  function wrapText(t, maxW, px) {
+    var out = [];
+    String(t).split('\n').forEach(function (para) {
+      var line = '';
+      para.split(' ').forEach(function (w) {
+        var next = line ? line + ' ' + w : w;
+        if (line && textW(next, px) > maxW) { out.push(line); line = w; } else line = next;
+      });
+      out.push(line);
+    });
+    return out;
+  }
+  function textLines(lines, cx, cy, px, o) {
+    o = o || {}; var lh = o.lh || px * 1.36, y0 = cy - (lines.length - 1) * lh / 2 + px * 0.36;
+    return lines.map(function (l, i) {
+      return '<text x="' + n(cx) + '" y="' + n(y0 + i * lh) + '" class="ido-t-pill" text-anchor="middle" font-size="' + px + '" font-weight="' + (o.weight || 700) + '" fill="' + (o.fill || INK) + '">' + esc(l) + '</text>';
+    }).join('');
+  }
+  // A flat card: the hard offset shadow of a pill, a light fill, an ink outline. hi = the green glow of an active object.
+  function flatBox(x, y, w, h, fill, o) {
+    o = o || {}; var r = o.rx != null ? o.rx : 8, s = '';
+    if (o.hi) s += '<rect x="' + n(x - 6) + '" y="' + n(y - 6) + '" width="' + n(w + 12) + '" height="' + n(h + 12) + '" rx="' + n(r + 6) + '" fill="#e2f2d7" fill-opacity=".85" stroke="#9fca7f" stroke-width="1.6"/>';
+    s += '<rect x="' + n(x) + '" y="' + n(y + 2.5) + '" width="' + n(w) + '" height="' + n(h) + '" rx="' + n(r) + '" fill="#1c1a17"/>' +
+      '<rect x="' + n(x) + '" y="' + n(y) + '" width="' + n(w) + '" height="' + n(h) + '" rx="' + n(r) + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="' + (o.hi ? 2 : 1.4) + '"/>';
+    return s;
+  }
+  function flatDiamond(cx, cy, w, h, fill, o) {
+    o = o || {}; var pts = function (dx, dy, g) { return poly([[cx + dx, cy - h / 2 - g + dy], [cx + w / 2 + g + dx, cy + dy], [cx + dx, cy + h / 2 + g + dy], [cx - w / 2 - g + dx, cy + dy]]); }, s = '';
+    if (o.hi) s += '<path d="' + pts(0, 0, 8) + '" fill="#e2f2d7" fill-opacity=".85" stroke="#9fca7f" stroke-width="1.6" stroke-linejoin="round"/>';
+    return s + '<path d="' + pts(0, 2.5, 0) + '" fill="#1c1a17" stroke="#1c1a17" stroke-width="1.4" stroke-linejoin="round"/>' +
+      '<path d="' + pts(0, 0, 0) + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="' + (o.hi ? 2 : 1.4) + '" stroke-linejoin="round"/>';
+  }
+  // An arrow along points (screen coordinates). dash = a reply or a step not reached yet; head: false = a plain line.
+  function flatArrow(pts, o) {
+    o = o || {};
+    return '<path class="ido-link"' + (o.id ? ' id="' + o.id + '"' : '') + ' d="M' + pts.map(P).join(' L') + '" fill="none" stroke="' + INK + '" stroke-width="' + (o.w || 1.9) + '"' +
+      (o.dash ? ' stroke-dasharray="5 4.5"' : '') + ' stroke-linecap="round" stroke-linejoin="round"' + (o.head === false ? '' : ' marker-end="url(#ido-arrow)"') + '/>';
+  }
+  // Pull the ends of a polyline in: 4 px at the start, 9 px at the end, so the arrowhead shows (as Connect does).
+  function trimEnds(p, a, b) {
+    var mv = function (from, to, d) { var dx = to[0] - from[0], dy = to[1] - from[1], L = Math.sqrt(dx * dx + dy * dy) || 1; return [from[0] + dx * d / L, from[1] + dy * d / L]; };
+    p = p.slice(); p[0] = mv(p[0], p[1], a == null ? 4 : a); p[p.length - 1] = mv(p[p.length - 1], p[p.length - 2], b == null ? 9 : b); return p;
+  }
+  function badge(cx, cy, k, o) {
+    o = o || {}; var r = o.r || 8.5;
+    return '<circle cx="' + n(cx) + '" cy="' + n(cy + 1.8) + '" r="' + r + '" fill="#1c1a17"/>' +
+      '<circle cx="' + n(cx) + '" cy="' + n(cy) + '" r="' + r + '" fill="' + (o.fill || '#fbf6ef') + '" stroke="' + INK + '" stroke-width="1.3"/>' +
+      '<text x="' + n(cx) + '" y="' + n(cy + r * 0.4) + '" class="ido-t-count" text-anchor="middle" font-size="' + n(r * 1.12) + '" font-weight="700" fill="' + (o.ink || INK) + '">' + esc(k) + '</text>';
+  }
+  var pillW = function (t) { return textW(t) + 18; };
+
+  // ---- Sequence: who says what, and when ----
+  // o = { x (centre), y (top), w, row, actors: [{ id, name, mat }], msgs: [{ from, to, text, reply }],
+  //       phases: [{ at: msgIndex, label }], upto: last message shown (index), hot: message index, hiActors: [id] }
+  // A message to itself (from === to) draws a small loop on the right of its lifeline.
+  function seqLayout(o) {
+    var A = o.actors, w = o.w || 560, row = o.row || 40, head = 30, ids = {}, ph = {};
+    A.forEach(function (a, i) { ids[a.id || a.name] = i; });
+    (o.phases || []).forEach(function (p) { ph[p.at] = p.label; });
+    var cx = function (i) { return o.x - w / 2 + w * (i + 0.5) / A.length; };
+    var y = o.y + head + 34, rows = [], phases = [];
+    o.msgs.forEach(function (m, k) {
+      if (ph[k] != null) { phases.push({ y: y - 14, label: ph[k] }); y += 22; }
+      rows.push({ y: y, a: ids[m.from], b: ids[m.to] });
+      y += m.from === m.to ? row + 12 : row;
+    });
+    return { cx: cx, rows: rows, phases: phases, head: head, bottom: y - row + 18, w: w };
+  }
+  function seqPts(lay, r) {
+    var x1 = lay.cx(r.a), x2 = lay.cx(r.b);
+    if (r.a === r.b) return [[x1 + 4, r.y - 6], [x1 + 34, r.y - 6], [x1 + 34, r.y + 10], [x1 + 13, r.y + 10]];
+    var d = x2 > x1 ? 1 : -1; return [[x1 + d * 5, r.y], [x2 - d * 9, r.y]];
+  }
+  function Sequence(o) {
+    var lay = seqLayout(o), A = o.actors, upto = o.upto == null ? o.msgs.length - 1 : o.upto, hiA = {}, s = '', top = '';
+    (o.hiActors || []).forEach(function (k) { hiA[k] = true; });
+    // phase bands: a faint rule across and a pill on the left
+    lay.phases.forEach(function (p) {
+      s += '<path d="M' + P([o.x - lay.w / 2, p.y]) + ' H' + n(o.x + lay.w / 2) + '" stroke="#a8916f" stroke-opacity=".55" stroke-width="1.1" stroke-dasharray="2 4"/>';
+      top += D.Pill({ x: o.x - lay.w / 2 + pillW(p.label) / 2, y: p.y, text: p.label, tone: 'sand' });
+    });
+    // lifelines, then the actors on top
+    A.forEach(function (a, i) {
+      s += '<path class="ido-link" d="M' + P([lay.cx(i), o.y + lay.head + 3]) + ' V' + n(lay.bottom) + '" fill="none" stroke="' + INK + '" stroke-width="1.2" stroke-dasharray="2 5" stroke-opacity=".6"/>';
+      var bw = Math.max(textW(a.name, 11) + 26, 86);
+      s += flatBox(lay.cx(i) - bw / 2, o.y, bw, lay.head, flatMat(a.mat || 'blue')[0], { rx: 7, hi: hiA[a.id || a.name] }) +
+        textLines([a.name], lay.cx(i), o.y + lay.head / 2, 11);
+    });
+    // messages: arrow, then a number badge and a pill above it
+    o.msgs.forEach(function (m, k) {
+      if (k > upto) return;
+      var r = lay.rows[k], pts = seqPts(lay, r), hot = o.hot === k, self = r.a === r.b;
+      s += flatArrow(pts, { dash: m.reply, w: hot ? 2.6 : 1.9, id: o.idp ? o.idp + k : null });
+      var pw = pillW(m.text), gw = 21 + pw;
+      var mx = self ? pts[1][0] + 8 + gw / 2 : (pts[0][0] + pts[1][0]) / 2, my = self ? r.y + 2 : r.y - 13;
+      top += badge(mx - gw / 2 + 8.5, my, m.n || k + 1, hot ? { fill: '#7fc278', ink: INK } : {}) +
+        D.Pill({ x: mx - gw / 2 + 21 + pw / 2, y: my, text: m.text, tone: m.tone || (m.reply ? 'mint' : 'plain') });
+    });
+    return wrapG('ido-seq', s + top, o);
+  }
+  // the points of message k, for a packet: geo.pathAt(G.seqMsg(o, k), f)
+  G.seqMsg = function (o, k) { var lay = seqLayout(o); return seqPts(lay, lay.rows[k]); };
+
+  // ---- Flowchart: decisions and if-then logic ----
+  // o = { nodes: [{ id, kind: 'end' | 'step' | 'ask', x, y, text, mat, maxW }], edges: [{ from, to, label, via: 'h' | 'v' }],
+  //       hot: [node ids], dim: [node ids], upto: last edge drawn (index) }
+  // (x, y) is the node's centre. Put the main path on one column; a branch leaves a diamond sideways (via 'h':
+  // across, then down) or downwards (via 'v': down, then across). Edge labels: 'yes' is mint, 'no' is red.
+  function flowNodes(o) {
+    var N = {};
+    o.nodes.forEach(function (d) {
+      var kind = d.kind || 'step', px = 11, lines = wrapText(d.text, d.maxW || (kind === 'ask' ? 120 : 150), px);
+      var t0 = Math.max.apply(null, lines.map(function (l) { return textW(l, px); })), w, h;
+      if (kind === 'ask') { w = Math.max(t0 * 1.45 + 40, 116); h = Math.max(lines.length * 15 + 36, 60); }
+      else { w = Math.max(t0 + 30, kind === 'end' ? 92 : 104); h = lines.length * 15 + 19; }
+      N[d.id] = { d: d, kind: kind, lines: lines, x: d.x, y: d.y, w: w, h: h };
+    });
+    return N;
+  }
+  var nodeSide = function (b, s) { return s === 't' ? [b.x, b.y - b.h / 2] : s === 'b' ? [b.x, b.y + b.h / 2] : s === 'l' ? [b.x - b.w / 2, b.y] : [b.x + b.w / 2, b.y]; };
+  function flowPts(N, e) {
+    var A = N[e.from], B = N[e.to], dx = B.x - A.x, dy = B.y - A.y, p;
+    if (Math.abs(dx) < 2) p = dy > 0 ? [nodeSide(A, 'b'), nodeSide(B, 't')] : [nodeSide(A, 't'), nodeSide(B, 'b')];
+    else if (Math.abs(dy) < 2) p = dx > 0 ? [nodeSide(A, 'r'), nodeSide(B, 'l')] : [nodeSide(A, 'l'), nodeSide(B, 'r')];
+    else if ((e.via || 'h') === 'h') { var a = nodeSide(A, dx > 0 ? 'r' : 'l'), b = nodeSide(B, dy > 0 ? 't' : 'b'); p = [a, [b[0], a[1]], b]; }
+    else { var a2 = nodeSide(A, dy > 0 ? 'b' : 't'), b2 = nodeSide(B, dx > 0 ? 'l' : 'r'); p = [a2, [a2[0], b2[1]], b2]; }
+    return trimEnds(p);
+  }
+  function Flowchart(o) {
+    var N = flowNodes(o), hot = {}, dim = {}, s = '', nodes = '', top = '', upto = o.upto == null ? o.edges.length - 1 : o.upto;
+    (o.hot || []).forEach(function (k) { hot[k] = true; }); (o.dim || []).forEach(function (k) { dim[k] = true; });
+    o.edges.forEach(function (e, k) {
+      if (k > upto) return;
+      var p = flowPts(N, e);
+      s += flatArrow(p, { dash: e.dash, id: o.idp ? o.idp + k : null });
+      if (e.label) {
+        var hz = Math.abs(p[1][1] - p[0][1]) < 1, pw = pillW(e.label);
+        var at = hz ? [p[0][0] + (p[1][0] > p[0][0] ? 1 : -1) * (pw / 2 + 8), p[0][1] - 14] : [p[0][0] + pw / 2 + 9, p[0][1] + (p[1][1] > p[0][1] ? 16 : -16)];
+        top += D.Pill({ x: at[0], y: at[1], text: e.label, tone: e.label === 'yes' ? 'mint' : e.label === 'no' ? 'danger' : 'plain' });
+      }
+    });
+    Object.keys(N).forEach(function (id) {
+      var b = N[id], d = b.d, g, f;
+      if (b.kind === 'ask') { f = flatMat(d.mat || 'yellow')[0]; g = flatDiamond(b.x, b.y, b.w, b.h, f, { hi: hot[id] }); }
+      else { f = flatMat(d.mat || (b.kind === 'end' ? 'green' : 'blue'))[0]; g = flatBox(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, f, { rx: b.kind === 'end' ? b.h / 2 : 7, hi: hot[id] }); }
+      g += textLines(b.lines, b.x, b.y, 11, { lh: 15 });
+      nodes += dim[id] ? '<g opacity=".35">' + g + '</g>' : g;
+    });
+    return wrapG('ido-flow', s + nodes + top, o);
+  }
+  // the points of edge k, for a packet: geo.pathAt(G.flowEdge(o, k), f)
+  G.flowEdge = function (o, k) { return flowPts(flowNodes(o), o.edges[k]); };
+
+  // ---- Tiles: a short ordered process, as numbered cards with a thick edge (2.5D) ----
+  // o = { x (centre), y (top), w, h, gap, gapY, cols, steps: [{ title, text, mat }], active: index, fade: true }
+  // Before the active card: done (a tick). After it: dashed arrows, and with fade the cards are pale.
+  // Rows run left to right; the arrow from a row's last card turns down to the next row's first card.
+  function tilesAt(o) {
+    var cols = o.cols || o.steps.length, w = o.w || 150, h = o.h || 96, gx = o.gap || 46, gy = o.gapY || 54, edge = 7;
+    var total = cols * w + (cols - 1) * gx;
+    return { w: w, h: h, edge: edge, gy: gy, cols: cols,
+      at: function (i) { return [o.x - total / 2 + (i % cols) * (w + gx), o.y + Math.floor(i / cols) * (h + edge + gy)]; } };
+  }
+  function tilePts(T, i) {
+    var a = T.at(i), b = T.at(i + 1);
+    if (Math.floor(i / T.cols) === Math.floor((i + 1) / T.cols)) return trimEnds([[a[0] + T.w, a[1] + T.h / 2], [b[0], b[1] + T.h / 2]]);
+    var my = a[1] + T.h + T.edge + T.gy / 2;
+    return trimEnds([[a[0] + T.w / 2, a[1] + T.h + T.edge], [a[0] + T.w / 2, my], [b[0] + T.w / 2, my], [b[0] + T.w / 2, b[1]]]);
+  }
+  function Tiles(o) {
+    var S = o.steps, T = tilesAt(o), s = '', act = o.active;
+    for (var i = 0; i + 1 < S.length; i++) s += flatArrow(tilePts(T, i), { dash: act != null && i >= act, id: o.idp ? o.idp + i : null });
+    S.forEach(function (st, i) {
+      var p = T.at(i), m = flatMat(st.mat || 'paper'), on = act === i, done = act != null && i < act, lift = on ? -3 : 0, g = '';
+      g += '<rect x="' + n(p[0] + 6) + '" y="' + n(p[1] + T.h + T.edge - 6) + '" width="' + n(T.w - 12) + '" height="10" rx="5" fill="' + SHADOW + '" opacity=".28" filter="url(#ido-blur-md)"/>';
+      if (on) g += '<rect x="' + n(p[0] - 6) + '" y="' + n(p[1] + lift - 6) + '" width="' + n(T.w + 12) + '" height="' + n(T.h + T.edge + 12) + '" rx="16" fill="#e2f2d7" fill-opacity=".85" stroke="#9fca7f" stroke-width="1.6"/>';
+      g += '<rect x="' + n(p[0]) + '" y="' + n(p[1] + T.edge) + '" width="' + n(T.w) + '" height="' + n(T.h) + '" rx="11" fill="' + m[1] + '" stroke="' + INK + '" stroke-width="1.4"/>' +
+        '<rect x="' + n(p[0]) + '" y="' + n(p[1] + lift) + '" width="' + n(T.w) + '" height="' + n(T.h) + '" rx="11" fill="' + m[0] + '" stroke="' + INK + '" stroke-width="' + (on ? 2 : 1.4) + '"/>';
+      g += badge(p[0] + 17, p[1] + lift + 17, i + 1, on ? { fill: '#7fc278', ink: INK } : { fill: INK, ink: '#fbf6ef' });
+      if (done) g += '<path d="M' + P([p[0] + T.w - 22, p[1] + lift + 17]) + ' l4 4 l8 -8" fill="none" stroke="#2f8a43" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+      var tl = wrapText(st.title, T.w - 20, 11.5), bl = st.text ? wrapText(st.text, T.w - 20, 10) : [];
+      g += textLines(tl, p[0] + T.w / 2, p[1] + lift + 42 + (tl.length - 1) * 7.5, 11.5, { lh: 15 });
+      if (bl.length) g += textLines(bl, p[0] + T.w / 2, p[1] + lift + 52 + tl.length * 15 + (bl.length - 1) * 6.5 - 8, 10, { weight: 500, fill: '#4a443d', lh: 13 });
+      s += o.fade && act != null && i > act ? '<g opacity=".45">' + g + '</g>' : g;
+    });
+    return wrapG('ido-tiles', s, o);
+  }
+  G.tileStep = function (o, i) { return tilePts(tilesAt(o), i); };
+
+  // ---- Stack: levels, as slabs one above the other (iso) ----
+  // o = { x, y (top slab's top-face centre), hu, hv, t, gap, layers: [{ name, mat, tone }] (top first), hot: index,
+  //       explode: true (the slabs part fully: the parts of one thing; use hu = hv = 30 to 36 for 3 or 4 parts), side: 'right' | 'left' (where the name pills go) }
+  // Each slab gets a pill on one side with a dashed leader. A packet can drop through the stack: G.stackY(o, i) is slab i's y.
+  function Stack(o) {
+    var L = o.layers, hu = o.hu || 56, hv = o.hv || 56, h = o.t || 10, gap = o.gap || (o.explode ? hu + hv + 12 : 24), s = '', lab = '';
+    var right = o.side !== 'left', edgeX = right ? o.x + hu + hv : o.x - hu - hv, X0 = edgeX + (right ? 30 : -30);
+    for (var i = L.length - 1; i >= 0; i--) {
+      var y = o.y + i * (h + gap), ly = L[i], hot = o.hot === i, ty = y + (hu - hv) / 2 * (right ? 1 : -1) + h / 2;
+      if (hot) s += ring(o.x, y + h + 3, hu + 7, hv + 7);
+      s += prism(o.x, y, hu, hv, h, ly.mat || 'slab', { sdy: 7, sop: .16, sw: hot ? 2.1 : 1.4 });
+      var pw = pillW(ly.name);
+      lab += '<path class="ido-link" d="M' + P([edgeX + (right ? 5 : -5), ty]) + ' H' + n(X0 + (right ? -3 : 3)) + '" fill="none" stroke="' + INK + '" stroke-width="1.2" stroke-dasharray="2 3"/>' +
+        D.Pill({ x: X0 + (right ? pw / 2 : -pw / 2), y: ty, text: ly.name, tone: hot ? 'violet' : (ly.tone || 'plain') });
+    }
+    return wrapG('ido-stack', s + lab, o);
+  }
+  G.stack = function (x, y, n0, hu, hv, t, gap) { hu = hu || 56; hv = hv || 56; var H = (n0 || 3) * ((t || 10) + (gap || 24)); return { x: x, y: y, a: hu + hv, t: H }; };
+  G.stackY = function (o, i) { return o.y + i * ((o.t || 10) + (o.gap || (o.explode ? (o.hu || 56) + (o.hv || 56) + 12 : 24))); };
+
+  // ---- Spot: a numbered marker on an analogy scene (the key below or beside it, in pills) ----
+  function Spot(o) { return wrapG('ido-spot', badge(o.x, o.y, o.n, { r: o.r || 10, fill: o.hot ? '#7fc278' : null }), o); }
+
+  Object.assign(D, { Sequence: Sequence, Flowchart: Flowchart, Tiles: Tiles, Stack: Stack, Spot: Spot,
+    flat: { box: flatBox, diamond: flatDiamond, arrow: flatArrow, badge: badge, wrap: wrapText, text: textLines, trim: trimEnds, mats: FLAT } });
+
   /* ---------- Outlines and catalog ---------- */
   G.person = function (x, y) { return { x: x, y: y, a: 20, t: 40 }; };
   G.docs = function (x, y) { return { x: x, y: y, a: 30, t: 16 }; };
@@ -1258,6 +1491,11 @@
     { name: 'Photo', geo: 'photo', what: 'a framed picture: an image as input, a screenshot, a scanned page' },
     { name: 'Mic', geo: 'mic', what: 'a desk microphone: speech as input, a voice agent, a recorded call' },
     { name: 'Chunks', geo: 'chunks', what: 'index cards cut from one document, in a row: chunks; section colours, a mixed card is a bad cut, amber overlap, a header band (links reach its ends along V)' },
+    { name: 'Sequence', geo: null, kind: 'flat', what: 'flat 2D, who says what and when: actors on top, lifelines down, numbered messages (solid request, dashed reply, a loop for a call to itself), phase bands; reveal with upto (scene grid: false)' },
+    { name: 'Flowchart', geo: null, kind: 'flat', what: 'flat 2D, decisions and if-then logic: rounded start and end, boxes for steps, diamonds for questions, yes and no branches (scene grid: false)' },
+    { name: 'Tiles', geo: null, kind: 'flat', what: '2.5D step journey: numbered cards with a thick edge for a short ordered process; active card lifts, done cards get a tick (scene grid: false)' },
+    { name: 'Stack', geo: 'stack', kind: 'iso', what: 'layers as floating slabs, each relies on the one below (a protocol stack, a context build-up, a platform); explode: true shows the parts of one thing' },
+    { name: 'Spot', geo: null, kind: 'flat', what: 'a numbered marker for an analogy scene: number the parts of the picture, then name them in pills (the key)' },
     { name: 'Say', geo: null, what: 'a chat message: anything a person or a bot says (bright, with an avatar; from person | bot, verdict right | wrong)' },
     { name: 'Device', geo: 'device', what: 'a laptop on a desk (core)' },
     { name: 'Server', geo: 'server', what: 'a rack of machines (core)' },

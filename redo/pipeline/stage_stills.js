@@ -20,7 +20,7 @@ const [page, outDir, theme, list] = process.argv.slice(2);
   for (const sb of list.split(',')) {
     const [s, bb] = sb.split(':').map(Number);
     await p.evaluate((s, bb) => {
-      const L = window.LESSON_STAGE, sc = L.scene(s, bb); sc.viewBox = L.viewBox; sc.grid = true;
+      const L = window.LESSON_STAGE, sc = L.scene(s, bb); sc.viewBox = L.viewBox; sc.grid = sc.grid !== false;
       IsoDiagram.Stage(document.getElementById('canvas'), sc);
       document.querySelectorAll('.ido-enter').forEach(e => { e.style.animation = 'none'; });
     }, s, bb);

@@ -76,6 +76,20 @@ $PY redo/pipeline/lesson.py LID build
 - To voice one take again, delete its `.wav` and `.txt` in `.work/LID/clips/algieba/` here, then run the stages again: the deletion goes up with the sources.
 - In a worktree that is older than this section, run the main checkout's copy: `bash /Users/arunav/workspace/claude-code/ai-engineer-from-zero/redo/pipeline/remote.sh ...`
 
+## Diagram kinds: mix them
+
+Isometric 3D is the house look, not the only kind. For each tour step and video scene, pick the kind that shows the idea best: the skill's "Choose the diagram kind" section has the table of nine kinds and their rules. The library now has five more objects for that:
+
+- `Sequence`: who says what, and when (flat 2D, time runs down, solid request, dashed reply).
+- `Flowchart`: decisions and if-then logic (flat 2D, diamonds for questions, yes and no branches).
+- `Tiles`: a short ordered process as numbered 2.5D cards.
+- `Stack`: levels as slabs (`explode: true` shows the parts of one thing).
+- `Spot`: numbered markers for an analogy scene.
+
+A step that uses a flat kind returns `grid: false` from `scene()`. Start each lesson with an iso scene, then change the kind when the idea changes shape (a request and reply order, a decision, a pipeline). One kind per step. Keep each actor's name and material the same across kinds.
+
+To get these objects in an older worktree, cherry-pick the commit that added them (see the parent's message for its sha). If `library.js` conflicts, keep both blocks.
+
 ## Shared files
 
 Other sessions work on other weeks at the same time, on their own branches. To keep the merge easy:

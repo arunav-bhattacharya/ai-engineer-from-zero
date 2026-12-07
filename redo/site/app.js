@@ -45,7 +45,7 @@
       var changed = lastChips[c[0]] != null && lastChips[c[0]] !== c[1]; lastChips[c[0]] = c[1];
       return '<div class="ido-chip' + (changed ? ' is-changed' : '') + '" data-level="' + c[2] + '"><span class="ido-chip__label">' + c[0] + '</span><span class="ido-chip__value">' + c[1] + '</span></div>';
     }).join('');
-    var sc = L.scene(s, b); sc.viewBox = L.viewBox; sc.grid = L.grid !== false;
+    var sc = L.scene(s, b); sc.viewBox = L.viewBox; sc.grid = sc.grid !== false && L.grid !== false;   // a flat step (grid: false) draws no floor
     stopAnims(); D.Stage($('canvas'), sc);
     (sc.anims || []).forEach(function (a) {
       var o = Object.assign({}, a[2] || {}), delay = o.delay || 0; delete o.delay;
