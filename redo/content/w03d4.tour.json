@@ -1,0 +1,70 @@
+{
+ "lesson": "w03d4",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w03d4.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "Sam emails a payment request. Your code asks Claude for the amount and the date, and adds: reply in JSON."},
+    {"text": "Most replies parse. Your code reads the amount and the date, and puts a payment job in the queue."},
+    {"text": "Then email 47 comes back with a friendly sentence first: Sure! Here it is.",
+     "say": "Then email forty-seven comes back with a friendly sentence first. Sure! Here it is."},
+    {"text": "json.loads gives up, and the batch job crashes. A parser that fails one time in fifty fails many times a day.",
+     "say": "The JSON parser gives up, and the batch job crashes. A parser that fails one time in fifty fails many times a day."}
+   ],
+   "rule": ["warn", "The trap", "A parser that fails one time in fifty fails many times a day."]
+  },
+  {
+   "beats": [
+    {"text": "Now your code sends a JSON schema with the request: a number called amount, and a string called due_date.",
+     "say": "Now your code sends a JSON schema with the request. A number called amount, and a string called due date."},
+    {"text": "The provider forces the reply to match the schema. No sentence first, and no code fence."},
+    {"text": "Pydantic checks the reply, and turns it into a typed object. The payment job goes into the queue."},
+    {"text": "Every reply now has the same shape. The parser works every time."}
+   ],
+   "rule": ["next", "Rule", "When code reads the reply, send a schema. Never hope for JSON."]
+  },
+  {
+   "beats": [
+    {"text": "How does the provider force a shape? At each step, the model scores every possible next token."},
+    {"text": "Say that the reply so far is {\"amount\": . The schema says that a number comes next, so a token like 42 is allowed.",
+     "say": "Say that the reply so far is the amount key and a colon. The schema says that a number comes next, so a token like forty-two is allowed."},
+    {"text": "A token like \"about\" is blocked. Its chance is set to zero before the pick.",
+     "say": "A token like about is blocked. Its chance is set to zero before the pick."},
+    {"text": "Claude builds a grammar from the schema on the first call, so that call is slower. Then it caches the grammar for 24 hours.",
+     "say": "Claude builds a grammar from the schema on the first call, so that call is slower. Then it caches the grammar for twenty-four hours."}
+   ],
+   "rule": ["insight", "Key idea", "The mask controls the form. The scores of the model still control the content."]
+  },
+  {
+   "beats": [
+    {"text": "One Pydantic class describes the shape. You write it once, and every provider uses it."},
+    {"text": "On Claude, messages.parse sends the schema, and parsed_output holds the typed object.",
+     "say": "On Claude, the parse helper on messages sends the schema, and the parsed output holds the typed object."},
+    {"text": "On OpenAI, responses.parse does the same, and output_parsed holds the object.",
+     "say": "On Open A I, the parse helper on responses does the same, and the output parsed field holds the object."},
+    {"text": "On Ollama, the schema goes in the format field, and the same constrained decoding applies."}
+   ],
+   "rule": ["tip", "Analogy", "A schema is a form with boxes. Pydantic is the clerk who checks every box."]
+  },
+  {
+   "beats": [
+    {"text": "A small local model gets the schema in the system prompt, at temperature 0. Its first reply has no due_date.",
+     "say": "A small local model gets the schema in the system prompt, at temperature zero. Its first reply has no due date."},
+    {"text": "Pydantic raises a ValidationError. Your code sends the error text back, and asks for a fix.",
+     "say": "Pydantic raises a validation error. Your code sends the error text back, and asks for a fix."},
+    {"text": "The second reply passes the check. The payment job goes into the queue."},
+    {"text": "Your code stops after a few tries, and logs every retry."}
+   ],
+   "rule": ["tip", "Tip", "Keep MAX_TRIES small, and log every retry."]
+  },
+  {
+   "beats": [
+    {"text": "This reply passes the schema. But the amount is below zero, and the date is in the past."},
+    {"text": "Three more cases reach your code: a refusal, cut-off JSON, and an enum value in the wrong case."},
+    {"text": "Business rules in your code check the values, and stop this payment job."},
+    {"text": "No parsed amount moves money without a rule or a human check. Log the raw text next to the object."}
+   ],
+   "rule": ["next", "Rule", "A schema checks the shape. Your code checks the values."]
+  }
+ ]
+}

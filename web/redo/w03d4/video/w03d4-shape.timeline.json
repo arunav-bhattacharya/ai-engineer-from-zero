@@ -1,0 +1,211 @@
+{
+ "slug": "w03d4-shape",
+ "title": "From \"JSON please\" to constrained decoding",
+ "duration": 205.826,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 11.778,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 5.852,
+     "text": "You ask the model for JSON. It says yes. The demo works."
+    },
+    {
+     "start": 7.002,
+     "end": 10.578,
+     "text": "So why does the batch job crash on email forty-seven? ..."
+    }
+   ]
+  },
+  {
+   "id": "hope",
+   "beat": "FAMILIAR + PAIN",
+   "start": 11.778,
+   "end": 42.74,
+   "lines": [
+    {
+     "start": 12.578,
+     "end": 18.316,
+     "text": "Start with the prompt that you know. Read this email, and reply in JSON."
+    },
+    {
+     "start": 19.266,
+     "end": 24.106,
+     "text": "Most replies come back clean. Your code reads the amount and the date."
+    },
+    {
+     "start": 25.256,
+     "end": 30.547,
+     "text": "Then one reply starts with a friendly sentence. Sure! Here it is."
+    },
+    {
+     "start": 31.497,
+     "end": 35.991,
+     "text": "Another one comes in a code fence. And one more renames the date field."
+    },
+    {
+     "start": 36.941,
+     "end": 41.54,
+     "text": "Each one breaks the parser. A polite request is still only a request."
+    }
+   ]
+  },
+  {
+   "id": "scale",
+   "beat": "PREDICT + BREAK",
+   "start": 42.74,
+   "end": 67.361,
+   "lines": [
+    {
+     "start": 43.54,
+     "end": 50.874,
+     "text": "One failure in fifty sounds fine. Make a guess. Ten thousand emails a day. How many crashes? ..."
+    },
+    {
+     "start": 54.074,
+     "end": 60.546,
+     "text": "Two hundred. Every day. These numbers are only an example, but the math is real."
+    },
+    {
+     "start": 61.496,
+     "end": 66.161,
+     "text": "A parser that fails one time in fifty fails many times a day at scale."
+    }
+   ]
+  },
+  {
+   "id": "schema",
+   "beat": "NAME",
+   "start": 67.361,
+   "end": 89.269,
+   "lines": [
+    {
+     "start": 68.161,
+     "end": 71.986,
+     "text": "So stop asking. Send a JSON schema instead."
+    },
+    {
+     "start": 72.936,
+     "end": 82.789,
+     "text": "A JSON schema describes the shape of other JSON. A number called amount. A string called due date. Both required."
+    },
+    {
+     "start": 83.739,
+     "end": 88.069,
+     "text": "The provider forces the reply to match it. This is structured output."
+    }
+   ]
+  },
+  {
+   "id": "form",
+   "beat": "ANALOGY + MAP",
+   "start": 89.269,
+   "end": 113.204,
+   "lines": [
+    {
+     "start": 90.069,
+     "end": 91.453,
+     "text": "Think of a paper form."
+    },
+    {
+     "start": 92.403,
+     "end": 97.59,
+     "text": "JSON please is a blank page. You hope that the other person lays it out right."
+    },
+    {
+     "start": 98.54,
+     "end": 106.804,
+     "text": "A schema is a form with labeled boxes. Each box is a field. Each dropdown is a fixed set of values."
+    },
+    {
+     "start": 107.754,
+     "end": 112.004,
+     "text": "You cannot write a poem into a dropdown. Well, you can try."
+    }
+   ]
+  },
+  {
+   "id": "mask",
+   "beat": "SHOW",
+   "start": 113.204,
+   "end": 152.08,
+   "lines": [
+    {
+     "start": 114.004,
+     "end": 118.095,
+     "text": "But how can a provider force a shape on a model that writes one token at a time?"
+    },
+    {
+     "start": 119.495,
+     "end": 126.574,
+     "text": "Say that the reply so far is the amount key and a colon. The model scores every possible next token."
+    },
+    {
+     "start": 127.524,
+     "end": 131.071,
+     "text": "Forty-two gets a good score. So does the word about."
+    },
+    {
+     "start": 132.221,
+     "end": 141.917,
+     "text": "Now the provider steps in. The schema says that a number comes next. So about is blocked. Its chance goes to zero before the pick."
+    },
+    {
+     "start": 142.867,
+     "end": 150.88,
+     "text": "Forty-two it is. Only tokens that fit the schema survive. Now you know why it is called constrained decoding."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 152.08,
+   "end": 183.644,
+   "lines": [
+    {
+     "start": 152.88,
+     "end": 162.301,
+     "text": "A few costs come with it. Claude turns your schema into a grammar on the first call, so that call is slower. Then the grammar stays cached for twenty-four hours."
+    },
+    {
+     "start": 163.251,
+     "end": 173.559,
+     "text": "The schema has rules on Claude. Every object sets additional properties to false. A minimum or a maximum gets a four hundred error, so the S D K checks those later, in your code."
+    },
+    {
+     "start": 174.509,
+     "end": 182.444,
+     "text": "And on Open A I, two features have similar names. Json mode only promises text that parses. Structured outputs enforce your schema."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 183.644,
+   "end": 205.826,
+   "lines": [
+    {
+     "start": 184.444,
+     "end": 190.475,
+     "text": "So, back to email forty-seven. The model was polite. Polite is not a format."
+    },
+    {
+     "start": 191.425,
+     "end": 197.318,
+     "text": "Never hope for JSON. Send a schema, and the provider allows only tokens that fit it."
+    },
+    {
+     "start": 198.268,
+     "end": 204.626,
+     "text": "One warning for later. The mask controls the form. The scores of the model still control the content."
+    }
+   ]
+  }
+ ]
+}

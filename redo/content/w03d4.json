@@ -1,0 +1,418 @@
+{
+ "id": "w03d4",
+ "title": "Structured JSON output",
+ "minutes": 40,
+ "goal": "By the end, you can get validated JSON from any provider with one Pydantic class, and handle the cases where it still goes wrong.",
+ "guess": {
+  "q": "You turn on the JSON mode of OpenAI, and leave structured outputs off. You ask for an object with `amount` and `due_date`. What is guaranteed?",
+  "options": [
+   "Valid JSON that always has both fields",
+   "Valid JSON, but a field can still be absent or renamed",
+   "Correct values in both fields",
+   "Nothing more than with plain text"
+  ],
+  "answer": 1,
+  "why": "JSON mode only promises text that parses as JSON. Structured outputs go further and enforce your schema. Neither one checks that the values are true."
+ },
+ "terms": [
+  {
+   "term": "JSON schema",
+   "plain": "A JSON document that describes the shape of other JSON, such as its field names and types."
+  },
+  {
+   "term": "Structured output",
+   "plain": "A provider feature that forces the reply of the model to match the JSON schema that you send."
+  },
+  {
+   "term": "Constrained decoding",
+   "plain": "The model can pick only next tokens that keep the reply valid for the schema."
+  },
+  {
+   "term": "Pydantic",
+   "plain": "A Python library that turns a class into a JSON schema and checks data against it."
+  },
+  {
+   "term": "Refusal",
+   "plain": "The model declines to answer. On Claude, it shows up as `stop_reason: \"refusal\"`, and you still pay for it."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A parser that fails one time in fifty",
+   "body": "Picture a Thursday. Your team wants the bot to read customer emails and pull out the amount and the date, so code can schedule the payment. You ask the model to \"reply in JSON\". The demo works.\n\nThat night, the batch job crashes on email 47. The reply starts with `Sure! Here it is:`, and `json.loads` gives up.\n\nSo far, a person read each reply. Now your code reads it, and then acts on it. Code needs a fixed shape, and free text breaks it.\n\nAsking \"reply in JSON\" works most of the time, and that is exactly the problem. Now and then, you get one of these instead:\n\n- a friendly sentence before the JSON, such as `Sure! Here it is:`\n- the JSON wrapped in a code fence\n- a missing field, a renamed field, or a field of the wrong type\n\nA parser that fails one time in fifty fails many times a day at scale.\n\nStructured output fixes the shape. The provider forces the reply to match a JSON schema that you send. A JSON schema is a JSON document that describes the shape of other JSON, such as its field names and types.\n\nFor example, `{\"type\": \"object\", \"properties\": {\"amount\": {\"type\": \"number\"}, \"due_date\": {\"type\": \"string\"}}, \"required\": [\"amount\", \"due_date\"]}` says: an object with a number called `amount` and a string called `due_date`, both required. `{\"amount\": 42.5, \"due_date\": \"2026-11-20\"}` matches it.\n\n**When code reads the reply, send a schema. Never hope for JSON.**\n\nYou use it whenever code acts on a reply:\n\n- to pull the amount and the date out of a customer email\n- to label a support ticket with one of a fixed set of categories\n- to choose which action an assistant takes next\n\nIn this lesson, we see how a provider enforces a shape, and we write one Pydantic class for all three providers. Then we add a retry loop for local models, and list what a schema still misses. First, the trick behind the guarantee.",
+   "refs": [
+    {
+     "title": "Structured outputs (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+     "kind": "docs"
+    },
+    {
+     "title": "Structured outputs (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Parse \"reply in JSON\" the naive way",
+    "minutes": 3,
+    "steps": [
+     "Save the file below as `w03/json_by_hand.py`, and run it on Ollama.",
+     "Read the replies that did not parse."
+    ],
+    "expect": "Often fewer than 5 of 5 parse. The usual cause is a Markdown code fence around the object, or a sentence before it. The count changes from run to run, which is exactly the problem.",
+    "code": {
+     "lang": "python",
+     "title": "w03/json_by_hand.py",
+     "src": "# w03/json_by_hand.py: \"reply in JSON\" with no schema, parsed the naive way (free, local)\nimport json\nfrom llm import chat\n\nASK = [{\"role\": \"user\",\n        \"content\": 'Reply in JSON with keys amount and pay_date: \"Please pay 120.50 on 2026-11-20.\"'}]\n\nok = 0\nfor run in range(1, 6):\n    reply = chat(ASK)\n    try:\n        json.loads(reply)\n        ok += 1\n    except json.JSONDecodeError:\n        print(f\"run {run} did not parse: {reply[:60]!r}\")\nprint(f\"{ok} of 5 replies parsed with json.loads\")\n",
+     "run": "uv run python w03/json_by_hand.py"
+    }
+   }
+  },
+  {
+   "h": "How the provider enforces a shape",
+   "body": "How can a provider force a shape on a model that writes one token at a time? It uses constrained decoding. At each step, the model scores every possible next token (w02d2). The provider then allows only the tokens that keep the reply valid for your schema.\n\nSay that the reply so far is `{\"amount\": `. The schema says that a number comes next. So a token like `42` is allowed, and a token like `about` is blocked: its chance is set to zero before the pick. It works like a form with dropdowns instead of a free-text box.\n\nClaude turns your schema into a grammar the first time that it sees it. A grammar is a set of rules for which token can come next. The build takes time, so that first request is slower. Claude then caches the grammar for 24 hours, and later calls with the same schema skip the work.\n\nThe schema itself has rules on Claude:\n\n- Every object must set `additionalProperties: false`, which means no fields beyond the ones that you list.\n- Some keywords return a 400, such as `minimum`, `maximum`, `minLength` and `maxLength`.\n- Claude does not support recursive schemas, which contain themselves, or external `$ref` links, which point to schema parts stored elsewhere.\n- The SDK helpers move unsupported limits into the field descriptions, and then still check them after the reply arrives.\n\nOpenAI has two features with similar names, and they differ. JSON mode only promises text that parses as JSON. Structured outputs enforce your schema, and [OpenAI recommends them](https://developers.openai.com/api/docs/guides/structured-outputs).\n\nOne cost note for w03d6: a change to the output format breaks the prompt cache of Claude, the discount for a repeated prompt start.\n\nPerhaps you think, \"Then the values are right too.\" The mask controls the form. The scores of the model still control the content. Keep that thought, because it comes back in the last section.\n\nThe provider enforces the shape. Next, one class that describes it for all three providers.",
+   "refs": [
+    {
+     "title": "Efficient Guided Generation for Large Language Models",
+     "url": "https://arxiv.org/abs/2307.09702",
+     "kind": "read"
+    },
+    {
+     "title": "Structured outputs (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Constrained decoding on your Mac",
+    "minutes": 3,
+    "steps": [
+     "Save the file below as `w03/ollama_format.py`. It sends the same ask with a JSON schema in the native `format` field of Ollama.",
+     "Run it, and compare its count with the one from `json_by_hand.py`."
+    ],
+    "expect": "`5 of 5 replies parsed`, and a bare object such as `{\"amount\": 120.5, \"pay_date\": \"2026-11-20\"}` with no code fence. The shape is now enforced. The values still come from the model, so check them.",
+    "code": {
+     "lang": "python",
+     "title": "w03/ollama_format.py",
+     "src": "# w03/ollama_format.py: the same ask, with a JSON schema in Ollama's \"format\" field (free, local)\nimport json\nimport httpx\n\nSCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\"amount\": {\"type\": \"number\"}, \"pay_date\": {\"type\": \"string\"}},\n    \"required\": [\"amount\", \"pay_date\"],\n    \"additionalProperties\": False,\n}\nbody = {\n    \"model\": \"qwen3.5:4b\",\n    \"messages\": [{\"role\": \"user\", \"content\": 'Reply in JSON: \"Please pay 120.50 on 2026-11-20.\"'}],\n    \"format\": SCHEMA,  # only tokens that keep the reply valid for this schema are allowed\n    \"stream\": False,\n    \"think\": False,  # answer directly, without thinking first\n}\n\nok = 0\nfor run in range(1, 6):\n    reply = httpx.post(\"http://localhost:11434/api/chat\", json=body, timeout=120).json()[\"message\"][\"content\"]\n    ok += isinstance(json.loads(reply), dict)\nprint(f\"{ok} of 5 replies parsed; the last one: {reply}\")\n",
+     "run": "uv run python w03/ollama_format.py"
+    }
+   }
+  },
+  {
+   "h": "One Pydantic class, three providers",
+   "body": "Pydantic turns a Python class into a JSON schema and checks data against it. It is the Python cousin of a Kotlin data class with Jackson and Bean Validation. You write the class once, and every provider uses it. A few pieces do most of the work:\n\n- `Literal[\"pay_bill\", \"check_status\", \"other\"]` gives a fixed set of values, like an enum.\n- `float | None` marks a field that can be empty. `None` is the null of Python. Tell the model to use null when a value is unknown.\n- `Field(description=...)` goes into the schema, and the model reads it.\n- `model_json_schema()` shows the schema, and `model_validate_json(text)` parses and checks a string.\n\nEach provider then has its own helper:\n\n- Claude: `client.messages.parse(..., output_format=PaymentRequest)`, then `resp.parsed_output`. The SDK sends your schema in `output_config.format`. You need no beta header, the extra HTTP header that opts you into a feature still in testing.\n- OpenAI: `client.responses.parse(..., text_format=PaymentRequest)`, then `resp.output_parsed`. It sends a strict JSON schema in `text.format`.\n- Ollama: its own endpoint, `/api/chat`, takes a schema in `format`. Its OpenAI-compatible endpoint, which copies the request shape of OpenAI, takes it in `response_format`.\n\nWatch for one trap in old tutorials. On Claude, a raw top-level `output_format` request field is deprecated, and it fails without a beta header. Use `output_config` for raw calls. The `output_format=` argument of the `parse` helper is fine.\n\nOn the OpenAI-compatible endpoint of Ollama, set `response_format` to type `json_schema`, and put your schema under `json_schema.schema`. [The Ollama docs](https://docs.ollama.com/capabilities/structured-outputs) say that structured outputs work through `response_format`. [Its source code](https://raw.githubusercontent.com/ollama/ollama/v0.40.11/openai/openai.go) puts that schema into the same `format` field that `/api/chat` uses, so the same constrained decoding applies. It ignores `name` and `strict`.\n\nThe `chat()` helper in `llm.py` has no schema option, though. So for local models, this course also teaches a portable fallback. That comes next.",
+   "refs": [
+    {
+     "title": "JSON Schema (Pydantic docs)",
+     "url": "https://pydantic.dev/docs/validation/latest/concepts/json_schema/",
+     "kind": "docs"
+    },
+    {
+     "title": "Structured outputs (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Let Pydantic check the boxes",
+    "minutes": 4,
+    "steps": [
+     "Create `w03/payment_schema.py` from The code, and run `uv run python w03/payment_schema.py` to print its schema.",
+     "Save the file below as `w03/schema_check.py`, and run it. No model call happens.",
+     "Optional, paid: run `uv run python w03/extract_claude.py` to get the same shape from Claude, at most about $0.0005."
+    ],
+    "expect": "The schema lists `intent` with its four values. `schema_check.py` prints `intent='pay_bill'`, because the validator lowercased `Pay_Bill`. Then `2 errors`: `amount` is not a number, and there is no `pay_date`.",
+    "code": {
+     "lang": "python",
+     "title": "w03/schema_check.py",
+     "src": "# w03/schema_check.py: Pydantic is the clerk that checks every box (no model call)\nfrom pydantic import ValidationError\nfrom w03.payment_schema import PaymentRequest\n\ngood = '{\"intent\": \"Pay_Bill\", \"amount\": 120.5, \"pay_date\": \"2026-11-20\", \"summary\": \"Pay the card bill.\"}'\nbad = '{\"intent\": \"pay_bill\", \"amount\": \"lots\", \"summary\": \"Pay it.\"}'\n\nprint(PaymentRequest.model_validate_json(good))\ntry:\n    PaymentRequest.model_validate_json(bad)\nexcept ValidationError as e:\n    print(f\"\\n{e.error_count()} errors:\\n{e}\")\n",
+     "run": "uv run python w03/schema_check.py"
+    }
+   }
+  },
+  {
+   "h": "Local models: validate and retry",
+   "body": "Small local models still return odd output now and then. The portable fallback works with any provider, because it needs only `chat()`:\n\n1. Put the schema in the system prompt, and say \"reply with JSON only\".\n2. Strip any code fences, then call `model_validate_json`.\n3. On a `ValidationError`, add the bad reply and the error text to the chat, and ask for a fix.\n4. Stop after a few tries, and raise an error. Never loop forever.\n\nThe error text helps a lot. Models often fix a missing field once they see the exact complaint.\n\n[The Ollama docs](https://docs.ollama.com/capabilities/structured-outputs) add two tips: put the schema in the prompt, and set temperature to 0. At 0, the model always picks its most likely next token, so the output varies less. `extract_local.py` follows both. It passes `temperature=0`, and `llm.py` sends that only to Ollama.\n\nTwo habits keep the loop cheap:\n\n- Keep `MAX_TRIES` small. Each retry is another full call, billed and timed like the first.\n- Log every retry. If one prompt often needs retries, fix the prompt, or move the task to a stronger model.\n\nA stronger local model is one step away. `qwen3.5:9b` is about 7 GB, and it runs well in 32 GB of memory. Run `ollama pull qwen3.5:9b`, then pass `model=\"qwen3.5:9b\"` to `chat()`.\n\nThe loop gets you a valid shape. Next, what a valid shape still hides.",
+   "refs": [
+    {
+     "title": "Structured outputs (Ollama docs)",
+     "url": "https://docs.ollama.com/capabilities/structured-outputs",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Watch the retry loop work",
+    "minutes": 4,
+    "steps": [
+     "Create `w03/extract_local.py` from The code, and run `uv run python w03/extract_local.py`. Look for any `attempt ... failed` lines.",
+     "Change `SYSTEM`, so it no longer includes the schema: keep the first sentence and \"Reply with JSON only.\" Run it again.",
+     "Put the schema back."
+    ],
+    "expect": "With the schema, a `PaymentRequest` line, sometimes after one failed attempt. Without it, the first attempt usually fails on missing fields. Watch whether the error text alone helps the model fix it on a later try, or whether you get `ValueError: No valid JSON after 3 tries`."
+   }
+  },
+  {
+   "h": "The cases a schema does not cover",
+   "body": "A schema fixes the shape, and only the shape. This trips people up, because four cases still reach your code:\n\n- Refusal. Claude returns HTTP 200 with `stop_reason: \"refusal\"`. You pay for it, and the text can miss the schema.\n- Truncation. With `stop_reason: \"max_tokens\"`, the JSON is cut off. Hidden thinking shares that budget.\n- Enum casing drift. A value like `Pay_Bill` can come back instead of `pay_bill`. Compare enums without case, or normalize them in a validator.\n- Wrong values. The model can return a valid object with the wrong amount or an invented date.\n\nThe Python helpers add one more surprise. `messages.parse` and `responses.parse` validate the reply the moment that it arrives. So cut-off JSON or a plain-text refusal raises a `ValidationError` from the call itself, before you can look at `stop_reason`. Catch it, as `extract_claude.py` does.\n\n**A schema checks the shape. Your code checks the values.**\n\nTreat the parsed object like any other untrusted input, and check business rules in your own code:\n\n- The amount is above zero.\n- The date is not in the past.\n- The account exists.\n\nLog the raw text next to the parsed object, so you can debug bad extractions later. And never let a parsed amount move money without a rule or a human check.\n\nWe started with a parser that failed on email 47. Now the provider enforces the shape, Pydantic checks it, and your rules check the values.\n\nIn your own code, search for `json.loads` on a model reply. Each one is a place for a schema. Next, in w03d5, the calls themselves fail, and we sort the errors by who has to act.",
+   "refs": [
+    {
+     "title": "Structured outputs (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+     "kind": "docs"
+    },
+    {
+     "title": "Spring AI 2.0.0 GA Available Now (Spring blog)",
+     "url": "https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "A valid shape with wrong values",
+    "minutes": 3,
+    "steps": [
+     "Save the file below as `w03/business_rules.py`, and run it. No model call happens.",
+     "Change the JSON to a positive amount and a future date, and run it again."
+    ],
+    "expect": "`schema: ok`, then `business rules: ['amount must be above zero', 'pay_date is in the past']`. With good values, it prints `business rules: ok`.",
+    "code": {
+     "lang": "python",
+     "title": "w03/business_rules.py",
+     "src": "# w03/business_rules.py: a valid shape can still carry a wrong value (no model call)\nfrom datetime import date\nfrom w03.payment_schema import PaymentRequest\n\n\ndef check(req: PaymentRequest) -> list[str]:\n    \"\"\"Business rules that no JSON schema can express.\"\"\"\n    problems = []\n    if req.amount is not None and req.amount <= 0:\n        problems.append(\"amount must be above zero\")\n    if req.pay_date and date.fromisoformat(req.pay_date) < date.today():\n        problems.append(\"pay_date is in the past\")\n    return problems\n\n\nreply = '{\"intent\": \"pay_bill\", \"amount\": -120.5, \"pay_date\": \"2020-01-01\", \"summary\": \"Pay it.\"}'\nreq = PaymentRequest.model_validate_json(reply)\nprint(\"schema: ok\")\nprint(\"business rules:\", check(req) or \"ok\")\n",
+     "run": "uv run python w03/business_rules.py"
+    }
+   }
+  }
+ ],
+ "analogy": "A JSON schema is a paper form with labeled boxes. A request for \"JSON please\" is like a blank page: you hope that the other person lays it out right. Structured output hands them the form, and Pydantic is the clerk who checks every box before it goes into the system. The analogy breaks on honesty. A person who does not know a value leaves the box empty. A model can fill it with a confident guess, unless you ask for null.",
+ "diagram": "<svg viewBox=\"0 0 520 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Prompt with schema goes to the model, Pydantic validates the JSON, invalid output loops back\"><text class=\"ts\" x=\"50\" y=\"56\" font-size=\"11\" text-anchor=\"middle\">plus schema</text><rect class=\"bx\" x=\"10\" y=\"70\" width=\"80\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"50\" y=\"99\" font-size=\"13\" text-anchor=\"middle\">Prompt</text><line class=\"ln\" x1=\"94\" y1=\"94\" x2=\"120\" y2=\"94\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"166\" y=\"56\" font-size=\"11\" text-anchor=\"middle\">any provider</text><rect class=\"bx\" x=\"126\" y=\"70\" width=\"80\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"166\" y=\"99\" font-size=\"13\" text-anchor=\"middle\">Model</text><line class=\"ln\" x1=\"210\" y1=\"94\" x2=\"236\" y2=\"94\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"294\" y=\"56\" font-size=\"11\" text-anchor=\"middle\">Pydantic</text><rect class=\"bxg\" x=\"242\" y=\"70\" width=\"104\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"294\" y=\"99\" font-size=\"13\" text-anchor=\"middle\">Validate</text><line class=\"ln\" x1=\"350\" y1=\"94\" x2=\"376\" y2=\"94\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"362\" y=\"84\" font-size=\"11\" text-anchor=\"middle\">valid</text><text class=\"ts\" x=\"446\" y=\"56\" font-size=\"11\" text-anchor=\"middle\">then business rules</text><rect class=\"bxt\" x=\"382\" y=\"70\" width=\"128\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"446\" y=\"99\" font-size=\"13\" text-anchor=\"middle\">Typed object</text><path class=\"lnd\" d=\"M294 122 V176 H50 V124\" fill=\"none\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"172\" y=\"194\" font-size=\"11\" text-anchor=\"middle\">invalid: retry with the error</text></svg>",
+ "diagram_caption": "The schema goes in, Pydantic checks what comes out, and failures loop back.",
+ "worked": {
+  "title": "Triage a dispute note, then handle what goes wrong",
+  "steps": [
+   {
+    "say": "A bill-pay support team gets free-text dispute notes (fake ones here). You want each note as a typed object, so code can route it. So you define the shape once.",
+    "code": "class DisputeTriage(BaseModel):\n    category: Literal[\"fraud\", \"duplicate_charge\", \"wrong_amount\", \"other\"]\n    urgent: bool\n    summary: str = Field(description=\"One sentence, no card numbers\")\n",
+    "lang": "python"
+   },
+   {
+    "say": "Call `messages.parse` with the class. The SDK sends the schema in `output_config.format`, and it adds `additionalProperties: false` for you. The reply comes back as a real object. The output shown is an example.",
+    "code": "resp = client.messages.parse(model=\"claude-haiku-5-5\", max_tokens=1024,\n    messages=[{\"role\": \"user\", \"content\": NOTE}], output_format=DisputeTriage)\nprint(resp.parsed_output)\n# category='duplicate_charge' urgent=False summary='Charged twice for one bill.'\n",
+    "lang": "python"
+   },
+   {
+    "say": "Now set `max_tokens=40` to see truncation. The JSON is cut off in the middle of a string, so `parse` raises a `ValidationError` before you ever see `stop_reason`. The fix is a bigger budget, because thinking shares it.",
+    "code": "pydantic_core._pydantic_core.ValidationError: 1 validation error for DisputeTriage\n  Invalid JSON: EOF while parsing a string at line 1 column 72\n",
+    "lang": "text"
+   },
+   {
+    "say": "Next comes casing drift. Say that the reply holds `Fraud` instead of `fraud`. The `Literal` check rejects it, so a small validator lowercases the value before the check runs.",
+    "code": "@field_validator(\"category\", mode=\"before\")\n@classmethod\ndef lower(cls, v):\n    return v.lower() if isinstance(v, str) else v\n",
+    "lang": "python"
+   },
+   {
+    "say": "Last, a wrong value that passes the schema. The note says \"my card was stolen and used\", but the model returned `urgent: false`. No schema can catch that. A plain code rule can, and the rule wins over the model.",
+    "code": "triage = resp.parsed_output\nif \"stolen\" in NOTE.lower():\n    triage.urgent = True  # a business rule owned by your code\n",
+    "lang": "python"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w03/payment_schema.py",
+   "src": "# w03/payment_schema.py: one shape, shared by every provider\nfrom typing import Literal\nfrom pydantic import BaseModel, Field, field_validator\n\n\nclass PaymentRequest(BaseModel):\n    intent: Literal[\"pay_bill\", \"check_status\", \"dispute\", \"other\"]\n    amount: float | None = Field(description=\"Amount in dollars, or null if not stated\")\n    pay_date: str | None = Field(description=\"Date as YYYY-MM-DD, or null if not stated\")\n    summary: str = Field(description=\"One short sentence describing the request\")\n\n    @field_validator(\"intent\", mode=\"before\")\n    @classmethod\n    def lower_intent(cls, v):\n        return v.lower() if isinstance(v, str) else v  # enum casing can drift, so normalize it\n\n\nMESSAGE = \"Hi, please pay 120.50 toward my card statement on 2026-11-20. Thanks!\"\n\nif __name__ == \"__main__\":\n    import json\n    print(json.dumps(PaymentRequest.model_json_schema(), indent=2))\n",
+   "run": "uv run python w03/payment_schema.py"
+  },
+  {
+   "lang": "python",
+   "title": "w03/extract_claude.py",
+   "src": "# w03/extract_claude.py: typed JSON from Claude with messages.parse\nimport anthropic\nfrom pydantic import ValidationError\nfrom w03.payment_schema import MESSAGE, PaymentRequest  # the repo root is on the import path\n\nMODEL = \"claude-haiku-5-5\"\nclient = anthropic.Anthropic()\n\ntry:\n    resp = client.messages.parse(\n        model=MODEL,\n        max_tokens=1024,  # room for hidden thinking plus the whole JSON object\n        system=\"Extract the payment request from the customer message.\",\n        messages=[{\"role\": \"user\", \"content\": MESSAGE}],\n        output_format=PaymentRequest,  # the SDK turns this class into a JSON schema\n    )\nexcept ValidationError as e:\n    # parse() validates at once, so cut-off JSON or a plain-text refusal lands here\n    raise SystemExit(f\"Reply did not match the schema ({e.error_count()} errors)\")\n\nif resp.stop_reason != \"end_turn\" or resp.parsed_output is None:\n    raise SystemExit(f\"No usable output: stop_reason={resp.stop_reason}, request_id={resp._request_id}\")\n\nreq = resp.parsed_output  # a real PaymentRequest object, already validated\nprint(req)\nprint(f\"intent={req.intent} amount={req.amount} date={req.pay_date}\")\n",
+   "run": "uv run python w03/extract_claude.py"
+  },
+  {
+   "lang": "python",
+   "title": "w03/extract_openai.py",
+   "src": "# w03/extract_openai.py: typed JSON from OpenAI with responses.parse\nfrom openai import OpenAI\nfrom pydantic import ValidationError\nfrom w03.payment_schema import MESSAGE, PaymentRequest  # the repo root is on the import path\n\nMODEL = \"gpt-6-luna\"\nclient = OpenAI()\n\ntry:\n    resp = client.responses.parse(\n        model=MODEL,\n        instructions=\"Extract the payment request from the customer message.\",\n        input=MESSAGE,\n        text_format=PaymentRequest,  # sent as a strict JSON schema\n    )\nexcept ValidationError as e:  # parse() validates at once here too\n    raise SystemExit(f\"Reply did not match the schema ({e.error_count()} errors)\")\n\nreq = resp.output_parsed  # a PaymentRequest, or None on a refusal or an empty reply\nif req is None:\n    raise SystemExit(f\"No parsed output, status={resp.status}\")\nprint(req)\nprint(f\"intent={req.intent} amount={req.amount} date={req.pay_date}\")\n",
+   "run": "uv run python w03/extract_openai.py"
+  },
+  {
+   "lang": "python",
+   "title": "w03/extract_local.py",
+   "src": "# w03/extract_local.py: validate and retry; works with any provider in llm.py\nimport json\nfrom pydantic import ValidationError\nfrom llm import chat\nfrom w03.payment_schema import MESSAGE, PaymentRequest  # the repo root is on the import path\n\nMAX_TRIES = 3\nSYSTEM = (\n    \"Extract the payment request from the customer message. \"\n    \"Reply with JSON only, no other text, matching this JSON schema:\\n\"\n    + json.dumps(PaymentRequest.model_json_schema())\n)\n\n\ndef clean(text):\n    \"\"\"Remove the code fences that models like to wrap around JSON.\"\"\"\n    text = text.strip()\n    if text.startswith(\"```\"):\n        text = text.split(\"\\n\", 1)[-1].rsplit(\"```\", 1)[0]\n    return text.strip()\n\n\ndef extract(message):\n    messages = [{\"role\": \"user\", \"content\": message}]\n    for attempt in range(1, MAX_TRIES + 1):\n        reply = chat(messages, system=SYSTEM, temperature=0)  # only Ollama receives temperature\n        try:\n            return PaymentRequest.model_validate_json(clean(reply))\n        except ValidationError as e:\n            print(f\"attempt {attempt} failed with {e.error_count()} error(s)\")\n            messages += [  # show the model its own answer and the exact complaint\n                {\"role\": \"assistant\", \"content\": reply},\n                {\"role\": \"user\", \"content\": f\"That JSON was invalid:\\n{e}\\nReply with corrected JSON only.\"},\n            ]\n    raise ValueError(f\"No valid JSON after {MAX_TRIES} tries\")\n\n\nprint(extract(MESSAGE))\n",
+   "run": "uv run python w03/extract_local.py"
+  }
+ ],
+ "kotlin": "LangChain4j can return a Kotlin data class straight from an AI service method.\n\n```kotlin\ndata class PaymentRequest(\n    val intent: String,   // pay_bill, check_status, dispute, other\n    val amount: Double?,\n    val payDate: String?,\n    val summary: String,\n)\n\n@RegisterAiService\ninterface Extractor {\n    @SystemMessage(\"Extract the payment request from the customer message.\")\n    fun extract(@UserMessage message: String): PaymentRequest\n}\n```\n\nQuarkus LangChain4j inserts the schema into the prompt for you. The `quarkus.langchain4j.response-schema` setting turns that off. A schema in the prompt is a request, and the constrained decoding of the provider is a guarantee. So check whether native JSON-schema mode is on for your provider, or validate and retry as in `extract_local.py`. The OpenAI Java SDK can take a class directly through `text(Class)` and derive the schema. Check the current docs for each.",
+ "mistake": "The usual mistake: you trust a parsed object because it passed the schema. The shape is right, and the amount or the date can still be wrong or made up. Three habits protect you:\n\n- Check business rules in code before anything acts on the object.\n- Ask for null when a value is unknown, in the field description.\n- Keep the raw reply in your logs next to the parsed object.",
+ "tie_in": "This is the same boundary discipline that you use for inbound payment files. Parse into a typed object, and never let unchecked input reach the ledger. Treat the model as a very creative upstream system.",
+ "task": {
+  "title": "Extract a payment request three ways",
+  "steps": [
+   "Create `w03/payment_schema.py`, and run it to print the JSON schema. Find where your field descriptions ended up.",
+   "Run `w03/extract_claude.py` and `w03/extract_openai.py`, and compare the two objects.",
+   "Run `w03/extract_local.py` with Ollama, and watch for retry messages.",
+   "Change `MESSAGE` to one with no amount. Check that `amount` comes back as null.",
+   "Add a check after the parse. It raises an error when an amount is present and not above zero.",
+   "Try a message that has nothing to do with payments, and confirm that the intent is `other`.",
+   "Set `max_tokens=40` in `w03/extract_claude.py`. Run it, and see which branch of the script fires."
+  ],
+  "hints": [
+   "For the message with no amount, read the field description again. It tells the model what to do when a value is absent.",
+   "With a tiny budget, the error comes from the `parse` call itself, so look at the `except` branch."
+  ],
+  "done_when": "All three scripts return a valid `PaymentRequest` for the same message. A message with no amount gives null, and your business check rejects a bad amount."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, how structured output works and what it does not guarantee. Mention constrained decoding and one case that your code must still handle.",
+  "answer": "With structured output, we send a JSON schema, and the provider uses constrained decoding: at each step, the model can pick only tokens that keep the reply valid. We define the schema once as a Pydantic class, and use `messages.parse` on Claude or `responses.parse` on OpenAI to get a typed object back. The schema guarantees the shape only, so refusals and wrong values can still reach us. So we catch validation errors, check `stop_reason`, and run business rules in code before anything acts on the result."
+ },
+ "recap": [
+  "Use structured output whenever code reads the reply, instead of a person.",
+  "Constrained decoding allows only tokens that keep the reply valid for the schema.",
+  "Claude: `messages.parse(output_format=Model)`. OpenAI: `responses.parse(text_format=Model)`.",
+  "Both helpers validate at once, so catch `ValidationError` around the call.",
+  "Local models: the schema in the prompt, temperature 0, then validate and retry a few times.",
+  "A schema checks the shape only. Refusals, truncation, casing drift and wrong values stay your job."
+ ],
+ "check": [
+  {
+   "q": "A Claude `messages.create` call with `output_config` returns HTTP 200 and `stop_reason: \"refusal\"`. What is the right next step?",
+   "options": [
+    "Parse the text anyway, since the schema is enforced",
+    "Retry in a loop until the model agrees",
+    "Treat it as no answer: log it, skip the parse, and take a fallback path",
+    "Ignore it, because refusals are free"
+   ],
+   "answer": 2,
+   "why": "You pay for a refusal, and it can miss the schema, so it needs its own branch."
+  },
+  {
+   "q": "You add `Field(ge=0)` to `amount`. The raw Claude API rejects `minimum` with a 400. Why does `messages.parse` still work?",
+   "options": [
+    "The SDK moves the limit into the field description, and checks it after the reply arrives",
+    "Claude supports `minimum` after all",
+    "The SDK drops the limit and never checks it",
+    "`parse` sends the request to a different model"
+   ],
+   "answer": 0,
+   "why": "The helper strips unsupported limits from the schema that it sends, then validates against your original class."
+  },
+  {
+   "q": "A parsed payment object says `amount: 5000.0` for a message that said \"$50\". The schema passed. What catches this?",
+   "options": [
+    "A stricter JSON schema",
+    "JSON mode",
+    "A request to the model to be careful",
+    "A business-rule check or a human review in your code"
+   ],
+   "answer": 3,
+   "why": "A schema checks the shape, so wrong values need rules or people."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Constrained decoding is literal. The model still scores every possible next token. The provider then masks out every token that breaks the grammar built from your schema. That is why the JSON always parses. It is also why the values can still be wrong: the mask controls the form, and the scores still control the content.\n\nThree practical effects follow from that:\n\n- The first call with a new schema is slower, because Claude compiles the grammar. The grammar stays cached for 24 hours, so a warm-up call at deploy time keeps users from that delay.\n- On Claude, you cannot combine structured outputs with prefill or with citations.\n- A change to the format breaks the prompt cache, so keep one schema for each task, and keep it stable.\n\nTools get the same guarantee. Put `strict: true` on a Claude tool, and Claude guarantees that the input of the tool matches its schema. You can combine strict tools with JSON outputs. One request can hold up to 20 strict tools and 24 optional parameters. You use this in Week 8, where a model asks your code to run a function such as \"get payment status\".\n\nSchemas are also no place for sensitive data. [The Anthropic docs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) note that Claude structured outputs are HIPAA-eligible, with one rule: protected health information must not appear in schema definitions. That covers these parts of a schema:\n\n- property names\n- enums and constants\n- patterns\n\nThe same habit fits payment data. Keep card numbers and customer names out of enums and patterns, and put them only in the message content, after masking.\n\nFrameworks take different routes:\n\n- [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html) inserts the schema into the prompt, which can skip the constrained decoding of the provider.\n- [Spring AI 2.0](https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now/) has a `StructuredOutputValidationAdvisor` that validates and asks the model to correct itself, which is the loop from `extract_local.py`.\n- The [OpenAI Java SDK](https://github.com/openai/openai-java) derives a schema from a class that you pass.\n\nInterview angle: \"How do you guarantee that the model returns valid JSON?\" A strong answer covers these points:\n\n- Use schema-constrained output (`output_config.format` or a strict `text.format`), and parse into a typed model.\n- Still handle refusals, truncation and enum casing drift.\n- Validate business rules in code, and log the raw text.\n- Expect a slower first call for each new schema.\n- For local or older models, validate and retry with the error message, with a small cap."
+ },
+ "sources": [
+  {
+   "title": "Structured outputs (Anthropic)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  },
+  {
+   "title": "Structured outputs (OpenAI)",
+   "url": "https://developers.openai.com/api/docs/guides/structured-outputs"
+  },
+  {
+   "title": "Structured outputs (Ollama)",
+   "url": "https://docs.ollama.com/capabilities/structured-outputs"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d2",
+   "idea": "A model writes one token at a time. It scores every possible next token, then picks one at random, and temperature sets how random that pick is."
+  },
+  {
+   "id": "w03d1",
+   "idea": "The shared helper `llm.py` has a `chat()` function. It takes a list of messages, and returns plain text from the provider that you picked."
+  },
+  {
+   "id": "w03d2",
+   "idea": "Every Claude reply has a stop reason, such as `end_turn` when it finished, or `max_tokens` when it hit your cap. That cap also covers any hidden thinking."
+  }
+ ],
+ "iso": {
+  "intro": "A reply that code can trust. Step through hope, the schema, constrained decoding, one class for three providers, the retry loop, and the values.",
+  "learn": [
+   "Why \"reply in JSON\" fails at scale",
+   "What a JSON schema describes",
+   "How constrained decoding enforces a shape",
+   "How one Pydantic class serves three providers",
+   "How to validate and retry on local models",
+   "What a schema still misses"
+  ],
+  "steps": [
+   {
+    "t": "JSON please, and hope",
+    "sec": 0,
+    "b": "You ask for JSON in the prompt. Most replies parse. Now and then, a sentence or a code fence comes first, and the parser fails.",
+    "c": [
+     "warn",
+     "The trap",
+     "A parser that fails one time in fifty fails many times a day."
+    ]
+   },
+   {
+    "t": "Send a schema",
+    "sec": 0,
+    "b": "A JSON schema describes the shape: the field names, the types, the required fields. The provider forces the reply to match it.",
+    "c": [
+     "next",
+     "Rule",
+     "When code reads the reply, send a schema. Never hope for JSON."
+    ]
+   },
+   {
+    "t": "Constrained decoding",
+    "sec": 1,
+    "b": "At each step, the provider allows only tokens that fit the schema. After <code>{\"amount\": </code>, a number is allowed, and a word is blocked.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The mask controls the form. The scores of the model still control the content."
+    ]
+   },
+   {
+    "t": "One class, three providers",
+    "sec": 2,
+    "b": "One Pydantic class. Claude: <code>messages.parse</code>. OpenAI: <code>responses.parse</code>. Ollama: a schema in <code>format</code>.",
+    "c": [
+     "tip",
+     "Analogy",
+     "A schema is a form with boxes. Pydantic is the clerk who checks every box."
+    ]
+   },
+   {
+    "t": "Validate and retry",
+    "sec": 3,
+    "b": "For local models: the schema in the prompt, then validate. On an error, send the error text back. Stop after a few tries.",
+    "c": [
+     "tip",
+     "Tip",
+     "Keep MAX_TRIES small, and log every retry."
+    ]
+   },
+   {
+    "t": "A valid shape, a wrong value",
+    "sec": 4,
+    "b": "Refusals, cut-off JSON, casing drift and wrong values still reach your code. Business rules in your code decide.",
+    "c": [
+     "next",
+     "Rule",
+     "A schema checks the shape. Your code checks the values."
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "slug": "w03d4-shape",
+ "title": "From \"JSON please\" to constrained decoding",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "You ask the model for JSON. It says yes. The demo works.",
+    "So why does the batch job crash on email forty-seven? ..."
+   ]
+  },
+  {
+   "id": "hope",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with the prompt that you know. Read this email, and reply in JSON.",
+    "Most replies come back clean. Your code reads the amount and the date.",
+    "Then one reply starts with a friendly sentence. Sure! Here it is.",
+    "Another one comes in a code fence. And one more renames the date field.",
+    "Each one breaks the parser. A polite request is still only a request."
+   ]
+  },
+  {
+   "id": "scale",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "One failure in fifty sounds fine. Make a guess. Ten thousand emails a day. How many crashes? ...",
+    "Two hundred. Every day. These numbers are only an example, but the math is real.",
+    "A parser that fails one time in fifty fails many times a day at scale."
+   ]
+  },
+  {
+   "id": "schema",
+   "beat": "NAME",
+   "lines": [
+    "So stop asking. Send a JSON schema instead.",
+    "A JSON schema describes the shape of other JSON. A number called amount. A string called due date. Both required.",
+    "The provider forces the reply to match it. This is structured output."
+   ]
+  },
+  {
+   "id": "form",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a paper form.",
+    "JSON please is a blank page. You hope that the other person lays it out right.",
+    "A schema is a form with labeled boxes. Each box is a field. Each dropdown is a fixed set of values.",
+    "You cannot write a poem into a dropdown. Well, you can try."
+   ]
+  },
+  {
+   "id": "mask",
+   "beat": "SHOW",
+   "lines": [
+    "But how can a provider force a shape on a model that writes one token at a time?",
+    "Say that the reply so far is the amount key and a colon. The model scores every possible next token.",
+    "Forty-two gets a good score. So does the word about.",
+    "Now the provider steps in. The schema says that a number comes next. So about is blocked. Its chance goes to zero before the pick.",
+    "Forty-two it is. Only tokens that fit the schema survive. Now you know why it is called constrained decoding."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "A few costs come with it. Claude turns your schema into a grammar on the first call, so that call is slower. Then the grammar stays cached for twenty-four hours.",
+    "The schema has rules on Claude. Every object sets additional properties to false. A minimum or a maximum gets a four hundred error, so the S D K checks those later, in your code.",
+    "And on Open A I, two features have similar names. Json mode only promises text that parses. Structured outputs enforce your schema."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to email forty-seven. The model was polite. Polite is not a format.",
+    "Never hope for JSON. Send a schema, and the provider allows only tokens that fit it.",
+    "One warning for later. The mask controls the form. The scores of the model still control the content."
+   ]
+  }
+ ]
+}
