@@ -28,6 +28,10 @@ done
 # library.js: a week may add objects; join its additions to ours with a 3-way merge (once per commit)
 for S in $(printf '%s\n' "${SHAS[@]}" | sort -u); do
   BASE=$(git merge-base HEAD "$S")
+  # skip it when their copy is one main already had: nothing new, and a merge would undo later fixes here
+  T=$(git rev-parse "$S:redo/site/library.js")
+  old=0; for c in $(git log --format=%H HEAD -- redo/site/library.js); do [ "$(git rev-parse "$c:redo/site/library.js" 2>/dev/null)" = "$T" ] && { old=1; break; }; done
+  [ $old = 1 ] && { echo "library.js in $S: nothing new"; continue; }
   if ! git diff --quiet "$BASE" "$S" -- redo/site/library.js; then
     t=$(mktemp -d); git show "$BASE:redo/site/library.js" > "$t/base"; git show "$S:redo/site/library.js" > "$t/theirs"
     git merge-file redo/site/library.js "$t/base" "$t/theirs" || { echo "library.js merge conflict: fix it, then run again"; exit 1; }

@@ -1,0 +1,155 @@
+{
+ "lesson": "w00s",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w00s.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Everything in this course runs on one machine: your Mac. It has three layers."
+    },
+    {
+     "text": "Tools run straight on macOS: Homebrew, git, uv with Python, and the Ollama app.",
+     "say": "Tools run straight on mac O S: Homebrew, git, u v with Python, and the Ollama app."
+    },
+    {
+     "text": "Services run in containers: Postgres with pgvector, and Phoenix for tracing.",
+     "say": "Services run in containers: Postgres with P G vector, and Phoenix for tracing."
+    },
+    {
+     "text": "Secrets stay in the macOS Keychain. Your API keys never sit in a file.",
+     "say": "Secrets stay in the mac O S Keychain. Your A P I keys never sit in a file."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Models stay outside containers, so they can use the Apple GPU."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Homebrew is a package manager for macOS. One command installs or updates a tool.",
+     "say": "Homebrew is a package manager for mac O S. One command installs or updates a tool."
+    },
+    {
+     "text": "On Apple Silicon, Homebrew lives in /opt/homebrew.",
+     "say": "On Apple Silicon, Homebrew lives in the opt homebrew folder."
+    },
+    {
+     "text": "It installs git, uv, direnv and the Temporal CLI, plus VS Code as an app.",
+     "say": "It installs git, u v, dir env and the Temporal command-line tool, plus V S Code as an app."
+    },
+    {
+     "text": "If brew --prefix prints /usr/local, you have an Intel-mode Homebrew. Every package after it runs emulated and slow.",
+     "say": "If Homebrew reports the user local folder, you have an Intel-mode Homebrew. Every package after it runs emulated and slow."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "If brew --prefix prints /usr/local, you have an Intel-mode Homebrew. Fix that first."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "uv installs Python 3.13 for the project.",
+     "say": "u v installs Python three point thirteen for the project."
+    },
+    {
+     "text": "It builds .venv, the private library folder, and pins exact versions in uv.lock.",
+     "say": "It builds the private library folder of the project, and pins exact versions in a lock file."
+    },
+    {
+     "text": "Three commands cover the course: uv sync, uv add and uv run python.",
+     "say": "Three commands cover the course: u v sync, u v add, and u v run python."
+    },
+    {
+     "text": "Every lesson runs from the repo root. Frameworks that clash get their own small project in envs/.",
+     "say": "Every lesson runs from the repo root. Frameworks that clash get their own small project in the envs folder."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Let uv own Python. Never use pip install on your Mac."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Ollama runs as a normal Mac app, so it can use the Apple GPU through Metal.",
+     "say": "Ollama runs as a normal Mac app, so it can use the Apple G P U through Metal."
+    },
+    {
+     "text": "It serves models at localhost port 11434, in the request format of the OpenAI API.",
+     "say": "It serves models at localhost, port one one four three four, in the request format of the Open A I A P I."
+    },
+    {
+     "text": "The 32 GB of unified memory is one pool. A loaded model competes with your browser and containers.",
+     "say": "The thirty-two gigabytes of unified memory is one pool. A loaded model competes with your browser and containers."
+    },
+    {
+     "text": "The default context here is 4,096 tokens, about six pages. Ollama cuts longer input with no error.",
+     "say": "The default context here is four thousand and ninety-six tokens, about six pages. Ollama cuts longer input with no error."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "The default context here is 4,096 tokens, and Ollama cuts longer input with no error."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Containers on a Mac run in a small Linux virtual machine, and that machine does not get the GPU.",
+     "say": "Containers on a Mac run in a small Linux virtual machine, and that machine does not get the G P U."
+    },
+    {
+     "text": "So the databases go inside: Postgres with pgvector, Phoenix, and Oracle when you ask. make up starts them.",
+     "say": "So the databases go inside: Postgres with P G vector, Phoenix, and Oracle when you ask. Make up starts them."
+    },
+    {
+     "text": "Every port binds to 127.0.0.1, so nothing is open to your Wi-Fi.",
+     "say": "Every port binds to your own machine only, so nothing is open to your Wi-Fi."
+    },
+    {
+     "text": "Inside a container, localhost means that container. It reaches Ollama at host.docker.internal.",
+     "say": "Inside a container, localhost means that container. It reaches Ollama at host dot docker dot internal."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Inside a container, localhost is the container. Use host.docker.internal to reach your Mac."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The Keychain stores each API key, encrypted.",
+     "say": "The Keychain stores each A P I key, encrypted."
+    },
+    {
+     "text": "When you cd into the repo, direnv runs .envrc, which reads the key.",
+     "say": "When you enter the repo folder, dir env runs a script there, which reads the key."
+    },
+    {
+     "text": "direnv sets an environment variable such as ANTHROPIC_API_KEY, and the SDK reads it.",
+     "say": "Dir env sets an environment variable, such as the Anthropic A P I key, and the library of Claude or Open A I reads it."
+    },
+    {
+     "text": "make doctor checks every part. Fix each red FAIL line before Week 1. Yellow warn lines can wait.",
+     "say": "Make doctor checks every part. Fix each red fail line before week one. Yellow warn lines can wait."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "No key ever sits in a file in the repo. make doctor checks the whole setup."
+   ]
+  }
+ ]
+}

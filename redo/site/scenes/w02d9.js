@@ -1,7 +1,7 @@
 /* w02d9 · One decoder block, with shapes: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    One forward pass as a level zigzag: the token ids (a brick with 3 studs) -(U, 8)-> the embedding table (a shelf, one
-   row per vocabulary token) -(V, 8)-> the decoder block -(U, 8)-> the output head -(V, 9)-> the next-token odds.
-   The shape pills sit in one row above the links. Each step adds its own parts above the path:
+   row per vocabulary token) -(V, 7)-> the decoder block -(U, 8)-> the output head -(V, 9)-> the next-token odds.
+   The shape pills sit in one row above the links; the first one sits under its link, clear of the brick. Each step adds its own parts above the path:
    step 2 the score tables of 2 heads (3 x 3, masked); step 3 a chart of parameters per layer (Llama 3 8B);
    step 4 one score table (softmax 1) against the odds (softmax 2); step 5 a RoPE clock that feeds the block
    and a 5 x 5 table whose weights fade with distance. The RoPE clock is 10 cells along V from the block, and its link runs back along -V.
@@ -9,7 +9,7 @@
    Each step is a run of beats (content/w02d9.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var T = { x: -350, y: 7 }, E = { x: -238, y: 63 }, B = { x: -126, y: 7 }, H = { x: -14, y: 63 }, OD = { x: 112, y: 0 };
+  var T = { x: -336, y: 0 }, E = { x: -224, y: 56 }, B = { x: -126, y: 7 }, H = { x: -14, y: 63 }, OD = { x: 112, y: 0 };
   var BOX = function (p, a, t) { return { x: p.x, y: p.y, a: a, t: t }; };
   var O = { ids: G.brick(T.x, T.y, 3), emb: G.shelf(E.x, E.y), blk: BOX(B, 36, 30), head: BOX(H, 30, 24), odds: G.odds(OD.x, OD.y, 3, 3),
     rope: BOX({ x: 14, y: -63 }, 26, 20) };
@@ -40,9 +40,9 @@
     var L = { te: D.Connect(O.ids, O.emb, { id: 'te', variant: on[0] ? 'solid' : 'dashed' }), eb: D.Connect(O.emb, O.blk, { id: 'eb', variant: on[1] ? 'solid' : 'dashed' }),
       bh: D.Connect(O.blk, O.head, { id: 'bh', variant: on[2] ? 'solid' : 'dashed' }), ho: D.Connect(O.head, O.odds, { id: 'ho', variant: on[3] ? 'solid' : 'dashed' }) };
     links += L.te.svg + L.eb.svg + L.bh.svg + L.ho.svg;
-    var shape = function (l, text, k, tone) { var m = G.pathMid(l.pts); return s === 0 && b < k ? '' : pill({ x: m[0], y: 2 }, text, tone || 'plain', s === 0 ? k : -1); };
+    var shape = function (l, text, k, tone, below) { var m = G.pathMid(l.pts); return s === 0 && b < k ? '' : pill(below ? { x: m[0] - 8, y: m[1] + 30 } : { x: m[0], y: 2 }, text, tone || 'plain', s === 0 ? k : -1); };
     // in step 5 the RoPE link ends where the pill of the block output sits, so that pill steps aside
-    over += shape(L.te, '(3,)', 0, 'sand') + shape(L.eb, '(3, 8)', 1, 'sand') + (s === 4 && at(1) ? '' : shape(L.bh, '(3, 8)', 2, 'sand')) + shape(L.ho, '(3, 10)', 3, 'sand');
+    over += shape(L.te, '(3,)', 0, 'sand', true) + shape(L.eb, '(3, 8)', 1, 'sand') + (s === 4 && at(1) ? '' : shape(L.bh, '(3, 8)', 2, 'sand')) + shape(L.ho, '(3, 10)', 3, 'sand');
     if (s === 0) {
       if (now(0)) go('te', 'p0', 'req', { duration: 1000, delay: 300 });
       if (now(1)) go('eb', 'p1', 'write', { duration: 1200, delay: 300 });
@@ -63,9 +63,9 @@
     ents += D.Block({ x: H.x, y: H.y, a: 30, t: 24, mat: 'purple', icon: 'eye', highlight: hi.head }) +
       D.Block({ x: B.x, y: B.y, a: 36, t: 30, mat: 'blue', icon: 'zap', highlight: hi.blk }) +
       D.Shelf({ x: E.x, y: E.y, highlight: hi.emb }) +
-      D.Brick({ x: T.x, y: T.y, n: 3, label: 'ids', mat: 'purple', highlight: hi.ids });
+      D.Brick({ x: T.x, y: T.y, n: 3, label: 'ids', mat: 'purple' });  // no floor ring: it would cross the left edge; the pill turns mint
     over += P({ x: T.x, y: T.y - 36, text: 'Token ids', tone: hi.ids ? 'mint' : 'plain' }) +
-      P({ x: E.x + 72, y: E.y + 40, text: 'Embedding table', tone: hi.emb ? 'mint' : 'plain' }) +
+      P({ x: E.x + 86, y: E.y + 56, text: 'Embedding table', tone: hi.emb ? 'mint' : 'plain' }) +
       P({ x: B.x, y: G.under(O.blk), text: s === 0 && b === 2 ? 'Decoder block ×32' : 'Decoder block', tone: hi.blk ? 'mint' : 'plain' }) +
       P({ x: H.x, y: G.under(O.head), text: 'Output head', tone: hi.head ? 'mint' : 'plain' }) +
       P({ x: OD.x + 70, y: OD.y + 48, text: s === 3 ? 'softmax 2: over the vocabulary' : 'Next-token odds (10,)', tone: hi.odds ? 'mint' : 'plain' });

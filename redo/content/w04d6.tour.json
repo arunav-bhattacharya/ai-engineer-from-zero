@@ -1,0 +1,143 @@
+{
+ "lesson": "w04d6",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w04d6.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks the bill-pay bot about the late fee. The prompt holds no fee policy."
+    },
+    {
+     "text": "The model writes the most likely next words. It replies: the late fee is $29.",
+     "say": "The model writes the most likely next words. It replies: the late fee is twenty-nine dollars."
+    },
+    {
+     "text": "It sounds sure, and the model made it up. Nothing in the prompt says $29.",
+     "say": "It sounds sure, and the model made it up. Nothing in the prompt says twenty-nine dollars."
+    },
+    {
+     "text": "Training rewards a guess over an honest doubt, like an exam where a blank scores zero."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A fluent answer is not a checked answer."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Air Canada, 2024: its chatbot promised a bereavement discount that the real policy did not allow.",
+     "say": "Air Canada, twenty twenty-four: its chatbot promised a bereavement discount that the real policy did not allow."
+    },
+    {
+     "text": "A tribunal ordered the airline to pay about 650 Canadian dollars, plus interest and fees. The company owns what its bot says.",
+     "say": "A tribunal ordered the airline to pay about six hundred fifty Canadian dollars, plus interest and fees. The company owns what its bot says."
+    },
+    {
+     "text": "The support bot of Cursor invented a policy. Deloitte Australia repaid almost 98,000 dollars for made-up citations.",
+     "say": "The support bot of Cursor invented a policy. Deloitte Australia repaid almost ninety-eight thousand dollars for made-up citations."
+    },
+    {
+     "text": "For a bill-pay bot, an invented late-fee waiver is a promise that your company may have to keep."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A check is cheap next to a promise that you must keep."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Your code puts the fee policy in tagged source blocks, and adds one rule: answer only from the sources above."
+    },
+    {
+     "text": "Now the answer comes from the source: the late fee is $30.",
+     "say": "Now the answer comes from the source: the late fee is thirty dollars."
+    },
+    {
+     "text": "A question about euros gets the exact fallback phrase, because no source covers it."
+    },
+    {
+     "text": "Your code spots the phrase and sends the customer to a human. It also logs every fallback."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Log every fallback. The questions show which docs to write next."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The model copies exact quotes first, then answers only from them, in one JSON reply.",
+     "say": "The model copies exact quotes first, then answers only from them, in one J S O N reply."
+    },
+    {
+     "text": "Your code checks each quote against the sources, after it lowercases both and fixes the spaces."
+    },
+    {
+     "text": "A real quote passes the check, and the customer sees the answer."
+    },
+    {
+     "text": "A reworded quote fails. Your code blocks the answer, and the customer gets the fallback and a human."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Check every quote in code before anyone sees the answer."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Temperature 0 does not help. A wrong answer at temperature 0 just repeats more reliably.",
+     "say": "Temperature zero does not help. A wrong answer at temperature zero just repeats more reliably."
+    },
+    {
+     "text": "A tool fetches the real fee from your systems. The model only phrases the reply."
+    },
+    {
+     "text": "A schema with fixed values rejects an invented label, such as loyalty_waiver.",
+     "say": "A schema with fixed values rejects an invented label, such as loyalty waiver."
+    },
+    {
+     "text": "Ask the same question several times. If the answers disagree, the model is unsure."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Exact values come from your systems, never from the model."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A small test set mixes answerable questions, questions that no source covers, and near misses such as a $35 fee.",
+     "say": "A small test set mixes answerable questions, questions that no source covers, and near misses such as a thirty-five dollar fee."
+    },
+    {
+     "text": "Count three outcomes separately: correct, abstained and wrong."
+    },
+    {
+     "text": "In tests by OpenAI, a model that abstained often got 26 percent wrong. A model that almost never abstained got 75 percent wrong.",
+     "say": "In tests by OpenAI, a model that abstained often got twenty-six percent wrong. A model that almost never abstained got seventy-five percent wrong."
+    },
+    {
+     "text": "Drive the wrong count down, and watch the abstain count. A bot that refuses everything is useless."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A bot that refuses everything is safe and useless."
+   ]
+  }
+ ]
+}
