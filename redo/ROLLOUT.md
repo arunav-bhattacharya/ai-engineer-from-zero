@@ -36,6 +36,7 @@ The old lesson is `web/data/course-full.json` → `lessons[LID]`: its sections, 
 - STE: sentences of 25 words or fewer (20 in a procedure), active voice, no would/could/might/should, no perfect or continuous tenses, few -ing words.
 - A list for 3 or more items. Inline links for named sources. At most 2 bold spans per lesson, and only for rules. A try box in every section. No "not X, but Y" framing. Refer to other lessons by lesson id (for example w01d4).
 - Never name a real bank or employer: use made-up companies and data.
+- No dates on the site. For course time, say the week and day number (for example "in Week 3" or w03d2). A fact that carries a date (an API version, a model release) keeps it as month and year only.
 - Readers never see the clone names (Algieba, Despina). Say Male voice or Female voice.
 - Spoken text (tour `say`, narration, video lines): numbers in words, IDs spelled out ("P one zero zero three"), no code, paths, URLs or symbols.
 
