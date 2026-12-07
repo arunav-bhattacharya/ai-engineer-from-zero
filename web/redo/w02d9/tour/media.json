@@ -4,126 +4,126 @@
  ],
  "steps": [
   {
-   "dur": 34.879,
+   "dur": 37.044,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.559,
+     "d": 5.096,
      "text": "Three token ids go in. Their shape is (3,): one axis with 3 numbers."
     },
     {
-     "t": 5.809,
-     "d": 8.029,
+     "t": 6.346,
+     "d": 8.238,
      "text": "The embedding table has one row per vocabulary token. A lookup gives each token a vector of 8 numbers: (3, 8)."
     },
     {
-     "t": 14.588,
-     "d": 10.232,
+     "t": 15.334,
+     "d": 10.959,
      "text": "The block takes (3, 8) and returns (3, 8). So blocks stack, like train cars with the same coupler. Llama 3 8B stacks 32."
     },
     {
-     "t": 25.57,
-     "d": 8.008,
+     "t": 27.042,
+     "d": 8.701,
      "text": "A final norm and the output head give 10 scores per token: (3, 10). A softmax on the last row gives the odds."
     }
    ]
   },
   {
-   "dur": 37.901,
+   "dur": 36.655,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.127,
+     "d": 6.135,
      "text": "Three learned matrices project the vectors into q, k and v. Each is (3, 8)."
     },
     {
-     "t": 7.377,
-     "d": 8.724,
+     "t": 7.385,
+     "d": 7.661,
      "text": "They split into 2 heads of 4 numbers: reshape to (3, 2, 4), then swap two axes, for (2, 3, 4)."
     },
     {
-     "t": 16.851,
-     "d": 9.129,
+     "t": 15.796,
+     "d": 8.854,
      "text": "Each head scores q against k: one 3 × 3 table. The mask hides later tokens, and a softmax turns each row into weights."
     },
     {
-     "t": 26.729,
-     "d": 9.872,
+     "t": 25.401,
+     "d": 9.954,
      "text": "A direct reshape to (2, 3, 4) gives the same shape, but it mixes two tokens in one head. Nothing crashes, and the model learns nothing useful."
     }
    ]
   },
   {
-   "dur": 34.531,
+   "dur": 33.302,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.152,
+     "d": 5.922,
      "text": "Each half of the block normalizes its input, does its work, and adds the result back: x = x + f(norm(x))."
     },
     {
-     "t": 7.402,
-     "d": 7.252,
+     "t": 7.172,
+     "d": 7.86,
      "text": "The input stays. Like 32 reviewers who edit one document in turn, each layer adds a small change."
     },
     {
-     "t": 15.404,
-     "d": 8.886,
+     "t": 15.781,
+     "d": 7.48,
      "text": "The feed-forward network widens each vector from 4,096 to 14,336 numbers, then brings it back to 4,096."
     },
     {
-     "t": 25.04,
-     "d": 8.192,
+     "t": 24.011,
+     "d": 7.99,
      "text": "In Llama 3 8B, it holds about 176 million parameters per layer. Attention holds about 42 million."
     }
    ]
   },
   {
-   "dur": 29.456,
+   "dur": 29.497,
    "beats": [
     {
      "t": 0.5,
-     "d": 7.434,
+     "d": 8.34,
      "text": "Softmax 1 sits inside attention. It runs over the keys, once per head and per query: 6 rows of 3 weights."
     },
     {
-     "t": 8.684,
-     "d": 6.374,
+     "t": 9.59,
+     "d": 6.182,
      "text": "Softmax 2 sits at the end. It runs over the vocabulary and gives the next-token odds."
     },
     {
-     "t": 15.808,
-     "d": 5.604,
+     "t": 16.522,
+     "d": 5.287,
      "text": "Temperature divides the scores of softmax 2 only. The attention weights stay the same."
     },
     {
-     "t": 22.162,
-     "d": 5.994,
+     "t": 22.558,
+     "d": 5.639,
      "text": "In generation, only the last row of scores matters, because only the last token has no next token yet."
     }
    ]
   },
   {
-   "dur": 33.907,
+   "dur": 33.838,
    "beats": [
     {
      "t": 0.5,
-     "d": 7.093,
+     "d": 6.628,
      "text": "Attention alone has no sense of order. \"Dog bites man\" and \"man bites dog\" give the same scores."
     },
     {
-     "t": 8.343,
-     "d": 5.673,
+     "t": 7.878,
+     "d": 6.15,
      "text": "RoPE rotates pairs of numbers in q and k by an angle: the position times a frequency."
     },
     {
-     "t": 14.766,
-     "d": 8.356,
+     "t": 14.778,
+     "d": 8.574,
      "text": "The score of two rotated vectors depends on the angle difference. So positions 5 and 3 score the same as 105 and 103."
     },
     {
-     "t": 23.872,
-     "d": 8.736,
+     "t": 24.102,
+     "d": 8.436,
      "text": "The base sets the slowest turn. The RoPE paper uses 10,000, and Llama 3 uses 500,000, which helps with long context."
     }
    ]
