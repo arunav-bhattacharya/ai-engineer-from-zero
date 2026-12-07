@@ -90,6 +90,19 @@ A step that uses a flat kind returns `grid: false` from `scene()`. Start each le
 
 To get these objects in an older worktree, cherry-pick the commit that added them (see the parent's message for its sha). If `library.js` conflicts, keep both blocks.
 
+## Retrofit a live lesson
+
+The owner asked for the live lessons to get the mixed kinds too. A retrofit changes only `redo/site/scenes/LID.js`. Do not change the tour script, the narration, the lesson text or the video: the audio stays, so there is no voice, align or render work, and Mac 2 is not needed.
+
+1. Read `redo/content/LID.tour.json`: each step's title and the `say` line of each beat.
+2. For each step, use the skill's "Choose the diagram kind" table. Convert a step only when a flat or 2.5D kind shows its idea better: a request and reply order (`Sequence`), a decision (`Flowchart`), a short pipeline (`Tiles`), layers or parts (`Stack`). Keep step 1 iso. Most lessons get 1 to 3 converted steps. If no step fits, leave the lesson as it is and say so in your report.
+3. The new drawing must show what each beat says, in the beat's order (`upto`, `hot`, `active` per beat). Keep each actor's name and material. Every name or number that the voice says and the old step showed stays on screen.
+4. A flat step returns `grid: false` from `scene()`.
+5. `$PY redo/pipeline/lesson.py LID build stage`. Look at the light and dark still of every changed step. Then open the page with `serve.py` and step through each changed step beat by beat.
+6. Commit `redo/site/scenes/LID.js` and `redo/sample/LID/index.html` with the message "LID: mixed diagram kinds". Send one line to the parent: "LID retrofit ready: <sha>".
+
+Do a retrofit while another lesson waits for the voice or render lock.
+
 ## Shared files
 
 Other sessions work on other weeks at the same time, on their own branches. To keep the merge easy:
