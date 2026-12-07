@@ -43,7 +43,7 @@
  "sections": [
   {
    "h": "A small number, times 100,000",
-   "body": "Picture the FAQ bot of PayRiver, a made-up bill-payment company, in its first week in production. It answers 100,000 questions a day. Then four messages arrive:\n\n- Finance asks why the bill is so big.\n- A customer says that the bot is slow.\n- Support says that the bot gave a wrong answer, and nobody can see why.\n- A security engineer asks how to stop a document that gives the bot orders.\n\nThis week, you built each piece of an AI feature: tokens, a local call, retrieval, tools and evals. Production asks new questions about all of them. They catch good engineers, because the demo never asked them. In this lesson, we take a tour of five topics: cost, latency, tracing, guardrails and prompt injection. Then we walk through one real attack, and you take the week quiz.\n\nStart with cost. Every call costs money per token, and small numbers multiply fast. The cost of one call has two parts:\n\n- Input tokens times the input price.\n- Output tokens times the output price.\n\nWork one through with example prices from the Claude Sonnet 5.5 list in October 2026. Input costs $2 per million tokens, and output costs $10 per million tokens.\n\n1. 2,000 tokens in cost 2,000 x $2 / 1,000,000 = $0.004.\n2. 300 tokens out cost 300 x $10 / 1,000,000 = $0.003.\n3. One call costs $0.007. At 100,000 calls a day, that is $700 a day.\n\nA few facts move that number a lot:\n\n- Output costs about 5 times as much as input on current Claude and OpenAI models.\n- The cheapest tiers cost about 20 times less. Claude Haiku 5.5 and GPT-6 Luna list at $0.10 in and $0.50 out.\n- Your code sends the chat history and the tool descriptions again on every call, and the provider bills them every time.\n- Prompt caching makes a repeated prompt start cheap.\n\nCaching works like this. The provider saves its work on the first part of a prompt. If your next prompt starts with exactly the same tokens, the provider does not read them again, and it charges less. One changed token near the start breaks the match for everything after it.\n\n**Put the stable parts of a prompt first, and the question last.**\n\nThe stable parts are the instructions and the tool descriptions. Now finance has its answer. Next, the customer who waits.",
+   "body": "Picture the FAQ bot of PayRiver, a made-up bill-payment company, in its first week in production. It answers 100,000 questions a day. Then four messages arrive:\n\n- Finance asks why the bill is so big.\n- A customer says that the bot is slow.\n- Support says that the bot gave a wrong answer, and nobody can see why.\n- A security engineer asks how to stop a document that gives the bot orders.\n\nThis week, you built each piece of an AI feature: tokens, a local call, the prompt and its context, retrieval, tools and evals. You also saw where open models and fine-tuning fit. Production asks new questions about all of them. They catch good engineers, because the demo never asked them. In this lesson, we take a tour of five topics: cost, latency, tracing, guardrails and prompt injection. Then we walk through one real attack, and you take the week quiz.\n\nStart with cost. Every call costs money per token, and small numbers multiply fast. The cost of one call has two parts:\n\n- Input tokens times the input price.\n- Output tokens times the output price.\n\nWork one through with example prices from the Claude Sonnet 5.5 list in October 2026. Input costs $2 per million tokens, and output costs $10 per million tokens.\n\n1. 2,000 tokens in cost 2,000 x $2 / 1,000,000 = $0.004.\n2. 300 tokens out cost 300 x $10 / 1,000,000 = $0.003.\n3. One call costs $0.007. At 100,000 calls a day, that is $700 a day.\n\nA few facts move that number a lot:\n\n- Output costs about 5 times as much as input on current Claude and OpenAI models.\n- The cheapest tiers cost about 20 times less. Claude Haiku 5.5 and GPT-6 Luna list at $0.10 in and $0.50 out.\n- Your code sends the chat history and the tool descriptions again on every call, and the provider bills them every time.\n- Prompt caching makes a repeated prompt start cheap.\n\nCaching works like this. The provider saves its work on the first part of a prompt. If your next prompt starts with exactly the same tokens, the provider does not read them again, and it charges less. One changed token near the start breaks the match for everything after it.\n\n**Put the stable parts of a prompt first, and the question last.**\n\nThe stable parts are the instructions and the tool descriptions. Now finance has its answer. Next, the customer who waits.",
    "refs": [
     {
      "title": "Pricing (Claude Docs)",
@@ -292,6 +292,28 @@
    ],
    "answer": 1,
    "why": "Output length drives most of the time, and streaming shows words sooner."
+  },
+  {
+   "q": "Your code parses each reply of the model as JSON. About one reply in fifty breaks the parser. Which fix is the most reliable?",
+   "options": [
+    "Write \"reply in JSON\" twice in the prompt",
+    "Ask for structured output with a JSON schema, and validate each reply in your code",
+    "Raise the temperature",
+    "Ask for shorter replies"
+   ],
+   "answer": 1,
+   "why": "Structured output holds the reply to your schema, and your validation catches the rest. The schema is the contract between the model and your code (w01d8)."
+  },
+  {
+   "q": "The bot quotes an old late fee, because the fee table changed after training. Which fix comes first?",
+   "options": [
+    "Fine-tune the model on the new fee table",
+    "Put the current fee table into the context with RAG",
+    "Switch to a bigger open model",
+    "Raise max tokens"
+   ],
+   "answer": 1,
+   "why": "RAG changes what the model knows at answer time, and you update a document, not the weights. Fine-tuning changes how the model behaves, such as its format or tone (w01d9)."
   }
  ],
  "deeper": {
@@ -326,12 +348,20 @@
    "idea": "Each call is stateless, so your code sends the whole chat history again every time, and the provider bills those tokens again."
   },
   {
+   "id": "w01d8",
+   "idea": "The model sees only what one call carries. A schema checks the shape of the reply, and your code checks the values."
+  },
+  {
    "id": "w01d4",
    "idea": "RAG searches your documents for the most relevant chunks and pastes them into the prompt before the model answers."
   },
   {
    "id": "w01d5",
    "idea": "A tool call is the model asking your code to run a function, such as `get_payment_status`. Your code runs it and sends back the result."
+  },
+  {
+   "id": "w01d9",
+   "idea": "Fix it in the cheapest place first: the prompt, then RAG, then fine-tuning. RAG changes what the model knows. Fine-tuning changes how it behaves."
   }
  ],
  "iso": {
