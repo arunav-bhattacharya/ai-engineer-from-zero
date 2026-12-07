@@ -524,6 +524,10 @@
     var t = apA.currentTime, bs = $('aplCh').querySelectorAll('[data-t]'), cur = -1;
     [].forEach.call(bs, function (b, k) { if (t + 0.3 >= +b.dataset.t) cur = k; });
     [].forEach.call(bs, function (b, k) { b.classList.toggle('is-now', k === cur); });
+    // the fold stays shut unless the reader opens it; its summary says where the track is
+    var sum = bs.length + ' chapters' + (cur >= 0 ? ' · now: ' + bs[cur].querySelector('span').textContent : '');
+    if ($('aplChSum').textContent !== sum) $('aplChSum').textContent = sum;
+    $('aplChFold').hidden = !bs.length;
   }
   function apTime() {
     var d = apA.duration || (apL && apL.voices[apVoice(apL)].duration) || 0, t = apA.currentTime || 0;

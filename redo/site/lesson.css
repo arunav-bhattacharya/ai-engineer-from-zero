@@ -256,7 +256,14 @@ details.fold[open] > summary { margin-bottom: 16px; }
 .apl__ctl .seg { margin-left: auto; }
 .apl__bar { width: 100%; margin: 0; }
 .apl__times { display: flex; justify-content: space-between; margin-top: -4px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.apl__chapters { display: grid; gap: 2px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.apl__chfold { border-top: 1px dashed var(--line); padding-top: 6px; }
+.apl__chfold > summary { list-style: none; display: flex; align-items: baseline; gap: 10px; padding: 4px 8px; border-radius: 7px; font-size: 12px; font-weight: var(--w-head, 600); color: var(--ink); cursor: pointer; }
+.apl__chfold > summary::-webkit-details-marker { display: none; }
+.apl__chfold > summary::before { content: ""; flex: none; align-self: center; width: 6px; height: 6px; border-right: 1.8px solid var(--ink-2); border-bottom: 1.8px solid var(--ink-2); transform: rotate(-45deg); transition: transform .15s; }
+.apl__chfold[open] > summary::before { transform: rotate(45deg); }
+.apl__chfold > summary:hover { background: var(--card); }
+.apl__chfold > summary small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; font-size: 11.5px; color: var(--muted); }
+.apl__chapters { display: grid; gap: 2px; padding-top: 4px; }
 .apl__chapters button { display: flex; justify-content: space-between; gap: 10px; padding: 5px 8px; border: 1.2px solid transparent; border-radius: 7px; background: none; font: inherit; font-size: 12px; color: var(--ink-2); text-align: left; cursor: pointer; }
 .apl__chapters button small { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
 .apl__chapters button:hover { background: var(--card); }

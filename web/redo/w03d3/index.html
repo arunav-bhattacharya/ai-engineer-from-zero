@@ -440,7 +440,14 @@ details.fold[open] > summary { margin-bottom: 16px; }
 .apl__ctl .seg { margin-left: auto; }
 .apl__bar { width: 100%; margin: 0; }
 .apl__times { display: flex; justify-content: space-between; margin-top: -4px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.apl__chapters { display: grid; gap: 2px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.apl__chfold { border-top: 1px dashed var(--line); padding-top: 6px; }
+.apl__chfold > summary { list-style: none; display: flex; align-items: baseline; gap: 10px; padding: 4px 8px; border-radius: 7px; font-size: 12px; font-weight: var(--w-head, 600); color: var(--ink); cursor: pointer; }
+.apl__chfold > summary::-webkit-details-marker { display: none; }
+.apl__chfold > summary::before { content: ""; flex: none; align-self: center; width: 6px; height: 6px; border-right: 1.8px solid var(--ink-2); border-bottom: 1.8px solid var(--ink-2); transform: rotate(-45deg); transition: transform .15s; }
+.apl__chfold[open] > summary::before { transform: rotate(45deg); }
+.apl__chfold > summary:hover { background: var(--card); }
+.apl__chfold > summary small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; font-size: 11.5px; color: var(--muted); }
+.apl__chapters { display: grid; gap: 2px; padding-top: 4px; }
 .apl__chapters button { display: flex; justify-content: space-between; gap: 10px; padding: 5px 8px; border: 1.2px solid transparent; border-radius: 7px; background: none; font: inherit; font-size: 12px; color: var(--ink-2); text-align: left; cursor: pointer; }
 .apl__chapters button small { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
 .apl__chapters button:hover { background: var(--card); }
@@ -750,7 +757,9 @@ next step:    restart, or send "Your previous response was
       </div>
       <input class="listen__bar apl__bar" id="aplBar" type="range" min="0" max="1000" value="0" aria-label="Position">
       <div class="apl__times"><span id="aplT">0:00</span><span id="aplD"></span></div>
-      <div class="apl__chapters" id="aplCh" role="group" aria-label="Chapters"></div>
+      <details class="apl__chfold" id="aplChFold"><summary><span>Chapters</span><small id="aplChSum"></small></summary>
+        <div class="apl__chapters" id="aplCh" role="group" aria-label="Chapters"></div>
+      </details>
     </section>
     <div class="ido-pl apl__pl">
       <div class="ido-pl__head"><b>Course audio</b><div class="ido-pl__tools"><button data-aplall="open">Expand all</button><button data-aplall="close">Collapse all</button></div></div>
@@ -3028,6 +3037,10 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w03d3-why", "
     var t = apA.currentTime, bs = $('aplCh').querySelectorAll('[data-t]'), cur = -1;
     [].forEach.call(bs, function (b, k) { if (t + 0.3 >= +b.dataset.t) cur = k; });
     [].forEach.call(bs, function (b, k) { b.classList.toggle('is-now', k === cur); });
+    // the fold stays shut unless the reader opens it; its summary says where the track is
+    var sum = bs.length + ' chapters' + (cur >= 0 ? ' · now: ' + bs[cur].querySelector('span').textContent : '');
+    if ($('aplChSum').textContent !== sum) $('aplChSum').textContent = sum;
+    $('aplChFold').hidden = !bs.length;
   }
   function apTime() {
     var d = apA.duration || (apL && apL.voices[apVoice(apL)].duration) || 0, t = apA.currentTime || 0;
