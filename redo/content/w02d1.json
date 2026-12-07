@@ -1,0 +1,452 @@
+{
+ "id": "w02d1",
+ "title": "Tokens",
+ "minutes": 40,
+ "goal": "By the end, you can explain what a token is, show how a tokenizer learns its pieces, and measure token counts across models and languages.",
+ "guess": {
+  "q": "You send the same short sentence in English and in Bengali to the same model. What happens to the token count?",
+  "options": [
+   "It stays the same, because the meaning is the same",
+   "Bengali uses fewer tokens, because the sentence has fewer words",
+   "Bengali often needs several times more tokens, so it costs more and fills the window faster",
+   "It depends only on the number of characters, never on the language"
+  ],
+  "answer": 2,
+  "why": "Tokenizers learn their pieces mostly from English text, so other scripts split into many small pieces. A 2026 preprint found that Indian languages averaged 8 times the tokens of English on an older OpenAI tokenizer."
+ },
+ "terms": [
+  {
+   "term": "Token",
+   "plain": "A small piece of text, often part of a word. The model reads and writes it as one unit."
+  },
+  {
+   "term": "Tokenizer",
+   "plain": "The program that splits text into tokens and turns each token into a number. It also turns numbers back into text."
+  },
+  {
+   "term": "Vocabulary",
+   "plain": "The fixed list of every token that one tokenizer knows. Each token in it has its own ID number."
+  },
+  {
+   "term": "Token ID",
+   "plain": "The whole number that stands for one token. The model sees only these numbers."
+  },
+  {
+   "term": "Byte pair encoding (BPE)",
+   "plain": "A way to build a vocabulary. Start from single bytes, and join the most common pair of neighbors again and again."
+  }
+ ],
+ "sections": [
+  {
+   "h": "What the model really reads",
+   "body": "Picture a Monday morning. Finance asks you for one number: the monthly cost of your support bot. The bot goes live next month in English, Hindi and Bengali. You count the words in a typical chat, multiply by the price on the pricing page, and send the number before lunch.\n\nThe pricing page says dollars per million tokens. You counted words. This trap catches careful engineers, because on plain English a token looks a lot like a word. Recall from w01d2 that a model writes text one small piece at a time. That piece is a token, and it is the unit of every bill.\n\nIn this lesson, we find out what a token is and how a tokenizer learns its pieces. Then we count tokens with the right tool, put a price on them, and see why tokens explain some strange answers. At the end, we fix the number for finance.\n\nStart with the surprise. A model never sees letters or words. It sees numbers. A model is one huge math formula, and math works only on numbers. So every call makes a round trip:\n\n1. Before your prompt reaches the model, a tokenizer splits the text into pieces called tokens. It swaps each piece for its ID number.\n2. The model reads that list of numbers and writes back new numbers, one at a time.\n3. The tokenizer turns those numbers back into text for you.\n\nFor example, `Pay your bill` can become three tokens: `Pay`, ` your` and ` bill`. Then it becomes three IDs, such as `[19197, 701, 4121]`. These IDs are made up for this example. Each tokenizer has its own.\n\nSo you can picture the model as a function. It takes a list of whole numbers and returns the next one.\n\nA few patterns show up in almost every tokenizer:\n\n- A common word, such as ` bill`, is usually one token, often with its leading space.\n- A rare word, such as `idempotency`, splits into several pieces.\n- ` Payment` and ` payment` usually get different IDs, because case changes the token.\n- The full list of tokens that a tokenizer knows is its vocabulary. It usually has tens of thousands of entries or more.\n\nPerhaps you think, \"Close enough. A token is about one word.\" In English, 100 words come to about 130 tokens. The ratio is worse for code and numbers, and often worse again for other languages. So the number for finance is already about 30% low, and the Hindi and Bengali chats are not in it yet.\n\n**A token is a different unit from a word. Count tokens, never words.**\n\nWhere do these pieces come from? Next, we watch a tokenizer learn them.",
+   "try": {
+    "title": "See the pieces",
+    "minutes": 4,
+    "steps": [
+     "In the course repo (`~/code/ai-from-zero-labs`), run `uv add tiktoken` once. The first run of a script downloads the tokenizer file, so stay online for it.",
+     "Save the snippet below as `w02/peek_tokens.py`, and run it.",
+     "Run it with your own words, for example `uv run python w02/peek_tokens.py \" Quarkus\" \" Temporal\" \" chargeback\"`."
+    ],
+    "expect": "` bill`, ` Payment` and ` payment` are one token each, with three different IDs (6713, 26873 and 9277). ` idempotency` splits into three pieces: `' id'`, `'empot'` and `'ency'`.",
+    "code": {
+     "lang": "python",
+     "title": "w02/peek_tokens.py",
+     "src": "# w02/peek_tokens.py\n# Print the token IDs and pieces for a few texts, using an OpenAI tokenizer (o200k_base).\n# Pass your own texts:  uv run python w02/peek_tokens.py \"Quarkus\" \" Temporal\"\nimport sys\n\nimport tiktoken\n\nTEXTS = sys.argv[1:] or [\" bill\", \" Payment\", \" payment\", \" idempotency\"]\n\nenc = tiktoken.get_encoding(\"o200k_base\")\nfor text in TEXTS:\n    ids = enc.encode(text)\n    pieces = [enc.decode([i]) for i in ids]\n    print(f\"{text!r:24} {len(ids):2d} tokens  ids={ids}  pieces={pieces}\")\n",
+     "run": "uv run python w02/peek_tokens.py"
+    }
+   },
+   "refs": [
+    {
+     "title": "What are tokens?",
+     "url": "https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them",
+     "kind": "read"
+    },
+    {
+     "title": "Transformers, the tech behind LLMs (3Blue1Brown)",
+     "url": "https://www.3blue1brown.com/lessons/gpt",
+     "kind": "watch"
+    }
+   ]
+  },
+  {
+   "h": "How a tokenizer learns its pieces",
+   "body": "Suppose that you design a tokenizer. How big do you make the pieces? Every choice has a cost:\n\n- Single letters keep the vocabulary tiny, but every text becomes very long. The model works one token at a time, so long text is slow and expensive.\n- Whole words keep text short, but the vocabulary gets huge. It still has no entry for a new word, such as a product name.\n- With whole words, the model must learn numbers for every entry and score every entry at each step. Rare words show up too seldom to learn well.\n- Pieces of words sit in between.\n\nThe most common method is byte pair encoding (BPE). Open model families use it, such as Qwen and Llama. (An open model is a model that anyone can download.) BPE works on bytes. A computer stores all text as bytes, small numbers from 0 to 255. In the common UTF-8 format, an English letter is one byte, and a Hindi or Bengali letter takes three.\n\nBPE learns its pieces from a big pile of text, before the model itself trains:\n\n1. Start with the 256 possible byte values as the first vocabulary.\n2. Count every pair of neighbors in the training text.\n3. Join the most frequent pair into one new token, and add it to the vocabulary.\n4. Repeat, often tens of thousands of times.\n\nAfter many merges, frequent words become one token, and rare words stay as a few pieces. The base is raw bytes, so a tokenizer can encode any text. The worst case falls back to single bytes, and there is never an \"unknown\" word.\n\nGPT-2, an early OpenAI model, ended with 50,257 tokens. That is the 256 bytes, plus 50,000 merges, plus one special end-of-text token at the end.\n\nPerhaps you ask, \"Can we add our product name to the vocabulary as one token?\" Two facts answer that:\n\n- Each model family trains its own tokenizer. So the same sentence gets a different count on each family.\n- The tokenizer is fixed before training. The model learns what each ID means during training, so a new ID means nothing to it. You cannot add your own words to the tokenizer of a hosted model.\n\nSo the pieces depend on the text that the tokenizer learned from. That text is mostly English. Next, we see what that costs in Hindi and Bengali.",
+   "try": {
+    "title": "Watch the merges",
+    "minutes": 4,
+    "steps": [
+     "Save `tiny_bpe.py` from the code section of this lesson as `w02/tiny_bpe.py`. Then run `uv run python w02/tiny_bpe.py`.",
+     "Set `MERGES = 1`, and run it again. Then set `MERGES = 4`.",
+     "Before each run, guess the list on the last `now` line."
+    ],
+    "expect": "With 3 merges, 11 bytes become 5 tokens, `[258, 100, 258, 97, 99]`, and the last line ends `round trip ok: True`. With 4 merges, token 259 is `b'aaabd'`. The trainer joined a pair that it saw only once, because nothing else was left to merge."
+   },
+   "refs": [
+    {
+     "title": "Build the GPT Tokenizer, a video lecture (Andrej Karpathy)",
+     "url": "https://www.youtube.com/watch?v=zduSFxRajkE",
+     "kind": "watch"
+    },
+    {
+     "title": "Summary of the tokenizers (Hugging Face)",
+     "url": "https://huggingface.co/docs/transformers/tokenizer_summary",
+     "kind": "docs"
+    },
+    {
+     "title": "minbpe (Andrej Karpathy)",
+     "url": "https://github.com/karpathy/minbpe",
+     "kind": "read"
+    }
+   ]
+  },
+  {
+   "h": "The same sentence, a different bill",
+   "body": "Back to the estimate for finance. Your bot sends the same reply in three languages: \"Your bill is due on Friday.\" The meaning is identical. Does the bill for each reply match too?\n\nIt does not. Tokenizers learn from text that is mostly English. BPE merges the most frequent pairs, and most pairs come from English. So English gets long, efficient pieces, and other scripts get short ones. The same meaning can cost very different amounts on different models and in different languages.\n\nHere is what the research says, as of October 2026:\n\n- [OpenAI's rule of thumb](https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them) for English is about 4 characters per token, or three quarters of a word.\n- Claude models from Opus 4.7 on use a newer tokenizer that makes about 30% more tokens, says [Anthropic](https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide).\n- [Simon Willison measured](https://simonwillison.net/2026/apr/20/claude-token-counts/) one long text at 1.46 times the old count, at the same list price.\n- A [2026 preprint](https://arxiv.org/abs/2607.24276), not yet peer reviewed, found that Indian languages averaged 8 times the tokens of English on an older OpenAI tokenizer.\n- The same study found that newer multilingual tokenizers removed about three quarters of that extra cost.\n\nPut that in your numbers. On that older tokenizer, a reply of 100 English tokens takes about 800 tokens in an Indian language, on average. So the same reply can cost several times more. It also fills the context window much faster. (The context window is the most tokens that a model can handle in one call. We meet it in w02d3.)\n\nPerhaps you think, \"Then I pick the model with the newest tokenizer, and the problem goes away.\" A newer tokenizer helps, as the study shows. But the only number that you can trust is the one that you measure, on your own text, with your own model.\n\nIf you serve users in Hindi or Bengali, measure first. Next, we find the right tool to count with.",
+   "try": {
+    "title": "Compare two tokenizers",
+    "minutes": 3,
+    "steps": [
+     "Save `count_tokens.py` from the code section as `w02/count_tokens.py`. Then run `uv run python w02/count_tokens.py`.",
+     "Run it with an older GPT-4 tokenizer: `uv run python w02/count_tokens.py cl100k_base`.",
+     "Compare the Hindi and Bengali lines between the two runs."
+    ],
+    "expect": "On `o200k_base`, the Hindi sentence takes 9 tokens and the Bengali one 7, about 1.3 and 1.0 times English. On `cl100k_base`, they take 29 and 35, about 4.1 and 5.0 times English. For this sentence, the newer tokenizer removed most of the extra cost."
+   },
+   "refs": [
+    {
+     "title": "Claude Token Counter, now with model comparisons (Simon Willison)",
+     "url": "https://simonwillison.net/2026/apr/20/claude-token-counts/",
+     "kind": "read"
+    },
+    {
+     "title": "The Tokenizer Tax: cross-lingual cost of subword tokenization for Indian languages",
+     "url": "https://arxiv.org/abs/2607.24276",
+     "kind": "read"
+    },
+    {
+     "title": "Claude Sonnet 5.5 migration guide",
+     "url": "https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Count with the tokenizer you ship",
+   "body": "You now know that counts differ. So which count goes into the spreadsheet for finance? A rule of thumb gives you a rough size. For a budget or a limit, count with the model that you will ship. Each provider gives you a way:\n\n- For a local model, Ollama returns token counts in the `usage` part of every response.\n- For Claude, the free `count_tokens` endpoint counts with the tokenizer of the model that you name. (An endpoint is a URL in the API of Anthropic.)\n- For older OpenAI models, the `tiktoken` package counts offline. It is the open-source tokenizer library of OpenAI.\n- GPT-6 has no public tokenizer yet, so read its counts from `usage` after each call.\n\nThe count also includes a few hidden tokens. Chat formats wrap each message in markers for its role, which means who wrote it: the system, the user or the assistant. Qwen, for example, puts `<|im_start|>user` before each user message. So the count for a prompt is a little higher than the count for its text alone.\n\nAnd two tools rarely agree on the same text. If you compare a tiktoken count with a Qwen count, you compare two different rulers. So compare only numbers that came from the same tool.\n\nThe spreadsheet now has honest token counts. Next, we turn them into dollars.",
+   "try": {
+    "title": "Two counters, one sentence",
+    "minutes": 4,
+    "steps": [
+     "Count one sentence with tiktoken: `uv run python w02/peek_tokens.py \"In one sentence, what is a payment due date?\"`.",
+     "Start the Ollama app. Save `ollama_usage.py` from the code section, and run `uv run python w02/ollama_usage.py`.",
+     "Compare the English `prompt` count from Ollama with the tiktoken count."
+    ],
+    "expect": "tiktoken counts 11 tokens. The English prompt count from Ollama is higher, because Qwen has its own tokenizer, and the chat format adds markers around the message. Compare counts only when they come from the same tool."
+   },
+   "refs": [
+    {
+     "title": "Token counting (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting",
+     "kind": "docs"
+    },
+    {
+     "title": "What are tokens?",
+     "url": "https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them",
+     "kind": "read"
+    }
+   ]
+  },
+  {
+   "h": "Tokens are the meter",
+   "body": "Almost every limit and every bill in AI engineering is counted in tokens. If you think in words, your estimates drift, and you find out on the invoice. That is an expensive place to learn arithmetic.\n\nTokens set four things:\n\n- Price is per million tokens, with separate prices for input and output. Output usually costs about 5 times as much as input.\n- The context window (w02d3) is a token limit on input plus output.\n- `max_tokens`, a setting that you send with each request, caps how many tokens the model can write. That count includes any hidden thinking: the private reasoning that some models write before the answer.\n- Speed depends on tokens, because the model writes one token at a time.\n\nCost is tokens times price. Take example prices of $1 per million input tokens and $5 per million output tokens. A request with 2,000 input tokens and 300 output tokens costs $0.002 plus $0.0015. That is $0.0035 per request. At 100,000 requests a day, it is $350 a day.\n\nNotice the input side. A long system prompt goes out again on every call, so you pay for it again on every call. w02d6 uses real prices from October 2026.\n\nNow the number for finance has the right unit, the right count per language, and the right price. But tokens also explain a different kind of surprise. Next, we see why a model that writes essays cannot spell.",
+   "try": {
+    "title": "Put a price on a request",
+    "minutes": 3,
+    "steps": [
+     "Save the snippet as `w02/cost_per_request.py`, and run it.",
+     "Set `TOKENS_OUT` to `1_200`, a long reply, and run it again."
+    ],
+    "expect": "First `per request: $0.0035` and `per day at 100,000 requests: $350`. With 1,200 output tokens, the day costs $800. Only 900 more tokens added $450 a day, because output costs 5 times as much as input in these example prices.",
+    "code": {
+     "lang": "python",
+     "title": "w02/cost_per_request.py",
+     "src": "# w02/cost_per_request.py\n# Cost is tokens times price. Example prices only: check the real pricing page before you budget.\nPRICE_IN = 1.00      # example dollars per 1M input tokens\nPRICE_OUT = 5.00     # example dollars per 1M output tokens\nTOKENS_IN = 2_000    # one request\nTOKENS_OUT = 300\nREQUESTS_PER_DAY = 100_000\n\nper_request = (TOKENS_IN * PRICE_IN + TOKENS_OUT * PRICE_OUT) / 1_000_000\nprint(f\"per request: ${per_request:.4f}  (input ${TOKENS_IN * PRICE_IN / 1e6:.4f}, output ${TOKENS_OUT * PRICE_OUT / 1e6:.4f})\")\nprint(f\"per day at {REQUESTS_PER_DAY:,} requests: ${per_request * REQUESTS_PER_DAY:,.0f}\")\n",
+     "run": "uv run python w02/cost_per_request.py"
+    }
+   },
+   "refs": [
+    {
+     "title": "Pricing (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "kind": "docs"
+    },
+    {
+     "title": "Prompt caching (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Why tokens explain strange answers",
+   "body": "A customer asks your bot a simple question: \"How many times does the letter e appear in idempotency?\" The bot writes a confident number. Sometimes it is right. A model that writes whole paragraphs about late fees can miss a question for a child. Why?\n\nThe model sees pieces, never single letters. Some tasks look easy to you and are hard for a model for that reason. Once you know this, many odd failures make sense:\n\n- Counting letters in a word is shaky. The model sees two or three pieces, not ten letters.\n- Reversing a string, or spelling a word backward, goes wrong for the same reason.\n- Numbers split unevenly. In GPT-2, \"127\" was one token, but \"677\" became \" 6\" and \"77\".\n- So digit math and checksums, such as the check digit of a card number, belong in code, never in the model.\n- Odd spacing or casing changes the tokens, and that can nudge the answer.\n\nOne word has two meanings in your world. In payments, tokenization means that you swap a card number for a stand-in value, and keep the real number in a secure vault. In LLMs, tokenization means that you split text into pieces. The two ideas are unrelated.\n\nAn LLM token gives no protection at all. A card number that you send to a model is still a card number, in the logs of someone else. OpenAI, for example, keeps [API abuse-monitoring logs](https://developers.openai.com/api/docs/guides/your-data) for up to 30 days.\n\n**An LLM token protects nothing. Mask card numbers before any model call.**\n\nWe started with a cost estimate in words. Now it counts tokens, per language, with the tokenizer of the model that you ship. In your own code, find every place that estimates size in words or characters, and every place that sends raw card numbers to a model. Next, in w02d2, we watch how the model picks each next token, and what temperature does to that choice.",
+   "try": {
+    "title": "Why spelling is hard",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w02/peek_tokens.py \" strawberry\" \" 4111 1111 1111 1111\"`. The card number is a standard test number.",
+     "Ask the local model: `ollama run qwen3.5:4b --think=false \"How many times does the letter e appear in idempotency? Reply with a number.\"`",
+     "Check with code: `uv run python -c \"print('idempotency'.count('e'))\"`."
+    ],
+    "expect": "` strawberry` is one token, and the card number becomes 12 tokens, in pieces of up to three digits. The model never sees single letters, so its count can be right or wrong. Python prints `2` every time."
+   },
+   "refs": [
+    {
+     "title": "Deep Dive into LLMs like ChatGPT (Andrej Karpathy)",
+     "url": "https://www.youtube.com/watch?v=7xTGNNLPyMI",
+     "kind": "watch"
+    },
+    {
+     "title": "minbpe lecture notes (Andrej Karpathy)",
+     "url": "https://github.com/karpathy/minbpe/blob/master/lecture.md",
+     "kind": "read"
+    }
+   ]
+  }
+ ],
+ "analogy": "Think of a box of toy bricks, designed after a study of thousands of finished models. Shapes that show up together all the time get molded as one big brick. Rare shapes must be built from small basic bricks. Map it part by part. The finished models are the training text. The small basic bricks are the 256 bytes. Each big molded brick is a merged token, and the whole box is the vocabulary. A common word is one brick, and a rare word takes several. The picture breaks on fairness. Toy bricks suit any design, but the bricks of a tokenizer suit English text far better than most other languages.",
+ "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A sentence is split into token pieces, each piece maps to an ID, and the IDs go to the model\"><text class=\"ts\" x=\"12\" y=\"34\" font-size=\"11\">text</text><rect class=\"bx\" x=\"160\" y=\"12\" width=\"200\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"35\" font-size=\"13\" text-anchor=\"middle\">Your bill is due</text><line class=\"ln\" x1=\"260\" y1=\"50\" x2=\"260\" y2=\"70\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"12\" y=\"96\" font-size=\"11\">tokens</text><rect class=\"bxo\" x=\"76\" y=\"74\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"116\" y=\"97\" font-size=\"13\" text-anchor=\"middle\">Your</text><rect class=\"bxo\" x=\"172\" y=\"74\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"212\" y=\"97\" font-size=\"13\" text-anchor=\"middle\">bill</text><rect class=\"bxo\" x=\"268\" y=\"74\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"308\" y=\"97\" font-size=\"13\" text-anchor=\"middle\">is</text><rect class=\"bxo\" x=\"364\" y=\"74\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"404\" y=\"97\" font-size=\"13\" text-anchor=\"middle\">due</text><line class=\"ln\" x1=\"260\" y1=\"112\" x2=\"260\" y2=\"132\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"12\" y=\"158\" font-size=\"11\">IDs</text><rect class=\"bxt\" x=\"76\" y=\"136\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"116\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">7205</text><rect class=\"bxt\" x=\"172\" y=\"136\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"212\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">4547</text><rect class=\"bxt\" x=\"268\" y=\"136\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"308\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">382</text><rect class=\"bxt\" x=\"364\" y=\"136\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"404\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">5765</text><line class=\"ln\" x1=\"260\" y1=\"174\" x2=\"260\" y2=\"194\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"200\" y=\"198\" width=\"120\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"221\" font-size=\"13\" text-anchor=\"middle\">Model</text><text class=\"ts\" x=\"460\" y=\"221\" font-size=\"11\" text-anchor=\"middle\">sees only IDs</text></svg>",
+ "diagram_caption": "Text splits into token pieces, and each piece maps to an ID number. The IDs here are made up.",
+ "worked": {
+  "title": "Run byte pair encoding by hand",
+  "steps": [
+   {
+    "say": "Take the toy string `aaabdaaabac` from minbpe, the small teaching code for BPE by Andrej Karpathy. Byte-level BPE starts with one token per byte, and each letter here is one byte. So the first IDs are just the byte values.",
+    "code": "text: a  a  a  b  d   a  a  a  b  a  c\nids:  97 97 97 98 100 97 97 97 98 97 99",
+    "lang": "text"
+   },
+   {
+    "say": "Count every pair of neighbors. The pair `a a` appears 4 times, more than any other pair. So it wins merge 1 and becomes token 256. Why 256? The bytes already use IDs 0 to 255.",
+    "code": "pair counts: (a,a) 4  (a,b) 2  (b,d) 1  (d,a) 1  (b,a) 1  (a,c) 1\nmerge 1: (97, 97) -> 256 'aa'\nnow: [256, 97, 98, 100, 256, 97, 98, 97, 99]",
+    "lang": "text"
+   },
+   {
+    "say": "Count again on the new, shorter list. Now `(256, a)` and `(a, b)` tie, with 2 each. The trainer takes the pair that it saw first, so `aa` plus `a` becomes token 257. Other tokenizers can break ties another way, and that is fine.",
+    "code": "merge 2: (256, 97) -> 257 'aaa'\nnow: [257, 98, 100, 257, 98, 97, 99]",
+    "lang": "text"
+   },
+   {
+    "say": "One more round. The pair `(257, b)` appears twice and becomes token 258, the piece `aaab`. Eleven bytes are now five tokens, so this text is less than half as long.",
+    "code": "merge 3: (257, 98) -> 258 'aaab'\nnow: [258, 100, 258, 97, 99]",
+    "lang": "text"
+   },
+   {
+    "say": "Decode to check that nothing is lost. Look up the bytes of each ID and join them. You get the original string back, exactly. Real tokenizers do the same with tens of thousands of merges from huge amounts of text, so whole common words end up as single tokens.",
+    "code": "$ uv run python w02/tiny_bpe.py\ndecoded: aaabdaaabac | round trip ok: True",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w02/count_tokens.py",
+   "src": "# w02/count_tokens.py\n# How text splits into tokens, using an OpenAI tokenizer (o200k_base by default).\n# The first run downloads the tokenizer file once, so you need internet that time.\n# Try the older GPT-4 tokenizer too:  uv run python w02/count_tokens.py cl100k_base\nimport sys\n\nimport tiktoken\n\n# o200k_base is used by GPT-4o and the GPT-5 series; GPT-6 has no public tokenizer.\nENCODING = sys.argv[1] if len(sys.argv) > 1 else \"o200k_base\"\nSAMPLES = {\n    \"English\": \"Your bill is due on Friday.\",\n    \"Hindi\": \"आपका बिल शुक्रवार को देय है।\",\n    \"Bengali\": \"আপনার বিল শুক্রবার দিতে হবে।\",\n    \"Rare word\": \"idempotency\",\n    \"JSON\": '{\"payment_id\": \"pay_000123\", \"amount\": 125.50, \"status\": \"SCHEDULED\"}',\n    \"Kotlin\": 'fun main() = println(\"hello\")',\n    \"Card number\": \"4111 1111 1111 1111\",\n}\n\nenc = tiktoken.get_encoding(ENCODING)\nenglish = len(enc.encode(SAMPLES[\"English\"]))\n\nfor name, text in SAMPLES.items():\n    ids = enc.encode(text)\n    pieces = [enc.decode([i]) for i in ids]   # a piece can be half a letter, shown as a strange mark\n    print(f\"{name:12} {len(ids):3d} tokens  {len(text) / len(ids):4.1f} chars/token  \"\n          f\"{len(ids) / english:4.1f}x English\")\n    print(\"             pieces:\", pieces)\n",
+   "run": "uv run python w02/count_tokens.py"
+  },
+  {
+   "lang": "python",
+   "title": "w02/tiny_bpe.py",
+   "src": "# w02/tiny_bpe.py\n# A tiny byte pair encoding (BPE) trainer, to see how a tokenizer learns its pieces.\n# No model and no download needed.\nTEXT = \"aaabdaaabac\"\nMERGES = 3\n\n\ndef most_common_pair(ids):\n    \"\"\"Count every pair of neighbors and return the most frequent one.\"\"\"\n    counts = {}\n    for pair in zip(ids, ids[1:]):\n        counts[pair] = counts.get(pair, 0) + 1\n    return max(counts, key=counts.get)   # on a tie, the pair seen first wins\n\n\ndef merge(ids, pair, new_id):\n    \"\"\"Replace every place where `pair` appears with `new_id`.\"\"\"\n    out, i = [], 0\n    while i < len(ids):\n        if i < len(ids) - 1 and (ids[i], ids[i + 1]) == pair:\n            out.append(new_id)\n            i += 2\n        else:\n            out.append(ids[i])\n            i += 1\n    return out\n\n\nids = list(TEXT.encode(\"utf-8\"))           # start from raw bytes: IDs 0 to 255\nvocab = {i: bytes([i]) for i in range(256)}\nprint(\"start:\", ids)\n\nfor step in range(MERGES):\n    pair = most_common_pair(ids)\n    new_id = 256 + step                     # new tokens get the next free ID\n    ids = merge(ids, pair, new_id)\n    vocab[new_id] = vocab[pair[0]] + vocab[pair[1]]\n    print(f\"merge {step + 1}: {pair} -> {new_id} {vocab[new_id]!r}  now {ids}\")\n\ndecoded = b\"\".join(vocab[i] for i in ids).decode(\"utf-8\")\nprint(\"decoded:\", decoded, \"| round trip ok:\", decoded == TEXT)\n",
+   "run": "uv run python w02/tiny_bpe.py"
+  },
+  {
+   "lang": "python",
+   "title": "w02/ollama_usage.py",
+   "src": "# w02/ollama_usage.py\n# Send the same question in English, Hindi and Bengali to the local model,\n# and print the token counts Ollama reports (counted by Qwen's own tokenizer).\nfrom openai import OpenAI\n\nMODEL = \"qwen3.5:4b\"\nPROMPTS = {\n    \"English\": \"In one sentence, what is a payment due date?\",\n    \"Hindi\": \"एक वाक्य में बताइए, भुगतान की आखिरी तारीख क्या होती है?\",\n    \"Bengali\": \"এক বাক্যে বলুন, পেমেন্টের শেষ তারিখ কী?\",\n}\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\nfor language, prompt in PROMPTS.items():\n    resp = client.chat.completions.create(\n        model=MODEL,\n        messages=[{\"role\": \"user\", \"content\": prompt}],\n        reasoning_effort=\"none\",\n    )\n    used = resp.usage\n    # The prompt count includes a few hidden tokens that mark the start and end of each message.\n    # If the model thinks before answering, the reply count includes those thinking tokens.\n    print(f\"{language:8} {len(prompt):3d} chars  prompt {used.prompt_tokens:3d} tokens  \"\n          f\"reply {used.completion_tokens:4d} tokens\")\n    print(\"         \", (resp.choices[0].message.content or \"\").strip()[:100])\n",
+   "run": "uv run python w02/ollama_usage.py"
+  },
+  {
+   "lang": "python",
+   "title": "w02/claude_count.py",
+   "src": "# w02/claude_count.py\n# Count tokens with Claude's own tokenizer before sending anything.\n# The counting endpoint is free, but it needs ANTHROPIC_API_KEY. Nothing is generated.\nimport anthropic\n\nMODEL = \"claude-haiku-5-5\"   # counts depend on the model you name\nTEXTS = {\n    \"English\": \"In one sentence, what is a payment due date?\",\n    \"Hindi\": \"एक वाक्य में बताइए, भुगतान की आखिरी तारीख क्या होती है?\",\n    \"Bengali\": \"এক বাক্যে বলুন, পেমেন্টের শেষ তারিখ কী?\",\n}\n\nclient = anthropic.Anthropic()   # reads ANTHROPIC_API_KEY\n\nfor language, text in TEXTS.items():\n    result = client.messages.count_tokens(\n        model=MODEL,\n        messages=[{\"role\": \"user\", \"content\": text}],\n    )\n    # The count includes a few tokens for the message wrapper, so compare languages, not exact sizes.\n    print(f\"{language:8} {len(text):3d} chars  {result.input_tokens:3d} input tokens\")\n",
+   "run": "uv run python w02/claude_count.py"
+  }
+ ],
+ "kotlin": "On the JVM, the open-source jtokkit library implements the encodings of OpenAI, as tiktoken does in Python. Spring AI wraps it as `JTokkitTokenCountEstimator`, and LangChain4j has `OpenAiTokenCountEstimator` to split documents by tokens. These estimators use OpenAI tokenizers. They are fine to size chunks, but they do not match the tokenizer of Claude. So when the count affects a budget, call the `count_tokens` endpoint of Claude over HTTP. Check the current jtokkit docs for the encodings that it supports.\n\n```kotlin\nimport com.knuddels.jtokkit.Encodings\nimport com.knuddels.jtokkit.api.EncodingType\n\nfun main() {\n    val enc = Encodings.newDefaultEncodingRegistry().getEncoding(EncodingType.CL100K_BASE)\n    for (text in listOf(\"Your bill is due on Friday.\", \"আপনার বিল শুক্রবার দিতে হবে।\")) {\n        println(\"${enc.countTokens(text)} tokens: $text\")\n    }\n}\n```",
+ "mistake": "The usual mistake: you budget in words, or you trust the count of one tokenizer for every model. For code and for text in other languages, the estimate can be far off. An upgrade to a model with a newer tokenizer can also raise the bill at the same list price. Measure with the model that you will ship. Log the `usage` numbers from each response, or call the free `count_tokens` endpoint of Claude before you send.",
+ "tie_in": "In your payments platform, tokenization already means that you vault a card number. LLM tokens have nothing to do with that. Card numbers stay masked before any model call. Luhn checks (the check-digit test for card numbers) and amount math stay in your Kotlin code.",
+ "task": {
+  "title": "Measure tokens across languages and models",
+  "steps": [
+   "In `~/code/ai-from-zero-labs`, run `uv add tiktoken` once if you skipped it. Save the four scripts from this lesson in `w02/`.",
+   "Run `uv run python w02/count_tokens.py`. Write down the token count and the characters per token for each line.",
+   "Run it again with `cl100k_base`. Some Hindi and Bengali pieces print as a strange mark. Write one line on why.",
+   "Start Ollama, and run `uv run python w02/ollama_usage.py`. Compare the three prompt counts from the tokenizer of Qwen.",
+   "If you stored an Anthropic key in the setup lesson, run `uv run python w02/claude_count.py`. Compare its counts with the counts of Qwen. Counting is free.",
+   "In `w02/tiny_bpe.py`, set `TEXT` to `pay paid payee payment pay` and `MERGES` to 5. Predict the first merge, then run it.",
+   "Look at merges 4 and 5. Write one line on what they do that a real tokenizer blocks.",
+   "Write two lines in your notes: which language costs the most, and which count you trust for billing.",
+   "Commit your work: `git add -A && git commit -m \"w02d1\"`."
+  ],
+  "hints": [
+   "A Bengali letter takes 3 bytes in UTF-8. What prints if a token ends in the middle of a letter?",
+   "For the first merge, count each two-letter pair across the whole string, spaces included.",
+   "For billing, ask which tokenizer the provider uses when it writes the invoice."
+  ],
+  "done_when": "You can predict which of two texts has more tokens on a given model, and you can check the guess with code."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, what a token is and why the same prompt can cost different amounts on two models. Say how you measure the real count.",
+  "answer": "A token is a piece of text, often part of a word, that the tokenizer turns into an ID number before the model sees it. Each model family trains its own tokenizer, mostly on English text. So the same prompt splits into a different number of tokens on each model, and other languages often need many more. Prices and limits are per token, so that changes both the bill and how much fits in the window. I measure with the model that I plan to ship: the usage numbers from a real call, or the free count_tokens endpoint of Claude."
+ },
+ "recap": [
+  "A token is a piece of text with an ID number. Models read and write only IDs.",
+  "BPE builds a vocabulary from bytes. It merges the most frequent pair of neighbors, again and again.",
+  "Each model family has its own tokenizer, so counts differ for the same text.",
+  "Hindi, Bengali, code and numbers often need far more tokens than English prose.",
+  "Price, context limits, max_tokens and speed are all counted in tokens.",
+  "LLM tokens are unrelated to payment tokenization. Mask card numbers before any model call."
+ ],
+ "check": [
+  {
+   "q": "A team moves a summarizer to a newer Claude model with the same list price per token. The monthly bill goes up by about a quarter. What is the most likely cause?",
+   "options": [
+    "The new model writes longer summaries on purpose",
+    "Anthropic added a hidden fee for new models",
+    "The newer tokenizer splits the same text into more tokens",
+    "Prompt caching stopped after the upgrade"
+   ],
+   "answer": 2,
+   "why": "Claude models from Opus 4.7 on use a tokenizer that makes about 30% more tokens for the same text. So the same price per token gives a bigger bill."
+  },
+  {
+   "q": "Your tiny BPE trainer sees the text `ab ab abc`. Which pair does it merge first?",
+   "options": [
+    "(a, b), because it appears most often",
+    "(b, c), because it comes last",
+    "(space, a), because spaces always merge first",
+    "None, because BPE merges only whole words"
+   ],
+   "answer": 0,
+   "why": "BPE counts every pair of neighbors and merges the most frequent one. The letter `a` followed by `b` appears three times."
+  },
+  {
+   "q": "A product manager says: \"Card numbers go to the model as tokens, so they are tokenized and safe.\" What is the best reply?",
+   "options": [
+    "Right, because LLM tokens are encrypted",
+    "Right, if the number splits into small pieces",
+    "True only for local models",
+    "Wrong: LLM tokens are plain text pieces, so mask the number before the call"
+   ],
+   "answer": 3,
+   "why": "Payment tokenization swaps a card number for a vault reference. LLM tokenization only splits text, so the number reaches the provider as it is."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Interviewers reach for this material when they say \"explain BPE\" or \"why is the model bad at spelling?\". It also covers one security detail that backend engineers often miss.\n\nA strong answer to \"explain BPE\" has four parts:\n\n1. Start from the 256 byte values, so no text is ever unknown.\n2. Count the pairs of neighbors in a big training text, and merge the most frequent pair.\n3. Repeat until the vocabulary reaches its target size.\n4. Before you count, split the text with a pattern, so that merges never cross from letters into numbers or punctuation.\n\nThat last step comes from GPT-2, and the tokenizer of GPT-4 still uses it. You can see why it exists in the task. Your tiny trainer happily merges `pay ` with the space after it, across a word boundary. Real tokenizers block that.\n\nInterviewers sometimes ask about other methods. The [Hugging Face tokenizer summary](https://huggingface.co/docs/transformers/tokenizer_summary) covers them:\n\n- WordPiece (the BERT family) merges pairs that appear together more often than chance predicts.\n- Unigram (T5) starts with a large vocabulary and prunes it down.\n- SentencePiece is a library that treats the space as a normal character, shown as `▁`. That helps languages such as Chinese and Japanese.\n\nNow the security detail. Tokenizers have special tokens, such as `<|endoftext|>`, that mark boundaries. The [minbpe](https://github.com/karpathy/minbpe) notes of Karpathy warn that special tokens inside untrusted user input \"can be parsed unintentionally\", unless your code controls it. `tiktoken` guards against this: by default, it refuses such text. Try `enc.encode(\"<|endoftext|>\")`, and read the error. With `disallowed_special=()`, it encodes the text as plain text. In a service that tokenizes user input, keep that default strict.\n\nA common follow-up: \"Your tokenizer splits merchant names or category codes into meaningless pieces. What do you do?\" You cannot change the tokenizer of a hosted model. Strong answers include:\n\n- Format codes clearly, and give a few examples in the prompt.\n- Use exact-match or keyword search next to embeddings for IDs and codes (Week 6).\n- Do exact string and number work in plain code.\n\nLast, cost at scale. The [token count comparison](https://simonwillison.net/2026/apr/20/claude-token-counts/) by Willison shows why you count again after every model upgrade. His one text came out 1.46 times longer on the newer Claude tokenizer. A 30-page PDF was only 1.08 times longer. So the effect depends on the content. Measure your own prompts before you trust any ratio.\n\nIf you want to build a tokenizer yourself, take the [video lecture on the GPT tokenizer](https://www.youtube.com/watch?v=zduSFxRajkE) and the [minbpe repository](https://github.com/karpathy/minbpe) by Karpathy. Together, they take about two hours."
+ },
+ "sources": [
+  {
+   "title": "Summary of the tokenizers (Hugging Face)",
+   "url": "https://huggingface.co/docs/transformers/tokenizer_summary"
+  },
+  {
+   "title": "minbpe: minimal byte pair encoding (Andrej Karpathy)",
+   "url": "https://github.com/karpathy/minbpe"
+  },
+  {
+   "title": "Token counting (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting"
+  },
+  {
+   "title": "arXiv 2607.24276: token counts for 14 languages across 6 tokenizers (preprint, 2026)",
+   "url": "https://arxiv.org/abs/2607.24276"
+  }
+ ],
+ "before": [
+  {
+   "id": "w01d2",
+   "idea": "An LLM is a program that writes text one small piece at a time. It guesses each next piece with billions of numbers that it learned in training."
+  },
+  {
+   "id": "w01d3",
+   "idea": "Ollama is a free tool that runs open models on your own machine. Each response reports how many tokens went in and came out, in a part called usage."
+  }
+ ],
+ "iso": {
+  "intro": "An estimate in words meets a bill in tokens. Step through the round trip, the merges, the cost per language and the card number that needs a mask.",
+  "learn": [
+   "What the model really reads",
+   "How a tokenizer learns its pieces",
+   "Why Bengali costs more",
+   "Which count to trust",
+   "How tokens become dollars",
+   "Why a card number needs a mask"
+  ],
+  "steps": [
+   {
+    "t": "The model reads numbers, never words",
+    "sec": 0,
+    "b": "Your app sends <i>Pay your bill</i>. The tokenizer splits it into three tokens, and the model reads only their ID numbers.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A model reads and writes token IDs, never letters or words."
+    ]
+   },
+   {
+    "t": "A tokenizer learns its pieces from text",
+    "sec": 1,
+    "b": "Start from 256 bytes. Merge the most common pair of neighbors, again and again. GPT-2 ended with 50,257 tokens.",
+    "c": [
+     "tip",
+     "Analogy",
+     "A box of toy bricks: common shapes come as one big brick."
+    ]
+   },
+   {
+    "t": "The same reply costs more in Bengali",
+    "sec": 2,
+    "b": "One reply in three languages. On an older tokenizer, Bengali takes 35 tokens, five times the English count.",
+    "c": [
+     "warn",
+     "The trap",
+     "The same meaning can cost several times more in another language."
+    ]
+   },
+   {
+    "t": "Count with the model that you ship",
+    "sec": 3,
+    "b": "Each response reports its <code>usage</code>. The count includes hidden markers for each role.",
+    "c": [
+     "next",
+     "Rule",
+     "Compare token counts only when they come from the same tool."
+    ]
+   },
+   {
+    "t": "Tokens are the meter",
+    "sec": 4,
+    "b": "2,000 tokens in and 300 out cost $0.0035. At 100,000 requests a day, that is $350.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Price, limits and speed are all counted in tokens."
+    ]
+   },
+   {
+    "t": "A check in code masks the card number",
+    "sec": 5,
+    "b": "A card number becomes 12 tokens, and an LLM token protects nothing. A check in your code masks it before the call.",
+    "c": [
+     "next",
+     "Rule",
+     "Mask card numbers before any model call."
+    ]
+   }
+  ]
+ }
+}

@@ -345,6 +345,198 @@
     return '<g class="ido-say ido-say--' + from + (o.enter ? ' ido-enter' : '') + '">' + s + '</g>';
   }
 
+  /* ---------- Brick (added for w02d1, tokens) ---------- */
+  // Brick: a toy brick with studs on top, its long side along V. One stud is one byte; a longer brick is a merged token.
+  // Each stud takes 2 grid cells along V, so a row of bricks along V keeps every centre on a grid node.
+  // Outline G.brick(x, y, n). o: n (studs, 1 to 6), mat (default purple: data), label (printed on the long side face),
+  //    highlight, enter, dim.
+  function Brick(o) {
+    o = o || {}; var x = o.x, y = o.y, k = Math.max(1, Math.min(6, o.n || 1)), hu = 11, hv = 14 * k - 2, h = 15, s = '';
+    var mat = o.mat || 'purple', f = fills(mat);
+    if (o.highlight) s += ring(x, y + h + 3, hu + 8, hv + 8);
+    s += prism(x, y, hu, hv, h, mat, { sdy: 3 });
+    // studs: a short round post on the top face, one per byte (plain fills, so they read as studs, not as icons)
+    for (var i = 0; i < k; i++) {
+      var c = Q(x, y, 0, -14 * k + 14 + 28 * i), rx = 5.6, ry = 2.8, sh = 3.4, cx = c[0], cy = c[1] - sh;
+      s += '<path d="M' + P([cx - rx, cy]) + ' V' + n(cy + sh) + ' A' + rx + ',' + ry + ' 0 0 0 ' + P([cx + rx, cy + sh]) + ' V' + n(cy) + ' Z" fill="' + f.side + '" stroke="' + INK + '" stroke-width="1.1" stroke-linejoin="round"/>' +
+        '<ellipse cx="' + n(cx) + '" cy="' + n(cy) + '" rx="' + rx + '" ry="' + ry + '" fill="' + f.top + '" stroke="' + INK + '" stroke-width="1.1"/>';
+    }
+    if (o.label != null && o.label !== '') {
+      s += '<g transform="' + onRight(x, y, hu) + '"><text x="0" y="' + n(h / 2 + 3.4) + '" class="ido-t-obj" text-anchor="middle" font-size="8.5" font-weight="800" fill="' + INK + '">' + esc(o.label) + '</text></g>';
+    }
+    return wrapG('ido-brick', s, o);
+  }
+  G.brick = function (x, y, k) { return { x: x, y: y, a: 14 * (k || 1) + 9, t: 15 }; };
+  D.Brick = Brick;
+
+  /* ---------- Odds (added for w02d2, next-token odds) ---------- */
+  // Odds: a bar chart of next-token probabilities. Bars stand in a row along V, `gap` grid cells apart, on a low base.
+  // (x, y) is the top-face centre of the base. Token names are printed on the long side face of the base, under each bar.
+  // Outline G.odds(x, y, bars, gap): links reach it along V, at either end of the base. Put any name pill by hand.
+  // o: bars [{label, p, t}] (p from 0 to 1, likeliest first; t overrides the printed percent), gap (cells between
+  //    bars, default 3; 4 for long token names), max (bar height in px for p = 1, default 78), kept (how many bars a
+  //    filter keeps; the rest fade), pick (index of the sampled bar, drawn green), pct (true: print each percent above
+  //    its bar; a bar with t '' gets no tag), mat (bar material, default blue), highlight, enter, dim.
+  function Odds(o) {
+    o = o || {}; var x = o.x, y = o.y, bars = o.bars || [], k = bars.length, sp = 14 * (o.gap || 3), hu = 14, hv = sp * k / 2 + 3, h = 12, H = o.max || 78, s = '';
+    var kept = o.kept == null ? k : o.kept;
+    if (o.highlight) s += ring(x, y + h + 3, hu + 8, hv + 8);
+    s += prism(x, y, hu, hv, h, 'slab', { sdy: 3 });
+    var face = '';
+    bars.forEach(function (b, i) {
+      var v = -sp * (k - 1) / 2 + sp * i;
+      face += '<text x="' + n(v) + '" y="' + n(h / 2 + 3) + '" class="ido-t-obj" text-anchor="middle" font-size="8" font-weight="800" fill="' + INK + '"' + (i >= kept ? ' opacity=".4"' : '') + '>' + esc(b.label) + '</text>';
+    });
+    s += '<g transform="' + onRight(x, y, hu) + '">' + face + '</g>';
+    // bars from the back (larger v, up-right) to the front
+    for (var i = k - 1; i >= 0; i--) {
+      var b = bars[i], v = -sp * (k - 1) / 2 + sp * i, c = Q(x, y, 0, v), bh = Math.max(2, (b.p || 0) * H);
+      var mat = i === o.pick ? 'green' : (o.mat || 'blue'), g = prism(c[0], c[1] - bh, 8, 8, bh, mat, { shadow: false, sw: 1.3 });
+      var t = b.t != null ? b.t : (Math.round((b.p || 0) * 1000) / 10) + '%';
+      if (o.pct && t !== '') {
+        // a small paper tag, so the percent reads on the light and the dark floor
+        var tw = (D.measure ? D.measure(t) * 0.86 : t.length * 5.4) + 9, ty = c[1] - bh - 16;
+        g += '<rect x="' + n(c[0] - tw / 2) + '" y="' + n(ty - 7.5) + '" width="' + n(tw) + '" height="15" rx="7.5" fill="#fbf6ef" stroke="' + INK + '" stroke-width="1.1"/>' +
+          '<text x="' + n(c[0]) + '" y="' + n(ty + 3.2) + '" class="ido-t-count" text-anchor="middle" font-size="9" font-weight="700" fill="' + INK + '">' + esc(t) + '</text>';
+      }
+      s += i >= kept ? '<g opacity=".3">' + g + '</g>' : g;
+    }
+    return wrapG('ido-odds', s, o);
+  }
+  G.odds = function (x, y, k, gap) { return { x: x, y: y, a: 14 * (gap || 3) * (k || 5) + 14, t: 12 }; };
+  D.Odds = Odds;
+
+  /* ---------- Budget (added for w02d3, the context window) ---------- */
+  // Budget: a context window as a tray along V, `cap` grid cells long, with a red end wall: the hard limit.
+  // One cell stands for a fixed number of tokens (the lesson picks it). Parts sit in the tray from the front
+  // (lower-left) end, each n cells long: system prompt, history, question, reply. A part that runs past the cap
+  // spills over the side: its extra cells lie on the floor beside the far end, in red. empty: true keeps n cells
+  // free (a margin); dim: true draws a faded ghost (text that was cut). A label that does not fit is left off.
+  // (x, y) is the top-face centre of the tray. Outline G.budget(x, y, cap): links reach its two ends along V,
+  // and the spill never sits on that line.
+  // o: cap (cells, default 16), parts [{n, label, mat, empty, dim}], highlight, enter, dim.
+  var SPILL = { top: '#f8d5cf', side: '#e9a59b' };
+  function Budget(o) {
+    o = o || {}; var x = o.x, y = o.y, cap = o.cap || 16, hu = 16, hv = cap * 7, h = 8, ph = 14, s = '';
+    if (o.highlight) s += ring(x, y + h + 3, hu + 8, hv + 11);
+    s += prism(x, y, hu, hv + 3, h, 'slab', { sdy: 3 });
+    // lay the parts out in cells from the front end; split a part that crosses the cap
+    var pieces = [], c = 0, oc = 0;
+    (o.parts || []).forEach(function (p) {
+      var n = p.n || 1;
+      if (!p.empty) {
+        var inN = Math.max(0, Math.min(n, cap - c)), outN = n - inN;
+        if (inN > 0) pieces.push({ from: c, n: inN, p: p, over: false });
+        if (outN > 0) { pieces.push({ from: oc, n: outN, p: p, over: true }); oc += outN; }
+      }
+      c += n;
+    });
+    var fit = function (t, len) {  // font size that fits t along a face len units long, or 0
+      var w = (D.measure ? D.measure(t) : t.length * 6.3) * 1.05 / 10.5, fs = Math.min(8, (len - 4) / w);
+      return fs >= 6.5 ? fs : 0;
+    };
+    var block = function (q) {
+      // inside: from the front end of the tray; over: on the floor beside the far end, back from the wall
+      var v = q.over ? hv - 7 * (2 * q.from + q.n) : -hv + 7 * (2 * q.from + q.n), cc = Q(x, y, q.over ? hu + 18 : 0, v);
+      var top = q.over ? cc[1] + h - ph : cc[1] - ph, hv2 = 7 * q.n - 1.5;
+      var g = prism(cc[0], top, hu - 4, hv2, ph, q.over ? SPILL : (q.p.mat || 'purple'), { shadow: q.over, sw: 1.3 });
+      var fs = q.p.label && !q.over ? fit(q.p.label, 2 * hv2) : 0;
+      if (fs) g += '<g transform="' + onRight(cc[0], top, hu - 4) + '"><text x="0" y="' + n(ph / 2 + 3) + '" class="ido-t-obj" text-anchor="middle" font-size="' + n(fs) + '" font-weight="800" fill="' + INK + '">' + esc(q.p.label) + '</text></g>';
+      return q.p.dim ? '<g opacity=".3">' + g + '</g>' : g;
+    };
+    // back to front: the end wall, the tray parts from the back, then the spill (it lies in front, on +U)
+    var over = pieces.filter(function (q) { return q.over; }), inside = pieces.filter(function (q) { return !q.over; });
+    var e = Q(x, y, 0, hv + 1.5); s += prism(e[0], e[1] - 16, hu, 1.5, 16, { top: '#e5534b', side: '#c0392b' }, { shadow: false, sw: 1.2 });
+    inside.slice().reverse().forEach(function (q) { s += block(q); });
+    over.forEach(function (q) { s += block(q); });
+    return wrapG('ido-budget', s, o);
+  }
+  G.budget = function (x, y, cap) { return { x: x, y: y, a: 14 * (cap || 16) + 14, t: 8 }; };
+  D.Budget = Budget;
+
+  /* ---------- MeaningMap (added for w02d4, embeddings) ---------- */
+  // MeaningMap: a square floor tile that stands for an embedding space, squashed to two dimensions.
+  // Points are pins at local (u, v) on the tile (u along U, v along V, the tile spans -s..s); texts used in
+  // similar ways sit close. Arrows run from the tile centre (the origin) to a point: a vector. An angle arc
+  // between two arrows shows what cosine similarity measures. Labels are small paper tags above the pins.
+  // (x, y) is the top-face centre. Outline G.meaningMap(x, y, s).
+  // Screen offsets of a point: right = u + v, down = (u - v) / 2. So +u +v is the right corner, -u +v the back corner.
+  // o: s (half size, default 56), points [{u, v, color, label, hi, dim, tx, ty}], arrows [index], angle [i, j], highlight, enter, dim.
+  function MeaningMap(o) {
+    o = o || {}; var x = o.x, y = o.y, sz = o.s || 56, h = 6, s = '', pts = o.points || [];
+    if (o.highlight) s += ring(x, y + h + 3, sz + 8, sz + 8);
+    s += prism(x, y, sz, sz, h, 'slab', { sdy: 3 });
+    // faint axes through the origin, so the arrows read as vectors from one centre
+    s += '<g transform="' + onTop(x, y) + '" stroke="' + INK + '" stroke-opacity=".18" stroke-width="1" stroke-dasharray="3 3">' +
+      '<path d="M' + n(-sz + 4) + ' 0 H' + n(sz - 4) + ' M0 ' + n(-sz + 4) + ' V' + n(sz - 4) + '"' + NS + '/></g>';
+    var at = function (p) { return Q(x, y, p.u, p.v); }, c0 = Q(x, y, 0, 0);
+    (o.arrows || []).forEach(function (i) {
+      var p = pts[i]; if (!p) return;
+      var e = at(p), dx = e[0] - c0[0], dy = e[1] - c0[1], L = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / L, uy = dy / L;
+      var tip = [e[0] - ux * 4.5, e[1] - uy * 4.5], b = [tip[0] - ux * 7, tip[1] - uy * 7], col = p.color || INK;
+      s += '<path d="M' + P(c0) + ' L' + P(b) + '" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<path d="M' + P(c0) + ' L' + P(b) + '" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M' + P(tip) + ' L' + P([b[0] - uy * 4, b[1] + ux * 4]) + ' L' + P([b[0] + uy * 4, b[1] - ux * 4]) + ' Z" fill="' + col + '" stroke="' + INK + '" stroke-width="1" stroke-linejoin="round"/>';
+    });
+    if (o.angle && pts[o.angle[0]] && pts[o.angle[1]]) {
+      var a1 = Math.atan2(pts[o.angle[0]].v, pts[o.angle[0]].u), a2 = Math.atan2(pts[o.angle[1]].v, pts[o.angle[1]].u), r = sz * 0.36;
+      if (a2 < a1) { var tmp = a1; a1 = a2; a2 = tmp; }
+      s += '<g transform="' + onTop(x, y) + '"><path d="M0 0 L' + n(r * Math.cos(a1)) + ' ' + n(r * Math.sin(a1)) + ' A' + n(r) + ' ' + n(r) + ' 0 ' + (a2 - a1 > Math.PI ? 1 : 0) + ' 1 ' + n(r * Math.cos(a2)) + ' ' + n(r * Math.sin(a2)) + ' Z" fill="#f6cd82" fill-opacity=".55" stroke="#c98a1a" stroke-width="1.4"' + NS + '/></g>';
+    }
+    s += '<circle cx="' + n(c0[0]) + '" cy="' + n(c0[1]) + '" r="2.6" fill="' + INK + '"/>';
+    // pins from the back (top of the screen) to the front, then the tags above them
+    var order = pts.map(function (p, i) { return i; }).sort(function (i, j) { return at(pts[i])[1] - at(pts[j])[1]; });
+    var tags = '';
+    order.forEach(function (i) {
+      // a map pin: a short stick with a coloured head, and a soft shadow dot on the floor
+      var p = pts[i], e = at(p), r = p.hi ? 5.2 : 4.2, top = e[1] - 11;
+      var g = '<ellipse cx="' + n(e[0]) + '" cy="' + n(e[1]) + '" rx="3.6" ry="1.8" fill="' + SHADOW + '" opacity=".3"/>' +
+        '<path d="M' + P(e) + ' V' + n(top) + '" stroke="' + INK + '" stroke-width="1.5"/>' +
+        '<circle cx="' + n(e[0]) + '" cy="' + n(top - r + 1) + '" r="' + n(r) + '" fill="' + (p.color || '#cbbae6') + '" stroke="' + INK + '" stroke-width="' + (p.hi ? 1.6 : 1.2) + '"/>' +
+        '<circle cx="' + n(e[0] - r * .35) + '" cy="' + n(top - r * 1.35 + 1) + '" r="' + n(r * .3) + '" fill="#fff" opacity=".7"/>';
+      s += p.dim ? '<g opacity=".3">' + g + '</g>' : g;
+      if (p.label) {
+        // the tag sits above the pin; tx, ty move it (screen units) when two tags would touch
+        var tw = (D.measure ? D.measure(p.label) * 0.86 : p.label.length * 5.4) + 10, ty = top - 2 * r - 10 + (p.ty || 0);
+        e = [e[0] + (p.tx || 0), e[1]];
+        var tg = '<rect x="' + n(e[0] - tw / 2) + '" y="' + n(ty - 7.5) + '" width="' + n(tw) + '" height="15" rx="7.5" fill="#fbf6ef" stroke="' + (p.hi ? '#4f9a3a' : INK) + '" stroke-width="' + (p.hi ? 1.6 : 1.1) + '"/>' +
+          '<text x="' + n(e[0]) + '" y="' + n(ty + 3.2) + '" class="ido-t-count" text-anchor="middle" font-size="9" font-weight="700" fill="' + INK + '">' + esc(p.label) + '</text>';
+        tags += p.dim ? '<g opacity=".3">' + tg + '</g>' : tg;
+      }
+    });
+    return wrapG('ido-map', s + tags, o);
+  }
+  G.meaningMap = function (x, y, sz) { return { x: x, y: y, a: 2 * (sz || 56) + 14, t: 6 }; };
+  D.MeaningMap = MeaningMap;
+
+  /* ---------- PairGrid (added for w02d5, attention) ---------- */
+  // PairGrid: the attention pattern as a square floor tile of N x N cells, one cell for each pair of tokens.
+  // Row i (along U) is the token that looks, with its query; column j (along V) is the token it looks at, with its key.
+  // With mask (the causal mask), a token sees only itself and earlier tokens, so only the cells with j <= i fill;
+  // the cells above the diagonal stay empty and dashed. (x, y) is the top-face centre. Outline G.pairGrid(x, y, N, c).
+  // o: n (cells per side, default 4), c (cell size, default 12), mask, row (index of one row to light in orange),
+  //    w (optional N x N weights from 0 to 1 that shade the cells), highlight, enter, dim.
+  function PairGrid(o) {
+    o = o || {}; var x = o.x, y = o.y, N = o.n || 4, c = o.c || 12, hs = N * c / 2 + 5, h = 5, s = '';
+    if (o.highlight) s += ring(x, y + h + 3, hs + 8, hs + 8);
+    s += prism(x, y, hs, hs, h, 'slab', { sdy: 3 });
+    var g = '';
+    for (var i = 0; i < N; i++) {
+      for (var j = 0; j < N; j++) {
+        var on = !o.mask || j <= i, u0 = -N * c / 2 + i * c + 1, v0 = -N * c / 2 + j * c + 1, hot = on && o.row === i;
+        var w = o.w ? o.w[i][j] : 1;
+        g += on ? '<rect x="' + n(u0) + '" y="' + n(v0) + '" width="' + n(c - 2) + '" height="' + n(c - 2) + '" rx="1.6" fill="' + (hot ? '#f3b47f' : '#b79ce6') +
+            '" fill-opacity="' + n(0.3 + 0.7 * w) + '" stroke="' + INK + '" stroke-width="' + (hot ? 1.1 : .7) + '"' + NS + '/>'
+          : '<rect x="' + n(u0 + 1) + '" y="' + n(v0 + 1) + '" width="' + n(c - 4) + '" height="' + n(c - 4) + '" rx="1.4" fill="none" stroke="' + INK +
+            '" stroke-opacity=".28" stroke-width=".8" stroke-dasharray="2 2"' + NS + '/>';
+      }
+    }
+    s += '<g transform="' + onTop(x, y) + '">' + g + '</g>';
+    return wrapG('ido-pairgrid', s, o);
+  }
+  G.pairGrid = function (x, y, N, c) { return { x: x, y: y, a: (N || 4) * (c || 12) + 10 + 14, t: 5 }; };
+  D.PairGrid = PairGrid;
+
   /* ---------- Outlines and catalog ---------- */
   G.person = function (x, y) { return { x: x, y: y, a: 20, t: 40 }; };
   G.docs = function (x, y) { return { x: x, y: y, a: 30, t: 16 }; };
@@ -372,6 +564,11 @@
     { name: 'Hourglass', geo: 'hourglass', what: 'something slow: training, a batch job, a wait' },
     { name: 'Tool', geo: 'tool', what: 'a function your code runs when the model asks: a tool, a lookup, an action' },
     { name: 'Gate', geo: 'gate', what: 'a check in your code before an action: permission, input check, human sign-off (state closed | open)' },
+    { name: 'Brick', geo: 'brick', what: 'a toy brick: a byte or a token piece; n studs, a longer brick is a merged token (label on its side)' },
+    { name: 'Odds', geo: 'odds', what: 'a bar chart of next-token odds: one bar per token, kept and picked bars (links reach its ends along V)' },
+    { name: 'Budget', geo: 'budget', what: 'a context window as a tray with a hard end wall: parts fill it, overflow lies beside its far end in red (links reach its ends along V)' },
+    { name: 'MeaningMap', geo: 'meaningMap', what: 'an embedding space squashed to two dimensions: pins for texts, arrows for vectors from the centre, an angle arc for cosine similarity (links reach its sides along U or V)' },
+    { name: 'PairGrid', geo: 'pairGrid', what: 'the attention pattern: an n x n tile with one cell per pair of tokens (rows look, columns are looked at); with mask, only the lower triangle fills (links reach its sides along U or V)' },
     { name: 'Say', geo: null, what: 'a chat message: anything a person or a bot says (bright, with an avatar; from person | bot, verdict right | wrong)' },
     { name: 'Device', geo: 'device', what: 'a laptop on a desk (core)' },
     { name: 'Server', geo: 'server', what: 'a rack of machines (core)' },

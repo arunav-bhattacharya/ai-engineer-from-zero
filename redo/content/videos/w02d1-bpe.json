@@ -1,0 +1,100 @@
+{
+ "slug": "w02d1-bpe",
+ "title": "How a tokenizer learns its pieces",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your bot sends the words pay your bill to a model.",
+    "The model sees three pieces, and three numbers.",
+    "The word bill is one piece. The word idempotency is three.",
+    "So who decided that? And why those pieces? ..."
+   ]
+  },
+  {
+   "id": "size",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with a choice that you already know from data design. How big is one unit?",
+    "Make it one letter, and the list of units is tiny.",
+    "But every text gets very long. The model writes one unit at a time, so long text is slow and expensive.",
+    "Here is the wish. Short text, and a short list. Can we have both?"
+   ]
+  },
+  {
+   "id": "words",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Perhaps you think: easy. Make every whole word one unit.",
+    "Now watch what happens.",
+    "The list gets huge, and the model must score every entry at every step.",
+    "Rare words show up too seldom to learn well.",
+    "And a new product name has no entry at all.",
+    "Well. A dictionary that cannot spell a new word is not much of a dictionary."
+   ]
+  },
+  {
+   "id": "bricks",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a box of toy bricks.",
+    "The designers studied thousands of finished models first.",
+    "Shapes that show up together all the time get molded as one big brick.",
+    "Rare shapes are built from small basic bricks.",
+    "Now map it, part by part.",
+    "The finished models are the training text.",
+    "The small basic bricks are the two hundred fifty-six byte values.",
+    "A big molded brick is a merged token.",
+    "And the whole box is the vocabulary."
+   ]
+  },
+  {
+   "id": "merge",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Let us train one by hand, on a toy string of eleven letters.",
+    "Each letter is one byte, so we start with eleven tokens.",
+    "Pause, and make a guess. Which pair of neighbors shows up most often?",
+    "The pair a, a. Four times. It becomes the new token two hundred fifty-six.",
+    "Count again. Now a, a, plus a wins, and becomes token two hundred fifty-seven.",
+    "One more round, and a, a, a, b becomes token two hundred fifty-eight.",
+    "Eleven bytes are now five tokens. And when we decode, we get the exact string back."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This method has a name. Byte pair encoding.",
+    "Start from the bytes, so no text is ever unknown.",
+    "Count every pair of neighbors, and merge the most common one.",
+    "Repeat, tens of thousands of times.",
+    "G P T two ended with about fifty thousand tokens. Common words became one token, and rare words stay in pieces."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does the box of bricks break?",
+    "Each model family molds its own box. So the same sentence gets a different count on each family.",
+    "The box is fixed before the model trains. You cannot add your own word to a hosted model.",
+    "Real tokenizers also split the text by a pattern first, so a merge never crosses from a word into the space after it.",
+    "And the bricks came from mostly English text. So other languages pay for more, smaller pieces."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. Who decided that bill is one piece?",
+    "Nobody did. A counter did, on a big pile of text.",
+    "The common pair joins first. Then the next. Then the next.",
+    "Common things become one piece. Rare things stay in parts.",
+    "Next, we see what those pieces cost, in each language."
+   ]
+  }
+ ]
+}

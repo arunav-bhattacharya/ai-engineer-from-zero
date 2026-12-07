@@ -1,0 +1,296 @@
+{
+ "slug": "w02d1-bpe",
+ "title": "How a tokenizer learns its pieces",
+ "duration": 238.96,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 18.842,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 3.472,
+     "text": "Your bot sends the words pay your bill to a model."
+    },
+    {
+     "start": 4.422,
+     "end": 7.326,
+     "text": "The model sees three pieces, and three numbers."
+    },
+    {
+     "start": 8.276,
+     "end": 13.173,
+     "text": "The word bill is one piece. The word idempotency is three."
+    },
+    {
+     "start": 14.323,
+     "end": 17.642,
+     "text": "So who decided that? And why those pieces? ..."
+    }
+   ]
+  },
+  {
+   "id": "size",
+   "beat": "FAMILIAR + PAIN",
+   "start": 18.842,
+   "end": 44.813,
+   "lines": [
+    {
+     "start": 19.642,
+     "end": 24.32,
+     "text": "Start with a choice that you already know from data design. How big is one unit?"
+    },
+    {
+     "start": 25.72,
+     "end": 28.896,
+     "text": "Make it one letter, and the list of units is tiny."
+    },
+    {
+     "start": 30.046,
+     "end": 36.972,
+     "text": "But every text gets very long. The model writes one unit at a time, so long text is slow and expensive."
+    },
+    {
+     "start": 37.922,
+     "end": 43.613,
+     "text": "Here is the wish. Short text, and a short list. Can we have both?"
+    }
+   ]
+  },
+  {
+   "id": "words",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 44.813,
+   "end": 72.266,
+   "lines": [
+    {
+     "start": 45.613,
+     "end": 49.942,
+     "text": "Perhaps you think: easy. Make every whole word one unit."
+    },
+    {
+     "start": 51.092,
+     "end": 52.448,
+     "text": "Now watch what happens."
+    },
+    {
+     "start": 53.398,
+     "end": 57.201,
+     "text": "The list gets huge, and the model must score every entry at every step."
+    },
+    {
+     "start": 58.151,
+     "end": 60.913,
+     "text": "Rare words show up too seldom to learn well."
+    },
+    {
+     "start": 61.863,
+     "end": 64.864,
+     "text": "And a new product name has no entry at all."
+    },
+    {
+     "start": 65.814,
+     "end": 71.066,
+     "text": "Well. A dictionary that cannot spell a new word is not much of a dictionary."
+    }
+   ]
+  },
+  {
+   "id": "bricks",
+   "beat": "ANALOGY + MAP",
+   "start": 72.266,
+   "end": 105.82,
+   "lines": [
+    {
+     "start": 73.066,
+     "end": 74.692,
+     "text": "Think of a box of toy bricks."
+    },
+    {
+     "start": 75.642,
+     "end": 78.953,
+     "text": "The designers studied thousands of finished models first."
+    },
+    {
+     "start": 79.903,
+     "end": 83.936,
+     "text": "Shapes that show up together all the time get molded as one big brick."
+    },
+    {
+     "start": 84.886,
+     "end": 87.52,
+     "text": "Rare shapes are built from small basic bricks."
+    },
+    {
+     "start": 88.67,
+     "end": 90.568,
+     "text": "Now map it, part by part."
+    },
+    {
+     "start": 91.518,
+     "end": 93.785,
+     "text": "The finished models are the training text."
+    },
+    {
+     "start": 94.735,
+     "end": 98.16,
+     "text": "The small basic bricks are the two hundred fifty-six byte values."
+    },
+    {
+     "start": 99.11,
+     "end": 101.369,
+     "text": "A big molded brick is a merged token."
+    },
+    {
+     "start": 102.319,
+     "end": 104.62,
+     "text": "And the whole box is the vocabulary."
+    }
+   ]
+  },
+  {
+   "id": "merge",
+   "beat": "PREDICT + SHOW",
+   "start": 105.82,
+   "end": 152.329,
+   "lines": [
+    {
+     "start": 106.62,
+     "end": 110.538,
+     "text": "Let us train one by hand, on a toy string of eleven letters."
+    },
+    {
+     "start": 111.488,
+     "end": 114.816,
+     "text": "Each letter is one byte, so we start with eleven tokens."
+    },
+    {
+     "start": 115.766,
+     "end": 120.233,
+     "text": "Pause, and make a guess. Which pair of neighbors shows up most often?"
+    },
+    {
+     "start": 123.433,
+     "end": 129.971,
+     "text": "The pair a, a. Four times. It becomes the new token two hundred fifty-six."
+    },
+    {
+     "start": 130.921,
+     "end": 138.447,
+     "text": "Count again. Now a, a, plus a wins, and becomes token two hundred fifty-seven."
+    },
+    {
+     "start": 139.397,
+     "end": 144.513,
+     "text": "One more round, and a, a, a, b becomes token two hundred fifty-eight."
+    },
+    {
+     "start": 145.463,
+     "end": 151.129,
+     "text": "Eleven bytes are now five tokens. And when we decode, we get the exact string back."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 152.329,
+   "end": 177.805,
+   "lines": [
+    {
+     "start": 153.129,
+     "end": 156.442,
+     "text": "This method has a name. Byte pair encoding."
+    },
+    {
+     "start": 157.392,
+     "end": 160.217,
+     "text": "Start from the bytes, so no text is ever unknown."
+    },
+    {
+     "start": 161.167,
+     "end": 164.38,
+     "text": "Count every pair of neighbors, and merge the most common one."
+    },
+    {
+     "start": 165.33,
+     "end": 167.756,
+     "text": "Repeat, tens of thousands of times."
+    },
+    {
+     "start": 168.706,
+     "end": 176.605,
+     "text": "G P T two ended with about fifty thousand tokens. Common words became one token, and rare words stay in pieces."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 177.805,
+   "end": 211.905,
+   "lines": [
+    {
+     "start": 178.605,
+     "end": 181.261,
+     "text": "Now, where does the box of bricks break?"
+    },
+    {
+     "start": 182.661,
+     "end": 188.873,
+     "text": "Each model family molds its own box. So the same sentence gets a different count on each family."
+    },
+    {
+     "start": 189.823,
+     "end": 195.049,
+     "text": "The box is fixed before the model trains. You cannot add your own word to a hosted model."
+    },
+    {
+     "start": 195.999,
+     "end": 203.013,
+     "text": "Real tokenizers also split the text by a pattern first, so a merge never crosses from a word into the space after it."
+    },
+    {
+     "start": 203.963,
+     "end": 210.705,
+     "text": "And the bricks came from mostly English text. So other languages pay for more, smaller pieces."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 211.905,
+   "end": 238.96,
+   "lines": [
+    {
+     "start": 212.705,
+     "end": 216.862,
+     "text": "So, back to our question. Who decided that bill is one piece?"
+    },
+    {
+     "start": 218.262,
+     "end": 222.303,
+     "text": "Nobody did. A counter did, on a big pile of text."
+    },
+    {
+     "start": 223.253,
+     "end": 228.4,
+     "text": "The common pair joins first. Then the next. Then the next."
+    },
+    {
+     "start": 229.35,
+     "end": 234.035,
+     "text": "Common things become one piece. Rare things stay in parts."
+    },
+    {
+     "start": 234.985,
+     "end": 237.76,
+     "text": "Next, we see what those pieces cost, in each language."
+    }
+   ]
+  }
+ ]
+}

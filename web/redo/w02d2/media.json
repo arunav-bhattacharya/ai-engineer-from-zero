@@ -1,0 +1,557 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "videos": [
+  {
+   "slug": "w02d2-temperature",
+   "title": "Temperature and top-p, worked by hand",
+   "after": 3,
+   "duration": 259.372
+  }
+ ],
+ "cues": {
+  "w02d2-temperature": [
+   [
+    0.8,
+    3.62,
+    "Your app writes a message about a payment of forty dollars."
+   ],
+   [
+    4.57,
+    7.952,
+    "The text so far is: your payment of forty dollars was."
+   ],
+   [
+    8.902,
+    13.157,
+    "Received? Declined? Or lost?"
+   ],
+   [
+    14.757,
+    18.781,
+    "So who sets those odds? And can you change them?"
+   ],
+   [
+    20.781,
+    23.375,
+    "Start with something that you know: a score."
+   ],
+   [
+    24.325,
+    33.768,
+    "The model gives each candidate a raw score. Received gets three. Declined gets two. Lost gets zero."
+   ],
+   [
+    34.918,
+    38.38,
+    "But a score is no probability. Three out of what?"
+   ],
+   [
+    39.78,
+    43.229,
+    "We need odds that add up to one, so that we can roll on them."
+   ],
+   [
+    45.229,
+    49.944,
+    "Perhaps you think: easy. Divide each score by the total."
+   ],
+   [
+    50.894,
+    57.073,
+    "Three plus two plus zero is five. So received gets sixty percent, and lost gets nothing at all."
+   ],
+   [
+    58.223,
+    62.598,
+    "Now watch what happens with a negative score, such as minus two point seven."
+   ],
+   [
+    63.548,
+    67.057,
+    "A negative chance? No die can roll that."
+   ],
+   [
+    68.007,
+    71.653,
+    "Well. That fix lasted about one slide."
+   ],
+   [
+    73.653,
+    75.793,
+    "Think of a loaded die instead."
+   ],
+   [
+    76.743,
+    82.112,
+    "Big faces come up often. Tiny faces come up rarely, but they still come up."
+   ],
+   [
+    83.262,
+    85.469,
+    "Now map it, part by part."
+   ],
+   [
+    86.419,
+    87.833,
+    "Each face is one token."
+   ],
+   [
+    88.783,
+    91.165,
+    "The size of a face is its probability."
+   ],
+   [
+    92.115,
+    94.542,
+    "Softmax paints the faces from the scores."
+   ],
+   [
+    95.492,
+    98.307,
+    "And temperature reshapes the die before the roll."
+   ],
+   [
+    100.307,
+    104.866,
+    "Let us paint the faces by hand. Softmax raises e to each score."
+   ],
+   [
+    105.816,
+    113.635,
+    "e to the three is about twenty. e to the two is about seven point four. e to the zero is one. The total is twenty-eight point five."
+   ],
+   [
+    114.785,
+    120.289,
+    "So received gets seventy point five percent, declined about twenty-six, and lost three and a half."
+   ],
+   [
+    121.439,
+    128.683,
+    "Now set temperature to zero point five. Pause, and make a guess. Does lost grow, or shrink?"
+   ],
+   [
+    131.883,
+    140.561,
+    "Divide each score by zero point five, and the gaps double. Received grows to almost eighty-eight percent. Lost almost vanishes."
+   ],
+   [
+    141.711,
+    146.491,
+    "Now try temperature two. The gaps halve, so the odds even out."
+   ],
+   [
+    147.441,
+    154.299,
+    "Lost climbs to twelve percent. In a message about the money of a customer, that is a real risk."
+   ],
+   [
+    156.299,
+    158.664,
+    "That dial has a name: temperature."
+   ],
+   [
+    159.614,
+    168.884,
+    "Low temperature sharpens the odds toward the top token. High temperature flattens them. Near zero, sampling turns into greedy decoding."
+   ],
+   [
+    169.834,
+    178.128,
+    "The second dial is top-p, also called nucleus sampling. It keeps the smallest set of top tokens whose odds add up to p."
+   ],
+   [
+    179.078,
+    187.862,
+    "At temperature one, with p at zero point nine, the top two make about ninety-six percent. So lost goes before the roll."
+   ],
+   [
+    188.812,
+    202.073,
+    "At temperature two, the top two make only about eighty-eight percent. So all three stay. Top-p adapts to how sure the model is."
+   ],
+   [
+    204.073,
+    206.327,
+    "Now, where do these dials stop working?"
+   ],
+   [
+    207.727,
+    213.658,
+    "Change temperature or top-p, one at a time. Then you know which dial caused a change."
+   ],
+   [
+    214.608,
+    220.101,
+    "Temperature zero is still no promise on a hosted server, because batching can flip a near tie."
+   ],
+   [
+    221.051,
+    227.193,
+    "And the newest hosted models reject these dials. Claude five point five answers with a four hundred error."
+   ],
+   [
+    228.343,
+    234.049,
+    "So turn the dials on local models. Steer hosted models with the prompt and the effort setting."
+   ],
+   [
+    236.049,
+    241.753,
+    "So, back to our question. Who sets the odds for received, declined and lost?"
+   ],
+   [
+    243.153,
+    247.81,
+    "The model gives the scores. Softmax paints them onto a loaded die."
+   ],
+   [
+    248.76,
+    253.923,
+    "Temperature reshapes the die before the roll. Top-p trims the tiny faces."
+   ],
+   [
+    254.873,
+    258.172,
+    "Next, we see why even temperature zero can wobble."
+   ]
+  ]
+ },
+ "sent": {
+  "w02d2-temperature": {
+   "algieba": [
+    [
+     0.8,
+     2.67
+    ],
+    [
+     4.57,
+     3.232
+    ],
+    [
+     8.902,
+     0.621
+    ],
+    [
+     10.623,
+     0.599
+    ],
+    [
+     12.322,
+     0.685
+    ],
+    [
+     14.757,
+     1.509
+    ],
+    [
+     17.366,
+     1.265
+    ],
+    [
+     20.781,
+     2.444
+    ],
+    [
+     24.325,
+     2.582
+    ],
+    [
+     27.607,
+     1.335
+    ],
+    [
+     29.841,
+     1.428
+    ],
+    [
+     32.169,
+     1.448
+    ],
+    [
+     34.918,
+     1.828
+    ],
+    [
+     37.445,
+     0.784
+    ],
+    [
+     39.78,
+     3.299
+    ],
+    [
+     45.229,
+     2.14
+    ],
+    [
+     48.269,
+     1.526
+    ],
+    [
+     50.894,
+     1.876
+    ],
+    [
+     53.67,
+     3.253
+    ],
+    [
+     58.223,
+     4.225
+    ],
+    [
+     63.548,
+     0.888
+    ],
+    [
+     65.536,
+     1.371
+    ],
+    [
+     68.007,
+     0.241
+    ],
+    [
+     69.149,
+     2.355
+    ],
+    [
+     73.653,
+     1.99
+    ],
+    [
+     76.743,
+     1.416
+    ],
+    [
+     78.86,
+     3.102
+    ],
+    [
+     83.262,
+     2.057
+    ],
+    [
+     86.419,
+     1.264
+    ],
+    [
+     88.783,
+     2.232
+    ],
+    [
+     92.115,
+     2.277
+    ],
+    [
+     95.492,
+     2.664
+    ],
+    [
+     100.307,
+     1.763
+    ],
+    [
+     102.769,
+     1.947
+    ],
+    [
+     105.816,
+     5.095
+    ],
+    [
+     111.611,
+     1.873
+    ],
+    [
+     114.785,
+     5.354
+    ],
+    [
+     121.439,
+     2.447
+    ],
+    [
+     124.586,
+     1.681
+    ],
+    [
+     126.967,
+     1.567
+    ],
+    [
+     131.883,
+     3.428
+    ],
+    [
+     136.012,
+     2.34
+    ],
+    [
+     139.052,
+     1.359
+    ],
+    [
+     141.711,
+     1.387
+    ],
+    [
+     143.999,
+     2.342
+    ],
+    [
+     147.441,
+     2.056
+    ],
+    [
+     150.196,
+     3.953
+    ],
+    [
+     156.299,
+     2.215
+    ],
+    [
+     159.614,
+     2.623
+    ],
+    [
+     162.937,
+     1.562
+    ],
+    [
+     165.399,
+     3.335
+    ],
+    [
+     169.834,
+     3.168
+    ],
+    [
+     173.702,
+     4.276
+    ],
+    [
+     179.078,
+     5.362
+    ],
+    [
+     185.34,
+     2.373
+    ],
+    [
+     188.812,
+     3.652
+    ],
+    [
+     193.364,
+     1.17
+    ],
+    [
+     195.434,
+     6.489
+    ],
+    [
+     204.073,
+     2.105
+    ],
+    [
+     207.727,
+     3.037
+    ],
+    [
+     211.664,
+     1.844
+    ],
+    [
+     214.608,
+     5.342
+    ],
+    [
+     221.051,
+     2.446
+    ],
+    [
+     224.196,
+     2.846
+    ],
+    [
+     228.343,
+     2.137
+    ],
+    [
+     231.18,
+     2.719
+    ],
+    [
+     236.049,
+     1.743
+    ],
+    [
+     238.492,
+     3.111
+    ],
+    [
+     243.153,
+     1.399
+    ],
+    [
+     245.252,
+     2.408
+    ],
+    [
+     248.76,
+     2.219
+    ],
+    [
+     251.679,
+     2.094
+    ],
+    [
+     254.873,
+     3.149
+    ]
+   ]
+  }
+ },
+ "vlen": {
+  "w02d2-temperature": "4:19"
+ },
+ "listen": {
+  "voices": {
+   "algieba": {
+    "src": "audio/algieba/w02d2.mp3",
+    "duration": 406.14,
+    "chapters": [
+     {
+      "title": "A test that changed its mind",
+      "t": 0.0
+     },
+     {
+      "title": "One job, in a loop",
+      "t": 40.34
+     },
+     {
+      "title": "From scores to a loaded die",
+      "t": 110.01
+     },
+     {
+      "title": "How sure was the model?",
+      "t": 184.42
+     },
+     {
+      "title": "Four dials on the die",
+      "t": 251.08
+     },
+     {
+      "title": "Temperature zero, and the dial that went away",
+      "t": 319.65
+     }
+    ]
+   }
+  }
+ }
+}

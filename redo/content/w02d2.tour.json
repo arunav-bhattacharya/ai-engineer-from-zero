@@ -1,0 +1,148 @@
+{
+ "lesson": "w02d2",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w02d2.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Your app sends the text so far to the model: Your credit card payment is."
+    },
+    {
+     "text": "The model scores every token in its vocabulary and picks one: due."
+    },
+    {
+     "text": "Your app adds the token to the end and sends the whole text again. The loop repeats."
+    },
+    {
+     "text": "The loop stops at an end-of-text token, a stop sequence or the max_tokens cap.",
+     "say": "The loop stops at an end-of-text token, a stop sequence, or the max tokens cap."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A reply grows one token per step. The prompt goes in one pass."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "At each step, softmax turns the raw scores into odds that add up to 1.",
+     "say": "At each step, softmax turns the raw scores into odds that add up to one."
+    },
+    {
+     "text": "Greedy decoding always takes the top token: due, at 70.9%.",
+     "say": "Greedy decoding always takes the top token: due, at about seventy-one percent."
+    },
+    {
+     "text": "Sampling rolls a loaded die instead. This roll lands on late, the 15.8% face.",
+     "say": "Sampling rolls a loaded die instead. This roll lands on late, a face of about sixteen percent."
+    },
+    {
+     "text": "So the same prompt can give two different answers."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A loaded die with one face for every token."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A customer writes a ticket. Your app asks the local model for a one-word label."
+    },
+    {
+     "text": "The model answers fraud. Its logprob is -0.69.",
+     "say": "The model answers fraud. Its logprob is minus zero point six nine."
+    },
+    {
+     "text": "e to the power of -0.69 is about 50%. Your bar for auto-routing is 80%.",
+     "say": "e to the power of minus zero point six nine is about fifty percent. Your bar for automatic routing is eighty percent."
+    },
+    {
+     "text": "So the check in your code sends the ticket to a person for review."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A logprob is the model's own confidence, never measured accuracy."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Temperature divides every score before softmax. At 0.2, due gets 99.9%.",
+     "say": "Temperature divides every score before softmax. At zero point two, due gets ninety-nine point nine percent."
+    },
+    {
+     "text": "At 1.0, the model's natural odds come back.",
+     "say": "At one point zero, the natural odds of the model come back."
+    },
+    {
+     "text": "At 1.5, the odds flatten. Due drops to 56%, and banana reaches 1%.",
+     "say": "At one point five, the odds flatten. Due drops to fifty-six percent, and banana reaches one percent."
+    },
+    {
+     "text": "Top-p 0.9 keeps only the top tokens that it needs. At 1.0, three tokens survive.",
+     "say": "Top p of zero point nine keeps only the top tokens that it needs. At one point zero, three tokens survive."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Change temperature or top-p, one dial at a time."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A lab ran one prompt 1,000 times at temperature 0 on a hosted server.",
+     "say": "A lab ran one prompt one thousand times at temperature zero on a hosted server."
+    },
+    {
+     "text": "They got 80 different completions. All of them matched for the first 102 tokens.",
+     "say": "They got eighty different completions. All of them matched for the first hundred and two tokens."
+    },
+    {
+     "text": "At token 103, two tokens were nearly tied: Queens and New.",
+     "say": "At token one hundred and three, two tokens were nearly tied: Queens, and New."
+    },
+    {
+     "text": "The server batches requests, and tiny math shifts flip the tie. 992 runs said Queens, and 8 said New.",
+     "say": "The server batches requests, and tiny math shifts flip the tie. Nine hundred ninety-two runs said Queens, and eight said New."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Store any answer that you need twice."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Your shared client sends temperature 0.7 to a current Claude model.",
+     "say": "Your shared client sends a temperature of zero point seven to a current Claude model."
+    },
+    {
+     "text": "The API rejects the request with a 400 error. No reply comes back.",
+     "say": "The API rejects the request with a four hundred error. No reply comes back."
+    },
+    {
+     "text": "Remove the setting. Steer with the prompt and with effort instead."
+    },
+    {
+     "text": "Now the request goes through, and the model writes the reminder."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Send a dial only to a model that accepts it."
+   ]
+  }
+ ]
+}

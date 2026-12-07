@@ -1,0 +1,113 @@
+{
+ "lesson": "w02d1",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w02d1.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Your app sends a short text to the model: Pay your bill."
+    },
+    {
+     "text": "First, the tokenizer splits the text into three pieces. Each piece is a token."
+    },
+    {
+     "text": "Then it swaps each token for its ID number. The model reads only these numbers."
+    },
+    {
+     "text": "The model writes back numbers, and the tokenizer turns them into text again."
+    }
+   ],
+   "rule": ["insight", "Key idea", "A model reads and writes token IDs, never letters or words."]
+  },
+  {
+   "beats": [
+    {
+     "text": "Before the model trains, the tokenizer learns its pieces from a big pile of text."
+    },
+    {
+     "text": "It starts with the 256 byte values. Then it counts every pair of neighbors.",
+     "say": "It starts with the two hundred fifty-six byte values. Then it counts every pair of neighbors."
+    },
+    {
+     "text": "The most common pair becomes one new token. Then it counts again, tens of thousands of times."
+    },
+    {
+     "text": "GPT-2 ended with 50,257 tokens. Common words became one token, and rare words stay in pieces.",
+     "say": "G P T two ended with about fifty thousand tokens. Common words became one token, and rare words stay in pieces."
+    }
+   ],
+   "rule": ["tip", "Analogy", "A box of toy bricks: common shapes come as one big brick."]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now the bot sends one reply in three languages: your bill is due on Friday."
+    },
+    {
+     "text": "On an older OpenAI tokenizer, the Bengali reply takes 35 tokens. That is five times the English count.",
+     "say": "On an older Open A I tokenizer, the Bengali reply takes thirty-five tokens. That is five times the English count."
+    },
+    {
+     "text": "The pieces came from mostly English text. So other scripts break into small pieces."
+    },
+    {
+     "text": "A newer tokenizer cuts the Bengali reply to 7 tokens. So measure each language, on each model.",
+     "say": "A newer tokenizer cuts the Bengali reply to seven tokens. So measure each language, on each model."
+    }
+   ],
+   "rule": ["warn", "The trap", "The same meaning can cost several times more in another language."]
+  },
+  {
+   "beats": [
+    {
+     "text": "A rule of thumb gives a rough size. For a budget, count with the model that you ship."
+    },
+    {
+     "text": "Each response from the model reports its usage: the tokens in, and the tokens out."
+    },
+    {
+     "text": "The count is a little higher than the text alone. The chat format adds a marker for each role."
+    }
+   ],
+   "rule": ["next", "Rule", "Compare token counts only when they come from the same tool."]
+  },
+  {
+   "beats": [
+    {
+     "text": "One request sends 2,000 input tokens and gets back 300 output tokens.",
+     "say": "One request sends two thousand input tokens and gets back three hundred output tokens."
+    },
+    {
+     "text": "At the example prices, that request costs $0.0035.",
+     "say": "At the example prices, that request costs about a third of a cent."
+    },
+    {
+     "text": "At 100,000 requests a day, the bill is $350 a day.",
+     "say": "At one hundred thousand requests a day, the bill is three hundred fifty dollars a day."
+    },
+    {
+     "text": "Output costs five times as much as input here. So a long reply moves the bill the most."
+    }
+   ],
+   "rule": ["insight", "Key idea", "Price, limits and speed are all counted in tokens."]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now a customer pastes a card number into the chat."
+    },
+    {
+     "text": "The tokenizer splits it into 12 tokens. The model never sees single digits, so digit math belongs in code.",
+     "say": "The tokenizer splits it into twelve tokens. The model never sees single digits, so digit math belongs in code."
+    },
+    {
+     "text": "An LLM token protects nothing. The raw card number still reaches the logs of the provider."
+    },
+    {
+     "text": "So a check in your code masks the card number before any model call."
+    }
+   ],
+   "rule": ["next", "Rule", "Mask card numbers before any model call."]
+  }
+ ]
+}

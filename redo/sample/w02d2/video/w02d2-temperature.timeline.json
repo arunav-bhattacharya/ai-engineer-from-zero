@@ -1,0 +1,276 @@
+{
+ "slug": "w02d2-temperature",
+ "title": "Temperature and top-p, worked by hand",
+ "duration": 259.372,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 19.981,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 3.62,
+     "text": "Your app writes a message about a payment of forty dollars."
+    },
+    {
+     "start": 4.57,
+     "end": 7.952,
+     "text": "The text so far is: your payment of forty dollars was."
+    },
+    {
+     "start": 8.902,
+     "end": 13.157,
+     "text": "Received? Declined? Or lost?"
+    },
+    {
+     "start": 14.757,
+     "end": 18.781,
+     "text": "So who sets those odds? And can you change them? ..."
+    }
+   ]
+  },
+  {
+   "id": "scores",
+   "beat": "FAMILIAR + PAIN",
+   "start": 19.981,
+   "end": 44.429,
+   "lines": [
+    {
+     "start": 20.781,
+     "end": 23.375,
+     "text": "Start with something that you know: a score."
+    },
+    {
+     "start": 24.325,
+     "end": 33.768,
+     "text": "The model gives each candidate a raw score. Received gets three. Declined gets two. Lost gets zero."
+    },
+    {
+     "start": 34.918,
+     "end": 38.38,
+     "text": "But a score is no probability. Three out of what?"
+    },
+    {
+     "start": 39.78,
+     "end": 43.229,
+     "text": "We need odds that add up to one, so that we can roll on them."
+    }
+   ]
+  },
+  {
+   "id": "divide",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 44.429,
+   "end": 72.853,
+   "lines": [
+    {
+     "start": 45.229,
+     "end": 49.944,
+     "text": "Perhaps you think: easy. Divide each score by the total."
+    },
+    {
+     "start": 50.894,
+     "end": 57.073,
+     "text": "Three plus two plus zero is five. So received gets sixty percent, and lost gets nothing at all."
+    },
+    {
+     "start": 58.223,
+     "end": 62.598,
+     "text": "Now watch what happens with a negative score, such as minus two point seven."
+    },
+    {
+     "start": 63.548,
+     "end": 67.057,
+     "text": "A negative chance? No die can roll that."
+    },
+    {
+     "start": 68.007,
+     "end": 71.653,
+     "text": "Well. That fix lasted about one slide."
+    }
+   ]
+  },
+  {
+   "id": "die",
+   "beat": "ANALOGY + MAP",
+   "start": 72.853,
+   "end": 99.507,
+   "lines": [
+    {
+     "start": 73.653,
+     "end": 75.793,
+     "text": "Think of a loaded die instead."
+    },
+    {
+     "start": 76.743,
+     "end": 82.112,
+     "text": "Big faces come up often. Tiny faces come up rarely, but they still come up."
+    },
+    {
+     "start": 83.262,
+     "end": 85.469,
+     "text": "Now map it, part by part."
+    },
+    {
+     "start": 86.419,
+     "end": 87.833,
+     "text": "Each face is one token."
+    },
+    {
+     "start": 88.783,
+     "end": 91.165,
+     "text": "The size of a face is its probability."
+    },
+    {
+     "start": 92.115,
+     "end": 94.542,
+     "text": "Softmax paints the faces from the scores."
+    },
+    {
+     "start": 95.492,
+     "end": 98.307,
+     "text": "And temperature reshapes the die before the roll."
+    }
+   ]
+  },
+  {
+   "id": "hand",
+   "beat": "PREDICT + SHOW",
+   "start": 99.507,
+   "end": 155.499,
+   "lines": [
+    {
+     "start": 100.307,
+     "end": 104.866,
+     "text": "Let us paint the faces by hand. Softmax raises e to each score."
+    },
+    {
+     "start": 105.816,
+     "end": 113.635,
+     "text": "e to the three is about twenty. e to the two is about seven point four. e to the zero is one. The total is twenty-eight point five."
+    },
+    {
+     "start": 114.785,
+     "end": 120.289,
+     "text": "So received gets seventy point five percent, declined about twenty-six, and lost three and a half."
+    },
+    {
+     "start": 121.439,
+     "end": 128.683,
+     "text": "Now set temperature to zero point five. Pause, and make a guess. Does lost grow, or shrink?"
+    },
+    {
+     "start": 131.883,
+     "end": 140.561,
+     "text": "Divide each score by zero point five, and the gaps double. Received grows to almost eighty-eight percent. Lost almost vanishes."
+    },
+    {
+     "start": 141.711,
+     "end": 146.491,
+     "text": "Now try temperature two. The gaps halve, so the odds even out."
+    },
+    {
+     "start": 147.441,
+     "end": 154.299,
+     "text": "Lost climbs to twelve percent. In a message about the money of a customer, that is a real risk."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 155.499,
+   "end": 203.273,
+   "lines": [
+    {
+     "start": 156.299,
+     "end": 158.664,
+     "text": "That dial has a name: temperature."
+    },
+    {
+     "start": 159.614,
+     "end": 168.884,
+     "text": "Low temperature sharpens the odds toward the top token. High temperature flattens them. Near zero, sampling turns into greedy decoding."
+    },
+    {
+     "start": 169.834,
+     "end": 178.128,
+     "text": "The second dial is top-p, also called nucleus sampling. It keeps the smallest set of top tokens whose odds add up to p."
+    },
+    {
+     "start": 179.078,
+     "end": 187.862,
+     "text": "At temperature one, with p at zero point nine, the top two make about ninety-six percent. So lost goes before the roll."
+    },
+    {
+     "start": 188.812,
+     "end": 202.073,
+     "text": "At temperature two, the top two make only about eighty-eight percent. So all three stay. Top-p adapts to how sure the model is."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 203.273,
+   "end": 235.249,
+   "lines": [
+    {
+     "start": 204.073,
+     "end": 206.327,
+     "text": "Now, where do these dials stop working?"
+    },
+    {
+     "start": 207.727,
+     "end": 213.658,
+     "text": "Change temperature or top-p, one at a time. Then you know which dial caused a change."
+    },
+    {
+     "start": 214.608,
+     "end": 220.101,
+     "text": "Temperature zero is still no promise on a hosted server, because batching can flip a near tie."
+    },
+    {
+     "start": 221.051,
+     "end": 227.193,
+     "text": "And the newest hosted models reject these dials. Claude five point five answers with a four hundred error."
+    },
+    {
+     "start": 228.343,
+     "end": 234.049,
+     "text": "So turn the dials on local models. Steer hosted models with the prompt and the effort setting."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 235.249,
+   "end": 259.372,
+   "lines": [
+    {
+     "start": 236.049,
+     "end": 241.753,
+     "text": "So, back to our question. Who sets the odds for received, declined and lost?"
+    },
+    {
+     "start": 243.153,
+     "end": 247.81,
+     "text": "The model gives the scores. Softmax paints them onto a loaded die."
+    },
+    {
+     "start": 248.76,
+     "end": 253.923,
+     "text": "Temperature reshapes the die before the roll. Top-p trims the tiny faces."
+    },
+    {
+     "start": 254.873,
+     "end": 258.172,
+     "text": "Next, we see why even temperature zero can wobble."
+    }
+   ]
+  }
+ ]
+}
