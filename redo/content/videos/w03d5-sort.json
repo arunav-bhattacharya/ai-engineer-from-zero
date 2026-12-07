@@ -1,0 +1,82 @@
+{
+ "slug": "w03d5-sort",
+ "title": "Sort errors by who has to act",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your batch job fails three ways in one night. A four hundred, a five twenty-nine, and a four twenty-nine.",
+    "Your loop retries all three, five times each. How many of those retries can ever work? ..."
+   ]
+  },
+  {
+   "id": "loop",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with the loop that we all wrote once. Catch everything. Sleep. Try again.",
+    "The four hundred fails five times, the same way. The request is broken, and a retry sends it again.",
+    "The four twenty-nine fails five times too. It was a spend cap.",
+    "Only the five twenty-nine clears, on the second try. One error in three was worth a retry."
+   ]
+  },
+  {
+   "id": "helpline",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a busy helpline.",
+    "A busy signal? Call again in a minute. That is the five twenty-nine, and the plain four twenty-nine.",
+    "Wrong number? Calling again is pointless. Fix the number first. That is the four hundred, four oh one, and four oh four.",
+    "This line is suspended until next month? No call helps. Someone must pay the bill. That is the spend cap."
+   ]
+  },
+  {
+   "id": "groups",
+   "beat": "NAME",
+   "lines": [
+    "So every error gets one question. Who has to act before a retry can work?",
+    "You fix the request. You wait, then retry. Or a human acts.",
+    "Only the middle group ever gets a retry."
+   ]
+  },
+  {
+   "id": "twice",
+   "beat": "BREAK",
+   "lines": [
+    "Now a tempting shortcut. Four twenty-nine means rate limit, so always wait and retry. Right?",
+    "Wrong. A spend-cap four twenty-nine uses the same status code. It never clears with retries.",
+    "The status alone is not enough. Read the details. On Claude, the error code says enforced spend limit reached.",
+    "And match on the error class or the error type. Never on the message text."
+   ]
+  },
+  {
+   "id": "sdk",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Make a guess. When your code sees an error, how many tries has the S D K already made? ...",
+    "Three. The first try, plus two retries by default.",
+    "It honors retry after. Without it, it waits about half a second, then doubles the wait, with a little jitter.",
+    "And the default timeout is ten minutes. Your user leaves long before that."
+   ]
+  },
+  {
+   "id": "catch",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So set the timeout and the max retries yourself, when you build the client.",
+    "Catch the most specific class first. In the anthropic package, the overloaded error is its own class. A catch of the internal server error alone misses it.",
+    "And a spend-cap four twenty-nine fails both S D K retries. Your code must spot it, and stop."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "Back to that night. Three errors, and one question for each. Who has to act?",
+    "Fix the request. Wait and retry. Or stop, and call a human.",
+    "Sort every error first. Then retry only what clears with time."
+   ]
+  }
+ ]
+}

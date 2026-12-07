@@ -1,0 +1,74 @@
+{
+ "lesson": "w03d5",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w03d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "A night job sends dispute notes to Claude. Three errors come back."},
+    {"text": "A 400 means a broken request. You fix the request, because a retry only sends it again.",
+     "say": "A four hundred means a broken request. You fix the request, because a retry only sends it again."},
+    {"text": "A 529 means that the provider has trouble. You wait, then retry.",
+     "say": "A five twenty-nine means that the provider has trouble. You wait, then retry."},
+    {"text": "A 429 with a spend cap never clears with retries. A human must act.",
+     "say": "A four twenty-nine with a spend cap never clears with retries. A human must act."}
+   ],
+   "rule": ["insight", "Key idea", "Ask who has to act. Retry only the errors that clear with time."]
+  },
+  {
+   "beats": [
+    {"text": "Before your code sees an error, the SDK already retries twice.",
+     "say": "Before your code sees an error, the S D K already retries twice."},
+    {"text": "It honors retry-after. Without it, the SDK backs off from about half a second, and doubles the wait.",
+     "say": "It honors retry after. Without it, the S D K backs off from about half a second, and doubles the wait."},
+    {"text": "The default timeout is 10 minutes. Set timeout and max_retries yourself.",
+     "say": "The default timeout is ten minutes. Set the timeout and the max retries yourself."},
+    {"text": "In the anthropic package, OverloadedError is its own class. A catch of InternalServerError alone misses it.",
+     "say": "In the anthropic package, the overloaded error is its own class. A catch of the internal server error alone misses it."}
+   ],
+   "rule": ["warn", "Watch out", "A spend-cap 429 can fail both SDK retries. Your code must spot it and stop."]
+  },
+  {
+   "beats": [
+    {"text": "Your allowance is a bucket of slots. It refills about one slot per second."},
+    {"text": "Each request takes a slot. A steady stream never empties the bucket."},
+    {"text": "A burst of 30 requests in two seconds empties it. The next request gets a 429.",
+     "say": "A burst of thirty requests in two seconds empties it. The next request gets a four twenty-nine."},
+    {"text": "So 60 requests per minute can mean one per second. Smooth bursts with a queue.",
+     "say": "So sixty requests per minute can mean one per second. Smooth bursts with a queue."}
+   ],
+   "rule": ["tip", "Tip", "Put big jobs on a queue with a fixed number of workers, and ramp up slowly."]
+  },
+  {
+   "beats": [
+    {"text": "The model call only turns text into text. A retry of it costs tokens, and nothing else."},
+    {"text": "The case call changes the world. Its response times out, after the case already exists."},
+    {"text": "The retry carries the same idempotency key, so the case system returns the first case."},
+    {"text": "The result: one label, one case, and one model bill."}
+   ],
+   "rule": ["next", "Rule", "Retry the model call freely. Give every side effect an idempotency key."]
+  },
+  {
+   "beats": [
+    {"text": "Three layers each try 3 times: the SDK, your own loop, and Temporal.",
+     "say": "Three layers each try three times. The S D K, your own loop, and Temporal."},
+    {"text": "In an outage, one user request turns into 27 calls to the provider.",
+     "say": "In an outage, one user request turns into twenty-seven calls to the provider."},
+    {"text": "Keep one layer. Honor retry-after, or back off with full jitter.",
+     "say": "Keep one layer. Honor retry after, or back off with full jitter."},
+    {"text": "Cap the attempts and the total time, and keep a retry budget of about 10%.",
+     "say": "Cap the attempts and the total time, and keep a retry budget of about ten percent."}
+   ],
+   "rule": ["warn", "The trap", "Stacked retries multiply in an outage."]
+  },
+  {
+   "beats": [
+    {"text": "The loop retries what clears with time, with jittered waits."},
+    {"text": "A spend cap stops the loop at once."},
+    {"text": "A 400 or a 401 prints its request id, and fails fast.",
+     "say": "A four hundred or a four oh one prints its request I D, and fails fast."},
+    {"text": "After the last try, the loop falls back to Ollama on your Mac."}
+   ],
+   "rule": ["tip", "Analogy", "A busy signal: call again. A wrong number: stop. A dropped cancel: get an order number first."]
+  }
+ ]
+}
