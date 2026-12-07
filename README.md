@@ -1,6 +1,6 @@
 # AI Engineer, from zero
 
-A 119-lesson course that takes a backend engineer to AI engineer. One lesson a day, from Sun Nov 1, 2026 to Sat Feb 27, 2027, about 40 minutes each. It starts with "Set up your Mac" (Apple Silicon), and every section ends with a short hands-on "Try it".
+A 121-lesson course that takes a backend engineer to AI engineer. One lesson a day, from Sun Nov 1, 2026 to Mon Mar 1, 2027, about 40 minutes each. It starts with "Set up your Mac" (Apple Silicon), and every section ends with a short hands-on "Try it".
 
 Each lesson has:
 - written sections with diagrams, analogies and a worked example
