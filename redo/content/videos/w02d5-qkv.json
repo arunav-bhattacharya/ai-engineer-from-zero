@@ -1,0 +1,57 @@
+{
+ "slug": "w02d5-qkv",
+ "title": "Query, key and value: the soft lookup",
+ "after": 2,
+ "scenes": [
+  {"id": "ask", "beat": "QUESTION", "lines": [
+   "The card was declined because it expired. You know at once that it means the card.",
+   "The model does not know that yet. It starts with one fixed vector for it, the same in every sentence.",
+   "So how does it find the card? Let us build the lookup by hand."]},
+  {"id": "lookup", "beat": "FAMILIAR", "lines": [
+   "Start with a lookup that you use every day, a hash map. You pass a key, and you get back one value.",
+   "That is the hard case. One key matches with weight one. Every other key gets zero.",
+   "Attention softens that. Every key gets a weight between zero and one, and the weights add up to one.",
+   "You get back a blend of all the values.",
+   "The textbook Dive into Deep Learning calls this a database query that is fuzzy and trainable."]},
+  {"id": "rule", "beat": "OBVIOUS FIX + BREAK", "lines": [
+   "Why a blend? A fixed rule looks simpler. The word it means the nearest noun before it.",
+   "That rule works for the card.",
+   "Now try this one. The payment that the customer scheduled last week failed.",
+   "Which word does failed belong to? The nearest noun is week.",
+   "Well, that is not the word we wanted. Failed belongs to payment, many words back.",
+   "Rules that we write by hand break like this. The model needs a lookup that it can learn."]},
+  {"id": "room", "beat": "ANALOGY + MAP", "lines": [
+   "Picture a meeting. You ask the room one question, and every colleague hears it.",
+   "Each colleague wears a badge that says what they know. Hands go up, high for a strong match and low for a weak one.",
+   "You blend all the answers by how high each hand goes.",
+   "Now map it. Your question is the query. Each badge is a key. Each answer is a value. The hand height is the weight.",
+   "The room breaks in one place. Badges stay fixed. The model makes fresh queries and keys from the current meaning of each token."]},
+  {"id": "score", "beat": "SHRINK + PREDICT", "lines": [
+   "Now shrink it to four tokens: a fluffy blue creature. Before attention, creature knows nothing about fluffy or blue.",
+   "Give creature a query that roughly asks: does anything describe me? Give each token a tiny made-up key of two numbers.",
+   "Step one, score. Take the dot product of the query with each key. Fluffy and blue score three. A and creature score zero.",
+   "Step two, scale. The vectors have two numbers, so divide by the square root of two. Three becomes about two point one.",
+   "Step three, softmax. Pause and guess. How much of the weight do fluffy and blue get between them?",
+   "Almost ninety percent. Each gets forty four point six percent. A and creature get five point four percent each."]},
+  {"id": "mix", "beat": "SHOW", "lines": [
+   "Step four, mix. Each value carries what its token passes on. Here it is two made-up numbers, for texture and for color.",
+   "Blend the values by the weights. The result is about zero point four five and zero point four five.",
+   "That is some fluffiness and some blueness. Add the blend to the vector of creature.",
+   "Now the next layer sees a creature that is fluffy and blue."]},
+  {"id": "name", "beat": "NAME", "lines": [
+   "Now the names. The question is the query. It says what this token looks for.",
+   "The badge is the key. It says what a token offers to others.",
+   "The answer is the value. It is the information that a token passes on when another token picks it.",
+   "Each token makes all three from its own vector. The model multiplies it by three grids of learned numbers.",
+   "Nobody writes these grids by hand. Training sets them, and real queries and keys are numbers with no readable meaning."]},
+  {"id": "limits", "beat": "GUARDRAIL", "lines": [
+   "Now the limits. Step two matters more than it looks.",
+   "Without it, long vectors give huge scores. Softmax then puts nearly all the weight on one token, and training struggles.",
+   "The original Transformer used sixty four numbers per head. So it divided by eight.",
+   "Real models do this with thousands of numbers and many heads at once. The links that they learn are rarely this tidy.",
+   "So do not use attention weights to explain why a model gave an answer. Most heads are hard to interpret."]},
+  {"id": "moral", "beat": "MORAL + RECAP", "lines": [
+   "Back to the expired card. The word it asks one question, every earlier token answers, and card gets the most weight.",
+   "Score, scale, softmax, mix. Attention is a soft lookup that every token runs at once."]}
+ ]
+}

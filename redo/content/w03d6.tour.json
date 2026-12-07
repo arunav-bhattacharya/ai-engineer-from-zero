@@ -1,0 +1,68 @@
+{
+ "lesson": "w03d6",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w03d6.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "A customer asks the support bot a question. Your code sends it to Claude."},
+    {"text": "Everything that your code sends is input: the system prompt, the history and the new question."},
+    {"text": "Everything that the model writes is output. On Claude 5.5, an output token costs 5 times as much.",
+     "say": "Everything that the model writes is output. On Claude five point five, an output token costs five times as much."},
+    {"text": "Hidden thinking is output too. You pay for it, and you never see it."}
+   ],
+   "rule": ["warn", "Watch out", "Hidden thinking is billed as output."]
+  },
+  {
+   "beats": [
+    {"text": "Take one answer: 2,000 tokens in, and 500 tokens out.",
+     "say": "Take one answer: two thousand tokens in, and five hundred tokens out."},
+    {"text": "On Sonnet 5.5, input costs $2 per million tokens, and output costs $10. The call costs $0.009.",
+     "say": "On Sonnet five point five, input costs two dollars per million tokens, and output costs ten dollars. The call costs nine tenths of a cent."},
+    {"text": "On Haiku 5.5, the same call costs $0.00045, about 20 times less.",
+     "say": "On Haiku five point five, the same call costs about twenty times less."},
+    {"text": "At a million turns a month, that is $9,000 against $450.",
+     "say": "At a million turns a month, that is nine thousand dollars against four hundred fifty dollars."}
+   ],
+   "rule": ["tip", "Tip", "Send easy requests to a small model."]
+  },
+  {
+   "beats": [
+    {"text": "First, the model reads your input. It reads all the tokens together, so this part is fast."},
+    {"text": "Then it writes the output, one token at a time. This part usually takes most of the wait."},
+    {"text": "Half the output cuts the wait by about half. Half the input gains only a few percent."},
+    {"text": "So ask for shorter answers, and stream, so that the reader starts early."}
+   ],
+   "rule": ["next", "Rule", "Cut the output first. It drives most of the wait."]
+  },
+  {
+   "beats": [
+    {"text": "The bot sends the same long policy at the start of every call."},
+    {"text": "The first call writes that prefix into the prompt cache. The write costs 1.25 times the input price.",
+     "say": "The first call writes that prefix into the prompt cache. The write costs one and a quarter times the input price."},
+    {"text": "The next calls within 5 minutes read the prefix. A read costs a tenth of the input price, or less.",
+     "say": "The next calls within five minutes read the prefix. A read costs a tenth of the input price, or less."},
+    {"text": "Only the prompt is cached. The model still writes a fresh answer, at the full output price."}
+   ],
+   "rule": ["tip", "Analogy", "A prep station: slow for the first dish, quick after that."]
+  },
+  {
+   "beats": [
+    {"text": "Claude reads a prompt in a fixed order: the tools, then the system prompt, then the messages."},
+    {"text": "So stable parts go first. The history and the new question go last."},
+    {"text": "Now put a timestamp at the top of the system prompt. Every call starts with different text."},
+    {"text": "The prefix never matches, so every call pays for a full cache write again."}
+   ],
+   "rule": ["next", "Rule", "Stable content first, changing content last."]
+  },
+  {
+   "beats": [
+    {"text": "Nobody waits for the night labels of the dispute notes."},
+    {"text": "Your code submits them as one batch job, and gives each request its own custom id."},
+    {"text": "The provider runs the batch within 24 hours, at half the price.",
+     "say": "The provider runs the batch within twenty-four hours, at half the price."},
+    {"text": "The results come back in any order. Your code matches them by custom id."}
+   ],
+   "rule": ["insight", "Key idea", "On Claude, caching stacks with the batch discount."]
+  }
+ ]
+}

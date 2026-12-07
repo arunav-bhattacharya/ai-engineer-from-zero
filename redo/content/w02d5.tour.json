@@ -1,0 +1,117 @@
+{
+ "lesson": "w02d5",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w02d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A support bot reads a short sentence: the card was declined because it expired."
+    },
+    {
+     "text": "Any person knows at once that it means the card. But the model reads tokens."
+    },
+    {
+     "text": "Every token starts as a fixed vector, the same wherever it appears. So bank starts the same in river bank and bank account."
+    },
+    {
+     "text": "Attention lets every token look straight at every earlier token, and decide which ones matter."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Every token starts as one fixed vector. Attention adjusts it with its neighbors."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Each token makes three smaller vectors from its own vector: a query, a key and a value."
+    },
+    {
+     "text": "The query of it says what it looks for. Roughly: a thing that I can refer to."
+    },
+    {
+     "text": "The key of card says what it offers: I am a thing. The value is what it passes on."
+    },
+    {
+     "text": "A hash map returns one value. Attention gives every key a weight, and returns a blend of all the values."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A soft HashMap.get: every key gets a weight, and you get a blend of the values."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Score: take the dot product of the query of it with every earlier key, and with its own key."
+    },
+    {
+     "text": "Scale: divide by the square root of the vector size. Then softmax turns the scores into weights that add up to 1.",
+     "say": "Scale: divide by the square root of the vector size. Then softmax turns the scores into weights that add up to one."
+    },
+    {
+     "text": "The token it puts 47.6% of its weight on card, the most of any token. Its own key comes second, at 20%.",
+     "say": "The token it puts forty-seven point six percent of its weight on card, the most of any token. Its own key comes second, at twenty percent."
+    },
+    {
+     "text": "Mix: blend the values by those weights. The update for it is mostly the thing-ness of card."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Scale the scores before softmax. Without it, one token takes all the weight."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A causal mask hides later tokens. While the model writes token 50, token 51 does not exist yet.",
+     "say": "A causal mask hides later tokens. While the model writes token fifty, token fifty-one does not exist yet."
+    },
+    {
+     "text": "In this grid, each row is a token that looks. Only the cells on or below the diagonal fill."
+    },
+    {
+     "text": "One lookup is one head. Models run many heads side by side, and GPT-3 has 96 in each layer.",
+     "say": "One lookup is one head. Models run many heads side by side, and G P T three has ninety-six in each layer."
+    },
+    {
+     "text": "A layer is attention plus a feed-forward network. Models stack dozens of layers."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Every token in every layer runs the same loop, all at once."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Every token compares itself with every earlier token, so the pairs fill a triangle."
+    },
+    {
+     "text": "Double the tokens, and the pairs roughly quadruple. 1,000 tokens need about 500,000 comparisons.",
+     "say": "Double the tokens, and the pairs roughly quadruple. One thousand tokens need about five hundred thousand comparisons."
+    },
+    {
+     "text": "A KV cache keeps earlier keys and values, so each new token computes only its own. Its memory grows with every token.",
+     "say": "A K V cache keeps earlier keys and values, so each new token computes only its own. Its memory grows with every token."
+    },
+    {
+     "text": "In a long, noisy prompt, attention spreads thin. So a rule in the middle can get little weight."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A rule buried in a long, noisy prompt can get almost no weight."
+   ]
+  }
+ ]
+}

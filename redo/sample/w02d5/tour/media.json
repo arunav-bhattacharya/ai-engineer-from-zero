@@ -1,0 +1,132 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 27.548,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.718,
+     "text": "A support bot reads a short sentence: the card was declined because it expired."
+    },
+    {
+     "t": 5.968,
+     "d": 5.403,
+     "text": "Any person knows at once that it means the card. But the model reads tokens."
+    },
+    {
+     "t": 12.122,
+     "d": 8.06,
+     "text": "Every token starts as a fixed vector, the same wherever it appears. So bank starts the same in river bank and bank account."
+    },
+    {
+     "t": 20.931,
+     "d": 5.317,
+     "text": "Attention lets every token look straight at every earlier token, and decide which ones matter."
+    }
+   ]
+  },
+  {
+   "dur": 27.293,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.64,
+     "text": "Each token makes three smaller vectors from its own vector: a query, a key and a value."
+    },
+    {
+     "t": 6.89,
+     "d": 4.943,
+     "text": "The query of it says what it looks for. Roughly: a thing that I can refer to."
+    },
+    {
+     "t": 12.583,
+     "d": 5.874,
+     "text": "The key of card says what it offers: I am a thing. The value is what it passes on."
+    },
+    {
+     "t": 19.207,
+     "d": 6.786,
+     "text": "A hash map returns one value. Attention gives every key a weight, and returns a blend of all the values."
+    }
+   ]
+  },
+  {
+   "dur": 30.726,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.013,
+     "text": "Score: take the dot product of the query of it with every earlier key, and with its own key."
+    },
+    {
+     "t": 7.263,
+     "d": 6.948,
+     "text": "Scale: divide by the square root of the vector size. Then softmax turns the scores into weights that add up to 1."
+    },
+    {
+     "t": 14.961,
+     "d": 7.835,
+     "text": "The token it puts 47.6% of its weight on card, the most of any token. Its own key comes second, at 20%."
+    },
+    {
+     "t": 23.546,
+     "d": 5.88,
+     "text": "Mix: blend the values by those weights. The update for it is mostly the thing-ness of card."
+    }
+   ]
+  },
+  {
+   "dur": 30.831,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.173,
+     "text": "A causal mask hides later tokens. While the model writes token 50, token 51 does not exist yet."
+    },
+    {
+     "t": 8.423,
+     "d": 6.366,
+     "text": "In this grid, each row is a token that looks. Only the cells on or below the diagonal fill."
+    },
+    {
+     "t": 15.539,
+     "d": 7.619,
+     "text": "One lookup is one head. Models run many heads side by side, and GPT-3 has 96 in each layer."
+    },
+    {
+     "t": 23.908,
+     "d": 5.623,
+     "text": "A layer is attention plus a feed-forward network. Models stack dozens of layers."
+    }
+   ]
+  },
+  {
+   "dur": 30.599,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.074,
+     "text": "Every token compares itself with every earlier token, so the pairs fill a triangle."
+    },
+    {
+     "t": 6.324,
+     "d": 7.316,
+     "text": "Double the tokens, and the pairs roughly quadruple. 1,000 tokens need about 500,000 comparisons."
+    },
+    {
+     "t": 14.39,
+     "d": 8.036,
+     "text": "A KV cache keeps earlier keys and values, so each new token computes only its own. Its memory grows with every token."
+    },
+    {
+     "t": 23.176,
+     "d": 6.123,
+     "text": "In a long, noisy prompt, attention spreads thin. So a rule in the middle can get little weight."
+    }
+   ]
+  }
+ ]
+}

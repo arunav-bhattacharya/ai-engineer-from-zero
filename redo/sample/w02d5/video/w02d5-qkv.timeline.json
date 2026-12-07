@@ -1,0 +1,284 @@
+{
+ "slug": "w02d5-qkv",
+ "title": "Query, key and value: the soft lookup",
+ "duration": 305.498,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 20.85,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 6.538,
+     "text": "The card was declined because it expired. You know at once that it means the card."
+    },
+    {
+     "start": 7.488,
+     "end": 14.495,
+     "text": "The model does not know that yet. It starts with one fixed vector for it, the same in every sentence."
+    },
+    {
+     "start": 15.645,
+     "end": 19.65,
+     "text": "So how does it find the card? Let us build the lookup by hand."
+    }
+   ]
+  },
+  {
+   "id": "lookup",
+   "beat": "FAMILIAR",
+   "start": 20.85,
+   "end": 53.423,
+   "lines": [
+    {
+     "start": 21.65,
+     "end": 28.88,
+     "text": "Start with a lookup that you use every day, a hash map. You pass a key, and you get back one value."
+    },
+    {
+     "start": 29.83,
+     "end": 36.148,
+     "text": "That is the hard case. One key matches with weight one. Every other key gets zero."
+    },
+    {
+     "start": 37.099,
+     "end": 43.323,
+     "text": "Attention softens that. Every key gets a weight between zero and one, and the weights add up to one."
+    },
+    {
+     "start": 44.273,
+     "end": 46.333,
+     "text": "You get back a blend of all the values."
+    },
+    {
+     "start": 47.283,
+     "end": 52.223,
+     "text": "The textbook Dive into Deep Learning calls this a database query that is fuzzy and trainable."
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 53.423,
+   "end": 88.806,
+   "lines": [
+    {
+     "start": 54.223,
+     "end": 61.058,
+     "text": "Why a blend? A fixed rule looks simpler. The word it means the nearest noun before it."
+    },
+    {
+     "start": 62.008,
+     "end": 63.852,
+     "text": "That rule works for the card."
+    },
+    {
+     "start": 65.002,
+     "end": 69.915,
+     "text": "Now try this one. The payment that the customer scheduled last week failed."
+    },
+    {
+     "start": 70.865,
+     "end": 75.449,
+     "text": "Which word does failed belong to? The nearest noun is week."
+    },
+    {
+     "start": 76.399,
+     "end": 81.814,
+     "text": "Well, that is not the word we wanted. Failed belongs to payment, many words back."
+    },
+    {
+     "start": 82.764,
+     "end": 87.606,
+     "text": "Rules that we write by hand break like this. The model needs a lookup that it can learn."
+    }
+   ]
+  },
+  {
+   "id": "room",
+   "beat": "ANALOGY + MAP",
+   "start": 88.806,
+   "end": 128.622,
+   "lines": [
+    {
+     "start": 89.606,
+     "end": 94.725,
+     "text": "Picture a meeting. You ask the room one question, and every colleague hears it."
+    },
+    {
+     "start": 95.675,
+     "end": 102.185,
+     "text": "Each colleague wears a badge that says what they know. Hands go up, high for a strong match and low for a weak one."
+    },
+    {
+     "start": 103.135,
+     "end": 106.267,
+     "text": "You blend all the answers by how high each hand goes."
+    },
+    {
+     "start": 107.417,
+     "end": 118.219,
+     "text": "Now map it. Your question is the query. Each badge is a key. Each answer is a value. The hand height is the weight."
+    },
+    {
+     "start": 119.169,
+     "end": 127.422,
+     "text": "The room breaks in one place. Badges stay fixed. The model makes fresh queries and keys from the current meaning of each token."
+    }
+   ]
+  },
+  {
+   "id": "score",
+   "beat": "SHRINK + PREDICT",
+   "start": 128.622,
+   "end": 186.407,
+   "lines": [
+    {
+     "start": 129.422,
+     "end": 136.754,
+     "text": "Now shrink it to four tokens: a fluffy blue creature. Before attention, creature knows nothing about fluffy or blue."
+    },
+    {
+     "start": 137.704,
+     "end": 146.212,
+     "text": "Give creature a query that roughly asks: does anything describe me? Give each token a tiny made-up key of two numbers."
+    },
+    {
+     "start": 147.162,
+     "end": 156.817,
+     "text": "Step one, score. Take the dot product of the query with each key. Fluffy and blue score three. A and creature score zero."
+    },
+    {
+     "start": 157.767,
+     "end": 167.295,
+     "text": "Step two, scale. The vectors have two numbers, so divide by the square root of two. Three becomes about two point one."
+    },
+    {
+     "start": 168.245,
+     "end": 175.693,
+     "text": "Step three, softmax. Pause and guess. How much of the weight do fluffy and blue get between them?"
+    },
+    {
+     "start": 177.093,
+     "end": 185.207,
+     "text": "Almost ninety percent. Each gets forty four point six percent. A and creature get five point four percent each."
+    }
+   ]
+  },
+  {
+   "id": "mix",
+   "beat": "SHOW",
+   "start": 186.407,
+   "end": 215.289,
+   "lines": [
+    {
+     "start": 187.207,
+     "end": 196.605,
+     "text": "Step four, mix. Each value carries what its token passes on. Here it is two made-up numbers, for texture and for color."
+    },
+    {
+     "start": 197.555,
+     "end": 203.596,
+     "text": "Blend the values by the weights. The result is about zero point four five and zero point four five."
+    },
+    {
+     "start": 204.546,
+     "end": 210.067,
+     "text": "That is some fluffiness and some blueness. Add the blend to the vector of creature."
+    },
+    {
+     "start": 211.217,
+     "end": 214.089,
+     "text": "Now the next layer sees a creature that is fluffy and blue."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 215.289,
+   "end": 252.217,
+   "lines": [
+    {
+     "start": 216.089,
+     "end": 222.285,
+     "text": "Now the names. The question is the query. It says what this token looks for."
+    },
+    {
+     "start": 223.235,
+     "end": 227.957,
+     "text": "The badge is the key. It says what a token offers to others."
+    },
+    {
+     "start": 228.907,
+     "end": 235.353,
+     "text": "The answer is the value. It is the information that a token passes on when another token picks it."
+    },
+    {
+     "start": 236.303,
+     "end": 242.833,
+     "text": "Each token makes all three from its own vector. The model multiplies it by three grids of learned numbers."
+    },
+    {
+     "start": 243.783,
+     "end": 251.017,
+     "text": "Nobody writes these grids by hand. Training sets them, and real queries and keys are numbers with no readable meaning."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 252.217,
+   "end": 288.603,
+   "lines": [
+    {
+     "start": 253.017,
+     "end": 257.413,
+     "text": "Now the limits. Step two matters more than it looks."
+    },
+    {
+     "start": 258.363,
+     "end": 266.052,
+     "text": "Without it, long vectors give huge scores. Softmax then puts nearly all the weight on one token, and training struggles."
+    },
+    {
+     "start": 267.002,
+     "end": 272.546,
+     "text": "The original Transformer used sixty four numbers per head. So it divided by eight."
+    },
+    {
+     "start": 273.496,
+     "end": 280.213,
+     "text": "Real models do this with thousands of numbers and many heads at once. The links that they learn are rarely this tidy."
+    },
+    {
+     "start": 281.363,
+     "end": 287.403,
+     "text": "So do not use attention weights to explain why a model gave an answer. Most heads are hard to interpret."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 288.603,
+   "end": 305.498,
+   "lines": [
+    {
+     "start": 289.403,
+     "end": 297.186,
+     "text": "Back to the expired card. The word it asks one question, every earlier token answers, and card gets the most weight."
+    },
+    {
+     "start": 298.136,
+     "end": 304.298,
+     "text": "Score, scale, softmax, mix. Attention is a soft lookup that every token runs at once."
+    }
+   ]
+  }
+ ]
+}
