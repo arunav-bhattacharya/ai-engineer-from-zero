@@ -1,0 +1,306 @@
+{
+ "slug": "w05d3-contract",
+ "title": "What an embedding model does",
+ "duration": 224.722,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION+PAIN",
+   "start": 0.0,
+   "end": 20.478,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 4.981,
+     "text": "On a Friday, a teammate swaps in a newer embedding model, for better search."
+    },
+    {
+     "start": 5.931,
+     "end": 10.546,
+     "text": "They change one line, on the query side. Every test passes."
+    },
+    {
+     "start": 11.496,
+     "end": 14.587,
+     "text": "On Monday, the bot finds the wrong pages more often."
+    },
+    {
+     "start": 15.537,
+     "end": 17.217,
+     "text": "There is no error anywhere."
+    },
+    {
+     "start": 18.367,
+     "end": 19.278,
+     "text": "So what broke?"
+    }
+   ]
+  },
+  {
+   "id": "what",
+   "beat": "FAMILIAR",
+   "start": 20.478,
+   "end": 55.927,
+   "lines": [
+    {
+     "start": 21.278,
+     "end": 23.591,
+     "text": "Start with what an embedding model does."
+    },
+    {
+     "start": 24.541,
+     "end": 28.416,
+     "text": "You give it a string. It gives you one vector, a list of numbers."
+    },
+    {
+     "start": 29.366,
+     "end": 37.198,
+     "text": "Nomic embed text, the model on your Mac, gives seven hundred sixty-eight numbers, for three words or for three paragraphs."
+    },
+    {
+     "start": 38.148,
+     "end": 42.36,
+     "text": "Texts with similar meaning get vectors that point in similar directions."
+    },
+    {
+     "start": 43.31,
+     "end": 47.363,
+     "text": "It never writes text. It is a small model with one job."
+    },
+    {
+     "start": 48.313,
+     "end": 50.814,
+     "text": "And the same text always gives the same vector."
+    },
+    {
+     "start": 51.964,
+     "end": 54.727,
+     "text": "So you embed each chunk once, and you store it."
+    }
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT",
+   "start": 55.927,
+   "end": 74.187,
+   "lines": [
+    {
+     "start": 56.727,
+     "end": 58.662,
+     "text": "Now replay the Friday swap."
+    },
+    {
+     "start": 59.612,
+     "end": 61.545,
+     "text": "The chunks went in with model A."
+    },
+    {
+     "start": 62.495,
+     "end": 64.687,
+     "text": "The question now goes through model B."
+    },
+    {
+     "start": 65.637,
+     "end": 68.191,
+     "text": "Both models give seven hundred sixty-eight numbers."
+    },
+    {
+     "start": 69.141,
+     "end": 72.987,
+     "text": "Make a guess. Does the search fail, or does it run?"
+    }
+   ]
+  },
+  {
+   "id": "noise",
+   "beat": "BREAK",
+   "start": 74.187,
+   "end": 101.545,
+   "lines": [
+    {
+     "start": 74.987,
+     "end": 79.035,
+     "text": "It runs. The sizes match, so nothing complains."
+    },
+    {
+     "start": 80.185,
+     "end": 82.434,
+     "text": "But look at where the question lands."
+    },
+    {
+     "start": 83.384,
+     "end": 87.729,
+     "text": "Its nearest neighbor is the AutoPay page, and the late fee page is far away."
+    },
+    {
+     "start": 88.679,
+     "end": 92.402,
+     "text": "The scores are still numbers. They just mean nothing now."
+    },
+    {
+     "start": 93.352,
+     "end": 96.453,
+     "text": "Well. That is not the search we paid for."
+    },
+    {
+     "start": 97.403,
+     "end": 100.345,
+     "text": "Nothing crashed, and the results got quietly worse."
+    }
+   ]
+  },
+  {
+   "id": "shelves",
+   "beat": "ANALOGY+MAP",
+   "start": 101.545,
+   "end": 152.546,
+   "lines": [
+    {
+     "start": 102.345,
+     "end": 106.754,
+     "text": "Here is why. Think of two libraries, with two shelf systems."
+    },
+    {
+     "start": 107.704,
+     "end": 111.646,
+     "text": "Each system gives every book a shelf place, by its topic."
+    },
+    {
+     "start": 112.596,
+     "end": 115.53,
+     "text": "The same book lands in a different place in each library."
+    },
+    {
+     "start": 116.48,
+     "end": 123.43,
+     "text": "The book is your text. The shelf place is its vector. The shelf system is the model."
+    },
+    {
+     "start": 124.38,
+     "end": 130.256,
+     "text": "On Friday, the question got its place from system B, and then searched library A from there."
+    },
+    {
+     "start": 131.406,
+     "end": 134.996,
+     "text": "So it stood in the AutoPay aisle, and asked for late fees."
+    },
+    {
+     "start": 135.946,
+     "end": 141.716,
+     "text": "One rule falls out. Two vectors are comparable only if the same model made them."
+    },
+    {
+     "start": 142.666,
+     "end": 151.346,
+     "text": "The picture stops in one place. A librarian can explain the shelf rules. Nobody can explain the seven hundred sixty-eight numbers."
+    }
+   ]
+  },
+  {
+   "id": "labels",
+   "beat": "SECOND HALF",
+   "start": 152.546,
+   "end": 182.008,
+   "lines": [
+    {
+     "start": 153.346,
+     "end": 155.186,
+     "text": "There is a second half to the contract."
+    },
+    {
+     "start": 156.136,
+     "end": 159.16,
+     "text": "Nomic embed text wants a label in front of each text."
+    },
+    {
+     "start": 160.11,
+     "end": 164.225,
+     "text": "Chunks get search document. Questions get search query."
+    },
+    {
+     "start": 165.175,
+     "end": 169.845,
+     "text": "A question is short and asks. The answer is longer and tells."
+    },
+    {
+     "start": 170.795,
+     "end": 173.932,
+     "text": "The labels help the model place a question next to its answer."
+    },
+    {
+     "start": 174.882,
+     "end": 180.808,
+     "text": "Forget the label on the question, and once again, nothing errors. The scores just drop."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME+GUARDRAIL",
+   "start": 182.008,
+   "end": 208.017,
+   "lines": [
+    {
+     "start": 182.808,
+     "end": 186.879,
+     "text": "So the model and its labels form a contract between ingest and query."
+    },
+    {
+     "start": 187.829,
+     "end": 189.279,
+     "text": "Write the contract down."
+    },
+    {
+     "start": 190.229,
+     "end": 193.679,
+     "text": "Store the model name and the labels next to the vectors."
+    },
+    {
+     "start": 194.629,
+     "end": 197.73,
+     "text": "Read them back at query time, from that one place."
+    },
+    {
+     "start": 198.68,
+     "end": 201.821,
+     "text": "And when you change the model, embed every chunk again."
+    },
+    {
+     "start": 202.771,
+     "end": 206.817,
+     "text": "That is a migration. One line of code cannot do it."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 208.017,
+   "end": 224.722,
+   "lines": [
+    {
+     "start": 208.817,
+     "end": 213.361,
+     "text": "So what broke on Friday? The two sides spoke different models."
+    },
+    {
+     "start": 214.311,
+     "end": 217.314,
+     "text": "Text in, one vector out, the same every time."
+    },
+    {
+     "start": 218.264,
+     "end": 221.137,
+     "text": "One model, and the same labels, on both sides."
+    },
+    {
+     "start": 222.287,
+     "end": 223.522,
+     "text": "Then the vectors line up."
+    }
+   ]
+  }
+ ]
+}

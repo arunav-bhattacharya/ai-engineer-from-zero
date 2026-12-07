@@ -1,0 +1,559 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "videos": [
+  {
+   "slug": "w05d3-contract",
+   "title": "What an embedding model does",
+   "after": 1,
+   "duration": 224.722
+  }
+ ],
+ "cues": {
+  "w05d3-contract": [
+   [
+    0.8,
+    4.981,
+    "On a Friday, a teammate swaps in a newer embedding model, for better search."
+   ],
+   [
+    5.931,
+    10.546,
+    "They change one line, on the query side. Every test passes."
+   ],
+   [
+    11.496,
+    14.587,
+    "On Monday, the bot finds the wrong pages more often."
+   ],
+   [
+    15.537,
+    17.217,
+    "There is no error anywhere."
+   ],
+   [
+    18.367,
+    19.278,
+    "So what broke?"
+   ],
+   [
+    21.278,
+    23.591,
+    "Start with what an embedding model does."
+   ],
+   [
+    24.541,
+    28.416,
+    "You give it a string. It gives you one vector, a list of numbers."
+   ],
+   [
+    29.366,
+    37.198,
+    "Nomic embed text, the model on your Mac, gives seven hundred sixty-eight numbers, for three words or for three paragraphs."
+   ],
+   [
+    38.148,
+    42.36,
+    "Texts with similar meaning get vectors that point in similar directions."
+   ],
+   [
+    43.31,
+    47.363,
+    "It never writes text. It is a small model with one job."
+   ],
+   [
+    48.313,
+    50.814,
+    "And the same text always gives the same vector."
+   ],
+   [
+    51.964,
+    54.727,
+    "So you embed each chunk once, and you store it."
+   ],
+   [
+    56.727,
+    58.662,
+    "Now replay the Friday swap."
+   ],
+   [
+    59.612,
+    61.545,
+    "The chunks went in with model A."
+   ],
+   [
+    62.495,
+    64.687,
+    "The question now goes through model B."
+   ],
+   [
+    65.637,
+    68.191,
+    "Both models give seven hundred sixty-eight numbers."
+   ],
+   [
+    69.141,
+    72.987,
+    "Make a guess. Does the search fail, or does it run?"
+   ],
+   [
+    74.987,
+    79.035,
+    "It runs. The sizes match, so nothing complains."
+   ],
+   [
+    80.185,
+    82.434,
+    "But look at where the question lands."
+   ],
+   [
+    83.384,
+    87.729,
+    "Its nearest neighbor is the AutoPay page, and the late fee page is far away."
+   ],
+   [
+    88.679,
+    92.402,
+    "The scores are still numbers. They just mean nothing now."
+   ],
+   [
+    93.352,
+    96.453,
+    "Well. That is not the search we paid for."
+   ],
+   [
+    97.403,
+    100.345,
+    "Nothing crashed, and the results got quietly worse."
+   ],
+   [
+    102.345,
+    106.754,
+    "Here is why. Think of two libraries, with two shelf systems."
+   ],
+   [
+    107.704,
+    111.646,
+    "Each system gives every book a shelf place, by its topic."
+   ],
+   [
+    112.596,
+    115.53,
+    "The same book lands in a different place in each library."
+   ],
+   [
+    116.48,
+    123.43,
+    "The book is your text. The shelf place is its vector. The shelf system is the model."
+   ],
+   [
+    124.38,
+    130.256,
+    "On Friday, the question got its place from system B, and then searched library A from there."
+   ],
+   [
+    131.406,
+    134.996,
+    "So it stood in the AutoPay aisle, and asked for late fees."
+   ],
+   [
+    135.946,
+    141.716,
+    "One rule falls out. Two vectors are comparable only if the same model made them."
+   ],
+   [
+    142.666,
+    151.346,
+    "The picture stops in one place. A librarian can explain the shelf rules. Nobody can explain the seven hundred sixty-eight numbers."
+   ],
+   [
+    153.346,
+    155.186,
+    "There is a second half to the contract."
+   ],
+   [
+    156.136,
+    159.16,
+    "Nomic embed text wants a label in front of each text."
+   ],
+   [
+    160.11,
+    164.225,
+    "Chunks get search document. Questions get search query."
+   ],
+   [
+    165.175,
+    169.845,
+    "A question is short and asks. The answer is longer and tells."
+   ],
+   [
+    170.795,
+    173.932,
+    "The labels help the model place a question next to its answer."
+   ],
+   [
+    174.882,
+    180.808,
+    "Forget the label on the question, and once again, nothing errors. The scores just drop."
+   ],
+   [
+    182.808,
+    186.879,
+    "So the model and its labels form a contract between ingest and query."
+   ],
+   [
+    187.829,
+    189.279,
+    "Write the contract down."
+   ],
+   [
+    190.229,
+    193.679,
+    "Store the model name and the labels next to the vectors."
+   ],
+   [
+    194.629,
+    197.73,
+    "Read them back at query time, from that one place."
+   ],
+   [
+    198.68,
+    201.821,
+    "And when you change the model, embed every chunk again."
+   ],
+   [
+    202.771,
+    206.817,
+    "That is a migration. One line of code cannot do it."
+   ],
+   [
+    208.817,
+    213.361,
+    "So what broke on Friday? The two sides spoke different models."
+   ],
+   [
+    214.311,
+    217.314,
+    "Text in, one vector out, the same every time."
+   ],
+   [
+    218.264,
+    221.137,
+    "One model, and the same labels, on both sides."
+   ],
+   [
+    222.287,
+    223.522,
+    "Then the vectors line up."
+   ]
+  ]
+ },
+ "sent": {
+  "w05d3-contract": {
+   "algieba": [
+    [
+     0.8,
+     4.031
+    ],
+    [
+     5.931,
+     2.582
+    ],
+    [
+     9.212,
+     1.184
+    ],
+    [
+     11.496,
+     2.942
+    ],
+    [
+     15.537,
+     1.53
+    ],
+    [
+     18.367,
+     0.761
+    ],
+    [
+     21.278,
+     2.163
+    ],
+    [
+     24.541,
+     0.939
+    ],
+    [
+     26.18,
+     2.086
+    ],
+    [
+     29.366,
+     7.682
+    ],
+    [
+     38.148,
+     4.061
+    ],
+    [
+     43.31,
+     1.134
+    ],
+    [
+     45.344,
+     1.869
+    ],
+    [
+     48.313,
+     2.351
+    ],
+    [
+     51.964,
+     2.613
+    ],
+    [
+     56.727,
+     1.785
+    ],
+    [
+     59.612,
+     1.783
+    ],
+    [
+     62.495,
+     2.042
+    ],
+    [
+     65.637,
+     2.404
+    ],
+    [
+     69.141,
+     0.856
+    ],
+    [
+     70.898,
+     1.94
+    ],
+    [
+     74.987,
+     0.676
+    ],
+    [
+     76.563,
+     2.322
+    ],
+    [
+     80.185,
+     2.099
+    ],
+    [
+     83.384,
+     4.195
+    ],
+    [
+     88.679,
+     1.313
+    ],
+    [
+     90.692,
+     1.56
+    ],
+    [
+     93.352,
+     0.369
+    ],
+    [
+     94.621,
+     1.682
+    ],
+    [
+     97.403,
+     2.792
+    ],
+    [
+     102.345,
+     0.598
+    ],
+    [
+     103.843,
+     2.761
+    ],
+    [
+     107.704,
+     3.791
+    ],
+    [
+     112.596,
+     2.784
+    ],
+    [
+     116.48,
+     1.289
+    ],
+    [
+     118.469,
+     2.239
+    ],
+    [
+     121.408,
+     1.873
+    ],
+    [
+     124.38,
+     5.726
+    ],
+    [
+     131.406,
+     3.441
+    ],
+    [
+     135.946,
+     1.367
+    ],
+    [
+     138.214,
+     3.352
+    ],
+    [
+     142.666,
+     2.001
+    ],
+    [
+     145.367,
+     2.237
+    ],
+    [
+     148.304,
+     2.892
+    ],
+    [
+     153.346,
+     1.69
+    ],
+    [
+     156.136,
+     2.873
+    ],
+    [
+     160.11,
+     1.49
+    ],
+    [
+     162.499,
+     1.576
+    ],
+    [
+     165.175,
+     2.16
+    ],
+    [
+     168.035,
+     1.66
+    ],
+    [
+     170.795,
+     2.986
+    ],
+    [
+     174.882,
+     3.957
+    ],
+    [
+     179.538,
+     1.12
+    ],
+    [
+     182.808,
+     3.922
+    ],
+    [
+     187.829,
+     1.3
+    ],
+    [
+     190.229,
+     3.3
+    ],
+    [
+     194.629,
+     2.951
+    ],
+    [
+     198.68,
+     2.991
+    ],
+    [
+     202.771,
+     1.348
+    ],
+    [
+     205.019,
+     1.647
+    ],
+    [
+     208.817,
+     1.446
+    ],
+    [
+     211.363,
+     1.848
+    ],
+    [
+     214.311,
+     2.853
+    ],
+    [
+     218.264,
+     2.724
+    ],
+    [
+     222.287,
+     1.084
+    ]
+   ]
+  }
+ },
+ "vlen": {
+  "w05d3-contract": "3:44"
+ },
+ "listen": {
+  "voices": {
+   "algieba": {
+    "src": "audio/algieba/w05d3.mp3",
+    "duration": 471.54,
+    "chapters": [
+     {
+      "title": "A Friday swap",
+      "t": 0.0
+     },
+     {
+      "title": "Text in, one vector out",
+      "t": 62.6
+     },
+     {
+      "title": "Two libraries, two shelf systems",
+      "t": 127.16
+     },
+     {
+      "title": "The model on your Mac, and its labels",
+      "t": 198.67
+     },
+     {
+      "title": "What it costs, and how big it gets",
+      "t": 266.37
+     },
+     {
+      "title": "Length one, and again after a cut",
+      "t": 339.96
+     },
+     {
+      "title": "Pick, then pin",
+      "t": 399.73
+     }
+    ]
+   }
+  }
+ }
+}

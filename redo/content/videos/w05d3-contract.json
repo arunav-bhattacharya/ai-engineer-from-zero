@@ -1,0 +1,102 @@
+{
+ "slug": "w05d3-contract",
+ "title": "What an embedding model does",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION+PAIN",
+   "lines": [
+    "On a Friday, a teammate swaps in a newer embedding model, for better search.",
+    "They change one line, on the query side. Every test passes.",
+    "On Monday, the bot finds the wrong pages more often.",
+    "There is no error anywhere.",
+    "So what broke?"
+   ]
+  },
+  {
+   "id": "what",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with what an embedding model does.",
+    "You give it a string. It gives you one vector, a list of numbers.",
+    "Nomic embed text, the model on your Mac, gives seven hundred sixty-eight numbers, for three words or for three paragraphs.",
+    "Texts with similar meaning get vectors that point in similar directions.",
+    "It never writes text. It is a small model with one job.",
+    "And the same text always gives the same vector.",
+    "So you embed each chunk once, and you store it."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT",
+   "lines": [
+    "Now replay the Friday swap.",
+    "The chunks went in with model A.",
+    "The question now goes through model B.",
+    "Both models give seven hundred sixty-eight numbers.",
+    "Make a guess. Does the search fail, or does it run?"
+   ]
+  },
+  {
+   "id": "noise",
+   "beat": "BREAK",
+   "lines": [
+    "It runs. The sizes match, so nothing complains.",
+    "But look at where the question lands.",
+    "Its nearest neighbor is the AutoPay page, and the late fee page is far away.",
+    "The scores are still numbers. They just mean nothing now.",
+    "Well. That is not the search we paid for.",
+    "Nothing crashed, and the results got quietly worse."
+   ]
+  },
+  {
+   "id": "shelves",
+   "beat": "ANALOGY+MAP",
+   "lines": [
+    "Here is why. Think of two libraries, with two shelf systems.",
+    "Each system gives every book a shelf place, by its topic.",
+    "The same book lands in a different place in each library.",
+    "The book is your text. The shelf place is its vector. The shelf system is the model.",
+    "On Friday, the question got its place from system B, and then searched library A from there.",
+    "So it stood in the AutoPay aisle, and asked for late fees.",
+    "One rule falls out. Two vectors are comparable only if the same model made them.",
+    "The picture stops in one place. A librarian can explain the shelf rules. Nobody can explain the seven hundred sixty-eight numbers."
+   ]
+  },
+  {
+   "id": "labels",
+   "beat": "SECOND HALF",
+   "lines": [
+    "There is a second half to the contract.",
+    "Nomic embed text wants a label in front of each text.",
+    "Chunks get search document. Questions get search query.",
+    "A question is short and asks. The answer is longer and tells.",
+    "The labels help the model place a question next to its answer.",
+    "Forget the label on the question, and once again, nothing errors. The scores just drop."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME+GUARDRAIL",
+   "lines": [
+    "So the model and its labels form a contract between ingest and query.",
+    "Write the contract down.",
+    "Store the model name and the labels next to the vectors.",
+    "Read them back at query time, from that one place.",
+    "And when you change the model, embed every chunk again.",
+    "That is a migration. One line of code cannot do it."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So what broke on Friday? The two sides spoke different models.",
+    "Text in, one vector out, the same every time.",
+    "One model, and the same labels, on both sides.",
+    "Then the vectors line up."
+   ]
+  }
+ ]
+}

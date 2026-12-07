@@ -1,0 +1,75 @@
+{
+ "lesson": "w05d3",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w05d3.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "An embedding model turns text into one vector, a list of numbers. Here, nomic-embed-text gives 768 numbers for any text.",
+     "say": "An embedding model turns text into one vector, a list of numbers. Here, nomic embed text gives seven hundred sixty-eight numbers for any text."},
+    {"text": "Two wordings of the late fee question land close together on the meaning map."},
+    {"text": "The AutoPay question lands far away. Close meaning, close direction.",
+     "say": "The auto pay question lands far away. Close meaning, close direction."},
+    {"text": "Now a teammate embeds the question with another model. It lands in a different space, and the score is noise."}
+   ],
+   "rule": ["insight", "Key idea", "Two vectors are comparable only if the same model made them."]
+  },
+  {
+   "beats": [
+    {"text": "nomic-embed-text wants a label in front of each text. Chunks get search_document.",
+     "say": "Nomic embed text wants a label in front of each text. Chunks get search document."},
+    {"text": "Questions get search_query. The model learned to place a question near the passage that answers it.",
+     "say": "Questions get search query. The model learned to place a question near the passage that answers it."},
+    {"text": "Leave the label off the question, and its vector drifts away from the right chunk."},
+    {"text": "Nothing crashes, and nothing warns you. The scores just get worse."}
+   ],
+   "rule": ["warn", "Watch for", "Use the same model and the same prefixes for chunks and for questions."]
+  },
+  {
+   "beats": [
+    {"text": "A hosted model needs no local hardware. You send text over HTTPS, and you pay per token.",
+     "say": "A hosted model needs no local hardware. You send text over the web, and you pay per token."},
+    {"text": "A help center of 10,000 pages is about 8 million tokens.",
+     "say": "A help center of ten thousand pages is about eight million tokens."},
+    {"text": "With text-embedding-3-small, at $0.02 per million tokens, the whole set costs about $0.16.",
+     "say": "With the small OpenAI model, at two cents per million tokens, the whole set costs about sixteen cents."},
+    {"text": "So price rarely decides. A new model means that you embed every chunk again, and that takes time."}
+   ],
+   "rule": ["tip", "Tip", "A new model means a full re-index. Plan for that time."]
+  },
+  {
+   "beats": [
+    {"text": "Each number takes 4 bytes. A row in pgvector costs 4 bytes per dimension, plus 8.",
+     "say": "Each number takes four bytes. A row in pg vector costs four bytes per dimension, plus eight."},
+    {"text": "So 768 numbers take 3,080 bytes. One million chunks take about 3.1 GB.",
+     "say": "So seven hundred sixty-eight numbers take three thousand and eighty bytes. One million chunks take about three point one gigabytes."},
+    {"text": "pgvector can index a plain vector column only up to 2,000 dimensions. text-embedding-3-large returns 3,072.",
+     "say": "Pg vector can index a plain vector column only up to two thousand dimensions. The large OpenAI model returns three thousand and seventy-two."},
+    {"text": "Ask for fewer dimensions, or index a halfvec copy. halfvec takes 2 bytes per number, and indexes up to 4,000.",
+     "say": "Ask for fewer dimensions, or index a half vec copy. Half vec takes two bytes per number, and indexes up to four thousand."}
+   ],
+   "rule": ["warn", "The trap", "3,072 numbers do not fit an HNSW index on a plain vector column."]
+  },
+  {
+   "beats": [
+    {"text": "To normalize, divide a vector by its length. [3, 4] has length 5, so it becomes [0.6, 0.8].",
+     "say": "To normalize, divide a vector by its length. Three, four has length five, so it becomes zero point six, zero point eight."},
+    {"text": "On vectors of length 1, the dot product equals cosine similarity, and it is cheaper.",
+     "say": "On vectors of length one, the dot product equals cosine similarity, and it is cheaper."},
+    {"text": "Now cut the vector short to save space. The cut piece is shorter than 1."},
+    {"text": "So normalize it again, and the scores are comparable again."}
+   ],
+   "rule": ["next", "Rule", "After you cut a vector short, normalize it again."]
+  },
+  {
+   "beats": [
+    {"text": "Start with where your data can go. Private data stays local, or goes only to an approved provider."},
+    {"text": "Use the MTEB leaderboard to pick two or three candidates. It gives a hint, and no final answer.",
+     "say": "Use the public leaderboard to pick two or three candidates. It gives a hint, and no final answer."},
+    {"text": "Test them on 20 to 50 of your own questions. Count how often the right chunk is in the top 5.",
+     "say": "Test them on twenty to fifty of your own questions. Count how often the right chunk is in the top five."},
+    {"text": "Then pin the choice. Ingest and query read the model name and the prefixes from one place."}
+   ],
+   "rule": ["next", "Rule", "Ingest and query read the model name from one place."]
+  }
+ ]
+}
