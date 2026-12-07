@@ -8,6 +8,9 @@ Speech-to-text (faster-whisper small.en, from the local cache) gives each word a
 and each cut goes in the middle of the longest quiet stretch between two sentences, so no word loses its last sound.
 A take that drops or repeats words is bad: its WAV and .txt are deleted so the next tts run voices it again, and the
 script exits with code 3. A take whose cut is up to date (same text, same WAV) is skipped.
+Every check is also scored on the words that are not numbers, and the kinder score counts: the script says "fifteen
+fifty" where Whisper writes "1,550" (one thousand five hundred fifty), so a take full of numbers can look wrong when
+it is right. A repeat or a dropped sentence still shows in the other words.
 
 Set the venv up once, offline, from the uv cache:
   uv venv --offline --python 3.13 ~/.cache/afz-redo/asr-venv
@@ -21,6 +24,8 @@ QUIET_DB = -45
 
 ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+NUMW = set(ONES) | set(TENS[2:]) | {"hundred", "thousand", "million", "billion", "trillion", "point", "oh", "and"}
+MIN_TEXT = 8   # score without the numbers only when a take has at least this many other words
 ORD = {"one": "first", "two": "second", "three": "third", "five": "fifth", "eight": "eighth", "nine": "ninth", "twelve": "twelfth"}
 
 
@@ -104,14 +109,27 @@ def align(model, take, wav):
     got, gw = [], []
     for k, w in enumerate(words):
         for t in tokens(w.word): got.append(t); gw.append(k)
-    sm = difflib.SequenceMatcher(None, want, got, autojunk=False)
-    hit = [0] * len(segs); first, last = {}, {}
-    for i0, j0, n in sm.get_matching_blocks():
-        for d in range(n):
-            si, w = owner[i0 + d], words[gw[j0 + d]]
-            hit[si] += 1; first.setdefault(si, w.start); last[si] = max(last.get(si, 0), w.end)
-    per = [hit[i] / max(1, owner.count(i)) for i in range(len(segs))]
-    ratio = sm.ratio(); extra = len(got) / max(1, len(want))
+    def score(keep):
+        """Match the kept script words to the kept heard words: (ratio, heard/script words, hits and size per sentence,
+        first and last heard time per sentence)."""
+        wi = [i for i, t in enumerate(want) if keep(t)]; gi = [j for j, t in enumerate(got) if keep(t)]
+        sm = difflib.SequenceMatcher(None, [want[i] for i in wi], [got[j] for j in gi], autojunk=False)
+        hit, size, first, last = [0] * len(segs), [0] * len(segs), {}, {}
+        for i in wi: size[owner[i]] += 1
+        for i0, j0, n in sm.get_matching_blocks():
+            for d in range(n):
+                si, w = owner[wi[i0 + d]], words[gw[gi[j0 + d]]]
+                hit[si] += 1; first.setdefault(si, w.start); last[si] = max(last.get(si, 0), w.end)
+        return sm.ratio(), len(gi) / max(1, len(wi)), hit, size, first, last
+    ratio_all, extra, hit, size, first, last = score(lambda t: True)
+    per = [hit[i] / max(1, size[i]) for i in range(len(segs))]
+    ratio = ratio_all
+    if sum(t not in NUMW for t in want) >= MIN_TEXT:      # the same checks on the words that are not numbers
+        r2, x2, hit2, size2, first2, last2 = score(lambda t: t not in NUMW)
+        ratio, extra = max(ratio, r2), min(extra, x2)
+        per = [max(p, hit2[i] / size2[i]) if size2[i] else p for i, p in enumerate(per)]
+        for si in first2:                                   # times for a sentence only the second pass heard
+            if si not in first: first[si], last[si] = first2[si], last2[si]
     bad = []
     if ratio < .85: bad.append(f"match {ratio:.2f}")
     if extra > 1.2: bad.append(f"{extra:.2f}x the words (a repeat?)")
@@ -133,7 +151,7 @@ def align(model, take, wav):
         if run == 0 and db[f] > -35: bad.append(f"no pause after sentence {i} (quietest {db[f]:.0f} dB)")
         cuts.append(f * HOP)
     if any(b <= a_ for a_, b in zip([0] + cuts, cuts)): bad.append("cuts out of order")
-    return a, cuts, {"match": round(ratio, 3), "heard": [round(p, 2) for p in per], "bad": bad}
+    return a, cuts, {"match": round(ratio, 3), "match_all": round(ratio_all, 3), "heard": [round(p, 2) for p in per], "bad": bad}
 
 
 def main():
