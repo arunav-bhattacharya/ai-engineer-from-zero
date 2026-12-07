@@ -42,6 +42,10 @@
   {
    "term": "JSON Schema",
    "plain": "A standard JSON format that says which fields an object needs, and the type of each field."
+  },
+  {
+   "term": "MCP (Model Context Protocol)",
+   "plain": "An open standard for how AI apps find and call outside tools. You write one server, and any app that speaks MCP can use its tools."
   }
  ],
  "sections": [
@@ -116,7 +120,7 @@
   },
   {
    "h": "A guard in front of every action",
-   "body": "Next sprint, product asks for one more tool: `refund_payment`. Now the bot can move money. A customer writes, \"Refund $5,000 on P-1002.\" Payment P-1002 belongs to another customer.\n\nYour first reflex is perhaps a line in the system prompt: \"Never refund a payment that the user does not own.\" That line is only a request to the model. Text from a user or a document can talk a model out of a prompt rule. Nobody can talk an `if` statement out of anything.\n\nReading data is low risk. Changing data needs the care that you give any API that moves money:\n\n- Give each tool the least power it needs. A status tool cannot cancel anything.\n- Check permissions in your code, before the tool runs.\n- Ask a person to approve risky actions before they run.\n- Make action tools idempotent, so a second identical call has no extra effect. An agent can call the same tool twice.\n- Log every tool call with its input and its result.\n- Check every input that the model sends. The model can invent an ID that looks real.\n\n**Check permissions in code, never in the prompt.**\n\nDesign tools so that they are hard to misuse. [Anthropic's coding agent](https://www.anthropic.com/engineering/building-effective-agents) made mistakes with relative file paths. A rule that requires absolute paths fixed them. The team says that it spent more time on the tools than on the prompt.\n\nNotice that this list is your normal backend checklist. Tool design is API design for a caller that is fast and sometimes wrong.\n\nWe started with a bot that said \"probably fine\" about a failed payment. Now it asks your code for the fact, it loops only when it must, and a check in code guards the refund. In your own code, find every function that a model can trigger, and find where its permission check lives. Next, in w01d6, we measure how often the bot gives the right answer.",
+   "body": "Next sprint, product asks for one more tool: `refund_payment`. Now the bot can move money. A customer writes, \"Refund $5,000 on P-1002.\" Payment P-1002 belongs to another customer.\n\nYour first reflex is perhaps a line in the system prompt: \"Never refund a payment that the user does not own.\" That line is only a request to the model. Text from a user or a document can talk a model out of a prompt rule. Nobody can talk an `if` statement out of anything.\n\nReading data is low risk. Changing data needs the care that you give any API that moves money:\n\n- Give each tool the least power it needs. A status tool cannot cancel anything.\n- Check permissions in your code, before the tool runs.\n- Ask a person to approve risky actions before they run.\n- Make action tools idempotent, so a second identical call has no extra effect. An agent can call the same tool twice.\n- Log every tool call with its input and its result.\n- Check every input that the model sends. The model can invent an ID that looks real.\n\n**Check permissions in code, never in the prompt.**\n\nDesign tools so that they are hard to misuse. [Anthropic's coding agent](https://www.anthropic.com/engineering/building-effective-agents) made mistakes with relative file paths. A rule that requires absolute paths fixed them. The team says that it spent more time on the tools than on the prompt.\n\nNotice that this list is your normal backend checklist. Tool design is API design for a caller that is fast and sometimes wrong. Next, we share these tools with other apps.",
    "refs": [
     {
      "title": "The lethal trifecta for AI agents",
@@ -145,6 +149,32 @@
      "src": "def get_payment_status(payment_id):\n    if not re.fullmatch(r\"P-\\d{4}\", payment_id):  # check every input the model sends\n        return \"invalid id\"\n    return FAKE_PAYMENTS.get(payment_id, \"not found\")\n",
      "run": "uv run python w01/agent_toy.py"
     }
+   }
+  },
+  {
+   "h": "MCP: one plug for many tools",
+   "body": "A month later, the support team wants your payment tools inside its own chat app. A teammate wants them in an IDE assistant too. Each app has its own way to describe and call a tool, so each pair needs its own glue code. Three apps and three tools give nine pieces of glue, and every new app or tool adds more.\n\nMCP (Model Context Protocol) is an open standard for that plug. You write one MCP server that offers your tools. Any app that speaks MCP can then find the tools and call them. The nine pieces of glue become one server. [The official intro](https://modelcontextprotocol.io/docs/getting-started/intro) calls MCP a USB-C port for AI applications.\n\nMCP has three roles:\n\n- The host is the AI app that the user works in, such as a chat app or an IDE. It owns the model and the chat.\n- A client is a connector inside the host. The host makes one client for each server.\n- A server offers tools, data or saved prompts. It runs on your laptop or as a remote service.\n\nThe loop from this lesson stays the same. The host asks the server for its tool list, and it gives each name, description and schema to the model. The model asks for a tool call, the server runs the function, and the result goes back into the context. The model never talks to the server directly.\n\nTwo facts keep the picture honest. MCP wraps the API that you already have, so your business API stays where it is. And MCP only moves messages. [The spec](https://modelcontextprotocol.io/specification/2026-07-28) says that it cannot enforce security at the protocol level. So the guard from the last section still lives in your code.\n\nA tool answers in a second or two. Sometimes the other side is a whole agent, owned by another team, and its work takes minutes. A2A (the Agent2Agent protocol) is the open standard for that case: one agent sends work to another agent and follows it to the end. Week 9 builds an MCP server in w09d1 and w09d2, and connects two agents with A2A in w09d11.\n\nWe started with a bot that said \"probably fine\" about a failed payment. Now it asks your code for the fact, and it loops only when it must. A check in code guards the refund, and one server shares the tools. In your own code, find every function that a model can trigger, and find where its permission check lives. Next, in w01d6, we measure how often the bot gives the right answer.",
+   "refs": [
+    {
+     "title": "What is the Model Context Protocol?",
+     "url": "https://modelcontextprotocol.io/docs/getting-started/intro",
+     "kind": "read"
+    },
+    {
+     "title": "A2A and MCP",
+     "url": "https://a2a-protocol.org/latest/topics/a2a-and-mcp/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Name the three roles",
+    "minutes": 3,
+    "steps": [
+     "Pick an AI app that you use, such as a chat app or an IDE assistant.",
+     "Write down the host, the client and the server for one tool from `w01/agent_toy.py`.",
+     "For that tool, write down where the permission check lives."
+    ],
+    "expect": "The host is the app, the client is its connector, and the server wraps `get_payment_status`. The permission check stays in your own code on the server side, because MCP only moves the messages."
    }
   }
  ],
@@ -226,7 +256,8 @@
   "An agent runs tools in a loop until it gives a final answer.",
   "Cap every loop with a step limit and a cost budget. Each turn sends the whole history again.",
   "If you can draw the flowchart first, write a workflow. Only 16% of enterprise deployments in late 2025 were true agents.",
-  "Tools that change data need least privilege, permission checks in code and a human sign-off."
+  "Tools that change data need least privilege, permission checks in code and a human sign-off.",
+  "MCP is one plug: write a server once, and any MCP host can call its tools. It moves messages, so the permission checks stay in your code."
  ],
  "check": [
   {
@@ -283,6 +314,10 @@
   {
    "title": "2025: The state of generative AI in the enterprise, Menlo Ventures",
    "url": "https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/"
+  },
+  {
+   "title": "What is the Model Context Protocol? (MCP docs)",
+   "url": "https://modelcontextprotocol.io/docs/getting-started/intro"
   }
  ],
  "before": [
