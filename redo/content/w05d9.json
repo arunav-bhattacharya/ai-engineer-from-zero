@@ -1,0 +1,380 @@
+{
+ "id": "w05d9",
+ "title": "Inside a vector database",
+ "minutes": 40,
+ "goal": "By the end, you can follow a vector from insert to delete inside a vector database. You can also size a store for a workload, and choose a layout.",
+ "guess": {
+  "q": "You delete 30% of the points in a vector collection. What happens right away?",
+  "options": [
+   "The vectors leave RAM at once, and the index gets smaller",
+   "The points get a deleted mark, and a background job removes them later",
+   "The database rebuilds the whole index before the delete returns",
+   "The delete waits until all queries stop"
+  ],
+  "answer": 1,
+  "why": "Qdrant marks a deleted point and keeps it for a while, so that queries do not wait for slow disk work. Later, a background job rebuilds the segment without the deleted points."
+ },
+ "terms": [
+  {
+   "term": "Write-ahead log (WAL)",
+   "plain": "An ordered file of changes. The database writes each change here before it changes anything else."
+  },
+  {
+   "term": "Segment",
+   "plain": "A self-contained part of a collection, with its own vectors, payload and indexes."
+  },
+  {
+   "term": "Compaction",
+   "plain": "A background job that rebuilds segments with live rows only, and merges small segments."
+  },
+  {
+   "term": "Shard",
+   "plain": "One part of a collection on one node. A replica is a copy of a shard on another node."
+  },
+  {
+   "term": "On-disk graph index",
+   "plain": "A graph index whose links and full vectors stay on an SSD, while small codes stay in RAM."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A delete that frees nothing",
+   "body": "Picture a Friday cleanup. Your team deletes the oldest 30% of the help-center chunks to free memory. On Monday, the memory graph looks the same as before. It is easy to blame the dashboard, because in your head a delete removes a row. In w05d4, pgvector did this work out of sight.\n\nIn this lesson, we open the box, and we follow one vector from insert to delete. We use one toy collection of 10,000 points, and we watch it at each step.\n\nEvery write starts in the write-ahead log (WAL). [The storage docs of Qdrant](https://qdrant.tech/documentation/concepts/storage/) say that the WAL orders all operations, and gives each one a sequence number. After a change is in the WAL, a power loss does not lose it. [Postgres](https://www.postgresql.org/docs/current/wal-intro.html) uses the same idea for every table that you own.\n\nNext, the change goes into a segment. A segment is a small, self-contained part of a collection, with its own vectors, payload, indexes and ID map. Qdrant puts new points in an appendable segment with no vector index. A full scan of a small segment is fast, so an index is not worth its build cost yet.\n\nWhen the segment grows past the indexing threshold, Qdrant builds an HNSW index for it. A new appendable segment then takes the new points. [Milvus](https://milvus.io/docs/architecture_overview.md) uses the names growing and sealed for the same two states.\n\nInsert our 10,000 points. The WAL has 10,000 entries, and the store has 10 segments of 1,000 rows. A search must cover every segment. Each segment returns its best matches, and the database merges them into one top k. So many small segments make each query slower. Next, we run the Friday delete on our toy collection.",
+   "refs": [
+    {
+     "title": "Storage, Qdrant docs",
+     "url": "https://qdrant.tech/documentation/concepts/storage/",
+     "kind": "docs"
+    },
+    {
+     "title": "Milvus architecture overview",
+     "url": "https://milvus.io/docs/architecture_overview.md",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Watch segments fill",
+    "minutes": 3,
+    "steps": [
+     "Create `w05/segment_sim.py` from the Code section.",
+     "Run `uv run python w05/segment_sim.py`, and read step 1.",
+     "Count the segments that one query must search."
+    ],
+    "expect": "After 10,000 inserts, the WAL has 10,000 entries, and the store has 10 segments of 1,000 rows. A query searches all 10. The script keeps only the records of each change, so it needs no model and no vectors."
+   }
+  },
+  {
+   "h": "Deletes that only leave a mark",
+   "body": "Delete 30% of our points, and update another 10%. Before you read on, predict how many rows the store holds. I expected about 7,000. The store holds 11,000, more than before the delete.\n\nHere is why. A delete does not remove a vector at once. [The optimizer docs of Qdrant](https://qdrant.tech/documentation/ops-optimization/optimizer/) say that it marks the point as deleted, so that queries do not wait for slow disk work. The mark is a tombstone. The dead row stays in memory, and every search must step over it.\n\nAn update works the same way. The database writes the new version as a new row, and the old row becomes a tombstone. A sealed segment never changes a row in place. So our 1,000 updates add 1,000 rows, and 4,000 rows are now dead, 36% of the store. [Postgres](https://www.postgresql.org/docs/current/routine-vacuuming.html) does the same: an `UPDATE` or `DELETE` leaves the old row version until `VACUUM` removes it.\n\nTombstones build up, so a background job cleans them. This job is compaction. It rebuilds a segment with live rows only, and it builds a new index for that segment. In Qdrant, two optimizers do this work:\n\n- The vacuum optimizer rebuilds a segment when more than 20% of its points have a deleted mark (`deleted_threshold` 0.2). The segment must also hold at least 1,000 vectors.\n- The merge optimizer joins the smallest segments, so the segment count stays near its target.\n\nRun compaction on the toy collection. It rebuilds 10 segments, and it leaves 7,000 live rows in 7 segments. That solves the Friday puzzle.\n\n**A delete frees memory only after compaction. Plan for it.** Compaction has a cost. It uses CPU and disk while it runs, and the new segment exists next to the old one until the swap. Watch query latency and memory during a large delete. Next, we look at the graph inside each segment, and why it wants RAM.",
+   "refs": [
+    {
+     "title": "Optimizer, Qdrant docs",
+     "url": "https://qdrant.tech/documentation/ops-optimization/optimizer/",
+     "kind": "docs"
+    },
+    {
+     "title": "Routine vacuuming, PostgreSQL docs",
+     "url": "https://www.postgresql.org/docs/current/routine-vacuuming.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Delete a little, then a lot",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w05/segment_sim.py --delete 0.05 --update 0`.",
+     "Read the dead rows after step 3.",
+     "Run `uv run python w05/segment_sim.py` with the default 30% delete and 10% update."
+    ],
+    "expect": "With 5% deleted, no segment passes the 20% threshold. Compaction rebuilds nothing, and 500 dead rows stay. With the defaults, 36% of the stored rows are dead. Compaction rebuilds 10 segments, and it leaves 7 segments of live rows."
+   }
+  },
+  {
+   "h": "When the graph does not fit in RAM",
+   "body": "HNSW is fast because each hop reads a neighbor list and a vector from RAM. A search makes many hops, and each hop goes to a random place. On an SSD, each random read is much slower. So a plain HNSW graph on disk is slow, like a treasure hunt where each clue sits in a different town.\n\nYou saw one answer in w05d8: small codes in RAM, and full vectors on disk for the rescore. The graph links still stay in RAM. At a billion vectors, the links alone need about 256 GB. That is where w05d8 stopped.\n\n[The DiskANN paper](https://proceedings.neurips.cc/paper/2019/hash/09853c7fb1d3f8ee67a61b6bf4a7f8e6-Abstract.html) moves the graph to the SSD too. It keeps only PQ codes in RAM. The codes guide the search, and they choose which nodes to read from disk. Each node stores its neighbor list and its full vector in the same 4 KB disk sector. So one read gives the next hops and an exact distance, and the rescore needs no extra reads.\n\nIn database terms, it is a good row layout: all that one step needs sits in one page. The paper reports a strong result for 1 billion vectors on one workstation with 64 GB of RAM and an SSD. On 16 cores, it served more than 5,000 queries per second, with a mean latency under 3 ms and 95% 1-recall@1.\n\nThere is also a middle way. Qdrant can keep vectors in memory-mapped files. The OS then keeps the hot pages in RAM, and it reads the rest from disk on demand. One node still has a limit, though. Next, we split the collection across nodes.",
+   "refs": [
+    {
+     "title": "DiskANN: Fast Accurate Billion-point Nearest Neighbor Search on a Single Node (NeurIPS 2019)",
+     "url": "https://proceedings.neurips.cc/paper/2019/hash/09853c7fb1d3f8ee67a61b6bf4a7f8e6-Abstract.html",
+     "kind": "read"
+    },
+    {
+     "title": "Storage, Qdrant docs",
+     "url": "https://qdrant.tech/documentation/concepts/storage/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Size four layouts",
+    "minutes": 3,
+    "steps": [
+     "Create `w05/store_sizer.py` from the Code section.",
+     "Run `uv run python w05/store_sizer.py` for 100 million vectors.",
+     "Compare the RAM column with the disk column."
+    ],
+    "expect": "float32 HNSW needs 332.8 GB of RAM. int8 needs 102.4 GB, and binary 35.2 GB, with 307.2 GB of float32 on disk. The on-disk graph needs only 9.6 GB of RAM, and 332.8 GB of SSD."
+   }
+  },
+  {
+   "h": "More nodes, and harder filters",
+   "body": "At some size, one node is not enough. Large stores then split a collection into shards, and each shard holds part of the points. A replica is a copy of a shard on another node. Shards spread the data and the writes. Replicas add read capacity, and they keep a shard alive if one node fails.\n\nA query goes to every shard, and each shard searches its own segments. The database then merges all the results. This is the segment merge from the first section, one level up. So more shards add total work to each query, and the slowest shard sets the latency.\n\nFilters get harder at scale. In w05d4, you saw that pgvector filters after the scan. A filter that matches 10% of rows returns about 4 rows from the default `ef_search` of 40. Iterative index scans, from [pgvector](https://github.com/pgvector/pgvector) 0.8.0, scan more of the index until enough rows match.\n\n[The indexing docs of Qdrant](https://qdrant.tech/documentation/concepts/indexing/) take another path. A strict filter cuts an HNSW graph into pieces, so Qdrant adds extra edges for each indexed payload value. You must create the payload index before you load data.\n\nTenants are a special filter. pgvector warns that one shared index lets the vectors of one tenant change recall for other tenants. It suggests list partitions or separate tables for isolation. [The multitenancy guide of Qdrant](https://qdrant.tech/documentation/guides/multiple-partitions/) keeps tenants in one collection with a tenant index. We now have all the parts. Next, we use them to pick a store.",
+   "refs": [
+    {
+     "title": "pgvector README: filtering and iterative scans",
+     "url": "https://github.com/pgvector/pgvector",
+     "kind": "docs"
+    },
+    {
+     "title": "Indexing, Qdrant docs",
+     "url": "https://qdrant.tech/documentation/concepts/indexing/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Spread the RAM over nodes",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w05/store_sizer.py --shards 4 --copies 2`.",
+     "Read the RAM per node for int8.",
+     "Find the smallest shard count that puts int8 under 32 GB per node."
+    ],
+    "expect": "With 4 shards and 2 copies, int8 needs 51.2 GB per node. Each node holds 2 shard copies of 25.6 GB. With 8 shards and 2 copies, it needs 25.6 GB per node."
+   }
+  },
+  {
+   "h": "Start from the workload, then pick a store",
+   "body": "**Size the store from the workload, never from a product name.** A workload answers the design question. I prefer to ask five questions before I name any product:\n\n1. How many vectors, and how many bytes each? This gives the RAM.\n2. How often do rows change or go away? This sets the compaction load.\n3. What do the filters look like? Count the tenants, and note any strict filters.\n4. What latency do you need at p95?\n5. Which database does your team run today?\n\nThen match the answer to a layout:\n\n- Up to about 10 million vectors, in a Postgres or Oracle shop: keep the vectors next to the rows, as in w05d4. One store means one backup and one access model.\n- Tens to hundreds of millions, read-heavy, with a tight p95: use a dedicated engine with shards. Keep int8 or binary codes in RAM, and rescore from disk.\n- Very large, with a tight RAM budget: use an on-disk graph. Accept a few SSD reads per query.\n- Many tenants with heavy updates: isolate tenants with partitions or a tenant index. Watch the dead share of each segment.\n\nEvery choice has a sync cost. If the vectors live outside your main database, each insert, update and delete must reach both stores. The Kotlin note shows one safe pattern.\n\nBack to the Friday delete. You now know where the memory went, and when it comes back. Look at your own store: what share of its rows is dead today, and when did compaction last run? That ends the RAG basics. In Week 6, we make the bot answer better, and we start with hybrid search.",
+   "refs": [
+    {
+     "title": "Multitenancy, Qdrant docs",
+     "url": "https://qdrant.tech/documentation/guides/multiple-partitions/",
+     "kind": "docs"
+    },
+    {
+     "title": "pgvector README",
+     "url": "https://github.com/pgvector/pgvector",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Size the help center",
+    "minutes": 2,
+    "steps": [
+     "Run `uv run python w05/store_sizer.py --rows 2000000`.",
+     "Decide if 2 million chunks fit on one Postgres server with 16 GB of RAM."
+    ],
+    "expect": "float32 HNSW needs 6.7 GB, and int8 needs 2.0 GB. Both fit on one Postgres server. A dedicated store adds a second system for no gain at this size."
+   }
+  }
+ ],
+ "analogy": "Think of a library. A new book goes into the logbook at the front desk first, and then onto an open cart. When the cart is full, the staff shelve it as a new section with its own catalog. A lost book gets a slip, and it stays on the shelf until a cleanup on the weekend. In database terms, the logbook is the WAL, and the cart is the appendable segment. A full section is a sealed segment, and the slip is a tombstone. The picture breaks at one point. A reader checks one section, but a query must search every cart and every section.",
+ "diagram": "<svg viewBox=\"0 0 520 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A write goes to the WAL, then to the appendable segment. Full segments are sealed and indexed. Compaction rebuilds segments with many dead rows. A search covers every segment and merges the results.\"><rect class=\"bx\" x=\"12\" y=\"24\" width=\"96\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"60\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">Write</text><text class=\"ts\" x=\"60\" y=\"59\" font-size=\"11\" text-anchor=\"middle\">insert, delete</text><rect class=\"bxo\" x=\"136\" y=\"24\" width=\"110\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"191\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">WAL</text><text class=\"tk\" x=\"191\" y=\"59\" font-size=\"11\" text-anchor=\"middle\">ordered log</text><rect class=\"bxt\" x=\"274\" y=\"24\" width=\"234\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"391\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">Appendable segment</text><text class=\"tk\" x=\"391\" y=\"59\" font-size=\"11\" text-anchor=\"middle\">new points, no index</text><line class=\"ln\" x1=\"110\" y1=\"46\" x2=\"132\" y2=\"46\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"248\" y1=\"46\" x2=\"270\" y2=\"46\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"391\" y1=\"70\" x2=\"391\" y2=\"116\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"400\" y=\"97\" font-size=\"11\">seal, build HNSW</text><rect class=\"bxg\" x=\"274\" y=\"120\" width=\"72\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"310\" y=\"139\" font-size=\"13\" text-anchor=\"middle\">Sealed</text><text class=\"tk\" x=\"310\" y=\"155\" font-size=\"11\" text-anchor=\"middle\">HNSW</text><rect class=\"bxg\" x=\"355\" y=\"120\" width=\"72\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"391\" y=\"139\" font-size=\"13\" text-anchor=\"middle\">Sealed</text><text class=\"tk\" x=\"391\" y=\"155\" font-size=\"11\" text-anchor=\"middle\">HNSW</text><rect class=\"bxg\" x=\"436\" y=\"120\" width=\"72\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"472\" y=\"139\" font-size=\"13\" text-anchor=\"middle\">Sealed</text><text class=\"tk\" x=\"472\" y=\"155\" font-size=\"11\" text-anchor=\"middle\">HNSW</text><line class=\"lnd\" x1=\"391\" y1=\"166\" x2=\"391\" y2=\"204\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"400\" y=\"190\" font-size=\"11\">dead rows over 20%</text><rect class=\"bxp\" x=\"274\" y=\"208\" width=\"234\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"391\" y=\"227\" font-size=\"13\" text-anchor=\"middle\">Compaction</text><text class=\"tk\" x=\"391\" y=\"243\" font-size=\"11\" text-anchor=\"middle\">rebuild with live rows only</text><rect class=\"bx\" x=\"12\" y=\"120\" width=\"96\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"60\" y=\"139\" font-size=\"13\" text-anchor=\"middle\">Query</text><text class=\"ts\" x=\"60\" y=\"155\" font-size=\"11\" text-anchor=\"middle\">one vector</text><rect class=\"bx\" x=\"136\" y=\"120\" width=\"110\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"191\" y=\"139\" font-size=\"13\" text-anchor=\"middle\">Search all</text><text class=\"ts\" x=\"191\" y=\"155\" font-size=\"11\" text-anchor=\"middle\">merge top k</text><line class=\"ln\" x1=\"110\" y1=\"142\" x2=\"132\" y2=\"142\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"248\" y1=\"142\" x2=\"270\" y2=\"142\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"240\" y1=\"118\" x2=\"280\" y2=\"72\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"284\" font-size=\"11\" text-anchor=\"middle\">Every write goes to the WAL first. A search covers every segment.</text></svg>",
+ "diagram_caption": "The life of a vector: the WAL, an appendable segment, a sealed segment, and compaction. A search covers every segment.",
+ "worked": {
+  "title": "Fit 100 million vectors on nodes with 128 GB of RAM",
+  "steps": [
+   {
+    "say": "Start with the bytes per vector: 768 numbers, and HNSW links at M = 32.",
+    "code": "rows, links, full = 100_000_000, 32 * 2 * 4, 4 * 768\nfor name, ram in [(\"float32\", full + links), (\"int8\", 768 + links), (\"binary\", 96 + links), (\"PQ, on disk\", 96)]:\n    print(f\"{name:12} {ram:5} bytes  {ram * rows / 1e9:6.1f} GB RAM\")\n# float32       3328 bytes   332.8 GB RAM\n# int8          1024 bytes   102.4 GB RAM\n# binary         352 bytes    35.2 GB RAM\n# PQ, on disk     96 bytes     9.6 GB RAM\n",
+    "lang": "python"
+   },
+   {
+    "say": "float32 needs 332.8 GB, so it needs at least 3 nodes before replicas. Drop it."
+   },
+   {
+    "say": "int8 needs 102.4 GB. It fits in 128 GB on paper, but compaction builds a new segment next to the old one. The OS and the queries also need memory. One node is too tight, so split int8 over 2 shards."
+   },
+   {
+    "say": "Binary codes need 35.2 GB, and the float32 copy takes 307.2 GB of SSD. At an oversample of 3, each query reads 30 full vectors from disk for the rescore."
+   },
+   {
+    "say": "The on-disk graph needs only 9.6 GB of RAM. Each hop reads the SSD, so measure the p95 latency before you choose it."
+   },
+   {
+    "say": "Choose binary plus a rescore, with 2 replicas for reads and failover. Write down the RAM per node, the recall@10 from w05d8, and the p95 from a load test."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w05/segment_sim.py",
+   "src": "# w05/segment_sim.py\n\"\"\"A toy vector store: a write-ahead log, segments, tombstones and compaction. No vectors, only the bookkeeping.\nRun: uv run python w05/segment_sim.py\n     uv run python w05/segment_sim.py --delete 0.5 --threshold 0.1\n\"\"\"\nimport random\nimport sys\n\n\ndef arg(name, default):\n    \"\"\"Read --name value from the command line, or use the default.\"\"\"\n    return type(default)(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default\n\n\nROWS = 10_000          # points to insert\nSEG_SIZE = 1_000       # a growing segment is sealed at this many rows\nDELETE = arg(\"--delete\", 0.3)        # share of points to delete\nUPDATE = arg(\"--update\", 0.1)        # share of points to update (old row becomes a tombstone)\nTHRESHOLD = arg(\"--threshold\", 0.2)  # rebuild a sealed segment when this share of its rows is dead\nFLUSH_EVERY = 2_500    # write segments to disk after this many WAL entries\nrandom.seed(7)\n\n\nclass Segment:\n    def __init__(self):\n        self.rows, self.dead, self.sealed = [], set(), False\n\n    def live(self):\n        return len(self.rows) - len(self.dead)\n\n\nclass Store:\n    def __init__(self):\n        self.wal = []                  # every change goes here first\n        self.flushed = 0               # WAL position of the last flush to disk\n        self.segments = [Segment()]\n        self.where = {}                # point id -> (segment, row number)\n\n    def _append(self, pid):\n        seg = self.segments[-1]\n        if len(seg.rows) >= SEG_SIZE:\n            seg.sealed = True\n            seg = Segment()\n            self.segments.append(seg)\n        seg.rows.append(pid)\n        self.where[pid] = (seg, len(seg.rows) - 1)\n\n    def _log(self, op, pid):\n        self.wal.append((op, pid))\n        if len(self.wal) - self.flushed >= FLUSH_EVERY:\n            self.flushed = len(self.wal)\n\n    def upsert(self, pid):\n        self._log(\"upsert\", pid)\n        if pid in self.where:          # an update never edits a sealed row in place\n            seg, row = self.where[pid]\n            seg.dead.add(row)\n        self._append(pid)\n\n    def delete(self, pid):\n        self._log(\"delete\", pid)\n        seg, row = self.where.pop(pid)\n        seg.dead.add(row)              # a tombstone: the row stays until compaction\n\n    def compact(self):\n        \"\"\"Rebuild each sealed segment with too many dead rows. Keep only live rows.\"\"\"\n        keep, survivors, rebuilt = [], [], 0\n        for seg in self.segments:\n            if seg.sealed and len(seg.dead) / len(seg.rows) > THRESHOLD:\n                survivors += [pid for i, pid in enumerate(seg.rows) if i not in seg.dead]\n                rebuilt += 1\n            else:\n                keep.append(seg)\n        self.segments = keep\n        for start in range(0, len(survivors), SEG_SIZE):   # pack the survivors into full segments\n            seg = Segment()\n            seg.sealed = True\n            for pid in survivors[start:start + SEG_SIZE]:\n                seg.rows.append(pid)\n                self.where[pid] = (seg, len(seg.rows) - 1)\n            self.segments.append(seg)\n        return rebuilt\n\n    def report(self, label):\n        stored = sum(len(s.rows) for s in self.segments)\n        live = sum(s.live() for s in self.segments)\n        dead = stored - live\n        print(f\"{label}\")\n        print(f\"  WAL entries {len(self.wal):6,} | segments {len(self.segments):3} \"\n              f\"| rows stored {stored:6,} | live {live:6,} | dead {dead:6,} ({dead / stored:.0%})\")\n        print(f\"  A query searches {len(self.segments)} segment indexes and skips {dead:,} dead rows.\\n\")\n\n\nstore = Store()\nfor pid in range(ROWS):\n    store.upsert(pid)\nstore.report(f\"1. Insert {ROWS:,} points\")\n\nids = list(range(ROWS))\nrandom.shuffle(ids)\nn_del, n_upd = int(ROWS * DELETE), int(ROWS * UPDATE)\nfor pid in ids[:n_del]:\n    store.delete(pid)\nfor pid in ids[n_del:n_del + n_upd]:\n    store.upsert(pid)\nstore.report(f\"2. Delete {DELETE:.0%} and update {UPDATE:.0%}\")\n\nrebuilt = store.compact()\nstore.report(f\"3. Compact: rebuild sealed segments over {THRESHOLD:.0%} dead ({rebuilt} rebuilt)\")\n\nlost = len(store.wal) - store.flushed\nprint(f\"4. Crash now. Segments on disk match WAL entry {store.flushed:,}.\")\nprint(f\"  Recovery replays the last {lost:,} WAL entries. Nothing is lost.\")\n",
+   "run": "uv run python w05/segment_sim.py"
+  },
+  {
+   "lang": "python",
+   "title": "w05/store_sizer.py",
+   "src": "# w05/store_sizer.py\n\"\"\"RAM and disk for one workload in four index layouts. Same byte counts as vector_sizes.py.\nRun: uv run python w05/store_sizer.py                              (100 million vectors of 768 numbers)\n     uv run python w05/store_sizer.py --rows 2000000                 (workload A)\n     uv run python w05/store_sizer.py --rows 20000 --tenants 5000    (workload C)\n     uv run python w05/store_sizer.py --shards 4 --copies 2          (RAM per node)\n\"\"\"\nimport sys\n\n\ndef arg(name, default):\n    \"\"\"Read --name value from the command line, or use the default.\"\"\"\n    return type(default)(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default\n\n\nROWS = arg(\"--rows\", 100_000_000) * arg(\"--tenants\", 1)\nDIMS = arg(\"--dims\", 768)\nSHARDS, COPIES = arg(\"--shards\", 1), arg(\"--copies\", 1)\nLINKS = 32 * 2 * 4        # HNSW with M=32: 256 bytes of links per vector (Faiss guide formula)\nDISK_LINKS = 64 * 4       # an on-disk graph with 64 neighbors per node, 4 bytes each\nFULL = 4 * DIMS           # float32 copy for the rescore\n\nLAYOUTS = [   # name, RAM bytes per vector, disk bytes per vector, where the rescore reads\n    (\"HNSW, float32 in RAM\", FULL + LINKS, FULL, \"no rescore\"),\n    (\"HNSW, int8 in RAM\", DIMS + LINKS, FULL, \"float32 from disk\"),\n    (\"HNSW, binary in RAM\", DIMS // 8 + LINKS, FULL, \"float32 from disk\"),\n    (\"On-disk graph, PQ in RAM\", 96, FULL + DISK_LINKS, \"float32 read with each hop\"),\n]\n\nprint(f\"{ROWS:,} vectors of {DIMS} numbers. {SHARDS} shard(s), {COPIES} copy(ies) of each.\\n\")\nprint(f\"{'layout':26} {'RAM GB':>8} {'disk GB':>8} {'RAM per node':>13}   rescore\")\nfor name, ram, disk, rescore in LAYOUTS:\n    total = ram * ROWS / 1e9\n    print(f\"{name:26} {total:8,.1f} {disk * ROWS / 1e9:8,.1f} {total * COPIES / SHARDS:10,.1f} GB   {rescore}\")\nprint(\"\\nThese sums are the index alone. Leave room for the WAL, queries, payload indexes, segment rebuilds and the OS.\")\n",
+   "run": "uv run python w05/store_sizer.py"
+  }
+ ],
+ "kotlin": "LangChain4j has an `EmbeddingStore` for Qdrant and for Milvus, so the JVM code stays the same when the store changes. The client is the easy part. The sync is the hard part.\n\nPostgres stays the source of truth. In one transaction, save the document and an outbox row. A worker reads the outbox, and it sends each change to the vector store. The point ID comes from the document ID, so a retry overwrites the same point, and it never adds a copy.\n\n```kotlin\n// Qdrant needs a UUID or an integer as the point ID. Derive it from the doc ID.\nfun pointId(docId: String): String = UUID.nameUUIDFromBytes(docId.toByteArray()).toString()\n\nfun drainOutbox(store: EmbeddingStore<TextSegment>, model: EmbeddingModel) {\n    for (row in outbox.nextBatch(100)) {\n        val id = pointId(row.docId)\n        when (row.op) {\n            \"upsert\" -> {\n                val seg = TextSegment.from(row.text, Metadata.from(\"doc_id\", row.docId))\n                store.addAll(listOf(id), listOf(model.embed(seg).content()), listOf(seg))\n            }\n            \"delete\" -> store.removeAll(listOf(id))\n        }\n        outbox.markDone(row.id)   // only after the store accepts the change\n    }\n}\n```\n\nIf the worker stops between the send and `markDone`, it sends the row again. The same ID makes that safe.",
+ "mistake": "The usual mistake: a team deletes 40% of a collection to drop old documents, and it expects RAM to fall at once. RAM stays high, because the points only have a mark. Memory falls only after compaction, and the rebuild needs extra room while it runs. Leave headroom before a large delete, and watch the dead share of each segment.",
+ "tie_in": "Oracle works the same way. The redo log takes each change first, and the data files catch up later. The WAL of a vector store is its redo log, and compaction is its segment shrink.",
+ "task": {
+  "title": "Design three vector stores",
+  "steps": [
+   "Create `w05/segment_sim.py` and `w05/store_sizer.py` from the Code section.",
+   "Workload A: a help center with 2 million chunks, in a Postgres shop. Run the sizer with `--rows 2000000`.",
+   "Workload B: 100 million vectors, read-heavy, with p95 under 50 ms. Run the sizer with the defaults.",
+   "Workload C: 5,000 tenants with 20,000 vectors each, strict isolation and heavy updates.",
+   "Run the sizer for C with `--rows 20000 --tenants 5000`.",
+   "Run `uv run python w05/segment_sim.py --update 0.5 --delete 0` to see the dead share that C makes.",
+   "For each workload, choose a store, a layout, the shards and the copies.",
+   "Write the RAM per node and one risk for each workload in `w05/store_design.md`.",
+   "Commit your work: `git add -A && git commit -m \"w05d9\"`."
+  ],
+  "hints": [
+   "Workload A fits in Postgres with room to spare: 2 million float32 vectors with links need about 6.7 GB.",
+   "In workload C, the total is 100 million vectors, and each search needs only the 20,000 vectors of one tenant.",
+   "Heavy updates make dead rows. Name the setting that starts compaction, and its value."
+  ],
+  "done_when": "Your note gives a store, a layout and the RAM per node for each workload. It also names one risk for each workload, and a check that finds it."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate what happens to one vector inside a vector database, from insert to delete.",
+  "answer": "The insert goes to the write-ahead log first, so a crash does not lose it. Then it goes into an appendable segment, which the database seals and indexes when it is full. A delete only marks the point, and searches step over it. Later, compaction rebuilds the segment with live rows only, and memory falls."
+ },
+ "recap": [
+  "Every change goes to the WAL first, so a crash does not lose it.",
+  "New points go to an appendable segment. A full segment gets a seal and an HNSW index.",
+  "A delete or an update leaves a tombstone. Compaction removes tombstones later.",
+  "An on-disk graph keeps PQ codes in RAM, and the links with the full vectors on the SSD.",
+  "Shards split the data, replicas copy it, and a query searches all shards.",
+  "Size the store from the workload: rows, bytes, change rate, filters and p95."
+ ],
+ "check": [
+  {
+   "q": "You delete 5% of the points in each segment. The vacuum threshold is 20%. What happens to memory?",
+   "options": [
+    "It falls by 5% at once",
+    "It falls after the next query",
+    "It stays the same, because the points only get a mark, and no segment passes the threshold",
+    "It grows by 5%, because of the tombstones"
+   ],
+   "answer": 2,
+   "why": "A delete marks the point. Compaction starts only when the dead share of a segment passes the threshold, so the dead rows stay."
+  },
+  {
+   "q": "Why does a vector database write each change to the WAL before it changes a segment?",
+   "options": [
+    "So that a crash or a power loss does not lose a change that the database accepted",
+    "So that searches are faster",
+    "So that the index is smaller",
+    "So that a delete frees memory at once"
+   ],
+   "answer": 0,
+   "why": "The WAL is an ordered log on disk. After a crash, the database replays the WAL entries after the last flush, and nothing is lost."
+  },
+  {
+   "q": "What does an index in the style of DiskANN keep in RAM?",
+   "options": [
+    "The full float32 vectors",
+    "The full graph with its links",
+    "Nothing, because all data is on the SSD",
+    "Small PQ codes that guide the search"
+   ],
+   "answer": 3,
+   "why": "The PQ codes choose which nodes to read. The links and the full vectors stay on the SSD, in the same disk sector for each node."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Three topics come up in design interviews.\n\nThe first is when a write becomes visible. A change in the WAL is safe, and a search reads segments. The upsert API of Qdrant has a `wait` flag. With `wait=true`, the call returns after the change reaches the segments. With `wait=false`, the call returns after the WAL accepts it, and a search right after it can miss the change. A help-center ingest job can use `wait=false`. A user who saves a note and then searches for it needs `wait=true`.\n\nThe second is compute and storage in separate layers. [Milvus](https://milvus.io/docs/architecture_overview.md) is the clear example:\n\n- Streaming nodes own the WAL for each shard, and they serve growing segments.\n- Data nodes run compaction, and they build indexes.\n- Query nodes load sealed segments from object storage, such as S3.\n\nThe WAL can be Kafka, Pulsar or Woodpecker, which writes to object storage. From version 2.6.4, tiered storage lets query nodes load index data on demand. The docs warn that a query on cold data has higher latency. So test the latency with a cold cache as well as with a warm cache.\n\nThe third is filtered search inside the graph. The filterable HNSW of Qdrant adds edges for each indexed payload value, so a strict filter does not cut the graph into pieces. These edges exist only if the payload index exists before the data arrives. Qdrant 1.16 added ACORN for filters where the extra edges are not enough. pgvector takes a simpler path:\n\n- iterative scans\n- partial indexes for a few filter values\n- partitions for many values\n\nAn interview angle: \"Design vector search for 1 billion vectors.\" A strong answer goes in order:\n\n1. Do the RAM math for float32, int8, binary and an on-disk graph, as in the worked example.\n2. Pick the layout from the p95 target and the budget.\n3. Choose shards for size, and replicas for reads and failover.\n4. Describe the write path: the WAL, the segments and compaction, and how fast a write becomes visible.\n5. Name the filters and the tenants, and how the index handles them.\n6. Measure recall@10 and p95 under load, during compaction too."
+ },
+ "sources": [
+  {
+   "title": "Storage (Qdrant docs)",
+   "url": "https://qdrant.tech/documentation/concepts/storage/"
+  },
+  {
+   "title": "Optimizer (Qdrant docs)",
+   "url": "https://qdrant.tech/documentation/ops-optimization/optimizer/"
+  },
+  {
+   "title": "Milvus architecture overview",
+   "url": "https://milvus.io/docs/architecture_overview.md"
+  },
+  {
+   "title": "DiskANN (NeurIPS 2019)",
+   "url": "https://proceedings.neurips.cc/paper/2019/hash/09853c7fb1d3f8ee67a61b6bf4a7f8e6-Abstract.html"
+  }
+ ],
+ "before": [
+  {
+   "id": "w05d4",
+   "idea": "pgvector and Oracle keep vectors next to your rows. A filter in pgvector runs after the approximate scan."
+  },
+  {
+   "id": "w05d5",
+   "idea": "An HNSW index links each vector to near neighbors, and a search walks those links."
+  },
+  {
+   "id": "w05d8",
+   "idea": "Small codes in RAM find candidates, and a rescore with the full vectors on disk picks the winners."
+  }
+ ],
+ "iso": {
+  "intro": "One toy collection of 10,000 points, from insert to delete. Step through the WAL and the segments, the tombstones and compaction, the on-disk graph, shards and filters, and the questions that pick a store.",
+  "learn": [
+   "Why every write goes to the WAL first",
+   "Why a delete frees no memory at once",
+   "How an on-disk graph keeps only codes in RAM",
+   "What shards and replicas add to each query",
+   "Which five questions pick a store"
+  ],
+  "steps": [
+   {
+    "t": "Every write starts in the WAL",
+    "sec": 0,
+    "b": "The WAL, then an appendable segment, then a sealed segment with an HNSW index.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A search covers every segment, so many small segments make each query slower."
+    ]
+   },
+   {
+    "t": "A delete only leaves a mark",
+    "sec": 1,
+    "b": "Tombstones stay until compaction rebuilds the segment.",
+    "c": [
+     "next",
+     "Rule",
+     "A delete frees memory only after compaction. Plan for it."
+    ]
+   },
+   {
+    "t": "The on-disk graph keeps codes in RAM",
+    "sec": 2,
+    "b": "PQ codes in RAM. The links and the full vectors share one 4 KB sector on the SSD.",
+    "c": [
+     "insight",
+     "Key idea",
+     "One disk read gives the next hops and an exact distance."
+    ]
+   },
+   {
+    "t": "Shards split the data, replicas copy it",
+    "sec": 3,
+    "b": "A query goes to every shard, and the slowest shard sets the latency.",
+    "c": [
+     "warn",
+     "Watch for",
+     "Create the payload index before you load data."
+    ]
+   },
+   {
+    "t": "Start from the workload",
+    "sec": 4,
+    "b": "Rows, bytes, change rate, filters, p95, and the database that you run today.",
+    "c": [
+     "next",
+     "Rule",
+     "Size the store from the workload, never from a product name."
+    ]
+   }
+  ]
+ }
+}

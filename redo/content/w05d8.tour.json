@@ -1,0 +1,131 @@
+{
+ "lesson": "w05d8",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w05d8.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A product manager asks: search ten years of tickets. That is about one billion chunks.",
+     "say": "A product manager asks for one more thing: search ten years of support tickets. That is about one billion chunks."
+    },
+    {
+     "text": "float32: 768 numbers × 4 bytes = 3,072 bytes per vector, about 3.07 TB in all.",
+     "say": "In float thirty-two, one vector takes seven hundred sixty-eight numbers times four bytes. A billion vectors take about three terabytes."
+    },
+    {
+     "text": "HNSW links add M × 2 × 4 bytes: 256 bytes per vector at M = 32.",
+     "say": "The H N S W links add two hundred fifty-six bytes per vector, with thirty-two links each."
+    },
+    {
+     "text": "3,328 bytes per vector: about 3.3 TB of RAM.",
+     "say": "That makes about three point three terabytes of RAM. That is a lot of RAM for a help center."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The links are part of the bill. Small codes do not shrink them."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Measure the range of each number on a sample: the calibration set.",
+     "say": "Measure the range of each number on a sample of vectors. That sample is the calibration set."
+    },
+    {
+     "text": "Cut the range into 255 steps: 0.031 becomes step 160, which decodes to 0.0306.",
+     "say": "Cut each range into equal steps, and store the step in one byte. The value zero point zero three one becomes step one hundred sixty."
+    },
+    {
+     "text": "The test index shrinks from 61.4 MB to 15.4 MB.",
+     "say": "The test index shrinks from sixty-one point four megabytes to fifteen point four."
+    },
+    {
+     "text": "Recall@10 falls to 0.915: about 1 true neighbor in 12 drops out.",
+     "say": "Recall at ten falls to zero point nine one five. About one true neighbor in twelve drops out."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Calibrate the range on enough vectors. A narrow range clips the values outside it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Keep the sign only: 768 numbers become 96 bytes, 32 times smaller.",
+     "say": "Keep only the sign of each number. A vector becomes ninety-six bytes, thirty-two times smaller."
+    },
+    {
+     "text": "Bits alone: recall@10 is 0.422. Close neighbors change places.",
+     "say": "With the bits alone, recall at ten is zero point four two two. Close neighbors change places."
+    },
+    {
+     "text": "Take 3 times k candidates, and read their full float32 vectors.",
+     "say": "So take three times as many candidates as you need, and read their full vectors from disk."
+    },
+    {
+     "text": "Rank the candidates again: recall@10 rises to 0.881.",
+     "say": "Rank those candidates again with the full vectors. Recall rises to zero point eight eight one."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Use small codes to find candidates, and full vectors to rank them."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "PQ cuts each vector into 96 pieces of 8 numbers.",
+     "say": "Product quantization cuts each vector into ninety-six pieces of eight numbers."
+    },
+    {
+     "text": "For each piece position, k-means learns 256 centers: the codebook.",
+     "say": "For each piece position, k means learns two hundred fifty-six centers. That list is the codebook."
+    },
+    {
+     "text": "Each piece becomes the number of its nearest center: 1 byte, 96 bytes in all.",
+     "say": "Each piece becomes the number of its nearest center, in one byte. That is ninety-six bytes per vector."
+    },
+    {
+     "text": "PQ alone: 0.551. With a rescore: 0.965.",
+     "say": "P Q alone reaches zero point five five one. With a rescore, it reaches zero point nine six five."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The codebook is a lookup table, and each code is a foreign key into it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Cut a Matryoshka vector to 256 numbers, and normalize it again: recall 0.770.",
+     "say": "Cut a Matryoshka vector to its first two hundred fifty-six numbers, and normalize it again. Recall is zero point seven seven zero."
+    },
+    {
+     "text": "256 numbers in int8: 256 bytes, 12 times smaller.",
+     "say": "In int eight, those numbers take two hundred fifty-six bytes, twelve times smaller."
+    },
+    {
+     "text": "50,000 rows, oversample 3: binary plus a rescore falls to 0.549.",
+     "say": "Now grow the index to fifty thousand rows. With the same short list, binary plus a rescore falls to zero point five four nine."
+    },
+    {
+     "text": "Oversample 10: recall@10 rises to 0.994. Measure it on your data.",
+     "say": "Raise the oversample to ten, and recall rises to zero point nine nine four. Measure it on your own data."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Recall moves with your data. Measure it."
+   ]
+  }
+ ]
+}

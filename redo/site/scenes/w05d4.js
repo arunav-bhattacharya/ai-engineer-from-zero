@@ -1,0 +1,157 @@
+/* w05d4 · Vector databases (pgvector, Oracle): the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   One question searches the stored chunks. The question sits at P; the store, index or matrix at A = P + 10 V;
+   the second hop at B = A + 10 U = P + 10 U + 10 V; results at C = B + 10 V.
+   Step 2 and step 5 add the slow road: P -(U, 10)-> X -(V, 10)-> B, a full scan that skips the index.
+   Step 4 and step 5 add a source at S = A - 10 U: new chunks (step 4) or the vector pool (step 5).
+   Each step is a run of beats (content/w05d4.tour.json): scene(step, beat) draws the moment a beat is spoken. */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  var at0 = { P: [-322, 21], A: [-182, -49], B: [-42, 21], C: [98, -49], X: [-182, 91], S: [-322, -119] };
+  var STEPS = [
+    { t: 'A numpy array is often enough', short: 'pgvector', sec: 0 },
+    { t: 'pgvector puts vectors in a normal table', short: 'Index', sec: 1 },
+    { t: 'The planner uses the index only on its terms', short: 'Filter', sec: 2 },
+    { t: 'A filtered top 10 returns 4 rows', short: 'Oracle', sec: 3 },
+    { t: 'Oracle keeps vectors next to your data', short: 'Traps', sec: 4 },
+    { t: 'Oracle traps fail quietly', short: '', sec: 5 }
+  ];
+  var NB = [4, 4, 4, 4, 4, 4];
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    var you = G.person(at0.P[0], at0.P[1]);
+    var O = {};
+    // what stands where in this step
+    if (s === 0) { O.a = G.table(at0.A[0], at0.A[1], 5, 3); if (at(3)) O.b = G.vdb(at0.B[0], at0.B[1]); }
+    if (s === 1) { O.a = G.vdb(at0.A[0], at0.A[1]); O.b = G.docs(at0.B[0], at0.B[1]); }
+    if (s === 2) { O.a = G.funnel(at0.A[0], at0.A[1]); O.b = G.vdb(at0.B[0], at0.B[1]); O.x = G.hourglass(at0.X[0], at0.X[1]); }
+    if (s === 3) { O.a = G.funnel(at0.A[0], at0.A[1]); O.b = G.gate(at0.B[0], at0.B[1]); O.c = G.docs(at0.C[0], at0.C[1]); }
+    if (s === 4) { O.a = G.vdb(at0.A[0], at0.A[1]); O.b = G.docs(at0.B[0], at0.B[1]); O.s = G.docs(at0.S[0], at0.S[1]); }
+    if (s === 5) { O.a = G.funnel(at0.A[0], at0.A[1]); O.b = G.vdb(at0.B[0], at0.B[1]); O.s = G.bucket(at0.S[0], at0.S[1]); O.x = G.hourglass(at0.X[0], at0.X[1]); }
+
+    // links: solid while they carry traffic in this beat
+    var HOT = {
+      0: [[], ['pa'], ['pa'], ['ab']], 1: [[], ['pa'], ['pa', 'ab'], []], 2: [['pa', 'ab'], ['pa', 'ab'], ['px', 'xb'], ['pa', 'ab', 'px', 'xb']],
+      3: [['pa'], ['pa'], ['ab', 'bc'], ['pa', 'ab', 'bc']], 4: [[], ['sa'], ['pa', 'ab'], ['pa', 'ab']], 5: [['sa'], ['sa'], ['px', 'xb'], ['pa', 'ab']]
+    };
+    var hot = HOT[s][b], v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
+    var L = {};
+    L.pa = D.Connect(you, O.a, { id: 'pa', variant: s === 5 && b < 1 ? 'off' : v('pa') });
+    if (O.b) L.ab = D.Connect(O.a, O.b, { id: 'ab', variant: s === 5 && b < 1 ? 'off' : v('ab') });
+    if (O.c) L.bc = D.Connect(O.b, O.c, { id: 'bc', variant: v('bc') });
+    if (O.x) { L.px = D.Connect(you, O.x, { id: 'px', variant: v('px') }); L.xb = D.Connect(O.x, O.b, { id: 'xb', variant: v('xb') }); }
+    if (O.s) L.sa = D.Connect(O.s, O.a, { id: 'sa', variant: v('sa') });
+    var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
+
+    var ents = D.Person({ x: you.x, y: you.y, highlight: now(0) && s !== 5 });
+    var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
+    var over_ = name(you, 'Question');
+    if (s === 0) {
+      ents += D.Table({ x: O.a.x, y: O.a.y, rows: 5, cols: 3, hl: now(1) ? 0 : null, status: at(2) ? ['ok', 'ok', 'ok', 'ok', 'ok'] : null, highlight: now(2) });
+      over_ += name(O.a, 'numpy matrix');
+      if (O.b) { ents += D.VectorDB({ x: O.b.x, y: O.b.y, highlight: true }); over_ += name(O.b, 'A database', 'mint'); }
+    }
+    if (s === 1) {
+      ents += D.VectorDB({ x: O.a.x, y: O.a.y, highlight: now(0) }) + D.Docs({ x: O.b.x, y: O.b.y, highlight: now(2) });
+      over_ += name(O.a, 'Postgres + pgvector') + name(O.b, 'autopay.md', now(2) ? 'mint' : 'plain');
+    }
+    if (s === 2) {
+      ents += D.Funnel({ x: O.a.x, y: O.a.y, in: 7, out: 2, highlight: now(1), dim: now(2) }) + D.Hourglass({ x: O.x.x, y: O.x.y, highlight: now(2), dim: now(1) }) +
+        D.VectorDB({ x: O.b.x, y: O.b.y });
+      over_ += name(O.a, 'HNSW index', now(1) ? 'mint' : 'plain') + name(O.x, 'Seq Scan + Sort', now(2) ? 'danger' : 'plain') + name(O.b, 'help_chunks');
+    }
+    if (s === 3) {
+      ents += D.Funnel({ x: O.a.x, y: O.a.y, in: 7, out: 4, highlight: now(1) }) + D.Gate({ x: O.b.x, y: O.b.y, state: 'open', highlight: now(2) }) +
+        D.Docs({ x: O.c.x, y: O.c.y, count: at(2) ? (at(3) ? 10 : 4) : null, highlight: at(2) });
+      over_ += name(O.a, 'HNSW: 40 candidates') + name(O.b, "WHERE product = 'autopay'") + name(O.c, at(3) ? '10 rows' : at(2) ? '4 rows' : 'Rows back', at(3) ? 'mint' : at(2) ? 'danger' : 'plain');
+    }
+    if (s === 4) {
+      ents += D.Docs({ x: O.s.x, y: O.s.y, highlight: now(1) }) + D.VectorDB({ x: O.a.x, y: O.a.y, highlight: now(0) }) + D.Docs({ x: O.b.x, y: O.b.y, highlight: at(2) });
+      over_ += name(O.s, 'New chunks') + name(O.a, 'Oracle 26ai') + name(O.b, 'autopay.md', at(2) ? 'mint' : 'plain');
+    }
+    if (s === 5) {
+      ents += D.Bucket({ x: O.s.x, y: O.s.y, fill: at(1) ? .75 : 0, highlight: b < 2 }) +
+        D.Funnel({ x: O.a.x, y: O.a.y, in: 7, out: 2, mat: b < 1 ? 'orange' : null, dim: now(2), highlight: now(3) }) +
+        D.Hourglass({ x: O.x.x, y: O.x.y, highlight: now(2), dim: !now(2) }) + D.VectorDB({ x: O.b.x, y: O.b.y });
+      over_ += name(O.s, 'Vector pool: ' + (at(1) ? 'sized' : '0'), at(1) ? 'mint' : 'danger') + name(O.a, 'HNSW index', b < 1 ? 'danger' : 'plain') +
+        name(O.x, 'Exact search', now(2) ? 'sand' : 'plain') + name(O.b, 'Oracle 26ai');
+    }
+
+    var pk = '', anims = [];
+    var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
+    var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1200 }, o || {})]); };
+    if (s === 0) {
+      over_ += note(-60, -150, 'stack every chunk vector as one row', 'violet', 0);
+      if (at(1)) over_ += note(280, -110, 'one multiply: [0.82, 0.31, 0.47] · chunk 1 wins', 'mint', 1);
+      if (at(2)) over_ += note(280, -70, 'exact: 32,254 vectors in about 1 ms', 'sand', 2);
+      if (at(3)) over_ += note(280, -30, 'a database: filters, updates, backups, an index', 'ink', 3);
+      if (now(1) || now(2)) go('pa', 'q', 'req');
+      if (now(3)) go('ab', 'v', 'mine');
+    }
+    if (s === 1) {
+      over_ += note(-60, -150, 'a vector(n) column: each chunk is a row', 'violet', 0);
+      if (at(1)) over_ += note(280, -110, '<=> cosine · <-> L2 · <#> negative dot · <+> L1', 'sand', 1);
+      if (at(2)) over_ += note(280, -70, 'distance 0.031 · similarity 0.969', 'mint', 2);
+      if (at(3)) over_ += note(280, -30, 'pgvector 0.8.7 or newer', 'danger', 3);
+      if (now(1)) go('pa', 'q', 'req');
+      if (now(2)) { go('pa', 'q', 'req', { duration: 900 }); go('ab', 'r', 'back', { duration: 900, delay: 900 }); }
+    }
+    if (s === 2) {
+      over_ += note(-60, -150, 'an index visits only the rows likely to be close', 'violet', 0);
+      if (at(1)) over_ += note(280, -110, 'ORDER BY <=> … LIMIT 5: Index Scan', 'mint', 1);
+      if (at(2)) over_ += note(280, -70, 'ORDER BY <-> on a cosine index: Seq Scan', 'danger', 2);
+      if (at(3)) over_ += note(280, -30, 'recall: the index found 4 of the exact 5', 'sand', 3);
+      if (now(0) || now(1)) { go('pa', 'q', 'req', { duration: 900 }); go('ab', 'r', 'mine', { duration: 900, delay: 900 }); }
+      if (now(2)) { go('px', 'q', 'poison', { duration: 1300 }); go('xb', 'r', 'poison', { duration: 1300, delay: 1300 }); }
+      if (now(3)) { go('pa', 'q', 'req', { duration: 900 }); go('px', 'q2', 'req', { duration: 1300 }); }
+    }
+    if (s === 3) {
+      over_ += note(-60, -150, 'top 10, only for AutoPay', 'violet', 0);
+      if (at(1)) over_ += note(280, -110, 'hnsw.ef_search = 40 candidates first', 'sand', 1);
+      if (at(2)) over_ += note(280, -70, '10% match: about 4 rows survive', 'danger', 2);
+      if (at(3)) over_ += note(280, -30, 'hnsw.iterative_scan: keep going to 10', 'mint', 3);
+      if (now(0) || now(1)) go('pa', 'q', 'req');
+      if (now(2)) { go('ab', 'c', 'msg', { duration: 900 }); go('bc', 'r', 'back', { duration: 900, delay: 900 }); }
+      if (now(3)) { go('pa', 'q', 'req', { duration: 800 }); go('ab', 'c', 'msg', { duration: 800, delay: 800 }); go('bc', 'r', 'back', { duration: 800, delay: 1600 }); }
+    }
+    if (s === 4) {
+      over_ += note(-60, -150, 'VECTOR(768, FLOAT32): 4 bytes per number', 'violet', 0);
+      if (at(1)) over_ += note(280, -110, '4 numbers into VECTOR(768): ORA-51803', 'danger', 1);
+      if (at(2)) over_ += note(280, -70, 'ORDER BY VECTOR_DISTANCE(…, COSINE)', 'mint', 2);
+      if (at(3)) over_ += note(280, -30, "WHERE product = 'autopay' in the same statement", 'sand', 3);
+      if (now(1)) go('sa', 'w', 'poison');
+      if (now(2) || now(3)) { go('pa', 'q', 'req', { duration: 900 }); go('ab', 'r', 'back', { duration: 900, delay: 900 }); }
+    }
+    if (s === 5) {
+      over_ += note(-60, -150, 'VECTOR_MEMORY_SIZE = 0: ORA-51962', 'danger', 0);
+      if (at(1)) over_ += note(280, -110, 'a DBA sizes the pool: the index builds', 'mint', 1);
+      if (at(2)) over_ += note(280, -70, 'EUCLIDEAN query, COSINE index: exact search', 'sand', 2);
+      if (at(3)) over_ += note(280, -30, 'plan: VECTOR INDEX HNSW SCAN', 'ink', 3);
+      if (now(1)) go('sa', 'm', 'mine');
+      if (now(2)) { go('px', 'q', 'req', { duration: 1300 }); go('xb', 'r', 'req', { duration: 1300, delay: 1300 }); }
+      if (now(3)) { go('pa', 'q', 'req', { duration: 900 }); go('ab', 'r', 'mine', { duration: 900, delay: 900 }); }
+    }
+    return { links: links, ents: ents, packets: pk, over: over_, anims: anims,
+      label: 'A vector search on an isometric floor: a question goes to a store of chunk vectors and gets the closest chunks back. The store is a numpy matrix, then Postgres with pgvector, then Oracle. An index takes a fast road, and a full scan takes a slow road.' };
+  }
+  // Readouts: questions a newcomer would ask, answered in plain words.
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var where = s === 0 ? ['A numpy array in memory', 'good'] : s <= 3 ? ['Postgres with pgvector', 'good'] : ['Oracle 26ai', 'good'];
+    var how = s === 0 ? ['Exact: every row', 'good'] : s === 1 ? ['Exact: no index yet', 'good']
+      : s === 2 ? (b === 2 ? ['Full scan: index skipped', 'bad'] : ['HNSW index, approximate', 'good'])
+      : s === 3 ? (b === 3 ? ['Iterative scan', 'good'] : ['HNSW, then the filter', 'warn'])
+      : s === 4 ? ['Exact: no index yet', 'good'] : (b === 0 ? ['Index build failed', 'bad'] : b === 2 ? ['Exact: metric mismatch', 'warn'] : ['HNSW in the vector pool', 'good']);
+    var risk = s === 0 ? (b === 3 ? ['No filters, no backups', 'warn'] : ['Low at this size', 'good']) : s === 1 ? (b === 3 ? ['An old pgvector version', 'bad'] : ['Low', 'good'])
+      : s === 2 ? (b === 2 ? ['Slow as the table grows', 'bad'] : ['A missed true match', 'warn']) : s === 3 ? (b === 3 ? ['Low', 'good'] : ['Fewer rows, no error', 'bad'])
+      : s === 4 ? (b === 1 ? ['Wrong vector length', 'bad'] : ['Low', 'good']) : ['Quiet fallbacks', 'warn'];
+    return [['Where do the vectors live?', where[0], where[1]], ['How does it search?', how[0], how[1]], ['What can go wrong?', risk[0], risk[1]]];
+  }
+  window.LESSON_STAGE = {
+    id: 'w05d4', title: 'Vector databases (pgvector, Oracle)', level: 'Beginner',
+    legend: [['question', '#f3b47f'], ['vector', '#b79ce6'], ['rows back', '#a9c5e8'], ['wrong road', '#f2a7a0']],
+    viewBox: [-440, -190, 880, 365],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
+  };
+})();

@@ -1,0 +1,132 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 28.62,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.907,
+     "text": "Each insert goes to the WAL first, with a sequence number."
+    },
+    {
+     "t": 8.157,
+     "d": 5.455,
+     "text": "Then the point goes into an appendable segment, with no vector index."
+    },
+    {
+     "t": 14.362,
+     "d": 6.107,
+     "text": "Past the indexing threshold, Qdrant seals the segment and builds an HNSW index."
+    },
+    {
+     "t": 21.219,
+     "d": 6.101,
+     "text": "10,000 points: 10 segments of 1,000. A search covers all 10, and merges the results."
+    }
+   ]
+  },
+  {
+   "dur": 31.952,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.226,
+     "text": "Delete 30%: each point gets a mark, a tombstone, and stays in memory."
+    },
+    {
+     "t": 7.476,
+     "d": 9.946,
+     "text": "Update 10%: new rows, old rows dead. 11,000 rows, 4,000 dead: 36%."
+    },
+    {
+     "t": 18.171,
+     "d": 6.085,
+     "text": "Compaction rebuilds a segment past 20% dead, and merges small segments."
+    },
+    {
+     "t": 25.006,
+     "d": 5.646,
+     "text": "7,000 live rows in 7 segments. RAM falls only now."
+    }
+   ]
+  },
+  {
+   "dur": 32.434,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.355,
+     "text": "Plain HNSW on an SSD: each hop is a slow random read."
+    },
+    {
+     "t": 7.605,
+     "d": 6.577,
+     "text": "DiskANN keeps only PQ codes in RAM. They choose which nodes to read."
+    },
+    {
+     "t": 14.932,
+     "d": 7.556,
+     "text": "One 4 KB sector holds the neighbors of a node and its full vector."
+    },
+    {
+     "t": 23.239,
+     "d": 7.896,
+     "text": "1 billion vectors, 64 GB of RAM: over 5,000 queries per second, under 3 ms."
+    }
+   ]
+  },
+  {
+   "dur": 28.978,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.395,
+     "text": "A query goes to every shard. A replica is a copy of a shard on another node."
+    },
+    {
+     "t": 8.645,
+     "d": 4.796,
+     "text": "The database merges the results. The slowest shard sets the latency."
+    },
+    {
+     "t": 14.192,
+     "d": 6.503,
+     "text": "pgvector filters after the scan: a 10% filter keeps about 4 of 40 rows."
+    },
+    {
+     "t": 21.445,
+     "d": 6.234,
+     "text": "Qdrant adds graph edges per payload value. Create the payload index before you load data."
+    }
+   ]
+  },
+  {
+   "dur": 36.382,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 13.546,
+     "text": "Five questions: rows and bytes, churn, filters, p95, and your database today."
+    },
+    {
+     "t": 14.796,
+     "d": 7.264,
+     "text": "Up to about 10 million, in a Postgres shop: keep the vectors next to the rows."
+    },
+    {
+     "t": 22.81,
+     "d": 5.393,
+     "text": "Hundreds of millions: an engine with shards, and codes in RAM."
+    },
+    {
+     "t": 28.952,
+     "d": 6.129,
+     "text": "Two stores need a sync: an outbox row in the same transaction."
+    }
+   ]
+  }
+ ]
+}

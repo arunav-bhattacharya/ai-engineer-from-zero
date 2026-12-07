@@ -1,0 +1,79 @@
+{
+ "lesson": "w05d4",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w05d4.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "Start small. Stack the vector of every chunk as one row of a numpy matrix."},
+    {"text": "One multiply scores every row against the question. The best score wins.",
+     "say": "One multiply scores every row against the question. The best score wins."},
+    {"text": "Every chunk gets a score, so the search is exact. 32,254 vectors take about 1 millisecond on a laptop.",
+     "say": "Every chunk gets a score, so the search is exact. Thirty-two thousand vectors take about one millisecond on a laptop."},
+    {"text": "Add a database when you need filters, shared updates, backups, or an index at millions of rows."}
+   ],
+   "rule": ["insight", "Key idea", "A small doc set fits in a numpy array. Exact search never misses."]
+  },
+  {
+   "beats": [
+    {"text": "pgvector adds a vector(n) column to Postgres. Each chunk becomes a normal row.",
+     "say": "Pg vector adds a vector column to Postgres. Each chunk becomes a normal row."},
+    {"text": "The operators return distances, and smaller means closer. <=> is the cosine distance.",
+     "say": "The operators return distances, and smaller means closer. The first one is the cosine distance."},
+    {"text": "The question is closest to autopay.md: distance 0.031, similarity 0.969. Distance plus similarity is 1.",
+     "say": "The question is closest to the AutoPay page: distance zero point zero three, similarity zero point nine seven. Distance plus similarity is one."},
+    {"text": "Run pgvector 0.8.7 or newer. It fixes a memory bug in IVFFlat index builds.",
+     "say": "Run pg vector zero point eight point seven or newer. It fixes a memory bug in index builds."}
+   ],
+   "rule": ["warn", "Watch for", "Run pgvector 0.8.7 or newer anywhere that you build IVFFlat indexes."]
+  },
+  {
+   "beats": [
+    {"text": "An HNSW index visits only the rows that are likely to be close. It is fast, and approximate."},
+    {"text": "ORDER BY <=> with a LIMIT matches the cosine index. The plan shows an Index Scan.",
+     "say": "Order by the cosine operator, with a limit, and it matches the cosine index. The plan shows an index scan."},
+    {"text": "ORDER BY <-> on the same index skips it. The plan shows a Seq Scan and a Sort, and no error.",
+     "say": "Order by the Euclidean operator on the same index, and Postgres skips it. The plan shows a full scan and a sort, and no error."},
+    {"text": "Check recall: run the same query exactly, and compare the two top 5 lists.",
+     "say": "Check recall: run the same query exactly, and compare the two top five lists."}
+   ],
+   "rule": ["next", "Rule", "Order by the matching distance operator, ascending, with a LIMIT."]
+  },
+  {
+   "beats": [
+    {"text": "The bot asks for the 10 closest chunks, only for the AutoPay product.",
+     "say": "The bot asks for the ten closest chunks, only for the AutoPay product."},
+    {"text": "The index scan returns 40 candidates first. That is hnsw.ef_search.",
+     "say": "The index scan returns forty candidates first. That is the e f search setting."},
+    {"text": "Then the WHERE filter runs. 10% of rows match, so about 4 rows come back.",
+     "say": "Then the filter runs. Ten percent of rows match, so about four rows come back."},
+    {"text": "An iterative scan keeps going until 10 rows pass the filter.",
+     "say": "An iterative scan keeps going until ten rows pass the filter."}
+   ],
+   "rule": ["next", "Rule", "Check the row count of every filtered vector search."]
+  },
+  {
+   "beats": [
+    {"text": "Oracle 26ai keeps vectors in a VECTOR(768, FLOAT32) column, next to your relational data.",
+     "say": "Oracle keeps vectors in a vector column of seven hundred sixty-eight numbers, next to your relational data."},
+    {"text": "A vector of the wrong length fails at insert time, with ORA-51803.",
+     "say": "A vector of the wrong length fails at insert time, with an error."},
+    {"text": "VECTOR_DISTANCE ranks the rows. Smaller is closer, and COSINE is the default.",
+     "say": "Vector distance ranks the rows. Smaller is closer, and cosine is the default."},
+    {"text": "One statement filters by product, and ranks by distance."}
+   ],
+   "rule": ["tip", "Tip", "A fixed dimension count catches a mix-up of embedding models at insert time."]
+  },
+  {
+   "beats": [
+    {"text": "An Oracle HNSW index lives in the vector pool. The pool starts at 0, so the build fails.",
+     "say": "An Oracle H N S W index lives in the vector pool. The pool starts at zero, so the build fails."},
+    {"text": "A DBA sizes the pool first. Then the index builds.",
+     "say": "A database admin sizes the pool first. Then the index builds."},
+    {"text": "A query with another metric skips the index, and searches exactly. No error, just slower."},
+    {"text": "Look for VECTOR INDEX HNSW SCAN in the plan, and set the target accuracy yourself.",
+     "say": "Look for the vector index scan in the plan, and set the target accuracy yourself."}
+   ],
+   "rule": ["warn", "The trap", "The vector pool starts at 0, and a metric mismatch turns the index off with no error."]
+  }
+ ]
+}

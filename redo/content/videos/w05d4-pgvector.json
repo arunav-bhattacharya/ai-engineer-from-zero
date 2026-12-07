@@ -1,0 +1,94 @@
+{
+ "slug": "w05d4-pgvector",
+ "title": "From a numpy array to pgvector",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION+FAMILIAR",
+   "lines": [
+    "Your chunks are vectors now. Seven hundred sixty-eight numbers each.",
+    "And somebody asks the big question. Which vector database do we buy?",
+    "Before you go shopping, look at what you already have.",
+    "Python. And numpy."
+   ]
+  },
+  {
+   "id": "array",
+   "beat": "SHRINK+SHOW",
+   "lines": [
+    "Stack the vector of every chunk as one row of a matrix.",
+    "Now multiply the matrix by the vector of the question.",
+    "You get one score per row. Here, zero point eight two, zero point three one, zero point four seven.",
+    "The highest score wins. Chunk one.",
+    "Every chunk got a score, so nothing was missed.",
+    "That is exact search."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT",
+   "lines": [
+    "Max Woolf put about thirty-two thousand vectors in one array like this.",
+    "Seven hundred sixty-eight numbers each, on a laptop.",
+    "How long does one search take?",
+    "Make a guess."
+   ]
+  },
+  {
+   "id": "reveal",
+   "beat": "SHOW",
+   "lines": [
+    "About one millisecond.",
+    "Ten times the rows takes about ten times as long. Still fast.",
+    "So his point is simple. If your data is not too large, you do not need a vector database.",
+    "So far so good. So why does anybody use one?"
+   ]
+  },
+  {
+   "id": "wish",
+   "beat": "PAIN+WISH",
+   "lines": [
+    "Picture the bot a month later.",
+    "It must search only the AutoPay docs, and only the docs that this user can see.",
+    "One doc changes, while ten copies of the app keep reading.",
+    "The doc set grows to millions of rows. And someone asks about backups.",
+    "The array does none of that. It just sits in memory, and multiplies.",
+    "What you want is simple. You want the vectors next to the rest of your data."
+   ]
+  },
+  {
+   "id": "pg",
+   "beat": "NAME",
+   "lines": [
+    "That is pg vector. It is an add-on for Postgres.",
+    "It adds a vector column, so each chunk becomes a normal row.",
+    "Joins and filters work as usual.",
+    "Its operators return distances, and smaller means closer.",
+    "Cosine distance is one minus the cosine similarity. So zero point nine seven similar is zero point zero three away.",
+    "One operator flips the sign of the dot product, because Postgres reads its index only in rising order."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now the limits.",
+    "A vector column holds up to sixteen thousand numbers, but an index covers only two thousand.",
+    "The half-size type indexes up to four thousand.",
+    "Also, check the version. Run pg vector zero point eight point seven or newer.",
+    "It fixes a memory bug, one that lets a database user run their own code on the server."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So, which vector database do we buy?",
+    "Maybe none yet. A small set fits in a numpy array, and the search is exact.",
+    "For filters, shared updates and scale, use a database.",
+    "Often, the one that you already run."
+   ]
+  }
+ ]
+}

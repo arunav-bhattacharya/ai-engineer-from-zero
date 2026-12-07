@@ -1,0 +1,475 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "videos": [
+  {
+   "slug": "w05d4-pgvector",
+   "title": "From a numpy array to pgvector",
+   "after": 1,
+   "duration": 195.66
+  }
+ ],
+ "cues": {
+  "w05d4-pgvector": [
+   [
+    0.8,
+    5.779,
+    "Your chunks are vectors now. Seven hundred sixty-eight numbers each."
+   ],
+   [
+    6.729,
+    11.138,
+    "And somebody asks the big question. Which vector database do we buy?"
+   ],
+   [
+    12.538,
+    15.974,
+    "Before you go shopping, look at what you already have."
+   ],
+   [
+    16.924,
+    19.512,
+    "Python. And numpy."
+   ],
+   [
+    21.512,
+    25.077,
+    "Stack the vector of every chunk as one row of a matrix."
+   ],
+   [
+    26.227,
+    28.991,
+    "Now multiply the matrix by the vector of the question."
+   ],
+   [
+    29.941,
+    36.644,
+    "You get one score per row. Here, zero point eight two, zero point three one, zero point four seven."
+   ],
+   [
+    37.594,
+    40.564,
+    "The highest score wins. Chunk one."
+   ],
+   [
+    41.514,
+    44.282,
+    "Every chunk got a score, so nothing was missed."
+   ],
+   [
+    45.232,
+    46.558,
+    "That is exact search."
+   ],
+   [
+    48.558,
+    52.876,
+    "Max Woolf put about thirty-two thousand vectors in one array like this."
+   ],
+   [
+    53.826,
+    57.136,
+    "Seven hundred sixty-eight numbers each, on a laptop."
+   ],
+   [
+    58.086,
+    59.691,
+    "How long does one search take?"
+   ],
+   [
+    61.091,
+    61.974,
+    "Make a guess."
+   ],
+   [
+    63.974,
+    65.602,
+    "About one millisecond."
+   ],
+   [
+    66.552,
+    71.192,
+    "Ten times the rows takes about ten times as long. Still fast."
+   ],
+   [
+    72.342,
+    78.684,
+    "So his point is simple. If your data is not too large, you do not need a vector database."
+   ],
+   [
+    79.834,
+    83.858,
+    "So far so good. So why does anybody use one?"
+   ],
+   [
+    85.858,
+    87.5,
+    "Picture the bot a month later."
+   ],
+   [
+    88.45,
+    93.051,
+    "It must search only the AutoPay docs, and only the docs that this user can see."
+   ],
+   [
+    94.001,
+    97.242,
+    "One doc changes, while ten copies of the app keep reading."
+   ],
+   [
+    98.192,
+    102.923,
+    "The doc set grows to millions of rows. And someone asks about backups."
+   ],
+   [
+    103.873,
+    108.378,
+    "The array does none of that. It just sits in memory, and multiplies."
+   ],
+   [
+    109.328,
+    113.549,
+    "What you want is simple. You want the vectors next to the rest of your data."
+   ],
+   [
+    115.549,
+    120.371,
+    "That is pg vector. It is an add-on for Postgres."
+   ],
+   [
+    121.321,
+    125.514,
+    "It adds a vector column, so each chunk becomes a normal row."
+   ],
+   [
+    126.464,
+    128.841,
+    "Joins and filters work as usual."
+   ],
+   [
+    129.791,
+    133.395,
+    "Its operators return distances, and smaller means closer."
+   ],
+   [
+    134.345,
+    142.754,
+    "Cosine distance is one minus the cosine similarity. So zero point nine seven similar is zero point zero three away."
+   ],
+   [
+    143.704,
+    150.379,
+    "One operator flips the sign of the dot product, because Postgres reads its index only in rising order."
+   ],
+   [
+    152.379,
+    153.469,
+    "Now the limits."
+   ],
+   [
+    154.419,
+    159.463,
+    "A vector column holds up to sixteen thousand numbers, but an index covers only two thousand."
+   ],
+   [
+    160.413,
+    163.67,
+    "The half-size type indexes up to four thousand."
+   ],
+   [
+    164.62,
+    169.901,
+    "Also, check the version. Run pg vector zero point eight point seven or newer."
+   ],
+   [
+    170.851,
+    175.511,
+    "It fixes a memory bug, one that lets a database user run their own code on the server."
+   ],
+   [
+    177.511,
+    179.753,
+    "So, which vector database do we buy?"
+   ],
+   [
+    181.153,
+    187.054,
+    "Maybe none yet. A small set fits in a numpy array, and the search is exact."
+   ],
+   [
+    188.004,
+    191.696,
+    "For filters, shared updates and scale, use a database."
+   ],
+   [
+    192.646,
+    194.46,
+    "Often, the one that you already run."
+   ]
+  ]
+ },
+ "sent": {
+  "w05d4-pgvector": {
+   "algieba": [
+    [
+     0.8,
+     1.769
+    ],
+    [
+     3.269,
+     2.36
+    ],
+    [
+     6.729,
+     1.922
+    ],
+    [
+     9.351,
+     1.637
+    ],
+    [
+     12.538,
+     3.286
+    ],
+    [
+     16.924,
+     0.701
+    ],
+    [
+     18.525,
+     0.837
+    ],
+    [
+     21.512,
+     3.415
+    ],
+    [
+     26.227,
+     2.615
+    ],
+    [
+     29.941,
+     1.546
+    ],
+    [
+     32.187,
+     4.307
+    ],
+    [
+     37.594,
+     1.143
+    ],
+    [
+     39.637,
+     0.777
+    ],
+    [
+     41.514,
+     2.618
+    ],
+    [
+     45.232,
+     1.176
+    ],
+    [
+     48.558,
+     4.168
+    ],
+    [
+     53.826,
+     3.16
+    ],
+    [
+     58.086,
+     1.455
+    ],
+    [
+     61.091,
+     0.733
+    ],
+    [
+     63.974,
+     1.478
+    ],
+    [
+     66.552,
+     2.883
+    ],
+    [
+     70.135,
+     0.907
+    ],
+    [
+     72.342,
+     1.98
+    ],
+    [
+     75.022,
+     3.512
+    ],
+    [
+     79.834,
+     1.125
+    ],
+    [
+     82.059,
+     1.65
+    ],
+    [
+     85.858,
+     1.491
+    ],
+    [
+     88.45,
+     4.451
+    ],
+    [
+     94.001,
+     3.091
+    ],
+    [
+     98.192,
+     2.154
+    ],
+    [
+     101.046,
+     1.727
+    ],
+    [
+     103.873,
+     1.41
+    ],
+    [
+     105.982,
+     2.246
+    ],
+    [
+     109.328,
+     1.285
+    ],
+    [
+     111.313,
+     2.086
+    ],
+    [
+     115.549,
+     1.816
+    ],
+    [
+     118.265,
+     1.956
+    ],
+    [
+     121.321,
+     4.043
+    ],
+    [
+     126.464,
+     2.227
+    ],
+    [
+     129.791,
+     3.454
+    ],
+    [
+     134.345,
+     3.234
+    ],
+    [
+     138.479,
+     4.125
+    ],
+    [
+     143.704,
+     6.525
+    ],
+    [
+     152.379,
+     0.94
+    ],
+    [
+     154.419,
+     4.894
+    ],
+    [
+     160.413,
+     3.107
+    ],
+    [
+     164.62,
+     1.201
+    ],
+    [
+     166.721,
+     3.03
+    ],
+    [
+     170.851,
+     4.51
+    ],
+    [
+     177.511,
+     2.092
+    ],
+    [
+     181.153,
+     1.122
+    ],
+    [
+     183.175,
+     3.729
+    ],
+    [
+     188.004,
+     3.543
+    ],
+    [
+     192.646,
+     1.663
+    ]
+   ]
+  }
+ },
+ "vlen": {
+  "w05d4-pgvector": "3:15"
+ },
+ "listen": {
+  "voices": {
+   "algieba": {
+    "src": "audio/algieba/w05d4.mp3",
+    "duration": 462.41,
+    "chapters": [
+     {
+      "title": "A question on day one",
+      "t": 0.0
+     },
+     {
+      "title": "A plain array is often enough",
+      "t": 49.02
+     },
+     {
+      "title": "Vectors in a normal table",
+      "t": 119.11
+     },
+     {
+      "title": "The sorting office",
+      "t": 188.73
+     },
+     {
+      "title": "Four rows out of ten",
+      "t": 275.37
+     },
+     {
+      "title": "The same search in Oracle",
+      "t": 343.23
+     },
+     {
+      "title": "Read the plan",
+      "t": 414.11
+     }
+    ]
+   }
+  }
+ }
+}

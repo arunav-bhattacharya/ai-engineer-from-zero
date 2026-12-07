@@ -1,0 +1,266 @@
+{
+ "slug": "w05d4-pgvector",
+ "title": "From a numpy array to pgvector",
+ "duration": 195.66,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION+FAMILIAR",
+   "start": 0.0,
+   "end": 20.712,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 5.779,
+     "text": "Your chunks are vectors now. Seven hundred sixty-eight numbers each."
+    },
+    {
+     "start": 6.729,
+     "end": 11.138,
+     "text": "And somebody asks the big question. Which vector database do we buy?"
+    },
+    {
+     "start": 12.538,
+     "end": 15.974,
+     "text": "Before you go shopping, look at what you already have."
+    },
+    {
+     "start": 16.924,
+     "end": 19.512,
+     "text": "Python. And numpy."
+    }
+   ]
+  },
+  {
+   "id": "array",
+   "beat": "SHRINK+SHOW",
+   "start": 20.712,
+   "end": 47.758,
+   "lines": [
+    {
+     "start": 21.512,
+     "end": 25.077,
+     "text": "Stack the vector of every chunk as one row of a matrix."
+    },
+    {
+     "start": 26.227,
+     "end": 28.991,
+     "text": "Now multiply the matrix by the vector of the question."
+    },
+    {
+     "start": 29.941,
+     "end": 36.644,
+     "text": "You get one score per row. Here, zero point eight two, zero point three one, zero point four seven."
+    },
+    {
+     "start": 37.594,
+     "end": 40.564,
+     "text": "The highest score wins. Chunk one."
+    },
+    {
+     "start": 41.514,
+     "end": 44.282,
+     "text": "Every chunk got a score, so nothing was missed."
+    },
+    {
+     "start": 45.232,
+     "end": 46.558,
+     "text": "That is exact search."
+    }
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT",
+   "start": 47.758,
+   "end": 63.174,
+   "lines": [
+    {
+     "start": 48.558,
+     "end": 52.876,
+     "text": "Max Woolf put about thirty-two thousand vectors in one array like this."
+    },
+    {
+     "start": 53.826,
+     "end": 57.136,
+     "text": "Seven hundred sixty-eight numbers each, on a laptop."
+    },
+    {
+     "start": 58.086,
+     "end": 59.691,
+     "text": "How long does one search take?"
+    },
+    {
+     "start": 61.091,
+     "end": 61.974,
+     "text": "Make a guess."
+    }
+   ]
+  },
+  {
+   "id": "reveal",
+   "beat": "SHOW",
+   "start": 63.174,
+   "end": 85.058,
+   "lines": [
+    {
+     "start": 63.974,
+     "end": 65.602,
+     "text": "About one millisecond."
+    },
+    {
+     "start": 66.552,
+     "end": 71.192,
+     "text": "Ten times the rows takes about ten times as long. Still fast."
+    },
+    {
+     "start": 72.342,
+     "end": 78.684,
+     "text": "So his point is simple. If your data is not too large, you do not need a vector database."
+    },
+    {
+     "start": 79.834,
+     "end": 83.858,
+     "text": "So far so good. So why does anybody use one?"
+    }
+   ]
+  },
+  {
+   "id": "wish",
+   "beat": "PAIN+WISH",
+   "start": 85.058,
+   "end": 114.749,
+   "lines": [
+    {
+     "start": 85.858,
+     "end": 87.5,
+     "text": "Picture the bot a month later."
+    },
+    {
+     "start": 88.45,
+     "end": 93.051,
+     "text": "It must search only the AutoPay docs, and only the docs that this user can see."
+    },
+    {
+     "start": 94.001,
+     "end": 97.242,
+     "text": "One doc changes, while ten copies of the app keep reading."
+    },
+    {
+     "start": 98.192,
+     "end": 102.923,
+     "text": "The doc set grows to millions of rows. And someone asks about backups."
+    },
+    {
+     "start": 103.873,
+     "end": 108.378,
+     "text": "The array does none of that. It just sits in memory, and multiplies."
+    },
+    {
+     "start": 109.328,
+     "end": 113.549,
+     "text": "What you want is simple. You want the vectors next to the rest of your data."
+    }
+   ]
+  },
+  {
+   "id": "pg",
+   "beat": "NAME",
+   "start": 114.749,
+   "end": 151.579,
+   "lines": [
+    {
+     "start": 115.549,
+     "end": 120.371,
+     "text": "That is pg vector. It is an add-on for Postgres."
+    },
+    {
+     "start": 121.321,
+     "end": 125.514,
+     "text": "It adds a vector column, so each chunk becomes a normal row."
+    },
+    {
+     "start": 126.464,
+     "end": 128.841,
+     "text": "Joins and filters work as usual."
+    },
+    {
+     "start": 129.791,
+     "end": 133.395,
+     "text": "Its operators return distances, and smaller means closer."
+    },
+    {
+     "start": 134.345,
+     "end": 142.754,
+     "text": "Cosine distance is one minus the cosine similarity. So zero point nine seven similar is zero point zero three away."
+    },
+    {
+     "start": 143.704,
+     "end": 150.379,
+     "text": "One operator flips the sign of the dot product, because Postgres reads its index only in rising order."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 151.579,
+   "end": 176.711,
+   "lines": [
+    {
+     "start": 152.379,
+     "end": 153.469,
+     "text": "Now the limits."
+    },
+    {
+     "start": 154.419,
+     "end": 159.463,
+     "text": "A vector column holds up to sixteen thousand numbers, but an index covers only two thousand."
+    },
+    {
+     "start": 160.413,
+     "end": 163.67,
+     "text": "The half-size type indexes up to four thousand."
+    },
+    {
+     "start": 164.62,
+     "end": 169.901,
+     "text": "Also, check the version. Run pg vector zero point eight point seven or newer."
+    },
+    {
+     "start": 170.851,
+     "end": 175.511,
+     "text": "It fixes a memory bug, one that lets a database user run their own code on the server."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 176.711,
+   "end": 195.66,
+   "lines": [
+    {
+     "start": 177.511,
+     "end": 179.753,
+     "text": "So, which vector database do we buy?"
+    },
+    {
+     "start": 181.153,
+     "end": 187.054,
+     "text": "Maybe none yet. A small set fits in a numpy array, and the search is exact."
+    },
+    {
+     "start": 188.004,
+     "end": 191.696,
+     "text": "For filters, shared updates and scale, use a database."
+    },
+    {
+     "start": 192.646,
+     "end": 194.46,
+     "text": "Often, the one that you already run."
+    }
+   ]
+  }
+ ]
+}
