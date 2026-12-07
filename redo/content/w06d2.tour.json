@@ -1,0 +1,57 @@
+{
+ "lesson": "w06d2",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w06d2.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "A customer asks: can I get my money back if a payment fails?"},
+    {"text": "Hybrid search finds the right chunk, from failed-payments.md. But it lands at rank 6.", "say": "Hybrid search finds the right chunk, about failed payments. But it lands at rank six."},
+    {"text": "Your app sends only the top 4 chunks to the LLM. The answer is not among them.", "say": "Your app sends only the top four chunks to the model. The answer is not among them."},
+    {"text": "So the bot gives a vague reply about refunds. For the model, rank 6 is as bad as not found.", "say": "So the bot gives a vague reply about refunds. For the model, rank six is as bad as not found."}
+   ],
+   "rule": ["warn", "The trap", "The search log shows the right chunk. Only the cut at 4 hides it."]
+  },
+  {
+   "beats": [
+    {"text": "Add a second stage. Hybrid search now hands a wide pool of 20 chunks to a reranker.", "say": "Add a second stage. Hybrid search now hands a wide pool of twenty chunks to a reranker."},
+    {"text": "The reranker scores each chunk in the pool again, more carefully."},
+    {"text": "Only the best 4 go on to the LLM. The chunk about failed payments is now first.", "say": "Only the best four go on to the model. The chunk about failed payments is now first."}
+   ],
+   "rule": ["tip", "Analogy", "A resume screen picks 20 people. The interview picks the best 4."]
+  },
+  {
+   "beats": [
+    {"text": "Your search model is a bi-encoder. It turns the question and each chunk into vectors apart, and the chunk vectors exist ahead of time."},
+    {"text": "A cross-encoder reads the question and one chunk together, as one input. It gives one score for the pair."},
+    {"text": "Here are made-up numbers for a question about R02. The R02 chunk scores 9.4. The R01 chunk scores 1.2.", "say": "Here are made-up numbers for a question about R zero two. The R zero two chunk scores nine point four. The R zero one chunk scores one point two."},
+    {"text": "The price: one model run per pair, at question time. For 10,000 sentences, that is about 65 hours, against 5 seconds.", "say": "The price: one model run per pair, at question time. For ten thousand sentences, that is about sixty-five hours, against five seconds."}
+   ],
+   "rule": ["insight", "Key idea", "Nothing happens ahead of time: every pair waits for the question."]
+  },
+  {
+   "beats": [
+    {"text": "You can also rent a reranker. Cohere and Voyage AI lead the hosted market."},
+    {"text": "With 40 chunks per question, rerank-3 costs about 86 cents per 1,000 questions. That is an example price.", "say": "With forty chunks per question, rerank three costs about eighty-six cents per thousand questions. That is an example price."},
+    {"text": "One trap: rerank scores are not probabilities. A score of 0.8 does not mean 80 percent relevant.", "say": "One trap: rerank scores are not probabilities. A score of zero point eight does not mean eighty percent relevant."}
+   ],
+   "rule": ["warn", "The trap", "A score of 0.8 does not mean 80 percent relevant."]
+  },
+  {
+   "beats": [
+    {"text": "You can also ask the chat model to judge. It scores each passage from 0 to 10, in one call.", "say": "You can also ask the chat model to judge. It scores each passage from zero to ten, in one call."},
+    {"text": "The reply is JSON, with one score per passage id."},
+    {"text": "But the model can reply with chatty text and no JSON at all."},
+    {"text": "Then the code keeps the hybrid order, and the answer still goes out."}
+   ],
+   "rule": ["next", "Rule", "If the reranker fails, keep the hybrid order. Never fail the whole answer."]
+  },
+  {
+   "beats": [
+    {"text": "Now say that the right chunk sits at rank 35 of hybrid search.", "say": "Now say that the right chunk sits at rank thirty-five of hybrid search."},
+    {"text": "The pool holds 20 chunks. So the reranker never sees the right one, and no reranker can rescue it.", "say": "The pool holds twenty chunks. So the reranker never sees the right one, and no reranker can rescue it."},
+    {"text": "So print the pool first. Widen the first stage, or fix chunking, before you tune the reranker."}
+   ],
+   "rule": ["next", "Rule", "A reranker cannot promote a chunk that never reached the pool."]
+  }
+ ]
+}

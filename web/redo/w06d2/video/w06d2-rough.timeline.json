@@ -1,0 +1,251 @@
+{
+ "slug": "w06d2-rough",
+ "title": "Retrieve wide, then rerank",
+ "duration": 204.458,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 20.786,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 6.759,
+     "text": "Picture this. A customer asks your bot a question, and the right chunk is in your docs."
+    },
+    {
+     "start": 7.709,
+     "end": 11.928,
+     "text": "Search even finds it. But it lands at rank six."
+    },
+    {
+     "start": 12.878,
+     "end": 16.002,
+     "text": "Your bot sends only the top four chunks to the model."
+    },
+    {
+     "start": 17.152,
+     "end": 19.586,
+     "text": "So, was the chunk found or not? ..."
+    }
+   ]
+  },
+  {
+   "id": "rough",
+   "beat": "FAMILIAR + PAIN",
+   "start": 20.786,
+   "end": 53.97,
+   "lines": [
+    {
+     "start": 21.586,
+     "end": 26.418,
+     "text": "Start with what you already know. Your first search must be fast over every chunk."
+    },
+    {
+     "start": 27.568,
+     "end": 33.672,
+     "text": "So it uses work from ahead of time. The vectors and the word counts come from ingest."
+    },
+    {
+     "start": 34.622,
+     "end": 38.879,
+     "text": "At question time, only the question becomes a vector, or a list of words."
+    },
+    {
+     "start": 40.029,
+     "end": 45.72,
+     "text": "Then the search compares two summaries. The question and the chunk never actually meet."
+    },
+    {
+     "start": 46.67,
+     "end": 52.77,
+     "text": "That is why the top of the list is rough. And for the model, rank six is as bad as not found."
+    }
+   ]
+  },
+  {
+   "id": "twenty",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 53.97,
+   "end": 75.623,
+   "lines": [
+    {
+     "start": 54.77,
+     "end": 57.151,
+     "text": "So why not send twenty chunks instead?"
+    },
+    {
+     "start": 58.551,
+     "end": 61.978,
+     "text": "That costs tokens, and it buries the answer in noise."
+    },
+    {
+     "start": 62.928,
+     "end": 65.645,
+     "text": "Remember lost in the middle, from Week two?"
+    },
+    {
+     "start": 67.045,
+     "end": 70.637,
+     "text": "Models use text at the start and the end of a prompt best."
+    },
+    {
+     "start": 71.587,
+     "end": 74.423,
+     "text": "A long pile of chunks hides the answer in the middle."
+    }
+   ]
+  },
+  {
+   "id": "stages",
+   "beat": "SHOW",
+   "start": 75.623,
+   "end": 100.201,
+   "lines": [
+    {
+     "start": 76.423,
+     "end": 78.522,
+     "text": "The fix is a second stage."
+    },
+    {
+     "start": 79.472,
+     "end": 85.592,
+     "text": "First, fast search picks a wide shortlist, say twenty chunks, from all your chunks."
+    },
+    {
+     "start": 86.742,
+     "end": 92.204,
+     "text": "Then a reranker scores each of those twenty again, more carefully, and puts them in a new order."
+    },
+    {
+     "start": 93.154,
+     "end": 99.001,
+     "text": "Only the best four go to the model. Now the chunk about failed payments is first."
+    }
+   ]
+  },
+  {
+   "id": "hiring",
+   "beat": "ANALOGY + MAP",
+   "start": 100.201,
+   "end": 123.876,
+   "lines": [
+    {
+     "start": 101.001,
+     "end": 103.558,
+     "text": "Think of hiring, with five hundred applicants."
+    },
+    {
+     "start": 104.508,
+     "end": 109.446,
+     "text": "A recruiter screens every resume in seconds, by keywords and job titles."
+    },
+    {
+     "start": 110.396,
+     "end": 117.215,
+     "text": "Only the best twenty get a one-hour interview. Someone reads each person closely against this exact job."
+    },
+    {
+     "start": 118.165,
+     "end": 122.676,
+     "text": "Search is the resume screen. The reranker is the interview."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 123.876,
+   "end": 142.838,
+   "lines": [
+    {
+     "start": 124.676,
+     "end": 130.24,
+     "text": "The first stage aims for recall. That means it gets the right chunk somewhere in the pool."
+    },
+    {
+     "start": 131.19,
+     "end": 136.906,
+     "text": "The second stage aims for precision. That means it puts the right chunk at the top."
+    },
+    {
+     "start": 137.856,
+     "end": 141.638,
+     "text": "Search teams call this shape: retrieve, then rerank."
+    }
+   ]
+  },
+  {
+   "id": "pool",
+   "beat": "PREDICT + GUARDRAIL",
+   "start": 142.838,
+   "end": 181.39,
+   "lines": [
+    {
+     "start": 143.638,
+     "end": 148.713,
+     "text": "But the analogy breaks in one place. A real interviewer can ask for more candidates."
+    },
+    {
+     "start": 149.663,
+     "end": 152.767,
+     "text": "A reranker only ever sees the twenty that it gets."
+    },
+    {
+     "start": 153.717,
+     "end": 160.869,
+     "text": "Say that the right chunk sits at rank thirty-five. Pause, and make a guess. What does the reranker do? ..."
+    },
+    {
+     "start": 164.069,
+     "end": 167.403,
+     "text": "Nothing at all. It never sees that chunk."
+    },
+    {
+     "start": 168.553,
+     "end": 173.226,
+     "text": "So here is the rule. A reranker cannot promote a chunk that never reached the pool."
+    },
+    {
+     "start": 174.176,
+     "end": 180.19,
+     "text": "Print the pool first. Then widen the first stage, or fix chunking, before you tune the reranker."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 181.39,
+   "end": 204.458,
+   "lines": [
+    {
+     "start": 182.19,
+     "end": 186.308,
+     "text": "So, back to our question. Was the chunk found or not?"
+    },
+    {
+     "start": 187.708,
+     "end": 189.821,
+     "text": "Search found it, and the model never saw it."
+    },
+    {
+     "start": 190.971,
+     "end": 193.167,
+     "text": "So retrieve wide and cheap, for recall."
+    },
+    {
+     "start": 194.317,
+     "end": 197.353,
+     "text": "Then rerank a short list carefully, for precision."
+    },
+    {
+     "start": 198.303,
+     "end": 203.258,
+     "text": "Next, we look inside the reranker, at a model that reads the question and the chunk together."
+    }
+   ]
+  }
+ ]
+}

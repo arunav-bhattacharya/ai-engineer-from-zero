@@ -1,0 +1,142 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 24.28,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.571,
+     "text": "A customer asks: can I get my money back if a payment fails?"
+    },
+    {
+     "t": 4.821,
+     "d": 5.695,
+     "text": "Hybrid search finds the right chunk, from failed-payments.md. But it lands at rank 6."
+    },
+    {
+     "t": 11.266,
+     "d": 4.722,
+     "text": "Your app sends only the top 4 chunks to the LLM. The answer is not among them."
+    },
+    {
+     "t": 16.738,
+     "d": 6.242,
+     "text": "So the bot gives a vague reply about refunds. For the model, rank 6 is as bad as not found."
+    }
+   ]
+  },
+  {
+   "dur": 18.037,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.828,
+     "text": "Add a second stage. Hybrid search now hands a wide pool of 20 chunks to a reranker."
+    },
+    {
+     "t": 7.078,
+     "d": 3.942,
+     "text": "The reranker scores each chunk in the pool again, more carefully."
+    },
+    {
+     "t": 11.769,
+     "d": 4.967,
+     "text": "Only the best 4 go on to the LLM. The chunk about failed payments is now first."
+    }
+   ]
+  },
+  {
+   "dur": 39.218,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.947,
+     "text": "Your search model is a bi-encoder. It turns the question and each chunk into vectors apart, and the chunk vectors exist ahead of time."
+    },
+    {
+     "t": 10.197,
+     "d": 6.663,
+     "text": "A cross-encoder reads the question and one chunk together, as one input. It gives one score for the pair."
+    },
+    {
+     "t": 17.609,
+     "d": 10.75,
+     "text": "Here are made-up numbers for a question about R02. The R02 chunk scores 9.4. The R01 chunk scores 1.2."
+    },
+    {
+     "t": 29.109,
+     "d": 8.809,
+     "text": "The price: one model run per pair, at question time. For 10,000 sentences, that is about 65 hours, against 5 seconds."
+    }
+   ]
+  },
+  {
+   "dur": 23.381,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.574,
+     "text": "You can also rent a reranker. Cohere and Voyage AI lead the hosted market."
+    },
+    {
+     "t": 6.824,
+     "d": 7.424,
+     "text": "With 40 chunks per question, rerank-3 costs about 86 cents per 1,000 questions. That is an example price."
+    },
+    {
+     "t": 14.997,
+     "d": 7.084,
+     "text": "One trap: rerank scores are not probabilities. A score of 0.8 does not mean 80 percent relevant."
+    }
+   ]
+  },
+  {
+   "dur": 20.672,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.524,
+     "text": "You can also ask the chat model to judge. It scores each passage from 0 to 10, in one call."
+    },
+    {
+     "t": 7.774,
+     "d": 3.383,
+     "text": "The reply is JSON, with one score per passage id."
+    },
+    {
+     "t": 11.908,
+     "d": 3.38,
+     "text": "But the model can reply with chatty text and no JSON at all."
+    },
+    {
+     "t": 16.038,
+     "d": 3.334,
+     "text": "Then the code keeps the hybrid order, and the answer still goes out."
+    }
+   ]
+  },
+  {
+   "dur": 20.851,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.321,
+     "text": "Now say that the right chunk sits at rank 35 of hybrid search."
+    },
+    {
+     "t": 5.571,
+     "d": 6.944,
+     "text": "The pool holds 20 chunks. So the reranker never sees the right one, and no reranker can rescue it."
+    },
+    {
+     "t": 13.265,
+     "d": 6.286,
+     "text": "So print the pool first. Widen the first stage, or fix chunking, before you tune the reranker."
+    }
+   ]
+  }
+ ]
+}
