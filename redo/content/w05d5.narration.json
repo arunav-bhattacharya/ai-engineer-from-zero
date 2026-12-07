@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "A question for the help bot",
+   "text": "Picture a customer of Acme BillPay. They ask the help bot: when does automatic payment happen? The bot has six short docs, and one of them answers the question. The search must find it.\n\nIn the last lesson, we stored the vectors, and we searched them with a distance. Today we look closer at the scores. How do we rank the chunks? How many do we keep? And when do we keep none?\n\nKeep one question in mind for the whole lesson. A blog post says: keep every chunk with a score above zero point eight. Is that number safe to copy? We come back to it.\n\nHere is the plan. First, why search is a sort. Then the three scores, and the sign that flips a ranking. And last, the two knobs: how many chunks, and how weak is too weak."
+  },
+  {
+   "title": "Search is a sort",
+   "text": "Similarity search scores every chunk against the question, and keeps the best few. Underneath, it is a sort.\n\nThe whole retriever has five steps. Embed the question with the same model and the same prefix that built the index. Make the vector length one. Score it against every chunk. Sort by score, best first, and keep the top few. Then drop each chunk below a minimum score, so that weak matches never reach the prompt.\n\nIn numpy, the scoring step is one line. A matrix multiply gives one score per row. That is the whole retriever, in about ten lines. Databases add speed and filters, and nothing else changes."
+  },
+  {
+   "title": "Three scores, one ranking",
+   "text": "Think of compass headings. Two hikers walk north-east. One walks two kilometers, and the other walks ten. They still go the same way. The distance walked is the length of a vector. The heading is its direction, and an embedding keeps its meaning in the direction.\n\nCosine similarity is the cosine of the angle between two vectors. It looks only at direction. One means the same direction, and zero means unrelated. The dot product multiplies the matching numbers, and adds them up. On vectors of length one, it gives exactly the cosine, with less work. And the Euclidean distance is the straight-line gap between the two arrow tips.\n\nOn vectors of length one, all three give the same ranking. A higher cosine always means a shorter gap. So your code makes each vector length one, once, and then uses the dot product everywhere.\n\nThe compass picture stops at two dimensions. Embeddings have hundreds, and most of those directions have no name.\n\nOn raw vectors, the dot product also rewards length. A long vector that points forty-five degrees away can beat a short one that points the right way. Nothing fails. The ranking is just wrong."
+  },
+  {
+   "title": "Read the sign",
+   "text": "This mistake catches almost everyone once. Databases return distances, where lower is better. Your numpy code returns similarities, where higher is better. Mix them up, and the ranking flips.\n\nScore three chunks by hand. The similarities are zero point nine six, zero point eight, and zero point three six. Sorted highest first, the order is A, B, C. Now write them the way Postgres reports them: one minus the similarity. That gives zero point zero four, zero point two, and zero point six four. Sorted lowest first, the order is the same.\n\nNow the classic bug. Keep each chunk above zero point five. On the similarity column, A and B stay. Apply the same rule to the distance column, and only C survives. That is the worst chunk. Nothing fails, and the answers just get worse.\n\nSo read the sign before you sort. Name each column distance or similarity, and convert in one place."
+  },
+  {
+   "title": "How many chunks",
+   "text": "Top k means that you keep the k best chunks. With one chunk, one miss loses the answer. With twenty, prompts get long, and each reply costs more. The model can also pick a wrong chunk that sounds right. And some answers need two chunks, such as a fee and a cutoff time.\n\nEach framework picks its own default. Lang Chain four J keeps three, Spring A I keeps four, and Quarkus Easy rag keeps five. Research does not agree either. Anthropic found that the top twenty did better than the top five in their setup, after a rerank. Another study found that one top chunk often did better on bank reports.\n\nSo start with three to five for short chunks, and measure on your own questions. A second, smarter scorer can also trim a long list. That is called reranking, and week six covers it."
+  },
+  {
+   "title": "A threshold belongs to one model",
+   "text": "Top k always returns k chunks, even when none of them is any good. Ask the bot about the weather in Paris, and it still gets three chunks. The model can answer from them. A threshold drops each chunk whose score is too low. It is how your bot learns to say: I do not know.\n\nRemember the blog post, with its cut at zero point eight? Here is the answer. Do not copy it. Each model spreads its scores over its own range. In one test, related words scored about zero point four five with the newer OpenAI models. The older model averaged about zero point eight five on the same words. So a cut at zero point eight drops almost everything on the newer models.\n\nPick the threshold from your own questions. Write twenty to fifty questions that your docs answer, and ten that they do not. Record the best score for each one. Set the cut between the two groups. And do it again whenever you change the embedding model."
+  },
+  {
+   "title": "Measure, then trust",
+   "text": "Exact search scores every vector, and it never misses. An approximate index skips most vectors, and it can miss a few. To know the cost, run the exact search as the truth, and compare. If an index returns four of the true top five, its recall is eighty percent.\n\nWe started with one question for the help bot. Now you know the steps. Score every chunk, read the sign, keep the top few, and drop the weak ones.\n\nIn your own code, find every place that sorts scores. Check that it sorts each column the right way, and that its threshold came from your own questions.\n\nNext, we build the first rag bot, and we set both knobs from real questions."
+  }
+ ]
+}

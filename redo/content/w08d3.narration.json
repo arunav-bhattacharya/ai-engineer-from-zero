@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "A question with no fixed path",
+   "text": "Picture a user who types: what happened to my payment forty-three? Your bill helper has two tools. One gets the status of a payment. The other gets a bill.\n\nHow many tool calls does this question need? One? Two? ...\n\nNobody knows in advance. If the payment went through, one call is enough. If it failed, the model needs the bill behind it too. And the user gave an ID in the wrong format, so the first call can fail on its own. The path depends on what each call returns.\n\nLast time, one round trip answered one question. Today the round trip turns into a loop. And here is a question to keep in mind. If the model decides each next step, who decides when the loop stops? We come back to it at the end.\n\nHere is the plan. First, what an agent is. Then, the loop, line by line. Then, a run that recovers from a bad ID. Then, every way a loop can stop. And last, the guards, and what long loops cost."
+  },
+  {
+   "title": "Tools in a loop",
+   "text": "Simon Willison wrote the definition that most people now use. An agent runs tools in a loop to achieve a goal. And the goal implies a stop. The loop does not run forever.\n\nThe idea is older than tool calling. A research paper from twenty twenty-two called it ReAct. The model writes a short thought, such as: the payment failed, so I need the bill. Then it takes an action, such as a bill lookup. Then it reads the result, and it goes round again.\n\nModern tool calling keeps the same loop. The tool call is the action. The tool result is what the model reads next.\n\nSo an agent loop is ordinary code that you write. Call the model. Run the tools it asks for. Send the results back. And repeat, until the model answers in text, or your code says stop. The model picks the next step. Your code owns the loop.\n\nYou already know this shape. It is a retry loop. Call, check the result, and maybe go round again, with a maximum number of attempts. The difference is who decides to go round. In a retry loop, your code decides. Here, the model decides."
+  },
+  {
+   "title": "Walk through the loop",
+   "text": "Here is the loop, in the order your code runs it. Start a message list with the question. Before every model call, check the guards. Call the model, with the tools. Append the reply of the model to the list.\n\nNow read the stop reason. If it is not tool use, return the text. The run is over. If it is tool use, run every tool that the model asks for. Append all the results in one user message. And go back to the guards.\n\nNow notice what holds the memory. The message list is the short-term memory of the agent. Every tool result stays in it, so the model can use what it learned two steps ago.\n\nBut the list also grows on every step. The model keeps nothing between calls, so every call sends the whole list again. You pay for every token in it. So each call costs more than the one before."
+  },
+  {
+   "title": "A run that recovers",
+   "text": "Let us run it. The user asks about payment forty-three. There is no ID in the right format. So what does the model do? ...\n\nIt guesses. Step one calls get payment status, with forty-three. The tool replies: no record forty-three. IDs look like pay zero zero four two.\n\nThat error is instructive, so the model fixes its own call. Step two asks for pay zero zero four three. A vague not found leaves the model to guess again, or to loop.\n\nThe payment failed. The bank account closed. So the model decides, on its own, to look up the bill. Step three. No code planned this step. The model chose it from the result, and that choice is what makes this an agent.\n\nStep four ends with end turn, and an answer. The payment failed because the bank account closed, and forty-one dollars and seventy-five cents is still due. The run used four model calls."
+  },
+  {
+   "title": "Every way a loop can stop",
+   "text": "A stop reason is the field that says why the model stopped. Your loop is a small state machine over it.\n\nEnd turn means the model finished, so return its text. Tool use means run the tools, and loop.\n\nMax tokens is the sneaky one. The reply hit the length cap that you set, and the model stopped in the middle. It looks like text, but it is not an answer. On Claude, hidden thinking counts toward that cap, so the reply can stop before any text at all. Treat it as a failure.\n\nRefusal means the model declined. Do not send the same request again in a loop.\n\nOther providers use a simpler signal. On OpenAI and on Ollama, a reply with no tool calls ends the loop. And one warning. The loop example in the Ollama docs has no step limit at all. So add one when you copy it."
+  },
+  {
+   "title": "Guards the model cannot talk past",
+   "text": "Here is a trap that catches many teams. They set max tokens on every call, and they think the run is safe. But max tokens caps one reply. A loop can make fifty calls, and each one stays under that cap. So max tokens caps one reply, not the run. Cap the run in your code.\n\nThe loop in this lesson has three guards. A step cap: at most six model calls for one question. A run budget: the tokens so far, checked before each call. And a repeat check: your code does not run an exact repeat of an earlier call. Add a wall-clock timeout too.\n\nFrameworks have a step cap as well, but the defaults are very different. The OpenAI Agents SDK stops at ten turns. Quarkus LangChain4j stops at ten round trips. Plain LangChain4j stops at one hundred. So set the cap yourself.\n\nAnd one more thing. Logs and dashboards record a runaway loop. They do not stop it. Only a guard in the loop stops it."
+  },
+  {
+   "title": "What long loops cost",
+   "text": "Agents cost more than chat. Anthropic says that agents use about four times the tokens of chat. Every tool call adds one more trip to the model, and the context grows each time.\n\nErrors also stack up. Say each step is right ninety-five times out of a hundred. That is an example number, but watch what happens. Ten steps in a row are all right only about sixty times out of a hundred. Twenty steps, about thirty-six.\n\nSo short loops are easier to trust. Parallel calls help with time, because three independent reads cost one round trip. And small local models need tighter caps, such as five steps."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task is to make the loop fail safely. Set the step cap to two, and read the stop message. Add a wall-clock guard. Log every step as one line. Make the bill tool fail every time, and count how often the model tries again. Then pick the step cap that you want to ship, and write down why.\n\nSo, back to our question. If the model decides each next step, who decides when the loop stops? Your code does. The model can say that it is done. But the step cap, the run budget and the repeat check belong to your code, and the model cannot talk past them.\n\nHere are the pictures to keep. The retry loop, where the model decides whether to go round. The message list, which is the memory, and which grows on every step. The bad ID that an instructive error fixes. And max tokens, which caps one reply, not the run.\n\nThat is all for this lesson. Thank you. Next time, we compare this loop with a workflow that your code plans."
+  }
+ ]
+}

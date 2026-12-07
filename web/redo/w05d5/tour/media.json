@@ -1,0 +1,157 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 22.168,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.173,
+     "text": "A question comes in. Embed it with the same model and prefix that built the index."
+    },
+    {
+     "t": 6.423,
+     "d": 5.133,
+     "text": "Score it against every chunk vector. One multiply gives one score per row."
+    },
+    {
+     "t": 12.307,
+     "d": 3.175,
+     "text": "Sort by score, best first, and keep the top k."
+    },
+    {
+     "t": 16.232,
+     "d": 4.636,
+     "text": "Drop each chunk below a minimum score. Only strong matches reach the prompt."
+    }
+   ]
+  },
+  {
+   "dur": 25.481,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.135,
+     "text": "Cosine similarity looks only at the angle. 1 is the same direction, 0 is unrelated."
+    },
+    {
+     "t": 7.385,
+     "d": 4.278,
+     "text": "On unit vectors, the dot product gives exactly the cosine, with less work."
+    },
+    {
+     "t": 12.413,
+     "d": 6.041,
+     "text": "Euclidean distance is the gap between the arrow tips. On unit vectors, it gives the same ranking."
+    },
+    {
+     "t": 19.203,
+     "d": 4.978,
+     "text": "On raw vectors, a long vector B scores 3, and beats A at 0.9."
+    }
+   ]
+  },
+  {
+   "dur": 33.765,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 9.293,
+     "text": "Similarity: 0.96, 0.80, 0.36. Higher is better, so sort highest first."
+    },
+    {
+     "t": 10.543,
+     "d": 9.856,
+     "text": "pgvector <=> reports distance: 0.04, 0.20, 0.64. Lower is better."
+    },
+    {
+     "t": 21.149,
+     "d": 4.806,
+     "text": "Keep above 0.5 on the similarity column: A and B stay."
+    },
+    {
+     "t": 26.705,
+     "d": 5.759,
+     "text": "The same rule on the distance column keeps only C, the worst chunk. No error."
+    }
+   ]
+  },
+  {
+   "dur": 24.516,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.153,
+     "text": "k = 1: one retrieval miss, and the answer is gone."
+    },
+    {
+     "t": 5.403,
+     "d": 4.769,
+     "text": "k = 20: longer prompts, more cost, and a wrong chunk that sounds right."
+    },
+    {
+     "t": 10.922,
+     "d": 7.541,
+     "text": "Defaults differ: LangChain4j keeps 3, Spring AI 4, Quarkus Easy RAG 5."
+    },
+    {
+     "t": 19.213,
+     "d": 4.003,
+     "text": "Start at 3 to 5 for short chunks, and measure on your own questions."
+    }
+   ]
+  },
+  {
+   "dur": 29.627,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.505,
+     "text": "Without a threshold, a weather question still gets k chunks, and the model answers from them."
+    },
+    {
+     "t": 5.755,
+     "d": 4.49,
+     "text": "A threshold drops weak chunks. The bot can say: I do not know."
+    },
+    {
+     "t": 10.995,
+     "d": 7.562,
+     "text": "Scores belong to the model: about 0.85 on ada-002, about 0.45 on v3 for the same words."
+    },
+    {
+     "t": 19.308,
+     "d": 9.019,
+     "text": "Your questions score 0.62 to 0.81, the others 0.31 to 0.48. Cut near 0.55."
+    }
+   ]
+  },
+  {
+   "dur": 24.117,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.982,
+     "text": "Exact search scores every vector. It is the truth."
+    },
+    {
+     "t": 5.232,
+     "d": 6.134,
+     "text": "An HNSW index skips most vectors. It is fast, and it can miss."
+    },
+    {
+     "t": 12.115,
+     "d": 6.205,
+     "text": "Compare the two top 5 lists: 4 of 5 match, so recall@5 is 80%."
+    },
+    {
+     "t": 19.07,
+     "d": 3.746,
+     "text": "A bigger hnsw.ef_search gives better recall, and slower queries."
+    }
+   ]
+  }
+ ]
+}

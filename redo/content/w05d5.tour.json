@@ -1,0 +1,147 @@
+{
+ "lesson": "w05d5",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w05d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A question comes in. Embed it with the same model and prefix that built the index."
+    },
+    {
+     "text": "Score it against every chunk vector. One multiply gives one score per row."
+    },
+    {
+     "text": "Sort by score, best first, and keep the top k."
+    },
+    {
+     "text": "Drop each chunk below a minimum score. Only strong matches reach the prompt."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Retrieval is a sort: embed, normalize, score, keep the top k, drop weak scores."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Cosine similarity looks only at the angle. 1 is the same direction, 0 is unrelated.",
+     "say": "Cosine similarity looks only at the angle. One is the same direction, and zero is unrelated."
+    },
+    {
+     "text": "On unit vectors, the dot product gives exactly the cosine, with less work."
+    },
+    {
+     "text": "Euclidean distance is the gap between the arrow tips. On unit vectors, it gives the same ranking."
+    },
+    {
+     "text": "On raw vectors, a long vector B scores 3, and beats A at 0.9.",
+     "say": "On raw vectors, a long vector B scores three, and beats A at zero point nine."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch for",
+    "Normalize once, then use the dot product everywhere."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Similarity: 0.96, 0.80, 0.36. Higher is better, so sort highest first.",
+     "say": "The similarities are zero point nine six, zero point eight, and zero point three six. Higher is better, so sort highest first."
+    },
+    {
+     "text": "pgvector <=> reports distance: 0.04, 0.20, 0.64. Lower is better.",
+     "say": "The cosine operator of pg vector reports a distance: zero point zero four, zero point two, and zero point six four. Lower is better."
+    },
+    {
+     "text": "Keep above 0.5 on the similarity column: A and B stay.",
+     "say": "Keep each chunk above zero point five on the similarity column: A and B stay."
+    },
+    {
+     "text": "The same rule on the distance column keeps only C, the worst chunk. No error.",
+     "say": "The same rule on the distance column keeps only C, the worst chunk. And there is no error."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Read the sign before you sort."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "k = 1: one retrieval miss, and the answer is gone.",
+     "say": "With k at one, one retrieval miss, and the answer is gone."
+    },
+    {
+     "text": "k = 20: longer prompts, more cost, and a wrong chunk that sounds right.",
+     "say": "With k at twenty: longer prompts, more cost, and a wrong chunk that sounds right."
+    },
+    {
+     "text": "Defaults differ: LangChain4j keeps 3, Spring AI 4, Quarkus Easy RAG 5.",
+     "say": "Defaults differ. Lang Chain four J keeps three, Spring A I keeps four, and Quarkus Easy rag keeps five."
+    },
+    {
+     "text": "Start at 3 to 5 for short chunks, and measure on your own questions.",
+     "say": "Start at three to five for short chunks, and measure on your own questions."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Fetch many, then trim with a reranker. Week 6 covers it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Without a threshold, a weather question still gets k chunks, and the model answers from them."
+    },
+    {
+     "text": "A threshold drops weak chunks. The bot can say: I do not know."
+    },
+    {
+     "text": "Scores belong to the model: about 0.85 on ada-002, about 0.45 on v3 for the same words.",
+     "say": "Scores belong to the model. For the same words: about zero point eight five on the older model, and zero point four five on the newer one."
+    },
+    {
+     "text": "Your questions score 0.62 to 0.81, the others 0.31 to 0.48. Cut near 0.55.",
+     "say": "Your questions score zero point six two to zero point eight one, and the others zero point three one to zero point four eight. Cut near zero point five five."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Pick each threshold from your own labeled questions."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Exact search scores every vector. It is the truth."
+    },
+    {
+     "text": "An HNSW index skips most vectors. It is fast, and it can miss.",
+     "say": "An H N S W index skips most vectors. It is fast, and it can miss."
+    },
+    {
+     "text": "Compare the two top 5 lists: 4 of 5 match, so recall@5 is 80%.",
+     "say": "Compare the two top five lists. Four of five match, so the recall is eighty percent."
+    },
+    {
+     "text": "A bigger hnsw.ef_search gives better recall, and slower queries.",
+     "say": "A bigger candidate list gives better recall, and slower queries."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Measure recall against exact search, then tune."
+   ]
+  }
+ ]
+}

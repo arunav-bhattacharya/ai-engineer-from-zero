@@ -1,0 +1,410 @@
+{
+ "id": "w08d3",
+ "title": "The agent loop",
+ "minutes": 40,
+ "goal": "By the end you can write an agent loop by hand and explain every way it can stop. You can also add the guards that keep it from running away.",
+ "guess": {
+  "q": "You set max_tokens=1024 on every model call in your agent. Does that cap what one run can cost?",
+  "options": [
+   "Yes, a run can never use more than 1,024 tokens",
+   "Yes, as long as the model uses tools",
+   "No. It caps each reply, and a loop can make many calls, so you also need a step cap and a run budget",
+   "No, max_tokens applies only when you stream"
+  ],
+  "answer": 2,
+  "why": "max_tokens bounds one response. A loop can make dozens of calls, so the run needs its own limits."
+ },
+ "terms": [
+  {
+   "term": "Agent",
+   "plain": "A model that calls tools in a loop until it reaches a goal or a limit."
+  },
+  {
+   "term": "Agent loop",
+   "plain": "Your code that calls the model, runs the tools it asks for and repeats."
+  },
+  {
+   "term": "Stop reason",
+   "plain": "The field that says why the model stopped: it finished, it wants a tool, or it hit a limit."
+  },
+  {
+   "term": "Step cap",
+   "plain": "The most model calls that one run can make before your code stops it."
+  },
+  {
+   "term": "Run budget",
+   "plain": "A token or money limit for a whole run, checked before each model call."
+  }
+ ],
+ "sections": [
+  {
+   "h": "One question, an unknown number of calls",
+   "body": "One round trip answers \"How much is BILL-1001?\" Now try \"What happened to my payment PAY-0043?\" The model must check the payment first. Only when it sees FAILED does it know that it needs the bill behind it. You cannot know in advance how many tool calls a question needs. So one round trip is not enough, and an agent keeps going.\n\n[Simon Willison's definition](https://simonwillison.net/2025/Sep/18/agents/) is the one that most people now use: \"An LLM agent runs tools in a loop to achieve a goal\". LLM means large language model, the kind of model this course uses. Willison points out that \"to achieve a goal\" implies a stop condition, so the loop does not run forever. [Anthropic's 2024 post](https://www.anthropic.com/engineering/building-effective-agents) says the same thing in other words. Agents are \"typically just LLMs using tools based on environmental feedback in a loop\". The feedback is the results that come back from the tools.\n\nThe loop is older than tool calling. The research calls it [ReAct](https://arxiv.org/abs/2210.03629), from Yao and colleagues in 2022. The model repeats three steps:\n1. It writes a short thought, such as \"The payment failed, so I need the bill.\"\n2. It takes an action, such as a bill lookup.\n3. It reads the result.\n\nThe thoughts help the model plan and handle surprises. The actions get facts that the model does not have. Modern tool calling keeps the same loop: the tool call is the action, and the tool result is what the model reads next.\n\nSo an agent loop is ordinary code that you write:\n1. Call the model.\n2. Run the tools it asks for.\n3. Send the results back.\n4. Repeat until the model answers in text, or your code says stop.\n\n**The model picks the next step. Your code owns the loop.**\n\nTwo framings mislead people:\n- \"An agent is a digital employee.\" [Willison](https://simonwillison.net/2025/Sep/18/agents/) calls that his least favorite definition. People carry accountability, and \"putting an AI agent on a performance improvement plan makes no sense\".\n- \"An agent is just tool calling.\" [The KDnuggets interview guide](https://www.kdnuggets.com/10-essential-agentic-ai-interview-questions-for-ai-engineers) says that weak answers stop there. Willison's definition is close to exactly that, so the sources disagree a little.\n\nA fair answer in an interview: the tools and the loop are the mechanism, and the controls around the loop are where the engineering lives.",
+   "refs": [
+    {
+     "title": "I think \"agent\" may finally have a widely enough agreed upon definition (Simon Willison)",
+     "url": "https://simonwillison.net/2025/Sep/18/agents/",
+     "kind": "read"
+    },
+    {
+     "title": "Building effective agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Run the loop free and count its steps",
+    "minutes": 3,
+    "steps": [
+     "Save `w08/agent_loop.py` and `w08/agent_loop_local.py` from the Code section.",
+     "Start Ollama and run `uv run python w08/agent_loop_local.py`.",
+     "Count the `step` lines, and find the step that no code planned."
+    ],
+    "expect": "Two or three `step` lines, then the answer. Step 1 asks for both payment statuses, so two lines share `step 1`. Step 2 looks up BILL-1002, because PAY-0043 failed. A small model can take one step more, or one step less."
+   }
+  },
+  {
+   "h": "Walk through the loop",
+   "body": "`agent_loop.py` is a full agent in about 60 lines. Read `run_agent` with this order in mind:\n1. Start the message list with the question of the user.\n2. Check the guards before every model call. The section on guards below explains them.\n3. Call the model with the tools.\n4. Append the assistant turn to the messages.\n5. If `stop_reason` is not `tool_use`, return the text. The run is over.\n6. If it is `tool_use`, run every requested tool and build one `tool_result` per call.\n7. Append all results in one user message, and go back to step 2.\n\nNow look at what holds the memory. The `messages` list is the short-term memory of the agent. Every tool result stays in it, so the model can use what it learned two steps ago. The list also grows on every step. The model keeps nothing between calls, so every call sends the whole list again, and you pay for every token in it. Each call costs more than the one before.\n\nThe question in the file needs three tool calls. Claude asks for both payment statuses at once. It sees that PAY-0043 failed, and then it asks for that bill. Nothing in the code planned that path. The model chose it from the results, and that choice makes this an agent.\n\n`agent_loop_local.py` runs the same loop, tools and guards on a local model, for free. It imports the tools and caps from `agent_loop.py`, and it talks to the OpenAI-style endpoint of Ollama. Next, we look at the moment the loop ends.",
+   "refs": [
+    {
+     "title": "How tool use works (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+     "kind": "docs"
+    },
+    {
+     "title": "Tool calling (Ollama docs)",
+     "url": "https://docs.ollama.com/capabilities/tool-calling",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Step through the loop with prints",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w08/agent_loop_local.py --trace`.",
+     "Read each `call N sends` line. It lists the role of every message that the model gets on that call.",
+     "Count how many messages each call sends, and how many of them are tool results."
+    ],
+    "expect": "On the usual path: `call 1 sends: user`, then `call 2 sends: user assistant tool tool`, then `call 3 sends: user assistant tool tool assistant tool`. The list only grows, so each call sends everything before it again."
+   }
+  },
+  {
+   "h": "Every way a loop can stop",
+   "body": "A stop reason is the field that says why the model stopped. Your loop is a small state machine over it. On Claude, [the docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) say to keep the loop going while it is `tool_use`. These are the values you see:\n- `end_turn`: the model finished. Return its text.\n- `tool_use`: run the tools and loop.\n- `max_tokens`: the reply hit `max_tokens`, the length cap that you set on one reply, and the model stopped in the middle. On Claude, hidden thinking counts toward that cap (Week 3). Hidden thinking is the reasoning that the model writes before it answers, so a cut-off can come before any text. Treat it as a failure, not as an answer.\n- `refusal`: the model declined. Do not send the same request again in a loop.\n- `pause_turn`: the server-side tool loop of Anthropic hit its cap. Server-side tools, such as web search, are tools that Anthropic runs for you. Send the conversation back, with the paused reply, so that it can continue.\n\nThe other providers use a simpler signal. On OpenAI, a response with no `function_call` items is the final one. [OpenAI's agents guide](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) says that the run ends in one of two ways. A final-output tool gets a call, which is a tool whose only job is to hand back the answer. Or the model replies with no tool calls.\n\nOn Ollama, a message with no `tool_calls` ends the loop. Its OpenAI-style endpoint also sends `finish_reason`: `stop` for an answer and `length` for a reply that got cut off. `agent_loop_local.py` treats `length` as a failure. [The loop example of Ollama](https://docs.ollama.com/capabilities/tool-calling) has no step limit at all, so add one when you copy it.",
+   "refs": [
+    {
+     "title": "How tool use works (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+     "kind": "docs"
+    },
+    {
+     "title": "A practical guide to building agents (OpenAI)",
+     "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Make a reply stop for the wrong reason",
+    "minutes": 3,
+    "steps": [
+     "In `w08/agent_loop_local.py`, set `MAX_TOKENS = 10` and run it.",
+     "Read the result. The reply got cut off, so the loop marks it as a failure and not as an answer.",
+     "Set `MAX_TOKENS` back to 1024.",
+     "With a Claude key, change `max_tokens=1024` to `max_tokens=20` in `agent_loop.py`, and run that file. It costs under a cent."
+    ],
+    "expect": "Ollama gives a line that starts with `[length]` and a few cut-off words. Claude gives a line that starts with `[max_tokens]`. Neither is an answer, and your code can tell, because it checks the stop reason."
+   }
+  },
+  {
+   "h": "Guards that the model cannot talk past",
+   "body": "A loop that the model controls needs guards that the model cannot talk its way past. `agent_loop.py` has three:\n- A step cap: at most `MAX_STEPS` model calls for one question.\n- A run budget: the tokens used so far, checked before each call.\n- A repeat check: your code does not run an exact repeat of an earlier call, with the same tool and the same arguments.\n\nWhy is `max_tokens` not enough? It bounds one response, not the run. A loop can make fifty calls that each stay under the limit. **max_tokens caps one reply, not the run. Cap the run in your code.** Add a wall-clock timeout too, and a kill switch that does not depend on the model.\n\nAgent frameworks are libraries that run this loop for you. They all have a step cap, and the defaults are very different:\n- OpenAI Agents SDK: 10 turns, then it raises `MaxTurnsExceeded`.\n- Quarkus LangChain4j: 10 tool-calling round trips.\n- LangChain4j core: 100 round trips.\n- Spring AI 2.0.2: 40 calls per tool and 150 calls in total.\n- The tool runner of the Claude SDK: a `max_iterations` setting, and the docs state no default.\n\nSo set the cap yourself. Otherwise a Quarkus service and a plain LangChain4j service can run away to very different limits.\n\nYou can meet a story about a \"$47K agent loop\", in which two agents talked to each other for 11 days. It comes from [a retelling by a vendor](https://dev.to/prashar32/the-47k-agent-loop-why-logging-monitoring-and-maxtokens-all-failed-to-stop-it-19ch), with no named company and no primary post-mortem. So treat it as an anecdote. Its lesson still holds: logs and dashboards record a runaway loop, but they do not stop it.",
+   "refs": [
+    {
+     "title": "Running agents (OpenAI Agents SDK docs)",
+     "url": "https://openai.github.io/openai-agents-python/running_agents/",
+     "kind": "docs"
+    },
+    {
+     "title": "Function calling (Quarkus LangChain4j docs)",
+     "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/function-calling.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Tool calling (Spring AI docs)",
+     "url": "https://docs.spring.io/spring-ai/reference/api/tools.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Hit the step cap and the budget on purpose",
+    "minutes": 4,
+    "steps": [
+     "In `w08/agent_loop.py`, set `MAX_STEPS = 1`. Run `uv run python w08/agent_loop_local.py`, which imports the caps from that file.",
+     "Set `MAX_STEPS` back to 6 and `MAX_RUN_TOKENS = 500`, and run it again.",
+     "Set `MAX_RUN_TOKENS` back to `20_000`."
+    ],
+    "expect": "With one step: the `step 1` lines, then `Stopped after 1 steps without a final answer.` With the small budget: a step or two, then `Stopped: run budget spent (...)` with the token count. The model decided neither stop. Your code did."
+   }
+  },
+  {
+   "h": "What long loops cost",
+   "body": "Agents cost more than chat, in three ways:\n- Tokens. [Anthropic's multi-agent post](https://www.anthropic.com/engineering/multi-agent-research-system) says that agents use about 4 times the tokens of chat. Multi-agent systems, where several agents split one task, use about 15 times.\n- Time. Every tool call means one more model round trip or more, and the context grows each time.\n- Errors that stack up. The same post points to \"the compound nature of errors\": a small slip early can derail a long run.\n\nSome quick math shows the third point. Say that each step is right 95% of the time. Then ten steps in a row are all right about 60% of the time (0.95 to the 10th power). That is arithmetic, and no measured rate. Still, it explains why short loops are easier to trust.\n\nParallel calls help with time, because three independent reads cost one round trip instead of three. Small local models need tighter caps. [The practitioner test from the tool calling lesson](https://webscraft.org/blog/yaku-model-ollama-obrati-dlya-agenta-z-tool-calling-porivnyannya-i-benchmarki?lang=en) saw them call the same tool again and again. It suggests a step limit in code, such as 5. On Claude, the effort setting tells the model how hard to think. It changes how many tokens go into each step, tool calls included.",
+   "refs": [
+    {
+     "title": "How we built our multi-agent research system (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "kind": "read"
+    },
+    {
+     "title": "Which Ollama model to choose for a tool-calling agent in 2026 (WebCraft, one practitioner's test)",
+     "url": "https://webscraft.org/blog/yaku-model-ollama-obrati-dlya-agenta-z-tool-calling-porivnyannya-i-benchmarki?lang=en",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Do the stack-up math",
+    "minutes": 2,
+    "steps": [
+     "Save the file below as `w08/stack_up.py` and run it. It calls no model.",
+     "Change `PER_STEP_OK` to 0.99 and run it again."
+    ],
+    "expect": "`10 steps: all right  60%   input tokens for the run  33,000` and `20 steps: all right  36% ... 106,000`. Tokens grow faster than steps, because every call sends the whole list again. At 0.99 per step, 20 steps are all right about 82% of the time.",
+    "code": {
+     "lang": "python",
+     "title": "w08/stack_up.py",
+     "src": "# w08/stack_up.py: errors and tokens stack up over a run. Plain arithmetic, no model.\nPER_STEP_OK = 0.95      # example: each step is right 95% of the time\nFIRST_CALL = 1_500      # example: tokens in the first call (system prompt, tools, question)\nADDED_PER_STEP = 400    # example: tokens each tool call and result adds to the message list\n\nfor steps in (1, 3, 5, 10, 20):\n    all_ok = PER_STEP_OK ** steps\n    tokens = sum(FIRST_CALL + ADDED_PER_STEP * i for i in range(steps))   # every call resends everything\n    print(f\"{steps:2} steps: all right {all_ok:4.0%}   input tokens for the run {tokens:7,}\")\n",
+     "run": "uv run python w08/stack_up.py"
+    }
+   }
+  }
+ ],
+ "analogy": "An agent loop is like a Temporal workflow whose next step the model chooses at run time. The parts map like this:\n- each model call and each tool call is like an activity\n- the message list is like the workflow history\n- the step cap is the guard that you put on any retry loop\n\nThe analogy breaks on determinism. A Temporal workflow replays the same code path every time. The model can choose a different path for the same input.",
+ "diagram": "<svg viewBox=\"0 0 520 206\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The agent loop: check guards, call the model, run tools, repeat until an answer or a stop\"><rect class=\"bx\" x=\"8\" y=\"30\" width=\"104\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"60.0\" y=\"56.0\" font-size=\"13\" text-anchor=\"middle\">Question</text><rect class=\"bxg\" x=\"130\" y=\"30\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"190.0\" y=\"56.0\" font-size=\"13\" text-anchor=\"middle\">Guards ok?</text><rect class=\"bxt\" x=\"268\" y=\"30\" width=\"116\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"326.0\" y=\"56.0\" font-size=\"13\" text-anchor=\"middle\">Call model</text><rect class=\"bxo\" x=\"402\" y=\"30\" width=\"110\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"457.0\" y=\"56.0\" font-size=\"13\" text-anchor=\"middle\">tool_use?</text><rect class=\"bxp\" x=\"130\" y=\"150\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"190.0\" y=\"176.0\" font-size=\"13\" text-anchor=\"middle\">Stop safely</text><rect class=\"bxg\" x=\"268\" y=\"150\" width=\"116\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"326.0\" y=\"176.0\" font-size=\"13\" text-anchor=\"middle\">Run tools</text><rect class=\"bxt\" x=\"402\" y=\"150\" width=\"110\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"457.0\" y=\"176.0\" font-size=\"13\" text-anchor=\"middle\">Answer</text><line class=\"ln\" x1=\"112\" y1=\"52\" x2=\"127\" y2=\"52\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"250\" y1=\"52\" x2=\"265\" y2=\"52\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"384\" y1=\"52\" x2=\"399\" y2=\"52\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"457\" y1=\"74\" x2=\"457\" y2=\"147\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"465\" y=\"115\" font-size=\"11\" text-anchor=\"start\">no</text><line class=\"ln\" x1=\"420\" y1=\"74\" x2=\"362\" y2=\"147\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"404\" y=\"104\" font-size=\"11\" text-anchor=\"start\">yes</text><line class=\"ln\" x1=\"290\" y1=\"150\" x2=\"228\" y2=\"77\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"266\" y=\"124\" font-size=\"11\" text-anchor=\"start\">loop</text><line class=\"lnd\" x1=\"190\" y1=\"74\" x2=\"190\" y2=\"147\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"198\" y=\"115\" font-size=\"11\" text-anchor=\"start\">no</text></svg>",
+ "diagram_caption": "Each pass checks the guards and calls the model. Then it runs tools and loops, or it returns the answer.",
+ "worked": {
+  "title": "A run that recovers from a bad ID",
+  "steps": [
+   {
+    "say": "The user asks \"What happened to payment 43?\" There is no ID in the right format. So the model guesses, and it calls `get_payment_status` with \"43\". This is step 1 of the run.",
+    "code": "step 1: get_payment_status({'payment_id': '43'}) -> No record '43'. IDs look like PAY-0042.\n",
+    "lang": "text"
+   },
+   {
+    "say": "The error is instructive, so the model can fix its own call. It tries again with PAY-0043. A vague \"not found\" leaves it to guess, or to loop.",
+    "code": "step 2: get_payment_status({'payment_id': 'PAY-0043'}) -> {\"status\": \"FAILED\", \"bill_id\": \"BILL-1002\", ...}\n",
+    "lang": "text"
+   },
+   {
+    "say": "The payment failed, so the model decides on its own to look up the bill. No code planned this step. The message list holds every earlier result, so the model still knows why the payment failed.",
+    "code": "step 3: get_bill({'bill_id': 'BILL-1002'}) -> {\"payee\": \"Metro Water\", \"amount_due_usd\": 41.75, ...}\n",
+    "lang": "text"
+   },
+   {
+    "say": "Step 4 returns `end_turn` with an answer: the payment failed because the bank account closed, and $41.75 is still due. The run used four model calls.",
+    "code": "",
+    "lang": ""
+   },
+   {
+    "say": "Now ask what cap you need. With `MAX_STEPS = 3`, this run stops before its answer. With no cap, a model that keeps sending \"43\" never stops. Pick a cap above your normal runs, and log every time a run hits it.",
+    "code": "",
+    "lang": ""
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w08/agent_loop.py",
+   "src": "# w08/agent_loop.py: a hand-rolled agent loop on Claude with three guards. agent_loop_local.py runs it free.\nimport json\nimport sys\n\nimport anthropic\n\nMODEL = \"claude-haiku-5-5\"   # try claude-sonnet-5-5 for harder tasks\nMAX_STEPS = 6                # guard 1: most model calls for one question\nMAX_RUN_TOKENS = 20_000      # guard 2: token budget for the whole run, checked before each call\nclient = anthropic.Anthropic()\n\n# Fake data and two read-only tools.\nBILLS = {\"BILL-1001\": {\"payee\": \"City Power\", \"amount_due_usd\": 84.20, \"due_date\": \"2026-12-28\"},\n         \"BILL-1002\": {\"payee\": \"Metro Water\", \"amount_due_usd\": 41.75, \"due_date\": \"2027-01-03\"}}\nPAYMENTS = {\"PAY-0042\": {\"bill_id\": \"BILL-1001\", \"amount_usd\": 84.20, \"status\": \"POSTED\"},\n            \"PAY-0043\": {\"bill_id\": \"BILL-1002\", \"amount_usd\": 41.75, \"status\": \"FAILED\",\n                         \"reason\": \"bank account closed\"}}\nTABLES = {\"get_bill\": BILLS, \"get_payment_status\": PAYMENTS}\n\n\ndef one_id(field, example):\n    return {\"type\": \"object\", \"additionalProperties\": False, \"required\": [field],\n            \"properties\": {field: {\"type\": \"string\", \"description\": f\"For example {example}\"}}}\n\n\nTOOLS = [\n    {\"name\": \"get_bill\", \"strict\": True, \"input_schema\": one_id(\"bill_id\", \"BILL-1001\"),\n     \"description\": \"Get one bill's payee, amount due and due date as JSON. Read only.\"},\n    {\"name\": \"get_payment_status\", \"strict\": True, \"input_schema\": one_id(\"payment_id\", \"PAY-0042\"),\n     \"description\": \"Get one payment's status (POSTED, SCHEDULED or FAILED), its bill_id and, \"\n                    \"if it failed, the reason. Read only.\"},\n]\n\n\ndef run_tool(name, args):\n    \"\"\"Returns (text, is_error). An error is text the model can act on.\"\"\"\n    table = TABLES.get(name)\n    if table is None:\n        return f\"Unknown tool {name}. Use get_bill or get_payment_status.\", True\n    key = next(iter(args.values()), \"\")\n    if key not in table:\n        return f\"No record {key!r}. IDs look like {next(iter(table))}.\", True\n    return json.dumps({\"id\": key, **table[key]}), False\n\n\ndef run_agent(question):\n    messages, used, seen = [{\"role\": \"user\", \"content\": question}], 0, set()\n    for step in range(1, MAX_STEPS + 1):\n        if used > MAX_RUN_TOKENS:\n            return f\"Stopped: run budget spent ({used} tokens).\"\n        resp = client.messages.create(model=MODEL, max_tokens=1024, tools=TOOLS, messages=messages)\n        used += resp.usage.input_tokens + resp.usage.output_tokens\n        messages.append({\"role\": \"assistant\", \"content\": resp.content})\n        if resp.stop_reason != \"tool_use\":   # end_turn, max_tokens, refusal and so on\n            text = \"\".join(b.text for b in resp.content if b.type == \"text\")\n            return text if resp.stop_reason == \"end_turn\" else f\"[{resp.stop_reason}] {text}\"\n        results = []\n        for b in (b for b in resp.content if b.type == \"tool_use\"):\n            call = (b.name, json.dumps(b.input, sort_keys=True))   # guard 3: no exact repeats\n            if call in seen:\n                text, err = \"Not run: you already made this exact call. Use the earlier result.\", True\n            else:\n                text, err = run_tool(b.name, b.input)\n            seen.add(call)\n            print(f\"step {step}: {b.name}({b.input}) -> {text[:70]}\")\n            results.append({\"type\": \"tool_result\", \"tool_use_id\": b.id, \"content\": text, \"is_error\": err})\n        messages.append({\"role\": \"user\", \"content\": results})   # every result, one message\n    return f\"Stopped after {MAX_STEPS} steps without a final answer.\"\n\n\nif __name__ == \"__main__\":\n    question = \" \".join(sys.argv[1:])\n    print(run_agent(question or \"Did payments PAY-0042 and PAY-0043 go through? If one failed, how much is still due?\"))\n",
+   "run": "uv run python w08/agent_loop.py"
+  },
+  {
+   "lang": "python",
+   "title": "w08/agent_loop_local.py",
+   "src": "# w08/agent_loop_local.py: the same loop, tools and guards on a local model (Ollama, free).\n# Add --trace to print what the message list holds before every model call.\nimport json\nimport sys\n\nfrom openai import OpenAI\nfrom agent_loop import MAX_RUN_TOKENS, MAX_STEPS, TOOLS, run_tool\n\nMODEL = \"qwen3.5:4b\"     # qwen3.5:9b misses fewer calls\nMAX_TOKENS = 1024        # per reply, like max_tokens on Claude\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nLOCAL_TOOLS = [{\"type\": \"function\", \"function\": {\"name\": t[\"name\"], \"description\": t[\"description\"],\n                                                 \"parameters\": t[\"input_schema\"]}} for t in TOOLS]\n\n\ndef run_agent(question):\n    messages, used, seen = [{\"role\": \"user\", \"content\": question}], 0, set()\n    for step in range(1, MAX_STEPS + 1):\n        if used > MAX_RUN_TOKENS:\n            return f\"Stopped: run budget spent ({used} tokens).\"\n        if \"--trace\" in sys.argv:\n            print(f\"  call {step} sends: {' '.join(m['role'] for m in messages)}\")\n        resp = client.chat.completions.create(model=MODEL, messages=messages, tools=LOCAL_TOOLS,\n                                              max_tokens=MAX_TOKENS, reasoning_effort=\"none\")\n        used += resp.usage.total_tokens\n        msg, finish = resp.choices[0].message, resp.choices[0].finish_reason\n        if not msg.tool_calls:   # \"stop\" is a real answer; \"length\" means the reply was cut off\n            return msg.content if finish == \"stop\" else f\"[{finish}] {msg.content}\"\n        messages.append({\"role\": \"assistant\", \"content\": msg.content or \"\",\n                         \"tool_calls\": [c.model_dump() for c in msg.tool_calls]})\n        for call in msg.tool_calls:\n            args = json.loads(call.function.arguments)\n            key = (call.function.name, json.dumps(args, sort_keys=True))   # guard 3: no exact repeats\n            if key in seen:\n                text = \"Not run: you already made this exact call. Use the earlier result.\"\n            else:\n                text, _ = run_tool(call.function.name, args)\n            seen.add(key)\n            print(f\"step {step}: {call.function.name}({args}) -> {text[:70]}\")\n            messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": text})\n    return f\"Stopped after {MAX_STEPS} steps without a final answer.\"\n\n\nif __name__ == \"__main__\":\n    question = \" \".join(a for a in sys.argv[1:] if a != \"--trace\")\n    print(run_agent(question or \"Did payments PAY-0042 and PAY-0043 go through? If one failed, how much is still due?\"))\n",
+   "run": "uv run python w08/agent_loop_local.py --trace"
+  }
+ ],
+ "kotlin": "On the JVM the framework runs the loop, so your job is to set its limits. In LangChain4j, `maxToolCallingRoundTrips` defaults to 100, and it counts model replies that contain tool calls. Quarkus LangChain4j defaults to 10. Set it with `quarkus.langchain4j.ai-service.max-tool-calling-round-trips`, or per service on `@RegisterAiService`. Quarkus also has `max-tool-calls-per-response` (0 means no limit), which throws `ToolCallsLimitExceededException` when a reply goes over it. The `ToolCallingAdvisor` of Spring AI owns its loop. It has limits of 40 per tool and 150 in total, and `THROW` is the default when a run hits them. Check the current Quarkus LangChain4j docs for exact names.\n\n```properties\n# application.properties: state the caps, do not trust the defaults\nquarkus.langchain4j.ai-service.max-tool-calling-round-trips=6\nquarkus.langchain4j.ai-service.max-tool-calls-per-response=3\n\n```\n\n```kotlin\n@RegisterAiService(tools = [PaymentLookupTools::class], maxToolCallingRoundTrips = 6)\ninterface PaymentAgent {\n    fun ask(@UserMessage question: String): String\n}\n\n```",
+ "mistake": "A team relies on `max_tokens` or a dashboard alert to stop a runaway agent. But `max_tokens` bounds one reply, and an alert tells you only after the money is gone. Inside the loop itself, add:\n- a step cap\n- a run budget, checked before each call\n- a repeat check\n\nThen set the cap of your framework explicitly.",
+ "tie_in": "You already guard retry loops with a maximum attempt count and a timeout. An agent loop needs the same guards, because here the model decides whether to go round again.",
+ "task": {
+  "title": "Make the loop fail safely",
+  "steps": [
+   "Run `uv run python w08/agent_loop.py`, or the free `w08/agent_loop_local.py`, and count the steps it prints.",
+   "Set `MAX_STEPS = 2`, run it again and read the stop message.",
+   "Add a wall-clock guard that stops the run after 30 seconds.",
+   "Log every step as one JSON line: step number, tool, arguments, is_error and the tokens used so far.",
+   "Make `get_bill` always return \"Error: service unavailable\". Count how many times the model tries again before it gives up.",
+   "Set the run budget to 2,000 tokens, and see which guard fires first.",
+   "Write down the step cap that you want to ship for this agent, and the reason.",
+   "Commit your work: `git add -A && git commit -m \"w08d3\"`."
+  ],
+  "hints": [
+   "`time.monotonic()` at the start of `run_agent` gives you a clock that never jumps.",
+   "To fake an outage, return the error string from `run_tool` before it looks anything up."
+  ],
+  "done_when": "You are done when each guard fires at least once, and your log shows exactly why each run stopped."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 to 4 sentences, how an agent loop works and why it needs guards. Mention stop_reason and max_tokens.",
+  "answer": "The loop calls the model with tools, runs the tools it asks for and sends the results back, until stop_reason says that the model is done. The model picks each step, but our code owns the loop. max_tokens limits only one reply, so a loop can still make many calls and spend a lot. So we add a step cap, a run budget and a repeat check, and we set the cap of the framework ourselves."
+ },
+ "recap": [
+  "An agent runs tools in a loop to reach a goal. The goal implies a stop.",
+  "The loop is your code. The message list is its short-term memory.",
+  "Loop while stop_reason is tool_use. Treat max_tokens and refusal as failures.",
+  "max_tokens caps one reply, not the run. Add a step cap, a run budget and a repeat check.",
+  "Default caps differ: 10 in the OpenAI SDK and Quarkus, 100 in LangChain4j, 150 calls in Spring AI.",
+  "Agents use about 4 times the tokens of chat, and errors stack up over long runs."
+ ],
+ "check": [
+  {
+   "q": "Two services hit the same model bug that calls a tool forever. One uses Quarkus LangChain4j defaults, the other plain LangChain4j defaults. What happens?",
+   "options": [
+    "Both stop after 10 round trips",
+    "Both run until the provider rate-limits them",
+    "Neither stops, because neither has a default cap",
+    "Quarkus stops after 10 round trips, and plain LangChain4j goes on to 100"
+   ],
+   "answer": 3,
+   "why": "The defaults differ by ten times. That is why you set the cap explicitly."
+  },
+  {
+   "q": "Halfway through a run, a Claude reply comes back with stop_reason max_tokens. What must the loop do?",
+   "options": [
+    "Treat it as a cut-off failure. Do not use it as the answer, and retry once with a larger max_tokens, or report it",
+    "Return the text as the final answer",
+    "Run any tool calls in it, then continue",
+    "Ignore it and call the model again with the same messages"
+   ],
+   "answer": 0,
+   "why": "max_tokens means that the reply got cut off, possibly in the middle of a tool call. So it is not a finished answer and not a safe request."
+  },
+  {
+   "q": "The model calls get_payment_status with the same ID four times in a row, and each call succeeds. Which guard catches this earliest?",
+   "options": [
+    "The step cap",
+    "The repeat check on tool name plus arguments",
+    "max_tokens",
+    "The wall-clock timeout"
+   ],
+   "answer": 1,
+   "why": "The repeat check fires on the second identical call, before the cap or the clock."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Interview angle: \"This agent loops forever on some inputs. Find out why and fix it.\" [One interview prep site](https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/) lists this kind of live debugging task. Its examples are illustrative, and they do not come from real candidates. A strong answer goes in this order:\n1. Stop the damage. Add a hard step cap, a budget per run that you check before each call, and a wall-clock timeout. Know the default cap of your framework.\n2. Find the cause. Trace each step: tool name, arguments, result and tokens. Loops usually come from a tool that keeps failing with a vague error, or from a model that cannot tell that it is done.\n3. Fix the cause. Make errors instructive, and give the model a way out, such as an `escalate_to_human` tool or a final-answer tool. Also detect repeats.\n4. Prove it. Add the failing input to your eval set from Week 7, and run it several times.\n\nThe OpenAI Agents SDK shows how a framework packages this. `max_turns` defaults to 10, and `max_turns=None` turns the limit off. You can also pass `error_handlers` with a `\"max_turns\"` key. Then the SDK returns a controlled final answer, and it does not raise `MaxTurnsExceeded`. [The SDK docs](https://openai.github.io/openai-agents-python/running_agents/) cover this.\n\nWhen do you use the tool runner of an SDK, and when a loop that you write by hand? Runners are shorter, and they catch tool exceptions for you. A loop by hand is better when you need any of these:\n- a human approval step in the middle of a run\n- your own logs or traces on every step\n- different behavior per tool, such as writes that run one at a time\n\nLong runs raise one more question: what happens if the process dies at step 7? A plain loop starts again from zero, which repeats work and can repeat writes. [Temporal](https://docs.temporal.io/ai) sells durable execution for \"long-running, stateful agent loops\" that \"pick up exactly where they left off after a failure\". The research system of Anthropic resumes from checkpoints for the same reason. Week 9 builds that."
+ },
+ "sources": [
+  {
+   "title": "I think \"agent\" may finally have a widely enough agreed upon definition (Simon Willison)",
+   "url": "https://simonwillison.net/2025/Sep/18/agents/"
+  },
+  {
+   "title": "How tool use works (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+  },
+  {
+   "title": "Running agents (OpenAI Agents SDK docs)",
+   "url": "https://openai.github.io/openai-agents-python/running_agents/"
+  },
+  {
+   "title": "Function calling (Quarkus LangChain4j docs)",
+   "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/function-calling.html"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d1",
+   "idea": "A token is a small chunk of text, often part of a word. Models read, write and bill text in tokens."
+  },
+  {
+   "id": "w03d2",
+   "idea": "Each model call is stateless. You send the whole list of messages every time, and the stop reason of the reply, such as end_turn, says why the model stopped."
+  },
+  {
+   "id": "w08d1",
+   "idea": "One tool round trip: the model replies with a tool_use request, and your code runs it. You send a tool_result back in the next message, so that the model can answer."
+  },
+  {
+   "id": "w08d2",
+   "idea": "An instructive error says what went wrong and what to try next, so that the model can fix its own call and not guess."
+  }
+ ],
+ "iso": {
+  "intro": "One question about a failed payment needs an unknown number of tool calls. Step through the loop, a run that recovers from a bad ID, every way a loop stops, and the guards.",
+  "learn": [
+   "Why one round trip is not enough",
+   "What your loop does on each pass",
+   "How an instructive error fixes a bad ID",
+   "Who picks the next step",
+   "Every way a loop can stop",
+   "Which guards stop a runaway loop"
+  ],
+  "steps": [
+   {
+    "t": "One question needs an unknown number of calls",
+    "sec": 0,
+    "b": "The user asks about payment 43. What the model asks next depends on each result, so one round trip is not enough.",
+    "c": [
+     "insight",
+     "Key idea",
+     "An agent runs tools in a loop to reach a goal."
+    ]
+   },
+   {
+    "t": "Your code runs the loop, and the model picks each step",
+    "sec": 1,
+    "b": "Check the guards, call the model, run the tools, and append all results in one message. Then go round again.",
+    "c": [
+     "tip",
+     "Analogy",
+     "A retry loop where the model decides whether to go round again."
+    ]
+   },
+   {
+    "t": "An instructive error lets the model fix a bad ID",
+    "sec": 1,
+    "b": "The model guesses <code>43</code>. The tool says what IDs look like, and the model tries again with <code>PAY-0043</code>. The payment failed.",
+    "c": [
+     "next",
+     "Rule",
+     "An error that says what to try turns a dead end into a second try."
+    ]
+   },
+   {
+    "t": "The model looks up the bill on its own, then answers",
+    "sec": 1,
+    "b": "No code planned the bill lookup. The message list holds every result, so the model still knows why the payment failed.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The model picks the next step. Your code owns the loop."
+    ]
+   },
+   {
+    "t": "A loop can stop for several reasons",
+    "sec": 2,
+    "b": "<code>end_turn</code> returns the answer and <code>tool_use</code> loops. <code>max_tokens</code> and <code>refusal</code> are failures, not answers.",
+    "c": [
+     "warn",
+     "The trap",
+     "A reply cut off by max_tokens looks like text, but it is not an answer."
+    ]
+   },
+   {
+    "t": "Guards in your code stop a runaway loop",
+    "sec": 3,
+    "b": "<code>max_tokens</code> caps one reply. A step cap, a run budget and a repeat check cap the run, and the model cannot talk past them.",
+    "c": [
+     "next",
+     "Rule",
+     "max_tokens caps one reply, not the run. Cap the run in your code."
+    ]
+   }
+  ]
+ }
+}

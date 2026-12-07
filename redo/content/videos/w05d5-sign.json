@@ -1,0 +1,94 @@
+{
+ "slug": "w05d5-sign",
+ "title": "Search is a sort: read the sign",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION+FAMILIAR",
+   "lines": [
+    "A customer asks the help bot: when does automatic payment happen?",
+    "The database sends back a number for the best chunk: zero point one eight.",
+    "Is that good, or bad?",
+    "Start with what you already know. The numpy code from last week."
+   ]
+  },
+  {
+   "id": "sort",
+   "beat": "SHRINK+SHOW",
+   "lines": [
+    "Search is a sort.",
+    "Score every chunk against the question.",
+    "Sort the scores, best first, and keep the top few.",
+    "Then drop the weak ones.",
+    "That is the whole retriever, in about ten lines."
+   ]
+  },
+  {
+   "id": "compass",
+   "beat": "ANALOGY+MAP",
+   "lines": [
+    "Think of two hikers who walk north-east.",
+    "One walks two kilometers. The other walks ten.",
+    "They still go the same way.",
+    "The distance walked is the length of a vector. The heading is its direction.",
+    "And for an embedding, the heading carries the meaning."
+   ]
+  },
+  {
+   "id": "three",
+   "beat": "NAME",
+   "lines": [
+    "Cosine similarity looks only at the angle. One means the same direction.",
+    "The dot product multiplies the matching numbers, and adds them up.",
+    "On vectors of length one, it is exactly the cosine, with less work.",
+    "The Euclidean distance is the gap between the arrow tips.",
+    "On vectors of length one, all three give the same ranking.",
+    "On raw vectors, the dot product also rewards length. So normalize first."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT",
+   "lines": [
+    "Now score three chunks by hand. A, B and C.",
+    "Their similarities are zero point nine six, zero point eight, and zero point three six.",
+    "Postgres reports one minus the similarity. That is a distance.",
+    "Someone keeps each chunk above zero point five, on the distance column. Which chunks survive?",
+    "Make a guess."
+   ]
+  },
+  {
+   "id": "bug",
+   "beat": "BREAK+SHOW",
+   "lines": [
+    "Only C. The worst chunk.",
+    "On the similarity column, A and B stay, and C goes.",
+    "On the distance column, the same rule keeps only C.",
+    "Nothing fails. The answers just get worse."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So read the sign before you sort.",
+    "Databases return distances, where lower is better.",
+    "Your numpy code returns similarities, where higher is better.",
+    "Name each column distance or similarity, and convert in one place.",
+    "One gap in the docs. Oracle does not say directly that its cosine distance is one minus the similarity.",
+    "So check it on two known vectors."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So, zero point one eight. Good, or bad?",
+    "As a distance, it means a similarity of zero point eight two. That is close.",
+    "Similarity: higher is better. Distance: lower is better.",
+    "Read the sign before you sort."
+   ]
+  }
+ ]
+}

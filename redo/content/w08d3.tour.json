@@ -1,0 +1,135 @@
+{
+ "lesson": "w08d3",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w08d3.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A user asks your bill helper: what happened to my payment 43?",
+     "say": "A user asks your bill helper: what happened to my payment forty-three?"
+    },
+    {
+     "text": "Your app sends the question and two tools. The model asks for the payment first."
+    },
+    {
+     "text": "What it asks next depends on the result. So nobody knows the number of calls in advance, and one round trip is not enough."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "An agent runs tools in a loop to reach a goal."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Before every model call, your code checks the guards: the steps so far, and the tokens so far."
+    },
+    {
+     "text": "Then it calls the model, with the tools and the whole message list."
+    },
+    {
+     "text": "If stop_reason is tool_use, your code runs every tool that the model asks for.",
+     "say": "If the stop reason is tool use, your code runs every tool that the model asks for."
+    },
+    {
+     "text": "It appends all the results in one user message. Then it goes round again."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A retry loop where the model decides whether to go round again."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The question has no ID in the right format. So the model guesses: get_payment_status with 43.",
+     "say": "The question has no ID in the right format. So the model guesses: get payment status, with forty-three."
+    },
+    {
+     "text": "The tool replies with an error that teaches: No record 43. IDs look like PAY-0042.",
+     "say": "The tool replies with an error that teaches: no record forty-three. IDs look like pay zero zero four two."
+    },
+    {
+     "text": "The model fixes its own call and asks for PAY-0043. The payment FAILED: the bank account closed.",
+     "say": "The model fixes its own call, and asks for pay zero zero four three. The payment failed: the bank account closed."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "An error that says what to try turns a dead end into a second try."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "No code planned the next step. The model asks for the bill behind the payment: BILL-1002.",
+     "say": "No code planned the next step. The model asks for the bill behind the payment: bill one zero zero two."
+    },
+    {
+     "text": "The message list holds every earlier result. So the model still knows why the payment failed."
+    },
+    {
+     "text": "The fourth call ends with end_turn: the bank account closed, and $41.75 is still due.",
+     "say": "The fourth call ends with end turn: the bank account closed, and forty-one dollars and seventy-five cents is still due."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The model picks the next step. Your code owns the loop."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "end_turn: the model finished. Your code returns its text.",
+     "say": "End turn: the model finished. Your code returns its text."
+    },
+    {
+     "text": "tool_use: your code runs the tools, and loops.",
+     "say": "Tool use: your code runs the tools, and loops."
+    },
+    {
+     "text": "max_tokens: the reply hit its length cap, and the model stopped in the middle. That is a failure, not an answer.",
+     "say": "Max tokens: the reply hit its length cap, and the model stopped in the middle. That is a failure, not an answer."
+    },
+    {
+     "text": "refusal: the model declined. Do not send the same request again in a loop.",
+     "say": "Refusal: the model declined. Do not send the same request again in a loop."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A reply cut off by max_tokens looks like text, but it is not an answer."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "max_tokens caps one reply, not the run. A loop can make fifty calls, and each one stays under that cap.",
+     "say": "Max tokens caps one reply, not the run. A loop can make fifty calls, and each one stays under that cap."
+    },
+    {
+     "text": "A step cap stops the run after a set number of model calls. Here, six."
+    },
+    {
+     "text": "A run budget counts the tokens so far, and your code checks it before each call."
+    },
+    {
+     "text": "A repeat check refuses an exact repeat of an earlier call. The model cannot talk past any of these guards."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "max_tokens caps one reply, not the run. Cap the run in your code."
+   ]
+  }
+ ]
+}

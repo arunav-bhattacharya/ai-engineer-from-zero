@@ -1,0 +1,266 @@
+{
+ "slug": "w05d5-sign",
+ "title": "Search is a sort: read the sign",
+ "duration": 184.275,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION+FAMILIAR",
+   "start": 0.0,
+   "end": 19.258,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 4.495,
+     "text": "A customer asks the help bot: when does automatic payment happen?"
+    },
+    {
+     "start": 5.895,
+     "end": 10.106,
+     "text": "The database sends back a number for the best chunk: zero point one eight."
+    },
+    {
+     "start": 11.056,
+     "end": 12.645,
+     "text": "Is that good, or bad?"
+    },
+    {
+     "start": 14.045,
+     "end": 18.058,
+     "text": "Start with what you already know. The numpy code from last week."
+    }
+   ]
+  },
+  {
+   "id": "sort",
+   "beat": "SHRINK+SHOW",
+   "start": 19.258,
+   "end": 36.732,
+   "lines": [
+    {
+     "start": 20.058,
+     "end": 21.446,
+     "text": "Search is a sort."
+    },
+    {
+     "start": 22.396,
+     "end": 24.685,
+     "text": "Score every chunk against the question."
+    },
+    {
+     "start": 25.635,
+     "end": 29.151,
+     "text": "Sort the scores, best first, and keep the top few."
+    },
+    {
+     "start": 30.301,
+     "end": 31.891,
+     "text": "Then drop the weak ones."
+    },
+    {
+     "start": 32.841,
+     "end": 35.532,
+     "text": "That is the whole retriever, in about ten lines."
+    }
+   ]
+  },
+  {
+   "id": "compass",
+   "beat": "ANALOGY+MAP",
+   "start": 36.732,
+   "end": 58.206,
+   "lines": [
+    {
+     "start": 37.532,
+     "end": 39.887,
+     "text": "Think of two hikers who walk north-east."
+    },
+    {
+     "start": 40.837,
+     "end": 44.825,
+     "text": "One walks two kilometers. The other walks ten."
+    },
+    {
+     "start": 45.775,
+     "end": 47.331,
+     "text": "They still go the same way."
+    },
+    {
+     "start": 48.281,
+     "end": 53.22,
+     "text": "The distance walked is the length of a vector. The heading is its direction."
+    },
+    {
+     "start": 54.17,
+     "end": 57.006,
+     "text": "And for an embedding, the heading carries the meaning."
+    }
+   ]
+  },
+  {
+   "id": "three",
+   "beat": "NAME",
+   "start": 58.206,
+   "end": 89.516,
+   "lines": [
+    {
+     "start": 59.006,
+     "end": 63.926,
+     "text": "Cosine similarity looks only at the angle. One means the same direction."
+    },
+    {
+     "start": 64.876,
+     "end": 68.85,
+     "text": "The dot product multiplies the matching numbers, and adds them up."
+    },
+    {
+     "start": 69.8,
+     "end": 73.797,
+     "text": "On vectors of length one, it is exactly the cosine, with less work."
+    },
+    {
+     "start": 74.747,
+     "end": 77.848,
+     "text": "The Euclidean distance is the gap between the arrow tips."
+    },
+    {
+     "start": 78.798,
+     "end": 82.077,
+     "text": "On vectors of length one, all three give the same ranking."
+    },
+    {
+     "start": 83.027,
+     "end": 88.316,
+     "text": "On raw vectors, the dot product also rewards length. So normalize first."
+    }
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT",
+   "start": 89.516,
+   "end": 116.387,
+   "lines": [
+    {
+     "start": 90.316,
+     "end": 94.517,
+     "text": "Now score three chunks by hand. A, B and C."
+    },
+    {
+     "start": 95.467,
+     "end": 100.342,
+     "text": "Their similarities are zero point nine six, zero point eight, and zero point three six."
+    },
+    {
+     "start": 101.292,
+     "end": 105.917,
+     "text": "Postgres reports one minus the similarity. That is a distance."
+    },
+    {
+     "start": 106.867,
+     "end": 112.933,
+     "text": "Someone keeps each chunk above zero point five, on the distance column. Which chunks survive?"
+    },
+    {
+     "start": 114.333,
+     "end": 115.187,
+     "text": "Make a guess."
+    }
+   ]
+  },
+  {
+   "id": "bug",
+   "beat": "BREAK+SHOW",
+   "start": 116.387,
+   "end": 134.526,
+   "lines": [
+    {
+     "start": 117.187,
+     "end": 119.847,
+     "text": "Only C. The worst chunk."
+    },
+    {
+     "start": 120.797,
+     "end": 124.635,
+     "text": "On the similarity column, A and B stay, and C goes."
+    },
+    {
+     "start": 125.585,
+     "end": 128.788,
+     "text": "On the distance column, the same rule keeps only C."
+    },
+    {
+     "start": 129.738,
+     "end": 133.326,
+     "text": "Nothing fails. The answers just get worse."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 134.526,
+   "end": 163.33,
+   "lines": [
+    {
+     "start": 135.326,
+     "end": 137.407,
+     "text": "So read the sign before you sort."
+    },
+    {
+     "start": 138.357,
+     "end": 141.327,
+     "text": "Databases return distances, where lower is better."
+    },
+    {
+     "start": 142.277,
+     "end": 145.827,
+     "text": "Your numpy code returns similarities, where higher is better."
+    },
+    {
+     "start": 146.777,
+     "end": 151.127,
+     "text": "Name each column distance or similarity, and convert in one place."
+    },
+    {
+     "start": 152.077,
+     "end": 159.001,
+     "text": "One gap in the docs. Oracle does not say directly that its cosine distance is one minus the similarity."
+    },
+    {
+     "start": 160.151,
+     "end": 162.13,
+     "text": "So check it on two known vectors."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 163.33,
+   "end": 184.275,
+   "lines": [
+    {
+     "start": 164.13,
+     "end": 167.804,
+     "text": "So, zero point one eight. Good, or bad?"
+    },
+    {
+     "start": 169.204,
+     "end": 174.905,
+     "text": "As a distance, it means a similarity of zero point eight two. That is close."
+    },
+    {
+     "start": 175.855,
+     "end": 180.546,
+     "text": "Similarity: higher is better. Distance: lower is better."
+    },
+    {
+     "start": 181.496,
+     "end": 183.075,
+     "text": "Read the sign before you sort."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 19.851,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.138,
+     "text": "A user asks your bill helper: what happened to my payment 43?"
+    },
+    {
+     "t": 5.388,
+     "d": 4.907,
+     "text": "Your app sends the question and two tools. The model asks for the payment first."
+    },
+    {
+     "t": 11.046,
+     "d": 7.506,
+     "text": "What it asks next depends on the result. So nobody knows the number of calls in advance, and one round trip is not enough."
+    }
+   ]
+  },
+  {
+   "dur": 23.633,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.279,
+     "text": "Before every model call, your code checks the guards: the steps so far, and the tokens so far."
+    },
+    {
+     "t": 7.529,
+     "d": 3.416,
+     "text": "Then it calls the model, with the tools and the whole message list."
+    },
+    {
+     "t": 11.694,
+     "d": 4.929,
+     "text": "If stop_reason is tool_use, your code runs every tool that the model asks for."
+    },
+    {
+     "t": 17.374,
+     "d": 4.959,
+     "text": "It appends all the results in one user message. Then it goes round again."
+    }
+   ]
+  },
+  {
+   "dur": 25.064,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.763,
+     "text": "The question has no ID in the right format. So the model guesses: get_payment_status with 43."
+    },
+    {
+     "t": 8.013,
+     "d": 7.599,
+     "text": "The tool replies with an error that teaches: No record 43. IDs look like PAY-0042."
+    },
+    {
+     "t": 16.362,
+     "d": 7.402,
+     "text": "The model fixes its own call and asks for PAY-0043. The payment FAILED: the bank account closed."
+    }
+   ]
+  },
+  {
+   "dur": 23.255,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.89,
+     "text": "No code planned the next step. The model asks for the bill behind the payment: BILL-1002."
+    },
+    {
+     "t": 8.14,
+     "d": 6.026,
+     "text": "The message list holds every earlier result. So the model still knows why the payment failed."
+    },
+    {
+     "t": 14.915,
+     "d": 7.04,
+     "text": "The fourth call ends with end_turn: the bank account closed, and $41.75 is still due."
+    }
+   ]
+  },
+  {
+   "dur": 24.199,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.312,
+     "text": "end_turn: the model finished. Your code returns its text."
+    },
+    {
+     "t": 5.562,
+     "d": 2.933,
+     "text": "tool_use: your code runs the tools, and loops."
+    },
+    {
+     "t": 9.245,
+     "d": 7.365,
+     "text": "max_tokens: the reply hit its length cap, and the model stopped in the middle. That is a failure, not an answer."
+    },
+    {
+     "t": 17.36,
+     "d": 5.538,
+     "text": "refusal: the model declined. Do not send the same request again in a loop."
+    }
+   ]
+  },
+  {
+   "dur": 29.294,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.962,
+     "text": "max_tokens caps one reply, not the run. A loop can make fifty calls, and each one stays under that cap."
+    },
+    {
+     "t": 9.212,
+     "d": 5.512,
+     "text": "A step cap stops the run after a set number of model calls. Here, six."
+    },
+    {
+     "t": 15.474,
+     "d": 4.565,
+     "text": "A run budget counts the tokens so far, and your code checks it before each call."
+    },
+    {
+     "t": 20.789,
+     "d": 7.205,
+     "text": "A repeat check refuses an exact repeat of an earlier call. The model cannot talk past any of these guards."
+    }
+   ]
+  }
+ ]
+}
