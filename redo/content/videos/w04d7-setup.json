@@ -1,0 +1,86 @@
+{
+ "slug": "w04d7-setup",
+ "title": "The ticket classifier and its test",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Few-shot scores one ticket better than zero-shot.",
+    "So is few-shot better? ..."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Here is a familiar job. A support ticket arrives, and someone must route it.",
+    "A ticket says: my payment failed, and the bill is due tomorrow.",
+    "The classifier returns J S O N: payment failed, priority high, and a short reason.",
+    "But which prompt does it best? Rules only, or rules with examples?",
+    "Here is the wish. A number that says which prompt is better."
+   ]
+  },
+  {
+   "id": "fix",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Perhaps you think: easy. Try a few tickets by hand, and pick the prompt that looks better.",
+    "Now watch. Change the prompt and the model at the same time.",
+    "The score moves. But which change moved it?",
+    "Well. Two changes at once teach you nothing."
+   ]
+  },
+  {
+   "id": "ab",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of an A B test of two retry policies. You replay the same traffic through both.",
+    "Map it. The traffic is the twenty labeled tickets.",
+    "The two policies are the prompts, and the only change is the examples.",
+    "And the metrics are the scores against the gold labels."
+   ]
+  },
+  {
+   "id": "tricky",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now, three tickets are tricky on purpose. Pause, and make a guess.",
+    "Ticket seven is about autopay, but the bill is due today. So its priority is high.",
+    "Ticket nineteen says two times, yet a fee was doubled. So it is about fees.",
+    "Ticket twenty mentions a failed payment, but it describes a scam email.",
+    "So it is fraud. When a ticket fits fraud and another category, fraud wins."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This is a classifier: a program that puts each input into one label from a fixed set.",
+    "The gold labels are the answers that a person decided are correct.",
+    "And accuracy is the share of tickets where the label matches the gold label."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does the picture break?",
+    "Replayed traffic gives the same result every time. A model can flip a ticket between runs.",
+    "And with twenty tickets, one ticket is five points. A gap of one ticket can be noise.",
+    "So run twice, read the misses, and grow the test set before you trust a small gap."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the question. Few-shot scores one ticket better. Is it better?",
+    "Not yet. One ticket is inside the noise.",
+    "Change one thing, hold the rest still, and count fraud on its own.",
+    "Next, we see how the script scores each reply."
+   ]
+  }
+ ]
+}

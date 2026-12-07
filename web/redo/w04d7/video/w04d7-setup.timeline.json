@@ -1,0 +1,226 @@
+{
+ "slug": "w04d7-setup",
+ "title": "The ticket classifier and its test",
+ "duration": 180.933,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 7.913,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 3.69,
+     "text": "Few-shot scores one ticket better than zero-shot."
+    },
+    {
+     "start": 4.84,
+     "end": 6.713,
+     "text": "So is few-shot better? ..."
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "FAMILIAR + PAIN",
+   "start": 7.913,
+   "end": 38.101,
+   "lines": [
+    {
+     "start": 8.713,
+     "end": 12.853,
+     "text": "Here is a familiar job. A support ticket arrives, and someone must route it."
+    },
+    {
+     "start": 13.803,
+     "end": 17.963,
+     "text": "A ticket says: my payment failed, and the bill is due tomorrow."
+    },
+    {
+     "start": 18.913,
+     "end": 24.829,
+     "text": "The classifier returns J S O N: payment failed, priority high, and a short reason."
+    },
+    {
+     "start": 25.979,
+     "end": 31.289,
+     "text": "But which prompt does it best? Rules only, or rules with examples?"
+    },
+    {
+     "start": 32.689,
+     "end": 36.901,
+     "text": "Here is the wish. A number that says which prompt is better."
+    }
+   ]
+  },
+  {
+   "id": "fix",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 38.101,
+   "end": 60.695,
+   "lines": [
+    {
+     "start": 38.901,
+     "end": 44.904,
+     "text": "Perhaps you think: easy. Try a few tickets by hand, and pick the prompt that looks better."
+    },
+    {
+     "start": 46.054,
+     "end": 50.377,
+     "text": "Now watch. Change the prompt and the model at the same time."
+    },
+    {
+     "start": 51.327,
+     "end": 54.805,
+     "text": "The score moves. But which change moved it?"
+    },
+    {
+     "start": 56.205,
+     "end": 59.495,
+     "text": "Well. Two changes at once teach you nothing."
+    }
+   ]
+  },
+  {
+   "id": "ab",
+   "beat": "ANALOGY + MAP",
+   "start": 60.695,
+   "end": 81.636,
+   "lines": [
+    {
+     "start": 61.495,
+     "end": 66.869,
+     "text": "Think of an A B test of two retry policies. You replay the same traffic through both."
+    },
+    {
+     "start": 67.819,
+     "end": 71.586,
+     "text": "Map it. The traffic is the twenty labeled tickets."
+    },
+    {
+     "start": 72.536,
+     "end": 76.449,
+     "text": "The two policies are the prompts, and the only change is the examples."
+    },
+    {
+     "start": 77.399,
+     "end": 80.436,
+     "text": "And the metrics are the scores against the gold labels."
+    }
+   ]
+  },
+  {
+   "id": "tricky",
+   "beat": "PREDICT + SHOW",
+   "start": 81.636,
+   "end": 118.599,
+   "lines": [
+    {
+     "start": 82.436,
+     "end": 87.442,
+     "text": "Now, three tickets are tricky on purpose. Pause, and make a guess."
+    },
+    {
+     "start": 90.642,
+     "end": 96.781,
+     "text": "Ticket seven is about autopay, but the bill is due today. So its priority is high."
+    },
+    {
+     "start": 97.731,
+     "end": 104.121,
+     "text": "Ticket nineteen says two times, yet a fee was doubled. So it is about fees."
+    },
+    {
+     "start": 105.071,
+     "end": 109.885,
+     "text": "Ticket twenty mentions a failed payment, but it describes a scam email."
+    },
+    {
+     "start": 111.035,
+     "end": 117.399,
+     "text": "So it is fraud. When a ticket fits fraud and another category, fraud wins."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 118.599,
+   "end": 136.538,
+   "lines": [
+    {
+     "start": 119.399,
+     "end": 125.447,
+     "text": "This is a classifier: a program that puts each input into one label from a fixed set."
+    },
+    {
+     "start": 126.397,
+     "end": 130.093,
+     "text": "The gold labels are the answers that a person decided are correct."
+    },
+    {
+     "start": 131.043,
+     "end": 135.338,
+     "text": "And accuracy is the share of tickets where the label matches the gold label."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 136.538,
+   "end": 159.518,
+   "lines": [
+    {
+     "start": 137.338,
+     "end": 138.817,
+     "text": "Now, where does the picture break?"
+    },
+    {
+     "start": 140.217,
+     "end": 146.188,
+     "text": "Replayed traffic gives the same result every time. A model can flip a ticket between runs."
+    },
+    {
+     "start": 147.138,
+     "end": 152.677,
+     "text": "And with twenty tickets, one ticket is five points. A gap of one ticket can be noise."
+    },
+    {
+     "start": 153.827,
+     "end": 158.318,
+     "text": "So run twice, read the misses, and grow the test set before you trust a small gap."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 159.518,
+   "end": 180.933,
+   "lines": [
+    {
+     "start": 160.318,
+     "end": 165.567,
+     "text": "So, back to the question. Few-shot scores one ticket better. Is it better?"
+    },
+    {
+     "start": 166.967,
+     "end": 170.69,
+     "text": "Not yet. One ticket is inside the noise."
+    },
+    {
+     "start": 171.64,
+     "end": 175.688,
+     "text": "Change one thing, hold the rest still, and count fraud on its own."
+    },
+    {
+     "start": 176.638,
+     "end": 179.733,
+     "text": "Next, we see how the script scores each reply."
+    }
+   ]
+  }
+ ]
+}

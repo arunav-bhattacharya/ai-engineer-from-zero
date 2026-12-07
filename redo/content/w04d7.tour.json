@@ -1,0 +1,146 @@
+{
+ "lesson": "w04d7",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w04d7.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Ticket 1 arrives: a payment to the electric company failed, and the bill is due tomorrow.",
+     "say": "Ticket one arrives: a payment to the electric company failed, and the bill is due tomorrow."
+    },
+    {
+     "text": "Your code wraps the ticket in tags, and sends it to the model with the rules."
+    },
+    {
+     "text": "The model returns JSON: the category payment_failed, the priority high, and a short reason.",
+     "say": "The model returns J S O N: the category payment failed, the priority high, and a short reason."
+    },
+    {
+     "text": "There are seven categories and three priorities. The rules give each category a one-line definition."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Well-defined labels make a good classifier."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Zero-shot sends the rules only."
+    },
+    {
+     "text": "Fixed few-shot adds 7 hand-picked examples, one per category, from a pool of 14.",
+     "say": "Fixed few-shot adds seven hand-picked examples, one per category, from a pool of fourteen."
+    },
+    {
+     "text": "Retrieved few-shot picks the 4 pool examples most similar to each ticket, with embeddings.",
+     "say": "Retrieved few-shot picks the four pool examples most similar to each ticket, with embeddings."
+    },
+    {
+     "text": "All three run on the same 20 tickets, with the same model and rules. Only the examples change.",
+     "say": "All three run on the same twenty tickets, with the same model and rules. Only the examples change."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Change one thing per run, and hold the rest still."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Ticket 7 is about autopay, but the bill is due today. So its priority is high.",
+     "say": "Ticket seven is about autopay, but the bill is due today. So its priority is high."
+    },
+    {
+     "text": "Ticket 19 says two times, yet a fee was doubled, and no payment was. So it is about fees.",
+     "say": "Ticket nineteen says two times, yet a fee was doubled, and no payment was. So it is about fees."
+    },
+    {
+     "text": "Ticket 20 mentions a failed payment, but it describes a scam email. So it is fraud.",
+     "say": "Ticket twenty mentions a failed payment, but it describes a scam email. So it is fraud."
+    },
+    {
+     "text": "When a ticket fits fraud and another category, fraud wins. A missed fraud case costs the customer money."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "When a ticket fits fraud and another category, fraud wins."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The scorer drops any think block, and finds the JSON.",
+     "say": "The scorer drops any think block, and finds the J S O N."
+    },
+    {
+     "text": "A label outside the allowed set, or a reply with no JSON, counts as wrong.",
+     "say": "A label outside the allowed set, or a reply with no J S O N, counts as wrong."
+    },
+    {
+     "text": "Each label gets an accuracy score against the gold label, and both labels get one together."
+    },
+    {
+     "text": "Fraud caught gets its own count. Two fraud tickets with one caught is 50 percent.",
+     "say": "Fraud caught gets its own count. Two fraud tickets with one caught is fifty percent."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "A missed fraud ticket costs far more than a wrong label on a how-to question. Count fraud on its own."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Read the misses first. Usually a flipped ticket sits on a boundary that an example covers."
+    },
+    {
+     "text": "With 20 tickets, one ticket is 5 points. A score of 80% really means about 62% to 98%.",
+     "say": "With twenty tickets, one ticket is five points. A score of eighty percent really means about sixty-two to ninety-eight percent."
+    },
+    {
+     "text": "If you disagree with a gold label, fix the label or the rule. Labels have bugs too."
+    },
+    {
+     "text": "In the guide of Anthropic, retrieved examples raised accuracy from 0.74 to 0.94 on 68 tickets.",
+     "say": "In the guide of Anthropic, retrieved examples raised accuracy from zero point seven four to zero point nine four, on sixty-eight tickets."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Read the misses before you read the score."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A JSON schema with the allowed labels makes the server enforce the label set.",
+     "say": "A J S O N schema with the allowed labels makes the server enforce the label set."
+    },
+    {
+     "text": "A bad reply gets one retry. Then the ticket goes to a human queue, with any ticket labeled general."
+    },
+    {
+     "text": "Track accuracy per category, and grow the test set to a few hundred tickets."
+    },
+    {
+     "text": "A schema guarantees the shape and the label set. The label can still be wrong."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A schema guarantees the shape. It cannot guarantee the right label."
+   ]
+  }
+ ]
+}

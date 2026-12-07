@@ -1,0 +1,435 @@
+{
+ "id": "w04d7",
+ "title": "Build: ticket classifier",
+ "minutes": 45,
+ "goal": "By the end, you can build an LLM ticket classifier with JSON output. You can also measure whether examples beat zero-shot on 20 labeled tickets.",
+ "guess": {
+  "q": "The classification guide of Anthropic started with a simple prompt that scored 0.74 on test tickets. Which change gave the biggest jump?",
+  "options": [
+   "Adding \"think step by step\"",
+   "Retrieving the 5 most similar labeled examples for each ticket",
+   "A longer system prompt",
+   "A stronger persona line"
+  ],
+  "answer": 1,
+  "why": "Retrieved examples raised accuracy from 0.74 to 0.94 on 68 test tickets. Reasoning on top gave a smaller gain, to 0.97."
+ },
+ "terms": [
+  {
+   "term": "Classifier",
+   "plain": "A program that puts each input into one label from a fixed set."
+  },
+  {
+   "term": "Gold label",
+   "plain": "The answer that a person decided is correct for a test case."
+  },
+  {
+   "term": "Accuracy",
+   "plain": "The share of test cases where the predicted label matches the gold label."
+  },
+  {
+   "term": "Recall",
+   "plain": "Of all the cases that truly have a label, the share that the classifier caught."
+  },
+  {
+   "term": "Tie-break rule",
+   "plain": "A rule that decides the label when a ticket fits two categories, such as: fraud wins."
+  },
+  {
+   "term": "Retrieved examples",
+   "plain": "Few-shot examples picked for each ticket, because they are the most similar ones in your pool."
+  }
+ ],
+ "sections": [
+  {
+   "h": "What you build",
+   "body": "You build a classifier: a program that puts each input into one label from a fixed set. It reads one support ticket for a fake bill-payment app. It returns JSON with a category and a priority, plus a short reason for the human who reads it.\n\nTicket 1 says: \"My payment to the electric company failed with error E102 and the bill is due tomorrow.\" A good reply is `{\"category\": \"payment_failed\", \"priority\": \"high\", \"reason\": \"Payment failed and the bill is due tomorrow.\"}`.\n\nThere are seven categories: `payment_failed`, `duplicate_charge`, `autopay`, `account_access`, `fees`, `fraud` and `general`. Priority is `high`, `medium` or `low`. Then you score three prompts on the same 20 labeled tickets.\n\n- Zero-shot: the rules only.\n- Fixed few-shot: the rules plus 7 hand-picked examples, one per category.\n- Retrieved few-shot (optional): the rules plus the 4 pool examples most similar to each ticket, measured with embeddings.\n\nEverything else stays the same, so any gap in the scores points at the examples. The examples come from a separate pool of 14, written from the rules. None of them is one of the 20 test tickets.\n\nBefore any model call, meet the data. Then we look at why an LLM fits this job at all.",
+   "refs": [
+    {
+     "title": "Ticket routing, Claude docs",
+     "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing",
+     "kind": "docs"
+    },
+    {
+     "title": "Classification guide, Claude cookbook",
+     "url": "https://platform.claude.com/cookbook/capabilities-classification-guide",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Meet the data first",
+    "minutes": 2,
+    "steps": [
+     "Save the three files from the Code section into `w04/classifier/`.",
+     "Save the snippet as `w04/classifier/check_data.py`, and run it. It makes no model calls."
+    ],
+    "expect": "`test tickets: 20 | pool examples: 14`. Every category has 3 test tickets except `duplicate_charge`, which has 2. Priorities are 8 high, 6 medium and 6 low. The last line is `test tickets that are also examples: none`.",
+    "code": {
+     "title": "w04/classifier/check_data.py",
+     "src": "# w04/classifier/check_data.py\n# Look at the data before you run 60 calls: sizes, label mix, and no test ticket in the example pool.\nfrom collections import Counter\nfrom w04.classifier.tickets import TICKETS, EXAMPLE_POOL\n\nprint(\"test tickets:\", len(TICKETS), \"| pool examples:\", len(EXAMPLE_POOL))\nprint(\"test categories:\", dict(Counter(row[2] for row in TICKETS)))\nprint(\"test priorities:\", dict(Counter(row[3] for row in TICKETS)))\nleaks = {row[1] for row in TICKETS} & {row[0] for row in EXAMPLE_POOL}\nprint(\"test tickets that are also examples:\", leaks or \"none\")\n",
+     "lang": "python",
+     "run": "uv run python w04/classifier/check_data.py"
+    }
+   }
+  },
+  {
+   "h": "Why an LLM, and why these rules",
+   "body": "[The ticket routing guide of Anthropic](https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing) says that an LLM beats classic machine learning in some situations. Classic machine learning means that you train a model from many labeled tickets. The LLM wins in these cases:\n\n- You have little labeled data.\n- The categories change over time.\n- The text is messy, and the rules depend on meaning.\n- You want a short explanation with each label.\n\nThe guide also says that routing quality \"is directly proportional to how well-defined your system's categories are.\" Routing quality means how well tickets reach the queue of the right team. So the prompt gives each category a one-line definition, and it spells out the priority rules.\n\nTwo tie-break rules matter. Each ticket gets exactly one category. When a ticket fits fraud and another category, fraud wins, because a missed fraud case costs the customer money.\n\nSome tickets are tricky on purpose.\n\n- Ticket 7 is about autopay, but the bill is due today, so its priority is high.\n- Ticket 19 says \"two times\", yet it is about fees, because a fee was doubled and no payment was.\n- Ticket 20 mentions a failed payment, but it describes a scam email, so it is fraud.\n\nRules decide the labels, and code decides the score. Next, we see how the script scores a reply.",
+   "refs": [
+    {
+     "title": "Ticket routing, Claude docs",
+     "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing",
+     "kind": "docs"
+    },
+    {
+     "title": "Enterprise case classification agent, UiPath Engineering",
+     "url": "https://engineering.uipath.com/enterprise-case-classification-agent-support-ticket-routing-with-ai-de5c822d8153",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Run the three tricky tickets",
+    "minutes": 3,
+    "steps": [
+     "Save the snippet as `w04/classifier/tricky.py`. It classifies tickets 7, 19 and 20 with the zero-shot prompt.",
+     "Run it. For each miss, find the rule in `RULES` that decides it."
+    ],
+    "expect": "Three lines in the form `#19 got <category>/<priority>, want fees/medium`, each with the short reason of the model. Small models often miss at least one, such as a `duplicate_charge` label on ticket 19.",
+    "code": {
+     "title": "w04/classifier/tricky.py",
+     "src": "# w04/classifier/tricky.py\n# Classify only the three tickets that test the tie-break rules, with the zero-shot prompt.\nfrom llm import chat\nfrom w04.classifier.classify import parse\nfrom w04.classifier.ticket_prompts import zero_shot\nfrom w04.classifier.tickets import TICKETS\n\nfor tid, text, gold_cat, gold_pri in TICKETS:\n    if tid in (7, 19, 20):\n        system, messages = zero_shot(text)\n        data = parse(chat(messages, system=system, temperature=0)) or {}\n        print(f\"#{tid} got {data.get('category')}/{data.get('priority')}, want {gold_cat}/{gold_pri}\")\n        print(f\"    reason: {data.get('reason')}\")\n",
+     "lang": "python",
+     "run": "uv run python w04/classifier/tricky.py"
+    }
+   }
+  },
+  {
+   "h": "How scoring works",
+   "body": "The script parses each reply defensively. Then it compares the reply with the gold labels, the answers that a person decided are correct.\n\n- It drops any `<think>` block, where some local models write their thinking, and finds the JSON. Then it checks that both labels are allowed values.\n- A reply that it cannot parse counts as wrong. In production, that reply goes to a retry or a human queue.\n- It scores each label on its own, and both together. Each score is accuracy: the share of tickets where the predicted label matches the gold label.\n- It counts the fraud tickets that it caught separately. This is recall for fraud: of all the real fraud tickets, the share that it caught. Two fraud tickets with one caught is 50 percent.\n- It logs every raw reply to a JSONL (JSON Lines) file, with one JSON object per line, named after the prompt version.\n\n**A missed fraud ticket costs far more than a wrong label on a how-to question. Count fraud on its own.**\n\nA score is only a number until you read what sits behind it. Next, we read the results.",
+   "refs": [
+    {
+     "title": "Classification guide, Claude cookbook",
+     "url": "https://platform.claude.com/cookbook/capabilities-classification-guide",
+     "kind": "read"
+    },
+    {
+     "title": "Evals FAQ, Hamel Husain",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Feed the parser bad replies",
+    "minutes": 2,
+    "steps": [
+     "Save the snippet as `w04/classifier/try_parse.py`.",
+     "Run it. It makes no model call."
+    ],
+    "expect": "The clean reply and the one with a `<think>` block both parse into a dict. `label not allowed`, `prose, no JSON` and `cut off` all return `None`, so the scorer counts them as wrong.",
+    "code": {
+     "title": "w04/classifier/try_parse.py",
+     "src": "# w04/classifier/try_parse.py\n# Feed the parser the replies that break scoring in real runs. No model call is needed.\nfrom w04.classifier.classify import parse\n\nREPLIES = {\n    \"clean JSON\": '{\"category\": \"fees\", \"priority\": \"low\", \"reason\": \"Fee question.\"}',\n    \"think block first\": '<think>Fee or fraud? Fees.</think>\\n{\"category\": \"fees\", \"priority\": \"low\", \"reason\": \"x\"}',\n    \"label not allowed\": '{\"category\": \"billing\", \"priority\": \"low\", \"reason\": \"x\"}',\n    \"prose, no JSON\": \"This looks like a fee question to me.\",\n    \"cut off\": '{\"category\": \"fees\", \"prior',\n}\nfor name, reply in REPLIES.items():\n    print(f\"{name:18} -> {parse(reply)}\")\n",
+     "lang": "python",
+     "run": "uv run python w04/classifier/try_parse.py"
+    }
+   }
+  },
+  {
+   "h": "Reading your results",
+   "body": "Your numbers depend on the model, so there is no fixed right result.\n\n**Read the misses before you read the score.**\n\n- If few-shot wins, look at which tickets flipped. Usually they sit on a boundary that an example covers.\n- If there is no gap, the rules are perhaps clear enough already. Zero-shot is cheaper, so that is a fine result.\n- With 20 tickets, one ticket is 5 points. A gap of one or two tickets can be noise.\n- If you disagree with a gold label, fix the label or the rule. Labels have bugs too.\n- Fix bad JSON first. A format failure is cheaper to fix than a wrong label.\n\nFor a sense of scale, [the classification guide of Anthropic](https://platform.claude.com/cookbook/capabilities-classification-guide) had 10 categories and 68 test tickets. A simple prompt scored 0.74, which means 74 percent right. Retrieved examples raised it to 0.94.\n\nA good score on 20 tickets is a start, and only a start. Next, we turn the experiment into a service.",
+   "refs": [
+    {
+     "title": "Evals FAQ, Hamel Husain",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    },
+    {
+     "title": "Enterprise case classification agent, UiPath Engineering",
+     "url": "https://engineering.uipath.com/enterprise-case-classification-agent-support-ticket-routing-with-ai-de5c822d8153",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "How big is the noise?",
+    "minutes": 2,
+    "steps": [
+     "Save the snippet as `w04/classifier/noise.py`.",
+     "Run it. It needs no model, only arithmetic."
+    ],
+    "expect": "`20 tickets: one ticket =  5.0 points, 80% really means about 62% to 98%`. At 100 tickets the range shrinks to about 72% to 88%, and at 400 to about 76% to 84%. A gap of one ticket on 20 is well inside the noise.",
+    "code": {
+     "title": "w04/classifier/noise.py",
+     "src": "# w04/classifier/noise.py\n# How big a gap can be luck? A rough 95 percent range for an accuracy measured on n tickets.\nimport math\n\nACCURACY = 0.80  # example: the classifier gets 80 percent right\nfor n in (20, 100, 400):\n    margin = 1.96 * math.sqrt(ACCURACY * (1 - ACCURACY) / n)  # normal approximation\n    print(f\"{n:3} tickets: one ticket = {100 / n:4.1f} points, 80% really means about \"\n          f\"{ACCURACY - margin:.0%} to {min(1, ACCURACY + margin):.0%}\")\n",
+     "lang": "python",
+     "run": "uv run python w04/classifier/noise.py"
+    }
+   }
+  },
+  {
+   "h": "From experiment to service",
+   "body": "A real classifier needs a few more pieces. Later lessons cover each one.\n\n- Use structured output from w03d4, so the API enforces the label set for you.\n- On Claude, [the guide of Anthropic recommends](https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing) Haiku 5.5 at low effort for this job, which keeps its thinking short. `llm.py`, your shared helper from w03d1, keeps the defaults. So call the SDK (the Python library of the provider) directly to set effort.\n- Retry once on bad output. Then send the ticket to a human queue, along with any ticket labeled `general`.\n- Grow the test set to a few hundred tickets. [The sample target of Anthropic](https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing) is 95 percent accuracy over 100 tests.\n- Track accuracy per category, so one weak category cannot hide inside a good total.\n- With 20 or more categories, use a hierarchy: a broad group first, then a second classifier inside it.\n\nOllama can enforce the labels too. Its OpenAI-compatible endpoint takes a JSON schema in `response_format`, with type `json_schema`. [The docs of Ollama](https://docs.ollama.com/capabilities/structured-outputs) say that structured outputs work through `response_format`. [Its source code](https://raw.githubusercontent.com/ollama/ollama/v0.40.11/openai/openai.go) puts that schema into the same `format` field that `/api/chat` uses. It ignores `name` and `strict`.\n\n[The support classifier of UiPath from 2026](https://engineering.uipath.com/enterprise-case-classification-agent-support-ticket-routing-with-ai-de5c822d8153) is a good real example. Ticket fields were all correct at creation less than half the time. Its final design retrieved solved tickets as examples, and it limited the output to valid combinations of labels.",
+   "refs": [
+    {
+     "title": "AI Services, Quarkus LangChain4j docs",
+     "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Guardrails, Quarkus LangChain4j docs",
+     "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/guardrails.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Ticket routing, Claude docs",
+     "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Let the server enforce the labels",
+    "minutes": 4,
+    "steps": [
+     "Save the snippet as `w04/classifier/schema_labels.py`. It sends a JSON schema with the allowed labels in `response_format`. Ollama puts that schema into the `format` field that `/api/chat` uses, so the output must fit it.",
+     "Run it on the first 5 tickets.",
+     "Compare the labels with the gold ones."
+    ],
+    "expect": "Five lines such as `#1 payment_failed/high (gold payment_failed/high)`. Every reply parses with plain `json.loads`, with no regex and no cleanup of think blocks. A schema guarantees the shape and the label set, but the label can still be wrong.",
+    "code": {
+     "title": "w04/classifier/schema_labels.py",
+     "src": "# w04/classifier/schema_labels.py\n# Let the server enforce the label set: Ollama turns a JSON schema into a hard limit on the output.\nimport json\nfrom openai import OpenAI\nfrom w04.classifier.ticket_prompts import CATEGORIES, PRIORITIES, RULES\nfrom w04.classifier.tickets import TICKETS\n\nSCHEMA = {\"type\": \"object\", \"required\": [\"category\", \"priority\", \"reason\"], \"properties\": {\n    \"category\": {\"type\": \"string\", \"enum\": CATEGORIES},\n    \"priority\": {\"type\": \"string\", \"enum\": PRIORITIES},\n    \"reason\": {\"type\": \"string\"}}}\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\nfor tid, text, gold_cat, gold_pri in TICKETS[:5]:\n    resp = client.chat.completions.create(\n        model=\"qwen3.5:4b\", temperature=0,\n        messages=[{\"role\": \"system\", \"content\": RULES}, {\"role\": \"user\", \"content\": f\"<ticket>{text}</ticket>\"}],\n        response_format={\"type\": \"json_schema\", \"json_schema\": {\"name\": \"ticket_label\", \"schema\": SCHEMA}},\n    )\n    data = json.loads(resp.choices[0].message.content)  # no regex and no think-stripping needed\n    print(f\"#{tid} {data['category']}/{data['priority']} (gold {gold_cat}/{gold_pri})\")\n",
+     "lang": "python",
+     "run": "uv run python w04/classifier/schema_labels.py"
+    }
+   }
+  }
+ ],
+ "analogy": "This build is an A/B test, like a comparison of two retry policies that replays the same traffic through both. You change one thing, hold everything else still, and compare the numbers. Change the prompt and the model at once, and you learn nothing. Where it breaks: replayed traffic gives the same result every time. A model can flip a ticket between runs, so run twice before you trust a small gap.",
+ "diagram": "<svg viewBox=\"0 0 520 230\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Twenty tickets go through three prompts: zero-shot, fixed examples and retrieved examples. All three use the same model, and each result is scored against gold labels.\"><text class=\"ts\" x=\"260\" y=\"18\" font-size=\"11\" text-anchor=\"middle\">same model, same rules, same 20 tickets</text><rect class=\"bx\" x=\"14\" y=\"93\" width=\"104\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"66\" y=\"120\" font-size=\"13\" text-anchor=\"middle\">20 tickets</text><rect class=\"bxt\" x=\"148\" y=\"34\" width=\"140\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"218\" y=\"57\" font-size=\"13\" text-anchor=\"middle\">Zero-shot</text><rect class=\"bxo\" x=\"148\" y=\"97\" width=\"140\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"218\" y=\"120\" font-size=\"13\" text-anchor=\"middle\">Fixed examples</text><rect class=\"bxp\" x=\"148\" y=\"160\" width=\"140\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"218\" y=\"183\" font-size=\"13\" text-anchor=\"middle\">Retrieved</text><line class=\"ln\" x1=\"118\" y1=\"104\" x2=\"144\" y2=\"60\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"118\" y1=\"115\" x2=\"144\" y2=\"115\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"118\" y1=\"126\" x2=\"144\" y2=\"170\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"318\" y=\"93\" width=\"84\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"360\" y=\"120\" font-size=\"13\" text-anchor=\"middle\">Model</text><line class=\"ln\" x1=\"288\" y1=\"52\" x2=\"314\" y2=\"104\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"288\" y1=\"115\" x2=\"314\" y2=\"115\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"288\" y1=\"178\" x2=\"314\" y2=\"126\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"402\" y1=\"115\" x2=\"422\" y2=\"115\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"426\" y=\"93\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"466\" y=\"120\" font-size=\"13\" text-anchor=\"middle\">Score</text><text class=\"ts\" x=\"360\" y=\"158\" font-size=\"11\" text-anchor=\"middle\">JSON out</text><text class=\"ts\" x=\"466\" y=\"158\" font-size=\"11\" text-anchor=\"middle\">vs gold labels</text><text class=\"ts\" x=\"218\" y=\"216\" font-size=\"11\" text-anchor=\"middle\">optional: 4 nearest from a pool of 14</text></svg>",
+ "diagram_caption": "One thing changes: the examples. Everything else stays the same.",
+ "worked": {
+  "title": "Score five replies by hand",
+  "steps": [
+   {
+    "say": "Before you run 60 calls, score five replies by hand, so you know what the numbers in the output mean. Here are five gold labels next to made-up predictions.",
+    "code": "#   gold                       predicted\n2   duplicate_charge / high    duplicate_charge / high\n7   autopay / high             autopay / low\n11  fraud / high               account_access / high\n19  fees / medium              duplicate_charge / medium\n20  fraud / high               fraud / high\n",
+    "lang": "text"
+   },
+   {
+    "say": "Count the matches for each label.\n\n- Category: tickets 2, 7 and 20 are right, so 3 of 5.\n- Priority: tickets 2, 11, 19 and 20 are right, so 4 of 5.\n- Both labels: only tickets 2 and 20, so 2 of 5.\n\nA routing queue feels the \"both\" number."
+   },
+   {
+    "say": "Fraud caught: there are two fraud tickets, and only ticket 20 was caught, so 1 of 2. Ticket 11 went to the login queue. Someone else changed the email of that customer, and the customer now waits behind password resets. That one miss matters more than the other two."
+   },
+   {
+    "say": "Read each miss for a cause.\n\n- On ticket 7, the model ignored the \"due today\" rule.\n- On ticket 19, a keyword beat the rule.\n- On ticket 11, the fraud tie-break did not land.\n\nEach cause points at a fix: an example for 7 and 19, and a clearer tie-break for 11."
+   },
+   {
+    "say": "Decide what this sample can tell you. With five tickets, each one is 20 points, so you never ship on this. Twenty tickets are better, and a few hundred are better still."
+   }
+  ]
+ },
+ "code": [
+  {
+   "title": "w04/classifier/tickets.py",
+   "src": "# w04/classifier/tickets.py\n# Fake data for a fake bill-payment app. Two lists that must never mix:\n# TICKETS is the test set with gold labels. EXAMPLE_POOL is where examples come from.\n\n# Test set. Each row: (id, ticket text, category, priority)\nTICKETS = [\n    (1, \"My payment to the electric company failed with error E102 and the bill is due tomorrow.\", \"payment_failed\", \"high\"),\n    (2, \"Your app took my rent payment twice today. I only clicked pay once. Now my account is overdrawn.\", \"duplicate_charge\", \"high\"),\n    (3, \"How do I change the date my autopay runs?\", \"autopay\", \"low\"),\n    (4, \"I can't log in. The code you text me never arrives.\", \"account_access\", \"medium\"),\n    (5, \"What is the convenience fee for paying with a debit card?\", \"fees\", \"low\"),\n    (6, \"There is a $600 payment to a phone company I have never used. I did not make this.\", \"fraud\", \"high\"),\n    (7, \"Autopay did not run for my internet bill and it is due today.\", \"autopay\", \"high\"),\n    (8, \"Your app is great, but please add a dark mode.\", \"general\", \"low\"),\n    (9, \"I got a $35 late fee but I paid on the 3rd, before the due date. Please remove it.\", \"fees\", \"medium\"),\n    (10, \"My card was declined when I tried to pay my gas bill. The card works everywhere else.\", \"payment_failed\", \"medium\"),\n    (11, \"Someone changed the email on my account last night. It wasn't me and now I can't log in.\", \"fraud\", \"high\"),\n    (12, \"I forgot my password and the reset link has expired.\", \"account_access\", \"medium\"),\n    (13, \"How do I add a second bank account to pay from?\", \"general\", \"low\"),\n    (14, \"The same $89.99 phone payment shows twice in my bank account. I only paid once.\", \"duplicate_charge\", \"high\"),\n    (15, \"Please cancel autopay for my phone bill. I switched providers.\", \"autopay\", \"low\"),\n    (16, \"My payment has said 'processing' for 5 days and the biller says they never got it.\", \"payment_failed\", \"medium\"),\n    (17, \"I'm locked out after too many tries and my mortgage payment is due tomorrow.\", \"account_access\", \"high\"),\n    (18, \"Can I get a paper statement mailed to me each month?\", \"general\", \"low\"),\n    (19, \"The late fee shows up two times on my statement for the same bill. Please remove the extra one.\", \"fees\", \"medium\"),\n    (20, \"I got an email saying my payment failed, asking me to confirm my card number on a link. Is this you?\", \"fraud\", \"high\"),\n]\n\n# Example pool, written from the rules: two per category. (ticket, category, priority, reason)\nEXAMPLE_POOL = [\n    (\"The pay button shows 'error 500' for my water bill, and it is due in two days.\", \"payment_failed\", \"high\", \"Payment errors and the bill is due within 2 days.\"),\n    (\"My bank says the payment to my gas company bounced back last week.\", \"payment_failed\", \"medium\", \"Payment was returned and needs follow-up.\"),\n    (\"I see two identical $120 payments to my water company from this morning.\", \"duplicate_charge\", \"high\", \"The same bill payment was taken twice.\"),\n    (\"My insurance bill was paid twice last month and I am still waiting for the extra money.\", \"duplicate_charge\", \"high\", \"A payment was taken twice and not yet returned.\"),\n    (\"My autopay paid last month's amount instead of the new bill amount.\", \"autopay\", \"medium\", \"Autopay used the wrong amount and needs a fix.\"),\n    (\"Can autopay pay the full statement balance instead of the minimum?\", \"autopay\", \"low\", \"Question about autopay settings.\"),\n    (\"How do I turn on two-step login?\", \"account_access\", \"low\", \"How-to question about login.\"),\n    (\"The app says my account is disabled and I cannot sign in.\", \"account_access\", \"medium\", \"Customer cannot sign in.\"),\n    (\"You charged me a returned-payment fee, but my bank says the payment went through.\", \"fees\", \"medium\", \"Customer disputes a fee.\"),\n    (\"Is there a fee to pay a bill on the same day?\", \"fees\", \"low\", \"Question about fees.\"),\n    (\"There is a bill payment to a company I have never heard of. I did not set this up.\", \"fraud\", \"high\", \"Customer did not make this payment.\"),\n    (\"Someone called saying they were from your app and asked for my login code.\", \"fraud\", \"high\", \"Scam attempt by phone.\"),\n    (\"Do you support paying bills in other currencies?\", \"general\", \"low\", \"Feature question.\"),\n    (\"Your new app update makes the text too small to read.\", \"general\", \"low\", \"Feedback about the app.\"),\n]\n",
+   "lang": "python",
+   "run": ""
+  },
+  {
+   "title": "w04/classifier/ticket_prompts.py",
+   "src": "# w04/classifier/ticket_prompts.py\n# Three prompts with the same rules. Only the examples change.\nimport json\nimport math\nfrom llm import embed\nfrom w04.classifier.tickets import EXAMPLE_POOL\n\nCATEGORIES = [\"payment_failed\", \"duplicate_charge\", \"autopay\", \"account_access\", \"fees\", \"fraud\", \"general\"]\nPRIORITIES = [\"high\", \"medium\", \"low\"]\n\nRULES = \"\"\"You classify support tickets for a bill-payment app.\nPick exactly one category and one priority for each ticket.\n\nCategories:\n- payment_failed: a payment was declined, showed an error, or never reached the biller\n- duplicate_charge: one bill payment was taken more than once\n- autopay: setting up, changing, cancelling, or a problem with automatic payments\n- account_access: login, password, codes, or a locked account\n- fees: questions about fees, or disputes about fees charged\n- fraud: activity the customer did not make or allow, or a scam attempt\n- general: anything else\nIf a ticket fits fraud and another category, choose fraud, because a missed fraud case costs the customer money.\n\nPriority:\n- high: fraud or a scam, a payment taken twice or without the customer's action, or a bill at risk of being missed within 2 days\n- medium: a problem that needs our action, such as a failed payment, a fee dispute or a login problem, with no bill at risk in the next 2 days\n- low: a question, a how-to, a simple change request, or feedback\n\nReply with JSON only, no other text:\n{\"category\": \"<category>\", \"priority\": \"<priority>\", \"reason\": \"<under 15 words>\"}\"\"\"\n\nFIXED = EXAMPLE_POOL[::2]  # one hand-picked example per category, 7 in all\n\n\ndef examples_block(examples):\n    shots = []\n    for text, category, priority, reason in examples:\n        answer = json.dumps({\"category\": category, \"priority\": priority, \"reason\": reason})\n        shots.append(f\"<example>\\n<ticket>{text}</ticket>\\n<answer>{answer}</answer>\\n</example>\")\n    return \"<examples>\\n\" + \"\\n\".join(shots) + \"\\n</examples>\"\n\n\ndef zero_shot(ticket):\n    return RULES, [{\"role\": \"user\", \"content\": f\"<ticket>{ticket}</ticket>\"}]\n\n\ndef fixed_few_shot(ticket):\n    # The same examples on every call, so they belong in the fixed system prompt.\n    return RULES + \"\\n\\n\" + examples_block(FIXED), [{\"role\": \"user\", \"content\": f\"<ticket>{ticket}</ticket>\"}]\n\n\ndef cosine(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))\n\n\n_pool_vectors = []\n\n\ndef retrieved_few_shot(ticket, k=4):\n    \"\"\"Pick the k pool examples most like this ticket. Needs nomic-embed-text in Ollama (w00s).\"\"\"\n    if not _pool_vectors:  # embed the pool once, on first use\n        _pool_vectors.extend(embed([row[0] for row in EXAMPLE_POOL]))\n    [query] = embed([ticket])\n    ranked = sorted(zip(EXAMPLE_POOL, _pool_vectors), key=lambda pair: cosine(query, pair[1]), reverse=True)\n    closest = [row for row, _ in ranked[:k]]\n    # These examples change per ticket, so they go after the fixed rules. The cached prefix stays the same.\n    user = examples_block(closest) + f\"\\n\\n<ticket>{ticket}</ticket>\"\n    return RULES, [{\"role\": \"user\", \"content\": user}]\n\n\nPROMPTS = {\"zero-v1\": zero_shot, \"fixed-v1\": fixed_few_shot, \"retrieved-v1\": retrieved_few_shot}\n",
+   "lang": "python",
+   "run": ""
+  },
+  {
+   "title": "w04/classifier/classify.py",
+   "src": "# w04/classifier/classify.py\n# Run each prompt on the 20 tickets and score it against the gold labels.\n# Run: uv run python w04/classifier/classify.py                     (all three prompts)\n#      uv run python w04/classifier/classify.py zero-v1 fixed-v1    (skip the one that needs embeddings)\n#      LLM_PROVIDER=claude uv run python w04/classifier/classify.py\nimport json\nimport re\nimport sys\nimport time\nfrom pathlib import Path\nfrom llm import chat, PROVIDER\nfrom w04.classifier.tickets import TICKETS\nfrom w04.classifier.ticket_prompts import CATEGORIES, PRIORITIES, PROMPTS\n\nHERE = Path(__file__).parent  # result logs go next to this script\n\n\ndef parse(reply):\n    \"\"\"Return a dict with allowed labels, or None if the reply is unusable.\"\"\"\n    text = re.sub(r\"<think>.*?</think>\", \"\", reply or \"\", flags=re.S)\n    match = re.search(r\"\\{.*\\}\", text, re.S)\n    if not match:\n        return None\n    try:\n        data = json.loads(match.group(0))\n    except json.JSONDecodeError:\n        return None\n    if data.get(\"category\") not in CATEGORIES or data.get(\"priority\") not in PRIORITIES:\n        return None\n    return data\n\n\ndef run(version, build):\n    s = {\"category\": 0, \"priority\": 0, \"both\": 0, \"bad\": 0, \"fraud_caught\": 0, \"secs\": 0.0}\n    with open(HERE / f\"results_{version}.jsonl\", \"w\") as log:\n        for tid, text, gold_cat, gold_pri in TICKETS:\n            system, messages = build(text)\n            start = time.time()\n            reply = chat(messages, system=system, temperature=0)  # llm.py sends temperature only to the local model\n            s[\"secs\"] += time.time() - start\n            data = parse(reply) or {\"category\": None, \"priority\": None}\n            cat_ok, pri_ok = data[\"category\"] == gold_cat, data[\"priority\"] == gold_pri\n            s[\"bad\"] += data[\"category\"] is None\n            s[\"category\"] += cat_ok\n            s[\"priority\"] += pri_ok\n            s[\"both\"] += cat_ok and pri_ok\n            s[\"fraud_caught\"] += gold_cat == \"fraud\" and cat_ok\n            if not (cat_ok and pri_ok):\n                print(f\"  [{version}] #{tid} got {data['category']}/{data['priority']}, want {gold_cat}/{gold_pri}\")\n            log.write(json.dumps({\"prompt\": version, \"provider\": PROVIDER, \"id\": tid,\n                                  \"reply\": reply, \"gold\": [gold_cat, gold_pri]}) + \"\\n\")\n    return s\n\n\ndef main():\n    chosen = sys.argv[1:] or list(PROMPTS)\n    n = len(TICKETS)\n    n_fraud = sum(1 for row in TICKETS if row[2] == \"fraud\")\n    results = {version: run(version, PROMPTS[version]) for version in chosen}\n    print(f\"\\nprovider: {PROVIDER}, tickets: {n}\")\n    for version, s in results.items():\n        print(f\"{version:13} category {s['category'] / n:4.0%}  priority {s['priority'] / n:4.0%}  \"\n              f\"both {s['both'] / n:4.0%}  fraud caught {s['fraud_caught']}/{n_fraud}  \"\n              f\"bad JSON {s['bad']}  avg secs {s['secs'] / n:4.1f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "lang": "python",
+   "run": "uv run python w04/classifier/classify.py"
+  }
+ ],
+ "kotlin": "In Quarkus LangChain4j, let the return type do the JSON work. Enums limit the labels, and the framework maps the reply into the data class.\n\n```kotlin\nenum class Category { PAYMENT_FAILED, DUPLICATE_CHARGE, AUTOPAY, ACCOUNT_ACCESS, FEES, FRAUD, GENERAL }\nenum class Priority { HIGH, MEDIUM, LOW }\ndata class TicketLabel(val category: Category, val priority: Priority, val reason: String)\n\n@RegisterAiService\ninterface TicketClassifier {\n    @SystemMessage(fromResource = \"prompts/ticket-classifier-fixed-v1.txt\")\n    @UserMessage(\"<ticket>{ticket}</ticket>\")\n    fun classify(ticket: String): TicketLabel\n}\n```\n\nLeave the JSON line out of the prompt file. Quarkus adds the schema itself, and single braces in the file clash with Qute. A LangChain4j output guardrail can reject a bad reply and ask again, and Quarkus retries up to 3 times by default. The scoring loop becomes a JUnit test over the 20 tickets. It checks accuracy, and it checks that the classifier catches every fraud ticket. Check the current Quarkus LangChain4j docs for guardrails and enum handling.",
+ "mistake": "A common mistake is to change several things at once, such as the model and the examples, and then trust a single run. You cannot tell what caused the change, and with 20 tickets one flip moves the score by 5 points. Change one thing per run, and read the misses. Grow the test set before you trust a small gap.",
+ "tie_in": "In a real payments support queue, this classifier runs as a Temporal activity with a retry policy for timeouts. A reply that fails to parse sends the ticket to a human queue instead of a guess.",
+ "task": {
+  "title": "Build and compare the classifier",
+  "steps": [
+   "Save `tickets.py`, `ticket_prompts.py` and `classify.py` into `w04/classifier/`. `llm.py` stays at the repo root, and the files import it from there.",
+   "Read five tickets with their gold labels. For each one, say which rule gives that label.",
+   "Check that `ollama list` shows `nomic-embed-text` (w00s pulled it). The retrieved prompt needs it to embed tickets.",
+   "Run `uv run python w04/classifier/classify.py` with your local model. It makes 60 calls, so give it a few minutes.",
+   "Write down the three score lines and every printed miss.",
+   "Open `w04/classifier/results_zero-v1.jsonl`, and read the raw replies for two misses. Was the problem the label or the format, or was a rule unclear?",
+   "Run again with `LLM_PROVIDER=claude uv run python w04/classifier/classify.py`. It needs `ANTHROPIC_API_KEY`. The 60 short Haiku 5.5 calls cost a few cents at most at example prices. Compare the gaps on a stronger model.",
+   "Fix one rule or one example to target a miss. Add it as a new version in `PROMPTS`, and run only that version again.",
+   "Write three sentences on which prompt and model you ship, and why.",
+   "Commit your work: `git add -A && git commit -m \"w04d7\"`."
+  ],
+  "hints": [
+   "If the retrieved prompt fails with a connection error, check that Ollama runs and that the embedding model is pulled.",
+   "If fraud caught is below 3 of 3, fix that before anything else.",
+   "To run one version again, pass its name: `uv run python w04/classifier/classify.py fixed-v2`."
+  ],
+  "done_when": "You have scores and fraud counts for at least two prompts, and a written choice backed by the misses that you read."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 to 4 sentences how you compared the prompts, and what the scores can and cannot tell you. Mention the gold labels and the size of the test set.",
+  "answer": "I ran three prompts on the same 20 tickets with the same model and rules, so only the examples changed. The script parsed each reply and compared it with gold labels that a person chose, and it counted fraud tickets on their own. With 20 tickets, one ticket is 5 points, so a gap of one or two tickets can be noise. The scores tell me where to look, and the misses tell me what to fix."
+ },
+ "recap": [
+  "A classifier is a prompt with fixed, well-defined labels and a JSON reply.",
+  "Compare prompts: change one thing, and hold the rest still.",
+  "Parse defensively, and treat any label outside the set as a failure.",
+  "Count fraud caught on its own, because one overall score can hide the costly miss.",
+  "Read the misses before the score. Some misses are label bugs.",
+  "Twenty tickets is a smoke test. Small gaps can be noise."
+ ],
+ "check": [
+  {
+   "q": "All three prompts run on the same tickets with the same model and rules. Why does that matter?",
+   "options": [
+    "It makes the run faster",
+    "Only the examples differ, so a score gap points to the examples",
+    "The API requires identical rules",
+    "It removes all randomness from the model"
+   ],
+   "answer": 1,
+   "why": "When you hold everything else still, you can trace a difference in scores to the one thing that you changed."
+  },
+  {
+   "q": "Fixed few-shot scores 17 of 20, and zero-shot scores 16 of 20. What is the fair conclusion?",
+   "options": [
+    "Few-shot is clearly better, so ship it",
+    "Zero-shot is broken",
+    "The model makes things up",
+    "A one-ticket gap can be noise, so read the misses and test on more tickets"
+   ],
+   "answer": 3,
+   "why": "One ticket is 5 points here, so a single flip is too small a signal to decide on."
+  },
+  {
+   "q": "A reply is valid JSON, but its category is \"billing\". What does your code do?",
+   "options": [
+    "Treat it as invalid, then retry or send the ticket to a human",
+    "Accept it, because the JSON is valid",
+    "Map it to general without a log line",
+    "Retry until the label changes"
+   ],
+   "answer": 0,
+   "why": "Valid JSON is not enough, because a label outside your set breaks the routing downstream."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Interviewers often say: \"Walk me through how you build a ticket classifier with an LLM.\" Your build gives you a real answer. Here is a strong one.\n\n- Define the label set with one-line definitions and tie-break rules, such as one category only and fraud first.\n- Put the ticket in tags at the end of the prompt, and ask for structured output with an enum.\n- Start zero-shot on a small, fast model at low effort. Run it on 100 or more labeled past tickets, fake or anonymized.\n- Do error analysis on the misses. Where the misses cluster, add a few canonical examples, or retrieve similar labeled tickets.\n- Track accuracy and the recall of urgent classes like fraud. Track cost and latency too.\n- Send low-confidence tickets and the general category to humans.\n- Version the prompt in git, and run the eval in CI.\n\nA few details make the answer sound experienced.\n\n- For fraud, aim to catch every case, even if a few normal tickets get a fraud flag by mistake.\n- With 20 or more categories, [Anthropic suggests a hierarchy](https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing) of classifiers instead of one giant label list.\n- Integration can be push, where a webhook calls you per ticket, or pull, where you poll the ticket system.\n- On current Claude models, ask for the label plus a one-sentence summary, and let built-in thinking do the reasoning.\n\n[The ticket classification agent of UiPath (January 2026)](https://engineering.uipath.com/enterprise-case-classification-agent-support-ticket-routing-with-ai-de5c822d8153) adds real-world texture. Before the project, ticket fields were all correct at creation less than half the time. Several attempts fell short.\n\n- A search index over product docs did poorly.\n- A BERT model trained on 40,000 tickets struggled with one of the fields.\n- An input of only the subject and the description made things worse.\n\nThe final design combined four parts.\n\n- Retrieval over solved tickets, used as examples.\n- Curated definitions for each issue type.\n- Guardrails that allowed only valid combinations of labels.\n- Confidence thresholds, with suggestions that agents can edit, and logged overrides.\n\nThe takeaway for your build is clear. Retrieved examples and well-defined labels did the heavy lifting. Guardrails then caught what the model still got wrong."
+ },
+ "sources": [
+  {
+   "title": "Ticket routing, Claude docs",
+   "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing"
+  },
+  {
+   "title": "Classification guide, Claude cookbook",
+   "url": "https://platform.claude.com/cookbook/capabilities-classification-guide"
+  },
+  {
+   "title": "Enterprise case classification agent, UiPath Engineering",
+   "url": "https://engineering.uipath.com/enterprise-case-classification-agent-support-ticket-routing-with-ai-de5c822d8153"
+  },
+  {
+   "title": "AI Services, LangChain4j docs",
+   "url": "https://docs.langchain4j.dev/tutorials/ai-services"
+  }
+ ],
+ "before": [
+  {
+   "id": "w04d2",
+   "idea": "Zero-shot gives the model instructions only. Few-shot adds a few solved examples, each an input with its ideal output."
+  },
+  {
+   "id": "w02d4",
+   "idea": "An embedding turns a piece of text into a list of numbers, so texts with similar meaning end up close together."
+  },
+  {
+   "id": "w03d4",
+   "idea": "Structured output is a provider feature. It forces the reply of the model to match a JSON schema that you send."
+  },
+  {
+   "id": "w04d3",
+   "idea": "Effort is a setting that tells a reasoning model how hard to think. Low effort suits simple, high-volume jobs, such as labels for tickets."
+  }
+ ],
+ "iso": {
+  "intro": "A support ticket goes in, and a category and a priority come out as JSON. Step through the labels, three prompts, tricky tickets, the scorer, the misses, and the service.",
+  "learn": [
+   "What the classifier returns",
+   "Why only the examples change",
+   "How rules decide tricky tickets",
+   "How the script parses and scores",
+   "How to read misses and noise",
+   "What a real service adds"
+  ],
+  "steps": [
+   {
+    "t": "Seven labels and a priority",
+    "sec": 0,
+    "b": "One ticket goes in. JSON with a category, a priority and a short reason comes out.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Well-defined labels make a good classifier."
+    ]
+   },
+   {
+    "t": "Three prompts, one change",
+    "sec": 0,
+    "b": "Zero-shot, fixed few-shot and retrieved few-shot run on the same 20 tickets. Only the examples change.",
+    "c": [
+     "tip",
+     "Tip",
+     "Change one thing per run, and hold the rest still."
+    ]
+   },
+   {
+    "t": "Rules decide the tricky tickets",
+    "sec": 1,
+    "b": "Ticket 7 is due today, ticket 19 is a doubled fee, and ticket 20 is a scam email. Rules decide each one.",
+    "c": [
+     "warn",
+     "Watch out",
+     "When a ticket fits fraud and another category, fraud wins."
+    ]
+   },
+   {
+    "t": "Parse, then score",
+    "sec": 2,
+    "b": "The scorer drops think blocks, rejects labels outside the set, and counts fraud caught on its own.",
+    "c": [
+     "next",
+     "Rule",
+     "A missed fraud ticket costs far more than a wrong label on a how-to question. Count fraud on its own."
+    ]
+   },
+   {
+    "t": "Read the misses",
+    "sec": 3,
+    "b": "With 20 tickets, one ticket is 5 points. A gap of one or two tickets can be noise.",
+    "c": [
+     "next",
+     "Rule",
+     "Read the misses before you read the score."
+    ]
+   },
+   {
+    "t": "From experiment to service",
+    "sec": 4,
+    "b": "A schema enforces the labels. Bad output gets one retry, then a human queue.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A schema guarantees the shape. It cannot guarantee the right label."
+    ]
+   }
+  ]
+ }
+}

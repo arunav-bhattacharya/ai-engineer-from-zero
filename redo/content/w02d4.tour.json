@@ -1,0 +1,51 @@
+{
+ "lesson": "w02d4",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w02d4.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "A customer types: my card got rejected. Your help page says: payment declined."},
+    {"text": "The two share no words, so a keyword search finds nothing."},
+    {"text": "An embedding model turns each text into a fixed list of 768 numbers, called a vector.", "say": "An embedding model turns each text into a fixed list of seven hundred sixty-eight numbers, called a vector."},
+    {"text": "Picture the vector as an arrow. Texts with similar meaning point in similar directions."}
+   ],
+   "rule": ["insight", "Key idea", "Same text, same model, same vector: compute it once and store it."]
+  },
+  {
+   "beats": [
+    {"text": "Embed the help pages too. Each one gets its own spot on the map."},
+    {"text": "Payment texts cluster together. Password questions sit apart, and recipes sit far away."},
+    {"text": "So the rejected card lands right next to payment declined, with no shared words."},
+    {"text": "Real vectors have hundreds of dimensions. This map squashes them to two, but near and far still hold."}
+   ],
+   "rule": ["tip", "Analogy", "GPS coordinates for meaning: similar use, same neighborhood."]
+  },
+  {
+   "beats": [
+    {"text": "To compare two vectors, measure the angle between them."},
+    {"text": "Cosine similarity is the dot product, divided by the two lengths. It keeps only the direction."},
+    {"text": "In the worked example, doc A scores 0.991. Doc B scores 0.218, and doc C 0.012.", "say": "In the worked example, doc A scores zero point nine nine one. Doc B scores zero point two one eight, and doc C zero point zero one two."},
+    {"text": "A score of 1 means the same direction. Near 0 means unrelated.", "say": "A score of one means the same direction. Near zero means unrelated."}
+   ],
+   "rule": ["next", "Rule", "Compare scores only within one model. Rank first, then test any cut-off."]
+  },
+  {
+   "beats": [
+    {"text": "Embed the help pages once, and store the vectors."},
+    {"text": "Embed each new question with the same model."},
+    {"text": "Return the closest pages. This search by meaning is the heart of RAG."},
+    {"text": "The same math finds duplicate tickets and groups feedback by topic."}
+   ],
+   "rule": ["insight", "Key idea", "Every use asks one question: which stored vectors are closest?"]
+  },
+  {
+   "beats": [
+    {"text": "Embeddings capture topic and tone well. They are weaker at logic and exact details."},
+    {"text": "Payment went through, and payment did not go through, land almost on top of each other."},
+    {"text": "A refund of $50 and a refund of $5,000 blur together too.", "say": "A refund of fifty dollars and a refund of five thousand dollars blur together too."},
+    {"text": "So treat a high score as a ranking hint, and test it on your own pairs."}
+   ],
+   "rule": ["warn", "Watch out", "A high score is a ranking hint. Test it on your own pairs."]
+  }
+ ]
+}
