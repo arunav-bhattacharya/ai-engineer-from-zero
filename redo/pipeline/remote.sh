@@ -27,7 +27,9 @@ M="afz-mirror/$NAME"                       # under the remote home
 MAIN=workspace/claude-code/ai-engineer-from-zero
 SSH=(ssh -o BatchMode=yes -o ServerAliveInterval=30)
 cd "$R"
-"${SSH[@]}" "$H" "mkdir -p '$M/.work/$L' '$M/redo/sample/$L' '$M/web/data' && ln -sfn ~/$MAIN/.tools '$M/.tools'"
+# two runners from one worktree can start together: make the tools link only if it is not there, and let a loser of
+# that race go on when the link now exists
+"${SSH[@]}" "$H" "mkdir -p '$M/.work/$L' '$M/redo/sample/$L' '$M/web/data' && { [ -L '$M/.tools' ] || ln -s ~/$MAIN/.tools '$M/.tools' 2>/dev/null || [ -L '$M/.tools' ]; }"
 # up: whole source folders (so renamed or deleted files follow), the course file, and this lesson's work and page
 rsync -a --delete -e "${SSH[*]}" redo/pipeline redo/content redo/videos redo/site "$H:$M/redo/"
 rsync -a -e "${SSH[*]}" web/data/course-full.json "$H:$M/web/data/"
