@@ -42,7 +42,10 @@ def tokens(text):
     """Lowercase words, numbers spelled out, letter runs joined (A P I and API both become api)."""
     t = text.lower().replace("%", " percent ").replace("&", " and ")
     t = re.sub(r"(\d),(\d{3})", r"\1\2", t)
+    t = re.sub(r"(\d+)\.(\d+)", lambda m: m.group(1) + " point " + " ".join(ONES[int(c)] for c in m.group(2)), t)
     t = re.sub(r"\b(\d+)(st|nd|rd|th)\b", lambda m: ordinal(words_of(int(m.group(1)))), t)
+    t = re.sub(r"(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])", " ", t)            # W01D2 is said "w zero one d two"
+    t = re.sub(r"\b0\d+\b", lambda m: " ".join(ONES[int(c)] for c in m.group(0)), t)   # a leading zero: digit by digit
     t = re.sub(r"\b\d+\b", lambda m: words_of(int(m.group(0))) if len(m.group(0)) < 10 else m.group(0), t)
     out, run = [], []
     for w in re.findall(r"[a-z0-9]+", t) + [""]:
