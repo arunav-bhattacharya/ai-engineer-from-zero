@@ -1,0 +1,371 @@
+{
+ "id": "w02d7",
+ "title": "Review",
+ "minutes": 35,
+ "goal": "By the end, you can explain the whole path from prompt to reply, and rebuild the core math of the week from memory. You can also use the ideas together to find the cause of a real problem.",
+ "guess": {
+  "q": "A Bengali support chat on a local model gets slower each turn. After a while, it ignores the rules in its system prompt. Which two ideas from this week explain it best?",
+  "options": [
+   "Temperature and embeddings",
+   "Token counts and the context window",
+   "Attention heads and cosine similarity",
+   "Effort level and model routing"
+  ],
+  "answer": 1,
+  "why": "Bengali text needs many tokens, and the chat resends its history every turn. So the prompt grows fast. On the small default window of Ollama, the server cuts text with no error, and the rules can drop out."
+ },
+ "terms": [
+  {
+   "term": "Tokenizer tax",
+   "plain": "The extra tokens, and so the extra cost, that some languages need for the same meaning."
+  },
+  {
+   "term": "Silent truncation",
+   "plain": "A server cuts a prompt to fit its window and returns no error."
+  },
+  {
+   "term": "Interleaving",
+   "plain": "Practice that mixes different kinds of questions in one session, so you must pick the right idea each time."
+  }
+ ],
+ "sections": [
+  {
+   "h": "One request, from prompt to reply",
+   "body": "Picture a teammate who stops at your desk with one question. What happens between the moment I send a prompt and the moment its reply comes back? You know every piece from this week. But can you tell it as one story, in order, with no notes?\n\nThat is harder than it sounds. Each lesson felt clear while you read it, so the pieces sit in your head as six separate ideas. In w02d6, we picked a model for one job. In this lesson, we put the whole week on one path. Then we rebuild its math from memory, answer mixed questions, and collect the numbers and traps worth keeping.\n\nYour prompt goes in as text, and a reply comes out as text. Each step in between is one lesson of this week:\n\n1. A tokenizer splits your text into tokens with ID numbers (w02d1).\n2. All the tokens must fit in the context window, with room for the reply (w02d3).\n3. Attention lets each token pull in meaning from earlier tokens. The model repeats this in a stack of blocks called layers (w02d5).\n4. The last position scores every possible next token (w02d2).\n5. Sampling picks one token. The model appends it, and the loop repeats (w02d2).\n\nHere is one pass with a fake question. `When is my bill due?` becomes about 6 tokens. They fit easily in a 4,000-token window. Attention links `due` back to `bill`. At the last position, ` Your` gets the top score, and sampling picks it. Then the model goes around again for the next token.\n\nEmbeddings sit on a side path. A separate model turns text into vectors, so you can compare meaning instead of writing text (w02d4). The model pick (w02d6) sets the numbers along the whole path, from the tokenizer to the price. Next, w02d8 adds one more piece: how training gave the model its weights, the billions of learned numbers inside it.\n\nYou can now draw the path. Next, we check whether you can also write its math.",
+   "try": {
+    "title": "Write the first two functions",
+    "minutes": 6,
+    "steps": [
+     "Save `rebuild.py` and `check_rebuild.py` from the Code section in `w02/`.",
+     "Do not look back. Fill in `count_tokens` and `cost` in `w02/rebuild.py`.",
+     "Run `uv run python w02/check_rebuild.py`."
+    ],
+    "expect": "`ok` next to `count_tokens` and `cost`, `todo` next to the other five, and `2 of 7 ok`. A `WRONG` line means that your function ran but gave a different number."
+   },
+   "refs": [
+    {
+     "title": "Intro to Large Language Models (Andrej Karpathy)",
+     "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g",
+     "kind": "watch"
+    },
+    {
+     "title": "Large Language Models explained briefly (3Blue1Brown)",
+     "url": "https://www.3blue1brown.com/lessons/mini-llm/",
+     "kind": "watch"
+    }
+   ]
+  },
+  {
+   "h": "Rebuild the math from memory",
+   "body": "Rereading a lesson feels useful. Recall works better: you pull the idea out of your own head. A [2013 review of study methods](https://www.sciencedaily.com/releases/2013/01/130110111734.htm) by Dunlosky and colleagues rated practice tests among the most useful techniques. It rated rereading and highlighting among the least useful.\n\nSo in this lesson, you rebuild the core math of the week from memory, as seven small functions in one file:\n\n- `count_tokens` and `cost`, from w02d1 and w02d6: how many tokens a text is, and what a call costs.\n- `softmax` and `top_p`, from w02d2: scores turned into probabilities, and the top tokens kept until their probabilities reach p.\n- `notes_that_fit`, from w02d3: how many notes fit in a window after you save room for the reply.\n- `cosine`, from w02d4: how closely two vectors point the same way.\n- `attention`, from w02d5: the soft lookup of one token, a blend of the values of earlier tokens.\n\nThe starter file `w02/rebuild.py` has the names and a one-line hint for each. `w02/check_rebuild.py` runs them on numbers from the worked examples of this week. It prints `ok`, `WRONG` or `todo`. Each function takes 2 to 8 lines.\n\n**Write down what you remember first. Then reread only the one lesson that you need.**\n\nSeven functions in a row test one idea at a time. Real questions arrive mixed. Next, we practice that.",
+   "try": {
+    "title": "Add the sampling step",
+    "minutes": 6,
+    "steps": [
+     "Fill in `softmax` and `top_p`. Divide by the temperature before the exponent.",
+     "Run `uv run python w02/check_rebuild.py` again."
+    ],
+    "expect": "`4 of 7 ok`. If `softmax` says `WRONG`, print `softmax({\"received\": 3.0, \"declined\": 2.0, \"lost\": 0.0})`. Compare it with 70.5%, 25.9% and 3.5% from w02d2."
+   },
+   "refs": [
+    {
+     "title": "Improving students' learning with effective learning techniques (ScienceDaily summary)",
+     "url": "https://www.sciencedaily.com/releases/2013/01/130110111734.htm",
+     "kind": "read"
+    }
+   ]
+  },
+  {
+   "h": "Mixed questions, on purpose",
+   "body": "The questions in this lesson are mixed on purpose. This practice is called interleaving. In a [test of mixed practice](https://www.psychologyinaction.org/?p=823) (Rohrer and Taylor, 2007), students who practiced mixed problem types scored 63% a week later. Students who practiced one type at a time scored 20%.\n\nMixed practice feels harder, because you must first decide which idea a question needs. That decision is the skill that an interview tests. Answer these out loud, with no notes:\n\n- Turn 30 of a chat costs more than turn 3, even with short messages. Why?\n- The same prompt costs more in Hindi than in English. Why, and how do you measure it?\n- A Claude call fails with a 400 after a model upgrade. Which setting do you remove first?\n- Why can `payment went through` and `payment did not go through` score close together?\n- Why does a prompt twice as long need about 4 times the attention work?\n- What makes you pick a local model over a hosted one?\n\nIf a question stops you, first ask which lesson it belongs to. When you name the idea, half the answer is there. Many answers start from a number. Next, we collect the numbers worth keeping.",
+   "try": {
+    "title": "Answer two questions with code",
+    "minutes": 4,
+    "steps": [
+     "In `w02/history_growth.py`, set `TURNS = 30`, and run it. Compare turn 1 with turn 30.",
+     "Run `uv run python w02/count_tokens.py cl100k_base`, and read the Hindi line."
+    ],
+    "expect": "Turn 1 sends 560 input tokens and turn 30 sends 9,550, though each message is the same size. The Hindi sentence takes 29 tokens against 7 for English, about 4.1 times. Both answers now rest on numbers that you measured."
+   },
+   "refs": [
+    {
+     "title": "Desirable Difficulties in Math Teaching (Psychology in Action)",
+     "url": "https://www.psychologyinaction.org/?p=823",
+     "kind": "read"
+    },
+    {
+     "title": "Which Study Strategies Make the Grade? (APS)",
+     "url": "https://www.psychologicalscience.org/news/releases/which-study-strategies-make-the-grade.html",
+     "kind": "read"
+    }
+   ]
+  },
+  {
+   "h": "Numbers worth remembering",
+   "body": "A few rough numbers make estimates fast. They are rules of thumb as of October 2026. So check real usage before you commit to a budget.\n\n- English runs about 4 characters, or three quarters of a word, per token.\n- The newer tokenizer of Claude makes about 30% more tokens for the same text.\n- Ollama, the tool that runs models on your laptop, gives a window of about 4,000 tokens by default on most laptops.\n- Hosted windows reach about 1 million tokens, but focused prompts still answer better.\n- Haiku 5.5 and GPT-6 Luna list at $0.10 per million input tokens and $0.50 per million output tokens.\n- `nomic-embed-text`, the local embedding model of this course, returns 768 numbers per text.\n\nWith these six numbers, you can estimate most prompts in your head. Numbers help you plan. Traps hurt you when the plan meets real traffic. Next, we list them.",
+   "try": {
+    "title": "Check three numbers on your Mac",
+    "minutes": 3,
+    "steps": [
+     "Ask the model one short question. Then run `ollama ps`, and read CONTEXT.",
+     "Run `uv run python w02/embed_one.py` and `uv run python w02/peek_tokens.py \"Your bill is due on Friday.\"`."
+    ],
+    "expect": "CONTEXT shows `4096` unless you changed it. The embedding has `768 numbers`. The 27-character sentence is 7 tokens, close to 4 characters per token."
+   },
+   "refs": [
+    {
+     "title": "What are tokens?",
+     "url": "https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them",
+     "kind": "read"
+    },
+    {
+     "title": "Models overview (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Traps that fail quietly",
+   "body": "Each lesson had one common mistake. Together, they cover most of the early bugs that people hit when they first build with LLMs:\n\n- A budget in words, or a count from the tokenizer of the wrong model.\n- `temperature` sent to current Claude models, or trust that temperature 0 repeats.\n- A long prompt that Ollama cuts with no error, called silent truncation, and then blame on the model.\n- A similarity cut-off copied from somewhere else, with no test on your own pairs.\n- The belief that every fact in a long prompt gets the attention of the model.\n- A model picked by reputation, with no test set.\n\nSeveral of these traps fail quietly. The call succeeds, and only the answer is worse.\n\n**When an answer looks wrong, measure the tokens first. A quiet trap gives no error.**\n\nIf one of these surprised you, reread the \"Common mistake\" box of that lesson, and run its script again.\n\nWe started with a teammate at your desk and one question. Now you can answer it as one path, from prompt to reply, with numbers. Open one AI feature in your own code, and find where it logs the token count of each call. Next, in w02d8, we see where the weights on that path come from.",
+   "try": {
+    "title": "Spring two traps on purpose",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w02/sdk_knobs.py`, and find `temperature` in both lines.",
+     "Run `uv run python w02/context_cut.py`, and compare the two `model saw` numbers."
+    ],
+    "expect": "The anthropic line shows `temperature=no`, so old code that passes it fails. The 4,096 window shows about 2,050 prompt tokens and a wrong answer, with no error. Both traps fail quietly, so look for them."
+   },
+   "refs": [
+    {
+     "title": "Effective context engineering for AI agents (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+     "kind": "read"
+    },
+    {
+     "title": "Defeating Nondeterminism in LLM Inference (Thinking Machines)",
+     "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/",
+     "kind": "read"
+    }
+   ]
+  }
+ ],
+ "analogy": "Think of this week as the life of one request in a service that you know well:\n\n- The tokenizer is the parser.\n- The context window is the request size limit.\n- Attention is the join that pulls related data together.\n- Sampling builds the response one piece at a time.\n\nThe analogy breaks at the end. Your service returns the same response for the same request. A model can return a different one.",
+ "diagram": "<svg viewBox=\"0 0 520 284\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The week in one path: text becomes tokens, fills the context window, passes through attention, produces scores, and one token is sampled and appended; embeddings sit on a side path\"><rect class=\"bx\" x=\"16\" y=\"20\" width=\"120\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"76\" y=\"45\" font-size=\"13\" text-anchor=\"middle\">Your text</text><line class=\"ln\" x1=\"138\" y1=\"40\" x2=\"178\" y2=\"40\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"182\" y=\"20\" width=\"120\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"242\" y=\"45\" font-size=\"13\" text-anchor=\"middle\">Tokens</text><line class=\"ln\" x1=\"304\" y1=\"40\" x2=\"344\" y2=\"40\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"348\" y=\"20\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"426\" y=\"45\" font-size=\"13\" text-anchor=\"middle\">Context window</text><line class=\"ln\" x1=\"426\" y1=\"62\" x2=\"426\" y2=\"116\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"348\" y=\"120\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"426\" y=\"145\" font-size=\"13\" text-anchor=\"middle\">Attention</text><line class=\"ln\" x1=\"346\" y1=\"140\" x2=\"306\" y2=\"140\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"182\" y=\"120\" width=\"120\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"242\" y=\"145\" font-size=\"13\" text-anchor=\"middle\">Scores</text><line class=\"ln\" x1=\"180\" y1=\"140\" x2=\"140\" y2=\"140\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"16\" y=\"120\" width=\"120\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"76\" y=\"145\" font-size=\"13\" text-anchor=\"middle\">Sample one</text><line class=\"lnd\" x1=\"120\" y1=\"118\" x2=\"196\" y2=\"64\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"172\" y=\"100\" font-size=\"11\">append, repeat</text><text class=\"ts\" x=\"16\" y=\"208\" font-size=\"11\">side path (Lesson 4)</text><rect class=\"bx\" x=\"16\" y=\"220\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"94\" y=\"245\" font-size=\"13\" text-anchor=\"middle\">Embedding model</text><line class=\"ln\" x1=\"174\" y1=\"240\" x2=\"214\" y2=\"240\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"218\" y=\"220\" width=\"110\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"273\" y=\"245\" font-size=\"13\" text-anchor=\"middle\">Vector</text><line class=\"ln\" x1=\"330\" y1=\"240\" x2=\"370\" y2=\"240\" marker-end=\"url(#ar)\"/><rect class=\"bxp\" x=\"374\" y=\"220\" width=\"130\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"439\" y=\"245\" font-size=\"13\" text-anchor=\"middle\">Cosine rank</text></svg>",
+ "diagram_caption": "The whole week on one path. The dashed arrow is the loop that writes the reply one token at a time.",
+ "worked": {
+  "title": "Find the cause of one problem with the whole week",
+  "steps": [
+   {
+    "say": "The problem: a fake bill-pay FAQ bot moved to a newer Claude model at the same list price. The bill went up by about 30%, and answers about late fees got worse. The prompt pastes all 40 FAQ pages on every call. Start with the cheapest check: did the token count change?",
+    "code": "count_tokens(old model) vs count_tokens(new model), same prompt\n-> about 30% more tokens on the new tokenizer",
+    "lang": "text"
+   },
+   {
+    "say": "That explains the bill (w02d1): the same price per token, but more tokens. Now the quality. With 40 pages for one late-fee question, the right paragraph sits among dozens of related but wrong ones. Context rot, the drop in answer quality as a prompt grows, says that this hurts. Attention weight also spreads thin (w02d3 and w02d5)."
+   },
+   {
+    "say": "Fix both at once with embeddings (w02d4):\n\n1. Split the FAQ into chunks, short pieces a few hundred tokens long.\n2. Embed them once.\n3. For each question, embed it too, and send only the 3 chunks whose vectors sit closest to it.\n\nThe token count drops sharply, and so does the noise."
+   },
+   {
+    "say": "Rule out the sampling knob (w02d2). If old code still sends `temperature`, the new model rejects every call with a 400. Here the calls succeed, so that is not the cause. The check costs ten seconds, so do it anyway."
+   },
+   {
+    "say": "Confirm the choice (w02d6):\n\n1. Rerun your 30-question test set on the new setup at two effort levels. Effort is the setting for how hard the model thinks.\n2. Compare the cost per correct answer.\n3. Keep the cheapest setup that passes.\n4. Write the date next to the prices that you used."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w02/rebuild.py",
+   "src": "# w02/rebuild.py\n# Rebuild Week 2 from memory. Replace each `raise NotImplementedError` with your code,\n# then run:  uv run python w02/check_rebuild.py\n# Try not to look back at the lessons until every check says ok.\nimport numpy as np  # noqa: F401  (you will need these)\nimport tiktoken  # noqa: F401\n\n\ndef count_tokens(text):\n    \"\"\"Lesson 1: the number of o200k_base tokens in `text`.\"\"\"\n    raise NotImplementedError\n\n\ndef cost(tokens_in, tokens_out, price_in, price_out):\n    \"\"\"Lessons 1 and 6: dollars for one request. Prices are dollars per 1M tokens.\"\"\"\n    raise NotImplementedError\n\n\ndef softmax(scores, temperature=1.0):\n    \"\"\"Lesson 2: {token: score} -> {token: probability}. Divide by the temperature first.\"\"\"\n    raise NotImplementedError\n\n\ndef top_p(probs, p):\n    \"\"\"Lesson 2: keep the most likely tokens until they add up to at least p, then rescale to 1.\"\"\"\n    raise NotImplementedError\n\n\ndef notes_that_fit(window, reply_reserve, fixed_tokens, note_tokens):\n    \"\"\"Lesson 3: how many whole notes fit after the reply reserve and the fixed parts?\"\"\"\n    raise NotImplementedError\n\n\ndef cosine(a, b):\n    \"\"\"Lesson 4: cosine similarity of two vectors (lists or numpy arrays).\"\"\"\n    raise NotImplementedError\n\n\ndef attention(q, K, V):\n    \"\"\"Lesson 5: one query against key rows K and value rows V, scaled. Return (weights, output).\"\"\"\n    raise NotImplementedError\n",
+   "run": "uv run python w02/rebuild.py"
+  },
+  {
+   "lang": "python",
+   "title": "w02/check_rebuild.py",
+   "src": "# w02/check_rebuild.py\n# Checks your w02/rebuild.py, one line per function.\n# Add --reference to check w02/rebuild_reference.py instead.\nimport importlib.util\nimport sys\nfrom pathlib import Path\n\nname = \"rebuild_reference.py\" if \"--reference\" in sys.argv else \"rebuild.py\"\nspec = importlib.util.spec_from_file_location(\"rebuild\", Path(__file__).parent / name)\nm = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(m)\n\nSCORES = {\"received\": 3.0, \"declined\": 2.0, \"lost\": 0.0}   # from the Lesson 2 worked example\nKEYS = [[1.0, 0.0, 0.0], [0.0, 0.1, 1.0], [0.2, 1.0, 0.0], [0.0, 0.2, 0.8], [0.5, 0.0, 0.3]]\nVALUES = [[1.0, 0.0], [0.0, 0.2], [0.1, 1.0], [0.0, 0.1], [0.4, 0.0]]   # from toy_attention.py\n\n\ndef close(a, b, tol=0.005):\n    return abs(a - b) <= tol\n\n\ndef check_attention():\n    weights, out = m.attention([3.0, 0.4, 0.0], KEYS, VALUES)\n    return close(weights[0], 0.476) and close(out[0], 0.57) and close(out[1], 0.18)\n\n\nCHECKS = {\n    \"count_tokens\": lambda: m.count_tokens(\"Your bill is due on Friday.\") == 7,\n    \"cost\": lambda: close(m.cost(2_000, 300, 1.00, 5.00), 0.0035, 1e-9),\n    \"softmax\": lambda: close(m.softmax(SCORES)[\"received\"], 0.705) and close(m.softmax(SCORES, 0.5)[\"received\"], 0.879),\n    \"top_p\": lambda: set(m.top_p(m.softmax(SCORES), 0.9)) == {\"received\", \"declined\"}\n    and close(sum(m.top_p(m.softmax(SCORES), 0.9).values()), 1.0),\n    \"notes_that_fit\": lambda: m.notes_that_fit(4096, 500, 680, 450) == 6,\n    \"cosine\": lambda: close(m.cosine([0.9, 0.1, 0.0], [0.8, 0.2, 0.0]), 0.991) and close(m.cosine([1, 0], [0, 1]), 0.0),\n    \"attention\": check_attention,\n}\n\ndone = 0\nfor fn, check in CHECKS.items():\n    try:\n        status = \"ok\" if check() else \"WRONG\"\n    except NotImplementedError:\n        status = \"todo\"\n    except Exception as e:   # show the error and move on to the next check\n        status = f\"ERROR ({type(e).__name__}: {e})\"\n    done += status == \"ok\"\n    print(f\"{status:6} {fn}\")\nprint(f\"\\n{done} of {len(CHECKS)} ok\")\n",
+   "run": "uv run python w02/check_rebuild.py"
+  },
+  {
+   "lang": "python",
+   "title": "w02/rebuild_reference.py",
+   "src": "# w02/rebuild_reference.py\n# One possible answer for w02/rebuild.py. Read it only after your own checks pass.\nimport numpy as np\nimport tiktoken\n\nENC = tiktoken.get_encoding(\"o200k_base\")\n\n\ndef count_tokens(text):\n    return len(ENC.encode(text))\n\n\ndef cost(tokens_in, tokens_out, price_in, price_out):\n    return (tokens_in * price_in + tokens_out * price_out) / 1_000_000\n\n\ndef softmax(scores, temperature=1.0):\n    scaled = {tok: s / temperature for tok, s in scores.items()}\n    top = max(scaled.values())                       # subtract the top score to avoid overflow\n    exps = {tok: np.exp(s - top) for tok, s in scaled.items()}\n    total = sum(exps.values())\n    return {tok: float(e / total) for tok, e in exps.items()}\n\n\ndef top_p(probs, p):\n    kept, total = {}, 0.0\n    for tok, prob in sorted(probs.items(), key=lambda kv: kv[1], reverse=True):\n        kept[tok] = prob\n        total += prob\n        if total >= p:\n            break\n    return {tok: prob / total for tok, prob in kept.items()}\n\n\ndef notes_that_fit(window, reply_reserve, fixed_tokens, note_tokens):\n    return max(0, window - reply_reserve - fixed_tokens) // note_tokens\n\n\ndef cosine(a, b):\n    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)\n    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))\n\n\ndef attention(q, K, V):\n    q, K, V = (np.asarray(x, dtype=float) for x in (q, K, V))\n    scores = K @ q / np.sqrt(len(q))                  # score, then scale\n    weights = np.exp(scores - scores.max())\n    weights /= weights.sum()                          # softmax: weights add up to 1\n    return weights, weights @ V                       # mix the values\n",
+   "run": "uv run python w02/check_rebuild.py --reference"
+  }
+ ],
+ "kotlin": "The same rebuild works as a Kotlin warm-up. In IntelliJ, write `softmax`, `cosine` and `notesThatFit` as top-level functions. Check them in a JUnit 5 test with the numbers from `check_rebuild.py`. The standard library has no tokenizer. So skip `count_tokens`, or use jtokkit from w02d1.\n\n```kotlin\nimport kotlin.math.exp\n\nfun softmax(scores: Map<String, Double>, temperature: Double = 1.0): Map<String, Double> {\n    val top = scores.values.max() / temperature\n    val exps = scores.mapValues { (_, s) -> exp(s / temperature - top) }\n    val total = exps.values.sum()\n    return exps.mapValues { (_, e) -> e / total }\n}\n\nfun main() = println(softmax(mapOf(\"received\" to 3.0, \"declined\" to 2.0, \"lost\" to 0.0)))\n```",
+ "mistake": "The usual mistake: you learn each term as a separate flashcard. Interview questions join the terms. For example: why does a long chat get slower and more expensive? Practice answers that connect several lessons in one chain of cause and effect.",
+ "tie_in": "w02d8 closes the week with how models are trained. Then Week 3 builds `llm.py`, one helper for local and hosted models. The ideas of this week show up there directly. Temperature goes only to the local model. And `chat()` returns only the reply text, so token counts come from the raw response.",
+ "task": {
+  "title": "Rebuild the week from memory",
+  "steps": [
+   "Do not look back. Finish `notes_that_fit`, `cosine` and `attention` in `w02/rebuild.py`.",
+   "Run `uv run python w02/check_rebuild.py` until it prints `7 of 7 ok`.",
+   "Only then, read `rebuild_reference.py` from the Code section. Note one place where your code differs. Check it too with `uv run python w02/check_rebuild.py --reference`.",
+   "Use your own functions together in a new file, `w02/path_demo.py`. Count the tokens of a short prompt. Check that it fits a 4,096 window with a 500-token reply reserve.",
+   "In the same file, turn the scores `{\" due\": 4.0, \" late\": 2.5, \" banana\": -2.0}` into odds at temperatures 0.5 and 1.5. Then apply top-p 0.9 to each.",
+   "Draw the path from prompt to reply on paper from memory. Then compare it with the diagram.",
+   "Answer the six questions in \"Mixed questions, on purpose\" out loud, with no notes.",
+   "Go through the flashcards. Take the week quiz after w02d8, because one question covers training.",
+   "Commit your work: `git add -A && git commit -m \"w02d7\"`."
+  ],
+  "hints": [
+   "Your script runs from the `w02/` folder, so `from rebuild import softmax, top_p` works in `path_demo.py`.",
+   "For `attention`, write the three steps as three lines: score and scale, softmax, then mix the values.",
+   "If a mixed question stops you, first ask which lesson it belongs to. When you name the idea, half the answer is there."
+  ],
+  "done_when": "You are done when `check_rebuild.py` prints `7 of 7 ok` for your own file, and you can draw the path from memory."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 to 4 sentences, what happens between a prompt and its reply. Mention tokens, the context window, attention and sampling.",
+  "answer": "The tokenizer splits the prompt into tokens, and everything, the reply too, must fit in the context window. Inside the model, attention lets each token mix in meaning from the earlier tokens that matter, layer after layer. Then the last position scores every possible next token. The model samples one token, appends it and repeats until it stops, so replies stream and can vary. Token counts set the price and the limits, so I measure them with the model that I ship."
+ },
+ "recap": [
+  "Text becomes tokens, tokens fill a window, attention mixes them, and the model samples the next token.",
+  "Every price and limit counts in tokens, and the counts differ by model and language.",
+  "Temperature explains varied answers. Current hosted models use effort instead.",
+  "A prompt that fits the window can still answer badly. Focused prompts answer better.",
+  "Embeddings turn meaning into vectors that you rank with cosine similarity.",
+  "Pick models by hard limits, then your own test, then the cheapest setup that passes."
+ ],
+ "check": [
+  {
+   "q": "A user pastes a 50-page statement into your local chatbot. The answer ignores parts of it, and `prompt_tokens` is far below your estimate. Which ideas explain it best?",
+   "options": [
+    "Temperature and embeddings",
+    "Tokenization and model choice",
+    "The context window limit and silent truncation by the server",
+    "Attention heads and cosine similarity"
+   ],
+   "answer": 2,
+   "why": "The prompt was longer than the local context length, so the server cut text to fit. The low token count shows it."
+  },
+  {
+   "q": "Which step of the path uses temperature?",
+   "options": [
+    "Splitting text into tokens",
+    "Computing attention weights",
+    "Embedding the query",
+    "Choosing the next token from the scores"
+   ],
+   "answer": 3,
+   "why": "Temperature changes the shape of the next-token probabilities right before the model samples one token."
+  },
+  {
+   "q": "You need the 3 FAQ answers closest in meaning to a question, out of 500. Which tool fits best?",
+   "options": [
+    "An embedding model plus cosine similarity",
+    "A higher temperature on the chat model",
+    "A bigger context window holding all 500 answers",
+    "A model with a newer tokenizer"
+   ],
+   "answer": 0,
+   "why": "Embeddings rank texts by meaning at a low cost. If you paste all 500, you pay more and invite context rot."
+  }
+ ],
+ "deeper": {
+  "minutes": 15,
+  "body": "This challenge joins Week 1 and this week. It takes about 15 minutes of design on paper. You can code it later in Week 3, after `llm.py` exists.\n\nIn Week 1, you saw that the model forgets everything between calls. This week, you saw what that costs: the history grows every turn, and the small default window of Ollama cuts it quietly. Design a chat loop that counts tokens and never overflows. Write down your answer to each step:\n\n1. Pick a budget. Use the CONTEXT value from `ollama ps`, minus room for the reply. How much room do you save, and why?\n2. Measure, do not guess. After each call, read `usage.prompt_tokens`. How do you use it to see that the next turn is close to the limit?\n3. Decide what always stays. The system prompt and the newest question must stay. What else must never drop out of a bill-pay helper? Think about a payment amount that the user confirmed three turns ago.\n4. Shrink the rest. When the history passes the budget, ask the model to summarize the oldest turns in a few sentences. Put the summary in place of those turns. What goes wrong if the summary drops a number?\n5. Test it. Use `history_growth.py` from w02d3 to predict the first turn where your loop needs a summary. Then check the prediction against real `prompt_tokens` values.\n\nNow an interview drill. Set a timer for 60 seconds, and answer out loud: \"Our support chatbot gets slower and forgets its rules after about ten turns. What is the cause, and what do you do?\" A strong answer chains three lessons:\n\n- Each turn resends the history, so the token count keeps growing (w02d1 and w02d3).\n- A small local window cuts text, and a large one suffers context rot (w02d3).\n- In a long prompt, a rule gets less attention weight (w02d5).\n\nThen it names the fixes:\n\n- Summarize old turns.\n- Keep the rules near the start.\n- Log `prompt_tokens` on every call.\n- Retrieve only the relevant text.\n\nFor a second view of the whole week, watch the talk [\"Intro to Large Language Models\"](https://www.youtube.com/watch?v=zjkBMFhNj_g) by Andrej Karpathy. It covers the path of this week in about an hour, from a slightly different angle."
+ },
+ "sources": [
+  {
+   "title": "Intro to Large Language Models (Andrej Karpathy, video)",
+   "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g"
+  },
+  {
+   "title": "Large Language Models explained briefly (3Blue1Brown)",
+   "url": "https://www.3blue1brown.com/lessons/mini-llm/"
+  },
+  {
+   "title": "Effective context engineering for AI agents (Anthropic)",
+   "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+  },
+  {
+   "title": "Interleaved practice (Psychology in Action)",
+   "url": "https://www.psychologyinaction.org/?p=823"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d1",
+   "idea": "A tokenizer splits text into tokens, small chunks with ID numbers. Every price and limit counts in tokens."
+  },
+  {
+   "id": "w02d2",
+   "idea": "At each step, the model scores every possible next token. Softmax turns the scores into probabilities, and sampling picks one at random, weighted by those odds."
+  },
+  {
+   "id": "w02d3",
+   "idea": "The context window is the most tokens that a model can handle in one call, with your input and its reply together."
+  },
+  {
+   "id": "w02d4",
+   "idea": "An embedding turns a piece of text into a list of numbers, so texts with similar meaning end up close together."
+  }
+ ],
+ "iso": {
+  "intro": "One fake question, \"When is my bill due?\", travels the whole week. Step through the path from prompt to reply, then the math, mixed questions, numbers and traps that sit on it.",
+  "learn": [
+   "The path from prompt to reply, one lesson per stop",
+   "Why recall beats rereading",
+   "Why mixed practice works",
+   "Six numbers for fast estimates",
+   "Six traps, and which ones fail quietly"
+  ],
+  "steps": [
+   {
+    "t": "The week in one path",
+    "sec": 0,
+    "b": "Tokens, the window, attention, scores, then one sampled token, in a loop. Embeddings sit on a side path.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Each stop on the path is one lesson of this week."
+    ]
+   },
+   {
+    "t": "Rebuild it from memory",
+    "sec": 1,
+    "b": "Seven small functions hold the math of the path. Write them before you look back.",
+    "c": [
+     "next",
+     "Rule",
+     "Write down what you remember first. Then reread only the one lesson that you need."
+    ]
+   },
+   {
+    "t": "Mixed questions",
+    "sec": 2,
+    "b": "Each question jumps to a different stop. Mixed practice scored 63% a week later, against 20%.",
+    "c": [
+     "tip",
+     "Tip",
+     "First ask which stop a question belongs to."
+    ]
+   },
+   {
+    "t": "Numbers worth remembering",
+    "sec": 3,
+    "b": "About 4 characters per token, a 4,096 default window, 768 numbers per embedding.",
+    "c": [
+     "warn",
+     "Watch out",
+     "These are rules of thumb as of October 2026. Check real usage before you budget."
+    ]
+   },
+   {
+    "t": "Traps that fail quietly",
+    "sec": 4,
+    "b": "One trap per stop. Several give no error: the answer just gets worse.",
+    "c": [
+     "next",
+     "Rule",
+     "When an answer looks wrong, measure the tokens first. A quiet trap gives no error."
+    ]
+   }
+  ]
+ }
+}

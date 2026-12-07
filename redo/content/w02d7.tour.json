@@ -1,0 +1,125 @@
+{
+ "lesson": "w02d7",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w02d7.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks, \"When is my bill due?\" The tokenizer splits it into about 6 tokens.",
+     "say": "A customer asks, when is my bill due? The tokenizer splits it into about six tokens."
+    },
+    {
+     "text": "The tokens go into the context window. They fit easily, with room for the reply."
+    },
+    {
+     "text": "Inside the model, attention links \"due\" back to \"bill\", layer after layer.",
+     "say": "Inside the model, attention links the word due back to the word bill, layer after layer."
+    },
+    {
+     "text": "The last position scores every next token. Sampling picks \" Your\", and the loop goes around again.",
+     "say": "The last position scores every next token. Sampling picks the word your, and the loop goes around again."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Each stop on the path is one lesson of this week."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Seven small functions hold the math of this path. The first two, count_tokens and cost, sit at the tokenizer.",
+     "say": "Seven small functions hold the math of this path. The first two count the tokens and price the call."
+    },
+    {
+     "text": "softmax and top_p sit at the scores: odds first, then only the top tokens.",
+     "say": "Two more sit at the scores: softmax turns scores into odds, and top p keeps only the top tokens."
+    },
+    {
+     "text": "notes_that_fit checks the window. cosine compares two vectors on the side path.",
+     "say": "One checks how many notes fit in the window. Another compares two vectors on the side path."
+    },
+    {
+     "text": "attention is the soft lookup inside the model. Write all seven before you look back.",
+     "say": "The last one is attention, the soft lookup inside the model. Write all seven before you look back."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Write down what you remember first. Then reread only the one lesson that you need."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Mixed questions jump between stops. Turn 30 of a chat costs more than turn 3. Which stop explains it?",
+     "say": "Mixed questions jump between stops. Turn thirty of a chat costs more than turn three. Which stop explains it?"
+    },
+    {
+     "text": "The same prompt costs more in Hindi than in English. That question belongs to the tokenizer."
+    },
+    {
+     "text": "A Claude call fails with a 400 after an upgrade. That question belongs to the sampling step.",
+     "say": "A Claude call fails with a four hundred error after an upgrade. That question belongs to the sampling step."
+    },
+    {
+     "text": "In one test, mixed practice scored 63% a week later. One type at a time scored 20%.",
+     "say": "In one test, mixed practice scored sixty-three percent a week later. One type at a time scored twenty percent."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "First ask which stop a question belongs to."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "English runs about 4 characters per token. The newer Claude tokenizer makes about 30% more tokens.",
+     "say": "English runs about four characters per token. The newer Claude tokenizer makes about thirty percent more tokens."
+    },
+    {
+     "text": "Ollama gives a window of about 4,000 tokens by default. Hosted windows reach about 1 million.",
+     "say": "Ollama gives a window of about four thousand tokens by default. Hosted windows reach about one million."
+    },
+    {
+     "text": "Haiku 5.5 and GPT-6 Luna list at $0.10 in and $0.50 out, per million tokens.",
+     "say": "Haiku five point five and GPT six Luna list at ten cents in and fifty cents out, per million tokens."
+    },
+    {
+     "text": "nomic-embed-text returns 768 numbers per text. These are rules of thumb as of October 2026.",
+     "say": "The course embedding model returns seven hundred sixty-eight numbers per text. These are rules of thumb as of October twenty twenty-six."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "These are rules of thumb as of October 2026. Check real usage before you budget."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Each stop has a trap. At the tokenizer: a budget in words, or the wrong tokenizer."
+    },
+    {
+     "text": "At the scores: temperature sent to Claude. At the window: a long prompt that Ollama cuts with no error."
+    },
+    {
+     "text": "On the side path: a copied similarity cut-off. In the model: the belief that every fact gets attention."
+    },
+    {
+     "text": "And a model picked by reputation. Several traps give no error, so measure the tokens first."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "When an answer looks wrong, measure the tokens first. A quiet trap gives no error."
+   ]
+  }
+ ]
+}

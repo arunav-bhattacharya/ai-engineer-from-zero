@@ -1,0 +1,231 @@
+{
+ "slug": "w02d7-review",
+ "title": "The week in one path",
+ "duration": 250.259,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 24.495,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 8.888,
+     "text": "A teammate stops at your desk with one question. What happens between the moment I send a prompt and the moment its reply comes back?"
+    },
+    {
+     "start": 10.288,
+     "end": 15.972,
+     "text": "You know every piece from this week: the tokens, the window, attention and the odds."
+    },
+    {
+     "start": 17.122,
+     "end": 23.295,
+     "text": "But can you tell it as one story, in order, with no notes? Let us try."
+    }
+   ]
+  },
+  {
+   "id": "service",
+   "beat": "FAMILIAR + ANALOGY + MAP",
+   "start": 24.495,
+   "end": 61.632,
+   "lines": [
+    {
+     "start": 25.295,
+     "end": 29.179,
+     "text": "Start from something you already know: one request through a web service."
+    },
+    {
+     "start": 30.129,
+     "end": 40.413,
+     "text": "A parser reads the request. A size limit stops anything too big. A join pulls related data together. Then the service builds the response."
+    },
+    {
+     "start": 41.563,
+     "end": 47.995,
+     "text": "Now map it. The tokenizer is the parser. The context window is the size limit."
+    },
+    {
+     "start": 48.945,
+     "end": 54.413,
+     "text": "Attention is the join. And sampling builds the reply, one piece at a time."
+    },
+    {
+     "start": 55.363,
+     "end": 60.432,
+     "text": "Hold on to that picture. It breaks in one place, and the break is the interesting part."
+    }
+   ]
+  },
+  {
+   "id": "path",
+   "beat": "SHRINK + SHOW",
+   "start": 61.632,
+   "end": 97.405,
+   "lines": [
+    {
+     "start": 62.432,
+     "end": 65.614,
+     "text": "Here is one pass with a fake question: when is my bill due?"
+    },
+    {
+     "start": 67.014,
+     "end": 71.798,
+     "text": "The tokenizer splits it into about six tokens, each with an I D number."
+    },
+    {
+     "start": 72.748,
+     "end": 77.214,
+     "text": "Six tokens fit easily in a four thousand token window, with room for the reply."
+    },
+    {
+     "start": 78.164,
+     "end": 83.504,
+     "text": "Inside the model, attention links the word due back to the word bill, layer after layer."
+    },
+    {
+     "start": 84.454,
+     "end": 91.072,
+     "text": "At the last position, the model scores every possible next token. The word your gets the top score."
+    },
+    {
+     "start": 92.022,
+     "end": 96.205,
+     "text": "Sampling picks it. The model appends it, and goes around again."
+    }
+   ]
+  },
+  {
+   "id": "loop",
+   "beat": "PREDICT + BREAK",
+   "start": 97.405,
+   "end": 127.608,
+   "lines": [
+    {
+     "start": 98.205,
+     "end": 103.67,
+     "text": "Pause and guess. For a reply of twenty tokens, how many trips around the loop?"
+    },
+    {
+     "start": 105.07,
+     "end": 112.185,
+     "text": "Twenty. One trip for every token. So replies stream onto the screen, piece by piece."
+    },
+    {
+     "start": 113.135,
+     "end": 118.692,
+     "text": "And here the analogy breaks. Your service returns the same response for the same request."
+    },
+    {
+     "start": 119.642,
+     "end": 126.408,
+     "text": "Sampling picks at random, weighted by the odds. So the same prompt can come back with a different reply."
+    }
+   ]
+  },
+  {
+   "id": "side",
+   "beat": "NAME",
+   "start": 127.608,
+   "end": 146.423,
+   "lines": [
+    {
+     "start": 128.408,
+     "end": 130.306,
+     "text": "Two more pieces sit beside the path."
+    },
+    {
+     "start": 131.256,
+     "end": 139.187,
+     "text": "Embeddings take a side path. A separate model turns text into vectors, so you can compare meaning instead of writing text."
+    },
+    {
+     "start": 140.137,
+     "end": 145.223,
+     "text": "And the model pick sets the numbers along the whole path, from the tokenizer to the price."
+    }
+   ]
+  },
+  {
+   "id": "faq",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 146.423,
+   "end": 202.36,
+   "lines": [
+    {
+     "start": 147.223,
+     "end": 154.953,
+     "text": "Now let us use the whole path on one problem. A fake bill-pay help bot pastes all forty of its help pages into every call."
+    },
+    {
+     "start": 155.903,
+     "end": 164.17,
+     "text": "It moves to a newer Claude model at the same list price. The bill goes up by about thirty percent, and answers about late fees get worse."
+    },
+    {
+     "start": 165.12,
+     "end": 169.855,
+     "text": "The easy guess: the new model is worse. Check the tokens first."
+    },
+    {
+     "start": 170.805,
+     "end": 181.355,
+     "text": "The newer tokenizer makes about thirty percent more tokens for the same text. The same price per token, and more tokens. That explains the bill."
+    },
+    {
+     "start": 182.305,
+     "end": 191.028,
+     "text": "And with forty pages for one late-fee question, the right paragraph hides among dozens of wrong ones. Attention weight spreads thin."
+    },
+    {
+     "start": 191.978,
+     "end": 201.16,
+     "text": "The fix: split the pages into chunks, embed them once, and send only the three closest chunks. The tokens drop, and so does the noise."
+    }
+   ]
+  },
+  {
+   "id": "quiet",
+   "beat": "GUARDRAIL",
+   "start": 202.36,
+   "end": 230.152,
+   "lines": [
+    {
+     "start": 203.16,
+     "end": 210.172,
+     "text": "Look at how that bug showed up. No error. The call succeeded, and the answer just got worse."
+    },
+    {
+     "start": 211.122,
+     "end": 220.32,
+     "text": "Several traps of this week fail that quietly. Ollama cuts a long prompt with no error. A long prompt thins the attention on a rule."
+    },
+    {
+     "start": 221.47,
+     "end": 228.952,
+     "text": "So here is the guardrail. When an answer looks wrong, measure the tokens first, and log the prompt tokens on every call."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 230.152,
+   "end": 250.259,
+   "lines": [
+    {
+     "start": 230.952,
+     "end": 240.231,
+     "text": "So, the moral of the story. Text becomes tokens, tokens fill a window, attention mixes them, and the model samples the next token."
+    },
+    {
+     "start": 241.181,
+     "end": 249.059,
+     "text": "Every stop is one lesson, and every price and limit counts in tokens. Next, we see where the weights inside the model come from."
+    }
+   ]
+  }
+ ]
+}

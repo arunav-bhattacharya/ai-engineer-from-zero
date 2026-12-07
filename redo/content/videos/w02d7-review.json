@@ -1,0 +1,87 @@
+{
+ "slug": "w02d7-review",
+ "title": "The week in one path",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A teammate stops at your desk with one question. What happens between the moment I send a prompt and the moment its reply comes back?",
+    "You know every piece from this week: the tokens, the window, attention and the odds.",
+    "But can you tell it as one story, in order, with no notes? Let us try."
+   ]
+  },
+  {
+   "id": "service",
+   "beat": "FAMILIAR + ANALOGY + MAP",
+   "lines": [
+    "Start from something you already know: one request through a web service.",
+    "A parser reads the request. A size limit stops anything too big. A join pulls related data together. Then the service builds the response.",
+    "Now map it. The tokenizer is the parser. The context window is the size limit.",
+    "Attention is the join. And sampling builds the reply, one piece at a time.",
+    "Hold on to that picture. It breaks in one place, and the break is the interesting part."
+   ]
+  },
+  {
+   "id": "path",
+   "beat": "SHRINK + SHOW",
+   "lines": [
+    "Here is one pass with a fake question: when is my bill due?",
+    "The tokenizer splits it into about six tokens, each with an I D number.",
+    "Six tokens fit easily in a four thousand token window, with room for the reply.",
+    "Inside the model, attention links the word due back to the word bill, layer after layer.",
+    "At the last position, the model scores every possible next token. The word your gets the top score.",
+    "Sampling picks it. The model appends it, and goes around again."
+   ]
+  },
+  {
+   "id": "loop",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Pause and guess. For a reply of twenty tokens, how many trips around the loop?",
+    "Twenty. One trip for every token. So replies stream onto the screen, piece by piece.",
+    "And here the analogy breaks. Your service returns the same response for the same request.",
+    "Sampling picks at random, weighted by the odds. So the same prompt can come back with a different reply."
+   ]
+  },
+  {
+   "id": "side",
+   "beat": "NAME",
+   "lines": [
+    "Two more pieces sit beside the path.",
+    "Embeddings take a side path. A separate model turns text into vectors, so you can compare meaning instead of writing text.",
+    "And the model pick sets the numbers along the whole path, from the tokenizer to the price."
+   ]
+  },
+  {
+   "id": "faq",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Now let us use the whole path on one problem. A fake bill-pay help bot pastes all forty of its help pages into every call.",
+    "It moves to a newer Claude model at the same list price. The bill goes up by about thirty percent, and answers about late fees get worse.",
+    "The easy guess: the new model is worse. Check the tokens first.",
+    "The newer tokenizer makes about thirty percent more tokens for the same text. The same price per token, and more tokens. That explains the bill.",
+    "And with forty pages for one late-fee question, the right paragraph hides among dozens of wrong ones. Attention weight spreads thin.",
+    "The fix: split the pages into chunks, embed them once, and send only the three closest chunks. The tokens drop, and so does the noise."
+   ]
+  },
+  {
+   "id": "quiet",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Look at how that bug showed up. No error. The call succeeded, and the answer just got worse.",
+    "Several traps of this week fail that quietly. Ollama cuts a long prompt with no error. A long prompt thins the attention on a rule.",
+    "So here is the guardrail. When an answer looks wrong, measure the tokens first, and log the prompt tokens on every call."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, the moral of the story. Text becomes tokens, tokens fill a window, attention mixes them, and the model samples the next token.",
+    "Every stop is one lesson, and every price and limit counts in tokens. Next, we see where the weights inside the model come from."
+   ]
+  }
+ ]
+}
