@@ -4,151 +4,151 @@
  ],
  "steps": [
   {
-   "dur": 25.413,
+   "dur": 26.499,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.227,
+     "d": 4.759,
      "text": "Ticket 1 arrives: a payment to the electric company failed, and the bill is due tomorrow."
     },
     {
-     "t": 5.477,
-     "d": 3.989,
+     "t": 6.009,
+     "d": 4.181,
      "text": "Your code wraps the ticket in tags, and sends it to the model with the rules."
     },
     {
-     "t": 10.216,
-     "d": 6.594,
+     "t": 10.941,
+     "d": 6.75,
      "text": "The model returns JSON: the category payment_failed, the priority high, and a short reason."
     },
     {
-     "t": 17.56,
-     "d": 6.553,
+     "t": 18.44,
+     "d": 6.759,
      "text": "There are seven categories and three priorities. The rules give each category a one-line definition."
     }
    ]
   },
   {
-   "dur": 23.267,
+   "dur": 24.181,
    "beats": [
     {
      "t": 0.5,
-     "d": 2.505,
+     "d": 2.242,
      "text": "Zero-shot sends the rules only."
     },
     {
-     "t": 3.755,
-     "d": 5.849,
+     "t": 3.492,
+     "d": 6.488,
      "text": "Fixed few-shot adds 7 hand-picked examples, one per category, from a pool of 14."
     },
     {
-     "t": 10.354,
-     "d": 4.999,
+     "t": 10.729,
+     "d": 5.167,
      "text": "Retrieved few-shot picks the 4 pool examples most similar to each ticket, with embeddings."
     },
     {
-     "t": 16.103,
-     "d": 5.863,
+     "t": 16.646,
+     "d": 6.235,
      "text": "All three run on the same 20 tickets, with the same model and rules. Only the examples change."
     }
    ]
   },
   {
-   "dur": 29.718,
+   "dur": 31.565,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.276,
+     "d": 6.448,
      "text": "Ticket 7 is about autopay, but the bill is due today. So its priority is high."
     },
     {
-     "t": 6.526,
-     "d": 7.178,
+     "t": 7.698,
+     "d": 7.446,
      "text": "Ticket 19 says two times, yet a fee was doubled, and no payment was. So it is about fees."
     },
     {
-     "t": 14.454,
-     "d": 5.917,
+     "t": 15.894,
+     "d": 7.262,
      "text": "Ticket 20 mentions a failed payment, but it describes a scam email. So it is fraud."
     },
     {
-     "t": 21.12,
-     "d": 7.297,
+     "t": 23.906,
+     "d": 6.359,
      "text": "When a ticket fits fraud and another category, fraud wins. A missed fraud case costs the customer money."
     }
    ]
   },
   {
-   "dur": 23.392,
+   "dur": 24.012,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.974,
+     "d": 3.835,
      "text": "The scorer drops any think block, and finds the JSON."
     },
     {
-     "t": 5.224,
-     "d": 5.263,
+     "t": 5.085,
+     "d": 5.801,
      "text": "A label outside the allowed set, or a reply with no JSON, counts as wrong."
     },
     {
-     "t": 11.237,
-     "d": 4.855,
+     "t": 11.636,
+     "d": 4.901,
      "text": "Each label gets an accuracy score against the gold label, and both labels get one together."
     },
     {
-     "t": 16.841,
-     "d": 5.25,
+     "t": 17.287,
+     "d": 5.426,
      "text": "Fraud caught gets its own count. Two fraud tickets with one caught is 50 percent."
     }
    ]
   },
   {
-   "dur": 30.479,
+   "dur": 29.684,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.811,
+     "d": 5.649,
      "text": "Read the misses first. Usually a flipped ticket sits on a boundary that an example covers."
     },
     {
-     "t": 7.061,
-     "d": 7.779,
+     "t": 6.899,
+     "d": 7.157,
      "text": "With 20 tickets, one ticket is 5 points. A score of 80% really means about 62% to 98%."
     },
     {
-     "t": 15.59,
-     "d": 5.348,
+     "t": 14.806,
+     "d": 5.193,
      "text": "If you disagree with a gold label, fix the label or the rule. Labels have bugs too."
     },
     {
-     "t": 21.688,
-     "d": 7.491,
+     "t": 20.748,
+     "d": 7.636,
      "text": "In the guide of Anthropic, retrieved examples raised accuracy from 0.74 to 0.94 on 68 tickets."
     }
    ]
   },
   {
-   "dur": 24.975,
+   "dur": 25.367,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.973,
+     "d": 5.165,
      "text": "A JSON schema with the allowed labels makes the server enforce the label set."
     },
     {
-     "t": 6.223,
-     "d": 6.442,
+     "t": 6.415,
+     "d": 6.709,
      "text": "A bad reply gets one retry. Then the ticket goes to a human queue, with any ticket labeled general."
     },
     {
-     "t": 13.414,
-     "d": 4.865,
+     "t": 13.874,
+     "d": 4.619,
      "text": "Track accuracy per category, and grow the test set to a few hundred tickets."
     },
     {
-     "t": 19.029,
-     "d": 4.645,
+     "t": 19.243,
+     "d": 4.824,
      "text": "A schema guarantees the shape and the label set. The label can still be wrong."
     }
    ]
