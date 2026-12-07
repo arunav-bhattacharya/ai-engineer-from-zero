@@ -1,0 +1,97 @@
+{
+ "slug": "w01d7-cost",
+ "title": "Cost and latency, counted in tokens",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Here is a question.",
+    "One call to a model costs less than a cent.",
+    "So why does finance call you about the bill? ..."
+   ]
+  },
+  {
+   "id": "bill",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with what you already know: a bill per request.",
+    "A model bills per token, in and out. Take example prices from the Claude Sonnet five point five list: two dollars per million tokens in, and ten dollars per million out.",
+    "One call sends two thousand tokens and gets three hundred back. It costs zero point seven cents.",
+    "Now multiply. One hundred thousand calls a day cost seven hundred dollars a day.",
+    "Here is the wish. A bill that you can predict, and cut."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "The prompt has two thousand tokens. The reply has only three hundred.",
+    "Pause, and make a guess. Which part costs more?",
+    "The prompt costs zero point four cents. The reply costs zero point three cents. Almost even.",
+    "Well. A token is not just a token.",
+    "Each output token costs about five times as much as an input token. So a long reply hurts more than a long prompt."
+   ]
+  },
+  {
+   "id": "shop",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a print shop that charges by the page.",
+    "You hand over pages to read. Then the shop prints pages back for you, and printing costs five times more.",
+    "Now map it, part by part.",
+    "The pages that you hand over are the input tokens.",
+    "The printed pages are the output tokens.",
+    "And the picture breaks at one point. A print shop keeps your order. A model forgets it, so your code sends the whole chat history again on every call, and you pay again every time.",
+    "Prompt caching helps. When the next prompt starts with exactly the same tokens, the provider charges less for that part."
+   ]
+  },
+  {
+   "id": "wait",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "Now the second bill, in seconds.",
+    "First, the model reads the whole prompt. Then it writes one token per pass.",
+    "Say that the first token arrives after half a second, and the model writes fifty tokens a second.",
+    "Three hundred tokens take six seconds. So the reply takes about six and a half seconds.",
+    "Pause, and make a guess. Cut the reply in half. How long now?",
+    "About three and a half seconds. These numbers are made up, but the shape is real. The output length drives the wait."
+   ]
+  },
+  {
+   "id": "stream",
+   "beat": "NAME",
+   "lines": [
+    "Now picture two customers who ask the same question.",
+    "The first sees nothing for six and a half seconds. Then the whole reply appears.",
+    "The second sees words after half a second, and reads along as they arrive.",
+    "Both replies finish at the same time. Only one of them felt slow.",
+    "These have names. The wait before the first word is the time to first token. And streaming sends each token as the model writes it.",
+    "In backend terms, think time to first byte, and a chunked response."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So, how do you cut both bills?",
+    "Use a smaller model. The cheapest tiers cost about twenty times less, and they write tokens faster.",
+    "Ask for fewer output tokens, and make fewer calls.",
+    "And put the stable parts of the prompt first. One changed token near the start breaks the cache for everything after it.",
+    "Remember one limit. Streaming does not make the reply finish sooner. It only makes the wait feel shorter."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. Why does finance call?",
+    "Because a small number, times one hundred thousand, is a big number.",
+    "Cost is tokens times price, and output costs more. Latency is the first token, then the rest.",
+    "Count the tokens, and you can predict both bills.",
+    "Next, we keep a trace of every call, so that we can see what went wrong."
+   ]
+  }
+ ]
+}
