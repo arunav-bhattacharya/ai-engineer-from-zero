@@ -2,7 +2,7 @@
  "id": "w02d7",
  "title": "Review",
  "minutes": 35,
- "goal": "By the end, you can explain the whole path from prompt to reply, and rebuild the core math of the week from memory. You can also use the ideas together to find the cause of a real problem.",
+ "goal": "By the end, you can explain the whole path from prompt to reply, and say where its weights come from. You can rebuild the core math of the week from memory, and use the ideas together to find the cause of a real problem.",
  "guess": {
   "q": "A Bengali support chat on a local model gets slower each turn. After a while, it ignores the rules in its system prompt. Which two ideas from this week explain it best?",
   "options": [
@@ -31,7 +31,7 @@
  "sections": [
   {
    "h": "One request, from prompt to reply",
-   "body": "Picture a teammate who stops at your desk with one question. What happens between the moment I send a prompt and the moment its reply comes back? You know every piece from this week. But can you tell it as one story, in order, with no notes?\n\nThat is harder than it sounds. Each lesson felt clear while you read it, so the pieces sit in your head as six separate ideas. In w02d6, we picked a model for one job. In this lesson, we put the whole week on one path. Then we rebuild its math from memory, answer mixed questions, and collect the numbers and traps worth keeping.\n\nYour prompt goes in as text, and a reply comes out as text. Each step in between is one lesson of this week:\n\n1. A tokenizer splits your text into tokens with ID numbers (w02d1).\n2. All the tokens must fit in the context window, with room for the reply (w02d3).\n3. Attention lets each token pull in meaning from earlier tokens. The model repeats this in a stack of blocks called layers (w02d5).\n4. The last position scores every possible next token (w02d2).\n5. Sampling picks one token. The model appends it, and the loop repeats (w02d2).\n\nHere is one pass with a fake question. `When is my bill due?` becomes about 6 tokens. They fit easily in a 4,000-token window. Attention links `due` back to `bill`. At the last position, ` Your` gets the top score, and sampling picks it. Then the model goes around again for the next token.\n\nEmbeddings sit on a side path. A separate model turns text into vectors, so you can compare meaning instead of writing text (w02d4). The model pick (w02d6) sets the numbers along the whole path, from the tokenizer to the price. Next, w02d8 adds one more piece: how training gave the model its weights, the billions of learned numbers inside it.\n\nYou can now draw the path. Next, we check whether you can also write its math.",
+   "body": "Picture a teammate who stops at your desk with one question. What happens between the moment I send a prompt and the moment its reply comes back? You know every piece from this week. But can you tell it as one story, in order, with no notes?\n\nThat is harder than it sounds. Each lesson felt clear while you read it, so the pieces sit in your head as eight separate ideas. In w02d9, we followed the shapes through one block of the model. In this lesson, we put the whole week on one path. Then we rebuild its math from memory, answer mixed questions, and collect the numbers and traps worth keeping.\n\nYour prompt goes in as text, and a reply comes out as text. Each step in between is one lesson of this week:\n\n1. A tokenizer splits your text into tokens with ID numbers (w02d1).\n2. All the tokens must fit in the context window, with room for the reply (w02d3).\n3. Attention lets each token pull in meaning from earlier tokens. The model repeats this in a stack of blocks called layers (w02d5). Each block keeps the shape of its input, so the blocks stack, and RoPE gives attention a sense of order (w02d9).\n4. The last position scores every possible next token (w02d2).\n5. Sampling picks one token. The model appends it, and the loop repeats (w02d2).\n\nHere is one pass with a fake question. `When is my bill due?` becomes about 6 tokens. They fit easily in a 4,000-token window. Attention links `due` back to `bill`. At the last position, ` Your` gets the top score, and sampling picks it. Then the model goes around again for the next token.\n\nEmbeddings sit on a side path. A separate model turns text into vectors, so you can compare meaning instead of writing text (w02d4). The model pick (w02d6) sets the numbers along the whole path, from the tokenizer to the price. Training sits behind the path (w02d8). It set the weights, the billions of learned numbers inside the model. Pre-training on a data mix decides what the model knows. Post-training turns it into an assistant, and it leaves habits such as agreement to please the user.\n\nYou can now draw the path. Next, we check whether you can also write its math.",
    "try": {
     "title": "Write the first two functions",
     "minutes": 6,
@@ -77,7 +77,7 @@
   },
   {
    "h": "Mixed questions, on purpose",
-   "body": "The questions in this lesson are mixed on purpose. This practice is called interleaving. In a [test of mixed practice](https://www.psychologyinaction.org/?p=823) (Rohrer and Taylor, 2007), students who practiced mixed problem types scored 63% a week later. Students who practiced one type at a time scored 20%.\n\nMixed practice feels harder, because you must first decide which idea a question needs. That decision is the skill that an interview tests. Answer these out loud, with no notes:\n\n- Turn 30 of a chat costs more than turn 3, even with short messages. Why?\n- The same prompt costs more in Hindi than in English. Why, and how do you measure it?\n- A Claude call fails with a 400 after a model upgrade. Which setting do you remove first?\n- Why can `payment went through` and `payment did not go through` score close together?\n- Why does a prompt twice as long need about 4 times the attention work?\n- What makes you pick a local model over a hosted one?\n\nIf a question stops you, first ask which lesson it belongs to. When you name the idea, half the answer is there. Many answers start from a number. Next, we collect the numbers worth keeping.",
+   "body": "The questions in this lesson are mixed on purpose. This practice is called interleaving. In a [test of mixed practice](https://www.psychologyinaction.org/?p=823) (Rohrer and Taylor, 2007), students who practiced mixed problem types scored 63% a week later. Students who practiced one type at a time scored 20%.\n\nMixed practice feels harder, because you must first decide which idea a question needs. That decision is the skill that an interview tests. Answer these out loud, with no notes:\n\n- Turn 30 of a chat costs more than turn 3, even with short messages. Why?\n- The same prompt costs more in Hindi than in English. Why, and how do you measure it?\n- A Claude call fails with a 400 after a model upgrade. Which setting do you remove first?\n- Why can `payment went through` and `payment did not go through` score close together?\n- Why does a prompt twice as long need about 4 times the attention work?\n- What makes you pick a local model over a hosted one?\n- Why can a small model trained on many tokens beat an older, larger one?\n- A model agrees with a user who pushes back on a correct answer. Which training stage explains it?\n- Every shape in your attention code is right, but the loss never falls. Where do you look first?\n\nIf a question stops you, first ask which lesson it belongs to. When you name the idea, half the answer is there. Many answers start from a number. Next, we collect the numbers worth keeping.",
    "try": {
     "title": "Answer two questions with code",
     "minutes": 4,
@@ -102,7 +102,7 @@
   },
   {
    "h": "Numbers worth remembering",
-   "body": "A few rough numbers make estimates fast. They are rules of thumb as of October 2026. So check real usage before you commit to a budget.\n\n- English runs about 4 characters, or three quarters of a word, per token.\n- The newer tokenizer of Claude makes about 30% more tokens for the same text.\n- Ollama, the tool that runs models on your laptop, gives a window of about 4,000 tokens by default on most laptops.\n- Hosted windows reach about 1 million tokens, but focused prompts still answer better.\n- Haiku 5.5 and GPT-6 Luna list at $0.10 per million input tokens and $0.50 per million output tokens.\n- `nomic-embed-text`, the local embedding model of this course, returns 768 numbers per text.\n\nWith these six numbers, you can estimate most prompts in your head. Numbers help you plan. Traps hurt you when the plan meets real traffic. Next, we list them.",
+   "body": "A few rough numbers make estimates fast. They are rules of thumb as of October 2026. So check real usage before you commit to a budget.\n\n- English runs about 4 characters, or three quarters of a word, per token.\n- The newer tokenizer of Claude makes about 30% more tokens for the same text.\n- Ollama, the tool that runs models on your laptop, gives a window of about 4,000 tokens by default on most laptops.\n- Hosted windows reach about 1 million tokens, but focused prompts still answer better.\n- Haiku 5.5 and GPT-6 Luna list at $0.10 per million input tokens and $0.50 per million output tokens.\n- `nomic-embed-text`, the local embedding model of this course, returns 768 numbers per text.\n- Training compute is about 6 × parameters × training tokens. Chinchilla suggests about 20 tokens per parameter, and current models train far past that.\n- Llama 3 8B has 32 blocks, vectors of 4,096 numbers and a vocabulary of 128,256 tokens.\n- gpt-oss-120b stores 117 billion parameters, but runs only 5.1 billion for each token.\n\nWith these numbers, you can estimate most prompts and models in your head. Numbers help you plan. Traps hurt you when the plan meets real traffic. Next, we list them.",
    "try": {
     "title": "Check three numbers on your Mac",
     "minutes": 3,
@@ -127,7 +127,7 @@
   },
   {
    "h": "Traps that fail quietly",
-   "body": "Each lesson had one common mistake. Together, they cover most of the early bugs that people hit when they first build with LLMs:\n\n- A budget in words, or a count from the tokenizer of the wrong model.\n- `temperature` sent to current Claude models, or trust that temperature 0 repeats.\n- A long prompt that Ollama cuts with no error, called silent truncation, and then blame on the model.\n- A similarity cut-off copied from somewhere else, with no test on your own pairs.\n- The belief that every fact in a long prompt gets the attention of the model.\n- A model picked by reputation, with no test set.\n\nSeveral of these traps fail quietly. The call succeeds, and only the answer is worse.\n\n**When an answer looks wrong, measure the tokens first. A quiet trap gives no error.**\n\nIf one of these surprised you, reread the \"Common mistake\" box of that lesson, and run its script again.\n\nWe started with a teammate at your desk and one question. Now you can answer it as one path, from prompt to reply, with numbers. Open one AI feature in your own code, and find where it logs the token count of each call. Next, in w02d8, we see where the weights on that path come from.",
+   "body": "Each lesson had one common mistake. Together, they cover most of the early bugs that people hit when they first build with LLMs:\n\n- A budget in words, or a count from the tokenizer of the wrong model.\n- `temperature` sent to current Claude models, or trust that temperature 0 repeats.\n- A long prompt that Ollama cuts with no error, called silent truncation, and then blame on the model.\n- A similarity cut-off copied from somewhere else, with no test on your own pairs.\n- The belief that every fact in a long prompt gets the attention of the model.\n- A model picked by reputation, with no test set.\n- A model ranked by its parameter count alone, with no look at its active parameters or training tokens.\n- A split into heads that gives the right shape and the wrong data, because the reshape skipped the swap of axes.\n\nSeveral of these traps fail quietly. The call succeeds, and only the answer is worse.\n\n**When an answer looks wrong, measure the tokens first. A quiet trap gives no error.**\n\nIf one of these surprised you, reread the \"Common mistake\" box of that lesson, and run its script again.\n\nWe started with a teammate at your desk and one question. Now you can answer it as one path, from prompt to reply, with numbers. Open one AI feature in your own code, and find where it logs the token count of each call. Next, in w03d1, you set up your tools and make your first API call.",
    "try": {
     "title": "Spring two traps on purpose",
     "minutes": 4,
@@ -198,7 +198,7 @@
  ],
  "kotlin": "The same rebuild works as a Kotlin warm-up. In IntelliJ, write `softmax`, `cosine` and `notesThatFit` as top-level functions. Check them in a JUnit 5 test with the numbers from `check_rebuild.py`. The standard library has no tokenizer. So skip `count_tokens`, or use jtokkit from w02d1.\n\n```kotlin\nimport kotlin.math.exp\n\nfun softmax(scores: Map<String, Double>, temperature: Double = 1.0): Map<String, Double> {\n    val top = scores.values.max() / temperature\n    val exps = scores.mapValues { (_, s) -> exp(s / temperature - top) }\n    val total = exps.values.sum()\n    return exps.mapValues { (_, e) -> e / total }\n}\n\nfun main() = println(softmax(mapOf(\"received\" to 3.0, \"declined\" to 2.0, \"lost\" to 0.0)))\n```",
  "mistake": "The usual mistake: you learn each term as a separate flashcard. Interview questions join the terms. For example: why does a long chat get slower and more expensive? Practice answers that connect several lessons in one chain of cause and effect.",
- "tie_in": "w02d8 closes the week with how models are trained. Then Week 3 builds `llm.py`, one helper for local and hosted models. The ideas of this week show up there directly. Temperature goes only to the local model. And `chat()` returns only the reply text, so token counts come from the raw response.",
+ "tie_in": "Week 3 starts with setup and a first API call in w03d1. Then it builds `llm.py`, one helper for local and hosted models. The ideas of this week show up there directly. Temperature goes only to the local model. And `chat()` returns only the reply text, so token counts come from the raw response.",
  "task": {
   "title": "Rebuild the week from memory",
   "steps": [
@@ -208,8 +208,8 @@
    "Use your own functions together in a new file, `w02/path_demo.py`. Count the tokens of a short prompt. Check that it fits a 4,096 window with a 500-token reply reserve.",
    "In the same file, turn the scores `{\" due\": 4.0, \" late\": 2.5, \" banana\": -2.0}` into odds at temperatures 0.5 and 1.5. Then apply top-p 0.9 to each.",
    "Draw the path from prompt to reply on paper from memory. Then compare it with the diagram.",
-   "Answer the six questions in \"Mixed questions, on purpose\" out loud, with no notes.",
-   "Go through the flashcards. Take the week quiz after w02d8, because one question covers training.",
+   "Answer the nine questions in \"Mixed questions, on purpose\" out loud, with no notes.",
+   "Go through the flashcards, then take the week quiz.",
    "Commit your work: `git add -A && git commit -m \"w02d7\"`."
   ],
   "hints": [
@@ -220,8 +220,8 @@
   "done_when": "You are done when `check_rebuild.py` prints `7 of 7 ok` for your own file, and you can draw the path from memory."
  },
  "explain_back": {
-  "prompt": "Explain to a teammate, in 3 to 4 sentences, what happens between a prompt and its reply. Mention tokens, the context window, attention and sampling.",
-  "answer": "The tokenizer splits the prompt into tokens, and everything, the reply too, must fit in the context window. Inside the model, attention lets each token mix in meaning from the earlier tokens that matter, layer after layer. Then the last position scores every possible next token. The model samples one token, appends it and repeats until it stops, so replies stream and can vary. Token counts set the price and the limits, so I measure them with the model that I ship."
+  "prompt": "Explain to a teammate, in 3 to 4 sentences, what happens between a prompt and its reply. Mention tokens, the context window, attention, sampling and where the weights come from.",
+  "answer": "The tokenizer splits the prompt into tokens, and everything, the reply too, must fit in the context window. Inside the model, attention lets each token mix in meaning from the earlier tokens that matter, layer after layer. Then the last position scores every possible next token. The model samples one token, appends it and repeats until it stops, so replies stream and can vary. The weights come from pre-training on a data mix, and post-training made the model follow instructions. Token counts set the price and the limits, so I measure them with the model that I ship."
  },
  "recap": [
   "Text becomes tokens, tokens fill a window, attention mixes them, and the model samples the next token.",
@@ -229,7 +229,10 @@
   "Temperature explains varied answers. Current hosted models use effort instead.",
   "A prompt that fits the window can still answer badly. Focused prompts answer better.",
   "Embeddings turn meaning into vectors that you rank with cosine similarity.",
-  "Pick models by hard limits, then your own test, then the cheapest setup that passes."
+  "Pick models by hard limits, then your own test, then the cheapest setup that passes.",
+  "Pre-training on a data mix sets what a model knows. Post-training with SFT, preference tuning and RL makes it an assistant.",
+  "Memory follows the total parameters. Speed follows the active parameters.",
+  "A decoder block keeps the shape (T, d), so blocks stack. RoPE rotates queries and keys, so scores depend on distance."
  ],
  "check": [
   {
@@ -264,6 +267,39 @@
    ],
    "answer": 0,
    "why": "Embeddings rank texts by meaning at a low cost. If you paste all 500, you pay more and invite context rot."
+  },
+  {
+   "q": "A 117B mixture-of-experts model uses about 5B parameters for each token. What does that mean when you run it?",
+   "options": [
+    "It needs memory for about 5B parameters, and it runs like a 117B model",
+    "It needs memory for all 117B parameters, and it runs at about the speed of a 5B model",
+    "It needs memory and compute for all 117B parameters",
+    "It needs neither, because the router compresses the experts"
+   ],
+   "answer": 1,
+   "why": "All experts must sit in memory, but the router runs only a few of them for each token. Memory follows the total, and speed follows the active count."
+  },
+  {
+   "q": "A base model answers a question with more questions. Which stage of training fixes this?",
+   "options": [
+    "More pre-training on a bigger data mix",
+    "Post-training, starting with supervised fine-tuning on example answers",
+    "A higher temperature",
+    "A bigger context window"
+   ],
+   "answer": 1,
+   "why": "A base model only continues text. Supervised fine-tuning teaches it the shape of a helpful reply. Preference tuning and RL then refine it."
+  },
+  {
+   "q": "In your attention code, every shape is right after the split into heads, but the loss never falls. What is the most likely bug?",
+   "options": [
+    "A temperature that is too high",
+    "A direct reshape to (heads, T, head size), with no swap of axes",
+    "A missing softmax at the output head",
+    "A context window that is too small"
+   ],
+   "answer": 1,
+   "why": "A reshape reads the numbers in their stored order, so one head row mixes numbers from two tokens. Reshape to (T, heads, head size) first, then swap the first two axes."
   }
  ],
  "deeper": {
@@ -304,16 +340,25 @@
   {
    "id": "w02d4",
    "idea": "An embedding turns a piece of text into a list of numbers, so texts with similar meaning end up close together."
+  },
+  {
+   "id": "w02d8",
+   "idea": "Pre-training on a data mix sets what a model knows. Post-training with SFT, preference tuning and RL turns it into an assistant."
+  },
+  {
+   "id": "w02d9",
+   "idea": "A decoder block keeps the shape of its input, so blocks stack. RoPE rotates queries and keys, so attention sees the distance between tokens."
   }
  ],
  "iso": {
   "intro": "One fake question, \"When is my bill due?\", travels the whole week. Step through the path from prompt to reply, then the math, mixed questions, numbers and traps that sit on it.",
   "learn": [
    "The path from prompt to reply, one lesson per stop",
+   "Where training and the block fit on that path",
    "Why recall beats rereading",
    "Why mixed practice works",
-   "Six numbers for fast estimates",
-   "Six traps, and which ones fail quietly"
+   "Numbers for fast estimates",
+   "Eight traps, and which ones fail quietly"
   ],
   "steps": [
    {

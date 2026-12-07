@@ -111,13 +111,15 @@
       return { links: b.links, ents: b.ents, packets: pk, over: over };
     },
     side: function (lt, L) {
-      var b = base({ say: 1, parts: [q, ans], pick: 0, live: ALL.concat(lt >= L[1] ? ['te'] : []), hi: { emb: lt >= L[1] && lt < L[2] },
+      var b = base({ say: 1, parts: [q, ans], pick: 0, live: ALL.concat(lt >= L[1] ? ['te'] : []), hi: { emb: lt >= L[1] && lt < L[2], llm: lt >= L[3] },
         lab: { emb: ['Embedder (w02d4)', 'mint', inA(lt, L[1] + .4) * (lt < L[2] ? 1 : 0)] } });
       var over = b.over;
       over += pill(COL(0).x, COL(0).y, 'text → a vector', 'violet', inA(lt, L[1] + 1.4));
       over += pill(COL(1).x, COL(1).y, 'compare meaning, write no text', 'violet', inA(lt, L[1] + 3.4));
       over += rail('The model pick (w02d6) sets every number', 'sand', inA(lt, L[2] + .6));
       over += rail('from the tokenizer to the price', 'sand', inA(lt, L[2] + 2.4), 1);
+      over += pill(COL(2).x, COL(2).y, 'training set the weights (w02d8)', 'sand', inA(lt, L[3] + .6));
+      over += pill(COL(3).x, COL(3).y, 'pre-training, then post-training', 'sand', inA(lt, L[3] + 2.4));
       var pk = ride(b.L.te.pts, lt, L[1] + .4, 1.2, 'req');
       return { links: b.links, ents: b.ents, packets: pk, over: over };
     },
@@ -154,7 +156,9 @@
           odds: ['w02d2', 'mint', inA(lt, L[1] + .9)], emb: ['w02d4', 'mint', inA(lt, L[1] + 1.2)] } });
       var over = b.over + rail('Tokens, a window, attention, the next token', 'ink', inA(lt, L[0] + 1.2));
       over += rail('Every stop is one lesson', 'violet', inA(lt, L[1]), 1);
-      over += pill(COL(0).x, COL(0).y, 'next: where the weights come from', 'plain', inA(lt, L[1] + 2.6));
+      over += pill(COL(0).x, COL(0).y, 'training set the weights (w02d8)', 'sand', inA(lt, L[2] + .4));
+      over += pill(COL(1).x, COL(1).y, 'each block keeps its shape (w02d9)', 'violet', inA(lt, L[2] + 2.6));
+      over += pill(COL(2).x, COL(2).y, 'next: your first API call (w03d1)', 'plain', inA(lt, L[3] + .4));
       var pk = ride(b.L.ct.pts, lt, L[0] + .2, .9, 'req') + ride(b.L.tw.pts, lt, L[0] + 1.1, .9, 'req') + ride(b.L.wm.pts, lt, L[0] + 2.0, .9, 'req') +
         ride(b.L.mo.pts, lt, L[0] + 2.9, .9, 'req') + ride(b.L.lp.pts, lt, L[0] + 3.8, 1.3, 'back');
       return { links: b.links, ents: b.ents, packets: pk, over: over };

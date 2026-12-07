@@ -7,170 +7,185 @@
    "slug": "w02d7-review",
    "title": "The week in one path",
    "after": 0,
-   "duration": 250.259
+   "duration": 264.477
   }
  ],
  "cues": {
   "w02d7-review": [
    [
     0.8,
-    8.888,
+    8.461,
     "A teammate stops at your desk with one question. What happens between the moment I send a prompt and the moment its reply comes back?"
    ],
    [
-    10.288,
-    15.972,
+    9.861,
+    15.531,
     "You know every piece from this week: the tokens, the window, attention and the odds."
    ],
    [
-    17.122,
-    23.295,
+    16.681,
+    22.663,
     "But can you tell it as one story, in order, with no notes? Let us try."
    ],
    [
-    25.295,
-    29.179,
+    24.663,
+    28.749,
     "Start from something you already know: one request through a web service."
    ],
    [
-    30.129,
-    40.413,
+    29.699,
+    39.833,
     "A parser reads the request. A size limit stops anything too big. A join pulls related data together. Then the service builds the response."
    ],
    [
-    41.563,
-    47.995,
+    40.983,
+    47.835,
     "Now map it. The tokenizer is the parser. The context window is the size limit."
    ],
    [
-    48.945,
-    54.413,
+    48.785,
+    54.08,
     "Attention is the join. And sampling builds the reply, one piece at a time."
    ],
    [
-    55.363,
-    60.432,
+    55.03,
+    59.877,
     "Hold on to that picture. It breaks in one place, and the break is the interesting part."
    ],
    [
-    62.432,
-    65.614,
+    61.877,
+    65.472,
     "Here is one pass with a fake question: when is my bill due?"
    ],
    [
-    67.014,
-    71.798,
+    66.872,
+    70.987,
     "The tokenizer splits it into about six tokens, each with an I D number."
    ],
    [
-    72.748,
-    77.214,
+    71.937,
+    76.556,
     "Six tokens fit easily in a four thousand token window, with room for the reply."
    ],
    [
-    78.164,
-    83.504,
+    77.506,
+    82.376,
     "Inside the model, attention links the word due back to the word bill, layer after layer."
    ],
    [
-    84.454,
-    91.072,
+    83.326,
+    89.421,
     "At the last position, the model scores every possible next token. The word your gets the top score."
    ],
    [
-    92.022,
-    96.205,
+    90.371,
+    94.541,
     "Sampling picks it. The model appends it, and goes around again."
    ],
    [
-    98.205,
-    103.67,
+    96.541,
+    102.2,
     "Pause and guess. For a reply of twenty tokens, how many trips around the loop?"
    ],
    [
-    105.07,
-    112.185,
+    103.6,
+    111.029,
     "Twenty. One trip for every token. So replies stream onto the screen, piece by piece."
    ],
    [
-    113.135,
-    118.692,
+    111.979,
+    117.488,
     "And here the analogy breaks. Your service returns the same response for the same request."
    ],
    [
-    119.642,
-    126.408,
+    118.438,
+    125.463,
     "Sampling picks at random, weighted by the odds. So the same prompt can come back with a different reply."
    ],
    [
-    128.408,
-    130.306,
-    "Two more pieces sit beside the path."
+    127.463,
+    129.84,
+    "Three more pieces sit beside the path."
    ],
    [
-    131.256,
-    139.187,
+    130.79,
+    139.425,
     "Embeddings take a side path. A separate model turns text into vectors, so you can compare meaning instead of writing text."
    ],
    [
-    140.137,
-    145.223,
+    140.375,
+    146.051,
     "And the model pick sets the numbers along the whole path, from the tokenizer to the price."
    ],
    [
-    147.223,
-    154.953,
+    147.001,
+    155.518,
+    "And behind it all, training set the weights. Pre-training on a data mix comes first, then post-training turns the model into an assistant."
+   ],
+   [
+    157.518,
+    165.388,
     "Now let us use the whole path on one problem. A fake bill-pay help bot pastes all forty of its help pages into every call."
    ],
    [
-    155.903,
-    164.17,
+    166.338,
+    174.528,
     "It moves to a newer Claude model at the same list price. The bill goes up by about thirty percent, and answers about late fees get worse."
    ],
    [
-    165.12,
-    169.855,
+    175.478,
+    179.769,
     "The easy guess: the new model is worse. Check the tokens first."
    ],
    [
-    170.805,
-    181.355,
+    180.719,
+    190.446,
     "The newer tokenizer makes about thirty percent more tokens for the same text. The same price per token, and more tokens. That explains the bill."
    ],
    [
-    182.305,
-    191.028,
+    191.396,
+    199.236,
     "And with forty pages for one late-fee question, the right paragraph hides among dozens of wrong ones. Attention weight spreads thin."
    ],
    [
-    191.978,
-    201.16,
+    200.186,
+    208.958,
     "The fix: split the pages into chunks, embed them once, and send only the three closest chunks. The tokens drop, and so does the noise."
    ],
    [
-    203.16,
-    210.172,
+    210.958,
+    217.671,
     "Look at how that bug showed up. No error. The call succeeded, and the answer just got worse."
    ],
    [
-    211.122,
-    220.32,
+    218.621,
+    227.491,
     "Several traps of this week fail that quietly. Ollama cuts a long prompt with no error. A long prompt thins the attention on a rule."
    ],
    [
-    221.47,
-    228.952,
+    228.641,
+    235.812,
     "So here is the guardrail. When an answer looks wrong, measure the tokens first, and log the prompt tokens on every call."
    ],
    [
-    230.952,
-    240.231,
+    237.812,
+    247.076,
     "So, the moral of the story. Text becomes tokens, tokens fill a window, attention mixes them, and the model samples the next token."
    ],
    [
-    241.181,
-    249.059,
-    "Every stop is one lesson, and every price and limit counts in tokens. Next, we see where the weights inside the model come from."
+    248.026,
+    251.745,
+    "Every stop is one lesson, and every price and limit counts in tokens."
+   ],
+   [
+    252.695,
+    259.517,
+    "Behind the path, training set every weight, and each block keeps the shape of its numbers, so the blocks stack."
+   ],
+   [
+    260.467,
+    263.277,
+    "Next week, you call a model from your own code."
    ]
   ]
  },
@@ -179,267 +194,279 @@
    "algieba": [
     [
      0.8,
-     2.78
+     2.464
     ],
     [
-     4.28,
-     4.458
+     3.964,
+     4.347
     ],
     [
-     10.288,
-     5.534
+     9.861,
+     5.52
     ],
     [
-     17.122,
-     4.117
+     16.681,
+     3.849
     ],
     [
-     22.339,
-     0.806
+     21.63,
+     0.882
     ],
     [
-     25.295,
-     3.734
+     24.663,
+     3.936
     ],
     [
-     30.129,
-     1.687
+     29.699,
+     1.476
     ],
     [
-     32.515,
-     1.935
+     31.874,
+     2.307
     ],
     [
-     35.15,
-     1.99
+     34.881,
+     2.017
     ],
     [
-     38.04,
-     2.223
+     37.798,
+     1.885
     ],
     [
-     41.563,
-     1.04
+     40.983,
+     1.195
     ],
     [
-     43.503,
-     1.791
+     43.078,
+     1.611
     ],
     [
-     45.994,
-     1.851
+     45.39,
+     2.296
     ],
     [
-     48.945,
-     1.502
+     48.785,
+     1.372
     ],
     [
-     51.347,
-     2.916
+     51.057,
+     2.873
     ],
     [
-     55.363,
-     0.897
+     55.03,
+     1.012
     ],
     [
-     56.961,
-     3.322
+     56.742,
+     2.985
     ],
     [
-     62.432,
-     3.032
+     61.877,
+     3.445
     ],
     [
-     67.014,
-     4.634
+     66.872,
+     3.965
     ],
     [
-     72.748,
-     4.316
+     71.937,
+     4.468
     ],
     [
-     78.164,
-     5.19
+     77.506,
+     4.721
     ],
     [
-     84.454,
-     3.663
+     83.326,
+     3.343
     ],
     [
-     88.817,
-     2.105
+     87.369,
+     1.902
     ],
     [
-     92.022,
-     0.923
+     90.371,
+     0.943
     ],
     [
-     93.845,
-     2.209
+     92.214,
+     2.177
     ],
     [
-     98.205,
-     1.378
+     96.541,
+     1.158
     ],
     [
-     100.483,
-     3.037
+     98.599,
+     3.451
     ],
     [
-     105.07,
-     0.522
+     103.6,
+     0.521
     ],
     [
-     106.491,
-     1.429
+     105.022,
+     1.733
     ],
     [
-     108.821,
-     3.214
+     107.654,
+     3.224
     ],
     [
-     113.135,
-     1.446
+     111.979,
+     1.587
     ],
     [
-     115.281,
-     3.261
+     114.265,
+     3.073
     ],
     [
-     119.642,
-     2.936
+     118.438,
+     3.217
     ],
     [
-     123.478,
-     2.78
+     122.556,
+     2.757
     ],
     [
-     128.408,
-     1.748
+     127.463,
+     2.227
     ],
     [
-     131.256,
-     1.408
+     130.79,
+     2.059
     ],
     [
-     133.364,
-     5.673
+     133.548,
+     5.726
     ],
     [
-     140.137,
-     4.936
+     140.375,
+     5.526
     ],
     [
-     147.223,
-     2.574
+     147.001,
+     2.567
     ],
     [
-     150.496,
-     4.307
+     150.268,
+     5.1
     ],
     [
-     155.903,
-     3.131
+     157.518,
+     2.537
     ],
     [
-     159.734,
-     4.285
+     160.754,
+     4.483
     ],
     [
-     165.12,
-     2.657
+     166.338,
+     3.268
     ],
     [
-     168.477,
-     1.229
+     170.306,
+     4.072
     ],
     [
-     170.805,
-     4.133
+     175.478,
+     2.288
     ],
     [
-     175.638,
-     3.847
+     178.467,
+     1.152
     ],
     [
-     180.185,
-     1.02
+     180.719,
+     3.676
     ],
     [
-     182.305,
-     6.078
+     185.095,
+     3.087
     ],
     [
-     189.083,
-     1.795
+     188.882,
+     1.414
     ],
     [
-     191.978,
-     5.973
+     191.396,
+     5.47
     ],
     [
-     198.651,
-     2.359
+     197.566,
+     1.52
     ],
     [
-     203.16,
-     1.499
+     200.186,
+     5.653
     ],
     [
-     205.359,
-     0.678
+     206.539,
+     2.269
     ],
     [
-     206.937,
-     3.085
+     210.958,
+     1.528
     ],
     [
-     211.122,
-     2.733
+     213.187,
+     0.798
     ],
     [
-     214.555,
-     2.581
+     214.885,
+     2.636
     ],
     [
-     217.835,
-     2.334
+     218.621,
+     2.564
     ],
     [
-     221.47,
-     1.198
+     221.884,
+     2.402
     ],
     [
-     223.368,
-     5.434
+     224.987,
+     2.354
     ],
     [
-     230.952,
-     2.114
+     228.641,
+     1.367
     ],
     [
-     233.766,
-     6.316
+     230.708,
+     4.954
     ],
     [
-     241.181,
-     4.33
+     237.812,
+     1.745
     ],
     [
-     246.211,
-     2.698
+     240.257,
+     6.668
+    ],
+    [
+     248.026,
+     3.569
+    ],
+    [
+     252.695,
+     6.673
+    ],
+    [
+     260.467,
+     2.66
     ]
    ]
   }
  },
  "vlen": {
-  "w02d7-review": "4:10"
+  "w02d7-review": "4:24"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w02d7.mp3",
-    "duration": 445.25,
+    "duration": 526.46,
     "chapters": [
      {
       "title": "One request, from prompt to reply",
@@ -447,19 +474,19 @@
      },
      {
       "title": "Rebuild the math from memory",
-      "t": 131.86
+      "t": 154.05
      },
      {
       "title": "Mixed questions, on purpose",
-      "t": 226.22
+      "t": 247.0
      },
      {
       "title": "Numbers worth remembering",
-      "t": 305.07
+      "t": 343.8
      },
      {
       "title": "Traps that fail quietly",
-      "t": 364.03
+      "t": 430.22
      }
     ]
    }
