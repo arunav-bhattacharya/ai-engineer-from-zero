@@ -1,0 +1,456 @@
+{
+ "id": "w04d2",
+ "title": "Few-shot examples",
+ "minutes": 45,
+ "goal": "By the end, you can pick good few-shot examples and run a small test to decide if they help on your model.",
+ "guess": {
+  "q": "In a 2022 study, researchers replaced the labels in few-shot examples with random wrong ones. What happened to accuracy?",
+  "options": [
+   "It fell to near random",
+   "It went up",
+   "The models refused to answer",
+   "It barely dropped"
+  ],
+  "answer": 3,
+  "why": "Min and colleagues found that random labels barely hurt. Examples mostly teach the shape of the task, such as the format and the set of possible labels."
+ },
+ "terms": [
+  {
+   "term": "Zero-shot",
+   "plain": "Instructions only, with no solved examples in the prompt."
+  },
+  {
+   "term": "Few-shot",
+   "plain": "Instructions plus a few solved examples, each an input with its ideal output."
+  },
+  {
+   "term": "Canonical example",
+   "plain": "A clear, typical case that shows the pattern well."
+  },
+  {
+   "term": "Majority-label bias",
+   "plain": "The pull of the model toward the label that appears most often in your examples."
+  },
+  {
+   "term": "Dynamic few-shot",
+   "plain": "A fresh pick of the most similar labeled examples for each new input, found with embeddings."
+  },
+  {
+   "term": "Test set",
+   "plain": "Labeled cases that you use only to measure. The model never sees their answers."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Show, then ask",
+   "body": "Picture the bill-payment app on a Monday. A user links a bank account, and the app lists each bill payment from the statement. The raw lines look like `ACH PMT BRTVL PWR 0423 REF88213`. Your job is to turn each line into a clean biller name and a type, such as `Brightvale Power | electric`.\n\nYou write the rules and the list of types. On a small model, one run still returns `Brightvale Pwr (Electricity)`, and the next run returns `electric - Brightvale`. So you describe the format a third time, in capital letters. It helps a little.\n\nThere is a simpler move: show the model a few solved lines first. Few-shot prompting means a few solved examples in the prompt, before the real input. Zero-shot means instructions only.\n\nHere is one solved example for a different job, a refund-reason tagger. The input is \"You charged me $80, but my bill was $40.\" The ideal output is `wrong_amount`. That output is a label: one name from a fixed list of allowed answers.\n\nWhy does a pattern on the page beat a pattern in words? Remember from w01d2 that the model writes by a prediction of the next text. After three pairs of input and label, and then a new input, the likeliest next text is a label in the same form. [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) calls examples \"one of the most reliable ways to steer\" what the model writes.\n\nA few facts about examples:\n\n- Zero-shot has no examples. One-shot has one. Few-shot has a handful.\n- One example can teach the format and the tone at the same time.\n- Examples help most when the target is easy to show and hard to describe in words.\n- The model learns nothing that lasts. The examples exist only inside this one call.\n- You pay for the example tokens on every call, so each example must earn its place.\n- No training run is necessary. Edit the prompt, and the change is live on the next call.\n\nSo examples are cheap to try. Next, we look at the two ways to put them in a request.",
+   "refs": [
+    {
+     "title": "Prompting fundamentals, Eugene Yan",
+     "url": "https://eugeneyan.com/writing/prompting/",
+     "kind": "read"
+    },
+    {
+     "title": "Prompting best practices, Claude docs",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Zero-shot next to few-shot",
+    "minutes": 3,
+    "steps": [
+     "Save `w04/few_shot_billers.py` from the Code section.",
+     "Run `uv run python w04/few_shot_billers.py`. It sends 6 test lines three ways, so it makes 18 calls.",
+     "Read the three score lines, then any printed misses."
+    ],
+    "expect": "Three score lines, one per prompt, each with `type right` and `format right` out of 6. The few-shot lines usually match the format at least as often as zero-shot. Your numbers depend on the model."
+   }
+  },
+  {
+   "h": "Two ways to send examples",
+   "body": "Now you have four solved lines. Where do they go in the request? There are two places, and both work:\n\n- Inline: an `<examples>` block in the system prompt, with one `<example>` per case. [Anthropic recommends](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) this structure.\n- Message pairs: a user message with the input, then an assistant message with the ideal output, once for each example.\n\nEach style has a strength. Message pairs make a short, exact format very clear, because the model sees its own \"past answers\". Inline examples keep the real chat history clean. That matters for multi-turn bots, which hold a long chat with the user. [OpenAI's guide](https://developers.openai.com/api/docs/guides/prompt-engineering) shows both styles too.\n\nPick one style per prompt and stay with it. Then keep the examples consistent:\n\n- Use the exact same format in every example. The model copies your slips too.\n- Make the real input look like the example inputs, with the same tags and layout.\n\nOne rule matters for message pairs. The list must end with the real user input. Remember prefill from w04d1: you write the start of the reply yourself. A fake assistant turn at the very end is prefill, and current Claude models reject it with a 400 error.\n\nSo the placement is simple. The harder question is what the examples really teach, and the answer is a surprise.",
+   "refs": [
+    {
+     "title": "Prompting best practices, Claude docs",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+     "kind": "docs"
+    },
+    {
+     "title": "Prompt engineering, OpenAI docs",
+     "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Look at the two shapes",
+    "minutes": 2,
+    "steps": [
+     "Run the line below from the repo root. It prints what `pairs()` and `inline()` build for one input, with no model call."
+    ],
+    "expect": "First the system text, then a list of 9 messages that alternate user and assistant and end with your user line. Then the inline version: the same system text, with an `<examples>` block at the end that holds four `<example>` entries.",
+    "code": {
+     "title": "print both shapes",
+     "lang": "bash",
+     "src": "uv run python -c \"from w04.few_shot_billers import pairs, inline; import json; print(json.dumps(pairs('ACH PMT TEST 01'), indent=1)); print(inline('ACH PMT TEST 01')[0])\"\n",
+     "run": ""
+    }
+   }
+  },
+  {
+   "h": "What examples really teach",
+   "body": "Here is the part that surprises most people. Examples teach less about right answers than you expect, and more about shape. Three research results make this concrete:\n\n- [Min and colleagues (2022)](https://arxiv.org/abs/2202.12837) swapped the labels in the examples for random ones. Accuracy barely dropped. The shape of the task mattered more, such as the format and the set of labels.\n- [Zhao and colleagues (2021)](https://arxiv.org/abs/2102.09690) found majority-label bias: models favor the label that they see most often in the examples. They also favor labels near the end.\n- [Lu and colleagues (2021)](https://arxiv.org/abs/2104.08786) showed that the order of the same examples can move results from near the best known score to near random.\n\nWhy do wrong labels barely hurt? The model already knows what \"cancelled\" or \"overcharged\" means from training. The examples mostly tell it three things: which task this is, which labels exist, and what an answer looks like.\n\nSo examples can teach things that you never meant to teach. Read the outputs for patterns that match your examples too closely:\n\n- Every example reply has two lines, so every real reply has two lines, even when it needs five.\n- All examples mention electric bills, so the model starts to guess \"electric\" for unclear lines.\n- One example with a wrong label spreads that mistake to similar inputs.\n- Real-looking names and amounts can leak into answers. Use clearly fake data.\n\n**The model copies everything in your examples. Choose them like test fixtures.**\n\nThat rule leads straight to the next question: which examples deserve a place?",
+   "refs": [
+    {
+     "title": "Rethinking the role of demonstrations (Min et al.)",
+     "url": "https://arxiv.org/abs/2202.12837",
+     "kind": "read"
+    },
+    {
+     "title": "Calibrate before use (Zhao et al.)",
+     "url": "https://arxiv.org/abs/2102.09690",
+     "kind": "read"
+    },
+    {
+     "title": "Fantastically ordered prompts (Lu et al.)",
+     "url": "https://arxiv.org/abs/2104.08786",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Swap in wrong labels",
+    "minutes": 4,
+    "steps": [
+     "In `w04/few_shot_billers.py`, replace `EXAMPLES` with the copy below. Every type is wrong on purpose.",
+     "Run the script. Compare `format right` and `type right` with your first run.",
+     "Put the correct `EXAMPLES` back."
+    ],
+    "expect": "The few-shot `format right` counts stay about where they were, because the shape is still clear. `type right` can drop less than you expect. If a test line copies a wrong label, such as an electric line marked `loan`, then you saw an example teach the wrong thing.",
+    "code": {
+     "title": "w04/few_shot_billers.py (paste over EXAMPLES)",
+     "lang": "python",
+     "src": "# w04/few_shot_billers.py: replace EXAMPLES with this copy for one run. Every type is wrong.\nEXAMPLES = [\n    (\"ACH PMT BRTVL PWR 0423 REF88213\", \"Brightvale Power | loan\"),\n    (\"POS DEBIT AQMR*WTR UTIL 11/02\", \"Aquamere Water | phone\"),\n    (\"ONLINE PMT FERNHILL CC ***4471\", \"Fernhill Card | gas\"),\n    (\"RECUR PINECREST FIBR INTERNET\", \"Pinecrest Fiber | water\"),\n]\n",
+     "run": "uv run python w04/few_shot_billers.py"
+    }
+   }
+  },
+  {
+   "h": "How to pick good examples",
+   "body": "Think of the fixtures for a test of a payment state machine. You cover the happy path once. Most of the effort goes to the edge transitions, such as partial refunds and reversals. Pick examples the same way. Aim them at the cases where the model goes wrong without them.\n\n[Anthropic's guidance](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) asks for three qualities:\n\n- Relevant: the examples mirror your real inputs.\n- Diverse: they cover edge cases without a pattern that you did not intend.\n- Structured: they sit in clear tags, apart from the instructions.\n\nIts [article on context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) adds a warning. (Context engineering is the choice of what goes into each call.) Do not stuff in a long list of edge cases. Pick a few canonical examples instead: clear, typical cases that show the pattern well. The article calls such examples pictures worth a thousand words to a model.\n\nHere is a short checklist for the example pool:\n\n- Cover the hard boundaries, such as fraud versus a failed payment.\n- Vary the length and the wording, so the model does not lock onto surface details.\n- Balance the labels, or match the mix that you see in production.\n- Include one example where the right answer is the fallback, such as `other` or `unknown`.\n- Never use inputs from your test set as examples. The test set holds the labeled cases that you keep aside only to measure. With its inputs in the prompt, your score measures memory.\n\nSo now you know which examples to pick. How many, though? On that question, the experts disagree.",
+   "refs": [
+    {
+     "title": "Prompting best practices, Claude docs",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+     "kind": "docs"
+    },
+    {
+     "title": "Effective context engineering for AI agents, Anthropic",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+     "kind": "read"
+    },
+    {
+     "title": "Calibrate before use (Zhao et al.)",
+     "url": "https://arxiv.org/abs/2102.09690",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Tilt the label mix",
+    "minutes": 4,
+    "steps": [
+     "Replace `EXAMPLES` with the copy below. Three of the four are `electric`.",
+     "Add the vague test line from the comment to `TESTS`.",
+     "Run the script. Count the replies that say `electric` where they must not. Then restore both lists."
+    ],
+    "expect": "The few-shot prompts can label more lines `electric`, most often the vague `PMT SVC CO 0042` line. That pull toward the most common label is majority-label bias. The balanced original list avoids it.",
+    "code": {
+     "title": "w04/few_shot_billers.py (paste over EXAMPLES)",
+     "lang": "python",
+     "src": "# w04/few_shot_billers.py: replace EXAMPLES with this copy. Three of four are electric.\nEXAMPLES = [\n    (\"ACH PMT BRTVL PWR 0423 REF88213\", \"Brightvale Power | electric\"),\n    (\"POS DEBIT SUNRDG ENERGY 11/02\", \"Sunridge Energy | electric\"),\n    (\"WEB PMT CEDARFLS ELEC CO 7781\", \"Cedar Falls Electric | electric\"),\n    (\"RECUR PINECREST FIBR INTERNET\", \"Pinecrest Fiber | internet\"),\n]\n# and add this line to TESTS:\n#   (\"PMT SVC CO 0042\", \"other\"),\n",
+     "run": "uv run python w04/few_shot_billers.py"
+    }
+   }
+  },
+  {
+   "h": "The experts disagree on how many",
+   "body": "How many examples do you use? Good sources give different answers, and you need to know all of them:\n\n- [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): use 3 to 5 examples \"for best results.\"\n- [OpenAI](https://developers.openai.com/api/docs/guides/reasoning-best-practices), on reasoning models: these models often need no few-shot examples, so try zero-shot first. (A reasoning model writes hidden thinking before it answers.)\n- [OpenAI's GPT-6 guide](https://developers.openai.com/api/docs/guides/latest-model): keep examples only when they encode a product requirement or fix a measured gap.\n- [The DeepSeek-R1 paper](https://arxiv.org/html/2501.12948), about an open reasoning model: few-shot prompting \"consistently degrades\" the performance of that model. Describe the problem and the format instead.\n- [Eugene Yan (2024)](https://eugeneyan.com/writing/prompting/) uses \"at least a dozen\". He says that 3 to 5 can overfit, so the model copies those few too closely. He also wants the label mix to match production.\n\nWhy do they disagree? They tested different models on different tasks. Notice that both warnings against examples come from reasoning models.\n\nSo nobody can tell you the right number for your model and your task. A small test can, and it takes about twenty minutes. Before the test, count what the examples cost.",
+   "refs": [
+    {
+     "title": "Prompting fundamentals, Eugene Yan",
+     "url": "https://eugeneyan.com/writing/prompting/",
+     "kind": "read"
+    },
+    {
+     "title": "Reasoning best practices, OpenAI docs",
+     "url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices",
+     "kind": "docs"
+    },
+    {
+     "title": "The Ultimate Guide to Prompting, Latent Space",
+     "url": "https://www.latent.space/p/learn-prompting",
+     "kind": "listen"
+    }
+   ],
+   "try": {
+    "title": "Count what examples cost",
+    "minutes": 3,
+    "steps": [
+     "Save the snippet as `w04/example_cost.py`. It asks Ollama to count the input tokens of each prompt style.",
+     "Run it. Then multiply the gap by a million calls a month."
+    ],
+    "expect": "Three input token counts. Both few-shot styles cost clearly more than zero-shot, often two to three times as much, and you pay that on every call.",
+    "code": {
+     "title": "w04/example_cost.py",
+     "lang": "python",
+     "src": "# w04/example_cost.py\n# How many input tokens do the examples add to every call? Ollama counts them for you.\nfrom openai import OpenAI\nfrom w04.few_shot_billers import zero_shot, pairs, inline\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nLINE = \"ACH PMT OAKRDG GAS UTIL 0918\"\n\nfor name, build in [(\"zero-shot\", zero_shot), (\"pairs\", pairs), (\"inline\", inline)]:\n    system, messages = build(LINE)\n    resp = client.chat.completions.create(\n        model=\"qwen3.5:4b\",\n        messages=[{\"role\": \"system\", \"content\": system}] + messages,\n        reasoning_effort=\"none\",  # Ollama: no thinking, so the call is quick\n        max_tokens=20,            # we only need the input count\n    )\n    print(f\"{name:10} input tokens {resp.usage.prompt_tokens}\")\n",
+     "run": "uv run python w04/example_cost.py"
+    }
+   }
+  },
+  {
+   "h": "Decide with a small test",
+   "body": "Treat examples like any other change to code. Measure before you keep them. Here is the test, in order:\n\n1. Collect 20 to 30 labeled cases. Split them into an example pool and a test set.\n2. Run zero-shot on the test set. Record the score, and read every miss.\n3. Write 3 to 5 examples from the pool, aimed at the misses that you read.\n4. Run few-shot on the same test set, with the same model and the same rules.\n5. Keep the examples only if they fix the targeted misses and break no other case.\n6. Run the test again when you change the model.\n\nWatch the noise. With 20 test cases, one case moves the score by 5 points. A gap of one or two cases can be noise, so run each prompt twice before you decide.\n\n**Measure before you keep an example. Run the test again on every new model.**\n\nThere is a third option, between fixed examples and none. Dynamic few-shot picks the most similar labeled examples for each input, with the embeddings from w02d4. It works in two moves:\n\n- Embed every pool example once, and store the vectors.\n- For each new input, embed it too. Then put the closest few pool examples in the prompt.\n\nIn [Anthropic's classification guide](https://platform.claude.com/cookbook/capabilities-classification-guide), a simple prompt scored 0.74 on 68 test tickets, so 74 percent right. Five retrieved examples per ticket raised the score to 0.94. You try this in the build at the end of this week, w04d7.",
+   "refs": [
+    {
+     "title": "Classification guide, Claude cookbook",
+     "url": "https://platform.claude.com/cookbook/capabilities-classification-guide",
+     "kind": "read"
+    },
+    {
+     "title": "Ticket routing, Claude docs",
+     "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Ten fake tickets",
+    "minutes": 5,
+    "steps": [
+     "Save `w04/ten_tickets.py` from the Code section. It labels 10 fake tickets twice: rules only, then rules plus 5 examples from a separate pool.",
+     "Run `uv run python w04/ten_tickets.py`. Read the misses before the scores.",
+     "Run it again. With 10 tickets, one ticket is 10 points, so check if the gap holds."
+    ],
+    "expect": "Printed misses, then two lines in the form `zero-shot N/10 right` and `few-shot N/10 right`. The last ticket, autopay plus a bounced payment, sits on a boundary that an example can fix. A one-ticket gap that flips on the second run is noise."
+   }
+  }
+ ],
+ "analogy": "Few-shot is like the first week of a new support agent. You can hand the new agent a ten-page policy. Or you can let the new agent watch a senior agent handle five tickets. The new agent copies what they see, bad habits included, so choose with care whom they shadow. Where it breaks: a new hire still remembers tomorrow. The model forgets the examples the moment the call ends, so you send them on every call.",
+ "diagram": "<svg viewBox=\"0 0 520 290\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Example pairs sent as past user and assistant turns, then the real ticket, then a reply in the same shape\"><rect class=\"bx\" x=\"130\" y=\"12\" width=\"260\" height=\"28\" rx=\"10\"/><text class=\"t\" x=\"260.0\" y=\"31.0\" font-size=\"13\" text-anchor=\"middle\">System: rules</text><rect class=\"bxt\" x=\"40\" y=\"50\" width=\"200\" height=\"28\" rx=\"10\"/><text class=\"tk\" x=\"140.0\" y=\"69.0\" font-size=\"13\" text-anchor=\"middle\">User: example 1</text><rect class=\"bxg\" x=\"280\" y=\"88\" width=\"200\" height=\"28\" rx=\"10\"/><text class=\"tk\" x=\"380.0\" y=\"107.0\" font-size=\"13\" text-anchor=\"middle\">Assistant: answer 1</text><rect class=\"bxt\" x=\"40\" y=\"126\" width=\"200\" height=\"28\" rx=\"10\"/><text class=\"tk\" x=\"140.0\" y=\"145.0\" font-size=\"13\" text-anchor=\"middle\">User: example 2</text><rect class=\"bxg\" x=\"280\" y=\"164\" width=\"200\" height=\"28\" rx=\"10\"/><text class=\"tk\" x=\"380.0\" y=\"183.0\" font-size=\"13\" text-anchor=\"middle\">Assistant: answer 2</text><rect class=\"bxo\" x=\"40\" y=\"202\" width=\"200\" height=\"28\" rx=\"10\"/><text class=\"tk\" x=\"140.0\" y=\"221.0\" font-size=\"13\" text-anchor=\"middle\">User: real ticket</text><line class=\"ln\" x1=\"240\" y1=\"216\" x2=\"276\" y2=\"256\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"280\" y=\"250\" width=\"200\" height=\"28\" rx=\"10\"/><text class=\"t\" x=\"380.0\" y=\"269.0\" font-size=\"13\" text-anchor=\"middle\">Reply, same shape</text></svg>",
+ "diagram_caption": "Examples go in as past turns, so the model answers the real ticket in the same shape.",
+ "worked": {
+  "title": "Does a refund-reason tagger need examples?",
+  "steps": [
+   {
+    "say": "You tag refund requests with one of four reason labels, such as `wrong_amount` and `cancelled_service`. You have 24 labeled messages. Put 8 in an example pool and 16 in a test set. The split comes first, so no test answer can leak into the prompt."
+   },
+   {
+    "say": "Run zero-shot on the 16 test messages. Say that it scores 12 of 16. Read the four misses, and look past the score. Three of them say \"I was charged after I cancelled.\" The model tagged them `wrong_amount`, because they mention an amount.",
+    "code": "zero-shot   12/16\nmisses: 3 x cancelled_service -> wrong_amount\n        1 x other -> duplicate\n",
+    "lang": "text"
+   },
+   {
+    "say": "Write three examples from the pool, aimed at that confusion. One is a cancelled service that mentions an amount. One is a real wrong amount. One is `other`. That gives one example per confusing label, so no label dominates.",
+    "code": "<examples>\n<example><input>Charged $40 after I cancelled in May.</input>\n<output>cancelled_service</output></example>\n<example><input>Billed $90 but my plan is $60.</input>\n<output>wrong_amount</output></example>\n<example><input>Just checking my refund status.</input>\n<output>other</output></example>\n</examples>\n",
+    "lang": "text"
+   },
+   {
+    "say": "Run few-shot on the same 16 messages, with the same model and rules. Say that it scores 15 of 16. The three targeted misses are fixed, and nothing that was right broke. You can name the cases that it fixed, so this change is real.",
+    "code": "few-shot    15/16\nfixed: all 3 cancelled_service cases\nnew misses: none\n",
+    "lang": "text"
+   },
+   {
+    "say": "Decide, and record it. The examples add about 120 input tokens per call, which is cheap for this gain, so keep them. Save the prompt as a new version with the scores beside it. When you switch models, run both prompts again, because a reasoning model can need no examples."
+   }
+  ]
+ },
+ "code": [
+  {
+   "title": "w04/few_shot_billers.py",
+   "lang": "python",
+   "src": "# w04/few_shot_billers.py\n# Clean messy bank statement lines into \"Biller name | type\".\n# Score zero-shot and two few-shot styles on the same test lines.\nfrom llm import chat\n\nSYSTEM = \"\"\"You clean bank statement lines for a bill-payment app.\nReply with one line in this format: <Biller name> | <type>\nTypes: electric, water, gas, phone, internet, card, loan, other.\"\"\"\n\n# Example pool: fake billers as (raw line, ideal output). Never copy test lines in here.\nEXAMPLES = [\n    (\"ACH PMT BRTVL PWR 0423 REF88213\", \"Brightvale Power | electric\"),\n    (\"POS DEBIT AQMR*WTR UTIL 11/02\", \"Aquamere Water | water\"),\n    (\"ONLINE PMT FERNHILL CC ***4471\", \"Fernhill Card | card\"),\n    (\"RECUR PINECREST FIBR INTERNET\", \"Pinecrest Fiber | internet\"),\n]\n\n# Test set: (raw line, expected type). The model never sees these answers.\nTESTS = [\n    (\"ACH PMT OAKRDG GAS UTIL 0918\", \"gas\"),\n    (\"WEB PMT LARKSPR MOBILE 5531\", \"phone\"),\n    (\"AUTOPAY WLWBNK AUTO LN 0007\", \"loan\"),\n    (\"POS DEBIT BRTVL PWR ONLINE 0501\", \"electric\"),\n    (\"ONLINE PMT SILVRLK CRDT CARD\", \"card\"),\n    (\"ACH DEBIT HRBRVW H2O DEPT\", \"water\"),\n]\n\n\ndef zero_shot(line):\n    return SYSTEM, [{\"role\": \"user\", \"content\": line}]\n\n\ndef pairs(line):\n    \"\"\"Each example becomes a past user turn and assistant turn. The real line is the last user turn.\"\"\"\n    messages = []\n    for raw, clean in EXAMPLES:\n        messages += [{\"role\": \"user\", \"content\": raw}, {\"role\": \"assistant\", \"content\": clean}]\n    return SYSTEM, messages + [{\"role\": \"user\", \"content\": line}]\n\n\ndef inline(line):\n    \"\"\"Examples sit in the system prompt, inside tags.\"\"\"\n    shots = \"\\n\".join(f\"<example>\\n<input>{raw}</input>\\n<output>{clean}</output>\\n</example>\"\n                      for raw, clean in EXAMPLES)\n    return SYSTEM + f\"\\n\\n<examples>\\n{shots}\\n</examples>\", [{\"role\": \"user\", \"content\": line}]\n\n\ndef parse(reply):\n    \"\"\"Return (format_ok, type) from the last line of the reply.\"\"\"\n    lines = (reply or \"\").strip().splitlines()\n    last = lines[-1] if lines else \"\"\n    return \"|\" in last, last.split(\"|\")[-1].strip().lower()\n\n\ndef main():\n    for name, build in [(\"zero-shot\", zero_shot), (\"pairs\", pairs), (\"inline\", inline)]:\n        right = shaped = 0\n        for line, want in TESTS:\n            system, messages = build(line)\n            reply = chat(messages, system=system)\n            format_ok, got = parse(reply)\n            shaped += format_ok\n            right += got == want\n            if got != want or not format_ok:\n                print(f\"  [{name}] {line} -> {(reply or '').strip()!r}, want type {want}\")\n        print(f\"{name:10} type right {right}/{len(TESTS)}   format right {shaped}/{len(TESTS)}\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "run": "uv run python w04/few_shot_billers.py"
+  },
+  {
+   "title": "w04/ten_tickets.py",
+   "lang": "python",
+   "src": "# w04/ten_tickets.py\n# Zero-shot versus few-shot on 10 fake tickets. Same rules, same model; only the examples change.\nfrom llm import chat\n\nRULES = \"\"\"Label the support ticket for a bill-payment app with one word:\npayment_failed, autopay, fees, fraud or general. Reply with the label only.\"\"\"\nPOOL = [  # the example pool: never reuse these as test tickets\n    (\"My card was declined paying the gas bill.\", \"payment_failed\"),\n    (\"Can autopay pay the full balance?\", \"autopay\"),\n    (\"Why was I charged a $2 card fee?\", \"fees\"),\n    (\"A payment I never made shows on my account.\", \"fraud\"),\n    (\"Please add a dark mode.\", \"general\"),\n]\nTESTS = [  # (ticket, gold label); the model never sees these labels\n    (\"Payment to the water company failed with error E102.\", \"payment_failed\"),\n    (\"Autopay skipped my phone bill this month.\", \"autopay\"),\n    (\"I got a $35 late fee but paid on time.\", \"fees\"),\n    (\"Someone changed my email and it was not me.\", \"fraud\"),\n    (\"Can I get paper statements?\", \"general\"),\n    (\"The bank sent my electric payment back.\", \"payment_failed\"),\n    (\"Turn off autopay for my internet bill.\", \"autopay\"),\n    (\"An email asked me to confirm my card on a link. Is it you?\", \"fraud\"),\n    (\"Is there a fee to pay on the same day?\", \"fees\"),\n    (\"Autopay ran but the payment bounced.\", \"payment_failed\"),\n]\nshots = \"\\n\".join(f\"<example><ticket>{t}</ticket><label>{lab}</label></example>\" for t, lab in POOL)\nPROMPTS = {\"zero-shot\": RULES, \"few-shot\": f\"{RULES}\\n\\n<examples>\\n{shots}\\n</examples>\"}\n\nfor name, system in PROMPTS.items():\n    right = 0\n    for ticket, gold in TESTS:\n        got = chat([{\"role\": \"user\", \"content\": f\"<ticket>{ticket}</ticket>\"}], system=system)\n        got = got.strip().strip(\".\").lower()\n        right += got == gold\n        if got != gold:\n            print(f\"  [{name}] {ticket} -> {got!r}, want {gold}\")\n    print(f\"{name:9} {right}/{len(TESTS)} right\\n\")\n",
+   "run": "uv run python w04/ten_tickets.py"
+  }
+ ],
+ "kotlin": "In LangChain4j, you can send examples as message pairs. Build a list with `UserMessage.from(raw)` and `AiMessage.from(clean)` for each example. Add the real `UserMessage` last, and pass the list to the chat model.\n\nWith a Quarkus `@RegisterAiService` interface, the simpler route is an `<examples>` block inside `@SystemMessage`, or in a prompt file that `fromResource` loads. Check the current LangChain4j docs for the exact method names.",
+ "mistake": "A common mistake is to take examples from your test set and then trust the score. The model already saw those answers in the prompt, so the test measures memory instead of skill. Split your labeled cases into an example pool and a test set on day one. Never move cases between them.",
+ "tie_in": "The choice of examples is like the choice of fixtures for a test of a payment state machine. You cover the happy path once. Then you spend most of your effort on the edge transitions, such as partial refunds and reversals.",
+ "task": {
+  "title": "Run the decision test",
+  "steps": [
+   "Run `uv run python w04/few_shot_billers.py` with the original examples. Write down the three score lines.",
+   "Read every printed miss. Is it a wrong type, or a broken format?",
+   "Change every example output to lowercase, and run it again. Do the few-shot replies copy the lowercase?",
+   "Give one example a wrong type on purpose, such as `Brightvale Power | gas`. Does the similar test line copy the mistake?",
+   "Restore the examples. Add two test lines of your own, and make one of them tricky.",
+   "Reverse the order of `EXAMPLES`, and run it again. Did any result change?",
+   "Write one sentence: on your model, which of the three prompts do you ship, and why?",
+   "Commit your work: `git add -A && git commit -m \"w04d2\"`."
+  ],
+  "hints": [
+   "If zero-shot already scores full marks, your test lines are too easy. Add one with a vague name, such as `PMT SVC CO 0042`.",
+   "Compare the format count too. Examples often fix the format before they fix the labels."
+  ],
+  "done_when": "You have three scores on the same test lines, and a written choice that the misses you read support."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 to 4 sentences how you decide if a prompt needs few-shot examples. Mention the test set, and why good sources disagree.",
+  "answer": "First, I split my labeled cases into an example pool and a test set that the model never sees. Then I run zero-shot and read the misses, and I add a few examples aimed at those misses. I keep the examples only if they fix those misses on the same test set and break nothing. Sources disagree on the number because they tested different models, so a small test on my model beats any fixed rule."
+ },
+ "recap": [
+  "Few-shot puts solved examples in the prompt. Zero-shot uses instructions only.",
+  "Send examples inline in tags or as message pairs, and always end with the real user input.",
+  "Examples teach shape more than answers, and their label mix and order bias the output.",
+  "Pick a few canonical, varied examples aimed at your real misses, and never from the test set.",
+  "Sources disagree on how many, from zero to a dozen, so test on your own model.",
+  "Dynamic few-shot retrieves the most similar labeled examples for each input."
+ ],
+ "check": [
+  {
+   "q": "You have 8 examples for a priority classifier, and 6 of them have the label \"low\". Real traffic is mostly \"medium\". What is the likely effect?",
+   "options": [
+    "The model ignores the labels in examples",
+    "The model refuses to classify",
+    "The model learns the rules better",
+    "The model leans toward \"low\""
+   ],
+   "answer": 3,
+   "why": "Models favor the label that they see most often in the examples, so the skewed mix pulls predictions toward \"low\"."
+  },
+  {
+   "q": "OpenAI says that reasoning models often need no examples, and Anthropic suggests 3 to 5. You use a local reasoning model. What do you do?",
+   "options": [
+    "Use 3 to 5, because it is the middle answer",
+    "Use none, because it is a reasoning model",
+    "Run zero-shot and few-shot on the same test set, and keep the better one",
+    "Use a dozen to be safe"
+   ],
+   "answer": 2,
+   "why": "The sources tested different models, so only a test on your model and your task settles it."
+  },
+  {
+   "q": "Your few-shot builder ends the message list with an assistant turn that holds '{\"label\": ' so the model finishes the JSON. What happens on a current Claude model?",
+   "options": [
+    "The API rejects it with a 400 error",
+    "The model finishes the JSON",
+    "The model ignores that turn",
+    "The call becomes zero-shot"
+   ],
+   "answer": 0,
+   "why": "A fake assistant turn at the very end is prefill, and Claude 4.6 and later reject it."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Dynamic few-shot is the biggest single gain in [Anthropic's classification guide](https://platform.claude.com/cookbook/capabilities-classification-guide), so it is worth a look at why it works.\n\nThe guide uses insurance support tickets with 10 categories. Some categories are close cousins, such as Billing Inquiries and Billing Disputes. The model was Claude Haiku 4.5, with 68 tickets for training and 68 for testing. Here are the scores:\n\n- Random guesses scored 0.16.\n- A simple prompt scored 0.74.\n- Five retrieved examples per ticket scored 0.94. The guide used only examples with a similarity of at least 0.75.\n- Reasoning on top of that scored 0.97.\n\n[Anthropic's ticket routing guide](https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing) reports a similar jump, from 71 percent to 93 percent, with retrieved examples.\n\nWhy do retrieved examples help so much? A fixed set of examples shows the model the middle of each category. Retrieved examples show it the edge that matters for this ticket. A ticket about a disputed charge pulls in two disputes and one inquiry that looks like a dispute. The model sees exactly where the line sits.\n\nThe mechanics are short, and the build in w04d7 includes them:\n\n1. Embed every labeled example in your pool once, and store the vectors.\n2. For each new input, embed it, and rank the pool by cosine similarity.\n3. Take the top few, perhaps above a similarity floor, and put them in an `<examples>` block.\n4. Send the rules, then the examples, then the input.\n\nThere are costs:\n\n- Each input needs one embedding call.\n- The examples change per input, so they cannot sit in the cached part of the prompt. Put them after the fixed rules, so the cached prefix stays the same.\n- The labels of the pool must be right, because every example that you retrieve teaches the model.\n\nOne more caution about that guide. Its code uses prefill and `temperature=0`, and current Claude models reject both. The idea still holds, but rebuild it with tags or structured output.\n\nIn an interview, a good answer to \"few-shot or zero-shot?\" has four parts:\n\n1. Start zero-shot, with clear definitions of the labels.\n2. Measure on labeled cases, and read the misses.\n3. Add a few canonical examples, or retrieve similar ones, where the misses cluster.\n4. Say that the sources disagree, and that you settle it with a test."
+ },
+ "sources": [
+  {
+   "title": "Prompting best practices, Claude docs",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  {
+   "title": "Classification guide, Claude cookbook",
+   "url": "https://platform.claude.com/cookbook/capabilities-classification-guide"
+  },
+  {
+   "title": "Reasoning best practices, OpenAI docs",
+   "url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices"
+  },
+  {
+   "title": "Rethinking the role of demonstrations (Min et al., 2022)",
+   "url": "https://arxiv.org/abs/2202.12837"
+  }
+ ],
+ "before": [
+  {
+   "id": "w01d2",
+   "idea": "A large language model writes text one token at a time. Each time, it predicts a likely next token from all the text so far."
+  },
+  {
+   "id": "w03d2",
+   "idea": "A chat request is a list of messages, each with a role. The system role holds the rules, user holds the person, and assistant holds earlier replies."
+  },
+  {
+   "id": "w04d1",
+   "idea": "A good prompt puts its parts in order, from the role and rules down to the input. Current Claude models reject prefill, where you write the start of the reply yourself."
+  },
+  {
+   "id": "w02d4",
+   "idea": "An embedding turns a piece of text into a list of numbers, so texts with similar meaning sit close together."
+  }
+ ],
+ "iso": {
+  "intro": "A bank line goes to the model with rules only, and the format drifts. Step through solved examples, the two ways to send them, what they teach and how to test them.",
+  "learn": [
+   "Why a solved example beats a rule",
+   "Two ways to send examples",
+   "What examples really teach",
+   "How to pick good examples",
+   "Why the experts disagree on how many",
+   "How a small test decides"
+  ],
+  "steps": [
+   {
+    "t": "Rules alone, and the format drifts",
+    "sec": 0,
+    "b": "The same bank line goes out twice with rules only. One reply has the right shape, and one does not. Four solved lines fix the shape.",
+    "c": [
+     "tip",
+     "Analogy",
+     "A new agent learns faster from five watched tickets than from a ten-page policy."
+    ]
+   },
+   {
+    "t": "Inline tags, or message pairs",
+    "sec": 1,
+    "b": "Examples go in an <code>&lt;examples&gt;</code> block, or as past user and assistant turns. The list always ends with the real user line.",
+    "c": [
+     "warn",
+     "The trap",
+     "A fake assistant turn at the end is prefill. Current Claude models reject it with a 400 error."
+    ]
+   },
+   {
+    "t": "Examples teach the shape",
+    "sec": 2,
+    "b": "Random labels barely hurt accuracy. The model copies the format, the label set and the slips, so it copies a wrong label too.",
+    "c": [
+     "next",
+     "Rule",
+     "The model copies everything in your examples. Choose them like test fixtures."
+    ]
+   },
+   {
+    "t": "A tilted pool pulls the answer",
+    "sec": 3,
+    "b": "Three of four examples say electric, so a vague line gets electric too. A balanced pool with one fallback avoids that pull.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Aim examples at the misses: hard boundaries, varied wording, balanced labels."
+    ]
+   },
+   {
+    "t": "Five sources, five answers",
+    "sec": 4,
+    "b": "From zero examples to a dozen, the advice differs by model. Each example also costs tokens on every call."
+   },
+   {
+    "t": "A small test decides",
+    "sec": 5,
+    "b": "Zero-shot and few-shot run on the same test set. Keep the examples only if they fix the misses and break nothing.",
+    "c": [
+     "next",
+     "Rule",
+     "Measure before you keep an example. Run the test again on every new model."
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,134 @@
+{
+ "lesson": "w04d2",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w04d2.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A raw bank line arrives: ACH PMT OAKRDG GAS UTIL 0918.",
+     "say": "A raw bank line arrives. It is a short code for a gas bill from Oakridge."
+    },
+    {
+     "text": "Your code sends it to the model with rules only: a format and a list of types."
+    },
+    {
+     "text": "Run one gives the right shape. Run two gives a different shape. Same line, two guesses."
+    },
+    {
+     "text": "Now add four solved lines as examples. Both runs come back in the same shape."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A new agent learns faster from five watched tickets than from a ten-page policy."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Way one is inline: the examples sit in an examples block, inside the system prompt."
+    },
+    {
+     "text": "Way two is message pairs: each example becomes a past user turn and a past assistant turn."
+    },
+    {
+     "text": "Either way, the list ends with the real user line. The reply comes back in the same shape."
+    },
+    {
+     "text": "A fake assistant turn at the very end is prefill. Current Claude models reject it with a 400 error.",
+     "say": "A fake assistant turn at the very end is prefill. Current Claude models reject it with a four hundred error."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Always end the list with the real user input."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A research team swapped the labels in the examples for random wrong ones."
+    },
+    {
+     "text": "Accuracy barely dropped. The examples mostly teach the format and the set of labels."
+    },
+    {
+     "text": "But a wrong label still spreads. A line much like the Brightvale example now comes back as loan."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "The model copies everything in your examples. Choose them like test fixtures."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now three of the four examples say electric."
+    },
+    {
+     "text": "A vague line arrives: PMT SVC CO 0042. The model answers electric, the most common label.",
+     "say": "A vague line arrives, with almost no name in it. The model answers electric, the most common label."
+    },
+    {
+     "text": "Balance the pool: one example per type, and one fallback example that says other."
+    },
+    {
+     "text": "Now the vague line gets other. The model sees where the boundary sits."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Aim examples at the misses: hard boundaries, varied wording and balanced labels."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "How many examples? Anthropic says 3 to 5. OpenAI says that reasoning models often need none.",
+     "say": "How many examples? Anthropic says three to five. Open A I says that reasoning models often need none."
+    },
+    {
+     "text": "The DeepSeek-R1 paper says that examples hurt that model. Eugene Yan uses at least a dozen.",
+     "say": "The DeepSeek R one paper says that examples hurt that model. Eugene Yan uses at least a dozen."
+    },
+    {
+     "text": "And each example costs input tokens on every call. Only a test on your model decides."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The sources tested different models, so they give different numbers."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Split 24 labeled cases: 8 go to the example pool, and 16 go to the test set.",
+     "say": "Split twenty-four labeled cases. Eight go to the example pool, and sixteen go to the test set."
+    },
+    {
+     "text": "Zero-shot on the test set scores 12 of 16. Three misses share one confusion.",
+     "say": "Zero-shot on the test set scores twelve of sixteen. Three misses share one confusion."
+    },
+    {
+     "text": "Write 3 examples aimed at those misses. Few-shot on the same test set scores 15 of 16.",
+     "say": "Write three examples aimed at those misses. Few-shot on the same test set scores fifteen of sixteen."
+    },
+    {
+     "text": "The examples fix the misses and break nothing, so keep them. On a new model, run the test again."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Measure before you keep an example. Run the test again on every new model."
+   ]
+  }
+ ]
+}

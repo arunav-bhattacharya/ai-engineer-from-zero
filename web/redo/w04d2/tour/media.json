@@ -1,0 +1,147 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 25.859,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.059,
+     "text": "A raw bank line arrives: ACH PMT OAKRDG GAS UTIL 0918."
+    },
+    {
+     "t": 6.309,
+     "d": 4.781,
+     "text": "Your code sends it to the model with rules only: a format and a list of types."
+    },
+    {
+     "t": 11.84,
+     "d": 6.554,
+     "text": "Run one gives the right shape. Run two gives a different shape. Same line, two guesses."
+    },
+    {
+     "t": 19.144,
+     "d": 5.415,
+     "text": "Now add four solved lines as examples. Both runs come back in the same shape."
+    }
+   ]
+  },
+  {
+   "dur": 26.428,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.294,
+     "text": "Way one is inline: the examples sit in an examples block, inside the system prompt."
+    },
+    {
+     "t": 6.544,
+     "d": 5.386,
+     "text": "Way two is message pairs: each example becomes a past user turn and a past assistant turn."
+    },
+    {
+     "t": 12.68,
+     "d": 5.188,
+     "text": "Either way, the list ends with the real user line. The reply comes back in the same shape."
+    },
+    {
+     "t": 18.619,
+     "d": 6.509,
+     "text": "A fake assistant turn at the very end is prefill. Current Claude models reject it with a 400 error."
+    }
+   ]
+  },
+  {
+   "dur": 19.6,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.196,
+     "text": "A research team swapped the labels in the examples for random wrong ones."
+    },
+    {
+     "t": 5.446,
+     "d": 5.766,
+     "text": "Accuracy barely dropped. The examples mostly teach the format and the set of labels."
+    },
+    {
+     "t": 11.963,
+     "d": 6.337,
+     "text": "But a wrong label still spreads. A line much like the Brightvale example now comes back as loan."
+    }
+   ]
+  },
+  {
+   "dur": 22.749,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 2.712,
+     "text": "Now three of the four examples say electric."
+    },
+    {
+     "t": 3.962,
+     "d": 6.263,
+     "text": "A vague line arrives: PMT SVC CO 0042. The model answers electric, the most common label."
+    },
+    {
+     "t": 10.975,
+     "d": 5.292,
+     "text": "Balance the pool: one example per type, and one fallback example that says other."
+    },
+    {
+     "t": 17.017,
+     "d": 4.432,
+     "text": "Now the vague line gets other. The model sees where the boundary sits."
+    }
+   ]
+  },
+  {
+   "dur": 23.145,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.556,
+     "text": "How many examples? Anthropic says 3 to 5. OpenAI says that reasoning models often need none."
+    },
+    {
+     "t": 8.806,
+     "d": 6.144,
+     "text": "The DeepSeek-R1 paper says that examples hurt that model. Eugene Yan uses at least a dozen."
+    },
+    {
+     "t": 15.7,
+     "d": 6.144,
+     "text": "And each example costs input tokens on every call. Only a test on your model decides."
+    }
+   ]
+  },
+  {
+   "dur": 30.953,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.526,
+     "text": "Split 24 labeled cases: 8 go to the example pool, and 16 go to the test set."
+    },
+    {
+     "t": 8.776,
+     "d": 6.403,
+     "text": "Zero-shot on the test set scores 12 of 16. Three misses share one confusion."
+    },
+    {
+     "t": 15.929,
+     "d": 6.439,
+     "text": "Write 3 examples aimed at those misses. Few-shot on the same test set scores 15 of 16."
+    },
+    {
+     "t": 23.118,
+     "d": 6.534,
+     "text": "The examples fix the misses and break nothing, so keep them. On a new model, run the test again."
+    }
+   ]
+  }
+ ]
+}
