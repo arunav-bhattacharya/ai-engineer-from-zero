@@ -4,146 +4,146 @@
  ],
  "steps": [
   {
-   "dur": 25.758,
+   "dur": 25.644,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.237,
+     "d": 5.054,
      "text": "Your app sends one line of text to the model: Your late fee is $25."
     },
     {
-     "t": 5.487,
-     "d": 8.361,
+     "t": 6.304,
+     "d": 7.43,
      "text": "First, a tokenizer splits the text into tokens: Your, late, fee, is, the dollar sign, and 25."
     },
     {
-     "t": 14.598,
-     "d": 5.654,
+     "t": 14.484,
+     "d": 5.998,
      "text": "Each token becomes a number, its token ID. The model works only with those numbers."
     },
     {
-     "t": 21.002,
-     "d": 3.456,
+     "t": 21.231,
+     "d": 3.112,
      "text": "So providers count your bill and your limits in tokens."
     }
    ]
   },
   {
-   "dur": 25.099,
+   "dur": 25.583,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.473,
+     "d": 4.962,
      "text": "Now the model writes. The text so far is: Your bill is due."
     },
     {
-     "t": 6.723,
-     "d": 6.263,
+     "t": 6.212,
+     "d": 6.27,
      "text": "The model scores every token in its vocabulary. GPT-4 has about 100,000 of them."
     },
     {
-     "t": 13.735,
-     "d": 4.478,
+     "t": 13.232,
+     "d": 4.901,
      "text": "The token on gets a high chance. The token banana gets a tiny one."
     },
     {
-     "t": 18.963,
-     "d": 4.836,
+     "t": 18.883,
+     "d": 5.399,
      "text": "One token is picked, and it goes on the end. Then the loop runs again."
     }
    ]
   },
   {
-   "dur": 16.256,
+   "dur": 16.706,
    "beats": [
     {
      "t": 0.5,
-     "d": 2.957,
+     "d": 3.106,
      "text": "The reply streams to the customer, one token per pass."
     },
     {
-     "t": 4.207,
-     "d": 6.22,
+     "t": 4.356,
+     "d": 6.446,
      "text": "Each new token is one more pass through the model. So a long reply takes longer and costs more."
     },
     {
-     "t": 11.176,
-     "d": 3.779,
+     "t": 11.552,
+     "d": 3.854,
      "text": "The loop stops at a special end token, or at your max_tokens cap."
     }
    ]
   },
   {
-   "dur": 24.561,
+   "dur": 23.37,
    "beats": [
     {
      "t": 0.5,
-     "d": 2.648,
+     "d": 2.867,
      "text": "Now the customer asks the same question twice."
     },
     {
-     "t": 3.898,
-     "d": 5.256,
+     "t": 4.117,
+     "d": 5.277,
      "text": "The model gives the same scores both times. The model itself is fixed math."
     },
     {
-     "t": 9.904,
-     "d": 7.573,
+     "t": 10.144,
+     "d": 6.535,
      "text": "The pick is random, weighted by the chances. The first run says Friday. The second run says tomorrow."
     },
     {
-     "t": 18.227,
-     "d": 5.034,
+     "t": 17.429,
+     "d": 4.642,
      "text": "Temperature sets how random the pick is. A low temperature keeps the wording steady."
     }
    ]
   },
   {
-   "dur": 24.243,
+   "dur": 22.67,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.59,
+     "d": 3.725,
      "text": "At temperature 0, the app takes the top token every time."
     },
     {
-     "t": 4.84,
-     "d": 4.489,
+     "t": 4.975,
+     "d": 3.759,
      "text": "But a hosted server groups the requests of many users into one batch."
     },
     {
-     "t": 10.079,
-     "d": 7.202,
+     "t": 9.484,
+     "d": 6.384,
      "text": "The batch size shifts the math very slightly. When two tokens are almost tied, the pick can flip."
     },
     {
-     "t": 18.03,
-     "d": 4.913,
+     "t": 16.618,
+     "d": 4.752,
      "text": "In one test, 1,000 runs at temperature 0 gave 80 different replies."
     }
    ]
   },
   {
-   "dur": 25.261,
+   "dur": 24.535,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.878,
+     "d": 5.279,
      "text": "Training reads a huge amount of text and sets the weights. Then the weights freeze."
     },
     {
-     "t": 7.128,
-     "d": 6.335,
+     "t": 6.529,
+     "d": 6.326,
      "text": "A customer asks for the late fee at PayRiver. The fee is not in the prompt, so the model guesses."
     },
     {
-     "t": 14.213,
-     "d": 5.321,
+     "t": 13.605,
+     "d": 5.216,
      "text": "Now your app puts the fee policy in the prompt. The model reads it in the context window."
     },
     {
-     "t": 20.284,
-     "d": 3.677,
+     "t": 19.571,
+     "d": 3.664,
      "text": "The answer is right: a 7 dollar fee after a 3-day grace period."
     }
    ]
