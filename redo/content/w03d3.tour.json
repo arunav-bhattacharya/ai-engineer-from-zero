@@ -1,0 +1,73 @@
+{
+ "lesson": "w03d3",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w03d3.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "Sam asks how idempotency keys work. Your code makes a blocking call, and waits for the whole reply."},
+    {"text": "The model writes about 400 tokens, at about 50 a second. For about 8 seconds, Sam sees a blank screen.",
+     "say": "The model writes about four hundred tokens, at about fifty a second. For about eight seconds, Sam sees a blank screen."},
+    {"text": "Then the whole answer arrives at once."},
+    {"text": "\"Is it frozen?\" Nothing froze. The model was busy the whole time.",
+     "say": "Is it frozen? Nothing froze. The model was busy the whole time."}
+   ],
+   "rule": ["warn", "The trap", "A blocking call shows nothing until the last token."]
+  },
+  {
+   "beats": [
+    {"text": "With streaming, the provider sends each piece as soon as the model writes it."},
+    {"text": "The first words show up after about a second. That wait is the time to first token.",
+     "say": "The first words show up after about one second. That wait is the time to first token."},
+    {"text": "The rest fills in as the model writes. The total time stays about 8 seconds.",
+     "say": "The rest fills in as the model writes. The total time stays about eight seconds."},
+    {"text": "You pay for the same tokens. And a model that thinks first shows its first word later."}
+   ],
+   "rule": ["next", "Rule", "Streaming cuts the wait for the first word. The total time and the bill stay the same."]
+  },
+  {
+   "beats": [
+    {"text": "On the wire, one HTTP response stays open, and the server sends many small events down it. These are server-sent events.",
+     "say": "On the wire, one web response stays open, and the server sends many small events down it. These are server-sent events."},
+    {"text": "A Claude stream starts with message_start. Then each content block sends a start, its deltas, and a stop.",
+     "say": "A Claude stream starts with message start. Then each content block sends a start, its deltas, and a stop."},
+    {"text": "message_delta carries the stop reason and the usage. message_stop closes the stream.",
+     "say": "Message delta carries the stop reason and the usage. Message stop closes the stream."},
+    {"text": "A ping or an error can show up anywhere. Skip any event type that you do not know."}
+   ],
+   "rule": ["insight", "Key idea", "Skip event types that you do not know. New ones can appear."]
+  },
+  {
+   "beats": [
+    {"text": "On Claude, you loop over the text stream. After the loop, the final message holds the usage."},
+    {"text": "On OpenAI, you branch on the type of each event, and print the text deltas.",
+     "say": "On Open A I, you branch on the type of each event, and print the text deltas."},
+    {"text": "On Ollama, each chunk carries a small delta of content. The usage comes in a last chunk."},
+    {"text": "Print each piece with flush set to true. Without it, Python holds the text, and the blank screen comes back."}
+   ],
+   "rule": ["tip", "Tip", "Without flush, Python holds the text, and the blank screen comes back."]
+  },
+  {
+   "beats": [
+    {"text": "Now a bad minute. The stream starts with HTTP 200, and text pieces flow to Sam.",
+     "say": "Now a bad minute. The stream starts with status two hundred, and text pieces flow to Sam."},
+    {"text": "Halfway through, an error event arrives: overloaded_error.",
+     "say": "Halfway through, an error event arrives. Overloaded."},
+    {"text": "The SDK retries watch only the HTTP status. That status said success long ago, so they never start.",
+     "say": "The retries in the S D K watch only the status code. That status said success long ago, so they never start."},
+    {"text": "In Python, the error is an APIStatusError, with a status code of 200.",
+     "say": "In Python, the error is an A P I status error, with a status code of two hundred."}
+   ],
+   "rule": ["next", "Rule", "A stream can fail after HTTP 200. Save the reply only after the final event."]
+  },
+  {
+   "beats": [
+    {"text": "So your code checks what Sam saw. If Sam saw nothing yet, it retries the whole call."},
+    {"text": "If Sam saw text, your code marks it as cut off. Then it restarts, or asks Claude to continue."},
+    {"text": "To continue, send a new user message with the text so far. Prefill fails on Claude 4.6 and later.",
+     "say": "To continue, send a new user message with the text so far. Prefill fails on Claude four point six and later."},
+    {"text": "Your code saves the reply to history only after the final event."}
+   ],
+   "rule": ["tip", "Analogy", "A fax shows the page at the end. A phone call starts at once, and a dropped call has no resume."]
+  }
+ ]
+}

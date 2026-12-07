@@ -1,0 +1,251 @@
+{
+ "slug": "w02d8-made",
+ "title": "Where a model comes from: the data mix",
+ "duration": 217.221,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 23.993,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 6.217,
+     "text": "A support bot tells a customer, with full confidence, about a late fee rule that does not exist."
+    },
+    {
+     "start": 7.167,
+     "end": 12.065,
+     "text": "Later, a teammate pushes back on a correct answer, and the bot agrees with the teammate."
+    },
+    {
+     "start": 13.015,
+     "end": 17.442,
+     "text": "Where do habits like these come from? Nobody wrote them into the code."
+    },
+    {
+     "start": 18.392,
+     "end": 22.793,
+     "text": "They come from training. So let us see how a model gets trained."
+    }
+   ]
+  },
+  {
+   "id": "student",
+   "beat": "FAMILIAR + ANALOGY + MAP",
+   "start": 23.993,
+   "end": 53.828,
+   "lines": [
+    {
+     "start": 24.793,
+     "end": 27.434,
+     "text": "Picture a student with a library and a small card."
+    },
+    {
+     "start": 28.384,
+     "end": 34.391,
+     "text": "The student covers the next word of a sentence with the card, guesses it, then lifts the card and checks."
+    },
+    {
+     "start": 35.341,
+     "end": 39.193,
+     "text": "Nobody grades the work. The book itself is the answer key."
+    },
+    {
+     "start": 40.343,
+     "end": 46.868,
+     "text": "Now map it. The library is the training text. The guess is the next-token odds."
+    },
+    {
+     "start": 47.818,
+     "end": 52.628,
+     "text": "The check is one training step. And whatever sticks in the head of the student is the weights."
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "start": 53.828,
+   "end": 85.639,
+   "lines": [
+    {
+     "start": 54.628,
+     "end": 58.218,
+     "text": "Take one line of training text: your payment is due on the fifth."
+    },
+    {
+     "start": 59.168,
+     "end": 62.889,
+     "text": "Show the model the words your payment is, and ask for the next token."
+    },
+    {
+     "start": 63.839,
+     "end": 68.398,
+     "text": "It scores every token, and maybe gives the word due only ten percent."
+    },
+    {
+     "start": 69.348,
+     "end": 72.677,
+     "text": "Pause and guess. Who labeled the right answer?"
+    },
+    {
+     "start": 74.077,
+     "end": 78.087,
+     "text": "Nobody. The right answer is right there in the text."
+    },
+    {
+     "start": 79.037,
+     "end": 84.439,
+     "text": "For every weight, training finds the tiny change that raises that ten percent, and makes it."
+    }
+   ]
+  },
+  {
+   "id": "scale",
+   "beat": "SHOW",
+   "start": 85.639,
+   "end": 110.372,
+   "lines": [
+    {
+     "start": 86.439,
+     "end": 92.429,
+     "text": "One step teaches almost nothing. So training repeats it at every position of trillions of tokens."
+    },
+    {
+     "start": 93.379,
+     "end": 96.932,
+     "text": "Slowly, the weights fill with grammar, facts and habits."
+    },
+    {
+     "start": 97.882,
+     "end": 101.086,
+     "text": "This is pre-training, the long and costly phase."
+    },
+    {
+     "start": 102.036,
+     "end": 109.172,
+     "text": "After it come shorter stages, called post-training. They turn the text predictor into an assistant that follows instructions."
+    }
+   ]
+  },
+  {
+   "id": "mix",
+   "beat": "NAME",
+   "start": 110.372,
+   "end": 138.903,
+   "lines": [
+    {
+     "start": 111.172,
+     "end": 115.002,
+     "text": "Here is the catch. Pre-training learns only what is in the data."
+    },
+    {
+     "start": 116.152,
+     "end": 122.465,
+     "text": "So the data mix decides what the model is good at: which kinds of text go in, and in what share."
+    },
+    {
+     "start": 123.415,
+     "end": 128.223,
+     "text": "Meta published its mix for Llama three. About half is general knowledge."
+    },
+    {
+     "start": 129.173,
+     "end": 133.864,
+     "text": "About a quarter is math and reasoning. About seventeen percent is code."
+    },
+    {
+     "start": 134.814,
+     "end": 137.703,
+     "text": "And about eight percent is text in other languages."
+    }
+   ]
+  },
+  {
+   "id": "follow",
+   "beat": "GUARDRAIL",
+   "start": 138.903,
+   "end": 164.872,
+   "lines": [
+    {
+     "start": 139.703,
+     "end": 141.66,
+     "text": "Three things follow from a mix like that."
+    },
+    {
+     "start": 142.61,
+     "end": 149.984,
+     "text": "First, a language with little data gets weaker answers. It also costs more tokens, as you saw in the tokens lesson."
+    },
+    {
+     "start": 150.934,
+     "end": 156.991,
+     "text": "Second, domain models, such as code or medical models, get far more text from their domain."
+    },
+    {
+     "start": 157.941,
+     "end": 163.672,
+     "text": "Third, the model knows nothing after its data cutoff, the date where its training text ends."
+    }
+   ]
+  },
+  {
+   "id": "cutoff",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 164.872,
+   "end": 198.716,
+   "lines": [
+    {
+     "start": 165.672,
+     "end": 169.532,
+     "text": "So a customer asks about a fee rule that your team wrote last month."
+    },
+    {
+     "start": 170.482,
+     "end": 175.312,
+     "text": "The easy fix is a bigger model. Surely a bigger model knows more?"
+    },
+    {
+     "start": 176.712,
+     "end": 182.736,
+     "text": "It does not help. The rule was never in the library, and the model never saw your private documents either."
+    },
+    {
+     "start": 183.686,
+     "end": 187.681,
+     "text": "The model still predicts the next token, so it still writes a fluent answer."
+    },
+    {
+     "start": 188.631,
+     "end": 197.516,
+     "text": "That gap is why retrieval exists. Retrieval finds the right page of your documents and adds it to the prompt. We build it in week five."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 198.716,
+   "end": 217.221,
+   "lines": [
+    {
+     "start": 199.516,
+     "end": 207.322,
+     "text": "So, the moral of the story. A model is a student that read a huge library, one covered word at a time."
+    },
+    {
+     "start": 208.272,
+     "end": 210.41,
+     "text": "The data decides what a model knows."
+    },
+    {
+     "start": 211.36,
+     "end": 216.021,
+     "text": "Next, we look at the architecture, which decides what the model costs to run."
+    }
+   ]
+  }
+ ]
+}

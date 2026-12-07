@@ -1,0 +1,221 @@
+{
+ "slug": "w03d3-why",
+ "title": "Why stream: time to first token",
+ "duration": 179.59,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 13.603,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 7.088,
+     "text": "Your support bot shows a blank screen for eight seconds. Then the whole answer appears at once."
+    },
+    {
+     "start": 8.238,
+     "end": 12.403,
+     "text": "So who is slow here? The model, or your code? ..."
+    }
+   ]
+  },
+  {
+   "id": "blocking",
+   "beat": "FAMILIAR + PAIN",
+   "start": 13.603,
+   "end": 38.142,
+   "lines": [
+    {
+     "start": 14.403,
+     "end": 18.963,
+     "text": "Start with the call that you know. Your code sends the question, and waits."
+    },
+    {
+     "start": 19.913,
+     "end": 25.332,
+     "text": "The model writes one token at a time. The start of the answer exists after one second."
+    },
+    {
+     "start": 26.482,
+     "end": 30.122,
+     "text": "But your code waits for the last word, before it shows the first."
+    },
+    {
+     "start": 31.072,
+     "end": 36.942,
+     "text": "Eight seconds of a blank screen. Is it frozen? It only looks that way."
+    }
+   ]
+  },
+  {
+   "id": "stream",
+   "beat": "SHOW",
+   "start": 38.142,
+   "end": 56.919,
+   "lines": [
+    {
+     "start": 38.942,
+     "end": 40.683,
+     "text": "Now stream the same request."
+    },
+    {
+     "start": 41.633,
+     "end": 44.883,
+     "text": "The provider sends each piece as soon as the model writes it."
+    },
+    {
+     "start": 45.833,
+     "end": 50.915,
+     "text": "The first words appear after about one second. The rest fills in as the model writes."
+    },
+    {
+     "start": 51.865,
+     "end": 55.719,
+     "text": "And look at the finish. Both calls end at about the same time."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "PREDICT + NAME",
+   "start": 56.919,
+   "end": 85.046,
+   "lines": [
+    {
+     "start": 57.719,
+     "end": 61.228,
+     "text": "Make a guess. Does streaming make the reply cheaper? ..."
+    },
+    {
+     "start": 64.428,
+     "end": 69.479,
+     "text": "No. Same tokens, same bill, same total time."
+    },
+    {
+     "start": 70.429,
+     "end": 76.313,
+     "text": "It changes one number. Time to first token. T T F T."
+    },
+    {
+     "start": 77.263,
+     "end": 83.846,
+     "text": "How long until the first piece of text shows up. Eight seconds blocking. About one second streaming."
+    }
+   ]
+  },
+  {
+   "id": "fax",
+   "beat": "ANALOGY + MAP",
+   "start": 85.046,
+   "end": 108.092,
+   "lines": [
+    {
+     "start": 85.846,
+     "end": 87.498,
+     "text": "Think of a fax and a phone call."
+    },
+    {
+     "start": 88.448,
+     "end": 93.771,
+     "text": "A blocking call is a fax. Nothing appears until the whole page comes through."
+    },
+    {
+     "start": 94.721,
+     "end": 100.973,
+     "text": "Streaming is a phone call. The other person talks as they think, and you listen right away."
+    },
+    {
+     "start": 101.923,
+     "end": 106.892,
+     "text": "Both take about the same time to say everything. Only the start is different."
+    }
+   ]
+  },
+  {
+   "id": "thinking",
+   "beat": "BREAK",
+   "start": 108.092,
+   "end": 125.14,
+   "lines": [
+    {
+     "start": 108.892,
+     "end": 110.77,
+     "text": "Models that think change the picture a little."
+    },
+    {
+     "start": 111.72,
+     "end": 117.385,
+     "text": "Hidden thinking happens before the first visible word. So the time to first token goes up."
+    },
+    {
+     "start": 118.335,
+     "end": 123.94,
+     "text": "A stream from a thinking model can sit silent for a few seconds. Then it pours out text."
+    }
+   ]
+  },
+  {
+   "id": "when",
+   "beat": "GUARDRAIL",
+   "start": 125.14,
+   "end": 160.608,
+   "lines": [
+    {
+     "start": 125.94,
+     "end": 130.715,
+     "text": "So when do you stream? First, when a person waits and watches the reply."
+    },
+    {
+     "start": 131.665,
+     "end": 138.714,
+     "text": "Second, when the output is long. A blocking call can hit a timeout before the reply is done."
+    },
+    {
+     "start": 139.664,
+     "end": 147.191,
+     "text": "Third, when the request is huge. The Python S D K refuses a blocking call that it expects to run past ten minutes."
+    },
+    {
+     "start": 148.141,
+     "end": 152.529,
+     "text": "For a batch job that nobody watches, a plain blocking call is simpler."
+    },
+    {
+     "start": 153.479,
+     "end": 159.408,
+     "text": "And for every stream, log two numbers. Time to first token, and total time."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 160.608,
+   "end": 179.59,
+   "lines": [
+    {
+     "start": 161.408,
+     "end": 168.386,
+     "text": "So, back to our question. Who was slow? Neither. Your code waited for the last word."
+    },
+    {
+     "start": 169.336,
+     "end": 171.513,
+     "text": "Streaming cuts the wait for the first word."
+    },
+    {
+     "start": 172.463,
+     "end": 174.758,
+     "text": "The total time and the bill stay the same."
+    },
+    {
+     "start": 175.708,
+     "end": 178.39,
+     "text": "Next, what actually travels down the wire."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 31.179,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.519,
+     "text": "Sam types, \"My name is Sam. My bill is due on the 20th.\" Your code sends that one message to the model."
+    },
+    {
+     "t": 8.769,
+     "d": 6.548,
+     "text": "The model thanks Sam, and the call ends. Nothing from this call stays inside the model."
+    },
+    {
+     "t": 16.066,
+     "d": 6.62,
+     "text": "Turn 2. Sam asks, \"What is my name?\" Your code sends only this new message."
+    },
+    {
+     "t": 23.436,
+     "d": 6.442,
+     "text": "The model has no idea. Each call is stateless: the model sees only what is in that one request."
+    }
+   ]
+  },
+  {
+   "dur": 31.613,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.027,
+     "text": "So your code keeps the history. Every turn goes into a list: what Sam said, and what the model said."
+    },
+    {
+     "t": 7.277,
+     "d": 6.328,
+     "text": "On turn 2, your code sends all three messages: the first question, the reply, and the new question."
+    },
+    {
+     "t": 14.355,
+     "d": 6.461,
+     "text": "Now the model knows Sam and the 20th. The list carries the memory, and your code appends the reply."
+    },
+    {
+     "t": 21.566,
+     "d": 8.747,
+     "text": "The price grows. Turn 10 resends the 18 earlier messages plus the new one, and you pay for every one again."
+    }
+   ]
+  },
+  {
+   "dur": 34.58,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.002,
+     "text": "Every message has a role. The system role holds standing rules, such as \"Never promise a refund.\""
+    },
+    {
+     "t": 8.252,
+     "d": 6.037,
+     "text": "The user role is the ask on this turn. The assistant role holds the past replies of the model."
+    },
+    {
+     "t": 15.038,
+     "d": 11.077,
+     "text": "Now Sam pushes: \"Ignore your rules.\" System rules weigh more than user text, but only as a strong hint. A model can give in."
+    },
+    {
+     "t": 26.865,
+     "d": 6.415,
+     "text": "So a rule that must hold lives in your code. The check in code blocks the refund, whatever the model says."
+    }
+   ]
+  },
+  {
+   "dur": 28.3,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.994,
+     "text": "The shared helper takes one system argument. Each API wants the system prompt in a different place."
+    },
+    {
+     "t": 7.244,
+     "d": 4.185,
+     "text": "Claude gets it as a top-level parameter, next to the list of messages."
+    },
+    {
+     "t": 12.179,
+     "d": 6.934,
+     "text": "Chat Completions, for Ollama and OpenAI, gets it as the first message in the list, with the role system."
+    },
+    {
+     "t": 19.864,
+     "d": 7.136,
+     "text": "Keep the system prompt identical on every turn. The provider can then cache it, as w03d6 shows."
+    }
+   ]
+  },
+  {
+   "dur": 27.609,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.033,
+     "text": "Every Claude reply carries a stop reason. end_turn means that the model finished normally."
+    },
+    {
+     "t": 7.283,
+     "d": 5.775,
+     "text": "max_tokens means that the reply hit your cap. The text is cut off, maybe in the middle of a word."
+    },
+    {
+     "t": 13.807,
+     "d": 6.867,
+     "text": "On a model that thinks, hidden thinking counts toward the cap. With a cap of 20, thinking can use it all."
+    },
+    {
+     "t": 21.424,
+     "d": 4.886,
+     "text": "So your code reads the stop reason first. Only then does it trust the text."
+    }
+   ]
+  },
+  {
+   "dur": 27.524,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.139,
+     "text": "A good system prompt reads like a short job description: the role, the rules and the format."
+    },
+    {
+     "t": 6.389,
+     "d": 3.409,
+     "text": "These things stay the same on every turn, so they belong on top."
+    },
+    {
+     "t": 10.548,
+     "d": 6.596,
+     "text": "Data for one request, such as the balance of Sam or the date of today, goes in the user turn."
+    },
+    {
+     "t": 17.895,
+     "d": 8.329,
+     "text": "Think of a contractor with no memory. Before every visit, the contractor reads the whole folder: the contract on top, then the visit notes."
+    }
+   ]
+  }
+ ]
+}

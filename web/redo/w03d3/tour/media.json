@@ -1,0 +1,157 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 26.265,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.488,
+     "text": "Sam asks how idempotency keys work. Your code makes a blocking call, and waits for the whole reply."
+    },
+    {
+     "t": 7.738,
+     "d": 7.55,
+     "text": "The model writes about 400 tokens, at about 50 a second. For about 8 seconds, Sam sees a blank screen."
+    },
+    {
+     "t": 16.038,
+     "d": 2.684,
+     "text": "Then the whole answer arrives at once."
+    },
+    {
+     "t": 19.472,
+     "d": 5.493,
+     "text": "\"Is it frozen?\" Nothing froze. The model was busy the whole time."
+    }
+   ]
+  },
+  {
+   "dur": 24.324,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.988,
+     "text": "With streaming, the provider sends each piece as soon as the model writes it."
+    },
+    {
+     "t": 5.238,
+     "d": 5.981,
+     "text": "The first words show up after about a second. That wait is the time to first token."
+    },
+    {
+     "t": 11.969,
+     "d": 5.083,
+     "text": "The rest fills in as the model writes. The total time stays about 8 seconds."
+    },
+    {
+     "t": 17.802,
+     "d": 5.222,
+     "text": "You pay for the same tokens. And a model that thinks first shows its first word later."
+    }
+   ]
+  },
+  {
+   "dur": 30.68,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.914,
+     "text": "On the wire, one HTTP response stays open, and the server sends many small events down it. These are server-sent events."
+    },
+    {
+     "t": 9.164,
+     "d": 7.636,
+     "text": "A Claude stream starts with message_start. Then each content block sends a start, its deltas, and a stop."
+    },
+    {
+     "t": 17.55,
+     "d": 5.827,
+     "text": "message_delta carries the stop reason and the usage. message_stop closes the stream."
+    },
+    {
+     "t": 24.127,
+     "d": 5.254,
+     "text": "A ping or an error can show up anywhere. Skip any event type that you do not know."
+    }
+   ]
+  },
+  {
+   "dur": 27.842,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.781,
+     "text": "On Claude, you loop over the text stream. After the loop, the final message holds the usage."
+    },
+    {
+     "t": 7.031,
+     "d": 4.604,
+     "text": "On OpenAI, you branch on the type of each event, and print the text deltas."
+    },
+    {
+     "t": 12.385,
+     "d": 5.933,
+     "text": "On Ollama, each chunk carries a small delta of content. The usage comes in a last chunk."
+    },
+    {
+     "t": 19.068,
+     "d": 7.473,
+     "text": "Print each piece with flush set to true. Without it, Python holds the text, and the blank screen comes back."
+    }
+   ]
+  },
+  {
+   "dur": 28.015,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.53,
+     "text": "Now a bad minute. The stream starts with HTTP 200, and text pieces flow to Sam."
+    },
+    {
+     "t": 7.78,
+     "d": 3.718,
+     "text": "Halfway through, an error event arrives: overloaded_error."
+    },
+    {
+     "t": 12.248,
+     "d": 8.345,
+     "text": "The SDK retries watch only the HTTP status. That status said success long ago, so they never start."
+    },
+    {
+     "t": 21.343,
+     "d": 5.373,
+     "text": "In Python, the error is an APIStatusError, with a status code of 200."
+    }
+   ]
+  },
+  {
+   "dur": 28.758,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.608,
+     "text": "So your code checks what Sam saw. If Sam saw nothing yet, it retries the whole call."
+    },
+    {
+     "t": 7.858,
+     "d": 6.986,
+     "text": "If Sam saw text, your code marks it as cut off. Then it restarts, or asks Claude to continue."
+    },
+    {
+     "t": 15.594,
+     "d": 7.55,
+     "text": "To continue, send a new user message with the text so far. Prefill fails on Claude 4.6 and later."
+    },
+    {
+     "t": 23.894,
+     "d": 3.564,
+     "text": "Your code saves the reply to history only after the final event."
+    }
+   ]
+  }
+ ]
+}

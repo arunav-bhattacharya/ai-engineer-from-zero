@@ -1,0 +1,85 @@
+{
+ "slug": "w03d3-why",
+ "title": "Why stream: time to first token",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your support bot shows a blank screen for eight seconds. Then the whole answer appears at once.",
+    "So who is slow here? The model, or your code? ..."
+   ]
+  },
+  {
+   "id": "blocking",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with the call that you know. Your code sends the question, and waits.",
+    "The model writes one token at a time. The start of the answer exists after one second.",
+    "But your code waits for the last word, before it shows the first.",
+    "Eight seconds of a blank screen. Is it frozen? It only looks that way."
+   ]
+  },
+  {
+   "id": "stream",
+   "beat": "SHOW",
+   "lines": [
+    "Now stream the same request.",
+    "The provider sends each piece as soon as the model writes it.",
+    "The first words appear after about one second. The rest fills in as the model writes.",
+    "And look at the finish. Both calls end at about the same time."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "PREDICT + NAME",
+   "lines": [
+    "Make a guess. Does streaming make the reply cheaper? ...",
+    "No. Same tokens, same bill, same total time.",
+    "It changes one number. Time to first token. T T F T.",
+    "How long until the first piece of text shows up. Eight seconds blocking. About one second streaming."
+   ]
+  },
+  {
+   "id": "fax",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a fax and a phone call.",
+    "A blocking call is a fax. Nothing appears until the whole page comes through.",
+    "Streaming is a phone call. The other person talks as they think, and you listen right away.",
+    "Both take about the same time to say everything. Only the start is different."
+   ]
+  },
+  {
+   "id": "thinking",
+   "beat": "BREAK",
+   "lines": [
+    "Models that think change the picture a little.",
+    "Hidden thinking happens before the first visible word. So the time to first token goes up.",
+    "A stream from a thinking model can sit silent for a few seconds. Then it pours out text."
+   ]
+  },
+  {
+   "id": "when",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So when do you stream? First, when a person waits and watches the reply.",
+    "Second, when the output is long. A blocking call can hit a timeout before the reply is done.",
+    "Third, when the request is huge. The Python S D K refuses a blocking call that it expects to run past ten minutes.",
+    "For a batch job that nobody watches, a plain blocking call is simpler.",
+    "And for every stream, log two numbers. Time to first token, and total time."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. Who was slow? Neither. Your code waited for the last word.",
+    "Streaming cuts the wait for the first word.",
+    "The total time and the bill stay the same.",
+    "Next, what actually travels down the wire."
+   ]
+  }
+ ]
+}

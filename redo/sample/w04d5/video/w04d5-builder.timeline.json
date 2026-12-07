@@ -1,0 +1,231 @@
+{
+ "slug": "w04d5-builder",
+ "title": "Prompts are code: one builder per prompt",
+ "duration": 188.099,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 8.448,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 4.428,
+     "text": "One word changes in a prompt. No code changes at all."
+    },
+    {
+     "start": 5.578,
+     "end": 7.248,
+     "text": "So is that a code change? ..."
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "FAMILIAR + PAIN",
+   "start": 8.448,
+   "end": 37.934,
+   "lines": [
+    {
+     "start": 9.248,
+     "end": 15.506,
+     "text": "Here is a familiar prompt. It asks for four labeled lines: issue, amount, account and next step."
+    },
+    {
+     "start": 16.456,
+     "end": 19.612,
+     "text": "Your code reads those four lines, and the pager shows them."
+    },
+    {
+     "start": 20.562,
+     "end": 23.894,
+     "text": "A teammate adds one word to the live prompt: briefly."
+    },
+    {
+     "start": 24.844,
+     "end": 31.416,
+     "text": "Some replies now come back as one line. The parser fails, and nobody knows which prompt ran."
+    },
+    {
+     "start": 32.366,
+     "end": 36.734,
+     "text": "Here is the wish. Change a prompt as safely as you change code."
+    }
+   ]
+  },
+  {
+   "id": "store",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 37.934,
+   "end": 61.035,
+   "lines": [
+    {
+     "start": 38.734,
+     "end": 45.45,
+     "text": "Perhaps you think: easy. Keep the prompt on the server of the vendor, and call it by I D."
+    },
+    {
+     "start": 46.6,
+     "end": 48.073,
+     "text": "Now watch what happens."
+    },
+    {
+     "start": 49.023,
+     "end": 53.564,
+     "text": "OpenAI shuts down its stored prompt objects on November thirtieth, twenty twenty-six."
+    },
+    {
+     "start": 54.514,
+     "end": 59.835,
+     "text": "Well. A store owned by one vendor can close, and your prompts close with it."
+    }
+   ]
+  },
+  {
+   "id": "sql",
+   "beat": "ANALOGY + MAP",
+   "start": 61.035,
+   "end": 86.245,
+   "lines": [
+    {
+     "start": 61.835,
+     "end": 64.929,
+     "text": "Think of an S Q L statement with bind variables."
+    },
+    {
+     "start": 65.879,
+     "end": 71.807,
+     "text": "The statement is fixed and reviewed. The values arrive at runtime, through named slots."
+    },
+    {
+     "start": 72.757,
+     "end": 76.576,
+     "text": "Map it. The statement is the fixed text of the prompt."
+    },
+    {
+     "start": 77.526,
+     "end": 80.447,
+     "text": "The bind variables are the typed arguments, such as the ticket."
+    },
+    {
+     "start": 81.397,
+     "end": 85.044,
+     "text": "And a migration is a new version, never an edit in place."
+    }
+   ]
+  },
+  {
+   "id": "build",
+   "beat": "PREDICT + SHOW",
+   "start": 86.245,
+   "end": 119.987,
+   "lines": [
+    {
+     "start": 87.044,
+     "end": 94.27,
+     "text": "Start small. One builder function: build ticket summary. It takes the ticket as a typed argument."
+    },
+    {
+     "start": 95.22,
+     "end": 99.733,
+     "text": "It returns the fixed rules first, and the ticket last, inside ticket tags."
+    },
+    {
+     "start": 100.683,
+     "end": 104.811,
+     "text": "Pause, and make a guess. What happens with an empty ticket?"
+    },
+    {
+     "start": 108.011,
+     "end": 113.327,
+     "text": "A value error, at once. No model call, and no strange reply."
+    },
+    {
+     "start": 114.277,
+     "end": 118.787,
+     "text": "And the builder exposes version three, with a short hash, for every log line."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 119.987,
+   "end": 137.169,
+   "lines": [
+    {
+     "start": 120.787,
+     "end": 125.297,
+     "text": "This is a prompt builder: one named function per prompt, in a prompts module."
+    },
+    {
+     "start": 126.247,
+     "end": 131.415,
+     "text": "The OpenAI migration guide gives this pattern: typed arguments, light tests, and versions in git."
+    },
+    {
+     "start": 132.364,
+     "end": 135.969,
+     "text": "It also warns against prompts scattered inline across the codebase."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 137.169,
+   "end": 164.455,
+   "lines": [
+    {
+     "start": 137.969,
+     "end": 139.937,
+     "text": "Now, where does the picture break?"
+    },
+    {
+     "start": 141.337,
+     "end": 145.802,
+     "text": "An S Q L statement gives the same result every time for the same values."
+    },
+    {
+     "start": 146.752,
+     "end": 152.948,
+     "text": "A prompt can give a different answer on the next run. So you test it with a pass rate, never one run."
+    },
+    {
+     "start": 153.898,
+     "end": 163.255,
+     "text": "And two Python traps wait. String format reads J S O N braces as slots. Template reads a dollar sign as a slot."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 164.455,
+   "end": 188.099,
+   "lines": [
+    {
+     "start": 165.255,
+     "end": 169.78,
+     "text": "So, back to the question. Is one changed word a code change?"
+    },
+    {
+     "start": 171.18,
+     "end": 175.466,
+     "text": "Yes. It can break behavior as surely as a code change."
+    },
+    {
+     "start": 176.616,
+     "end": 181.732,
+     "text": "So give each prompt a builder, a version and a hash, and review it like code."
+    },
+    {
+     "start": 182.682,
+     "end": 186.899,
+     "text": "Next, we look at template files, and how to fill their slots safely."
+    }
+   ]
+  }
+ ]
+}

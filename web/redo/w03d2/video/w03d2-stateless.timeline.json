@@ -1,0 +1,236 @@
+{
+ "slug": "w03d2-stateless",
+ "title": "The model remembers nothing between calls",
+ "duration": 171.015,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 12.047,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 2.939,
+     "text": "Sam types a name into a chat bot."
+    },
+    {
+     "start": 3.889,
+     "end": 7.297,
+     "text": "One message later, the bot has no idea who Sam is."
+    },
+    {
+     "start": 8.447,
+     "end": 10.847,
+     "text": "So where does the memory of a chat really live? ..."
+    }
+   ]
+  },
+  {
+   "id": "forget",
+   "beat": "FAMILIAR + PAIN",
+   "start": 12.047,
+   "end": 39.178,
+   "lines": [
+    {
+     "start": 12.847,
+     "end": 17.998,
+     "text": "Turn one. Sam says, my name is Sam, and my bill is due on the twentieth."
+    },
+    {
+     "start": 18.948,
+     "end": 21.703,
+     "text": "The model replies, and the call is over."
+    },
+    {
+     "start": 22.653,
+     "end": 27.571,
+     "text": "Turn two. Your code sends only the new message. What is my name?"
+    },
+    {
+     "start": 28.971,
+     "end": 33.86,
+     "text": "The model has no idea. It guesses, or it says that it does not know."
+    },
+    {
+     "start": 34.81,
+     "end": 37.978,
+     "text": "Well. That is not the memory we expected."
+    }
+   ]
+  },
+  {
+   "id": "stateless",
+   "beat": "NAME",
+   "start": 39.178,
+   "end": 58.211,
+   "lines": [
+    {
+     "start": 39.978,
+     "end": 43.914,
+     "text": "Here is the reason. Each A P I call is stateless."
+    },
+    {
+     "start": 44.864,
+     "end": 49.681,
+     "text": "The model sees only what is in that one request. Then it forgets it."
+    },
+    {
+     "start": 50.631,
+     "end": 57.011,
+     "text": "The model is a fixed function. Text goes in, text comes out, and nothing inside it changes."
+    }
+   ]
+  },
+  {
+   "id": "resend",
+   "beat": "SHOW",
+   "start": 58.211,
+   "end": 73.233,
+   "lines": [
+    {
+     "start": 59.011,
+     "end": 61.805,
+     "text": "So a chat that seems to remember is your code."
+    },
+    {
+     "start": 62.755,
+     "end": 64.929,
+     "text": "Your code keeps every turn in a list."
+    },
+    {
+     "start": 65.879,
+     "end": 68.011,
+     "text": "And on every turn, it sends the whole list again."
+    },
+    {
+     "start": 69.161,
+     "end": 72.033,
+     "text": "Now the model knows Sam, and the twentieth."
+    }
+   ]
+  },
+  {
+   "id": "folder",
+   "beat": "ANALOGY + MAP",
+   "start": 73.233,
+   "end": 94.187,
+   "lines": [
+    {
+     "start": 74.033,
+     "end": 78.444,
+     "text": "Think of a contractor with no memory, who reads a folder before every visit."
+    },
+    {
+     "start": 79.394,
+     "end": 81.548,
+     "text": "The folder is your list of messages."
+    },
+    {
+     "start": 82.498,
+     "end": 85.197,
+     "text": "The contract on the front is the system prompt."
+    },
+    {
+     "start": 86.147,
+     "end": 88.316,
+     "text": "The visit notes are the messages, in order."
+    },
+    {
+     "start": 89.266,
+     "end": 92.987,
+     "text": "Leave a note out of the folder, and that visit never happened."
+    }
+   ]
+  },
+  {
+   "id": "count",
+   "beat": "PREDICT + SHOW",
+   "start": 94.187,
+   "end": 120.694,
+   "lines": [
+    {
+     "start": 94.987,
+     "end": 101.994,
+     "text": "Now count. Make a guess. On turn ten, how many messages does one call send? ..."
+    },
+    {
+     "start": 105.194,
+     "end": 109.602,
+     "text": "Nineteen. The eighteen earlier messages, plus the new one."
+    },
+    {
+     "start": 110.552,
+     "end": 112.713,
+     "text": "And you pay for all of them, again."
+    },
+    {
+     "start": 113.863,
+     "end": 119.494,
+     "text": "So long chats get slower and more expensive. One day, they outgrow the context window."
+    }
+   ]
+  },
+  {
+   "id": "control",
+   "beat": "GUARDRAIL",
+   "start": 120.694,
+   "end": 151.48,
+   "lines": [
+    {
+     "start": 121.494,
+     "end": 126.005,
+     "text": "There is an upside. Your code holds the list, so you are in control."
+    },
+    {
+     "start": 126.955,
+     "end": 132.167,
+     "text": "Before the next call, you can edit a turn, drop one, or summarize a few into one short message."
+    },
+    {
+     "start": 133.117,
+     "end": 138.345,
+     "text": "Open A I can also keep the history on its side. That saves you some code."
+    },
+    {
+     "start": 139.295,
+     "end": 145.405,
+     "text": "It saves no money. Every earlier input token is still billed, on each request."
+    },
+    {
+     "start": 146.355,
+     "end": 150.28,
+     "text": "And stored responses stay for thirty days, by default."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 151.48,
+   "end": 171.015,
+   "lines": [
+    {
+     "start": 152.28,
+     "end": 156.318,
+     "text": "So, back to our question. Where does the memory of a chat live?"
+    },
+    {
+     "start": 157.718,
+     "end": 161.637,
+     "text": "In your code. The model remembers nothing between calls."
+    },
+    {
+     "start": 162.587,
+     "end": 165.546,
+     "text": "You send the whole list each time, and you pay for it."
+    },
+    {
+     "start": 166.496,
+     "end": 169.815,
+     "text": "Next, the roles on each message, and where the rules go."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "slug": "w03d2-stateless",
+ "title": "The model remembers nothing between calls",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Sam types a name into a chat bot.",
+    "One message later, the bot has no idea who Sam is.",
+    "So where does the memory of a chat really live? ..."
+   ]
+  },
+  {
+   "id": "forget",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Turn one. Sam says, my name is Sam, and my bill is due on the twentieth.",
+    "The model replies, and the call is over.",
+    "Turn two. Your code sends only the new message. What is my name?",
+    "The model has no idea. It guesses, or it says that it does not know.",
+    "Well. That is not the memory we expected."
+   ]
+  },
+  {
+   "id": "stateless",
+   "beat": "NAME",
+   "lines": [
+    "Here is the reason. Each A P I call is stateless.",
+    "The model sees only what is in that one request. Then it forgets it.",
+    "The model is a fixed function. Text goes in, text comes out, and nothing inside it changes."
+   ]
+  },
+  {
+   "id": "resend",
+   "beat": "SHOW",
+   "lines": [
+    "So a chat that seems to remember is your code.",
+    "Your code keeps every turn in a list.",
+    "And on every turn, it sends the whole list again.",
+    "Now the model knows Sam, and the twentieth."
+   ]
+  },
+  {
+   "id": "folder",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a contractor with no memory, who reads a folder before every visit.",
+    "The folder is your list of messages.",
+    "The contract on the front is the system prompt.",
+    "The visit notes are the messages, in order.",
+    "Leave a note out of the folder, and that visit never happened."
+   ]
+  },
+  {
+   "id": "count",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now count. Make a guess. On turn ten, how many messages does one call send? ...",
+    "Nineteen. The eighteen earlier messages, plus the new one.",
+    "And you pay for all of them, again.",
+    "So long chats get slower and more expensive. One day, they outgrow the context window."
+   ]
+  },
+  {
+   "id": "control",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "There is an upside. Your code holds the list, so you are in control.",
+    "Before the next call, you can edit a turn, drop one, or summarize a few into one short message.",
+    "Open A I can also keep the history on its side. That saves you some code.",
+    "It saves no money. Every earlier input token is still billed, on each request.",
+    "And stored responses stay for thirty days, by default."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. Where does the memory of a chat live?",
+    "In your code. The model remembers nothing between calls.",
+    "You send the whole list each time, and you pay for it.",
+    "Next, the roles on each message, and where the rules go."
+   ]
+  }
+ ]
+}

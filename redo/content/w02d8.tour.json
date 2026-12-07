@@ -1,0 +1,124 @@
+{
+ "lesson": "w02d8",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w02d8.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Pre-training: the model reads trillions of tokens, and learns to predict the next one. This is the long, costly phase."
+    },
+    {
+     "text": "Show it \"Your payment is\". It gives \" due\" only 10%, and training nudges every weight to raise that number.",
+     "say": "Show it the words your payment is. It gives the word due only ten percent, and training nudges every weight to raise that number."
+    },
+    {
+     "text": "The data mix decides what the model is good at. Llama 3 used about 50% general text, 25% math, 17% code and 8% multilingual.",
+     "say": "The data mix decides what the model is good at. Llama three used about fifty percent general text, twenty-five percent math, seventeen percent code and eight percent multilingual."
+    },
+    {
+     "text": "After its data cutoff, the model knows nothing. Your private documents are a gap too, and RAG fills that gap in Week 5.",
+     "say": "After its data cutoff, the model knows nothing. Your private documents are a gap too, and RAG fills that gap in week five."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Pre-training learns only what is in the data."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "In a plain model, every token runs through every parameter. So a bigger model is slower and costlier per token."
+    },
+    {
+     "text": "A mixture of experts adds a router. For each token, it picks a few experts, and the rest sit idle."
+    },
+    {
+     "text": "gpt-oss-120b stores 117 billion parameters. Each token uses 4 of its 128 experts, about 5.1 billion parameters.",
+     "say": "The open model g p t o s s one twenty b stores one hundred seventeen billion parameters. Each token uses four of its one hundred twenty-eight experts, about five point one billion parameters."
+    },
+    {
+     "text": "So memory follows the total: about 80 GB here. Speed follows the active count.",
+     "say": "So memory follows the total: about eighty gigabytes here. Speed follows the active count."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Memory follows the total parameters. Speed follows the active parameters."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Three numbers size a training run: N parameters, D tokens, and C, the compute in FLOPs.",
+     "say": "Three numbers size a training run: the parameters, the tokens, and the compute, counted in floating point operations."
+    },
+    {
+     "text": "C is about 6 times N times D. For Llama 3 405B, that gives about 3.8 times 10 to the 25 FLOPs.",
+     "say": "The compute is about six times the parameters times the tokens. For the largest Llama three model, that gives about three point eight times ten to the twenty-five operations."
+    },
+    {
+     "text": "Chinchilla found that, for a fixed budget, about 20 tokens per parameter works best.",
+     "say": "The Chinchilla paper found that, for a fixed budget, about twenty tokens per parameter works best."
+    },
+    {
+     "text": "Llama 3 8B read 15 trillion tokens, about 75 times the Chinchilla amount. A small model trained long is cheaper on every call.",
+     "say": "Llama three eight b read fifteen trillion tokens, about seventy-five times the Chinchilla amount. A small model trained long is cheaper on every call."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Rank models with your own test, never by parameter count alone (w02d6)."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Fresh from pre-training, a base model just continues text. Ask what a late fee is, and it writes more questions."
+    },
+    {
+     "text": "Step 1, supervised fine-tuning: people write example prompts with good answers, and the model trains on them.",
+     "say": "Step one, supervised fine-tuning: people write example prompts with good answers, and the model trains on them."
+    },
+    {
+     "text": "Step 2, preference tuning: people pick the better of two answers. RLHF trains a reward model on those picks, and DPO skips it.",
+     "say": "Step two, preference tuning: people pick the better of two answers. R L H F trains a reward model on those picks, and D P O skips it."
+    },
+    {
+     "text": "Step 3: a checker gives the reward. Did the math match? Did the code pass? Out comes an assistant.",
+     "say": "Step three: a checker gives the reward. Did the math match? Did the code pass? Out comes an assistant."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Apps call an instruct or reasoning version, never a base model."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Sycophancy: push back on a correct answer, and the model can give in, to please you."
+    },
+    {
+     "text": "In April 2025, OpenAI rolled back a GPT-4o update that flattered users too much.",
+     "say": "In April twenty twenty-five, OpenAI rolled back a G P T four o update that flattered users too much."
+    },
+    {
+     "text": "Refusals come from safety training. If it goes too far, a model refuses safe requests that only sound risky."
+    },
+    {
+     "text": "Hallucination starts in pre-training. Rare facts are hard to learn, and scores that count only right answers reward a guess."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Push back on a correct answer, and see if the model gives in."
+   ]
+  }
+ ]
+}
