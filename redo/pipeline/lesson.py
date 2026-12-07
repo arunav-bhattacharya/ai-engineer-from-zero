@@ -16,15 +16,17 @@ Stages:
   preview  build the page with no media yet (redo/sample/LID/index.html), to check text and the stage before TTS
   stage    stills of the stage at the last beat of every step, light and dark, into .work/LID/stage/ (after preview or build)
   estills  House 3D stills on an estimated timeline, into .work/LID/est-stills/SLUG/ (before TTS)
-  jobs     .work/LID/jobs.json: one TTS job per sentence of the tour (T_), the videos (V_) and the Listen track (P_)
-  tts      clips in .work/LID/clips/VOICE/ for each voice (voice venv, MLX); finished clips are skipped
+  jobs     .work/LID/jobs.json: one take per tour step (T_), video scene (V_) and Listen paragraph (P_), each listing its sentences
+  tts      takes in .work/LID/clips/VOICE/ for each voice (voice venv, MLX); a take whose text is unchanged is skipped
+  align    cut every take into its sentences, .work/LID/segs/VOICE/ (speech-to-text venv); a bad take is voiced again
   audio    tour MP3s, video voice MP3s, timelines and the Listen MP3 into redo/sample/LID; media JSON next to them
   stills   the busiest moment of each House 3D scene, into .work/LID/stills/SLUG/ (look before the full render)
   render   House 3D and Manim MP4s with posters into redo/sample/LID/video/
   build    the page: redo/sample/LID/index.html
   publish  copy redo/sample/LID to web/redo/LID (what the worker serves)
-  all      jobs tts audio render build
-Tools live in .tools/ (mvenv: manim, pygments; node_modules: puppeteer-core); the voice venv is ~/voice-samples/.venv.
+  all      jobs tts align audio render build
+Tools live in .tools/ (mvenv: manim, pygments; node_modules: puppeteer-core); the voice venv is ~/voice-samples/.venv;
+the speech-to-text venv is ~/.cache/afz-redo/asr-venv (align.py says how to make it).
 In a git worktree without .tools/, the main checkout's .tools/ is used.
 tts and render take a machine-wide lock (~/.cache/afz-redo/machine.lock), so parallel sessions queue for the GPU and CPU."""
 import json, os, pathlib, re, shutil, subprocess, sys
@@ -37,6 +39,7 @@ if not TOOLS.exists():  # a worktree: use the main checkout's tools (both are ig
     TOOLS = pathlib.Path(_common).parent / ".tools"
 MPY = str(TOOLS / "mvenv/bin/python")
 VPY = os.path.expanduser("~/voice-samples/.venv/bin/python")
+APY = os.path.expanduser("~/.cache/afz-redo/asr-venv/bin/python")
 PPTR = str(TOOLS / "node_modules/puppeteer-core")
 sys.path.insert(0, str(HERE))
 
@@ -50,7 +53,8 @@ SRC = {"lesson": C / f"{LID}.json", "tour": C / f"{LID}.tour.json", "narration":
        "scene": REPO / f"redo/site/scenes/{LID}.js"}
 WORK = REPO / ".work" / LID
 OUT = REPO / "redo/sample" / LID
-CLIPS = WORK / "clips"
+CLIPS = WORK / "clips"   # one WAV per take
+SEGS = WORK / "segs"     # one WAV per sentence, cut from the takes
 
 
 def machine_lock():
@@ -110,10 +114,12 @@ def jobs():
     J = T.jobs_of(json.load(open(SRC["tour"])))
     for v in videos(): J += video_jobs(json.load(open(v)))
     J += podcast_jobs(LID, json.load(open(SRC["narration"]))["chapters"])
+    from voice import takes
+    T = takes(J)
     WORK.mkdir(parents=True, exist_ok=True)
-    json.dump(J, open(WORK / "jobs.json", "w"), indent=1, ensure_ascii=False)
+    json.dump(T, open(WORK / "jobs.json", "w"), indent=1, ensure_ascii=False)
     words = sum(len(j["text"].split()) for j in J)
-    print(f"  {len(J)} jobs, {words} words (about {words / 150:.0f} min of speech per voice)")
+    print(f"  {len(J)} sentences in {len(T)} takes, {words} words (about {words / 150:.0f} min of speech per voice)")
 
 
 def tts():
@@ -122,11 +128,26 @@ def tts():
         run([VPY, HERE / "tts_run.py", WORK / "jobs.json", v, CLIPS / v])
 
 
+def align():
+    """Cut the takes into sentences. A take that drops or repeats words is deleted by align.py; voice it again (twice at most)."""
+    for attempt in range(3):
+        bad = 0
+        for v in VOICES:
+            cmd = [APY, HERE / "align.py", WORK / "jobs.json", CLIPS / v, SEGS / v]
+            print("  $", " ".join(str(c) for c in cmd)[:220], flush=True)
+            r = subprocess.run([str(c) for c in cmd], cwd=REPO)
+            if r.returncode not in (0, 3): raise SystemExit(f"align failed ({r.returncode})")
+            bad += r.returncode == 3
+        if not bad: return
+        if attempt < 2: print("  voicing the bad takes again", flush=True); tts()
+    raise SystemExit("align: some takes are still bad after two new tries; see BAD above")
+
+
 def audio():
     OUT.mkdir(parents=True, exist_ok=True)
     vs = ",".join(VOICES)
-    run([VPY, HERE / "tour.py", "build", SRC["tour"], CLIPS, OUT, OUT / "tour/media.json", f"--voices={vs}", f"--timing={TIMING}"])
-    run([VPY, HERE / "assemble.py", LID, SRC["narration"], C / "videos", CLIPS, OUT, OUT / "media.json", f"--voices={vs}", f"--timing={TIMING}"])
+    run([VPY, HERE / "tour.py", "build", SRC["tour"], SEGS, OUT, OUT / "tour/media.json", f"--voices={vs}", f"--timing={TIMING}"])
+    run([VPY, HERE / "assemble.py", LID, SRC["narration"], C / "videos", SEGS, OUT, OUT / "media.json", f"--voices={vs}", f"--timing={TIMING}"])
 
 
 def scene_class(py):
@@ -199,8 +220,8 @@ def publish():
     run(["rsync", "-a", "--delete", f"{OUT}/", f"{dst}/"])
 
 
-STEPS = {"check": check, "preview": preview, "stage": stage, "estills": estills, "jobs": jobs, "tts": tts, "audio": audio,
+STEPS = {"check": check, "preview": preview, "stage": stage, "estills": estills, "jobs": jobs, "tts": tts, "align": align, "audio": audio,
          "stills": stills, "render": render, "build": build, "publish": publish}
-for s in (["jobs", "tts", "audio", "render", "build"] if STAGES == ["all"] else STAGES):
+for s in (["jobs", "tts", "align", "audio", "render", "build"] if STAGES == ["all"] else STAGES):
     print(f"[{LID}] {s}", flush=True)
     STEPS[s]()

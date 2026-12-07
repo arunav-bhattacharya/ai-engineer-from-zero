@@ -6,13 +6,17 @@ SR = 24000
 
 
 def clip(clips, voice, cid):
-    """One TTS clip, mono, with silence trimmed at both ends (40 ms of air kept)."""
+    """One sentence, mono, silence trimmed at both ends. It keeps 30 ms of air before the first sound and 120 ms after the
+    last one, with soft edges (15 ms in, 60 ms out) over that air only, so a word never ends on a hard cut."""
     a, sr = sf.read(os.path.join(clips, voice, cid + ".wav"), dtype="float32")
     if a.ndim > 1: a = a.mean(axis=1)
     assert sr == SR, sr
     env = np.convolve(np.abs(a), np.ones(240) / 240, mode="same")
-    on = np.where(env > 10 ** (-45 / 20))[0]
-    if len(on): a = a[max(0, on[0] - 960): min(len(a), on[-1] + 960)]
+    on = np.where(env > 10 ** (-50 / 20))[0]
+    if len(on): a = a[max(0, on[0] - 720): min(len(a), on[-1] + int(.12 * SR))].copy()
+    fi, fo = min(len(a) // 4, int(.015 * SR)), min(len(a) // 4, int(.06 * SR))
+    if fi: a[:fi] *= np.linspace(0, 1, fi, dtype=np.float32)
+    if fo: a[-fo:] *= np.linspace(1, 0, fo, dtype=np.float32) ** 2
     return a
 
 

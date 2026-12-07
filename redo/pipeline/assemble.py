@@ -2,7 +2,7 @@
 """Join per-sentence clips into timed tracks.
 usage: assemble.py LESSON_ID NARRATION.json VIDEOS_DIR CLIPS_ROOT OUT_DIR MEDIA.json [--voices algieba,despina] [--timing algieba]
   VIDEOS_DIR holds the video scripts (<slug>.json, scenes of lines).
-  CLIPS_ROOT/<voice>/<id>.wav are the clips from tts_run.py.
+  CLIPS_ROOT/<voice>/<id>.wav are the sentences align.py cut from the takes (lesson.py passes .work/LID/segs).
 Writes OUT_DIR/vvoice/<voice>/<slug>.mp3, OUT_DIR/audio/<voice>/<lid>.mp3, OUT_DIR/video/<slug>.timeline.json and MEDIA.json.
 The video timeline is set by the --timing voice (Algieba) plus a small slack per sentence; other voices fit its slots."""
 import json, os, pathlib, subprocess, sys, tempfile
@@ -20,14 +20,8 @@ OUT = pathlib.Path(OUT)
 
 
 def clip(voice, cid):
-    a, sr = sf.read(os.path.join(CLIPS, voice, cid + ".wav"), dtype="float32")
-    if a.ndim > 1: a = a.mean(axis=1)
-    assert sr == SR, sr
-    # trim silence at both ends, keep 40 ms of air
-    env = np.convolve(np.abs(a), np.ones(240) / 240, mode="same")
-    on = np.where(env > 10 ** (-45 / 20))[0]
-    if len(on): a = a[max(0, on[0] - 960): min(len(a), on[-1] + 960)]
-    return a
+    import assemble_lib
+    return assemble_lib.clip(CLIPS, voice, cid)
 
 
 def check(cid, text, a):

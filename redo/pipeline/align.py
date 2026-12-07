@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Cut each voiced take back into its sentences.
+Run with the speech-to-text venv:  ~/.cache/afz-redo/asr-venv/bin/python redo/pipeline/align.py JOBS.json TAKES_DIR SEGS_DIR
+  JOBS.json   takes from voice.takes(): {"id", "text", "segs": [{"id", "text", ...}]}
+  TAKES_DIR   <take id>.wav from tts_run.py
+  SEGS_DIR    writes <sentence id>.wav for every sentence, and <take id>.json (what was cut, and where)
+Speech-to-text (faster-whisper small.en, from the local cache) gives each word a time. The words are matched to the script,
+and each cut goes in the middle of the longest quiet stretch between two sentences, so no word loses its last sound.
+A take that drops or repeats words is bad: its WAV and .txt are deleted so the next tts run voices it again, and the
+script exits with code 3. A take whose cut is up to date (same text, same WAV) is skipped.
+
+Set the venv up once, offline, from the uv cache:
+  uv venv --offline --python 3.13 ~/.cache/afz-redo/asr-venv
+  uv pip install --offline --python ~/.cache/afz-redo/asr-venv/bin/python faster-whisper==1.2.1 soundfile"""
+import difflib, json, os, re, subprocess, sys
+import numpy as np, soundfile as sf
+
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+SR, HOP = 24000, 240   # 10 ms frames
+QUIET_DB = -45
+
+ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+ORD = {"one": "first", "two": "second", "three": "third", "five": "fifth", "eight": "eighth", "nine": "ninth", "twelve": "twelfth"}
+
+
+def words_of(n):
+    """An integer as English words, the way the script spells numbers out."""
+    if n < 20: return ONES[n]
+    if n < 100: return TENS[n // 10] + ("" if n % 10 == 0 else " " + ONES[n % 10])
+    for d, name in ((10 ** 9, "billion"), (10 ** 6, "million"), (1000, "thousand"), (100, "hundred")):
+        if n >= d: return words_of(n // d) + " " + name + ("" if n % d == 0 else " " + words_of(n % d))
+
+
+def ordinal(w):
+    last = w.split()[-1]
+    o = ORD.get(last) or (last[:-1] + "ieth" if last.endswith("y") else last + "th")
+    return " ".join(w.split()[:-1] + [o])
+
+
+def tokens(text):
+    """Lowercase words, numbers spelled out, letter runs joined (A P I and API both become api)."""
+    t = text.lower().replace("%", " percent ").replace("&", " and ")
+    t = re.sub(r"(\d),(\d{3})", r"\1\2", t)
+    t = re.sub(r"\b(\d+)(st|nd|rd|th)\b", lambda m: ordinal(words_of(int(m.group(1)))), t)
+    t = re.sub(r"\b\d+\b", lambda m: words_of(int(m.group(0))) if len(m.group(0)) < 10 else m.group(0), t)
+    out, run = [], []
+    for w in re.findall(r"[a-z0-9]+", t) + [""]:
+        if len(w) == 1: run.append(w); continue
+        if run: out += ["".join(run)] if len(run) > 1 else run; run = []
+        if w: out.append(w)
+    return out
+
+
+def load16(path):
+    return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ar", "16000", "-ac", "1", "-f", "f32le", "-"],
+                                        capture_output=True, check=True).stdout, np.float32)
+
+
+def quiet_cut(db, lo, hi):
+    """The middle of the longest run of quiet frames between lo and hi (frame indices); the quietest frame if none."""
+    lo, hi = max(0, lo), min(len(db), max(hi, lo + 1))
+    q = np.where(db[lo:hi] < QUIET_DB)[0]
+    if len(q):
+        runs = np.split(q, np.where(np.diff(q) > 1)[0] + 1)
+        r = max(runs, key=len); return lo + int(r.mean()), len(r) * 10
+    return lo + int(np.argmin(db[lo:hi])), 0
+
+
+def align(model, take, wav):
+    a, sr = sf.read(wav, dtype="float32")
+    if a.ndim > 1: a = a.mean(axis=1)
+    assert sr == SR, sr
+    segs = take["segs"]
+    want, owner = [], []
+    for i, s in enumerate(segs):
+        tk = tokens(s["text"]); want += tk; owner += [i] * len(tk)
+    res, _ = model.transcribe(load16(wav), beam_size=5, word_timestamps=True, language="en", condition_on_previous_text=False)
+    words = [w for r in res for w in r.words]
+    got, gw = [], []
+    for k, w in enumerate(words):
+        for t in tokens(w.word): got.append(t); gw.append(k)
+    sm = difflib.SequenceMatcher(None, want, got, autojunk=False)
+    hit = [0] * len(segs); first, last = {}, {}
+    for i0, j0, n in sm.get_matching_blocks():
+        for d in range(n):
+            si, w = owner[i0 + d], words[gw[j0 + d]]
+            hit[si] += 1; first.setdefault(si, w.start); last[si] = max(last.get(si, 0), w.end)
+    per = [hit[i] / max(1, owner.count(i)) for i in range(len(segs))]
+    ratio = sm.ratio(); extra = len(got) / max(1, len(want))
+    bad = []
+    if ratio < .85: bad.append(f"match {ratio:.2f}")
+    if extra > 1.2: bad.append(f"{extra:.2f}x the words (a repeat?)")
+    for i, p in enumerate(per):
+        if p < .5 and owner.count(i) > 2: bad.append(f"sentence {i} heard {p:.0%}: {segs[i]['text'][:50]}")
+    # energy per 10 ms frame (20 ms window)
+    e = np.sqrt(np.convolve(a ** 2, np.ones(2 * HOP) / (2 * HOP), mode="same"))[::HOP]
+    db = 20 * np.log10(e + 1e-9)
+    dur = len(a) / SR; cuts = []
+    for i in range(len(segs) - 1):
+        # the gap between this sentence's last heard word and the next one's first; guess by word share if unheard
+        share = sum(owner.count(k) for k in range(i + 1)) / max(1, len(want))
+        e_t = last.get(i, share * dur - .2); s_t = first.get(i + 1, share * dur + .2)
+        if s_t < e_t: e_t, s_t = s_t, e_t
+        lo, hi = int((e_t - .08) * 100), int((s_t + .08) * 100)
+        if hi - lo < 30: lo, hi = int((e_t + s_t) / 2 * 100) - 25, int((e_t + s_t) / 2 * 100) + 25
+        f, run = quiet_cut(db, lo, hi)
+        if run < 30: bad.append(f"no pause after sentence {i} ({run} ms quiet)")
+        cuts.append(f * HOP)
+    if any(b <= a_ for a_, b in zip([0] + cuts, cuts)): bad.append("cuts out of order")
+    return a, cuts, {"match": round(ratio, 3), "heard": [round(p, 2) for p in per], "bad": bad}
+
+
+def main():
+    jobs_path, takes_dir, segs_dir = sys.argv[1:4]
+    os.makedirs(segs_dir, exist_ok=True)
+    model, todo, bad = None, json.load(open(jobs_path)), []
+    done = 0
+    for take in todo:
+        wav = os.path.join(takes_dir, take["id"] + ".wav"); meta = os.path.join(segs_dir, take["id"] + ".json")
+        if not os.path.exists(wav): bad.append((take["id"], ["not voiced"])); continue
+        st = os.stat(wav); key = {"text": take["text"], "size": st.st_size, "mtime": int(st.st_mtime)}
+        if os.path.exists(meta):
+            m = json.load(open(meta))
+            if all(m.get(k) == v for k, v in key.items()) and all(os.path.exists(os.path.join(segs_dir, s["id"] + ".wav")) for s in take["segs"]): continue
+        if model is None:
+            from faster_whisper import WhisperModel
+            model = WhisperModel("small.en", device="cpu", compute_type="int8")
+        a, cuts, rep = align(model, take, wav)
+        if rep["bad"]:
+            bad.append((take["id"], rep["bad"]))
+            for ext in (".wav", ".txt"):
+                if os.path.exists(os.path.join(takes_dir, take["id"] + ext)): os.remove(os.path.join(takes_dir, take["id"] + ext))
+            continue
+        b = [0] + cuts + [len(a)]
+        for i, s in enumerate(take["segs"]):
+            sf.write(os.path.join(segs_dir, s["id"] + ".wav"), a[b[i]:b[i + 1]], SR)
+        json.dump(dict(key, cuts=[round(c / SR, 3) for c in cuts], **rep), open(meta, "w"), indent=1)
+        done += 1
+        if done % 10 == 0: print(f"  aligned {done} takes", flush=True)
+    print(f"aligned {done} takes, {len(todo) - done - len(bad)} up to date, {len(bad)} bad", flush=True)
+    for tid, why in bad: print(f"  BAD {tid}: {'; '.join(why)}", flush=True)
+    sys.exit(3 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

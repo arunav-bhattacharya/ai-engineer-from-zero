@@ -77,3 +77,40 @@ def podcast_jobs(lid, chapters):
             for k, s in enumerate(sentences(para)):
                 jobs.append({"id": f"P_{lid}_{ci:02d}_{pi:02d}_{k:02d}", "text": tts_text(s), "cap": s})
     return jobs
+
+
+# Takes: the voice reads a whole passage at once, so it knows where the story goes and no sentence sounds like the last one.
+# A take is one video scene, one tour step or one Listen paragraph. align.py cuts each take back into its sentences,
+# and the assemblers lay those sentences on the timeline with the pauses above, as before.
+TAKE_WORDS = 90   # longer passages are split at a sentence end near the middle
+
+
+def take_of(cid):
+    """The take a sentence job belongs to: V_slug_scene, T_lesson_step or P_lid_chapter_paragraph."""
+    p = cid.split("_")
+    return "_".join(p[:4] if p[0] == "P" else p[:3])
+
+
+def takes(jobs):
+    """Group sentence jobs (from video_jobs, podcast_jobs, tour.jobs_of) into takes: {"id", "text", "segs": [jobs]}."""
+    groups = []
+    for j in jobs:
+        k = take_of(j["id"])
+        if groups and groups[-1][0] == k: groups[-1][1].append(j)
+        else: groups.append((k, [j]))
+    out = []
+    for k, g in groups:
+        parts = _split(g)
+        for n, p in enumerate(parts):
+            out.append({"id": k + (f"_t{n}" if len(parts) > 1 else ""), "text": " ".join(s["text"] for s in p), "segs": p})
+    return out
+
+
+def _split(g):
+    n = [len(s["text"].split()) for s in g]
+    if sum(n) <= TAKE_WORDS or len(g) == 1: return [g]
+    half, acc, best = sum(n) / 2, 0, 1
+    for i in range(1, len(g)):
+        acc += n[i - 1]
+        if abs(acc - half) < abs(sum(n[:best]) - half): best = i
+    return _split(g[:best]) + _split(g[best:])

@@ -49,7 +49,7 @@ Run everything from the repo root with the voice venv: `PY=~/voice-samples/.venv
 4. Test Manim at low quality before the voice run:
    `TIMELINE=$PWD/.work/LID/SLUG.est.timeline.json .tools/mvenv/bin/python -m manim -ql --media_dir .work/LID/mq --disable_caching -v WARNING redo/videos/SLUG.manim.py CLASS` (CLASS is the Scene class in that file)
    (in a worktree, use the main checkout's `.tools/mvenv/bin/python`). Grab one frame per scene with ffmpeg and look at them.
-5. `$PY redo/pipeline/lesson.py LID jobs tts audio stills`. `tts` and `render` take a machine-wide lock, so they wait while another session voices or renders: that is expected. Read the `CHECK` lines (see the skill) and look at the stills.
+5. `$PY redo/pipeline/lesson.py LID jobs tts align audio stills`. The voice reads whole passages (one take per scene, tour step or Listen paragraph); `align` cuts them into sentences with speech-to-text and voices a bad take again by itself. `tts` and `render` take a machine-wide lock, so they wait while another session voices or renders: that is expected. `align` must end with "0 bad". Read the `CHECK` lines (see the skill) and look at the stills.
 6. `$PY redo/pipeline/lesson.py LID render build`. Check with ffprobe that each video and its voice track have the same length (within 0.1 s).
 7. Optional browser check: `python3 redo/pipeline/serve.py redo/sample PORT` with your own port (8770 plus your week number), then open `http://localhost:PORT/LID/`.
 8. Commit the sources and `redo/sample/LID/` (media stays in git). End the message with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
