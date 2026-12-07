@@ -1,0 +1,56 @@
+{
+ "lesson": "w06d8",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w06d8.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "Your bot has five stages: load, chunk, embed, search and answer. You wrote each one by hand."},
+    {"text": "LangChain has a ready part for each stage: loaders, splitters, embeddings, vector stores and chat models."},
+    {"text": "LlamaIndex has its own names: readers, node parsers, embeddings, retrievers and query engines."},
+    {"text": "A framework saves glue code. Quality still comes from chunk size, top k, the prompt and the refusal gate."}
+   ],
+   "rule": ["tip", "Analogy", "A framework is a meal kit. You cooked this meal from scratch, so you can taste the shortcuts."]
+  },
+  {
+   "beats": [
+    {"text": "LangChain 1.4.7 centers on create_agent and middleware.", "say": "LangChain version one point four point seven centers on create agent and middleware."},
+    {"text": "The code lives in several packages: the core, the splitters, and one integration package per provider. Old chains moved to langchain-classic.", "say": "The code lives in several packages: the core, the splitters, and one integration package per provider. Old chains moved to a classic package."},
+    {"text": "LangGraph runs create_agent, and LangSmith records traces. The docs call your design 2-step RAG.", "say": "LangGraph runs create agent, and LangSmith records traces. The docs call your design two-step RAG."}
+   ],
+   "rule": ["insight", "Key idea", "Treat tutorials with many pipes as older. The v1 docs build around create_agent."]
+  },
+  {
+   "beats": [
+    {"text": "In LlamaIndex, a Document is one markdown file. A node parser cuts it into Nodes."},
+    {"text": "A VectorStoreIndex embeds the nodes and stores the vectors. A retriever finds the closest nodes.", "say": "A vector store index embeds the nodes and stores the vectors. A retriever finds the closest nodes."},
+    {"text": "A query engine is a retriever plus a response synthesizer. A global Settings object holds the defaults."}
+   ],
+   "rule": ["warn", "The trap", "The defaults live in Settings. Print them before you trust them."]
+  },
+  {
+   "beats": [
+    {"text": "Your three files: 127 lines. LangChain: 70. LlamaIndex: 71. The frameworks also do less.", "say": "Your three files have one hundred twenty-seven lines. LangChain has seventy, and LlamaIndex has seventy-one. The frameworks also do less."},
+    {"text": "The LlamaIndex query engine keeps only the top 2 nodes unless you set similarity_top_k.", "say": "The LlamaIndex query engine keeps only the top two nodes, unless you set the top k yourself."},
+    {"text": "LlamaIndex also puts the full file path of each node into the prompt and the embedding."},
+    {"text": "Neither framework adds your refusal gate. LangChain returns scores, so you can filter on MIN_SCORE.", "say": "Neither framework adds your refusal gate. LangChain returns scores, so you can filter on the minimum score."}
+   ],
+   "rule": ["next", "Rule", "Before you ship, print one real prompt and the retrieved chunks. Then set the chunking, the top k and the prompt yourself."]
+  },
+  {
+   "beats": [
+    {"text": "langchain-anthropic 1.7.6 requires anthropic below 2.0. Your project asks for 2.3 or newer, so uv finds no solution.", "say": "The LangChain package for Anthropic, version one point seven point six, requires the Anthropic SDK below two. Your project asks for two point three or newer, so uv finds no solution."},
+    {"text": "With no version given, uv quietly picks llama-index-llms-openai 0.1.26, from July 2024.", "say": "With no version given, uv quietly picks an old LlamaIndex package for OpenAI, from July twenty twenty-four."},
+    {"text": "The fix: give each framework its own uv project in envs/. Pin tested versions, and give new libraries a lower bound.", "say": "The fix: give each framework its own uv project. Pin the versions that you tested, and give new libraries a lower bound."}
+   ],
+   "rule": ["warn", "The trap", "A project can hold only one version of each library."]
+  },
+  {
+   "beats": [
+    {"text": "A framework pays off for many sources, a team standard, ready agent features, or a prototype."},
+    {"text": "Plain SDK code wins for a small fixed flow, prompts that someone reviews, and exact control of retries."},
+    {"text": "A middle path works too: use one part, such as a splitter, inside your own code."}
+   ],
+   "rule": ["insight", "Key idea", "Start with the API directly. If you use a framework, understand the code under it."]
+  }
+ ]
+}
