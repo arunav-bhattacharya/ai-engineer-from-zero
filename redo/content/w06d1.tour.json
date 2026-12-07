@@ -1,0 +1,139 @@
+{
+ "lesson": "w06d1",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w06d1.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks your Week 5 bot: what does R03 mean?",
+     "say": "A customer asks your Week five bot: what does R zero three mean?"
+    },
+    {
+     "text": "Your app sends the question to vector search. The chunk about R01 comes back first.",
+     "say": "Your app sends the question to vector search. The chunk about R zero one comes back first."
+    },
+    {
+     "text": "So the bot explains R01: the account did not have enough money.",
+     "say": "So the bot explains R zero one: the account did not have enough money."
+    },
+    {
+     "text": "But R03 means that the bank found no account. The bot explained the wrong code.",
+     "say": "But R zero three means that the bank found no account. The bot explained the wrong code."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Chunks with almost the same meaning sit almost on top of each other."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "An embedding squeezes a whole chunk into one list of numbers. It keeps the gist."
+    },
+    {
+     "text": "The code R03 is one small piece of its chunk. So it barely moves the vector.",
+     "say": "The code R zero three is one small piece of its chunk. So it barely moves the vector."
+    },
+    {
+     "text": "All four return-code chunks mean the same thing: the bank sent the payment back. So they sit in one tight group."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "Two clerks: one reads labels letter by letter, one understands what you mean."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now add a second search. BM25 looks for the exact words of the question.",
+     "say": "Now add a second search. B M twenty-five looks for the exact words of the question."
+    },
+    {
+     "text": "Only one chunk contains r03. So the keyword list has one entry, and it is the right one.",
+     "say": "Only one chunk contains R zero three. So the keyword list has one entry, and it is the right one."
+    },
+    {
+     "text": "Rare words weigh more. The weight of r03 is 3.15. The weight of payment is only 0.69.",
+     "say": "Rare words weigh more. The weight of R zero three is three point one five. The weight of payment is only zero point six nine."
+    },
+    {
+     "text": "BM25 needs no model and no GPU. It only counts words and does arithmetic.",
+     "say": "B M twenty-five needs no model and no G P U. It only counts words and does arithmetic."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The fewer chunks a word is in, the more a match on it is worth."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Another customer writes: my payment bounced."
+    },
+    {
+     "text": "The docs say returned, never bounced. BM25 finds no shared word, so its list is empty.",
+     "say": "The docs say returned, never bounced. B M twenty-five finds no shared word, so its list is empty."
+    },
+    {
+     "text": "Vector search still finds the chunk about failed payments. Each search fails where the other one works."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Exact words and meaning fail in opposite places. Run both searches."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Back to R03. BM25 ranks its chunk first. Vector search ranks it third.",
+     "say": "Back to R zero three. B M twenty-five ranks its chunk first. Vector search ranks it third."
+    },
+    {
+     "text": "The raw scores do not mix. BM25 gives 3.01, and a cosine score stays below 1.",
+     "say": "The raw scores do not mix. B M twenty-five gives three point zero one, and a cosine score stays below one."
+    },
+    {
+     "text": "So reciprocal rank fusion uses positions only. Each list gives a chunk 1 / (60 + rank).",
+     "say": "So reciprocal rank fusion uses positions only. Each list gives a chunk one share: one over sixty plus its rank."
+    },
+    {
+     "text": "R03 is in both lists, so it wins with 0.0323. Now the bot explains the right code.",
+     "say": "R zero three is in both lists, so it collects two shares, and it wins. Now the bot explains the right code."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Merge by rank. Raw scores from two searches do not mix."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "In production, both searches live in Postgres, next to the data."
+    },
+    {
+     "text": "One SQL query runs full-text search, vector search and the fusion.",
+     "say": "One S Q L query runs full-text search, vector search and the fusion."
+    },
+    {
+     "text": "One trap: ts_rank in Postgres uses no IDF, so it is not BM25. For true BM25, use an extension.",
+     "say": "One trap: the ranking of Postgres full-text search gives rare words no extra weight, so it is not B M twenty-five. For true B M twenty-five, use an extension."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Postgres full-text search is not BM25. Rare words get no extra weight."
+   ]
+  }
+ ]
+}

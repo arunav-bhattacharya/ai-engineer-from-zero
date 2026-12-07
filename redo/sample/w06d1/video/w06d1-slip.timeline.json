@@ -1,0 +1,286 @@
+{
+ "slug": "w06d1-slip",
+ "title": "Why vector search misses R03",
+ "duration": 221.235,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 23.495,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 4.17,
+     "text": "A customer asks your Week five bot a short question."
+    },
+    {
+     "start": 5.12,
+     "end": 6.832,
+     "text": "What does R zero three mean?"
+    },
+    {
+     "start": 8.232,
+     "end": 12.881,
+     "text": "The bot explains R zero one instead. Not enough money in the account."
+    },
+    {
+     "start": 14.031,
+     "end": 17.403,
+     "text": "But R zero three means that the bank found no account at all."
+    },
+    {
+     "start": 18.553,
+     "end": 22.295,
+     "text": "So how can a search that understands meaning get this wrong? ..."
+    }
+   ]
+  },
+  {
+   "id": "gist",
+   "beat": "FAMILIAR + PAIN",
+   "start": 23.495,
+   "end": 51.31,
+   "lines": [
+    {
+     "start": 24.295,
+     "end": 25.889,
+     "text": "Start with what you already know."
+    },
+    {
+     "start": 26.839,
+     "end": 31.111,
+     "text": "An embedding takes a whole chunk of text, and squeezes it into one list of numbers."
+    },
+    {
+     "start": 32.061,
+     "end": 33.877,
+     "text": "Think of it as the gist of the chunk."
+    },
+    {
+     "start": 34.827,
+     "end": 39.334,
+     "text": "In the chunk about R zero three, most words are about a bank that found no account."
+    },
+    {
+     "start": 40.284,
+     "end": 44.46,
+     "text": "The code itself is one small piece. So it barely moves the vector."
+    },
+    {
+     "start": 45.41,
+     "end": 50.11,
+     "text": "Change R zero three to R zero one, and the gist stays almost the same."
+    }
+   ]
+  },
+  {
+   "id": "map",
+   "beat": "PREDICT + SHOW",
+   "start": 51.31,
+   "end": 97.104,
+   "lines": [
+    {
+     "start": 52.11,
+     "end": 56.488,
+     "text": "Now picture every chunk as a point on a map, placed by its meaning."
+    },
+    {
+     "start": 57.438,
+     "end": 63.625,
+     "text": "Late fees land here. AutoPay sits over there. Refunds sit down here."
+    },
+    {
+     "start": 64.775,
+     "end": 71.28,
+     "text": "Then the return codes. R zero one, R zero two, R zero three and R zero four."
+    },
+    {
+     "start": 72.23,
+     "end": 75.783,
+     "text": "They all mean the same thing. Your bank sent the payment back."
+    },
+    {
+     "start": 76.733,
+     "end": 80.983,
+     "text": "Pause, and make a guess. Where does the question land? ..."
+    },
+    {
+     "start": 84.183,
+     "end": 89.038,
+     "text": "Right in the middle of the group. The closest point is close to a coin toss."
+    },
+    {
+     "start": 90.188,
+     "end": 95.904,
+     "text": "So vector search ranks R zero one first. It is a little nearer, only by chance."
+    }
+   ]
+  },
+  {
+   "id": "clerks",
+   "beat": "ANALOGY + MAP",
+   "start": 97.104,
+   "end": 120.08,
+   "lines": [
+    {
+     "start": 97.904,
+     "end": 100.124,
+     "text": "Think of two clerks in a filing room."
+    },
+    {
+     "start": 101.074,
+     "end": 105.843,
+     "text": "The first clerk reads labels letter by letter, and never misses an exact code."
+    },
+    {
+     "start": 106.993,
+     "end": 110.195,
+     "text": "But that clerk has no idea that money back means refund."
+    },
+    {
+     "start": 111.145,
+     "end": 114.955,
+     "text": "The second clerk understands what you mean, and is fuzzy on codes."
+    },
+    {
+     "start": 116.105,
+     "end": 118.88,
+     "text": "So far, your bot has only the second clerk."
+    }
+   ]
+  },
+  {
+   "id": "word",
+   "beat": "NAME",
+   "start": 120.08,
+   "end": 148.626,
+   "lines": [
+    {
+     "start": 120.88,
+     "end": 125.904,
+     "text": "Now give the bot the first clerk. Try a plain word match."
+    },
+    {
+     "start": 126.854,
+     "end": 130.762,
+     "text": "Look for the exact word R zero three in each chunk."
+    },
+    {
+     "start": 131.712,
+     "end": 133.671,
+     "text": "Only one chunk contains it."
+    },
+    {
+     "start": 134.621,
+     "end": 139.542,
+     "text": "A word match finds R zero three, and never confuses it with R zero one."
+    },
+    {
+     "start": 140.492,
+     "end": 147.426,
+     "text": "This is keyword search. Its classic formula is called B M twenty-five, and it gives rare words more weight."
+    }
+   ]
+  },
+  {
+   "id": "where",
+   "beat": "GUARDRAIL",
+   "start": 148.626,
+   "end": 173.434,
+   "lines": [
+    {
+     "start": 149.426,
+     "end": 153.274,
+     "text": "In a bill-payment help center, the blur hurts in many places."
+    },
+    {
+     "start": 154.224,
+     "end": 157.404,
+     "text": "Bank return codes, whose chunks mean almost the same thing."
+    },
+    {
+     "start": 158.354,
+     "end": 162.085,
+     "text": "Card decline codes, like zero five, do not honor."
+    },
+    {
+     "start": 163.035,
+     "end": 166.027,
+     "text": "Plan names, fee names and rule ids."
+    },
+    {
+     "start": 166.977,
+     "end": 172.234,
+     "text": "And numbers, like twenty-five dollars, or eight in the evening. They carry little meaning on their own."
+    }
+   ]
+  },
+  {
+   "id": "bounced",
+   "beat": "BREAK",
+   "start": 173.434,
+   "end": 196.686,
+   "lines": [
+    {
+     "start": 174.234,
+     "end": 176.547,
+     "text": "So do you drop vector search now? ..."
+    },
+    {
+     "start": 177.947,
+     "end": 182.523,
+     "text": "Not so fast. A customer writes: my payment bounced."
+    },
+    {
+     "start": 183.473,
+     "end": 187.285,
+     "text": "Your docs never say bounced. They say returned."
+    },
+    {
+     "start": 188.235,
+     "end": 191.564,
+     "text": "The word match finds no shared word, so it finds nothing."
+    },
+    {
+     "start": 192.514,
+     "end": 195.486,
+     "text": "Vector search still finds the chunk about failed payments."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 196.686,
+   "end": 221.235,
+   "lines": [
+    {
+     "start": 197.486,
+     "end": 202.952,
+     "text": "So, back to our question. How can a search that understands meaning get a code wrong?"
+    },
+    {
+     "start": 204.352,
+     "end": 208.389,
+     "text": "Because it keeps the gist, and one short code barely changes the gist."
+    },
+    {
+     "start": 209.339,
+     "end": 212.987,
+     "text": "A word match keeps the exact words, and it misses the meaning."
+    },
+    {
+     "start": 213.937,
+     "end": 216.184,
+     "text": "Each search fails where the other one works."
+    },
+    {
+     "start": 217.134,
+     "end": 220.035,
+     "text": "Next, we run both, and we merge the two lists."
+    }
+   ]
+  }
+ ]
+}

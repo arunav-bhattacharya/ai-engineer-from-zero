@@ -1,0 +1,136 @@
+/* w06d1 · Hybrid search: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   Your app is the hub: Customer -(-V, 8 cells)-> App, App -(U, 8)-> LLM.
+   The search runs up the -U line: App -(-U, 7)-> RRF -(-U, 8)-> Vector search, and RRF -(-V, 8)-> BM25.
+   RRF appears in step 5; before it, App -> Vector search is one straight link through its node, and
+   App -> BM25 bends at that node.
+   Each step is a run of beats (content/w06d1.tour.json): scene(step, beat) draws the moment a beat is spoken. */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  var O = {
+    app: G.app(84, 0), cust: G.person(196, -56), llm: G.model(196, 56),
+    rrf: G.podium(-14, -49), vdb: G.vdb(-126, -105), lens: G.lens(-126, 7)
+  };
+  // free cells for notes and bubbles (checked against every object's outline)
+  var CUST_SAY = { x: 316, y: -160 }, BOT_SAY = { x: 316, y: -112 }, ASIDE = { x: 324, y: -50 }, VEC = { x: -126, y: -160 }, KW = { x: -126, y: 90 },
+    TOP = { x: 40, y: -125 }, LEFT_U = { x: -310, y: -80 }, LEFT_D = { x: -310, y: 30 }, FUSED = { x: 40, y: 132 };
+  var NAMES = { app: 'Your app', cust: 'Customer', llm: 'LLM', rrf: 'RRF fusion', vdb: 'Vector search', lens: 'BM25 keyword search' };
+  var PG = { rrf: 'RRF in SQL', vdb: 'pgvector', lens: 'Full-text search' };
+  var STEPS = [
+    { t: 'Vector search blurs R03 with R01', short: 'The gist', sec: 0 },
+    { t: 'One short code barely moves a vector', short: 'BM25', sec: 0 },
+    { t: 'BM25 finds the exact word', short: 'Blind spots', sec: 1 },
+    { t: 'Each search fails where the other works', short: 'RRF', sec: 2 },
+    { t: 'RRF merges the lists by rank', short: 'Postgres', sec: 3 },
+    { t: 'One SQL query runs the whole thing', short: '', sec: 4 }
+  ];
+  var NB = [4, 3, 4, 3, 4, 3];  // beats per step, as in the tour script
+  // links that carry traffic in each beat
+  var HOT = [[['ca'], ['av'], ['al', 'ca'], []], [['av'], [], []], [['al2'], ['al2'], [], []], [['ca'], ['al2'], ['av']],
+    [['al2', 'av'], [], ['rv', 'rl'], ['ar', 'al', 'ca']], [[], ['ar', 'rv', 'rl'], []]];
+  var HI = [[['cust'], ['vdb'], ['llm'], ['cust']], [['vdb'], ['vdb'], ['vdb']], [['lens'], ['lens'], ['lens'], ['lens']], [['cust'], ['lens'], ['vdb']],
+    [['lens', 'vdb'], ['lens', 'vdb'], ['rrf'], ['rrf', 'llm']], [['app'], ['rrf'], ['lens']]];
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
+    var hasKw = s >= 2, fuse = s >= 4, pg = s === 5;
+    var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
+    var L = {
+      ca: D.Connect(O.cust, O.app, { id: 'ca', heads: 'both', variant: v('ca') }),
+      al: D.Connect(O.app, O.llm, { id: 'al', heads: 'both', variant: v('al') })
+    };
+    if (fuse) {
+      L.ar = D.Connect(O.app, O.rrf, { id: 'ar', heads: 'both', variant: v('ar') });
+      L.rv = D.Connect(O.rrf, O.vdb, { id: 'rv', heads: 'both', variant: v('rv') });
+      L.rl = D.Connect(O.rrf, O.lens, { id: 'rl', heads: 'both', variant: v('rl') });
+    } else {
+      L.av = D.Connect(O.app, O.vdb, { id: 'av', heads: 'both', variant: v('av') });
+      L.al2 = D.Connect(O.app, O.lens, { id: 'al2', heads: 'both', variant: hasKw ? v('al2') : 'off' });
+    }
+    var links = Object.keys(L).filter(function (k) { return !(k === 'al2' && !hasKw); }).map(function (k) { return L[k].svg; }).join('');
+    var wrong = s === 0 && b >= 2;
+    var cluster = (s === 0 && b >= 1) || s === 1 || (s === 4 && b === 0);
+    var ents =
+      D.VectorDB({ x: O.vdb.x, y: O.vdb.y, highlight: hi.vdb, hit: cluster ? ['#f3b47f'] : (s === 3 && b === 2 ? ['#9fd28f'] : null) }) +
+      (hasKw ? D.Lens({ x: O.lens.x, y: O.lens.y, highlight: hi.lens, enter: s === 2 && b === 0 }) : '') +
+      (fuse ? D.Podium({ x: O.rrf.x, y: O.rrf.y, highlight: hi.rrf, enter: s === 4 && b === 0 }) : '') +
+      D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
+      D.Model({ x: O.llm.x, y: O.llm.y, mat: wrong ? 'orange' : 'blue', highlight: hi.llm, glow: hi.llm }) +
+      D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', face: 'left', highlight: hi.cust });
+    var over = Object.keys(NAMES).map(function (k) {
+      if ((k === 'lens' && !hasKw) || (k === 'rrf' && !fuse)) return '';
+      var o = O[k], tone = hi[k] ? 'mint' : 'plain';
+      return P({ x: o.x, y: G.under(o), text: pg && PG[k] ? PG[k] : NAMES[k], tone: tone });
+    }).join('');
+    var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 190, enter: now(k) }); };
+    var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
+    var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
+    if (s === 0) {
+      over += say(CUST_SAY, 'What does R03 mean?', 'ask', 0);
+      if (at(1)) over += note(VEC, 'vector: 1 R01 · 2 R02 · 3 R03', 'violet', 1);
+      if (at(2)) over += say(BOT_SAY, 'R01: your account did not have enough money.', 'bad', 2);
+      if (at(3)) over += note(ASIDE, 'R03 means: no account found', 'danger', 3);
+      if (now(0)) go('ca', 'q', 'req');
+      if (now(1)) { go('av', 'q', 'req', { duration: 1200 }); go('av', 'r', 'msg', { duration: 1200, back: true, delay: 1200 }); }
+      if (now(2)) { go('al', 'p', 'msg', { duration: 1000 }); go('al', 'a', 'back', { duration: 1000, back: true, delay: 1000 }); go('ca', 'a2', 'back', { duration: 1000, back: true, delay: 2000 }); }
+    }
+    if (s === 1) {
+      over += note(LEFT_U, 'embedding = the gist of the chunk', 'sand', 0);
+      if (at(1)) over += note(VEC, 'R03: one small piece of its chunk', 'violet', 1);
+      if (at(2)) over += note(TOP, 'R01 · R02 · R03 · R04: one tight group', 'danger', 2);
+    }
+    if (s === 2) {
+      over += say(CUST_SAY, 'What does R03 mean?', 'ask', -1);
+      if (at(1)) over += note(KW, 'keyword: 1 R03', 'mint', 1);
+      if (at(2)) over += note(LEFT_D, 'weight: r03 3.15 · payment 0.69', 'sand', 2);
+      if (at(3)) over += note(FUSED, 'no model · no GPU · counts and arithmetic', 'ink', 3);
+      if (now(0)) go('al2', 'q', 'req');
+      if (now(1)) go('al2', 'r', 'msg', { back: true });
+    }
+    if (s === 3) {
+      over += say(CUST_SAY, 'My payment bounced.', 'ask', 0);
+      if (at(1)) over += note(KW, 'keyword: no shared word', 'danger', 1);
+      if (at(2)) over += note(VEC, 'vector: 1 failed-payments.md', 'mint', 2);
+      if (now(0)) go('ca', 'q', 'req');
+      if (now(1)) { go('al2', 'q', 'req', { duration: 1200 }); go('al2', 'x', 'empty', { duration: 1200, back: true, delay: 1200 }); }
+      if (now(2)) { go('av', 'q2', 'req', { duration: 1200 }); go('av', 'r', 'msg', { duration: 1200, back: true, delay: 1200 }); }
+    }
+    if (s === 4) {
+      over += say(CUST_SAY, 'What does R03 mean?', 'ask', -1);
+      over += note(KW, 'keyword: 1 R03', 'mint', 0);
+      over += note(VEC, 'vector: 1 R01 · 2 R02 · 3 R03', 'violet', 0);
+      if (at(1)) over += note(LEFT_D, 'raw: BM25 3.01 · cosine below 1', 'danger', 1);
+      if (at(2)) over += note(TOP, 'each list: 1 / (60 + rank)', 'ink', 2);
+      if (at(3)) over += note(FUSED, 'fused: R03 0.0323 · R01 0.0164', 'mint', 3);
+      if (at(3)) over += say(BOT_SAY, 'R03: the bank found no account. Check the numbers.', 'good', 3);
+      if (now(2)) { go('rv', 'r', 'msg', { duration: 1100, back: true }); go('rl', 'r2', 'msg', { duration: 1100, back: true }); }
+      if (now(3)) { go('ar', 'f', 'msg', { duration: 1000, back: true }); go('al', 'p', 'msg', { duration: 1000, delay: 1000 }); go('ca', 'a', 'back', { duration: 1000, back: true, delay: 2000 }); }
+    }
+    if (s === 5) {
+      over += note(TOP, 'Postgres: one SQL query', 'sand', 0);
+      if (at(1)) over += note(FUSED, 'tsvector + pgvector + RRF', 'violet', 1);
+      if (at(2)) over += note(KW, 'ts_rank: no IDF, so not BM25', 'danger', 2);
+      if (at(2)) over += note(LEFT_D, 'true BM25: pg_textsearch', 'mint', 2);
+      if (now(1)) { go('ar', 'q', 'req', { duration: 1000 }); go('rv', 'q2', 'req', { duration: 1000, delay: 1000 }); go('rl', 'q3', 'req', { duration: 1000, delay: 1000 }); }
+    }
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims,
+      label: 'A hybrid search on an isometric floor. A customer asks your app. Your app sends the question to vector search and to BM25 keyword search. From step 5, RRF merges the two ranked lists, and the top chunks go to the LLM.' };
+  }
+  // Readouts: questions a newcomer would ask, answered in plain words.
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var runs = s < 2 ? ['Vector search only', 'warn'] : s < 4 ? ['Vector search and BM25', 'good'] : s === 4 ? ['Both, fused by rank', 'good'] : ['Both, inside Postgres', 'good'];
+    var lands = s === 0 ? (b < 1 ? ['Not searched yet', 'warn'] : ['3rd, after R01 and R02', 'bad']) : s === 1 ? ['In a tight group of 4', 'bad']
+      : s === 2 ? (b < 1 ? ['Keyword list: searching', 'warn'] : ['1st in the keyword list', 'good']) : s === 3 ? (b < 2 ? ['Keyword list: empty', 'bad'] : ['Found by meaning', 'good'])
+      : s === 4 ? (b < 3 ? ['1st and 3rd: two lists', 'warn'] : ['1st after fusion', 'good']) : ['1st after fusion', 'good'];
+    var said = s === 0 ? (b < 2 ? ['Nothing yet', 'warn'] : ['Explains R01 (wrong code)', 'bad']) : s === 4 && b >= 3 ? ['R03: no account found', 'good'] : s === 5 ? ['R03: no account found', 'good'] : ['Nothing yet', 'warn'];
+    return [['Which search runs?', runs[0], runs[1]], ['Where is the right chunk?', lands[0], lands[1]], ['What does the bot say?', said[0], said[1]]];
+  }
+  window.LESSON_STAGE = {
+    id: 'w06d1', title: 'Hybrid search', level: 'Intermediate',
+    legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['ranked list', '#efb041', 1], ['empty list', '#fbf6ef']],
+    viewBox: [-440, -190, 880, 365],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
+  };
+})();

@@ -1,0 +1,98 @@
+{
+ "slug": "w06d1-slip",
+ "title": "Why vector search misses R03",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A customer asks your Week five bot a short question.",
+    "What does R zero three mean?",
+    "The bot explains R zero one instead. Not enough money in the account.",
+    "But R zero three means that the bank found no account at all.",
+    "So how can a search that understands meaning get this wrong? ..."
+   ]
+  },
+  {
+   "id": "gist",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with what you already know.",
+    "An embedding takes a whole chunk of text, and squeezes it into one list of numbers.",
+    "Think of it as the gist of the chunk.",
+    "In the chunk about R zero three, most words are about a bank that found no account.",
+    "The code itself is one small piece. So it barely moves the vector.",
+    "Change R zero three to R zero one, and the gist stays almost the same."
+   ]
+  },
+  {
+   "id": "map",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now picture every chunk as a point on a map, placed by its meaning.",
+    "Late fees land here. AutoPay sits over there. Refunds sit down here.",
+    "Then the return codes. R zero one, R zero two, R zero three and R zero four.",
+    "They all mean the same thing. Your bank sent the payment back.",
+    "Pause, and make a guess. Where does the question land? ...",
+    "Right in the middle of the group. The closest point is close to a coin toss.",
+    "So vector search ranks R zero one first. It is a little nearer, only by chance."
+   ]
+  },
+  {
+   "id": "clerks",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of two clerks in a filing room.",
+    "The first clerk reads labels letter by letter, and never misses an exact code.",
+    "But that clerk has no idea that money back means refund.",
+    "The second clerk understands what you mean, and is fuzzy on codes.",
+    "So far, your bot has only the second clerk."
+   ]
+  },
+  {
+   "id": "word",
+   "beat": "NAME",
+   "lines": [
+    "Now give the bot the first clerk. Try a plain word match.",
+    "Look for the exact word R zero three in each chunk.",
+    "Only one chunk contains it.",
+    "A word match finds R zero three, and never confuses it with R zero one.",
+    "This is keyword search. Its classic formula is called B M twenty-five, and it gives rare words more weight."
+   ]
+  },
+  {
+   "id": "where",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "In a bill-payment help center, the blur hurts in many places.",
+    "Bank return codes, whose chunks mean almost the same thing.",
+    "Card decline codes, like zero five, do not honor.",
+    "Plan names, fee names and rule ids.",
+    "And numbers, like twenty-five dollars, or eight in the evening. They carry little meaning on their own."
+   ]
+  },
+  {
+   "id": "bounced",
+   "beat": "BREAK",
+   "lines": [
+    "So do you drop vector search now? ...",
+    "Not so fast. A customer writes: my payment bounced.",
+    "Your docs never say bounced. They say returned.",
+    "The word match finds no shared word, so it finds nothing.",
+    "Vector search still finds the chunk about failed payments."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. How can a search that understands meaning get a code wrong?",
+    "Because it keeps the gist, and one short code barely changes the gist.",
+    "A word match keeps the exact words, and it misses the meaning.",
+    "Each search fails where the other one works.",
+    "Next, we run both, and we merge the two lists."
+   ]
+  }
+ ]
+}

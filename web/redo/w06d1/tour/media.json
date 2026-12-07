@@ -1,0 +1,142 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 24.382,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.242,
+     "text": "A customer asks your Week 5 bot: what does R03 mean?"
+    },
+    {
+     "t": 5.492,
+     "d": 5.799,
+     "text": "Your app sends the question to vector search. The chunk about R01 comes back first."
+    },
+    {
+     "t": 12.041,
+     "d": 4.323,
+     "text": "So the bot explains R01: the account did not have enough money."
+    },
+    {
+     "t": 17.113,
+     "d": 5.968,
+     "text": "But R03 means that the bank found no account. The bot explained the wrong code."
+    }
+   ]
+  },
+  {
+   "dur": 21.305,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.476,
+     "text": "An embedding squeezes a whole chunk into one list of numbers. It keeps the gist."
+    },
+    {
+     "t": 6.726,
+     "d": 6.211,
+     "text": "The code R03 is one small piece of its chunk. So it barely moves the vector."
+    },
+    {
+     "t": 13.687,
+     "d": 6.318,
+     "text": "All four return-code chunks mean the same thing: the bank sent the payment back. So they sit in one tight group."
+    }
+   ]
+  },
+  {
+   "dur": 32.15,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.675,
+     "text": "Now add a second search. BM25 looks for the exact words of the question."
+    },
+    {
+     "t": 6.925,
+     "d": 6.756,
+     "text": "Only one chunk contains r03. So the keyword list has one entry, and it is the right one."
+    },
+    {
+     "t": 14.431,
+     "d": 9.288,
+     "text": "Rare words weigh more. The weight of r03 is 3.15. The weight of payment is only 0.69."
+    },
+    {
+     "t": 24.469,
+     "d": 6.381,
+     "text": "BM25 needs no model and no GPU. It only counts words and does arithmetic."
+    }
+   ]
+  },
+  {
+   "dur": 17.798,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 2.843,
+     "text": "Another customer writes: my payment bounced."
+    },
+    {
+     "t": 4.093,
+     "d": 5.911,
+     "text": "The docs say returned, never bounced. BM25 finds no shared word, so its list is empty."
+    },
+    {
+     "t": 10.754,
+     "d": 5.745,
+     "text": "Vector search still finds the chunk about failed payments. Each search fails where the other one works."
+    }
+   ]
+  },
+  {
+   "dur": 32.882,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.832,
+     "text": "Back to R03. BM25 ranks its chunk first. Vector search ranks it third."
+    },
+    {
+     "t": 8.082,
+     "d": 7.283,
+     "text": "The raw scores do not mix. BM25 gives 3.01, and a cosine score stays below 1."
+    },
+    {
+     "t": 16.115,
+     "d": 7.71,
+     "text": "So reciprocal rank fusion uses positions only. Each list gives a chunk 1 / (60 + rank)."
+    },
+    {
+     "t": 24.575,
+     "d": 7.007,
+     "text": "R03 is in both lists, so it wins with 0.0323. Now the bot explains the right code."
+    }
+   ]
+  },
+  {
+   "dur": 21.174,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.946,
+     "text": "In production, both searches live in Postgres, next to the data."
+    },
+    {
+     "t": 5.196,
+     "d": 4.672,
+     "text": "One SQL query runs full-text search, vector search and the fusion."
+    },
+    {
+     "t": 10.618,
+     "d": 9.256,
+     "text": "One trap: ts_rank in Postgres uses no IDF, so it is not BM25. For true BM25, use an extension."
+    }
+   ]
+  }
+ ]
+}
