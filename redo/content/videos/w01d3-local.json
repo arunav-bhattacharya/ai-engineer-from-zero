@@ -1,0 +1,97 @@
+{
+ "slug": "w01d3-local",
+ "title": "A model on your laptop",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Here is a question.",
+    "You want to try a model a thousand times today, and make a thousand mistakes.",
+    "On a paid A P I, each call costs money, and each call needs a key.",
+    "So can the model run on your own laptop instead? ..."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with something that you already know.",
+    "In development, you do not use the production database. You run Postgres in a container on your laptop.",
+    "Now picture the same habit with a model. Without a local model, every small test is a paid call over the network.",
+    "Here is the wish. A real model on your Mac, with no bill and no key."
+   ]
+  },
+  {
+   "id": "rewrite",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Perhaps you think: a local model needs a new client library, and new code.",
+    "Now watch what happens.",
+    "The local server speaks the same A P I format as Open A I.",
+    "So the same openai package works. You change only the address, and the model name.",
+    "Well. That is much less work than we feared."
+   ]
+  },
+  {
+   "id": "postgres",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of Postgres again, in a local container.",
+    "Your code uses one driver, and one connection string.",
+    "In production, the same code points at a managed service.",
+    "Now map it, part by part.",
+    "The local container is Ollama.",
+    "The connection string is the base U R L.",
+    "The managed service is a hosted A P I, such as Claude.",
+    "And the driver is the openai client."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now send the first call of the day.",
+    "Pause, and make a guess. Is the first call fast or slow?",
+    "Slow. Ollama must load the model into memory first.",
+    "Now send a second call. It is much faster, because the model is already loaded.",
+    "Ollama keeps the model in memory for five minutes after the last call."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "These parts have names.",
+    "Ollama is a free app that runs open-weight models. Anyone can download their weights.",
+    "The default model of the course is qwen three point five, four b. About four billion weights.",
+    "On a thirty-two gigabyte Mac, two bigger models also run well, and answer better.",
+    "Ollama serves them all at local host, port one one four three four."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does the picture break?",
+    "A local Postgres behaves like the managed one. A small local model does not match a big hosted model.",
+    "It gives weaker answers. For this week, that is fine. You learn the shape of a request and a response.",
+    "And before the first call, check four things.",
+    "The version. The model names. The model list from the server. And the share of the model on the G P U.",
+    "Connection refused means that the app is not running. Model not found means that the name does not match exactly."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. Can the model run on your laptop?",
+    "Yes. Ollama runs it, and serves the same A P I format.",
+    "Only the base U R L says where the model lives.",
+    "Your laptop today. A hosted A P I in week three.",
+    "Next, we send the first real call from Python, and read every part of the reply."
+   ]
+  }
+ ]
+}

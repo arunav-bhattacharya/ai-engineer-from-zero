@@ -1,0 +1,406 @@
+{
+ "id": "w01d3",
+ "title": "Calling a model from code",
+ "minutes": 35,
+ "goal": "By the end, you can check Ollama, call it from Python, turn thinking off, and find the silent cut of the 4k context.",
+ "guess": {
+  "q": "You run a local model with Ollama on your 32 GB Mac, and you paste a 30-page document into one prompt. What happens on the default settings?",
+  "options": [
+   "Ollama shows an error that the text is too long",
+   "Ollama splits the text into several calls",
+   "The model reads all 30 pages",
+   "Only about 4,000 tokens fit, and Ollama drops the rest with no error"
+  ],
+  "answer": 3,
+  "why": "Below 24 GiB of GPU memory, the default context of Ollama is 4k tokens, and macOS gives the GPU only part of your 32 GB. Ollama cuts longer text in silence, so you raise the limit yourself."
+ },
+ "terms": [
+  {
+   "term": "Ollama",
+   "plain": "A free tool that downloads open models and runs them on your own machine."
+  },
+  {
+   "term": "Open-weight model",
+   "plain": "A model whose weights anyone can download and run, such as Qwen or Gemma."
+  },
+  {
+   "term": "OpenAI-compatible API",
+   "plain": "A server that accepts the same requests as the API of OpenAI, so the client library of OpenAI works with it."
+  },
+  {
+   "term": "Context length",
+   "plain": "The most tokens that a model reads in one call. The Ollama setting for it is `num_ctx`."
+  },
+  {
+   "term": "Stateless",
+   "plain": "Each call stands alone. The server keeps nothing from earlier calls."
+  },
+  {
+   "term": "Usage",
+   "plain": "The token counts in a response: input (prompt) tokens and output (completion) tokens."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A model on your own Mac",
+   "body": "Picture your first afternoon with a model on your own Mac. You paste a 30-page fee schedule into one prompt, and you ask about a rule on page 1. The model answers at once, with confidence. The answer is wrong, and nothing on the screen warned you.\n\nThis trap catches careful engineers, because the call looks like any other API call. It returns 200, and the JSON is valid. In w01d2, we saw that the model reads only its context window. Today we meet that window in our own code, and we find out how small it is by default.\n\nIn this lesson, we call a local model from Python, read every part of the reply, and find the silent cut before it finds us.\n\nFirst, why local? A local model costs nothing per call and needs no API key. You can make a thousand mistakes today, and the bill stays at zero.\n\n- Ollama is a free app, installed in w00s, that runs open-weight models. Those are models whose weights (the learned numbers) anyone can download.\n- Ollama runs them on the GPU of your Mac. The GPU is the graphics chip, which can do thousands of the small sums of the model at once.\n- It serves [an API in the format of OpenAI](https://docs.ollama.com/api/openai-compatibility) at `http://localhost:11434/v1`.\n- So the official `openai` Python package can talk to it. You change only the address and the model name.\n- The default model of the course is `qwen3.5:4b`, a small model from the Qwen family. The `4b` means about 4 billion weights. More weights usually give better answers, and they need more memory and give slower replies.\n- On your 32 GB Mac, `qwen3.5:9b` and `gemma4:e4b` also run well and answer better.\n- Paid APIs (Claude and OpenAI) start in Week 3. The shape of the code stays the same.\n\nPerhaps you think, \"A small local model is a toy. Why learn on it?\" Small local models are weaker than the big hosted ones, and that is fine this week. You learn the shape of a request and a response, and that shape is the same everywhere. Under the client, each call is one HTTP POST with a JSON body, such as `{\"model\": \"qwen3.5:4b\", \"messages\": [{\"role\": \"user\", \"content\": \"What is a late fee?\"}]}`. The try box below sends one by hand.\n\nThe request has a simple shape. Before we send one from Python, we make sure that the server answers.",
+   "refs": [
+    {
+     "title": "OpenAI compatibility (Ollama docs)",
+     "url": "https://docs.ollama.com/api/openai-compatibility",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Send one request by hand",
+    "minutes": 3,
+    "steps": [
+     "Check that the Ollama icon is in the menu bar. If it is not there, open Ollama from Applications.",
+     "Paste the command below into Terminal, and press Return."
+    ],
+    "code": {
+     "lang": "bash",
+     "title": "one request with curl",
+     "src": "curl -s http://localhost:11434/v1/chat/completions \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\": \"qwen3.5:4b\", \"reasoning_effort\": \"none\",\n       \"messages\": [{\"role\": \"user\", \"content\": \"Say hello in three words.\"}]}'\n",
+     "run": ""
+    },
+    "expect": "One line of JSON. The reply text sits under `choices`, in `message.content`. The token counts sit under `usage`."
+   }
+  },
+  {
+   "h": "Four checks before the first call",
+   "body": "The setup lesson, w00s, installed the Ollama app and pulled (downloaded) two models. `qwen3.5:4b` writes text. `nomic-embed-text` turns text into numbers for search, which w01d4 uses. Before you write code, check four things. The commands are in the Terminal block in The code.\n\n1. `ollama --version` prints a version, 0.40 or newer.\n2. `ollama ls` lists both models. The model name in your code must match this list exactly.\n3. `curl -s http://localhost:11434/v1/models` lists them too. \"Connection refused\" means that the app is not running.\n4. Right after a call, `ollama ps` shows the loaded model. The PROCESSOR column must say `100% GPU`.\n\nRun each lesson file from the repo root with `uv run python w01/<file>.py`. The uv tool from setup runs the file with the private library folder of the project, `.venv`. That folder already has the `openai` package.\n\nThese facts save time:\n\n- The first call after a pause is slow, because the model loads into memory first.\n- Ollama keeps a model loaded for 5 minutes after the last call. Then it frees the memory.\n- If replies crawl, read PROCESSOR. A CPU share means that the model did not fit on the GPU. Close heavy apps, or pick a smaller model.\n\nFour checks take a minute, and they save an hour of confused debugging. (A script that talks to a closed app is very patient, and very quiet about it.) Now the server is ready. Next, we write the first call.",
+   "refs": [
+    {
+     "title": "FAQ (Ollama docs)",
+     "url": "https://docs.ollama.com/faq",
+     "kind": "docs"
+    },
+    {
+     "title": "Quickstart (Ollama docs)",
+     "url": "https://docs.ollama.com/quickstart",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run the readiness check",
+    "minutes": 3,
+    "steps": [
+     "Run `cd ~/code/ai-from-zero-labs`. Then run the first block of lines in the Terminal code of this lesson.",
+     "Run `make doctor`, and read the Ollama lines."
+    ],
+    "expect": "A version number, then both models in `ollama ls` and in the JSON list. The doctor shows `ok` on the Ollama server, both models and the test chat."
+   }
+  },
+  {
+   "h": "Your first call, line by line",
+   "body": "The script `w01/first_call.py` sends one request and prints the reply. Under the reply, it prints the token counts and the time. You watch those numbers in every lesson from now on.\n\nRead the script from the top. Each line has one job:\n\n- `base_url` points the client at Ollama, and not at the servers of OpenAI.\n- `api_key=\"ollama\"` is a dummy. The client needs a value, and Ollama ignores it.\n- `messages` is a list of turns. The `system` message sets standing rules, and the `user` message holds the question.\n- The reply text is in `resp.choices[0].message.content`. It is a list, because a request can ask for several different replies. You get one by default.\n- `resp.usage` holds the token counts: `prompt_tokens` (input) and `completion_tokens` (output).\n\nOne setting surprises people. [Qwen 3.5 models think by default](https://huggingface.co/Qwen/Qwen3.5-4B): they write working notes first, then the answer. Ollama returns those notes in a separate `reasoning` field, and they count as output tokens. So a two-sentence answer can take many seconds. The line `reasoning_effort=\"none\"` asks for a direct answer, as [the Ollama docs](https://docs.ollama.com/api/openai-compatibility) describe. Week 4 covers when thinking is worth its cost.\n\nRun the script twice, and compare the times. The second call is faster, because the model is already in memory.\n\nOne call works. A real chat needs a second call, and that second call holds a surprise.",
+   "refs": [
+    {
+     "title": "Qwen3.5-4B model card (Hugging Face)",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-4B",
+     "kind": "docs"
+    },
+    {
+     "title": "Thinking (Ollama docs)",
+     "url": "https://docs.ollama.com/capabilities/thinking",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Turn thinking on and off",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w01/first_call.py` twice. Compare the two times.",
+     "In `w01/first_call.py`, put a `#` in front of the `reasoning_effort` line. Run the script again.",
+     "Compare thinking chars, output tokens and time with the earlier runs. Then remove the `#`."
+    ],
+    "expect": "The second run is faster than the first, because the model was already in memory. With thinking on, thinking chars jumps from 0 to hundreds or more. Output tokens and time grow a lot for the same short answer."
+   }
+  },
+  {
+   "h": "The model forgets between calls",
+   "body": "You ask, \"What is a late fee?\", and you get a good answer. Then you type, \"Make it shorter.\" The model replies, \"Shorter than what?\" It sounds rude. It is only honest.\n\nThe model is stateless. Each call starts fresh, and the server keeps nothing from earlier calls. To ask a follow-up, you send the earlier turns again. So the second request carries the whole chat:\n\n1. `system`: \"Answer in two sentences.\"\n2. `user`: \"What is a late fee?\"\n3. `assistant`: the first answer, which your code saved.\n4. `user`: \"Make it shorter.\"\n\n`w01/two_turns.py` shows this. With the history, \"make it shorter\" works. Without the history, the model has no idea what \"it\" means.\n\nSending the history again has two costs:\n\n- Every turn that you send again is billed as input again, so long chats get slower and cost more.\n- The history can grow past the context window. Then Ollama drops the oldest turns and keeps the system message and the newest message. [Its code](https://github.com/ollama/ollama/blob/main/server/prompt.go) does this without a warning.\n\n**The model remembers nothing. Your code keeps the history and sends it every time.**\n\nSo the memory of a chat app is a list that your code keeps and sends again. Week 3 builds a full chat app on this idea. That list also has a size limit, and on your Mac the limit is smaller than you expect.",
+   "refs": [
+    {
+     "title": "Conversation state (OpenAI docs)",
+     "url": "https://developers.openai.com/api/docs/guides/conversation-state",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Watch the history grow",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w01/two_turns.py`.",
+     "Compare the WITH HISTORY and NO HISTORY replies, and the input tokens above each one."
+    ],
+    "expect": "WITH HISTORY gives a one-sentence version of the autopay answer. NO HISTORY asks what to shorten, or invents something. The call with history sends three messages and the most input tokens."
+   }
+  },
+  {
+   "h": "The 4k trap cuts text in silence",
+   "body": "Now back to the 30-page fee schedule from the start. This trap catches almost everyone. The context length is the size of the context window: how many tokens one call can hold. Below 24 GiB of GPU memory, [the default context length of Ollama](https://docs.ollama.com/context-length) is only 4k tokens (4,096). Your 32 GB Mac is below that line, because macOS gives the GPU only part of the shared memory. Paste a long document, and Ollama drops part of it, with no error. The model then answers from what is left, and it sounds just as sure.\n\nRaise the limit in one of these ways, best first:\n\n1. In the Ollama app, open Settings and move the context length slider.\n2. Run `launchctl setenv OLLAMA_CONTEXT_LENGTH 32768`. This sets an environment variable that Mac apps can read. Then quit and open Ollama again. The setting lasts until the Mac restarts.\n3. On the own API of Ollama (at `/api/chat`, not `/v1`), send `\"options\": {\"num_ctx\": 32768}` with each request. The OpenAI-style API has no such field.\n\n32k suits this course. A bigger context uses more memory, because the model keeps working data for every token in the window. Even so, [Ollama suggests](https://docs.ollama.com/context-length) at least 64k for agents (models that call your code in a loop, w01d5) and for coding tools. Read the result in the CONTEXT column of `ollama ps`.\n\n`w01/context_check.py` tests this. It hides one fact at the top of a long fake document and asks for that fact at the end. It prints what you sent next to what the model read, plus the context size of the server.\n\n**Check the context size before you trust an answer about long text.**\n\nWe started with a confident, wrong answer about page 1. Now you know where page 1 went. In your own scripts, find every place that sends a long text to a model, and print the input tokens next to the context size. Next, in w01d4, we stop pasting whole documents. We send only the parts that answer the question.",
+   "refs": [
+    {
+     "title": "Context length (Ollama docs)",
+     "url": "https://docs.ollama.com/context-length",
+     "kind": "docs"
+    },
+    {
+     "title": "Context Rot: How Increasing Input Tokens Impacts LLM Performance",
+     "url": "https://www.trychroma.com/research/context-rot",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Find the cut, then fix it",
+    "minutes": 6,
+    "steps": [
+     "Run `uv run python w01/context_check.py`. Note the numbers and the answer. The context line must match the CONTEXT that you wrote in `w01/NOTES.md` during setup.",
+     "Raise the context to 32768 with the slider in the app, or with the `launchctl` line and a restart of Ollama.",
+     "Run the script again. Then run `ollama ps`, and read CONTEXT.",
+     "If the context was already 32768 in step 1, set `LINES = 2500` in the script. Run it to see the cut at the larger size."
+    ],
+    "expect": "At 4096, the model read no more tokens than the context holds, and the answer does not have the fact. At 32768, the context line says 32768, the model read the whole prompt, and the answer is `BLUE-7`."
+   }
+  }
+ ],
+ "analogy": "Ollama is like Postgres in a local Docker container for development. You get the real interface on your Mac, free and offline. Later, you point the same code at a managed service, and you change only the connection string. Map it part by part. The local container is Ollama. The connection string is the base URL. The managed service is a hosted API, such as Claude. The database driver is the `openai` client. The picture breaks at one point. Local Postgres behaves like the managed one, and a small local model gives much weaker answers than a large hosted model.",
+ "diagram": "<svg viewBox=\"0 0 520 262\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Your Python script uses the OpenAI client, which posts to the Ollama server on localhost port 11434, which runs qwen3.5:4b. The reply comes back up the same path.\"><rect class=\"bx\" x=\"150\" y=\"12\" width=\"220\" height=\"38\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"35.5\" font-size=\"13\" text-anchor=\"middle\">Your Python script</text><rect class=\"bxt\" x=\"150\" y=\"78\" width=\"220\" height=\"38\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"101.5\" font-size=\"13\" text-anchor=\"middle\">OpenAI client</text><rect class=\"bxo\" x=\"150\" y=\"144\" width=\"220\" height=\"38\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"167.5\" font-size=\"13\" text-anchor=\"middle\">Ollama server</text><rect class=\"bxg\" x=\"150\" y=\"210\" width=\"220\" height=\"38\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"233.5\" font-size=\"13\" text-anchor=\"middle\">qwen3.5:4b</text><line class=\"ln\" x1=\"260\" y1=\"50\" x2=\"260\" y2=\"74\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"260\" y1=\"116\" x2=\"260\" y2=\"140\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"260\" y1=\"182\" x2=\"260\" y2=\"206\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"272\" y=\"67\" font-size=\"11\" text-anchor=\"start\">messages</text><text class=\"ts\" x=\"272\" y=\"133\" font-size=\"11\" text-anchor=\"start\">localhost:11434/v1</text><text class=\"ts\" x=\"272\" y=\"199\" font-size=\"11\" text-anchor=\"start\">runs the model</text><path class=\"lnd\" d=\"M370 229 H420 V31 H376\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"430\" y=\"126\" font-size=\"11\" text-anchor=\"start\">reply text</text><text class=\"ts\" x=\"430\" y=\"141\" font-size=\"11\" text-anchor=\"start\">and tokens</text></svg>",
+ "diagram_caption": "Everything runs on your Mac. Only the base URL says where the model lives.",
+ "worked": {
+  "title": "Trace one request from end to end",
+  "steps": [
+   {
+    "say": "Before any code, check that the server is up. This is the same kind of HTTP request that the client makes, done by hand.",
+    "code": "$ curl -s http://localhost:11434/v1/models\n{\"object\":\"list\",\"data\":[{\"id\":\"qwen3.5:4b\",\"object\":\"model\", ...}]}",
+    "lang": "bash"
+   },
+   {
+    "say": "Build the client. The base URL decides where requests go. The key is a dummy, because Ollama ignores it. The library does not start without one.",
+    "code": "from openai import OpenAI\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")",
+    "lang": "python"
+   },
+   {
+    "say": "Send the messages. The system message holds the rules, and the user message holds the question. The model sees both as one stream of tokens. The last line asks for a direct answer, without thinking first.",
+    "code": "resp = client.chat.completions.create(\n    model=\"qwen3.5:4b\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"Answer in two sentences.\"},\n        {\"role\": \"user\", \"content\": \"What is a late fee?\"},\n    ],\n    reasoning_effort=\"none\",\n)",
+    "lang": "python"
+   },
+   {
+    "say": "Read the reply. A response can hold several choices, so the text sits under index 0.",
+    "code": "print(resp.choices[0].message.content)",
+    "lang": "python"
+   },
+   {
+    "say": "Read the usage. A paid API bills you for these two numbers. The values below are only an example. For short questions, the output is often longer than the input.",
+    "code": ">>> resp.usage.prompt_tokens, resp.usage.completion_tokens\n(31, 58)",
+    "lang": "python"
+   },
+   {
+    "say": "Call the model a second time, and time both calls. The first call includes the load of the model into memory, so the second call is usually much faster. If a call looks slow, check whether the model had to load first."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "bash",
+   "title": "Terminal",
+   "src": "# Check that Ollama is ready. Run these from the repo root.\ncd ~/code/ai-from-zero-labs\nollama --version                          # 0.40 or newer\nollama ls                                 # qwen3.5:4b and nomic-embed-text\ncurl -s http://localhost:11434/v1/models  # the same list, as JSON\nollama ps                                 # right after a call: CONTEXT and PROCESSOR\n\n# Raise the context for the Ollama app (or use the slider in its Settings).\n# This lasts until the Mac restarts. The second line quits and reopens the app.\nlaunchctl setenv OLLAMA_CONTEXT_LENGTH 32768\nosascript -e 'quit app \"Ollama\"'; sleep 2; open -a Ollama\n\n# Run the lesson files with the project's Python\nuv run python w01/first_call.py\nuv run python w01/two_turns.py\nuv run python w01/context_check.py\n",
+   "run": ""
+  },
+  {
+   "lang": "python",
+   "title": "w01/first_call.py",
+   "src": "# w01/first_call.py\n# Send one question to the local model. Print the reply, the tokens and the time.\nimport time\n\nfrom openai import OpenAI\n\n# Config\nBASE_URL = \"http://localhost:11434/v1\"  # Ollama's OpenAI-compatible API\nMODEL = \"qwen3.5:4b\"  # qwen3.5:9b also runs well on a 32 GB Mac\nSYSTEM = \"You help users of a bill-payment app. Answer in two sentences.\"\nQUESTION = \"What is a late fee, and how can I avoid one?\"\n\n# Ollama ignores the key, but the client needs some value.\nclient = OpenAI(base_url=BASE_URL, api_key=\"ollama\")\n\nstart = time.perf_counter()\nresp = client.chat.completions.create(\n    model=MODEL,\n    messages=[\n        {\"role\": \"system\", \"content\": SYSTEM},\n        {\"role\": \"user\", \"content\": QUESTION},\n    ],\n    temperature=0.2,\n    reasoning_effort=\"none\",  # answer directly; qwen3.5 thinks first unless told not to\n)\nseconds = time.perf_counter() - start\nmsg = resp.choices[0].message\n\nprint(msg.content)\nprint()\nprint(\"thinking chars:\", len(getattr(msg, \"reasoning\", None) or \"\"))  # Ollama returns thinking here\nprint(\"input tokens:  \", resp.usage.prompt_tokens)\nprint(\"output tokens: \", resp.usage.completion_tokens)\nprint(f\"time:           {seconds:.1f} s\")\n",
+   "run": "uv run python w01/first_call.py"
+  },
+  {
+   "lang": "python",
+   "title": "w01/two_turns.py",
+   "src": "# w01/two_turns.py\n# The model has no memory. To ask a follow-up, we resend the history ourselves.\nfrom openai import OpenAI\n\n# Config\nMODEL = \"qwen3.5:4b\"\nFOLLOW_UP = \"Make it shorter: one sentence.\"\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\n\ndef ask(messages):\n    resp = client.chat.completions.create(model=MODEL, messages=messages, reasoning_effort=\"none\")\n    print(f\"(sent {len(messages)} messages, {resp.usage.prompt_tokens} input tokens)\")\n    return resp.choices[0].message.content\n\n\nhistory = [{\"role\": \"user\", \"content\": \"Explain autopay for credit card bills in 3 sentences.\"}]\nfirst = ask(history)\nprint(\"FIRST:\\n\", first, \"\\n\")\n\n# Follow-up WITH history: the model sees the earlier question and answer.\nhistory += [\n    {\"role\": \"assistant\", \"content\": first},\n    {\"role\": \"user\", \"content\": FOLLOW_UP},\n]\nprint(\"WITH HISTORY:\\n\", ask(history), \"\\n\")\n\n# Follow-up WITHOUT history: the model has no idea what \"it\" means.\nprint(\"NO HISTORY:\\n\", ask([{\"role\": \"user\", \"content\": FOLLOW_UP}]))\n",
+   "run": "uv run python w01/two_turns.py"
+  },
+  {
+   "lang": "python",
+   "title": "w01/context_check.py",
+   "src": "# w01/context_check.py\n# Does a long prompt really fit? Hide one fact at the top of a long fake policy,\n# ask for it at the end, and compare what we sent with what the model read.\nimport httpx\nfrom openai import OpenAI\n\n# Config\nMODEL = \"qwen3.5:4b\"\nLINES = 400  # about 7,000 tokens of filler, more than the 4k default\nFACT = \"Rule 0: the support reference code is BLUE-7.\"\nQUESTION = \"What is the support reference code? Reply with the code only.\"\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\nfiller = [f\"Rule {i}: payments of type {i % 7} post within {i % 5 + 1} business days.\"\n          for i in range(1, LINES + 1)]\nprompt = \"\\n\".join([FACT] + filler) + \"\\n\\n\" + QUESTION\nestimate = len(prompt) // 4  # rough rule: 1 token is about 4 characters of English\n\nresp = client.chat.completions.create(\n    model=MODEL, messages=[{\"role\": \"user\", \"content\": prompt}], reasoning_effort=\"none\"\n)\nanswer = resp.choices[0].message.content or \"\"\n\n# Ollama's own API reports the context size of each loaded model (the CONTEXT column of `ollama ps`).\nloaded = httpx.get(\"http://localhost:11434/api/ps\").json().get(\"models\", [])\ncontext = next((m[\"context_length\"] for m in loaded if m[\"name\"] == MODEL), \"?\")\n\nprint(\"tokens we sent (rough):  \", estimate)\nprint(\"tokens the model read:   \", resp.usage.prompt_tokens)\nprint(\"context the server uses: \", context)\nprint(\"answer:\", answer.strip())\nif \"BLUE-7\" in answer:\n    print(\"The fact reached the model.\")\nelse:\n    print(\"The fact never reached the model. Raise the context length, then run this again.\")\n",
+   "run": "uv run python w01/context_check.py"
+  }
+ ],
+ "kotlin": "On the JVM, it is the same HTTP call. Ollama takes plain JSON, so even the `HttpClient` of the JDK works from Kotlin. In a Quarkus app, you use Quarkus LangChain4j with its Ollama extension, and you set the model ID in `application.properties` (for example `quarkus.langchain4j.ollama.chat-model.model-id=qwen3.5:4b`). Week 3 shows that setup. Check the current Quarkus LangChain4j docs for the exact property names.\n\n```kotlin\nimport java.net.URI\nimport java.net.http.HttpClient\nimport java.net.http.HttpRequest\nimport java.net.http.HttpResponse\n\nfun main() {\n    val body = \"\"\"\n        {\"model\": \"qwen3.5:4b\", \"reasoning_effort\": \"none\",\n         \"messages\": [{\"role\": \"user\", \"content\": \"What is a late fee?\"}]}\n    \"\"\".trimIndent()\n    val req = HttpRequest.newBuilder(URI.create(\"http://localhost:11434/v1/chat/completions\"))\n        .header(\"Content-Type\", \"application/json\")\n        .POST(HttpRequest.BodyPublishers.ofString(body))\n        .build()\n    val resp = HttpClient.newHttpClient().send(req, HttpResponse.BodyHandlers.ofString())\n    println(resp.body())  // raw JSON; the text is in choices[0].message.content\n}\n```",
+ "mistake": "The usual mistake: you trust an answer about a long document, and you do not check the context size. On the default 4k, part of the text can vanish, and the model still answers with confidence. Before you work with long text:\n\n1. Run `ollama ps`, and read the CONTEXT column.\n2. If the limit is too small, raise it with the slider in the app or with `launchctl setenv`.\n3. Test with a fact that you know is in the document.",
+ "tie_in": "You already point one client at different base URLs for staging and production databases. This is the same trick. In Week 3, you wrap it in `llm.py`, so one setting switches between the local model and the paid providers.",
+ "task": {
+  "title": "Build a tiny chat loop",
+  "steps": [
+   "From the repo root, open the project in VS Code with `code .`.",
+   "Create `w01/chat.py`: a loop that reads a line with `input()`, sends it with the full history, prints the reply, and stops on \"quit\".",
+   "Pass `reasoning_effort=\"none\"`, so that replies come back fast.",
+   "Print `resp.usage.prompt_tokens` after each reply. Ask three related questions in a row, and watch the number grow.",
+   "Add a `/reset` command that empties the history. Check that the model then forgets your earlier questions.",
+   "Add a warning that prints when `prompt_tokens` passes 80% of the CONTEXT value from `ollama ps`.",
+   "Run it with `uv run python w01/chat.py`. Then commit: `git add -A && git commit -m \"w01d3\"`."
+  ],
+  "hints": [
+   "Keep one history list outside the loop. Decide where the user turn and the assistant reply each go into the list.",
+   "Put the context size in a config line at the top, such as `CONTEXT = 32768`, so that the warning has a number to compare against."
+  ],
+  "done_when": "Your chat loop remembers earlier turns, forgets them after `/reset`, and warns before the context fills up."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 or 4 sentences how your Python code talks to a local model. Mention the base URL, statelessness and the 4k default.",
+  "answer": "Ollama runs the model on my Mac and serves an OpenAI-style API on port 11434. The standard openai client works after I change the base URL and pass a dummy key. Each call is stateless, so a chat must send its history every time, and that history is billed as input again. On my 32 GB Mac, Ollama reads only 4k tokens by default and drops the rest in silence, so I raise the context length before I send long text."
+ },
+ "recap": [
+  "The Ollama app serves an OpenAI-style API at localhost:11434/v1, so the openai client works.",
+  "Read the text from `choices[0].message.content` and the tokens from `usage`.",
+  "qwen3.5 thinks first by default. `reasoning_effort=\"none\"` asks for a direct answer.",
+  "Each call is stateless. A chat sends its history again, and that costs input tokens.",
+  "The default context is 4k tokens on your 32 GB Mac. Raise it with the slider in the app or with `launchctl setenv`."
+ ],
+ "check": [
+  {
+   "q": "Your script fails with \"model not found\", and `ollama ps` runs fine. What do you check?",
+   "options": [
+    "Whether the API key is correct",
+    "Whether the model name matches `ollama ls` exactly",
+    "Whether the temperature is too high",
+    "Whether the context length is too small"
+   ],
+   "answer": 1,
+   "why": "The server is up, so the name in your code must match a pulled model exactly."
+  },
+  {
+   "q": "A chat app sends the full history on every turn. By turn 10, which number grew the most since turn 1?",
+   "options": [
+    "Output tokens per reply",
+    "The size of the weights of the model",
+    "Input (prompt) tokens per call",
+    "The context length setting"
+   ],
+   "answer": 2,
+   "why": "Every earlier turn goes out again as input, so prompt tokens grow with each turn."
+  },
+  {
+   "q": "You paste a 9,000-token contract into a local model on the default settings. It answers a question about page 1 wrongly, with confidence. What do you try first?",
+   "options": [
+    "Raise the context length and run it again",
+    "Lower the temperature",
+    "Ask the question more politely",
+    "Switch to a smaller model"
+   ],
+   "answer": 0,
+   "why": "The default 4k context probably dropped part of the contract, so the model never saw the answer."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Ollama gives you [three places to set the context length](https://docs.ollama.com/context-length). Pick one, and know which one is active.\n\n1. The server setting. The slider in the app and `launchctl setenv OLLAMA_CONTEXT_LENGTH 32768` both set the default for every model that the app loads. You can also quit the app and run `OLLAMA_CONTEXT_LENGTH=32768 ollama serve` in a terminal. This is the simplest choice for the course.\n2. A model variant. The OpenAI-style API has no field for the context length, so you can put it into a new model name. Write a Modelfile with two lines, `FROM qwen3.5:4b` and `PARAMETER num_ctx 32768`. Then run `ollama create qwen-32k -f Modelfile`, and ask for `qwen-32k` in your code.\n3. The own API of Ollama. Its native chat endpoint accepts `\"options\": {\"num_ctx\": 32768}` on each request. The OpenAI client does not send this field, so it helps only if you call the native API.\n\nCheck the result with `ollama ps`. It shows the CONTEXT size, and how much of the model sits on the GPU and how much on the CPU.\n\nA bigger context has a cost. The server keeps working data for every token in the context, and that takes memory. On your Mac, all of it shares the same 32 GB of unified memory with your browser and your containers. A very large context can push part of the model off the GPU, and then everything slows down. Raise the context to what your task needs, and no higher.\n\nHosted models are different. In October 2026, the big hosted flagship models read about 1 million tokens. Even so, more is not always better. The 2025 [\"context rot\" study](https://www.trychroma.com/research/context-rot) by Chroma tested 18 models. Answers got worse as the input grew, even on simple tasks. Treat the context window as a budget, and spend it with care.\n\nOne more fact for interviews. Each request to a chat API is independent, on Ollama and on the hosted APIs. [The docs of OpenAI](https://developers.openai.com/api/docs/guides/conversation-state) say so directly, and they offer ways to chain requests on their side. The `/v1/responses` endpoint of Ollama is stateless only. If a model seems to remember you, the app around it stored something and sent it again.\n\nLast, [Ollama changes fast](https://github.com/ollama/ollama/releases). In 2026 alone, it added support for the API format of Anthropic and a new engine for Apple Silicon. If a command here fails, check [the Ollama docs](https://docs.ollama.com/quickstart) before you debug your own code. On Linux or Windows, the same `OLLAMA_CONTEXT_LENGTH` setting works. Only the way that you set the variable differs."
+ },
+ "sources": [
+  {
+   "title": "Context length, Ollama docs",
+   "url": "https://docs.ollama.com/context-length"
+  },
+  {
+   "title": "OpenAI compatibility, Ollama docs",
+   "url": "https://docs.ollama.com/api/openai-compatibility"
+  },
+  {
+   "title": "FAQ (environment variables on a Mac), Ollama docs",
+   "url": "https://docs.ollama.com/faq"
+  },
+  {
+   "title": "Ollama releases on GitHub",
+   "url": "https://github.com/ollama/ollama/releases"
+  }
+ ],
+ "before": [
+  {
+   "id": "w00s",
+   "idea": "In w00s, you installed Ollama, pulled the course models and set up the repo. There, `uv run` runs a script with the Python libraries of the project."
+  },
+  {
+   "id": "w01d2",
+   "idea": "Text goes in and out as tokens, chunks of about 4 characters. The model writes its reply one token per pass, so longer replies take longer and cost more."
+  },
+  {
+   "id": "w01d2",
+   "idea": "The context window is all the text that the model can see in one call. It is the only working memory of the model."
+  }
+ ],
+ "iso": {
+  "intro": "Your script, a local model and one silent cut. Step through the base URL, the readiness checks, one call, the missing memory and the 4k trap.",
+  "learn": [
+   "Why only the base URL changes",
+   "The four checks before a call",
+   "What one reply holds",
+   "Why the model forgets",
+   "Where the 4k trap cuts",
+   "How to raise the limit and check it"
+  ],
+  "steps": [
+   {
+    "t": "Only the base URL says where the model lives",
+    "sec": 0,
+    "b": "Your script uses the <code>openai</code> client. The base URL points it at Ollama on your Mac, so each call costs nothing.",
+    "c": [
+     "tip",
+     "Analogy",
+     "Postgres in a local container: the same driver, a different connection string."
+    ]
+   },
+   {
+    "t": "Four checks before the first call",
+    "sec": 1,
+    "b": "The version, the model names, the model list from the server and the GPU share. A minute of checks saves an hour of debugging.",
+    "c": [
+     "warn",
+     "The trap",
+     "The model name in your code must match ollama ls exactly."
+    ]
+   },
+   {
+    "t": "One call gives one reply and two numbers",
+    "sec": 2,
+    "b": "The reply is in <code>choices[0].message.content</code>. The usage holds the input and output tokens.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Watch the token counts on every call. They are your bill and your latency."
+    ]
+   },
+   {
+    "t": "The model forgets between calls",
+    "sec": 3,
+    "b": "Each call starts fresh. A follow-up works only when your code sends the whole chat again.",
+    "c": [
+     "next",
+     "Rule",
+     "The model remembers nothing. Your code keeps the history and sends it every time."
+    ]
+   },
+   {
+    "t": "A long prompt loses its start in silence",
+    "sec": 4,
+    "b": "The default context holds 4,096 tokens. Ollama drops the rest with no error, and the model answers from what is left.",
+    "c": [
+     "warn",
+     "The trap",
+     "A cut prompt gives an answer that sounds just as sure."
+    ]
+   },
+   {
+    "t": "Raise the limit, then check it",
+    "sec": 4,
+    "b": "Move the slider to 32k, run the check again, and read CONTEXT in <code>ollama ps</code>. Now the model finds BLUE-7.",
+    "c": [
+     "next",
+     "Rule",
+     "Check the context size before you trust an answer about long text."
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,140 @@
+{
+ "lesson": "w01d3",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w01d3.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Your Python script uses the openai client, the same one that talks to OpenAI."
+    },
+    {
+     "text": "The base URL points the client at Ollama, on your own Mac.",
+     "say": "The base U R L points the client at Ollama, on your own Mac."
+    },
+    {
+     "text": "Ollama runs the model on the GPU of your Mac. Each call costs nothing.",
+     "say": "Ollama runs the model on the G P U of your Mac. Each call costs nothing."
+    },
+    {
+     "text": "In Week 3, you change only the address and the model name. The code stays the same."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "Postgres in a local container: the same driver, a different connection string."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Before the first call, check four things. First, ask Ollama for its version."
+    },
+    {
+     "text": "Then list the models. The name in your code must match this list exactly."
+    },
+    {
+     "text": "Then ask the server for its model list. Connection refused means that the app is not running."
+    },
+    {
+     "text": "After a call, ollama ps shows the loaded model. It must run 100% on the GPU.",
+     "say": "After a call, ollama P S shows the loaded model. It must run one hundred percent on the G P U."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "The model name in your code must match ollama ls exactly."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Your script sends two messages: the system rules and the user question."
+    },
+    {
+     "text": "The model writes the reply. Your code reads it from the first choice."
+    },
+    {
+     "text": "The usage holds two numbers: input tokens and output tokens. A paid API bills you for both."
+    },
+    {
+     "text": "The model thinks first by default. One setting asks for a direct answer, and the reply comes back fast."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Watch the token counts on every call. They are your bill and your latency."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "You ask: what is a late fee? The model answers."
+    },
+    {
+     "text": "Then you send only: make it shorter. The model has no idea what it means."
+    },
+    {
+     "text": "Now your code sends the whole chat again: four messages."
+    },
+    {
+     "text": "The short answer works. Notice the cost: the input tokens grew."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "The model remembers nothing. Your code keeps the history and sends it every time."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now your app sends a long document. One fact, BLUE-7, sits at the top.",
+     "say": "Now your app sends a long document. One fact, blue seven, sits at the top."
+    },
+    {
+     "text": "On your Mac, the default context holds 4,096 tokens.",
+     "say": "On your Mac, the default context holds four thousand and ninety-six tokens."
+    },
+    {
+     "text": "Ollama drops the start of the text, with no error. The fact is gone."
+    },
+    {
+     "text": "The model answers from what is left, and it sounds just as sure."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A cut prompt gives an answer that sounds just as sure."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now raise the context length to 32k, with the slider in the Ollama app.",
+     "say": "Now raise the context length to thirty-two thousand tokens, with the slider in the Ollama app."
+    },
+    {
+     "text": "Run the check again. This time, the model reads the whole prompt."
+    },
+    {
+     "text": "The answer is right: BLUE-7.",
+     "say": "The answer is right: blue seven."
+    },
+    {
+     "text": "Then read the CONTEXT column in ollama ps, to be sure.",
+     "say": "Then read the context column in ollama P S, to be sure."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Check the context size before you trust an answer about long text."
+   ]
+  }
+ ]
+}
