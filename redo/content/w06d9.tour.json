@@ -1,0 +1,132 @@
+{
+ "lesson": "w06d9",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w06d9.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks: how much did I pay last month? The answer sits in a table of payments, in no document."
+    },
+    {
+     "text": "Put the rows into the vector index, and search returns the top k rows that look like the question."
+    },
+    {
+     "text": "A total needs every matching row. So the model adds up a sample, and it sounds sure."
+    },
+    {
+     "text": "Text-to-SQL runs in three steps. The model writes one query, your code checks and runs it, and the model answers from the rows."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "Text-to-SQL is a request to a records clerk. The clerk works in the reading room with copies, never in the vault."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The model sees three clear views, one line per view, and real sample values. So it writes POSTED, in capitals.",
+     "say": "The model sees three clear views, one line per view, and real sample values. So it writes posted, in capital letters."
+    },
+    {
+     "text": "Schema linking picks the views that a question needs. A question about AutoPay gets only v_accounts.",
+     "say": "Schema linking picks the views that a question needs. A question about AutoPay gets only the accounts view."
+    },
+    {
+     "text": "The card table has no view. So the model never sees the card digits."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "At scale, embed a description of each table, and retrieve the top few. That is RAG over your schema."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Wall 1: sqlglot parses the query. The check allows one SELECT on the three views, and it adds a LIMIT.",
+     "say": "Wall one: a parser turns the query into a tree. The check allows one select on the three views, and it adds a limit."
+    },
+    {
+     "text": "Wall 2: a read-only connection. A write fails, even if the check missed it.",
+     "say": "Wall two: a read-only connection. A write fails, even if the check missed it."
+    },
+    {
+     "text": "Wall 3: an authorizer allows reads only, and base tables only through a view.",
+     "say": "Wall three: an authorizer allows reads only, and base tables only through a view."
+    },
+    {
+     "text": "Wall 4: the query stops after 2 seconds, and the code reads at most 50 rows.",
+     "say": "Wall four: the query stops after two seconds, and the code reads at most fifty rows."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Put the rules where the model cannot change them."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Try 1 fails: no such column amount_due. The bad SQL and the error go back to the model.",
+     "say": "Try one fails: the model asks for a column called amount due, and the view has no such column. The bad SQL and the error go back to the model."
+    },
+    {
+     "text": "Try 2 runs, and it returns City Power. After 3 failed tries, the bot stops and refuses.",
+     "say": "Try two runs, and it returns City Power. After three failed tries, the bot stops and refuses."
+    },
+    {
+     "text": "SQL that runs and is wrong raises no error. Execution accuracy runs a gold query too, and compares the rows."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A repair loop only fixes SQL that fails. SQL that runs and is wrong needs the gold set."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Plain text extraction flattens a table. 2.9% no longer lines up with Debit card.",
+     "say": "Plain text extraction flattens a table. Two point nine percent no longer lines up with debit card."
+    },
+    {
+     "text": "Extract the table as markdown or HTML. Keep the whole table in one chunk, with its heading above it."
+    },
+    {
+     "text": "Add a one-line summary on top. If the table is data that you must add up, load it into a database."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Plain text extraction flattens a table, so a fee no longer lines up with its row."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Charts, scanned forms and screenshots carry meaning that text extraction misses."
+    },
+    {
+     "text": "Caption them. A vision model writes a description, and you embed it like any chunk."
+    },
+    {
+     "text": "A multimodal model puts images and text in one space. ColPali embeds each page as many small patch vectors."
+    },
+    {
+     "text": "With late interaction, each query word finds its best patch. Start with captions, and move to pages when your eval shows the need."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Move to page images only when your eval shows that text retrieval misses the charts and scans."
+   ]
+  }
+ ]
+}

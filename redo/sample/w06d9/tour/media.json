@@ -1,0 +1,142 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 31.358,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.362,
+     "text": "A customer asks: how much did I pay last month? The answer sits in a table of payments, in no document."
+    },
+    {
+     "t": 8.612,
+     "d": 5.496,
+     "text": "Put the rows into the vector index, and search returns the top k rows that look like the question."
+    },
+    {
+     "t": 14.858,
+     "d": 6.28,
+     "text": "A total needs every matching row. So the model adds up a sample, and it sounds sure."
+    },
+    {
+     "t": 21.888,
+     "d": 8.169,
+     "text": "Text-to-SQL runs in three steps. The model writes one query, your code checks and runs it, and the model answers from the rows."
+    }
+   ]
+  },
+  {
+   "dur": 23.787,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.76,
+     "text": "The model sees three clear views, one line per view, and real sample values. So it writes POSTED, in capitals."
+    },
+    {
+     "t": 10.01,
+     "d": 6.902,
+     "text": "Schema linking picks the views that a question needs. A question about AutoPay gets only v_accounts."
+    },
+    {
+     "t": 17.662,
+     "d": 4.825,
+     "text": "The card table has no view. So the model never sees the card digits."
+    }
+   ]
+  },
+  {
+   "dur": 27.253,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.133,
+     "text": "Wall 1: sqlglot parses the query. The check allows one SELECT on the three views, and it adds a LIMIT."
+    },
+    {
+     "t": 9.383,
+     "d": 5.109,
+     "text": "Wall 2: a read-only connection. A write fails, even if the check missed it."
+    },
+    {
+     "t": 15.242,
+     "d": 5.195,
+     "text": "Wall 3: an authorizer allows reads only, and base tables only through a view."
+    },
+    {
+     "t": 21.188,
+     "d": 4.765,
+     "text": "Wall 4: the query stops after 2 seconds, and the code reads at most 50 rows."
+    }
+   ]
+  },
+  {
+   "dur": 28.24,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 10.715,
+     "text": "Try 1 fails: no such column amount_due. The bad SQL and the error go back to the model."
+    },
+    {
+     "t": 11.965,
+     "d": 6.725,
+     "text": "Try 2 runs, and it returns City Power. After 3 failed tries, the bot stops and refuses."
+    },
+    {
+     "t": 19.439,
+     "d": 7.5,
+     "text": "SQL that runs and is wrong raises no error. Execution accuracy runs a gold query too, and compares the rows."
+    }
+   ]
+  },
+  {
+   "dur": 21.813,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.266,
+     "text": "Plain text extraction flattens a table. 2.9% no longer lines up with Debit card."
+    },
+    {
+     "t": 7.516,
+     "d": 6.318,
+     "text": "Extract the table as markdown or HTML. Keep the whole table in one chunk, with its heading above it."
+    },
+    {
+     "t": 14.584,
+     "d": 5.929,
+     "text": "Add a one-line summary on top. If the table is data that you must add up, load it into a database."
+    }
+   ]
+  },
+  {
+   "dur": 29.478,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.836,
+     "text": "Charts, scanned forms and screenshots carry meaning that text extraction misses."
+    },
+    {
+     "t": 6.086,
+     "d": 5.474,
+     "text": "Caption them. A vision model writes a description, and you embed it like any chunk."
+    },
+    {
+     "t": 12.309,
+     "d": 7.207,
+     "text": "A multimodal model puts images and text in one space. ColPali embeds each page as many small patch vectors."
+    },
+    {
+     "t": 20.266,
+     "d": 7.911,
+     "text": "With late interaction, each query word finds its best patch. Start with captions, and move to pages when your eval shows the need."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,143 @@
+/* w06d9 · RAG beyond text: tables, SQL and images: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   Your app is the hub: Customer -(U, 8 cells)-> App, App -(V, 8)-> LLM.
+   The SQL path runs along U: App -(U, 5)-> Check (wall 1) -(U, 7)-> Read-only views. The vault with the card table
+   stands beside the views with no link: no view exposes it.
+   The vector index sits on -V from the app (8 cells). In steps 5 and 6 a fee table or a picture stands on U before it.
+   A gold set (step 4) and a stopwatch (step 3) stand on free cells.
+   Each step is a run of beats (content/w06d9.tour.json): scene(step, beat) draws the moment a beat is spoken. */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  var O = {
+    cust: G.person(-112, -56), app: G.app(0, 0), llm: G.model(112, -56),
+    gate: G.gate(70, 35), db: { x: 168, y: 84, a: 34, t: 30 }, vault: G.vault(266, 35),
+    vdb: G.vdb(-112, 56), fee: G.table(-224, 0, 3, 3), pic: G.photo(-224, 0),
+    gold: G.table(-266, -91, 3, 3), watch: G.stopwatch(308, 112)
+  };
+  // free cells for notes and bubbles (checked against every object's outline)
+  var CUST_SAY = { x: -330, y: -150 }, TOP = { x: 40, y: -150 }, TOP2 = { x: 40, y: -118 },
+    RIGHT = { x: 280, y: -60 }, RIGHT2 = { x: 280, y: -28 }, LOW = { x: -190, y: 150 },
+    LEFT = { x: -300, y: -10 }, LEFT2 = { x: -300, y: 22 };
+  var NAMES = { cust: 'Customer', app: 'Your app', llm: 'LLM', gate: 'Check (wall 1)', db: 'Read-only views',
+    vault: 'payment_methods', vdb: 'Vector index', fee: 'Fee table in a PDF', pic: 'Chart or scan', gold: 'gold.jsonl', watch: '2 s, 50 rows' };
+  var STEPS = [
+    { t: 'Top k returns a sample', short: 'The schema slice', sec: 0 },
+    { t: 'The model sees a slice of the schema', short: 'Four walls', sec: 1 },
+    { t: 'Four walls stop dangerous SQL', short: 'Repair and score', sec: 2 },
+    { t: 'Errors go back, rows get compared', short: 'Tables in documents', sec: 3 },
+    { t: 'A table stays one chunk', short: 'Images', sec: 4 },
+    { t: 'Images need captions or page vectors', short: '', sec: 5 }
+  ];
+  var NB = [4, 3, 4, 3, 3, 4];  // beats per step, as in the tour script
+  // links that carry traffic in each beat
+  var HOT = [[['ca'], ['av'], [], ['al', 'ag', 'gd']], [['al'], [], []], [['ag'], ['gd'], ['gd'], ['gd']],
+    [['gd', 'al'], ['gd'], []], [[], ['sv'], ['sv']], [[], ['sv'], ['sv'], ['av']]];
+  var HI = [[['cust'], ['vdb'], ['llm'], ['db']], [['llm'], ['db'], ['vault']], [['gate'], ['db'], ['db'], ['watch']],
+    [['llm'], ['db'], ['gold']], [['fee'], ['fee'], ['vdb']], [['pic'], ['llm'], ['vdb'], ['vdb']]];
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
+    var hasFee = s === 4, hasPic = s === 5, hasGold = s === 3 && b >= 2, hasWatch = s === 2 && b >= 3, src = hasFee ? O.fee : O.pic;
+    var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
+    var L = {
+      ca: D.Connect(O.cust, O.app, { id: 'ca', heads: 'both', variant: v('ca') }),
+      al: D.Connect(O.app, O.llm, { id: 'al', heads: 'both', variant: v('al') }),
+      ag: D.Connect(O.app, O.gate, { id: 'ag', heads: 'both', variant: v('ag') }),
+      gd: D.Connect(O.gate, O.db, { id: 'gd', heads: 'both', variant: v('gd') }),
+      av: D.Connect(O.app, O.vdb, { id: 'av', heads: 'both', variant: s === 0 || s >= 4 ? v('av') : 'off' }),
+      sv: D.Connect(src, O.vdb, { id: 'sv', variant: hasFee || hasPic ? v('sv') : 'off' })
+    };
+    // a highlighted Gate's ring is wider than its outline, so links into a gate are drawn right after it, over the ring
+    var links = Object.keys(L).map(function (k) { return (k === 'sv' && !(hasFee || hasPic)) || k === 'ag' || k === 'gd' ? '' : L[k].svg; }).join('');
+    var shut = s === 2 && b === 0;
+    var ents =
+      D.VectorDB({ x: O.vdb.x, y: O.vdb.y, highlight: hi.vdb, hit: hi.vdb ? ['#9fd28f'] : null, dim: s >= 1 && s <= 3 }) +
+      D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
+      D.Gate({ x: O.gate.x, y: O.gate.y, state: shut ? 'closed' : 'open', highlight: hi.gate }) + L.ag.svg + L.gd.svg +
+      D.Cylinder({ x: O.db.x, y: O.db.y, rx: 34, h: 30, icon: 'database', highlight: hi.db }) +
+      D.Vault({ x: O.vault.x, y: O.vault.y, highlight: hi.vault }) +
+      D.Model({ x: O.llm.x, y: O.llm.y, mat: 'blue', highlight: hi.llm, glow: hi.llm }) +
+      D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', face: 'right', highlight: hi.cust }) +
+      (hasFee ? D.Table({ x: O.fee.x, y: O.fee.y, rows: 3, cols: 3, hl: b >= 1 ? [0, 1, 2] : [], highlight: hi.fee, enter: b === 0 }) : '') +
+      (hasPic ? D.Photo({ x: O.pic.x, y: O.pic.y, highlight: hi.pic, enter: b === 0 }) : '') +
+      (hasGold ? D.Table({ x: O.gold.x, y: O.gold.y, rows: 3, cols: 3, status: ['ok', 'ok', 'bad'], highlight: hi.gold, enter: true }) : '') +
+      (hasWatch ? D.Stopwatch({ x: O.watch.x, y: O.watch.y, value: .5, highlight: hi.watch, enter: true }) : '');
+    var over = Object.keys(NAMES).map(function (k) {
+      if ((k === 'fee' && !hasFee) || (k === 'pic' && !hasPic) || (k === 'gold' && !hasGold) || (k === 'watch' && !hasWatch)) return '';
+      var o = O[k], tone = hi[k] ? 'mint' : k === 'vault' ? 'danger' : 'plain';
+      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
+    }).join('');
+    var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 190, enter: now(k) }); };
+    var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
+    var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
+    var trip = function (a, b2, kind) { go(a, 'q', 'req', { duration: 800 }); go(b2, 'q2', 'req', { duration: 800, delay: 800 });
+      go(b2, 'r2', kind || 'back', { duration: 800, back: true, delay: 1600 }); go(a, 'r', kind || 'back', { duration: 800, back: true, delay: 2400 }); };
+    if (s === 0) {
+      over += say(CUST_SAY, 'How much did I pay last month?', 'ask', 0);
+      if (at(1)) over += note(LOW, 'top 3 rows of the 5 that match: a sample', 'violet', 1);
+      if (at(2)) over += note(TOP, 'the sum of 3 rows: a wrong total, said with confidence', 'danger', 2);
+      if (at(3)) over += note(TOP2, 'text-to-SQL: write, run, answer', 'mint', 3);
+      if (now(0)) go('ca', 'q', 'req');
+      if (now(1)) { go('av', 'q', 'req', { duration: 900 }); go('av', 'h', 'heavy', { duration: 900, back: true, delay: 900 }); }
+      if (now(3)) { go('al', 'p', 'msg', { duration: 900 }); go('al', 'r', 'back', { duration: 900, back: true, delay: 900 }); trip('ag', 'gd'); }
+    }
+    if (s === 1) {
+      over += note(TOP, 'v_payments · v_bills · v_accounts', 'sand', 0);
+      over += note(TOP2, 'one line per view, real sample values: POSTED', 'mint', 0);
+      if (at(1)) over += note(LOW, 'AutoPay question: only v_accounts', 'violet', 1);
+      if (at(2)) over += note(RIGHT, 'card digits: no view exposes them', 'danger', 2);
+      if (now(0)) go('al', 'p', 'msg');
+    }
+    if (s === 2) {
+      over += note(TOP, 'wall 1: one SELECT, only the three views, a LIMIT', 'mint', 0);
+      if (now(0)) over += note(TOP2, 'DELETE FROM payments: stopped at wall 1', 'danger', 0);
+      if (at(1)) over += note(RIGHT, 'wall 2: a read-only connection, mode=ro', 'mint', 1);
+      if (at(2)) over += note(RIGHT2, 'wall 3: an authorizer allows reads only', 'mint', 2);
+      if (at(3)) over += note(TOP2, 'wall 4: the query stops after 2 seconds, at most 50 rows', 'mint', 3);
+      if (now(0)) go('ag', 'x', 'poison');
+      if (now(1) || now(2)) trip('ag', 'gd');
+    }
+    if (s === 3) {
+      over += note(TOP, 'try 1 failed: no such column: amount_due', 'danger', 0);
+      if (at(1)) over += note(TOP2, 'try 2 ran: City Power · stop after 3 tries', 'mint', 1);
+      if (at(2)) over += note(LEFT, 'runs, and wrong: no error comes back', 'danger', 2);
+      if (at(2)) over += note(LEFT2, 'compare the rows with the gold query', 'mint', 2);
+      if (now(0)) { go('gd', 'e', 'poison', { back: true, duration: 900 }); go('al', 'p', 'msg', { duration: 900, delay: 900 }); }
+      if (now(1)) trip('ag', 'gd');
+    }
+    if (s === 4) {
+      over += note(TOP, 'flat text: 2.9% no longer lines up with Debit card', 'danger', 0);
+      if (at(1)) over += note(LOW, 'markdown or HTML · the whole table in one chunk', 'mint', 1);
+      if (at(2)) over += note(TOP2, 'a one-line summary on top · data to add up goes to SQL', 'violet', 2);
+      if (now(1) || now(2)) go('sv', 'w', 'write');
+    }
+    if (s === 5) {
+      over += note(TOP, 'charts, scans and screenshots: no text to extract', 'sand', 0);
+      if (at(1)) over += note(LOW, 'caption: a vision model writes a description', 'mint', 1);
+      if (at(2)) over += note(TOP2, 'multimodal: images and text in one space · ColPali: a vector per patch', 'violet', 2);
+      if (at(3)) over += note(RIGHT, 'late interaction: best patch per word', 'mint', 3);
+      if (now(1) || now(2)) go('sv', 'w', 'write');
+      if (now(3)) { go('av', 'q', 'req', { duration: 900 }); go('av', 'h', 'heavy', { duration: 900, back: true, delay: 900 }); }
+    }
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims,
+      label: 'Your bot, on an isometric floor. A customer asks your app. For data questions, the LLM writes SQL, a check stops dangerous queries, and read-only views return the rows. A vault with card data has no view. On the left, a vector index takes documents, whole tables and captioned images.' };
+  }
+  // Readouts: questions a newcomer would ask, answered in plain words.
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var where = s <= 3 ? ['A payments table', 'good'] : s === 4 ? ['A table in a PDF', 'good'] : ['A chart or a scan', 'good'];
+    var what = s === 0 ? (b < 1 ? ['Nothing yet', 'warn'] : b < 3 ? ['Top k rows: a sample', 'bad'] : ['One SQL query', 'good'])
+      : s <= 3 ? ['One SQL query', 'good'] : s === 4 ? (b < 1 ? ['A flat stream of words', 'bad'] : ['One whole table chunk', 'good'])
+      : b < 1 ? ['Nothing yet', 'warn'] : b < 2 ? ['A caption', 'good'] : ['Page vectors', 'good'];
+    var safe = s === 0 ? ['Not checked', 'warn'] : s === 1 ? ['A clear slice', 'good'] : s === 2 ? ['Four walls', 'good']
+      : s === 3 ? (b < 2 ? ['Repaired, not scored', 'warn'] : ['Scored on a gold set', 'good']) : ['Your eval decides', 'good'];
+    return [['Where is the answer?', where[0], where[1]], ['What does the bot fetch?', what[0], what[1]], ['Is it safe and right?', safe[0], safe[1]]];
+  }
+  window.LESSON_STAGE = {
+    id: 'w06d9', title: 'RAG beyond text: tables, SQL and images', level: 'Intermediate',
+    legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['prompt', '#efb041', 1], ['row sample', '#e8834d', 1], ['error', '#e5534b', 1], ['chunk', '#5d5466', 1]],
+    viewBox: [-440, -190, 880, 365],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
+  };
+})();

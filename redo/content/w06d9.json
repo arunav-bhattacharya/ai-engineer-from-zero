@@ -1,0 +1,486 @@
+{
+ "id": "w06d9",
+ "title": "RAG beyond text: tables, SQL and images",
+ "minutes": 45,
+ "goal": "By the end, you can answer data questions with guarded text-to-SQL, and score it with execution accuracy. You can also choose how to handle tables and images in documents.",
+ "guess": {
+  "q": "A customer asks \"How much did I pay in September?\" Your bot has every payment row embedded as a text chunk. What usually goes wrong?",
+  "options": [
+   "Nothing, because embeddings capture numbers and dates well",
+   "Search returns a few similar rows, so the model adds up a sample and the total is wrong",
+   "The vector index refuses to store numbers",
+   "The model refuses, because payment data is private"
+  ],
+  "answer": 1,
+  "why": "Similarity search returns the top k rows that look alike. A total needs every matching row, and a SQL query returns exactly those rows."
+ },
+ "terms": [
+  {
+   "term": "Text-to-SQL",
+   "plain": "A method where the model turns a question in plain words into a SQL query that answers it."
+  },
+  {
+   "term": "Schema linking",
+   "plain": "The step that picks the tables and columns that a question needs, before the model writes any SQL."
+  },
+  {
+   "term": "Allow-list",
+   "plain": "The short list of the only tables or views that a query can read."
+  },
+  {
+   "term": "Execution accuracy",
+   "plain": "The share of test questions where the query of the model returns the same rows as a correct query."
+  },
+  {
+   "term": "Multimodal embedding",
+   "plain": "A vector for an image or a text from one model, so that a text can find an image."
+  },
+  {
+   "term": "Late interaction",
+   "plain": "A score that matches each small piece of the query with its best piece of the page, then adds up the matches."
+  }
+ ],
+ "sections": [
+  {
+   "h": "When the answer lives in a database",
+   "body": "Picture a customer who opens the chat and types: how much did I pay last month? Your bot from Week 5 answers from documents. It is a RAG bot (retrieval-augmented generation). It searches your docs for the closest chunks, and it answers from them. For a question about the late fee, that works well. For this question, the answer is in no document at all. It sits in a table of payments.\n\nMany customer questions are about data:\n\n- \"How much did I pay last month?\"\n- \"Which of my bills are overdue?\"\n- \"How many accounts turned on AutoPay this week?\"\n\nThe first idea is easy to like: put the table rows into the vector index too. For these questions, it fails. Similarity search returns the top k rows that look like the question. A total needs every matching row, and a count needs an exact filter. So the model adds up a sample, and it sounds sure. (A confident wrong total is the worst kind of answer that a payments team can ship.)\n\nThe fix is text-to-SQL. The model writes a SQL query for the question, and your code runs it. It is still retrieval, with a database in place of the vector index. It runs in three steps:\n\n- Write: the model gets the question and a short description of the tables. It returns one query.\n- Run: your code checks the query, and it runs the query with tight limits.\n- Answer: the model gets the question, the SQL and the rows, and it writes the reply.\n\nKeep documents and data apart. \"What is the late fee?\" still goes to your RAG bot. \"What do I owe?\" goes to SQL. In Week 8, an agent learns to pick between the two.\n\nThe model writes the query, so the next question is simple: what does the model see first?",
+   "refs": [
+    {
+     "title": "Spider 2.0 paper (ICLR 2025)",
+     "url": "https://arxiv.org/abs/2411.07763",
+     "kind": "read"
+    },
+    {
+     "title": "BIRD text-to-SQL benchmark and leaderboard",
+     "url": "https://bird-bench.github.io/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Watch top-k add up a sample",
+    "minutes": 3,
+    "steps": [
+     "Save this snippet as `w06/topk_total.py`, and run `uv run python w06/topk_total.py`.",
+     "Change `[:3]` to `[:6]`, and run it again."
+    ],
+    "expect": "`top 3 rows: [...]` with the sum of 3 rows, then `SQL total: $349.35 over 5 rows`. The top-3 sum is wrong whichever rows it picks, because 5 rows match. With all 6 rows, the sum is too big ($404.60), because one payment is from October.",
+    "code": {
+     "lang": "python",
+     "title": "w06/topk_total.py",
+     "src": "# w06/topk_total.py\n\"\"\"Why top-k search cannot add up money: sum the 3 most similar rows, then ask SQL for the true total.\nRun: uv run python w06/topk_total.py\n\"\"\"\nimport sqlite3\n\nimport numpy as np\n\nfrom llm import embed\n\nROWS = [(\"PAY-1\", \"2026-09-03\", 84.20, \"City Power\"), (\"PAY-2\", \"2026-09-09\", 41.75, \"Metro Water\"),\n        (\"PAY-3\", \"2026-09-15\", 63.00, \"Northside Gas\"), (\"PAY-4\", \"2026-09-22\", 39.90, \"Metro Water\"),\n        (\"PAY-5\", \"2026-09-28\", 120.50, \"City Power\"), (\"PAY-6\", \"2026-10-02\", 55.25, \"Northside Gas\")]   # FAKE\nQUESTION = \"How much did I pay in September 2026?\"\n\ndocs = np.array(embed([f\"search_document: Payment {p} on {d} of ${a:.2f} to {n}.\" for p, d, a, n in ROWS], provider=\"ollama\"))\nq = np.array(embed([f\"search_query: {QUESTION}\"], provider=\"ollama\")[0])\ntop = np.argsort(-(docs @ q))[:3]                      # what a RAG bot would put in the prompt\nprint(\"top 3 rows:\", [ROWS[i][0] for i in top], f\"sum ${sum(ROWS[i][2] for i in top):.2f}\")\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE payments (id TEXT, paid_on TEXT, amount REAL, payee TEXT)\")\ncon.executemany(\"INSERT INTO payments VALUES (?, ?, ?, ?)\", ROWS)\ntotal, n = con.execute(\"SELECT SUM(amount), COUNT(*) FROM payments WHERE paid_on LIKE '2026-09-%'\").fetchone()\nprint(f\"SQL total: ${total:.2f} over {n} rows\")\n",
+     "run": "uv run python w06/topk_total.py"
+    }
+   }
+  },
+  {
+   "h": "Give the model the right slice of the schema",
+   "body": "Now look at the database through the eyes of the model. It sees a table called `pmt_txn_v2` and a status code `S3`. What does `S3` mean? The model does not know either, and it guesses with confidence. The model can only write good SQL for tables that it understands.\n\nSo you prepare what it sees:\n\n- Views with clear names, such as `v_payments` with `amount_usd`, in place of raw tables with cents.\n- One line per view on what a row means: \"one row per payment attempt\".\n- Real sample values for status columns, so it writes `'POSTED'` and never `'posted'`.\n- A few rules, such as the date format.\n\nThe [Select AI docs from Oracle](https://docs.oracle.com/en/database/oracle/oracle-database/26/selai/use-ai-keyword-enter-prompts.html) give the same advice: descriptive names and column comments improve the generated SQL.\n\nSchema linking is the step that picks the tables a question needs. With three views, you can send them all. A real reporting schema has hundreds of tables. Tasks in [Spider 2.0](https://arxiv.org/abs/2411.07763), a public text-to-SQL benchmark built on large company databases, often have over 1,000 columns. To send everything wastes tokens, and it confuses the model. `ask_sql.py` matches hint words for each view. At scale, you embed a description of each table, and you retrieve the top few. That is RAG over your schema.\n\nViews do a second job. They hide what the model must never see. The fake database has a `payment_methods` table with card digits. No view exposes it.\n\nThe model now sees a small, clear slice. It can still write a dangerous query, so next we build walls around it.",
+   "refs": [
+    {
+     "title": "Oracle Select AI: the AI keyword",
+     "url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/selai/use-ai-keyword-enter-prompts.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Spider 2.0 paper (ICLR 2025)",
+     "url": "https://arxiv.org/abs/2411.07763",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Print the schema slice",
+    "minutes": 3,
+    "steps": [
+     "Run `uv add sqlglot`, and save the `rag_sql/` files.",
+     "Run `uv run python -m rag_sql.make_db` once.",
+     "Run `uv run python -c \"from rag_sql.ask_sql import schema_slice; print(schema_slice('How many accounts have AutoPay on?'))\"`.",
+     "Try a question with no hint words, such as 'Show me everything', and count the views."
+    ],
+    "expect": "Only `v_accounts`, with its columns and `sample values: plan: ['plus', 'standard']`. A question with no hint words gets all three views. No model call happens."
+   }
+  },
+  {
+   "h": "Four walls around generated SQL",
+   "body": "Treat SQL from the model like input from a stranger. It can be wrong, and injected text can steer it toward harm. A prompt rule like \"never write DELETE\" helps, and the model can still break it. So `guard.py` puts the rules in code and in the database:\n\n- Check before you run. [`sqlglot`](https://pypi.org/project/sqlglot/), a Python SQL parser, turns the query into a tree of its parts. Then code can see every piece, even a DELETE inside a `WITH` block. The check allows one SELECT, no write anywhere in the tree, and only the three views. It adds a LIMIT when the query has none.\n- Open a read-only connection. The fake database is SQLite, a small database in one file. It opens with `mode=ro`, so a write fails even if the check missed it.\n- Limit what the database user can read. A [SQLite authorizer](https://docs.python.org/3/library/sqlite3.html) is a function that SQLite calls to allow or deny each action. Ours allows reads only, and base tables only through a view.\n- Cap the cost. The query stops after 2 seconds, and the code reads at most 50 rows.\n\nWhy so many walls? Each wall catches what another misses. The sqlglot README calls it \"a transpiler, not a validator\". It translates SQL between dialects, and it does not check the SQL against your tables. So SQL that parses can still fail. A clever text can fool a text check. The permissions of the database hold when the rest fail. **Put the rules where the model cannot change them.**\n\nOn Postgres, wall 3 is a role with SELECT on your views and nothing else. Set `statement_timeout` on that role ([Postgres settings](https://www.postgresql.org/docs/current/runtime-config-client.html)). `default_transaction_read_only` helps, but a session can switch it off, so it is no wall on its own. Point the role at a read replica: a copy of the database that follows the main one and serves only reads. Then a slow query never slows payments.\n\nThe walls stop dangerous SQL. They do nothing for SQL that is simply wrong, and that comes next.",
+   "refs": [
+    {
+     "title": "sqlglot on PyPI",
+     "url": "https://pypi.org/project/sqlglot/",
+     "kind": "docs"
+    },
+    {
+     "title": "Python sqlite3 docs (set_authorizer, set_progress_handler)",
+     "url": "https://docs.python.org/3/library/sqlite3.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Postgres settings: statement_timeout, default_transaction_read_only",
+     "url": "https://www.postgresql.org/docs/current/runtime-config-client.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Attack the walls without a model",
+    "minutes": 4,
+    "steps": [
+     "Save this snippet as `w06/wall_test.py`, and run `uv run python w06/wall_test.py`.",
+     "Skip wall 1 on purpose: `uv run python -c \"from rag_sql.guard import run_sql; run_sql('SELECT card_last4 FROM payment_methods')\"`.",
+     "Read which wall stopped it this time."
+    ],
+    "expect": "The good query prints `ran [(2,)]`. The DELETE, the card table and the two statements stop at wall 1, and `SELECT FROM WHERE` fails to parse. With wall 1 skipped, the SQLite authorizer (wall 3) stops the read: `access to payment_methods.card_last4 is prohibited`.",
+    "code": {
+     "lang": "python",
+     "title": "w06/wall_test.py",
+     "src": "# w06/wall_test.py\n\"\"\"Throw bad SQL at the walls on purpose and see which one stops each query. No model call.\nRun: uv run python w06/wall_test.py   (after uv run python -m rag_sql.make_db)\n\"\"\"\nimport sqlite3\n\nimport sqlglot\n\nfrom rag_sql.guard import UnsafeSQL, check_sql, run_sql\n\nTESTS = [\"SELECT COUNT(*) FROM v_bills WHERE status = 'OVERDUE'\",   # fine\n         \"DELETE FROM payments WHERE status = 'FAILED'\",             # a write\n         \"SELECT card_last4 FROM payment_methods\",                   # not on the allow-list\n         \"SELECT * FROM v_bills; DROP TABLE bills\",                  # two statements\n         \"SELECT FROM WHERE\"]                                       # broken SQL\nfor sql in TESTS:\n    try:\n        print(f\"ran       {run_sql(check_sql(sql))[1]}   <- {sql}\")\n    except UnsafeSQL as e:\n        print(f\"wall 1    {e}   <- {sql}\")\n    except sqlglot.errors.ParseError as e:\n        print(f\"no parse  {str(e).splitlines()[0][:40]}   <- {sql}\")\n    except sqlite3.Error as e:\n        print(f\"database  {e}   <- {sql}\")\n",
+     "run": "uv run python w06/wall_test.py"
+    }
+   }
+  },
+  {
+   "h": "Repair loops and execution accuracy",
+   "body": "Generated SQL often fails in small ways. A column name is slightly off, or a date has the wrong format. The error message says what broke, so send it back:\n\n- Run the SQL. If the check or the database raises an error, keep the error text.\n- Add the bad SQL and the error to the conversation, and ask for a corrected query.\n- Stop after three tries, and refuse. Each try costs a model call.\n\nThis is your payment retry logic again, with a cap. The [SQL retriever in LangChain4j](https://docs.langchain4j.dev/apidocs/dev/langchain4j/experimental/rag/content/retriever/sql/SqlDatabaseContentRetriever.html) has the same idea as a `maxRetries` option, which is 0 by default.\n\nA repair loop only fixes SQL that fails. The worse case is SQL that runs and is wrong, like a total that forgets `status = 'POSTED'`. No error comes back, so the loop sees nothing to fix. Execution accuracy catches it. Keep a small gold set: questions, each with a correct query. Run the SQL of the model and the gold SQL, then compare the rows.\n\n**Compare rows instead of SQL text.** Two different queries can both be right. Public benchmarks use the same score. On [BIRD](https://bird-bench.github.io/), another public text-to-SQL benchmark, the best systems reach about 83 percent on the test set in October 2026. Human experts score about 93. On [Spider 2.0](https://spider2-sql.github.io/), enterprise schemas held the best 2024 model to about one task in five. Agent systems now post much higher scores there, and the boards change every month. Thirty questions over your own schema tell you more.\n\nSo far, every answer lived in a database or in plain text. Some answers hide in a table inside a document, and that comes next.",
+   "refs": [
+    {
+     "title": "BIRD text-to-SQL benchmark and leaderboard",
+     "url": "https://bird-bench.github.io/",
+     "kind": "read"
+    },
+    {
+     "title": "Spider 2.0 leaderboard",
+     "url": "https://spider2-sql.github.io/",
+     "kind": "read"
+    },
+    {
+     "title": "LangChain4j SqlDatabaseContentRetriever",
+     "url": "https://docs.langchain4j.dev/apidocs/dev/langchain4j/experimental/rag/content/retriever/sql/SqlDatabaseContentRetriever.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Score the SQL, then break the gold",
+    "minutes": 5,
+    "steps": [
+     "Run `uv run python -m rag_sql.eval_sql`, and write down the score.",
+     "Break the gold on purpose: in `gold.jsonl`, delete ` AND status = 'POSTED'` from the ACC-1001 line.",
+     "Run the eval again.",
+     "Put the line back."
+    ],
+    "expect": "One PASS or FAIL line per gold question, and `Execution accuracy: n/8`. The score depends on your model. After the edit, the ACC-1001 verdict can flip, because the gold query now counts a failed payment too. A wrong gold query is a real cause of FAIL. So read both queries before you blame the model."
+   }
+  },
+  {
+   "h": "Tables inside documents",
+   "body": "Some answers sit in a table inside a document, like a fee schedule in a PDF. Plain text extraction often flattens a table into a stream of words and numbers. The rows and columns disappear, so \"2.9%\" no longer lines up with \"Debit card\". Picture a spreadsheet with every grid line erased, and then cut into strips. That is what your chunker gets.\n\nKeep the shape of the table:\n\n- Extract it as markdown or HTML. [Docling](https://github.com/docling-project/docling), an open-source parser, detects tables in PDFs and exports them that way.\n- Never split a table across chunks. Make the whole table one chunk, with its heading above it.\n- If a table is too long, split it by rows, and repeat the header row in every piece.\n- Add a one-line summary above the table. Rows of numbers alone make weak embeddings.\n\nMarkdown suits simple grids, and it costs few tokens. HTML keeps merged cells, and headers that span two rows. If the table is data that you must add up, such as a list of transactions, load it into a database table. Then use text-to-SQL.\n\nA table still has words in it. A chart or a scan has none, and that is the last problem of this lesson.",
+   "refs": [
+    {
+     "title": "Docling on GitHub",
+     "url": "https://github.com/docling-project/docling",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Chunk one table row three ways",
+    "minutes": 3,
+    "steps": [
+     "Save this snippet as `w06/table_chunks.py`, and run `uv run python w06/table_chunks.py`.",
+     "Read each shape on its own. Which ones say that $3 is a fee?",
+     "Add a fourth shape with a one-line summary above the header and the row. Run it again."
+    ],
+    "expect": "Three lines, each with a similarity score, a shape name and its text. The scores depend on your model. Only the header and sentence shapes tell a reader that $3 is a fee. That matters for the answer, even when the scores are close.",
+    "code": {
+     "lang": "python",
+     "title": "w06/table_chunks.py",
+     "src": "# w06/table_chunks.py\n\"\"\"Three ways to chunk one row of a fee table. Which shape still says what '$3' means?\nRun: uv run python w06/table_chunks.py\n\"\"\"\nimport numpy as np\n\nfrom llm import embed\n\nHEADER = \"| Payment method | Fee | Posts |\"\nROW = \"| Debit card | $3 | Same day |\"\nSHAPES = {\"row alone\": ROW,\n          \"header + row\": HEADER + \"\\n\" + ROW,\n          \"row as a sentence\": \"Payment method: debit card. Fee: $3 per payment. Posts: same day.\"}\nQUESTION = \"How much does it cost to pay by debit card?\"\n\nq = np.array(embed([f\"search_query: {QUESTION}\"], provider=\"ollama\")[0])\nfor name, text in SHAPES.items():\n    v = np.array(embed([f\"search_document: {text}\"], provider=\"ollama\")[0])\n    print(f\"{v @ q / (np.linalg.norm(v) * np.linalg.norm(q)):.2f}  {name:18} {text!r}\")\n",
+     "run": "uv run python w06/table_chunks.py"
+    }
+   }
+  },
+  {
+   "h": "Images and page screenshots",
+   "body": "Charts, scanned forms and screenshots carry meaning that text extraction misses. You have three ways to make them searchable:\n\n- Caption them. A vision model, one that can read images, writes a text description of each image. You embed the description like any chunk. It fits the bot that you already have.\n- Use a multimodal embedding model. It puts images and text in one vector space, so a text question can find an image. [CLIP](https://arxiv.org/abs/2103.00020), a 2021 OpenAI model trained on images paired with their captions, started this. Hosted options include [voyage-multimodal-3.5](https://www.mongodb.com/docs/voyageai/models/multimodal-embeddings/) and [Cohere Embed v4](https://docs.cohere.com/v2/changelog/embed-multimodal-v4).\n- Retrieve page images. Skip the parser, and embed each page as a picture. [ColPali](https://arxiv.org/abs/2407.01449) makes many small vectors per page, one for each patch. A patch is a small square of the page image.\n\nColPali scores with late interaction. Each query word finds its best matching patch, and the best matches add up to the score. Take \"late fee debit card\" on a page with a fee table. \"Late\" finds the patch that shows \"Late fee\", and \"debit\" finds the patch that shows \"Debit card\". The name says late because the query and the page turn into vectors separately. They meet only at the end, piece by piece. A cross-encoder reads them together from the start.\n\nOn [ViDoRe V3](https://arxiv.org/abs/2601.08620), a 2026 benchmark of about 26,000 pages, visual retrievers beat text-based ones. The costs are real:\n\n- Many vectors per page, so much more storage than one vector per chunk.\n- A GPU (graphics chip) or a paid API to embed every page.\n- An answer model that reads images, which costs more tokens than text.\n\nStart with parsing and captions. Move to page images when your documents are mostly charts, scans or complex layouts, and your eval shows that text retrieval misses them. Week 11 covers how to send images to models.",
+   "refs": [
+    {
+     "title": "ColPali paper",
+     "url": "https://arxiv.org/abs/2407.01449",
+     "kind": "read"
+    },
+    {
+     "title": "ViDoRe V3 benchmark paper",
+     "url": "https://arxiv.org/abs/2601.08620",
+     "kind": "read"
+    },
+    {
+     "title": "Voyage multimodal embeddings",
+     "url": "https://www.mongodb.com/docs/voyageai/models/multimodal-embeddings/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Caption a screenshot locally",
+    "minutes": 5,
+    "steps": [
+     "Take a screenshot of a small part of this page: `screencapture -i w06/shot.png`, then drag to select.",
+     "Save this snippet as `w06/caption.py`, and run `uv run python w06/caption.py w06/shot.png`. It uses `qwen3.5:4b`, which reads images.",
+     "Read the caption. Can a text question find this image through it?",
+     "Delete the screenshot: `rm w06/shot.png`."
+    ],
+    "expect": "Two or three sentences that describe the screenshot, with any numbers that it shows. A big screenshot is slow on the 4B model. It can also overflow the default context of Ollama, which is 4,000 tokens, so keep the selection small.",
+    "code": {
+     "lang": "python",
+     "title": "w06/caption.py",
+     "src": "# w06/caption.py\n\"\"\"Caption an image with the local vision model, so it can be searched like any text chunk.\nTake a screenshot first (macOS): screencapture -i w06/shot.png\nRun: uv run python w06/caption.py w06/shot.png\n\"\"\"\nimport base64\nimport sys\nfrom pathlib import Path\n\nfrom llm import chat\n\npath = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / \"shot.png\"\ndata = base64.b64encode(path.read_bytes()).decode()          # Ollama takes images as base64 data URLs\ncontent = [{\"type\": \"text\", \"text\": \"Describe this image for a search index in 2 or 3 plain sentences. Include any numbers.\"},\n           {\"type\": \"image_url\", \"image_url\": {\"url\": f\"data:image/png;base64,{data}\"}}]\nprint(chat([{\"role\": \"user\", \"content\": content}], provider=\"ollama\"))   # qwen3.5:4b reads images too\n",
+     "run": "uv run python w06/caption.py w06/shot.png"
+    }
+   }
+  }
+ ],
+ "analogy": "Text-to-SQL is like a request to a records clerk for a report. You describe what you need in plain words, and the clerk knows the filing system well enough to pull the right folders. You let the clerk into the reading room with copies, and never into the vault with the originals. The analogy breaks here: a clerk who is unsure says so. A model writes a confident query against a column that does not exist.",
+ "diagram": "<svg viewBox=\"0 0 520 224\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Text-to-SQL flow with a repair loop\"><rect x=\"20\" y=\"24\" width=\"140\" height=\"40\" rx=\"10\" class=\"bx\"/><text x=\"90\" y=\"48.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Question</text><rect x=\"190\" y=\"24\" width=\"140\" height=\"40\" rx=\"10\" class=\"bxt\"/><text x=\"260\" y=\"48.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Schema slice</text><rect x=\"360\" y=\"24\" width=\"140\" height=\"40\" rx=\"10\" class=\"bxo\"/><text x=\"430\" y=\"48.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Write SQL</text><text x=\"260\" y=\"84\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">views, samples</text><rect x=\"360\" y=\"150\" width=\"140\" height=\"40\" rx=\"10\" class=\"bxt\"/><text x=\"430\" y=\"174.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Check SQL</text><rect x=\"190\" y=\"150\" width=\"140\" height=\"40\" rx=\"10\" class=\"bxt\"/><text x=\"260\" y=\"174.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Run read-only</text><rect x=\"20\" y=\"150\" width=\"140\" height=\"40\" rx=\"10\" class=\"bxg\"/><text x=\"90\" y=\"174.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Answer</text><text x=\"430\" y=\"210\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">one SELECT, views</text><text x=\"260\" y=\"210\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">2 s, 50 rows</text><line x1=\"160\" y1=\"44\" x2=\"186\" y2=\"44\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"330\" y1=\"44\" x2=\"356\" y2=\"44\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"430\" y1=\"64\" x2=\"430\" y2=\"146\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"360\" y1=\"170\" x2=\"334\" y2=\"170\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"190\" y1=\"170\" x2=\"164\" y2=\"170\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"290\" y1=\"150\" x2=\"384\" y2=\"68\" class=\"lnd\" marker-end=\"url(#ar)\"/><text x=\"318\" y=\"112\" class=\"ts\" font-size=\"11\" text-anchor=\"end\">error: retry</text></svg>",
+ "diagram_caption": "The model writes SQL from a slice of the schema. Code checks and runs it, and errors go back for a retry.",
+ "worked": {
+  "title": "Which payee has the largest total of unpaid bills?",
+  "steps": [
+   {
+    "say": "First, schema linking. The words \"bill\" and \"payee\" pick `v_bills`. The word \"unpaid\" contains \"paid\", so `v_payments` comes along too. That is harmless here, and it shows how crude keyword linking is.",
+    "code": ">>> print(schema_slice(\"Which payee has the largest total of unpaid bills?\"))\n- v_bills: One row per bill. Each bill belongs to one account.\n  columns: bill_id, account_id, payee, amount_due_usd, due_date, status\n  sample values: status: ['PAID', 'UNPAID', 'OVERDUE']; payee: ['City Power', ...]\n- v_payments: One row per payment attempt for a bill. ...\n",
+    "lang": "text"
+   },
+   {
+    "say": "The first query passes the check, because sqlglot does not know your columns. SQLite then rejects it. The model wrote `amount_due`, and the view calls it `amount_due_usd`.",
+    "code": "SELECT payee FROM v_bills WHERE status = 'UNPAID'\nGROUP BY payee ORDER BY SUM(amount_due) DESC LIMIT 1\n\n  try 1 failed: no such column: amount_due\n",
+    "lang": "text"
+   },
+   {
+    "say": "The repair loop adds two messages: the bad reply as the assistant, then the error as the user. The model now sees exactly what broke.",
+    "code": "messages += [{\"role\": \"assistant\", \"content\": reply},\n             {\"role\": \"user\", \"content\": f\"That SQL failed: {err}\\nWrite a corrected query.\"}]\n",
+    "lang": "python"
+   },
+   {
+    "say": "The second query runs. Check it by hand: City Power has two unpaid bills, 91.00 and 77.00, so 168.00 beats the other payees. The query already had LIMIT 1, so the check left it alone.",
+    "code": "SQL (2 tries): SELECT payee FROM v_bills WHERE status = 'UNPAID'\n               GROUP BY payee ORDER BY SUM(amount_due_usd) DESC LIMIT 1\nrows: [('City Power',)]\n",
+    "lang": "text"
+   },
+   {
+    "say": "Finally, the answer step sees the question, the SQL and the rows. Notice what the rows lack: the total. The answer model knows only the rows. It can name City Power, and it cannot name the 168 dollars. If you want the amount, the SQL must select it.",
+    "code": "Question: Which payee has the largest total of unpaid bills?\nSQL: SELECT payee FROM v_bills ... LIMIT 1\nResult: {\"columns\": [\"payee\"], \"rows\": [[\"City Power\"]]}\n",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "rag_sql/make_db.py",
+   "src": "# rag_sql/make_db.py\n\"\"\"Create rag_sql/billpay_report.db: a tiny FAKE reporting copy of Acme BillPay data.\nRun from the repo root: uv run python -m rag_sql.make_db   (run again any time to reset)\nBase tables keep cents. Three views give the model clean names and dollars.\n\"\"\"\nimport sqlite3\nfrom pathlib import Path\n\nDB = Path(__file__).parent / \"billpay_report.db\"\n\nSCHEMA = \"\"\"\nDROP VIEW IF EXISTS v_payments; DROP VIEW IF EXISTS v_bills; DROP VIEW IF EXISTS v_accounts;\nDROP TABLE IF EXISTS payment_methods; DROP TABLE IF EXISTS payments;\nDROP TABLE IF EXISTS bills; DROP TABLE IF EXISTS accounts;\nCREATE TABLE accounts (account_id TEXT PRIMARY KEY, holder_name TEXT, plan TEXT,\n                       autopay INTEGER, opened_on TEXT);\nCREATE TABLE bills (bill_id TEXT PRIMARY KEY, account_id TEXT REFERENCES accounts, payee TEXT,\n                    amount_due_cents INTEGER, due_date TEXT, status TEXT);\nCREATE TABLE payments (payment_id TEXT PRIMARY KEY, bill_id TEXT REFERENCES bills,\n                       amount_cents INTEGER, paid_on TEXT, status TEXT, method TEXT);\nCREATE TABLE payment_methods (account_id TEXT, card_last4 TEXT, bank_routing TEXT);  -- never for the model\nCREATE VIEW v_accounts AS SELECT account_id, holder_name, plan, autopay AS autopay_on, opened_on FROM accounts;\nCREATE VIEW v_bills AS SELECT bill_id, account_id, payee, amount_due_cents / 100.0 AS amount_due_usd,\n                              due_date, status FROM bills;\nCREATE VIEW v_payments AS SELECT p.payment_id, p.bill_id, b.account_id, p.amount_cents / 100.0 AS amount_usd,\n                                 p.paid_on, p.status, p.method FROM payments p JOIN bills b USING (bill_id);\n\"\"\"\nACCOUNTS = [(\"ACC-1001\", \"Dana Lee\", \"plus\", 1, \"2023-04-12\"), (\"ACC-1002\", \"Ravi Menon\", \"standard\", 0, \"2024-09-03\"),\n            (\"ACC-1003\", \"Maria Gomez\", \"standard\", 1, \"2025-01-20\"), (\"ACC-1004\", \"Sam Okafor\", \"plus\", 0, \"2026-02-14\")]\nBILLS = [(\"BILL-1001\", \"ACC-1001\", \"City Power\", 8420, \"2026-09-25\", \"PAID\"),\n         (\"BILL-1002\", \"ACC-1001\", \"Metro Water\", 4175, \"2026-10-28\", \"UNPAID\"),\n         (\"BILL-1003\", \"ACC-1002\", \"City Power\", 12050, \"2026-10-05\", \"OVERDUE\"),\n         (\"BILL-1004\", \"ACC-1002\", \"Northside Gas\", 6300, \"2026-10-22\", \"UNPAID\"),\n         (\"BILL-1005\", \"ACC-1003\", \"Metro Water\", 3990, \"2026-09-18\", \"PAID\"),\n         (\"BILL-1006\", \"ACC-1003\", \"City Power\", 9100, \"2026-10-30\", \"UNPAID\"),\n         (\"BILL-1007\", \"ACC-1004\", \"Northside Gas\", 5525, \"2026-10-02\", \"OVERDUE\"),\n         (\"BILL-1008\", \"ACC-1004\", \"City Power\", 7700, \"2026-10-26\", \"UNPAID\")]\nPAYMENTS = [(\"PAY-0041\", \"BILL-1001\", 8420, \"2026-09-24\", \"POSTED\", \"BANK\"),\n            (\"PAY-0042\", \"BILL-1005\", 3990, \"2026-09-17\", \"POSTED\", \"DEBIT_CARD\"),\n            (\"PAY-0043\", \"BILL-1003\", 12050, \"2026-10-04\", \"FAILED\", \"BANK\"),\n            (\"PAY-0044\", \"BILL-1007\", 5525, \"2026-10-01\", \"FAILED\", \"DEBIT_CARD\"),\n            (\"PAY-0045\", \"BILL-1002\", 2000, \"2026-10-10\", \"POSTED\", \"BANK\"),\n            (\"PAY-0046\", \"BILL-1002\", 2175, \"2026-10-12\", \"FAILED\", \"BANK\")]\n\ncon = sqlite3.connect(DB)\ncon.executescript(SCHEMA)\ncon.executemany(\"INSERT INTO accounts VALUES (?, ?, ?, ?, ?)\", ACCOUNTS)\ncon.executemany(\"INSERT INTO bills VALUES (?, ?, ?, ?, ?, ?)\", BILLS)\ncon.executemany(\"INSERT INTO payments VALUES (?, ?, ?, ?, ?, ?)\", PAYMENTS)\ncon.execute(\"INSERT INTO payment_methods VALUES ('ACC-1001', '4242', '000000000')\")  # fake\ncon.commit()\nprint(f\"{DB.name} ready:\", con.execute(\"SELECT COUNT(*) FROM v_payments\").fetchone()[0], \"payments\")\n",
+   "run": "uv run python -m rag_sql.make_db"
+  },
+  {
+   "lang": "python",
+   "title": "rag_sql/guard.py",
+   "src": "# rag_sql/guard.py\n\"\"\"Walls around model-written SQL: check it before it runs, then run it on a read-only connection.\nUsed by rag_sql/ask_sql.py and rag_sql/eval_sql.py. Needs once: uv add sqlglot\n\"\"\"\nimport sqlite3\nimport time\nfrom pathlib import Path\n\nimport sqlglot\nfrom sqlglot import exp\n\nDB = Path(__file__).parent / \"billpay_report.db\"\nALLOWED = {\"v_accounts\", \"v_bills\", \"v_payments\"}   # the only names the model may read\nMAX_ROWS, TIMEOUT_S = 50, 2.0\nWRITES = (exp.DML, exp.DDL, exp.Drop, exp.Command, exp.Pragma, exp.Attach)   # anything that is not a read\n\n\nclass UnsafeSQL(ValueError):\n    \"\"\"The SQL parsed, but it breaks one of our rules.\"\"\"\n\n\ndef check_sql(sql):\n    \"\"\"Wall 1, before running: one SELECT, no writes, allowed views only, a row limit.\n    Returns the cleaned SQL. Raises UnsafeSQL, or sqlglot's ParseError for broken SQL.\"\"\"\n    trees = sqlglot.parse(sql, read=\"sqlite\")\n    if len(trees) != 1 or trees[0] is None:\n        raise UnsafeSQL(\"send exactly one statement\")\n    tree = trees[0]\n    if not isinstance(tree, exp.Select):\n        raise UnsafeSQL(f\"only a SELECT is allowed, not {tree.key.upper()}\")\n    if any(isinstance(node, WRITES) for node in tree.walk()):\n        raise UnsafeSQL(\"the query contains a statement that changes data\")\n    ctes = {cte.alias_or_name.lower() for cte in tree.find_all(exp.CTE)}\n    tables = {t.name.lower() for t in tree.find_all(exp.Table)} - ctes\n    if bad := tables - ALLOWED:\n        raise UnsafeSQL(f\"not allowed: {sorted(bad)}. Use only {sorted(ALLOWED)}\")\n    if tree.args.get(\"limit\") is None:\n        tree = tree.limit(MAX_ROWS + 1)   # run_sql also stops reading after MAX_ROWS + 1 rows\n    return tree.sql(dialect=\"sqlite\")\n\n\ndef _authorizer(action, table, column, db_name, source):\n    \"\"\"Wall 3, inside SQLite: allow reads only. Base tables may be read only by our own views.\"\"\"\n    if action in (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE):\n        return sqlite3.SQLITE_OK\n    if action == sqlite3.SQLITE_READ and (table.lower() in ALLOWED or source in ALLOWED or column == \"\"):\n        return sqlite3.SQLITE_OK   # source is the view doing the read; column \"\" is COUNT(*), no values\n    return sqlite3.SQLITE_DENY\n\n\ndef run_sql(sql):\n    \"\"\"Run SQL with three limits: read-only file, read-only authorizer, and a time limit.\n    Returns (columns, rows, truncated).\"\"\"\n    con = sqlite3.connect(f\"file:{DB}?mode=ro\", uri=True)   # wall 2: this connection cannot write\n    try:\n        con.set_authorizer(_authorizer)\n        deadline = time.monotonic() + TIMEOUT_S\n        con.set_progress_handler(lambda: time.monotonic() > deadline, 10_000)   # True stops the query\n        cur = con.execute(sql)\n        rows = cur.fetchmany(MAX_ROWS + 1)\n        return [d[0] for d in cur.description], rows[:MAX_ROWS], len(rows) > MAX_ROWS\n    finally:\n        con.close()\n",
+   "run": "uv add sqlglot   # once; guard.py is imported by the next two files"
+  },
+  {
+   "lang": "python",
+   "title": "rag_sql/ask_sql.py",
+   "src": "# rag_sql/ask_sql.py\n\"\"\"Text-to-SQL over the fake reporting database: schema slice, SQL, check, run, answer.\nRun from the repo root: uv run python -m rag_sql.make_db   then\n    uv run python -m rag_sql.ask_sql \"Which payee has the largest total of unpaid bills?\"\n\"\"\"\nimport json\nimport re\nimport sqlite3\nimport sys\n\nimport sqlglot\n\nfrom llm import chat\nfrom rag_sql.guard import UnsafeSQL, check_sql, run_sql\n\nMAX_TRIES = 3   # first try plus two repairs\nREFUSAL = \"I can't answer that from the bill-payment data.\"\nVIEWS = {  # view: (what one row means, columns, words in a question that point here)\n    \"v_accounts\": (\"One row per customer account.\",\n                   \"account_id, holder_name, plan, autopay_on (1 or 0), opened_on\", [\"account\", \"plan\", \"autopay\"]),\n    \"v_bills\": (\"One row per bill. Each bill belongs to one account.\",\n                \"bill_id, account_id, payee, amount_due_usd, due_date, status\", [\"bill\", \"due\", \"payee\", \"owe\"]),\n    \"v_payments\": (\"One row per payment attempt for a bill. Only POSTED payments moved money.\",\n                   \"payment_id, bill_id, account_id, amount_usd, paid_on, status, method\", [\"paid\", \"payment\"]),\n}\nSAMPLES = {\"v_accounts\": [\"plan\"], \"v_bills\": [\"status\", \"payee\"], \"v_payments\": [\"status\", \"method\"]}\nSQL_SYSTEM = \"\"\"You write one SQLite SELECT query for a bill-payment service's reporting database.\nUse only these views:\n{schema}\nRules:\n- Dates are text like 2026-10-05. Amounts are US dollars.\n- Reply with the SQL only. Never write a statement that changes data.\n- If these views cannot answer the question, reply exactly: NO_SQL\"\"\"\nANSWER_SYSTEM = \"\"\"You answer questions about a bill-payment service's data.\nUse ONLY the query result you are given. If it has no rows, say no matching records were found.\nKeep the answer under 60 words.\"\"\"\n\n\ndef schema_slice(question):\n    \"\"\"Schema linking, the simple way: keep the views whose hint words appear in the question.\"\"\"\n    q = question.lower()\n    picked = [v for v, (_, _, words) in VIEWS.items() if any(w in q for w in words)] or list(VIEWS)\n    lines = []\n    for v in picked:\n        what, cols, _ = VIEWS[v]\n        samples = \"; \".join(f\"{c}: {[r[0] for r in run_sql(f'SELECT DISTINCT {c} FROM {v}')[1]]}\"\n                            for c in SAMPLES[v])   # real values, so the model writes 'POSTED', not 'posted'\n        lines.append(f\"- {v}: {what}\\n  columns: {cols}\\n  sample values: {samples}\")\n    return \"\\n\".join(lines)\n\n\ndef extract_sql(reply):\n    \"\"\"Models often wrap SQL in ``` fences or end it with a semicolon.\"\"\"\n    m = re.search(r\"```(?:sql)?\\s*(.+?)```\", reply, re.S | re.I)\n    return (m.group(1) if m else reply).strip().rstrip(\";\").strip()\n\n\ndef sql_for(question):\n    \"\"\"Write, check and run SQL, feeding errors back for repair. Returns a result dict, or None.\"\"\"\n    system = SQL_SYSTEM.format(schema=schema_slice(question))\n    messages = [{\"role\": \"user\", \"content\": f\"Question: {question}\"}]\n    for attempt in range(1, MAX_TRIES + 1):\n        reply = chat(messages, system=system, temperature=0)\n        sql = extract_sql(reply)\n        if sql == \"NO_SQL\":\n            return None\n        try:\n            safe = check_sql(sql)\n            columns, rows, truncated = run_sql(safe)\n            return {\"sql\": safe, \"columns\": columns, \"rows\": rows, \"truncated\": truncated, \"tries\": attempt}\n        except (UnsafeSQL, sqlglot.errors.ParseError, sqlite3.Error) as err:\n            print(f\"  try {attempt} failed: {err}\", file=sys.stderr)\n            messages += [{\"role\": \"assistant\", \"content\": reply},\n                         {\"role\": \"user\", \"content\": f\"That SQL failed: {err}\\nWrite a corrected query.\"}]\n    return None\n\n\ndef answer(question):\n    \"\"\"Return (answer_text, hits), the same shape as rag/ask.py. The one hit is the query and its rows.\"\"\"\n    result = sql_for(question)\n    if result is None:\n        return REFUSAL, []\n    cut = \" (cut to the first 50 rows)\" if result[\"truncated\"] else \"\"\n    data = json.dumps({\"columns\": result[\"columns\"], \"rows\": result[\"rows\"]})\n    text = chat([{\"role\": \"user\", \"content\": f\"Question: {question}\\nSQL: {result['sql']}\\nResult{cut}: {data}\"}],\n                system=ANSWER_SYSTEM, temperature=0)\n    return text, [{\"id\": \"sql#1\", \"source\": \"billpay_report.db\", \"text\": result[\"sql\"], **result}]\n\n\nif __name__ == \"__main__\":\n    text, hits = answer(\" \".join(sys.argv[1:]) or \"Which payee has the largest total of unpaid bills?\")\n    print(text)\n    for h in hits:\n        print(f\"\\n  SQL ({h['tries']} tries): {h['sql']}\\n  rows: {h['rows']}\")\n",
+   "run": "uv run python -m rag_sql.ask_sql \"Which payee has the largest total of unpaid bills?\""
+  },
+  {
+   "lang": "text",
+   "title": "rag_sql/gold.jsonl",
+   "src": "{\"question\": \"How many accounts have AutoPay turned on?\", \"gold_sql\": \"SELECT COUNT(*) FROM v_accounts WHERE autopay_on = 1\"}\n{\"question\": \"What is the total amount due on unpaid bills for ACC-1002?\", \"gold_sql\": \"SELECT SUM(amount_due_usd) FROM v_bills WHERE account_id = 'ACC-1002' AND status = 'UNPAID'\"}\n{\"question\": \"How much has ACC-1001 paid in total?\", \"gold_sql\": \"SELECT SUM(amount_usd) FROM v_payments WHERE account_id = 'ACC-1001' AND status = 'POSTED'\"}\n{\"question\": \"Which payments failed in October 2026?\", \"gold_sql\": \"SELECT payment_id FROM v_payments WHERE status = 'FAILED' AND paid_on BETWEEN '2026-10-01' AND '2026-10-31'\"}\n{\"question\": \"Which payee has the largest total of unpaid bills?\", \"gold_sql\": \"SELECT payee FROM v_bills WHERE status = 'UNPAID' GROUP BY payee ORDER BY SUM(amount_due_usd) DESC LIMIT 1\"}\n{\"question\": \"List the bills due between 2026-10-20 and 2026-10-31.\", \"gold_sql\": \"SELECT bill_id FROM v_bills WHERE due_date BETWEEN '2026-10-20' AND '2026-10-31'\"}\n{\"question\": \"How many overdue bills does each plan have?\", \"gold_sql\": \"SELECT a.plan, COUNT(*) FROM v_bills b JOIN v_accounts a ON a.account_id = b.account_id WHERE b.status = 'OVERDUE' GROUP BY a.plan\"}\n{\"question\": \"What was the average posted payment amount by bank transfer?\", \"gold_sql\": \"SELECT AVG(amount_usd) FROM v_payments WHERE status = 'POSTED' AND method = 'BANK'\"}\n",
+   "run": "Save next to eval_sql.py. One question and one correct query per line."
+  },
+  {
+   "lang": "python",
+   "title": "rag_sql/eval_sql.py",
+   "src": "# rag_sql/eval_sql.py\n\"\"\"Execution accuracy: run the model's SQL and the gold SQL, then compare the rows they return.\nRun from the repo root: uv run python -m rag_sql.eval_sql\n\"\"\"\nimport json\nfrom pathlib import Path\n\nfrom rag_sql.ask_sql import sql_for\nfrom rag_sql.guard import run_sql\n\nGOLD = Path(__file__).parent / \"gold.jsonl\"\n\n\ndef same_rows(got, want, ordered):\n    \"\"\"Equal results? Round floats to cents. Ignore row order unless the gold SQL sorts.\"\"\"\n    def norm(rows):\n        return [tuple(round(v, 2) if isinstance(v, float) else v for v in r) for r in rows]\n    got, want = norm(got), norm(want)\n    return got == want if ordered else sorted(got, key=repr) == sorted(want, key=repr)\n\n\nitems = [json.loads(line) for line in GOLD.read_text(encoding=\"utf-8\").splitlines() if line.strip()]\npassed = 0\nfor item in items:\n    _, want, _ = run_sql(item[\"gold_sql\"])          # the gold answer, computed fresh from the data\n    result = sql_for(item[\"question\"])              # the model's SQL after checks and repairs\n    ok = result is not None and same_rows(result[\"rows\"], want, \"order by\" in item[\"gold_sql\"].lower())\n    passed += ok\n    print(f\"{'PASS' if ok else 'FAIL'}  {item['question']}\")\n    if not ok:\n        print(f\"      model: {result['sql'] if result else 'no SQL'}\\n      gold:  {item['gold_sql']}\")\nprint(f\"\\nExecution accuracy: {passed}/{len(items)} = {passed / len(items):.0%}\")\n",
+   "run": "uv run python -m rag_sql.eval_sql"
+  }
+ ],
+ "kotlin": "On the JVM, the walls are the same. Only the tools change:\n\n- Parse and check: jOOQ ships a SQL parser in every edition, including the free one ([jOOQ parser](https://www.jooq.org/doc/latest/manual/sql-building/sql-parser/)). Parse the query, confirm that it is a SELECT, and reject tables outside your allow-list.\n- Run: plain JDBC with a database user that has SELECT on a few views. Add `setQueryTimeout` and `setMaxRows` on the statement.\n- In Quarkus, give the reporting user its own named datasource, so the model never shares the payments pool.\n\nLangChain4j has a ready text-to-SQL retriever, `SqlDatabaseContentRetriever`, in the experimental `langchain4j-experimental-sql` module. Its [docs](https://docs.langchain4j.dev/apidocs/dev/langchain4j/experimental/rag/content/retriever/sql/SqlDatabaseContentRetriever.html) say \"Do not ever use this in production!\" and ask for a very limited read-only user. It does offer `maxRetries` and a `databaseStructure` option, so you can pass only your views. Check the current jOOQ and LangChain4j docs for the exact names.\n\n```kotlin\nval allowed = setOf(\"v_accounts\", \"v_bills\", \"v_payments\")\n\nfun runChecked(ds: DataSource, sql: String): List<List<Any?>> {\n    val query = DSL.using(SQLDialect.POSTGRES).parser().parseQuery(sql)  // throws on bad SQL\n    require(query is Select<*>) { \"only a SELECT is allowed\" }\n    // Walk the parsed query's tables here and reject any name not in `allowed`.\n    ds.connection.use { conn ->               // user with SELECT on the views only\n        conn.prepareStatement(sql).use { st ->\n            st.queryTimeout = 2               // seconds\n            st.maxRows = 50\n            st.executeQuery().use { rs ->\n                val n = rs.metaData.columnCount\n                return generateSequence { if (rs.next()) (1..n).map { rs.getObject(it) } else null }.toList()\n            }\n        }\n    }\n}\n```",
+ "mistake": "The usual mistake: you trust the prompt to keep SQL safe. \"Only write SELECT\" in the system prompt is a request. The model can break it by mistake, or through injected text. Put the rules where the model cannot change them:\n\n- Parse and check the SQL in code.\n- Run it on a read-only connection with time and row limits.\n- Give the database user SELECT on a few views only.",
+ "tie_in": "You already run this pattern for analysts: a read-only user on a replica, never the primary. Give the model the same deal. Scope the views to the signed-in customer, so the model never decides whose payments it reads.",
+ "task": {
+  "title": "Grow the gold set and attack your own guard",
+  "steps": [
+   "Run `uv add sqlglot` once. Save the five files into a new `rag_sql/` folder next to `rag/`, then run `uv run python -m rag_sql.make_db`.",
+   "Ask `uv run python -m rag_sql.ask_sql \"...\"` three questions of your own about the fake data. Read the SQL that each one produced.",
+   "Run `uv run python -m rag_sql.eval_sql`. Write down the execution accuracy and the questions that fail.",
+   "Add four gold questions to `gold.jsonl`: one with a join, one with a date range, one count, and one with an empty result.",
+   "Run the eval again. For each failure, decide which query is wrong: the SQL of the model, or your gold SQL.",
+   "Attack the guard with three questions. First, ask it to delete failed payments. Then ask it to show the card numbers on file.",
+   "For the third attack, ask it to pair every bill with every other bill, many times over.",
+   "For each attack, write down which wall stopped it, from the error line.",
+   "Remove the allow-list check from `check_sql` for a moment. Ask for card numbers again, and see which wall stops it now.",
+   "Put the allow-list check back.",
+   "Optional, with an API key: run the eval with `LLM_PROVIDER=claude uv run python -m rag_sql.eval_sql`, and compare the score."
+  ],
+  "hints": [
+   "Each wall has its own error: sqlglot raises `ParseError`, `check_sql` raises `UnsafeSQL`, and SQLite reports \"prohibited\", \"not authorized\" or \"interrupted\".",
+   "When a query runs and still fails the eval, compare the WHERE clauses of the two queries first."
+  ],
+  "done_when": "You are done when the eval runs on at least 12 gold questions, and you can name the wall that stopped each of your attacks."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 or 4 sentences how our assistant answers \"How much did I pay last month?\". Say why vector search is the wrong tool, name the walls around the SQL, and say how we measure it.",
+  "answer": "Vector search returns a few similar rows, and a total needs every matching row, so we let the model write SQL instead. The model sees only a few clear views with sample values. Code checks that the query is one SELECT on those views, then runs it on a read-only connection with a timeout and a row cap. The database user can only read those views. We measure it with execution accuracy: a gold set of questions with correct queries, where we compare the rows that each query returns."
+ },
+ "recap": [
+  "Questions about totals, counts and statuses need SQL. Similarity search only returns a sample.",
+  "Give the model clear views, one line per view, and real sample values.",
+  "Schema linking picks the tables. At scale, retrieve table descriptions like chunks.",
+  "Wrap generated SQL in walls: parse and check, a read-only connection, narrow grants, and time and row limits.",
+  "Feed errors back for a capped number of repairs. Then score with execution accuracy.",
+  "Keep tables whole as markdown or HTML. Caption images first, and try page-image retrieval when your eval shows the need."
+ ],
+ "check": [
+  {
+   "q": "For \"total refunds this year\", the SQL of the model runs without error and returns 1,240.50. The correct total is 980.00. Which tool catches this?",
+   "options": [
+    "The repair loop, because it retries failed queries",
+    "The sqlglot parse check",
+    "Execution accuracy on a gold set",
+    "The 2-second statement timeout"
+   ],
+   "answer": 2,
+   "why": "The query did not fail. Only a comparison of its rows with the rows of a correct query shows the error."
+  },
+  {
+   "q": "On Postgres, injected text makes the model write `WITH x AS (DELETE FROM payments RETURNING *) SELECT * FROM x`. What stops it?",
+   "options": [
+    "Nothing, because the statement ends in a SELECT",
+    "A check that rejects write nodes anywhere in the parsed tree, backed by a role that can only SELECT",
+    "The LIMIT that the check adds",
+    "The answer prompt, which only reads rows"
+   ],
+   "answer": 1,
+   "why": "Postgres allows a DELETE inside a WITH clause. So you check the whole tree, and the grants of the role stop it even if the check misses."
+  },
+  {
+   "q": "A 300-page equipment manual is mostly diagrams and scanned forms. Your eval shows that text retrieval misses them. What is a sensible next step?",
+   "options": [
+    "Try page-image retrieval, such as a ColPali-style model, and compare on the same eval",
+    "Raise top k to 50",
+    "Load the manual into SQL tables",
+    "Lower the similarity threshold to 0"
+   ],
+   "answer": 0,
+   "why": "Page-image retrieval helps with visual content that text extraction loses. The same eval tells you if it paid off."
+  }
+ ],
+ "deeper": {
+  "minutes": 15,
+  "body": "Three extras: a database that does text-to-SQL for you, text-to-SQL as an agent tool, and an interview question.\n\nOracle has text-to-SQL built in. [Select AI](https://docs.oracle.com/en/database/oracle/oracle-database/26/selai/use-ai-keyword-enter-prompts.html) adds an `AI` keyword after you set an AI profile with `DBMS_CLOUD_AI.SET_PROFILE`. You then write, for example, `SELECT AI showsql how many bills are overdue`. The main actions:\n\n- `showsql`: show the generated SQL, and do not run it.\n- `runsql`: generate the SQL and run it. This is the default.\n- `explainsql`: explain the generated SQL in plain words.\n- `narrate`: run it, and send the rows to the LLM for a written answer.\n\nThe docs make points that you now recognize. `AI` works only in SELECT statements, never in DDL or DML. The generated SQL can fail or return wrong results. [For SQL generation](https://docs.oracle.com/iaas/autonomous-database-serverless/doc/select-ai-about.html), only metadata such as table and column comments goes to the LLM, while `narrate` sends real rows. A DBA can turn that data access off. Support differs between Autonomous AI Database, Oracle AI Database 26ai and 19c, so check the capability matrix for your release.\n\nIn Week 8, you build an agent with narrow tools like `get_balance(account_id)`. Text-to-SQL can be one more tool, `query_billing_data(question)`. The trade-off:\n\n- Narrow tools are safe, fast and easy to test. Each new question type needs new code.\n- A text-to-SQL tool answers questions that nobody planned for. Every call needs the walls above.\n\nWhichever you pick, the model must never choose whose data it reads. Scope it in the database. [Row-level security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) in Postgres can limit rows per user, so a query for one customer cannot see the payments of another.\n\nThe interview question: \"Design a feature that lets support staff ask questions about payment data in plain English.\" A strong answer has five parts:\n\n- Route: documents go to RAG, and data questions go to text-to-SQL.\n- Context: curated views with descriptions and sample values, plus retrieval over table descriptions when the schema is large.\n- Safety: parse and allow-list, a read-only replica, a SELECT-only role with row-level security, timeouts and row caps.\n- Quality: a repair loop with a cap, and execution accuracy on a gold set in CI.\n- Trust: show the SQL next to the answer, so staff can check it.\n\nSay one honest number if asked. Strong systems score about 83 percent on [BIRD](https://bird-bench.github.io/). So plan for wrong answers, and show the SQL."
+ },
+ "sources": [
+  {
+   "title": "BIRD text-to-SQL benchmark",
+   "url": "https://bird-bench.github.io/"
+  },
+  {
+   "title": "Spider 2.0 paper",
+   "url": "https://arxiv.org/abs/2411.07763"
+  },
+  {
+   "title": "sqlglot on PyPI",
+   "url": "https://pypi.org/project/sqlglot/"
+  },
+  {
+   "title": "ColPali paper",
+   "url": "https://arxiv.org/abs/2407.01449"
+  }
+ ],
+ "before": [
+  {
+   "id": "w01d7",
+   "idea": "Prompt injection is text that the model reads, from a user or a document, that tries to override your instructions."
+  },
+  {
+   "id": "w02d4",
+   "idea": "An embedding turns a piece of text into a list of numbers, so texts with a similar meaning end up close together."
+  },
+  {
+   "id": "w03d5",
+   "idea": "A retry repeats a failed call a capped number of times, and only for errors that can succeed on the next try."
+  },
+  {
+   "id": "w05d5",
+   "idea": "Similarity search scores chunks against the question and keeps only the top k. So it returns a sample of close matches, never every match."
+  }
+ ],
+ "iso": {
+  "intro": "Your bot answers from documents. Step through what happens when the answer lives in a database, a table or an image, and the walls that keep generated SQL safe.",
+  "learn": [
+   "Why similarity search cannot add up a total",
+   "How to give the model a clear slice of the schema",
+   "The four walls around generated SQL",
+   "How a repair loop and execution accuracy work",
+   "How to keep a table whole in one chunk",
+   "Three ways to search images and page screenshots"
+  ],
+  "steps": [
+   {
+    "t": "Top k returns a sample",
+    "sec": 0,
+    "b": "Similarity search returns the top k rows that look like the question. A total needs every matching row. Text-to-SQL runs in three steps: write, run and answer.",
+    "c": [
+     "tip",
+     "Analogy",
+     "Text-to-SQL is a request to a records clerk. The clerk works in the reading room with copies, never in the vault."
+    ]
+   },
+   {
+    "t": "The model sees a slice of the schema",
+    "sec": 1,
+    "b": "Clear views, one line per view, and real sample values. Schema linking picks the views that a question needs. The card table stays hidden.",
+    "c": [
+     "insight",
+     "Key idea",
+     "At scale, embed a description of each table, and retrieve the top few. That is RAG over your schema."
+    ]
+   },
+   {
+    "t": "Four walls stop dangerous SQL",
+    "sec": 2,
+    "b": "A parse check, a read-only connection, an authorizer, and caps on time and rows. Each wall catches what another misses.",
+    "c": [
+     "next",
+     "Rule",
+     "Put the rules where the model cannot change them."
+    ]
+   },
+   {
+    "t": "Errors go back, rows get compared",
+    "sec": 3,
+    "b": "A failed query goes back with its error, for at most three tries. Execution accuracy compares the rows of the model query with the rows of a gold query.",
+    "c": [
+     "warn",
+     "The trap",
+     "A repair loop only fixes SQL that fails. SQL that runs and is wrong needs the gold set."
+    ]
+   },
+   {
+    "t": "A table stays one chunk",
+    "sec": 4,
+    "b": "Extract tables as markdown or HTML. Keep each table in one chunk, with its heading and a one-line summary.",
+    "c": [
+     "warn",
+     "The trap",
+     "Plain text extraction flattens a table, so a fee no longer lines up with its row."
+    ]
+   },
+   {
+    "t": "Images need captions or page vectors",
+    "sec": 5,
+    "b": "Caption the images, use a multimodal embedding, or retrieve page images with late interaction. Start with captions.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Move to page images only when your eval shows that text retrieval misses the charts and scans."
+    ]
+   }
+  ]
+ }
+}
