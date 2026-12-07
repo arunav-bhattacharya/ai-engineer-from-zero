@@ -62,7 +62,7 @@
       F.forEach(function (f, i) { over += row(i, f, 'mint', 0, b >= 2); });
       if (at(1)) over += pill(EDIT, 'live edit: + "briefly"', 'danger', 1);
       if (at(2)) { over += say(R1, 'Electric: $142.50, never arrived.', 'bad', 2, { max: 200 }); over += pill(NOTE_R, 'parser: expected 4 lines', 'danger', 2); }
-      if (b === 3) over += pill(NOTE_M, 'v1/prompts closes on Nov 30, 2026', 'ink', 3);
+      if (b === 3) over += pill(NOTE_M, 'v1/prompts closes end of Nov 2026', 'ink', 3);
       if (now(0)) { go('fa', 'p', 'msg', { duration: 1000 }); go('al', 'q', 'req', { duration: 1000, delay: 1000 }); }
       if (now(2)) go('al', 'a', 'back', { duration: 1100, back: true });
     }

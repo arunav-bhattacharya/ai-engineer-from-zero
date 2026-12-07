@@ -84,7 +84,7 @@
     }
     if (k === 'store') {
       over += note(210, -150, 'your code calls the prompt by ID', 'sand', inA(lt, L[0] + .6));
-      over += note(210, -122, 'v1/prompts closes on Nov 30, 2026', 'danger', inA(lt, L[2]));
+      over += note(210, -122, 'v1/prompts closes end of Nov 2026', 'danger', inA(lt, L[2]));
       over += railL('A store owned by one vendor can close.', 'ink', inA(lt, L[3]));
       pk = loop(fa.pts, lt, L[0] + .6, L[2], 1.2, 'msg', false, 'rect');
     }

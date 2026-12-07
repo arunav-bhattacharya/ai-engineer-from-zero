@@ -120,7 +120,7 @@ class PromptBuilder(Scene):
         lab = T("call it by ID", 28, DIM).next_to(a, UP, buff=0.2)
         self.go(s, 0, FadeIn(app), FadeIn(st), GrowArrow(a), FadeIn(lab), rt=0.9)
         self.travel(a, GOLD, 0.8)
-        date = T("Stored prompt objects shut down: November 30, 2026", 34, RED).next_to(VGroup(app, st), DOWN, buff=0.9)
+        date = T("Stored prompt objects shut down: end of November 2026", 34, RED).next_to(VGroup(app, st), DOWN, buff=0.9)
         cross = Cross(st, stroke_color=RED, stroke_width=6)
         self.go(s, 2, Write(date), rt=1.0)
         self.play(Create(cross), a.animate.set_color(RED), run_time=0.6)
