@@ -39,6 +39,9 @@ for S in $(printf '%s\n' "${SHAS[@]}" | sort -u); do
   fi
 done
 
+# a very faint score under the video narration of each new lesson (music.py skips tracks that already have it)
+$PY redo/pipeline/music.py "${LIDS[@]}"
+
 # rebuild and publish every lesson that is live, plus the new ones
 live=$( (ls web/redo; printf '%s\n' "${LIDS[@]}") | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$' | sort -u)
 for L in $live; do
