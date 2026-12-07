@@ -1,0 +1,149 @@
+{
+  "lesson": "w01d9",
+  "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w01d9.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+  "steps": [
+    {
+      "beats": [
+        {
+          "text": "The ticket bot at PayRiver puts 1 refund ticket in 5 under the wrong label.",
+          "say": "The ticket bot at Pay River puts one refund ticket in five under the wrong label."
+        },
+        {
+          "text": "A teammate says: fine-tune a model. It sounds like the serious fix. It is also the slowest and the most expensive one."
+        },
+        {
+          "text": "First, build an eval. Then every fix gets a score."
+        },
+        {
+          "text": "Then try the fixes in order: the prompt, then RAG, then fine-tuning.",
+          "say": "Then try the fixes in order: the prompt, then rag, then fine-tuning."
+        }
+      ],
+      "rule": [
+        "next",
+        "Rule",
+        "Fix it in the cheapest place first."
+      ]
+    },
+    {
+      "beats": [
+        {
+          "text": "A prompt changes what you send: the briefing from w01d8.",
+          "say": "A prompt changes what you send: the briefing from the lesson on prompts and context."
+        },
+        {
+          "text": "RAG changes what the model can read. Your code adds the right passages to the call.",
+          "say": "Rag changes what the model can read. Your code adds the right passages to the call."
+        },
+        {
+          "text": "Fine-tuning changes the model itself. More training on your examples moves its weights."
+        },
+        {
+          "text": "Only fine-tuning changes the model. So it costs the most, and it comes last."
+        }
+      ],
+      "rule": [
+        "insight",
+        "Key idea",
+        "Only fine-tuning changes the model itself."
+      ]
+    },
+    {
+      "beats": [
+        {
+          "text": "Your Mac already runs an open model. In w01d3, you pulled qwen3.5:4b, and its weights are a file on your disk.",
+          "say": "Your Mac already runs an open model. In the lesson on your first model, you pulled a small Qwen model with Ollama. Its weights are a file on your disk."
+        },
+        {
+          "text": "A closed model runs only on the servers of its vendor. You reach it through an API.",
+          "say": "A closed model runs only on the servers of its vendor. You reach it through an A P I."
+        },
+        {
+          "text": "Weights alone are not open source. The OSI also asks for the code and details of the training data. So we say open weights.",
+          "say": "Weights alone are not open source. The O S I also asks for the code and details of the training data. So we say open weights."
+        },
+        {
+          "text": "Read the license. Apache 2.0 allows a paid product. Llama 4 needs a separate license above 700 million monthly users.",
+          "say": "Read the license. Apache two point zero allows a paid product. Llama four needs a separate license above seven hundred million monthly users."
+        }
+      ],
+      "rule": [
+        "tip",
+        "Tip",
+        "Read the license. A download is not always allowed in a paid product."
+      ]
+    },
+    {
+      "beats": [
+        {
+          "text": "With a local model, nothing leaves your machine."
+        },
+        {
+          "text": "With a closed API, the vendor processes your prompts under its terms.",
+          "say": "With a closed A P I, the vendor processes your prompts under its terms."
+        },
+        {
+          "text": "An API bills per token, so the bill grows with traffic. Your own hardware costs money up front, and then each token is cheap.",
+          "say": "An A P I bills per token, so the bill grows with traffic. Your own hardware costs money up front, and then each token is cheap."
+        },
+        {
+          "text": "A vendor can retire a model. Weights that you hold cannot be withdrawn."
+        }
+      ],
+      "rule": [
+        "insight",
+        "Key idea",
+        "Your own eval decides whether the quality gap matters."
+      ]
+    },
+    {
+      "beats": [
+        {
+          "text": "On a 32 GB Mac, the GPU can use about 21 GB of the shared memory.",
+          "say": "On a Mac with thirty-two gigabytes, the G P U can use about twenty-one gigabytes of the shared memory."
+        },
+        {
+          "text": "An 8B model in bf16 takes 2 bytes per weight: about 16 GB.",
+          "say": "A model with eight billion weights, in a sixteen-bit format, takes two bytes per weight. That is about sixteen gigabytes."
+        },
+        {
+          "text": "At 4-bit, the same model needs about 4 GB.",
+          "say": "At four bits per weight, the same model needs about four gigabytes."
+        },
+        {
+          "text": "The KV cache grows with the context. At 131,072 tokens, it takes about 17 GB, and the GPU is full.",
+          "say": "The K V cache grows with the context. At about a hundred and thirty thousand tokens, it takes about seventeen gigabytes, and the G P U is full."
+        }
+      ],
+      "rule": [
+        "warn",
+        "Watch out",
+        "A long context can make the cache bigger than the weights."
+      ]
+    },
+    {
+      "beats": [
+        {
+          "text": "A fact changes: the late fee drops from $35 to $25.",
+          "say": "A fact changes: the late fee drops from thirty-five dollars to twenty-five dollars."
+        },
+        {
+          "text": "With RAG, you edit one document. The next answer uses the new fee.",
+          "say": "With rag, you edit one document. The next answer uses the new fee."
+        },
+        {
+          "text": "A habit is different, such as the label set in every reply. Fine-tune for a habit only if the eval shows a gap."
+        },
+        {
+          "text": "RAG changes what the model knows. Fine-tuning changes how it behaves.",
+          "say": "Rag changes what the model knows. Fine-tuning changes how it behaves."
+        }
+      ],
+      "rule": [
+        "next",
+        "Rule",
+        "RAG changes what the model knows. Fine-tuning changes how it behaves."
+      ]
+    }
+  ]
+}

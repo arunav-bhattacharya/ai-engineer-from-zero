@@ -1,0 +1,93 @@
+{
+  "slug": "w01d9-fix",
+  "title": "The cheapest fix first",
+  "after": 1,
+  "scenes": [
+    {
+      "id": "ask",
+      "beat": "QUESTION",
+      "lines": [
+        "Here is a question.",
+        "A ticket bot puts one refund ticket in five under the wrong label.",
+        "You can change the prompt, add rag, or fine-tune the model. Which fix do you try first?",
+        "Make a guess. The biggest fix? The cheapest? ..."
+      ]
+    },
+    {
+      "id": "why",
+      "beat": "FAMILIAR + PAIN",
+      "lines": [
+        "Start with something that you know: a bug in your own code.",
+        "You do not rewrite the whole service for one wrong branch. You fix the smallest thing that can work.",
+        "And a test tells you whether the fix worked.",
+        "With a model, the urge is different. Fine-tuning sounds like real machine learning, and a prompt edit sounds too simple."
+      ]
+    },
+    {
+      "id": "again",
+      "beat": "OBVIOUS FIX + BREAK",
+      "lines": [
+        "So here is the obvious fix. Fine-tune a model on our tickets.",
+        "You collect a thousand labeled tickets, and you pay for a training run. A week later, the new model is ready.",
+        "Is it better? Nobody knows. No eval gives it a score.",
+        "And next month, the late fee changes from thirty-five dollars to twenty-five. The tuned model still says thirty-five.",
+        "Well. That is a lot of work for a guess."
+      ]
+    },
+    {
+      "id": "analogy",
+      "beat": "ANALOGY + MAP",
+      "lines": [
+        "Think of a new colleague who does a job the wrong way.",
+        "First, you give a clearer briefing. If that is not enough, you hand over the current handbook.",
+        "Only then do you pay for a training course.",
+        "Map it part by part. The briefing is the prompt. The handbook is the context that rag fills.",
+        "The course is fine-tuning, because it changes the colleague.",
+        "The picture breaks at one point. A course does not teach next month's fee. So facts stay in the handbook."
+      ]
+    },
+    {
+      "id": "predict",
+      "beat": "PREDICT + SHOW",
+      "lines": [
+        "Back to our question. Try the cheap fix first, and score it. The numbers here are an example.",
+        "The eval runs one hundred refund tickets. Twenty get the wrong label.",
+        "Now give the prompt one rule per label, with its reason, and two solved examples.",
+        "Pause, and guess the new score. ...",
+        "Five wrong in one hundred. The fix took minutes, and the eval proved it."
+      ]
+    },
+    {
+      "id": "name",
+      "beat": "NAME",
+      "lines": [
+        "So here is the order: fix it in the cheapest place first.",
+        "The prompt changes what you send. Rag changes what the model can read.",
+        "Fine-tuning changes the weights of the model itself.",
+        "And the rule of thumb. Rag changes what the model knows. Fine-tuning changes how it behaves."
+      ]
+    },
+    {
+      "id": "limits",
+      "beat": "GUARDRAIL",
+      "lines": [
+        "Now the limits. Fine-tuning still has a place.",
+        "Say that the team needs one wrong label in one hundred, and the prompt stops at five. That is a measured gap.",
+        "A long list of rules repeats in every call. A small tuned model can learn that habit, and each call costs less.",
+        "But every new base model means that you train again.",
+        "So run the same eval on both models. Ship the tuned one only if it wins, and keep the prompted one as the fallback."
+      ]
+    },
+    {
+      "id": "moral",
+      "beat": "MORAL + RECAP",
+      "lines": [
+        "So, the moral of the story.",
+        "Every fix gets a score from the same eval.",
+        "Try the prompt, then rag, then fine-tuning.",
+        "Rag for facts. Fine-tuning for habits.",
+        "The most powerful fix is rarely the first one to try."
+      ]
+    }
+  ]
+}
