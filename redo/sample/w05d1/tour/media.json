@@ -1,0 +1,147 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 23.815,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.65,
+     "text": "A customer asks your support bot: when does AutoPay run, and what if that day is a holiday?"
+    },
+    {
+     "t": 6.9,
+     "d": 2.972,
+     "text": "Your app sends the question to the model, and nothing else."
+    },
+    {
+     "t": 10.622,
+     "d": 5.54,
+     "text": "The model never saw your help center. So it answers with confidence: AutoPay runs on the due date."
+    },
+    {
+     "t": 16.912,
+     "d": 5.603,
+     "text": "The help center says 2 days before the due date. The answer sounds sure, and it is wrong."
+    }
+   ]
+  },
+  {
+   "dur": 21.018,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.482,
+     "text": "Now we fix it. Your app asks the retriever for the chunks closest to the question."
+    },
+    {
+     "t": 6.732,
+     "d": 3.203,
+     "text": "Retrieve: the retriever finds one chunk from the AutoPay page."
+    },
+    {
+     "t": 10.685,
+     "d": 4.303,
+     "text": "Augment: your app puts that chunk in the prompt as block one, then the question."
+    },
+    {
+     "t": 15.738,
+     "d": 3.98,
+     "text": "Generate: the model answers from the chunk, and it cites block one."
+    }
+   ]
+  },
+  {
+   "dur": 30.086,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.12,
+     "text": "Now a simpler option. Your app skips the search, and puts every page in the prompt, on every call."
+    },
+    {
+     "t": 8.37,
+     "d": 7.512,
+     "text": "Under about 200,000 tokens, roughly 500 pages, that works. Prompt caching makes the repeats cheaper."
+    },
+    {
+     "t": 16.632,
+     "d": 5.135,
+     "text": "One local trap. By default, Ollama reads only about 4,000 tokens."
+    },
+    {
+     "t": 22.516,
+     "d": 6.27,
+     "text": "It cuts the rest of the prompt, with no warning. So raise the context length in the Ollama settings."
+    }
+   ]
+  },
+  {
+   "dur": 21.463,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.808,
+     "text": "Option three trains the model further on your examples. That changes the model itself."
+    },
+    {
+     "t": 7.058,
+     "d": 5.497,
+     "text": "It learns a style or a format well. A new fact needs many wordings before it sticks."
+    },
+    {
+     "t": 13.305,
+     "d": 6.858,
+     "text": "Then a fee changes. Fine-tuning needs a new training run. RAG needs one re-index."
+    }
+   ]
+  },
+  {
+   "dur": 23.034,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.341,
+     "text": "Now choose. Size comes first. A 60-page FAQ is about 48,000 tokens. It fits."
+    },
+    {
+     "t": 9.591,
+     "d": 5.844,
+     "text": "The dispute rules are 10,000 pages, about 8 million tokens. That is 40 times the line."
+    },
+    {
+     "t": 16.185,
+     "d": 5.548,
+     "text": "They also change every week, and users want sources. So the dispute rules need RAG."
+    }
+   ]
+  },
+  {
+   "dur": 30.696,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.177,
+     "text": "A RAG system has two halves. Ingest runs offline: it loads, chunks, embeds and stores the docs."
+    },
+    {
+     "t": 8.427,
+     "d": 6.028,
+     "text": "Query runs on every question. It embeds the question with the same model, and finds the closest chunks."
+    },
+    {
+     "t": 15.205,
+     "d": 6.923,
+     "text": "Now the retriever brings the late fee chunk by mistake. The model has no AutoPay fact, so it says: I do not know."
+    },
+    {
+     "t": 22.878,
+     "d": 6.518,
+     "text": "No prompt can recover a fact that never arrived. So when an answer is wrong, look first at what the retriever found."
+    }
+   ]
+  }
+ ]
+}

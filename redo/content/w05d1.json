@@ -1,0 +1,439 @@
+{
+ "id": "w05d1",
+ "title": "Why RAG",
+ "minutes": 45,
+ "goal": "By the end, you can explain what RAG is, and choose between long context, RAG and fine-tuning for a problem with a rough size rule.",
+ "guess": {
+  "q": "The help center of your bill-payment app is 40 pages, and it changes twice a year. What do you try first?",
+  "options": [
+   "Fine-tune a model on the 40 pages",
+   "Put all 40 pages in the prompt, and turn on prompt caching",
+   "Set up a vector database and a RAG pipeline",
+   "Use the biggest model that you can find, with no docs at all"
+  ],
+  "answer": 1,
+  "why": "Forty pages is far below the line where Anthropic says that you can skip RAG: about 200,000 tokens, roughly 500 pages. All of it in the prompt, with caching, is the least code that works."
+ },
+ "terms": [
+  {
+   "term": "RAG",
+   "plain": "Retrieval-augmented generation. Your code finds the passages that answer a question, and puts them in the prompt."
+  },
+  {
+   "term": "Retriever",
+   "plain": "The code that searches your docs and returns the few passages closest to the question."
+  },
+  {
+   "term": "Chunk",
+   "plain": "A short piece of a document, a few paragraphs at most. The retriever searches each chunk on its own."
+  },
+  {
+   "term": "Long context",
+   "plain": "All of your documents in the prompt, on every call."
+  },
+  {
+   "term": "Fine-tuning",
+   "plain": "More training for a model on your own examples. It changes the model itself."
+  },
+  {
+   "term": "Knowledge cutoff",
+   "plain": "The date after which the model saw no training data."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A bot that never read your help center",
+   "body": "Picture a Monday at Acme BillPay, a made-up bill-payment app. A customer asks the new support bot: \"When does AutoPay run, and what if that day is a holiday?\" The bot answers at once, calm and sure. AutoPay runs on the due date, it says. The help center says 2 days before the due date. Now the customer pays late, and a late fee follows.\n\nThis trap catches smart teams, because the bot sounds like it knows. A model knows only its training data, the huge pile of text that it learned from. That pile stops at a date called the knowledge cutoff. The model never saw the help pages of your product or the runbooks of your team. Ask it anyway, and it often answers with confidence. It learned to give a fluent reply, so it rarely says \"I do not know\".\n\nIn w04d6, you pasted the source text into the prompt by hand, and the model answered from it. That works for one page. In this lesson, we look at three ways to give a model your facts at scale. You can put everything in the prompt, fetch only what each question needs, or train the model further. Then we choose between them with a rough size rule.\n\nFirst, the problems with a model that answers from memory are easy to predict:\n\n- It guesses from similar products that it read about, so the answer sounds right and can be wrong.\n- It cannot say where the answer came from, so nobody can check it.\n- Fees and cutoff times change. The training data stays frozen.\n- A rule such as \"be accurate\" does not help. The model has no facts to be accurate with.\n\nIn a payments product, one wrong cutoff time means that a customer pays late and gets a fee. The code for this lesson shows the problem with Acme BillPay. No model can know its rules, because the product does not exist.\n\nSo the model needs the facts at question time. Next, we give it an open book.",
+   "refs": [
+    {
+     "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al.)",
+     "url": "https://arxiv.org/abs/2005.11401",
+     "kind": "read"
+    },
+    {
+     "title": "Building A Generative AI Platform, Chip Huyen",
+     "url": "https://huyenchip.com/2024/07/25/genai-platform.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Ask about a product the model never saw",
+    "minutes": 4,
+    "steps": [
+     "Check that the Ollama app runs (its icon is in the menu bar), and that `llm.py` from w03d1 is at the repo root.",
+     "Save `w05/why_rag.py` from the Code section, and run `uv run python w05/why_rag.py`.",
+     "Read only the WITHOUT CONTEXT answer. Run the script a second time, and compare the two closed-book answers."
+    ],
+    "expect": "Usually a fluent closed-book answer with details that the model made up, and the two runs often disagree. Some models say that they do not know this product, which is the better result. The WITH CONTEXT answer says 2 days before the due date, or the business day before a holiday."
+   }
+  },
+  {
+   "h": "An open book at question time",
+   "body": "Think back to school. In a closed-book exam, you answer from memory. In an open-book exam, you look things up. Now add a fast librarian: for each question, the librarian brings you five pages, and you answer from them.\n\nThat is retrieval-augmented generation, or RAG. It gives the model the right facts at question time. Your code finds the passages, and the model reads them and writes the answer. The search code is the retriever, the librarian of the picture. It searches chunks, short pieces of your docs a few paragraphs long, so only the useful parts go into the prompt. RAG runs in three steps:\n\n1. Retrieve: search your docs for the chunks closest in meaning to the question, usually the top 3 to 5. The last section shows how \"closest\" works.\n2. Augment: add those chunks to the prompt as numbered context.\n3. Generate: the model answers from that context, and it cites it.\n\nHere is a small example. A user asks, \"How much is the late fee?\" The retriever finds a chunk: \"A $30 late fee applies if payment arrives after 8 p.m. on the due date.\" Your code builds the prompt with that chunk as block [1], then the question. The model replies, \"The late fee is $30 [1].\" The fact came from the chunk.\n\nPerhaps you think, \"So RAG is a new kind of model.\" Look again. It is the grounded prompt from w04d6, with code that picks the context for you. The model itself never changes. Only the prompt changes from question to question.\n\nSo a doc edit reaches the answers as soon as you re-index. To re-index, you run your ingest script again. It reads the docs again and rebuilds the search index. There is no training run.\n\nThe picture breaks in one place. A real student also uses what the student remembers, and so does the model. So your prompt tells it to answer only from the pages, and to say that it does not know otherwise.\n\nRAG is one way to hand over the facts. Next, we look at the simplest way: hand over everything.",
+   "refs": [
+    {
+     "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al.)",
+     "url": "https://arxiv.org/abs/2005.11401",
+     "kind": "read"
+    },
+    {
+     "title": "RAG, LangChain4j docs",
+     "url": "https://docs.langchain4j.dev/tutorials/rag",
+     "kind": "docs"
+    },
+    {
+     "title": "Patterns for Building LLM-based Systems and Products, Eugene Yan",
+     "url": "https://eugeneyan.com/writing/llm-patterns/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Do the three steps by hand",
+    "minutes": 5,
+    "steps": [
+     "Create `w05/rag_by_hand.py` from the code below. Its retriever only counts shared words.",
+     "Run `uv run python w05/rag_by_hand.py`, and read the scores and the answer.",
+     "Run it with `\"Is there a fee to pay by debit card?\"`, then with `\"When does automatic payment happen?\"`."
+    ],
+    "expect": "`scores: [1, 0, 4]` picks the late fee passage, and the answer cites [1]. The debit card question ties at `[0, 2, 2]`. The automatic payment question scores `[0, 0, 0]`, because it shares no words with \"AutoPay\", so the pick is luck. The embeddings in w05d3 match meaning instead of words.",
+    "code": {
+     "lang": "python",
+     "title": "w05/rag_by_hand.py",
+     "src": "# w05/rag_by_hand.py\n\"\"\"Retrieve, augment, generate, with a shared-word score instead of embeddings.\nRun: uv run python w05/rag_by_hand.py \"How much is the late fee?\"\n\"\"\"\nimport re\nimport sys\n\nfrom llm import chat\n\nPASSAGES = [\n    \"AutoPay runs 2 days before the due date.\",\n    \"Debit card payments cost $3 each. Bank payments are free.\",\n    \"The late fee is $30. You can ask for one waiver every 12 months.\",\n]\nquestion = \" \".join(sys.argv[1:]) or \"How much is the late fee?\"\n\n\ndef words(text):\n    return set(re.findall(r\"[a-z0-9$]+\", text.lower()))\n\n\n# 1. Retrieve: score each passage by the words it shares with the question.\nscores = [len(words(question) & words(p)) for p in PASSAGES]\nbest = PASSAGES[scores.index(max(scores))]\nprint(\"scores:\", scores, \"-> retrieved:\", best)\n# 2. Augment: put the passage in the prompt as numbered context.\nprompt = f\"Context:\\n[1] {best}\\n\\nQuestion: {question}\"\n# 3. Generate: the model answers from the context and cites it.\nprint(chat([{\"role\": \"user\", \"content\": prompt}], system=\"Answer only from the context. Cite [1].\"))\n",
+     "run": "uv run python w05/rag_by_hand.py \"How much is the late fee?\""
+    }
+   }
+  },
+  {
+   "h": "Small docs: put everything in the prompt",
+   "body": "Picture the help center of Acme BillPay in its first year: 40 pages. Why build a search system for 40 pages? Modern models accept very long prompts. So you can paste every page into every call. This is long context, and it is often the simplest choice.\n\n[Anthropic gives a size line](https://www.anthropic.com/engineering/contextual-retrieval) for it. Under about 200,000 tokens, roughly 500 pages, you can put the whole knowledge base in the prompt. In their tests, prompt caching (w03d6) then cut latency by more than half, and cost by up to 90%. The article is from 2024, and it is still on their site.\n\nThe costs show up as the docs grow:\n\n- You pay for every input token on every call. Caching makes repeats cheaper, and the provider still bills them.\n- Models use long prompts less well as they grow. w02d3 called this context rot.\n- Past the context window of the model, the most tokens that it can read in one call, the docs do not fit at all.\n\nWatch for one local trap. On machines with less than 24 GB of GPU memory, [the default context of Ollama](https://docs.ollama.com/faq) is only about 4,000 tokens. GPU memory is the memory that the graphics chip uses to run the model. Your 32 GB Mac is below that line, because macOS lets the GPU use only part of its memory. Ollama cuts a longer prompt, and it gives no warning. Raise the limit with the context length slider in the Settings of the Ollama app, as in the setup lesson (w00s).\n\nSo the prompt that you send and the prompt that the model reads can differ. Next, we look at the option that changes the model itself.",
+   "refs": [
+    {
+     "title": "Contextual Retrieval in AI Systems, Anthropic",
+     "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+     "kind": "read"
+    },
+    {
+     "title": "FAQ, Ollama docs",
+     "url": "https://docs.ollama.com/faq",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Watch the 4,000-token cut",
+    "minutes": 6,
+    "steps": [
+     "Create `w05/context_limit.py` from the code below, and run `uv run python w05/context_limit.py`.",
+     "Compare the two columns. Find the row where the second column stops its growth.",
+     "In the Ollama app, open Settings, and move the context length slider up, for example to 32k. Run the script again."
+    ],
+    "expect": "The second column follows the first, then it stops at about 4,000 (the default limit is 4,096), while the first column grows on. Ollama dropped the rest of the prompt, with no error. After the change, the two columns stay close. It all runs on your Mac, so it is free.",
+    "code": {
+     "lang": "python",
+     "title": "w05/context_limit.py",
+     "src": "# w05/context_limit.py\n\"\"\"Send longer and longer prompts to Ollama and see how many tokens it really read.\nRun: uv run python w05/context_limit.py\n\"\"\"\nfrom openai import OpenAI\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nPAGE = \"AutoPay runs 2 days before the due date. \" * 50   # about 500 tokens of filler\n\nfor pages in (1, 4, 12, 24):\n    # A different first line each time, so Ollama cannot reuse the last prompt from its cache.\n    text = f\"Test {pages}.\\n\" + PAGE * pages + \"\\nQuestion: When does AutoPay run? Answer in five words.\"\n    resp = client.chat.completions.create(\n        model=\"qwen3.5:4b\", messages=[{\"role\": \"user\", \"content\": text}], max_tokens=20\n    )\n    print(f\"sent about {len(text) // 4:>6,} tokens   model read {resp.usage.prompt_tokens:>6,}\")\n",
+     "run": "uv run python w05/context_limit.py"
+    }
+   }
+  },
+  {
+   "h": "Fine-tuning teaches style and format",
+   "body": "Perhaps you think, \"Why not train the model on the help center? Then it knows the facts for good.\" That is fine-tuning: you train the model further on your own examples. It changes the weights of the model, the numbers that it learned in training. It is good at a style or an output format.\n\nIt is a poor place to store facts. [A study from late 2023](https://arxiv.org/abs/2312.05934) compared the two ways to add knowledge. RAG did better than plain fine-tuning on the raw text, both for facts that the model saw before and for new ones. The authors wrote that models \"struggle to learn new factual information\" this way. Why? Training moves the weights a little toward each example, so one mention of a fact barely moves them. The study found that it helps to show the model the same fact in many different wordings.\n\nFacts fit fine-tuning badly for other reasons too:\n\n- Every doc change means a new training run, and a new model to test and deploy.\n- You need hundreds or thousands of good examples, and they take time to collect.\n- You cannot point to the document that an answer came from. Auditors and support agents will ask.\n- The model can still mix facts up or invent details.\n\nBack to the exam. Fine-tuning is a month of extra classes. Afterwards, the student writes in the house style. Ask about a fee from last week, and the memory is still blurry.\n\n**Fine-tuning changes how the model behaves. Facts that change go in the prompt.**\n\nUse fine-tuning for behavior, such as a house tone or a strict output format. w11d3 covers when it pays off. Next, we put the three options side by side.",
+   "refs": [
+    {
+     "title": "Fine-Tuning or Retrieval? (Ovadia et al.)",
+     "url": "https://arxiv.org/abs/2312.05934",
+     "kind": "read"
+    },
+    {
+     "title": "Is Fine-Tuning Still Valuable?, Hamel Husain",
+     "url": "https://hamel.dev/blog/posts/fine_tuning_valuable.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Change a fact in seconds",
+    "minutes": 3,
+    "steps": [
+     "Open `w05/why_rag.py` in VS Code. In `CONTEXT`, change \"2 days\" to \"3 days\", and save the file.",
+     "Run `uv run python w05/why_rag.py` again, and read the WITH CONTEXT answer.",
+     "Change it back to \"2 days\"."
+    ],
+    "expect": "The open-book answer now says 3 days. It took one edit and one run, with no training. With fine-tuning, the same change needs a new training run and a new model to test."
+   }
+  },
+  {
+   "h": "Size first, then change, then sources",
+   "body": "Picture the Friday planning meeting. One person says that long context won, and RAG is old news. Another person says that RAG is still the answer. Who is right?\n\nThe data says: it depends, and it names the factors. [A 2025 benchmark called LaRA](https://mlanthology.org/icml/2025/li2025icml-lara/) tested 11 models on long context and on RAG. Its title calls the result \"No Silver Bullet\": no single option wins. The best choice depended on several things:\n\n- what the model can do\n- how long the context is\n- the type of task\n- how the retrieval works\n\nSo ask a few questions, in this order:\n\n1. How much text is there? Under about 200,000 tokens, try long context with caching first.\n2. How often does it change? Weekly changes favor RAG, because a change is a re-index.\n3. Do users need sources, or do access rules apply? RAG controls exactly what enters each prompt.\n4. Is the real problem style or format? Try a better prompt first, then fine-tuning.\n\nThe options also combine. Many real systems use RAG with a well-prompted or fine-tuned model.\n\nFor the first question, a rough size is enough. Multiply pages by about 800 tokens, a safe high guess for a dense page. The worked example does this for three sources. Next, we open the RAG box and look at its two halves.",
+   "refs": [
+    {
+     "title": "LaRA: no silver bullet for LC or RAG routing (ICML 2025)",
+     "url": "https://mlanthology.org/icml/2025/li2025icml-lara/",
+     "kind": "read"
+    },
+    {
+     "title": "RAG is Dead, Context Engineering is King, Latent Space",
+     "url": "https://www.latent.space/p/chroma",
+     "kind": "listen"
+    }
+   ],
+   "try": {
+    "title": "Measure two folders against the line",
+    "minutes": 4,
+    "steps": [
+     "Create `w05/size_check.py` from the code below.",
+     "Run `uv run python w05/size_check.py w05`, your own week folder.",
+     "Run `uv run python w05/size_check.py .venv`, the source code of every library in your project."
+    ],
+    "expect": "The week folder is small, a few thousand tokens at most. It is under the line, so long context works. The `.venv` folder is millions of tokens (about 13 million in our test), dozens of times the line. A bot over it needs RAG.",
+    "code": {
+     "lang": "python",
+     "title": "w05/size_check.py",
+     "src": "# w05/size_check.py\n\"\"\"Rough size check: would this folder fit in one prompt?\nRun: uv run python w05/size_check.py w05/sample_docs\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nLIMIT = 200_000                       # tokens: the \"just put it in the prompt\" line\nCHARS_PER_TOKEN = 4                   # rough rule for English text and code\nSUFFIXES = (\".md\", \".txt\", \".py\")\n\nfolder = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent / \"sample_docs\")\nfiles = [p for p in folder.rglob(\"*\") if p.suffix in SUFFIXES and p.is_file()]\nchars = sum(len(p.read_text(encoding=\"utf-8\", errors=\"replace\")) for p in files)\ntokens = chars // CHARS_PER_TOKEN\n\nprint(f\"{len(files):,} files, about {tokens:,} tokens\")\nif tokens < LIMIT:\n    print(\"Under the line: try long context with prompt caching first.\")\nelse:\n    print(f\"About {tokens / LIMIT:,.0f} times the line: use RAG.\")\n",
+     "run": "uv run python w05/size_check.py w05"
+    }
+   }
+  },
+  {
+   "h": "Two halves, and where answers go wrong",
+   "body": "Open the RAG box, and you find two halves. Both rest on an embedding model (w02d4). It turns a text into a list of numbers, a vector, so that texts with similar meaning get similar numbers. \"Can you forgive my overdue charge?\" lands near a chunk with the heading \"Late fees > Courtesy waiver\", and the two share no words. That is what \"closest\" means in the retrieve step.\n\nBoth halves must use the same embedding model. Each model lays out meaning in its own way, so you cannot compare the numbers from two models.\n\nIngest runs offline, whenever the docs change:\n\n1. Load the docs.\n2. Split them into chunks.\n3. Embed each chunk.\n4. Store the vectors with their text.\n\nQuery runs online, on every question:\n\n1. Embed the question with the same model.\n2. Find the closest chunks.\n3. Build the prompt, and call the model.\n\nIngest can take minutes, and nobody waits for it. Query sits on the request path, so its time adds to every reply.\n\nRAG is a workaround for missing knowledge. It does not cure made-up answers. If the right chunk never reaches the prompt, no model can recover the fact. This trips up most teams: they tune the prompt when the bug is in retrieval. Remember the librarian. With the wrong pages, even a brilliant student fails.\n\n**When an answer is wrong, look first at what the retriever found.**\n\nWe started with a bot that guessed the AutoPay date. Now you know three ways to hand it the facts, a size rule to choose between them, and the two halves of RAG. In your own work, find one wrong bot answer, and ask what was in its prompt. Next, in w05d2, we load real docs and cut them into chunks.",
+   "refs": [
+    {
+     "title": "Patterns for Building LLM-based Systems and Products, Eugene Yan",
+     "url": "https://eugeneyan.com/writing/llm-patterns/",
+     "kind": "read"
+    },
+    {
+     "title": "Enhancing Financial Question Answering (FinRAG-QA)",
+     "url": "https://arxiv.org/abs/2609.03654",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Feed the model the wrong passage",
+    "minutes": 4,
+    "steps": [
+     "In `w05/why_rag.py`, set `CONTEXT = \"The late fee is $30.\"`, a passage from the wrong doc.",
+     "Run `uv run python w05/why_rag.py`, and read the WITH CONTEXT answer.",
+     "Undo the change."
+    ],
+    "expect": "The open-book answer says `I don't know`, or it guesses. Either way, the right fact never reached the prompt, so no prompt wording can bring it back. That is a retrieval bug, and it is the first place to look."
+   }
+  }
+ ],
+ "analogy": "RAG is an open-book exam with a fast librarian. The model is the student, and the retriever is the librarian who brings five pages for each question. If the librarian brings the wrong pages, even a brilliant student fails, so you fix retrieval first. Long context carries the whole library into the exam room, which works for a thin book. Fine-tuning is a month of extra classes: good for style, blurry for facts. The picture breaks in one place. A real student also uses memory, and so does the model. Your prompt must tell it to answer only from the pages, and to say \"I do not know\" otherwise.",
+ "diagram": "<svg viewBox=\"0 0 520 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Three ways to give a model your facts: long context, RAG and fine-tuning\"><rect class=\"bx\" x=\"180\" y=\"12\" width=\"160\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"37\" font-size=\"13\" text-anchor=\"middle\">Give model facts</text><line class=\"ln\" x1=\"230\" y1=\"54\" x2=\"104\" y2=\"92\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"260\" y1=\"54\" x2=\"260\" y2=\"92\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"290\" y1=\"54\" x2=\"416\" y2=\"92\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"24\" y=\"96\" width=\"136\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"92\" y=\"121\" font-size=\"13\" text-anchor=\"middle\">Long context</text><rect class=\"bxt\" x=\"192\" y=\"96\" width=\"136\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"121\" font-size=\"13\" text-anchor=\"middle\">RAG</text><rect class=\"bxp\" x=\"360\" y=\"96\" width=\"136\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"428\" y=\"121\" font-size=\"13\" text-anchor=\"middle\">Fine-tune</text><text class=\"ts\" x=\"92\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">paste all docs</text><text class=\"ts\" x=\"92\" y=\"178\" font-size=\"11\" text-anchor=\"middle\">under ~200K tokens</text><text class=\"ts\" x=\"260\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">fetch top chunks</text><text class=\"ts\" x=\"260\" y=\"178\" font-size=\"11\" text-anchor=\"middle\">update by re-index</text><text class=\"ts\" x=\"428\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">changes behavior</text><text class=\"ts\" x=\"428\" y=\"178\" font-size=\"11\" text-anchor=\"middle\">poor store of facts</text></svg>",
+ "diagram_caption": "Three ways to give a model your facts. RAG fetches only what each question needs.",
+ "worked": {
+  "title": "Pick an approach for three knowledge sources",
+  "steps": [
+   {
+    "say": "Start with a rough size. Multiply pages by about 800 tokens, a safe high guess for a dense page. Then compare the result with the 200,000-token line. A rough number is fine here, because the two cases are far apart.",
+    "code": "TOKENS_PER_PAGE = 800      # safe high guess for a dense page\nLIMIT = 200_000            # \"just put it in the prompt\" line\nfor name, pages in [(\"FAQ\", 60), (\"Dispute rules\", 10_000)]:\n    tokens = pages * TOKENS_PER_PAGE\n    print(f\"{name}: {tokens:,} tokens,\", \"fits\" if tokens < LIMIT else f\"{tokens // LIMIT}x too big\")\n# FAQ: 48,000 tokens, fits\n# Dispute rules: 8,000,000 tokens, 40x too big\n",
+    "lang": "python"
+   },
+   {
+    "say": "The 60-page FAQ changes once a month, and it fits easily. Put all of it in a cached system prompt. You skip chunking and the vector store, so there is less to build and less to break."
+   },
+   {
+    "say": "The dispute rules are 40 times over the line, and they change weekly. They need RAG. Each change becomes a re-index of the changed files, and every answer can cite the rule that it used."
+   },
+   {
+    "say": "The third request says that replies must use the house tone and a fixed three-line format. That is behavior, and the facts are already in the prompt. Try a clear prompt with examples first (w04d2). Fine-tuning comes only if that fails."
+   },
+   {
+    "say": "Write each choice down with its reason, such as \"RAG: 8M tokens, weekly changes, needs citations\". When the numbers change, the reason tells you if the choice still holds."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w05/why_rag.py",
+   "src": "# w05/why_rag.py\n\"\"\"Ask the same question twice: closed book, then open book.\nRun from the repo root: uv run python w05/why_rag.py\nAcme BillPay is a made-up product, so the model cannot know its rules.\n\"\"\"\nfrom llm import chat\n\nQUESTION = \"In Acme BillPay, when does AutoPay run, and what if that day is a holiday?\"\nCONTEXT = \"\"\"From the Acme BillPay help center (autopay.md):\nAutoPay runs 2 days before the due date. If that day is a weekend\nor holiday, it runs the business day before.\"\"\"\nSYSTEM = \"Answer only from the context. If the answer is not there, say: I don't know.\"\n\n# 1. Closed book: the model only has its training data.\nclosed_book = chat([{\"role\": \"user\", \"content\": QUESTION}])\n\n# 2. Open book: we paste the relevant passage into the prompt.\nopen_book = chat(\n    [{\"role\": \"user\", \"content\": f\"Context:\\n{CONTEXT}\\n\\nQuestion: {QUESTION}\"}],\n    system=SYSTEM,\n    temperature=0,\n)\n\nprint(\"WITHOUT CONTEXT:\\n\", closed_book)\nprint(\"\\nWITH CONTEXT:\\n\", open_book)\n",
+   "run": "uv run python w05/why_rag.py"
+  }
+ ],
+ "kotlin": "On the JVM, Quarkus LangChain4j makes the same open-book call with a template. It fills the `{context}` and `{question}` placeholders from the method parameters.\n\nFor a quick demo of full RAG, the Quarkus Easy RAG extension points at a folder and does the rest. Its defaults are:\n\n- split documents at 300 tokens, with 30 tokens of overlap\n- keep the top 5 matches\n- hold the vectors in memory\n\nThat makes it a five-minute demo, and it is no production setup. Check the current Quarkus LangChain4j docs.\n\n```kotlin\n@RegisterAiService\ninterface HelpBot {\n    @SystemMessage(\"Answer only from the context. If it is not there, say: I don't know.\")\n    @UserMessage(\"Context:\\n{context}\\n\\nQuestion: {question}\")\n    fun answer(context: String, question: String): String\n}\n```",
+ "mistake": "The usual mistake: you fine-tune a model to teach it your docs. Three things go wrong:\n\n- The facts come out blurry.\n- Every doc change needs a new training run.\n- You cannot show where an answer came from.\n\nUse long context for small docs, and RAG for docs that are large or change often. Keep fine-tuning for style and format.",
+ "tie_in": "RAG works like a service that reads the current payment status from Oracle on each request. It does not trust a copy that it cached weeks ago. The docs stay the source of truth, and you look them up at question time.",
+ "task": {
+  "title": "See the closed-book problem",
+  "steps": [
+   "Run `uv run python w05/why_rag.py` with Ollama, the default provider in your `.env`.",
+   "Compare the two answers. Mark every detail that the first answer made up.",
+   "Change `QUESTION` to ask about the late fee, which the context does not cover. Run it again.",
+   "Check that the open-book answer says `I don't know`, and does not guess.",
+   "If you have a Claude key, run `LLM_PROVIDER=claude uv run python w05/why_rag.py` (two short calls, well under a cent). Compare how each model handles the missing fact.",
+   "Estimate the tokens in a made-up 20-page FAQ and in a made-up 3,000-page policy manual.",
+   "Pick long context or RAG for each one, with a one-line reason.",
+   "Now add a one-page tone guide that every reply must follow. Decide where it belongs, and why.",
+   "Commit your work: `git add -A && git commit -m \"w05d1\"`."
+  ],
+  "hints": [
+   "If the small local model guesses the late fee anyway, that is a real finding. w05d7 adds a refusal check in code for exactly this case.",
+   "For the size, multiply pages by about 800 tokens, and compare the result with 200,000."
+  ],
+  "done_when": "You can show a made-up answer without context, a grounded answer with it, and a one-line choice for each of the three sources."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, when you use long context, RAG or fine-tuning. Mention the rough size line, and what fine-tuning is good for.",
+  "answer": "If all the docs fit in about 200,000 tokens, I put them in the prompt with caching, because that is the least code. When the docs are too big or change often, I use RAG, and I paste only the few relevant chunks into the prompt. RAG also lets me show the source of each answer. Fine-tuning changes how the model behaves, so I use it for tone or format, and never to store facts that change."
+ },
+ "recap": [
+  "A model knows only its training data. About your docs, it guesses.",
+  "RAG retrieves the closest chunks, adds them to the prompt, and lets the model answer from them.",
+  "Under about 200,000 tokens, try long context with prompt caching first.",
+  "Fine-tuning changes behavior. It is a poor store for facts that change.",
+  "Ingest runs offline. Query runs on every question, with the same embedding model.",
+  "If the right chunk is not in the prompt, the answer is wrong. Check retrieval first."
+ ],
+ "check": [
+  {
+   "q": "Your policy docs are 400 dense pages, they change every week, and users want to see sources. What fits best?",
+   "options": [
+    "Fine-tune the model every week",
+    "RAG over the docs",
+    "All 400 pages in every call",
+    "A higher temperature, so the model explores more"
+   ],
+   "answer": 1,
+   "why": "At about 800 tokens a page, that is past the 200,000-token line. Weekly changes and citations also favor RAG."
+  },
+  {
+   "q": "A bot already gets the right facts in its prompt, but its replies are too long and in the wrong tone. What do you try first?",
+   "options": [
+    "A clearer prompt with examples, then fine-tuning if that fails",
+    "RAG with more chunks per question",
+    "A bigger vector database",
+    "Long context with every doc that you have"
+   ],
+   "answer": 0,
+   "why": "This is about behavior. The facts are already there, so more retrieval does not help."
+  },
+  {
+   "q": "A RAG bot gives a wrong answer. You look, and the right chunk was not in the prompt. Where is the bug?",
+   "options": [
+    "The temperature of the model",
+    "The output parser",
+    "The length of the system prompt",
+    "Retrieval"
+   ],
+   "answer": 3,
+   "why": "If retrieval misses the chunk, the model has nothing correct to read."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Two studies and one interview question make the choice sharper.\n\nThe first is a case study from support work. [LinkedIn built RAG](https://arxiv.org/abs/2404.17723) for its customer-service team, over a knowledge graph of past tickets. After about six months of use, the median time to resolve an issue fell by 28.6%. The paper is from 2024. Notice what it measured: time saved for support staff. That is a business number, and it tells you more than a model score.\n\nThe second shows where the ceiling is. FinRAG-QA (September 2026) asked 999 expert questions about bank reports. Two retrieval changes more than doubled a ranking score called NDCG@10, from 0.32 to 0.71:\n\n- context added to each chunk before the embedding step\n- an embedding model tuned for retrieval\n\nNDCG@10 is a score from 0 to 1 for how high the right chunks rank in the top 10. In the same study, a stronger reasoning model raised accuracy from 44.6% to 79.0% when the correct chunk was among those that it got. It was also about 20 times slower. Better retrieval and a better reader both help, and they cost very different things.\n\nThe interview angle: \"RAG or fine-tuning for our cardholder FAQ bot?\" A strong answer walks through the decision in order:\n\n1. If the FAQ is under about 200,000 tokens, start with everything in a cached prompt.\n2. If it is bigger or changes weekly, use RAG. Answers can cite sources, and auditors care about that.\n3. Fine-tune only for tone or format, never for facts that change.\n4. Measure the options on the same set of test questions before you commit.\n\nA follow-up that you can hear: \"Do big context windows make RAG obsolete?\" The honest answer is no. LaRA found no single winner across 11 models. Long prompts still cost more per call, and models use them less well as they grow. Small, stable corpora can skip RAG. Large ones, or ones that change fast, still need it.\n\nOne more frame helps in design reviews. The three options answer two different questions. RAG and long context decide what the model reads on this call. Fine-tuning decides how the model behaves on every call. A team that mixes up those two questions makes an expensive mistake: it trains a model to memorize a fee table."
+ },
+ "sources": [
+  {
+   "title": "Introducing Contextual Retrieval (Anthropic)",
+   "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+  },
+  {
+   "title": "LaRA: No Silver Bullet for LC or RAG Routing (ICML 2025)",
+   "url": "https://mlanthology.org/icml/2025/li2025icml-lara/"
+  },
+  {
+   "title": "Fine-Tuning or Retrieval? (Ovadia et al.)",
+   "url": "https://arxiv.org/abs/2312.05934"
+  },
+  {
+   "title": "RAG with knowledge graphs for customer service (LinkedIn)",
+   "url": "https://arxiv.org/abs/2404.17723"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d1",
+   "idea": "A token is a small piece of text, often part of a word. Models count, limit and bill text in tokens."
+  },
+  {
+   "id": "w02d4",
+   "idea": "An embedding turns a piece of text into a list of numbers, so texts with similar meaning land close together."
+  },
+  {
+   "id": "w03d6",
+   "idea": "With prompt caching, the provider keeps the processed start of a prompt for a few minutes. A repeat call that starts the same way costs less."
+  },
+  {
+   "id": "w04d6",
+   "idea": "Grounding gives the model the source text, and tells it to answer only from it, or to say that it does not know."
+  }
+ ],
+ "iso": {
+  "intro": "A bot that guessed the AutoPay date gets the facts three ways. Step through the guess, RAG, long context, fine-tuning, the size rule and the two halves.",
+  "learn": [
+   "Why a model guesses about your docs",
+   "How RAG retrieves, augments and generates",
+   "When everything fits in the prompt",
+   "What fine-tuning is good for",
+   "How to choose with a size rule",
+   "Where a RAG answer goes wrong"
+  ],
+  "steps": [
+   {
+    "t": "The model guesses about your docs",
+    "sec": 0,
+    "b": "The customer asks when AutoPay runs. The model never saw your help center, so it guesses: <i>on the due date</i>.",
+    "c": [
+     "warn",
+     "The trap",
+     "A model knows only its training data. About your docs, it guesses."
+    ]
+   },
+   {
+    "t": "Retrieve, augment, generate",
+    "sec": 1,
+    "b": "The retriever finds the AutoPay chunk. Your app puts it in the prompt as block [1], and the model answers from it.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The model never changes. Only the prompt changes."
+    ]
+   },
+   {
+    "t": "Small docs fit in the prompt",
+    "sec": 2,
+    "b": "Under about 200,000 tokens, every page can go in every call. Watch the local limit: Ollama reads about 4,000 tokens by default.",
+    "c": [
+     "tip",
+     "Tip",
+     "Under about 200,000 tokens, try long context with caching first."
+    ]
+   },
+   {
+    "t": "Fine-tuning changes behavior",
+    "sec": 3,
+    "b": "A training run changes the model itself. It learns a style well, and a new fact poorly. A fee change means a new run.",
+    "c": [
+     "next",
+     "Rule",
+     "Fine-tuning changes how the model behaves. Facts that change go in the prompt."
+    ]
+   },
+   {
+    "t": "Size decides first",
+    "sec": 4,
+    "b": "A 60-page FAQ is about 48,000 tokens, and it fits. The dispute rules are about 8 million tokens, 40 times the line.",
+    "c": [
+     "next",
+     "Rule",
+     "Size first, then change, then sources, then style."
+    ]
+   },
+   {
+    "t": "A wrong chunk means a wrong answer",
+    "sec": 5,
+    "b": "Ingest runs offline, and query runs on every question. If the right chunk never reaches the prompt, no model can recover the fact.",
+    "c": [
+     "next",
+     "Rule",
+     "When an answer is wrong, look first at what the retriever found."
+    ]
+   }
+  ]
+ }
+}

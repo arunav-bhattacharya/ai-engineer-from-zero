@@ -1,0 +1,100 @@
+{
+ "slug": "w05d1-options",
+ "title": "Three ways to give a model your facts",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A customer asks your support bot a simple question.",
+    "When does AutoPay run?",
+    "The bot answers at once. On the due date.",
+    "Your help center says two days before the due date.",
+    "So how do you hand a model the facts that it never saw? ..."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with what you already know.",
+    "A model knows only its training data, and that data stops at a date.",
+    "Your help center was never in it.",
+    "A rule such as be accurate does not help. The model has no facts to be accurate with.",
+    "Here is the wish. Give the model the right facts, at the moment of the question."
+   ]
+  },
+  {
+   "id": "paste",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Perhaps you think: easy. Paste every doc into the prompt, on every call.",
+    "For a small help center, that works. Under about two hundred thousand tokens, it fits.",
+    "Now try ten thousand pages of dispute rules.",
+    "That is about eight million tokens. Forty times the line.",
+    "And you pay for every one of those tokens, on every call.",
+    "Well. That is not the fix we wanted, at least not for big docs."
+   ]
+  },
+  {
+   "id": "exam",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of an exam.",
+    "In a closed-book exam, the student answers from memory.",
+    "You can carry the whole library into the room. That works only for a thin book.",
+    "You can send a fast librarian, who brings five pages for each question.",
+    "Or you can send the student to a month of extra classes.",
+    "Now map it, part by part.",
+    "The student is the model.",
+    "The whole library in the room is long context.",
+    "The librarian is the retriever, and the five pages are chunks. That is RAG.",
+    "And the extra classes are fine-tuning."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now a fact changes. AutoPay moves to three days before the due date.",
+    "Pause, and make a guess. Which option shows the new fact first?",
+    "Long context and RAG. You edit the doc, and the next answer says three days.",
+    "RAG only needs a re-index of the changed page. No training run.",
+    "Fine-tuning needs a new training run, and a new model to test and deploy."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "So here are the three names.",
+    "Long context: every page in the prompt.",
+    "RAG, retrieval-augmented generation: retrieve the closest chunks, add them to the prompt, and generate the answer.",
+    "Fine-tuning: more training, which changes the weights of the model itself."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does each one break?",
+    "Fine-tuning learns a style well, and a new fact poorly. One study found that RAG did better for facts, old and new.",
+    "And a fine-tuned model cannot point to the page that an answer came from.",
+    "RAG breaks too. If the librarian brings the wrong pages, even a brilliant student fails.",
+    "So when a RAG answer is wrong, look first at what the retriever found."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. How do you hand a model the facts?",
+    "Small docs go in the prompt.",
+    "Large docs, or docs that change often, need RAG.",
+    "And fine-tuning is for behavior, such as a tone or a format.",
+    "Next, a size rule to pick between them."
+   ]
+  }
+ ]
+}

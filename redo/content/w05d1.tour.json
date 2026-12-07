@@ -1,0 +1,58 @@
+{
+ "lesson": "w05d1",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w05d1.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "A customer asks your support bot: when does AutoPay run, and what if that day is a holiday?"},
+    {"text": "Your app sends the question to the model, and nothing else."},
+    {"text": "The model never saw your help center. So it answers with confidence: AutoPay runs on the due date."},
+    {"text": "The help center says 2 days before the due date. The answer sounds sure, and it is wrong.", "say": "The help center says two days before the due date. The answer sounds sure, and it is wrong."}
+   ],
+   "rule": ["warn", "The trap", "A model knows only its training data. About your docs, it guesses."]
+  },
+  {
+   "beats": [
+    {"text": "Now we fix it. Your app asks the retriever for the chunks closest to the question."},
+    {"text": "Retrieve: the retriever finds one chunk from the AutoPay page."},
+    {"text": "Augment: your app puts that chunk in the prompt as block one, then the question."},
+    {"text": "Generate: the model answers from the chunk, and it cites block one."}
+   ],
+   "rule": ["insight", "Key idea", "The model never changes. Only the prompt changes."]
+  },
+  {
+   "beats": [
+    {"text": "Now a simpler option. Your app skips the search, and puts every page in the prompt, on every call."},
+    {"text": "Under about 200,000 tokens, roughly 500 pages, that works. Prompt caching makes the repeats cheaper.", "say": "Under about two hundred thousand tokens, roughly five hundred pages, that works. Prompt caching makes the repeats cheaper."},
+    {"text": "One local trap. By default, Ollama reads only about 4,000 tokens.", "say": "One local trap. By default, Ollama reads only about four thousand tokens."},
+    {"text": "It cuts the rest of the prompt, with no warning. So raise the context length in the Ollama settings."}
+   ],
+   "rule": ["tip", "Tip", "Under about 200,000 tokens, try long context with caching first."]
+  },
+  {
+   "beats": [
+    {"text": "Option three trains the model further on your examples. That changes the model itself."},
+    {"text": "It learns a style or a format well. A new fact needs many wordings before it sticks."},
+    {"text": "Then a fee changes. Fine-tuning needs a new training run. RAG needs one re-index."}
+   ],
+   "rule": ["next", "Rule", "Fine-tuning changes how the model behaves. Facts that change go in the prompt."]
+  },
+  {
+   "beats": [
+    {"text": "Now choose. Size comes first. A 60-page FAQ is about 48,000 tokens. It fits.", "say": "Now choose. Size comes first. A sixty-page FAQ is about forty-eight thousand tokens. It fits."},
+    {"text": "The dispute rules are 10,000 pages, about 8 million tokens. That is 40 times the line.", "say": "The dispute rules are ten thousand pages, about eight million tokens. That is forty times the line."},
+    {"text": "They also change every week, and users want sources. So the dispute rules need RAG."}
+   ],
+   "rule": ["next", "Rule", "Size first, then change, then sources, then style."]
+  },
+  {
+   "beats": [
+    {"text": "A RAG system has two halves. Ingest runs offline: it loads, chunks, embeds and stores the docs."},
+    {"text": "Query runs on every question. It embeds the question with the same model, and finds the closest chunks."},
+    {"text": "Now the retriever brings the late fee chunk by mistake. The model has no AutoPay fact, so it says: I do not know."},
+    {"text": "No prompt can recover a fact that never arrived. So when an answer is wrong, look first at what the retriever found."}
+   ],
+   "rule": ["next", "Rule", "When an answer is wrong, look first at what the retriever found."]
+  }
+ ]
+}
