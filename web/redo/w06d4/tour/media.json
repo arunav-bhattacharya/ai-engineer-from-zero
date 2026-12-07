@@ -1,0 +1,137 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 19.058,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.383,
+     "text": "A customer asks how much the late fee is. Your app searches, and it sends the chunks to the model."
+    },
+    {
+     "t": 7.633,
+     "d": 2.869,
+     "text": "The bot answers: the late fee is $30."
+    },
+    {
+     "t": 11.251,
+     "d": 6.506,
+     "text": "Then the customer asks: where does it say that? With no citation, nobody can check the answer."
+    }
+   ]
+  },
+  {
+   "dur": 20.572,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.556,
+     "text": "Now the customer asks if AutoPay can go off the day before it runs. Search returns three chunks, each with a stable id."
+    },
+    {
+     "t": 8.806,
+     "d": 5.165,
+     "text": "Your app puts the rules first, then each source with its id, and the question last."
+    },
+    {
+     "t": 14.721,
+     "d": 4.551,
+     "text": "The model ends every sentence with an id, like autopay.md#2."
+    }
+   ]
+  },
+  {
+   "dur": 27.335,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.756,
+     "text": "A customer asks: what is the capital of France? Your app sends the question to search."
+    },
+    {
+     "t": 7.006,
+     "d": 6.095,
+     "text": "Search always returns something. Four chunks come back, and none of them is about France."
+    },
+    {
+     "t": 13.851,
+     "d": 5.622,
+     "text": "Gate 1 reads the best cosine. It is below MIN_SCORE, so the gate closes."
+    },
+    {
+     "t": 20.223,
+     "d": 5.812,
+     "text": "The bot refuses at once, with one exact sentence. The model never sees the question."
+    }
+   ]
+  },
+  {
+   "dur": 21.966,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.155,
+     "text": "Back to AutoPay. Search sent three ids, so the model can cite only those three."
+    },
+    {
+     "t": 7.405,
+     "d": 6.887,
+     "text": "The reply cites autopay.md#4. Your app never sent that id."
+    },
+    {
+     "t": 15.043,
+     "d": 5.624,
+     "text": "Gate 2 closes. The app logs the raw reply, and the customer gets the refusal."
+    }
+   ]
+  },
+  {
+   "dur": 22.947,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.146,
+     "text": "Now the reply reads: debit card payments are free. It cites fees.md#1."
+    },
+    {
+     "t": 8.396,
+     "d": 5.561,
+     "text": "That id is real, and search sent it. So gate 2 passes the answer."
+    },
+    {
+     "t": 14.707,
+     "d": 6.941,
+     "text": "The chunk lists a $3 debit card fee. Only a support check catches that, and Week 7 builds it."
+    }
+   ]
+  },
+  {
+   "dur": 28.761,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.524,
+     "text": "Claude can cite for you. Your app sends each chunk as a search result block, with the chunk id as the source."
+    },
+    {
+     "t": 8.774,
+     "d": 5.716,
+     "text": "Claude replies with citations. Each citation carries the source and the quoted text."
+    },
+    {
+     "t": 15.241,
+     "d": 6.773,
+     "text": "The docs promise valid pointers, so the API does the job of gate 2. Gate 1 stays in your code."
+    },
+    {
+     "t": 22.763,
+     "d": 4.697,
+     "text": "One limit: citations and structured output in the same call return a 400 error."
+    }
+   ]
+  }
+ ]
+}

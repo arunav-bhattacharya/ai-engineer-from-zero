@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "One question, one answer",
+   "text": "Picture an interview. The question comes: how do you improve a basic RAG bot? ...\n\nYou built every piece of the answer this week. Hybrid search, a reranker, rewrites, two gates, citations and a log. So the hard part is not the pieces. The hard part is to say them in order, and to know which piece to fix when an answer goes wrong.\n\nHere is the plan. First, the pipeline in one breath. Then a map from each symptom to its stage. Then the places where good sources disagree, and what you say about them. Then how this week stands on Weeks four and five. And last, the two directions that close the week."
+  },
+  {
+   "title": "The pipeline in one breath",
+   "text": "Practice this out loud. Measure first, on twenty to thirty labeled questions from real logs. Labeled means that each question comes with the doc that answers it.\n\nThen rewrite follow-ups into standalone questions. Filter by the permissions of the user. Retrieve wide with B M twenty-five plus vectors, and fuse the two lists with R R F. Rerank the pool and keep the top few, if your numbers say that it helps. Refuse when nothing is relevant enough. Answer from chunks labeled with ids, and check the ids in code. Log every step, and measure again after every change.\n\nSeven steps. Today you also rebuild the core of them from memory, in plain Python. A small check script tests each function with tiny fake data, so you need no model and no network."
+  },
+  {
+   "title": "A map from symptom to stage",
+   "text": "Think of a mechanic. A squeal means brakes. A clunk means suspension. Each noise points to one part, and each part has its own fix.\n\nYour bot works the same way. Most failures map to one fix, so keep a lookup table in your head. Search problems come first. The bot misses exact codes or names? Add B M twenty-five, and fuse with R R F. The right chunk sits at rank eight? Retrieve wider, and rerank. Follow-ups fail? A standalone rewrite with chat history. The words of users differ from the docs? Try multi-query or HyDE, and measure. The bot answers off-topic questions? A similarity gate, and an exact refusal. It invents sources? A citation check in code.\n\nThe mechanic picture has one weak spot. The parts of a car rarely change. Your docs, users and models change every month. So the map stays the same, and the symptoms keep coming."
+  },
+  {
+   "title": "Failures before search",
+   "text": "Pause, and make a guess. Can a better search find a doc that nobody wrote? ...\n\nNo. Some failures happen before search runs, so a better search does not fix them. An answer that sits across two chunks needs better chunking, with heading prefixes. A question with no doc needs a new doc, and the refusal logs tell you which one. Old and new facts that both show up need a rebuilt index, with the old chunks deleted. A question that needs two facts with no shared words needs sub-questions, one search for each. And users who see docs that they must not see need a permission filter inside retrieval.\n\nSo before you tune search, ask which stage the symptom points to: ingest, retrieval or generation."
+  },
+  {
+   "title": "When good sources disagree",
+   "text": "This week had four places where good sources disagree. Query expansion helped with a weak retriever, and a later study found that it hurts strong ones. Reranking cut failures in the Anthropic study, and it hurt a strong first stage in FinRAG Q A. Voyage and Cohere each claim to beat the other, and both claims are self-reported. And for agents versus RAG, the Claude Code team chose grep on vibes, while Cursor measured a twelve point five percent gain from semantic search.\n\nInterviewers listen for whether you know both sides. The safe answer is the same every time. Name both results. Say what differs between them. Then say how you measure it on your own data. That last part is why the compare script exists."
+  },
+  {
+   "title": "What you already had",
+   "text": "This week stands on the last two. From Week four: sources first and the question last, ids on every source, and one exact refusal sentence. Also from Week four: chunks in the middle of a long prompt get less attention, which is one reason to rerank.\n\nFrom Week five: chunk ids, a minimum score taken from your own scores, and a small file that records which embedding model built the index. Also the pgvector trap: a filter after an approximate scan can return fewer rows than you asked for. Permission filters hit it.\n\nAnd Week seven is evals. Your compare cases become the start of a test set, and your log supplies real questions to label. Gate two checks that the ids exist. Week seven checks that the chunks support the claims."
+  },
+  {
+   "title": "Two more directions",
+   "text": "Two more lessons close this week, and this review covers them too.\n\nThe first rebuilds the bot in LangChain and in LlamaIndex. Each version took about half the lines, and each did less than your own bot. Defaults hide choices: LlamaIndex used a top k of two, chunks of one thousand twenty-four tokens, and its own prompt. So give each framework its own project with pinned versions.\n\nThe second takes RAG past text. A question about totals, counts or statuses needs SQL, because similarity search returns only a sample. The SQL gets walls: one select, allowed views only, a row limit, a time limit, and a read-only connection. You score it with execution accuracy. And tables stay whole, while images get captions first."
+  },
+  {
+   "title": "What to remember",
+   "text": "So, back to the interview. How do you improve a basic RAG bot?\n\nMeasure first. Then walk the seven steps. When an answer goes wrong, name the symptom, find the stage, and fix only that stage. When studies disagree, name both sides, and measure on your data. And do not reach for every technique on every bot. Each one adds latency, cost and moving parts.\n\nEach symptom points to one stage. Fix that stage, and measure the change."
+  }
+ ]
+}

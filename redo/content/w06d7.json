@@ -1,0 +1,379 @@
+{
+ "id": "w06d7",
+ "title": "Review",
+ "minutes": 40,
+ "goal": "By the end, you can rebuild the core of the pipeline of this week from memory, and explain it end to end. You can also match a symptom to its fix, and connect this week to Weeks 4 and 5. Last, you can say when a framework or SQL is the right tool.",
+ "guess": {
+  "q": "An interviewer asks how you know that hybrid search helped your bot. Which answer is strongest?",
+  "options": [
+   "Hit rate at 4 on a fixed question set rose, and I can show the misses it fixed",
+   "The answers felt better when I tried it",
+   "BM25 is a well-known algorithm",
+   "Most teams use hybrid search"
+  ],
+  "answer": 0,
+  "why": "A number before and after, on a fixed set, is evidence. The misses show that you understand why it helped."
+ },
+ "terms": [
+  {
+   "term": "Symptom",
+   "plain": "What you see go wrong, such as a wrong fee or a leaked staff doc."
+  },
+  {
+   "term": "Stage",
+   "plain": "The part of the pipeline that caused it: ingest, retrieval or generation."
+  },
+  {
+   "term": "Evidence",
+   "plain": "A measured result on fixed questions. A feeling or a vendor claim is no evidence."
+  }
+ ],
+ "sections": [
+  {
+   "h": "The pipeline in one breath",
+   "body": "Picture an interview. The question comes: how do you improve a basic RAG bot? You built every piece of the answer this week. The hard part is to say it in order, in one breath. A RAG bot (retrieval-augmented generation) searches your docs, and it answers from the chunks that it finds.\n\nPractice this list out loud:\n\n- Measure first, on 20 to 30 labeled questions from real logs. Labeled means that each question comes with the doc that answers it.\n- Rewrite follow-ups into standalone questions.\n- Filter by the permissions of the user. Then retrieve wide with BM25 plus vectors, fused with RRF.\n- Rerank the pool and keep the top few, if your numbers say that it helps.\n- Refuse when nothing is relevant enough.\n- Answer from chunks labeled with ids, and check the ids in code.\n- Log every step, and measure again after every change.\n\nToday you also rebuild the core of it from memory, in `w06/mini_rag.py`. `w06/check_mini_rag.py` checks each function with tiny fake data, so you need no model and no network.\n\nSeven steps are easy to recite. The harder skill is to know which step to fix when an answer goes wrong, and that comes next.",
+   "refs": [
+    {
+     "title": "Analytics Vidhya: RAG interview questions and answers (2026)",
+     "url": "https://www.analyticsvidhya.com/blog/2026/02/rag-interview-questions-and-answers/",
+     "kind": "read"
+    },
+    {
+     "title": "Hamel Husain: RAG is not dead (talk series)",
+     "url": "https://hamel.dev/notes/llm/rag/not_dead.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Start the rebuild",
+    "minutes": 4,
+    "steps": [
+     "Save `w06/check_mini_rag.py` from this page, and run `uv run python w06/check_mini_rag.py`.",
+     "Create `w06/mini_rag.py`, and write `tokenize()` from memory. Do not open the files of this week.",
+     "Run the check again."
+    ],
+    "expect": "First run: `Create w06/mini_rag.py first. Start with tokenize().` After step 2: `PASS tokenize`, then `TODO` lines for the functions that you have not written yet, and `1/9 checks pass`."
+   }
+  },
+  {
+   "h": "Symptom to fix",
+   "body": "A mechanic learns which noise points to which part. This week gave you the same map for RAG. Most failures map to one fix, so use this list as a lookup table when an answer goes wrong. Search problems come first:\n\n- It misses exact codes or names: add BM25, and fuse with RRF.\n- The right chunk sits at rank 8: retrieve wider, and rerank.\n- Follow-ups fail: a standalone rewrite with chat history.\n- The words of users differ from the docs: try multi-query or HyDE, and measure.\n- It answers off-topic questions: a similarity gate and an exact refusal.\n- It invents sources: a citation check in code.\n\nSome failures happen before search runs, so a better search does not fix them:\n\n- The answer sits across two chunks: fix the chunking, and keep heading prefixes.\n- No doc covers it: write the doc. The refusal logs tell you which doc.\n- Old and new facts both show up: rebuild the index, and delete old chunks.\n- The answer needs two facts that share no words: split the question into sub-questions, and retrieve for each.\n- Users see docs that they must not see: filter by permissions inside retrieval.\n\nThe table gives one fix per symptom. Good sources do not always agree on which fixes work, and that is the next topic.",
+   "refs": [
+    {
+     "title": "Analytics Vidhya: RAG interview questions and answers (2026)",
+     "url": "https://www.analyticsvidhya.com/blog/2026/02/rag-interview-questions-and-answers/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Rebuild search and fusion",
+    "minutes": 6,
+    "steps": [
+     "Write `keyword_rank()` and `rrf()` in `w06/mini_rag.py`, from memory.",
+     "Run `uv run python w06/check_mini_rag.py`.",
+     "For each FAIL, name the symptom from the lists above that your bug causes in the real bot."
+    ],
+    "expect": "Four more PASS lines: the exact code, chunks with no shared word left out, and the two `rrf` checks. A FAIL on the R03 check usually means a tokenizer problem. That is the same symptom as the R01 question in the check at the end of this page."
+   }
+  },
+  {
+   "h": "Where the evidence disagrees",
+   "body": "This week had four places where good sources disagree. Interviewers listen for whether you know both sides:\n\n- Query expansion. HyDE showed big gains with a weak retriever. [A 2024 study](https://arxiv.org/abs/2309.08541) found that expansion hurts strong retrievers. Measure on your data.\n- Reranking. [The Anthropic study](https://www.anthropic.com/engineering/contextual-retrieval) saw it cut failures. [FinRAG-QA](https://arxiv.org/abs/2609.03654) saw it hurt a strong first stage.\n- Vendor rerankers. Voyage and Cohere each claim to beat the other. Both claims are self-reported.\n- Agents versus RAG. [Claude Code chose grep](https://officechai.com/ai/claude-researcher-explains-how-agentic-search-performed-better-than-rag-for-code-generation/) on \"vibes\". [Cursor measured](https://cursor.com/en-US/blog/semsearch) a 12.5 percent gain from semantic search.\n\nThe safe answer is the same in every case:\n\n- Name both results.\n- Say what differs between them.\n- Say how you measure it.\n\nEach dispute ends in a measurement on your own data. The tools for that measurement came from earlier weeks, and that comes next.",
+   "refs": [
+    {
+     "title": "Weller et al.: when query and document expansions fail (arXiv 2309.08541)",
+     "url": "https://arxiv.org/abs/2309.08541",
+     "kind": "read"
+    },
+    {
+     "title": "FinRAG-QA (arXiv 2609.03654)",
+     "url": "https://arxiv.org/abs/2609.03654",
+     "kind": "read"
+    },
+    {
+     "title": "Cursor: improving agent with semantic search",
+     "url": "https://cursor.com/en-US/blog/semsearch",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Measure instead of arguing",
+    "minutes": 5,
+    "steps": [
+     "Write `hit_and_mrr()` in `w06/mini_rag.py`, and run the check.",
+     "Run `uv run python -m rag.compare --rerank` on your own cases.",
+     "Write one sentence: did reranking help on your data, and by how much?"
+    ],
+    "expect": "`PASS hit_and_mrr`, then the compare lines for `v1 vector`, `v2 hybrid` and `v2 rerank`. Your sentence is your answer to \"does reranking help?\" When studies disagree, that is the honest answer."
+   }
+  },
+  {
+   "h": "How it builds on Weeks 4 and 5",
+   "body": "This week stands on the last two. Each fix reused an idea that you already had:\n\n- Week 4: put sources first and the question last, label them with ids, and give one exact refusal sentence, such as \"I do not know\".\n- Week 4: chunks in the middle of a long prompt get less attention. That is one reason to rerank.\n- Week 5: chunk ids, `MIN_SCORE` from your own scores, and the `meta.json` file. It records which embedding model built the index, so search uses the same one.\n- Week 5: a pgvector `WHERE` after an approximate scan can return fewer than K rows. The fast index fetches a fixed number of near candidates first, and the filter then throws some away. Permission filters hit this.\n\nTwo more lessons close this week. w06d8 rebuilds the bot in LangChain and LlamaIndex, and w06d9 takes RAG beyond plain text. Then Week 7 is evals. Your `compare.py` cases become the start of a test set, and your `log.jsonl` supplies real questions to label. Gate 2 checks that the ids exist. Week 7 checks that the chunks support the claims.\n\nThose two lessons take the bot in new directions, and this review covers them too.",
+   "refs": [
+    {
+     "title": "Anthropic: Introducing Contextual Retrieval",
+     "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+     "kind": "read"
+    },
+    {
+     "title": "Ben Clavie: I do not use RAG, I just retrieve documents (annotated talk)",
+     "url": "https://hamel.dev/notes/llm/rag/p1-intro.html",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "Finish the gates, then compare",
+    "minutes": 6,
+    "steps": [
+     "Write `allowed()` and `check_citations()` in `w06/mini_rag.py`.",
+     "Run the check until it prints `9/9 checks pass`.",
+     "Run `uv run python w06/check_mini_rag.py mini_rag_ref`, then read `w06/mini_rag_ref.py`.",
+     "Note one thing that the reference does differently from your version."
+    ],
+    "expect": "`9/9 checks pass` for your file and for the reference. The reference is one way to pass. Yours can differ and still be right."
+   }
+  },
+  {
+   "h": "Frameworks and data beyond text",
+   "body": "w06d8 and w06d9 take the bot in two directions. Practice both answers out loud.\n\nw06d8 rebuilds the bot in LangChain and in LlamaIndex:\n\n- Each version took about half the lines, and each did less than your own bot.\n- Defaults hide choices. LlamaIndex used top k 2, chunks of 1,024 tokens and its own prompt.\n- Give each framework its own uv project in `envs/`, with pinned versions.\n- Use a framework for many integrations or a team standard. Use plain code for small, reviewed flows.\n\nw06d9 takes RAG past text:\n\n- A question about totals, counts or statuses needs SQL. Similarity search returns only a sample of the rows.\n- Put walls around SQL that the model writes: one SELECT, allowed views only, a row limit, a time limit and a read-only connection.\n- Score text-to-SQL with execution accuracy: run the gold query and the query of the model, and compare the rows.\n- Keep tables whole, as markdown or HTML. Caption images first, and try page-image retrieval only when your eval shows the need.\n\nIn an interview, \"Is LangChain right for this?\" has a short answer. Say what the framework hides, what it adds, and the test that decides it.",
+   "refs": [
+    {
+     "title": "LangChain docs: retrieval",
+     "url": "https://docs.langchain.com/oss/python/langchain/retrieval",
+     "kind": "docs"
+    },
+    {
+     "title": "LangChain v1 release notes",
+     "url": "https://docs.langchain.com/oss/python/releases/langchain-v1",
+     "kind": "docs"
+    },
+    {
+     "title": "Spider 2.0 paper (ICLR 2025)",
+     "url": "https://arxiv.org/abs/2411.07763",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Rebuild the SQL walls from memory",
+    "minutes": 5,
+    "steps": [
+     "Do not look at `rag_sql/guard.py`. Write down every check that a query from the model must pass before it runs.",
+     "Open `rag_sql/guard.py` and compare. Mark each check that you missed.",
+     "Run `uv run python -m rag_sql.eval_sql`, and read the execution accuracy."
+    ],
+    "expect": "A full list starts with one statement, a SELECT only, and no statement that changes data. Then come the allowed views only, a row limit, a time limit and a read-only connection. The eval prints the execution accuracy over the gold questions in `rag_sql/gold.jsonl`."
+   }
+  }
+ ],
+ "analogy": "A mechanic learns which noise points to which part: a squeal means brakes, and a clunk means suspension. This week gave you the same map for RAG. Each symptom points to one stage, and each stage has its own fix. The analogy breaks because the parts of a car rarely change. Your docs, users and models change every month.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "Answer \"Our RAG bot gives wrong answers. How do you improve it?\"",
+  "steps": [
+   {
+    "say": "Start with measurement, because it shows that you do not guess. Say that you collect 20 to 30 real questions, with exact-code questions and questions that the docs cannot answer."
+   },
+   {
+    "say": "Then split the failures by stage. For each wrong answer, ask if the right chunk was in the top K. If not, it is retrieval. If yes, it is generation."
+   },
+   {
+    "say": "Name the fixes per stage. Retrieval: hybrid search, chunk fixes, then a reranker on 20 to 50 candidates. Generation: chunk ids, citation checks and a calibrated refusal."
+   },
+   {
+    "say": "Close with the trade-offs. Measure again after each change, and watch the latency and the cost per question. Name one place where research disagrees, such as query expansion."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w06/check_mini_rag.py",
+   "src": "# w06/check_mini_rag.py\n\"\"\"Checks for the Week 6 review. Write w06/mini_rag.py from memory, with these six functions:\n  tokenize(text) -> list of lowercase words and codes, no punctuation\n  keyword_rank(question, chunks) -> chunk ids that share a word with the question, rare words weigh more\n  rrf(rank_lists, k=60) -> [(id, score), ...] best first, score = sum of 1 / (k + rank)\n  allowed(chunk, roles) -> True only if the chunk's \"audience\" set shares a role (no audience: False)\n  check_citations(reply, sent_ids, refusal) -> \"ok\", \"refused\", \"no citations\" or \"unknown ids\"\n  hit_and_mrr(results, expected) -> (hits, mrr) for lists of ids and the id each list should contain\nRun: uv run python w06/check_mini_rag.py   (or add mini_rag_ref to check the reference). No model, no network.\n\"\"\"\nimport importlib\nimport sys\n\nname = sys.argv[1] if len(sys.argv) > 1 else \"mini_rag\"\ntry:\n    m = importlib.import_module(name)   # w06/ is on the import path, because this script lives there\nexcept ModuleNotFoundError:\n    sys.exit(f\"Create w06/{name}.py first. Start with tokenize().\")\n\nALL = {\"customer\", \"staff\"}\nCHUNKS = [{\"id\": \"codes.md#1\", \"text\": \"R01 Insufficient funds. Add money, then pay again.\", \"audience\": ALL},\n          {\"id\": \"codes.md#3\", \"text\": \"R03 No account found. Check the account number.\", \"audience\": ALL},\n          {\"id\": \"fees.md#1\", \"text\": \"The late fee is $30. You can ask for one waiver a year.\", \"audience\": ALL},\n          {\"id\": \"staff.md#0\", \"text\": \"Staff may waive a second late fee.\", \"audience\": {\"staff\"}},\n          {\"id\": \"draft.md#0\", \"text\": \"A draft page that nobody has labeled yet.\"}]   # no audience at all\nNO = \"I don't know based on the docs.\"\nCHECKS = [\n    (\"tokenize\", lambda: m.tokenize(\"What does R03, mean?\") == [\"what\", \"does\", \"r03\", \"mean\"]\n     or {\"r03\", \"mean\"} <= set(m.tokenize(\"What does R03, mean?\")) and \"R03,\" not in m.tokenize(\"R03,\")),\n    (\"keyword_rank finds the exact code\", lambda: m.keyword_rank(\"What does R03 mean?\", CHUNKS)[0] == \"codes.md#3\"),\n    (\"keyword_rank leaves out chunks with no shared word\", lambda: \"draft.md#0\" not in m.keyword_rank(\"late fee\", CHUNKS)),\n    (\"rrf adds 1/(60+rank)\", lambda: [(i, round(s, 4)) for i, s in m.rrf([[\"a\", \"b\"], [\"b\", \"c\"]])][0] == (\"b\", 0.0325)),\n    (\"rrf: agreement beats one first place\", lambda: m.rrf([[\"x\", \"b\", \"c\"], [\"b\", \"y\", \"z\"]])[0][0] == \"b\"),\n    (\"allowed: customers never see staff chunks\", lambda: not m.allowed(CHUNKS[3], {\"customer\"}) and m.allowed(CHUNKS[3], {\"staff\"})),\n    (\"allowed: no audience means nobody\", lambda: not m.allowed(CHUNKS[4], {\"customer\", \"staff\"})),\n    (\"check_citations\", lambda: [m.check_citations(r, {\"fees.md#1\"}, NO) for r in\n                                 [\"The fee is $30 [fees.md#1].\", \"The fee is $30.\", \"It is $30 [fees.md#9].\", NO]]\n     == [\"ok\", \"no citations\", \"unknown ids\", \"refused\"]),\n    (\"hit_and_mrr\", lambda: tuple(round(x, 2) for x in m.hit_and_mrr([[\"a\", \"b\"], [\"c\", \"d\"], [\"e\"]], [\"a\", \"d\", \"z\"])) == (2, 0.5)),\n]\npassed = 0\nfor label, check in CHECKS:\n    try:\n        ok = bool(check())\n        print(f\"{'PASS' if ok else 'FAIL'}  {label}\")\n    except AttributeError as e:\n        ok = False\n        print(f\"TODO  {label}  ({e})\")\n    except Exception as e:\n        ok = False\n        print(f\"FAIL  {label}  ({type(e).__name__}: {e})\")\n    passed += ok\nprint(f\"\\n{passed}/{len(CHECKS)} checks pass\")\n",
+   "run": "uv run python w06/check_mini_rag.py"
+  },
+  {
+   "lang": "python",
+   "title": "w06/mini_rag_ref.py",
+   "src": "# w06/mini_rag_ref.py\n\"\"\"One possible answer to the Week 6 review. Open it only after your own mini_rag.py passes, then compare.\"\"\"\nimport math\nimport re\nfrom collections import Counter\n\n\ndef tokenize(text):\n    \"\"\"Lowercase letters and digits only, so 'R03,' and 'r03' match.\"\"\"\n    return re.findall(r\"[a-z0-9]+\", text.lower())\n\n\ndef keyword_rank(question, chunks):\n    \"\"\"IDF-weighted word overlap: a cut-down BM25. Chunks with no shared word are left out.\"\"\"\n    docs = [set(tokenize(c[\"text\"])) for c in chunks]\n    df = Counter(w for d in docs for w in d)\n    idf = {w: math.log(1 + (len(docs) - f + 0.5) / (f + 0.5)) for w, f in df.items()}\n    q = set(tokenize(question))\n    scored = [(sum(idf[w] for w in q & d), c[\"id\"]) for d, c in zip(docs, chunks)]\n    return [cid for s, cid in sorted(scored, key=lambda p: -p[0]) if s > 0]\n\n\ndef rrf(rank_lists, k=60):\n    \"\"\"Reciprocal rank fusion: positions only, never raw scores.\"\"\"\n    scores = Counter()\n    for ranks in rank_lists:\n        for rank, cid in enumerate(ranks, start=1):\n            scores[cid] += 1 / (k + rank)\n    return scores.most_common()\n\n\ndef allowed(chunk, roles):\n    \"\"\"Deny by default: a chunk with no audience is visible to nobody.\"\"\"\n    return bool(chunk.get(\"audience\", set()) & roles)\n\n\ndef check_citations(reply, sent_ids, refusal):\n    \"\"\"Gate 2: the refusal, no ids, or ids we never sent.\"\"\"\n    if refusal in reply:\n        return \"refused\"\n    cited = {p.strip() for g in re.findall(r\"\\[([^\\[\\]]+)\\]\", reply) for p in g.split(\",\") if p.strip()}\n    if not cited:\n        return \"no citations\"\n    return \"ok\" if cited <= set(sent_ids) else \"unknown ids\"\n\n\ndef hit_and_mrr(results, expected):\n    \"\"\"Hits: lists that contain the expected id. MRR: the average of 1 / its rank (0 when missing).\"\"\"\n    ranks = [ids.index(want) + 1 if want in ids else None for ids, want in zip(results, expected)]\n    return sum(r is not None for r in ranks), sum(1 / r for r in ranks if r) / len(ranks)\n",
+   "run": "uv run python w06/check_mini_rag.py mini_rag_ref"
+  }
+ ],
+ "kotlin": "Do a second pass on the JVM after the Python checks pass. Write the same six functions in plain Kotlin, with one JUnit test per check in `check_mini_rag.py`. The Kotlin notes in w06d1 and w06d4 show `rrf` and `citedIds`. Write yours first, then compare. You need no framework, and that is the point: these are small functions that you own.",
+ "mistake": "The usual mistake: you reach for every technique on every bot. Each one adds latency, cost and moving parts. Start with hybrid search and citations. Add rewrites and reranking only when your logs or your test set show the failure that they fix.",
+ "tie_in": "In an interview, link grounding to your payments work. Citation checks are reconciliation for answers: every output traces back to a source record.",
+ "task": {
+  "title": "Rebuild it from memory",
+  "steps": [
+   "Do not open the files of this week. Write `w06/mini_rag.py` with the six functions listed at the top of `w06/check_mini_rag.py`.",
+   "Run `uv run python w06/check_mini_rag.py` after each function, until all 9 checks pass.",
+   "Only now, open `w06/mini_rag_ref.py`, and compare it with yours.",
+   "Say the seven-step pipeline out loud in under two minutes, without notes.",
+   "Run `uv run python -m rag.compare` once more, and copy the numbers into your notes.",
+   "Take the week quiz. Read the lesson again for any question that you miss.",
+   "Add 5 more questions with expected docs to `compare.py`. Week 7 starts from them.",
+   "Commit: `git add -A && git commit -m \"w06d7\"`."
+  ],
+  "hints": [
+   "If an `rrf` check is off by a little, check that rank starts at 1, and not at 0."
+  ],
+  "done_when": "You are done when all 9 checks pass on your own file, and you can explain the pipeline without notes. You also need at least 6 of 8 on the week quiz."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 or 4 sentences how you decide if the bot needs reranking. Mention the evidence on both sides.",
+  "answer": "I run compare.py with and without reranking on the same labeled questions, and I also log the seconds per answer. The Anthropic study saw reranking cut retrieval failures, and FinRAG-QA saw it hurt when the first stage was already strong. So the published results do not decide it for my data. I keep it only if hit rate or MRR rise enough to pay for the extra latency."
+ },
+ "recap": [
+  "Measure, rewrite, filter, retrieve wide with hybrid search, rerank, gate, cite and check, and log.",
+  "You can rebuild tokenize, keyword ranking, RRF, permissions and citation checks in an hour of plain code.",
+  "Each symptom points to one stage. Chunking, missing docs, stale data and permissions get their fixes outside search.",
+  "Where studies disagree, name both sides, and measure on your data.",
+  "Frameworks halve the lines and hide defaults, so pin each one in its own `envs/` project.",
+  "Totals and counts need guarded text-to-SQL, scored with execution accuracy."
+ ],
+ "check": [
+  {
+   "q": "Week 4 taught you to give the model one exact refusal sentence, such as \"I do not know\". How does the bot of this week use it?",
+   "options": [
+    "It makes the model refuse more often",
+    "It replaces the similarity gate",
+    "It goes only to staff users",
+    "Code can detect a refusal with a simple string check, and the gates return the same sentence"
+   ],
+   "answer": 3,
+   "why": "A fixed sentence turns refusal detection into a reliable substring test, for the model and for both gates."
+  },
+  {
+   "q": "Your bot answers \"What is R01?\" with the meaning of R02. The R01 chunk is at vector rank 7, and nowhere in the BM25 list. What is the most likely cause?",
+   "options": [
+    "The tokenizer splits `R01` differently in chunks and questions, so BM25 never matches it",
+    "The temperature is too high",
+    "HyDE is turned off",
+    "The bot has no reranker"
+   ],
+   "answer": 0,
+   "why": "BM25 ranks an exact rare code first. If it misses the code entirely, check that chunks and questions use the same tokenizer."
+  },
+  {
+   "q": "A user asks \"How many bills are overdue this month?\" Your RAG bot answers from the top 5 chunks. What is wrong?",
+   "options": [
+    "Nothing, if the chunks are relevant",
+    "Top k is too small, so raise it to 50",
+    "A count needs every matching row, so the question needs guarded SQL over the data",
+    "The reranker must run first"
+   ],
+   "answer": 2,
+   "why": "Similarity search returns a sample of rows. Totals, counts and statuses need a query over all rows, with walls around the SQL that the model writes."
+  }
+ ],
+ "deeper": {
+  "minutes": 15,
+  "body": "Cross-week challenge: add contextual chunk headers, then prove whether they help.\n\nIn Week 5, you put \"Title > Heading\" in front of every chunk. [The contextual retrieval post from Anthropic](https://www.anthropic.com/engineering/contextual-retrieval) goes one step further. An LLM writes a short sentence of context for each chunk. You then embed and index that sentence with the chunk. In their study, contextual embeddings plus contextual BM25 cut top-20 retrieval failures by 49 percent. With reranking, the cut grew to 67 percent. Those are their numbers on their data.\n\nTry a small version:\n\n- Copy `rag/ingest.py` to `rag/ingest_ctx.py`.\n- For each chunk, ask `chat()` for one sentence that says which doc it is from and what it covers.\n- Put that sentence in front of the chunk text before you embed it, and save to a separate index folder.\n- Point `compare.py` at both indexes, and compare hit rate and MRR.\n- Write down the cost: one LLM call per chunk at ingest, and nothing extra per question.\n\nThen answer three questions in your notes:\n\n- Did hit rate move on exact-code questions, or only on questions in the own words of users?\n- Did any question get worse?\n- Is that ingest cost worth it for 10,000 chunks?\n\nThis exercise uses every week so far:\n\n- The `chat()` from Week 3 writes the context.\n- The prompt rules from Week 4 keep it short and factual.\n- The ingest from Week 5 builds the index.\n- `compare.py` from Week 6 judges the result.\n- Week 7 makes that judgment rigorous."
+ },
+ "sources": [
+  {
+   "title": "Analytics Vidhya: RAG interview questions and answers (2026)",
+   "url": "https://www.analyticsvidhya.com/blog/2026/02/rag-interview-questions-and-answers/"
+  },
+  {
+   "title": "Anthropic: Introducing Contextual Retrieval",
+   "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+  },
+  {
+   "title": "Hamel Husain: RAG is not dead (talk series)",
+   "url": "https://hamel.dev/notes/llm/rag/not_dead.html"
+  }
+ ],
+ "before": [
+  {
+   "id": "w06d1",
+   "idea": "Hybrid search runs BM25 keyword search and vector search side by side. Then it merges the two ranked lists with reciprocal rank fusion (RRF), which rewards chunks that rank well in both."
+  },
+  {
+   "id": "w06d2",
+   "idea": "Reranking takes a wide shortlist, about 20 chunks. A slower model reads the question with each chunk, and it picks the best few."
+  },
+  {
+   "id": "w06d3",
+   "idea": "Query rewriting fixes the question before search. A standalone rewrite fills in a follow-up from chat history, multi-query searches several phrasings, and HyDE searches with a made-up answer."
+  },
+  {
+   "id": "w06d4",
+   "idea": "Gate 1 refuses before the model call when no chunk is similar enough. Gate 2 refuses after the call when the answer cites no chunk ids, or ids that the bot never sent."
+  }
+ ],
+ "iso": {
+  "intro": "The whole week on one floor: the pipeline, the symptom table, the disputes in the research, and the two directions after this review.",
+  "learn": [
+   "The seven-step pipeline, in order",
+   "Which stage each symptom points to",
+   "Which failures happen before search",
+   "How to answer when studies disagree",
+   "What this week reused from Weeks 4 and 5",
+   "When a framework or SQL is the right tool"
+  ],
+  "steps": [
+   {
+    "t": "Seven steps, in one breath",
+    "sec": 0,
+    "b": "Measure, rewrite, filter, retrieve wide, rerank, refuse, cite and check, then log. You built every step this week.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Measure first. Every later step needs a number to beat."
+    ]
+   },
+   {
+    "t": "Search symptoms point to search fixes",
+    "sec": 1,
+    "b": "Missed codes: BM25 and RRF. The right chunk at rank 8: rerank. Failed follow-ups: a standalone rewrite. Invented sources: a citation check.",
+    "c": [
+     "tip",
+     "Analogy",
+     "A mechanic maps a noise to a part. You map a symptom to a stage."
+    ]
+   },
+   {
+    "t": "Some failures happen before search",
+    "sec": 1,
+    "b": "Split answers, missing docs, stale facts, two-fact questions and leaked docs. A better search fixes none of them.",
+    "c": [
+     "warn",
+     "The trap",
+     "No search can find a doc that nobody wrote."
+    ]
+   },
+   {
+    "t": "Name both sides, then measure",
+    "sec": 2,
+    "b": "Expansion, reranking, vendor claims and agents: good sources disagree. Your own numbers decide for your bot.",
+    "c": [
+     "next",
+     "Rule",
+     "Name both results, say what differs, and say how you measure it."
+    ]
+   },
+   {
+    "t": "Old ideas carry the new fixes",
+    "sec": 3,
+    "b": "Week 4 gave ids on sources and one exact refusal. Week 5 gave chunk ids, MIN_SCORE and the pgvector WHERE trap.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Gate 2 checks that the ids exist. Week 7 checks that the chunks support the claims."
+    ]
+   },
+   {
+    "t": "Two more directions",
+    "sec": 4,
+    "b": "A framework halves the lines and hides defaults. Totals and counts need guarded SQL, scored with execution accuracy.",
+    "c": [
+     "warn",
+     "The trap",
+     "Similarity search returns a sample, never every row."
+    ]
+   }
+  ]
+ }
+}

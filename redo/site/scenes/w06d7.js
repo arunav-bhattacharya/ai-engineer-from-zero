@@ -1,0 +1,134 @@
+/* w06d7 · Review: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   The upgraded bot of w06d6: Customer -(-V, 8 cells)-> App, App -(U, 8)-> LLM.
+   Retrieval is a diamond on the left: App -(-U, 7)-> Filter by user -(-V, 7)-> Hybrid search,
+   and Hybrid search -(U, 7)-> Reranker -(V, 7)-> App. The docs feed hybrid search along U (8 cells).
+   The log book sits under the app with no link. The compare table stands on a free cell; in step 6 a framework
+   kit and then a database take its place.
+   Each step is a run of beats (content/w06d7.tour.json): scene(step, beat) draws the moment a beat is spoken. */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
+  var O = {
+    app: G.app(84, 0), cust: G.person(196, -56), llm: G.model(196, 56),
+    gate: G.gate(-14, -49), vdb: G.vdb(-112, 0), rr: G.funnel(-14, 49), docs: G.docs(-224, -56),
+    log: G.ledger(84, 112), tbl: G.table(-280, 84, 3, 3), kit: G.container(-280, 84), db: { x: -280, y: 84, a: 34, t: 30 }
+  };
+  // free cells for notes (checked against every object's outline)
+  var TOP = { x: 40, y: -150 }, TOP2 = { x: 40, y: -118 }, TL = { x: -300, y: -150 }, TL2 = { x: -300, y: -118 }, RIGHT = { x: 300, y: 150 };
+  var NAMES = { app: 'Your app', cust: 'Customer', llm: 'LLM', gate: 'Filter by user', vdb: 'Hybrid search', rr: 'Reranker',
+    docs: 'Docs', log: 'rag/log.jsonl', tbl: 'compare.py', kit: 'A framework', db: 'Read-only views' };
+  var STEPS = [
+    { t: 'Seven steps, in one breath', short: 'Search symptoms', sec: 0 },
+    { t: 'Search symptoms point to search fixes', short: 'Before search', sec: 1 },
+    { t: 'Some failures happen before search', short: 'Disputes', sec: 1 },
+    { t: 'Name both sides, then measure', short: 'Weeks 4 and 5', sec: 2 },
+    { t: 'Old ideas carry the new fixes', short: 'Two directions', sec: 3 },
+    { t: 'Two more directions', short: '', sec: 4 }
+  ];
+  var NB = [4, 3, 3, 3, 3, 3];  // beats per step, as in the tour script
+  // links that carry traffic in each beat
+  var HOT = [[[], ['ca', 'al'], ['vr', 'ra'], ['al']], [['gv', 'vr'], ['al', 'ag'], ['al']], [['dv'], ['dv'], ['ag']],
+    [[], [], []], [['al'], ['gv'], []], [[], [], []]];
+  var HI = [[['tbl'], ['llm', 'gate'], ['rr'], ['app', 'log']], [['vdb', 'rr'], ['llm', 'gate'], ['app']], [['docs'], ['docs'], ['gate']],
+    [[], [], ['tbl']], [['llm'], ['vdb'], ['log', 'tbl']], [['kit'], ['db'], ['db']]];
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
+    var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
+    var L = {
+      ca: D.Connect(O.cust, O.app, { id: 'ca', heads: 'both', variant: v('ca') }),
+      al: D.Connect(O.app, O.llm, { id: 'al', heads: 'both', variant: v('al') }),
+      ag: D.Connect(O.app, O.gate, { id: 'ag', heads: 'both', variant: v('ag') }),
+      gv: D.Connect(O.gate, O.vdb, { id: 'gv', heads: 'both', variant: v('gv') }),
+      vr: D.Connect(O.vdb, O.rr, { id: 'vr', variant: v('vr') }),
+      ra: D.Connect(O.rr, O.app, { id: 'ra', variant: v('ra') }),
+      dv: D.Connect(O.docs, O.vdb, { id: 'dv', variant: v('dv') })
+    };
+    // a highlighted Gate's ring is wider than its outline, so links into a gate are drawn right after it, over the ring
+    var links = Object.keys(L).map(function (k) { return k === 'ag' || k === 'gv' ? '' : L[k].svg; }).join('');
+    var spot = s === 5 ? (b === 0 ? 'kit' : 'db') : 'tbl';
+    var tstat = s === 3 && b >= 2 ? ['ok', 'ok', 'bad'] : s === 4 && b >= 2 ? ['ok', 'ok', 'ok'] : null;
+    var ents =
+      D.Docs({ x: O.docs.x, y: O.docs.y, count: 6, highlight: hi.docs }) +
+      D.VectorDB({ x: O.vdb.x, y: O.vdb.y, highlight: hi.vdb, hit: hi.vdb ? ['#9fd28f'] : null }) +
+      D.Gate({ x: O.gate.x, y: O.gate.y, state: 'open', highlight: hi.gate }) + L.ag.svg + L.gv.svg +
+      D.Funnel({ x: O.rr.x, y: O.rr.y, in: 7, out: 2, highlight: hi.rr }) +
+      D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
+      D.Ledger({ x: O.log.x, y: O.log.y, rows: 6, highlight: hi.log }) +
+      D.Model({ x: O.llm.x, y: O.llm.y, mat: 'blue', highlight: hi.llm, glow: hi.llm }) +
+      D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', face: 'left', highlight: hi.cust }) +
+      (spot === 'tbl' ? D.Table({ x: O.tbl.x, y: O.tbl.y, rows: 3, cols: 3, status: tstat, highlight: hi.tbl }) : '') +
+      (spot === 'kit' ? D.Container({ x: O.kit.x, y: O.kit.y, mat: 'orange', highlight: hi.kit, enter: true }) : '') +
+      (spot === 'db' ? D.Cylinder({ x: O.db.x, y: O.db.y, rx: 34, h: 30, icon: 'database', highlight: hi.db }) : '');
+    var over = Object.keys(NAMES).map(function (k) {
+      if ((k === 'tbl' || k === 'kit' || k === 'db') && k !== spot) return '';
+      var o = O[k], tone = hi[k] ? 'mint' : 'plain';
+      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
+    }).join('');
+    var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
+    var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
+    if (s === 0) {
+      over += note(TL, 'measure first: 20 to 30 labeled questions', 'sand', 0);
+      if (at(1)) over += note(TOP, 'rewrite, filter, then BM25 + vectors fused by RRF', 'violet', 1);
+      if (at(2)) over += note(TOP2, 'rerank the pool · refuse when nothing is close', 'violet', 2);
+      if (at(3)) over += note(RIGHT, 'answer with ids · check them · log', 'mint', 3);
+      if (now(1)) { go('ca', 'q', 'req', { duration: 900 }); go('al', 'p', 'msg', { duration: 900, delay: 900 }); }
+      if (now(2)) { go('vr', 'h', 'heavy', { duration: 900 }); go('ra', 'h2', 'heavy', { duration: 900, delay: 900 }); }
+      if (now(3)) { go('al', 'p', 'msg', { duration: 900 }); go('al', 'r', 'back', { duration: 900, back: true, delay: 900 }); }
+    }
+    if (s === 1) {
+      over += note(TL, 'missed codes: BM25 + RRF', 'mint', 0);
+      over += note(TL2, 'right chunk at rank 8: rerank', 'mint', 0);
+      if (at(1)) over += note(TOP, 'failed follow-ups: a standalone rewrite', 'mint', 1);
+      if (at(1)) over += note(TOP2, 'off-topic questions: a similarity gate', 'mint', 1);
+      if (at(2)) over += note(RIGHT, 'invented sources: a citation check', 'mint', 2);
+      if (now(0)) { go('gv', 'q', 'req', { duration: 900 }); go('vr', 'h', 'heavy', { duration: 900, delay: 900 }); }
+      if (now(1)) go('al', 'p', 'msg');
+      if (now(2)) go('al', 'r', 'back', { back: true });
+    }
+    if (s === 2) {
+      over += note(TL, 'answer split in two: fix the chunking', 'danger', 0);
+      if (at(1)) over += note(TL2, 'no doc: write it · old facts: rebuild the index', 'danger', 1);
+      if (at(2)) over += note(TOP, 'two facts: split into sub-questions', 'danger', 2);
+      if (at(2)) over += note(TOP2, 'leaked docs: filter inside retrieval', 'danger', 2);
+      if (now(0) || now(1)) go('dv', 'w', 'write');
+      if (now(2)) go('ag', 'q', 'req');
+    }
+    if (s === 3) {
+      over += note(TOP, 'expansion · reranking · vendor claims · agents', 'sand', 0);
+      if (at(1)) over += note(TOP2, 'name both results · say what differs', 'violet', 1);
+      if (at(2)) over += note(TL, 'measure: with and without the reranker', 'mint', 2);
+    }
+    if (s === 4) {
+      over += note(TOP, 'Week 4: sources first, ids, one exact refusal', 'sand', 0);
+      if (at(1)) over += note(TOP2, 'Week 5: chunk ids, MIN_SCORE, the WHERE trap', 'sand', 1);
+      if (at(2)) over += note(TL, 'Week 7: cases and log become a test set', 'mint', 2);
+      if (now(0)) go('al', 'p', 'msg');
+      if (now(1)) go('gv', 'h', 'heavy', { back: true });
+    }
+    if (s === 5) {
+      over += note(TL, 'w06d8: half the lines, hidden defaults', 'sand', 0);
+      if (at(1)) over += note(TL2, 'w06d9: totals and counts need guarded SQL', 'violet', 1);
+      if (at(2)) over += note(TOP, 'score SQL by execution accuracy · keep tables whole', 'mint', 2);
+    }
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims,
+      label: 'The whole bot of this week, on an isometric floor. A customer asks your app. The app rewrites the question with the LLM, filters by user, runs hybrid search over the docs, and reranks. The LLM answers with chunk ids, and a log book records each turn. A compare table measures every change.' };
+  }
+  // Readouts: questions a newcomer would ask, answered in plain words.
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var stage = s === 0 ? ['All seven steps', 'good'] : s === 1 ? ['Retrieval and answer', 'good'] : s === 2 ? ['Ingest, before search', 'warn']
+      : s === 3 ? ['Any step', 'good'] : s === 4 ? ['Weeks 4 and 5', 'good'] : ['Frameworks and SQL', 'good'];
+    var proof = s === 3 ? (b < 2 ? ['Two studies disagree', 'warn'] : ['Your own numbers', 'good']) : s === 2 ? ['Refusal logs', 'good']
+      : ['compare.py', 'good'];
+    var next = s < 4 ? ['Fix one stage', 'good'] : s === 4 ? (b < 2 ? ['Reuse old ideas', 'good'] : ['Week 7 evals', 'good']) : ['w06d8 and w06d9', 'good'];
+    return [['Which stage?', stage[0], stage[1]], ['What is the evidence?', proof[0], proof[1]], ['What comes next?', next[0], next[1]]];
+  }
+  window.LESSON_STAGE = {
+    id: 'w06d7', title: 'Review', level: 'Intermediate',
+    legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['prompt', '#efb041', 1], ['chunk list', '#e8834d', 1], ['chunk', '#5d5466', 1]],
+    viewBox: [-440, -190, 880, 365],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
+  };
+})();

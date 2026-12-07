@@ -1,0 +1,231 @@
+{
+ "slug": "w06d4-ids",
+ "title": "Grounded answers and chunk ids",
+ "duration": 168.279,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 14.798,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 2.711,
+     "text": "Picture a customer in your help chat."
+    },
+    {
+     "start": 3.661,
+     "end": 6.656,
+     "text": "Your bot says: the late fee is thirty dollars."
+    },
+    {
+     "start": 7.606,
+     "end": 10.038,
+     "text": "The customer asks: where does it say that?"
+    },
+    {
+     "start": 11.438,
+     "end": 13.598,
+     "text": "Can your bot point to the exact place? ..."
+    }
+   ]
+  },
+  {
+   "id": "trust",
+   "beat": "FAMILIAR + PAIN",
+   "start": 14.798,
+   "end": 36.112,
+   "lines": [
+    {
+     "start": 15.598,
+     "end": 21.494,
+     "text": "Start with what you know. Your bot pastes chunks into the prompt, and the model answers."
+    },
+    {
+     "start": 22.444,
+     "end": 24.161,
+     "text": "The answer shows no source."
+    },
+    {
+     "start": 25.311,
+     "end": 30.195,
+     "text": "So you trust the memory of the model, and that is what RAG was meant to avoid."
+    },
+    {
+     "start": 31.145,
+     "end": 34.912,
+     "text": "The customer cannot check the answer, and you cannot debug it."
+    }
+   ]
+  },
+  {
+   "id": "receipts",
+   "beat": "ANALOGY + MAP",
+   "start": 36.112,
+   "end": 56.222,
+   "lines": [
+    {
+     "start": 36.912,
+     "end": 38.407,
+     "text": "Think of an expense report."
+    },
+    {
+     "start": 39.357,
+     "end": 45.69,
+     "text": "Every line needs a receipt. Finance checks that each receipt is real and attached, before it pays out."
+    },
+    {
+     "start": 46.64,
+     "end": 49.102,
+     "text": "Without a receipt, finance pays nothing."
+    },
+    {
+     "start": 50.052,
+     "end": 55.022,
+     "text": "In a RAG bot, chunk ids are the receipts. The checks in your code are finance."
+    }
+   ]
+  },
+  {
+   "id": "numbers",
+   "beat": "PREDICT + BREAK",
+   "start": 56.222,
+   "end": 88.903,
+   "lines": [
+    {
+     "start": 57.022,
+     "end": 62.232,
+     "text": "So, label the chunks. Your week five bot numbered them one, two and three."
+    },
+    {
+     "start": 63.182,
+     "end": 67.263,
+     "text": "Pause, and make a guess. Why are those numbers bad receipts? ..."
+    },
+    {
+     "start": 70.463,
+     "end": 75.489,
+     "text": "They change with every question. Chunk one now is a different chunk on the next question."
+    },
+    {
+     "start": 76.439,
+     "end": 82.878,
+     "text": "A stable id stays the same: the file name and a position, like autopay dot m d, chunk two."
+    },
+    {
+     "start": 83.828,
+     "end": 87.703,
+     "text": "One id leads you back to the file, the heading and the full text."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 88.903,
+   "end": 104.947,
+   "lines": [
+    {
+     "start": 89.703,
+     "end": 91.777,
+     "text": "Now the answer can be grounded."
+    },
+    {
+     "start": 92.727,
+     "end": 97.864,
+     "text": "A grounded answer is one where every claim comes from the sources that you gave the model."
+    },
+    {
+     "start": 98.814,
+     "end": 103.747,
+     "text": "A citation is the pointer. It names the exact chunk that a claim came from."
+    }
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "SHOW",
+   "start": 104.947,
+   "end": 126.962,
+   "lines": [
+    {
+     "start": 105.747,
+     "end": 110.448,
+     "text": "The prompt puts the sources first, each with its id, and the question last."
+    },
+    {
+     "start": 111.598,
+     "end": 115.233,
+     "text": "Then come the rules. Use only the sources."
+    },
+    {
+     "start": 116.183,
+     "end": 120.811,
+     "text": "End every sentence with its source id, and show the format by example."
+    },
+    {
+     "start": 121.761,
+     "end": 125.762,
+     "text": "And if the sources do not answer, reply with one exact sentence."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 126.962,
+   "end": 148.634,
+   "lines": [
+    {
+     "start": 127.762,
+     "end": 128.905,
+     "text": "Two cautions."
+    },
+    {
+     "start": 129.855,
+     "end": 136.542,
+     "text": "A refusal is a grounded answer too. A confident wrong answer about a fee costs a customer far more."
+    },
+    {
+     "start": 137.492,
+     "end": 141.092,
+     "text": "And small local models still break these rules sometimes."
+    },
+    {
+     "start": 142.042,
+     "end": 147.434,
+     "text": "The prompt asks, and only code can check. That is the job of the two gates."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 148.634,
+   "end": 168.279,
+   "lines": [
+    {
+     "start": 149.434,
+     "end": 154.048,
+     "text": "So, back to our question. Can your bot point to the exact place?"
+    },
+    {
+     "start": 155.448,
+     "end": 160.813,
+     "text": "Only if every chunk has a stable id, and every sentence cites one."
+    },
+    {
+     "start": 161.763,
+     "end": 163.505,
+     "text": "Chunk ids are the receipts."
+    },
+    {
+     "start": 164.455,
+     "end": 167.079,
+     "text": "And code, like finance, checks them."
+    }
+   ]
+  }
+ ]
+}

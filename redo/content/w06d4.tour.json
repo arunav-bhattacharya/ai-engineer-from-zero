@@ -1,0 +1,56 @@
+{
+ "lesson": "w06d4",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w06d4.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "A customer asks how much the late fee is. Your app searches, and it sends the chunks to the model."},
+    {"text": "The bot answers: the late fee is $30.", "say": "The bot answers: the late fee is thirty dollars."},
+    {"text": "Then the customer asks: where does it say that? With no citation, nobody can check the answer."}
+   ],
+   "rule": ["warn", "The trap", "Hallucinations hide in sentences with no citation."]
+  },
+  {
+   "beats": [
+    {"text": "Now the customer asks if AutoPay can go off the day before it runs. Search returns three chunks, each with a stable id."},
+    {"text": "Your app puts the rules first, then each source with its id, and the question last."},
+    {"text": "The model ends every sentence with an id, like autopay.md#2.", "say": "The model ends every sentence with an id, like autopay dot m d, chunk two."}
+   ],
+   "rule": ["tip", "Analogy", "Chunk ids are the receipts on an expense report."]
+  },
+  {
+   "beats": [
+    {"text": "A customer asks: what is the capital of France? Your app sends the question to search."},
+    {"text": "Search always returns something. Four chunks come back, and none of them is about France."},
+    {"text": "Gate 1 reads the best cosine. It is below MIN_SCORE, so the gate closes.", "say": "Gate one reads the best cosine score. It is below the minimum score, so the gate closes."},
+    {"text": "The bot refuses at once, with one exact sentence. The model never sees the question."}
+   ],
+   "rule": ["next", "Rule", "Search always returns something. Refuse in code when even the best match is too weak."]
+  },
+  {
+   "beats": [
+    {"text": "Back to AutoPay. Search sent three ids, so the model can cite only those three."},
+    {"text": "The reply cites autopay.md#4. Your app never sent that id.", "say": "The reply cites autopay dot m d, chunk four. Your app never sent that id."},
+    {"text": "Gate 2 closes. The app logs the raw reply, and the customer gets the refusal.", "say": "Gate two closes. The app logs the raw reply, and the customer gets the refusal."}
+   ],
+   "rule": ["insight", "Key idea", "Log the raw reply before you replace it with the refusal."]
+  },
+  {
+   "beats": [
+    {"text": "Now the reply reads: debit card payments are free. It cites fees.md#1.", "say": "Now the reply reads: debit card payments are free. It cites fees dot m d, chunk one."},
+    {"text": "That id is real, and search sent it. So gate 2 passes the answer.", "say": "That id is real, and search sent it. So gate two passes the answer."},
+    {"text": "The chunk lists a $3 debit card fee. Only a support check catches that, and Week 7 builds it.", "say": "The chunk lists a three dollar debit card fee. Only a support check catches that, and week seven builds it."}
+   ],
+   "rule": ["warn", "The trap", "A valid id proves only that the chunk exists."]
+  },
+  {
+   "beats": [
+    {"text": "Claude can cite for you. Your app sends each chunk as a search result block, with the chunk id as the source."},
+    {"text": "Claude replies with citations. Each citation carries the source and the quoted text."},
+    {"text": "The docs promise valid pointers, so the API does the job of gate 2. Gate 1 stays in your code.", "say": "The docs promise valid pointers, so the API does the job of gate two. Gate one stays in your code."},
+    {"text": "One limit: citations and structured output in the same call return a 400 error.", "say": "One limit: citations and structured output in the same call return a four hundred error."}
+   ],
+   "rule": ["tip", "Limit", "You cannot combine citations with structured output in one call."]
+  }
+ ]
+}

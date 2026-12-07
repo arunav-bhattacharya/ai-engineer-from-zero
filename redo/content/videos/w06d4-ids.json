@@ -1,0 +1,87 @@
+{
+ "slug": "w06d4-ids",
+ "title": "Grounded answers and chunk ids",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Picture a customer in your help chat.",
+    "Your bot says: the late fee is thirty dollars.",
+    "The customer asks: where does it say that?",
+    "Can your bot point to the exact place? ..."
+   ]
+  },
+  {
+   "id": "trust",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with what you know. Your bot pastes chunks into the prompt, and the model answers.",
+    "The answer shows no source.",
+    "So you trust the memory of the model, and that is what RAG was meant to avoid.",
+    "The customer cannot check the answer, and you cannot debug it."
+   ]
+  },
+  {
+   "id": "receipts",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of an expense report.",
+    "Every line needs a receipt. Finance checks that each receipt is real and attached, before it pays out.",
+    "Without a receipt, finance pays nothing.",
+    "In a RAG bot, chunk ids are the receipts. The checks in your code are finance."
+   ]
+  },
+  {
+   "id": "numbers",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "So, label the chunks. Your week five bot numbered them one, two and three.",
+    "Pause, and make a guess. Why are those numbers bad receipts? ...",
+    "They change with every question. Chunk one now is a different chunk on the next question.",
+    "A stable id stays the same: the file name and a position, like autopay dot m d, chunk two.",
+    "One id leads you back to the file, the heading and the full text."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "Now the answer can be grounded.",
+    "A grounded answer is one where every claim comes from the sources that you gave the model.",
+    "A citation is the pointer. It names the exact chunk that a claim came from."
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "SHOW",
+   "lines": [
+    "The prompt puts the sources first, each with its id, and the question last.",
+    "Then come the rules. Use only the sources.",
+    "End every sentence with its source id, and show the format by example.",
+    "And if the sources do not answer, reply with one exact sentence."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Two cautions.",
+    "A refusal is a grounded answer too. A confident wrong answer about a fee costs a customer far more.",
+    "And small local models still break these rules sometimes.",
+    "The prompt asks, and only code can check. That is the job of the two gates."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. Can your bot point to the exact place?",
+    "Only if every chunk has a stable id, and every sentence cites one.",
+    "Chunk ids are the receipts.",
+    "And code, like finance, checks them."
+   ]
+  }
+ ]
+}
