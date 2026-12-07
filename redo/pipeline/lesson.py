@@ -28,7 +28,8 @@ Stages:
 Tools live in .tools/ (mvenv: manim, pygments; node_modules: puppeteer-core); the voice venv is ~/voice-samples/.venv;
 the speech-to-text venv is ~/.cache/afz-redo/asr-venv (align.py says how to make it).
 In a git worktree without .tools/, the main checkout's .tools/ is used.
-tts and render take a machine-wide lock (~/.cache/afz-redo/machine.lock), so parallel sessions queue for the GPU and CPU."""
+tts takes the voice lock (~/.cache/afz-redo/machine.lock) and render the render lock (render.lock): one lesson voices and
+one renders at a time on this Mac, and the two run side by side."""
 import json, os, pathlib, re, shutil, subprocess, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -57,17 +58,20 @@ CLIPS = WORK / "clips"   # one WAV per take
 SEGS = WORK / "segs"     # one WAV per sentence, cut from the takes
 
 
-def machine_lock():
-    """One TTS or render at a time on this Mac, across sessions and worktrees."""
+def machine_lock(kind):
+    """One voice job and one render job at a time on this Mac, across sessions and worktrees. The two kinds run side by
+    side: tts works on the GPU, render mostly waits on Chrome screenshots and ffmpeg. The voice lock keeps the old file
+    name, machine.lock, so a session that still runs an older copy of this file (one lock for both) waits for voicing."""
     import fcntl, time
     d = pathlib.Path.home() / ".cache/afz-redo"; d.mkdir(parents=True, exist_ok=True)
-    f = open(d / "machine.lock", "w")
+    name, what = {"voice": ("machine.lock", "voicing"), "render": ("render.lock", "rendering")}[kind]
+    f = open(d / name, "a")   # "a": waiting must not wipe the note of the holder
     try:
         fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
-        print("  waiting for the machine lock (another lesson is voicing or rendering)", flush=True); t = time.time()
-        fcntl.flock(f, fcntl.LOCK_EX); print(f"  got the lock after {time.time() - t:.0f} s", flush=True)
-    f.write(f"{LID} {os.getpid()}\n"); f.flush()
+        print(f"  waiting for the {kind} lock (another lesson is {what})", flush=True); t = time.time()
+        fcntl.flock(f, fcntl.LOCK_EX); print(f"  got the {kind} lock after {time.time() - t:.0f} s", flush=True)
+    f.seek(0); f.truncate(); f.write(f"{LID} {os.getpid()}\n"); f.flush()
     return f
 
 
@@ -123,7 +127,7 @@ def jobs():
 
 
 def tts():
-    lk = machine_lock()
+    lk = machine_lock("voice")
     for v in VOICES:
         run([VPY, HERE / "tts_run.py", WORK / "jobs.json", v, CLIPS / v])
 
@@ -164,7 +168,7 @@ def stills():
 
 
 def render():
-    lk = machine_lock()
+    lk = machine_lock("render")
     env = dict(os.environ, PPTR=PPTR)
     for v in videos():
         slug = v.stem; tl = OUT / f"video/{slug}.timeline.json"
