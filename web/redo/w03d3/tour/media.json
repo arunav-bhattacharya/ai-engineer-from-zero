@@ -4,151 +4,151 @@
  ],
  "steps": [
   {
-   "dur": 26.265,
+   "dur": 25.751,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.488,
+     "d": 6.847,
      "text": "Sam asks how idempotency keys work. Your code makes a blocking call, and waits for the whole reply."
     },
     {
-     "t": 7.738,
-     "d": 7.55,
+     "t": 8.097,
+     "d": 7.128,
      "text": "The model writes about 400 tokens, at about 50 a second. For about 8 seconds, Sam sees a blank screen."
     },
     {
-     "t": 16.038,
-     "d": 2.684,
+     "t": 15.975,
+     "d": 2.237,
      "text": "Then the whole answer arrives at once."
     },
     {
-     "t": 19.472,
-     "d": 5.493,
+     "t": 18.962,
+     "d": 5.489,
      "text": "\"Is it frozen?\" Nothing froze. The model was busy the whole time."
     }
    ]
   },
   {
-   "dur": 24.324,
+   "dur": 25.542,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.988,
+     "d": 4.62,
      "text": "With streaming, the provider sends each piece as soon as the model writes it."
     },
     {
-     "t": 5.238,
-     "d": 5.981,
+     "t": 5.87,
+     "d": 6.246,
      "text": "The first words show up after about a second. That wait is the time to first token."
     },
     {
-     "t": 11.969,
-     "d": 5.083,
+     "t": 12.866,
+     "d": 5.018,
      "text": "The rest fills in as the model writes. The total time stays about 8 seconds."
     },
     {
-     "t": 17.802,
-     "d": 5.222,
+     "t": 18.634,
+     "d": 5.607,
      "text": "You pay for the same tokens. And a model that thinks first shows its first word later."
     }
    ]
   },
   {
-   "dur": 30.68,
+   "dur": 31.558,
    "beats": [
     {
      "t": 0.5,
-     "d": 7.914,
+     "d": 8.547,
      "text": "On the wire, one HTTP response stays open, and the server sends many small events down it. These are server-sent events."
     },
     {
-     "t": 9.164,
-     "d": 7.636,
+     "t": 9.797,
+     "d": 7.673,
      "text": "A Claude stream starts with message_start. Then each content block sends a start, its deltas, and a stop."
     },
     {
-     "t": 17.55,
-     "d": 5.827,
+     "t": 18.22,
+     "d": 6.027,
      "text": "message_delta carries the stop reason and the usage. message_stop closes the stream."
     },
     {
-     "t": 24.127,
-     "d": 5.254,
+     "t": 24.997,
+     "d": 5.261,
      "text": "A ping or an error can show up anywhere. Skip any event type that you do not know."
     }
    ]
   },
   {
-   "dur": 27.842,
+   "dur": 28.23,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.781,
+     "d": 6.226,
      "text": "On Claude, you loop over the text stream. After the loop, the final message holds the usage."
     },
     {
-     "t": 7.031,
-     "d": 4.604,
+     "t": 7.476,
+     "d": 4.853,
      "text": "On OpenAI, you branch on the type of each event, and print the text deltas."
     },
     {
-     "t": 12.385,
-     "d": 5.933,
+     "t": 13.079,
+     "d": 6.515,
      "text": "On Ollama, each chunk carries a small delta of content. The usage comes in a last chunk."
     },
     {
-     "t": 19.068,
-     "d": 7.473,
+     "t": 20.344,
+     "d": 6.586,
      "text": "Print each piece with flush set to true. Without it, Python holds the text, and the blank screen comes back."
     }
    ]
   },
   {
-   "dur": 28.015,
+   "dur": 27.555,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.53,
+     "d": 6.054,
      "text": "Now a bad minute. The stream starts with HTTP 200, and text pieces flow to Sam."
     },
     {
-     "t": 7.78,
-     "d": 3.718,
+     "t": 7.304,
+     "d": 3.798,
      "text": "Halfway through, an error event arrives: overloaded_error."
     },
     {
-     "t": 12.248,
-     "d": 8.345,
+     "t": 11.853,
+     "d": 7.716,
      "text": "The SDK retries watch only the HTTP status. That status said success long ago, so they never start."
     },
     {
-     "t": 21.343,
-     "d": 5.373,
+     "t": 20.319,
+     "d": 5.936,
      "text": "In Python, the error is an APIStatusError, with a status code of 200."
     }
    ]
   },
   {
-   "dur": 28.758,
+   "dur": 27.065,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.608,
+     "d": 5.552,
      "text": "So your code checks what Sam saw. If Sam saw nothing yet, it retries the whole call."
     },
     {
-     "t": 7.858,
-     "d": 6.986,
+     "t": 6.802,
+     "d": 6.434,
      "text": "If Sam saw text, your code marks it as cut off. Then it restarts, or asks Claude to continue."
     },
     {
-     "t": 15.594,
-     "d": 7.55,
+     "t": 13.986,
+     "d": 7.253,
      "text": "To continue, send a new user message with the text so far. Prefill fails on Claude 4.6 and later."
     },
     {
-     "t": 23.894,
-     "d": 3.564,
+     "t": 21.989,
+     "d": 3.776,
      "text": "Your code saves the reply to history only after the final event."
     }
    ]
