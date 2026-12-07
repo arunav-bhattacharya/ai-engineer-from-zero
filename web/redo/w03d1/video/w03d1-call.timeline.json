@@ -1,0 +1,266 @@
+{
+ "slug": "w03d1-call",
+ "title": "What a model call is, and where the key lives",
+ "duration": 213.216,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 13.575,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 5.783,
+     "text": "Your team lead asks for a small proof. Call a model from your own code."
+    },
+    {
+     "start": 6.733,
+     "end": 8.633,
+     "text": "It sounds like a big new skill."
+    },
+    {
+     "start": 9.783,
+     "end": 12.375,
+     "text": "So what really happens when your code calls a model? ..."
+    }
+   ]
+  },
+  {
+   "id": "request",
+   "beat": "FAMILIAR + PAIN",
+   "start": 13.575,
+   "end": 46.265,
+   "lines": [
+    {
+     "start": 14.375,
+     "end": 19.034,
+     "text": "Start with what you already know. Your code calls web services every day."
+    },
+    {
+     "start": 19.984,
+     "end": 23.227,
+     "text": "It sends a request, and a service sends an answer back."
+    },
+    {
+     "start": 24.177,
+     "end": 29.421,
+     "text": "A model call is exactly that. One web request, with JSON inside."
+    },
+    {
+     "start": 30.371,
+     "end": 34.647,
+     "text": "The body names the model, caps the reply, and carries your messages."
+    },
+    {
+     "start": 35.597,
+     "end": 39.535,
+     "text": "JSON comes back, with the text in a list of content blocks."
+    },
+    {
+     "start": 40.485,
+     "end": 45.065,
+     "text": "And every request carries a key. The provider bills whoever owns it."
+    }
+   ]
+  },
+  {
+   "id": "bill",
+   "beat": "PREDICT + SHOW",
+   "start": 46.265,
+   "end": 72.71,
+   "lines": [
+    {
+     "start": 47.065,
+     "end": 53.313,
+     "text": "Now the bill. Make a guess. Do you pay for the question, the answer, or both? ..."
+    },
+    {
+     "start": 56.514,
+     "end": 62.313,
+     "text": "Both. You pay for the tokens that you send, and for the tokens that the model writes."
+    },
+    {
+     "start": 63.263,
+     "end": 67.234,
+     "text": "Our bill reminder took fifteen tokens in, and twelve tokens out."
+    },
+    {
+     "start": 68.184,
+     "end": 71.51,
+     "text": "Tiny. But every call has a price."
+    }
+   ]
+  },
+  {
+   "id": "providers",
+   "beat": "FAMILIAR",
+   "start": 72.71,
+   "end": 100.367,
+   "lines": [
+    {
+     "start": 73.51,
+     "end": 75.505,
+     "text": "This course uses three providers."
+    },
+    {
+     "start": 76.455,
+     "end": 81.94,
+     "text": "Ollama runs open models on your Mac. Free, private, and a bit slower."
+    },
+    {
+     "start": 82.89,
+     "end": 91.537,
+     "text": "Claude and Open A I are paid services. Each one ships an S D K, a library that wraps its web service in Python functions."
+    },
+    {
+     "start": 92.487,
+     "end": 99.167,
+     "text": "And Ollama speaks the Chat Completions format of Open A I. So one package talks to both."
+    }
+   ]
+  },
+  {
+   "id": "paste",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 100.367,
+   "end": 123.577,
+   "lines": [
+    {
+     "start": 101.167,
+     "end": 105.136,
+     "text": "Now the key. The quick way is to paste it into your code."
+    },
+    {
+     "start": 106.086,
+     "end": 109.953,
+     "text": "Watch what happens. You paste it in, and you commit."
+    },
+    {
+     "start": 111.103,
+     "end": 113.759,
+     "text": "Then you notice, and you delete the line."
+    },
+    {
+     "start": 114.709,
+     "end": 118.149,
+     "text": "The key is still there, in git history, for anyone with the repo."
+    },
+    {
+     "start": 119.099,
+     "end": 122.377,
+     "text": "Well. That is not the quick win we wanted."
+    }
+   ]
+  },
+  {
+   "id": "card",
+   "beat": "ANALOGY + MAP",
+   "start": 123.577,
+   "end": 157.707,
+   "lines": [
+    {
+     "start": 124.377,
+     "end": 125.889,
+     "text": "Think of a company card."
+    },
+    {
+     "start": 126.839,
+     "end": 130.729,
+     "text": "You keep it in a locked drawer. You never tape it to your screen."
+    },
+    {
+     "start": 131.679,
+     "end": 135.03,
+     "text": "When a purchase starts, a clerk takes it out and hands it to the till."
+    },
+    {
+     "start": 136.18,
+     "end": 140.035,
+     "text": "Now map it. The drawer is the Keychain on your Mac."
+    },
+    {
+     "start": 140.985,
+     "end": 146.386,
+     "text": "The clerk is dir env. It reads the key when you enter the repo."
+    },
+    {
+     "start": 147.336,
+     "end": 151.965,
+     "text": "The till is the S D K. It reads the key from the environment."
+    },
+    {
+     "start": 152.915,
+     "end": 156.507,
+     "text": "And your code? It never touches the card at all."
+    }
+   ]
+  },
+  {
+   "id": "limit",
+   "beat": "GUARDRAIL",
+   "start": 157.707,
+   "end": 191.384,
+   "lines": [
+    {
+     "start": 158.507,
+     "end": 162.925,
+     "text": "A company card also has a limit. Give your key one too."
+    },
+    {
+     "start": 163.875,
+     "end": 167.757,
+     "text": "Set a monthly spend limit in each console, before the first paid call."
+    },
+    {
+     "start": 168.707,
+     "end": 177.571,
+     "text": "Past the limit, Claude calls fail with error four hundred. Open A I calls fail with four twenty-nine, and that check is not instant."
+    },
+    {
+     "start": 178.721,
+     "end": 182.828,
+     "text": "So a runaway loop ends as a failed call, instead of a big bill."
+    },
+    {
+     "start": 183.778,
+     "end": 190.184,
+     "text": "And if a key leaks, revoke it in the console first. Then store the new one in the Keychain."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 191.384,
+   "end": 213.216,
+   "lines": [
+    {
+     "start": 192.184,
+     "end": 196.518,
+     "text": "So, back to our question. What happens when your code calls a model?"
+    },
+    {
+     "start": 197.918,
+     "end": 200.444,
+     "text": "One web request, with JSON inside."
+    },
+    {
+     "start": 201.394,
+     "end": 204.123,
+     "text": "One key, from the environment, never from the code."
+    },
+    {
+     "start": 205.073,
+     "end": 207.003,
+     "text": "And one bill, counted in tokens."
+    },
+    {
+     "start": 207.953,
+     "end": 212.016,
+     "text": "Next, three lines from old tutorials that break on the first run."
+    }
+   ]
+  }
+ ]
+}
