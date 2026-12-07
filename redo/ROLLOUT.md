@@ -76,9 +76,9 @@ $PY redo/pipeline/lesson.py LID build
 - To voice one take again, delete its `.wav` and `.txt` in `.work/LID/clips/algieba/` here, then run the stages again: the deletion goes up with the sources.
 - In a worktree that is older than this section, run the main checkout's copy: `bash /Users/arunav/workspace/claude-code/ai-engineer-from-zero/redo/pipeline/remote.sh ...`
 
-## Diagram kinds: mix them
+## Diagram kinds: iso first, mix in a few
 
-Isometric 3D is the house look, not the only kind. For each tour step and video scene, pick the kind that shows the idea best: the skill's "Choose the diagram kind" section has the table of nine kinds and their rules. The library now has five more objects for that:
+Isometric 3D is the house look, and the owner wants the weight on it: most of every lesson stays iso. The skill's "Choose the diagram kind" section has the table of nine kinds and their rules. The library has five more objects:
 
 - `Sequence`: who says what, and when (flat 2D, time runs down, solid request, dashed reply).
 - `Flowchart`: decisions and if-then logic (flat 2D, diamonds for questions, yes and no branches).
@@ -86,7 +86,11 @@ Isometric 3D is the house look, not the only kind. For each tour step and video 
 - `Stack`: levels as slabs (`explode: true` shows the parts of one thing).
 - `Spot`: numbered markers for an analogy scene.
 
-A step that uses a flat kind returns `grid: false` from `scene()`. Start each lesson with an iso scene, then change the kind when the idea changes shape (a request and reply order, a decision, a pipeline). One kind per step. Keep each actor's name and material the same across kinds.
+Try iso first: numbered packets that run one link after the other show an order, and two links from one object with yes or no pills show a choice. Use `Sequence`, `Flowchart` or `Tiles` only when iso cannot show the idea clearly (more than 4 back-and-forth messages, 3 or more branches, more than 4 ordered steps).
+
+- A tour of up to 7 steps gets at most 1 flat or 2.5D step; 8 or more steps, at most 2. A video gets at most 2 flat scenes. `Stack` and `Spot` scenes are iso and do not count. Many lessons need none.
+- A step that uses a flat kind returns `grid: false` from `scene()`. Start each lesson with an iso scene. One kind per step.
+- Keep each actor's name and material the same across kinds: the Customer is orange and the LLM is blue, as in the iso objects.
 
 To get these objects in an older worktree, cherry-pick the commit that added them (see the parent's message for its sha). If `library.js` conflicts, keep both blocks.
 
@@ -95,7 +99,7 @@ To get these objects in an older worktree, cherry-pick the commit that added the
 The owner asked for the live lessons to get the mixed kinds too, after every unfinished lesson is done. A retrofit changes only `redo/site/scenes/LID.js`. Do not change the tour script, the narration, the lesson text or the video: the audio stays, so there is no voice, align or render work, and Mac 2 is not needed.
 
 1. Read `redo/content/LID.tour.json`: each step's title and the `say` line of each beat.
-2. For each step, use the skill's "Choose the diagram kind" table. Convert a step only when a flat or 2.5D kind shows its idea better: a request and reply order (`Sequence`), a decision (`Flowchart`), a short pipeline (`Tiles`), layers or parts (`Stack`). Keep step 1 iso. Most lessons get 1 to 3 converted steps. If no step fits, leave the lesson as it is and say so in your report.
+2. For each step, use the skill's "Choose the diagram kind" table. Follow the limits in "Diagram kinds" above: at most 1 flat or 2.5D step in a tour of up to 7 steps. Convert a step only when iso cannot show its idea clearly. `Stack` (layers or parts) is iso and is a good fit more often. Keep step 1 iso. Many lessons stay as they are: say so in your report.
 3. The new drawing must show what each beat says, in the beat's order (`upto`, `hot`, `active` per beat). Keep each actor's name and material. Every name or number that the voice says and the old step showed stays on screen.
 4. A flat step returns `grid: false` from `scene()`.
 5. `$PY redo/pipeline/lesson.py LID build stage`. Look at the light and dark still of every changed step. Then open the page with `serve.py` and step through each changed step beat by beat.
