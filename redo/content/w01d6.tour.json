@@ -1,0 +1,144 @@
+{
+ "lesson": "w01d6",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w01d6.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks the FAQ bot of PayRiver one question twice: what is the late fee?",
+     "say": "A customer asks the FAQ bot of Pay River one question twice: what is the late fee?"
+    },
+    {
+     "text": "The first reply says: The late fee is $25. The second says: You will pay $25 if you are late.",
+     "say": "The first reply says: the late fee is twenty-five dollars. The second says: you will pay twenty-five dollars if you are late."
+    },
+    {
+     "text": "Both replies are right. An exact assert on the full reply fails on the second one."
+    },
+    {
+     "text": "So one passing run proves little, and one failure can be bad luck. You need many cases, and several runs of each."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "One passing run proves little, and one failure can be bad luck."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The test set holds the tasks. A task is one input with a clear idea of success."
+    },
+    {
+     "text": "Each task runs three times. Each attempt is a trial."
+    },
+    {
+     "text": "A grader scores each output. Here, it checks the reply for 25.",
+     "say": "A grader scores each output. Here, it checks the reply for twenty-five."
+    },
+    {
+     "text": "The transcript records each trial. The score replaces a feeling: 18 of 20 cases pass, up from 15.",
+     "say": "The transcript records each trial. The score replaces a feeling: eighteen of twenty cases pass, up from fifteen."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Task, trial, grader, transcript, outcome. Learn the five words once."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now an agent handles a payment. It replies: Your payment is scheduled for the 15th.",
+     "say": "Now an agent handles a payment. It replies: your payment is scheduled for the fifteenth."
+    },
+    {
+     "text": "That reply is only a claim. It passes nothing yet."
+    },
+    {
+     "text": "The grader checks the payments database for the real end state."
+    },
+    {
+     "text": "A payment for the 15th is there. Now the trial passes.",
+     "say": "A payment for the fifteenth is there. Now the trial passes."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Grade the outcome. A claim of success passes nothing."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Code checks come first. Does the reply mention 25 dollars? Is it valid JSON?",
+     "say": "Code checks come first. Does the reply mention twenty-five dollars? Is it valid jay-son?"
+    },
+    {
+     "text": "An LLM judge grades tone and completeness against a rubric that you write.",
+     "say": "An L L M judge grades tone and completeness against a rubric that you write."
+    },
+    {
+     "text": "Human review is slow, and it finds new kinds of failure."
+    },
+    {
+     "text": "Check a judge against 100 to 200 of your own labels before you trust it.",
+     "say": "Check a judge against one hundred to two hundred of your own labels before you trust it."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Make each grade a plain pass or fail. Use the cheapest grader that works."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "One case runs three trials: pass, pass, fail."
+    },
+    {
+     "text": "pass@3 asks: did at least one trial pass? Yes, so the case counts as a pass.",
+     "say": "Pass at three asks: did at least one trial pass? Yes, so the case counts as a pass."
+    },
+    {
+     "text": "pass^3 asks: did all three trials pass? No, so the case counts as a fail.",
+     "say": "Pass to the power three asks: did all three trials pass? No, so the case counts as a fail."
+    },
+    {
+     "text": "At 75% per trial, pass@3 is about 98%, and pass^3 is about 42%.",
+     "say": "At seventy-five percent per trial, pass at three is about ninety-eight percent, and pass to the power three is about forty-two percent."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "For a feature that must work every time, pass^k is the honest number."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "You read five replies from last week, and you write one plain note on each."
+    },
+    {
+     "text": "Three replies state a wrong number. One reply uses the wrong document."
+    },
+    {
+     "text": "That makes two failure types. The wrong number is the bigger one, so you fix it first."
+    },
+    {
+     "text": "Each type becomes test cases and a grader, so it cannot come back unseen."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Read real outputs first. Then write graders for the failures that you find."
+   ]
+  }
+ ]
+}

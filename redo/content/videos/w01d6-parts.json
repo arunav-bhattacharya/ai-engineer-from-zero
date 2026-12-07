@@ -1,0 +1,98 @@
+{
+ "slug": "w01d6-parts",
+ "title": "The parts of an eval",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Here is a question.",
+    "You change one line in the prompt of a support bot. You try two questions, and both answers look fine.",
+    "Is the bot better now, or only different?",
+    "How do you know? ..."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with what you already know: a unit test with an assert.",
+    "Ask the bot for the late fee, twice.",
+    "The first reply says, the late fee is twenty-five dollars. The second says, you will pay twenty-five dollars if you are late.",
+    "Both are right. And the assert fails on one of them.",
+    "Here is the wish. A test that accepts every right answer, and catches the wrong ones."
+   ]
+  },
+  {
+   "id": "again",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Perhaps you think: run the question once more, and check that it passes.",
+    "Now watch what happens.",
+    "Even at temperature zero, a hosted model can reply differently on the next run.",
+    "So one pass proves little. And one failure can be bad luck.",
+    "Well. One question and one run do not make a test."
+   ]
+  },
+  {
+   "id": "essay",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a teacher who grades essays.",
+    "The teacher cannot demand one exact essay. So the teacher uses a rubric, a short list of the key points.",
+    "Now map it, part by part.",
+    "The essay question is the task.",
+    "One essay is one trial.",
+    "The rubric is the grader.",
+    "And the picture breaks at one point. A model writes a slightly different essay every time. So you grade several attempts."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now take one small eval.",
+    "Ask for the late fee, run it three times, and check each reply for twenty-five.",
+    "Pause, and make a guess. Do all three runs pass?",
+    "Two runs pass. The third says thirty-five dollars, and fails.",
+    "Now run twenty cases the same way. This prompt passes eighteen of twenty, up from fifteen. A feeling became a number."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "These parts have names.",
+    "The question is the task, or test case. One input, with a clear idea of success.",
+    "Each run is a trial.",
+    "The check for twenty-five is the grader.",
+    "The full record of one trial, with every tool call, is the transcript, or trace.",
+    "And the real end state is the outcome."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does an eval go wrong?",
+    "Say an agent replies, your payment is scheduled. That reply is only a claim.",
+    "Grade the outcome. Check the database for the payment.",
+    "For a rag bot, grade the retrieval and the answer separately. Then a failing case tells you which half broke.",
+    "And build the task set with care. Start with twenty to fifty tasks from real failures, plus a few odd ones.",
+    "Keep them in git, and use the same set on every run, so that the scores compare fairly."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. Is the bot better?",
+    "Run the same tasks before and after the change, several trials each, and read the score.",
+    "Task, trial, grader, transcript, outcome.",
+    "Learn those five words once, and every eval tool makes sense.",
+    "Next, we pick the cheapest grader that works, and we count the trials with care."
+   ]
+  }
+ ]
+}
