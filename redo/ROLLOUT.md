@@ -59,11 +59,27 @@ Run everything from the repo root with the voice venv: `PY=~/voice-samples/.venv
 
 Then the next lesson. Write a lesson's sources while an earlier lesson waits for the lock.
 
+## The second Mac
+
+A second, faster Mac (ssh host `mac2`) has its own voice lock and render lock. `redo/pipeline/remote.sh` runs the heavy stages there and brings the results back to your worktree:
+
+```
+bash redo/pipeline/remote.sh LID jobs tts align audio stills
+bash redo/pipeline/remote.sh LID render
+$PY redo/pipeline/lesson.py LID build
+```
+
+- It sends the sources up, runs `lesson.py` there, and copies `.work/LID/` and `redo/sample/LID/` back, also after a failure, so the `CHECK` lines, metas and stills are here to read.
+- Stages that run there: `jobs tts align audio stills render estills`. Run `check`, `preview`, `stage` and `build` here: `preview` and `build` read the other lessons' pages.
+- One `remote.sh` per lesson at a time. While it runs for a lesson, do not change that lesson's `.work/LID/` (only `stage/` and `mq/` are safe). Work on other lessons meanwhile.
+- To voice one take again, delete its `.wav` and `.txt` in `.work/LID/clips/algieba/` here, then run the stages again: the deletion goes up with the sources.
+- In a worktree that is older than this section, run the main checkout's copy: `bash /Users/arunav/workspace/claude-code/ai-engineer-from-zero/redo/pipeline/remote.sh ...`
+
 ## Shared files
 
 Other sessions work on other weeks at the same time, on their own branches. To keep the merge easy:
 
-- Do not change `redo/site/app.js`, `lesson.js`, `lesson.css`, `shell.html`, `bundle.js`, `ds.css` or anything in `redo/pipeline/`. If one of them has a bug, note it in your final report instead.
+- Do not change `redo/site/app.js`, `lesson.js`, `lesson.css`, `shell.html`, `bundle.js`, `ds.css`, `redo/ROLLOUT.md` or anything in `redo/pipeline/`. If one of them has a bug, note it in your final report instead.
 - If a lesson needs an object that is not in the library, add it to `redo/site/library.js` as its own block just before the `/* ---------- Outlines and catalog ---------- */` line, with its `G.name` outline and a catalog entry. Render a sheet of it next to its neighbours and look at it first. Name every added object in your final report.
 - Links to lessons that are not built yet show as plain text. That is fine: all pages are rebuilt after the merge.
 
