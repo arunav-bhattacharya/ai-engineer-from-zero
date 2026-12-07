@@ -1,0 +1,131 @@
+{
+ "lesson": "w05d6",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w05d6.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "make_docs.py writes 7 short help docs for Acme BillPay, a fake product.",
+     "say": "The make docs script writes seven short help docs for Acme BillPay, a fake product."
+    },
+    {
+     "text": "The docs go into rag/docs/. The rag folder sits at the repo root, next to llm.py.",
+     "say": "The docs go into a folder called rag. That folder sits at the repo root, next to the shared helper from week three."
+    },
+    {
+     "text": "Run every file from the repo root as a module, so the import of llm.py works.",
+     "say": "Run every file from the repo root as a module, so that the import of the helper works."
+    },
+    {
+     "text": "The checker of w05d2 finds 7 docs of 63 to 89 words, and no duplicates. A clean set.",
+     "say": "The doc checker from week five, day two, finds seven docs of sixty-three to eighty-nine words, and no duplicates. That is a clean set."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Check the folder with the tool of w05d2 before you index it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Cut each doc at its section headings: one chunk per section. Split a section over 800 characters.",
+     "say": "Cut each doc at its headings, one chunk per section. Split each section over eight hundred characters."
+    },
+    {
+     "text": "Start each chunk with a header line, then add the search_document: prefix.",
+     "say": "Start each chunk with a header line. Then add the document prefix for the model."
+    },
+    {
+     "text": "Embed in batches of 32, then make every vector length 1.",
+     "say": "Embed in batches of thirty-two. Then make every vector length one."
+    },
+    {
+     "text": "After that, save three files. Row 5 of vectors.npy belongs to item 5 of chunks.json.",
+     "say": "After that, save three files. Row five of the vectors file belongs to item five of the chunks file."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Row 5 of vectors.npy belongs to item 5 of chunks.json."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Ingest writes meta.json: the provider, the model, the size, both prefixes, the chunk count.",
+     "say": "Ingest writes the meta file. It holds the provider, the model, the vector size, both prefixes, and the number of chunks."
+    },
+    {
+     "text": "Retrieve reads the model and the query prefix from meta.json.",
+     "say": "Retrieve reads the model and the query prefix from the meta file."
+    },
+    {
+     "text": "Another model gives 1,536 numbers against 768. Retrieve stops with a clear error.",
+     "say": "Another model gives one thousand five hundred thirty-six numbers, and the index holds seven hundred sixty-eight. Retrieve stops with a clear error."
+    },
+    {
+     "text": "With equal sizes, nothing crashes, and the scores are noise. So never read the model from the environment.",
+     "say": "With equal sizes, nothing crashes, and the scores are noise. So never read the model from the environment."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Read the model and the prefixes from the index, never from the environment."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Embed the question with the model and the query prefix of the index, then normalize it.",
+     "say": "Embed the question with the model and the query prefix of the index. Then normalize it."
+    },
+    {
+     "text": "VECTORS @ q: one dot product per row, 27 scores.",
+     "say": "One matrix multiply gives one dot product per row. That is twenty-seven scores."
+    },
+    {
+     "text": "Keep the top 4, then drop each hit below MIN_SCORE, which starts at 0.5.",
+     "say": "Keep the top four. Then drop each hit below the minimum score, which starts at zero point five."
+    },
+    {
+     "text": "Each hit is a plain dict: id, source, heading, text and score.",
+     "say": "Each hit is a plain dictionary. It holds the id, the source, the heading, the text and the score."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch for",
+    "MIN_SCORE 0.5 is only a guess. Tune it from your own questions."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "27 chunks × 768 numbers × 4 bytes is about 83 KB.",
+     "say": "Twenty-seven chunks, with seven hundred sixty-eight numbers each, at four bytes a number, come to about eighty-three kilobytes."
+    },
+    {
+     "text": "One search over every row takes a few microseconds. There is no server to run.",
+     "say": "One search over every row takes a few microseconds. There is no server to run."
+    },
+    {
+     "text": "The index is a snapshot. Edit a doc, and the bot still sees the old text.",
+     "say": "The index is a snapshot. Edit a doc, and the bot still sees the old text."
+    },
+    {
+     "text": "retrieve() hides the storage. A move to pgvector or Oracle changes one file.",
+     "say": "The retrieve function hides the storage. A move to pgvector or Oracle changes one file."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Run ingest again after every doc edit."
+   ]
+  }
+ ]
+}

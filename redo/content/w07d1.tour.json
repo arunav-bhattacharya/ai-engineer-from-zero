@@ -1,0 +1,132 @@
+{
+ "lesson": "w07d1",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w07d1.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "You change the prompt of the bill-pay bot. Then you ask it three questions."
+    },
+    {
+     "text": "The three answers look fine. So you ship."
+    },
+    {
+     "text": "Real customers ask hundreds of other questions. You tried none of them."
+    },
+    {
+     "text": "And nobody ran the questions from last week again. So nobody saw what broke."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A fluent answer feels like a right answer."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now ask one question four times. Each run is a trial."
+    },
+    {
+     "text": "Three answers say no. One says yes, and it is wrong."
+    },
+    {
+     "text": "Right 75% of the time gives pass@3 near 98%: at least one right answer in three.",
+     "say": "Right seventy-five percent of the time gives pass at three near ninety-eight percent: at least one right answer in three."
+    },
+    {
+     "text": "But pass^3 is only 42%: all three right. A customer who asks three times needs that one.",
+     "say": "But pass to the three is only forty-two percent: all three right. A customer who asks three times needs that one."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A money answer must be right every time. Watch pass^k."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "An eval loads a fixed test set, like the fixtures of a unit test."
+    },
+    {
+     "text": "It runs every case through the real bot, with the real search and the real model."
+    },
+    {
+     "text": "A code check scores each answer. Say 7 of 10 cases pass.",
+     "say": "A code check scores each answer. Say seven of ten cases pass."
+    },
+    {
+     "text": "A 70% pass rate can be normal. It can mean that the eval tests something real.",
+     "say": "A seventy percent pass rate can be normal. It can mean that the eval tests something real."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A vibe check is one test payment. An eval is the end-of-day reconciliation."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A capability eval asks what the bot cannot do well yet. It starts low, at 2 of 4 hard cases.",
+     "say": "A capability eval asks what the bot cannot do well yet. It starts low, at two of four hard cases."
+    },
+    {
+     "text": "A regression eval asks if the bot still does what it did before. It stays near 100%.",
+     "say": "A regression eval asks if the bot still does what it did before. It stays near one hundred percent."
+    },
+    {
+     "text": "When a capability eval reaches 100%, it moves into the regression suite.",
+     "say": "When a capability eval reaches one hundred percent, it moves into the regression suite."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Capability evals start low. Regression evals stay near 100%."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Write tasks early: real questions, and the outcome that you expect."
+    },
+    {
+     "text": "Write checks early for the rules that the bot promises. It cites. It refuses. It never repeats a card number."
+    },
+    {
+     "text": "Write an LLM judge later, after error analysis finds a failure that code cannot catch.",
+     "say": "Write an L L M judge later, after error analysis finds a failure that code cannot catch."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Write tasks and rule checks early. Write judges after error analysis."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Before any scoring code, collect what the bot really says."
+    },
+    {
+     "text": "Ten questions, three runs each: 30 outputs, one line each, in outputs.jsonl.",
+     "say": "Ten questions, three runs each: thirty outputs, one line each, in one file."
+    },
+    {
+     "text": "Then read every answer next to its chunks, and write one note for each."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Habit",
+    "Read 20 to 50 outputs after every big change."
+   ]
+  }
+ ]
+}

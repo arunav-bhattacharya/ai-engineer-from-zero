@@ -28,8 +28,32 @@
   var HI = [[['cust'], [], ['chunk', 'vdb', 'llm'], ['vdb']], [['chunk'], ['chunk'], ['chunk']], [['docs'], ['vdb'], ['llm']],
     [['cust'], ['vdb'], ['app'], ['vdb']], [['cust'], ['vdb'], ['llm']], [['gate'], ['gate', 'vdb'], ['gate']]];
 
+  // Step 4 is a before and after in time: one search misses, two sub-question searches hit. A sequence (flat, no floor).
+  function twoHopSeq(b) {
+    var Q = { x: 0, y: -182, w: 760, row: 34, idp: 'th', upto: [0, 2, 4, 6][b], hot: [0, 2, 4, 5][b],
+      hiActors: [['cust'], ['vdb'], ['app'], ['vdb', 'llm']][b],
+      actors: [{ id: 'cust', name: 'Customer', mat: 'orange' }, { id: 'app', name: 'Your app', mat: 'blue' },
+        { id: 'vdb', name: 'Hybrid search', mat: 'purple' }, { id: 'llm', name: 'LLM', mat: 'blue' }],
+      phases: [{ at: 1, label: 'one search' }, { at: 3, label: 'two sub-questions' }],
+      msgs: [{ from: 'cust', to: 'app', text: 'R01: will AutoPay still run next month?' },
+        { from: 'app', to: 'vdb', text: 'the whole question' },
+        { from: 'vdb', to: 'app', text: 'BM25: R01 chunk 5th, outside the top 4', reply: true, tone: 'danger' },
+        { from: 'app', to: 'vdb', text: 'What does R01 mean?' },
+        { from: 'app', to: 'vdb', text: 'AutoPay after a returned payment?' },
+        { from: 'vdb', to: 'app', text: 'each half: its own chunk at the top', reply: true },
+        { from: 'app', to: 'llm', text: 'the question + both chunks' }] };
+    var pk = '', anims = [], go = function (k, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push(['th' + k, id, Object.assign({ duration: 1000 }, o || {})]); };
+    if (b === 0) go(0, 'q', 'req');
+    if (b === 1) { go(1, 'q', 'req'); go(2, 'r', 'heavy', { delay: 1100 }); }
+    if (b === 2) { go(3, 'q1', 'req'); go(4, 'q2', 'req', { delay: 700 }); }
+    if (b === 3) { go(5, 'r', 'heavy'); go(6, 'p', 'msg', { delay: 1100 }); }
+    return { grid: false, links: '', ents: D.Sequence(Q), packets: pk, over: '', anims: anims,
+      label: 'A sequence diagram. The customer asks: my AutoPay came back with R01; will AutoPay still run next month? One search for the whole question ranks the R01 chunk fifth, outside the top 4. Then your app splits it into two sub-questions. Each half finds its own chunk at the top, and the LLM gets the question with both chunks.' };
+  }
+
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
+    if (s === 3) return twoHopSeq(b);
     var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
     var hasGate = s === 5;
     var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };

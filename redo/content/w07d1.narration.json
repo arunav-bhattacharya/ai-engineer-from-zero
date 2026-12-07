@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Three questions and a feeling",
+   "text": "Here is a question. You change the prompt of your bill-pay bot. You ask it three questions, and all three answers look good. So what did you really learn? ...\n\nPicture a Thursday afternoon. The answers look better than before, so you ship. This is a vibe check. Most A I features get their first test this way. And it hides a lot. You tried only the questions that you had in mind. You remember the two good answers, and you forget the odd third one. You did not run the questions from last week again, so you never saw what broke. And next month, nobody can say if the bot got better or worse.\n\nSo keep one question in mind for this whole lesson. When three answers look good, what did you really learn? We come back to it at the end.\n\nHere is the plan. First, why the same question can get two answers. Then, how evals line up with the tests that you already write. Then, two kinds of eval, and when to write them. And last, the cheapest eval of all: you read what the bot says."
+  },
+  {
+   "title": "Two answers to one question",
+   "text": "With normal code, the same input gives the same output. One assertion settles it. A language model breaks both halves of that.\n\nIts words move between runs. Even temperature zero is not fully repeatable on a hosted model. The server runs your request in a batch with other requests, and tiny rounding steps can flip a close pick. And many answers can all be right. Two days before the due date, and two days ahead of your due date, say the same thing. An exact-string assert fails one of them.\n\nSo one run tells you little. You run the question several times, and each run is a trial. Then two numbers matter. Pass at k is the chance that at least one of k trials succeeds. Pass to the k is the chance that all of them succeed.\n\nMake a guess. An answer is right three times out of four. You ask three times. How often are all three right? ...\n\nAbout forty-two percent. Pass at three is about ninety-eight percent, and that sounds great. But a customer who asks three times needs all three answers right. So for money answers, watch pass to the k."
+  },
+  {
+   "title": "Tests you already know",
+   "text": "Now the good news. You already write most of the pieces.\n\nAn eval is a repeatable test for an A I feature. It runs fixed inputs, it scores each output, and it gives you a pass rate. A unit test becomes a code check, a fast assertion on one answer. An integration test becomes a run of the whole bot over a test set. A regression suite becomes a regression eval, where every past bug stays as a case. And your test fixtures become the test set.\n\nThink of a new payment route. A vibe check is one ten-dollar payment from your own account. It worked, so you call it done. An eval is the end-of-day reconciliation: every payment, its status, and a list of the exceptions to fix. The picture breaks on right answers. A reconciliation row has one correct value. A bot can say the right thing in many ways, so your checks must allow for that.\n\nTwo warnings. A pass rate below one hundred percent can be normal. Seventy percent can mean that your evals really test the system. And when a model grades another model, the grader can be wrong too. So you test the grader as well."
+  },
+  {
+   "title": "Two kinds of eval",
+   "text": "Now picture two scores on one report. One is forty percent, and one is one hundred. Which one is bad news? ...\n\nIt depends on the question that each eval asks. A capability eval asks what the bot cannot do well yet. For our bot, that is a two-part question, answered in full. It starts low on purpose, so you have a hill to climb. A regression eval asks if the bot still does what it did before. For our bot, that is the thirty-dollar late fee, quoted right. It stays near one hundred percent, and a drop there is the bad news.\n\nWhen a capability eval reaches one hundred percent, it moves into the regression suite.\n\nAnd keep public benchmarks apart. They compare models on general tasks, so they help you pick a starting model. They say nothing about whether your bot quotes the right late fee."
+  },
+  {
+   "title": "What to write first",
+   "text": "So when do you write evals? Here the experts disagree. Some say: define success before you build. Others say: write evaluators only for errors that you find in real outputs.\n\nA practical rule fits both camps. Write tasks early: real questions, and the outcome that you expect. Twenty to fifty is a good start. Write checks early for the rules that the bot promises. It cites its sources. It refuses when the docs are silent. It never repeats a card number. And write an L L M judge later, only after error analysis shows a failure that code cannot catch."
+  },
+  {
+   "title": "Read before you score",
+   "text": "Both camps agree on the first step. Before any scoring code, read what the bot really says. It is the cheapest eval there is.\n\nThe code for this lesson has two small files. The first is an adapter. It is the only code that knows how your bot is built. It turns each answer into a plain record: the question, the answer, the chunks, and the chunks that the answer cites. The second file asks ten questions, three times each, and saves all thirty answers, one line each.\n\nPut messy questions in that list. Typos. Two questions in one message. Questions that your docs do not cover. Real users send all of them."
+  },
+  {
+   "title": "One question, by hand",
+   "text": "Let us try one by hand. Ask the bot: can I cancel a payment that says Processing? It answers no, and that is right. A vibe check stops here.\n\nNow ask four times. Three answers say no. One answer leans on the chunk about scheduled payments, and it says yes. So the rate for each trial is about seventy-five percent. And three right answers in a row happen only about forty-two percent of the time.\n\nLater this week, this question becomes a test case. It runs with several trials on every change, so this flip cannot hide again."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task is to collect and read the outputs of your bot. Save the adapter, and check that the cited chunks have real names. Add four questions of your own, with typos and a two-part question. Run them, and read every answer next to its chunks. Write one note for each. Then pick one question with mixed results, and work out its two pass numbers.\n\nSo, back to our question. When three answers look good, what did you really learn? Only that those three answers were right, once. Real customers ask other questions, and they ask them more than once.\n\nHere are the pictures to keep. One ten-dollar test payment, next to the end-of-day reconciliation. Four trials of one question, with one wrong answer. A low capability score as a plan, and a regression score that must stay high. And your own eyes on thirty saved answers.\n\nThat is all for this lesson. Thank you. Next time, we read those answers with a plan, and we count what goes wrong."
+  }
+ ]
+}

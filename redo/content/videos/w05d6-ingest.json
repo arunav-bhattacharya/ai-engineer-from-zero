@@ -1,0 +1,124 @@
+{
+ "slug": "w05d6-ingest",
+ "title": "Trace one doc through ingest",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION+FAMILIAR",
+   "lines": [
+    "A customer asks the help bot: can you waive my late fee?",
+    "The answer is one sentence, in one section, of one doc.",
+    "The bot finds it in a few microseconds. How?",
+    "It reads no docs when the question comes in. The work happens earlier."
+   ]
+  },
+  {
+   "id": "book",
+   "beat": "ANALOGY+MAP",
+   "lines": [
+    "Think of the index at the back of a book.",
+    "Somebody writes it once, slowly and carefully, before anyone reads the book.",
+    "Later, a reader looks up a word, and turns straight to the right page.",
+    "The writer of that index is ingest. The reader is retrieve.",
+    "And each page is a chunk."
+   ]
+  },
+  {
+   "id": "files",
+   "beat": "SHRINK",
+   "lines": [
+    "Today's bot has three files.",
+    "The make docs script writes seven short help docs, for Acme BillPay, a fake product.",
+    "The ingest script turns them into a saved index.",
+    "And the retrieve script searches it.",
+    "Let us follow one doc through ingest."
+   ]
+  },
+  {
+   "id": "cut",
+   "beat": "SHOW",
+   "lines": [
+    "Start with the late fees doc. It has a title, and four sections.",
+    "Ingest cuts it at every heading. One chunk per section.",
+    "A section over eight hundred characters becomes several pieces, with one hundred characters of overlap.",
+    "These four sections are all short, so nothing splits."
+   ]
+  },
+  {
+   "id": "chunk",
+   "beat": "SHOW",
+   "lines": [
+    "Here is the third chunk, as the chunks file saves it.",
+    "Its text starts with a header line. The doc title, then the heading.",
+    "The header makes the chunk stand alone.",
+    "And the id, the file name plus the number two, lets you replace the chunks of this doc later."
+   ]
+  },
+  {
+   "id": "prefix",
+   "beat": "SHOW",
+   "lines": [
+    "Before the embed call, ingest adds the document prefix.",
+    "The prefix goes only into the text for the model.",
+    "The saved text stays clean, for the prompt."
+   ]
+  },
+  {
+   "id": "embed",
+   "beat": "SHOW",
+   "lines": [
+    "Texts go to the model in batches of thirty-two.",
+    "Today's twenty-seven chunks go in one request, instead of twenty-seven.",
+    "Back come seven hundred sixty-eight numbers for each chunk.",
+    "Ingest divides each vector by its length, so that search is one dot product.",
+    "The vector becomes row fourteen of the vectors file.",
+    "Row fourteen lines up with item fourteen in the chunks file, because ingest reads the docs in sorted order."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT",
+   "lines": [
+    "Now a question for you.",
+    "Later, someone changes one setting, to try a hosted model.",
+    "The index stays as it is. Search now embeds each question with the hosted model.",
+    "What happens?",
+    "Make a guess."
+   ]
+  },
+  {
+   "id": "bug",
+   "beat": "BREAK",
+   "lines": [
+    "Here the sizes differ. One thousand five hundred thirty-six numbers, against seven hundred sixty-eight.",
+    "So you get an error. That is the lucky case.",
+    "Two models can both give seven hundred sixty-eight numbers. Then nothing crashes.",
+    "Each model lays out meaning its own way, so the scores are noise.",
+    "The bot answers from the wrong page, and it sounds sure."
+   ]
+  },
+  {
+   "id": "meta",
+   "beat": "NAME+GUARDRAIL",
+   "lines": [
+    "So ingest writes a third file, the meta file.",
+    "It records exactly what built the index.",
+    "The provider and the model name, the vector size, both prefixes, and the number of chunks.",
+    "Read the model and the prefixes from the index, never from the environment.",
+    "Retrieve also checks the size. On a mismatch, it stops with a clear error that tells you to rebuild.",
+    "A loud stop is better than quiet nonsense."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So, back to the index at the back of the book.",
+    "Load. Cut at the headings. Add a header and a prefix.",
+    "Embed, normalize, and save.",
+    "Three files, built once. And built again after every doc edit."
+   ]
+  }
+ ]
+}

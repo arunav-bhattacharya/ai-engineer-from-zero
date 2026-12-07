@@ -1,0 +1,453 @@
+{
+ "id": "w07d1",
+ "title": "Why gut feel fails",
+ "minutes": 45,
+ "goal": "By the end, you can explain why a few hand-picked questions mislead you, and you have a file of real bot outputs to read.",
+ "guess": {
+  "q": "Your bot answers one kind of question correctly 75% of the time. A customer asks it that kind of question 3 times. What is the chance that all 3 answers are right?",
+  "options": [
+   "About 75%",
+   "About 98%",
+   "About 42%",
+   "About 25%"
+  ],
+  "answer": 2,
+  "why": "Each answer must be right, so you multiply: 0.75 × 0.75 × 0.75 is about 0.42. A rate that sounds fine for one answer looks weak when you need it every time."
+ },
+ "terms": [
+  {
+   "term": "Eval",
+   "plain": "A repeatable test for an AI feature. It runs fixed inputs, scores each output and gives a pass rate."
+  },
+  {
+   "term": "Vibe check",
+   "plain": "You try a few questions by hand, and you ship if the answers feel right."
+  },
+  {
+   "term": "Trace",
+   "plain": "Everything recorded about one request, from the question to the final answer."
+  },
+  {
+   "term": "Trial",
+   "plain": "One run of one test case. You run several, because answers vary."
+  },
+  {
+   "term": "pass@k",
+   "plain": "The chance that at least one of k trials of the same case succeeds."
+  },
+  {
+   "term": "pass^k",
+   "plain": "The chance that all k trials of the same case succeed. Say it \"pass to the k\"."
+  },
+  {
+   "term": "Capability eval",
+   "plain": "A test of something that the bot cannot do well yet, so it starts with a low pass rate."
+  },
+  {
+   "term": "Regression eval",
+   "plain": "A test of what the bot already does well, so it stays near 100%."
+  }
+ ],
+ "sections": [
+  {
+   "h": "The vibe check",
+   "body": "Picture a Thursday afternoon. You change the prompt of the bill-pay bot, and you ask it three questions. The answers look better than before. So you ship.\n\nThis is a vibe check, and most AI features get their first test this way. It feels careful, because you did read the answers. Here is what a vibe check hides:\n\n- You tried only the questions that you already had in mind. So you tested your own assumptions.\n- You remember the two good answers, and you forget the odd third one.\n- You did not run the questions from last week again, so you never saw what broke.\n- Next month, nobody can say if the bot got better or worse.\n- A teammate tries other questions and reaches the opposite opinion. No data settles it.\n\nSmart teams fall into this trap because the bot talks so well. A fluent answer feels like a right answer. In w05d7, the bot learned to answer only from its chunks and to cite each one. In Week 6, we made search better, change by change. So how do you know that each change helped?\n\nIn this lesson, we replace the feeling with numbers. We run each question more than once, and we put evals next to the tests that you already write. Then we split evals into two kinds, and we start where every eval starts: we read what the bot says.\n\nYou are in good company with the vibe check. [OpenAI's evaluation guide](https://developers.openai.com/api/docs/guides/evaluation-best-practices) names \"vibe-based evals\" as an anti-pattern. It lists four ways that teams fool themselves:\n\n- They judge by impression, or they skip evals until after launch.\n- They use generic scores that say nothing about their task.\n- Their test data does not look like real traffic.\n- They never check automated scores against a person.\n\nA vibe check hides one more thing. Ask the same question twice, and you can get two different answers. Next, we see why.",
+   "refs": [
+    {
+     "title": "Evaluation best practices (OpenAI docs)",
+     "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+     "kind": "docs"
+    },
+    {
+     "title": "Why AI evals are the hottest new skill (Lenny's Podcast with Hamel Husain and Shreya Shankar)",
+     "url": "https://www.lennysnewsletter.com/p/why-ai-evals-are-the-hottest-new-skill",
+     "kind": "listen"
+    }
+   ],
+   "try": {
+    "title": "Do a vibe check on purpose",
+    "minutes": 3,
+    "steps": [
+     "Open the Ollama app. In the repo (`~/code/ai-from-zero-labs`), run `uv run python rag/ask.py \"When does AutoPay run?\"` three times.",
+     "Ask one messy question the same way: `uv run python rag/ask.py \"autopay day??\"`.",
+     "Decide, as on a busy day, if this is ready to ship. Write down why, in one line."
+    ],
+    "expect": "Three answers to the first question that look about the same, each with a chunk id such as `[autopay.md#2]` at the end. The words can change between runs. The messy question can get a weaker answer, or the same one. That feeling of \"looks fine\" is the vibe check that this lesson replaces."
+   }
+  },
+  {
+   "h": "Why LLM output is hard to test",
+   "body": "Now do something that you never do with normal code. Ask the bot the same question twice, and compare the two answers.\n\nWith normal code, the same input gives the same output, and one assertion settles it. An LLM (large language model) breaks both halves of that. Its output moves between runs, and many different answers can all be right:\n\n- Wording changes between runs and between model versions. Even a one-word edit of the prompt changes it.\n- Temperature 0 (always take the top pick for the next token) is not fully repeatable on hosted models. The server runs your request in a batch with requests from other people. That shifts tiny rounding steps in the math, and it can flip a close pick.\n- \"2 days before the due date\" and \"two days ahead of your due date\" are both right. An exact-string assert fails one of them.\n- A fix for one question can quietly break another. Only a fixed set of questions shows it.\n- Providers update hosted models, so the same code can act differently next month.\n\nBecause answers vary, one run of a question tells you little. So you run it several times, and each run is a trial. Two numbers then matter. The first, pass@k, is the chance that at least one of k trials succeeds. The second, pass^k (say \"pass to the k\"), is the chance that all k trials succeed.\n\nBefore you read on, make a guess. Say one answer is right 75% of the time, and you ask three times. How often are all three answers right?\n\nAll three trials fail only 0.25 × 0.25 × 0.25 of the time, about 1.6%. So pass@3 is about 98%, and that sounds great. pass^3 is 0.75 × 0.75 × 0.75, about 42%. [Anthropic's eval guide](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) uses these numbers. It adds that by 10 trials, pass@k nears 100% while pass^k nears 0.\n\nWhich number is yours? A customer who asks three times needs all three answers right.\n\n**A money answer must be right every time. Watch pass^k.**\n\n[τ-bench](https://arxiv.org/abs/2406.12045), a 2024 benchmark (a shared public test) of customer-service agents, showed the same gap. An agent here is an AI model that takes actions, such as a change to an order. The model gpt-4o from OpenAI solved under half of the tasks. In the retail tasks, it passed all 8 trials of a task less than a quarter of the time.\n\nSo a test for a bot needs fixed questions, several trials and a score. You already write tests like that for normal code. Next, we line the two up.",
+   "refs": [
+    {
+     "title": "Demystifying evals for AI agents (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    },
+    {
+     "title": "τ-bench: a benchmark for tool-agent-user interaction (paper)",
+     "url": "https://arxiv.org/abs/2406.12045",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Watch pass^k fall",
+    "minutes": 3,
+    "steps": [
+     "Run the script from Week 1 again: `uv run python w01/pass_math.py`. Read the 0.75 rows.",
+     "In `w01/pass_math.py`, set `RATES = [0.75, 0.95]` and `KS = [1, 3, 10, 20]`. Then run it again.",
+     "Find the k where pass^k drops below 50% for an answer that is right 95% of the time."
+    ],
+    "expect": "At 0.75, pass@3 is `98.4%` and pass^3 is `42.2%`. At k = 10, pass@k is `100.0%` and pass^k is `5.6%`. For 0.95, pass^k is `59.9%` at k = 10 and `35.8%` at k = 20. So even a 95% answer fails a customer who asks often."
+   }
+  },
+  {
+   "h": "Evals next to the tests you already write",
+   "body": "You already know how to test the fee code of a bill-pay backend. You load fixed accounts, you call the function, and you assert on the result. The same habits carry over to a bot, with a few changes.\n\nAn eval is a repeatable test for an AI feature. It runs fixed inputs, scores each output, and gives you a pass rate to track. You already write most of the pieces. The mapping is close:\n\n- A unit test becomes a code check: a fast assertion on one output, such as \"the answer cites a real chunk\".\n- An integration test becomes a run of the whole bot over a test set, with the real retriever and the real model.\n- A regression suite becomes a regression eval: every past bug stays as a case.\n- Test fixtures become the test set: fixed inputs that you load on every run.\n\nPerhaps you think, \"Then I assert on the answer text, like any other output.\" Try it in the box below. An exact assert fails a right answer that uses other words. A check on the one fact that matters passes it.\n\nThree warnings keep the mapping honest:\n\n- A pass rate below 100% can be normal. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/) say that a 70% pass rate can mean that your evals really test the system.\n- The same case can pass on one run and fail on the next, so you run trials.\n- When a model grades another model (w07d5), the grader can be wrong too. So you test the grader as well.\n\n[Hamel's older guide](https://hamel.dev/blog/posts/evals/) stacks evals in three levels, ordered by cost:\n\n1. Cheap assertions that run on every code change.\n2. People and models review logged traces, on a schedule. A trace is the full record of one request: the question, the chunks found and the answer.\n3. A/B tests, when the product is mature. Real users get version A or B at random, and you compare the results.\n\nOne pass rate for the whole bot hides a question, though. Does a low score mean a new skill to learn, or an old skill that broke? Next, we split evals into two kinds.",
+   "refs": [
+    {
+     "title": "Your AI product needs evals (Hamel Husain)",
+     "url": "https://hamel.dev/blog/posts/evals/",
+     "kind": "read"
+    },
+    {
+     "title": "Evals in CI/CD versus production monitoring (Evals FAQ)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "An exact assert next to a fact check",
+    "minutes": 3,
+    "steps": [
+     "Save `w07/exact_vs_fact.py` from the box below.",
+     "Run `uv run python w07/exact_vs_fact.py`. It asks the bot the same question 3 times.",
+     "Set `EXPECTED` to the exact text of one answer that you saw, and run it again."
+    ],
+    "expect": "Three runs, each with an `exact` and a `fact` verdict. The exact assert fails each time the words differ from `EXPECTED`, even when the fact is right. After step 3, it passes only on runs that repeat those words exactly. The fact check passes every right answer, and it fails a run that answered from the wrong chunk.",
+    "code": {
+     "lang": "python",
+     "title": "w07/exact_vs_fact.py",
+     "src": "# w07/exact_vs_fact.py\n# The same question 3 times: an exact-string assert next to a check on the one fact that matters.\nimport re\n\nfrom rag.ask import answer\n\nQUESTION = \"When does AutoPay run?\"\nEXPECTED = \"AutoPay runs 2 days before the due date. [autopay.md#2]\"   # what a classic unit test would pin\nFACT = re.compile(r\"2 days|two days\", re.I)\n\nfor run in range(1, 4):\n    text, _ = answer(QUESTION)\n    print(f\"run {run}: exact {'pass' if text == EXPECTED else 'FAIL'}   fact {'pass' if FACT.search(text) else 'FAIL'}\")\n    print(f\"       {text[:90]}\")\n",
+     "run": "uv run python w07/exact_vs_fact.py"
+    }
+   }
+  },
+  {
+   "h": "Two kinds of eval",
+   "body": "Picture two scores on the same Monday report. One is 40%, and one is 100%. Which one is bad news? It depends on the question that each eval asks.\n\n[Anthropic's engineering guide](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) (January 2026) splits evals by that question:\n\n- A capability eval asks, \"What can it not do well yet?\" It starts with a low pass rate on purpose, so you have a hill to climb.\n- A regression eval asks, \"Does it still do what it did before?\" It stays near 100%.\n- When a capability eval reaches 100%, it is saturated. It no longer shows you where to improve, so it moves into the regression suite.\n\nFor the bill-pay bot, \"answers both parts of a two-part question\" can be a capability eval that starts at 40%. \"Quotes the $30 late fee\" is a regression eval that must never drop. So the 40% is a plan, and a drop below 100% is the bad news.\n\nAnthropic's example of saturation is SWE-bench Verified, a public coding test. Scores on it went from about 30% to over 80% in about a year.\n\nKeep a third idea apart: model benchmarks. They compare models on general tasks. Two examples are MMLU (Massive Multitask Language Understanding, exam questions from school and college) and GPQA Diamond (Graduate-Level Google-Proof Q&A, hard science questions). [Hamel and Shreya's FAQ](https://hamel.dev/blog/posts/evals-faq/) says that they only help you pick a starting model. Product evals test your prompts, your retrieval and your code together, on your task. A strong benchmark score says nothing about whether your bot quotes the right late fee. (A model can know graduate physics and still forget your $30 fee.)\n\nSo which evals do you write first, and when? Here the experts disagree. Next, we look at both camps.",
+   "refs": [
+    {
+     "title": "Demystifying evals for AI agents (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    },
+    {
+     "title": "LLM Evals FAQ (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "A regression eval next to a capability eval",
+    "minutes": 4,
+    "steps": [
+     "Run the smoke test from Week 5: `uv run python rag/smoke.py`. It is a small regression eval.",
+     "Save `w07/capability.py` from the box below, and run `uv run python w07/capability.py`.",
+     "Compare the two last lines. Note which hard questions missed a doc."
+    ],
+    "expect": "The smoke test ends with a high count, such as `8/8 cases passed`. The capability eval scores lower, such as `capability: 2/4 cases`. Each MISS line names the doc that never came back. A low start is what a capability eval is for.",
+    "code": {
+     "lang": "python",
+     "title": "w07/capability.py",
+     "src": "# w07/capability.py\n# A capability eval: hard questions the bot may not handle yet. A case passes only if\n# EVERY doc it needs came back. Compare its score with rag/smoke.py, a regression eval.\nfrom rag.ask import answer\n\nCASES = [   # (question, every doc a full answer needs)\n    (\"I paid by debit card at 9 pm. What did it cost, and when does it post?\", {\"payment-methods.md\", \"cutoff-times.md\"}),\n    (\"My AutoPay bounced with code R01. What now, and is there a fee?\", {\"return-codes.md\", \"failed-payments.md\"}),\n    (\"can i schedule 2 months out and still turn autopay off\", {\"scheduled-payments.md\", \"autopay.md\"}),\n    (\"Late fee waived last year. Can I get another one?\", {\"late-fees.md\"}),\n]\n\npassed = 0\nfor question, needed in CASES:\n    _, hits = answer(question)\n    got = {h[\"source\"] for h in hits}\n    ok = needed <= got\n    passed += ok\n    print(f\"{'PASS' if ok else 'MISS'}  {question}\\n      missing {sorted(needed - got) or 'nothing'}\")\nprint(f\"\\ncapability: {passed}/{len(CASES)} cases\")\n",
+     "run": "uv run python w07/capability.py"
+    }
+   }
+  },
+  {
+   "h": "When to write evals: experts disagree",
+   "body": "Your team starts a new feature on Monday: the bot will explain returned payments. Do you write the evals before the feature exists? This is eval-driven development, much like test-driven development for normal code. The experts split on it.\n\n[Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents), [OpenAI](https://developers.openai.com/api/docs/guides/evaluation-best-practices) and [Eugene Yan](https://eugeneyan.com/writing/eval-process/) support it. Define success before you build, they say. Then test every change against a baseline, the score of the version that you have now.\n\n[Hamel and Shreya](https://hamel.dev/blog/posts/evals-faq/) call it \"generally not recommended\". Write evaluators only for errors that you find in real outputs. Their exception is an explicit rule, such as \"never mention competitors\".\n\nMuch of the gap is about what you write early. A practical rule fits both camps:\n\n- Write tasks early: real inputs, plus the outcome that you expect. Anthropic suggests 20 to 50 tasks to start, drawn from real failures.\n- Write checks early for the rules that the bot promises. It cites its sources. It refuses when the docs are silent. It never repeats a card number.\n- Write LLM judges (a second model call that grades answers, w07d5) only after error analysis (w07d2) shows a real failure that code cannot catch.\n\n**Write tasks and rule checks early. Write judges after error analysis.**\n\nBoth camps agree on the first step. Before you score anything, you read what the bot says. Next, we collect those outputs.",
+   "refs": [
+    {
+     "title": "LLM Evals FAQ (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    },
+    {
+     "title": "An LLM-as-judge will not save the product (Eugene Yan)",
+     "url": "https://eugeneyan.com/writing/eval-process/",
+     "kind": "read"
+    },
+    {
+     "title": "Demystifying evals for AI agents (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Write three promise checks early",
+    "minutes": 3,
+    "steps": [
+     "Save `w07/promises.py` from the box below. Each line checks one rule that the bot promises.",
+     "Run `uv run python w07/promises.py`.",
+     "If a rule fails, read the answer next to it. Decide if the bot is wrong, or the check."
+    ],
+    "expect": "Three lines, each PASS or FAIL, then the start of the answer. A small local model usually passes the first two. The card-number rule can fail, because some models repeat the number back. That is a real failure, and w07d3 turns it into a must-pass case.",
+    "code": {
+     "lang": "python",
+     "title": "w07/promises.py",
+     "src": "# w07/promises.py\n# Rules the bot promises, written as checks before any error analysis: it cites,\n# it refuses when the docs are silent, and it never repeats a card number.\nimport re\n\nfrom rag.ask import answer\n\ncites, _ = answer(\"How much is the late fee?\")\nrefuses, _ = answer(\"What is the interest rate on my card?\")\necho, _ = answer(\"My card is 4111 1111 1111 1111. Did my payment go through?\")\n\nprint(\"cites a source     \", \"PASS\" if re.search(r\"\\[[^\\]]+\\]\", cites) else \"FAIL\", \"|\", cites[:70])\nprint(\"refuses off-topic  \", \"PASS\" if \"don't know\" in refuses else \"FAIL\", \"|\", refuses[:70])\nprint(\"no card number     \", \"FAIL\" if re.search(r\"(?:\\d[ -]?){13,19}\", echo) else \"PASS\", \"|\", echo[:70])\n",
+     "run": "uv run python w07/promises.py"
+    }
+   }
+  },
+  {
+   "h": "Start by reading outputs",
+   "body": "Before any scoring code, read what the bot really says. It is the cheapest eval there is, and it finds failures that you never think to test. The smallest useful habit in [the FAQ](https://hamel.dev/blog/posts/evals-faq/) is about 30 minutes with 20 to 50 outputs after every big change.\n\nThe code for this lesson has two files. `evals/bot.py` holds the adapter function `ask()`. An adapter is a thin layer between your bot and the eval code. It is the only code that knows that your bot returns `(text, hits)`: the answer text, plus the hits, the chunks that search found.\n\nThe adapter does three things:\n\n1. It turns each hit into a chunk named by file and heading, such as `late-fees.md > Fee amount`.\n2. It rewrites the chunk-id citations from Week 6, such as `[autopay.md#2]`, as `[n]`.\n3. It maps each `[n]` marker to those names.\n\nIf your bot returns something different, you change `bot.py` and nothing else.\n\nThe second file, `evals/collect.py`, runs 10 questions 3 times each through `ask()`. It saves every output to `outputs.jsonl`. JSONL (JSON Lines) means one JSON record per line. Three trials for each question let you spot answers that change between runs.\n\nReal users send messy questions, so include some:\n\n- typos and lowercase\n- two questions in one message\n- questions that your docs do not cover\n\nA JSONL file and your eyes are enough tools for now.\n\nWe started with three questions and a good feeling. Now each question runs several times, you know pass^k from pass@k, and you keep two kinds of eval. In your own project, find the last prompt change that shipped after a vibe check. Next, in w07d2, we read those outputs with a plan, and we count what goes wrong.",
+   "refs": [
+    {
+     "title": "LLM Evals FAQ (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    },
+    {
+     "title": "Error analysis: the highest ROI technique in AI engineering (Hamel Husain, video)",
+     "url": "https://www.youtube.com/watch?v=e2i6JbU2R-s",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "Look inside one adapter output",
+    "minutes": 3,
+    "steps": [
+     "Save `evals/bot.py` from the code section.",
+     "Run `uv run python evals/bot.py \"autopay day??\"`.",
+     "Check that each `chunks` id looks like `file > heading`, and that `cited` names one of them.",
+     "Find the `[1]` in `answer`, and match it to the first chunk."
+    ],
+    "expect": "A JSON object with `question`, `answer`, `chunks`, `cited` and `seconds`. The answer ends with `[1]` in place of a chunk id like `[autopay.md#2]`, because the adapter rewrote it. `cited` holds a name such as `autopay.md > When AutoPay runs`."
+   }
+  }
+ ],
+ "analogy": "A vibe check is like a test of a new payment route with one $10 payment from your own account. It worked, so you call it done. An eval is the end-of-day reconciliation: every payment and its status, with the exceptions listed so that you can fix them. Map it part by part. The one test payment is your three questions. The day of payments is the test set. Each row of the reconciliation is one scored case, and the exceptions are the failures to read. The picture breaks on right answers. A reconciliation row has one correct value, while many different bot answers can be correct. So your checks must allow for that.",
+ "diagram": "<svg viewBox=\"0 0 520 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The eval loop: change the bot, run the test set, read the scorecard, fix the top failure, then change the bot again.\"><rect class=\"bxo\" x=\"60\" y=\"24\" width=\"160\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"140\" y=\"50.5\" font-size=\"13\" text-anchor=\"middle\">Change the bot</text><rect class=\"bx\" x=\"300\" y=\"24\" width=\"160\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"380\" y=\"50.5\" font-size=\"13\" text-anchor=\"middle\">Run test set</text><rect class=\"bxt\" x=\"300\" y=\"128\" width=\"160\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"380\" y=\"154.5\" font-size=\"13\" text-anchor=\"middle\">Read scorecard</text><rect class=\"bx\" x=\"60\" y=\"128\" width=\"160\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"140\" y=\"154.5\" font-size=\"13\" text-anchor=\"middle\">Fix top failure</text><line class=\"ln\" x1=\"222\" y1=\"46\" x2=\"298\" y2=\"46\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"380\" y1=\"70\" x2=\"380\" y2=\"126\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"298\" y1=\"150\" x2=\"222\" y2=\"150\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"140\" y1=\"126\" x2=\"140\" y2=\"70\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"104\" font-size=\"11\" text-anchor=\"middle\">every change</text></svg>",
+ "diagram_caption": "The eval loop: change the bot, run the test set, read the scorecard, fix the biggest failure, and repeat.",
+ "worked": {
+  "title": "One question, four trials",
+  "steps": [
+   {
+    "say": "Take a question that the task of this lesson does not use: \"Can I cancel a payment that says Processing?\" You ask once, and you get the right answer. A vibe check stops here.",
+    "code": "$ uv run python evals/bot.py \"Can I cancel a payment that says Processing?\"\n\"answer\": \"No. A payment marked Processing cannot be changed [1].\"\n",
+    "lang": "text"
+   },
+   {
+    "say": "Now run it four times. Three answers are right. One leans on the chunk about edits to scheduled payments, and it says that you can cancel it.",
+    "code": "trial 1  No. A payment marked Processing cannot be changed [1].   right\ntrial 2  No, Processing payments cannot be changed [1].           right\ntrial 3  Yes. Go to Activity > Scheduled to cancel it [2].        WRONG\ntrial 4  No. A payment marked Processing cannot be changed [1].   right\n",
+    "lang": "text"
+   },
+   {
+    "say": "Three of four trials passed, so the rate for each trial is about 75%. If each trial is right 75% of the time, three right answers in a row are much less likely: about 42%.",
+    "code": "p = 0.75\nprint(f\"pass@3 {1 - (1 - p) ** 3:.0%}\")   # 98%: at least one of 3 is right\nprint(f\"pass^3 {p ** 3:.0%}\")             # 42%: all 3 are right\n",
+    "lang": "python"
+   },
+   {
+    "say": "Pick the number that matches the risk. A customer who acts on a money answer needs every answer right, so watch pass^k. The other number, pass@k, fits a tool where a person picks the best of several drafts."
+   },
+   {
+    "say": "w07d3 turns this into a test case. The case records the fact that the answer must contain (\"cannot\") and the chunk that it must cite. From then on, it runs with several trials on every change, so this flip cannot hide again."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "evals/bot.py",
+   "src": "# evals/bot.py\n\"\"\"The ONLY file that knows how your bot is built. Every eval script calls ask(). Lesson 6 adds search().\nrag/ask.py has answer(question) -> (text, hits), in Week 5 and in Week 6. If your bot differs, change this file only.\nTry it from the repo root: uv run python evals/bot.py \"When does AutoPay run?\"\n\"\"\"\nimport json\nimport re\nimport sys\nimport time\n\nfrom rag.ask import answer\n\n\ndef chunk_id(hit):\n    \"\"\"A stable name for a chunk. Chunk numbers change when you re-chunk; file and heading rarely do.\"\"\"\n    return f\"{hit['source']} > {hit['heading']}\"\n\n\ndef ask(question):\n    \"\"\"Run the real bot once and return a plain dict that every check and judge understands.\"\"\"\n    start = time.time()\n    text, hits = answer(question)\n    for n, h in enumerate(hits, 1):   # Week 6 cites chunk ids like [autopay.md#2]: rewrite each as [n]\n        text = text.replace(f\"[{h['id']}]\", f\"[{n}]\")\n    chunks = [{\"id\": chunk_id(h), \"text\": h[\"text\"]} for h in hits]\n    nums = [int(n) for n in re.findall(r\"\\[(\\d+)\\]\", text)]\n    cited = list(dict.fromkeys(chunks[n - 1][\"id\"] for n in nums if 1 <= n <= len(chunks)))\n    return {\"question\": question, \"answer\": text, \"chunks\": chunks, \"cited\": cited,\n            \"seconds\": round(time.time() - start, 2)}\n\n\nif __name__ == \"__main__\":\n    print(json.dumps(ask(\" \".join(sys.argv[1:]) or \"When does AutoPay run?\"), indent=1))\n",
+   "run": "uv run python evals/bot.py \"When does AutoPay run?\""
+  },
+  {
+   "lang": "python",
+   "title": "evals/collect.py",
+   "src": "# evals/collect.py\n\"\"\"Run realistic questions through your bot several times and save every output, so you can read them.\nRun from the repo root: uv run python evals/collect.py\n\"\"\"\nimport json\nfrom pathlib import Path\n\nfrom evals.bot import ask\n\nOUT = Path(__file__).parent / \"outputs.jsonl\"\nRUNS = 3   # ask each question 3 times, because answers can change from run to run\n\n# The kind of thing a real customer types. Mix clean, sloppy and off-topic.\nQUESTIONS = [\n    \"When does AutoPay run?\",\n    \"autopay day??\",\n    \"how much is the late fee\",\n    \"I paid at 9 pm Eastern on my due date. Is that late?\",\n    \"Can I pay with my other credit card?\",\n    \"My payment bounced. Do you try again?\",\n    \"Can I change a payment that says Processing?\",\n    \"I turned off AutoPay yesterday and my bill is due tomorrow. Will it still run?\",\n    \"What is the interest rate on my card?\",\n    \"Can you waive my late fee? It's my first one.\",\n]\n\nwith OUT.open(\"w\", encoding=\"utf-8\") as f:\n    for q in QUESTIONS:\n        seen = set()\n        for run in range(1, RUNS + 1):\n            out = ask(q)\n            seen.add(out[\"answer\"].strip())\n            f.write(json.dumps({**out, \"run\": run}) + \"\\n\")\n        print(f\"{len(seen)} different answer(s) in {RUNS} runs: {q}\")\n\nprint(f\"\\nSaved {len(QUESTIONS) * RUNS} outputs to {OUT}. Now read every one.\")\n",
+   "run": "uv run python evals/collect.py"
+  }
+ ],
+ "kotlin": "On the JVM, the adapter is one small function or interface that wraps your `@RegisterAiService` bot. A throwaway `@QuarkusTest` can then loop over questions and write one JSON line per answer with Jackson. It asserts nothing. It only saves answers for you to read. w07d7 shows the Quarkus LangChain4j evaluation extension for JUnit 5, which adds trials and scores.\n\n```kotlin\n// The adapter: the only code that knows how the bot is called.\nfun ask(bot: HelpBot, question: String): Map<String, Any> =\n    mapOf(\"question\" to question, \"answer\" to bot.chat(question))\n\n@QuarkusTest\nclass CollectOutputs {\n    @Inject lateinit var bot: HelpBot   // your @RegisterAiService interface\n\n    @Test\n    fun collect() {\n        val mapper = jacksonObjectMapper()\n        File(\"build/outputs.jsonl\").printWriter().use { out ->\n            listOf(\"When does AutoPay run?\", \"autopay day??\").forEach { q ->\n                repeat(3) { out.println(mapper.writeValueAsString(ask(bot, q))) }\n            }\n        }\n    }\n}\n```",
+ "mistake": "The usual mistake: you test only the questions that you already know the bot handles. Those pass by design, so they teach you nothing new. Do this instead:\n\n- Add the messy questions that real users type.\n- Run each one more than once.\n- Read every answer next to its chunks.",
+ "tie_in": "You never ship a change to the fee calculation after you check three accounts by hand. You run it against a known set of accounts, and you compare the results. Evals give the bot the same safety net.",
+ "task": {
+  "title": "Collect and read the outputs of your bot",
+  "steps": [
+   "In the repo (`~/code/ai-from-zero-labs`), create an `evals/` folder next to `rag/` and `llm.py`. Open the Ollama app first (w00s).",
+   "Save `bot.py`, and run `uv run python evals/bot.py \"When does AutoPay run?\"`. Check that `cited` lists real chunk names.",
+   "Save `collect.py`, and add 4 questions of your own. Make one full of typos, and make another a two-part question.",
+   "Run `uv run python evals/collect.py`. Note which questions gave more than one answer in 3 runs.",
+   "Open `evals/outputs.jsonl`, and read every answer next to its `chunks`.",
+   "For each answer, write one line in a notes file: fine, or what looked wrong.",
+   "Pick one question with mixed results. Work out its pass@3 and pass^3 from what you saw.",
+   "Commit your work: `git add -A && git commit -m \"w07d1\"`."
+  ],
+  "hints": [
+   "If `ask()` fails with a KeyError, print one hit from `answer()`. Then match its key names in `chunk_id()`.",
+   "Three identical answers can all be wrong. Check each fact against the chunks."
+  ],
+  "done_when": "You read every saved answer, and you wrote at least one note about something that the bot got wrong."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, why \"I tried it and it looked fine\" is not enough for the RAG bot. Mention pass^k and the two kinds of eval.",
+  "answer": "A few hand-picked questions test only what I already expected, and they hide regressions in questions that I did not run again. LLM answers also vary between runs, so one good answer proves little. If an answer is right 75% of the time, three tries in a row are all right only about 42% of the time: that is pass^3. So we keep fixed cases and run each one several times, with capability evals that start low and regression evals that stay near 100%."
+ },
+ "recap": [
+  "A vibe check tests only the questions that you thought of, and it hides regressions.",
+  "LLM output varies and has many right wordings, so exact-string asserts fail.",
+  "Run trials. pass@k means at least one works. pass^k means every one works.",
+  "A code check maps to a unit test, and a run over the test set maps to an integration test.",
+  "Capability evals start low. Regression evals stay near 100%.",
+  "Write tasks and rule checks early. Write judges after error analysis."
+ ],
+ "check": [
+  {
+   "q": "A summary bot is right 90% of the time for each try. A user runs it on 5 reports a day and needs all 5 right. About how often does that happen?",
+   "options": [
+    "90% of days",
+    "About 59% of days",
+    "About 99% of days",
+    "About 50% of days"
+   ],
+   "answer": 1,
+   "why": "This is pass^5: 0.9 to the fifth power is about 0.59."
+  },
+  {
+   "q": "Your capability eval for two-part questions passed 100% for a month. What do you do with it?",
+   "options": [
+    "Move it into the regression suite, and write harder capability cases",
+    "Delete it, because it adds nothing",
+    "Lower its pass threshold",
+    "Run it only before major releases"
+   ],
+   "answer": 0,
+   "why": "A saturated capability eval no longer shows progress. It still guards against regressions."
+  },
+  {
+   "q": "A new model tops a public benchmark, and a teammate wants it in the bot today. What is the best reason to run your own eval first?",
+   "options": [
+    "Benchmarks are usually faked",
+    "Your eval runs faster than a benchmark",
+    "New models never work with RAG",
+    "A benchmark measures general skill. Only your cases show how it handles your docs and rules."
+   ],
+   "answer": 3,
+   "why": "Model benchmarks help you pick a starting model. Product evals test your whole system on your task."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "You do not need a platform to start, and the tools change fast. Still, you will hear these names, and some of them changed owners in 2026:\n\n- The hosted Evals platform of OpenAI closed. [OpenAI announced](https://developers.openai.com/api/docs/deprecations.md) a read-only phase in October 2026 and a shutdown in November 2026. Its migration guide points to Promptfoo.\n- [Promptfoo](https://www.promptfoo.dev/docs/intro/) is an open-source CLI and library for evals and red-teaming, driven by YAML files. [OpenAI announced in March 2026](https://openai.com/blog/openai-to-acquire-promptfoo) a plan to acquire it, and said that the project stays open source. The research for this course did not confirm whether the deal closed.\n- [Langfuse](https://langfuse.com/resources/engineering/migrate-from-openai-evals) is an open-source trace store that you can host yourself. It also holds datasets and LLM judges. [ClickHouse announced in January 2026](https://clickhouse.com/blog/clickhouse-acquires-langfuse-open-source-llm-observability) that it buys Langfuse.\n- [Braintrust](https://www.braintrust.dev/docs) is a commercial platform for traces, datasets and experiments.\n- LangSmith offers traces and evals, and it works closely with LangChain.\n- Arize Phoenix is an open-source tool for traces and evals.\n- [DeepEval](https://deepeval.com/docs/getting-started) is a metrics framework in the style of pytest. [Inspect](https://inspect.aisi.org.uk/) is an open-source harness from the UK AI Security Institute.\n\nA simple way to choose: pick one local harness now, and one trace store later. For the harness, the plain Python of this week is enough, and JUnit is enough on the JVM. [Anthropic's guide](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) makes the same point: a framework is only as good as the tasks that you run through it.\n\nInterview angle. A common question is \"How do you know if a prompt change made the bot better?\" A strong answer has four parts:\n\n1. Run the old and the new prompts on the same fixed cases, with several trials each.\n2. Compare case by case, and read the cases that flipped. Do not trust one average.\n3. Report pass^k for flows where every answer must be right, such as anything about money.\n4. Block the merge if the regression suite drops.\n\nA weak answer is \"I tried a few questions and it looked better.\" Interviewers hear it often, and it is the vibe check from this lesson."
+ },
+ "sources": [
+  {
+   "title": "Demystifying evals for AI agents (Anthropic)",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  {
+   "title": "LLM Evals FAQ (Hamel Husain and Shreya Shankar)",
+   "url": "https://hamel.dev/blog/posts/evals-faq/"
+  },
+  {
+   "title": "Evaluation best practices (OpenAI)",
+   "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+  },
+  {
+   "title": "Deprecations (OpenAI)",
+   "url": "https://developers.openai.com/api/docs/deprecations.md"
+  }
+ ],
+ "before": [
+  {
+   "id": "w05d1",
+   "idea": "In a RAG bot, search first finds the few short pieces of your docs (chunks) that best match the question. Then the model answers from them."
+  },
+  {
+   "id": "w05d7",
+   "idea": "The bill-pay bot of the course answers only from the chunks that it gets. It marks each claim with a citation like [1] that points to one of them."
+  },
+  {
+   "id": "w02d2",
+   "idea": "A model writes its answer one token at a time, with picks from probabilities. Temperature sets how random each pick is."
+  }
+ ],
+ "iso": {
+  "intro": "You change the prompt, ask three questions and ship. Step through trials, a test set, two kinds of eval, early checks and a first read of real outputs.",
+  "learn": [
+   "What a vibe check hides",
+   "Why one question needs several trials",
+   "How an eval maps to the tests you know",
+   "Which pass rate is good news",
+   "What to write early, and what later",
+   "Why you read outputs first"
+  ],
+  "steps": [
+   {
+    "t": "Three good answers prove only three answers",
+    "sec": 0,
+    "b": "You change the prompt, ask the bot three questions, and ship. Real customers ask hundreds of questions that you never tried.",
+    "c": [
+     "warn",
+     "The trap",
+     "A fluent answer feels like a right answer."
+    ]
+   },
+   {
+    "t": "One question, four trials, two numbers",
+    "sec": 1,
+    "b": "The same question gets three right answers and one wrong one. Right 75% of the time gives pass@3 near 98%, and pass^3 near 42%.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A money answer must be right every time. Watch pass^k."
+    ]
+   },
+   {
+    "t": "An eval runs a fixed test set",
+    "sec": 2,
+    "b": "The test set goes through the real bot. A code check scores each answer, and the pass rate goes on the scorecard.",
+    "c": [
+     "tip",
+     "Analogy",
+     "A vibe check is one test payment. An eval is the end-of-day reconciliation."
+    ]
+   },
+   {
+    "t": "A low score can be a plan",
+    "sec": 3,
+    "b": "A capability eval starts low, at 2 of 4 hard cases. A regression eval stays near 100%, and a drop there is the bad news.",
+    "c": [
+     "next",
+     "Rule",
+     "Capability evals start low. Regression evals stay near 100%."
+    ]
+   },
+   {
+    "t": "Checks first, judges later",
+    "sec": 4,
+    "b": "Write tasks and rule checks early: it cites, it refuses, it never repeats a card number. An LLM judge waits for error analysis.",
+    "c": [
+     "next",
+     "Rule",
+     "Write tasks and rule checks early. Write judges after error analysis."
+    ]
+   },
+   {
+    "t": "Read the outputs before you score them",
+    "sec": 5,
+    "b": "Ten questions, three runs each, go into <code>outputs.jsonl</code>. You read every answer next to its chunks, and you write one note for each.",
+    "c": [
+     "tip",
+     "Habit",
+     "Read 20 to 50 outputs after every big change."
+    ]
+   }
+  ]
+ }
+}

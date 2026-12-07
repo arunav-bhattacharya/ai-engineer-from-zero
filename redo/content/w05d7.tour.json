@@ -1,0 +1,153 @@
+{
+ "lesson": "w05d7",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w05d7.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Two files join rag/: ask.py and smoke.py.",
+     "say": "Two files join the rag folder: the ask script and the smoke script."
+    },
+    {
+     "text": "answer(question) returns a pair: the reply text and the hits.",
+     "say": "The answer function returns a pair: the text of the reply, and the hits."
+    },
+    {
+     "text": "A hit is one chunk from retrieve(), with its score.",
+     "say": "A hit is one chunk from the search, with its score."
+    },
+    {
+     "text": "smoke.py runs 8 questions, and checks that the expected doc came back.",
+     "say": "The smoke script runs eight questions, and checks that the expected doc came back."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "answer() returns (text, hits). Keep that shape for weeks 6 and 7."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The system prompt holds the rules. They stay the same for every question."
+    },
+    {
+     "text": "The user message holds numbered blocks, such as [1] (payment-methods.md > Not accepted), then the question.",
+     "say": "The user message holds numbered blocks, each with its source, and then the question."
+    },
+    {
+     "text": "Rules: only the blocks, cite [n], one exact refusal sentence, under 80 words.",
+     "say": "The rules: only the blocks, cite the block numbers, one exact refusal sentence, and under eighty words."
+    },
+    {
+     "text": "temperature=0 asks for the most likely token. It is a best effort.",
+     "say": "A temperature of zero asks for the most likely token. It is a best effort."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "One exact refusal sentence lets code count refusals."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Who won the 1998 World Cup? No chunk passes MIN_SCORE.",
+     "say": "Who won the nineteen ninety-eight World Cup? No chunk passes the minimum score."
+    },
+    {
+     "text": "Code refuses at once. The model gets no call: cheap and certain.",
+     "say": "Code refuses at once. The model gets no call, so this refusal is cheap and certain."
+    },
+    {
+     "text": "Does Acme BillPay accept Bitcoin? Chunks pass, and the model reads them.",
+     "say": "Does Acme BillPay accept Bitcoin? Chunks pass, and the model reads them."
+    },
+    {
+     "text": "The answer is not in the chunks, so the model gives the same refusal sentence."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Refuse in code when no chunk passes the threshold."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "You sent 2 blocks. The reply cites [1] and [3].",
+     "say": "You sent two blocks. The reply cites block one and block three."
+    },
+    {
+     "text": "The model writes citation numbers like any other words, so [3] is made up.",
+     "say": "The model writes citation numbers like any other words, so block three is made up."
+    },
+    {
+     "text": "Print the sources from your own hit list. It holds what the model saw."
+    },
+    {
+     "text": "[1] payment-methods.md > Not accepted (score 0.74)",
+     "say": "Each source line shows the doc, the heading and the score, such as zero point seven four."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Print the sources from your own hit list, never from the text of the model."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "LLM_PROVIDER picks the chat model: Ollama or Claude.",
+     "say": "One setting picks the chat model: Ollama or Claude."
+    },
+    {
+     "text": "meta.json keeps the embeddings, so the sources and scores stay the same.",
+     "say": "The meta file keeps the embeddings, so the sources and the scores stay the same."
+    },
+    {
+     "text": "Below 24 GB of GPU memory, the default context of Ollama is about 4,000 tokens.",
+     "say": "Below twenty-four gigabytes of GPU memory, the default context of Ollama is about four thousand tokens."
+    },
+    {
+     "text": "20 chunks alone come to about 4,000 tokens. Ollama cuts the rest with no warning.",
+     "say": "Twenty chunks alone come to about four thousand tokens. Ollama cuts the rest with no warning."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch for",
+    "Ollama cuts long prompts at about 4,000 tokens, with no warning."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "8 questions. A PASS means that the expected doc was among the hits.",
+     "say": "Eight questions. A pass means that the expected doc was among the hits."
+    },
+    {
+     "text": "A MISS on a real question: the right chunk scored too low.",
+     "say": "A miss on a real question means that the right chunk scored too low."
+    },
+    {
+     "text": "A MISS on the off-topic question: MIN_SCORE is too low.",
+     "say": "A miss on the off-topic question means that the minimum score is too low."
+    },
+    {
+     "text": "MIN_SCORE 0.9: almost every real question misses. It looks like a broken bot.",
+     "say": "At a minimum score of zero point nine, almost every real question misses. It looks like a broken bot."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A MISS on the off-topic question means that MIN_SCORE is too low."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,184 @@
+/* w05d7 · Build: first RAG bot, part 2: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   Step 0: question P -(V)-> ask.py A, smoke.py S -(U)-> A; A -(V)-> index T (retrieve) and A -(U)-> answer R.
+   Step 1: rules S -(U)-> model M, and blocks C -(V)-> M (question P -(V)-> C); M -(V)-> answer R.
+   Step 2 is flat (grid: false): a Flowchart, because the refusal has two checks in order (code, then the model) and
+   three endings. Step 3: one zigzag chain, 8 cells a hop: question -(V)-> index -(U)-> hit list -(V)-> model -(U)->
+   answer; the sources run from the hit list to the answer with one bend.
+   Step 4: question -(V)-> index -(U)-> ask.py, which asks one of two chat models (V: Ollama, U: Claude).
+   Step 5: smoke.py -(U)-> retrieve with MIN_SCORE -(V)-> a results grid, one row per question.
+   Each step is a run of beats (content/w05d7.tour.json): scene(step, beat) draws the moment a beat is spoken. */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
+  var STEPS = [
+    { t: 'Two files finish the bot', short: 'Prompt', sec: 0 },
+    { t: 'Rules in the system prompt, blocks in the user message', short: 'Refusal', sec: 1 },
+    { t: 'Code refuses first, the model second', short: 'Sources', sec: 2 },
+    { t: 'Sources come from your hit list', short: 'Models', sec: 3 },
+    { t: 'Swap the chat model, keep the search', short: 'Smoke test', sec: 4 },
+    { t: 'A PASS checks retrieval only', short: '', sec: 5 }
+  ];
+  var NB = [4, 4, 4, 4, 4, 4];
+
+  // Step 3 is two checks in order with three endings, so it is a flat Flowchart (grid: false). The question comes
+  // down into the first check; each 'yes' goes right, to the next check, and each 'no' goes down, to a refusal.
+  var flatNote = function (b, k, x, y, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
+  function flatGo(pk, anims, link, id, kind, o) { pk.s += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); }
+  function flowScene(b) {
+    var o = { idp: 'fc',
+      nodes: [{ id: 'q', kind: 'end', x: -290, y: -150, text: b < 2 ? 'Who won the 1998 World Cup?' : 'Does Acme BillPay accept Bitcoin?', mat: 'orange', maxW: 220 },
+        { id: 'pass', kind: 'ask', x: -290, y: -60, text: 'A chunk above MIN_SCORE?' },
+        { id: 'code', kind: 'end', x: -290, y: 60, text: 'Code refuses: no model call', mat: 'green', maxW: 200 },
+        { id: 'read', kind: 'step', x: -60, y: -60, text: 'The model reads the blocks', mat: 'blue' },
+        { id: 'ans', kind: 'ask', x: 135, y: -60, text: 'Answer in the blocks?' },
+        { id: 'same', kind: 'end', x: 135, y: 60, text: 'The model: the same refusal sentence', mat: 'green' },
+        { id: 'reply', kind: 'end', x: 345, y: -60, text: 'A reply that cites [n]', mat: 'blue', maxW: 200 }],
+      edges: [{ from: 'q', to: 'pass' }, { from: 'pass', to: 'code', label: 'no' }, { from: 'pass', to: 'read', label: 'yes' },
+        { from: 'read', to: 'ans' }, { from: 'ans', to: 'same', label: 'no' }, { from: 'ans', to: 'reply', label: 'yes' }],
+      upto: [0, 1, 2, 5][b], hot: [['pass'], ['code'], ['read'], ['ans', 'same']][b],
+      dim: [['code', 'read', 'ans', 'same', 'reply'], ['read', 'ans', 'same', 'reply'], ['code', 'ans', 'same', 'reply'], ['code', 'reply']][b] };
+    var pk = { s: '' }, anims = [], over = '';
+    if (b < 2) over += flatNote(b, 0, -20, -150, 'all scores below 0.5', 'danger');
+    if (b === 1) over += flatNote(b, 1, -290, 120, 'cheap and certain', 'mint');
+    if (b >= 2) over += flatNote(b, 2, -20, -150, 'a near miss: some chunks pass', 'sand');
+    if (b === 3) over += flatNote(b, 3, 135, 125, 'the same sentence as the code refusal', 'mint');
+    if (b === 0) flatGo(pk, anims, 'fc0', 'q0', 'req');
+    if (b === 1) { flatGo(pk, anims, 'fc0', 'q0', 'req', { duration: 700 }); flatGo(pk, anims, 'fc1', 'q1', 'req', { delay: 700 }); }
+    if (b === 2) { flatGo(pk, anims, 'fc0', 'q0', 'req', { duration: 700 }); flatGo(pk, anims, 'fc2', 'c2', 'mine', { delay: 700 }); }
+    if (b === 3) { flatGo(pk, anims, 'fc3', 'c3', 'mine', { duration: 800 }); flatGo(pk, anims, 'fc4', 'a4', 'back', { delay: 800 }); }
+    return { grid: false, links: '', ents: D.Flowchart(o), packets: pk.s, over: over, anims: anims,
+      label: 'A flowchart for a refusal. First check, in code: is a chunk above MIN_SCORE? For the World Cup question, no: code refuses, and the model gets no call. For the Bitcoin question, yes: the model reads the blocks. Second check, by the model: is the answer in the blocks? No: the model gives the same refusal sentence. Yes: a reply that cites [n].' };
+  }
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    if (s === 2) return flowScene(b);
+    var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
+    var pk = '', anims = [], ents = '', over_ = '', L = {};
+    var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
+    var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); };
+    var notes = function (list) { list.forEach(function (n, k) { if (at(k)) over_ += note(k ? 280 : -60, k ? -150 + 40 * k : -150, n[0], n[1], k); }); };
+
+    if (s === 0) {
+      var Q = G.person(-350, 35), S = G.form(-350, -77), A = G.app(-238, -21), T = G.table(-126, -77, 4, 3), R = G.receipt(-126, 35);
+      L.qa = D.Connect(Q, A, { id: 'qa', variant: 'solid' });
+      L.sa = D.Connect(S, A, { id: 'sa', variant: at(3) ? 'solid' : 'dashed' });
+      L.at = D.Connect(A, T, { id: 'at', variant: at(2) ? 'solid' : 'dashed' });
+      L.ar = D.Connect(A, R, { id: 'ar', variant: at(1) ? 'solid' : 'dashed' });
+      ents += D.Person({ x: Q.x, y: Q.y }) + D.Form({ x: S.x, y: S.y, title: 'smoke', rows: [{ mark: at(3) ? 'ok' : '' }, { mark: at(3) ? 'ok' : '' }, { mark: at(3) ? 'bad' : '' }, { mark: at(3) ? 'ok' : '' }], highlight: now(3), dim: !at(3) && !now(0) }) +
+        D.App({ x: A.x, y: A.y, highlight: now(0) || now(1) }) + D.Table({ x: T.x, y: T.y, rows: 4, cols: 3, header: false, hl: now(2) ? [0, 1] : null, highlight: now(2) }) +
+        D.Receipt({ x: R.x, y: R.y, lines: 3, total: '[1]', highlight: now(1) });
+      over_ += name(Q, 'Question') + P({ x: S.x, y: S.y - 30, text: 'smoke.py', tone: now(3) ? 'mint' : 'plain' }) + name(A, 'ask.py', now(0) ? 'violet' : 'plain') +
+        P({ x: T.x, y: T.y - 34, text: 'retrieve(): hits', tone: now(2) ? 'mint' : 'plain' }) + name(R, '(text, hits)', now(1) ? 'mint' : 'plain');
+      notes([['two files join rag/: ask.py and smoke.py', 'violet'], ['answer(question) returns (text, hits)', 'mint'],
+        ['a hit: one chunk from retrieve(), with its score', 'sand'], ['smoke.py: 8 questions, the expected doc?', 'ink']]);
+      if (now(0)) go('qa', 'q', 'req');
+      if (now(1)) go('ar', 'r', 'back');
+      if (now(2)) { go('at', 'q', 'req', { duration: 800 }); go('at', 'r', 'back', { duration: 800, delay: 800, back: true }); }
+      if (now(3)) go('sa', 'q', 'msg');
+      return out(L, ents, over_);
+    }
+
+    if (s === 1) {
+      var Sy = G.form(-238, -77), C = G.chunks(-238, 35, 2), Q1 = G.person(-350, 91), M = G.model(-126, -21), R1 = G.receipt(-14, -77);
+      L.sm = D.Connect(Sy, M, { id: 'sm', variant: now(1) ? 'dashed' : 'solid' });
+      L.qc = D.Connect(Q1, C, { id: 'qc', variant: at(1) ? 'solid' : 'dashed' });
+      L.cm = D.Connect(C, M, { id: 'cm', variant: at(1) ? 'solid' : 'dashed' });
+      L.mr = D.Connect(M, R1, { id: 'mr', variant: now(3) ? 'solid' : 'dashed' });
+      ents += D.Form({ x: Sy.x, y: Sy.y, rows: [{ label: 'only blocks' }, { label: 'cite [n]' }, { label: 'refusal' }, { label: '< 80 words' }], highlight: now(0) || now(2) }) +
+        D.Chunks({ x: C.x, y: C.y, cards: [{ c: '#b79ce6', head: true, n: 1 }, { c: '#a9c5e8', head: true, n: 2 }], highlight: now(1) }) + D.Person({ x: Q1.x, y: Q1.y }) +
+        D.Model({ x: M.x, y: M.y, highlight: now(3) }) + D.Receipt({ x: R1.x, y: R1.y, lines: 3, total: '[1]', dim: !now(3) });
+      over_ += P({ x: Sy.x - 70, y: Sy.y + 20, text: 'System prompt', tone: now(0) ? 'violet' : 'plain' }) + P({ x: C.x - 30, y: C.y + 56, text: 'User message: [1] [2]', tone: now(1) ? 'violet' : 'plain' }) +
+        name(Q1, 'Can I pay with a credit card?') + name(M, 'Chat model', now(3) ? 'mint' : 'plain') + P({ x: R1.x + 70, y: R1.y + 20, text: 'Answer', tone: 'plain' });
+      notes([['the rules: the same for every question', 'violet'], ['[1] (source > heading), then Question:', 'ink'],
+        ['only blocks · cite [n] · one refusal · under 80 words', 'sand'], ['temperature=0: the most likely token, best effort', 'mint']]);
+      if (now(0)) go('sm', 'p', 'msg');
+      if (now(1)) { go('qc', 'q', 'req', { duration: 800 }); go('cm', 'p', 'mine', { duration: 800, delay: 800 }); }
+      if (now(2)) go('sm', 'p', 'msg');
+      if (now(3)) go('mr', 'r', 'back');
+      return out(L, ents, over_);
+    }
+
+    if (s === 3) {
+      var Q2 = G.person(-350, 35), T2 = G.table(-238, -21, 4, 3), H = G.docs(-126, 35), M2 = G.model(-14, -21), R2 = G.receipt(98, 35);
+      var cite3 = b < 2;
+      L.qt = D.Connect(Q2, T2, { id: 'qt', variant: 'solid' });
+      L.tg = D.Connect(T2, H, { id: 'tg', variant: 'solid' });
+      L.gm = D.Connect(H, M2, { id: 'gm', variant: 'solid' });
+      L.mr = D.Connect(M2, R2, { id: 'mr', variant: 'solid' });
+      if (at(2)) L.hr = D.Connect(H, R2, { id: 'hr', variant: 'dashed', prefer: 'U' });
+      ents += D.Person({ x: Q2.x, y: Q2.y, highlight: false }) + D.Table({ x: T2.x, y: T2.y, rows: 4, cols: 3, header: false, status: null });
+      ents += D.Docs({ x: H.x, y: H.y, count: 2, highlight: now(2) });
+      ents += D.Model({ x: M2.x, y: M2.y, mat: cite3 ? 'orange' : 'blue', dim: false, highlight: now(1) }) +
+        D.Receipt({ x: R2.x, y: R2.y, lines: at(3) ? 2 : 3, total: cite3 ? '[1] [3]' : '[1]', highlight: now(3) });
+      over_ += P({ x: Q2.x + 40, y: G.under(Q2), text: 'Can I pay with a credit card?', tone: 'plain' }) + P({ x: T2.x, y: T2.y - 34, text: 'Index', tone: 'plain' }) +
+        name(H, 'Hit list: 2 blocks', at(2) ? 'mint' : 'plain') +
+        name(M2, 'Chat model', cite3 ? 'danger' : 'plain') +
+        P({ x: R2.x + 76, y: R2.y + 20, text: cite3 ? 'cites [3]?' : 'Answer [1]', tone: cite3 ? 'danger' : 'plain' });
+      if (at(3)) over_ += P({ x: 30, y: 128, text: '[1] payment-methods.md > Not accepted (score 0.74)', tone: 'mint' });
+      notes([['you sent 2 blocks · the reply cites [1] and [3]', 'danger'], ['the model writes [n] like any other words', 'sand'],
+        ['print the sources from your own hit list', 'mint'], ['one line per hit: doc > heading (score)', 'ink']]);
+      if (now(0)) go('mr', 'r', 'poison');
+      if (now(2) || now(3)) go('hr', 'p', 'back');
+      return out(L, ents, over_);
+    }
+
+    if (s === 4) {
+      var Q4 = G.person(-350, 35), T4 = G.table(-238, -21, 4, 3), A4 = G.app(-126, 35), Lo = G.model(-14, -21), Cl = G.model(-14, 91);
+      var full = now(3);
+      L.qt = D.Connect(Q4, T4, { id: 'qt', variant: 'solid' });
+      L.ta = D.Connect(T4, A4, { id: 'ta', variant: 'solid' });
+      L.al = D.Connect(A4, Lo, { id: 'al', variant: now(0) || now(1) ? 'dashed' : 'solid' });
+      L.ac = D.Connect(A4, Cl, { id: 'ac', variant: now(0) || now(1) ? 'solid' : 'off' });
+      ents += D.Person({ x: Q4.x, y: Q4.y }) + D.Table({ x: T4.x, y: T4.y, rows: 4, cols: 3, header: false, highlight: now(1) }) + D.App({ x: A4.x, y: A4.y }) +
+        D.Model({ x: Lo.x, y: Lo.y, highlight: now(2) || full, mat: full ? 'orange' : 'blue' }) + D.Model({ x: Cl.x, y: Cl.y, mat: 'purple', highlight: now(0), dim: at(2) });
+      over_ += P({ x: Q4.x + 30, y: G.under(Q4), text: 'How much is the late fee?', tone: 'plain' }) + P({ x: T4.x, y: T4.y - 34, text: 'nomic-embed-text (meta.json)', tone: now(1) ? 'mint' : 'plain' }) + name(A4, 'ask.py') +
+        P({ x: Lo.x, y: G.under(Lo), text: full ? 'Ollama: prompt cut' : 'Ollama · 4096', tone: full ? 'danger' : now(2) ? 'sand' : 'plain' }) + P({ x: Cl.x + 70, y: Cl.y + 10, text: 'Claude', tone: now(0) ? 'violet' : 'plain' });
+      notes([['LLM_PROVIDER picks the chat model', 'violet'], ['meta.json keeps the embeddings: same sources', 'mint'],
+        ['under 24 GB of GPU memory: about 4,000 tokens', 'sand'], ['20 chunks: about 4,000 tokens · cut, no warning', 'danger']]);
+      if (now(0)) go('ac', 'p', 'req');
+      if (now(1)) go('qt', 'q', 'req');
+      if (now(2)) go('al', 'p', 'req');
+      if (full) go('al', 'p', 'poison');
+      return out(L, ents, over_);
+    }
+
+    // s === 5: the smoke test
+    var Sm = G.app(-336, -28), G5 = G.gate(-224, 28), Res = G.table(-112, -28, 8, 3);
+    var stat = [['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'bad'], ['ok', 'bad', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok'], ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'bad'], ['bad', 'bad', 'bad', 'bad', 'bad', 'bad', 'bad', 'ok']][b];
+    L.sg = D.Connect(Sm, G5, { id: 'sg', variant: 'solid' });
+    L.gr = D.Connect(G5, Res, { id: 'gr', variant: 'solid' });
+    ents += D.App({ x: Sm.x, y: Sm.y, highlight: now(0) }) + D.Gate({ x: G5.x, y: G5.y, state: 'open', highlight: now(2) || now(3) }) +
+      D.Table({ x: Res.x, y: Res.y, rows: 8, cols: 3, header: false, status: stat, hl: now(1) ? 1 : now(2) ? 7 : null, highlight: now(0) });
+    over_ += name(Sm, 'smoke.py') + P({ x: G5.x, y: G5.y - 44, text: now(3) ? 'MIN_SCORE 0.9' : 'MIN_SCORE', tone: now(3) ? 'danger' : now(2) ? 'sand' : 'plain' }) +
+      P({ x: Res.x + 100, y: Res.y + 30, text: now(3) ? '1/8 passed' : now(1) ? 'MISS: a real question' : now(2) ? 'MISS: off-topic' : '7/8 passed', tone: now(3) || now(1) || now(2) ? 'danger' : 'mint' });
+    notes([['PASS: the expected doc is among the hits', 'mint'], ['MISS, real question: the right chunk scored too low', 'sand'],
+      ['MISS, off-topic question: MIN_SCORE is too low', 'sand'], ['MIN_SCORE 0.9: it looks like a broken bot', 'danger']]);
+    if (now(0)) { go('sg', 'q', 'req', { duration: 800 }); go('gr', 'r', 'back', { duration: 800, delay: 800 }); }
+    if (now(3)) go('sg', 'q', 'poison');
+    return out(L, ents, over_);
+
+    function out(Ls, e, o) {
+      return { links: Object.keys(Ls).map(function (k) { return Ls[k].svg; }).join(''), ents: e, packets: pk, over: o, anims: anims,
+        label: 'A first RAG bot answers on an isometric floor: a question is searched, the hits become numbered blocks under strict rules, the model answers with citations or one exact refusal sentence, code refuses when no chunk passes the minimum score, and the sources come from the hit list.' };
+    }
+  }
+  // Readouts: questions a newcomer would ask, answered in plain words.
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var call = s === 2 && b < 2 ? ['No', 'good'] : s === 5 ? ['No: retrieval only', 'good'] : s === 0 && b === 2 ? ['Not yet', 'good'] : ['Yes', 'good'];
+    var src = s === 3 && b < 2 ? ['The model text', 'bad'] : ['Your hit list', 'good'];
+    var risk = s === 2 ? (b === 0 ? ['A guess from memory', 'warn'] : ['Low', 'good'])
+      : s === 3 ? (b < 2 ? ['A made-up citation', 'bad'] : ['Low', 'good'])
+      : s === 4 ? (b === 3 ? ['A prompt cut in silence', 'bad'] : b === 2 ? ['A small context', 'warn'] : ['Low', 'good'])
+      : s === 5 ? (b === 3 ? ['A threshold set too high', 'bad'] : b === 0 ? ['Low', 'good'] : ['A MISS to read', 'warn'])
+      : ['Low', 'good'];
+    return [['Does the model get a call?', call[0], call[1]], ['Where do the sources come from?', src[0], src[1]], ['What can go wrong?', risk[0], risk[1]]];
+  }
+  window.LESSON_STAGE = {
+    id: 'w05d7', title: 'Build: first RAG bot, part 2', level: 'Beginner',
+    legend: [['question', '#f3b47f'], ['chunks', '#b79ce6'], ['answer back', '#a9c5e8'], ['made up or cut', '#f2a7a0']],
+    viewBox: [-440, -190, 880, 365],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
+  };
+})();

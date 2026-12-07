@@ -1,0 +1,256 @@
+{
+ "slug": "w05d7-answer",
+ "title": "From hits to a cited answer",
+ "duration": 200.886,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION+FAMILIAR",
+   "start": 0.0,
+   "end": 22.243,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 4.052,
+     "text": "A customer asks the help bot: can I pay with a credit card?"
+    },
+    {
+     "start": 5.452,
+     "end": 10.385,
+     "text": "The search already finds the right chunk. You built that in the last lesson."
+    },
+    {
+     "start": 11.535,
+     "end": 16.717,
+     "text": "But a chunk is not an answer. The customer needs words, and a source to check."
+    },
+    {
+     "start": 17.867,
+     "end": 21.043,
+     "text": "So how do we turn four chunks into one honest answer?"
+    }
+   ]
+  },
+  {
+   "id": "binder",
+   "beat": "ANALOGY+MAP",
+   "start": 22.243,
+   "end": 52.268,
+   "lines": [
+    {
+     "start": 23.043,
+     "end": 26.625,
+     "text": "Think of a new support agent on the first day, with a binder."
+    },
+    {
+     "start": 27.575,
+     "end": 32.426,
+     "text": "A colleague opens the binder at the right tabs. That colleague is the search."
+    },
+    {
+     "start": 33.376,
+     "end": 42.622,
+     "text": "The team lead gives three rules. Answer only from these pages. Name the page. If the answer is not here, say so."
+    },
+    {
+     "start": 43.572,
+     "end": 47.989,
+     "text": "The rules are the system prompt. The open pages are the numbered blocks."
+    },
+    {
+     "start": 48.939,
+     "end": 51.068,
+     "text": "And the agent who reads them is the model."
+    }
+   ]
+  },
+  {
+   "id": "prompt",
+   "beat": "SHOW",
+   "start": 52.268,
+   "end": 82.545,
+   "lines": [
+    {
+     "start": 53.068,
+     "end": 57.556,
+     "text": "So the system prompt holds the rules, and the user message holds what changes."
+    },
+    {
+     "start": 58.506,
+     "end": 62.872,
+     "text": "Each block gets a number and its source: the doc, then the heading."
+    },
+    {
+     "start": 63.822,
+     "end": 67.27,
+     "text": "The chunk text comes next, and the question comes last."
+    },
+    {
+     "start": 68.22,
+     "end": 75.919,
+     "text": "The rules are short and strict. Only the blocks. Cite the block numbers. Under eighty words."
+    },
+    {
+     "start": 76.869,
+     "end": 81.345,
+     "text": "And one exact refusal sentence, for the questions that the blocks do not answer."
+    }
+   ]
+  },
+  {
+   "id": "trace",
+   "beat": "SHRINK+SHOW",
+   "start": 82.545,
+   "end": 114.231,
+   "lines": [
+    {
+     "start": 83.345,
+     "end": 87.641,
+     "text": "Now trace one question. Can I pay with a credit card?"
+    },
+    {
+     "start": 89.041,
+     "end": 94.797,
+     "text": "The answer function calls the search first. It returns up to four hits above the minimum score."
+    },
+    {
+     "start": 95.747,
+     "end": 101.043,
+     "text": "Suppose that the best hit is the section called not accepted, in the doc about payment methods."
+    },
+    {
+     "start": 101.993,
+     "end": 104.952,
+     "text": "The prompt builder numbers it as block one."
+    },
+    {
+     "start": 105.902,
+     "end": 113.031,
+     "text": "The model replies with one short sentence. You cannot pay with another credit card. And it cites block one."
+    }
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT",
+   "start": 114.231,
+   "end": 135.82,
+   "lines": [
+    {
+     "start": 115.031,
+     "end": 117.148,
+     "text": "Now the command line prints the sources."
+    },
+    {
+     "start": 118.098,
+     "end": 123.545,
+     "text": "Here is one way to do it. Read the block numbers in the reply, and print those blocks."
+    },
+    {
+     "start": 124.495,
+     "end": 129.415,
+     "text": "You sent two blocks. The reply cites block one and block three."
+    },
+    {
+     "start": 130.365,
+     "end": 132.353,
+     "text": "What does the list of sources show?"
+    },
+    {
+     "start": 133.753,
+     "end": 134.62,
+     "text": "Make a guess."
+    }
+   ]
+  },
+  {
+   "id": "bug",
+   "beat": "BREAK",
+   "start": 135.82,
+   "end": 155.727,
+   "lines": [
+    {
+     "start": 136.62,
+     "end": 139.837,
+     "text": "Block three. A block that you never sent."
+    },
+    {
+     "start": 140.787,
+     "end": 144.663,
+     "text": "The model writes citation numbers the way it writes any other words."
+    },
+    {
+     "start": 145.813,
+     "end": 149.42,
+     "text": "So it can invent one, and the reply still looks fine."
+    },
+    {
+     "start": 150.37,
+     "end": 154.527,
+     "text": "Your list of sources now sends a customer to a page that does not exist."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME+GUARDRAIL",
+   "start": 155.727,
+   "end": 183.469,
+   "lines": [
+    {
+     "start": 156.527,
+     "end": 160.417,
+     "text": "So print the sources from your own hit list, never from the text of the model."
+    },
+    {
+     "start": 161.367,
+     "end": 164.18,
+     "text": "Your hit list holds exactly what went into the prompt."
+    },
+    {
+     "start": 165.13,
+     "end": 168.095,
+     "text": "Each line shows the doc, the heading and the score."
+    },
+    {
+     "start": 169.045,
+     "end": 175.585,
+     "text": "A citation in the reply that matches no hit is a warning sign. Week six checks citations properly."
+    },
+    {
+     "start": 176.535,
+     "end": 182.269,
+     "text": "And the refusal sentence works like an error code. Your program and the evals of week seven can match it."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 183.469,
+   "end": 200.886,
+   "lines": [
+    {
+     "start": 184.269,
+     "end": 186.474,
+     "text": "So, back to the new agent with the binder."
+    },
+    {
+     "start": 187.424,
+     "end": 191.846,
+     "text": "Rules in the system prompt. Numbered pages in the user message."
+    },
+    {
+     "start": 192.796,
+     "end": 195.942,
+     "text": "And the list of sources comes from the pages that you handed over."
+    },
+    {
+     "start": 196.892,
+     "end": 199.686,
+     "text": "That is how four chunks become one honest answer."
+    }
+   ]
+  }
+ ]
+}
