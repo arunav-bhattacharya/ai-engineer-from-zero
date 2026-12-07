@@ -1,0 +1,145 @@
+{
+ "lesson": "w01d8",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w01d8.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks the support bot of PayRiver: why was I charged a late fee?",
+     "say": "A customer asks the support bot of Pay River: why was I charged a late fee?"
+    },
+    {
+     "text": "The system prompt has one line: Answer customer questions."
+    },
+    {
+     "text": "So the model guesses the rules, the reader and the format. It promises a refund that PayRiver never gives.",
+     "say": "So the model guesses the rules, the reader and the format. It promises a refund that Pay River never gives."
+    },
+    {
+     "text": "A briefing fixes it: a role, a task, the rules with their reasons, and a format."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "The model knows only what this call tells it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Your code builds one call. The system prompt goes in first."
+    },
+    {
+     "text": "Then the policy sections, from the fee documents."
+    },
+    {
+     "text": "Then the chat history. The model is stateless, so your code sends it again every time."
+    },
+    {
+     "text": "The question goes last. This tray is all that the model sees."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "If a part is not in the window, it does not exist for the model."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now count the tokens of one call. The system rules take 600.",
+     "say": "Now count the tokens of one call. The system rules take six hundred."
+    },
+    {
+     "text": "Then three policy sections take 1,500.",
+     "say": "Then three policy sections take fifteen hundred."
+    },
+    {
+     "text": "A summary of the older chat takes 200, and the last four turns take 400.",
+     "say": "A summary of the older chat takes two hundred, and the last four turns take four hundred."
+    },
+    {
+     "text": "The question takes about 10 tokens, under 1% of the call. Your code chose the other 99%.",
+     "say": "The question takes about ten tokens, under one percent of the call. Your code chose the other ninety-nine percent."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Stable parts first. The question goes last."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The obvious fix is to send more: all 40 sections, and the full chat. Each token costs money and time.",
+     "say": "The obvious fix is to send more: all forty sections, and the full chat. Each token costs money and time."
+    },
+    {
+     "text": "And the answer can get worse. In tests, accuracy dropped as the input grew, even on simple tasks."
+    },
+    {
+     "text": "An old copy of the fee rule says $35. The two parts clash, and the model cannot tell which is current.",
+     "say": "An old copy of the fee rule says thirty-five dollars. The two parts clash, and the model cannot tell which is current."
+    },
+    {
+     "text": "Send the parts that bear on the question: Section 40 and the last turns. Now the answer is right.",
+     "say": "Send the parts that bear on the question: section forty and the last turns. Now the answer is right."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Four failures: poisoning, distraction, confusion and clash."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now your code reads the reply. The model sorts a ticket: a label, a bill ID and an amount.",
+     "say": "Now your code reads the reply. The model sorts a ticket: a label, a bill I D and an amount."
+    },
+    {
+     "text": "Ask for JSON in words, and one reply in fifty breaks the parser. A field has the wrong name, or the JSON sits in a code fence.",
+     "say": "Ask for jay-son in words, and one reply in fifty breaks the parser. A field has the wrong name, or the jay-son sits in a code fence."
+    },
+    {
+     "text": "So send a JSON schema. The provider allows only the tokens that fit it.",
+     "say": "So send a jay-son schema. The provider allows only the tokens that fit it."
+    },
+    {
+     "text": "Your code validates each reply. If a reply breaks the contract, your code asks again, three times at most."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Validate every reply. Retry a few times, then hand the case to a person."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The reply passes the schema. Every field has the right name and type."
+    },
+    {
+     "text": "But the bill ID points to a bill that does not exist.",
+     "say": "But the bill I D points to a bill that does not exist."
+    },
+    {
+     "text": "So your code checks each value before it acts: the bill exists, and the amount is above zero."
+    },
+    {
+     "text": "A schema checks the shape. Your code checks the values."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "A schema checks the shape. Your code checks the values."
+   ]
+  }
+ ]
+}

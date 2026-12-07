@@ -1,0 +1,97 @@
+{
+ "slug": "w01d8-context",
+ "title": "What the model sees",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Here is a question.",
+    "A support bot gets one short question about a late fee.",
+    "The model reads that question, and a lot more. How much of what it reads is the question itself?",
+    "Make a guess. Half? A tenth? ..."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with something that you know: a function call.",
+    "The function sees its arguments, and nothing else.",
+    "A call to a model works the same way. The model sees only what this one call carries.",
+    "Now the pain. A teammate wrote the prompt in one line: answer customer questions.",
+    "A customer asks about a late fee, and the bot promises a refund. Pay River has no such rule. The model did not know the rules, so it guessed."
+   ]
+  },
+  {
+   "id": "again",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "So here is the obvious fix. Send more.",
+    "Put in all forty sections of the fee policy, and the full chat. Now the fact is surely in there.",
+    "Run it. The call gets slower, and it costs more.",
+    "And an old copy of the fee rule says thirty-five dollars. The new one says twenty-five. Now the model has two answers.",
+    "Well. That is not the fix that we hoped for."
+   ]
+  },
+  {
+   "id": "brief",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a smart new hire who joins your team for one task.",
+    "You give a briefing: the role, the task, the rules with their reasons, and a folder of papers.",
+    "Map it part by part. The new hire is the model. The briefing is the system prompt.",
+    "The folder is the rest of the context window: the documents, the chat, and the question.",
+    "A thick folder of old papers slows the new hire down, and an old fee sheet can mislead.",
+    "The picture breaks at one point. A real colleague remembers last week. The model forgets everything after each call.",
+    "So your code gives the full briefing again, every time."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Back to our question. Let us count one call in tokens.",
+    "The system rules take six hundred. Then three policy sections take fifteen hundred.",
+    "The chat takes six hundred. And the question?",
+    "About ten tokens. Under one percent of the call.",
+    "Your code chose the other ninety-nine percent. So your code decides most of the answer."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This work has a name: context engineering.",
+    "It is the choice of what goes into each call, and in what order.",
+    "Stable parts go first. The question goes last.",
+    "When your code reads the reply, there is a second name: structured output.",
+    "You send a jay-son schema, and the provider allows only the tokens that fit it.",
+    "The schema is the contract between the model and your code."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now the limits.",
+    "A schema checks the shape, and only the shape. A bill I D can have the right form, and point to no bill.",
+    "So your code checks every value that it acts on. It retries three times at most, then it hands the case to a person.",
+    "The window has a size too. On your Mac, the default is about four thousand tokens.",
+    "So with four thousand pages of policy, your code must pick the few passages that matter. That is RAG, the next lesson."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, the moral of the story.",
+    "The model knows only what one call tells it.",
+    "Brief it like a new hire. Fill the window with what bears on the question, and put the question last.",
+    "Check the shape with a schema, and the values with your code.",
+    "The question is small. The context around it decides the answer."
+   ]
+  }
+ ]
+}

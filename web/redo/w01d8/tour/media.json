@@ -1,0 +1,157 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 23.426,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.486,
+     "text": "A customer asks the support bot of PayRiver: why was I charged a late fee?"
+    },
+    {
+     "t": 5.736,
+     "d": 3.497,
+     "text": "The system prompt has one line: Answer customer questions."
+    },
+    {
+     "t": 9.983,
+     "d": 6.638,
+     "text": "So the model guesses the rules, the reader and the format. It promises a refund that PayRiver never gives."
+    },
+    {
+     "t": 17.371,
+     "d": 4.755,
+     "text": "A briefing fixes it: a role, a task, the rules with their reasons, and a format."
+    }
+   ]
+  },
+  {
+   "dur": 20.719,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.091,
+     "text": "Your code builds one call. The system prompt goes in first."
+    },
+    {
+     "t": 5.341,
+     "d": 2.841,
+     "text": "Then the policy sections, from the fee documents."
+    },
+    {
+     "t": 8.932,
+     "d": 5.523,
+     "text": "Then the chat history. The model is stateless, so your code sends it again every time."
+    },
+    {
+     "t": 15.205,
+     "d": 4.213,
+     "text": "The question goes last. This tray is all that the model sees."
+    }
+   ]
+  },
+  {
+   "dur": 24.324,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.779,
+     "text": "Now count the tokens of one call. The system rules take 600."
+    },
+    {
+     "t": 6.029,
+     "d": 2.993,
+     "text": "Then three policy sections take 1,500."
+    },
+    {
+     "t": 9.773,
+     "d": 5.717,
+     "text": "A summary of the older chat takes 200, and the last four turns take 400."
+    },
+    {
+     "t": 16.24,
+     "d": 6.784,
+     "text": "The question takes about 10 tokens, under 1% of the call. Your code chose the other 99%."
+    }
+   ]
+  },
+  {
+   "dur": 31.138,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.097,
+     "text": "The obvious fix is to send more: all 40 sections, and the full chat. Each token costs money and time."
+    },
+    {
+     "t": 8.347,
+     "d": 6.697,
+     "text": "And the answer can get worse. In tests, accuracy dropped as the input grew, even on simple tasks."
+    },
+    {
+     "t": 15.794,
+     "d": 7.06,
+     "text": "An old copy of the fee rule says $35. The two parts clash, and the model cannot tell which is current."
+    },
+    {
+     "t": 23.604,
+     "d": 6.234,
+     "text": "Send the parts that bear on the question: Section 40 and the last turns. Now the answer is right."
+    }
+   ]
+  },
+  {
+   "dur": 33.275,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.038,
+     "text": "Now your code reads the reply. The model sorts a ticket: a label, a bill ID and an amount."
+    },
+    {
+     "t": 8.288,
+     "d": 9.901,
+     "text": "Ask for JSON in words, and one reply in fifty breaks the parser. A field has the wrong name, or the JSON sits in a code fence."
+    },
+    {
+     "t": 18.939,
+     "d": 5.435,
+     "text": "So send a JSON schema. The provider allows only the tokens that fit it."
+    },
+    {
+     "t": 25.124,
+     "d": 6.851,
+     "text": "Your code validates each reply. If a reply breaks the contract, your code asks again, three times at most."
+    }
+   ]
+  },
+  {
+   "dur": 21.411,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.873,
+     "text": "The reply passes the schema. Every field has the right name and type."
+    },
+    {
+     "t": 6.123,
+     "d": 3.481,
+     "text": "But the bill ID points to a bill that does not exist."
+    },
+    {
+     "t": 10.354,
+     "d": 5.289,
+     "text": "So your code checks each value before it acts: the bill exists, and the amount is above zero."
+    },
+    {
+     "t": 16.393,
+     "d": 3.718,
+     "text": "A schema checks the shape. Your code checks the values."
+    }
+   ]
+  }
+ ]
+}
