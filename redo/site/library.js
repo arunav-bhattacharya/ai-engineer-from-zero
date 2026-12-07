@@ -1367,7 +1367,7 @@
       g += textLines(b.lines, b.x, b.y, 11, { lh: 15 });
       nodes += dim[id] ? '<g opacity=".35">' + g + '</g>' : g;
     });
-    return wrapG('ido-flow', s + nodes + top, o);
+    return wrapG('ido-flow', s + nodes + top, { enter: o.enter, id: o.id });  // o.dim is a list of node ids, not 'dim the whole chart'
   }
   // the points of edge k, for a packet: geo.pathAt(G.flowEdge(o, k), f)
   G.flowEdge = function (o, k) { return flowPts(flowNodes(o), o.edges[k]); };
