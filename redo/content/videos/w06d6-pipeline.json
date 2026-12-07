@@ -1,0 +1,89 @@
+{
+ "slug": "w06d6-pipeline",
+ "title": "One turn through the new bot",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Six pieces of your bot passed their own tests this week.",
+    "Search, the reranker, the rewrite, two gates, and a filter.",
+    "So here is the question. If each piece works, does the whole bot work? ..."
+   ]
+  },
+  {
+   "id": "pain",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with what you know. A demo of one piece always looks fine.",
+    "So you turn on every piece at once, and the answers get worse.",
+    "Was it the rewrite, the fusion, or the threshold?",
+    "With three changes at once, you cannot tell."
+   ]
+  },
+  {
+   "id": "line",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think of an assembly line.",
+    "Each station passed its own test.",
+    "Today you run the whole line, end to end, and you put a counter at the exit.",
+    "The stations are the pieces of your bot. The counter is a number that you measure."
+   ]
+  },
+  {
+   "id": "turn",
+   "beat": "MAP",
+   "lines": [
+    "Here is one turn. The customer types: and on weekends?",
+    "The rewrite turns it into a full question.",
+    "The filter keeps only the chunks that this user can read. Then hybrid search ranks the rest.",
+    "Gate one refuses if nothing is similar enough.",
+    "With rerank on, search pulls twenty chunks, and the reranker keeps four.",
+    "The model cites chunk ids, gate two checks them, and the turn goes into the log."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Here the picture breaks a little.",
+    "On a real line, the stations rarely change the inputs of each other. Here, they do.",
+    "Say the rewrite turns: and on weekends, into: how do I close my account on weekends?",
+    "Pause, and make a guess. Which station shows the error first? ...",
+    "Search. It finds good chunks for the wrong question.",
+    "So a bad rewrite upstream changes everything that search sees."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This habit has a short name: one feature at a time.",
+    "The compare script is your counter. It gives two numbers: hit rate at four, and M R R.",
+    "Run it after each change, on the same questions.",
+    "Keep only the steps that moved the numbers."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "One caution. Six questions are a smoke test.",
+    "A difference of one question can be noise, so read every miss.",
+    "And watch the seconds too. A slow step can cost more than a small gain is worth."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. If each piece works, does the whole bot work?",
+    "Only a run of the whole line can tell you.",
+    "Add one feature at a time, and measure after each.",
+    "And keep the log. It tells you why a number moved."
+   ]
+  }
+ ]
+}

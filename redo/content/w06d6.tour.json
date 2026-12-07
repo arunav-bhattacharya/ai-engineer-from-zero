@@ -1,0 +1,55 @@
+{
+ "lesson": "w06d6",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w06d6.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "Six pieces each passed their own test this week. Now one turn runs them all, in order."},
+    {"text": "The customer asks about the cutoff. Then the customer types: and on weekends?"},
+    {"text": "The app asks the LLM to rewrite the follow-up into a standalone question."},
+    {"text": "Search now gets a full question: Do payments made on weekends post the same day?"}
+   ],
+   "rule": ["tip", "Analogy", "Each station passed its own test. Now run the whole line."]
+  },
+  {
+   "beats": [
+    {"text": "The app passes the user to the filter. The filter keeps only the chunks that this user can read."},
+    {"text": "Hybrid search ranks the rest with BM25 and vectors, fused by RRF.", "say": "Hybrid search ranks the rest with B M twenty-five and vectors, fused by R R F."},
+    {"text": "Gate 1 checks the best cosine. If no chunk is similar enough, the bot refuses before the model call.", "say": "Gate one checks the best cosine. If no chunk is similar enough, the bot refuses before the model call."}
+   ],
+   "rule": ["warn", "The trap", "A bad rewrite upstream changes everything that search sees."]
+  },
+  {
+   "beats": [
+    {"text": "With RERANK=1, search pulls 20 chunks instead of 4.", "say": "With rerank turned on, search pulls twenty chunks instead of four."},
+    {"text": "The reranker reads the 20 again with the question, and it keeps the best 4.", "say": "The reranker reads the twenty again with the question, and it keeps the best four."},
+    {"text": "Without a reranker, all 20 reach the model and add noise. So the wide pool comes only with the reranker.", "say": "Without a reranker, all twenty reach the model and add noise. So the wide pool comes only with the reranker."}
+   ],
+   "rule": ["insight", "Key idea", "A wide pool helps only when something narrows it down."]
+  },
+  {
+   "beats": [
+    {"text": "The model gets each chunk with its id, and it cites the ids in its answer."},
+    {"text": "Gate 2 checks every id. An answer with no ids, or with ids that search never sent, becomes a refusal.", "say": "Gate two checks every id. An answer with no ids, or with ids that search never sent, becomes a refusal."},
+    {"text": "answer() still returns text and hits, as in Week 5. So smoke.py still works.", "say": "The answer function still returns text and hits, as in week five. So the smoke test still works."}
+   ],
+   "rule": ["insight", "Key idea", "Smoke tests and the evals of Week 7 call the same answer()."]
+  },
+  {
+   "beats": [
+    {"text": "compare.py scores v1 vector, v2 hybrid and v2 rerank on the same questions.", "say": "The compare script scores three versions of retrieval on the same questions: the old vector search, hybrid search, and hybrid search with rerank."},
+    {"text": "Three questions find their first right chunk at rank 1, at rank 2 and nowhere. Hit rate at 4 is about 0.67.", "say": "Three questions find their first right chunk at rank one, at rank two, and nowhere. Hit rate at four is about zero point six seven."},
+    {"text": "MRR is (1 + 0.5 + 0) / 3 = 0.5. MRR also tells you how high search put the answer.", "say": "M R R is one, plus one half, plus zero, divided by three. That is one half. M R R also tells you how high search put the answer."}
+   ],
+   "rule": ["next", "Rule", "Add one feature at a time, and measure after each. Keep only the steps that moved the numbers."]
+  },
+  {
+   "beats": [
+    {"text": "Every turn appends one line to rag/log.jsonl.", "say": "Every turn appends one line to the log file."},
+    {"text": "question and search show the rewrite. best_cos shows gate 1. cited and note show what the answer used.", "say": "The question and search fields show the rewrite. The best cosine shows gate one. The cited ids and the note show what the answer used."},
+    {"text": "seconds shows what each feature costs. Keep the file: Week 7 builds tests from it.", "say": "The seconds field shows what each feature costs. Keep the file. Week seven builds tests from it."}
+   ],
+   "rule": ["tip", "Habit", "Keep the log. Week 7 builds tests from it."]
+  }
+ ]
+}

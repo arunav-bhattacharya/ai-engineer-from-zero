@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Six pieces",
+   "text": "Here is a question. Six pieces of your bot each passed their own test. Does the whole bot work? ...\n\nPicture your desk at the end of this week. Search finds exact codes. The reranker sorts. The rewrite fixes follow-ups. Two gates refuse, and a filter hides the staff docs. Each piece passed its own small test. Nobody has run them together yet. And a customer never meets one piece. A customer meets the whole bot.\n\nSo keep that question in mind for this lesson. Does the whole bot work, and how do you know? We answer it at the end.\n\nHere is the plan. First, one turn through the new bot, step by step. Then two numbers that compare it with the bot from week five. And last, the log line that each turn writes."
+  },
+  {
+   "title": "One turn, in order",
+   "text": "Think of an assembly line. Each station passed its own test. Today we run the whole line from end to end, and we put a counter at the exit. Then we know if the product really got better.\n\nHere is the line. A customer asks about the cutoff time. Then the customer types: and on weekends? That follow-up means nothing to search alone. So the first station is the rewrite. The app asks the model to turn the follow-up into a full question: do payments made on weekends post the same day?\n\nThe second station is the filter. The app passes the user into the retriever, and the filter keeps only the chunks that this user can read. Then hybrid search ranks the rest, with B M twenty-five and vectors, fused by R R F.\n\nThe third station is gate one. It looks at the best cosine similarity. If no chunk is similar enough, the bot refuses before it calls the model."
+  },
+  {
+   "title": "A wide pool, and two checks",
+   "text": "The fourth station is optional. Turn on rerank, and search pulls twenty chunks instead of four. A second model reads the twenty again, each one with the question, and it keeps the best four.\n\nSo why twenty only with the reranker? ... Without a reranker, all twenty reach the model and add noise. A wide pool helps only when something narrows it down again.\n\nThe fifth station is the answer. The model gets each chunk with its id, and it cites the ids. Then gate two checks every id. An answer with no ids, or with ids that search never sent, becomes a refusal. The last station writes one line to the log, and it prints the answer with the chunks that it cites.\n\nOne detail matters a lot. The answer function still returns the text and the hits, the same shape as in week five. So the smoke test from week five still works, and the evals of week seven can call it too. Each hit now also says if the answer cited it."
+  },
+  {
+   "title": "Where each file lives",
+   "text": "Before you run it, check where each file lives. Run everything from the root of the repo, as a module. Then Python puts the folder that you start from on the import path, and every import resolves.\n\nNow look at what did not change. The ingest from week five stays. The chunk ids stay. The retrieve function stays. Hybrid search reads the same chunks and the same vectors, so you never embed the docs twice.\n\nAnd one copy matters. Before you save the new ask script, copy the old one under a new name, ask v one. Then the bot from week five still runs, and you can compare the two side by side.\n\nThe new bot runs. That does not yet mean that it is better. For that, we need the counter at the exit."
+  },
+  {
+   "title": "Two numbers",
+   "text": "A sense that the bot got better does not survive the first bad answer. So the compare script scores three versions of retrieval on the same questions. The old vector search from week five. Hybrid search. And hybrid search with the reranker.\n\nIt prints two numbers for each version. Hit rate at four is the share of questions with a right chunk somewhere in the top four. M R R, the mean reciprocal rank, averages one divided by the position of the first right chunk. So rank one counts one, and rank two counts one half.\n\nNow try it with three questions. The first finds its right chunk at rank one. The second finds it at rank two. The third finds nothing. Pause, and make a guess. What is the hit rate at four? ...\n\nTwo out of three, about zero point six seven. And M R R is one, plus one half, plus zero, divided by three. That is one half. Hit rate tells you if search found the answer at all. M R R also tells you how high search put it."
+  },
+  {
+   "title": "One change at a time",
+   "text": "Here is the usual mistake. You turn on every feature at once, and you never measure. Then the answers get worse. Was it the rewrite, the fusion, or the threshold? You cannot tell.\n\nSo add one feature at a time, and measure after each. Keep only the steps that moved the numbers. Here is an order that works. Start with a baseline: the bot from week five, on twenty to thirty labeled questions. Add hybrid search, and measure. Add the reranker, and measure. Add the rewrite, for long chats only. Then add citations and the refusal path.\n\nOne caution. Six questions are a smoke test, so a difference of one question can be noise. Read every miss too. If both versions score the same, your questions can miss the cases that hybrid search fixes. So add questions with exact codes.\n\nAnd watch the cost next to the quality. A reranker that adds a second to every question can cost more than a small gain is worth."
+  },
+  {
+   "title": "One line per turn",
+   "text": "The numbers tell you what changed. The log tells you why. Every turn appends one line to the log file, and each field answers one question that you ask when you debug.\n\nHere is one line from the log. The user asked: and on weekends? The search field says: do payments made on weekends post the same day? So the rewrite kept the topic, and it added the missing subject. The best cosine is zero point seven one, and the note says ok. The cited chunk is cutoff times dot m d, chunk one. So both gates passed.\n\nLast, the cost. The turn took two point four seconds. Most of that time goes to the two model calls: one rewrite and one answer. Turn on rerank, and compare this field to see what the reranker adds.\n\nKeep this file. Week seven builds tests from its real questions. And week ten grows it into tracing: a record of every step of each request, with timings."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task is to upgrade the bot and measure it. Copy the old bot first. Save the new ask script and the compare script. Fill the compare script with ten to fifteen questions. Then run both bots, chat with the new one, and read the log. Commit, with your numbers in the message.\n\nSo, back to our question. Six pieces each passed their own test. Does the whole bot work, and how do you know? You know when one turn runs them all in order, a number says that it helped, and a log line explains each turn.\n\nHere are the pictures to keep. The assembly line with a counter at the exit. A follow-up that becomes a full question. A wide pool, only with a reranker. Two numbers, before and after. And one log line per turn.\n\nThat is all for this lesson. Thank you. Next time, we review the whole week."
+  }
+ ]
+}

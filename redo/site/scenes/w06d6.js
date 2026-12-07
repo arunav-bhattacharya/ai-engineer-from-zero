@@ -1,0 +1,137 @@
+/* w06d6 · Build: improve your bot: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   Your app is the hub: Customer -(-V, 8 cells)-> App, App -(U, 8)-> LLM.
+   Retrieval is a diamond on the left: App -(-U, 7)-> Filter by user -(-V, 7)-> Hybrid search,
+   and Hybrid search -(U, 7)-> Reranker -(V, 7)-> App, a path used only when RERANK=1.
+   The log book sits under the app with no link: the app writes one line per turn. A table (step 5) and a
+   stopwatch (step 6) stand on free cells.
+   Each step is a run of beats (content/w06d6.tour.json): scene(step, beat) draws the moment a beat is spoken. */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  var O = {
+    app: G.app(84, 0), cust: G.person(196, -56), llm: G.model(196, 56),
+    gate: G.gate(-14, -49), vdb: G.vdb(-112, 0), rr: G.funnel(-14, 49),
+    log: G.ledger(84, 112), tbl: G.table(-266, -91, 3, 3), watch: G.stopwatch(308, 98)
+  };
+  // free cells for notes and bubbles (checked against every object's outline)
+  var CUST_SAY = { x: 316, y: -150 }, BOT_SAY = { x: 316, y: -88 }, TOP = { x: 40, y: -150 }, TOP2 = { x: 40, y: -118 },
+    LEFT = { x: -310, y: 0 }, LEFT2 = { x: -310, y: 34 }, LEFT3 = { x: -310, y: 68 }, RIGHT = { x: 300, y: 150 }, POOL = { x: -170, y: 112 };
+  var NAMES = { app: 'Your app', cust: 'Customer', llm: 'LLM', gate: 'Filter by user', vdb: 'Hybrid search', rr: 'Reranker',
+    log: 'rag/log.jsonl', tbl: 'compare.py', watch: 'seconds' };
+  var STEPS = [
+    { t: 'Rewrite the follow-up', short: 'Filter and gate 1', sec: 0 },
+    { t: 'Filter, search, then gate 1', short: 'Rerank', sec: 0 },
+    { t: 'Rerank, when you turn it on', short: 'Ids and gate 2', sec: 0 },
+    { t: 'Answer with ids, then check them', short: 'Measure', sec: 0 },
+    { t: 'Measure before and after', short: 'The log', sec: 2 },
+    { t: 'One log line per turn', short: '', sec: 3 }
+  ];
+  var NB = [4, 3, 3, 3, 3, 3];  // beats per step, as in the tour script
+  // links that carry traffic in each beat
+  var HOT = [[[], ['ca'], ['al'], ['ag']], [['ag'], ['gv'], []], [['vr'], ['ra'], []], [['al'], [], ['ca']],
+    [['gv'], [], []], [[], [], []]];
+  var HI = [[[], ['cust'], ['llm'], ['gate']], [['gate'], ['vdb'], ['app']], [['rr'], ['rr'], ['llm']], [['llm'], ['app'], ['cust']],
+    [['tbl'], ['tbl'], ['tbl']], [['log'], ['log'], ['watch']]];
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
+    var rr = s === 2, hasTbl = s === 4, hasWatch = s === 5;
+    var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
+    var L = {
+      ca: D.Connect(O.cust, O.app, { id: 'ca', heads: 'both', variant: v('ca') }),
+      al: D.Connect(O.app, O.llm, { id: 'al', heads: 'both', variant: v('al') }),
+      ag: D.Connect(O.app, O.gate, { id: 'ag', heads: 'both', variant: v('ag') }),
+      gv: D.Connect(O.gate, O.vdb, { id: 'gv', heads: 'both', variant: v('gv') }),
+      vr: D.Connect(O.vdb, O.rr, { id: 'vr', variant: rr ? v('vr') : 'off' }),
+      ra: D.Connect(O.rr, O.app, { id: 'ra', variant: rr ? v('ra') : 'off' })
+    };
+    // a highlighted Gate's ring is wider than its outline, so links into a gate are drawn right after it, over the ring
+    var links = Object.keys(L).map(function (k) { return k === 'ag' || k === 'gv' ? '' : L[k].svg; }).join('');
+    var rows = s < 5 ? 5 : b === 0 ? 6 : 6;
+    var ents =
+      D.VectorDB({ x: O.vdb.x, y: O.vdb.y, highlight: hi.vdb, hit: hi.vdb ? ['#9fd28f'] : null }) +
+      D.Gate({ x: O.gate.x, y: O.gate.y, state: 'open', highlight: hi.gate }) + L.ag.svg + L.gv.svg +
+      D.Funnel({ x: O.rr.x, y: O.rr.y, in: rr ? 7 : 5, out: rr && b >= 1 ? 2 : 0, highlight: hi.rr, dim: !rr }) +
+      D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
+      D.Ledger({ x: O.log.x, y: O.log.y, rows: rows, fresh: s === 5, highlight: hi.log, enter: s === 5 && b === 0 }) +
+      D.Model({ x: O.llm.x, y: O.llm.y, mat: 'blue', highlight: hi.llm, glow: hi.llm }) +
+      D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', face: 'left', highlight: hi.cust }) +
+      (hasTbl ? D.Table({ x: O.tbl.x, y: O.tbl.y, rows: 3, cols: 3, status: b >= 1 ? ['ok', 'ok', 'bad'] : null, highlight: hi.tbl, enter: b === 0 }) : '') +
+      (hasWatch ? D.Stopwatch({ x: O.watch.x, y: O.watch.y, value: .4, highlight: hi.watch, enter: b === 2 }) : '');
+    var over = Object.keys(NAMES).map(function (k) {
+      if ((k === 'tbl' && !hasTbl) || (k === 'watch' && !(hasWatch && b >= 2))) return '';
+      var o = O[k], tone = hi[k] ? 'mint' : 'plain';
+      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
+    }).join('');
+    var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 190, enter: now(k) }); };
+    var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
+    var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
+    if (s === 0) {
+      over += note(TOP, 'six pieces, each tested alone · one turn runs them all', 'sand', 0);
+      if (at(1)) over += say(CUST_SAY, 'and on weekends?', 'ask', 1);
+      if (at(2)) over += note(RIGHT, 'rewrite.py: a standalone question', 'violet', 2);
+      if (at(3)) over += note(TOP2, 'search: "Do payments made on weekends post the same day?"', 'mint', 3);
+      if (now(1)) go('ca', 'q', 'req');
+      if (now(2)) { go('al', 'p', 'msg', { duration: 900 }); go('al', 'r', 'back', { duration: 900, back: true, delay: 900 }); }
+      if (now(3)) go('ag', 'q', 'req');
+    }
+    if (s === 1) {
+      over += note(TOP, 'user: cust-1001 (customer)', 'sand', 0);
+      if (at(1)) over += note(LEFT, 'BM25 + vectors, fused by RRF', 'violet', 1);
+      if (at(2)) over += note(TOP2, 'gate 1: best_cos 0.71, above MIN_SCORE', 'mint', 2);
+      if (at(2)) over += note(RIGHT, 'nothing close: refuse, no model call', 'danger', 2);
+      if (now(0)) go('ag', 'q', 'req');
+      if (now(1)) { go('gv', 'q2', 'req', { duration: 900 }); go('gv', 'h', 'heavy', { duration: 900, back: true, delay: 900 }); }
+    }
+    if (s === 2) {
+      over += note(TOP, 'RERANK=1: a pool of 20', 'sand', 0);
+      if (at(1)) over += note(POOL, 'the best 4 of 20', 'mint', 1);
+      if (at(2)) over += note(RIGHT, 'no reranker: a pool of 4 only', 'violet', 2);
+      if (now(0)) go('vr', 'h', 'heavy');
+      if (now(1)) go('ra', 'h4', 'heavy');
+    }
+    if (s === 3) {
+      over += note(RIGHT, 'cited: cutoff-times.md#1', 'mint', 0);
+      if (at(1)) over += note(TOP, 'gate 2: every cited id came from search', 'mint', 1);
+      if (at(1)) over += note(TOP2, 'no ids, or unknown ids: a refusal', 'danger', 1);
+      if (at(2)) over += note(LEFT, 'answer() returns (text, hits), as in Week 5', 'sand', 2);
+      if (now(0)) { go('al', 'p', 'msg', { duration: 900 }); go('al', 'r', 'back', { duration: 900, back: true, delay: 900 }); }
+      if (now(2)) go('ca', 'a', 'back', { back: true });
+    }
+    if (s === 4) {
+      over += note(TOP, 'v1 vector · v2 hybrid · v2 rerank, on the same questions', 'sand', 0);
+      if (at(1)) over += note(LEFT, 'first right chunk: rank 1, rank 2, none', 'violet', 1);
+      if (at(1)) over += note(LEFT2, 'hit@4 = 2 of 3, about 0.67', 'mint', 1);
+      if (at(2)) over += note(LEFT3, 'MRR = (1 + 0.5 + 0) / 3 = 0.5', 'mint', 2);
+      if (now(0)) { go('gv', 'q', 'req', { duration: 900 }); go('gv', 'h', 'heavy', { duration: 900, back: true, delay: 900 }); }
+    }
+    if (s === 5) {
+      over += note(TOP, 'one JSON line per turn', 'sand', 0);
+      if (at(1)) over += note(LEFT, 'question and search: the rewrite', 'violet', 1);
+      if (at(1)) over += note(LEFT2, 'best_cos: the gate 1 threshold', 'violet', 1);
+      if (at(1)) over += note(LEFT3, 'cited and note: what the answer used', 'violet', 1);
+      if (at(2)) over += note(TOP2, 'seconds: the cost of each feature', 'mint', 2);
+    }
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims,
+      label: 'The upgraded bot, on an isometric floor. A customer asks your app. The app rewrites the question with the LLM, filters chunks by user, runs hybrid search and, with RERANK=1, a reranker. The LLM answers with chunk ids, and the app checks them. A log book under the app gets one line per turn.' };
+  }
+  // Readouts: questions a newcomer would ask, answered in plain words.
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var runs = s === 0 ? (b < 2 ? ['Nothing yet', 'warn'] : ['The rewrite', 'good']) : s === 1 ? (b < 2 ? ['Filter and search', 'good'] : ['Gate 1', 'good'])
+      : s === 2 ? ['The reranker', 'good'] : s === 3 ? (b < 1 ? ['The LLM', 'good'] : ['Gate 2', 'good']) : s === 4 ? ['compare.py', 'good'] : ['The log', 'good'];
+    var asks = s === 0 ? (b < 3 ? ['A follow-up', 'warn'] : ['A full question', 'good']) : s === 1 ? ['A full question', 'good']
+      : s === 2 ? (b < 1 ? ['20 chunks', 'warn'] : ['The best 4', 'good']) : s === 3 ? ['Cited chunk ids', 'good']
+      : s === 4 ? ['Same questions, two bots', 'good'] : ['One line per turn', 'good'];
+    var known = s < 4 ? ['Not measured yet', 'warn'] : s === 4 ? (b < 1 ? ['Not yet', 'warn'] : ['Hit rate and MRR', 'good'])
+      : ['Numbers and a log', 'good'];
+    return [['Which piece runs?', runs[0], runs[1]], ['What does it work on?', asks[0], asks[1]], ['Do we know it helped?', known[0], known[1]]];
+  }
+  window.LESSON_STAGE = {
+    id: 'w06d6', title: 'Build: improve your bot', level: 'Intermediate',
+    legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['prompt', '#efb041', 1], ['chunk list', '#e8834d', 1]],
+    viewBox: [-440, -190, 880, 365],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
+  };
+})();
