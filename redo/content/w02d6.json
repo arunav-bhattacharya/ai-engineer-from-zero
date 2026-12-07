@@ -1,0 +1,431 @@
+{
+ "id": "w02d6",
+ "title": "Picking a model",
+ "minutes": 40,
+ "goal": "By the end, you can shortlist models by hard limits, and read benchmarks and Arena rankings with their limits. You can also compare models on your own test set, and price the choice with dated list prices.",
+ "guess": {
+  "q": "A support bot sends 10,000 replies with 2,000 input and 300 output tokens each. At October 2026 list prices, how does Claude Opus 5.5 compare with Claude Haiku 5.5 for this job?",
+  "options": [
+   "About 2 times the cost",
+   "About the same cost, because the output is short",
+   "About 10 times the cost",
+   "About 40 times the cost"
+  ],
+  "answer": 3,
+  "why": "Haiku 5.5 lists at $0.10 input and $0.50 output per million tokens, and Opus 5.5 at $4 and $20. That is $3.50 against $140 for this job. So first test whether the cheap model is good enough."
+ },
+ "terms": [
+  {
+   "term": "Latency",
+   "plain": "How long the user waits: the time to the first token plus the time to write the rest."
+  },
+  {
+   "term": "Effort",
+   "plain": "A setting on newer hosted models for how hard the model thinks. More effort costs more and takes longer."
+  },
+  {
+   "term": "Test set",
+   "plain": "A fixed list of realistic inputs with expected answers. You use it to compare models on your own task."
+  },
+  {
+   "term": "Zero data retention",
+   "plain": "A vendor agreement that the vendor keeps no copy of your API data after the request. The vendor must approve it."
+  },
+  {
+   "term": "Routing",
+   "plain": "A setup that sends easy requests to a cheap model and hard ones to a stronger model."
+  },
+  {
+   "term": "Contamination",
+   "plain": "Benchmark questions leak into the training data of a model, so its score overstates its skill."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Two price tags for the same bot",
+   "body": "Picture a team that ships a support bot for a bill-pay app. On one model, the bot costs $3.50 a month. On another model, the same bot costs $140. The cheap one may be good enough, or it may fail your users. Which one do you ship?\n\nThis choice is easy to get wrong, because the model that everyone talks about this month feels like a safe pick. In w02d5, we saw how a model reads a prompt, and why long prompts cost more. In this lesson, we use that knowledge to pick a model. We apply hard limits first, then read public scores, then run our own test. At the end, the bot gets a model with a reason and a date.\n\nNo model wins on every axis. So a pick is a decision about what you can give up for this task. Write these five down every time:\n\n- Quality asks whether it gets your task right often enough, on your own examples.\n- Cost asks what a typical request costs, times your volume.\n- Latency, meaning how long the user waits, asks how long until the first token, and until the full reply.\n- Context asks whether your largest prompt plus reply fits, with room to spare.\n- Privacy asks whether this data may leave your machine or your network.\n\nIn 2026 there is one more dial. Many hosted models take an effort or reasoning level. It sets how much hidden thinking the model does before it answers. The same model behaves like a different product at each level. So your choice has two parts: which model, and which effort.\n\nA ticket classifier and a contract-review assistant land on very different answers. The classifier needs speed and a low price. The reviewer needs quality and a long window.\n\nSome of these five are pass or fail for your task. Next, we deal with those first.",
+   "try": {
+    "title": "Feel size and effort as wait time",
+    "minutes": 5,
+    "steps": [
+     "Run `ollama run qwen3.5:4b --verbose --think=false \"Why might a card payment show as pending? Two sentences.\"`, and note `eval count` and `eval rate`.",
+     "Run the same line with `--think=true`.",
+     "If you pulled `qwen3.5:9b`, run the first line with it as well. `ollama list` shows the size of each model."
+    ],
+    "expect": "With thinking on, the model writes its reasoning first. So `eval count` grows several times, and the wait grows with it, at a similar `eval rate`. The 9B model shows a lower `eval rate` than the 4B one on the same Mac. Bigger models and more thinking cost you time."
+   },
+   "refs": [
+    {
+     "title": "Comparison of AI Models across Intelligence, Performance, and Price (Artificial Analysis)",
+     "url": "https://artificialanalysis.ai/models",
+     "kind": "read"
+    },
+    {
+     "title": "Models overview (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Hard limits come first",
+   "body": "Some limits are pass or fail. Apply them first, because no amount of quality makes up for a broken one. This step also saves you from tests on models that you can never ship.\n\n- With card numbers or personal details, only approved setups qualify: a local model, or a vendor that your security team cleared.\n- [OpenAI does not train on API data](https://developers.openai.com/api/docs/guides/your-data) unless you opt in. It keeps abuse-monitoring logs for up to 30 days.\n- Both OpenAI and Anthropic offer zero data retention, but only after the vendor approves it.\n- Google can use [free-tier Gemini data](https://ai.google.dev/gemini-api/docs/pricing) to improve its products. It does not use paid-tier data.\n- If your largest prompt plus reply does not fit the window, the model is out.\n- If you need a feature such as tool calling, and the model handles it poorly, it is out too. In tool calling, the model asks your code to run a function.\n\n**Apply hard limits before you compare quality. A model that breaks one is out.**\n\nWhat is left is your shortlist. Two to four candidates is plenty. If you mask sensitive fields before the call, the shortlist can grow (Week 10).\n\nA shortlist of three still leaves a question: which one is best? Next, we see what public scores can tell us, and where they stop.",
+   "try": {
+    "title": "Check what a model can do",
+    "minutes": 2,
+    "steps": [
+     "Run `ollama show qwen3.5:4b`, and read the Capabilities list.",
+     "Run `ollama show nomic-embed-text`, and compare."
+    ],
+    "expect": "`qwen3.5:4b` lists `completion`, `vision`, `tools` and `thinking`. `nomic-embed-text` lists only `embedding`. So it fails the hard limit for any chat or tool task, however good it is at search."
+   },
+   "refs": [
+    {
+     "title": "Data controls in the OpenAI platform (OpenAI docs)",
+     "url": "https://developers.openai.com/api/docs/guides/your-data",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "What public scores can tell you",
+   "body": "A benchmark is a fixed public test with a score. Use benchmarks to build a shortlist, never to make the final pick.\n\nLeaderboards rank models on general tests. For example, the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/methodology/intelligence-benchmarking) (version 4.3.2) combines ten evals in four areas:\n\n- Agents, 30%: multi-step work tasks, such as GDPval-AA.\n- Coding, 20%: Terminal-Bench and SciCode.\n- General, 30%: knowledge and long documents, such as AA-LCR.\n- Scientific reasoning, 20%: Humanity's Last Exam and CritPt.\n\nThe index itself says that it is mostly English text. In late October 2026, Claude Opus 5.5 at max effort topped it with a score of 58. GPT-6.1 Sol at high effort scored 50, at only $0.32 per task.\n\nTwo problems age every benchmark:\n\n- Saturation: top models score near the ceiling, so the test can no longer separate them. The [authors of Humanity's Last Exam](https://arxiv.org/abs/2501.14249) note that top models score over 90% on MMLU (Massive Multitask Language Understanding). MMLU is a multiple-choice test across 57 subjects. The index now files MMLU-Pro, a harder MMLU, and AIME 2025, a US high-school math contest, under legacy evals.\n- Contamination: test questions leak into training data, so a score can reflect memory instead of skill. On [GSM1k](https://arxiv.org/abs/2405.00332), a set of fresh look-alike math questions, some models dropped by up to 8 points.\n\nInstruction following has its own tests. [IFEval](https://arxiv.org/abs/2311.07911), short for Instruction-Following Eval, uses about 500 prompts with 25 kinds of instruction that code can check, such as \"write more than 400 words\". Its newer cousin [IFBench](https://arxiv.org/abs/2507.02833) found that most models overfit to those common instructions. They do well on the kinds that they trained on, and worse on new ones. Checks that code can verify are also the best start for your own tests (Week 7).\n\nA fixed test ages. Next, we look at a ranking that changes every day, because people vote on it.",
+   "try": {
+    "title": "Run a tiny IFEval",
+    "minutes": 4,
+    "steps": [
+     "Save the snippet as `w02/ifeval_mini.py`, and run it.",
+     "Read each FAIL line next to its reply."
+    ],
+    "expect": "One `pass` or `FAIL` line per rule, then a count such as `3 of 4 passed`. Small models often wrap JSON in a code fence, and that fails here: code is strict where a person lets it pass. Because code does the check, the same replies always get the same score.",
+    "code": {
+     "lang": "python",
+     "title": "w02/ifeval_mini.py",
+     "src": "# w02/ifeval_mini.py\n# A tiny instruction-following test in the style of IFEval: every rule can be checked by code.\nimport json\n\nfrom openai import OpenAI\n\nMODEL = \"qwen3.5:4b\"\nTESTS = [\n    (\"Describe a credit card grace period in at most 12 words.\", lambda r: len(r.split()) <= 12),\n    (\"Write one sentence about autopay, all in lowercase letters.\", lambda r: r == r.lower()),\n    (\"Explain a minimum payment in one sentence that uses the words 'due date'.\", lambda r: \"due date\" in r.lower()),\n    ('Return only JSON with keys \"amount\" and \"due_date\" for: $412.50 due 2026-11-20.',\n     lambda r: set(json.loads(r)) == {\"amount\", \"due_date\"}),\n]\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\npassed = 0\nfor prompt, check in TESTS:\n    resp = client.chat.completions.create(\n        model=MODEL, messages=[{\"role\": \"user\", \"content\": prompt}], temperature=0, reasoning_effort=\"none\"\n    )\n    reply = (resp.choices[0].message.content or \"\").strip()\n    try:\n        ok = bool(check(reply))\n    except ValueError:   # the reply was not valid JSON\n        ok = False\n    passed += ok\n    print(f\"{'pass' if ok else 'FAIL'}  {prompt[:48]:48}  -> {reply[:60]!r}\")\nprint(f\"\\n{passed} of {len(TESTS)} passed\")\n",
+     "run": "uv run python w02/ifeval_mini.py"
+    }
+   },
+   "refs": [
+    {
+     "title": "Intelligence Benchmarking methodology (Artificial Analysis)",
+     "url": "https://artificialanalysis.ai/methodology/intelligence-benchmarking",
+     "kind": "read"
+    },
+    {
+     "title": "Instruction-Following Evaluation for LLMs (IFEval paper)",
+     "url": "https://arxiv.org/abs/2311.07911",
+     "kind": "read"
+    },
+    {
+     "title": "A Careful Examination of LLM Performance on Grade School Arithmetic (GSM1k)",
+     "url": "https://arxiv.org/abs/2405.00332",
+     "kind": "read"
+    }
+   ]
+  },
+  {
+   "h": "Arena votes, then your own test",
+   "body": "Arena rankings work another way. On [Arena](https://arena.ai/leaderboard/text), called LMArena until January 2026, people send a prompt, see two anonymous answers and vote for the better one. Its text board holds over 5 million votes.\n\nThe scores are Bradley-Terry ratings, a cousin of the Elo ratings in chess. From many head-to-head results, the method estimates the strength of each model. A bigger gap between two scores predicts that one wins more often. On the Elo-style scale of Arena, a 100-point gap means that the higher model wins about 64% of votes. A 4-point gap is close to a coin flip. Know the limits:\n\n- Votes reward style. Longer, well-formatted answers tend to win, so Arena offers a [style-controlled view](https://lmsys.org/blog/2024-08-28-style-control).\n- Top scores sit close. In a check in October 2026, the top three read 1504, 1500 and 1500, each give or take 7 to 9 points.\n- Vendors can test private versions and publish the best. [One study](https://arxiv.org/abs/2504.20879) counted 27 private Meta variants before Llama 4.\n\nThat tells you who is strong in general. It does not tell you who handles your ticket format. Only a test set that you write yourself does that:\n\n1. Write 20 to 30 realistic examples with the answer that you expect. Use fake data.\n2. Run every shortlisted model on the same examples with the same prompt.\n3. Mark each output right, wrong or unclear, and count the right ones.\n4. Read the wrong ones. They teach you more than the score.\n\nYou often see a pattern. Small models do fine on classification and extraction. Larger models pull ahead on multi-step reasoning and tool use. Week 7 turns this habit into a proper eval suite.\n\nNow we know which models pass. Next, we put a price and a wait time on each one.",
+   "try": {
+    "title": "Be your own Arena",
+    "minutes": 5,
+    "steps": [
+     "Save the snippet as `w02/blind_vote.py`, and run it.",
+     "Read both answers to each question, and type `A` or `B`."
+    ],
+    "expect": "Three pairs of answers in random order, then a line such as `You picked the long, formatted answer 2 of 3 times.` If you often picked the long one, you felt the style bias. The style-controlled view of Arena corrects for it.",
+    "code": {
+     "lang": "python",
+     "title": "w02/blind_vote.py",
+     "src": "# w02/blind_vote.py\n# Be your own Arena: the same model answers in two styles, shown in random order. You vote.\nimport random\n\nfrom openai import OpenAI\n\nMODEL = \"qwen3.5:4b\"\nSTYLES = {\"short\": \"Answer in one plain sentence.\", \"long\": \"Answer in detail, with a heading and bullet points.\"}\nQUESTIONS = [\"What is a credit card grace period?\", \"Why might a card payment show as pending?\", \"What does autopay do?\"]\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\n\ndef ask(rule, question):\n    msgs = [{\"role\": \"system\", \"content\": rule}, {\"role\": \"user\", \"content\": question}]\n    resp = client.chat.completions.create(model=MODEL, messages=msgs, reasoning_effort=\"none\")\n    return resp.choices[0].message.content\n\n\npicks = []\nfor q in QUESTIONS:\n    answers = {style: ask(rule, q) for style, rule in STYLES.items()}\n    order = random.sample(list(STYLES), 2)   # hide which style is which\n    print(f\"\\n### {q}\\n--- A ---\\n{answers[order[0]]}\\n--- B ---\\n{answers[order[1]]}\")\n    vote = input(\"Which answer is better, A or B? \").strip().upper()\n    picks.append(order[0] if vote == \"A\" else order[1])\nprint(f\"\\nYou picked the long, formatted answer {picks.count('long')} of {len(picks)} times.\")\n",
+     "run": "uv run python w02/blind_vote.py"
+    }
+   },
+   "refs": [
+    {
+     "title": "Arena text leaderboard",
+     "url": "https://arena.ai/leaderboard/text",
+     "kind": "read"
+    },
+    {
+     "title": "Your AI Product Needs Evals (Hamel Husain)",
+     "url": "https://hamel.dev/blog/posts/evals/",
+     "kind": "read"
+    },
+    {
+     "title": "The Leaderboard Illusion (Singh et al.)",
+     "url": "https://arxiv.org/abs/2504.20879",
+     "kind": "read"
+    }
+   ]
+  },
+  {
+   "h": "Price and wait time",
+   "body": "Cost is tokens times price, as in w02d1. Here are list prices per million tokens, input then output, as of October 2026:\n\n- Claude Haiku 5.5 is $0.10 and $0.50, for prompts up to 100,000 tokens.\n- Claude Sonnet 5.5 is $2 and $10. Claude Opus 5.5 is $4 and $20.\n- OpenAI GPT-6 Luna is $0.10 and $0.50. GPT-6.1 Sol is $2 and $10.\n- Google Gemini 4 Argon is $2 and $10 until the end of November 2026, then $4 and $20.\n\nOutput costs about 5 times input almost everywhere. Prices change, as the [dated increase from Google](https://ai.google.dev/gemini-api/docs/pricing) shows. So write the date next to any price that you quote. Two traps hide behind a list price:\n\n- Tokenizers differ, so the same text is a different number of tokens on each vendor.\n- Vendors bill thinking tokens, the hidden reasoning that a model writes before its answer, as output. So a model that thinks a lot costs more than its price suggests.\n\nEffort is the second dial. [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) measured Claude Opus 5.5 at several levels:\n\n- At medium effort, it scored 51 at $1.34 per task, with first output after about 10 seconds.\n- At max effort, it scored 58 at $5.98 per task, with first output after about 589 seconds.\n\nSo at max, the same model cost about 4.5 times more and started far slower. Treat those times as relative, since they can include thinking.\n\nLatency is how long the user waits: the time to the first token plus the time to write the rest. Background jobs can wait, so cost usually wins there. In a chat, users notice a slow first second. Measure latency many times, and look at the slow runs. Track it the way that you track p95 for any service: the time that 95 of 100 requests beat.\n\nWe now have quality, price and wait time for each candidate. Next, we turn them into one decision.",
+   "try": {
+    "title": "Measure p50 and p95",
+    "minutes": 4,
+    "steps": [
+     "Save the snippet as `w02/latency_p95.py`, and run it.",
+     "Run it again right away, and compare the `slowest` value."
+    ],
+    "expect": "Two lines with p50 and p95, one for the first token and one for the full reply. On the first run, the slowest call stands out, because the model had to load. The second run is steadier. If the model thinks by default, the first token comes later, since the hidden thinking comes first.",
+    "code": {
+     "lang": "python",
+     "title": "w02/latency_p95.py",
+     "src": "# w02/latency_p95.py\n# Time to first token and full reply time over several runs, as p50 and p95, like any service.\nimport statistics\nimport time\n\nfrom openai import OpenAI\n\nMODEL = \"qwen3.5:4b\"\nRUNS = 10\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\nfirst, full = [], []\nfor _ in range(RUNS):\n    start, ttft = time.perf_counter(), None\n    stream = client.chat.completions.create(\n        model=MODEL, stream=True, reasoning_effort=\"none\",\n        messages=[{\"role\": \"user\", \"content\": \"In one sentence, what is autopay?\"}],\n    )\n    for chunk in stream:\n        if ttft is None and chunk.choices and chunk.choices[0].delta.content:\n            ttft = time.perf_counter() - start   # includes any hidden thinking before the answer\n    first.append(ttft or 0.0)\n    full.append(time.perf_counter() - start)\n\n\nfor name, values in ((\"first token\", first), (\"full reply\", full)):\n    q = statistics.quantiles(values, n=100, method=\"inclusive\")   # q[49] is p50, q[94] is p95\n    print(f\"{name:11}: p50 {q[49]:.2f}s  p95 {q[94]:.2f}s  slowest {max(values):.2f}s\")\n",
+     "run": "uv run python w02/latency_p95.py"
+    }
+   },
+   "refs": [
+    {
+     "title": "Pricing (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "kind": "docs"
+    },
+    {
+     "title": "Latency optimization (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/guides/latency-optimization",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A simple way to decide",
+   "body": "Use one repeatable process instead of a pick by habit. Treat the result as a decision with an expiry date, because new models ship and old ones retire.\n\n1. Apply the hard limits to get a shortlist.\n2. Run the strongest shortlisted model on your test set, to prove that a model can do the task at all.\n3. Run the cheaper candidates, and lower effort levels, on the same set.\n4. Keep the cheapest setup that passes your quality bar and meets your latency target.\n5. Keep the model ID and effort in config, and rerun the test before any switch.\n6. If easy and hard requests differ a lot, route them to different models (Week 10).\n\n**Keep the cheapest setup that passes your own test. Then write the date next to its price.**\n\nCost alone is a trap too. A large payments company put a [support assistant](https://www.maginative.com/article/klarna-dials-back-its-ai-customer-service-strategy-now-its-hiring-humans-again/) on much of its chat volume in 2024. In May 2025, its CEO said that the push went too far: cost weighed too much, and quality dropped. The company began to hire human agents again. When the [chatbot of Air Canada](https://manatt.com/insights/newsletters/advertising-law/ai-gone-wild-airline-has-to-honor-a-refund-policy) invented a refund rule, a tribunal held the airline liable. Quality failures cost money.\n\nFor this course:\n\n- Practice defaults to the free local `qwen3.5:4b`.\n- Use `claude-haiku-5-5` or `gpt-6-luna` as cheap hosted options.\n- Use `claude-sonnet-5-5` or `gpt-6.1-sol` when a task needs more.\n\nNames change, so check the [Claude models page](https://platform.claude.com/docs/en/about-claude/models/overview) and the [OpenAI models page](https://developers.openai.com/api/docs/models) before you trust any of them.\n\nWe started with one bot and two price tags, $3.50 and $140. Now the choice has a process: limits, public scores, your own test, then price. Open the config of one AI feature in your own code, and check whether its model ID comes with a test and a date. Next, in w02d8, we see how training makes a model: the data, the scale and the post-training.",
+   "try": {
+    "title": "Run the comparison once",
+    "minutes": 4,
+    "steps": [
+     "Save `compare_models.py` from the Code section, and run `uv run python w02/compare_models.py`.",
+     "Check each reply by eye: one word, valid JSON, one sentence."
+    ],
+    "expect": "One block per model. Each line shows seconds, input and output tokens, cost (`$0.000000` for the local model) and the stop reason, then the reply. Claude and OpenAI blocks appear only after you load your keys. These lines are the raw material for your decision."
+   },
+   "refs": [
+    {
+     "title": "A payments company dials back its AI customer service (Maginative)",
+     "url": "https://www.maginative.com/article/klarna-dials-back-its-ai-customer-service-strategy-now-its-hiring-humans-again/",
+     "kind": "read"
+    },
+    {
+     "title": "AI Gone Wild: Airline Has to Honor a Refund Policy Its Chatbot Fabricated (Manatt)",
+     "url": "https://manatt.com/insights/newsletters/advertising-law/ai-gone-wild-airline-has-to-honor-a-refund-policy",
+     "kind": "read"
+    }
+   ]
+  }
+ ],
+ "analogy": "A model pick works like a hire for a role:\n\n1. You screen out anyone who fails a hard requirement, such as a security clearance.\n2. You give the rest the same short work sample from the real job.\n3. You hire the least expensive person who does it well.\n\nThe analogy breaks at one point. You can swap a model in an afternoon. So run the hire again whenever a new model ships.",
+ "diagram": "<svg viewBox=\"0 0 520 328\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Model picking funnel: hard limits, shortlist, test on your data, compare cost, speed and effort, keep the cheapest that passes\"><rect class=\"bxo\" x=\"150\" y=\"16\" width=\"220\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"41\" font-size=\"13\" text-anchor=\"middle\">Hard limits</text><text class=\"ts\" x=\"382\" y=\"40\" font-size=\"11\">privacy, context</text><line class=\"ln\" x1=\"260\" y1=\"58\" x2=\"260\" y2=\"76\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"150\" y=\"80\" width=\"220\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"105\" font-size=\"13\" text-anchor=\"middle\">Shortlist 2 to 4</text><line class=\"ln\" x1=\"260\" y1=\"122\" x2=\"260\" y2=\"140\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"150\" y=\"144\" width=\"220\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"169\" font-size=\"13\" text-anchor=\"middle\">Test on your data</text><text class=\"ts\" x=\"382\" y=\"168\" font-size=\"11\">quality</text><line class=\"ln\" x1=\"260\" y1=\"186\" x2=\"260\" y2=\"204\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"150\" y=\"208\" width=\"220\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"233\" font-size=\"13\" text-anchor=\"middle\">Cost, speed, effort</text><text class=\"ts\" x=\"382\" y=\"232\" font-size=\"11\">dated prices</text><line class=\"ln\" x1=\"260\" y1=\"250\" x2=\"260\" y2=\"268\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"150\" y=\"272\" width=\"220\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"297\" font-size=\"13\" text-anchor=\"middle\">Cheapest that passes</text><text class=\"ts\" x=\"382\" y=\"296\" font-size=\"11\">write it down</text></svg>",
+ "diagram_caption": "Filter by hard limits, test the shortlist on your own task, then keep the cheapest setup that passes.",
+ "worked": {
+  "title": "Price a support bot on three Claude models",
+  "steps": [
+   {
+    "say": "The job: a fake bill-pay support bot sends 10,000 replies a month. Each reply uses about 2,000 input tokens and 300 output tokens. Total those first, because prices are per million tokens.",
+    "code": "input:  10,000 x 2,000 = 20,000,000 tokens (20M)\noutput: 10,000 x   300 =  3,000,000 tokens (3M)",
+    "lang": "text"
+   },
+   {
+    "say": "Multiply by the list price of each model per million tokens, as of October 2026. Input and output have separate prices. So do them one at a time, and add.",
+    "code": "Haiku 5.5   20 x $0.10 + 3 x $0.50 =   $3.50\nSonnet 5.5  20 x $2    + 3 x $10   =  $70.00\nOpus 5.5    20 x $4    + 3 x $20   = $140.00",
+    "lang": "text"
+   },
+   {
+    "say": "Look at the split. Output is only 13% of the tokens, yet about 43% of the bill, on every model. Output costs 5 times input, so long replies cost more than long prompts.",
+    "code": "output share of tokens: 3M / 23M = 13%\noutput share of cost:   $1.50 / $3.50 = 43%  (same ratio for all three)",
+    "lang": "text"
+   },
+   {
+    "say": "Add what the list price hides. If a model thinks before it answers, the vendor bills those thinking tokens as output too. Say that Sonnet thinks 500 tokens per reply at its effort level. That adds 5 million output tokens.",
+    "code": "10,000 x 500 = 5M thinking tokens x $10/M = +$50\nSonnet total: $70 -> $120",
+    "lang": "text"
+   },
+   {
+    "say": "Now decide with quality first, then price. If Haiku passes your 30-example test, it saves about $66 a month against Sonnet and $136 against Opus at this volume. If it fails, Sonnet is the next step up. The price gap matters only after a model passes."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w02/compare_models.py",
+   "src": "# w02/compare_models.py\n# Run the same prompts on several models. Print latency, tokens, cost and replies.\n# Claude and OpenAI run only if their API keys are set. Use fake data only.\nimport os\nimport time\n\nfrom openai import OpenAI\n\nPROMPTS = [\n    \"Classify this ticket as BILLING, LOGIN or OTHER. Reply with one word: 'I was charged twice for my card bill.'\",\n    \"Extract the amount and due date as JSON: 'Your statement balance of $412.50 is due on 2026-11-20.'\",\n    \"In one sentence, explain why a card payment might show as pending.\",\n]\n# List prices in dollars per 1M tokens (input, output), as of October 2026. Check the pricing pages.\nPRICES = {\"qwen3.5:4b\": (0.0, 0.0), \"claude-haiku-5-5\": (0.10, 0.50), \"gpt-6-luna\": (0.10, 0.50)}\nCANDIDATES = [(\"ollama\", \"qwen3.5:4b\")]\nif os.getenv(\"ANTHROPIC_API_KEY\"):\n    CANDIDATES.append((\"claude\", \"claude-haiku-5-5\"))\nif os.getenv(\"OPENAI_API_KEY\"):\n    CANDIDATES.append((\"openai\", \"gpt-6-luna\"))\n\n\ndef ask(provider, model, prompt):\n    \"\"\"Returns (reply, input_tokens, output_tokens, stop_reason).\"\"\"\n    if provider == \"claude\":\n        import anthropic\n        resp = anthropic.Anthropic().messages.create(\n            model=model, max_tokens=1024, messages=[{\"role\": \"user\", \"content\": prompt}]\n        )\n        text = \"\".join(b.text for b in resp.content if b.type == \"text\")\n        return text, resp.usage.input_tokens, resp.usage.output_tokens, resp.stop_reason\n    if provider == \"ollama\":\n        client = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n        extra = {\"reasoning_effort\": \"none\"}\n    else:\n        client, extra = OpenAI(), {}\n    resp = client.chat.completions.create(model=model, messages=[{\"role\": \"user\", \"content\": prompt}], **extra)\n    choice = resp.choices[0]\n    return choice.message.content or \"\", resp.usage.prompt_tokens, resp.usage.completion_tokens, choice.finish_reason\n\n\nfor provider, model in CANDIDATES:\n    price_in, price_out = PRICES[model]\n    print(f\"\\n##### {provider} / {model}\")\n    for prompt in PROMPTS:\n        start = time.perf_counter()\n        reply, tokens_in, tokens_out, stop = ask(provider, model, prompt)\n        secs = time.perf_counter() - start\n        cost = (tokens_in * price_in + tokens_out * price_out) / 1_000_000\n        print(f\"[{secs:5.2f}s | in {tokens_in} | out {tokens_out} | ${cost:.6f} | {stop}] {reply.strip()[:100]}\")\n",
+   "run": "uv run python w02/compare_models.py"
+  },
+  {
+   "lang": "python",
+   "title": "w02/pick_model.py",
+   "src": "# w02/pick_model.py\n# A weighted scorecard. The scores below are made-up samples:\n# replace them with 1 to 5 scores from your own test results.\nWEIGHTS = {\"quality\": 0.4, \"cost\": 0.2, \"latency\": 0.2, \"context\": 0.1, \"privacy\": 0.1}\nMUST_RUN_LOCALLY = True    # hard limit: data may not leave this machine\n\nCANDIDATES = {\n    \"qwen3.5:4b\":       {\"local\": True,  \"quality\": 3, \"cost\": 5, \"latency\": 3, \"context\": 3, \"privacy\": 5},\n    \"qwen3.5:9b\":       {\"local\": True,  \"quality\": 4, \"cost\": 5, \"latency\": 2, \"context\": 3, \"privacy\": 5},\n    \"claude-haiku-5-5\": {\"local\": False, \"quality\": 4, \"cost\": 4, \"latency\": 5, \"context\": 5, \"privacy\": 3},\n    \"gpt-6-luna\":       {\"local\": False, \"quality\": 4, \"cost\": 4, \"latency\": 4, \"context\": 5, \"privacy\": 3},\n}\n\n\ndef total(scores):\n    return sum(WEIGHTS[k] * scores[k] for k in WEIGHTS)\n\n\n# Hard limits first: drop anything that breaks a rule, whatever its score.\nallowed = {name: s for name, s in CANDIDATES.items() if s[\"local\"] or not MUST_RUN_LOCALLY}\nranked = sorted(allowed.items(), key=lambda item: total(item[1]), reverse=True)\n\nprint(f\"hard limit 'must run locally' = {MUST_RUN_LOCALLY}\")\nfor name, scores in ranked:\n    print(f\"{total(scores):.2f}  {name}\")\ndropped = sorted(set(CANDIDATES) - set(allowed))\nif dropped:\n    print(\"dropped by hard limit:\", \", \".join(dropped))\n",
+   "run": "uv run python w02/pick_model.py"
+  }
+ ],
+ "kotlin": "Quarkus LangChain4j makes a model switch a config change. Add the extension for each provider that you need (Ollama, Anthropic, OpenAI). Define named models in `application.properties`, and point each AI service at one with `@RegisterAiService(modelName = \"...\")`. Then you can run the same service against two models in a test and compare the results. As of late October 2026, LangChain4j 1.23.0 is current. Avoid 1.19.1: its maintainers say that it went out by mistake. Check the current Quarkus LangChain4j docs for the property names.",
+ "mistake": "The usual mistake: you pick the model that everyone talks about, and you use it for every task without a test. Then you either overpay for easy work, or you ship a model that fails on your edge cases. Build a 20-example test set first. Then let the scores and the dated prices choose.",
+ "tie_in": "For a bill-payment service, privacy usually decides first. Card numbers and customer details fall under strict rules. So you mask them before any hosted call, or you stay on an approved setup.",
+ "task": {
+  "title": "Pick a model for a ticket classifier",
+  "steps": [
+   "Save both scripts in `w02/`. If you stored API keys in the setup lesson, direnv already exports them in the repo folder: `echo ${#ANTHROPIC_API_KEY}` prints a number above 0. Three short prompts per hosted model cost well under one cent. Without keys, compare two local models.",
+   "Look up your two candidates on the Artificial Analysis index and the Arena text board. Note whether their gap is bigger than the margin that the board shows.",
+   "For a second local model, run `ollama pull qwen3.5:9b` (6.6 to 7.6 GB, and it runs well on a 32 GB Mac) or `ollama pull gemma4:e4b`. Add it to `CANDIDATES` and `PRICES`.",
+   "Run `uv run python w02/compare_models.py`. Write down the latency, the token counts, the cost and whether each reply is right.",
+   "Add five more classifier prompts with tricky cases, such as a ticket that mentions both a charge and a login problem.",
+   "Run again, and count the correct answers per model.",
+   "Turn your results into 1 to 5 scores in `w02/pick_model.py`. Run `uv run python w02/pick_model.py` with `MUST_RUN_LOCALLY` set to True, then False.",
+   "Write three lines: which model you picked, why, and what can change your mind.",
+   "Commit your work: `git add -A && git commit -m \"w02d6\"`."
+  ],
+  "hints": [
+   "Compare the cost per correct answer, along with the cost per call.",
+   "If two models tie on quality, look at the slowest of your runs before you decide."
+  ],
+  "done_when": "You are done when you have a written model choice, backed by your own test results and a dated price."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 to 4 sentences, how you pick a model for a new feature. Mention hard limits, your own test set and effort.",
+  "answer": "First, I drop any model that breaks a hard limit, such as data that must stay in our network, or a prompt that does not fit the window. Then I run the shortlist on 20 to 30 fake but realistic examples, strongest model first, to prove that the task is possible. I keep the cheapest model and effort level that passes our quality bar and latency target, and I price it with dated list prices and real token counts. The model ID stays in config, and I rerun the test before any switch, because names, prices and tokenizers change."
+ },
+ "recap": [
+  "Weigh quality, cost, latency, context and privacy, plus effort on hosted models.",
+  "Apply hard limits first, such as data rules and context fit.",
+  "Benchmarks and Arena votes build a shortlist. Saturation, leaks and style bias limit them.",
+  "Judge quality on 20 to 30 examples from your own task, with fake data.",
+  "Haiku 5.5 and GPT-6 Luna list at $0.10 in and $0.50 out per million tokens (October 2026). Higher effort raises cost and wait.",
+  "Keep the cheapest setup that passes, and check again when models or prices change."
+ ],
+ "check": [
+  {
+   "q": "Your task summarizes internal notes with customer names, and policy says that the data may not leave your network. What do you check first?",
+   "options": [
+    "Which model tops the public leaderboard",
+    "Which model is cheapest per token",
+    "Whether each candidate can run on approved infrastructure inside your network",
+    "Which model has the largest context window"
+   ],
+   "answer": 2,
+   "why": "Privacy is a hard limit here. So any model that breaks it is out before quality or cost matter."
+  },
+  {
+   "q": "A new model takes first place on Arena, 4 points above your current model. Both scores show a margin of about 8, and the new model writes much longer answers. What do you do?",
+   "options": [
+    "Treat the lead as possible noise or style, check the style-controlled view, and run your own test set",
+    "Switch at once, because first place means it is better at everything",
+    "Ignore Arena, because its votes are random",
+    "Pick it for its longer answers, because length shows deeper reasoning"
+   ],
+   "answer": 0,
+   "why": "A gap inside the margin can be noise, voters favor longer formatted answers, and only your own cases show who handles your task."
+  },
+  {
+   "q": "Opus 5.5 at max effort beats medium effort on a leaderboard, but costs about 4.5 times more per task and starts far slower. When is max effort the right choice?",
+   "options": [
+    "Always, because a higher score means fewer errors",
+    "Never, because effort only changes the price",
+    "For live chat, where users expect fast answers",
+    "When your own test shows that lower effort fails a hard task, and the wait is acceptable"
+   ],
+   "answer": 3,
+   "why": "Effort is a trade like model size. Pay for more only where your own test shows a need, and where users can wait."
+  }
+ ],
+ "deeper": {
+  "minutes": 13,
+  "body": "\"How do you pick a model for this feature?\" comes up in almost every AI engineering interview. A strong answer starts from the task and a test set, and then names the trade-offs. Here is a shape that you can reuse:\n\n1. Start with hard limits, such as data rules and context size.\n2. Build 20 to 50 test cases from real failure types, with fake data.\n3. Try the cheapest tier first, such as Haiku, Luna or a Flash-Lite model. Step up only when it fails.\n4. Treat effort as a second dial, and compare the cost per correct answer instead of the cost per call.\n5. Allow for tokenizer differences when you compare vendors.\n6. Check data controls such as zero data retention and data residency.\n7. Consider routing: easy requests to a small model, hard ones to a strong one.\n\nThree follow-up questions come up often.\n\n\"API or self-host?\" A hosted API gives you the strongest models with no hardware. But your data leaves your network, and you live with rate limits. An open-weight model that you host yourself keeps data inside and gives you full control of sampling. The cost is GPUs and operations work. Open-weight models are close behind. On [Artificial Analysis](https://artificialanalysis.ai/models) in October 2026, the top open-weight models scored around 45 to 46, against 58 for the top closed model. Week 11 covers how to serve your own.\n\n\"What about data residency?\" The details are specific to each vendor and they change, so read the current data-controls page. The [data controls guide](https://developers.openai.com/api/docs/guides/your-data) of OpenAI, for example, lists US storage and processing. EU and UAE processing need extra arrangements, and India is storage only. On Claude, `inference_geo: \"us\"` keeps processing in the US for 1.1 times the price.\n\n\"How do you cut cost and keep quality?\" A few levers, all from the pricing pages:\n\n- Batch processing costs 50% less on Claude, for work that can wait.\n- Cached prompt reads cost a small fraction of normal input (Week 3).\n- Shorter outputs cut the expensive side of the bill.\n- A smaller model for easy requests, with a cheap classifier to route them, often saves the most.\n\nOne last point sounds senior in an interview. Model choice is never final. Keep these in config or in the repo:\n\n- The model ID and the effort level.\n- The prompt version.\n- Your test set.\n\nThen a new model release becomes a one-afternoon experiment instead of a rewrite. When someone quotes a benchmark win, ask four questions:\n\n1. Is the benchmark close to saturated, so a two-point gain means little?\n2. Can its questions be in the training data?\n3. Who ran it: the vendor, or an independent lab with a published method?\n4. Does it test your kind of task, language and length?\n\nArtificial Analysis publishes its [methodology](https://artificialanalysis.ai/methodology/intelligence-benchmarking). Read it before you quote its scores."
+ },
+ "sources": [
+  {
+   "title": "Pricing (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+  },
+  {
+   "title": "Models (OpenAI docs)",
+   "url": "https://developers.openai.com/api/docs/models"
+  },
+  {
+   "title": "LLM leaderboard (Artificial Analysis)",
+   "url": "https://artificialanalysis.ai/leaderboards/models"
+  },
+  {
+   "title": "Data controls in the OpenAI platform (OpenAI docs)",
+   "url": "https://developers.openai.com/api/docs/guides/your-data"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d1",
+   "idea": "Tokens are the meter: price is per million tokens, with separate prices for input and output. So cost is tokens times price."
+  },
+  {
+   "id": "w02d3",
+   "idea": "The context window is the most tokens that a model can handle in one call, with your input and its reply together."
+  },
+  {
+   "id": "w01d6",
+   "idea": "An eval is a repeatable test. It runs many realistic inputs through your AI feature and scores the outputs."
+  }
+ ],
+ "iso": {
+  "intro": "A support bot for a bill-pay app needs a model. Step through how six candidates become one pick: hard limits first, then public scores, then your own test, then the price.",
+  "learn": [
+   "The five things to weigh, plus effort",
+   "Why hard limits come first",
+   "What benchmarks and Arena can and cannot tell you",
+   "Why your own test set decides",
+   "How to price the pick with dated prices"
+  ],
+  "steps": [
+   {
+    "t": "Five things to weigh",
+    "sec": 0,
+    "b": "Quality, cost, latency, context and privacy, plus effort on hosted models.",
+    "c": [
+     "insight",
+     "Key idea",
+     "No model wins on every axis. Decide what you can give up for this task."
+    ]
+   },
+   {
+    "t": "Hard limits first",
+    "sec": 1,
+    "b": "Data rules, context fit and needed features are pass or fail. What is left is the shortlist.",
+    "c": [
+     "next",
+     "Rule",
+     "Apply hard limits before you compare quality. A model that breaks one is out."
+    ]
+   },
+   {
+    "t": "Public scores, with their limits",
+    "sec": 2,
+    "b": "Benchmarks and Arena votes show who is strong in general. Saturation, leaks and style bias blur them.",
+    "c": [
+     "warn",
+     "Watch out",
+     "A 4-point Arena gap is close to a coin flip."
+    ]
+   },
+   {
+    "t": "Your own test decides",
+    "sec": 3,
+    "b": "Run 20 to 30 fake but realistic examples through every shortlisted model, and read the wrong ones.",
+    "c": [
+     "tip",
+     "Tip",
+     "The wrong answers teach you more than the score."
+    ]
+   },
+   {
+    "t": "Price it, then pick",
+    "sec": 4,
+    "b": "For this job, Haiku 5.5 costs $3.50 and Opus 5.5 costs $140. Keep the cheapest setup that passes.",
+    "c": [
+     "next",
+     "Rule",
+     "Keep the cheapest setup that passes your own test. Then write the date next to its price."
+    ]
+   }
+  ]
+ }
+}
