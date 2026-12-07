@@ -120,7 +120,7 @@ group_open("review", "Review", plural(len(X["recap"]), "recap point") + " · " +
 E = X["explainBack"]
 card("explain", "Explain it back", f'<section class="extra ido-card explain" id="explain"><div class="ido-eyebrow">Explain it back</div><p class="prose">{C.inline(E["prompt"])}</p><textarea aria-label="Your explanation"></textarea>'
      f'<details><summary>Compare with a model answer</summary><p class="prose">{C.inline(E["answer"])}</p></details></section>')
-checks = "".join('<div class="ido-check is-done"><span class="ido-check__box"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>' + r + "</div>" for r in X["recap"])
+checks = "".join('<div class="ido-check is-done"><span class="ido-check__box"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span>' + r + "</span></div>" for r in X["recap"])  # one text item, so code inside can wrap
 card("recap", "Recap", f'<section class="extra ido-card" id="recap"><div class="ido-eyebrow">Recap</div><div style="display:grid;gap:9px;margin-top:8px">{checks}</div></section>')
 card("check", "Check yourself", f'<details class="extra ido-card fold" id="check"><summary><span class="ido-eyebrow">Check yourself</span><small>{len(X["check"])} questions</small></summary>' + "".join(quiz(q) for q in X["check"]) + "</details>")
 group_close()

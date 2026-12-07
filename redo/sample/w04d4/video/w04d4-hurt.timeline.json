@@ -1,0 +1,231 @@
+{
+ "slug": "w04d4-hurt",
+ "title": "What the model sees, and why more can hurt",
+ "duration": 200.914,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 7.107,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 2.992,
+     "text": "Your model can read a million tokens."
+    },
+    {
+     "start": 4.142,
+     "end": 5.907,
+     "text": "So why not send it everything? ..."
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "FAMILIAR + PAIN",
+   "start": 7.107,
+   "end": 38.466,
+   "lines": [
+    {
+     "start": 7.907,
+     "end": 13.68,
+     "text": "Here is a familiar call. A customer asks the bill-pay bot: why was I charged a late fee?"
+    },
+    {
+     "start": 15.08,
+     "end": 20.723,
+     "text": "Your code sends the rules, three policy sections, a short summary and the last four turns."
+    },
+    {
+     "start": 21.673,
+     "end": 26.439,
+     "text": "About two thousand seven hundred tokens. The question is only about ten of them."
+    },
+    {
+     "start": 27.589,
+     "end": 32.171,
+     "text": "But you hold a sixty-page manual, and the window holds a million tokens."
+    },
+    {
+     "start": 33.121,
+     "end": 37.266,
+     "text": "Here is the wish. Send it all, and never miss a fact."
+    }
+   ]
+  },
+  {
+   "id": "more",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 38.466,
+   "end": 61.224,
+   "lines": [
+    {
+     "start": 39.266,
+     "end": 44.814,
+     "text": "Perhaps you think: easy. Send the whole manual, and the full chat history."
+    },
+    {
+     "start": 45.964,
+     "end": 47.2,
+     "text": "Now watch what happens."
+    },
+    {
+     "start": 48.15,
+     "end": 54.617,
+     "text": "Forty-seven thousand tokens go out. The bot says thirty-five dollars, from the fee table of last year."
+    },
+    {
+     "start": 55.567,
+     "end": 60.024,
+     "text": "Well. More facts gave a worse answer, and a bigger bill."
+    }
+   ]
+  },
+  {
+   "id": "judge",
+   "beat": "ANALOGY + MAP",
+   "start": 61.224,
+   "end": 93.638,
+   "lines": [
+    {
+     "start": 62.024,
+     "end": 63.854,
+     "text": "Think of a judge before a hearing."
+    },
+    {
+     "start": 64.804,
+     "end": 68.32,
+     "text": "A thin packet with the right three documents gets a fair ruling."
+    },
+    {
+     "start": 69.27,
+     "end": 74.149,
+     "text": "A box of four hundred pages, with the key page deep in the middle, gets a tired judge."
+    },
+    {
+     "start": 75.099,
+     "end": 80.094,
+     "text": "Map it. The judge is the model. The packet is the context."
+    },
+    {
+     "start": 81.044,
+     "end": 86.522,
+     "text": "The attention of the judge is the attention budget. Every token spends a little of it."
+    },
+    {
+     "start": 87.472,
+     "end": 92.438,
+     "text": "And the key page is the one line with the fee rule. It competes with everything else."
+    }
+   ]
+  },
+  {
+   "id": "bury",
+   "beat": "PREDICT + SHOW",
+   "start": 93.638,
+   "end": 126.479,
+   "lines": [
+    {
+     "start": 94.438,
+     "end": 101.287,
+     "text": "Try it small. Ask for one fee, with only the right document. About twenty-four tokens of docs."
+    },
+    {
+     "start": 102.437,
+     "end": 109.65,
+     "text": "Now hide that document among forty similar ones. Pause, and make a guess. Does the answer change?"
+    },
+    {
+     "start": 112.85,
+     "end": 117.916,
+     "text": "The padded call sends about eight hundred sixty-five tokens, roughly thirty-five times more."
+    },
+    {
+     "start": 118.866,
+     "end": 125.279,
+     "text": "A small model may answer thirty-five or thirty-nine dollars, from a near miss. Every call costs more."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 126.479,
+   "end": 153.291,
+   "lines": [
+    {
+     "start": 127.279,
+     "end": 134.098,
+     "text": "This is context rot. Answers get worse as the context grows, even well inside the limit."
+    },
+    {
+     "start": 135.048,
+     "end": 143.709,
+     "text": "Chroma tested it. Focused prompts of about three hundred tokens beat full prompts of about one hundred thirteen thousand, on every model."
+    },
+    {
+     "start": 144.659,
+     "end": 152.091,
+     "text": "And the choice of what goes in has a name: context engineering. Its rule: the smallest set of high signal tokens."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 153.291,
+   "end": 181.523,
+   "lines": [
+    {
+     "start": 154.091,
+     "end": 156.206,
+     "text": "Now, where does the picture break?"
+    },
+    {
+     "start": 157.606,
+     "end": 163.695,
+     "text": "A judge can ask for a document that is not in the packet. A model can fetch one only with a tool."
+    },
+    {
+     "start": 164.645,
+     "end": 172.645,
+     "text": "And less is not always better. UiPath cut a ticket classifier down to the subject and the description, and accuracy fell."
+    },
+    {
+     "start": 173.595,
+     "end": 180.323,
+     "text": "Drew Breunig sums it up: context is not free. It costs money, time and accuracy."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 181.523,
+   "end": 200.914,
+   "lines": [
+    {
+     "start": 182.323,
+     "end": 186.04,
+     "text": "So, back to the question. Why not send the model everything?"
+    },
+    {
+     "start": 187.44,
+     "end": 192.238,
+     "text": "Because every token spends attention, and the one fact that matters gets a thinner slice."
+    },
+    {
+     "start": 193.188,
+     "end": 196.259,
+     "text": "Send the smallest set of relevant tokens."
+    },
+    {
+     "start": 197.209,
+     "end": 199.714,
+     "text": "Next, we put those tokens in the right order."
+    }
+   ]
+  }
+ ]
+}

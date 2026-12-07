@@ -1,0 +1,484 @@
+{
+ "id": "w03d1",
+ "title": "Setup and first API call",
+ "minutes": 40,
+ "goal": "By the end, you can call all three providers from one Python helper, `llm.py`, and keep your API keys out of your code.",
+ "guess": {
+  "q": "You copy a 2025 tutorial that calls Claude with `temperature=0.7`. You run it today on the current Python SDK. What happens?",
+  "options": [
+   "It works, and the answers get a little more creative",
+   "It works, but the SDK ignores the setting",
+   "It works only on the cheaper Haiku model",
+   "It fails: the SDK raises a TypeError, and the raw API returns a 400"
+  ],
+  "answer": 3,
+  "why": "The SDK now sends API version 2026-10-21, which removed sampling settings such as `temperature`. You steer current Claude models with the prompt and the `effort` setting instead."
+ },
+ "terms": [
+  {
+   "term": "API key",
+   "plain": "A secret string that proves who you are to a paid API. Whoever holds it can spend your money."
+  },
+  {
+   "term": "SDK",
+   "plain": "The official library that wraps the web API of a provider in normal functions, such as the `anthropic` package for Python."
+  },
+  {
+   "term": "Model ID",
+   "plain": "The exact name that you send to pick a model, such as `claude-haiku-5-5`. Names change, so check the models page of the provider."
+  },
+  {
+   "term": "API version",
+   "plain": "A date string that the client sends, so the server knows which rules to apply. The current one for Claude is `2026-10-21`."
+  },
+  {
+   "term": "Thinking",
+   "plain": "Hidden reasoning that some models write before the visible answer. It counts toward `max_tokens`, and you pay for it."
+  },
+  {
+   "term": "Request ID",
+   "plain": "A unique ID that the provider puts on every response. You log it, and you quote it when you ask for support."
+  },
+  {
+   "term": "Content block",
+   "plain": "One typed piece of a reply, such as `text` or `thinking`. A Claude reply is a list of them."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A model call is one web request",
+   "body": "Picture Monday morning of Week 3. Your team lead asks for a small proof before lunch: call a model from Python, and print a one-line bill reminder. You know chat apps well. A call from your own code still feels new.\n\nIt is less new than it looks. A call to a model is an ordinary HTTPS request. You POST some JSON with your question, and you get JSON back with the answer. Every request carries an API key, and the provider bills the owner of that key.\n\nSmart engineers still trip here, because a chat app hides the request. In this lesson, we make the request visible. Then we keep the key out of the code. Then we fix three lines that old tutorials get wrong, and we put all of it behind one helper.\n\nHere is a Claude call in miniature, trimmed, with fake values. You send `{\"model\": \"claude-haiku-5-5\", \"max_tokens\": 1024, \"messages\": [{\"role\": \"user\", \"content\": \"Write a one-line bill reminder.\"}]}`. You get back something like `{\"content\": [{\"type\": \"text\", \"text\": \"Reminder: your bill is due on the 20th.\"}], \"stop_reason\": \"end_turn\", \"usage\": {\"input_tokens\": 15, \"output_tokens\": 12}}`.\n\nThe reply is a list of content blocks, and each block has a `type`. `max_tokens` caps how much the model can write. You read each of these fields today.\n\nThe bill counts tokens, the small chunks of text from w02d1. You pay for the tokens that you send and for the tokens that the model writes. So every call has a price, even a tiny one.\n\nThis course uses three providers:\n\n- Ollama runs open models on your own laptop. Anyone can download these models. Ollama is free and private, and a bit slower.\n- Anthropic serves the Claude models through a paid API.\n- OpenAI serves the GPT models through a paid API.\n\nEach paid provider ships an SDK: the official library that wraps its HTTP API in normal Python functions. Ollama needs no SDK of its own. It speaks the request format of the older chat endpoint of OpenAI, called Chat Completions. So the `openai` package can talk to Ollama too.\n\nPerhaps you think, \"Three providers means three ways to write every call.\" Two of them speak one format, and later in this lesson one helper hides the third.\n\nThe call needs a home and a key. First, the home.",
+   "refs": [
+    {
+     "title": "Messages API reference (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/api/messages",
+     "kind": "docs"
+    },
+    {
+     "title": "OpenAI compatibility (Ollama docs)",
+     "url": "https://docs.ollama.com/api/openai-compatibility",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "See the raw call to your local model",
+    "minutes": 3,
+    "steps": [
+     "Check that the Ollama icon shows in the menu bar. If it does not, open Ollama from Applications.",
+     "In Terminal, run `cd ~/code/ai-from-zero-labs`, then paste the command below.",
+     "Find the reply text and the `usage` block in the printed JSON."
+    ],
+    "expect": "A JSON object. The reply sits in `choices[0].message.content`, and `usage` shows `prompt_tokens` and `completion_tokens`. This call ran on your Mac and cost nothing. `reasoning_effort` set to `none` asks `qwen3.5:4b` to answer without a thinking step first.",
+    "code": {
+     "lang": "bash",
+     "title": "one raw HTTP call",
+     "src": "curl -s http://localhost:11434/v1/chat/completions \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\": \"qwen3.5:4b\", \"reasoning_effort\": \"none\",\n       \"messages\": [{\"role\": \"user\", \"content\": \"Say hi in three words.\"}]}' \\\n  | uv run python -m json.tool\n"
+    }
+   }
+  },
+  {
+   "h": "One repo, one environment",
+   "body": "Picture the same morning, ten minutes later. You open a fresh folder, type `pip install anthropic`, and the call works. Next week, a teammate pulls your code, and the import fails. The fix is one home for every script.\n\nEvery lesson from here on runs from one place: the course repo from w00s, at `~/code/ai-from-zero-labs`. The scripts of this week go in its `w03/` folder. The helper `llm.py` goes at the repo root, so every later week can import it.\n\nThe repo is one uv project, and it already has what this week needs. `pyproject.toml` lists `anthropic`, `openai` and `pydantic`, and `uv.lock` pins their exact versions. Pydantic is a library that checks data against a Python class. You need it for structured output in w03d4.\n\nBefore you write code, do three checks:\n\n1. Run `cd ~/code/ai-from-zero-labs`. direnv, a tool that runs the setup script of a folder when you enter it, loads your settings and keys.\n2. Run `uv sync`, so `.venv` matches the lock file.\n3. Run `make doctor`, the check script from w00s. It tells you that Ollama runs and that `qwen3.5:4b`, the small local model, is on your Mac.\n\nRun every script from the repo root, as in `uv run python w03/first_call.py`. Never use `pip install`. It skips `uv.lock`, so the lock file does not record the library, and the next `uv sync` removes it. When a lesson needs a new library, it says `uv add <name>`.\n\nVersions matter this week. In late October 2026, the current packages were `anthropic` 2.3.0 and `openai` 3.37.0. Both need Python 3.10 or newer, and the course uses 3.13. The `anthropic` 2.x line also changes what a Claude request can contain. You meet that change two sections down.\n\nThe repo is ready. Next, the key that pays for the paid calls.",
+   "refs": [
+    {
+     "title": "Working on projects (uv docs)",
+     "url": "https://docs.astral.sh/uv/guides/projects/",
+     "kind": "docs"
+    },
+    {
+     "title": "anthropic (PyPI)",
+     "url": "https://pypi.org/project/anthropic/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Check the repo before you code",
+    "minutes": 3,
+    "steps": [
+     "Run the block below in Terminal.",
+     "If `make doctor` prints a FAIL line, fix it with the hint under it. w00s has the details."
+    ],
+    "expect": "Three versions, such as `2.3.0 3.37.0 2.14.1` (yours can be newer). `make doctor` shows ok lines for the Ollama server, both models and the test chat. A warn line for a key is fine until the next section.",
+    "code": {
+     "lang": "bash",
+     "title": "check the course repo",
+     "src": "cd ~/code/ai-from-zero-labs\nuv sync\nuv run python -c \"import anthropic, openai, pydantic; print(anthropic.__version__, openai.__version__, pydantic.__version__)\"\nmake doctor\n"
+    }
+   }
+  },
+  {
+   "h": "Keys stay out of your code",
+   "body": "Picture a Friday demo. To save a minute, a teammate pastes a key straight into a notebook. The demo works. On Monday, the key sits in git history, and anyone with the repo can spend your money.\n\nClaude and OpenAI are paid APIs. Each one gives you a secret API key in its developer console. Whoever holds the key can spend your money, so treat it like a production database password.\n\nBoth SDKs read the key from an environment variable. `anthropic.Anthropic()` reads `ANTHROPIC_API_KEY`, and `OpenAI()` reads `OPENAI_API_KEY`. Your code never mentions the key. On your Mac, the key reaches that variable in three steps, which w00s set up:\n\n1. The macOS Keychain stores the key, encrypted.\n2. When you `cd` into the repo, direnv runs `.envrc`, which reads the key from the Keychain.\n3. direnv exports it as `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, and the SDK finds it there.\n\nSet a monthly spend limit in each console before your first paid call. A limit turns a runaway loop into a failed call, instead of a big bill:\n\n- [Claude Console](https://platform.claude.com/docs/en/api/rate-limits): the Billing page, Spend limits, then Adjust limit. Past the limit, calls fail with HTTP 400.\n- [OpenAI dashboard](https://developers.openai.com/api/docs/guides/spend-limits): Project settings, Limits, Edit spend limit, then turn on Enforce a hard limit. Past it, calls fail with HTTP 429, and the check is not instant.\n\nMake a separate key for this course. Never paste a key into code or a chat. That includes `.env` files, notebooks and screenshots. If a key leaks, revoke it in the console first. Then store the new one in the Keychain. A deleted line stays in git history.\n\n**Keep keys in the environment. Never paste a key into code.**\n\nTwo small details save debugging time. An empty `ANTHROPIC_API_KEY` counts as unset. And a Claude client takes one credential source at a time. If you pass two, such as `api_key=` and `auth_token=`, it raises a `ValueError`.\n\nThe key is safe now. Next, three lines from old tutorials that break on the first run.",
+   "refs": [
+    {
+     "title": "Config (The Twelve-Factor App)",
+     "url": "https://12factor.net/config",
+     "kind": "read"
+    },
+    {
+     "title": "Rate limits and spend limits (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/api/rate-limits",
+     "kind": "docs"
+    },
+    {
+     "title": "Spend limits (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/guides/spend-limits",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Set the limits, then store the keys",
+    "minutes": 6,
+    "steps": [
+     "Set a small monthly spend limit in the Claude Console and in the OpenAI dashboard first, such as $5 each.",
+     "Run the block below. Each `security` line asks you to paste the key twice, and it shows nothing as you paste. Skip those two lines if you stored the keys in w00s.",
+     "Read the last two lines of output. They show key lengths, never the keys."
+    ],
+    "expect": "Two numbers above 0, which are the key lengths. Then `no keys in tracked files`. If you see `0`, run `direnv allow` in the repo and try again.",
+    "code": {
+     "lang": "bash",
+     "title": "keys from the Keychain",
+     "src": "cd ~/code/ai-from-zero-labs\nsecurity add-generic-password -a \"$USER\" -s anthropic-api-key -U -w\nsecurity add-generic-password -a \"$USER\" -s openai-api-key -U -w\ndirenv reload\necho ${#ANTHROPIC_API_KEY} ${#OPENAI_API_KEY}\ngit grep -nE \"sk-(ant-)?[A-Za-z0-9_-]{20,}\" || echo \"no keys in tracked files\"\n"
+    }
+   }
+  },
+  {
+   "h": "The copy-paste trap: settings that now fail",
+   "body": "Picture this. You find a clear Claude tutorial from 2025, copy its call, and run it. Python stops at once with a `TypeError`.\n\nThis trap catches most people this month, because the tutorial was correct when someone wrote it. Most tutorials from before August 2026 call Claude with a line like `temperature=0.7`. That line now breaks.\n\nOn October 21, 2026, [Anthropic released](https://platform.claude.com/docs/en/api/migration-2026-10-21) a new API version called `2026-10-21`. An API version is a date string that the client sends, so the server knows which rules to apply. The `anthropic` 2.x SDK sends this one by default. Under it, the sampling settings are gone. These settings control how randomly the model picks each next token (w02d2):\n\n- `temperature`, `top_p` and `top_k` return a 400 error, even at their default values.\n- The Python SDK no longer accepts them, so you get a `TypeError` before anything leaves your Mac.\n- Every request now samples at the default temperature of 1.0.\n\nSo how do you steer Claude? You describe the tone and length that you want in the prompt. Current Claude models can also think: they write hidden reasoning before the answer, as the helper section shows. To set how hard they think, they take an `effort` setting, such as `output_config={\"effort\": \"low\"}`. The levels run from `low` up to `max`.\n\nA related change: the helper class `MessageParam(...)` now raises a `TypeError`. Build messages as plain dicts, as this course does.\n\n[OpenAI has a similar rule](https://developers.openai.com/api/docs/guides/latest-model). Its GPT-6 models reason before they answer. They reject `temperature` and `top_p` unless the reasoning effort is `none`, and some GPT-6 models do not offer `none` at all. Ollama still honors `temperature`, so `llm.py` passes it only to the local model.\n\nPerhaps you think, \"Fine. I only ever set temperature to 0, to get the same answer every time.\" Drop that myth too. Even before this change, temperature 0 never made hosted models fully repeatable. The provider runs your request in a batch with requests from other people, and that changes the math slightly. When two tokens are nearly tied, that tiny change can flip the winner, and the rest of the reply then differs.\n\nYou now know the trap. Next, we put every fix in one file, so you never copy client code again.",
+   "refs": [
+    {
+     "title": "Migrating to API version 2026-10-21 (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/api/migration-2026-10-21",
+     "kind": "docs"
+    },
+    {
+     "title": "Claude Opus 5.5 migration guide",
+     "url": "https://platform.claude.com/docs/en/models/opus-5-5/migration-guide",
+     "kind": "docs"
+    },
+    {
+     "title": "Using GPT-6 (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/guides/latest-model",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Watch the SDK refuse temperature",
+    "minutes": 3,
+    "steps": [
+     "Save the file below as `w03/temperature_trap.py`.",
+     "Run it. The Claude part fails on your Mac before any request leaves it, so it costs nothing."
+    ],
+    "expect": "A short greeting from Ollama, which still accepts `temperature=0`. Then `claude: Messages.create() got an unexpected keyword argument 'temperature'`.",
+    "code": {
+     "lang": "python",
+     "title": "w03/temperature_trap.py",
+     "src": "# w03/temperature_trap.py: the same old setting, sent to two providers\nimport anthropic\nfrom openai import OpenAI\n\nASK = [{\"role\": \"user\", \"content\": \"Say hi in three words.\"}]\n\n# Ollama still honors temperature (free, local)\nlocal = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nresp = local.chat.completions.create(\n    model=\"qwen3.5:4b\", messages=ASK, temperature=0, reasoning_effort=\"none\")\nprint(\"ollama, temperature=0:\", resp.choices[0].message.content)\n\n# The Claude SDK refuses it before anything is sent, so this costs nothing\ntry:\n    anthropic.Anthropic(api_key=\"not-sent\").messages.create(\n        model=\"claude-haiku-5-5\", max_tokens=50, messages=ASK, temperature=0.7)\nexcept TypeError as e:\n    print(\"claude:\", e)\n",
+     "run": "uv run python w03/temperature_trap.py"
+    }
+   }
+  },
+  {
+   "h": "The shared helper: llm.py",
+   "body": "Picture three weeks from now. Twenty scripts call models, and each one builds its own client. Then a model name changes, and you edit twenty files. One helper saves you that afternoon.\n\nYou call models in almost every lesson. So you put the client code behind one function, and you never copy it again. This file is the seam between your code and the providers. Change one environment variable, and every script switches provider. Every later lesson imports it, so copy it exactly.\n\nHere is what each part does:\n\n- `PROVIDER` comes from `LLM_PROVIDER`, and its default is `ollama`, so practice stays free.\n- `MODELS` maps each provider to a cheap default. Pass `model=` to override it for one call.\n- `chat()` takes a list of `{\"role\", \"content\"}` messages and returns plain text. The role says who wrote a message, such as `user` for you. w03d2 covers the rest.\n- Claude gets its own branch, because its request and response shapes differ. For example, Claude returns a list of content blocks, and Chat Completions puts the text at `choices[0].message.content`.\n- Ollama and OpenAI share the Chat Completions branch.\n- `embed()` returns embeddings: lists of numbers that stand for the meaning of a text (w02d4). Claude has no embedding model, so it falls back to Ollama.\n\nTwo lines in it carry the lessons of this week. First, the Claude branch keeps only blocks of type `text`. Current Claude models can think before they answer. They write hidden reasoning first, called thinking. A reply can then start with a thinking block whose text is empty. Code that reads `content[0].text` breaks on that.\n\n**Pick content blocks by type, never by position.**\n\nSecond, on Claude, `max_tokens=1024` is one cap for hidden thinking and the visible answer together. If a reply comes back empty, thinking used the whole budget. Raise `max_tokens` and try again.\n\nOne more line serves the local model. `qwen3.5:4b` thinks before it answers by default, so `llm.py` sends `reasoning_effort=\"none\"` to Ollama, and local calls stay fast. Pass `think=True` to let it think, as Week 4 does.\n\nPerhaps you ask, \"Why not a framework?\" A short file that you can read shows you every request. [Show Me The Prompt](https://hamel.dev/blog/posts/prompt/) makes the same case.\n\nThe helper is ready. Next, we run it and read what comes back.",
+   "refs": [
+    {
+     "title": "OpenAI compatibility (Ollama docs)",
+     "url": "https://docs.ollama.com/api/openai-compatibility",
+     "kind": "docs"
+    },
+    {
+     "title": "Show Me The Prompt (Hamel Husain)",
+     "url": "https://hamel.dev/blog/posts/prompt/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Create llm.py and call it for free",
+    "minutes": 4,
+    "steps": [
+     "Create `llm.py` at the repo root, next to `pyproject.toml`. Copy it exactly from The code.",
+     "Run the first line below. It uses Ollama, because the default of `LLM_PROVIDER` is `ollama`.",
+     "Run the second line. It calls `embed()` from inside `w03/`, and the import still works, because the repo root is on the import path."
+    ],
+    "expect": "A short greeting from `qwen3.5:4b`, then `768`, the length of one `nomic-embed-text` vector. Both calls ran on your Mac and cost nothing.",
+    "code": {
+     "lang": "bash",
+     "title": "first calls through llm.py",
+     "src": "uv run python -c \"from llm import chat; print(chat([{'role': 'user', 'content': 'Say hi'}]))\"\n(cd w03 && uv run python -c \"from llm import embed; print(len(embed(['hello'])[0]))\")\n"
+    }
+   }
+  },
+  {
+   "h": "Reading your first results",
+   "body": "Now back to Monday morning. You run the script, and text scrolls past. Which lines matter?\n\nRun `w03/first_call.py` first. It skips the helper and prints the raw response from Claude, so you can see its shape:\n\n- `block types` lists the content blocks. You can see `thinking` before `text`.\n- `stop_reason` says why the model stopped. `end_turn` means it finished normally.\n- `tokens` shows the input and output counts, and you pay for those.\n- `request id` is a unique ID for this call. Quote it in any support ticket.\n\nThen run `w03/hello_all.py`. It sends one question to all three providers through `llm.py`. Each block prints the provider and its time, then the answer or the error. Pick no winner yet.\n\nWhen a provider fails, the error class tells you which layer broke:\n\n- `AuthenticationError` means a missing or wrong key.\n- `APIConnectionError` on Ollama usually means that the Ollama app does not run.\n- `NotFoundError` usually means a wrong or retired model name. Claude Opus 4.1 retired on August 5, 2026, and calls to it now fail.\n\nThe first call to the local model is the slowest, because Ollama loads the model into the unified memory of your Mac. It stays loaded for 5 minutes by default, and `ollama ps` shows it. Run the script twice, and the words change, because sampling is random (w02d2). Model names change often. When one stops working, check the [Claude models page](https://platform.claude.com/docs/en/about-claude/models/overview) or the [OpenAI pricing page](https://developers.openai.com/api/docs/pricing), which lists current models.\n\nWe started with a call that felt new. It is one HTTPS request, with a key from the environment, three old lines removed and one helper in front. In your own code, search for `content[0]` and for any key in a string. Next, in w03d2, we look inside the list of messages, and we ask why the model remembers nothing between calls.",
+   "refs": [
+    {
+     "title": "Errors (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/api/errors",
+     "kind": "docs"
+    },
+    {
+     "title": "Models overview (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Make your first paid calls",
+    "minutes": 5,
+    "steps": [
+     "Run `w03/first_call.py`. It is one Claude Haiku 5.5 call. At the example prices of $0.10 and $0.50 per million input and output tokens, it costs about $0.0002. Its cap of 1,024 tokens means it can never pass about $0.0005.",
+     "Run `w03/hello_all.py`. It adds one Haiku call and one `gpt-6-luna` call at about the same price, plus a free Ollama call.",
+     "Run `hello_all.py` a second time, and compare the Ollama times."
+    ],
+    "expect": "From `first_call.py`: block types such as `['thinking', 'text']`, `stop_reason: end_turn`, a line like `tokens: 18 in, 74 out`, and a request ID that starts with `req_`. From `hello_all.py`: both keys `set`, then three answers with their times. Ollama is slower on the first run, while the model loads.",
+    "code": {
+     "lang": "bash",
+     "title": "first paid calls",
+     "src": "uv run python w03/first_call.py\nuv run python w03/hello_all.py\nuv run python w03/hello_all.py\n"
+    }
+   }
+  }
+ ],
+ "analogy": "`llm.py` is like a payment gateway adapter. Your bill-payment code calls one `charge()` method. The adapter knows which processor it talks to, and the shape of request that each processor wants. Change the config of the adapter, and the business code stays the same. Map it part by part. Your scripts are the business code. `chat()` is `charge()`. `LLM_PROVIDER` is the config. Ollama, Claude and OpenAI are the processors. The picture breaks at one point. A processor gives the same answer to the same request, and a model usually does not.",
+ "diagram": "<svg viewBox=\"0 0 520 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Scripts call llm.py, which routes each call to Ollama, Claude or OpenAI\"><rect class=\"bx\" x=\"12\" y=\"88\" width=\"124\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"74\" y=\"115\" font-size=\"13\" text-anchor=\"middle\">hello_all.py</text><text class=\"ts\" x=\"74\" y=\"152\" font-size=\"11\" text-anchor=\"middle\">your script</text><rect class=\"bxg\" x=\"196\" y=\"88\" width=\"100\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"246\" y=\"115\" font-size=\"13\" text-anchor=\"middle\">llm.py</text><text class=\"ts\" x=\"246\" y=\"152\" font-size=\"11\" text-anchor=\"middle\">LLM_PROVIDER picks</text><rect class=\"bxt\" x=\"372\" y=\"20\" width=\"136\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"440\" y=\"45\" font-size=\"13\" text-anchor=\"middle\">Ollama (local)</text><rect class=\"bxo\" x=\"372\" y=\"90\" width=\"136\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"440\" y=\"115\" font-size=\"13\" text-anchor=\"middle\">Claude (paid)</text><rect class=\"bxo\" x=\"372\" y=\"160\" width=\"136\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"440\" y=\"185\" font-size=\"13\" text-anchor=\"middle\">OpenAI (paid)</text><line class=\"ln\" x1=\"140\" y1=\"110\" x2=\"190\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"300\" y1=\"102\" x2=\"366\" y2=\"44\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"300\" y1=\"110\" x2=\"366\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"300\" y1=\"118\" x2=\"366\" y2=\"176\" marker-end=\"url(#ar)\"/></svg>",
+ "diagram_caption": "Every script calls llm.py, and one environment variable picks the provider.",
+ "worked": {
+  "title": "Fix a Claude snippet copied from a 2025 tutorial",
+  "steps": [
+   {
+    "say": "A blog post from 2025 shows this Claude call. It looks harmless. Run it today on `anthropic` 2.3.0, and three of its lines cause trouble.",
+    "code": "import anthropic\nclient = anthropic.Anthropic(api_key=\"sk-ant-PASTED-KEY\")\nresp = client.messages.create(\n    model=\"claude-haiku-5-5\",\n    max_tokens=1024,\n    temperature=0.7,\n    messages=[{\"role\": \"user\", \"content\": \"Summarize this bill.\"}],\n)\nprint(resp.content[0].text)\n",
+    "lang": "python"
+   },
+   {
+    "say": "The first run stops with a `TypeError`. The 2.x SDK sends API version `2026-10-21`, which removed the sampling settings, so `create()` no longer accepts them. Delete the line. If you want calmer or shorter answers, ask for them in the prompt.",
+    "code": "TypeError: Messages.create() got an unexpected keyword argument 'temperature'\n",
+    "lang": "text"
+   },
+   {
+    "say": "Next comes the key. It works, but now it lives in your file. After one commit, it lives in git history for good. Delete the argument. With no arguments, the client reads `ANTHROPIC_API_KEY` from the environment.",
+    "code": "client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY\n",
+    "lang": "python"
+   },
+   {
+    "say": "The last line is the sneaky one, because it works on some calls and crashes on others. When the model thinks first, `content[0]` is a thinking block, and a thinking block has no `.text`. Pick blocks by their type instead.",
+    "code": "print([b.type for b in resp.content])   # e.g. ['thinking', 'text']\ntext = \"\".join(b.text for b in resp.content if b.type == \"text\")\n",
+    "lang": "python"
+   },
+   {
+    "say": "Last, check the result before you trust it. Print `stop_reason` and the token counts. If `stop_reason` is `max_tokens` and the text is empty, hidden thinking used the whole budget, so raise `max_tokens`. The numbers below are example output.",
+    "code": "stop_reason: end_turn\ntokens: 18 in, 74 out\nrequest id: req_011CXa1b2c3\n",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "bash",
+   "title": "w03 setup (Terminal)",
+   "src": "# Run in Terminal. The tools come from the \"Set up your Mac\" lesson.\ncd ~/code/ai-from-zero-labs           # direnv loads .env and your keys here\nuv sync                               # .venv now matches uv.lock\nuv run python -c \"import anthropic, openai; print(anthropic.__version__, openai.__version__)\"\nmake models                           # pulls qwen3.5:4b and nomic-embed-text if missing\n\n# Set a spend limit in both consoles FIRST. Then store each key once (it prompts):\nsecurity add-generic-password -a \"$USER\" -s anthropic-api-key -U -w\nsecurity add-generic-password -a \"$USER\" -s openai-api-key -U -w\ndirenv reload\necho ${#ANTHROPIC_API_KEY} ${#OPENAI_API_KEY}   # key lengths only, never the keys\n",
+   "run": ""
+  },
+  {
+   "lang": "python",
+   "title": "llm.py",
+   "src": "# llm.py\nimport os\nimport anthropic\nfrom openai import OpenAI\n\nPROVIDER = os.getenv(\"LLM_PROVIDER\", \"ollama\")   # \"ollama\" | \"claude\" | \"openai\"\nMODELS = {\"ollama\": \"qwen3.5:4b\", \"claude\": \"claude-haiku-5-5\", \"openai\": \"gpt-6-luna\"}\n\ndef _openai_client(provider):\n    if provider == \"ollama\":\n        return OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n    return OpenAI()\n\ndef chat(messages, system=None, provider=None, model=None, temperature=None, max_tokens=1024, think=False):\n    \"\"\"Send a list of {\"role\",\"content\"} messages. Returns the reply text.\"\"\"\n    provider = provider or PROVIDER\n    model = model or MODELS[provider]\n    if provider == \"claude\":\n        kwargs = {\"model\": model, \"max_tokens\": max_tokens, \"messages\": messages}\n        if system:\n            kwargs[\"system\"] = system\n        # Newer Claude models do not take a temperature setting, so it is skipped here.\n        resp = anthropic.Anthropic().messages.create(**kwargs)\n        return \"\".join(b.text for b in resp.content if b.type == \"text\")\n    msgs = ([{\"role\": \"system\", \"content\": system}] if system else []) + messages\n    kwargs = {\"model\": model, \"messages\": msgs}\n    # Hosted GPT-6 models reject temperature unless reasoning is off, so only the local model gets it.\n    if temperature is not None and provider == \"ollama\":\n        kwargs[\"temperature\"] = temperature\n    # qwen3.5 thinks before it answers by default; \"none\" turns that off so local calls stay fast.\n    # Pass think=True to let the local model think. Claude and OpenAI ignore this flag.\n    if provider == \"ollama\" and not think:\n        kwargs[\"reasoning_effort\"] = \"none\"\n    resp = _openai_client(provider).chat.completions.create(**kwargs)\n    return resp.choices[0].message.content\n\ndef embed(texts, provider=None):\n    \"\"\"Return one vector per text. Claude has no embedding model, so it falls back to Ollama.\"\"\"\n    provider = provider or PROVIDER\n    if provider == \"openai\":\n        client, model = OpenAI(), \"text-embedding-3-small\"\n    else:\n        client, model = _openai_client(\"ollama\"), \"nomic-embed-text\"\n    resp = client.embeddings.create(model=model, input=texts)\n    return [d.embedding for d in resp.data]\n",
+   "run": "uv run python -c \"from llm import chat; print(chat([{'role': 'user', 'content': 'Say hi'}]))\""
+  },
+  {
+   "lang": "python",
+   "title": "w03/first_call.py",
+   "src": "# w03/first_call.py: one raw Claude call, so you can see the whole response\nimport anthropic\n\nMODEL = \"claude-haiku-5-5\"  # check the models page if this name stops working\nQUESTION = \"In one sentence, what is an idempotency key?\"\n\nclient = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment\nresp = client.messages.create(\n    model=MODEL,\n    max_tokens=1024,  # covers hidden thinking AND the visible answer\n    messages=[{\"role\": \"user\", \"content\": QUESTION}],  # plain dicts, no helper classes\n)\n\n# The reply is a list of blocks. A thinking block may come first, so pick text by type.\nprint(\"block types:\", [block.type for block in resp.content])\ntext = \"\".join(b.text for b in resp.content if b.type == \"text\")\n\nprint(f\"answer: {text}\")\nprint(f\"stop_reason: {resp.stop_reason}\")  # end_turn means it finished normally\nprint(f\"tokens: {resp.usage.input_tokens} in, {resp.usage.output_tokens} out\")\nprint(f\"request id: {resp._request_id}\")  # quote this in a support ticket\n",
+   "run": "uv run python w03/first_call.py"
+  },
+  {
+   "lang": "python",
+   "title": "w03/hello_all.py",
+   "src": "# w03/hello_all.py: send the same question to all three providers\nimport os\nimport time\nfrom llm import chat\n\nQUESTION = \"In one sentence, what is an idempotency key?\"\n\n# Show which keys are set, without ever printing them\nfor name in (\"ANTHROPIC_API_KEY\", \"OPENAI_API_KEY\"):\n    print(f\"{name}: {'set' if os.getenv(name) else 'MISSING'}\")\n\nfor provider in [\"ollama\", \"claude\", \"openai\"]:\n    start = time.perf_counter()\n    try:\n        reply = chat([{\"role\": \"user\", \"content\": QUESTION}], provider=provider)\n    except Exception as e:  # missing key, Ollama not running, wrong model name\n        reply = f\"FAILED: {type(e).__name__}: {e}\"\n    seconds = time.perf_counter() - start\n    print(f\"\\n--- {provider} ({seconds:.1f}s)\\n{reply}\")\n",
+   "run": "uv run python w03/hello_all.py"
+  }
+ ],
+ "kotlin": "On the JVM, you have two layers. The official Java SDK, `com.anthropic:anthropic-java`, shows the raw request shape, and its 3.x versions send the new `2026-10-21` API version. `AnthropicOkHttpClient.fromEnv()` reads `ANTHROPIC_API_KEY`. Build one client for each application, and reuse it.\n\n```kotlin\nimport com.anthropic.client.okhttp.AnthropicOkHttpClient\nimport com.anthropic.models.messages.MessageCreateParams\n\nfun main() {\n    val client = AnthropicOkHttpClient.fromEnv()  // one client per app\n    val params = MessageCreateParams.builder()\n        .model(\"claude-haiku-5-5\")\n        .maxTokens(1024L)  // covers thinking plus the answer\n        .addUserMessage(\"In one sentence, what is an idempotency key?\")\n        .build()\n    val message = client.messages().create(params)\n    message.content().forEach { block ->\n        block.text().ifPresent { println(it.text()) }  // text blocks only\n    }\n}\n```\n\nLater lessons use Quarkus LangChain4j, which plays the role of `llm.py`. You add one extension for each provider, and you read the key from the environment, for example `quarkus.langchain4j.anthropic.api-key=${ANTHROPIC_API_KEY}`. The LangChain4j builders still offer a `temperature` option. Leave it unset for current Claude models. Check the current SDK and LangChain4j docs for the exact names.",
+ "mistake": "The usual mistake: you copy a tutorial from before August 2026, line by line. Three habits from those tutorials now break:\n\n- `temperature=0.7` raises a `TypeError` in the SDK, or a 400 from the raw API.\n- A key pasted into code ends up in git history, where anyone with the repo can use it.\n- `resp.content[0].text` crashes when the reply starts with a thinking block.\n\n`llm.py` already avoids all three, so start new scripts from it.",
+ "tie_in": "This is the twelve-factor habit that your Quarkus services already follow: secrets come from the environment or a vault, never from the source tree. `llm.py` is the thin adapter that you put in front of any external processor API.",
+ "task": {
+  "title": "Set up and call three providers",
+  "steps": [
+   "In `~/code/ai-from-zero-labs`, run `uv sync`. Then print the `anthropic` and `openai` versions with `uv run python -c ...`, and note them.",
+   "Set a small monthly spend limit in the Claude Console and in the OpenAI dashboard, before any paid call.",
+   "Store both keys in the Keychain with `security add-generic-password`, and run `direnv reload`. Check that `echo ${#ANTHROPIC_API_KEY}` prints a number above 0.",
+   "Create `llm.py` at the repo root, exactly as shown. Later lessons depend on this interface.",
+   "Run `uv run python w03/first_call.py`. Write down the block types, the stop reason and the request ID.",
+   "Run `uv run python w03/hello_all.py`, and write down how long each provider took.",
+   "Break it on purpose in three ways. Put `ANTHROPIC_API_KEY=bad` in front of the command. Quit Ollama from its menu bar icon. Misspell a model name. Write down the error class for each.",
+   "Commit with `git add -A && git commit -m \"w03d1\"`. Then check that `git grep` finds no key."
+  ],
+  "hints": [
+   "If `hello_all.py` prints MISSING for a key, this shell did not load it. Run `direnv reload` in the repo. In VS Code, open the repo with `code .` from Terminal, so its terminal gets the keys too.",
+   "For the misspelled model, pass `model=` to `chat()` for one call. Leave `MODELS` as it is."
+  ],
+  "done_when": "All three providers answer, you have three error class names written down, and `git grep -nE \"sk-(ant-)?[A-Za-z0-9_-]{20,}\"` finds nothing."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, how your scripts call three different model providers through one function. Say where the keys live, and why old tutorial code that passes `temperature` fails on Claude.",
+  "answer": "Every script calls `chat()` in `llm.py`, and the `LLM_PROVIDER` environment variable picks the provider behind it. The paid SDKs read their keys from environment variables, which direnv fills from the Keychain, so no key ever sits in code or in git. The Claude branch keeps only text blocks, because a reply can start with a thinking block. Old code that passes `temperature` fails, because the current API version of Claude removed sampling settings, so we steer with the prompt and the `effort` setting instead."
+ },
+ "recap": [
+  "One repo, `~/code/ai-from-zero-labs`, and one uv project hold the code for the whole course.",
+  "Keys live in the Keychain. direnv exports them as `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`.",
+  "Set a spend limit in both consoles before the first paid call.",
+  "Claude API version `2026-10-21` rejects `temperature`, `top_p` and `top_k`. Use the prompt and `effort`.",
+  "`llm.py` hides the differences between providers behind `chat()` and `embed()`, and `LLM_PROVIDER` switches them.",
+  "Pick content blocks by type. `max_tokens` covers hidden thinking plus the answer."
+ ],
+ "check": [
+  {
+   "q": "The script of a teammate works on Ollama but fails on Claude with `TypeError: ... unexpected keyword argument 'temperature'`. What is the right fix?",
+   "options": [
+    "Pin an older SDK, so temperature works again",
+    "Pass `temperature=1.0`, the default value, instead",
+    "Delete the argument, and steer with the prompt or the `effort` setting",
+    "Wrap the call in a retry loop until it passes"
+   ],
+   "answer": 2,
+   "why": "Current Claude models and API version 2026-10-21 reject sampling settings even at default values. So the fix is to remove them."
+  },
+  {
+   "q": "A Claude reply comes back with empty text, and `stop_reason` is `max_tokens`. What most likely happened?",
+   "options": [
+    "The model refused to answer",
+    "Hidden thinking used the whole token budget before any visible text",
+    "The API key ran out of credit",
+    "The request went out without streaming"
+   ],
+   "answer": 1,
+   "why": "`max_tokens` caps thinking and text together, so a small budget can run out during thinking."
+  },
+  {
+   "q": "You set `LLM_PROVIDER=openai`, and every call fails with `NotFoundError`. What do you check first?",
+   "options": [
+    "The model ID in `MODELS`, against the current models page of the provider",
+    "Your internet speed",
+    "Whether Ollama runs",
+    "The `temperature` value that you passed"
+   ],
+   "answer": 0,
+   "why": "A not-found error on a model call usually means that the model name is wrong or retired."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Under the SDK, a Claude call is one HTTPS POST. It helps to see it once, because every framework that you meet later builds this same request. Run `ANTHROPIC_LOG=debug uv run python w03/first_call.py`, and the SDK logs each HTTP request and retry. The `openai` package has `OPENAI_LOG=debug`.\n\nThe request carries three things that matter:\n\n- an `anthropic-version` header, now `2026-10-21` (it was `2023-06-01` for years)\n- your key, sent as `Authorization: Bearer <key>` (the older `X-Api-Key` header still works)\n- a JSON body with `model`, `max_tokens` and `messages`\n\nThe response carries a `request-id` header. The SDK exposes it as `resp._request_id`, and as `e.request_id` on errors. Log it with every call. It is the one value that support needs to find your request.\n\nWhy do API versions exist at all? For the same reason that your own payment APIs have versions: the provider can change the rules without a break for every client overnight. The price is that tutorials drift. The October 2026 change reached every official SDK at once. These are the first versions that send it:\n\n- Python 2.0.0\n- TypeScript 1.0.0\n- Go 2.0.0\n- Java 3.0.0\n- C# 13.0.0\n\nThe new SDK majors also moved from the MIT license to Apache 2.0. On Amazon Bedrock, [the new API version](https://platform.claude.com/docs/en/api/migration-2026-10-21) works only with Claude 4.7 and later.\n\nModels retire too. Claude Sonnet 4.5 retires on November 30, 2026, and Opus 4.1 already returns errors. So treat a model ID like a dependency version:\n\n- Keep it in config, in one place.\n- Watch the release notes of the provider.\n- Run your evals (Week 7) before you switch.\n- Expect a different bill after a switch. The tokenizers of Claude 4.7 and later produce about 30% more tokens for the same text.\n\nThe Models API helps here. It reports these fields for each model:\n\n- `max_input_tokens`\n- `max_tokens`\n- `capabilities`\n- `line`\n\n[Anthropic suggests](https://platform.claude.com/docs/en/about-claude/models/overview) that you read `line`, and that you do not parse the model ID.\n\nOn Linux or Windows, there is no Keychain. There, keys go in a git-ignored `.env` file (or Windows Credential Manager), and the uv steps stay the same.\n\nOne privacy rule belongs here too. You can tag a request with `metadata.user_id`, but it must be an opaque ID. Never send a name, an email or a phone number in it.\n\nAn interview angle: \"How do you manage model versions in production?\" A strong answer covers these points:\n\n- pinned model IDs in config\n- a watch on release notes and retirement dates\n- an eval run before any switch\n- a token and cost check after it\n- a quick way to roll back"
+ },
+ "sources": [
+  {
+   "title": "Migration guide: API version 2026-10-21 (Anthropic)",
+   "url": "https://platform.claude.com/docs/en/api/migration-2026-10-21"
+  },
+  {
+   "title": "Models overview (Anthropic)",
+   "url": "https://platform.claude.com/docs/en/about-claude/models/overview"
+  },
+  {
+   "title": "anthropic on PyPI",
+   "url": "https://pypi.org/project/anthropic/"
+  },
+  {
+   "title": "OpenAI compatibility (Ollama docs)",
+   "url": "https://docs.ollama.com/api/openai-compatibility"
+  }
+ ],
+ "before": [
+  {
+   "id": "w00s",
+   "idea": "The setup lesson made one course repo as a uv project. The uv tool installs Python and pins exact library versions, and the macOS Keychain stores your API keys."
+  },
+  {
+   "id": "w02d1",
+   "idea": "A token is a small chunk of text, often part of a word. Providers count and bill text in tokens."
+  },
+  {
+   "id": "w02d2",
+   "idea": "A model writes its reply one token at a time. It picks each next token at random, weighted by how likely it is, and temperature sets how random that pick is."
+  },
+  {
+   "id": "w02d4",
+   "idea": "An embedding turns a piece of text into a list of numbers, so texts with similar meaning end up close together."
+  }
+ ],
+ "iso": {
+  "intro": "Your first model call, from your own code. Step through the request, the three providers, the key, the trap in old tutorials, one helper and the reply.",
+  "learn": [
+   "What a model call is",
+   "Which providers this course uses",
+   "Where the key comes from",
+   "Why old tutorial code fails",
+   "How one helper picks a provider",
+   "How to read the reply"
+  ],
+  "steps": [
+   {
+    "t": "A model call is one web request",
+    "sec": 0,
+    "b": "Your code sends JSON with the model, a token cap and your messages. JSON comes back with content blocks, a stop reason and the token counts.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A model call is an ordinary HTTPS request, billed in tokens."
+    ]
+   },
+   {
+    "t": "Three providers, one format for two",
+    "sec": 0,
+    "b": "Ollama runs on your Mac for free. Claude and OpenAI are paid APIs. The <code>openai</code> package talks to Ollama too.",
+    "c": [
+     "tip",
+     "Tip",
+     "Practice on Ollama. It costs nothing."
+    ]
+   },
+   {
+    "t": "The key comes from the environment",
+    "sec": 2,
+    "b": "The Keychain stores the key. direnv exports it as <code>ANTHROPIC_API_KEY</code>, and the SDK reads it. A spend limit caps the bill.",
+    "c": [
+     "next",
+     "Rule",
+     "Keep keys in the environment. Never paste a key into code."
+    ]
+   },
+   {
+    "t": "Old tutorial code now fails",
+    "sec": 3,
+    "b": "API version <code>2026-10-21</code> removed <code>temperature</code>. The SDK raises a <code>TypeError</code> before the request leaves your Mac.",
+    "c": [
+     "warn",
+     "The trap",
+     "Sampling settings now fail on Claude, even at their default values."
+    ]
+   },
+   {
+    "t": "One helper picks the provider",
+    "sec": 4,
+    "b": "Every script calls <code>chat()</code> in <code>llm.py</code>. <code>LLM_PROVIDER</code> picks Ollama, Claude or OpenAI, and the scripts stay the same.",
+    "c": [
+     "tip",
+     "Analogy",
+     "A payment gateway adapter: one charge call, any processor behind it."
+    ]
+   },
+   {
+    "t": "Read the reply by block type",
+    "sec": 5,
+    "b": "A reply can start with a thinking block that has no text. Pick text blocks by type, check the stop reason, and log the request ID.",
+    "c": [
+     "next",
+     "Rule",
+     "Pick content blocks by type, never by position."
+    ]
+   }
+  ]
+ }
+}

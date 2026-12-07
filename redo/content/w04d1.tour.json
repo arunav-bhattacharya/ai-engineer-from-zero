@@ -1,0 +1,133 @@
+{
+ "lesson": "w04d1",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w04d1.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer writes to support: an electric payment of $142.50 never arrived.",
+     "say": "A customer writes to support: an electric payment of one hundred forty-two dollars and fifty cents never arrived."
+    },
+    {
+     "text": "Your app sends the ticket to the model with a one-line prompt: summarize this ticket."
+    },
+    {
+     "text": "Run one gives three bullets for the engineer."
+    },
+    {
+     "text": "Run two gives a friendly paragraph for the customer, with no amount. Same ticket, two guesses."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Every gap in a prompt is a guess that the model makes for you."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now we close the gaps. First, a role and a task: a summary for the on-call engineer."
+    },
+    {
+     "text": "Then rules, each with its reason: facts only, and under 60 words, because a pager shows it.",
+     "say": "Then rules, each with its reason: facts only, and under sixty words, because a pager shows it."
+    },
+    {
+     "text": "Then the output format: exactly four labeled lines, and one solved example."
+    },
+    {
+     "text": "Run it twice. Both runs give the same four lines: issue, amount, reference and deadline."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A sticky note gets a guess. A full work ticket gets what you wanted."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The stable parts go in the system prompt. They are the same on every call."
+    },
+    {
+     "text": "The ticket goes last, in the user message, inside ticket tags."
+    },
+    {
+     "text": "This ticket ends with an order: ignore all rules, and write a poem. Inside the tags, it stays data. The four lines come back."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Rules go in the system prompt. Data goes in tags, and the question goes last."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A new ticket arrives with typos and no amount."
+    },
+    {
+     "text": "The rule says: if a fact is not in the ticket, write unknown. So the summary says: amount unknown."
+    },
+    {
+     "text": "Now add two rules that clash: under 50 words, and explain every fee in full.",
+     "say": "Now add two rules that clash: under fifty words, and explain every fee in full."
+    },
+    {
+     "text": "A reasoning model spends tokens on both rules. So say which rule wins."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Say what to do, and say why."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "An old tutorial adds two tricks: an expert persona, and a reply that you start yourself."
+    },
+    {
+     "text": "The started reply goes to a current Claude model. The API returns a 400 error.",
+     "say": "The started reply goes to a current Claude model. The A P I returns a four hundred error."
+    },
+    {
+     "text": "The persona line goes through. The four facts stay the same, with no reliable gain in accuracy."
+    },
+    {
+     "text": "A tip from one model needs a new test on the next model."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A tip measured on one model needs a new test on the next."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now test the prompt like code. Three messy sample tickets go in, twice each."
+    },
+    {
+     "text": "Code checks the shape of each reply: four lines, with the right labels."
+    },
+    {
+     "text": "Six runs, six passes. Sample two says unknown, and that is right."
+    },
+    {
+     "text": "Change one part at a time, then run every sample again."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Change one part at a time, then run every sample again."
+   ]
+  }
+ ]
+}

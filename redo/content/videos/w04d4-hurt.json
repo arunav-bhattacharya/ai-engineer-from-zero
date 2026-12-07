@@ -1,0 +1,87 @@
+{
+ "slug": "w04d4-hurt",
+ "title": "What the model sees, and why more can hurt",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your model can read a million tokens.",
+    "So why not send it everything? ..."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Here is a familiar call. A customer asks the bill-pay bot: why was I charged a late fee?",
+    "Your code sends the rules, three policy sections, a short summary and the last four turns.",
+    "About two thousand seven hundred tokens. The question is only about ten of them.",
+    "But you hold a sixty-page manual, and the window holds a million tokens.",
+    "Here is the wish. Send it all, and never miss a fact."
+   ]
+  },
+  {
+   "id": "more",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Perhaps you think: easy. Send the whole manual, and the full chat history.",
+    "Now watch what happens.",
+    "Forty-seven thousand tokens go out. The bot says thirty-five dollars, from the fee table of last year.",
+    "Well. More facts gave a worse answer, and a bigger bill."
+   ]
+  },
+  {
+   "id": "judge",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a judge before a hearing.",
+    "A thin packet with the right three documents gets a fair ruling.",
+    "A box of four hundred pages, with the key page deep in the middle, gets a tired judge.",
+    "Map it. The judge is the model. The packet is the context.",
+    "The attention of the judge is the attention budget. Every token spends a little of it.",
+    "And the key page is the one line with the fee rule. It competes with everything else."
+   ]
+  },
+  {
+   "id": "bury",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Try it small. Ask for one fee, with only the right document. About twenty-four tokens of docs.",
+    "Now hide that document among forty similar ones. Pause, and make a guess. Does the answer change?",
+    "The padded call sends about eight hundred sixty-five tokens, roughly thirty-five times more.",
+    "A small model may answer thirty-five or thirty-nine dollars, from a near miss. Every call costs more."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This is context rot. Answers get worse as the context grows, even well inside the limit.",
+    "Chroma tested it. Focused prompts of about three hundred tokens beat full prompts of about one hundred thirteen thousand, on every model.",
+    "And the choice of what goes in has a name: context engineering. Its rule: the smallest set of high signal tokens."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does the picture break?",
+    "A judge can ask for a document that is not in the packet. A model can fetch one only with a tool.",
+    "And less is not always better. UiPath cut a ticket classifier down to the subject and the description, and accuracy fell.",
+    "Drew Breunig sums it up: context is not free. It costs money, time and accuracy."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the question. Why not send the model everything?",
+    "Because every token spends attention, and the one fact that matters gets a thinner slice.",
+    "Send the smallest set of relevant tokens.",
+    "Next, we put those tokens in the right order."
+   ]
+  }
+ ]
+}

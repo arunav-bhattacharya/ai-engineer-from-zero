@@ -1,0 +1,158 @@
+/* w04d4 · Context engineering: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   Your code is the hub: Customer -(U, 10 cells)-> Your code, Policy docs -(V, 10)-> Your code, Your code -(U, 10)-> The model,
+   and in step 5 Your code -(V, 10)-> Notes. The left column shows the parts of the context in each beat.
+   Each step is a run of beats (content/w04d4.tour.json): scene(step, beat) draws the moment a beat is spoken. */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  var O = { cust: G.person(-112, -70), app: G.app(28, 0), llm: G.model(168, 70), docs: G.docs(-112, 70), shelf: G.shelf(-112, 56),
+    notes: G.docs(168, -70), glass: G.hourglass(308, 56) };
+  var CUST_SAY = { x: -190, y: -150 }, R1 = { x: 320, y: -150 }, NOTE_R = { x: 320, y: -40 }, NOTE_M = { x: 300, y: 150 };
+  var COLX = -300, ROW0 = -40, GAP = 26;
+  var STEPS = [
+    { t: 'The model knows what you send', short: 'More can hurt', sec: 0 },
+    { t: 'More context can hurt', short: 'Order', sec: 1 },
+    { t: 'Stable first, the question last', short: 'Trim', sec: 2 },
+    { t: 'Trim and summarize', short: 'Long tasks', sec: 3 },
+    { t: 'Long tasks outgrow the window', short: 'Measure', sec: 4 },
+    { t: 'Measure what you send', short: '', sec: 5 }
+  ];
+  var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
+  // links that carry traffic in each beat
+  var HOT = [[['ca'], ['da'], ['da'], ['al']], [['da'], ['al'], ['al'], []], [[], [], ['al'], ['al']], [['al'], [], ['al'], []],
+    [['al'], ['al'], ['an'], ['al']], [[], [], ['al'], ['al']]];
+  var HI = [[['cust'], ['app'], ['app'], ['llm']], [['shelf'], ['llm'], ['llm'], []], [['app'], ['app'], ['app'], ['app']],
+    [['app'], ['app'], ['llm'], ['app']], [['llm', 'glass'], ['llm'], ['notes'], ['app']], [['app'], ['app'], ['llm'], ['llm']]];
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
+    var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
+    var big = s === 1, notes = s === 4 && b >= 2, slow = (s === 1 && b >= 1) || (s === 4 && b === 0);
+    var src = big ? O.shelf : O.docs;
+    var L = {
+      ca: D.Connect(O.cust, O.app, { id: 'ca', heads: 'both', variant: v('ca') }),
+      da: D.Connect(src, O.app, { id: 'da', variant: v('da') }),
+      al: D.Connect(O.app, O.llm, { id: 'al', heads: 'both', variant: v('al'), busy: (s === 1 && b === 0) || (s === 4 && b === 0) })
+    };
+    if (notes) L.an = D.Connect(O.app, O.notes, { id: 'an', heads: 'both', variant: v('an') });
+    var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
+    var guess = (s === 1 && b >= 2) || (s === 5 && b === 2);
+    var ents =
+      D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', face: 'right', highlight: hi.cust, dim: s === 4 || s === 5 }) +
+      (big ? D.Shelf({ x: O.shelf.x, y: O.shelf.y, highlight: hi.shelf, enter: now(0) })
+        : D.Docs({ x: O.docs.x, y: O.docs.y, count: s === 0 ? 3 : null, highlight: hi.docs })) +
+      (notes ? D.Docs({ x: O.notes.x, y: O.notes.y, count: null, highlight: hi.notes, enter: now(2) }) : '') +
+      D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
+      D.Model({ x: O.llm.x, y: O.llm.y, mat: guess ? 'orange' : 'blue', highlight: hi.llm, glow: hi.llm }) +
+      (slow ? D.Hourglass({ x: O.glass.x, y: O.glass.y, fill: s === 1 ? 0.25 : 0.5, highlight: hi.glass }) : '');
+    var names = [['cust', 'Customer'], ['app', 'Your code'], ['llm', 'The model'], [big ? 'shelf' : 'docs', big ? 'Whole manual' : 'Policy docs']];
+    if (notes) names.push(['notes', 'NOTES.md']);
+    var over = names.map(function (r) {
+      var o = O[r[0]];
+      return P({ x: o.x, y: G.under(o), text: r[1], tone: hi[r[0]] ? 'mint' : 'plain' });
+    }).join('');
+    var pill = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
+    var row = function (i, text, tone, k, dim) { var p = pill({ x: COLX, y: ROW0 + i * GAP }, text, tone, k); return dim ? '<g opacity=".4">' + p + '</g>' : p; };
+    var say = function (where, text, tone, k, o) { return S(Object.assign({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 260, enter: now(k) }, o || {})); };
+    var pk = '', anims = [];
+    var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1200 }, o || {})]); };
+    if (s < 4) over += say(CUST_SAY, 'Why was I charged a late fee?', 'ask', s === 0 ? 0 : -1);
+    if (s === 0) {
+      if (at(1)) over += row(0, 'rules: 600 tokens', 'violet', 1) + row(1, '3 policy sections: 1,500', 'violet', 1);
+      if (at(2)) over += row(2, 'summary of old chat: 200', 'sand', 2) + row(3, 'last 4 turns: 400', 'sand', 2);
+      if (at(3)) { over += row(4, 'question: about 10', 'mint', 3); over += pill(NOTE_R, 'the question: under 1% of the call', 'sand', 3); }
+      if (now(0)) go('ca', 'q', 'req');
+      if (now(1) || now(2)) go('da', 'd', 'msg', { duration: 1100 });
+      if (now(3)) go('al', 'c', 'req', { duration: 1200 });
+    }
+    if (s === 1) {
+      over += row(0, 'whole manual: 41,000 tokens', 'danger', 0) + row(1, 'full history: 6,200 tokens', 'sand', 0) + row(2, 'question: 25 tokens', 'mint', 0, b === 3);
+      if (b === 1) over += pill(NOTE_R, 'the fee rule: 1 line in 47,405 tokens', 'sand', 1);
+      if (at(2)) over += say(R1, 'Your late fee is $35.', 'bad', 2);
+      if (b === 2) over += pill(NOTE_R, 'clash: the old table says $35', 'danger', 2);
+      if (b === 3) {
+        over += row(4, 'poisoning: a made-up fact', 'violet', 3) + row(5, 'distraction: far too long', 'violet', 3) +
+          row(6, 'confusion: too many tools', 'violet', 3) + row(7, 'clash: two rules disagree', 'danger', 3);
+        over += pill(NOTE_M, 'context is not free', 'ink', 3);
+      }
+      if (now(0)) go('da', 'm', 'heavy', { duration: 1400 });
+      if (now(1)) go('al', 'c', 'heavy', { duration: 1400 });
+      if (now(2)) go('al', 'a', 'back', { duration: 1100, back: true });
+    }
+    if (s === 2) {
+      var ts = b === 2;
+      if (ts) over += row(-1, 'timestamp 10:42:07', 'danger', 2);
+      over += row(0, '1 rules + output format', 'violet', 0) + row(1, '2 tool definitions', 'violet', 0) + row(2, '3 fixed examples', 'violet', 0) + row(3, '4 documents, tagged', 'violet', 0);
+      if (at(1)) over += row(4, '5 summary of older chat', 'sand', 1) + row(5, '6 recent turns', 'sand', 1) + row(6, '7 the question, last', 'mint', 1);
+      if (b === 3) over += row(7, 'timestamp 10:42:07', 'sand', 3);
+      if (b === 2) over += pill(NOTE_R, 'cache: 21 of 148 characters match', 'danger', 2);
+      if (b === 3) over += pill(NOTE_R, 'cache: 147 of 148 characters match', 'mint', 3);
+      if (now(2)) go('al', 'x', 'poison', { duration: 1200 });
+      if (now(3)) go('al', 'c', 'req', { duration: 1200 });
+    }
+    if (s === 3) {
+      if (b === 0) { over += row(0, 'turns 1 to 31: 6,200 tokens', 'sand', 0); over += pill(NOTE_R, 'mostly small talk', 'sand', 0); }
+      if (at(1)) {
+        over += (b < 2 ? row(0, 'turns 1 to 27: old', 'sand', -1, true) : row(0, 'summary: 90 tokens', 'violet', 2)) +
+          row(1, 'last 4 turns: 160 tokens', 'mint', 1);
+      }
+      if (b === 1) over += pill(NOTE_R, 'a trim rule in code', 'mint', 1);
+      if (b === 2) over += pill(NOTE_R, 'a second call writes the summary', 'violet', 2);
+      if (b === 3) { over += pill(NOTE_R, 'kept exact: $25, 3 Oct, BP-48213', 'mint', 3); over += pill(NOTE_M, 'never trim the rules or the question', 'ink', 3); }
+      if (now(0)) go('al', 'h', 'heavy', { duration: 1400 });
+      if (now(2)) { go('al', 'q', 'req', { duration: 1000 }); go('al', 's', 'back', { duration: 1000, back: true, delay: 1000 }); }
+    }
+    if (s === 4) {
+      if (b === 0) over += pill(NOTE_R, 'an hour of tool calls: near the limit', 'danger', 0);
+      if (at(1)) over += row(0, 'compaction: summarize, carry on', 'violet', 1, b === 3);
+      if (at(2)) over += row(1, 'notes: written outside the window', 'violet', 2, b === 3);
+      if (b === 3) {
+        over += row(2, 'sub-agents: clean windows', 'violet', 3) + row(3, 'just in time: pointers + a tool', 'violet', 3);
+        over += pill(NOTE_M, 'fewer than 30 tools per task', 'ink', 3);
+      }
+      if (now(0)) go('al', 't', 'heavy', { duration: 1400 });
+      if (now(1)) go('al', 's', 'back', { duration: 1100, back: true });
+      if (now(2)) go('an', 'w', 'write', { duration: 1100 });
+      if (now(3)) go('al', 'c', 'req', { duration: 1100 });
+    }
+    if (s === 5) {
+      if (b < 2) {
+        var R = [['rules: 180', 'violet'], ['docs: 420', 'violet'], ['summary: 90', 'sand'], ['recent: 160', 'sand'], ['question: 25', 'mint'], ['total: 875 tokens', 'ink']];
+        R.forEach(function (r, i) { over += row(i, r[0], r[1], 0); });
+        over += pill(NOTE_R, b === 0 ? 'about 4 characters = 1 token' : 'a budget per part, an alert near the limit', b === 0 ? 'sand' : 'mint', b);
+      } else {
+        over += say(CUST_SAY, 'What is the code on line 1?', 'ask', 2);
+        over += row(0, 'prompt: about 8,000 tokens', 'sand', 2);
+        if (b === 2) { over += say(R1, 'I see no code.', 'bad', 2); over += pill(NOTE_R, 'Ollama: cut at 4,096, no error', 'danger', 2); }
+        if (b === 3) { over += say(R1, 'The code is ZEBRA-42.', 'good', 3); over += pill(NOTE_R, 'num_ctx: 16384', 'mint', 3); }
+      }
+      if (now(2)) go('al', 'x', 'heavy', { duration: 1300 });
+      if (now(3)) go('al', 'a', 'back', { duration: 1100, back: true });
+    }
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims,
+      label: 'A context pipeline on an isometric floor. A customer asks your code about a late fee. Policy documents feed your code, and your code sends the context to the model. A column on the left lists the parts of the context and their token counts.' };
+  }
+  // Readouts: questions a newcomer would ask, answered in plain words.
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var see = s === 0 ? (b < 1 ? ['Only its training', 'warn'] : ['Rules, docs, chat, question', 'good']) : s === 1 ? ['The whole manual', 'bad']
+      : s === 2 ? (b === 2 ? ['A timestamp first', 'bad'] : ['Stable first, question last', 'good']) : s === 3 ? (b === 0 ? ['All 31 turns', 'warn'] : ['4 turns and a summary', 'good'])
+      : s === 4 ? (b === 0 ? ['Near the limit', 'bad'] : ['What fits, plus pointers', 'good']) : (b === 2 ? ['The first part is cut', 'bad'] : ['Every part, counted', 'good']);
+    var right = s === 0 ? (b < 3 ? ['Not sent yet', 'warn'] : ['One fee rule in view', 'good'])
+      : s === 1 ? (b < 2 ? ['Hard to say', 'warn'] : ['No: $35, an old rule', 'bad'])
+      : s === 2 ? ['Same answer, any order', 'good'] : s === 3 ? (b === 3 ? ['Yes: exact facts kept', 'good'] : ['Yes, if facts stay exact', 'warn'])
+      : s === 4 ? (b === 0 ? ['At risk near the limit', 'warn'] : ['Yes: facts kept outside', 'good']) : (b === 2 ? ['No: code not seen', 'bad'] : b === 3 ? ['Yes: ZEBRA-42', 'good'] : ['Yes, and measured', 'good']);
+    var cost = s === 0 ? (b < 3 ? ['Tokens per part', 'good'] : ['About 2,700 tokens', 'good']) : s === 1 ? ['47,405 tokens a call', 'bad']
+      : s === 2 ? (b === 2 ? ['Full price: no cache', 'bad'] : ['Cached start: cheaper', 'good'])
+      : s === 3 ? (b === 0 ? ['6,200 tokens of history', 'bad'] : b === 2 ? ['One more call to summarize', 'warn'] : ['Recent turns: 160 tokens', 'good'])
+      : s === 4 ? (b === 0 ? ['Grows with every call', 'bad'] : ['Stays inside the budget', 'good']) : (b < 2 ? ['875 tokens, 50 times less', 'good'] : b === 2 ? ['Cheap, but cut', 'bad'] : ['A slower reload', 'warn']);
+    return [['What does the model see?', see[0], see[1]], ['Is the answer right?', right[0], right[1]], ['What does it cost?', cost[0], cost[1]]];
+  }
+  window.LESSON_STAGE = {
+    id: 'w04d4', title: 'Context engineering', level: 'Beginner',
+    legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['documents', '#efb041', 1], ['too much', '#e8834d', 1], ['notes', '#5d5466', 1]],
+    viewBox: [-440, -190, 880, 365],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
+  };
+})();

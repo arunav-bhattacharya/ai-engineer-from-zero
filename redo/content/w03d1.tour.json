@@ -1,0 +1,145 @@
+{
+ "lesson": "w03d1",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w03d1.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Your code asks Claude for a one-line bill reminder. The call is one HTTPS request with a JSON body.",
+     "say": "Your code asks Claude for a one-line bill reminder. The call is one ordinary web request, with a small JSON body."
+    },
+    {
+     "text": "The body names the model, caps the reply at 1,024 tokens, and carries your messages.",
+     "say": "The body names the model, caps the reply at about a thousand tokens, and carries your messages."
+    },
+    {
+     "text": "JSON comes back. The text sits in a list of content blocks, next to a stop reason and the token counts."
+    },
+    {
+     "text": "You pay for 15 tokens in and 12 tokens out. So every call has a price, even a tiny one.",
+     "say": "You pay for fifteen tokens in and twelve tokens out. So every call has a price, even a tiny one."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A model call is an ordinary HTTPS request, billed in tokens."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "This course uses three providers. Ollama runs open models on your Mac, free and private."
+    },
+    {
+     "text": "Claude and OpenAI are paid APIs. Each one ships an SDK, a library that wraps its web API in Python functions.",
+     "say": "Claude and Open A I are paid services. Each one ships an S D K, a library that wraps its web service in Python functions."
+    },
+    {
+     "text": "Ollama speaks the Chat Completions format of OpenAI. So the openai package talks to Ollama too.",
+     "say": "Ollama speaks the Chat Completions format of Open A I. So the Open A I package talks to Ollama too."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Practice on Ollama. It costs nothing."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A paid call needs an API key. Whoever holds the key can spend your money.",
+     "say": "A paid call needs an A P I key. Whoever holds the key can spend your money."
+    },
+    {
+     "text": "The macOS Keychain stores the key. When you enter the repo, direnv reads it and exports ANTHROPIC_API_KEY.",
+     "say": "The Keychain on your Mac stores the key. When you enter the repo, dir env reads it, and puts it in the environment."
+    },
+    {
+     "text": "The SDK reads that variable. Your code never mentions the key.",
+     "say": "The S D K reads that variable. Your code never mentions the key."
+    },
+    {
+     "text": "A spend limit in each console turns a runaway loop into a failed call, before it becomes a big bill."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Keep keys in the environment. Never paste a key into code."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A tutorial from 2025 passes temperature=0.7 to Claude.",
+     "say": "A tutorial from twenty twenty-five passes a temperature of zero point seven to Claude."
+    },
+    {
+     "text": "The SDK now sends API version 2026-10-21. That version removed temperature, top_p and top_k.",
+     "say": "The S D K now sends a new A P I version, from October twenty twenty-six. That version removed temperature, top p and top k."
+    },
+    {
+     "text": "So the SDK raises a TypeError, before any request leaves your Mac.",
+     "say": "So the S D K raises a type error, before any request leaves your Mac."
+    },
+    {
+     "text": "Ollama still accepts temperature. For Claude, ask for the tone in the prompt, or set the effort."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Sampling settings now fail on Claude, even at their default values."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Every script calls one function, chat(), in the shared helper llm.py.",
+     "say": "Every script calls one function, chat, in the shared helper file."
+    },
+    {
+     "text": "One environment variable, LLM_PROVIDER, picks the provider. The default is Ollama, so practice stays free.",
+     "say": "One setting in the environment picks the provider. The default is Ollama, so practice stays free."
+    },
+    {
+     "text": "Set it to claude, and every script now calls Claude. The scripts do not change."
+    },
+    {
+     "text": "Claude gets its own branch, because its request and reply shapes differ. Ollama and OpenAI share one branch.",
+     "say": "Claude gets its own branch, because its request and reply shapes differ. Ollama and Open A I share one branch."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A payment gateway adapter: one charge call, any processor behind it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Claude can think before it answers. Then the reply starts with a thinking block, and that block has no text."
+    },
+    {
+     "text": "Code that reads the first block breaks. So pick the blocks of type text."
+    },
+    {
+     "text": "Then check the stop reason. end_turn means that the model finished normally.",
+     "say": "Then check the stop reason. End turn means that the model finished normally."
+    },
+    {
+     "text": "Log the request ID with every call. Support needs it to find your request.",
+     "say": "Log the request I D with every call. Support needs it to find your request."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Pick content blocks by type, never by position."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,146 @@
+{
+ "lesson": "w04d4",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w04d4.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks the bill-pay bot: why was I charged a late fee?"
+    },
+    {
+     "text": "The model knows only its training and what your code sends. Your code builds the context from parts."
+    },
+    {
+     "text": "The rules take 600 tokens, three policy sections 1,500, a summary 200, and the last four turns 400.",
+     "say": "The rules take six hundred tokens, three policy sections fifteen hundred, a summary two hundred, and the last four turns four hundred."
+    },
+    {
+     "text": "The question takes about 10 tokens. That is under 1 percent of the call.",
+     "say": "The question takes about ten tokens. That is under one percent of the call."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Context engineering picks what the model sees, and in what order."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now your code sends the whole manual and the full history: 41,000 and 6,200 tokens.",
+     "say": "Now your code sends the whole manual and the full history: forty-one thousand and six thousand two hundred tokens."
+    },
+    {
+     "text": "Attention is shared. The one line with the fee rule competes with everything else."
+    },
+    {
+     "text": "The manual still holds the fee table of last year. The two rules clash, and the bot says $35.",
+     "say": "The manual still holds the fee table of last year. The two rules clash, and the bot says thirty-five dollars."
+    },
+    {
+     "text": "Drew Breunig names four failures: poisoning, distraction, confusion and clash. Context is not free."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Context is not free: more tokens cost money, time and accuracy."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Stable parts go first: the rules, the tool definitions, the fixed examples, then the documents."
+    },
+    {
+     "text": "The parts that change go last: the summary, the recent turns, and the question at the very end."
+    },
+    {
+     "text": "A timestamp at the top changes the start on every call. Only 21 of 148 characters match, so the cache misses.",
+     "say": "A timestamp at the top changes the start on every call. Only twenty-one of one hundred forty-eight characters match, so the cache misses."
+    },
+    {
+     "text": "Move the timestamp to the end. Now 147 of 148 characters match, and the cache hits.",
+     "say": "Move the timestamp to the end. Now one hundred forty-seven of one hundred forty-eight characters match, and the cache hits."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Put the stable parts first and the question last."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The chat now has 31 turns and 6,200 tokens, and most of it is small talk.",
+     "say": "The chat now has thirty-one turns and six thousand two hundred tokens, and most of it is small talk."
+    },
+    {
+     "text": "Your code keeps the last four turns word for word, with a rule that you can unit test."
+    },
+    {
+     "text": "A second call turns the older 27 turns into a short summary of 90 tokens.",
+     "say": "A second call turns the older twenty-seven turns into a short summary of ninety tokens."
+    },
+    {
+     "text": "The summary keeps the exact facts: the $25 fee, 3 October and reference BP-48213.",
+     "say": "The summary keeps the exact facts: the twenty-five dollar fee, the third of October, and reference B P four eight two one three."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Tell the summarizer to keep amounts, dates and references word for word."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "An agent works through failed payments for an hour. Its context grows with every tool call."
+    },
+    {
+     "text": "Compaction: near the limit, the model summarizes the work so far and carries on from the summary."
+    },
+    {
+     "text": "Structured notes: the model writes NOTES.md outside the window, and reads it back later.",
+     "say": "Structured notes: the model writes a notes file outside the window, and reads it back later."
+    },
+    {
+     "text": "Sub-agents work in clean windows. Just-in-time retrieval keeps pointers and loads the data with a tool.",
+     "say": "Sub-agents work in clean windows. Just in time retrieval keeps pointers, and loads the data with a tool."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Keep pointers in the context, and load the data when the task needs it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Count tokens per part, and log them. The fixed bot sends 875 tokens in all.",
+     "say": "Count tokens per part, and log them. The fixed bot sends eight hundred seventy-five tokens in all."
+    },
+    {
+     "text": "Give each part a budget, and alert when a call gets close to the limit."
+    },
+    {
+     "text": "A local model on Ollama cuts long input at about 4,096 tokens, with no error. The code on line 1 is gone.",
+     "say": "A local model on Ollama cuts long input at about four thousand ninety-six tokens, with no error. The code on line one is gone."
+    },
+    {
+     "text": "Raise num_ctx to 16,384. The model reads the whole prompt and answers ZEBRA-42.",
+     "say": "Raise the context length to sixteen thousand three hundred eighty-four. The model reads the whole prompt, and answers zebra forty-two."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Give each part a budget, and log what you send."
+   ]
+  }
+ ]
+}
