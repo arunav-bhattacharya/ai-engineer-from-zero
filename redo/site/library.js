@@ -74,10 +74,11 @@
     librarian: { shirt: 'green', legs: '#6b5a4a', hair: '#9aa0aa', skin: 'deep', glasses: true, bun: true, hold: 'books' },
     engineer: { shirt: 'purple', legs: '#3f4456', hair: '#1f1a17', skin: 'mid', hold: 'laptop' },
     agent: { shirt: 'yellow', legs: '#4f5568', hair: '#5a3a24', skin: 'light', headset: true },
-    teacher: { shirt: 'purple', legs: '#4a4f62', hair: '#6a4a33', skin: 'deep', glasses: true, hold: 'book' }
+    teacher: { shirt: 'purple', legs: '#4a4f62', hair: '#6a4a33', skin: 'deep', glasses: true, hold: 'book' },
+    bot: { shirt: { top: '#eef1f5', side: '#c9d0da', round: '#d9dfe7' }, legs: '#7d8597', robot: true }
   };
   // Person: a small standing figure on a round base. Outline {x, y, a: 20, t: 40}; feet at y + 40.
-  // o: role (customer | student | librarian | engineer | agent | teacher | person), face 'left' | 'right',
+  // o: role (customer | student | librarian | engineer | agent | teacher | bot | person), face 'left' | 'right',
   //    shirt (a material), hold (phone | book | books | laptop | none), highlight, enter, dim.
   function Person(o) {
     o = o || {}; var r = Object.assign({}, ROLES[o.role] || ROLES.person); Object.keys(o).forEach(function (k) { if (o[k] != null) r[k] = o[k]; });
@@ -103,28 +104,39 @@
       var d = 'M' + P([sx, tt + 4]) + ' Q' + P([cx2, cy2]) + ' ' + P([ex, ey]);
       return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="6.6" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="' + sh.round + '" stroke-width="4.2" stroke-linecap="round"/>';
     };
-    var hand = function (hx, hy2) { return '<circle cx="' + n(hx) + '" cy="' + n(hy2) + '" r="2.5" fill="url(#ido-skin-' + r.skin + ')" stroke="' + INK + '" stroke-width="1.1"/>'; };
+    var hand = function (hx, hy2) { return '<circle cx="' + n(hx) + '" cy="' + n(hy2) + '" r="2.5" fill="' + (r.robot ? '#c9d0da' : 'url(#ido-skin-' + r.skin + ')') + '" stroke="' + INK + '" stroke-width="1.1"/>'; };
     if (!hold) {
       s += arm(x - rx + 1.2, x - rx - 1.6, tb - 2, x - rx - 2.6, tt + 10) + arm(x + rx - 1.2, x + rx + 1.6, tb - 2, x + rx + 2.6, tt + 10);
       s += hand(x - rx - 1.6, tb - 1) + hand(x + rx + 1.6, tb - 1);
     }
     // head, hair and face
     var hx = x + f * 0.6, hcy = tt - 9.5, hr = 8.8;
-    if (r.bun) s += '<circle cx="' + n(hx - f * 3) + '" cy="' + n(hcy - 9.2) + '" r="3.8" fill="' + r.hair + '" stroke="' + INK + '" stroke-width="1.2"/>';
-    s += '<circle cx="' + n(hx) + '" cy="' + n(hcy) + '" r="' + hr + '" fill="url(#ido-skin-' + r.skin + ')" stroke="' + INK + '" stroke-width="1.5"/>';
-    s += '<path d="M' + P([hx - hr - 0.2, hcy + 0.8]) + ' A' + hr + ',' + hr + ' 0 0 1 ' + P([hx + hr + 0.2, hcy + 0.8]) + ' Q' + P([hx + f * 4, hcy - 4.2]) + ' ' + P([hx - f * 1.5, hcy - 3]) + ' Q' + P([hx - f * 6, hcy - 2]) + ' ' + P([hx - hr - 0.2, hcy + 0.8]) + ' Z" fill="' + r.hair + '" stroke="' + INK + '" stroke-width="1.2" stroke-linejoin="round"/>';
-    var ex = hx + f * 2.2;
-    s += '<circle cx="' + n(ex - 2.8) + '" cy="' + n(hcy + 2) + '" r="1.05" fill="' + INK + '"/><circle cx="' + n(ex + 2.8) + '" cy="' + n(hcy + 2) + '" r="1.05" fill="' + INK + '"/>';
-    s += '<path d="M' + P([ex - 1.6, hcy + 5]) + ' Q' + P([ex, hcy + 6.2]) + ' ' + P([ex + 1.6, hcy + 5]) + '" fill="none" stroke="' + INK + '" stroke-width="1" stroke-linecap="round"/>';
-    if (r.glasses) s += '<g fill="none" stroke="' + INK + '" stroke-width="1"><circle cx="' + n(ex - 2.8) + '" cy="' + n(hcy + 2) + '" r="2.5"/><circle cx="' + n(ex + 2.8) + '" cy="' + n(hcy + 2) + '" r="2.5"/><path d="M' + P([ex - 0.3, hcy + 1.6]) + ' L' + P([ex + 0.3, hcy + 1.6]) + '"/></g>';
-    if (r.hat === 'grad') {
-      s += cyl(hx, hcy - 7.4, 5.6, 3.2, DARK, { sw: 1.1 });
-      s += prism(hx, hcy - 9.6, 7.2, 7.2, 1.4, DARK, { shadow: false, sw: 1.1 });
-      s += '<path d="M' + P([hx, hcy - 9.6]) + ' L' + P([hx + f * 8.5, hcy - 6.4]) + ' L' + P([hx + f * 8.5, hcy - 1.5]) + '" fill="none" stroke="#efb041" stroke-width="1.3" stroke-linecap="round"/><circle cx="' + n(hx + f * 8.5) + '" cy="' + n(hcy - 0.8) + '" r="1.5" fill="#efb041" stroke="' + INK + '" stroke-width=".8"/>';
+    if (r.robot) {
+      // a robot head: a rounded metal box with a dark visor, two lit eyes, side caps and an antenna
+      var rw = 9.4, rh = 8.2, eye = r.eyes || '#7fd3e8';
+      s += '<path d="M' + P([hx, hcy - rh - 1]) + ' V' + n(hcy - rh - 6) + '" stroke="' + INK + '" stroke-width="1.4"/><circle cx="' + n(hx) + '" cy="' + n(hcy - rh - 7.6) + '" r="2.2" fill="' + (r.light || '#7fc278') + '" stroke="' + INK + '" stroke-width="1"/>';
+      s += '<rect x="' + n(hx - rw - 2.2) + '" y="' + n(hcy - 3) + '" width="3" height="6" rx="1.2" fill="#9aa3b2" stroke="' + INK + '" stroke-width="1"/><rect x="' + n(hx + rw - .8) + '" y="' + n(hcy - 3) + '" width="3" height="6" rx="1.2" fill="#9aa3b2" stroke="' + INK + '" stroke-width="1"/>';
+      s += '<rect x="' + n(hx - rw) + '" y="' + n(hcy - rh) + '" width="' + n(2 * rw) + '" height="' + n(2 * rh) + '" rx="4.6" fill="#e3e7ed" stroke="' + INK + '" stroke-width="1.5"/>';
+      s += '<rect x="' + n(hx - rw + 2.6) + '" y="' + n(hcy - 3.4) + '" width="' + n(2 * rw - 5.2) + '" height="7" rx="3.2" fill="#3d3947" stroke="' + INK + '" stroke-width="1"/>';
+      s += '<circle cx="' + n(hx + f * 1.6 - 3.2) + '" cy="' + n(hcy + .1) + '" r="1.6" fill="' + eye + '"/><circle cx="' + n(hx + f * 1.6 + 3.2) + '" cy="' + n(hcy + .1) + '" r="1.6" fill="' + eye + '"/>';
+      s += '<path d="M' + P([hx - 3, hcy + 5.6]) + ' H' + n(hx + 3) + '" stroke="' + INK + '" stroke-opacity=".5" stroke-width="1" stroke-linecap="round"/>';
+    } else {
+      if (r.bun) s += '<circle cx="' + n(hx - f * 3) + '" cy="' + n(hcy - 9.2) + '" r="3.8" fill="' + r.hair + '" stroke="' + INK + '" stroke-width="1.2"/>';
+      s += '<circle cx="' + n(hx) + '" cy="' + n(hcy) + '" r="' + hr + '" fill="url(#ido-skin-' + r.skin + ')" stroke="' + INK + '" stroke-width="1.5"/>';
+      s += '<path d="M' + P([hx - hr - 0.2, hcy + 0.8]) + ' A' + hr + ',' + hr + ' 0 0 1 ' + P([hx + hr + 0.2, hcy + 0.8]) + ' Q' + P([hx + f * 4, hcy - 4.2]) + ' ' + P([hx - f * 1.5, hcy - 3]) + ' Q' + P([hx - f * 6, hcy - 2]) + ' ' + P([hx - hr - 0.2, hcy + 0.8]) + ' Z" fill="' + r.hair + '" stroke="' + INK + '" stroke-width="1.2" stroke-linejoin="round"/>';
+      var ex = hx + f * 2.2;
+      s += '<circle cx="' + n(ex - 2.8) + '" cy="' + n(hcy + 2) + '" r="1.05" fill="' + INK + '"/><circle cx="' + n(ex + 2.8) + '" cy="' + n(hcy + 2) + '" r="1.05" fill="' + INK + '"/>';
+      s += '<path d="M' + P([ex - 1.6, hcy + 5]) + ' Q' + P([ex, hcy + 6.2]) + ' ' + P([ex + 1.6, hcy + 5]) + '" fill="none" stroke="' + INK + '" stroke-width="1" stroke-linecap="round"/>';
+      if (r.glasses) s += '<g fill="none" stroke="' + INK + '" stroke-width="1"><circle cx="' + n(ex - 2.8) + '" cy="' + n(hcy + 2) + '" r="2.5"/><circle cx="' + n(ex + 2.8) + '" cy="' + n(hcy + 2) + '" r="2.5"/><path d="M' + P([ex - 0.3, hcy + 1.6]) + ' L' + P([ex + 0.3, hcy + 1.6]) + '"/></g>';
+      if (r.hat === 'grad') {
+        s += cyl(hx, hcy - 7.4, 5.6, 3.2, DARK, { sw: 1.1 });
+        s += prism(hx, hcy - 9.6, 7.2, 7.2, 1.4, DARK, { shadow: false, sw: 1.1 });
+        s += '<path d="M' + P([hx, hcy - 9.6]) + ' L' + P([hx + f * 8.5, hcy - 6.4]) + ' L' + P([hx + f * 8.5, hcy - 1.5]) + '" fill="none" stroke="#efb041" stroke-width="1.3" stroke-linecap="round"/><circle cx="' + n(hx + f * 8.5) + '" cy="' + n(hcy - 0.8) + '" r="1.5" fill="#efb041" stroke="' + INK + '" stroke-width=".8"/>';
+      }
+      if (r.headset) s += '<path d="M' + P([hx - hr - 0.6, hcy + 1]) + ' A' + (hr + 0.8) + ',' + (hr + 0.8) + ' 0 0 1 ' + P([hx + hr + 0.6, hcy + 1]) + '" fill="none" stroke="' + INK + '" stroke-width="2"/>' +
+        '<rect x="' + n(hx - hr - 2.6) + '" y="' + n(hcy - 1) + '" width="4" height="6" rx="1.6" fill="' + INK + '"/><rect x="' + n(hx + hr - 1.4) + '" y="' + n(hcy - 1) + '" width="4" height="6" rx="1.6" fill="' + INK + '"/>' +
+        '<path d="M' + P([hx + f * (hr + 0.6), hcy + 5]) + ' Q' + P([hx + f * (hr - 1), hcy + 9]) + ' ' + P([hx + f * 3, hcy + 7.4]) + '" fill="none" stroke="' + INK + '" stroke-width="1.3" stroke-linecap="round"/>';
     }
-    if (r.headset) s += '<path d="M' + P([hx - hr - 0.6, hcy + 1]) + ' A' + (hr + 0.8) + ',' + (hr + 0.8) + ' 0 0 1 ' + P([hx + hr + 0.6, hcy + 1]) + '" fill="none" stroke="' + INK + '" stroke-width="2"/>' +
-      '<rect x="' + n(hx - hr - 2.6) + '" y="' + n(hcy - 1) + '" width="4" height="6" rx="1.6" fill="' + INK + '"/><rect x="' + n(hx + hr - 1.4) + '" y="' + n(hcy - 1) + '" width="4" height="6" rx="1.6" fill="' + INK + '"/>' +
-      '<path d="M' + P([hx + f * (hr + 0.6), hcy + 5]) + ' Q' + P([hx + f * (hr - 1), hcy + 9]) + ' ' + P([hx + f * 3, hcy + 7.4]) + '" fill="none" stroke="' + INK + '" stroke-width="1.3" stroke-linecap="round"/>';
     // something held in front of the chest
     if (hold) {
       var ix = x + f * 2.5, iy = hy;
@@ -537,6 +549,604 @@
   G.pairGrid = function (x, y, N, c) { return { x: x, y: y, a: (N || 4) * (c || 12) + 10 + 14, t: 5 }; };
   D.PairGrid = PairGrid;
 
+  /* ---------- More things (added from the course plan: weeks 3 to 14 and their videos) ---------- */
+  // Upright planes for things that stand in the plane of a face: planeU(x, y) maps local (a along U, z down) and
+  // planeV(x, y) local (b along V, z down), both with the origin at (x, y). onTopV is the top face with local x
+  // along V and local y along U, for text and shapes that run along V.
+  var planeU = function (x, y) { return 'matrix(1 .5 0 1 ' + n(x) + ' ' + n(y) + ')'; };
+  var planeV = function (x, y) { return 'matrix(1 -.5 0 1 ' + n(x) + ' ' + n(y) + ')'; };
+  var onTopV = function (x, y) { return 'matrix(1 -.5 1 .5 ' + n(x) + ' ' + n(y) + ')'; };
+  var txt = function (x, y, t, size, o) {
+    o = o || {}; t = String(t); var fit = '';
+    if (o.max) {   // squeeze text that is wider than max (D.measure is set for the 10.5 px pill font)
+      var w = (D.measure ? D.measure(t) : t.length * 6.3) * size / 10.5;
+      if (w > o.max) fit = '" textLength="' + n(o.max) + '" lengthAdjust="spacingAndGlyphs';
+    }
+    return '<text x="' + n(x) + '" y="' + n(y) + '" class="ido-t-obj" text-anchor="' + (o.anchor || 'middle') + '" font-size="' + size +
+      '" font-weight="' + (o.weight || 700) + '" fill="' + (o.fill || INK) + fit + '">' + esc(t) + '</text>';
+  };
+  var OK = '#5fae5a', BAD = '#e5534b';
+  var tick = function (cx, cy, k) {
+    return '<path d="M' + n(cx - 2.2 * k) + ',' + n(cy) + ' L' + n(cx - .6 * k) + ',' + n(cy + 1.8 * k) + ' L' + n(cx + 2.6 * k) + ',' + n(cy - 2.2 * k) +
+      '" fill="none" stroke="' + OK + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"' + NS + '/>';
+  };
+  var cross = function (cx, cy, k) {
+    return '<path d="M' + n(cx - 2 * k) + ',' + n(cy - 2 * k) + ' L' + n(cx + 2 * k) + ',' + n(cy + 2 * k) + ' M' + n(cx + 2 * k) + ',' + n(cy - 2 * k) + ' L' + n(cx - 2 * k) + ',' + n(cy + 2 * k) +
+      '" stroke="' + BAD + '" stroke-width="1.7" stroke-linecap="round"' + NS + '/>';
+  };
+  var floorShadow = function (x, y, rx) { return '<ellipse cx="' + n(x) + '" cy="' + n(y) + '" rx="' + n(rx) + '" ry="' + n(rx / 2) + '" fill="' + SHADOW + '" opacity=".22" filter="url(#ido-blur-md)"/>'; };
+  var floorRing = function (x, y, rx) { return '<ellipse cx="' + n(x) + '" cy="' + n(y) + '" rx="' + n(rx) + '" ry="' + n(rx / 2) + '" fill="#e2f2d7" fill-opacity=".85" stroke="#9fca7f" stroke-width="1.6"/>'; };
+  var METAL = { top: '#eef1f5', side: '#c9d0da', round: '#d9dfe7' };
+  var GOLD = { top: '#f8d98e', side: '#e2a94a', round: '#efc06a' };
+  var CLIPS = 0;
+  var cable = function (d, w) {   // a wire: a light core inside a dark edge, so it shows on both themes
+    return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="' + w + '" stroke-linecap="round"/>' +
+      '<path d="' + d + '" fill="none" stroke="#b9b1a7" stroke-width="' + n(w - 1.6) + '" stroke-linecap="round"/>';
+  };
+
+  // Form: a paper form on a clipboard, standing upright with its face along U (the front face): a JSON schema,
+  // a test case, a ticket, a checklist or a scorecard. o: rows [{label, mark 'ok' | 'bad'}] (a row with no label is a
+  // grey line; up to 5, or 4 with a title), title (bold first line), mat (the board), highlight, enter, dim.
+  // Labels are tiny: keep them to one short word, and put real names in pills. (x, y) is the top-face centre of the
+  // board; it stands on a small foot, floor at y + 46. Outline G.form(x, y).
+  function Form(o) {
+    o = o || {}; var x = o.x, y = o.y, hu = 18, hv = 2.5, h = 42, s = '';
+    var rows = (o.rows || [{}, {}, {}, { short: true }]).slice(0, o.title ? 4 : 5);
+    if (o.highlight) s += ring(x, y + h + 4, hu + 6, 15);
+    s += prism(x, y + h, hu - 4, 8, 4, 'slab', { sdy: 3 });
+    s += prism(x, y, hu, hv, h, o.mat || WOOD, { shadow: false, sw: 1.4 });
+    var g = '<rect x="' + n(-hu + 2.5) + '" y="5" width="' + n(2 * hu - 5) + '" height="' + n(h - 8) + '" rx="1" fill="' + PAPER.top + '" stroke="' + INK + '" stroke-width=".9"' + NS + '/>';
+    var ry = 11.5;
+    if (o.title) { g += txt(0, ry + 1.8, o.title, 6.2, { weight: 800, max: 2 * hu - 9 }); ry += 7.4; }
+    rows.forEach(function (r) {
+      var bx = -hu + 5.5;
+      g += '<rect x="' + n(bx) + '" y="' + n(ry - 2.6) + '" width="4.4" height="4.4" rx=".7" fill="#fff" stroke="' + INK + '" stroke-width=".8"' + NS + '/>';
+      if (r.mark === 'ok') g += tick(bx + 2.2, ry - .3, .95); else if (r.mark === 'bad') g += cross(bx + 2.2, ry - .4, .85);
+      g += r.label ? txt(bx + 7, ry + 1.6, r.label, 5.4, { anchor: 'start', max: hu - 3.5 - (bx + 7) })
+        : '<rect x="' + n(bx + 7) + '" y="' + n(ry - 1.1) + '" width="' + n(2 * hu - 18 - (r.short ? 9 : 0)) + '" height="1.7" rx=".85" fill="#cfc5b8"/>';
+      ry += 6.6;
+    });
+    s += '<g transform="' + onLeft(x, y, hv) + '">' + g + '</g>';
+    s += prism(x, y - 2, 6, hv + 1.2, 4, DARK, { shadow: false, sw: 1.1 });   // the clip on the top edge
+    return wrapG('ido-form', s, o);
+  }
+  G.form = function (x, y) { return { x: x, y: y, a: 24, t: 46 }; };
+  D.Form = Form;
+
+  // Receipt: a paper slip that comes out of a small till: an itemized cost, a trace read as an itemized statement,
+  // an answer with its sources. o: lines (grey item lines, 1 to 6, default 4), total (short text printed bold under
+  // the dashed rule), mat (the till), highlight, enter, dim. (x, y) is the top of the slip; the till stands on the
+  // floor at y + 50. Outline G.receipt(x, y).
+  function Receipt(o) {
+    o = o || {}; var x = o.x, y = o.y, ty = y + 38, s = '';
+    if (o.highlight) s += ring(x, y + 50, 20, 20);
+    s += prism(x, ty, 13, 13, 12, o.mat || DARK, { sdy: 4 });
+    s += '<path d="M' + P(Q(x, ty, -11, 0)) + ' L' + P(Q(x, ty, 11, 0)) + '" stroke="#0f0d12" stroke-width="2.6" stroke-linecap="round"/>';
+    var L = Math.max(1, Math.min(6, o.lines == null ? 4 : o.lines)), top = -36, w = 10.5, zig = '';
+    for (var i = 0; i <= 8; i++) zig += ' L' + n(-w + i * 2 * w / 8) + ',' + n(top + (i % 2 ? -1.8 : 0));
+    var g = '<path d="M' + n(-w) + ',1 V' + n(top) + zig + ' V1 Z" fill="' + PAPER.top + '" stroke="' + INK + '" stroke-width="1" stroke-linejoin="round"' + NS + '/>';
+    for (var k = 0; k < L; k++) {
+      var ly = top + 5 + k * 3.8;
+      g += '<rect x="' + n(-w + 2.2) + '" y="' + n(ly) + '" width="' + n(2 * w - 8.4 - (k % 2) * 3) + '" height="1.4" rx=".7" fill="#cfc5b8"/>' +
+        '<rect x="' + n(w - 4.6) + '" y="' + n(ly) + '" width="2.6" height="1.4" rx=".7" fill="#b9b1a7"/>';
+    }
+    var ey = top + 5 + L * 3.8 + .6;
+    g += '<path d="M' + n(-w + 2) + ',' + n(ey) + ' H' + n(w - 2) + '" stroke="' + INK + '" stroke-width=".8" stroke-dasharray="1.6 1.2"' + NS + '/>';
+    g += o.total ? txt(0, ey + 6, o.total, 5.4, { weight: 800, max: 2 * w - 3 }) : '<rect x="' + n(w - 9) + '" y="' + n(ey + 2.4) + '" width="7" height="2" rx="1" fill="' + INK + '"/>';
+    s += '<g transform="' + planeU(x, ty) + '">' + g + '</g>';
+    return wrapG('ido-receipt', s, o);
+  }
+  G.receipt = function (x, y) { return { x: x, y: y, a: 26, t: 50 }; };
+  D.Receipt = Receipt;
+
+  // Ledger: an open log book; each line is one entry, written in order and never changed: a trace log, an event
+  // history, an audit record, a durable agent's history, a write-ahead log, saved chat threads.
+  // o: rows (filled lines, 0 to 12, default 7; the newest is orange unless fresh is false), mat (the cover),
+  // highlight, enter, dim. The spine runs along U; entries go from the back of the left page to the front of the
+  // right page. (x, y) is the top-face centre; floor at y + 8. Outline G.ledger(x, y).
+  function Ledger(o) {
+    o = o || {}; var x = o.x, y = o.y, hu = 14, hv = 22, s = '';
+    var filled = Math.max(0, Math.min(12, o.rows == null ? 7 : o.rows));
+    if (o.highlight) s += ring(x, y + 8, hu + 7, hv + 7);
+    s += prism(x, y + 5, hu, hv, 3, o.mat || 'purple', { sdy: 3 });
+    [-1, 1].forEach(function (side, p) {
+      var c = Q(x, y + 2.4, 0, side * 10.8), g = '';
+      s += prism(c[0], c[1], hu - 1.6, 9.8, 2.6, PAPER, { shadow: false, sw: 1 });
+      for (var i = 0; i < 6; i++) {
+        var k = p * 6 + i, a = -hu + 5.4 + i * 3.8, on = k < filled, last = on && k === filled - 1 && o.fresh !== false;
+        g += '<rect x="' + n(a) + '" y="' + n(-7.2 + (i % 3) * .8) + '" width="1.5" height="' + n(14 - (i % 3) * 1.6) + '" rx=".75" fill="' + (last ? '#f3b47f' : on ? '#b9b1a7' : '#ebe4da') + '"/>';
+      }
+      s += '<g transform="' + onTop(c[0], c[1]) + '">' + g + '</g>';
+    });
+    s += '<path d="M' + P(Q(x, y + 2.4, -hu + 1.6, 0)) + ' L' + P(Q(x, y + 2.4, hu - 1.6, 0)) + '" stroke="' + INK + '" stroke-opacity=".45" stroke-width="1.1"/>';
+    var r0 = Q(x, y + 2.4, hu - 2.4, -.8);   // a ribbon marker over the front edge
+    s += '<path d="M' + P(r0) + ' l1.6,.8 l0,7 l-1.4,-1.6 l-1.4,.2 l0,-7 z" fill="' + BAD + '" stroke="' + INK + '" stroke-width=".8" stroke-linejoin="round"/>';
+    return wrapG('ido-ledger', s, o);
+  }
+  G.ledger = function (x, y) { return { x: x, y: y, a: 36, t: 8, hu: 14, hv: 22 }; };
+  D.Ledger = Ledger;
+
+  // Bucket: a token bucket, for a rate limit or a quota: tokens drip in at a fixed rate, each call takes some out,
+  // and an empty bucket means wait. o: fill (0 to 1, default .6), drip (true: a token falls in from above), mat,
+  // highlight, enter, dim. (x, y) is the centre of the rim; floor at y + 30. Outline G.bucket(x, y): a round node.
+  function Bucket(o) {
+    o = o || {}; var x = o.x, y = o.y, rx = 18, ry = 9, h = 30, rb = 14, s = '', m = fills(o.mat || 'blue');
+    var f = o.fill == null ? .6 : Math.max(0, Math.min(1, o.fill));
+    if (o.highlight) s += floorRing(x, y + h + 1, 28);
+    s += floorShadow(x, y + h + 2, rb + 6);
+    s += '<path d="M' + P([x - rx + 2, y - 1]) + ' Q' + P([x, y - 28]) + ' ' + P([x + rx - 2, y - 1]) + '" fill="none" stroke="' + INK + '" stroke-width="1.8"/>';   // the handle
+    var body = 'M' + P([x - rx, y]) + ' L' + P([x - rb, y + h]) + ' A' + rb + ',' + rb / 2 + ' 0 0 0 ' + P([x + rb, y + h]) + ' L' + P([x + rx, y]) + ' A' + rx + ',' + ry + ' 0 0 1 ' + P([x - rx, y]) + ' Z';
+    s += '<path d="' + body + '" fill="' + m.round + '"/>';
+    var id = 'ido-bucket-' + (++CLIPS);
+    s += '<clipPath id="' + id + '"><ellipse cx="' + n(x) + '" cy="' + n(y) + '" rx="' + (rx - 1) + '" ry="' + (ry - .6) + '"/></clipPath>';
+    s += '<ellipse cx="' + n(x) + '" cy="' + n(y) + '" rx="' + rx + '" ry="' + ry + '" fill="#6e6678"/>';
+    if (f > 0) {
+      var d = (1 - f) * (h - 4), r = rx - (rx - rb) * d / h, cy = y + d * .55, coins = '';
+      [[-7, -1], [-1, 2.6], [5, -1.4], [9, 2], [-11, 1.6], [1, -3.2], [-4, -3.4]].forEach(function (c, i) {
+        coins += '<ellipse cx="' + n(x + c[0] * r / rx) + '" cy="' + n(cy + c[1] * .5) + '" rx="3.2" ry="1.6" fill="' + (i % 2 ? GOLD.top : '#f6cd82') + '" stroke="' + INK + '" stroke-width=".6"/>';
+      });
+      s += '<g clip-path="url(#' + id + ')"><ellipse cx="' + n(x) + '" cy="' + n(cy) + '" rx="' + n(r) + '" ry="' + n(r / 2) + '" fill="' + GOLD.side + '" stroke="' + INK + '" stroke-width=".8"/>' + coins + '</g>';
+    }
+    s += '<path d="' + body + '" fill="none" stroke="' + INK + '" stroke-width="1.5" stroke-linejoin="round"/>';
+    s += '<ellipse cx="' + n(x) + '" cy="' + n(y) + '" rx="' + rx + '" ry="' + ry + '" fill="none" stroke="' + INK + '" stroke-width="1.5"/>';
+    s += '<path d="M' + P([x - rx + 3, y + 3.6]) + ' A' + (rx - 3) + ',' + (ry - 2) + ' 0 0 0 ' + P([x + rx - 3, y + 3.6]) + '" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.3"/>';
+    if (o.drip) {
+      s += '<path d="M' + P([x + 3, y - 30]) + ' V' + n(y - 21) + '" stroke="' + INK + '" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 2"/>' +
+        '<ellipse cx="' + n(x + 3) + '" cy="' + n(y - 16) + '" rx="3.6" ry="1.8" fill="' + GOLD.top + '" stroke="' + INK + '" stroke-width=".9"/>';
+    }
+    return wrapG('ido-bucket', s, o);
+  }
+  G.bucket = function (x, y) { return { x: x, y: y, r: 22 }; };
+  D.Bucket = Bucket;
+
+  // Conveyor: a belt that carries items one at a time: a pipeline, a queue, a batch, an ingest job, a CI run.
+  // o: cells (length in grid cells, default 6), axis 'V' (default) | 'U', items [mat | {mat}] (boxes 2 cells apart,
+  // items[0] nearest the out end at +axis), arrows (default true: chevrons on the belt toward +axis), highlight,
+  // enter, dim. (x, y) is the top-face centre of the belt; the belt top is 12 px above the floor.
+  // Outline G.conveyor(x, y, cells, axis): links stop at its real sides and ends.
+  function Conveyor(o) {
+    o = o || {}; var x = o.x, y = o.y, k = o.cells || 6, U = o.axis === 'U', L = 7 * k, W = 9, h = 8, s = '';
+    var hu = U ? L : W, hv = U ? W : L;
+    var at = function (t, z) { return U ? Q(x, y, t, 0, z) : Q(x, y, 0, t, z); };
+    if (o.highlight) s += ring(x, y + 12, hu + 7, hv + 7);
+    [L - 5, -L + 5].forEach(function (t) { var c = at(U ? -t : t); s += prism(c[0], c[1] + h, U ? 2 : 6.5, U ? 6.5 : 2, 12 - h, 'slab', { sdy: 2, sw: 1.2 }); });
+    s += prism(x, y, hu, hv, h, 'slab', { sdy: 3 });
+    var in1 = 2, belt = poly([Q(x, y, -hu + (U ? 1 : in1), -hv + (U ? in1 : 1)), Q(x, y, -hu + (U ? 1 : in1), hv - (U ? in1 : 1)), Q(x, y, hu - (U ? 1 : in1), hv - (U ? in1 : 1)), Q(x, y, hu - (U ? 1 : in1), -hv + (U ? in1 : 1))]);
+    s += '<path d="' + belt + '" fill="#58525f" stroke="' + INK + '" stroke-width="1"/>';
+    var g = '';
+    for (var t = -L + 4; t <= L - 4; t += 5) g += U ? '<path d="M' + n(t) + ',-6 V6" stroke="#fff" stroke-opacity=".14" stroke-width="1"' + NS + '/>' : '<path d="M-6,' + n(t) + ' H6" stroke="#fff" stroke-opacity=".14" stroke-width="1"' + NS + '/>';
+    var items = o.items || [];
+    if (o.arrows !== false) {
+      for (var c = -L + 14; c <= L - 10; c += 28) {
+        var busy = items.some(function (it, i) { return Math.abs((L - 14 - 28 * i) - c) < 10; });
+        if (!busy) g += U ? '<path d="M' + n(c - 2) + ',-3.6 L' + n(c + 2) + ',0 L' + n(c - 2) + ',3.6" fill="none" stroke="#f6cd82" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"' + NS + '/>'
+          : '<path d="M-3.6,' + n(c - 2) + ' L0,' + n(c + 2) + ' L3.6,' + n(c - 2) + '" fill="none" stroke="#f6cd82" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"' + NS + '/>';
+      }
+    }
+    s += '<g transform="' + onTop(x, y) + '">' + g + '</g>';
+    var boxes = items.map(function (it, i) { return { t: L - 14 - 28 * i, mat: (it && it.mat) || it || 'orange' }; }).filter(function (b) { return b.t > -L; });
+    boxes.sort(function (a, b) { return U ? a.t - b.t : b.t - a.t; });   // far boxes first
+    boxes.forEach(function (b) { var c = at(b.t); s += prism(c[0], c[1] - 9, 5.5, 5.5, 9, b.mat, { sdy: 2, sw: 1.2 }); });
+    return wrapG('ido-conveyor', s, o);
+  }
+  G.conveyor = function (x, y, k, axis) { var L = 7 * (k || 6), U = axis === 'U'; return { x: x, y: y, a: L + 9, t: 12, hu: U ? L : 9, hv: U ? 9 : L }; };
+  D.Conveyor = Conveyor;
+
+  // Trays: a sorting rack with cubbies: the classes or intents a classifier sorts into, the clusters of an IVF index,
+  // the routes of a router. o: bins [{n (slips, 0 to 4), hit (true: the cubby that took the newest item, green)}]
+  // (up to 6, in 2 rows of 3 on the front face), mat, highlight, enter, dim. (x, y) is the top-face centre; floor at
+  // y + 38. Outline G.trays(x, y).
+  function Trays(o) {
+    o = o || {}; var x = o.x, y = o.y, hu = 21, hv = 9, h = 38, s = '';
+    var bins = (o.bins || [{ n: 2 }, { n: 1 }, { n: 3 }, { n: 0 }, { n: 2, hit: true }, { n: 1 }]).slice(0, 6);
+    if (o.highlight) s += ring(x, y + h, hu + 7, hv + 7);
+    s += prism(x, y, hu, hv, h, o.mat || WOOD, { sw: 1.5 });
+    var cw = (2 * hu - 6) / 3, ch = (h - 8) / 2, g = '';
+    bins.forEach(function (b, i) {
+      var a0 = -hu + 3 + (i % 3) * cw, z0 = 3 + Math.floor(i / 3) * (ch + 2), m = Math.min(4, b.n || 0);
+      g += '<rect x="' + n(a0 + .8) + '" y="' + n(z0) + '" width="' + n(cw - 1.6) + '" height="' + n(ch) + '" rx="1" fill="#6b4a2e" fill-opacity=".55" stroke="' + (b.hit ? OK : INK) + '" stroke-width="' + (b.hit ? 1.8 : .9) + '"' + NS + '/>';
+      for (var k = 0; k < m; k++) g += '<rect x="' + n(a0 + 2.2) + '" y="' + n(z0 + ch - 2.6 - k * 2.3) + '" width="' + n(cw - 4.4) + '" height="1.9" fill="' + (b.hit && k === m - 1 ? '#f3b47f' : PAPER.top) + '" stroke="' + INK + '" stroke-width=".55"' + NS + '/>';
+    });
+    s += '<g transform="' + onLeft(x, y, hv) + '">' + g + '</g>';
+    return wrapG('ido-trays', s, o);
+  }
+  G.trays = function (x, y) { return { x: x, y: y, a: 30, t: 38 }; };
+  D.Trays = Trays;
+
+  // Signpost: a router: a post with arrow boards along the grid axes, one board per route; the route taken is green.
+  // o: arms [{dir 'U' | '-U' | 'V' | '-V', label, on}] (up to 3, from the top), highlight, enter, dim.
+  // Board labels are one short word; links reach the post. (x, y) is the top of the post; floor at y + 52.
+  // Outline G.signpost(x, y).
+  function Signpost(o) {
+    o = o || {}; var x = o.x, y = o.y, H = 52, s = '';
+    var arms = (o.arms || [{ dir: 'V', on: true }, { dir: '-U' }, { dir: 'U' }]).slice(0, 3);
+    if (o.highlight) s += ring(x, y + H, 16, 16);
+    var board = function (a, i) {
+      var along = a.dir === 'U' || a.dir === '-U' ? 'U' : 'V', sg = a.dir.charAt(0) === '-' ? -1 : 1, L = 31, hh = 9.5;
+      var x0 = sg * 2.6, x1 = sg * (L - 5), x2 = sg * L;
+      var d = 'M' + x0 + ',0 L' + x1 + ',0 L' + x2 + ',' + hh / 2 + ' L' + x1 + ',' + hh + ' L' + x0 + ',' + hh + ' Z';
+      var g = '<path d="' + d + '" transform="translate(0 1.6)" fill="' + (a.on ? '#7fae6a' : '#c9a777') + '"/>' +
+        '<path d="' + d + '" fill="' + (a.on ? '#b3d79f' : '#fbf6ef') + '" stroke="' + INK + '" stroke-width="1.2" stroke-linejoin="round"' + NS + '/>';
+      if (a.label) g += txt(sg * (L / 2 - 1), hh / 2 + 2.3, a.label, 6.2, { weight: 800 });
+      return '<g transform="' + (along === 'U' ? planeU(x, y + 5 + i * 12.5) : planeV(x, y + 5 + i * 12.5)) + '">' + g + '</g>';
+    };
+    var back = '', front = '';
+    arms.forEach(function (a, i) { if (a.dir === 'V' || a.dir === '-U') back += board(a, i); else front += board(a, i); });
+    s += cyl(x, y + H - 3, 9, 3, 'slab', { shadow: true, sw: 1.3 }) + back;
+    s += prism(x, y, 2.6, 2.6, H - 3, WOOD, { shadow: false, sw: 1.3 }) + front;
+    return wrapG('ido-signpost', s, o);
+  }
+  G.signpost = function (x, y) { return { x: x, y: y, a: 14, t: 52 }; };
+  D.Signpost = Signpost;
+
+  // Funnel: many in, few out: retrieve wide then rerank, a top-k cut, a filter, a score threshold.
+  // o: in (balls in the mouth, default 7), out (balls in the cup below, default 2), mat (the funnel, default green),
+  // highlight, enter, dim. (x, y) is the centre of the mouth; the funnel stands on two legs and the cup on the floor,
+  // at y + 46. Outline G.funnel(x, y).
+  function Funnel(o) {
+    o = o || {}; var x = o.x, y = o.y, R = 20, r = 4, d = 22, F = y + 46, s = '', m = fills(o.mat || 'green');
+    var nin = o.in == null ? 7 : o.in, nout = o.out == null ? 2 : o.out;
+    var COL = ['#f3b47f', '#a9c5e8', '#cbbae6', '#b3d79f', '#f6cd82', '#e8a39a', '#9fc4c9', '#f3b47f', '#a9c5e8'];
+    if (o.highlight) s += floorRing(x, F, 30);
+    s += '<path d="M' + P([x - R + 3, y + 2]) + ' L' + P([x - R - 5, F]) + ' M' + P([x + R - 3, y + 2]) + ' L' + P([x + R + 5, F]) + '" stroke="' + INK + '" stroke-width="1.8" stroke-linecap="round"/>';
+    s += cyl(x, F - 8, 10, 8, PAPER, { shadow: true, sw: 1.3 });
+    [[-3.4, 0], [3.4, .4], [0, 2.4], [-.4, -2.4]].slice(0, Math.min(4, nout)).forEach(function (c) {
+      s += '<circle cx="' + n(x + c[0]) + '" cy="' + n(F - 8 + c[1] - 1.2) + '" r="2.6" fill="#9fd28f" stroke="' + INK + '" stroke-width=".8"/>';
+    });
+    var body = 'M' + P([x - R, y]) + ' L' + P([x - r, y + d]) + ' V' + n(y + d + 7) + ' A' + r + ',' + r / 2 + ' 0 0 0 ' + P([x + r, y + d + 7]) + ' V' + n(y + d) + ' L' + P([x + R, y]) + ' A' + R + ',' + R / 2 + ' 0 0 1 ' + P([x - R, y]) + ' Z';
+    s += '<path d="' + body + '" fill="' + m.round + '" stroke="' + INK + '" stroke-width="1.5" stroke-linejoin="round"/>';
+    s += '<ellipse cx="' + n(x) + '" cy="' + n(y) + '" rx="' + R + '" ry="' + R / 2 + '" fill="#6e6678" stroke="' + INK + '" stroke-width="1.5"/>';
+    [[-8, -1], [-2, 2.6], [4, -2], [9, 1.6], [0, -4.6], [-6, -5], [6, 4.6], [-12, 2], [12, -2]].slice(0, Math.min(9, nin)).forEach(function (c, i) {
+      s += '<circle cx="' + n(x + c[0]) + '" cy="' + n(y + c[1] - 1) + '" r="2.8" fill="' + COL[i] + '" stroke="' + INK + '" stroke-width=".8"/>';
+    });
+    s += '<path d="M' + P([x - R + 3, y + 4]) + ' A' + (R - 3) + ',' + (R / 2 - 2) + ' 0 0 0 ' + P([x + R - 3, y + 4]) + '" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.3"/>';
+    return wrapG('ido-funnel', s, o);
+  }
+  G.funnel = function (x, y) { return { x: x, y: y, a: 22, t: 46 }; };
+  D.Funnel = Funnel;
+
+  // Lens: a magnifying glass: a search, a close look at traces, error analysis, a reviewer who reads one case.
+  // It stands in the plane of the front face, with the lens up and the handle down to the floor. o: mat (the
+  // handle, default wood), highlight, enter, dim. (x, y) is the outline top; the lens centre is at y + 14, the floor
+  // at y + 48. Outline G.lens(x, y): a round node.
+  function Lens(o) {
+    o = o || {}; var x = o.x, y = o.y, cy = y + 14, R = 13, s = '';
+    if (o.highlight) s += floorRing(x + 8, y + 48, 24);
+    s += floorShadow(x + 10, y + 48, 13);
+    var g = '<path d="M7,9 L14,26" stroke="' + INK + '" stroke-width="7.4" stroke-linecap="round"' + NS + '/>' +
+      '<path d="M7,9 L14,26" stroke="' + (o.mat || '#d6ab72') + '" stroke-width="4.6" stroke-linecap="round"' + NS + '/>' +
+      '<circle r="' + (R + 2.2) + '" fill="#5d5466" stroke="' + INK + '" stroke-width="1.4"' + NS + '/>' +
+      '<circle r="' + (R - 1.2) + '" fill="#e6f2fa" stroke="' + INK + '" stroke-width="1.1"' + NS + '/>' +
+      '<path d="M' + n(-R + 4.6) + ',-2 A' + (R - 4.6) + ',' + (R - 4.6) + ' 0 0 1 -2,' + n(-R + 4.6) + '" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"' + NS + '/>';
+    s += '<g transform="' + planeU(x, cy) + '">' + g + '</g>';
+    return wrapG('ido-lens', s, o);
+  }
+  G.lens = function (x, y) { return { x: x, y: y, r: 17 }; };
+  D.Lens = Lens;
+
+  // Scales: a balance with two pans: a judge, a comparison, a pairwise eval, a trade-off. The beam runs along V.
+  // o: tilt -1 (the front-left pan lower) | 0 | 1 (the back-right pan lower), left and right (a material for a small
+  // block on that pan, or none), highlight, enter, dim. (x, y) is the top of the post; floor at y + 48.
+  // Outline G.scales(x, y).
+  function Scales(o) {
+    o = o || {}; var x = o.x, y = o.y, H = 48, B = 26, tl = o.tilt || 0, s = '';
+    if (o.highlight) s += ring(x, y + H, 30, 30);
+    var ends = [Q(x, y + 6 - tl * 6, 0, B), Q(x, y + 6 + tl * 6, 0, -B)];   // back-right end first
+    var pan = function (e, mat) {
+      var p = [e[0], e[1] + 16], t = '<path d="M' + P(e) + ' L' + P([p[0] - 9, p[1]]) + ' M' + P(e) + ' L' + P([p[0] + 9, p[1]]) + '" stroke="' + INK + '" stroke-width="1"/>';
+      t += cyl(p[0], p[1], 11, 2.4, GOLD, { sw: 1.2 });
+      if (mat) t += prism(p[0], p[1] - 8, 4.5, 4.5, 7.4, mat, { shadow: false, sw: 1.1 });
+      return t;
+    };
+    s += prism(x, y + H - 4, 13, 8, 4, WOOD, { sdy: 3 });
+    s += pan(ends[0], o.right);
+    s += prism(x, y + 4, 2.2, 2.2, H - 8, GOLD, { shadow: false, sw: 1.2 });
+    s += '<path d="M' + P(ends[0]) + ' L' + P(ends[1]) + '" stroke="' + INK + '" stroke-width="4.6" stroke-linecap="round"/><path d="M' + P(ends[0]) + ' L' + P(ends[1]) + '" stroke="' + GOLD.side + '" stroke-width="2.6" stroke-linecap="round"/>';
+    s += '<circle cx="' + n(x) + '" cy="' + n(y + 6) + '" r="3.2" fill="' + GOLD.top + '" stroke="' + INK + '" stroke-width="1.2"/>';
+    s += pan(ends[1], o.left);
+    return wrapG('ido-scales', s, o);
+  }
+  G.scales = function (x, y) { return { x: x, y: y, a: 40, t: 48 }; };
+  D.Scales = Scales;
+
+  // Gauge: a dial with a needle over green, yellow and red zones: a metric against a limit, a budget cap, an error
+  // rate, a latency target. o: value (0 to 1, default .45), mat (the housing), highlight, enter, dim.
+  // (x, y) is the top-face centre of the housing; the dial is on the front face; floor at y + 32. Outline G.gauge(x, y).
+  function Gauge(o) {
+    o = o || {}; var x = o.x, y = o.y, hu = 15, hv = 6, h = 32, s = '';
+    var v = Math.max(0, Math.min(1, o.value == null ? .45 : o.value)), cy = 18, R = 10.5, g = '';
+    if (o.highlight) s += ring(x, y + h, hu + 7, hv + 7);
+    s += prism(x, y, hu, hv, h, o.mat || 'slab', { sw: 1.5 });
+    var pt = function (t, r) { return n(Math.cos(t) * r) + ',' + n(cy + Math.sin(t) * r); };
+    var arc = function (a0, a1, col) { return '<path d="M' + pt(a0, R * .74) + ' A' + n(R * .74) + ',' + n(R * .74) + ' 0 0 1 ' + pt(a1, R * .74) + '" fill="none" stroke="' + col + '" stroke-width="3.2"' + NS + '/>'; };
+    var PI = Math.PI, th = PI + v * PI;
+    g += '<circle cx="0" cy="' + cy + '" r="' + (R + 2) + '" fill="' + PAPER.top + '" stroke="' + INK + '" stroke-width="1.2"' + NS + '/>';
+    g += arc(PI, PI * 1.6, '#9fd28f') + arc(PI * 1.6, PI * 1.8, '#f6cd82') + arc(PI * 1.8, PI * 2, '#ef8a80');
+    g += '<path d="M0,' + cy + ' L' + pt(th, R * .9) + '" stroke="' + INK + '" stroke-width="1.7" stroke-linecap="round"' + NS + '/><circle cx="0" cy="' + cy + '" r="1.8" fill="' + INK + '"/>';
+    s += '<g transform="' + onLeft(x, y, hv) + '">' + g + '</g>';
+    return wrapG('ido-gauge', s, o);
+  }
+  G.gauge = function (x, y) { return { x: x, y: y, a: 21, t: 32 }; };
+  D.Gauge = Gauge;
+
+  // Stopwatch: time you measure: latency, time to first token, a timeout, a deadline. It stands on its rim with its
+  // face along U. o: value (0 to 1: the hand, and a red wedge for the time used, default .3), mat (the case),
+  // highlight, enter, dim. (x, y) is the outline top; the centre is at y + 15, the floor at y + 30.
+  // Outline G.stopwatch(x, y): a round node.
+  function Stopwatch(o) {
+    o = o || {}; var x = o.x, y = o.y, cy = y + 15, R = 13, s = '', m = fills(o.mat || 'yellow');
+    var v = Math.max(0, Math.min(.999, o.value == null ? .3 : o.value)), t = v * 2 * Math.PI;
+    if (o.highlight) s += floorRing(x + 1, cy + R + 2, 22);
+    s += floorShadow(x + 2, cy + R + 2, 12);
+    s += '<g transform="' + planeU(x + 2.6, cy - 1.3) + '"><circle r="' + R + '" fill="' + m.side + '" stroke="' + INK + '" stroke-width="1.3"' + NS + '/></g>';
+    var g = '<rect x="-2.2" y="' + (-R - 4.6) + '" width="4.4" height="4" rx="1" fill="' + GOLD.side + '" stroke="' + INK + '" stroke-width=".9"' + NS + '/>' +
+      '<rect x="-3.8" y="' + (-R - 7.6) + '" width="7.6" height="3.2" rx="1.5" fill="' + GOLD.top + '" stroke="' + INK + '" stroke-width=".9"' + NS + '/>' +
+      '<g transform="rotate(42)"><rect x="-1.9" y="' + (-R - 3.6) + '" width="3.8" height="3.6" rx=".9" fill="' + GOLD.side + '" stroke="' + INK + '" stroke-width=".9"' + NS + '/></g>';
+    g += '<circle r="' + R + '" fill="' + m.round + '" stroke="' + INK + '" stroke-width="1.5"' + NS + '/>';
+    g += '<circle r="' + (R - 2.6) + '" fill="#fffdf8" stroke="' + INK + '" stroke-width=".8"' + NS + '/>';
+    var rr = R - 3.4, ex = n(Math.sin(t) * rr), ey = n(-Math.cos(t) * rr);
+    if (v > .01) g += '<path d="M0,0 L0,' + (-rr) + ' A' + rr + ',' + rr + ' 0 ' + (v > .5 ? 1 : 0) + ' 1 ' + ex + ',' + ey + ' Z" fill="#f8d5cf"/>';
+    for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6; g += '<path d="M' + n(Math.sin(a) * (R - 3.2)) + ',' + n(-Math.cos(a) * (R - 3.2)) + ' L' + n(Math.sin(a) * (R - 4.8)) + ',' + n(-Math.cos(a) * (R - 4.8)) + '" stroke="' + INK + '" stroke-width=".8"' + NS + '/>'; }
+    g += '<path d="M0,0 L' + n(Math.sin(t) * (R - 4.4)) + ',' + n(-Math.cos(t) * (R - 4.4)) + '" stroke="' + BAD + '" stroke-width="1.5" stroke-linecap="round"' + NS + '/><circle r="1.6" fill="' + INK + '"/>';
+    s += '<g transform="' + planeU(x, cy) + '">' + g + '</g>';
+    return wrapG('ido-stopwatch', s, o);
+  }
+  G.stopwatch = function (x, y) { return { x: x, y: y, r: 16 }; };
+  D.Stopwatch = Stopwatch;
+
+  // Coins: stacks of coins: a cost, a price per call, a budget; a taller stack costs more. o: stacks [count] (1 to 10
+  // coins each, default [3, 6]) in a row along V, 2 cells apart and centred on x, highlight, enter, dim.
+  // (x, y) is the outline top; the stacks stand on the floor at y + 30. Outline G.coins(x, y, k) for k stacks.
+  function Coins(o) {
+    o = o || {}; var x = o.x, y = o.y, F = y + 30, st = o.stacks || [3, 6], k = st.length, s = '';
+    if (o.highlight) s += ring(x, F, 14, 14 * k);
+    for (var i = k - 1; i >= 0; i--) {
+      var v = (i - (k - 1) / 2) * 28, c = Q(x, F, 0, v), m = Math.max(1, Math.min(10, st[i]));
+      s += floorShadow(c[0], c[1] + 1, 12);
+      for (var j = 0; j < m; j++) s += cyl(c[0] + ((j * 7) % 3 - 1) * .5, c[1] - 2.6 * (j + 1), 9, 2.6, GOLD, { sw: 1 });
+      var tc = [c[0] + (((m - 1) * 7) % 3 - 1) * .5, c[1] - 2.6 * m];
+      s += '<ellipse cx="' + n(tc[0]) + '" cy="' + n(tc[1]) + '" rx="5.6" ry="2.8" fill="none" stroke="#c98d2e" stroke-width="1"/>';
+    }
+    return wrapG('ido-coins', s, o);
+  }
+  G.coins = function (x, y, k) { return { x: x, y: y, a: 10 + 14 * ((k || 2) - 1), t: 30 }; };
+  D.Coins = Coins;
+
+  // Dice: chance: sampling above temperature 0, a run that can come out different, trials for pass@k.
+  // o: value (1 to 6, the top face, default 5), mat (default white), highlight, enter, dim.
+  // (x, y) is the top-face centre; floor at y + 18. Outline G.dice(x, y).
+  function Dice(o) {
+    o = o || {}; var x = o.x, y = o.y, hu = 11, h = 18, v = Math.max(1, Math.min(6, o.value || 5)), s = '';
+    var LAY = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [-1, 1], [1, -1], [1, 1]], 5: [[-1, -1], [-1, 1], [0, 0], [1, -1], [1, 1]], 6: [[-1, -1], [-1, 0], [-1, 1], [1, -1], [1, 0], [1, 1]] };
+    var free = [1, 2, 3, 4, 5, 6].filter(function (q) { return q !== v && q !== 7 - v; }), lv = free[0], rv = free.filter(function (q) { return q !== lv && q !== 7 - lv; })[0];
+    var pips = function (val, cx, cy, sx, sy) { return LAY[val].map(function (p) { return '<circle cx="' + n(cx + p[0] * sx) + '" cy="' + n(cy + p[1] * sy) + '" r="2" fill="' + (val === 1 ? BAD : INK) + '"/>'; }).join(''); };
+    if (o.highlight) s += ring(x, y + h + 3, hu + 8, hu + 8);
+    s += prism(x, y, hu, hu, h, o.mat || { top: '#fffdf8', side: '#ebe4da' }, { sw: 1.5 });
+    s += '<g transform="' + onTop(x, y) + '">' + pips(v, 0, 0, 5.6, 5.6) + '</g>';
+    s += '<g transform="' + onLeft(x, y, hu) + '">' + pips(lv, 0, h / 2, 5.4, 4.6) + '</g>';
+    s += '<g transform="' + onRight(x, y, hu) + '">' + pips(rv, 0, h / 2, 5.4, 4.6) + '</g>';
+    return wrapG('ido-dice', s, o);
+  }
+  G.dice = function (x, y) { return { x: x, y: y, a: 22, t: 18 }; };
+  D.Dice = Dice;
+
+  // Vault: a safe for what must not leak: secrets, API keys, private data, PII. The door, its dial and its handle are
+  // on the front face. o: mat (default steel), highlight, enter, dim. (x, y) is the top-face centre; floor at y + 32.
+  // Outline G.vault(x, y).
+  function Vault(o) {
+    o = o || {}; var x = o.x, y = o.y, hu = 16, hv = 13, h = 32, s = '';
+    if (o.highlight) s += ring(x, y + h, hu + 7, hv + 7);
+    s += prism(x, y, hu, hv, h, o.mat || METAL, { sw: 1.5 });
+    var g = '<rect x="' + n(-hu + 3) + '" y="3" width="' + n(2 * hu - 6) + '" height="' + n(h - 6) + '" rx="1.4" fill="#e3e8ee" stroke="' + INK + '" stroke-width="1"' + NS + '/>';
+    g += '<rect x="' + n(-hu + 1.6) + '" y="7" width="2.6" height="5" rx=".8" fill="#8a93a2" stroke="' + INK + '" stroke-width=".7"' + NS + '/><rect x="' + n(-hu + 1.6) + '" y="' + n(h - 12) + '" width="2.6" height="5" rx=".8" fill="#8a93a2" stroke="' + INK + '" stroke-width=".7"' + NS + '/>';
+    g += '<circle cx="-3" cy="' + n(h / 2) + '" r="6.6" fill="#f7f8fa" stroke="' + INK + '" stroke-width="1.1"' + NS + '/>';
+    for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4; g += '<path d="M' + n(-3 + Math.cos(a) * 4.6) + ',' + n(h / 2 + Math.sin(a) * 4.6) + ' L' + n(-3 + Math.cos(a) * 6) + ',' + n(h / 2 + Math.sin(a) * 6) + '" stroke="' + INK + '" stroke-width=".7"' + NS + '/>'; }
+    g += '<circle cx="-3" cy="' + n(h / 2) + '" r="2.4" fill="#5d5466" stroke="' + INK + '" stroke-width=".8"' + NS + '/>';
+    g += '<path d="M8.6,' + n(h / 2 - 5) + ' V' + n(h / 2 + 5) + '" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"' + NS + '/><path d="M8.6,' + n(h / 2 - 5) + ' V' + n(h / 2 + 5) + '" stroke="#b9c1cc" stroke-width="1.6" stroke-linecap="round"' + NS + '/>';
+    s += '<g transform="' + onLeft(x, y, hv) + '">' + g + '</g>';
+    return wrapG('ido-vault', s, o);
+  }
+  G.vault = function (x, y) { return { x: x, y: y, a: 29, t: 32 }; };
+  D.Vault = Vault;
+
+  // Key: an API key, a token, a permission. It lies flat along V on a low stand, so links touch it. o: mat (default
+  // gold), stand (default true; false lays it on the floor), highlight, enter, dim. (x, y) is its centre; the floor is
+  // at y + 13 (y + 3 with no stand). Outline G.key(x, y, stand).
+  function Key(o) {
+    o = o || {}; var x = o.x, y = o.y, m = o.mat ? fills(o.mat) : GOLD, s = '';
+    var st = o.stand !== false;
+    if (o.highlight) s += ring(x, y + (st ? 13 : 2), 14, 30);
+    var shape = '<path d="M-24,0 a7.5,7.5 0 1,0 15,0 a7.5,7.5 0 1,0 -15,0 Z M-19.6,0 a3.1,3.1 0 1,0 6.2,0 a3.1,3.1 0 1,0 -6.2,0 Z" fill-rule="evenodd"/>' +
+      '<path d="M-10,-1.9 H20 V1.9 H18 V6.2 H14.6 V1.9 H12.4 V5 H9 V1.9 H-10 Z"/>';
+    s += st ? prism(x, y + 2.2, 10, 26, 11, 'slab', { sdy: 3 }) : floorShadow(x, y + 3, 22);
+    s += '<g transform="translate(0 2.2)"><g transform="' + onTopV(x, y) + '" fill="' + m.side + '" stroke="' + INK + '" stroke-width="1.1"' + '>' + shape + '</g></g>';
+    s += '<g transform="' + onTopV(x, y) + '" fill="' + m.top + '" stroke="' + INK + '" stroke-width="1.1">' + shape + '</g>';
+    return wrapG('ido-key', s, o);
+  }
+  G.key = function (x, y, stand) { return stand === false ? { x: x, y: y, a: 30, t: 3 } : { x: x, y: y, a: 36, t: 13, hu: 10, hv: 26 }; };
+  D.Key = Key;
+
+  // Card: a payment card lying flat, its number masked to the last four digits: PII, card data, a payment.
+  // o: last4 (default '1234'), mask (default true; false prints the published test number 4111 1111 1111 1111),
+  // mat (default blue), stand (default true: a low stand, so links touch it; false lays it on the floor), highlight,
+  // enter, dim. (x, y) is its centre; the floor is at y + 13 (y + 3 with no stand). Outline G.card(x, y, stand).
+  function Card(o) {
+    o = o || {}; var x = o.x, y = o.y, m = fills(o.mat || 'blue'), s = '';
+    var num = o.mask === false ? '4111 1111 1111 1111' : '•••• •••• •••• ' + (o.last4 || '1234');
+    var st = o.stand !== false;
+    if (o.highlight) s += ring(x, y + (st ? 13 : 2), 18, 30);
+    s += st ? prism(x, y + 2, 17, 26, 11, 'slab', { sdy: 3 }) : floorShadow(x, y + 3, 26);
+    var rect = '<rect x="-24" y="-15" width="48" height="30" rx="3.4"';
+    s += '<g transform="translate(0 2)"><g transform="' + onTopV(x, y) + '">' + rect + ' fill="' + m.side + '" stroke="' + INK + '" stroke-width="1.2"' + NS + '/></g></g>';
+    var g = rect + ' fill="' + m.top + '" stroke="' + INK + '" stroke-width="1.2"' + NS + '/>';
+    g += '<rect x="-18" y="-8" width="8" height="6" rx="1.2" fill="' + GOLD.top + '" stroke="' + INK + '" stroke-width=".7"' + NS + '/><path d="M-18,-5 H-10 M-14,-8 V-2" stroke="' + INK + '" stroke-opacity=".5" stroke-width=".6"' + NS + '/>';
+    g += txt(-18, 6.5, num, 4.4, { anchor: 'start', weight: 800 });
+    g += '<rect x="-18" y="9.5" width="14" height="1.6" rx=".8" fill="' + INK + '" fill-opacity=".35"/>';
+    s += '<g transform="' + onTopV(x, y) + '">' + g + '</g>';
+    return wrapG('ido-card', s, o);
+  }
+  G.card = function (x, y, stand) { return stand === false ? { x: x, y: y, a: 40, t: 3 } : { x: x, y: y, a: 43, t: 13, hu: 17, hv: 26 }; };
+  D.Card = Card;
+
+  // Gpu: a graphics card, whose memory decides what a model can run: the weights and the KV cache must both fit.
+  // o: memory [{f (share of the memory, 0 to 1), mat}] filled from the back on the long side face (the rest is free),
+  // mat (the shroud), highlight, enter, dim. It lies flat with its long side along V. (x, y) is the top-face centre
+  // of the shroud; floor at y + 13. Outline G.gpu(x, y).
+  function Gpu(o) {
+    o = o || {}; var x = o.x, y = o.y, hu = 11, hv = 30, h = 10, s = '';
+    if (o.highlight) s += ring(x, y + 13, hu + 8, hv + 8);
+    s += prism(x, y + h, hu + 1, hv + 2, 3, { top: '#5c8f6a', side: '#3f6b4f' }, { sdy: 3, sw: 1.2 });
+    var fg = '';
+    for (var i = -hv + 3; i < hv - 2; i += 4) fg += '<rect x="' + n(i) + '" y="' + n(h + .6) + '" width="2.4" height="1.8" fill="' + GOLD.top + '"/>';
+    s += '<g transform="' + onRight(x, y, hu + 1) + '">' + fg + '</g>';
+    s += prism(x, y, hu, hv, h, o.mat || METAL, { shadow: false, sw: 1.4 });
+    var fans = '';
+    [-14, 14].forEach(function (b) {
+      fans += '<circle cx="0" cy="' + b + '" r="9.6" fill="#3d3947" stroke="' + INK + '" stroke-width="1"' + NS + '/>';
+      for (var k = 0; k < 5; k++) { var a = k * 2 * Math.PI / 5; fans += '<path d="M' + n(Math.cos(a) * 2.6) + ',' + n(b + Math.sin(a) * 2.6) + ' Q' + n(Math.cos(a + .6) * 7) + ',' + n(b + Math.sin(a + .6) * 7) + ' ' + n(Math.cos(a + 1.1) * 8.4) + ',' + n(b + Math.sin(a + 1.1) * 8.4) + '" fill="none" stroke="#9aa3b2" stroke-width="1.6" stroke-linecap="round"' + NS + '/>'; }
+      fans += '<circle cx="0" cy="' + b + '" r="2.6" fill="#c9d0da" stroke="' + INK + '" stroke-width=".8"' + NS + '/>';
+    });
+    s += '<g transform="' + onTop(x, y) + '">' + fans + '</g>';
+    var mem = o.memory || [{ f: .55, mat: 'purple' }, { f: .25, mat: 'yellow' }], bar = '', b0 = -hv + 3, W = 2 * hv - 6, acc = 0;
+    bar += '<rect x="' + n(b0) + '" y="3" width="' + n(W) + '" height="4.6" rx="1" fill="#fbf6ef" stroke="' + INK + '" stroke-width=".8"' + NS + '/>';
+    mem.forEach(function (p) {
+      var w = Math.max(0, Math.min(1 - acc, p.f)) * W, col = MATS[p.mat] ? MATS[p.mat][3] : (p.mat || '#cbbae6');
+      if (w > 0) bar += '<rect x="' + n(b0 + acc * W) + '" y="3" width="' + n(w) + '" height="4.6" fill="' + col + '" stroke="' + INK + '" stroke-width=".6"' + NS + '/>';
+      acc += w / W;
+    });
+    s += '<g transform="' + onRight(x, y, hu) + '">' + bar + '</g>';
+    var br = Q(x, y, 0, -hv);   // the metal bracket on the front-left end
+    s += '<g transform="' + planeU(br[0], br[1]) + '"><rect x="' + (-hu - 1.5) + '" y="-3" width="' + (2 * hu + 3) + '" height="' + (h + 6) + '" rx=".8" fill="' + METAL.side + '" stroke="' + INK + '" stroke-width="1.1"' + NS + '/>' +
+      '<path d="M-7,1 V' + (h + 1) + ' M-3,1 V' + (h + 1) + ' M1,1 V' + (h + 1) + '" stroke="' + INK + '" stroke-opacity=".5" stroke-width="1.2"' + NS + '/></g>';
+    return wrapG('ido-gpu', s, o);
+  }
+  G.gpu = function (x, y) { return { x: x, y: y, a: 44, t: 13, hu: 12, hv: 32 }; };
+  D.Gpu = Gpu;
+
+  // Container: a shipping container: a container image, a deploy, one sealed and versioned package.
+  // o: mat (default orange), label (one short word on the long side), highlight, enter, dim. Long side along V,
+  // doors on the front-left end. (x, y) is the top-face centre; floor at y + 26. Outline G.container(x, y).
+  function Container(o) {
+    o = o || {}; var x = o.x, y = o.y, hu = 12, hv = 30, h = 26, s = '';
+    if (o.highlight) s += ring(x, y + h, hu + 7, hv + 7);
+    s += prism(x, y, hu, hv, h, o.mat || 'orange', { sw: 1.5 });
+    var side = '';
+    for (var b = -hv + 3; b <= hv - 3; b += 3.4) side += '<path d="M' + n(b) + ',2 V' + (h - 2) + '" stroke="' + INK + '" stroke-opacity=".16" stroke-width="1"' + NS + '/>';
+    if (o.label) side += '<rect x="-15" y="' + n(h / 2 - 6) + '" width="30" height="11" rx="2" fill="#fbf6ef" stroke="' + INK + '" stroke-width=".8"' + NS + '/>' + txt(0, h / 2 + 2.6, o.label, 7.2, { weight: 800 });
+    s += '<g transform="' + onRight(x, y, hu) + '">' + side + '</g>';
+    var door = '<path d="M0,2 V' + (h - 2) + '" stroke="' + INK + '" stroke-opacity=".55" stroke-width="1"' + NS + '/>';
+    [-8, -4, 4, 8].forEach(function (a) { door += '<path d="M' + a + ',3 V' + (h - 3) + '" stroke="' + INK + '" stroke-opacity=".45" stroke-width="1.4"' + NS + '/><rect x="' + (a - 1.2) + '" y="' + n(h / 2 - 1.5) + '" width="2.4" height="3" rx=".6" fill="' + INK + '" fill-opacity=".55"/>'; });
+    s += '<g transform="' + onLeft(x, y, hv) + '">' + door + '</g>';
+    return wrapG('ido-container', s, o);
+  }
+  G.container = function (x, y) { return { x: x, y: y, a: 42, t: 26, hu: 12, hv: 30 }; };
+  D.Container = Container;
+
+  // Socket: a power strip with sockets in a row along V: one standard plug for many tools (MCP), a slot for an
+  // adapter. o: ports (default 4), plugged [index | {i, mat}] (a plug with a short cable in that socket), on (default
+  // true: the switch light is green), highlight, enter, dim. (x, y) is the top-face centre; floor at y + 7.
+  // Outline G.socket(x, y, ports).
+  function Socket(o) {
+    o = o || {}; var x = o.x, y = o.y, k = o.ports || 4, hu = 9, hv = 7 * k + 5, h = 7, s = '';
+    if (o.highlight) s += ring(x, y + h, hu + 7, hv + 7);
+    var tail = Q(x, y + 4, 0, hv);
+    s += cable('M' + P(tail) + ' q8,-4 14,2 t12,4', 3);
+    s += prism(x, y, hu, hv, h, { top: '#fbf8f3', side: '#e2dbd0' }, { sw: 1.4 });
+    var g = '', bs = [];
+    for (var i = 0; i < k; i++) bs.push(-hv + 12 + 14 * i);
+    g += '<rect x="-3" y="' + n(-hv + 2) + '" width="6" height="4" rx="1.2" fill="' + (o.on === false ? BAD : '#7fc278') + '" stroke="' + INK + '" stroke-width=".8"' + NS + '/>';
+    bs.forEach(function (b) {
+      g += '<rect x="-4.8" y="' + n(b - 4.8) + '" width="9.6" height="9.6" rx="2.4" fill="#efe9e0" stroke="' + INK + '" stroke-width=".8"' + NS + '/>' +
+        '<rect x="-2.6" y="' + n(b - 2.2) + '" width="5.2" height="1.3" rx=".6" fill="' + INK + '"/><rect x="-2.6" y="' + n(b + .9) + '" width="5.2" height="1.3" rx=".6" fill="' + INK + '"/>';
+    });
+    s += '<g transform="' + onTop(x, y) + '">' + g + '</g>';
+    var plugs = (o.plugged || []).map(function (p) { return typeof p === 'number' ? { i: p } : p; }).filter(function (p) { return p.i >= 0 && p.i < k; });
+    plugs.sort(function (a, b) { return b.i - a.i; });
+    plugs.forEach(function (p) {
+      var c = Q(x, y, 0, bs[p.i]);
+      s += prism(c[0], c[1] - 8, 4, 4, 8, p.mat || 'blue', { shadow: false, sw: 1.1 });
+      s += cable('M' + P([c[0], c[1] - 9]) + ' q-2,-9 -11,-11 t-10,4', 2.6);
+    });
+    return wrapG('ido-socket', s, o);
+  }
+  G.socket = function (x, y, k) { var hv = 7 * (k || 4) + 5; return { x: x, y: y, a: 9 + hv, t: 7, hu: 9, hv: hv }; };
+  D.Socket = Socket;
+
+  // Table: rows and columns on a floor tile: a database table, a dataset, a test set, a spreadsheet, a results grid.
+  // Rows run along U (the header at the back), columns along V. o: rows (default 4, not counting the header), cols
+  // (default 3), header (default true: a blue first row), hl (a row index, or a list, to light in orange), status
+  // [ 'ok' | 'bad' | '' per row] (colours the last cell green or red), highlight, enter, dim.
+  // (x, y) is the top-face centre; floor at y + 5. Outline G.table(x, y, rows, cols).
+  function Table(o) {
+    o = o || {}; var x = o.x, y = o.y, R = o.rows || 4, C = o.cols || 3, head = o.header !== false, ch = 10, cw = 16, s = '';
+    var NR = R + (head ? 1 : 0), su = NR * ch / 2 + 4, sv = C * cw / 2 + 4, hl = o.hl == null ? [] : [].concat(o.hl), g = '';
+    if (o.highlight) s += ring(x, y + 8, su + 8, sv + 8);
+    s += prism(x, y, su, sv, 5, 'slab', { sdy: 3 });
+    for (var r = 0; r < NR; r++) {
+      var row = r - (head ? 1 : 0), isH = head && r === 0, lit = !isH && hl.indexOf(row) >= 0, st = !isH && o.status ? o.status[row] : '';
+      for (var c = 0; c < C; c++) {
+        var fill = isH ? '#a9c5e8' : lit ? '#f3b47f' : (c === C - 1 && st === 'ok') ? '#9fd28f' : (c === C - 1 && st === 'bad') ? '#ef8a80' : '#fdfaf5';
+        g += '<rect x="' + n(-NR * ch / 2 + r * ch + .7) + '" y="' + n(-C * cw / 2 + c * cw + .7) + '" width="' + n(ch - 1.4) + '" height="' + n(cw - 1.4) + '" rx="1.2" fill="' + fill + '" stroke="' + INK + '" stroke-width="' + (lit ? 1 : .7) + '"' + NS + '/>';
+      }
+    }
+    s += '<g transform="' + onTop(x, y) + '">' + g + '</g>';
+    return wrapG('ido-table', s, o);
+  }
+  G.table = function (x, y, R, C) { var hu = ((R || 4) + 1) * 5 + 4, hv = (C || 3) * 8 + 4; return { x: x, y: y, a: hu + hv, t: 5, hu: hu, hv: hv }; };
+  D.Table = Table;
+
+  // Podium: a ranking: a leaderboard, a benchmark, reranked results, the best of several runs. Three steps in a row
+  // along V: first in the middle (tallest), second at the front-left, third at the back-right, each numbered on its
+  // front-right face. o: highlight, enter, dim. (x, y) is the top-face centre of the first step; floor at y + 24.
+  // Outline G.podium(x, y).
+  function Podium(o) {
+    o = o || {}; var x = o.x, y = o.y, F = y + 24, s = '';
+    if (o.highlight) s += ring(x, F, 19, 41);
+    [{ v: 22, h: 10, k: 3, mat: 'orange' }, { v: 0, h: 24, k: 1, mat: 'yellow' }, { v: -22, h: 16, k: 2, mat: 'slab' }].forEach(function (st) {
+      var c = Q(x, F - st.h, 0, st.v);
+      s += prism(c[0], c[1], 11, 11, st.h, st.mat, { sdy: 3 });
+      s += '<g transform="' + onRight(c[0], c[1], 11) + '">' + txt(0, Math.min(st.h / 2 + 3.6, st.h - 1.5), String(st.k), st.h < 12 ? 7 : 9, { weight: 800 }) + '</g>';
+    });
+    return wrapG('ido-podium', s, o);
+  }
+  G.podium = function (x, y) { return { x: x, y: y, a: 44, t: 24, hu: 11, hv: 33 }; };
+  D.Podium = Podium;
+
+  // Photo: a picture in a frame on a small foot: an image as input, a screenshot, a scanned page, a chart in a
+  // document. o: mat (the frame), highlight, enter, dim. (x, y) is the top-face centre of the frame; floor at y + 34.
+  // Outline G.photo(x, y).
+  function Photo(o) {
+    o = o || {}; var x = o.x, y = o.y, hu = 15, hv = 2, h = 30, s = '';
+    if (o.highlight) s += ring(x, y + h + 4, hu + 6, 14);
+    s += prism(x, y + h, hu - 4, 7, 4, 'slab', { sdy: 3 });
+    s += prism(x, y, hu, hv, h, o.mat || WOOD, { shadow: false, sw: 1.4 });
+    var g = '<rect x="' + (-hu + 3) + '" y="3" width="' + (2 * hu - 6) + '" height="' + (h - 6) + '" fill="#dcecf8" stroke="' + INK + '" stroke-width=".9"' + NS + '/>' +
+      '<circle cx="6" cy="9" r="3.2" fill="#f6cd82" stroke="' + INK + '" stroke-width=".7"' + NS + '/>' +
+      '<path d="M' + (-hu + 3) + ',' + (h - 3) + ' L-5,12 L1,20 L5,15.5 L' + (hu - 3) + ',' + (h - 3) + ' Z" fill="#b3d79f" stroke="' + INK + '" stroke-width=".8" stroke-linejoin="round"' + NS + '/>' +
+      '<path d="M-5,12 L-2.4,15.6 L-4.2,15 L-6.2,16.4 Z" fill="#fff"/>';
+    s += '<g transform="' + onLeft(x, y, hv) + '">' + g + '</g>';
+    return wrapG('ido-photo', s, o);
+  }
+  G.photo = function (x, y) { return { x: x, y: y, a: 22, t: 34 }; };
+  D.Photo = Photo;
+
+  // Mic: a desk microphone: speech as input, a voice agent, a recorded call. o: waves (true: sound arcs beside it),
+  // mat (the base), highlight, enter, dim. (x, y) is the top of the head; floor at y + 44. Outline G.mic(x, y).
+  function Mic(o) {
+    o = o || {}; var x = o.x, y = o.y, F = y + 44, s = '';
+    if (o.highlight) s += floorRing(x, F, 22);
+    s += cyl(x, F - 4, 12, 4, o.mat || DARK, { shadow: true, sw: 1.3 });
+    s += '<path d="M' + P([x, F - 4]) + ' V' + n(y + 24) + '" stroke="' + INK + '" stroke-width="4.4" stroke-linecap="round"/><path d="M' + P([x, F - 5]) + ' V' + n(y + 24) + '" stroke="#9aa3b2" stroke-width="2.2"/>';
+    s += '<path d="M' + P([x - 9, y + 12]) + ' Q' + P([x - 9, y + 25]) + ' ' + P([x, y + 25]) + ' Q' + P([x + 9, y + 25]) + ' ' + P([x + 9, y + 12]) + '" fill="none" stroke="' + INK + '" stroke-width="2.4" stroke-linecap="round"/>';
+    s += '<rect x="' + n(x - 6.5) + '" y="' + n(y) + '" width="13" height="21" rx="6.5" fill="' + METAL.round + '" stroke="' + INK + '" stroke-width="1.5"/>';
+    for (var i = 0; i < 4; i++) s += '<path d="M' + P([x - 4, y + 4.5 + i * 2.6]) + ' H' + n(x + 4) + '" stroke="' + INK + '" stroke-opacity=".4" stroke-width=".9"/>';
+    s += '<path d="M' + P([x - 6.5, y + 15]) + ' H' + n(x + 6.5) + '" stroke="' + INK + '" stroke-width="1"/>';
+    if (o.waves) s += '<path d="M' + P([x + 12, y + 4]) + ' Q' + P([x + 16, y + 10]) + ' ' + P([x + 12, y + 16]) + ' M' + P([x + 17, y + 1]) + ' Q' + P([x + 23, y + 10]) + ' ' + P([x + 17, y + 19]) + '" fill="none" stroke="' + OK + '" stroke-width="1.6" stroke-linecap="round"/>';
+    return wrapG('ido-mic', s, o);
+  }
+  G.mic = function (x, y) { return { x: x, y: y, a: 9, t: 44 }; };
+  D.Mic = Mic;
+
   /* ---------- Outlines and catalog ---------- */
   G.person = function (x, y) { return { x: x, y: y, a: 20, t: 40 }; };
   G.docs = function (x, y) { return { x: x, y: y, a: 30, t: 16 }; };
@@ -552,7 +1162,7 @@
   G.gate = function (x, y) { return { x: x, y: y, a: 24, t: 30 }; };
 
   var CATALOG = [
-    { name: 'Person', geo: 'person', what: 'a user, customer, student, librarian, engineer, support agent, teacher', roles: Object.keys(ROLES) },
+    { name: 'Person', geo: 'person', what: 'a user, customer, student, librarian, engineer, support agent, teacher, or an AI agent (role bot)', roles: Object.keys(ROLES) },
     { name: 'Docs', geo: 'docs', what: 'documents, pages, a corpus, a knowledge base input' },
     { name: 'Shelf', geo: 'shelf', what: 'a handbook, a library, stored knowledge' },
     { name: 'Model', geo: 'model', what: 'an LLM or any trained model' },
@@ -569,6 +1179,30 @@
     { name: 'Budget', geo: 'budget', what: 'a context window as a tray with a hard end wall: parts fill it, overflow lies beside its far end in red (links reach its ends along V)' },
     { name: 'MeaningMap', geo: 'meaningMap', what: 'an embedding space squashed to two dimensions: pins for texts, arrows for vectors from the centre, an angle arc for cosine similarity (links reach its sides along U or V)' },
     { name: 'PairGrid', geo: 'pairGrid', what: 'the attention pattern: an n x n tile with one cell per pair of tokens (rows look, columns are looked at); with mask, only the lower triangle fills (links reach its sides along U or V)' },
+    { name: 'Form', geo: 'form', what: 'a paper form on a clipboard: a JSON schema, a test case, a ticket, a checklist, a scorecard (rows with tick or cross marks)' },
+    { name: 'Receipt', geo: 'receipt', what: 'a slip from a till: an itemized cost, a trace as an itemized statement, an answer with its sources' },
+    { name: 'Ledger', geo: 'ledger', what: 'an open log book, append only: a trace log, event history, audit record, durable agent history, write-ahead log, saved threads' },
+    { name: 'Bucket', geo: 'bucket', what: 'a token bucket: a rate limit or a quota (fill level, a token dripping in)' },
+    { name: 'Conveyor', geo: 'conveyor', what: 'a belt with boxes: a pipeline, a queue, a batch, an ingest job, a CI run (links reach its ends along its axis)' },
+    { name: 'Trays', geo: 'trays', what: 'a sorting rack with cubbies: classes or intents, IVF clusters, the routes a router picks (the cubby hit is green)' },
+    { name: 'Signpost', geo: 'signpost', what: 'a router: arrow boards along the axes, the route taken in green' },
+    { name: 'Funnel', geo: 'funnel', what: 'many in, few out: retrieve wide then rerank, a top-k cut, a filter, a threshold' },
+    { name: 'Lens', geo: 'lens', what: 'a magnifying glass: search, a close look at traces, error analysis, a reviewer reading one case' },
+    { name: 'Scales', geo: 'scales', what: 'a balance: a judge, a comparison, a pairwise eval, a trade-off (tilt and an item on each pan)' },
+    { name: 'Gauge', geo: 'gauge', what: 'a dial with green, yellow and red zones: a metric against a limit, a budget cap, an error rate, a latency target' },
+    { name: 'Stopwatch', geo: 'stopwatch', what: 'measured time: latency, time to first token, a timeout, a deadline (value shows the time used)' },
+    { name: 'Coins', geo: 'coins', what: 'stacks of coins: a cost, a price per call, a budget; a taller stack costs more' },
+    { name: 'Dice', geo: 'dice', what: 'chance: sampling above temperature 0, a run that can differ, trials for pass@k' },
+    { name: 'Vault', geo: 'vault', what: 'a safe: secrets, API keys, private data, PII' },
+    { name: 'Key', geo: 'key', what: 'an API key, a token, a permission (on a low stand; stand false lays it flat)' },
+    { name: 'Card', geo: 'card', what: 'a payment card with a masked number: PII, card data, a payment (on a low stand; stand false lays it flat)' },
+    { name: 'Gpu', geo: 'gpu', what: 'a graphics card and its memory: weights and KV cache must both fit (memory bar on the long side)' },
+    { name: 'Container', geo: 'container', what: 'a shipping container: a container image, a deploy, a sealed and versioned package' },
+    { name: 'Socket', geo: 'socket', what: 'a power strip: one standard plug for many tools (MCP), a slot for an adapter (plugs in some sockets)' },
+    { name: 'Table', geo: 'table', what: 'rows and columns: a database table, a dataset, a test set, a results grid (header, a lit row, pass or fail per row)' },
+    { name: 'Podium', geo: 'podium', what: 'a ranking: a leaderboard, a benchmark, reranked results, the best of several runs' },
+    { name: 'Photo', geo: 'photo', what: 'a framed picture: an image as input, a screenshot, a scanned page' },
+    { name: 'Mic', geo: 'mic', what: 'a desk microphone: speech as input, a voice agent, a recorded call' },
     { name: 'Say', geo: null, what: 'a chat message: anything a person or a bot says (bright, with an avatar; from person | bot, verdict right | wrong)' },
     { name: 'Device', geo: 'device', what: 'a laptop on a desk (core)' },
     { name: 'Server', geo: 'server', what: 'a rack of machines (core)' },

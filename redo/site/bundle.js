@@ -295,7 +295,15 @@
     // step k cells along an axis from (x, y): axis 'U' | 'V' | '-U' | '-V'
     move: function (x, y, axis, k) { var d = { U: [14, 7], V: [14, -7], '-U': [-14, -7], '-V': [-14, 7] }[axis]; return [x + d[0] * k, y + d[1] * k]; }
   };
-  function hull(o) { var b = o.a / 2; return [[o.x, o.y - b], [o.x + o.a, o.y], [o.x + o.a, o.y + o.t], [o.x, o.y + b + o.t], [o.x - o.a, o.y + o.t], [o.x - o.a, o.y]]; }
+  // An outline is {x, y, a, t}: a square prism with half-width a. A long thing also gives hu and hv (half-lengths along
+  // U and V, with a = hu + hv), so links stop at its real sides.
+  function hull(o) {
+    if (o.hu != null && o.hv != null) {
+      var u = o.hu, v = o.hv, x = o.x, y = o.y, t = o.t, T = [x - u + v, y - (u + v) / 2], R = [x + u + v, y + (u - v) / 2], B = [x + u - v, y + (u + v) / 2], L = [x - u - v, y + (v - u) / 2];
+      return [T, R, [R[0], R[1] + t], [B[0], B[1] + t], [L[0], L[1] + t], L];
+    }
+    var b = o.a / 2; return [[o.x, o.y - b], [o.x + o.a, o.y], [o.x + o.a, o.y + o.t], [o.x, o.y + b + o.t], [o.x - o.a, o.y + o.t], [o.x - o.a, o.y]];
+  }
   function hitPoly(a, b, P) {
     var best = null, dx = b[0] - a[0], dy = b[1] - a[1];
     for (var i = 0; i < P.length; i++) {
