@@ -1,0 +1,416 @@
+{
+ "id": "w01d1",
+ "title": "What an AI engineer does",
+ "minutes": 35,
+ "goal": "By the end, you can explain how an AI engineer differs from an ML engineer and a data scientist. You can back it with numbers from 2026 job ads, and sketch a typical week.",
+ "guess": {
+  "q": "A study read 889 \"AI engineer\" job ads from January 2026. About what share were mainly about training models (classic machine learning)?",
+  "options": [
+   "About half",
+   "About a quarter",
+   "About one in ten",
+   "Under 2%"
+  ],
+  "answer": 3,
+  "why": "Under 2%. About 70% were about building apps on existing models, and about 28.5% were platform and backend work around them."
+ },
+ "terms": [
+  {
+   "term": "Foundation model",
+   "plain": "A large model trained by a lab on huge amounts of text. Other teams then build on it."
+  },
+  {
+   "term": "AI engineer",
+   "plain": "Builds, tests and runs products on top of a model that someone else trained."
+  },
+  {
+   "term": "ML engineer",
+   "plain": "Trains models from data, and runs the pipelines that train them again and serve them."
+  },
+  {
+   "term": "Data scientist",
+   "plain": "Answers business questions with data and statistics, or builds focused predictors like a fraud score."
+  },
+  {
+   "term": "AI researcher",
+   "plain": "Invents new kinds of models and new ways to train them."
+  },
+  {
+   "term": "Eval",
+   "plain": "A repeatable test that scores the outputs of a model, so that you can tell whether a change helped."
+  },
+  {
+   "term": "Training",
+   "plain": "The step where a model sees a huge pile of examples and changes, bit by bit, until its guesses get good."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Four jobs that sound alike",
+   "body": "Picture a Monday at PayRiver, a made-up bill-payment company. Your manager forwards three job ads and asks, \"Which one of these is the job that we need?\" The titles do not help. Job ads mix these titles up, and smart people mix them up too, because all four jobs touch models.\n\nSo sort them with two questions. What does the person start with? And what do they ship?\n\nTwo words first. A model here is a program that learned its behavior from examples. Nobody wrote its rules by hand. That step is training. You show the model a huge pile of examples, and you adjust it, bit by bit, until its guesses get good. Training a large model can take months and cost millions of dollars, so few teams do it.\n\nNow the four jobs:\n\n- A data scientist starts with business data and ships answers, such as reports and forecasts. Data scientists also build focused predictors, like a fraud score or a product recommender.\n- An ML (machine learning) engineer starts with training data and ships a trained model. The ML engineer also ships the pipeline that trains it again on fresh data, because patterns like fraud change over time.\n- An AI engineer starts with a model that someone else trained, and ships a product feature built on it.\n- An AI researcher invents new models and new ways to train them.\n\nThe model that an AI engineer starts from is a foundation model: a large model trained by a lab, such as Claude or Qwen. Other teams build on top of it.\n\n**Sort a role by what it starts with and what it ships.**\n\nA 2023 essay by swyx, [\"The Rise of the AI Engineer\"](https://www.latent.space/p/ai-engineer), adds a useful picture. Imagine a line at the API of the model, the point where your code sends text in and gets text back. ML engineers and researchers work below the line, on the training of models. AI engineers work above it, on the product and the service around the model.\n\nThe line is soft. AI engineers sometimes fine-tune a model, which means that they train it a little more on their own examples. And researchers sometimes build apps.\n\nSo the titles have a clear shape. Next, your manager asks a fair question: how many real jobs have each shape?",
+   "refs": [
+    {
+     "title": "The Rise of the AI Engineer",
+     "url": "https://www.latent.space/p/ai-engineer",
+     "kind": "read"
+    },
+    {
+     "title": "Andrej Karpathy: how software changes again (talk)",
+     "url": "https://www.youtube.com/watch?v=LCEmiRjPEtQ",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "Sort three ads with a script",
+    "minutes": 4,
+    "steps": [
+     "In the course repo (`~/code/ai-from-zero-labs`), run `uv run python w01/ad_mapper.py`. The script reads the three fake ads in `w01/ads/`.",
+     "Read each verdict and the signal words behind it.",
+     "Paste the line `Train and retrain fraud models on labeled transactions using PyTorch.` into `w01/ads/payments_support.txt`. Then run the script again.",
+     "Delete the pasted line, so that the next try starts clean."
+    ],
+    "expect": "Three verdicts: `fraud_models.txt` is an ML engineer role, `llm_gateway.txt` is the support kind, and `payments_support.txt` is the app-building kind. With the fraud line pasted in, the payments ad flips to ML engineer. The script only counts words, so you still read each ad yourself."
+   }
+  },
+  {
+   "h": "What the 2026 job ads say",
+   "body": "Two studies of 2026 job ads give a clear picture. The first, by [AI Shipping Labs](https://aishippinglabs.com/blog/what-is-an-ai-engineer-based-on-job-descriptions), read 889 AI engineer ads from five US and European cities in January 2026. It sorted the roles like this:\n\n- About 70% built apps on models, such as RAG features and agents.\n- About 28.5% were support roles: platform and backend work around the models.\n- Under 2% were classic model training.\n\nTwo of those words are new. RAG looks up your own documents and hands the right parts to the model. An agent is a model that asks your code to run functions, again and again, until a task is done.\n\nAlmost all of the roles (95.6%) were about systems in production. These were the AI skills that the ads asked for most:\n\n1. RAG: 35.9%.\n2. Prompt engineering, the work of writing and testing the instructions that you send the model: 29.1%.\n3. Connections to model APIs: 25.4%.\n4. Agents: 14.4%.\n\nFine-tuning (8.5%) and model training (6.4%) were small asks. That study used an AI model to sort the ads, so treat its numbers as close estimates.\n\nThe second study, by [Axial Search](https://axialsearch.com/insights/ai-ml-engineering-jobs/), counted 43,480 US AI engineering ads from January to early July 2026. That is about 1,550 a week, with a median posted salary of $176,000. Python led the languages in both studies, but the two disagree on how much: 82.5% in one, and 62% in the other. Java and other JVM (Java Virtual Machine) languages did not appear in the skill list of the first study.\n\nBack at PayRiver, you now have a short answer for your manager. Most AI engineer jobs build on a model, and almost none train one. The next question is what that work looks like from day to day.",
+   "refs": [
+    {
+     "title": "What is an AI engineer? Based on job descriptions",
+     "url": "https://aishippinglabs.com/blog/what-is-an-ai-engineer-based-on-job-descriptions",
+     "kind": "read"
+    },
+    {
+     "title": "Inside the AI Engineering Job Market: 43,500 Postings Analyzed",
+     "url": "https://axialsearch.com/insights/ai-ml-engineering-jobs/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Count skills the way the study did",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w01/ad_mapper.py` again. Read the last block: the share of ads that ask for each skill.",
+     "Compare the RAG, prompts and LLM APIs lines with the 35.9%, 29.1% and 25.4% of the study.",
+     "Edit `MY_SKILLS` at the top of the script to match your own skills. Then run it once more."
+    ],
+    "expect": "With only three ads, every share is 33%, 67% or 100%. The study ran the same kind of count over 889 ads. The `skills to learn` lines change when you edit `MY_SKILLS`."
+   }
+  },
+  {
+   "h": "A typical week",
+   "body": "No study measures how AI engineers spend their hours. So this week is a sketch, built from job ads and from practitioners who write about their work. Picture the team at PayRiver that runs a support assistant for its bill-payment app.\n\n- Day 1: read 40 real conversations from last week. Note each place where the assistant went wrong.\n- Day 2: group the notes. The biggest group is \"found the wrong document\", so retrieval is the focus of this week. Retrieval finds the right document to hand the model.\n- Day 3: change how the documents split into small pieces, so that search can find the one piece that answers. Add 10 test cases, and run the eval suite: saved test questions with a check on each answer, run again after every change.\n- Day 4: try a cheaper model on the same evals, and compare quality and cost.\n- Day 5: ship behind a feature flag. Watch the traces (step-by-step logs of each request) and the cost dashboard.\n- All week: agree with product and legal on what the assistant can say, and what it must never say.\n\nNotice how little of that week is prompt writing. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/) teach evals to working engineers. They say that they spend 60 to 80% of their development time on error analysis and evaluation. Error analysis means that you read real outputs and sort the failures into types.\n\nYet only 4.5% of the January 2026 ads mentioned evaluation. Job ads seem to lag behind the real work. That gap is good news for you, because few candidates prepare for it.\n\nA week like this has a lot of familiar work in it. Next, we see how much of your background carries over.",
+   "refs": [
+    {
+     "title": "AI Evals: Everything You Need to Know",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    },
+    {
+     "title": "AI Engineering Pitfalls with Chip Huyen (TWIML)",
+     "url": "https://twimlai.com/podcast/twimlai/ai-engineering-pitfalls",
+     "kind": "listen"
+    }
+   ],
+   "try": {
+    "title": "Do the day 2 job",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w01/triage.py`. The script groups eight fake failure notes by type.",
+     "Add three notes of a new type to `NOTES`, such as `ignored cutoff | said a 6 pm payment posts the same day`.",
+     "Run it again. Check whether the focus of the week changes."
+    ],
+    "expect": "First run: `4  wrong doc` at the top, so the focus is 'wrong doc'. Your new type shows `3` and sits second. The focus moves only when a type passes the biggest group."
+   }
+  },
+  {
+   "h": "Why your background fits",
+   "body": "Much of production AI engineering is backend work around one unusual dependency, the model API:\n\n- It is slow.\n- It costs money per call.\n- Worse, it is sometimes wrong.\n\nThe ads ask for the skills that handle this, such as retries and cost control.\n\nHere is how your skills map across. The mapping comes from this course, which reads the ads. It is not a survey result.\n\n- API design maps to tool design. Agents call your functions, which are named tools, so clear names and inputs matter.\n- Retries and rate limits work as they do for any unreliable dependency.\n- Idempotency (a repeated call has no extra effect) matters more, because an agent can call a \"schedule payment\" tool twice.\n- Durable workflows keep a multi-step job going across crashes and restarts, and Temporal is one such tool. They fit long agent runs and human approval steps.\n- SQL and Postgres carry over to vector search (a search for text by meaning, with lists of numbers) and to the storage of test sets.\n- Tracing carries over, and traces become the raw material for evals.\n\nThe new parts are real, though. The biggest one is that the same input can give a different output. Ask \"When is my bill due?\" twice. You can get \"It is due on the 5th.\" and then \"Your payment is due March 5.\" Both are right, and an exact `assertEquals` fails on one of them.\n\nSo evals replace exact asserts. An eval checks what matters, such as \"gives the 5th as the due date\". The next lesson, w01d2, shows where the variation comes from. The rest of this course adds the other new skills, one week at a time.\n\nBefore you add any of these skills to a feature, one question comes first.",
+   "refs": [
+    {
+     "title": "Building A Generative AI Platform",
+     "url": "https://huyenchip.com/2024/07/25/genai-platform.html",
+     "kind": "read"
+    },
+    {
+     "title": "Patterns for Building LLM-based Systems & Products",
+     "url": "https://eugeneyan.com/writing/llm-patterns/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Watch an exact assert fail",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w01/exact_vs_check.py` two or three times.",
+     "Add a wrong reply, `\"The late fee is $35.\"`, to `PHRASINGS`. Then run it again."
+    ],
+    "expect": "The exact match passes only some runs, such as `exact match passed 3/10`, and the fact check passes `10/10`. With the wrong reply added, the fact check drops below 10, because now it catches a real error."
+   }
+  },
+  {
+   "h": "Before you build: does it need AI?",
+   "body": "Before any of that work starts, someone must decide whether the feature needs a model at all. Often that someone is you. [The People + AI Guidebook of Google](https://pair.withgoogle.com/chapter/user-needs/) points out that a simple rule-based solution often works just as well. A model is a poor fit when:\n\n- the result must be the same every time, like a payment amount\n- one mistake costs a lot\n- you must explain every decision in full\n- fast and cheap delivery matters more than what AI adds\n\nA model fits when the input is messy human language, and a nearly right answer still helps. For example, a model can sort free-text support messages by topic. \"my autopay didnt go thru??\" and \"Automatic payment failed\" mean the same thing, and no simple rule catches every way to say it.\n\n**Ask first whether the feature needs a model at all.**\n\nIf AI does fit, plan for a fast start and a slow finish. A demo can take a weekend. Reliable behavior takes months. The first generative AI team at LinkedIn (generative AI writes new text) finished about 80% of the basic design in the first month. Then the last stretch to 95% took four more months ([The New Stack](https://thenewstack.io/5-lessons-from-linkedins-first-foray-into-genai-development/)).\n\nThen plan for upkeep. Providers retire models on a schedule. [Anthropic gives at least 60 days of notice](https://platform.claude.com/docs/en/about-claude/model-deprecations), and calls to a retired model fail. So keep your evals ready to run again on the next model. Week 12 opens with \"Pick and scope the project\", which covers planning in depth.\n\nBack to the three ads from Monday. You can now sort each one by what it starts with and what it ships, and you know how common each kind is. Next, in w01d2, we look inside the model API, at the text that goes in and comes out.",
+   "refs": [
+    {
+     "title": "People + AI Guidebook: User needs and defining success (Google PAIR)",
+     "url": "https://pair.withgoogle.com/chapter/user-needs/",
+     "kind": "read"
+    },
+    {
+     "title": "5 lessons from LinkedIn's first foray into GenAI development (The New Stack)",
+     "url": "https://thenewstack.io/5-lessons-from-linkedins-first-foray-into-genai-development/",
+     "kind": "read"
+    },
+    {
+     "title": "Model deprecations (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run the fit check",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w01/fit_check.py`, and read the three verdicts.",
+     "Add a feature that you know from a payments product, in general terms, with your four answers.",
+     "Run it again. Do you agree with its verdict?"
+    ],
+    "expect": "The payment amount and the fraud block get `start with plain code`. The FAQ feature gets `a model may fit: build a small eval first`. Your feature gets a verdict, plus the questions that you answered yes."
+   }
+  }
+ ],
+ "analogy": "Think of the model as an engine that you buy from a supplier. Each role plays a part:\n\n- The ML engineer designs and builds engines.\n- The data scientist studies trip data to learn how people drive.\n- The AI engineer builds the car around the engine and runs the crash tests, so that real people can drive it safely.\n\nThe analogy breaks in one place. A real engine gives the same output for the same input. This engine can answer the same question differently each time.",
+ "diagram": "<svg viewBox=\"0 0 520 244\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Three roles. Data scientist: business data to insights. ML engineer: training data to a trained model. AI engineer: a trained model to a product feature.\"><rect class=\"bxt\" x=\"10\" y=\"14\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"88\" y=\"38.5\" font-size=\"13\" text-anchor=\"middle\">Data scientist</text><rect class=\"bx\" x=\"10\" y=\"88\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"88\" y=\"112.5\" font-size=\"13\" text-anchor=\"middle\">Business data</text><rect class=\"bx\" x=\"10\" y=\"162\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"88\" y=\"186.5\" font-size=\"13\" text-anchor=\"middle\">Insights</text><line class=\"ln\" x1=\"88\" y1=\"56\" x2=\"88\" y2=\"84\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"88\" y1=\"130\" x2=\"88\" y2=\"158\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"88\" y=\"226\" font-size=\"11\" text-anchor=\"middle\">SQL, stats, notebooks</text><rect class=\"bxg\" x=\"182\" y=\"14\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"38.5\" font-size=\"13\" text-anchor=\"middle\">ML engineer</text><rect class=\"bx\" x=\"182\" y=\"88\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"112.5\" font-size=\"13\" text-anchor=\"middle\">Training data</text><rect class=\"bx\" x=\"182\" y=\"162\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"186.5\" font-size=\"13\" text-anchor=\"middle\">Trained model</text><line class=\"ln\" x1=\"260\" y1=\"56\" x2=\"260\" y2=\"84\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"260\" y1=\"130\" x2=\"260\" y2=\"158\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"226\" font-size=\"11\" text-anchor=\"middle\">training, MLOps</text><rect class=\"bxo\" x=\"354\" y=\"14\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"432\" y=\"38.5\" font-size=\"13\" text-anchor=\"middle\">AI engineer</text><rect class=\"bx\" x=\"354\" y=\"88\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"432\" y=\"112.5\" font-size=\"13\" text-anchor=\"middle\">Trained model</text><rect class=\"bx\" x=\"354\" y=\"162\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"432\" y=\"186.5\" font-size=\"13\" text-anchor=\"middle\">Product feature</text><line class=\"ln\" x1=\"432\" y1=\"56\" x2=\"432\" y2=\"84\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"432\" y1=\"130\" x2=\"432\" y2=\"158\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"432\" y=\"226\" font-size=\"11\" text-anchor=\"middle\">prompts, RAG, evals</text></svg>",
+ "diagram_caption": "Each role starts somewhere different. The AI engineer starts where the ML engineer stops.",
+ "worked": {
+  "title": "Read one job ad",
+  "steps": [
+   {
+    "say": "Here is a made-up ad. Read it once. Then sort it with the two questions: what does the person start with, and what do they ship?",
+    "code": "Senior AI Engineer, Payments Support\nBuild a support assistant on hosted LLM APIs.\nOwn retrieval over policy documents and the eval suite.\nHandle rate limits, retries and fallbacks across providers.\nPython, FastAPI, Postgres, AWS. Nice to have: fine-tuning.",
+    "lang": "text"
+   },
+   {
+    "say": "Start with the input. \"Hosted LLM APIs\" means a model that someone else trained. That puts the job above the API line, so it is not an ML engineer role."
+   },
+   {
+    "say": "Now the output. A support assistant is a product feature. So this is an AI engineer role, of the app-building kind that about 70% of ads describe."
+   },
+   {
+    "say": "Look at the fourth line. Rate limits and fallbacks are backend work. Many ads mix both kinds, and a backend engineer starts strong on this mixed part."
+   },
+   {
+    "say": "Check the extras. Fine-tuning is only \"nice to have\". That matches the data: just 8.5% of ads asked for it. You can leave it for later."
+   },
+   {
+    "say": "Now compare one line from a different ad. It starts from data and ships a model, so it is ML engineering.",
+    "code": "Train and retrain fraud models on labeled transactions using PyTorch.",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "bash",
+   "title": "w01/ads (three fake ads)",
+   "src": "# Run from the repo root. Creates the three fake ads that w01/ad_mapper.py reads.\nmkdir -p w01/ads\ncat > w01/ads/payments_support.txt <<'EOF'\nSenior AI Engineer, Payments Support (fake ad for practice)\nBuild a support assistant on hosted LLM APIs.\nOwn retrieval over policy documents and the eval suite.\nHandle rate limits, retries and fallbacks across providers.\nPython, FastAPI, Postgres, AWS. Nice to have: fine-tuning.\nEOF\ncat > w01/ads/fraud_models.txt <<'EOF'\nMachine Learning Engineer, Risk (fake ad for practice)\nTrain and retrain fraud models on labeled transactions using PyTorch.\nBuild feature pipelines in Python and SQL.\nResearch new model designs with the data science team.\nEOF\ncat > w01/ads/llm_gateway.txt <<'EOF'\nAI Platform Engineer (fake ad for practice)\nScale our internal LLM gateway used by 40 product teams.\nAdd caching, rate limits and fallbacks between model providers.\nOwn latency and cost dashboards and the observability stack.\nGo or Python, Kubernetes, AWS.\nEOF\n",
+   "run": ""
+  },
+  {
+   "lang": "python",
+   "title": "w01/ad_mapper.py",
+   "src": "# w01/ad_mapper.py\n# Sort job ads with two questions: what does the person start with, and what do they ship?\n# It only counts signal words, so treat its verdict as a first guess and read the ad yourself.\nimport re\nimport sys\nfrom pathlib import Path\n\n# Config\nADS_DIR = Path(__file__).parent / \"ads\"  # one .txt file per ad\nBELOW_LINE = \"train|retrain|pretrain|label|pytorch|research\"  # building the model itself\nAPP = \"rag|retrieval|agent|assistant|chatbot|copilot|prompt|eval\"  # features on a model\nSUPPORT = \"gateway|platform|infra|scal|latenc|rate limit|fallback|observab\"  # service around it\nSKILLS = {  # skill: words that signal it\n    \"Python\": \"python\",\n    \"SQL databases\": \"sql|postgres|oracle\",\n    \"cloud\": \"aws|gcp|azure\",\n    \"APIs and services\": \"fastapi|rest|grpc|microservice\",\n    \"reliability\": \"retr(?:y|ies)|rate limit|fallback|idempoten\",\n    \"LLM APIs\": \"llm|openai|anthropic|claude\",\n    \"RAG\": \"rag|retrieval|vector\",\n    \"prompts\": \"prompt\",\n    \"evals\": \"eval\",\n    \"agents\": \"agent\",\n    \"fine-tuning\": \"fine-tun\",\n    \"model training\": \"train|pytorch\",\n}\nMY_SKILLS = {\"Python\", \"SQL databases\", \"cloud\", \"APIs and services\", \"reliability\"}  # edit me\n\n\ndef signals(text, pattern):\n    \"\"\"Distinct words in the text that start with one of the pattern's words.\"\"\"\n    return sorted({m.group(0) for m in re.finditer(rf\"\\b(?:{pattern})\\w*\", text)})\n\n\ndef verdict(text):\n    below, app, support = signals(text, BELOW_LINE), signals(text, APP), signals(text, SUPPORT)\n    if len(below) > max(len(app), len(support)):\n        return \"ML engineer (below the API line)\", below\n    if len(support) > len(app):\n        return \"AI engineer, support kind (platform and backend)\", support\n    return \"AI engineer, app-building kind\", app\n\n\npaths = [Path(p) for p in sys.argv[1:]] or sorted(ADS_DIR.glob(\"*.txt\"))\nasked = {skill: 0 for skill in SKILLS}\nfor path in paths:\n    text = path.read_text().lower()\n    kind, why = verdict(text)\n    found = [skill for skill, pattern in SKILLS.items() if signals(text, pattern)]\n    for skill in found:\n        asked[skill] += 1\n    print(f\"{path.name}: {kind}\")\n    print(f\"   signal words:    {', '.join(why) or 'none'}\")\n    print(f\"   skills you have: {', '.join(s for s in found if s in MY_SKILLS) or '-'}\")\n    print(f\"   skills to learn: {', '.join(s for s in found if s not in MY_SKILLS) or '-'}\")\n\nprint(f\"\\nShare of the {len(paths)} ads that ask for each skill:\")\nfor skill, n in sorted(asked.items(), key=lambda kv: -kv[1]):\n    if n:\n        print(f\"   {skill:<18} {n / len(paths):.0%}\")\n",
+   "run": "uv run python w01/ad_mapper.py"
+  },
+  {
+   "lang": "python",
+   "title": "w01/triage.py",
+   "src": "# w01/triage.py\n# Day 2 of the sample week: group last week's failure notes and find the biggest type.\nfrom collections import Counter\n\n# Config: one note per line, \"type | what you saw\". All fake.\nNOTES = \"\"\"\nwrong doc | refund question answered from the autopay page\nwrong doc | cutoff question answered from the statements page\nwrong number | said the late fee is 35 dollars (docs say 25)\ntoo long | five paragraphs for a yes or no question\nwrong doc | fee question answered from the refunds page\nmade up | promised a fee waiver that no policy offers\nwrong number | gave the cutoff as 6 pm (docs say 5 pm Eastern)\nwrong doc | dispute question answered from the autopay page\n\"\"\"\n\nnotes = [line.split(\" | \") for line in NOTES.strip().splitlines()]\ncounts = Counter(kind for kind, _ in notes)\nfor kind, n in counts.most_common():\n    print(f\"{n}  {kind}\")\ntop, n = counts.most_common(1)[0]\nprint(f\"\\nThis week's focus: '{top}' ({n} of {len(notes)} notes)\")\n",
+   "run": "uv run python w01/triage.py"
+  },
+  {
+   "lang": "python",
+   "title": "w01/exact_vs_check.py",
+   "src": "# w01/exact_vs_check.py\n# Why exact asserts break on model output. This fake \"model\" states the same fact in\n# different words, the way a real one does. An exact match fails often; a check on the\n# one fact that matters passes every time.\nimport random\n\n# Config\nRUNS = 10\nEXPECTED = \"The late fee is $25.\"\nPHRASINGS = [  # all correct, all worded differently\n    \"The late fee is $25.\",\n    \"You'll pay a $25 late fee.\",\n    \"A late payment costs $25.\",\n    \"Late fee: $25, charged after 5 pm on the due date.\",\n]\n\n\ndef fake_model(question):\n    return random.choice(PHRASINGS)\n\n\nexact = check = 0\nfor _ in range(RUNS):\n    reply = fake_model(\"How much is the late fee?\")\n    exact += reply == EXPECTED  # what a classic unit test asserts\n    check += \"$25\" in reply  # a code check on the fact itself\nprint(f\"exact match passed {exact}/{RUNS}\")\nprint(f\"fact check passed  {check}/{RUNS}\")\n",
+   "run": "uv run python w01/exact_vs_check.py"
+  },
+  {
+   "lang": "python",
+   "title": "w01/fit_check.py",
+   "src": "# w01/fit_check.py\n# Should this feature use a model at all? Answer four questions for each feature.\n# Each \"yes\" is a reason to prefer plain code, or to keep a person in the loop.\n\n# Config: the four questions from the lesson\nQUESTIONS = [\n    \"Must the result be the same every time?\",\n    \"Would one mistake cost a lot?\",\n    \"Must you explain every decision in full?\",\n    \"Does fast and cheap matter more than what AI adds?\",\n]\nFEATURES = {  # feature: answers to the four questions, in order (True means yes)\n    \"Calculate the amount of a scheduled payment\": [True, True, True, False],\n    \"Answer FAQ questions from the help pages\": [False, False, False, False],\n    \"Flag a payment as fraud and block the card\": [False, True, True, False],\n}\n\nfor feature, answers in FEATURES.items():\n    yes = [q for q, a in zip(QUESTIONS, answers) if a]\n    if not yes:\n        verdict = \"a model may fit: build a small eval first\"\n    elif len(yes) == 1:\n        verdict = \"maybe: keep a rule or a person in the loop\"\n    else:\n        verdict = \"start with plain code\"\n    print(f\"{feature}\\n   -> {verdict}\")\n    for q in yes:\n        print(f\"      yes: {q}\")\n",
+   "run": "uv run python w01/fit_check.py"
+  }
+ ],
+ "kotlin": "These scripts do plain text work, so the JVM needs no AI library for them. The core of the ad mapper is a regex count. Here it is in Kotlin. Paste it into a Kotlin scratch file in IntelliJ IDEA.\n\n```kotlin\nval app = Regex(\"\"\"\\b(rag|retrieval|agent|assistant|prompt|eval)\\w*\"\"\")\nval support = Regex(\"\"\"\\b(gateway|platform|infra|scal|latenc|fallback)\\w*\"\"\")\n\nfun kind(ad: String): String {\n    val text = ad.lowercase()\n    val a = app.findAll(text).map { it.value }.toSet().size\n    val s = support.findAll(text).map { it.value }.toSet().size\n    return if (s > a) \"support kind\" else \"app-building kind\"\n}\n\nfun main() {\n    println(kind(\"Scale our LLM gateway. Add rate limits and fallbacks.\"))  // support kind\n}\n```",
+ "mistake": "The usual mistake: you start with the math of how models train. Many backend engineers think that they must master neural networks first. The ads say otherwise: under 2% are training roles, and most ask for work on top of model APIs, such as RAG. Learn how models behave from the outside first. Go deeper only when a problem needs it.",
+ "tie_in": "Your payments platform already has the hard parts that an AI feature needs, such as idempotency keys and durable workflows. It lacks a way to test outputs that vary, and evals add that.",
+ "task": {
+  "title": "Map two real job ads",
+  "steps": [
+   "Find two AI engineer job ads on any job site. Pick two that sound like work that you want.",
+   "Save each one as a text file in `w01/ads/`, such as `w01/ads/real1.txt` and `w01/ads/real2.txt`.",
+   "Run `uv run python w01/ad_mapper.py w01/ads/real1.txt w01/ads/real2.txt`.",
+   "For each ad, write one line in `w01/NOTES.md`: what does this person start with, and what do they ship? Compare your line with the verdict of the script.",
+   "Where you disagree with the script, find the words that fooled it.",
+   "Copy the skills to learn from both ads into `w01/NOTES.md`. This is your personal list for the next 14 weeks.",
+   "For one of the two jobs, write your own version of a typical week, one line per day.",
+   "Commit: `git add -A && git commit -m \"w01d1\"`."
+  ],
+  "hints": [
+   "Look at the verbs. \"Train\", \"pretrain\" and \"label data\" point below the API line. \"Integrate\", \"evaluate\" and \"deploy\" point above it.",
+   "If the first duties talk about scale, gateways or platforms, the role leans toward support.",
+   "If the script misreads a mixed ad, add a signal word to `APP` or `SUPPORT`, and run it again."
+  ],
+  "done_when": "You can say in two sentences how each ad differs from an ML engineer role, and you have a list of new skills."
+ },
+ "explain_back": {
+  "prompt": "A teammate asks how an AI engineer differs from an ML engineer and a data scientist. Explain it in 3 to 4 sentences. Mention what each role starts with, and one number from the 2026 job ads.",
+  "answer": "A data scientist starts with business data and ships answers, like a forecast or a fraud score. An ML engineer starts with training data and ships a trained model. An AI engineer starts with a model that someone else trained, and ships a product on it: retrieval, evals, tools and the service around the model. In a study of 889 AI engineer ads from January 2026, under 2% were about model training, and about 70% were about apps built on models."
+ },
+ "recap": [
+  "Data scientists ship answers, ML engineers ship models, and AI engineers ship products on models.",
+  "January 2026 ads: about 70% app building, 28.5% platform support, under 2% model training.",
+  "RAG, prompts and model APIs were the top AI asks. Evals were rare in ads, and central in practice.",
+  "A typical week is mostly reading outputs, measuring and fixing.",
+  "Much of an AI system is backend work that you already know.",
+  "Ask first whether AI fits. Demos are fast, the last stretch is slow, and models retire."
+ ],
+ "check": [
+  {
+   "q": "A team uses labeled past transactions to train a new model that flags risky payments. Which role is this?",
+   "options": [
+    "AI engineer",
+    "ML engineer",
+    "AI researcher",
+    "Platform engineer"
+   ],
+   "answer": 1,
+   "why": "It starts from training data and ships a trained model, which is ML engineering."
+  },
+  {
+   "q": "An ad says: \"Scale our LLM gateway. Add caching, rate limits and fallbacks between model providers.\" What kind of AI engineer role is this?",
+   "options": [
+    "Support: platform and backend work around models",
+    "App building: RAG and agent features",
+    "Research: inventing new models",
+    "Data science: business reports"
+   ],
+   "answer": 0,
+   "why": "The duties are platform work around the model, like the 28.5% of ads in the support group."
+  },
+  {
+   "q": "A product manager wants a model to calculate the exact amount of each scheduled payment. What is the best first answer?",
+   "options": [
+    "Use the strongest model, so the math is right",
+    "Use a model, and add a judge to check each amount",
+    "Fine-tune a small model on past payments",
+    "Use plain code; amounts must be exact and the same every time"
+   ],
+   "answer": 3,
+   "why": "A rule that must give the same exact result every time is a poor fit for a model, so plain code wins."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Two ideas from this lesson come up in interviews. The first is the API line. The second is the gap between what ads ask for and what the work needs.\n\n[The 2023 essay of swyx](https://www.latent.space/p/ai-engineer) put ML engineers and researchers on one side of the model API, and AI engineers on the other. He also said that the line is soft. An AI engineer can move toward the model with fine-tuning or open models on their own servers. A research engineer can move toward products and build on APIs. At the time, he noted that Indeed listed about 10 times more ML engineer jobs than AI engineer jobs. He predicted a flip of that ratio within five years. No 2026 source counts the two titles head to head, so the flip is not confirmed. The volume is large, though: about 1,550 US AI engineering ads a week in the first half of 2026.\n\nThe second idea is the gap. In January 2026, 35.9% of ads asked for RAG, and only 4.5% asked for evaluation. Yet practitioners who write about evals say that it takes most of their time. MCP did not appear in those ads either. MCP is a standard way to plug tools into AI apps (Week 9), and its use grew fast in 2026. A fair reading is that ads lag behind practice. You can expect evals and MCP to show up more often. Treat that as a guess.\n\nThe book [\"AI Engineering\"](https://github.com/chiphuyen/aie-book) by Chip Huyen (O'Reilly, 2025) states the difference another way. Classic ML engineering involves more feature engineering and model training. AI engineering involves more of these:\n\n- Prompt engineering.\n- Building the context that the model sees.\n- Light fine-tuning, which trains only a small part of the model.\n\nHere is an interview answer that works. \"An ML engineer turns data into a model. An AI engineer turns a model that someone else trained into a reliable product. Most of my time goes to evals and the production service. My backend work on idempotency and durable workflows carries over directly.\" Then give one concrete example from your own system, such as how you make a payment action safe to retry. A specific story is easier to remember than a list of skills."
+ },
+ "sources": [
+  {
+   "title": "What is an AI engineer, based on job descriptions (AI Shipping Labs, 2026)",
+   "url": "https://aishippinglabs.com/blog/what-is-an-ai-engineer-based-on-job-descriptions"
+  },
+  {
+   "title": "AI and ML engineering jobs in 2026 (Axial Search)",
+   "url": "https://axialsearch.com/insights/ai-ml-engineering-jobs/"
+  },
+  {
+   "title": "The Rise of the AI Engineer, Latent Space (swyx, 2023)",
+   "url": "https://www.latent.space/p/ai-engineer"
+  },
+  {
+   "title": "LLM evals FAQ, Hamel Husain and Shreya Shankar",
+   "url": "https://hamel.dev/blog/posts/evals-faq/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w00",
+   "idea": "A large language model (LLM) is a program trained on huge amounts of text to guess the next piece of text, again and again."
+  }
+ ],
+ "iso": {
+  "intro": "One payments team, three job ads and the line at the model API. Step through the four jobs, the 2026 numbers, a typical week and the fit check.",
+  "learn": [
+   "What each role starts with and ships",
+   "Where the API line sits",
+   "What the 2026 ads ask for",
+   "What a typical week holds",
+   "Which backend skills carry over",
+   "When a feature needs no model"
+  ],
+  "steps": [
+   {
+    "t": "Sort a role by its start and its ship",
+    "sec": 0,
+    "b": "A data scientist starts with business data and ships answers. An ML engineer starts with training data and ships a trained model.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Two questions sort any role: what does it start with, and what does it ship?"
+    ]
+   },
+   {
+    "t": "The AI engineer starts where the ML engineer stops",
+    "sec": 0,
+    "b": "The AI engineer starts with a foundation model that a lab trained, and ships a product feature on it.",
+    "c": [
+     "tip",
+     "The API line",
+     "ML engineers work below the API of the model. AI engineers work above it. The line is soft."
+    ]
+   },
+   {
+    "t": "Most AI engineer ads build on a model",
+    "sec": 1,
+    "b": "In 889 ads from January 2026, about 70% built apps on models, 28.5% were platform support, and under 2% trained models.",
+    "c": [
+     "insight",
+     "Key idea",
+     "RAG (35.9%), prompts (29.1%) and model APIs (25.4%) were the top asks."
+    ]
+   },
+   {
+    "t": "Real outputs fill most of the week",
+    "sec": 2,
+    "b": "Read real conversations, group the failures, fix the biggest group, and run the evals. Then ship behind a flag.",
+    "c": [
+     "warn",
+     "The gap",
+     "Practitioners spend 60 to 80% of their time on evals. Only 4.5% of ads mention them."
+    ]
+   },
+   {
+    "t": "Your backend skills carry over",
+    "sec": 3,
+    "b": "Retries, idempotency, durable workflows, SQL and tracing all carry over. The new part: the same input can give a different output.",
+    "c": [
+     "tip",
+     "Tie-in",
+     "An exact assert fails on a right answer in new words. Evals check what matters."
+    ]
+   },
+   {
+    "t": "Ask first whether it needs a model",
+    "sec": 4,
+    "b": "A payment amount must be exact every time, so plain code wins. Messy human language is a good fit for a model.",
+    "c": [
+     "next",
+     "Rule",
+     "Ask first whether the feature needs a model at all."
+    ]
+   }
+  ]
+ }
+}
