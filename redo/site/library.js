@@ -1155,6 +1155,52 @@
   G.mic = function (x, y) { return { x: x, y: y, a: 9, t: 44 }; };
   D.Mic = Mic;
 
+  /* ---------- Chunks (added for w05d2, chunking) ---------- */
+  // Chunks: index cards cut from one document, lying flat in a row along V: the chunks a splitter makes.
+  // Each card shows four text lines in the colour of their section; two colours mean the cut mixed two sections.
+  // o: cards [{c: a colour, or a list of 2 or 4 colours (top lines first), head (a header band at the card's top edge), mark 'ok' | 'bad',
+  //   lit (a green floor ring), dim, n (a number tag at the front corner)}], over (overlap: the share of a card that
+  //   repeats the card before, 0 to 0.4; the cards then shingle, and the repeated part is amber), highlight, enter, dim.
+  // (x, y) is the top-face centre of the row; the cards are 3 high. Outline G.chunks(x, y, count, over):
+  // links reach its ends along V.
+  var CHUNK = { hu: 14, hv: 17, h: 3 };
+  var chunkPitch = function (over) { return over ? 2 * CHUNK.hv * (1 - over) : 2 * CHUNK.hv + 6; };
+  function Chunks(o) {
+    o = o || {}; var x = o.x, y = o.y, cards = o.cards || [{}, {}, {}], N = cards.length, ov = o.over || 0;
+    var hu = CHUNK.hu, hv = CHUNK.hv, h = CHUNK.h, pitch = chunkPitch(ov), half = (N - 1) * pitch / 2, s = '';
+    var at = function (k) { var c = Q(x, y, 0, -half + k * pitch); return [c[0], c[1] - (ov ? k * 1.6 : 0)]; };
+    if (o.highlight) s += ring(x, y + h + 3, hu + 8, half + hv + 8);
+    cards.forEach(function (cd, k) { if (cd.lit) { var c = at(k); s += ring(c[0], c[1] + h + 2, hu + 5, hv + 5); } });
+    var order = cards.map(function (cd, k) { return k; });
+    if (!ov) order.reverse();   // apart: back to front; shingled: each card lies on the one before it
+    order.forEach(function (k) {
+      var cd = cards[k], c = at(k), cols = [].concat(cd.c || '#cfc5b8'), g = prism(c[0], c[1], hu, hv, h, PAPER, { sw: 1.2, sdy: 2, sop: .16 });
+      var t = '<g transform="' + onTop(c[0], c[1]) + '">';
+      if (ov && k > 0) t += '<rect x="' + n(-hu + .8) + '" y="' + n(-hv + .8) + '" width="' + n(2 * hu - 1.6) + '" height="' + n(2 * hv * ov - .8) + '" fill="#f6cd82" fill-opacity=".75"/>';
+      if (cd.head) t += '<rect x="' + n(-hu + 2.5) + '" y="' + n(-hv + 3.5) + '" width="3.4" height="' + n(2 * hv - 9) + '" rx="1.5" fill="#9c7fd6"/>';
+      var X = cd.head ? [-4.6, -.6, 3.4, 7.4] : [-8.4, -3.8, .8, 5.4], LEN = [2 * hv - 7, 2 * hv - 11, 2 * hv - 8, 2 * hv - 16];
+      X.forEach(function (xx, i) {
+        var col = cols[Math.floor(i * cols.length / 4)];   // two colours: two lines each; four: one per line
+        t += '<rect x="' + n(xx - 1.1) + '" y="' + n(-hv + 3.5) + '" width="2.2" height="' + n(LEN[i]) + '" rx="1.1" fill="' + col + '"/>';
+      });
+      g += t + '</g>';
+      if (cd.mark) {
+        var b = Q(c[0], c[1], -hu + 4, hv - 5); b[1] -= 8;
+        g += '<circle cx="' + n(b[0]) + '" cy="' + n(b[1]) + '" r="5.6" fill="#fbf6ef" stroke="' + (cd.mark === 'ok' ? OK : BAD) + '" stroke-width="1.4"/>' +
+          (cd.mark === 'ok' ? tick(b[0], b[1], 1) : cross(b[0], b[1], .9));
+      }
+      if (cd.n != null) {
+        var f = Q(c[0], c[1], hu, -hv); var w = 9 + String(cd.n).length * 5;
+        g += '<g transform="translate(' + n(f[0] - w / 2 + 2) + ' ' + n(f[1] + h + 2) + ')"><rect x="0" y="0" width="' + n(w) + '" height="12" rx="6" fill="' + INK + '"/>' +
+          '<text x="' + n(w / 2) + '" y="9" class="ido-t-count" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fbf6ef">' + esc(cd.n) + '</text></g>';
+      }
+      s += cd.dim ? '<g opacity=".3">' + g + '</g>' : g;
+    });
+    return wrapG('ido-chunks', s, o);
+  }
+  G.chunks = function (x, y, count, over) { var half = ((count || 3) - 1) * chunkPitch(over) / 2; return { x: x, y: y, a: 2 * (half + CHUNK.hv) + 12, t: 3 }; };
+  D.Chunks = Chunks;
+
   /* ---------- Outlines and catalog ---------- */
   G.person = function (x, y) { return { x: x, y: y, a: 20, t: 40 }; };
   G.docs = function (x, y) { return { x: x, y: y, a: 30, t: 16 }; };
@@ -1211,6 +1257,7 @@
     { name: 'Podium', geo: 'podium', what: 'a ranking: a leaderboard, a benchmark, reranked results, the best of several runs' },
     { name: 'Photo', geo: 'photo', what: 'a framed picture: an image as input, a screenshot, a scanned page' },
     { name: 'Mic', geo: 'mic', what: 'a desk microphone: speech as input, a voice agent, a recorded call' },
+    { name: 'Chunks', geo: 'chunks', what: 'index cards cut from one document, in a row: chunks; section colours, a mixed card is a bad cut, amber overlap, a header band (links reach its ends along V)' },
     { name: 'Say', geo: null, what: 'a chat message: anything a person or a bot says (bright, with an avatar; from person | bot, verdict right | wrong)' },
     { name: 'Device', geo: 'device', what: 'a laptop on a desk (core)' },
     { name: 'Server', geo: 'server', what: 'a rack of machines (core)' },

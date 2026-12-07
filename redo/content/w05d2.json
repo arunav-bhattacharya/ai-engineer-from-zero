@@ -1,0 +1,448 @@
+{
+ "id": "w05d2",
+ "title": "Loading and chunking docs",
+ "minutes": 45,
+ "goal": "By the end, you can split docs by fixed size or by headings, and give each chunk a header. You can also explain the trade-offs with real numbers.",
+ "guess": {
+  "q": "A study by Chroma in 2024 measured chunk settings. Which setting retrieved the needed text with the least extra text around it (the best precision)?",
+  "options": [
+   "800 tokens with 400 tokens of overlap, an old OpenAI default",
+   "A semantic chunker on its default settings",
+   "200 tokens with no overlap",
+   "One chunk per whole document"
+  ],
+  "answer": 2,
+  "why": "200 tokens with no overlap scored 7.0% precision and 88.1% recall. The 800/400 setting scored 1.5% and 85.4%. The big chunks with overlap carried far more text that nobody needed."
+ },
+ "terms": [
+  {
+   "term": "Chunking",
+   "plain": "Cutting documents into short pieces. Each piece is embedded and searched on its own."
+  },
+  {
+   "term": "Overlap",
+   "plain": "The end of one chunk, repeated at the start of the next. A sentence cut at the edge then appears whole in one chunk."
+  },
+  {
+   "term": "Chunk header",
+   "plain": "A short line at the top of a chunk. It says which document and which section the chunk came from."
+  },
+  {
+   "term": "Recursive splitter",
+   "plain": "A splitter that keeps whole paragraphs if it can, then sentences, then words, until each piece fits."
+  },
+  {
+   "term": "Recall",
+   "plain": "The share of the needed text that retrieval found."
+  },
+  {
+   "term": "Precision",
+   "plain": "The share of the retrieved text that you needed."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Load the docs, and look before you cut",
+   "body": "Picture your first afternoon on the RAG bot of Acme BillPay, a made-up bill-payment app. Someone hands you a folder of help docs. The cutter is the fun part, so you want to start there. Wait one step. A cutter cannot fix a bad folder, and every problem in the folder ends up in your chunks.\n\nIn w05d1, RAG put the few closest chunks in the prompt. This lesson makes those chunks. First, you need plain text:\n\n- Markdown and HTML are easy.\n- PDFs and Word files need a parser, a program that pulls the text out of the file. Its output is often messy.\n- On the JVM, [Quarkus Easy RAG parses files](https://docs.quarkiverse.io/quarkus-langchain4j/dev/easy-rag.html) with Apache Tika, which reads most office formats. Easy RAG is an add-on for the Quarkus Java framework. It builds a RAG pipeline from a folder of files.\n\nRead the extracted text yourself. A broken PDF often gives joined words and scrambled tables.\n\nThen look at the whole set before you cut anything. The script `w05/corpus_stats.py` prints these checks for any folder, with no model:\n\n- Count and length. A few huge files, or many files that are almost empty, change your chunk plan.\n- Duplicates and near-duplicates. Search keeps only the top few chunks. If three of the top five are copies, two slots are wasted, so keep one.\n- Boilerplate, such as menus, footers and legal lines. Strip it, or it turns up as useless matches.\n- Tables and images. Write each table row as one line, such as \"Debit card: $3 per payment\". Text inside images needs OCR, which turns pictures of text into text.\n- Languages. An embedding model that learned mostly from English can match other languages poorly.\n- Stale versions, such as `fees-2024.md` next to `fees.md`. Keep the current one, or tag each doc with a date and filter on it.\n\nKeep the headings, because they show where one topic ends. Keep metadata with each doc too, such as its file name and last-updated date. You need them to cite and to filter.\n\nThis week's docs are short markdown files, so to load them, you just read them. Real projects spend more time here than they expect. So the folder is clean now. Next, we see why we cut it at all.",
+   "refs": [
+    {
+     "title": "Easy RAG, Quarkus LangChain4j docs",
+     "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/easy-rag.html",
+     "kind": "docs"
+    },
+    {
+     "title": "RAG, LangChain4j docs",
+     "url": "https://docs.langchain4j.dev/tutorials/rag",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Look at a folder before you cut",
+    "minutes": 4,
+    "steps": [
+     "Save `w05/make_sample_docs.py` and `w05/corpus_stats.py` from the Code section.",
+     "Write the five fake docs with `uv run python w05/make_sample_docs.py`.",
+     "Run `uv run python w05/corpus_stats.py w05/sample_docs`, and read each section of the report.",
+     "Open the two near-duplicates side by side in VS Code, and find the one changed word."
+    ],
+    "expect": "`5 docs`, then `89%  autopay-faq.md  ~  autopay.md`, a footer found in `4 docs`, `fees-2024.md: name looks like an old version` and `fees.md: table`. The changed word is \"2 days\" against \"3 days\". Search then has two answers to one question."
+   }
+  },
+  {
+   "h": "One vector for a whole page is a blur",
+   "body": "Why not embed each document whole? You embed and retrieve pieces, and here is the reason. One vector for a 20-page policy is a blurry average of everything in it.\n\nWhy blurry? The vector has the same length, such as 768 numbers, for one line or for twenty pages. Pack many topics into it, and each topic leaves only a faint trace. A question about one fee then matches the whole policy weakly, or not at all.\n\nSize pulls in two directions:\n\n- Small chunks give sharp vectors. They match narrow questions such as \"how much is the late fee?\"\n- Small chunks also keep the prompt short, so each answer costs less.\n- A chunk that is too small loses its subject. \"It costs $3.\" What costs $3?\n- A chunk that is too large blurs several topics into one vector. The prompt then fills with text that nobody asked for.\n\nEmbedding models also have an input limit. [The Ollama page](https://ollama.com/library/nomic-embed-text) lists `nomic-embed-text` with a 2K-token context. [The model card on Hugging Face](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5) says 8,192. The two sources disagree, so keep chunks well under 2,000 tokens. Text past the limit can be cut off.\n\n**Aim for the smallest piece that still answers one question on its own.**\n\nSo we need a way to cut. Next, the simplest cutter: one that only counts.",
+   "refs": [
+    {
+     "title": "Evaluating Chunking Strategies for Retrieval, Chroma",
+     "url": "https://www.trychroma.com/research/evaluating-chunking",
+     "kind": "read"
+    },
+    {
+     "title": "nomic-embed-text-v1.5, Hugging Face",
+     "url": "https://huggingface.co/nomic-ai/nomic-embed-text-v1.5",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "One blurry vector or four sharp ones",
+    "minutes": 4,
+    "steps": [
+     "Create `w05/blur.py` from the code below. It needs Ollama with `nomic-embed-text`.",
+     "Run `uv run python w05/blur.py`, and compare the whole-page score with the section scores.",
+     "Change `QUESTION` to \"How much is the late fee?\", and run it again."
+    ],
+    "expect": "Five scores. The Credit reporting section beats the whole page, because the page vector also carries three other topics. For the new question, the Fee amount section leads instead. The exact numbers depend on the model.",
+    "code": {
+     "lang": "python",
+     "title": "w05/blur.py",
+     "src": "# w05/blur.py\n\"\"\"One vector for a whole page, or one per section? Score both against a narrow question.\nRun: uv run python w05/blur.py\n\"\"\"\nimport numpy as np\n\nfrom llm import embed\n\nSECTIONS = {\n    \"When a late fee applies\": \"If at least the minimum due has not posted by the due date, we charge a late fee.\",\n    \"Fee amount\": \"The late fee is $30.\",\n    \"Courtesy waiver\": \"You can ask us to waive one late fee every 12 months.\",\n    \"Credit reporting\": \"We report a payment as late to credit bureaus only when it is 30 or more days past due.\",\n}\nQUESTION = \"Will one late payment hurt my credit report?\"\n\nwhole = \"Late fees\\n\" + \"\\n\".join(SECTIONS.values())\ntexts = [\"search_document: \" + whole]\ntexts += [f\"search_document: Late fees > {h}\\n{b}\" for h, b in SECTIONS.items()]\nvecs = np.array(embed(texts + [\"search_query: \" + QUESTION]))\nvecs /= np.linalg.norm(vecs, axis=1, keepdims=True)\nscores = vecs[:-1] @ vecs[-1]          # cosine of each text with the question\n\nprint(f\"{scores[0]:.3f}  whole page, one vector\")\nfor heading, score in zip(SECTIONS, scores[1:]):\n    print(f\"{score:.3f}  section: {heading}\")\n",
+     "run": "uv run python w05/blur.py"
+    }
+   }
+  },
+  {
+   "h": "Fixed size: simple, and blind",
+   "body": "The simplest method cuts every N words or tokens. It works on any text, and it needs no structure. It is also blind: it has no idea where one topic ends.\n\nOverlap patches the blind cuts. Each chunk repeats the last few words of the chunk before it. A sentence cut at a boundary then appears whole in at least one chunk. With 30-word chunks and 10 words of overlap, chunk 2 starts with the last 10 words of chunk 1.\n\nHow much does overlap help? [A study by Chroma](https://www.trychroma.com/research/evaluating-chunking) from 2024 measured these settings with a strong embedding model. Chroma is the company behind a popular vector database. The study scored two things:\n\n- Recall: the share of the needed text that retrieval found.\n- Precision: the share of the retrieved text that you needed.\n\nTwo results stand out:\n\n- 200 tokens, no overlap: recall 88.1%, precision 7.0%.\n- 800 tokens with 400 of overlap (an old OpenAI default): recall 85.4%, precision 1.5%.\n\nA precision of 7% means that only 7 of every 100 retrieved tokens were needed. The big chunks with overlap found slightly less, and they carried far more text that nobody needed. Overlap still has a use. With a small embedding model, the same study needed overlap to reach high recall.\n\nHere are first values from current guides and tools:\n\n- For question answering, about 256 to 512 tokens, with about 50 tokens of overlap.\n- [Quarkus Easy RAG](https://docs.quarkiverse.io/quarkus-langchain4j/dev/easy-rag.html): 300 tokens with 30 of overlap.\n- [The pgvector example of LangChain4j](https://docs.langchain4j.dev/integrations/embedding-stores/pgvector): 300 with 50.\n\nTreat these as first guesses. Then tune them with test questions. The blind cut still mixes topics, though. Next, we let the document tell us where to cut.",
+   "refs": [
+    {
+     "title": "Evaluating Chunking Strategies for Retrieval, Chroma",
+     "url": "https://www.trychroma.com/research/evaluating-chunking",
+     "kind": "read"
+    },
+    {
+     "title": "PGVector embedding store, LangChain4j docs",
+     "url": "https://docs.langchain4j.dev/integrations/embedding-stores/pgvector",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Cut by size, and move the knobs",
+    "minutes": 5,
+    "steps": [
+     "Run `uv run python w05/chunkers.py`, and read the FIXED SIZE chunks.",
+     "Find the chunk that starts with \"next statement.\" Which sections does it mix?",
+     "Set `OVERLAP = 0`, and run again. Then set `SIZE = 10`, and run again.",
+     "Put both values back to 25 and 5."
+    ],
+    "expect": "With 25 and 5, you get 4 chunks, and chunk 2 starts `next statement. ## When AutoPay runs`, so it mixes two sections. With no overlap, you get 3 chunks, and chunk 2 starts in the middle of a heading with `runs AutoPay runs`. Size 10 gives 8 tiny chunks that make no sense alone."
+   }
+  },
+  {
+   "h": "Cut along the headings",
+   "body": "Docs that people write already have structure. A markdown `##` section is usually one topic, so it makes a natural chunk. This is heading-based chunking:\n\n- Each chunk holds one idea, so its vector is sharp.\n- Sizes vary. A long section, such as a full fee table, still needs a fixed-size split inside it.\n- A tiny section can match poorly. Merge it with a neighbor.\n- Headings often hold the words that users type, such as \"late fee\". That helps the match.\n\nA recursive splitter is the general version, for any text. It keeps whole paragraphs where it can. Then it falls back to sentences, then to words, until each piece fits. [`DocumentSplitters.recursive` in LangChain4j](https://docs.langchain4j.dev/tutorials/rag) works this way.\n\nPerhaps you think: a smarter cutter must do better. Look at the data. A semantic chunker cuts where the topic seems to change, and it compares sentence embeddings to decide. [In the study by Chroma](https://www.trychroma.com/research/evaluating-chunking), a popular semantic chunker on its default settings scored below average (recall 83.6%). Plain recursive splits at 200 tokens were \"consistently high-performing\".\n\nOne gap to know about: we found no study from 2025 or 2026 that compares heading chunks with fixed-size chunks directly.\n\nSo each chunk is now one topic. But a chunk read alone can still lose its subject. Next, we give it a header.",
+   "refs": [
+    {
+     "title": "Evaluating Chunking Strategies for Retrieval, Chroma",
+     "url": "https://www.trychroma.com/research/evaluating-chunking",
+     "kind": "read"
+    },
+    {
+     "title": "RAG, LangChain4j docs",
+     "url": "https://docs.langchain4j.dev/tutorials/rag",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Add a section, and compare both cutters",
+    "minutes": 4,
+    "steps": [
+     "Read the BY HEADINGS chunks in the same output.",
+     "In `SAMPLE`, add two lines right after `# AutoPay`: `## Paying early` and \"You can pay before AutoPay runs. AutoPay then pays any balance left.\"",
+     "Run `uv run python w05/chunkers.py` again, and compare both lists. Then remove the two lines."
+    ],
+    "expect": "BY HEADINGS grows from 3 chunks to 4, and the old three stay the same. FIXED SIZE grows from 4 to 5, and every boundary moves. With heading chunks, an edit touches only its own chunk, so a re-index changes less."
+   }
+  },
+  {
+   "h": "Give every chunk a header",
+   "body": "The retriever reads each chunk alone, and so does the model. So a chunk must say what it is about. [The example from Anthropic](https://www.anthropic.com/engineering/contextual-retrieval) is a chunk that says only \"The company's revenue grew by 3% over the previous quarter.\" Which company? Which quarter? The question named both, and the chunk has neither.\n\nThe fix is a short header at the top of each chunk. You can write it in two ways:\n\n- Cheap: put the doc title and the heading in front, such as \"Late fees > Courtesy waiver\". Your bot does this.\n- Rich: ask an LLM to write 50 to 100 tokens on where the chunk sits in its document. [Anthropic calls this contextual retrieval](https://www.anthropic.com/engineering/contextual-retrieval).\n\n[In the tests of Anthropic](https://www.anthropic.com/engineering/contextual-retrieval) from 2024, the rich header alone cut failed retrievals from 5.7% to 3.7%, a 35% drop. It is a one-time cost at ingest. Each call sends the whole document and one chunk. The document is the same prompt start for every chunk in it, so prompt caching (w03d6) keeps that cost down.\n\nEmbed the header with the chunk, and keep it in the text that you show the model. Then the model also knows what \"it\" refers to.\n\nYou now have two cutters and a header. Next, we decide which cutter fits which docs.",
+   "refs": [
+    {
+     "title": "Contextual Retrieval in AI Systems, Anthropic",
+     "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+     "kind": "read"
+    },
+    {
+     "title": "dsRAG, PyPI",
+     "url": "https://pypi.org/project/dsrag",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Score a chunk with and without its header",
+    "minutes": 3,
+    "steps": [
+     "Create `w05/header_effect.py` from the code below.",
+     "Run `uv run python w05/header_effect.py`.",
+     "Change `QUESTION` to \"Is my PIN safe?\", a question about another topic, and run it again."
+    ],
+    "expect": "Two scores. With the header, the chunk scores higher for the late fee question, because \"it\" now has a subject. For the PIN question, both scores are low, with the header or without it.",
+    "code": {
+     "lang": "python",
+     "title": "w05/header_effect.py",
+     "src": "# w05/header_effect.py\n\"\"\"Does a 'Doc title > Heading' line help a chunk match? Score it with and without.\nRun: uv run python w05/header_effect.py\n\"\"\"\nimport numpy as np\n\nfrom llm import embed\n\nCHUNK = \"It is waived once every 12 months. Ask in the app under Help.\"\nHEADER = \"Late fees > Courtesy waiver\\n\"\nQUESTION = \"Can my late fee be waived?\"\n\ntexts = [\"search_document: \" + CHUNK, \"search_document: \" + HEADER + CHUNK, \"search_query: \" + QUESTION]\nvecs = np.array(embed(texts))\nvecs /= np.linalg.norm(vecs, axis=1, keepdims=True)\nprint(f\"no header:   {vecs[0] @ vecs[2]:.3f}\")\nprint(f\"with header: {vecs[1] @ vecs[2]:.3f}\")\n",
+     "run": "uv run python w05/header_effect.py"
+    }
+   }
+  },
+  {
+   "h": "Pick a method, then read the chunks",
+   "body": "No chunk size is best for all data. Pick a method that fits the docs, then check retrieval on real questions:\n\n- Clean docs with headings, such as help centers and runbooks: chunk by heading, and split long sections.\n- Text with no structure, such as chat logs: fixed size, with a little overlap.\n- Keep the source file and the heading on every chunk. Citations and debugging need both.\n- Give each chunk an id such as `late-fees.md#2`. You can then replace the chunks of one doc, and leave the rest.\n- A new chunking means that you embed everything again. So keep ingest a script that you can run again.\n\n**Read your chunks before you trust the settings.** Print twenty of them, and ask of each one: does this make sense on its own? w07d6 shows how to measure a chunking change properly.\n\nWe started with a folder of help docs and the urge to cut at once. Now you look first, cut along the headings, and put a header on each chunk. In your own project, print five chunks of one real doc, and read them. Next, in w05d3, we turn each chunk into a vector.",
+   "refs": [
+    {
+     "title": "Evaluating Chunking Strategies for Retrieval, Chroma",
+     "url": "https://www.trychroma.com/research/evaluating-chunking",
+     "kind": "read"
+    },
+    {
+     "title": "RAG is Dead, Context Engineering is King, Latent Space",
+     "url": "https://www.latent.space/p/chroma",
+     "kind": "listen"
+    }
+   ],
+   "try": {
+    "title": "Read every chunk of a real page",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w05/chunkers.py w05/sample_docs/disputes.md`.",
+     "For each chunk, answer one question: does it make sense on its own?",
+     "Set `SIZE = 30` and `OVERLAP = 10`, run again, and compare chunks 3 and 4 with the worked example. Then put the values back."
+    ],
+    "expect": "4 fixed-size chunks and 2 heading chunks. At 30 and 10, chunk 3 starts `email within 1 business day. ## While we review`, and chunk 4 starts `review it. Interest on that amount is paused.` These are the two bad cuts from the worked example. Both heading chunks stand alone."
+   }
+  }
+ ],
+ "analogy": "Chunks are index cards cut from a recipe book. Cut every 300 words, and one card holds the end of one recipe and the start of the next. Cut at each recipe title, and every card is one dish. A card that is too small loses its subject, such as a card that says only \"bake for 20 minutes\". A header is the recipe name, written at the top of each card. The picture breaks in one place. A cook can turn to the next card. The retriever and the model see each chunk alone.",
+ "diagram": "<svg viewBox=\"0 0 520 190\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Chunking pipeline: load, split by heading, split long sections with overlap, add a header\"><rect class=\"bx\" x=\"8\" y=\"30\" width=\"88\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"52\" y=\"57\" font-size=\"13\" text-anchor=\"middle\">Load .md</text><line class=\"ln\" x1=\"98\" y1=\"52\" x2=\"114\" y2=\"52\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"118\" y=\"30\" width=\"112\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"174\" y=\"57\" font-size=\"13\" text-anchor=\"middle\">Split by ##</text><line class=\"ln\" x1=\"232\" y1=\"52\" x2=\"248\" y2=\"52\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"252\" y=\"30\" width=\"96\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"300\" y=\"57\" font-size=\"13\" text-anchor=\"middle\">Too long?</text><line class=\"ln\" x1=\"350\" y1=\"52\" x2=\"388\" y2=\"52\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"369\" y=\"44\" font-size=\"11\" text-anchor=\"middle\">no</text><rect class=\"bxt\" x=\"392\" y=\"30\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"452\" y=\"57\" font-size=\"13\" text-anchor=\"middle\">Add header</text><line class=\"ln\" x1=\"300\" y1=\"76\" x2=\"300\" y2=\"124\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"308\" y=\"104\" font-size=\"11\" text-anchor=\"start\">yes</text><rect class=\"bxo\" x=\"228\" y=\"128\" width=\"144\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"300\" y=\"155\" font-size=\"13\" text-anchor=\"middle\">Fixed + overlap</text><path class=\"ln\" d=\"M374 150 H452 V78\" fill=\"none\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"110\" y=\"154\" font-size=\"11\" text-anchor=\"middle\">each chunk keeps its source</text></svg>",
+ "diagram_caption": "Split by heading first. Use a fixed-size split with overlap only for long sections. Then add a header.",
+ "worked": {
+  "title": "Chunk a disputes page by hand",
+  "steps": [
+   {
+    "say": "Take a short disputes page: 74 words, in two `##` sections. Try fixed size first, with 30 words per chunk and 10 of overlap. Each new chunk starts 20 words after the last one (size minus overlap).",
+    "code": "<span class=\"n\">words</span> <span class=\"o\">=</span> <span class=\"mi\">74</span>\n<span class=\"n\">size</span><span class=\"p\">,</span> <span class=\"n\">overlap</span> <span class=\"o\">=</span> <span class=\"mi\">30</span><span class=\"p\">,</span> <span class=\"mi\">10</span>\n<span class=\"n\">step</span> <span class=\"o\">=</span> <span class=\"n\">size</span> <span class=\"o\">-</span> <span class=\"n\">overlap</span>                                <span class=\"c1\"># 20</span>\n<span class=\"n\">starts</span> <span class=\"o\">=</span> <span class=\"nb\">list</span><span class=\"p\">(</span><span class=\"nb\">range</span><span class=\"p\">(</span><span class=\"mi\">0</span><span class=\"p\">,</span> <span class=\"n\">words</span> <span class=\"o\">-</span> <span class=\"n\">overlap</span><span class=\"p\">,</span> <span class=\"n\">step</span><span class=\"p\">))</span>\n<span class=\"nb\">print</span><span class=\"p\">(</span><span class=\"n\">starts</span><span class=\"p\">)</span>                                        <span class=\"c1\"># [0, 20, 40, 60] -&gt; 4 chunks</span>\n",
+    "lang": "python"
+   },
+   {
+    "say": "Read chunk 3. It starts in the middle of the first section, and it runs into the second. Its vector is a blend of two topics, so it matches neither question well.",
+    "code": "[3] email within 1 business day. ## While we review You do not have to\n    pay the disputed amount while we review it. Interest on that amount is\n    paused. Most reviews\n",
+    "lang": "text"
+   },
+   {
+    "say": "Read chunk 4, the last one. It begins \"review it. Interest on that amount is paused.\" Which amount? The chunk lost its subject, and a model that reads it cannot tell.",
+    "code": "[4] review it. Interest on that amount is paused. Most reviews finish\n    within 30 days.\n",
+    "lang": "text"
+   },
+   {
+    "say": "Now cut by headings instead. The page has two `##` sections, so you get two chunks, one topic each. Both are short, so they need no fixed-size split inside.",
+    "code": "Disputes &gt; Opening a dispute\nIf you do not recognize a charge, open a dispute in Activity &gt; Charges ...\n\nDisputes &gt; While we review\nYou do not have to pay the disputed amount while we review it. ...\n",
+    "lang": "text"
+   },
+   {
+    "say": "Notice the header line on each chunk. Even the short second chunk now says that it is about disputes, so \"that amount\" has a clear meaning. Keep the fixed-size splitter as a fallback, for any section that grows too long."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w05/chunkers.py",
+   "src": "# w05/chunkers.py\n\"\"\"Two ways to chunk the same doc: fixed size with overlap, and by headings.\nRun: uv run python w05/chunkers.py                          (the sample below, no model needed)\n     uv run python w05/chunkers.py w05/sample_docs/disputes.md   (any markdown file)\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nSIZE = 25      # words per fixed-size chunk\nOVERLAP = 5    # words repeated from the previous chunk\n\nSAMPLE = \"\"\"# AutoPay\n## Turning AutoPay on\nGo to Settings > AutoPay and pick a bank account. AutoPay starts with your next statement.\n## When AutoPay runs\nAutoPay runs 2 days before the due date. If that day is a weekend or holiday, it runs the business day before.\n## Turning AutoPay off\nTurn it off at least 3 days before the due date. If you turn it off later, the next AutoPay may still run.\n\"\"\"\nif len(sys.argv) > 1:\n    SAMPLE = Path(sys.argv[1]).read_text(encoding=\"utf-8\")\n\n\ndef fixed_size(text, size=SIZE, overlap=OVERLAP):\n    \"\"\"Cut every `size` words. Each chunk repeats the last `overlap` words of the one before.\"\"\"\n    words = text.split()\n    step = size - overlap\n    return [\" \".join(words[i:i + size]) for i in range(0, max(len(words) - overlap, 1), step)]\n\n\ndef by_headings(text):\n    \"\"\"One chunk per '## ' section, prefixed with 'Doc title > Heading'.\"\"\"\n    title, heading, body, chunks = \"\", \"\", [], []\n    for line in text.splitlines() + [\"## END\"]:   # the fake last heading flushes the final section\n        if line.startswith(\"# \"):\n            title = line[2:].strip()\n        elif line.startswith(\"## \"):\n            if body:\n                chunks.append(f\"{title} > {heading}\\n\" + \" \".join(body))\n            heading, body = line[3:].strip(), []\n        elif line.strip():\n            body.append(line.strip())\n    return chunks\n\n\nfor name, chunks in [(\"FIXED SIZE + OVERLAP\", fixed_size(SAMPLE)), (\"BY HEADINGS\", by_headings(SAMPLE))]:\n    print(f\"\\n=== {name}: {len(chunks)} chunks ===\")\n    for n, chunk in enumerate(chunks, 1):\n        print(f\"[{n}] {chunk}\\n\")\n",
+   "run": "uv run python w05/chunkers.py"
+  },
+  {
+   "lang": "python",
+   "title": "w05/corpus_stats.py",
+   "src": "# w05/corpus_stats.py\n\"\"\"Look at a folder of docs before you chunk it. No model needed.\nRun: uv run python w05/corpus_stats.py w05/sample_docs   (any folder of .md or .txt files works)\n\"\"\"\nimport hashlib\nimport re\nimport statistics\nimport sys\nfrom collections import Counter\nfrom itertools import combinations\nfrom pathlib import Path\n\nROOT = Path(__file__).resolve().parent.parent           # the repo root\nFOLDER = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / \"rag\" / \"docs\"\nNEAR_DUP = 0.8          # share of shared 5-word runs that counts as a near-duplicate\n# File names that hint at an old version, such as fees-2024.md or rules_v1.md\nSTALE = re.compile(r\"(19|20)\\d\\d|(?<![a-z])(v\\d+|old|draft|copy)(?![a-z])\", re.IGNORECASE)\n# Frequent English words. A long doc with almost none of them is probably in another language.\nCOMMON = {\"the\", \"a\", \"to\", \"and\", \"of\", \"is\", \"in\", \"you\", \"your\", \"for\", \"on\", \"it\", \"be\", \"can\", \"if\", \"we\", \"with\"}\n\ndocs = {p.name: p.read_text(encoding=\"utf-8\", errors=\"replace\")\n        for p in sorted(FOLDER.rglob(\"*\")) if p.suffix in (\".md\", \".txt\")}\nif not docs:\n    sys.exit(f\"No .md or .txt files in {FOLDER}\")\nwords = {name: re.findall(r\"[a-z0-9']+\", text.lower()) for name, text in docs.items()}\n\nlengths = sorted(len(w) for w in words.values())\nprint(f\"{len(docs)} docs. Words per doc: min {lengths[0]}, \"\n      f\"median {statistics.median(lengths):.0f}, max {lengths[-1]}\")\nfor name, w in sorted(words.items(), key=lambda kv: len(kv[1])):\n    print(f\"  {len(w):>6}  {name}\")\n\nprint(\"\\nExact duplicates (same words, ignoring case and punctuation):\")\ndigest = {name: hashlib.sha256(\" \".join(w).encode()).hexdigest() for name, w in words.items()}\nseen = Counter(digest.values())\nfor name, h in digest.items():\n    if seen[h] > 1:\n        print(f\"  {name}  (group {h[:6]})\")\n\n\ndef shingles(w, n=5):\n    return {\" \".join(w[i:i + n]) for i in range(max(len(w) - n + 1, 1))}\n\n\nprint(f\"\\nNear-duplicates (at least {NEAR_DUP:.0%} of 5-word runs shared):\")\nsh = {name: shingles(w) for name, w in words.items()}\nfor a, b in combinations(sh, 2):\n    overlap = len(sh[a] & sh[b]) / max(len(sh[a] | sh[b]), 1)\n    if overlap >= NEAR_DUP:\n        print(f\"   {overlap:.0%}  {a}  ~  {b}\")\n\nprint(\"\\nLines repeated in 3 or more docs (likely boilerplate such as footers):\")\nline_count = Counter(line.strip() for text in docs.values() for line in set(text.splitlines())\n                     if len(line.strip()) > 20 and not line.startswith(\"#\"))\nfor line, n in line_count.most_common(5):\n    if n >= 3:\n        print(f\"  {n} docs: {line[:70]}\")\n\nprint(\"\\nTables, images, language and stale names:\")\nfor name, text in docs.items():\n    notes = []\n    if re.search(r\"^\\s*\\|.*\\|\", text, re.MULTILINE):\n        notes.append(\"table\")\n    if re.search(r\"!\\[|<img\", text):\n        notes.append(\"image\")\n    w = words[name]\n    if len(w) >= 15 and sum(x in COMMON for x in w) / len(w) < 0.05:   # very few common English words\n        notes.append(\"maybe not English\")\n    if STALE.search(Path(name).stem):\n        notes.append(\"name looks like an old version\")\n    if notes:\n        print(f\"  {name}: {', '.join(notes)}\")\n",
+   "run": "uv run python w05/corpus_stats.py w05/sample_docs"
+  },
+  {
+   "lang": "python",
+   "title": "w05/make_sample_docs.py",
+   "src": "# w05/make_sample_docs.py\n\"\"\"Write 5 small FAKE help docs with planted problems, for corpus_stats.py and chunkers.py.\nPlanted: a near-copy (one word changed), a table, an old version, and a footer in 4 docs.\nRun: uv run python w05/make_sample_docs.py\n\"\"\"\nfrom pathlib import Path\n\nOUT = Path(__file__).parent / \"sample_docs\"\nFOOTER = \"\\nQuestions? Contact Acme BillPay support at any time, day or night.\\n\"\nAUTOPAY = \"\"\"# AutoPay\n## Turning AutoPay on\nGo to Settings > AutoPay and pick a bank account. AutoPay starts with your next statement.\n## When AutoPay runs\nAutoPay runs 2 days before the due date. If that day is a weekend or holiday, it runs the business day before.\n## Turning AutoPay off\nTurn it off at least 3 days before the due date. If you turn it off later, the next AutoPay may still run.\n\"\"\"\nDOCS = {\n    \"autopay.md\": AUTOPAY + FOOTER,\n    \"autopay-faq.md\": AUTOPAY.replace(\"runs 2 days\", \"runs 3 days\") + FOOTER,   # the near-copy\n    \"fees.md\": \"\"\"# Fees\n## Payment fees\n| Method | Fee |\n|---|---|\n| Bank account | Free |\n| Debit card | $3 per payment |\n## Late fee\nThe late fee is $30. You can ask us to waive one late fee every 12 months.\n\"\"\" + FOOTER,\n    \"fees-2024.md\": \"\"\"# Fees (2024)\n## Payment fees\nBank payments are free. Debit card payments cost $2 per payment.\n## Late fee\nThe late fee is $35.\n\"\"\" + FOOTER,\n    \"disputes.md\": \"\"\"# Disputes\n## Opening a dispute\nIf you do not recognize a charge, open a dispute in Activity > Charges within 60 days of the statement. \\\nPick a reason and add any photos or receipts. We confirm your dispute by email within 1 business day.\n## While we review\nYou do not have to pay the disputed amount while we review it. Interest on that amount is paused. \\\nMost reviews finish within 30 days.\n\"\"\",\n}\n\nOUT.mkdir(exist_ok=True)\nfor name, text in DOCS.items():\n    (OUT / name).write_text(text, encoding=\"utf-8\")\nprint(f\"Wrote {len(DOCS)} docs to {OUT}\")\n",
+   "run": "uv run python w05/make_sample_docs.py"
+  }
+ ],
+ "kotlin": "LangChain4j has loaders and splitters:\n\n- `FileSystemDocumentLoader.loadDocuments(path)` reads a folder.\n- `DocumentSplitters.recursive(maxSize, maxOverlap)` keeps whole paragraphs where it can, then falls back to sentences and words. With no token counter, the sizes are in characters.\n- Each segment copies the metadata of its document, and adds an `index`.\n\nIt does not cut at markdown headings for you. If you want that, write a small custom splitter. Check the current LangChain4j docs.\n\n```kotlin\nval docs = FileSystemDocumentLoader.loadDocuments(Path.of(\"rag/docs\"))\nval splitter = DocumentSplitters.recursive(1200, 120)   // characters, since no token counter is given\nval segments = docs.flatMap { splitter.split(it) }\nsegments.forEach { println(\"${it.text().length} chars: ${it.text().take(60)}\") }\n```",
+ "mistake": "The usual mistake: you chunk by fixed size, and you never read the chunks. You get pieces such as \"It costs $3 per payment\" that never say what \"it\" is, and retrieval misses them. Print twenty chunks, and read them. Then add the doc title and the heading to each one.",
+ "tie_in": "A new chunking means that you embed every doc again, much like a migration that rewrites a whole table. Keep ingest idempotent, so that you can drop the index and rebuild it safely. It is the same as a backfill job that you can run again.",
+ "task": {
+  "title": "Compare chunkers, and add a header",
+  "steps": [
+   "Copy the sample docs with `cp -r w05/sample_docs w05/try_docs`. Add one short doc in Spanish, and one with an image link, such as `![chart](chart.png)`.",
+   "Run `uv run python w05/corpus_stats.py w05/try_docs`, and check that it flags both new files.",
+   "Run `uv run python w05/chunkers.py w05/sample_docs/fees.md` (no model needed), and read every chunk.",
+   "Find the fixed-size chunk that cuts the fee table in the middle, and the chunk that holds the footer.",
+   "Predict how many fixed-size chunks a 100-word text gives with `SIZE = 25` and `OVERLAP = 5`. Check it with a longer `SAMPLE`.",
+   "Change `fixed_size()` so that every chunk starts with the doc title, such as `AutoPay > `.",
+   "Write one sentence on which method you use for these docs, and why.",
+   "Commit your work: `git add -A && git commit -m \"w05d2\"`."
+  ],
+  "hints": [
+   "Each new fixed-size chunk starts `SIZE - OVERLAP` words after the one before.",
+   "The title is on the line that starts with `# `. Find it once, before you cut.",
+   "The language check needs at least 15 words, so give the Spanish doc two or three full sentences."
+  ],
+  "done_when": "`corpus_stats.py` flags your two new files. You can point to a bad fixed-size cut, the heading chunk that fixes it, and a fixed-size chunk that now carries its title."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, how you chunk a help center written in markdown. Mention size, overlap and headers.",
+  "answer": "I cut at each `##` heading, because each section is usually one topic, and it gives a sharp vector. A section longer than a few hundred tokens gets a fixed-size split inside it, with a little overlap, so no sentence is lost at a cut. Every chunk starts with its doc title and heading, so it makes sense when it is read alone. Then I read a sample of chunks, and I test retrieval with real questions before I trust the settings."
+ },
+ "recap": [
+  "Clean the text, then look at the whole set before you chunk. Copies and old versions hurt search.",
+  "Chunk so that each vector is about one thing.",
+  "Fixed size is simple and blind. Overlap saves sentences cut at the edges.",
+  "In the study by Chroma from 2024, 200 tokens with no overlap beat 800 with 400 on precision.",
+  "Headings make natural chunks. Split long sections, and merge tiny ones.",
+  "A header with the title and the section lets each chunk stand alone."
+ ],
+ "check": [
+  {
+   "q": "Your team embeds each 40-page card agreement as one vector. Questions about the late-payment clause rarely find the right agreement. Why?",
+   "options": [
+    "One vector averages every topic in the document, so it matches a narrow question weakly",
+    "Embedding models cannot read legal text",
+    "The vectors are too short to hold 40 pages",
+    "The agreement needs a higher temperature"
+   ],
+   "answer": 0,
+   "why": "A single vector stands for every topic in the agreement, so it matches none of them sharply."
+  },
+  {
+   "q": "A chunk says only: \"It is waived once every 12 months.\" Which change helps retrieval most?",
+   "options": [
+    "Make the chunk even smaller",
+    "Remove the numbers from it",
+    "Put its doc title and heading in front of it",
+    "Raise top-k to 20"
+   ],
+   "answer": 2,
+   "why": "A header such as \"Late fees > Courtesy waiver\" tells the embedding, and the model, what \"it\" is."
+  },
+  {
+   "q": "A section has 1,000 words. You split it with size 300 and overlap 50, as `fixed_size()` does. How many chunks do you get?",
+   "options": [
+    "3",
+    "4",
+    "5",
+    "20"
+   ],
+   "answer": 1,
+   "why": "Chunks start every 250 words (300 minus 50). The start at word 750 is the last one before the end, so there are four."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Contextual headers are the cheapest big gain in chunking, so it pays to see the rich version in full. The recipe of Anthropic from 2024 works like this:\n\n1. For each chunk, send the whole document and the chunk to a small, cheap model.\n2. Ask for \"a short succinct context to situate this chunk within the overall document\", and nothing else.\n3. Put the 50 to 100 tokens that it writes in front of the chunk.\n4. Embed that text. Also index it for keyword search (BM25, w06d1).\n\nTheir results, as the share of questions where the right chunk was not in the top 20:\n\n- plain chunks: 5.7%\n- contextual embeddings: 3.7% (35% fewer failures)\n- with contextual keyword search added: 2.9% (49% fewer)\n- with reranking added: 1.9% (67% fewer)\n\nAnthropic estimated the one-time cost at $1.02 per million document tokens. That figure is from 2024, on an older Haiku model with prompt caching. Prices and models changed since then, so price it again before you plan a budget.\n\nOther teams found the same pattern. The open-source dsRAG library adds document and section headers, which it calls AutoContext. At query time, it also merges neighbor chunks that are relevant into longer segments. Its authors report 96.6% on the FinanceBench benchmark, against 32% for plain RAG. That is the number of the vendor, and nobody checked it independently. The FinRAG-QA study from 2026 is independent, and it also found that chunks with added context helped retrieval a lot.\n\nSome costs are easy to miss. An LLM chunker in the study by Chroma had the best recall (91.9%), but such chunkers can take tens of minutes to run. Every new chunking also means that you embed everything again. A cheap header with the title and the heading gets you part of the gain for free, so start there.\n\nThe interview angle: \"How do you choose chunk size?\" A strong answer is a plan, and no single number:\n\n1. Start at 300 to 500 tokens with little overlap, and split on headings or paragraphs.\n2. Add a contextual header to every chunk.\n3. Build about 30 labeled questions, and compare recall at 5 for two or three settings.\n4. Watch the tokens per answer too. That is the precision side, next to recall."
+ },
+ "sources": [
+  {
+   "title": "Evaluating Chunking Strategies for Retrieval (Chroma)",
+   "url": "https://www.trychroma.com/research/evaluating-chunking"
+  },
+  {
+   "title": "Introducing Contextual Retrieval (Anthropic)",
+   "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+  },
+  {
+   "title": "RAG tutorial: loaders and splitters (LangChain4j)",
+   "url": "https://docs.langchain4j.dev/tutorials/rag"
+  },
+  {
+   "title": "Easy RAG (Quarkus LangChain4j)",
+   "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/easy-rag.html"
+  }
+ ],
+ "before": [
+  {
+   "id": "w05d1",
+   "idea": "RAG finds the few chunks closest to a question and puts them in the prompt, so the model answers from your docs."
+  },
+  {
+   "id": "w02d4",
+   "idea": "An embedding model turns a piece of text into a list of numbers of fixed length. Texts with similar meaning get numbers that are close."
+  },
+  {
+   "id": "w02d1",
+   "idea": "A token is a small piece of text, often part of a word. Chunk sizes and model limits are counted in tokens."
+  },
+  {
+   "id": "w03d6",
+   "idea": "With prompt caching, the provider keeps the processed start of a prompt for a few minutes. A repeat call that starts the same way costs less."
+  }
+ ],
+ "iso": {
+  "intro": "A folder of help docs becomes chunks. Step through the folder check, the blurry page vector, the blind cut, the heading cut, the header and the choice.",
+  "learn": [
+   "What to check in a folder before you cut",
+   "Why one vector per page is a blur",
+   "How fixed size and overlap cut a page",
+   "Why headings make natural chunks",
+   "What a chunk header adds",
+   "How to pick a method, and what to keep"
+  ],
+  "steps": [
+   {
+    "t": "Look at the folder before you cut",
+    "sec": 0,
+    "b": "A small script reads the five docs with no model. It finds a near-copy, a footer in four docs, an old fees page and a table.",
+    "c": [
+     "warn",
+     "The trap",
+     "Copies and old versions hurt search. Look before you cut."
+    ]
+   },
+   {
+    "t": "One vector per page is a blur",
+    "sec": 1,
+    "b": "The whole page gets one vector, in the middle of its four topics. Each section gets a sharp vector, and the question lands next to its own section.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Chunk so that each vector is about one thing."
+    ]
+   },
+   {
+    "t": "A fixed-size cut is blind",
+    "sec": 2,
+    "b": "Cut every 30 words with 10 of overlap. The amber part repeats. Chunk 3 runs from one section into the next, so its vector mixes two topics.",
+    "c": [
+     "warn",
+     "Watch for",
+     "Fixed size cuts across sections. Overlap saves only the sentences at the edges."
+    ]
+   },
+   {
+    "t": "Headings make natural chunks",
+    "sec": 3,
+    "b": "Cut at each heading, and each chunk holds one topic. A long section still gets a fixed-size split inside it.",
+    "c": [
+     "tip",
+     "Tip",
+     "Cut at headings first. Split long sections, and merge tiny ones."
+    ]
+   },
+   {
+    "t": "A header lets a chunk stand alone",
+    "sec": 4,
+    "b": "The chunk says only <i>It is waived once every 12 months</i>. A header with the doc title and the heading tells the retriever what <i>it</i> is.",
+    "c": [
+     "next",
+     "Rule",
+     "Embed the header with the chunk, and show it to the model."
+    ]
+   },
+   {
+    "t": "Read the chunks before you trust them",
+    "sec": 5,
+    "b": "Each chunk keeps its source, its heading and an id. A new chunking means that you embed everything again.",
+    "c": [
+     "next",
+     "Rule",
+     "Read your chunks before you trust the settings."
+    ]
+   }
+  ]
+ }
+}

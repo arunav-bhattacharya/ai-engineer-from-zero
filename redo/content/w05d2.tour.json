@@ -1,0 +1,142 @@
+{
+ "lesson": "w05d2",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w05d2.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Before you cut, you need plain text. Markdown is easy. A PDF needs a parser, and its output is often messy."
+    },
+    {
+     "text": "So look at the whole folder first. A small script, corpus_stats.py, prints its checks with no model.",
+     "say": "So look at the whole folder first. A small script, corpus stats, prints its checks with no model."
+    },
+    {
+     "text": "It finds a near-copy: two AutoPay pages share 89% of their text, and they differ in one word. 2 days against 3 days.",
+     "say": "It finds a near-copy: two AutoPay pages share eighty-nine percent of their text, and they differ in one word. Two days against three days."
+    },
+    {
+     "text": "It also finds a footer in 4 docs, an old fees page and a table. Strip, drop or rewrite each one before you cut.",
+     "say": "It also finds a footer in four docs, an old fees page and a table. Strip, drop or rewrite each one before you cut."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Copies and old versions hurt search. Look before you cut."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now embed the whole late fee page as one vector. The page has four topics, so its pin lands in the middle of them."
+    },
+    {
+     "text": "A question about credit reporting lands far from that pin. The whole page matches it weakly."
+    },
+    {
+     "text": "Cut the page into its four sections. Each section gets a sharp vector of its own."
+    },
+    {
+     "text": "Now the question lands right next to the credit reporting section. Aim for the smallest piece that answers one question."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Chunk so that each vector is about one thing."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The simplest cutter only counts words. Here: 74 words, 30 per chunk, 10 of overlap. The chunks start at words 0, 20, 40 and 60.",
+     "say": "The simplest cutter only counts words. Here: seventy-four words, thirty per chunk, ten of overlap. The chunks start at words zero, twenty, forty and sixty."
+    },
+    {
+     "text": "The amber part is the overlap. Each chunk repeats the last 10 words of the chunk before it.",
+     "say": "The amber part is the overlap. Each chunk repeats the last ten words of the chunk before it."
+    },
+    {
+     "text": "Read chunk 3. It starts in one section and runs into the next, so its vector mixes two topics.",
+     "say": "Read chunk three. It starts in one section and runs into the next, so its vector mixes two topics."
+    },
+    {
+     "text": "In the study by Chroma, 200 tokens with no overlap gave 7% precision. 800 tokens with 400 of overlap gave 1.5%.",
+     "say": "In the study by Chroma, two hundred tokens with no overlap gave seven percent precision. Eight hundred tokens with four hundred of overlap gave one point five percent."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch for",
+    "Fixed size cuts across sections. Overlap saves only the sentences at the edges."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now cut at each heading. The disputes page has two sections, so you get two chunks, one topic each."
+    },
+    {
+     "text": "A long section still gets a fixed-size split inside it. A tiny section merges with a neighbor."
+    },
+    {
+     "text": "A recursive splitter does this for any text: whole paragraphs first, then sentences, then words."
+    },
+    {
+     "text": "Smarter is not always better. A semantic chunker on its default settings scored below average in the same study."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Cut at headings first. Split long sections, and merge tiny ones."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The retriever reads each chunk alone. This one says: It is waived once every 12 months. What is it?",
+     "say": "The retriever reads each chunk alone. This one says: It is waived once every twelve months. What is it?"
+    },
+    {
+     "text": "Add a header: the doc title and the heading. Late fees, Courtesy waiver. Now the chunk says what it is about."
+    },
+    {
+     "text": "In tests by Anthropic, a richer header from an LLM cut failed retrievals from 5.7% to 3.7%.",
+     "say": "In tests by Anthropic, a richer header from an L L M cut failed retrievals from five point seven to three point seven percent."
+    },
+    {
+     "text": "Embed the header with the chunk, and keep it in the text that the model reads."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Embed the header with the chunk, and show it to the model."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Pick the method by the docs. Docs with headings: cut by heading. Chat logs with no structure: fixed size, with a little overlap."
+    },
+    {
+     "text": "Every chunk keeps its source file, its heading and an id, such as late-fees.md#2.",
+     "say": "Every chunk keeps its source file, its heading and an id, such as the file name and a chunk number."
+    },
+    {
+     "text": "A new chunking means that you embed everything again. So keep ingest a script that you can run again."
+    },
+    {
+     "text": "And read your chunks. Print twenty, and ask of each one: does it make sense on its own?"
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Read your chunks before you trust the settings."
+   ]
+  }
+ ]
+}

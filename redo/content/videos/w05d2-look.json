@@ -1,0 +1,103 @@
+{
+ "slug": "w05d2-look",
+ "title": "Look at your docs before you cut",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION+FAMILIAR",
+   "lines": [
+    "Someone hands you a folder of help docs, and a RAG bot to feed.",
+    "Where do you start?",
+    "Most of us start with the cutter, because the cutter is the fun part.",
+    "Wait one step. A cutter cannot fix a bad folder.",
+    "Every problem in the folder ends up in your chunks, and then in your answers."
+   ]
+  },
+  {
+   "id": "text",
+   "beat": "PAIN",
+   "lines": [
+    "First, you need plain text.",
+    "Markdown and HTML are easy.",
+    "PDFs and Word files need a parser, a program that pulls the text out of the file.",
+    "And its output is often messy.",
+    "A broken PDF gives you joined words, and scrambled tables.",
+    "On the JVM, Quarkus Easy RAG reads files with Apache Tika, which handles most office formats.",
+    "Either way, read the extracted text yourself."
+   ]
+  },
+  {
+   "id": "pack",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think about moving house.",
+    "You do not tip the whole cupboard into boxes.",
+    "First you sort it. Two copies of the same shirt? Keep one.",
+    "Old bills? Out. The shop tags on everything? Cut them off.",
+    "Map it back. The cupboard is your folder, and the boxes are your chunks.",
+    "And the sort is a look at the whole folder, before the cutter."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT",
+   "lines": [
+    "Here is a sample folder: five small, made-up help docs.",
+    "AutoPay, an AutoPay F A Q, fees, old fees, and disputes.",
+    "How many problems hide in these five docs? Make a guess.",
+    "A small script reads the folder, with no model.",
+    "It finds four."
+   ]
+  },
+  {
+   "id": "copies",
+   "beat": "SHOW+BREAK",
+   "lines": [
+    "The first one hurts the most.",
+    "Two AutoPay pages share eighty-nine percent of their text.",
+    "Read them side by side. They differ in one word.",
+    "One says two days before the due date. The other says three days.",
+    "Search keeps only the top few chunks.",
+    "If three of the top five are copies, two slots are wasted.",
+    "Worse, the bot now has two answers to one question. It believes whichever page search found first.",
+    "So keep one copy."
+   ]
+  },
+  {
+   "id": "rest",
+   "beat": "SHOW",
+   "lines": [
+    "A footer sits in four of the five docs.",
+    "Strip it, or it turns up as a useless match.",
+    "There is an old fees page, next to the current one.",
+    "Keep the current one, or tag each doc with a date and filter on it.",
+    "And the fees page holds a table.",
+    "Write each row as one line: debit card, three dollars per payment.",
+    "Text inside an image needs a tool that reads pictures of text."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME+GUARDRAIL",
+   "lines": [
+    "The whole set of docs has a name: the corpus.",
+    "So the rule is: look at the corpus before you chunk it.",
+    "Keep the headings, because they show where one topic ends.",
+    "Keep the file name and the last-updated date with each doc, to cite and to filter.",
+    "This week's docs are short markdown files. Real projects spend more time here than they expect."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So, where do you start?",
+    "Clean the text, then look at the whole folder.",
+    "Copies and old versions hurt search.",
+    "Then pick up the cutter.",
+    "Next: why we cut at all."
+   ]
+  }
+ ]
+}
