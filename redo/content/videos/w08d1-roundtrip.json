@@ -1,0 +1,82 @@
+{
+ "slug": "w08d1-roundtrip",
+ "title": "One tool round trip, step by step",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A user asks your bill helper: how much is bill one zero zero one?",
+    "The model has never seen your bill data.",
+    "So it guesses, or it says that it does not know.",
+    "Now you give it a tool. But the model never runs your code. So how does the bill get looked up? ..."
+   ]
+  },
+  {
+   "id": "regex",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with the trick that many teams try first.",
+    "Tell the model to write a lookup line, and catch that line with a regex.",
+    "It works once. Then the model adds a word, or puts the line inside a sentence.",
+    "And the regex finds nothing.",
+    "The docs have a test for this. If you pull a decision out of model text, that decision belongs in a tool call."
+   ]
+  },
+  {
+   "id": "card",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a payment instruction that a client sends to your API.",
+    "The client names the operation, and fills in the fields.",
+    "Your service checks it, runs it, and replies with the same request ID.",
+    "Now map it. The client is the model. The operation is the tool name, and the fields are the arguments.",
+    "The request ID is the tool use ID. And your service is your code."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Your app sends the question, and one tool: a name, a description, and an input schema.",
+    "Pause, and make a guess. What comes back first, the answer or something else? ...",
+    "Something else. The model stops, and its stop reason says tool use.",
+    "Its reply holds a request: get bill, for bill one zero zero one, with an ID.",
+    "Your code runs the function, and gets the bill. City Power, eighty-four dollars and twenty cents."
+   ]
+  },
+  {
+   "id": "back",
+   "beat": "NAME",
+   "lines": [
+    "Now the result must go back.",
+    "Your code appends the reply of the model, exactly as it came back.",
+    "Then one user message, with a tool result that carries the same ID.",
+    "Your app calls the model again, and this time it answers.",
+    "That is one round trip. The model asks. Your code runs the tool. The result goes back with its ID."
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Three order rules cause most four hundred errors.",
+    "The results must come in the very next user message. Nothing may sit between them.",
+    "Inside that message, the results come first. Any text goes after them.",
+    "When a tool fails, still send a result, marked as an error, with a message that the model can act on.",
+    "And notice the price. Each round trip is one more call, and tool use adds a hidden prompt of two hundred eighty-six tokens."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. How does the bill get looked up?",
+    "The model writes a typed request. Your code checks it and runs it.",
+    "Then your code replies in the very next message, with the same ID.",
+    "Next, two bills in one question, and two calls in one reply."
+   ]
+  }
+ ]
+}

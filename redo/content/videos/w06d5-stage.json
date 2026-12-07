@@ -1,0 +1,87 @@
+{
+ "slug": "w06d5-stage",
+ "title": "Find the failing stage first",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your bot tells a customer the wrong cutoff time.",
+    "Your first urge is to open the system prompt, and add a stricter rule.",
+    "So, when the bot is wrong, which part do you fix first? ..."
+   ]
+  },
+  {
+   "id": "urge",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with what you know. The prompt is the one part that you can edit in a minute.",
+    "So you add a rule, and the answer changes.",
+    "The next day, a similar question gets a new wrong answer.",
+    "If the right chunk never reached the prompt, a prompt change only moves the error around."
+   ]
+  },
+  {
+   "id": "chef",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think of a bad dish at a restaurant.",
+    "It can go wrong at any step, from shopping to cooking.",
+    "A taste of the plate tells you that something is wrong. It does not tell you which step failed.",
+    "So a good chef checks each step, in order."
+   ]
+  },
+  {
+   "id": "stages",
+   "beat": "MAP",
+   "lines": [
+    "RAG is the same. A wrong answer comes from one of three stages.",
+    "Ingest. The right text never reached the index, or the chunker cut it badly.",
+    "Retrieval. The text is in the index, and it did not reach the top K chunks.",
+    "Generation. The text reached the prompt, and the model still used it badly.",
+    "Each stage needs a different fix. So find the stage first."
+   ]
+  },
+  {
+   "id": "diagnose",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "The diagnose script checks the first two stages for you.",
+    "For each question, it prints where the expected doc ranks, in the keyword, vector and hybrid lists.",
+    "Pause, and make a guess. The doc ranks fifteenth, and the model sees the top four. Which stage failed? ...",
+    "Retrieval. A stricter prompt cannot fix a chunk that never arrived.",
+    "If the doc is in the top four, and the answer is still wrong, then look at the prompt."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This habit has a short name: find the failing stage.",
+    "Write down the stage for each bad answer.",
+    "After ten answers, you see which stage fails most for your docs."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "One caution. You cannot plan your way to all of these failures.",
+    "A study of RAG projects found that you can check a RAG system only in real use.",
+    "So most failures come from the real questions in your logs.",
+    "Keep the logs, and read them."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. When the bot is wrong, which part do you fix first?",
+    "The stage that failed. Ingest, retrieval, or generation.",
+    "Check retrieval before the prompt.",
+    "Like a good chef, check each step, in order."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "A wrong answer",
+   "text": "Here is a question. Your bot gives a wrong answer. Which part do you fix first? ...\n\nPicture a support lead who forwards you a screenshot. The bot told a customer the wrong cutoff time, and the customer missed a payment. Your first urge is to open the system prompt and add a stricter rule. That urge is easy to follow, because the prompt is the one part that you can edit in a minute.\n\nSo keep one question in mind for this whole lesson. When the bot is wrong, which part do you fix first? We come back to it at the end.\n\nHere is the plan. First, the three stages where a bad answer can start. Then the failures of each stage: bad chunks, old docs, and questions that need two chunks. And last, a staff doc that reaches a customer, and the fix for it."
+  },
+  {
+   "title": "Three stages",
+   "text": "Think of a bad dish at a restaurant. It can go wrong at any step, from shopping to cooking. A taste of the plate tells you that something is wrong. It does not tell you which step failed. So a good chef checks each step in order.\n\nRAG is the same. A wrong answer comes from one of three stages. Ingest: the right text never reached the index, or the chunker cut it badly. Retrieval: the text is in the index, and it did not reach the top K chunks. Generation: the text reached the prompt, and the model still used it badly.\n\nEach stage needs a different fix, so find the stage first. The diagnose script checks the first two for you. It prints where the expected doc ranks in each list. If the doc ranks in the top four and the answer is still wrong, then look at the prompt.\n\nA check of retrieval is cheaper than a prompt change, and it usually finds more. And a study of RAG projects found that you find most failures in real use. So read your logs."
+  },
+  {
+   "title": "Chunks that make no sense alone",
+   "text": "Ingest goes wrong first at the chunks. If the chunker cuts the answer in half, no search method ranks it well.\n\nA chunk can split a thought in half. A chunk can lose its subject: turn it off three days before, never names AutoPay. And a chunk can be too big, so its vector matches none of its five topics strongly.\n\nTables are worse. If you split a table by rows, each row loses its header. Debit card, three, same day. Is the three a fee in dollars? Nobody can tell. So keep small tables whole, repeat the headers, or turn each row into a sentence.\n\nPDFs add more trouble. A scanned PDF has no text at all until you run O C R on it. So look at what your loader really extracted before you blame search.\n\nThe habit is simple. Read twenty random chunks on their own. If one makes no sense alone, the model struggles with it too."
+  },
+  {
+   "title": "Missing and old docs",
+   "text": "The bot knows only what is in the index, as of the last rebuild. Two failures follow from that.\n\nA missing doc must cause a refusal. Sometimes the bot stitches an answer from nearby chunks instead. Gate one catches some of these. Log every refusal, because those questions are your list of docs to write.\n\nStale data is worse. Say the cutoff moved from eight in the evening to six, and both versions are now in the index. Both chunks reach search, with almost the same score. The chunk that ranks higher that day wins. So two versions of one fact give random answers.\n\nThe fixes are ordinary data hygiene. Rebuild the index when a doc changes. Keep one source per fact, and retire the old page. Store a version or an effective date on each chunk. And get facts that change by the minute, like a balance, from a live system."
+  },
+  {
+   "title": "Two hops",
+   "text": "Some questions need two chunks. A customer asks: my AutoPay came back with R zero one. Will AutoPay still run next month? The answer needs the R zero one chunk, and the rule that a returned payment pauses AutoPay.\n\nSearch ranks each chunk by its match with the whole question. So one hop can fall outside the top K. In the course docs, B M twenty-five alone ranks the R zero one chunk fifth.\n\nThe quick fix is to raise K a little, or to retrieve wider and rerank. The better fix is to split the question. What does R zero one mean? And what happens to AutoPay after a returned payment? Each half finds its own chunk at the top. Then the model answers with both chunks."
+  },
+  {
+   "title": "Agents or RAG",
+   "text": "Longer chains need an agent. It looks something up, and then decides what to look up next. So, is an agent always better than classic RAG? ... The evidence is mixed.\n\nClaude Code dropped its vector index for plain text search, and one engineer said that it won by a lot. He also called the evidence just vibes. Cursor measured the opposite on large codebases: search by meaning raised answer accuracy by twelve and a half percent. And a file reader agent was more accurate on five long PDFs, and slower. With hundreds of docs, RAG was faster.\n\nSo agents suit small collections that change fast. RAG suits large collections and real-time chat. Many systems combine them, with retrieval as one tool that the agent can call."
+  },
+  {
+   "title": "A staff doc leaks",
+   "text": "So far, every failure gave a wrong answer. The last failure gives a right answer to the wrong person.\n\nThe model can repeat anything in its context, and its context is whatever search returns. A customer asks: can you waive a second late fee for me this year? A staff-only chunk ranks first, because it shares four rare words with the question. The chunk even says: do not tell customers about this rule. The model can repeat it anyway. That sentence is a request. It is not a control.\n\nThis happens to big vendors too. In January twenty twenty-six, a bug let Microsoft Copilot summarize emails with confidentiality labels. The bug lived in what retrieval picked up, never in the model.\n\nThe fix is to filter by user before ranking. Store who can read each chunk. Pass the user into the retriever. Filter before ranking, so the staff chunk never enters either list. And deny by default: a chunk with no audience is visible to nobody. Text that the model never sees cannot leak."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task is to diagnose four failures and close one leak. Run the diagnose script on four questions, and write down the stage for each one. Plant a stale copy of the cutoff doc, and watch the two versions compete. Then write a staff-only doc of your own, and check that the customer never sees it.\n\nSo, back to our question. When the bot is wrong, which part do you fix first? The stage that failed. Print the retrieved chunks first. Most of the time, the fault lives in the data, and a prompt change only moves the error around.\n\nHere are the pictures to keep. The chef who checks each step in order. A table row with no header. Two cutoff times, side by side. A question split in two. And a filter that runs before ranking.\n\nThat is all for this lesson. Thank you. Next time, we put this whole week together into one upgraded bot, and we measure it against the old one."
+  }
+ ]
+}

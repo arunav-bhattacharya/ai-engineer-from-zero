@@ -1,0 +1,231 @@
+{
+ "slug": "w06d5-stage",
+ "title": "Find the failing stage first",
+ "duration": 172.926,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 14.278,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 3.604,
+     "text": "Your bot tells a customer the wrong cutoff time."
+    },
+    {
+     "start": 4.554,
+     "end": 8.658,
+     "text": "Your first urge is to open the system prompt, and add a stricter rule."
+    },
+    {
+     "start": 9.808,
+     "end": 13.078,
+     "text": "So, when the bot is wrong, which part do you fix first? ..."
+    }
+   ]
+  },
+  {
+   "id": "urge",
+   "beat": "FAMILIAR + PAIN",
+   "start": 14.278,
+   "end": 34.292,
+   "lines": [
+    {
+     "start": 15.078,
+     "end": 19.729,
+     "text": "Start with what you know. The prompt is the one part that you can edit in a minute."
+    },
+    {
+     "start": 20.879,
+     "end": 23.447,
+     "text": "So you add a rule, and the answer changes."
+    },
+    {
+     "start": 24.397,
+     "end": 27.337,
+     "text": "The next day, a similar question gets a new wrong answer."
+    },
+    {
+     "start": 28.287,
+     "end": 33.092,
+     "text": "If the right chunk never reached the prompt, a prompt change only moves the error around."
+    }
+   ]
+  },
+  {
+   "id": "chef",
+   "beat": "ANALOGY",
+   "start": 34.292,
+   "end": 52.322,
+   "lines": [
+    {
+     "start": 35.092,
+     "end": 36.945,
+     "text": "Think of a bad dish at a restaurant."
+    },
+    {
+     "start": 37.895,
+     "end": 40.849,
+     "text": "It can go wrong at any step, from shopping to cooking."
+    },
+    {
+     "start": 41.799,
+     "end": 47.104,
+     "text": "A taste of the plate tells you that something is wrong. It does not tell you which step failed."
+    },
+    {
+     "start": 48.254,
+     "end": 51.122,
+     "text": "So a good chef checks each step, in order."
+    }
+   ]
+  },
+  {
+   "id": "stages",
+   "beat": "MAP",
+   "start": 52.322,
+   "end": 84.706,
+   "lines": [
+    {
+     "start": 53.122,
+     "end": 57.988,
+     "text": "RAG is the same. A wrong answer comes from one of three stages."
+    },
+    {
+     "start": 58.938,
+     "end": 64.968,
+     "text": "Ingest. The right text never reached the index, or the chunker cut it badly."
+    },
+    {
+     "start": 65.918,
+     "end": 72.201,
+     "text": "Retrieval. The text is in the index, and it did not reach the top K chunks."
+    },
+    {
+     "start": 73.151,
+     "end": 78.308,
+     "text": "Generation. The text reached the prompt, and the model still used it badly."
+    },
+    {
+     "start": 79.258,
+     "end": 83.506,
+     "text": "Each stage needs a different fix. So find the stage first."
+    }
+   ]
+  },
+  {
+   "id": "diagnose",
+   "beat": "PREDICT + SHOW",
+   "start": 84.706,
+   "end": 118.415,
+   "lines": [
+    {
+     "start": 85.506,
+     "end": 88.738,
+     "text": "The diagnose script checks the first two stages for you."
+    },
+    {
+     "start": 89.688,
+     "end": 95.457,
+     "text": "For each question, it prints where the expected doc ranks, in the keyword, vector and hybrid lists."
+    },
+    {
+     "start": 96.407,
+     "end": 103.768,
+     "text": "Pause, and make a guess. The doc ranks fifteenth, and the model sees the top four. Which stage failed? ..."
+    },
+    {
+     "start": 106.968,
+     "end": 111.819,
+     "text": "Retrieval. A stricter prompt cannot fix a chunk that never arrived."
+    },
+    {
+     "start": 112.769,
+     "end": 117.215,
+     "text": "If the doc is in the top four, and the answer is still wrong, then look at the prompt."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 118.415,
+   "end": 131.992,
+   "lines": [
+    {
+     "start": 119.215,
+     "end": 122.4,
+     "text": "This habit has a short name: find the failing stage."
+    },
+    {
+     "start": 123.35,
+     "end": 125.699,
+     "text": "Write down the stage for each bad answer."
+    },
+    {
+     "start": 126.649,
+     "end": 130.792,
+     "text": "After ten answers, you see which stage fails most for your docs."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 131.992,
+   "end": 152.406,
+   "lines": [
+    {
+     "start": 132.792,
+     "end": 137.681,
+     "text": "One caution. You cannot plan your way to all of these failures."
+    },
+    {
+     "start": 138.631,
+     "end": 143.666,
+     "text": "A study of RAG projects found that you can check a RAG system only in real use."
+    },
+    {
+     "start": 144.816,
+     "end": 148.282,
+     "text": "So most failures come from the real questions in your logs."
+    },
+    {
+     "start": 149.232,
+     "end": 151.206,
+     "text": "Keep the logs, and read them."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 152.406,
+   "end": 172.926,
+   "lines": [
+    {
+     "start": 153.206,
+     "end": 158.832,
+     "text": "So, back to our question. When the bot is wrong, which part do you fix first?"
+    },
+    {
+     "start": 160.232,
+     "end": 164.853,
+     "text": "The stage that failed. Ingest, retrieval, or generation."
+    },
+    {
+     "start": 165.803,
+     "end": 167.846,
+     "text": "Check retrieval before the prompt."
+    },
+    {
+     "start": 168.796,
+     "end": 171.726,
+     "text": "Like a good chef, check each step, in order."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+/* w06d5 · Where RAG breaks: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   Ingest runs on the left: Docs -(U, 8 cells)-> Chunker -(V, 8)-> Hybrid search.
+   Your app is the hub: Hybrid search -(U, 15)-> App, Customer -(-V, 8)-> App, App -(U, 8)-> LLM.
+   In step 6 a permission gate stands on the search line, 8 cells from the search and 7 from the app.
+   Each step is a run of beats (content/w06d5.tour.json): scene(step, beat) draws the moment a beat is spoken. */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  var O = {
+    docs: G.docs(-350, -105), chunk: G.chunker(-238, -49), vdb: G.vdb(-126, -105), gate: G.gate(-14, -49),
+    app: G.app(84, 0), cust: G.person(196, -56), llm: G.model(196, 56)
+  };
+  // free cells for notes and bubbles (checked against every object's outline)
+  var CUST_SAY = { x: 316, y: -150 }, BOT_SAY = { x: 316, y: -88 }, VEC = { x: -126, y: -160 }, TOP = { x: 40, y: -128 },
+    LEFT_D = { x: -270, y: 40 }, LEFT_D2 = { x: -270, y: 74 }, LOW = { x: 40, y: 132 }, SIDE = { x: -270, y: 118 }, GEN = { x: 320, y: 118 };
+  var NAMES = { docs: 'Your docs', chunk: 'Chunker', vdb: 'Hybrid search', gate: 'Filter by user', app: 'Your app', cust: 'Customer', llm: 'LLM' };
+  var STEPS = [
+    { t: 'Find the failing stage first', short: 'Chunks', sec: 0 },
+    { t: 'A chunk must make sense alone', short: 'Stale docs', sec: 1 },
+    { t: 'Two versions of a fact compete', short: 'Two hops', sec: 2 },
+    { t: 'Some questions need two chunks', short: 'Leak', sec: 3 },
+    { t: 'A staff doc reaches a customer', short: 'Filter', sec: 4 },
+    { t: 'Filter by user before ranking', short: '', sec: 4 }
+  ];
+  var NB = [4, 3, 3, 4, 3, 3];  // beats per step, as in the tour script
+  // links that carry traffic in each beat
+  var HOT = [[['al', 'ca'], [], [], ['av']], [['dc'], ['dc'], ['dc']], [['dc', 'cv'], ['av'], ['al', 'ca']],
+    [['ca'], ['av'], ['av'], ['av', 'al']], [['ca'], ['av'], ['al', 'ca']], [['ag'], ['gv'], ['gv']]];
+  var HI = [[['cust'], [], ['chunk', 'vdb', 'llm'], ['vdb']], [['chunk'], ['chunk'], ['chunk']], [['docs'], ['vdb'], ['llm']],
+    [['cust'], ['vdb'], ['app'], ['vdb']], [['cust'], ['vdb'], ['llm']], [['gate'], ['gate', 'vdb'], ['gate']]];
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
+    var hasGate = s === 5;
+    var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
+    var L = {
+      dc: D.Connect(O.docs, O.chunk, { id: 'dc', variant: v('dc') }),
+      cv: D.Connect(O.chunk, O.vdb, { id: 'cv', variant: v('cv') }),
+      ca: D.Connect(O.cust, O.app, { id: 'ca', heads: 'both', variant: v('ca') }),
+      al: D.Connect(O.app, O.llm, { id: 'al', heads: 'both', variant: v('al') })
+    };
+    if (hasGate) {
+      L.ag = D.Connect(O.app, O.gate, { id: 'ag', heads: 'both', variant: v('ag') });
+      L.gv = D.Connect(O.gate, O.vdb, { id: 'gv', heads: 'both', variant: v('gv') });
+    } else {
+      L.av = D.Connect(O.app, O.vdb, { id: 'av', heads: 'both', variant: v('av') });
+    }
+    // a highlighted Gate's ring is wider than its outline, so links into a gate are drawn right after it, over the ring
+    var links = Object.keys(L).map(function (k) { return k === 'ag' || k === 'gv' ? '' : L[k].svg; }).join('');
+    var leak = s === 4 && b >= 1, wrong = (s === 0 && b === 0) || (s === 4 && b === 2) || (s === 2 && b === 2);
+    var hit = s === 2 && b >= 1 ? ['#efb041', '#efb041'] : leak ? ['#e8a39a'] : (hi.vdb ? ['#9fd28f'] : null);
+    var ents =
+      D.Docs({ x: O.docs.x, y: O.docs.y, count: s === 2 ? 35 : 34, highlight: hi.docs }) +
+      D.Chunker({ x: O.chunk.x, y: O.chunk.y, highlight: hi.chunk }) +
+      D.VectorDB({ x: O.vdb.x, y: O.vdb.y, highlight: hi.vdb, hit: hit }) +
+      (hasGate ? D.Gate({ x: O.gate.x, y: O.gate.y, state: 'open', highlight: hi.gate, enter: b === 0 }) + L.ag.svg + L.gv.svg : '') +
+      D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
+      D.Model({ x: O.llm.x, y: O.llm.y, mat: wrong ? 'orange' : 'blue', highlight: hi.llm, glow: hi.llm }) +
+      D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', face: 'left', highlight: hi.cust });
+    var over = Object.keys(NAMES).map(function (k) {
+      if (k === 'gate' && !hasGate) return '';
+      var o = O[k], tone = hi[k] ? 'mint' : 'plain';
+      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
+    }).join('');
+    var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 190, enter: now(k) }); };
+    var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
+    var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
+    if (s === 0) {
+      over += say(BOT_SAY, 'Pay by 8 pm.', 'bad', 0);
+      if (now(0)) over += note(LOW, 'first urge: edit the prompt', 'danger', 0);
+      if (at(1)) over += note({ x: -294, y: -160 }, '1 ingest', 'sand', 1);
+      if (at(1)) over += note({ x: -40, y: -160 }, '2 retrieval', 'sand', 1);
+      if (at(1)) over += note(GEN, '3 generation', 'sand', 1);
+      if (at(2)) over += note(LEFT_D, 'ingest: never indexed, or cut badly', 'violet', 2);
+      if (at(2)) over += note(LEFT_D2, 'retrieval: missed the top K', 'violet', 2);
+      if (at(2)) over += note(SIDE, 'generation: in the prompt, used badly', 'violet', 2);
+      if (at(3)) over += note(LOW, 'diagnose.py: rank of the expected doc', 'mint', 3);
+      if (now(0)) { go('al', 'p', 'msg', { duration: 900 }); go('ca', 'a', 'back', { duration: 900, back: true, delay: 900 }); }
+      if (now(3)) go('av', 'q', 'req');
+    }
+    if (s === 1) {
+      over += note(LEFT_D, 'split mid-thought: half of an AutoPay rule', 'danger', 0);
+      if (at(1)) over += note(LEFT_D2, 'lost subject: "Turn it off 3 days before"', 'danger', 1);
+      if (at(2)) over += note(SIDE, 'table row: "Debit card | 3 | Same day"', 'danger', 2);
+      if (at(2)) over += note(VEC, 'fix: "Title > Heading" on every chunk', 'mint', 2);
+      if (now(0) || now(1) || now(2)) go('dc', 'd' + b, 'write');
+    }
+    if (s === 2) {
+      over += say(CUST_SAY, 'What is the cutoff for same-day posting?', 'ask', 0);
+      over += note(LEFT_D, 'new page: 6 pm · old page: 8 pm', 'sand', 0);
+      if (at(1)) over += note(VEC, 'two chunks, almost the same score', 'danger', 1);
+      if (at(2)) over += say(BOT_SAY, 'Pay by 8 pm.', 'bad', 2);
+      if (at(2)) over += note(LOW, 'one source per fact: retire the old page', 'mint', 2);
+      if (now(0)) { go('dc', 'd', 'write', { duration: 900 }); go('cv', 'c', 'write', { duration: 900, delay: 900 }); }
+      if (now(1)) go('av', 'r', 'heavy', { back: true });
+      if (now(2)) { go('al', 'p', 'msg', { duration: 900 }); go('ca', 'a', 'back', { duration: 900, back: true, delay: 900 }); }
+    }
+    if (s === 3) {
+      over += say(CUST_SAY, 'My AutoPay came back with R01. Will AutoPay still run next month?', 'ask', 0);
+      if (at(1)) over += note(VEC, 'BM25: the R01 chunk is fifth, outside the top 4', 'danger', 1);
+      if (at(2)) over += note(LEFT_D, 'What does R01 mean?', 'violet', 2);
+      if (at(2)) over += note(LEFT_D2, 'What happens to AutoPay after a returned payment?', 'violet', 2);
+      if (at(3)) over += note(LOW, 'each half: its own chunk at the top', 'mint', 3);
+      if (now(0)) go('ca', 'q', 'req');
+      if (now(1)) go('av', 'r', 'heavy', { back: true });
+      if (now(2)) { go('av', 'q1', 'req', { duration: 1000 }); go('av', 'q2', 'req', { duration: 1000, delay: 700 }); }
+      if (now(3)) { go('av', 'r', 'heavy', { duration: 900, back: true }); go('al', 'p', 'msg', { duration: 900, delay: 900 }); }
+    }
+    if (s === 4) {
+      over += say(CUST_SAY, 'Can you waive a second late fee for me this year?', 'ask', 0);
+      if (at(1)) over += note(VEC, 'rank 1: staff-fee-waivers.md#0', 'danger', 1);
+      if (at(2)) over += note(LEFT_D, 'the chunk says: "Do not tell customers about this rule"', 'sand', 2);
+      if (at(2)) over += note(LOW, 'the model can repeat the staff rule', 'danger', 2);
+      if (now(0)) go('ca', 'q', 'req');
+      if (now(1)) go('av', 'r', 'poison', { back: true });
+      if (now(2)) { go('al', 'p', 'poison', { duration: 900 }); go('ca', 'a', 'poison', { duration: 900, back: true, delay: 900 }); }
+    }
+    if (s === 5) {
+      over += say(CUST_SAY, 'Can you waive a second late fee for me this year?', 'ask', -1);
+      over += note(TOP, 'user: cust-1001 (customer)', 'sand', 0);
+      if (at(1)) over += note(VEC, 'staff chunks never enter either list', 'mint', 1);
+      if (at(2)) over += note(LEFT_D, 'no audience: visible to nobody', 'violet', 2);
+      if (now(0)) go('ag', 'q', 'req');
+      if (now(1)) { go('gv', 'q2', 'req', { duration: 900 }); go('gv', 'r', 'heavy', { duration: 900, back: true, delay: 900 }); }
+      if (now(2)) go('ag', 'r2', 'heavy', { back: true });
+    }
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims,
+      label: 'Where RAG breaks, on an isometric floor. Your docs go through a chunker into hybrid search. A customer asks your app, the app searches, and the LLM answers. Notes mark the stage that fails in each step. In the last step, a permission gate filters chunks by user before ranking.' };
+  }
+  // Readouts: questions a newcomer would ask, answered in plain words.
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var stage = s === 0 ? (b < 1 ? ['Unknown yet', 'warn'] : b < 3 ? ['One of three', 'warn'] : ['Check retrieval first', 'good'])
+      : s === 1 ? ['Ingest: chunking', 'bad'] : s === 2 ? ['Ingest: a stale doc', 'bad'] : s === 3 ? ['Retrieval: top K', 'bad']
+      : s === 4 ? ['Ingest and retrieval', 'bad'] : ['Retrieval, with a filter', 'good'];
+    var gets = s === 0 ? ['A chunk, used badly?', 'warn'] : s === 1 ? ['Half a thought', 'bad']
+      : s === 2 ? (b < 1 ? ['Nothing yet', 'warn'] : ['Old and new cutoff', 'bad'])
+      : s === 3 ? (b < 2 ? ['One hop of two', 'bad'] : ['Both chunks', 'good'])
+      : s === 4 ? (b < 1 ? ['Nothing yet', 'warn'] : ['The staff rule', 'bad']) : (b < 1 ? ['Nothing yet', 'warn'] : ['Public chunks only', 'good']);
+    var said = s === 0 ? ['The wrong cutoff', 'bad'] : s === 1 ? ['Maybe nonsense', 'warn'] : s === 2 ? (b < 2 ? ['Nothing yet', 'warn'] : ['A random version', 'bad'])
+      : s === 3 ? (b < 3 ? ['Half an answer', 'warn'] : ['Both facts', 'good']) : s === 4 ? (b < 2 ? ['Nothing yet', 'warn'] : ['A leak', 'bad'])
+      : ['No staff rule', 'good'];
+    return [['Which stage failed?', stage[0], stage[1]], ['What reaches the model?', gets[0], gets[1]], ['What does the customer get?', said[0], said[1]]];
+  }
+  window.LESSON_STAGE = {
+    id: 'w06d5', title: 'Where RAG breaks', level: 'Intermediate',
+    legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['prompt', '#efb041', 1], ['chunk list', '#e8834d', 1], ['staff chunk', '#e5534b']],
+    viewBox: [-440, -190, 880, 365],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
+  };
+})();

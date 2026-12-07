@@ -1,0 +1,56 @@
+{
+ "lesson": "w06d5",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w06d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "The bot tells a customer the wrong cutoff time. The first urge is to edit the system prompt."},
+    {"text": "A wrong answer starts at one of three stages: ingest, retrieval or generation."},
+    {"text": "Ingest: the right text never reached the index. Retrieval: it missed the top K. Generation: the model used it badly."},
+    {"text": "diagnose.py prints where the expected doc ranks. So you check retrieval before you touch the prompt.", "say": "The diagnose script prints where the expected doc ranks. So you check retrieval before you touch the prompt."}
+   ],
+   "rule": ["next", "Rule", "Find the failing stage before you change anything. Check retrieval before the prompt."]
+  },
+  {
+   "beats": [
+    {"text": "Chunking decides what search can find. A chunk can split a thought in half."},
+    {"text": "A chunk can lose its subject: \"Turn it off 3 days before\" never names AutoPay.", "say": "A chunk can lose its subject. Turn it off three days before, never names AutoPay."},
+    {"text": "A table row without its header loses its meaning. Is the 3 in \"Debit card | 3 | Same day\" a fee?", "say": "A table row without its header loses its meaning. In debit card, three, same day, is the three a fee?"}
+   ],
+   "rule": ["tip", "Analogy", "A good chef checks each step, from shopping to cooking."]
+  },
+  {
+   "beats": [
+    {"text": "The cutoff moved from 8 pm to 6 pm, and the new page went in beside the old one.", "say": "The cutoff moved from eight in the evening to six, and the new page went in beside the old one."},
+    {"text": "Both chunks reach search, with almost the same score."},
+    {"text": "The chunk that ranks higher that day wins. Two versions of one fact give random answers."}
+   ],
+   "rule": ["warn", "The trap", "Keep one source per fact. Retire the old page."]
+  },
+  {
+   "beats": [
+    {"text": "A customer asks: my AutoPay came back with R01. Will AutoPay still run next month?", "say": "A customer asks: my AutoPay came back with R zero one. Will AutoPay still run next month?"},
+    {"text": "The answer needs two chunks. BM25 ranks the R01 chunk fifth, outside the top 4.", "say": "The answer needs two chunks. B M twenty-five ranks the R zero one chunk fifth, outside the top four."},
+    {"text": "Split the question: what does R01 mean, and what happens to AutoPay after a returned payment?", "say": "Split the question: what does R zero one mean, and what happens to AutoPay after a returned payment?"},
+    {"text": "Each half finds its own chunk at the top. Then the model answers with both chunks."}
+   ],
+   "rule": ["insight", "Key idea", "Raise K a little, or split the question into sub-questions."]
+  },
+  {
+   "beats": [
+    {"text": "A customer asks: can you waive a second late fee for me this year?"},
+    {"text": "The staff-only chunk ranks first, because it shares four rare words with the question."},
+    {"text": "The chunk says: do not tell customers about this rule. The model can repeat it anyway."}
+   ],
+   "rule": ["warn", "The trap", "Text that the model never sees cannot leak."]
+  },
+  {
+   "beats": [
+    {"text": "Your app passes the user into the retriever. The filter keeps only the chunks that this user can read."},
+    {"text": "The filter runs before ranking, so the staff chunk never enters either list."},
+    {"text": "A chunk with no audience is visible to nobody. That is deny by default."}
+   ],
+   "rule": ["next", "Rule", "Filter by user before ranking, and deny by default."]
+  }
+ ]
+}

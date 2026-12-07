@@ -1,0 +1,143 @@
+{
+ "lesson": "w08d1",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w08d1.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A user asks your bill helper: how much is BILL-1001?",
+     "say": "A user asks your bill helper: how much is bill one zero zero one?"
+    },
+    {
+     "text": "Your app sends the question to the model, with no tools."
+    },
+    {
+     "text": "The model has never seen your bill data. So it can only guess, or say that it does not know."
+    },
+    {
+     "text": "A regex on a lookup line does not save you. It breaks as soon as the model changes one word."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A model with no tool can only guess about your data."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now your app sends the question and one tool: get_bill, with a name, a description and an input schema.",
+     "say": "Now your app sends the question and one tool: get bill, with a name, a description and an input schema."
+    },
+    {
+     "text": "The model does not answer yet. It stops with tool_use, and it asks for get_bill with BILL-1001.",
+     "say": "The model does not answer yet. It stops, and it asks for get bill, with bill one zero zero one."
+    },
+    {
+     "text": "Your code checks the name of the tool. Then it runs the real function."
+    },
+    {
+     "text": "The function returns JSON: City Power, $84.20, unpaid.",
+     "say": "The function returns the bill: City Power, eighty-four dollars and twenty cents, unpaid."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A payment instruction to your API. The client names the operation, and your service runs it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Your code appends the assistant turn, exactly as it came back."
+    },
+    {
+     "text": "Then it adds one user message with a tool_result. The result carries the same ID as the request.",
+     "say": "Then it adds one user message with the tool result. The result carries the same ID as the request."
+    },
+    {
+     "text": "The second call reads the result. The model answers: $84.20, and it stops with end_turn.",
+     "say": "The second call reads the result. The model answers with the amount, and this time it stops for good."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The model only writes a request. Your code runs it and replies with the same ID."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now the user asks about BILL-1001 and BILL-1009.",
+     "say": "Now the user asks about bill one zero zero one, and bill one zero zero nine."
+    },
+    {
+     "text": "Claude asks for both bills in one reply: two tool_use blocks, each with its own ID.",
+     "say": "Claude asks for both bills in one reply: two tool requests, each with its own ID."
+    },
+    {
+     "text": "BILL-1009 does not exist. Your code still returns a result for it, marked as an error.",
+     "say": "Bill one zero zero nine does not exist. Your code still returns a result for it, marked as an error."
+    },
+    {
+     "text": "Both results go back in one user message, results first."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Send every result in the very next user message, results first."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A teammate copies a tutorial that sets tool_choice to any. The model must call a tool.",
+     "say": "A teammate copies a tutorial that sets the tool choice to any. The model must call a tool."
+    },
+    {
+     "text": "On Sonnet 5.5, the forced call fails with a 400 error.",
+     "say": "On Sonnet five point five, the forced call fails with a four hundred error."
+    },
+    {
+     "text": "So use auto, steer with the prompt, and turn on strict mode."
+    },
+    {
+     "text": "Strict mode fixes the shape. A valid ID can still be the wrong bill, so your code checks the meaning."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A forced tool_choice gives a 400 on the newest Claude models."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The same round trip runs on three providers. Only the wire format changes."
+    },
+    {
+     "text": "Claude sends a tool_use block, and it gets back a tool_result with the same ID.",
+     "say": "Claude sends a tool use block, and it gets back a tool result with the same ID."
+    },
+    {
+     "text": "OpenAI sends a function_call. Its arguments arrive as a JSON string, so parse them first.",
+     "say": "OpenAI sends a function call. Its arguments arrive as a JSON string, so parse them first."
+    },
+    {
+     "text": "Ollama sends tool_calls, and it wants one message with the role tool for each result.",
+     "say": "Ollama sends tool calls, and it wants one message with the role tool for each result."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Same round trip everywhere. Check the argument type and the result shape for each provider."
+   ]
+  }
+ ]
+}
