@@ -38,6 +38,8 @@ def ordinal(w):
     return " ".join(w.split()[:-1] + [o])
 
 
+# Whisper's spelling -> the script's tokens. The script says "Open A I" (open, ai); Whisper writes "OpenAI" or "Olama".
+SAME = {"openai": ["open", "ai"], "olama": ["ollama"]}
 MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
 
 
@@ -64,11 +66,13 @@ def tokens(text):
     t = re.sub(r"(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])", " ", t)            # W01D2 is said "w zero one d two"
     t = re.sub(r"\b0\d+\b", lambda m: " ".join(ONES[int(c)] for c in m.group(0)), t)   # a leading zero: digit by digit
     t = re.sub(r"\b\d+\b", lambda m: words_of(int(m.group(0))) if len(m.group(0)) < 10 else m.group(0), t)
+    t = re.sub(r"['’]s\b", "", t)                     # "Open A I's" and "OpenAI's" both lose the 's
+    t = re.sub(r"[,;:!?.](?=\s|$)", " | ", t)        # clause punctuation ends a letter run: "S D K, a" is sdk, a
     out, run = [], []
-    for w in re.findall(r"[a-z0-9]+", t) + [""]:
-        if len(w) == 1: run.append(w); continue
+    for w in re.findall(r"[a-z0-9]+|\|", t) + [""]:
+        if len(w) == 1 and w != "|": run.append(w); continue
         if run: out += ["".join(run)] if len(run) > 1 else run; run = []
-        if w: out.append(w)
+        if w and w != "|": out += SAME.get(w, [w])
     return out
 
 
