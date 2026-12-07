@@ -6,15 +6,22 @@ TIGHT, with no hint for CLIPPED, because a hint makes the model hear the script)
 then run lesson.py LID jobs tts align audio stills, plus render build if the take id starts with V_):
   MOVED    a word heard at the start of the next sentence, or at the end of the one before (a cut one word off)
   CLIPPED  a script word that is heard only in part ("fast" for "faster") or not at all, inside one sentence
-  TIGHT    a cut with under 100 ms of silence that is louder than -55 dB (it can sit inside a word: "Re|funds")
+  TIGHT    a cut with under 100 ms of silence that is louder than -55 dB (it can sit inside a word: "Re|funds").
+           "TIGHT SPLIT 'word'" means the whole take, transcribed with word times, has that word across the cut:
+           voice the take again. A plain TIGHT with whole words on both sides is usually fine.
+  EDGE     the last word before a cut, or the first word after it, is not heard at that edge, whatever its length
+           ("You cooked" heard as "Cooked", or "three. A cosine" cut after the "A"). Only cuts louder than -50 dB
+           within 30 ms count; small.en with no hint confirms. Numbers are left out; spelled letters are matched
+           against the run-together transcript ("R R F" is "rrf").
 Numbers, spelled letters and words of three letters or fewer are left out of CLIPPED, because the transcript writes
 them differently ("25" for "twenty-five", "BM25" for "B M"). Whisper also mishears ("chuck" for "chunk"), so read
 each line before you voice a take again."""
 import json, re, subprocess, sys, numpy as np, soundfile as sf
+from difflib import SequenceMatcher
 from faster_whisper import WhisperModel
 L = sys.argv[1]; only = set(sys.argv[2:])
 fast, slow = WhisperModel('base.en', device='cpu', compute_type='int8'), None
-NUM = set('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million point percent'.split())
+NUM = set('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million point percent first second third fourth fifth sixth seventh eighth ninth tenth dollars cents'.split())  # the transcript writes these as digits or symbols
 jobs = json.load(open(f'.work/{L}/jobs.json')); jobs = jobs['jobs'] if isinstance(jobs, dict) else jobs
 W = lambda s: re.findall(r"[a-z]+", s.lower())
 def pcm(c):
@@ -36,7 +43,28 @@ def clipped(text, heard):
         part = [h for h in heard if len(h) >= 3 and w.startswith(h)]
         out.append(f'{w}->{part[0]}' if part else f'{w}->?')
     return out
-counts = {'MOVED': 0, 'CLIPPED': 0, 'TIGHT': 0}
+counts = {'MOVED': 0, 'CLIPPED': 0, 'TIGHT': 0, 'EDGE': 0}
+whole = {}
+def split_at(T, c):
+    # a word of the whole take (small.en, no hint, word times) that starts before the cut and ends after it
+    global slow
+    if T not in whole:
+        if slow is None: slow = WhisperModel('small.en', device='cpu', compute_type='int8')
+        a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'.work/{L}/clips/algieba/{T}.wav', '-f', 's16le', '-ac', '1', '-ar', '16000', '-'],
+                                         capture_output=True).stdout, np.int16).astype(np.float32) / 32768
+        s, _ = slow.transcribe(a, language='en', word_timestamps=True); whole[T] = [w for x in s for w in x.words]
+    return [w.word.strip() for w in whole[T] if w.start < c - .02 and w.end > c + .02 and w.end - w.start < 1]
+def at_edge(w, heard, end):
+    # loose on purpose, so only a word that is gone is reported
+    win = heard[-2:] if end else heard[:2]; j = ''.join(win)
+    if len(w) == 1: return j.endswith(w) if end else j.startswith(w)   # spelled letters run together: "R R F" -> "rrf"
+    if any(h[:2] == w[:2] for h in win): return True                     # "ideas" for "ids"
+    return SequenceMatcher(None, w, j[-len(w) - 2:] if end else j[:len(w) + 2]).ratio() >= .6   # "ray rank" for "rerank"
+def loud(c, end):
+    # loudest 10 ms frame in the 30 ms next to the cut; a cut in deep silence cannot cut a word
+    a, sr = sf.read(f'.work/{L}/segs/algieba/{c}.wav'); a = a.mean(1) if a.ndim > 1 else a; h = int(sr * .01)
+    x = a[-3 * h:] if end else a[:3 * h]
+    return max(20 * np.log10(np.sqrt(np.mean(x[k * h:(k + 1) * h] ** 2)) + 1e-9) for k in range(3))
 for t in jobs:
     ss = t.get('segs') or []
     if not ss or (only and t['id'] not in only): continue
@@ -54,6 +82,14 @@ for t in jobs:
                 a2, b2 = hear(s['id'], s['text']), hear(ss[i + 1]['id'], ss[i + 1]['text'])
                 if (last and last[0] not in a2[-3:]) or (first and first[0] not in b2[:3]):
                     counts['MOVED'] += 1; print(f"MOVED {s['id']}: ...{' '.join(a2[-4:])} || {' '.join(b2[:4])}...  script ...{s['text'][-24:]} || {ss[i + 1]['text'][:24]}", flush=True)
+                    continue
+            for j, end, w in ((i, True, last), (i + 1, False, first)):
+                if not w or w[0] in NUM or at_edge(w[0], heard[j], end): continue
+                lv = max(loud(ss[i]['id'], True), loud(ss[i + 1]['id'], False))
+                if lv < -50: continue   # clean cut: the model misheard, nothing was cut
+                h2 = hear(ss[j]['id'], big=True)
+                if not at_edge(w[0], h2, end):
+                    counts['EDGE'] += 1; print(f"EDGE {ss[j]['id']}: '{w[0]}' not heard at the {'end' if end else 'start'}, cut at {lv:.0f} dB | heard: {' '.join(h2[-5:] if end else h2[:5])}  script: {ss[j]['text'][-30:] if end else ss[j]['text'][:30]}", flush=True)
     try: cuts = json.load(open(f'.work/{L}/segs/algieba/{t["id"]}.json'))['cuts']; a, sr = sf.read(f'.work/{L}/clips/algieba/{t["id"]}.wav')
     except Exception: continue
     if a.ndim > 1: a = a.mean(1)
@@ -66,5 +102,6 @@ for t in jobs:
         run = (r - l + 1) * .01 if db[k] < -40 else 0
         if run < .1 and db[k] > -55:
             x, y = hear(ss[i]['id'], ss[i]['text']), hear(ss[i + 1]['id'], ss[i + 1]['text'])
-            counts['TIGHT'] += 1; print(f"TIGHT {ss[i]['id']} ({run * 1000:.0f} ms, {db[k]:.0f} dB): ...{' '.join(x[-3:])} || {' '.join(y[:3])}...  script ...{ss[i]['text'][-22:]} || {ss[i + 1]['text'][:22]}", flush=True)
-print(f"{L}: {counts['MOVED']} moved, {counts['CLIPPED']} clipped, {counts['TIGHT']} tight cuts to read")
+            sp = split_at(t['id'], c); sp = f" SPLIT '{' '.join(sp)}'" if sp else ''
+            counts['TIGHT'] += 1; print(f"TIGHT{sp} {ss[i]['id']} ({run * 1000:.0f} ms, {db[k]:.0f} dB): ...{' '.join(x[-3:])} || {' '.join(y[:3])}...  script ...{ss[i]['text'][-22:]} || {ss[i + 1]['text'][:22]}", flush=True)
+print(f"{L}: {counts['MOVED']} moved, {counts['CLIPPED']} clipped, {counts['EDGE']} edge, {counts['TIGHT']} tight cuts to read")
