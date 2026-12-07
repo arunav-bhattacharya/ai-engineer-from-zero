@@ -7,189 +7,189 @@
    "slug": "w02d3-overflow",
    "title": "What happens when the window overflows",
    "after": 2,
-   "duration": 225.987
+   "duration": 226.815
   }
  ],
  "cues": {
   "w02d3-overflow": [
    [
     0.8,
-    4.613,
+    4.791,
     "Your local bot summarizes a card dispute from twelve case notes."
    ],
    [
-    5.563,
-    10.927,
+    5.741,
+    10.829,
     "The summary sounds sure of itself. But the refund from note three is gone."
    ],
    [
-    11.877,
-    13.554,
+    11.779,
+    14.277,
     "And the logs show no error."
    ],
    [
-    14.704,
-    18.269,
+    15.427,
+    19.227,
     "So where did note three go? Let us find out."
    ],
    [
-    20.269,
-    26.344,
+    21.227,
+    27.172,
     "Start with a chat. The model is stateless, so the app resends the whole conversation on every turn."
    ],
    [
-    27.294,
-    30.534,
+    28.122,
+    31.114,
     "Turn one sends the system prompt and one question."
    ],
    [
-    31.484,
-    36.665,
+    32.064,
+    37.606,
     "Turn ten sends the system prompt, nine earlier questions and answers, and the new question."
    ],
    [
-    37.615,
-    43.877,
+    38.556,
+    45.171,
     "With a five-hundred-token system prompt, the chat passes a window of four thousand ninety-six at turn thirteen."
    ],
    [
-    45.877,
-    50.733,
+    47.171,
+    52.136,
     "So input tokens grow every turn, and cost and wait time grow with them."
    ],
    [
-    51.683,
-    55.893,
+    53.086,
+    57.748,
     "Over a whole chat, the total grows roughly with the square of the number of turns."
    ],
    [
-    56.843,
-    61.117,
+    58.698,
+    62.65,
     "A twenty-turn chat sends seventy thousand one hundred input tokens."
    ],
    [
-    62.067,
-    66.803,
+    63.6,
+    68.32,
     "If each turn sent only its own message, the total is eleven thousand two hundred."
    ],
    [
-    67.753,
-    72.841,
+    69.27,
+    73.413,
     "Sooner or later, the history alone fills the window. Something must go."
    ],
    [
-    74.841,
-    79.595,
+    75.413,
+    80.236,
     "Perhaps you think: no problem. The server tells me when the prompt is too big."
    ],
    [
-    80.545,
-    86.888,
+    81.186,
+    86.62,
     "The Claude API does. It returns a four hundred error that says the prompt is too long."
    ],
    [
-    87.838,
-    93.507,
+    87.57,
+    92.926,
     "Ollama does not. It cuts the prompt to fit, with no error at all."
    ],
    [
-    94.457,
-    97.646,
+    93.876,
+    96.828,
     "It keeps the start and the end, and it drops the middle."
    ],
    [
-    98.596,
-    101.815,
+    97.778,
+    101.034,
     "Well. So much for the server telling us."
    ],
    [
-    103.815,
-    106.817,
+    103.034,
+    106.141,
     "Think of a suitcase at the gate, with a strict size limit."
    ],
    [
-    107.767,
-    113.847,
+    107.091,
+    113.777,
     "A gate agent repacks it without a word. The top and the bottom stay. The middle goes."
    ],
    [
-    114.797,
-    116.178,
+    114.727,
+    116.303,
     "You find out at the hotel."
    ],
    [
-    117.328,
-    123.236,
+    117.453,
+    123.776,
     "Now map it. The suitcase is the window. The size limit is the context length."
    ],
    [
-    124.186,
-    129.649,
+    124.726,
+    130.026,
     "The gate agent is Ollama. And the hotel is the summary that misses note three."
    ],
    [
-    131.649,
-    137.55,
+    132.026,
+    138.553,
     "So how big is the suitcase? On Ollama, the default depends on the memory of your graphics chip."
    ],
    [
-    138.5,
-    148.254,
+    139.503,
+    150.017,
     "Under twenty-four gigabytes, about four thousand tokens. Up to forty-eight, about thirty-two thousand. Above that, about two hundred fifty-six thousand."
    ],
    [
-    149.204,
-    155.569,
+    150.967,
+    156.892,
     "A Mac with thirty-two gigabytes lands in the first group. So expect four thousand ninety-six."
    ],
    [
-    156.519,
-    164.376,
+    157.842,
+    165.229,
     "Twelve notes of four hundred fifty tokens make five thousand four hundred. Pause, and make a guess. Do they fit?"
    ],
    [
-    167.576,
-    172.362,
+    168.429,
+    172.908,
     "They do not. And the prompt tokens count comes back far below your estimate."
    ],
    [
-    174.362,
-    180.069,
+    174.908,
+    180.607,
     "That gives us the cheap check. The server reports its prompt tokens count on every call."
    ],
    [
-    181.019,
-    187.044,
+    181.557,
+    187.404,
     "Compare it with what you expected to send. A number far below your estimate means that text was cut."
    ],
    [
-    187.994,
-    194.11,
+    188.354,
+    193.912,
     "To raise the window, set the context length before Ollama starts, or pass it with one request."
    ],
    [
-    195.26,
-    199.015,
+    195.062,
+    198.255,
     "Then list the running models, and read the context size."
    ],
    [
-    200.165,
-    204.313,
+    199.405,
+    203.845,
     "But a bigger window uses more memory, so raise it only as far as you need."
    ],
    [
-    206.313,
-    211.58,
+    205.845,
+    212.065,
     "So, where did note three go? Ollama cut it, and it told nobody."
    ],
    [
-    212.53,
-    219.045,
+    213.015,
+    219.875,
     "Loud failures are easy to spot. To catch the quiet ones, check the prompt tokens count on every call."
    ],
    [
-    219.995,
-    224.787,
+    220.825,
+    225.615,
     "Next: a bigger window fixes the cut. Does it also fix the answer?"
    ]
   ]
@@ -199,259 +199,259 @@
    "algieba": [
     [
      0.8,
-     3.663
+     3.841
     ],
     [
-     5.563,
-     1.889
+     5.741,
+     1.766
     ],
     [
-     8.351,
-     2.425
+     8.407,
+     2.272
     ],
     [
-     11.877,
-     1.527
+     11.779,
+     2.348
     ],
     [
-     14.704,
-     1.545
+     15.427,
+     1.792
     ],
     [
-     17.349,
-     0.771
+     18.319,
+     0.758
     ],
     [
-     20.269,
-     0.938
+     21.227,
+     0.986
     ],
     [
-     22.107,
-     4.087
+     23.113,
+     3.91
     ],
     [
-     27.294,
-     3.09
+     28.122,
+     2.842
     ],
     [
-     31.484,
-     5.031
+     32.064,
+     5.391
     ],
     [
-     37.615,
-     6.112
+     38.556,
+     6.465
     ],
     [
-     45.877,
-     4.706
+     47.171,
+     4.815
     ],
     [
-     51.683,
-     4.06
+     53.086,
+     4.512
     ],
     [
-     56.843,
-     4.124
+     58.698,
+     3.802
     ],
     [
-     62.067,
-     4.587
+     63.6,
+     4.57
     ],
     [
-     67.753,
-     3.168
+     69.27,
+     2.481
     ],
     [
-     71.622,
-     1.069
+     72.45,
+     0.812
     ],
     [
-     74.841,
-     1.72
+     75.413,
+     1.709
     ],
     [
-     77.261,
-     2.183
+     77.822,
+     2.264
     ],
     [
-     80.545,
-     1.546
+     81.186,
+     1.232
     ],
     [
-     82.99,
-     3.748
+     83.318,
+     3.152
     ],
     [
-     87.838,
-     1.161
+     87.57,
+     1.186
     ],
     [
-     89.899,
-     3.458
+     89.656,
+     3.12
     ],
     [
-     94.457,
-     3.039
+     93.876,
+     2.803
     ],
     [
-     98.596,
-     0.369
+     97.778,
+     0.507
     ],
     [
-     100.065,
-     1.6
+     99.386,
+     1.499
     ],
     [
-     103.815,
-     2.851
+     103.034,
+     2.957
     ],
     [
-     107.767,
-     2.253
+     107.091,
+     2.614
     ],
     [
-     110.72,
-     1.583
+     110.405,
+     1.7
     ],
     [
-     113.003,
-     0.694
+     112.805,
+     0.822
     ],
     [
-     114.797,
-     1.231
+     114.727,
+     1.426
     ],
     [
-     117.328,
-     0.794
+     117.453,
+     0.857
     ],
     [
-     119.022,
-     1.368
+     119.21,
+     1.487
     ],
     [
-     121.089,
-     1.997
+     121.397,
+     2.228
     ],
     [
-     124.186,
-     1.695
+     124.726,
+     1.765
     ],
     [
-     126.581,
-     2.918
+     127.191,
+     2.685
     ],
     [
-     131.649,
-     1.341
+     132.026,
+     1.087
     ],
     [
-     134.089,
-     3.31
+     134.213,
+     4.19
     ],
     [
-     138.5,
-     3.087
+     139.503,
+     2.992
     ],
     [
-     142.287,
-     2.478
+     143.195,
+     3.365
     ],
     [
-     145.464,
-     2.64
+     147.261,
+     2.606
     ],
     [
-     149.204,
-     2.961
+     150.967,
+     3.228
     ],
     [
-     153.065,
-     2.354
+     155.095,
+     1.647
     ],
     [
-     156.519,
-     3.928
+     157.842,
+     3.309
     ],
     [
-     161.147,
-     1.854
+     161.851,
+     1.885
     ],
     [
-     163.701,
-     0.525
+     164.436,
+     0.643
     ],
     [
-     167.576,
-     0.556
+     168.429,
+     0.632
     ],
     [
-     169.032,
-     3.18
+     169.961,
+     2.797
     ],
     [
-     174.362,
-     1.514
+     174.908,
+     1.558
     ],
     [
-     176.576,
-     3.343
+     177.166,
+     3.291
     ],
     [
-     181.019,
-     1.913
+     181.557,
+     1.981
     ],
     [
-     183.632,
-     3.262
+     184.238,
+     3.016
     ],
     [
-     187.994,
-     5.966
+     188.354,
+     5.408
     ],
     [
-     195.26,
-     3.606
+     195.062,
+     3.042
     ],
     [
-     200.165,
-     3.998
+     199.405,
+     4.29
     ],
     [
-     206.313,
-     1.889
+     205.845,
+     2.344
     ],
     [
-     209.303,
-     2.128
+     209.288,
+     2.627
     ],
     [
-     212.53,
-     1.763
+     213.015,
+     2.026
     ],
     [
-     214.993,
-     3.902
+     215.741,
+     3.984
     ],
     [
-     219.995,
-     2.625
+     220.825,
+     2.324
     ],
     [
-     223.32,
-     1.317
+     223.849,
+     1.616
     ]
    ]
   }
  },
  "vlen": {
-  "w02d3-overflow": "3:45"
+  "w02d3-overflow": "3:46"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w02d3.mp3",
-    "duration": 563.63,
+    "duration": 563.24,
     "chapters": [
      {
       "title": "A summary with a hole in it",
@@ -459,23 +459,23 @@
      },
      {
       "title": "Everything shares one window",
-      "t": 50.49
+      "t": 52.27
      },
      {
       "title": "A chat that grows every turn",
-      "t": 149.23
+      "t": 152.38
      },
      {
       "title": "A local window cuts without a word",
-      "t": 241.13
+      "t": 245.66
      },
      {
       "title": "A big window still reads poorly",
-      "t": 346.07
+      "t": 348.93
      },
      {
       "title": "Plan the budget before you send",
-      "t": 456.9
+      "t": 455.67
      }
     ]
    }

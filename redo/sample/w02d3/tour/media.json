@@ -4,126 +4,126 @@
  ],
  "steps": [
   {
-   "dur": 25.369,
+   "dur": 25.564,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.118,
+     "d": 6.341,
      "text": "The context window is the token budget for one call. This one holds 4,096 tokens."
     },
     {
-     "t": 7.368,
-     "d": 4.63,
+     "t": 7.591,
+     "d": 4.115,
      "text": "Your app puts in the system prompt, the chat history and the question."
     },
     {
-     "t": 12.747,
-     "d": 3.046,
+     "t": 12.456,
+     "d": 3.204,
      "text": "The reply needs room too, and it counts toward the same window."
     },
     {
-     "t": 16.543,
-     "d": 7.525,
+     "t": 16.411,
+     "d": 7.854,
      "text": "So this call needs 4,180 tokens, 84 over. Caching makes tokens cheaper, never smaller."
     }
    ]
   },
   {
-   "dur": 25.263,
+   "dur": 25.281,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.396,
+     "d": 3.665,
      "text": "Turn 1 of a chat sends the system prompt and one question."
     },
     {
-     "t": 4.646,
-     "d": 4.684,
+     "t": 4.915,
+     "d": 5.151,
      "text": "Turn 10 sends the system prompt, all nine earlier turns and the new question."
     },
     {
-     "t": 10.079,
-     "d": 5.266,
+     "t": 10.815,
+     "d": 5.261,
      "text": "By turn 13, the history alone pushes the call past 4,096 tokens."
     },
     {
-     "t": 16.095,
-     "d": 7.868,
+     "t": 16.827,
+     "d": 7.154,
      "text": "Over 20 turns, the chat sends 70,100 input tokens, against 11,200 without the history."
     }
    ]
   },
   {
-   "dur": 26.933,
+   "dur": 26.308,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.986,
+     "d": 6.401,
      "text": "Your app sends 12 case notes to a local model. Its default window is 4,096 tokens."
     },
     {
-     "t": 8.236,
-     "d": 5.214,
+     "t": 7.651,
+     "d": 5.543,
      "text": "Ollama cuts the prompt to fit. It keeps the start and the end, and drops the middle."
     },
     {
-     "t": 14.2,
-     "d": 5.387,
+     "t": 13.944,
+     "d": 5.424,
      "text": "Your code gets no error. The model answers from what is left, and the refund note is gone."
     },
     {
-     "t": 20.337,
-     "d": 5.296,
+     "t": 20.118,
+     "d": 4.889,
      "text": "The cheap check: prompt_tokens comes back far below your estimate, so text was cut."
     }
    ]
   },
   {
-   "dur": 27.552,
+   "dur": 25.659,
    "beats": [
     {
      "t": 0.5,
-     "d": 7.216,
+     "d": 6.581,
      "text": "A hosted model takes 1 million tokens, so a 113,000-token case history fits easily."
     },
     {
-     "t": 8.466,
-     "d": 5.274,
+     "t": 7.831,
+     "d": 5.982,
      "text": "But one look-alike passage, a distractor, hurts the answer. Four hurt more."
     },
     {
-     "t": 14.49,
-     "d": 6.54,
+     "t": 14.563,
+     "d": 5.588,
      "text": "A focused prompt of about 300 tokens beat the full 113,000 for every model that Chroma tested."
     },
     {
-     "t": 21.779,
-     "d": 4.473,
+     "t": 20.9,
+     "d": 3.459,
      "text": "A long prompt also costs more, and its first token arrives later."
     }
    ]
   },
   {
-   "dur": 24.382,
+   "dur": 25.281,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.597,
+     "d": 4.98,
      "text": "Plan the budget. Reserve room for the reply first: 500 tokens."
     },
     {
-     "t": 5.847,
-     "d": 4.202,
+     "t": 6.23,
+     "d": 3.809,
      "text": "Add the parts that you always need: the system prompt and the question."
     },
     {
-     "t": 10.799,
-     "d": 5.265,
+     "t": 10.789,
+     "d": 5.661,
      "text": "Fill what is left with the best notes. Five of the twelve fit, with a margin to spare."
     },
     {
-     "t": 16.815,
-     "d": 6.267,
+     "t": 17.2,
+     "d": 6.781,
      "text": "After the call, check prompt_tokens. About 2,930 means that it all fit."
     }
    ]

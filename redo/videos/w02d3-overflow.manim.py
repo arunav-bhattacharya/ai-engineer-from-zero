@@ -175,7 +175,7 @@ class WindowOverflow(Scene):
         once = T("one message per turn: 11,200", 32, INK).next_to(tot, DOWN, buff=0.35)
         self.go(s, 3, FadeIn(once))
         lim = DashedLine(base.get_left() + UP * 4096 * H, base.get_right() + UP * 4096 * H, color=RED, stroke_width=3)
-        limt = T("4,096", 26, RED).next_to(lim, LEFT, buff=0.15)
+        limt = T("4,096", 26, RED).next_to(lim, UP, buff=0.1).align_to(lim, LEFT)
         must = T("Something must go.", 34, GOLD).next_to(once, DOWN, buff=0.6)
         self.go(s, 4, Create(lim), FadeIn(limt))
         self.play(Write(must), run_time=0.7)
