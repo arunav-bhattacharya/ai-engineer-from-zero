@@ -241,7 +241,7 @@ def check_keys():
         elif keychain_has(service):
             show("WARN", env, "in the Keychain but not loaded here", "cd into the repo and run: direnv allow")
         else:
-            show("WARN", env, "not set (needed from Week 3)",
+            show("WARN", env, "not set (needed from Week 2)",
                  f'security add-generic-password -a "$USER" -s {service} -U -w')
 
 
