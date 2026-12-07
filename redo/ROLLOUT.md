@@ -78,7 +78,7 @@ $PY redo/pipeline/lesson.py LID build
 
 ## Diagram kinds: iso first, mix in a few
 
-Isometric 3D is the house look, and the owner wants the weight on it: most of every lesson stays iso. The skill's "Choose the diagram kind" section has the table of nine kinds and their rules. The library has five more objects:
+The goal is that the reader understands and keeps the concept: each step pairs the best picture of the idea with its analogy and with narration that walks through that picture. Isometric 3D is the house look, and the owner wants the weight on it: most of every lesson stays iso. The skill's "Choose the diagram kind" section has the table of nine kinds and their rules. The library has five more objects:
 
 - `Sequence`: who says what, and when (flat 2D, time runs down, solid request, dashed reply).
 - `Flowchart`: decisions and if-then logic (flat 2D, diamonds for questions, yes and no branches).
@@ -88,7 +88,7 @@ Isometric 3D is the house look, and the owner wants the weight on it: most of ev
 
 Try iso first: numbered packets that run one link after the other show an order, and two links from one object with yes or no pills show a choice. Use `Sequence`, `Flowchart` or `Tiles` only when iso cannot show the idea clearly (more than 4 back-and-forth messages, 3 or more branches, more than 4 ordered steps).
 
-- A tour of up to 7 steps gets at most 1 flat or 2.5D step; 8 or more steps, at most 2. A video gets at most 2 flat scenes. `Stack` and `Spot` scenes are iso and do not count. Many lessons need none.
+- A tour of up to 7 steps usually gets at most 1 flat or 2.5D step; 8 or more steps, at most 2. A video usually gets at most 2 flat scenes. Go past this only when a flat kind clearly teaches the step better, and say why in your report. `Stack` and `Spot` scenes are iso and do not count. Many lessons need none.
 - A step that uses a flat kind returns `grid: false` from `scene()`. Start each lesson with an iso scene. One kind per step.
 - Keep each actor's name and material the same across kinds: the Customer is orange and the LLM is blue, as in the iso objects.
 
