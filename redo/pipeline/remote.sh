@@ -25,7 +25,7 @@ H=${AFZ_REMOTE:-mac2}
 R=$(git rev-parse --show-toplevel); NAME=$(basename "$R")
 M="afz-mirror/$NAME"                       # under the remote home
 MAIN=workspace/claude-code/ai-engineer-from-zero
-SSH=(ssh -o BatchMode=yes -o ServerAliveInterval=30)
+SSH=(ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=4)  # fail fast if mac2 is off the network
 cd "$R"
 # two runners from one worktree can start together: make the tools link only if it is not there, and let a loser of
 # that race go on when the link now exists
