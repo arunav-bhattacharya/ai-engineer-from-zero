@@ -1,0 +1,123 @@
+{
+ "lesson": "w02d3",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w02d3.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "The context window is the token budget for one call. This one holds 4,096 tokens.",
+     "say": "The context window is the token budget for one call. This one holds four thousand ninety-six tokens."
+    },
+    {
+     "text": "Your app puts in the system prompt, the chat history and the question."
+    },
+    {
+     "text": "The reply needs room too, and it counts toward the same window."
+    },
+    {
+     "text": "So this call needs 4,180 tokens, 84 over. Caching makes tokens cheaper, never smaller.",
+     "say": "So this call needs four thousand one hundred eighty tokens, eighty-four over. Caching makes tokens cheaper, never smaller."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "If it is not in the window, it does not exist for the model."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Turn 1 of a chat sends the system prompt and one question.",
+     "say": "Turn one of a chat sends the system prompt and one question."
+    },
+    {
+     "text": "Turn 10 sends the system prompt, all nine earlier turns and the new question.",
+     "say": "Turn ten sends the system prompt, all nine earlier turns, and the new question."
+    },
+    {
+     "text": "By turn 13, the history alone pushes the call past 4,096 tokens.",
+     "say": "By turn thirteen, the history alone pushes the call past four thousand ninety-six tokens."
+    },
+    {
+     "text": "Over 20 turns, the chat sends 70,100 input tokens, against 11,200 without the history.",
+     "say": "Over twenty turns, the chat sends seventy thousand one hundred input tokens, against eleven thousand two hundred without the history."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Input grows every turn, and so do cost and wait time."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Your app sends 12 case notes to a local model. Its default window is 4,096 tokens.",
+     "say": "Your app sends twelve case notes to a local model. Its default window is four thousand ninety-six tokens."
+    },
+    {
+     "text": "Ollama cuts the prompt to fit. It keeps the start and the end, and drops the middle."
+    },
+    {
+     "text": "Your code gets no error. The model answers from what is left, and the refund note is gone."
+    },
+    {
+     "text": "The cheap check: prompt_tokens comes back far below your estimate, so text was cut.",
+     "say": "The cheap check: the prompt tokens count comes back far below your estimate, so text was cut."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Check prompt_tokens on every call."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A hosted model takes 1 million tokens, so a 113,000-token case history fits easily.",
+     "say": "A hosted model takes one million tokens, so a case history of a hundred and thirteen thousand tokens fits easily."
+    },
+    {
+     "text": "But one look-alike passage, a distractor, hurts the answer. Four hurt more."
+    },
+    {
+     "text": "A focused prompt of about 300 tokens beat the full 113,000 for every model that Chroma tested.",
+     "say": "A focused prompt of about three hundred tokens beat the full hundred and thirteen thousand for every model that Chroma tested."
+    },
+    {
+     "text": "A long prompt also costs more, and its first token arrives later."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A clean small desk beats a big desk under a pile of papers."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Plan the budget. Reserve room for the reply first: 500 tokens.",
+     "say": "Plan the budget. Reserve room for the reply first: five hundred tokens."
+    },
+    {
+     "text": "Add the parts that you always need: the system prompt and the question."
+    },
+    {
+     "text": "Fill what is left with the best notes. Five of the twelve fit, with a margin to spare."
+    },
+    {
+     "text": "After the call, check prompt_tokens. About 2,930 means that it all fit.",
+     "say": "After the call, check the prompt tokens count. About two thousand nine hundred thirty means that it all fit."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Reserve the reply first, then fill the rest with the best text."
+   ]
+  }
+ ]
+}

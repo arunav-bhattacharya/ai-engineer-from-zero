@@ -1,0 +1,91 @@
+{
+ "slug": "w02d3-overflow",
+ "title": "What happens when the window overflows",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your local bot summarizes a card dispute from twelve case notes.",
+    "The summary sounds sure of itself. But the refund from note three is gone.",
+    "And the logs show no error.",
+    "So where did note three go? Let us find out."
+   ]
+  },
+  {
+   "id": "resend",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with a chat. The model is stateless, so the app resends the whole conversation on every turn.",
+    "Turn one sends the system prompt and one question.",
+    "Turn ten sends the system prompt, nine earlier questions and answers, and the new question.",
+    "With a five-hundred-token system prompt, the chat passes a window of four thousand ninety-six at turn thirteen."
+   ]
+  },
+  {
+   "id": "square",
+   "beat": "PAIN",
+   "lines": [
+    "So input tokens grow every turn, and cost and wait time grow with them.",
+    "Over a whole chat, the total grows roughly with the square of the number of turns.",
+    "A twenty-turn chat sends seventy thousand one hundred input tokens.",
+    "If each turn sent only its own message, the total is eleven thousand two hundred.",
+    "Sooner or later, the history alone fills the window. Something must go."
+   ]
+  },
+  {
+   "id": "loud",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Perhaps you think: no problem. The server tells me when the prompt is too big.",
+    "The Claude API does. It returns a four hundred error that says the prompt is too long.",
+    "Ollama does not. It cuts the prompt to fit, with no error at all.",
+    "It keeps the start and the end, and it drops the middle.",
+    "Well. So much for the server telling us."
+   ]
+  },
+  {
+   "id": "bag",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a suitcase at the gate, with a strict size limit.",
+    "A gate agent repacks it without a word. The top and the bottom stay. The middle goes.",
+    "You find out at the hotel.",
+    "Now map it. The suitcase is the window. The size limit is the context length.",
+    "The gate agent is Ollama. And the hotel is the summary that misses note three."
+   ]
+  },
+  {
+   "id": "default",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "So how big is the suitcase? On Ollama, the default depends on the memory of your graphics chip.",
+    "Under twenty-four gigabytes, about four thousand tokens. Up to forty-eight, about thirty-two thousand. Above that, about two hundred fifty-six thousand.",
+    "A Mac with thirty-two gigabytes lands in the first group. So expect four thousand ninety-six.",
+    "Twelve notes of four hundred fifty tokens make five thousand four hundred. Pause, and make a guess. Do they fit?",
+    "They do not. And the prompt tokens count comes back far below your estimate."
+   ]
+  },
+  {
+   "id": "check",
+   "beat": "NAME + GUARDRAIL",
+   "lines": [
+    "That gives us the cheap check. The server reports its prompt tokens count on every call.",
+    "Compare it with what you expected to send. A number far below your estimate means that text was cut.",
+    "To raise the window, set the context length before Ollama starts, or pass it with one request.",
+    "Then list the running models, and read the context size.",
+    "But a bigger window uses more memory, so raise it only as far as you need."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, where did note three go? Ollama cut it, and it told nobody.",
+    "Loud failures are easy to spot. To catch the quiet ones, check the prompt tokens count on every call.",
+    "Next: a bigger window fixes the cut. Does it also fix the answer?"
+   ]
+  }
+ ]
+}

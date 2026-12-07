@@ -1,0 +1,132 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 25.369,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.118,
+     "text": "The context window is the token budget for one call. This one holds 4,096 tokens."
+    },
+    {
+     "t": 7.368,
+     "d": 4.63,
+     "text": "Your app puts in the system prompt, the chat history and the question."
+    },
+    {
+     "t": 12.747,
+     "d": 3.046,
+     "text": "The reply needs room too, and it counts toward the same window."
+    },
+    {
+     "t": 16.543,
+     "d": 7.525,
+     "text": "So this call needs 4,180 tokens, 84 over. Caching makes tokens cheaper, never smaller."
+    }
+   ]
+  },
+  {
+   "dur": 25.263,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.396,
+     "text": "Turn 1 of a chat sends the system prompt and one question."
+    },
+    {
+     "t": 4.646,
+     "d": 4.684,
+     "text": "Turn 10 sends the system prompt, all nine earlier turns and the new question."
+    },
+    {
+     "t": 10.079,
+     "d": 5.266,
+     "text": "By turn 13, the history alone pushes the call past 4,096 tokens."
+    },
+    {
+     "t": 16.095,
+     "d": 7.868,
+     "text": "Over 20 turns, the chat sends 70,100 input tokens, against 11,200 without the history."
+    }
+   ]
+  },
+  {
+   "dur": 26.933,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.986,
+     "text": "Your app sends 12 case notes to a local model. Its default window is 4,096 tokens."
+    },
+    {
+     "t": 8.236,
+     "d": 5.214,
+     "text": "Ollama cuts the prompt to fit. It keeps the start and the end, and drops the middle."
+    },
+    {
+     "t": 14.2,
+     "d": 5.387,
+     "text": "Your code gets no error. The model answers from what is left, and the refund note is gone."
+    },
+    {
+     "t": 20.337,
+     "d": 5.296,
+     "text": "The cheap check: prompt_tokens comes back far below your estimate, so text was cut."
+    }
+   ]
+  },
+  {
+   "dur": 27.552,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.216,
+     "text": "A hosted model takes 1 million tokens, so a 113,000-token case history fits easily."
+    },
+    {
+     "t": 8.466,
+     "d": 5.274,
+     "text": "But one look-alike passage, a distractor, hurts the answer. Four hurt more."
+    },
+    {
+     "t": 14.49,
+     "d": 6.54,
+     "text": "A focused prompt of about 300 tokens beat the full 113,000 for every model that Chroma tested."
+    },
+    {
+     "t": 21.779,
+     "d": 4.473,
+     "text": "A long prompt also costs more, and its first token arrives later."
+    }
+   ]
+  },
+  {
+   "dur": 24.382,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.597,
+     "text": "Plan the budget. Reserve room for the reply first: 500 tokens."
+    },
+    {
+     "t": 5.847,
+     "d": 4.202,
+     "text": "Add the parts that you always need: the system prompt and the question."
+    },
+    {
+     "t": 10.799,
+     "d": 5.265,
+     "text": "Fill what is left with the best notes. Five of the twelve fit, with a margin to spare."
+    },
+    {
+     "t": 16.815,
+     "d": 6.267,
+     "text": "After the call, check prompt_tokens. About 2,930 means that it all fit."
+    }
+   ]
+  }
+ ]
+}

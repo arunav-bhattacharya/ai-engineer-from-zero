@@ -1,0 +1,484 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "videos": [
+  {
+   "slug": "w02d3-overflow",
+   "title": "What happens when the window overflows",
+   "after": 2,
+   "duration": 225.987
+  }
+ ],
+ "cues": {
+  "w02d3-overflow": [
+   [
+    0.8,
+    4.613,
+    "Your local bot summarizes a card dispute from twelve case notes."
+   ],
+   [
+    5.563,
+    10.927,
+    "The summary sounds sure of itself. But the refund from note three is gone."
+   ],
+   [
+    11.877,
+    13.554,
+    "And the logs show no error."
+   ],
+   [
+    14.704,
+    18.269,
+    "So where did note three go? Let us find out."
+   ],
+   [
+    20.269,
+    26.344,
+    "Start with a chat. The model is stateless, so the app resends the whole conversation on every turn."
+   ],
+   [
+    27.294,
+    30.534,
+    "Turn one sends the system prompt and one question."
+   ],
+   [
+    31.484,
+    36.665,
+    "Turn ten sends the system prompt, nine earlier questions and answers, and the new question."
+   ],
+   [
+    37.615,
+    43.877,
+    "With a five-hundred-token system prompt, the chat passes a window of four thousand ninety-six at turn thirteen."
+   ],
+   [
+    45.877,
+    50.733,
+    "So input tokens grow every turn, and cost and wait time grow with them."
+   ],
+   [
+    51.683,
+    55.893,
+    "Over a whole chat, the total grows roughly with the square of the number of turns."
+   ],
+   [
+    56.843,
+    61.117,
+    "A twenty-turn chat sends seventy thousand one hundred input tokens."
+   ],
+   [
+    62.067,
+    66.803,
+    "If each turn sent only its own message, the total is eleven thousand two hundred."
+   ],
+   [
+    67.753,
+    72.841,
+    "Sooner or later, the history alone fills the window. Something must go."
+   ],
+   [
+    74.841,
+    79.595,
+    "Perhaps you think: no problem. The server tells me when the prompt is too big."
+   ],
+   [
+    80.545,
+    86.888,
+    "The Claude API does. It returns a four hundred error that says the prompt is too long."
+   ],
+   [
+    87.838,
+    93.507,
+    "Ollama does not. It cuts the prompt to fit, with no error at all."
+   ],
+   [
+    94.457,
+    97.646,
+    "It keeps the start and the end, and it drops the middle."
+   ],
+   [
+    98.596,
+    101.815,
+    "Well. So much for the server telling us."
+   ],
+   [
+    103.815,
+    106.817,
+    "Think of a suitcase at the gate, with a strict size limit."
+   ],
+   [
+    107.767,
+    113.847,
+    "A gate agent repacks it without a word. The top and the bottom stay. The middle goes."
+   ],
+   [
+    114.797,
+    116.178,
+    "You find out at the hotel."
+   ],
+   [
+    117.328,
+    123.236,
+    "Now map it. The suitcase is the window. The size limit is the context length."
+   ],
+   [
+    124.186,
+    129.649,
+    "The gate agent is Ollama. And the hotel is the summary that misses note three."
+   ],
+   [
+    131.649,
+    137.55,
+    "So how big is the suitcase? On Ollama, the default depends on the memory of your graphics chip."
+   ],
+   [
+    138.5,
+    148.254,
+    "Under twenty-four gigabytes, about four thousand tokens. Up to forty-eight, about thirty-two thousand. Above that, about two hundred fifty-six thousand."
+   ],
+   [
+    149.204,
+    155.569,
+    "A Mac with thirty-two gigabytes lands in the first group. So expect four thousand ninety-six."
+   ],
+   [
+    156.519,
+    164.376,
+    "Twelve notes of four hundred fifty tokens make five thousand four hundred. Pause, and make a guess. Do they fit?"
+   ],
+   [
+    167.576,
+    172.362,
+    "They do not. And the prompt tokens count comes back far below your estimate."
+   ],
+   [
+    174.362,
+    180.069,
+    "That gives us the cheap check. The server reports its prompt tokens count on every call."
+   ],
+   [
+    181.019,
+    187.044,
+    "Compare it with what you expected to send. A number far below your estimate means that text was cut."
+   ],
+   [
+    187.994,
+    194.11,
+    "To raise the window, set the context length before Ollama starts, or pass it with one request."
+   ],
+   [
+    195.26,
+    199.015,
+    "Then list the running models, and read the context size."
+   ],
+   [
+    200.165,
+    204.313,
+    "But a bigger window uses more memory, so raise it only as far as you need."
+   ],
+   [
+    206.313,
+    211.58,
+    "So, where did note three go? Ollama cut it, and it told nobody."
+   ],
+   [
+    212.53,
+    219.045,
+    "Loud failures are easy to spot. To catch the quiet ones, check the prompt tokens count on every call."
+   ],
+   [
+    219.995,
+    224.787,
+    "Next: a bigger window fixes the cut. Does it also fix the answer?"
+   ]
+  ]
+ },
+ "sent": {
+  "w02d3-overflow": {
+   "algieba": [
+    [
+     0.8,
+     3.663
+    ],
+    [
+     5.563,
+     1.889
+    ],
+    [
+     8.351,
+     2.425
+    ],
+    [
+     11.877,
+     1.527
+    ],
+    [
+     14.704,
+     1.545
+    ],
+    [
+     17.349,
+     0.771
+    ],
+    [
+     20.269,
+     0.938
+    ],
+    [
+     22.107,
+     4.087
+    ],
+    [
+     27.294,
+     3.09
+    ],
+    [
+     31.484,
+     5.031
+    ],
+    [
+     37.615,
+     6.112
+    ],
+    [
+     45.877,
+     4.706
+    ],
+    [
+     51.683,
+     4.06
+    ],
+    [
+     56.843,
+     4.124
+    ],
+    [
+     62.067,
+     4.587
+    ],
+    [
+     67.753,
+     3.168
+    ],
+    [
+     71.622,
+     1.069
+    ],
+    [
+     74.841,
+     1.72
+    ],
+    [
+     77.261,
+     2.183
+    ],
+    [
+     80.545,
+     1.546
+    ],
+    [
+     82.99,
+     3.748
+    ],
+    [
+     87.838,
+     1.161
+    ],
+    [
+     89.899,
+     3.458
+    ],
+    [
+     94.457,
+     3.039
+    ],
+    [
+     98.596,
+     0.369
+    ],
+    [
+     100.065,
+     1.6
+    ],
+    [
+     103.815,
+     2.851
+    ],
+    [
+     107.767,
+     2.253
+    ],
+    [
+     110.72,
+     1.583
+    ],
+    [
+     113.003,
+     0.694
+    ],
+    [
+     114.797,
+     1.231
+    ],
+    [
+     117.328,
+     0.794
+    ],
+    [
+     119.022,
+     1.368
+    ],
+    [
+     121.089,
+     1.997
+    ],
+    [
+     124.186,
+     1.695
+    ],
+    [
+     126.581,
+     2.918
+    ],
+    [
+     131.649,
+     1.341
+    ],
+    [
+     134.089,
+     3.31
+    ],
+    [
+     138.5,
+     3.087
+    ],
+    [
+     142.287,
+     2.478
+    ],
+    [
+     145.464,
+     2.64
+    ],
+    [
+     149.204,
+     2.961
+    ],
+    [
+     153.065,
+     2.354
+    ],
+    [
+     156.519,
+     3.928
+    ],
+    [
+     161.147,
+     1.854
+    ],
+    [
+     163.701,
+     0.525
+    ],
+    [
+     167.576,
+     0.556
+    ],
+    [
+     169.032,
+     3.18
+    ],
+    [
+     174.362,
+     1.514
+    ],
+    [
+     176.576,
+     3.343
+    ],
+    [
+     181.019,
+     1.913
+    ],
+    [
+     183.632,
+     3.262
+    ],
+    [
+     187.994,
+     5.966
+    ],
+    [
+     195.26,
+     3.606
+    ],
+    [
+     200.165,
+     3.998
+    ],
+    [
+     206.313,
+     1.889
+    ],
+    [
+     209.303,
+     2.128
+    ],
+    [
+     212.53,
+     1.763
+    ],
+    [
+     214.993,
+     3.902
+    ],
+    [
+     219.995,
+     2.625
+    ],
+    [
+     223.32,
+     1.317
+    ]
+   ]
+  }
+ },
+ "vlen": {
+  "w02d3-overflow": "3:45"
+ },
+ "listen": {
+  "voices": {
+   "algieba": {
+    "src": "audio/algieba/w02d3.mp3",
+    "duration": 563.63,
+    "chapters": [
+     {
+      "title": "A summary with a hole in it",
+      "t": 0.0
+     },
+     {
+      "title": "Everything shares one window",
+      "t": 50.49
+     },
+     {
+      "title": "A chat that grows every turn",
+      "t": 149.23
+     },
+     {
+      "title": "A local window cuts without a word",
+      "t": 241.13
+     },
+     {
+      "title": "A big window still reads poorly",
+      "t": 346.07
+     },
+     {
+      "title": "Plan the budget before you send",
+      "t": 456.9
+     }
+    ]
+   }
+  }
+ }
+}
