@@ -11,6 +11,7 @@ const CODE = `
     root.querySelectorAll('svg text').forEach(t => {
       const obj = t.closest('g[class*="ido-"]'); if (!obj || !t.getBBox) return;
       if (!t.textContent.trim()) return;
+      if (t.classList.contains('ido-t-who')) return;   // Say's "who": a small name above the bubble, outside it by design
       const cs = getComputedStyle(t); if (cs.visibility === 'hidden' || cs.display === 'none') return;
       let op = 1; for (let e = t; e && e.tagName !== 'svg'; e = e.parentElement) op *= parseFloat(getComputedStyle(e).opacity);
       if (op < .2) return;
