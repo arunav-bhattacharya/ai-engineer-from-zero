@@ -111,8 +111,13 @@
     var lines = o.label ? String(o.label).split('\n') : [];
     var iy = o.y - 13 - (lines.length ? 0 : -6);
     if (o.icon !== false) s += icon(o.icon || 'file', o.x - 12, iy, 24, '#1d1b19', 1.9);
+    // the label stays inside the block: a long one first gets smaller (to 80%), then squeezes to fit
+    var M = window.IsoDiagram && window.IsoDiagram.measure, maxW = 2 * a - 16, fs = 13, wide = 0;
+    lines.forEach(function (ln) { wide = Math.max(wide, (M ? M(ln) : ln.length * 6.3) * 13.6 / 10.5 / 13); });
+    if (wide * fs > maxW) fs = Math.max(13 * .8, maxW / wide);
     lines.forEach(function (ln, i) {
-      s += '<text x="' + n(o.x) + '" y="' + n(o.y + 26.1 + i * 15.5) + '" class="ido-t-obj" text-anchor="middle" font-size="13" font-weight="800" fill="' + INK + '">' + esc(ln) + '</text>';
+      var w = (M ? M(ln) : ln.length * 6.3) * 13.6 / 10.5 / 13 * fs, fit = w > maxW + .05 ? '" textLength="' + n(maxW) + '" lengthAdjust="spacingAndGlyphs' : '';
+      s += '<text x="' + n(o.x) + '" y="' + n(o.y + 26.1 + i * 15.5 - .35 * (13 - fs)) + '" class="ido-t-obj" text-anchor="middle" font-size="' + n(fs) + '" font-weight="800" fill="' + INK + fit + '">' + esc(ln) + '</text>';
     });
     return '<g class="ido-ent ido-block">' + s + '</g>';
   }

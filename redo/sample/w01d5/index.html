@@ -815,8 +815,13 @@ I could not find your account. Please share your account ID.
     var lines = o.label ? String(o.label).split('\n') : [];
     var iy = o.y - 13 - (lines.length ? 0 : -6);
     if (o.icon !== false) s += icon(o.icon || 'file', o.x - 12, iy, 24, '#1d1b19', 1.9);
+    // the label stays inside the block: a long one first gets smaller (to 80%), then squeezes to fit
+    var M = window.IsoDiagram && window.IsoDiagram.measure, maxW = 2 * a - 16, fs = 13, wide = 0;
+    lines.forEach(function (ln) { wide = Math.max(wide, (M ? M(ln) : ln.length * 6.3) * 13.6 / 10.5 / 13); });
+    if (wide * fs > maxW) fs = Math.max(13 * .8, maxW / wide);
     lines.forEach(function (ln, i) {
-      s += '<text x="' + n(o.x) + '" y="' + n(o.y + 26.1 + i * 15.5) + '" class="ido-t-obj" text-anchor="middle" font-size="13" font-weight="800" fill="' + INK + '">' + esc(ln) + '</text>';
+      var w = (M ? M(ln) : ln.length * 6.3) * 13.6 / 10.5 / 13 * fs, fit = w > maxW + .05 ? '" textLength="' + n(maxW) + '" lengthAdjust="spacingAndGlyphs' : '';
+      s += '<text x="' + n(o.x) + '" y="' + n(o.y + 26.1 + i * 15.5 - .35 * (13 - fs)) + '" class="ido-t-obj" text-anchor="middle" font-size="' + n(fs) + '" font-weight="800" fill="' + INK + fit + '">' + esc(ln) + '</text>';
     });
     return '<g class="ido-ent ido-block">' + s + '</g>';
   }
@@ -1448,7 +1453,7 @@ I could not find your account. Please share your account ID.
         '<ellipse cx="' + n(cx) + '" cy="' + n(cy) + '" rx="' + rx + '" ry="' + ry + '" fill="' + f.top + '" stroke="' + INK + '" stroke-width="1.1"/>';
     }
     if (o.label != null && o.label !== '') {
-      s += '<g transform="' + onRight(x, y, hu) + '"><text x="0" y="' + n(h / 2 + 3.4) + '" class="ido-t-obj" text-anchor="middle" font-size="8.5" font-weight="800" fill="' + INK + '">' + esc(o.label) + '</text></g>';
+      s += '<g transform="' + onRight(x, y, hu) + '">' + txt(0, h / 2 + 3.4, o.label, 8.5, { weight: 800, max: 2 * hv - 4 }) + '</g>';
     }
     return wrapG('ido-brick', s, o);
   }
@@ -1471,7 +1476,8 @@ I could not find your account. Please share your account ID.
     var face = '';
     bars.forEach(function (b, i) {
       var v = -sp * (k - 1) / 2 + sp * i;
-      face += '<text x="' + n(v) + '" y="' + n(h / 2 + 3) + '" class="ido-t-obj" text-anchor="middle" font-size="8" font-weight="800" fill="' + INK + '"' + (i >= kept ? ' opacity=".4"' : '') + '>' + esc(b.label) + '</text>';
+      var lt = txt(v, h / 2 + 3, b.label, 8, { weight: 800, max: sp - 3 });
+      face += i >= kept ? '<g opacity=".4">' + lt + '</g>' : lt;
     });
     s += '<g transform="' + onRight(x, y, hu) + '">' + face + '</g>';
     // bars from the back (larger v, up-right) to the front
@@ -1632,9 +1638,13 @@ I could not find your account. Please share your account ID.
   var onTopV = function (x, y) { return 'matrix(1 -.5 1 .5 ' + n(x) + ' ' + n(y) + ')'; };
   var txt = function (x, y, t, size, o) {
     o = o || {}; t = String(t); var fit = '';
-    if (o.max) {   // squeeze text that is wider than max (D.measure is set for the 10.5 px pill font)
-      var w = (D.measure ? D.measure(t) : t.length * 6.3) * size / 10.5;
-      if (w > o.max) fit = '" textLength="' + n(o.max) + '" lengthAdjust="spacingAndGlyphs';
+    if (o.max) {   // text stays on its shape: wider than max, it first gets smaller (to 80%), then squeezes to fit
+      var w = (D.measure ? D.measure(t) : t.length * 6.3) / 10.5;   // width per px of font (D.measure is for 10.5 px)
+      if (w * size > o.max) {
+        var s2 = Math.max(size * .8, o.max / w);
+        y -= .35 * (size - s2); size = +n(s2);   // keep the same visual centre
+        if (w * size > o.max + .05) fit = '" textLength="' + n(o.max) + '" lengthAdjust="spacingAndGlyphs';
+      }
     }
     return '<text x="' + n(x) + '" y="' + n(y) + '" class="ido-t-obj" text-anchor="' + (o.anchor || 'middle') + '" font-size="' + size +
       '" font-weight="' + (o.weight || 700) + '" fill="' + (o.fill || INK) + fit + '">' + esc(t) + '</text>';
@@ -1828,20 +1838,23 @@ I could not find your account. Please share your account ID.
   D.Trays = Trays;
 
   // Signpost: a router: a post with arrow boards along the grid axes, one board per route; the route taken is green.
-  // o: arms [{dir 'U' | '-U' | 'V' | '-V', label, on}] (up to 3, from the top), highlight, enter, dim.
+  // o: arms [{dir 'U' | '-U' | 'V' | '-V', label, on}] (up to 3, from the top; boards that point up the grid, V and -U,
+  // go above those that point down, U and -V, so two boards never cross), highlight, enter, dim.
   // Board labels are one short word; links reach the post. (x, y) is the top of the post; floor at y + 52.
   // Outline G.signpost(x, y).
   function Signpost(o) {
     o = o || {}; var x = o.x, y = o.y, H = 52, s = '';
     var arms = (o.arms || [{ dir: 'V', on: true }, { dir: '-U' }, { dir: 'U' }]).slice(0, 3);
+    var low = function (a) { return a.dir === 'U' || a.dir === '-V' ? 1 : 0; };   // boards that point down the grid go lower
+    arms = arms.map(function (a, i) { return { a: a, i: i }; }).sort(function (p, q) { return low(p.a) - low(q.a) || p.i - q.i; }).map(function (p) { return p.a; });
     if (o.highlight) s += ring(x, y + H, 16, 16);
     var board = function (a, i) {
-      var along = a.dir === 'U' || a.dir === '-U' ? 'U' : 'V', sg = a.dir.charAt(0) === '-' ? -1 : 1, L = 31, hh = 9.5;
+      var along = a.dir === 'U' || a.dir === '-U' ? 'U' : 'V', sg = a.dir.charAt(0) === '-' ? -1 : 1, L = 35, hh = 9.5;
       var x0 = sg * 2.6, x1 = sg * (L - 5), x2 = sg * L;
       var d = 'M' + x0 + ',0 L' + x1 + ',0 L' + x2 + ',' + hh / 2 + ' L' + x1 + ',' + hh + ' L' + x0 + ',' + hh + ' Z';
       var g = '<path d="' + d + '" transform="translate(0 1.6)" fill="' + (a.on ? '#7fae6a' : '#c9a777') + '"/>' +
         '<path d="' + d + '" fill="' + (a.on ? '#b3d79f' : '#fbf6ef') + '" stroke="' + INK + '" stroke-width="1.2" stroke-linejoin="round"' + NS + '/>';
-      if (a.label) g += txt(sg * (L / 2 - 1), hh / 2 + 2.3, a.label, 6.2, { weight: 800 });
+      if (a.label) g += txt(sg * (L / 2 + .75), hh / 2 + 2.3, a.label, 6.2, { weight: 800, max: L - 14 });   // clear of the post and the tip
       return '<g transform="' + (along === 'U' ? planeU(x, y + 5 + i * 12.5) : planeV(x, y + 5 + i * 12.5)) + '">' + g + '</g>';
     };
     var back = '', front = '';
@@ -2054,7 +2067,7 @@ I could not find your account. Please share your account ID.
     s += '<g transform="translate(0 2)"><g transform="' + onTopV(x, y) + '">' + rect + ' fill="' + m.side + '" stroke="' + INK + '" stroke-width="1.2"' + NS + '/></g></g>';
     var g = rect + ' fill="' + m.top + '" stroke="' + INK + '" stroke-width="1.2"' + NS + '/>';
     g += '<rect x="-18" y="-8" width="8" height="6" rx="1.2" fill="' + GOLD.top + '" stroke="' + INK + '" stroke-width=".7"' + NS + '/><path d="M-18,-5 H-10 M-14,-8 V-2" stroke="' + INK + '" stroke-opacity=".5" stroke-width=".6"' + NS + '/>';
-    g += txt(-18, 6.5, num, 4.4, { anchor: 'start', weight: 800 });
+    g += txt(-18, 6.5, num, 4.4, { anchor: 'start', weight: 800, max: 40 });
     g += '<rect x="-18" y="9.5" width="14" height="1.6" rx=".8" fill="' + INK + '" fill-opacity=".35"/>';
     s += '<g transform="' + onTopV(x, y) + '">' + g + '</g>';
     return wrapG('ido-card', s, o);
@@ -2106,7 +2119,7 @@ I could not find your account. Please share your account ID.
     s += prism(x, y, hu, hv, h, o.mat || 'orange', { sw: 1.5 });
     var side = '';
     for (var b = -hv + 3; b <= hv - 3; b += 3.4) side += '<path d="M' + n(b) + ',2 V' + (h - 2) + '" stroke="' + INK + '" stroke-opacity=".16" stroke-width="1"' + NS + '/>';
-    if (o.label) side += '<rect x="-15" y="' + n(h / 2 - 6) + '" width="30" height="11" rx="2" fill="#fbf6ef" stroke="' + INK + '" stroke-width=".8"' + NS + '/>' + txt(0, h / 2 + 2.6, o.label, 7.2, { weight: 800 });
+    if (o.label) side += '<rect x="-15" y="' + n(h / 2 - 6) + '" width="30" height="11" rx="2" fill="#fbf6ef" stroke="' + INK + '" stroke-width=".8"' + NS + '/>' + txt(0, h / 2 + 2.6, o.label, 7.2, { weight: 800, max: 26 });
     s += '<g transform="' + onRight(x, y, hu) + '">' + side + '</g>';
     var door = '<path d="M0,2 V' + (h - 2) + '" stroke="' + INK + '" stroke-opacity=".55" stroke-width="1"' + NS + '/>';
     [-8, -4, 4, 8].forEach(function (a) { door += '<path d="M' + a + ',3 V' + (h - 3) + '" stroke="' + INK + '" stroke-opacity=".45" stroke-width="1.4"' + NS + '/><rect x="' + (a - 1.2) + '" y="' + n(h / 2 - 1.5) + '" width="2.4" height="3" rx=".6" fill="' + INK + '" fill-opacity=".55"/>'; });
