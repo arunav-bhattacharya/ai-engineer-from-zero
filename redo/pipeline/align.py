@@ -38,11 +38,28 @@ def ordinal(w):
     return " ".join(w.split()[:-1] + [o])
 
 
+MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
+
+
+def year_words(y):
+    if 2000 <= y < 2010: return words_of(y)
+    if y % 100 == 0: return words_of(y // 100) + " hundred"
+    return words_of(y // 100) + " " + ("oh " + ONES[y % 100] if y % 100 < 10 else words_of(y % 100))
+
+
 def tokens(text):
     """Lowercase words, numbers spelled out, letter runs joined (A P I and API both become api)."""
     t = text.lower().replace("%", " percent ").replace("&", " and ")
     t = re.sub(r"(\d),(\d{3})", r"\1\2", t)
-    t = re.sub(r"(\d+)\.(\d+)", lambda m: m.group(1) + " point " + " ".join(ONES[int(c)] for c in m.group(2)), t)
+    # money, as the script says it: $0.10 is "ten cents", $2 is "two dollars", $2 million is "two million dollars"
+    t = re.sub(r"\$0?\.(\d\d)\b", lambda m: f" {int(m.group(1))} cents ", t)
+    t = re.sub(r"\$(\d+)\.(\d\d)\b", lambda m: f" {m.group(1)} dollars {int(m.group(2))} cents ", t)
+    t = re.sub(r"\$(\d+(?:\.\d+)?)(\s+(?:thousand|million|billion|trillion))?",
+               lambda m: f" {m.group(1)}{m.group(2) or ''} {'dollar' if m.group(1) == '1' else 'dollars'} ", t)
+    # a year after a month or "in": 2026 is "twenty twenty-six", 2005 is "two thousand five"
+    t = re.sub(r"\b(" + MONTHS + r"|in|since|by|until|from|before|after|year)\s+(19|20)(\d\d)\b",
+               lambda m: m.group(1) + " " + year_words(int(m.group(2) + m.group(3))), t)
+    t = re.sub(r"(\d+)\.(\d+)",lambda m: m.group(1) + " point " + " ".join(ONES[int(c)] for c in m.group(2)), t)
     t = re.sub(r"\b(\d+)(st|nd|rd|th)\b", lambda m: ordinal(words_of(int(m.group(1)))), t)
     t = re.sub(r"(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])", " ", t)            # W01D2 is said "w zero one d two"
     t = re.sub(r"\b0\d+\b", lambda m: " ".join(ONES[int(c)] for c in m.group(0)), t)   # a leading zero: digit by digit
