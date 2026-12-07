@@ -41,7 +41,7 @@ def arrow(a, b, color=INK, buff=0.12):
 
 # map positions: payments right, passwords top, recipes bottom; START is where each text sits before training
 PAY, PW, FOOD = GOLD, BLUE, GREEN
-DOCS = [("payment declined", PAY, (2.7, 0.9)), ("make a payment", PAY, (2.9, 0.5)), ("", PAY, (2.5, 0.3)),
+DOCS = [("payment declined", PAY, (2.7, 0.9)), ("make a payment", PAY, (3.0, 0.6)), ("", PAY, (3.2, 1.0)),
         ("reset your password", PW, (-0.9, 2.3)), ("", PW, (-1.3, 2.0)), ("banana bread", FOOD, (0.9, -2.3)), ("", FOOD, (0.4, -2.5))]
 START = [(-2.2, -1.2), (0.4, 2.4), (-3.0, 0.6), (2.0, -1.0), (-0.6, -2.4), (1.4, 1.4), (-2.6, 2.2)]
 QUERY = (2.6, 1.4)
@@ -200,7 +200,7 @@ class EmbeddingTraining(Scene):
         s = "token"; self.title(6, "Token embedding, text embedding")
         def row(words, y):
             g = VGroup(*[node(w, VIOLET if w == "bank" else DIM, w=1.9, h=0.75, size=30) for w in words]).arrange(RIGHT, buff=0.25)
-            return g.move_to(LEFT * 3.6 + UP * y)
+            return g.move_to(LEFT * 3.3 + UP * y)
         r1, r2 = row(["river", "bank"], 1.6), row(["bank", "account"], 0.2)
         head = T("token embedding: one starting vector per token", 30, VIOLET).to_edge(UP, buff=1.1)
         self.go(s, 0, FadeIn(r1), FadeIn(r2), FadeIn(head))
