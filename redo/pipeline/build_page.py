@@ -5,7 +5,7 @@ LESSON.json is a lesson in the content/v2 schema plus an "iso" block; the stage 
 OLD_COMPILED.json is the lesson from web/data/course-full.json (id, k, week, day, date, dow).
 MEDIA.json comes from assemble.py: video cues and sentence timings, Listen tracks.
 TOUR_MEDIA.json comes from tour.py: the guided tour's beat timings (the rules come from content/<id>.tour.json)."""
-import html, json, pathlib, re, sys
+import hashlib, html, json, pathlib, re, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -214,6 +214,18 @@ MEDIA["aplaylist"] = apl
 for v in videos:
     sl = v["slug"]; (OUT / "video").mkdir(parents=True, exist_ok=True)
     json.dump({"cues": MEDIA["cues"][sl], "sent": MEDIA["sent"][sl], "vlen": MEDIA["vlen"][sl]}, open(OUT / "video" / f"{sl}.media.json", "w"), ensure_ascii=False)
+# A version for each lesson's media, added to every media link as ?v=, so a lesson voiced or rendered again gets new
+# links and no browser keeps its old files. It hashes the media files' names and sizes and the small timing files, so
+# every page works out the same version for the same lesson.
+def media_ver(base):
+    d, h = OUT / base, hashlib.sha1()
+    for sub in ("video", "vvoice", "audio", "tour"):
+        for f in sorted((d / sub).rglob("*")) if (d / sub).exists() else []:
+            if not f.is_file(): continue
+            h.update(f"{f.relative_to(d)}:{f.stat().st_size};".encode())
+            if f.suffix == ".json": h.update(f.read_bytes())
+    return h.hexdigest()[:8]
+MEDIA["ver"] = {b: media_ver(b) for b in sorted({""} | {it["base"] for it in pl + apl if it["has"]})}
 
 ex = (SITE.parent.parent / "redo/site/shell.html").read_text()
 page = (ex.replace("{{TITLE}}", esc(X["title"]) + " · AI Engineer, from zero")

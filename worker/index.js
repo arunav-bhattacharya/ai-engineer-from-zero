@@ -1,4 +1,5 @@
-// Course site worker. Free to all: the landing page, the setup lesson and the whole map (and their media).
+// Course site worker. Free to all: the landing page, the setup lesson, the whole map and the Python appendix
+// (their media, and their new pages under /redo/ as listed in /redo/free.json).
 // Everything else (the full course file, other videos and audio) only for Google accounts on ALLOWED_EMAILS.
 //   /login                      sign-in page (Google button)            public
 //   GET  /api/config            { clientId }                           public
@@ -9,7 +10,8 @@
 const JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const ISSUERS = ["https://accounts.google.com", "accounts.google.com"];
 const COOKIE = "aiez_s", DAYS = 30, MAX_BYTES = 256 * 1024;
-let jwksCache = { at: 0, keys: [] }, hmacKey = null, publicMedia = null;
+let jwksCache = { at: 0, keys: [] }, hmacKey = null, publicMedia = null, publicRedo = null;
+const withCache = (res, cc) => { const out = new Response(res.body, res); out.headers.set("cache-control", cc); return out; };
 
 const enc = new TextEncoder(), dec = new TextDecoder();
 const b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -119,10 +121,18 @@ export default {
     }
     if (!publicMedia) publicMedia = new Set((await (await env.ASSETS.fetch(new Request(url.origin + "/public-media.json"))).json()).map((x) => "/" + x));
     if (publicMedia.has(path)) return env.ASSETS.fetch(request);
+    // free lessons' new pages (redo/free.json, written by redo/pipeline/live_index.py), with their media
+    if (path === "/redo/free.json") return withCache(await env.ASSETS.fetch(request), "no-cache");
+    if (!publicRedo) publicRedo = new Set(await (await env.ASSETS.fetch(new Request(url.origin + "/redo/free.json"))).json().catch(() => []));
+    const lid = (path.match(/^\/redo\/([a-z0-9]+)(?:\/|$)/) || [])[1];
+    if (lid && publicRedo.has(lid)) return withCache(await env.ASSETS.fetch(request), path.endsWith("/") || path.endsWith(".html") ? "no-cache" : "public, max-age=604800");
     // everything else needs an allowed, signed-in learner
     const s = await session(request, env);
     if (!s) {
       if (path.startsWith("/api/")) return json({ error: "sign in" }, 401);
+      // a page visit (a link from a free lesson to a locked one) goes to the sign-in page, then back here
+      if (request.method === "GET" && (request.headers.get("accept") || "").includes("text/html"))
+        return new Response(null, { status: 302, headers: { location: "/login?next=" + encodeURIComponent(path + url.search), "cache-control": "no-store" } });
       return new Response("Sign in required", { status: 401, headers: { "cache-control": "no-store" } });
     }
     if (path === "/api/me") return json({ name: s.name, email: s.email, picture: s.picture });

@@ -89,7 +89,7 @@
   var NAMES = { algieba: 'Male voice', despina: 'Female voice' };
   function load() {
     var V = Lt.voices[voice], t = a.currentTime || 0, was = !a.paused;
-    a.src = V.src; $('lsVoice').textContent = NAMES[voice] + ' · ' + fmt(V.duration);
+    a.src = V.src + ((M.ver || {})[''] ? '?v=' + M.ver[''] : ''); $('lsVoice').textContent = NAMES[voice] + ' · ' + fmt(V.duration);
     if (t) a.addEventListener('loadedmetadata', function f() { a.removeEventListener('loadedmetadata', f); a.currentTime = Math.min(t, V.duration - 1); if (was) a.play(); });
     $('lsTime').textContent = '0:00 / ' + fmt(V.duration);
   }

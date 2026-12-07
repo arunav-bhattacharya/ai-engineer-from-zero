@@ -1,6 +1,8 @@
 /* The lesson stage with its guided tour, the style menu, the video players and the playlist theatre. */
 (function () {
   var D = window.IsoDiagram, L = window.LESSON_STAGE, META = window.LESSON_META, MEDIA = window.LESSON_MEDIA || {};
+  // ?v=<version of that lesson's media>: a lesson voiced or rendered again gets new links, so no browser keeps old files
+  var vq = function (base) { var v = (MEDIA.ver || {})[base || '']; return v ? '?v=' + v : ''; };
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var store = {
@@ -73,7 +75,7 @@
     $('voice').title = st.voice ? 'Guided tour voice: on (V)' : 'Guided tour voice: off (V)';
   }
   function playAudio(s, at) {
-    var src = 'tour/' + tourVoice() + '/' + L.id + '-' + s + '.mp3';
+    var src = 'tour/' + tourVoice() + '/' + L.id + '-' + s + '.mp3' + vq('');
     if (aud.getAttribute('src') !== src) aud.setAttribute('src', src);
     try { aud.currentTime = at || 0; } catch (e) {}
     var p = aud.play(); if (p && p.catch) p.catch(function () { st.voice = false; icons(); });
@@ -363,10 +365,10 @@
     P.refresh = function (t0, autoplay) {
       var it = P.item; if (!it) return;
       var t = t0 != null ? t0 : (v.currentTime || 0), was = autoplay != null ? autoplay : !v.paused, vo = voiceFor(it);
-      var vs = it.base + 'video/' + it.slug + '-' + VSTYLE[vopt.style].file + '.mp4', as = it.base + 'vvoice/' + vo + '/' + it.slug + '.mp3';
+      var vs = it.base + 'video/' + it.slug + '-' + VSTYLE[vopt.style].file + '.mp4' + vq(it.base), as = it.base + 'vvoice/' + vo + '/' + it.slug + '.mp3' + vq(it.base);
       if (P.sub) P.sub.textContent = VSTYLE[vopt.style].label + ' · ' + VNAME[vo] + ' voice' + (it.vlen ? ' · ' + it.vlen : '');
       if (v.getAttribute('src') !== vs) {
-        stopAll(); v.pause(); v.setAttribute('poster', it.base + 'video/' + it.slug + '-' + VSTYLE[vopt.style].file + '.jpg'); v.setAttribute('src', vs);
+        stopAll(); v.pause(); v.setAttribute('poster', it.base + 'video/' + it.slug + '-' + VSTYLE[vopt.style].file + '.jpg' + vq(it.base)); v.setAttribute('src', vs);
         v.addEventListener('loadedmetadata', function f() { v.removeEventListener('loadedmetadata', f); if (t > 0) v.currentTime = Math.min(t, (v.duration || t + 1) - 0.5); if (was) v.play(); });
       } else if (t0 != null) { v.currentTime = t0; if (was) v.play(); }
       if (P.src !== as) { P.src = as; if (P.mode === 'el') { a.setAttribute('src', as); a.load(); } if (!v.paused) schedule(); }
@@ -403,7 +405,7 @@
   function tallyLine(c, noun) { return tallyCount(c, noun) + ' · ' + (c.r ? span(c.t) : 'coming soon'); }
   function media(it) {
     if (it.base === '' && (MEDIA.cues || {})[it.slug]) return Promise.resolve({ cues: MEDIA.cues[it.slug], sent: MEDIA.sent[it.slug], vlen: MEDIA.vlen[it.slug] });
-    if (!MCACHE[it.slug]) MCACHE[it.slug] = fetch(it.base + 'video/' + it.slug + '.media.json').then(function (r) { return r.json(); });
+    if (!MCACHE[it.slug]) MCACHE[it.slug] = fetch(it.base + 'video/' + it.slug + '.media.json' + vq(it.base)).then(function (r) { return r.json(); });
     return MCACHE[it.slug];
   }
   // Weeks fold; each shows its count and total time under its title. The list is drawn once, then only the mark moves.
@@ -483,7 +485,7 @@
   var AVNAME = { algieba: 'Male voice', despina: 'Female voice' };
   function apListen(it) {
     if (it.base === '' && MEDIA.listen) return Promise.resolve(MEDIA.listen);
-    if (!ACACHE[it.lid]) ACACHE[it.lid] = fetch(it.base + 'audio/listen.json').then(function (r) { return r.json(); });
+    if (!ACACHE[it.lid]) ACACHE[it.lid] = fetch(it.base + 'audio/listen.json' + vq(it.base)).then(function (r) { return r.json(); });
     return ACACHE[it.lid];
   }
   function apVoice(L) { return L.voices[vopt.voice] ? vopt.voice : Object.keys(L.voices)[0]; }
@@ -545,7 +547,7 @@
       apL = L; var v = apVoice(L), V = L.voices[v];
       $('aplSub').textContent = AVNAME[v] + ' · ' + mss(V.duration);
       $('aplCh').innerHTML = (V.chapters || []).map(function (c) { return '<button data-t="' + c.t + '"><span>' + esc(c.title) + '</span><small>' + mss(c.t) + '</small></button>'; }).join('');
-      apA.src = it.base + V.src; apA.defaultPlaybackRate = apA.playbackRate = apRate;
+      apA.src = it.base + V.src + vq(it.base); apA.defaultPlaybackRate = apA.playbackRate = apRate;
       apA.addEventListener('loadedmetadata', function f() {
         apA.removeEventListener('loadedmetadata', f);
         if (t0) apA.currentTime = Math.min(t0, (apA.duration || V.duration) - 1);
