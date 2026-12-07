@@ -1,0 +1,57 @@
+{
+ "lesson": "w06d3",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w06d3.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "A customer asks what time to pay by, for same-day posting."},
+    {"text": "Search finds the chunk about cutoff times, and the bot answers well."},
+    {"text": "Then the customer types: and on weekends? Your app sends those three words to search."},
+    {"text": "Search finds random text about weekends. The bot gives a confident wrong answer."}
+   ],
+   "rule": ["warn", "The trap", "Search can only match the text that it receives."]
+  },
+  {
+   "beats": [
+    {"text": "Add a rewrite step before search. The app sends the last 6 messages and the new question.", "say": "Add a rewrite step before search. The app sends the last six messages and the new question."},
+    {"text": "The rewriter writes one full question: do payments made on weekends post the same day?"},
+    {"text": "Search gets the full question, and the bot answers about weekends. The log keeps both versions."}
+   ],
+   "rule": ["next", "Rule", "Rewrite every follow-up into a standalone question before you search. Log both versions."]
+  },
+  {
+   "beats": [
+    {"text": "Another customer writes: my payment bounced. No doc uses the word bounced."},
+    {"text": "Multi-query asks the rewriter for a few phrasings in the words of the docs, like bank returned my payment."},
+    {"text": "Each phrasing runs both searches. So 4 phrasings give 8 ranked lists.", "say": "Each phrasing runs both searches. So four phrasings give eight ranked lists."},
+    {"text": "RRF fuses all the lists. Chunks that show up in many lists win."}
+   ],
+   "rule": ["tip", "Analogy", "A reference librarian turns your mumble into the words of the catalog."]
+  },
+  {
+   "beats": [
+    {"text": "A third customer types one word: fees?"},
+    {"text": "HyDE asks the rewriter for a made-up answer. It reads like a paragraph from your fee doc, with numbers that can be wrong."},
+    {"text": "Vector search uses the fake answer, and BM25 keeps the real question. The user never sees the fake answer.", "say": "Vector search uses the fake answer, and B M twenty-five keeps the real question. The user never sees the fake answer."}
+   ],
+   "rule": ["warn", "The trap", "Never show the fake answer, and never use it as a source."]
+  },
+  {
+   "beats": [
+    {"text": "Do these rewrites pay for their extra call? The HyDE paper showed big gains, with a weak embedding model."},
+    {"text": "A study of 24 retrievers found that the gains shrink as the retriever gets stronger, and often turn negative.", "say": "A study of twenty-four retrievers found that the gains shrink as the retriever gets stronger, and often turn negative."},
+    {"text": "So keep the standalone rewrite always. Measure multi-query and HyDE before you keep them."}
+   ],
+   "rule": ["insight", "Key idea", "The standalone rewrite fixes a real gap. The others are experiments."]
+  },
+  {
+   "beats": [
+    {"text": "A customer asks for bills from last March over $200.", "say": "A customer asks for bills from last March over two hundred dollars."},
+    {"text": "The rewriter turns it into a plan: the word bills, a date range in March 2026, and a minimum amount of 200.", "say": "The rewriter turns it into a plan: the word bills, a date range in March twenty twenty-six, and a minimum amount of two hundred."},
+    {"text": "Code checks the plan and filters first. Only the March bills from this year come back."},
+    {"text": "Treat every filter as untrusted input, and check every field in code."}
+   ],
+   "rule": ["warn", "The trap", "Treat every filter from the model as untrusted input."]
+  }
+ ]
+}

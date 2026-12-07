@@ -1,0 +1,256 @@
+{
+ "slug": "w06d3-standalone",
+ "title": "Fixing follow-ups with standalone questions",
+ "duration": 191.162,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 24.943,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 3.042,
+     "text": "Picture a customer in your help chat."
+    },
+    {
+     "start": 3.992,
+     "end": 10.086,
+     "text": "The customer asks what time to pay by, for same-day posting. The bot answers well."
+    },
+    {
+     "start": 11.236,
+     "end": 14.741,
+     "text": "Then the customer types three words: and on weekends?"
+    },
+    {
+     "start": 16.141,
+     "end": 19.48,
+     "text": "The bot answers with confidence, and it is wrong."
+    },
+    {
+     "start": 20.63,
+     "end": 23.743,
+     "text": "So why does a three-word follow-up break a good bot? ..."
+    }
+   ]
+  },
+  {
+   "id": "weak",
+   "beat": "FAMILIAR + PAIN",
+   "start": 24.943,
+   "end": 49.538,
+   "lines": [
+    {
+     "start": 25.743,
+     "end": 30.304,
+     "text": "Start with what you already know. Search can only match the text that it receives."
+    },
+    {
+     "start": 31.254,
+     "end": 34.384,
+     "text": "Real users type short questions, in their own words."
+    },
+    {
+     "start": 35.334,
+     "end": 38.26,
+     "text": "In a chat, they also lean on what they said before."
+    },
+    {
+     "start": 39.21,
+     "end": 43.881,
+     "text": "And on weekends has no subject. So search has nothing to match."
+    },
+    {
+     "start": 44.831,
+     "end": 48.338,
+     "text": "It finds random text about weekends, and the model trusts it."
+    }
+   ]
+  },
+  {
+   "id": "train",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 49.538,
+   "end": 70.583,
+   "lines": [
+    {
+     "start": 50.338,
+     "end": 53.126,
+     "text": "So, can you ask customers to type full questions? ..."
+    },
+    {
+     "start": 54.526,
+     "end": 57.841,
+     "text": "You cannot train users to write better questions."
+    },
+    {
+     "start": 58.791,
+     "end": 64.791,
+     "text": "They type the way they talk. It bounced means returned, and no doc says bounced."
+    },
+    {
+     "start": 65.941,
+     "end": 69.383,
+     "text": "But you can fix the question in code, before you search."
+    }
+   ]
+  },
+  {
+   "id": "librarian",
+   "beat": "ANALOGY + MAP",
+   "start": 70.583,
+   "end": 100.187,
+   "lines": [
+    {
+     "start": 71.383,
+     "end": 73.144,
+     "text": "Think of a good reference librarian."
+    },
+    {
+     "start": 74.094,
+     "end": 76.969,
+     "text": "You mumble: that thing about weekends you mentioned."
+    },
+    {
+     "start": 77.919,
+     "end": 83.27,
+     "text": "The librarian turns it into: payment posting, weekends and holidays, before touching the catalog."
+    },
+    {
+     "start": 84.22,
+     "end": 90.683,
+     "text": "The mumble is the follow-up. The librarian is the rewrite step. The catalog is search."
+    },
+    {
+     "start": 91.633,
+     "end": 98.987,
+     "text": "The picture breaks at one point. A librarian knows the subject. The model can know nothing about your product, and guess wrong."
+    }
+   ]
+  },
+  {
+   "id": "rewrite",
+   "beat": "PREDICT + SHOW",
+   "start": 100.187,
+   "end": 127.15,
+   "lines": [
+    {
+     "start": 100.987,
+     "end": 103.947,
+     "text": "So, before search, a model rewrites the follow-up."
+    },
+    {
+     "start": 104.897,
+     "end": 108.206,
+     "text": "It reads the last six messages, and the new question."
+    },
+    {
+     "start": 109.156,
+     "end": 113.518,
+     "text": "Pause, and make a guess. What does and on weekends become? ..."
+    },
+    {
+     "start": 116.718,
+     "end": 120.359,
+     "text": "Something like: do payments made on weekends post the same day?"
+    },
+    {
+     "start": 121.959,
+     "end": 125.95,
+     "text": "Now search has a subject, and the chunks about cutoff times come back."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 127.15,
+   "end": 144.551,
+   "lines": [
+    {
+     "start": 127.95,
+     "end": 130.108,
+     "text": "This is called a standalone question."
+    },
+    {
+     "start": 131.058,
+     "end": 134.281,
+     "text": "It carries the missing context, so it makes sense with no history."
+    },
+    {
+     "start": 135.231,
+     "end": 139.217,
+     "text": "It is the cheapest rewrite, and the one that chat bots need most."
+    },
+    {
+     "start": 140.167,
+     "end": 143.351,
+     "text": "And when there is no history, the code skips the model call."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 144.551,
+   "end": 171.228,
+   "lines": [
+    {
+     "start": 145.351,
+     "end": 147.047,
+     "text": "Rewrites can go wrong too."
+    },
+    {
+     "start": 147.997,
+     "end": 154.946,
+     "text": "Say the history covers two topics, AutoPay and cutoff times. Then the model can pick the wrong one."
+    },
+    {
+     "start": 156.096,
+     "end": 157.535,
+     "text": "So keep the history short."
+    },
+    {
+     "start": 158.485,
+     "end": 164.527,
+     "text": "Log the raw question and the rewrite side by side. There, a change of topic is easy to spot."
+    },
+    {
+     "start": 165.477,
+     "end": 170.028,
+     "text": "And use the rewrite for search only. The chat history keeps the words of the user."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 171.228,
+   "end": 191.162,
+   "lines": [
+    {
+     "start": 172.028,
+     "end": 177.334,
+     "text": "So, back to our question. Why does a three-word follow-up break a good bot?"
+    },
+    {
+     "start": 178.734,
+     "end": 182.093,
+     "text": "Because search can only match the text that it receives."
+    },
+    {
+     "start": 183.243,
+     "end": 187.499,
+     "text": "So before you search, rewrite every follow-up into a standalone question."
+    },
+    {
+     "start": 188.449,
+     "end": 189.962,
+     "text": "And log both versions."
+    }
+   ]
+  }
+ ]
+}

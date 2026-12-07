@@ -1,0 +1,92 @@
+{
+ "slug": "w06d3-standalone",
+ "title": "Fixing follow-ups with standalone questions",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Picture a customer in your help chat.",
+    "The customer asks what time to pay by, for same-day posting. The bot answers well.",
+    "Then the customer types three words: and on weekends?",
+    "The bot answers with confidence, and it is wrong.",
+    "So why does a three-word follow-up break a good bot? ..."
+   ]
+  },
+  {
+   "id": "weak",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with what you already know. Search can only match the text that it receives.",
+    "Real users type short questions, in their own words.",
+    "In a chat, they also lean on what they said before.",
+    "And on weekends has no subject. So search has nothing to match.",
+    "It finds random text about weekends, and the model trusts it."
+   ]
+  },
+  {
+   "id": "train",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "So, can you ask customers to type full questions? ...",
+    "You cannot train users to write better questions.",
+    "They type the way they talk. It bounced means returned, and no doc says bounced.",
+    "But you can fix the question in code, before you search."
+   ]
+  },
+  {
+   "id": "librarian",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a good reference librarian.",
+    "You mumble: that thing about weekends you mentioned.",
+    "The librarian turns it into: payment posting, weekends and holidays, before touching the catalog.",
+    "The mumble is the follow-up. The librarian is the rewrite step. The catalog is search.",
+    "The picture breaks at one point. A librarian knows the subject. The model can know nothing about your product, and guess wrong."
+   ]
+  },
+  {
+   "id": "rewrite",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "So, before search, a model rewrites the follow-up.",
+    "It reads the last six messages, and the new question.",
+    "Pause, and make a guess. What does and on weekends become? ...",
+    "Something like: do payments made on weekends post the same day?",
+    "Now search has a subject, and the chunks about cutoff times come back."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This is called a standalone question.",
+    "It carries the missing context, so it makes sense with no history.",
+    "It is the cheapest rewrite, and the one that chat bots need most.",
+    "And when there is no history, the code skips the model call."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Rewrites can go wrong too.",
+    "Say the history covers two topics, AutoPay and cutoff times. Then the model can pick the wrong one.",
+    "So keep the history short.",
+    "Log the raw question and the rewrite side by side. There, a change of topic is easy to spot.",
+    "And use the rewrite for search only. The chat history keeps the words of the user."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. Why does a three-word follow-up break a good bot?",
+    "Because search can only match the text that it receives.",
+    "So before you search, rewrite every follow-up into a standalone question.",
+    "And log both versions."
+   ]
+  }
+ ]
+}

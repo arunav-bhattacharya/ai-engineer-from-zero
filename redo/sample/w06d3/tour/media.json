@@ -1,0 +1,142 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 23.368,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.196,
+     "text": "A customer asks what time to pay by, for same-day posting."
+    },
+    {
+     "t": 5.446,
+     "d": 4.373,
+     "text": "Search finds the chunk about cutoff times, and the bot answers well."
+    },
+    {
+     "t": 10.569,
+     "d": 6.017,
+     "text": "Then the customer types: and on weekends? Your app sends those three words to search."
+    },
+    {
+     "t": 17.336,
+     "d": 4.732,
+     "text": "Search finds random text about weekends. The bot gives a confident wrong answer."
+    }
+   ]
+  },
+  {
+   "dur": 21.236,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.447,
+     "text": "Add a rewrite step before search. The app sends the last 6 messages and the new question."
+    },
+    {
+     "t": 7.697,
+     "d": 5.142,
+     "text": "The rewriter writes one full question: do payments made on weekends post the same day?"
+    },
+    {
+     "t": 13.589,
+     "d": 6.347,
+     "text": "Search gets the full question, and the bot answers about weekends. The log keeps both versions."
+    }
+   ]
+  },
+  {
+   "dur": 26.04,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.962,
+     "text": "Another customer writes: my payment bounced. No doc uses the word bounced."
+    },
+    {
+     "t": 7.212,
+     "d": 5.754,
+     "text": "Multi-query asks the rewriter for a few phrasings in the words of the docs, like bank returned my payment."
+    },
+    {
+     "t": 13.716,
+     "d": 5.528,
+     "text": "Each phrasing runs both searches. So 4 phrasings give 8 ranked lists."
+    },
+    {
+     "t": 19.994,
+     "d": 4.746,
+     "text": "RRF fuses all the lists. Chunks that show up in many lists win."
+    }
+   ]
+  },
+  {
+   "dur": 20.93,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 2.91,
+     "text": "A third customer types one word: fees?"
+    },
+    {
+     "t": 4.16,
+     "d": 7.588,
+     "text": "HyDE asks the rewriter for a made-up answer. It reads like a paragraph from your fee doc, with numbers that can be wrong."
+    },
+    {
+     "t": 12.498,
+     "d": 7.132,
+     "text": "Vector search uses the fake answer, and BM25 keeps the real question. The user never sees the fake answer."
+    }
+   ]
+  },
+  {
+   "dur": 23.266,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.35,
+     "text": "Do these rewrites pay for their extra call? The HyDE paper showed big gains, with a weak embedding model."
+    },
+    {
+     "t": 8.6,
+     "d": 6.334,
+     "text": "A study of 24 retrievers found that the gains shrink as the retriever gets stronger, and often turn negative."
+    },
+    {
+     "t": 15.685,
+     "d": 6.281,
+     "text": "So keep the standalone rewrite always. Measure multi-query and HyDE before you keep them."
+    }
+   ]
+  },
+  {
+   "dur": 24.312,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.665,
+     "text": "A customer asks for bills from last March over $200."
+    },
+    {
+     "t": 4.915,
+     "d": 7.432,
+     "text": "The rewriter turns it into a plan: the word bills, a date range in March 2026, and a minimum amount of 200."
+    },
+    {
+     "t": 13.097,
+     "d": 5.303,
+     "text": "Code checks the plan and filters first. Only the March bills from this year come back."
+    },
+    {
+     "t": 19.151,
+     "d": 3.861,
+     "text": "Treat every filter as untrusted input, and check every field in code."
+    }
+   ]
+  }
+ ]
+}
