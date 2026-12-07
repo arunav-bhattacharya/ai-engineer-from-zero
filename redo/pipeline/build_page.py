@@ -185,11 +185,20 @@ def vlen_of(slug, base):  # a made video's length, from this page or from the ot
     if base == "": return secs(MEDIA["vlen"][slug]) if slug in MEDIA.get("vlen", {}) else None
     f = OUT / base / "video" / f"{slug}.media.json"
     return secs(json.load(open(f))["vlen"]) if f.exists() else None
+def lesson_videos(lid, base):
+    """The old plan's videos, plus any made video that the plan does not list (w01d8 and w01d9 had no plan), with its script's title."""
+    vs = list(CF["lessons"][lid].get("videos", [])); have = {v["slug"] for v in vs}; vd = OUT / base / "video"
+    for mp4 in sorted(vd.glob(f"{lid}-*-iso.mp4")) if vd.exists() else []:
+        slug = mp4.name[:-len("-iso.mp4")]
+        if slug in have: continue
+        sf = REPO / f"redo/content/videos/{slug}.json"
+        vs.append({"slug": slug, "title": json.load(open(sf))["title"] if sf.exists() else slug})
+    return vs
 pl = []
 for lid in CF["order"]:
     les = CF["lessons"][lid]
-    for v in les.get("videos", []):
-        base = "" if lid == X["id"] else f"../{lid}/"
+    base = "" if lid == X["id"] else f"../{lid}/"
+    for v in lesson_videos(lid, base):
         has = (OUT / base / "video" / f'{v["slug"]}-iso.mp4').exists()
         pl.append({"slug": v["slug"], "title": NEWT.get(v["slug"], v["title"]), "lid": lid, "ltitle": les["title"], "week": les["week"],
                    "wtitle": WTS.get(les["week"], ""), "base": base, "has": has, "sec": vlen_of(v["slug"], base) if has else None})
