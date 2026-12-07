@@ -9,8 +9,8 @@ and each cut goes in the middle of the longest quiet stretch between two sentenc
 A take that drops or repeats words is bad: its WAV and .txt are deleted so the next tts run voices it again, and the
 script exits with code 3. A take whose cut is up to date (same text, same WAV) is skipped.
 Every check is also scored on the words that are not numbers, and the kinder score counts: the script says "fifteen
-fifty" where Whisper writes "1,550" (one thousand five hundred fifty), so a take full of numbers can look wrong when
-it is right. A repeat or a dropped sentence still shows in the other words.
+fifty" where Whisper writes "1,550" (one thousand five hundred fifty), or "forty" where it writes "$40", so a take
+full of numbers can look wrong when it is right. A repeat or a dropped sentence still shows in the other words.
 
 Set the venv up once, offline, from the uv cache:
   uv venv --offline --python 3.13 ~/.cache/afz-redo/asr-venv
@@ -24,7 +24,9 @@ QUIET_DB = -45
 
 ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
-NUMW = set(ONES) | set(TENS[2:]) | {"hundred", "thousand", "million", "billion", "trillion", "point", "oh", "and"}
+# number words, and the units Whisper adds to a bare amount ("payments of forty" comes back as "$40")
+NUMW = set(ONES) | set(TENS[2:]) | {"hundred", "thousand", "million", "billion", "trillion", "point", "oh", "and",
+                                     "dollar", "dollars", "cent", "cents", "percent"}
 MIN_TEXT = 8   # score without the numbers only when a take has at least this many other words
 ORD = {"one": "first", "two": "second", "three": "third", "five": "fifth", "eight": "eighth", "nine": "ninth", "twelve": "twelfth"}
 
