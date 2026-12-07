@@ -1,4 +1,4 @@
-# w11/fine_tune.sh: Lesson 5 from start to finish. Run the steps one at a time, from the repo root.
+# w11/fine_tune.sh: Lesson 6 from start to finish. Run the steps one at a time, from the repo root.
 # One-time setup (Lesson 2 did it): uv add "mlx-lm[train]"
 
 # 1. Train. Prints the loss every 10 steps and the validation loss every 25.

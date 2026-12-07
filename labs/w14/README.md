@@ -6,8 +6,8 @@ lessons also need a Week 9 or Week 11 library:
 
 ```zsh
 uv add temporalio               # Lesson 3's pay_step.py (Week 9 added it already)
-brew install ffmpeg             # Lesson 6: decodes recordings (Week 11 Lesson 6)
-uv add mlx-whisper              # Lesson 6: speech to text on the Apple GPU (Week 11 Lesson 6)
+brew install ffmpeg             # Lesson 6: decodes recordings (Week 11 Lesson 7)
+uv add mlx-whisper              # Lesson 6: speech to text on the Apple GPU (Week 11 Lesson 7)
 ```
 
 | Lesson | Files | Commands |

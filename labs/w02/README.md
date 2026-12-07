@@ -3,7 +3,7 @@
 Run everything from the repo root (`~/code/ai-from-zero-labs`). One-time setup for this week:
 
 ```zsh
-uv add tiktoken                 # tokenizer for Lessons 1 and 7 (downloads its file on first use)
+uv add tiktoken                 # tokenizer for Lessons 1 and 9 (downloads its file on first use)
 ollama list                     # should show qwen3.5:4b and nomic-embed-text (from the setup lesson)
 ```
 
@@ -24,5 +24,5 @@ Most scripts call the local Ollama app at `localhost:11434`. Scripts that call C
 Notes:
 
 - Ollama's default window on a 32 GB Mac is 4,096 tokens. `context_cut.py` sets `num_ctx` per request, so you do not need to restart anything to compare windows.
-- The gpt-oss-20b config for Lesson 8: `curl -sL https://huggingface.co/openai/gpt-oss-20b/raw/main/config.json -o w02/gpt-oss-20b.json`.
+- The gpt-oss-20b config for Lesson 7: `curl -sL https://huggingface.co/openai/gpt-oss-20b/raw/main/config.json -o w02/gpt-oss-20b.json`.
 - Commit at the end of each lesson: `git add -A && git commit -m "w02d1"`.

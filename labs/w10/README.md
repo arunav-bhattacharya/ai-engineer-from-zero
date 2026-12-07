@@ -22,18 +22,18 @@ brew install actionlint hadolint
 | w10d5 Cost and routing | `w10/router.py`, `w10/cost_report.py`, `w10/price_models.py` | `uv run python w10/router.py` (`BIG=claude` for Sonnet)<br>`uv run python w10/cost_report.py`<br>`uv run python w10/price_models.py` |
 | w10d6 Serving behind an API | `w10/app_lesson6.py` (Lesson 6's `w10/app.py`), `w10/client.py`, `w10/Dockerfile`, `w10/Dockerfile.dockerignore`, `w10/requirements.txt`, `w10/kotlin/TickResource.kt` | `uv run uvicorn w10.app:app --host 127.0.0.1 --port 8000`<br>`uv run python w10/client.py "When does AutoPay run?"`<br>`docker build -f w10/Dockerfile -t billpay-bot .` |
 | w10d7 Review (rebuild) | `w10/rebuild.py`, `w10/recall_w8.py` | `uv run python w10/rebuild.py` (`REAL=1` for your local model) |
-| w10d8 Chat UI | `w10/app.py` (Lesson 8 version), `ui/app.py`, `ui/test_ui.py` | `uv run uvicorn w10.app:app --host 127.0.0.1 --port 8000`<br>`uv run streamlit run ui/app.py --server.address 127.0.0.1`<br>`uv run pytest ui -q` |
+| w10d8 Chat UI | `w10/app.py` (Lesson 7 version), `ui/app.py`, `ui/test_ui.py` | `uv run uvicorn w10.app:app --host 127.0.0.1 --port 8000`<br>`uv run streamlit run ui/app.py --server.address 127.0.0.1`<br>`uv run pytest ui -q` |
 | w10d9 CI/CD | `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `evals/gate.py`, `tests/test_app.py`, `w10/smoke.py`, `w10/ci_local.sh`, `w10/flip_results.py` | `zsh w10/ci_local.sh`<br>`uv run python evals/gate.py`<br>`actionlint`<br>`docker buildx build --platform linux/amd64 -f w10/Dockerfile -t billpay-bot:amd64 --load .` |
 | w10d10 User feedback | `feedback/make_fake_logs.py`, `feedback/signals.py`, `feedback/bias_check.py` | `uv run python feedback/make_fake_logs.py`<br>`uv run python feedback/signals.py feedback/fake`<br>`uv run python feedback/bias_check.py` |
 
 - Logs and traces go next to the code: `w10/traces.jsonl`, `w10/guard_log.jsonl`, `w10/chat_log.jsonl`,
   `w10/feedback.jsonl`, `w10/events.jsonl`. They are fake and safe to delete.
-- `w10/app.py` here is the Lesson 8 version. Lesson 6's first version is `w10/app_lesson6.py`
+- `w10/app.py` here is the Lesson 7 version. Lesson 6's first version is `w10/app_lesson6.py`
   (`uv run uvicorn w10.app_lesson6:app --host 127.0.0.1 --port 8000`).
-- `w10/Dockerfile` is the Lesson 9 version. Build it from the repo root with `-f w10/Dockerfile`, so
+- `w10/Dockerfile` is the Lesson 8 version. Build it from the repo root with `-f w10/Dockerfile`, so
   `w10/Dockerfile.dockerignore` keeps `.venv`, keys and logs out of the image. Cloud Run needs `linux/amd64`, and
   a plain build on Apple Silicon makes `arm64`, so add `--platform linux/amd64` for anything you deploy.
-- Lesson 9's `ci.yml` replaces Week 7's `.github/workflows/evals.yml` (this repo keeps the old one at `w07/evals.yml`): delete that file when you add `ci.yml`, or
+- Lesson 8's `ci.yml` replaces Week 7's `.github/workflows/evals.yml` (this repo keeps the old one at `w07/evals.yml`): delete that file when you add `ci.yml`, or
   the suite runs twice. The nightly job uses the paid Claude judge (`JUDGE_PROVIDER=claude`), because the local
   `gemma4:26b` judge does not fit a GitHub runner.
 - `w10/kotlin/TickResource.kt` belongs in `~/code/hello-kotlin/src/main/kotlin/org/acme/` (the Quarkus app from

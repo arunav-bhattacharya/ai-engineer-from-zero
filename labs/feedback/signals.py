@@ -1,7 +1,7 @@
 # feedback/signals.py
 """Turn chat logs into daily feedback signals, then list the worst traces to review.
 Run from the repo root: uv run python feedback/signals.py feedback/fake   (or: ... w10, for your own app's logs)
-Reads the Lesson 8 app's files: traces.jsonl (one root span per turn) and feedback.jsonl (thumbs),
+Reads the Lesson 7 app's files: traces.jsonl (one root span per turn) and feedback.jsonl (thumbs),
 plus events.jsonl (copy and regenerate clicks) if your UI logs them. Everything joins on trace_id.
 """
 import json

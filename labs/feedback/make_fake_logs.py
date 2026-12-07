@@ -1,5 +1,5 @@
 # feedback/make_fake_logs.py
-"""Write one week of FAKE Acme BillPay logs, shaped like the Lesson 8 app's files, to practice on.
+"""Write one week of FAKE Acme BillPay logs, shaped like the Lesson 7 app's files, to practice on.
 Run from the repo root: uv run python feedback/make_fake_logs.py
 The story hidden in the data: a bad release breaks AutoPay answers on Jan 6 and 7 (fixed Jan 8),
 and on Jan 9 a new UI shows the thumbs only after a user copies an answer.

@@ -6,16 +6,16 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). You need the Oll
 Add this week's libraries once:
 
 ```zsh
-uv add "mlx-lm[train]"          # Lesson 2 and Lesson 5: run and fine-tune on the Apple GPU
-uv add pillow                   # Lesson 6: draw the fake bill
-brew install ffmpeg && uv add mlx-whisper   # Lesson 6: local speech to text
+uv add "mlx-lm[train]"          # Lesson 2 and Lesson 6: run and fine-tune on the Apple GPU
+uv add pillow                   # Lesson 7: draw the fake bill
+brew install ffmpeg && uv add mlx-whisper   # Lesson 7: local speech to text
 ```
 
 | Lesson | Files | Commands |
 |---|---|---|
 | w11d1 Open vs closed | `w11/side_by_side.py`, `w11/license_flags.py`, `w11/cost_shape.py` | `PROVIDERS=ollama uv run python w11/side_by_side.py`<br>`uv run python w11/license_flags.py qwen3.5:4b` |
-| w11d2 Running locally | `w11/mem_math.py`, `w11/ollama_native.py`, `w11/quant_groups.py` | `uv run python w11/mem_math.py`<br>`NUM_CTX=8192 uv run python w11/ollama_native.py` |
-| w11d3 When to fine-tune | `ft_data/make_intents.py`, `w11/baseline.py`, `w11/fact_or_habit.py`, `w11/prompt_cost.py`, `w11/merge_toy.py`, `w11/leak_check.py` | `uv run python ft_data/make_intents.py`<br>`uv run python w11/baseline.py` |
+| w11d2 Running locally | `w11/mem_math.py`, `w11/ollama_native.py`, `w11/quant_groups.py`, `w11/moe_router.py` | `uv run python w11/mem_math.py`<br>`NUM_CTX=8192 uv run python w11/ollama_native.py`<br>`uv run python w11/moe_router.py` (no model needed) |
+| w11d3 When to fine-tune | `ft_data/make_intents.py`, `w11/baseline.py`, `w11/fact_or_habit.py`, `w11/prompt_cost.py`, `w11/merge_toy.py`, `w11/leak_check.py`, `w11/dpo_by_hand.py` | `uv run python ft_data/make_intents.py`<br>`uv run python w11/baseline.py`<br>`uv run python w11/dpo_by_hand.py` (no model needed) |
 | w11d4 LoRA | `w11/lora_toy.py`, `w11/train_memory.py`, `w11/merge_cost.py`, `w11/peft_sizes.py`, `w11/lora_count.py` | `uv run python w11/lora_toy.py`<br>`uv run python w11/lora_count.py` |
 | w11d5 Build: small fine-tune | `w11/intent_lora.yaml`, `w11/eval_adapter.py`, `w11/eval_served.py`, `w11/Modelfile`, `w11/fine_tune.sh`; fallback: `w11/colab/train_lora.py` | `uv run mlx_lm.lora -c w11/intent_lora.yaml --train`<br>`uv run python w11/eval_adapter.py`<br>`SERVER=mlx uv run python w11/eval_served.py` |
 | w11d6 Images and audio | `w11/image_tokens.py`, `w11/make_bill.py`, `w11/read_bill.py`, `w11/transcribe.py`, `w11/voice_turn.py` | `uv run python w11/read_bill.py w11/bill.png`<br>`uv run python w11/transcribe.py w11/call.aiff` |

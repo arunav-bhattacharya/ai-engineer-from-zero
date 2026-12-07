@@ -27,15 +27,15 @@ def lora_params(rank, shapes):
 
 
 def iters_for(epochs, rows, batch_size):
-    """Lesson 5: the --iters value for mlx_lm.lora that gives this many passes over the data."""
+    """Lesson 6: the --iters value for mlx_lm.lora that gives this many passes over the data."""
     raise NotImplementedError
 
 
 def image_tokens(width, height):
-    """Lesson 6: Claude tokens for an image already within its tier's limits (28 by 28 patches)."""
+    """Lesson 7: Claude tokens for an image already within its tier's limits (28 by 28 patches)."""
     raise NotImplementedError
 
 
 def mask_card(text):
-    """Lesson 6: replace a 13 to 16 digit card number, spaces or dashes allowed, with **** and its last 4."""
+    """Lesson 7: replace a 13 to 16 digit card number, spaces or dashes allowed, with **** and its last 4."""
     raise NotImplementedError

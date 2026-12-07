@@ -32,5 +32,5 @@ def new_turn(question):
 
 
 def event(agent, kind, **detail):
-    """One trace line: which agent did what. The evals in Lesson 10 read these lines."""
+    """One trace line: which agent did what. The evals in Lesson 9 read these lines."""
     return {"t": round(time.time(), 3), "agent": agent, "kind": kind, **detail}

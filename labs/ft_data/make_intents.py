@@ -8,7 +8,7 @@ import random
 from pathlib import Path
 
 OUT = Path(__file__).parent                  # writes ft_data/train.jsonl, valid.jsonl, test.jsonl
-SYSTEM = "Label this bill-pay message."      # Lesson 5 trains with this exact line
+SYSTEM = "Label this bill-pay message."      # Lesson 6 trains with this exact line
 random.seed(7)
 BILLERS = ["power", "water", "phone", "internet", "gas", "insurance", "credit card", "rent"]
 DAYS = ["Friday", "the 15th", "tomorrow", "next Monday", "the 1st", "payday"]
