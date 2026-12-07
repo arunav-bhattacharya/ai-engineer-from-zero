@@ -1,0 +1,130 @@
+{
+ "lesson": "w02d9",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w02d9.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Three token ids go in. Their shape is (3,): one axis with 3 numbers.",
+     "say": "Three token ids go in. Their shape is one axis with three numbers."
+    },
+    {
+     "text": "The embedding table has one row per vocabulary token. A lookup gives each token a vector of 8 numbers: (3, 8).",
+     "say": "The embedding table has one row per vocabulary token. A lookup gives each token a vector of eight numbers: three by eight."
+    },
+    {
+     "text": "The block takes (3, 8) and returns (3, 8). So blocks stack, like train cars with the same coupler. Llama 3 8B stacks 32.",
+     "say": "The block takes three by eight and returns three by eight. So blocks stack, like train cars with the same coupler. Llama three eight b stacks thirty-two."
+    },
+    {
+     "text": "A final norm and the output head give 10 scores per token: (3, 10). A softmax on the last row gives the odds.",
+     "say": "A final norm and the output head give ten scores per token: three by ten. A softmax on the last row gives the next-token odds."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A block keeps the shape, so blocks stack like train cars."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Three learned matrices project the vectors into q, k and v. Each is (3, 8).",
+     "say": "Three learned matrices project the vectors into queries, keys and values. Each is three by eight."
+    },
+    {
+     "text": "They split into 2 heads of 4 numbers: reshape to (3, 2, 4), then swap two axes, for (2, 3, 4).",
+     "say": "They split into two heads of four numbers. Reshape to three by two by four, then swap two axes, for two by three by four."
+    },
+    {
+     "text": "Each head scores q against k: one 3 × 3 table. The mask hides later tokens, and a softmax turns each row into weights.",
+     "say": "Each head scores the queries against the keys: one three by three table. The mask hides later tokens, and a softmax turns each row into weights."
+    },
+    {
+     "text": "A direct reshape to (2, 3, 4) gives the same shape, but it mixes two tokens in one head. Nothing crashes, and the model learns nothing useful.",
+     "say": "A direct reshape to two by three by four gives the same shape, but it mixes two tokens in one head. Nothing crashes, and the model learns nothing useful."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "A right shape does not prove right data. Test the values too."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Each half of the block normalizes its input, does its work, and adds the result back: x = x + f(norm(x)).",
+     "say": "Each half of the block normalizes its input, does its work, and adds the result back to the input."
+    },
+    {
+     "text": "The input stays. Like 32 reviewers who edit one document in turn, each layer adds a small change.",
+     "say": "The input stays. Like thirty-two reviewers who edit one document in turn, each layer adds a small change."
+    },
+    {
+     "text": "The feed-forward network widens each vector from 4,096 to 14,336 numbers, then brings it back to 4,096.",
+     "say": "The feed-forward network widens each vector from four thousand ninety-six to fourteen thousand three hundred thirty-six numbers, then brings it back."
+    },
+    {
+     "text": "In Llama 3 8B, it holds about 176 million parameters per layer. Attention holds about 42 million.",
+     "say": "In Llama three eight b, it holds about one hundred seventy-six million parameters per layer. Attention holds about forty-two million."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Each layer adds a small change, and the input stays."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Softmax 1 sits inside attention. It runs over the keys, once per head and per query: 6 rows of 3 weights.",
+     "say": "The first softmax sits inside attention. It runs over the keys, once per head and per query: six rows of three weights."
+    },
+    {
+     "text": "Softmax 2 sits at the end. It runs over the vocabulary and gives the next-token odds.",
+     "say": "The second softmax sits at the end. It runs over the vocabulary and gives the next-token odds."
+    },
+    {
+     "text": "Temperature divides the scores of softmax 2 only. The attention weights stay the same.",
+     "say": "Temperature divides the scores of the second softmax only. The attention weights stay the same."
+    },
+    {
+     "text": "In generation, only the last row of scores matters, because only the last token has no next token yet."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Temperature changes softmax 2 only. Attention stays the same."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Attention alone has no sense of order. \"Dog bites man\" and \"man bites dog\" give the same scores.",
+     "say": "Attention alone has no sense of order. Dog bites man, and man bites dog, give the same scores."
+    },
+    {
+     "text": "RoPE rotates pairs of numbers in q and k by an angle: the position times a frequency.",
+     "say": "RoPE rotates pairs of numbers in the queries and keys by an angle: the position times a frequency."
+    },
+    {
+     "text": "The score of two rotated vectors depends on the angle difference. So positions 5 and 3 score the same as 105 and 103.",
+     "say": "The score of two rotated vectors depends on the angle difference. So positions five and three score the same as one hundred five and one hundred three."
+    },
+    {
+     "text": "The base sets the slowest turn. The RoPE paper uses 10,000, and Llama 3 uses 500,000, which helps with long context.",
+     "say": "The base sets the slowest turn. The RoPE paper uses ten thousand, and Llama three uses five hundred thousand, which helps with long context."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "In the next attention code that you read, check the order of the reshape and the swap."
+   ]
+  }
+ ]
+}
