@@ -1,4 +1,5 @@
-// Course site worker. Free to all: the landing page, the setup lesson, the whole map and the Python appendix
+// Course site worker. Free to all: the landing page (/, from web/home/), the course app (/app, the old main page),
+// the setup lesson, the whole map and the Python appendix
 // (their media, and their new pages under /redo/ as listed in /redo/free.json).
 // Everything else (the full course file, other videos and audio) only for Google accounts on ALLOWED_EMAILS.
 //   /login                      sign-in page (Google button)            public
@@ -115,8 +116,16 @@ export default {
     if (path === "/api/logout") return json({ ok: true }, 200, { "set-cookie": `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax` });
 
     // free: the page itself (it carries only the free lessons) and the free lessons' media
-    if (path === "/" || path === "/index.html") {
-      const res = await env.ASSETS.fetch(request), out = new Response(res.body, res);
+    // the landing page lives in web/home/ and answers at /; its script sends old links such as /#w03d2 on to /app#w03d2
+    if (path === "/") {
+      const res = await env.ASSETS.fetch(new Request(url.origin + "/home/", request)), out = new Response(res.body, res);
+      out.headers.set("cache-control", "no-cache"); return out;
+    }
+    if (path === "/home" || path === "/home/" || path === "/home/index.html") return Response.redirect(url.origin + "/", 301);
+    // the course app (web/index.html): no trailing slash, so its relative links (api/, data/, redo/) stay at the root
+    if (path === "/app/") return Response.redirect(url.origin + "/app" + url.search, 301);
+    if (path === "/app" || path === "/index.html") {
+      const res = await env.ASSETS.fetch(new Request(url.origin + "/", request)), out = new Response(res.body, res);
       out.headers.set("cache-control", "no-cache"); return out;
     }
     if (!publicMedia) publicMedia = new Set((await (await env.ASSETS.fetch(new Request(url.origin + "/public-media.json"))).json()).map((x) => "/" + x));
