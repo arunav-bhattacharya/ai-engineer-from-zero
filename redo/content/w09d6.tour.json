@@ -1,0 +1,171 @@
+{
+ "lesson": "w09d6",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d6.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "You built each part of an agent by hand: the loop in w08d3, the approval gate in w09d4 and the durable run in w09d5.",
+     "say": "You built each part of an agent by hand: the loop, the approval gate and the durable run."
+    },
+    {
+     "text": "A framework packages the same parts in one import: a loop, state, approval pauses, tracing and ready patterns."
+    },
+    {
+     "text": "A handoff reaches the model as an extra tool, transfer_to_refunds_agent. You never wrote its description, and the model reads it on every call.",
+     "say": "A handoff reaches the model as an extra tool, transfer to refunds agent. You never wrote its description, and the model reads it on every call."
+    },
+    {
+     "text": "So log the exact request that the framework sends. The hidden tool shows up in the log."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Know what a framework sends to the model. Log the exact request."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "LangGraph models the approval as a graph with three nodes: propose, approve and pay. Edges say what runs next, and the state flows along them."
+    },
+    {
+     "text": "A checkpointer saves the state after each step, under a thread_id, the name of one saved run.",
+     "say": "A checkpointer saves the state after each step, under a thread I D, the name of one saved run."
+    },
+    {
+     "text": "The approve node calls interrupt(). The run stops, and the question waits for the user.",
+     "say": "The approve node calls interrupt. The run stops, and the question waits for the user."
+    },
+    {
+     "text": "Command(resume=\"yes\") continues the run on the same thread, and the pay node runs.",
+     "say": "A command with the resume value yes continues the run on the same thread, and the pay node runs."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Pause with an interrupt, and resume on the same thread."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "On resume, LangGraph runs the approve node again from its first line. Its start line prints twice."
+    },
+    {
+     "text": "So a write above interrupt() happens twice. The log file gets two lines for one request.",
+     "say": "So a write above the interrupt happens twice. The log file gets two lines for one request."
+    },
+    {
+     "text": "Two more traps. A bare except swallows the pause, and InMemorySaver loses every paused run on restart.",
+     "say": "Two more traps. A bare except swallows the pause, and the in-memory saver loses every paused run on restart."
+    },
+    {
+     "text": "The fix: put the write after interrupt(), or give it a key. In production, use a database checkpointer.",
+     "say": "The fix: put the write after the interrupt, or give it a key. In production, use a database checkpointer."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "On resume, the interrupted node runs again from its first line."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The OpenAI Agents SDK keeps to a few building blocks: agents, tools and handoffs. A triage agent hands the chat to a refunds agent.",
+     "say": "The OpenAI Agents S D K keeps to a few building blocks: agents, tools and handoffs. A triage agent hands the chat to a refunds agent."
+    },
+    {
+     "text": "Guardrails check the input and stop the run fast. A tool with needs_approval waits for a yes.",
+     "say": "Guardrails check the input and stop the run fast. A tool with an approval flag waits for a yes."
+    },
+    {
+     "text": "The Claude Agent SDK packages the loop and tools of Claude Code: file reads, file edits and shell commands.",
+     "say": "The Claude Agent S D K packages the loop and tools of Claude Code: file reads, file edits and shell commands."
+    },
+    {
+     "text": "Its hooks and permissions check each tool call before it runs. So it suits agents that work on files and code."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Agents that work on files and code fit the Claude Agent SDK."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Google ADK covers Python, TypeScript, Go, Java and Kotlin, with graph workflows and MCP tools.",
+     "say": "Google A D K covers Python, TypeScript, Go, Java and Kotlin, with graph workflows and M C P tools."
+    },
+    {
+     "text": "On Quarkus, LangChain4j turns an interface into a model call, and bean methods marked @Tool become tools.",
+     "say": "On Quarkus, LangChain4j turns an interface into a model call, and bean methods marked as tools become tools."
+    },
+    {
+     "text": "Koog from JetBrains and Spring AI 2.0 are the other JVM picks. Both move fast, so check the docs before you pin a version.",
+     "say": "Koog from JetBrains and Spring AI two are the other picks on the J V M. Both move fast, so check the docs before you pin a version."
+    },
+    {
+     "text": "Or run your own loop in a Temporal workflow. For your team: LangChain4j for the AI service, and Temporal for durability.",
+     "say": "Or run your own loop in a Temporal workflow. For your team: LangChain4j for the A I service, and Temporal for durability."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "On Quarkus, keep the AI service in LangChain4j and durability in Temporal."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Start with what you must control. If money moves and every step needs an audit trail, run your own loop in Temporal."
+    },
+    {
+     "text": "If not: on Quarkus, use Quarkus LangChain4j. For an agent that works on files and code, the Claude Agent SDK fits best.",
+     "say": "If not: on Quarkus, use Quarkus LangChain4j. For an agent that works on files and code, the Claude Agent S D K fits best."
+    },
+    {
+     "text": "For several agents with handoffs, the OpenAI Agents SDK fits best. For a mostly fixed workflow in Python, use LangGraph.",
+     "say": "For several agents with handoffs, the OpenAI Agents S D K fits best. For a mostly fixed workflow in Python, use LangGraph."
+    },
+    {
+     "text": "For learning or a prototype, write your own loop, so you see every message."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Name the factors before you say it depends."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Any loop can sit in the middle: your own, LangGraph or an agent SDK."
+    },
+    {
+     "text": "Approvals stay in your code, as in w09d4. The gate checks each risky call before it runs.",
+     "say": "Approvals stay in your code, as in the approval lesson. The gate checks each risky call before it runs."
+    },
+    {
+     "text": "Durability stays with Temporal, and your evals check the results."
+    },
+    {
+     "text": "And you log every prompt that the loop sends, whichever loop it is."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Whatever you pick, keep approvals, durability and evals under your control."
+   ]
+  }
+ ]
+}

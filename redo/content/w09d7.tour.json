@@ -1,0 +1,116 @@
+{
+ "lesson": "w09d7",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d7.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "The bill-pay agent calls three tools in a loop. First, serve the tools from an MCP server."
+    },
+    {
+     "text": "Keep one agent for the payment flow, because each step depends on the last."
+    },
+    {
+     "text": "A gate in code holds the payment until the account holder approves the exact request."
+    },
+    {
+     "text": "Temporal runs the loop, so a crash loses nothing. A log links each proposal, decision and payment."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Each control sits outside the model, in code that you own."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A coordinator routes each question to the billing agent or the help agent."
+    },
+    {
+     "text": "Only the billing agent can pay, and the gate still waits for the yes of a person."
+    },
+    {
+     "text": "A scorecard checks each place: the route, the handoff, each agent and the end state."
+    },
+    {
+     "text": "The help agent of another team sits behind A2A. Your own code checks its token."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Approval and the money move stay in your code, for a team too."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A retry sends the payment again, with the same idempotency key."
+    },
+    {
+     "text": "The database finds the first payment, so the retry does not pay twice."
+    },
+    {
+     "text": "The step cap of the agent loop still stops it at 8 model calls.",
+     "say": "The step cap of the agent loop still stops it at eight model calls."
+    },
+    {
+     "text": "The end-state check from your evals reads the payments table. A case counts only if every try passes."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Count a case as passed only when every try passes."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A team of agents uses about 15 times the tokens of a chat.",
+     "say": "A team of agents uses about fifteen times the tokens of a chat."
+    },
+    {
+     "text": "With no checker, errors grew up to 17.2 times. A checker cut that to 4.4 times.",
+     "say": "With no checker, errors grew up to seventeen point two times. A checker cut that to four point four times."
+    },
+    {
+     "text": "Temporal retries after 1 second, then 2, then 4, and never waits more than 100 seconds.",
+     "say": "Temporal retries after one second, then two, then four, and never waits more than one hundred seconds."
+    },
+    {
+     "text": "Code execution with MCP cut one example from about 150,000 tokens to 2,000.",
+     "say": "Code execution with MCP cut one example from about one hundred fifty thousand tokens to two thousand."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Each number comes from one study or one doc page. Check the source before you quote it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "MCP or command lines? Local tools cost fewer tokens. Shared tools with logins suit an MCP server."
+    },
+    {
+     "text": "One agent or many? Both sides have data. The shape of the task decides."
+    },
+    {
+     "text": "Build your own loop, or use a framework? Decide per feature, and keep the approval in your code."
+    },
+    {
+     "text": "In an interview, answer each debate with one number and one failure story."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Answer each debate with one number and one failure story."
+   ]
+  }
+ ]
+}

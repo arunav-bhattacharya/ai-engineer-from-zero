@@ -1,0 +1,182 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 31.795,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.026,
+     "text": "A developer opens a pull request. CI runs fast checks with no model, then a smoke eval if an AI file changed."
+    },
+    {
+     "t": 9.276,
+     "d": 7.795,
+     "text": "A merge to main runs the same checks. Then the image is built, deployed with no traffic, tested from outside and switched on."
+    },
+    {
+     "t": 17.821,
+     "d": 5.929,
+     "text": "Every night, the full suite runs with three trials and the paid judge, a second model that grades answers."
+    },
+    {
+     "t": 24.5,
+     "d": 5.995,
+     "text": "Cheap, fast things run often. Slow and paid things run only when they can change the outcome."
+    }
+   ]
+  },
+  {
+   "dur": 31.446,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.178,
+     "text": "The test job never calls a model. Ruff, a fast Python linter, catches syntax errors and unknown names."
+    },
+    {
+     "t": 8.428,
+     "d": 9.186,
+     "text": "test_app.py swaps search and the model for fakes. It checks the event order, the error event, a refusal and the feedback line."
+    },
+    {
+     "t": 18.365,
+     "d": 4.494,
+     "text": "The page tests drive the chat page with AppTest and a fake stream, with no browser."
+    },
+    {
+     "t": 23.609,
+     "d": 6.538,
+     "text": "Faking the model is the same move as faking a payment gateway. It tests your code, and it costs nothing."
+    }
+   ]
+  },
+  {
+   "dur": 28.237,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.567,
+     "text": "A pull request edits only the README. The workflow has paths: on its trigger, so it runs only for AI files."
+    },
+    {
+     "t": 8.817,
+     "d": 5.429,
+     "text": "The workflow is skipped, so it never reports. GitHub still waits for the required check."
+    },
+    {
+     "t": 14.996,
+     "d": 3.916,
+     "text": "The required check stays Pending, and the merge stays blocked."
+    },
+    {
+     "t": 19.663,
+     "d": 7.275,
+     "text": "So filter the job, never the workflow. A job skipped by an if condition reports success, and the merge goes through."
+    }
+   ]
+  },
+  {
+   "dur": 30.257,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.368,
+     "text": "On every push to main, the evals job saves its smoke results as an artifact. That file is the baseline."
+    },
+    {
+     "t": 8.618,
+     "d": 6.745,
+     "text": "A pull request downloads the results from main and runs the same smoke set, with the same model and one trial."
+    },
+    {
+     "t": 16.113,
+     "d": 6.617,
+     "text": "Seven of ten cases pass, and main had nine. Two fewer cases pass, so gate.py blocks the merge."
+    },
+    {
+     "t": 23.48,
+     "d": 5.478,
+     "text": "One case can flip by chance on ten cases. Two flips in the same direction deserve a look."
+    }
+   ]
+  },
+  {
+   "dur": 31.069,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.874,
+     "text": "The paid judge runs only at night. Pull requests use code checks on the local model, so they cost nothing."
+    },
+    {
+     "t": 8.124,
+     "d": 7.288,
+     "text": "The nightly key belongs to a CI workspace with a monthly spend cap. The Default Workspace cannot have one."
+    },
+    {
+     "t": 16.161,
+     "d": 5.548,
+     "text": "A pull request from a fork gets no secrets. A stranger cannot read your key."
+    },
+    {
+     "t": 22.459,
+     "d": 7.31,
+     "text": "For Google Cloud, store no key at all. GitHub gives the job a short-lived token, and Google trades it for short-lived credentials."
+    }
+   ]
+  },
+  {
+   "dur": 29.236,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.492,
+     "text": "The deploy job builds the image once, for linux/amd64, and tags it with the commit id."
+    },
+    {
+     "t": 7.742,
+     "d": 6.397,
+     "text": "It deploys a new revision with no traffic and the tag candidate. Users still see the old revision."
+    },
+    {
+     "t": 14.889,
+     "d": 6.076,
+     "text": "smoke.py asks the candidate URL real questions, such as a known fact and an off-topic one."
+    },
+    {
+     "t": 21.715,
+     "d": 6.221,
+     "text": "Then all traffic moves to the new revision. If the live check fails, traffic goes back to the old one."
+    }
+   ]
+  },
+  {
+   "dur": 30.426,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.475,
+     "text": "Pin every layer: the lock file, the image digest and the model id. What you tested is what you ship."
+    },
+    {
+     "t": 8.725,
+     "d": 7.024,
+     "text": "A new model first gets shadow traffic. It answers a copy of real questions, and users see only the old answers."
+    },
+    {
+     "t": 16.499,
+     "d": 5.343,
+     "text": "Then a canary: the new revision gets a small share of traffic, such as 10%."
+    },
+    {
+     "t": 22.592,
+     "d": 6.534,
+     "text": "Watch the thumbs, the stops, the errors and the cost. Then send it all traffic, or roll back."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "A team for one bill",
+   "text": "In the lesson Multi-agent setups, a teammate wanted three agents for one bill payment. The numbers said no: each step needs the last one, so one agent wins.\n\nStill, frameworks for teams of agents are everywhere. CrewAI and AutoGen are the two names that you hear most. So today, we build our small bill-pay helper with both of them. Then we compare them with the agent loop that you wrote yourself.\n\nKeep one question in mind. What does a team framework do that your own loop does not? And what does it hide? ...\n\nWe answer it at the end."
+  },
+  {
+   "title": "What a team framework gives you",
+   "text": "You can wire a team by hand. Call one agent. Paste its output into the prompt of the next agent. Decide who goes next. Decide when to stop. That gets tedious fast.\n\nA multi-agent framework gives you ready parts for that. Agents, each with a role, instructions and tools. A shared space, such as a task list or one shared conversation. A rule for who works next. And a rule for when to stop.\n\nOur helper does one small job. A clerk agent finds the bill. A planner agent proposes a payment. Then your code checks the proposal, a person says yes, and only then does your code call the payment tool."
+  },
+  {
+   "title": "A meeting, two ways",
+   "text": "For a picture of the two styles, think of work that runs through a meeting.\n\nCrewAI is a project plan. Each person has a role and a ticket, and the tickets go in order. A group chat is a meeting with a chair who picks the next speaker, and a timer that ends the meeting.\n\nMap it part by part. The people are the agents. The tickets are the tasks. The chair is the speaker selection. And the timer is the termination condition.\n\nThe picture breaks at one point. People remember the meeting. An agent does not. It reads the whole transcript again each time it speaks, and you pay for every read. Well. This is one expensive meeting."
+  },
+  {
+   "title": "A CrewAI crew",
+   "text": "Start with CrewAI. A crew has three parts. Agents. Each one has a role, a goal and a backstory. CrewAI turns them into the system prompt, the standing instructions that go with every model call.\n\nTasks. Each task has a description, an expected output, and an agent. A task reads earlier tasks through its context. CrewAI pastes their outputs into its prompt.\n\nAnd a process. The sequential process runs the tasks in list order. So task one tells the clerk to find the power bill. Task two tells the planner to propose one payment, with task one in its context.\n\nCrewAI also has Flows: plain Python steps with saved state. Its docs suggest a Flow as the base of a production app, with a crew inside one step.\n\nTwo extras cost more than they seem. Memory adds hidden model calls to decide what to save. And telemetry sends usage data unless you turn it off. So turn it off."
+  },
+  {
+   "title": "AutoGen became Agent Framework",
+   "text": "Now AutoGen. Before you learn it, check its status. AutoGen is in maintenance mode. Its own page tells new users to start with Microsoft Agent Framework, the successor from the same teams. Version one point oh shipped in April twenty twenty-six.\n\nYou also meet a third name, AG2. AG2 is a community fork, and Microsoft does not maintain it.\n\nThe ideas carry over, so learn them once. Agents take turns in one group chat. On its turn, an agent reads the whole chat so far and adds one message. A selection rule picks who speaks next. Round robin is the simplest: clerk, planner, clerk. And a termination condition ends the chat, such as six messages, or a phrase from the planner.\n\nMake it a habit. Every chat gets a hard stop."
+  },
+  {
+   "title": "Money stays in your code",
+   "text": "Now the part that matters most with money. In both builds, the agents can only read. The clerk can look bills up. The planner has no tools at all. It returns a proposal, and then your code takes over. A checker confirms the bill and the amount. A person sees the exact payment and says yes. Only then does your code pay.\n\nBoth frameworks have approval features. The review in CrewAI checks the final answer text, which is words, and not the arguments that run later. So the rule: keep the approval outside the framework, on the exact arguments that run.\n\nEach build also has a step cap. Now, make a guess. A clerk keeps calling its tool and never answers. What happens at the cap? ...\n\nNo error. The framework asks the model for its best answer so far, with no tools. In our test, the planner then proposed a bill called NONE. The checker blocked it. So the second rule: a step cap forces an answer, so check every result after the run."
+  },
+  {
+   "title": "Four builds, one request",
+   "text": "Take one request through four builds. Pay my power bill in full on its due date.\n\nYour own loop: one agent, about three model calls, and you can read every prompt. LangGraph: the steps as a graph, with a pause for approval. A CrewAI crew: two agents, about three calls. A group chat: two agents, about three calls.\n\nSo for this small job, the team saved nothing. Same number of calls. More text. In an offline test, the crew sent about twice as much prompt text as the group chat. Most of it was the task wording of CrewAI.\n\nSo pick by what you must control. The steps as a graph: LangGraph. Roles and tasks: CrewAI. Turns in a shared chat: Agent Framework. Handoffs between agents: the OpenAI Agents S D K."
+  },
+  {
+   "title": "When one agent wins",
+   "text": "Most production agents stay small. In one study of agents in production, seventeen of twenty teams built their own agent code. And about two thirds of the agents ran ten steps or fewer before a person stepped in.\n\nChoose one agent with tools when the steps depend on each other, when cost matters, when you must debug it, or when loops hurt. One test of the built-in manager of CrewAI used fifteen thousand tokens for about two hundred tokens of answer. This is a lot of meeting for a short note.\n\nSo, back to the question. What does a team framework give you? Ready parts for roles, turns and stops. What does it hide? Its own prompts, and a cap that gives an answer where you expect an error. So for dependent steps, one agent with tools costs less and is easier to debug.\n\nIn your own code, find one place where two agents pass text that one agent can keep. Next, you build a multi-agent system where the split pays."
+  }
+ ]
+}

@@ -1,0 +1,251 @@
+{
+ "slug": "w09d7-review",
+ "title": "One path to production: the recap",
+ "duration": 230.453,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 20.227,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 5.87,
+     "text": "An interviewer asks one question: how do you make the bill-pay agent ready for production?"
+    },
+    {
+     "start": 7.27,
+     "end": 11.73,
+     "text": "You know every piece: MCP, approvals, Temporal, teams and A2A."
+    },
+    {
+     "start": 12.88,
+     "end": 16.557,
+     "text": "But can you give the answer as one path, in order, in two minutes? ..."
+    },
+    {
+     "start": 17.957,
+     "end": 19.027,
+     "text": "Try it with me now."
+    }
+   ]
+  },
+  {
+   "id": "demo",
+   "beat": "FAMILIAR + ANALOGY + MAP",
+   "start": 20.227,
+   "end": 53.719,
+   "lines": [
+    {
+     "start": 21.027,
+     "end": 24.7,
+     "text": "Start from something you know: a service that works on your laptop."
+    },
+    {
+     "start": 25.65,
+     "end": 32.975,
+     "text": "To ship it, you add four things: a standard interface, a choice of scale, access control and a runtime that survives a crash."
+    },
+    {
+     "start": 34.125,
+     "end": 41.437,
+     "text": "Now map them. MCP is the standard interface. One agent or a team is the choice of scale."
+    },
+    {
+     "start": 42.387,
+     "end": 47.072,
+     "text": "The approval gate is the access control. And Temporal is the runtime."
+    },
+    {
+     "start": 48.022,
+     "end": 52.519,
+     "text": "Hold that picture. It breaks in one place, and the break matters most."
+    }
+   ]
+  },
+  {
+   "id": "path",
+   "beat": "SHRINK + SHOW",
+   "start": 53.719,
+   "end": 88.975,
+   "lines": [
+    {
+     "start": 54.519,
+     "end": 61.166,
+     "text": "Now one pass, with one fake bill: bill ten oh one, for eighty-four dollars and twenty cents."
+    },
+    {
+     "start": 62.116,
+     "end": 69.041,
+     "text": "The agent finds the bill through an MCP tool. The user id comes from the token, never from the model."
+    },
+    {
+     "start": 69.991,
+     "end": 75.852,
+     "text": "It asks to pay the bill. Then a gate in code stops the call and shows the exact request."
+    },
+    {
+     "start": 76.802,
+     "end": 80.659,
+     "text": "The account holder says yes to that exact request, before the deadline."
+    },
+    {
+     "start": 81.609,
+     "end": 87.775,
+     "text": "Temporal runs each step as an activity. A log links the proposal, the yes and the payment."
+    }
+   ]
+  },
+  {
+   "id": "crash",
+   "beat": "PREDICT + BREAK",
+   "start": 88.975,
+   "end": 126.491,
+   "lines": [
+    {
+     "start": 89.775,
+     "end": 97.8,
+     "text": "Now make a guess. The worker crashes right after the payment call, and Temporal retries it. How many payments? ..."
+    },
+    {
+     "start": 101.0,
+     "end": 106.624,
+     "text": "One. But only because of a rule that you already know: the idempotency key."
+    },
+    {
+     "start": 107.574,
+     "end": 112.255,
+     "text": "The retry sends the same key, so the payment service finds the first payment."
+    },
+    {
+     "start": 113.205,
+     "end": 118.477,
+     "text": "And here the analogy breaks. A normal service does the same thing for the same input."
+    },
+    {
+     "start": 119.427,
+     "end": 125.291,
+     "text": "An agent can choose differently on every run. So every control sits outside the model."
+    }
+   ]
+  },
+  {
+   "id": "team",
+   "beat": "FAMILIAR + SHOW",
+   "start": 126.491,
+   "end": 153.462,
+   "lines": [
+    {
+     "start": 127.291,
+     "end": 129.246,
+     "text": "The same rules hold for a team."
+    },
+    {
+     "start": 130.196,
+     "end": 136.899,
+     "text": "A coordinator routes each question. Only the billing agent can pay, and the gate still waits for a person."
+    },
+    {
+     "start": 137.849,
+     "end": 145.489,
+     "text": "A scorecard checks the route, the handoffs, each agent and the end state. The first check that fails names the agent to blame."
+    },
+    {
+     "start": 146.439,
+     "end": 152.262,
+     "text": "And the help agent of another team sits behind A2A. Your own code checks its token."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 153.462,
+   "end": 176.399,
+   "lines": [
+    {
+     "start": 154.262,
+     "end": 156.033,
+     "text": "Two names tie it all together."
+    },
+    {
+     "start": 156.983,
+     "end": 163.101,
+     "text": "Durable execution: a runtime that saves each step, so a crash or a long wait loses no work."
+    },
+    {
+     "start": 164.051,
+     "end": 170.094,
+     "text": "And an end-state check: an eval that reads the payments table, never the words of the reply."
+    },
+    {
+     "start": 171.043,
+     "end": 175.199,
+     "text": "Interviews rarely ask about the first one. So raise it yourself."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 176.399,
+   "end": 206.061,
+   "lines": [
+    {
+     "start": 177.199,
+     "end": 182.462,
+     "text": "Is a team always better? No. Keep three numbers in mind."
+    },
+    {
+     "start": 183.412,
+     "end": 186.391,
+     "text": "A team uses about fifteen times the tokens of a chat."
+    },
+    {
+     "start": 187.341,
+     "end": 193.925,
+     "text": "With no checker, errors grew up to seventeen point two times. A checker cut that to four point four."
+    },
+    {
+     "start": 194.875,
+     "end": 199.091,
+     "text": "And on step-by-step work, every multi-agent variant did worse than one agent."
+    },
+    {
+     "start": 200.241,
+     "end": 204.861,
+     "text": "So start with one agent. Add a team only for parallel work, with a checker."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 206.061,
+   "end": 230.453,
+   "lines": [
+    {
+     "start": 206.861,
+     "end": 212.822,
+     "text": "So, the moral of the story. MCP serves the tools, and one agent runs the flow."
+    },
+    {
+     "start": 213.772,
+     "end": 220.416,
+     "text": "A gate in code waits for the yes. Temporal keeps the run alive, and the log proves what happened."
+    },
+    {
+     "start": 221.366,
+     "end": 224.691,
+     "text": "A team adds new parts, but no new trust in the model."
+    },
+    {
+     "start": 225.641,
+     "end": 229.253,
+     "text": "Next, in the lesson Tracing, you see every step of an agent run."
+    }
+   ]
+  }
+ ]
+}

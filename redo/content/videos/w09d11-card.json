@@ -1,0 +1,92 @@
+{
+ "slug": "w09d11-card",
+ "title": "Why A2A, and the Agent Card",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A user asks your coordinator: is there a fee if I pay by debit card?",
+    "The help agent knows. Another team runs it, on its own server.",
+    "So two questions. Why does an agent need a new protocol? And how does the caller learn what the agent can do? ...",
+    "We answer both at the end."
+   ]
+  },
+  {
+   "id": "one",
+   "beat": "FAMILIAR + PAIN + WISH",
+   "lines": [
+    "In the lesson Build an MCP server, you served tools over MCP: one request, one quick reply.",
+    "Now call the help agent that way. It plans, searches the docs, and asks back: which card network do you mean?",
+    "A tool call has no place for that question. And the work takes minutes, so the call times out.",
+    "Well. This agent does not fit in a tool call.",
+    "We want to find the agent, give it a job, and follow the job to the end."
+   ]
+  },
+  {
+   "id": "review",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "For a picture, think of a power drill and a contractor.",
+    "A drill is a tool: press the trigger, and it does one thing, right away. This is an MCP tool.",
+    "A contractor first hands you a business card: name, trade and license. This is the Agent Card.",
+    "The job gets a number, and you can call to ask how it goes. This is a task.",
+    "The contractor can call back with a question, usually at dinner time. At the end, you get the finished work: the artifact."
+   ]
+  },
+  {
+   "id": "card",
+   "beat": "SHRINK + SHOW",
+   "lines": [
+    "Now the real card: a small JSON file, at a fixed, well-known path on the host of the agent.",
+    "The coordinator fetches it once, before the first call.",
+    "The card says: I am bill pay help. Call me with JSON R P C at this address. I answer bill pay policy questions.",
+    "Log in with a bearer token: a secret string that you send with each request."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Now make a guess. The card asks for a bearer token. A caller sends a question with no token. What happens? ...",
+    "The card says bearer, so the server rejects the call. That sounds fair.",
+    "Now run it. In our test, the call with no token got a full answer.",
+    "Well. The lock on the door was only a picture of a lock.",
+    "The card only describes the login. Your own code must check every token."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "A2A, the Agent2Agent protocol, is an open standard for agents that send work to other agents.",
+    "MCP is vertical: one agent and its tools. A2A is horizontal: agent to agent, across teams.",
+    "The Agent Card says who the agent is, and how to log in. A task carries the job and its state.",
+    "Parts carry text and data, and an artifact holds the result."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Does every call between agents need A2A? No. Ask three questions.",
+    "Is the agent in the same process? Then call a function. A network hop only adds delay and failures.",
+    "Must the work survive a restart? Then use a workflow, as in the lesson Durable agents with Temporal.",
+    "Does another team or language own the agent, or is the work long? Then A2A fits.",
+    "And A2A has a price: one more hop, one more card, and a token to check."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "Back to our questions. Why a new protocol? An agent works like a contractor, and a tool works like a drill.",
+    "A contractor takes time, asks back and belongs to another team. A2A gives it a card, a task and an artifact.",
+    "How does the caller learn what the agent can do? It reads the Agent Card first.",
+    "The card only describes the login. Your code checks every token.",
+    "Next: the life of a task."
+   ]
+  }
+ ]
+}

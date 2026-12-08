@@ -1,0 +1,84 @@
+{
+ "slug": "w01d3-call",
+ "title": "Your first call, and why it forgets",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "You send your first request to a model from code. One question goes out, and one answer comes back.",
+    "Then you type a follow-up: make it shorter. The model replies: shorter than what?",
+    "Is the model rude? Or does it forget you?"
+   ]
+  },
+  {
+   "id": "post",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with something that you know: a web request.",
+    "Under the client library, the first call is an H T T P post with a jay-son body. Nothing else is hidden.",
+    "The script sends one request, and prints the reply, the token counts and the time."
+   ]
+  },
+  {
+   "id": "lines",
+   "beat": "SHOW",
+   "lines": [
+    "Read the request from the top. Each line has one job.",
+    "The base U R L points the client at Ollama, and not at the servers of Open A I.",
+    "The A P I key, ollama, is a dummy. The client needs a value, and Ollama ignores it.",
+    "Messages is a list of turns. The system message sets standing rules. The user message holds the question."
+   ]
+  },
+  {
+   "id": "reply",
+   "beat": "SHOW",
+   "lines": [
+    "The response comes back as jay-son too.",
+    "The reply text sits in choices, index zero, message, content. Choices is a list, because one request can ask for several replies. You get one by default.",
+    "Usage holds the token counts. Prompt tokens are the input. Completion tokens are the output.",
+    "Watch these two numbers in every lesson from now on."
+   ]
+  },
+  {
+   "id": "agent",
+   "beat": "ANALOGY + MAP + NAME",
+   "lines": [
+    "Now the follow-up. Think of a help line where a new agent answers every call, and nobody keeps notes.",
+    "Call back with: make it shorter, and the new agent has no idea what you mean. You must tell the whole story again.",
+    "Map it. Each agent is one call to the model. The story that you tell again is the history that your code sends.",
+    "This has a name. The model is stateless. Each call starts fresh, and the server keeps nothing from earlier calls."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "So what must the second request carry? Pause, and make a guess.",
+    "Four messages. The system rules, the first question, the first answer that your code saved, and then: make it shorter.",
+    "With the history, make it shorter works. Without it, the model sees three words, and nothing else."
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Sending the history again has two costs.",
+    "First, every turn that you send again is billed as input again. So long chats get slower, and cost more.",
+    "Second, the history can grow past the context window. Then Ollama drops the oldest turns, and keeps the system message and the newest message. It gives no warning.",
+    "So the rule: the model remembers nothing. Your code keeps the history, and sends it every time."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, is the model rude? No. It is stateless.",
+    "Read the reply from choices zero, message, content, and the token counts from usage.",
+    "The memory of a chat app is a list that your code keeps, and sends again on every call.",
+    "Next, that list meets a size limit. On your Mac, the limit is smaller than you expect."
+   ]
+  }
+ ]
+}

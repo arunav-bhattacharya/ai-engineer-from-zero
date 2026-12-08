@@ -1,0 +1,216 @@
+{
+ "slug": "w01d3-call",
+ "title": "Your first call, and why it forgets",
+ "duration": 210.572,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 17.813,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 6.089,
+     "text": "You send your first request to a model from code. One question goes out, and one answer comes back."
+    },
+    {
+     "start": 7.239,
+     "end": 12.07,
+     "text": "Then you type a follow-up: make it shorter. The model replies: shorter than what?"
+    },
+    {
+     "start": 13.47,
+     "end": 16.613,
+     "text": "Is the model rude? Or does it forget you?"
+    }
+   ]
+  },
+  {
+   "id": "post",
+   "beat": "FAMILIAR",
+   "start": 17.813,
+   "end": 36.262,
+   "lines": [
+    {
+     "start": 18.613,
+     "end": 21.576,
+     "text": "Start with something that you know: a web request."
+    },
+    {
+     "start": 22.526,
+     "end": 29.503,
+     "text": "Under the client library, the first call is an H T T P post with a jay-son body. Nothing else is hidden."
+    },
+    {
+     "start": 30.453,
+     "end": 35.062,
+     "text": "The script sends one request, and prints the reply, the token counts and the time."
+    }
+   ]
+  },
+  {
+   "id": "lines",
+   "beat": "SHOW",
+   "start": 36.262,
+   "end": 64.363,
+   "lines": [
+    {
+     "start": 37.062,
+     "end": 41.076,
+     "text": "Read the request from the top. Each line has one job."
+    },
+    {
+     "start": 42.026,
+     "end": 47.699,
+     "text": "The base U R L points the client at Ollama, and not at the servers of Open A I."
+    },
+    {
+     "start": 48.649,
+     "end": 55.118,
+     "text": "The A P I key, ollama, is a dummy. The client needs a value, and Ollama ignores it."
+    },
+    {
+     "start": 56.068,
+     "end": 63.163,
+     "text": "Messages is a list of turns. The system message sets standing rules. The user message holds the question."
+    }
+   ]
+  },
+  {
+   "id": "reply",
+   "beat": "SHOW",
+   "start": 64.363,
+   "end": 92.026,
+   "lines": [
+    {
+     "start": 65.163,
+     "end": 67.483,
+     "text": "The response comes back as jay-son too."
+    },
+    {
+     "start": 68.433,
+     "end": 80.039,
+     "text": "The reply text sits in choices, index zero, message, content. Choices is a list, because one request can ask for several replies. You get one by default."
+    },
+    {
+     "start": 80.989,
+     "end": 87.305,
+     "text": "Usage holds the token counts. Prompt tokens are the input. Completion tokens are the output."
+    },
+    {
+     "start": 88.255,
+     "end": 90.826,
+     "text": "Watch these two numbers in every lesson from now on."
+    }
+   ]
+  },
+  {
+   "id": "agent",
+   "beat": "ANALOGY + MAP + NAME",
+   "start": 92.026,
+   "end": 125.44,
+   "lines": [
+    {
+     "start": 92.826,
+     "end": 99.226,
+     "text": "Now the follow-up. Think of a help line where a new agent answers every call, and nobody keeps notes."
+    },
+    {
+     "start": 100.176,
+     "end": 107.209,
+     "text": "Call back with: make it shorter, and the new agent has no idea what you mean. You must tell the whole story again."
+    },
+    {
+     "start": 108.159,
+     "end": 115.687,
+     "text": "Map it. Each agent is one call to the model. The story that you tell again is the history that your code sends."
+    },
+    {
+     "start": 116.637,
+     "end": 124.24,
+     "text": "This has a name. The model is stateless. Each call starts fresh, and the server keeps nothing from earlier calls."
+    }
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + SHOW",
+   "start": 125.44,
+   "end": 150.473,
+   "lines": [
+    {
+     "start": 126.24,
+     "end": 131.389,
+     "text": "So what must the second request carry? Pause, and make a guess."
+    },
+    {
+     "start": 134.589,
+     "end": 142.467,
+     "text": "Four messages. The system rules, the first question, the first answer that your code saved, and then: make it shorter."
+    },
+    {
+     "start": 143.417,
+     "end": 149.273,
+     "text": "With the history, make it shorter works. Without it, the model sees three words, and nothing else."
+    }
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "GUARDRAIL",
+   "start": 150.473,
+   "end": 183.446,
+   "lines": [
+    {
+     "start": 151.273,
+     "end": 154.339,
+     "text": "Sending the history again has two costs."
+    },
+    {
+     "start": 155.289,
+     "end": 163.21,
+     "text": "First, every turn that you send again is billed as input again. So long chats get slower, and cost more."
+    },
+    {
+     "start": 164.16,
+     "end": 175.659,
+     "text": "Second, the history can grow past the context window. Then Ollama drops the oldest turns, and keeps the system message and the newest message. It gives no warning."
+    },
+    {
+     "start": 176.809,
+     "end": 182.246,
+     "text": "So the rule: the model remembers nothing. Your code keeps the history, and sends it every time."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 183.446,
+   "end": 210.572,
+   "lines": [
+    {
+     "start": 184.246,
+     "end": 189.978,
+     "text": "So, is the model rude? No. It is stateless."
+    },
+    {
+     "start": 190.928,
+     "end": 196.319,
+     "text": "Read the reply from choices zero, message, content, and the token counts from usage."
+    },
+    {
+     "start": 197.269,
+     "end": 202.52,
+     "text": "The memory of a chat app is a list that your code keeps, and sends again on every call."
+    },
+    {
+     "start": 203.47,
+     "end": 209.372,
+     "text": "Next, that list meets a size limit. On your Mac, the limit is smaller than you expect."
+    }
+   ]
+  }
+ ]
+}

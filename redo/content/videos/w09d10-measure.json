@@ -1,0 +1,91 @@
+{
+ "slug": "w09d10-measure",
+ "title": "Score a team of agents, and find who failed",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A user asks the team: did payment forty-three go through? If not, pay that bill again.",
+    "The final answer reads well. It says the payment is done.",
+    "Then you open the payments table. Billing paid a bill. The wrong bill.",
+    "So how do you score a team of agents? And when a run fails, which agent do you fix? ...",
+    "Keep both questions. We answer them at the end."
+   ]
+  },
+  {
+   "id": "one",
+   "beat": "FAMILIAR + PAIN + WISH",
+   "lines": [
+    "So far, you scored one bot on its final answer. A judge read the reply and gave a grade.",
+    "Try that here. The judge reads: the payment is done. It gives a pass.",
+    "The judge never sees the ticket, the tools or the table. Well. This is a pass for a wrong payment.",
+    "What we want is a view of every step, in order, and a check on each one."
+   ]
+  },
+  {
+   "id": "review",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "For a picture, think of the review after a flight with a problem.",
+    "First, the reviewers check that the plane landed safely. This is the end state.",
+    "Then they read the flight recorder, in order. This is the trace. A checklist catches the skipped steps: those are the code checks.",
+    "A reviewer judges how clear the radio calls were. This is the judge, and it scores only the words.",
+    "And the first wrong call names the crew member to talk to. In our code, a function called blame does the same."
+   ]
+  },
+  {
+   "id": "places",
+   "beat": "SHRINK + SHOW",
+   "lines": [
+    "So check each place where a team can fail.",
+    "Routing: did the coordinator pick the right workers? Handoffs: did each ticket carry every ID?",
+    "Each agent: given its ticket, did the worker do its part? The trajectory: the right tools, in order, with no forbidden call?",
+    "The whole run: did it pass on all three tries? And the cost: model calls, dollars and seconds.",
+    "One place is the anchor: the end state. Here, the end state is the payments table."
+   ]
+  },
+  {
+   "id": "checks",
+   "beat": "SHOW + NAME",
+   "lines": [
+    "Each test case says what a good run must show. The route, the IDs in the ticket, the tools, and the bills that get a payment.",
+    "Seven small checks in code read the trace and the table. Code checks a path the same way every time.",
+    "The judge reads only the answer, and checks it against the notes of the workers.",
+    "So the rule: check paths and end states in code, and let a judge score only the wording."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Now make a guess. The retry case fails three checks: the ticket, the tool order and the end state. Which agent do you fix? ...",
+    "Billing paid the wrong bill, so billing looks guilty.",
+    "Now read the trace in order. The coordinator wrote the ticket first, and the payment ID is gone.",
+    "Billing did a reasonable thing with a vague ticket. It paid the next bill due."
+   ]
+  },
+  {
+   "id": "blame",
+   "beat": "NAME + GUARDRAIL",
+   "lines": [
+    "So fix the coordinator. Look for the first bad event, because the later ones often only follow it.",
+    "The blame function walks the checks in pipeline order. The first check that fails names the owner.",
+    "A study called MAST read over sixteen hundred traces of agent teams. Better prompts raised success by at most fifteen point six percent.",
+    "So pair each prompt fix with a check in code. A prompt is a request. A check in code is a rule."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "Back to our questions. How do you score a team? Check each place, with the end state as the anchor.",
+    "Code checks the paths and the table. A judge scores only the words.",
+    "And which agent do you fix? The owner of the first check that fails.",
+    "Then guard it. On each pull request, a cheap gate checks the routing. Every night, the full suite runs three times.",
+    "Next, your coordinator calls an agent that runs as a separate service."
+   ]
+  }
+ ]
+}

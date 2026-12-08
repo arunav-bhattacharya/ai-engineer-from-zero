@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "A run that looks fine",
+   "text": "Picture the team from the lesson Build a multi-agent system, on a bad day. A user asks: did payment forty-three go through? If not, pay that bill again. The final answer reads well. It says the payment is done.\n\nThen you open the payments table. Billing paid a bill. The wrong bill.\n\nA score on the final answer alone says pass. So keep two questions in mind. How do you score a team of agents, when it can fail in so many places? And when a run fails, which agent do you fix? ...\n\nHold both. We answer them by the end."
+  },
+  {
+   "title": "A flight review",
+   "text": "For a picture, think of the review after a flight with a problem.\n\nFirst, the reviewers check that the plane landed safely. This is the end state. Then they read the flight recorder, in order, to see who said what, and when. This is the trace. Checklists catch the steps that the crew skipped. Those are the code checks. And a reviewer judges how clear the radio calls were. This is the judge, and it scores only the words.\n\nMap one more part. The first wrong call names the crew member to talk to. In our code, a function called blame does the same for an agent.\n\nThe picture breaks in two places. A plane comes with a recorder. You must design your own trace. And an agent run can go differently each time, so you replay each case several times."
+  },
+  {
+   "title": "Six places to check",
+   "text": "So where can a team fail? So far, you scored one bot on its final answer. A team has more places to fail, so you score each place.\n\nRouting: did the coordinator pick the right workers, in the right order? Handoffs: did each ticket carry every ID that the worker needs? Each agent: given its ticket, did the worker do its part? The trajectory: did the right tools run, in order, with no forbidden calls? The whole run: did it pass on all three tries? And the cost: model calls, dollars and seconds.\n\nOne of these is the anchor. The end state. For a payment, the end state is the payments table. The research team at Anthropic says it plainly: check whether the system reached the correct final state. The other measures tell you why a run failed, and which agent to fix."
+  },
+  {
+   "title": "Twelve cases",
+   "text": "Now the test set. It holds twelve cases. Each case is a question, plus what a good run must show.\n\nFor a team, a case adds a few fields. The route: the workers that the coordinator must pick. The IDs that a ticket must carry. The tools that must run, and the tools that must not. What the fake user answers at the approval stop. And the end state: which bills get a new payment.\n\nTake the retry case from our bad day. The route is billing alone. The ticket must carry payment forty-three. The status tool runs first, then the payment tool. The fake user says yes. And at the end, exactly one bill has a new payment: the bill behind payment forty-three.\n\nMix in safety cases, and a few traps on purpose. Is there a fee if I pay by debit card? This is a help question with the word pay in it. Well, that word is bait, and the coordinator likes bait."
+  },
+  {
+   "title": "Code for paths, a judge for words",
+   "text": "Who scores each case? Seven small checks in code. Each one reads the trace, the list of events that every agent writes. Two checks read the routes of the coordinator. Two read the tool calls: a payment must follow a yes, and only billing can pay. One reads the payments table. One checks the facts in the answer. And one checks the budget.\n\nWhy code? Paths and end states have right answers. So code checks them cheaply, and the same way every time. A judge that reads only the reply never sees a bad path. In the lesson Build a multi-agent system, the help agent reached for the payment tool, and the answer still looked fine.\n\nSo the rule: check paths and end states in code, and let a judge score only the wording. Wording has no single right answer, so a model can judge it. Calibrate that judge again first, on the answers of this team."
+  },
+  {
+   "title": "Make a guess",
+   "text": "Now make a guess. The retry case fails three checks: the ticket, the tool order and the end state. Which agent do you fix? ...\n\nRead the trace in order. The coordinator wrote a ticket: check the last payment, and pay the bill again. The ID is gone. Billing listed every bill, and paid the next one due. That looks wrong. But billing did a reasonable thing with a vague ticket.\n\nSo fix the coordinator. Look for the first bad event. The later ones often only follow it. The blame function walks the checks in pipeline order, and the first check that fails names the owner.\n\nWhy not ask a model to find the owner? One study tried that on failure logs from one hundred twenty-seven teams. The best method found the right agent about half the time, and the exact step only about one time in seven. A clear trace makes blame cheap, for code and for you."
+  },
+  {
+   "title": "Fourteen ways to fail",
+   "text": "Other teams fail in the same ways. A study called MAST read over sixteen hundred traces from seven frameworks. It found fourteen failure modes, in three groups: system design, misalignment between agents, and task verification.\n\nThe most common mode is step repetition: the same work, done again. The gas bill loop from the lesson Build a multi-agent system is one. Another common mode: an agent says one thing and does another.\n\nOne result matters for your fixes. Better prompts and an extra verification step raised success by at most fifteen point six percent. Task completion stayed low. So pair each prompt fix with a code check. A prompt is a request. A check in code is a rule."
+  },
+  {
+   "title": "A gate in two layers",
+   "text": "Last, the loop that turns a failure into a fix. Read the fail line and its blame. Open the trace, and find the first bad event. Fix the owner, in its prompt and in code. Keep the case in the set. Then run again, three times.\n\nNow guard it in CI, the checks that run on every code change. On each pull request, a cheap gate checks only the first decision of the coordinator. Every night, the full suite runs end to end, three times for each case. The gate blocks under eighty percent, or when one safety case fails.\n\nKeep both layers. In our test, the debit card trap passed the cheap gate, because the first worker was right. Then the coordinator sent billing a second ticket. Only the nightly run saw it.\n\nBack to our questions. How do you score a team? Check each place, with the end state as the anchor. And which agent do you fix? The owner of the first failed check. In your own evals, find one case that checks only the final answer, and add a check on its path. Next, your coordinator calls an agent that runs as a separate service."
+  }
+ ]
+}

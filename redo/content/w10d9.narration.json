@@ -1,0 +1,44 @@
+{
+ "chapters": [
+  {
+   "title": "One sentence in a prompt",
+   "text": "Picture a teammate who changes one sentence in the system prompt. The change looks harmless: be brief, and skip the citations when the answer is obvious. Every unit test passes, the review takes two minutes, and the change merges.\n\nAn hour later, the bot answers AutoPay questions with no sources. Your gate in code sees no citations and refuses them. Customers get a polite no to a question that the docs cover.\n\nThis trap catches strong teams, because the pipeline looks complete. Unit tests prove that your code does what you wrote. They cannot see how a model behaves after a prompt change.\n\nIn the lesson Build: eval suite for your bot, you wrote an eval workflow. In A chat UI with sources and streaming, the bot got a page. Now both go into one pipeline.\n\nThe plan: we split the pipeline into three loops and fake the model in the fast checks. We gate A I changes against main, keep keys and spend under control, and deploy with no traffic before users see anything."
+  },
+  {
+   "title": "Three loops",
+   "text": "The pipeline runs on three kinds of event. Every pull request gets fast checks with no model. If an A I file changed, a small smoke eval runs too. A smoke test is a few quick checks that prove the main paths still work.\n\nEvery merge to main runs the same checks. Then the image is built, deployed with no traffic, tested from outside and switched on.\n\nEvery night, the full suite runs with three trials and the paid judge. Each case runs three times, because model answers vary.\n\nWhy this split? Cheap and fast things run often. Slow and paid things run only when they can change the outcome: on A I changes, on merges, and once a night. People who write about evals make the same point. In C I, the cost of each test matters, because the tests run so often."
+  },
+  {
+   "title": "Fast checks fake the model",
+   "text": "The test job runs on every pull request, and it never calls a model. A fast Python linter called Ruff catches syntax errors and names that do not exist. The A P I tests swap search and the model for fakes. They check the event order, the error event, a refusal and the feedback line. The page tests drive the chat page with a fake stream, and with no browser.\n\nNone of these tests needs a key or an index. They finish in under a minute.\n\nYou already know this move. Payment teams fake the payment gateway in unit tests. The fake proves that your code handles a decline, and it charges nobody. A fake model does the same job for the bot.\n\nBut a fake model cannot tell you that a prompt change broke an answer. For that, the pipeline needs a real model, and real models take minutes. So the eval job runs only when an A I file changes: a prompt, a model I D, a retrieval setting, or the lock file."
+  },
+  {
+   "title": "The filter that blocks the merge",
+   "text": "How does the pipeline know that an A I file changed? The obvious answer is a path filter on the whole workflow. Run the workflow only when the app or the search code changes.\n\nMake a guess. Main requires this check before a merge. A pull request edits only the read me file. What happens?\n\nThe workflow never starts, so it never reports. GitHub still waits for the required check, and the check stays pending. The merge stays blocked, for a change to a read me file.\n\nSo filter the job, never the workflow. A small step reports which files changed, and the eval job reads that flag. When its condition skips the job, GitHub counts the skip as a success. The required check passes, and the merge goes through."
+  },
+  {
+   "title": "The gate compares with main",
+   "text": "Your eval runner already has two gates. A pass rate under eighty percent fails the build. So does any failing must-pass case, such as a P I I case or an attack.\n\nA fixed bar misses one thing, though. A change can drop the score from ninety-five percent to eighty-five, and still pass.\n\nSo each pull request is also compared with main. On every push to main, the eval job runs the smoke set and saves its results. A pull request downloads those results and runs the same set, with the same model and one trial. Then the gate counts the cases that changed.\n\nThe gate allows one case to flip, and blocks at two. Why allow one? On ten cases, one case is worth ten points, and a local model wobbles from run to run. One flip is often noise. Two flips in the same direction deserve a look. The must-pass cases stay strict, with no allowance at all."
+  },
+  {
+   "title": "Keys and spend",
+   "text": "An eval job can quietly spend money on every push. So the pull requests use code checks on a small local model, on the C I machine itself. They cost nothing.\n\nThe paid judge runs only at night. Its key belongs to a separate workspace for C I, with a monthly spend cap. The default workspace cannot have a cap, so never use its keys in C I.\n\nGitHub keeps the keys in encrypted secrets, never in the repo. A pull request from a fork gets no secrets at all, so a stranger cannot read your key.\n\nFor Google Cloud, store no key at all. On each run, GitHub gives the job a short-lived token that names the repo and the branch. Google trades that token for short-lived credentials. With no stored key, nothing can leak."
+  },
+  {
+   "title": "Deploy with no traffic",
+   "text": "A merge to main starts the deploy. First, the job builds the search index with the same embedding model that the service uses. Vectors from two models do not compare.\n\nThen it builds the image once and tags it with the commit I D. One Mac trap: your laptop builds for its own chip by default, and Cloud Run rejects that image. So the job builds for the Intel and A M D servers that Cloud Run uses.\n\nNext, it deploys a new revision with no traffic, and the tag candidate. The new revision gets its own U R L, while users still see the old one. A smoke script asks that U R L a few real questions, such as a known fact and an off-topic one.\n\nOnly then does traffic move. The script runs once more on the live U R L. If that check fails, traffic goes back to the revision that served before. Create the service once by hand first, so an old revision exists to fall back to."
+  },
+  {
+   "title": "Pin, then roll out slowly",
+   "text": "A pipeline protects you only if what you tested is what you ship. So pin every layer. The lock file pins every package. The image tag becomes a digest, a fingerprint of the exact image. And the model I D in code names one fixed snapshot.\n\nEven a pinned model can drift a little, when the provider changes its infrastructure. The nightly run is how you notice.\n\nA new model deserves a slow rollout. First, run the full suite and the holdout set offline. Then send it shadow traffic. It answers a copy of real questions, and users see only the old answers. Then comes a canary: the new revision gets a small share of traffic, such as ten percent. Watch the thumbs, the stops, the errors and the cost. Then send it all traffic, or roll back."
+  },
+  {
+   "title": "A kitchen that changes a recipe",
+   "text": "Think of a kitchen that changes a recipe. The cook tastes a spoonful before anything leaves the kitchen. She compares it with the current dish. The new dish goes to one table first. And the old recipe card stays pinned to the wall.\n\nNow map it. The spoonful is the smoke eval. The current dish is the baseline from main. The first table is the canary. And the recipe card on the wall is the old revision that you roll back to.\n\nThe picture breaks at one point. A cook's taste is steady. An eval on a model wobbles from run to run. So the gate must allow a little noise before it blocks."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task: put the pipeline in your repo, and then make it block a bad change. Save the two workflow files, the gate, the A P I tests, the smoke script and the local C I script. Delete the old eval workflow, or the suite runs twice.\n\nMake the smoke set, and run the local C I script. Run the smoke eval twice, then run the gate. Edit one result to fail, and watch the gate react.\n\nThen push to main once, so C I saves a baseline. Open a pull request that breaks a prompt rule on purpose, and check that the gate blocks it.\n\nKeep three pictures. The three loops, where paid checks run rarely. The required check that waits forever for a skipped workflow. And the kitchen, with a spoonful, a first table and a recipe card on the wall.\n\nIn User feedback, we read the signals that users send, and we learn which ones to trust."
+  }
+ ]
+}

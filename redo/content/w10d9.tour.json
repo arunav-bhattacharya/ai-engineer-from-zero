@@ -1,0 +1,163 @@
+{
+ "lesson": "w10d9",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w10d9.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A developer opens a pull request. CI runs fast checks with no model, then a smoke eval if an AI file changed.",
+     "say": "A developer opens a pull request. C I runs fast checks with no model, then a smoke eval if an A I file changed."
+    },
+    {
+     "text": "A merge to main runs the same checks. Then the image is built, deployed with no traffic, tested from outside and switched on."
+    },
+    {
+     "text": "Every night, the full suite runs with three trials and the paid judge, a second model that grades answers."
+    },
+    {
+     "text": "Cheap, fast things run often. Slow and paid things run only when they can change the outcome."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Cheap checks often. Paid checks rarely."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The test job never calls a model. Ruff, a fast Python linter, catches syntax errors and unknown names."
+    },
+    {
+     "text": "test_app.py swaps search and the model for fakes. It checks the event order, the error event, a refusal and the feedback line.",
+     "say": "The A P I tests swap search and the model for fakes. They check the event order, the error event, a refusal and the feedback line."
+    },
+    {
+     "text": "The page tests drive the chat page with AppTest and a fake stream, with no browser.",
+     "say": "The page tests drive the chat page with a fake stream, and with no browser."
+    },
+    {
+     "text": "Faking the model is the same move as faking a payment gateway. It tests your code, and it costs nothing."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Fake the model in unit tests."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A pull request edits only the README. The workflow has paths: on its trigger, so it runs only for AI files.",
+     "say": "A pull request edits only the read me file. The whole workflow has a path filter, so it runs only for A I files."
+    },
+    {
+     "text": "The workflow is skipped, so it never reports. GitHub still waits for the required check."
+    },
+    {
+     "text": "The required check stays Pending, and the merge stays blocked."
+    },
+    {
+     "text": "So filter the job, never the workflow. A job skipped by an if condition reports success, and the merge goes through."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Trap",
+    "A skipped workflow blocks the merge."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "On every push to main, the evals job saves its smoke results as an artifact. That file is the baseline."
+    },
+    {
+     "text": "A pull request downloads the results from main and runs the same smoke set, with the same model and one trial."
+    },
+    {
+     "text": "Seven of ten cases pass, and main had nine. Two fewer cases pass, so gate.py blocks the merge.",
+     "say": "Seven of ten cases pass, and main had nine. Two fewer cases pass, so the gate blocks the merge."
+    },
+    {
+     "text": "One case can flip by chance on ten cases. Two flips in the same direction deserve a look."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Compare like with like."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The paid judge runs only at night. Pull requests use code checks on the local model, so they cost nothing."
+    },
+    {
+     "text": "The nightly key belongs to a CI workspace with a monthly spend cap. The Default Workspace cannot have one.",
+     "say": "The nightly key belongs to a C I workspace with a monthly spend cap. The default workspace cannot have one."
+    },
+    {
+     "text": "A pull request from a fork gets no secrets. A stranger cannot read your key."
+    },
+    {
+     "text": "For Google Cloud, store no key at all. GitHub gives the job a short-lived token, and Google trades it for short-lived credentials."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Trap",
+    "The Default Workspace has no spend limit."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The deploy job builds the image once, for linux/amd64, and tags it with the commit id.",
+     "say": "The deploy job builds the image once, for the servers that Cloud Run uses, and tags it with the commit I D."
+    },
+    {
+     "text": "It deploys a new revision with no traffic and the tag candidate. Users still see the old revision."
+    },
+    {
+     "text": "smoke.py asks the candidate URL real questions, such as a known fact and an off-topic one.",
+     "say": "The smoke test asks the candidate U R L real questions, such as a known fact and an off-topic one."
+    },
+    {
+     "text": "Then all traffic moves to the new revision. If the live check fails, traffic goes back to the old one."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Prove the revision before users see it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Pin every layer: the lock file, the image digest and the model id. What you tested is what you ship.",
+     "say": "Pin every layer: the lock file, the image digest and the model I D. What you tested is what you ship."
+    },
+    {
+     "text": "A new model first gets shadow traffic. It answers a copy of real questions, and users see only the old answers."
+    },
+    {
+     "text": "Then a canary: the new revision gets a small share of traffic, such as 10%.",
+     "say": "Then a canary: the new revision gets a small share of traffic, such as ten percent."
+    },
+    {
+     "text": "Watch the thumbs, the stops, the errors and the cost. Then send it all traffic, or roll back."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Test what you ship. Ship what you tested."
+   ]
+  }
+ ]
+}

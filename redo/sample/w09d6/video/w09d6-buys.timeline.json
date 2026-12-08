@@ -1,0 +1,241 @@
+{
+ "slug": "w09d6-buys",
+ "title": "What a framework buys you, and LangGraph again",
+ "duration": 224.834,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 18.713,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 7.172,
+     "text": "A teammate asks: why write our own agent loop, when a framework does all of it in one import?"
+    },
+    {
+     "start": 8.572,
+     "end": 9.867,
+     "text": "It is a fair question."
+    },
+    {
+     "start": 11.017,
+     "end": 12.946,
+     "text": "So what do you give up when you import one? ..."
+    },
+    {
+     "start": 14.346,
+     "end": 17.513,
+     "text": "Keep that question. We answer it at the end."
+    }
+   ]
+  },
+  {
+   "id": "own",
+   "beat": "FAMILIAR",
+   "start": 18.713,
+   "end": 42.391,
+   "lines": [
+    {
+     "start": 19.513,
+     "end": 21.144,
+     "text": "Start with what you already own."
+    },
+    {
+     "start": 22.094,
+     "end": 29.219,
+     "text": "Your own agent loop, about fifty lines. It asks the model, runs a tool, and asks again."
+    },
+    {
+     "start": 30.169,
+     "end": 36.83,
+     "text": "The approval gate, about a hundred lines. And the durable run on Temporal, about a hundred more."
+    },
+    {
+     "start": 37.78,
+     "end": 41.191,
+     "text": "You know what each request sends to the model, because you wrote it."
+    }
+   ]
+  },
+  {
+   "id": "wish",
+   "beat": "WISH + BREAK",
+   "start": 42.391,
+   "end": 81.264,
+   "lines": [
+    {
+     "start": 43.191,
+     "end": 49.911,
+     "text": "Still, that is a lot of code to own. So here is the wish: one import, and all of it works."
+    },
+    {
+     "start": 51.061,
+     "end": 56.237,
+     "text": "So you import a framework, and you add a second agent for refunds, with a handoff."
+    },
+    {
+     "start": 57.387,
+     "end": 63.704,
+     "text": "Then a strange thing happens. For a plain question about a bill, the model hands the chat to the refunds agent."
+    },
+    {
+     "start": 64.654,
+     "end": 73.966,
+     "text": "Why? You log the request, and there it is. An extra tool, transfer to refunds agent, with a description that you never wrote."
+    },
+    {
+     "start": 74.916,
+     "end": 80.064,
+     "text": "Well. The model read that text on every call. You never did."
+    }
+   ]
+  },
+  {
+   "id": "flat",
+   "beat": "ANALOGY + MAP",
+   "start": 81.264,
+   "end": 118.813,
+   "lines": [
+    {
+     "start": 82.064,
+     "end": 83.392,
+     "text": "Think of a furnished flat."
+    },
+    {
+     "start": 84.342,
+     "end": 90.719,
+     "text": "You move in fast. Someone already chose the bed, the lamps, and where the wires run."
+    },
+    {
+     "start": 91.869,
+     "end": 101.714,
+     "text": "Now map it. The furniture is the loop, the state, the approvals and the tracing. The wires are the prompts and retries that the framework adds."
+    },
+    {
+     "start": 102.664,
+     "end": 107.786,
+     "text": "When a lamp flickers, you need to know where its wire goes. Or you guess."
+    },
+    {
+     "start": 108.736,
+     "end": 117.613,
+     "text": "The picture breaks at one point. Wires in a flat stay the same. Hidden prompts reach the model on every call, and they change what it does."
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "beat": "PREDICT + SHOW",
+   "start": 118.813,
+   "end": 160.951,
+   "lines": [
+    {
+     "start": 119.613,
+     "end": 127.549,
+     "text": "Now shrink it to a graph that you already know. Three nodes: propose, approve and pay. No model at all."
+    },
+    {
+     "start": 128.499,
+     "end": 135.177,
+     "text": "The approve node prints a line, then calls interrupt. The run stops, and the checkpointer saves the state."
+    },
+    {
+     "start": 136.327,
+     "end": 143.013,
+     "text": "Then we resume with a yes. Pause, and make a guess. How many times does the approve node print its line?"
+    },
+    {
+     "start": 146.213,
+     "end": 152.646,
+     "text": "It prints the line twice. On resume, LangGraph runs the interrupted node again, from the top."
+    },
+    {
+     "start": 153.796,
+     "end": 159.751,
+     "text": "So a write above the interrupt happens twice. Two pending requests, from one click."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 160.951,
+   "end": 179.762,
+   "lines": [
+    {
+     "start": 161.751,
+     "end": 163.317,
+     "text": "So let us name the parts."
+    },
+    {
+     "start": 164.267,
+     "end": 167.839,
+     "text": "The part that saves the state after each step is the checkpointer."
+    },
+    {
+     "start": 168.789,
+     "end": 171.731,
+     "text": "The name of one saved run is the thread I D."
+    },
+    {
+     "start": 172.681,
+     "end": 178.562,
+     "text": "The pause is an interrupt. A command with a resume value continues the run on the same thread."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 179.762,
+   "end": 203.304,
+   "lines": [
+    {
+     "start": 180.562,
+     "end": 182.097,
+     "text": "This power has rules, though."
+    },
+    {
+     "start": 183.047,
+     "end": 186.309,
+     "text": "Put each write below the interrupt, or give it a key."
+    },
+    {
+     "start": 187.259,
+     "end": 195.469,
+     "text": "Never wrap the interrupt in a bare try and except. The pause is an exception, and a bare except swallows it."
+    },
+    {
+     "start": 196.419,
+     "end": 202.104,
+     "text": "And the in-memory saver dies with the process. Production needs a database checkpointer."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 203.304,
+   "end": 224.834,
+   "lines": [
+    {
+     "start": 204.104,
+     "end": 211.211,
+     "text": "So, what do you give up when you import a framework? The view of what it sends, unless you log it."
+    },
+    {
+     "start": 212.161,
+     "end": 217.97,
+     "text": "A framework packages parts that you already understand. Know what it does before you depend on it."
+    },
+    {
+     "start": 218.92,
+     "end": 223.634,
+     "text": "Next, the agent S D Ks from the model vendors, and how to choose."
+    }
+   ]
+  }
+ ]
+}

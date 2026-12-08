@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "A neighbor that thinks",
+   "text": "In the lesson Build an MCP server, you served tools over MCP. A tool is a function. You call it, and a result comes back in a second or two.\n\nNow the docs team takes the help agent and runs it as its own service. It has its own release cycle. It plans its steps, searches the docs, and sometimes asks a follow-up question. It can take minutes.\n\nYour coordinator still needs its answers. Keep two questions in mind. How does your agent call an agent that another team owns? And what can go wrong while you wait for it? ...\n\nHold both. We answer them by the end."
+  },
+  {
+   "title": "A drill and a contractor",
+   "text": "For a picture, an MCP tool call works like a power drill. You press the trigger, and it does one thing, right away.\n\nAn A2A call works like a job for a contractor. First, you read their business card: what they can do, and how to reach them. This is the Agent Card. You hand over a job ticket. This is the task. They send updates while they work. Those are the status events. Then they deliver the finished job. This is the artifact. And you check their badge at the door. This is the token.\n\nThe picture breaks in two places. A real contractor remembers your past jobs, and signs a contract. A remote agent knows only what its task holds. And no protocol can promise what its model does.\n\nThe A2A docs say it in two short lines. MCP is vertical: it deepens one agent. A2A is horizontal: it connects agents across a boundary."
+  },
+  {
+   "title": "Read the card first",
+   "text": "So the first step is the card. Every A2A agent serves a small JSON file at a fixed path, under well-known, agent card. Think of it as an API spec for an agent.\n\nThe card says who the agent is: a name, a description and a version. It says where to call it, with which message style, and which protocol version it speaks. It lists the skills, with example requests. And it says how to log in, for example with a bearer token.\n\nNotice the two versions. The card version is the release of the agent, such as one point zero point zero. The protocol version is the A2A spec that it speaks. When the major number of the card changes, the skills or the outputs changed. So a careful caller checks that number before it trusts the agent."
+  },
+  {
+   "title": "The life of a task",
+   "text": "Now the call itself. Your coordinator sends a message with one text part: is there a fee if I pay by debit card?\n\nThe help agent replies with a task. A task has an id, a state and a history. First its state is submitted, then working. It can also pause. Input required means the agent needs an answer from you. Auth required means it needs a credential, or the approval of a person. At the end, the task is completed, failed, canceled or rejected.\n\nA completed task holds artifacts, and an artifact is made of parts. Here, one text part holds the answer, and one data part holds the sources.\n\nYou get the result in one of three ways. You wait for the reply. You stream the events as they happen. Or the agent calls your webhook when the task changes.\n\nOne trap: many blog posts still show version zero point three, with old method names. Version one renamed them. So check which version a partner speaks."
+  },
+  {
+   "title": "Wrap the help agent",
+   "text": "Google's Agent Development Kit, ADK, has A2A built in. One helper turns an ADK agent into a web app that serves its card and its tasks. Another helper lets an ADK agent use a remote agent as a sub-agent. Both print a warning: the ADK support is experimental. The protocol and the SDK are not.\n\nYour help agent is plain Python, so you do not rewrite it. You wrap it with the A2A Python SDK. An executor class gets each request and calls the help agent. Then it reports three things, in order: the work starts, the artifact arrives, and the task completes.\n\nThe coordinator changes one import. The new function returns the same answer, sources and steps. So the rest of the team stays as it was.\n\nRead one full reply, though. The default reply of ADK put its internal tool call into the task history. For a fee rule, this does no harm. For an agent that reads account data, every caller sees those details."
+  },
+  {
+   "title": "Make a guess",
+   "text": "Now make a guess. The caller has a timeout of half a second. The help agent needs a few seconds. The caller gives up, and retries once. How many times does the help agent do the work? ...\n\nTwice. The timeout ended the wait of the caller. It did not stop the task on the server. That task ran to the end. Then the retry started a second task, with the same question.\n\nFor a fee question, this only wastes money. For an agent that files a dispute, or pays a bill, the result is two disputes, or two payments.\n\nWhy does the protocol allow this? The spec says that agents may use the message id to spot a repeat. May is not must. So the rule: a timeout ends only your wait. Retry a remote agent only when a repeat is safe, or ask for the task state first."
+  },
+  {
+   "title": "The token and the data",
+   "text": "The second rule is about the login. The ADK helper writes the security scheme onto the card. And it does nothing more. Nothing checks a token unless your code checks it. So the card only describes the login. Check every token in your own code.\n\nIn production, give each calling agent its own credential, and prefer short-lived tokens or certificates to one shared secret. Require HTTPS.\n\nThen guard the data. Our help agent can also read the bills of a user. Served as it is, anyone with the token can read those bills. So give the remote version only the docs tools that its card promises. Send the question only, and return the answer and its sources.\n\nTwo more habits help. Pass a trace id in a standard header, and log it on both sides. And remember the cost. The model calls of the remote agent never show up in your own budget. Ask the owner team for those numbers."
+  },
+  {
+   "title": "When the hop pays off",
+   "text": "So when is A2A worth the extra parts? When another team or company owns the agent. When it runs in another language or framework. When the work runs long, or needs follow-up questions.\n\nInside one team and one codebase, simpler tools win. A plain function call works when the agents share a process. A Temporal workflow works when the work must survive a restart.\n\nBack to our questions. How does your agent call an agent that another team owns? It reads the card, sends a message, and follows a task until an artifact comes back. And what can go wrong while you wait? A timeout ends only your wait, so a retry can run the work twice. And the card only describes the login, so your own code checks every token.\n\nIn your own services, find one call to another team that retries on a timeout, and check that a repeat is safe. Next, in the lesson Review, you see all the parts in one path."
+  }
+ ]
+}

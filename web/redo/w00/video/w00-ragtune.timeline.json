@@ -1,0 +1,244 @@
+{
+ "slug": "w00-ragtune",
+ "title": "RAG or fine-tuning: which comes first",
+ "duration": 195.718,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 16.906,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 6.239,
+     "text": "The fee policy changes. Your bot still gives the old rule, with full confidence."
+    },
+    {
+     "start": 7.189,
+     "end": 10.315,
+     "text": "A teammate says: fine-tune the model on our docs."
+    },
+    {
+     "start": 11.265,
+     "end": 15.706,
+     "text": "Is fine-tuning the right fix? Pause, and make a guess. ..."
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "FAMILIAR",
+   "start": 16.906,
+   "end": 39.443,
+   "lines": [
+    {
+     "start": 17.706,
+     "end": 23.393,
+     "text": "Start with what you know. The model learned from public text, up to a knowledge cutoff."
+    },
+    {
+     "start": 24.343,
+     "end": 27.258,
+     "text": "Your fee policy was never part of that text."
+    },
+    {
+     "start": 28.208,
+     "end": 32.356,
+     "text": "A model knows only its training data, plus what is in the request."
+    },
+    {
+     "start": 33.506,
+     "end": 38.243,
+     "text": "So the new rule must reach the model somehow. Two tools can do that."
+    }
+   ]
+  },
+  {
+   "id": "two",
+   "beat": "NAME",
+   "start": 39.443,
+   "end": 64.913,
+   "lines": [
+    {
+     "start": 40.243,
+     "end": 45.291,
+     "text": "Fine-tuning trains an existing model further on your own examples, so its weights change."
+    },
+    {
+     "start": 46.241,
+     "end": 50.757,
+     "text": "Rag leaves the model alone. Look it up first, then answer."
+    },
+    {
+     "start": 51.707,
+     "end": 57.861,
+     "text": "Your app searches your documents, pastes the best passages into the prompt, and the model answers from them."
+    },
+    {
+     "start": 58.811,
+     "end": 63.713,
+     "text": "One tool changes the model. The other changes only what the model reads."
+    }
+   ]
+  },
+  {
+   "id": "hire",
+   "beat": "ANALOGY + MAP",
+   "start": 64.913,
+   "end": 83.839,
+   "lines": [
+    {
+     "start": 65.713,
+     "end": 68.814,
+     "text": "Picture the model as a brilliant new hire with no memory."
+    },
+    {
+     "start": 69.764,
+     "end": 72.926,
+     "text": "Rag hands them the right binder, open at the right page."
+    },
+    {
+     "start": 73.876,
+     "end": 75.926,
+     "text": "Fine-tuning sends them on a training course."
+    },
+    {
+     "start": 76.876,
+     "end": 82.639,
+     "text": "Map it. The binder is the text in the context window. The course changes the weights."
+    }
+   ]
+  },
+  {
+   "id": "change",
+   "beat": "PREDICT + BREAK",
+   "start": 83.839,
+   "end": 111.219,
+   "lines": [
+    {
+     "start": 84.639,
+     "end": 88.227,
+     "text": "Now the policy changes again. Which tool keeps up?"
+    },
+    {
+     "start": 89.627,
+     "end": 95.968,
+     "text": "With Rag, you update the doc, and index it again. The next answer uses the new rule, with no retraining."
+    },
+    {
+     "start": 96.918,
+     "end": 103.719,
+     "text": "With fine-tuning, the old rule sits in the weights. A tuned model still has a cutoff, and it goes stale again."
+    },
+    {
+     "start": 104.669,
+     "end": 110.019,
+     "text": "Karpathy puts it well: knowledge in the weights is fuzzy, and text in the context is sharp."
+    }
+   ]
+  },
+  {
+   "id": "pays",
+   "beat": "GUARDRAIL",
+   "start": 111.219,
+   "end": 138.64,
+   "lines": [
+    {
+     "start": 112.019,
+     "end": 116.22,
+     "text": "So when does fine-tuning pay off? Not for facts."
+    },
+    {
+     "start": 117.17,
+     "end": 124.725,
+     "text": "To shape tone and format, try prompts and examples first. They are fast to change and easy to test."
+    },
+    {
+     "start": 125.675,
+     "end": 130.364,
+     "text": "Fine-tune when a style or a format does not hold steady through prompts alone."
+    },
+    {
+     "start": 131.314,
+     "end": 137.44,
+     "text": "A small tuned model can also replace a big general model for one narrow task, and save cost."
+    }
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "GUARDRAIL",
+   "start": 138.64,
+   "end": 157.602,
+   "lines": [
+    {
+     "start": 139.44,
+     "end": 145.898,
+     "text": "And fine-tuning has a price. It needs good examples, each one an input with the ideal output."
+    },
+    {
+     "start": 146.848,
+     "end": 152.626,
+     "text": "It needs compute, and a loop: train, compare with the original model on your evals, and repeat."
+    },
+    {
+     "start": 153.576,
+     "end": 156.402,
+     "text": "And without an eval set, you cannot tell whether tuning helped."
+    }
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "NAME THE RULE",
+   "start": 157.602,
+   "end": 174.22,
+   "lines": [
+    {
+     "start": 158.402,
+     "end": 159.738,
+     "text": "So use this order."
+    },
+    {
+     "start": 160.688,
+     "end": 166.264,
+     "text": "Start with a prompt. Add Rag for facts. Add tools for actions."
+    },
+    {
+     "start": 167.214,
+     "end": 170.196,
+     "text": "Fine-tune only for behavior that nothing else fixes."
+    },
+    {
+     "start": 171.146,
+     "end": 173.02,
+     "text": "And run evals at every step."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 174.22,
+   "end": 195.718,
+   "lines": [
+    {
+     "start": 175.02,
+     "end": 181.368,
+     "text": "So, back to the old fee rule. The fix is Rag: put the new policy in front of the model."
+    },
+    {
+     "start": 182.318,
+     "end": 187.651,
+     "text": "Rag changes what the model reads. Fine-tuning changes the model itself."
+    },
+    {
+     "start": 188.601,
+     "end": 194.518,
+     "text": "Facts go in the context. Behavior goes in the weights, and only as the last thing to try."
+    }
+   ]
+  }
+ ]
+}

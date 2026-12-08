@@ -1,0 +1,87 @@
+{
+ "slug": "w00-tokens",
+ "title": "How a model writes, one token at a time",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Type, your bill is due on the, into a chat app.",
+    "The reply appears word by word. Ask the same question again, and the reply can change.",
+    "Why word by word? And why a different reply? Pause, and make a guess. ..."
+   ]
+  },
+  {
+   "id": "tokens",
+   "beat": "FAMILIAR + SHRINK",
+   "lines": [
+    "You read words. The model does not. It sees tokens: chunks of text.",
+    "Payment can be one token. Autopayment can be two: auto, and payment.",
+    "In English, one token is about four characters, or three quarters of a word."
+   ]
+  },
+  {
+   "id": "letters",
+   "beat": "BREAK",
+   "lines": [
+    "Now a small test. Ask a model to count the letter r in strawberry.",
+    "That looks easy, and yet the first answer is often wrong.",
+    "The model sees tokens, not letters, so letter tasks are hard.",
+    "Ask it for code that counts them. The code counts three, every time."
+   ]
+  },
+  {
+   "id": "loop",
+   "beat": "SHOW + NAME",
+   "lines": [
+    "So how does the model write a reply? The model is a fixed math function, and it runs in a loop.",
+    "Read all the tokens so far. Give every possible next token a probability.",
+    "For, your bill is due on the: fifteenth gets thirty percent, first twenty, and last eight.",
+    "Pick one token, add it to the text, and go back to the start.",
+    "Stop at a special stop token, which means done, or at a length limit. This loop has a name: next-token prediction."
+   ]
+  },
+  {
+   "id": "draw",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "The pick hides a choice. Picture a raffle with a box of tickets.",
+    "Fifteenth holds thirty tickets, first holds twenty, and last holds eight.",
+    "The app draws one ticket. The likely tokens win more often, but not always.",
+    "Map it. The tickets are the probabilities, and the draw is the pick. The draw has a name: sampling."
+   ]
+  },
+  {
+   "id": "temp",
+   "beat": "NAME + PREDICT",
+   "lines": [
+    "Temperature sets how adventurous the draw is.",
+    "Low temperature sticks to the likely tokens. High temperature gives more variety.",
+    "At temperature zero, the app always takes the single most likely token.",
+    "So you expect the same answer every time. Do you get it?"
+   ]
+  },
+  {
+   "id": "batch",
+   "beat": "BREAK + GUARDRAIL",
+   "lines": [
+    "One team ran one prompt a thousand times at temperature zero, on an open model.",
+    "They got eighty different completions. All of them matched for the first hundred and two tokens, and then they split.",
+    "The main cause: the server groups your request with the requests of other people.",
+    "The group size changes the order of the math, so the rounding changes very slightly. One token flips, and the rest of the text follows it.",
+    "So write tests that allow for variation."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our two questions.",
+    "The reply appears word by word, because the model writes one token per turn.",
+    "The reply changes, because the app draws each token. Even temperature zero is not fully repeatable on a hosted model.",
+    "One token per turn. One draw per token."
+   ]
+  }
+ ]
+}

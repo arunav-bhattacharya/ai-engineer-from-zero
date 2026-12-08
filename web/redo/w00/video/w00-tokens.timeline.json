@@ -1,0 +1,231 @@
+{
+ "slug": "w00-tokens",
+ "title": "How a model writes, one token at a time",
+ "duration": 194.309,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 19.688,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 4.128,
+     "text": "Type, your bill is due on the, into a chat app."
+    },
+    {
+     "start": 5.078,
+     "end": 11.136,
+     "text": "The reply appears word by word. Ask the same question again, and the reply can change."
+    },
+    {
+     "start": 12.086,
+     "end": 18.488,
+     "text": "Why word by word? And why a different reply? Pause, and make a guess. ..."
+    }
+   ]
+  },
+  {
+   "id": "tokens",
+   "beat": "FAMILIAR + SHRINK",
+   "start": 19.688,
+   "end": 38.291,
+   "lines": [
+    {
+     "start": 20.488,
+     "end": 26.412,
+     "text": "You read words. The model does not. It sees tokens: chunks of text."
+    },
+    {
+     "start": 27.362,
+     "end": 32.031,
+     "text": "Payment can be one token. Autopayment can be two: auto, and payment."
+    },
+    {
+     "start": 32.981,
+     "end": 37.091,
+     "text": "In English, one token is about four characters, or three quarters of a word."
+    }
+   ]
+  },
+  {
+   "id": "letters",
+   "beat": "BREAK",
+   "start": 38.291,
+   "end": 59.854,
+   "lines": [
+    {
+     "start": 39.091,
+     "end": 44.297,
+     "text": "Now a small test. Ask a model to count the letter r in strawberry."
+    },
+    {
+     "start": 45.247,
+     "end": 48.428,
+     "text": "That looks easy, and yet the first answer is often wrong."
+    },
+    {
+     "start": 49.378,
+     "end": 53.266,
+     "text": "The model sees tokens, not letters, so letter tasks are hard."
+    },
+    {
+     "start": 54.216,
+     "end": 58.654,
+     "text": "Ask it for code that counts them. The code counts three, every time."
+    }
+   ]
+  },
+  {
+   "id": "loop",
+   "beat": "SHOW + NAME",
+   "start": 59.854,
+   "end": 93.538,
+   "lines": [
+    {
+     "start": 60.654,
+     "end": 66.905,
+     "text": "So how does the model write a reply? The model is a fixed math function, and it runs in a loop."
+    },
+    {
+     "start": 67.855,
+     "end": 72.707,
+     "text": "Read all the tokens so far. Give every possible next token a probability."
+    },
+    {
+     "start": 73.657,
+     "end": 78.751,
+     "text": "For, your bill is due on the: fifteenth gets thirty percent, first twenty, and last eight."
+    },
+    {
+     "start": 79.701,
+     "end": 83.303,
+     "text": "Pick one token, add it to the text, and go back to the start."
+    },
+    {
+     "start": 84.253,
+     "end": 92.338,
+     "text": "Stop at a special stop token, which means done, or at a length limit. This loop has a name: next-token prediction."
+    }
+   ]
+  },
+  {
+   "id": "draw",
+   "beat": "ANALOGY + MAP",
+   "start": 93.538,
+   "end": 119.353,
+   "lines": [
+    {
+     "start": 94.338,
+     "end": 98.659,
+     "text": "The pick hides a choice. Picture a raffle with a box of tickets."
+    },
+    {
+     "start": 99.609,
+     "end": 103.996,
+     "text": "Fifteenth holds thirty tickets, first holds twenty, and last holds eight."
+    },
+    {
+     "start": 104.946,
+     "end": 110.462,
+     "text": "The app draws one ticket. The likely tokens win more often, but not always."
+    },
+    {
+     "start": 111.412,
+     "end": 118.153,
+     "text": "Map it. The tickets are the probabilities, and the draw is the pick. The draw has a name: sampling."
+    }
+   ]
+  },
+  {
+   "id": "temp",
+   "beat": "NAME + PREDICT",
+   "start": 119.353,
+   "end": 139.668,
+   "lines": [
+    {
+     "start": 120.153,
+     "end": 122.812,
+     "text": "Temperature sets how adventurous the draw is."
+    },
+    {
+     "start": 123.762,
+     "end": 128.632,
+     "text": "Low temperature sticks to the likely tokens. High temperature gives more variety."
+    },
+    {
+     "start": 129.582,
+     "end": 133.711,
+     "text": "At temperature zero, the app always takes the single most likely token."
+    },
+    {
+     "start": 134.861,
+     "end": 138.468,
+     "text": "So you expect the same answer every time. Do you get it?"
+    }
+   ]
+  },
+  {
+   "id": "batch",
+   "beat": "BREAK + GUARDRAIL",
+   "start": 139.668,
+   "end": 172.366,
+   "lines": [
+    {
+     "start": 140.468,
+     "end": 145.581,
+     "text": "One team ran one prompt a thousand times at temperature zero, on an open model."
+    },
+    {
+     "start": 146.531,
+     "end": 152.634,
+     "text": "They got eighty different completions. All of them matched for the first hundred and two tokens, and then they split."
+    },
+    {
+     "start": 153.584,
+     "end": 158.064,
+     "text": "The main cause: the server groups your request with the requests of other people."
+    },
+    {
+     "start": 159.014,
+     "end": 167.713,
+     "text": "The group size changes the order of the math, so the rounding changes very slightly. One token flips, and the rest of the text follows it."
+    },
+    {
+     "start": 168.863,
+     "end": 171.166,
+     "text": "So write tests that allow for variation."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 172.366,
+   "end": 194.309,
+   "lines": [
+    {
+     "start": 173.166,
+     "end": 175.237,
+     "text": "So, back to our two questions."
+    },
+    {
+     "start": 176.187,
+     "end": 180.509,
+     "text": "The reply appears word by word, because the model writes one token per turn."
+    },
+    {
+     "start": 181.459,
+     "end": 189.022,
+     "text": "The reply changes, because the app draws each token. Even temperature zero is not fully repeatable on a hosted model."
+    },
+    {
+     "start": 189.972,
+     "end": 193.109,
+     "text": "One token per turn. One draw per token."
+    }
+   ]
+  }
+ ]
+}

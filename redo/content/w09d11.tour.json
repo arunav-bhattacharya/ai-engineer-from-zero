@@ -1,0 +1,135 @@
+{
+ "lesson": "w09d11",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d11.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "In w09d1, the coordinator called a tool over MCP. A tool returns a result in a second or two.",
+     "say": "In the lesson What MCP is, the coordinator called a tool over MCP. A tool returns a result in a second or two."
+    },
+    {
+     "text": "Now the docs team runs the help agent as its own service, with its own release cycle."
+    },
+    {
+     "text": "It plans, searches the docs and can ask a follow-up question. It can take minutes."
+    },
+    {
+     "text": "A2A connects agent to agent across that line. Each agent still reaches its own tools over MCP."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "MCP is vertical: one agent and its tools. A2A is horizontal: agent to agent."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Before the first call, the coordinator fetches the Agent Card from a well-known path."
+    },
+    {
+     "text": "The card says who the agent is: its name, its version and its URL."
+    },
+    {
+     "text": "It lists the skills, with example requests, and the way to log in."
+    },
+    {
+     "text": "Two versions: the card version is the release of the agent, and the protocol version is the spec."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Check the major version on the card before every first call."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The coordinator sends a message with one text part: is there a fee if I pay by debit card?"
+    },
+    {
+     "text": "The help agent replies with a task in the state WORKING.",
+     "say": "The help agent replies with a task. Its state says: working."
+    },
+    {
+     "text": "A task can pause for input or for an approval, and wait for your next message."
+    },
+    {
+     "text": "At the end, the task is completed. It holds an artifact: the answer and its sources."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A task can pause for input or approval, and wait for your next message."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A request arrives at the server of the help agent, with a bearer token."
+    },
+    {
+     "text": "Your code checks the token, because the card only describes the login."
+    },
+    {
+     "text": "The executor calls the help agent with the docs tools only."
+    },
+    {
+     "text": "The account tools stay out of reach, so a caller cannot read the bills of a user."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "The card only describes the login. Check every token in your own code."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The caller waits 0.5 seconds, then gives up.",
+     "say": "The caller waits half a second, then gives up."
+    },
+    {
+     "text": "On the server, the first task goes on. A timeout ends only your wait."
+    },
+    {
+     "text": "The client retries, and a second task starts with the same question."
+    },
+    {
+     "text": "Both tasks finish. For a payment or a filed case, that means two of them."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "A timeout ends only your wait. Retry only when a repeat is safe."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Another team owns the agent, or it runs in another language: A2A fits."
+    },
+    {
+     "text": "The work runs long, or asks follow-up questions: A2A fits."
+    },
+    {
+     "text": "One team, one codebase, one process: a plain function call wins."
+    },
+    {
+     "text": "Work that must survive a restart, inside one codebase: a Temporal workflow wins."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Inside one codebase, a function call or a workflow is simpler."
+   ]
+  }
+ ]
+}

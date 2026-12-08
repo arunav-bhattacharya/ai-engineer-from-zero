@@ -1,0 +1,77 @@
+{
+ "slug": "w01d3-context",
+ "title": "The 4k context trap",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "You paste a thirty-page fee schedule into the prompt, and ask about a fee on page one.",
+    "The model answers at once. It sounds sure. And the answer is wrong.",
+    "So where did page one go?"
+   ]
+  },
+  {
+   "id": "window",
+   "beat": "FAMILIAR + NAME",
+   "lines": [
+    "Start with the context window: all the text that one call can hold. Its size is the context length, counted in tokens.",
+    "Below twenty-four gigabytes of G P U memory, the default context length of Ollama is only four K tokens. About four thousand.",
+    "Your thirty-two gigabyte Mac is below that line, because mac O S gives the G P U only part of the shared memory.",
+    "And thirty pages do not fit in four thousand tokens."
+   ]
+  },
+  {
+   "id": "board",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a meeting room with a small whiteboard. When the board is full, someone wipes the oldest notes to make room.",
+    "Nobody says a word. The meeting goes on, from what is left on the board.",
+    "Map it. The board is the context window. The oldest notes are page one. The silent wipe is the cut that Ollama makes.",
+    "So the model answers from what is left, and it sounds just as sure."
+   ]
+  },
+  {
+   "id": "test",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now a test. Hide one fact at the very top of a long document, and ask for it at the end.",
+    "On the default four K, what does the model say? Pause, and make a guess.",
+    "It cannot find the fact. The top was cut, with no error.",
+    "The context check script shows the cut. It prints the tokens that you sent, next to the tokens that the model read."
+   ]
+  },
+  {
+   "id": "raise",
+   "beat": "SHOW",
+   "lines": [
+    "Raise the limit, best first.",
+    "In the Ollama app, open Settings, and move the context length slider.",
+    "Or set the Ollama context length variable, then quit and open Ollama again.",
+    "Or send num c t x with each request, on the own A P I of Ollama. The Open A I style A P I has no such field.",
+    "Then run the test again. With the bigger window, the fact comes back."
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So why not set it huge? A bigger context uses more memory, because the model keeps working data for every token in the window.",
+    "Thirty-two K suits this course. Ollama suggests at least sixty-four K for agents and coding tools.",
+    "Read the result in the context column of ollama p s.",
+    "And the rule: check the context size before you trust an answer about long text."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, where did page one go? Ollama cut it, in silence, to fit four K tokens.",
+    "Check the context column of ollama p s, and raise the limit before you send long text.",
+    "In your own scripts, print the input tokens next to the context size.",
+    "A later lesson, Prompts and context in one picture, looks at everything that fills the context window."
+   ]
+  }
+ ]
+}

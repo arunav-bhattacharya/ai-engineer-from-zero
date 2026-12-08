@@ -1,0 +1,468 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "videos": [
+  {
+   "slug": "w09d7-review",
+   "title": "One path to production: the recap",
+   "after": 0,
+   "duration": 230.453
+  }
+ ],
+ "cues": {
+  "w09d7-review": [
+   [
+    0.8,
+    5.87,
+    "An interviewer asks one question: how do you make the bill-pay agent ready for production?"
+   ],
+   [
+    7.27,
+    11.73,
+    "You know every piece: MCP, approvals, Temporal, teams and A2A."
+   ],
+   [
+    12.88,
+    16.557,
+    "But can you give the answer as one path, in order, in two minutes?"
+   ],
+   [
+    17.957,
+    19.027,
+    "Try it with me now."
+   ],
+   [
+    21.027,
+    24.7,
+    "Start from something you know: a service that works on your laptop."
+   ],
+   [
+    25.65,
+    32.975,
+    "To ship it, you add four things: a standard interface, a choice of scale, access control and a runtime that survives a crash."
+   ],
+   [
+    34.125,
+    41.437,
+    "Now map them. MCP is the standard interface. One agent or a team is the choice of scale."
+   ],
+   [
+    42.387,
+    47.072,
+    "The approval gate is the access control. And Temporal is the runtime."
+   ],
+   [
+    48.022,
+    52.519,
+    "Hold that picture. It breaks in one place, and the break matters most."
+   ],
+   [
+    54.519,
+    61.166,
+    "Now one pass, with one fake bill: bill ten oh one, for eighty-four dollars and twenty cents."
+   ],
+   [
+    62.116,
+    69.041,
+    "The agent finds the bill through an MCP tool. The user id comes from the token, never from the model."
+   ],
+   [
+    69.991,
+    75.852,
+    "It asks to pay the bill. Then a gate in code stops the call and shows the exact request."
+   ],
+   [
+    76.802,
+    80.659,
+    "The account holder says yes to that exact request, before the deadline."
+   ],
+   [
+    81.609,
+    87.775,
+    "Temporal runs each step as an activity. A log links the proposal, the yes and the payment."
+   ],
+   [
+    89.775,
+    97.8,
+    "Now make a guess. The worker crashes right after the payment call, and Temporal retries it. How many payments?"
+   ],
+   [
+    101.0,
+    106.624,
+    "One. But only because of a rule that you already know: the idempotency key."
+   ],
+   [
+    107.574,
+    112.255,
+    "The retry sends the same key, so the payment service finds the first payment."
+   ],
+   [
+    113.205,
+    118.477,
+    "And here the analogy breaks. A normal service does the same thing for the same input."
+   ],
+   [
+    119.427,
+    125.291,
+    "An agent can choose differently on every run. So every control sits outside the model."
+   ],
+   [
+    127.291,
+    129.246,
+    "The same rules hold for a team."
+   ],
+   [
+    130.196,
+    136.899,
+    "A coordinator routes each question. Only the billing agent can pay, and the gate still waits for a person."
+   ],
+   [
+    137.849,
+    145.489,
+    "A scorecard checks the route, the handoffs, each agent and the end state. The first check that fails names the agent to blame."
+   ],
+   [
+    146.439,
+    152.262,
+    "And the help agent of another team sits behind A2A. Your own code checks its token."
+   ],
+   [
+    154.262,
+    156.033,
+    "Two names tie it all together."
+   ],
+   [
+    156.983,
+    163.101,
+    "Durable execution: a runtime that saves each step, so a crash or a long wait loses no work."
+   ],
+   [
+    164.051,
+    170.094,
+    "And an end-state check: an eval that reads the payments table, never the words of the reply."
+   ],
+   [
+    171.043,
+    175.199,
+    "Interviews rarely ask about the first one. So raise it yourself."
+   ],
+   [
+    177.199,
+    182.462,
+    "Is a team always better? No. Keep three numbers in mind."
+   ],
+   [
+    183.412,
+    186.391,
+    "A team uses about fifteen times the tokens of a chat."
+   ],
+   [
+    187.341,
+    193.925,
+    "With no checker, errors grew up to seventeen point two times. A checker cut that to four point four."
+   ],
+   [
+    194.875,
+    199.091,
+    "And on step-by-step work, every multi-agent variant did worse than one agent."
+   ],
+   [
+    200.241,
+    204.861,
+    "So start with one agent. Add a team only for parallel work, with a checker."
+   ],
+   [
+    206.861,
+    212.822,
+    "So, the moral of the story. MCP serves the tools, and one agent runs the flow."
+   ],
+   [
+    213.772,
+    220.416,
+    "A gate in code waits for the yes. Temporal keeps the run alive, and the log proves what happened."
+   ],
+   [
+    221.366,
+    224.691,
+    "A team adds new parts, but no new trust in the model."
+   ],
+   [
+    225.641,
+    229.253,
+    "Next, in the lesson Tracing, you see every step of an agent run."
+   ]
+  ]
+ },
+ "sent": {
+  "w09d7-review": {
+   "algieba": [
+    [
+     0.8,
+     4.92
+    ],
+    [
+     7.27,
+     4.31
+    ],
+    [
+     12.88,
+     3.527
+    ],
+    [
+     17.957,
+     0.919
+    ],
+    [
+     21.027,
+     3.524
+    ],
+    [
+     25.65,
+     7.175
+    ],
+    [
+     34.125,
+     1.319
+    ],
+    [
+     36.344,
+     1.979
+    ],
+    [
+     39.023,
+     2.264
+    ],
+    [
+     42.387,
+     2.064
+    ],
+    [
+     45.151,
+     1.771
+    ],
+    [
+     48.022,
+     0.799
+    ],
+    [
+     49.721,
+     2.648
+    ],
+    [
+     54.519,
+     6.497
+    ],
+    [
+     62.116,
+     2.635
+    ],
+    [
+     65.451,
+     3.441
+    ],
+    [
+     69.991,
+     1.319
+    ],
+    [
+     72.211,
+     3.492
+    ],
+    [
+     76.802,
+     3.706
+    ],
+    [
+     81.609,
+     2.461
+    ],
+    [
+     84.77,
+     2.856
+    ],
+    [
+     89.775,
+     1.23
+    ],
+    [
+     91.906,
+     4.086
+    ],
+    [
+     96.692,
+     0.958
+    ],
+    [
+     101.0,
+     0.507
+    ],
+    [
+     102.608,
+     3.866
+    ],
+    [
+     107.574,
+     4.531
+    ],
+    [
+     113.205,
+     1.54
+    ],
+    [
+     115.445,
+     2.882
+    ],
+    [
+     119.427,
+     2.608
+    ],
+    [
+     122.935,
+     2.206
+    ],
+    [
+     127.291,
+     1.805
+    ],
+    [
+     130.196,
+     1.906
+    ],
+    [
+     132.802,
+     3.947
+    ],
+    [
+     137.849,
+     4.121
+    ],
+    [
+     142.67,
+     2.668
+    ],
+    [
+     146.439,
+     3.096
+    ],
+    [
+     150.234,
+     1.878
+    ],
+    [
+     154.262,
+     1.621
+    ],
+    [
+     156.983,
+     5.968
+    ],
+    [
+     164.051,
+     5.892
+    ],
+    [
+     171.043,
+     2.197
+    ],
+    [
+     174.14,
+     0.909
+    ],
+    [
+     177.199,
+     1.214
+    ],
+    [
+     179.514,
+     0.425
+    ],
+    [
+     180.838,
+     1.474
+    ],
+    [
+     183.412,
+     2.828
+    ],
+    [
+     187.341,
+     3.292
+    ],
+    [
+     191.333,
+     2.442
+    ],
+    [
+     194.875,
+     4.066
+    ],
+    [
+     200.241,
+     1.126
+    ],
+    [
+     202.067,
+     2.644
+    ],
+    [
+     206.861,
+     1.916
+    ],
+    [
+     209.477,
+     3.195
+    ],
+    [
+     213.772,
+     2.129
+    ],
+    [
+     216.601,
+     3.665
+    ],
+    [
+     221.366,
+     3.175
+    ],
+    [
+     225.641,
+     3.462
+    ]
+   ]
+  }
+ },
+ "vlen": {
+  "w09d7-review": "3:50"
+ },
+ "listen": {
+  "voices": {
+   "algieba": {
+    "src": "audio/algieba/w09d7.mp3",
+    "duration": 584.44,
+    "chapters": [
+     {
+      "title": "One agent, from demo to production",
+      "t": 0.0
+     },
+     {
+      "title": "From one agent to a team",
+      "t": 162.75
+     },
+     {
+      "title": "How it builds on evals and the agent loop",
+      "t": 260.74
+     },
+     {
+      "title": "Numbers worth remembering",
+      "t": 336.23
+     },
+     {
+      "title": "Where the evidence disagrees",
+      "t": 435.91
+     }
+    ]
+   }
+  }
+ }
+}

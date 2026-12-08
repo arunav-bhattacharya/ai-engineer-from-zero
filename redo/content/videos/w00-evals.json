@@ -1,0 +1,87 @@
+{
+ "slug": "w00-evals",
+ "title": "Evals: how you know it works",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "You change a prompt to fix one bad answer.",
+    "You try two questions, and the answers look better.",
+    "Do you ship? Pause, and make a guess. ..."
+   ]
+  },
+  {
+   "id": "gut",
+   "beat": "PAIN + WISH",
+   "lines": [
+    "Most teams start like this. Change a prompt, try two questions, ship.",
+    "Then a case that worked before breaks, and nobody notices for weeks.",
+    "This failure has a name: a regression. A change fixes one thing, and quietly breaks another.",
+    "The wish: catch it before your users do."
+   ]
+  },
+  {
+   "id": "unit",
+   "beat": "FAMILIAR + NAME",
+   "lines": [
+    "Start with what you know: a unit test. One input, and one exact string to expect.",
+    "AI outputs vary, so one exact string does not work.",
+    "So you run a set of realistic inputs, and grading logic scores each result.",
+    "This test has a name: an eval. A test for answers that vary."
+   ]
+  },
+  {
+   "id": "trials",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "A task is one test case: an input, and what success means. A trial is one attempt at a task.",
+    "Say a task passes seventy-five percent of the time. You run three trials.",
+    "How often does it pass all three? Pause, and make a guess. ...",
+    "At least once: about ninety-eight percent. All three times: only about forty-two percent.",
+    "If users need it to work every time, the second number counts."
+   ]
+  },
+  {
+   "id": "read",
+   "beat": "SHOW + NAME",
+   "lines": [
+    "Before you write any scoring code, read outputs. This step has a name: error analysis.",
+    "Read at least thirty real traces, and note every failure in plain words.",
+    "Group the notes into failure types, such as, wrong doc found, or, ignored the rule.",
+    "Fix the biggest group first. Then turn each failure type into a check, so it cannot come back unseen."
+   ]
+  },
+  {
+   "id": "grade",
+   "beat": "NAME",
+   "lines": [
+    "Each check needs a grader.",
+    "Code checks are plain code, such as: is it valid jason? Use them wherever a simple rule works.",
+    "An L L M judge is a second model that grades against criteria that you write. Check the judge against answers that people labeled.",
+    "Human review is slow, and you learn the most from it.",
+    "Grade pass or fail. Scores from one to five are harder to agree on."
+   ]
+  },
+  {
+   "id": "layers",
+   "beat": "ANALOGY + GUARDRAIL",
+   "lines": [
+    "No single check catches everything. Picture slices of Swiss cheese.",
+    "Each slice has holes. Stacked slices cover the gaps of each other.",
+    "Map it. The slices are code checks, L L M judges, human review, and production monitoring.",
+    "And do not chase a hundred percent pass rate."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the prompt change. Before you ship, run the eval set, and check that nothing else broke.",
+    "Run evals on every change: a prompt, a model, or a retrieval change, the way C I runs unit tests on every commit.",
+    "Read first. Then measure every change."
+   ]
+  }
+ ]
+}

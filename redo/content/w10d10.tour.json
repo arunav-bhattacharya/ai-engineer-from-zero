@@ -1,0 +1,167 @@
+{
+ "lesson": "w10d10",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w10d10.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks when AutoPay runs. The page sends the question to the app, and the answer streams back."
+    },
+    {
+     "text": "While words still arrive, the page shows no thumbs. A half-read answer gets no fair vote."
+    },
+    {
+     "text": "When the stream ends, the thumbs appear. One tap saves the vote with the trace id of the answer, and reason chips stay optional.",
+     "say": "When the stream ends, the thumbs appear. One tap saves the vote with the trace I D of the answer, and reason chips stay optional."
+    },
+    {
+     "text": "After a task, such as a scheduled payment, the bot asks one question: did this get it done?"
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Ask after the answer, with one tap."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The fake week holds 1783 answers in the trace log.",
+     "say": "The fake week holds one thousand, seven hundred and eighty-three answers in the trace log."
+    },
+    {
+     "text": "Only 138 of them got a thumb.",
+     "say": "Only one hundred and thirty-eight of them got a thumb."
+    },
+    {
+     "text": "That share is the coverage: about 8%. The dashboard shows it next to the thumbs-up rate.",
+     "say": "That share is the coverage: about eight percent. The dashboard shows it next to the thumbs-up rate."
+    },
+    {
+     "text": "So more than nine answers in ten carry no rating at all. The rate speaks for a small group."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Show coverage next to every rate."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A copy says that the answer was worth keeping. Usually, a copy is a good sign."
+    },
+    {
+     "text": "A regenerate says that the first answer missed. Or the user just wanted another version."
+    },
+    {
+     "text": "A stop says that the answer went the wrong way, or ran too long."
+    },
+    {
+     "text": "Each click goes to events.jsonl with the trace id of its answer. Never trust one click alone.",
+     "say": "Each click goes to the events file with the trace I D of its answer. Never trust one click alone."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Trap",
+    "Never trust one signal alone."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "In turn 2, the bot answers a question about AutoPay.",
+     "say": "In turn two, the bot answers a question about AutoPay."
+    },
+    {
+     "text": "In turn 3, the customer asks the same thing in new words. That rephrase is a bad sign.",
+     "say": "In turn three, the customer asks the same thing in new words. That rephrase is a bad sign."
+    },
+    {
+     "text": "The rephrase judges the answer in turn 2, so the signal goes to the trace of turn 2.",
+     "say": "The rephrase judges the answer in turn two, so the signal goes to the trace of turn two."
+    },
+    {
+     "text": "The two questions share many words. Their overlap score is 0.56, over the 0.4 line, so the check counts a rephrase.",
+     "say": "The two questions share many words. Their overlap score is zero point five six, over the line at zero point four, so the check counts a rephrase."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Charge the next message to the turn before."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Across all turns in the fake week, 20% of the answers were bad.",
+     "say": "Across all turns in the fake week, twenty percent of the answers were bad."
+    },
+    {
+     "text": "Across rated turns, 45% were bad, more than twice as many.",
+     "say": "Across rated turns, forty-five percent were bad, more than twice as many."
+    },
+    {
+     "text": "Upset users click more, so the people who rate differ from the people who do not. That difference is selection bias."
+    },
+    {
+     "text": "People also vote for a long, confident answer, even a wrong one."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Trap",
+    "The rate describes the raters, not the bot."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "On the sixth day, the thumbs-up rate jumps to 100%.",
+     "say": "On the sixth day, the thumbs-up rate jumps to one hundred percent."
+    },
+    {
+     "text": "But copies and rephrases stay flat. Better answers bring more copies and fewer rephrases."
+    },
+    {
+     "text": "A new UI went out that morning. It shows the thumbs only after a copy, so only pleased users can rate.",
+     "say": "A new U I went out that morning. It shows the thumbs only after a copy, so only pleased users can rate."
+    },
+    {
+     "text": "So compare rates within one UI version, and tag every span with the app version.",
+     "say": "So compare rates within one U I version, and tag every span with the app version."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Trap",
+    "Compare rates within one UI version."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The worst traces go to a review queue, plus a few random unrated ones, because raters are not typical."
+    },
+    {
+     "text": "Error analysis names what went wrong. Each confirmed failure becomes a test case with the expected fact."
+    },
+    {
+     "text": "Optionally, a rejected answer and a better one form a pair for fine-tuning. Keep a pair only when the better answer is also correct."
+    },
+    {
+     "text": "Feedback chooses which traces to read. The eval set decides whether a change helped."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Feedback picks the traces. The eval set judges."
+   ]
+  }
+ ]
+}

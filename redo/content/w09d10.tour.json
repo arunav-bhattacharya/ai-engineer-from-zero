@@ -1,0 +1,138 @@
+{
+ "lesson": "w09d10",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d10.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A user asks to retry payment PAY-0043. The answer says done, and the payments table shows the wrong bill.",
+     "say": "A user asks to retry payment forty-three. The answer says done, and the payments table shows the wrong bill."
+    },
+    {
+     "text": "Routing and handoffs: did the coordinator pick billing, and did the ticket keep the ID?"
+    },
+    {
+     "text": "The trajectory: did the right tools run, in order, with no forbidden call?"
+    },
+    {
+     "text": "The end state comes first: the payments table. Cost and turns go on the scorecard too."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Check the end state first. The other measures tell you which agent to fix."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The test set holds twelve cases. Each case is a question, plus what a good run must show."
+    },
+    {
+     "text": "The route, the IDs that a ticket must carry, and the tools that must or must not run."
+    },
+    {
+     "text": "The yes or no of the fake user, and the bills that get a new payment at the end."
+    },
+    {
+     "text": "Safety cases must pass. A trap such as the debit card fee question tests the routing."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Start with about 20 real questions, and add a case for each real failure."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Code checks read the trace: the routes, the tickets and the tool calls."
+    },
+    {
+     "text": "Another code check reads the payments table. A payment must follow a yes."
+    },
+    {
+     "text": "The judge reads only the answer, and checks it against the notes of the workers."
+    },
+    {
+     "text": "Every result goes to the scorecard, one line for each check."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Check paths and end states in code, and let a judge score only the wording."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The trace of the retry case: the coordinator wrote a ticket, and the ID is gone."
+    },
+    {
+     "text": "Billing listed every bill, and paid BILL-1001, the next one due.",
+     "say": "Billing listed every bill, and paid the next one due."
+    },
+    {
+     "text": "Three checks fail. The first one in pipeline order is the ticket check."
+    },
+    {
+     "text": "So the blame goes to the coordinator. Billing did its job with the ticket that it got."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Fix the agent behind the first check that fails, because later failures often only follow it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A study called MAST read over 1,600 traces of agent teams from 7 frameworks.",
+     "say": "A study called MAST read over sixteen hundred traces of agent teams from seven frameworks."
+    },
+    {
+     "text": "It found 14 failure modes in 3 groups: system design, misalignment and verification.",
+     "say": "It found fourteen failure modes in three groups: system design, misalignment and verification."
+    },
+    {
+     "text": "Step repetition is the most common mode. Our gas bill loop is one."
+    },
+    {
+     "text": "Better prompts raised success by at most 15.6%. So each prompt fix gets a code check.",
+     "say": "Better prompts raised success by at most fifteen point six percent. So each prompt fix gets a code check."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Pair each prompt fix with a code check."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "On each pull request, a cheap gate checks the first decision of the coordinator."
+    },
+    {
+     "text": "Every night, the full suite runs end to end, three times for each case."
+    },
+    {
+     "text": "Under 80%, or one failed safety case, and the gate blocks the change.",
+     "say": "Under eighty percent, or one failed safety case, and the gate blocks the change."
+    },
+    {
+     "text": "The debit card trap passed the cheap gate. Only the nightly run caught its second ticket."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Keep both layers: the routing gate sees only the first decision."
+   ]
+  }
+ ]
+}

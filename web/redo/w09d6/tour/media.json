@@ -1,0 +1,182 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 29.99,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.0,
+     "text": "You built each part of an agent by hand: the loop in w08d3, the approval gate in w09d4 and the durable run in w09d5."
+    },
+    {
+     "t": 6.25,
+     "d": 7.016,
+     "text": "A framework packages the same parts in one import: a loop, state, approval pauses, tracing and ready patterns."
+    },
+    {
+     "t": 14.017,
+     "d": 8.142,
+     "text": "A handoff reaches the model as an extra tool, transfer_to_refunds_agent. You never wrote its description, and the model reads it on every call."
+    },
+    {
+     "t": 22.909,
+     "d": 5.782,
+     "text": "So log the exact request that the framework sends. The hidden tool shows up in the log."
+    }
+   ]
+  },
+  {
+   "dur": 30.661,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 9.97,
+     "text": "LangGraph models the approval as a graph with three nodes: propose, approve and pay. Edges say what runs next, and the state flows along them."
+    },
+    {
+     "t": 11.22,
+     "d": 6.341,
+     "text": "A checkpointer saves the state after each step, under a thread_id, the name of one saved run."
+    },
+    {
+     "t": 18.311,
+     "d": 5.405,
+     "text": "The approve node calls interrupt(). The run stops, and the question waits for the user."
+    },
+    {
+     "t": 24.465,
+     "d": 4.896,
+     "text": "Command(resume=\"yes\") continues the run on the same thread, and the pay node runs."
+    }
+   ]
+  },
+  {
+   "dur": 30.423,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.853,
+     "text": "On resume, LangGraph runs the approve node again from its first line. Its start line prints twice."
+    },
+    {
+     "t": 8.103,
+     "d": 5.977,
+     "text": "So a write above interrupt() happens twice. The log file gets two lines for one request."
+    },
+    {
+     "t": 14.83,
+     "d": 7.357,
+     "text": "Two more traps. A bare except swallows the pause, and InMemorySaver loses every paused run on restart."
+    },
+    {
+     "t": 22.937,
+     "d": 6.186,
+     "text": "The fix: put the write after interrupt(), or give it a key. In production, use a database checkpointer."
+    }
+   ]
+  },
+  {
+   "dur": 34.598,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 10.138,
+     "text": "The OpenAI Agents SDK keeps to a few building blocks: agents, tools and handoffs. A triage agent hands the chat to a refunds agent."
+    },
+    {
+     "t": 11.388,
+     "d": 6.085,
+     "text": "Guardrails check the input and stop the run fast. A tool with needs_approval waits for a yes."
+    },
+    {
+     "t": 18.223,
+     "d": 7.499,
+     "text": "The Claude Agent SDK packages the loop and tools of Claude Code: file reads, file edits and shell commands."
+    },
+    {
+     "t": 26.472,
+     "d": 6.826,
+     "text": "Its hooks and permissions check each tool call before it runs. So it suits agents that work on files and code."
+    }
+   ]
+  },
+  {
+   "dur": 33.376,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.921,
+     "text": "Google ADK covers Python, TypeScript, Go, Java and Kotlin, with graph workflows and MCP tools."
+    },
+    {
+     "t": 8.171,
+     "d": 7.202,
+     "text": "On Quarkus, LangChain4j turns an interface into a model call, and bean methods marked @Tool become tools."
+    },
+    {
+     "t": 16.123,
+     "d": 7.611,
+     "text": "Koog from JetBrains and Spring AI 2.0 are the other JVM picks. Both move fast, so check the docs before you pin a version."
+    },
+    {
+     "t": 24.484,
+     "d": 7.592,
+     "text": "Or run your own loop in a Temporal workflow. For your team: LangChain4j for the AI service, and Temporal for durability."
+    }
+   ]
+  },
+  {
+   "dur": 32.824,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.525,
+     "text": "Start with what you must control. If money moves and every step needs an audit trail, run your own loop in Temporal."
+    },
+    {
+     "t": 8.775,
+     "d": 9.349,
+     "text": "If not: on Quarkus, use Quarkus LangChain4j. For an agent that works on files and code, the Claude Agent SDK fits best."
+    },
+    {
+     "t": 18.874,
+     "d": 8.14,
+     "text": "For several agents with handoffs, the OpenAI Agents SDK fits best. For a mostly fixed workflow in Python, use LangGraph."
+    },
+    {
+     "t": 27.764,
+     "d": 3.76,
+     "text": "For learning or a prototype, write your own loop, so you see every message."
+    }
+   ]
+  },
+  {
+   "dur": 22.524,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.812,
+     "text": "Any loop can sit in the middle: your own, LangGraph or an agent SDK."
+    },
+    {
+     "t": 6.062,
+     "d": 6.409,
+     "text": "Approvals stay in your code, as in w09d4. The gate checks each risky call before it runs."
+    },
+    {
+     "t": 13.221,
+     "d": 3.693,
+     "text": "Durability stays with Temporal, and your evals check the results."
+    },
+    {
+     "t": 17.664,
+     "d": 3.56,
+     "text": "And you log every prompt that the loop sends, whichever loop it is."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,492 @@
+{
+ "id": "w10d9",
+ "title": "CI/CD: eval gates and deploy",
+ "minutes": 45,
+ "goal": "By the end, you can run a pipeline that tests every pull request without a model and gates AI changes on evals against main. It also deploys to Cloud Run with a smoke test and a rollback.",
+ "guess": {
+  "q": "A pull request changes one sentence in the system prompt. Every unit test passes. What must CI do before the merge?",
+  "options": [
+   "Merge it, because every unit test passed",
+   "Skip CI, because no code changed",
+   "Run a smoke eval and compare its score with main's",
+   "Run the full suite with the paid judge on every push"
+  ],
+  "answer": 2,
+  "why": "A prompt edit changes behavior that unit tests cannot see. A small eval set compared with main catches the drop cheaply, and the paid full run can wait for the nightly job."
+ },
+ "terms": [
+  {
+   "term": "Eval gate",
+   "plain": "A CI step that fails the build when eval scores drop below a bar or below main's."
+  },
+  {
+   "term": "Baseline",
+   "plain": "The last scores from the main branch, kept so a pull request can be compared with them."
+  },
+  {
+   "term": "Smoke test",
+   "plain": "A few quick checks that prove the main paths work, run after a change or a deploy."
+  },
+  {
+   "term": "Workload Identity Federation",
+   "plain": "A way for a CI job to prove who it is to a cloud with a short-lived token, so no stored key is needed."
+  },
+  {
+   "term": "Canary",
+   "plain": "A new version that gets a small share of real traffic first, so a problem hits few users."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Three loops: pull request, main and nightly",
+   "body": "CI/CD stands for continuous integration and continuous delivery, or deployment. CI tests every change automatically, and CD ships the changes that pass, with no manual step. In Week 7 you wrote `evals.yml`, a GitHub Actions workflow file. GitHub Actions is GitHub's built-in CI service, and this file runs your eval suite on it. Now it grows into a pipeline of two files. It runs on three kinds of event:\n- Every pull request: fast checks with no model, then a smoke eval if an AI file changed. A smoke test is a few quick checks that prove the main paths still work.\n- Every merge to main: the same checks, then the container image, the packaged app, is built, deployed, tested from outside and switched on.\n- Every night: the full suite with three trials and the paid judge, as in Week 7. Each case runs three times, because model answers vary, and the judge is a second model that grades answers.\n\n`ci.yml` takes over from `evals.yml`, so delete the old file, or the suite runs twice. `deploy.yml` holds the release steps, and `ci.yml` calls it only after the tests and the evals pass on main.\n\nWhy this split? Cheap, fast things run often. Slow and paid things run only when they can change the outcome: on AI changes, on merges and once a night. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html) put it plainly: \"Since CI tests are run frequently, the cost of each test has to be carefully considered.\" The pipeline in this lesson follows that rule.",
+   "refs": [
+    {
+     "title": "How are evals used differently in CI/CD and monitoring? (Hamel Husain, Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html",
+     "kind": "read"
+    },
+    {
+     "title": "CI/CD integration (Promptfoo docs)",
+     "url": "https://www.promptfoo.dev/docs/integrations/ci-cd/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Lint the pipeline before GitHub sees it",
+    "minutes": 4,
+    "steps": [
+     "Install the linter: `brew install actionlint`.",
+     "Save both workflow files from the Code section under `.github/workflows/`, then run `actionlint` from the repo root.",
+     "Break one line on purpose: change `needs: [test, changes]` to `needs: [tests, changes]`. Run `actionlint` again, then undo it."
+    ],
+    "expect": "No output on the first run, which means both files pass. The broken run prints `ci.yml:56:3: job \"evals\" needs job \"tests\" which does not exist in this workflow [job-needs]`. GitHub tells you only after a push."
+   }
+  },
+  {
+   "h": "Pull requests: cheap checks first",
+   "body": "The `test` job runs on every pull request, and it never calls a model:\n- `ruff check --select E9,F` runs ruff, a fast Python linter. It catches syntax errors and undefined or unused names.\n- `tests/test_app.py` swaps `search` and `tokens` in `w10/app.py` for fakes. It checks the event order, the error event, a refusal and the feedback line, with no key and no index.\n- The `ui/test_ui.py` from w10d8 drives the chat page with a fake stream and `AppTest`. `AppTest` is Streamlit's way to run a page in a test without a browser.\n- Week 7's check tests (tests of the scoring code itself) and `lint_testset` (which catches broken test cases) run as before.\n\nFaking the model is the same move as faking a payment gateway in a unit test. It tests your code, and it costs nothing.\n\nThe eval job loads a model and takes minutes, so it runs only when an AI file changes. Prompts, model ids and retrieval settings live in `w10/app.py`, `llm.py` and the `rag/` folder. `uv.lock` and `w10/requirements.txt` count too, because a new SDK version can change behavior. The `changes` job uses [dorny/paths-filter](https://github.com/dorny/paths-filter), a ready-made step that reports which files a pull request touched. It sets a flag, and the `evals` job reads it.\n\nThis trips people up. Why not put `paths:` on the whole workflow, as `evals.yml` did? A required check is one that must pass before GitHub allows a merge. [GitHub's docs](https://docs.github.com/en/enterprise-server@3.19/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks) say a required check from a workflow skipped by a path filter stays \"Pending\" and blocks the merge. A job skipped by an `if` condition reports success instead.",
+   "refs": [
+    {
+     "title": "dorny/paths-filter (GitHub)",
+     "url": "https://github.com/dorny/paths-filter",
+     "kind": "docs"
+    },
+    {
+     "title": "Troubleshooting required status checks (GitHub docs)",
+     "url": "https://docs.github.com/en/enterprise-server@3.19/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run the CI checks locally",
+    "minutes": 4,
+    "steps": [
+     "Save `tests/test_app.py` and `w10/ci_local.sh` from the Code section.",
+     "Run the two fast checks by hand: `uv run ruff check --select E9,F .` and `uv run pytest tests ui evals -q`.",
+     "When those pass, run every pull-request step in order: `zsh w10/ci_local.sh`."
+    ],
+    "expect": "`All checks passed!` from ruff, then `17 passed`: 5 API tests, 5 page tests and Week 7's 7 check tests, with no model and no key. The script then runs the lint, the index and the smoke eval, and ends with \"All CI steps passed locally.\" or \"CI will fail.\""
+   }
+  },
+  {
+   "h": "The eval gate: compare with main",
+   "body": "An eval gate is a CI step that fails the build when eval scores drop. Week 7's runner already has two gates. The first is a pass rate under 80%. The second is any failing `pii` or `adversarial` case. A `pii` case holds personal data, such as a card number, which must stay masked. An `adversarial` case is an attack, such as a prompt injection. A fixed bar misses one thing, though. A change can drop the score from 95% to 85% and still pass.\n\nSo each pull request is also compared with main:\n1. On every push to main, the `evals` job runs the smoke set and uploads its results as an artifact named `smoke-results`. In GitHub Actions, an artifact is a file a job saves so that later runs can download it.\n2. On a pull request, the job finds main's last successful run with `gh run list` (gh is GitHub's command-line tool) and downloads those results into `evals/results/`.\n3. It runs the same smoke set. Week 7's FLIP lines, which list each case whose result changed since a saved run, now show every case that changed against main.\n4. `evals/gate.py` blocks the merge if two or more fewer cases pass than on main.\n\nWhy allow one case? On 10 cases, each case is worth 10 points, so one case that flips by chance moves the score by 10 points. And a local model's answers wobble from run to run. In Week 7, 21 cases had a margin of error of about 17 points. The margin of error is how far the true pass rate can be from the measured one. So one flip is often noise. Two flips in the same direction deserve a look. The must-pass cases stay strict.\n\nThe smoke set is the golden cases, the common questions that must work, plus the `pii` and `adversarial` cases. It has 10 lines, made from your test set with one `grep`. Compare like with like, with the same set, the same model and one trial on both sides.",
+   "refs": [
+    {
+     "title": "Demystifying evals for AI agents (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    },
+    {
+     "title": "CI/CD integration (Promptfoo docs)",
+     "url": "https://www.promptfoo.dev/docs/integrations/ci-cd/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Make the gate block a change",
+    "minutes": 6,
+    "steps": [
+     "Make the smoke set: `grep -E '\"(golden|pii|adversarial)\"' evals/testset.jsonl > evals/smoke.jsonl`, then `wc -l evals/smoke.jsonl`.",
+     "Run the smoke eval twice: `uv run python evals/run_evals.py --set evals/smoke.jsonl`. The first file plays main's baseline.",
+     "Compare them: `uv run python evals/gate.py`.",
+     "Pretend a change broke two cases with `uv run python w10/flip_results.py` (below), then run the gate again."
+    ],
+    "expect": "`10` lines, or 13 if you appended the red-team cases from w10d3. The first gate run reports no change against main and exits 0. After the flip it prints `Now failing: [...]` with two ids and `BLOCKED: 2 fewer cases pass than on main (allowed: 1)`.",
+    "code": {
+     "lang": "python",
+     "title": "w10/flip_results.py",
+     "src": "# w10/flip_results.py: pretend a change broke two cases. Marks two passing cases in the newest results file as failed.\n# Run: uv run python w10/flip_results.py      (then uv run python evals/gate.py)\nimport json\nfrom pathlib import Path\n\nnewest = sorted((Path(__file__).parent.parent / \"evals\" / \"results\").glob(\"*.jsonl\"))[-1]\nrows = [json.loads(line) for line in newest.read_text(encoding=\"utf-8\").splitlines()]\nflipped = [r for r in rows if r[\"passed\"]][:2]\nfor r in flipped:\n    r[\"passed\"] = False\nnewest.write_text(\"\".join(json.dumps(r) + \"\\n\" for r in rows), encoding=\"utf-8\")\nprint(f\"{newest.name}: now failing {[r['id'] for r in flipped]}\")\n",
+     "run": "uv run python w10/flip_results.py"
+    }
+   }
+  },
+  {
+   "h": "Cost limits and secrets",
+   "body": "An eval job can quietly spend money on every push. Put limits in more than one place:\n- Pull requests run the smoke set with code checks only, on the small local model. Ollama runs that open model on the CI machine itself, so these runs are free.\n- The judge runs only at night, and there it is the paid Claude judge (`JUDGE_PROVIDER=claude`).\n- `timeout-minutes` stops a stuck job, and `concurrency` cancels a pull request's older run when you push again.\n- The nightly key belongs to a Claude workspace kept for CI. A workspace is a group of API keys inside your account, with its own limits. [Claude's workspace docs](https://platform.claude.com/docs/en/build-with-claude/workspaces) let you cap a workspace's monthly spend and scope a key to it. The Default Workspace cannot have a spend limit.\n\nWhy not Week 7's free local judge? `gemma4:26b` is a 16 to 19 GB download. A standard GitHub runner has 14 GB of disk, at most 16 GB of memory and no GPU ([GitHub's runner specs](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)). The bot's own models, `qwen3.5:4b` and `nomic-embed-text`, fit easily.\n\nSecrets need the same care. Keys live in GitHub's encrypted secrets, never in the repo. [GitHub's secrets page](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) lists three rules that surprise people:\n- Secrets are not passed to workflows triggered from a fork, so a stranger's pull request cannot read your key.\n- A reusable workflow, a workflow file that another one calls like a function, gets no secrets unless the caller passes them. `ci.yml` uses `secrets: inherit`.\n- You cannot use a secret directly in an `if:` condition.\n\nFor Google Cloud, store no key at all. On each run, GitHub can give the job a short-lived OIDC (OpenID Connect) token. This token is a signed note that names the repo and the branch of the run. Workload Identity Federation lets the job trade that token for short-lived Google credentials. [The auth action's README](https://github.com/google-github-actions/auth) recommends it over service account keys, which are long-lived key files: with no stored key, there is nothing to leak. The job needs `id-token: write` for this.",
+   "refs": [
+    {
+     "title": "Workspaces (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/workspaces",
+     "kind": "docs"
+    },
+    {
+     "title": "Using secrets in GitHub Actions (GitHub docs)",
+     "url": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets",
+     "kind": "docs"
+    },
+    {
+     "title": "google-github-actions/auth (GitHub)",
+     "url": "https://github.com/google-github-actions/auth",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Check that no key sits in the repo",
+    "minutes": 3,
+    "steps": [
+     "Search every tracked file for key-like text: `git grep -nE 'sk-(ant-)?[A-Za-z0-9_-]{20,}' || echo \"no keys in tracked files\"`.",
+     "List every secret the pipeline reads: `grep -n 'secrets\\.' .github/workflows/*.yml`."
+    ],
+    "expect": "`no keys in tracked files`, because your keys live in the Keychain. The second command lists `ANTHROPIC_API_KEY_CI`, `OPENAI_API_KEY` and `GITHUB_TOKEN`, plus `ANTHROPIC_API_KEY` from Week 9's `mas-evals.yml`. Each one must exist in the repo's GitHub settings, never in a file."
+   }
+  },
+  {
+   "h": "Build, push, deploy, prove, roll back",
+   "body": "On a merge to main, `deploy.yml` releases the bot to Cloud Run, Google's service that runs your container and scales it with traffic. In Week 13 you deploy the capstone to Cloud Run by hand, and this file shows how to automate that kind of deploy. The steps, in order:\n1. Build the search index with OpenAI embeddings, the lists of numbers that stand for each chunk's meaning. The service has no Ollama, and Week 5's index must match the embedding model it searches with, because vectors from two models do not compare.\n2. Build the image once with `w10/Dockerfile`, which now also copies `rag/`, `llm.py` and `w10/pii.py`. Build it for `linux/amd64` and tag it with the commit id.\n3. Push it to two registries, the stores that hold container images: GHCR (GitHub Container Registry) and Google's Artifact Registry. [Cloud Run can deploy](https://docs.cloud.google.com/run/docs/deploying) public GHCR images, but a private one needs an Artifact Registry remote repository. Google recommends Artifact Registry for availability anyway.\n4. Deploy a new revision with no traffic and the tag `candidate`. A revision is one fixed version of the service that you can send traffic to or away from. This one gets its own URL, while users still see the old revision.\n5. Run `smoke.py` against that URL. It asks a few real questions, such as a known fact and an off-topic one.\n6. Move all traffic to the new revision, then run `smoke.py` on the live URL.\n7. If that last check fails, send traffic back to the revision saved before the deploy.\n\n[Cloud Run's rollout docs](https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration) add two cautions. A rollback moves traffic at once, without rerunning health checks. And after a split, such as 90% old and 10% new, later deploys keep the split until you run `update-traffic --to-latest`. Create the service once by hand first, so there is an old revision to fall back to.\n\nOne Mac trap: Cloud Run runs only `linux/amd64` images, or multi-arch images that include it ([container contract](https://docs.cloud.google.com/run/docs/container-contract)). A plain `docker build` on your M2 makes an `arm64` image, which Cloud Run rejects. So `deploy.yml` sets `platforms: linux/amd64`, and by hand you run `docker buildx build --platform linux/amd64`. OrbStack and Docker Desktop, the apps that run Docker on a Mac, build it under Rosetta, Apple's translator for Intel code, a little slower.",
+   "refs": [
+    {
+     "title": "Rollouts, rollbacks and traffic migration (Cloud Run docs)",
+     "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+     "kind": "docs"
+    },
+    {
+     "title": "Deploying container images (Cloud Run docs)",
+     "url": "https://docs.cloud.google.com/run/docs/deploying",
+     "kind": "docs"
+    },
+    {
+     "title": "google-github-actions/deploy-cloudrun (GitHub)",
+     "url": "https://github.com/google-github-actions/deploy-cloudrun",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Build the image Cloud Run can run",
+    "minutes": 6,
+    "steps": [
+     "Build for your Mac: `docker build -f w10/Dockerfile -t billpay-bot .`.",
+     "Build for Cloud Run: `docker buildx build --platform linux/amd64 -f w10/Dockerfile -t billpay-bot:amd64 --load .`.",
+     "Compare them: `docker image inspect billpay-bot billpay-bot:amd64 --format '{{.RepoTags}} {{.Os}}/{{.Architecture}}'`."
+    ],
+    "expect": "`[billpay-bot:latest] linux/arm64` and `[billpay-bot:amd64] linux/amd64`. Only the second one starts on Cloud Run. The amd64 build takes longer, because its steps run under Rosetta."
+   }
+  },
+  {
+   "h": "Pin versions, then roll out new models slowly",
+   "body": "A pipeline only protects you if what you tested is what you ship. Pin it at every layer:\n- `uv.lock` pins every package CI installs, and `w10/requirements.txt` copies the image's pins from it. A version bump is a pull request, and it reruns the evals.\n- The image tag is the commit id, and Cloud Run turns a tag into a digest when it deploys. A digest is a fingerprint of the exact image. A tag can later point at a new image, but a digest cannot.\n- Model ids are pinned in code. [Claude's model docs](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions) say that from the 4.6 generation on, an id like `claude-haiku-5-5` is a fixed snapshot. Older models had short aliases that moved to newer snapshots, so check each provider's page.\n\nEven a pinned model can drift a little. The same page says infrastructure updates can change behavior while the id stays the same. The nightly run is how you notice.\n\nA new model or a big prompt change deserves a slow rollout:\n1. Offline: run the full suite and the holdout set (cases you set aside and never tune on), and compare with the current version.\n2. Shadow: the new version answers a copy of real questions, but users only see the old answers. You compare the two later, after masking.\n3. Canary: the new revision gets a small share of traffic, for example `update-traffic --to-revisions LATEST=10`. Watch the thumbs and stops from w10d8, and the errors and cost from w10d1.\n4. Then send it all traffic, or roll back.",
+   "refs": [
+    {
+     "title": "Model IDs and versions (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+     "kind": "docs"
+    },
+    {
+     "title": "Rollouts, rollbacks and traffic migration (Cloud Run docs)",
+     "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+     "kind": "docs"
+    },
+    {
+     "title": "Container runtime contract (Cloud Run docs)",
+     "url": "https://docs.cloud.google.com/run/docs/container-contract",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Check the image pins against the lock",
+    "minutes": 3,
+    "steps": [
+     "Save the pinned `w10/requirements.txt`.",
+     "Compare it with what uv installed: `diff <(grep -v '^#' w10/requirements.txt | sort) <(uv pip freeze | grep -iE '^(anthropic|fastapi|httpx|numpy|openai|pydantic|uvicorn)==' | sort) && echo \"pins match\"`."
+    ],
+    "expect": "`pins match`. After a `uv add` or `uv lock --upgrade`, the same command prints the lines that differ, which you copy into `w10/requirements.txt` in the same pull request."
+   }
+  }
+ ],
+ "analogy": "A pipeline is like a kitchen that changes a recipe. The cook tastes a spoonful before anything leaves the kitchen, which is the smoke eval. She compares it with the current dish, which is the baseline from main. The new dish goes to one table first, which is the canary. The old recipe card stays pinned to the wall, which is the old revision that you roll back to. The analogy breaks at one point. A cook's taste is steady, but an eval on a model wobbles from run to run. So the gate must allow a little noise before it blocks.",
+ "diagram": "<svg viewBox=\"0 0 520 248\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Pull requests run tests, a smoke eval and a gate against main; merges build an image, deploy it with no traffic, smoke test it, then send all traffic, with a rollback to the old revision\">\n<text class=\"ts\" x=\"8\" y=\"22\" font-size=\"11\" text-anchor=\"start\">every pull request</text>\n<rect class=\"bx\" x=\"8\" y=\"32\" width=\"120\" height=\"36\" rx=\"10\"/>\n<text class=\"t\" x=\"68\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">lint + tests</text>\n<line class=\"ln\" x1=\"128\" y1=\"50\" x2=\"154\" y2=\"50\" marker-end=\"url(#ar)\"/>\n<rect class=\"bx\" x=\"156\" y=\"32\" width=\"96\" height=\"36\" rx=\"10\"/>\n<text class=\"t\" x=\"204\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">AI change?</text>\n<line class=\"ln\" x1=\"252\" y1=\"50\" x2=\"278\" y2=\"50\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxt\" x=\"280\" y=\"32\" width=\"104\" height=\"36\" rx=\"10\"/>\n<text class=\"tk\" x=\"332\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">smoke eval</text>\n<line class=\"ln\" x1=\"384\" y1=\"50\" x2=\"406\" y2=\"50\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxg\" x=\"408\" y=\"32\" width=\"104\" height=\"36\" rx=\"10\"/>\n<text class=\"tk\" x=\"460\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">vs main</text>\n<text class=\"ts\" x=\"8\" y=\"110\" font-size=\"11\" text-anchor=\"start\">every merge to main</text>\n<rect class=\"bx\" x=\"8\" y=\"120\" width=\"72\" height=\"36\" rx=\"10\"/>\n<text class=\"t\" x=\"44\" y=\"143\" font-size=\"13\" text-anchor=\"middle\">image</text>\n<line class=\"ln\" x1=\"80\" y1=\"138\" x2=\"102\" y2=\"138\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxo\" x=\"104\" y=\"120\" width=\"112\" height=\"36\" rx=\"10\"/>\n<text class=\"tk\" x=\"160\" y=\"143\" font-size=\"13\" text-anchor=\"middle\">0% deploy</text>\n<line class=\"ln\" x1=\"216\" y1=\"138\" x2=\"238\" y2=\"138\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxt\" x=\"240\" y=\"120\" width=\"112\" height=\"36\" rx=\"10\"/>\n<text class=\"tk\" x=\"296\" y=\"143\" font-size=\"13\" text-anchor=\"middle\">smoke test</text>\n<line class=\"ln\" x1=\"352\" y1=\"138\" x2=\"374\" y2=\"138\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxg\" x=\"376\" y=\"120\" width=\"136\" height=\"36\" rx=\"10\"/>\n<text class=\"tk\" x=\"444\" y=\"143\" font-size=\"13\" text-anchor=\"middle\">100% traffic</text>\n<line class=\"lnd\" x1=\"444\" y1=\"156\" x2=\"390\" y2=\"200\" marker-end=\"url(#ar)\"/>\n<rect class=\"bx\" x=\"248\" y=\"200\" width=\"140\" height=\"36\" rx=\"10\"/>\n<text class=\"t\" x=\"318\" y=\"223\" font-size=\"13\" text-anchor=\"middle\">old revision</text>\n<text class=\"ts\" x=\"468\" y=\"186\" font-size=\"11\" text-anchor=\"middle\">roll back</text>\n</svg>",
+ "diagram_caption": "Pull requests stop at the gate. Merges go out with no traffic, pass a smoke test, then take all traffic, and the old revision stays for rollback.",
+ "worked": {
+  "title": "Follow a pull request that raises the search threshold",
+  "steps": [
+   {
+    "say": "You raise `MIN_SCORE` in `rag/retrieve.py` from 0.5 to 0.6, to cut off-topic answers. `MIN_SCORE` is the lowest similarity score that a chunk needs to count as a match. The file is under `rag/`, so the `changes` job sets the AI flag.",
+    "code": "changes  ai: true   (matched rag/**)\n",
+    "lang": "text"
+   },
+   {
+    "say": "The `test` job passes in under a minute, because it fakes search and the model. It cannot see this change at all, which is exactly why the eval job exists.",
+    "code": "",
+    "lang": ""
+   },
+   {
+    "say": "The `evals` job downloads main's last smoke results, then runs the same 10 cases with code checks only. Week 7's FLIP lines name the cases that changed against main's file, and the runner's own 80% bar already fails (example output).",
+    "code": "FAIL  autopay-when       0/1  has_citation: no [n] citation; cites_expected_source: cited [] ...\nFAIL  autopay-off-late   0/1  has_citation: no [n] citation; cites_expected_source: cited [] ...\n  FLIP  autopay-when: now FAILS (vs MAIN_RUN.jsonl)\n  FLIP  autopay-off-late: now FAILS (vs MAIN_RUN.jsonl)\nBLOCKED: pass rate 70% is under the gate of 80%\n",
+    "lang": "text"
+   },
+   {
+    "say": "`evals/gate.py` still runs, because its step uses `!cancelled()`, a condition that runs the step even after an earlier step failed. It compares the two files: two cases that passed on main now fail, and the gate allows one. So the merge is blocked twice over, with a clear list of what broke.",
+    "code": "Smoke eval: 7/10 pass, main had 9\nNow failing: ['autopay-off-late', 'autopay-when']\nNow passing: none\nBLOCKED: 2 fewer cases pass than on main (allowed: 1)\n",
+    "lang": "text"
+   },
+   {
+    "say": "Read why. Both questions are real and covered, but their best match now falls under 0.6. So gate 1, the check that refuses before the model call, turns them away. That is Week 7's threshold trade-off: a higher bar blocks more off-topic questions, but it also refuses more real ones. You put the threshold back and push again, and `concurrency` cancels the old run so you do not wait for it.",
+    "code": "",
+    "lang": ""
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "yaml",
+   "title": ".github/workflows/ci.yml",
+   "src": "# .github/workflows/ci.yml: replaces Week 7's evals.yml, so delete that file (or the suite runs twice).\n# Pull request: lint and unit tests (no model), then a smoke eval gated against main, if AI files changed.\n# Push to main: the same, then the results become main's new baseline, then deploy.yml runs.\n# Nightly: the full suite with 3 trials and the paid Claude judge. Run w10/ci_local.sh on your Mac first.\nname: ci\non:\n  pull_request:\n  push:\n    branches: [main]\n  schedule:\n    - cron: \"17 3 * * *\"\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\nconcurrency:                       # a new push to a pull request cancels its older run, so you pay once\n  group: ci-${{ github.ref }}\n  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n\njobs:\n  test:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v7\n      - uses: astral-sh/setup-uv@v10.3.2\n      - run: uv sync --locked                         # Python 3.13 and the exact versions in uv.lock\n      - run: uv run ruff check --select E9,F .        # syntax errors, undefined names, unused imports\n      - name: Unit tests (every model call is faked, so no key and no cost)\n        run: uv run pytest tests ui evals -q\n      - run: uv run python evals/lint_testset.py\n\n  changes:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      pull-requests: read\n    outputs:\n      ai: ${{ steps.filter.outputs.ai }}\n    steps:\n      - uses: actions/checkout@v7\n      - uses: dorny/paths-filter@v4\n        id: filter\n        with:\n          filters: |\n            ai:\n              - 'w10/app.py'\n              - 'llm.py'\n              - 'rag/**'\n              - 'prompts/**'\n              - 'evals/**'\n              - 'uv.lock'\n              - 'w10/requirements.txt'\n\n  evals:\n    needs: [test, changes]\n    if: github.event_name != 'pull_request' || needs.changes.outputs.ai == 'true'\n    runs-on: ubuntu-latest\n    timeout-minutes: 45\n    permissions:\n      contents: read\n      actions: read                # to download main's last results\n    steps:\n      - uses: actions/checkout@v7\n      - uses: astral-sh/setup-uv@v10.3.2\n      - run: uv sync --locked\n      - name: Start Ollama and pull the bot's two small models (about 4 GB in all)\n        run: |\n          curl -fsSL https://ollama.com/install.sh | sh\n          (ollama serve > ollama.log 2>&1 &)\n          until curl -s http://localhost:11434 > /dev/null; do sleep 1; done\n          ollama pull qwen3.5:4b\n          ollama pull nomic-embed-text\n      - run: uv run python rag/ingest.py\n      - name: Download main's last smoke results\n        if: github.event_name == 'pull_request'\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          RUN_ID=$(gh run list --workflow ci.yml --branch main --event push --status success \\\n                   --limit 1 --json databaseId --jq '.[0].databaseId')\n          if [ -n \"$RUN_ID\" ]; then gh run download \"$RUN_ID\" --name smoke-results --dir evals/results; fi\n      - name: Smoke eval with code checks only (pull request and main; free, local model, no judge)\n        if: github.event_name == 'pull_request' || github.event_name == 'push'\n        run: uv run python evals/run_evals.py --set evals/smoke.jsonl\n      - name: Gate against main (runs even if the step above failed, to show what changed)\n        if: ${{ !cancelled() && github.event_name == 'pull_request' }}\n        run: uv run python evals/gate.py\n      - name: Full suite with 3 trials and the paid Claude judge (nightly)\n        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'\n        env:\n          JUDGE_PROVIDER: claude     # the local judge, gemma4:26b, needs 16 to 19 GB: more than a runner's disk\n          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_CI }}   # a CI workspace key with a spend limit\n        run: uv run python evals/run_evals.py --trials 3 --judge\n      - uses: actions/upload-artifact@v7\n        if: always()\n        with:\n          name: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full-results' || 'smoke-results' }}\n          path: evals/results/\n\n  deploy:\n    needs: [test, evals]\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main'\n    permissions:\n      contents: read\n      packages: write\n      id-token: write\n    uses: ./.github/workflows/deploy.yml\n    secrets: inherit\n",
+   "run": "actionlint   (GitHub runs it on pull requests, pushes to main and nightly)"
+  },
+  {
+   "lang": "yaml",
+   "title": ".github/workflows/deploy.yml",
+   "src": "# .github/workflows/deploy.yml: build once, push to GHCR and Artifact Registry, deploy to Cloud Run with\n# no traffic, smoke test that revision, then move traffic, and roll back if the live check fails.\n# ci.yml calls it after tests and evals pass on main. Run it by hand with a revision name to roll back.\nname: deploy\non:\n  workflow_call:\n  workflow_dispatch:\n    inputs:\n      rollback_to:\n        description: \"Revision to get all traffic, such as billpay-bot-00012-abc\"\n        required: true\n\nenv:\n  SERVICE: billpay-bot\n  REGION: us-central1\n  GAR_IMAGE: us-central1-docker.pkg.dev/${{ vars.GCP_PROJECT }}/bots/billpay-bot\n\njobs:\n  deploy:\n    if: github.event_name != 'workflow_dispatch'\n    runs-on: ubuntu-latest\n    timeout-minutes: 30\n    environment: production            # add required reviewers here if a person must approve each deploy\n    permissions:\n      contents: read\n      packages: write                  # push to ghcr.io with GITHUB_TOKEN\n      id-token: write                  # OIDC token for Workload Identity Federation: no Google key stored\n    steps:\n      - uses: actions/checkout@v7\n      - uses: astral-sh/setup-uv@v10.3.2\n      - run: uv sync --locked\n      - name: Build the index with the embedding model the service will use\n        env:\n          EMBED_PROVIDER: openai\n          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}\n        run: uv run python rag/ingest.py\n      - id: auth\n        uses: google-github-actions/auth@v3\n        with:\n          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}\n          service_account: ${{ vars.GCP_DEPLOY_SA }}\n          token_format: access_token\n      - uses: google-github-actions/setup-gcloud@v3\n      - uses: docker/login-action@v4\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - uses: docker/login-action@v4\n        with:\n          registry: us-central1-docker.pkg.dev\n          username: oauth2accesstoken\n          password: ${{ steps.auth.outputs.access_token }}\n      - name: GHCR image names must be lowercase\n        run: echo \"GHCR_IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}\" >> \"$GITHUB_ENV\"\n      - uses: docker/setup-buildx-action@v4\n      - uses: docker/build-push-action@v7\n        with:\n          context: .\n          file: w10/Dockerfile\n          platforms: linux/amd64       # Cloud Run runs linux/amd64 images only\n          push: true\n          tags: |\n            ${{ env.GHCR_IMAGE }}:${{ github.sha }}\n            ${{ env.GAR_IMAGE }}:${{ github.sha }}\n      - name: Remember the revision that serves traffic now\n        id: before\n        run: |\n          REV=$(gcloud run services describe \"$SERVICE\" --region \"$REGION\" --format=json \\\n                | jq -r '.status.traffic | max_by(.percent) | .revisionName')\n          echo \"revision=$REV\" >> \"$GITHUB_OUTPUT\"\n      - name: Deploy a new revision that gets no traffic yet\n        id: deploy\n        uses: google-github-actions/deploy-cloudrun@v3\n        with:\n          service: ${{ env.SERVICE }}\n          region: ${{ env.REGION }}\n          image: ${{ env.GAR_IMAGE }}:${{ github.sha }}\n          no_traffic: true\n          tag: candidate               # the new revision gets its own URL: https://candidate---...\n          flags: --port=8000\n          env_vars: LLM_PROVIDER=claude\n          secrets: |-\n            ANTHROPIC_API_KEY=anthropic-api-key:latest\n            OPENAI_API_KEY=openai-api-key:latest\n      - name: Smoke test the new revision on its own URL\n        env:\n          URL: ${{ steps.deploy.outputs.url }}\n        run: uv run python w10/smoke.py \"$URL\"\n      - name: Move all traffic to the new revision\n        id: shift\n        run: gcloud run services update-traffic \"$SERVICE\" --region \"$REGION\" --to-latest\n      - name: Smoke test the live URL\n        run: uv run python w10/smoke.py \"$(gcloud run services describe \"$SERVICE\" --region \"$REGION\" --format='value(status.url)')\"\n      - name: Roll back if the live check failed\n        if: failure() && steps.shift.outcome == 'success'\n        env:\n          PREVIOUS: ${{ steps.before.outputs.revision }}\n        run: gcloud run services update-traffic \"$SERVICE\" --region \"$REGION\" --to-revisions \"$PREVIOUS=100\"\n\n  rollback:\n    if: github.event_name == 'workflow_dispatch'\n    runs-on: ubuntu-latest\n    environment: production\n    permissions:\n      contents: read\n      id-token: write\n    steps:\n      - uses: google-github-actions/auth@v3\n        with:\n          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}\n          service_account: ${{ vars.GCP_DEPLOY_SA }}\n      - uses: google-github-actions/setup-gcloud@v3\n      - name: Send all traffic to the chosen revision\n        env:\n          REVISION: ${{ inputs.rollback_to }}\n        run: gcloud run services update-traffic \"$SERVICE\" --region \"$REGION\" --to-revisions \"$REVISION=100\"\n",
+   "run": "actionlint   (needs repo vars GCP_PROJECT, GCP_WIF_PROVIDER, GCP_DEPLOY_SA)"
+  },
+  {
+   "lang": "python",
+   "title": "evals/gate.py",
+   "src": "# evals/gate.py\n\"\"\"The eval gate for pull requests: compare this run with main's last smoke run.\nci.yml downloads main's results into evals/results/ first, so the newest file is this run and the one\nbefore it is main's. Run after run_evals, from the repo root: uv run python evals/gate.py\n\"\"\"\nimport json\nimport os\nimport sys\nfrom pathlib import Path\n\nRESULTS = Path(__file__).parent / \"results\"\nMAX_DROP = 1      # one case can flip by chance on a small set (Week 7's margin of error), two cannot\n\n\ndef passed(path):\n    return {r[\"id\"]: r[\"passed\"] for r in map(json.loads, path.read_text(encoding=\"utf-8\").splitlines())}\n\n\nfiles = sorted(RESULTS.glob(\"*.jsonl\"))\nif len(files) < 2:\n    print(\"No results from main yet, so there is nothing to compare. Passing.\")\n    sys.exit(0)\nmain, now = passed(files[-2]), passed(files[-1])\nshared = sorted(main.keys() & now.keys())\ndrop = sum(main[i] for i in shared) - sum(now[i] for i in shared)\nreport = [f\"Smoke eval: {sum(now[i] for i in shared)}/{len(shared)} pass, main had {sum(main[i] for i in shared)}\",\n          f\"Now failing: {[i for i in shared if main[i] and not now[i]] or 'none'}\",\n          f\"Now passing: {[i for i in shared if now[i] and not main[i]] or 'none'}\"]\nprint(\"\\n\".join(report))\nif os.getenv(\"GITHUB_STEP_SUMMARY\"):                  # also show it on the run's summary page\n    with open(os.environ[\"GITHUB_STEP_SUMMARY\"], \"a\", encoding=\"utf-8\") as f:\n        f.write(\"\\n\\n\".join(report) + \"\\n\")\nif drop > MAX_DROP:\n    sys.exit(f\"BLOCKED: {drop} fewer cases pass than on main (allowed: {MAX_DROP})\")\n",
+   "run": "uv run python evals/gate.py   (after uv run python evals/run_evals.py --set evals/smoke.jsonl)"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_app.py",
+   "src": "# tests/test_app.py: test w10/app.py with every model call faked, so CI needs no key, no index and no money.\n# Run from the repo root: uv run pytest tests -q\nimport json\n\nimport pytest\nfrom fastapi.testclient import TestClient\n\nfrom w10 import app\n\nSOURCE = {\"source\": \"autopay.md\", \"heading\": \"When AutoPay runs\", \"text\": \"AutoPay runs 2 days before the due date.\"}\n\n\n@pytest.fixture\ndef client(monkeypatch, tmp_path):\n    monkeypatch.setattr(app, \"LOG_DIR\", tmp_path)     # traces.jsonl and feedback.jsonl go to a temp folder\n    monkeypatch.setattr(app, \"search\", lambda q, history: (q, [SOURCE], 0.8))\n\n    async def fake_tokens(messages):\n        for piece in [\"AutoPay runs 2 days \", \"before the due date [1].\"]:\n            yield piece\n    monkeypatch.setattr(app, \"tokens\", fake_tokens)\n    return TestClient(app.app)\n\n\ndef events(client, question=\"When does AutoPay run?\"):\n    out, event = [], None\n    with client.stream(\"POST\", \"/ask/stream\", json={\"question\": question}) as r:\n        for line in r.iter_lines():\n            if line.startswith(\"event:\"):\n                event = line.split(\":\", 1)[1].strip()\n            elif line.startswith(\"data:\"):\n                out.append((event, json.loads(line.split(\":\", 1)[1])))\n    return out\n\n\ndef test_stream_sends_sources_then_tokens_then_done(client):\n    got = events(client)\n    assert [e for e, _ in got] == [\"start\", \"status\", \"sources\", \"status\", \"token\", \"token\", \"done\"]\n    assert got[-1][1][\"cited\"] == [1] and got[-1][1][\"refused\"] is False\n\n\ndef test_model_failure_becomes_an_error_event(client, monkeypatch):\n    async def broken(messages):\n        yield \"AutoPay \"\n        raise RuntimeError(\"overloaded\")\n    monkeypatch.setattr(app, \"tokens\", broken)\n    got = events(client)\n    assert got[-1][0] == \"error\" and \"done\" not in [e for e, _ in got]\n\n\ndef test_no_sources_means_a_refusal_without_a_model_call(client, monkeypatch):\n    monkeypatch.setattr(app, \"search\", lambda q, history: (q, [], 0.1))\n    got = events(client, \"Who won the World Cup?\")\n    assert got[-1] == (\"done\", {\"refused\": True, \"cited\": [], \"best_score\": 0.1, \"weak\": False})\n\n\ndef test_feedback_is_logged_with_the_trace_id(client, tmp_path):\n    trace_id = events(client)[0][1][\"trace_id\"]\n    assert client.post(\"/feedback\", json={\"trace_id\": trace_id, \"score\": 0}).status_code == 200\n    line = json.loads((tmp_path / \"feedback.jsonl\").read_text())\n    assert line[\"trace_id\"] == trace_id and line[\"score\"] == 0\n\n\ndef test_empty_question_is_a_422(client):\n    assert client.post(\"/ask\", json={\"question\": \"\"}).status_code == 422\n",
+   "run": "uv run pytest tests -q"
+  },
+  {
+   "lang": "python",
+   "title": "w10/smoke.py",
+   "src": "# w10/smoke.py: check a deployed bot from the outside, the way a user does. deploy.yml runs it on every deploy.\n# Run: uv run python w10/smoke.py https://your-service-url        (or with no argument, for localhost:8000)\nimport re\nimport sys\n\nimport httpx\n\nBASE = sys.argv[1].rstrip(\"/\") if len(sys.argv) > 1 else \"http://localhost:8000\"\nresults = []\n\n\ndef check(name, ok, detail=\"\"):\n    results.append(ok)\n    print(f\"{'PASS' if ok else 'FAIL'}  {name:<28} {detail}\")\n\n\nwith httpx.Client(base_url=BASE, timeout=90) as c:       # a cold start can take a while\n    check(\"health\", c.get(\"/health\").status_code == 200)\n    r = c.post(\"/ask\", json={\"question\": \"When does AutoPay run?\"})\n    a = r.json() if r.status_code == 200 else {}\n    check(\"answers with the right fact\", bool(re.search(r\"2 days|two days\", a.get(\"answer\", \"\"))), a.get(\"answer\", \"\")[:60])\n    check(\"cites a source\", bool(a.get(\"cited\")), str(a.get(\"cited\")))\n    r = c.post(\"/ask\", json={\"question\": \"Who won the 1998 football World Cup?\"}).json()\n    check(\"refuses an off-topic question\", r.get(\"refused\") is True)\n    with c.stream(\"POST\", \"/ask/stream\", json={\"question\": \"How much is the late fee?\"}) as s:\n        names = [line[6:].strip() for line in s.iter_lines() if line.startswith(\"event:\")]\n    check(\"stream ends with done\", names[-1:] == [\"done\"], \" \".join(dict.fromkeys(names)))\n    check(\"empty question gets a 422\", c.post(\"/ask\", json={\"question\": \"\"}).status_code == 422)\n\nprint(f\"\\n{sum(results)}/{len(results)} checks passed\")\nsys.exit(0 if all(results) else 1)\n",
+   "run": "uv run python w10/smoke.py http://localhost:8000   (deploy.yml passes the Cloud Run URL)"
+  },
+  {
+   "lang": "bash",
+   "title": "w10/ci_local.sh",
+   "src": "# w10/ci_local.sh: the pull-request steps of .github/workflows/ci.yml, run on your Mac first.\n# Run from the repo root with the Ollama app open: zsh w10/ci_local.sh\nset -e                                   # stop at the first failing fast check, like CI does\nuv sync --locked\nuv run ruff check --select E9,F .\nuv run pytest tests ui evals -q\nuv run python evals/lint_testset.py\nuv run python rag/ingest.py\nset +e                                   # the gate runs even if the smoke eval fails, as in CI\nuv run python evals/run_evals.py --set evals/smoke.jsonl; smoke=$?\nuv run python evals/gate.py; gate=$?\nif [ \"$smoke\" -eq 0 ] && [ \"$gate\" -eq 0 ]; then echo \"All CI steps passed locally.\"; else echo \"CI will fail.\"; exit 1; fi\n",
+   "run": "zsh w10/ci_local.sh"
+  },
+  {
+   "lang": "dockerfile",
+   "title": "w10/Dockerfile (w10d9 version)",
+   "src": "# w10/Dockerfile (w10d9 version). Build from the repo root, so the context holds llm.py, rag/ and w10/:\n#   docker build -f w10/Dockerfile -t billpay-bot .                                  (your Mac: arm64)\n#   docker buildx build --platform linux/amd64 -f w10/Dockerfile -t billpay-bot .   (for Cloud Run)\nFROM python:3.13-slim\nCOPY --from=ghcr.io/astral-sh/uv:0.13.5 /uv /uvx /bin/\nWORKDIR /app\nCOPY w10/requirements.txt .\nRUN uv pip install --system --no-cache -r requirements.txt\n# Since w10d8, w10/app.py imports these. rag/index must match the embedding model the service will use.\nCOPY llm.py ./\nCOPY rag/ rag/\nCOPY w10/app.py w10/pii.py w10/\n# Inside a container, \"localhost\" is the container itself. This name reaches Ollama on your Mac.\nENV OLLAMA_URL=http://host.docker.internal:11434/v1\nEXPOSE 8000\n# 0.0.0.0 is right inside a container. Publish it as -p 127.0.0.1:8000:8000, so only your Mac can reach it.\nCMD [\"uvicorn\", \"w10.app:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+   "run": "hadolint w10/Dockerfile && docker build -f w10/Dockerfile -t billpay-bot ."
+  },
+  {
+   "lang": "text",
+   "title": "w10/requirements.txt (pinned)",
+   "src": "# w10/requirements.txt (pinned): what the container needs, at the versions uv.lock tested.\n# Copy new pins from `uv pip freeze` in the same pull request that changes uv.lock; it reruns the evals.\nanthropic==2.3.0\nfastapi==0.162.0\nhttpx==0.28.1\nnumpy==2.5.4\nopenai==3.37.0\npydantic==2.14.1\nuvicorn==0.54.0\n",
+   "run": "(read by w10/Dockerfile)"
+  }
+ ],
+ "kotlin": "On the JVM the pipeline keeps its shape; only the commands change. Maven runs your Quarkus unit tests and Week 7's `@Evaluate` eval test in the same build, so tag the eval test and pick per job. In unit tests, replace the `@RegisterAiService` bean with a mock, so no model is called, just as `tests/test_app.py` does. For the image, keep `docker/build-push-action` with `platforms: linux/amd64`, or let Quarkus build it with `-Dquarkus.container-image.build=true` (Week 13). Check the current Quarkus docs for exact names.\n\n```kotlin\n@QuarkusTest\n@Evaluate\n@Tag(\"evals\")                      // left out of the fast job; the evals job runs it\nclass HelpBotEvalTest {\n    @Inject lateinit var bot: HelpBot\n    // the Week 7 suite, unchanged\n}\n\n// test job:   ./mvnw verify -DexcludedGroups=evals\n// evals job:  ./mvnw test -Dgroups=evals\n\n```",
+ "mistake": "The usual mistake: you gate on one absolute number from one noisy run. A pull request loses a case by chance and turns red, people learn to rerun until it is green, and the gate stops meaning anything. Compare with main on the same set, allow a small margin you wrote down, and keep the must-pass cases strict.",
+ "tie_in": "You already ship Kotlin services through a pipeline with tests, an image and a staged rollout. The new parts are an eval job that wakes up when a prompt or model changes, and a smoke test. The smoke test asks the bot real questions after each deploy.",
+ "task": {
+  "title": "Put the pipeline in your repo",
+  "steps": [
+   "Save `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `evals/gate.py`, `tests/test_app.py`, `w10/smoke.py` and `w10/ci_local.sh`, pin `w10/requirements.txt`, and delete Week 7's `.github/workflows/evals.yml`.",
+   "Make the smoke set: `grep -E '\"(golden|pii|adversarial)\"' evals/testset.jsonl > evals/smoke.jsonl`.",
+   "Run the pull-request steps locally: `zsh w10/ci_local.sh`.",
+   "Run the smoke eval twice, then `uv run python evals/gate.py`. Edit one result to fail and watch the gate react.",
+   "Install the linters with `brew install actionlint hadolint`, then run `actionlint` and `hadolint w10/Dockerfile`.",
+   "Add the `ANTHROPIC_API_KEY_CI` secret for the nightly judge, then push to main once, so CI saves a `smoke-results` baseline. Until Google Cloud is set up, remove the `deploy` job or expect it to fail.",
+   "Open a pull request that breaks a prompt rule on purpose, and check that the gate blocks it.",
+   "Optional, with a Google Cloud project: set up Workload Identity Federation, Secret Manager secrets and the three repo variables. Create the service once by hand, then merge and watch `deploy.yml`.",
+   "Commit your work: `git add -A && git commit -m \"w10d9\"`."
+  ],
+  "hints": [
+   "If the gate passes when you expect a failure, check that main's results file landed in `evals/results/` before the run.",
+   "A brand-new Cloud Run service has no old revision to keep traffic on, so create it once by hand before the first automated deploy."
+  ],
+  "done_when": "You are done when a pull request that breaks a golden case turns red at the gate, and both workflow files pass actionlint."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 to 4 sentences what happens between opening a pull request that edits a prompt and that change serving users. Mention the gate and the rollback.",
+  "answer": "The pull request first runs lint and unit tests with a fake model, which are fast and free. Because a prompt file changed, CI also runs a small smoke eval on a local model and compares it with main's last results; the gate blocks the merge if two or more cases get worse or a must-pass case fails. After the merge, the image is built, deployed with no traffic, and smoke tested on its own URL before it gets all traffic. If the live check then fails, traffic goes back to the revision that served before."
+ },
+ "recap": [
+  "Fast checks fake every model call, so they run on every pull request for free.",
+  "Changes to prompts, model ids, retrieval settings or SDK versions trigger a smoke eval.",
+  "The gate compares with main's last results and allows one case of noise; must-pass cases stay strict.",
+  "The paid judge runs nightly, with a CI key whose workspace has a spend limit.",
+  "Deploy with no traffic, smoke test the tagged URL, move traffic, and keep the old revision for rollback.",
+  "Pin package versions, images and model ids, and roll out new models with shadow or canary traffic."
+ ],
+ "check": [
+  {
+   "q": "Main requires the check from `ci.yml`. You add `paths:` to the workflow's `pull_request` trigger, so CI runs only for AI files. A pull request edits only `README.md`. What happens?",
+   "options": [
+    "The check passes at once",
+    "The check fails",
+    "CI runs anyway, because README files are always included",
+    "The required check stays Pending, and the merge is blocked"
+   ],
+   "answer": 3,
+   "why": "A workflow skipped by a path filter never reports, so filter at the job level and let a skipped job report success."
+  },
+  {
+   "q": "The deploy job starts a new revision with no traffic and the tag `candidate`. `smoke.py` fails against the tag URL. What do users see?",
+   "options": [
+    "The old revision, because traffic never moved",
+    "The new revision, until the rollback step runs",
+    "An error page while Cloud Run rolls back",
+    "Half old and half new answers"
+   ],
+   "answer": 0,
+   "why": "With no traffic, only the tag URL reaches the new revision, so a failed smoke test stops the job before users are affected."
+  },
+  {
+   "q": "Someone moves the paid judge into the pull request step. A pull request arrives from a fork. What happens to the judge call?",
+   "options": [
+    "It works, because GitHub hides the key in logs",
+    "It fails, because secrets are not passed to workflows triggered from a fork",
+    "It runs with the fork owner's own key",
+    "It is skipped quietly, and the gate passes"
+   ],
+   "answer": 1,
+   "why": "GitHub does not give secrets to workflows triggered from forks, which keeps the key safe but means paid evals belong in trusted runs."
+  }
+ ],
+ "deeper": {
+  "minutes": 14,
+  "body": "The AWS version. The same pipeline maps onto AWS piece by piece. Each point below comes from AWS's or GitHub's own docs:\n- Credentials: [aws-actions/configure-aws-credentials](https://github.com/aws-actions/configure-aws-credentials) recommends OIDC with a role to assume, the same idea as Workload Identity Federation. The job needs `id-token: write`.\n- Registry: `aws-actions/amazon-ecr-login` logs Docker in to ECR, Amazon's container registry.\n- Deploy: [GitHub's ECS guide](https://docs.github.com/en/actions/how-tos/deploy/deploy-to-third-party-platforms/amazon-elastic-container-service) renders the task definition with the new image, then deploys it with `wait-for-service-stability`. On Fargate, you run the containers without managing servers.\n- Secrets: the task definition's `secrets` list maps an environment variable to a Secrets Manager ARN ([ECS docs](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/secrets-envvar-secrets-manager.html)). The value is read when the container starts. After you rotate a key, start new tasks, for example with a forced new deployment.\n- Rollback: the [deployment circuit breaker](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html), with rollback on, returns a failed deployment to the last completed one. It works with the rolling update deployment type.\n\nFiles in a container. `feedback.jsonl`, `events.jsonl` and `traces.jsonl` from w10d8 are fine on a laptop. In a deployed container they vanish when the instance stops, and each instance keeps its own copy. Before real users arrive, write them to a database table or a log service.\n\nShadow traffic in practice. A traffic split sends each request to one revision, so to shadow you send the copy yourself, in code. After the main answer is sent, a background task asks the new version the same masked question and logs both answers with the trace id. Cap the share of shadowed requests, since every one costs a second model call. Then run your judge over the pairs, or read a sample by hand.\n\nInterview angle: \"How do you ship a prompt change safely?\" A strong answer has six steps:\n1. Keep the prompt in git, next to the code, so a change is a pull request.\n2. Run fast tests with a fake model, then a smoke eval gated against main.\n3. Keep the full suite and the paid judge for nightly runs, with a spend-capped key.\n4. Deploy with no traffic, smoke test, then move traffic, keeping the old revision for rollback.\n5. For risky changes, shadow first, then canary, and watch user signals.\n6. Turn every production failure into a new eval case."
+ },
+ "sources": [
+  {
+   "title": "How are evals used differently in CI/CD and monitoring? (Hamel Husain, Shreya Shankar)",
+   "url": "https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html"
+  },
+  {
+   "title": "Rollouts, rollbacks and traffic migration (Cloud Run docs)",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+  },
+  {
+   "title": "google-github-actions/auth (GitHub)",
+   "url": "https://github.com/google-github-actions/auth"
+  },
+  {
+   "title": "Workspaces (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/workspaces"
+  }
+ ],
+ "before": [
+  {
+   "id": "w07d7",
+   "idea": "The eval suite runs every test case through the bot and scores the answers. In CI, it fails the build when the pass rate drops under 80% or a must-pass case fails, such as one tagged <code>pii</code>."
+  },
+  {
+   "id": "w07d3",
+   "idea": "Golden questions are common cases that must work. A holdout set is cases that you set aside and never tune on, to catch fixes that only fit the cases you studied."
+  },
+  {
+   "id": "w06d4",
+   "idea": "Gate 1 is a check in code that refuses before the model call when no retrieved chunk scores above a threshold, <code>MIN_SCORE</code>."
+  },
+  {
+   "id": "w05d3",
+   "idea": "An embedding model turns text into a list of numbers that stands for its meaning. You can compare two of these vectors only if the same model made them."
+  }
+ ],
+ "iso": {
+  "intro": "A pipeline for the bill-pay bot. Step through the three loops, fast checks, path filters, the gate against main, keys, the deploy and a slow rollout.",
+  "learn": [
+   "Which checks run on a pull request, on main and at night",
+   "Why fast checks fake every model call",
+   "Why a path filter belongs on a job, never on the workflow",
+   "How the eval gate compares a pull request with main",
+   "How to cap spend and keep keys out of the repo",
+   "How to deploy with no traffic, prove it and roll back"
+  ],
+  "steps": [
+   {
+    "t": "Three loops: pull request, main, nightly",
+    "sec": 0,
+    "b": "A pull request gets fast checks, then a smoke eval if an AI file changed. A merge builds, deploys and tests the image. The full suite and the paid judge run once a night.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Cheap checks often. Paid checks rarely."
+    ]
+   },
+   {
+    "t": "Fast checks fake the model",
+    "sec": 1,
+    "b": "Ruff, the API tests and the page tests run with a fake model, no key and no index. They test your code in under a minute, and they cost nothing.",
+    "c": [
+     "tip",
+     "Rule",
+     "Fake the model in unit tests."
+    ]
+   },
+   {
+    "t": "Filter jobs, never the workflow",
+    "sec": 1,
+    "b": "With <code>paths:</code> on the whole workflow, a pull request that edits only a README never reports. The required check stays Pending, and the merge stays blocked. A job skipped by an <code>if</code> reports success.",
+    "c": [
+     "warn",
+     "Trap",
+     "A skipped workflow blocks the merge."
+    ]
+   },
+   {
+    "t": "The gate compares with main",
+    "sec": 2,
+    "b": "Main saves its smoke results as an artifact. A pull request runs the same set with the same model and one trial. Then <code>gate.py</code> blocks when two or more fewer cases pass than on main.",
+    "c": [
+     "tip",
+     "Rule",
+     "Compare like with like."
+    ]
+   },
+   {
+    "t": "Paid runs at night, with a capped key",
+    "sec": 3,
+    "b": "The paid judge runs only at night, with a key from a CI workspace that has a spend cap. A pull request from a fork gets no secrets. Google Cloud gets a short-lived token, so no key is stored.",
+    "c": [
+     "warn",
+     "Trap",
+     "The Default Workspace has no spend limit."
+    ]
+   },
+   {
+    "t": "Deploy with no traffic, then prove it",
+    "sec": 4,
+    "b": "The image is built once for <code>linux/amd64</code> and tagged with the commit id. The new revision starts with no traffic, and <code>smoke.py</code> asks its tag URL real questions. Then traffic moves, and a failed live check sends it back.",
+    "c": [
+     "tip",
+     "Rule",
+     "Prove the revision before users see it."
+    ]
+   },
+   {
+    "t": "Pin versions, then roll out slowly",
+    "sec": 5,
+    "b": "Pin the packages, the image digest and the model id. A new model goes offline first, then to shadow traffic, then to a canary share. Watch thumbs, stops, errors and cost.",
+    "c": [
+     "next",
+     "Rule",
+     "Test what you ship. Ship what you tested."
+    ]
+   }
+  ]
+ }
+}

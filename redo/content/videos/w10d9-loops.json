@@ -1,0 +1,82 @@
+{
+ "slug": "w10d9-loops",
+ "title": "Three loops, and the check that never reports",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "lines": [
+    "Your payment service already has a pipeline. Every pull request runs the tests, and every merge goes out in stages.",
+    "Now a teammate changes one sentence in the system prompt. Every unit test passes. Is the change safe to merge? ..."
+   ]
+  },
+  {
+   "id": "pain",
+   "beat": "PAIN + WISH",
+   "lines": [
+    "The unit tests fake the model, so they never see the change. A real eval sees it, but it takes minutes, and the judge costs money.",
+    "Run the real eval on every push, and you pay for every typo fix. So the wish is simple: run the slow check only when it can change the outcome."
+   ]
+  },
+  {
+   "id": "loops",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "So the pipeline runs three loops. Every pull request gets fast checks, with a fake model and no key.",
+    "If an A I file changed, a small smoke eval runs too, on a local model.",
+    "Every merge builds, deploys and tests the image. And every night, the full suite runs with the paid judge."
+   ]
+  },
+  {
+   "id": "car",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think of the checks on a car. Before each trip, you glance at the fuel and the lights. After new tyres, a mechanic checks the alignment. And once a year, the car gets a full inspection.",
+    "Now map it. The glance is the fast checks on every pull request. The alignment check is the smoke eval after an A I change. And the yearly inspection is the nightly run.",
+    "Where does the picture break? A parked car does not change. A hosted model can drift a little while its name stays the same. So the nightly run happens even when nobody touched the code."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT",
+   "lines": [
+    "Now, how does the pipeline know that an A I file changed? The obvious answer is a path filter on the whole workflow.",
+    "Make a guess. Main requires this check before a merge. A pull request edits only the read me file. What happens? ..."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "BREAK",
+   "lines": [
+    "The workflow never starts, so it never reports.",
+    "But GitHub still waits for the required check. The check stays pending, and the merge stays blocked, for a read me edit."
+   ]
+  },
+  {
+   "id": "fix",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "So filter the job, never the workflow. A small step lists the changed files, and sets a flag.",
+    "The eval job reads the flag. When the flag skips the job, GitHub counts the skip as a success, and the merge goes through."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Two rules come with this. Fake the model in every unit test, so the fast loop stays free.",
+    "And count the lock file as an A I file, because a new S D K version can change how the bot behaves."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So, back to the question. Is a one-line prompt change safe to merge? Only after a smoke eval says so.",
+    "Cheap checks run often, and paid checks run rarely. And the filter goes on the job.",
+    "Next: the eval gate, which compares a pull request with main."
+   ]
+  }
+ ]
+}

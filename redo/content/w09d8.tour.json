@@ -1,0 +1,154 @@
+{
+ "lesson": "w09d8",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d8.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A person asks: pay my power bill in full. The request goes to a team of two agents."
+    },
+    {
+     "text": "The clerk finds the bill with a read-only tool. It cannot pay."
+    },
+    {
+     "text": "The planner reads the result of the clerk, and proposes one payment."
+    },
+    {
+     "text": "Your code checks the proposal, the person approves it, and only then does your code pay."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Agents read and propose. Your code checks, a person approves, and your code pays."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "In CrewAI, each agent has a role, a goal and a backstory. They become its system prompt."
+    },
+    {
+     "text": "Task one goes to the clerk: find the power bill and its amount due."
+    },
+    {
+     "text": "Task two goes to the planner, with task one in its context. CrewAI pastes that output into the prompt."
+    },
+    {
+     "text": "The sequential process runs the tasks in order, and the crew returns one proposal."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "A crew runs its tasks in order, and each task reads the output of the last."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "AutoGen is in maintenance mode. New projects start with Microsoft Agent Framework, its successor."
+    },
+    {
+     "text": "Agents take turns in one shared chat. On its turn, an agent reads the whole chat, and adds one message."
+    },
+    {
+     "text": "A selection rule picks who speaks next. Round robin is a fixed order: clerk, planner, clerk."
+    },
+    {
+     "text": "A termination condition ends the chat, such as six messages or a phrase from the planner."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Start new projects on Agent Framework, and give every chat a hard stop."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "In both builds, the agents can only read. The planner has no tools at all."
+    },
+    {
+     "text": "A code checker confirms that the bill belongs to this user, is unpaid, and that the amount is at most the amount due."
+    },
+    {
+     "text": "The person sees the exact payment, and says yes."
+    },
+    {
+     "text": "Only on yes does your code call billpay_schedule_payment, with the same arguments.",
+     "say": "Only on yes does your code call the payment tool, with the same arguments."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Keep the approval outside the framework, on the exact arguments that run."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Each build has a step cap. Here, the clerk keeps calling its tool, and never answers."
+    },
+    {
+     "text": "At the cap, nothing fails. The framework asks the model for a final answer, with no tools."
+    },
+    {
+     "text": "With no real bill data, the planner proposes a bill called NONE."
+    },
+    {
+     "text": "The checker blocks it before anyone sees it. The cap limited the cost, and the checker kept the money safe."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A step cap forces an answer, so check every result after the run."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "One request, four builds. Your own loop: one agent, about three calls, and every prompt is yours."
+    },
+    {
+     "text": "LangGraph: the steps as a graph, with an interrupt for approval. About three calls."
+    },
+    {
+     "text": "A CrewAI crew: two agents and about three calls. CrewAI adds its own task wording."
+    },
+    {
+     "text": "A group chat: two agents and about three calls. The crew sends about twice its prompt text."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Pick a framework by what you must control."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "First question: do the steps depend on each other? Then use one agent with tools, as for a payment."
+    },
+    {
+     "text": "If not: can a checker verify parallel parts? If not, one agent is still simpler."
+    },
+    {
+     "text": "If yes: do you need roles and tasks? Then a CrewAI crew fits."
+    },
+    {
+     "text": "If you need turns in a shared chat, use an Agent Framework group chat."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "For dependent steps, one agent with tools costs less and is easier to debug."
+   ]
+  }
+ ]
+}

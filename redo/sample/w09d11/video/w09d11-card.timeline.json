@@ -1,0 +1,256 @@
+{
+ "slug": "w09d11-card",
+ "title": "Why A2A, and the Agent Card",
+ "duration": 257.142,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 24.255,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 5.481,
+     "text": "A user asks your coordinator: is there a fee if I pay by debit card?"
+    },
+    {
+     "start": 6.881,
+     "end": 11.309,
+     "text": "The help agent knows. Another team runs it, on its own server."
+    },
+    {
+     "start": 12.459,
+     "end": 20.134,
+     "text": "So two questions. Why does an agent need a new protocol? And how does the caller learn what the agent can do? ..."
+    },
+    {
+     "start": 21.534,
+     "end": 23.055,
+     "text": "We answer both at the end."
+    }
+   ]
+  },
+  {
+   "id": "one",
+   "beat": "FAMILIAR + PAIN + WISH",
+   "start": 24.255,
+   "end": 57.528,
+   "lines": [
+    {
+     "start": 25.055,
+     "end": 31.963,
+     "text": "In the lesson Build an MCP server, you served tools over MCP: one request, one quick reply."
+    },
+    {
+     "start": 33.113,
+     "end": 40.105,
+     "text": "Now call the help agent that way. It plans, searches the docs, and asks back: which card network do you mean?"
+    },
+    {
+     "start": 41.505,
+     "end": 47.286,
+     "text": "A tool call has no place for that question. And the work takes minutes, so the call times out."
+    },
+    {
+     "start": 48.236,
+     "end": 51.966,
+     "text": "Well. This agent does not fit in a tool call."
+    },
+    {
+     "start": 52.916,
+     "end": 56.328,
+     "text": "We want to find the agent, give it a job, and follow the job to the end."
+    }
+   ]
+  },
+  {
+   "id": "review",
+   "beat": "ANALOGY + MAP",
+   "start": 57.528,
+   "end": 92.379,
+   "lines": [
+    {
+     "start": 58.328,
+     "end": 62.492,
+     "text": "For a picture, think of a power drill and a contractor."
+    },
+    {
+     "start": 63.442,
+     "end": 69.955,
+     "text": "A drill is a tool: press the trigger, and it does one thing, right away. This is an MCP tool."
+    },
+    {
+     "start": 70.905,
+     "end": 77.35,
+     "text": "A contractor first hands you a business card: name, trade and license. This is the Agent Card."
+    },
+    {
+     "start": 78.3,
+     "end": 83.27,
+     "text": "The job gets a number, and you can call to ask how it goes. This is a task."
+    },
+    {
+     "start": 84.22,
+     "end": 91.179,
+     "text": "The contractor can call back with a question, usually at dinner time. At the end, you get the finished work: the artifact."
+    }
+   ]
+  },
+  {
+   "id": "card",
+   "beat": "SHRINK + SHOW",
+   "start": 92.379,
+   "end": 120.008,
+   "lines": [
+    {
+     "start": 93.179,
+     "end": 98.997,
+     "text": "Now the real card: a small JSON file, at a fixed, well-known path on the host of the agent."
+    },
+    {
+     "start": 99.947,
+     "end": 103.383,
+     "text": "The coordinator fetches it once, before the first call."
+    },
+    {
+     "start": 104.333,
+     "end": 113.627,
+     "text": "The card says: I am bill pay help. Call me with JSON R P C at this address. I answer bill pay policy questions."
+    },
+    {
+     "start": 114.577,
+     "end": 118.808,
+     "text": "Log in with a bearer token: a secret string that you send with each request."
+    }
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + BREAK",
+   "start": 120.008,
+   "end": 155.459,
+   "lines": [
+    {
+     "start": 120.808,
+     "end": 129.548,
+     "text": "Now make a guess. The card asks for a bearer token. A caller sends a question with no token. What happens? ..."
+    },
+    {
+     "start": 132.748,
+     "end": 137.588,
+     "text": "The card says bearer, so the server rejects the call. That sounds fair."
+    },
+    {
+     "start": 138.738,
+     "end": 143.615,
+     "text": "Now run it. In our test, the call with no token got a full answer."
+    },
+    {
+     "start": 144.565,
+     "end": 148.394,
+     "text": "Well. The lock on the door was only a picture of a lock."
+    },
+    {
+     "start": 149.344,
+     "end": 154.259,
+     "text": "The card only describes the login. Your own code must check every token."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 155.459,
+   "end": 183.201,
+   "lines": [
+    {
+     "start": 156.259,
+     "end": 162.628,
+     "text": "A2A, the Agent2Agent protocol, is an open standard for agents that send work to other agents."
+    },
+    {
+     "start": 163.578,
+     "end": 170.346,
+     "text": "MCP is vertical: one agent and its tools. A2A is horizontal: agent to agent, across teams."
+    },
+    {
+     "start": 171.296,
+     "end": 177.57,
+     "text": "The Agent Card says who the agent is, and how to log in. A task carries the job and its state."
+    },
+    {
+     "start": 178.52,
+     "end": 182.001,
+     "text": "Parts carry text and data, and an artifact holds the result."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 183.201,
+   "end": 223.632,
+   "lines": [
+    {
+     "start": 184.001,
+     "end": 190.581,
+     "text": "Does every call between agents need A2A? No. Ask three questions."
+    },
+    {
+     "start": 191.531,
+     "end": 199.847,
+     "text": "Is the agent in the same process? Then call a function. A network hop only adds delay and failures."
+    },
+    {
+     "start": 200.797,
+     "end": 207.858,
+     "text": "Must the work survive a restart? Then use a workflow, as in the lesson Durable agents with Temporal."
+    },
+    {
+     "start": 208.808,
+     "end": 216.296,
+     "text": "Does another team or language own the agent, or is the work long? Then A2A fits."
+    },
+    {
+     "start": 217.246,
+     "end": 222.432,
+     "text": "And A2A has a price: one more hop, one more card, and a token to check."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 223.632,
+   "end": 257.142,
+   "lines": [
+    {
+     "start": 224.432,
+     "end": 232.68,
+     "text": "Back to our questions. Why a new protocol? An agent works like a contractor, and a tool works like a drill."
+    },
+    {
+     "start": 233.63,
+     "end": 242.05,
+     "text": "A contractor takes time, asks back and belongs to another team. A2A gives it a card, a task and an artifact."
+    },
+    {
+     "start": 243.0,
+     "end": 248.217,
+     "text": "How does the caller learn what the agent can do? It reads the Agent Card first."
+    },
+    {
+     "start": 249.167,
+     "end": 253.306,
+     "text": "The card only describes the login. Your code checks every token."
+    },
+    {
+     "start": 254.256,
+     "end": 255.942,
+     "text": "Next: the life of a task."
+    }
+   ]
+  }
+ ]
+}

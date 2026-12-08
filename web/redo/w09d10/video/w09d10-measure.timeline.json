@@ -1,0 +1,251 @@
+{
+ "slug": "w09d10-measure",
+ "title": "Score a team of agents, and find who failed",
+ "duration": 266.203,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 32.552,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 7.135,
+     "text": "A user asks the team: did payment forty-three go through? If not, pay that bill again."
+    },
+    {
+     "start": 8.085,
+     "end": 12.17,
+     "text": "The final answer reads well. It says the payment is done."
+    },
+    {
+     "start": 13.32,
+     "end": 19.87,
+     "text": "Then you open the payments table. Billing paid a bill. The wrong bill."
+    },
+    {
+     "start": 21.02,
+     "end": 26.653,
+     "text": "So how do you score a team of agents? And when a run fails, which agent do you fix? ..."
+    },
+    {
+     "start": 28.053,
+     "end": 31.352,
+     "text": "Keep both questions. We answer them at the end."
+    }
+   ]
+  },
+  {
+   "id": "one",
+   "beat": "FAMILIAR + PAIN + WISH",
+   "start": 32.552,
+   "end": 62.488,
+   "lines": [
+    {
+     "start": 33.352,
+     "end": 40.396,
+     "text": "So far, you scored one bot on its final answer. A judge read the reply and gave a grade."
+    },
+    {
+     "start": 41.346,
+     "end": 47.39,
+     "text": "Try that here. The judge reads: the payment is done. It gives a pass."
+    },
+    {
+     "start": 48.34,
+     "end": 55.345,
+     "text": "The judge never sees the ticket, the tools or the table. Well. This is a pass for a wrong payment."
+    },
+    {
+     "start": 56.295,
+     "end": 61.288,
+     "text": "What we want is a view of every step, in order, and a check on each one."
+    }
+   ]
+  },
+  {
+   "id": "review",
+   "beat": "ANALOGY + MAP",
+   "start": 62.488,
+   "end": 99.817,
+   "lines": [
+    {
+     "start": 63.288,
+     "end": 66.546,
+     "text": "For a picture, think of the review after a flight with a problem."
+    },
+    {
+     "start": 67.496,
+     "end": 72.433,
+     "text": "First, the reviewers check that the plane landed safely. This is the end state."
+    },
+    {
+     "start": 73.583,
+     "end": 82.761,
+     "text": "Then they read the flight recorder, in order. This is the trace. A checklist catches the skipped steps: those are the code checks."
+    },
+    {
+     "start": 83.711,
+     "end": 90.735,
+     "text": "A reviewer judges how clear the radio calls were. This is the judge, and it scores only the words."
+    },
+    {
+     "start": 91.685,
+     "end": 98.617,
+     "text": "And the first wrong call names the crew member to talk to. In our code, a function called blame does the same."
+    }
+   ]
+  },
+  {
+   "id": "places",
+   "beat": "SHRINK + SHOW",
+   "start": 99.817,
+   "end": 136.299,
+   "lines": [
+    {
+     "start": 100.617,
+     "end": 103.265,
+     "text": "So check each place where a team can fail."
+    },
+    {
+     "start": 104.215,
+     "end": 111.066,
+     "text": "Routing: did the coordinator pick the right workers? Handoffs: did each ticket carry every ID?"
+    },
+    {
+     "start": 112.466,
+     "end": 120.88,
+     "text": "Each agent: given its ticket, did the worker do its part? The trajectory: the right tools, in order, with no forbidden call?"
+    },
+    {
+     "start": 122.28,
+     "end": 128.769,
+     "text": "The whole run: did it pass on all three tries? And the cost: model calls, dollars and seconds."
+    },
+    {
+     "start": 129.719,
+     "end": 135.099,
+     "text": "One place is the anchor: the end state. Here, the end state is the payments table."
+    }
+   ]
+  },
+  {
+   "id": "checks",
+   "beat": "SHOW + NAME",
+   "start": 136.299,
+   "end": 165.296,
+   "lines": [
+    {
+     "start": 137.099,
+     "end": 145.576,
+     "text": "Each test case says what a good run must show. The route, the IDs in the ticket, the tools, and the bills that get a payment."
+    },
+    {
+     "start": 146.526,
+     "end": 153.001,
+     "text": "Seven small checks in code read the trace and the table. Code checks a path the same way every time."
+    },
+    {
+     "start": 153.951,
+     "end": 157.644,
+     "text": "The judge reads only the answer, and checks it against the notes of the workers."
+    },
+    {
+     "start": 158.794,
+     "end": 164.096,
+     "text": "So the rule: check paths and end states in code, and let a judge score only the wording."
+    }
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + BREAK",
+   "start": 165.296,
+   "end": 197.058,
+   "lines": [
+    {
+     "start": 166.096,
+     "end": 175.225,
+     "text": "Now make a guess. The retry case fails three checks: the ticket, the tool order and the end state. Which agent do you fix? ..."
+    },
+    {
+     "start": 178.425,
+     "end": 181.702,
+     "text": "Billing paid the wrong bill, so billing looks guilty."
+    },
+    {
+     "start": 182.852,
+     "end": 189.442,
+     "text": "Now read the trace in order. The coordinator wrote the ticket first, and the payment ID is gone."
+    },
+    {
+     "start": 190.392,
+     "end": 195.858,
+     "text": "Billing did a reasonable thing with a vague ticket. It paid the next bill due."
+    }
+   ]
+  },
+  {
+   "id": "blame",
+   "beat": "NAME + GUARDRAIL",
+   "start": 197.058,
+   "end": 230.098,
+   "lines": [
+    {
+     "start": 197.858,
+     "end": 204.488,
+     "text": "So fix the coordinator. Look for the first bad event, because the later ones often only follow it."
+    },
+    {
+     "start": 205.438,
+     "end": 211.364,
+     "text": "The blame function walks the checks in pipeline order. The first check that fails names the owner."
+    },
+    {
+     "start": 212.314,
+     "end": 220.988,
+     "text": "A study called MAST read over sixteen hundred traces of agent teams. Better prompts raised success by at most fifteen point six percent."
+    },
+    {
+     "start": 222.138,
+     "end": 228.898,
+     "text": "So pair each prompt fix with a check in code. A prompt is a request. A check in code is a rule."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 230.098,
+   "end": 266.203,
+   "lines": [
+    {
+     "start": 230.898,
+     "end": 238.805,
+     "text": "Back to our questions. How do you score a team? Check each place, with the end state as the anchor."
+    },
+    {
+     "start": 239.755,
+     "end": 244.483,
+     "text": "Code checks the paths and the table. A judge scores only the words."
+    },
+    {
+     "start": 245.433,
+     "end": 250.628,
+     "text": "And which agent do you fix? The owner of the first check that fails."
+    },
+    {
+     "start": 251.778,
+     "end": 260.102,
+     "text": "Then guard it. On each pull request, a cheap gate checks the routing. Every night, the full suite runs three times."
+    },
+    {
+     "start": 261.052,
+     "end": 265.003,
+     "text": "Next, your coordinator calls an agent that runs as a separate service."
+    }
+   ]
+  }
+ ]
+}

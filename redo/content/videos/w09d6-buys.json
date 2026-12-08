@@ -1,0 +1,89 @@
+{
+ "slug": "w09d6-buys",
+ "title": "What a framework buys you, and LangGraph again",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A teammate asks: why write our own agent loop, when a framework does all of it in one import?",
+    "It is a fair question.",
+    "So what do you give up when you import one? ...",
+    "Keep that question. We answer it at the end."
+   ]
+  },
+  {
+   "id": "own",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with what you already own.",
+    "Your own agent loop, about fifty lines. It asks the model, runs a tool, and asks again.",
+    "The approval gate, about a hundred lines. And the durable run on Temporal, about a hundred more.",
+    "You know what each request sends to the model, because you wrote it."
+   ]
+  },
+  {
+   "id": "wish",
+   "beat": "WISH + BREAK",
+   "lines": [
+    "Still, that is a lot of code to own. So here is the wish: one import, and all of it works.",
+    "So you import a framework, and you add a second agent for refunds, with a handoff.",
+    "Then a strange thing happens. For a plain question about a bill, the model hands the chat to the refunds agent.",
+    "Why? You log the request, and there it is. An extra tool, transfer to refunds agent, with a description that you never wrote.",
+    "Well. The model read that text on every call. You never did."
+   ]
+  },
+  {
+   "id": "flat",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a furnished flat.",
+    "You move in fast. Someone already chose the bed, the lamps, and where the wires run.",
+    "Now map it. The furniture is the loop, the state, the approvals and the tracing. The wires are the prompts and retries that the framework adds.",
+    "When a lamp flickers, you need to know where its wire goes. Or you guess.",
+    "The picture breaks at one point. Wires in a flat stay the same. Hidden prompts reach the model on every call, and they change what it does."
+   ]
+  },
+  {
+   "id": "show",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now shrink it to a graph that you already know. Three nodes: propose, approve and pay. No model at all.",
+    "The approve node prints a line, then calls interrupt. The run stops, and the checkpointer saves the state.",
+    "Then we resume with a yes. Pause, and make a guess. How many times does the approve node print its line?",
+    "It prints the line twice. On resume, LangGraph runs the interrupted node again, from the top.",
+    "So a write above the interrupt happens twice. Two pending requests, from one click."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "So let us name the parts.",
+    "The part that saves the state after each step is the checkpointer.",
+    "The name of one saved run is the thread I D.",
+    "The pause is an interrupt. A command with a resume value continues the run on the same thread."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "This power has rules, though.",
+    "Put each write below the interrupt, or give it a key.",
+    "Never wrap the interrupt in a bare try and except. The pause is an exception, and a bare except swallows it.",
+    "And the in-memory saver dies with the process. Production needs a database checkpointer."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, what do you give up when you import a framework? The view of what it sends, unless you log it.",
+    "A framework packages parts that you already understand. Know what it does before you depend on it.",
+    "Next, the agent S D Ks from the model vendors, and how to choose."
+   ]
+  }
+ ]
+}
