@@ -132,6 +132,8 @@ export default {
     if (publicMedia.has(path)) return env.ASSETS.fetch(request);
     // free lessons' new pages (redo/free.json, written by redo/pipeline/live_index.py), with their media
     if (path === "/redo/free.json") return withCache(await env.ASSETS.fetch(request), "no-cache");
+    // the search index of the free lessons only (redo/pipeline/search_index.py); /redo/search.json stays signed-in
+    if (path === "/redo/search-free.json") return withCache(await env.ASSETS.fetch(request), "no-cache");
     if (!publicRedo) publicRedo = new Set(await (await env.ASSETS.fetch(new Request(url.origin + "/redo/free.json"))).json().catch(() => []));
     const lid = (path.match(/^\/redo\/([a-z0-9]+)(?:\/|$)/) || [])[1];
     if (lid && publicRedo.has(lid)) return withCache(await env.ASSETS.fetch(request), path.endsWith("/") || path.endsWith(".html") ? "no-cache" : "public, max-age=604800");

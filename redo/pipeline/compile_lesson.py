@@ -72,7 +72,13 @@ def plain(s):
     return " ".join(parts)
 
 
+PYG = re.compile(r'<span class="(n|o|p|k|kn|nn|nb|nf|s|s1|s2|mi|mf|c1|w)">')
+
+
 def hl(lang, src):
+    # a lesson file may hold code that is already highlighted: take it back to plain text, or the page shows the tags
+    if PYG.search(src or "") and (lang or "") not in ("html", "xml"):
+        src = html.unescape(re.sub(r"<[^>]+>", "", src))
     try:
         lex = get_lexer_by_name(ALIAS.get(lang, lang or "text"))
     except Exception:

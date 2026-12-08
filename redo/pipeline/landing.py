@@ -180,6 +180,11 @@ footer a { color: var(--ink-2); }
   #tilesWide { display: none; } #tilesTall { display: block; }
   .li-min { display: none; }
 }
+@media (max-width: 420px) {
+  /* phone: the search button joined the bar, so the name may take two lines */
+  .top { padding: 0 10px; gap: 8px; } .nav { gap: 7px; } #signin { padding: 0 10px; }
+  .brand { gap: 7px; min-width: 0; white-space: normal; line-height: 1.15; } .brand mark { white-space: nowrap; }
+}
 """
 
 BRAND = ('<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 25 8.5 14 14 3 8.5Z" fill="#cfe3b2" stroke="#211e1b" stroke-width="1.4" stroke-linejoin="round"/>'
@@ -210,6 +215,7 @@ try{{if(localStorage.getItem('afz-theme')==='dark')document.documentElement.data
     <a class="hide-s" href="#how">How a lesson works</a>
     <a class="hide-s" href="#map">Course map</a>
     <a class="hide-s" href="/app">Course app</a>
+    <button class="srch-btn" id="srchBtn" aria-label="Search the course" title="Search (/)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button>
     <a class="ido-btn ido-btn--ghost" id="signin" href="/login?next=/">Sign in</a>
     <button class="switch" id="theme" role="switch" aria-checked="false" aria-label="Dark theme"></button>
   </nav>
@@ -265,6 +271,7 @@ try{{if(localStorage.getItem('afz-theme')==='dark')document.documentElement.data
 <script>{(SITE / "library.js").read_text()}</script>
 <script>{HERO_JS}</script>
 <script>{TILES_JS}</script>
+<script>{(SITE / "search.js").read_text()}</script>
 <script>
 (function () {{
   var t = document.getElementById('theme'), html = document.documentElement;

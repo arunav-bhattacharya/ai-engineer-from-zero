@@ -50,6 +50,7 @@ done
 
 python3 redo/pipeline/live_index.py   # the main page sends live lessons to their redo page
 python3 redo/pipeline/landing.py      # the landing page at /: its course map marks the live lessons
+python3 redo/pipeline/search_index.py # the site search: web/redo/search.json (signed in) and search-free.json (public)
 
 [ $DRY = 1 ] && { echo "dry run: nothing committed"; exit 0; }
 git add redo/content redo/videos redo/site redo/sample web/redo web/index.html web/home
