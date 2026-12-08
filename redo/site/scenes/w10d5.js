@@ -1,0 +1,163 @@
+/* w10d5 · Cost control and model routing: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   The customer, 6 cells along U the bill-pay bot (an app), 6 along V the router post, then the cheap model 6 more along V
+   and the strong model 6 along U from the post. The eval table (or the price coins, or the budget gauge) closes the
+   diamond. The trace log is 6 cells along U from the bot, the prompt cache 8 along -V. Each step is a run of beats
+   (content/w10d5.tour.json). */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  var O = { user: G.person(-336, 0), app: G.app(-252, 42), post: G.signpost(-168, 0), small: G.model(-84, -42), large: G.model(-84, 42),
+    side: G.table(0, 0, 4, 3), coins: G.coins(0, 0, 3), gauge: G.gauge(0, 0), log: G.ledger(-168, 84), cache: { x: -364, y: 98, a: 34, t: 30 } };
+  var USER_SAY = { x: -300, y: -84 }, MODEL_SAY = { x: -20, y: -118 };
+  var R = function (i) { return { x: 312, y: -74 + i * 34 }; };   // the right column of notes
+  var STEPS = [
+    { t: 'Price every call', short: 'The whole trace', sec: 0 },
+    { t: 'Price the whole trace', short: 'Pick the model', sec: 0 },
+    { t: 'The model choice outweighs every trim', short: 'Routing', sec: 1 },
+    { t: 'Route easy questions to the cheap model', short: 'Quality per tier', sec: 2 },
+    { t: 'Check quality per tier', short: 'Cache and batch', sec: 2 },
+    { t: 'Cache the stable start, batch what can wait', short: 'Caps', sec: 3 },
+    { t: 'Cap every level, and know how each cap fails', short: '', sec: 4 }
+  ];
+  var NB = [4, 4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
+  var EASY = 'When does AutoPay run?', HARD = 'Why did my payment fail twice this month?';
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    var hi = {}, hot = [], pn = {};
+    var routed = s >= 3, evals = s === 4, cache = s === 5, gauge = s === 6, coins = s === 0 && at(3) || s === 2;
+    var on = function () { for (var i = 0; i < arguments.length; i++) hi[arguments[i]] = true; };
+    var heat = function () { for (var i = 0; i < arguments.length; i++) hot.push(arguments[i]); };
+    // what each beat lights up
+    if (s === 0) [function () { on('user'); heat('ua'); }, function () { on('small'); heat('am'); }, function () { on('log'); heat('al'); }, function () { on('coins'); }][b]();
+    if (s === 1) [function () { on('small', 'app'); heat('am'); }, function () { on('log'); heat('al'); }, function () { on('log'); }, function () { on('app'); }][b]();
+    if (s === 2) [function () { on('small', 'coins'); }, function () { on('coins'); }, function () { on('coins'); }, function () { on('small'); heat('am'); }][b]();
+    if (s === 3) [function () { on('post', 'small'); heat('ap', 'ps'); }, function () { on('post', 'large'); heat('ap', 'pl'); }, function () { on('small', 'large'); heat('ps', 'pl'); }, function () { on('large'); }][b]();
+    if (s === 4) [function () { on('small'); heat('ps'); }, function () { on('side'); heat('se', 'le'); }, function () { on('side'); }, function () { on('side'); }][b]();
+    if (s === 5) [function () { on('cache'); heat('ac'); }, function () { on('cache'); }, function () { on('cache'); heat('ac'); }, function () { on('app'); }][b]();
+    if (s === 6) [function () { on('small', 'large'); }, function () { on('app'); }, function () { on('gauge'); }, function () { on('app'); }][b]();
+
+    var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
+    var L = { ua: D.Connect(O.user, O.app, { id: 'ua', heads: 'both', variant: v('ua') }), al: D.Connect(O.app, O.log, { id: 'al', heads: 'end', variant: v('al') }) };
+    if (!routed) L.am = D.Connect(O.app, O.small, { id: 'am', heads: 'both', variant: v('am') });
+    else {
+      L.ap = D.Connect(O.app, O.post, { id: 'ap', heads: 'end', variant: v('ap') });
+      L.ps = D.Connect(O.post, O.small, { id: 'ps', heads: 'both', variant: v('ps') });
+      L.pl = D.Connect(O.post, O.large, { id: 'pl', heads: 'both', variant: v('pl') });
+    }
+    if (evals) { L.se = D.Connect(O.small, O.side, { id: 'se', heads: 'end', variant: v('se') }); L.le = D.Connect(O.large, O.side, { id: 'le', heads: 'end', variant: v('le') }); }
+    if (cache) L.ac = D.Connect(O.app, O.cache, { id: 'ac', heads: 'both', variant: v('ac') });
+    var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
+
+    var arm = function (dir, label, lit) { return { dir: dir, label: label, on: lit }; };
+    var big = s === 2 ? ['Haiku 5.5', 'Sonnet 5.5', 'Opus 5.5', 'Haiku 5.5'][b] : 'Sonnet 5.5';
+    var ents = D.Ledger({ x: O.log.x, y: O.log.y, rows: s === 1 && at(1) ? 5 : 3, highlight: hi.log }) +
+      (cache ? D.Cylinder({ x: O.cache.x, y: O.cache.y, rx: 34, h: 30, mat: 'yellow', highlight: hi.cache }) : '') +
+      (routed ? D.Model({ x: O.large.x, y: O.large.y, highlight: hi.large, glow: hi.large }) : '') +
+      (evals ? D.Table({ x: O.side.x, y: O.side.y, rows: 4, cols: 3, status: at(2) ? ['ok', 'bad', 'ok', 'ok'] : ['', '', '', ''], highlight: hi.side }) : '') +
+      (coins ? D.Coins({ x: O.coins.x, y: O.coins.y, stacks: s === 2 ? [1, 5, 10] : [1, 1, 1], highlight: hi.coins }) : '') +
+      (gauge ? D.Gauge({ x: O.gauge.x, y: O.gauge.y, value: at(2) ? .84 : .5, highlight: hi.gauge }) : '') +
+      D.Model({ x: O.small.x, y: O.small.y, highlight: hi.small, glow: hi.small }) +
+      (routed ? D.Signpost({ x: O.post.x, y: O.post.y, highlight: hi.post, arms: [arm('V', 'small', s === 3 && (now(0) || now(2))), arm('U', 'large', s === 3 && (now(1) || now(2)))] }) : '') +
+      D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
+      D.Person({ x: O.user.x, y: O.user.y, role: 'customer', face: 'right', highlight: hi.user });
+    var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
+    var name = function (k, text, dx) { var p = pn[k] || [text, tone(k)]; return P({ x: O[k].x + (dx || 0), y: G.under(O[k]), text: p[0], tone: p[1] }); };
+    var over = P({ x: O.user.x - 64, y: O.user.y + 20, text: 'Customer', tone: tone('user') }) + name('app', 'Bill-pay bot') +
+      P({ x: O.log.x + 30, y: O.log.y + 46, text: s === 1 && at(1) ? 'trace: 5 calls' : s === 0 && at(2) ? 'trace: 1,500 in, 200 out' : 'trace', tone: tone('log') }) +
+      P({ x: O.small.x + 80, y: O.small.y - 4, text: routed ? 'small: Haiku 5.5' : big, tone: tone('small') });
+    if (routed) over += P({ x: O.large.x + 44, y: O.large.y + 56, text: 'large: Sonnet 5.5', tone: tone('large') });
+    if (cache) over += P({ x: O.cache.x, y: O.cache.y + 52, text: 'prompt cache', tone: tone('cache') });
+    if (evals) over += P({ x: O.side.x + 70, y: O.side.y + 40, text: 'eval suite, per tier', tone: tone('side') });
+    if (gauge) over += P({ x: O.gauge.x + 60, y: O.gauge.y + 46, text: at(2) ? 'daily budget: 84%' : 'daily budget', tone: at(2) ? 'sand' : tone('gauge') });
+    if (coins) over += P({ x: O.coins.x + 24, y: O.coins.y + 68, text: s === 2 ? 'price per question' : 'half a cent', tone: tone('coins') });
+
+    var pk = '', anims = [];
+    var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 170, enter: now(k) }); };
+    var note = function (i, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: R(i).x, y: R(i).y, text: text, tone: tone }) + '</g>'; };
+    var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); };
+    if (s === 0) {
+      if (now(0)) over += say(USER_SAY, EASY, 'ask', 0);
+      over += note(0, 'cost = tokens × price, in and out', 'violet', 0);
+      if (at(1)) over += note(1, 'in: 1,500 × $2 per million = $0.003', 'sand', 1);
+      if (at(1)) over += note(2, 'out: 200 × $10 per million = $0.002', 'sand', 1);
+      if (at(2)) over += note(3, 'the tracer records both counts', 'mint', 2);
+      if (at(3)) over += note(4, 'one question: half a cent', 'violet', 3);
+      if (now(0)) go('ua', 'q', 'req');
+      if (now(1)) { go('am', 'm', 'req'); go('am', 'm2', 'back', { back: true, delay: 1000 }); }
+      if (now(2)) go('al', 'l', 'mine');
+    }
+    if (s === 1) {
+      over += note(0, 'an agent: four tools, five model calls', 'sand', 0);
+      if (at(1)) over += note(1, 'price every call in the trace', 'mint', 1);
+      if (at(2)) over += note(2, 'a stream: usage is a running total', 'sand', 2);
+      if (at(2)) over += note(3, 'take the last value; do not add them', 'danger', 2);
+      if (at(3)) over += note(4, 'cost per feature, not one average', 'violet', 3);
+      if (now(0)) for (var k = 0; k < 3; k++) { go('am', 'm' + k, 'req', { delay: k * 900 }); go('am', 'b' + k, 'back', { back: true, delay: k * 900 + 450 }); }
+      if (now(1)) go('al', 'l', 'mine');
+    }
+    if (s === 2) {
+      over += note(0, 'Haiku 5.5: $0.10 in, $0.50 out', 'mint', 0);
+      if (at(1)) { over += note(1, 'Sonnet 5.5: $2 in, $10 out', 'sand', 1); over += note(2, 'Opus 5.5: $4 in, $20 out', 'sand', 1); }
+      if (at(2)) over += note(3, 'Opus per token: 40 × Haiku', 'danger', 2);
+      if (at(3)) over += note(4, 'Haiku over 100K tokens: 5 × the base', 'sand', 3);
+      if (now(3)) { go('am', 'm', 'req'); go('am', 'm2', 'back', { back: true, delay: 1000 }); }
+    }
+    if (s === 3) {
+      if (now(0)) over += say(USER_SAY, EASY, 'ask', 0);
+      if (now(1)) over += say(USER_SAY, HARD, 'ask', 1);
+      if (now(2)) over += say(MODEL_SAY, 'NOT SURE', 'bot', 2);
+      over += note(0, 'easy: the cheap model', 'mint', 0);
+      if (at(1)) over += note(1, 'long, multi-part or why: the strong model', 'violet', 1);
+      if (at(2)) over += note(2, 'NOT SURE: escalate once', 'sand', 2);
+      if (at(3)) over += note(3, 'an escalated question pays for both calls', 'danger', 3);
+      if (now(0)) { go('ap', 'q', 'req'); go('ps', 'q2', 'req', { delay: 1000 }); }
+      if (now(1)) { go('ap', 'q', 'req'); go('pl', 'q2', 'req', { delay: 1000 }); }
+      if (now(2)) { go('ps', 'u', 'back', { back: true }); go('pl', 'e', 'req', { delay: 1000 }); }
+    }
+    if (s === 4) {
+      over += note(0, 'a worse answer raises no error', 'danger', 0);
+      if (at(1)) over += note(1, 'the eval suite, with the router on', 'mint', 1);
+      if (at(2)) over += note(2, 'compare the pass rates per tier', 'violet', 2);
+      if (at(3)) { over += note(3, 'a gateway fallback can swap the model', 'sand', 3); over += note(4, 'report the pass rate next to the saving', 'mint', 3); }
+      if (now(0)) go('ps', 'a', 'back', { back: true });
+      if (now(1)) { go('se', 's', 'mine'); go('le', 'l', 'mine', { delay: 500 }); }
+    }
+    if (s === 5) {
+      over += note(0, 'prompt cache: the stable start', 'mint', 0);
+      if (at(1)) { over += note(1, 'cache write: 1.25 × input, for 5 minutes', 'sand', 1); over += note(2, 'cache read: 0.1 × input, or less', 'mint', 1); }
+      if (at(2)) over += note(3, 'stable text first, the question last', 'violet', 2);
+      if (at(3)) over += note(4, 'Batch API: half price, for work that can wait', 'mint', 3);
+      if (now(0)) go('ac', 'c', 'req');
+      if (now(2)) go('ac', 'c', 'back', { back: true });
+    }
+    if (s === 6) {
+      over += note(0, 'per call: max_tokens, a cut-off', 'mint', 0);
+      if (at(1)) over += note(1, 'per agent run: a turn limit', 'mint', 1);
+      if (at(2)) { over += note(2, 'per user, per day: a budget', 'mint', 2); over += note(3, 'alert at 80 percent', 'sand', 2); }
+      if (at(3)) over += note(4, 'a spend-cap 429: never retry in a loop', 'danger', 3);
+    }
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims,
+      label: 'The bill-pay bot on an isometric floor. Questions pass a router post that sends easy ones to a cheap model and hard ones to a strong model, the bot writes each call to a trace, and an eval table checks both tiers.' };
+  }
+  // Readouts: questions a newcomer would ask, answered in plain words.
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var C = [
+      [b < 3 ? ['Work it out', 'warn'] : ['Half a cent', 'warn'], ['Sonnet 5.5', 'warn'], ['Nothing yet', 'warn']],
+      [['Five calls, one trace', 'warn'], ['Sonnet 5.5', 'warn'], ['Nothing yet', 'warn']],
+      [['A fortieth of a cent', 'good'], ['Your choice of model', 'good'], ['Nothing yet', 'warn']],
+      [['Less, on easy questions', 'good'], ['A router', 'good'], ['Escalation', 'good']],
+      [['Less, on easy questions', 'good'], ['A router', 'good'], ['Evals per tier', 'good']],
+      [['Less again: cache, batch', 'good'], ['A router', 'good'], ['Evals per tier', 'good']],
+      [['Capped per day', 'good'], ['A router', 'good'], ['Evals per tier', 'good']]
+    ][s];
+    return [['Cost of one question', C[0][0], C[0][1]], ['Who answers?', C[1][0], C[1][1]], ['What guards quality?', C[2][0], C[2][1]]];
+  }
+  window.LESSON_STAGE = {
+    id: 'w10d5', title: 'Cost control and model routing', level: 'Intermediate',
+    legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['model call', '#efb041', 1], ['trace record', '#b79ce6'], ['escalation', '#e5534b', 1]],
+    viewBox: [-440, -190, 880, 365],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
+  };
+})();

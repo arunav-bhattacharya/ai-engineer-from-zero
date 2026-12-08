@@ -1,0 +1,77 @@
+{
+ "slug": "w10d5-price",
+ "title": "Price it first, then pick the model",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "lines": [
+    "Your bill-pay bot answers ten thousand questions a day. Your manager asks a fair question: what does the bot cost each month?",
+    "You already price card payments per transaction. So what does one question cost? ..."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT",
+   "lines": [
+    "Make a guess. You can trim the system prompt by ten percent, or you can switch to a cheaper model. Which change cuts the bill more?",
+    "Hold that guess. First, we price one question."
+   ]
+  },
+  {
+   "id": "parcel",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think of a parcel. The courier charges its weight times the rate per kilo.",
+    "Now map it. The weight is the token count. The rate per kilo is the price per token. And the courier is the model.",
+    "Where does the picture break? A courier charges one rate per kilo. A model charges five times more for a token that it writes than for a token that it reads."
+   ]
+  },
+  {
+   "id": "price",
+   "beat": "SHOW + NAME",
+   "lines": [
+    "So price one question. Fifteen hundred tokens go in, and two hundred tokens come out.",
+    "On Sonnet, the input costs three tenths of a cent, and the output costs two tenths. Together, half a cent.",
+    "The rule: tokens in times the input price, plus tokens out times the output price. The tracer from the Tracing lesson records both counts."
+   ]
+  },
+  {
+   "id": "trace",
+   "beat": "BREAK",
+   "lines": [
+    "Now a trap. A team prices one call per request, but the real bill comes out higher. Why?",
+    "Their agent has four tools, so it makes five model calls: one for each tool, and one for the final answer.",
+    "And in a stream, each usage event holds the running total so far. So price every call in the trace, and take the last usage value."
+   ]
+  },
+  {
+   "id": "reveal",
+   "beat": "SHOW",
+   "lines": [
+    "Now, back to your guess. Opus costs forty times more per token than Haiku.",
+    "At ten thousand questions a day, one month costs about seventy five dollars on Haiku, fifteen hundred on Sonnet, and three thousand on Opus.",
+    "A ten percent trim saves at most ten percent. The choice of model moves the bill forty times."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "But the cheaper courier must still deliver. A cheaper model can give a worse answer, and nothing raises an error.",
+    "So run your eval suite on each model before you switch, and compare the pass rates.",
+    "And check the price tier. On Haiku, a prompt over one hundred thousand tokens is billed at five times the base rate."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So, back to the question. What does one question cost? Its tokens times the price, for every call in the trace.",
+    "And the model that you pick moves the bill the most. So price first, then pick the model, then check the quality.",
+    "Next: routing, which sends each question to the right model."
+   ]
+  }
+ ]
+}

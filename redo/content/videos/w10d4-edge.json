@@ -1,0 +1,69 @@
+{
+ "slug": "w10d4-edge",
+ "title": "Mask at the edge, before the first copy",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "lines": [
+    "A customer types a full card number into your bill-pay bot, and asks about a double charge.",
+    "You already keep card numbers in a vault, and pass tokens around. So where does this number end up? ..."
+   ]
+  },
+  {
+   "id": "copies",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Make a guess. How many copies of the number does one message make?",
+    "Follow it. The prompt goes to the model provider. Your app logs the turn. The tracer stores the text.",
+    "And the model echoes the number in its reply. That makes four copies, and each one can leak."
+   ]
+  },
+  {
+   "id": "receipt",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think of the receipt from a shop. It shows only the last four digits of your card.",
+    "Now map it. The receipt is the masked text. The thief who finds the receipt in the bin is anyone who reads your logs.",
+    "Where does the picture break? A shop prints one receipt, and you can see it. Your app makes copies that nobody prints."
+   ]
+  },
+  {
+   "id": "late",
+   "beat": "BREAK",
+   "lines": [
+    "So a team masks the prompt, just before the model call. The provider now sees only the last four digits.",
+    "But the app wrote the log line first, and the tracer stored the raw text. Two copies still hold the full number.",
+    "A late mask protects only the copies after it."
+   ]
+  },
+  {
+   "id": "edge",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "So move the mask to the edge, the point where the text first enters your code.",
+    "The mask swaps the number for a short tag: card ending one one one one.",
+    "Now the model, the log and the trace see only the tag. And a reply mask catches a number that the model echoes."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Two more places need care. Some tools turn trace capture on by default, so check that setting.",
+    "And a detokenize tool gives the real number back. As reported, new P C I guidance puts an agent with that tool in scope.",
+    "As a second layer, a turn with a card number stays on the local model, on your own machine."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So, back to the question. Where does one card number end up? In every store before your mask.",
+    "So mask once, at the edge, and mask the reply. Then every copy holds only the last four digits.",
+    "Next: masking versus truncation, and the Luhn check."
+   ]
+  }
+ ]
+}

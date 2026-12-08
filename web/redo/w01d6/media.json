@@ -4,6 +4,18 @@
  ],
  "videos": [
   {
+   "slug": "w01d6-errors",
+   "title": "Read before you measure: error analysis",
+   "after": 3,
+   "duration": 214.486
+  },
+  {
+   "slug": "w01d6-grading",
+   "title": "Three graders, and pass@k vs pass^k",
+   "after": 2,
+   "duration": 217.353
+  },
+  {
    "slug": "w01d6-parts",
    "title": "The parts of an eval",
    "after": 1,
@@ -11,6 +23,290 @@
   }
  ],
  "cues": {
+  "w01d6-errors": [
+   [
+    0.8,
+    7.38,
+    "You want an eval for the F A Q bot of PayRiver. So you open an editor, and start a grader."
+   ],
+   [
+    8.53,
+    15.19,
+    "But what does the grader check? Wrong numbers? Tone? Format?"
+   ],
+   [
+    16.59,
+    20.936,
+    "You cannot measure everything. So what do you measure first?"
+   ],
+   [
+    22.936,
+    32.318,
+    "The usual reflex is to measure what is easy. Reply length. Valid JSON. A score from one to five."
+   ],
+   [
+    33.268,
+    36.43,
+    "Those graders pass, and the dashboard looks green."
+   ],
+   [
+    37.38,
+    45.189,
+    "Meanwhile the bot fails customers in ways that no grader checks. Without a look at real outputs, you measure only what is easy."
+   ],
+   [
+    47.189,
+    52.689,
+    "Think of a football coach after a bad month. Other teams scored many goals against the team."
+   ],
+   [
+    53.639,
+    63.552,
+    "Before the coach plans any new practice, the coach watches the video of each goal, and writes why it happened. A lost ball. A missed header."
+   ],
+   [
+    64.502,
+    72.549,
+    "The coach puts the notes into groups, one group per reason, and counts each group. The biggest group gets the first practice."
+   ],
+   [
+    73.499,
+    84.397,
+    "Map it. A goal against the team is a failed output. The note is a failure note. A group is a failure type. And the count tells you what to fix first."
+   ],
+   [
+    86.397,
+    93.942,
+    "Now do it with the bot. Read at least thirty real outputs, and note each failure in one plain sentence."
+   ],
+   [
+    94.892,
+    99.715,
+    "Take five replies from the F A Q bot logs. One note on each."
+   ],
+   [
+    100.665,
+    103.56,
+    "No scores yet. Only notes."
+   ],
+   [
+    105.56,
+    113.568,
+    "Group the notes. Replies one, two and five state a wrong number. Reply four used the wrong document."
+   ],
+   [
+    114.518,
+    120.501,
+    "How many failure types do you have, and which one gets fixed first? Pause, and make a guess."
+   ],
+   [
+    123.701,
+    129.089,
+    "Two types. The wrong number appears in three of the five replies, so it gets fixed first."
+   ],
+   [
+    131.089,
+    135.457,
+    "This process is called error analysis. It tells you what to measure."
+   ],
+   [
+    136.607,
+    143.745,
+    "Now pick a grader for each type. A wrong fee is easy to catch in code: the reply must contain twenty-five."
+   ],
+   [
+    144.695,
+    150.311,
+    "A wrong document needs a look at what the search retrieved. Your trace already records that."
+   ],
+   [
+    151.461,
+    160.013,
+    "Then write each case as one line of JSON, in a file in git, next to the code. Now this failure cannot come back unseen."
+   ],
+   [
+    162.013,
+    170.548,
+    "Where does the coach picture break? A team repeats a few known mistakes. A model can fail in new ways after each change."
+   ],
+   [
+    171.698,
+    176.157,
+    "So read new traces again and again, until no new failure types appear."
+   ],
+   [
+    177.107,
+    180.542,
+    "Anthropic's advice fits in three words: read the transcripts."
+   ],
+   [
+    181.492,
+    190.465,
+    "It also says that no single eval catches everything. Think of Swiss cheese. Each layer has holes, and several layers together catch most problems."
+   ],
+   [
+    192.465,
+    197.553,
+    "So what do you measure first? The failures that you found when you read the outputs."
+   ],
+   [
+    198.503,
+    203.348,
+    "Read, group, count, fix the biggest type, and turn it into a test."
+   ],
+   [
+    204.298,
+    213.286,
+    "In your own work, find one AI feature that you test by hand, and write down five real inputs for it. A later lesson builds a full eval suite."
+   ]
+  ],
+  "w01d6-grading": [
+   [
+    0.8,
+    6.827,
+    "Your eval runs the late-fee task three times. The results are pass, pass, fail."
+   ],
+   [
+    7.777,
+    9.99,
+    "Is that task a pass, or a fail?"
+   ],
+   [
+    11.39,
+    14.591,
+    "And before that: who decides what pass means for one reply?"
+   ],
+   [
+    16.591,
+    19.92,
+    "Start with the check that you already know: plain code."
+   ],
+   [
+    20.87,
+    28.758,
+    "Is the reply valid JSON? Does it mention twenty-five dollars? A code check is cheap, fast and exact."
+   ],
+   [
+    29.908,
+    35.686,
+    "But how does code grade the tone of a reply? Or check that the reply is complete?"
+   ],
+   [
+    37.686,
+    39.702,
+    "Think of a bakery that checks its bread."
+   ],
+   [
+    40.652,
+    45.238,
+    "A scale weighs every loaf. It is fast, cheap and exact."
+   ],
+   [
+    46.188,
+    54.849,
+    "A trained taster scores the crust against a short scorecard. And the head baker tastes a few loaves, and notices problems that nobody wrote down."
+   ],
+   [
+    55.799,
+    65.003,
+    "Map it. The scale is a code check. The taster is an L L M judge, a second model that grades against a rubric that you write."
+   ],
+   [
+    65.953,
+    71.412,
+    "The head baker is human review. It is slow, and it is where you find new kinds of failure."
+   ],
+   [
+    73.412,
+    76.408,
+    "Use the cheapest grader that can judge what you care about."
+   ],
+   [
+    77.358,
+    85.726,
+    "For judges, Husain and Shankar give three rules. First, make each grade a plain pass or fail, with no one to five scale."
+   ],
+   [
+    86.676,
+    92.532,
+    "Second, use one judge per failure type, with a narrow question. Did it promise a refund?"
+   ],
+   [
+    93.932,
+    101.872,
+    "Third, check a judge against one hundred to two hundred of your own labels before you trust it. A judge is a model too, and it can be wrong."
+   ],
+   [
+    103.872,
+    109.475,
+    "Now count the trials. Outputs vary, so you run each task several times."
+   ],
+   [
+    110.425,
+    118.955,
+    "Pass at k asks: did at least one of k trials pass? For pass, pass, fail, the answer is yes."
+   ],
+   [
+    119.905,
+    127.043,
+    "Pass to the power k asks: did all k trials pass? For pass, pass, fail, the answer is no."
+   ],
+   [
+    127.993,
+    132.875,
+    "As k grows, pass at k goes up, and pass to the power k goes down."
+   ],
+   [
+    134.875,
+    144.898,
+    "Say one trial passes seventy-five percent of the time. What is the chance that all three trials pass? Pause, and make a guess."
+   ],
+   [
+    148.098,
+    153.984,
+    "About forty-two percent. That is zero point seven five, three times over."
+   ],
+   [
+    154.934,
+    161.315,
+    "Pass at three is about ninety-eight percent. The same task gives two very different numbers."
+   ],
+   [
+    163.315,
+    168.138,
+    "So which number tells the truth? Go back to the bakery."
+   ],
+   [
+    169.088,
+    177.037,
+    "For the shop window, one good loaf out of three is enough. A regular customer buys a loaf every day, and meets every loaf."
+   ],
+   [
+    177.987,
+    186.365,
+    "Your customers are the regulars. For a feature that must work every time a customer uses it, pass to the power k is the honest number."
+   ],
+   [
+    187.315,
+    193.339,
+    "Even at ninety-nine percent per trial, ten trials in a row all pass only about ninety percent of the time."
+   ],
+   [
+    195.339,
+    204.848,
+    "So is pass, pass, fail a pass? Under pass at k, yes. Under pass to the power k, no."
+   ],
+   [
+    205.798,
+    212.097,
+    "Use the cheapest grader that works. Then pick the number that matches what your customer sees."
+   ],
+   [
+    213.047,
+    216.153,
+    "The next video asks a different question: what do you measure at all?"
+   ]
+  ],
   "w01d6-parts": [
    [
     0.8,
@@ -230,6 +526,474 @@
   ]
  },
  "sent": {
+  "w01d6-errors": {
+   "algieba": [
+    [
+     0.8,
+     2.945
+    ],
+    [
+     4.645,
+     2.585
+    ],
+    [
+     8.53,
+     1.32
+    ],
+    [
+     10.95,
+     0.833
+    ],
+    [
+     12.883,
+     0.477
+    ],
+    [
+     14.46,
+     0.58
+    ],
+    [
+     16.59,
+     1.552
+    ],
+    [
+     19.242,
+     1.544
+    ],
+    [
+     22.936,
+     3.074
+    ],
+    [
+     26.71,
+     1.1
+    ],
+    [
+     28.71,
+     1.095
+    ],
+    [
+     30.705,
+     1.463
+    ],
+    [
+     33.268,
+     3.013
+    ],
+    [
+     37.38,
+     3.388
+    ],
+    [
+     41.469,
+     3.57
+    ],
+    [
+     47.189,
+     2.399
+    ],
+    [
+     50.287,
+     2.252
+    ],
+    [
+     53.639,
+     6.311
+    ],
+    [
+     60.65,
+     1.075
+    ],
+    [
+     62.625,
+     0.777
+    ],
+    [
+     64.502,
+     5.163
+    ],
+    [
+     70.365,
+     2.034
+    ],
+    [
+     73.499,
+     0.61
+    ],
+    [
+     75.009,
+     2.24
+    ],
+    [
+     77.949,
+     1.486
+    ],
+    [
+     80.135,
+     1.442
+    ],
+    [
+     82.277,
+     1.97
+    ],
+    [
+     86.397,
+     1.652
+    ],
+    [
+     88.749,
+     5.043
+    ],
+    [
+     94.892,
+     2.759
+    ],
+    [
+     98.351,
+     1.214
+    ],
+    [
+     100.665,
+     1.119
+    ],
+    [
+     102.684,
+     0.726
+    ],
+    [
+     105.56,
+     0.783
+    ],
+    [
+     107.243,
+     3.32
+    ],
+    [
+     111.263,
+     2.154
+    ],
+    [
+     114.518,
+     3.174
+    ],
+    [
+     118.791,
+     1.56
+    ],
+    [
+     123.701,
+     0.619
+    ],
+    [
+     125.22,
+     3.719
+    ],
+    [
+     131.089,
+     2.26
+    ],
+    [
+     134.049,
+     1.258
+    ],
+    [
+     136.607,
+     1.872
+    ],
+    [
+     139.179,
+     4.416
+    ],
+    [
+     144.695,
+     2.856
+    ],
+    [
+     148.251,
+     1.91
+    ],
+    [
+     151.461,
+     4.771
+    ],
+    [
+     157.133,
+     2.731
+    ],
+    [
+     162.013,
+     1.641
+    ],
+    [
+     164.754,
+     2.069
+    ],
+    [
+     167.523,
+     2.875
+    ],
+    [
+     171.698,
+     4.309
+    ],
+    [
+     177.107,
+     3.286
+    ],
+    [
+     181.492,
+     2.678
+    ],
+    [
+     184.87,
+     1.044
+    ],
+    [
+     186.814,
+     3.502
+    ],
+    [
+     192.465,
+     1.339
+    ],
+    [
+     194.904,
+     2.499
+    ],
+    [
+     198.503,
+     4.695
+    ],
+    [
+     204.298,
+     5.783
+    ],
+    [
+     210.781,
+     2.355
+    ]
+   ]
+  },
+  "w01d6-grading": {
+   "algieba": [
+    [
+     0.8,
+     2.807
+    ],
+    [
+     4.307,
+     2.37
+    ],
+    [
+     7.777,
+     2.063
+    ],
+    [
+     11.39,
+     3.051
+    ],
+    [
+     16.591,
+     3.179
+    ],
+    [
+     20.87,
+     1.642
+    ],
+    [
+     23.612,
+     1.667
+    ],
+    [
+     26.379,
+     2.229
+    ],
+    [
+     29.908,
+     2.567
+    ],
+    [
+     33.575,
+     1.961
+    ],
+    [
+     37.686,
+     1.867
+    ],
+    [
+     40.652,
+     1.715
+    ],
+    [
+     43.067,
+     2.021
+    ],
+    [
+     46.188,
+     3.637
+    ],
+    [
+     50.526,
+     4.173
+    ],
+    [
+     55.799,
+     0.566
+    ],
+    [
+     57.265,
+     1.364
+    ],
+    [
+     59.329,
+     5.524
+    ],
+    [
+     65.953,
+     1.692
+    ],
+    [
+     68.345,
+     2.917
+    ],
+    [
+     73.412,
+     2.846
+    ],
+    [
+     77.358,
+     2.885
+    ],
+    [
+     80.942,
+     4.634
+    ],
+    [
+     86.676,
+     3.778
+    ],
+    [
+     91.154,
+     1.228
+    ],
+    [
+     93.932,
+     4.407
+    ],
+    [
+     99.039,
+     2.683
+    ],
+    [
+     103.872,
+     1.174
+    ],
+    [
+     105.946,
+     3.38
+    ],
+    [
+     110.425,
+     4.431
+    ],
+    [
+     115.957,
+     2.849
+    ],
+    [
+     119.905,
+     3.669
+    ],
+    [
+     124.674,
+     2.219
+    ],
+    [
+     127.993,
+     4.732
+    ],
+    [
+     134.875,
+     3.128
+    ],
+    [
+     138.704,
+     3.064
+    ],
+    [
+     142.867,
+     1.881
+    ],
+    [
+     148.098,
+     1.547
+    ],
+    [
+     150.545,
+     3.288
+    ],
+    [
+     154.934,
+     2.585
+    ],
+    [
+     158.219,
+     2.946
+    ],
+    [
+     163.315,
+     2.338
+    ],
+    [
+     166.754,
+     1.235
+    ],
+    [
+     169.088,
+     3.155
+    ],
+    [
+     172.944,
+     3.943
+    ],
+    [
+     177.987,
+     1.493
+    ],
+    [
+     180.18,
+     6.035
+    ],
+    [
+     187.315,
+     5.875
+    ],
+    [
+     195.339,
+     2.812
+    ],
+    [
+     199.251,
+     2.279
+    ],
+    [
+     202.23,
+     2.468
+    ],
+    [
+     205.798,
+     1.855
+    ],
+    [
+     208.553,
+     3.394
+    ],
+    [
+     213.047,
+     2.956
+    ]
+   ]
+  },
   "w01d6-parts": {
    "algieba": [
     [
@@ -484,6 +1248,8 @@
   }
  },
  "vlen": {
+  "w01d6-errors": "3:34",
+  "w01d6-grading": "3:37",
   "w01d6-parts": "3:39"
  },
  "listen": {

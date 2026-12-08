@@ -1,0 +1,182 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 35.194,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 9.359,
+     "text": "A customer asks the bill-pay bot: when does AutoPay run? The question now arrives over HTTP, at the FastAPI app."
+    },
+    {
+     "t": 10.609,
+     "d": 8.361,
+     "text": "The streaming endpoint sends the answer as Server-Sent Events. The first words appear after about 300 milliseconds, so the answer feels fast."
+    },
+    {
+     "t": 19.72,
+     "d": 5.857,
+     "text": "Another service calls POST /ask instead, and gets the whole answer as one JSON body."
+    },
+    {
+     "t": 26.326,
+     "d": 7.567,
+     "text": "JSON suits services and tests. It also suits guarded replies, because an output check needs the whole reply."
+    }
+   ]
+  },
+  {
+   "dur": 33.077,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.232,
+     "text": "An empty question reaches the input check. The Pydantic model rejects it, and FastAPI returns a 422."
+    },
+    {
+     "t": 9.482,
+     "d": 8.173,
+     "text": "Every check runs in a FastAPI dependency. A dependency runs before the response starts, so it can still choose the status."
+    },
+    {
+     "t": 18.405,
+     "d": 5.339,
+     "text": "A question with a full card number gets a 400 from check_input, before any model call."
+    },
+    {
+     "t": 24.494,
+     "d": 7.283,
+     "text": "A clean question passes. Inside the streaming function, a 400 is too late, because the 200 already went out."
+    }
+   ]
+  },
+  {
+   "dur": 29.963,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.249,
+     "text": "Each event has a name and data. A token event carries the next piece of text, such as AutoPay."
+    },
+    {
+     "t": 7.499,
+     "d": 8.169,
+     "text": "When nothing else goes out, FastAPI sends a ping every 15 seconds. So a proxy does not close an idle stream."
+    },
+    {
+     "t": 16.418,
+     "d": 6.275,
+     "text": "Now the customer closes the page in the middle of an answer. The app closes the model stream in a finally block."
+    },
+    {
+     "t": 23.443,
+     "d": 5.219,
+     "text": "Generation stops, and so does the bill, because you pay for every token that the model writes."
+    }
+   ]
+  },
+  {
+   "dur": 31.38,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.783,
+     "text": "Tokens flow to the customer. The 200 status went out with the first byte, so the status cannot change now."
+    },
+    {
+     "t": 8.033,
+     "d": 6.35,
+     "text": "Then the model sends an error event in the middle of the stream: overloaded_error, which means the service is busy."
+    },
+    {
+     "t": 15.133,
+     "d": 7.762,
+     "text": "The app catches it and sends its own error event, with a short message and the request id. The customer sees: please retry."
+    },
+    {
+     "t": 23.645,
+     "d": 6.436,
+     "text": "The log keeps the request id next to the request-id header of the provider. Support asks for both."
+    }
+   ]
+  },
+  {
+   "dur": 28.479,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.862,
+     "text": "A good stream ends with a done event. The client now knows that the answer is complete."
+    },
+    {
+     "t": 7.112,
+     "d": 6.701,
+     "text": "Now the connection drops. The client sees neither done nor error, so it treats the stream as a failure."
+    },
+    {
+     "t": 14.562,
+     "d": 4.023,
+     "text": "The client keeps the partial text on screen, next to a retry button."
+    },
+    {
+     "t": 19.335,
+     "d": 7.844,
+     "text": "For plain text, you can resend the partial reply and ask the model to continue. With a tool call in flight, retry the whole call."
+    }
+   ]
+  },
+  {
+   "dur": 31.865,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.885,
+     "text": "In a Temporal shop, the model call runs as an activity. Temporal retries a failed activity on its own."
+    },
+    {
+     "t": 8.135,
+     "d": 7.031,
+     "text": "Inside each attempt, the SDK makes one call plus two retries. So each attempt makes three model calls."
+    },
+    {
+     "t": 15.915,
+     "d": 6.56,
+     "text": "The default policy of Temporal has no attempt limit. Five activity attempts already mean 15 model calls."
+    },
+    {
+     "t": 23.225,
+     "d": 7.34,
+     "text": "So pick one retry owner. Set max_retries in the SDK to 0 inside activities, and let Temporal retry."
+    }
+   ]
+  },
+  {
+   "dur": 31.803,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.007,
+     "text": "On Quarkus, the same endpoint is a REST resource. It returns a Multi, a stream of items that arrive over time."
+    },
+    {
+     "t": 8.257,
+     "d": 5.345,
+     "text": "One annotation, @Produces with SERVER_SENT_EVENTS, makes the method an SSE endpoint."
+    },
+    {
+     "t": 14.352,
+     "d": 9.366,
+     "text": "But exception mappers and response filters do not run on a streamed response. So your tidy error JSON never goes out."
+    },
+    {
+     "t": 24.467,
+     "d": 6.035,
+     "text": "So recover inside the Multi, and emit an error item, exactly as the FastAPI app does."
+    }
+   ]
+  }
+ ]
+}

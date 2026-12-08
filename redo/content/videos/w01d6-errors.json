@@ -1,0 +1,82 @@
+{
+ "slug": "w01d6-errors",
+ "title": "Read before you measure: error analysis",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "You want an eval for the F A Q bot of PayRiver. So you open an editor, and start a grader.",
+    "But what does the grader check? Wrong numbers? Tone? Format?",
+    "You cannot measure everything. So what do you measure first?"
+   ]
+  },
+  {
+   "id": "easy",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "The usual reflex is to measure what is easy. Reply length. Valid JSON. A score from one to five.",
+    "Those graders pass, and the dashboard looks green.",
+    "Meanwhile the bot fails customers in ways that no grader checks. Without a look at real outputs, you measure only what is easy."
+   ]
+  },
+  {
+   "id": "coach",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a football coach after a bad month. Other teams scored many goals against the team.",
+    "Before the coach plans any new practice, the coach watches the video of each goal, and writes why it happened. A lost ball. A missed header.",
+    "The coach puts the notes into groups, one group per reason, and counts each group. The biggest group gets the first practice.",
+    "Map it. A goal against the team is a failed output. The note is a failure note. A group is a failure type. And the count tells you what to fix first."
+   ]
+  },
+  {
+   "id": "read",
+   "beat": "SHOW",
+   "lines": [
+    "Now do it with the bot. Read at least thirty real outputs, and note each failure in one plain sentence.",
+    "Take five replies from the F A Q bot logs. One note on each.",
+    "No scores yet. Only notes."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Group the notes. Replies one, two and five state a wrong number. Reply four used the wrong document.",
+    "How many failure types do you have, and which one gets fixed first? Pause, and make a guess.",
+    "Two types. The wrong number appears in three of the five replies, so it gets fixed first."
+   ]
+  },
+  {
+   "id": "test",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "This process is called error analysis. It tells you what to measure.",
+    "Now pick a grader for each type. A wrong fee is easy to catch in code: the reply must contain twenty-five.",
+    "A wrong document needs a look at what the search retrieved. Your trace already records that.",
+    "Then write each case as one line of JSON, in a file in git, next to the code. Now this failure cannot come back unseen."
+   ]
+  },
+  {
+   "id": "cheese",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Where does the coach picture break? A team repeats a few known mistakes. A model can fail in new ways after each change.",
+    "So read new traces again and again, until no new failure types appear.",
+    "Anthropic's advice fits in three words: read the transcripts.",
+    "It also says that no single eval catches everything. Think of Swiss cheese. Each layer has holes, and several layers together catch most problems."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So what do you measure first? The failures that you found when you read the outputs.",
+    "Read, group, count, fix the biggest type, and turn it into a test.",
+    "In your own work, find one AI feature that you test by hand, and write down five real inputs for it. A later lesson builds a full eval suite."
+   ]
+  }
+ ]
+}

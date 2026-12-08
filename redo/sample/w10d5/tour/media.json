@@ -1,0 +1,182 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 30.42,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.694,
+     "text": "A customer asks the bill-pay bot: when does AutoPay run? Every request like this has a price that you can work out."
+    },
+    {
+     "t": 8.944,
+     "d": 10.17,
+     "text": "The prompt has 1,500 input tokens, and the answer has 200 output tokens. On Sonnet 5.5, they cost $0.003 and $0.002."
+    },
+    {
+     "t": 19.864,
+     "d": 3.907,
+     "text": "The tracer from w10d1 records both token counts for every call."
+    },
+    {
+     "t": 24.52,
+     "d": 4.6,
+     "text": "So one question costs half a cent. Measure like this before you cut anything."
+    }
+   ]
+  },
+  {
+   "dur": 25.685,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.863,
+     "text": "An agent that calls four tools makes five model calls: one for each tool, and one for the answer."
+    },
+    {
+     "t": 7.113,
+     "d": 3.587,
+     "text": "So price every call in the trace, not only the first one."
+    },
+    {
+     "t": 11.45,
+     "d": 6.915,
+     "text": "In a Claude stream, each usage event holds the running total. Take the last value, and do not add them up."
+    },
+    {
+     "t": 19.116,
+     "d": 5.27,
+     "text": "Measure per feature too. One average across all features hides the expensive path."
+    }
+   ]
+  },
+  {
+   "dur": 27.484,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.793,
+     "text": "Haiku 5.5 costs $0.10 per million input tokens, and $0.50 per million output tokens."
+    },
+    {
+     "t": 8.043,
+     "d": 6.152,
+     "text": "Sonnet 5.5 costs 20 times that, and Opus 5.5 costs 40 times that."
+    },
+    {
+     "t": 14.945,
+     "d": 5.169,
+     "text": "No prompt trim comes close to 40 times. So pick the model first."
+    },
+    {
+     "t": 20.864,
+     "d": 5.32,
+     "text": "One trap: a Haiku prompt over 100K tokens costs 5 times the base price."
+    }
+   ]
+  },
+  {
+   "dur": 24.801,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.785,
+     "text": "An easy question, such as when AutoPay runs, goes to the cheap model."
+    },
+    {
+     "t": 5.035,
+     "d": 4.897,
+     "text": "A rule sends long, multi-part or why questions straight to the strong model."
+    },
+    {
+     "t": 10.681,
+     "d": 4.468,
+     "text": "When the cheap model replies NOT SURE, the strong model gets one try."
+    },
+    {
+     "t": 15.9,
+     "d": 7.602,
+     "text": "An escalated question pays for both calls. So escalation saves money only while most questions stay on the cheap model."
+    }
+   ]
+  },
+  {
+   "dur": 22.201,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.784,
+     "text": "The cheap model gives a worse answer, and nothing raises an error."
+    },
+    {
+     "t": 5.034,
+     "d": 2.641,
+     "text": "So run your eval suite with the router on."
+    },
+    {
+     "t": 8.425,
+     "d": 4.382,
+     "text": "Compare the pass rates per tier, and find the questions that the cheap model fails."
+    },
+    {
+     "t": 13.558,
+     "d": 7.343,
+     "text": "A gateway can also fall back to another model and still report success. So report the pass rate next to the saving."
+    }
+   ]
+  },
+  {
+   "dur": 29.136,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.87,
+     "text": "Prompt caching reuses the stable start of a prompt, such as the system prompt and the policy docs."
+    },
+    {
+     "t": 7.12,
+     "d": 7.879,
+     "text": "A cache write costs 1.25 times the input price, for 5 minutes. A cache read costs a tenth of it, or less."
+    },
+    {
+     "t": 15.748,
+     "d": 5.958,
+     "text": "Put the stable text first and the question last. A timestamp at the top breaks every hit."
+    },
+    {
+     "t": 22.456,
+     "d": 5.379,
+     "text": "Work that can wait, such as nightly eval runs, goes to the Batch API at half price."
+    }
+   ]
+  },
+  {
+   "dur": 27.641,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.387,
+     "text": "Put a cap at each level. Per call, max_tokens is a cut-off."
+    },
+    {
+     "t": 5.637,
+     "d": 3.593,
+     "text": "Per agent run, limit the turns and the tool calls."
+    },
+    {
+     "t": 9.98,
+     "d": 9.125,
+     "text": "Per user, set a daily budget, and alert at 80 percent. A LiteLLM budget without its database applies no limit at all."
+    },
+    {
+     "t": 19.854,
+     "d": 6.486,
+     "text": "A spend-cap 429 has no retry-after header. Never retry it in a loop."
+    }
+   ]
+  }
+ ]
+}

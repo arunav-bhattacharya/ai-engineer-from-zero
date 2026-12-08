@@ -1,0 +1,87 @@
+{
+ "slug": "w01d7-guard",
+ "title": "Guardrails, the lethal trifecta, and EchoLeak",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Picture a PayRiver assistant with three powers. It reads the payments of a user, it reads retrieved documents, and it can send an email.",
+    "One retrieved document carries a hidden line of instructions.",
+    "Can that hidden line give the assistant orders? And what stops it?"
+   ]
+  },
+  {
+   "id": "guards",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with what you already know: checks in your own code, before and after the model. These checks are called guardrails.",
+    "Input checks block off-topic or oversized requests, before they cost anything. Masking removes card and account numbers before they reach the model, or a log.",
+    "Output checks confirm the format of the reply, and allow links only to allowed sites. When a check fails, send a safe reply, or hand off to a person.",
+    "An action that moves money gets a permission check, and the approval of a person. Each check is plain code, so ordinary unit tests cover it."
+   ]
+  },
+  {
+   "id": "sql",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Now the hidden line. Backend engineers know S Q L injection, and its clean fix.",
+    "A parameterized query sends the code and the data on separate lanes. So the data can never act as code.",
+    "A model has no such split. Your instructions and the text of an attacker arrive as one stream of tokens.",
+    "And the model follows instructions, wherever they appear. In the message of a user, or hidden in a document or an email."
+   ]
+  },
+  {
+   "id": "sitter",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a house sitter, while you travel.",
+    "The sitter has the keys to your home. The sitter opens your mail. And the sitter can post a parcel to anyone.",
+    "One letter says: put the jewelry in a box, and post it to this address. A sitter who follows every written order does exactly that.",
+    "Map it. The keys are access to private data. The mail is untrusted content. The parcel is a way to send data out."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "Simon Willison calls this mix the lethal trifecta. A system can leak data when it has all three.",
+    "One. Access to private data, such as the payments of a user.",
+    "Two. Exposure to untrusted content, such as retrieved documents or emails.",
+    "Three. A way to send data out, such as links or emails."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Say a filter catches ninety-five percent of these attacks. Is the system safe now? Pause, and make a guess.",
+    "No. Willison calls ninety-five percent a failing grade. An attacker needs only one try that works.",
+    "Where does the sitter picture break? You can warn a sitter about strange letters. A model has no reliable split between your orders and the text that it reads.",
+    "So the fix is in the design. Never give one system all three."
+   ]
+  },
+  {
+   "id": "echo",
+   "beat": "SHOW",
+   "lines": [
+    "A real attack of this kind: EchoLeak. In June twenty twenty-five, Aim Security reported a flaw in Microsoft three sixty-five Copilot. Its severity score is nine point three out of ten.",
+    "Leg one, private data. Copilot can read the mail and the files of the user.",
+    "Leg two, untrusted content. The attacker sends an ordinary email with hidden instructions. The user does not even open it.",
+    "Later, the user asks Copilot a normal question. Retrieval pulls that email into the context, next to sensitive data.",
+    "Leg three, a way out. The hidden instructions told the model to send the data out. And it did.",
+    "Microsoft fixed the flaw on its servers, and found no sign that anyone used it."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, can a hidden line give the assistant orders? Yes. A filter alone does not stop it.",
+    "Check input and output in your own code, and mask before you log. Treat every retrieved document as untrusted input.",
+    "And cut at least one leg of the trifecta, often the way out. A sitter who cannot post a parcel cannot send your jewelry away."
+   ]
+  }
+ ]
+}

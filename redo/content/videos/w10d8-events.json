@@ -1,0 +1,79 @@
+{
+ "slug": "w10d8-events",
+ "title": "How the page knows how an answer ended",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "lines": [
+    "Your payment screens already tell declined, failed and pending apart. Each state gets its own look, so the customer knows what happened.",
+    "Now a chat page streams an answer, word by word. When the words stop, how does the page know how the answer ended? ..."
+   ]
+  },
+  {
+   "id": "events",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "A plain stream of words carries no state. So the server gives each message a name.",
+    "Start comes first, with the I D of the trace. Status says what the bot does, such as searching the help docs. Sources carries the numbered chunks.",
+    "Then many token events follow, with one piece of text each. And at the end comes done, or error.",
+    "The done event says how the answer ended: refused, cited, or weak."
+   ]
+  },
+  {
+   "id": "parcel",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think of a parcel that you track online. The tracking page does not show a moving truck. It shows named updates.",
+    "Picked up, with a tracking number. Out for delivery. Then delivered, or sent back.",
+    "Now map it. The tracking number is the trace I D. Out for delivery is a status event. And delivered is the done event.",
+    "If the updates stop with no delivered, you know that something went wrong. A stream with no done event means the same thing.",
+    "Where does the picture break? A parcel arrives in one piece. An answer arrives in many pieces, and the customer reads each one as it lands."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT",
+   "lines": [
+    "Now the page itself. Streamlit runs the whole script again, from the top, on every click.",
+    "Make a guess. The customer presses stop halfway through an answer. On the next click, what happens to the half answer? ..."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "BREAK",
+   "lines": [
+    "The obvious page saves the answer after the stream ends. First it reads the text, and then it stores the turn.",
+    "But stop ends the script run, right there. The line that saves the turn never runs.",
+    "On the next click, the half answer vanishes. The customer loses the text, and you lose the record."
+   ]
+  },
+  {
+   "id": "fix",
+   "beat": "SHOW",
+   "lines": [
+    "So save the turn first, marked running, and then stream into it.",
+    "On the next run, the page finds a turn still marked running, so it knows that the customer stopped it. The page keeps the text, and adds one quiet line: stopped.",
+    "The stream closes too. So the server stops the model, and the trace records the turn as stopped."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Two rules come with this. Keep every turn in session state, because a plain variable is gone on the next click.",
+    "And treat a stream with no done event as a failure. Never show it as a finished answer."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So, back to the question. How does the page know how the answer ended? The server tells it, with named events and a done event at the end.",
+    "And the page saves each turn before it streams, so even a stopped answer keeps its text.",
+    "Next: four rules for an honest page."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "slug": "w01d2-vary",
+ "title": "Why the same prompt gives different answers",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "You ask the PayRiver support bot one question twice. When is my bill due?",
+    "The first reply says: your bill is due on the fifth. The second reply says: your bill is due tomorrow.",
+    "Same question, two answers. Is the model broken?"
+   ]
+  },
+  {
+   "id": "fixed",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with the loop that you know. The model reads the tokens so far, and it gives a score to every possible next token.",
+    "That part is fixed math. Give it the same tokens, and it gives the same scores, every time.",
+    "So the randomness comes in somewhere else. It comes in at the pick."
+   ]
+  },
+  {
+   "id": "wheel",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Picture a prize wheel at a fair. Each slice of the wheel is one possible next token.",
+    "A token with a big chance gets a big slice. A token with a tiny chance gets a thin slice.",
+    "Spin the wheel, and the pointer stops on one slice.",
+    "Now map it. The slices are the chances. The spin is the pick. The slice under the pointer is the next token.",
+    "Most apps spin. A reply that always takes the biggest slice tends to sound flat and repetitive."
+   ]
+  },
+  {
+   "id": "temp",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "Temperature is the setting that controls how random the pick is.",
+    "Say the text so far is: your bill is due. The token on has a sixty percent chance, and tomorrow has thirty percent. These numbers are made up.",
+    "At a low temperature, the big slice grows. On gets about ninety-five percent, and tomorrow about five.",
+    "At a high temperature, the slices even out. On gets about forty-five percent, and tomorrow about thirty-five.",
+    "So use a low temperature for labels and extraction, and a higher one for brainstorming."
+   ]
+  },
+  {
+   "id": "steer",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now, how much of the reply does one spin change? Pause, and make a guess.",
+    "Everything after it. Say the first spin stops on the token on. The model scores again with that token in place, and the reply ends: on the fifth.",
+    "Spin again, and the pointer stops on tomorrow. Every later token now builds on tomorrow.",
+    "One early pick steers the rest of the reply."
+   ]
+  },
+  {
+   "id": "zero",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "So the fix looks easy. Set the temperature to zero, and always take the biggest slice.",
+    "On a hosted model, that is still not fully repeatable. Anthropic says so in its own glossary.",
+    "In September twenty twenty-five, Thinking Machines ran a large open model one thousand times at temperature zero, with one prompt.",
+    "They got eighty different replies. All of them matched for the first one hundred and two tokens. Then they split.",
+    "Well. So much for the easy fix."
+   ]
+  },
+  {
+   "id": "batch",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Why? A server groups the requests of many users into one batch.",
+    "The batch size depends on the load, and it shifts the math very slightly.",
+    "When two tokens are almost tied, that tiny shift can flip the pick. From there, the reply goes a different way.",
+    "Hosted A P Is also have their own rules on temperature. Current Claude models reject a temperature setting. G P T six models accept one only when reasoning is off.",
+    "So the rule: temperature zero is no promise. Never test a model for an exact string."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, is the model broken? No.",
+    "The same tokens give the same scores. The pick adds the randomness, and temperature sets how much.",
+    "One early pick steers the rest. And even temperature zero can drift on a busy server.",
+    "Next, the third surprise: where the model keeps what it knows."
+   ]
+  }
+ ]
+}

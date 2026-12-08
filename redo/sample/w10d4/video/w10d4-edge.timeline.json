@@ -1,0 +1,163 @@
+{
+ "slug": "w10d4-edge",
+ "title": "Mask at the edge, before the first copy",
+ "duration": 152.052,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "start": 0.0,
+   "end": 14.583,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 6.34,
+     "text": "A customer types a full card number into your bill-pay bot, and asks about a double charge."
+    },
+    {
+     "start": 7.29,
+     "end": 13.383,
+     "text": "You already keep card numbers in a vault, and pass tokens around. So where does this number end up? ..."
+    }
+   ]
+  },
+  {
+   "id": "copies",
+   "beat": "PREDICT + SHOW",
+   "start": 14.583,
+   "end": 39.792,
+   "lines": [
+    {
+     "start": 15.383,
+     "end": 19.783,
+     "text": "Make a guess. How many copies of the number does one message make?"
+    },
+    {
+     "start": 22.983,
+     "end": 31.653,
+     "text": "Follow it. The prompt goes to the model provider. Your app logs the turn. The tracer stores the text."
+    },
+    {
+     "start": 32.603,
+     "end": 38.592,
+     "text": "And the model echoes the number in its reply. That makes four copies, and each one can leak."
+    }
+   ]
+  },
+  {
+   "id": "receipt",
+   "beat": "ANALOGY",
+   "start": 39.792,
+   "end": 65.596,
+   "lines": [
+    {
+     "start": 40.592,
+     "end": 45.554,
+     "text": "Think of the receipt from a shop. It shows only the last four digits of your card."
+    },
+    {
+     "start": 46.704,
+     "end": 55.046,
+     "text": "Now map it. The receipt is the masked text. The thief who finds the receipt in the bin is anyone who reads your logs."
+    },
+    {
+     "start": 55.996,
+     "end": 64.396,
+     "text": "Where does the picture break? A shop prints one receipt, and you can see it. Your app makes copies that nobody prints."
+    }
+   ]
+  },
+  {
+   "id": "late",
+   "beat": "BREAK",
+   "start": 65.596,
+   "end": 86.021,
+   "lines": [
+    {
+     "start": 66.396,
+     "end": 73.183,
+     "text": "So a team masks the prompt, just before the model call. The provider now sees only the last four digits."
+    },
+    {
+     "start": 74.333,
+     "end": 81.313,
+     "text": "But the app wrote the log line first, and the tracer stored the raw text. Two copies still hold the full number."
+    },
+    {
+     "start": 82.263,
+     "end": 84.821,
+     "text": "A late mask protects only the copies after it."
+    }
+   ]
+  },
+  {
+   "id": "edge",
+   "beat": "NAME + SHOW",
+   "start": 86.021,
+   "end": 106.633,
+   "lines": [
+    {
+     "start": 86.821,
+     "end": 91.227,
+     "text": "So move the mask to the edge, the point where the text first enters your code."
+    },
+    {
+     "start": 92.177,
+     "end": 96.704,
+     "text": "The mask swaps the number for a short tag: card ending one one one one."
+    },
+    {
+     "start": 97.854,
+     "end": 105.433,
+     "text": "Now the model, the log and the trace see only the tag. And a reply mask catches a number that the model echoes."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 106.633,
+   "end": 129.987,
+   "lines": [
+    {
+     "start": 107.433,
+     "end": 113.559,
+     "text": "Two more places need care. Some tools turn trace capture on by default, so check that setting."
+    },
+    {
+     "start": 114.509,
+     "end": 122.703,
+     "text": "And a detokenize tool gives the real number back. As reported, new P C I guidance puts an agent with that tool in scope."
+    },
+    {
+     "start": 123.653,
+     "end": 128.787,
+     "text": "As a second layer, a turn with a card number stays on the local model, on your own machine."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 129.987,
+   "end": 152.052,
+   "lines": [
+    {
+     "start": 130.787,
+     "end": 137.793,
+     "text": "So, back to the question. Where does one card number end up? In every store before your mask."
+    },
+    {
+     "start": 138.943,
+     "end": 146.597,
+     "text": "So mask once, at the edge, and mask the reply. Then every copy holds only the last four digits."
+    },
+    {
+     "start": 147.547,
+     "end": 150.852,
+     "text": "Next: masking versus truncation, and the Luhn check."
+    }
+   ]
+  }
+ ]
+}

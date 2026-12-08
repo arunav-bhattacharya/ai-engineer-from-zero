@@ -1,0 +1,182 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 38.314,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.027,
+     "text": "A customer asks: when does AutoPay run? The page posts the question to the stream endpoint, with a thread id."
+    },
+    {
+     "t": 9.277,
+     "d": 10.048,
+     "text": "The first event is start. It carries the trace id, the name of this request's record in the logs. A status event follows: Searching the help docs."
+    },
+    {
+     "t": 20.075,
+     "d": 9.503,
+     "text": "The app searches the help docs and sends the numbered chunks as a sources event. Then the model writes, and each piece arrives as a token event."
+    },
+    {
+     "t": 30.329,
+     "d": 6.685,
+     "text": "The last event is done. It says whether the bot refused, which sources it cited, and whether the answer is weak."
+    }
+   ]
+  },
+  {
+   "dur": 27.769,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.222,
+     "text": "The customer asks a follow-up: and on weekends? The page sends the same thread id, t-demo-1."
+    },
+    {
+     "t": 7.472,
+     "d": 6.426,
+     "text": "The server keeps the last six messages of each thread. A thread id is a name for one conversation."
+    },
+    {
+     "t": 14.648,
+     "d": 7.525,
+     "text": "Search cannot use \"and on weekends?\" alone. So a small model call reads the earlier turns and rewrites it into a full question."
+    },
+    {
+     "t": 22.923,
+     "d": 3.546,
+     "text": "Then search runs on the full question, and the answer streams back as before."
+    }
+   ]
+  },
+  {
+   "dur": 31.087,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.381,
+     "text": "Streamlit turns a Python script into a page. Every click or message reruns the whole script, from the top."
+    },
+    {
+     "t": 8.631,
+     "d": 5.059,
+     "text": "So the turns live in st.session_state, a dictionary that lasts as long as the browser tab."
+    },
+    {
+     "t": 14.44,
+     "d": 8.522,
+     "text": "st.write_stream only wants text. The text_only() generator yields the tokens and keeps the status, sources and done events aside."
+    },
+    {
+     "t": 23.712,
+     "d": 6.075,
+     "text": "The page saves each turn before the answer streams, with the state running. The stop button needs that."
+    }
+   ]
+  },
+  {
+   "dur": 31.808,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.904,
+     "text": "The customer presses stop. In Streamlit, stop ends the script run, so the code after the stream never runs."
+    },
+    {
+     "t": 9.154,
+     "d": 7.539,
+     "text": "The stream closes too. The server sees the closed connection and stops the model, so the model writes no more tokens."
+    },
+    {
+     "t": 17.443,
+     "d": 3.532,
+     "text": "The server writes the turn to the trace with the status stopped."
+    },
+    {
+     "t": 21.724,
+     "d": 8.784,
+     "text": "On the next rerun, the page finds a turn still marked running. It keeps the text and shows: Stopped. The answer above is incomplete."
+    }
+   ]
+  },
+  {
+   "dur": 35.266,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.205,
+     "text": "A question outside the help docs gets a refusal. The page shows it as a calm note, never as an error or an empty bubble."
+    },
+    {
+     "t": 9.455,
+     "d": 8.605,
+     "text": "A failure halfway arrives as an error event. The page keeps the partial text and shows the request id, so support can find the trace."
+    },
+    {
+     "t": 18.81,
+     "d": 7.31,
+     "text": "A weak answer gets a warning in words. A number like 82% reads as a promise, so the page shows no score."
+    },
+    {
+     "t": 26.87,
+     "d": 7.096,
+     "text": "A cited answer shows numbered chips, only for the chunks that it cites. So [1] in the text opens the first chunk."
+    }
+   ]
+  },
+  {
+   "dur": 28.122,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.705,
+     "text": "The customer clicks thumbs down. st.feedback returns 0, and the page posts the vote to /feedback."
+    },
+    {
+     "t": 8.955,
+     "d": 5.958,
+     "text": "The server writes one line to feedback.jsonl: the score, the trace id and the thread id."
+    },
+    {
+     "t": 15.663,
+     "d": 4.967,
+     "text": "The trace id leads to the trace: the masked question, the chunk names and the answer."
+    },
+    {
+     "t": 21.381,
+     "d": 5.441,
+     "text": "A bad answer becomes a test case: the saved question, plus the fact that a right answer must contain."
+    }
+   ]
+  },
+  {
+   "dur": 31.834,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.342,
+     "text": "The same API serves other pages. Streamlit gives one Python file, and AppTest runs the page with no browser."
+    },
+    {
+     "t": 9.592,
+     "d": 5.838,
+     "text": "A plain HTML page reads the stream with fetch, and stops it with an AbortController."
+    },
+    {
+     "t": 16.181,
+     "d": 5.661,
+     "text": "Gradio's chat interface shows a stop button by default, and flagging adds thumbs to each answer."
+    },
+    {
+     "t": 22.591,
+     "d": 7.943,
+     "text": "The earlier command-line client still works. It ignores the new status and sources events. The event contract is the interface."
+    }
+   ]
+  }
+ ]
+}

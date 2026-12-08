@@ -1,0 +1,241 @@
+{
+ "slug": "w01d2-vary",
+ "title": "Why the same prompt gives different answers",
+ "duration": 241.815,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 19.173,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 5.425,
+     "text": "You ask the PayRiver support bot one question twice. When is my bill due?"
+    },
+    {
+     "start": 6.825,
+     "end": 12.943,
+     "text": "The first reply says: your bill is due on the fifth. The second reply says: your bill is due tomorrow."
+    },
+    {
+     "start": 13.893,
+     "end": 17.973,
+     "text": "Same question, two answers. Is the model broken?"
+    }
+   ]
+  },
+  {
+   "id": "fixed",
+   "beat": "FAMILIAR",
+   "start": 19.173,
+   "end": 39.475,
+   "lines": [
+    {
+     "start": 19.973,
+     "end": 26.783,
+     "text": "Start with the loop that you know. The model reads the tokens so far, and it gives a score to every possible next token."
+    },
+    {
+     "start": 27.733,
+     "end": 33.14,
+     "text": "That part is fixed math. Give it the same tokens, and it gives the same scores, every time."
+    },
+    {
+     "start": 34.29,
+     "end": 38.275,
+     "text": "So the randomness comes in somewhere else. It comes in at the pick."
+    }
+   ]
+  },
+  {
+   "id": "wheel",
+   "beat": "ANALOGY + MAP",
+   "start": 39.475,
+   "end": 74.484,
+   "lines": [
+    {
+     "start": 40.275,
+     "end": 45.96,
+     "text": "Picture a prize wheel at a fair. Each slice of the wheel is one possible next token."
+    },
+    {
+     "start": 46.91,
+     "end": 52.866,
+     "text": "A token with a big chance gets a big slice. A token with a tiny chance gets a thin slice."
+    },
+    {
+     "start": 53.816,
+     "end": 56.53,
+     "text": "Spin the wheel, and the pointer stops on one slice."
+    },
+    {
+     "start": 57.68,
+     "end": 66.292,
+     "text": "Now map it. The slices are the chances. The spin is the pick. The slice under the pointer is the next token."
+    },
+    {
+     "start": 67.242,
+     "end": 73.284,
+     "text": "Most apps spin. A reply that always takes the biggest slice tends to sound flat and repetitive."
+    }
+   ]
+  },
+  {
+   "id": "temp",
+   "beat": "NAME + SHOW",
+   "start": 74.484,
+   "end": 112.714,
+   "lines": [
+    {
+     "start": 75.284,
+     "end": 78.794,
+     "text": "Temperature is the setting that controls how random the pick is."
+    },
+    {
+     "start": 79.744,
+     "end": 89.622,
+     "text": "Say the text so far is: your bill is due. The token on has a sixty percent chance, and tomorrow has thirty percent. These numbers are made up."
+    },
+    {
+     "start": 90.572,
+     "end": 97.489,
+     "text": "At a low temperature, the big slice grows. On gets about ninety-five percent, and tomorrow about five."
+    },
+    {
+     "start": 98.439,
+     "end": 104.854,
+     "text": "At a high temperature, the slices even out. On gets about forty-five percent, and tomorrow about thirty-five."
+    },
+    {
+     "start": 106.004,
+     "end": 111.514,
+     "text": "So use a low temperature for labels and extraction, and a higher one for brainstorming."
+    }
+   ]
+  },
+  {
+   "id": "steer",
+   "beat": "PREDICT + SHOW",
+   "start": 112.714,
+   "end": 145.285,
+   "lines": [
+    {
+     "start": 113.514,
+     "end": 120.035,
+     "text": "Now, how much of the reply does one spin change? Pause, and make a guess."
+    },
+    {
+     "start": 123.235,
+     "end": 133.798,
+     "text": "Everything after it. Say the first spin stops on the token on. The model scores again with that token in place, and the reply ends: on the fifth."
+    },
+    {
+     "start": 134.748,
+     "end": 140.801,
+     "text": "Spin again, and the pointer stops on tomorrow. Every later token now builds on tomorrow."
+    },
+    {
+     "start": 141.751,
+     "end": 144.085,
+     "text": "One early pick steers the rest of the reply."
+    }
+   ]
+  },
+  {
+   "id": "zero",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 145.285,
+   "end": 180.207,
+   "lines": [
+    {
+     "start": 146.085,
+     "end": 151.294,
+     "text": "So the fix looks easy. Set the temperature to zero, and always take the biggest slice."
+    },
+    {
+     "start": 152.244,
+     "end": 158.478,
+     "text": "On a hosted model, that is still not fully repeatable. Anthropic says so in its own glossary."
+    },
+    {
+     "start": 159.428,
+     "end": 166.724,
+     "text": "In September twenty twenty-five, Thinking Machines ran a large open model one thousand times at temperature zero, with one prompt."
+    },
+    {
+     "start": 167.674,
+     "end": 175.002,
+     "text": "They got eighty different replies. All of them matched for the first one hundred and two tokens. Then they split."
+    },
+    {
+     "start": 175.952,
+     "end": 179.007,
+     "text": "Well. So much for the easy fix."
+    }
+   ]
+  },
+  {
+   "id": "batch",
+   "beat": "GUARDRAIL",
+   "start": 180.207,
+   "end": 218.101,
+   "lines": [
+    {
+     "start": 181.007,
+     "end": 186.081,
+     "text": "Why? A server groups the requests of many users into one batch."
+    },
+    {
+     "start": 187.031,
+     "end": 191.168,
+     "text": "The batch size depends on the load, and it shifts the math very slightly."
+    },
+    {
+     "start": 192.118,
+     "end": 198.306,
+     "text": "When two tokens are almost tied, that tiny shift can flip the pick. From there, the reply goes a different way."
+    },
+    {
+     "start": 199.256,
+     "end": 210.214,
+     "text": "Hosted A P Is also have their own rules on temperature. Current Claude models reject a temperature setting. G P T six models accept one only when reasoning is off."
+    },
+    {
+     "start": 211.364,
+     "end": 216.901,
+     "text": "So the rule: temperature zero is no promise. Never test a model for an exact string."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 218.101,
+   "end": 241.815,
+   "lines": [
+    {
+     "start": 218.901,
+     "end": 221.961,
+     "text": "So, is the model broken? No."
+    },
+    {
+     "start": 222.911,
+     "end": 229.178,
+     "text": "The same tokens give the same scores. The pick adds the randomness, and temperature sets how much."
+    },
+    {
+     "start": 230.128,
+     "end": 235.889,
+     "text": "One early pick steers the rest. And even temperature zero can drift on a busy server."
+    },
+    {
+     "start": 236.839,
+     "end": 240.615,
+     "text": "Next, the third surprise: where the model keeps what it knows."
+    }
+   ]
+  }
+ ]
+}

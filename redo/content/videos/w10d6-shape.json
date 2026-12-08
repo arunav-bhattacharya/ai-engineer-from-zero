@@ -1,0 +1,76 @@
+{
+ "slug": "w10d6-shape",
+ "title": "A stream has no second status",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "lines": [
+    "Your payment A P I returns a five hundred when something breaks. The client reads the status, and it knows what happened.",
+    "Now your bot streams its answer. So what status does the client get when the model fails halfway? ..."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT",
+   "lines": [
+    "Make a guess. The model fails after ten words. Does the client get a five hundred, a two hundred, or no status at all?",
+    "Hold that guess. First, we watch one good stream."
+   ]
+  },
+  {
+   "id": "stream",
+   "beat": "FAMILIAR + SHOW",
+   "lines": [
+    "The customer asks. The app sends a start event, and the two hundred status goes out with it, on the first byte.",
+    "Then token events follow, each with one small piece of text: AutoPay, runs, on.",
+    "Each event is a few lines of text on one open response. A good stream ends with a done event."
+   ]
+  },
+  {
+   "id": "radio",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think of live commentary of a match on the radio. You hear each moment as it happens.",
+    "Now map it. The commentary is the token stream. The words that you already heard are the tokens already sent.",
+    "If the broadcast cuts out, the station cannot take back those words. It can only come back on air and say that the signal was lost."
+   ]
+  },
+  {
+   "id": "late",
+   "beat": "BREAK",
+   "lines": [
+    "So back to the stream. After ten words, the model sends an overloaded error. The team returns a five hundred, the usual way.",
+    "But the status went out with the first byte. The client still holds a two hundred, and half an answer.",
+    "And in the access log, this request looks like a success. The five hundred never arrives."
+   ]
+  },
+  {
+   "id": "events",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "So send the failure inside the stream, as an error event with the request id. People call this an in-band error.",
+    "And end every good stream with a done event.",
+    "Where does the radio picture break? A listener notices silence. A program does not. So a stream with neither done nor error counts as a failure."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Two rules come with this. A refusal must happen before the first event, so run your checks in a dependency that runs first.",
+    "And on Quarkus, exception mappers do not run on a stream. So there too, recover inside the stream and send an error item."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So, back to the question. What status does the client get when the model fails halfway? A two hundred, and nothing more.",
+    "So errors after the two hundred travel as events. And a stream without a done event is a failure.",
+    "Next: retries, and one owner for them."
+   ]
+  }
+ ]
+}

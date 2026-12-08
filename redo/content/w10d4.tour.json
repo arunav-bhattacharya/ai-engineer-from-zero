@@ -1,0 +1,169 @@
+{
+ "lesson": "w10d4",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w10d4.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks: was card 4111 1111 1111 1111 charged twice? The full number is now inside your bot.",
+     "say": "A customer types a full card number and asks about a double charge. The full number is now inside your bot."
+    },
+    {
+     "text": "The bot sends the prompt to the model provider. The provider now holds copy 1.",
+     "say": "The bot sends the prompt to the model provider. The provider now holds copy one."
+    },
+    {
+     "text": "The app logs the turn, and the tracer from w10d1 stores the text. Now you have copies 2 and 3.",
+     "say": "The app logs the turn, and the tracer from the Tracing lesson stores the text. Now you have copies two and three."
+    },
+    {
+     "text": "The model echoes the number in its reply. That makes 4 copies, and each one can leak.",
+     "say": "The model echoes the number in its reply. That makes four copies, and each one can leak."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Problem",
+    "Each copy is one more place to leak from."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now an input mask sits at the edge, where the text first enters your code."
+    },
+    {
+     "text": "The mask swaps the number for a short tag: [CARD ending 1111].",
+     "say": "The mask swaps the number for a short tag: card ending one one one one."
+    },
+    {
+     "text": "The model and the log get only the masked text."
+    },
+    {
+     "text": "No later copy holds the full number, because no later step sees it."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Mask before the first copy exists."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Truncation removes digits from the stored copy, for good. A 16-digit card number keeps at most 12 digits.",
+     "say": "Truncation removes digits from the stored copy, for good. A sixteen digit card number keeps at most twelve digits."
+    },
+    {
+     "text": "Masking hides digits on a screen. A support screen shows the brand and the last 4 digits.",
+     "say": "Masking hides digits on a screen. A support screen shows the brand and the last four digits."
+    },
+    {
+     "text": "The model needs no more than the last 4 digits to answer.",
+     "say": "The model needs no more than the last four digits to answer."
+    },
+    {
+     "text": "Do not store two truncated forms of one card. Together they can rebuild the full number."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The model needs at most the last four digits."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Another customer asks about order 1234-5678-9012-3456. It has 16 digits too, so a plain regex blocks it.",
+     "say": "Another customer asks about a late order. The order number has sixteen digits too, so a plain regex blocks it."
+    },
+    {
+     "text": "The Luhn check works out the last digit from the others. The order number fails the check, so the mask keeps it."
+    },
+    {
+     "text": "The card number passes Luhn, so the mask hides it. A random number passes only about 1 time in 10.",
+     "say": "The card number passes Luhn, so the mask hides it. A random number passes only about one time in ten."
+    },
+    {
+     "text": "A pass proves no real card. Luhn only cuts the false alarms."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "A regex finds digits. Luhn decides which ones look like a card."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The model can still echo a number back. A reply mask checks each reply before the customer sees it."
+    },
+    {
+     "text": "The log keeps the masked text and a count of masked cards."
+    },
+    {
+     "text": "In the trace, keep text capture off, or record only masked text."
+    },
+    {
+     "text": "As a second layer, a turn that had a card number stays on the local model, on your own machine."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Every store after the edge sees masked text only."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The provider keeps data by its own rules. Flagged content can stay for up to 2 years, even under zero data retention.",
+     "say": "The provider keeps data by its own rules. Flagged content can stay for up to two years, even under zero data retention."
+    },
+    {
+     "text": "Some features, such as the Batch and Files APIs, are not eligible for zero data retention.",
+     "say": "Some features, such as the Batch and Files A P Is, are not eligible for zero data retention."
+    },
+    {
+     "text": "As reported, PCI's AI guidance puts an agent with a detokenize tool in scope. The tool gives back the real number.",
+     "say": "As reported, the new P C I guidance on A I puts an agent with a detokenize tool in scope. The tool gives back the real number."
+    },
+    {
+     "text": "The guidance also wants a person to approve agent actions on readable card data. Provider contracts must forbid training on your data."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "A detokenize tool puts the agent in scope."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The bot opens with a notice that an AI assistant answers. Under the EU AI Act, a team that ships its own chatbot is its provider.",
+     "say": "The bot opens with a notice that an A I assistant answers. Under the E U A I Act, a team that ships its own chatbot is its provider."
+    },
+    {
+     "text": "From August 2026, the bot must tell people that an AI answers them.",
+     "say": "From August twenty twenty-six, the bot must tell people that an A I answers them."
+    },
+    {
+     "text": "Systems that generate text must also mark that output in a machine-readable way, where technically feasible."
+    },
+    {
+     "text": "Strict high-risk rules start in December 2027. A bill-pay FAQ bot is not high-risk.",
+     "say": "Strict high-risk rules start in December twenty twenty-seven. A bill-pay F A Q bot is not high-risk."
+    }
+   ],
+   "rule": [
+    "next",
+    "Key idea",
+    "Disclose the AI at the first turn."
+   ]
+  }
+ ]
+}

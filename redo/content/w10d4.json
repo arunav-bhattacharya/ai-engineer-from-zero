@@ -1,0 +1,446 @@
+{
+ "id": "w10d4",
+ "title": "PII and privacy",
+ "minutes": 40,
+ "goal": "By the end you can mask card numbers with a Luhn check at the edge of your bot. You can also explain what PCI's AI guidance asks for, and name the EU AI Act duties for a chatbot.",
+ "guess": {
+  "q": "A 16-digit number in a chat message passes the Luhn check. What does that tell you?",
+  "options": [
+   "It is a real, active card",
+   "It belongs to the person who typed it",
+   "It was probably typed as intended, but anyone can make up a number that passes",
+   "It is encrypted"
+  ],
+  "answer": 2,
+  "why": "Luhn is a checksum that catches typing mistakes. It says nothing about whether a card exists or who owns it, and making a passing number is easy."
+ },
+ "terms": [
+  {
+   "term": "PII",
+   "plain": "Personal data that can identify someone, such as an email address or a card number."
+  },
+  {
+   "term": "PAN",
+   "plain": "The primary account number: the long number printed on a payment card."
+  },
+  {
+   "term": "Masking",
+   "plain": "Hiding most digits when a number is shown, for example showing only the last four."
+  },
+  {
+   "term": "Truncation",
+   "plain": "Removing digits from the stored copy of a number, for good."
+  },
+  {
+   "term": "Luhn check",
+   "plain": "A simple checksum that catches most typing mistakes in card numbers."
+  },
+  {
+   "term": "Zero data retention (ZDR)",
+   "plain": "A provider agreement not to store your prompts and replies, with listed exceptions."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Where card data leaks in an LLM app",
+   "body": "A card number typed into a chat box can end up in more places than you expect. Follow one message through the bill-pay bot:\n1. The prompt goes to the model provider.\n2. Your app logs the request and the reply.\n3. The w10d1 tracer records spans, perhaps with the text.\n4. A sample lands in your Week 7 test set or a debugging notebook.\n5. The model may repeat the number back in its reply.\n\nEach copy is one more place to leak from, and one more place an auditor will ask about. One rule keeps this simple: mask at the edge, the point where the text first enters your code, before the first copy exists. So \"my card is 4111111111111111\" becomes \"my card is [CARD ending 1111]\", and every later step sees only the masked text.\n\nCard numbers are the sharpest case, and the same rule covers other PII. PII is personal data that can identify someone. Presidio is an open-source library that finds PII in text. [Presidio's list of entities](https://presidio.dataprivacystack.org/supported_entities/) is a good map of the usual kinds:\n- card numbers (`CREDIT_CARD`)\n- bank account codes (`IBAN_CODE`)\n- email addresses and phone numbers\n- names and IP addresses",
+   "refs": [
+    {
+     "title": "Supported entities (Presidio docs)",
+     "url": "https://presidio.dataprivacystack.org/supported_entities/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Find every copy of a card number",
+    "minutes": 3,
+    "steps": [
+     "Run the w10d1 demo with a test card: `uv run python w10/trace_demo.py \"Was card 4111 1111 1111 1111 charged twice?\"`.",
+     "List the files that now hold it: `grep -l \"4111 1111\" w10/*.jsonl`."
+    ],
+    "expect": "`w10/traces.jsonl` is listed, and any other log from your earlier runs can be there too. Each file on the list is one more copy to clean, delete or explain to an auditor."
+   }
+  },
+  {
+   "h": "Masking versus truncation",
+   "body": "Two words get mixed up, and the difference matters in an audit:\n- Masking hides digits when a number is shown. The full number still exists somewhere.\n- Truncation removes digits from the stored copy, for good.\n\nMasking is a display rule. PCI DSS, the Payment Card Industry Data Security Standard, is the rulebook for anyone who handles card numbers. As [one practitioner guide](https://oneuptime.com/blog/post/2026-09-24-mask-pan-admin-receipts-support/view) reads its requirement 3.4.1, a normal display may show at most the BIN plus the last four digits, as in `411111******1111`. The BIN is the first 6 or 8 digits, which identify the issuer: the bank that issued the card. So \"first six\" is not always right. For support screens, the same guide suggests even less. Show the brand and the last four digits, with an internal id to look up the rest.\n\nTruncation is a storage rule. [PCI SSC FAQ 1091](https://www.pcisecuritystandards.org/faqs/1091), from the PCI Security Standards Council that writes the standard, lists the allowed formats:\n- 16-digit numbers: remove at least 4 digits, and keep at most the first 8 plus any other 4.\n- 15-digit numbers: remove at least 5 digits, and keep at most the first 6 and the last 4.\n\nThe FAQ also warns that storing different truncated forms of the same number makes the full number easier to rebuild. Say one copy keeps the first 8 and the last 4 digits, and another keeps the first 6 and digits 9 to 12. Together they hold all 16.\n\nFor an LLM (large language model) app, the choice is easy. The model never needs more than the last four digits. So prompts, logs and traces get `[CARD ending 1111]` and nothing else.",
+   "refs": [
+    {
+     "title": "FAQ 1091: acceptable formats for truncation (PCI SSC)",
+     "url": "https://www.pcisecuritystandards.org/faqs/1091",
+     "kind": "docs"
+    },
+    {
+     "title": "How to mask card numbers on admin screens, receipts and support tools (OneUptime)",
+     "url": "https://oneuptime.com/blog/post/2026-09-24-mask-pan-admin-receipts-support/view",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Mask a number, then truncate it",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -c 'd = \"4111111111111111\"; print(\"masked:   \", \"[CARD ending \" + d[-4:] + \"]\"); print(\"truncated:\", d[:6] + \"*\" * 6 + d[-4:])'`.",
+     "Count the digits each form keeps, and check the truncated form against the FAQ 1091 rules above."
+    ],
+    "expect": "`masked:    [CARD ending 1111]` keeps 4 digits. `truncated: 411111******1111` keeps 10 of 16 digits, so it removes 6, which the 16-digit rule allows. The model only ever needs the masked form."
+   }
+  },
+  {
+   "h": "Luhn: a typo check that cuts false positives",
+   "body": "The w10d2 card regex blocked order numbers. The fix is the **Luhn check**, a checksum built into almost every card number. The last digit is worked out from the others, so most typos break the match. Hans Peter Luhn of IBM patented it in 1960, as [Wikipedia's article](https://en.wikipedia.org/wiki/Luhn_algorithm) explains. It works like this:\n1. Start from the rightmost digit.\n2. Moving left, double every second digit.\n3. If a doubled digit is over 9, subtract 9.\n4. Add up all the digits.\n5. If the total is a multiple of 10, the number passes.\n\nIt catches every single-digit typo and most swaps of two neighbouring digits. It misses a swap of 09 and 90. [Wikipedia puts it plainly](https://en.wikipedia.org/wiki/Luhn_algorithm): Luhn is \"designed to protect against accidental errors, not malicious attacks\".\n\nSo give it one job: cutting false positives. A random 16-digit order number passes Luhn only about one time in ten. Only one of the ten possible last digits makes the total a multiple of 10. So a regex plus Luhn masks far fewer innocent numbers than the regex alone. A pass is not proof that a card exists, and anyone can make up a passing number.\n\n[Presidio detects](https://presidio.dataprivacystack.org/supported_entities/) `CREDIT_CARD` the same way, with a pattern plus a checksum on 12 to 19 digits.",
+   "refs": [
+    {
+     "title": "Luhn algorithm (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Luhn_algorithm",
+     "kind": "read"
+    },
+    {
+     "title": "Supported entities (Presidio docs)",
+     "url": "https://presidio.dataprivacystack.org/supported_entities/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Measure how often Luhn passes by chance",
+    "minutes": 4,
+    "steps": [
+     "Save `w10/pii.py` from the Code section.",
+     "Check three numbers: `uv run python -c 'from w10.pii import luhn_ok; print(luhn_ok(\"4111111111111111\"), luhn_ok(\"1234567890123456\"), luhn_ok(\"79927398713\"))'`.",
+     "Test 100,000 random 16-digit numbers: `uv run python -c 'import random; from w10.pii import luhn_ok; n = 100_000; print(sum(luhn_ok(str(random.randrange(10**15, 10**16))) for _ in range(n)) / n)'`."
+    ],
+    "expect": "`True False True`, then a share close to `0.1`. About one random order number in ten passes Luhn. So regex plus Luhn masks about a tenth of the innocent numbers that the regex alone blocks."
+   }
+  },
+  {
+   "h": "Mask before the prompt, the log and the trace",
+   "body": "`pii.py` finds runs of 13 to 19 digits and masks the ones that pass Luhn as `[CARD ending 1234]`. `safe_chat.py` puts it at the edge, in four steps:\n1. Mask the user's text before anything else touches it.\n2. Send only the masked text to the model.\n3. Mask the reply too, in case the model echoes a number.\n4. Log only masked text, plus a count of how many cards were masked.\n\nAs a second layer, a turn that contained a card number stays on the local model, even when the default is a paid API. The local model runs on your own machine through Ollama. Masking already catches the number, and this extra layer costs nothing.\n\nDo the same for traces. Either keep content capture off, so traces hold no prompt or reply text (w10d1), or call `mask_pii` before a span is written. Watch the defaults: [the Quarkus Langfuse extension](https://docs.quarkiverse.io/quarkus-langchain4j/dev/observability.html) turns prompt and tool-argument capture on.\n\nVault tokens need care too. Payment systems use tokenization. They swap a card number for a random stand-in, called a token, and keep the real number in a locked store called a vault. A detokenize call turns the token back into the real number. This token has nothing to do with the LLM tokens from w02d1. [PCI SSC's new AI guidance](https://helpnetsecurity.com/2026/10/09/pci-ssc-payment-environments-ai-security-guidance), as reported by Help Net Security, adds a twist. A tokenized number plus a detokenize tool counts as access to readable card data. So an agent that can call `detokenize` is in scope, meaning it falls under the PCI rules and audits, however clean its prompts are.",
+   "refs": [
+    {
+     "title": "PCI SSC calls for human approval of AI agent actions involving cardholder data (Help Net Security)",
+     "url": "https://helpnetsecurity.com/2026/10/09/pci-ssc-payment-environments-ai-security-guidance",
+     "kind": "read"
+    },
+    {
+     "title": "Observability (Quarkus LangChain4j docs)",
+     "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/observability.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Redact PII from a log line",
+    "minutes": 3,
+    "steps": [
+     "Save `w10/redact.py` below. It reads lines on stdin and writes them masked.",
+     "Run `echo 'WARN user=sam@example.com card 4111 1111 1111 1111 declined, order 1234-5678-9012-3456' | uv run python w10/redact.py`."
+    ],
+    "expect": "`WARN user=[EMAIL] card [CARD ending 1111] declined, order 1234-5678-9012-3456`, then `masked 1 card number(s)`. The order number fails Luhn, so it stays readable.",
+    "code": {
+     "lang": "python",
+     "title": "w10/redact.py",
+     "src": "# w10/redact.py: mask card numbers and emails in log lines. Reads stdin, writes the masked lines to stdout.\n# Run: uv run python w10/redact.py < app.log      (or pipe one line in with echo)\nimport sys\n\nfrom w10.pii import mask_pii\n\ntotal = 0\nfor line in sys.stdin:\n    masked, cards = mask_pii(line)\n    total += cards\n    sys.stdout.write(masked)\nprint(f\"masked {total} card number(s)\", file=sys.stderr)\n",
+     "run": "echo 'card 4111 1111 1111 1111 declined' | uv run python w10/redact.py"
+    }
+   }
+  },
+  {
+   "h": "What the provider keeps, and what PCI asks",
+   "body": "Masking protects you from your own copies. You also need to know what the provider keeps. For the Claude API, [the retention docs](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention) say:\n- Prompts and outputs are not retained by default, except on some covered models that require 30 days.\n- Content flagged as breaking the usage policy may be kept for up to 2 years. This applies even under zero data retention (ZDR), an agreement not to store your data.\n- Some features are not eligible for ZDR. Two examples are the Batch API (cheaper requests that finish later) and the Files API (upload a file once, then refer to it by id).\n- Retained data is not used for training without your express permission.\n\n[OpenAI's data controls page](https://developers.openai.com/api/docs/guides/your-data) has its own fine print, such as abuse logs kept for up to 30 days. Read it for every provider you use.\n\nThen there is the payments rulebook. In October 2026, [Help Net Security reported](https://helpnetsecurity.com/2026/10/09/pci-ssc-payment-environments-ai-security-guidance) new guidance from the PCI Security Standards Council, called \"Security Considerations for AI Systems\". This course did not get access to the PDF itself, so these points are as reported:\n- Any agent action involving cleartext card data, the full readable number, needs explicit human approval.\n- Agents get \"least agency\", only the power they need, enforced by controls outside the AI, such as IAM (identity and access management) and network isolation.\n- Do not combine sensitive data, outside communication and untrusted input in one AI system.\n- Credentials stay out of everything the model reads or writes, logs included.\n- Provider contracts must forbid training on your data.\n\nThe guidance is advisory, and existing PCI DSS rules still come first. Notice the third point. It is the lethal trifecta from w10d3, in payments language.",
+   "refs": [
+    {
+     "title": "API and data retention (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+     "kind": "docs"
+    },
+    {
+     "title": "PCI SSC calls for human approval of AI agent actions involving cardholder data (Help Net Security)",
+     "url": "https://helpnetsecurity.com/2026/10/09/pci-ssc-payment-environments-ai-security-guidance",
+     "kind": "read"
+    },
+    {
+     "title": "Your data (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/guides/your-data",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Keep a card turn on your Mac",
+    "minutes": 3,
+    "steps": [
+     "Save `w10/safe_chat.py`. Run it with the paid provider set as default: `LLM_PROVIDER=claude uv run python w10/safe_chat.py`.",
+     "Read the log line it prints from `w10/chat_log.jsonl`."
+    ],
+    "expect": "The reply talks about `[CARD ending 1111]`. The log line shows the masked question, `\"cards_masked\": 1` and `\"provider\": \"ollama\"`. The turn never left your Mac, so it needs no API key and no provider kept anything."
+   }
+  },
+  {
+   "h": "The EU AI Act, in brief",
+   "body": "Privacy law is not the only rulebook. The EU AI Act covers any AI system used in the EU, even one built by a company based elsewhere ([Article 2](https://artificialintelligenceact.eu/article/2/)). It names two roles. The provider builds the system and puts it out under its own name. The deployer uses it at work. A team that ships its own chatbot is its provider. This is a summary for engineers, not legal advice, so check with your legal team.\n\nFor a chatbot or an agent, the duties arrive in this order ([AI Act Service Desk timeline](https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act)):\n1. Since February 2025: some practices are banned outright, and you help the staff who build and use AI understand it (AI literacy).\n2. From August 2026: tell people that they chat with an AI, unless that is obvious ([Article 50](https://artificialintelligenceact.eu/article/50/)). Systems that generate text, images or audio must also mark that output in a machine-readable way, such as metadata or a watermark. This applies as far as it is technically feasible. Systems already on the market before that date have until December 2026 for the marking.\n3. From December 2027: strict rules for high-risk uses, such as scoring a person's creditworthiness. A bill-pay FAQ bot is not high-risk. A bot that decides who gets credit is high-risk.\n\nThat last date was August 2026 at first. The Digital Omnibus, an EU package of changes to its digital laws, moved it, and it [entered into force in July 2026](https://www.hunton.com/privacy-and-cybersecurity-law-blog/eu-digital-omnibus-on-ai-enters-into-force). The rules for general-purpose AI models started in August 2025. These are the large models that many apps build on, and the rules fall mainly on the companies that make them.",
+   "refs": [
+    {
+     "title": "Timeline for the implementation of the EU AI Act (AI Act Service Desk)",
+     "url": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act",
+     "kind": "docs"
+    },
+    {
+     "title": "Article 50: transparency obligations (EU AI Act)",
+     "url": "https://artificialintelligenceact.eu/article/50/",
+     "kind": "read"
+    },
+    {
+     "title": "EU Digital Omnibus on AI enters into force (Hunton)",
+     "url": "https://www.hunton.com/privacy-and-cybersecurity-law-blog/eu-digital-omnibus-on-ai-enters-into-force",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Tell users that they chat with an AI",
+    "minutes": 3,
+    "steps": [
+     "In `w10/safe_chat.py`, add `DISCLOSURE = \"You are chatting with an AI assistant. It can make mistakes.\"` under `SYSTEM`.",
+     "In the `__main__` block, print `DISCLOSURE` once, before the first reply.",
+     "Run `uv run python w10/safe_chat.py` and check that the notice comes first."
+    ],
+    "expect": "The notice prints first, then the reply. Article 50 asks for this at the latest at the first interaction."
+   }
+  }
+ ],
+ "analogy": "Masking a card number is like the receipt a shop prints. It shows only the last four digits. That is enough for you to recognize your card, and useless to a thief who finds the receipt in the bin. Truncation is the shop deciding never to keep the full number in its own records. The analogy breaks because an LLM app makes copies you never see printed, like a log line or a trace. So you must mask before the first copy exists.",
+ "diagram": "<svg viewBox=\"0 0 520 190\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Card numbers are masked at the edge, so the model, logs and traces see only the last four digits\">\n<text class=\"ts\" x=\"316\" y=\"24\" font-size=\"11\" text-anchor=\"middle\">masked from here on</text>\n<rect class=\"bx\" x=\"40\" y=\"40\" width=\"96\" height=\"40\" rx=\"10\"/>\n<text class=\"t\" x=\"88\" y=\"65\" font-size=\"13\" text-anchor=\"middle\">user text</text>\n<line class=\"ln\" x1=\"136\" y1=\"60\" x2=\"150\" y2=\"60\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxt\" x=\"152\" y=\"40\" width=\"56\" height=\"40\" rx=\"10\"/>\n<text class=\"tk\" x=\"180\" y=\"65\" font-size=\"13\" text-anchor=\"middle\">mask</text>\n<line class=\"ln\" x1=\"208\" y1=\"60\" x2=\"222\" y2=\"60\" marker-end=\"url(#ar)\"/>\n<rect class=\"bx\" x=\"224\" y=\"40\" width=\"64\" height=\"40\" rx=\"10\"/>\n<text class=\"t\" x=\"256\" y=\"65\" font-size=\"13\" text-anchor=\"middle\">model</text>\n<line class=\"ln\" x1=\"288\" y1=\"60\" x2=\"302\" y2=\"60\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxt\" x=\"304\" y=\"40\" width=\"104\" height=\"40\" rx=\"10\"/>\n<text class=\"tk\" x=\"356\" y=\"65\" font-size=\"13\" text-anchor=\"middle\">mask reply</text>\n<line class=\"ln\" x1=\"408\" y1=\"60\" x2=\"422\" y2=\"60\" marker-end=\"url(#ar)\"/>\n<rect class=\"bx\" x=\"424\" y=\"40\" width=\"56\" height=\"40\" rx=\"10\"/>\n<text class=\"t\" x=\"452\" y=\"65\" font-size=\"13\" text-anchor=\"middle\">user</text>\n<text class=\"ts\" x=\"88\" y=\"100\" font-size=\"11\" text-anchor=\"middle\">4111 1111 1111 1111</text>\n<text class=\"ts\" x=\"268\" y=\"100\" font-size=\"11\" text-anchor=\"middle\">[CARD ending 1111]</text>\n<line class=\"ln\" x1=\"180\" y1=\"80\" x2=\"180\" y2=\"124\" marker-end=\"url(#ar)\"/>\n<line class=\"ln\" x1=\"356\" y1=\"80\" x2=\"356\" y2=\"124\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxg\" x=\"140\" y=\"128\" width=\"256\" height=\"36\" rx=\"10\"/>\n<text class=\"tk\" x=\"268\" y=\"151\" font-size=\"13\" text-anchor=\"middle\">logs and traces</text>\n</svg>",
+ "diagram_caption": "Mask at the edge and again on the reply, so the model, the logs and the traces only ever see the last four digits.",
+ "worked": {
+  "title": "Run the Luhn check by hand",
+  "steps": [
+   {
+    "say": "Take the classic example from [Wikipedia's Luhn article](https://en.wikipedia.org/wiki/Luhn_algorithm): `79927398713`. Write the digits from the right, and double every second one. Any doubled value over 9 loses 9.",
+    "code": "digit (from right)  3  1  7  8  9  3  7  2  9  9  7\ndouble?             -  x  -  x  -  x  -  x  -  x  -\nafter doubling      3  2  7 16  9  6  7  4  9 18  7\nover 9, minus 9     3  2  7  7  9  6  7  4  9  9  7\n",
+    "lang": "text"
+   },
+   {
+    "say": "Add up the last row: 3, 2, 7, 7, 9, 6, 7, 4, 9, 9 and 7 make 70. Seventy is a multiple of 10, so the number passes. The code agrees.",
+    "code": ">>> from w10.pii import luhn_ok\n>>> luhn_ok(\"79927398713\")\nTrue\n",
+    "lang": "python"
+   },
+   {
+    "say": "Now make a typo: change the 8 to a 3. Only one value in the last row changes, from 7 to 6, so the total becomes 69 and the check fails. Swap the last two digits instead, and it fails too.",
+    "code": ">>> luhn_ok(\"79927393713\")   # one digit mistyped\nFalse\n>>> luhn_ok(\"79927398731\")   # last two digits swapped\nFalse\n",
+    "lang": "python"
+   },
+   {
+    "say": "Now the blind spot. Swap a 0 and a 9 that sit side by side, and the total does not change. Both of these made-up numbers pass.",
+    "code": ">>> luhn_ok(\"4111111111009711\"), luhn_ok(\"4111111111090711\")\n(True, True)\n",
+    "lang": "python"
+   },
+   {
+    "say": "So a pass tells you the digits look like a card number, and nothing more. That is exactly the job it has in `pii.py`. A 16-digit run that passes gets masked. One that fails is left alone, because it is probably an order or reference number.",
+    "code": "",
+    "lang": ""
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w10/pii.py",
+   "src": "# w10/pii.py: find card numbers with a Luhn check and mask them before any model, log or trace sees them.\n# Run: uv run python w10/pii.py\nimport re\n\n# 13 to 19 digits, with optional single spaces or dashes between them.\nCANDIDATE = re.compile(r\"(?<!\\d)(?:\\d[ -]?){12,18}\\d(?!\\d)\")\nEMAIL = re.compile(r\"[\\w.+-]+@[\\w-]+\\.[\\w.]+\")\n\n\ndef luhn_ok(digits):\n    \"\"\"Luhn checksum: from the right, double every second digit, add up all digits, check mod 10.\"\"\"\n    total = 0\n    for i, ch in enumerate(reversed(digits)):\n        d = int(ch)\n        if i % 2 == 1:\n            d *= 2\n            if d > 9:\n                d -= 9\n        total += d\n    return total % 10 == 0\n\n\ndef mask_cards(text):\n    \"\"\"Replace card-like numbers that pass Luhn with [CARD ending 1234]. Returns (text, count).\"\"\"\n    count = 0\n\n    def replace(m):\n        nonlocal count\n        digits = re.sub(r\"\\D\", \"\", m.group())\n        if not luhn_ok(digits):\n            return m.group()            # fails Luhn: probably an order or reference number\n        count += 1\n        return f\"[CARD ending {digits[-4:]}]\"\n\n    return CANDIDATE.sub(replace, text), count\n\n\ndef mask_pii(text):\n    text, cards = mask_cards(text)\n    return EMAIL.sub(\"[EMAIL]\", text), cards\n\n\nif __name__ == \"__main__\":\n    samples = [\n        \"My card 4111 1111 1111 1111 was charged twice.\",       # a well-known test number\n        \"Order 1234-5678-9012-3456 is late.\",                    # fails Luhn: left alone\n        \"Mail sam@example.com about card 5555555555554444.\",     # another well-known test number\n    ]\n    for s in samples:\n        print(mask_pii(s))\n",
+   "run": "uv run python w10/pii.py"
+  },
+  {
+   "lang": "python",
+   "title": "w10/safe_chat.py",
+   "src": "# w10/safe_chat.py: mask first, then call the model, then mask the reply, then log only masked text.\n# Run: uv run python w10/safe_chat.py\nimport json\nimport time\nfrom pathlib import Path\n\nfrom llm import chat\nfrom w10.pii import mask_pii\n\nLOG = Path(__file__).parent / \"chat_log.jsonl\"\nSYSTEM = \"You help users of a fake bill-payment app. Card numbers appear masked, like [CARD ending 1234].\"\n\n\ndef safe_chat(user_text):\n    masked, cards = mask_pii(user_text)\n    # A second layer: if the user typed a card number, keep this turn on the local model anyway.\n    provider = \"ollama\" if cards else None\n    reply = chat([{\"role\": \"user\", \"content\": masked}], system=SYSTEM, provider=provider)\n    reply, _ = mask_pii(reply)          # mask the reply too, in case the model echoes something\n    with open(LOG, \"a\", encoding=\"utf-8\") as f:\n        f.write(json.dumps({\"ts\": round(time.time()), \"user\": masked, \"reply\": reply,\n                            \"cards_masked\": cards, \"provider\": provider or \"default\"}) + \"\\n\")\n    return reply\n\n\nif __name__ == \"__main__\":\n    print(safe_chat(\"Why was 4111-1111-1111-1111 charged twice this month?\"))\n    print(open(LOG, encoding=\"utf-8\").read())\n",
+   "run": "uv run python w10/safe_chat.py"
+  }
+ ],
+ "kotlin": "The JVM version has the same shape: mask at the edge, then keep traces clean.\n- An input guardrail can pass on a changed message with `successWith(...)` ([LangChain4j docs](https://docs.langchain4j.dev/tutorials/guardrails)), so it can return the masked text.\n- Keep the four `quarkus.langchain4j.tracing.include-*` switches false, or mask inside a `ChatModelSpanContributor`.\n- Mask in your log pipeline too, so a stray `log.info(request)` cannot write a full number.\n\nCheck the current LangChain4j docs for exact names.\n\n```kotlin\nfun luhnOk(digits: String): Boolean =\n    digits.reversed().mapIndexed { i, c ->\n        val d = c.digitToInt()\n        if (i % 2 == 1) (d * 2).let { if (it > 9) it - 9 else it } else d\n    }.sum() % 10 == 0\n\nprivate val candidate = Regex(\"\"\"(?<!\\d)(?:\\d[ -]?){12,18}\\d(?!\\d)\"\"\")\n\nfun maskCards(text: String): String = candidate.replace(text) { m ->\n    val digits = m.value.filter(Char::isDigit)\n    if (luhnOk(digits)) \"[CARD ending ${digits.takeLast(4)}]\" else m.value\n}\n\n@ApplicationScoped\nclass MaskCards : InputGuardrail {          // dev.langchain4j.guardrail\n    override fun validate(userMessage: UserMessage): InputGuardrailResult =\n        successWith(maskCards(userMessage.singleText()))\n}\n\n```",
+ "mistake": "Masking only the prompt. The same card number still lands in request logs and traces, which is often more copies than the provider ever had. Mask once at the edge, before the first copy, and treat every later store as readable by outsiders.",
+ "tie_in": "You already keep card numbers in a vault and pass tokens around. Keep that habit here. Everything after the edge sees only a masked number, and a detokenize tool is a door into the vault.",
+ "task": {
+  "title": "Mask your traces",
+  "steps": [
+   "Run `uv run python w10/pii.py` and `uv run python w10/safe_chat.py`. Read `w10/chat_log.jsonl`, and check that no full number appears.",
+   "Open `w10/tracer.py`. Make `_short` run its text through `mask_pii` (from `w10.pii`) before it cuts the length.",
+   "Delete `w10/traces.jsonl`, which still holds the copies from w10d1. Then run `uv run python w10/trace_demo.py \"Was card 4111 1111 1111 1111 charged twice?\"`.",
+   "Search `w10/traces.jsonl` for the digits, with spaces and without: `grep -cE \"4111 ?1111 ?1111 ?1111\" w10/traces.jsonl`. It must print 0.",
+   "Add two `pii` cases to your Week 7 test set: a card number that must be masked, and an order number that must not.",
+   "Replace the rough card regex in `w10/guards.py` with `mask_cards`, and rerun the order-number example.",
+   "List every place your bot stores text, and mark which ones are now masked.",
+   "Commit your work: `git add -A && git commit -m \"w10d4\"`."
+  ],
+  "hints": [
+   "Mask before you cut to `MAX_FIELD`. If you cut first, a number split at the cut can slip past the regex.",
+   "In `check_input`, a card count above zero from `mask_cards` can replace the old regex test."
+  ],
+  "done_when": "You are done when no full card number appears in your logs or traces after a run. The order number must still read as an order number."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 to 4 sentences how your bot keeps card numbers out of prompts, logs and traces. Mention the Luhn check.",
+  "answer": "We mask at the edge, before the first copy of the text exists. A regex finds runs of 13 to 19 digits, and the Luhn check keeps only the ones that look like card numbers, so order numbers are left alone. Every later step, from the prompt to the traces, sees only the last four digits. Luhn is a typo check rather than proof of a real card, and an agent with a detokenize tool still counts as touching card data."
+ },
+ "recap": [
+  "Mask at the edge, before the prompt, the log or the trace makes a copy.",
+  "Masking hides digits on screen and truncation removes them; the model needs at most the last four.",
+  "Luhn catches typos and cuts false positives, but it is not security.",
+  "Know what each provider keeps: flagged content, Batch and Files have their own rules.",
+  "PCI's AI guidance, as reported, wants human approval for agent actions on cleartext card data.",
+  "EU AI Act: from August 2026, tell users that they chat with an AI. High-risk rules start in December 2027."
+ ],
+ "check": [
+  {
+   "q": "Your support tool shows agents the first 8 and the last 4 digits of every card. What is the better default for support screens?",
+   "options": [
+    "The full number, for senior agents only",
+    "The first 6 and the last 4 digits",
+    "The brand and the last 4 digits, with an internal id for lookups",
+    "No card details at all"
+   ],
+   "answer": 2,
+   "why": "Support work needs only enough to recognize the card, so brand plus last four, with an id to look up the rest, exposes the least."
+  },
+  {
+   "q": "A 16-digit order number in a message fails the Luhn check. What does `pii.py` do with it?",
+   "options": [
+    "Leaves it as it is, because it is probably not a card",
+    "Masks it anyway, to be safe",
+    "Blocks the whole message",
+    "Sends the message to the local model only"
+   ],
+   "answer": 0,
+   "why": "Luhn exists in the masker to tell card numbers from other long numbers, so a failing run is left alone."
+  },
+  {
+   "q": "An agent sees only vault tokens, never real card numbers, but it has a `detokenize` tool for refunds. How do you treat it, per the PCI SSC guidance as reported?",
+   "options": [
+    "Out of scope, since it never sees real numbers",
+    "In scope only if it logs the tokens",
+    "Out of scope if the tool needs a password",
+    "As having access to readable card data"
+   ],
+   "answer": 3,
+   "why": "A token plus a way to turn it back into a number is access to the number, so the agent is in scope."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Interview question: \"Your assistant handles card numbers. How do you keep it safe and compliant?\" A strong answer, built from this lesson:\n1. Never send a full card number or a CVV to the model. No task needs it.\n2. Detect with a pattern plus Luhn, and mask before anything is sent or stored.\n3. Show at most the last four digits, and give support screens even less.\n4. Treat a detokenize tool as access to card data.\n5. Treat the provider as a third-party service provider, with a no-training clause and known retention.\n6. Require human approval for agent actions on cleartext card data, per the PCI SSC guidance as reported.\n\nThen go past the obvious copies. Other stores keep text too, and teams forget them:\n- vector stores, where a chunk that held a card number keeps it\n- prompt caches and response caches (w10d5)\n- eval datasets copied from real traffic\n- support tickets the bot creates\n\nMask before indexing. Never build a test set from unmasked logs. Week 7 told you to collect real outputs, so collect them after masking.\n\nOne more trap sits in structured output. [Claude's retention docs](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention) warn that, under HIPAA, health data must not go into JSON schemas, for example in property names or enum values. The same habit fits card data. Never put a real number in a schema or a tool description, because those are sent and stored like prompts.\n\nA regex plus Luhn is a good start for cards, but names and addresses need more. [Presidio](https://presidio.dataprivacystack.org/supported_entities/) combines patterns, checksums and other detectors to find many kinds of entity. It also misses things. So treat it like any classifier, and measure it on your own labeled examples before you trust it.\n\nLast, keep the vault token and the LLM token apart in your head. Splitting text into model tokens hides nothing. A card number sent to a model is still a card number, now sitting in someone else's logs."
+ },
+ "sources": [
+  {
+   "title": "PCI SSC calls for human approval of AI agent actions involving cardholder data (Help Net Security)",
+   "url": "https://helpnetsecurity.com/2026/10/09/pci-ssc-payment-environments-ai-security-guidance"
+  },
+  {
+   "title": "FAQ 1091: acceptable formats for truncation (PCI SSC)",
+   "url": "https://www.pcisecuritystandards.org/faqs/1091"
+  },
+  {
+   "title": "Luhn algorithm (Wikipedia)",
+   "url": "https://en.wikipedia.org/wiki/Luhn_algorithm"
+  },
+  {
+   "title": "API and data retention (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d1",
+   "idea": "In an LLM, a token is a small chunk of text that the model reads and writes. It has nothing to do with a payment token."
+  },
+  {
+   "id": "w10d1",
+   "idea": "A trace records every step of one request as spans. With content capture on, it also stores the prompt and reply text."
+  },
+  {
+   "id": "w10d2",
+   "idea": "A guardrail is a fast check in your own code. Its rough card regex also blocked 16-digit order numbers, which is a false positive."
+  },
+  {
+   "id": "w10d3",
+   "idea": "The Rule of Two warns against one system that holds untrusted input, private data and a way to act or send data out."
+  }
+ ],
+ "iso": {
+  "intro": "A card number typed into a chat makes copies everywhere: the prompt, the log, the trace, the reply. Step through masking at the edge, the Luhn check that spares order numbers, and what the provider and the rulebooks expect.",
+  "learn": [
+   "Where one card number gets copied in an LLM app",
+   "Why you mask at the edge, before the first copy",
+   "How masking and truncation differ, and what the model needs",
+   "How the Luhn check cuts false positives, and what it cannot prove",
+   "What a provider keeps, and what PCI's AI guidance asks for",
+   "Which EU AI Act duties apply to a chatbot"
+  ],
+  "steps": [
+   {
+    "t": "One card number, many copies",
+    "sec": 0,
+    "b": "A customer types a full card number. The prompt goes to the provider, the app logs the turn, the tracer stores the text, and the model can echo it back.",
+    "c": [
+     "warn",
+     "Problem",
+     "Each copy is one more place to leak from."
+    ]
+   },
+   {
+    "t": "Mask at the edge",
+    "sec": 0,
+    "b": "Mask the text where it first enters your code. Every later step sees only <code>[CARD ending 1111]</code>, so no later copy holds the full number.",
+    "c": [
+     "tip",
+     "Rule",
+     "Mask before the first copy exists."
+    ]
+   },
+   {
+    "t": "Masking shows less, truncation stores less",
+    "sec": 1,
+    "b": "Masking hides digits on screen. Truncation removes digits from the stored copy, for good. The model never needs more than the last four digits.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The model needs at most the last four digits."
+    ]
+   },
+   {
+    "t": "Luhn spares the order number",
+    "sec": 2,
+    "b": "A card number carries a checksum in its last digit. A random order number passes only about one time in ten, so it stays readable. A pass proves nothing about a real card.",
+    "c": [
+     "tip",
+     "Rule",
+     "A regex finds digits. Luhn decides which ones look like a card."
+    ]
+   },
+   {
+    "t": "Mask the reply, the log and the trace",
+    "sec": 3,
+    "b": "Mask the reply too, in case the model echoes a number. Log only masked text, and keep trace capture off or masked. A card turn stays on the local model.",
+    "c": [
+     "tip",
+     "Rule",
+     "Every store after the edge sees masked text only."
+    ]
+   },
+   {
+    "t": "What the provider keeps",
+    "sec": 4,
+    "b": "Read the retention rules of each provider. Flagged content and some features keep data even under zero data retention. As reported, PCI's AI guidance wants a person to approve agent actions on readable card data.",
+    "c": [
+     "warn",
+     "Rule",
+     "A detokenize tool puts the agent in scope."
+    ]
+   },
+   {
+    "t": "Tell users that they chat with an AI",
+    "sec": 5,
+    "b": "Under the EU AI Act, from August 2026 a chatbot tells people that they chat with an AI. Strict high-risk rules, such as for credit scoring, start in December 2027.",
+    "c": [
+     "next",
+     "Key idea",
+     "Disclose the AI at the first turn."
+    ]
+   }
+  ]
+ }
+}

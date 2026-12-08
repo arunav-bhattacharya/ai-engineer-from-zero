@@ -1,0 +1,231 @@
+{
+ "slug": "w01d2-knowledge",
+ "title": "Where the model's knowledge lives",
+ "duration": 228.956,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 14.762,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 4.22,
+     "text": "A customer asks the PayRiver bot: what is the late fee?"
+    },
+    {
+     "start": 5.62,
+     "end": 10.818,
+     "text": "The bot answers at once, with a number. But PayRiver never published that number."
+    },
+    {
+     "start": 11.968,
+     "end": 13.562,
+     "text": "So where did the number come from?"
+    }
+   ]
+  },
+  {
+   "id": "weights",
+   "beat": "FAMILIAR",
+   "start": 14.762,
+   "end": 36.189,
+   "lines": [
+    {
+     "start": 15.562,
+     "end": 22.105,
+     "text": "Everything that the model knows sits in its weights: billions of numbers inside the model, set during training."
+    },
+    {
+     "start": 23.055,
+     "end": 29.328,
+     "text": "At answer time, the model looks nothing up. The one exception is the prompt, the text that you send."
+    },
+    {
+     "start": 30.478,
+     "end": 34.989,
+     "text": "So the real question is this. How do facts get into those numbers?"
+    }
+   ]
+  },
+  {
+   "id": "train",
+   "beat": "SHOW",
+   "start": 36.189,
+   "end": 65.61,
+   "lines": [
+    {
+     "start": 36.989,
+     "end": 43.934,
+     "text": "Through pre-training. The model guesses the next token, checks the real one, and moves its weights a tiny bit toward it."
+    },
+    {
+     "start": 44.884,
+     "end": 47.422,
+     "text": "It does this over trillions of tokens."
+    },
+    {
+     "start": 48.372,
+     "end": 56.437,
+     "text": "To guess what follows: the capital of France is, it helps to store Paris. So facts get in as a side effect of good guesses."
+    },
+    {
+     "start": 57.387,
+     "end": 64.41,
+     "text": "A I researcher Andrej Karpathy calls the result a lossy zip file of the internet. Lossy is the key word."
+    }
+   ]
+  },
+  {
+   "id": "exam",
+   "beat": "ANALOGY + MAP",
+   "start": 65.61,
+   "end": 100.517,
+   "lines": [
+    {
+     "start": 66.41,
+     "end": 73.236,
+     "text": "Think of a student in a closed-book exam. The student read the books months ago, and now writes from memory."
+    },
+    {
+     "start": 74.186,
+     "end": 81.721,
+     "text": "The memory keeps the gist, and it loses the exact details. So the answers sound right, and the small facts can be wrong."
+    },
+    {
+     "start": 82.871,
+     "end": 92.662,
+     "text": "Now map it. The memory is the weights. The exam question is the prompt. The answer, written from a blurry memory, is the reply."
+    },
+    {
+     "start": 93.612,
+     "end": 99.317,
+     "text": "The model works the same way. It rebuilds likely text from that blur, one token at a time."
+    }
+   ]
+  },
+  {
+   "id": "frozen",
+   "beat": "SHOW",
+   "start": 100.517,
+   "end": 132.64,
+   "lines": [
+    {
+     "start": 101.317,
+     "end": 109.371,
+     "text": "That memory has two more limits. First, it has an end date. The knowledge cutoff is the date when the training data stops."
+    },
+    {
+     "start": 110.321,
+     "end": 116.286,
+     "text": "Second, the weights do not change while you chat. A conversation teaches the model nothing."
+    },
+    {
+     "start": 117.436,
+     "end": 124.697,
+     "text": "So how does a chat app remember what you said? It sends the whole conversation again, on every call."
+    },
+    {
+     "start": 125.647,
+     "end": 131.44,
+     "text": "Each call sees only its context window: the text sent in that one call, plus the reply so far."
+    }
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + BREAK + NAME",
+   "start": 132.64,
+   "end": 167.477,
+   "lines": [
+    {
+     "start": 133.44,
+     "end": 138.579,
+     "text": "Now back to the late fee. The fee is not in the weights, and it is not in the prompt."
+    },
+    {
+     "start": 139.729,
+     "end": 143.949,
+     "text": "So what does the model do? Pause, and make a guess."
+    },
+    {
+     "start": 147.149,
+     "end": 152.253,
+     "text": "It writes a fee anyway. The loop still picks likely tokens, one after another."
+    },
+    {
+     "start": 153.203,
+     "end": 159.17,
+     "text": "A student can leave a blank. The model has no built-in check that says: I am not sure."
+    },
+    {
+     "start": 160.12,
+     "end": 166.277,
+     "text": "This has a name: hallucination. A confident answer that is false, with no real fact behind it."
+    }
+   ]
+  },
+  {
+   "id": "book",
+   "beat": "GUARDRAIL",
+   "start": 167.477,
+   "end": 199.786,
+   "lines": [
+    {
+     "start": 168.277,
+     "end": 173.5,
+     "text": "So turn the exam into an open-book exam. Put the page on the desk."
+    },
+    {
+     "start": 174.45,
+     "end": 181.215,
+     "text": "Add one line to the prompt: PayRiver charges a late fee of seven dollars, after a three day grace period."
+    },
+    {
+     "start": 182.365,
+     "end": 186.703,
+     "text": "Now the answer uses your rule, because the rule sits in the context window."
+    },
+    {
+     "start": 187.653,
+     "end": 192.823,
+     "text": "Text in the context window is sharp. Knowledge in the weights is blurry."
+    },
+    {
+     "start": 193.773,
+     "end": 198.586,
+     "text": "A later lesson, rag in one picture, puts your own documents into the prompt in this way."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 199.786,
+   "end": 228.956,
+   "lines": [
+    {
+     "start": 200.586,
+     "end": 207.389,
+     "text": "So, where did the late fee come from? From a blurry memory, and a loop that always writes something."
+    },
+    {
+     "start": 208.339,
+     "end": 214.556,
+     "text": "The knowledge in the weights is frozen, and it is blurry. The prompt is the one sharp source."
+    },
+    {
+     "start": 215.506,
+     "end": 220.826,
+     "text": "If a fact is not in the prompt, the model guesses. Put the fact in the prompt."
+    },
+    {
+     "start": 221.776,
+     "end": 227.756,
+     "text": "Next, in Calling a model from code, you call a model from your own script, and meet the context window directly."
+    }
+   ]
+  }
+ ]
+}

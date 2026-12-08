@@ -1,0 +1,191 @@
+{
+ "slug": "w10d8-events",
+ "title": "How the page knows how an answer ended",
+ "duration": 197.862,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "start": 0.0,
+   "end": 18.128,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 9.093,
+     "text": "Your payment screens already tell declined, failed and pending apart. Each state gets its own look, so the customer knows what happened."
+    },
+    {
+     "start": 10.243,
+     "end": 16.928,
+     "text": "Now a chat page streams an answer, word by word. When the words stop, how does the page know how the answer ended? ..."
+    }
+   ]
+  },
+  {
+   "id": "events",
+   "beat": "NAME + SHOW",
+   "start": 18.128,
+   "end": 48.917,
+   "lines": [
+    {
+     "start": 18.928,
+     "end": 24.333,
+     "text": "A plain stream of words carries no state. So the server gives each message a name."
+    },
+    {
+     "start": 25.283,
+     "end": 34.908,
+     "text": "Start comes first, with the I D of the trace. Status says what the bot does, such as searching the help docs. Sources carries the numbered chunks."
+    },
+    {
+     "start": 36.058,
+     "end": 42.533,
+     "text": "Then many token events follow, with one piece of text each. And at the end comes done, or error."
+    },
+    {
+     "start": 43.483,
+     "end": 47.717,
+     "text": "The done event says how the answer ended: refused, cited, or weak."
+    }
+   ]
+  },
+  {
+   "id": "parcel",
+   "beat": "ANALOGY",
+   "start": 48.917,
+   "end": 95.056,
+   "lines": [
+    {
+     "start": 49.717,
+     "end": 57.24,
+     "text": "Think of a parcel that you track online. The tracking page does not show a moving truck. It shows named updates."
+    },
+    {
+     "start": 58.19,
+     "end": 64.517,
+     "text": "Picked up, with a tracking number. Out for delivery. Then delivered, or sent back."
+    },
+    {
+     "start": 65.668,
+     "end": 75.781,
+     "text": "Now map it. The tracking number is the trace I D. Out for delivery is a status event. And delivered is the done event."
+    },
+    {
+     "start": 76.731,
+     "end": 83.753,
+     "text": "If the updates stop with no delivered, you know that something went wrong. A stream with no done event means the same thing."
+    },
+    {
+     "start": 84.703,
+     "end": 93.856,
+     "text": "Where does the picture break? A parcel arrives in one piece. An answer arrives in many pieces, and the customer reads each one as it lands."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT",
+   "start": 95.056,
+   "end": 112.489,
+   "lines": [
+    {
+     "start": 95.856,
+     "end": 102.185,
+     "text": "Now the page itself. Streamlit runs the whole script again, from the top, on every click."
+    },
+    {
+     "start": 103.135,
+     "end": 111.289,
+     "text": "Make a guess. The customer presses stop halfway through an answer. On the next click, what happens to the half answer? ..."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "BREAK",
+   "start": 112.489,
+   "end": 137.221,
+   "lines": [
+    {
+     "start": 113.289,
+     "end": 120.367,
+     "text": "The obvious page saves the answer after the stream ends. First it reads the text, and then it stores the turn."
+    },
+    {
+     "start": 121.517,
+     "end": 128.186,
+     "text": "But stop ends the script run, right there. The line that saves the turn never runs."
+    },
+    {
+     "start": 129.136,
+     "end": 136.021,
+     "text": "On the next click, the half answer vanishes. The customer loses the text, and you lose the record."
+    }
+   ]
+  },
+  {
+   "id": "fix",
+   "beat": "SHOW",
+   "start": 137.221,
+   "end": 161.322,
+   "lines": [
+    {
+     "start": 138.021,
+     "end": 141.785,
+     "text": "So save the turn first, marked running, and then stream into it."
+    },
+    {
+     "start": 142.735,
+     "end": 152.569,
+     "text": "On the next run, the page finds a turn still marked running, so it knows that the customer stopped it. The page keeps the text, and adds one quiet line: stopped."
+    },
+    {
+     "start": 153.519,
+     "end": 160.122,
+     "text": "The stream closes too. So the server stops the model, and the trace records the turn as stopped."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 161.322,
+   "end": 176.696,
+   "lines": [
+    {
+     "start": 162.122,
+     "end": 169.297,
+     "text": "Two rules come with this. Keep every turn in session state, because a plain variable is gone on the next click."
+    },
+    {
+     "start": 170.247,
+     "end": 175.496,
+     "text": "And treat a stream with no done event as a failure. Never show it as a finished answer."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 176.696,
+   "end": 197.862,
+   "lines": [
+    {
+     "start": 177.496,
+     "end": 187.269,
+     "text": "So, back to the question. How does the page know how the answer ended? The server tells it, with named events and a done event at the end."
+    },
+    {
+     "start": 188.219,
+     "end": 193.326,
+     "text": "And the page saves each turn before it streams, so even a stopped answer keeps its text."
+    },
+    {
+     "start": 194.276,
+     "end": 196.662,
+     "text": "Next: four rules for an honest page."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,168 @@
+{
+ "lesson": "w10d8",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w10d8.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks: when does AutoPay run? The page posts the question to the stream endpoint, with a thread id.",
+     "say": "A customer asks: when does AutoPay run? The page posts the question to the stream endpoint, with a thread I D."
+    },
+    {
+     "text": "The first event is start. It carries the trace id, the name of this request's record in the logs. A status event follows: Searching the help docs.",
+     "say": "The first event is start. It carries the trace I D, the name of this request's record in the logs. A status event follows: searching the help docs."
+    },
+    {
+     "text": "The app searches the help docs and sends the numbered chunks as a sources event. Then the model writes, and each piece arrives as a token event."
+    },
+    {
+     "text": "The last event is done. It says whether the bot refused, which sources it cited, and whether the answer is weak."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The done event says how the answer ended."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The customer asks a follow-up: and on weekends? The page sends the same thread id, t-demo-1.",
+     "say": "The customer asks a follow-up: and on weekends? The page sends the same thread I D."
+    },
+    {
+     "text": "The server keeps the last six messages of each thread. A thread id is a name for one conversation.",
+     "say": "The server keeps the last six messages of each thread. A thread I D is a name for one conversation."
+    },
+    {
+     "text": "Search cannot use \"and on weekends?\" alone. So a small model call reads the earlier turns and rewrites it into a full question.",
+     "say": "Search cannot use the follow-up alone. So a small model call reads the earlier turns and rewrites it into a full question."
+    },
+    {
+     "text": "Then search runs on the full question, and the answer streams back as before."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Keep the thread on the server."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Streamlit turns a Python script into a page. Every click or message reruns the whole script, from the top."
+    },
+    {
+     "text": "So the turns live in st.session_state, a dictionary that lasts as long as the browser tab.",
+     "say": "So the turns live in session state, a dictionary that lasts as long as the browser tab."
+    },
+    {
+     "text": "st.write_stream only wants text. The text_only() generator yields the tokens and keeps the status, sources and done events aside.",
+     "say": "The write stream function only wants text. A small generator yields the tokens, and keeps the status, sources and done events aside."
+    },
+    {
+     "text": "The page saves each turn before the answer streams, with the state running. The stop button needs that."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Trap",
+    "A value outside session state is gone on the next click."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The customer presses stop. In Streamlit, stop ends the script run, so the code after the stream never runs."
+    },
+    {
+     "text": "The stream closes too. The server sees the closed connection and stops the model, so the model writes no more tokens."
+    },
+    {
+     "text": "The server writes the turn to the trace with the status stopped."
+    },
+    {
+     "text": "On the next rerun, the page finds a turn still marked running. It keeps the text and shows: Stopped. The answer above is incomplete."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Save the turn before it streams."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A question outside the help docs gets a refusal. The page shows it as a calm note, never as an error or an empty bubble."
+    },
+    {
+     "text": "A failure halfway arrives as an error event. The page keeps the partial text and shows the request id, so support can find the trace.",
+     "say": "A failure halfway arrives as an error event. The page keeps the partial text and shows the request I D, so support can find the trace."
+    },
+    {
+     "text": "A weak answer gets a warning in words. A number like 82% reads as a promise, so the page shows no score.",
+     "say": "A weak answer gets a warning in words. A number like eighty-two percent reads as a promise, so the page shows no score."
+    },
+    {
+     "text": "A cited answer shows numbered chips, only for the chunks that it cites. So [1] in the text opens the first chunk.",
+     "say": "A cited answer shows numbered chips, only for the chunks that it cites. So the one in brackets opens the first chunk."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Each ending gets its own look."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The customer clicks thumbs down. st.feedback returns 0, and the page posts the vote to /feedback.",
+     "say": "The customer clicks thumbs down. The feedback widget returns zero, and the page posts the vote to the feedback endpoint."
+    },
+    {
+     "text": "The server writes one line to feedback.jsonl: the score, the trace id and the thread id.",
+     "say": "The server writes one line to the feedback log: the score, the trace I D and the thread I D."
+    },
+    {
+     "text": "The trace id leads to the trace: the masked question, the chunk names and the answer.",
+     "say": "The trace I D leads to the trace: the masked question, the chunk names and the answer."
+    },
+    {
+     "text": "A bad answer becomes a test case: the saved question, plus the fact that a right answer must contain."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "A vote without a trace id teaches you nothing."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The same API serves other pages. Streamlit gives one Python file, and AppTest runs the page with no browser.",
+     "say": "The same A P I serves other pages. Streamlit gives one Python file, and its test tool runs the page with no browser."
+    },
+    {
+     "text": "A plain HTML page reads the stream with fetch, and stops it with an AbortController.",
+     "say": "A plain H T M L page reads the stream with fetch, and stops it with an abort controller."
+    },
+    {
+     "text": "Gradio's chat interface shows a stop button by default, and flagging adds thumbs to each answer."
+    },
+    {
+     "text": "The earlier command-line client still works. It ignores the new status and sources events. The event contract is the interface."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "The page is a replaceable client."
+   ]
+  }
+ ]
+}

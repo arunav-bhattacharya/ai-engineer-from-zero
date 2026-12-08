@@ -1,0 +1,165 @@
+{
+ "lesson": "w10d5",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w10d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks the bill-pay bot: when does AutoPay run? Every request like this has a price that you can work out."
+    },
+    {
+     "text": "The prompt has 1,500 input tokens, and the answer has 200 output tokens. On Sonnet 5.5, they cost $0.003 and $0.002.",
+     "say": "The prompt has fifteen hundred input tokens, and the answer has two hundred output tokens. On Sonnet five point five, they cost three tenths of a cent and two tenths of a cent."
+    },
+    {
+     "text": "The tracer from w10d1 records both token counts for every call.",
+     "say": "The tracer from the Tracing lesson records both token counts for every call."
+    },
+    {
+     "text": "So one question costs half a cent. Measure like this before you cut anything."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Measure before you cut."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "An agent that calls four tools makes five model calls: one for each tool, and one for the answer."
+    },
+    {
+     "text": "So price every call in the trace, not only the first one."
+    },
+    {
+     "text": "In a Claude stream, each usage event holds the running total. Take the last value, and do not add them up."
+    },
+    {
+     "text": "Measure per feature too. One average across all features hides the expensive path."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Trap",
+    "Price every call in the trace."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Haiku 5.5 costs $0.10 per million input tokens, and $0.50 per million output tokens.",
+     "say": "Haiku five point five costs ten cents per million input tokens, and fifty cents per million output tokens."
+    },
+    {
+     "text": "Sonnet 5.5 costs 20 times that, and Opus 5.5 costs 40 times that.",
+     "say": "Sonnet five point five costs twenty times that, and Opus five point five costs forty times that."
+    },
+    {
+     "text": "No prompt trim comes close to 40 times. So pick the model first.",
+     "say": "No prompt trim comes close to forty times. So pick the model first."
+    },
+    {
+     "text": "One trap: a Haiku prompt over 100K tokens costs 5 times the base price.",
+     "say": "One trap: a Haiku prompt over one hundred thousand tokens costs five times the base price."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Pick the model first."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "An easy question, such as when AutoPay runs, goes to the cheap model."
+    },
+    {
+     "text": "A rule sends long, multi-part or why questions straight to the strong model."
+    },
+    {
+     "text": "When the cheap model replies NOT SURE, the strong model gets one try.",
+     "say": "When the cheap model replies not sure, the strong model gets one try."
+    },
+    {
+     "text": "An escalated question pays for both calls. So escalation saves money only while most questions stay on the cheap model."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "An escalated question pays for both calls."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The cheap model gives a worse answer, and nothing raises an error."
+    },
+    {
+     "text": "So run your eval suite with the router on."
+    },
+    {
+     "text": "Compare the pass rates per tier, and find the questions that the cheap model fails."
+    },
+    {
+     "text": "A gateway can also fall back to another model and still report success. So report the pass rate next to the saving."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Problem",
+    "A router changes quality quietly."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Prompt caching reuses the stable start of a prompt, such as the system prompt and the policy docs."
+    },
+    {
+     "text": "A cache write costs 1.25 times the input price, for 5 minutes. A cache read costs a tenth of it, or less.",
+     "say": "A cache write costs one and a quarter times the input price, for five minutes. A cache read costs a tenth of it, or less."
+    },
+    {
+     "text": "Put the stable text first and the question last. A timestamp at the top breaks every hit."
+    },
+    {
+     "text": "Work that can wait, such as nightly eval runs, goes to the Batch API at half price.",
+     "say": "Work that can wait, such as nightly eval runs, goes to the Batch A P I at half price."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Put the stable text first and the question last."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Put a cap at each level. Per call, max_tokens is a cut-off.",
+     "say": "Put a cap at each level. Per call, max tokens is a cut-off."
+    },
+    {
+     "text": "Per agent run, limit the turns and the tool calls."
+    },
+    {
+     "text": "Per user, set a daily budget, and alert at 80 percent. A LiteLLM budget without its database applies no limit at all.",
+     "say": "Per user, set a daily budget, and alert at eighty percent. A Lite L L M budget without its database applies no limit at all."
+    },
+    {
+     "text": "A spend-cap 429 has no retry-after header. Never retry it in a loop.",
+     "say": "A spend cap error, four twenty-nine, has no retry after header. Never retry it in a loop."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Alert at 80 percent of the budget."
+   ]
+  }
+ ]
+}
