@@ -1,5 +1,9 @@
-"""Put a very faint score under each lesson video's narration.
-usage: music.py LID [LID...] [--below=38] [--style=marimba] [--force]
+"""Put a soft score under each lesson video's narration, loud enough to fill the pauses.
+usage: music.py LID [LID...] [--below=22] [--style=marimba] [--force]
+
+The level was 38 dB under the voice with a 900 ms duck release. The owner could not hear it: inside the 1.2 s pauses
+the score sat near -64 dB, because the duck never recovered before the next sentence. Now it is 22 dB under, with a
+300 ms release, so it sits near -43 dB in a pause (about 27 dB under the speaking voice).
 
 For each video of a lesson and each voice, score.py writes a score that follows the video's teaching beats. The score
 sits BELOW dB under the voice's loudness, with a dip near 2.5 kHz to keep the words clear, and it ducks a few dB more
@@ -19,9 +23,9 @@ HERE = Path(__file__).resolve().parent
 PY = sys.executable
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 opt = dict(a[2:].split("=", 1) if "=" in a else (a[2:], "1") for a in sys.argv[1:] if a.startswith("--"))
-BELOW = float(opt.get("below", 38)); STYLE = opt.get("style", "marimba"); FORCE = "force" in opt
+BELOW = float(opt.get("below", 22)); STYLE = opt.get("style", "marimba"); FORCE = "force" in opt
 EQ = "equalizer=f=2500:t=q:w=1.2:g=-5"
-DUCK = "sidechaincompress=threshold=0.015:ratio=3:attack=150:release=900:makeup=1"
+DUCK = "sidechaincompress=threshold=0.015:ratio=3:attack=150:release=300:makeup=1"
 CACHE = REPO / ".work/music"
 
 

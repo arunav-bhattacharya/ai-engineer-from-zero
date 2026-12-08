@@ -8,14 +8,14 @@ The video timeline is set by the --timing voice (Algieba) plus a small slack per
 import json, os, pathlib, subprocess, sys, tempfile
 import numpy as np, soundfile as sf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from voice import sentences, gap_after_sentence, gap_after_line, video_jobs, podcast_jobs
+from voice import sentences, gap_after_sentence, video_gap_after_sentence, video_gap_after_line, video_jobs, podcast_jobs
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 opt = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
 LID, NARR, VDIR, CLIPS, OUT, MEDIA_OUT = args
 VOICES = opt.get("voices", "algieba").split(",")
 TIMING = opt.get("timing", "algieba")
-SR, SLACK, SCENE_IN, SCENE_OUT = 24000, 0.15, 0.8, 1.2
+SR, SLACK, SCENE_IN, SCENE_OUT = 24000, 0.15, 0.4, 0.6  # video pacing: see voice.py
 OUT = pathlib.Path(OUT)
 
 
@@ -59,12 +59,11 @@ for vf in sorted(pathlib.Path(VDIR).glob(f"{LID}-*.json")):
                 d = len(T[TIMING][cid]) / SR + SLACK
                 for v in VOICES: plan[v].append((t, cid))
                 t += d
-                if k < len(ss) - 1: t += gap_after_sentence(s, ss[k + 1])
+                if k < len(ss) - 1: t += video_gap_after_sentence(s, ss[k + 1])
             cues.append([round(l0, 3), round(t, 3), line.replace(" ...", "").replace("...", "")])
             lines.append({"start": round(l0, 3), "end": round(t, 3), "text": line})
             if li < len(sc["lines"]) - 1:
-                nxt = sc["lines"][li + 1]
-                t += gap_after_line(line) + (0.2 if nxt.split(" ", 1)[0].strip(",.:") in ("So", "Now", "But", "Then", "Notice") else 0)
+                t += video_gap_after_line(line, sc["lines"][li + 1])
         t += SCENE_OUT
         scenes.append({"id": sc["id"], "beat": sc["beat"], "start": round(s0, 3), "end": round(t, 3), "lines": lines})
     total = round(t, 3)

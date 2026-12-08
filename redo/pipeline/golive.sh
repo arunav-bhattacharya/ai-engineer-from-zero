@@ -39,7 +39,7 @@ for S in $(printf '%s\n' "${SHAS[@]}" | sort -u); do
   fi
 done
 
-# a very faint score under the video narration of each new lesson (music.py skips tracks that already have it)
+# a soft score under the video narration of each new lesson (music.py skips tracks that already have it)
 $PY redo/pipeline/music.py "${LIDS[@]}"
 
 # rebuild and publish every lesson that is live, plus the new ones

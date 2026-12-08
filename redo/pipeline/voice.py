@@ -5,6 +5,12 @@ Pacing follows the isometric-lesson-diagrams skill:
   plus 0.2 s before a sentence that starts with So, Now, But, Then or Notice.
   Between lines 0.95 s, 1.4 s after a question line, 3.2 s after "make a guess".
   Scene start 0.8 s, scene end 1.2 s.
+The Listen track and the tour keep that pacing. Videos use a tighter one (video_gap_*): the owner found the videos choppy,
+with about a third of each track silent and a median pause of 1.2 s. Every clip already carries 30 ms of air before it and
+120 ms after it (assemble_lib.clip), and the timing voice adds 0.15 s of slack, so a video pause is about 0.3 s longer
+than the set gap: after a sentence 0.2 s (about 0.5 s heard), after a short one 0.3 s, after a question 0.45 s, plus 0.1 s
+before a pivot word. Between lines 0.4 s, 0.7 s after a question line, 2.3 s after "make a guess". Scene start 0.4 s,
+scene end 0.6 s (assemble.py). The faint score fills the pauses (music.py).
 """
 import re
 
@@ -57,6 +63,34 @@ def gap_after_line(line):
     if line.rstrip().endswith(("?", "...")):
         return 1.4
     return 0.95
+
+
+def video_gap_after_sentence(s, nxt=None):
+    """The video pause after a sentence (see the module note): tighter than the Listen track."""
+    w = len(re.findall(r"[A-Za-z0-9']+", s))
+    if s.rstrip().endswith(("?", "? ...", "...")):
+        g = 0.45
+    elif w <= 4:
+        g = 0.3
+    else:
+        g = 0.2
+    if nxt and nxt.split(" ", 1)[0].strip(",.:") in PIVOTS:
+        g += 0.1
+    return g
+
+
+def video_gap_after_line(line, nxt=None):
+    """The video pause between two lines of a scene, plus 0.1 s before a pivot word."""
+    l = line.lower()
+    if "make a guess" in l:
+        g = 2.3
+    elif line.rstrip().endswith(("?", "...")):
+        g = 0.7
+    else:
+        g = 0.4
+    if nxt and nxt.split(" ", 1)[0].strip(",.:") in PIVOTS:
+        g += 0.1
+    return g
 
 
 def video_jobs(video, prefix="V"):
