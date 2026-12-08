@@ -529,6 +529,8 @@
   // the cells above the diagonal stay empty and dashed. (x, y) is the top-face centre. Outline G.pairGrid(x, y, N, c).
   // o: n (cells per side, default 4), c (cell size, default 12), mask, row (index of one row to light in orange),
   //    w (optional N x N weights from 0 to 1 that shade the cells), highlight, enter, dim.
+  //    pat (added for w11d11): an N x N array that replaces mask: 0 = the pair is skipped (dashed), 1 = read (violet),
+  //    2 = read for another reason, such as a sink or a global token (green).
   function PairGrid(o) {
     o = o || {}; var x = o.x, y = o.y, N = o.n || 4, c = o.c || 12, hs = N * c / 2 + 5, h = 5, s = '';
     if (o.highlight) s += ring(x, y + h + 3, hs + 8, hs + 8);
@@ -536,9 +538,10 @@
     var g = '';
     for (var i = 0; i < N; i++) {
       for (var j = 0; j < N; j++) {
-        var on = !o.mask || j <= i, u0 = -N * c / 2 + i * c + 1, v0 = -N * c / 2 + j * c + 1, hot = on && o.row === i;
+        var p = o.pat ? o.pat[i][j] : (!o.mask || j <= i ? 1 : 0);
+        var on = p > 0, u0 = -N * c / 2 + i * c + 1, v0 = -N * c / 2 + j * c + 1, hot = on && o.row === i;
         var w = o.w ? o.w[i][j] : 1;
-        g += on ? '<rect x="' + n(u0) + '" y="' + n(v0) + '" width="' + n(c - 2) + '" height="' + n(c - 2) + '" rx="1.6" fill="' + (hot ? '#f3b47f' : '#b79ce6') +
+        g += on ? '<rect x="' + n(u0) + '" y="' + n(v0) + '" width="' + n(c - 2) + '" height="' + n(c - 2) + '" rx="1.6" fill="' + (hot ? '#f3b47f' : p === 2 ? '#9fd28f' : '#b79ce6') +
             '" fill-opacity="' + n(0.3 + 0.7 * w) + '" stroke="' + INK + '" stroke-width="' + (hot ? 1.1 : .7) + '"' + NS + '/>'
           : '<rect x="' + n(u0 + 1) + '" y="' + n(v0 + 1) + '" width="' + n(c - 4) + '" height="' + n(c - 4) + '" rx="1.4" fill="none" stroke="' + INK +
             '" stroke-opacity=".28" stroke-width=".8" stroke-dasharray="2 2"' + NS + '/>';
@@ -1434,6 +1437,63 @@
   Object.assign(D, { Sequence: Sequence, Flowchart: Flowchart, Tiles: Tiles, Stack: Stack, Spot: Spot,
     flat: { box: flatBox, diamond: flatDiamond, arrow: flatArrow, badge: badge, wrap: wrapText, text: textLines, trim: trimEnds, mats: FLAT } });
 
+  /* ---------- Cake (added for w11d1, open weights) ---------- */
+  // Cake: a two-tier cake on a plate, cream on top and a cherry: an analogy for a finished product that you can use
+  // and share, but cannot bake again without its recipe (open weights without their data and code). o: frosting
+  // (true: a mint swirl on the top tier, a change you add on top, such as a fine-tune), highlight, enter, dim.
+  // (x, y) is the centre of the top tier's top; the plate stands on the floor at y + 31. Outline G.cake(x, y).
+  function Cake(o) {
+    o = o || {}; var x = o.x, y = o.y, F = y + 31, s = '';
+    var SPONGE = { top: '#fff8ee', side: '#e9bd84', round: '#efc791' }, CREAM = '#fff8ee';
+    if (o.highlight) s += floorRing(x, F, 36);
+    s += floorShadow(x, F + 1, 30);
+    s += cyl(x, y + 28, 31, 3, { top: '#fdfaf5', side: '#d9cfc2', round: '#e7ddd0' }, { sw: 1.2 });
+    var lid = function (cy, rx) { return '<ellipse cx="' + n(x) + '" cy="' + n(cy) + '" rx="' + rx + '" ry="' + (rx / 2) + '" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="1.4"/>'; };
+    s += cyl(x, y + 12, 24, 16, SPONGE, { sw: 1.4 }) + lid(y + 12, 24);  // the lid hides the helper's straight closing line
+    // cream drips over the front rim of the lower tier
+    var drip = '';
+    [-62, -31, 0, 31, 62].forEach(function (deg, i) {
+      var t = deg * Math.PI / 180, px = x + 24 * Math.sin(t), py = y + 12 + 12 * Math.cos(t);
+      var dy = n(py + 2 + (i % 2) * 2.5), u = ' V' + dy + ' a3.2,3.2 0 0 0 6.4,0 V' + n(py - 1.6);
+      drip += '<path d="M' + P([px - 3.2, py - 1.6]) + u + ' Z" fill="' + CREAM + '"/><path d="M' + P([px - 3.2, py + .4]) + u.replace(' V' + n(py - 1.6), ' V' + n(py + .4)) + '" fill="none" stroke="' + INK + '" stroke-width=".9"/>';
+    });
+    s += '<path d="M' + P([x - 24, y + 12]) + ' A24,12 0 0 0 ' + P([x + 24, y + 12]) + '" fill="none" stroke="' + CREAM + '" stroke-width="4.4"/>' + drip;
+    s += cyl(x, y, 14, 12, SPONGE, { sw: 1.4 }) + lid(y, 14);
+    if (o.frosting) s += '<ellipse cx="' + n(x) + '" cy="' + n(y + 1) + '" rx="10" ry="5" fill="#bfe3b4" stroke="' + INK + '" stroke-width="1"/>' +
+      '<path d="M' + P([x - 6, y + 1]) + ' q6,-4 12,0" fill="none" stroke="#7fc278" stroke-width="1.2"/>';
+    s += '<path d="M' + P([x + 1, y - 6]) + ' q2,-6 7,-7" fill="none" stroke="' + INK + '" stroke-width="1.1" stroke-linecap="round"/>' +
+      '<circle cx="' + n(x + 1) + '" cy="' + n(y - 3) + '" r="4.2" fill="#e5534b" stroke="' + INK + '" stroke-width="1.1"/>' +
+      '<circle cx="' + n(x - .4) + '" cy="' + n(y - 4.6) + '" r="1.2" fill="#fff" opacity=".8"/>';
+    return wrapG('ido-cake', s, o);
+  }
+  G.cake = function (x, y) { return { x: x, y: y, a: 31, t: 31 }; };
+  D.Cake = Cake;
+
+  /* ---------- Camera (added for w11d11, long context) ---------- */
+  // Camera: a security camera on a short post: an analogy for a layer that records the tokens it sees. The label on
+  // the side says how much it keeps: the last hour (a window layer) or the whole day (a global layer). The lens looks
+  // along U, toward the front right. o: label (short, such as '1 h'), mat (the body, default light grey), rec (true:
+  // a red light on top), highlight, enter, dim. (x, y) is the top-face centre of the body; the base stands on the
+  // floor at y + 40. Outline G.camera(x, y).
+  function Camera(o) {
+    o = o || {}; var x = o.x, y = o.y, F = y + 40, hu = 15, hv = 8, h = 12, s = '';
+    var GREY = { top: '#eef1f5', side: '#c9d0da', round: '#d9dfe7' }, body = o.mat || GREY;
+    if (o.highlight) s += floorRing(x, F, 26);
+    s += floorShadow(x, F + 1, 18);
+    s += cyl(x, F - 4, 12, 4, 'slab', { sw: 1.3 });
+    s += cyl(x - 2, y + 10, 2.6, F - 4 - (y + 10), { top: '#9aa3b2', side: '#8a93a3', round: '#9aa3b2' }, { sw: 1.1 });
+    // a short hood over the body, then the body, then the lens on the front face
+    s += prism(x, y, hu, hv, h, body, { shadow: false, sw: 1.4 });
+    s += prism(x + 2, y - 3.2, hu + 1, hv + 1.6, 3.2, body, { shadow: false, sw: 1.2 });
+    s += '<g transform="' + onRight(x, y, hu) + '"><ellipse cx="0" cy="' + n(h / 2) + '" rx="5.4" ry="5" fill="#3d3947" stroke="' + INK + '" stroke-width="1.2"/>' +
+      '<ellipse cx="-1.2" cy="' + n(h / 2 - 1.4) + '" rx="1.6" ry="1.4" fill="#fff" opacity=".75"/></g>';
+    if (o.rec !== false) { var c = Q(x, y - 3.2, -hu + 4, 0); s += '<circle cx="' + n(c[0]) + '" cy="' + n(c[1]) + '" r="2.1" fill="#e5534b" stroke="' + INK + '" stroke-width=".9"/>'; }
+    if (o.label != null && o.label !== '') s += '<g transform="' + onLeft(x, y, hv) + '">' + txt(0, h / 2 + 3, o.label, 7.5, { weight: 800, max: 2 * hu - 4 }) + '</g>';
+    return wrapG('ido-camera', s, o);
+  }
+  G.camera = function (x, y) { return { x: x, y: y, a: 20, t: 40 }; };
+  D.Camera = Camera;
+
   /* ---------- Outlines and catalog ---------- */
   G.person = function (x, y) { return { x: x, y: y, a: 20, t: 40 }; };
   G.docs = function (x, y) { return { x: x, y: y, a: 30, t: 16 }; };
@@ -1465,7 +1525,7 @@
     { name: 'Odds', geo: 'odds', what: 'a bar chart of next-token odds: one bar per token, kept and picked bars (links reach its ends along V)' },
     { name: 'Budget', geo: 'budget', what: 'a context window as a tray with a hard end wall: parts fill it, overflow lies beside its far end in red (links reach its ends along V)' },
     { name: 'MeaningMap', geo: 'meaningMap', what: 'an embedding space squashed to two dimensions: pins for texts, arrows for vectors from the centre, an angle arc for cosine similarity (links reach its sides along U or V)' },
-    { name: 'PairGrid', geo: 'pairGrid', what: 'the attention pattern: an n x n tile with one cell per pair of tokens (rows look, columns are looked at); with mask, only the lower triangle fills (links reach its sides along U or V)' },
+    { name: 'PairGrid', geo: 'pairGrid', what: 'the attention pattern: an n x n tile with one cell per pair of tokens (rows look, columns are looked at); with mask, only the lower triangle fills; pat draws any mask, such as a window or sinks (links reach its sides along U or V)' },
     { name: 'Form', geo: 'form', what: 'a paper form on a clipboard: a JSON schema, a test case, a ticket, a checklist, a scorecard (rows with tick or cross marks)' },
     { name: 'Receipt', geo: 'receipt', what: 'a slip from a till: an itemized cost, a trace as an itemized statement, an answer with its sources' },
     { name: 'Ledger', geo: 'ledger', what: 'an open log book, append only: a trace log, event history, audit record, durable agent history, write-ahead log, saved threads' },
@@ -1491,6 +1551,8 @@
     { name: 'Photo', geo: 'photo', what: 'a framed picture: an image as input, a screenshot, a scanned page' },
     { name: 'Mic', geo: 'mic', what: 'a desk microphone: speech as input, a voice agent, a recorded call' },
     { name: 'Chunks', geo: 'chunks', what: 'index cards cut from one document, in a row: chunks; section colours, a mixed card is a bad cut, amber overlap, a header band (links reach its ends along V)' },
+    { name: 'Cake', geo: 'cake', what: 'a two-tier cake on a plate: an analogy for a finished product that you can use but not bake again without its recipe (open weights); frosting adds a change on top, such as a fine-tune' },
+    { name: 'Camera', geo: 'camera', what: 'a security camera on a post: an analogy for a layer that records; its label says what it keeps (the last hour: a window layer; the whole day: a global layer)' },
     { name: 'Sequence', geo: null, kind: 'flat', what: 'flat 2D, who says what and when: actors on top, lifelines down, numbered messages (solid request, dashed reply, a loop for a call to itself), phase bands; reveal with upto (scene grid: false)' },
     { name: 'Flowchart', geo: null, kind: 'flat', what: 'flat 2D, decisions and if-then logic: rounded start and end, boxes for steps, diamonds for questions, yes and no branches (scene grid: false)' },
     { name: 'Tiles', geo: null, kind: 'flat', what: '2.5D step journey: numbered cards with a thick edge for a short ordered process; active card lifts, done cards get a tick (scene grid: false)' },

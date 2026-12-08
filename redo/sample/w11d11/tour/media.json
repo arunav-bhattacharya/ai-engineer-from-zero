@@ -1,0 +1,127 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 32.502,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 9.682,
+     "text": "A contract of 30,000 tokens goes to a model whose card says 32k. The model misses a clause on page 2."
+    },
+    {
+     "t": 10.932,
+     "d": 7.721,
+     "text": "Each token scores itself and every earlier token. 8 tokens give 36 pairs, a triangle."
+    },
+    {
+     "t": 19.403,
+     "d": 11.799,
+     "text": "16 tokens give 136 pairs, almost 4 times as many. At 131,072 tokens, one head in one layer scores 8.6 billion pairs."
+    }
+   ]
+  },
+  {
+   "dur": 27.805,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.337,
+     "text": "With a window of 3, each token reads only the last 3 tokens. The mask drops from 36 pairs to 21."
+    },
+    {
+     "t": 9.587,
+     "d": 7.726,
+     "text": "Layer 2 reads the outputs of layer 1. After k layers, information can travel k × W tokens, in theory."
+    },
+    {
+     "t": 18.062,
+     "d": 8.442,
+     "text": "A rolling buffer holds W slots. Token 8 goes into slot 8 mod 3 = 2, and replaces token 5, the oldest one."
+    }
+   ]
+  },
+  {
+   "dur": 25.78,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 9.071,
+     "text": "A dilated window skips every other key. The last token reads back to token 3 instead of token 5, with 18 pairs instead of 21."
+    },
+    {
+     "t": 10.321,
+     "d": 7.004,
+     "text": "Longformer gives full attention to a few tokens, such as the question. BigBird also adds random keys."
+    },
+    {
+     "t": 18.076,
+     "d": 6.404,
+     "text": "A learned pattern lets the model pick the keys for each query. DeepSeek uses one in an experimental model."
+    }
+   ]
+  },
+  {
+   "dur": 27.715,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 9.822,
+     "text": "Gemma 3 4B has 34 layers. 29 window layers keep 1,024 tokens each, and 5 global layers keep every token."
+    },
+    {
+     "t": 11.072,
+     "d": 9.987,
+     "text": "At 128k tokens, one request needs 2,676 MiB of cache. With all layers global, it needs 17,408 MiB."
+    },
+    {
+     "t": 21.808,
+     "d": 4.607,
+     "text": "Read sliding_window and layer_types in the config, and count the global layers."
+    }
+   ]
+  },
+  {
+   "dur": 24.341,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.057,
+     "text": "A window cache drops the oldest tokens as new ones arrive. Past the cache size, the output falls apart."
+    },
+    {
+     "t": 8.307,
+     "d": 6.98,
+     "text": "Models put large scores on the first few tokens, the attention sinks. Without them, that weight has no place to go."
+    },
+    {
+     "t": 16.037,
+     "d": 7.004,
+     "text": "Keep the first 4 tokens plus a recent window. In the paper, the output stays stable up to 4 million tokens."
+    }
+   ]
+  },
+  {
+   "dur": 21.6,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.605,
+     "text": "The card gives the length that a model accepts. The config tells you what each layer reads."
+    },
+    {
+     "t": 6.855,
+     "d": 5.74,
+     "text": "Put one known fact at 5%, 50% and 95% of a long prompt, and ask for it each time."
+    },
+    {
+     "t": 13.345,
+     "d": 6.955,
+     "text": "A window model can find the fact at 95% and miss it at 5%. Test at the length that you plan to use."
+    }
+   ]
+  }
+ ]
+}

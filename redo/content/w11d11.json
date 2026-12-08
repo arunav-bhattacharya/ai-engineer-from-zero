@@ -1,0 +1,375 @@
+{
+ "id": "w11d11",
+ "title": "Long context without quadratic cost",
+ "minutes": 40,
+ "goal": "By the end, you can count the work of full, window and sparse attention. You can also read a model config and say how much KV cache a long request needs.",
+ "guess": {
+  "q": "You double the context from 64k to 128k tokens. How much more work does full attention do in the prefill?",
+  "options": [
+   "2 times",
+   "4 times",
+   "8 times",
+   "The same"
+  ],
+  "answer": 1,
+  "why": "Each token scores every earlier token, so the pairs grow with the square of the length. Twice the tokens gives about 4 times the pairs."
+ },
+ "terms": [
+  {
+   "term": "Sliding window",
+   "plain": "An attention pattern where each token reads only the last W tokens."
+  },
+  {
+   "term": "Rolling buffer cache",
+   "plain": "A KV cache with a fixed size of W slots. The keys and values of token i go into slot i mod W."
+  },
+  {
+   "term": "Global layer",
+   "plain": "A layer with full attention. Its KV cache grows with every token of the context."
+  },
+  {
+   "term": "Sparse attention",
+   "plain": "Any attention pattern where each token reads only some earlier keys, so the work grows slower than the square of the length."
+  },
+  {
+   "term": "Attention sink",
+   "plain": "One of the first tokens, which gets large attention scores even with no meaning. A window cache must keep it."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A 32k card, and a clause on page 2",
+   "body": "Picture the contract helper of your team. It sends a 30,000-token contract to a model whose card says 32k context. The answers about the last pages are good. Then the model misses a clause on page 2. It is easy to trust the number on the card, because it reads like a promise. w11d10 fixed the memory side of long prompts, and the work side is still open. In this lesson, you count the work of attention and cut it in four ways. For each cut, you find what it forgets.\n\nStart with a small count. In causal attention (w02d5), each token scores itself and every earlier token. For 12 tokens, that is 78 query-key pairs, a triangle. For N tokens, it is N × (N + 1) / 2. When the tokens double, the pairs grow about 4 times. At 131,072 tokens, one head in one layer scores about 8.6 billion pairs.\n\nTwo costs grow in different ways:\n\n- The prefill reads the whole prompt at once, so its work grows with the square of the length.\n- Each decode step reads the whole KV cache. Its work and its memory grow in a straight line with the context.\n\nFlashAttention (w11d10) keeps the N × N matrix out of GPU main memory. It still computes every pair, so the work stays quadratic. Fewer trips to memory do not give fewer pairs.\n\nTo cut the work, each token must read fewer keys. A pattern with fewer keys is sparse attention. A mask shows the pattern: each row is a query token, and a mark in a column means that the query reads that key. Every pattern answers one question: what does a token lose when it skips a key?\n\nNext, you try the simplest pattern.",
+   "refs": [
+    {
+     "title": "Generating long sequences with sparse transformers (Child et al.)",
+     "url": "https://arxiv.org/abs/1904.10509",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Draw a full mask",
+    "minutes": 3,
+    "steps": [
+     "Save `w11/window_attention.py` from The code.",
+     "Run `uv run python w11/window_attention.py`.",
+     "Read the full causal mask and its pair count."
+    ],
+    "expect": "The full causal mask for 12 tokens is a triangle with 78 pairs, which is 12 × 13 / 2. At 131,072 tokens, the script prints 8,590,000,128 pairs for one head."
+   }
+  },
+  {
+   "h": "A window, and how far it reaches",
+   "body": "Give each token a short memory: it reads only the last W tokens. This pattern is a sliding window. The pairs are about N × W, so the work grows in a straight line. With 12 tokens and a window of 4, the mask has 42 pairs instead of 78. [Mistral 7B](https://arxiv.org/abs/2310.06825) uses a window of 4,096 tokens in all 32 layers.\n\nYou may think, \"Then token 10,000 never sees token 1.\" It does not see it directly. Layer 1 reads back W tokens. Layer 2 reads the outputs of layer 1, and each output already carries W tokens. So after k layers, information can move up to k × W tokens. The Mistral paper gives a theoretical span of about 131,000 tokens at the last layer: 4,096 × 32 layers.\n\nThe word theoretical matters. Each layer passes on a summary, so detail fades over many hops. That is one way a clause on page 2 fades before the question at the end can read it.\n\nA fixed window also fixes the cache. Mistral uses a rolling buffer cache with W slots. The keys and values of token i go into slot i mod W, so a new token replaces the oldest one. The paper reports two gains:\n\n- At 32k tokens, the cache needs 8 times less memory, with no loss of quality.\n- At 16k tokens with W = 4,096, attention runs 2 times faster.\n\nA window trades reach for cost. Next, you see shapes that buy back some reach.",
+   "refs": [
+    {
+     "title": "Mistral 7B (Jiang et al.)",
+     "url": "https://arxiv.org/abs/2310.06825",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Count window pairs",
+    "minutes": 3,
+    "steps": [
+     "Read the window mask and the block Pairs at real sizes.",
+     "Run `uv run python w11/window_attention.py --tokens 16 --window 6`.",
+     "Compare the window pairs with the full pairs."
+    ],
+    "expect": "With 12 tokens and a window of 4, the window mask has 42 pairs instead of 78. With 16 tokens and a window of 6, the counts are 81 and 136. At 131,072 tokens with a window of 4,096, the window does 16.3 times less work."
+   }
+  },
+  {
+   "h": "Gaps, global tokens and learned picks",
+   "body": "A plain window reads only nearby tokens. Research models added other shapes, to reach further at the same cost:\n\n- [Sparse Transformers](https://arxiv.org/abs/1904.10509) split attention into strided patterns. The cost fell to O(n √n), and the models handled sequences of tens of thousands of steps.\n- [Longformer](https://arxiv.org/abs/2004.05150) combines a local window with global attention on a few chosen tokens, such as a question. It also uses a dilated window, with gaps between the keys. The gaps widen the reach with no extra work.\n- [BigBird](https://arxiv.org/abs/2007.14062) mixes a window, a few global tokens and random keys. The authors prove that it keeps the power of full attention. It handled sequences up to 8 times longer on similar hardware.\n\nThe lab shows the gap trick at a small size. With a window of 4, the last of 12 tokens reads back to token 8. A dilated window with a gap of 2 reads back to token 5. It also has fewer pairs: 36 instead of 42.\n\nThese designs were mostly for encoder models, such as BERT. Chat models used them less, because decode with a KV cache needs a simple, regular pattern.\n\nA newer idea is a learned pattern. The model itself picks the earlier tokens that each query reads. [DeepSeek-V3.2-Exp](https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp) added DeepSeek Sparse Attention for this. DeepSeek reports better long-context speed with almost the same output quality. Most open models use a simpler design. Next, you see how they mix two kinds of layers.",
+   "refs": [
+    {
+     "title": "Longformer: the long-document transformer (Beltagy et al.)",
+     "url": "https://arxiv.org/abs/2004.05150",
+     "kind": "read"
+    },
+    {
+     "title": "Big Bird: transformers for longer sequences (Zaheer et al.)",
+     "url": "https://arxiv.org/abs/2007.14062",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Compare a dilated window",
+    "minutes": 3,
+    "steps": [
+     "Read the dilated window mask in the output.",
+     "Find the oldest key that the last row reads in the plain window.",
+     "Find the oldest key that the last row reads in the dilated window."
+    ],
+    "expect": "With a window of 4, the last token reads back to token 8. The dilated window with a gap of 2 reads back to token 5. It has 36 pairs in total, fewer than the 42 of the plain window."
+   }
+  },
+  {
+   "h": "Mix window layers and global layers",
+   "body": "Most new open models mix two kinds of layers. Window layers read only recent tokens. Global layers use full attention. Only the global layers keep every token in the KV cache. Four real designs:\n\n- [Gemma 3](https://arxiv.org/abs/2503.19786) uses 5 local layers for each global layer, with a window of 1,024 tokens. The report says that a global-only design spends 60% extra memory on the KV cache. With 1 global layer for each 3 local layers, that extra falls below 15%.\n- [gpt-oss](https://huggingface.co/openai/gpt-oss-20b/raw/main/config.json) alternates window layers and full layers. Its config sets the window to 128 tokens. It also uses GQA, with 64 query heads and 8 KV heads.\n- [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/config.json) has 8 full layers and 24 linear-attention layers. A linear layer keeps a fixed-size state instead of a KV cache.\n- [Mistral 7B v0.1](https://huggingface.co/mistralai/Mistral-7B-v0.1/raw/main/config.json) uses a window in all 32 layers.\n\nSo a config file tells you the long-context cost. Look for `sliding_window`, `sliding_window_pattern` and `layer_types`.\n\n**Count the global layers in the config, because they set how the KV cache grows.**\n\nThe lab shows the size of the gap. At 128k tokens, Gemma 3 4B needs 2,676 MiB of KV cache for one request. With all layers global, it needs 17,408 MiB. So windows look almost free. Next, you see the failure that almost stopped them.",
+   "refs": [
+    {
+     "title": "Gemma 3 technical report",
+     "url": "https://arxiv.org/abs/2503.19786",
+     "kind": "read"
+    },
+    {
+     "title": "gpt-oss-20b config.json",
+     "url": "https://huggingface.co/openai/gpt-oss-20b/raw/main/config.json",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Size four designs",
+    "minutes": 4,
+    "steps": [
+     "Save `w11/long_context_kv.py` from The code.",
+     "Run `uv run python w11/long_context_kv.py`.",
+     "Compare the 128k column for Llama 3 8B and Gemma 3 4B."
+    ],
+    "expect": "At 128k tokens, Llama 3 8B needs 16,384 MiB for one request. Gemma 3 4B needs 2,676 MiB, and 17,408 MiB with all layers global. Mistral 7B v0.1 stays at 512 MiB at any length."
+   }
+  },
+  {
+   "h": "Attention sinks, and what windows forget",
+   "body": "Run a window cache on a long chat, and drop the oldest tokens as new ones arrive. That sounds safe. The [StreamingLLM paper](https://arxiv.org/abs/2309.17453) shows that it fails. When the text grows past the cache size, the output quality falls apart.\n\nThe cause is a surprise. Models give large attention scores to the first few tokens, even when those tokens have no meaning. The paper calls them attention sinks. The softmax must put all of its weight somewhere, and the model learned to put the extra weight on the first tokens. When the window drops them, that weight has no place to go.\n\nThe fix is small. StreamingLLM keeps the keys and values of the first 4 tokens, plus a recent window. In the paper, 4 sink tokens and 1,020 recent tokens restore the quality. The authors report stable output up to 4 million tokens. They also report up to 22.2 times the speed of a window that recomputes its cache. In the lab, a window of 4 with 2 sinks has 57 pairs, 15 more than the plain window.\n\nA sink keeps the model stable. It does not keep old facts. A token that left the window is gone. A chat server with sinks can talk for hours, and it still cannot quote the first message.\n\nBack to the contract. The number on the model card is the length that the model accepts. The config tells you what each layer reads. So test long context on your own task. Put a known fact at the start, the middle and the end of a long prompt, and ask for it each time. The Kotlin note shows one way.\n\n**Test recall at the start, the middle and the end of your real prompt length.**\n\nLook at your own longest prompt. Did anyone test a fact at its start? Next, w11d7 puts the lessons of this week in one path.",
+   "refs": [
+    {
+     "title": "Efficient streaming language models with attention sinks (Xiao et al.)",
+     "url": "https://arxiv.org/abs/2309.17453",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Add sinks to a window",
+    "minutes": 3,
+    "steps": [
+     "Read the last mask in the output of `w11/window_attention.py`.",
+     "Count the extra pairs that the 2 sinks add."
+    ],
+    "expect": "The window of 4 with 2 sinks has 57 pairs, 15 more than the plain window. Rows 5 to 11 also read tokens 0 and 1, and row 4 also reads token 0."
+   }
+  }
+ ],
+ "analogy": "Long-context attention is like the security cameras in a corner shop:\n\n- Most cameras keep only the last hour. Each new minute records over the oldest minute.\n- One camera in six keeps the whole day. The disk fills up mostly because of that one camera.\n- In model terms, a camera is a layer, and the last hour is the window. Recording over the oldest minute is the rolling buffer cache. The camera that keeps the whole day is a global layer, and the disk is the KV cache.\n\nThe analogy breaks in one place. Cameras never share what they see. Layers do: each layer passes a summary to the next layer, so news from the morning can still reach the top, with less detail.",
+ "diagram": "<svg viewBox=\"0 0 520 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Three attention masks for 8 tokens: full causal reads 36 pairs, a window of 3 reads 21, and a window of 3 plus 1 sink reads 26.\"><text class=\"t\" x=\"108\" y=\"28\" font-size=\"12\" text-anchor=\"middle\">Full causal</text><rect class=\"bxt\" x=\"52\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"66\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"80\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"94\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"108\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"122\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"136\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"150\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"52\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"66\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"80\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"94\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"108\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"122\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"136\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"150\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"52\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"66\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"80\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"94\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"108\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"122\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"136\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"150\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"52\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"66\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"80\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"94\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"108\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"122\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"136\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"150\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"52\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"66\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"80\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"94\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"108\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"122\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"136\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"150\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"52\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"66\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"80\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"94\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"108\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"122\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"136\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"150\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"52\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"66\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"80\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"94\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"108\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"122\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"136\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"150\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"52\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"66\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"80\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"94\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"108\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"122\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"136\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"150\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><text class=\"ts\" x=\"108\" y=\"176\" font-size=\"11\" text-anchor=\"middle\">36 pairs</text><text class=\"t\" x=\"260\" y=\"28\" font-size=\"12\" text-anchor=\"middle\">Window of 3</text><rect class=\"bxt\" x=\"204\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"218\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"232\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"246\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"260\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"274\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"288\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"302\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"204\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"218\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"232\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"246\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"260\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"274\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"288\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"302\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"204\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"218\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"232\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"246\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"260\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"274\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"288\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"302\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"204\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"218\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"232\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"246\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"260\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"274\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"288\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"302\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"204\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"218\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"232\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"246\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"260\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"274\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"288\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"302\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"204\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"218\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"232\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"246\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"260\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"274\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"288\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"302\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"204\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"218\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"232\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"246\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"260\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"274\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"288\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"302\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"204\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"218\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"232\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"246\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"260\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"274\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"288\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"302\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><text class=\"ts\" x=\"260\" y=\"176\" font-size=\"11\" text-anchor=\"middle\">21 pairs</text><text class=\"t\" x=\"412\" y=\"28\" font-size=\"12\" text-anchor=\"middle\">Window 3 + 1 sink</text><rect class=\"bxt\" x=\"356\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"370\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"384\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"398\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"412\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"426\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"440\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"454\" y=\"40\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"356\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"370\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"384\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"398\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"412\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"426\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"440\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"454\" y=\"54\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"356\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"370\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"384\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"398\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"412\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"426\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"440\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"454\" y=\"68\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"356\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"370\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"384\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"398\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"412\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"426\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"440\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"454\" y=\"82\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"356\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"370\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"384\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"398\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"412\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"426\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"440\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"454\" y=\"96\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"356\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"370\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"384\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"398\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"412\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"426\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"440\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"454\" y=\"110\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"356\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"370\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"384\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"398\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"412\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"426\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"440\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"454\" y=\"124\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"356\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"370\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"384\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"398\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bx\" x=\"412\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"426\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"440\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><rect class=\"bxt\" x=\"454\" y=\"138\" width=\"13\" height=\"13\" rx=\"2\"/><text class=\"ts\" x=\"412\" y=\"176\" font-size=\"11\" text-anchor=\"middle\">26 pairs</text><text class=\"ts\" x=\"260\" y=\"204\" font-size=\"11\" text-anchor=\"middle\">Each row is a query token. Filled cells are the keys it reads.</text></svg>",
+ "diagram_caption": "Three masks for 8 tokens. A window cuts the pairs, and one sink token adds back a few.",
+ "worked": {
+  "title": "The KV cache of Gemma 3 4B at 32k tokens",
+  "steps": [
+   {
+    "say": "Read the [Gemma 3 4B config](https://huggingface.co/unsloth/gemma-3-4b-it/raw/main/config.json): 34 layers, 4 KV heads, a head size of 256, `sliding_window` 1024 and `sliding_window_pattern` 6.",
+    "code": "per_layer_token = 2 * 4 * 256 * 2                    # K and V, KV heads, head size, bf16\nglobal_layers = [i for i in range(34) if (i + 1) % 6 == 0]\nlocal = 34 - len(global_layers)\nhybrid = (len(global_layers) * 32_768 + local * 1_024) * per_layer_token\nall_global = 34 * 32_768 * per_layer_token\nprint(per_layer_token, len(global_layers), local)\nprint(f\"{hybrid / 2**20:,.0f} MiB vs {all_global / 2**20:,.0f} MiB\")\n# 4096 5 29\n# 756 MiB vs 4,352 MiB",
+    "lang": "python"
+   },
+   {
+    "say": "One token in one layer needs 2 × 4 × 256 × 2 = 4,096 bytes, which is 4 KiB."
+   },
+   {
+    "say": "Every 6th layer is global: layers 6, 12, 18, 24 and 30. That makes 5 global layers and 29 local layers."
+   },
+   {
+    "say": "The 5 global layers keep all 32,768 tokens: 5 × 32,768 × 4 KiB = 640 MiB."
+   },
+   {
+    "say": "The 29 local layers keep only 1,024 tokens each: 29 × 1,024 × 4 KiB = 116 MiB."
+   },
+   {
+    "say": "The total is 756 MiB. With all layers global, it is 4,352 MiB, almost 6 times more. At 128k tokens, the gap grows to 6.5 times."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w11/window_attention.py",
+   "src": "# w11/window_attention.py\n\"\"\"Draw and count attention patterns: full causal, sliding window, dilated window, window plus sinks.\nRun: uv run python w11/window_attention.py\n     uv run python w11/window_attention.py --tokens 16 --window 6\n\"\"\"\nimport sys\n\nimport numpy as np\n\n\ndef arg(name, default):\n    \"\"\"Read --name value from the command line, or use the default.\"\"\"\n    return type(default)(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default\n\n\nN = arg(\"--tokens\", 12)          # tokens in the small drawing\nW = arg(\"--window\", 4)           # keys each query reads in a window layer\nSINKS = 2                        # first tokens that every query also reads\n\n\ndef patterns(n, w):\n    q, k = np.indices((n, n))                     # q: query position, k: key position\n    causal = k <= q\n    window = causal & (q - k < w)\n    return {\n        \"full causal\": causal,\n        f\"window {w}\": window,\n        f\"dilated window {w}, gap 2\": causal & ((q - k) % 2 == 0) & (q - k < 2 * w),\n        f\"window {w} + {SINKS} sinks\": window | (causal & (k < SINKS)),\n    }\n\n\nfor name, mask in patterns(N, W).items():\n    print(f\"{name}: {mask.sum()} query-key pairs\")\n    for row in mask:\n        print(\"   \" + \" \".join(\"x\" if cell else \".\" for cell in row))\n    print()\n\n\ndef pairs_full(n):\n    return n * (n + 1) // 2\n\n\ndef pairs_window(n, w):\n    return n * w - w * (w - 1) // 2               # the first w - 1 rows are shorter\n\n\nprint(\"Pairs at real sizes, window 4,096:\")\nfor n in (8_192, 32_768, 131_072):\n    full, win = pairs_full(n), pairs_window(n, 4_096)\n    print(f\"  {n:7,} tokens: full {full:14,}  window {win:13,}  ({full / win:4.1f}x less work)\")\nprint(f\"\\nReach: each window layer looks back {W} tokens, so {W} x layers after a stack.\")\nprint(\"Mistral 7B: 4,096 x 32 layers = 131,072 tokens, in theory.\")\n",
+   "run": "uv run python w11/window_attention.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/long_context_kv.py",
+   "src": "# w11/long_context_kv.py\n\"\"\"KV cache for one request when some layers use a sliding window. Window layers keep only their window.\nLinear-attention layers keep a fixed-size state instead of a KV cache, so they add nothing here.\nRun: uv run python w11/long_context_kv.py\n     uv run python w11/long_context_kv.py w11/gemma3.json      (any Hugging Face config.json)\n\"\"\"\nimport json\nimport sys\n\nCONFIGS = {   # fields copied from each model's config.json on Hugging Face\n    \"Llama 3 8B\": {\"num_hidden_layers\": 32, \"num_key_value_heads\": 8, \"head_dim\": 128},\n    \"Mistral 7B v0.1\": {\"num_hidden_layers\": 32, \"num_key_value_heads\": 8, \"head_dim\": 128, \"sliding_window\": 4096},\n    \"Gemma 3 4B\": {\"num_hidden_layers\": 34, \"num_key_value_heads\": 4, \"head_dim\": 256,\n                   \"sliding_window\": 1024, \"sliding_window_pattern\": 6},\n    \"gpt-oss-20b\": {\"num_hidden_layers\": 24, \"num_key_value_heads\": 8, \"head_dim\": 64, \"sliding_window\": 128,\n                    \"layer_types\": [\"sliding_attention\", \"full_attention\"] * 12},\n}\nBYTES = 2\nCONTEXTS = [8_192, 32_768, 131_072]\n\n\ndef windows(c):\n    \"\"\"The window of each layer: None for a global layer that keeps every token, 0 for a linear layer.\"\"\"\n    n, w = c[\"num_hidden_layers\"], c.get(\"sliding_window\")\n    if \"layer_types\" in c:\n        return [w if t == \"sliding_attention\" else 0 if t == \"linear_attention\" else None for t in c[\"layer_types\"]]\n    if \"sliding_window_pattern\" in c:                    # every p-th layer is global\n        p = c[\"sliding_window_pattern\"]\n        return [None if (i + 1) % p == 0 else w for i in range(n)]\n    return [w] * n                                       # no pattern: all layers alike\n\n\ndef kv_bytes(c, tokens):\n    per_layer_token = 2 * c[\"num_key_value_heads\"] * c[\"head_dim\"] * BYTES\n    return sum(per_layer_token * (tokens if w is None else min(tokens, w)) for w in windows(c))\n\n\ndef show(name, c):\n    c = c.get(\"text_config\", c)\n    c.setdefault(\"head_dim\", c.get(\"hidden_size\", 0) // max(c.get(\"num_attention_heads\", 1), 1))\n    ws = windows(c)\n    glob, lin = sum(w is None for w in ws), sum(w == 0 for w in ws)\n    print(f\"{name:22} {glob:2} global {len(ws) - glob - lin:2} window {lin:2} linear  \" +\n          \"  \".join(f\"{n // 1024}k: {kv_bytes(c, n) / 2**20:7,.0f} MiB\" for n in CONTEXTS))\n\n\nif len(sys.argv) > 1:\n    show(sys.argv[1].split(\"/\")[-1], json.load(open(sys.argv[1])))\nelse:\n    for name, c in CONFIGS.items():\n        show(name, c)\n    gemma_global = dict(CONFIGS[\"Gemma 3 4B\"], sliding_window=None)\n    show(\"Gemma 3 4B, all global\", gemma_global)\n",
+   "run": "uv run python w11/long_context_kv.py"
+  }
+ ],
+ "kotlin": "A model card that says 128k context tells you what fits. It does not tell you what the model finds. Test recall at several depths with your own documents. This test puts one fact at 5%, 50% and 95% of a long filler text. Then it asks for the fact each time, through the `ChatModel` of LangChain4j:\n\n```kotlin\nfun needlePrompts(filler: List<String>, fact: String, question: String): Map<Int, String> =\n    listOf(5, 50, 95).associateWith { pct ->\n        val at = filler.size * pct / 100\n        val doc = (filler.take(at) + fact + filler.drop(at)).joinToString(\"\\n\")\n        \"$doc\\n\\nAnswer from the text only. $question\"\n    }\n\nfun runNeedleTest(model: ChatModel, filler: List<String>) {\n    val fact = \"The late fee for account 4417 is 23 dollars.\"   // fake data\n    needlePrompts(filler, fact, \"What is the late fee for account 4417?\").forEach { (pct, prompt) ->\n        val answer = model.chat(prompt)\n        println(\"depth $pct%: ${if (\"23\" in answer) \"found\" else \"missed\"}\")\n    }\n}\n```\n\nRun it at the context length that you plan to use. A window model can pass at 95% and miss at 5%.",
+ "mistake": "The usual mistake: a team reads 32k context on a model card and sends a 30,000-token contract in one prompt. The model uses a window of 4,096 tokens in every layer. It answers well about the last pages, and it misses a clause on page 2. Instead:\n\n1. Read `sliding_window` and `layer_types` in the config.\n2. Count the global layers.\n3. Test recall at several depths, at the real length.",
+ "tie_in": "An Oracle analytic function with `ROWS BETWEEN 1023 PRECEDING AND CURRENT ROW` reads a fixed window of rows for each row. Its cost grows in a straight line with the row count. A window layer does the same: each token reads only its recent neighbors.",
+ "task": {
+  "title": "Size long context for real configs",
+  "steps": [
+   "Save `w11/window_attention.py` and `w11/long_context_kv.py` from The code.",
+   "Run both scripts, and copy the 32k and 128k columns into your notes.",
+   "Save a config: `curl -sL https://huggingface.co/unsloth/gemma-3-4b-it/raw/main/config.json -o w11/gemma3.json`.",
+   "Run `uv run python w11/long_context_kv.py w11/gemma3.json`. Check the result against the worked example.",
+   "Save the config of gpt-oss-20b from `https://huggingface.co/openai/gpt-oss-20b/raw/main/config.json`, and run the script on it.",
+   "Find the window of gpt-oss-20b, and the share of its layers that are global.",
+   "Write the KV cache at 100,000 tokens for each model in `w11/long_context.md`.",
+   "Name the best model for a 24 GB GPU in the same note.",
+   "Commit your work: `git add -A && git commit -m \"w11d11\"`."
+  ],
+  "hints": [
+   "gpt-oss-20b has 24 layers in the order window, full, window, full. Its window is 128 tokens.",
+   "Add the weights to the KV cache before you compare with 24 GB."
+  ],
+  "done_when": "Your note gives the KV cache at 100,000 tokens for four models, and names the global layers of each. It also picks one model for a 24 GB GPU, with the sum."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate why Gemma 3 needs much less KV cache than Llama 3 at 128k tokens.",
+  "answer": "Full attention keeps every token in every layer, so the cache grows with the context in all layers. Gemma 3 uses a window of 1,024 tokens in 5 of every 6 layers, so those layers keep only 1,024 tokens. Only the global layers grow with the context. At 128k tokens, Gemma 3 4B needs about 2.6 GiB, against 17 GiB with all layers global."
+ },
+ "recap": [
+  "Full attention reads N × (N + 1) / 2 pairs, so twice the tokens gives about 4 times the work.",
+  "A sliding window reads W keys per token. The work and the cache no longer grow with the context.",
+  "Window layers pass information through the stack: up to k × W tokens after k layers, in theory.",
+  "Hybrid models mix window layers and global layers. Count the global layers in the config to size the cache.",
+  "A window cache must keep a few attention sinks, the first tokens, or the quality collapses.",
+  "Test recall at several depths. A model that fits 128k tokens can still miss a fact at the start."
+ ],
+ "check": [
+  {
+   "q": "Mistral 7B uses a window of 4,096 tokens in all 32 layers. In theory, how far back can information reach at the last layer?",
+   "options": [
+    "4,096 tokens",
+    "About 131,000 tokens",
+    "32 tokens",
+    "Without limit"
+   ],
+   "answer": 1,
+   "why": "Each layer reaches back one window, and the layers stack: 4,096 × 32 = 131,072 tokens. In practice, detail fades over many hops."
+  },
+  {
+   "q": "Gemma 3 has 5 local layers for each global layer. Which layers grow their KV cache with the context length?",
+   "options": [
+    "Only the global layers",
+    "Only the local layers",
+    "All layers equally",
+    "No layers"
+   ],
+   "answer": 0,
+   "why": "A local layer keeps only its window of 1,024 tokens. A global layer keeps every token."
+  },
+  {
+   "q": "A chat server keeps only the last 1,024 tokens in its cache, and the quality collapses in a long chat. What does StreamingLLM add?",
+   "options": [
+    "A larger window",
+    "A new training run",
+    "A second model",
+    "The keys and values of the first 4 tokens, kept as attention sinks"
+   ],
+   "answer": 3,
+   "why": "Models put large attention on the first tokens. When the server keeps those 4 tokens, the window cache works again, with no new training."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Three topics go past this lesson.\n\nThe first is linear attention. A linear layer does not keep a KV cache. It updates a fixed-size state with each token, so its memory stays the same at any length. The cost is recall: a fixed state cannot hold every detail of a long text. That is why [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/config.json) keeps 8 full layers. Its config sets `full_attention_interval` to 4, so every 4th layer is full. The full layers find exact details, and the linear layers carry the rest cheaply.\n\nThe second is how a window changes the prefill. A window layer still reads the whole prompt, and each token scores only W keys. So the prefill work of that layer grows in a straight line. The global layers stay quadratic. In a 5:1 model, the global layers do most of the attention work at long lengths.\n\nThe third is how models reach long context at all. Most models train on shorter texts first. Then a short extra phase extends the positions, for example with a RoPE scaling method. The configs show this:\n\n- The `rope_scaling` field of Gemma 3 has a factor of 8.\n- The gpt-oss config uses YaRN with a factor of 32 over 4,096 original positions.\n\nThe way a model encodes positions (w02d9) is one reason why recall can fall with distance.\n\nAn interview question: \"We need 200-page contracts in one prompt. What do you check?\" A strong answer goes in this order:\n\n1. Read the config: the context limit, `sliding_window`, `layer_types` and the count of global layers.\n2. Compute the KV cache per request at the real length, and add the weights.\n3. Count the parallel requests that fit.\n4. Run a recall test with facts at the start, the middle and the end.\n5. Compare with retrieval (w05d1). A few good chunks often beat 200 pages.\n\nThe papers in this lesson make a short reading list. Start with Mistral 7B for windows, then StreamingLLM for sinks, then the Gemma 3 report for hybrid layers."
+ },
+ "sources": [
+  {
+   "title": "Mistral 7B (Jiang et al.)",
+   "url": "https://arxiv.org/abs/2310.06825"
+  },
+  {
+   "title": "Longformer (Beltagy et al.)",
+   "url": "https://arxiv.org/abs/2004.05150"
+  },
+  {
+   "title": "Gemma 3 technical report",
+   "url": "https://arxiv.org/abs/2503.19786"
+  },
+  {
+   "title": "Efficient streaming language models with attention sinks (Xiao et al.)",
+   "url": "https://arxiv.org/abs/2309.17453"
+  }
+ ],
+ "before": [
+  {
+   "id": "w11d10",
+   "idea": "KV bytes per token come from the config. FlashAttention keeps the N × N matrix out of memory, and it still does all N × N of the work."
+  },
+  {
+   "id": "w11d2",
+   "idea": "Qwen3.5-4B uses full attention in only 8 of its 32 layers, so only those layers keep a growing KV cache."
+  },
+  {
+   "id": "w02d5",
+   "idea": "In causal attention, each token scores itself and every earlier token."
+  }
+ ],
+ "iso": {
+  "intro": "A model card says 32k context, and the model misses a clause on page 2. Step through the work of full attention, a sliding window and other sparse shapes. Then see hybrid layers, attention sinks and a recall test.",
+  "learn": [
+   "How the work of full attention grows with the square of the length",
+   "How a sliding window caps the work and the cache",
+   "How gaps, global tokens and learned picks buy back reach",
+   "How to count global layers in a config to size the cache",
+   "Why a window cache must keep attention sinks",
+   "How to test recall at several depths"
+  ],
+  "steps": [
+   {
+    "t": "Count the pairs",
+    "sec": 0,
+    "b": "Each token scores itself and every earlier token. Twice the tokens gives about four times the pairs.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Twice the tokens, about four times the work."
+    ]
+   },
+   {
+    "t": "A sliding window",
+    "sec": 1,
+    "b": "Each token reads only the last W tokens. The work grows in a straight line, and a rolling buffer fixes the cache.",
+    "c": [
+     "warn",
+     "Watch out",
+     "Reach through the layers is theoretical. Detail fades with each hop."
+    ]
+   },
+   {
+    "t": "Gaps, global tokens, learned picks",
+    "sec": 2,
+    "b": "A dilated window, a few global tokens, random keys or a learned pick each buy back some reach.",
+    "c": [
+     "tip",
+     "Tip",
+     "Every sparse pattern trades some reach for less work."
+    ]
+   },
+   {
+    "t": "Window layers and global layers",
+    "sec": 3,
+    "b": "Gemma 3 uses 5 window layers for each global layer. Only the global layers keep every token.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Count the global layers. They set how the cache grows."
+    ]
+   },
+   {
+    "t": "Attention sinks",
+    "sec": 4,
+    "b": "A window cache that drops the first tokens falls apart. Keep a few sink tokens, and the output stays stable.",
+    "c": [
+     "warn",
+     "Watch out",
+     "Keep the first tokens in a window cache."
+    ]
+   },
+   {
+    "t": "Test recall at depth",
+    "sec": 4,
+    "b": "Put one fact at the start, the middle and the end of a long prompt, and ask for it each time.",
+    "c": [
+     "next",
+     "Next",
+     "w11d7 puts the lessons of this week in one path."
+    ]
+   }
+  ]
+ }
+}

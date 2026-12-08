@@ -1,0 +1,88 @@
+{
+ "slug": "w11d11-window",
+ "title": "What a window forgets",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A team sends a contract of thirty thousand tokens to a model. The model card says thirty two thousand tokens of context.",
+    "The answers about the last pages are good. Then the model misses a clause on page two.",
+    "The whole contract fit. So why did page two go missing? In about three minutes, we find out."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with causal attention, from the lesson Attention, intuition only.",
+    "Each token scores itself and every earlier token. Eight tokens give thirty six pairs, in the shape of a triangle.",
+    "Twice the tokens give about four times the pairs. At one hundred twenty eight thousand tokens, one head scores about eight point six billion pairs.",
+    "And the model does this in every layer, for every head."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "The obvious fix: each token reads only the last four thousand ninety six tokens.",
+    "The work now grows in a straight line, and the cache keeps a fixed size. At one hundred twenty eight thousand tokens, the work falls about sixteen times.",
+    "And the contract model works exactly like this, in every layer.",
+    "So page two sits far behind the window of the question at the end.",
+    "Well, the cost went down. And so did the memory of page two."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Picture the security cameras of a corner shop. Most cameras keep only the last hour, and each new minute records over the oldest one.",
+    "Ask such a camera about the morning, and it has nothing.",
+    "So the owner sets one camera in six to keep the whole day. The disk fills up mostly because of that one camera.",
+    "Map it. A camera is a layer, and the last hour is the window.",
+    "The camera that keeps the whole day is a global layer, and the disk is the cache.",
+    "Where it breaks: cameras never share what they see. Layers pass a summary up the stack, so the morning reaches the top, with less detail."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "Shrink it to a real model, Gemma three with four billion parameters. Twenty nine layers keep a window of one thousand twenty four tokens. Five layers keep every token.",
+    "Pause and guess. At one hundred twenty eight thousand tokens, how much smaller is the cache than with all layers global?",
+    "About two point six gigabytes, instead of seventeen. More than six times smaller.",
+    "And the five global layers can still read page two directly."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "The name for this design: a hybrid of window layers and global layers.",
+    "Gemma three uses five window layers for each global layer. Other open models mix the same two kinds in other ratios.",
+    "The config file says which kind each layer is. Count the global layers, because they set how the cache grows."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So, do windows make long context free? No. Three limits.",
+    "First, the global layers still do the full square work in the prefill.",
+    "Second, a window cache must keep the first few tokens. Models park extra attention on them, and without these sinks the output falls apart.",
+    "Third, a rule of thumb: test recall. Hide one known fact at the start, the middle and the end, and ask for it each time."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "Back to the contract, and the clause on page two.",
+    "The card gives the length that the model accepts. The config tells you what each layer reads.",
+    "The moral: count the global layers, then test the start of your prompt.",
+    "Before you trust the card, test page two."
+   ]
+  }
+ ]
+}

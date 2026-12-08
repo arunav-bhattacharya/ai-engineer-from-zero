@@ -1,0 +1,127 @@
+{
+ "lesson": "w11d11",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w11d11.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A contract of 30,000 tokens goes to a model whose card says 32k. The model misses a clause on page 2.",
+     "say": "A contract of thirty thousand tokens goes to a model whose card says thirty two thousand tokens. The model misses a clause on page two."
+    },
+    {
+     "text": "Each token scores itself and every earlier token. 8 tokens give 36 pairs, a triangle.",
+     "say": "Each token scores itself and every earlier token. Eight tokens give thirty six pairs, in the shape of a triangle."
+    },
+    {
+     "text": "16 tokens give 136 pairs, almost 4 times as many. At 131,072 tokens, one head in one layer scores 8.6 billion pairs.",
+     "say": "Sixteen tokens give one hundred thirty six pairs, almost four times as many. At one hundred thirty one thousand tokens, one head in one layer scores about eight point six billion pairs."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Twice the tokens, about four times the work."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "With a window of 3, each token reads only the last 3 tokens. The mask drops from 36 pairs to 21.",
+     "say": "With a window of three, each token reads only the last three tokens. The mask drops from thirty six pairs to twenty one."
+    },
+    {
+     "text": "Layer 2 reads the outputs of layer 1. After k layers, information can travel k × W tokens, in theory.",
+     "say": "Layer two reads the outputs of layer one. After many layers, information can travel the window times the layers, in theory."
+    },
+    {
+     "text": "A rolling buffer holds W slots. Token 8 goes into slot 8 mod 3 = 2, and replaces token 5, the oldest one.",
+     "say": "A rolling buffer holds one slot for each token of the window. Token eight goes into slot two, and replaces token five, the oldest one."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Reach through the layers is theoretical. Detail fades with each hop."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A dilated window skips every other key. The last token reads back to token 3 instead of token 5, with 18 pairs instead of 21.",
+     "say": "A dilated window skips every other key. The last token reads back to token three instead of token five, with eighteen pairs instead of twenty one."
+    },
+    {
+     "text": "Longformer gives full attention to a few tokens, such as the question. BigBird also adds random keys."
+    },
+    {
+     "text": "A learned pattern lets the model pick the keys for each query. DeepSeek uses one in an experimental model."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Every sparse pattern trades some reach for less work."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Gemma 3 4B has 34 layers. 29 window layers keep 1,024 tokens each, and 5 global layers keep every token.",
+     "say": "Gemma three, four B has thirty four layers. Twenty nine window layers keep one thousand twenty four tokens each, and five global layers keep every token."
+    },
+    {
+     "text": "At 128k tokens, one request needs 2,676 MiB of cache. With all layers global, it needs 17,408 MiB.",
+     "say": "At one hundred twenty eight thousand tokens, one request needs about two point six gigabytes of cache. With all layers global, it needs seventeen gigabytes."
+    },
+    {
+     "text": "Read sliding_window and layer_types in the config, and count the global layers.",
+     "say": "Read the window size and the layer types in the config, and count the global layers."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Count the global layers. They set how the cache grows."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A window cache drops the oldest tokens as new ones arrive. Past the cache size, the output falls apart."
+    },
+    {
+     "text": "Models put large scores on the first few tokens, the attention sinks. Without them, that weight has no place to go."
+    },
+    {
+     "text": "Keep the first 4 tokens plus a recent window. In the paper, the output stays stable up to 4 million tokens.",
+     "say": "Keep the first four tokens plus a recent window. In the paper, the output stays stable up to four million tokens."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Keep the first tokens in a window cache."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The card gives the length that a model accepts. The config tells you what each layer reads."
+    },
+    {
+     "text": "Put one known fact at 5%, 50% and 95% of a long prompt, and ask for it each time.",
+     "say": "Put one known fact at five, fifty and ninety five percent of a long prompt, and ask for it each time."
+    },
+    {
+     "text": "A window model can find the fact at 95% and miss it at 5%. Test at the length that you plan to use.",
+     "say": "A window model can find the fact at ninety five percent, and miss it at five percent. Test at the length that you plan to use."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "w11d7 puts the lessons of this week in one path."
+   ]
+  }
+ ]
+}
