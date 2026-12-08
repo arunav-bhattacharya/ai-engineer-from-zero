@@ -48,16 +48,25 @@ def same(script, heard, end):
     h = heard[-1] if end else heard[0]
     num = lambda t: t in NUMW or any(c.isdigit() for c in t)
     if num(script):
-        return num(h)
+        return num(h) or h in ("to", "too", "for", "won", "ate")  # "Two." heard as "to"
     if script == h or (script in UNITS and h.endswith(UNITS[script])):
         return True
-    if len(script) >= 6 and not (h.startswith(script) or script.startswith(h)) and \
-            difflib.SequenceMatcher(None, script, h).ratio() >= 0.85:  # a spelling ("olama"), not a cut ("limit")
+    # one word heard as two, or letters heard as a word: "big bird" = "bigbird", "g p u" = "gpu"
+    joined = "".join(heard[-3:]) if end else "".join(heard[:3])
+    if joined.endswith(script) if end else joined.startswith(script):
         return True
-    if len(script) >= 2 and len(script) <= 5:  # a spelled name: heard as one word or as letters
-        joined = "".join(heard[-3:]) if end else "".join(heard[:3])
-        return joined.endswith(script) if end else joined.startswith(script)
-    return False
+    # a sound-alike ("docks" for "docs", "cash" for "cache", "retrieve" for "retrieved"), but never a cut word:
+    # a cut takes the tail off the last word ("limit" for "limits") or the head off the first word ("bove")
+    cut = script.startswith(h) or h.startswith(script) if end else script.endswith(h) or h.endswith(script)
+    return len(script) >= 4 and h[:1] == script[:1] and not cut and \
+        difflib.SequenceMatcher(None, script, h).ratio() >= 0.6
+
+
+def start_ok(sb, hb):
+    """ASR often drops a first "And" or "So" when it hears a segment on its own. A moved "and" still shows
+    at the end of the segment before, so a drop here alone is not a cut."""
+    return same(unit(sb, False), hb, False) or (
+        len(sb) > 1 and sb[0] in ("and", "so", "but", "then") and same(unit(sb[1:], False), hb, False))
 
 
 def main():
@@ -85,7 +94,7 @@ def main():
                     if s["id"] not in cache:
                         cache[s["id"]] = toks(hear(L, s["id"]))
                 sa, sb, ha, hb = toks(x["text"]), toks(y["text"]), cache[x["id"]], cache[y["id"]]
-                ok = same(unit(sa, True), ha, True) and same(unit(sb, False), hb, False)
+                ok = same(unit(sa, True), ha, True) and start_ok(sb, hb)
                 n += 1
                 if not ok:
                     bad += 1
