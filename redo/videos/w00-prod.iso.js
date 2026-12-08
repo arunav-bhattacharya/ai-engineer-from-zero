@@ -155,7 +155,7 @@
         fade(name(TR.cust, 'A user', 'user'), inA(lt, L[1])) + fade(name(TR.lens, 'Read it', null, 'mint'), inA(lt, at(L, 1, .3)));
       over += rail('tracing: each step of one request', 'sand', inA(lt, L[0]), 0);
       ['the prompt', 'the chunks that search found', 'the tool calls', 'the reply'].forEach(function (x, i) { over += pill(RX, RY[i], x, 'violet', during(lt, at(L, 0, [.42, .55, .72, .86][i]), L[1])); });
-      over += chat(TR.cust.x + 2, TR.cust.y - 76, 'That answer was wrong.', 'person', inA(lt, L[1] + .2));
+      over += chat(TR.cust.x + 18, TR.cust.y - 82, 'That answer was wrong.', 'person', inA(lt, L[1] + .2));
       over += pill(RX, RY[1], 'the trace shows you why', 'mint', inA(lt, at(L, 1, .3)));
       over += pill(RX, RY[2], 'one JSON line per step, in a file', 'violet', inA(lt, at(L, 1, .6)));
       var pk = chain(lt, t0, t1, legs);

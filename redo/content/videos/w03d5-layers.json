@@ -1,0 +1,87 @@
+{
+ "slug": "w03d5-layers",
+ "title": "Retry at one layer, with a budget",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "One user request. The S D K tries three times. Your own retry loop wraps that, and tries three times. A Temporal retry policy wraps that, and tries three times.",
+    "Now the provider has an outage. How many calls reach it, for that one request? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "multiply",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Twenty-seven. Each layer multiplies the tries of the layer inside it.",
+    "With five layers of three tries, the count is two hundred forty-three.",
+    "And Open A I warns about this overlap. Failed calls still count against your limits."
+   ]
+  },
+  {
+   "id": "table",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a dinner booking. You ask your assistant to book a table. The assistant asks the hotel concierge, and the concierge calls the restaurant.",
+    "The line is busy. So the concierge tries three times. The assistant asks the concierge three times. And you ask the assistant three times.",
+    "The restaurant, already too busy to answer, gets twenty-seven calls.",
+    "Map it. You are the Temporal policy. The assistant is your loop. The concierge is the S D K, and the restaurant is the provider."
+   ]
+  },
+  {
+   "id": "one",
+   "beat": "NAME",
+   "lines": [
+    "So keep the plan simple. Retry at one layer only, and turn the others off.",
+    "One person makes the calls. Everyone else waits for the answer."
+   ]
+  },
+  {
+   "id": "backoff",
+   "beat": "SHOW",
+   "lines": [
+    "Honor retry after, when the server sends it.",
+    "Otherwise, back off exponentially. The backoff doubles after each failure.",
+    "And add full jitter. You wait a random time, between zero and the backoff."
+   ]
+  },
+  {
+   "id": "caps",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Cap the attempts. And cap the total time that a person waits.",
+    "Keep a retry budget. One practitioner guide suggests that retries add at most about ten percent extra traffic.",
+    "Then fall back to a second model or provider, with the same prompt and schema. Or fail fast, with a clear message."
+   ]
+  },
+  {
+   "id": "stream",
+   "beat": "BREAK",
+   "lines": [
+    "One case slips past all of this. Remember the Streaming lesson: a stream can break halfway, after H T T P two hundred.",
+    "That failure never reaches the retry logic of the S D K. Your own code decides, from what the user already saw."
+   ]
+  },
+  {
+   "id": "script",
+   "beat": "SHOW",
+   "lines": [
+    "The lesson script puts these rules in one short loop. It turns the S D K retries off, so you can watch a loop that you wrote do the work.",
+    "First, it looks for a spend cap inside the error body. If the cap is there, the loop stops at once.",
+    "Retryable errors, such as the overloaded error, wait. They use retry after when the server sends it, and full jitter when it does not.",
+    "Any other status error, such as a four hundred or a four oh one, prints its request id and fails fast.",
+    "And after the last try, the script falls back to the local model, through the shared helper."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "Back to the dinner booking. One person calls, and waits longer each time.",
+    "One retry layer. Backoff with jitter. A budget, and a fallback."
+   ]
+  }
+ ]
+}
