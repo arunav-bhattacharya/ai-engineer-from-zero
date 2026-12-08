@@ -1,8 +1,14 @@
-# Retrofits waiting for the retrofit phase
+# Redo tracker: everything to fix after the last lesson is live
 
-The owner's order: finish every unfinished lesson first, then retrofit the live lessons with the newer diagram kinds (iso first: usually at most 1 flat or 2.5D step in a tour of up to 7 steps; see ROLLOUT.md "Diagram kinds").
+The owner: "Anything that needs to be redone keep a track of it. Can be done once all are completed".
 
-These retrofits are done on week branches and wait here. Nothing in this list is live.
+- This file is the one list. Week sessions do not change live lessons. They send each item to the parent session, which adds it here.
+- Nothing here is done until every unfinished lesson is live (owner's order: unfinished lessons first, from the start of the course; then this list).
+- Each item says what to change, and whether it needs a new take, a new render or only a rebuild.
+
+## 1. Diagram kinds
+
+Retrofit the live lessons with the newer diagram kinds (iso first: usually at most 1 flat or 2.5D step in a tour of up to 7 steps; see ROLLOUT.md "Diagram kinds"). These are done on week branches and wait here. None of them is live.
 
 | Lesson | Commit | Change | Verdict |
 |---|---|---|---|
@@ -17,9 +23,9 @@ The w05 commits are on `claude/redo-week-05-404c83`; Week 5 checked that only th
 
 w05d3 (a0b4656 put step 6 back to iso, the same as live), w06d3, w06d4, w06d6 and w06d7: checked, no step needs another kind.
 
-## Course-time words
+## 2. Course-time words, and week or day numbers in speech
 
-Live pages and scripts still say "yesterday", "tomorrow", "next week", "the last lesson" or "Lesson 7". A reader who does not go one lesson a day gets lost. The fix: on the page, the lesson id (w08d7); in anything spoken and in videos, the lesson name ("In Building a test set, ..."), as the owner asked: "If you have to reference a previous lesson just mention the lesson name". `python3 redo/pipeline/coursetime.py` lists them per lesson: 47 of the 66 live lessons, after w08d9 went live.
+Live pages and scripts still say "yesterday", "tomorrow", "next week", "the last lesson" or "Lesson 7". A reader who does not go one lesson a day gets lost. The fix: on the page, the lesson id (w08d7); in anything spoken and in videos, the lesson name ("In Building a test set, ..."), as the owner asked: "If you have to reference a previous lesson just mention the lesson name". `python3 redo/pipeline/coursetime.py` lists every break per lesson (59 of the 68 live lessons, after w09d2 went live). Run it again at the start of the retrofit.
 
 - Page text: a text change and a rebuild, no new take.
 - narration, tour and video: a new take for each changed line, then the low-heard check and both ASR models.
@@ -28,7 +34,7 @@ Live pages and scripts still say "yesterday", "tomorrow", "next week", "the last
 - w09d4 went live with "tomorrow" on the page and in the Listen track, and "the next lesson" in the Listen track.
 - Known from the week sessions: w07d7 says "next week" on the page and twice in the narration; w08d8 says "Lesson seven" in the narration, the tour and 8 page mentions; w08d3 to w08d7 use "Today", "the last lesson" and "earlier this week".
 
-### Week and day numbers in videos
+### 2a. Week and day numbers in videos
 
 The owner's rule: "Don't mention Week # or Day # in the videos". It covers spoken lines and on-screen text. Name the idea instead, or cut the reference. `coursetime.py` reports these as "video-weekday". 13 live lessons break the rule:
 
@@ -38,7 +44,29 @@ The owner's rule: "Don't mention Week # or Day # in the videos". It covers spoke
 
 An on-screen fix needs a new render only. A spoken fix needs a new take and a new render. w08d2's "day one" is everyday speech ("A new teammate joins on day one"), not a course reference, so it stays.
 
-## How to take a retrofit live
+## 3. Other fixes
+
+- w07d1 has no try-box code: Week 6 found that `tryit()` in build_page.py ignores `try.code`. Check the builder; then it is a rebuild only.
+- Week 7 calls one bot by two names: "the bill-pay bot" and "Acme BillPay". Pick one; the spoken lines need new takes.
+
+## 4. Not to redo (owner's decisions)
+
+- Lines already voiced where the Male voice says "here's" or "there's" stay as they are.
+- Dated facts (API versions, model releases, example data such as `pay_date`) stay; the site has no course dates.
+
+## 5. Owner's calls, to ask at the start
+
+- Lesson pages show other lessons as ids (w07d3), with the name on hover. Show the name instead? One change in the builder does it, but some sentences then read badly ("the Agentic RAG: your RAG bot becomes an agent agent"), so every page needs a read.
+- w00 and w00s describe the course map by week. May their audio keep the week numbers?
+
+## 6. Later phases (after this list)
+
+- The other videos of each lesson (this phase made the first one only).
+- The Female voice for every Listen track, tour and video.
+- Before public or paid use: check whether the voice-clone terms allow it.
+- Merge the week branches into main, only with the owner's OK.
+
+## How to take a diagram retrofit live
 
 Take only the scene file from the commit, never the whole lesson: `golive.sh` copies every lesson file that the week branch changed, and an older branch can bring back older media (w06d8 is one).
 

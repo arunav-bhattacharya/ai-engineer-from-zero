@@ -60,6 +60,7 @@ Run everything from the repo root with the voice venv: `PY=~/voice-samples/.venv
 8. Commit the sources and `redo/sample/LID/` (media stays in git). End the message with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
 9. Send one line to the parent session: "LID ready: <commit sha>". The parent checks the lesson and makes it live with `redo/pipeline/golive.sh` from the main checkout. A lesson with no planned video is ready after its Listen and tour are committed.
+10. Found something to fix in a lesson that is already live (a rule it breaks, a bug, a wrong fact)? Do not fix it now. Send the parent one line: "redo item: LID: what to change, and why". The parent adds it to redo/RETROFIT.md, the tracker, and the fixes are made after every lesson is live.
 
 Then the next lesson. Write a lesson's sources while an earlier lesson waits for the lock.
 
