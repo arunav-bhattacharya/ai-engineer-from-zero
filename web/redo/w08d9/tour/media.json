@@ -1,0 +1,157 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 20.975,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.583,
+     "text": "Your Week 8 agent keeps the whole chat in a Python list, in memory."
+    },
+    {
+     "t": 5.833,
+     "d": 5.321,
+     "text": "The customer asks it to pay the power bill. The agent stops and waits for a yes."
+    },
+    {
+     "t": 11.903,
+     "d": 3.811,
+     "text": "Now a deploy restarts the server, while the customer is at lunch."
+    },
+    {
+     "t": 16.465,
+     "d": 3.211,
+     "text": "The list is gone, and the payment request is gone with it."
+    }
+   ]
+  },
+  {
+   "dur": 29.563,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.449,
+     "text": "A LangGraph program has three parts. The state is a typed dict that flows through the graph."
+    },
+    {
+     "t": 7.699,
+     "d": 6.433,
+     "text": "Nodes are plain functions. Each node reads the state and returns only the keys that it changes."
+    },
+    {
+     "t": 14.882,
+     "d": 6.947,
+     "text": "Edges say which node runs next. After the agent node, an edge picks tools, approve or check."
+    },
+    {
+     "t": 22.578,
+     "d": 5.685,
+     "text": "Each node maps to code from w08d8. Only the loop moves into LangGraph."
+    }
+   ]
+  },
+  {
+   "dur": 28.097,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.315,
+     "text": "A checkpointer saves the state after every node, under a thread_id that you choose."
+    },
+    {
+     "t": 6.565,
+     "d": 6.205,
+     "text": "On the next turn, you send only the new message. LangGraph loads the saved history of that thread."
+    },
+    {
+     "t": 13.52,
+     "d": 6.724,
+     "text": "The in-memory saver forgets everything when the process stops. SQLite keeps the thread across a restart."
+    },
+    {
+     "t": 20.994,
+     "d": 5.803,
+     "text": "In production, use Postgres. And delete old threads, because checkpoints pile up."
+    }
+   ]
+  },
+  {
+   "dur": 29.734,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.166,
+     "text": "The model asks for the payment tool. The edge sends the call to approve, not to tools."
+    },
+    {
+     "t": 7.416,
+     "d": 5.439,
+     "text": "The approve node calls interrupt(). The graph stops, and the checkpointer saves the state."
+    },
+    {
+     "t": 13.605,
+     "d": 6.487,
+     "text": "The customer answers yes. The runner resumes the same thread, and approve runs again from its first line."
+    },
+    {
+     "t": 20.842,
+     "d": 7.592,
+     "text": "Only then does the tools node run the payment. The idempotency key from w08d7 still guards against a repeat."
+    }
+   ]
+  },
+  {
+   "dur": 29.49,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.237,
+     "text": "The stream sends events while the graph runs: node updates, and model tokens as they arrive."
+    },
+    {
+     "t": 6.487,
+     "d": 7.029,
+     "text": "The check node can still replace a draft with the refusal. So label streamed tokens as drafts."
+    },
+    {
+     "t": 14.266,
+     "d": 7.245,
+     "text": "One node run is one step. The default limit is 10,007 steps, far too many for a paid model."
+    },
+    {
+     "t": 22.262,
+     "d": 5.929,
+     "text": "Set recursion_limit to 14. When few steps are left, the agent says sorry and stops."
+    }
+   ]
+  },
+  {
+   "dur": 25.175,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.451,
+     "text": "Put the two versions side by side. You gain threads that survive a restart, with no history code."
+    },
+    {
+     "t": 7.701,
+     "d": 4.259,
+     "text": "You also gain a pause that can wait for days, and a stream of every step."
+    },
+    {
+     "t": 12.71,
+     "d": 6.0,
+     "text": "But the exact request is now hidden. The limit counts node runs, and the history grows each turn."
+    },
+    {
+     "t": 19.459,
+     "d": 4.415,
+     "text": "To see what the framework hides, turn on tracing, or read your own trace file."
+    }
+   ]
+  }
+ ]
+}

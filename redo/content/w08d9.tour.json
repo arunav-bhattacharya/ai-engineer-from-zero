@@ -1,0 +1,141 @@
+{
+ "lesson": "w08d9",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w08d9.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Your Week 8 agent keeps the whole chat in a Python list, in memory.",
+     "say": "Your Week eight agent keeps the whole chat in a Python list, in memory."
+    },
+    {
+     "text": "The customer asks it to pay the power bill. The agent stops and waits for a yes."
+    },
+    {
+     "text": "Now a deploy restarts the server, while the customer is at lunch."
+    },
+    {
+     "text": "The list is gone, and the payment request is gone with it."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Problem",
+    "State in a list dies with the process."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A LangGraph program has three parts. The state is a typed dict that flows through the graph.",
+     "say": "A Lang Graph program has three parts. The state is a typed dict that flows through the graph."
+    },
+    {
+     "text": "Nodes are plain functions. Each node reads the state and returns only the keys that it changes."
+    },
+    {
+     "text": "Edges say which node runs next. After the agent node, an edge picks tools, approve or check."
+    },
+    {
+     "text": "Each node maps to code from w08d8. Only the loop moves into LangGraph.",
+     "say": "Each node maps to code from Week eight, Day eight. Only the loop moves into Lang Graph."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Nodes return changes. Edges pick the next node."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A checkpointer saves the state after every node, under a thread_id that you choose.",
+     "say": "A checkpointer saves the state after every node, under a thread I D that you choose."
+    },
+    {
+     "text": "On the next turn, you send only the new message. LangGraph loads the saved history of that thread.",
+     "say": "On the next turn, you send only the new message. Lang Graph loads the saved history of that thread."
+    },
+    {
+     "text": "The in-memory saver forgets everything when the process stops. SQLite keeps the thread across a restart."
+    },
+    {
+     "text": "In production, use Postgres. And delete old threads, because checkpoints pile up."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Memory first, then SQLite or Postgres."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The model asks for the payment tool. The edge sends the call to approve, not to tools."
+    },
+    {
+     "text": "The approve node calls interrupt(). The graph stops, and the checkpointer saves the state.",
+     "say": "The approve node calls interrupt. The graph stops, and the checkpointer saves the state."
+    },
+    {
+     "text": "The customer answers yes. The runner resumes the same thread, and approve runs again from its first line."
+    },
+    {
+     "text": "Only then does the tools node run the payment. The idempotency key from w08d7 still guards against a repeat.",
+     "say": "Only then does the tools node run the payment. The idempotency key from Week eight, Day seven still guards against a repeat."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Change nothing before the pause."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The stream sends events while the graph runs: node updates, and model tokens as they arrive."
+    },
+    {
+     "text": "The check node can still replace a draft with the refusal. So label streamed tokens as drafts."
+    },
+    {
+     "text": "One node run is one step. The default limit is 10,007 steps, far too many for a paid model.",
+     "say": "One node run is one step. The default limit is ten thousand and seven steps, far too many for a paid model."
+    },
+    {
+     "text": "Set recursion_limit to 14. When few steps are left, the agent says sorry and stops.",
+     "say": "Set the recursion limit to fourteen. When few steps are left, the agent says sorry and stops."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Set your own step limit on every run."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Put the two versions side by side. You gain threads that survive a restart, with no history code."
+    },
+    {
+     "text": "You also gain a pause that can wait for days, and a stream of every step."
+    },
+    {
+     "text": "But the exact request is now hidden. The limit counts node runs, and the history grows each turn."
+    },
+    {
+     "text": "To see what the framework hides, turn on tracing, or read your own trace file."
+    }
+   ],
+   "rule": [
+    "next",
+    "Key idea",
+    "Trace it to see what the framework hides."
+   ]
+  }
+ ]
+}

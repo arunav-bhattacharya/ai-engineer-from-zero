@@ -1,0 +1,445 @@
+{
+ "id": "w08d9",
+ "title": "LangGraph hands-on: state, streaming, approvals",
+ "minutes": 45,
+ "goal": "By the end you can rebuild your RAG agent as a LangGraph graph with saved threads, streaming, an approval pause and a step limit. You can also say what the framework does for you, and what it hides.",
+ "guess": {
+  "q": "Your LangGraph agent loops between the model and its tools, and you set no recursion limit. When does LangGraph stop it?",
+  "options": [
+   "After 25 steps, the limit most older tutorials mention",
+   "After 10,007 steps, the default since version 1.1.4",
+   "Never, so you must stop it yourself",
+   "After 10 tool calls, as the OpenAI Agents SDK does"
+  ],
+  "answer": 1,
+  "why": "LangGraph's default is 10,007 steps since version 1.1.4 (it was 25 before 1.0.6). That is far too many for a paid model, so set your own recursion_limit on every run."
+ },
+ "terms": [
+  {
+   "term": "State",
+   "plain": "The shared data a graph passes from step to step, such as the list of messages."
+  },
+  {
+   "term": "Node",
+   "plain": "One step of the graph: a function that reads the state and returns only what it changes."
+  },
+  {
+   "term": "Edge",
+   "plain": "A rule for which node runs next. A conditional edge picks the next node by looking at the state."
+  },
+  {
+   "term": "Checkpointer",
+   "plain": "The part of LangGraph that saves the state after each step, so a run can pause, resume or survive a restart."
+  },
+  {
+   "term": "Thread",
+   "plain": "One saved conversation, named by a thread_id. Each thread has its own saved history."
+  },
+  {
+   "term": "Interrupt",
+   "plain": "A pause inside a node that waits for input from outside, such as a person's approval."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Why rebuild something that works",
+   "body": "The w08d8 agent works, and you can read every line of it. But say it asks a person to approve a payment, and a deploy restarts the server while they are at lunch. The whole conversation lived in a Python list, so the request is gone. Three things are hard to add to it by hand:\n- Saved state per conversation, so a chat survives a restart.\n- A pause that can wait minutes or days for an approval, then carry on.\n- Streaming of each step and each token to the screen.\n\n[LangGraph](https://pypi.org/project/langgraph/), a Python library from the LangChain team, gives you all three. It runs an agent as a graph: steps joined by rules for what runs next, with the shared data saved between steps. This course uses version 1.2.17, released in October 2026. Its [docs build an agent](https://docs.langchain.com/oss/python/langgraph/workflows-agents) much as you did: a model call, a tool step, and a check of whether the model asked for tools.\n\nLangGraph itself goes into the main project with uv, the course's Python package tool: `uv add langgraph langgraph-checkpoint-sqlite langchain-openai`. The agent node then talks to a local model through Ollama's OpenAI-style endpoint, so every run is free. The default is `qwen3.5:9b`, which handles five tools better than the 4B model and fits easily in 32 GB.\n\nOne install trap comes with Claude. `langchain-anthropic` 1.7.6, the version Week 6 pins, connects LangGraph to Claude, and it requires `anthropic` below 2.0. (Version 1.7.7, from October 2026, drops that limit.) The main project pins 2.x for `llm.py`, so `uv add \"langchain-anthropic==1.7.6\"` there fails with \"No solution found\". The Claude version runs from `envs/langchain`, the separate project you made in Week 6:\n1. If you skipped w06d7, run `zsh fw/setup_envs.sh` once to make it.\n2. Add LangGraph to it: `uv add --project envs/langchain langgraph langgraph-checkpoint-sqlite`.\n3. Run it from the repo root: `LG_PROVIDER=claude uv run --project envs/langchain python -m lg.run`.\n\nYour `rag_agent` code only calls `messages.create`, which works on both SDK versions. The API moves fast, so check the current LangGraph docs.",
+   "refs": [
+    {
+     "title": "langgraph (PyPI)",
+     "url": "https://pypi.org/project/langgraph/",
+     "kind": "docs"
+    },
+    {
+     "title": "Workflows and agents (LangGraph docs)",
+     "url": "https://docs.langchain.com/oss/python/langgraph/workflows-agents",
+     "kind": "docs"
+    },
+    {
+     "title": "Introduction to LangGraph, free video course (LangChain Academy)",
+     "url": "https://academy.langchain.com/courses/intro-to-langgraph",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "Install LangGraph and see the Claude clash",
+    "minutes": 4,
+    "steps": [
+     "Run `uv add langgraph langgraph-checkpoint-sqlite langchain-openai`.",
+     "Check it: `uv run python -c \"import importlib.metadata as m; print(m.version('langgraph'))\"`.",
+     "Now try `uv add \"langchain-anthropic==1.7.6\"` and read the error.",
+     "Run `git diff --stat` to see which files the two commands changed."
+    ],
+    "expect": "`1.2.17` or newer. The second `uv add` stops with `No solution found when resolving dependencies` and changes nothing, because `langchain-anthropic` 1.7.6 needs `anthropic` below 2.0 and the main project pins 2.x. Only `pyproject.toml` and `uv.lock` changed, from the first command. That clash is why Claude runs from `envs/langchain`."
+   }
+  },
+  {
+   "h": "State, nodes and edges",
+   "body": "A LangGraph program has three parts:\n- The state: a typed dict (a dict with fixed, named keys) that flows through the graph.\n- Nodes: plain functions that read the state and return only the keys they change.\n- Edges: rules that say which node runs next.\n\nFor example, if the state holds `messages` and `approved`, a node that records a yes returns just `{\"approved\": True}`. LangGraph merges that into the state and leaves `messages` alone.\n\n`State` extends `MessagesState`, which holds a `messages` list with a reducer called `add_messages`. A reducer decides how a node's return value merges into the state. This one appends new messages, and it replaces a message that has the same ID ([graph API docs](https://docs.langchain.com/oss/python/langgraph/graph-api)). The check node uses that second rule to swap a draft for the final reply.\n\nEach node maps to code you wrote in w08d8:\n- `route` calls `route()` from `rag_agent/agent.py`, the cheap call that labels a message direct, docs or account. A direct reply ends the turn at once.\n- `agent` calls the chat model with the tools for that route: a local model by default, or Claude. This replaces your `messages.create` line.\n- `approve` pauses for a person when the model asks for the payment tool.\n- `tools` runs each call with `run()` from `rag_agent/tools.py`.\n- `check` runs `finish()`: the sufficiency check (is the evidence enough to answer?) and gate 2 (was every cited chunk id really retrieved?).\n\nThe loop between `agent` and `tools` is the ReAct pattern: reason, act, read the result, repeat. A conditional edge, `after_agent`, looks at the last message to pick the next node. The `route` and `check` nodes return `Command(goto=..., update=...)`, which changes the state and picks the next node in one return value.\n\nThe prompts and gates are imported from `rag_agent`, not copied. Only the loop moved into LangGraph.",
+   "refs": [
+    {
+     "title": "Graph API (LangGraph docs)",
+     "url": "https://docs.langchain.com/oss/python/langgraph/graph-api",
+     "kind": "docs"
+    },
+    {
+     "title": "Workflows and agents (LangGraph docs)",
+     "url": "https://docs.langchain.com/oss/python/langgraph/workflows-agents",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Draw the graph",
+    "minutes": 2,
+    "steps": [
+     "Save `lg/graph.py` and `lg/run.py` from the Code section.",
+     "Print the graph: `uv run python -c \"from lg.graph import build_graph; print(build_graph().get_graph().draw_mermaid())\"`.",
+     "Match each dotted arrow to the function that makes that choice."
+    ],
+    "expect": "Mermaid text with the five nodes `route`, `agent`, `approve`, `tools` and `check`, plus `__start__` and `__end__`. Solid arrows such as `tools --> agent` are fixed edges. Dotted ones such as `agent -.-> approve` are choices made at run time, by `after_agent` or by a `Command`."
+   }
+  },
+  {
+   "h": "Threads and checkpointers",
+   "body": "A checkpointer saves the state after every node, under a `thread_id` you choose. On the next turn you send only the new message. LangGraph loads the saved messages for that thread and appends the new one. So the chat history lives in the checkpointer, and you no longer pass a `history` list around.\n\n`lg/run.py` puts two values in the config, a small dict you pass with every call:\n- `thread_id`, which names the conversation.\n- `user_id`, which the tools node reads. As in w08d7, the model never sees or sets it.\n\nStart with `InMemorySaver`. It is fast, and it forgets everything when the process stops. The [persistence docs](https://docs.langchain.com/oss/python/langgraph/persistence) say to use a database checkpointer in production. There are two steps up:\n1. SQLite: `SqliteSaver.from_conn_string(...)` from the `langgraph-checkpoint-sqlite` package. Run `uv run python -m lg.run --sqlite --thread t1` and quit. Start it again with the same thread, and the chat is still there.\n2. Postgres: `PostgresSaver.from_conn_string(DB_URI)` from `langgraph-checkpoint-postgres`. Call `checkpointer.setup()` once to create its tables ([memory docs](https://docs.langchain.com/oss/python/langgraph/add-memory)).\n\nThe docs add two warnings. Keep `thread_id` under 255 characters on Postgres. And checkpoints pile up in long chats, so remove old threads with `checkpointer.delete_thread(thread_id)` or a cleanup job.",
+   "refs": [
+    {
+     "title": "Persistence (LangGraph docs)",
+     "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+     "kind": "docs"
+    },
+    {
+     "title": "Add memory: Postgres and other checkpointers (LangGraph docs)",
+     "url": "https://docs.langchain.com/oss/python/langgraph/add-memory",
+     "kind": "docs"
+    },
+    {
+     "title": "langgraph-checkpoint-sqlite (PyPI)",
+     "url": "https://pypi.org/project/langgraph-checkpoint-sqlite/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Watch a thread survive a restart",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python -m lg.run --sqlite --thread t1`, ask `How much is the late fee?`, then press Enter on an empty line to quit.",
+     "Run the same command again, read the first line, and ask `Is it ever waived?`.",
+     "Now run `uv run python -m lg.run` twice, with no flags, and read its first line each time."
+    ],
+    "expect": "The second SQLite run starts with `Thread t1: 4 saved messages.` (the count depends on the path the model took), and the follow-up answer uses the earlier turn. The in-memory runs always start with `0 saved messages`, under a new random thread name. If the local model forgets the bracket IDs, the check node turns its draft into the refusal sentence. That is the gate working."
+   }
+  },
+  {
+   "h": "Approval with interrupt()",
+   "body": "The payment tool still waits for a person. In LangGraph the wait is `interrupt()` ([interrupts docs](https://docs.langchain.com/oss/python/langgraph/interrupts)). A payment request goes like this:\n1. `after_agent` sees a call to `billpay_schedule_payment` and routes to `approve`.\n2. `approve` calls `interrupt()` with the tool name and its arguments. The graph stops, and the checkpointer saves the state.\n3. The runner shows the request and asks y or n.\n4. It resumes with `Command(resume=\"yes\")` on the same thread. Now `interrupt()` returns \"yes\", and the node sets `approved`.\n5. `tools` runs the payment only if `approved` is true. Otherwise it returns an error result saying the user declined.\n\nOne rule matters here, and Week 9 comes back to it. On resume, the interrupted node runs again from its first line. Why? LangGraph saves state only between nodes, so it cannot restart halfway through a Python function. It runs the node again, and this time `interrupt()` returns the answer instead of pausing. So `approve` does nothing before `interrupt()` except read the state. A resumed node runs again from its first line, so **change nothing before the pause**. The payment runs in a different node, after the pause. The idempotency key from w08d7, a hash of the payment request kept in a unique column, still guards against a repeat.\n\nWith a database checkpointer, the pause survives a restart. Stop the runner while it waits. Start it again with the same thread, and it asks again. A pause can wait as long as you need, because nothing is held in memory.",
+   "refs": [
+    {
+     "title": "Interrupts (LangGraph docs)",
+     "url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Approve and decline across a restart",
+    "minutes": 5,
+    "steps": [
+     "Run `uv run python w08/billpay_db.py` to reset the bills, then `uv run python -m lg.run --sqlite --thread t7`.",
+     "Ask `Pay my power bill in full today`. At the `approve?` prompt, press Ctrl+C to stop the process.",
+     "Run the same command again. It asks again, so answer `y`.",
+     "Ask `Pay my water bill today` and answer `n`. Then check: `sqlite3 w08/billpay.db \"SELECT bill_id, status FROM payments WHERE status = 'SCHEDULED'\"`."
+    ],
+    "expect": "After the restart, `Thread t7: 4 saved messages.` and the same `APPROVAL NEEDED` line, because the pause was saved. After `y`, one SCHEDULED row for BILL-1001. After `n`, the reply says nothing was scheduled, and the query still shows only BILL-1001."
+   }
+  },
+  {
+   "h": "Streaming and the step limit",
+   "body": "`graph.stream()` sends events while the graph runs. The runner asks for two kinds at once ([streaming docs](https://docs.langchain.com/oss/python/langgraph/streaming)):\n- `updates`: what each node returned, after it ran. The runner prints the node name and writes the update to `lg/trace.jsonl`.\n- `messages`: model tokens as they arrive, each with metadata such as `langgraph_node`. The runner prints only tokens from the `agent` node.\n\nIt passes `version=\"v2\"`, which needs LangGraph 1.1 or later. Every event is then a dict with `type` and `data`, so one loop handles both kinds.\n\nStreaming has a catch in this design. The check node can replace a draft with the refusal. If you stream draft tokens to a customer, they may read an answer that never passed the gates. The runner labels them `draft>`. In a real app, stream progress, such as \"searching the docs\", and send the final text after the check.\n\nThe step limit is `recursion_limit` in the config. One step is one node run, so 14 steps allow about six model calls with their tool steps. The default is 10,007 steps since version 1.1.4 ([graph API docs](https://docs.langchain.com/oss/python/langgraph/graph-api)). That is far too many for a paid model. So **set your own `recursion_limit` on every run**. When the limit runs out, LangGraph raises `GraphRecursionError`. To stop politely instead, the state has a `remaining_steps` field. When it falls to 3, the agent node returns the sorry message from w08d8.",
+   "refs": [
+    {
+     "title": "Streaming (LangGraph docs)",
+     "url": "https://docs.langchain.com/oss/python/langgraph/streaming",
+     "kind": "docs"
+    },
+    {
+     "title": "Graph API: recursion limit (LangGraph docs)",
+     "url": "https://docs.langchain.com/oss/python/langgraph/graph-api",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Stream the state, then hit the step limit",
+    "minutes": 4,
+    "steps": [
+     "Save the file below as `w08/stream_state.py` and run it. It prints the whole state after every node.",
+     "In `lg/run.py`, set `RECURSION_LIMIT = 6`. Run `uv run python -m lg.run` and ask a two-part question.",
+     "Set `RECURSION_LIMIT` back to 14."
+    ],
+    "expect": "One line per step, such as `2: 2 messages, route=docs, hits=0, last=ai ['docs_search_policies']` and then `3: 3 messages, route=docs, hits=4, last=tool ...`. The message count and `hits` only grow. With the low limit, the turn ends with `bot> Sorry, I could not finish that. A person from support can help.`",
+    "code": {
+     "lang": "python",
+     "title": "w08/stream_state.py",
+     "src": "# w08/stream_state.py: watch the LangGraph state after every node, with stream_mode=\"values\". (Ollama, free)\nfrom langgraph.checkpoint.memory import InMemorySaver\n\nfrom lg.graph import build_graph\n\ngraph = build_graph(checkpointer=InMemorySaver())\nconfig = {\"configurable\": {\"thread_id\": \"s1\", \"user_id\": \"u-100\"}, \"recursion_limit\": 14}\nquestion = {\"messages\": [(\"user\", \"How much is the late fee?\")]}\n\nfor n, state in enumerate(graph.stream(question, config, stream_mode=\"values\")):   # the whole state, each time\n    last = state[\"messages\"][-1]\n    calls = [c[\"name\"] for c in getattr(last, \"tool_calls\", [])]\n    print(f\"{n}: {len(state['messages'])} messages, route={state.get('route', '-')}, \"\n          f\"hits={len(state.get('hits', {}))}, last={last.type} {calls or repr(last.text[:40])}\")\n",
+     "run": "uv run python w08/stream_state.py"
+    }
+   }
+  },
+  {
+   "h": "What you gained, and what is now hidden",
+   "body": "Put the two versions side by side. You gained:\n- Threads that survive a restart, with no history code of your own.\n- An approval pause that can wait as long as it needs.\n- Streaming of steps and tokens, and a trace from the same stream.\n- A graph you can draw: `graph.get_graph().draw_mermaid()` prints it in Mermaid, a text format that many tools draw as a diagram.\n- A standard shape for Week 9, where several agents share one graph.\n\nSome things are now hidden:\n- The request. `ChatOpenAI` and `ChatAnthropic` are LangChain's wrapper classes for each provider's chat API. They turn LangChain messages into the format of each provider, so you no longer see what you send.\n- Step counting. The limit counts node runs, not model calls. The search budget from w08d8 is gone unless you add it back.\n- History growth. The whole thread goes to the model each turn, and nothing trims it unless you add `trim_messages` or a summary.\n- Dependency pins, such as the SDK pin above.\n\nHistory growth bites early on a local model. On a 32 GB Mac, Ollama's default context is about 4,000 tokens. A longer thread is cut without an error. Raise the context length in the Ollama app's settings first (lesson w00s).\n\nTo see what is hidden, turn on tracing, which records every step and model call of a run. Set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY`, and keep the key in the Keychain, as in lesson w00s. Then every node and model call goes to LangSmith, LangChain's hosted tracing service ([observability docs](https://docs.langchain.com/oss/python/langgraph/observability)). That sends your prompts to a hosted service. So use fake data, or mask fields with an anonymizer: a function that hides sensitive values before they leave. Offline, your own `trace.jsonl` and `graph.get_state_history(config)` cover the basics.",
+   "refs": [
+    {
+     "title": "Observability with LangSmith (LangGraph docs)",
+     "url": "https://docs.langchain.com/oss/python/langgraph/observability",
+     "kind": "docs"
+    },
+    {
+     "title": "Building effective agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Count the checkpoints each thread keeps",
+    "minutes": 3,
+    "steps": [
+     "Count saved checkpoints per thread: `sqlite3 lg/threads.db \"SELECT thread_id, COUNT(*) FROM checkpoints GROUP BY thread_id\"`.",
+     "Read the last trace lines: `tail -n 3 lg/trace.jsonl`.",
+     "Ask one more question on thread t1, and count again."
+    ],
+    "expect": "One row per thread, such as `t1|7` and `t7|10`. Each turn adds a checkpoint for every node run, so long chats pile them up until you delete old threads. The trace shows each node's update as one JSON line."
+   }
+  }
+ ],
+ "analogy": "Think of a case file that moves between desks in an office. The state is the file. Each node is a desk that reads the file, adds a page and passes it on. The edges are routing slips that say which desk is next. The checkpointer photocopies the file after every desk and stores the copy under the case number, which is the thread_id. An interrupt puts the file in the tray of a supervisor, until the supervisor signs it. The analogy breaks on resume. A real clerk carries on from the point where the work stopped. LangGraph restarts the paused desk from its first line, so that desk must not change anything before the pause.",
+ "diagram": "<svg viewBox=\"0 0 520 290\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The LangGraph agent: START to route, agent, check and END; agent loops with tools; agent goes through an approve node before tools for payments; a checkpointer saves state after every node\"><rect class=\"bx\" x=\"8\" y=\"48\" width=\"72\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"44\" y=\"74\" font-size=\"13\" text-anchor=\"middle\">START</text><rect class=\"bxg\" x=\"96\" y=\"48\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"136\" y=\"74\" font-size=\"13\" text-anchor=\"middle\">route</text><rect class=\"bxt\" x=\"196\" y=\"48\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"236\" y=\"74\" font-size=\"13\" text-anchor=\"middle\">agent</text><rect class=\"bxp\" x=\"300\" y=\"48\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"340\" y=\"74\" font-size=\"13\" text-anchor=\"middle\">check</text><rect class=\"bx\" x=\"440\" y=\"48\" width=\"72\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"476\" y=\"74\" font-size=\"13\" text-anchor=\"middle\">END</text><path class=\"lnd\" d=\"M340 48 L340 28 L236 28 L236 45\" fill=\"none\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"288\" y=\"22\" font-size=\"11\" text-anchor=\"middle\">retry once</text><rect class=\"bxo\" x=\"80\" y=\"140\" width=\"96\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"128\" y=\"160\" font-size=\"13\" text-anchor=\"middle\">approve</text><text class=\"tk\" x=\"128\" y=\"176\" font-size=\"11\" text-anchor=\"middle\">interrupt()</text><rect class=\"bxg\" x=\"196\" y=\"140\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"236\" y=\"166\" font-size=\"13\" text-anchor=\"middle\">tools</text><text class=\"ts\" x=\"262\" y=\"120\" font-size=\"11\">ReAct loop</text><rect class=\"bxp\" x=\"80\" y=\"232\" width=\"360\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"250\" font-size=\"13\" text-anchor=\"middle\">Checkpointer</text><text class=\"tk\" x=\"260\" y=\"266\" font-size=\"11\" text-anchor=\"middle\">saves state after every node, per thread_id</text><line class=\"ln\" x1=\"80\" y1=\"70\" x2=\"93\" y2=\"70\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"176\" y1=\"70\" x2=\"193\" y2=\"70\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"276\" y1=\"70\" x2=\"297\" y2=\"70\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"380\" y1=\"70\" x2=\"437\" y2=\"70\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"222\" y1=\"92\" x2=\"222\" y2=\"137\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"250\" y1=\"140\" x2=\"250\" y2=\"95\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"204\" y1=\"92\" x2=\"150\" y2=\"137\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"176\" y1=\"162\" x2=\"193\" y2=\"162\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"128\" y1=\"184\" x2=\"128\" y2=\"232\"/><line class=\"lnd\" x1=\"236\" y1=\"184\" x2=\"236\" y2=\"232\"/><line class=\"lnd\" x1=\"340\" y1=\"92\" x2=\"340\" y2=\"232\"/></svg>",
+ "diagram_caption": "Each turn starts at route, which can also end a greeting at once. Agent and tools loop until the check passes, payments go through approve first, and the checkpointer saves the state after every node.",
+ "worked": {
+  "title": "An approval that survives a restart",
+  "steps": [
+   {
+    "say": "Start the runner with SQLite and a named thread, and ask it to pay the power bill. The graph runs route, agent, tools and agent again. The second model call asks for the payment tool, so the next node is approve, and interrupt() stops the run. The streamed model text is left out below.",
+    "code": "$ uv run python -m lg.run --sqlite --thread t7\nThread t7: 0 saved messages. Empty line quits.\n\nyou&gt; Pay my power bill in full today\ndraft&gt;\n  [route]\n  [agent]\n  [tools]\n  [agent]\n  [__interrupt__]\n  APPROVAL NEEDED: [{'tool': 'billpay_schedule_payment', 'args': {'bill_id': 'BILL-1001', 'amount_usd': 84.2, 'pay_date': '2027-01-02'}}]\n  approve? [y/N] ^C\n",
+    "lang": "text"
+   },
+   {
+    "say": "Stop the process at the prompt. Nothing was paid, because the payment runs only in the tools node. In a Python shell, build the graph with the same SQLite checkpointer and ask where thread t7 stands. The saved state holds the pending tool call, and the next node is approve.",
+    "code": ">>> graph.get_state(config).next\n('approve',)\n>>> len(list(graph.get_state_history(config)))\n6\n",
+    "lang": "python"
+   },
+   {
+    "say": "Start the runner again with the same thread. It loads four saved messages, sees the pending interrupt and asks again. Behind the scenes the approve node runs a second time from its first line. That is harmless, because nothing comes before interrupt() except reading the state.",
+    "code": "$ uv run python -m lg.run --sqlite --thread t7\nThread t7: 4 saved messages. Empty line quits.\n\n  APPROVAL NEEDED: [{'tool': 'billpay_schedule_payment', 'args': {'bill_id': 'BILL-1001', ...}}]\n  approve? [y/N] y\ndraft&gt;\n  [approve]\n  [tools]\n  [agent]\n  [check]\nbot&gt; Your payment is scheduled.\n",
+    "lang": "text"
+   },
+   {
+    "say": "The runner sent Command(resume=\"yes\"), so interrupt() returned \"yes\" and approve set the flag. The tools node ran the payment with the idempotency key from w08d7, and the check node let the reply out. Check the data, not the chat: there is exactly one scheduled payment for the bill.",
+    "code": "SELECT payment_id, status FROM payments WHERE bill_id = 'BILL-1001' AND status = 'SCHEDULED';\n-- one row, for example PAY-F6C3D9 | SCHEDULED\n",
+    "lang": "sql"
+   },
+   {
+    "say": "Count the checkpoints again. The thread now holds ten, one for each saved step of both runs. Your counts depend on the path the model took. With InMemorySaver, the restart in step 3 finds nothing, and the payment request is lost.",
+    "code": "",
+    "lang": ""
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "lg/graph.py",
+   "src": "\"\"\"lg/graph.py: the w08d8 RAG agent rebuilt as a LangGraph graph: route, agent, approve, tools, check.\nFree, in the main project, on a local model through Ollama:\n  uv add langgraph langgraph-checkpoint-sqlite langchain-openai\n  uv run python -m lg.run\nOn Claude: langchain-anthropic 1.7.6 pins anthropic below 2.0, so it runs from envs/langchain (made in Week 6):\n  uv add --project envs/langchain langgraph langgraph-checkpoint-sqlite\n  LG_PROVIDER=claude uv run --project envs/langchain python -m lg.run\nThe API moves fast, so check the current LangGraph docs.\n\"\"\"\nimport os\nfrom typing import Literal\n\nfrom langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage\nfrom langgraph.graph import END, START, MessagesState, StateGraph\nfrom langgraph.managed import RemainingSteps\nfrom langgraph.types import Command, interrupt\n\nfrom llm import chat\nfrom rag_agent.agent import DIRECT, SORRY, SYSTEM, finish, route   # same prompts and gates as w08d8\nfrom rag_agent.tools import DOC_TOOLS, NEEDS_APPROVAL, TOOLS, run\n\nPROVIDER = os.getenv(\"LG_PROVIDER\", \"ollama\")   # \"ollama\" (free, main project) or \"claude\" (envs/langchain)\nMODEL = os.getenv(\"LG_MODEL\", {\"ollama\": \"qwen3.5:9b\", \"claude\": \"claude-sonnet-5-5\"}[PROVIDER])\nDOC_NAMES = {t[\"name\"] for t in DOC_TOOLS}\n\n\ndef chat_model():\n    \"\"\"The model for the agent node. Each connector is imported only when used, so each env needs only its own.\"\"\"\n    if PROVIDER == \"claude\":\n        from langchain_anthropic import ChatAnthropic\n        return ChatAnthropic(model=MODEL, max_tokens=1024)\n    from langchain_openai import ChatOpenAI\n    # Ollama speaks the OpenAI format. reasoning_effort=\"none\" turns qwen3.5's thinking off, as llm.py does.\n    return ChatOpenAI(model=MODEL, base_url=\"http://localhost:11434/v1\", api_key=\"ollama\",\n                      reasoning_effort=\"none\", max_tokens=1024)\n\n\nclass State(MessagesState):          # \"messages\" comes from MessagesState, with the add_messages reducer\n    route: str\n    turn: int                        # where this turn's question sits in messages\n    hits: dict                       # chunk id -> chunk the model saw this turn\n    checked: bool\n    approved: bool\n    remaining_steps: RemainingSteps  # LangGraph fills this in from the recursion limit\n\n\ndef build_graph(model=None, checkpointer=None):\n    llm = model or chat_model()\n    with_docs, with_all = llm.bind_tools(DOC_TOOLS), llm.bind_tools(TOOLS)\n\n    def route_node(state) -> Command[Literal[\"agent\", \"__end__\"]]:\n        question = state[\"messages\"][-1].text\n        new_turn = {\"route\": route(question), \"turn\": len(state[\"messages\"]) - 1,\n                    \"hits\": {}, \"checked\": False, \"approved\": False}\n        if new_turn[\"route\"] == \"direct\":\n            reply = chat([{\"role\": \"user\", \"content\": question}], system=DIRECT, temperature=0)\n            return Command(goto=END, update={**new_turn, \"messages\": [AIMessage(reply)]})\n        return Command(goto=\"agent\", update=new_turn)\n\n    def agent_node(state):\n        if state[\"remaining_steps\"] <= 3:    # stop politely, leaving steps for the check node\n            return {\"messages\": [AIMessage(SORRY)]}\n        bound = with_all if state[\"route\"] == \"account\" else with_docs\n        return {\"messages\": [bound.invoke([SystemMessage(SYSTEM)] + state[\"messages\"])]}\n\n    def after_agent(state):\n        calls = state[\"messages\"][-1].tool_calls\n        if not calls:\n            return \"check\"\n        return \"approve\" if any(c[\"name\"] in NEEDS_APPROVAL for c in calls) else \"tools\"\n\n    def approve_node(state):\n        # On resume this node runs again from the top, so nothing above interrupt() may change anything.\n        calls = [c for c in state[\"messages\"][-1].tool_calls if c[\"name\"] in NEEDS_APPROVAL]\n        answer = interrupt([{\"tool\": c[\"name\"], \"args\": c[\"args\"]} for c in calls])\n        return {\"approved\": answer == \"yes\"}\n\n    def tools_node(state, config):\n        user_id = config[\"configurable\"][\"user_id\"]          # out of band, as in Week 8\n        hits, results = dict(state[\"hits\"]), []\n        for c in state[\"messages\"][-1].tool_calls:\n            if c[\"name\"] in NEEDS_APPROVAL and not state[\"approved\"]:\n                text, err, chunks = \"Not executed: the user declined this payment.\", True, []\n            else:\n                text, err, chunks = run(c[\"name\"], c[\"args\"], user_id)\n            hits.update({ch[\"id\"]: ch for ch in chunks})\n            results.append(ToolMessage(text, tool_call_id=c[\"id\"], name=c[\"name\"], status=\"error\" if err else \"success\"))\n        return {\"messages\": results, \"hits\": hits, \"approved\": False}\n\n    def check_node(state) -> Command[Literal[\"agent\", \"__end__\"]]:\n        turn, draft = state[\"messages\"][state[\"turn\"]:], state[\"messages\"][-1]\n        if draft.text == SORRY:\n            return Command(goto=END)\n        tool_msgs = [m for m in turn if m.type == \"tool\"]\n        used_account = any(m.name not in DOC_NAMES and m.status == \"success\" for m in tool_msgs)\n        text, feedback = finish(turn[0].text, draft.text, state[\"hits\"], [m.text for m in tool_msgs],\n                                used_account, state[\"checked\"], [])\n        if feedback:\n            return Command(goto=\"agent\", update={\"messages\": [HumanMessage(feedback)], \"checked\": True})\n        return Command(goto=END, update={\"messages\": [AIMessage(text, id=draft.id)]})   # same id replaces the draft\n\n    g = StateGraph(State)\n    for name, fn in [(\"route\", route_node), (\"agent\", agent_node), (\"approve\", approve_node),\n                     (\"tools\", tools_node), (\"check\", check_node)]:\n        g.add_node(name, fn)\n    g.add_edge(START, \"route\")\n    g.add_conditional_edges(\"agent\", after_agent, [\"approve\", \"tools\", \"check\"])\n    g.add_edge(\"approve\", \"tools\")\n    g.add_edge(\"tools\", \"agent\")\n    return g.compile(checkpointer=checkpointer)\n",
+   "run": "Imported by lg/run.py. Install once: uv add langgraph langgraph-checkpoint-sqlite langchain-openai"
+  },
+  {
+   "lang": "python",
+   "title": "lg/run.py",
+   "src": "\"\"\"lg/run.py: chat with the LangGraph agent: threads, streaming, approvals and a JSONL trace.\nRun from the repo root:\n  uv run python -m lg.run                        in-memory checkpoints: a restart forgets every thread\n  uv run python -m lg.run --sqlite --thread t1   checkpoints in lg/threads.db: quit, run again, carry on\n\"\"\"\nimport json\nimport sys\nimport uuid\nfrom pathlib import Path\n\nfrom langgraph.checkpoint.memory import InMemorySaver\nfrom langgraph.checkpoint.sqlite import SqliteSaver\nfrom langgraph.types import Command\n\nfrom lg.graph import build_graph\n\nRECURSION_LIMIT = 14     # default: 10,007 since langgraph 1.1.4. One step is one node run.\nTRACE = Path(__file__).parent / \"trace.jsonl\"\n\n\ndef run_turn(graph, inp, config):\n    \"\"\"Stream one turn: node updates to the trace, draft tokens to the screen. Loops through approvals.\n    inp=None means: no new message, just finish a turn that is waiting for approval.\"\"\"\n    while True:\n        if inp is not None:\n            print(\"draft> \", end=\"\")\n            for part in graph.stream(inp, config, stream_mode=[\"updates\", \"messages\"], version=\"v2\"):\n                if part[\"type\"] == \"messages\":                   # (token chunk, metadata)\n                    chunk, meta = part[\"data\"]\n                    if meta[\"langgraph_node\"] == \"agent\":\n                        print(chunk.text, end=\"\", flush=True)\n                else:                                            # {node name: what it returned}\n                    with TRACE.open(\"a\", encoding=\"utf-8\") as f:\n                        f.write(json.dumps({\"thread\": config[\"configurable\"][\"thread_id\"], **part[\"data\"]},\n                                           default=str) + \"\\n\")\n                    print(f\"\\n  [{', '.join(part['data'])}]\", end=\" \")\n        state = graph.get_state(config)\n        if not state.interrupts:                                 # finished, not paused\n            break\n        print(f\"\\n  APPROVAL NEEDED: {state.interrupts[0].value}\")\n        inp = Command(resume=\"yes\" if input(\"  approve? [y/N] \").strip().lower() == \"y\" else \"no\")\n    print(\"\\nbot>\", state.values[\"messages\"][-1].text)\n\n\ndef main(checkpointer):\n    graph = build_graph(checkpointer=checkpointer)\n    thread = sys.argv[sys.argv.index(\"--thread\") + 1] if \"--thread\" in sys.argv else uuid.uuid4().hex[:8]\n    config = {\"configurable\": {\"thread_id\": thread, \"user_id\": \"u-100\"}, \"recursion_limit\": RECURSION_LIMIT}\n    past = graph.get_state(config).values.get(\"messages\", [])\n    print(f\"Thread {thread}: {len(past)} saved messages. Empty line quits.\")\n    if graph.get_state(config).interrupts:      # a payment was waiting for approval when we stopped\n        run_turn(graph, None, config)\n    while q := input(\"\\nyou> \").strip():\n        run_turn(graph, {\"messages\": [(\"user\", q)]}, config)\n\n\nif __name__ == \"__main__\":\n    if \"--sqlite\" in sys.argv:\n        with SqliteSaver.from_conn_string(str(Path(__file__).parent / \"threads.db\")) as saver:\n            main(saver)\n    else:\n        main(InMemorySaver())\n",
+   "run": "uv run python -m lg.run   (or: uv run python -m lg.run --sqlite --thread t1)"
+  }
+ ],
+ "kotlin": "There is no official LangGraph for the JVM. Three options come close:\n- [LangGraph4j](https://github.com/langgraph4j/langgraph4j), a community library inspired by LangGraph and not part of LangChain. It has a `StateGraph`, checkpoint savers for Postgres, SQLite and others, and streaming. It works with LangChain4j and Spring AI.\n- [Koog](https://docs.koog.ai/) from JetBrains: Kotlin-first, with graph strategies and checkpoints (w09d5).\n- Temporal, which you already run. A workflow's event history is the checkpointer, the workflow ID plays the thread_id, and a Signal or Update is the resume. The model call and each tool run as activities (w09d4).\n\nFor a Quarkus bill-pay service, Temporal plus Quarkus LangChain4j `@Tool` methods is the closest match to this lesson, with the approval as a Signal. Check the current LangGraph4j docs before you pin a version.",
+ "mistake": "Streaming the tokens of the agent node straight to the customer when a check node runs after it. The customer reads a draft that the gates may replace with a refusal a second later. Stream progress events during the run, and send the final text only after the check node passes it.",
+ "tie_in": "A thread_id is your workflow ID, and the checkpointer is a coarse event history. It saves between nodes, while Temporal records every activity result (Week 9).",
+ "task": {
+  "title": "Rebuild, persist and compare",
+  "steps": [
+   "Run `uv add langgraph langgraph-checkpoint-sqlite langchain-openai`, save `lg/graph.py` and `lg/run.py`, and run `uv run python -m lg.run`.",
+   "Ask the PAY-0043 question. Match each printed node name to a function in `rag_agent/agent.py` or `rag_agent/tools.py`.",
+   "In the same thread, ask a follow-up such as \"Is there a fee for that?\" and check that the answer uses the earlier turn.",
+   "Run `uv run python -m lg.run --sqlite --thread t2`, ask one question, quit, start it again with the same thread and check the saved message count.",
+   "Ask it to pay the water bill and decline. Check in `w08/billpay.db` that no new row was written.",
+   "Set `RECURSION_LIMIT = 6` and ask a two-part question. Read the polite stop. Then delete the `remaining_steps` check and see `GraphRecursionError` instead.",
+   "Add the w08d8 search budget back: a `searches` count in `State`, raised in the tools node, with the same \"Not run\" message.",
+   "Print `graph.get_graph().draw_mermaid()` and compare it with this lesson's diagram.",
+   "Run five questions through both versions, and through Claude too if you made `envs/langchain`. From what you saw, write three things you gained and three that are now hidden.",
+   "Commit your work: `git add -A && git commit -m \"w08d9\"`."
+  ],
+  "hints": [
+   "Reset the search count in the route node, the same way `hits` is reset for each new turn.",
+   "`GraphRecursionError` comes from `langgraph.errors`. Catch it in `run_turn` to print a sorry message.",
+   "To see that a follow-up uses history, print `len(state.values[\"messages\"])` before and after the turn."
+  ],
+  "done_when": "You are done when a payment approval survives a restart on SQLite and the step limit stops a long run politely. You also have your lists of what you gained and what is hidden."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 to 4 sentences, how your LangGraph agent remembers a conversation and pauses for approval. Mention the checkpointer, the thread_id and what happens on resume.",
+  "answer": "A checkpointer saves the graph's state, including the messages, after every node, under the thread_id in the config. On the next turn I send only the new message, and LangGraph loads the saved history for that thread. When the model asks for the payment tool, the approve node calls interrupt(), the run stops and the state is saved, so with SQLite or Postgres it even survives a restart. On resume I send Command(resume=...) on the same thread, and the approve node runs again from the top, so it changes nothing before interrupt() and the payment runs later in the tools node."
+ },
+ "recap": [
+  "A graph is state, nodes that return changes, and edges that pick the next node.",
+  "The checkpointer saves state after every node, per thread_id: memory first, then SQLite or Postgres.",
+  "interrupt() pauses for approval, and Command(resume=...) carries on. The node re-runs from the top.",
+  "Stream updates and tokens with version v2, but show drafts as drafts.",
+  "Set recursion_limit yourself: the default is 10,007 steps.",
+  "You gain threads, pauses and streaming, and lose sight of the exact request unless you trace."
+ ],
+ "check": [
+  {
+   "q": "Thread t1 already holds four messages. You send {\"messages\": [(\"user\", \"Is there a fee for that?\")]} on t1. What does the agent node send to Claude?",
+   "options": [
+    "Only the new question",
+    "The system prompt, the four saved messages and the new question",
+    "The four saved messages, without the new question",
+    "Nothing, until you pass the history yourself"
+   ],
+   "answer": 1,
+   "why": "The checkpointer loads the thread's state, add_messages appends the new message, and the agent node adds the system prompt."
+  },
+  {
+   "q": "Your runner streams with stream_mode=[\"updates\", \"messages\"] and version=\"v2\". How do you tell a token event from a node update?",
+   "options": [
+    "By the length of each tuple",
+    "Tokens always arrive before updates",
+    "By the event's type key, which is \"messages\" or \"updates\"",
+    "You cannot, so you open two separate streams"
+   ],
+   "answer": 2,
+   "why": "With version v2, every event is a dict with type, ns and data, so one loop can branch on type."
+  },
+  {
+   "q": "You set recursion_limit to 14. A two-part question runs route, then three rounds of agent and tools, then a final agent call and the check. Does it fit?",
+   "options": [
+    "No, because the limit counts model calls only",
+    "No, because the default limit overrides your value",
+    "Yes, because tool nodes do not count",
+    "Yes: it takes 9 node runs, which is under 14"
+   ],
+   "answer": 3,
+   "why": "Every node run counts as one step: 1 route, 6 for three rounds, 1 agent and 1 check make 9."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Four things matter when this graph leaves your laptop.\n\nPostgres. Install `psycopg[binary,pool]` and `langgraph-checkpoint-postgres` (3.2.0 in October 2026). Open the saver with `PostgresSaver.from_conn_string(DB_URI)` inside a `with` block, and call `setup()` once to create the tables. The [memory docs](https://docs.langchain.com/oss/python/langgraph/add-memory) also show how to read old checkpoints. Add a `checkpoint_id` to the `configurable` dict, and you can inspect or replay the thread from that point. That is handy for debugging a bad answer.\n\nDurability. `stream()` and `invoke()` take a `durability` argument. In 1.2.17 its docstring lists three modes:\n- `\"sync\"`: each step is saved before the next one starts.\n- `\"async\"`, the default: saving happens while the next step runs.\n- `\"exit\"`: state is saved only when the graph exits.\n\nFor a run that can lead to a payment, `\"sync\"` is the safe choice. A crash then never loses a step that already happened.\n\nThe prebuilt path. You wrote your own nodes so the router, the approval and the check stay visible. LangChain also ships `create_agent`, which builds the model and tools loop for you and replaced `create_react_agent` (w06d7). `langgraph.prebuilt` still has `ToolNode` and `tools_condition`, the prebuilt tool step and its edge. They save lines, and they hide the very places where your rules live.\n\nA newer streaming API. 1.2.17 also has `stream_events(version=\"v3\")`, and the interrupt docs already use it in examples. Its docstring calls it \"experimental and may change\", so this course stays on `stream(..., version=\"v2\")`.\n\nInterview angle: \"A payment approval may wait two days. LangGraph checkpoint or Temporal?\" A strong answer covers:\n1. Both persist the wait, if LangGraph uses a database checkpointer.\n2. LangGraph saves between nodes and re-runs the interrupted node on resume, so side effects before `interrupt()` must be idempotent.\n3. Temporal records each activity result and adds timers, retries and Signals, which suit a two-day wait with reminders and timeouts.\n4. In a team that already runs Temporal, put the loop in a workflow. LangGraph fits Python agent services that mainly need threads, streaming and quick graphs.\n\n[Anthropic's guidance](https://www.anthropic.com/engineering/building-effective-agents) gives a good closing line for that answer. Start with direct API calls, and add a framework only when you know what it does underneath."
+ },
+ "sources": [
+  {
+   "title": "Interrupts (LangGraph docs)",
+   "url": "https://docs.langchain.com/oss/python/langgraph/interrupts"
+  },
+  {
+   "title": "Persistence (LangGraph docs)",
+   "url": "https://docs.langchain.com/oss/python/langgraph/persistence"
+  },
+  {
+   "title": "Streaming (LangGraph docs)",
+   "url": "https://docs.langchain.com/oss/python/langgraph/streaming"
+  },
+  {
+   "title": "langgraph (PyPI)",
+   "url": "https://pypi.org/project/langgraph/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w08d3",
+   "idea": "An agent loop calls the model, runs the tools that it asks for and repeats. A step cap stops a run that goes on too long."
+  },
+  {
+   "id": "w08d6",
+   "idea": "A thread is one conversation with its own id, saved in order in a database, so a chat survives a restart."
+  },
+  {
+   "id": "w08d7",
+   "idea": "The bill-pay agent stops in code for the yes of a person before the payment tool runs. An idempotency key makes a repeated payment request return the first payment."
+  },
+  {
+   "id": "w08d8",
+   "idea": "The RAG agent routes each message (direct, docs or account) and loops over search and bill-pay tools. Then finish() runs the sufficiency check and the citation gate before a reply leaves."
+  }
+ ],
+ "iso": {
+  "intro": "Your Week 8 agent keeps every conversation in memory. Step through the same agent as a LangGraph graph: state, nodes and edges, a saved thread, an approval pause, streaming and a step limit.",
+  "learn": [
+   "Why state in a Python list is lost on a restart",
+   "How state, nodes and edges make a graph",
+   "How a checkpointer saves each thread after every node",
+   "How interrupt() pauses for a person, and what runs again on resume",
+   "How to stream steps safely and set your own step limit",
+   "What the framework does for you, and what it hides"
+  ],
+  "steps": [
+   {
+    "t": "State in a list dies with the process",
+    "sec": 0,
+    "b": "The w08d8 agent keeps the chat in a Python list. A restart while a payment waits for a yes loses the request.",
+    "c": [
+     "warn",
+     "Problem",
+     "State in a list dies with the process."
+    ]
+   },
+   {
+    "t": "A graph is state, nodes and edges",
+    "sec": 1,
+    "b": "The state flows through the graph. Each node returns only the keys that it changes, and edges pick the next node.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Nodes return changes. Edges pick the next node."
+    ]
+   },
+   {
+    "t": "A checkpointer saves each thread",
+    "sec": 2,
+    "b": "After every node, the checkpointer saves the state under a <code>thread_id</code>. On the next turn you send only the new message.",
+    "c": [
+     "tip",
+     "Rule",
+     "Memory first, then SQLite or Postgres."
+    ]
+   },
+   {
+    "t": "interrupt() pauses for a person",
+    "sec": 3,
+    "b": "The approve node calls <code>interrupt()</code>, and the graph stops. On resume, that node runs again from its first line.",
+    "c": [
+     "warn",
+     "Rule",
+     "Change nothing before the pause."
+    ]
+   },
+   {
+    "t": "Stream the steps, and set your own limit",
+    "sec": 4,
+    "b": "Stream node updates and tokens, and label drafts as drafts. Set <code>recursion_limit</code>, because the default is 10,007 steps.",
+    "c": [
+     "warn",
+     "Rule",
+     "Set your own step limit on every run."
+    ]
+   },
+   {
+    "t": "The framework helps, and it hides",
+    "sec": 5,
+    "b": "You gain threads, pauses and streams with no code of your own. You lose sight of the exact request, unless you trace.",
+    "c": [
+     "next",
+     "Key idea",
+     "Trace it to see what the framework hides."
+    ]
+   }
+  ]
+ }
+}

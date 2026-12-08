@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "A payment that waits over lunch",
+   "text": "Picture a customer who asks your Week eight agent to pay the power bill. The agent stops in code, as you built it, and asks for a yes. The customer goes to lunch.\n\nWhile the request waits, a deploy restarts the server. Your agent kept the whole chat in a Python list. So the list is gone, and the payment request is gone with it. When the customer comes back and types yes, the agent has no idea what the yes is for.\n\nNobody did anything wrong here. A list in memory is the natural first step, and it served us well. But three things are hard to add by hand. Saved state for each conversation, so a chat survives a restart. A pause that can wait minutes, or days, for an approval. And a stream of each step and each token to the screen. Lang Graph, a Python library from the Lang Chain team, gives you all three.\n\nHere is a question to keep in mind. When a paused agent resumes, where does it carry on from? ... We come back to it in the middle of the lesson.\n\nHere is the plan. A picture first. Then the three parts of a graph, a saved thread, and a pause for a person. Then a stream and a step limit. And last, what the framework does for you, and what it hides."
+  },
+  {
+   "title": "The case file",
+   "text": "Think of a case file that moves between desks in an office. The file is the state. Each desk reads the file, adds a page, and passes it on. Those desks are the nodes. Routing slips say which desk is next. Those are the edges.\n\nAfter every desk, a clerk photocopies the file and stores the copy under the case number. That clerk is the checkpointer, and the case number is the thread I D. When a page needs a signature, the file waits in the tray of a supervisor. That tray is an interrupt.\n\nWhere does the picture break? A real clerk carries on from the point where the work stopped. Lang Graph does not. It starts the paused desk again, from its first line. Keep that in mind. It matters for payments."
+  },
+  {
+   "title": "State, nodes and edges",
+   "text": "A Lang Graph program has three parts. The state is a typed dict, a dict with fixed, named keys, that flows through the graph. Nodes are plain functions. Each node reads the state and returns only the keys that it changes. Edges are rules that say which node runs next.\n\nYour graph has five nodes, and each one maps to code from Week eight, Day eight. Route labels the message, and a greeting ends the turn at once. Agent calls the chat model, with the tools for that route. Tools runs each tool call. Approve waits for a person when the model asks to pay. And check runs the sufficiency check and gate two.\n\nAfter the agent node, one edge looks at the last message and picks the next node. Tool calls go to tools. A payment call goes to approve. A reply with no tool calls goes to check. The prompts and the gates come from your own code, unchanged. Only the loop moves into Lang Graph."
+  },
+  {
+   "title": "A thread that survives a restart",
+   "text": "A checkpointer saves the state after every node, under a thread I D that you choose. On the next turn, you send only the new message. Lang Graph loads the saved messages of that thread and appends the new one. So you no longer pass a history list around.\n\nStart with the in-memory saver. It is fast, and it forgets everything when the process stops. One step up is SQLite. Run a chat, quit, and start it again with the same thread. The chat is still there. For production, the docs tell you to use a database such as Postgres.\n\nThe docs also give one warning. Checkpoints pile up in long chats. So delete old threads, with a cleanup job or with one call for each thread."
+  },
+  {
+   "title": "A pause for a person",
+   "text": "Now the payment. The model asks for the payment tool, and the edge sends the call to approve, not to tools. The approve node calls interrupt, with the tool name and its arguments. The graph stops, and the checkpointer saves the state.\n\nThe runner shows the request and asks y or n. The customer types y. The runner resumes the same thread with a command that carries the answer.\n\nSo, back to our question. Where does the paused node carry on from? Make a guess. ...\n\nFrom its first line. Lang Graph saves state only between nodes. It cannot restart halfway through a Python function. So it runs the approve node again, and this time interrupt returns the answer instead of a pause.\n\nThat has a consequence. Anything before the interrupt runs twice. So the approve node does nothing before the pause, except read the state. The payment itself runs later, in the tools node. And the idempotency key from Week eight, Day seven still guards against a repeat.\n\nWith a database checkpointer, the pause even survives a restart. Our customer can come back from lunch, or from a long weekend."
+  },
+  {
+   "title": "Streams and a step limit",
+   "text": "Lang Graph can stream events while the graph runs. Node updates arrive after each node, and model tokens arrive as the model writes them. One loop handles both kinds.\n\nBut there is a catch. The check node can replace a draft with the refusal sentence. Stream the draft tokens to a customer, and they read an answer that never passed the gates. So label them as drafts. Or stream only the progress, and send the final text after the check.\n\nNow the step limit. One node run is one step. The default limit is ten thousand and seven steps. That is far too many for a paid model. So set your own recursion limit on every run. Fourteen steps allow about six model calls with their tool steps. And when only a few steps are left, the agent says sorry and stops politely."
+  },
+  {
+   "title": "What you gain, and what hides",
+   "text": "Put the two versions side by side. You gain threads that survive a restart, with no history code of your own. You gain a pause that can wait for days. And you gain a stream of every step, and a graph that you can draw.\n\nSome things are now hidden. Wrapper classes build the request, so you no longer see what you send. The limit counts node runs, not model calls, so your search budget is gone unless you add it back. And the whole thread goes to the model on every turn, so the history only grows.\n\nTo see what the framework hides, turn on tracing. Or read your own trace file, which the runner writes from the same stream."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task is to rebuild the agent, save its threads, and compare it with the loop from Week eight, Day eight. Pay a bill on a SQLite thread, and stop the process at the prompt. Start it again, and answer yes. Then check the data: one scheduled payment, not two. Set the step limit low, and read the polite stop.\n\nSo, back to our question. When a paused agent resumes, where does it carry on from? From the first line of the paused node. That is why the node changes nothing before the pause.\n\nHere are the pictures to keep. The case file that moves between desks. The photocopy after every desk, under the case number. And the tray of the supervisor, with a desk that starts again from the top.\n\nThat is all for this lesson. Thank you. In Week nine, we put several agents in one graph, and we meet Temporal for waits that last for days."
+  }
+ ]
+}
