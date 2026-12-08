@@ -19,6 +19,11 @@ from faster_whisper import WhisperModel
 NUMW = set("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
            "seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand "
            "million billion point percent dollars dollar cents".split())
+# ordinals ("the twentieth" heard as "the 20th"); not first, second or third, which are common words too
+NUMW |= {w[:-1] + "ieth" if w.endswith("y") else w + "th" for w in
+         "four six seven ten eleven thirteen fourteen fifteen sixteen seventeen eighteen nineteen "
+         "twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million".split()}
+NUMW |= {"fifth", "eighth", "ninth", "twelfth"}
 
 
 UNITS = {"gigabytes": "gb", "gigabyte": "gb", "megabytes": "mb", "terabytes": "tb", "kilobytes": "kb"}
