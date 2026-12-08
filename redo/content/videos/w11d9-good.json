@@ -1,0 +1,93 @@
+{
+ "slug": "w11d9-good",
+ "title": "What good training data looks like",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A support lead sends you a year of chat logs, and one question. How many rows do we need to train a label model?",
+    "Ten thousand? A million? Everyone wants a number.",
+    "The better question: what makes training data good, and when is it enough?",
+    "In about three minutes, you get one test that answers both."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with the set from the lesson When fine-tuning is worth it.",
+    "A script filled fixed sentence patterns, and wrote one hundred ninety two rows.",
+    "Six labels, thirty two rows each. Every label is right, and the classes are balanced.",
+    "So far so good. The set looks clean."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "The obvious fix for a weak model: more rows. Run the script ten times, and get almost two thousand.",
+    "Now look closer. The script knows only about twenty four wordings.",
+    "Ten times the rows means each wording appears eighty times, instead of eight.",
+    "Then a real customer types: the app ate my payment again. No pattern looks like that, and the model picks the wrong label.",
+    "Well, two thousand copies of twenty four sentences teach the same twenty four sentences."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Picture a student who prepares for an exam with a stack of about one thousand practice questions.",
+    "The stack hides a secret. It holds only twenty four questions, each one copied forty times.",
+    "The student learns every answer by heart. On exam day, the questions use new words, and the student freezes.",
+    "Worse, the answer key has three wrong answers. The student learns those wrong, with full confidence.",
+    "Map it. Each practice sheet is a training row. The answer key holds the labels.",
+    "The twenty four questions are your coverage. The height of the stack is your quantity. The exam is real traffic.",
+    "Where it breaks: a student can ask the teacher why. A model cannot. It copies every wrong answer, every time."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "So how do you know when more rows help? Shrink it to one test.",
+    "Train on a quarter of the set, then on half, then on all of it. Score each run on the same test set.",
+    "Pause and guess. Does the score climb, or does it go flat?",
+    "Made-up numbers: forty eight rows score seventy one percent, ninety six score eighty, and one hundred ninety two score eighty six.",
+    "The curve still climbs, so more rows of this kind can help. A flat curve says that more of the same is waste."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "The name for this test: a learning curve. The three things it checks have names too.",
+    "Quality: each row is correct, consistent, and in the format of real calls.",
+    "Coverage: the rows span what real users send, the rare and awkward messages too.",
+    "Quantity: enough rows for the goal, and no more than you can keep clean.",
+    "Quality comes first. The LIMA study tuned a big model on only one thousand chosen examples, and got a strong chat assistant."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So, is more data always the answer? No. Three points.",
+    "First, fix the labels before you add rows. If your best labelers cannot agree on a label, the model cannot learn it either.",
+    "Second, a flat curve asks for new kinds of messages. Add the rare and awkward ones, and skip more copies.",
+    "Third, when fifty good rows change nothing at all, look at the task or the prompt first."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "Back to the support lead and the year of logs.",
+    "The honest answer to how many rows: draw the curve, and let it decide.",
+    "The moral: quality first, then coverage, then quantity.",
+    "Count the wordings and the right labels before you count the rows."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "lesson": "w11d10",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w11d10.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "The weights of Llama 3.1 70B take 42.5 GB of an 80 GB GPU. Yet the load test fits only 12 users.",
+     "say": "The weights of Llama three point one, seventy B, take forty two and a half gigabytes of an eighty gigabyte GPU. Yet the load test fits only twelve users."
+    },
+    {
+     "text": "Each token keeps a key and a value in every layer, for every KV head. For this model, that comes to 320 KiB per token.",
+     "say": "Each token keeps a key and a value in every layer, for every K V head. For this model, that comes to three hundred twenty kilobytes per token."
+    },
+    {
+     "text": "After 5 GB for the runtime, 32.5 GB remain for the cache. About 99,000 tokens fit, for all users together.",
+     "say": "After five gigabytes for the runtime, thirty two and a half gigabytes remain for the cache. About ninety nine thousand tokens fit, for all users together."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Plan GPU memory as the weights plus the KV cache."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Version one reserves 8,192 token slots for every request, before the reply exists.",
+     "say": "Version one reserves eight thousand one hundred ninety two token slots for every request, before the reply exists."
+    },
+    {
+     "text": "99,000 tokens divided by 8,192 gives 12 requests. Every other user waits.",
+     "say": "Ninety nine thousand tokens, divided by eight thousand one hundred ninety two, gives twelve requests. Every other user waits."
+    },
+    {
+     "text": "A typical request uses 1,500 tokens, less than a fifth of its slots. The rest holds nothing.",
+     "say": "A typical request uses fifteen hundred tokens, less than a fifth of its slots. The rest holds nothing."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Reserved slots block other requests, even when they hold nothing."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Version two hands out blocks of 16 tokens, one at a time, as the reply grows.",
+     "say": "Version two hands out blocks of sixteen tokens, one at a time, as the reply grows."
+    },
+    {
+     "text": "A block table maps logical blocks 0, 1 and 2 to physical blocks anywhere in memory.",
+     "say": "A block table maps logical blocks zero, one and two to physical blocks anywhere in memory."
+    },
+    {
+     "text": "A request of 1,500 tokens holds 94 blocks. Now 65 requests fit instead of 12.",
+     "say": "A request of fifteen hundred tokens holds ninety four blocks. Now sixty five requests fit instead of twelve."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Reserve memory for the tokens you have, and add more when they arrive."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Three samples of one prompt point at the same three blocks. Each block has a count of 3.",
+     "say": "Three samples of one prompt point at the same three blocks. Each block has a count of three."
+    },
+    {
+     "text": "A sample wants to write into the last block, which is half full. The server copies that one block for it."
+    },
+    {
+     "text": "Two samples copy the last block, and the third keeps it. The server holds 5 blocks instead of 9.",
+     "say": "Two samples copy the last block, and the third keeps it. The server holds five blocks instead of nine."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Copy a shared block only when a request must change it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "At 32,768 tokens, one head needs a score matrix of 2 GiB. Standard attention writes it to HBM, and reads it back twice.",
+     "say": "At thirty two thousand seven hundred sixty eight tokens, one head needs a score matrix of two gigabytes. Standard attention writes it to main memory, and reads it back twice."
+    },
+    {
+     "text": "FlashAttention loads one tile of keys and values into fast SRAM, and scores only that tile.",
+     "say": "FlashAttention loads one tile of keys and values into fast memory on the chip, and scores only that tile."
+    },
+    {
+     "text": "A running maximum and a running sum fix the softmax as tiles arrive. The result is exact."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Same math, fewer trips to memory."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "One request at 32,768 tokens still holds 10 GiB of KV cache, about a third of the 32.5 GB.",
+     "say": "One request at thirty two thousand seven hundred sixty eight tokens still holds about a third of the cache."
+    },
+    {
+     "text": "Blocks cut waste, and tiles cut memory trips. A long request still costs its full size."
+    },
+    {
+     "text": "So set a maximum context, and size the GPU for the weights plus the longest cache that you allow."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "w11d11 cuts the cost of long context itself."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "slug": "w11d10-blocks",
+ "title": "KV blocks: where the memory went",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your team serves a seventy billion parameter model on one GPU with eighty gigabytes.",
+    "A four bit file of the weights takes forty two and a half gigabytes. That leaves plenty of room.",
+    "Then the load test runs, and only twelve users fit at a time.",
+    "So where did the other thirty seven gigabytes go? In about three minutes, we find them."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with the K V cache from the lesson Running models locally.",
+    "Every token keeps a key and a value in every layer. For this model, one token costs three hundred twenty kilobytes.",
+    "After the runtime, thirty two and a half gigabytes hold about ninety nine thousand tokens, for all users together.",
+    "Ninety nine thousand over twelve users gives more than eight thousand tokens each. Odd, because a typical request uses about fifteen hundred."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "The server cannot know how long a reply gets. So the obvious design: reserve the maximum for every request.",
+    "Eight thousand one hundred ninety two token slots per request, before the reply exists.",
+    "A request of fifteen hundred tokens uses less than a fifth of its slots. The rest sits empty, and blocks other users.",
+    "The V L L M paper measured servers built this way. Only twenty to thirty eight percent of the cache held real tokens.",
+    "Well, the GPU was full. Full of promises for tokens that never came."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Picture a coat check at a busy party. The attendant gives each guest a whole row of cubbies, in case more coats arrive.",
+    "Most rows hold one coat. The rack looks full, and new guests wait at the door.",
+    "A smarter attendant hands out one cubby at a time, anywhere on the rack, and writes each number on the guest's ticket.",
+    "Map it. A coat is a token, and a cubby is a block of sixteen tokens. The rack is GPU memory.",
+    "The guest is a request, and the ticket is the block table.",
+    "Where it breaks: two guests never share a coat. Two requests can share a block, when both start with the same prompt."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "Shrink it to our numbers. A request of fifteen hundred tokens needs ninety four blocks of sixteen.",
+    "Pause and guess. With blocks, how many requests fit in the same memory?",
+    "Ninety nine thousand tokens over fifteen hundred four slots gives sixty five requests.",
+    "Sixty five instead of twelve, more than five times as many, on the same GPU."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "The name for this: PagedAttention. Your operating system pages memory the same way.",
+    "The block table maps logical block zero, one and two to physical blocks anywhere in memory.",
+    "Only the last block of each request has empty slots, so the waste stays under one block."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So, do blocks solve memory for good? No. Three limits.",
+    "First, a long request still holds all of its blocks. One request of thirty two thousand tokens takes about a third of the cache.",
+    "Second, blocks fix storage only. The attention math still reads every key, and FlashAttention cuts those trips to memory.",
+    "Third, a rule of thumb: size the GPU for the weights plus the cache of the longest context you allow."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "Back to the GPU with room to spare and twelve users.",
+    "The memory held promises for tokens that never came.",
+    "The moral: give memory to the tokens you have, one block at a time.",
+    "Before you blame the weights, count the empty slots."
+   ]
+  }
+ ]
+}

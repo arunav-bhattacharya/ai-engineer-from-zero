@@ -1,0 +1,124 @@
+{
+ "lesson": "w11d9",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w11d9.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Good training data needs three things: quality, coverage and quantity. Quality comes first."
+    },
+    {
+     "text": "The set from w11d3 has 192 clean rows, 32 per label. Quality and balance look fine.",
+     "say": "The set from the lesson When fine-tuning is worth it has one hundred ninety two clean rows, thirty two per label. Quality and balance look fine."
+    },
+    {
+     "text": "But it has only about 24 wordings, each one used 8 times. Its coverage is thin.",
+     "say": "But it has only about twenty four wordings, each one used eight times. Its coverage is thin."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Quality first, then coverage, then quantity."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Train on 25, 50 and 100 percent of the set. Score each run on the same test set.",
+     "say": "Train on a quarter of the set, then on half, then on all of it. Score each run on the same test set."
+    },
+    {
+     "text": "With made-up numbers: 48 rows score 71%, 96 score 80%, and 192 score 86%. The curve still climbs.",
+     "say": "With made-up numbers: forty eight rows score seventy one percent, ninety six score eighty, and one hundred ninety two score eighty six. The curve still climbs."
+    },
+    {
+     "text": "A curve that still climbs says more rows of this kind can help. A flat curve says fix coverage or the labels instead."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Flat curve: more of the same does not help. Fix coverage or labels."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Real logs hold real card numbers. Scrub them with the placeholders of the live app, such as [CARD].",
+     "say": "Real logs hold real card numbers. Scrub them with the placeholders of the live app, such as a card placeholder."
+    },
+    {
+     "text": "Two people label the same tickets, without a talk between them. Kappa removes the agreement that chance gives."
+    },
+    {
+     "text": "They agree on 85% of tickets, but kappa is only 0.19. The rare labels need a clearer guideline.",
+     "say": "They agree on eighty five percent of tickets, but kappa is only zero point one nine. The rare labels need a clearer guideline."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "If your best labelers cannot agree on a label, the model cannot learn it either."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "When the logs are thin, an LLM writes new rows: short, angry, or full of typos."
+    },
+    {
+     "text": "A rule, a judge or a person checks each label. A filter drops near copies, and copies of eval rows."
+    },
+    {
+     "text": "Round after round of model-written data makes rare cases vanish. Keep real data as the core."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Keep real data as the core, and tag the synthetic rows."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "MinHash cuts each ticket into runs of three words, and finds near copies fast. 305 near copies leave the set.",
+     "say": "MinHash cuts each ticket into runs of three words, and finds near copies fast. Three hundred five near copies leave the set."
+    },
+    {
+     "text": "A hash of the customer id picks train, validation or test. A customer always lands on the same side."
+    },
+    {
+     "text": "Remove near copies before the split. Otherwise they sit on both sides, and the test score measures memory."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Dedupe before you split, and split by customer or by time."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Every row close to a frozen eval set leaves training. Here the check removes 6 rows.",
+     "say": "Every row close to a frozen eval set leaves training. Here the check removes six rows."
+    },
+    {
+     "text": "76 unclear tickets go to a review queue, for a person to label.",
+     "say": "Seventy six unclear tickets go to a review queue, for a person to label."
+    },
+    {
+     "text": "1,200 raw tickets end as 419 clean training rows, in chat format, with the same system line as inference.",
+     "say": "One thousand two hundred raw tickets end as four hundred nineteen clean training rows, in chat format, with the same system line as inference."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "w11d5 trains an adapter, then a second one on this clean set."
+   ]
+  }
+ ]
+}

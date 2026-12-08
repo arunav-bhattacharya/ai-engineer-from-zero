@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Room to spare, and twelve users",
+   "text": "Picture a bill pay helper that runs Llama three point one, seventy B, on one GPU with eighty gigabytes. A four bit file of the weights takes forty two and a half gigabytes. That looks like plenty of room. Then the load test runs, and the server takes only twelve requests at a time. The weights were the only number on the plan, so the model gets the blame. The memory went somewhere else, to the K V cache. In the lesson Running models locally, you used one formula for it. In this lesson, we read its inputs from real configs. Then we find the waste, and fix it in three versions of one server."
+  },
+  {
+   "title": "Bytes per token",
+   "text": "Each token stores one key and one value in every layer, for every K V head. So the bytes per token are two, times the layers, times the K V heads, times the head size, times the bytes per number. A config file gives the first three. In B F sixteen, a number takes two bytes. Llama three, eight B, has thirty two layers, eight K V heads, and a head size of one hundred twenty eight. That gives one hundred twenty eight kilobytes per token. The seventy B model has eighty layers with the same heads, so it needs three hundred twenty kilobytes per token. Notice the K V heads. The seventy B model has sixty four query heads, and only eight K V heads. The name for this design is grouped query attention. Each group of eight query heads shares one key head and one value head, so the cache is eight times smaller. After five gigabytes for the runtime, thirty two and a half gigabytes remain. About ninety nine thousand tokens fit, for all requests together."
+  },
+  {
+   "title": "Version one: reserve the maximum",
+   "text": "A server does not know how long a reply gets. So version one reserves the maximum length, eight thousand one hundred ninety two tokens, for every request. Ninety nine thousand tokens divided by that gives twelve requests. Now the load test result makes sense. A typical request uses about fifteen hundred tokens, less than a fifth of what it holds. The rest sits empty, and it blocks other users until the request ends. The V L L M paper measured servers built this way. Only twenty to thirty eight percent of their cache memory held real tokens. The GPU was full of promises for tokens that never came. So reserve memory for the tokens you have, and add more when they arrive."
+  },
+  {
+   "title": "Version two: blocks",
+   "text": "Your laptop solved this problem long ago. It gives each program fixed pages of memory, and a page table maps them. PagedAttention does the same for the cache. It stores keys and values in blocks of sixteen tokens. A request sees its blocks in order, as logical block zero, one and two. A block table maps each one to a physical block, anywhere in GPU memory. The server takes a new block only when the last one is full. So each request wastes, at most, part of one block. A request of fifteen hundred tokens now holds ninety four blocks. Sixty five requests fit instead of twelve, more than five times as many, on the same GPU. To find a token, divide its position by sixteen. Token thirty seven sits in logical block two, at slot five."
+  },
+  {
+   "title": "Version three: share a prefix",
+   "text": "Every request to the helper starts with the same system prompt. With blocks, two requests can point at the same physical block. The server keeps a count for each block. Full blocks never change, so they are safe to share. The last block is different, because the next token goes into it. So the server uses copy on write. When a sample wants to write into a shared block, the server copies that one block first. You know this idea from the copy on write list on the JVM. In the lab, three samples of one prompt hold five blocks instead of nine. The prefix caching from the lesson Inference optimization uses the same shared blocks."
+  },
+  {
+   "title": "Same math, fewer trips",
+   "text": "Blocks fix how the server stores the cache. A long prompt has a second problem, in the attention math. Standard attention builds a full score matrix, with one score for every pair of tokens. At thirty two thousand seven hundred sixty eight tokens, one head in one layer needs two gigabytes for it. The GPU writes that matrix to its main memory, and reads it back twice. On an A one hundred, main memory moves about two terabytes per second. The small memory on the chip moves about nineteen. FlashAttention never writes the matrix. It loads one tile of keys and values into fast memory, and scores only that tile. For each query, it keeps the largest score so far, the running sum, and the running output. When a bigger score arrives, a rescale fixes the old sums. The result is exact attention, and only the order of the work changes."
+  },
+  {
+   "title": "Where the tools stop",
+   "text": "Blocks cut waste, and tiles cut memory trips. A long request still holds its whole cache. One request at thirty two thousand seven hundred sixty eight tokens holds about a third of our cache. So set a maximum context, and size the GPU for the weights plus the longest cache that you allow. A K V cache at eight bits stores about half the bytes per token, so about twice as many tokens fit. Test the quality before you turn it on. The lesson Long context without quadratic cost goes after the cost of long context itself."
+  },
+  {
+   "title": "Your turn",
+   "text": "Now your turn. Run the calculator on three models, and compare the cost with and without grouped query attention. Run the block table with blocks of eight, sixteen and thirty two, and watch the share of used slots. Fork one prompt into three samples, and find the block that each sample copies. Then compute attention in tiles, and check that it matches the naive version. Last, plan a seventy B service with a typical request of three thousand tokens, and write down how many requests fit."
+  }
+ ]
+}
