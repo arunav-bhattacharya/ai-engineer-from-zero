@@ -33,11 +33,9 @@ html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:var(--pa
 </body></html>`;
 }
 
-async function renderScene(browser, sc, idx, file) {
+async function renderScene(browser, html, sc, idx, file) {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 2 });
-  const html = path.join(os.tmpdir(), `iso-frame-${process.pid}.html`);
-  fs.writeFileSync(html, framePage());
   await page.goto('file://' + html, { waitUntil: 'networkidle0' });
   await page.evaluate(async () => { for (const w of [400, 500, 600, 700]) await document.fonts.load(w + ' 16px Comfortaa'); await document.fonts.ready; window.setupMeasure(); });
   // round the scene's start and end frame, not its length: per-scene rounding lost up to half a frame per scene, so an
@@ -72,11 +70,14 @@ async function renderScene(browser, sc, idx, file) {
   const want = opt.scenes ? opt.scenes.split(',') : TL.scenes.map(s => s.id);
   const work = TL.scenes.map((s, i) => [s, i]).filter(([s]) => want.includes(s.id));
   const dir = path.resolve(outMp4.replace(/\.mp4$/, '.parts')); fs.mkdirSync(dir, { recursive: true });
+  // write the frame page once, before the jobs start: each job used to rewrite one shared file while another job's
+  // page was loading it, so Chrome could read it half-written ("window.setupMeasure is not a function"; Weeks 6 and 9)
+  const html = path.join(os.tmpdir(), `iso-frame-${process.pid}.html`); fs.writeFileSync(html, framePage());
   const jobs = +(opt.jobs || 4); let k = 0;
   await Promise.all(Array.from({ length: jobs }, async () => {
-    while (k < work.length) { const [sc, i] = work[k++]; await renderScene(browser, sc, i, path.join(dir, `${String(i).padStart(2, '0')}.mp4`)); }
+    while (k < work.length) { const [sc, i] = work[k++]; await renderScene(browser, html, sc, i, path.join(dir, `${String(i).padStart(2, '0')}.mp4`)); }
   }));
-  await browser.close();
+  await browser.close(); fs.unlinkSync(html);
   const list = path.join(dir, 'list.txt');
   fs.writeFileSync(list, TL.scenes.map((s, i) => `file '${path.join(dir, String(i).padStart(2, '0') + '.mp4')}'`).join('\n'));
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', outMp4]);

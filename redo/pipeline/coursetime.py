@@ -8,8 +8,9 @@ Manim sources (on screen; a fix there needs a new render only).
 usage: python3 redo/pipeline/coursetime.py [LID...]      (no LID: every live lesson in web/redo)"""
 import collections, glob, os, re, sys
 
-PAT = re.compile(r"\b(yesterday|tomorrow|next week|last week|earlier this week|later this week|the last lesson|"
-                 r"the next lesson|last time|lesson (?:one|two|three|four|five|six|seven|eight|nine|\d))\b", re.I)
+PAT = re.compile(r"\b(yesterday|tomorrow|next week|last week|earlier this week|later this week|(?:the )?last lesson|"
+                 r"(?:the )?next lesson|last time|lesson (?:one|two|three|four|five|six|seven|eight|nine|\d)|"
+                 r"(?:the )?(?:last|past|next) (?:two|three|four|few|\d+) (?:days|weeks|lessons))\b", re.I)
 # scan the checkout it is run in (a week worktree too); fall back to the one that holds this file
 if not os.path.isdir("redo/content"):
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
