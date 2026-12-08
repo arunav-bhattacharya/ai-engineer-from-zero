@@ -80,6 +80,15 @@ An on-screen fix needs a new render only. A spoken fix needs a new take and a ne
 - Lesson pages show other lessons as ids (w07d3), with the name on hover. Show the name instead? One change in the builder does it, but some sentences then read badly ("the Agentic RAG: your RAG bot becomes an agent agent"), so every page needs a read.
 - w00 and w00s describe the course map by week. May their audio keep the week numbers?
 
+## 5a. Video pacing and score (owner's decision, after the Week 4 videos went live)
+
+The owner found the Week 1 videos choppy, could not hear the score, and found that the videos of one lesson did not hang together. The owner approved a pilot now, ahead of this list.
+
+- Done in the pipeline: 5d531a82 (video-only pauses in voice.py and assemble.py; the score at 22 dB under the voice with a 300 ms release) and 8adf6212 (`golive.sh --rebuild`). Every live score was re-mixed at the new level with `--rebuild`, and that needs no new render.
+- Pilot: Week 6 rewrites the four w01d1 videos as one story, voices them again and renders House 3D. Its four Manim files go away until the Manim phase. The owner reviews it, then the rest of Week 1 follows the same way.
+- Every other live video still has the old pauses (median 1.0 to 1.2 s). Each one needs its timeline assembled again from its segments, and a new render (House 3D, and Manim where one exists). No new take is needed, so fold this into the other fixes per lesson. Videos made after 5d531a82 already have the new pauses.
+- Cohesion: check each lesson's videos in play order. Each close must name what the next video covers, and no video may open on a reference that nothing before it set up.
+
 ## 6. Later phases (after this list)
 
 - The other videos of each lesson (this phase made the first one only), in House 3D.
