@@ -1,0 +1,97 @@
+{
+ "slug": "w05d1-choose",
+ "title": "Picking an approach with a size rule",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The support bot needs the AutoPay facts, and three ways can hand them over. Picture the team at a Friday planning meeting, where one person says that long context won, and RAG is old news.",
+    "Another person says that RAG is still the answer. A size rule helps the team pick between them."
+   ]
+  },
+  {
+   "id": "data",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "The data says it depends, and it names the factors. A benchmark called LaRA tested eleven models, on long context and on RAG.",
+    "Its title calls the result No Silver Bullet. No single option wins.",
+    "The best choice depended on what the model can do, how long the context is, the type of task, and how the retrieval works.",
+    "A bare it depends helps nobody. A useful it depends names the questions, and the order to ask them."
+   ]
+  },
+  {
+   "id": "desk",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think back to the open-book exam. The student has one desk, and the desk holds only so many pages.",
+    "So you ask four questions, in order. Does the book fit on the desk? Does it get a new edition every week?",
+    "Does the teacher want a page number with each answer? And is the real problem the facts, or the handwriting?",
+    "Now map it, part by part. The desk is the line of two hundred thousand tokens. A new edition is a doc change.",
+    "Page numbers are citations. And the handwriting is style and format.",
+    "The picture breaks at one point. A desk holds a page for free. A model charges for every token on every call, and it uses a long prompt less well as it grows."
+   ]
+  },
+  {
+   "id": "size",
+   "beat": "SHOW",
+   "lines": [
+    "Start with the size. Multiply pages by about eight hundred tokens, a safe high guess for a dense page.",
+    "Try it on a sixty-page F A Q, and on ten thousand pages of dispute rules.",
+    "The F A Q comes to forty-eight thousand tokens. It fits under the line, easily.",
+    "The dispute rules come to eight million tokens, or forty times the line.",
+    "Rough numbers are fine here, because the two cases are so far apart."
+   ]
+  },
+  {
+   "id": "change",
+   "beat": "SHOW",
+   "lines": [
+    "Now ask how often the text changes. The F A Q changes once a month, and it fits.",
+    "So put all of it in a cached system prompt. You skip chunking and the vector store, so you have less to build, and less to break.",
+    "The dispute rules change every week, and they are forty times too big. They need RAG, and each change becomes a re-index of the changed files."
+   ]
+  },
+  {
+   "id": "sources",
+   "beat": "SHOW",
+   "lines": [
+    "Then ask about sources. With RAG, every answer can cite the rule that it used.",
+    "RAG also controls exactly what enters each prompt. That matters when access rules apply.",
+    "Then ask about style. A third request says that replies must use the house tone, and a fixed three-line format.",
+    "That request is about behavior, and the facts are already in the prompt. So try a clear prompt with examples first. Fine-tuning comes only if that fails."
+   ]
+  },
+  {
+   "id": "record",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Write each choice down, with its reason. One line is enough, such as RAG for eight million tokens, weekly changes, and citations.",
+    "When the numbers change, the reason tells you whether the choice still holds.",
+    "The usual mistake goes the other way. A team fine-tunes a model to teach it the docs.",
+    "The facts come out blurry. Every doc change needs a new training run. And nobody can show where an answer came from.",
+    "The three options answer two different questions. Long context and RAG decide what the model reads on this call. Fine-tuning decides how it behaves on every call."
+   ]
+  },
+  {
+   "id": "try",
+   "beat": "SHOW",
+   "lines": [
+    "You can measure your own folders. A small script counts the characters, and divides by four, a rough rule for English text and code.",
+    "Your week folder comes to a few thousand tokens, well under the line. Long context works there.",
+    "The folder of installed libraries came to about thirteen million tokens in our test. A bot over that folder needs RAG."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the Friday meeting. Both people are half right, and the data says it depends.",
+    "Size first, then change, then sources, then style. That order picks the approach.",
+    "And the options combine. Many real systems use RAG with a well-prompted, or fine-tuned, model.",
+    "Next, in the lesson on loading and chunking docs, we look at the docs before we cut them."
+   ]
+  }
+ ]
+}
