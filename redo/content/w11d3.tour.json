@@ -1,0 +1,128 @@
+{
+ "lesson": "w11d3",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w11d3.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Prompting changes what you send. Your app writes a better request, and the model stays the same."
+    },
+    {
+     "text": "RAG changes what the model can read. Your code finds the right passages and adds them to the request.",
+     "say": "Rag changes what the model can read. Your code finds the right passages and adds them to the request."
+    },
+    {
+     "text": "Fine-tuning changes the model itself. Training on your own examples moves its weights.",
+     "say": "Fine tuning changes the model itself. Training on your own examples moves its weights."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Fine-tuning is the only one of the three that changes the model itself."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Training shows the model an example and measures how far off its guess was. Then it moves every weight a tiny step."
+    },
+    {
+     "text": "A label set appears in every example, so it gets the same push again and again. The habit stays."
+    },
+    {
+     "text": "A fee appears in only a few examples, so it gets a weak push and blurs. The model also cannot cite it."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Fine-tune for habits, and use RAG for facts."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The first kind, SFT, copies examples. Each input comes with the exact output that you want, as for labels and extraction.",
+     "say": "The first kind, S F T, copies examples. Each input comes with the exact output that you want, as for labels and extraction."
+    },
+    {
+     "text": "DPO learns from pairs. A polite reminder beats a reply that shouts PAY NOW, so the polite kind becomes more likely.",
+     "say": "D P O learns from pairs. A polite reminder beats a reply that shouts pay now, so the polite kind becomes more likely."
+    },
+    {
+     "text": "RFT practices against a grader. The model tries, the grader scores each try, and high scores become more likely.",
+     "say": "R F T practices against a grader. The model tries, the grader scores each try, and high scores become more likely."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Pick the method from the data that you already have."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "First, build the eval set. Without evals, you cannot tell whether a fine-tune helped.",
+     "say": "First, build the eval set. Without evals, you cannot tell whether a fine tune helped."
+    },
+    {
+     "text": "Then push prompting as far as it goes. This step also tests your evals."
+    },
+    {
+     "text": "If the model needs facts, add RAG. Facts change, and passages are easy to update.",
+     "say": "If the model needs facts, add rag. Facts change, and passages are easy to update."
+    },
+    {
+     "text": "Fine-tune only for a clear gap that you measured, such as cost, speed or consistency.",
+     "say": "Fine tune only for a clear gap that you measured, such as cost, speed or consistency."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Without evals, you cannot tell whether a fine-tune helped."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Three narrow jobs can share one base model. Each job gets its own adapter, a small file of extra trained numbers."
+    },
+    {
+     "text": "Each request names its task, and the server picks that adapter. Each adapter ships and rolls back on its own."
+    },
+    {
+     "text": "A merge adds the changes into one model. The base holds 0.50, task A adds 0.03 and task B takes away 0.02, so the merge stores 0.51.",
+     "say": "A merge adds the changes into one model. The base holds zero point five. Task A adds zero point zero three, task B takes away zero point zero two, and the merge stores zero point five one."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Separate adapters each have a version, an eval and a rollback."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "OpenAI stops new fine-tuning jobs in January 2027. A capability that you rent can go away.",
+     "say": "Open A I stops new fine tuning jobs in January twenty twenty seven. A capability that you rent can go away."
+    },
+    {
+     "text": "Open models train on your own hardware: mlx-lm on a Mac, or TRL and PEFT on a GPU. The adapter stays yours.",
+     "say": "Open models train on your own hardware, with M L X on a Mac, or with the Hugging Face libraries on a G P U. The adapter stays yours."
+    },
+    {
+     "text": "Read vendor case studies with care. Look for test data that leaked into training, and for a judge model that did the scoring."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "w11d4 shows how LoRA trains a small adapter on a frozen model."
+   ]
+  }
+ ]
+}

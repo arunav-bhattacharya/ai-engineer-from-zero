@@ -1,0 +1,137 @@
+{
+ "lesson": "w11d2",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w11d2.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Your app sends a request through llm.py to Ollama, the default runner in this course.",
+     "say": "Your app sends a request through your model helper to Ollama, the default runner in this course."
+    },
+    {
+     "text": "MLX from Apple and LM Studio also speak the OpenAI API. To switch, you change only the base URL.",
+     "say": "M L X from Apple and L M Studio also speak the Open A I A P I. To switch, you change only the base U R L."
+    },
+    {
+     "text": "On a Mac, the CPU and the GPU share one pool of memory. On a 32 GB Mac, the GPU gets about 21 GB.",
+     "say": "On a Mac, the C P U and the G P U share one pool of memory. On a thirty two gigabyte Mac, the G P U gets about twenty one gigabytes."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Change only the base URL in llm.py to switch runners."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Weight memory is parameters times bytes per weight. An 8B model in bf16 takes 2 bytes per weight, so about 16 GB.",
+     "say": "Weight memory is parameters times bytes per weight. An eight billion parameter model in B F sixteen takes two bytes per weight, so about sixteen gigabytes."
+    },
+    {
+     "text": "At 4-bit, each weight takes about half a byte. The same model now needs about 5 GB, and 11 GB are free again.",
+     "say": "At four bits, each weight takes about half a byte. The same model now needs about five gigabytes, and eleven gigabytes are free again."
+    },
+    {
+     "text": "Smaller files also run faster. To write each new token, the model reads every weight from memory once."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Fewer bytes per weight usually also mean more tokens per second."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Take a block of four weights: 0.12, -0.31, 0.05 and 0.27. At 4 bits, you get only 16 levels.",
+     "say": "Take a block of four weights: zero point one two, minus zero point three one, zero point zero five, and zero point two seven. At four bits, you get only sixteen levels."
+    },
+    {
+     "text": "Store one scale for the block: 0.31 divided by 7, about 0.044. Each weight becomes a small whole number: 3, -7, 1 and 6.",
+     "say": "Store one scale for the block: zero point three one divided by seven, about zero point zero four four. Each weight becomes a small whole number: three, minus seven, one and six."
+    },
+    {
+     "text": "To use a weight, multiply back: 3 times 0.044 is about 0.13. The rounding error is lost for good, so test on your own cases.",
+     "say": "To use a weight, multiply back: three times zero point zero four four is about zero point one three. The rounding error is lost for good, so test on your own cases."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Quantization loses detail for good, as JPEG quality does. Test it on your own cases."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Each layer saves a key and a value for every token. For an example 8B shape, that comes to about 131 KB per token.",
+     "say": "Each layer saves a key and a value for every token. For an example eight billion shape, that comes to about one hundred thirty one kilobytes per token."
+    },
+    {
+     "text": "At about 4,000 tokens, the cache needs about half a GB. At about 33,000 tokens, it needs about 4.3 GB.",
+     "say": "At about four thousand tokens, the cache needs about half a gigabyte. At about thirty three thousand tokens, it needs about four point three gigabytes."
+    },
+    {
+     "text": "At about 131,000 tokens, the cache takes about 17 GB. With the 5 GB of weights, the total runs past the wall.",
+     "say": "At about one hundred thirty one thousand tokens, the cache takes about seventeen gigabytes. With the five gigabytes of weights, the total runs past the wall."
+    },
+    {
+     "text": "For this reason, Ollama starts with a window of about 4,000 tokens on smaller GPUs. It cuts longer text with no error, so raise the window on purpose.",
+     "say": "For this reason, Ollama starts with a window of about four thousand tokens on smaller G P Us. It cuts longer text with no error, so raise the window on purpose."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Ollama cuts text past the window without an error."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "After the last request, Ollama keeps the model loaded for 5 minutes. A cold start takes seconds, and a warm start takes milliseconds.",
+     "say": "After the last request, Ollama keeps the model loaded for five minutes. A cold start takes seconds, and a warm start takes milliseconds."
+    },
+    {
+     "text": "If the model does not fit, part of it runs on the CPU, and that part is much slower. ollama ps shows the split.",
+     "say": "If the model does not fit, part of it runs on the C P U, and that part is much slower. The status command shows the split."
+    },
+    {
+     "text": "With two parallel requests, each request gets its own cache. The cache memory doubles."
+    },
+    {
+     "text": "A q8_0 cache type roughly halves each cache. It needs Flash Attention turned on.",
+     "say": "An eight bit cache type roughly halves each cache. It needs flash attention turned on."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "A CPU/GPU split in ollama ps means the model did not fit. Lower the context first."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "By default, Ollama listens on 127.0.0.1, port 11434. Only programs on your own Mac can reach it.",
+     "say": "By default, Ollama listens on the local address of your Mac. Only programs on your own Mac can reach it."
+    },
+    {
+     "text": "Set OLLAMA_HOST to every network, and strangers can reach it. In September 2025, Cisco found 1,139 open Ollama servers.",
+     "say": "Set the host setting to every network, and strangers can reach it. A scan by Cisco found one thousand one hundred thirty nine open Ollama servers."
+    },
+    {
+     "text": "For a shared server, add a proxy that checks a login, a firewall and rate limits. Also check the hash of each model file."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "w11d3 asks when fine-tuning a model is worth the work."
+   ]
+  }
+ ]
+}

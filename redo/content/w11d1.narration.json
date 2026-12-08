@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Who holds the weights?",
+   "text": "Picture a teammate at your desk with a simple question. Can we run the model ourselves, or do we pay the vendor for every call? Keep that question in mind. We come back to it at the end. ...\n\nThe answer depends on one thing: who holds the weights.\n\nThe plan: first the two ways to get a model. Then what open really means, and what a license allows. Then the quality gap, the data and the cost. Last, a way to choose with your own cases."
+  },
+  {
+   "title": "Two ways to get a model",
+   "text": "You already use two kinds of model in this course. Claude and the G P T models from Open A I are closed. You send a request to the A P I of the vendor, and text comes back. You never see the model itself.\n\nThe Qwen model on your laptop is different. You downloaded it with Ollama as a file of numbers, and it runs on your own machine.\n\nThose numbers are the weights. They are the values that the model learned in training. The four B in its name means about four billion of them. A model is one big math formula, and the weights are its settings. The code that does the math is free and widely shared. So whoever holds the weights can run the model.\n\nWell-known open weight families include Qwen, Deep Seek, and Gemma from Google. Others are G P T O S S from Open A I, Llama from Meta, and Kimi from Moonshot.\n\nKeep one more line clear. PyTorch and v L L M are open source programs. The weights of a model are a separate thing, with their own terms."
+  },
+  {
+   "title": "Open weights and open source",
+   "text": "Many people call any model that they can download open source. The word is too loose here.\n\nThe Open Source Initiative, or O S I, decides what counts as open source. Its open source A I definition grants four freedoms. Use the system for any purpose. Study how it works. Change it. And share it.\n\nTo meet that bar, a release shares three parts. First, data information: enough detail about the training data to build a similar set. Second, the code, for training and for running the model. Third, the parameters, which are the weights.\n\nWeights alone do not qualify. Think of a compiled program with no source code. You can run it. You cannot see how it was made, and you cannot build it again. So this course says open weights, and it keeps the words open source for the full release."
+  },
+  {
+   "title": "Read the license",
+   "text": "The license tells you what you may do, and licenses differ a lot. So read it for every model.\n\nG P T O S S, Gemma four and Qwen three point six use Apache two point zero. Deep Seek four uses M I T. Both licenses are permissive. You may use the model, change it, and sell products built on it. You keep the license and the copyright notices.\n\nLlama four has its own community license. Above seven hundred million monthly active users, you need a separate license from Meta. Your product must show the words Built with Llama. And the names of models that you build from it must start with Llama.\n\nOne leaderboard site also tags some open models Commercial Use Restricted, or Non-commercial. So, I can download it, does not mean, I can put it in a paid product. Read the license before you write the first line of code."
+  },
+  {
+   "title": "How big is the gap?",
+   "text": "Closed frontier models are still ahead. The real questions: by how much, and does the gap matter for your task?\n\nEpoch A I, a research group that tracks progress in A I, measured the gap in May twenty twenty-six. On average, the best open models trailed the best closed ones by about four months. In other words, the best open model today scores about where the best closed model scored four months earlier.\n\nA leaderboard tells the same story. On the index of Artificial Analysis in October twenty twenty-six, the top open model scored forty-six. The top closed model, Claude Opus five point five, scored fifty-eight.\n\nAverages hide weak spots, though. One researcher notes that open models are weaker on long context, on the management of context inside agents, and on tests unlike their training data. For narrow jobs with a clear scope, such as document summaries, the gap often does not matter. Your own eval decides."
+  },
+  {
+   "title": "Data, cost and control",
+   "text": "Quality is one question. Three more often decide the choice.\n\nFirst, where does the data go? With a local model, nothing leaves your machine. With a closed A P I, the vendor processes your prompts under its terms. Open A I keeps logs for abuse monitoring for up to thirty days. The P I I and privacy lesson covers the same rules for Claude.\n\nSecond, how does the cost grow? An A P I is a running cost that grows with every token. Self-hosting has the opposite shape. You pay for the hardware first, and then each token is cheap. Someone must keep that server healthy, and that someone is often you.\n\nThird, who can take it away? Open A I started to wind down its self-serve fine-tuning. Its fine-tuned G P T four models shut down in January twenty twenty-seven. Teams that built on them must move. Nobody can withdraw weights that you hold."
+  },
+  {
+   "title": "Choose with evidence",
+   "text": "Most teams end up with both kinds. A closed frontier model goes where quality matters most. An open model goes where data must stay inside, or to narrow jobs with a high volume. And one helper in the code makes every model call, so a switch is a change of config.\n\nDecide with evidence, as in Building a test set. Run the same twenty to fifty real cases through each candidate. Compare accuracy, seconds per request, and cost per thousand requests. Then add the costs that a benchmark cannot see: hosting, on-call time, and license review.\n\nA quick sketch shows the shape of the cost. Take an example price of one dollar per million input tokens. One million messages at five hundred tokens each cost about five hundred dollars. A rented G P U at an example price of two dollars an hour costs about one thousand four hundred and sixty dollars a month. The price stays the same for one message or for ten million.\n\nThe two costs meet at about three million messages a month. Below that, the A P I wins. Above it, self-hosting can win, if the traffic is steady and the open model is good enough."
+  },
+  {
+   "title": "Your turn",
+   "text": "So, back to your teammate. Can we run the model ourselves? Yes, if an open model holds up on your cases, the license allows your product, and you accept the work to run it. If not, the vendor carries that work, and you pay per token.\n\nYour task: run the side by side script on the intent tickets. Start with the local model, then add a closed one if you have a key. Add seven harder tickets. Then read the license of the local model. Last, write a decision note of five lines: data rules, license, eval result, cost, and a change of terms.\n\nIn Running models locally, you check whether an open model fits on your own Mac."
+  }
+ ]
+}

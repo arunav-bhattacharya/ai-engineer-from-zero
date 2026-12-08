@@ -1,0 +1,246 @@
+{
+ "slug": "w11d2-weights",
+ "title": "Will it fit? Part one: the weights",
+ "duration": 260.305,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 20.944,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 6.451,
+     "text": "A teammate finds an eight billion parameter model, and their laptop has sixteen gigabytes of memory."
+    },
+    {
+     "start": 7.601,
+     "end": 11.08,
+     "text": "So, the question. Will the model fit? ..."
+    },
+    {
+     "start": 12.48,
+     "end": 15.682,
+     "text": "Most people look at one number: the size of the download."
+    },
+    {
+     "start": 16.632,
+     "end": 19.744,
+     "text": "In about four minutes, we work out what sits behind that number."
+    }
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR + PAIN",
+   "start": 20.944,
+   "end": 51.127,
+   "lines": [
+    {
+     "start": 21.744,
+     "end": 27.845,
+     "text": "You already know file sizes. A photo takes a few megabytes, and a movie takes a few gigabytes."
+    },
+    {
+     "start": 28.795,
+     "end": 37.133,
+     "text": "A model file works the same way. Inside sits a long list of numbers, the weights. Here, eight billion of them."
+    },
+    {
+     "start": 38.283,
+     "end": 44.858,
+     "text": "But how many bytes does each number take? The download page shows a size, and no rule."
+    },
+    {
+     "start": 45.808,
+     "end": 49.927,
+     "text": "We want a rule that you can do in your head, before a download of many gigabytes."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 51.127,
+   "end": 78.345,
+   "lines": [
+    {
+     "start": 51.927,
+     "end": 59.468,
+     "text": "The obvious rule: one byte per weight. Eight billion weights, so eight gigabytes. Easy."
+    },
+    {
+     "start": 60.618,
+     "end": 66.71,
+     "text": "Now check it on a real model. The same model in B F sixteen takes about sixteen gigabytes."
+    },
+    {
+     "start": 67.66,
+     "end": 70.592,
+     "text": "The four bit file of the same model takes about five."
+    },
+    {
+     "start": 71.542,
+     "end": 77.145,
+     "text": "One model, two very different files. Our rule of one byte missed both of them."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 78.345,
+   "end": 117.05,
+   "lines": [
+    {
+     "start": 79.145,
+     "end": 83.465,
+     "text": "Think of an old thermometer with only fifteen marks, from minus seven to seven."
+    },
+    {
+     "start": 84.415,
+     "end": 90.672,
+     "text": "You set the gap between the marks to fit the hottest reading. Then you write each reading as the nearest mark."
+    },
+    {
+     "start": 91.622,
+     "end": 101.411,
+     "text": "Map it. The readings are the weights. The gap between the marks is the scale. The mark number is the small whole number that you store."
+    },
+    {
+     "start": 102.561,
+     "end": 109.237,
+     "text": "Now the break. One very hot day stretches the gap, and then every mild day reads zero."
+    },
+    {
+     "start": 110.387,
+     "end": 115.85,
+     "text": "So real formats keep small blocks of about thirty two weights, each block with its own scale."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "start": 117.05,
+   "end": 155.663,
+   "lines": [
+    {
+     "start": 117.85,
+     "end": 126.03,
+     "text": "Shrink it to four weights: zero point one two, minus zero point three one, zero point zero five, and zero point two seven."
+    },
+    {
+     "start": 126.98,
+     "end": 134.84,
+     "text": "The largest size is zero point three one. Divide it by seven, and the scale comes to about zero point zero four four."
+    },
+    {
+     "start": 135.79,
+     "end": 139.086,
+     "text": "Each weight becomes a mark: three, minus seven, one and six."
+    },
+    {
+     "start": 140.036,
+     "end": 146.58,
+     "text": "Pause and guess. When we multiply back, how close do we get to zero point one two? ..."
+    },
+    {
+     "start": 147.98,
+     "end": 154.463,
+     "text": "Three times the scale gives about zero point one three. Close, and the small error is lost for good."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 155.663,
+   "end": 197.085,
+   "lines": [
+    {
+     "start": 156.463,
+     "end": 164.432,
+     "text": "This trick has a name: quantization. You store each weight in fewer bits, plus one scale for each block."
+    },
+    {
+     "start": 165.582,
+     "end": 169.754,
+     "text": "So the rule for memory becomes: parameters times bytes per weight."
+    },
+    {
+     "start": 170.704,
+     "end": 179.555,
+     "text": "Two bytes in B F sixteen, and about half a byte at four bits. The scales add a little, so about five gigabytes for our model."
+    },
+    {
+     "start": 180.505,
+     "end": 189.322,
+     "text": "And a bonus from one llama C P P table. The four bit file ran at about seventy two tokens per second, and the sixteen bit file at twenty nine."
+    },
+    {
+     "start": 190.272,
+     "end": 195.885,
+     "text": "To write each token, the model reads every weight once. Fewer bytes to read means more speed."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 197.085,
+   "end": 237.349,
+   "lines": [
+    {
+     "start": 197.885,
+     "end": 204.281,
+     "text": "So, always the smallest file? Not always. Three limits."
+    },
+    {
+     "start": 205.231,
+     "end": 214.498,
+     "text": "First, quality. A large study found four bit weights close to eight bit. Still, your own cases decide, at the size that you ship."
+    },
+    {
+     "start": 215.448,
+     "end": 225.014,
+     "text": "Second, the memory that the G P U can use. On a Mac, the G P U gets only part of the total memory, and your editor and browser need room too."
+    },
+    {
+     "start": 225.964,
+     "end": 236.149,
+     "text": "Third, the weights are only part one. Each request adds a cache that grows with the context. The video Will it fit, part two, covers that cache."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 237.349,
+   "end": 260.305,
+   "lines": [
+    {
+     "start": 238.149,
+     "end": 244.051,
+     "text": "Back to the teammate. Eight billion weights at four bits need about five gigabytes."
+    },
+    {
+     "start": 245.001,
+     "end": 248.531,
+     "text": "On sixteen gigabytes, the weights fit, with room left for the cache."
+    },
+    {
+     "start": 249.481,
+     "end": 253.233,
+     "text": "The moral: memory is parameters times bytes per weight."
+    },
+    {
+     "start": 254.183,
+     "end": 259.105,
+     "text": "Fewer bytes give more speed and lose a little detail, so test the file that you plan to ship."
+    }
+   ]
+  }
+ ]
+}
