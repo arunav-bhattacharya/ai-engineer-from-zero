@@ -1,0 +1,127 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 23.252,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.209,
+     "text": "Choose a model first. Read the license, test it on your own cases, and size its memory before you run it."
+    },
+    {
+     "t": 7.459,
+     "d": 6.575,
+     "text": "Then change it. Clean the data, train a LoRA adapter, and keep it only if it beats a prompted baseline."
+    },
+    {
+     "t": 14.784,
+     "d": 7.168,
+     "text": "Then feed and serve it. Images cost tokens, prefill and decode cost time, and the KV cache costs memory."
+    }
+   ]
+  },
+  {
+   "dur": 25.404,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.588,
+     "text": "A fine-tune rambles, or its replies start with </think>. The chat template differs between training and use."
+    },
+    {
+     "t": 8.838,
+     "d": 8.345,
+     "text": "The training loss is near 0, and the held-out score is poor. The model memorized the rows, so train fewer epochs on more varied data."
+    },
+    {
+     "t": 17.934,
+     "d": 6.171,
+     "text": "An adapter fails with a shape error. It was trained for another base, so load it only on its own base model."
+    }
+   ]
+  },
+  {
+   "dur": 29.255,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.555,
+     "text": "The first token is slow on long prompts. Prefill is the cost, so cache the shared prefix and cut the prompt."
+    },
+    {
+     "t": 9.805,
+     "d": 8.059,
+     "text": "Each output token is slow at low load. Decode waits on memory, so quantize the weights or add speculative decoding."
+    },
+    {
+     "t": 18.614,
+     "d": 9.341,
+     "text": "Throughput stops growing with more users. The KV cache is full, so use paged blocks, a lower maximum context or a quantized cache."
+    }
+   ]
+  },
+  {
+   "dur": 27.973,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.985,
+     "text": "Llama 3 8B has 32 layers, 8 KV heads and a head size of 128, with 2 bytes per value in bf16."
+    },
+    {
+     "t": 9.235,
+     "d": 10.462,
+     "text": "Count one key and one value in each layer: 2 × 32 × 8 × 128 × 2 bytes = 128 KiB per token."
+    },
+    {
+     "t": 20.448,
+     "d": 6.226,
+     "text": "One request at 128k tokens holds 16 GiB of cache, about as much as the 16 GB of weights."
+    }
+   ]
+  },
+  {
+   "dur": 25.202,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.011,
+     "text": "May 2026: organizations that never fine-tuned can no longer create fine-tuning jobs at OpenAI."
+    },
+    {
+     "t": 8.261,
+     "d": 6.854,
+     "text": "January 2027: no customer can create new jobs, and fine-tuned GPT-4.x models shut down."
+    },
+    {
+     "t": 15.865,
+     "d": 8.038,
+     "text": "February 2027: whisper-1 and gpt-4o-transcribe shut down. An adapter on an open model stays yours."
+    }
+   ]
+  },
+  {
+   "dur": 20.532,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.184,
+     "text": "Build the data, then train as a Temporal activity. Each heartbeat carries the current step."
+    },
+    {
+     "t": 7.434,
+     "d": 6.779,
+     "text": "Evaluate the adapter and the prompted baseline on the same held-out rows. Then a person approves."
+    },
+    {
+     "t": 14.962,
+     "d": 4.27,
+     "text": "Promote: point the serving alias at the new adapter, and keep the old one for rollback."
+    }
+   ]
+  }
+ ]
+}

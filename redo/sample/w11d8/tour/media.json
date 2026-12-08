@@ -1,0 +1,127 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 23.838,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.209,
+     "text": "A request runs in two phases. Prefill reads the whole prompt in one pass, and it fills the KV cache."
+    },
+    {
+     "t": 8.459,
+     "d": 7.131,
+     "text": "Decode writes the reply one token per pass. Each pass reads every weight from GPU memory again."
+    },
+    {
+     "t": 16.34,
+     "d": 6.198,
+     "text": "Prefill shares each read across thousands of prompt tokens. Decode reads every weight for a single token."
+    }
+   ]
+  },
+  {
+   "dur": 30.395,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 10.249,
+     "text": "An H100 does about 1,000 trillion operations per second and reads 3.35 TB per second: about 300 operations per byte."
+    },
+    {
+     "t": 11.499,
+     "d": 9.196,
+     "text": "Decode does about 1 operation per byte, so the math units wait. An 8B model in bf16 reads 16 GB per token."
+    },
+    {
+     "t": 21.445,
+     "d": 7.65,
+     "text": "So one user gets at most 3.35 TB/s over 16 GB: about 210 tokens per second. Your Mac follows the same rule."
+    }
+   ]
+  },
+  {
+   "dur": 22.971,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.685,
+     "text": "TTFT is the wait in the queue plus prefill. A long prompt raises it."
+    },
+    {
+     "t": 6.935,
+     "d": 6.394,
+     "text": "TPOT is the gap between later tokens: the decode speed that one user feels."
+    },
+    {
+     "t": 14.079,
+     "d": 7.592,
+     "text": "Goodput counts only the requests that meet both targets. Price your tokens with goodput, because a late answer is wasted work."
+    }
+   ]
+  },
+  {
+   "dur": 27.621,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 10.131,
+     "text": "Quantize, distill or prune: a smaller model reads fewer bytes per step. 4-bit weights read a quarter of the bytes of bf16."
+    },
+    {
+     "t": 11.381,
+     "d": 6.777,
+     "text": "A cheap draft writes five tokens: your bill is due Friday. The big model checks all five in one pass."
+    },
+    {
+     "t": 18.909,
+     "d": 7.412,
+     "text": "It keeps four draft tokens and adds its own Monday. One pass gives 5 tokens, because decode waits on memory anyway."
+    }
+   ]
+  },
+  {
+   "dur": 22.726,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.42,
+     "text": "Static batching runs a fixed group until the longest reply ends. Short replies wait in their slots."
+    },
+    {
+     "t": 7.67,
+     "d": 7.442,
+     "text": "Continuous batching lets finished requests leave after every step. Waiting requests join at once."
+    },
+    {
+     "t": 15.862,
+     "d": 5.564,
+     "text": "One read of the weights serves every user in the batch, so tokens per second grows with the batch."
+    }
+   ]
+  },
+  {
+   "dur": 26.347,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.433,
+     "text": "Ramp from 1 user to 32. Up to 8 users, tokens per second climbs from 32 to 181, and p95 TTFT stays near 0.2 s."
+    },
+    {
+     "t": 9.683,
+     "d": 8.733,
+     "text": "At 16 users, tokens per second stays flat, and p95 TTFT jumps to 3 s. So the knee sits at 8 users, the number of slots."
+    },
+    {
+     "t": 19.167,
+     "d": 5.88,
+     "text": "Past the knee, goodput falls, because the extra users only wait. Plan to run below the knee."
+    }
+   ]
+  }
+ ]
+}

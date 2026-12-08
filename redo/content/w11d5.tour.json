@@ -1,0 +1,126 @@
+{
+ "lesson": "w11d5",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w11d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Each training row is one short chat: a system line, a message from a user, and the label as the reply."
+    },
+    {
+     "text": "The set splits three ways: 192 rows to train, 48 rows to check during training, and 48 rows to test.",
+     "say": "The set splits three ways: one hundred ninety two rows to train, forty eight rows to check during training, and forty eight rows to test."
+    },
+    {
+     "text": "The validation and test rows use wording that training never shows. You score the test rows once, at the end."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Keep the test rows out of training. Score them once, at the end."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The base is Qwen3.5-2B in 4-bit, about 1.7 GB. On a 32 GB Mac, the GPU gets about 21 GB.",
+     "say": "The base is a two billion parameter Qwen model in four bit, about one point seven gigabytes. On a thirty two gigabyte Mac, the G P U gets about twenty one gigabytes."
+    },
+    {
+     "text": "The base stays frozen. Only the adapter trains: 16.8 million numbers, 0.894% of the model, about 67 MB.",
+     "say": "The base stays frozen. Only the adapter trains: about sixteen point eight million numbers, under one percent of the model, about sixty seven megabytes."
+    },
+    {
+     "text": "Models of 1B to 4B are comfortable. Models of 7B to 9B need a 4-bit base, a batch of 1 and fewer layers.",
+     "say": "Models of one to four billion parameters are comfortable. Models of seven to nine billion need a four bit base, a batch of one and fewer layers."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A 4-bit base makes this run QLoRA."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Training reports two losses. The train loss covers the rows that it learns from. The validation loss comes every 25 steps.",
+     "say": "Training reports two losses. The train loss covers the rows that it learns from. The validation loss comes every twenty five steps."
+    },
+    {
+     "text": "Both fall at first. In the worked example, the validation loss is lowest near step 100.",
+     "say": "Both fall at first. In the worked example, the validation loss is lowest near step one hundred."
+    },
+    {
+     "text": "After that, the train loss falls toward 0.01, and the validation loss rises. The model memorizes. This problem is called overfitting.",
+     "say": "After that, the train loss falls toward zero point zero one, and the validation loss rises. The model memorizes. This problem is called overfitting."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Stop near the lowest validation loss."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Every training row ends the same way: an empty, closed think block, and then the label."
+    },
+    {
+     "text": "With thinking on, the eval prompt ends with an open think tag. The model closes the tag first, and the reply misses the label."
+    },
+    {
+     "text": "With thinking off, the prompt matches training again. The model answers with the label, and the score comes back."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Score only held-out rows, with the same system line and chat template as training."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Score the same 48 held-out rows in three ways: the base alone, the prompted baseline, and the base plus the adapter.",
+     "say": "Score the same forty eight held-out rows in three ways: the base alone, the prompted baseline, and the base plus the adapter."
+    },
+    {
+     "text": "Suppose that the adapter gets 46 of 48, and the baseline gets 44 of 48.",
+     "say": "Suppose that the adapter gets forty six of forty eight, and the baseline gets forty four."
+    },
+    {
+     "text": "One row is about 2 points of accuracy. A gap of 2 rows on a small set is noise, so this result is too close to call.",
+     "say": "One row is about two points of accuracy. A gap of two rows on a small set is noise, so this result is too close to call."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "One row is about 2 points of accuracy."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The fuse step adds the adapter into the base weights. The result is a normal model folder, about 4 GB in bf16.",
+     "say": "The fuse step adds the adapter into the base weights. The result is a normal model folder, about four gigabytes in sixteen bit."
+    },
+    {
+     "text": "Serve the folder with mlx_lm.server, or import it into Ollama. Ollama 0.40 no longer accepts adapter lines, so you fuse first.",
+     "say": "Serve the folder with the M L X server, or import it into Ollama. Ollama no longer accepts adapter lines, so you fuse first."
+    },
+    {
+     "text": "Score the served copy on the same rows. It must match the adapter. If it scores lower, its template differs from training."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "w11d6 gives a model images and audio as input."
+   ]
+  }
+ ]
+}

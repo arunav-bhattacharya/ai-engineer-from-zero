@@ -1,0 +1,236 @@
+{
+ "slug": "w11d5-train",
+ "title": "Training an intent adapter on your Mac",
+ "duration": 223.676,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 26.379,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 5.436,
+     "text": "A teammate trains a Lora adapter on a laptop, to label bill-pay messages."
+    },
+    {
+     "start": 6.386,
+     "end": 12.899,
+     "text": "Six hundred steps later, the train loss sits near zero point zero one. Almost perfect."
+    },
+    {
+     "start": 13.849,
+     "end": 20.662,
+     "text": "Ship it? Most people say yes. The numbers in this story are made up, and the trap is real."
+    },
+    {
+     "start": 21.612,
+     "end": 25.179,
+     "text": "In about four minutes, we find out what a low train loss can hide."
+    }
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "start": 26.379,
+   "end": 48.802,
+   "lines": [
+    {
+     "start": 27.179,
+     "end": 31.012,
+     "text": "Start with what you know from the lesson When fine-tuning is worth it."
+    },
+    {
+     "start": 31.962,
+     "end": 36.833,
+     "text": "The job: sort each message into one of six labels, such as late fee or autopay."
+    },
+    {
+     "start": 37.783,
+     "end": 42.069,
+     "text": "The prompted baseline sends about one hundred ten tokens of rules with every call."
+    },
+    {
+     "start": 43.019,
+     "end": 47.602,
+     "text": "The plan: train the labels into a small model, and send a prompt of one line."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 48.802,
+   "end": 73.28,
+   "lines": [
+    {
+     "start": 49.602,
+     "end": 55.557,
+     "text": "The obvious plan: train longer. More steps, more learning, a lower loss."
+    },
+    {
+     "start": 56.507,
+     "end": 60.139,
+     "text": "Six hundred steps later, the training rows score one hundred percent."
+    },
+    {
+     "start": 61.289,
+     "end": 66.585,
+     "text": "Now the held-out rows, with wording the model never saw. Fifty two percent."
+    },
+    {
+     "start": 67.535,
+     "end": 72.08,
+     "text": "The prompted baseline scored seventy nine. Well, not the result we wanted."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 73.28,
+   "end": 118.878,
+   "lines": [
+    {
+     "start": 74.08,
+     "end": 78.485,
+     "text": "Think of a new clerk in a mail room, who sorts letters into six trays."
+    },
+    {
+     "start": 79.435,
+     "end": 86.733,
+     "text": "You train the clerk on a practice pile. Now and then, you spot check with letters from new senders."
+    },
+    {
+     "start": 87.683,
+     "end": 91.764,
+     "text": "At the end, a sealed pile of letters decides if the clerk gets the job."
+    },
+    {
+     "start": 92.714,
+     "end": 102.32,
+     "text": "Map it. The practice pile is the train set. The spot check is the validation set. The sealed pile is the test set."
+    },
+    {
+     "start": 103.27,
+     "end": 110.065,
+     "text": "Drill the same pile twelve times, and the clerk memorizes it. Then new letters go to the wrong trays."
+    },
+    {
+     "start": 111.015,
+     "end": 117.678,
+     "text": "Where it breaks: a clerk can say why a letter went to a tray. The model gives only the label."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "start": 118.878,
+   "end": 147.373,
+   "lines": [
+    {
+     "start": 119.678,
+     "end": 125.04,
+     "text": "Shrink it to the real numbers. One hundred ninety two training rows, in batches of four."
+    },
+    {
+     "start": 125.99,
+     "end": 130.766,
+     "text": "Pause and guess. How many steps make one full pass over the data?"
+    },
+    {
+     "start": 132.166,
+     "end": 137.691,
+     "text": "Forty eight. So six hundred steps means about twelve passes over the same rows."
+    },
+    {
+     "start": 138.641,
+     "end": 146.173,
+     "text": "The log shows the cost. The validation loss is lowest near step one hundred, about two passes, and climbs after that."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 147.373,
+   "end": 169.187,
+   "lines": [
+    {
+     "start": 148.173,
+     "end": 154.79,
+     "text": "The name for this: overfitting. The model memorizes the training rows, and gets worse on new ones."
+    },
+    {
+     "start": 155.74,
+     "end": 159.43,
+     "text": "One full pass over the data has a name too: an epoch."
+    },
+    {
+     "start": 160.58,
+     "end": 167.987,
+     "text": "So the settings file asks for one hundred steps at a batch of four. About two epochs, near the lowest validation loss."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 169.187,
+   "end": 200.358,
+   "lines": [
+    {
+     "start": 169.987,
+     "end": 176.844,
+     "text": "So, is the lowest validation loss the whole story? Not quite. Three checks."
+    },
+    {
+     "start": 177.794,
+     "end": 183.88,
+     "text": "First, the loss is a training signal. Report the accuracy on the test rows, and score them once."
+    },
+    {
+     "start": 184.83,
+     "end": 190.029,
+     "text": "Second, score with the same system line and chat template as training, with thinking off."
+    },
+    {
+     "start": 190.979,
+     "end": 199.158,
+     "text": "Third, compare with the prompted baseline on the same rows. One row is about two points, so a gap of one or two rows is noise."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 200.358,
+   "end": 223.676,
+   "lines": [
+    {
+     "start": 201.158,
+     "end": 207.056,
+     "text": "Back to the teammate. Train again with one hundred steps, and score the held-out rows only."
+    },
+    {
+     "start": 208.006,
+     "end": 212.11,
+     "text": "The moral: the train loss tells you that the clerk knows the practice pile."
+    },
+    {
+     "start": 213.06,
+     "end": 216.348,
+     "text": "Only the sealed pile tells you that the clerk can do the job."
+    },
+    {
+     "start": 217.298,
+     "end": 222.476,
+     "text": "After training comes the honest score, and then a served copy that must score the same."
+    }
+   ]
+  }
+ ]
+}

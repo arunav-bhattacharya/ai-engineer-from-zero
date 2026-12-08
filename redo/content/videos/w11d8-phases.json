@@ -1,0 +1,91 @@
+{
+ "slug": "w11d8-phases",
+ "title": "Prefill and decode: why memory decides",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A support bot on your team streams its replies. The first word shows up fast, and then the rest trickles out.",
+    "A teammate times it on one H one hundred, roughly. Two thousand prompt tokens take about a twentieth of a second.",
+    "Two hundred reply tokens take more than a second. Per token, the reply costs hundreds of times more than the prompt.",
+    "So why does writing cost so much more than reading? In about three minutes, we find out where the time goes."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with what you know from the lesson Running models locally.",
+    "A model is a big file of weights. Each new token comes from one pass through every layer.",
+    "Each layer multiplies its input by its weights. For an eight billion parameter model in B F sixteen, the weights take sixteen gigabytes.",
+    "On your Mac, a bigger model writes more slowly. Keep that clue in mind."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "The obvious fix for a slow reply: a chip with more math.",
+    "An H one hundred does about one thousand trillion operations per second.",
+    "One new token needs about two operations per weight. That makes sixteen billion operations.",
+    "On paper, the chip writes about sixty thousand tokens per second. A real server gives one user about one hundred twenty five.",
+    "Well, the math runs about five hundred times faster than the result. Something else sets the pace."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Picture a fast cook in a tiny kitchen. The ingredients sit in a big pantry at the end of a long hall.",
+    "The counter holds almost nothing. So every dish needs a trolley trip down the hall for every ingredient.",
+    "The cook chops in a blink, and then waits for the next trolley.",
+    "Now a party of two thousand orders one dish. Each trolley trip feeds all two thousand plates at once.",
+    "Map it. The cook is the math units. The pantry is the memory of the G P U, and the hall is its bandwidth.",
+    "The counter is the fast memory on the chip, a few tens of megabytes. Sixteen gigabytes of weights never fit there.",
+    "The party is prefill. One plate per trip is decode.",
+    "Where it breaks: a real chip streams the weights layer by layer, and computes during the trip. The limit stays the same."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "Shrink the question to one division. The hall moves three point three five terabytes per second.",
+    "Each token moves sixteen gigabytes of weights. Pause and guess. How many tokens per second can one user get, at most?",
+    "Three point three five terabytes over sixteen gigabytes gives about two hundred ten tokens per second.",
+    "Real servers reach about sixty percent of that ceiling. So one user gets about one hundred twenty five, the number from before."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "The name for this: decode is memory bound. The chip waits on bytes, and the math units sit idle.",
+    "The chip can do about three hundred operations for every byte that it reads. Decode does about one.",
+    "Prefill is compute bound. Thousands of prompt tokens share each read, so the math units stay busy."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So, is a faster chip a waste of money? Not quite. Three points.",
+    "First, prefill gains from more math. A long prompt reaches its first token sooner.",
+    "Second, decode gains from fewer bytes. A four bit model moves a quarter of the bytes of B F sixteen.",
+    "Third, share each trip. A batch serves many users with one read of the weights, so each token costs less."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "Back to the teammate and the slow reply.",
+    "The prompt took one trip down the hall for all two thousand tokens. The reply took one trip for every token.",
+    "The moral: decode waits on memory. To make it faster, move fewer bytes, or share each trip.",
+    "Before you buy more math, count the bytes."
+   ]
+  }
+ ]
+}

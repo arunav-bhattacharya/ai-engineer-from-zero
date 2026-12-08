@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "A photo of a bill",
+   "text": "Picture a customer of your bill-pay app. A paper power bill arrives, and the customer takes a photo and uploads it. Your assistant must read three things: the biller, the due date and the amount due. In the lesson Tokens, you learned that a model reads only tokens, and you pay for each one. So two questions follow. How does a photo become tokens? And what does one photo cost? In this lesson we answer both, and then we do the same for a voice note. Along the way, we keep the card number safe."
+  },
+  {
+   "title": "Squares, then vectors",
+   "text": "A part called the vision encoder does the work, in three steps. First, it cuts the picture into small squares. For Claude, each square is twenty eight pixels wide and twenty eight pixels tall. Second, it turns each square into a vector, a list of numbers, just like the vector of a word. The lesson Embeddings showed you that kind of list. Third, the vectors go to the language model, right next to the text of your question. A square of color pixels holds two thousand three hundred fifty two numbers. Learned weights squeeze those numbers into one vector. Many images with captions trained those weights, so the vectors fit the language model. One square becomes one token. Keep that rule in mind, because it sets the bill."
+  },
+  {
+   "title": "What one photo costs",
+   "text": "The math is short. Count the squares across, count the squares down, and multiply. An image of one thousand pixels on each side gives thirty six squares across and thirty six down. That makes one thousand two hundred ninety six tokens. A phone photo is much bigger, so Claude first shrinks it to fit a limit. The Claude five point five models use the high resolution limit. A long edge can reach two thousand five hundred seventy six pixels, and the cost stops at four thousand seven hundred eighty four tokens. A full photo of a statement lands near four thousand seven hundred forty tokens. Now crop the photo to the amount box alone. The crop costs six hundred forty five tokens, about eighty six percent less. Picture a scanner that bills you for every tile. A cropped receipt costs less than a photo of the whole desk."
+  },
+  {
+   "title": "Send it, then check it",
+   "text": "The request itself is small. The message holds an image block, then a text block with your question. The image travels as plain text characters, so it fits inside the request. Claude reads best with the image first and the question after it. A local model reads images too. The course model on Ollama takes a photo and a question in the same way, and the photo never leaves your Mac. Now comes the part that matters for money. The model returns the biller, the due date and the amount. Shrink the image too far, and a field comes back empty, or worse, wrong. The scanner picture breaks here. A scanner copies exact text, but a model makes a guess, and a guess can be wrong. So your code flags any empty field for a person. The amount must also match the record of the biller before any payment uses it."
+  },
+  {
+   "title": "Speech becomes text",
+   "text": "Audio usually enters a system as text. A speech to text model writes down the recording, and your normal text pipeline takes over. Inside, the idea looks familiar. Whisper cuts the sound into pieces of thirty seconds. Each piece becomes a spectrogram, a picture of the loud pitches at each moment. An encoder turns that picture into vectors, and a decoder writes the words one token at a time. So speech follows the same path as a photo: a picture, then vectors, then tokens. Model names change fast here, so check them before you copy old code. Open A I now recommends a model called G P T transcribe. Its older speech models shut down in February two thousand twenty seven, and the old whisper one model is among them."
+  },
+  {
+   "title": "Whisper on your Mac",
+   "text": "You can also transcribe on your own machine. Whisper has open weights under the M I T license. The smallest size needs about one gigabyte of memory, and the largest needs about ten. The turbo size needs about six gigabytes, and runs about eight times faster than the largest. On a Mac, a package called M L X Whisper runs the model on the Apple G P U. The first run downloads the model, so expect a short wait. The second run starts much faster. Best of all, the recording never leaves your Mac. For a support line in payments, that detail matters a lot."
+  },
+  {
+   "title": "One voice turn",
+   "text": "A voice agent chains three parts. Speech to text turns the words of the caller into text. The language model decides what to say. Text to speech speaks the reply. When the three parts run one after another, a turn often takes two to four seconds. Two seconds of silence on a phone call feels very long. So real systems stream each stage into the next, and a turn can get under one second. Some models hear speech and answer in speech, with no text step between. They get faster still, but you lose control of each step. With text in the middle, you can log the transcript and check it before the model acts."
+  },
+  {
+   "title": "Mask the card, then your turn",
+   "text": "Images and audio both carry card data. A caller reads a card number aloud, and a photo of a statement shows one. The lesson PII and privacy set the rule, and the rule still holds. Mask the card number before it leaves your system or reaches a log. Crop the image, so the number never goes to the provider. Keep only the last four digits in every transcript. Now your turn. Make the fake bill and read it with the local model. Then shrink it until the amount breaks, and note the size. Last, record a fake support call with the test card number. Transcribe it, and check that only the last four digits appear. The lesson Inference optimization shows how a server handles all these tokens quickly and cheaply."
+  }
+ ]
+}

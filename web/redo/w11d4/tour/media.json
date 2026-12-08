@@ -1,0 +1,132 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 30.533,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 10.811,
+     "text": "Serving a 2B model in bf16 needs about 4 GB, at 2 bytes per weight. On a 32 GB Mac, the GPU gets about 21 GB."
+    },
+    {
+     "t": 12.061,
+     "d": 10.054,
+     "text": "Full training keeps more per weight: the weight in fp32, a gradient, and two running averages for Adam. The total is about 16 bytes per weight, or 32 GB."
+    },
+    {
+     "t": 22.865,
+     "d": 6.368,
+     "text": "The activations come on top, and they grow with the batch and the length. The run spills far past the limit."
+    }
+   ]
+  },
+  {
+   "dur": 34.232,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 11.55,
+     "text": "In each layer, a big matrix W multiplies the input x. At 4,096 by 4,096, W holds about 16.8 million numbers."
+    },
+    {
+     "t": 12.8,
+     "d": 9.883,
+     "text": "LoRA freezes W. It sends the same input through two thin matrices, A and B, and adds their result to the output of the big matrix."
+    },
+    {
+     "t": 23.433,
+     "d": 9.499,
+     "text": "B starts at zero, so the patch starts as no change. At rank 8, A and B hold 65,536 numbers, about 0.4% of W."
+    }
+   ]
+  },
+  {
+   "dur": 27.487,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.634,
+     "text": "Take a task that needs a change in two directions. A rank-1 adapter fits only one direction, so the loss stops near half."
+    },
+    {
+     "t": 8.884,
+     "d": 8.566,
+     "text": "Rank 2 fits the whole change. The loss falls to zero, and the adapter trains only 1.6% as many numbers as the full matrix."
+    },
+    {
+     "t": 18.2,
+     "d": 7.987,
+     "text": "Rank 4 also reaches zero, with twice as many numbers to train. Past what the task needs, more rank buys nothing."
+    }
+   ]
+  },
+  {
+   "dur": 34.882,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.308,
+     "text": "After training, the adapter is a small file. Rank 16 on every layer of a 2B model takes about 67 MB."
+    },
+    {
+     "t": 9.558,
+     "d": 7.064,
+     "text": "Merge it, and B times A adds into W one time. The result is a normal model with no extra latency."
+    },
+    {
+     "t": 17.373,
+     "d": 9.054,
+     "text": "Or keep the adapters separate on one base. Each request names its adapter, and the server picks it. Each layer pays one small extra multiply."
+    },
+    {
+     "t": 27.177,
+     "d": 6.405,
+     "text": "An adapter fits only its own base. On another model, it fails to load, or it loads and behaves unpredictably."
+    }
+   ]
+  },
+  {
+   "dur": 29.406,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 9.936,
+     "text": "LoRA on an 8B base in bf16 needs about 17 GB. With the activations on top, the run is tight in 21 GB."
+    },
+    {
+     "t": 11.186,
+     "d": 7.066,
+     "text": "QLoRA stores the frozen base in 4-bit. The same 8B run now needs about 6 GB, with room for the activations."
+    },
+    {
+     "t": 19.001,
+     "d": 9.105,
+     "text": "The trade is time. In one test on a 7B model, memory fell by about a third, and training took about half again as long."
+    }
+   ]
+  },
+  {
+   "dur": 23.271,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.449,
+     "text": "Start with rank 16 and alpha 32, on all linear layers. The MLP layers matter most."
+    },
+    {
+     "t": 8.699,
+     "d": 6.575,
+     "text": "Use a learning rate near 2e-4, about 10 times the rate for full fine-tuning."
+    },
+    {
+     "t": 16.025,
+     "d": 5.946,
+     "text": "Train for 1 to 3 epochs. Stop when the validation loss rises, and let your eval decide."
+    }
+   ]
+  }
+ ]
+}

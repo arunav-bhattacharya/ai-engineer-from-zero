@@ -1,0 +1,86 @@
+{
+ "slug": "w11d7-review",
+ "title": "Fine-tune it, or not?",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Picture an interview. The question: do we fine-tune a model, so that our support bot knows our fees?",
+    "Many people say yes at once. Training sounds like the serious answer.",
+    "So what is the better first answer? In about three minutes, we find out."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with what you already know: a prompt.",
+    "You write instructions, you add a few examples, and you score the bot on held-out cases.",
+    "That score is the baseline. Every later change must beat it, on the same cases."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "The obvious fix: train the fees into the weights of the model.",
+    "The first run looks great. Then the fees change at the end of the quarter.",
+    "Now you need new rows, a new training run and a new eval. And the old fee still sits in the weights.",
+    "Well, the model learned our fees. And now we own a retrain every quarter."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Picture a new hire at your support desk. You train the hire on habits: how to greet, how to label a ticket, how to format a reply.",
+    "But nobody makes the hire memorize the fee list. The fee handbook sits on the shelf, and the hire looks up each fee.",
+    "Map it. The hire is the model, and the habit training is a LoRA adapter. The handbook on the shelf is RAG.",
+    "A contractor from an agency is a closed API. The agency decides where the contractor works next year.",
+    "And training fits one person. A different hire starts again from zero, as an adapter fits only its base model.",
+    "Where it breaks: a hire serves one customer at a time. A model serves many at once, and each one needs room in memory."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "Shrink it to real numbers. Llama three with eight billion parameters takes sixteen gigabytes of weights.",
+    "Each token of context needs about one hundred thirty one thousand bytes of K V cache.",
+    "Pause and guess. One user at one hundred twenty eight thousand tokens: how much cache?",
+    "About sixteen gigabytes, as much as the weights. A second user at that length adds sixteen more."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "The rule has a short form: facts on the shelf, habits in the weights.",
+    "Facts go to RAG, because facts change. Habits go to a LoRA adapter, after the baseline.",
+    "And before you serve it, add up the weights and the cache, for every user at once."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So, do we always fine-tune the habits? No. Three limits.",
+    "First, the adapter must beat the baseline on held-out rows. Clean the data, and split it by customer.",
+    "Second, platforms change. OpenAI stops all new fine-tuning jobs in January twenty twenty seven.",
+    "Third, the adapter fits one base model. When the base changes, you train again."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "Back to the interview. Do we fine-tune a model so that the bot knows our fees?",
+    "No. Fees are facts, so they go on the shelf, with RAG.",
+    "Fine-tune a habit, and only when it beats the baseline. Then size the memory before you serve.",
+    "The moral: measure first, and keep facts on the shelf."
+   ]
+  }
+ ]
+}

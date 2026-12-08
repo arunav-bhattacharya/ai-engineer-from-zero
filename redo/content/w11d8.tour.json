@@ -1,0 +1,125 @@
+{
+ "lesson": "w11d8",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w11d8.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A request runs in two phases. Prefill reads the whole prompt in one pass, and it fills the KV cache.",
+     "say": "A request runs in two phases. Prefill reads the whole prompt in one pass, and it fills the K V cache."
+    },
+    {
+     "text": "Decode writes the reply one token per pass. Each pass reads every weight from GPU memory again.",
+     "say": "Decode writes the reply one token per pass. Each pass reads every weight from G P U memory again."
+    },
+    {
+     "text": "Prefill shares each read across thousands of prompt tokens. Decode reads every weight for a single token."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Prefill is compute-bound. Decode is bound by memory bandwidth."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "An H100 does about 1,000 trillion operations per second and reads 3.35 TB per second: about 300 operations per byte.",
+     "say": "An H one hundred does about one thousand trillion operations per second, and reads three point three five terabytes per second. So it can do about three hundred operations for every byte."
+    },
+    {
+     "text": "Decode does about 1 operation per byte, so the math units wait. An 8B model in bf16 reads 16 GB per token.",
+     "say": "Decode does about one operation per byte, so the math units wait. An eight billion parameter model in B F sixteen reads sixteen gigabytes per token."
+    },
+    {
+     "text": "So one user gets at most 3.35 TB/s over 16 GB: about 210 tokens per second. Your Mac follows the same rule.",
+     "say": "So one user gets at most the bandwidth over the bytes per token: about two hundred ten tokens per second. Your Mac follows the same rule."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Ceiling for one user = bandwidth ÷ bytes read per token."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "TTFT is the wait in the queue plus prefill. A long prompt raises it.",
+     "say": "Time to first token is the wait in the queue plus prefill. A long prompt raises it."
+    },
+    {
+     "text": "TPOT is the gap between later tokens: the decode speed that one user feels.",
+     "say": "Time per output token is the gap between later tokens: the decode speed that one user feels."
+    },
+    {
+     "text": "Goodput counts only the requests that meet both targets. Price your tokens with goodput, because a late answer is wasted work."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Price tokens with goodput: a late answer is wasted work."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Quantize, distill or prune: a smaller model reads fewer bytes per step. 4-bit weights read a quarter of the bytes of bf16.",
+     "say": "Quantize, distill or prune: a smaller model reads fewer bytes per step. Four bit weights read a quarter of the bytes of B F sixteen."
+    },
+    {
+     "text": "A cheap draft writes five tokens: your bill is due Friday. The big model checks all five in one pass."
+    },
+    {
+     "text": "It keeps four draft tokens and adds its own Monday. One pass gives 5 tokens, because decode waits on memory anyway.",
+     "say": "It keeps four draft tokens and adds its own Monday. One pass gives five tokens, because decode waits on memory anyway."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Decode waits on memory: to make it faster, read fewer bytes per step or take fewer steps."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Static batching runs a fixed group until the longest reply ends. Short replies wait in their slots."
+    },
+    {
+     "text": "Continuous batching lets finished requests leave after every step. Waiting requests join at once."
+    },
+    {
+     "text": "One read of the weights serves every user in the batch, so tokens per second grows with the batch."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Continuous batching: requests join and leave after every step."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Ramp from 1 user to 32. Up to 8 users, tokens per second climbs from 32 to 181, and p95 TTFT stays near 0.2 s.",
+     "say": "Ramp from one user to thirty two. Up to eight users, tokens per second climbs, and the slow requests still start fast."
+    },
+    {
+     "text": "At 16 users, tokens per second stays flat, and p95 TTFT jumps to 3 s. So the knee sits at 8 users, the number of slots.",
+     "say": "At sixteen users, tokens per second stays flat, and the slow requests start late. So the knee sits at eight users, the number of slots."
+    },
+    {
+     "text": "Past the knee, goodput falls, because the extra users only wait. Plan to run below the knee."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "w11d10 builds a KV cache from blocks, and does FlashAttention by hand."
+   ]
+  }
+ ]
+}

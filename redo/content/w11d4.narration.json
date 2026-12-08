@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Will it train?",
+   "text": "Picture your Mac on the desk. In the lesson Running models locally, a two billion parameter model ran on it in a few gigabytes. Now you want to fine-tune that model on your own examples. Will the training run fit too? Most people guess yes, because the model already fits. The guess is wrong, and the reason deserves a few minutes. In this lesson, we first count the memory that training needs. Then we meet Lora, a thin patch that trains next to a frozen model. After that, we see how to ship the patch, how Q Lora shrinks the base, and which settings to start with."
+  },
+  {
+   "title": "Why training is heavy",
+   "text": "To serve a model, you hold the weights. In B F sixteen, each weight takes two bytes. Training holds much more. Each step runs examples forward through the model and measures the error. Then it works backward through the layers and finds how to move each weight. For full fine-tuning with the Adam optimizer, each weight takes four bytes for itself, in full precision. Its gradient, the direction to move, takes about four bytes more. The optimizer keeps two running averages per weight, about eight bytes more. The total is about sixteen bytes per weight. So a two billion parameter model needs about thirty two gigabytes before anything else. On a thirty two gigabyte Mac, the G P U gets only about twenty one. Then come the activations, the results between the layers. The backward pass needs them, and they grow with the batch size and with the length of each example. One more cost: each full fine-tune makes a new full copy of the model."
+  },
+  {
+   "title": "A thin patch",
+   "text": "The Lora paper makes a bet. The change that a task needs is much simpler than the weights that it changes. So Lora freezes W, the big matrix. Next to it, Lora adds two thin matrices, A and B. The input goes through W as before. The same input also goes through A and then B, and the layer adds the two results. Why thin? Take a matrix of four thousand ninety six by four thousand ninety six. W holds about sixteen point eight million numbers. At rank eight, A has eight rows, and B has eight columns. Together, they hold about sixty five thousand numbers, under half of one percent of the big matrix. Shrink it further to see the trick. A rank one change on a four by four grid stores one column and one row. Their product fills all sixteen cells, and every row is the same pattern with a different scale. Eight numbers describe sixteen. One detail matters at the start. B begins as all zeros, so the patch begins as no change. A begins random, so training can move both."
+  },
+  {
+   "title": "Rank is capacity",
+   "text": "Rank counts the independent directions in the change. A rank eight patch can mix eight of them. The toy script in this lesson makes this visible. Its task needs a change in two directions. At rank one, the loss stops near half its start value, because one direction covers only half the change. At rank two, the loss falls to zero. At rank four, the loss also falls to zero, with twice as many numbers to train. So rank works like the size of a suitcase. Pack what the trip needs, and a bigger suitcase adds only weight. A careful study from Thinking Machines found the same pattern at scale. Lora matched full fine-tuning on small and medium datasets. It fell behind only when the data held more than the adapter had room for."
+  },
+  {
+   "title": "Merge, or keep it separate",
+   "text": "After training, you have a small file called an adapter. Its size depends on the rank and on the layers that you adapt. Rank sixteen on every layer of a two billion parameter model comes to about sixty seven megabytes. You can use the adapter in two ways. First, merge it. B times A adds into W one time, and the result is a normal model with no extra latency. Second, keep it separate. One base model stays in memory, and many adapters sit beside it. Each request names its adapter, and the server picks it. Each layer then pays one small extra multiply per token. With this setup, fifty customers can have fifty fine-tunes on one copy of the model. One rule never changes. An adapter fits only the exact base that it trained on. On a model with other shapes, the load fails. With the same shapes, the load works, and the behavior is unpredictable."
+  },
+  {
+   "title": "Q Lora, and the cousins",
+   "text": "Lora cuts what you train, and the frozen base still fills memory. Q Lora stores the base in four bits and trains the adapter on top. It uses a four bit number format that suits how weights spread, called N F four. It also rounds the scale numbers, and it moves optimizer state out of the G P U during spikes. With these tricks, the paper fine-tuned a sixty five billion parameter model on one G P U with forty eight gigabytes. The trade is time. In one public test on a seven billion parameter model, memory fell by about a third. Training took about half again as long. On a laptop, that trade is usually worth it. Lora also has older cousins. Adapter layers add small new layers inside each block, and they add work on every token. Prompt tuning learns a few vectors before the input, and it trains far fewer numbers. Lora can merge into the weights for zero extra cost, and that helps explain why it won."
+  },
+  {
+   "title": "Settings that matter",
+   "text": "Start from the study by Thinking Machines. Apply Lora to all linear layers, and include the M L P layers. Lora on attention alone did worse, even with the same number of trainable numbers. Use about ten times the learning rate of full fine-tuning, near zero point zero zero zero two. A fair start is rank sixteen with alpha thirty two. Alpha sets the strength of the patch, and the scale is alpha divided by the rank. Train for one to three passes over the data. Watch the validation loss, the loss on examples that you keep out of training. When it starts to rise, the model starts to memorize, so stop. Each library gives slightly different defaults, and the difference is normal. One counterpoint deserves a mention. On very large code and math sets, Lora falls behind full fine-tuning. It also forgets less of what the model knew. So match the rank to the size of your data, and then let your eval decide."
+  },
+  {
+   "title": "Your turn",
+   "text": "Run the toy script at rank four, then at rank one and rank two. Watch where the loss stops. Then set the task to six directions, and predict the smallest rank that works before you run it. Push the learning rate up until the loss blows up, and find the largest rate that still works. Compute the size of an adapter on two attention layers only. In the lesson Build: small fine-tune, you train a real adapter on your Mac with these settings."
+  }
+ ]
+}

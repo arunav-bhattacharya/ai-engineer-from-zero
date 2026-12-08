@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Cents per million",
+   "text": "Picture a cost review on your payments team. Some providers sell a million tokens for a few cents. A teammate asks a fair question. Can a GPU of our own beat the API bill? In the lesson Running models locally, you ran open models on your Mac. In this lesson we look at the serving side. Why is one token cheap and another one expensive? How fast can one chip go? And how do you measure your own model, before you promise anything to the cost review?"
+  },
+  {
+   "title": "Two phases",
+   "text": "Every request runs in two phases. The first phase is prefill. The model reads your whole prompt in one pass. It fills the K V cache, the saved keys and values of every token so far. The second phase is decode. The model writes the reply one token per pass. Each pass reads every weight from the memory of the G P U again. Why again? The math units of a chip have only a few tens of megabytes of fast memory beside them. Sixteen gigabytes of weights never fit there, so the weights stream in for every pass."
+  },
+  {
+   "title": "Why memory decides",
+   "text": "Now look at one chip. The H one hundred reads about three point three five terabytes per second from its memory. Its math units do about one thousand trillion operations per second. So the chip can do about three hundred operations for every byte that it reads. Decode for one user does about two operations per weight, and in B F sixteen it reads two bytes per weight. So decode does about one operation per byte, and the math units wait most of the time. Prefill is different. The whole prompt is known at the start, so thousands of prompt tokens share each read of the weights. Prefill is bound by compute. Decode is bound by memory. A quick ceiling for one user is the bandwidth divided by the bytes per token. For an eight billion parameter model in B F sixteen, that ceiling is about two hundred ten tokens per second. Your Mac follows the same rule, with smaller numbers."
+  },
+  {
+   "title": "Four numbers, and goodput",
+   "text": "Four numbers describe speed. Time to first token is the wait in the queue plus prefill. Time per output token is the gap between later tokens, the decode speed that one user feels. Total latency adds the two together. Throughput counts output tokens per second across all users. Throughput alone can fool you. Add more users, and throughput often rises a little while each user waits much longer. So count goodput: the requests per second that meet both of your speed targets. Cost follows from goodput. Divide the price of the G P U per hour by the millions of good tokens per hour. A late answer is wasted work, so it never counts."
+  },
+  {
+   "title": "A cheaper model",
+   "text": "Since decode waits on memory, you have two ways to make each token cheaper. Read fewer bytes per step, or take fewer steps. A smaller model reads fewer bytes. Quantize the weights to four bits, distill a small student from a big teacher, or prune the parts that matter least. For fewer steps, use speculative decoding. A cheap guesser drafts a few tokens, such as: your bill is due Friday. The big model checks all of them in one pass. It agrees up to the word due, and then it writes Monday. So it keeps four draft tokens, adds its own Monday, and gets five tokens from one pass. The check costs about the same as one normal step, because decode waits on memory anyway."
+  },
+  {
+   "title": "A cheaper service",
+   "text": "The biggest trick for the service is a batch. One read of the weights serves many users in the same step. Static batching runs a fixed group until the longest reply ends, so short replies sit idle. Continuous batching lets finished requests leave after every step, and waiting requests join at once. Three more levers help. Prefix caching keeps the K V cache of a shared prompt start, so the next request skips part of prefill. A split of prefill and decode onto different machines steadies the slow requests, but it adds no throughput. Last, more G P Us. Copy the whole model for more users, or split each layer across the chips of one machine for bigger models."
+  },
+  {
+   "title": "Find the knee",
+   "text": "One request tells you nothing about capacity. Ramp up the users instead: one, then two, four, eight, sixteen and thirty two. At each level, record the slow tail of time to first token and time per output token, the tokens per second, and the errors. Then count goodput. Somewhere the curve bends. Tokens per second stops rising, and the slow requests start late. That point is the knee, and you plan to run below it. Against a provider, rate limits come first. A request over the limit gets an error with the code four two nine. Count every one of those as an error in your results, and test with a separate key, so a test never starves real traffic."
+  },
+  {
+   "title": "Engines, and your turn",
+   "text": "When you host a model yourself, an engine does all of this work. V L L M and S G Lang bring paged memory, continuous batching, prefix caching and drafts. Ollama serves one request at a time unless you raise a setting. The M L X server on a Mac batches requests by default. All of them speak the Open A I interface, so your client code stays the same. Now your turn. Measure time to first token and time per output token on your Mac. Then start the pretend server with eight slots, ramp up the users, and find the knee. Move it with four slots, and price a million good tokens. The lesson KV cache blocks and FlashAttention by hand opens up that paged memory, one block at a time."
+  }
+ ]
+}

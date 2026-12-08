@@ -1,0 +1,226 @@
+{
+ "slug": "w11d7-review",
+ "title": "Fine-tune it, or not?",
+ "duration": 211.723,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 20.586,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 7.382,
+     "text": "Picture an interview. The question: do we fine-tune a model, so that our support bot knows our fees?"
+    },
+    {
+     "start": 8.782,
+     "end": 13.356,
+     "text": "Many people say yes at once. Training sounds like the serious answer."
+    },
+    {
+     "start": 14.506,
+     "end": 19.386,
+     "text": "So what is the better first answer? In about three minutes, we find out."
+    }
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "start": 20.586,
+   "end": 36.533,
+   "lines": [
+    {
+     "start": 21.386,
+     "end": 23.677,
+     "text": "Start with what you already know: a prompt."
+    },
+    {
+     "start": 24.627,
+     "end": 29.192,
+     "text": "You write instructions, you add a few examples, and you score the bot on held-out cases."
+    },
+    {
+     "start": 30.142,
+     "end": 35.333,
+     "text": "That score is the baseline. Every later change must beat it, on the same cases."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 36.533,
+   "end": 60.646,
+   "lines": [
+    {
+     "start": 37.333,
+     "end": 40.618,
+     "text": "The obvious fix: train the fees into the weights of the model."
+    },
+    {
+     "start": 41.568,
+     "end": 46.6,
+     "text": "The first run looks great. Then the fees change at the end of the quarter."
+    },
+    {
+     "start": 47.75,
+     "end": 54.103,
+     "text": "Now you need new rows, a new training run and a new eval. And the old fee still sits in the weights."
+    },
+    {
+     "start": 55.053,
+     "end": 59.446,
+     "text": "Well, the model learned our fees. And now we own a retrain every quarter."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 60.646,
+   "end": 112.513,
+   "lines": [
+    {
+     "start": 61.446,
+     "end": 69.372,
+     "text": "Picture a new hire at your support desk. You train the hire on habits: how to greet, how to label a ticket, how to format a reply."
+    },
+    {
+     "start": 70.522,
+     "end": 78.024,
+     "text": "But nobody makes the hire memorize the fee list. The fee handbook sits on the shelf, and the hire looks up each fee."
+    },
+    {
+     "start": 78.974,
+     "end": 86.935,
+     "text": "Map it. The hire is the model, and the habit training is a LoRA adapter. The handbook on the shelf is RAG."
+    },
+    {
+     "start": 87.885,
+     "end": 94.377,
+     "text": "A contractor from an agency is a closed API. The agency decides where the contractor works next year."
+    },
+    {
+     "start": 95.327,
+     "end": 102.818,
+     "text": "And training fits one person. A different hire starts again from zero, as an adapter fits only its base model."
+    },
+    {
+     "start": 103.768,
+     "end": 111.313,
+     "text": "Where it breaks: a hire serves one customer at a time. A model serves many at once, and each one needs room in memory."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "start": 112.513,
+   "end": 141.245,
+   "lines": [
+    {
+     "start": 113.313,
+     "end": 119.712,
+     "text": "Shrink it to real numbers. Llama three with eight billion parameters takes sixteen gigabytes of weights."
+    },
+    {
+     "start": 120.662,
+     "end": 125.775,
+     "text": "Each token of context needs about one hundred thirty one thousand bytes of K V cache."
+    },
+    {
+     "start": 126.725,
+     "end": 132.583,
+     "text": "Pause and guess. One user at one hundred twenty eight thousand tokens: how much cache?"
+    },
+    {
+     "start": 133.983,
+     "end": 140.045,
+     "text": "About sixteen gigabytes, as much as the weights. A second user at that length adds sixteen more."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 141.245,
+   "end": 159.577,
+   "lines": [
+    {
+     "start": 142.045,
+     "end": 146.057,
+     "text": "The rule has a short form: facts on the shelf, habits in the weights."
+    },
+    {
+     "start": 147.007,
+     "end": 153.208,
+     "text": "Facts go to RAG, because facts change. Habits go to a LoRA adapter, after the baseline."
+    },
+    {
+     "start": 154.158,
+     "end": 158.377,
+     "text": "And before you serve it, add up the weights and the cache, for every user at once."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 159.577,
+   "end": 188.982,
+   "lines": [
+    {
+     "start": 160.377,
+     "end": 166.818,
+     "text": "So, do we always fine-tune the habits? No. Three limits."
+    },
+    {
+     "start": 167.768,
+     "end": 173.913,
+     "text": "First, the adapter must beat the baseline on held-out rows. Clean the data, and split it by customer."
+    },
+    {
+     "start": 174.863,
+     "end": 181.639,
+     "text": "Second, platforms change. OpenAI stops all new fine-tuning jobs in January twenty twenty seven."
+    },
+    {
+     "start": 182.589,
+     "end": 187.782,
+     "text": "Third, the adapter fits one base model. When the base changes, you train again."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 188.982,
+   "end": 211.723,
+   "lines": [
+    {
+     "start": 189.782,
+     "end": 194.492,
+     "text": "Back to the interview. Do we fine-tune a model so that the bot knows our fees?"
+    },
+    {
+     "start": 195.892,
+     "end": 200.172,
+     "text": "No. Fees are facts, so they go on the shelf, with RAG."
+    },
+    {
+     "start": 201.122,
+     "end": 206.783,
+     "text": "Fine-tune a habit, and only when it beats the baseline. Then size the memory before you serve."
+    },
+    {
+     "start": 207.733,
+     "end": 210.523,
+     "text": "The moral: measure first, and keep facts on the shelf."
+    }
+   ]
+  }
+ ]
+}

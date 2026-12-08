@@ -1,0 +1,241 @@
+{
+ "slug": "w11d6-patches",
+ "title": "How a model reads an image, and what it costs",
+ "duration": 222.14,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 22.717,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 6.08,
+     "text": "A customer uploads a phone photo of a paper bill. The file weighs three megabytes."
+    },
+    {
+     "start": 7.03,
+     "end": 11.902,
+     "text": "A teammate asks a fair question. What does this one photo cost to send to the model?"
+    },
+    {
+     "start": 13.302,
+     "end": 17.911,
+     "text": "Most people reach for the file size. A bigger file means a bigger bill."
+    },
+    {
+     "start": 18.861,
+     "end": 21.517,
+     "text": "In about three minutes, we find out what the model really counts."
+    }
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "start": 22.717,
+   "end": 44.291,
+   "lines": [
+    {
+     "start": 23.517,
+     "end": 26.026,
+     "text": "Start with what you know from the lesson Tokens."
+    },
+    {
+     "start": 26.976,
+     "end": 30.646,
+     "text": "A model reads tokens, and you pay for each one, in and out."
+    },
+    {
+     "start": 31.596,
+     "end": 36.719,
+     "text": "For text, a tokenizer cuts the words into small pieces, a few characters at a time."
+    },
+    {
+     "start": 37.669,
+     "end": 43.091,
+     "text": "A photo holds no characters at all. So something must turn pixels into tokens first."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 44.291,
+   "end": 72.367,
+   "lines": [
+    {
+     "start": 45.091,
+     "end": 47.803,
+     "text": "The obvious fix for cost: compress the photo."
+    },
+    {
+     "start": 48.753,
+     "end": 54.867,
+     "text": "Save it at a lower quality, and the file drops to three hundred kilobytes. Ten times smaller."
+    },
+    {
+     "start": 55.817,
+     "end": 64.112,
+     "text": "Send both copies, and read the token count of each. These file sizes are made up. The counts follow the real rule."
+    },
+    {
+     "start": 65.062,
+     "end": 71.167,
+     "text": "Both copies cost about four thousand seven hundred forty tokens. Well, so much for compression."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 72.367,
+   "end": 112.003,
+   "lines": [
+    {
+     "start": 73.167,
+     "end": 76.431,
+     "text": "Picture a print shop with a scanner that charges by the tile."
+    },
+    {
+     "start": 77.381,
+     "end": 82.282,
+     "text": "It lays a grid of small squares over your page, and it bills one coin per square."
+    },
+    {
+     "start": 83.232,
+     "end": 89.939,
+     "text": "A heavy page and a thin page of the same size cost the same. A page too big for the glass shrinks first."
+    },
+    {
+     "start": 90.889,
+     "end": 98.02,
+     "text": "Map it. The page is the image. Each tile is a square of twenty eight by twenty eight pixels."
+    },
+    {
+     "start": 98.97,
+     "end": 103.727,
+     "text": "Each coin is one token. The glass is the size limit of the model."
+    },
+    {
+     "start": 104.677,
+     "end": 110.803,
+     "text": "Where it breaks: the scanner copies exact text. The model reads the squares and makes a guess."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "start": 112.003,
+   "end": 141.867,
+   "lines": [
+    {
+     "start": 112.803,
+     "end": 118.324,
+     "text": "Shrink it to one small image, one thousand pixels wide and one thousand pixels tall."
+    },
+    {
+     "start": 119.274,
+     "end": 122.889,
+     "text": "Pause and guess. How many tokens does it cost?"
+    },
+    {
+     "start": 124.289,
+     "end": 131.165,
+     "text": "Divide each side by twenty eight, and round up. Thirty six squares across, and thirty six down."
+    },
+    {
+     "start": 132.115,
+     "end": 140.667,
+     "text": "Thirty six times thirty six makes one thousand two hundred ninety six tokens. The script in the lesson prints the same number."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 141.867,
+   "end": 166.443,
+   "lines": [
+    {
+     "start": 142.667,
+     "end": 145.57,
+     "text": "The name for the scanner part: a vision encoder."
+    },
+    {
+     "start": 146.52,
+     "end": 151.898,
+     "text": "It cuts the image into patches, and it turns each patch into a vector, a list of numbers."
+    },
+    {
+     "start": 152.848,
+     "end": 159.225,
+     "text": "The vectors go to the language model, right next to the text of your question. One patch is one token."
+    },
+    {
+     "start": 160.175,
+     "end": 165.243,
+     "text": "The size of the file never enters the math. Only the width and the height count."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 166.443,
+   "end": 200.812,
+   "lines": [
+    {
+     "start": 167.243,
+     "end": 173.3,
+     "text": "So, is width times height the whole story? Not quite. Three limits."
+    },
+    {
+     "start": 174.25,
+     "end": 183.309,
+     "text": "First, Claude shrinks a big image to fit its limit. On the Claude five point five models, one image stops at four thousand seven hundred eighty four tokens."
+    },
+    {
+     "start": 184.259,
+     "end": 191.861,
+     "text": "Second, a crop of the amount box costs six hundred forty five tokens, about eighty six percent less. The card number stays out too."
+    },
+    {
+     "start": 192.811,
+     "end": 199.612,
+     "text": "Third, too small breaks the reading. Tiny images, under about two hundred pixels, can make the model misread the numbers."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 200.812,
+   "end": 222.14,
+   "lines": [
+    {
+     "start": 201.612,
+     "end": 204.63,
+     "text": "Back to the teammate and the three megabyte photo."
+    },
+    {
+     "start": 205.58,
+     "end": 210.444,
+     "text": "The answer: about four thousand seven hundred forty tokens, whatever the size of the file."
+    },
+    {
+     "start": 211.394,
+     "end": 216.32,
+     "text": "The moral: the model pays for squares. The bytes of the file never count."
+    },
+    {
+     "start": 217.47,
+     "end": 220.94,
+     "text": "So crop to what the model needs, and check every number that comes back."
+    }
+   ]
+  }
+ ]
+}

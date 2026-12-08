@@ -1,0 +1,132 @@
+{
+ "lesson": "w11d4",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w11d4.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Serving a 2B model in bf16 needs about 4 GB, at 2 bytes per weight. On a 32 GB Mac, the GPU gets about 21 GB.",
+     "say": "Serving a two billion parameter model in B F sixteen needs about four gigabytes, at two bytes per weight. On a thirty two gigabyte Mac, the G P U gets about twenty one gigabytes."
+    },
+    {
+     "text": "Full training keeps more per weight: the weight in fp32, a gradient, and two running averages for Adam. The total is about 16 bytes per weight, or 32 GB.",
+     "say": "Full training keeps more per weight: the weight in full precision, a gradient, and two running averages for the optimizer. The total is about sixteen bytes per weight, or thirty two gigabytes."
+    },
+    {
+     "text": "The activations come on top, and they grow with the batch and the length. The run spills far past the limit."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Full fine-tuning needs about 16 bytes per weight, plus activations."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "In each layer, a big matrix W multiplies the input x. At 4,096 by 4,096, W holds about 16.8 million numbers.",
+     "say": "In each layer, a big matrix called W multiplies the input. At four thousand ninety six by four thousand ninety six, W holds about sixteen point eight million numbers."
+    },
+    {
+     "text": "LoRA freezes W. It sends the same input through two thin matrices, A and B, and adds their result to the output of the big matrix.",
+     "say": "Lora freezes W. It sends the same input through two thin matrices, A and B, and adds their result to the output of the big matrix."
+    },
+    {
+     "text": "B starts at zero, so the patch starts as no change. At rank 8, A and B hold 65,536 numbers, about 0.4% of W.",
+     "say": "B starts at zero, so the patch starts as no change. At rank eight, A and B hold about sixty five thousand numbers, under half of one percent of W."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Only A and B train. W stays frozen."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Take a task that needs a change in two directions. A rank-1 adapter fits only one direction, so the loss stops near half.",
+     "say": "Take a task that needs a change in two directions. A rank one adapter fits only one direction, so the loss stops near half."
+    },
+    {
+     "text": "Rank 2 fits the whole change. The loss falls to zero, and the adapter trains only 1.6% as many numbers as the full matrix.",
+     "say": "Rank two fits the whole change. The loss falls to zero, and the adapter trains only one point six percent as many numbers as the full matrix."
+    },
+    {
+     "text": "Rank 4 also reaches zero, with twice as many numbers to train. Past what the task needs, more rank buys nothing.",
+     "say": "Rank four also reaches zero, with twice as many numbers to train. Past what the task needs, more rank buys nothing."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Treat rank as a capacity limit, and give it only what the task needs."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "After training, the adapter is a small file. Rank 16 on every layer of a 2B model takes about 67 MB.",
+     "say": "After training, the adapter is a small file. Rank sixteen on every layer of a two billion parameter model takes about sixty seven megabytes."
+    },
+    {
+     "text": "Merge it, and B times A adds into W one time. The result is a normal model with no extra latency."
+    },
+    {
+     "text": "Or keep the adapters separate on one base. Each request names its adapter, and the server picks it. Each layer pays one small extra multiply."
+    },
+    {
+     "text": "An adapter fits only its own base. On another model, it fails to load, or it loads and behaves unpredictably."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Train and serve an adapter on the exact same base model."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "LoRA on an 8B base in bf16 needs about 17 GB. With the activations on top, the run is tight in 21 GB.",
+     "say": "Lora on an eight billion parameter base in B F sixteen needs about seventeen gigabytes. With the activations on top, the run is tight in twenty one gigabytes."
+    },
+    {
+     "text": "QLoRA stores the frozen base in 4-bit. The same 8B run now needs about 6 GB, with room for the activations.",
+     "say": "Q Lora stores the frozen base in four bits. The same run now needs about six gigabytes, with room for the activations."
+    },
+    {
+     "text": "The trade is time. In one test on a 7B model, memory fell by about a third, and training took about half again as long.",
+     "say": "The trade is time. In one test on a seven billion parameter model, memory fell by about a third, and training took about half again as long."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "QLoRA trades training time for memory."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Start with rank 16 and alpha 32, on all linear layers. The MLP layers matter most.",
+     "say": "Start with rank sixteen and alpha thirty two, on all linear layers. The M L P layers matter most."
+    },
+    {
+     "text": "Use a learning rate near 2e-4, about 10 times the rate for full fine-tuning.",
+     "say": "Use a learning rate near zero point zero zero zero two, about ten times the rate for full fine tuning."
+    },
+    {
+     "text": "Train for 1 to 3 epochs. Stop when the validation loss rises, and let your eval decide.",
+     "say": "Train for one to three epochs. Stop when the validation loss rises, and let your eval decide."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "w11d9 builds a clean training set from real logs."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,484 @@
+{
+ "id": "w11d8",
+ "title": "Inference optimization: how serving gets fast and cheap",
+ "minutes": 45,
+ "goal": "By the end, you can explain why memory limits decode, and measure TTFT, TPOT and goodput under load. You can also name the serving trick that cuts each cost.",
+ "guess": {
+  "q": "One user gets a long reply from a self-hosted model on a big GPU. What mostly limits how fast the words appear?",
+  "options": [
+   "How many math operations per second the GPU can do",
+   "How fast the GPU can read the weights of the model from its memory",
+   "The network link between the user and the server",
+   "How fast the tokenizer turns text into tokens"
+  ],
+  "answer": 1,
+  "why": "Each new token needs a full pass that reads every weight once and does very little math with it. So the speed of the memory sets the pace, and the math units mostly wait."
+ },
+ "terms": [
+  {
+   "term": "Prefill",
+   "plain": "The first phase of a request: the model reads the whole prompt in one pass."
+  },
+  {
+   "term": "Decode",
+   "plain": "The second phase: the model writes the reply one token per pass."
+  },
+  {
+   "term": "Memory bandwidth",
+   "plain": "How many bytes per second a chip can move from its memory to its math units."
+  },
+  {
+   "term": "TPOT (time per output token)",
+   "plain": "The average gap between reply tokens after the first one."
+  },
+  {
+   "term": "Goodput",
+   "plain": "Requests per second that meet all your speed targets. Late requests do not count."
+  },
+  {
+   "term": "Continuous batching",
+   "plain": "Requests join and leave a running batch after every step, so no slot stays empty."
+  },
+  {
+   "term": "p95",
+   "plain": "The time that 95% of requests beat. It shows how the slowest 1 in 20 requests feel."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Two phases, and why memory decides",
+   "body": "You ran models on your Mac in w11d2. Some providers sell a million tokens for a few cents. How can they? This lesson looks at the serving side, and at how to measure your own model.\n\nEvery request runs in two phases:\n\n1. Prefill: the model reads your whole prompt in one pass. It fills the KV cache from w11d2, the saved keys and values of every token so far.\n2. Decode: the model writes the reply one token per pass. Each pass reads every weight from GPU memory again.\n\nWhy again? The math units of a chip have only a few tens of megabytes of fast memory beside them. That is far too little for 16 GB of weights, so the weights stream in for every pass.\n\nNow look at the chip. [The H100 page of NVIDIA](https://www.nvidia.com/en-us/data-center/h100/) lists the H100 SXM like this:\n\n- 80 GB of memory\n- 3.35 TB/s of memory bandwidth\n- 1,979 trillion BF16 (16-bit) operations per second, marked \"with sparsity\"\n\nSparsity skips math on weights that are zero in a fixed pattern. [The Hopper write-up of NVIDIA](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/) says that sparsity doubles the figure, so ordinary math runs at about 1,000 trillion operations per second. That gives about 300 operations for every byte that the chip reads.\n\nDecode for one user does about 2 operations per weight, one multiply and one add. In bf16, it reads 2 bytes per weight. So decode does about 1 operation per byte, and the math units stay idle most of the time.\n\nThe two phases hit different limits:\n\n- Prefill is compute-bound. The whole prompt is known at the start, so thousands of prompt tokens go through each layer together and share each read of the weights.\n- Decode is bound by memory bandwidth. Each weight is read for a single token, because token 6 does not exist until the model writes token 5.\n\n[The H200 of NVIDIA](https://www.nvidia.com/en-us/data-center/h200/) shows the point. It lists the same math speed, with 141 GB at 4.8 TB/s, and NVIDIA claims up to 1.9 times faster Llama 2 70B inference. A quick ceiling for one user is the bandwidth divided by the bytes that each token reads. For an 8B model in bf16, 3.35 TB/s over 16 GB gives about 210 tokens per second.\n\n**Decode waits on memory: to make it faster, read fewer bytes per step or take fewer steps.**\n\nYour Mac follows the same rule. Apple lists the M2 Max at [400 GB/s of unified memory bandwidth](https://www.apple.com/uk/newsroom/2023/01/apple-unveils-m2-pro-and-m2-max-next-generation-chips-for-next-level-workflows/). At 4-bit, `qwen3.5:4b` reads about 3.3 GB per token, so its ceiling is about 120 tokens per second.",
+   "refs": [
+    {
+     "title": "Splitwise: phase splitting for LLM inference (Patel et al., 2023)",
+     "url": "https://arxiv.org/abs/2311.18677",
+     "kind": "read"
+    },
+    {
+     "title": "LLM inference performance engineering: best practices (Databricks)",
+     "url": "https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices",
+     "kind": "read"
+    },
+    {
+     "title": "Apple unveils M2 Pro and M2 Max (Apple Newsroom, 2023)",
+     "url": "https://www.apple.com/uk/newsroom/2023/01/apple-unveils-m2-pro-and-m2-max-next-generation-chips-for-next-level-workflows/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Find the decode ceiling of your Mac",
+    "minutes": 4,
+    "steps": [
+     "Run `ollama run qwen3.5:4b --verbose --think=false \"Write four sentences about autopay.\"`.",
+     "Note the `prompt eval rate` line and the `eval rate` line.",
+     "Divide the bandwidth of your chip by the size of the model from `ollama list`. The result is the ceiling for decode.",
+     "Divide your `eval rate` by that ceiling. That share is your MBU, the share of the bandwidth that you use."
+    ],
+    "expect": "`prompt eval rate` is usually higher than `eval rate`, because prefill shares each read of the weights across many prompt tokens. `eval rate` stays below the ceiling, about 120 tokens per second on an M2 Max, because no chip reaches its full bandwidth. Your exact rates depend on the Mac and on the other apps that run."
+   }
+  },
+  {
+   "h": "The numbers: latency, goodput and cost",
+   "body": "Four numbers describe speed. [The inference guide of Databricks](https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices) uses the same names:\n\n- Time to first token (TTFT): from the request to the first token. It is the wait in the queue plus prefill.\n- Time per output token (TPOT): the gap between later tokens. It is the decode speed that one user feels.\n- Total latency: TTFT, plus TPOT times the number of output tokens.\n- Throughput: output tokens per second across all users. The owner of the GPU cares about this one.\n\nThroughput alone can fool you. Put more users on a server, and throughput often rises a little while each user waits much longer. So count goodput: the requests per second that meet your targets for both TTFT and TPOT. [DistServe](https://arxiv.org/abs/2401.09670), a research paper on serving, defines it this way.\n\nTwo utilization numbers say how much of the chip you use:\n\n- MFU (model FLOPs utilization) is the math done per second, divided by the peak math. FLOPs stands for floating-point operations. Prefill can run high: [Pope et al.](https://arxiv.org/abs/2211.05102) reached 76% in large batches of prompts.\n- MBU (model bandwidth utilization) is the bytes read per second, divided by the peak bandwidth. In the example of Databricks, a 7B model in 16-bit takes 14 ms per token. It moves about 1 TB/s, which is 50% of a 2 TB/s chip.\n\nCost follows from these numbers. The cost per million tokens is the GPU price per hour, divided by the millions of good output tokens per hour. For example, a GPU at $3 an hour that makes 9 million good tokens an hour costs about 33 cents per million. Use goodput here, because a late answer is wasted work.",
+   "refs": [
+    {
+     "title": "DistServe: disaggregating prefill and decoding for goodput (Zhong et al., 2024)",
+     "url": "https://arxiv.org/abs/2401.09670",
+     "kind": "read"
+    },
+    {
+     "title": "LLM inference performance engineering: best practices (Databricks)",
+     "url": "https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Measure TTFT and TPOT on local Ollama",
+    "minutes": 5,
+    "steps": [
+     "Save `w11/ttft_local.py` from The code.",
+     "Run `uv run python w11/ttft_local.py`. It warms up the model, then streams a short prompt and a long prompt.",
+     "Compare TTFT and TPOT between the two lines."
+    ],
+    "expect": "Two lines, `short` and `long`. Each line shows the prompt tokens, TTFT, TPOT, the tokens per second and the total time. The long prompt of about 2,000 tokens has a much higher TTFT, because prefill grows with the prompt. TPOT stays about the same, because the length of the prompt has little effect on decode."
+   }
+  },
+  {
+   "h": "Making the model cheaper to run",
+   "body": "You can make each token cheaper in two ways: read fewer bytes per step, or take fewer decode steps.\n\nFewer bytes means a smaller model:\n\n- Quantization: w11d2 did the memory math. 4-bit weights are a quarter of bf16, so decode reads a quarter as much.\n- Distillation: train a small student model to copy a big teacher. [DistilBERT](https://arxiv.org/abs/1910.01108), a small copy of the BERT model of Google, was 40% smaller and 60% faster. It kept 97% of the language skill of the teacher.\n- Pruning: cut the parts that matter least, then train briefly to recover. [Minitron](https://arxiv.org/abs/2407.14679), from NVIDIA, cut a 15B model down to 8B and 4B.\n\nFewer steps means speculative decoding. A cheap guesser drafts a few tokens. The big model checks all of them in one pass and keeps the ones that it agrees with. Say that the draft is \"your bill is due Friday\". The big model agrees up to \"due\", but it writes \"Monday\". It keeps 4 draft tokens, adds its own \"Monday\", and gets 5 tokens from one pass.\n\nThe check works like a small prefill: the draft tokens are already known, so they go through together. Five tokens cost about the same as one, because decode waits on memory anyway. [Leviathan et al.](https://arxiv.org/abs/2211.17192) got 2 to 3 times faster decode with \"identical outputs\". The guesser can be one of two kinds:\n\n- A small draft model from the same family.\n- An n-gram lookup. It finds the last few tokens (an n-gram) earlier in the prompt, and copies the tokens that came next. [Prompt lookup decoding](https://github.com/apoorvumang/prompt-lookup-decoding) averaged about 2.4 times faster on summaries and on questions about a document.\n\nLast come tricks for attention and the KV cache:\n\n- PagedAttention stores the KV cache in small blocks, like the memory pages of an operating system. Without it, each request reserves room for its longest possible reply, and most of that room stays empty. With pages, memory goes out as the reply grows, so more users fit.\n- [FlashAttention](https://arxiv.org/abs/2205.14135) computes exact attention in tiles that fit in the small, fast memory on the chip. So it makes far fewer slow trips to the main memory.\n- Prefix caching keeps the KV cache of a shared start of the prompt, so the next request skips that part of prefill.",
+   "refs": [
+    {
+     "title": "Fast inference from transformers via speculative decoding (Leviathan et al.)",
+     "url": "https://arxiv.org/abs/2211.17192",
+     "kind": "read"
+    },
+    {
+     "title": "vLLM docs: speculative decoding",
+     "url": "https://docs.vllm.ai/en/latest/features/speculative_decoding/",
+     "kind": "docs"
+    },
+    {
+     "title": "FlashAttention (Dao et al., 2022)",
+     "url": "https://arxiv.org/abs/2205.14135",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Benchmark tokens per second across sizes",
+    "minutes": 5,
+    "steps": [
+     "Run `MODEL=qwen3.5:0.8b uv run python w11/ttft_local.py`. You pulled this model in w11d2.",
+     "Run it with `MODEL=qwen3.5:4b`, then with `MODEL=qwen3.5:9b`.",
+     "Put the three TPOT values next to the three sizes from `ollama list`."
+    ],
+    "expect": "TPOT grows with the size of the model, roughly in line with the bytes that each decode step reads. The 0.8B model is several times faster than the 9B model. Quantization works the same way: fewer bytes, faster steps."
+   }
+  },
+  {
+   "h": "Making the service cheaper to run",
+   "body": "Decode leaves the math units idle. So the biggest trick for the service is a batch: one read of the weights serves many users in the same step. Batches come in three styles:\n\n- Static: take a fixed group, and run it until the longest reply ends. Short replies wait for long ones.\n- Dynamic: wait for a full batch or a time limit, then run it. [The dynamic batcher of NVIDIA Triton](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html), part of the model server of NVIDIA, works this way.\n- Continuous: after every step, finished requests leave and waiting requests join. [Orca](https://www.usenix.org/conference/osdi22/presentation/yu), a research serving system, introduced this style.\n\nThe names trip people up. Some posts, such as [the post of Anyscale](https://www.anyscale.com/blog/continuous-batching-llm-inference), use \"dynamic batching\" for continuous batching. Check which one a writer means.\n\nThree more levers make the service cheaper:\n\n- Split prefill and decode onto different machines, so a long prompt never stalls the tokens of other users. [The vLLM page](https://docs.vllm.ai/en/latest/features/disagg_prefill.html) says that this helps tail latency, the speed of the slowest requests. It also says that the split \"DOES NOT improve throughput\", and that the feature is experimental.\n- Prompt caching at a provider (w03d6) is prefix caching, sold to you as a discount.\n- Spread the work over more GPUs.\n\nFor that last lever, three kinds of parallelism exist:\n\n- Replicas: whole copies of the model behind a load balancer. More users, at the same speed each.\n- Tensor parallelism: split every layer across the GPUs in one machine. Bigger models fit, and each token gets faster.\n- Pipeline parallelism: put different layers on different machines. Huge models fit, with some delay at each hand-off.\n\n[The scaling guide of vLLM](https://docs.vllm.ai/en/latest/serving/parallelism_scaling/) gives the usual rule: tensor parallelism inside a machine, and pipeline parallelism across machines.",
+   "refs": [
+    {
+     "title": "How continuous batching enables 23x throughput (Anyscale)",
+     "url": "https://www.anyscale.com/blog/continuous-batching-llm-inference",
+     "kind": "read"
+    },
+    {
+     "title": "Orca: iteration-level scheduling (OSDI 2022)",
+     "url": "https://www.usenix.org/conference/osdi22/presentation/yu",
+     "kind": "read"
+    },
+    {
+     "title": "vLLM docs: parallelism and scaling",
+     "url": "https://docs.vllm.ai/en/latest/serving/parallelism_scaling/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Watch batching waste slots",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w11/batching_sim.py`.",
+     "In the file, change `[10, 20, 40, 300]` to `[40]`, so that every reply has the same length. Run it again.",
+     "Change it back."
+    ],
+    "expect": "First `static:  1500 steps, slots busy  22%, mean finish    900` and `continuous:   490 steps, slots busy  68%, mean finish    128`. With equal lengths, both lines show `200 steps, slots busy 100%`, because no slot waits for one long reply."
+   }
+  },
+  {
+   "h": "Load testing a model endpoint",
+   "body": "One request tells you nothing about capacity. To learn the capacity, ramp up the users:\n\n1. Start with 1 concurrent user, then 2, 4, 8, 16 and 32.\n2. At each level, record p95 TTFT, p95 TPOT, p95 total latency, tokens per second and errors.\n3. Count goodput: the requests per second that met both targets.\n4. Find the knee, where tokens per second stops rising and p95 TTFT jumps. Plan to run below it.\n\n**Measure under a ramp of users, and count goodput: one user hides the queue.**\n\n`w11/bench_stream.py` does this in a few lines of asyncio, the built-in way of Python to run many requests at once. For bigger tests, [Locust](https://docs.locust.io/en/stable/what-is-locust.html) lets you write users as Python code. [The `bench serve` command of vLLM](https://docs.vllm.ai/en/latest/cli/bench/serve/) has `--max-concurrency`, `--request-rate` and `--goodput` built in.\n\nAgainst a provider, you hit rate limits before you hit the GPU. [The rate limits of Claude](https://platform.claude.com/docs/en/api/rate-limits) count requests, input tokens and output tokens per minute. A request over the limit gets HTTP 429, often with a `retry-after` header. [The limits of OpenAI](https://developers.openai.com/api/docs/guides/rate-limits) work the same way, and the `x-ratelimit-remaining-tokens` header shows what is left.\n\nRun load tests against a provider in a separate project with its own key, so that a test never starves real traffic. Count every 429 as an error in your results.",
+   "refs": [
+    {
+     "title": "vLLM docs: bench serve options",
+     "url": "https://docs.vllm.ai/en/latest/cli/bench/serve/",
+     "kind": "docs"
+    },
+    {
+     "title": "Locust documentation",
+     "url": "https://docs.locust.io/en/stable/what-is-locust.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Rate limits (Claude API docs)",
+     "url": "https://platform.claude.com/docs/en/api/rate-limits",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Find the knee of a pretend GPU",
+    "minutes": 5,
+    "steps": [
+     "Start `uv run python w11/fake_server.py` in one terminal tab. It has 8 batch slots.",
+     "In another tab, run `LEVELS=1,4,8,16 uv run python w11/bench_stream.py`.",
+     "Find the level where p95 TTFT jumps and `ok %` falls."
+    ],
+    "expect": "A table with one row per level. Up to 8 users, p95 TTFT stays near 0.2 s, and tok/s climbs to about 215. At 16 users, tok/s stays near 216, p95 TTFT jumps to about 2.6 s, and only about 17% of requests meet the targets. The knee sits at the 8 slots."
+   }
+  },
+  {
+   "h": "Serving engines, and when you care",
+   "body": "When you host a model yourself, an engine does all of the above for you. As of October 2026, these are the main engines:\n\n- [vLLM](https://github.com/vllm-project/vllm/releases): v0.32.0 shipped in October 2026. It has PagedAttention, continuous batching, prefix caching and many speculative methods.\n- [SGLang](https://docs.sglang.io/): built around RadixAttention, which reuses the KV cache across prompts that start the same way. [Thoughtworks](https://www.thoughtworks.com/radar/tools/sglang) rates it \"Assess\", its ring for tools worth a look, and notes the gains when prompts share long prefixes.\n- llama.cpp and Ollama: one machine, few users (w11d2). Ollama serves one request at a time, unless you raise `OLLAMA_NUM_PARALLEL`.\n- `mlx_lm.server` on a Mac: it batches requests, up to 32 at a time by default (`--decode-concurrency`).\n- Hugging Face TGI (Text Generation Inference) is now in [maintenance mode](https://huggingface.co/docs/text-generation-inference/index), and it points users to vLLM and SGLang.\n\nvLLM, SGLang, llama.cpp, Ollama and `mlx_lm.server` all speak the OpenAI API, so your client code stays the same. With a hosted API, the provider does the batching, the caching and the drafts behind the endpoint. You see them only as prices, speed and discounts. [Predicted Outputs of OpenAI](https://developers.openai.com/api/docs/guides/predicted-outputs) is one rare place where you give the provider your own draft.\n\nSo when does this matter to an engineer who mostly calls APIs? Three cases:\n\n- You host an open model yourself, for data or cost reasons (w11d1).\n- A cost review asks if a GPU beats the API bill.\n- An interviewer asks why output tokens cost more than input tokens.",
+   "refs": [
+    {
+     "title": "vLLM documentation",
+     "url": "https://docs.vllm.ai/en/latest/",
+     "kind": "docs"
+    },
+    {
+     "title": "SGLang documentation",
+     "url": "https://docs.sglang.io/",
+     "kind": "docs"
+    },
+    {
+     "title": "Thoughtworks Technology Radar: SGLang",
+     "url": "https://www.thoughtworks.com/radar/tools/sglang",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Ollama against a batching server",
+    "minutes": 6,
+    "steps": [
+     "Run `BASE_URL=http://localhost:11434/v1 MODEL=qwen3.5:2b LEVELS=1,4 uv run python w11/bench_stream.py`.",
+     "In another tab, start `uv run mlx_lm.server --model mlx-community/Qwen3.5-2B-4bit --chat-template-args '{\"enable_thinking\": false}'`.",
+     "Run `BASE_URL=http://127.0.0.1:8080/v1 MODEL=default_model LEVELS=1,4 uv run python w11/bench_stream.py`.",
+     "For each server, compare tok/s at 1 user and at 4 users."
+    ],
+    "expect": "Ollama runs one request at a time by default, so the 4 users mostly queue: tok/s barely rises, and p95 TTFT grows. `mlx_lm.server` decodes the 4 requests in one batch, so tok/s rises clearly, and the TPOT of each user grows only a little. You see continuous batching on your own laptop."
+   }
+  }
+ ],
+ "analogy": "Think of a librarian who writes one word at a time. For every word, the librarian walks to the stacks and carries back the whole reference set:\n\n- The walk takes all the time, and the writing takes almost none.\n- If 30 people need their next word from the same books, one walk can serve all 30. One walk for all 30 is a batch.\n- So one busy GPU is much cheaper per token than an idle one.\n\nThe analogy breaks in one place. Each person also keeps their own notes (the KV cache), and the notes grow with every word. The desk fills up, so you cannot add people forever.",
+ "diagram": "<svg viewBox=\"0 0 520 240\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Prefill reads the whole prompt in one pass, then decode writes one token per pass; TTFT covers queue and prefill, TPOT covers each decode step\"><text class=\"ts\" x=\"202\" y=\"28\" font-size=\"11\" text-anchor=\"middle\">compute-bound</text><text class=\"ts\" x=\"346\" y=\"28\" font-size=\"11\" text-anchor=\"middle\">memory-bound</text><rect class=\"bx\" x=\"8\" y=\"40\" width=\"110\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"63\" y=\"67\" font-size=\"13\" text-anchor=\"middle\">Prompt in</text><line class=\"ln\" x1=\"118\" y1=\"62\" x2=\"140\" y2=\"62\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"142\" y=\"40\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"202\" y=\"67\" font-size=\"13\" text-anchor=\"middle\">Prefill</text><line class=\"ln\" x1=\"262\" y1=\"62\" x2=\"284\" y2=\"62\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"286\" y=\"40\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"346\" y=\"67\" font-size=\"13\" text-anchor=\"middle\">Decode step</text><line class=\"ln\" x1=\"406\" y1=\"62\" x2=\"428\" y2=\"62\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"430\" y=\"40\" width=\"82\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"471\" y=\"67\" font-size=\"13\" text-anchor=\"middle\">Reply</text><text class=\"ts\" x=\"202\" y=\"106\" font-size=\"11\" text-anchor=\"middle\">all tokens at once</text><path class=\"lnd\" d=\"M376 84 V112 H316 V90\" fill=\"none\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"346\" y=\"134\" font-size=\"11\" text-anchor=\"middle\">one token per pass</text><line class=\"ln\" x1=\"8\" y1=\"170\" x2=\"280\" y2=\"170\"/><line class=\"ln\" x1=\"8\" y1=\"163\" x2=\"8\" y2=\"177\"/><line class=\"ln\" x1=\"280\" y1=\"163\" x2=\"280\" y2=\"177\"/><text class=\"t\" x=\"144\" y=\"194\" font-size=\"13\" text-anchor=\"middle\">TTFT: queue + prefill</text><line class=\"lnd\" x1=\"292\" y1=\"170\" x2=\"512\" y2=\"170\"/><line class=\"ln\" x1=\"512\" y1=\"163\" x2=\"512\" y2=\"177\"/><text class=\"t\" x=\"402\" y=\"194\" font-size=\"13\" text-anchor=\"middle\">TPOT per token</text><text class=\"ts\" x=\"260\" y=\"226\" font-size=\"11\" text-anchor=\"middle\">total latency = TTFT + TPOT x output tokens</text></svg>",
+ "diagram_caption": "Prefill reads the prompt once and sets TTFT. Decode loops once per token, and each loop reads the weights again.",
+ "worked": {
+  "title": "Price a self-hosted 8B model on one H100",
+  "steps": [
+   {
+    "say": "Find the ceiling for one user. The weights of an 8B model in bf16 take about 16 GB. Each decode step reads all of them, so the bandwidth sets the limit: 3.35 TB/s over 16 GB is about 210 steps a second.",
+    "code": "3.35 TB/s / 16 GB  = about 210 steps per second\nDatabricks saw about 60% MBU at batch size 1 on two H100s\n210 x 0.6          = about 125 tokens per second\n",
+    "lang": "text"
+   },
+   {
+    "say": "Price it at a batch size of 1, with an example price of $3 per GPU-hour. With one user at a time, the GPU writes few tokens per hour, so each token costs a lot. Real servers reach maybe 60% of the ceiling, about 125 tokens a second or 450,000 an hour. So $3 for 0.45 million tokens is about $6.70 per million.",
+    "code": "125 tokens/s x 3,600 s = 450,000 tokens per hour\n$3 / 0.45 million       = about $6.70 per million output tokens\n",
+    "lang": "text"
+   },
+   {
+    "say": "Check that 32 users fit in memory. Each user needs a KV cache. The example 8B shape from w11d2 needs about 131 KB per token. At 4,000 tokens each, that is about 0.5 GB per user, or about 17 GB for 32 users. With 16 GB of weights, the total fits in 80 GB.",
+    "code": "cache: 32 users x 4,096 tokens x 131 KB = about 17 GB\nweights 16 GB + cache 17 GB            = about 33 GB, fits in 80 GB\n",
+    "lang": "text"
+   },
+   {
+    "say": "Price it at a batch size of 32. Each step still reads the weights once for everyone, so a step gets only a little slower. Suppose that your load test shows 12 ms per step (an example number). That gives 32 tokens every 12 ms, about 2,700 a second or 9.6 million an hour. So the cost is about 31 cents per million.",
+    "code": "32 tokens per step / 0.012 s = about 2,670 tokens per second\n2,670 x 3,600                = about 9.6 million tokens per hour\n$3 / 9.6 million             = about $0.31 per million\n",
+    "lang": "text"
+   },
+   {
+    "say": "Switch to goodput. The step of 12 ms meets a TPOT target of 50 ms. But say that 10% of requests miss the TTFT target in the queue. Those requests do not count, so the cost rises to about 35 cents per million.",
+    "code": "2,670 x 0.9 = about 2,400 good tokens per second\n$3 / 8.6 million per hour = about $0.35 per million\n",
+    "lang": "text"
+   },
+   {
+    "say": "Compare with an API. The example price of w03d6 for Haiku 5.5 output is $0.50 per million. Your GPU costs $3 every hour, busy or idle. At 25% average load, your real cost is about four times higher, around $1.40. So hosting the model yourself wins on cost only with steady, heavy traffic, and only if the 8B model passes your evals."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w11/fake_server.py",
+   "src": "# w11/fake_server.py\n# A pretend OpenAI-compatible server that streams slowly, like one busy GPU.\n# No model and no GPU needed. Use it to practice benchmarks and load tests.\n# Run it in its own terminal tab: uv run python w11/fake_server.py   (SLOTS=4 to shrink the batch)\nimport os\nimport json, threading, time\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nPORT = 8811\nSLOTS = int(os.getenv(\"SLOTS\", \"8\"))   # how many requests fit in the running batch (think: KV cache room)\nPREFILL_MS_PER_TOKEN = 0.5 # reading the prompt: fast, all tokens at once\nSTEP_MS = 20               # one decode step for a batch of one\nSTEP_MS_PER_EXTRA = int(os.getenv(\"STEP_MS_PER_EXTRA\", \"2\"))   # each extra request in the batch makes a step a little slower\n\nslots = threading.Semaphore(SLOTS)\nactive = [0]\nlock = threading.Lock()\n\ndef sse(handler, obj):\n    handler.wfile.write(f\"data: {json.dumps(obj)}\\n\\n\".encode())\n    handler.wfile.flush()\n\nclass Handler(BaseHTTPRequestHandler):\n    def log_message(self, *args):\n        pass\n\n    def do_POST(self):\n        req = json.loads(self.rfile.read(int(self.headers[\"Content-Length\"])))\n        prompt = \" \".join(m[\"content\"] for m in req[\"messages\"])\n        prompt_tokens = max(1, len(prompt) // 4)       # rough rule: 4 characters per token\n        n_out = req.get(\"max_tokens\") or 64\n        self.send_response(200)\n        self.send_header(\"Content-Type\", \"text/event-stream\")\n        self.end_headers()\n        with slots:                                    # wait here if the batch is full\n            with lock:\n                active[0] += 1\n            time.sleep(prompt_tokens * PREFILL_MS_PER_TOKEN / 1000)   # prefill\n            for i in range(n_out):                     # decode: one token per step\n                time.sleep((STEP_MS + STEP_MS_PER_EXTRA * (active[0] - 1)) / 1000)\n                sse(self, {\"choices\": [{\"index\": 0, \"delta\": {\"content\": f\"tok{i} \"}}]})\n            with lock:\n                active[0] -= 1\n        if req.get(\"stream_options\", {}).get(\"include_usage\"):\n            usage = {\"prompt_tokens\": prompt_tokens, \"completion_tokens\": n_out,\n                     \"total_tokens\": prompt_tokens + n_out}\n            sse(self, {\"choices\": [], \"usage\": usage})\n        self.wfile.write(b\"data: [DONE]\\n\\n\")\n\nprint(f\"fake server on http://localhost:{PORT}/v1 with {SLOTS} batch slots\", flush=True)\nThreadingHTTPServer.request_queue_size = 128     # let many users connect at once\nThreadingHTTPServer((\"127.0.0.1\", PORT), Handler).serve_forever()\n",
+   "run": "uv run python w11/fake_server.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/bench_stream.py",
+   "src": "# w11/bench_stream.py\n# Measure TTFT, TPOT, p95 latency, throughput and goodput while load ramps up.\n# Works with any OpenAI-compatible server: fake_server.py, Ollama, mlx_lm.server, vLLM or SGLang.\n#   uv run python w11/bench_stream.py                                   against w11/fake_server.py\n#   BASE_URL=http://localhost:11434/v1 MODEL=qwen3.5:4b LEVELS=1,2,4 uv run python w11/bench_stream.py\nimport asyncio, os, statistics, time\nfrom openai import AsyncOpenAI\n\nBASE_URL = os.getenv(\"BASE_URL\", \"http://localhost:8811/v1\")   # mlx_lm.server: http://127.0.0.1:8080/v1\nMODEL = os.getenv(\"MODEL\", \"fake-model\")                       # mlx_lm.server: \"default_model\"\nLEVELS = [int(n) for n in os.getenv(\"LEVELS\", \"1,2,4,8,16,32\").split(\",\")]   # concurrent users\nREQUESTS_PER_USER = 3\nMAX_TOKENS = 64\nSLO_TTFT, SLO_TPOT = 0.5, 0.05          # targets in seconds: first token in 0.5 s, then 50 ms per token\nPROMPT = \"Explain in two sentences why a card payment can show as pending. \" * 20\n\nclient = AsyncOpenAI(base_url=BASE_URL, api_key=\"not-needed\", max_retries=0, timeout=120)\nEXTRA = {\"reasoning_effort\": \"none\"} if \":11434\" in BASE_URL else {}   # local qwen3.5: answer, do not think\n\nasync def one_request():\n    start = time.perf_counter()\n    first, chunks, usage = None, 0, None\n    stream = await client.chat.completions.create(\n        model=MODEL, messages=[{\"role\": \"user\", \"content\": PROMPT}], max_tokens=MAX_TOKENS,\n        stream=True, stream_options={\"include_usage\": True}, **EXTRA)\n    async for chunk in stream:\n        if chunk.usage:\n            usage = chunk.usage\n        if chunk.choices and chunk.choices[0].delta.content:\n            first = first or time.perf_counter()\n            chunks += 1\n    end = time.perf_counter()\n    tokens = usage.completion_tokens if usage else chunks   # chunks are only a rough token count\n    tpot = (end - first) / max(tokens - 1, 1)\n    return {\"ttft\": first - start, \"tpot\": tpot, \"e2e\": end - start, \"tokens\": tokens}\n\nasync def user(results, errors):\n    for _ in range(REQUESTS_PER_USER):\n        try:\n            results.append(await one_request())\n        except Exception as e:                  # under load, count failures (429s, timeouts) too\n            errors.append(type(e).__name__)\n\ndef p95(values):\n    return statistics.quantiles(values, n=20)[-1] if len(values) > 1 else values[0]\n\nasync def main():\n    await one_request()                         # warm up: open the connection, load the model\n    print(f\"{'users':>5} {'p50 ttft':>9} {'p95 ttft':>9} {'p95 tpot':>9} {'p95 e2e':>8} {'tok/s':>7} {'good/s':>7} {'ok %':>5} {'errors':>6}\")\n    for users in LEVELS:\n        results, errors, t0 = [], [], time.perf_counter()\n        await asyncio.gather(*(user(results, errors) for _ in range(users)))\n        wall = time.perf_counter() - t0\n        good = [r for r in results if r[\"ttft\"] <= SLO_TTFT and r[\"tpot\"] <= SLO_TPOT]\n        ttft = [r[\"ttft\"] for r in results]\n        print(f\"{users:>5} {statistics.median(ttft):>8.2f}s {p95(ttft):>8.2f}s \"\n              f\"{p95([r['tpot'] for r in results]) * 1000:>7.0f}ms {p95([r['e2e'] for r in results]):>7.2f}s \"\n              f\"{sum(r['tokens'] for r in results) / wall:>7.0f} {len(good) / wall:>7.2f} \"\n              f\"{100 * len(good) / (len(results) + len(errors)):>4.0f}% {len(errors):>6}\")\n\nasyncio.run(main())\n",
+   "run": "uv run python w11/bench_stream.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/batching_sim.py",
+   "src": "# w11/batching_sim.py\n# A toy GPU with 8 batch slots. Compare static and continuous batching.\n# One \"step\" makes one token for every request in the batch.\nimport random, statistics\n\nrandom.seed(7)\nSLOTS = 8\nlengths = [random.choice([10, 20, 40, 300]) for _ in range(40)]   # reply length in tokens\n\ndef static(lengths):\n    \"\"\"Take 8 requests, run until the longest one ends, then take the next 8.\"\"\"\n    clock, finish, busy = 0, [], 0\n    for i in range(0, len(lengths), SLOTS):\n        group = lengths[i:i + SLOTS]\n        clock += max(group)                  # everyone waits for the slowest reply\n        finish += [clock] * len(group)       # replies go back when the batch ends\n        busy += sum(group)\n    return clock, finish, busy\n\ndef continuous(lengths):\n    \"\"\"After every step, refill any free slot from the queue.\"\"\"\n    queue, running, clock, finish, busy = list(lengths), [], 0, [], 0\n    while queue or running:\n        while queue and len(running) < SLOTS:\n            running.append(queue.pop(0))\n        clock += 1\n        busy += len(running)\n        running = [left - 1 for left in running]\n        finish += [clock] * running.count(0)\n        running = [left for left in running if left > 0]\n    return clock, finish, busy\n\nfor name, fn in [(\"static\", static), (\"continuous\", continuous)]:\n    steps, finish, busy = fn(lengths)\n    print(f\"{name:>10}: {steps:5d} steps, slots busy {100 * busy / (steps * SLOTS):3.0f}%, \"\n          f\"mean finish {statistics.mean(finish):6.0f}, p95 finish {statistics.quantiles(finish, n=20)[-1]:6.0f}\")\n",
+   "run": "uv run python w11/batching_sim.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/ttft_local.py",
+   "src": "# w11/ttft_local.py\n# Time one streamed reply from the local model: time to first token (TTFT), time per output token (TPOT).\n#   uv run python w11/ttft_local.py                 a short prompt, then a long one\n#   MODEL=qwen3.5:0.8b uv run python w11/ttft_local.py\nimport os\nimport time\n\nfrom openai import OpenAI\n\nMODEL = os.getenv(\"MODEL\", \"qwen3.5:4b\")\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nQUESTION = \"In three sentences, why can a card payment show as pending?\"\nLONG = \"Our autopay terms: payments run two days before the due date unless you change them. \" * 120\n\n\ndef timed(prompt):\n    start, first, chunks, usage = time.perf_counter(), None, 0, None\n    stream = client.chat.completions.create(model=MODEL, messages=[{\"role\": \"user\", \"content\": prompt}],\n                                            max_tokens=120, stream=True, reasoning_effort=\"none\",\n                                            stream_options={\"include_usage\": True})\n    for chunk in stream:\n        usage = chunk.usage or usage\n        if chunk.choices and chunk.choices[0].delta.content:\n            first = first or time.perf_counter()\n            chunks += 1\n    end = time.perf_counter()\n    out = usage.completion_tokens if usage else chunks\n    tpot = (end - first) / max(out - 1, 1)\n    return usage.prompt_tokens if usage else 0, out, first - start, tpot, end - start\n\n\ntimed(\"hi\")                                               # warm up: load the model once\nfor name, prompt in ((\"short\", QUESTION), (\"long\", LONG + QUESTION)):\n    p, o, ttft, tpot, total = timed(prompt)\n    print(f\"{name:5} prompt {p:5} tokens: TTFT {ttft * 1000:6.0f} ms, TPOT {tpot * 1000:5.1f} ms \"\n          f\"({1 / tpot:5.1f} tokens/s), {o} tokens in {total:.1f} s\")\n",
+   "run": "uv run python w11/ttft_local.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/spec_speedup.py",
+   "src": "# w11/spec_speedup.py\n\"\"\"Speculative decoding math from Leviathan et al. (2023), Theorem 3.8.\nalpha: the chance that the big model accepts one draft token.\ngamma: draft tokens per step. c: the cost of one draft step, as a share of one big-model step.\nRun: uv run python w11/spec_speedup.py\n\"\"\"\n\n\ndef tokens_per_step(alpha, gamma):\n    \"\"\"Expected tokens from one big-model pass: accepted drafts plus the one token it adds.\"\"\"\n    return (1 - alpha ** (gamma + 1)) / (1 - alpha)\n\n\ndef speedup(alpha, gamma, c):\n    return tokens_per_step(alpha, gamma) / (gamma * c + 1)\n\n\nprint(f\"{'alpha':>5} {'gamma':>5} {'c':>5} {'tokens/step':>12} {'speedup':>8}\")\nfor alpha, gamma, c in [(0.8, 5, 0.05), (0.8, 5, 0.2), (0.5, 5, 0.2), (0.9, 7, 0.05), (0.6, 3, 0.05)]:\n    s = speedup(alpha, gamma, c)\n    note = \"  slower than no draft\" if s < 1 else \"\"\n    print(f\"{alpha:5.1f} {gamma:5} {c:5.2f} {tokens_per_step(alpha, gamma):12.2f} {s:7.2f}x{note}\")\n\nprint(\"\\nBest gamma for c = 0.05:\")\nfor alpha in (0.5, 0.7, 0.9):\n    best = max(range(1, 21), key=lambda g: speedup(alpha, g, 0.05))\n    print(f\"  alpha {alpha}: gamma {best}, {speedup(alpha, best, 0.05):.2f}x\")\n",
+   "run": "uv run python w11/spec_speedup.py"
+  }
+ ],
+ "kotlin": "A vLLM or SGLang server speaks the OpenAI API, so on the JVM side only the base URL changes. In Quarkus LangChain4j, point the OpenAI extension at your server. [The docs of the extension](https://docs.quarkiverse.io/quarkus-langchain4j/dev/openai-chat-model.html) say that it works with \"any provider that supports OpenAI-compatible APIs\":\n\n```properties\nquarkus.langchain4j.openai.base-url=http://localhost:8000/v1\nquarkus.langchain4j.openai.api-key=not-needed\nquarkus.langchain4j.openai.chat-model.model-name=Qwen/Qwen2.5-1.5B-Instruct\nquarkus.langchain4j.openai.timeout=60s\n```\n\nYour `@RegisterAiService` interfaces stay the same. To time a stream in plain LangChain4j, use the streaming model, and note when the first piece arrives:\n\n```kotlin\nval model = OpenAiStreamingChatModel.builder()\n    .baseUrl(\"http://localhost:8000/v1\")   // Ollama: http://localhost:11434/v1, mlx_lm.server: :8080/v1\n    .apiKey(\"not-needed\")\n    .modelName(\"Qwen/Qwen2.5-1.5B-Instruct\")\n    .build()\n\nval start = System.nanoTime()\nvar first = 0L\nmodel.chat(\"Why can a card payment show as pending?\", object : StreamingChatResponseHandler {\n    override fun onPartialResponse(partial: String) {\n        if (first == 0L) { first = System.nanoTime(); println(\"TTFT ${(first - start) / 1_000_000} ms\") }\n    }\n    override fun onCompleteResponse(response: ChatResponse) =\n        println(\"total ${(System.nanoTime() - start) / 1_000_000} ms\")\n    override fun onError(error: Throwable) = error.printStackTrace()\n})\n```\n\nCheck the current LangChain4j docs for the exact names. For load tests from the JVM, run many of these calls on virtual threads or with Mutiny. The math for p95 and goodput stays the same.",
+ "mistake": "The usual mistake: you benchmark with one user and one short prompt, and then you quote the best tokens per second as the capacity. That number hides the queue. Instead:\n\n- Ramp up the concurrent users, with realistic lengths for prompts and replies.\n- Report p95 TTFT, p95 TPOT and goodput at your latency targets.",
+ "tie_in": "This is the same problem as the size of a connection pool for an Oracle database, or of a Temporal worker pool. Throughput climbs until the pool is full. After that, every extra caller waits in the queue, and the p95 goes up fast.",
+ "task": {
+  "title": "Find the knee of a busy server",
+  "steps": [
+   "Run `uv run python w11/ttft_local.py`. Write down the TTFT and TPOT of your Mac for the short prompt and the long prompt.",
+   "Start `uv run python w11/fake_server.py` in one terminal tab. It acts like one GPU with 8 batch slots.",
+   "Run `uv run python w11/bench_stream.py`, and save the table. Note the level where p95 TTFT jumps and goodput falls.",
+   "Restart the server with `SLOTS=4 uv run python w11/fake_server.py`, and run the benchmark again. Write down where the knee moves.",
+   "Restart it with `STEP_MS_PER_EXTRA=6`, as if each user adds more reads of the KV cache. Run again, and compare tokens per second.",
+   "Pick the best level that keeps at least 95% of requests within the targets. At an example price of $3 per GPU-hour, work out the cost per million good output tokens at that level.",
+   "Run `uv run python w11/batching_sim.py`. Make all the reply lengths the same, and see how the gap between static and continuous batching changes.",
+   "Point the benchmark at Ollama: `BASE_URL=http://localhost:11434/v1 MODEL=qwen3.5:4b LEVELS=1,2,4 uv run python w11/bench_stream.py`. Then run `launchctl setenv OLLAMA_NUM_PARALLEL 4`, quit and reopen Ollama, and run it again.",
+   "Write a capacity note of three lines: the knee, the cost per million at that level, and one change that moves the knee.",
+   "Commit your work: `git add -A && git commit -m \"w11d8\"`."
+  ],
+  "hints": [
+   "The knee sits close to the number of batch slots. Past it, new users wait in the queue before prefill even starts.",
+   "The cost per million good tokens is $3 divided by (good tokens per second × 3,600 / 1,000,000). Good tokens per second is the tokens per second, times the share of requests that met both targets.",
+   "With equal reply lengths, static batching wastes far fewer slots, because no request waits for one long reply."
+  ],
+  "done_when": "You have the TTFT and TPOT of your own Mac, and you can name the knee for 4 slots and for 8 slots. You also have a cost per million good tokens, and you can explain why the batching run with equal lengths looks different."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 or 4 sentences why batching makes self-hosted serving cheaper. Mention prefill, decode, memory bandwidth and goodput.",
+  "answer": "Prefill reads the whole prompt in one pass, so it keeps the math of the GPU busy. Decode writes one token per pass and reads every weight again each time, so memory bandwidth limits it, and the math mostly waits. Batching lets one read of the weights serve many users in the same step, so tokens per second grows almost with the batch while the GPU price stays the same. We still watch goodput, because past the knee the extra users only wait in a queue and miss their latency targets."
+ },
+ "recap": [
+  "Prefill reads the prompt in one pass and is compute-bound. It sets most of TTFT.",
+  "Decode writes one token per pass, reads the weights again each time, and is bound by memory bandwidth.",
+  "Measure TTFT, TPOT, p95 latency and goodput under a ramp of load. Numbers from a single user hide the queue.",
+  "A cheaper model: quantize, distill or prune to read fewer bytes. Draft and verify to take fewer steps.",
+  "A cheaper service: continuous batching, prefix caching, and a split of prefill from decode.",
+  "The cost per million tokens is the GPU price per hour, divided by the good tokens per hour."
+ ],
+ "check": [
+  {
+   "q": "A RAG bot sends prompts of 6,000 tokens and gets replies of 150 tokens. Users say that the answer starts late, but then flows quickly. Which change targets the real problem?",
+   "options": [
+    "Add speculative decoding to speed up decode",
+    "Cache the shared start of the prompt, or send less retrieved text",
+    "Quantize the model to 4-bit, so each decode step reads fewer bytes",
+    "Raise max_tokens, so the reply finishes in fewer requests"
+   ],
+   "answer": 1,
+   "why": "A late start with a fast flow is a high TTFT: the prefill of the long prompt. So less prompt work, or cached prompt work, helps most."
+  },
+  {
+   "q": "A self-hosted model rewrites a Kotlin file of 300 lines, where only two lines change. Which trick helps most?",
+   "options": [
+    "Speculative decoding with n-grams, because most output tokens copy text from the prompt",
+    "Pipeline parallelism across two machines",
+    "Static batching with a large batch size",
+    "A split of prefill and decode onto separate machines"
+   ],
+   "answer": 0,
+   "why": "When the reply mostly repeats the input, prompt lookup drafts long runs that the big model accepts in one pass."
+  },
+  {
+   "q": "Your vLLM server goes from 20 to 40 users. Tokens per second rises 5%, but p95 TTFT triples and many requests miss the target. What does this tell you?",
+   "options": [
+    "The model needs a bigger context window",
+    "The GPU has spare compute, so add speculative decoding",
+    "Throughput is up, so the capacity doubled",
+    "You are past the knee: goodput fell, so add a replica or cap the users near 20"
+   ],
+   "answer": 3,
+   "why": "Flat throughput with a rising wait in the queue means that the batch is full. Extra users only wait, and goodput drops."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "An interview question that tests all of this: \"Why do output tokens cost more than input tokens?\" A strong answer has three parts:\n\n1. Input tokens go through prefill, where thousands of tokens share each read of the weights. The math units stay busy.\n2. Output tokens go through decode, one pass per token. Each pass reads the weights again, for very little math.\n3. So an output token uses far more GPU time than an input token, and providers price that in. The example prices of the course charge about five times more for output.\n\nA second favorite: \"How do you cut the cost of serving a 70B model?\" Answer in the order of your checks:\n\n1. Measure first: TTFT, TPOT, goodput and MBU under a realistic ramp.\n2. Quantize the weights to FP8 or 4-bit, then run your evals again.\n3. Turn on continuous batching and prefix caching. vLLM and SGLang do this already.\n4. Add speculative decoding if traffic is light and latency matters.\n5. Route easy traffic to a smaller or distilled model (w10d5).\n\nThree edge cases separate a good answer from a great one:\n\n- Speculative decoding spends spare compute to save time. Under heavy load, the compute is no longer spare. [The docs of vLLM](https://docs.vllm.ai/en/latest/features/speculative_decoding/) aim it at workloads of \"medium-to-low QPS\".\n- A split of prefill and decode steadies latency, and it does not raise throughput. [vLLM](https://docs.vllm.ai/en/latest/features/disagg_prefill.html) says so plainly. [Splitwise](https://arxiv.org/abs/2311.18677) adds a cost angle: decode does not need the newest, most powerful GPU.\n- Batch size has a memory limit. The KV cache of every user must fit next to the weights, so long contexts mean smaller batches. PagedAttention ([Kwon et al.](https://arxiv.org/abs/2309.06180)) raised throughput 2 to 4 times, mostly because it wastes less of that memory.\n\nSpeculative decoding works like a junior writer and a senior editor. The junior drafts a few tokens fast, and the senior checks them all in one pass. It pays when the junior is cheap and usually right. [Leviathan et al.](https://arxiv.org/abs/2211.17192) turn that into a formula for the expected speedup, in their Theorem 3.8: (1 - α^(γ+1)) / ((1 - α)(γc + 1)). The symbols mean this:\n\n- α is the chance that the big model accepts one draft token.\n- γ is the number of draft tokens per step.\n- c is the cost of one draft step, as a share of one step of the big model.\n\nWith α = 0.8, γ = 5 and c = 0.05, the speedup is 2.95 times. A slower draft model, with c = 0.2, cuts it to 1.84 times. Now guess the result when the senior accepts only half of the draft tokens (α = 0.5), with c = 0.2. The result is 0.98 times, slower than no draft at all. `w11/spec_speedup.py` runs these cases. Measure α on your own traffic before you turn the feature on.\n\nThe review, w11d7, has a sheet from symptom to lever for serving speed and cost. Use it to answer a performance question.\n\nOne more honest point. Temperature 0 on a hosted model is still not fully repeatable, and batching is the reason (w01d2). Your request shares a batch with strangers, and the size of the batch changes the math very slightly.\n\nFor reading, [the inference guide of Databricks](https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices) is the clearest single page on these metrics. [The DistServe paper](https://arxiv.org/abs/2401.09670) is worth a skim for its charts of goodput."
+ },
+ "sources": [
+  {
+   "title": "vLLM: Efficient memory management with PagedAttention (Kwon et al., SOSP 2023)",
+   "url": "https://arxiv.org/abs/2309.06180"
+  },
+  {
+   "title": "vLLM docs: speculative decoding",
+   "url": "https://docs.vllm.ai/en/latest/features/speculative_decoding/"
+  },
+  {
+   "title": "vLLM docs: disaggregated prefill",
+   "url": "https://docs.vllm.ai/en/latest/features/disagg_prefill.html"
+  },
+  {
+   "title": "LLM inference performance engineering: best practices (Databricks)",
+   "url": "https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices"
+  }
+ ],
+ "before": [
+  {
+   "id": "w11d2",
+   "idea": "The weights of an 8B model take about 16 GB in bf16. Its KV cache adds about 131 KB per token, so memory fills with context and with users."
+  },
+  {
+   "id": "w02d5",
+   "idea": "Attention lets each new token look back at earlier tokens. The KV cache saves their keys and values, so the model does not compute them again."
+  },
+  {
+   "id": "w03d6",
+   "idea": "Prompt caching keeps the processed start of a prompt for a few minutes, so a repeat call that starts the same way costs less."
+  },
+  {
+   "id": "w10d6",
+   "idea": "Time to first token is how long the user waits before the first word of a streamed reply appears."
+  }
+ ],
+ "iso": {
+  "intro": "One GPU serves your model. Step through prefill and decode, the numbers that describe speed, the tricks that make each token cheaper, and a load test that finds the knee.",
+  "learn": [
+   "Why prefill and decode hit different limits",
+   "How to find the decode ceiling of a chip",
+   "What TTFT, TPOT and goodput measure",
+   "How smaller models and drafts make tokens cheaper",
+   "Why batching makes one GPU serve many users",
+   "How a load test finds the knee"
+  ],
+  "steps": [
+   {
+    "t": "Prefill, then decode",
+    "sec": 0,
+    "b": "Prefill reads the whole prompt in one pass. Decode writes one token per pass, and each pass reads every weight again.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Prefill is compute-bound. Decode is bound by memory bandwidth."
+    ]
+   },
+   {
+    "t": "Memory sets the ceiling",
+    "sec": 0,
+    "b": "An 8B model in bf16 reads 16 GB per token. At 3.35 TB/s, one user gets at most about 210 tokens per second.",
+    "c": [
+     "tip",
+     "Tip",
+     "Ceiling for one user = bandwidth ÷ bytes read per token."
+    ]
+   },
+   {
+    "t": "TTFT, TPOT and goodput",
+    "sec": 1,
+    "b": "TTFT is the queue plus prefill. TPOT is the decode speed that one user feels. Goodput counts only the requests that meet both targets.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Price tokens with goodput: a late answer is wasted work."
+    ]
+   },
+   {
+    "t": "Fewer bytes, fewer steps",
+    "sec": 2,
+    "b": "A 4-bit model reads a quarter of the bytes. A cheap draft writes a few tokens, and the big model checks them all in one pass.",
+    "c": [
+     "tip",
+     "Tip",
+     "Decode waits on memory: to make it faster, read fewer bytes per step or take fewer steps."
+    ]
+   },
+   {
+    "t": "One read, many users",
+    "sec": 3,
+    "b": "Batching lets one read of the weights serve many users in the same step. Continuous batching fills each free slot at once.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Continuous batching: requests join and leave after every step."
+    ]
+   },
+   {
+    "t": "Ramp up, find the knee",
+    "sec": 4,
+    "b": "Ramp from 1 user to 32. At the knee, tokens per second stops rising, p95 TTFT jumps, and goodput falls.",
+    "c": [
+     "next",
+     "Next",
+     "w11d10 builds a KV cache from blocks, and does FlashAttention by hand."
+    ]
+   }
+  ]
+ }
+}

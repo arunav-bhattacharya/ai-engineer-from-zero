@@ -1,0 +1,88 @@
+{
+ "slug": "w11d4-memory",
+ "title": "Why full fine-tuning is heavy",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A teammate runs a two billion parameter model on a laptop with thirty two gigabytes. The model takes about four gigabytes.",
+    "The plan: fine-tune it on the same laptop. The model fits, so the training fits too.",
+    "Will it fit? Most people say yes, and most people are wrong.",
+    "In about four minutes, we count where the memory goes."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with what you already know from the lesson Running models locally.",
+    "To serve a model, you hold the weights. In B F sixteen, each weight takes two bytes.",
+    "Two billion weights times two bytes makes four gigabytes. Add a little for the cache, and the model runs.",
+    "On this Mac, the G P U gets about twenty one gigabytes. Plenty of room."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "The obvious estimate: training holds the same weights, so it needs the same four gigabytes.",
+    "Start the run. Out of memory, at the first step.",
+    "Well, not the number we hoped for.",
+    "Training keeps much more than the weights. The question is what, and how much."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of two cooks. The first cook follows a recipe card, and needs only the card.",
+    "The second cook improves the recipe. That cook needs the card, a note per line on what to change, and a tally of past notes per line.",
+    "The second cook also keeps a tasting cup from every step of the batch, to know what went wrong where.",
+    "Map it. The card is the weights. The note per line is the gradient. The tallies are the optimizer state. The tasting cups are the activations.",
+    "Where it breaks: a cook changes one line at a time. Training changes every weight at every step."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "Shrink it to one weight. In full precision, the weight itself takes four bytes.",
+    "The gradient takes four more. The Adam optimizer keeps two running averages, at four bytes each.",
+    "Pause and guess. How many bytes per weight, and how many gigabytes for two billion weights?",
+    "Four, plus four, plus eight. Sixteen bytes per weight. Times two billion, about thirty two gigabytes.",
+    "The tray holds twenty one. Eleven gigabytes spill over the edge, before a single activation."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "So the field has a napkin rule for this: full fine-tuning needs about sixteen bytes per parameter.",
+    "Serving needs about two bytes in B F sixteen, or about half a byte at four bits.",
+    "The gap is eight times or more, and it comes from the gradients and the optimizer state."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So, is sixteen bytes the whole bill? Not quite. Three limits of the rule.",
+    "First, the activations come on top. They grow with the batch size and with the length of each example.",
+    "One public guide estimates about eighty five gigabytes to train a four billion parameter model at a batch of sixteen.",
+    "Second, mixed precision moves the bytes around, and the total stays close. Third, each full fine-tune saves a full new copy of the model."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "Back to the laptop. The model runs in four gigabytes, and a full training run needs thirty two, plus activations.",
+    "The moral: serving holds the recipe card. Training holds the card, the notes, the tallies and the tasting cups.",
+    "So what if we freeze the card, and train only a tiny patch beside it?",
+    "The patch has a name, Lora, and the rest of this lesson shows how it works."
+   ]
+  }
+ ]
+}
