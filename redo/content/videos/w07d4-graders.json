@@ -1,0 +1,92 @@
+{
+ "slug": "w07d4-graders",
+ "title": "Start with code: graders and what code can check",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "The bot answers: the late fee is thirty dollars, block five. But search sent only four chunks.",
+    "Somebody has to grade that answer. A person? Another model? Or something much cheaper?",
+    "So this is the real question. Which failures need judgment, and which ones need only a rule? ...",
+    "Hold that thought. We answer it in about two minutes."
+   ]
+  },
+  {
+   "id": "pain",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "The obvious move: ask a second model to grade every answer.",
+    "It reads like a person, so it feels like the safe choice.",
+    "But every grade costs a model call. And the same answer can get a different grade on the next run.",
+    "So now you must check the grader against humans too. So much machinery, for one citation.",
+    "We want a free, fast grader that gives the same result every time."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "So you try it anyway. You ask the model: is this answer well cited?",
+    "It says: yes, the answer cites its source. Looks good.",
+    "Well. Block five does not exist. Search sent four.",
+    "A model reads the words. Nobody told it to count the chunks."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of database constraints. Not null. A check that the amount is above zero.",
+    "A constraint cannot tell you if a payment makes business sense.",
+    "But it blocks a whole class of bad rows, for free, every time.",
+    "Map it. The constraint is a code check. The row is the answer. The business review is the judge, or a person.",
+    "The analogy breaks on timing. A constraint stops a bad row at write time. An eval check scores the answer after the fact."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "So shrink it to one rule. Find every number in square brackets. Each one must be between one and the number of chunks.",
+    "A few lines of Python do it. No model, and no prompt.",
+    "Pause and guess. Two chunks, and the answer cites block three. Pass or fail? ...",
+    "Fail. And the reason says why: it cites a block that does not exist.",
+    "Run it a hundred times, and you get the same verdict a hundred times."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "Now the names. A grader is anything that scores an output: code, a model, or a person.",
+    "Code graders are fast and objective. Model graders handle nuance. Human graders are the gold standard, and slow.",
+    "A small function that tests one rule is a code check.",
+    "And code checks more than you expect: format, citations, the right source, facts that must appear, data that must not, and refusals."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now the limits. Code breaks when a right answer uses words that you did not expect.",
+    "The check wants two days in digits. The bot writes two days in words. A right answer fails.",
+    "And some facts are not text at all. The business day before, and Friday, can both be right. No regex knows the calendar.",
+    "A check is code, so it can have bugs too. Give every check its own unit tests.",
+    "So the rule of thumb: code first, judge second, with a human at the root of both."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the question. Which failures need only a rule?",
+    "More than you think. A citation past the last chunk. A missing fact. A card number in the reply.",
+    "Each one is a few lines of code: free, fast, and the same every time.",
+    "The moral of the story: let code take the rules, and save the judges for judgment.",
+    "Next, one check becomes one tested function."
+   ]
+  }
+ ]
+}

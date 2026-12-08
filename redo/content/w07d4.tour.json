@@ -1,0 +1,123 @@
+{
+ "lesson": "w07d4",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w07d4.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "The bot answers and cites block [5]. But search sent only four chunks.",
+     "say": "The bot answers and cites block five. But search sent only four chunks."
+    },
+    {
+     "text": "A few lines of plain code catch it: a code check. It costs nothing, and it gives the same verdict every time."
+    },
+    {
+     "text": "Code goes first and a judge second, with a human at the root of both."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Code first, judge second, with a human at the root of both."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Look at your failure groups from w07d2. Many of them are plain rules.",
+     "say": "Look at your failure groups from error analysis. Many of them are plain rules."
+    },
+    {
+     "text": "Code can check the format, the citations, the right source, facts that must appear, data that must not appear, and refusals."
+    },
+    {
+     "text": "For agents, check the end state, such as a payment row that exists."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "For agents, check the end state, not the order of tool calls."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Each check is one small function with one rule. It returns pass or fail, and a reason."
+    },
+    {
+     "text": "A case passes only if every check passes. An average of the checks hides a drop in one rule."
+    },
+    {
+     "text": "So report a rate per check too, and you see which rule moved."
+    },
+    {
+     "text": "A check is code, so it gets its own unit tests: a good output, a bad one and a tricky one."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A buggy check reports wrong verdicts with full confidence."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Text matching has traps. The fact $3 sits inside $30.",
+     "say": "Text matching has traps. The fact, three dollars, sits inside thirty dollars."
+    },
+    {
+     "text": "A lookaround guard says: no digit just before, and no digit just after."
+    },
+    {
+     "text": "When a check fails a good answer, fix the check. Allow known variants, such as 2 days or two days.",
+     "say": "When a check fails a good answer, fix the check. Allow known variants, such as two days in digits or in words."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A check that fails a good answer is a wrong check."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Some cases have a reference answer, and a score says how close the answer of the bot is."
+    },
+    {
+     "text": "A right answer in new words gets 0.12 on ROUGE-1. The wrong $300 gets 0.80.",
+     "say": "A right answer in new words gets zero point one two on rouge one. The wrong three hundred dollars gets zero point eight."
+    },
+    {
+     "text": "So treat these scores as signals. Guard facts with code checks, and leave meaning to a judge."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Word overlap and embeddings miss flipped facts."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The same check can run inline, before the customer sees the reply. Then the check works as a guardrail."
+    },
+    {
+     "text": "After the reply, in a batch, the same check is an evaluator."
+    },
+    {
+     "text": "A leaked card number fails the build at any rate. In w07d5, an LLM judge takes the rules that need judgment.",
+     "say": "A leaked card number fails the build at any rate. In the L L M as judge lesson, a model takes the rules that need judgment."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "w07d5 adds an LLM judge for rules that need judgment."
+   ]
+  }
+ ]
+}

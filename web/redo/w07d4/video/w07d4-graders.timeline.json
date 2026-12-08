@@ -1,0 +1,256 @@
+{
+ "slug": "w07d4-graders",
+ "title": "Start with code: graders and what code can check",
+ "duration": 253.776,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 29.486,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 7.365,
+     "text": "The bot answers: the late fee is thirty dollars, block five. But search sent only four chunks."
+    },
+    {
+     "start": 8.315,
+     "end": 15.719,
+     "text": "Somebody has to grade that answer. A person? Another model? Or something much cheaper?"
+    },
+    {
+     "start": 17.319,
+     "end": 23.338,
+     "text": "So this is the real question. Which failures need judgment, and which ones need only a rule? ..."
+    },
+    {
+     "start": 24.738,
+     "end": 28.286,
+     "text": "Hold that thought. We answer it in about two minutes."
+    }
+   ]
+  },
+  {
+   "id": "pain",
+   "beat": "FAMILIAR + PAIN",
+   "start": 29.486,
+   "end": 59.998,
+   "lines": [
+    {
+     "start": 30.286,
+     "end": 34.387,
+     "text": "The obvious move: ask a second model to grade every answer."
+    },
+    {
+     "start": 35.337,
+     "end": 38.706,
+     "text": "It reads like a person, so it feels like the safe choice."
+    },
+    {
+     "start": 39.856,
+     "end": 46.264,
+     "text": "But every grade costs a model call. And the same answer can get a different grade on the next run."
+    },
+    {
+     "start": 47.414,
+     "end": 53.899,
+     "text": "So now you must check the grader against humans too. So much machinery, for one citation."
+    },
+    {
+     "start": 54.849,
+     "end": 58.798,
+     "text": "We want a free, fast grader that gives the same result every time."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 59.998,
+   "end": 83.209,
+   "lines": [
+    {
+     "start": 60.798,
+     "end": 65.737,
+     "text": "So you try it anyway. You ask the model: is this answer well cited?"
+    },
+    {
+     "start": 67.137,
+     "end": 71.445,
+     "text": "It says: yes, the answer cites its source. Looks good."
+    },
+    {
+     "start": 72.395,
+     "end": 77.108,
+     "text": "Well. Block five does not exist. Search sent four."
+    },
+    {
+     "start": 78.058,
+     "end": 82.009,
+     "text": "A model reads the words. Nobody told it to count the chunks."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 83.209,
+   "end": 120.188,
+   "lines": [
+    {
+     "start": 84.009,
+     "end": 90.329,
+     "text": "Think of database constraints. Not null. A check that the amount is above zero."
+    },
+    {
+     "start": 91.279,
+     "end": 94.736,
+     "text": "A constraint cannot tell you if a payment makes business sense."
+    },
+    {
+     "start": 95.886,
+     "end": 100.371,
+     "text": "But it blocks a whole class of bad rows, for free, every time."
+    },
+    {
+     "start": 101.321,
+     "end": 109.728,
+     "text": "Map it. The constraint is a code check. The row is the answer. The business review is the judge, or a person."
+    },
+    {
+     "start": 110.678,
+     "end": 118.988,
+     "text": "The analogy breaks on timing. A constraint stops a bad row at write time. An eval check scores the answer after the fact."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "start": 120.188,
+   "end": 154.625,
+   "lines": [
+    {
+     "start": 120.988,
+     "end": 128.837,
+     "text": "So shrink it to one rule. Find every number in square brackets. Each one must be between one and the number of chunks."
+    },
+    {
+     "start": 129.787,
+     "end": 134.16,
+     "text": "A few lines of Python do it. No model, and no prompt."
+    },
+    {
+     "start": 135.11,
+     "end": 141.698,
+     "text": "Pause and guess. Two chunks, and the answer cites block three. Pass or fail? ..."
+    },
+    {
+     "start": 143.099,
+     "end": 148.254,
+     "text": "Fail. And the reason says why: it cites a block that does not exist."
+    },
+    {
+     "start": 149.204,
+     "end": 153.425,
+     "text": "Run it a hundred times, and you get the same verdict a hundred times."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 154.625,
+   "end": 184.456,
+   "lines": [
+    {
+     "start": 155.425,
+     "end": 161.778,
+     "text": "Now the names. A grader is anything that scores an output: code, a model, or a person."
+    },
+    {
+     "start": 162.728,
+     "end": 171.337,
+     "text": "Code graders are fast and objective. Model graders handle nuance. Human graders are the gold standard, and slow."
+    },
+    {
+     "start": 172.287,
+     "end": 175.174,
+     "text": "A small function that tests one rule is a code check."
+    },
+    {
+     "start": 176.124,
+     "end": 183.256,
+     "text": "And code checks more than you expect: format, citations, the right source, facts that must appear, data that must not, and refusals."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 184.456,
+   "end": 222.628,
+   "lines": [
+    {
+     "start": 185.256,
+     "end": 191.036,
+     "text": "Now the limits. Code breaks when a right answer uses words that you did not expect."
+    },
+    {
+     "start": 191.986,
+     "end": 198.937,
+     "text": "The check wants two days in digits. The bot writes two days in words. A right answer fails."
+    },
+    {
+     "start": 199.887,
+     "end": 208.167,
+     "text": "And some facts are not text at all. The business day before, and Friday, can both be right. No regex knows the calendar."
+    },
+    {
+     "start": 209.117,
+     "end": 214.817,
+     "text": "A check is code, so it can have bugs too. Give every check its own unit tests."
+    },
+    {
+     "start": 215.967,
+     "end": 221.428,
+     "text": "So the rule of thumb: code first, judge second, with a human at the root of both."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 222.628,
+   "end": 253.776,
+   "lines": [
+    {
+     "start": 223.428,
+     "end": 228.103,
+     "text": "So, back to the question. Which failures need only a rule?"
+    },
+    {
+     "start": 229.503,
+     "end": 237.692,
+     "text": "More than you think. A citation past the last chunk. A missing fact. A card number in the reply."
+    },
+    {
+     "start": 238.642,
+     "end": 243.164,
+     "text": "Each one is a few lines of code: free, fast, and the same every time."
+    },
+    {
+     "start": 244.114,
+     "end": 248.948,
+     "text": "The moral of the story: let code take the rules, and save the judges for judgment."
+    },
+    {
+     "start": 249.898,
+     "end": 252.576,
+     "text": "Next, one check becomes one tested function."
+    }
+   ]
+  }
+ ]
+}
