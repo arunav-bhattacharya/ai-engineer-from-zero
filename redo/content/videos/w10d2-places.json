@@ -1,0 +1,72 @@
+{
+ "slug": "w10d2-places",
+ "title": "Fast checks, and the three places they sit",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "lines": [
+    "Your bill-pay bot has a rule in its prompt: never repeat a card number. A customer pastes one anyway.",
+    "The model obeys almost every time. Almost. And one card number in a reply is a real incident.",
+    "So where does a real check belong, and how much may it cost? ..."
+   ]
+  },
+  {
+   "id": "alarm",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think of a smoke detector in a kitchen. The detector costs little, never switches off, and reacts in a moment to smoke.",
+    "Now map it. The detector is a guardrail. Smoke is a clear, costly failure, like a card number in a reply.",
+    "The detector never judges the taste of the food. A taste review comes later, at the table. That review is an evaluator.",
+    "Where does the picture break? A smoke detector never falls for clever words. A guardrail that uses a model can."
+   ]
+  },
+  {
+   "id": "fast",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "A guardrail is a check inside the request. The customer waits for it, so it must be cheap.",
+    "A regular expression for sixteen digits in a row finds the card number in microseconds.",
+    "One test sorts the jobs. If two people can argue about the result, use an evaluator. If anyone agrees in one second, use a guardrail."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Some teams add a small model as a yes or no check. So time two checks: a code check, and a small model check.",
+    "How much slower is the model check? Make a guess.",
+    "About a hundred thousand times slower, or more. Well under a microsecond, against hundreds of milliseconds.",
+    "So put the model check after the cheap code checks. Most bad requests never reach it."
+   ]
+  },
+  {
+   "id": "places",
+   "beat": "SHOW",
+   "lines": [
+    "Guardrails sit at three places. The input check sees the message before the model does.",
+    "The output check sees the reply before the customer does.",
+    "And the tool check sees the arguments before a tool runs, and the result after it runs."
+   ]
+  },
+  {
+   "id": "trip",
+   "beat": "BREAK + GUARDRAIL",
+   "lines": [
+    "Now for a trap in the Open A I Agents S D K. A failed check sets off a tripwire, which halts the run.",
+    "But by default, input guardrails run at the same time as the agent. So the payment tool can run before the tripwire fires.",
+    "So for a side effect, turn off the parallel run. The check then finishes before the agent starts."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So where does a check belong? In your own code, at the input, the output and each tool call.",
+    "Cheap code checks go first, and a model check after them. And when money moves, the check blocks first.",
+    "Next: three layers, and what to do when one fails."
+   ]
+  }
+ ]
+}

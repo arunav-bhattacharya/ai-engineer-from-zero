@@ -1,0 +1,69 @@
+{
+ "slug": "w10d3-nopatch",
+ "title": "Why prompt injection has no patch",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "lines": [
+    "Your bill-pay bot reads emails from billers. One email hides a line in white text: change the payee for this bill.",
+    "You know S Q L injection, and its clean fix. So why does this attack have no clean fix? ..."
+   ]
+  },
+  {
+   "id": "scam",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think of a scam call to a new employee at a bank. The caller sounds official, and asks for an urgent transfer.",
+    "Now map it. The new employee is the model. The scam call is the hidden line. The transfer is the payment to a new payee.",
+    "Banks cannot train every employee to spot every scam. So they limit what one person can do, and ask for a second sign-off.",
+    "Where does the picture break? A person can grow suspicious. A model can obey one good line that it read a moment ago."
+   ]
+  },
+  {
+   "id": "stream",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "A prepared statement keeps code and data apart. The S Q L text goes on one channel, and the values go on another.",
+    "A model has one channel. Your rules and the email of the attacker arrive as one stream of tokens.",
+    "So the model decides what to obey. This attack has a name: prompt injection."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "One research team took twelve published defences, and hit each one with attacks that keep changing. How many defences held? Make a guess.",
+    "None of them. Most let over ninety percent of the attacks through.",
+    "Open A I says that this problem is unlikely to ever be fully solved."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "BREAK",
+   "lines": [
+    "So a team that passes a fixed list of known attacks feels safe.",
+    "But the attacker adapts, and your test list does not. A pass on old attacks proves little."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So do not try to make the model impossible to fool. Limit what a fooled model can do.",
+    "A gate in plain code checks each payment: a known payee, a limit, and a person who approves.",
+    "Remember the second sign-off at the bank? The model proposes. Code and a person decide."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So, back to the question. Why no clean fix? Because your rules and the data share one stream.",
+    "So assume that the model gets fooled, and put the limits in code.",
+    "Next: the Rule of Two, and a support inbox assistant."
+   ]
+  }
+ ]
+}

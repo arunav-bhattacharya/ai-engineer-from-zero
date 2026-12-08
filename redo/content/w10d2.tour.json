@@ -1,0 +1,165 @@
+{
+ "lesson": "w10d2",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w10d2.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer pastes a card number into the bill-pay chat."
+    },
+    {
+     "text": "Your prompt says: never repeat a card number. The model obeys almost every time."
+    },
+    {
+     "text": "But not every time. One card number in a reply is a real incident."
+    },
+    {
+     "text": "A rule in the prompt is only a request. You need a check in your own code."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Problem",
+    "A rule in the prompt is only a request."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A guardrail is a check inside the request. It runs while the customer waits, so it must be cheap."
+    },
+    {
+     "text": "A short regex looks for 16 digits in a row. It takes microseconds, and it gives the same answer every time.",
+     "say": "A short regex looks for sixteen digits in a row. It takes microseconds, and it gives the same answer every time."
+    },
+    {
+     "text": "Aim guardrails at clear, costly failures, such as a card number or broken JSON.",
+     "say": "Aim guardrails at clear, costly failures, such as a card number or broken J S O N."
+    },
+    {
+     "text": "Leave tone and helpfulness to your evaluators. They run later, often offline.",
+     "say": "Leave tone and helpfulness to your evaluators. They run later, often offline."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "If anyone agrees in one second, it can be a guardrail."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "An input guardrail checks the message before the model sees it."
+    },
+    {
+     "text": "An output guardrail checks the reply before the customer sees it."
+    },
+    {
+     "text": "A tool guardrail checks the arguments before the tool runs, such as an amount and a payee."
+    },
+    {
+     "text": "It also checks what comes back, before the model reads it. A web page can hide orders for the model."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Check the input, the output and each tool call."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A failed check sets off a tripwire: a result that halts the run."
+    },
+    {
+     "text": "The OpenAI Agents SDK runs input guardrails at the same time as the agent, by default.",
+     "say": "The Open A I Agents S D K runs input guardrails at the same time as the agent, by default."
+    },
+    {
+     "text": "So the agent can call the payment tool before the tripwire stops the run."
+    },
+    {
+     "text": "For a check that protects a side effect, set run_in_parallel=False. The check then finishes first.",
+     "say": "For a check that protects a side effect, turn off the parallel run. The check then finishes first."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Block first when a side effect is at stake."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Layer 1: code checks on the input, such as its length and any card-like number. They take microseconds.",
+     "say": "Layer one: code checks on the input, such as its length and any card-like number. They take microseconds."
+    },
+    {
+     "text": "Layer 2: a small model decides if the message is about bill pay. This costs one model call.",
+     "say": "Layer two: a small model decides if the message is about bill pay. This costs one model call."
+    },
+    {
+     "text": "Layer 3: the reply must parse into the Answer schema and hold no card number. A bad reply gets one retry.",
+     "say": "Layer three: the reply must fit the answer schema and hold no card number. A bad reply gets one retry."
+    },
+    {
+     "text": "A refusal uses a fixed message. A refusal that the model writes can leak hints about your rules."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Run the cheap checks first. Refuse with a fixed message."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A customer asks about a late order and pastes its 16-digit number. The card rule blocks it.",
+     "say": "A customer asks about a late order, and pastes its sixteen-digit number. The card rule blocks it."
+    },
+    {
+     "text": "A fair request that a guardrail blocks is a false positive. Treat it as a production bug."
+    },
+    {
+     "text": "Run the guardrails over the fair questions of your test set. Count the refusals for each rule.",
+     "say": "Run the guardrails over the fair questions of your test set. Count the refusals for each rule."
+    },
+    {
+     "text": "Log each trigger with its rule and version, but never the text. The PII and privacy lesson fixes this rule with a Luhn check.",
+     "say": "Log each trigger with its rule and version, but never the text. The P I I and privacy lesson fixes this rule with a Luhn check."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Count false positives per rule."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "An attacker puts dots between the groups of digits. The regex misses the card number."
+    },
+    {
+     "text": "In security, a filter that catches 95% of attacks is a failing grade, as Simon Willison points out.",
+     "say": "In security, a filter that catches ninety-five percent of attacks is a failing grade, as Simon Willison points out."
+    },
+    {
+     "text": "So put the hard limits where the model cannot argue: tool permissions, and limits in code."
+    },
+    {
+     "text": "A person approves each payment. And each planned action gets a check against policy."
+    }
+   ],
+   "rule": [
+    "next",
+    "Key idea",
+    "A guardrail is one layer. Hard limits live in code and approvals."
+   ]
+  }
+ ]
+}

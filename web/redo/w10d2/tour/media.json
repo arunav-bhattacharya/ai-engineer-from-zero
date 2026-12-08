@@ -1,0 +1,182 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 22.459,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 2.829,
+     "text": "A customer pastes a card number into the bill-pay chat."
+    },
+    {
+     "t": 4.079,
+     "d": 5.905,
+     "text": "Your prompt says: never repeat a card number. The model obeys almost every time."
+    },
+    {
+     "t": 10.734,
+     "d": 5.061,
+     "text": "But not every time. One card number in a reply is a real incident."
+    },
+    {
+     "t": 16.545,
+     "d": 4.614,
+     "text": "A rule in the prompt is only a request. You need a check in your own code."
+    }
+   ]
+  },
+  {
+   "dur": 26.849,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.345,
+     "text": "A guardrail is a check inside the request. It runs while the customer waits, so it must be cheap."
+    },
+    {
+     "t": 7.595,
+     "d": 6.555,
+     "text": "A short regex looks for 16 digits in a row. It takes microseconds, and it gives the same answer every time."
+    },
+    {
+     "t": 14.899,
+     "d": 5.156,
+     "text": "Aim guardrails at clear, costly failures, such as a card number or broken JSON."
+    },
+    {
+     "t": 20.805,
+     "d": 4.744,
+     "text": "Leave tone and helpfulness to your evaluators. They run later, often offline."
+    }
+   ]
+  },
+  {
+   "dur": 23.444,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.332,
+     "text": "An input guardrail checks the message before the model sees it."
+    },
+    {
+     "t": 4.582,
+     "d": 4.019,
+     "text": "An output guardrail checks the reply before the customer sees it."
+    },
+    {
+     "t": 9.351,
+     "d": 5.604,
+     "text": "A tool guardrail checks the arguments before the tool runs, such as an amount and a payee."
+    },
+    {
+     "t": 15.705,
+     "d": 6.439,
+     "text": "It also checks what comes back, before the model reads it. A web page can hide orders for the model."
+    }
+   ]
+  },
+  {
+   "dur": 23.219,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.938,
+     "text": "A failed check sets off a tripwire: a result that halts the run."
+    },
+    {
+     "t": 5.188,
+     "d": 5.775,
+     "text": "The OpenAI Agents SDK runs input guardrails at the same time as the agent, by default."
+    },
+    {
+     "t": 11.713,
+     "d": 3.603,
+     "text": "So the agent can call the payment tool before the tripwire stops the run."
+    },
+    {
+     "t": 16.065,
+     "d": 5.853,
+     "text": "For a check that protects a side effect, set run_in_parallel=False. The check then finishes first."
+    }
+   ]
+  },
+  {
+   "dur": 29.599,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.018,
+     "text": "Layer 1: code checks on the input, such as its length and any card-like number. They take microseconds."
+    },
+    {
+     "t": 8.268,
+     "d": 6.259,
+     "text": "Layer 2: a small model decides if the message is about bill pay. This costs one model call."
+    },
+    {
+     "t": 15.277,
+     "d": 6.951,
+     "text": "Layer 3: the reply must parse into the Answer schema and hold no card number. A bad reply gets one retry."
+    },
+    {
+     "t": 22.978,
+     "d": 5.321,
+     "text": "A refusal uses a fixed message. A refusal that the model writes can leak hints about your rules."
+    }
+   ]
+  },
+  {
+   "dur": 30.284,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.596,
+     "text": "A customer asks about a late order and pastes its 16-digit number. The card rule blocks it."
+    },
+    {
+     "t": 7.846,
+     "d": 5.856,
+     "text": "A fair request that a guardrail blocks is a false positive. Treat it as a production bug."
+    },
+    {
+     "t": 14.452,
+     "d": 5.847,
+     "text": "Run the guardrails over the fair questions of your test set. Count the refusals for each rule."
+    },
+    {
+     "t": 21.049,
+     "d": 7.934,
+     "text": "Log each trigger with its rule and version, but never the text. The PII and privacy lesson fixes this rule with a Luhn check."
+    }
+   ]
+  },
+  {
+   "dur": 25.013,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.211,
+     "text": "An attacker puts dots between the groups of digits. The regex misses the card number."
+    },
+    {
+     "t": 6.461,
+     "d": 6.274,
+     "text": "In security, a filter that catches 95% of attacks is a failing grade, as Simon Willison points out."
+    },
+    {
+     "t": 13.485,
+     "d": 4.863,
+     "text": "So put the hard limits where the model cannot argue: tool permissions, and limits in code."
+    },
+    {
+     "t": 19.098,
+     "d": 4.615,
+     "text": "A person approves each payment. And each planned action gets a check against policy."
+    }
+   ]
+  }
+ ]
+}
