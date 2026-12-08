@@ -4,6 +4,24 @@
  ],
  "videos": [
   {
+   "slug": "w03d6-batch",
+   "title": "Batch: half price for work that can wait",
+   "after": 5,
+   "duration": 136.627
+  },
+  {
+   "slug": "w03d6-cache",
+   "title": "Prompt caching, priced on a chat of twenty turns",
+   "after": 4,
+   "duration": 289.844
+  },
+  {
+   "slug": "w03d6-latency",
+   "title": "Where the time goes",
+   "after": 2,
+   "duration": 158.262
+  },
+  {
    "slug": "w03d6-math",
    "title": "Pricing a call by hand",
    "after": 1,
@@ -11,6 +29,382 @@
   }
  ],
  "cues": {
+  "w03d6-batch": [
+   [
+    0.8,
+    7.366,
+    "Some work has no person waiting. Say, the labels for the dispute notes of the day, made overnight."
+   ],
+   [
+    8.316,
+    12.99,
+    "Do you pay the same price as for a live chat? Pause, and make a guess."
+   ],
+   [
+    14.99,
+    21.105,
+    "No. Both providers offer a batch A P I, and it works like a settlement file."
+   ],
+   [
+    22.055,
+    26.913,
+    "You submit many requests as one job, each with your own custom id."
+   ],
+   [
+    27.863,
+    31.881,
+    "The provider runs them within twenty-four hours, at half the normal price."
+   ],
+   [
+    33.881,
+    43.083,
+    "Think of an overnight laundry. You drop off one bag, with a tag on each shirt. It comes back tomorrow, at a lower price than the express service."
+   ],
+   [
+    44.033,
+    47.478,
+    "The shirts come back in any order, so you sort them by tag."
+   ],
+   [
+    48.428,
+    56.657,
+    "Map it. The bag is the batch. Each tag is a custom id. And the express service is the normal A P I."
+   ],
+   [
+    58.657,
+    61.993,
+    "So when you collect the results, never trust their position."
+   ],
+   [
+    62.943,
+    68.133,
+    "They come back in any order. Match each result to its request by the custom id."
+   ],
+   [
+    70.133,
+    81.164,
+    "The details differ by provider. Claude Message Batches take up to a hundred thousand requests, or two hundred fifty-six megabytes, per batch. Most finish in under an hour."
+   ],
+   [
+    82.114,
+    89.77,
+    "On Claude, caching stacks with the batch discount. Cache hits in a batch are best effort, from thirty to ninety-eight percent."
+   ],
+   [
+    90.72,
+    98.998,
+    "Open A I Batch takes a JSON lines file of up to fifty thousand requests, or two hundred megabytes. It has its own pool of rate limits."
+   ],
+   [
+    100.998,
+    106.543,
+    "The laundry picture breaks on the bill. A shirt that the laundry ruins still costs you."
+   ],
+   [
+    107.493,
+    111.535,
+    "Claude charges nothing for a request that errored, was canceled, or expired."
+   ],
+   [
+    113.535,
+    118.44,
+    "A batch cannot stream. That is fine, because nobody watches it."
+   ],
+   [
+    119.59,
+    125.44,
+    "So never put a waiting person behind a batch. The answer can take up to twenty-four hours."
+   ],
+   [
+    127.44,
+    130.388,
+    "If nobody waits, batch it, and pay half."
+   ],
+   [
+    131.538,
+    135.427,
+    "Then match the results by custom id, never by order."
+   ]
+  ],
+  "w03d6-cache": [
+   [
+    0.8,
+    9.404,
+    "Remember the support chat of twenty turns on Sonnet five point five. The input cost twenty-eight cents, and most of it was the same history, sent again."
+   ],
+   [
+    10.354,
+    14.523,
+    "Can you pay less for that repeat? Pause, and make a guess."
+   ],
+   [
+    16.523,
+    24.002,
+    "Think of the prep station of a cook. The first dish of the evening is slow, because the cook chops the onions and makes the stock."
+   ],
+   [
+    24.952,
+    27.805,
+    "Every dish after that takes from the prepared bowls."
+   ],
+   [
+    28.755,
+    38.683,
+    "Map it. The prep is the long prefix that the model already processed. The first dish writes the cache. Every later dish reads it."
+   ],
+   [
+    39.633,
+    44.366,
+    "And each dish is still cooked fresh. The model still writes a new answer."
+   ],
+   [
+    46.366,
+    54.567,
+    "This is prompt caching. Many calls start with the same long prefix, such as a system prompt that holds a policy document."
+   ],
+   [
+    55.517,
+    64.861,
+    "The provider keeps that processed prefix for a few minutes. A repeat call that starts the same way skips that work, so it is cheaper and faster."
+   ],
+   [
+    65.811,
+    69.545,
+    "Only the prompt is cached. The output costs the same."
+   ],
+   [
+    71.545,
+    77.714,
+    "On Claude, you choose what to cache. Automatic mode is one top-level cache control setting."
+   ],
+   [
+    78.664,
+    83.886,
+    "The cache point moves forward as the conversation grows, and that suits chats."
+   ],
+   [
+    84.836,
+    89.759,
+    "Or add explicit breakpoints, on up to four blocks, such as the end of a long system block."
+   ],
+   [
+    91.759,
+    100.214,
+    "Now the prices, as multiples of the input price. A write costs one and a quarter times. A one-hour cache costs two times."
+   ],
+   [
+    101.164,
+    106.558,
+    "A read costs a tenth. On Opus and Sonnet five point five, only a twentieth."
+   ],
+   [
+    107.508,
+    118.723,
+    "The cache lives five minutes, and each read refreshes it. On the five point five models, prompts under five hundred twelve tokens are not cached. No error tells you."
+   ],
+   [
+    119.673,
+    129.659,
+    "In the usage, input tokens counts only the uncached part. The total input is that, plus the cache creation tokens, plus the cache read tokens."
+   ],
+   [
+    131.659,
+    138.911,
+    "Now turn on automatic caching for the chat. How much of the twenty-eight cents is left? Make a guess."
+   ],
+   [
+    142.111,
+    149.528,
+    "Each turn reads what the turn before it stored, and writes only the new six hundred tokens. Turn one writes its whole prompt."
+   ],
+   [
+    150.478,
+    159.518,
+    "Writes come to twelve thousand seven hundred tokens, about three cents. Reads are the other hundred twenty-seven thousand three hundred tokens, about one cent."
+   ],
+   [
+    160.668,
+    166.805,
+    "So the input drops to about four and a half cents, down from twenty-eight. About eighty-four percent less."
+   ],
+   [
+    168.805,
+    178.437,
+    "Now the trap. A cache matches only an exact prefix, byte for byte. Change one character early, and everything after it misses."
+   ],
+   [
+    179.387,
+    188.629,
+    "Put a timestamp or a request id at the top of the system prompt, and the prefix never matches. You pay full price, and you believe that caching is on."
+   ],
+   [
+    189.579,
+    194.29,
+    "The cook knows this one. Change the base recipe, and the prep is useless."
+   ],
+   [
+    195.24,
+    204.697,
+    "Claude builds the prefix in a fixed order: tools, then the system prompt, then the messages. So put stable content first, and changing content last."
+   ],
+   [
+    206.697,
+    220.909,
+    "Some changes break the cache with no warning. A new output format or schema on Claude. Edited tools, schemas, or reasoning effort on Open A I models. Old history that you shorten or rewrite."
+   ],
+   [
+    222.059,
+    229.659,
+    "So watch the cache read input tokens. If the count stays at zero, your prefix changes, or it is too short."
+   ],
+   [
+    230.609,
+    240.639,
+    "Open A I caches long prompts automatically, from one thousand twenty-four tokens on its newer models. Its newest models now charge for cache writes too."
+   ],
+   [
+    242.639,
+    252.275,
+    "The cook picture breaks on time. Prep keeps all evening. A cache entry expires after minutes, unless another call reads it."
+   ],
+   [
+    253.425,
+    266.308,
+    "So check the conditions before you promise the saving. The prefix is the same every turn, the prompt is over five hundred twelve tokens, and the next turn comes within five minutes. A ten-minute pause pays the write again."
+   ],
+   [
+    267.258,
+    275.276,
+    "At ten thousand chats a day, the plain version costs about three thousand four hundred dollars, and with caching, about one thousand fifty."
+   ],
+   [
+    276.226,
+    280.207,
+    "And output is now the biggest part, so shorter answers are the next lever."
+   ],
+   [
+    282.207,
+    285.075,
+    "Stable content first, changing content last."
+   ],
+   [
+    286.225,
+    288.644,
+    "Then check that the cache reads rise above zero."
+   ]
+  ],
+  "w03d6-latency": [
+   [
+    0.8,
+    6.174,
+    "Your bot feels slow. You can cut the input in half, or cut the output in half."
+   ],
+   [
+    7.124,
+    12.493,
+    "Which cut makes the answer arrive sooner? Pause, and make a guess."
+   ],
+   [
+    14.493,
+    22.112,
+    "Latency has two parts. First, the provider reads your input and starts to write. That sets the time to first token."
+   ],
+   [
+    23.262,
+    28.94,
+    "Then it writes the output tokens, one after another. That part usually takes most of the time."
+   ],
+   [
+    30.94,
+    40.584,
+    "Back to the translation agency. It reads your document quickly, all at once. Then it writes the translation, one word after another."
+   ],
+   [
+    41.534,
+    47.048,
+    "A shorter document saves a little reading. A shorter translation saves most of the wait."
+   ],
+   [
+    47.998,
+    56.085,
+    "Map it. The reading is the time to first token. The writing is the output, and the output sets the wait."
+   ],
+   [
+    58.085,
+    61.153,
+    "The latency guide of Open A I puts numbers on it."
+   ],
+   [
+    62.103,
+    66.239,
+    "Cut the output tokens in half, and latency drops by about half."
+   ],
+   [
+    67.189,
+    70.394,
+    "Cut the input in half, and you gain only one to five percent."
+   ],
+   [
+    72.394,
+    83.019,
+    "So the levers work roughly in this order. First, ask for shorter output. Ask for a number of sentences, not a number of words, because models count tokens."
+   ],
+   [
+    83.969,
+    90.083,
+    "Second, use a faster model for easy work, such as Haiku five point five, with effort set to low."
+   ],
+   [
+    91.033,
+    94.905,
+    "Third, stream, so the user reads while the model writes the rest."
+   ],
+   [
+    95.855,
+    100.336,
+    "Fourth, run independent calls in parallel, and make fewer calls overall."
+   ],
+   [
+    101.286,
+    108.081,
+    "And fifth, ask whether the step needs a model at all. A regex or a S Q L query is faster."
+   ],
+   [
+    110.081,
+    117.176,
+    "Now a tempting shortcut. Set max tokens low, and the answer gets short. Right?"
+   ],
+   [
+    118.576,
+    123.367,
+    "Max tokens is a blunt cap. It cuts the text in the middle of a word."
+   ],
+   [
+    124.317,
+    129.378,
+    "Use it as a guard against runaway output. Set the length that you want in the prompt."
+   ],
+   [
+    131.378,
+    136.315,
+    "This course found no time to first token numbers for each model, from either provider."
+   ],
+   [
+    137.465,
+    144.144,
+    "So measure with your own prompts. And log both numbers: the time to first token, and the total time."
+   ],
+   [
+    146.144,
+    150.594,
+    "Back to the slow bot. Half the output, and about half the wait."
+   ],
+   [
+    151.544,
+    157.062,
+    "Output drives the wait. Cut the output first, then reach for the other levers."
+   ]
+  ],
   "w03d6-math": [
    [
     0.8,
@@ -135,6 +529,602 @@
   ]
  },
  "sent": {
+  "w03d6-batch": {
+   "algieba": [
+    [
+     0.8,
+     2.254
+    ],
+    [
+     3.754,
+     3.462
+    ],
+    [
+     8.316,
+     2.091
+    ],
+    [
+     11.507,
+     1.333
+    ],
+    [
+     14.99,
+     0.577
+    ],
+    [
+     16.467,
+     4.488
+    ],
+    [
+     22.055,
+     4.708
+    ],
+    [
+     27.863,
+     3.868
+    ],
+    [
+     33.881,
+     1.257
+    ],
+    [
+     35.838,
+     3.015
+    ],
+    [
+     39.553,
+     3.38
+    ],
+    [
+     44.033,
+     3.296
+    ],
+    [
+     48.428,
+     0.544
+    ],
+    [
+     49.872,
+     1.126
+    ],
+    [
+     51.699,
+     1.574
+    ],
+    [
+     53.973,
+     2.534
+    ],
+    [
+     58.657,
+     3.186
+    ],
+    [
+     62.943,
+     1.419
+    ],
+    [
+     65.062,
+     2.921
+    ],
+    [
+     70.133,
+     2.171
+    ],
+    [
+     73.004,
+     5.638
+    ],
+    [
+     79.342,
+     1.672
+    ],
+    [
+     82.114,
+     2.731
+    ],
+    [
+     85.544,
+     4.076
+    ],
+    [
+     90.72,
+     5.628
+    ],
+    [
+     97.048,
+     1.8
+    ],
+    [
+     100.998,
+     2.057
+    ],
+    [
+     103.755,
+     2.638
+    ],
+    [
+     107.493,
+     3.893
+    ],
+    [
+     113.535,
+     1.422
+    ],
+    [
+     115.858,
+     2.432
+    ],
+    [
+     119.59,
+     2.546
+    ],
+    [
+     122.837,
+     2.453
+    ],
+    [
+     127.44,
+     2.798
+    ],
+    [
+     131.538,
+     3.739
+    ]
+   ]
+  },
+  "w03d6-cache": {
+   "algieba": [
+    [
+     0.8,
+     3.303
+    ],
+    [
+     4.803,
+     4.45
+    ],
+    [
+     10.354,
+     1.506
+    ],
+    [
+     12.96,
+     1.413
+    ],
+    [
+     16.523,
+     1.722
+    ],
+    [
+     18.945,
+     4.907
+    ],
+    [
+     24.952,
+     2.703
+    ],
+    [
+     28.755,
+     0.592
+    ],
+    [
+     30.246,
+     3.696
+    ],
+    [
+     34.643,
+     1.772
+    ],
+    [
+     37.115,
+     1.418
+    ],
+    [
+     39.633,
+     2.091
+    ],
+    [
+     42.423,
+     1.793
+    ],
+    [
+     46.366,
+     1.634
+    ],
+    [
+     48.9,
+     5.517
+    ],
+    [
+     55.517,
+     3.275
+    ],
+    [
+     59.492,
+     5.218
+    ],
+    [
+     65.811,
+     1.354
+    ],
+    [
+     67.865,
+     1.53
+    ],
+    [
+     71.545,
+     2.371
+    ],
+    [
+     74.616,
+     2.948
+    ],
+    [
+     78.664,
+     5.072
+    ],
+    [
+     84.836,
+     4.773
+    ],
+    [
+     91.759,
+     2.594
+    ],
+    [
+     95.053,
+     2.066
+    ],
+    [
+     97.819,
+     2.245
+    ],
+    [
+     101.164,
+     1.581
+    ],
+    [
+     103.445,
+     2.963
+    ],
+    [
+     107.508,
+     3.56
+    ],
+    [
+     111.768,
+     4.954
+    ],
+    [
+     117.422,
+     1.151
+    ],
+    [
+     119.673,
+     4.048
+    ],
+    [
+     124.421,
+     5.088
+    ],
+    [
+     131.659,
+     2.721
+    ],
+    [
+     135.08,
+     1.835
+    ],
+    [
+     138.014,
+     0.747
+    ],
+    [
+     142.111,
+     4.653
+    ],
+    [
+     147.464,
+     1.914
+    ],
+    [
+     150.478,
+     3.651
+    ],
+    [
+     154.828,
+     4.539
+    ],
+    [
+     160.668,
+     3.606
+    ],
+    [
+     164.973,
+     1.682
+    ],
+    [
+     168.805,
+     0.901
+    ],
+    [
+     170.606,
+     3.835
+    ],
+    [
+     175.141,
+     3.147
+    ],
+    [
+     179.387,
+     5.481
+    ],
+    [
+     185.568,
+     2.911
+    ],
+    [
+     189.579,
+     1.24
+    ],
+    [
+     191.519,
+     2.621
+    ],
+    [
+     195.24,
+     5.174
+    ],
+    [
+     201.314,
+     3.234
+    ],
+    [
+     206.697,
+     2.255
+    ],
+    [
+     209.653,
+     2.876
+    ],
+    [
+     213.229,
+     4.396
+    ],
+    [
+     218.325,
+     2.434
+    ],
+    [
+     222.059,
+     2.41
+    ],
+    [
+     225.169,
+     4.34
+    ],
+    [
+     230.609,
+     5.8
+    ],
+    [
+     237.109,
+     3.38
+    ],
+    [
+     242.639,
+     2.331
+    ],
+    [
+     245.67,
+     1.671
+    ],
+    [
+     248.241,
+     3.885
+    ],
+    [
+     253.425,
+     2.958
+    ],
+    [
+     257.083,
+     6.218
+    ],
+    [
+     264.0,
+     2.157
+    ],
+    [
+     267.258,
+     7.868
+    ],
+    [
+     276.226,
+     3.831
+    ],
+    [
+     282.207,
+     2.719
+    ],
+    [
+     286.225,
+     2.269
+    ]
+   ]
+  },
+  "w03d6-latency": {
+   "algieba": [
+    [
+     0.8,
+     1.267
+    ],
+    [
+     2.967,
+     3.057
+    ],
+    [
+     7.124,
+     2.445
+    ],
+    [
+     10.669,
+     1.674
+    ],
+    [
+     14.493,
+     1.457
+    ],
+    [
+     16.851,
+     2.667
+    ],
+    [
+     20.218,
+     1.745
+    ],
+    [
+     23.262,
+     2.943
+    ],
+    [
+     26.905,
+     1.884
+    ],
+    [
+     30.94,
+     1.671
+    ],
+    [
+     33.311,
+     2.771
+    ],
+    [
+     36.981,
+     3.452
+    ],
+    [
+     41.534,
+     2.181
+    ],
+    [
+     44.415,
+     2.483
+    ],
+    [
+     47.998,
+     0.579
+    ],
+    [
+     49.477,
+     1.924
+    ],
+    [
+     52.101,
+     3.834
+    ],
+    [
+     58.085,
+     2.918
+    ],
+    [
+     62.103,
+     3.985
+    ],
+    [
+     67.189,
+     3.055
+    ],
+    [
+     72.394,
+     2.267
+    ],
+    [
+     75.361,
+     1.974
+    ],
+    [
+     78.036,
+     4.834
+    ],
+    [
+     83.969,
+     5.964
+    ],
+    [
+     91.033,
+     3.722
+    ],
+    [
+     95.855,
+     4.331
+    ],
+    [
+     101.286,
+     3.09
+    ],
+    [
+     105.076,
+     2.855
+    ],
+    [
+     110.081,
+     1.838
+    ],
+    [
+     112.818,
+     2.99
+    ],
+    [
+     116.509,
+     0.518
+    ],
+    [
+     118.576,
+     1.876
+    ],
+    [
+     121.153,
+     2.064
+    ],
+    [
+     124.317,
+     2.434
+    ],
+    [
+     127.451,
+     1.776
+    ],
+    [
+     131.378,
+     4.788
+    ],
+    [
+     137.465,
+     1.802
+    ],
+    [
+     139.968,
+     4.027
+    ],
+    [
+     146.144,
+     1.379
+    ],
+    [
+     148.223,
+     2.221
+    ],
+    [
+     151.544,
+     1.205
+    ],
+    [
+     153.649,
+     3.263
+    ]
+   ]
+  },
   "w03d6-math": {
    "algieba": [
     [
@@ -325,6 +1315,9 @@
   }
  },
  "vlen": {
+  "w03d6-batch": "2:16",
+  "w03d6-cache": "4:49",
+  "w03d6-latency": "2:38",
   "w03d6-math": "2:36"
  },
  "listen": {

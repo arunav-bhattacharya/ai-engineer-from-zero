@@ -1,0 +1,77 @@
+{
+ "slug": "w03d6-latency",
+ "title": "Where the time goes",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your bot feels slow. You can cut the input in half, or cut the output in half.",
+    "Which cut makes the answer arrive sooner? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "parts",
+   "beat": "NAME",
+   "lines": [
+    "Latency has two parts. First, the provider reads your input and starts to write. That sets the time to first token.",
+    "Then it writes the output tokens, one after another. That part usually takes most of the time."
+   ]
+  },
+  {
+   "id": "agency",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the translation agency. It reads your document quickly, all at once. Then it writes the translation, one word after another.",
+    "A shorter document saves a little reading. A shorter translation saves most of the wait.",
+    "Map it. The reading is the time to first token. The writing is the output, and the output sets the wait."
+   ]
+  },
+  {
+   "id": "numbers",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "The latency guide of Open A I puts numbers on it.",
+    "Cut the output tokens in half, and latency drops by about half.",
+    "Cut the input in half, and you gain only one to five percent."
+   ]
+  },
+  {
+   "id": "levers",
+   "beat": "SHOW",
+   "lines": [
+    "So the levers work roughly in this order. First, ask for shorter output. Ask for a number of sentences, not a number of words, because models count tokens.",
+    "Second, use a faster model for easy work, such as Haiku five point five, with effort set to low.",
+    "Third, stream, so the user reads while the model writes the rest.",
+    "Fourth, run independent calls in parallel, and make fewer calls overall.",
+    "And fifth, ask whether the step needs a model at all. A regex or a S Q L query is faster."
+   ]
+  },
+  {
+   "id": "cap",
+   "beat": "BREAK",
+   "lines": [
+    "Now a tempting shortcut. Set max tokens low, and the answer gets short. Right?",
+    "Max tokens is a blunt cap. It cuts the text in the middle of a word.",
+    "Use it as a guard against runaway output. Set the length that you want in the prompt."
+   ]
+  },
+  {
+   "id": "measure",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "This course found no time to first token numbers for each model, from either provider.",
+    "So measure with your own prompts. And log both numbers: the time to first token, and the total time."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "Back to the slow bot. Half the output, and about half the wait.",
+    "Output drives the wait. Cut the output first, then reach for the other levers."
+   ]
+  }
+ ]
+}

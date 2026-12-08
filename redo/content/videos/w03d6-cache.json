@@ -1,0 +1,100 @@
+{
+ "slug": "w03d6-cache",
+ "title": "Prompt caching, priced on a chat of twenty turns",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Remember the support chat of twenty turns on Sonnet five point five. The input cost twenty-eight cents, and most of it was the same history, sent again.",
+    "Can you pay less for that repeat? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "prep",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of the prep station of a cook. The first dish of the evening is slow, because the cook chops the onions and makes the stock.",
+    "Every dish after that takes from the prepared bowls.",
+    "Map it. The prep is the long prefix that the model already processed. The first dish writes the cache. Every later dish reads it.",
+    "And each dish is still cooked fresh. The model still writes a new answer."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This is prompt caching. Many calls start with the same long prefix, such as a system prompt that holds a policy document.",
+    "The provider keeps that processed prefix for a few minutes. A repeat call that starts the same way skips that work, so it is cheaper and faster.",
+    "Only the prompt is cached. The output costs the same."
+   ]
+  },
+  {
+   "id": "modes",
+   "beat": "SHOW",
+   "lines": [
+    "On Claude, you choose what to cache. Automatic mode is one top-level cache control setting.",
+    "The cache point moves forward as the conversation grows, and that suits chats.",
+    "Or add explicit breakpoints, on up to four blocks, such as the end of a long system block."
+   ]
+  },
+  {
+   "id": "prices",
+   "beat": "SHOW",
+   "lines": [
+    "Now the prices, as multiples of the input price. A write costs one and a quarter times. A one-hour cache costs two times.",
+    "A read costs a tenth. On Opus and Sonnet five point five, only a twentieth.",
+    "The cache lives five minutes, and each read refreshes it. On the five point five models, prompts under five hundred twelve tokens are not cached. No error tells you.",
+    "In the usage, input tokens counts only the uncached part. The total input is that, plus the cache creation tokens, plus the cache read tokens."
+   ]
+  },
+  {
+   "id": "priced",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now turn on automatic caching for the chat. How much of the twenty-eight cents is left? Make a guess.",
+    "Each turn reads what the turn before it stored, and writes only the new six hundred tokens. Turn one writes its whole prompt.",
+    "Writes come to twelve thousand seven hundred tokens, about three cents. Reads are the other hundred twenty-seven thousand three hundred tokens, about one cent.",
+    "So the input drops to about four and a half cents, down from twenty-eight. About eighty-four percent less."
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "BREAK",
+   "lines": [
+    "Now the trap. A cache matches only an exact prefix, byte for byte. Change one character early, and everything after it misses.",
+    "Put a timestamp or a request id at the top of the system prompt, and the prefix never matches. You pay full price, and you believe that caching is on.",
+    "The cook knows this one. Change the base recipe, and the prep is useless.",
+    "Claude builds the prefix in a fixed order: tools, then the system prompt, then the messages. So put stable content first, and changing content last."
+   ]
+  },
+  {
+   "id": "silent",
+   "beat": "SHOW",
+   "lines": [
+    "Some changes break the cache with no warning. A new output format or schema on Claude. Edited tools, schemas, or reasoning effort on Open A I models. Old history that you shorten or rewrite.",
+    "So watch the cache read input tokens. If the count stays at zero, your prefix changes, or it is too short.",
+    "Open A I caches long prompts automatically, from one thousand twenty-four tokens on its newer models. Its newest models now charge for cache writes too."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The cook picture breaks on time. Prep keeps all evening. A cache entry expires after minutes, unless another call reads it.",
+    "So check the conditions before you promise the saving. The prefix is the same every turn, the prompt is over five hundred twelve tokens, and the next turn comes within five minutes. A ten-minute pause pays the write again.",
+    "At ten thousand chats a day, the plain version costs about three thousand four hundred dollars, and with caching, about one thousand fifty.",
+    "And output is now the biggest part, so shorter answers are the next lever."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "Stable content first, changing content last.",
+    "Then check that the cache reads rise above zero."
+   ]
+  }
+ ]
+}
