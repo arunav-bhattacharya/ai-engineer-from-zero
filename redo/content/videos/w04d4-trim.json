@@ -1,0 +1,95 @@
+{
+ "slug": "w04d4-trim",
+ "title": "Trim in code, summarize with care",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A chat about a late fee runs to thirty-one turns. Most of the chat is small talk, and the model reads all of it on every call.",
+    "Something must go. Who decides what to forget: your code, or the model? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "code",
+   "beat": "SHOW",
+   "lines": [
+    "Your code decides. A trim drops what this call does not need. Do it in code, with clear rules, before the call.",
+    "A trim rule that you can unit test is safer than a model that decides what to forget."
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "SHOW",
+   "lines": [
+    "First, keep the last few turns, or as many as fit a token budget.",
+    "Replace a big tool output with a one-line result after its first use, such as status settled. Anthropic calls this the lightest form of compaction.",
+    "Send the top few retrieved chunks, never the top fifty. Cut fields that the model never needs, such as internal I D numbers and raw H T M L.",
+    "And never trim the system rules, or the current question."
+   ]
+  },
+  {
+   "id": "minutes",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "But some older turns still matter. Think of the minutes of a long meeting.",
+    "The chatter is gone. The decisions, the amounts and the reference numbers stay, word for word.",
+    "Map it. The meeting is the older chat, and the minutes are a short summary. This step is called compaction."
+   ]
+  },
+  {
+   "id": "compact",
+   "beat": "SHOW",
+   "lines": [
+    "So twenty-seven turns about a late fee become four short lines. Autopay failed, and a twenty-five dollar late fee posted.",
+    "The customer asked for a waiver under reference B P four eight two one three, and we said that billing decides.",
+    "Tell the summarizer to keep exact facts, such as amounts and reference numbers, word for word."
+   ]
+  },
+  {
+   "id": "recall",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The minutes have a limit. Anthropic warns that compaction is a poor fit when you need precise recall of early details.",
+    "For those, keep the full history in your database. Fetch the exact turn when you need it, the way you play back the recording of a meeting."
+   ]
+  },
+  {
+   "id": "long",
+   "beat": "SHOW",
+   "lines": [
+    "Some tasks outgrow any window, even with a trim. Picture an agent that works through a queue of failed payments for an hour.",
+    "Anthropic names three ways to cope. Compaction: summarize the conversation near the limit, then carry on from the summary. It suits long chats.",
+    "Structured notes: the model writes notes outside the window, such as a notes file, and reads them back later. They suit work with clear milestones.",
+    "Sub-agents are helper calls with clean windows. Each one does one job, and returns a summary of one to two thousand tokens. They suit research that can run in parallel."
+   ]
+  },
+  {
+   "id": "jit",
+   "beat": "SHOW",
+   "lines": [
+    "A fourth idea is just-in-time retrieval. Keep light pointers in the context, such as file paths or links. Load the data with a tool only when the task needs it.",
+    "Claude Code works this way: it reads part of a file, instead of the whole file.",
+    "Anthropic says that some upfront context plus exploration often works best. Its advice is short: do the simplest thing that works."
+   ]
+  },
+  {
+   "id": "tools",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Tools need the same care. A pick of fewer than thirty relevant tools per task gave up to three times better tool selection, in the tests that Drew Breunig reports.",
+    "So give each task only the tools that it needs."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the question. Who decides what to forget? Your code, with rules that you can test.",
+    "Trim in code. Compact with care, and keep exact facts exact. And fetch the rest just in time.",
+    "Next, we fix a bot that got worse after a small change."
+   ]
+  }
+ ]
+}

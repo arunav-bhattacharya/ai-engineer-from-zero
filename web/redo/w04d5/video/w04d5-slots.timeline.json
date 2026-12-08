@@ -1,0 +1,227 @@
+{
+ "slug": "w04d5-slots",
+ "title": "Template files, slots, and where prompts live",
+ "duration": 242.08,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 20.968,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 9.508,
+     "text": "Some stacks keep prompts as template files with named slots, instead of functions. A template engine fills the slots for each call."
+    },
+    {
+     "start": 10.458,
+     "end": 19.768,
+     "text": "Your template also holds a JSON example, with its curly braces. What does the engine think those braces are? Pause, and make a guess."
+    }
+   ]
+  },
+  {
+   "id": "syntax",
+   "beat": "FAMILIAR",
+   "start": 20.968,
+   "end": 51.375,
+   "lines": [
+    {
+     "start": 21.768,
+     "end": 30.327,
+     "text": "First, the slots themselves. The rules stay the same as for a builder function. Only the slot syntax differs."
+    },
+    {
+     "start": 31.277,
+     "end": 41.531,
+     "text": "LangChain4j, a Java library for model calls, uses double curly braces. Quarkus LangChain4j uses the Qute engine, with single braces."
+    },
+    {
+     "start": 42.481,
+     "end": 50.175,
+     "text": "Spring AI uses the StringTemplate engine, also with single braces. And Langfuse, a prompt registry, uses double braces."
+    }
+   ]
+  },
+  {
+   "id": "clash",
+   "beat": "BREAK",
+   "start": 51.375,
+   "end": 80.448,
+   "lines": [
+    {
+     "start": 52.175,
+     "end": 63.502,
+     "text": "Now the answer. To an engine with single braces, the JSON example looks like a slot too. So the engine tries to fill it, and the fill can fail."
+    },
+    {
+     "start": 64.452,
+     "end": 72.428,
+     "text": "Spring AI documents a switch to angle brackets as delimiters, for this case. For Qute, check its documentation."
+    },
+    {
+     "start": 73.378,
+     "end": 79.248,
+     "text": "Or let the framework add the JSON schema for you, as Quarkus does for typed return values."
+    }
+   ]
+  },
+  {
+   "id": "letter",
+   "beat": "ANALOGY + MAP",
+   "start": 80.448,
+   "end": 110.503,
+   "lines": [
+    {
+     "start": 81.248,
+     "end": 87.852,
+     "text": "A second trap hides in the fill itself. Think of a form letter with blanks, and a clerk with a pen."
+    },
+    {
+     "start": 88.802,
+     "end": 98.87,
+     "text": "The clerk fills each blank once. Then a second clerk reads the whole letter again, and fills anything that looks like a blank, even inside the words of the customer."
+    },
+    {
+     "start": 99.82,
+     "end": 109.303,
+     "text": "Map it. The letter is the template, and the blanks are the slots. The words of the customer are user data, and the second clerk is a second pass."
+    }
+   ]
+  },
+  {
+   "id": "once",
+   "beat": "SHOW",
+   "start": 110.503,
+   "end": 133.919,
+   "lines": [
+    {
+     "start": 111.303,
+     "end": 116.411,
+     "text": "Say a customer types a slot name, account id, inside curly braces, in a ticket."
+    },
+    {
+     "start": 117.361,
+     "end": 125.265,
+     "text": "In one pass, the ticket goes in exactly as typed. A second pass swaps a real account number into their words."
+    },
+    {
+     "start": 126.415,
+     "end": 132.719,
+     "text": "So fill every slot in one pass. Text inside user data is never filled again."
+    }
+   ]
+  },
+  {
+   "id": "left",
+   "beat": "GUARDRAIL",
+   "start": 133.919,
+   "end": 148.952,
+   "lines": [
+    {
+     "start": 134.719,
+     "end": 139.954,
+     "text": "Then check the result. After the fill, make sure that no slot is left."
+    },
+    {
+     "start": 140.904,
+     "end": 147.752,
+     "text": "An empty slot sends a strange prompt to the model, with no error at all."
+    }
+   ]
+  },
+  {
+   "id": "where",
+   "beat": "SHOW",
+   "start": 148.952,
+   "end": 174.67,
+   "lines": [
+    {
+     "start": 149.752,
+     "end": 157.581,
+     "text": "So where do the prompts live? Start with code or files in your repo. They are simple, and versioned for free."
+    },
+    {
+     "start": 158.531,
+     "end": 163.76,
+     "text": "Move to a prompt registry only when people outside engineering must edit prompts without a deploy."
+    },
+    {
+     "start": 164.71,
+     "end": 173.47,
+     "text": "In a registry such as Langfuse, a save under the same name creates a new version. A label such as production picks the version that the registry serves."
+    }
+   ]
+  },
+  {
+   "id": "registry",
+   "beat": "GUARDRAIL",
+   "start": 174.67,
+   "end": 199.931,
+   "lines": [
+    {
+     "start": 175.47,
+     "end": 183.202,
+     "text": "The Langfuse S D Ks cache prompts inside your app. If Langfuse goes down, your app keeps the cached prompt."
+    },
+    {
+     "start": 184.152,
+     "end": 192.798,
+     "text": "Registries can link each prompt version to traces, the saved records of each request. So you can compare versions on real traffic."
+    },
+    {
+     "start": 193.748,
+     "end": 198.731,
+     "text": "And a registry needs access control and its own tests, like any config store."
+    }
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "GUARDRAIL",
+   "start": 199.931,
+   "end": 221.548,
+   "lines": [
+    {
+     "start": 200.731,
+     "end": 206.903,
+     "text": "Wherever prompts live, three rules hold. First, the running app logs which version it used."
+    },
+    {
+     "start": 207.853,
+     "end": 214.131,
+     "text": "Second, keep secrets and customer data out of prompts, because people copy prompt text like any code."
+    },
+    {
+     "start": 215.081,
+     "end": 220.348,
+     "text": "Third, remember the stored prompts of Open A I: a store owned by one vendor can go away."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 221.548,
+   "end": 242.08,
+   "lines": [
+    {
+     "start": 222.348,
+     "end": 230.544,
+     "text": "So, back to the braces in the JSON example. A single-brace engine reads them as slots, unless you change the delimiters."
+    },
+    {
+     "start": 231.494,
+     "end": 236.617,
+     "text": "Fill once. Check for leftover slots. And log the version."
+    },
+    {
+     "start": 237.567,
+     "end": 240.88,
+     "text": "Next, we give each prompt a version number, and a test."
+    }
+   ]
+  }
+ ]
+}

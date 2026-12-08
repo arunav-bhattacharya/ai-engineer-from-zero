@@ -1,0 +1,91 @@
+{
+ "slug": "w04d3-more",
+ "title": "Steps first, or several tries",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Some models do not think on their own, or their thinking is off. So you ask for steps in the prompt.",
+    "You ask for the answer first, and the steps after it. Do those steps help the answer? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "BREAK + SHOW",
+   "lines": [
+    "They do not. The model writes left to right, so the answer is already fixed. Steps after it can only defend it.",
+    "So ask for the reasoning first, and the answer last, in its own tag. Think it through, then put the final answer in answer tags.",
+    "Parse only the answer in code. Users and other systems never see the steps.",
+    "For JSON output, put a reasoning field before the answer fields, so the model writes it first."
+   ]
+  },
+  {
+   "id": "wharton",
+   "beat": "SHOW",
+   "lines": [
+    "How much do hand-written steps help? A Wharton study measured it on one hundred ninety-eight hard science questions, with twenty-five runs of each.",
+    "On two models without built-in reasoning, average accuracy rose by eleven point seven and thirteen point five percent.",
+    "But the answers became less consistent, and calls took thirty-five to six hundred percent longer.",
+    "On reasoning models, the gain was about three percent or less, and one model lost three point three percent. The authors concluded that chain of thought is not universally optimal."
+   ]
+  },
+  {
+   "id": "compute",
+   "beat": "NAME + BREAK",
+   "lines": [
+    "Test-time compute is the work that a model does at answer time, after its training is over.",
+    "Effort spends it on one longer chain of thought. That does not always help.",
+    "An Anthropic-led study found tasks where longer reasoning lowered accuracy, such as counting problems with details that distract."
+   ]
+  },
+  {
+   "id": "clerks",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of five clerks who each work out the same late fee on their own.",
+    "Four say twenty-five dollars, and one says thirty-five. You trust the four.",
+    "Map it, part by part. Each clerk is one run of the model, with some randomness. The count of the answers is a vote.",
+    "This is self-consistency: ask the same question N times, and take the majority answer."
+   ]
+  },
+  {
+   "id": "tries",
+   "beat": "SHOW",
+   "lines": [
+    "In the tests of Wang and colleagues, self-consistency added seventeen point nine points over plain chain of thought, on a set of school math problems.",
+    "Best-of-N generates N answers, and a scorer picks one. For the scorer, use code, a reward model, or another model as a judge.",
+    "Tree of thoughts goes further. The model writes several next steps, scores them, and keeps the best few.",
+    "On the Game of twenty-four puzzle, G P T four solved four percent with chain of thought. With a tree, it solved seventy-four percent."
+   ]
+  },
+  {
+   "id": "when",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Several tries pay off in three cases. The answer is short enough to compare, such as a number or a label.",
+    "A cheap, reliable check exists, and a code check beats a model judge. And a wrong answer costs more than N calls, such as fee math before a payment step.",
+    "They waste tokens on lookups and simple labels. N tries cost about N times the tokens, and Claude returns one answer per call, so you loop."
+   ]
+  },
+  {
+   "id": "limit",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Brown and colleagues found the limit. With many samples, one is often right.",
+    "But majority votes and reward models gain no more after a few hundred samples. The hard part is the pick.",
+    "So use the vote as a signal. If only three of five runs agree, send that case to a person."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the steps after the answer. They only defend it. Reasoning first, answer last.",
+    "And spend on several tries only when a check is cheap, and a wrong answer is costly.",
+    "Next: do the written steps tell you why the model answered as it did?"
+   ]
+  }
+ ]
+}

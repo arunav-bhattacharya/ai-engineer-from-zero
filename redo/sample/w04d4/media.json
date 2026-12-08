@@ -4,13 +4,163 @@
  ],
  "videos": [
   {
+   "slug": "w04d4-fix",
+   "title": "Fix a bot that got worse",
+   "after": 5,
+   "duration": 211.843
+  },
+  {
    "slug": "w04d4-hurt",
    "title": "What the model sees, and why more can hurt",
    "after": 1,
    "duration": 198.885
+  },
+  {
+   "slug": "w04d4-order",
+   "title": "Order matters, for the answer and the bill",
+   "after": 2,
+   "duration": 182.678
+  },
+  {
+   "slug": "w04d4-trim",
+   "title": "Trim in code, summarize with care",
+   "after": 4,
+   "duration": 237.664
   }
  ],
  "cues": {
+  "w04d4-fix": [
+   [
+    0.8,
+    10.205,
+    "The bill-pay bot started to get late fee answers wrong. Someone began to send the whole sixty-page policy manual, and the full chat history, on every call."
+   ],
+   [
+    11.155,
+    15.175,
+    "Where do you start? Pause, and make a guess."
+   ],
+   [
+    17.175,
+    22.903,
+    "Start where you always start with a bad answer: read the exact context that the model got."
+   ],
+   [
+    23.853,
+    32.371,
+    "Count the tokens per part. The rules take one hundred eighty. The manual takes forty-one thousand, and the history six thousand two hundred."
+   ],
+   [
+    33.321,
+    37.741,
+    "The question takes twenty-five tokens, out of more than forty-seven thousand."
+   ],
+   [
+    39.741,
+    45.421,
+    "Now read it from top to bottom. The current fee rule sits deep in the middle of the manual."
+   ],
+   [
+    46.371,
+    52.053,
+    "The manual also still holds the fee table of last year. So two fee rules clash."
+   ],
+   [
+    53.003,
+    57.308,
+    "Remember the judge with the box of four hundred pages. This bot got the box."
+   ],
+   [
+    59.308,
+    67.628,
+    "In development, the local model did even worse. The small default context of Ollama cut most of the input, with no error."
+   ],
+   [
+    68.578,
+    78.743,
+    "On machines with less than twenty-four gigabytes of G P U memory, that default is only about four thousand tokens. Your thirty-two gigabyte Mac is below that line."
+   ],
+   [
+    79.893,
+    92.786,
+    "So raise the context length in the settings of the Ollama app, or pass the option num C T X in the request. Then run ollama P S, and read the context that the loaded model really has."
+   ],
+   [
+    94.786,
+    103.392,
+    "Now fix it in three moves. First, select: retrieve the three policy sections that match the question, instead of the whole manual."
+   ],
+   [
+    104.542,
+    112.034,
+    "Then delete the outdated fee table from the source. A clash in the documents is a documents bug, so fix it there."
+   ],
+   [
+    114.034,
+    123.823,
+    "Second, trim and compact. Keep the last four turns word for word, and summarize the older twenty-seven turns into four bullets."
+   ],
+   [
+    124.773,
+    128.774,
+    "Tell the summarizer to keep the amounts and the reference number exactly."
+   ],
+   [
+    130.774,
+    137.513,
+    "Third, order and measure. Use the order from this lesson, with the question last, and count again."
+   ],
+   [
+    138.463,
+    149.707,
+    "The rules take one hundred eighty tokens, and the documents take four hundred twenty. The summary takes ninety tokens, and the recent turns take one hundred sixty tokens. The question takes twenty-five."
+   ],
+   [
+    150.657,
+    155.742,
+    "That makes eight hundred seventy-five tokens in total. The input is now about fifty times smaller."
+   ],
+   [
+    157.742,
+    166.361,
+    "You cannot manage a budget that you do not measure. One token is about four characters of English, and the counter of the provider gives exact numbers."
+   ],
+   [
+    167.311,
+    171.943,
+    "Give each part its own budget, so a long chat cannot push out the documents."
+   ],
+   [
+    172.893,
+    177.835,
+    "Also, alert when a call gets close to the limit of the model, the way you alert on disk usage."
+   ],
+   [
+    179.835,
+    185.352,
+    "Last, run the ten saved fee questions again, and check which section each answer used."
+   ],
+   [
+    186.302,
+    191.702,
+    "With a token alert per part, the next small change shows up in your logs before customers notice it."
+   ],
+   [
+    193.702,
+    200.78,
+    "So, back to the question. Where do you start? With the exact context that the model got."
+   ],
+   [
+    201.73,
+    205.881,
+    "Read it. Then select, trim, order, and measure."
+   ],
+   [
+    206.831,
+    210.643,
+    "Next, we treat prompts as code, with templates and versions."
+   ]
+  ],
   "w04d4-hurt": [
    [
     0.8,
@@ -172,9 +322,455 @@
     197.685,
     "Next, we put those tokens in the right order."
    ]
+  ],
+  "w04d4-order": [
+   [
+    0.8,
+    7.966,
+    "You picked the right parts for the bill-pay bot: the rules, three policy sections, a summary, the recent turns, and the question."
+   ],
+   [
+    8.916,
+    16.125,
+    "The model reads all of them anyway. So does their order matter? Pause, and make a guess."
+   ],
+   [
+    18.125,
+    22.862,
+    "It does. Think of the judge again, and the packet before a hearing."
+   ],
+   [
+    23.812,
+    33.1,
+    "A good clerk puts the standing rules on top. The exhibits come next, each with a tab. The question for this hearing goes on the last page."
+   ],
+   [
+    34.05,
+    46.195,
+    "Map it, part by part. The standing rules are your system rules. Each exhibit is a document in its own tagged block, with an id. And the last page is the question of the user."
+   ],
+   [
+    48.195,
+    57.904,
+    "So, from the top, use this order. First, the system rules and the output format. Then the tool definitions, and the fixed examples."
+   ],
+   [
+    59.054,
+    67.843,
+    "Then the reference documents, each in its own tagged block. Then a summary of the older chat, and the recent turns, word for word."
+   ],
+   [
+    68.793,
+    70.608,
+    "And the current question goes last."
+   ],
+   [
+    72.608,
+    78.404,
+    "The Open A I guide puts it plainly: keep static content first, and dynamic content later."
+   ],
+   [
+    79.354,
+    84.253,
+    "Anthropic adds that a question after long documents can improve answers by up to thirty percent."
+   ],
+   [
+    86.253,
+    93.949,
+    "The order also helps your bill. Prompt caching reuses an identical prefix: the same first tokens, call after call."
+   ],
+   [
+    94.899,
+    102.757,
+    "Two calls in a row share everything above the question. So the second call reuses that part, and pays less for it."
+   ],
+   [
+    103.907,
+    110.815,
+    "Now change one token near the top. What happens to the cache? Pause, and make a guess."
+   ],
+   [
+    114.015,
+    120.446,
+    "The cache breaks for everything after that token. Only the part above the change still counts as a hit."
+   ],
+   [
+    122.446,
+    129.481,
+    "A common mistake breaks this order. A team puts a timestamp, or the name of the user, at the top of the system prompt."
+   ],
+   [
+    130.431,
+    138.789,
+    "The code rebuilds that top on every call. So the first tokens differ every time, and that kills every cache hit."
+   ],
+   [
+    140.789,
+    148.356,
+    "Current Claude models add a second trap. In a conversation with thinking blocks, an edit to earlier context can return a four hundred error."
+   ],
+   [
+    149.306,
+    153.309,
+    "Thinking blocks are the hidden reasoning that the model wrote in earlier turns."
+   ],
+   [
+    154.459,
+    160.159,
+    "So keep the history append-only. Add a new fact later in the conversation, and leave the top alone."
+   ],
+   [
+    162.159,
+    169.808,
+    "So, back to the question. Does the order matter? Yes: for the answer, and for the bill."
+   ],
+   [
+    170.758,
+    177.382,
+    "Stable parts on top. New facts appended below. And the question, last."
+   ],
+   [
+    178.332,
+    181.478,
+    "Next, the parts that you keep must still fit a budget."
+   ]
+  ],
+  "w04d4-trim": [
+   [
+    0.8,
+    8.855,
+    "A chat about a late fee runs to thirty-one turns. Most of the chat is small talk, and the model reads all of it on every call."
+   ],
+   [
+    9.805,
+    17.126,
+    "Something must go. Who decides what to forget: your code, or the model? Pause, and make a guess."
+   ],
+   [
+    19.126,
+    27.548,
+    "Your code decides. A trim drops what this call does not need. Do it in code, with clear rules, before the call."
+   ],
+   [
+    28.498,
+    32.795,
+    "A trim rule that you can unit test is safer than a model that decides what to forget."
+   ],
+   [
+    34.795,
+    39.098,
+    "First, keep the last few turns, or as many as fit a token budget."
+   ],
+   [
+    40.048,
+    49.809,
+    "Replace a big tool output with a one-line result after its first use, such as status settled. Anthropic calls this the lightest form of compaction."
+   ],
+   [
+    50.759,
+    60.48,
+    "Send the top few retrieved chunks, never the top fifty. Cut fields that the model never needs, such as internal I D numbers and raw H T M L."
+   ],
+   [
+    61.43,
+    64.497,
+    "And never trim the system rules, or the current question."
+   ],
+   [
+    66.497,
+    70.665,
+    "But some older turns still matter. Think of the minutes of a long meeting."
+   ],
+   [
+    71.615,
+    77.564,
+    "The chatter is gone. The decisions, the amounts and the reference numbers stay, word for word."
+   ],
+   [
+    78.514,
+    86.197,
+    "Map it. The meeting is the older chat, and the minutes are a short summary. This step is called compaction."
+   ],
+   [
+    88.197,
+    96.012,
+    "So twenty-seven turns about a late fee become four short lines. Autopay failed, and a twenty-five dollar late fee posted."
+   ],
+   [
+    96.962,
+    103.89,
+    "The customer asked for a waiver under reference B P four eight two one three, and we said that billing decides."
+   ],
+   [
+    104.84,
+    110.19,
+    "Tell the summarizer to keep exact facts, such as amounts and reference numbers, word for word."
+   ],
+   [
+    112.19,
+    119.732,
+    "The minutes have a limit. Anthropic warns that compaction is a poor fit when you need precise recall of early details."
+   ],
+   [
+    120.682,
+    128.139,
+    "For those, keep the full history in your database. Fetch the exact turn when you need it, the way you play back the recording of a meeting."
+   ],
+   [
+    130.139,
+    137.866,
+    "Some tasks outgrow any window, even with a trim. Picture an agent that works through a queue of failed payments for an hour."
+   ],
+   [
+    138.816,
+    148.643,
+    "Anthropic names three ways to cope. Compaction: summarize the conversation near the limit, then carry on from the summary. It suits long chats."
+   ],
+   [
+    149.593,
+    158.29,
+    "Structured notes: the model writes notes outside the window, such as a notes file, and reads them back later. They suit work with clear milestones."
+   ],
+   [
+    159.24,
+    169.552,
+    "Sub-agents are helper calls with clean windows. Each one does one job, and returns a summary of one to two thousand tokens. They suit research that can run in parallel."
+   ],
+   [
+    171.552,
+    182.462,
+    "A fourth idea is just-in-time retrieval. Keep light pointers in the context, such as file paths or links. Load the data with a tool only when the task needs it."
+   ],
+   [
+    183.412,
+    187.905,
+    "Claude Code works this way: it reads part of a file, instead of the whole file."
+   ],
+   [
+    188.855,
+    197.164,
+    "Anthropic says that some upfront context plus exploration often works best. Its advice is short: do the simplest thing that works."
+   ],
+   [
+    199.164,
+    209.66,
+    "Tools need the same care. A pick of fewer than thirty relevant tools per task gave up to three times better tool selection, in the tests that Drew Breunig reports."
+   ],
+   [
+    210.81,
+    214.18,
+    "So give each task only the tools that it needs."
+   ],
+   [
+    216.18,
+    223.759,
+    "So, back to the question. Who decides what to forget? Your code, with rules that you can test."
+   ],
+   [
+    224.709,
+    231.994,
+    "Trim in code. Compact with care, and keep exact facts exact. And fetch the rest just in time."
+   ],
+   [
+    232.944,
+    236.464,
+    "Next, we fix a bot that got worse after a small change."
+   ]
   ]
  },
  "sent": {
+  "w04d4-fix": {
+   "algieba": [
+    [
+     0.8,
+     3.265
+    ],
+    [
+     4.765,
+     5.29
+    ],
+    [
+     11.155,
+     1.034
+    ],
+    [
+     13.29,
+     1.735
+    ],
+    [
+     17.175,
+     5.578
+    ],
+    [
+     23.853,
+     1.356
+    ],
+    [
+     25.91,
+     1.555
+    ],
+    [
+     28.165,
+     4.056
+    ],
+    [
+     33.321,
+     4.27
+    ],
+    [
+     39.741,
+     1.928
+    ],
+    [
+     42.368,
+     2.902
+    ],
+    [
+     46.371,
+     3.057
+    ],
+    [
+     50.328,
+     1.575
+    ],
+    [
+     53.003,
+     2.389
+    ],
+    [
+     56.091,
+     1.067
+    ],
+    [
+     59.308,
+     3.212
+    ],
+    [
+     63.22,
+     4.258
+    ],
+    [
+     68.578,
+     6.035
+    ],
+    [
+     75.314,
+     3.279
+    ],
+    [
+     79.893,
+     7.092
+    ],
+    [
+     87.885,
+     4.751
+    ],
+    [
+     94.786,
+     1.873
+    ],
+    [
+     97.359,
+     5.883
+    ],
+    [
+     104.542,
+     2.851
+    ],
+    [
+     108.094,
+     3.79
+    ],
+    [
+     114.034,
+     2.274
+    ],
+    [
+     117.208,
+     6.465
+    ],
+    [
+     124.773,
+     3.851
+    ],
+    [
+     130.774,
+     1.56
+    ],
+    [
+     133.234,
+     4.129
+    ],
+    [
+     138.463,
+     3.564
+    ],
+    [
+     142.727,
+     4.667
+    ],
+    [
+     148.094,
+     1.462
+    ],
+    [
+     150.657,
+     2.286
+    ],
+    [
+     153.643,
+     1.949
+    ],
+    [
+     157.742,
+     2.662
+    ],
+    [
+     161.104,
+     5.107
+    ],
+    [
+     167.311,
+     4.482
+    ],
+    [
+     172.893,
+     4.792
+    ],
+    [
+     179.835,
+     5.367
+    ],
+    [
+     186.302,
+     5.25
+    ],
+    [
+     193.702,
+     1.754
+    ],
+    [
+     196.156,
+     1.01
+    ],
+    [
+     198.266,
+     2.364
+    ],
+    [
+     201.73,
+     0.549
+    ],
+    [
+     203.379,
+     2.352
+    ],
+    [
+     206.831,
+     3.662
+    ]
+   ]
+  },
   "w04d4-hurt": {
    "algieba": [
     [
@@ -394,10 +990,429 @@
      2.021
     ]
    ]
+  },
+  "w04d4-order": {
+   "algieba": [
+    [
+     0.8,
+     7.016
+    ],
+    [
+     8.916,
+     2.169
+    ],
+    [
+     11.984,
+     1.27
+    ],
+    [
+     14.354,
+     1.621
+    ],
+    [
+     18.125,
+     0.747
+    ],
+    [
+     19.772,
+     2.941
+    ],
+    [
+     23.812,
+     2.522
+    ],
+    [
+     27.035,
+     2.22
+    ],
+    [
+     29.955,
+     2.995
+    ],
+    [
+     34.05,
+     1.402
+    ],
+    [
+     36.152,
+     2.377
+    ],
+    [
+     39.23,
+     3.849
+    ],
+    [
+     43.779,
+     2.266
+    ],
+    [
+     48.195,
+     2.001
+    ],
+    [
+     50.896,
+     2.567
+    ],
+    [
+     54.363,
+     3.39
+    ],
+    [
+     59.054,
+     3.807
+    ],
+    [
+     63.761,
+     3.933
+    ],
+    [
+     68.793,
+     1.665
+    ],
+    [
+     72.608,
+     5.646
+    ],
+    [
+     79.354,
+     4.748
+    ],
+    [
+     86.253,
+     1.667
+    ],
+    [
+     88.62,
+     5.18
+    ],
+    [
+     94.899,
+     2.826
+    ],
+    [
+     98.625,
+     3.982
+    ],
+    [
+     103.907,
+     2.113
+    ],
+    [
+     106.72,
+     1.272
+    ],
+    [
+     109.092,
+     1.574
+    ],
+    [
+     114.015,
+     2.585
+    ],
+    [
+     117.3,
+     2.996
+    ],
+    [
+     122.446,
+     1.857
+    ],
+    [
+     125.003,
+     4.327
+    ],
+    [
+     130.431,
+     2.493
+    ],
+    [
+     133.823,
+     4.816
+    ],
+    [
+     140.789,
+     2.182
+    ],
+    [
+     143.67,
+     4.536
+    ],
+    [
+     149.306,
+     3.853
+    ],
+    [
+     154.459,
+     1.592
+    ],
+    [
+     156.751,
+     3.258
+    ],
+    [
+     162.159,
+     1.619
+    ],
+    [
+     164.478,
+     1.363
+    ],
+    [
+     166.941,
+     2.717
+    ],
+    [
+     170.758,
+     1.51
+    ],
+    [
+     173.168,
+     1.514
+    ],
+    [
+     175.582,
+     1.65
+    ],
+    [
+     178.332,
+     2.996
+    ]
+   ]
+  },
+  "w04d4-trim": {
+   "algieba": [
+    [
+     0.8,
+     3.358
+    ],
+    [
+     4.858,
+     3.848
+    ],
+    [
+     9.805,
+     1.046
+    ],
+    [
+     11.751,
+     2.708
+    ],
+    [
+     15.559,
+     1.417
+    ],
+    [
+     19.126,
+     1.228
+    ],
+    [
+     21.254,
+     2.267
+    ],
+    [
+     24.22,
+     3.178
+    ],
+    [
+     28.498,
+     4.147
+    ],
+    [
+     34.795,
+     4.153
+    ],
+    [
+     40.048,
+     5.835
+    ],
+    [
+     46.583,
+     3.076
+    ],
+    [
+     50.759,
+     3.395
+    ],
+    [
+     54.854,
+     5.476
+    ],
+    [
+     61.43,
+     2.917
+    ],
+    [
+     66.497,
+     1.641
+    ],
+    [
+     68.838,
+     1.677
+    ],
+    [
+     71.615,
+     1.358
+    ],
+    [
+     73.873,
+     3.541
+    ],
+    [
+     78.514,
+     0.597
+    ],
+    [
+     80.011,
+     3.464
+    ],
+    [
+     84.175,
+     1.872
+    ],
+    [
+     88.197,
+     3.307
+    ],
+    [
+     92.203,
+     3.658
+    ],
+    [
+     96.962,
+     6.778
+    ],
+    [
+     104.84,
+     5.2
+    ],
+    [
+     112.19,
+     1.351
+    ],
+    [
+     114.241,
+     5.341
+    ],
+    [
+     120.682,
+     2.712
+    ],
+    [
+     124.094,
+     3.895
+    ],
+    [
+     130.139,
+     3.121
+    ],
+    [
+     133.96,
+     3.756
+    ],
+    [
+     138.816,
+     2.126
+    ],
+    [
+     141.642,
+     4.915
+    ],
+    [
+     147.257,
+     1.236
+    ],
+    [
+     149.593,
+     5.583
+    ],
+    [
+     155.876,
+     2.264
+    ],
+    [
+     159.24,
+     2.56
+    ],
+    [
+     162.5,
+     3.997
+    ],
+    [
+     167.197,
+     2.205
+    ],
+    [
+     171.552,
+     2.787
+    ],
+    [
+     175.039,
+     3.526
+    ],
+    [
+     179.265,
+     3.047
+    ],
+    [
+     183.412,
+     4.343
+    ],
+    [
+     188.855,
+     4.576
+    ],
+    [
+     194.13,
+     2.884
+    ],
+    [
+     199.164,
+     1.565
+    ],
+    [
+     201.429,
+     8.082
+    ],
+    [
+     210.81,
+     3.22
+    ],
+    [
+     216.18,
+     1.412
+    ],
+    [
+     218.292,
+     1.584
+    ],
+    [
+     220.976,
+     2.632
+    ],
+    [
+     224.709,
+     0.776
+    ],
+    [
+     226.385,
+     3.059
+    ],
+    [
+     230.144,
+     1.7
+    ],
+    [
+     232.944,
+     3.37
+    ]
+   ]
   }
  },
  "vlen": {
-  "w04d4-hurt": "3:18"
+  "w04d4-fix": "3:31",
+  "w04d4-hurt": "3:18",
+  "w04d4-order": "3:02",
+  "w04d4-trim": "3:57"
  },
  "listen": {
   "voices": {

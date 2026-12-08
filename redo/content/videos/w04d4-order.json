@@ -1,0 +1,77 @@
+{
+ "slug": "w04d4-order",
+ "title": "Order matters, for the answer and the bill",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "You picked the right parts for the bill-pay bot: the rules, three policy sections, a summary, the recent turns, and the question.",
+    "The model reads all of them anyway. So does their order matter? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "judge",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "It does. Think of the judge again, and the packet before a hearing.",
+    "A good clerk puts the standing rules on top. The exhibits come next, each with a tab. The question for this hearing goes on the last page.",
+    "Map it, part by part. The standing rules are your system rules. Each exhibit is a document in its own tagged block, with an id. And the last page is the question of the user."
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "SHOW",
+   "lines": [
+    "So, from the top, use this order. First, the system rules and the output format. Then the tool definitions, and the fixed examples.",
+    "Then the reference documents, each in its own tagged block. Then a summary of the older chat, and the recent turns, word for word.",
+    "And the current question goes last."
+   ]
+  },
+  {
+   "id": "sources",
+   "beat": "SHOW",
+   "lines": [
+    "The Open A I guide puts it plainly: keep static content first, and dynamic content later.",
+    "Anthropic adds that a question after long documents can improve answers by up to thirty percent."
+   ]
+  },
+  {
+   "id": "cache",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "The order also helps your bill. Prompt caching reuses an identical prefix: the same first tokens, call after call.",
+    "Two calls in a row share everything above the question. So the second call reuses that part, and pays less for it.",
+    "Now change one token near the top. What happens to the cache? Pause, and make a guess.",
+    "The cache breaks for everything after that token. Only the part above the change still counts as a hit."
+   ]
+  },
+  {
+   "id": "stamp",
+   "beat": "BREAK",
+   "lines": [
+    "A common mistake breaks this order. A team puts a timestamp, or the name of the user, at the top of the system prompt.",
+    "The code rebuilds that top on every call. So the first tokens differ every time, and that kills every cache hit."
+   ]
+  },
+  {
+   "id": "append",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Current Claude models add a second trap. In a conversation with thinking blocks, an edit to earlier context can return a four hundred error.",
+    "Thinking blocks are the hidden reasoning that the model wrote in earlier turns.",
+    "So keep the history append-only. Add a new fact later in the conversation, and leave the top alone."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the question. Does the order matter? Yes: for the answer, and for the bill.",
+    "Stable parts on top. New facts appended below. And the question, last.",
+    "Next, the parts that you keep must still fit a budget."
+   ]
+  }
+ ]
+}

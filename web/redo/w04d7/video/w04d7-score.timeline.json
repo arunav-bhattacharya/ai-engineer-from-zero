@@ -1,0 +1,224 @@
+{
+ "slug": "w04d7-score",
+ "title": "Score each reply, and read the misses first",
+ "duration": 251.922,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 15.451,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 8.8,
+     "text": "The classifier returns a reply in valid JSON. Its category says billing, and billing is not one of the seven labels."
+    },
+    {
+     "start": 9.75,
+     "end": 14.251,
+     "text": "Does the reply count as right? Pause, and make a guess."
+    }
+   ]
+  },
+  {
+   "id": "parse",
+   "beat": "SHOW",
+   "start": 15.451,
+   "end": 42.745,
+   "lines": [
+    {
+     "start": 16.251,
+     "end": 23.289,
+     "text": "No. The script parses each reply defensively, and a label outside the set counts as wrong."
+    },
+    {
+     "start": 24.239,
+     "end": 32.921,
+     "text": "First, it drops any think block, where some local models write their thinking. Then it finds the JSON, and checks that both labels are allowed."
+    },
+    {
+     "start": 33.871,
+     "end": 41.545,
+     "text": "A reply that the script cannot parse also counts as wrong. In production, that reply goes to a retry, or to a human queue."
+    }
+   ]
+  },
+  {
+   "id": "hand",
+   "beat": "SHOW",
+   "start": 42.745,
+   "end": 69.481,
+   "lines": [
+    {
+     "start": 43.545,
+     "end": 50.318,
+     "text": "Before you run sixty calls, score five replies by hand. Then you know what the numbers in the output mean."
+    },
+    {
+     "start": 51.268,
+     "end": 60.921,
+     "text": "Count the matches for each label. The category matches on three of five tickets, and the priority on four of five. Both labels match on only two of five."
+    },
+    {
+     "start": 61.871,
+     "end": 68.281,
+     "text": "The script scores each label on its own, and both together. A routing queue depends on the number for both."
+    }
+   ]
+  },
+  {
+   "id": "forecast",
+   "beat": "ANALOGY + MAP",
+   "start": 69.481,
+   "end": 100.198,
+   "lines": [
+    {
+     "start": 70.281,
+     "end": 76.463,
+     "text": "But one overall score can hide the costly miss. Think of a weather forecaster who says sunny every day."
+    },
+    {
+     "start": 77.413,
+     "end": 82.013,
+     "text": "Most days are sunny, so the forecaster is right most of the time, and misses every storm."
+    },
+    {
+     "start": 82.963,
+     "end": 90.865,
+     "text": "Map it. The forecast is the label, and the storm is a fraud ticket. The share of storms that the forecaster calls is recall."
+    },
+    {
+     "start": 91.815,
+     "end": 98.998,
+     "text": "The picture breaks at one point. Real storms are rare, but this test holds three fraud tickets out of twenty, on purpose."
+    }
+   ]
+  },
+  {
+   "id": "fraud",
+   "beat": "NAME + SHOW",
+   "start": 100.198,
+   "end": 136.919,
+   "lines": [
+    {
+     "start": 100.998,
+     "end": 108.833,
+     "text": "So the script counts fraud on its own. This number is recall for fraud: of all the real fraud tickets, the share that it caught."
+    },
+    {
+     "start": 109.783,
+     "end": 117.95,
+     "text": "In the five replies, two tickets are fraud, and only ticket twenty was caught. So recall for fraud is one of two, or fifty percent."
+    },
+    {
+     "start": 118.9,
+     "end": 126.969,
+     "text": "Ticket eleven went to the login queue. Someone else changed the email of that customer, and the customer now waits behind password resets."
+    },
+    {
+     "start": 127.919,
+     "end": 135.719,
+     "text": "That one miss matters more than the other two. A missed fraud ticket costs far more than a wrong label on a how-to question."
+    }
+   ]
+  },
+  {
+   "id": "misses",
+   "beat": "SHOW",
+   "start": 136.919,
+   "end": 159.536,
+   "lines": [
+    {
+     "start": 137.719,
+     "end": 144.552,
+     "text": "Next, read each miss for a cause. On ticket seven, the model ignored the rule about a bill due today."
+    },
+    {
+     "start": 145.502,
+     "end": 152.242,
+     "text": "On ticket nineteen, a keyword beat the rule. On ticket eleven, the fraud tie-break did not land."
+    },
+    {
+     "start": 153.192,
+     "end": 158.336,
+     "text": "Each cause points at a fix: an example for seven and nineteen, and a clearer tie-break for eleven."
+    }
+   ]
+  },
+  {
+   "id": "read",
+   "beat": "GUARDRAIL",
+   "start": 159.536,
+   "end": 194.612,
+   "lines": [
+    {
+     "start": 160.336,
+     "end": 165.295,
+     "text": "Now read your own results. Read the misses before you read the score."
+    },
+    {
+     "start": 166.245,
+     "end": 172.781,
+     "text": "If few-shot wins, look at which tickets flipped. They usually sit on a boundary that an example covers."
+    },
+    {
+     "start": 173.731,
+     "end": 182.061,
+     "text": "If the scores tie, the rules are perhaps clear enough already. Zero-shot costs less, so a tie is a fine result."
+    },
+    {
+     "start": 183.011,
+     "end": 193.412,
+     "text": "If you disagree with a gold label, fix the label or the rule, because labels have bugs too. And fix bad JSON first, because a format failure costs less to fix."
+    }
+   ]
+  },
+  {
+   "id": "scale",
+   "beat": "SHOW",
+   "start": 194.612,
+   "end": 228.582,
+   "lines": [
+    {
+     "start": 195.412,
+     "end": 208.625,
+     "text": "For a sense of scale, the classification guide of Anthropic had ten categories and sixty-eight test tickets. A simple prompt scored zero point seven four, and retrieved examples raised it to zero point nine four."
+    },
+    {
+     "start": 209.575,
+     "end": 215.975,
+     "text": "Your own test set is smaller. With five tickets, each one is twenty points, so never ship on five."
+    },
+    {
+     "start": 216.925,
+     "end": 227.382,
+     "text": "At eighty percent right, twenty tickets give a rough range of sixty-two to ninety-eight percent. One hundred tickets narrow it to seventy-two to eighty-eight, and four hundred to seventy-six to eighty-four."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 228.582,
+   "end": 251.922,
+   "lines": [
+    {
+     "start": 229.382,
+     "end": 239.572,
+     "text": "So, back to billing. Valid JSON is not enough. A label outside the set counts as wrong, and the ticket goes to a retry or a human."
+    },
+    {
+     "start": 240.522,
+     "end": 246.843,
+     "text": "Parse with care. Count fraud on its own. And read the misses before the score."
+    },
+    {
+     "start": 247.793,
+     "end": 250.722,
+     "text": "Next, we turn the experiment into a service."
+    }
+   ]
+  }
+ ]
+}

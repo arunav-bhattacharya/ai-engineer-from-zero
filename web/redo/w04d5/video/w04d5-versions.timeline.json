@@ -1,0 +1,230 @@
+{
+ "slug": "w04d5-versions",
+ "title": "Versions, pinning, and a golden set",
+ "duration": 239.921,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 16.17,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 7.533,
+     "text": "A ticket summary gives one bad answer. A teammate opens the live prompt, and changes one line to fix it."
+    },
+    {
+     "start": 8.483,
+     "end": 14.97,
+     "text": "The bad answer is gone. So is the job done? Pause, and make a guess."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "BREAK",
+   "start": 16.17,
+   "end": 32.855,
+   "lines": [
+    {
+     "start": 16.97,
+     "end": 24.99,
+     "text": "Not yet. The fix often breaks other cases that nobody looked at. And nobody can tell which version caused it."
+    },
+    {
+     "start": 26.14,
+     "end": 31.655,
+     "text": "So never edit a live prompt. Make a new version, test it, then switch in config."
+    }
+   ]
+  },
+  {
+   "id": "migrate",
+   "beat": "FAMILIAR + SHOW",
+   "start": 32.855,
+   "end": 56.679,
+   "lines": [
+    {
+     "start": 33.655,
+     "end": 39.417,
+     "text": "You already know this move. Change a prompt the way that you ship a database migration."
+    },
+    {
+     "start": 40.367,
+     "end": 47.259,
+     "text": "First, copy it to a new version, and change the copy. Second, run the golden set on the new version."
+    },
+    {
+     "start": 48.209,
+     "end": 55.479,
+     "text": "Third, switch the active version in config. Fourth, keep the old version, so a rollback is one config change."
+    }
+   ]
+  },
+  {
+   "id": "hash",
+   "beat": "SHOW",
+   "start": 56.679,
+   "end": 75.171,
+   "lines": [
+    {
+     "start": 57.479,
+     "end": 65.434,
+     "text": "A version is useful only if you can see it and trust it. So log the version and a short hash of the text, with every call."
+    },
+    {
+     "start": 66.384,
+     "end": 73.971,
+     "text": "The hash catches edits made without a version bump. The same version number with a new hash means that someone edited the text."
+    }
+   ]
+  },
+  {
+   "id": "pin",
+   "beat": "GUARDRAIL",
+   "start": 75.171,
+   "end": 104.458,
+   "lines": [
+    {
+     "start": 75.971,
+     "end": 85.352,
+     "text": "Pin the model with the prompt. Open A I recommends specific model snapshots for production apps, and the Quarkus docs warn that prompts are not universal."
+    },
+    {
+     "start": 86.302,
+     "end": 93.477,
+     "text": "Keep the effort setting with the prompt too. On Claude, a change of effort between requests breaks the prompt cache."
+    },
+    {
+     "start": 94.427,
+     "end": 103.258,
+     "text": "Write one changelog line per version, with the reason and the new pass rate. Then roll out to a slice of traffic first, like a canary deploy."
+    }
+   ]
+  },
+  {
+   "id": "golden",
+   "beat": "NAME + SHOW",
+   "start": 104.458,
+   "end": 120.929,
+   "lines": [
+    {
+     "start": 105.258,
+     "end": 111.804,
+     "text": "Now the test. Keep a small golden set: saved inputs, with the outputs that you expect."
+    },
+    {
+     "start": 112.754,
+     "end": 119.729,
+     "text": "Run it on every prompt change, and on every model change. The set works as a regression suite for behavior."
+    }
+   ]
+  },
+  {
+   "id": "hamel",
+   "beat": "SHOW",
+   "start": 120.929,
+   "end": 143.349,
+   "lines": [
+    {
+     "start": 121.729,
+     "end": 131.522,
+     "text": "The evals F A Q of Hamel Husain gives useful rules. Start with error analysis, not infrastructure, and read real outputs first."
+    },
+    {
+     "start": 132.472,
+     "end": 142.149,
+     "text": "For a significant change, review twenty to fifty outputs by hand. And prefer binary pass or fail checks, because generic scores create false confidence."
+    }
+   ]
+  },
+  {
+   "id": "rate",
+   "beat": "SHOW",
+   "start": 143.349,
+   "end": 168.935,
+   "lines": [
+    {
+     "start": 144.149,
+     "end": 148.719,
+     "text": "Let code check what code can check, such as valid JSON and allowed labels."
+    },
+    {
+     "start": 149.669,
+     "end": 158.284,
+     "text": "Outputs vary, and temperature zero is not fully repeatable on hosted models anyway. So run each case a few times, and read the pass rate."
+    },
+    {
+     "start": 159.233,
+     "end": 167.735,
+     "text": "For example, twelve cases run three times each make thirty-six runs. If thirty-three pass, the pass rate is about ninety-two percent."
+    }
+   ]
+  },
+  {
+   "id": "review",
+   "beat": "PREDICT + SHOW",
+   "start": 168.935,
+   "end": 199.461,
+   "lines": [
+    {
+     "start": 169.735,
+     "end": 178.601,
+     "text": "Now review a real change. A pull request for ticket summary version four adds: be concise. It also deletes the rule about missing facts."
+    },
+    {
+     "start": 179.551,
+     "end": 186.39,
+     "text": "Look hardest at the removed lines. Without the unknown rule, the model has no instruction for a ticket with no amount."
+    },
+    {
+     "start": 187.34,
+     "end": 198.261,
+     "text": "Run the golden set. Version three passes twelve of twelve runs, and version four passes eight. Every failure is a ticket with no amount, where the model wrote zero dollars."
+    }
+   ]
+  },
+  {
+   "id": "fix",
+   "beat": "SHOW",
+   "start": 199.461,
+   "end": 220.97,
+   "lines": [
+    {
+     "start": 200.261,
+     "end": 211.036,
+     "text": "So restore the unknown rule. Then replace be concise with an exact rule and its reason: keep the issue under ten words, because pager screens are small."
+    },
+    {
+     "start": 211.986,
+     "end": 219.77,
+     "text": "The revised version passes twelve of twelve, with shorter summaries. Version three stays in the repo, one config change away."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 220.97,
+   "end": 239.921,
+   "lines": [
+    {
+     "start": 221.77,
+     "end": 227.638,
+     "text": "So, back to the one-line fix. The job is done only when a new version passes the golden set."
+    },
+    {
+     "start": 228.588,
+     "end": 234.279,
+     "text": "A new version, a golden set, a config switch. And a log line on every call."
+    },
+    {
+     "start": 235.229,
+     "end": 238.721,
+     "text": "Next, we look at why models make things up, and how to cut that down."
+    }
+   ]
+  }
+ ]
+}

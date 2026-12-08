@@ -1,0 +1,93 @@
+{
+ "slug": "w04d4-fix",
+ "title": "Fix a bot that got worse",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "The bill-pay bot started to get late fee answers wrong. Someone began to send the whole sixty-page policy manual, and the full chat history, on every call.",
+    "Where do you start? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "read",
+   "beat": "SHOW",
+   "lines": [
+    "Start where you always start with a bad answer: read the exact context that the model got.",
+    "Count the tokens per part. The rules take one hundred eighty. The manual takes forty-one thousand, and the history six thousand two hundred.",
+    "The question takes twenty-five tokens, out of more than forty-seven thousand."
+   ]
+  },
+  {
+   "id": "find",
+   "beat": "BREAK",
+   "lines": [
+    "Now read it from top to bottom. The current fee rule sits deep in the middle of the manual.",
+    "The manual also still holds the fee table of last year. So two fee rules clash.",
+    "Remember the judge with the box of four hundred pages. This bot got the box."
+   ]
+  },
+  {
+   "id": "local",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "In development, the local model did even worse. The small default context of Ollama cut most of the input, with no error.",
+    "On machines with less than twenty-four gigabytes of G P U memory, that default is only about four thousand tokens. Your thirty-two gigabyte Mac is below that line.",
+    "So raise the context length in the settings of the Ollama app, or pass the option num C T X in the request. Then run ollama P S, and read the context that the loaded model really has."
+   ]
+  },
+  {
+   "id": "select",
+   "beat": "SHOW",
+   "lines": [
+    "Now fix it in three moves. First, select: retrieve the three policy sections that match the question, instead of the whole manual.",
+    "Then delete the outdated fee table from the source. A clash in the documents is a documents bug, so fix it there."
+   ]
+  },
+  {
+   "id": "trim",
+   "beat": "SHOW",
+   "lines": [
+    "Second, trim and compact. Keep the last four turns word for word, and summarize the older twenty-seven turns into four bullets.",
+    "Tell the summarizer to keep the amounts and the reference number exactly."
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "SHOW",
+   "lines": [
+    "Third, order and measure. Use the order from this lesson, with the question last, and count again.",
+    "The rules take one hundred eighty tokens, and the documents take four hundred twenty. The summary takes ninety tokens, and the recent turns take one hundred sixty tokens. The question takes twenty-five.",
+    "That makes eight hundred seventy-five tokens in total. The input is now about fifty times smaller."
+   ]
+  },
+  {
+   "id": "measure",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "You cannot manage a budget that you do not measure. One token is about four characters of English, and the counter of the provider gives exact numbers.",
+    "Give each part its own budget, so a long chat cannot push out the documents.",
+    "Also, alert when a call gets close to the limit of the model, the way you alert on disk usage."
+   ]
+  },
+  {
+   "id": "check",
+   "beat": "SHOW",
+   "lines": [
+    "Last, run the ten saved fee questions again, and check which section each answer used.",
+    "With a token alert per part, the next small change shows up in your logs before customers notice it."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the question. Where do you start? With the exact context that the model got.",
+    "Read it. Then select, trim, order, and measure.",
+    "Next, we treat prompts as code, with templates and versions."
+   ]
+  }
+ ]
+}

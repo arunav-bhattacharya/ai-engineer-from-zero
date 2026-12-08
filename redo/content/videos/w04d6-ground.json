@@ -1,0 +1,86 @@
+{
+ "slug": "w04d6-ground",
+ "title": "Sources in, a safe way out, and checked quotes",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A customer asks the bill-pay bot: if I pay at eleven at night, does it count as on time?",
+    "With no sources in the prompt, the bot says: yes, payments before midnight count. It sounds right. Is it true? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "witness",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Not even the bot knows. The model filled a gap in the prompt with a likely rule.",
+    "Think of a witness in a billing dispute. A good investigator says: answer only from these documents, and point to the line. And the witness can say: I do not know.",
+    "Map it. The witness is the model, and the documents are the sources. The line is a quote, and the investigator is your code."
+   ]
+  },
+  {
+   "id": "ground",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "Grounding fixes this: you give the model the facts, and tell it to answer only from them. Retrieval-augmented generation, or RAG, builds on this idea.",
+    "Put each source in a tagged block with an id. Then tell the model plainly to answer only from the sources above.",
+    "Ask it to cite the source id for each claim. And say what to do when sources conflict, such as: prefer the newest policy.",
+    "Now the answer follows the real rule. A payment after eight at night posts the next business day."
+   ]
+  },
+  {
+   "id": "out",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Then give the model a safe way out. Anthropic says that permission to say I do not know can drastically reduce false information.",
+    "Give an exact fallback phrase, such as: I do not have that information. Say when to use it, and say that the phrase is allowed.",
+    "Spot the phrase in code, and send the user to a human. Log every fallback, because those questions tell you which docs to write next."
+   ]
+  },
+  {
+   "id": "quotes",
+   "beat": "SHOW",
+   "lines": [
+    "The witness picture breaks at one point. A human witness usually knows when they guess. A model often does not, so the check lives in your code.",
+    "For long documents, Anthropic suggests two steps. First, the model copies word-for-word quotes that bear on the question. Then it answers only from those quotes.",
+    "The exact words now sit right before the answer, so the answer builds on them. And code can check them."
+   ]
+  },
+  {
+   "id": "check",
+   "beat": "SHOW",
+   "lines": [
+    "Ask for the quotes in a JSON field, before the answer. Then check in code that each quote really appears in the sources.",
+    "A quote not found in the sources is a red flag. Block the answer, and fall back. Ask for short quotes, because long quotes tend to get reworded.",
+    "For the question about eleven at night, the quote is: later payments post the next business day. It matches the source, so the customer sees the answer."
+   ]
+  },
+  {
+   "id": "cite",
+   "beat": "SHOW",
+   "lines": [
+    "Claude also has a built-in Citations feature. The reply carries the cited text and its location, and the cited text does not count as output tokens.",
+    "But Citations cannot go with structured outputs in the same call. Such a call returns a four hundred error."
+   ]
+  },
+  {
+   "id": "holiday",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now ask a question that the source does not cover: does a payment on a public holiday count?",
+    "The grounded bot returns the fallback phrase. Your code spots it, and offers a human agent instead of a guess."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to eleven at night. The bot guessed, because it had no sources and no way out.",
+    "Sources with ids in the prompt. A safe way out. And every quote checked in code, before anyone sees the answer.",
+    "Next, we take exact values from your systems, and count the wrong answers."
+   ]
+  }
+ ]
+}

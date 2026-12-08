@@ -8,6 +8,18 @@
    "title": "Prompts are code: one builder per prompt",
    "after": 1,
    "duration": 190.441
+  },
+  {
+   "slug": "w04d5-slots",
+   "title": "Template files, slots, and where prompts live",
+   "after": 2,
+   "duration": 242.08
+  },
+  {
+   "slug": "w04d5-versions",
+   "title": "Versions, pinning, and a golden set",
+   "after": 4,
+   "duration": 239.921
   }
  ],
  "cues": {
@@ -171,6 +183,285 @@
     185.729,
     189.241,
     "Next, we look at template files, and how to fill their slots safely."
+   ]
+  ],
+  "w04d5-slots": [
+   [
+    0.8,
+    9.508,
+    "Some stacks keep prompts as template files with named slots, instead of functions. A template engine fills the slots for each call."
+   ],
+   [
+    10.458,
+    19.768,
+    "Your template also holds a JSON example, with its curly braces. What does the engine think those braces are? Pause, and make a guess."
+   ],
+   [
+    21.768,
+    30.327,
+    "First, the slots themselves. The rules stay the same as for a builder function. Only the slot syntax differs."
+   ],
+   [
+    31.277,
+    41.531,
+    "LangChain4j, a Java library for model calls, uses double curly braces. Quarkus LangChain4j uses the Qute engine, with single braces."
+   ],
+   [
+    42.481,
+    50.175,
+    "Spring AI uses the StringTemplate engine, also with single braces. And Langfuse, a prompt registry, uses double braces."
+   ],
+   [
+    52.175,
+    63.502,
+    "Now the answer. To an engine with single braces, the JSON example looks like a slot too. So the engine tries to fill it, and the fill can fail."
+   ],
+   [
+    64.452,
+    72.428,
+    "Spring AI documents a switch to angle brackets as delimiters, for this case. For Qute, check its documentation."
+   ],
+   [
+    73.378,
+    79.248,
+    "Or let the framework add the JSON schema for you, as Quarkus does for typed return values."
+   ],
+   [
+    81.248,
+    87.852,
+    "A second trap hides in the fill itself. Think of a form letter with blanks, and a clerk with a pen."
+   ],
+   [
+    88.802,
+    98.87,
+    "The clerk fills each blank once. Then a second clerk reads the whole letter again, and fills anything that looks like a blank, even inside the words of the customer."
+   ],
+   [
+    99.82,
+    109.303,
+    "Map it. The letter is the template, and the blanks are the slots. The words of the customer are user data, and the second clerk is a second pass."
+   ],
+   [
+    111.303,
+    116.411,
+    "Say a customer types a slot name, account id, inside curly braces, in a ticket."
+   ],
+   [
+    117.361,
+    125.265,
+    "In one pass, the ticket goes in exactly as typed. A second pass swaps a real account number into their words."
+   ],
+   [
+    126.415,
+    132.719,
+    "So fill every slot in one pass. Text inside user data is never filled again."
+   ],
+   [
+    134.719,
+    139.954,
+    "Then check the result. After the fill, make sure that no slot is left."
+   ],
+   [
+    140.904,
+    147.752,
+    "An empty slot sends a strange prompt to the model, with no error at all."
+   ],
+   [
+    149.752,
+    157.581,
+    "So where do the prompts live? Start with code or files in your repo. They are simple, and versioned for free."
+   ],
+   [
+    158.531,
+    163.76,
+    "Move to a prompt registry only when people outside engineering must edit prompts without a deploy."
+   ],
+   [
+    164.71,
+    173.47,
+    "In a registry such as Langfuse, a save under the same name creates a new version. A label such as production picks the version that the registry serves."
+   ],
+   [
+    175.47,
+    183.202,
+    "The Langfuse S D Ks cache prompts inside your app. If Langfuse goes down, your app keeps the cached prompt."
+   ],
+   [
+    184.152,
+    192.798,
+    "Registries can link each prompt version to traces, the saved records of each request. So you can compare versions on real traffic."
+   ],
+   [
+    193.748,
+    198.731,
+    "And a registry needs access control and its own tests, like any config store."
+   ],
+   [
+    200.731,
+    206.903,
+    "Wherever prompts live, three rules hold. First, the running app logs which version it used."
+   ],
+   [
+    207.853,
+    214.131,
+    "Second, keep secrets and customer data out of prompts, because people copy prompt text like any code."
+   ],
+   [
+    215.081,
+    220.348,
+    "Third, remember the stored prompts of Open A I: a store owned by one vendor can go away."
+   ],
+   [
+    222.348,
+    230.544,
+    "So, back to the braces in the JSON example. A single-brace engine reads them as slots, unless you change the delimiters."
+   ],
+   [
+    231.494,
+    236.617,
+    "Fill once. Check for leftover slots. And log the version."
+   ],
+   [
+    237.567,
+    240.88,
+    "Next, we give each prompt a version number, and a test."
+   ]
+  ],
+  "w04d5-versions": [
+   [
+    0.8,
+    7.533,
+    "A ticket summary gives one bad answer. A teammate opens the live prompt, and changes one line to fix it."
+   ],
+   [
+    8.483,
+    14.97,
+    "The bad answer is gone. So is the job done? Pause, and make a guess."
+   ],
+   [
+    16.97,
+    24.99,
+    "Not yet. The fix often breaks other cases that nobody looked at. And nobody can tell which version caused it."
+   ],
+   [
+    26.14,
+    31.655,
+    "So never edit a live prompt. Make a new version, test it, then switch in config."
+   ],
+   [
+    33.655,
+    39.417,
+    "You already know this move. Change a prompt the way that you ship a database migration."
+   ],
+   [
+    40.367,
+    47.259,
+    "First, copy it to a new version, and change the copy. Second, run the golden set on the new version."
+   ],
+   [
+    48.209,
+    55.479,
+    "Third, switch the active version in config. Fourth, keep the old version, so a rollback is one config change."
+   ],
+   [
+    57.479,
+    65.434,
+    "A version is useful only if you can see it and trust it. So log the version and a short hash of the text, with every call."
+   ],
+   [
+    66.384,
+    73.971,
+    "The hash catches edits made without a version bump. The same version number with a new hash means that someone edited the text."
+   ],
+   [
+    75.971,
+    85.352,
+    "Pin the model with the prompt. Open A I recommends specific model snapshots for production apps, and the Quarkus docs warn that prompts are not universal."
+   ],
+   [
+    86.302,
+    93.477,
+    "Keep the effort setting with the prompt too. On Claude, a change of effort between requests breaks the prompt cache."
+   ],
+   [
+    94.427,
+    103.258,
+    "Write one changelog line per version, with the reason and the new pass rate. Then roll out to a slice of traffic first, like a canary deploy."
+   ],
+   [
+    105.258,
+    111.804,
+    "Now the test. Keep a small golden set: saved inputs, with the outputs that you expect."
+   ],
+   [
+    112.754,
+    119.729,
+    "Run it on every prompt change, and on every model change. The set works as a regression suite for behavior."
+   ],
+   [
+    121.729,
+    131.522,
+    "The evals F A Q of Hamel Husain gives useful rules. Start with error analysis, not infrastructure, and read real outputs first."
+   ],
+   [
+    132.472,
+    142.149,
+    "For a significant change, review twenty to fifty outputs by hand. And prefer binary pass or fail checks, because generic scores create false confidence."
+   ],
+   [
+    144.149,
+    148.719,
+    "Let code check what code can check, such as valid JSON and allowed labels."
+   ],
+   [
+    149.669,
+    158.284,
+    "Outputs vary, and temperature zero is not fully repeatable on hosted models anyway. So run each case a few times, and read the pass rate."
+   ],
+   [
+    159.233,
+    167.735,
+    "For example, twelve cases run three times each make thirty-six runs. If thirty-three pass, the pass rate is about ninety-two percent."
+   ],
+   [
+    169.735,
+    178.601,
+    "Now review a real change. A pull request for ticket summary version four adds: be concise. It also deletes the rule about missing facts."
+   ],
+   [
+    179.551,
+    186.39,
+    "Look hardest at the removed lines. Without the unknown rule, the model has no instruction for a ticket with no amount."
+   ],
+   [
+    187.34,
+    198.261,
+    "Run the golden set. Version three passes twelve of twelve runs, and version four passes eight. Every failure is a ticket with no amount, where the model wrote zero dollars."
+   ],
+   [
+    200.261,
+    211.036,
+    "So restore the unknown rule. Then replace be concise with an exact rule and its reason: keep the issue under ten words, because pager screens are small."
+   ],
+   [
+    211.986,
+    219.77,
+    "The revised version passes twelve of twelve, with shorter summaries. Version three stays in the repo, one config change away."
+   ],
+   [
+    221.77,
+    227.638,
+    "So, back to the one-line fix. The job is done only when a new version passes the golden set."
+   ],
+   [
+    228.588,
+    234.279,
+    "A new version, a golden set, a config switch. And a log line on every call."
+   ],
+   [
+    235.229,
+    238.721,
+    "Next, we look at why models make things up, and how to cut that down."
    ]
   ]
  },
@@ -374,10 +665,460 @@
      3.362
     ]
    ]
+  },
+  "w04d5-slots": {
+   "algieba": [
+    [
+     0.8,
+     4.771
+    ],
+    [
+     6.271,
+     3.087
+    ],
+    [
+     10.458,
+     3.949
+    ],
+    [
+     15.107,
+     1.908
+    ],
+    [
+     18.116,
+     1.503
+    ],
+    [
+     21.768,
+     1.993
+    ],
+    [
+     24.661,
+     2.736
+    ],
+    [
+     28.097,
+     2.08
+    ],
+    [
+     31.277,
+     5.127
+    ],
+    [
+     37.104,
+     4.277
+    ],
+    [
+     42.481,
+     3.735
+    ],
+    [
+     46.917,
+     3.109
+    ],
+    [
+     52.175,
+     1.345
+    ],
+    [
+     54.421,
+     4.412
+    ],
+    [
+     59.733,
+     3.619
+    ],
+    [
+     64.452,
+     5.007
+    ],
+    [
+     70.159,
+     2.119
+    ],
+    [
+     73.378,
+     5.72
+    ],
+    [
+     81.248,
+     2.482
+    ],
+    [
+     84.43,
+     3.272
+    ],
+    [
+     88.802,
+     2.036
+    ],
+    [
+     91.738,
+     6.982
+    ],
+    [
+     99.82,
+     0.686
+    ],
+    [
+     101.406,
+     2.749
+    ],
+    [
+     104.855,
+     4.298
+    ],
+    [
+     111.303,
+     4.958
+    ],
+    [
+     117.361,
+     3.546
+    ],
+    [
+     121.607,
+     3.508
+    ],
+    [
+     126.415,
+     2.408
+    ],
+    [
+     129.523,
+     3.046
+    ],
+    [
+     134.719,
+     1.234
+    ],
+    [
+     136.853,
+     2.951
+    ],
+    [
+     140.904,
+     6.698
+    ],
+    [
+     149.752,
+     1.578
+    ],
+    [
+     152.43,
+     2.137
+    ],
+    [
+     155.267,
+     2.164
+    ],
+    [
+     158.531,
+     5.08
+    ],
+    [
+     164.71,
+     4.564
+    ],
+    [
+     169.975,
+     3.345
+    ],
+    [
+     175.47,
+     3.278
+    ],
+    [
+     179.448,
+     3.603
+    ],
+    [
+     184.152,
+     4.824
+    ],
+    [
+     189.876,
+     2.772
+    ],
+    [
+     193.748,
+     4.834
+    ],
+    [
+     200.731,
+     2.509
+    ],
+    [
+     203.94,
+     2.813
+    ],
+    [
+     207.853,
+     6.128
+    ],
+    [
+     215.081,
+     5.116
+    ],
+    [
+     222.348,
+     3.117
+    ],
+    [
+     226.165,
+     4.229
+    ],
+    [
+     231.494,
+     0.854
+    ],
+    [
+     233.248,
+     1.32
+    ],
+    [
+     235.468,
+     0.999
+    ],
+    [
+     237.567,
+     3.163
+    ]
+   ]
+  },
+  "w04d5-versions": {
+   "algieba": [
+    [
+     0.8,
+     2.129
+    ],
+    [
+     3.629,
+     3.753
+    ],
+    [
+     8.483,
+     1.389
+    ],
+    [
+     10.772,
+     1.246
+    ],
+    [
+     13.118,
+     1.702
+    ],
+    [
+     16.97,
+     0.723
+    ],
+    [
+     18.593,
+     3.159
+    ],
+    [
+     22.452,
+     2.388
+    ],
+    [
+     26.14,
+     1.82
+    ],
+    [
+     28.66,
+     2.845
+    ],
+    [
+     33.655,
+     1.473
+    ],
+    [
+     35.828,
+     3.44
+    ],
+    [
+     40.367,
+     2.831
+    ],
+    [
+     43.899,
+     3.211
+    ],
+    [
+     48.209,
+     2.755
+    ],
+    [
+     51.664,
+     3.664
+    ],
+    [
+     57.479,
+     2.986
+    ],
+    [
+     61.364,
+     3.919
+    ],
+    [
+     66.384,
+     2.982
+    ],
+    [
+     70.065,
+     3.755
+    ],
+    [
+     75.971,
+     1.542
+    ],
+    [
+     78.213,
+     6.989
+    ],
+    [
+     86.302,
+     2.002
+    ],
+    [
+     89.004,
+     4.322
+    ],
+    [
+     94.427,
+     4.128
+    ],
+    [
+     99.454,
+     3.654
+    ],
+    [
+     105.258,
+     0.918
+    ],
+    [
+     107.077,
+     4.577
+    ],
+    [
+     112.754,
+     3.308
+    ],
+    [
+     116.761,
+     2.818
+    ],
+    [
+     121.729,
+     4.062
+    ],
+    [
+     126.491,
+     4.88
+    ],
+    [
+     132.472,
+     3.757
+    ],
+    [
+     136.929,
+     5.07
+    ],
+    [
+     144.149,
+     4.42
+    ],
+    [
+     149.669,
+     4.689
+    ],
+    [
+     155.258,
+     2.875
+    ],
+    [
+     159.233,
+     4.046
+    ],
+    [
+     163.98,
+     3.606
+    ],
+    [
+     169.735,
+     1.524
+    ],
+    [
+     171.96,
+     3.584
+    ],
+    [
+     176.244,
+     2.207
+    ],
+    [
+     179.551,
+     2.125
+    ],
+    [
+     182.376,
+     3.864
+    ],
+    [
+     187.34,
+     1.346
+    ],
+    [
+     189.587,
+     3.956
+    ],
+    [
+     194.243,
+     3.869
+    ],
+    [
+     200.261,
+     2.174
+    ],
+    [
+     203.335,
+     7.551
+    ],
+    [
+     211.986,
+     3.602
+    ],
+    [
+     216.288,
+     3.332
+    ],
+    [
+     221.77,
+     1.816
+    ],
+    [
+     224.286,
+     3.202
+    ],
+    [
+     228.588,
+     3.044
+    ],
+    [
+     232.332,
+     1.797
+    ],
+    [
+     235.229,
+     3.342
+    ]
+   ]
   }
  },
  "vlen": {
-  "w04d5-builder": "3:10"
+  "w04d5-builder": "3:10",
+  "w04d5-slots": "4:02",
+  "w04d5-versions": "3:59"
  },
  "listen": {
   "voices": {

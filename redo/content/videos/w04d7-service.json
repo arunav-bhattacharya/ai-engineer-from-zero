@@ -1,0 +1,82 @@
+{
+ "slug": "w04d7-service",
+ "title": "From experiment to service",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your classifier scores well on twenty tickets. A payments support team wants it on the live queue tomorrow.",
+    "Which pieces does it still need? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "schema",
+   "beat": "SHOW",
+   "lines": [
+    "First, let the A P I enforce the label set. Structured output sends a schema with the allowed labels, so the output must fit it.",
+    "Ollama can do this too. Its Open A I compatible endpoint takes a JSON schema in the response format field. It puts that schema into the format field of its chat endpoint.",
+    "A schema guarantees the shape and the label set. The label can still be wrong, so you still score it."
+   ]
+  },
+  {
+   "id": "effort",
+   "beat": "SHOW",
+   "lines": [
+    "On Claude, the guide of Anthropic recommends Haiku five point five at low effort for this job. Low effort keeps its thinking short.",
+    "Your shared helper keeps the defaults. So call the S D K directly to set the effort."
+   ]
+  },
+  {
+   "id": "sort",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Now the rest of the service. Think of a sorting room at a post office.",
+    "The machine puts each letter into one bin from a fixed set. It never makes a new bin. A letter with an address that nobody can read goes to a desk, where a person reads it.",
+    "Map it. The machine is the classifier, and the bins are the label set. The desk is the human queue."
+   ]
+  },
+  {
+   "id": "human",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So retry once on bad output. Then send the ticket to a human queue, along with any ticket labeled general.",
+    "In a real payments support queue, the classifier runs as a Temporal activity, with a retry policy for timeouts. A reply that fails to parse sends the ticket to a human, instead of a guess."
+   ]
+  },
+  {
+   "id": "hier",
+   "beat": "SHOW",
+   "lines": [
+    "A big post office sorts by country first, then by city. Do the same with twenty or more categories: a broad group first, then a second classifier inside it.",
+    "The picture breaks at one point. An address is exact, and a ticket can fit two bins. So the rules need a tie-break, such as: fraud wins."
+   ]
+  },
+  {
+   "id": "grow",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Then grow the test set to a few hundred tickets. The sample target of Anthropic is ninety-five percent accuracy over one hundred tests.",
+    "And track accuracy per category, so one weak category cannot hide inside a good total."
+   ]
+  },
+  {
+   "id": "real",
+   "beat": "SHOW",
+   "lines": [
+    "A support classifier at UiPath gives a real example. Ticket fields were all correct at creation less than half the time.",
+    "Its final design retrieved solved tickets as examples. And it limited the output to valid combinations of labels."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the live queue tomorrow. The classifier still needs a schema, a retry, a human queue, and a bigger test set.",
+    "Enforce the labels. Send doubt to a human. And measure each category on its own.",
+    "Next, we see why RAG exists, and when long context or fine-tuning fits better."
+   ]
+  }
+ ]
+}

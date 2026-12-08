@@ -1,0 +1,229 @@
+{
+ "slug": "w04d3-more",
+ "title": "Steps first, or several tries",
+ "duration": 239.079,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 18.753,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 7.9,
+     "text": "Some models do not think on their own, or their thinking is off. So you ask for steps in the prompt."
+    },
+    {
+     "start": 8.85,
+     "end": 17.553,
+     "text": "You ask for the answer first, and the steps after it. Do those steps help the answer? Pause, and make a guess."
+    }
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "BREAK + SHOW",
+   "start": 18.753,
+   "end": 49.256,
+   "lines": [
+    {
+     "start": 19.553,
+     "end": 27.336,
+     "text": "They do not. The model writes left to right, so the answer is already fixed. Steps after it can only defend it."
+    },
+    {
+     "start": 28.486,
+     "end": 36.958,
+     "text": "So ask for the reasoning first, and the answer last, in its own tag. Think it through, then put the final answer in answer tags."
+    },
+    {
+     "start": 37.908,
+     "end": 42.769,
+     "text": "Parse only the answer in code. Users and other systems never see the steps."
+    },
+    {
+     "start": 43.719,
+     "end": 48.056,
+     "text": "For JSON output, put a reasoning field before the answer fields, so the model writes it first."
+    }
+   ]
+  },
+  {
+   "id": "wharton",
+   "beat": "SHOW",
+   "start": 49.256,
+   "end": 84.234,
+   "lines": [
+    {
+     "start": 50.056,
+     "end": 58.52,
+     "text": "How much do hand-written steps help? A Wharton study measured it on one hundred ninety-eight hard science questions, with twenty-five runs of each."
+    },
+    {
+     "start": 59.47,
+     "end": 66.045,
+     "text": "On two models without built-in reasoning, average accuracy rose by eleven point seven and thirteen point five percent."
+    },
+    {
+     "start": 67.195,
+     "end": 72.169,
+     "text": "But the answers became less consistent, and calls took thirty-five to six hundred percent longer."
+    },
+    {
+     "start": 73.119,
+     "end": 83.034,
+     "text": "On reasoning models, the gain was about three percent or less, and one model lost three point three percent. The authors concluded that chain of thought is not universally optimal."
+    }
+   ]
+  },
+  {
+   "id": "compute",
+   "beat": "NAME + BREAK",
+   "start": 84.234,
+   "end": 106.28,
+   "lines": [
+    {
+     "start": 85.034,
+     "end": 91.207,
+     "text": "Test-time compute is the work that a model does at answer time, after its training is over."
+    },
+    {
+     "start": 92.157,
+     "end": 97.326,
+     "text": "Effort spends it on one longer chain of thought. That does not always help."
+    },
+    {
+     "start": 98.276,
+     "end": 105.08,
+     "text": "An Anthropic-led study found tasks where longer reasoning lowered accuracy, such as counting problems with details that distract."
+    }
+   ]
+  },
+  {
+   "id": "clerks",
+   "beat": "ANALOGY + MAP",
+   "start": 106.28,
+   "end": 133.698,
+   "lines": [
+    {
+     "start": 107.08,
+     "end": 110.891,
+     "text": "Think of five clerks who each work out the same late fee on their own."
+    },
+    {
+     "start": 111.841,
+     "end": 116.938,
+     "text": "Four say twenty-five dollars, and one says thirty-five. You trust the four."
+    },
+    {
+     "start": 117.888,
+     "end": 126.174,
+     "text": "Map it, part by part. Each clerk is one run of the model, with some randomness. The count of the answers is a vote."
+    },
+    {
+     "start": 127.124,
+     "end": 132.498,
+     "text": "This is self-consistency: ask the same question N times, and take the majority answer."
+    }
+   ]
+  },
+  {
+   "id": "tries",
+   "beat": "SHOW",
+   "start": 133.698,
+   "end": 168.8,
+   "lines": [
+    {
+     "start": 134.498,
+     "end": 142.74,
+     "text": "In the tests of Wang and colleagues, self-consistency added seventeen point nine points over plain chain of thought, on a set of school math problems."
+    },
+    {
+     "start": 143.69,
+     "end": 152.119,
+     "text": "Best-of-N generates N answers, and a scorer picks one. For the scorer, use code, a reward model, or another model as a judge."
+    },
+    {
+     "start": 153.069,
+     "end": 159.005,
+     "text": "Tree of thoughts goes further. The model writes several next steps, scores them, and keeps the best few."
+    },
+    {
+     "start": 159.955,
+     "end": 167.6,
+     "text": "On the Game of twenty-four puzzle, G P T four solved four percent with chain of thought. With a tree, it solved seventy-four percent."
+    }
+   ]
+  },
+  {
+   "id": "when",
+   "beat": "GUARDRAIL",
+   "start": 168.8,
+   "end": 197.361,
+   "lines": [
+    {
+     "start": 169.6,
+     "end": 175.802,
+     "text": "Several tries pay off in three cases. The answer is short enough to compare, such as a number or a label."
+    },
+    {
+     "start": 176.752,
+     "end": 185.857,
+     "text": "A cheap, reliable check exists, and a code check beats a model judge. And a wrong answer costs more than N calls, such as fee math before a payment step."
+    },
+    {
+     "start": 186.807,
+     "end": 196.161,
+     "text": "They waste tokens on lookups and simple labels. N tries cost about N times the tokens, and Claude returns one answer per call, so you loop."
+    }
+   ]
+  },
+  {
+   "id": "limit",
+   "beat": "GUARDRAIL",
+   "start": 197.361,
+   "end": 219.115,
+   "lines": [
+    {
+     "start": 198.161,
+     "end": 203.285,
+     "text": "Brown and colleagues found the limit. With many samples, one is often right."
+    },
+    {
+     "start": 204.435,
+     "end": 210.67,
+     "text": "But majority votes and reward models gain no more after a few hundred samples. The hard part is the pick."
+    },
+    {
+     "start": 211.82,
+     "end": 217.915,
+     "text": "So use the vote as a signal. If only three of five runs agree, send that case to a person."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 219.115,
+   "end": 239.079,
+   "lines": [
+    {
+     "start": 219.915,
+     "end": 227.216,
+     "text": "So, back to the steps after the answer. They only defend it. Reasoning first, answer last."
+    },
+    {
+     "start": 228.166,
+     "end": 233.337,
+     "text": "And spend on several tries only when a check is cheap, and a wrong answer is costly."
+    },
+    {
+     "start": 234.287,
+     "end": 237.879,
+     "text": "Next: do the written steps tell you why the model answered as it did?"
+    }
+   ]
+  }
+ ]
+}

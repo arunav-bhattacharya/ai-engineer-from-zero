@@ -1,0 +1,99 @@
+{
+ "slug": "w04d3-effort",
+ "title": "Effort is the dial now",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Send the bill question to a newer model, with no extra words. The reply takes longer.",
+    "And the usage shows far more output tokens than the visible answer holds.",
+    "Where did those tokens go? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "think",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "They went into thinking. A reasoning model is trained to think before it answers, with no request from you.",
+    "Current Claude models and the G P T six models of Open A I work this way. Your local Qwen model can think too.",
+    "On current Claude models, adaptive thinking decides per request whether to think, and how much. On Opus five point five, thinking is always on."
+   ]
+  },
+  {
+   "id": "pay",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Two facts matter for your code. You pay for all thinking tokens, even when the A P I hides them.",
+    "And max tokens caps the whole reply: the thinking plus the visible answer. A small cap can stop the reply before any text appears.",
+    "When the stop reason says max tokens, raise the cap, or lower the effort."
+   ]
+  },
+  {
+   "id": "analyst",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of an analyst. A routine ticket gets a quick glance.",
+    "A disputed charge, with five transactions behind it, gets a full investigation.",
+    "You pick the depth per type of task, and never per mood.",
+    "Map it. The analyst is the model, and the depth of the look is effort: a setting that tells the model how hard to work."
+   ]
+  },
+  {
+   "id": "levels",
+   "beat": "SHOW",
+   "lines": [
+    "Anthropic lists five levels. Low, for simple, high-volume work, such as labels for tickets. Medium, for balanced work, including many agent tasks.",
+    "High, for complex reasoning and agent work. Extra high, for long agent or coding tasks that run more than thirty minutes. And max, for the deepest reasoning.",
+    "The default is high on most Claude models, and medium on Opus five point five and Haiku five point five.",
+    "Open A I has the same idea for G P T six point one Sol. Its levels run from low to max, with medium as the default."
+   ]
+  },
+  {
+   "id": "signal",
+   "beat": "BREAK",
+   "lines": [
+    "Effort shapes every output token, including text and tool calls. Anthropic calls it a behavioral signal, not a strict token budget.",
+    "The hard cap is still max tokens.",
+    "Two older dials no longer work on Claude. A fixed thinking budget returns a four hundred error on Claude four point seven and later.",
+    "Temperature gets a rejection too. So lower the effort first, before you try to steer thinking with words."
+   ]
+  },
+  {
+   "id": "jobs",
+   "beat": "SHOW",
+   "lines": [
+    "Now pick effort for three jobs in a support tool. Labels for fifty thousand tickets a day start at low. Extra thinking rarely changes a label.",
+    "A balance question combines payments and dates. Start at medium, and let your code compute the final number.",
+    "A failure investigator plans its tool calls, so it starts at high. Lower effort means fewer tool calls, and the agent can run short of facts."
+   ]
+  },
+  {
+   "id": "test",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Before you settle on a level, run a test. Use twenty labeled balance questions, at low and at medium. Does medium earn its cost? Pause, and make a guess.",
+    "Low gets fifteen of twenty right. Medium gets nineteen, with about four times the output tokens, and more than twice the time.",
+    "On this job, the extra tokens pay for themselves."
+   ]
+  },
+  {
+   "id": "cache",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "One more cost hides here. A change of effort between requests breaks the prompt cache.",
+    "So write one effort per job into config. Keep it fixed within a conversation, and test again when the model changes."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the hidden tokens. They are thinking, and effort sets how much.",
+    "Start at low effort. Raise it only where your labeled cases show a gain.",
+    "Next, what to do when the model does not think on its own."
+   ]
+  }
+ ]
+}

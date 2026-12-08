@@ -1,0 +1,79 @@
+{
+ "slug": "w04d6-count",
+ "title": "Exact values from systems, and a count of wrong answers",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "In a test from Open A I, two models take the same fact quiz. The first gets twenty-two percent right, and the second gets twenty-four percent.",
+    "Which one do you ship to your customers? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "reveal",
+   "beat": "BREAK",
+   "lines": [
+    "Look at what else they did. The first model said I do not know fifty-two percent of the time, and got twenty-six percent wrong.",
+    "The second model almost never abstained. It got seventy-five percent wrong.",
+    "So a score for accuracy alone ranks the second model higher. And the second model makes far more errors."
+   ]
+  },
+  {
+   "id": "three",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "So count three outcomes separately. A correct answer is the right answer, or an honest I do not know when the sources are silent.",
+    "An abstained answer says I do not know, on a question that the sources do answer. That answer is safe, but unhelpful.",
+    "A wrong answer says something that the sources do not support. This is the number that costs money.",
+    "Drive the wrong count down, and watch the abstain count too. A bot that refuses everything is safe, and useless."
+   ]
+  },
+  {
+   "id": "set",
+   "beat": "SHOW",
+   "lines": [
+    "A few good chats tell you nothing about how often the bot makes things up. So build a small test set where you know the right answers.",
+    "Mix answerable questions with ones that the sources do not cover. Add near misses too, such as a thirty-five dollar fee when the sources say thirty.",
+    "Run the set again whenever the prompt, the model or the sources change."
+   ]
+  },
+  {
+   "id": "cashier",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Some wrong answers are exact values, such as an amount or a date. Think of a cashier at a till.",
+    "A good cashier never guesses a price from memory. They scan the barcode, and the register looks up the price.",
+    "Map it. The cashier is the model, and the price is an exact value. The scanner and the register are a tool and your code."
+   ]
+  },
+  {
+   "id": "values",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So exact values come from your systems, never from the model. Fetch amounts and dates with a tool, or compute them in code.",
+    "Constrain outputs with enums and schemas, so an invented label fails validation.",
+    "For agents, tell the model to look before it speaks. A sample from Anthropic says: never speculate about code you have not opened."
+   ]
+  },
+  {
+   "id": "checks",
+   "beat": "SHOW",
+   "lines": [
+    "Two more checks help. Ask the same question several times. If the answers disagree, the model is unsure. Anthropic calls this a best-of-N consistency check.",
+    "Or add a second call that compares the answer with the sources, and replies supported, or not supported.",
+    "And a bigger model is not automatically safer. Open A I says that small models can know their limits better than large ones."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the quiz. Ship the model with fewer wrong answers, and check that it does not refuse everything.",
+    "Exact values from your systems. Three separate counts. And a test set that you run on every change.",
+    "Next, we build a ticket classifier, and score it."
+   ]
+  }
+ ]
+}

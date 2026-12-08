@@ -1,0 +1,184 @@
+{
+ "slug": "w04d7-service",
+ "title": "From experiment to service",
+ "duration": 192.403,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 13.839,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 7.09,
+     "text": "Your classifier scores well on twenty tickets. A payments support team wants it on the live queue tomorrow."
+    },
+    {
+     "start": 8.04,
+     "end": 12.639,
+     "text": "Which pieces does it still need? Pause, and make a guess."
+    }
+   ]
+  },
+  {
+   "id": "schema",
+   "beat": "SHOW",
+   "start": 13.839,
+   "end": 43.708,
+   "lines": [
+    {
+     "start": 14.639,
+     "end": 23.38,
+     "text": "First, let the A P I enforce the label set. Structured output sends a schema with the allowed labels, so the output must fit it."
+    },
+    {
+     "start": 24.33,
+     "end": 35.58,
+     "text": "Ollama can do this too. Its Open A I compatible endpoint takes a JSON schema in the response format field. It puts that schema into the format field of its chat endpoint."
+    },
+    {
+     "start": 36.53,
+     "end": 42.508,
+     "text": "A schema guarantees the shape and the label set. The label can still be wrong, so you still score it."
+    }
+   ]
+  },
+  {
+   "id": "effort",
+   "beat": "SHOW",
+   "start": 43.708,
+   "end": 60.98,
+   "lines": [
+    {
+     "start": 44.508,
+     "end": 52.58,
+     "text": "On Claude, the guide of Anthropic recommends Haiku five point five at low effort for this job. Low effort keeps its thinking short."
+    },
+    {
+     "start": 53.53,
+     "end": 59.78,
+     "text": "Your shared helper keeps the defaults. So call the S D K directly to set the effort."
+    }
+   ]
+  },
+  {
+   "id": "sort",
+   "beat": "ANALOGY + MAP",
+   "start": 60.98,
+   "end": 86.652,
+   "lines": [
+    {
+     "start": 61.78,
+     "end": 66.21,
+     "text": "Now the rest of the service. Think of a sorting room at a post office."
+    },
+    {
+     "start": 67.16,
+     "end": 77.605,
+     "text": "The machine puts each letter into one bin from a fixed set. It never makes a new bin. A letter with an address that nobody can read goes to a desk, where a person reads it."
+    },
+    {
+     "start": 78.555,
+     "end": 85.452,
+     "text": "Map it. The machine is the classifier, and the bins are the label set. The desk is the human queue."
+    }
+   ]
+  },
+  {
+   "id": "human",
+   "beat": "GUARDRAIL",
+   "start": 86.652,
+   "end": 108.651,
+   "lines": [
+    {
+     "start": 87.452,
+     "end": 94.828,
+     "text": "So retry once on bad output. Then send the ticket to a human queue, along with any ticket labeled general."
+    },
+    {
+     "start": 95.778,
+     "end": 107.451,
+     "text": "In a real payments support queue, the classifier runs as a Temporal activity, with a retry policy for timeouts. A reply that fails to parse sends the ticket to a human, instead of a guess."
+    }
+   ]
+  },
+  {
+   "id": "hier",
+   "beat": "SHOW",
+   "start": 108.651,
+   "end": 133.271,
+   "lines": [
+    {
+     "start": 109.451,
+     "end": 120.453,
+     "text": "A big post office sorts by country first, then by city. Do the same with twenty or more categories: a broad group first, then a second classifier inside it."
+    },
+    {
+     "start": 121.403,
+     "end": 132.071,
+     "text": "The picture breaks at one point. An address is exact, and a ticket can fit two bins. So the rules need a tie-break, such as: fraud wins."
+    }
+   ]
+  },
+  {
+   "id": "grow",
+   "beat": "GUARDRAIL",
+   "start": 133.271,
+   "end": 150.326,
+   "lines": [
+    {
+     "start": 134.071,
+     "end": 142.157,
+     "text": "Then grow the test set to a few hundred tickets. The sample target of Anthropic is ninety-five percent accuracy over one hundred tests."
+    },
+    {
+     "start": 143.107,
+     "end": 149.126,
+     "text": "And track accuracy per category, so one weak category cannot hide inside a good total."
+    }
+   ]
+  },
+  {
+   "id": "real",
+   "beat": "SHOW",
+   "start": 150.326,
+   "end": 167.946,
+   "lines": [
+    {
+     "start": 151.126,
+     "end": 158.566,
+     "text": "A support classifier at UiPath gives a real example. Ticket fields were all correct at creation less than half the time."
+    },
+    {
+     "start": 159.516,
+     "end": 166.746,
+     "text": "Its final design retrieved solved tickets as examples. And it limited the output to valid combinations of labels."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 167.946,
+   "end": 192.403,
+   "lines": [
+    {
+     "start": 168.746,
+     "end": 177.099,
+     "text": "So, back to the live queue tomorrow. The classifier still needs a schema, a retry, a human queue, and a bigger test set."
+    },
+    {
+     "start": 178.049,
+     "end": 184.786,
+     "text": "Enforce the labels. Send doubt to a human. And measure each category on its own."
+    },
+    {
+     "start": 185.736,
+     "end": 191.203,
+     "text": "Next, we see why RAG exists, and when long context or fine-tuning fits better."
+    }
+   ]
+  }
+ ]
+}
