@@ -342,29 +342,52 @@ h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: var(--w-head, 6
 .group__meta { font-size: calc(12px * var(--text-scale)); color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .group { padding: 6px; gap: 10px; } }
 
-/* Code */
-.code { border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--code-bg); overflow: hidden; margin: 10px 0; }
+/* Code: the IntelliJ Islands look, Islands Light in light mode and Islands Dark in dark mode. Islands Light uses the editor
+   scheme "Light" and Islands Dark its own "Islands Dark" scheme. The colors come from IntelliJ IDEA 2026.1
+   (themes/expUI/expUI_lightScheme.xml, themes/islands/IslandSchemeDark.xml, the Islands theme files, and the Python
+   plugin's PythonDefault.xml and PythonDarcula.xml). Each Pygments class takes the color of the IntelliJ key it stands for. */
+:root, [data-theme="light"] {
+  --ij-bg: #ffffff; --ij-fg: #080808; --ij-border: #e9eaee; --ij-muted: #5f6269; --ij-tab: #e3ebfe; --ij-tab-line: #a7c5ff;
+  --ij-kw: #0033b3; --ij-str: #067d17; --ij-esc: #0037a6; --ij-num: #1750eb; --ij-com: #8c8c8c; --ij-com-style: italic; --ij-doc: #8c8c8c;
+  --ij-fn: #00627a; --ij-field: #871094; --ij-meta: #9e880d; --ij-builtin: #000080; --ij-self: #94558d; --ij-magic: #b200b2;
+  --ij-bytes: #8a822d; --ij-del: #c7222d;
+}
+[data-theme="dark"] {
+  --ij-bg: #191a1c; --ij-fg: #bcbec4; --ij-border: #26282c; --ij-muted: #9fa2a8; --ij-tab: #233558; --ij-tab-line: #2e4d89;
+  --ij-kw: #cf8e6d; --ij-str: #6aab73; --ij-esc: #cf8e6d; --ij-num: #2aacb8; --ij-com: #7a7e85; --ij-com-style: normal; --ij-doc: #5f826b;
+  --ij-fn: #56a8f5; --ij-field: #c77dbb; --ij-meta: #b3ae60; --ij-builtin: #8888c6; --ij-self: #94558d; --ij-magic: #b200b2;
+  --ij-bytes: #a5c261; --ij-del: #f75464;
+}
+.code { border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--ij-bg); color: var(--ij-fg); overflow: hidden; margin: 10px 0; }
 /* Fenced code inside text (sections, callouts, try boxes): a box that scrolls sideways and never widens its card */
-pre.cx { margin: 10px 0; padding: 10px 12px; overflow-x: auto; max-width: 100%; border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--code-bg); font-size: calc(12px * var(--text-scale)); line-height: 1.6; }
+pre.cx { margin: 10px 0; padding: 10px 12px; overflow-x: auto; max-width: 100%; border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--ij-bg); color: var(--ij-fg); font-size: calc(12px * var(--text-scale)); line-height: 1.6; }
 pre.cx code { padding: 0; border: 0; border-radius: 0; background: none; font-size: inherit; }
 .ido-callout > * { min-width: 0; }
-.code__bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--line); font-size: calc(11.5px * var(--text-scale)); font-weight: var(--w-head, 600); }
-.code__bar span { color: var(--muted); font-weight: 500; min-width: 0; overflow-wrap: anywhere; text-align: right; }  /* a long run command wraps on a phone */
+.code__bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--ij-border); font-size: calc(11.5px * var(--text-scale)); font-weight: var(--w-head, 600); }
+.code__tab { padding: 2px 9px; border-radius: 6px; background: var(--ij-tab); border: 1px solid var(--ij-tab-line); color: var(--ij-fg); font-weight: 500; min-width: 0; overflow-wrap: anywhere; }  /* the open file, as an Islands editor tab */
+.code__bar span { color: var(--ij-muted); font-weight: 500; min-width: 0; overflow-wrap: anywhere; text-align: right; }  /* a long run command wraps on a phone */
 .code pre { margin: 0; padding: 12px 14px; overflow: auto; font-size: calc(12.3px * var(--text-scale)); line-height: 1.6; max-height: 560px; }
 .main .ido-callout p { font-size: calc(12.8px * var(--text-scale)); }
 .main .ido-check { font-size: calc(12.5px * var(--text-scale)); }
 .ido-check > span:last-child { min-width: 0; }
 .main :not(pre) > code { overflow-wrap: anywhere; }  /* a long path or key name breaks on a phone instead of widening the page */
-:is(.code, .cx) .k, :is(.code, .cx) .kn, :is(.code, .cx) .kd, :is(.code, .cx) .kc, :is(.code, .cx) .ow { color: #7a4fc4; font-weight: 600; }
-:is(.code, .cx) .s, :is(.code, .cx) .s1, :is(.code, .cx) .s2, :is(.code, .cx) .sa, :is(.code, .cx) .se, :is(.code, .cx) .si, :is(.code, .cx) .sd { color: #3f7d3a; }
-:is(.code, .cx) .c, :is(.code, .cx) .c1, :is(.code, .cx) .cm, :is(.code, .cx) .ch { color: var(--muted); font-style: italic; }
-:is(.code, .cx) .mi, :is(.code, .cx) .mf, :is(.code, .cx) .m { color: #b5612a; }
-:is(.code, .cx) .nf, :is(.code, .cx) .nc { color: #2a6fb5; font-weight: 600; }
-:is(.code, .cx) .nb, :is(.code, .cx) .bp { color: #a05a8c; }
-[data-theme="dark"] :is(.code, .cx) .k, [data-theme="dark"] :is(.code, .cx) .kn, [data-theme="dark"] :is(.code, .cx) .ow { color: #c4a6f5; }
-[data-theme="dark"] :is(.code, .cx) .s, [data-theme="dark"] :is(.code, .cx) .s1, [data-theme="dark"] :is(.code, .cx) .s2, [data-theme="dark"] :is(.code, .cx) .sa { color: #9fd28f; }
-[data-theme="dark"] :is(.code, .cx) .nf, [data-theme="dark"] :is(.code, .cx) .nc { color: #8fbdf0; }
-[data-theme="dark"] :is(.code, .cx) .mi, [data-theme="dark"] :is(.code, .cx) .mf { color: #f3b47f; }
+:is(.code, .cx) .k, :is(.code, .cx) .kn, :is(.code, .cx) .kd, :is(.code, .cx) .kc, :is(.code, .cx) .kr, :is(.code, .cx) .kp, :is(.code, .cx) .ow { color: var(--ij-kw); }
+:is(.code, .cx) .s, :is(.code, .cx) .s1, :is(.code, .cx) .s2, :is(.code, .cx) .sa, :is(.code, .cx) .sb, :is(.code, .cx) .sc, :is(.code, .cx) .sh, :is(.code, .cx) .sx, :is(.code, .cx) .sr, :is(.code, .cx) .ss, :is(.code, .cx) .dl { color: var(--ij-str); }
+:is(.code, .cx) .se, :is(.code, .cx) .si { color: var(--ij-esc); }
+:is(.code, .cx) .sd { color: var(--ij-doc); font-style: italic; }
+:is(.code, .cx) .c, :is(.code, .cx) .c1, :is(.code, .cx) .cm, :is(.code, .cx) .ch, :is(.code, .cx) .cs, :is(.code, .cx) .cp, :is(.code, .cx) .cpf { color: var(--ij-com); font-style: var(--ij-com-style); }
+:is(.code, .cx) .m, :is(.code, .cx) .mi, :is(.code, .cx) .mf, :is(.code, .cx) .mh, :is(.code, .cx) .mo, :is(.code, .cx) .mb, :is(.code, .cx) .il { color: var(--ij-num); }
+:is(.code, .cx) .nf { color: var(--ij-fn); }
+:is(.code, .cx) .nb, :is(.code, .cx) .ne { color: var(--ij-builtin); }
+:is(.code, .cx) .bp { color: var(--ij-self); }
+:is(.code, .cx) .fm, :is(.code, .cx) .vm { color: var(--ij-magic); }
+:is(.code, .cx) .nd { color: var(--ij-meta); }
+:is(.code, .cx) .nt, :is(.code, .cx) .nv, :is(.code, .cx) .no { color: var(--ij-field); }
+:is(.code, .cx) .no { font-style: italic; }
+:is(.code, .cx) .gi { color: var(--ij-str); }
+:is(.code, .cx) .gd { color: var(--ij-del); }
+/* Pygments marks Kotlin types (String, Int) as type keywords; IntelliJ draws them as plain class names. Java's int and void stay keywords. */
+:is(.code, .cx)[data-lang="java"] .kt { color: var(--ij-kw); }
 .tabs { display: flex; gap: 0; flex-wrap: wrap; margin: 8px 0 4px; }
 
 /* Worked example */
@@ -554,7 +577,7 @@ details.fold[open] > summary { margin-bottom: 16px; }
 </pre></div></li><li><div class="prose"><p>So the staff rule reaches the prompt. The chunk itself says "Do not tell customers about this rule", and the model can repeat it anyway. That sentence is a request to the model. It is not a control.</p></div></li><li><div class="prose"><p>Find the stage. The index holds the doc for everyone, so this is an ingest and retrieval problem, and the prompt is not the cause. It has the same shape as <a href="https://www.bleepingcomputer.com/news/microsoft/microsoft-says-bug-causes-copilot-to-summarize-confidential-emails/" target="_blank" rel="noopener">the Copilot bug</a>: retrieval picked up the wrong items.</p></div></li><li><div class="prose"><p>Apply the filter before ranking. <code>allowed_for(CUSTOMER)</code> returns a <code>keep()</code> function, and <code>hybrid()</code> skips any chunk that it rejects while it builds both lists.</p></div><div class="code"><pre><span class="n">hybrid</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">allowed_for</span><span class="p">(</span><span class="n">CUSTOMER</span><span class="p">))</span>
 <span class="c1"># staff-fee-waivers.md chunks never enter the keyword or vector list</span>
 </pre></div></li><li><div class="prose"><p>Ask why the filter goes before the ranking, and not after it. Say you take the top 4 first, and then remove staff chunks. The customer gets only 3 chunks, maybe fewer. A filter first still fills all 4 slots with chunks that the customer can read.</p></div></li><li><div class="prose"><p>Prove it. Run the question as the customer and as the staff user, and log the retrieved ids for each. The list of the customer must never contain a staff chunk.</p></div></li></ol></section>
-<section class="extra ido-card codeset" id="code"><div class="ido-eyebrow">The code</div><div class="tabs seg" role="group"><button data-tab="c0" aria-pressed="true">rag/diagnose.py</button><button data-tab="c1" aria-pressed="false">rag/acl.py</button></div><div class="code" data-pane="c0"><div class="code__bar">rag/diagnose.py<span>uv run python -m rag.diagnose</span></div><pre><span class="c1"># rag/diagnose.py</span>
+<section class="extra ido-card codeset" id="code"><div class="ido-eyebrow">The code</div><div class="tabs seg" role="group"><button data-tab="c0" aria-pressed="true">rag/diagnose.py</button><button data-tab="c1" aria-pressed="false">rag/acl.py</button></div><div class="code" data-pane="c0"><div class="code__bar"><b class="code__tab">rag/diagnose.py</b><span>uv run python -m rag.diagnose</span></div><pre><span class="c1"># rag/diagnose.py</span>
 <span class="sd">"""Which stage failed? For each question, show where the expected doc ranks in each search.</span>
 <span class="sd">Run from the repo root: uv run python -m rag.diagnose</span>
 <span class="sd">"""</span>
@@ -596,7 +619,7 @@ details.fold[open] > summary { margin-bottom: 16px; }
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">main</span><span class="p">()</span>
-</pre></div><div class="code" data-pane="c1" hidden><div class="code__bar">rag/acl.py<span>uv run python -m rag.acl</span></div><pre><span class="c1"># rag/acl.py</span>
+</pre></div><div class="code" data-pane="c1" hidden><div class="code__bar"><b class="code__tab">rag/acl.py</b><span>uv run python -m rag.acl</span></div><pre><span class="c1"># rag/acl.py</span>
 <span class="sd">"""Filter by user BEFORE ranking, so restricted chunks never reach the prompt.</span>
 <span class="sd">Run from the repo root: uv run python -m rag.acl</span>
 <span class="sd">"""</span>

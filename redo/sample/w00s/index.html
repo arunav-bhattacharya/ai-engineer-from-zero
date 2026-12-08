@@ -342,29 +342,52 @@ h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: var(--w-head, 6
 .group__meta { font-size: calc(12px * var(--text-scale)); color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .group { padding: 6px; gap: 10px; } }
 
-/* Code */
-.code { border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--code-bg); overflow: hidden; margin: 10px 0; }
+/* Code: the IntelliJ Islands look, Islands Light in light mode and Islands Dark in dark mode. Islands Light uses the editor
+   scheme "Light" and Islands Dark its own "Islands Dark" scheme. The colors come from IntelliJ IDEA 2026.1
+   (themes/expUI/expUI_lightScheme.xml, themes/islands/IslandSchemeDark.xml, the Islands theme files, and the Python
+   plugin's PythonDefault.xml and PythonDarcula.xml). Each Pygments class takes the color of the IntelliJ key it stands for. */
+:root, [data-theme="light"] {
+  --ij-bg: #ffffff; --ij-fg: #080808; --ij-border: #e9eaee; --ij-muted: #5f6269; --ij-tab: #e3ebfe; --ij-tab-line: #a7c5ff;
+  --ij-kw: #0033b3; --ij-str: #067d17; --ij-esc: #0037a6; --ij-num: #1750eb; --ij-com: #8c8c8c; --ij-com-style: italic; --ij-doc: #8c8c8c;
+  --ij-fn: #00627a; --ij-field: #871094; --ij-meta: #9e880d; --ij-builtin: #000080; --ij-self: #94558d; --ij-magic: #b200b2;
+  --ij-bytes: #8a822d; --ij-del: #c7222d;
+}
+[data-theme="dark"] {
+  --ij-bg: #191a1c; --ij-fg: #bcbec4; --ij-border: #26282c; --ij-muted: #9fa2a8; --ij-tab: #233558; --ij-tab-line: #2e4d89;
+  --ij-kw: #cf8e6d; --ij-str: #6aab73; --ij-esc: #cf8e6d; --ij-num: #2aacb8; --ij-com: #7a7e85; --ij-com-style: normal; --ij-doc: #5f826b;
+  --ij-fn: #56a8f5; --ij-field: #c77dbb; --ij-meta: #b3ae60; --ij-builtin: #8888c6; --ij-self: #94558d; --ij-magic: #b200b2;
+  --ij-bytes: #a5c261; --ij-del: #f75464;
+}
+.code { border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--ij-bg); color: var(--ij-fg); overflow: hidden; margin: 10px 0; }
 /* Fenced code inside text (sections, callouts, try boxes): a box that scrolls sideways and never widens its card */
-pre.cx { margin: 10px 0; padding: 10px 12px; overflow-x: auto; max-width: 100%; border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--code-bg); font-size: calc(12px * var(--text-scale)); line-height: 1.6; }
+pre.cx { margin: 10px 0; padding: 10px 12px; overflow-x: auto; max-width: 100%; border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--ij-bg); color: var(--ij-fg); font-size: calc(12px * var(--text-scale)); line-height: 1.6; }
 pre.cx code { padding: 0; border: 0; border-radius: 0; background: none; font-size: inherit; }
 .ido-callout > * { min-width: 0; }
-.code__bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--line); font-size: calc(11.5px * var(--text-scale)); font-weight: var(--w-head, 600); }
-.code__bar span { color: var(--muted); font-weight: 500; min-width: 0; overflow-wrap: anywhere; text-align: right; }  /* a long run command wraps on a phone */
+.code__bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--ij-border); font-size: calc(11.5px * var(--text-scale)); font-weight: var(--w-head, 600); }
+.code__tab { padding: 2px 9px; border-radius: 6px; background: var(--ij-tab); border: 1px solid var(--ij-tab-line); color: var(--ij-fg); font-weight: 500; min-width: 0; overflow-wrap: anywhere; }  /* the open file, as an Islands editor tab */
+.code__bar span { color: var(--ij-muted); font-weight: 500; min-width: 0; overflow-wrap: anywhere; text-align: right; }  /* a long run command wraps on a phone */
 .code pre { margin: 0; padding: 12px 14px; overflow: auto; font-size: calc(12.3px * var(--text-scale)); line-height: 1.6; max-height: 560px; }
 .main .ido-callout p { font-size: calc(12.8px * var(--text-scale)); }
 .main .ido-check { font-size: calc(12.5px * var(--text-scale)); }
 .ido-check > span:last-child { min-width: 0; }
 .main :not(pre) > code { overflow-wrap: anywhere; }  /* a long path or key name breaks on a phone instead of widening the page */
-:is(.code, .cx) .k, :is(.code, .cx) .kn, :is(.code, .cx) .kd, :is(.code, .cx) .kc, :is(.code, .cx) .ow { color: #7a4fc4; font-weight: 600; }
-:is(.code, .cx) .s, :is(.code, .cx) .s1, :is(.code, .cx) .s2, :is(.code, .cx) .sa, :is(.code, .cx) .se, :is(.code, .cx) .si, :is(.code, .cx) .sd { color: #3f7d3a; }
-:is(.code, .cx) .c, :is(.code, .cx) .c1, :is(.code, .cx) .cm, :is(.code, .cx) .ch { color: var(--muted); font-style: italic; }
-:is(.code, .cx) .mi, :is(.code, .cx) .mf, :is(.code, .cx) .m { color: #b5612a; }
-:is(.code, .cx) .nf, :is(.code, .cx) .nc { color: #2a6fb5; font-weight: 600; }
-:is(.code, .cx) .nb, :is(.code, .cx) .bp { color: #a05a8c; }
-[data-theme="dark"] :is(.code, .cx) .k, [data-theme="dark"] :is(.code, .cx) .kn, [data-theme="dark"] :is(.code, .cx) .ow { color: #c4a6f5; }
-[data-theme="dark"] :is(.code, .cx) .s, [data-theme="dark"] :is(.code, .cx) .s1, [data-theme="dark"] :is(.code, .cx) .s2, [data-theme="dark"] :is(.code, .cx) .sa { color: #9fd28f; }
-[data-theme="dark"] :is(.code, .cx) .nf, [data-theme="dark"] :is(.code, .cx) .nc { color: #8fbdf0; }
-[data-theme="dark"] :is(.code, .cx) .mi, [data-theme="dark"] :is(.code, .cx) .mf { color: #f3b47f; }
+:is(.code, .cx) .k, :is(.code, .cx) .kn, :is(.code, .cx) .kd, :is(.code, .cx) .kc, :is(.code, .cx) .kr, :is(.code, .cx) .kp, :is(.code, .cx) .ow { color: var(--ij-kw); }
+:is(.code, .cx) .s, :is(.code, .cx) .s1, :is(.code, .cx) .s2, :is(.code, .cx) .sa, :is(.code, .cx) .sb, :is(.code, .cx) .sc, :is(.code, .cx) .sh, :is(.code, .cx) .sx, :is(.code, .cx) .sr, :is(.code, .cx) .ss, :is(.code, .cx) .dl { color: var(--ij-str); }
+:is(.code, .cx) .se, :is(.code, .cx) .si { color: var(--ij-esc); }
+:is(.code, .cx) .sd { color: var(--ij-doc); font-style: italic; }
+:is(.code, .cx) .c, :is(.code, .cx) .c1, :is(.code, .cx) .cm, :is(.code, .cx) .ch, :is(.code, .cx) .cs, :is(.code, .cx) .cp, :is(.code, .cx) .cpf { color: var(--ij-com); font-style: var(--ij-com-style); }
+:is(.code, .cx) .m, :is(.code, .cx) .mi, :is(.code, .cx) .mf, :is(.code, .cx) .mh, :is(.code, .cx) .mo, :is(.code, .cx) .mb, :is(.code, .cx) .il { color: var(--ij-num); }
+:is(.code, .cx) .nf { color: var(--ij-fn); }
+:is(.code, .cx) .nb, :is(.code, .cx) .ne { color: var(--ij-builtin); }
+:is(.code, .cx) .bp { color: var(--ij-self); }
+:is(.code, .cx) .fm, :is(.code, .cx) .vm { color: var(--ij-magic); }
+:is(.code, .cx) .nd { color: var(--ij-meta); }
+:is(.code, .cx) .nt, :is(.code, .cx) .nv, :is(.code, .cx) .no { color: var(--ij-field); }
+:is(.code, .cx) .no { font-style: italic; }
+:is(.code, .cx) .gi { color: var(--ij-str); }
+:is(.code, .cx) .gd { color: var(--ij-del); }
+/* Pygments marks Kotlin types (String, Int) as type keywords; IntelliJ draws them as plain class names. Java's int and void stay keywords. */
+:is(.code, .cx)[data-lang="java"] .kt { color: var(--ij-kw); }
 .tabs { display: flex; gap: 0; flex-wrap: wrap; margin: 8px 0 4px; }
 
 /* Worked example */
@@ -571,7 +594,7 @@ make<span class="w"> </span>doctor
 </pre></div></li><li><div class="prose"><p>Run the doctor again after each fix. A clean run can still have warnings. It has no FAIL lines, and it ends like this.</p></div><div class="code"><pre>17 passed, 0 failed, 1 warnings.
 All required checks pass. You are ready.
 </pre></div></li></ol></section>
-<section class="extra ido-card codeset" id="code"><div class="ido-eyebrow">The code</div><div class="tabs seg" role="group"><button data-tab="c0" aria-pressed="true">doctor.py</button><button data-tab="c1" aria-pressed="false">pyproject.toml</button><button data-tab="c2" aria-pressed="false">compose.yaml</button><button data-tab="c3" aria-pressed="false">Makefile</button><button data-tab="c4" aria-pressed="false">.envrc.example</button><button data-tab="c5" aria-pressed="false">.env.example</button><button data-tab="c6" aria-pressed="false">.gitignore</button></div><div class="code" data-pane="c0"><div class="code__bar">doctor.py<span>make doctor</span></div><pre><span class="ch">#!/usr/bin/env python3</span>
+<section class="extra ido-card codeset" id="code"><div class="ido-eyebrow">The code</div><div class="tabs seg" role="group"><button data-tab="c0" aria-pressed="true">doctor.py</button><button data-tab="c1" aria-pressed="false">pyproject.toml</button><button data-tab="c2" aria-pressed="false">compose.yaml</button><button data-tab="c3" aria-pressed="false">Makefile</button><button data-tab="c4" aria-pressed="false">.envrc.example</button><button data-tab="c5" aria-pressed="false">.env.example</button><button data-tab="c6" aria-pressed="false">.gitignore</button></div><div class="code" data-pane="c0"><div class="code__bar"><b class="code__tab">doctor.py</b><span>make doctor</span></div><pre><span class="ch">#!/usr/bin/env python3</span>
 <span class="sd">"""doctor.py: check that your Mac is ready for the course.</span>
 
 <span class="sd">Run it from the repo root:</span>
@@ -852,7 +875,7 @@ All required checks pass. You are ready.
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
-</pre></div><div class="code" data-pane="c1" hidden><div class="code__bar">pyproject.toml<span>uv sync</span></div><pre><span class="c1"># pyproject.toml: the course's main Python project (managed by uv).</span>
+</pre></div><div class="code" data-pane="c1" hidden><div class="code__bar"><b class="code__tab">pyproject.toml</b><span>uv sync</span></div><pre><span class="c1"># pyproject.toml: the course's main Python project (managed by uv).</span>
 <span class="c1"># Add a library:      uv add &lt;name&gt;        (writes it here and to uv.lock)</span>
 <span class="c1"># Run a lesson file:  uv run python w03/first_call.py</span>
 <span class="c1"># Frameworks that clash with these pins live in envs/&lt;name&gt;/ (see README.md).</span>
@@ -894,7 +917,7 @@ All required checks pass. You are ready.
 <span class="k">[tool.ruff]</span>
 <span class="n">line-length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">110</span>
 <span class="n">extend-exclude</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"envs"</span><span class="p">]</span>
-</pre></div><div class="code" data-pane="c2" hidden><div class="code__bar">compose.yaml<span>make up</span></div><pre><span class="c1"># compose.yaml: local services for the course. Ollama is NOT here: it runs as a Mac app,</span>
+</pre></div><div class="code" data-pane="c2" hidden><div class="code__bar"><b class="code__tab">compose.yaml</b><span>make up</span></div><pre><span class="c1"># compose.yaml: local services for the course. Ollama is NOT here: it runs as a Mac app,</span>
 <span class="c1"># because containers on a Mac cannot use the Apple GPU.</span>
 <span class="c1">#   make up       start Postgres (with pgvector) and Phoenix</span>
 <span class="c1">#   make oracle   also start Oracle Database Free (about 2 GB of RAM)</span>
@@ -954,7 +977,7 @@ All required checks pass. You are ready.
 <span class="w">  </span><span class="nt">pgdata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">phoenixdata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">oradata</span><span class="p">:</span>
-</pre></div><div class="code" data-pane="c3" hidden><div class="code__bar">Makefile<span>make help</span></div><pre><span class="c"># Makefile: short commands for the course. Run them from the repo root.</span>
+</pre></div><div class="code" data-pane="c3" hidden><div class="code__bar"><b class="code__tab">Makefile</b><span>make help</span></div><pre><span class="c"># Makefile: short commands for the course. Run them from the repo root.</span>
 <span class="c"># Type `make` to see this list.</span>
 <span class="nf">.PHONY</span><span class="o">:</span><span class="w"> </span><span class="n">help</span> <span class="n">setup</span> <span class="n">doctor</span> <span class="n">up</span> <span class="n">oracle</span> <span class="n">down</span> <span class="n">logs</span> <span class="n">psql</span> <span class="n">models</span>
 
@@ -985,7 +1008,7 @@ All required checks pass. You are ready.
 <span class="nf">models</span><span class="o">:</span><span class="w"> </span><span class="c">## pull the course's two local models into Ollama</span>
 <span class="w">	</span>ollama<span class="w"> </span>pull<span class="w"> </span>qwen3.5:4b
 <span class="w">	</span>ollama<span class="w"> </span>pull<span class="w"> </span>nomic-embed-text
-</pre></div><div class="code" data-pane="c4" hidden><div class="code__bar">.envrc.example<span>cp .envrc.example .envrc &amp;&amp; direnv allow</span></div><pre><span class="c1"># .envrc.example: copy it to .envrc, then run `direnv allow` once.</span>
+</pre></div><div class="code" data-pane="c4" hidden><div class="code__bar"><b class="code__tab">.envrc.example</b><span>cp .envrc.example .envrc &amp;&amp; direnv allow</span></div><pre><span class="c1"># .envrc.example: copy it to .envrc, then run `direnv allow` once.</span>
 <span class="c1">#   cp .envrc.example .envrc &amp;&amp; direnv allow</span>
 <span class="c1"># direnv runs this file each time you cd into the repo, and undoes it when you leave.</span>
 <span class="c1"># .envrc is git-ignored. It holds no secrets: keys come from the macOS Keychain.</span>
@@ -1003,7 +1026,7 @@ keychain_export<span class="o">()</span><span class="w"> </span><span class="o">
 <span class="o">}</span>
 keychain_export<span class="w"> </span>ANTHROPIC_API_KEY<span class="w"> </span>anthropic-api-key
 keychain_export<span class="w"> </span>OPENAI_API_KEY<span class="w"> </span>openai-api-key
-</pre></div><div class="code" data-pane="c5" hidden><div class="code__bar">.env.example<span>cp .env.example .env</span></div><pre><span class="c1"># .env.example: copy it to .env (git-ignored). docker compose and direnv both read .env.</span>
+</pre></div><div class="code" data-pane="c5" hidden><div class="code__bar"><b class="code__tab">.env.example</b><span>cp .env.example .env</span></div><pre><span class="c1"># .env.example: copy it to .env (git-ignored). docker compose and direnv both read .env.</span>
 <span class="c1"># Never put API keys here. They live in the macOS Keychain (see .envrc.example).</span>
 <span class="c1"># The passwords below are for local containers bound to 127.0.0.1 only.</span>
 
@@ -1024,7 +1047,7 @@ keychain_export<span class="w"> </span>OPENAI_API_KEY<span class="w"> </span>ope
 
 <span class="c1"># Phoenix tracing (compose service "phoenix", Week 10)</span>
 <span class="nv">PHOENIX_COLLECTOR_ENDPOINT</span><span class="o">=</span>http://localhost:6006
-</pre></div><div class="code" data-pane="c6" hidden><div class="code__bar">.gitignore<span></span></div><pre># Secrets and local settings (keys live in the Keychain, never in the repo)
+</pre></div><div class="code" data-pane="c6" hidden><div class="code__bar"><b class="code__tab">.gitignore</b><span></span></div><pre># Secrets and local settings (keys live in the Keychain, never in the repo)
 .env
 .envrc
 *.pem

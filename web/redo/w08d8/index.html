@@ -342,29 +342,52 @@ h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: var(--w-head, 6
 .group__meta { font-size: calc(12px * var(--text-scale)); color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .group { padding: 6px; gap: 10px; } }
 
-/* Code */
-.code { border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--code-bg); overflow: hidden; margin: 10px 0; }
+/* Code: the IntelliJ Islands look, Islands Light in light mode and Islands Dark in dark mode. Islands Light uses the editor
+   scheme "Light" and Islands Dark its own "Islands Dark" scheme. The colors come from IntelliJ IDEA 2026.1
+   (themes/expUI/expUI_lightScheme.xml, themes/islands/IslandSchemeDark.xml, the Islands theme files, and the Python
+   plugin's PythonDefault.xml and PythonDarcula.xml). Each Pygments class takes the color of the IntelliJ key it stands for. */
+:root, [data-theme="light"] {
+  --ij-bg: #ffffff; --ij-fg: #080808; --ij-border: #e9eaee; --ij-muted: #5f6269; --ij-tab: #e3ebfe; --ij-tab-line: #a7c5ff;
+  --ij-kw: #0033b3; --ij-str: #067d17; --ij-esc: #0037a6; --ij-num: #1750eb; --ij-com: #8c8c8c; --ij-com-style: italic; --ij-doc: #8c8c8c;
+  --ij-fn: #00627a; --ij-field: #871094; --ij-meta: #9e880d; --ij-builtin: #000080; --ij-self: #94558d; --ij-magic: #b200b2;
+  --ij-bytes: #8a822d; --ij-del: #c7222d;
+}
+[data-theme="dark"] {
+  --ij-bg: #191a1c; --ij-fg: #bcbec4; --ij-border: #26282c; --ij-muted: #9fa2a8; --ij-tab: #233558; --ij-tab-line: #2e4d89;
+  --ij-kw: #cf8e6d; --ij-str: #6aab73; --ij-esc: #cf8e6d; --ij-num: #2aacb8; --ij-com: #7a7e85; --ij-com-style: normal; --ij-doc: #5f826b;
+  --ij-fn: #56a8f5; --ij-field: #c77dbb; --ij-meta: #b3ae60; --ij-builtin: #8888c6; --ij-self: #94558d; --ij-magic: #b200b2;
+  --ij-bytes: #a5c261; --ij-del: #f75464;
+}
+.code { border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--ij-bg); color: var(--ij-fg); overflow: hidden; margin: 10px 0; }
 /* Fenced code inside text (sections, callouts, try boxes): a box that scrolls sideways and never widens its card */
-pre.cx { margin: 10px 0; padding: 10px 12px; overflow-x: auto; max-width: 100%; border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--code-bg); font-size: calc(12px * var(--text-scale)); line-height: 1.6; }
+pre.cx { margin: 10px 0; padding: 10px 12px; overflow-x: auto; max-width: 100%; border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--ij-bg); color: var(--ij-fg); font-size: calc(12px * var(--text-scale)); line-height: 1.6; }
 pre.cx code { padding: 0; border: 0; border-radius: 0; background: none; font-size: inherit; }
 .ido-callout > * { min-width: 0; }
-.code__bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--line); font-size: calc(11.5px * var(--text-scale)); font-weight: var(--w-head, 600); }
-.code__bar span { color: var(--muted); font-weight: 500; min-width: 0; overflow-wrap: anywhere; text-align: right; }  /* a long run command wraps on a phone */
+.code__bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--ij-border); font-size: calc(11.5px * var(--text-scale)); font-weight: var(--w-head, 600); }
+.code__tab { padding: 2px 9px; border-radius: 6px; background: var(--ij-tab); border: 1px solid var(--ij-tab-line); color: var(--ij-fg); font-weight: 500; min-width: 0; overflow-wrap: anywhere; }  /* the open file, as an Islands editor tab */
+.code__bar span { color: var(--ij-muted); font-weight: 500; min-width: 0; overflow-wrap: anywhere; text-align: right; }  /* a long run command wraps on a phone */
 .code pre { margin: 0; padding: 12px 14px; overflow: auto; font-size: calc(12.3px * var(--text-scale)); line-height: 1.6; max-height: 560px; }
 .main .ido-callout p { font-size: calc(12.8px * var(--text-scale)); }
 .main .ido-check { font-size: calc(12.5px * var(--text-scale)); }
 .ido-check > span:last-child { min-width: 0; }
 .main :not(pre) > code { overflow-wrap: anywhere; }  /* a long path or key name breaks on a phone instead of widening the page */
-:is(.code, .cx) .k, :is(.code, .cx) .kn, :is(.code, .cx) .kd, :is(.code, .cx) .kc, :is(.code, .cx) .ow { color: #7a4fc4; font-weight: 600; }
-:is(.code, .cx) .s, :is(.code, .cx) .s1, :is(.code, .cx) .s2, :is(.code, .cx) .sa, :is(.code, .cx) .se, :is(.code, .cx) .si, :is(.code, .cx) .sd { color: #3f7d3a; }
-:is(.code, .cx) .c, :is(.code, .cx) .c1, :is(.code, .cx) .cm, :is(.code, .cx) .ch { color: var(--muted); font-style: italic; }
-:is(.code, .cx) .mi, :is(.code, .cx) .mf, :is(.code, .cx) .m { color: #b5612a; }
-:is(.code, .cx) .nf, :is(.code, .cx) .nc { color: #2a6fb5; font-weight: 600; }
-:is(.code, .cx) .nb, :is(.code, .cx) .bp { color: #a05a8c; }
-[data-theme="dark"] :is(.code, .cx) .k, [data-theme="dark"] :is(.code, .cx) .kn, [data-theme="dark"] :is(.code, .cx) .ow { color: #c4a6f5; }
-[data-theme="dark"] :is(.code, .cx) .s, [data-theme="dark"] :is(.code, .cx) .s1, [data-theme="dark"] :is(.code, .cx) .s2, [data-theme="dark"] :is(.code, .cx) .sa { color: #9fd28f; }
-[data-theme="dark"] :is(.code, .cx) .nf, [data-theme="dark"] :is(.code, .cx) .nc { color: #8fbdf0; }
-[data-theme="dark"] :is(.code, .cx) .mi, [data-theme="dark"] :is(.code, .cx) .mf { color: #f3b47f; }
+:is(.code, .cx) .k, :is(.code, .cx) .kn, :is(.code, .cx) .kd, :is(.code, .cx) .kc, :is(.code, .cx) .kr, :is(.code, .cx) .kp, :is(.code, .cx) .ow { color: var(--ij-kw); }
+:is(.code, .cx) .s, :is(.code, .cx) .s1, :is(.code, .cx) .s2, :is(.code, .cx) .sa, :is(.code, .cx) .sb, :is(.code, .cx) .sc, :is(.code, .cx) .sh, :is(.code, .cx) .sx, :is(.code, .cx) .sr, :is(.code, .cx) .ss, :is(.code, .cx) .dl { color: var(--ij-str); }
+:is(.code, .cx) .se, :is(.code, .cx) .si { color: var(--ij-esc); }
+:is(.code, .cx) .sd { color: var(--ij-doc); font-style: italic; }
+:is(.code, .cx) .c, :is(.code, .cx) .c1, :is(.code, .cx) .cm, :is(.code, .cx) .ch, :is(.code, .cx) .cs, :is(.code, .cx) .cp, :is(.code, .cx) .cpf { color: var(--ij-com); font-style: var(--ij-com-style); }
+:is(.code, .cx) .m, :is(.code, .cx) .mi, :is(.code, .cx) .mf, :is(.code, .cx) .mh, :is(.code, .cx) .mo, :is(.code, .cx) .mb, :is(.code, .cx) .il { color: var(--ij-num); }
+:is(.code, .cx) .nf { color: var(--ij-fn); }
+:is(.code, .cx) .nb, :is(.code, .cx) .ne { color: var(--ij-builtin); }
+:is(.code, .cx) .bp { color: var(--ij-self); }
+:is(.code, .cx) .fm, :is(.code, .cx) .vm { color: var(--ij-magic); }
+:is(.code, .cx) .nd { color: var(--ij-meta); }
+:is(.code, .cx) .nt, :is(.code, .cx) .nv, :is(.code, .cx) .no { color: var(--ij-field); }
+:is(.code, .cx) .no { font-style: italic; }
+:is(.code, .cx) .gi { color: var(--ij-str); }
+:is(.code, .cx) .gd { color: var(--ij-del); }
+/* Pygments marks Kotlin types (String, Int) as type keywords; IntelliJ draws them as plain class names. Java's int and void stay keywords. */
+:is(.code, .cx)[data-lang="java"] .kt { color: var(--ij-kw); }
 .tabs { display: flex; gap: 0; flex-wrap: wrap; margin: 8px 0 4px; }
 
 /* Worked example */
@@ -561,7 +584,7 @@ bot&amp;gt; Your payment PAY-0043 failed. We do not retry a returned payment, so
      cited [failed-payments.md#3] No automatic retry
      cited [failed-payments.md#1] Returned payment fee
 </pre></div></li><li><div class="prose"><p>Now compare the Week 6 bot. It runs one search with the raw question and never looks up the payment. It can quote the retry rule, but it cannot tell this user that this payment failed. That gap is what the agent pays its extra calls for.</p></div></li></ol></section>
-<section class="extra ido-card codeset" id="code"><div class="ido-eyebrow">The code</div><div class="tabs seg" role="group"><button data-tab="c0" aria-pressed="true">rag_agent/tools.py</button><button data-tab="c1" aria-pressed="false">rag_agent/agent.py</button><button data-tab="c2" aria-pressed="false">rag_agent/compare.py</button></div><div class="code" data-pane="c0"><div class="code__bar">rag_agent/tools.py<span>uv run python -m rag_agent.tools</span></div><pre><span class="sd">"""rag_agent/tools.py: two searches over different sources, plus the bill-pay tools from w08/billpay_tools.py.</span>
+<section class="extra ido-card codeset" id="code"><div class="ido-eyebrow">The code</div><div class="tabs seg" role="group"><button data-tab="c0" aria-pressed="true">rag_agent/tools.py</button><button data-tab="c1" aria-pressed="false">rag_agent/agent.py</button><button data-tab="c2" aria-pressed="false">rag_agent/compare.py</button></div><div class="code" data-pane="c0"><div class="code__bar"><b class="code__tab">rag_agent/tools.py</b><span>uv run python -m rag_agent.tools</span></div><pre><span class="sd">"""rag_agent/tools.py: two searches over different sources, plus the bill-pay tools from w08/billpay_tools.py.</span>
 <span class="sd">Run from the repo root: uv run python -m rag_agent.tools   (tries the searches with no chat model)</span>
 <span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
@@ -653,7 +676,7 @@ bot&amp;gt; Your payment PAY-0043 failed. We do not retry a returned payment, so
     <span class="nb">print</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="s2">"docs_search_policies"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"queries"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"crypto wallet"</span><span class="p">]},</span> <span class="s2">"u-100"</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="s2">"docs_search_faq"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"query"</span><span class="p">:</span> <span class="s2">"change my due date"</span><span class="p">},</span> <span class="s2">"u-100"</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="s2">"billpay_get_payment_status"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"payment_id"</span><span class="p">:</span> <span class="s2">"PAY-0043"</span><span class="p">},</span> <span class="s2">"u-100"</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
-</pre></div><div class="code" data-pane="c1" hidden><div class="code__bar">rag_agent/agent.py<span>uv run python -m rag_agent.agent &quot;My payment PAY-0043 failed. Will you retry it?&quot;</span></div><pre><span class="sd">"""rag_agent/agent.py: a router, then a loop that searches, checks its evidence and answers with citations.</span>
+</pre></div><div class="code" data-pane="c1" hidden><div class="code__bar"><b class="code__tab">rag_agent/agent.py</b><span>uv run python -m rag_agent.agent &quot;My payment PAY-0043 failed. Will you retry it?&quot;</span></div><pre><span class="sd">"""rag_agent/agent.py: a router, then a loop that searches, checks its evidence and answers with citations.</span>
 <span class="sd">Run from the repo root: uv run python -m rag_agent.agent "My payment PAY-0043 failed. Will you retry it?"</span>
 <span class="sd">The loop runs on Claude (ANTHROPIC_API_KEY). The router and the checker use llm.chat, so Ollama by default.</span>
 <span class="sd">For cheap practice runs: RAG_AGENT_MODEL=claude-haiku-5-5 (about a tenth of a cent a question, example prices).</span>
@@ -773,7 +796,7 @@ bot&amp;gt; Your payment PAY-0043 failed. We do not retry a returned payment, so
     <span class="nb">print</span><span class="p">(</span><span class="s2">"bot&gt;"</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">hits</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"     </span><span class="si">{</span><span class="s1">'cited'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">h</span><span class="p">[</span><span class="s1">'cited'</span><span class="p">]</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'seen '</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">h</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">h</span><span class="p">[</span><span class="s1">'heading'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</pre></div><div class="code" data-pane="c2" hidden><div class="code__bar">rag_agent/compare.py<span>uv run python -m rag_agent.compare</span></div><pre><span class="sd">"""rag_agent/compare.py: the Week 6 pipeline and the agent on the same questions, side by side.</span>
+</pre></div><div class="code" data-pane="c2" hidden><div class="code__bar"><b class="code__tab">rag_agent/compare.py</b><span>uv run python -m rag_agent.compare</span></div><pre><span class="sd">"""rag_agent/compare.py: the Week 6 pipeline and the agent on the same questions, side by side.</span>
 <span class="sd">Part 1: Week 7's test set and code checks. Part 2: Week 6's compare cases plus multi-hop ones.</span>
 <span class="sd">Run from the repo root: uv run python -m rag_agent.compare</span>
 <span class="sd">The agent part calls Claude about 30 times: a few cents on claude-haiku-5-5, about a dollar on Sonnet (example prices).</span>

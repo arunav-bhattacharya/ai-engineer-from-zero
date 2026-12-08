@@ -342,29 +342,52 @@ h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: var(--w-head, 6
 .group__meta { font-size: calc(12px * var(--text-scale)); color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .group { padding: 6px; gap: 10px; } }
 
-/* Code */
-.code { border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--code-bg); overflow: hidden; margin: 10px 0; }
+/* Code: the IntelliJ Islands look, Islands Light in light mode and Islands Dark in dark mode. Islands Light uses the editor
+   scheme "Light" and Islands Dark its own "Islands Dark" scheme. The colors come from IntelliJ IDEA 2026.1
+   (themes/expUI/expUI_lightScheme.xml, themes/islands/IslandSchemeDark.xml, the Islands theme files, and the Python
+   plugin's PythonDefault.xml and PythonDarcula.xml). Each Pygments class takes the color of the IntelliJ key it stands for. */
+:root, [data-theme="light"] {
+  --ij-bg: #ffffff; --ij-fg: #080808; --ij-border: #e9eaee; --ij-muted: #5f6269; --ij-tab: #e3ebfe; --ij-tab-line: #a7c5ff;
+  --ij-kw: #0033b3; --ij-str: #067d17; --ij-esc: #0037a6; --ij-num: #1750eb; --ij-com: #8c8c8c; --ij-com-style: italic; --ij-doc: #8c8c8c;
+  --ij-fn: #00627a; --ij-field: #871094; --ij-meta: #9e880d; --ij-builtin: #000080; --ij-self: #94558d; --ij-magic: #b200b2;
+  --ij-bytes: #8a822d; --ij-del: #c7222d;
+}
+[data-theme="dark"] {
+  --ij-bg: #191a1c; --ij-fg: #bcbec4; --ij-border: #26282c; --ij-muted: #9fa2a8; --ij-tab: #233558; --ij-tab-line: #2e4d89;
+  --ij-kw: #cf8e6d; --ij-str: #6aab73; --ij-esc: #cf8e6d; --ij-num: #2aacb8; --ij-com: #7a7e85; --ij-com-style: normal; --ij-doc: #5f826b;
+  --ij-fn: #56a8f5; --ij-field: #c77dbb; --ij-meta: #b3ae60; --ij-builtin: #8888c6; --ij-self: #94558d; --ij-magic: #b200b2;
+  --ij-bytes: #a5c261; --ij-del: #f75464;
+}
+.code { border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--ij-bg); color: var(--ij-fg); overflow: hidden; margin: 10px 0; }
 /* Fenced code inside text (sections, callouts, try boxes): a box that scrolls sideways and never widens its card */
-pre.cx { margin: 10px 0; padding: 10px 12px; overflow-x: auto; max-width: 100%; border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--code-bg); font-size: calc(12px * var(--text-scale)); line-height: 1.6; }
+pre.cx { margin: 10px 0; padding: 10px 12px; overflow-x: auto; max-width: 100%; border: 1.4px solid var(--ink-2); border-radius: var(--radius-code, 10px); background: var(--ij-bg); color: var(--ij-fg); font-size: calc(12px * var(--text-scale)); line-height: 1.6; }
 pre.cx code { padding: 0; border: 0; border-radius: 0; background: none; font-size: inherit; }
 .ido-callout > * { min-width: 0; }
-.code__bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--line); font-size: calc(11.5px * var(--text-scale)); font-weight: var(--w-head, 600); }
-.code__bar span { color: var(--muted); font-weight: 500; min-width: 0; overflow-wrap: anywhere; text-align: right; }  /* a long run command wraps on a phone */
+.code__bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--ij-border); font-size: calc(11.5px * var(--text-scale)); font-weight: var(--w-head, 600); }
+.code__tab { padding: 2px 9px; border-radius: 6px; background: var(--ij-tab); border: 1px solid var(--ij-tab-line); color: var(--ij-fg); font-weight: 500; min-width: 0; overflow-wrap: anywhere; }  /* the open file, as an Islands editor tab */
+.code__bar span { color: var(--ij-muted); font-weight: 500; min-width: 0; overflow-wrap: anywhere; text-align: right; }  /* a long run command wraps on a phone */
 .code pre { margin: 0; padding: 12px 14px; overflow: auto; font-size: calc(12.3px * var(--text-scale)); line-height: 1.6; max-height: 560px; }
 .main .ido-callout p { font-size: calc(12.8px * var(--text-scale)); }
 .main .ido-check { font-size: calc(12.5px * var(--text-scale)); }
 .ido-check > span:last-child { min-width: 0; }
 .main :not(pre) > code { overflow-wrap: anywhere; }  /* a long path or key name breaks on a phone instead of widening the page */
-:is(.code, .cx) .k, :is(.code, .cx) .kn, :is(.code, .cx) .kd, :is(.code, .cx) .kc, :is(.code, .cx) .ow { color: #7a4fc4; font-weight: 600; }
-:is(.code, .cx) .s, :is(.code, .cx) .s1, :is(.code, .cx) .s2, :is(.code, .cx) .sa, :is(.code, .cx) .se, :is(.code, .cx) .si, :is(.code, .cx) .sd { color: #3f7d3a; }
-:is(.code, .cx) .c, :is(.code, .cx) .c1, :is(.code, .cx) .cm, :is(.code, .cx) .ch { color: var(--muted); font-style: italic; }
-:is(.code, .cx) .mi, :is(.code, .cx) .mf, :is(.code, .cx) .m { color: #b5612a; }
-:is(.code, .cx) .nf, :is(.code, .cx) .nc { color: #2a6fb5; font-weight: 600; }
-:is(.code, .cx) .nb, :is(.code, .cx) .bp { color: #a05a8c; }
-[data-theme="dark"] :is(.code, .cx) .k, [data-theme="dark"] :is(.code, .cx) .kn, [data-theme="dark"] :is(.code, .cx) .ow { color: #c4a6f5; }
-[data-theme="dark"] :is(.code, .cx) .s, [data-theme="dark"] :is(.code, .cx) .s1, [data-theme="dark"] :is(.code, .cx) .s2, [data-theme="dark"] :is(.code, .cx) .sa { color: #9fd28f; }
-[data-theme="dark"] :is(.code, .cx) .nf, [data-theme="dark"] :is(.code, .cx) .nc { color: #8fbdf0; }
-[data-theme="dark"] :is(.code, .cx) .mi, [data-theme="dark"] :is(.code, .cx) .mf { color: #f3b47f; }
+:is(.code, .cx) .k, :is(.code, .cx) .kn, :is(.code, .cx) .kd, :is(.code, .cx) .kc, :is(.code, .cx) .kr, :is(.code, .cx) .kp, :is(.code, .cx) .ow { color: var(--ij-kw); }
+:is(.code, .cx) .s, :is(.code, .cx) .s1, :is(.code, .cx) .s2, :is(.code, .cx) .sa, :is(.code, .cx) .sb, :is(.code, .cx) .sc, :is(.code, .cx) .sh, :is(.code, .cx) .sx, :is(.code, .cx) .sr, :is(.code, .cx) .ss, :is(.code, .cx) .dl { color: var(--ij-str); }
+:is(.code, .cx) .se, :is(.code, .cx) .si { color: var(--ij-esc); }
+:is(.code, .cx) .sd { color: var(--ij-doc); font-style: italic; }
+:is(.code, .cx) .c, :is(.code, .cx) .c1, :is(.code, .cx) .cm, :is(.code, .cx) .ch, :is(.code, .cx) .cs, :is(.code, .cx) .cp, :is(.code, .cx) .cpf { color: var(--ij-com); font-style: var(--ij-com-style); }
+:is(.code, .cx) .m, :is(.code, .cx) .mi, :is(.code, .cx) .mf, :is(.code, .cx) .mh, :is(.code, .cx) .mo, :is(.code, .cx) .mb, :is(.code, .cx) .il { color: var(--ij-num); }
+:is(.code, .cx) .nf { color: var(--ij-fn); }
+:is(.code, .cx) .nb, :is(.code, .cx) .ne { color: var(--ij-builtin); }
+:is(.code, .cx) .bp { color: var(--ij-self); }
+:is(.code, .cx) .fm, :is(.code, .cx) .vm { color: var(--ij-magic); }
+:is(.code, .cx) .nd { color: var(--ij-meta); }
+:is(.code, .cx) .nt, :is(.code, .cx) .nv, :is(.code, .cx) .no { color: var(--ij-field); }
+:is(.code, .cx) .no { font-style: italic; }
+:is(.code, .cx) .gi { color: var(--ij-str); }
+:is(.code, .cx) .gd { color: var(--ij-del); }
+/* Pygments marks Kotlin types (String, Int) as type keywords; IntelliJ draws them as plain class names. Java's int and void stay keywords. */
+:is(.code, .cx)[data-lang="java"] .kt { color: var(--ij-kw); }
 .tabs { display: flex; gap: 0; flex-wrap: wrap; margin: 8px 0 4px; }
 
 /* Worked example */
@@ -567,7 +590,7 @@ rows: [('City Power',)]
 SQL: SELECT payee FROM v_bills ... LIMIT 1
 Result: {"columns": ["payee"], "rows": [["City Power"]]}
 </pre></div></li></ol></section>
-<section class="extra ido-card codeset" id="code"><div class="ido-eyebrow">The code</div><div class="tabs seg" role="group"><button data-tab="c0" aria-pressed="true">rag_sql/make_db.py</button><button data-tab="c1" aria-pressed="false">rag_sql/guard.py</button><button data-tab="c2" aria-pressed="false">rag_sql/ask_sql.py</button><button data-tab="c3" aria-pressed="false">rag_sql/gold.jsonl</button><button data-tab="c4" aria-pressed="false">rag_sql/eval_sql.py</button></div><div class="code" data-pane="c0"><div class="code__bar">rag_sql/make_db.py<span>uv run python -m rag_sql.make_db</span></div><pre><span class="c1"># rag_sql/make_db.py</span>
+<section class="extra ido-card codeset" id="code"><div class="ido-eyebrow">The code</div><div class="tabs seg" role="group"><button data-tab="c0" aria-pressed="true">rag_sql/make_db.py</button><button data-tab="c1" aria-pressed="false">rag_sql/guard.py</button><button data-tab="c2" aria-pressed="false">rag_sql/ask_sql.py</button><button data-tab="c3" aria-pressed="false">rag_sql/gold.jsonl</button><button data-tab="c4" aria-pressed="false">rag_sql/eval_sql.py</button></div><div class="code" data-pane="c0"><div class="code__bar"><b class="code__tab">rag_sql/make_db.py</b><span>uv run python -m rag_sql.make_db</span></div><pre><span class="c1"># rag_sql/make_db.py</span>
 <span class="sd">"""Create rag_sql/billpay_report.db: a tiny FAKE reporting copy of Acme BillPay data.</span>
 <span class="sd">Run from the repo root: uv run python -m rag_sql.make_db   (run again any time to reset)</span>
 <span class="sd">Base tables keep cents. Three views give the model clean names and dollars.</span>
@@ -619,7 +642,7 @@ Result: {"columns": ["payee"], "rows": [["City Power"]]}
 <span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"INSERT INTO payment_methods VALUES ('ACC-1001', '4242', '000000000')"</span><span class="p">)</span>  <span class="c1"># fake</span>
 <span class="n">con</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">DB</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> ready:"</span><span class="p">,</span> <span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT COUNT(*) FROM v_payments"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"payments"</span><span class="p">)</span>
-</pre></div><div class="code" data-pane="c1" hidden><div class="code__bar">rag_sql/guard.py<span>uv add sqlglot   # once; guard.py is imported by the next two files</span></div><pre><span class="c1"># rag_sql/guard.py</span>
+</pre></div><div class="code" data-pane="c1" hidden><div class="code__bar"><b class="code__tab">rag_sql/guard.py</b><span>uv add sqlglot   # once; guard.py is imported by the next two files</span></div><pre><span class="c1"># rag_sql/guard.py</span>
 <span class="sd">"""Walls around model-written SQL: check it before it runs, then run it on a read-only connection.</span>
 <span class="sd">Used by rag_sql/ask_sql.py and rag_sql/eval_sql.py. Needs once: uv add sqlglot</span>
 <span class="sd">"""</span>
@@ -682,7 +705,7 @@ Result: {"columns": ["payee"], "rows": [["City Power"]]}
         <span class="k">return</span> <span class="p">[</span><span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">cur</span><span class="o">.</span><span class="n">description</span><span class="p">],</span> <span class="n">rows</span><span class="p">[:</span><span class="n">MAX_ROWS</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">MAX_ROWS</span>
     <span class="k">finally</span><span class="p">:</span>
         <span class="n">con</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-</pre></div><div class="code" data-pane="c2" hidden><div class="code__bar">rag_sql/ask_sql.py<span>uv run python -m rag_sql.ask_sql &quot;Which payee has the largest total of unpaid bills?&quot;</span></div><pre><span class="c1"># rag_sql/ask_sql.py</span>
+</pre></div><div class="code" data-pane="c2" hidden><div class="code__bar"><b class="code__tab">rag_sql/ask_sql.py</b><span>uv run python -m rag_sql.ask_sql &quot;Which payee has the largest total of unpaid bills?&quot;</span></div><pre><span class="c1"># rag_sql/ask_sql.py</span>
 <span class="sd">"""Text-to-SQL over the fake reporting database: schema slice, SQL, check, run, answer.</span>
 <span class="sd">Run from the repo root: uv run python -m rag_sql.make_db   then</span>
 <span class="sd">    uv run python -m rag_sql.ask_sql "Which payee has the largest total of unpaid bills?"</span>
@@ -776,7 +799,7 @@ Result: {"columns": ["payee"], "rows": [["City Power"]]}
     <span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">hits</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">  SQL (</span><span class="si">{</span><span class="n">h</span><span class="p">[</span><span class="s1">'tries'</span><span class="p">]</span><span class="si">}</span><span class="s2"> tries): </span><span class="si">{</span><span class="n">h</span><span class="p">[</span><span class="s1">'sql'</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">  rows: </span><span class="si">{</span><span class="n">h</span><span class="p">[</span><span class="s1">'rows'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</pre></div><div class="code" data-pane="c3" hidden><div class="code__bar">rag_sql/gold.jsonl<span>Save next to eval_sql.py. One question and one correct query per line.</span></div><pre>{"question": "How many accounts have AutoPay turned on?", "gold_sql": "SELECT COUNT(*) FROM v_accounts WHERE autopay_on = 1"}
+</pre></div><div class="code" data-pane="c3" hidden><div class="code__bar"><b class="code__tab">rag_sql/gold.jsonl</b><span>Save next to eval_sql.py. One question and one correct query per line.</span></div><pre>{"question": "How many accounts have AutoPay turned on?", "gold_sql": "SELECT COUNT(*) FROM v_accounts WHERE autopay_on = 1"}
 {"question": "What is the total amount due on unpaid bills for ACC-1002?", "gold_sql": "SELECT SUM(amount_due_usd) FROM v_bills WHERE account_id = 'ACC-1002' AND status = 'UNPAID'"}
 {"question": "How much has ACC-1001 paid in total?", "gold_sql": "SELECT SUM(amount_usd) FROM v_payments WHERE account_id = 'ACC-1001' AND status = 'POSTED'"}
 {"question": "Which payments failed in October 2026?", "gold_sql": "SELECT payment_id FROM v_payments WHERE status = 'FAILED' AND paid_on BETWEEN '2026-10-01' AND '2026-10-31'"}
@@ -784,7 +807,7 @@ Result: {"columns": ["payee"], "rows": [["City Power"]]}
 {"question": "List the bills due between 2026-10-20 and 2026-10-31.", "gold_sql": "SELECT bill_id FROM v_bills WHERE due_date BETWEEN '2026-10-20' AND '2026-10-31'"}
 {"question": "How many overdue bills does each plan have?", "gold_sql": "SELECT a.plan, COUNT(*) FROM v_bills b JOIN v_accounts a ON a.account_id = b.account_id WHERE b.status = 'OVERDUE' GROUP BY a.plan"}
 {"question": "What was the average posted payment amount by bank transfer?", "gold_sql": "SELECT AVG(amount_usd) FROM v_payments WHERE status = 'POSTED' AND method = 'BANK'"}
-</pre></div><div class="code" data-pane="c4" hidden><div class="code__bar">rag_sql/eval_sql.py<span>uv run python -m rag_sql.eval_sql</span></div><pre><span class="c1"># rag_sql/eval_sql.py</span>
+</pre></div><div class="code" data-pane="c4" hidden><div class="code__bar"><b class="code__tab">rag_sql/eval_sql.py</b><span>uv run python -m rag_sql.eval_sql</span></div><pre><span class="c1"># rag_sql/eval_sql.py</span>
 <span class="sd">"""Execution accuracy: run the model's SQL and the gold SQL, then compare the rows they return.</span>
 <span class="sd">Run from the repo root: uv run python -m rag_sql.eval_sql</span>
 <span class="sd">"""</span>
