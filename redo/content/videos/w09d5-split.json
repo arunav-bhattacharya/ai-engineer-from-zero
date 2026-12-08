@@ -1,0 +1,91 @@
+{
+ "slug": "w09d5-split",
+ "title": "The workflow decides, activities act",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your agent asked the model for its next step, and the model answered.",
+    "Then the process crashed.",
+    "So when the run starts again, does the model get asked again? ...",
+    "Keep that question. We answer it at the end."
+   ]
+  },
+  {
+   "id": "loop",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with the bill-pay agent loop. One Python process asks the model, runs a tool, and asks again.",
+    "Everything lives in memory: the messages, the step count, the payment that waits for a yes.",
+    "Now a deploy restarts the process.",
+    "Everything is gone. The run starts over from the first message.",
+    "And the second time, the model can pick a different path, and a write can happen twice."
+   ]
+  },
+  {
+   "id": "save",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "So the obvious fix is a save file. After each step, write the messages to disk.",
+    "On restart, load the file, and carry on.",
+    "Now crash at the worst moment: after the payment tool ran, and before the save.",
+    "The file says that the payment never happened. So the loop pays again.",
+    "Well. Two payments for one bill is not the fix that we wanted."
+   ]
+  },
+  {
+   "id": "recorder",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a flight recorder with a resume button.",
+    "Every call goes on the tape as it happens, by a recorder that lives outside the plane.",
+    "After a crash, you play the tape back to rebuild where you were, then you carry on from the next step.",
+    "Now map it. The tape is the history on the Temporal server. Each entry is the result of one call. The playback is replay.",
+    "The picture breaks at one point. Temporal does more than play a tape. It runs your code again, against the tape."
+   ]
+  },
+  {
+   "id": "show",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "So shrink it to two steps. The model asked for the tool that finds bills, and the tool returned two bills.",
+    "Both results sit in the history.",
+    "Now replay. The code asks the model again. Pause, and make a guess. How many real model calls happen?",
+    "Zero. Temporal hands back the recorded reply, and the code picks the same tool.",
+    "The tool returns the same two bills from history, and the run is back where it was.",
+    "Now break it. The code reads the clock and takes a different branch. The steps no longer match the tape, and Temporal stops the run."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "So let us name the parts.",
+    "The code that decides is the workflow. It must make the same decisions every time.",
+    "The code that touches the world is an activity: the model call, and each tool call.",
+    "Temporal records each activity result. A run that survives a crash this way has durable execution."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "This power has rules, though.",
+    "Workflow code never reads the clock, picks a random number, or calls the network. It asks Temporal for time and I Ds.",
+    "The history keeps every result, so it grows. For long runs, continue as new starts a fresh run.",
+    "And never pass an A P I key through the history. Activities read keys from the environment."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, does the model get asked again? No. Temporal hands back the recorded reply.",
+    "The workflow decides. Activities act. The history remembers.",
+    "Next, we decide who retries a failed model call, because two layers want the job."
+   ]
+  }
+ ]
+}

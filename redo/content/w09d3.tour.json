@@ -1,0 +1,166 @@
+{
+ "lesson": "w09d3",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d3.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Forty contracts of 8,000 tokens each come to 320,000 tokens. One agent cannot read them all in one call.",
+     "say": "Forty contracts of eight thousand tokens each come to three hundred and twenty thousand tokens. One agent cannot read them all in one call."
+    },
+    {
+     "text": "A lead agent splits the job. Each worker gets one part, with a fresh, small context."
+    },
+    {
+     "text": "The workers run in parallel, so the whole job can finish sooner."
+    },
+    {
+     "text": "But each worker sees only its own part. It cannot see what the other workers decided."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Each worker sees only its part, and not what the other workers decided."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "In supervisor.py, the lead splits the unpaid bills of user u-100 by payee.",
+     "say": "In the supervisor script, the lead splits the unpaid bills of one user by payee."
+    },
+    {
+     "text": "Two workers run in parallel, one for City Power and one for Metro Water. Each writes a note of one line."
+    },
+    {
+     "text": "Code checks every note. Each dollar amount must match a real amount due."
+    },
+    {
+     "text": "Only the checked notes reach the lead, and the lead combines them in one summary."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Fan out, check every note, then fan in."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "In the research system of Anthropic, a lead on Claude Opus 4 starts Sonnet 4 subagents that search in parallel.",
+     "say": "In the research system of Anthropic, a lead on Claude Opus starts Sonnet subagents that search the web in parallel."
+    },
+    {
+     "text": "The system beat a single Opus 4 agent by 90.2% on an internal research eval.",
+     "say": "The system beat a single Opus agent by ninety point two percent on an internal research eval."
+    },
+    {
+     "text": "Token use explained 80% of the gain. The setup used about 15 times the tokens of a chat.",
+     "say": "Token use explained eighty percent of the gain. The setup used about fifteen times the tokens of a chat."
+    },
+    {
+     "text": "Google found the same on parallel finance tasks. A central lead improved results by 81%.",
+     "say": "Google found the same on parallel finance tasks. A central lead improved results by eighty-one percent."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Several agents pay off on broad work that splits into parallel parts."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now a sequential task, split across three agents in a chain. Each agent builds on the result of the last."
+    },
+    {
+     "text": "The first worker misreads a $48.20 bill as $482.00.",
+     "say": "The first worker misreads a bill of forty-eight dollars and twenty cents as four hundred and eighty-two dollars."
+    },
+    {
+     "text": "The lead adds it into a total, and a third agent plans a budget from that total. One slip now sits in three places."
+    },
+    {
+     "text": "On sequential planning, every multi-agent variant did 39% to 70% worse. Unchecked agents amplified errors up to 17.2 times.",
+     "say": "On sequential planning, every multi-agent variant did thirty-nine to seventy percent worse. Unchecked agents amplified errors up to seventeen point two times."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Sequential work split across agents passes each mistake on to the next agent."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Put a checker in the middle. It compares each note with the bills before the note moves on."
+    },
+    {
+     "text": "The $482.00 note fails, and the checker stops it at the first step.",
+     "say": "The note with four hundred and eighty-two dollars fails, and the checker stops it at the first step."
+    },
+    {
+     "text": "With a central checker, error amplification fell from 17.2 times to 4.4 times.",
+     "say": "With a central checker, error amplification fell from seventeen point two times to four point four times."
+    },
+    {
+     "text": "Hidden choices need the same check. One worker writes cents, and another writes dollars. Code catches the mismatch."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A checker stops a wrong result before another agent builds on it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "First question: do the parts depend on each other? If yes, use one agent, as for a payment flow."
+    },
+    {
+     "text": "If not: is the job too big or too slow for one agent? If not, one agent is simpler."
+    },
+    {
+     "text": "Then: is the gain worth about 15 times the tokens? Measure it on your eval set.",
+     "say": "Then: is the gain worth about fifteen times the tokens? Measure it on your eval set."
+    },
+    {
+     "text": "Only then: a lead with workers, and a checker on every result. A statement review fits here."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Split only work whose parts do not depend on each other."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Write each brief like a ticket for a new teammate: an objective, an output format, the tools and the boundaries."
+    },
+    {
+     "text": "The output format makes each note checkable, so code checks every result."
+    },
+    {
+     "text": "Then count the cost. One agent reads the whole statement for about $0.07.",
+     "say": "Then count the cost. One agent reads the whole statement for about seven cents."
+    },
+    {
+     "text": "Five workers and a lead cost about $0.13, nearly twice as much. The split must buy a gain that you can measure.",
+     "say": "Five workers and a lead cost about thirteen cents, nearly twice as much. The split must buy a gain that you can measure."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Check the result of every worker in code before the lead uses it."
+   ]
+  }
+ ]
+}

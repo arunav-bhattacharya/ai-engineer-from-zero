@@ -1,0 +1,146 @@
+{
+ "lesson": "w09d5",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Picture the bill-pay agent in the middle of a run. The model found the bill, and the agent waits for a yes from the user.",
+     "say": "Picture the bill-pay agent in the middle of a run. The model found the bill, and the agent waits for a yes from the user."
+    },
+    {
+     "text": "Then a deploy restarts the process. The loop, the messages and the pending payment are gone."
+    },
+    {
+     "text": "A fresh start is worse than it sounds. The model can choose another path, and a write can happen twice."
+    },
+    {
+     "text": "Temporal keeps an event history for each run on its server. A worker runs your code, and the history outlives the worker."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Durable execution saves progress step by step, so a run continues after a crash."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The workflow needs a next step. The worker runs call_llm as an activity, and the model answers.",
+     "say": "The workflow needs a next step. The worker runs the model call as an activity, and the model answers."
+    },
+    {
+     "text": "The reply goes back to the workflow, and the Temporal server writes it into the history."
+    },
+    {
+     "text": "The model asks for billpay_find_bills. run_tool runs it, and that result goes into the history too.",
+     "say": "The model asks for the find-bills tool. The run-tool activity runs it, and that result goes into the history too."
+    },
+    {
+     "text": "After a crash, a new worker runs the workflow code again from the top. Each activity finds its result in history, so the model gets no new call."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Workflow code decides. Everything that touches the outside world goes in an activity."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Replay runs the workflow code again, against the history. So that code must make the same decisions every time."
+    },
+    {
+     "text": "Ask one question about each line. Does it touch the outside world? The model call and each tool call do, so they become activities."
+    },
+    {
+     "text": "The loop, the step cap and the approval wait only decide. They stay in the workflow."
+    },
+    {
+     "text": "The clock and random ids change on replay. So the workflow asks Temporal, with workflow.now() and workflow.uuid4().",
+     "say": "The clock and random I Ds change on replay. So the workflow asks Temporal for the time and for new I Ds."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A model call in workflow code works on the first run, and it breaks on replay."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Picture one bad minute at the model provider. The Anthropic SDK retries on its own, and Temporal retries the activity too.",
+     "say": "Picture one bad minute at the model provider. The Anthropic S D K retries on its own, and Temporal retries the activity too."
+    },
+    {
+     "text": "The two layers multiply. Three SDK tries times ten Temporal tries is 30 calls for one bad minute.",
+     "say": "The two layers multiply. Three S D K tries times ten Temporal tries is thirty calls for one bad minute."
+    },
+    {
+     "text": "So the client gets max_retries=0. A 400 or a 401 becomes a non-retryable error, because a retry cannot fix a bad request.",
+     "say": "So the client gets zero retries of its own. A four hundred or a four oh one becomes an error that never retries, because a retry cannot fix a bad request."
+    },
+    {
+     "text": "A 429 or a 5xx error goes up to Temporal. It waits longer after each try, and schedule_to_close caps all tries at 10 minutes.",
+     "say": "A four twenty-nine or a server error goes up to Temporal. It waits longer after each try, and one timeout caps all the tries at ten minutes."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Keep one retry layer, and give it to Temporal."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The run must wait, maybe for a day. ask_human stores the pending payment, and it waits up to 24 hours with no compute.",
+     "say": "The run must wait, maybe for a day. The ask-human step stores the pending payment, and it waits up to twenty-four hours with no compute."
+    },
+    {
+     "text": "The app reads what waits with a Query, pending_payment. A Query is a read-only question to a running workflow.",
+     "say": "The app reads what waits with a Query. A Query is a read-only question to a running workflow."
+    },
+    {
+     "text": "The yes goes as an Update, decide. Its validator runs first, so a wrong request id gets no, and history records nothing.",
+     "say": "The yes goes as an Update called decide. Its validator runs first, so a wrong request I D gets no, and history records nothing."
+    },
+    {
+     "text": "With the right id, the handler approves and clears the pending payment. The Update returns approved, and a Signal returns nothing.",
+     "say": "With the right I D, the handler approves and clears the pending payment. The Update returns approved, and a Signal returns nothing."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Send the yes as an Update. It checks, records and answers."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now the test that matters. Stop the worker while the run waits for the yes. The run still shows Running."
+    },
+    {
+     "text": "The server holds the history and the 24-hour timer. Your process holds neither.",
+     "say": "The server holds the history and the twenty-four-hour timer. Your process holds neither."
+    },
+    {
+     "text": "Start the worker again. Replay rebuilds the pending payment, and the earlier model replies come from history."
+    },
+    {
+     "text": "Then the user approves. One run_tool follows, and the idempotency key stops a double payment.",
+     "say": "Then the user approves. One tool call follows, and the idempotency key stops a double payment."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "History stores inputs and results. Never pass an API key through them."
+   ]
+  }
+ ]
+}

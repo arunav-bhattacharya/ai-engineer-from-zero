@@ -1,0 +1,157 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 29.042,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.127,
+     "text": "Picture the bill-pay agent in the middle of a run. The model found the bill, and the agent waits for a yes from the user."
+    },
+    {
+     "t": 8.377,
+     "d": 5.062,
+     "text": "Then a deploy restarts the process. The loop, the messages and the pending payment are gone."
+    },
+    {
+     "t": 14.189,
+     "d": 6.351,
+     "text": "A fresh start is worse than it sounds. The model can choose another path, and a write can happen twice."
+    },
+    {
+     "t": 21.29,
+     "d": 6.452,
+     "text": "Temporal keeps an event history for each run on its server. A worker runs your code, and the history outlives the worker."
+    }
+   ]
+  },
+  {
+   "dur": 29.803,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.928,
+     "text": "The workflow needs a next step. The worker runs call_llm as an activity, and the model answers."
+    },
+    {
+     "t": 7.178,
+     "d": 4.528,
+     "text": "The reply goes back to the workflow, and the Temporal server writes it into the history."
+    },
+    {
+     "t": 12.456,
+     "d": 6.823,
+     "text": "The model asks for billpay_find_bills. run_tool runs it, and that result goes into the history too."
+    },
+    {
+     "t": 20.029,
+     "d": 8.474,
+     "text": "After a crash, a new worker runs the workflow code again from the top. Each activity finds its result in history, so the model gets no new call."
+    }
+   ]
+  },
+  {
+   "dur": 33.835,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.045,
+     "text": "Replay runs the workflow code again, against the history. So that code must make the same decisions every time."
+    },
+    {
+     "t": 9.295,
+     "d": 8.512,
+     "text": "Ask one question about each line. Does it touch the outside world? The model call and each tool call do, so they become activities."
+    },
+    {
+     "t": 18.556,
+     "d": 5.196,
+     "text": "The loop, the step cap and the approval wait only decide. They stay in the workflow."
+    },
+    {
+     "t": 24.502,
+     "d": 8.033,
+     "text": "The clock and random ids change on replay. So the workflow asks Temporal, with workflow.now() and workflow.uuid4()."
+    }
+   ]
+  },
+  {
+   "dur": 38.512,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.151,
+     "text": "Picture one bad minute at the model provider. The Anthropic SDK retries on its own, and Temporal retries the activity too."
+    },
+    {
+     "t": 9.401,
+     "d": 8.064,
+     "text": "The two layers multiply. Three SDK tries times ten Temporal tries is 30 calls for one bad minute."
+    },
+    {
+     "t": 18.216,
+     "d": 9.771,
+     "text": "So the client gets max_retries=0. A 400 or a 401 becomes a non-retryable error, because a retry cannot fix a bad request."
+    },
+    {
+     "t": 28.736,
+     "d": 8.476,
+     "text": "A 429 or a 5xx error goes up to Temporal. It waits longer after each try, and schedule_to_close caps all tries at 10 minutes."
+    }
+   ]
+  },
+  {
+   "dur": 36.665,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 9.289,
+     "text": "The run must wait, maybe for a day. ask_human stores the pending payment, and it waits up to 24 hours with no compute."
+    },
+    {
+     "t": 10.539,
+     "d": 6.336,
+     "text": "The app reads what waits with a Query, pending_payment. A Query is a read-only question to a running workflow."
+    },
+    {
+     "t": 17.625,
+     "d": 8.735,
+     "text": "The yes goes as an Update, decide. Its validator runs first, so a wrong request id gets no, and history records nothing."
+    },
+    {
+     "t": 27.11,
+     "d": 8.255,
+     "text": "With the right id, the handler approves and clears the pending payment. The Update returns approved, and a Signal returns nothing."
+    }
+   ]
+  },
+  {
+   "dur": 29.814,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.379,
+     "text": "Now the test that matters. Stop the worker while the run waits for the yes. The run still shows Running."
+    },
+    {
+     "t": 8.629,
+     "d": 5.135,
+     "text": "The server holds the history and the 24-hour timer. Your process holds neither."
+    },
+    {
+     "t": 14.514,
+     "d": 6.889,
+     "text": "Start the worker again. Replay rebuilds the pending payment, and the earlier model replies come from history."
+    },
+    {
+     "t": 22.153,
+     "d": 6.361,
+     "text": "Then the user approves. One run_tool follows, and the idempotency key stops a double payment."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,251 @@
+{
+ "slug": "w09d5-split",
+ "title": "The workflow decides, activities act",
+ "duration": 229.667,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 17.15,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 4.394,
+     "text": "Your agent asked the model for its next step, and the model answered."
+    },
+    {
+     "start": 5.544,
+     "end": 7.1,
+     "text": "Then the process crashed."
+    },
+    {
+     "start": 8.25,
+     "end": 11.746,
+     "text": "So when the run starts again, does the model get asked again? ..."
+    },
+    {
+     "start": 13.146,
+     "end": 15.95,
+     "text": "Keep that question. We answer it at the end."
+    }
+   ]
+  },
+  {
+   "id": "loop",
+   "beat": "FAMILIAR + PAIN",
+   "start": 17.15,
+   "end": 47.174,
+   "lines": [
+    {
+     "start": 17.95,
+     "end": 25.692,
+     "text": "Start with the bill-pay agent loop. One Python process asks the model, runs a tool, and asks again."
+    },
+    {
+     "start": 26.642,
+     "end": 31.417,
+     "text": "Everything lives in memory: the messages, the step count, the payment that waits for a yes."
+    },
+    {
+     "start": 32.567,
+     "end": 35.132,
+     "text": "Now a deploy restarts the process."
+    },
+    {
+     "start": 36.082,
+     "end": 40.225,
+     "text": "Everything is gone. The run starts over from the first message."
+    },
+    {
+     "start": 41.175,
+     "end": 45.974,
+     "text": "And the second time, the model can pick a different path, and a write can happen twice."
+    }
+   ]
+  },
+  {
+   "id": "save",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 47.174,
+   "end": 74.848,
+   "lines": [
+    {
+     "start": 47.974,
+     "end": 53.755,
+     "text": "So the obvious fix is a save file. After each step, write the messages to disk."
+    },
+    {
+     "start": 54.705,
+     "end": 57.642,
+     "text": "On restart, load the file, and carry on."
+    },
+    {
+     "start": 58.792,
+     "end": 63.32,
+     "text": "Now crash at the worst moment: after the payment tool ran, and before the save."
+    },
+    {
+     "start": 64.27,
+     "end": 68.688,
+     "text": "The file says that the payment never happened. So the loop pays again."
+    },
+    {
+     "start": 69.638,
+     "end": 73.648,
+     "text": "Well. Two payments for one bill is not the fix that we wanted."
+    }
+   ]
+  },
+  {
+   "id": "recorder",
+   "beat": "ANALOGY + MAP",
+   "start": 74.848,
+   "end": 111.579,
+   "lines": [
+    {
+     "start": 75.648,
+     "end": 78.138,
+     "text": "Think of a flight recorder with a resume button."
+    },
+    {
+     "start": 79.088,
+     "end": 83.618,
+     "text": "Every call goes on the tape as it happens, by a recorder that lives outside the plane."
+    },
+    {
+     "start": 84.568,
+     "end": 90.083,
+     "text": "After a crash, you play the tape back to rebuild where you were, then you carry on from the next step."
+    },
+    {
+     "start": 91.233,
+     "end": 101.545,
+     "text": "Now map it. The tape is the history on the Temporal server. Each entry is the result of one call. The playback is replay."
+    },
+    {
+     "start": 102.495,
+     "end": 110.379,
+     "text": "The picture breaks at one point. Temporal does more than play a tape. It runs your code again, against the tape."
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "beat": "PREDICT + SHOW",
+   "start": 111.579,
+   "end": 158.089,
+   "lines": [
+    {
+     "start": 112.379,
+     "end": 119.295,
+     "text": "So shrink it to two steps. The model asked for the tool that finds bills, and the tool returned two bills."
+    },
+    {
+     "start": 120.245,
+     "end": 122.344,
+     "text": "Both results sit in the history."
+    },
+    {
+     "start": 123.494,
+     "end": 132.613,
+     "text": "Now replay. The code asks the model again. Pause, and make a guess. How many real model calls happen?"
+    },
+    {
+     "start": 135.813,
+     "end": 141.928,
+     "text": "Zero. Temporal hands back the recorded reply, and the code picks the same tool."
+    },
+    {
+     "start": 142.878,
+     "end": 147.723,
+     "text": "The tool returns the same two bills from history, and the run is back where it was."
+    },
+    {
+     "start": 148.873,
+     "end": 156.889,
+     "text": "Now break it. The code reads the clock and takes a different branch. The steps no longer match the tape, and Temporal stops the run."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 158.089,
+   "end": 182.42,
+   "lines": [
+    {
+     "start": 158.889,
+     "end": 160.708,
+     "text": "So let us name the parts."
+    },
+    {
+     "start": 161.658,
+     "end": 167.115,
+     "text": "The code that decides is the workflow. It must make the same decisions every time."
+    },
+    {
+     "start": 168.065,
+     "end": 172.905,
+     "text": "The code that touches the world is an activity: the model call, and each tool call."
+    },
+    {
+     "start": 173.855,
+     "end": 181.22,
+     "text": "Temporal records each activity result. A run that survives a crash this way has durable execution."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 182.42,
+   "end": 209.522,
+   "lines": [
+    {
+     "start": 183.22,
+     "end": 185.043,
+     "text": "This power has rules, though."
+    },
+    {
+     "start": 185.993,
+     "end": 194.516,
+     "text": "Workflow code never reads the clock, picks a random number, or calls the network. It asks Temporal for time and I Ds."
+    },
+    {
+     "start": 195.466,
+     "end": 201.547,
+     "text": "The history keeps every result, so it grows. For long runs, continue as new starts a fresh run."
+    },
+    {
+     "start": 202.497,
+     "end": 208.322,
+     "text": "And never pass an A P I key through the history. Activities read keys from the environment."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 209.522,
+   "end": 229.667,
+   "lines": [
+    {
+     "start": 210.322,
+     "end": 216.8,
+     "text": "So, does the model get asked again? No. Temporal hands back the recorded reply."
+    },
+    {
+     "start": 217.75,
+     "end": 222.622,
+     "text": "The workflow decides. Activities act. The history remembers."
+    },
+    {
+     "start": 223.572,
+     "end": 228.467,
+     "text": "Next, we decide who retries a failed model call, because two layers want the job."
+    }
+   ]
+  }
+ ]
+}

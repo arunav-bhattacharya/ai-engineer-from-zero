@@ -1,0 +1,500 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "videos": [
+  {
+   "slug": "w09d5-split",
+   "title": "The workflow decides, activities act",
+   "after": 1,
+   "duration": 229.667
+  }
+ ],
+ "cues": {
+  "w09d5-split": [
+   [
+    0.8,
+    4.394,
+    "Your agent asked the model for its next step, and the model answered."
+   ],
+   [
+    5.544,
+    7.1,
+    "Then the process crashed."
+   ],
+   [
+    8.25,
+    11.746,
+    "So when the run starts again, does the model get asked again?"
+   ],
+   [
+    13.146,
+    15.95,
+    "Keep that question. We answer it at the end."
+   ],
+   [
+    17.95,
+    25.692,
+    "Start with the bill-pay agent loop. One Python process asks the model, runs a tool, and asks again."
+   ],
+   [
+    26.642,
+    31.417,
+    "Everything lives in memory: the messages, the step count, the payment that waits for a yes."
+   ],
+   [
+    32.567,
+    35.132,
+    "Now a deploy restarts the process."
+   ],
+   [
+    36.082,
+    40.225,
+    "Everything is gone. The run starts over from the first message."
+   ],
+   [
+    41.175,
+    45.974,
+    "And the second time, the model can pick a different path, and a write can happen twice."
+   ],
+   [
+    47.974,
+    53.755,
+    "So the obvious fix is a save file. After each step, write the messages to disk."
+   ],
+   [
+    54.705,
+    57.642,
+    "On restart, load the file, and carry on."
+   ],
+   [
+    58.792,
+    63.32,
+    "Now crash at the worst moment: after the payment tool ran, and before the save."
+   ],
+   [
+    64.27,
+    68.688,
+    "The file says that the payment never happened. So the loop pays again."
+   ],
+   [
+    69.638,
+    73.648,
+    "Well. Two payments for one bill is not the fix that we wanted."
+   ],
+   [
+    75.648,
+    78.138,
+    "Think of a flight recorder with a resume button."
+   ],
+   [
+    79.088,
+    83.618,
+    "Every call goes on the tape as it happens, by a recorder that lives outside the plane."
+   ],
+   [
+    84.568,
+    90.083,
+    "After a crash, you play the tape back to rebuild where you were, then you carry on from the next step."
+   ],
+   [
+    91.233,
+    101.545,
+    "Now map it. The tape is the history on the Temporal server. Each entry is the result of one call. The playback is replay."
+   ],
+   [
+    102.495,
+    110.379,
+    "The picture breaks at one point. Temporal does more than play a tape. It runs your code again, against the tape."
+   ],
+   [
+    112.379,
+    119.295,
+    "So shrink it to two steps. The model asked for the tool that finds bills, and the tool returned two bills."
+   ],
+   [
+    120.245,
+    122.344,
+    "Both results sit in the history."
+   ],
+   [
+    123.494,
+    132.613,
+    "Now replay. The code asks the model again. Pause, and make a guess. How many real model calls happen?"
+   ],
+   [
+    135.813,
+    141.928,
+    "Zero. Temporal hands back the recorded reply, and the code picks the same tool."
+   ],
+   [
+    142.878,
+    147.723,
+    "The tool returns the same two bills from history, and the run is back where it was."
+   ],
+   [
+    148.873,
+    156.889,
+    "Now break it. The code reads the clock and takes a different branch. The steps no longer match the tape, and Temporal stops the run."
+   ],
+   [
+    158.889,
+    160.708,
+    "So let us name the parts."
+   ],
+   [
+    161.658,
+    167.115,
+    "The code that decides is the workflow. It must make the same decisions every time."
+   ],
+   [
+    168.065,
+    172.905,
+    "The code that touches the world is an activity: the model call, and each tool call."
+   ],
+   [
+    173.855,
+    181.22,
+    "Temporal records each activity result. A run that survives a crash this way has durable execution."
+   ],
+   [
+    183.22,
+    185.043,
+    "This power has rules, though."
+   ],
+   [
+    185.993,
+    194.516,
+    "Workflow code never reads the clock, picks a random number, or calls the network. It asks Temporal for time and I Ds."
+   ],
+   [
+    195.466,
+    201.547,
+    "The history keeps every result, so it grows. For long runs, continue as new starts a fresh run."
+   ],
+   [
+    202.497,
+    208.322,
+    "And never pass an A P I key through the history. Activities read keys from the environment."
+   ],
+   [
+    210.322,
+    216.8,
+    "So, does the model get asked again? No. Temporal hands back the recorded reply."
+   ],
+   [
+    217.75,
+    222.622,
+    "The workflow decides. Activities act. The history remembers."
+   ],
+   [
+    223.572,
+    228.467,
+    "Next, we decide who retries a failed model call, because two layers want the job."
+   ]
+  ]
+ },
+ "sent": {
+  "w09d5-split": {
+   "algieba": [
+    [
+     0.8,
+     3.444
+    ],
+    [
+     5.544,
+     1.406
+    ],
+    [
+     8.25,
+     3.346
+    ],
+    [
+     13.146,
+     0.864
+    ],
+    [
+     14.91,
+     0.89
+    ],
+    [
+     17.95,
+     2.028
+    ],
+    [
+     20.677,
+     4.865
+    ],
+    [
+     26.642,
+     4.624
+    ],
+    [
+     32.567,
+     2.416
+    ],
+    [
+     36.082,
+     1.021
+    ],
+    [
+     38.003,
+     2.073
+    ],
+    [
+     41.175,
+     4.648
+    ],
+    [
+     47.974,
+     2.621
+    ],
+    [
+     51.295,
+     2.31
+    ],
+    [
+     54.705,
+     2.788
+    ],
+    [
+     58.792,
+     4.378
+    ],
+    [
+     64.27,
+     2.005
+    ],
+    [
+     67.175,
+     1.363
+    ],
+    [
+     69.638,
+     0.424
+    ],
+    [
+     70.962,
+     2.535
+    ],
+    [
+     75.648,
+     2.341
+    ],
+    [
+     79.088,
+     4.38
+    ],
+    [
+     84.568,
+     5.364
+    ],
+    [
+     91.233,
+     1.193
+    ],
+    [
+     93.325,
+     2.735
+    ],
+    [
+     96.76,
+     2.421
+    ],
+    [
+     99.88,
+     1.515
+    ],
+    [
+     102.495,
+     1.72
+    ],
+    [
+     104.915,
+     2.183
+    ],
+    [
+     107.798,
+     2.431
+    ],
+    [
+     112.379,
+     1.786
+    ],
+    [
+     114.865,
+     4.28
+    ],
+    [
+     120.245,
+     1.949
+    ],
+    [
+     123.494,
+     1.191
+    ],
+    [
+     125.585,
+     1.752
+    ],
+    [
+     128.037,
+     1.653
+    ],
+    [
+     130.391,
+     2.073
+    ],
+    [
+     135.813,
+     0.491
+    ],
+    [
+     137.204,
+     4.574
+    ],
+    [
+     142.878,
+     4.696
+    ],
+    [
+     148.873,
+     0.592
+    ],
+    [
+     150.365,
+     2.289
+    ],
+    [
+     153.354,
+     3.385
+    ],
+    [
+     158.889,
+     1.669
+    ],
+    [
+     161.658,
+     2.196
+    ],
+    [
+     164.555,
+     2.411
+    ],
+    [
+     168.065,
+     4.69
+    ],
+    [
+     173.855,
+     2.276
+    ],
+    [
+     176.831,
+     4.238
+    ],
+    [
+     183.22,
+     1.674
+    ],
+    [
+     185.993,
+     5.045
+    ],
+    [
+     191.738,
+     2.628
+    ],
+    [
+     195.466,
+     2.398
+    ],
+    [
+     198.564,
+     2.833
+    ],
+    [
+     202.497,
+     2.999
+    ],
+    [
+     206.197,
+     1.975
+    ],
+    [
+     210.322,
+     1.978
+    ],
+    [
+     213.4,
+     0.464
+    ],
+    [
+     214.764,
+     1.886
+    ],
+    [
+     217.75,
+     1.048
+    ],
+    [
+     219.698,
+     0.886
+    ],
+    [
+     221.484,
+     0.988
+    ],
+    [
+     223.572,
+     4.745
+    ]
+   ]
+  }
+ },
+ "vlen": {
+  "w09d5-split": "3:49"
+ },
+ "listen": {
+  "voices": {
+   "algieba": {
+    "src": "audio/algieba/w09d5.mp3",
+    "duration": 503.21,
+    "chapters": [
+     {
+      "title": "A deploy in the middle of a run",
+      "t": 0.0
+     },
+     {
+      "title": "Temporal in two parts",
+      "t": 58.37
+     },
+     {
+      "title": "The workflow decides",
+      "t": 115.42
+     },
+     {
+      "title": "Replay, and how to break it",
+      "t": 159.83
+     },
+     {
+      "title": "One retry layer",
+      "t": 230.64
+     },
+     {
+      "title": "A yes as an Update",
+      "t": 314.77
+     },
+     {
+      "title": "Kill the worker",
+      "t": 384.36
+     },
+     {
+      "title": "What to take away",
+      "t": 449.2
+     }
+    ]
+   }
+  }
+ }
+}
