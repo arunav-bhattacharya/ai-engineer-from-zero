@@ -1,0 +1,73 @@
+{
+ "slug": "w02d2-temp0",
+ "title": "Temperature 0 is not a promise",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "You set temperature to zero. You send the same prompt to the same model, twice.",
+    "Do you get the same answer both times? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "promise",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Perhaps you think: yes. Temperature zero always takes the top token, so the model acts like a pure function.",
+    "In twenty twenty-five, the Thinking Machines team ran one prompt one thousand times, at temperature zero, on a large open Qwen model.",
+    "They got eighty different completions.",
+    "All of them matched for the first one hundred two tokens. At token one hundred three, they split.",
+    "Nine hundred ninety-two runs said Queens, New York. Eight runs said New York City."
+   ]
+  },
+  {
+   "id": "batch",
+   "beat": "SHOW",
+   "lines": [
+    "Batching is the main cause. A hosted server groups your request with the requests of other people.",
+    "And the batch size changes the order of tiny math steps. Computers round numbers at every step, so a different order can change the last digit.",
+    "So the scores shift very slightly, from run to run.",
+    "When two tokens are nearly tied, a tiny shift picks the other one. And the rest of the text follows that pick."
+   ]
+  },
+  {
+   "id": "die",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Remember the loaded die. At temperature zero, the model does not roll. It always takes the biggest face.",
+    "Now two faces are almost the same size. And the painter of the faces works a little differently with each batch. A hair more paint here, a hair less there.",
+    "So the biggest face can change from run to run.",
+    "Map it. The painter is the math on the server. The hair of paint is one rounded digit. The two nearly equal faces are the near tie."
+   ]
+  },
+  {
+   "id": "fix",
+   "beat": "SHOW",
+   "lines": [
+    "Can you remove the wobble? The team wrote special batch-invariant code, and all one thousand runs matched.",
+    "But that code ran about one point six times slower. And you do not control the code of a hosted server."
+   ]
+  },
+  {
+   "id": "local",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "On your laptop, Ollama usually runs your request alone. So temperature zero often does repeat there.",
+    "A fixed seed, the start number for the random rolls, also helps sampling repeat on one machine.",
+    "Treat both as best effort. If you need the same answer twice, store it the first time, and reuse it.",
+    "And in tests, check the meaning, or check the JSON against a schema. Do not compare exact strings."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, the same prompt twice at temperature zero: the same answer? Often, but not always.",
+    "Temperature zero means steadier, not identical. A near tie and a tiny wobble can flip one token, and the rest follows.",
+    "Store what must repeat, and test the meaning."
+   ]
+  }
+ ]
+}

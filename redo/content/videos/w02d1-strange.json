@@ -1,0 +1,80 @@
+{
+ "slug": "w02d1-strange",
+ "title": "Why tokens explain strange answers",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A customer asks your PayRiver bot a simple question. How many times does the letter e appear in idempotency?",
+    "The bot writes a confident number. Sometimes it is right, and sometimes it is wrong.",
+    "A model that writes whole paragraphs about late fees misses a question for a child. Why?"
+   ]
+  },
+  {
+   "id": "pieces",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with the box of bricks. The model sees pieces, never single letters.",
+    "You see eleven letters. The model sees three pieces.",
+    "The letters that it needs sit inside the pieces, out of sight. One line of Python counts two, every time. The model can only guess."
+   ]
+  },
+  {
+   "id": "phone",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of how you remember a phone number. You do not keep ten digits. You keep three chunks.",
+    "Now someone asks for the seventh digit. You slow down. You unpack the chunks, and count along.",
+    "Map it. The chunks are tokens. The digit in the middle is the letter inside a token.",
+    "And here the picture breaks. You can unpack your chunks. The model cannot open a token. It only learned what usually goes with it."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT",
+   "lines": [
+    "So which of these tasks go wrong for the same reason? Count the letters in a word. Reverse a string. Spell a word backward. Pause, and make a guess.",
+    "All three. Each one needs single letters, and the model never sees them."
+   ]
+  },
+  {
+   "id": "numbers",
+   "beat": "SHOW",
+   "lines": [
+    "Numbers split unevenly too. In G P T two, one hundred twenty-seven was one token.",
+    "But six hundred seventy-seven became two tokens. A space and a six, then seventy-seven.",
+    "So digit math and checksums, such as the check digit of a card number, belong in code. Never in the model.",
+    "Odd spacing or casing changes the tokens too. A capital letter or a missing space gives a different piece, and that can nudge the answer."
+   ]
+  },
+  {
+   "id": "two",
+   "beat": "NAME",
+   "lines": [
+    "One word has two meanings in your world: tokenization.",
+    "In payments, tokenization swaps a card number for a stand-in value. A secure vault keeps the real number.",
+    "In L L Ms, tokenization just splits text into pieces. The two ideas are unrelated."
+   ]
+  },
+  {
+   "id": "mask",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So an L L M token gives no protection at all. Split into pieces, a card number is still a card number.",
+    "It reaches the provider as it is. Open A I, for example, keeps A P I abuse-monitoring logs for up to thirty days.",
+    "So the card number sits in the logs of someone else. Mask card numbers before any model call."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So why does a model that writes essays miss a question for a child? It sees pieces, not letters.",
+    "Keep exact work in code: letter counts, digits, and checksums.",
+    "And mask card numbers before you send anything. An L L M token protects nothing."
+   ]
+  }
+ ]
+}

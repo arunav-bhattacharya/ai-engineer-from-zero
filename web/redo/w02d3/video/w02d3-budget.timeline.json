@@ -1,0 +1,204 @@
+{
+ "slug": "w02d3-budget",
+ "title": "Planning a context budget by hand",
+ "duration": 222.691,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 17.542,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 10.196,
+     "text": "A support tool asks the local model to summarize a card dispute. Ollama runs with its default window: four thousand ninety-six tokens."
+    },
+    {
+     "start": 11.146,
+     "end": 16.342,
+     "text": "You have twelve case notes. Which notes go in? And who decides?"
+    }
+   ]
+  },
+  {
+   "id": "buffer",
+   "beat": "FAMILIAR",
+   "start": 17.542,
+   "end": 30.763,
+   "lines": [
+    {
+     "start": 18.342,
+     "end": 23.692,
+     "text": "Start with something that you know: a fixed-size buffer. You plan it on purpose."
+    },
+    {
+     "start": 24.642,
+     "end": 29.563,
+     "text": "If you do not trim, the server can trim for you. And it trims blindly."
+    }
+   ]
+  },
+  {
+   "id": "list",
+   "beat": "PAIN",
+   "start": 30.763,
+   "end": 53.634,
+   "lines": [
+    {
+     "start": 31.563,
+     "end": 35.999,
+     "text": "First, list what must go in, and estimate each part in tokens."
+    },
+    {
+     "start": 36.949,
+     "end": 44.147,
+     "text": "A system prompt of six hundred, the question of eighty, twelve case notes of four hundred fifty each, and five hundred for the reply."
+    },
+    {
+     "start": 45.097,
+     "end": 52.434,
+     "text": "That is six thousand five hundred eighty tokens, for a window of four thousand ninety-six. It does not fit."
+    }
+   ]
+  },
+  {
+   "id": "pack",
+   "beat": "ANALOGY + MAP",
+   "start": 53.634,
+   "end": 84.55,
+   "lines": [
+    {
+     "start": 54.434,
+     "end": 60.187,
+     "text": "Remember the suitcase at the gate. This time, you pack it yourself, before the gate agent opens it."
+    },
+    {
+     "start": 61.137,
+     "end": 70.175,
+     "text": "You put in what you must have first. Then the best of the rest. And you leave a little room, because the scale at the gate is not your scale."
+    },
+    {
+     "start": 71.125,
+     "end": 83.35,
+     "text": "Map it. What you must have is the reply, the system prompt and the question. The best of the rest is the best notes. And the scale at the gate is the count of the server."
+    }
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "PREDICT + SHOW",
+   "start": 84.55,
+   "end": 138.058,
+   "lines": [
+    {
+     "start": 85.35,
+     "end": 94.685,
+     "text": "Plan in order. Reserve the reply first. A summary of about three hundred words needs about four hundred tokens, so keep five hundred."
+    },
+    {
+     "start": 95.635,
+     "end": 98.109,
+     "text": "If the model thinks before it answers, keep more."
+    },
+    {
+     "start": 99.259,
+     "end": 110.887,
+     "text": "Then subtract the parts that you always need. Four thousand ninety-six, minus five hundred, minus six hundred, minus eighty. That leaves two thousand nine hundred sixteen tokens for the notes."
+    },
+    {
+     "start": 111.837,
+     "end": 123.389,
+     "text": "Divide by the size of one note: six point five. So six notes fit, on paper. How many do you plan on? Pause, and make a guess."
+    },
+    {
+     "start": 126.589,
+     "end": 136.858,
+     "text": "Five. Your estimate and the count of the server can differ, and the chat format adds a few tokens. Five notes leave a margin of about six hundred seventy."
+    }
+   ]
+  },
+  {
+   "id": "choose",
+   "beat": "NAME",
+   "start": 138.058,
+   "end": 153.062,
+   "lines": [
+    {
+     "start": 138.858,
+     "end": 145.719,
+     "text": "Now choose which five. Score each note by how well it matches the question, and keep the best ones."
+    },
+    {
+     "start": 146.669,
+     "end": 151.862,
+     "text": "Ranking text by meaning is the job of embeddings, the topic of the lesson called Embeddings."
+    }
+   ]
+  },
+  {
+   "id": "check",
+   "beat": "GUARDRAIL",
+   "start": 153.062,
+   "end": 182.079,
+   "lines": [
+    {
+     "start": 153.862,
+     "end": 160.385,
+     "text": "Then check after the call. Your plan sends about two thousand nine hundred thirty input tokens."
+    },
+    {
+     "start": 161.334,
+     "end": 170.715,
+     "text": "Compare that with prompt tokens in the response. About two thousand nine hundred fifty means that it all fit. Much lower means that the server cut text."
+    },
+    {
+     "start": 171.665,
+     "end": 180.879,
+     "text": "And if the summary truly needs all twelve notes, raise the window to sixteen thousand three hundred eighty-four. Or summarize the notes in two rounds."
+    }
+   ]
+  },
+  {
+   "id": "habits",
+   "beat": "GUARDRAIL",
+   "start": 182.079,
+   "end": 207.815,
+   "lines": [
+    {
+     "start": 182.879,
+     "end": 192.799,
+     "text": "Two habits. Summaries lose detail. So never summarize away facts that the user confirmed, such as an amount or a date."
+    },
+    {
+     "start": 193.749,
+     "end": 198.039,
+     "text": "Keep those as fields that your code stores, next to the history."
+    },
+    {
+     "start": 198.989,
+     "end": 206.615,
+     "text": "And log the prompt and reply token counts on every call, the way you log latency. Alert when they get close to the limit."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 207.815,
+   "end": 222.691,
+   "lines": [
+    {
+     "start": 208.615,
+     "end": 215.248,
+     "text": "So who decides which notes go in? You do. Or the server does it for you, blindly."
+    },
+    {
+     "start": 216.198,
+     "end": 221.491,
+     "text": "Reserve the reply, add the essentials, fill with the best text, and always leave a margin."
+    }
+   ]
+  }
+ ]
+}

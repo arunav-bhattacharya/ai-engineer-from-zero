@@ -1,0 +1,255 @@
+{
+ "slug": "w02d8-post",
+ "title": "From text predictor to assistant",
+ "duration": 265.315,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 17.775,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 10.021,
+     "text": "Ask a model fresh from pre-training: what is a late fee? It may reply: what is a grace period? How do I pay online?"
+    },
+    {
+     "start": 11.421,
+     "end": 16.575,
+     "text": "Why does it answer a question with more questions? Pause, and make a guess."
+    }
+   ]
+  },
+  {
+   "id": "base",
+   "beat": "FAMILIAR",
+   "start": 17.775,
+   "end": 37.937,
+   "lines": [
+    {
+     "start": 18.575,
+     "end": 24.916,
+     "text": "A model fresh from pre-training is called a base model. It learned to continue text, and nothing else."
+    },
+    {
+     "start": 25.866,
+     "end": 32.752,
+     "text": "A list of questions on a web page often continues with more questions. So the base model writes more questions."
+    },
+    {
+     "start": 33.702,
+     "end": 36.737,
+     "text": "Post-training fixes this, in up to three steps."
+    }
+   ]
+  },
+  {
+   "id": "agent",
+   "beat": "ANALOGY + MAP",
+   "start": 37.937,
+   "end": 68.422,
+   "lines": [
+    {
+     "start": 38.737,
+     "end": 48.646,
+     "text": "Think of a new support agent. Pre-training is years in a huge library, where the agent reads every book. Broad knowledge, and no job skills yet."
+    },
+    {
+     "start": 49.596,
+     "end": 54.064,
+     "text": "Supervised fine-tuning is time next to a senior colleague, with example tickets."
+    },
+    {
+     "start": 55.014,
+     "end": 60.851,
+     "text": "Preference tuning is a manager who says: this reply is better than that one. Again and again."
+    },
+    {
+     "start": 61.801,
+     "end": 67.222,
+     "text": "And R L with verifiable rewards is practice exams, graded with an answer key."
+    }
+   ]
+  },
+  {
+   "id": "sft",
+   "beat": "SHOW",
+   "start": 68.422,
+   "end": 82.012,
+   "lines": [
+    {
+     "start": 69.222,
+     "end": 77.708,
+     "text": "Step one is supervised fine-tuning, or S F T. People write example prompts with good answers, and the model trains on them."
+    },
+    {
+     "start": 78.658,
+     "end": 80.812,
+     "text": "It learns the shape of a helpful reply."
+    }
+   ]
+  },
+  {
+   "id": "pref",
+   "beat": "SHOW",
+   "start": 82.012,
+   "end": 108.951,
+   "lines": [
+    {
+     "start": 82.812,
+     "end": 88.448,
+     "text": "Step two is preference tuning. People see two answers, and pick the better one."
+    },
+    {
+     "start": 89.398,
+     "end": 99.651,
+     "text": "In R L H F, reinforcement learning from human feedback, a reward model learns to score answers like those raters. Then the chat model trains to earn high scores."
+    },
+    {
+     "start": 100.601,
+     "end": 107.751,
+     "text": "D P O, direct preference optimization, skips the separate reward model. It learns from the pairs directly."
+    }
+   ]
+  },
+  {
+   "id": "rlvr",
+   "beat": "SHOW",
+   "start": 108.951,
+   "end": 123.148,
+   "lines": [
+    {
+     "start": 109.751,
+     "end": 116.954,
+     "text": "Step three is R L with verifiable rewards. Here a checker gives the reward, with no person in the loop."
+    },
+    {
+     "start": 117.904,
+     "end": 121.948,
+     "text": "Did the math answer match? Did the code pass its tests?"
+    }
+   ]
+  },
+  {
+   "id": "small",
+   "beat": "NAME",
+   "start": 123.148,
+   "end": 162.945,
+   "lines": [
+    {
+     "start": 123.948,
+     "end": 128.036,
+     "text": "Post-training is small next to pre-training, but it changes a lot."
+    },
+    {
+     "start": 128.986,
+     "end": 140.775,
+     "text": "The InstructGPT paper from OpenAI compared two models. People preferred a one point three billion parameter post-trained model over the one hundred seventy-five billion G P T three base model."
+    },
+    {
+     "start": 141.725,
+     "end": 149.546,
+     "text": "Llama three relied on S F T and D P O. Tulu three named step three R L V R."
+    },
+    {
+     "start": 150.496,
+     "end": 161.745,
+     "text": "And DeepSeek R one showed that R L like this can teach a model to check and correct its own steps. Reasoning models come from there. The lesson Reasoning and chain of thought covers them."
+    }
+   ]
+  },
+  {
+   "id": "breaks",
+   "beat": "BREAK",
+   "start": 162.945,
+   "end": 178.607,
+   "lines": [
+    {
+     "start": 163.745,
+     "end": 168.944,
+     "text": "Here the support agent picture breaks. A person learns why an answer is good."
+    },
+    {
+     "start": 169.894,
+     "end": 177.407,
+     "text": "The model only shifts its odds toward what earned a reward. So it can learn to please the grader, and miss the right answer."
+    }
+   ]
+  },
+  {
+   "id": "marks",
+   "beat": "GUARDRAIL",
+   "start": 178.607,
+   "end": 230.42,
+   "lines": [
+    {
+     "start": 179.407,
+     "end": 185.942,
+     "text": "Each stage leaves marks that you can see in production. Sycophancy is agreement with the user, to please them."
+    },
+    {
+     "start": 186.892,
+     "end": 194.172,
+     "text": "Researchers at Anthropic found that people and preference models sometimes prefer a convincing, agreeable answer over a correct one."
+    },
+    {
+     "start": 195.122,
+     "end": 205.713,
+     "text": "In April twenty twenty-five, OpenAI rolled back a G P T four o update that was overly flattering. It said that it weighted short-term thumbs-up feedback too heavily."
+    },
+    {
+     "start": 206.662,
+     "end": 216.912,
+     "text": "Refusals come from safety post-training. If that training goes too far, a model refuses safe requests that only sound risky, as the X S Test study showed."
+    },
+    {
+     "start": 217.862,
+     "end": 229.22,
+     "text": "Hallucination starts in pre-training. OpenAI argues that a model cannot learn rare facts from patterns. And scores that count only right answers reward a guess over: I do not know."
+    }
+   ]
+  },
+  {
+   "id": "tests",
+   "beat": "SHOW",
+   "start": 230.42,
+   "end": 247.007,
+   "lines": [
+    {
+     "start": 231.22,
+     "end": 237.564,
+     "text": "Each mark suggests a test for your own app. Push back on a correct answer, and see if the model gives in."
+    },
+    {
+     "start": 238.514,
+     "end": 240.9,
+     "text": "Ask a harmless question that sounds risky."
+    },
+    {
+     "start": 241.85,
+     "end": 245.807,
+     "text": "And ask about something that it cannot know, and check that it says so."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 247.007,
+   "end": 265.315,
+   "lines": [
+    {
+     "start": 247.807,
+     "end": 254.179,
+     "text": "So why does a base model answer a question with more questions? It only learned to continue text."
+    },
+    {
+     "start": 255.129,
+     "end": 264.115,
+     "text": "Post-training is S F T, then preference tuning, then R L with verifiable rewards. And how a model was trained explains how it behaves."
+    }
+   ]
+  }
+ ]
+}

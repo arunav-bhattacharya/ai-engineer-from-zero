@@ -1,0 +1,92 @@
+{
+ "slug": "w02d8-moe",
+ "title": "Total and active parameters",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "One model stores one hundred seventeen billion parameters. Another stores five billion.",
+    "Which one costs more compute for each token? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "plain",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Most chat models are still the transformer that you met in the lesson on attention. Tokens become vectors.",
+    "A stack of blocks mixes them, with attention and feed-forward layers. The last layer scores every possible next token.",
+    "Parameters are the learned numbers inside the model, also called weights."
+   ]
+  },
+  {
+   "id": "pain",
+   "beat": "PAIN",
+   "lines": [
+    "A bigger model can store more. But in a plain model, every token runs through every parameter.",
+    "So each token gets slower and costlier. The wish: store a lot, and run only a little."
+   ]
+  },
+  {
+   "id": "clinic",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a big clinic with many specialists. A front desk sends each patient to a few of them. The rest wait for the next patient.",
+    "Map it. The patients are tokens. The specialists are experts. And the front desk is the router.",
+    "The building must hold every specialist. But one visit only pays for the specialists that you see."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This is the mixture of experts, or M o E. The feed-forward part splits into many smaller blocks, called experts.",
+    "A small router picks a few experts for each token, and the rest sit idle. The next token may use different experts."
+   ]
+  },
+  {
+   "id": "two",
+   "beat": "SHOW",
+   "lines": [
+    "So two numbers matter. Total parameters are everything stored. That number sets how much memory you need.",
+    "Active parameters are what runs for one token. That number sets the speed and the compute cost."
+   ]
+  },
+  {
+   "id": "oss",
+   "beat": "SHRINK + SHOW",
+   "lines": [
+    "Take the open-weight G P T O S S one twenty B from OpenAI. Each token uses four of its one hundred twenty-eight experts.",
+    "It has one hundred seventeen billion total parameters, but only five point one billion active.",
+    "It still needs about eighty gigabytes of memory. Yet each token costs about as much compute as a model with five billion parameters."
+   ]
+  },
+  {
+   "id": "hybrid",
+   "beat": "SHOW",
+   "lines": [
+    "Some newer models also mix attention with cheaper layer types, such as state-space layers.",
+    "Attention looks back at every earlier token. A state-space layer carries a running summary of fixed size instead. So its memory stays flat as the input grows.",
+    "Granite four from I B M uses nine Mamba two layers for each transformer block, to save memory on long inputs.",
+    "The Qwen three point five family of this course uses Gated Delta Networks in three of every four layers. Its larger models also use sparse M o E. The small model that you run is dense."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The clinic picture breaks at one point. A clinic can send idle specialists home. A model keeps every expert in memory, all the time.",
+    "So do not rank models by parameter count. Read the total and the active parameters. For you, they show up as memory, speed and price."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So which model costs more compute for each token? About the same, if the big one is a mixture of experts with five billion active.",
+    "But the big one still needs far more memory. Total parameters set the memory. Active parameters set the speed."
+   ]
+  }
+ ]
+}

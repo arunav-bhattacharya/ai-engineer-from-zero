@@ -1,0 +1,99 @@
+{
+ "slug": "w02d5-cost",
+ "title": "Order, layers, and why long prompts cost more",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your prompt grows from one thousand tokens to two thousand. Twice the tokens.",
+    "Does the attention work double too? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "bag",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "First, a gap in the soft lookup. Attention alone sees a bag of tokens, with no order.",
+    "So card declined payment, and payment declined card, look the same. That is a problem.",
+    "So models add position information to each token. It is a pattern of numbers, mixed into its vector, that marks where the token sits.",
+    "Position is also why a new order for the same prompt can change the answer, even with the same words."
+   ]
+  },
+  {
+   "id": "mask",
+   "beat": "SHOW",
+   "lines": [
+    "Next, a causal mask lets each token see only itself and earlier tokens. While the model writes token fifty, token fifty-one does not exist yet.",
+    "Embedding models often let tokens look both ways. They read a whole text at once, and write nothing."
+   ]
+  },
+  {
+   "id": "stack",
+   "beat": "NAME",
+   "lines": [
+    "One lookup is called a head. Models run many heads side by side. G P T three has ninety-six in each layer.",
+    "A layer is attention, followed by a feed-forward network. That network reworks the vector of each token on its own. Models stack dozens of layers.",
+    "After the last layer, the vector at the final position produces the next-token scores. This whole stack is the Transformer.",
+    "Attention is a big part of it. In G P T three, about fifty-eight billion parameters sit in attention. That is roughly a third of the model."
+   ]
+  },
+  {
+   "id": "square",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now the cost. Every token compares itself with every earlier token.",
+    "A prompt of one thousand tokens needs about five hundred thousand comparisons. Two thousand tokens need about two million.",
+    "So double the prompt, and the comparisons roughly quadruple. They do not double.",
+    "That square growth is a big reason why every model has a context limit."
+   ]
+  },
+  {
+   "id": "party",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a party where every new guest shakes hands with every guest who came earlier.",
+    "Ten guests make forty-five handshakes. Twenty guests make one hundred ninety. Twice the guests, about four times the handshakes.",
+    "Map it. A guest is a token, and a handshake is one comparison. The order of arrival is the causal mask: you greet only the guests who came before you.",
+    "The picture breaks at memory. Guests forget old handshakes. A model keeps something from every earlier token."
+   ]
+  },
+  {
+   "id": "cache",
+   "beat": "SHOW",
+   "lines": [
+    "While it writes, a model keeps the earlier keys and values in a K V cache. So each new token computes only its own.",
+    "The causal mask makes this safe. A new token never changes the keys and values of earlier ones.",
+    "The cache makes each step cheaper. But its memory grows with every token.",
+    "Prompt caching on hosted A P Is builds on the same saved-work idea, for a prompt start that many calls share."
+   ]
+  },
+  {
+   "id": "thin",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Then attention spreads thin. In a long, noisy prompt, a key rule in the middle can get very little weight.",
+    "The common mistake is to assume that the model uses everything inside the prompt. It can act as if it never saw the rule.",
+    "So keep prompts focused. Put critical rules near the start, or right before the question.",
+    "Then remove a rule, and test whether the answer changes."
+   ]
+  },
+  {
+   "id": "weights",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "One warning. Many people read attention weights as what the model focused on.",
+    "But the weights are learned weighted averages, and most heads are hard to interpret. So do not use them to explain why a model gave an answer."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So does a prompt twice as long make twice the attention work? No. It makes about four times the work.",
+    "Every token looks back at every earlier token. That is the power of attention, and the reason why long prompts cost more."
+   ]
+  }
+ ]
+}

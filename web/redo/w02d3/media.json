@@ -4,13 +4,152 @@
  ],
  "videos": [
   {
+   "slug": "w02d3-budget",
+   "title": "Planning a context budget by hand",
+   "after": 4,
+   "duration": 222.691
+  },
+  {
    "slug": "w02d3-overflow",
    "title": "What happens when the window overflows",
    "after": 2,
    "duration": 226.815
+  },
+  {
+   "slug": "w02d3-rot",
+   "title": "Fitting is not the same as using",
+   "after": 3,
+   "duration": 184.986
   }
  ],
  "cues": {
+  "w02d3-budget": [
+   [
+    0.8,
+    10.196,
+    "A support tool asks the local model to summarize a card dispute. Ollama runs with its default window: four thousand ninety-six tokens."
+   ],
+   [
+    11.146,
+    16.342,
+    "You have twelve case notes. Which notes go in? And who decides?"
+   ],
+   [
+    18.342,
+    23.692,
+    "Start with something that you know: a fixed-size buffer. You plan it on purpose."
+   ],
+   [
+    24.642,
+    29.563,
+    "If you do not trim, the server can trim for you. And it trims blindly."
+   ],
+   [
+    31.563,
+    35.999,
+    "First, list what must go in, and estimate each part in tokens."
+   ],
+   [
+    36.949,
+    44.147,
+    "A system prompt of six hundred, the question of eighty, twelve case notes of four hundred fifty each, and five hundred for the reply."
+   ],
+   [
+    45.097,
+    52.434,
+    "That is six thousand five hundred eighty tokens, for a window of four thousand ninety-six. It does not fit."
+   ],
+   [
+    54.434,
+    60.187,
+    "Remember the suitcase at the gate. This time, you pack it yourself, before the gate agent opens it."
+   ],
+   [
+    61.137,
+    70.175,
+    "You put in what you must have first. Then the best of the rest. And you leave a little room, because the scale at the gate is not your scale."
+   ],
+   [
+    71.125,
+    83.35,
+    "Map it. What you must have is the reply, the system prompt and the question. The best of the rest is the best notes. And the scale at the gate is the count of the server."
+   ],
+   [
+    85.35,
+    94.685,
+    "Plan in order. Reserve the reply first. A summary of about three hundred words needs about four hundred tokens, so keep five hundred."
+   ],
+   [
+    95.635,
+    98.109,
+    "If the model thinks before it answers, keep more."
+   ],
+   [
+    99.259,
+    110.887,
+    "Then subtract the parts that you always need. Four thousand ninety-six, minus five hundred, minus six hundred, minus eighty. That leaves two thousand nine hundred sixteen tokens for the notes."
+   ],
+   [
+    111.837,
+    123.389,
+    "Divide by the size of one note: six point five. So six notes fit, on paper. How many do you plan on? Pause, and make a guess."
+   ],
+   [
+    126.589,
+    136.858,
+    "Five. Your estimate and the count of the server can differ, and the chat format adds a few tokens. Five notes leave a margin of about six hundred seventy."
+   ],
+   [
+    138.858,
+    145.719,
+    "Now choose which five. Score each note by how well it matches the question, and keep the best ones."
+   ],
+   [
+    146.669,
+    151.862,
+    "Ranking text by meaning is the job of embeddings, the topic of the lesson called Embeddings."
+   ],
+   [
+    153.862,
+    160.385,
+    "Then check after the call. Your plan sends about two thousand nine hundred thirty input tokens."
+   ],
+   [
+    161.334,
+    170.715,
+    "Compare that with prompt tokens in the response. About two thousand nine hundred fifty means that it all fit. Much lower means that the server cut text."
+   ],
+   [
+    171.665,
+    180.879,
+    "And if the summary truly needs all twelve notes, raise the window to sixteen thousand three hundred eighty-four. Or summarize the notes in two rounds."
+   ],
+   [
+    182.879,
+    192.799,
+    "Two habits. Summaries lose detail. So never summarize away facts that the user confirmed, such as an amount or a date."
+   ],
+   [
+    193.749,
+    198.039,
+    "Keep those as fields that your code stores, next to the history."
+   ],
+   [
+    198.989,
+    206.615,
+    "And log the prompt and reply token counts on every call, the way you log latency. Alert when they get close to the limit."
+   ],
+   [
+    208.615,
+    215.248,
+    "So who decides which notes go in? You do. Or the server does it for you, blindly."
+   ],
+   [
+    216.198,
+    221.491,
+    "Reserve the reply, add the essentials, fill with the best text, and always leave a margin."
+   ]
+  ],
   "w02d3-overflow": [
    [
     0.8,
@@ -192,9 +331,344 @@
     225.615,
     "Next: a bigger window fixes the cut. Does it also fix the answer?"
    ]
+  ],
+  "w02d3-rot": [
+   [
+    0.8,
+    6.186,
+    "Say you raise the window, and all twelve case notes fit. Nothing is cut."
+   ],
+   [
+    7.136,
+    11.064,
+    "Does the answer get better? Pause, and make a guess."
+   ],
+   [
+    13.064,
+    23.66,
+    "Not always. More context can make answers worse. The docs of Anthropic call this context rot: more context is not automatically better."
+   ],
+   [
+    24.61,
+    33.808,
+    "Chroma, a company that makes a vector database, tested eighteen models in twenty twenty-five. Accuracy dropped as the input grew, even on simple tasks."
+   ],
+   [
+    34.758,
+    42.646,
+    "A related but wrong passage is called a distractor. One distractor hurt the answers. Four distractors hurt more."
+   ],
+   [
+    43.596,
+    52.103,
+    "And on a memory test, focused input of about three hundred tokens beat full input of about one hundred thirteen thousand tokens. For every model."
+   ],
+   [
+    54.103,
+    59.718,
+    "Why? Each time the model writes a token, it weighs every token in the window."
+   ],
+   [
+    60.668,
+    64.122,
+    "More look-alike text gives it more chances to lean on the wrong part."
+   ],
+   [
+    66.122,
+    72.416,
+    "Think of a desk. Everything for one task must fit on it, the page that you write on included."
+   ],
+   [
+    73.366,
+    81.623,
+    "A bigger desk lets you spread out more. But a desk full of papers that look relevant, and are not, is worse than a small, clean desk."
+   ],
+   [
+    82.573,
+    91.893,
+    "Map it. The desk is the context window. The papers are the tokens that you send. The papers that only look relevant are the distractors."
+   ],
+   [
+    92.843,
+    101.052,
+    "And the picture breaks at the filing cabinet. A person can walk to one. The model has nothing beyond the desk, unless your code puts it there."
+   ],
+   [
+    103.052,
+    113.25,
+    "Does position matter? An older study from twenty twenty-three, called Lost in the Middle, found that models used facts at the start and the end best."
+   ],
+   [
+    114.2,
+    122.474,
+    "Chroma saw little effect from position in its own tests. The studies disagree on position, so treat long context as unreliable in general."
+   ],
+   [
+    123.424,
+    135.211,
+    "Vendors also report long-context scores for their own models. On one test at one million tokens, those scores ran from about eighty-four percent down to about twenty-seven percent."
+   ],
+   [
+    136.361,
+    141.931,
+    "So a window of one million tokens is no promise of one million tokens of careful reading."
+   ],
+   [
+    143.931,
+    149.233,
+    "Then cost and speed. You pay for the input tokens again on every call."
+   ],
+   [
+    150.183,
+    154.499,
+    "And the first token arrives later, because the model reads everything first."
+   ],
+   [
+    155.449,
+    166.997,
+    "Claude models from four point six on charge nothing extra for long prompts, with one exception. Haiku five point five costs five times as much per token for prompts above one hundred thousand tokens."
+   ],
+   [
+    168.997,
+    177.776,
+    "So everything fits. Does the answer get better? Not by itself. Fitting is not the same as using."
+   ],
+   [
+    178.726,
+    183.786,
+    "Keep the desk small and clean. Send what matters, not everything that fits."
+   ]
   ]
  },
  "sent": {
+  "w02d3-budget": {
+   "algieba": [
+    [
+     0.8,
+     4.035
+    ],
+    [
+     5.535,
+     4.512
+    ],
+    [
+     11.146,
+     1.456
+    ],
+    [
+     13.302,
+     0.979
+    ],
+    [
+     15.381,
+     0.811
+    ],
+    [
+     18.342,
+     3.111
+    ],
+    [
+     22.153,
+     1.389
+    ],
+    [
+     24.642,
+     2.756
+    ],
+    [
+     28.098,
+     1.315
+    ],
+    [
+     31.563,
+     4.286
+    ],
+    [
+     36.949,
+     7.048
+    ],
+    [
+     45.097,
+     5.634
+    ],
+    [
+     51.431,
+     0.853
+    ],
+    [
+     54.434,
+     1.286
+    ],
+    [
+     56.42,
+     3.617
+    ],
+    [
+     61.137,
+     1.73
+    ],
+    [
+     63.767,
+     1.692
+    ],
+    [
+     66.159,
+     3.866
+    ],
+    [
+     71.125,
+     0.664
+    ],
+    [
+     72.688,
+     4.073
+    ],
+    [
+     77.461,
+     2.269
+    ],
+    [
+     80.43,
+     2.77
+    ],
+    [
+     85.35,
+     0.958
+    ],
+    [
+     87.208,
+     1.29
+    ],
+    [
+     89.398,
+     5.137
+    ],
+    [
+     95.635,
+     2.323
+    ],
+    [
+     99.259,
+     2.135
+    ],
+    [
+     102.093,
+     4.702
+    ],
+    [
+     107.495,
+     3.241
+    ],
+    [
+     111.837,
+     3.015
+    ],
+    [
+     115.752,
+     2.438
+    ],
+    [
+     118.889,
+     1.235
+    ],
+    [
+     121.224,
+     2.014
+    ],
+    [
+     126.589,
+     0.51
+    ],
+    [
+     127.998,
+     5.165
+    ],
+    [
+     133.863,
+     2.845
+    ],
+    [
+     138.858,
+     1.619
+    ],
+    [
+     141.378,
+     4.191
+    ],
+    [
+     146.669,
+     5.044
+    ],
+    [
+     153.862,
+     1.518
+    ],
+    [
+     156.08,
+     4.154
+    ],
+    [
+     161.334,
+     2.101
+    ],
+    [
+     164.136,
+     3.236
+    ],
+    [
+     168.072,
+     2.493
+    ],
+    [
+     171.665,
+     6.058
+    ],
+    [
+     178.423,
+     2.306
+    ],
+    [
+     182.879,
+     1.006
+    ],
+    [
+     184.785,
+     1.583
+    ],
+    [
+     187.468,
+     5.18
+    ],
+    [
+     193.749,
+     4.141
+    ],
+    [
+     198.989,
+     5.13
+    ],
+    [
+     204.819,
+     1.646
+    ],
+    [
+     208.615,
+     1.802
+    ],
+    [
+     211.518,
+     0.526
+    ],
+    [
+     212.944,
+     2.155
+    ],
+    [
+     216.198,
+     5.143
+    ]
+   ]
+  },
   "w02d3-overflow": {
    "algieba": [
     [
@@ -442,10 +916,200 @@
      1.616
     ]
    ]
+  },
+  "w02d3-rot": {
+   "algieba": [
+    [
+     0.8,
+     3.623
+    ],
+    [
+     5.123,
+     0.913
+    ],
+    [
+     7.136,
+     1.139
+    ],
+    [
+     9.375,
+     1.539
+    ],
+    [
+     13.064,
+     0.815
+    ],
+    [
+     14.778,
+     2.166
+    ],
+    [
+     17.644,
+     5.866
+    ],
+    [
+     24.61,
+     4.883
+    ],
+    [
+     30.193,
+     3.465
+    ],
+    [
+     34.758,
+     3.092
+    ],
+    [
+     38.55,
+     1.65
+    ],
+    [
+     40.9,
+     1.596
+    ],
+    [
+     43.596,
+     6.432
+    ],
+    [
+     50.728,
+     1.225
+    ],
+    [
+     54.103,
+     0.475
+    ],
+    [
+     55.679,
+     3.889
+    ],
+    [
+     60.668,
+     3.304
+    ],
+    [
+     66.122,
+     0.897
+    ],
+    [
+     67.919,
+     4.346
+    ],
+    [
+     73.366,
+     2.192
+    ],
+    [
+     76.458,
+     5.015
+    ],
+    [
+     82.573,
+     0.493
+    ],
+    [
+     83.966,
+     1.678
+    ],
+    [
+     86.344,
+     1.915
+    ],
+    [
+     88.959,
+     2.784
+    ],
+    [
+     92.843,
+     1.981
+    ],
+    [
+     95.524,
+     1.48
+    ],
+    [
+     97.704,
+     3.199
+    ],
+    [
+     103.052,
+     1.284
+    ],
+    [
+     105.436,
+     7.664
+    ],
+    [
+     114.2,
+     3.013
+    ],
+    [
+     117.913,
+     4.412
+    ],
+    [
+     123.424,
+     3.9
+    ],
+    [
+     128.024,
+     7.037
+    ],
+    [
+     136.361,
+     5.42
+    ],
+    [
+     143.931,
+     1.552
+    ],
+    [
+     146.383,
+     2.7
+    ],
+    [
+     150.183,
+     4.166
+    ],
+    [
+     155.449,
+     5.121
+    ],
+    [
+     161.27,
+     5.577
+    ],
+    [
+     168.997,
+     1.597
+    ],
+    [
+     171.494,
+     1.283
+    ],
+    [
+     173.878,
+     0.998
+    ],
+    [
+     175.775,
+     1.851
+    ],
+    [
+     178.726,
+     1.71
+    ],
+    [
+     181.136,
+     2.5
+    ]
+   ]
   }
  },
  "vlen": {
-  "w02d3-overflow": "3:46"
+  "w02d3-budget": "3:42",
+  "w02d3-overflow": "3:46",
+  "w02d3-rot": "3:04"
  },
  "listen": {
   "voices": {

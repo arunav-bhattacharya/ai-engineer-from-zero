@@ -1,0 +1,196 @@
+{
+ "slug": "w02d1-strange",
+ "title": "Why tokens explain strange answers",
+ "duration": 200.377,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 23.718,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 8.343,
+     "text": "A customer asks your PayRiver bot a simple question. How many times does the letter e appear in idempotency?"
+    },
+    {
+     "start": 9.743,
+     "end": 15.347,
+     "text": "The bot writes a confident number. Sometimes it is right, and sometimes it is wrong."
+    },
+    {
+     "start": 16.297,
+     "end": 22.518,
+     "text": "A model that writes whole paragraphs about late fees misses a question for a child. Why?"
+    }
+   ]
+  },
+  {
+   "id": "pieces",
+   "beat": "FAMILIAR",
+   "start": 23.718,
+   "end": 45.371,
+   "lines": [
+    {
+     "start": 24.518,
+     "end": 29.62,
+     "text": "Start with the box of bricks. The model sees pieces, never single letters."
+    },
+    {
+     "start": 30.57,
+     "end": 34.376,
+     "text": "You see eleven letters. The model sees three pieces."
+    },
+    {
+     "start": 35.326,
+     "end": 44.171,
+     "text": "The letters that it needs sit inside the pieces, out of sight. One line of Python counts two, every time. The model can only guess."
+    }
+   ]
+  },
+  {
+   "id": "phone",
+   "beat": "ANALOGY + MAP",
+   "start": 45.371,
+   "end": 79.069,
+   "lines": [
+    {
+     "start": 46.171,
+     "end": 52.493,
+     "text": "Think of how you remember a phone number. You do not keep ten digits. You keep three chunks."
+    },
+    {
+     "start": 53.643,
+     "end": 60.549,
+     "text": "Now someone asks for the seventh digit. You slow down. You unpack the chunks, and count along."
+    },
+    {
+     "start": 61.499,
+     "end": 68.394,
+     "text": "Map it. The chunks are tokens. The digit in the middle is the letter inside a token."
+    },
+    {
+     "start": 69.344,
+     "end": 77.869,
+     "text": "And here the picture breaks. You can unpack your chunks. The model cannot open a token. It only learned what usually goes with it."
+    }
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT",
+   "start": 79.069,
+   "end": 101.051,
+   "lines": [
+    {
+     "start": 79.869,
+     "end": 91.734,
+     "text": "So which of these tasks go wrong for the same reason? Count the letters in a word. Reverse a string. Spell a word backward. Pause, and make a guess."
+    },
+    {
+     "start": 94.934,
+     "end": 99.851,
+     "text": "All three. Each one needs single letters, and the model never sees them."
+    }
+   ]
+  },
+  {
+   "id": "numbers",
+   "beat": "SHOW",
+   "start": 101.051,
+   "end": 133.215,
+   "lines": [
+    {
+     "start": 101.851,
+     "end": 108.148,
+     "text": "Numbers split unevenly too. In G P T two, one hundred twenty-seven was one token."
+    },
+    {
+     "start": 109.298,
+     "end": 115.569,
+     "text": "But six hundred seventy-seven became two tokens. A space and a six, then seventy-seven."
+    },
+    {
+     "start": 116.719,
+     "end": 123.271,
+     "text": "So digit math and checksums, such as the check digit of a card number, belong in code. Never in the model."
+    },
+    {
+     "start": 124.221,
+     "end": 132.015,
+     "text": "Odd spacing or casing changes the tokens too. A capital letter or a missing space gives a different piece, and that can nudge the answer."
+    }
+   ]
+  },
+  {
+   "id": "two",
+   "beat": "NAME",
+   "start": 133.215,
+   "end": 155.086,
+   "lines": [
+    {
+     "start": 134.015,
+     "end": 137.609,
+     "text": "One word has two meanings in your world: tokenization."
+    },
+    {
+     "start": 138.559,
+     "end": 145.985,
+     "text": "In payments, tokenization swaps a card number for a stand-in value. A secure vault keeps the real number."
+    },
+    {
+     "start": 146.935,
+     "end": 153.886,
+     "text": "In L L Ms, tokenization just splits text into pieces. The two ideas are unrelated."
+    }
+   ]
+  },
+  {
+   "id": "mask",
+   "beat": "GUARDRAIL",
+   "start": 155.086,
+   "end": 179.682,
+   "lines": [
+    {
+     "start": 155.886,
+     "end": 163.188,
+     "text": "So an L L M token gives no protection at all. Split into pieces, a card number is still a card number."
+    },
+    {
+     "start": 164.138,
+     "end": 172.001,
+     "text": "It reaches the provider as it is. Open A I, for example, keeps A P I abuse-monitoring logs for up to thirty days."
+    },
+    {
+     "start": 173.151,
+     "end": 178.482,
+     "text": "So the card number sits in the logs of someone else. Mask card numbers before any model call."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 179.682,
+   "end": 200.377,
+   "lines": [
+    {
+     "start": 180.482,
+     "end": 187.876,
+     "text": "So why does a model that writes essays miss a question for a child? It sees pieces, not letters."
+    },
+    {
+     "start": 188.826,
+     "end": 192.91,
+     "text": "Keep exact work in code: letter counts, digits, and checksums."
+    },
+    {
+     "start": 193.86,
+     "end": 199.177,
+     "text": "And mask card numbers before you send anything. An L L M token protects nothing."
+    }
+   ]
+  }
+ ]
+}

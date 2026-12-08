@@ -1,0 +1,105 @@
+{
+ "slug": "w02d8-post",
+ "title": "From text predictor to assistant",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Ask a model fresh from pre-training: what is a late fee? It may reply: what is a grace period? How do I pay online?",
+    "Why does it answer a question with more questions? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "base",
+   "beat": "FAMILIAR",
+   "lines": [
+    "A model fresh from pre-training is called a base model. It learned to continue text, and nothing else.",
+    "A list of questions on a web page often continues with more questions. So the base model writes more questions.",
+    "Post-training fixes this, in up to three steps."
+   ]
+  },
+  {
+   "id": "agent",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a new support agent. Pre-training is years in a huge library, where the agent reads every book. Broad knowledge, and no job skills yet.",
+    "Supervised fine-tuning is time next to a senior colleague, with example tickets.",
+    "Preference tuning is a manager who says: this reply is better than that one. Again and again.",
+    "And R L with verifiable rewards is practice exams, graded with an answer key."
+   ]
+  },
+  {
+   "id": "sft",
+   "beat": "SHOW",
+   "lines": [
+    "Step one is supervised fine-tuning, or S F T. People write example prompts with good answers, and the model trains on them.",
+    "It learns the shape of a helpful reply."
+   ]
+  },
+  {
+   "id": "pref",
+   "beat": "SHOW",
+   "lines": [
+    "Step two is preference tuning. People see two answers, and pick the better one.",
+    "In R L H F, reinforcement learning from human feedback, a reward model learns to score answers like those raters. Then the chat model trains to earn high scores.",
+    "D P O, direct preference optimization, skips the separate reward model. It learns from the pairs directly."
+   ]
+  },
+  {
+   "id": "rlvr",
+   "beat": "SHOW",
+   "lines": [
+    "Step three is R L with verifiable rewards. Here a checker gives the reward, with no person in the loop.",
+    "Did the math answer match? Did the code pass its tests?"
+   ]
+  },
+  {
+   "id": "small",
+   "beat": "NAME",
+   "lines": [
+    "Post-training is small next to pre-training, but it changes a lot.",
+    "The InstructGPT paper from OpenAI compared two models. People preferred a one point three billion parameter post-trained model over the one hundred seventy-five billion G P T three base model.",
+    "Llama three relied on S F T and D P O. Tulu three named step three R L V R.",
+    "And DeepSeek R one showed that R L like this can teach a model to check and correct its own steps. Reasoning models come from there. The lesson Reasoning and chain of thought covers them."
+   ]
+  },
+  {
+   "id": "breaks",
+   "beat": "BREAK",
+   "lines": [
+    "Here the support agent picture breaks. A person learns why an answer is good.",
+    "The model only shifts its odds toward what earned a reward. So it can learn to please the grader, and miss the right answer."
+   ]
+  },
+  {
+   "id": "marks",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Each stage leaves marks that you can see in production. Sycophancy is agreement with the user, to please them.",
+    "Researchers at Anthropic found that people and preference models sometimes prefer a convincing, agreeable answer over a correct one.",
+    "In April twenty twenty-five, OpenAI rolled back a G P T four o update that was overly flattering. It said that it weighted short-term thumbs-up feedback too heavily.",
+    "Refusals come from safety post-training. If that training goes too far, a model refuses safe requests that only sound risky, as the X S Test study showed.",
+    "Hallucination starts in pre-training. OpenAI argues that a model cannot learn rare facts from patterns. And scores that count only right answers reward a guess over: I do not know."
+   ]
+  },
+  {
+   "id": "tests",
+   "beat": "SHOW",
+   "lines": [
+    "Each mark suggests a test for your own app. Push back on a correct answer, and see if the model gives in.",
+    "Ask a harmless question that sounds risky.",
+    "And ask about something that it cannot know, and check that it says so."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So why does a base model answer a question with more questions? It only learned to continue text.",
+    "Post-training is S F T, then preference tuning, then R L with verifiable rewards. And how a model was trained explains how it behaves."
+   ]
+  }
+ ]
+}

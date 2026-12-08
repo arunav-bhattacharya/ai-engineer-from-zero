@@ -1,0 +1,89 @@
+{
+ "slug": "w01d4-wrong",
+ "title": "Where RAG goes wrong, and how to debug it",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A customer asks: I was charged twice. When do I get my money back?",
+    "The bot says: I do not know. Yet the refund doc sits in your vector database.",
+    "Your first reflex is to edit the prompt. You add: be accurate. Nothing changes.",
+    "So where is the fault?"
+   ]
+  },
+  {
+   "id": "ticket",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a restaurant. A dish comes out wrong.",
+    "Before you blame the cook, read the ticket that the cook got.",
+    "If the ticket is wrong, the waiter made the mistake. If the ticket is right, look at the cook.",
+    "Map it. The ticket is the list of chunks in the prompt. The waiter is the search. The cook is the model.",
+    "A perfect cook cannot fix a wrong ticket."
+   ]
+  },
+  {
+   "id": "miss",
+   "beat": "BREAK",
+   "lines": [
+    "Now break it on purpose. Say the refund doc scores third, and top K is two.",
+    "The code drops it. The model reads the late-fee rule and the cutoff rule, and says: I do not know. On a bad day, it guesses.",
+    "Be accurate cannot help, because the answer is absent from the text that the model reads.",
+    "Most bad RAG answers come from bad retrieval."
+   ]
+  },
+  {
+   "id": "five",
+   "beat": "SHOW",
+   "lines": [
+    "Five faults come back again and again.",
+    "One. The search misses the right chunk, so the model guesses.",
+    "Two. A chunk loses its context. The fee is twenty-five dollars. Which fee?",
+    "Three. Exact codes, such as error code E four zero one two, match poorly by meaning.",
+    "Four. The model ignores the chunks, and answers from memory.",
+    "Five. Retrieved text is untrusted input. A document can carry hidden instructions, and the Production lesson shows how."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "A customer asks about error code E four zero one two. A doc for that code exists.",
+    "Does search by meaning find it? Pause, and make a guess.",
+    "Often it misses. A code carries little meaning to compare. Keyword search catches the exact string."
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "NAME + RULE",
+   "lines": [
+    "So debug in this order.",
+    "First, print what was retrieved for the question. Is the right chunk there?",
+    "If it is absent, fix the search or the chunking. If it is there, fix the prompt.",
+    "In kitchen words: read the ticket before you blame the cook."
+   ]
+  },
+  {
+   "id": "fixes",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The fixes are known, and measured.",
+    "Anthropic found that a short line of context on each chunk cut retrieval failures by thirty-five percent.",
+    "Keyword search on top brought the cut to forty-nine percent. A later lesson on hybrid search builds both.",
+    "And keep one rule in the prompt: answer only from the chunks, or say I do not know. Without it, the model answers from memory."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So why did be accurate change nothing? The right page never reached the prompt.",
+    "Most bad RAG answers start in the search.",
+    "In your own RAG code, find the line that builds the prompt, and print the chunks there.",
+    "Next, in Agents in one picture, the model asks your code to do things for it."
+   ]
+  }
+ ]
+}

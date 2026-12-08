@@ -1,0 +1,173 @@
+{
+ "slug": "w02d2-knobs",
+ "title": "Where temperature went in 2026",
+ "duration": 193.637,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 16.856,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 7.066,
+     "text": "Your PayRiver client works well with Ollama. Every request sets temperature to zero point two."
+    },
+    {
+     "start": 8.216,
+     "end": 15.656,
+     "text": "Now you point the same client at the newest hosted model. What happens? Pause, and make a guess."
+    }
+   ]
+  },
+  {
+   "id": "three",
+   "beat": "SHOW",
+   "start": 16.856,
+   "end": 56.252,
+   "lines": [
+    {
+     "start": 17.656,
+     "end": 25.776,
+     "text": "On the newest hosted models, you mostly cannot set temperature at all. The vendors fixed the sampling settings, and gave you a different dial."
+    },
+    {
+     "start": 26.726,
+     "end": 37.508,
+     "text": "As of October twenty twenty-six, current Claude five point five models reject temperature, top p and top k, with a four hundred error. Their replacement is effort."
+    },
+    {
+     "start": 38.458,
+     "end": 48.002,
+     "text": "The G P T six models of Open A I reject temperature and top p, unless reasoning effort is none. And only some models allow none."
+    },
+    {
+     "start": 48.952,
+     "end": 55.052,
+     "text": "The newest Gemini models from Google ignore custom sampling values. They use a thinking level instead."
+    }
+   ]
+  },
+  {
+   "id": "sdk",
+   "beat": "SHOW",
+   "start": 56.252,
+   "end": 84.192,
+   "lines": [
+    {
+     "start": 57.052,
+     "end": 68.718,
+     "text": "The client library goes further. The anthropic Python S D K, version two, has no temperature argument at all. So old code fails before it sends anything."
+    },
+    {
+     "start": 69.668,
+     "end": 73.302,
+     "text": "You set effort instead, with levels from low up to max."
+    },
+    {
+     "start": 74.252,
+     "end": 82.992,
+     "text": "And the migration guide of Anthropic adds a note. Temperature zero never guaranteed identical outputs, on older models either."
+    }
+   ]
+  },
+  {
+   "id": "cursor",
+   "beat": "BREAK",
+   "start": 84.192,
+   "end": 108.633,
+   "lines": [
+    {
+     "start": 84.992,
+     "end": 94.897,
+     "text": "Real code hits this wall. In April twenty twenty-six, the Cursor code editor sent temperature to Claude Opus four point seven, on Amazon Bedrock."
+    },
+    {
+     "start": 95.847,
+     "end": 102.067,
+     "text": "Every request failed, with a four hundred error. The message said that temperature was deprecated for this model."
+    },
+    {
+     "start": 103.017,
+     "end": 107.433,
+     "text": "Cursor fixed it the same day. It removed the parameter from the request."
+    }
+   ]
+  },
+  {
+   "id": "remote",
+   "beat": "ANALOGY + MAP",
+   "start": 108.633,
+   "end": 136.963,
+   "lines": [
+    {
+     "start": 109.433,
+     "end": 114.104,
+     "text": "Think of a universal remote that always sends one extra code: set the volume."
+    },
+    {
+     "start": 115.054,
+     "end": 123.62,
+     "text": "Old televisions accept it. A new television has no volume code, so it rejects the whole command. Nothing changes the channel."
+    },
+    {
+     "start": 124.57,
+     "end": 135.763,
+     "text": "Map it. The remote is your shared client. The extra code is temperature. The new television is the newest hosted model. And the rejected command is the four hundred error."
+    }
+   ]
+  },
+  {
+   "id": "mistake",
+   "beat": "GUARDRAIL",
+   "start": 136.963,
+   "end": 166.617,
+   "lines": [
+    {
+     "start": 137.763,
+     "end": 144.019,
+     "text": "The common mistake is a shared client, or a request object, that always includes temperature, even as a default."
+    },
+    {
+     "start": 144.969,
+     "end": 151.009,
+     "text": "It works on Ollama for months. Then a model upgrade turns every call into a four hundred."
+    },
+    {
+     "start": 152.159,
+     "end": 157.436,
+     "text": "So build the request for each provider. Send sampling dials only to local models."
+    },
+    {
+     "start": 158.386,
+     "end": 165.417,
+     "text": "Steer hosted models with the prompt and the effort setting. A dial in the S D K is no proof that the model accepts it."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 166.617,
+   "end": 193.637,
+   "lines": [
+    {
+     "start": 167.417,
+     "end": 175.431,
+     "text": "So what happens to the old client on the newest model? Every call fails, until you remove temperature from the request."
+    },
+    {
+     "start": 176.381,
+     "end": 185.11,
+     "text": "Think of temperature in two ways. It is the idea that explains why answers vary. And it is a working dial on local and open-weight models."
+    },
+    {
+     "start": 186.06,
+     "end": 192.437,
+     "text": "For reliable output on hosted models, use clear prompts and structured output, and check the result in code."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,247 @@
+{
+ "slug": "w02d4-cosine",
+ "title": "Cosine similarity, worked by hand",
+ "duration": 295.905,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 23.225,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 9.771,
+     "text": "A customer types: card payment failed. Three help snippets wait in your store: payment declined, reset your password, and banana bread."
+    },
+    {
+     "start": 10.721,
+     "end": 22.025,
+     "text": "Arrows that sit close belong together. But how do you put a number on close? Which snippet comes back first, and by how much? Pause, and make a guess."
+    }
+   ]
+  },
+  {
+   "id": "tiny",
+   "beat": "SHRINK",
+   "start": 23.225,
+   "end": 59.362,
+   "lines": [
+    {
+     "start": 24.025,
+     "end": 29.268,
+     "text": "Shrink the problem. Give each text a tiny, made-up embedding of three numbers."
+    },
+    {
+     "start": 30.218,
+     "end": 39.094,
+     "text": "Pretend that the numbers mean payment, login and food. Real dimensions have no labels. The labels only keep the math readable."
+    },
+    {
+     "start": 40.044,
+     "end": 50.99,
+     "text": "The query is zero point nine, zero point one and zero, so mostly payment. Doc A, payment declined, is zero point eight, zero point two and zero."
+    },
+    {
+     "start": 51.94,
+     "end": 58.162,
+     "text": "Doc B, reset your password, leans to login. Doc C, banana bread, leans to food."
+    }
+   ]
+  },
+  {
+   "id": "point",
+   "beat": "ANALOGY + MAP",
+   "start": 59.362,
+   "end": 100.69,
+   "lines": [
+    {
+     "start": 60.162,
+     "end": 67.545,
+     "text": "Think of two people who stand on the same spot and point at a tower. One has a long arm. One has a short arm."
+    },
+    {
+     "start": 68.495,
+     "end": 73.371,
+     "text": "They agree, because they point the same way. The length of an arm changes nothing."
+    },
+    {
+     "start": 74.321,
+     "end": 87.653,
+     "text": "Map it. The spot is zero, where every vector starts. Each arm is a vector. The way that it points is the meaning. And the length of the arm is the length of the vector, which we ignore."
+    },
+    {
+     "start": 88.603,
+     "end": 99.49,
+     "text": "The picture breaks at the number of directions. People point in three directions at most. The local model in this course uses seven hundred sixty-eight. The math stays the same."
+    }
+   ]
+  },
+  {
+   "id": "dot",
+   "beat": "SHOW",
+   "start": 100.69,
+   "end": 117.604,
+   "lines": [
+    {
+     "start": 101.49,
+     "end": 106.945,
+     "text": "First, the dot product. Multiply the matching numbers, and add them up."
+    },
+    {
+     "start": 107.895,
+     "end": 116.404,
+     "text": "Zero point nine times zero point eight, plus zero point one times zero point two, plus zero. That gives zero point seven four."
+    }
+   ]
+  },
+  {
+   "id": "lengths",
+   "beat": "SHOW",
+   "start": 117.604,
+   "end": 141.816,
+   "lines": [
+    {
+     "start": 118.404,
+     "end": 124.824,
+     "text": "Next, the lengths. The length of a vector is the square root of its dot product with itself."
+    },
+    {
+     "start": 125.774,
+     "end": 131.37,
+     "text": "The query comes to zero point nine zero six, and Doc A comes to zero point eight two five."
+    },
+    {
+     "start": 132.52,
+     "end": 140.616,
+     "text": "Then divide zero point seven four by the product of the two lengths. That gives zero point nine nine one: almost exactly the same direction."
+    }
+   ]
+  },
+  {
+   "id": "rank",
+   "beat": "PREDICT + SHOW",
+   "start": 141.816,
+   "end": 175.176,
+   "lines": [
+    {
+     "start": 142.616,
+     "end": 150.098,
+     "text": "Now doc B and doc C. Which one scores near zero? Pause, and make a guess."
+    },
+    {
+     "start": 153.298,
+     "end": 164.198,
+     "text": "Doc C. Banana bread sits almost at a right angle to the query. It scores zero point zero one two. That means unrelated."
+    },
+    {
+     "start": 165.148,
+     "end": 169.796,
+     "text": "Doc B shares only a little of the payment direction, so it scores zero point two one eight."
+    },
+    {
+     "start": 170.946,
+     "end": 173.976,
+     "text": "So the ranking is A, then B, then C."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 175.176,
+   "end": 201.324,
+   "lines": [
+    {
+     "start": 175.976,
+     "end": 184.421,
+     "text": "This score has a name: cosine similarity. It is the dot product of two vectors, divided by the product of their lengths."
+    },
+    {
+     "start": 185.371,
+     "end": 189.857,
+     "text": "One means the same direction. Near zero means unrelated."
+    },
+    {
+     "start": 190.807,
+     "end": 200.124,
+     "text": "Why ignore the length? Meaning lives in the direction of the arrow. Two texts on the same topic must match, even if one arrow comes out longer."
+    }
+   ]
+  },
+  {
+   "id": "normal",
+   "beat": "SHOW",
+   "start": 201.324,
+   "end": 237.497,
+   "lines": [
+    {
+     "start": 202.124,
+     "end": 210.762,
+     "text": "Now a shortcut. Divide each vector by its own length, so its length is exactly one. That step is called normalizing."
+    },
+    {
+     "start": 211.912,
+     "end": 219.424,
+     "text": "Then the lengths drop out. The plain dot product of the two normalized vectors gives the same zero point nine nine one."
+    },
+    {
+     "start": 220.374,
+     "end": 229.066,
+     "text": "Many models already return normalized vectors. So many vector stores use the plain dot product. It is less work per comparison."
+    },
+    {
+     "start": 230.016,
+     "end": 236.297,
+     "text": "One catch. If you shorten vectors yourself to save space, normalize them again before you compare."
+    }
+   ]
+  },
+  {
+   "id": "db",
+   "beat": "GUARDRAIL",
+   "start": 237.497,
+   "end": 280.217,
+   "lines": [
+    {
+     "start": 238.297,
+     "end": 251.375,
+     "text": "Databases can do this math for you. Postgres has the P G vector extension. Oracle A I Database twenty-six A I has a vector distance function, and its default metric is cosine."
+    },
+    {
+     "start": 252.525,
+     "end": 259.784,
+     "text": "But it returns a distance: one minus the similarity. So a smaller number means closer, and you sort the smallest first."
+    },
+    {
+     "start": 260.734,
+     "end": 269.422,
+     "text": "Here, A is zero point zero zero nine, B is zero point seven eight two, and C is zero point nine eight eight."
+    },
+    {
+     "start": 270.372,
+     "end": 279.017,
+     "text": "And one rule. Scores mean something only next to other scores from the same model. So rank first, then test any cut-off."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 280.217,
+   "end": 295.905,
+   "lines": [
+    {
+     "start": 281.017,
+     "end": 288.073,
+     "text": "So which snippet comes back first for card payment failed? Payment declined, with zero point nine nine one."
+    },
+    {
+     "start": 289.023,
+     "end": 294.705,
+     "text": "Cosine is the dot product over the lengths. It measures the angle, not the size."
+    }
+   ]
+  }
+ ]
+}

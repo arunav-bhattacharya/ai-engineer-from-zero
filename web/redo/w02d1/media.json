@@ -8,6 +8,18 @@
    "title": "How a tokenizer learns its pieces",
    "after": 1,
    "duration": 245.783
+  },
+  {
+   "slug": "w02d1-counts",
+   "title": "Token counts, and what they cost",
+   "after": 4,
+   "duration": 329.102
+  },
+  {
+   "slug": "w02d1-strange",
+   "title": "Why tokens explain strange answers",
+   "after": 5,
+   "duration": 200.377
   }
  ],
  "cues": {
@@ -236,6 +248,310 @@
     241.313,
     244.583,
     "Next, we see what those pieces cost, in each language."
+   ]
+  ],
+  "w02d1-counts": [
+   [
+    0.8,
+    7.43,
+    "Your PayRiver bot sends one short reply: your bill is due on Friday. It sends it in English, and in Bengali."
+   ],
+   [
+    8.38,
+    16.939,
+    "Same meaning. Same model. Does each reply cost the same? Pause, and make a guess."
+   ],
+   [
+    18.939,
+    27.92,
+    "Usually not. The English reply splits into a few long pieces. The Bengali reply splits into many short pieces."
+   ],
+   [
+    28.87,
+    39.005,
+    "Why? Tokenizers learn their pieces from text that is mostly English. So English gets long, efficient pieces, and other scripts get short ones."
+   ],
+   [
+    39.955,
+    50.1,
+    "A preprint from twenty twenty-six, not yet peer reviewed, looked at Indian languages. On an older Open A I tokenizer, they averaged eight times the tokens of English."
+   ],
+   [
+    51.25,
+    60.524,
+    "So a reply of one hundred English tokens took about eight hundred. The same study found that newer multilingual tokenizers removed about three quarters of that extra cost."
+   ],
+   [
+    61.674,
+    69.915,
+    "So if you serve users in Hindi or Bengali, measure first. The same reply can cost several times more, and fill the context window much faster."
+   ],
+   [
+    71.915,
+    78.691,
+    "Perhaps you think: fine, a token is a token. Count once, and use that number for every model."
+   ],
+   [
+    79.641,
+    84.807,
+    "Each model family counts differently. And two versions of one family can count differently too."
+   ],
+   [
+    85.757,
+    94.227,
+    "Claude models from Opus four point seven on use a newer tokenizer. Anthropic says that it makes about thirty percent more tokens for the same text."
+   ],
+   [
+    95.177,
+    101.585,
+    "Simon Willison measured one long text at one point four six times the old count. At the same list price."
+   ],
+   [
+    102.535,
+    108.725,
+    "Same price per token, more tokens. So the bill goes up, and nobody changed the price list."
+   ],
+   [
+    110.725,
+    116.815,
+    "Think of a taxi meter. It ticks as the taxi drives, and you pay a fixed price for each tick."
+   ],
+   [
+    117.965,
+    126.258,
+    "Now a new meter ticks more often on the same trip. The price per tick stays the same. The fare goes up."
+   ],
+   [
+    127.208,
+    138.451,
+    "Map it, part by part. The trip is your text. The meter is the tokenizer. A tick is a token. And the price per tick is the price per token."
+   ],
+   [
+    139.401,
+    146.091,
+    "The new meter is the newer tokenizer. More ticks for the same trip means more tokens for the same text."
+   ],
+   [
+    148.091,
+    156.949,
+    "So which count goes into the budget? Open A I gives a rule of thumb for English: about four characters per token, or three quarters of a word."
+   ],
+   [
+    157.899,
+    165.951,
+    "That gives a rough size. For a budget or a limit, count with the model that you ship. Each provider gives you a way."
+   ],
+   [
+    166.901,
+    176.909,
+    "For a local model, Ollama returns token counts in the usage part of every response. For Claude, the free count tokens endpoint counts with the tokenizer of the model that you name."
+   ],
+   [
+    177.859,
+    188.199,
+    "For older Open A I models, the tiktoken package counts offline. G P T six has no public tokenizer yet, so read its counts from usage after each call."
+   ],
+   [
+    189.149,
+    199.475,
+    "The count also includes a few hidden tokens. Chat formats wrap each message in markers for its role. It is like the fixed charge at the start of every taxi fare."
+   ],
+   [
+    200.425,
+    209.204,
+    "And two tools rarely agree on the same text. Two meters, two fares. So compare only numbers that came from the same tool."
+   ],
+   [
+    211.204,
+    217.516,
+    "Almost every limit and every bill in A I engineering counts tokens. Tokens set four things."
+   ],
+   [
+    218.466,
+    227.468,
+    "Price. Providers price input and output tokens separately, per million. Output usually costs about five times as much as input."
+   ],
+   [
+    228.418,
+    232.918,
+    "The context window. It is a token limit on the input plus the output."
+   ],
+   [
+    233.868,
+    240.52,
+    "Max tokens. This setting caps how many tokens the model can write, and that count includes any hidden thinking."
+   ],
+   [
+    241.47,
+    246.621,
+    "And speed. The model writes one token at a time, so more tokens take more time."
+   ],
+   [
+    248.621,
+    258.206,
+    "Now put a price on one request. Take example prices: one dollar per million input tokens, and five dollars per million output tokens."
+   ],
+   [
+    259.156,
+    268.637,
+    "One request sends two thousand input tokens, and gets three hundred output tokens back. Which side costs more? Pause, and make a guess."
+   ],
+   [
+    271.837,
+    282.604,
+    "Close. The input costs zero point two cents. The output costs zero point one five cents. Three hundred tokens cost almost as much as two thousand."
+   ],
+   [
+    283.554,
+    292.696,
+    "Together, that is zero point three five cents per request. At one hundred thousand requests a day, it is three hundred fifty dollars a day."
+   ],
+   [
+    293.646,
+    301.082,
+    "And notice the input side. A long system prompt goes out again on every call, so you pay for it again on every call."
+   ],
+   [
+    303.082,
+    312.585,
+    "So, does the same reply cost the same in every language? No. And not on every model either."
+   ],
+   [
+    313.535,
+    321.037,
+    "Think in tokens, not words. Count with the model that you ship, and compare only counts from the same tool."
+   ],
+   [
+    321.987,
+    327.902,
+    "And keep the taxi meter in mind. Same price per tick, more ticks, a bigger fare."
+   ]
+  ],
+  "w02d1-strange": [
+   [
+    0.8,
+    8.343,
+    "A customer asks your PayRiver bot a simple question. How many times does the letter e appear in idempotency?"
+   ],
+   [
+    9.743,
+    15.347,
+    "The bot writes a confident number. Sometimes it is right, and sometimes it is wrong."
+   ],
+   [
+    16.297,
+    22.518,
+    "A model that writes whole paragraphs about late fees misses a question for a child. Why?"
+   ],
+   [
+    24.518,
+    29.62,
+    "Start with the box of bricks. The model sees pieces, never single letters."
+   ],
+   [
+    30.57,
+    34.376,
+    "You see eleven letters. The model sees three pieces."
+   ],
+   [
+    35.326,
+    44.171,
+    "The letters that it needs sit inside the pieces, out of sight. One line of Python counts two, every time. The model can only guess."
+   ],
+   [
+    46.171,
+    52.493,
+    "Think of how you remember a phone number. You do not keep ten digits. You keep three chunks."
+   ],
+   [
+    53.643,
+    60.549,
+    "Now someone asks for the seventh digit. You slow down. You unpack the chunks, and count along."
+   ],
+   [
+    61.499,
+    68.394,
+    "Map it. The chunks are tokens. The digit in the middle is the letter inside a token."
+   ],
+   [
+    69.344,
+    77.869,
+    "And here the picture breaks. You can unpack your chunks. The model cannot open a token. It only learned what usually goes with it."
+   ],
+   [
+    79.869,
+    91.734,
+    "So which of these tasks go wrong for the same reason? Count the letters in a word. Reverse a string. Spell a word backward. Pause, and make a guess."
+   ],
+   [
+    94.934,
+    99.851,
+    "All three. Each one needs single letters, and the model never sees them."
+   ],
+   [
+    101.851,
+    108.148,
+    "Numbers split unevenly too. In G P T two, one hundred twenty-seven was one token."
+   ],
+   [
+    109.298,
+    115.569,
+    "But six hundred seventy-seven became two tokens. A space and a six, then seventy-seven."
+   ],
+   [
+    116.719,
+    123.271,
+    "So digit math and checksums, such as the check digit of a card number, belong in code. Never in the model."
+   ],
+   [
+    124.221,
+    132.015,
+    "Odd spacing or casing changes the tokens too. A capital letter or a missing space gives a different piece, and that can nudge the answer."
+   ],
+   [
+    134.015,
+    137.609,
+    "One word has two meanings in your world: tokenization."
+   ],
+   [
+    138.559,
+    145.985,
+    "In payments, tokenization swaps a card number for a stand-in value. A secure vault keeps the real number."
+   ],
+   [
+    146.935,
+    153.886,
+    "In L L Ms, tokenization just splits text into pieces. The two ideas are unrelated."
+   ],
+   [
+    155.886,
+    163.188,
+    "So an L L M token gives no protection at all. Split into pieces, a card number is still a card number."
+   ],
+   [
+    164.138,
+    172.001,
+    "It reaches the provider as it is. Open A I, for example, keeps A P I abuse-monitoring logs for up to thirty days."
+   ],
+   [
+    173.151,
+    178.482,
+    "So the card number sits in the logs of someone else. Mask card numbers before any model call."
+   ],
+   [
+    180.482,
+    187.876,
+    "So why does a model that writes essays miss a question for a child? It sees pieces, not letters."
+   ],
+   [
+    188.826,
+    192.91,
+    "Keep exact work in code: letter counts, digits, and checksums."
+   ],
+   [
+    193.86,
+    199.177,
+    "And mask card numbers before you send anything. An L L M token protects nothing."
    ]
   ]
  },
@@ -515,10 +831,592 @@
      3.12
     ]
    ]
+  },
+  "w02d1-counts": {
+   "algieba": [
+    [
+     0.8,
+     3.73
+    ],
+    [
+     5.23,
+     2.05
+    ],
+    [
+     8.38,
+     0.88
+    ],
+    [
+     10.16,
+     0.893
+    ],
+    [
+     11.952,
+     1.997
+    ],
+    [
+     15.049,
+     1.74
+    ],
+    [
+     18.939,
+     0.886
+    ],
+    [
+     20.725,
+     3.059
+    ],
+    [
+     24.485,
+     3.286
+    ],
+    [
+     28.87,
+     0.51
+    ],
+    [
+     30.481,
+     3.487
+    ],
+    [
+     34.868,
+     3.987
+    ],
+    [
+     39.955,
+     4.937
+    ],
+    [
+     45.592,
+     4.359
+    ],
+    [
+     51.25,
+     3.213
+    ],
+    [
+     55.164,
+     5.211
+    ],
+    [
+     61.674,
+     3.358
+    ],
+    [
+     65.732,
+     4.033
+    ],
+    [
+     71.915,
+     3.226
+    ],
+    [
+     75.841,
+     2.7
+    ],
+    [
+     79.641,
+     1.715
+    ],
+    [
+     82.056,
+     2.602
+    ],
+    [
+     85.757,
+     3.693
+    ],
+    [
+     90.15,
+     3.927
+    ],
+    [
+     95.177,
+     4.189
+    ],
+    [
+     100.066,
+     1.369
+    ],
+    [
+     102.535,
+     2.574
+    ],
+    [
+     106.009,
+     2.566
+    ],
+    [
+     110.725,
+     1.137
+    ],
+    [
+     112.562,
+     4.103
+    ],
+    [
+     117.965,
+     3.599
+    ],
+    [
+     122.264,
+     2.112
+    ],
+    [
+     125.076,
+     1.032
+    ],
+    [
+     127.208,
+     1.202
+    ],
+    [
+     129.11,
+     1.226
+    ],
+    [
+     131.036,
+     1.694
+    ],
+    [
+     133.43,
+     1.443
+    ],
+    [
+     135.572,
+     2.728
+    ],
+    [
+     139.401,
+     2.106
+    ],
+    [
+     142.206,
+     3.735
+    ],
+    [
+     148.091,
+     1.919
+    ],
+    [
+     151.11,
+     5.688
+    ],
+    [
+     157.899,
+     1.629
+    ],
+    [
+     160.228,
+     3.326
+    ],
+    [
+     164.254,
+     1.547
+    ],
+    [
+     166.901,
+     4.749
+    ],
+    [
+     172.349,
+     4.41
+    ],
+    [
+     177.859,
+     3.965
+    ],
+    [
+     182.524,
+     5.525
+    ],
+    [
+     189.149,
+     2.61
+    ],
+    [
+     192.459,
+     2.961
+    ],
+    [
+     196.12,
+     3.205
+    ],
+    [
+     200.425,
+     2.714
+    ],
+    [
+     203.839,
+     1.666
+    ],
+    [
+     206.605,
+     2.449
+    ],
+    [
+     211.204,
+     3.976
+    ],
+    [
+     215.879,
+     1.486
+    ],
+    [
+     218.466,
+     0.456
+    ],
+    [
+     219.822,
+     3.685
+    ],
+    [
+     224.207,
+     3.111
+    ],
+    [
+     228.418,
+     1.026
+    ],
+    [
+     230.343,
+     2.425
+    ],
+    [
+     233.868,
+     0.919
+    ],
+    [
+     235.686,
+     4.683
+    ],
+    [
+     241.47,
+     0.853
+    ],
+    [
+     243.222,
+     3.248
+    ],
+    [
+     248.621,
+     1.901
+    ],
+    [
+     251.222,
+     6.834
+    ],
+    [
+     259.156,
+     4.626
+    ],
+    [
+     264.482,
+     1.439
+    ],
+    [
+     267.022,
+     1.466
+    ],
+    [
+     271.837,
+     0.594
+    ],
+    [
+     273.331,
+     1.877
+    ],
+    [
+     275.908,
+     2.38
+    ],
+    [
+     278.988,
+     3.466
+    ],
+    [
+     283.554,
+     3.947
+    ],
+    [
+     288.202,
+     4.344
+    ],
+    [
+     293.646,
+     1.694
+    ],
+    [
+     296.04,
+     4.892
+    ],
+    [
+     303.082,
+     4.233
+    ],
+    [
+     308.415,
+     0.598
+    ],
+    [
+     309.913,
+     2.522
+    ],
+    [
+     313.535,
+     2.144
+    ],
+    [
+     316.379,
+     4.509
+    ],
+    [
+     321.987,
+     1.86
+    ],
+    [
+     324.547,
+     3.204
+    ]
+   ]
+  },
+  "w02d1-strange": {
+   "algieba": [
+    [
+     0.8,
+     3.139
+    ],
+    [
+     4.639,
+     3.554
+    ],
+    [
+     9.743,
+     1.896
+    ],
+    [
+     12.34,
+     2.857
+    ],
+    [
+     16.297,
+     4.969
+    ],
+    [
+     21.965,
+     0.403
+    ],
+    [
+     24.518,
+     1.581
+    ],
+    [
+     26.798,
+     2.671
+    ],
+    [
+     30.57,
+     1.221
+    ],
+    [
+     32.691,
+     1.535
+    ],
+    [
+     35.326,
+     3.065
+    ],
+    [
+     39.09,
+     2.755
+    ],
+    [
+     42.545,
+     1.476
+    ],
+    [
+     46.171,
+     1.669
+    ],
+    [
+     48.54,
+     1.548
+    ],
+    [
+     50.787,
+     1.556
+    ],
+    [
+     53.643,
+     1.863
+    ],
+    [
+     56.207,
+     0.956
+    ],
+    [
+     58.063,
+     2.336
+    ],
+    [
+     61.499,
+     0.554
+    ],
+    [
+     62.953,
+     1.35
+    ],
+    [
+     65.203,
+     3.041
+    ],
+    [
+     69.344,
+     1.341
+    ],
+    [
+     71.384,
+     1.29
+    ],
+    [
+     73.374,
+     1.809
+    ],
+    [
+     75.884,
+     1.835
+    ],
+    [
+     79.869,
+     2.902
+    ],
+    [
+     83.871,
+     1.369
+    ],
+    [
+     85.94,
+     1.021
+    ],
+    [
+     87.86,
+     1.22
+    ],
+    [
+     89.98,
+     1.604
+    ],
+    [
+     94.934,
+     0.767
+    ],
+    [
+     96.601,
+     3.1
+    ],
+    [
+     101.851,
+     2.043
+    ],
+    [
+     104.794,
+     3.204
+    ],
+    [
+     109.298,
+     2.537
+    ],
+    [
+     112.535,
+     2.884
+    ],
+    [
+     116.719,
+     4.77
+    ],
+    [
+     122.189,
+     0.932
+    ],
+    [
+     124.221,
+     2.488
+    ],
+    [
+     127.409,
+     4.455
+    ],
+    [
+     134.015,
+     3.444
+    ],
+    [
+     138.559,
+     4.39
+    ],
+    [
+     143.649,
+     2.186
+    ],
+    [
+     146.935,
+     4.113
+    ],
+    [
+     151.748,
+     1.988
+    ],
+    [
+     155.886,
+     2.984
+    ],
+    [
+     159.57,
+     3.468
+    ],
+    [
+     164.138,
+     1.728
+    ],
+    [
+     166.566,
+     5.285
+    ],
+    [
+     173.151,
+     2.643
+    ],
+    [
+     176.494,
+     1.838
+    ],
+    [
+     180.482,
+     4.072
+    ],
+    [
+     185.654,
+     2.072
+    ],
+    [
+     188.826,
+     3.934
+    ],
+    [
+     193.86,
+     2.504
+    ],
+    [
+     197.064,
+     1.964
+    ]
+   ]
   }
  },
  "vlen": {
-  "w02d1-bpe": "4:05"
+  "w02d1-bpe": "4:05",
+  "w02d1-counts": "5:29",
+  "w02d1-strange": "3:20"
  },
  "listen": {
   "voices": {

@@ -1,0 +1,99 @@
+{
+ "slug": "w02d4-cosine",
+ "title": "Cosine similarity, worked by hand",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A customer types: card payment failed. Three help snippets wait in your store: payment declined, reset your password, and banana bread.",
+    "Arrows that sit close belong together. But how do you put a number on close? Which snippet comes back first, and by how much? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "tiny",
+   "beat": "SHRINK",
+   "lines": [
+    "Shrink the problem. Give each text a tiny, made-up embedding of three numbers.",
+    "Pretend that the numbers mean payment, login and food. Real dimensions have no labels. The labels only keep the math readable.",
+    "The query is zero point nine, zero point one and zero, so mostly payment. Doc A, payment declined, is zero point eight, zero point two and zero.",
+    "Doc B, reset your password, leans to login. Doc C, banana bread, leans to food."
+   ]
+  },
+  {
+   "id": "point",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of two people who stand on the same spot and point at a tower. One has a long arm. One has a short arm.",
+    "They agree, because they point the same way. The length of an arm changes nothing.",
+    "Map it. The spot is zero, where every vector starts. Each arm is a vector. The way that it points is the meaning. And the length of the arm is the length of the vector, which we ignore.",
+    "The picture breaks at the number of directions. People point in three directions at most. The local model in this course uses seven hundred sixty-eight. The math stays the same."
+   ]
+  },
+  {
+   "id": "dot",
+   "beat": "SHOW",
+   "lines": [
+    "First, the dot product. Multiply the matching numbers, and add them up.",
+    "Zero point nine times zero point eight, plus zero point one times zero point two, plus zero. That gives zero point seven four."
+   ]
+  },
+  {
+   "id": "lengths",
+   "beat": "SHOW",
+   "lines": [
+    "Next, the lengths. The length of a vector is the square root of its dot product with itself.",
+    "The query comes to zero point nine zero six, and Doc A comes to zero point eight two five.",
+    "Then divide zero point seven four by the product of the two lengths. That gives zero point nine nine one: almost exactly the same direction."
+   ]
+  },
+  {
+   "id": "rank",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now doc B and doc C. Which one scores near zero? Pause, and make a guess.",
+    "Doc C. Banana bread sits almost at a right angle to the query. It scores zero point zero one two. That means unrelated.",
+    "Doc B shares only a little of the payment direction, so it scores zero point two one eight.",
+    "So the ranking is A, then B, then C."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This score has a name: cosine similarity. It is the dot product of two vectors, divided by the product of their lengths.",
+    "One means the same direction. Near zero means unrelated.",
+    "Why ignore the length? Meaning lives in the direction of the arrow. Two texts on the same topic must match, even if one arrow comes out longer."
+   ]
+  },
+  {
+   "id": "normal",
+   "beat": "SHOW",
+   "lines": [
+    "Now a shortcut. Divide each vector by its own length, so its length is exactly one. That step is called normalizing.",
+    "Then the lengths drop out. The plain dot product of the two normalized vectors gives the same zero point nine nine one.",
+    "Many models already return normalized vectors. So many vector stores use the plain dot product. It is less work per comparison.",
+    "One catch. If you shorten vectors yourself to save space, normalize them again before you compare."
+   ]
+  },
+  {
+   "id": "db",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Databases can do this math for you. Postgres has the P G vector extension. Oracle A I Database twenty-six A I has a vector distance function, and its default metric is cosine.",
+    "But it returns a distance: one minus the similarity. So a smaller number means closer, and you sort the smallest first.",
+    "Here, A is zero point zero zero nine, B is zero point seven eight two, and C is zero point nine eight eight.",
+    "And one rule. Scores mean something only next to other scores from the same model. So rank first, then test any cut-off."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So which snippet comes back first for card payment failed? Payment declined, with zero point nine nine one.",
+    "Cosine is the dot product over the lengths. It measures the angle, not the size."
+   ]
+  }
+ ]
+}

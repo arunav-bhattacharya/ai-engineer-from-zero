@@ -1,0 +1,183 @@
+{
+ "slug": "w02d2-temp0",
+ "title": "Temperature 0 is not a promise",
+ "duration": 179.83,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 12.71,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 5.727,
+     "text": "You set temperature to zero. You send the same prompt to the same model, twice."
+    },
+    {
+     "start": 6.677,
+     "end": 11.51,
+     "text": "Do you get the same answer both times? Pause, and make a guess."
+    }
+   ]
+  },
+  {
+   "id": "promise",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 12.71,
+   "end": 45.379,
+   "lines": [
+    {
+     "start": 13.51,
+     "end": 20.527,
+     "text": "Perhaps you think: yes. Temperature zero always takes the top token, so the model acts like a pure function."
+    },
+    {
+     "start": 21.477,
+     "end": 29.253,
+     "text": "In twenty twenty-five, the Thinking Machines team ran one prompt one thousand times, at temperature zero, on a large open Qwen model."
+    },
+    {
+     "start": 30.203,
+     "end": 32.376,
+     "text": "They got eighty different completions."
+    },
+    {
+     "start": 33.326,
+     "end": 38.54,
+     "text": "All of them matched for the first one hundred two tokens. At token one hundred three, they split."
+    },
+    {
+     "start": 39.49,
+     "end": 44.179,
+     "text": "Nine hundred ninety-two runs said Queens, New York. Eight runs said New York City."
+    }
+   ]
+  },
+  {
+   "id": "batch",
+   "beat": "SHOW",
+   "start": 45.379,
+   "end": 76.282,
+   "lines": [
+    {
+     "start": 46.179,
+     "end": 52.84,
+     "text": "Batching is the main cause. A hosted server groups your request with the requests of other people."
+    },
+    {
+     "start": 53.79,
+     "end": 62.902,
+     "text": "And the batch size changes the order of tiny math steps. Computers round numbers at every step, so a different order can change the last digit."
+    },
+    {
+     "start": 64.052,
+     "end": 67.458,
+     "text": "So the scores shift very slightly, from run to run."
+    },
+    {
+     "start": 68.408,
+     "end": 75.082,
+     "text": "When two tokens are nearly tied, a tiny shift picks the other one. And the rest of the text follows that pick."
+    }
+   ]
+  },
+  {
+   "id": "die",
+   "beat": "ANALOGY + MAP",
+   "start": 76.282,
+   "end": 110.371,
+   "lines": [
+    {
+     "start": 77.082,
+     "end": 84.394,
+     "text": "Remember the loaded die. At temperature zero, the model does not roll. It always takes the biggest face."
+    },
+    {
+     "start": 85.544,
+     "end": 95.076,
+     "text": "Now two faces are almost the same size. And the painter of the faces works a little differently with each batch. A hair more paint here, a hair less there."
+    },
+    {
+     "start": 96.226,
+     "end": 98.924,
+     "text": "So the biggest face can change from run to run."
+    },
+    {
+     "start": 99.874,
+     "end": 109.171,
+     "text": "Map it. The painter is the math on the server. The hair of paint is one rounded digit. The two nearly equal faces are the near tie."
+    }
+   ]
+  },
+  {
+   "id": "fix",
+   "beat": "SHOW",
+   "start": 110.371,
+   "end": 127.168,
+   "lines": [
+    {
+     "start": 111.171,
+     "end": 118.617,
+     "text": "Can you remove the wobble? The team wrote special batch-invariant code, and all one thousand runs matched."
+    },
+    {
+     "start": 119.767,
+     "end": 125.968,
+     "text": "But that code ran about one point six times slower. And you do not control the code of a hosted server."
+    }
+   ]
+  },
+  {
+   "id": "local",
+   "beat": "GUARDRAIL",
+   "start": 127.168,
+   "end": 157.763,
+   "lines": [
+    {
+     "start": 127.968,
+     "end": 134.955,
+     "text": "On your laptop, Ollama usually runs your request alone. So temperature zero often does repeat there."
+    },
+    {
+     "start": 135.905,
+     "end": 141.408,
+     "text": "A fixed seed, the start number for the random rolls, also helps sampling repeat on one machine."
+    },
+    {
+     "start": 142.358,
+     "end": 148.765,
+     "text": "Treat both as best effort. If you need the same answer twice, store it the first time, and reuse it."
+    },
+    {
+     "start": 149.715,
+     "end": 156.563,
+     "text": "And in tests, check the meaning, or check the JSON against a schema. Do not compare exact strings."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 157.763,
+   "end": 179.83,
+   "lines": [
+    {
+     "start": 158.563,
+     "end": 164.991,
+     "text": "So, the same prompt twice at temperature zero: the same answer? Often, but not always."
+    },
+    {
+     "start": 165.941,
+     "end": 174.587,
+     "text": "Temperature zero means steadier, not identical. A near tie and a tiny wobble can flip one token, and the rest follows."
+    },
+    {
+     "start": 175.537,
+     "end": 178.63,
+     "text": "Store what must repeat, and test the meaning."
+    }
+   ]
+  }
+ ]
+}

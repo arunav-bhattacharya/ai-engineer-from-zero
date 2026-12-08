@@ -1,0 +1,254 @@
+{
+ "slug": "w01d4-retrieval",
+ "title": "Inside retrieval: closeness and top-k",
+ "duration": 243.458,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 23.71,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 6.627,
+     "text": "In the open-book exam, a librarian finds the right pages. Now look inside the librarian."
+    },
+    {
+     "start": 7.577,
+     "end": 12.449,
+     "text": "A customer types: I was charged twice. When do I get my money back?"
+    },
+    {
+     "start": 13.849,
+     "end": 19.704,
+     "text": "Your refund doc never says charged twice. It says: a duplicate payment is refunded."
+    },
+    {
+     "start": 20.854,
+     "end": 22.51,
+     "text": "So how does a search find that doc?"
+    }
+   ]
+  },
+  {
+   "id": "words",
+   "beat": "FAMILIAR + PAIN",
+   "start": 23.71,
+   "end": 40.401,
+   "lines": [
+    {
+     "start": 24.51,
+     "end": 26.874,
+     "text": "Start with the search that you know: keywords."
+    },
+    {
+     "start": 27.824,
+     "end": 33.498,
+     "text": "Search the docs for charged twice. The refund doc has none of those words, so it does not match."
+    },
+    {
+     "start": 34.448,
+     "end": 39.201,
+     "text": "Customers rarely use your words. So the wish is a search that matches what the words mean."
+    }
+   ]
+  },
+  {
+   "id": "songs",
+   "beat": "ANALOGY + MAP",
+   "start": 40.401,
+   "end": 73.15,
+   "lines": [
+    {
+     "start": 41.201,
+     "end": 44.432,
+     "text": "Think of a music app, and its list of songs like this one."
+    },
+    {
+     "start": 45.382,
+     "end": 54.615,
+     "text": "The app gives every song a few scores, such as energy, mood and tempo. Two songs with similar scores feel alike, even with different titles."
+    },
+    {
+     "start": 55.565,
+     "end": 64.942,
+     "text": "Map it. Each song is a chunk of your docs. Its scores are its embedding. The list of songs like this one holds the closest chunks."
+    },
+    {
+     "start": 65.892,
+     "end": 71.95,
+     "text": "A real embedding has seven hundred and sixty-eight scores. A model such as nomic embed text makes them."
+    }
+   ]
+  },
+  {
+   "id": "index",
+   "beat": "SHOW",
+   "start": 73.15,
+   "end": 100.306,
+   "lines": [
+    {
+     "start": 73.95,
+     "end": 76.595,
+     "text": "The preparation happens before anyone asks."
+    },
+    {
+     "start": 77.545,
+     "end": 83.254,
+     "text": "Load the docs, and split each doc into chunks of a few hundred tokens, about one idea each."
+    },
+    {
+     "start": 84.204,
+     "end": 92.389,
+     "text": "Turn each chunk into an embedding. Store the chunk and its embedding in a vector database, such as Postgres with p g vector."
+    },
+    {
+     "start": 93.339,
+     "end": 99.106,
+     "text": "Why split? One set of scores for a thirty-page doc blurs all of its topics."
+    }
+   ]
+  },
+  {
+   "id": "arrows",
+   "beat": "SHOW + NAME",
+   "start": 100.306,
+   "end": 131.356,
+   "lines": [
+    {
+     "start": 101.106,
+     "end": 107.433,
+     "text": "Now the question arrives. Embed it with the same model. It becomes one more list of scores."
+    },
+    {
+     "start": 108.383,
+     "end": 115.449,
+     "text": "Picture each list as an arrow. Closeness is usually cosine similarity, which compares the direction of two arrows."
+    },
+    {
+     "start": 116.399,
+     "end": 124.924,
+     "text": "Try it with two numbers per arrow. The question and the refund chunk point almost the same way. They score about zero point nine nine."
+    },
+    {
+     "start": 125.874,
+     "end": 130.156,
+     "text": "A fee chunk points another way. It scores about zero point two two."
+    }
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + SHOW",
+   "start": 131.356,
+   "end": 157.287,
+   "lines": [
+    {
+     "start": 132.156,
+     "end": 134.999,
+     "text": "Score every chunk against the question, and sort."
+    },
+    {
+     "start": 135.949,
+     "end": 144.044,
+     "text": "The refund doc never says charged twice. Does it still win? Pause, and make a guess."
+    },
+    {
+     "start": 147.244,
+     "end": 153.261,
+     "text": "It does. In the worked example, it scores zero point seven one, and comes first."
+    },
+    {
+     "start": 154.211,
+     "end": 156.087,
+     "text": "That is search by meaning."
+    }
+   ]
+  },
+  {
+   "id": "topk",
+   "beat": "NAME + SHOW",
+   "start": 157.287,
+   "end": 177.848,
+   "lines": [
+    {
+     "start": 158.087,
+     "end": 164.105,
+     "text": "Keep the top few. This number is called top K, and three to five is a common start."
+    },
+    {
+     "start": 165.055,
+     "end": 169.785,
+     "text": "Put those chunks and the question into one prompt, below your instructions."
+    },
+    {
+     "start": 170.935,
+     "end": 176.648,
+     "text": "Then tell the model to answer only from the chunks, or to say: I do not know."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 177.848,
+   "end": 221.455,
+   "lines": [
+    {
+     "start": 178.648,
+     "end": 187.052,
+     "text": "Where does the song picture break? Embeddings capture how people use words. That is close to meaning, and still a different thing."
+    },
+    {
+     "start": 188.002,
+     "end": 192.642,
+     "text": "Good and bad appear in similar sentences, so their arrows can sit close together."
+    },
+    {
+     "start": 193.592,
+     "end": 202.927,
+     "text": "Chunk size is a trade-off. A big chunk brings noise, and costs tokens. A small chunk can lose the sentence that explains its rule."
+    },
+    {
+     "start": 203.877,
+     "end": 210.554,
+     "text": "Two small rules save hours. Never mix embedding models, because their vectors do not line up."
+    },
+    {
+     "start": 211.504,
+     "end": 220.255,
+     "text": "And remember the four K default from the lesson Calling a model from code. Five long chunks can overflow it, and Ollama cuts the overflow without a warning."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 221.455,
+   "end": 243.458,
+   "lines": [
+    {
+     "start": 222.255,
+     "end": 226.526,
+     "text": "So how does the search find a refund doc that never says charged twice?"
+    },
+    {
+     "start": 227.926,
+     "end": 233.406,
+     "text": "It compares directions. Embed the question, score every chunk, and keep the top few."
+    },
+    {
+     "start": 234.356,
+     "end": 238.413,
+     "text": "The librarian is a sort by closeness, with a cut after top K."
+    },
+    {
+     "start": 239.363,
+     "end": 242.258,
+     "text": "Next: what happens when the right page never arrives."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "slug": "w02d4-traps",
+ "title": "What embeddings are for, and where they fool you",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Two support notes. One says: payment went through. The other says: payment did not go through.",
+    "Opposite facts. Does an embedding model put them far apart? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "uses",
+   "beat": "FAMILIAR",
+   "lines": [
+    "First, the good news. Embeddings turn fuzzy questions about meaning into plain math, and you can run that math at scale.",
+    "Each use asks one question: which stored vectors are closest to this one?"
+   ]
+  },
+  {
+   "id": "five",
+   "beat": "SHOW",
+   "lines": [
+    "Search by meaning. Embed your docs once, embed each question, and return the closest docs. That search is the heart of R A G, short for retrieval-augmented generation.",
+    "Duplicate tickets. Find support tickets that describe the same problem in different words.",
+    "Topics. Group customer feedback into topics, with no rules that you write by hand.",
+    "Labels. Label new text by its nearest labeled examples. That is a simple kind of classification.",
+    "And the odd one out. A text far from everything else can be a new kind of problem."
+   ]
+  },
+  {
+   "id": "traps",
+   "beat": "BREAK",
+   "lines": [
+    "Now the answer to the guess. No. The two notes can score very close. Negation is the classic trap.",
+    "Embeddings capture topic and tone well. They are weaker at logic and exact details.",
+    "Opposites, such as good and bad, can sit close too, because they appear in similar places.",
+    "Exact values blur. Notes about a fifty dollar refund and a five thousand dollar refund can look almost the same.",
+    "And a long text gets one vector for everything. So one detail inside it carries little weight."
+   ]
+  },
+  {
+   "id": "shelf",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a library that shelves books by topic. A book on how to pass an exam and a book on why people fail exams sit on the same shelf.",
+    "The shelf knows the topic. It does not know the answer inside the book.",
+    "Map it. Each book is a text. The shelf is the neighborhood of its vector. The topic is what the embedding captures. And pass or fail is the logic that it misses.",
+    "The picture breaks at the labels. A librarian wrote the labels on the shelves. Nobody labels the neighborhoods of an embedding model. Close means only used in similar ways."
+   ]
+  },
+  {
+   "id": "hint",
+   "beat": "NAME",
+   "lines": [
+    "So treat a high score as a ranking hint, and not as proof.",
+    "One paper from twenty twenty-four even showed that cosine scores on some learned embeddings can be arbitrary. Its authors caution against cosine as a blind default."
+   ]
+  },
+  {
+   "id": "habits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Three habits keep you safe. First, embed questions and documents the way the model expects.",
+    "Nomic uses a search query prefix and a search document prefix. Voyage keeps a separate input type for each. A short question and a long answer are different kinds of text.",
+    "Second, use one model and version for all your vectors. A change of model means that you embed everything again, like a data migration.",
+    "Third, store the model name next to each vector. Then you always know which space it came from."
+   ]
+  },
+  {
+   "id": "threshold",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The common mistake is a fixed threshold, such as zero point eight, that came from a blog post.",
+    "Each embedding model spreads its scores in its own way. So the same cut-off can match everything with one model, and nothing with another.",
+    "Rank by score. And set any threshold with a test on twenty or thirty labeled pairs of your own."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, payment went through, and payment did not go through. Far apart? No. They can score very close.",
+    "Embeddings rank each text by meaning, and close means used in similar ways. Treat a high score as a hint, and test your own cut-off."
+   ]
+  }
+ ]
+}
