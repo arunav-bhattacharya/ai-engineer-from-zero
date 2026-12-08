@@ -2,8 +2,9 @@
 "next week", "the last lesson") and lesson numbers ("Lesson 7"). The site names other lessons by id (w08d7)
 or by week and day. Counts per lesson and place: page = the published page text; narration, tour and video =
 the spoken scripts in redo/content (changing those needs a new take).
-Videos also may not say a week or day number at all (owner's rule): "video-weekday" counts them in the video
-script (spoken) and in the House 3D and Manim sources (on screen; a fix there needs a new render only).
+Speech and videos may not say a week or day number at all (owner's rules: name the lesson instead):
+"weekday" counts them in the Listen and tour scripts, in the video script (spoken) and in the House 3D and
+Manim sources (on screen; a fix there needs a new render only).
 usage: python3 redo/pipeline/coursetime.py [LID...]      (no LID: every live lesson in web/redo)"""
 import collections, glob, os, re, sys
 
@@ -25,6 +26,9 @@ for L in want:
             out[L][kind + ": " + m.lower()] += 1
 WD = re.compile(r"\b(?:week|day)\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen)\b", re.I)
 for L in want:
+    for f in glob.glob(f"redo/content/{L}.narration.json") + glob.glob(f"redo/content/{L}.tour.json"):
+        for m in WD.findall(open(f).read()):
+            out[L][f"{f.split('.')[-2]}-weekday: {m}"] += 1
     for f in glob.glob(f"redo/content/videos/{L}-*.json") + glob.glob(f"redo/videos/{L}-*.iso.js") + glob.glob(f"redo/videos/{L}-*.manim.py"):
         where = "spoken" if f.endswith(".json") else "on screen"
         for m in WD.findall(open(f).read()):

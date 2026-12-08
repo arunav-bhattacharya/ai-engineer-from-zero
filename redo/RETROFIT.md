@@ -19,11 +19,13 @@ w05d3 (a0b4656 put step 6 back to iso, the same as live), w06d3, w06d4, w06d6 an
 
 ## Course-time words
 
-Live pages and scripts still say "yesterday", "tomorrow", "next week", "the last lesson" or "Lesson 7". A reader who does not go one lesson a day gets lost, so name the other lesson by id (w08d7) on the page and by week and day in speech ("Week eight, Day seven"). `python3 redo/pipeline/coursetime.py` lists them per lesson: 47 of the 66 live lessons, after w08d9 went live.
+Live pages and scripts still say "yesterday", "tomorrow", "next week", "the last lesson" or "Lesson 7". A reader who does not go one lesson a day gets lost. The fix: on the page, the lesson id (w08d7); in anything spoken and in videos, the lesson name ("In Building a test set, ..."), as the owner asked: "If you have to reference a previous lesson just mention the lesson name". `python3 redo/pipeline/coursetime.py` lists them per lesson: 47 of the 66 live lessons, after w08d9 went live.
 
 - Page text: a text change and a rebuild, no new take.
 - narration, tour and video: a new take for each changed line, then the low-heard check and both ASR models.
 - Before a new take, check the new line for "Here is" and "There is" (the Male voice contracts them). Lines already voiced with "here's" stay.
+- Listen and tour lines that say a week or day number ("Week eight, Day eight", "In Week 5"): 34 live lessons (w00, w00s, w01d1, w01d3, w01d5, w01d7, w01d8, w02d4, w02d5, w02d6, w02d8, w02d9, w03d2, w03d4, w04d6, w04d7, w05d4, w05d5, w05d6, w05d7, w05d9, w06d1, w06d2, w06d4, w06d6, w06d7, w06d9, w07d7, w08d4, w08d8, w08d9, w09d1, w09d2, w09d4). The scan reports them as "narration-weekday" and "tour-weekday". w00 and w00s describe the course map, so their week numbers may stay: ask the owner.
+- w09d4 went live with "tomorrow" on the page and in the Listen track, and "the next lesson" in the Listen track.
 - Known from the week sessions: w07d7 says "next week" on the page and twice in the narration; w08d8 says "Lesson seven" in the narration, the tour and 8 page mentions; w08d3 to w08d7 use "Today", "the last lesson" and "earlier this week".
 
 ### Week and day numbers in videos
