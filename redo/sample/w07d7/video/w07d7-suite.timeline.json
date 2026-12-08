@@ -1,0 +1,236 @@
+{
+ "slug": "w07d7-suite",
+ "title": "The suite: adapter, trials and the gate",
+ "duration": 178.823,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 18.205,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 8.3,
+     "text": "This week you built five pieces: a test set, an adapter, code checks, a judge, and a way to compare runs."
+    },
+    {
+     "start": 9.25,
+     "end": 11.09,
+     "text": "Each one runs from its own script."
+    },
+    {
+     "start": 12.24,
+     "end": 17.005,
+     "text": "So here is the question. How do you know that a change to your bot is safe? ..."
+    }
+   ]
+  },
+  {
+   "id": "pain",
+   "beat": "FAMILIAR + PAIN",
+   "start": 18.205,
+   "end": 37.106,
+   "lines": [
+    {
+     "start": 19.005,
+     "end": 23.59,
+     "text": "Start with what you know. Before a release, you run the tests."
+    },
+    {
+     "start": 24.74,
+     "end": 28.094,
+     "text": "But five scripts by hand are easy to skip, and it is late."
+    },
+    {
+     "start": 29.244,
+     "end": 31.234,
+     "text": "So you run one of them, and you ship."
+    },
+    {
+     "start": 32.184,
+     "end": 35.906,
+     "text": "That is a vibe check again, with more steps."
+    }
+   ]
+  },
+  {
+   "id": "pack",
+   "beat": "ANALOGY",
+   "start": 37.106,
+   "end": 54.54,
+   "lines": [
+    {
+     "start": 37.906,
+     "end": 40.463,
+     "text": "Think of the regression pack of a payment system."
+    },
+    {
+     "start": 41.413,
+     "end": 44.225,
+     "text": "Hundreds of payment tests run before every release."
+    },
+    {
+     "start": 45.175,
+     "end": 50.039,
+     "text": "Nobody reads every log line. People read the summary, and the list of failures."
+    },
+    {
+     "start": 50.989,
+     "end": 53.34,
+     "text": "And when the numbers drop, the release stops."
+    }
+   ]
+  },
+  {
+   "id": "map",
+   "beat": "MAP",
+   "start": 54.54,
+   "end": 82.11,
+   "lines": [
+    {
+     "start": 55.34,
+     "end": 60.206,
+     "text": "Now map it to your bot. Each payment test is one case in the test set."
+    },
+    {
+     "start": 61.156,
+     "end": 65.484,
+     "text": "The runner reads the case, and it calls the bot through one small file: the adapter."
+    },
+    {
+     "start": 66.434,
+     "end": 73.076,
+     "text": "Only the adapter knows how your bot works. So a new bot means a new adapter, and nothing else."
+    },
+    {
+     "start": 74.026,
+     "end": 77.284,
+     "text": "The code checks score each answer, and the scorecard counts them."
+    },
+    {
+     "start": 78.234,
+     "end": 80.91,
+     "text": "And the rule that stops the release is the gate."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "PREDICT + BREAK",
+   "start": 82.11,
+   "end": 112.894,
+   "lines": [
+    {
+     "start": 82.91,
+     "end": 88.285,
+     "text": "But the answers of your bot vary. So the runner asks each question three times."
+    },
+    {
+     "start": 89.235,
+     "end": 91.903,
+     "text": "One case passes two of its three trials."
+    },
+    {
+     "start": 92.853,
+     "end": 96.697,
+     "text": "Pause, and make a guess. Is that a pass? ..."
+    },
+    {
+     "start": 99.897,
+     "end": 103.903,
+     "text": "No. A customer gets one answer, and no vote."
+    },
+    {
+     "start": 105.053,
+     "end": 111.694,
+     "text": "So a case passes only when every trial passes. Two of three is a fail, and it tells you to look."
+    }
+   ]
+  },
+  {
+   "id": "gate",
+   "beat": "NAME",
+   "start": 112.894,
+   "end": 133.081,
+   "lines": [
+    {
+     "start": 113.694,
+     "end": 117.868,
+     "text": "Now the gate has a name in the code: the minimum pass rate, eighty percent."
+    },
+    {
+     "start": 118.818,
+     "end": 120.484,
+     "text": "Below it, the change is blocked."
+    },
+    {
+     "start": 121.434,
+     "end": 126.86,
+     "text": "And one failing case with a must-pass tag, such as personal data, blocks it too, whatever the rate."
+    },
+    {
+     "start": 128.01,
+     "end": 131.881,
+     "text": "Then the runner exits with code one, and C I stops the merge."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 133.081,
+   "end": 159.195,
+   "lines": [
+    {
+     "start": 133.881,
+     "end": 138.865,
+     "text": "Here the picture of the regression pack breaks. A payment test is green or red."
+    },
+    {
+     "start": 139.815,
+     "end": 145.009,
+     "text": "Your suite gives a rate, and a rate on twenty-one cases has a margin of about seventeen points."
+    },
+    {
+     "start": 146.159,
+     "end": 151.279,
+     "text": "So one case up or down can be noise. Read the flip lines, and run again."
+    },
+    {
+     "start": 152.229,
+     "end": 157.995,
+     "text": "And when the build is red, never lower the gate. Fix the bot, or fix a wrong case with proof."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 159.195,
+   "end": 178.823,
+   "lines": [
+    {
+     "start": 159.995,
+     "end": 164.347,
+     "text": "So, back to our question. How do you know that a change is safe?"
+    },
+    {
+     "start": 165.747,
+     "end": 169.844,
+     "text": "One command runs every case through the adapter, three times each."
+    },
+    {
+     "start": 170.794,
+     "end": 173.744,
+     "text": "A case passes only when every trial passes."
+    },
+    {
+     "start": 174.694,
+     "end": 177.623,
+     "text": "And the gate says no for you, on every pull request."
+    }
+   ]
+  }
+ ]
+}

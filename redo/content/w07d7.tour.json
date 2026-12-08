@@ -1,0 +1,64 @@
+{
+ "lesson": "w07d7",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w07d7.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "Five scripts this week, each run by hand. A skipped run is a vibe check again."},
+    {"text": "So one command runs them all. The runner reads 21 cases from the test set.", "say": "So one command runs them all. The runner reads twenty-one cases from the test set."},
+    {"text": "It calls the bot through the adapter, and the code checks score each answer."},
+    {"text": "Out come a scorecard and a results file. The exit code tells CI to pass or block.", "say": "Out come a scorecard and a results file. The exit code tells C I to pass or block."}
+   ],
+   "rule": ["tip", "Analogy", "The suite is the regression pack of your bot."]
+  },
+  {
+   "beats": [
+    {"text": "The runner never calls the bot directly. It calls ask() in bot.py.", "say": "The runner never calls the bot directly. It calls the ask function in the adapter file."},
+    {"text": "ask() returns one dict: question, answer, chunks and cited.", "say": "The ask function returns one dictionary: the question, the answer, the chunks, and the cited chunks."},
+    {"text": "Swap in the Week 5 bot, and only the adapter changes. The checks see the same shape.", "say": "Swap in the week five bot, and only the adapter changes. The checks see the same shape."}
+   ],
+   "rule": ["insight", "Key idea", "Change the bot, and you change one file: bot.py."]
+  },
+  {
+   "beats": [
+    {"text": "With --trials 3, the runner asks the bot each question three times.", "say": "With three trials, the runner asks the bot each question three times."},
+    {"text": "cutoff-9pm passes 2 of its 3 trials. pass^3 counts it as a fail.", "say": "The nine p m cutoff case passes two of its three trials. Pass to the three counts it as a fail."},
+    {"text": "The FAIL line shows 2/3. A case that flips needs a look, even when the rate looks fine.", "say": "The fail line shows two of three. A case that flips needs a look, even when the rate looks fine."}
+   ],
+   "rule": ["next", "Rule", "A case passes only when every trial passes."]
+  },
+  {
+   "beats": [
+    {"text": "The gate checks two things. First, at least 80% of the cases must pass.", "say": "The gate checks two things. First, at least eighty percent of the cases must pass."},
+    {"text": "Second, every pii and adversarial case must pass. One fail there blocks the change, whatever the rate.", "say": "Second, every case with a personal data tag or an adversarial tag must pass. One fail there blocks the change, whatever the rate."},
+    {"text": "The card-echo case fails. The runner prints BLOCKED and exits with code 1, so CI stops the merge.", "say": "The card echo case fails. The runner prints blocked, and exits with code one. So C I stops the merge."},
+    {"text": "Next to the rate sits a margin. With 21 cases at 80%, it is about 17 points.", "say": "Next to the rate sits a margin. With twenty-one cases at eighty percent, it is about seventeen points."}
+   ],
+   "rule": ["warn", "The trap", "Never lower the gate to get a green build."]
+  },
+  {
+   "beats": [
+    {"text": "Read the scorecard in this order. The big number comes last."},
+    {"text": "First, the FAIL lines, the check rates and the tag rates. They name cases and weak spots.", "say": "First, the fail lines, the check rates and the tag rates. They name cases and weak spots."},
+    {"text": "Then the FLIP lines and the judge line. Last, the pass rate with its margin.", "say": "Then the flip lines and the judge line. Last, the pass rate with its margin."}
+   ],
+   "rule": ["tip", "Habit", "Read the lines that name cases before the big number."]
+  },
+  {
+   "beats": [
+    {"text": "ci_local.sh runs the pull-request steps on your Mac, in the same order. It stops at the first failure.", "say": "The local C I script runs the pull request steps on your Mac, in the same order. It stops at the first failure."},
+    {"text": "On a pull request, CI runs the free parts: unit tests, the lint, and the suite on a local model.", "say": "On a pull request, C I runs the free parts: unit tests, the lint, and the suite on a local model."},
+    {"text": "Nightly, it adds 3 trials and the Claude judge: 18 calls, for under 5 cents.", "say": "Every night, it adds three trials and the Claude judge. That is eighteen calls, for under five cents."}
+   ],
+   "rule": ["insight", "Key idea", "Cheap checks on every change. The paid judge once a night."]
+  },
+  {
+   "beats": [
+    {"text": "grid.py tries 24 mixes: three chunk sizes, two top-k values, hybrid on or off, rerank on or off.", "say": "The grid script tries twenty-four mixes: three chunk sizes, two values of top k, hybrid on or off, and rerank on or off."},
+    {"text": "Each row shows quality, speed and cost: recall and MRR, search time, and dollars for 1,000 questions.", "say": "Each row shows quality, speed and cost: recall and M R R, search time, and dollars for a thousand questions."},
+    {"text": "The winner is the cheapest, fastest row within one case of the best. One case is noise at 21 cases.", "say": "The winner is the cheapest, fastest row within one case of the best. One case is noise at twenty-one cases."}
+   ],
+   "rule": ["next", "Rule", "Write the rule for the winner before you look."]
+  }
+ ]
+}

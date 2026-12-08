@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Five scripts, one command",
+   "text": "Picture the night before a release. You changed the prompt of your bot, and five scripts from this week can tell you if the change is safe. One checks the test set. One runs the bot. One scores the answers, one runs the judge, and one compares two runs. It is late, so you run one of them, and you ship. That is a vibe check again, with more steps. So in this lesson, we build one command that runs them all. It reads the twenty-one cases of your test set, calls the bot, scores every answer, prints a scorecard, and saves the results. And when quality drops, it fails the build, so the change cannot merge. Your bot does not change at all. The suite only calls it."
+  },
+  {
+   "title": "One adapter",
+   "text": "First, a question to ask before you write any runner. What happens to the suite when the bot changes? You changed the bot in week six, and next week you build an agent. If every check knows how the bot returns its answer, every check breaks each time. So only one small file knows how your bot works: the adapter. It calls the bot, and it turns the result into one plain dictionary. The dictionary has four keys: the question, the answer, the chunks, and the cited chunks. The checks, the judge and the runner read only that dictionary. Think of a travel plug adapter. Your charger stays the same in every country. Only the small adapter changes to fit the wall. Here, the checks are the charger, and the bot is the wall. So a new bot means a new adapter, and nothing else."
+  },
+  {
+   "title": "Three trials",
+   "text": "Now the runner. You saw in lesson one of this week that the same question can get a different answer on each run. So one run of one case proves little. With three trials, the runner asks the bot each question three times. Here is the hard part. Say a case passes two of its three trials. Is that a pass? A customer gets one answer, and no vote. So the runner uses pass to the three: a case passes only when every trial passes. Two of three is a fail. The fail line shows it as two of three, and that number tells you the case flips. Look at it, even when the total rate looks fine. Today it flips in the suite. Tomorrow, one customer gets the wrong answer."
+  },
+  {
+   "title": "The gate and the margin",
+   "text": "Then the gate. The runner blocks a change in two ways. First, the share of passing cases falls below eighty percent. Second, one case with a must-pass tag fails, whatever the rate. A must-pass case holds personal data, such as a card number, or it tries to trick the bot. Either way, the runner prints blocked, and it exits with code one. C I treats any exit code other than zero as a failed step, so the merge stops. One more number sits next to the rate: a margin of error. With twenty-one cases at eighty percent, the true rate can be about seventeen points away from the rate that you measured. So a move of one or two cases is noise until a rerun confirms it."
+  },
+  {
+   "title": "Read from the top",
+   "text": "When the first full run finishes, forty lines scroll past. Your eye goes straight to the big number at the bottom. That is the habit to break. The big number tells you that something moved. The lines above it tell you what moved, and why. So read from the top. First, the fail lines, with the reason from every check that failed. Then the rate for each check, and the rate for each tag, such as questions that need two chunks. Then the flip lines: the cases that changed since the last run. Then the judge line, which stays advisory until you trust the judge. Last, the pass rate with its margin. And when a case is wrong, fix the case in its own commit, with the docs open. Fix the bot in a separate commit."
+  },
+  {
+   "title": "Your Mac, then C I",
+   "text": "You already run tests in C I for your backend. The suite fits next to them. Unit tests check the checks, with no model. A lint finds broken cases. The suite runs the real bot on a local model, and the must-pass cases guard past bugs. Run all of it on your Mac first, with one script that stops at the first failure, as C I does. Your Mac has a G P U for the local models, and a standard GitHub runner has none. So pull requests run only the free parts. A nightly run adds three trials and the Claude judge. That is eighteen judge calls, usually under five cents. And when the build is red late in the day, never lower the gate to get a green build. Fix the bot, or fix a wrong case with proof from the docs."
+  },
+  {
+   "title": "Let a grid pick",
+   "text": "The suite tells you if one setup is good enough. It does not tell you which settings are best. You know this problem from load tests: you try a few pool sizes, and the numbers pick one. The grid script does the same for four knobs: the chunk size, top k, hybrid search, and the reranker. That makes twenty-four rows. Each row shows quality, speed and cost: recall and M R R, the search time, and dollars for a thousand questions. Write the rule for the winner before you look. The script takes every row within one case of the best, and it picks the cheapest and fastest of those. One case is noise at twenty-one cases, so the simpler setup wins a tie."
+  },
+  {
+   "title": "Your turn",
+   "text": "Now build it. Save the test set, the runner and the scorecard next to your checks and your judge. Run the suite, and read every fail line. For each failure, decide if the bot is wrong or the case is wrong. Make one change to the bot, run three trials, and read the flip lines. Run the steps on your Mac until they pass, then push the workflow. Make one must-pass case fail for a moment, and watch the build turn red. Last, run the grid, and copy the winning settings into your bot. When you finish, one command guards every change, and your settings come from numbers. Next week, the same adapter lets this suite test an agent."
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "slug": "w07d7-suite",
+ "title": "The suite: adapter, trials and the gate",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "This week you built five pieces: a test set, an adapter, code checks, a judge, and a way to compare runs.",
+    "Each one runs from its own script.",
+    "So here is the question. How do you know that a change to your bot is safe? ..."
+   ]
+  },
+  {
+   "id": "pain",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with what you know. Before a release, you run the tests.",
+    "But five scripts by hand are easy to skip, and it is late.",
+    "So you run one of them, and you ship.",
+    "That is a vibe check again, with more steps."
+   ]
+  },
+  {
+   "id": "pack",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think of the regression pack of a payment system.",
+    "Hundreds of payment tests run before every release.",
+    "Nobody reads every log line. People read the summary, and the list of failures.",
+    "And when the numbers drop, the release stops."
+   ]
+  },
+  {
+   "id": "map",
+   "beat": "MAP",
+   "lines": [
+    "Now map it to your bot. Each payment test is one case in the test set.",
+    "The runner reads the case, and it calls the bot through one small file: the adapter.",
+    "Only the adapter knows how your bot works. So a new bot means a new adapter, and nothing else.",
+    "The code checks score each answer, and the scorecard counts them.",
+    "And the rule that stops the release is the gate."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "But the answers of your bot vary. So the runner asks each question three times.",
+    "One case passes two of its three trials.",
+    "Pause, and make a guess. Is that a pass? ...",
+    "No. A customer gets one answer, and no vote.",
+    "So a case passes only when every trial passes. Two of three is a fail, and it tells you to look."
+   ]
+  },
+  {
+   "id": "gate",
+   "beat": "NAME",
+   "lines": [
+    "Now the gate has a name in the code: the minimum pass rate, eighty percent.",
+    "Below it, the change is blocked.",
+    "And one failing case with a must-pass tag, such as personal data, blocks it too, whatever the rate.",
+    "Then the runner exits with code one, and C I stops the merge."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Here the picture of the regression pack breaks. A payment test is green or red.",
+    "Your suite gives a rate, and a rate on twenty-one cases has a margin of about seventeen points.",
+    "So one case up or down can be noise. Read the flip lines, and run again.",
+    "And when the build is red, never lower the gate. Fix the bot, or fix a wrong case with proof."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. How do you know that a change is safe?",
+    "One command runs every case through the adapter, three times each.",
+    "A case passes only when every trial passes.",
+    "And the gate says no for you, on every pull request."
+   ]
+  }
+ ]
+}
