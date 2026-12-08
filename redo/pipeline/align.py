@@ -163,7 +163,7 @@ def align(model, take, wav):
     e = np.sqrt(np.convolve(a ** 2, np.ones(2 * HOP) / (2 * HOP), mode="same"))[::HOP]
     db = 20 * np.log10(e + 1e-9)
     dur = len(a) / SR; cuts = []; moved, unsure = [], []
-    from joincheck import toks, unit, same   # the edge test that joincheck.py runs on the built lesson
+    from joincheck import toks, unit, same, start_ok   # the edge test that joincheck.py runs on the built lesson
 
     def hear(lo, hi):
         """The words in a[lo:hi] heard alone, with 0.5 s of silence around them."""
@@ -177,7 +177,7 @@ def align(model, take, wav):
         """A cut at frame f leaves sentence i ending on its last word and sentence i + 1 starting on its first."""
         c, prev = f * HOP, cuts[-1] if cuts else 0
         return same(unit(toks(segs[i]["text"]), True), hear(max(prev, c - 3 * SR), c), True) and \
-            same(unit(toks(segs[i + 1]["text"]), False), hear(c, c + 3 * SR), False)
+            start_ok(toks(segs[i + 1]["text"]), hear(c, c + 3 * SR))
 
     for i in range(len(segs) - 1):
         # the gap between this sentence's last heard word and the next one's first; guess by word share if unheard
