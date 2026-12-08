@@ -1,0 +1,88 @@
+{
+ "slug": "w00-prod",
+ "title": "Production: five dials",
+ "after": 7,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your demo works, and the team loves it.",
+    "Then the feature goes live, and a hundred thousand calls a day arrive.",
+    "What changes? Pause, and make a guess. ..."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with what you know. You already run services in production, and this part looks most like your current job.",
+    "Think of it as five dials: cost, speed, tracing, guardrails, and security."
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "SHRINK + SHOW",
+   "lines": [
+    "Cost comes from tokens, in and out. Take one busy feature, with example prices.",
+    "A hundred thousand calls a day, each with two thousand tokens in and three hundred out.",
+    "At two dollars per million tokens in and ten dollars out, that comes to seven hundred dollars a day.",
+    "A cheap model at ten cents and fifty cents costs thirty-five dollars. Model routing uses that gap: easy requests go to the cheap model."
+   ]
+  },
+  {
+   "id": "speed",
+   "beat": "SHOW",
+   "lines": [
+    "Speed has two parts: the wait for the first token, then the time to write the rest.",
+    "Streaming makes the wait feel shorter. Shorter output and smaller models are faster."
+   ]
+  },
+  {
+   "id": "trace",
+   "beat": "SHOW",
+   "lines": [
+    "Next, tracing. A trace records each step of one request: the prompt, the chunks that search found, the tool calls, and the reply.",
+    "When a user says the bot was wrong, the trace shows you why. One jason line per step, in a file, is enough to start."
+   ]
+  },
+  {
+   "id": "hire",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Picture our new hire, now with real customers.",
+    "They get a badge that opens only some doors, a budget, and an audit log of every request.",
+    "Map it. The badge is least privilege: each tool gets only the power that it needs. The budget is your cost cap. The audit log is your traces."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Guardrails are checks in your own code, before and after the model.",
+    "Input checks block off-topic or oversized requests before they cost money. Output checks confirm the format.",
+    "And your code masks names and card numbers before any model or log sees them."
+   ]
+  },
+  {
+   "id": "inject",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Now the big new risk: prompt injection. Text that the model reads tries to override your rules.",
+    "Your backend instinct says: parameters fixed SQL injection, so fix this the same way.",
+    "But a model has no such wall. Instructions and data arrive as one stream of tokens.",
+    "And a filter that catches ninety-five percent of attacks is a failing grade in security.",
+    "The reliable fix is in the design. Private data, untrusted content, and a way to send data out: never give one agent all three."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "An airline chatbot once invented a refund rule, and a tribunal made the airline pay. You own what your bot says.",
+    "So, back to our question. Real users bring five dials: cost, speed, tracing, guardrails, and security.",
+    "A demo works in a day. Production is the rest of the work."
+   ]
+  }
+ ]
+}

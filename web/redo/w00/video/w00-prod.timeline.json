@@ -1,0 +1,214 @@
+{
+ "slug": "w00-prod",
+ "title": "Production: five dials",
+ "duration": 194.801,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 14.426,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 3.002,
+     "text": "Your demo works, and the team loves it."
+    },
+    {
+     "start": 4.152,
+     "end": 8.424,
+     "text": "Then the feature goes live, and a hundred thousand calls a day arrive."
+    },
+    {
+     "start": 9.374,
+     "end": 13.226,
+     "text": "What changes? Pause, and make a guess. ..."
+    }
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "start": 14.426,
+   "end": 28.68,
+   "lines": [
+    {
+     "start": 15.226,
+     "end": 22.145,
+     "text": "Start with what you know. You already run services in production, and this part looks most like your current job."
+    },
+    {
+     "start": 23.095,
+     "end": 27.48,
+     "text": "Think of it as five dials: cost, speed, tracing, guardrails, and security."
+    }
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "SHRINK + SHOW",
+   "start": 28.68,
+   "end": 58.541,
+   "lines": [
+    {
+     "start": 29.48,
+     "end": 34.866,
+     "text": "Cost comes from tokens, in and out. Take one busy feature, with example prices."
+    },
+    {
+     "start": 35.816,
+     "end": 40.886,
+     "text": "A hundred thousand calls a day, each with two thousand tokens in and three hundred out."
+    },
+    {
+     "start": 41.836,
+     "end": 47.322,
+     "text": "At two dollars per million tokens in and ten dollars out, that comes to seven hundred dollars a day."
+    },
+    {
+     "start": 48.272,
+     "end": 57.341,
+     "text": "A cheap model at ten cents and fifty cents costs thirty-five dollars. Model routing uses that gap: easy requests go to the cheap model."
+    }
+   ]
+  },
+  {
+   "id": "speed",
+   "beat": "SHOW",
+   "start": 58.541,
+   "end": 72.001,
+   "lines": [
+    {
+     "start": 59.341,
+     "end": 64.469,
+     "text": "Speed has two parts: the wait for the first token, then the time to write the rest."
+    },
+    {
+     "start": 65.419,
+     "end": 70.801,
+     "text": "Streaming makes the wait feel shorter. Shorter output and smaller models are faster."
+    }
+   ]
+  },
+  {
+   "id": "trace",
+   "beat": "SHOW",
+   "start": 72.001,
+   "end": 91.791,
+   "lines": [
+    {
+     "start": 72.801,
+     "end": 82.189,
+     "text": "Next, tracing. A trace records each step of one request: the prompt, the chunks that search found, the tool calls, and the reply."
+    },
+    {
+     "start": 83.139,
+     "end": 90.591,
+     "text": "When a user says the bot was wrong, the trace shows you why. One jason line per step, in a file, is enough to start."
+    }
+   ]
+  },
+  {
+   "id": "hire",
+   "beat": "ANALOGY + MAP",
+   "start": 91.791,
+   "end": 115.177,
+   "lines": [
+    {
+     "start": 92.591,
+     "end": 95.971,
+     "text": "Picture our new hire, now with real customers."
+    },
+    {
+     "start": 96.921,
+     "end": 102.038,
+     "text": "They get a badge that opens only some doors, a budget, and an audit log of every request."
+    },
+    {
+     "start": 102.988,
+     "end": 113.977,
+     "text": "Map it. The badge is least privilege: each tool gets only the power that it needs. The budget is your cost cap. The audit log is your traces."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 115.177,
+   "end": 134.743,
+   "lines": [
+    {
+     "start": 115.977,
+     "end": 119.852,
+     "text": "Guardrails are checks in your own code, before and after the model."
+    },
+    {
+     "start": 120.802,
+     "end": 128.066,
+     "text": "Input checks block off-topic or oversized requests before they cost money. Output checks confirm the format."
+    },
+    {
+     "start": 129.016,
+     "end": 133.543,
+     "text": "And your code masks names and card numbers before any model or log sees them."
+    }
+   ]
+  },
+  {
+   "id": "inject",
+   "beat": "PREDICT + BREAK",
+   "start": 134.743,
+   "end": 171.702,
+   "lines": [
+    {
+     "start": 135.543,
+     "end": 141.837,
+     "text": "Now the big new risk: prompt injection. Text that the model reads tries to override your rules."
+    },
+    {
+     "start": 142.787,
+     "end": 148.485,
+     "text": "Your backend instinct says: parameters fixed SQL injection, so fix this the same way."
+    },
+    {
+     "start": 149.635,
+     "end": 155.868,
+     "text": "But a model has no such wall. Instructions and data arrive as one stream of tokens."
+    },
+    {
+     "start": 156.818,
+     "end": 161.209,
+     "text": "And a filter that catches ninety-five percent of attacks is a failing grade in security."
+    },
+    {
+     "start": 162.159,
+     "end": 170.502,
+     "text": "The reliable fix is in the design. Private data, untrusted content, and a way to send data out: never give one agent all three."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 171.702,
+   "end": 194.801,
+   "lines": [
+    {
+     "start": 172.502,
+     "end": 180.176,
+     "text": "An airline chatbot once invented a refund rule, and a tribunal made the airline pay. You own what your bot says."
+    },
+    {
+     "start": 181.326,
+     "end": 188.628,
+     "text": "So, back to our question. Real users bring five dials: cost, speed, tracing, guardrails, and security."
+    },
+    {
+     "start": 189.578,
+     "end": 193.601,
+     "text": "A demo works in a day. Production is the rest of the work."
+    }
+   ]
+  }
+ ]
+}

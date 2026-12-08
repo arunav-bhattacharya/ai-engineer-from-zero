@@ -1,0 +1,239 @@
+{
+ "slug": "w03d3-wire",
+ "title": "One Claude stream, event by event",
+ "duration": 243.581,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 15.812,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 4.37,
+     "text": "You turn on streaming, and the words appear one by one."
+    },
+    {
+     "start": 5.521,
+     "end": 14.612,
+     "text": "So what actually comes over the wire? One long text, or many small messages? Pause, and make a guess."
+    }
+   ]
+  },
+  {
+   "id": "sse",
+   "beat": "FAMILIAR",
+   "start": 15.812,
+   "end": 41.698,
+   "lines": [
+    {
+     "start": 16.612,
+     "end": 22.864,
+     "text": "Many small messages. Both providers stream with server-sent events, or S S E."
+    },
+    {
+     "start": 23.814,
+     "end": 29.287,
+     "text": "The server keeps one H T T P response open, and sends many small JSON events down it."
+    },
+    {
+     "start": 30.237,
+     "end": 35.571,
+     "text": "On the wire, each event is two short lines of text: the name of the event, and then its data."
+    },
+    {
+     "start": 36.521,
+     "end": 40.498,
+     "text": "If you built an S S E endpoint in Quarkus, this is the same protocol."
+    }
+   ]
+  },
+  {
+   "id": "train",
+   "beat": "ANALOGY + MAP",
+   "start": 41.698,
+   "end": 88.386,
+   "lines": [
+    {
+     "start": 42.498,
+     "end": 45.89,
+     "text": "Think of a freight train that passes your station, car by car."
+    },
+    {
+     "start": 46.84,
+     "end": 62.11,
+     "text": "The engine comes first, with an empty list of cargo. Each group of cars opens with a sign car, carries its cargo in pieces, and closes with a sign car. Near the end, one car carries the totals. Then the last car passes."
+    },
+    {
+     "start": 63.06,
+     "end": 78.673,
+     "text": "Map it. The engine is message start. The sign cars are content block start and stop. The pieces of cargo are the deltas. The totals car is message delta. And the last car is message stop."
+    },
+    {
+     "start": 79.623,
+     "end": 87.186,
+     "text": "The picture breaks at one point. No train sends an empty car only to say that the track is alive. A stream does."
+    }
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "SHOW",
+   "start": 88.386,
+   "end": 128.035,
+   "lines": [
+    {
+     "start": 89.186,
+     "end": 91.906,
+     "text": "Now one short reply, as the real events."
+    },
+    {
+     "start": 92.856,
+     "end": 96.093,
+     "text": "Message start opens a message with empty content."
+    },
+    {
+     "start": 97.043,
+     "end": 104.026,
+     "text": "A thinking block comes first. It sends a start, its deltas and a stop, and it shows no text at all."
+    },
+    {
+     "start": 105.176,
+     "end": 108.338,
+     "text": "Then the text block arrives, in three pieces."
+    },
+    {
+     "start": 109.288,
+     "end": 117.181,
+     "text": "Near the end, message delta carries the stop reason and the token usage. Then message stop closes the stream."
+    },
+    {
+     "start": 118.331,
+     "end": 126.835,
+     "text": "Notice the thinking block. It shows nothing, but it takes time. So the time to the first token includes the thinking."
+    }
+   ]
+  },
+  {
+   "id": "deltas",
+   "beat": "NAME",
+   "start": 128.035,
+   "end": 156.506,
+   "lines": [
+    {
+     "start": 128.835,
+     "end": 133.224,
+     "text": "Each delta carries one small piece of new content, and the delta has a type."
+    },
+    {
+     "start": 134.174,
+     "end": 138.109,
+     "text": "A text delta holds a piece of the visible answer."
+    },
+    {
+     "start": 139.059,
+     "end": 147.456,
+     "text": "An input JSON delta holds a piece of the input of a tool call. Join the pieces, and parse them only at content block stop."
+    },
+    {
+     "start": 148.406,
+     "end": 155.306,
+     "text": "Thinking deltas and signature deltas belong to thinking blocks. With the signature, Claude can check that nobody changed the thinking."
+    }
+   ]
+  },
+  {
+   "id": "extras",
+   "beat": "GUARDRAIL",
+   "start": 156.506,
+   "end": 179.669,
+   "lines": [
+    {
+     "start": 157.306,
+     "end": 164.564,
+     "text": "Two more event types can show up anywhere. A ping keeps the connection alive, and an error reports a failure."
+    },
+    {
+     "start": 165.514,
+     "end": 172.283,
+     "text": "New types can appear over time. So skip the types that you do not know, and never crash on them."
+    },
+    {
+     "start": 173.233,
+     "end": 178.469,
+     "text": "And each message delta carries the total usage so far. So keep the last one."
+    }
+   ]
+  },
+  {
+   "id": "loops",
+   "beat": "SHOW",
+   "start": 179.669,
+   "end": 212.413,
+   "lines": [
+    {
+     "start": 180.469,
+     "end": 183.138,
+     "text": "In Python, you rarely touch the raw events."
+    },
+    {
+     "start": 184.088,
+     "end": 192.304,
+     "text": "On Claude, open the stream in a with block, and loop over the text stream. It yields plain strings, and it skips the pings and the thinking."
+    },
+    {
+     "start": 193.254,
+     "end": 198.797,
+     "text": "After the loop, get final message returns the full message, with the usage and the stop reason."
+    },
+    {
+     "start": 199.747,
+     "end": 211.213,
+     "text": "On Open A I Responses, pass stream equals true, and print the delta of each output text event. On Ollama, a chunk can carry an empty delta, and the counts arrive in a last chunk."
+    }
+   ]
+  },
+  {
+   "id": "flush",
+   "beat": "BREAK",
+   "start": 212.413,
+   "end": 233.445,
+   "lines": [
+    {
+     "start": 213.213,
+     "end": 219.271,
+     "text": "One small detail can undo the whole effect. Print each piece with flush equals true."
+    },
+    {
+     "start": 220.221,
+     "end": 225.086,
+     "text": "Without it, Python holds the text in a buffer, and the user sees a blank screen again."
+    },
+    {
+     "start": 226.036,
+     "end": 232.245,
+     "text": "Every layer between the model and the screen must pass each piece on at once. One forgotten flush is enough."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 233.445,
+   "end": 243.581,
+   "lines": [
+    {
+     "start": 234.245,
+     "end": 236.149,
+     "text": "Events arrive in order."
+    },
+    {
+     "start": 237.099,
+     "end": 242.381,
+     "text": "Print the text as it comes, skip the types that you do not know, and read the usage at the end."
+    }
+   ]
+  }
+ ]
+}

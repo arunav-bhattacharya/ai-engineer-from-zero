@@ -1,0 +1,84 @@
+{
+ "slug": "w00-agents",
+ "title": "Agents: the model asks, your code acts",
+ "after": 6,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A customer asks your bot: did my payment go through?",
+    "The model cannot see your payment system. It only writes text.",
+    "So how does the bot answer? Pause, and make a guess. ..."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with what you know: a function. It has a name, inputs, and a result.",
+    "Tool calling hands the model a list of functions that it can ask for.",
+    "Each tool gets a short description: a name, what it does, and its inputs, as a jason schema."
+   ]
+  },
+  {
+   "id": "steps",
+   "beat": "SHRINK + SHOW",
+   "lines": [
+    "Now follow one question through five steps.",
+    "One. Your app sends the tool descriptions along with the request.",
+    "Two. The model replies with a request: get payment status, for payment P one two three.",
+    "Three. Your code runs the real function. Four. Your code sends the result back.",
+    "Five. The model answers, or asks for another tool."
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "BREAK",
+   "lines": [
+    "Many people picture the model calling your A P I. It never does.",
+    "The model only writes the request. Your code decides whether to run it.",
+    "So your code does the careful work: check permissions, validate inputs, and write logs.",
+    "A few tools that the provider hosts, such as web search, are the exception."
+   ]
+  },
+  {
+   "id": "hire",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to our brilliant new hire. They cannot touch the payment system.",
+    "So they fill in a request form. Your team checks it, runs the job, and hands back the result.",
+    "Map it. The form is the tool call. Your team is your code. The result goes back into the context window."
+   ]
+  },
+  {
+   "id": "loop",
+   "beat": "NAME",
+   "lines": [
+    "Now let the model ask again and again, until the task is done.",
+    "This loop has a name: an agent. A model that runs tools in a loop to reach a goal.",
+    "A workflow is different. Your code sets the steps ahead of time.",
+    "If you know Temporal: a workflow calls activities in an order that you wrote. An agent picks its next activity at runtime."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So does every feature need an agent? No. Workflows are cheaper, faster, and easier to test.",
+    "Agents fit open tasks, where the next step depends on what the model finds. In companies, most agents are really workflows.",
+    "And an agent needs limits. A confused agent can loop and run up a bill, so set a step limit and a cost cap.",
+    "Your code retries tool calls, so a pay bill tool must be idempotent: two runs have the same effect as one. Otherwise, a retry pays twice."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the payment question.",
+    "The model asks for get payment status. Your code checks the user, runs the lookup, and sends the result back. Then the model writes the answer.",
+    "The model asks. Your code acts."
+   ]
+  }
+ ]
+}

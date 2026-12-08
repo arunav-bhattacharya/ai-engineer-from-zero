@@ -1,0 +1,90 @@
+{
+ "slug": "w03d3-fail",
+ "title": "When a stream fails after HTTP 200",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A normal call either succeeds or fails, with an H T T P status. One answer, at one moment.",
+    "Your stream returns H T T P two hundred. Is the reply safe now? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "late",
+   "beat": "BREAK",
+   "lines": [
+    "No. A stream returns two hundred first, and only then starts to send events.",
+    "So a failure can arrive later, as an error event, in the middle of the reply.",
+    "On Claude, the usual one is the overloaded error, the same overload that a normal call reports as a five twenty-nine."
+   ]
+  },
+  {
+   "id": "already",
+   "beat": "PAIN",
+   "lines": [
+    "By then, two things are already true.",
+    "The H T T P layer reported success, so the automatic retries of the S D K never start.",
+    "And your user can already be halfway through an answer."
+   ]
+  },
+  {
+   "id": "except",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Now the code. You write an except branch for the overloaded error. Does it run? Pause, and make a guess.",
+    "It does not. In the Python S D K, the error event comes up as a plain A P I status error.",
+    "Its status code is two hundred, because that was the H T T P status. The real error type sits inside the body.",
+    "So catch the base class, and read the body."
+   ]
+  },
+  {
+   "id": "phone",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think back to the phone call. Halfway through a sentence, the line drops.",
+    "You call back, and you pick up the thread, because both of you remember the call.",
+    "The picture breaks right here. A broken stream has no built-in resume.",
+    "So you restart, or you ask the model to continue from the text that you saved."
+   ]
+  },
+  {
+   "id": "choose",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So what does your code do next? That depends on what the user already saw.",
+    "Nothing shown yet? Retry the whole call. Nobody saw anything.",
+    "Some text shown? Clear it and restart, or keep it on screen, marked as cut off.",
+    "Want to keep it? Ask Claude to continue. Send a new user message that quotes the text so far, and asks it to continue from where it left off."
+   ]
+  },
+  {
+   "id": "example",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Take our broken stream. Thirty-three characters are already on screen.",
+    "A silent retry prints a second, different answer under the first one. Well. Not the fix that we wanted.",
+    "The safe choice: mark the text as cut off, and keep it out of the history. Then restart, or ask Claude to continue from the saved text."
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "A few rules hold for any recovery.",
+    "Do not prefill to continue. Claude four point six and later reject a list that ends with an assistant turn.",
+    "You cannot recover part of a tool use block or a thinking block, so restart those from the beginning.",
+    "And save the reply to the history only after the final event arrives: message stop on Claude, response completed on Open A I."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "For a stream, two hundred is not success.",
+    "Save the reply only after the final event."
+   ]
+  }
+ ]
+}

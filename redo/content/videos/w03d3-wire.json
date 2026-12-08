@@ -1,0 +1,93 @@
+{
+ "slug": "w03d3-wire",
+ "title": "One Claude stream, event by event",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "You turn on streaming, and the words appear one by one.",
+    "So what actually comes over the wire? One long text, or many small messages? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "sse",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Many small messages. Both providers stream with server-sent events, or S S E.",
+    "The server keeps one H T T P response open, and sends many small JSON events down it.",
+    "On the wire, each event is two short lines of text: the name of the event, and then its data.",
+    "If you built an S S E endpoint in Quarkus, this is the same protocol."
+   ]
+  },
+  {
+   "id": "train",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a freight train that passes your station, car by car.",
+    "The engine comes first, with an empty list of cargo. Each group of cars opens with a sign car, carries its cargo in pieces, and closes with a sign car. Near the end, one car carries the totals. Then the last car passes.",
+    "Map it. The engine is message start. The sign cars are content block start and stop. The pieces of cargo are the deltas. The totals car is message delta. And the last car is message stop.",
+    "The picture breaks at one point. No train sends an empty car only to say that the track is alive. A stream does."
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "SHOW",
+   "lines": [
+    "Now one short reply, as the real events.",
+    "Message start opens a message with empty content.",
+    "A thinking block comes first. It sends a start, its deltas and a stop, and it shows no text at all.",
+    "Then the text block arrives, in three pieces.",
+    "Near the end, message delta carries the stop reason and the token usage. Then message stop closes the stream.",
+    "Notice the thinking block. It shows nothing, but it takes time. So the time to the first token includes the thinking."
+   ]
+  },
+  {
+   "id": "deltas",
+   "beat": "NAME",
+   "lines": [
+    "Each delta carries one small piece of new content, and the delta has a type.",
+    "A text delta holds a piece of the visible answer.",
+    "An input JSON delta holds a piece of the input of a tool call. Join the pieces, and parse them only at content block stop.",
+    "Thinking deltas and signature deltas belong to thinking blocks. With the signature, Claude can check that nobody changed the thinking."
+   ]
+  },
+  {
+   "id": "extras",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Two more event types can show up anywhere. A ping keeps the connection alive, and an error reports a failure.",
+    "New types can appear over time. So skip the types that you do not know, and never crash on them.",
+    "And each message delta carries the total usage so far. So keep the last one."
+   ]
+  },
+  {
+   "id": "loops",
+   "beat": "SHOW",
+   "lines": [
+    "In Python, you rarely touch the raw events.",
+    "On Claude, open the stream in a with block, and loop over the text stream. It yields plain strings, and it skips the pings and the thinking.",
+    "After the loop, get final message returns the full message, with the usage and the stop reason.",
+    "On Open A I Responses, pass stream equals true, and print the delta of each output text event. On Ollama, a chunk can carry an empty delta, and the counts arrive in a last chunk."
+   ]
+  },
+  {
+   "id": "flush",
+   "beat": "BREAK",
+   "lines": [
+    "One small detail can undo the whole effect. Print each piece with flush equals true.",
+    "Without it, Python holds the text in a buffer, and the user sees a blank screen again.",
+    "Every layer between the model and the screen must pass each piece on at once. One forgotten flush is enough."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "Events arrive in order.",
+    "Print the text as it comes, skip the types that you do not know, and read the usage at the end."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,224 @@
+{
+ "slug": "w03d3-fail",
+ "title": "When a stream fails after HTTP 200",
+ "duration": 206.291,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 17.502,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 7.448,
+     "text": "A normal call either succeeds or fails, with an H T T P status. One answer, at one moment."
+    },
+    {
+     "start": 8.398,
+     "end": 16.302,
+     "text": "Your stream returns H T T P two hundred. Is the reply safe now? Pause, and make a guess."
+    }
+   ]
+  },
+  {
+   "id": "late",
+   "beat": "BREAK",
+   "start": 17.502,
+   "end": 37.125,
+   "lines": [
+    {
+     "start": 18.302,
+     "end": 23.51,
+     "text": "No. A stream returns two hundred first, and only then starts to send events."
+    },
+    {
+     "start": 24.66,
+     "end": 29.029,
+     "text": "So a failure can arrive later, as an error event, in the middle of the reply."
+    },
+    {
+     "start": 29.979,
+     "end": 35.925,
+     "text": "On Claude, the usual one is the overloaded error, the same overload that a normal call reports as a five twenty-nine."
+    }
+   ]
+  },
+  {
+   "id": "already",
+   "beat": "PAIN",
+   "start": 37.125,
+   "end": 52.28,
+   "lines": [
+    {
+     "start": 37.925,
+     "end": 40.388,
+     "text": "By then, two things are already true."
+    },
+    {
+     "start": 41.338,
+     "end": 47.371,
+     "text": "The H T T P layer reported success, so the automatic retries of the S D K never start."
+    },
+    {
+     "start": 48.321,
+     "end": 51.08,
+     "text": "And your user can already be halfway through an answer."
+    }
+   ]
+  },
+  {
+   "id": "except",
+   "beat": "PREDICT + BREAK",
+   "start": 52.28,
+   "end": 86.382,
+   "lines": [
+    {
+     "start": 53.08,
+     "end": 62.24,
+     "text": "Now the code. You write an except branch for the overloaded error. Does it run? Pause, and make a guess."
+    },
+    {
+     "start": 65.44,
+     "end": 73.072,
+     "text": "It does not. In the Python S D K, the error event comes up as a plain A P I status error."
+    },
+    {
+     "start": 74.022,
+     "end": 81.795,
+     "text": "Its status code is two hundred, because that was the H T T P status. The real error type sits inside the body."
+    },
+    {
+     "start": 82.945,
+     "end": 85.182,
+     "text": "So catch the base class, and read the body."
+    }
+   ]
+  },
+  {
+   "id": "phone",
+   "beat": "ANALOGY + MAP",
+   "start": 86.382,
+   "end": 110.138,
+   "lines": [
+    {
+     "start": 87.182,
+     "end": 91.574,
+     "text": "Think back to the phone call. Halfway through a sentence, the line drops."
+    },
+    {
+     "start": 92.524,
+     "end": 97.175,
+     "text": "You call back, and you pick up the thread, because both of you remember the call."
+    },
+    {
+     "start": 98.125,
+     "end": 103.059,
+     "text": "The picture breaks right here. A broken stream has no built-in resume."
+    },
+    {
+     "start": 104.209,
+     "end": 108.938,
+     "text": "So you restart, or you ask the model to continue from the text that you saved."
+    }
+   ]
+  },
+  {
+   "id": "choose",
+   "beat": "GUARDRAIL",
+   "start": 110.138,
+   "end": 142.7,
+   "lines": [
+    {
+     "start": 110.938,
+     "end": 116.067,
+     "text": "So what does your code do next? That depends on what the user already saw."
+    },
+    {
+     "start": 117.017,
+     "end": 122.96,
+     "text": "Nothing shown yet? Retry the whole call. Nobody saw anything."
+    },
+    {
+     "start": 123.91,
+     "end": 130.505,
+     "text": "Some text shown? Clear it and restart, or keep it on screen, marked as cut off."
+    },
+    {
+     "start": 131.455,
+     "end": 141.5,
+     "text": "Want to keep it? Ask Claude to continue. Send a new user message that quotes the text so far, and asks it to continue from where it left off."
+    }
+   ]
+  },
+  {
+   "id": "example",
+   "beat": "PREDICT + SHOW",
+   "start": 142.7,
+   "end": 168.686,
+   "lines": [
+    {
+     "start": 143.5,
+     "end": 148.428,
+     "text": "Take our broken stream. Thirty-three characters are already on screen."
+    },
+    {
+     "start": 149.378,
+     "end": 157.163,
+     "text": "A silent retry prints a second, different answer under the first one. Well. Not the fix that we wanted."
+    },
+    {
+     "start": 158.113,
+     "end": 167.486,
+     "text": "The safe choice: mark the text as cut off, and keep it out of the history. Then restart, or ask Claude to continue from the saved text."
+    }
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "GUARDRAIL",
+   "start": 168.686,
+   "end": 197.815,
+   "lines": [
+    {
+     "start": 169.486,
+     "end": 171.778,
+     "text": "A few rules hold for any recovery."
+    },
+    {
+     "start": 172.728,
+     "end": 180.217,
+     "text": "Do not prefill to continue. Claude four point six and later reject a list that ends with an assistant turn."
+    },
+    {
+     "start": 181.167,
+     "end": 186.743,
+     "text": "You cannot recover part of a tool use block or a thinking block, so restart those from the beginning."
+    },
+    {
+     "start": 187.693,
+     "end": 196.615,
+     "text": "And save the reply to the history only after the final event arrives: message stop on Claude, response completed on Open A I."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 197.815,
+   "end": 206.291,
+   "lines": [
+    {
+     "start": 198.615,
+     "end": 201.381,
+     "text": "For a stream, two hundred is not success."
+    },
+    {
+     "start": 202.331,
+     "end": 205.091,
+     "text": "Save the reply only after the final event."
+    }
+   ]
+  }
+ ]
+}
