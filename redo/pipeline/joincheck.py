@@ -64,9 +64,10 @@ def same(script, heard, end):
 
 def start_ok(sb, hb):
     """ASR often drops a first "And" or "So" when it hears a segment on its own. A moved "and" still shows
-    at the end of the segment before, so a drop here alone is not a cut."""
+    at the end of the segment before, so a drop here alone is not a cut. "A hundred" is heard as "100": skip the "a"."""
     return same(unit(sb, False), hb, False) or (
-        len(sb) > 1 and sb[0] in ("and", "so", "but", "then") and same(unit(sb[1:], False), hb, False))
+        len(sb) > 1 and (sb[0] in ("and", "so", "but", "then") or sb[0] in ("a", "an") and sb[1] in NUMW)
+        and same(unit(sb[1:], False), hb, False))
 
 
 def main():
