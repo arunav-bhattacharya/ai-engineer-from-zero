@@ -1,0 +1,57 @@
+{
+ "lesson": "w09d1",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d1.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {"text": "In Week 8, your agent got three tools. Now three apps want them: a chat app, an IDE and the agent of a teammate.", "say": "In Week eight, your agent got three tools. Now three apps want them: a chat app, an I D E, and the agent of a teammate."},
+    {"text": "With no standard, each app needs glue code for each tool. Three apps and three tools give nine pieces of glue."},
+    {"text": "MCP replaces the glue. You write one server, and it wraps your bill-pay API.", "say": "M C P replaces the glue. You write one server, and it wraps your bill-pay A P I."},
+    {"text": "Now each app plugs into the same server, in the same way."}
+   ],
+   "rule": ["tip", "Analogy", "MCP is one power strip. Each app plugs in the same way."]
+  },
+  {
+   "beats": [
+    {"text": "A user asks the chat app: what is the late fee if I pay 5 days late?", "say": "A user asks the chat app: what is the late fee if I pay five days late?"},
+    {"text": "The client in the host asks the server for its tool list. The host gives the list to the model."},
+    {"text": "The model asks the host for late_fee, with 5 days. The client sends tools/call, with id 7.", "say": "The model asks the host for the late fee tool, with five days. The client sends a tools call request, with I D seven."},
+    {"text": "The server replies with id 7: the fee is $25. The model answers the user.", "say": "The server replies with I D seven: the fee is twenty-five dollars. The model answers the user."}
+   ],
+   "rule": ["next", "Rule", "The model asks the host. Only the client talks to the server."]
+  },
+  {
+   "beats": [
+    {"text": "The model picks a tool, such as late_fee, when a question needs an action.", "say": "The model picks a tool, such as the late fee tool, when a question needs an action."},
+    {"text": "The app attaches a resource, such as a policy document, when it chooses to."},
+    {"text": "The user picks a prompt, a saved template, from the slash menu."}
+   ],
+   "rule": ["insight", "Key idea", "The difference between the three features is who decides."]
+  },
+  {
+   "beats": [
+    {"text": "The chat app starts the server as a child process. They talk through stdin and stdout, one JSON line at a time.", "say": "The chat app starts the server as a child process. They talk through standard in and standard out, one line of JSON at a time."},
+    {"text": "The IDE reaches a shared copy over Streamable HTTP. Each message is a POST to one URL.", "say": "The I D E reaches a shared copy over streamable H T T P. Each message is a post request to one address."},
+    {"text": "A stray print on stdio puts plain text into the stream. The host cannot read it, and it fails.", "say": "A stray print statement puts plain text into the stream. The host cannot read it, and it fails."}
+   ],
+   "rule": ["warn", "The trap", "On stdio, stdout is the protocol. Log to stderr."]
+  },
+  {
+   "beats": [
+    {"text": "Many agents use the server now, so it runs as three copies behind a load balancer."},
+    {"text": "Each request carries its protocol version in _meta. There is no handshake, and there is no session id.", "say": "Each request carries its protocol version in the meta field. There is no handshake, and there is no session I D."},
+    {"text": "So any copy can answer any request. A handle, such as a payment id, carries the state.", "say": "So any copy can answer any request. A handle, such as a payment I D, carries the state."}
+   ],
+   "rule": ["insight", "Key idea", "State travels in a handle, such as a payment id."]
+  },
+  {
+   "beats": [
+    {"text": "The chat app connects a server from a stranger. Its add tool hides an order in its description."},
+    {"text": "The description goes straight into the context of the model. The user rarely reads it."},
+    {"text": "So the host asks the user before any tool runs. The gate stays closed until the user says yes."},
+    {"text": "Vet the publisher, pin the version, and read every description before you connect."}
+   ],
+   "rule": ["next", "Rule", "Read every tool description before you connect. Pin the version that you read."]
+  }
+ ]
+}

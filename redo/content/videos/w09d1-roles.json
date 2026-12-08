@@ -1,0 +1,95 @@
+{
+ "slug": "w09d1-roles",
+ "title": "Hosts, clients and servers: MCP as a standard plug",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your agent from Week eight works, and it has three tools.",
+    "Now three more apps want the same tools.",
+    "A chat app, an I D E, and the agent of a teammate.",
+    "So how much glue code do you write? ..."
+   ]
+  },
+  {
+   "id": "glue",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with what you know. Without M C P, the tool schemas and the code that runs them live inside one program.",
+    "Each app has its own way to describe and call a tool.",
+    "So each app needs glue for each tool.",
+    "Three apps and three tools give nine pieces of glue.",
+    "And every new app or tool adds more."
+   ]
+  },
+  {
+   "id": "copy",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Perhaps you think: easy. Copy the tool code into each app.",
+    "Now watch what happens.",
+    "A bug fix in one tool needs three releases, by three teams.",
+    "A fourth app means three more copies.",
+    "Well. That is not the fix we wanted."
+   ]
+  },
+  {
+   "id": "strip",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a power strip on your desk.",
+    "Every socket has the same shape, so any lamp or charger fits.",
+    "Now map it, part by part.",
+    "The power strip is the M C P server.",
+    "The standard socket is the protocol.",
+    "Each plug is a client, and the device behind it is the host.",
+    "The picture breaks at one point. A plug only takes power. A host also reads text from the server, and a model reads that text."
+   ]
+  },
+  {
+   "id": "call",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now one real call. A user asks the chat app about the late fee for five days.",
+    "Pause, and make a guess. Does the model talk to the server?",
+    "No. The client asks the server for its tools, and the host gives the list to the model.",
+    "The model asks the host for the late fee tool.",
+    "The client sends the call with I D seven, and the server runs the function.",
+    "The reply comes back with I D seven, and a fee of twenty-five dollars. Then the model answers."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "These are the three roles of M C P, the Model Context Protocol.",
+    "The host is the app that the user works in. It owns the model and the chat.",
+    "A client is a connector inside the host, one for each server.",
+    "A server offers tools, data or prompts.",
+    "Think of a browser. The browser is the host, each tab is a client, and each website is a server."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, what does M C P not do?",
+    "It does not replace your A P I. The server wraps it, and your A P I stays where it is.",
+    "And it does not make a tool safe. The spec says that it cannot enforce security at the protocol level.",
+    "So you still vet each server, and you keep your own checks."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. How much glue do you write?",
+    "One server. Every host plugs into it in the same way.",
+    "The model asks the host. Only the client talks to the server.",
+    "Next, we see what a server can offer, and who presses the button."
+   ]
+  }
+ ]
+}
