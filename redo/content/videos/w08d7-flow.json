@@ -1,0 +1,73 @@
+{
+ "slug": "w08d7-flow",
+ "title": "A 3-tool bill-pay agent, end to end",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "You give a model three tools. Two of them look things up. One of them moves money.",
+    "So what stops it from paying twice? Or from paying with nobody's yes? ...",
+    "Today we build that agent, and we find out."
+   ]
+  },
+  {
+   "id": "desk",
+   "beat": "FAMILIAR + ANALOGY",
+   "lines": [
+    "Picture a new cashier at the returns desk of a big store. The cashier is the model.",
+    "The till shows only the receipts on the card that the customer taps. That card is the user ID from login.",
+    "The refund drawer opens only when the manager turns a key. That key is the approval stop.",
+    "And each refunded receipt gets a stamp. That stamp is the idempotency key."
+   ]
+  },
+  {
+   "id": "read",
+   "beat": "SHRINK + SHOW",
+   "lines": [
+    "Now the agent. You type: pay my power bill in full on its due date.",
+    "The model asks for find bills, with power. A read tool runs at once, with no approval.",
+    "It returns bill ten oh one: City Power, eighty-four twenty. The query filters on the user from login.",
+    "A bill of another user never shows up. The model never even sees a user ID."
+   ]
+  },
+  {
+   "id": "stop",
+   "beat": "SHOW",
+   "lines": [
+    "Next, the model asks to schedule the payment, with the exact bill, amount and date.",
+    "Your loop sees a write tool, and it stops. It prints the request, and it asks you.",
+    "You type y. Only then does the tool run, and one row goes into the table."
+   ]
+  },
+  {
+   "id": "twice",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Now say the model is unsure that the call worked. It sends the same call again, and you approve it by mistake.",
+    "How many payments do we get? Make a guess.",
+    "One. Your code builds a key from the user, the bill, the amount and the date.",
+    "The key column is unique, so the second insert does nothing. The tool returns the first payment, with repeat true."
+   ]
+  },
+  {
+   "id": "prompt",
+   "beat": "NAME + GUARDRAIL",
+   "lines": [
+    "So why not just write it in the system prompt? Always ask before you pay.",
+    "The model follows that most of the time. For money, one miss is one payment that nobody approved.",
+    "The model never runs a tool. Your loop does. So put the approval in code, before the write tool runs."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So what stops the agent from paying twice, or with nobody's yes? Your code, not the model.",
+    "Two read tools run freely. The write tool waits at a stop, and a key makes a repeat harmless.",
+    "And to test it, check the data, not the chat. Next: the read side, up close."
+   ]
+  }
+ ]
+}

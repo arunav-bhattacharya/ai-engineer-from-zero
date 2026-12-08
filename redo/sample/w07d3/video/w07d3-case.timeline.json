@@ -1,0 +1,251 @@
+{
+ "slug": "w07d3-case",
+ "title": "What a test case holds",
+ "duration": 252.51,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 24.524,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 8.886,
+     "text": "Last time, error analysis found a bug. The bot said that the late fee is twenty-five dollars. The doc says thirty."
+    },
+    {
+     "start": 9.836,
+     "end": 12.39,
+     "text": "You fix the prompt, and now the bot says thirty."
+    },
+    {
+     "start": 13.54,
+     "end": 18.361,
+     "text": "So here is the question. How do you make sure that it never says twenty-five again? ..."
+    },
+    {
+     "start": 19.761,
+     "end": 23.324,
+     "text": "Hold that thought. We answer it in about two minutes."
+    }
+   ]
+  },
+  {
+   "id": "pain",
+   "beat": "FAMILIAR + PAIN",
+   "start": 24.524,
+   "end": 59.734,
+   "lines": [
+    {
+     "start": 25.324,
+     "end": 31.837,
+     "text": "You know this move from unit tests. A bug becomes a test, and the test runs on every change."
+    },
+    {
+     "start": 32.987,
+     "end": 38.876,
+     "text": "So you write what you know. Assert equals, with the full right answer, word for word."
+    },
+    {
+     "start": 39.826,
+     "end": 47.647,
+     "text": "Run it. The bot says: the late fee is thirty dollars. Your test expects: a thirty dollar late fee applies."
+    },
+    {
+     "start": 48.597,
+     "end": 53.117,
+     "text": "Red. The answer is right, and the test says no."
+    },
+    {
+     "start": 54.067,
+     "end": 58.534,
+     "text": "What we want is a test that passes every right wording, and nothing else."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 59.734,
+   "end": 82.646,
+   "lines": [
+    {
+     "start": 60.534,
+     "end": 66.61,
+     "text": "So you loosen it. The answer must contain the word fee. That is all."
+    },
+    {
+     "start": 67.76,
+     "end": 71.801,
+     "text": "Now the bot says: the fee is twenty-five dollars. Green."
+    },
+    {
+     "start": 72.751,
+     "end": 76.116,
+     "text": "Well. That is not the test that we wanted."
+    },
+    {
+     "start": 77.066,
+     "end": 81.446,
+     "text": "Too strict, and right answers fail. Too loose, and wrong answers pass."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 82.646,
+   "end": 123.771,
+   "lines": [
+    {
+     "start": 83.446,
+     "end": 86.841,
+     "text": "Think of the test accounts that a QA team keeps for a payments system."
+    },
+    {
+     "start": 87.791,
+     "end": 94.464,
+     "text": "One account is on AutoPay. One is past due. One had a returned payment."
+    },
+    {
+     "start": 95.414,
+     "end": 101.998,
+     "text": "Nobody makes new accounts for each release. Each new bug adds one more account, and every release runs against all of them."
+    },
+    {
+     "start": 102.948,
+     "end": 112.097,
+     "text": "Map it. Each account is a test case. Its details are the facts that must hold. The whole set is your test set."
+    },
+    {
+     "start": 113.047,
+     "end": 122.571,
+     "text": "The analogy breaks on repeat runs. An account acts the same each time. The bot can answer differently, so you run each case more than once."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "start": 123.771,
+   "end": 162.572,
+   "lines": [
+    {
+     "start": 124.571,
+     "end": 130.854,
+     "text": "So shrink the case to its facts. Keep the question, and list the facts that a right answer must include."
+    },
+    {
+     "start": 131.804,
+     "end": 139.691,
+     "text": "For the AutoPay question, the fact is two days, in digits or in words. A bar between the two means that either one passes."
+    },
+    {
+     "start": 140.641,
+     "end": 147.83,
+     "text": "Pause and guess. The bot says: AutoPay runs two days before your due date. Pass or fail? ..."
+    },
+    {
+     "start": 149.23,
+     "end": 155.598,
+     "text": "Pass. Now the bot says: AutoPay runs on your due date. ... Fail."
+    },
+    {
+     "start": 156.548,
+     "end": 161.372,
+     "text": "One fact list. Many right wordings pass, and the wrong one still fails."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 162.572,
+   "end": 191.389,
+   "lines": [
+    {
+     "start": 163.372,
+     "end": 170.503,
+     "text": "Now the names. A test case is one input, plus what a good output must contain or avoid."
+    },
+    {
+     "start": 171.453,
+     "end": 177.972,
+     "text": "A golden question is a common, must-work case. When a golden question fails, the release waits."
+    },
+    {
+     "start": 178.922,
+     "end": 184.981,
+     "text": "You store the cases as JSON Lines: one record per line, so that every change shows clearly in git."
+    },
+    {
+     "start": 186.131,
+     "end": 190.189,
+     "text": "Now you know why the file is called test set dot J S O N L."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 191.389,
+   "end": 220.636,
+   "lines": [
+    {
+     "start": 192.189,
+     "end": 194.955,
+     "text": "One rule before you write a hundred of these."
+    },
+    {
+     "start": 195.905,
+     "end": 204.111,
+     "text": "Copy each fact from the docs yourself. Never let a model write the expected answers. It agrees with itself, mistakes included."
+    },
+    {
+     "start": 205.061,
+     "end": 213.924,
+     "text": "And copy the form that the doc uses. The doc writes five thousand dollars with a comma. Your case writes it without one, and a right answer fails."
+    },
+    {
+     "start": 215.074,
+     "end": 219.436,
+     "text": "So if a case fails on every run, suspect the case before you blame the bot."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 220.636,
+   "end": 252.51,
+   "lines": [
+    {
+     "start": 221.436,
+     "end": 227.484,
+     "text": "So, back to the question. How do you make sure that the twenty-five dollar bug never returns?"
+    },
+    {
+     "start": 228.884,
+     "end": 234.462,
+     "text": "Turn it into a case: the question, plus the facts from the docs that a right answer must include."
+    },
+    {
+     "start": 235.412,
+     "end": 241.676,
+     "text": "Facts, with the wording left free. Many right answers pass, and the wrong one fails."
+    },
+    {
+     "start": 242.626,
+     "end": 246.557,
+     "text": "The moral of the story: test the facts, and let the words vary."
+    },
+    {
+     "start": 247.507,
+     "end": 251.31,
+     "text": "Next, code checks score every answer against these cases."
+    }
+   ]
+  }
+ ]
+}

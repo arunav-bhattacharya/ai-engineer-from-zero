@@ -1,0 +1,126 @@
+{
+ "lesson": "w07d3",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w07d3.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "In w07d2, error analysis found a fail: the 9 pm question got the cutoff, but missed the on-time rule.",
+     "say": "In the last lesson, error analysis found a fail. The nine p m question got the cutoff, but missed the on-time rule."
+    },
+    {
+     "text": "That note becomes a test case: one line in testset.jsonl that runs on every change.",
+     "say": "That note becomes a test case: one line in the test set file that runs on every change."
+    },
+    {
+     "text": "A case holds the question, its type, the facts that it must include, its sources and tags."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Write the facts that a right answer needs. Many wordings then pass."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Good cases come from real use: your fail notes first, then bug reports and support tickets."
+    },
+    {
+     "text": "Common questions from the logs become golden cases. A failing golden question blocks a release."
+    },
+    {
+     "text": "You copy each expected fact from the docs yourself, with the source that it comes from."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "If a case fails on every run, suspect the case before the bot."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Real users send typos, two questions at once and pushy input. Add those edge cases on purpose."
+    },
+    {
+     "text": "Ask the bot about a 9 pm payment on the due date. It says that the payment posts the next business day. Right.",
+     "say": "Ask the bot about a nine p m payment on the due date. It says that the payment posts the next business day. Right."
+    },
+    {
+     "text": "Now its twin: the same payment at 7 pm. The bot gives the same answer. Wrong, because 7 pm is on time.",
+     "say": "Now its twin: the same payment at seven p m. The bot gives the same answer. Wrong, because seven p m is on time."
+    },
+    {
+     "text": "A twin case changes one detail, so that the right answer flips. A bot that answers the same to both cannot pass."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Balance answerable and unanswerable cases."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "When real questions run out, a model drafts more. First, pick dimensions, such as topic and style."
+    },
+    {
+     "text": "3 topics times 3 styles give 9 tuples. The model turns each tuple into a question.",
+     "say": "Three topics times three styles give nine tuples. The model turns each tuple into a question."
+    },
+    {
+     "text": "You read every draft, and delete the ones that no customer sends. The expected facts come from you and the docs."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Write the expected facts yourself. Never let a model write them."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Start with 20 to 50 cases. Then grow the set from real failures.",
+     "say": "Start with twenty to fifty cases. Then grow the set from real failures."
+    },
+    {
+     "text": "But 16 of 20 is 80%, give or take 18 points. On 20 cases, 80% and 90% look the same.",
+     "say": "But sixteen of twenty is eighty percent, give or take eighteen points. On twenty cases, eighty and ninety percent look the same."
+    },
+    {
+     "text": "Four times the cases only halve the margin. 400 cases give about 4 points either way.",
+     "say": "Four times the cases only halve the margin. Four hundred cases give about four points either way."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Report the margin of error with every score."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Move about a fifth of the cases into a holdout set. Run it before a release."
+    },
+    {
+     "text": "A big gap between the two pass rates means that your fixes fit only the cases that you studied."
+    },
+    {
+     "text": "A linter checks each fact against its source before the bot runs. In w07d4, code checks score every answer.",
+     "say": "A linter checks each fact against its source before the bot runs. In the next lesson, code checks score every answer."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "w07d4 scores every answer with code checks."
+   ]
+  }
+ ]
+}

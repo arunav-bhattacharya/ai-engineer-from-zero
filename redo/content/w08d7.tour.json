@@ -1,0 +1,118 @@
+{
+ "lesson": "w08d7",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w08d7.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "The agent has three tools. Two of them are read tools: find_bills and get_payment_status.",
+     "say": "The agent has three tools. Two of them are read tools: find bills, and get payment status."
+    },
+    {
+     "text": "The third tool, schedule_payment, is a write tool. When it runs, money moves.",
+     "say": "The third tool, schedule payment, is a write tool. When it runs, money moves."
+    },
+    {
+     "text": "The write tool sits behind an approval stop. The read tools do not."
+    },
+    {
+     "text": "Your loop sits in the middle. It calls the model, and it runs every tool that the model asks for."
+    }
+   ],
+   "rule": ["insight", "Key idea", "Reads run freely. The write waits for a person."]
+  },
+  {
+   "beats": [
+    {
+     "text": "You type: pay my power bill in full on its due date. Your loop sends it to the model."
+    },
+    {
+     "text": "The model asks for find_bills, with \"power\". Your loop runs the read tool at once, with no approval.",
+     "say": "The model asks for find bills, with power. Your loop runs the read tool at once, with no approval."
+    },
+    {
+     "text": "The tool returns BILL-1001: City Power, $84.20. The query filters on u-100, the user ID from login.",
+     "say": "The tool returns bill ten oh one: City Power, eighty-four dollars and twenty cents. The query filters on the user ID from login."
+    },
+    {
+     "text": "BILL-2001 belongs to another user, so the query never finds it. The model never sees a user ID at all.",
+     "say": "Bill twenty oh one belongs to another user, so the query never finds it. The model never sees a user ID at all."
+    }
+   ],
+   "rule": ["tip", "Analogy", "The till shows only the receipts on the card that the customer taps."]
+  },
+  {
+   "beats": [
+    {
+     "text": "The model asks for schedule_payment: BILL-1001, $84.20, on the due date. Your loop sees a write tool.",
+     "say": "The model asks for schedule payment: bill ten oh one, eighty-four twenty, on the due date. Your loop sees a write tool."
+    },
+    {
+     "text": "The loop stops. It prints the exact request, and it asks you to approve."
+    },
+    {
+     "text": "You type y. Only then does the tool run, and one row goes into the payments table.",
+     "say": "You type y. Only then does the tool run, and one row goes into the payments table."
+    },
+    {
+     "text": "The tool returns a payment ID, and the model confirms the payment to you."
+    }
+   ],
+   "rule": ["warn", "Rule", "Put the approval in code, before the write tool runs."]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now the model, unsure that the call worked, sends the same call again."
+    },
+    {
+     "text": "You approve again, by mistake. The tool builds the same key from user, bill, amount and date."
+    },
+    {
+     "text": "The key column is unique, so the insert does nothing. The tool returns the first payment, with repeat true."
+    },
+    {
+     "text": "The table still has one row for this bill. Your code built the key, so a repeat can never pay twice."
+    }
+   ],
+   "rule": ["insight", "Key idea", "Your code builds the key from the request."]
+  },
+  {
+   "beats": [
+    {
+     "text": "A new request: pay my water bill today. The model finds BILL-1002 and asks to schedule it.",
+     "say": "A new request: pay my water bill today. The model finds bill ten oh two, and asks to schedule it."
+    },
+    {
+     "text": "This time you type n. The approval stop stays shut, and the tool never runs."
+    },
+    {
+     "text": "Your loop sends back an error result: the user declined this payment. Ask what they want instead."
+    },
+    {
+     "text": "So the model asks you for another amount or date. It does not try the same call again."
+    }
+   ],
+   "rule": ["next", "Rule", "No answer means no."]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now a test script takes your place. It resets the database and sends the same scripted request."
+    },
+    {
+     "text": "In the test, approval is always yes. The agent runs as usual, and the test ignores the reply."
+    },
+    {
+     "text": "The test counts the SCHEDULED rows for BILL-1001. It wants exactly one, for 8420 cents.",
+     "say": "The test counts the scheduled rows for bill ten oh one. It wants exactly one, for the full amount."
+    },
+    {
+     "text": "It runs 5 times. If all 5 runs pass, that is pass^5 for this request.",
+     "say": "It runs five times. If all five runs pass, that is pass to the power of five, for this request."
+    }
+   ],
+   "rule": ["warn", "Rule", "Check the data, not the chat."]
+  }
+ ]
+}

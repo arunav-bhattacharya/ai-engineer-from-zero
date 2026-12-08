@@ -1,0 +1,91 @@
+{
+ "slug": "w07d3-case",
+ "title": "What a test case holds",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Last time, error analysis found a bug. The bot said that the late fee is twenty-five dollars. The doc says thirty.",
+    "You fix the prompt, and now the bot says thirty.",
+    "So here is the question. How do you make sure that it never says twenty-five again? ...",
+    "Hold that thought. We answer it in about two minutes."
+   ]
+  },
+  {
+   "id": "pain",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "You know this move from unit tests. A bug becomes a test, and the test runs on every change.",
+    "So you write what you know. Assert equals, with the full right answer, word for word.",
+    "Run it. The bot says: the late fee is thirty dollars. Your test expects: a thirty dollar late fee applies.",
+    "Red. The answer is right, and the test says no.",
+    "What we want is a test that passes every right wording, and nothing else."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "So you loosen it. The answer must contain the word fee. That is all.",
+    "Now the bot says: the fee is twenty-five dollars. Green.",
+    "Well. That is not the test that we wanted.",
+    "Too strict, and right answers fail. Too loose, and wrong answers pass."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of the test accounts that a QA team keeps for a payments system.",
+    "One account is on AutoPay. One is past due. One had a returned payment.",
+    "Nobody makes new accounts for each release. Each new bug adds one more account, and every release runs against all of them.",
+    "Map it. Each account is a test case. Its details are the facts that must hold. The whole set is your test set.",
+    "The analogy breaks on repeat runs. An account acts the same each time. The bot can answer differently, so you run each case more than once."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "So shrink the case to its facts. Keep the question, and list the facts that a right answer must include.",
+    "For the AutoPay question, the fact is two days, in digits or in words. A bar between the two means that either one passes.",
+    "Pause and guess. The bot says: AutoPay runs two days before your due date. Pass or fail? ...",
+    "Pass. Now the bot says: AutoPay runs on your due date. ... Fail.",
+    "One fact list. Many right wordings pass, and the wrong one still fails."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "Now the names. A test case is one input, plus what a good output must contain or avoid.",
+    "A golden question is a common, must-work case. When a golden question fails, the release waits.",
+    "You store the cases as JSON Lines: one record per line, so that every change shows clearly in git.",
+    "Now you know why the file is called test set dot J S O N L."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "One rule before you write a hundred of these.",
+    "Copy each fact from the docs yourself. Never let a model write the expected answers. It agrees with itself, mistakes included.",
+    "And copy the form that the doc uses. The doc writes five thousand dollars with a comma. Your case writes it without one, and a right answer fails.",
+    "So if a case fails on every run, suspect the case before you blame the bot."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the question. How do you make sure that the twenty-five dollar bug never returns?",
+    "Turn it into a case: the question, plus the facts from the docs that a right answer must include.",
+    "Facts, with the wording left free. Many right answers pass, and the wrong one fails.",
+    "The moral of the story: test the facts, and let the words vary.",
+    "Next, code checks score every answer against these cases."
+   ]
+  }
+ ]
+}

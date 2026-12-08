@@ -1,0 +1,143 @@
+/* w08d7 · Build: a 3-tool agent: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   An X of axis lines through your loop: you sit 8 cells up the -U line, the model 10 cells along V, the read tools
+   7 cells along -V, and the write path runs down the U line: the approval stop (6 cells), schedule_payment (12 cells)
+   and the payments table (18 cells). Each step is a run of beats (content/w08d7.tour.json). */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  var O = { app: G.app(-112, -14), user: G.person(-224, -70), llm: G.model(28, -84), read: G.tool(-210, 35),
+    gate: G.gate(-28, 28), write: G.tool(56, 70), db: G.ledger(140, 112) };
+  var USER_SAY = { x: -250, y: -130 }, BOT_SAY = { x: -250, y: -122 }, GATE_NAME = { x: 54, y: 13 }, WRITE_NAME = { x: -30, y: 115 };   // the two bubbles never show at once
+  var R = function (i) { return { x: 290, y: -40 + i * 34 }; };   // the right column of notes
+  var STEPS = [
+    { t: 'Three tools, two kinds', short: 'Reads', sec: 0 },
+    { t: 'Reads see only the bills of this user', short: 'Approval stop', sec: 1 },
+    { t: 'The write waits at the approval stop', short: 'A repeat', sec: 2 },
+    { t: 'A repeat finds the first payment', short: 'A decline', sec: 2 },
+    { t: 'A decline goes back as a result', short: 'The test', sec: 3 },
+    { t: 'The test checks the table, five times', short: '', sec: 4 }
+  ];
+  var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
+  var HI = [[['read'], ['write'], ['gate'], ['app']], [['user'], ['read'], ['read'], ['app']], [['gate'], ['user'], ['write'], ['db']],
+    [['llm'], ['gate'], ['db'], ['db']], [['user'], ['gate'], ['llm'], ['user']], [['user'], ['gate'], ['db'], ['db']]];
+  var HOT = [[['ar'], ['gw'], ['ag'], ['am']], [['ua', 'am'], ['am', 'ar'], ['ar'], []], [['am', 'ag'], ['ua'], ['ua', 'ag', 'gw', 'wl'], ['wl', 'am']],
+    [['am', 'ag'], ['ua', 'gw'], ['wl'], []], [['ua', 'am', 'ar'], ['ua', 'ag'], ['am'], ['am', 'ua']], [['ua'], ['ag', 'gw', 'wl'], ['wl'], []]];
+  // rows in the payments table: 2 fake rows, then the scheduled payment
+  var ROWS = [[2, 2, 2, 2], [2, 2, 2, 2], [2, 2, 3, 3], [3, 3, 3, 3], [3, 3, 3, 3], [2, 3, 3, 3]];
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
+    var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
+    var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    var open = (s === 2 && b >= 2) || (s === 3 && b >= 1) || (s === 5 && b >= 1);
+    var shut = s === 4 && b >= 1;   // a decline: the stop stays shut, in red
+    var L = {
+      ua: D.Connect(O.user, O.app, { id: 'ua', heads: 'both', variant: v('ua') }),
+      am: D.Connect(O.app, O.llm, { id: 'am', heads: 'both', variant: v('am') }),
+      ar: D.Connect(O.app, O.read, { id: 'ar', heads: 'both', variant: v('ar') }),
+      ag: D.Connect(O.app, O.gate, { id: 'ag', heads: 'end', variant: v('ag') }),
+      gw: D.Connect(O.gate, O.write, { id: 'gw', heads: 'end', variant: v('gw') }),
+      wl: D.Connect(O.write, O.db, { id: 'wl', heads: 'both', variant: v('wl') })
+    };
+    var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
+    var ents = D.Ledger({ x: O.db.x, y: O.db.y, rows: ROWS[s][b], fresh: (s === 2 && b >= 2) || (s === 5 && b >= 1), highlight: hi.db }) +
+      D.Tool({ x: O.write.x, y: O.write.y, mat: 'orange', highlight: hi.write }) +
+      D.Gate({ x: O.gate.x, y: O.gate.y, state: open ? 'open' : 'closed', highlight: hi.gate }) +
+      D.Tool({ x: O.read.x, y: O.read.y, highlight: hi.read }) +
+      D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
+      D.Model({ x: O.llm.x, y: O.llm.y, highlight: hi.llm, glow: hi.llm }) +
+      D.Person({ x: O.user.x, y: O.user.y, role: s === 5 ? 'bot' : 'customer', face: 'right', highlight: hi.user });
+    var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
+    var over = P({ x: O.app.x, y: G.under(O.app), text: 'Your loop', tone: tone('app') }) +
+      P({ x: O.user.x - 64, y: O.user.y + 20, text: s === 5 ? 'Test script' : 'You', tone: tone('user') }) +
+      P({ x: O.llm.x, y: G.under(O.llm), text: 'The model', tone: tone('llm') }) +
+      P({ x: O.read.x, y: G.under(O.read), text: '2 read tools', tone: tone('read') }) +
+      P({ x: GATE_NAME.x, y: GATE_NAME.y, text: 'Approval stop', tone: shut ? 'danger' : tone('gate') }) +
+      P({ x: WRITE_NAME.x, y: WRITE_NAME.y, text: 'schedule_payment', tone: tone('write') }) +
+      P({ x: O.db.x, y: G.under(O.db), text: 'billpay.db: payments', tone: tone('db') });
+    var pk = '', anims = [];
+    var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 250, enter: now(k) }); };
+    var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
+    var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); };
+    if (s === 0) {
+      if (at(0)) over += note(R(0), 'read: find_bills · get_payment_status', 'mint', 0);
+      if (at(1)) over += note(R(1), 'write: schedule_payment · money moves', 'sand', 1);
+      if (at(2)) over += note(R(2), 'only the write waits for a person', 'sand', 2);
+      if (at(3)) over += note(R(3), 'your loop runs every tool', 'mint', 3);
+      if (now(0)) { go('ar', 'r', 'msg'); go('ar', 'r2', 'back', { back: true, delay: 1000 }); }
+      if (now(2)) go('ag', 'w', 'msg', { duration: 1200 });
+      if (now(3)) { go('am', 'c', 'msg'); go('am', 'c2', 'back', { back: true, delay: 1000 }); }
+    }
+    if (s === 1) {
+      over += say(USER_SAY, 'Pay my power bill in full on its due date.', 'ask', 0);
+      if (at(1)) over += note(R(0), 'model: find_bills("power")', 'violet', 1);
+      if (at(2)) over += note(R(1), 'BILL-1001 · City Power · $84.20', 'mint', 2) + note(R(2), 'WHERE user_id = u-100, from login', 'sand', 2);
+      if (at(3)) over += note(R(3), 'BILL-2001 of u-200: never found', 'sand', 3);
+      if (now(0)) { go('ua', 'q', 'req'); go('am', 'p', 'msg', { delay: 1000 }); }
+      if (now(1)) { go('am', 'c', 'msg', { back: true }); go('ar', 'r', 'msg', { delay: 1000 }); }
+      if (now(2)) go('ar', 'r2', 'back', { back: true });
+    }
+    if (s === 2) {
+      if (at(0)) over += note(R(0), 'model: schedule_payment(BILL-1001, 84.20)', 'violet', 0);
+      if (at(1)) over += note(R(1), 'APPROVAL NEEDED · approve? [y/N]', 'danger', 1);
+      if (now(2)) over += say(USER_SAY, 'y', 'ask', 2);
+      if (at(3)) { over += note(R(2), 'PAY-7F3A21 · SCHEDULED', 'mint', 3); over += say(BOT_SAY, 'Scheduled: PAY-7F3A21, $84.20 on the due date.', 'good', 3); }
+      if (now(0)) { go('am', 'c', 'msg', { back: true }); go('ag', 'w', 'msg', { delay: 1000 }); }
+      if (now(1)) go('ua', 'a', 'msg', { back: true, duration: 1200 });
+      if (now(2)) { go('ua', 'y', 'req'); go('ag', 'w', 'msg', { delay: 1000 }); go('gw', 'w2', 'msg', { delay: 2000 }); go('wl', 'w3', 'mine', { delay: 3000 }); }
+      if (now(3)) { go('wl', 'id', 'back', { back: true }); go('am', 'id2', 'back', { delay: 1000 }); }
+    }
+    if (s === 3) {
+      over += note(R(0), 'the same call, sent again', 'sand', 0);
+      if (now(1)) over += say(USER_SAY, 'y', 'ask', 1);
+      if (at(1)) over += note(R(1), 'key = hash(u-100, BILL-1001, 8420, date)', 'violet', 1);
+      if (at(2)) over += note(R(2), 'insert: nothing · PAY-7F3A21 · repeat: true', 'mint', 2);
+      if (at(3)) over += note(R(3), 'rows for BILL-1001: still 1', 'mint', 3);
+      if (now(0)) { go('am', 'c', 'msg', { back: true }); go('ag', 'w', 'msg', { delay: 1000 }); }
+      if (now(1)) { go('ua', 'y', 'req'); go('gw', 'w2', 'msg', { delay: 1000 }); }
+      if (now(2)) { go('wl', 'k', 'mine'); go('wl', 'k2', 'back', { back: true, delay: 1100 }); }
+    }
+    if (s === 4) {
+      if (now(0)) over += say(USER_SAY, 'Pay my water bill today.', 'ask', 0);
+      if (now(1)) over += say(USER_SAY, 'n', 'ask', 1);
+      over += note(R(0), 'find_bills("water") → BILL-1002 · $41.75', 'violet', 0);
+      if (at(1)) over += note(R(1), 'declined: the tool never runs', 'danger', 1);
+      if (at(2)) over += note(R(2), 'is_error: the user declined this payment', 'sand', 2);
+      if (at(3)) { over += note(R(3), 'no row for BILL-1002', 'mint', 3); over += say(BOT_SAY, 'I did not schedule it. Another amount or date?', 'good', 3); }
+      if (now(0)) { go('ua', 'q', 'req'); go('am', 'p', 'msg', { delay: 1000 }); go('ar', 'r', 'msg', { delay: 2000 }); }
+      if (now(1)) { go('ua', 'n', 'req'); go('ag', 'x', 'poison', { delay: 1000 }); }
+      if (now(2)) go('am', 'e', 'poison');
+      if (now(3)) { go('am', 'r', 'back', { back: true }); go('ua', 'r2', 'back', { back: true, delay: 1000 }); }
+    }
+    if (s === 5) {
+      over += note(R(0), 'reset billpay.db · a scripted request', 'sand', 0);
+      if (at(1)) over += note(R(1), 'approval: always yes, in the test', 'sand', 1);
+      if (at(2)) over += note(R(2), 'assert: 1 SCHEDULED row · 8420 cents', 'mint', 2);
+      if (at(3)) over += note(R(3), '5 runs · 5 passes · pass^5', 'mint', 3);
+      if (now(0)) { go('ua', 'q', 'req'); go('wl', 'z', 'poison', { back: true, delay: 600 }); }
+      if (now(1)) { go('ag', 'w', 'msg'); go('gw', 'w2', 'msg', { delay: 1000 }); go('wl', 'w3', 'mine', { delay: 2000 }); }
+      if (now(2)) go('wl', 'c', 'mine', { back: true, duration: 1200 });
+    }
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims,
+      label: 'A bill-pay agent on an isometric floor. You talk to your loop. Your loop talks to the model and runs two read tools freely. The write tool, schedule_payment, sits behind an approval stop on one line, and it writes to the payments table.' };
+  }
+  // Readouts: questions a newcomer would ask, answered in plain words.
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var C = [
+      [['2 read tools', 'good'], ['The write tool', 'warn'], ['None yet', 'warn']],
+      [['find_bills, at once', 'good'], ['Nothing: a read', 'good'], ['None yet', 'warn']],
+      [['The reads', 'good'], b < 2 ? ['schedule_payment: waits', 'warn'] : ['Approved: it ran', 'good'], b < 2 ? ['None yet', 'warn'] : ['1', 'good']],
+      [['The reads', 'good'], ['Approved twice, by mistake', 'warn'], b < 2 ? ['1, or 2?', 'warn'] : ['Still 1', 'good']],
+      [['The reads', 'good'], b < 1 ? ['schedule_payment: waits', 'warn'] : ['Declined: never ran', 'good'], ['None for BILL-1002', 'good']],
+      [['The reads', 'good'], ['Always yes, in the test', 'warn'], b < 2 ? ['Count the rows', 'warn'] : ['1 per run: pass', 'good']]
+    ][s];
+    return [['What runs freely?', C[0][0], C[0][1]], ['What waits for a person?', C[1][0], C[1][1]], ['How many payments?', C[2][0], C[2][1]]];
+  }
+  window.LESSON_STAGE = {
+    id: 'w08d7', title: 'Build: 3-tool agent', level: 'Intermediate',
+    legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['tool call', '#efb041', 1], ['database row', '#b79ce6'], ['declined or error', '#e5534b', 1]],
+    viewBox: [-440, -190, 880, 365],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
+  };
+})();

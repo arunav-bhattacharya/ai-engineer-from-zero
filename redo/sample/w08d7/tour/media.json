@@ -1,0 +1,157 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 26.69,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.085,
+     "text": "The agent has three tools. Two of them are read tools: find_bills and get_payment_status."
+    },
+    {
+     "t": 7.335,
+     "d": 5.572,
+     "text": "The third tool, schedule_payment, is a write tool. When it runs, money moves."
+    },
+    {
+     "t": 13.656,
+     "d": 4.567,
+     "text": "The write tool sits behind an approval stop. The read tools do not."
+    },
+    {
+     "t": 18.973,
+     "d": 6.417,
+     "text": "Your loop sits in the middle. It calls the model, and it runs every tool that the model asks for."
+    }
+   ]
+  },
+  {
+   "dur": 29.578,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.082,
+     "text": "You type: pay my power bill in full on its due date. Your loop sends it to the model."
+    },
+    {
+     "t": 7.332,
+     "d": 5.954,
+     "text": "The model asks for find_bills, with \"power\". Your loop runs the read tool at once, with no approval."
+    },
+    {
+     "t": 14.036,
+     "d": 7.333,
+     "text": "The tool returns BILL-1001: City Power, $84.20. The query filters on u-100, the user ID from login."
+    },
+    {
+     "t": 22.119,
+     "d": 6.159,
+     "text": "BILL-2001 belongs to another user, so the query never finds it. The model never sees a user ID at all."
+    }
+   ]
+  },
+  {
+   "dur": 26.387,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.502,
+     "text": "The model asks for schedule_payment: BILL-1001, $84.20, on the due date. Your loop sees a write tool."
+    },
+    {
+     "t": 8.752,
+     "d": 5.383,
+     "text": "The loop stops. It prints the exact request, and it asks you to approve."
+    },
+    {
+     "t": 14.886,
+     "d": 6.021,
+     "text": "You type y. Only then does the tool run, and one row goes into the payments table."
+    },
+    {
+     "t": 21.656,
+     "d": 3.43,
+     "text": "The tool returns a payment ID, and the model confirms the payment to you."
+    }
+   ]
+  },
+  {
+   "dur": 28.483,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.445,
+     "text": "Now the model, unsure that the call worked, sends the same call again."
+    },
+    {
+     "t": 5.695,
+     "d": 7.094,
+     "text": "You approve again, by mistake. The tool builds the same key from user, bill, amount and date."
+    },
+    {
+     "t": 13.538,
+     "d": 6.533,
+     "text": "The key column is unique, so the insert does nothing. The tool returns the first payment, with repeat true."
+    },
+    {
+     "t": 20.821,
+     "d": 6.361,
+     "text": "The table still has one row for this bill. Your code built the key, so a repeat can never pay twice."
+    }
+   ]
+  },
+  {
+   "dur": 27.555,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.012,
+     "text": "A new request: pay my water bill today. The model finds BILL-1002 and asks to schedule it."
+    },
+    {
+     "t": 8.262,
+     "d": 5.608,
+     "text": "This time you type n. The approval stop stays shut, and the tool never runs."
+    },
+    {
+     "t": 14.62,
+     "d": 6.036,
+     "text": "Your loop sends back an error result: the user declined this payment. Ask what they want instead."
+    },
+    {
+     "t": 21.407,
+     "d": 4.848,
+     "text": "So the model asks you for another amount or date. It does not try the same call again."
+    }
+   ]
+  },
+  {
+   "dur": 29.694,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.042,
+     "text": "Now a test script takes your place. It resets the database and sends the same scripted request."
+    },
+    {
+     "t": 7.292,
+     "d": 6.4,
+     "text": "In the test, approval is always yes. The agent runs as usual, and the test ignores the reply."
+    },
+    {
+     "t": 14.442,
+     "d": 5.929,
+     "text": "The test counts the SCHEDULED rows for BILL-1001. It wants exactly one, for 8420 cents."
+    },
+    {
+     "t": 21.121,
+     "d": 7.273,
+     "text": "It runs 5 times. If all 5 runs pass, that is pass^5 for this request."
+    }
+   ]
+  }
+ ]
+}
