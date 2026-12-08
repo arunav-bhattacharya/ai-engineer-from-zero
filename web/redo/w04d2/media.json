@@ -8,6 +8,18 @@
    "title": "Few-shot examples, and two ways to send them",
    "after": 1,
    "duration": 194.256
+  },
+  {
+   "slug": "w04d2-teach",
+   "title": "What examples really teach",
+   "after": 3,
+   "duration": 227.843
+  },
+  {
+   "slug": "w04d2-test",
+   "title": "How many examples? Run a small test",
+   "after": 5,
+   "duration": 251.281
   }
  ],
  "cues": {
@@ -186,6 +198,325 @@
     188.532,
     193.056,
     "Next, we see what examples really teach. It is less than you think."
+   ]
+  ],
+  "w04d2-teach": [
+   [
+    0.8,
+    8.538,
+    "Take four solved examples, and swap every label for a random one. Now the answers in the examples are wrong."
+   ],
+   [
+    9.488,
+    13.702,
+    "What happens to accuracy? Pause, and make a guess."
+   ],
+   [
+    15.702,
+    23.795,
+    "Accuracy barely drops. Min and colleagues ran this test, and the shape of the task mattered more than the right answers."
+   ],
+   [
+    24.745,
+    27.731,
+    "The shape means the format, and the set of labels."
+   ],
+   [
+    28.681,
+    32.725,
+    "The model already knows what cancelled or overcharged means, from training."
+   ],
+   [
+    33.875,
+    41.055,
+    "So the examples mostly tell it three things: which task this is, which labels exist, and what an answer looks like."
+   ],
+   [
+    43.055,
+    48.738,
+    "Two more results point the same way. Zhao and colleagues found majority label bias."
+   ],
+   [
+    49.688,
+    56.326,
+    "Models favor the label that they see most often in the examples. They also favor labels near the end."
+   ],
+   [
+    57.476,
+    65.099,
+    "Then Lu and colleagues changed only the order of the same examples. Results moved from near the best known score to near random."
+   ],
+   [
+    67.099,
+    72.544,
+    "Recall the new support agent. The agent learns from five tickets that a senior agent handles."
+   ],
+   [
+    73.494,
+    81.253,
+    "The senior agent writes two-line replies, and signs each one: Thanks, Sam. Soon every reply from the new agent looks the same."
+   ],
+   [
+    82.203,
+    85.448,
+    "The new agent copies what they see, bad habits included."
+   ],
+   [
+    86.398,
+    94.396,
+    "Map it. The new agent is the model, and the five tickets are the examples. The signature is a pattern that you never meant to teach."
+   ],
+   [
+    96.396,
+    106.17,
+    "Look for the same accidents in your outputs. Every example reply has two lines, so every real reply has two lines, even when it needs five."
+   ],
+   [
+    107.12,
+    112.369,
+    "All the examples mention electric bills, so the model guesses electric for unclear lines."
+   ],
+   [
+    113.319,
+    117.353,
+    "One example with a wrong label spreads that mistake to similar inputs."
+   ],
+   [
+    118.303,
+    123.956,
+    "And real-looking names and amounts can leak into answers. So use clearly fake data."
+   ],
+   [
+    125.956,
+    131.438,
+    "So the model copies everything in your examples. Choose them like test fixtures."
+   ],
+   [
+    132.388,
+    140.336,
+    "Think of the fixtures for a test of a payment state machine. You cover the happy path once, and spend most of the effort on the edge transitions."
+   ],
+   [
+    141.286,
+    145.377,
+    "Aim your examples the same way: at the cases where the model goes wrong without them."
+   ],
+   [
+    147.377,
+    153.693,
+    "Anthropic asks for three qualities. Relevant: the examples mirror your real inputs."
+   ],
+   [
+    154.643,
+    162.744,
+    "Diverse: they cover edge cases, without a pattern that you did not intend. Structured: they sit in clear tags, apart from the instructions."
+   ],
+   [
+    163.894,
+    170.571,
+    "Then cover the hard boundaries, such as fraud against a failed payment. Vary the length and the wording."
+   ],
+   [
+    171.521,
+    178.67,
+    "Balance the labels, or match the mix in production. And include one example where the right answer is the fallback, such as other."
+   ],
+   [
+    180.67,
+    188.369,
+    "Two warnings. Never use inputs from your test set as examples. With them in the prompt, your score measures memory."
+   ],
+   [
+    189.319,
+    198.246,
+    "And do not stuff in a long list of edge cases. An article from Anthropic on context engineering asks for a few canonical examples instead."
+   ],
+   [
+    199.196,
+    202.949,
+    "Canonical means clear, typical cases that show the pattern well."
+   ],
+   [
+    204.949,
+    213.848,
+    "So, back to the random labels. Why did accuracy barely drop? Examples teach shape, more than answers."
+   ],
+   [
+    214.998,
+    221.253,
+    "So pick a few, aim them at real mistakes, and read the outputs for patterns that you never meant to teach."
+   ],
+   [
+    222.203,
+    226.643,
+    "Next: how many examples do you need? The experts disagree."
+   ]
+  ],
+  "w04d2-test": [
+   [
+    0.8,
+    7.018,
+    "How many examples do you need? Good sources give different answers, and you need to know all of them."
+   ],
+   [
+    7.968,
+    15.064,
+    "Anthropic says three to five. A paper on the Deep Seek R one model says that examples make that model worse."
+   ],
+   [
+    16.214,
+    20.026,
+    "So who is right? Pause, and make a guess."
+   ],
+   [
+    22.026,
+    27.505,
+    "Start with the advice. Anthropic: use three to five examples, for best results."
+   ],
+   [
+    28.455,
+    35.393,
+    "Open A I, on reasoning models: these models often need no examples, so try zero-shot first."
+   ],
+   [
+    36.343,
+    43.151,
+    "The guide for G P T six adds: keep examples only when they encode a product requirement, or fix a measured gap."
+   ],
+   [
+    44.101,
+    52.577,
+    "The paper on Deep Seek R one: few-shot prompting consistently degrades the performance of that model. Describe the problem and the format instead."
+   ],
+   [
+    53.527,
+    60.174,
+    "And Eugene Yan uses at least a dozen. He says that three to five can overfit, and he wants the label mix to match production."
+   ],
+   [
+    62.174,
+    67.644,
+    "Why do they disagree? They tested different models on different tasks."
+   ],
+   [
+    68.794,
+    72.749,
+    "Notice that both warnings against examples come from reasoning models."
+   ],
+   [
+    73.899,
+    79.919,
+    "So nobody can tell you the right number for your model and your task. A small test can, in about twenty minutes."
+   ],
+   [
+    81.919,
+    90.624,
+    "Try the test on one real case. You tag refund requests with one of four reason labels, such as wrong amount and cancelled service."
+   ],
+   [
+    91.574,
+    98.755,
+    "You have twenty-four labeled messages. Put eight in an example pool, and sixteen in a test set."
+   ],
+   [
+    99.705,
+    103.885,
+    "The split comes first, so no test answer can leak into the prompt."
+   ],
+   [
+    105.885,
+    111.697,
+    "Run zero-shot on the sixteen test messages. Say that it scores twelve of sixteen."
+   ],
+   [
+    112.847,
+    119.525,
+    "Now read the four misses, and look past the score. Three of them say: I was charged after I cancelled."
+   ],
+   [
+    120.475,
+    125.268,
+    "Why did the model get those three wrong? Pause, and make a guess."
+   ],
+   [
+    128.468,
+    131.497,
+    "They mention an amount, so the model tagged them wrong amount."
+   ],
+   [
+    133.497,
+    137.156,
+    "Write three examples from the pool, aimed at that confusion."
+   ],
+   [
+    138.106,
+    145.392,
+    "One is a cancelled service that mentions an amount. One is a real wrong amount. And one is other."
+   ],
+   [
+    146.342,
+    150.286,
+    "That gives one example per confusing label, so no label dominates."
+   ],
+   [
+    152.286,
+    160.167,
+    "Run few-shot on the same sixteen messages, with the same model and the same rules. Say that it scores fifteen of sixteen."
+   ],
+   [
+    161.117,
+    168.556,
+    "The three targeted misses are fixed, and nothing that was right broke. You can name the cases that it fixed, so the change is real."
+   ],
+   [
+    169.506,
+    178.306,
+    "The examples add about one hundred twenty input tokens per call. That cost is small for this gain, so keep them, and save the prompt as a new version."
+   ],
+   [
+    180.306,
+    186.212,
+    "Now a word on noise. With twenty test cases, one case moves the score by five points."
+   ],
+   [
+    187.162,
+    193.131,
+    "A gap of one or two cases can be noise. So run each prompt twice before you decide."
+   ],
+   [
+    194.081,
+    199.893,
+    "And when you switch models, run both prompts again. A reasoning model can need no examples at all."
+   ],
+   [
+    201.893,
+    210.384,
+    "A third option sits between fixed examples and none. Dynamic few-shot picks the most similar labeled examples for each input."
+   ],
+   [
+    211.334,
+    218.772,
+    "Embed every pool example once. For each new input, embed it too, and put the closest few examples in the prompt."
+   ],
+   [
+    219.722,
+    229.515,
+    "In a classification guide from Anthropic, a simple prompt scored point seven four on sixty-eight test tickets. Five retrieved examples per ticket raised it to point nine four."
+   ],
+   [
+    231.515,
+    238.974,
+    "So, back to the question. Who is right about the number? Your own test, on your own model."
+   ],
+   [
+    239.924,
+    245.886,
+    "Split first. Read the misses. And keep only the examples that fix them."
+   ],
+   [
+    246.836,
+    250.081,
+    "Next, we look at models that think before they answer."
    ]
   ]
  },
@@ -433,10 +764,480 @@
      1.106
     ]
    ]
+  },
+  "w04d2-teach": {
+   "algieba": [
+    [
+     0.8,
+     3.646
+    ],
+    [
+     5.346,
+     3.042
+    ],
+    [
+     9.488,
+     1.301
+    ],
+    [
+     11.889,
+     1.663
+    ],
+    [
+     15.702,
+     1.659
+    ],
+    [
+     18.26,
+     5.385
+    ],
+    [
+     24.745,
+     2.836
+    ],
+    [
+     28.681,
+     3.894
+    ],
+    [
+     33.875,
+     7.03
+    ],
+    [
+     43.055,
+     2.153
+    ],
+    [
+     45.908,
+     2.68
+    ],
+    [
+     49.688,
+     3.642
+    ],
+    [
+     54.03,
+     2.145
+    ],
+    [
+     57.476,
+     3.383
+    ],
+    [
+     61.559,
+     3.39
+    ],
+    [
+     67.099,
+     1.5
+    ],
+    [
+     69.299,
+     3.095
+    ],
+    [
+     73.494,
+     4.258
+    ],
+    [
+     78.452,
+     2.651
+    ],
+    [
+     82.203,
+     3.094
+    ],
+    [
+     86.398,
+     0.58
+    ],
+    [
+     87.877,
+     3.239
+    ],
+    [
+     91.816,
+     2.429
+    ],
+    [
+     96.396,
+     2.414
+    ],
+    [
+     99.509,
+     6.511
+    ],
+    [
+     107.12,
+     5.099
+    ],
+    [
+     113.319,
+     3.884
+    ],
+    [
+     118.303,
+     3.1
+    ],
+    [
+     122.303,
+     1.503
+    ],
+    [
+     125.956,
+     3.09
+    ],
+    [
+     129.745,
+     1.542
+    ],
+    [
+     132.388,
+     2.771
+    ],
+    [
+     135.858,
+     4.328
+    ],
+    [
+     141.286,
+     3.941
+    ],
+    [
+     147.377,
+     2.42
+    ],
+    [
+     150.497,
+     3.046
+    ],
+    [
+     154.643,
+     3.906
+    ],
+    [
+     159.249,
+     3.345
+    ],
+    [
+     163.894,
+     4.246
+    ],
+    [
+     168.839,
+     1.582
+    ],
+    [
+     171.521,
+     2.708
+    ],
+    [
+     174.928,
+     3.592
+    ],
+    [
+     180.67,
+     0.842
+    ],
+    [
+     182.412,
+     2.391
+    ],
+    [
+     185.503,
+     2.716
+    ],
+    [
+     189.319,
+     2.969
+    ],
+    [
+     192.987,
+     5.109
+    ],
+    [
+     199.196,
+     3.603
+    ],
+    [
+     204.949,
+     2.213
+    ],
+    [
+     207.862,
+     2.167
+    ],
+    [
+     211.129,
+     2.569
+    ],
+    [
+     214.998,
+     6.105
+    ],
+    [
+     222.203,
+     1.974
+    ],
+    [
+     225.277,
+     1.216
+    ]
+   ]
+  },
+  "w04d2-test": {
+   "algieba": [
+    [
+     0.8,
+     1.413
+    ],
+    [
+     3.313,
+     3.556
+    ],
+    [
+     7.968,
+     1.758
+    ],
+    [
+     10.426,
+     4.487
+    ],
+    [
+     16.214,
+     0.994
+    ],
+    [
+     18.308,
+     1.567
+    ],
+    [
+     22.026,
+     1.102
+    ],
+    [
+     24.027,
+     3.328
+    ],
+    [
+     28.455,
+     6.788
+    ],
+    [
+     36.343,
+     6.658
+    ],
+    [
+     44.101,
+     5.292
+    ],
+    [
+     50.093,
+     2.334
+    ],
+    [
+     53.527,
+     1.963
+    ],
+    [
+     56.19,
+     3.834
+    ],
+    [
+     62.174,
+     1.146
+    ],
+    [
+     64.42,
+     3.074
+    ],
+    [
+     68.794,
+     3.805
+    ],
+    [
+     73.899,
+     2.878
+    ],
+    [
+     77.477,
+     2.292
+    ],
+    [
+     81.919,
+     2.184
+    ],
+    [
+     84.803,
+     5.671
+    ],
+    [
+     91.574,
+     2.265
+    ],
+    [
+     94.54,
+     4.065
+    ],
+    [
+     99.705,
+     4.03
+    ],
+    [
+     105.885,
+     2.598
+    ],
+    [
+     109.183,
+     2.365
+    ],
+    [
+     112.847,
+     2.778
+    ],
+    [
+     116.325,
+     3.05
+    ],
+    [
+     120.475,
+     1.96
+    ],
+    [
+     123.535,
+     1.583
+    ],
+    [
+     128.468,
+     2.879
+    ],
+    [
+     133.497,
+     3.509
+    ],
+    [
+     138.106,
+     2.458
+    ],
+    [
+     141.265,
+     1.952
+    ],
+    [
+     143.917,
+     1.325
+    ],
+    [
+     146.342,
+     3.794
+    ],
+    [
+     152.286,
+     5.001
+    ],
+    [
+     157.987,
+     2.029
+    ],
+    [
+     161.117,
+     3.403
+    ],
+    [
+     165.22,
+     3.186
+    ],
+    [
+     169.506,
+     3.543
+    ],
+    [
+     173.749,
+     4.407
+    ],
+    [
+     180.306,
+     1.273
+    ],
+    [
+     182.278,
+     3.783
+    ],
+    [
+     187.162,
+     2.409
+    ],
+    [
+     190.47,
+     2.511
+    ],
+    [
+     194.081,
+     2.74
+    ],
+    [
+     197.521,
+     2.222
+    ],
+    [
+     201.893,
+     3.245
+    ],
+    [
+     205.838,
+     4.396
+    ],
+    [
+     211.334,
+     2.402
+    ],
+    [
+     214.436,
+     4.186
+    ],
+    [
+     219.722,
+     5.718
+    ],
+    [
+     226.14,
+     3.226
+    ],
+    [
+     231.515,
+     1.767
+    ],
+    [
+     233.982,
+     1.646
+    ],
+    [
+     236.728,
+     2.096
+    ],
+    [
+     239.924,
+     0.899
+    ],
+    [
+     241.723,
+     0.908
+    ],
+    [
+     243.531,
+     2.205
+    ],
+    [
+     246.836,
+     3.094
+    ]
+   ]
   }
  },
  "vlen": {
-  "w04d2-shot": "3:14"
+  "w04d2-shot": "3:14",
+  "w04d2-teach": "3:47",
+  "w04d2-test": "4:11"
  },
  "listen": {
   "voices": {

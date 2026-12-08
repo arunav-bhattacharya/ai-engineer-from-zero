@@ -80,7 +80,7 @@
         D.Model({ x: FL.model.x, y: FL.model.y, highlight: on(1) && lt < L[2] }) +
         fade(D.Photo({ x: FL.photo.x, y: FL.photo.y, highlight: on(3) }), inA(lt, L[3]));
       var over = rail('What you know: tokens', 'ink', inA(lt, 0.3)) + name(FL.docs, 'text') + name(FL.model, 'the model');
-      over += fade(P({ x: FL.model.x + 116, y: FL.model.y + 10, text: 'you pay per token, in and out', tone: 'sand' }), inA(lt, L[1] + .3));
+      over += fade(P({ x: FL.model.x + 140, y: FL.model.y + 10, text: 'you pay per token, in and out', tone: 'sand' }), inA(lt, L[1] + .3));
       over += fade(P({ x: FL.docs.x - 4, y: FL.docs.y - 40, text: 'a few characters per token', tone: 'plain' }), inA(lt, L[2] + .3));
       over += fade(name(FL.photo, 'a photo'), inA(lt, L[3])) + fade(P({ x: -86, y: 98, text: 'pixels to tokens: how?', tone: 'violet' }), inA(lt, L[3] + .6));
       var pk = loop(Lk.tm.pts, lt, 0.4, 99, 1.3, 'mine') + (on(2) ? loop(Lk.dt.pts, lt, L[2] + .3, 99, 1.3, 'req') : '');
@@ -144,7 +144,7 @@
         fade(D.Docs({ x: ML.q.x, y: ML.q.y, count: 1 }), inA(lt, L[2]));
       var over = rail('The scanner has a name: the vision encoder', 'ink', inA(lt, 0.3)) + name(ML.photo, 'bill photo') + name(ML.enc, 'vision encoder', null, lt < L[2] ? 'violet' : 'plain');
       over += fade(P({ x: ML.photo.x - 6, y: ML.photo.y - 28, text: 'patch → vector', tone: 'violet' }), inA(lt, L[1] + .3));
-      over += fade(name(ML.q, 'your question') + P({ x: ML.model.x + 110, y: ML.model.y + 14, text: 'one patch = one token', tone: 'mint' }), inA(lt, L[2] + .3));
+      over += fade(name(ML.q, 'your question') + P({ x: ML.model.x + 122, y: ML.model.y + 14, text: 'one patch = one token', tone: 'mint' }), inA(lt, L[2] + .3));
       over += col([['file size: not in the math', 'sand'], ['width × height: all that counts', 'mint']], 230, 50, lt, L[3] + .3, 1.4);
       var pk = (on(1) ? loop(Lk.pe.pts, lt, L[1] + .2, 99, 1.2, 'mine') : '') + (on(2) ? loop(Lk.em.pts, lt, L[2] + .2, 99, 1.2, 'mine') + loop(Lk.qm.pts, lt, L[2] + .6, 99, 1.3, 'req') : '');
       return { links: links(Lk), ents: ents, packets: pk, over: over };

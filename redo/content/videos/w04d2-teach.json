@@ -1,0 +1,91 @@
+{
+ "slug": "w04d2-teach",
+ "title": "What examples really teach",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Take four solved examples, and swap every label for a random one. Now the answers in the examples are wrong.",
+    "What happens to accuracy? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "shape",
+   "beat": "BREAK + SHOW",
+   "lines": [
+    "Accuracy barely drops. Min and colleagues ran this test, and the shape of the task mattered more than the right answers.",
+    "The shape means the format, and the set of labels.",
+    "The model already knows what cancelled or overcharged means, from training.",
+    "So the examples mostly tell it three things: which task this is, which labels exist, and what an answer looks like."
+   ]
+  },
+  {
+   "id": "bias",
+   "beat": "SHOW",
+   "lines": [
+    "Two more results point the same way. Zhao and colleagues found majority label bias.",
+    "Models favor the label that they see most often in the examples. They also favor labels near the end.",
+    "Then Lu and colleagues changed only the order of the same examples. Results moved from near the best known score to near random."
+   ]
+  },
+  {
+   "id": "copy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Recall the new support agent. The agent learns from five tickets that a senior agent handles.",
+    "The senior agent writes two-line replies, and signs each one: Thanks, Sam. Soon every reply from the new agent looks the same.",
+    "The new agent copies what they see, bad habits included.",
+    "Map it. The new agent is the model, and the five tickets are the examples. The signature is a pattern that you never meant to teach."
+   ]
+  },
+  {
+   "id": "leaks",
+   "beat": "SHOW",
+   "lines": [
+    "Look for the same accidents in your outputs. Every example reply has two lines, so every real reply has two lines, even when it needs five.",
+    "All the examples mention electric bills, so the model guesses electric for unclear lines.",
+    "One example with a wrong label spreads that mistake to similar inputs.",
+    "And real-looking names and amounts can leak into answers. So use clearly fake data."
+   ]
+  },
+  {
+   "id": "fixtures",
+   "beat": "NAME",
+   "lines": [
+    "So the model copies everything in your examples. Choose them like test fixtures.",
+    "Think of the fixtures for a test of a payment state machine. You cover the happy path once, and spend most of the effort on the edge transitions.",
+    "Aim your examples the same way: at the cases where the model goes wrong without them."
+   ]
+  },
+  {
+   "id": "pick",
+   "beat": "SHOW",
+   "lines": [
+    "Anthropic asks for three qualities. Relevant: the examples mirror your real inputs.",
+    "Diverse: they cover edge cases, without a pattern that you did not intend. Structured: they sit in clear tags, apart from the instructions.",
+    "Then cover the hard boundaries, such as fraud against a failed payment. Vary the length and the wording.",
+    "Balance the labels, or match the mix in production. And include one example where the right answer is the fallback, such as other."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Two warnings. Never use inputs from your test set as examples. With them in the prompt, your score measures memory.",
+    "And do not stuff in a long list of edge cases. An article from Anthropic on context engineering asks for a few canonical examples instead.",
+    "Canonical means clear, typical cases that show the pattern well."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the random labels. Why did accuracy barely drop? Examples teach shape, more than answers.",
+    "So pick a few, aim them at real mistakes, and read the outputs for patterns that you never meant to teach.",
+    "Next: how many examples do you need? The experts disagree."
+   ]
+  }
+ ]
+}

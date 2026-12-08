@@ -1,0 +1,100 @@
+{
+ "slug": "w04d2-test",
+ "title": "How many examples? Run a small test",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "How many examples do you need? Good sources give different answers, and you need to know all of them.",
+    "Anthropic says three to five. A paper on the Deep Seek R one model says that examples make that model worse.",
+    "So who is right? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "sources",
+   "beat": "FAMILIAR + SHOW",
+   "lines": [
+    "Start with the advice. Anthropic: use three to five examples, for best results.",
+    "Open A I, on reasoning models: these models often need no examples, so try zero-shot first.",
+    "The guide for G P T six adds: keep examples only when they encode a product requirement, or fix a measured gap.",
+    "The paper on Deep Seek R one: few-shot prompting consistently degrades the performance of that model. Describe the problem and the format instead.",
+    "And Eugene Yan uses at least a dozen. He says that three to five can overfit, and he wants the label mix to match production."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Why do they disagree? They tested different models on different tasks.",
+    "Notice that both warnings against examples come from reasoning models.",
+    "So nobody can tell you the right number for your model and your task. A small test can, in about twenty minutes."
+   ]
+  },
+  {
+   "id": "split",
+   "beat": "SHOW",
+   "lines": [
+    "Try the test on one real case. You tag refund requests with one of four reason labels, such as wrong amount and cancelled service.",
+    "You have twenty-four labeled messages. Put eight in an example pool, and sixteen in a test set.",
+    "The split comes first, so no test answer can leak into the prompt."
+   ]
+  },
+  {
+   "id": "zero",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Run zero-shot on the sixteen test messages. Say that it scores twelve of sixteen.",
+    "Now read the four misses, and look past the score. Three of them say: I was charged after I cancelled.",
+    "Why did the model get those three wrong? Pause, and make a guess.",
+    "They mention an amount, so the model tagged them wrong amount."
+   ]
+  },
+  {
+   "id": "aim",
+   "beat": "SHOW",
+   "lines": [
+    "Write three examples from the pool, aimed at that confusion.",
+    "One is a cancelled service that mentions an amount. One is a real wrong amount. And one is other.",
+    "That gives one example per confusing label, so no label dominates."
+   ]
+  },
+  {
+   "id": "few",
+   "beat": "SHOW",
+   "lines": [
+    "Run few-shot on the same sixteen messages, with the same model and the same rules. Say that it scores fifteen of sixteen.",
+    "The three targeted misses are fixed, and nothing that was right broke. You can name the cases that it fixed, so the change is real.",
+    "The examples add about one hundred twenty input tokens per call. That cost is small for this gain, so keep them, and save the prompt as a new version."
+   ]
+  },
+  {
+   "id": "noise",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now a word on noise. With twenty test cases, one case moves the score by five points.",
+    "A gap of one or two cases can be noise. So run each prompt twice before you decide.",
+    "And when you switch models, run both prompts again. A reasoning model can need no examples at all."
+   ]
+  },
+  {
+   "id": "dynamic",
+   "beat": "SHOW",
+   "lines": [
+    "A third option sits between fixed examples and none. Dynamic few-shot picks the most similar labeled examples for each input.",
+    "Embed every pool example once. For each new input, embed it too, and put the closest few examples in the prompt.",
+    "In a classification guide from Anthropic, a simple prompt scored point seven four on sixty-eight test tickets. Five retrieved examples per ticket raised it to point nine four."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the question. Who is right about the number? Your own test, on your own model.",
+    "Split first. Read the misses. And keep only the examples that fix them.",
+    "Next, we look at models that think before they answer."
+   ]
+  }
+ ]
+}
