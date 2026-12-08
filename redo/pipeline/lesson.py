@@ -10,7 +10,7 @@ Sources (written by hand, per the isometric-lesson-diagrams skill):
   redo/content/videos/SLUG.json     a video script (SLUG starts with LID-)
   redo/site/scenes/LID.js           the stage scenes, scene(step, beat)
   redo/videos/SLUG.iso.js           House 3D frames, draw(t)
-  redo/videos/SLUG.manim.py         the Manim twin, one Scene class
+  redo/videos/SLUG.manim.py         the Manim twin, one Scene class (optional: made after every House 3D video)
 Stages:
   check    the sources exist and parse; prints what is missing
   preview  build the page with no media yet (redo/sample/LID/index.html), to check text and the stage before TTS
@@ -105,9 +105,8 @@ def check():
     if not vs and planned: print("  MISSING video script: redo/content/videos/" + planned[0]["slug"] + ".json"); ok = False
     for v in vs:
         slug = v.stem
-        for ext in (".iso.js", ".manim.py"):
-            f = REPO / "redo/videos" / (slug + ext)
-            if not f.exists(): print(f"  MISSING {f.relative_to(REPO)}"); ok = False
+        f = REPO / "redo/videos" / (slug + ".iso.js")  # Manim (.manim.py) comes later, after every House 3D video
+        if not f.exists(): print(f"  MISSING {f.relative_to(REPO)}"); ok = False
     print("  check:", "ok" if ok else "incomplete")
     return ok
 
@@ -176,8 +175,10 @@ def render():
         part = WORK / f"{slug}-iso.mp4"
         run(["node", HERE / "render_iso.js", REPO / f"redo/videos/{slug}.iso.js", tl, part, f"--jobs={opt.get('jobs', 4)}"], env=env)
         shutil.copy(part, OUT / f"video/{slug}-iso.mp4"); shutil.copy(part.with_suffix(".jpg"), OUT / f"video/{slug}-iso.jpg")
-        # Manim: 2560 x 1440, 30 fps, scenes wait for their lines by start time
-        py = REPO / f"redo/videos/{slug}.manim.py"; cls = scene_class(py); md = WORK / "manim"
+        # Manim: 2560 x 1440, 30 fps, scenes wait for their lines by start time. Optional: House 3D first, Manim later.
+        py = REPO / f"redo/videos/{slug}.manim.py"
+        if not py.exists(): print(f"  {slug}: no Manim source yet, House 3D only"); continue
+        cls = scene_class(py); md = WORK / "manim"
         run([MPY, "-m", "manim", "-r", "2560,1440", "--fps", "30", "--media_dir", md, "--disable_caching", "-v", "WARNING", py, cls],
             env=dict(os.environ, TIMELINE=str(tl)))
         mp4 = next(md.glob(f"videos/{py.stem}/1440p30/{cls}.mp4"))

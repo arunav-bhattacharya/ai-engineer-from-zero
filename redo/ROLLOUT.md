@@ -22,9 +22,11 @@ For each lesson in your week, make:
 1. the lesson text (`redo/content/LID.json`),
 2. the guided tour (`redo/content/LID.tour.json`) and its stage scenes (`redo/site/scenes/LID.js`),
 3. the Listen track (`redo/content/LID.narration.json`),
-4. the **first** video only, in both styles: the script (`redo/content/videos/SLUG.json`), House 3D (`redo/videos/SLUG.iso.js`) and Manim (`redo/videos/SLUG.manim.py`). `lesson.py LID check` prints the slug and title of the first video. A lesson with no planned video gets no video.
+4. the **first** video only, in House 3D: the script (`redo/content/videos/SLUG.json`) and House 3D (`redo/videos/SLUG.iso.js`). `lesson.py LID check` prints the slug and title of the first video. A lesson with no planned video gets no video.
 
 Male voice (algieba) only. The Female voice and the other videos come later. Do not ask about this.
+
+House 3D first, Manim last. The owner: "Do the House 3D videos first, then once all the videos and lessons are done, you can focus on the Manim style videos." So a new video gets no `SLUG.manim.py`; `lesson.py` then renders House 3D only, and the page plays House 3D when a reader picks Manim. A Manim file that is already written may stay, but do not start new ones. Manim versions of every video are on the redo/RETROFIT.md list.
 
 ## Where the facts come from
 
@@ -47,10 +49,10 @@ The old lesson is `web/data/course-full.json` → `lessons[LID]`: its sections, 
 
 Run everything from the repo root with the voice venv: `PY=~/voice-samples/.venv/bin/python`.
 
-1. Write the seven sources (six if the lesson has no video).
+1. Write the six sources (five if the lesson has no video).
 2. `python3 redo/pipeline/lint.py LID` must print 0 errors. Read the notes too.
 3. `$PY redo/pipeline/lesson.py LID check preview stage estills`. Look at every PNG in `.work/LID/stage/` (light and dark) and `.work/LID/est-stills/SLUG/`. Fix overlaps, clipped pills, links off the axes, hidden arrowheads. Repeat until clean.
-4. Test Manim at low quality before the voice run:
+4. Only for a video that already has a Manim file: test Manim at low quality before the voice run:
    `TIMELINE=$PWD/.work/LID/SLUG.est.timeline.json .tools/mvenv/bin/python -m manim -ql --media_dir .work/LID/mq --disable_caching -v WARNING redo/videos/SLUG.manim.py CLASS` (CLASS is the Scene class in that file)
    (in a worktree, use the main checkout's `.tools/mvenv/bin/python`). Grab one frame per scene with ffmpeg and look at them.
 5. `$PY redo/pipeline/lesson.py LID jobs tts align audio stills`. The voice reads whole passages (one take per scene, tour step or Listen paragraph); `align` cuts them into sentences with speech-to-text and voices a bad take again by itself. `tts` and `render` take a machine-wide lock, so they wait while another session voices or renders: that is expected. `align` must end with "0 bad". Read the `CHECK` lines (see the skill) and look at the stills.

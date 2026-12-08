@@ -319,6 +319,8 @@
     if (!BUF[src]) BUF[src] = fetch(src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(function (ab) { return new Promise(function (ok, no) { ac().decodeAudioData(ab, ok, no); }); });
     return BUF[src];
   }
+  // a video without a Manim render yet plays in House 3D (older pages list no styles: both)
+  function styleOf(it) { return (it.styles || ['iso', 'manim']).indexOf(vopt.style) >= 0 ? vopt.style : 'iso'; }
   function voiceFor(it) { var s = it.sent || {}; return s[vopt.voice] ? vopt.voice : (Object.keys(s)[0] || vopt.voice); }
   // A player for one video box. item = {slug, base, cues, sent, vlen, title}
   function Player(box) {
@@ -367,11 +369,11 @@
     // Point the player at the chosen style and voice; keep the place unless a new item starts at t0
     P.refresh = function (t0, autoplay) {
       var it = P.item; if (!it) return;
-      var t = t0 != null ? t0 : (v.currentTime || 0), was = autoplay != null ? autoplay : !v.paused, vo = voiceFor(it);
-      var vs = it.base + 'video/' + it.slug + '-' + VSTYLE[vopt.style].file + '.mp4' + vq(it.base), as = it.base + 'vvoice/' + vo + '/' + it.slug + '.mp3' + vq(it.base);
-      if (P.sub) P.sub.textContent = VSTYLE[vopt.style].label + ' · ' + VNAME[vo] + ' voice' + (it.vlen ? ' · ' + it.vlen : '');
+      var t = t0 != null ? t0 : (v.currentTime || 0), was = autoplay != null ? autoplay : !v.paused, vo = voiceFor(it), st = VSTYLE[styleOf(it)];
+      var vs = it.base + 'video/' + it.slug + '-' + st.file + '.mp4' + vq(it.base), as = it.base + 'vvoice/' + vo + '/' + it.slug + '.mp3' + vq(it.base);
+      if (P.sub) P.sub.textContent = st.label + ' · ' + VNAME[vo] + ' voice' + (it.vlen ? ' · ' + it.vlen : '');
       if (v.getAttribute('src') !== vs) {
-        stopAll(); v.pause(); v.setAttribute('poster', it.base + 'video/' + it.slug + '-' + VSTYLE[vopt.style].file + '.jpg' + vq(it.base)); v.setAttribute('src', vs);
+        stopAll(); v.pause(); v.setAttribute('poster', it.base + 'video/' + it.slug + '-' + st.file + '.jpg' + vq(it.base)); v.setAttribute('src', vs);
         v.addEventListener('loadedmetadata', function f() { v.removeEventListener('loadedmetadata', f); if (t > 0) v.currentTime = Math.min(t, (v.duration || t + 1) - 0.5); if (was) v.play(); });
       } else if (t0 != null) { v.currentTime = t0; if (was) v.play(); }
       if (P.src !== as) { P.src = as; if (P.mode === 'el') { a.setAttribute('src', as); a.load(); } if (!v.paused) schedule(); }
@@ -382,7 +384,7 @@
   }
   var players = [].map.call(document.querySelectorAll('.vidcard .vid[data-topic]'), function (box) {
     var slug = box.dataset.topic, P = Player(box);
-    P.item = { slug: slug, base: '', cues: (MEDIA.cues || {})[slug], sent: (MEDIA.sent || {})[slug], vlen: (MEDIA.vlen || {})[slug] };
+    P.item = { slug: slug, base: '', cues: (MEDIA.cues || {})[slug], sent: (MEDIA.sent || {})[slug], vlen: (MEDIA.vlen || {})[slug], styles: (MEDIA.styles || {})[slug] };
     return P;
   });
   function refreshAll() { players.forEach(function (P) { P.refresh(); }); if (thP && thP.item) thP.refresh(); }
@@ -407,7 +409,7 @@
   function tallyCount(c, noun) { noun = noun || 'video'; var n = c.n + ' ' + noun + (c.n === 1 ? '' : 's'); return c.r === c.n || !c.r ? n : c.r + ' of ' + n + ' ready'; }
   function tallyLine(c, noun) { return tallyCount(c, noun) + ' · ' + (c.r ? span(c.t) : 'coming soon'); }
   function media(it) {
-    if (it.base === '' && (MEDIA.cues || {})[it.slug]) return Promise.resolve({ cues: MEDIA.cues[it.slug], sent: MEDIA.sent[it.slug], vlen: MEDIA.vlen[it.slug] });
+    if (it.base === '' && (MEDIA.cues || {})[it.slug]) return Promise.resolve({ cues: MEDIA.cues[it.slug], sent: MEDIA.sent[it.slug], vlen: MEDIA.vlen[it.slug], styles: (MEDIA.styles || {})[it.slug] });
     if (!MCACHE[it.slug]) MCACHE[it.slug] = fetch(it.base + 'video/' + it.slug + '.media.json' + vq(it.base)).then(function (r) { return r.json(); });
     return MCACHE[it.slug];
   }
@@ -451,7 +453,7 @@
     $('thTitle').textContent = it.title; $('thSub').textContent = 'Week ' + it.week + ' · ' + it.ltitle;
     $('thPrev').disabled = avail(i - 1, -1) < 0; $('thNext').disabled = avail(i + 1, 1) < 0;
     plMark();
-    media(it).then(function (m) { thP.open({ slug: it.slug, base: it.base, cues: m.cues, sent: m.sent, vlen: m.vlen }, t0 || 0, autoplay); });
+    media(it).then(function (m) { thP.open({ slug: it.slug, base: it.base, cues: m.cues, sent: m.sent, vlen: m.vlen, styles: m.styles }, t0 || 0, autoplay); });
     store.set('afz-pl', { slug: it.slug, t: t0 || 0 });
   }
   function thOpen() {

@@ -219,10 +219,13 @@ for lid in CF["order"]:
     apl.append({"lid": lid, "title": X["title"] if lid == X["id"] else les["title"], "week": les["week"], "wtitle": WTS.get(les["week"], ""),
                 "base": base, "has": sec is not None, "sec": sec})
 MEDIA["aplaylist"] = apl
+# the styles each video has: House 3D always; Manim only once it is rendered (owner: House 3D first, Manim later)
+MEDIA["styles"] = {v["slug"]: ["iso"] + (["manim"] if (OUT / "video" / f'{v["slug"]}-manim.mp4').exists() else []) for v in videos}
 # each video's cues and sentence timings, for the playlist to fetch from another lesson
 for v in videos:
     sl = v["slug"]; (OUT / "video").mkdir(parents=True, exist_ok=True)
-    json.dump({"cues": MEDIA["cues"][sl], "sent": MEDIA["sent"][sl], "vlen": MEDIA["vlen"][sl]}, open(OUT / "video" / f"{sl}.media.json", "w"), ensure_ascii=False)
+    json.dump({"cues": MEDIA["cues"][sl], "sent": MEDIA["sent"][sl], "vlen": MEDIA["vlen"][sl], "styles": MEDIA["styles"][sl]},
+              open(OUT / "video" / f"{sl}.media.json", "w"), ensure_ascii=False)
 # A version for each lesson's media, added to every media link as ?v=, so a lesson voiced or rendered again gets new
 # links and no browser keeps its old files. It hashes the media files' names and sizes and the small timing files, so
 # every page works out the same version for the same lesson.

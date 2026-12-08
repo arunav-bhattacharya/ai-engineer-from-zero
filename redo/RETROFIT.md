@@ -50,6 +50,8 @@ An on-screen fix needs a new render only. A spoken fix needs a new take and a ne
 - w07d1 has no try-box code: Week 6 found that `tryit()` in build_page.py ignores `try.code`. Check the builder; then it is a rebuild only.
 - All live lessons: scan every voiced take for a loud last 80 ms (above about -30 dB; a clean take fades to -35 dB or lower), and listen to each hit. The align check passes a take that stops mid-word: Week 7 found "judge" cut off in w07d5 and a tight cut through "limits" in w07d4, before either went live. A hit needs a new take and a new render. (Reported by Week 7.)
 - Week 7 calls one bot by two names: "the bill-pay bot" and "Acme BillPay". Pick one; the spoken lines need new takes.
+- w09d1 (reported by Week 9): tour take T_w09d1_1 (step 2, beat 4). The voice reads "the question of the user" as "the user's question". Voice the take again; a clean take is on Mac 2 in `.work/w09d1`.
+- w09d2 (reported by Week 9): Listen take P_w09d2_02_00. "error" lands after the cut. Reword "...and get an error: module not found." to "...and the import fails with a module-not-found error." (the diff is `w09d2-narration-retrofit.diff` in Week 9's notes); a clean take is on Mac 2.
 
 ## 4. Not to redo (owner's decisions)
 
@@ -63,7 +65,8 @@ An on-screen fix needs a new render only. A spoken fix needs a new take and a ne
 
 ## 6. Later phases (after this list)
 
-- The other videos of each lesson (this phase made the first one only).
+- The other videos of each lesson (this phase made the first one only), in House 3D.
+- Manim versions of every video, after every lesson and every House 3D video is live. The owner: "Do the House 3D videos first, then once all the videos and lessons are done, you can focus on the Manim style videos." Videos made since then have no Manim file; the page plays House 3D for them until one exists.
 - The Female voice for every Listen track, tour and video.
 - Before public or paid use: check whether the voice-clone terms allow it.
 - Merge the week branches into main, only with the owner's OK.
