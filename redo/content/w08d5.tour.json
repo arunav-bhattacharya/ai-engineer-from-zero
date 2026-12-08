@@ -1,0 +1,141 @@
+{
+ "lesson": "w08d5",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w08d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "One big prompt labels the question, looks things up, writes the reply and checks it, in one call."
+    },
+    {
+     "text": "When it fails, you cannot see which part went wrong. So teams split the work into several calls."
+    },
+    {
+     "text": "Every pattern starts from one building block: a model with retrieval, tools and memory."
+    },
+    {
+     "text": "Your code wires the calls in five shapes: a chain, a router, parallel calls, a lead with workers, or a writer with a judge."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Pick the simplest pattern that passes your evals."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A customer asks: why was I charged a late fee this month?"
+    },
+    {
+     "text": "A short call to a small model returns one word: billing."
+    },
+    {
+     "text": "Code looks the word up in a fixed table, and the billing prompt answers."
+    },
+    {
+     "text": "A wrong label sends the question to the payments prompt, and it gets a confident, wrong answer. So measure the router on its own."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A waiter who sends each order to the right counter."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A draft reply says: Sure! Your late fee is waived, no problem at all."
+    },
+    {
+     "text": "Three checks run at the same time: is it polite, does it promise something, is it clear?"
+    },
+    {
+     "text": "The wait is about as long as the slowest call. But you pay for all three calls."
+    },
+    {
+     "text": "The promises check says yes. A free code check, such as a regex for card numbers, runs before any of them.",
+     "say": "The promises check says yes. A free code check, such as a regular expression for card numbers, runs before any of them."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Run the free code checks first."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A bigger task: compare a payment from a bank account with a payment by debit card."
+    },
+    {
+     "text": "The lead model splits it into parts at run time: cost, speed and risk."
+    },
+    {
+     "text": "Workers answer the parts at the same time."
+    },
+    {
+     "text": "The lead merges the answers: 5 model calls for one question. Research systems of this shape used about 15 times the tokens of a chat.",
+     "say": "The lead merges the answers: five model calls for one question. Research systems of this shape used about fifteen times the tokens of a chat."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The cost",
+    "Multi-agent runs used about 15 times the tokens of a chat."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The writer drafts a reply about payment PAY-0050: $100.00 on the 15th.",
+     "say": "The writer drafts a reply about payment pay zero zero five zero: one hundred dollars on the fifteenth."
+    },
+    {
+     "text": "A code check runs first: a draft over 80 words fails at once, for free.",
+     "say": "A code check runs first: a draft over eighty words fails at once, for free."
+    },
+    {
+     "text": "The judge grades against the rubric: FAIL, the reply has no date. The writer tries again with that line.",
+     "say": "The judge grades against the rubric: fail, the reply has no date. The writer tries again with that line."
+    },
+    {
+     "text": "Round 2 passes. After 3 rounds with no pass, the draft goes to a person.",
+     "say": "Round two passes. After three rounds with no pass, the draft goes to a person."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Clear criteria, code checks first, and a round cap."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The planner writes the whole plan first: get the balance, then pay $900.",
+     "say": "The planner writes the whole plan first: get the balance, then pay nine hundred dollars."
+    },
+    {
+     "text": "Code checks the plan: the tools exist, the arguments fit, the amounts stay under the limit, and no step repeats."
+    },
+    {
+     "text": "Step 2 fails the check: 900 is over the limit of 500. Nothing runs.",
+     "say": "Step two fails the check: nine hundred is over the limit of five hundred. Nothing runs."
+    },
+    {
+     "text": "The problem goes back to the planner for a new plan. After 3 plans, a person takes over.",
+     "say": "The problem goes back to the planner for a new plan. After three plans, a person takes over."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Check a plan in code before anything runs."
+   ]
+  }
+ ]
+}
