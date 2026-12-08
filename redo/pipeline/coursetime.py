@@ -10,13 +10,15 @@ import collections, glob, os, re, sys
 
 PAT = re.compile(r"\b(yesterday|tomorrow|next week|last week|earlier this week|later this week|the last lesson|"
                  r"the next lesson|last time|lesson (?:one|two|three|four|five|six|seven|eight|nine|\d))\b", re.I)
-os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
+# scan the checkout it is run in (a week worktree too); fall back to the one that holds this file
+if not os.path.isdir("redo/content"):
+    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
 live = sorted(d for d in os.listdir("web/redo") if re.fullmatch(r"w\d+(d\d+|s)?", d))
 want = sys.argv[1:] or live
 out = collections.defaultdict(collections.Counter)
 for L in want:
-    f = f"web/redo/{L}/index.html"
-    if os.path.exists(f):
+    f = next((g for g in (f"redo/sample/{L}/index.html", f"web/redo/{L}/index.html") if os.path.exists(g)), "")
+    if f:
         t = re.sub(r"<script.*?</script>|<style.*?</style>", "", open(f).read(), flags=re.S)
         for m in PAT.findall(re.sub(r"<[^>]+>", " ", t)):
             out[L]["page: " + m.lower()] += 1
