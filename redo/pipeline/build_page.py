@@ -108,7 +108,7 @@ group_open("practice", "Practice", plural(len(X["code"]), "code file") + " · 1 
 steps = "".join(f'<li><div class="prose">{lids(w["say"])}</div>' + (f'<div class="code"><pre>{w["code"]}</pre></div>' if w["code"] else "") + "</li>" for w in X["worked"]["steps"])
 card("worked", "Worked example", f'<section class="extra ido-card" id="worked"><div class="ido-eyebrow">Worked example</div><h3>{esc(X["worked"]["title"])}</h3><ol class="worked">{steps}</ol></section>')
 tabs = "".join(f'<button data-tab="c{i}" aria-pressed="{str(i == 0).lower()}">{esc(c["title"])}</button>' for i, c in enumerate(X["code"]))
-panes = "".join(f'<div class="code" data-pane="c{i}"{" hidden" if i else ""}><div class="code__bar">{esc(c["title"])}<span>{esc(c["run"])}</span></div><pre>{c["html"]}</pre></div>' for i, c in enumerate(X["code"]))
+panes = "".join(f'<div class="code" data-pane="c{i}"{" hidden" if i else ""}><div class="code__bar"><b class="code__tab">{esc(c["title"])}</b><span>{esc(c["run"])}</span></div><pre>{c["html"]}</pre></div>' for i, c in enumerate(X["code"]))
 card("code", "The code", f'<section class="extra ido-card codeset" id="code"><div class="ido-eyebrow">The code</div><div class="tabs seg" role="group">{tabs}</div>{panes}'
      f'{callout("insight", "For JVM engineers", lids(X["kotlin"]))}</section>')
 card("mistake", "Common mistake", f'<section class="extra ido-card" id="mistake">{callout("warn", "Common mistake", lids(X["mistake"]))}<div style="height:10px"></div>{callout("next", "At work", lids(X["tieIn"]))}</section>')
