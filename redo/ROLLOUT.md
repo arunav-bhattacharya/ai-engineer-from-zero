@@ -38,6 +38,7 @@ The old lesson is `web/data/course-full.json` → `lessons[LID]`: its sections, 
 - Never name a real bank or employer: use made-up companies and data.
 - No dates on the site. For course time, say the week and day number (for example "in Week 3" or w03d2). A fact that carries a date (an API version, a model release) keeps it as month and year only.
 - Course time: name another lesson by its id on the page (w08d7) and by week and day in speech ("Week eight, Day seven"). Never "yesterday", "tomorrow", "next week", "the last lesson" or "Lesson 7": a reader who does not go one lesson a day gets lost.
+- Videos never say a week or day number, in the spoken lines or in the on-screen text (House 3D pills, Manim text). Course-time words are out too. Name the idea instead ("Error analysis found a failure.", "the bill-pay tools"), or cut the reference so the video stands alone. The page and the Listen track keep the lesson id and "Week N, Day M".
 - Spoken text (tour, Listen, video): do not write "Here is", "There is", "That is", "It is" or "Let us". The Male voice says them as contractions. Write "The plan:", "Keep this question in mind:" or "One trick helps:" instead. Lines already voiced stay.
 - Readers never see the clone names (Algieba, Despina). Say Male voice or Female voice.
 - Spoken text (tour `say`, narration, video lines): numbers in words, IDs spelled out ("P one zero zero three"), no code, paths, URLs or symbols.

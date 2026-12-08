@@ -26,6 +26,16 @@ Live pages and scripts still say "yesterday", "tomorrow", "next week", "the last
 - Before a new take, check the new line for "Here is" and "There is" (the Male voice contracts them). Lines already voiced with "here's" stay.
 - Known from the week sessions: w07d7 says "next week" on the page and twice in the narration; w08d8 says "Lesson seven" in the narration, the tour and 8 page mentions; w08d3 to w08d7 use "Today", "the last lesson" and "earlier this week".
 
+### Week and day numbers in videos
+
+The owner's rule: "Don't mention Week # or Day # in the videos". It covers spoken lines and on-screen text. Name the idea instead, or cut the reference. `coursetime.py` reports these as "video-weekday". 13 live lessons break the rule:
+
+- Spoken and on screen: w00s, w01d3, w02d6, w02d8, w06d9, w08d8, w09d2.
+- Spoken only: w05d7, w06d1, w06d2, w06d4, w09d1. w09d1 also has one on-screen "Week 8".
+- On screen only: w08d9 ("Your Week 8 loop", and one more).
+
+An on-screen fix needs a new render only. A spoken fix needs a new take and a new render. w08d2's "day one" is everyday speech ("A new teammate joins on day one"), not a course reference, so it stays.
+
 ## How to take a retrofit live
 
 Take only the scene file from the commit, never the whole lesson: `golive.sh` copies every lesson file that the week branch changed, and an older branch can bring back older media (w06d8 is one).
