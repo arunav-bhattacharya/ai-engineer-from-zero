@@ -1,0 +1,100 @@
+{
+ "slug": "w02d6-price",
+ "title": "Price it, then decide",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A support bot sends ten thousand replies a month. Each reply reads a long prompt and writes a short answer.",
+    "Which part of the bill is bigger: the long prompts, or the short answers? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "job",
+   "beat": "SHRINK",
+   "lines": [
+    "The job: a fake PayRiver support bot sends ten thousand replies a month.",
+    "Each reply uses about two thousand input tokens and three hundred output tokens.",
+    "Prices are per million tokens, so total those first. That makes twenty million tokens in, and three million out."
+   ]
+  },
+  {
+   "id": "bill",
+   "beat": "SHOW",
+   "lines": [
+    "Multiply by the list price of each model per million tokens, as of October twenty twenty-six.",
+    "Input and output have separate prices. So do them one at a time, and add.",
+    "Haiku comes to three dollars fifty a month. Sonnet comes to seventy dollars. Opus comes to one hundred forty dollars."
+   ]
+  },
+  {
+   "id": "split",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now look at the split. Output is only thirteen percent of the tokens, but about forty-three percent of the bill.",
+    "The split is the same on every model, because output costs five times input.",
+    "So the short answers cost almost as much as the long prompts. Token for token, long replies cost more than long prompts."
+   ]
+  },
+  {
+   "id": "think",
+   "beat": "BREAK",
+   "lines": [
+    "Now add what the list price hides. If a model thinks before it answers, the vendor bills those thinking tokens as output too.",
+    "Say that Sonnet thinks five hundred tokens per reply. That adds five million output tokens, and fifty dollars.",
+    "Sonnet goes from seventy dollars to one hundred twenty. The user never sees those tokens, but you pay for them."
+   ]
+  },
+  {
+   "id": "effort",
+   "beat": "SHOW",
+   "lines": [
+    "Effort is the second dial. Artificial Analysis measured Claude Opus five point five at several levels.",
+    "At medium effort, it scored fifty-one, at one dollar thirty-four per task, with first output after about ten seconds.",
+    "At max effort, it scored fifty-eight, at five dollars ninety-eight per task, with first output after about five hundred eighty-nine seconds.",
+    "So the same model cost about four and a half times more at max, and started far slower. Treat those times as relative, since they can include thinking."
+   ]
+  },
+  {
+   "id": "decide",
+   "beat": "NAME",
+   "lines": [
+    "Now decide: quality first, then price. Run Haiku on your thirty-example test.",
+    "If it passes, it saves about sixty-six dollars a month against Sonnet, and one hundred thirty-six against Opus, at this volume.",
+    "If it fails, Sonnet is the next step up. The price gap matters only after a model passes."
+   ]
+  },
+  {
+   "id": "steps",
+   "beat": "SHOW",
+   "lines": [
+    "Use one repeatable process, instead of a pick by habit. First, apply the hard limits.",
+    "Run the strongest shortlisted model, to prove that a model can do the task at all.",
+    "Then run the cheaper ones, and lower effort levels, on the same set. Keep the cheapest setup that passes your quality bar, and meets your latency target.",
+    "Keep the model I D and effort in config, and run the test again before any switch.",
+    "And if easy and hard requests differ a lot, route them to different models. The lesson Cost control and model routing shows how."
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Cost alone is a trap too. A large payments company put a support assistant on much of its chat volume in twenty twenty-four.",
+    "In May twenty twenty-five, its C E O said that the push went too far. Cost weighed too much, and quality dropped.",
+    "The company began to hire human agents again.",
+    "And when the chatbot of Air Canada invented a refund rule, a tribunal held the airline liable. Quality failures cost money."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So which part of the bill is bigger? The short answers come close, because output costs five times input.",
+    "Price each model, then let your own test decide. Keep the cheapest setup that passes it.",
+    "Treat the pick as a decision with an expiry date, because new models ship and old ones retire. And write the date next to every price that you quote."
+   ]
+  }
+ ]
+}
