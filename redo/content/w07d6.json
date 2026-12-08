@@ -1,0 +1,445 @@
+{
+ "id": "w07d6",
+ "title": "Evaluating RAG",
+ "minutes": 45,
+ "goal": "By the end, you can score retrieval and answers separately. You can also use the two scores to decide which half of the bot to fix.",
+ "guess": {
+  "q": "The answers of your RAG bot got worse after a change, and you measure only the final answers. What can you tell?",
+  "options": [
+   "That the prompt broke",
+   "That the model broke",
+   "That something broke, but not whether search or the model caused it",
+   "That the embeddings need a rebuild"
+  ],
+  "answer": 2,
+  "why": "A RAG bot fails in search or in generation, and one end score mixes them. A separate score for retrieval tells you which half moved."
+ },
+ "terms": [
+  {
+   "term": "Recall@k",
+   "plain": "Of the chunks that a question needs, the share that came back in the top k results."
+  },
+  {
+   "term": "Precision@k",
+   "plain": "Of the top k chunks returned, the share that are really relevant."
+  },
+  {
+   "term": "MRR (mean reciprocal rank)",
+   "plain": "The average of 1 divided by the rank of the first right chunk."
+  },
+  {
+   "term": "Faithfulness",
+   "plain": "The retrieved chunks support every claim in the answer."
+  },
+  {
+   "term": "Answer relevance",
+   "plain": "The answer addresses the question that was asked."
+  },
+  {
+   "term": "Leakage",
+   "plain": "Test questions shape the settings that you tune, so the score looks better than real use."
+  },
+  {
+   "term": "Hit@k",
+   "plain": "The share of questions with at least one right chunk somewhere in the top k."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Two halves, two scores",
+   "body": "Say that the answers of your bot got worse after a change. Did search break, or did the model? One overall score cannot tell you.\n\nA RAG bot can fail in two places. Search can miss the right chunk, or the model can misuse a good one. So score each half on its own. [The FAQ](https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html) puts it plainly: debug retrieval first with search metrics. Then work on answer quality with validated LLM judges, the large language models that grade answers in w07d5.\n\n- A retrieval eval asks: for each question, did the right chunks come back in the top k?\n- An answer eval asks: given those chunks, is the answer faithful and correct?\n\nRetrieval evals are cheap. They need only an embedding call and a lookup. With no chat model and no judge, the numbers are exact and repeatable. Run one before and after any change to retrieval. In week 6, you added hybrid search (keyword plus vector search) and reranking (a second, more careful sort of the results). A retrieval eval tells you if each one helped.\n\n**Score retrieval first. If search misses the right chunk, the answer scores mean little.**\n\nNext, the four numbers that score retrieval.",
+   "refs": [
+    {
+     "title": "Evals FAQ: evaluating a RAG system (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Time the two halves",
+    "minutes": 2,
+    "steps": [
+     "Replace `evals/bot.py` with the version from this lesson, which adds `search()`.",
+     "Save `w07/time_halves.py` from the box below, and run `uv run python w07/time_halves.py` twice."
+    ],
+    "expect": "Two lines, `search only` and `whole bot`, each with seconds. Search is one embedding call and a lookup. So it takes a fraction of the time of the bot, which also waits for the chat model. Read the second run, because the first one includes the time to load the models.",
+    "code": {
+     "lang": "python",
+     "title": "w07/time_halves.py",
+     "src": "# w07/time_halves.py\n# How much cheaper is the retrieval half? Time search() alone, then the whole bot.\nimport time\n\nfrom evals.bot import ask, search\n\nQUESTION = \"How far ahead can I schedule a payment?\"\nfor name, step in [(\"search only\", lambda: search(QUESTION)), (\"whole bot\", lambda: ask(QUESTION))]:\n    start = time.perf_counter()\n    step()\n    print(f\"{name:12} {time.perf_counter() - start:6.2f}s\")\n",
+     "run": "uv run python w07/time_halves.py"
+    }
+   }
+  },
+  {
+   "h": "Retrieval: four small numbers",
+   "body": "You need the expected chunks for each question, and your test set already has them in `expected_sources`. Then four small numbers tell you how search does:\n\n- Hit@k: the share of questions where at least one right chunk is in the top k.\n- Recall@k: of all the chunks that a question needs, the share that came back in the top k.\n- Precision@k: of the top k chunks, the share that are really relevant.\n- MRR (mean reciprocal rank): 1 if a right chunk came first, 0.5 if second, 0.33 if third, then averaged over all questions.\n\nFor example, the 9 pm question needs \"After the cutoff\" and \"On-time rule\". Say that the top 4 hold only \"On-time rule\", at rank 2. Then hit@4 is 1, recall@4 is 0.5, precision@4 is 0.25, and the reciprocal rank is 0.5.\n\nRecall matters most for questions that need two chunks, like the 9 pm payment. Precision has a ceiling here. A question with one right chunk can score at most 0.25 at k = 4. So read precision as a trend, and do not read it as a grade.\n\nName chunks by file and heading. Chunk numbers change when you re-chunk, but headings rarely do.\n\nSearch finds the chunks. Next, we score what the model does with them.",
+   "refs": [
+    {
+     "title": "Evals FAQ: evaluating a RAG system (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Work out the four numbers for one case",
+    "minutes": 3,
+    "steps": [
+     "Save `w07/four_numbers.py` from the box below, and run `uv run python w07/four_numbers.py`.",
+     "Check each number by hand against the ranked list that it prints.",
+     "Set `K = 6`, and run it again. Which numbers move?"
+    ],
+    "expect": "The top 4 chunk ids, with `right` next to each correct one. Then a line such as `hit@4 1   recall@4 1/2   precision@4 1/4   reciprocal rank 1/1`. With `K = 6`, recall can rise to 2/2 while precision stays low, because the extra slots hold wrong chunks too.",
+    "code": {
+     "lang": "python",
+     "title": "w07/four_numbers.py",
+     "src": "# w07/four_numbers.py\n# The four retrieval numbers for ONE case, worked out in plain steps.\nfrom evals.bot import search\nfrom evals.checks import same_source\n\nQUESTION = \"How far ahead can I schedule a payment, and what is the most I can pay at once?\"\nWANT = [\"scheduled-payments.md > Scheduling ahead\", \"scheduled-payments.md > Limits\"]\nK = 4\n\ngot = [h[\"id\"] for h in search(QUESTION, k=K)]\nright = [any(same_source(w, g) for w in WANT) for g in got]\nfor n, (g, ok) in enumerate(zip(got, right), 1):\n    print(f\"{n}  {g:45} {'right' if ok else ''}\")\nfound = [w for w in WANT if any(same_source(w, g) for g in got)]\nfirst = next((n for n, ok in enumerate(right, 1) if ok), None)\nprint(f\"\\nhit@{K} {int(bool(found))}   recall@{K} {len(found)}/{len(WANT)}   \"\n      f\"precision@{K} {sum(right)}/{K}   reciprocal rank {f'1/{first}' if first else 0}\")\n",
+     "run": "uv run python w07/four_numbers.py"
+    }
+   }
+  },
+  {
+   "h": "Answers: three relationships",
+   "body": "[Jason Liu](https://jxnl.co/writing/2025/05/19/there-are-only-6-rag-evals/) describes RAG quality as relationships between the question, the retrieved context and the answer. Three relationships do most of the work:\n\n- Context relevance: do the chunks fit the question?\n- Faithfulness: do the chunks support every claim in the answer?\n- Answer relevance: does the answer address the question?\n\nFaithfulness is the one that catches made-up facts. The popular [Ragas](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/) library scores it in two steps. It splits the answer into claims, and then it checks each claim against the chunks. The score is supported claims divided by all claims. Your judge from w07d5 checks the same rule with one verdict: pass or fail.\n\nCorrectness is a separate question. Your `includes_facts` code check from w07d4 looks for each expected fact in the answer. It covers correctness with no model call.\n\nDomain errors need their own checks too. [The FAQ](https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html) gives two examples: an adult dose given for a child in medicine, and the wrong jurisdiction in law. In bill pay, the twin is the $25 fee for a returned payment, quoted when someone asks about the $30 late fee. Both numbers are in the docs, so a faithfulness check passes it.\n\nNow you have a score for each half. Next, we read the two scores together.",
+   "refs": [
+    {
+     "title": "There are only 6 RAG evals (Jason Liu)",
+     "url": "https://jxnl.co/writing/2025/05/19/there-are-only-6-rag-evals/",
+     "kind": "read"
+    },
+    {
+     "title": "Faithfulness (Ragas docs)",
+     "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Score faithfulness claim by claim",
+    "minutes": 4,
+    "steps": [
+     "Save `w07/claims.py` from the box below.",
+     "Run `uv run python w07/claims.py`. It asks the bot a two-part question, and then it judges each sentence of the answer on its own.",
+     "Run it two more times. Does the faithfulness score stay the same?"
+    ],
+    "expect": "One line per claim, marked `supported` or `UNSUPPORTED`, then `faithfulness = k/n`. A claim with a number that the chunks lack, such as 30 days instead of 60, is unsupported. Short answers have one or two claims, so a single claim moves the score a lot.",
+    "code": {
+     "lang": "python",
+     "title": "w07/claims.py",
+     "src": "# w07/claims.py\n# Faithfulness the Ragas way: split one answer into claims and judge each claim on its own.\nimport re\n\nfrom evals.bot import ask\nfrom evals.judge import judge_grounded\n\nQUESTION = \"How far ahead can I schedule a payment, and what is the most I can pay at once?\"\nout = ask(QUESTION)\ncontext = [c[\"text\"] for c in out[\"chunks\"]]\nclaims = [s for s in re.split(r\"(?<=[.!?])\\s+\", out[\"answer\"]) if len(s.split()) > 2]\n\nsupported = 0\nfor claim in claims:\n    v = judge_grounded(QUESTION, claim, context)\n    supported += v.passed\n    print(f\"{'supported  ' if v.passed else 'UNSUPPORTED'}  {claim}\")\nprint(f\"\\nfaithfulness = {supported}/{len(claims)}\")\n",
+     "run": "uv run python w07/claims.py"
+    }
+   }
+  },
+  {
+   "h": "Read the two scores together",
+   "body": "Put the retrieval result of a case next to its answer result. The pair tells you where to look, and it stops a fix in the wrong half:\n\n- Retrieval good, answer bad: the prompt or the model is the problem. Fix the instructions, or try a stronger model.\n- Retrieval bad, answer bad: fix search first. No prompt can use a chunk that the model never saw.\n- Retrieval bad, answer good: the model answered from memory. Treat it as a hidden failure, because memory goes stale when the policy changes.\n- Retrieval good, answer good: keep it as a regression case, so that it stays good.\n\nWhen you are unsure, start with retrieval. It is cheaper to measure, and it is often the real cause.\n\nOne setting decides whether the bot gets any chunks at all. Next, the score threshold.",
+   "refs": [
+    {
+     "title": "Evals FAQ: evaluating a RAG system (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Sort your cases into four boxes",
+    "minutes": 4,
+    "steps": [
+     "Save `w07/quadrants.py` from the box below.",
+     "Run `uv run python w07/quadrants.py`. It runs search and the bot once for each answer case.",
+     "Pick one case from `retrieval good, answer bad` and one from `retrieval bad, answer bad`. Write the fix that each one needs."
+    ],
+    "expect": "Up to four lines, each with a count, a quadrant and case ids, such as `7  retrieval good, answer bad  autopay-when, late-fee, ...`. Cases in `retrieval bad, answer good` answered without a chunk that they needed. So treat them as hidden failures.",
+    "code": {
+     "lang": "python",
+     "title": "w07/quadrants.py",
+     "src": "# w07/quadrants.py\n# Put each case's retrieval result next to its answer result, and count the four quadrants.\nimport json\nfrom collections import defaultdict\nfrom pathlib import Path\n\nfrom evals.bot import ask, search\nfrom evals.checks import includes_facts, same_source\n\nTESTSET = Path(__file__).parent.parent / \"evals\" / \"testset.jsonl\"\ncases = [c for c in map(json.loads, TESTSET.open(encoding=\"utf-8\")) if c[\"type\"] == \"answer\"]\n\nquadrants = defaultdict(list)\nfor case in cases:\n    got = [h[\"id\"] for h in search(case[\"question\"])]\n    retrieval = \"good\" if all(any(same_source(w, g) for g in got) for w in case[\"expected_sources\"]) else \"bad\"\n    answer = \"good\" if includes_facts(case, ask(case[\"question\"]))[0] else \"bad\"\n    quadrants[f\"retrieval {retrieval}, answer {answer}\"].append(case[\"id\"])\nfor name, ids in sorted(quadrants.items()):\n    print(f\"{len(ids):2}  {name:30} {', '.join(ids)}\")\n",
+     "run": "uv run python w07/quadrants.py"
+    }
+   }
+  },
+  {
+   "h": "Refusals and the score threshold",
+   "body": "Out-of-scope questions test the edge of your retriever. The bot must find nothing useful and say so. The bot from week 5 refuses without a model call when no chunk clears `MIN_SCORE`. That is the lowest similarity score that a chunk can have and still count. This one number trades two failures against each other:\n\n- Set it too high, and real questions get no chunks, so the bot refuses them.\n- Set it too low, and off-topic questions get weak chunks, so the model can answer anyway.\n\nSo track two numbers together: answer cases with a right chunk, and off-topic cases with no chunks. `retrieval_eval.py` prints both for a sweep of thresholds, many values tried in a row. It searches once per case, and then it tries each threshold on the saved scores, so the sweep is fast. Pick the value where both numbers are acceptable. Then keep these cases in the set to hold it there.\n\nRetrieval changes, such as a new embedding model or reranker, shift the scores. So run the sweep again after each one.\n\nTwenty hand-written cases make a small set. Next, we grow a bigger one from your own chunks.",
+   "refs": [
+    {
+     "title": "Evals FAQ: evaluating a RAG system (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Sweep the threshold",
+    "minutes": 4,
+    "steps": [
+     "Save `evals/retrieval_eval.py`, and copy `MIN_SCORE` from `rag/retrieve.py` into it.",
+     "Run `uv run python evals/retrieval_eval.py`, and read the sweep table at the bottom.",
+     "Find the lowest threshold where every off-topic case gets no chunks. How many answer cases still hit there?"
+    ],
+    "expect": "MISS lines for cases that lost a chunk, then hit@4, recall@4 and MRR. Then one row per threshold, with two counts. Down the table, the off-topic count rises toward all of them, and the answer count falls. Your numbers depend on your embedding model and docs."
+   }
+  },
+  {
+   "h": "A bigger retrieval set from your own chunks",
+   "body": "A hand-written set of 20 or so cases is a good start, but its margin of error is wide. A retrieval case needs only the right chunk. It needs no expected answer. So you can grow the set from your own chunks, a trick that [the FAQ](https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html) and [Jason Liu](https://jxnl.co/writing/2024/05/11/low-hanging-fruit-for-rag-search) both describe. `synth_retrieval.py` does it in four steps:\n\n1. For each chunk, ask an LLM for a few questions that only this chunk answers.\n2. Save each question with the id of that chunk as its expected source.\n3. Drop broken replies, duplicates and questions that copy the chunk.\n4. Read a random sample and every miss, then score recall@k and MRR.\n\nThis keeps the rule from w07d3: the model writes only the input, and your code knows the label because it picked the chunk. At 1,000 questions, you cannot read every draft. So filters do the first pass, and you read a sample. In return, the margin on recall shrinks to about 2 or 3 points. Use this set to compare retrieval settings, and keep your hand-written cases as the main score.\n\nTwo traps make the score look better than real use:\n\n- Copied wording. A question that repeats the words of the chunk is too easy. [Chroma, a vector database company, found](https://trychroma.com/research/generative-benchmarking) that plain synthetic questions scored higher than real ones. The script drops any question that repeats 4 words in a row.\n- Leakage. If you tune settings on these questions and report on the same ones, you fit them.\n\n**Split the synthetic set by chunk, so that no chunk has questions in both halves.**\n\nTune on one half, report on the other, and keep the holdout for the end.\n\nNext, w07d7 puts the whole week into one eval suite for your bot.",
+   "refs": [
+    {
+     "title": "Generative benchmarking (Chroma)",
+     "url": "https://trychroma.com/research/generative-benchmarking",
+     "kind": "read"
+    },
+    {
+     "title": "Low-hanging fruit for RAG search (Jason Liu)",
+     "url": "https://jxnl.co/writing/2024/05/11/low-hanging-fruit-for-rag-search",
+     "kind": "read"
+    },
+    {
+     "title": "Evals skills: evaluate-rag and generate-synthetic-data (Hamel Husain and Shreya Shankar)",
+     "url": "https://github.com/ai-evals-course/evals-skills",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Generate questions from your chunks",
+    "minutes": 6,
+    "steps": [
+     "Save `evals/synth_retrieval.py` from The code.",
+     "Set `PER_CHUNK = 1` for a quick first pass, and then run `uv run python evals/synth_retrieval.py`.",
+     "Read the five `read me:` lines. Does each one sound like a question that a customer types?",
+     "Run `uv run python evals/synth_retrieval.py --score`, and read the MISS lines."
+    ],
+    "expect": "A line such as `Kept 25 questions from 32 chunks. Dropped: {...}`, with counts of copied, duplicate and broken replies. Then five sample questions, each with its chunk. The score line reads `dev: N questions, recall@4 ...` with a margin, then the weakest docs and up to five misses. With one question per chunk, the margin is wide. So set `PER_CHUNK` back to 3 for the task."
+   }
+  }
+ ],
+ "analogy": "When a payment is slow, you time each hop, from the gateway to the database query. A single total tells you only that it is slow. Timings per hop tell you where. Retrieval and answer scores are the timings per hop for your RAG bot. The analogy breaks on independence. Hop timings simply add up. A missing chunk also ruins the answer step, so a bad answer score can really be a search problem.",
+ "diagram": "<svg viewBox=\"0 0 520 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"RAG pipeline: question, retriever, chunks, LLM, answer. Retrieval is scored on the chunks with recall@k. The answer is scored for faithfulness and correctness.\"><rect class=\"bx\" x=\"12\" y=\"30\" width=\"88\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"56\" y=\"56.5\" font-size=\"13\" text-anchor=\"middle\">Question</text><rect class=\"bx\" x=\"124\" y=\"30\" width=\"96\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"172\" y=\"56.5\" font-size=\"13\" text-anchor=\"middle\">Retriever</text><rect class=\"bx\" x=\"244\" y=\"30\" width=\"72\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"280\" y=\"56.5\" font-size=\"13\" text-anchor=\"middle\">Chunks</text><rect class=\"bx\" x=\"340\" y=\"30\" width=\"56\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"368\" y=\"56.5\" font-size=\"13\" text-anchor=\"middle\">LLM</text><rect class=\"bx\" x=\"420\" y=\"30\" width=\"88\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"464\" y=\"56.5\" font-size=\"13\" text-anchor=\"middle\">Answer</text><line class=\"ln\" x1=\"102\" y1=\"52\" x2=\"122\" y2=\"52\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"222\" y1=\"52\" x2=\"242\" y2=\"52\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"318\" y1=\"52\" x2=\"338\" y2=\"52\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"398\" y1=\"52\" x2=\"418\" y2=\"52\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"124\" y=\"120\" width=\"192\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"220\" y=\"146.5\" font-size=\"13\" text-anchor=\"middle\">Retrieval: recall@k</text><rect class=\"bxo\" x=\"340\" y=\"120\" width=\"168\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"424\" y=\"146.5\" font-size=\"13\" text-anchor=\"middle\">Answer: faithful</text><line class=\"lnd\" x1=\"280\" y1=\"76\" x2=\"280\" y2=\"118\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"464\" y1=\"76\" x2=\"464\" y2=\"118\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"220\" y=\"184\" font-size=\"11\" text-anchor=\"middle\">right chunk came back?</text><text class=\"ts\" x=\"424\" y=\"184\" font-size=\"11\" text-anchor=\"middle\">true to chunks? correct?</text></svg>",
+ "diagram_caption": "Score retrieval on the chunks and answers on the final text, so that each failure points to one half.",
+ "worked": {
+  "title": "Score one two-part question by hand",
+  "steps": [
+   {
+    "say": "Take a question that needs two chunks: \"How far ahead can I schedule a payment, and what is the most I can pay at once?\" The chunks are \"Scheduling ahead\" and \"Limits\"."
+   },
+   {
+    "say": "Look at the top 4 chunks, best first. Only one of the two right chunks came back, and it came first. So hit@4 is 1, recall@4 is 0.5 and the reciprocal rank is 1.",
+    "code": "1  scheduled-payments.md > Limits                right\n2  scheduled-payments.md > Editing or cancelling\n3  scheduled-payments.md > Duplicate check\n4  cutoff-times.md > Same-day posting\n\nhit@4 = 1    recall@4 = 1/2    precision@4 = 1/4    reciprocal rank = 1/1\n",
+    "lang": "text"
+   },
+   {
+    "say": "Now score the answer for faithfulness. Split it into claims, and check each one against the chunks. \"$10,000 per payment\" is in the Limits chunk. \"30 days ahead\" is in no chunk. One of two claims is supported, so faithfulness is 0.5.",
+    "code": "Answer: You can pay up to $10,000 per payment [1] and schedule up to 30 days ahead [1].\n  claim 1: up to $10,000 per payment     supported by chunk 1\n  claim 2: schedule up to 30 days ahead  not in any chunk (the doc says 60)\nfaithfulness = 1/2 = 0.5\n",
+    "lang": "text"
+   },
+   {
+    "say": "Read the two scores together. Retrieval missed a chunk, and the answer guessed to fill the gap. So this is \"retrieval bad, answer bad\". The fix goes in search, such as a larger k or more candidates for the reranker. A prompt change does not help."
+   },
+   {
+    "say": "After the search fix, \"Scheduling ahead\" comes back at rank 2, and the answer says 60 days. Recall@4 and faithfulness are both 1.0 now. The case stays in the set as a regression guard."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "evals/bot.py",
+   "src": "# evals/bot.py\n\"\"\"The ONLY file that knows how your bot is built. Every eval script calls ask() or search().\nrag/ask.py has answer(question) -> (text, hits), in Week 5 and in Week 6. If your bot differs, change this file only.\nTry it from the repo root: uv run python evals/bot.py \"When does AutoPay run?\"\n\"\"\"\nimport json\nimport re\nimport sys\nimport time\n\nfrom rag.acl import CUSTOMER, allowed_for\nfrom rag.ask import answer\nfrom rag.hybrid import hybrid\n\n\ndef chunk_id(hit):\n    \"\"\"A stable name for a chunk. Chunk numbers change when you re-chunk; file and heading rarely do.\"\"\"\n    return f\"{hit['source']} > {hit['heading']}\"\n\n\ndef ask(question):\n    \"\"\"Run the real bot once and return a plain dict that every check and judge understands.\"\"\"\n    start = time.time()\n    text, hits = answer(question)\n    for n, h in enumerate(hits, 1):   # Week 6 cites chunk ids like [autopay.md#2]: rewrite each as [n]\n        text = text.replace(f\"[{h['id']}]\", f\"[{n}]\")\n    chunks = [{\"id\": chunk_id(h), \"text\": h[\"text\"]} for h in hits]\n    nums = [int(n) for n in re.findall(r\"\\[(\\d+)\\]\", text)]\n    cited = list(dict.fromkeys(chunks[n - 1][\"id\"] for n in nums if 1 <= n <= len(chunks)))\n    return {\"question\": question, \"answer\": text, \"chunks\": chunks, \"cited\": cited,\n            \"seconds\": round(time.time() - start, 2)}\n\n\ndef search(question, k=4):\n    \"\"\"The bot's own search (Week 6 hybrid, as a customer), with no chat call and no threshold.\n    Best first: [{\"id\", \"score\"}]. The score is the cosine that gate 1 compares with MIN_SCORE.\"\"\"\n    return [{\"id\": chunk_id(h), \"score\": h[\"cos\"]} for h in hybrid(question, k=k, keep=allowed_for(CUSTOMER))]\n\n\nif __name__ == \"__main__\":\n    print(json.dumps(ask(\" \".join(sys.argv[1:]) or \"When does AutoPay run?\"), indent=1))\n",
+   "run": "uv run python evals/bot.py \"When does AutoPay run?\""
+  },
+  {
+   "lang": "python",
+   "title": "evals/retrieval_eval.py",
+   "src": "# evals/retrieval_eval.py\n\"\"\"Score retrieval on its own, with no chat model call: did the right chunks come back in the top k?\nUses the cases in evals/testset.jsonl. Run from the repo root: uv run python evals/retrieval_eval.py\n\"\"\"\nimport json\nfrom pathlib import Path\n\nfrom evals.bot import search\nfrom evals.checks import same_source\n\nTESTSET = Path(__file__).parent / \"testset.jsonl\"\nK = 4                      # TOP_K in rag/grounded.py is what the bot uses. Try 6 too.\nMIN_SCORE = 0.5            # copy the bot's threshold from rag/retrieve.py\nSWEEP = [0.3, 0.4, 0.5, 0.6, 0.7]\n\ncases = [json.loads(line) for line in TESTSET.open(encoding=\"utf-8\") if line.strip()]\nanswerable = [c for c in cases if c[\"type\"] == \"answer\"]\noff_topic = [c for c in cases if \"out-of-scope\" in c.get(\"tags\", [])]\nranked = {c[\"id\"]: search(c[\"question\"], k=K) for c in cases}   # one search per case, reused below\n\n\ndef kept(case, threshold):\n    \"\"\"Chunk ids the bot would keep at this threshold, best first. Like gate 1: all of them, or none.\"\"\"\n    hits = ranked[case[\"id\"]]\n    return [h[\"id\"] for h in hits] if max((h[\"score\"] for h in hits), default=0.0) >= threshold else []\n\n\ndef is_right(case, chunk_id):\n    return any(same_source(want, chunk_id) for want in case[\"expected_sources\"])\n\n\nhit = recall = rr = 0.0\nfor case in answerable:\n    want, got = case[\"expected_sources\"], kept(case, MIN_SCORE)\n    found = [w for w in want if any(same_source(w, g) for g in got)]\n    rank = next((i for i, g in enumerate(got, 1) if is_right(case, g)), None)\n    hit += bool(found)\n    recall += len(found) / len(want)\n    rr += 1 / rank if rank else 0.0\n    if len(found) < len(want):\n        print(f\"MISS  {case['id']}: wanted {want}\\n      got {got}\")\n\nn = len(answerable)\nprint(f\"\\n{n} answerable cases, k={K}, min_score={MIN_SCORE}\")\nprint(f\"hit@{K}     {hit / n:.0%}   at least one right chunk came back\")\nprint(f\"recall@{K}  {recall / n:.0%}   share of the needed chunks that came back\")\nprint(f\"MRR        {rr / n:.2f}   1.00 means a right chunk was always ranked first\")\n\nprint(\"\\nthreshold   answer cases with a right chunk   off-topic cases with no chunks\")\nfor t in SWEEP:\n    hits = sum(any(is_right(c, g) for g in kept(c, t)) for c in answerable)\n    empty = sum(not kept(c, t) for c in off_topic)\n    print(f\"  {t:.2f}      {hits:>2}/{n}                             {empty}/{len(off_topic)}\")\n",
+   "run": "uv run python evals/retrieval_eval.py"
+  },
+  {
+   "lang": "python",
+   "title": "evals/synth_retrieval.py",
+   "src": "# evals/synth_retrieval.py\n\"\"\"Grow a retrieval test set from your own chunks. The LLM writes questions; your code knows the right chunk.\nRun from the repo root:\n  uv run python evals/synth_retrieval.py                   draft, filter and save questions for every chunk\n  uv run python evals/synth_retrieval.py --score           recall@k and MRR on the dev split\n  uv run python evals/synth_retrieval.py --score holdout   the same on the holdout, before a release\n\"\"\"\nimport json\nimport math\nimport random\nimport re\nimport sys\nfrom collections import Counter, defaultdict\nfrom pathlib import Path\n\nfrom evals.bot import chunk_id, search\nfrom llm import chat\nfrom rag.acl import CUSTOMER, allowed_for\nfrom rag.retrieve import CHUNKS\n\nOUT = Path(__file__).parent / \"retrieval_synth.jsonl\"\nPER_CHUNK = 3      # questions asked for per chunk\nCOPY_RUN = 4       # a question that repeats 4 words in a row from its chunk is too easy\nHOLDOUT = 0.2      # a fifth of the CHUNKS (not questions) go to the holdout, so no chunk is in both\nK = 4\nrandom.seed(7)\n\nPROMPT = \"\"\"Here is one passage from the help docs of a bill-payment app.\n<chunk>\n{text}\n</chunk>\nWrite {n} different questions a customer might type that ONLY this passage answers.\nUse everyday customer words, not the passage's wording.\nMix styles: short, with a typo, or with a personal detail.\nReply with a JSON list of strings only.\"\"\"\n\n\ndef words(text):\n    return re.findall(r\"[a-z0-9$']+\", text.lower())\n\n\ndef copies_chunk(question, chunk_text):\n    \"\"\"True if the question repeats COPY_RUN words in a row from the chunk.\"\"\"\n    q, c = words(question), \" \".join(words(chunk_text))\n    return any(\" \".join(q[i:i + COPY_RUN]) in c for i in range(len(q) - COPY_RUN + 1))\n\n\ndef generate():\n    rows, seen, dropped = [], set(), Counter()\n    pool = [c for c in CHUNKS if allowed_for(CUSTOMER)(c)]   # only chunks a customer can retrieve\n    for chunk in pool:\n        split = \"holdout\" if random.random() < HOLDOUT else \"dev\"\n        reply = chat([{\"role\": \"user\", \"content\": PROMPT.format(text=chunk[\"text\"], n=PER_CHUNK)}])\n        try:\n            drafts = json.loads(re.search(r\"\\[.*\\]\", reply, re.S).group(0))\n        except (AttributeError, ValueError):\n            dropped[\"bad JSON\"] += PER_CHUNK\n            continue\n        for q in (str(d).strip() for d in drafts):\n            key = \" \".join(words(q))\n            if not 3 <= len(key.split()) <= 30:\n                dropped[\"too short or long\"] += 1\n            elif key in seen:\n                dropped[\"duplicate\"] += 1\n            elif copies_chunk(q, chunk[\"text\"]):\n                dropped[\"copies the chunk\"] += 1\n            else:\n                seen.add(key)\n                rows.append({\"question\": q, \"expected_sources\": [chunk_id(chunk)], \"split\": split})\n    OUT.write_text(\"\".join(json.dumps(r) + \"\\n\" for r in rows), encoding=\"utf-8\")\n    print(f\"Kept {len(rows)} questions from {len(pool)} chunks. Dropped: {dict(dropped)}\")\n    for r in random.sample(rows, min(5, len(rows))):\n        print(f\"  read me: {r['question']!r}  ->  {r['expected_sources'][0]}\")\n\n\ndef score(split):\n    rows = [r for r in map(json.loads, OUT.open(encoding=\"utf-8\")) if r[\"split\"] == split]\n    rr, by_doc, misses = [], defaultdict(list), []\n    for r in rows:\n        got = [h[\"id\"] for h in search(r[\"question\"], k=K)]\n        want = r[\"expected_sources\"][0]\n        rank = got.index(want) + 1 if want in got else None\n        rr.append(1 / rank if rank else 0.0)\n        by_doc[want.split(\" > \")[0]].append(bool(rank))\n        if not rank:\n            misses.append((r[\"question\"], want, got[:2]))\n    n = len(rows)\n    recall = sum(x > 0 for x in rr) / n   # one right chunk per question, so recall@k equals hit@k\n    margin = 1.96 * math.sqrt(recall * (1 - recall) / n)   # rough 95% margin, as in report.py\n    print(f\"{split}: {n} questions, recall@{K} {recall:.0%} (+/- {margin:.0%}), MRR {sum(rr) / n:.2f}\")\n    for doc, hits in sorted(by_doc.items(), key=lambda kv: sum(kv[1]) / len(kv[1]))[:3]:\n        print(f\"  weakest doc: {doc:<22} {sum(hits)}/{len(hits)}\")\n    for q, want, got in random.sample(misses, min(5, len(misses))):   # is the label wrong, or the search?\n        print(f\"  MISS {q!r}\\n       wanted {want}, got {got}\")\n\n\nif __name__ == \"__main__\":\n    if \"--score\" in sys.argv:\n        score(sys.argv[-1] if sys.argv[-1] != \"--score\" else \"dev\")\n    else:\n        generate()\n",
+   "run": "uv run python evals/synth_retrieval.py   then   uv run python evals/synth_retrieval.py --score"
+  }
+ ],
+ "kotlin": "In LangChain4j, your retriever is an `EmbeddingStore`, such as `PgVectorEmbeddingStore`. A retrieval eval embeds each test question, and it calls `store.search(...)` with an `EmbeddingSearchRequest` whose max results is k. Then it compares the metadata of each returned segment with `expected_sources`. That works only if you store the file name and heading as segment metadata at ingest time, so add them now.\n\nFor the answer half on Spring AI, use [`RelevancyEvaluator`](https://docs.spring.io/spring-ai/reference/api/testing.html). It asks a judge model a yes or no question: does the response fit the query and the retrieved context? You can change its prompt template, if it keeps the placeholders that the evaluator fills in. Check the current LangChain4j and Spring AI docs for exact names.\n\n```kotlin\nfun recallAtK(store: EmbeddingStore<TextSegment>, model: EmbeddingModel,\n              question: String, expected: List<String>, k: Int): Double {\n    val request = EmbeddingSearchRequest.builder()\n        .queryEmbedding(model.embed(question).content())\n        .maxResults(k)\n        .build()\n    val got = store.search(request).matches().map {\n        \"${it.embedded().metadata().getString(\"source\")} > ${it.embedded().metadata().getString(\"heading\")}\"\n    }\n    return expected.count { it in got }.toDouble() / expected.size\n}\n\n```",
+ "mistake": "The usual mistake: you score only the final answer. When the score drops, you cannot tell if search or the model broke. So you rewrite prompts to fix a retrieval bug. Keep `expected_sources` on every answer case, and run the retrieval eval on its own.",
+ "tie_in": "If your chunks live in Postgres with pgvector or in Oracle 26ai, the retrieval eval is a loop of vector queries. You can run it in CI against a seeded test database, the same way that you run repository tests.",
+ "task": {
+  "title": "Score retrieval on its own",
+  "steps": [
+   "Make sure that every answer case in `evals/testset.jsonl` has `expected_sources` in `file > heading` form.",
+   "Tag your off-topic cases `out-of-scope`, because the sweep counts only those.",
+   "Replace `evals/bot.py` with the version from this lesson, which adds `search()`.",
+   "Copy `MIN_SCORE` from `rag/retrieve.py` into `retrieval_eval.py`, and run `uv run python evals/retrieval_eval.py`. Read every MISS line: is the right chunk missing, or only ranked too low?",
+   "Set `K = 6`, and run it again. Note how recall moves.",
+   "Read the threshold sweep. Pick the value where answer cases still hit and off-topic cases get nothing.",
+   "Set `TOP_K` in `rag/grounded.py` and `MIN_SCORE` in `rag/retrieve.py` to your best values. Note the scores in a comment.",
+   "Run `uv run python evals/synth_retrieval.py`. Read the five sample questions. Does each one sound like a question that a customer types?",
+   "Run `uv run python evals/synth_retrieval.py --score`. Compare its recall@4 with your hand-written cases, and read the MISS lines.",
+   "Commit your work: `git add -A && git commit -m \"w07d6\"`."
+  ],
+  "hints": [
+   "If a heading never matches, print the ids from `search()`. Compare them with your `expected_sources`, character by character.",
+   "If no threshold works for both numbers, the fix is in search itself, such as better chunks or a reranker.",
+   "If almost every synthetic question hits, read them. They can still echo the chunk, so set `COPY_RUN = 3` and compare."
+  ],
+  "done_when": "You know your hit@k, recall@k and MRR, and your `TOP_K` and `MIN_SCORE` come from the sweep. A synthetic set of 50 or more questions also has its own recall@k and MRR."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, why you score the retrieval and the answers of a RAG bot separately. Mention recall@k and faithfulness.",
+  "answer": "A RAG bot can fail in search or in generation, and one overall score hides which. Recall@k tells me what share of the needed chunks came back in the top k. It needs no chat model call, so it is cheap and exact. Faithfulness tells me if the chunks support every claim in the answer, and it needs a calibrated judge. If recall is low, I fix search first. If recall is high and faithfulness is low, I work on the prompt or the model."
+ },
+ "recap": [
+  "Score retrieval and answers separately, so that you know which half to fix.",
+  "Recall@k: the share of needed chunks in the top k. MRR: how high the first right one ranks.",
+  "Faithfulness: claims supported by the chunks. Correctness: expected facts present.",
+  "Bad retrieval: fix search first. Good retrieval with a bad answer: fix the prompt or the model.",
+  "Tune `MIN_SCORE` with a sweep that watches answer hits and off-topic refusals together.",
+  "Grow a retrieval set from your chunks. Drop questions that copy the chunk, and split by chunk to avoid leakage."
+ ],
+ "check": [
+  {
+   "q": "Recall@4 is 95%, and faithfulness is 60%. What is the best next step?",
+   "options": [
+    "Raise TOP_K to 10",
+    "Rebuild the embeddings",
+    "Work on the prompt or the chat model",
+    "Add more docs"
+   ],
+   "answer": 2,
+   "why": "Search finds the right chunks, so the weak half is how the model uses them."
+  },
+  {
+   "q": "A question needs two chunks. The top 4 hold one of them, at rank 3. What are recall@4 and the reciprocal rank?",
+   "options": [
+    "Recall 0.5, reciprocal rank 0.33",
+    "Recall 1.0, reciprocal rank 0.33",
+    "Recall 0.5, reciprocal rank 1.0",
+    "Recall 0.25, reciprocal rank 3"
+   ],
+   "answer": 0,
+   "why": "Half the needed chunks came back, and the first right one is at rank 3, so 1/3."
+  },
+  {
+   "q": "The answer is correct, but none of the retrieved chunks contain the fact. Why is this a problem?",
+   "options": [
+    "It is fine, because a correct answer is all that matters",
+    "It means that the judge is broken",
+    "It means that recall@k is 100%",
+    "The model answered from memory, which goes stale when the policy changes"
+   ],
+   "answer": 3,
+   "why": "A correct but unfaithful answer is luck. When the docs change, the memory of the model does not."
+  }
+ ],
+ "deeper": {
+  "minutes": 15,
+  "body": "[Ragas Faithfulness](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/) works in two steps. An LLM breaks the answer into separate claims. Then each claim is checked against the retrieved context. The score is supported claims divided by all claims, from 0 to 1. The docs give an example about Einstein. The answer states his country of birth and his birth date, and the context supports only the country. So the answer scores 0.5. Faithfulness needs no reference answer, so it can run on live traffic. A variant swaps the step that checks claims for HHEM, a small classifier from Vectara. It is cheaper than a full LLM call.\n\n[Ragas Context Recall](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_recall/) comes in three forms:\n\n- LLM-based: the share of the claims of a reference answer that the retrieved context supports.\n- Non-LLM: the share of reference contexts that the retrieved contexts match.\n- ID-based: retrieved context IDs compared with reference IDs.\n\nNone of these is the rank-cutoff recall@k that you built today. The ID-based form is the closest.\n\nLibraries such as Ragas compute metrics like these for you. [Its docs](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/) list these, among others:\n\n- Context Precision and Context Recall\n- Faithfulness and Response Relevancy\n- Noise Sensitivity\n\nBuild the small version first anyway, so that you can judge the numbers of a library:\n\n- Many library metrics hide an LLM judge that you did not calibrate. [The FAQ](https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html) says to validate any such judge with your labels, with TPR and TNR.\n- [The FAQ](https://hamel.dev/blog/posts/evals-faq/) calls generic scores \"generally not useful\" as quality measures. They still help you find traces to read.\n- A [2024 telecom study](https://arxiv.org/abs/2407.12873) had to modify Ragas to see its middle steps. It reported that the scores were hard to match with expert judgement.\n- Pin the library version. Ragas deprecated its old metric API in version 0.4, and it removes that API in 1.0.\n\n[The guide from OpenAI](https://developers.openai.com/api/docs/guides/evaluation-best-practices) gives example targets for a document Q&A bot. Treat them as examples, and do not treat them as rules:\n\n- context recall of at least 0.85\n- context precision above 0.7\n- 70% or more of answers rated positively\n\n[The post \"There are only 6 RAG evals\" by Jason Liu](https://jxnl.co/writing/2025/05/19/there-are-only-6-rag-evals/) builds its list from the relationships between question, context and answer. The three in this lesson are the ones that the FAQ points to. His larger point: most RAG metrics are one of these relationships under a new name. So when a vendor shows a new metric, ask which relationship it measures. Also ask whether a judge that you did not calibrate sits inside it.\n\nRetrieval evals scale well. They are a loop of vector queries, so they run in CI against a seeded test database. With pgvector or Oracle 26ai, that is the same pattern as your repository tests. Keep the seed docs fixed, so that scores move only when the code changes.\n\nInterview angle: \"How do you know that an internal-docs Q&A bot is good enough to ship?\" A strong answer has six steps:\n\n1. Run error analysis on real questions to find the failure types.\n2. Measure retrieval with recall@k and MRR on labeled questions, plus a threshold sweep for refusals.\n3. Score answers with a faithfulness judge, validated by TPR and TNR.\n4. Add code checks for citations and must-include facts.\n5. Agree a ship bar with the business, and check it with margins of error.\n6. Monitor the bot after launch.\n\nA weak answer quotes one library score."
+ },
+ "sources": [
+  {
+   "title": "Evals FAQ: evaluating a RAG system (Hamel Husain and Shreya Shankar)",
+   "url": "https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html"
+  },
+  {
+   "title": "Available metrics (Ragas docs)",
+   "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/"
+  },
+  {
+   "title": "There are only 6 RAG evals (Jason Liu)",
+   "url": "https://jxnl.co/writing/2025/05/19/there-are-only-6-rag-evals/"
+  },
+  {
+   "title": "Generative benchmarking (Chroma)",
+   "url": "https://trychroma.com/research/generative-benchmarking"
+  }
+ ],
+ "before": [
+  {
+   "id": "w05d1",
+   "idea": "RAG (retrieval-augmented generation) means that search first finds the few chunks of your docs that best match the question. Then the model answers from them."
+  },
+  {
+   "id": "w05d5",
+   "idea": "Search scores every chunk against the question and keeps the top k. It can also drop any chunk with a score below a threshold."
+  },
+  {
+   "id": "w07d3",
+   "idea": "Each test case lists `expected_sources`, the doc sections that a right answer comes from. Some cases are held out, so that you can spot fixes that fit only the cases that you tuned on."
+  },
+  {
+   "id": "w07d5",
+   "idea": "An LLM judge is a second model call that grades an answer against one written rule. You trust it only after you check it against your own labels."
+  }
+ ],
+ "iso": {
+  "intro": "A question goes through search, then the answer step. Step through two separate scores, four retrieval numbers, faithfulness, the two scores together, the score threshold and a bigger set from your chunks.",
+  "learn": [
+   "Why retrieval and answers get separate scores",
+   "What hit@k, recall@k, precision@k and MRR measure",
+   "How faithfulness differs from correctness",
+   "Which half to fix, from the two scores",
+   "How the score threshold trades two failures",
+   "How to grow a retrieval set from your chunks"
+  ],
+  "steps": [
+   {
+    "t": "Two halves, two scores",
+    "sec": 0,
+    "b": "A RAG bot fails in search or in the answer. One overall score hides which half broke.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Score retrieval first. If search misses the right chunk, the answer scores mean little."
+    ]
+   },
+   {
+    "t": "Four retrieval numbers",
+    "sec": 1,
+    "b": "Hit@k, recall@k, precision@k and MRR score the ranked chunks, with no chat model call.",
+    "c": [
+     "tip",
+     "Tip",
+     "Name chunks by file and heading. Chunk numbers change when you re-chunk."
+    ]
+   },
+   {
+    "t": "Faithful and correct",
+    "sec": 2,
+    "b": "Faithfulness checks each claim against the chunks. Correctness checks the expected facts.",
+    "c": [
+     "warn",
+     "Watch out",
+     "A $25 fee quoted for the $30 late fee passes faithfulness."
+    ]
+   },
+   {
+    "t": "Read the two scores",
+    "sec": 3,
+    "b": "Good retrieval with a bad answer: fix the prompt. Bad retrieval: fix search first.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A right answer from memory is a hidden failure."
+    ]
+   },
+   {
+    "t": "The score threshold",
+    "sec": 4,
+    "b": "MIN_SCORE trades refused real questions against answered off-topic ones. A sweep shows both.",
+    "c": [
+     "tip",
+     "Tip",
+     "Run the sweep again after every change to retrieval."
+    ]
+   },
+   {
+    "t": "A bigger set from your chunks",
+    "sec": 5,
+    "b": "An LLM writes questions per chunk, and your code knows the label. Filters drop copies and broken replies.",
+    "c": [
+     "next",
+     "Next",
+     "w07d7 puts the whole week into one eval suite."
+    ]
+   }
+  ]
+ }
+}

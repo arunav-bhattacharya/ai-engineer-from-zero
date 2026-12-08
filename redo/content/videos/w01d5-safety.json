@@ -1,0 +1,85 @@
+{
+ "slug": "w01d5-safety",
+ "title": "Safety for tools that act",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Product asks for one more tool: refund payment. Now the bot can move money.",
+    "A customer writes: refund five thousand dollars on P one zero zero two.",
+    "Payment P one zero zero two belongs to another customer. So what stops the refund?"
+   ]
+  },
+  {
+   "id": "prompt",
+   "beat": "FAMILIAR + BREAK",
+   "lines": [
+    "Your first reflex is a line in the system prompt. Never refund a payment that the user does not own.",
+    "That line is only a request to the model.",
+    "Text from a user or a document can talk a model out of a prompt rule.",
+    "An if statement in your code does not listen to arguments. So the guard belongs in code."
+   ]
+  },
+  {
+   "id": "card",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a hotel key card. Your card opens your room and the gym, and no other door.",
+    "The lock checks the card. The story that the guest tells at the door changes nothing.",
+    "And the hotel records every swipe.",
+    "Map it. The key card is the power that you give each tool. The lock is the check in your code. The story of the guest is text in the prompt. The swipe record is the log of tool calls."
+   ]
+  },
+  {
+   "id": "least",
+   "beat": "SHOW",
+   "lines": [
+    "Reading data is low risk. Changing data needs the care that you give any A P I that moves money.",
+    "Give each tool the least power that it needs. A status tool cannot cancel anything.",
+    "Check permissions in your code, before the tool runs. The refund tool asks: does this payment belong to this user?",
+    "For P one zero zero two, the answer is no. The tool stops, and no money moves."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now a customer asks: why did my last payment fail? The question holds no payment ID.",
+    "Does the model ask for the ID, or does it make one up? Pause, and make a guess.",
+    "Either one can happen. The model can invent an ID that looks real.",
+    "So check every input that the model sends. A made-up ID gets: not found, or invalid ID."
+   ]
+  },
+  {
+   "id": "twice",
+   "beat": "BREAK + NAME",
+   "lines": [
+    "One more trap. An agent can call the same tool twice.",
+    "Picture refund payment, called twice with the same request. Two refunds go out.",
+    "Press the elevator button in the hotel five times, and one elevator comes. Your action tools need the same behavior.",
+    "This property is called idempotent. With the same key, a second identical call has no extra effect. One refund, and only one."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Two more guards. Ask a person to approve risky actions before they run. And log every tool call, with its input and its result.",
+    "Where does the hotel picture break? A guest walks slowly, one door at a time. The model calls tools fast, and sometimes it calls the wrong one.",
+    "So design tools that are hard to misuse. Anthropic's coding agent made mistakes with relative file paths. A rule that requires absolute paths fixed them.",
+    "The team says that it spent more time on the tools than on the prompt."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So what stops the refund on P one zero zero two? A check in your code, before the tool runs. A prompt rule only asks.",
+    "Notice that this list is your normal backend checklist. Tool design is A P I design, for a caller that is fast and sometimes wrong.",
+    "Next, the lesson shares these tools with other apps, through one standard plug."
+   ]
+  }
+ ]
+}

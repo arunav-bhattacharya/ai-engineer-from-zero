@@ -1,0 +1,256 @@
+{
+ "slug": "w07d5-when",
+ "title": "When code is not enough: the LLM judge",
+ "duration": 258.138,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 27.024,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 6.018,
+     "text": "The bot says: AutoPay runs the business day before. The doc says: Friday."
+    },
+    {
+     "start": 6.968,
+     "end": 12.372,
+     "text": "Your code check looks for the word Friday. It finds no match, so it fails the answer."
+    },
+    {
+     "start": 13.522,
+     "end": 19.984,
+     "text": "But the answer is right. So this is the real question. When is a rule too hard for code? ..."
+    },
+    {
+     "start": 21.384,
+     "end": 25.824,
+     "text": "And who grades it then? We answer that in about two minutes."
+    }
+   ]
+  },
+  {
+   "id": "pain",
+   "beat": "FAMILIAR + PAIN",
+   "start": 27.024,
+   "end": 62.298,
+   "lines": [
+    {
+     "start": 27.824,
+     "end": 33.771,
+     "text": "You already know code checks. They cost nothing, run fast, and give the same result every time."
+    },
+    {
+     "start": 34.921,
+     "end": 43.185,
+     "text": "So the first idea is more code. Add Friday. Add the day before. Add every way to say it."
+    },
+    {
+     "start": 44.335,
+     "end": 48.824,
+     "text": "Then a customer asks about a holiday week, and the list grows again."
+    },
+    {
+     "start": 49.774,
+     "end": 54.854,
+     "text": "Soon the check is a pile of special cases, and the next new phrase still slips through."
+    },
+    {
+     "start": 55.804,
+     "end": 61.098,
+     "text": "What you want is a reader. Something that reads the answer and the chunks, and says if they agree."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 62.298,
+   "end": 90.772,
+   "lines": [
+    {
+     "start": 63.098,
+     "end": 67.869,
+     "text": "So ask a model. One judge, one prompt: is this answer good?"
+    },
+    {
+     "start": 69.269,
+     "end": 75.327,
+     "text": "It says pass, with a nice paragraph. Then it says pass to an answer that invents a fee."
+    },
+    {
+     "start": 76.277,
+     "end": 81.931,
+     "text": "Good is five rules at once: facts, grounding, the question, the conditions and the tone."
+    },
+    {
+     "start": 82.881,
+     "end": 89.572,
+     "text": "When the verdict is fail, you cannot tell which rule broke. When the verdict is pass, you cannot tell which rules it checked."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 90.772,
+   "end": 132.209,
+   "lines": [
+    {
+     "start": 91.572,
+     "end": 98.492,
+     "text": "Think of the maker-checker step in payments. One person enters a payment. A second person approves it."
+    },
+    {
+     "start": 99.442,
+     "end": 105.633,
+     "text": "The checker does not judge the whole company. The checker checks one thing: this payment, against its rules."
+    },
+    {
+     "start": 106.583,
+     "end": 114.734,
+     "text": "Map it. The maker is the bot. The checker is the judge. The payment rules are the one rule in the judge prompt."
+    },
+    {
+     "start": 115.684,
+     "end": 122.61,
+     "text": "And a bank audits its checkers. It gives them known cases, and it counts how often they make the right call."
+    },
+    {
+     "start": 123.56,
+     "end": 131.009,
+     "text": "Where the picture breaks: a person learns from a caught mistake. A judge repeats the same blind spot until you change its prompt."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "start": 132.209,
+   "end": 168.694,
+   "lines": [
+    {
+     "start": 133.009,
+     "end": 138.269,
+     "text": "Now shrink it. One rule: every fact in the answer must be in the chunks."
+    },
+    {
+     "start": 139.219,
+     "end": 147.403,
+     "text": "Two answers. One: the late fee is thirty dollars, block one. Two: the same, plus it doubles after sixty days."
+    },
+    {
+     "start": 148.353,
+     "end": 153.346,
+     "text": "Pause and guess. Which one passes, and what does the judge write? ..."
+    },
+    {
+     "start": 154.746,
+     "end": 161.201,
+     "text": "The first passes. The second fails, and the critique names the claim: no chunk says that the fee doubles."
+    },
+    {
+     "start": 162.151,
+     "end": 167.494,
+     "text": "One rule, one critique, one verdict. Now a fail tells you exactly what broke."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 168.694,
+   "end": 195.736,
+   "lines": [
+    {
+     "start": 169.494,
+     "end": 174.877,
+     "text": "This is an L L M judge: a second model call that grades one output against one written rule."
+    },
+    {
+     "start": 175.827,
+     "end": 179.826,
+     "text": "The critique is its short written reason, and it comes before the verdict."
+    },
+    {
+     "start": 180.776,
+     "end": 187.197,
+     "text": "The verdict is binary: pass or fail. No scale from one to five, where everyone hedges in the middle."
+    },
+    {
+     "start": 188.147,
+     "end": 194.536,
+     "text": "And one judge per failure type. Grounding is one judge. Did it answer the question is another."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 195.736,
+   "end": 228.554,
+   "lines": [
+    {
+     "start": 196.536,
+     "end": 203.24,
+     "text": "Now the limits. A judge is slower than code, and it costs money on every run."
+    },
+    {
+     "start": 204.39,
+     "end": 209.077,
+     "text": "So code goes first. A judge takes only the rules that need a reader."
+    },
+    {
+     "start": 210.027,
+     "end": 214.688,
+     "text": "Give the judge only what it needs. Extra context makes it worse."
+    },
+    {
+     "start": 215.638,
+     "end": 220.832,
+     "text": "Use a different and stronger model than the bot, because a model can like its own style."
+    },
+    {
+     "start": 221.782,
+     "end": 227.354,
+     "text": "And trust a judge only after you measure it against your own labels. That comes later in this lesson."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 228.554,
+   "end": 258.138,
+   "lines": [
+    {
+     "start": 229.354,
+     "end": 233.443,
+     "text": "So, back to the question. When is a rule too hard for code?"
+    },
+    {
+     "start": 234.843,
+     "end": 240.88,
+     "text": "When it needs a reader. The business day before can be Friday, and only meaning tells you so."
+    },
+    {
+     "start": 242.03,
+     "end": 246.939,
+     "text": "Then a judge grades it. One rule, a critique first, then pass or fail."
+    },
+    {
+     "start": 247.889,
+     "end": 253.108,
+     "text": "Code takes the rules. A judge takes the meaning. And you check the judge."
+    },
+    {
+     "start": 254.058,
+     "end": 256.938,
+     "text": "Next, you learn to measure the judge against your own labels."
+    }
+   ]
+  }
+ ]
+}

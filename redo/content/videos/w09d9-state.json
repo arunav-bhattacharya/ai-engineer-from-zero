@@ -1,0 +1,92 @@
+{
+ "slug": "w09d9-state",
+ "title": "A small team: shared state and handoffs",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Picture one message from a user. How much is the late fee, and pay my power bill in full on its due date.",
+    "Two jobs hide in that line. One job reads the help docs. The other job moves money.",
+    "So how do two agents share one run, and not overwrite each other? And who stops them when they pass the same work back and forth? ...",
+    "Keep both questions. We answer them at the end."
+   ]
+  },
+  {
+   "id": "one",
+   "beat": "FAMILIAR + PAIN + WISH",
+   "lines": [
+    "Start with what you know: one agent with every tool.",
+    "It reads the help docs, and it also holds the payment tool.",
+    "So a question about a late fee runs in a loop that can pay. This is more power than the question needs.",
+    "A prompt that says do not pay is only a request. So the wish is this: only the part that pays can reach the payment tool."
+   ]
+  },
+  {
+   "id": "dispatch",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a dispatcher at a repair company.",
+    "A customer calls. The dispatcher writes a work ticket and sends one technician.",
+    "The technician writes a note on the job sheet. The dispatcher reads the note and decides what comes next.",
+    "Map it. The dispatcher is the coordinator. The technicians are the help agent and the billing agent. The job sheet is the shared state.",
+    "The picture breaks at one point. A technician remembers the visit. An agent remembers only what the ticket and the state give it."
+   ]
+  },
+  {
+   "id": "state",
+   "beat": "SHRINK + SHOW",
+   "lines": [
+    "So look at the job sheet. Every agent reads one state object.",
+    "The real question is who can write it. Our rule: every key has one owner.",
+    "The coordinator writes the ticket and the final answer. Each worker adds one note.",
+    "Billing keeps its own messages in a private scratchpad. The coordinator never reads it.",
+    "And the user id is not in the state at all. It comes from the config of the run, so no agent can change it."
+   ]
+  },
+  {
+   "id": "handoff",
+   "beat": "SHOW + NAME",
+   "lines": [
+    "Now, how does control move from one agent to the next?",
+    "A node returns a command. The command names the next node, and it carries an update for the state. One return value both routes and writes.",
+    "The coordinator sends a ticket to billing. Billing finds the bill, and the approve node waits for your yes.",
+    "Then billing writes its note, and control goes back to the coordinator.",
+    "This shape is a supervisor. It costs one extra model call. In return, every result comes back to one place that you can audit."
+   ]
+  },
+  {
+   "id": "loop",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Now make a guess. A user asks to pay the gas bill, but the user has no gas bill. What happens? ...",
+    "Billing gets an error, and writes a note: no matching bill.",
+    "The coordinator reads the note and sends the same ticket again, with try again in front. Billing fails the same way, because nothing changed.",
+    "We call this ping-pong. The default step limit of LangGraph is ten thousand and seven steps. Well. This adds up to a lot of paid calls."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So stack your limits in code, because a model does not stop itself.",
+    "A visit guard gives one worker at most two tickets for each question. Here, it stops the ping-pong after seven model calls.",
+    "A hop cap allows four tickets in all. A budget allows twelve model calls. And billing gets six steps for each ticket.",
+    "Last, a recursion limit of forty steps is the backstop inside LangGraph.",
+    "When a limit stops the run, the user gets a plain sorry, plus what the workers found."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "Back to the questions. How do two agents share one run? Through one state, where every key has one owner.",
+    "Control moves with a command that routes and writes. In a supervisor, every result comes back to the coordinator.",
+    "Who stops the ping-pong? Your code does, with stacked limits.",
+    "And the split pays here for one reason: only billing can pay.",
+    "Next, what happens to a paused run when the process stops."
+   ]
+  }
+ ]
+}

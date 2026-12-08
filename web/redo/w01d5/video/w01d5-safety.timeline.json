@@ -1,0 +1,221 @@
+{
+ "slug": "w01d5-safety",
+ "title": "Safety for tools that act",
+ "duration": 231.036,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 21.157,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 7.537,
+     "text": "Product asks for one more tool: refund payment. Now the bot can move money."
+    },
+    {
+     "start": 8.487,
+     "end": 12.955,
+     "text": "A customer writes: refund five thousand dollars on P one zero zero two."
+    },
+    {
+     "start": 13.905,
+     "end": 19.957,
+     "text": "Payment P one zero zero two belongs to another customer. So what stops the refund?"
+    }
+   ]
+  },
+  {
+   "id": "prompt",
+   "beat": "FAMILIAR + BREAK",
+   "start": 21.157,
+   "end": 43.418,
+   "lines": [
+    {
+     "start": 21.957,
+     "end": 27.794,
+     "text": "Your first reflex is a line in the system prompt. Never refund a payment that the user does not own."
+    },
+    {
+     "start": 28.744,
+     "end": 31.234,
+     "text": "That line is only a request to the model."
+    },
+    {
+     "start": 32.184,
+     "end": 35.995,
+     "text": "Text from a user or a document can talk a model out of a prompt rule."
+    },
+    {
+     "start": 36.945,
+     "end": 42.218,
+     "text": "An if statement in your code does not listen to arguments. So the guard belongs in code."
+    }
+   ]
+  },
+  {
+   "id": "card",
+   "beat": "ANALOGY + MAP",
+   "start": 43.418,
+   "end": 74.676,
+   "lines": [
+    {
+     "start": 44.218,
+     "end": 50.246,
+     "text": "Think of a hotel key card. Your card opens your room and the gym, and no other door."
+    },
+    {
+     "start": 51.196,
+     "end": 56.494,
+     "text": "The lock checks the card. The story that the guest tells at the door changes nothing."
+    },
+    {
+     "start": 57.444,
+     "end": 59.788,
+     "text": "And the hotel records every swipe."
+    },
+    {
+     "start": 60.738,
+     "end": 73.476,
+     "text": "Map it. The key card is the power that you give each tool. The lock is the check in your code. The story of the guest is text in the prompt. The swipe record is the log of tool calls."
+    }
+   ]
+  },
+  {
+   "id": "least",
+   "beat": "SHOW",
+   "start": 74.676,
+   "end": 105.668,
+   "lines": [
+    {
+     "start": 75.476,
+     "end": 81.915,
+     "text": "Reading data is low risk. Changing data needs the care that you give any A P I that moves money."
+    },
+    {
+     "start": 82.865,
+     "end": 88.463,
+     "text": "Give each tool the least power that it needs. A status tool cannot cancel anything."
+    },
+    {
+     "start": 89.413,
+     "end": 96.426,
+     "text": "Check permissions in your code, before the tool runs. The refund tool asks: does this payment belong to this user?"
+    },
+    {
+     "start": 97.826,
+     "end": 104.468,
+     "text": "For P one zero zero two, the answer is no. The tool stops, and no money moves."
+    }
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + SHOW",
+   "start": 105.668,
+   "end": 136.059,
+   "lines": [
+    {
+     "start": 106.468,
+     "end": 112.751,
+     "text": "Now a customer asks: why did my last payment fail? The question holds no payment ID."
+    },
+    {
+     "start": 113.701,
+     "end": 119.334,
+     "text": "Does the model ask for the ID, or does it make one up? Pause, and make a guess."
+    },
+    {
+     "start": 122.534,
+     "end": 127.37,
+     "text": "Either one can happen. The model can invent an ID that looks real."
+    },
+    {
+     "start": 128.52,
+     "end": 134.859,
+     "text": "So check every input that the model sends. A made-up ID gets: not found, or invalid ID."
+    }
+   ]
+  },
+  {
+   "id": "twice",
+   "beat": "BREAK + NAME",
+   "start": 136.059,
+   "end": 166.067,
+   "lines": [
+    {
+     "start": 136.859,
+     "end": 141.161,
+     "text": "One more trap. An agent can call the same tool twice."
+    },
+    {
+     "start": 142.111,
+     "end": 147.144,
+     "text": "Picture refund payment, called twice with the same request. Two refunds go out."
+    },
+    {
+     "start": 148.094,
+     "end": 154.743,
+     "text": "Press the elevator button in the hotel five times, and one elevator comes. Your action tools need the same behavior."
+    },
+    {
+     "start": 155.693,
+     "end": 164.867,
+     "text": "This property is called idempotent. With the same key, a second identical call has no extra effect. One refund, and only one."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 166.067,
+   "end": 205.255,
+   "lines": [
+    {
+     "start": 166.867,
+     "end": 176.402,
+     "text": "Two more guards. Ask a person to approve risky actions before they run. And log every tool call, with its input and its result."
+    },
+    {
+     "start": 177.352,
+     "end": 187.856,
+     "text": "Where does the hotel picture break? A guest walks slowly, one door at a time. The model calls tools fast, and sometimes it calls the wrong one."
+    },
+    {
+     "start": 189.006,
+     "end": 199.789,
+     "text": "So design tools that are hard to misuse. Anthropic's coding agent made mistakes with relative file paths. A rule that requires absolute paths fixed them."
+    },
+    {
+     "start": 200.739,
+     "end": 204.055,
+     "text": "The team says that it spent more time on the tools than on the prompt."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 205.255,
+   "end": 231.036,
+   "lines": [
+    {
+     "start": 206.055,
+     "end": 215.311,
+     "text": "So what stops the refund on P one zero zero two? A check in your code, before the tool runs. A prompt rule only asks."
+    },
+    {
+     "start": 216.461,
+     "end": 224.439,
+     "text": "Notice that this list is your normal backend checklist. Tool design is A P I design, for a caller that is fast and sometimes wrong."
+    },
+    {
+     "start": 225.389,
+     "end": 229.836,
+     "text": "Next, the lesson shares these tools with other apps, through one standard plug."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,188 @@
+{
+ "slug": "w10d1-names",
+ "title": "Shared span names, and whether to record the text",
+ "duration": 185.34,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "start": 0.0,
+   "end": 20.061,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 7.044,
+     "text": "Your bill-pay bot writes a span for each step. On your laptop, you read them in Phoenix."
+    },
+    {
+     "start": 8.194,
+     "end": 11.426,
+     "text": "Then your team moves to Lang fuse, a shared backend."
+    },
+    {
+     "start": 12.376,
+     "end": 18.861,
+     "text": "Two questions come up. Can Lang fuse read your spans? And what text do your spans keep? ..."
+    }
+   ]
+  },
+  {
+   "id": "label",
+   "beat": "ANALOGY",
+   "start": 20.061,
+   "end": 51.271,
+   "lines": [
+    {
+     "start": 20.861,
+     "end": 27.132,
+     "text": "Think of a parcel depot. Every parcel carries a label with the same fields, in the same places."
+    },
+    {
+     "start": 28.282,
+     "end": 31.801,
+     "text": "So any depot can read any parcel, from any sender."
+    },
+    {
+     "start": 32.951,
+     "end": 42.245,
+     "text": "Now map it. The label fields are the span names. The shared layout is the conventions. And each depot is a backend."
+    },
+    {
+     "start": 43.195,
+     "end": 50.071,
+     "text": "Where does the picture break? A label layout stays the same for years. These names can still change."
+    }
+   ]
+  },
+  {
+   "id": "names",
+   "beat": "NAME + SHOW",
+   "start": 51.271,
+   "end": 79.875,
+   "lines": [
+    {
+     "start": 52.071,
+     "end": 58.743,
+     "text": "Open Telemetry gives A I spans shared names. They are called the Gen A I semantic conventions."
+    },
+    {
+     "start": 59.693,
+     "end": 67.089,
+     "text": "A model call reads chat, then the model name. For a tool call, the name reads execute tool, then the tool name."
+    },
+    {
+     "start": 68.039,
+     "end": 73.153,
+     "text": "A model span must carry two fields: the operation name and the provider name."
+    },
+    {
+     "start": 74.103,
+     "end": 78.675,
+     "text": "The conventions also recommend the model, and the token counts in and out."
+    }
+   ]
+  },
+  {
+   "id": "catch",
+   "beat": "BREAK",
+   "start": 79.875,
+   "end": 107.525,
+   "lines": [
+    {
+     "start": 80.675,
+     "end": 89.005,
+     "text": "Now the catch. Every Gen A I name is still at Development status. So a name can change between releases."
+    },
+    {
+     "start": 89.955,
+     "end": 96.907,
+     "text": "In June, twenty twenty-six, the names also moved into their own repo. That repo has no tagged release yet."
+    },
+    {
+     "start": 98.057,
+     "end": 101.456,
+     "text": "So link the repo in your docs, and do not pin a version."
+    },
+    {
+     "start": 102.406,
+     "end": 106.325,
+     "text": "And check what your backend reads. Tools lag behind the spec."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "start": 107.525,
+   "end": 143.211,
+   "lines": [
+    {
+     "start": 108.325,
+     "end": 114.374,
+     "text": "Now the second question: the text. The conventions keep prompt capture off until you turn it on."
+    },
+    {
+     "start": 115.524,
+     "end": 126.639,
+     "text": "But each framework picks its own default. Spring A I, or the Quarkus Lang fuse extension. Which one records the prompt for you? Make a guess."
+    },
+    {
+     "start": 129.839,
+     "end": 136.246,
+     "text": "The Quarkus Lang fuse extension. It turns on capture of the prompt, the reply and the tool arguments."
+    },
+    {
+     "start": 137.196,
+     "end": 142.011,
+     "text": "Spring A I keeps prompt logging off, and its docs warn about sensitive data."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 143.211,
+   "end": 164.923,
+   "lines": [
+    {
+     "start": 144.011,
+     "end": 150.237,
+     "text": "So a customer types a card number, with capture on. The number lands in two spans of your trace store."
+    },
+    {
+     "start": 151.387,
+     "end": 156.21,
+     "text": "So decide on purpose. Always record token counts and I Ds."
+    },
+    {
+     "start": 157.16,
+     "end": 163.723,
+     "text": "Record the text only after you mask it. The P I I and privacy lesson builds that masking."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 164.923,
+   "end": 185.34,
+   "lines": [
+    {
+     "start": 165.723,
+     "end": 175.32,
+     "text": "So, back to the two questions. Can Lang fuse read your spans? Yes, through the shared names. But expect the names to change."
+    },
+    {
+     "start": 176.27,
+     "end": 181.26,
+     "text": "And what text do your spans keep? Only text that you mask first."
+    },
+    {
+     "start": 182.21,
+     "end": 184.14,
+     "text": "Next: where the spans go."
+    }
+   ]
+  }
+ ]
+}

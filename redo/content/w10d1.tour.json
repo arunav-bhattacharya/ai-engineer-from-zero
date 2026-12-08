@@ -1,0 +1,144 @@
+{
+ "lesson": "w10d1",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w10d1.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks your bill-pay bot how much the late fee is now."
+    },
+    {
+     "text": "The bot searches the docs, calls the model and answers: the late fee is $25.",
+     "say": "The bot searches the docs, calls the model and answers: the late fee is twenty-five dollars."
+    },
+    {
+     "text": "The docs say $30. So the answer is wrong.",
+     "say": "The docs say thirty dollars. So the answer is wrong."
+    },
+    {
+     "text": "The HTTP log says 200 OK in 2 seconds. A wrong answer looks just like a right one.",
+     "say": "The H T T P log says two hundred, O K, in two seconds. A wrong answer looks just like a right one."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Problem",
+    "A wrong answer looks just like a right one."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A trace is the record of one request. Each step of the request is a span."
+    },
+    {
+     "text": "The answer span is the parent. Rewrite, search and chat run inside it, as its children."
+    },
+    {
+     "text": "Each span records a name, a parent, a start time, a duration and a status."
+    },
+    {
+     "text": "All the spans of one request share one trace id. So they stay together, as a tree.",
+     "say": "All the spans of one request share one trace I D. So they stay together, as a tree."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "One trace per request. One span per step."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "OpenTelemetry gives AI spans shared names. A model call is named chat, then the model.",
+     "say": "Open Telemetry gives A I spans shared names. A model call is named chat, then the model."
+    },
+    {
+     "text": "A model span must carry the operation name and the provider name. Every gen_ai name is still at Development status.",
+     "say": "A model span must carry the operation name and the provider name. Every gen A I name is still at Development status."
+    },
+    {
+     "text": "OTLP carries the spans to a backend: Phoenix on your laptop, or Langfuse or LangSmith in a team.",
+     "say": "O T L P carries the spans to a backend: Phoenix on your laptop, or Lang fuse or Lang Smith in a team."
+    },
+    {
+     "text": "Langfuse takes OTLP over HTTP only. A gRPC exporter sends nothing that Langfuse can read.",
+     "say": "Lang fuse takes O T L P over H T T P only. A g R P C exporter sends nothing that Lang fuse can read."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Link the conventions repo. Do not pin a version."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now a customer types a card number into the chat."
+    },
+    {
+     "text": "With capture on, the card number lands in two spans of the trace."
+    },
+    {
+     "text": "Spring AI keeps capture off. The Quarkus Langfuse extension turns it on for you.",
+     "say": "Spring A I keeps capture off. The Quarkus Lang fuse extension turns it on for you."
+    },
+    {
+     "text": "So decide on purpose. Record token counts and ids, and record the text only after you mask it.",
+     "say": "So decide on purpose. Record token counts and I Ds, and record the text only after you mask it."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Record token counts and ids. Record text only after masking."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Back to the wrong late fee. Every span in its trace says ok. Nothing crashed."
+    },
+    {
+     "text": "Read the trace top-down, and start with retrieval. An answer is only as good as its chunks."
+    },
+    {
+     "text": "The top chunk comes from late-fees-2025.md, an old copy of the fee page in the docs folder.",
+     "say": "The top chunk comes from an old copy of the fee page, left in the docs folder."
+    },
+    {
+     "text": "The model quoted the chunk that it got. Archive the old file, and add the question to your test set."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Metrics notice a change. Traces explain it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A trace explains one request. A small dashboard watches all of them."
+    },
+    {
+     "text": "Watch the judge pass rate, refusals and errors, latency, cost, and user feedback."
+    },
+    {
+     "text": "Compare each number with a baseline week. A provider can change the model behind the same name."
+    },
+    {
+     "text": "On the eighth day, the judge pass rate drops 13 points and cost rises 82%. Both alerts fire.",
+     "say": "On the eighth day, the judge pass rate drops thirteen points, and cost rises eighty-two percent. Both alerts fire."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Alert on what users feel."
+   ]
+  }
+ ]
+}

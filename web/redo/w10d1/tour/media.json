@@ -1,0 +1,157 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 23.161,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.251,
+     "text": "A customer asks your bill-pay bot how much the late fee is now."
+    },
+    {
+     "t": 5.501,
+     "d": 5.076,
+     "text": "The bot searches the docs, calls the model and answers: the late fee is $25."
+    },
+    {
+     "t": 11.327,
+     "d": 3.379,
+     "text": "The docs say $30. So the answer is wrong."
+    },
+    {
+     "t": 15.456,
+     "d": 6.406,
+     "text": "The HTTP log says 200 OK in 2 seconds. A wrong answer looks just like a right one."
+    }
+   ]
+  },
+  {
+   "dur": 27.861,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.15,
+     "text": "A trace is the record of one request. Each step of the request is a span."
+    },
+    {
+     "t": 6.4,
+     "d": 7.186,
+     "text": "The answer span is the parent. Rewrite, search and chat run inside it, as its children."
+    },
+    {
+     "t": 14.335,
+     "d": 5.294,
+     "text": "Each span records a name, a parent, a start time, a duration and a status."
+    },
+    {
+     "t": 20.379,
+     "d": 6.181,
+     "text": "All the spans of one request share one trace id. So they stay together, as a tree."
+    }
+   ]
+  },
+  {
+   "dur": 36.209,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.255,
+     "text": "OpenTelemetry gives AI spans shared names. A model call is named chat, then the model."
+    },
+    {
+     "t": 8.505,
+     "d": 8.003,
+     "text": "A model span must carry the operation name and the provider name. Every gen_ai name is still at Development status."
+    },
+    {
+     "t": 17.258,
+     "d": 8.154,
+     "text": "OTLP carries the spans to a backend: Phoenix on your laptop, or Langfuse or LangSmith in a team."
+    },
+    {
+     "t": 26.163,
+     "d": 8.746,
+     "text": "Langfuse takes OTLP over HTTP only. A gRPC exporter sends nothing that Langfuse can read."
+    }
+   ]
+  },
+  {
+   "dur": 22.888,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 2.898,
+     "text": "Now a customer types a card number into the chat."
+    },
+    {
+     "t": 4.148,
+     "d": 3.938,
+     "text": "With capture on, the card number lands in two spans of the trace."
+    },
+    {
+     "t": 8.836,
+     "d": 5.819,
+     "text": "Spring AI keeps capture off. The Quarkus Langfuse extension turns it on for you."
+    },
+    {
+     "t": 15.406,
+     "d": 6.182,
+     "text": "So decide on purpose. Record token counts and ids, and record the text only after you mask it."
+    }
+   ]
+  },
+  {
+   "dur": 25.645,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.123,
+     "text": "Back to the wrong late fee. Every span in its trace says ok. Nothing crashed."
+    },
+    {
+     "t": 7.373,
+     "d": 5.3,
+     "text": "Read the trace top-down, and start with retrieval. An answer is only as good as its chunks."
+    },
+    {
+     "t": 13.422,
+     "d": 4.035,
+     "text": "The top chunk comes from late-fees-2025.md, an old copy of the fee page in the docs folder."
+    },
+    {
+     "t": 18.207,
+     "d": 6.138,
+     "text": "The model quoted the chunk that it got. Archive the old file, and add the question to your test set."
+    }
+   ]
+  },
+  {
+   "dur": 27.578,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.397,
+     "text": "A trace explains one request. A small dashboard watches all of them."
+    },
+    {
+     "t": 5.647,
+     "d": 5.814,
+     "text": "Watch the judge pass rate, refusals and errors, latency, cost, and user feedback."
+    },
+    {
+     "t": 12.21,
+     "d": 5.525,
+     "text": "Compare each number with a baseline week. A provider can change the model behind the same name."
+    },
+    {
+     "t": 18.486,
+     "d": 7.792,
+     "text": "On the eighth day, the judge pass rate drops 13 points and cost rises 82%. Both alerts fire."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "slug": "w01d5-workflow",
+ "title": "Workflow or agent?",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A customer asks: why did payment P one zero zero three fail?",
+    "Your team wants an agent for this bot. It sounds modern, and the room agrees.",
+    "Before you build one, ask a plain question. Does this bot need to choose its own steps?"
+   ]
+  },
+  {
+   "id": "chain",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start with something that you know from backend work: a chain of calls. Each step can fail.",
+    "Say each step of an agent is right ninety percent of the time, and the steps fail independently.",
+    "Then all five steps succeed together only fifty-nine percent of the time. That is zero point nine, five times over.",
+    "Errors compound. So the wish is simple: fewer steps that can go wrong."
+   ]
+  },
+  {
+   "id": "train",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of two ways to cross a city.",
+    "A train runs on tracks that someone laid in advance. You know every stop, and the timetable tells you when you arrive.",
+    "A taxi driver picks each turn on the way, from what the road shows.",
+    "Map it. The tracks are code paths that you wrote, so the train is a workflow. The taxi driver is the model in an agent, and each turn is a tool call that it chooses."
+   ]
+  },
+  {
+   "id": "rails",
+   "beat": "SHOW",
+   "lines": [
+    "Now put the payment bot on rails.",
+    "Code finds the payment ID with a regular expression. Code looks up the status.",
+    "Then one model call turns that fact into one sentence. The bot has no loop, and the model guesses nothing.",
+    "Ask a question with no ID, and the code reports: no payment ID in the question."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Run the agent and the workflow on the same question. Which run sends fewer input tokens? Pause, and make a guess.",
+    "The workflow. It gives the same answer from one model call.",
+    "The agent sends the whole history again on every turn of its loop. So each extra turn costs more than the last."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "Anthropic draws this line between two designs.",
+    "A workflow runs model calls and tools through code paths that you wrote. An agent lets the model choose its own steps and tools.",
+    "Classify the ticket, then send it to a queue. That is a workflow.",
+    "Find out why this payment failed, with any of five lookup tools. That suits an agent."
+   ]
+  },
+  {
+   "id": "test",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "A workflow is cheaper, faster and easier to test. An agent is more flexible, and it is harder to predict.",
+    "A quick test: can you draw the flowchart before the user asks? If yes, write a workflow.",
+    "Real deployments lean the same way. Menlo Ventures surveyed four hundred and ninety-five U S enterprise decision makers.",
+    "Only sixteen percent of the A I deployments that they described were true agents. Most were fixed workflows around one model call.",
+    "And the picture has a limit. Many good systems are mostly workflow, with a small agent inside one step. A train trip, with one short taxi ride."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So does the payment bot need an agent? It does not. You know every step before the customer asks.",
+    "If you know the steps, lay the tracks in code. Let the model choose only where the path depends on what it finds.",
+    "Some tools do more than read, though. The next video guards the tools that move money."
+   ]
+  }
+ ]
+}

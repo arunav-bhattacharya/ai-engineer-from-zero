@@ -1,0 +1,136 @@
+{
+ "lesson": "w09d9",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d9.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A user asks two things in one message: the late fee, and a payment of the power bill."
+    },
+    {
+     "text": "The coordinator writes a ticket for help. Help searches the docs, and writes one note."
+    },
+    {
+     "text": "Then a ticket for billing. Billing finds the bill, and asks to schedule the payment."
+    },
+    {
+     "text": "The approve node waits for your yes. Then billing pays, and the coordinator writes the answer."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Split this job by permission: only billing holds the payment tool."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "All agents read one shared state. Each key has one owner."
+    },
+    {
+     "text": "The coordinator writes the ticket and the answer. Each worker adds one note, and nothing else."
+    },
+    {
+     "text": "The scratchpad of billing stays private. The coordinator never reads it."
+    },
+    {
+     "text": "The user_id is not in the state. It comes from config, so no agent can change it.",
+     "say": "The user ID is not in the state. It comes from config, so no agent can change it."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Give every key of the shared state one owner, and keep each scratchpad private."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A handoff passes control and a task. A node returns a Command: where to go, and what to write.",
+     "say": "A handoff passes control and a task. A node returns a command: where to go, and what to write."
+    },
+    {
+     "text": "Supervisor: every worker reports back to the coordinator, which picks the next step."
+    },
+    {
+     "text": "Handoff: an agent passes control straight to another agent."
+    },
+    {
+     "text": "Swarm: many agents hand off to each other, and the system remembers who spoke last."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "A supervisor costs one extra call, and gives you one place to audit."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A user asks to pay a gas bill that does not exist. Billing reports that it found no bill."
+    },
+    {
+     "text": "The coordinator sends the same ticket again. Billing fails the same way."
+    },
+    {
+     "text": "On the third try, the visit guard stops it. Two tickets for one worker is the cap."
+    },
+    {
+     "text": "Five limits stack: steps, a total budget, hops, visits, and the recursion limit."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Stack your limits in code, because a model does not stop itself."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The runner waits for your yes, and the process stops."
+    },
+    {
+     "text": "The checkpointer saved every step under the thread id.",
+     "say": "The checkpointer saved every step under the thread ID."
+    },
+    {
+     "text": "Start the runner with the same thread id. It finds the pause, and asks the same question.",
+     "say": "Start the runner with the same thread ID. It finds the pause, and asks the same question."
+    },
+    {
+     "text": "The approve node runs again from the top. It holds no model call, so the resume costs none."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Keep interrupt() in its own node, and resume with the same thread id."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "One agent with both tool sets can also answer the question about the late fee."
+    },
+    {
+     "text": "The team adds two coordinator calls: one to route, and one to answer."
+    },
+    {
+     "text": "Here, the split pays for permissions. Only billing holds the payment tool."
+    },
+    {
+     "text": "A split also pays for different owners, or for too many tools in one agent."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Split for permissions, owners or too many tools. Speed alone is no reason here."
+   ]
+  }
+ ]
+}

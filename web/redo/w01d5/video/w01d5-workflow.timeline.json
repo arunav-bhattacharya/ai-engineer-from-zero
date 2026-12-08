@@ -1,0 +1,221 @@
+{
+ "slug": "w01d5-workflow",
+ "title": "Workflow or agent?",
+ "duration": 220.87,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 19.433,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 5.257,
+     "text": "A customer asks: why did payment P one zero zero three fail?"
+    },
+    {
+     "start": 6.657,
+     "end": 11.569,
+     "text": "Your team wants an agent for this bot. It sounds modern, and the room agrees."
+    },
+    {
+     "start": 12.519,
+     "end": 18.233,
+     "text": "Before you build one, ask a plain question. Does this bot need to choose its own steps?"
+    }
+   ]
+  },
+  {
+   "id": "chain",
+   "beat": "FAMILIAR + PAIN",
+   "start": 19.433,
+   "end": 48.517,
+   "lines": [
+    {
+     "start": 20.233,
+     "end": 25.761,
+     "text": "Start with something that you know from backend work: a chain of calls. Each step can fail."
+    },
+    {
+     "start": 26.711,
+     "end": 32.244,
+     "text": "Say each step of an agent is right ninety percent of the time, and the steps fail independently."
+    },
+    {
+     "start": 33.394,
+     "end": 41.443,
+     "text": "Then all five steps succeed together only fifty-nine percent of the time. That is zero point nine, five times over."
+    },
+    {
+     "start": 42.393,
+     "end": 47.317,
+     "text": "Errors compound. So the wish is simple: fewer steps that can go wrong."
+    }
+   ]
+  },
+  {
+   "id": "train",
+   "beat": "ANALOGY + MAP",
+   "start": 48.517,
+   "end": 77.101,
+   "lines": [
+    {
+     "start": 49.317,
+     "end": 51.538,
+     "text": "Think of two ways to cross a city."
+    },
+    {
+     "start": 52.488,
+     "end": 59.498,
+     "text": "A train runs on tracks that someone laid in advance. You know every stop, and the timetable tells you when you arrive."
+    },
+    {
+     "start": 60.448,
+     "end": 64.02,
+     "text": "A taxi driver picks each turn on the way, from what the road shows."
+    },
+    {
+     "start": 64.97,
+     "end": 75.901,
+     "text": "Map it. The tracks are code paths that you wrote, so the train is a workflow. The taxi driver is the model in an agent, and each turn is a tool call that it chooses."
+    }
+   ]
+  },
+  {
+   "id": "rails",
+   "beat": "SHOW",
+   "start": 77.101,
+   "end": 101.917,
+   "lines": [
+    {
+     "start": 77.901,
+     "end": 80.122,
+     "text": "Now put the payment bot on rails."
+    },
+    {
+     "start": 81.072,
+     "end": 86.466,
+     "text": "Code finds the payment ID with a regular expression. Code looks up the status."
+    },
+    {
+     "start": 87.616,
+     "end": 95.08,
+     "text": "Then one model call turns that fact into one sentence. The bot has no loop, and the model guesses nothing."
+    },
+    {
+     "start": 96.03,
+     "end": 100.717,
+     "text": "Ask a question with no ID, and the code reports: no payment ID in the question."
+    }
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT + SHOW",
+   "start": 101.917,
+   "end": 129.149,
+   "lines": [
+    {
+     "start": 102.717,
+     "end": 111.794,
+     "text": "Run the agent and the workflow on the same question. Which run sends fewer input tokens? Pause, and make a guess."
+    },
+    {
+     "start": 114.994,
+     "end": 119.144,
+     "text": "The workflow. It gives the same answer from one model call."
+    },
+    {
+     "start": 120.094,
+     "end": 127.949,
+     "text": "The agent sends the whole history again on every turn of its loop. So each extra turn costs more than the last."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 129.149,
+   "end": 153.466,
+   "lines": [
+    {
+     "start": 129.949,
+     "end": 132.688,
+     "text": "Anthropic draws this line between two designs."
+    },
+    {
+     "start": 133.638,
+     "end": 141.084,
+     "text": "A workflow runs model calls and tools through code paths that you wrote. An agent lets the model choose its own steps and tools."
+    },
+    {
+     "start": 142.034,
+     "end": 146.129,
+     "text": "Classify the ticket, then send it to a queue. That is a workflow."
+    },
+    {
+     "start": 147.079,
+     "end": 152.266,
+     "text": "Find out why this payment failed, with any of five lookup tools. That suits an agent."
+    }
+   ]
+  },
+  {
+   "id": "test",
+   "beat": "GUARDRAIL",
+   "start": 153.466,
+   "end": 196.992,
+   "lines": [
+    {
+     "start": 154.266,
+     "end": 161.159,
+     "text": "A workflow is cheaper, faster and easier to test. An agent is more flexible, and it is harder to predict."
+    },
+    {
+     "start": 162.109,
+     "end": 168.428,
+     "text": "A quick test: can you draw the flowchart before the user asks? If yes, write a workflow."
+    },
+    {
+     "start": 169.378,
+     "end": 176.549,
+     "text": "Real deployments lean the same way. Menlo Ventures surveyed four hundred and ninety-five U S enterprise decision makers."
+    },
+    {
+     "start": 177.499,
+     "end": 185.096,
+     "text": "Only sixteen percent of the A I deployments that they described were true agents. Most were fixed workflows around one model call."
+    },
+    {
+     "start": 186.046,
+     "end": 195.792,
+     "text": "And the picture has a limit. Many good systems are mostly workflow, with a small agent inside one step. A train trip, with one short taxi ride."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 196.992,
+   "end": 220.87,
+   "lines": [
+    {
+     "start": 197.792,
+     "end": 205.46,
+     "text": "So does the payment bot need an agent? It does not. You know every step before the customer asks."
+    },
+    {
+     "start": 206.41,
+     "end": 213.308,
+     "text": "If you know the steps, lay the tracks in code. Let the model choose only where the path depends on what it finds."
+    },
+    {
+     "start": 214.258,
+     "end": 219.67,
+     "text": "Some tools do more than read, though. The next video guards the tools that move money."
+    }
+   ]
+  }
+ ]
+}

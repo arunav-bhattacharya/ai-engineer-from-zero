@@ -1,0 +1,459 @@
+{
+ "id": "w10d1",
+ "title": "Tracing",
+ "minutes": 40,
+ "goal": "By the end, you can trace each step of an LLM request and read the trace to find the first step that went wrong. You can also pick the few numbers and alerts that show a change in quality.",
+ "guess": {
+  "q": "Your bill-pay bot gave a customer a wrong answer. The HTTP log says 200 OK in 2 seconds. What will help you most to find out why?",
+  "options": [
+   "The average latency for that hour",
+   "The trace of that request, with its chunks, tool calls and model calls",
+   "Asking the same question again with a higher temperature",
+   "The model's confidence score for that answer"
+  ],
+  "answer": 1,
+  "why": "A wrong answer looks like a success in HTTP logs. Only a step-by-step record shows which step went wrong first, such as a stale chunk or a failed tool."
+ },
+ "terms": [
+  {
+   "term": "Trace",
+   "plain": "The full record of one request as it moves through your system."
+  },
+  {
+   "term": "Span",
+   "plain": "One timed step inside a trace, such as a model call or a search, with a link to its parent step."
+  },
+  {
+   "term": "OpenTelemetry (OTel)",
+   "plain": "The open standard for traces that most monitoring tools understand."
+  },
+  {
+   "term": "Semantic conventions",
+   "plain": "An agreed list of span and attribute names, so every tool reads your traces the same way."
+  },
+  {
+   "term": "Content capture",
+   "plain": "The prompt and reply text, recorded in a trace. Capture is off until you turn it on."
+  },
+  {
+   "term": "Drift",
+   "plain": "A slow change in what users ask or what the model answers, compared with an earlier period."
+  }
+ ],
+ "sections": [
+  {
+   "h": "One request, many steps",
+   "body": "Start with the problem. A user says your bill-pay bot quoted the wrong late fee. Your server log shows HTTP 200 in two seconds, and says \"ok\". Failures in an LLM (large language model) app are quiet like this: a wrong answer looks just like a right one. To find the cause, you need a record of every step the request took, not only the final answer.\n\nA **trace** is that record. It follows one request as it moves through your system. Each step inside it is a **span**. For one bot question, the spans can look like this:\n- `answer`, 2.1 s: the whole request, and the parent of the other three\n- `rewrite`, 0.3 s: a model call that tidies up the question\n- `search`, 0.1 s: finds the chunks of your docs that match\n- `chat qwen3.5:4b`, 1.7 s: the model call that writes the reply\n\nEvery span records a few things:\n- a name and a parent, which turn the spans into a tree\n- when it started and how long it took\n- whether it worked, and the error type if it did not\n\nHow does a span get its parent? With most tracing libraries, your code opens a span when a step starts and closes it when the step ends. A span opened while another one is still open becomes its child. So `search` runs inside `answer`, and its span hangs under `answer`. All the spans of one request also share one trace id, so they stay together.\n\nYou already know this idea. When one payment passes through five services, a distributed trace, the same kind of record joined up across services, shows each hop and its timing. An LLM app works the same way. Each model call simply carries extra fields:\n- the model and the provider that served it\n- the number of tokens in and out\n- the prompt and the reply, but only if you choose to record them\n\nWhy record every step? Only the trace shows that retrieval returned a stale chunk. It also shows when a tool (a function that the model asked your code to run) failed and the model guessed. [Hamel Husain calls error analysis](https://hamel.dev/blog/posts/field-guide/) \"the single most valuable activity in AI development\". You did it by hand in Week 7. Traces are what you read when you do it.",
+   "refs": [
+    {
+     "title": "A field guide to rapidly improving AI products (Hamel Husain)",
+     "url": "https://hamel.dev/blog/posts/field-guide/",
+     "kind": "read"
+    },
+    {
+     "title": "Phillip Carter on observability for LLMs (SE Radio 610)",
+     "url": "https://se-radio.net/?p=8834",
+     "kind": "listen"
+    }
+   ],
+   "try": {
+    "title": "See your first trace tree",
+    "minutes": 4,
+    "steps": [
+     "Start the Ollama app, and check that `qwen3.5:4b` is pulled (`make models`, from w00s).",
+     "Save `w10/tracer.py` and `w10/trace_demo.py` from the Code section. Run `uv run python w10/trace_demo.py`.",
+     "Print the trees: `uv run python w10/trace_view.py`."
+    ],
+    "expect": "Two traces of three spans each. `invoke_agent answer` sits at the top, with `execute_tool get_payment_status` and `chat qwen3.5:4b` under it. The chat line shows tokens in and out and `$0.0`, because Ollama costs nothing per token."
+   }
+  },
+  {
+   "h": "Shared names: the OpenTelemetry GenAI conventions",
+   "body": "OpenTelemetry (OTel) is the open standard most monitoring tools use for traces. Its GenAI semantic conventions are an agreed set of names for AI spans and their attributes. An attribute is a key-value field on a span, such as the model name. Semantic conventions simply means \"everyone uses the same names\", so any tool can read your traces. [Dash0's explainer](https://www.dash0.com/knowledge/opentelemetry-genai-semantic-conventions-explained) sums up the current shape:\n- A model call is a span named \"{operation} {model}\", such as `chat qwen3.5:4b`.\n- Agent steps get their own operation names, such as `execute_tool get_payment_status`.\n- A model span must carry `gen_ai.operation.name` and `gen_ai.provider.name`.\n- The conventions also recommend the model and the input and output token counts.\n\nNow the catch. Every `gen_ai.*` name is still at \"Development\" status, so names can change between releases. In June 2026 the GenAI conventions also moved out of the main OpenTelemetry repo into [their own repo](https://github.com/open-telemetry/semantic-conventions-genai). That repo has no tagged release yet. So link the repo in your docs, and do not pin a version number.\n\nTools also lag behind the spec. The [LangSmith](https://docs.langchain.com/langsmith/trace-with-opentelemetry) and [Langfuse](https://langfuse.com/docs/opentelemetry/get-started) docs, two tracing tools covered below, both list older attribute names they still read. Check the current docs of your backend, the tool that stores and shows your traces, before you choose names. The `tracer.py` in this lesson uses the current names, and that is all it needs.",
+   "refs": [
+    {
+     "title": "OpenTelemetry GenAI semantic conventions explained (Dash0)",
+     "url": "https://www.dash0.com/knowledge/opentelemetry-genai-semantic-conventions-explained",
+     "kind": "read"
+    },
+    {
+     "title": "semantic-conventions-genai: where the GenAI conventions now live (GitHub)",
+     "url": "https://github.com/open-telemetry/semantic-conventions-genai",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Read one span's names",
+    "minutes": 3,
+    "steps": [
+     "Print the newest model span as tidy JSON: `grep '\"name\": \"chat ' w10/traces.jsonl | tail -1 | uv run python -m json.tool`.",
+     "Check the span name against the \"{operation} {model}\" pattern.",
+     "Find the attribute that is not a GenAI convention name."
+    ],
+    "expect": "The name is `chat qwen3.5:4b`. Five `gen_ai.*` attributes: the operation, the provider, the model and two token counts. `cost_usd` is the tracer's own field, so no backend will know what it means."
+   }
+  },
+  {
+   "h": "Prompt text: opt in, then mask",
+   "body": "The biggest choice in tracing is whether to record the text. In the current conventions, prompts and replies are not plain span attributes. They go in a separate event, a timestamped note attached to a span, and capture is off until you turn it on. Each library has its own switch. [Dash0 notes](https://www.dash0.com/knowledge/opentelemetry-genai-semantic-conventions-explained) that `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` is one example, and its allowed values differ between libraries.\n\nA recorded prompt makes a bug much easier to find. It also copies every card number and email a user types into your trace store. Defaults differ across frameworks, and this trips many teams up:\n- [Spring AI](https://docs.spring.io/spring-ai/reference/observability/index.html), a Java framework for LLM apps, keeps prompt and completion (reply) logging off, and its docs warn about sensitive data.\n- The [Quarkus Langfuse extension](https://docs.quarkiverse.io/quarkus-langchain4j/dev/observability.html), for the Quarkus Java framework, turns prompt, completion and tool-argument capture on for you.\n- The OpenTelemetry conventions keep content off unless you opt in.\n\nSo decide on purpose. For your payments platform, a safe default is simple. Always record token counts and ids. Record text only after you mask it. w10d4 builds that masking.",
+   "refs": [
+    {
+     "title": "OpenTelemetry GenAI semantic conventions explained (Dash0)",
+     "url": "https://www.dash0.com/knowledge/opentelemetry-genai-semantic-conventions-explained",
+     "kind": "read"
+    },
+    {
+     "title": "Observability (Quarkus LangChain4j docs)",
+     "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/observability.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Observability (Spring AI docs)",
+     "url": "https://docs.spring.io/spring-ai/reference/observability/index.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Watch a card number land in a trace",
+    "minutes": 3,
+    "steps": [
+     "Ask about a well-known test card: `uv run python w10/trace_demo.py \"Was card 4111 1111 1111 1111 charged twice?\"`.",
+     "Count the spans that now hold the number: `grep -c \"4111 1111\" w10/traces.jsonl`."
+    ],
+    "expect": "`2`. The agent span and the chat span both kept the full number in their input; the tool span only saw the payment id. This tiny tracer records text for local debugging, so w10d4 masks it before the tracer writes a span."
+   }
+  },
+  {
+   "h": "Where traces go",
+   "body": "On a laptop you have two easy places for spans. The `tracer.py` in this lesson writes them to a JSONL file, with one JSON record per line. The Phoenix container from your `compose.yaml` gives you a trace UI at `http://localhost:6006`; `make up` starts it. In a team, you send spans to a shared backend over OTLP (OpenTelemetry Protocol), the OpenTelemetry wire format. Three common backends all accept it:\n- [Arize Phoenix](https://arize.com/docs/phoenix), open-source tracing and evals built on OpenTelemetry. It is the one already in your `compose.yaml`.\n- [Langfuse](https://langfuse.com/docs/opentelemetry/get-started), an open-source LLM tracing and eval tool. The course uses Langfuse Cloud, because self-hosting it takes six services.\n- [LangSmith](https://docs.langchain.com/langsmith/trace-with-opentelemetry), from the LangChain team.\n\nPhoenix takes OTLP over HTTP at `http://localhost:6006/v1/traces`. It files spans under the project named in the `openinference.project.name` resource attribute ([Phoenix docs](https://www.arize.com/docs/phoenix/tracing/how-to-tracing/setup-tracing/setup-projects)). Since version 15.10, it also [converts `gen_ai.*` names](https://arize.com/docs/phoenix/release-notes/05-2026/05-15-2026-otel-semconv-conversion) into its own names as spans arrive. So it shows the model and the token counts with no extra code.\n\nLangfuse has a few sharp edges, all from [its OpenTelemetry docs](https://langfuse.com/docs/opentelemetry/get-started):\n- It takes OTLP over HTTP only. An exporter, the part of the SDK that sends spans out, may use gRPC instead, a different binary protocol. A gRPC exporter sends nothing Langfuse can read.\n- The endpoint is `/api/public/otel`, with Basic auth built from your public and secret keys.\n- Send the header `x-langfuse-ingestion-version: 4`, or traces can arrive up to 10 minutes late.\n- It has no Java SDK, so a JVM app sends plain OTLP.\n\nLangSmith is simpler to point at. Set `OTEL_EXPORTER_OTLP_ENDPOINT` to its `/otel` address and send your API key in the `x-api-key` header, [as its docs show](https://docs.langchain.com/langsmith/trace-with-opentelemetry).\n\n`otel_trace.py` uses the real OpenTelemetry SDK. By default it sends spans to your local Phoenix. Set three Langfuse variables, and the same spans go to Langfuse instead.",
+   "refs": [
+    {
+     "title": "Arize Phoenix: open-source tracing and evals (docs)",
+     "url": "https://arize.com/docs/phoenix",
+     "kind": "docs"
+    },
+    {
+     "title": "OpenTelemetry for LLM observability (Langfuse docs)",
+     "url": "https://langfuse.com/docs/opentelemetry/get-started",
+     "kind": "docs"
+    },
+    {
+     "title": "OpenLLMetry is all you need (Nir Gazit, AI Engineer Summit, video)",
+     "url": "https://www.youtube.com/watch?v=KVgbERRPU4M",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "Open a trace in Phoenix",
+    "minutes": 6,
+    "steps": [
+     "Start the containers if they are not running: `make up`.",
+     "Add the SDK: `uv add opentelemetry-sdk opentelemetry-exporter-otlp-proto-http`.",
+     "Save `w10/otel_trace.py`, then run `uv run python w10/otel_trace.py`.",
+     "Open http://localhost:6006, click the `billpay-bot` project, then the newest trace.",
+     "Click the `chat qwen3.5:4b` span and find the model name and the token counts."
+    ],
+    "expect": "A `billpay-bot` project with one trace of two spans. Phoenix marks the parent as an AGENT span and the child as an LLM span, with `llm.model_name` and token counts converted from your `gen_ai.*` attributes. No prompt text appears, because this file never records it."
+   }
+  },
+  {
+   "h": "Read traces like a reviewer",
+   "body": "A metric is one number summed or averaged over many requests, such as average latency. A dashboard of metrics cannot tell you why one answer was wrong. [Hamel Husain's field guide](https://hamel.dev/blog/posts/field-guide/) goes further: generic metrics \"are worse than useless\". He suggests a simple custom viewer that shows everything about one request in one place. `trace_view.py` is a tiny version of that.\n\nWhen you open a trace, read it top-down and ask three questions:\n1. Which span went wrong first? Later spans often just inherit the mistake.\n2. What did that span receive? Good chunks with a bad answer point at the prompt. Bad chunks point at search.\n3. Where did the time and the tokens go?\n\nMetrics still have a job. The conventions define a few for alerts:\n- `gen_ai.client.token.usage` for tokens\n- `gen_ai.client.operation.duration` for latency\n- `gen_ai.client.operation.time_to_first_chunk` for streamed replies\n\nUse metrics to notice that something changed. Use traces to explain why. In practice, a token metric jumps one day, and you open ten traces from that day to see which step grew. That is Week 7's error analysis, fed by real traffic instead of a test set.",
+   "refs": [
+    {
+     "title": "A field guide to rapidly improving AI products (Hamel Husain)",
+     "url": "https://hamel.dev/blog/posts/field-guide/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Find the first step that went wrong",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w10/trace_view.py` and find the trace with an `error`.",
+     "Look at the span after the error. Did the run stop, or did the model answer anyway?",
+     "Open that chat span's line in `w10/traces.jsonl` and read its `input` and `output`."
+    ],
+    "expect": "`execute_tool get_payment_status ... error (KeyError)`, then `chat qwen3.5:4b ... ok`. The input says `unknown payment id`, and the model still answered, often with a made-up date. An HTTP log shows only a fast 200."
+   }
+  },
+  {
+   "h": "Watch a few numbers, and alert on change",
+   "body": "A trace explains one request. Monitoring watches all of them, so you notice when something changes. Keep the dashboard small. These numbers each earn a panel:\n- Quality: the pass rate of your Week 7 judges on a sample of live traffic. An eval run on live traffic, instead of a fixed test set, is called an online eval.\n- Refusals and errors: the share of replies that refuse, and of requests that fail or trip a guardrail (a fast safety check, w10d2).\n- Latency: p95 (95% of requests finish faster than this) and TTFT, the time to the first token of a streamed reply.\n- Cost and tokens: cost per request, and tokens in and out.\n- User feedback: thumbs down per rated reply. w10d10 covers feedback in depth.\n\nAlso watch for drift: a slow change in what users ask or in what the model answers. A provider can update the model behind the same name. [A 2023 study](https://arxiv.org/abs/2307.09009) found that the accuracy of GPT-4 on one task fell from 84% to 51% between March 2023 and June 2023. Simple shapes catch much of this when you compare them with a baseline week:\n- average question length, and the mix of router labels (which path your router picked for each question)\n- average answer length, and the refusal rate\n\nAlert on what users feel, and make every alert something a person can act on, as [Google's SRE book](https://sre.google/sre-book/monitoring-distributed-systems/) advises. Compare each number with its baseline, and wait for enough samples, because a judge rate from 12 answers is noise. `monitor.py` flags a judge pass rate 5 points below baseline, or a cost 25% above it. Treat such limits as starting points, and tune them until alerts are rare and real.",
+   "refs": [
+    {
+     "title": "Monitoring distributed systems (Google SRE book)",
+     "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+     "kind": "read"
+    },
+    {
+     "title": "How is ChatGPT's behavior changing over time? (Chen, Zaharia, Zou)",
+     "url": "https://arxiv.org/abs/2307.09009",
+     "kind": "read"
+    },
+    {
+     "title": "Evals in CI/CD versus production monitoring (Evals FAQ)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Trip a drift alert",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w10/monitor.py`. The first run writes a fake week to `w10/requests.jsonl`.",
+     "Read the ALERT lines. Which ones does a user feel?",
+     "In `w10/monitor.py`, change the `cost` limit in `RELATIVE` from 0.25 to 1.0. Run it again."
+    ],
+    "expect": "Five alerts on day 8, including `judge_pass moved -13.0 points (limit -5)` and `cost changed +82% (limit +/-25%)`. With the cost limit at 1.0, the cost alert disappears and the other four stay."
+   }
+  }
+ ],
+ "analogy": "A trace is like the tracking history of a parcel. Each scan along the way is a span, with a time and a place. When a parcel arrives late or at the wrong door, you read the scans to find the first step that went wrong. The analogy breaks in one place. A parcel moves in a straight line, while a trace is a tree: one request can branch into several model calls and tools.",
+ "diagram": "<svg viewBox=\"0 0 520 240\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A trace shown as a waterfall of spans over time\">\n<rect class=\"bx\" x=\"20\" y=\"16\" width=\"480\" height=\"32\" rx=\"10\"/>\n<text class=\"t\" x=\"260\" y=\"37\" font-size=\"13\" text-anchor=\"middle\">invoke_agent answer</text>\n<rect class=\"bxo\" x=\"40\" y=\"62\" width=\"140\" height=\"32\" rx=\"10\"/>\n<text class=\"tk\" x=\"110\" y=\"83\" font-size=\"13\" text-anchor=\"middle\">chat rewrite</text>\n<text class=\"ts\" x=\"190\" y=\"83\" font-size=\"11\">0.4 s</text>\n<rect class=\"bxt\" x=\"236\" y=\"108\" width=\"110\" height=\"32\" rx=\"10\"/>\n<text class=\"tk\" x=\"291\" y=\"129\" font-size=\"13\" text-anchor=\"middle\">retrieval</text>\n<text class=\"ts\" x=\"354\" y=\"129\" font-size=\"11\">0.1 s</text>\n<rect class=\"bxg\" x=\"356\" y=\"154\" width=\"144\" height=\"32\" rx=\"10\"/>\n<text class=\"tk\" x=\"428\" y=\"175\" font-size=\"13\" text-anchor=\"middle\">chat answer</text>\n<text class=\"ts\" x=\"348\" y=\"175\" font-size=\"11\" text-anchor=\"end\">2.9 s</text>\n<line class=\"ln\" x1=\"20\" y1=\"208\" x2=\"496\" y2=\"208\" marker-end=\"url(#ar)\"/>\n<text class=\"ts\" x=\"260\" y=\"228\" font-size=\"11\" text-anchor=\"middle\">time</text>\n</svg>",
+ "diagram_caption": "One request as a waterfall: the agent span holds a rewrite call, a search and the answer call.",
+ "worked": {
+  "title": "Why did the bot quote the wrong late fee?",
+  "steps": [
+   {
+    "say": "A user says the bot quoted a $25 late fee. Your docs say $30. Find the trace for that question and print it as a tree. Every span says ok. That is normal for LLM bugs: nothing crashed.",
+    "code": "trace 3c9e1f20a7d4: 4 spans\ninvoke_agent answer  2984.6 ms  ok\n  chat standalone  0.1 ms  ok\n  retrieval gate1  91.3 ms  ok\n  chat generate  2890.8 ms  ok\n",
+    "lang": "text"
+   },
+   {
+    "say": "Read top-down and look for the first span that seems wrong. Start with retrieval, because an answer can only be as good as its chunks. Open that span's output in `w10/traces.jsonl`.",
+    "code": "name:   retrieval gate1\nstatus: ok\noutput: [[{\"id\": 12, \"source\": \"late-fees-2025.md\", \"heading\": \"Fee amount\",\n           \"text\": \"The late fee is $25 for any payment ...\"}, ...], 0.71]\n",
+    "lang": "text"
+   },
+   {
+    "say": "There it is. The top chunk comes from `late-fees-2025.md`, an old copy of the fee page left in the docs folder. The model then did its job and quoted the chunk it was given. So this is a data problem, and a prompt change does not fix it.",
+    "code": "",
+    "lang": ""
+   },
+   {
+    "say": "Fix the cause, then lock it in. Archive the stale file and run ingest again. Add the question to your Week 7 test set, so a future stale doc fails a test instead of a customer.",
+    "code": "{\"id\": \"late-fee-stale\", \"question\": \"whats the late fee now\", \"type\": \"answer\",\n \"must_include\": [\"$30\"], \"expected_sources\": [\"late-fees.md > Fee amount\"], \"tags\": [\"fees\"]}\n",
+    "lang": "json"
+   },
+   {
+    "say": "Ask again and read the new trace. The retrieval span now shows `late-fees.md`, and the answer says $30. The trace kept the chunks, so the cause took a minute to find. A log of the final answer alone shows only the symptom.",
+    "code": "",
+    "lang": ""
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w10/tracer.py",
+   "src": "# w10/tracer.py: a tiny tracer. Each decorated call writes one span as a JSON line.\n# Names follow the OpenTelemetry GenAI conventions, which are still marked \"Development\" and may change.\nimport functools\nimport json\nimport time\nimport uuid\nfrom contextvars import ContextVar\nfrom pathlib import Path\n\nTRACE_FILE = Path(__file__).parent / \"traces.jsonl\"     # w10/traces.jsonl, wherever you run from\nMAX_FIELD = 300     # keep spans small: cut long inputs and outputs\n# Example prices in dollars per million tokens (input, output). Check the provider's pricing page.\nPRICES = {\"qwen3.5:4b\": (0.0, 0.0), \"claude-haiku-5-5\": (0.10, 0.50), \"claude-sonnet-5-5\": (2.00, 10.00)}\n\n_current = ContextVar(\"current_span\", default=None)     # the span we are inside right now\n\n\ndef _short(value):\n    text = value if isinstance(value, str) else json.dumps(value, default=str)\n    return text[:MAX_FIELD]\n\n\ndef traced(operation):\n    \"\"\"Decorator. operation is 'invoke_agent', 'retrieval', 'execute_tool' or 'chat'.\n    A 'chat' function may return plain text, or a dict with text, provider, model, tokens_in, tokens_out.\"\"\"\n    def wrap(fn):\n        @functools.wraps(fn)\n        def inner(*args, **kwargs):\n            parent = _current.get()\n            span = {\"trace_id\": parent[\"trace_id\"] if parent else uuid.uuid4().hex[:12],\n                    \"span_id\": uuid.uuid4().hex[:8], \"parent_id\": parent[\"span_id\"] if parent else None,\n                    \"name\": f\"{operation} {fn.__name__}\", \"start\": time.time(),\n                    \"attributes\": {\"gen_ai.operation.name\": operation},\n                    \"input\": _short({\"args\": args, \"kwargs\": kwargs})}\n            if operation == \"execute_tool\":\n                span[\"attributes\"][\"gen_ai.tool.name\"] = fn.__name__\n            token = _current.set(span)\n            t0 = time.perf_counter()\n            try:\n                result = fn(*args, **kwargs)\n                span[\"status\"] = \"ok\"\n                span[\"output\"] = _short(result[\"text\"] if isinstance(result, dict) else result)\n                if operation == \"chat\" and isinstance(result, dict):\n                    model, t_in, t_out = result[\"model\"], result[\"tokens_in\"], result[\"tokens_out\"]\n                    p_in, p_out = PRICES.get(model, (0.0, 0.0))\n                    span[\"name\"] = f\"chat {model}\"          # the convention: \"{operation} {model}\"\n                    span[\"attributes\"].update({\n                        \"gen_ai.provider.name\": result[\"provider\"], \"gen_ai.request.model\": model,\n                        \"gen_ai.usage.input_tokens\": t_in, \"gen_ai.usage.output_tokens\": t_out,\n                        \"cost_usd\": round((t_in * p_in + t_out * p_out) / 1_000_000, 6)})  # our own field\n                return result\n            except Exception as e:\n                span[\"status\"] = \"error\"\n                span[\"attributes\"][\"error.type\"] = type(e).__name__\n                raise\n            finally:\n                span[\"ms\"] = round((time.perf_counter() - t0) * 1000, 1)\n                _current.reset(token)\n                with open(TRACE_FILE, \"a\", encoding=\"utf-8\") as f:\n                    f.write(json.dumps(span) + \"\\n\")\n        return inner\n    return wrap\n",
+   "run": "(imported by the other files)"
+  },
+  {
+   "lang": "python",
+   "title": "w10/trace_demo.py",
+   "src": "# w10/trace_demo.py: one question becomes a tool call and a model call, all traced.\n# llm.py returns only text, so this file calls the client directly to read token usage.\n# Run: uv run python w10/trace_demo.py      (or add your own question in quotes)\nimport sys\n\nfrom openai import OpenAI\n\nfrom w10.tracer import traced\n\nMODEL = \"qwen3.5:4b\"\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nFAKE_PAYMENTS = {\"P-1001\": \"posted on Dec 20\", \"P-1002\": \"scheduled for Dec 30\"}\n\n\n@traced(\"execute_tool\")\ndef get_payment_status(payment_id):\n    if payment_id not in FAKE_PAYMENTS:\n        raise KeyError(f\"no payment {payment_id}\")\n    return FAKE_PAYMENTS[payment_id]\n\n\n@traced(\"chat\")\ndef call_model(messages):\n    # reasoning_effort=\"none\" turns off qwen3.5's thinking, as llm.py does, so the call stays fast.\n    resp = client.chat.completions.create(model=MODEL, messages=messages, reasoning_effort=\"none\")\n    return {\"text\": resp.choices[0].message.content, \"provider\": \"ollama\", \"model\": MODEL,\n            \"tokens_in\": resp.usage.prompt_tokens, \"tokens_out\": resp.usage.completion_tokens}\n\n\n@traced(\"invoke_agent\")\ndef answer(question, payment_id):\n    try:\n        status = get_payment_status(payment_id)\n    except KeyError:\n        status = \"unknown payment id\"\n    messages = [\n        {\"role\": \"system\", \"content\": \"You answer questions for a fake bill-payment app. Be brief.\"},\n        {\"role\": \"user\", \"content\": f\"Payment {payment_id}: {status}\\nQuestion: {question}\"},\n    ]\n    return call_model(messages)[\"text\"]\n\n\nif __name__ == \"__main__\":\n    if len(sys.argv) > 1:                              # your own question, about payment P-1001\n        print(answer(\" \".join(sys.argv[1:]), \"P-1001\"))\n    else:\n        print(answer(\"Has my payment gone through?\", \"P-1001\"))\n        print(answer(\"When will it post?\", \"P-9999\"))  # the tool fails: look for the error span\n",
+   "run": "uv run python w10/trace_demo.py"
+  },
+  {
+   "lang": "python",
+   "title": "w10/trace_view.py",
+   "src": "# w10/trace_view.py: print each trace in w10/traces.jsonl as a tree, with token and cost totals.\n# Run: uv run python w10/trace_view.py\nimport json\nfrom collections import defaultdict\n\nfrom w10.tracer import TRACE_FILE\n\nspans = [json.loads(line) for line in open(TRACE_FILE, encoding=\"utf-8\")]\ntraces = defaultdict(list)\nfor s in spans:\n    traces[s[\"trace_id\"]].append(s)\n\n\ndef show(span, kids, depth=0):\n    a = span[\"attributes\"]\n    extra = \"\"\n    if \"gen_ai.usage.input_tokens\" in a:\n        extra = f\"  {a['gen_ai.usage.input_tokens']} in / {a['gen_ai.usage.output_tokens']} out  ${a['cost_usd']}\"\n    if span[\"status\"] == \"error\":\n        extra += f\"  ({a.get('error.type')})\"\n    print(f\"{'  ' * depth}{span['name']}  {span['ms']} ms  {span['status']}{extra}\")\n    for child in sorted(kids[span[\"span_id\"]], key=lambda c: c[\"start\"]):\n        show(child, kids, depth + 1)\n\n\nfor trace_id, group in traces.items():\n    kids = defaultdict(list)\n    for s in group:\n        kids[s[\"parent_id\"]].append(s)\n    tokens = sum(s[\"attributes\"].get(\"gen_ai.usage.input_tokens\", 0)\n                 + s[\"attributes\"].get(\"gen_ai.usage.output_tokens\", 0) for s in group)\n    cost = sum(s[\"attributes\"].get(\"cost_usd\", 0) for s in group)\n    print(f\"\\ntrace {trace_id}: {len(group)} spans, {tokens} tokens, ${cost:.6f}\")\n    for root in kids[None]:\n        show(root, kids)\n",
+   "run": "uv run python w10/trace_view.py"
+  },
+  {
+   "lang": "python",
+   "title": "w10/otel_trace.py",
+   "src": "# w10/otel_trace.py: the same idea with the real OpenTelemetry SDK. Sends spans to Phoenix on your Mac.\n# Needs: make up (Phoenix at http://localhost:6006) and\n#        uv add opentelemetry-sdk opentelemetry-exporter-otlp-proto-http\n# Run:   uv run python w10/otel_trace.py          (CONSOLE=1 prints spans; LANGFUSE_HOST=... sends to Langfuse)\nimport base64\nimport os\n\nfrom openai import OpenAI\nfrom opentelemetry import trace\nfrom opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter\nfrom opentelemetry.sdk.resources import Resource\nfrom opentelemetry.sdk.trace import TracerProvider\nfrom opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter, SimpleSpanProcessor\n\nMODEL = \"qwen3.5:4b\"\nPHOENIX = \"http://localhost:6006/v1/traces\"     # the Phoenix container from compose.yaml (OTLP over HTTP)\nLANGFUSE_HOST = os.getenv(\"LANGFUSE_HOST\")      # your Langfuse Cloud URL, if you want spans there instead\n\n# Phoenix files spans under the project named in this resource attribute.\nprovider = TracerProvider(resource=Resource.create({\"service.name\": \"billpay-bot\",\n                                                    \"openinference.project.name\": \"billpay-bot\"}))\nif os.getenv(\"CONSOLE\") == \"1\":\n    provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))\nelif LANGFUSE_HOST:\n    keys = f\"{os.environ['LANGFUSE_PUBLIC_KEY']}:{os.environ['LANGFUSE_SECRET_KEY']}\"\n    exporter = OTLPSpanExporter(                       # OTLP over HTTP: Langfuse does not take gRPC\n        endpoint=f\"{LANGFUSE_HOST}/api/public/otel/v1/traces\",\n        headers={\"Authorization\": \"Basic \" + base64.b64encode(keys.encode()).decode(),\n                 \"x-langfuse-ingestion-version\": \"4\"})  # without it, traces can show up minutes later\n    provider.add_span_processor(BatchSpanProcessor(exporter))\nelse:\n    provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=PHOENIX)))\ntrace.set_tracer_provider(provider)\ntracer = trace.get_tracer(\"billpay-bot\")\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\n\ndef chat(messages):\n    with tracer.start_as_current_span(f\"chat {MODEL}\") as span:    # \"{operation} {model}\"\n        span.set_attribute(\"gen_ai.operation.name\", \"chat\")\n        span.set_attribute(\"gen_ai.provider.name\", \"ollama\")\n        span.set_attribute(\"gen_ai.request.model\", MODEL)\n        resp = client.chat.completions.create(model=MODEL, messages=messages, reasoning_effort=\"none\")\n        span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n        span.set_attribute(\"gen_ai.usage.output_tokens\", resp.usage.completion_tokens)\n        return resp.choices[0].message.content    # the text is not recorded: content capture is opt-in\n\n\ndef answer(question):\n    with tracer.start_as_current_span(\"invoke_agent billpay-helper\") as span:\n        span.set_attribute(\"gen_ai.operation.name\", \"invoke_agent\")\n        return chat([{\"role\": \"system\", \"content\": \"You help users of a fake bill-payment app. Be brief.\"},\n                     {\"role\": \"user\", \"content\": question}])\n\n\nif __name__ == \"__main__\":\n    print(answer(\"When does AutoPay run?\"))\n    provider.shutdown()      # send any spans still waiting in the batch\n",
+   "run": "uv run python w10/otel_trace.py   (make up first; LANGFUSE_HOST, LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY send to Langfuse instead)"
+  },
+  {
+   "lang": "python",
+   "title": "w10/monitor.py",
+   "src": "# w10/monitor.py: a few daily numbers for an LLM feature, compared with a baseline week, plus simple alerts.\n# Input: w10/requests.jsonl, one line per request. If it is missing, the demo writes fake data first.\n# Run: uv run python w10/monitor.py      (delete w10/requests.jsonl to make fresh fake data)\nimport json\nimport random\nimport statistics\nfrom collections import defaultdict\nfrom pathlib import Path\n\nLOG = Path(__file__).parent / \"requests.jsonl\"\nMIN_JUDGED = 30     # do not alert on a judge rate from fewer samples than this\nPOINTS = {\"judge_pass\": -0.05, \"refusal\": 0.05, \"error\": 0.02, \"thumbs_down\": 0.05}   # change in rate\nRELATIVE = {\"p95_ms\": 0.30, \"p95_ttft_ms\": 0.30, \"cost\": 0.25, \"in_words\": 0.30, \"out_words\": 0.30}\n\n\ndef fake_log(days=8):\n    \"\"\"Seven normal days, then a day where the provider quietly changed the model.\"\"\"\n    rnd = random.Random(7)\n    with open(LOG, \"w\", encoding=\"utf-8\") as f:\n        for day in range(1, days + 1):\n            bad = day == days\n            for _ in range(400):\n                out = rnd.randint(60, 140) if bad else rnd.randint(30, 80)\n                row = {\"day\": day, \"status\": \"error\" if rnd.random() < 0.01 else \"ok\",\n                       \"ms\": rnd.gauss(2200 + out * 20, 400), \"ttft_ms\": rnd.gauss(450, 80),\n                       \"in_words\": rnd.randint(5, 40), \"out_words\": out, \"cost\": out * 0.00002,\n                       \"refused\": rnd.random() < (0.10 if bad else 0.03),\n                       \"judge_pass\": (rnd.random() < (0.78 if bad else 0.91)) if rnd.random() < 0.2 else None,\n                       \"feedback\": rnd.choice([\"up\"] * 8 + [\"down\"] * (4 if bad else 1)) if rnd.random() < 0.15 else None}\n                f.write(json.dumps(row) + \"\\n\")\n\n\ndef summarize(rows, days=1):\n    judged = [r[\"judge_pass\"] for r in rows if r[\"judge_pass\"] is not None]\n    rated = [r[\"feedback\"] for r in rows if r[\"feedback\"]]\n    p95 = lambda xs: statistics.quantiles(xs, n=20)[-1]\n    return {\"requests\": len(rows) / days, \"judged\": len(judged) / days,\n            \"judge_pass\": sum(judged) / len(judged) if judged else None,\n            \"refusal\": sum(r[\"refused\"] for r in rows) / len(rows),\n            \"error\": sum(r[\"status\"] != \"ok\" for r in rows) / len(rows),\n            \"thumbs_down\": rated.count(\"down\") / len(rated) if rated else 0.0,\n            \"p95_ms\": p95([r[\"ms\"] for r in rows]), \"p95_ttft_ms\": p95([r[\"ttft_ms\"] for r in rows]),\n            \"cost\": statistics.mean(r[\"cost\"] for r in rows),\n            \"in_words\": statistics.mean(r[\"in_words\"] for r in rows),\n            \"out_words\": statistics.mean(r[\"out_words\"] for r in rows)}\n\n\ndef alerts(base, today):\n    found = []\n    for name, limit in POINTS.items():\n        if name == \"judge_pass\" and today[\"judged\"] < MIN_JUDGED:   # too few samples to trust\n            continue\n        change = today[name] - base[name]\n        if (limit < 0 and change <= limit) or (limit > 0 and change >= limit):\n            found.append(f\"{name} moved {change * 100:+.1f} points (limit {limit * 100:+.0f})\")\n    for name, limit in RELATIVE.items():\n        change = today[name] / base[name] - 1\n        if abs(change) >= limit:     # a big drop can be a problem too, such as answers getting cut short\n            found.append(f\"{name} changed {change:+.0%} (limit +/-{limit:.0%})\")\n    return found\n\n\nif __name__ == \"__main__\":\n    if not LOG.exists():\n        fake_log()\n    by_day = defaultdict(list)\n    for line in open(LOG, encoding=\"utf-8\"):\n        row = json.loads(line)\n        by_day[row[\"day\"]].append(row)\n    last = max(by_day)\n    base = summarize([r for d, rows in by_day.items() if d != last for r in rows], days=len(by_day) - 1)\n    today = summarize(by_day[last])\n    for name in base:\n        b, t = base[name], today[name]\n        print(f\"{name:12} baseline {b:9.4f}   day {last} {t:9.4f}\")\n    for line in alerts(base, today) or [\"none\"]:\n        print(\"ALERT\", line)\n",
+   "run": "uv run python w10/monitor.py"
+  }
+ ],
+ "kotlin": "Quarkus LangChain4j traces for you once you add `quarkus-opentelemetry`. [Its observability docs](https://docs.quarkiverse.io/quarkus-langchain4j/dev/observability.html) describe three kinds of span:\n- one per AI service method, named `langchain4j.aiservices.$interface_name.$method_name`\n- a child span for each model call\n- one per tool call, named `langchain4j.tools.$tool_name`\n\nTo add your own attributes, such as a feature name or a workflow id, write a bean that implements `ChatModelSpanContributor`. Content capture has four switches. The `quarkus-langfuse` extension sets all four to true, and it also sets up the OTLP exporter and Basic auth. On a payments platform, keep them off until masking is in place (w10d4). Langfuse has no Java SDK, so plain OTLP over HTTP is how a JVM app reaches it. Add `quarkus-micrometer` and the same extension publishes metrics, such as `gen_ai.client.token.usage` per model call, ready for a Prometheus dashboard and alerts. Check the current Quarkus LangChain4j docs for exact names.\n\n```properties\nquarkus.langchain4j.tracing.include-prompt=false\nquarkus.langchain4j.tracing.include-completion=false\nquarkus.langchain4j.tracing.include-tool-arguments=false\nquarkus.langchain4j.tracing.include-tool-result=false\n\n```",
+ "mistake": "Tracing only the model call. Most wrong answers start earlier, for example in a stale chunk. A one-span trace then shows the symptom and hides the cause. Give each step its own span under one parent, so you can see which step went wrong first.",
+ "tie_in": "You already debug payments with distributed traces across services, and a Temporal event history is the same idea for durable steps. An LLM trace adds the model, the tokens and, if you allow it, the text.",
+ "task": {
+  "title": "Trace your RAG bot",
+  "steps": [
+   "Keep `w10/tracer.py` and `w10/trace_view.py` from the tries. Your RAG bot from Weeks 5 and 6 lives in `rag/`.",
+   "In `rag/ask.py`, add `from w10.tracer import traced` and put `@traced(\"invoke_agent\")` on `answer`.",
+   "Wrap the imported helpers in place: `standalone` and `generate` as `chat` spans, and `gate1` as a `retrieval` span.",
+   "Chat with `uv run python rag/ask.py` and ask five questions, including one follow-up such as \"and on weekends?\".",
+   "Run `uv run python w10/trace_view.py` and find the slowest span in each trace.",
+   "Open `w10/traces.jsonl` and read the chunks in the retrieval span for your weakest answer.",
+   "Write one line per trace: where the time went, and whether search found the right doc.",
+   "Delete `w10/requests.jsonl`, run `uv run python w10/monitor.py`, then change one limit and see which alerts appear or disappear.",
+   "Commit your work: `git add -A && git commit -m \"w10d1\"`."
+  ],
+  "hints": [
+   "Wrapping an imported function looks like `gate1 = traced(\"retrieval\")(gate1)`, placed right after the imports.",
+   "`generate` returns plain text, so its span has no token counts. Timing and chunks are all you need for this task."
+  ],
+  "done_when": "You are done when `w10/trace_view.py` prints a four-span tree for each question and you can name the slowest step."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 to 4 sentences what an LLM trace is and why logging the final answer is not enough. Mention spans and content capture.",
+  "answer": "A trace is the record of one request. It is made of spans, one per step, linked as a tree with timings and status. A log of the final answer shows only the symptom, because a wrong answer still looks like a fast 200. The trace shows which step went wrong first, such as a stale chunk. We always record token counts and ids, but we capture prompt text only after masking, because traces otherwise copy card numbers and emails."
+ },
+ "recap": [
+  "A trace is one request and spans are its steps; LLM spans add model, tokens and, if you opt in, the text.",
+  "The OpenTelemetry GenAI names are still at Development status, so link the repo and check the docs.",
+  "Langfuse takes OTLP over HTTP only, and wants the ingestion version header.",
+  "Content capture copies personal data (PII) into traces, so mask first or leave it off.",
+  "Read one trace top-down to find the first step that went wrong.",
+  "Dashboard judge pass rate, refusals, errors, latency, cost and feedback, and alert on change from a baseline."
+ ],
+ "check": [
+  {
+   "q": "Your agent called a tool that timed out, and then the model answered from memory. Which part of a good trace shows this?",
+   "options": [
+    "The root span's total duration",
+    "An execute_tool span with error status, followed by a chat span",
+    "The gen_ai.request.model attribute",
+    "The average latency metric for the hour"
+   ],
+   "answer": 1,
+   "why": "The error status of the tool span, and the model span after it, show the order of events. A single number cannot show that."
+  },
+  {
+   "q": "After a provider update, latency and errors look normal. But the judge pass rate on sampled traffic falls from 91% to 78%, and answers get longer. What do you do first?",
+   "options": [
+    "Wait a week, because daily numbers are noisy",
+    "Add caching, because longer answers cost more",
+    "Turn on prompt capture for all traffic",
+    "Treat it as output drift: read traces from the new day and rerun your eval suite"
+   ],
+   "answer": 3,
+   "why": "A large, sudden quality drop after a model change is drift; traces show what changed and the eval suite measures it."
+  },
+  {
+   "q": "A Quarkus service sends spans to Langfuse with an OTLP gRPC exporter, and no traces appear. What is the most likely fix?",
+   "options": [
+    "Switch the exporter to OTLP over HTTP",
+    "Turn on prompt capture",
+    "Use a bigger model",
+    "Add more spans to each request"
+   ],
+   "answer": 0,
+   "why": "Langfuse accepts OTLP over HTTP only, so a gRPC exporter sends nothing it can read."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Here is an interview question you will meet: \"How do you trace an LLM feature in production?\" A strong answer has four parts.\n1. One parent span per request, and a child span for each step inside it.\n2. Standard attributes on every model span, such as the model and the token counts.\n3. Prompt text only after masking, or not at all, because traces copy what users type.\n4. A habit of reading traces for error analysis, with metrics used only to alert.\n\nAdd that the GenAI names are still at Development status. That one sentence shows you know the area moves.\n\nNext, streaming. For a streamed reply, the total duration hides what users feel. The time to first chunk shows it. A reply that takes 6 seconds but starts in 400 milliseconds feels fast. One that sits silent for 3 seconds feels broken. Track both numbers for streamed endpoints (w10d6).\n\nThen, volume. At real traffic you may not keep every trace. Sampling means keeping only a share of them. A common rule is to keep every trace that errored or tripped a guardrail, plus a small share of the rest. LLM traces are much larger than normal ones once text is captured. So ask your platform team what sampling and retention already exist before you turn capture on.\n\nFinally, compare traces with Temporal, which you know well. A workflow's event history already records each activity and its retries, in order. If your model calls run as activities (Week 9), the history tells you what happened and when. The trace adds what the history lacks:\n- tokens and model names\n- latency per model call\n- a view across services that are not part of the workflow\n\nMany teams use both and join them with the workflow id, set as an attribute on the root span.\n\nTo see OpenTelemetry instrumentation for LLM libraries in action, watch [Nir Gazit's OpenLLMetry talk](https://www.youtube.com/watch?v=KVgbERRPU4M). For an older but still useful view from the observability side, listen to [Phillip Carter on SE Radio](https://se-radio.net/?p=8834).\n\nFor alert limits, borrow from SRE practice. [Google's SRE workbook](https://sre.google/workbook/alerting-on-slos/) alerts on burn rate: how fast you use up an error budget. For a 99.9% target over 30 days, it pages when the burn rate is 14.4 over one hour, which spends 2% of the budget. It also pages at 6 over six hours, and opens a ticket at 1 over three days. Each alert also needs a short window, about a twelfth as long, so it stops soon after the problem ends. The same idea works for a quality target, such as 95% judge passes. Use it once you have enough traffic."
+ },
+ "sources": [
+  {
+   "title": "OpenTelemetry GenAI semantic conventions explained (Dash0)",
+   "url": "https://www.dash0.com/knowledge/opentelemetry-genai-semantic-conventions-explained"
+  },
+  {
+   "title": "semantic-conventions-genai: where the GenAI conventions now live (GitHub)",
+   "url": "https://github.com/open-telemetry/semantic-conventions-genai"
+  },
+  {
+   "title": "OpenTelemetry for LLM observability (Langfuse docs)",
+   "url": "https://langfuse.com/docs/opentelemetry/get-started"
+  },
+  {
+   "title": "A field guide to rapidly improving AI products (Hamel Husain)",
+   "url": "https://hamel.dev/blog/posts/field-guide/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d1",
+   "idea": "Models read and write text in small chunks called tokens, and you pay for every token that goes in and comes out."
+  },
+  {
+   "id": "w05d1",
+   "idea": "A RAG bot first searches your docs for a few short matching pieces, called chunks. This step is retrieval. Then the model answers from them."
+  },
+  {
+   "id": "w07d2",
+   "idea": "Error analysis means reading real outputs one at a time, writing down each failure in plain words, and counting the kinds of failure."
+  },
+  {
+   "id": "w07d5",
+   "idea": "An LLM judge is a second model call that grades one answer against one written rule and returns pass or fail."
+  }
+ ],
+ "iso": {
+  "intro": "A wrong answer from your bill-pay bot looks just like a right one in the HTTP log. Step through one request as a trace: its spans, the shared names, the prompt text, a reviewer's read and the few numbers to watch.",
+  "learn": [
+   "Why an HTTP log cannot explain a wrong answer",
+   "How spans make a tree inside one trace",
+   "How the OpenTelemetry GenAI names and OTLP let any backend read your spans",
+   "Why prompt text stays off until you mask it",
+   "How to read a trace top-down to find the first wrong step",
+   "Which few numbers to watch, and when to alert"
+  ],
+  "steps": [
+   {
+    "t": "A wrong answer looks like a success",
+    "sec": 0,
+    "b": "The bot quotes a $25 late fee. The docs say $30. The HTTP log says 200 OK in 2 seconds, so nothing in it explains why.",
+    "c": [
+     "warn",
+     "Problem",
+     "A wrong answer looks just like a right one."
+    ]
+   },
+   {
+    "t": "A trace is a tree of spans",
+    "sec": 0,
+    "b": "Each step of the request is a span with a name, a parent, a time and a status. The spans of one request share one trace id.",
+    "c": [
+     "insight",
+     "Key idea",
+     "One trace per request. One span per step."
+    ]
+   },
+   {
+    "t": "Shared names, and one wire format",
+    "sec": 1,
+    "b": "The OpenTelemetry GenAI names make <code>chat qwen3.5:4b</code> mean the same thing in every tool. OTLP carries the spans to Phoenix, Langfuse or LangSmith.",
+    "c": [
+     "tip",
+     "Rule",
+     "Link the conventions repo. Do not pin a version."
+    ]
+   },
+   {
+    "t": "Prompt text: opt in, then mask",
+    "sec": 2,
+    "b": "Capture is off by default in the conventions, but some frameworks turn it on. A captured prompt copies card numbers into your trace store.",
+    "c": [
+     "warn",
+     "Rule",
+     "Record token counts and ids. Record text only after masking."
+    ]
+   },
+   {
+    "t": "Read the trace top-down",
+    "sec": 4,
+    "b": "Find the first span that went wrong. Here the retrieval span returned a chunk from an old copy of the fee page.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Metrics notice a change. Traces explain it."
+    ]
+   },
+   {
+    "t": "Watch a few numbers, and alert on change",
+    "sec": 5,
+    "b": "Watch the judge pass rate, refusals, errors, latency, cost and feedback. Compare each one with a baseline week, and alert on a real change.",
+    "c": [
+     "next",
+     "Rule",
+     "Alert on what users feel."
+    ]
+   }
+  ]
+ }
+}

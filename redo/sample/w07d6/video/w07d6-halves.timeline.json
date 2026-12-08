@@ -1,0 +1,246 @@
+{
+ "slug": "w07d6-halves",
+ "title": "Two halves, and four retrieval numbers",
+ "duration": 250.018,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 25.528,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 5.682,
+     "text": "You change one setting in the bill-pay bot. The next day, the answer score drops."
+    },
+    {
+     "start": 6.832,
+     "end": 12.024,
+     "text": "So you rewrite the prompt. Nothing gets better. You rewrite it again."
+    },
+    {
+     "start": 12.974,
+     "end": 17.905,
+     "text": "This is the real question. Which half of the bot broke: search, or the model? ..."
+    },
+    {
+     "start": 19.305,
+     "end": 24.328,
+     "text": "One score cannot say. Two scores can, and we build them in about two minutes."
+    }
+   ]
+  },
+  {
+   "id": "pain",
+   "beat": "FAMILIAR + PAIN",
+   "start": 25.528,
+   "end": 55.624,
+   "lines": [
+    {
+     "start": 26.328,
+     "end": 32.001,
+     "text": "You already know the rag bot. Search finds the top chunks, and the model answers from them."
+    },
+    {
+     "start": 32.951,
+     "end": 36.225,
+     "text": "Your evals so far grade only the final answer."
+    },
+    {
+     "start": 37.375,
+     "end": 43.573,
+     "text": "But a bad answer looks the same from outside. Search missed a chunk, or the model misused one."
+    },
+    {
+     "start": 44.723,
+     "end": 49.221,
+     "text": "So you guess. And you fix the prompt for a bug that lives in search."
+    },
+    {
+     "start": 50.171,
+     "end": 54.424,
+     "text": "What you want is a second score. One that looks at search alone."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 55.624,
+   "end": 84.978,
+   "lines": [
+    {
+     "start": 56.424,
+     "end": 62.379,
+     "text": "The first idea: give the judge more to read. Show it the answer and the chunks, and ask: is this good?"
+    },
+    {
+     "start": 63.779,
+     "end": 72.683,
+     "text": "It says fail. Fine. But why? Search can miss a chunk, or the model can ignore a chunk right in front of it."
+    },
+    {
+     "start": 73.633,
+     "end": 78.273,
+     "text": "And every case costs a model call, and the verdict can change from run to run."
+    },
+    {
+     "start": 79.223,
+     "end": 83.778,
+     "text": "You still cannot tell which half to fix. You only moved the guess into a prompt."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 84.978,
+   "end": 120.478,
+   "lines": [
+    {
+     "start": 85.778,
+     "end": 90.963,
+     "text": "Think of a slow payment. The total time tells you only that the payment takes too long."
+    },
+    {
+     "start": 92.113,
+     "end": 97.978,
+     "text": "So you time each hop: the gateway, the service, the database query. Now you know where."
+    },
+    {
+     "start": 98.928,
+     "end": 105.157,
+     "text": "Map it. The question is the payment. Search is the first hop, and the model is the second."
+    },
+    {
+     "start": 106.108,
+     "end": 109.788,
+     "text": "The retrieval score and the answer score are the timings per hop."
+    },
+    {
+     "start": 110.738,
+     "end": 119.278,
+     "text": "Where the picture breaks: hop times simply add up. A missing chunk also ruins the answer, so a bad answer score can really be a search problem."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "start": 120.478,
+   "end": 157.266,
+   "lines": [
+    {
+     "start": 121.278,
+     "end": 129.555,
+     "text": "Now shrink it. One question that needs two chunks: how far ahead can I schedule a payment, and how much can I pay at once?"
+    },
+    {
+     "start": 130.955,
+     "end": 137.819,
+     "text": "It needs the chunks Scheduling ahead and Limits. Search returns the top four, best first."
+    },
+    {
+     "start": 138.769,
+     "end": 145.57,
+     "text": "Only Limits came back, and it came first. Pause and guess. What share of the needed chunks came back? ..."
+    },
+    {
+     "start": 146.97,
+     "end": 156.066,
+     "text": "One of two. A half. And no chat model ran. Search alone gave the number, and the number stays the same every time."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 157.266,
+   "end": 189.156,
+   "lines": [
+    {
+     "start": 158.066,
+     "end": 165.226,
+     "text": "Hit at k: the share of questions with at least one right chunk in the top k. Here, hit at four is one."
+    },
+    {
+     "start": 166.176,
+     "end": 172.678,
+     "text": "Recall at k: of the chunks that a question needs, the share in the top k. Here, one half."
+    },
+    {
+     "start": 173.628,
+     "end": 179.603,
+     "text": "Precision at k: of the top k chunks, the share that are relevant. Here, one quarter."
+    },
+    {
+     "start": 180.553,
+     "end": 187.956,
+     "text": "M R R, the mean reciprocal rank: one if a right chunk came first, one half if second. Here, one."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 189.156,
+   "end": 222.036,
+   "lines": [
+    {
+     "start": 189.956,
+     "end": 198.721,
+     "text": "Now the limits. Precision has a ceiling here. A question with one right chunk scores at most one quarter at k equals four."
+    },
+    {
+     "start": 199.871,
+     "end": 203.813,
+     "text": "So read precision as a trend, and do not read it as a grade."
+    },
+    {
+     "start": 204.763,
+     "end": 208.265,
+     "text": "Recall matters most for questions that need two chunks, like this one."
+    },
+    {
+     "start": 209.215,
+     "end": 215.161,
+     "text": "Name chunks by file and heading. Chunk numbers change when you re-chunk, and headings rarely do."
+    },
+    {
+     "start": 216.111,
+     "end": 220.836,
+     "text": "And these numbers say nothing about the answer. The answer half needs its own score."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 222.036,
+   "end": 250.018,
+   "lines": [
+    {
+     "start": 222.836,
+     "end": 227.141,
+     "text": "So, back to the question. Which half of the bot broke?"
+    },
+    {
+     "start": 228.541,
+     "end": 236.361,
+     "text": "Score each half on its own. Recall at k for search. Faithfulness for the answer, later in this lesson."
+    },
+    {
+     "start": 237.311,
+     "end": 243.537,
+     "text": "If search misses the right chunk, no prompt can fix the answer. So score retrieval first."
+    },
+    {
+     "start": 244.487,
+     "end": 248.818,
+     "text": "Two halves, two scores. Then you fix the half that broke."
+    }
+   ]
+  }
+ ]
+}

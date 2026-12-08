@@ -1,0 +1,125 @@
+{
+ "lesson": "w07d5",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w07d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "The bot says that AutoPay runs the business day before. The chunk says Friday. A regex cannot tell if both mean the same day."
+    },
+    {
+     "text": "So a second model reads the answer and the chunks, and it grades one rule. This is an LLM judge.",
+     "say": "So a second model reads the answer and the chunks, and it grades one rule. This is an L L M judge."
+    },
+    {
+     "text": "Write one judge per failure type. Never write one judge for overall quality."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "One judge per failure type, never one judge for overall quality."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The judge writes a short critique first. Then it gives one verdict: pass or fail."
+    },
+    {
+     "text": "This answer adds a claim: the fee doubles after 60 days. No chunk says that, so the verdict is fail.",
+     "say": "This answer adds a claim: the fee doubles after sixty days. No chunk says that, so the verdict is fail."
+    },
+    {
+     "text": "Pass or fail beats a scale from 1 to 5. People and judges both hedge in the middle of a scale.",
+     "say": "Pass or fail beats a scale from one to five. People and judges both hedge in the middle of a scale."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "To track gradual progress, split the rule into binary sub-checks."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "You label the same answers yourself, before you see the verdicts."
+    },
+    {
+     "text": "TPR is the share of your fails that the judge also failed. Here it catches 8 of 10.",
+     "say": "T P R is the share of your fails that the judge also failed. Here it catches eight of ten."
+    },
+    {
+     "text": "TNR is the share of your passes that it also passed. Here it passes 95 of 100.",
+     "say": "T N R is the share of your passes that it also passed. Here it passes ninety-five of a hundred."
+    },
+    {
+     "text": "Tune the prompt on the dev file. Then measure once on the untouched test file."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Raw agreement hides a judge that passes everything."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The judge fails 22 of 100 answers. But 4 of those are good answers that it failed by mistake.",
+     "say": "The judge fails twenty-two of a hundred answers. But four of those are good answers that it failed by mistake."
+    },
+    {
+     "text": "You know its TPR and TNR, so a formula takes the 22% back to the true 20%.",
+     "say": "You know its T P R and T N R, so a formula takes the twenty-two percent back to the true twenty percent."
+    },
+    {
+     "text": "Rare fails add a trap. In 1,000 answers, only 18 of its 67 flags are real.",
+     "say": "Rare fails add a trap. In a thousand answers, only eighteen of its sixty-seven flags are real."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "The formula works only when TPR + TNR is above 1."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Some rules have no clear pass. So the judge sees two answers and picks the better one."
+    },
+    {
+     "text": "Judges favour the answer that comes first. So it asks again, with the order swapped."
+    },
+    {
+     "text": "If each answer wins once, the result is a tie. You report a win rate, and a tie counts as half a win."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Bradley-Terry turns many pairs into one strength per version."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Judges have habits: position, length, self-preference and leniency."
+    },
+    {
+     "text": "A padded answer with the same facts often wins. A vague answer often passes."
+    },
+    {
+     "text": "Put a vague answer in your fail examples, and let the judge say Unknown when it cannot tell."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "w07d6 grades the two halves of RAG: search and the answer."
+   ]
+  }
+ ]
+}

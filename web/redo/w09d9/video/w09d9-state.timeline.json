@@ -1,0 +1,256 @@
+{
+ "slug": "w09d9-state",
+ "title": "A small team: shared state and handoffs",
+ "duration": 264.936,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 28.685,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 7.127,
+     "text": "Picture one message from a user. How much is the late fee, and pay my power bill in full on its due date."
+    },
+    {
+     "start": 8.077,
+     "end": 14.204,
+     "text": "Two jobs hide in that line. One job reads the help docs. The other job moves money."
+    },
+    {
+     "start": 15.354,
+     "end": 22.852,
+     "text": "So how do two agents share one run, and not overwrite each other? And who stops them when they pass the same work back and forth? ..."
+    },
+    {
+     "start": 24.252,
+     "end": 27.485,
+     "text": "Keep both questions. We answer them at the end."
+    }
+   ]
+  },
+  {
+   "id": "one",
+   "beat": "FAMILIAR + PAIN + WISH",
+   "start": 28.685,
+   "end": 53.979,
+   "lines": [
+    {
+     "start": 29.485,
+     "end": 32.713,
+     "text": "Start with what you know: one agent with every tool."
+    },
+    {
+     "start": 33.663,
+     "end": 37.144,
+     "text": "It reads the help docs, and it also holds the payment tool."
+    },
+    {
+     "start": 38.294,
+     "end": 44.381,
+     "text": "So a question about a late fee runs in a loop that can pay. This is more power than the question needs."
+    },
+    {
+     "start": 45.331,
+     "end": 52.779,
+     "text": "A prompt that says do not pay is only a request. So the wish is this: only the part that pays can reach the payment tool."
+    }
+   ]
+  },
+  {
+   "id": "dispatch",
+   "beat": "ANALOGY + MAP",
+   "start": 53.979,
+   "end": 90.94,
+   "lines": [
+    {
+     "start": 54.779,
+     "end": 57.386,
+     "text": "Think of a dispatcher at a repair company."
+    },
+    {
+     "start": 58.336,
+     "end": 63.505,
+     "text": "A customer calls. The dispatcher writes a work ticket and sends one technician."
+    },
+    {
+     "start": 64.455,
+     "end": 70.463,
+     "text": "The technician writes a note on the job sheet. The dispatcher reads the note and decides what comes next."
+    },
+    {
+     "start": 71.413,
+     "end": 81.31,
+     "text": "Map it. The dispatcher is the coordinator. The technicians are the help agent and the billing agent. The job sheet is the shared state."
+    },
+    {
+     "start": 82.26,
+     "end": 89.74,
+     "text": "The picture breaks at one point. A technician remembers the visit. An agent remembers only what the ticket and the state give it."
+    }
+   ]
+  },
+  {
+   "id": "state",
+   "beat": "SHRINK + SHOW",
+   "start": 90.94,
+   "end": 122.518,
+   "lines": [
+    {
+     "start": 91.74,
+     "end": 95.877,
+     "text": "So look at the job sheet. Every agent reads one state object."
+    },
+    {
+     "start": 96.827,
+     "end": 101.828,
+     "text": "The real question is who can write it. Our rule: every key has one owner."
+    },
+    {
+     "start": 102.778,
+     "end": 108.005,
+     "text": "The coordinator writes the ticket and the final answer. Each worker adds one note."
+    },
+    {
+     "start": 108.955,
+     "end": 114.298,
+     "text": "Billing keeps its own messages in a private scratchpad. The coordinator never reads it."
+    },
+    {
+     "start": 115.248,
+     "end": 121.318,
+     "text": "And the user id is not in the state at all. It comes from the config of the run, so no agent can change it."
+    }
+   ]
+  },
+  {
+   "id": "handoff",
+   "beat": "SHOW + NAME",
+   "start": 122.518,
+   "end": 160.524,
+   "lines": [
+    {
+     "start": 123.318,
+     "end": 126.66,
+     "text": "Now, how does control move from one agent to the next?"
+    },
+    {
+     "start": 128.06,
+     "end": 137.196,
+     "text": "A node returns a command. The command names the next node, and it carries an update for the state. One return value both routes and writes."
+    },
+    {
+     "start": 138.146,
+     "end": 145.187,
+     "text": "The coordinator sends a ticket to billing. Billing finds the bill, and the approve node waits for your yes."
+    },
+    {
+     "start": 146.337,
+     "end": 150.122,
+     "text": "Then billing writes its note, and control goes back to the coordinator."
+    },
+    {
+     "start": 151.072,
+     "end": 159.324,
+     "text": "This shape is a supervisor. It costs one extra model call. In return, every result comes back to one place that you can audit."
+    }
+   ]
+  },
+  {
+   "id": "loop",
+   "beat": "PREDICT + BREAK",
+   "start": 160.524,
+   "end": 197.225,
+   "lines": [
+    {
+     "start": 161.324,
+     "end": 169.322,
+     "text": "Now make a guess. A user asks to pay the gas bill, but the user has no gas bill. What happens? ..."
+    },
+    {
+     "start": 172.522,
+     "end": 176.215,
+     "text": "Billing gets an error, and writes a note: no matching bill."
+    },
+    {
+     "start": 177.165,
+     "end": 185.397,
+     "text": "The coordinator reads the note and sends the same ticket again, with try again in front. Billing fails the same way, because nothing changed."
+    },
+    {
+     "start": 186.347,
+     "end": 196.025,
+     "text": "We call this ping-pong. The default step limit of LangGraph is ten thousand and seven steps. Well. This adds up to a lot of paid calls."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 197.225,
+   "end": 232.735,
+   "lines": [
+    {
+     "start": 198.025,
+     "end": 201.783,
+     "text": "So stack your limits in code, because a model does not stop itself."
+    },
+    {
+     "start": 202.733,
+     "end": 211.014,
+     "text": "A visit guard gives one worker at most two tickets for each question. Here, it stops the ping-pong after seven model calls."
+    },
+    {
+     "start": 211.964,
+     "end": 220.392,
+     "text": "A hop cap allows four tickets in all. A budget allows twelve model calls. And billing gets six steps for each ticket."
+    },
+    {
+     "start": 221.342,
+     "end": 225.826,
+     "text": "Last, a recursion limit of forty steps is the backstop inside LangGraph."
+    },
+    {
+     "start": 226.776,
+     "end": 231.535,
+     "text": "When a limit stops the run, the user gets a plain sorry, plus what the workers found."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 232.735,
+   "end": 264.936,
+   "lines": [
+    {
+     "start": 233.535,
+     "end": 241.704,
+     "text": "Back to the questions. How do two agents share one run? Through one state, where every key has one owner."
+    },
+    {
+     "start": 242.654,
+     "end": 249.312,
+     "text": "Control moves with a command that routes and writes. In a supervisor, every result comes back to the coordinator."
+    },
+    {
+     "start": 250.262,
+     "end": 254.882,
+     "text": "Who stops the ping-pong? Your code does, with stacked limits."
+    },
+    {
+     "start": 255.832,
+     "end": 259.674,
+     "text": "And the split pays here for one reason: only billing can pay."
+    },
+    {
+     "start": 260.624,
+     "end": 263.736,
+     "text": "Next, what happens to a paused run when the process stops."
+    }
+   ]
+  }
+ ]
+}

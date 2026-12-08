@@ -1,0 +1,92 @@
+{
+ "slug": "w07d5-when",
+ "title": "When code is not enough: the LLM judge",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "The bot says: AutoPay runs the business day before. The doc says: Friday.",
+    "Your code check looks for the word Friday. It finds no match, so it fails the answer.",
+    "But the answer is right. So this is the real question. When is a rule too hard for code? ...",
+    "And who grades it then? We answer that in about two minutes."
+   ]
+  },
+  {
+   "id": "pain",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "You already know code checks. They cost nothing, run fast, and give the same result every time.",
+    "So the first idea is more code. Add Friday. Add the day before. Add every way to say it.",
+    "Then a customer asks about a holiday week, and the list grows again.",
+    "Soon the check is a pile of special cases, and the next new phrase still slips through.",
+    "What you want is a reader. Something that reads the answer and the chunks, and says if they agree."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "So ask a model. One judge, one prompt: is this answer good?",
+    "It says pass, with a nice paragraph. Then it says pass to an answer that invents a fee.",
+    "Good is five rules at once: facts, grounding, the question, the conditions and the tone.",
+    "When the verdict is fail, you cannot tell which rule broke. When the verdict is pass, you cannot tell which rules it checked."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of the maker-checker step in payments. One person enters a payment. A second person approves it.",
+    "The checker does not judge the whole company. The checker checks one thing: this payment, against its rules.",
+    "Map it. The maker is the bot. The checker is the judge. The payment rules are the one rule in the judge prompt.",
+    "And a bank audits its checkers. It gives them known cases, and it counts how often they make the right call.",
+    "Where the picture breaks: a person learns from a caught mistake. A judge repeats the same blind spot until you change its prompt."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "Now shrink it. One rule: every fact in the answer must be in the chunks.",
+    "Two answers. One: the late fee is thirty dollars, block one. Two: the same, plus it doubles after sixty days.",
+    "Pause and guess. Which one passes, and what does the judge write? ...",
+    "The first passes. The second fails, and the critique names the claim: no chunk says that the fee doubles.",
+    "One rule, one critique, one verdict. Now a fail tells you exactly what broke."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This is an L L M judge: a second model call that grades one output against one written rule.",
+    "The critique is its short written reason, and it comes before the verdict.",
+    "The verdict is binary: pass or fail. No scale from one to five, where everyone hedges in the middle.",
+    "And one judge per failure type. Grounding is one judge. Did it answer the question is another."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now the limits. A judge is slower than code, and it costs money on every run.",
+    "So code goes first. A judge takes only the rules that need a reader.",
+    "Give the judge only what it needs. Extra context makes it worse.",
+    "Use a different and stronger model than the bot, because a model can like its own style.",
+    "And trust a judge only after you measure it against your own labels. That comes later in this lesson."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the question. When is a rule too hard for code?",
+    "When it needs a reader. The business day before can be Friday, and only meaning tells you so.",
+    "Then a judge grades it. One rule, a critique first, then pass or fail.",
+    "Code takes the rules. A judge takes the meaning. And you check the judge.",
+    "Next, you learn to measure the judge against your own labels."
+   ]
+  }
+ ]
+}

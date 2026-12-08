@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "One message, two jobs",
+   "text": "Picture a user who types one message. How much is the late fee, and pay my power bill in full on its due date. Two jobs hide in that one line. One job reads the help docs. The other job moves money.\n\nIn the lesson Multi-agent frameworks, CrewAI and AutoGen built a team for you, and they hid some of the parts. Today, we build a small team ourselves, in LangGraph, so we can see every part.\n\nKeep two questions in mind. When three agents share one record of the run, who can write what? And what stops them when they go in circles? ...\n\nHold both. We come back to them at the end."
+  },
+  {
+   "title": "A dispatcher and two technicians",
+   "text": "Think of a dispatcher at a repair company. A customer calls. The dispatcher writes a work ticket and sends one technician. The technician writes a note on the job sheet. The dispatcher reads the note and decides what comes next.\n\nMap it. The dispatcher is the coordinator agent. The work ticket is the ticket, a short task with every ID that the worker needs. The technicians are the workers: a help agent that reads the docs, and a billing agent that holds the payment tools. The job sheet is the shared state.\n\nTwo more parts. A repair that costs money needs the signature of the customer. This is the approve node, the human stop. And a house rule says that no technician gets the same job more than twice. Remember that rule. It comes back.\n\nThe picture breaks at one point. A technician remembers the visit. An agent remembers only what the ticket and the state give it."
+  },
+  {
+   "title": "One run, step by step",
+   "text": "Now one run, for pay my power bill.\n\nThe coordinator writes a ticket for billing. Find the power bill of this user, and propose a full payment. Billing calls the tool that finds bills, and then asks to schedule the payment. The approve node shows you the exact payment. You say yes, and the payment runs. Billing writes a short note, and control goes back to the coordinator. The coordinator reads the note and writes the answer.\n\nWhy split this job at all? Here, the reason is permissions. The help agent reads docs, and it can never pay. Only billing holds the payment tool, and only after your yes."
+  },
+  {
+   "title": "Who writes what",
+   "text": "Every agent reads one shared state. So the real question is who can write it. The answer: each key has one owner.\n\nThe coordinator writes the ticket and the final answer. Each worker adds one note, and nothing else. The billing agent keeps a private scratchpad, and the coordinator never reads it. And the user ID is not in the state at all. It comes from the config of the run, so no agent can change it.\n\nWhy so strict? Whatever one agent writes becomes input for every agent after it. A wrong note can reach the final answer. In our test, a help ticket held the words pay my power bill, and the help agent reached for the payment tool. The approval check blocked it. Well. This is a very eager librarian.\n\nSo each worker gets a narrow ticket, and only the tools that its job needs."
+  },
+  {
+   "title": "Three ways to hand off",
+   "text": "A handoff passes control and a task from one agent to another. In LangGraph, a node returns a command. It says where to go next, and what to write. One return value does both.\n\nThree shapes are common. A supervisor: every worker reports back to the coordinator, which picks the next step. A handoff: an agent passes control straight to the next agent. And a swarm: many agents hand off to each other, and the system remembers who spoke last.\n\nEach shape once had a ready package. The makers of the supervisor package now tell you to build the pattern yourself. So we do. It costs one extra model call, because every result comes back through the coordinator. In return, all the routing rules sit in one place. On a payment path, you want to audit this place."
+  },
+  {
+   "title": "Make a guess",
+   "text": "Now a guess. A user asks, pay my gas bill. The user has no gas bill, and billing says so. The coordinator reads the note, and sends the same work again, with try again in front. Billing fails again.\n\nWhat stops this loop? LangGraph has a recursion limit. Take a guess at its default. ...\n\nTen thousand and seven steps. This is a very patient loop, and you pay for every step.\n\nSo the code stacks five limits. A step limit for the billing agent. A total budget of twelve model calls for one question. At most four tickets for one question. At most two tickets for one worker: this is the house rule from the repair company, and it stops ping-pong. And the recursion limit of LangGraph, set to forty, as the last backstop.\n\nIn our scripted run, the visit guard stopped the gas bill loop after seven model calls. The user got a plain sorry, plus what the workers found. So the rule: stack your limits in code, because a model does not stop itself."
+  },
+  {
+   "title": "A pause that survives a crash",
+   "text": "Now a different failure. The runner waits for your yes, and the laptop restarts. Is the payment request lost? ...\n\nNo. A checkpointer saves the state after every step, under a thread ID. The thread ID names one conversation. Start the runner again with the same thread ID, and it asks the same question. The pause lived in a database, so the restart did not matter.\n\nOne detail matters here. On resume, LangGraph runs the paused node again from the top. So the approval sits in its own small node. If the billing loop paused itself, every model call before the pause runs again. With its own node, the resume costs no extra call.\n\nUse the memory saver only in tests. In production, use Postgres."
+  },
+  {
+   "title": "When one agent is enough",
+   "text": "So, back to our questions. Who can write what? Every key has one owner, each scratchpad stays private, and the user ID stays in config. What stops a loop? Limits in code, stacked, with the house rule against ping-pong.\n\nNow the honest part. Does this job need a team? This is a mild case. One agent with both tool sets also works, at a lower cost. The team adds two coordinator calls to a question with one worker. Here, the split pays for permissions: only billing can pay. Split for permissions, for owners, or for too many tools. Speed alone is no reason here.\n\nIn your own code, find one agent that holds a tool it never needs, and take the tool away. Next, we measure whether this team gives correct answers."
+  }
+ ]
+}

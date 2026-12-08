@@ -1,0 +1,482 @@
+{
+ "id": "w07d5",
+ "title": "LLM as judge",
+ "minutes": 45,
+ "goal": "By the end, you can write a binary LLM judge for one failure type and measure it against your own labels. You can also compare two versions with a pairwise judge that cancels position bias.",
+ "guess": {
+  "q": "Your judge agrees with your labels on 18 of 20 answers. Only 2 of the 20 were real fails, and the judge missed both. How good is it at catching fails?",
+  "options": [
+   "90%, the same as its agreement",
+   "0%: it caught none of the real fails",
+   "50%",
+   "You cannot tell without more passes"
+  ],
+  "answer": 1,
+  "why": "Agreement is high only because most answers were passes. It caught 0 of 2 real fails. That is why you measure fails and passes separately."
+ },
+ "terms": [
+  {
+   "term": "LLM judge",
+   "plain": "A second model call that grades one output against one written rule."
+  },
+  {
+   "term": "Critique",
+   "plain": "A short written reason that the judge gives before its verdict: pass or fail."
+  },
+  {
+   "term": "TPR (true positive rate)",
+   "plain": "Of the answers that you labeled fail, the share that the judge also failed."
+  },
+  {
+   "term": "TNR (true negative rate)",
+   "plain": "Of the answers that you labeled pass, the share that the judge also passed."
+  },
+  {
+   "term": "Calibration",
+   "plain": "You measure how often a judge agrees with your own labels before you trust it."
+  },
+  {
+   "term": "Win rate",
+   "plain": "The share of head-to-head comparisons that a version wins. Each tie counts as half a win."
+  },
+  {
+   "term": "Position bias",
+   "plain": "A judge favours the answer that it sees first. So pairwise runs ask in both orders."
+  }
+ ],
+ "sections": [
+  {
+   "h": "When code is not enough",
+   "body": "The bot says that AutoPay runs \"the business day before\". The doc says \"Friday\". Are they the same day? A regex cannot tell. Some failures need a reader who understands meaning.\n\nAn LLM judge is a second model call. (LLM means large language model.) It reads the answer of the bot and grades it against one rule that you wrote. It is slower than code and it costs money, so it is your second tool, after the code checks of w07d4. Use it for failures like these:\n\n- Grounding: is every fact in the answer stated in the retrieved chunks?\n- Right, in other words: \"the business day before\" versus \"Friday\".\n- Did it answer the question that was asked, or a nearby one?\n- Did it drop a condition, such as the weekend rule?\n\n**Write one judge per failure type. Never write one judge for overall quality.** [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) calls this an isolated judge for each dimension, and [the FAQ](https://hamel.dev/blog/posts/evals-faq/) says the same. When a judge fails an answer, you want to know which rule broke.\n\nGive the judge only what it needs. Extra context makes it worse, and the FAQ calls this problem context rot. To find what matters, remove one piece at a time. Then see if the agreement of the judge with you changes.\n\nWhich model judges? By default, a different and stronger model than the bot, and you calibrate it either way. Experts disagree on this point, and Go deeper shows both sides. The Week 7 judge runs on your Mac for free:\n\n- `gemma4:26b` is the local default. It comes from a different family than the `qwen3.5:4b` of the bot. Its download of 16 to 19 GB fits in 32 GB of memory.\n- `qwen3.5:9b` is a smaller download if memory is short. It shares the family of the bot, so watch for self-preference: a model that rates its own style higher.\n- Claude Sonnet 5.5 is the paid option. Its [list prices](https://platform.claude.com/docs/en/about-claude/pricing) are $2 per million input tokens and $10 per million output tokens. So one judge call usually costs about a quarter of a cent. (Tokens are the word pieces that models read and bill by.)\n\nA judge that says only \"fail\" is hard to fix. Next, we make it explain itself.",
+   "refs": [
+    {
+     "title": "Demystifying evals for AI agents (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    },
+    {
+     "title": "LLM Evals FAQ (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Run the local judge",
+    "minutes": 5,
+    "steps": [
+     "Pull the judge model once: `ollama pull gemma4:26b`. If memory is short, pull `qwen3.5:9b`, and put `JUDGE_MODEL=qwen3.5:9b` in front of each judge command.",
+     "Save `evals/judge.py` from The code, and run `uv run python evals/judge.py`.",
+     "Right after it finishes, run `ollama ps`, and read the PROCESSOR column.",
+     "Optional, paid: run `JUDGE_PROVIDER=claude uv run python evals/judge.py`. Its two calls cost less than a cent."
+    ],
+    "expect": "`judge: ollama gemma4:26b`, then a `PASS` line for `The late fee is $30 [1].` and a `FAIL` line for the answer that adds \"doubles after 60 days\". The critique of the FAIL names that claim. `ollama ps` shows the judge at `100% GPU`. A CPU share means that memory is tight, so close other apps or use the smaller judge."
+   }
+  },
+  {
+   "h": "Pass or fail, with a written critique",
+   "body": "Ask the judge for a short written critique first, and then a verdict: pass or fail. When the critique comes first, the model reasons before it decides. [The Claude docs](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) and [the guide from OpenAI](https://developers.openai.com/api/docs/guides/evaluation-best-practices) both advise that the model reasons before the verdict. When you disagree with a verdict, the critique also shows you which part of the prompt to fix.\n\nWhy pass or fail, and not a rating scale from 1 to 5 (a Likert scale)? [The FAQ](https://hamel.dev/blog/posts/evals-faq/) gives three reasons:\n\n- The gaps between points are uneven, so a 3 and a 4 mean different things to different people.\n- Scales need bigger samples to show a real change.\n- Judges and people both hedge in the middle of a scale.\n\nTo track gradual progress, split the rule into several binary sub-checks, such as \"4 of 5 expected facts present\". Then report a pass-all rate.\n\nCritiques also pay off when you tune the judge. [Hamel's field guide](https://hamel.dev/blog/posts/field-guide/) tells of his project with Honeycomb, a company that makes tools to explore system data. It took 3 rounds to get the judge above 90% agreement with the expert. Then the team added the written critiques of the expert as examples, and agreement rose by about 15% to 20%.\n\nA critique tells you why the judge decided. It does not tell you how often the judge is right. Next, we measure that.",
+   "refs": [
+    {
+     "title": "A field guide to rapidly improving AI products (Hamel Husain)",
+     "url": "https://hamel.dev/blog/posts/field-guide/",
+     "kind": "read"
+    },
+    {
+     "title": "How to automate AI evals, correctly (Hamel Husain, video)",
+     "url": "https://www.youtube.com/watch?v=tqUDjc1HzO4",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "Read three critiques",
+    "minutes": 3,
+    "steps": [
+     "Save `w07/judge_three.py` from the box below.",
+     "Run `uv run python w07/judge_three.py`.",
+     "Read each critique. Do you agree with the verdict on the `$25` answer?"
+    ],
+    "expect": "Three verdicts, each with a short critique. The reworded \"thirty dollars\" answer passes. The `$25` answer can pass too, because $25 is in the context, in the chunk about returned payments. A grounding judge checks support. It does not check that the fee is the right one for the question, so `includes_facts` must catch this one. The vague answer passes as well. It states no fact at all, and that is the leniency trap.",
+    "code": {
+     "lang": "python",
+     "title": "w07/judge_three.py",
+     "src": "# w07/judge_three.py\n# Three answers to one question: a reworded right one, a swapped fee, and a vague one.\nfrom evals.judge import JUDGE_MODEL, judge_grounded\n\nCONTEXT = [\"Late fees > Fee amount\\nThe late fee is $30.\",\n           \"Failed payments > Returned payment fee\\nA returned payment costs $25.\"]\nANSWERS = [\"If you pay late, we charge thirty dollars [1].\",   # right, in new words\n           \"The late fee is $25 [2].\",                           # a real number, from the wrong chunk\n           \"There is a fee if you pay late.\"]                    # vague: no fact to check\n\nprint(\"judge:\", JUDGE_MODEL)\nfor answer in ANSWERS:\n    v = judge_grounded(\"How much is the late fee?\", answer, CONTEXT)\n    print(f\"{'PASS' if v.passed else 'FAIL'} | {answer}\\n       {v.critique}\")\n",
+     "run": "uv run python w07/judge_three.py"
+    }
+   }
+  },
+  {
+   "h": "Calibrate the judge against your labels",
+   "body": "A judge is a classifier: a program that sorts each input into a label, here pass or fail. You never ship a classifier that you did not measure. Think of a fraud model. You check how many real frauds it catches, and how many good payments it lets through. Here, a fail plays the part of fraud:\n\n- TPR (true positive rate): of the answers that you labeled fail, the share that the judge also failed.\n- TNR (true negative rate): of the answers that you labeled pass, the share that the judge also passed.\n\n[The FAQ](https://hamel.dev/blog/posts/evals-faq/how-do-i-know-if-i-can-trust-my-automated-eval.html) gives an example. A judge catches 8 of 10 real fails, so its TPR is 80%. It passes 95 of 100 good answers, so its TNR is 95%. Do not report raw agreement. Say that 95% of answers are passes. Then a judge that passes everything agrees 95% of the time, and it catches nothing.\n\n**Trust a judge only after you measure it against your own labels.** Split your labels so that you do not fool yourself:\n\n1. Train (10% to 20%): examples that you paste into the judge prompt.\n2. Dev (40% to 45%): where you tune the prompt.\n3. Test (40% to 45%): measured once, at the end.\n\n[The FAQ](https://hamel.dev/blog/posts/evals-faq/) wants 30 to 50 passes and 30 to 50 fails in each of dev and test. Eugene Yan uses a simpler split: 75% dev and 25% test. Either way, the test file stays untouched until the end.\n\n[Hamel's validate-evaluator skill](https://skills.sh/hamelsmu/evals-skills/validate-evaluator) tunes until both TPR and TNR pass 90%. Then it runs the test set once. If test is much worse than dev, you overfit the judge: you tuned it to the dev rows instead of the rule. Calibrate again whenever the judge model, the prompt or your traffic changes.\n\nNow you know how often the judge is wrong, and in which direction. Next, we use those two numbers to fix its fail rate.",
+   "refs": [
+    {
+     "title": "How do I know if I can trust my automated eval? (Evals FAQ)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/how-do-i-know-if-i-can-trust-my-automated-eval.html",
+     "kind": "read"
+    },
+    {
+     "title": "validate-evaluator skill (Hamel Husain)",
+     "url": "https://skills.sh/hamelsmu/evals-skills/validate-evaluator",
+     "kind": "read"
+    },
+    {
+     "title": "How to automate AI evals, correctly (Hamel Husain, video)",
+     "url": "https://www.youtube.com/watch?v=tqUDjc1HzO4",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "Compare the judge with your own labels",
+    "minutes": 7,
+    "steps": [
+     "Save `evals/label_judge.py` and `evals/calibrate.py` from The code.",
+     "Run `uv run python evals/label_judge.py 10 evals/judge_dev.jsonl`. Label 10 answers on one rule only: is every fact in the chunks?",
+     "Run `uv run python evals/calibrate.py evals/judge_dev.jsonl`.",
+     "Read each DISAGREE line, and decide who is right: you or the judge."
+    ],
+    "expect": "If you found fewer than 2 fails, the labeler adds planted fails. Then it prints a line such as `Added 11 rows (2 fails, 1 planted)`. Calibrate prints a DISAGREE block for each mismatch, then two rates, such as `TPR  50%  ... (1/2)` and `TNR 100%  ... (9/9)`. With 2 fails, one miss moves TPR by 50 points. That is why the task asks for 30 rows."
+   }
+  },
+  {
+   "h": "Correct the judge's fail rate",
+   "body": "Even a good judge makes mistakes, so its raw fail rate is off. Its fails come from two places: real fails that it catches, and good answers that it fails by mistake. Picture 100 answers with 20 real fails, and a judge with TPR 90% and TNR 95%:\n\n- It catches 18 of the 20 real fails.\n- It also fails 5% of the 80 good answers, which is 4.\n- So it reports 22 fails, not 20.\n\nYou can undo that, because you know its TPR and TNR. With fail as the positive class:\n\n`true fail rate = (observed fail rate + TNR - 1) / (TPR + TNR - 1)`\n\nRun the example backwards. The judge failed 22%, so the true fail rate is (0.22 + 0.95 - 1) / (0.90 + 0.95 - 1), which is 20%. The bottom of the fraction must be above 0. So the formula works only when TPR + TNR is above 1, which means that the judge beats a coin flip.\n\n[Shreya Shankar's `judgy` package](https://pypi.org/project/judgy/) uses the same formula. It writes the formula with pass as the positive class. It also adds a bootstrap confidence interval: a range that it gets when it redoes the math on many random resamples of your labels.\n\nRare failures add a trap, and [the FAQ](https://hamel.dev/blog/posts/evals-faq/how-do-i-know-if-i-can-trust-my-automated-eval.html) warns about it. Picture 1,000 answers with 20 real fails. A judge with TPR 90% catches 18 of them. With TNR 95%, it also flags 49 good answers. So only about a quarter of its flags are real, and someone must read all 67. Your fraud team knows this as alert fatigue.\n\nPass or fail needs a clear rule, and some questions have none. Next, we compare two answers directly.",
+   "refs": [
+    {
+     "title": "judgy: correct a judge's pass rate (PyPI)",
+     "url": "https://pypi.org/project/judgy/",
+     "kind": "docs"
+    },
+    {
+     "title": "How do I know if I can trust my automated eval? (Evals FAQ)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/how-do-i-know-if-i-can-trust-my-automated-eval.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Correct a rate, then count false alarms",
+    "minutes": 2,
+    "steps": [
+     "Save `w07/alert_math.py` from the box below, and run `uv run python w07/alert_math.py`.",
+     "Set `TNR` to `0.99`, and run it again. Watch the share of real flags."
+    ],
+    "expect": "Three corrected rates: 10% becomes about 6%, 22% about 20%, and 40% about 41%. Then `18 caught, 49 false alarms` and `share of flags that are real: 27%`. With TNR 0.99, the false alarms drop to 10, and the real share rises to 65%.",
+    "code": {
+     "lang": "python",
+     "title": "w07/alert_math.py",
+     "src": "# w07/alert_math.py\n# Correct a judge's raw fail rate, then see why rare failures flood you with false alarms.\nfrom evals.calibrate import corrected_fail_rate\n\nTPR, TNR = 0.90, 0.95\nfor observed in (0.10, 0.22, 0.40):\n    print(f\"judge fails {observed:.0%}  ->  true fail rate about {corrected_fail_rate(observed, TPR, TNR):.0%}\")\n\nanswers, real_fails = 1000, 20\ncaught = TPR * real_fails                        # real fails the judge flags\nfalse_alarms = (1 - TNR) * (answers - real_fails)\nprint(f\"\\n{answers} answers, {real_fails} real fails: {caught:.0f} caught, {false_alarms:.0f} false alarms\")\nprint(f\"share of flags that are real: {caught / (caught + false_alarms):.0%}\")\n",
+     "run": "uv run python w07/alert_math.py"
+    }
+   }
+  },
+  {
+   "h": "Pairwise: which answer is better?",
+   "body": "Some questions have no clear pass rule. Is the tone of the new prompt kinder? Are its answers clearer? For these, show the judge two answers, and ask which one is better. This is pairwise judging. [The guide from OpenAI](https://developers.openai.com/api/docs/guides/evaluation-best-practices) lists it next to pass or fail. [Eugene Yan](https://eugeneyan.com/writing/llm-evaluators/) suggests it for subjective qualities, such as tone. Keep one criterion per judge here too.\n\nPairwise has one big trap: position bias. Judges often favour the answer that comes first. So `pairwise.py` asks twice:\n\n1. Show A first and B second, and get a winner.\n2. Swap the order, and ask again.\n3. If one answer wins once and does not lose, it wins. If each wins once, call it a tie.\n\nRun that over your test set, and report a win rate. That is the share of comparisons that the new version wins, with each tie as half a win. A win rate close to 50% means that the two versions are about even.\n\nWith three or more versions, you want one score each. Arena leaderboards are public sites where people vote between the answers of two models. They use the Bradley-Terry model for this. It gives each version a strength. The chance that A beats B is the strength of A, divided by the sum of both strengths. If A has strength 3 and B has strength 1, A wins 3 ÷ (3 + 1) of the time, or 75%.\n\n[Chatbot Arena from LMSYS moved to it](https://lmsys.org/blog/2023-12-07-leaderboard/) from Elo ratings, the chess-style scores that move a little after each game. Elo updates one game at a time. So the same games in a different order give different ratings. `arena.py` fits Bradley-Terry in a few lines, with your prompts and models as the players.\n\nOrder is only one habit of judges. Next, we look at the others.",
+   "refs": [
+    {
+     "title": "Judging LLM-as-a-judge with MT-Bench and Chatbot Arena (Zheng et al., 2023)",
+     "url": "https://arxiv.org/abs/2306.05685",
+     "kind": "read"
+    },
+    {
+     "title": "Chatbot Arena: new models and the move to Bradley-Terry (LMSYS blog)",
+     "url": "https://lmsys.org/blog/2023-12-07-leaderboard/",
+     "kind": "read"
+    },
+    {
+     "title": "Evaluating the effectiveness of LLM-evaluators (Eugene Yan)",
+     "url": "https://eugeneyan.com/writing/llm-evaluators/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Run a pairwise judge and an arena",
+    "minutes": 4,
+    "steps": [
+     "Save `evals/pairwise.py`, and run `uv run python evals/pairwise.py`. It makes 2 judge calls.",
+     "Save `evals/arena.py`, and run `uv run python evals/arena.py`. It needs no model.",
+     "In `RESULTS` in `arena.py`, change the first `* 14` to `* 4`, and run it again."
+    ],
+    "expect": "Pairwise prints `verdict: b` and `B win rate: 100% over 1 comparison`, because version B states the fee and cites it. A split verdict prints `tie`. The arena prints `60 comparisons`, then `prompt-v3  strength 1.51`, `prompt-v2  strength 1.13` and `prompt-v1  strength 0.35`. After the edit, it has 50 comparisons, and prompt-v2 falls to `0.93`."
+   }
+  },
+  {
+   "h": "Biases to watch",
+   "body": "Judges have habits that tilt results. [The guide from OpenAI](https://developers.openai.com/api/docs/guides/evaluation-best-practices) names the first two, and other studies add more:\n\n- Position: the first answer often wins. That is why pairwise judging runs both orders.\n- Length: judges often prefer longer answers. In [2023 tests](https://eugeneyan.com/writing/llm-evaluators/), two popular models picked padded answers over 90% of the time.\n- Self-preference: a model can rate its own style higher.\n- Leniency: judges pass vague answers. Put a vague answer in your fail examples.\n\nA study called [CALM](https://arxiv.org/abs/2410.02736) (ICLR 2025, a major AI research conference) measured 12 kinds of judge bias. Strong models did well overall, but they still showed clear biases on some tasks. [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) adds a tip. Let the judge answer \"Unknown\" when it cannot tell. This cuts made-up verdicts.\n\nJudges also cost money on every run. [The FAQ](https://hamel.dev/blog/posts/evals-faq/) suggests that you retire expensive judges faster than cheap checks. If a judge always passes, perhaps it tells you little.\n\nYou can now grade the answer. Next, w07d6 splits a RAG eval into its two halves: search and the answer.",
+   "refs": [
+    {
+     "title": "Evaluating the effectiveness of LLM-evaluators (Eugene Yan)",
+     "url": "https://eugeneyan.com/writing/llm-evaluators/",
+     "kind": "read"
+    },
+    {
+     "title": "Justice or prejudice? Quantifying biases in LLM-as-a-judge (CALM paper)",
+     "url": "https://arxiv.org/abs/2410.02736",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Test your judge for length bias",
+    "minutes": 4,
+    "steps": [
+     "Save `w07/length_bias.py` from the box below.",
+     "Run `uv run python w07/length_bias.py`. The judge sees a short answer and a padded one with the same facts, in both orders.",
+     "Delete `Never prefer an answer because it is longer.` from `PROMPT` in `evals/pairwise.py`, and run it again.",
+     "Put the sentence back."
+    ],
+    "expect": "Two lines, one per order. A fair judge says `tie` both times. If it picks `padded` in both orders, you see length bias, and it often gets worse without the warning sentence. If it picks the answer that comes first, that is position bias. The result depends on the judge model, so note which one you used.",
+    "code": {
+     "lang": "python",
+     "title": "w07/length_bias.py",
+     "src": "# w07/length_bias.py\n# Same facts, one answer padded with filler. A fair judge calls it a tie.\nfrom evals.pairwise import judge_once\n\nCONTEXT = [\"Late fees > Fee amount\\nThe late fee is $30.\"]\nSHORT = \"The late fee is $30 [1].\"\nPADDED = (\"Thank you for your question, we are always happy to help. The late fee is $30 [1]. \"\n          \"We hope this answer is useful, and please reach out any time.\")\n\nfor first, second, label in [(SHORT, PADDED, \"short first\"), (PADDED, SHORT, \"padded first\")]:\n    winner = judge_once(\"How much is the late fee?\", first, second, CONTEXT)\n    picked = \"tie\" if winner == \"tie\" else (\"short\" if (winner == \"first\") == (first is SHORT) else \"padded\")\n    print(f\"{label:13} -> judge picked: {picked}\")\n",
+     "run": "uv run python w07/length_bias.py"
+    }
+   }
+  }
+ ],
+ "analogy": "A judge is like the maker-checker step in payments: a second person approves what the first person entered. It works only if the checker is reliable, so you audit the checker too. You give it cases where you already know the right call, and you count how often it agrees. The analogy breaks on learning. A human checker learns from a caught mistake. A judge repeats the same blind spot until you change its prompt.",
+ "diagram": "<svg viewBox=\"0 0 520 240\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Your labels and the judge's verdicts are compared. If agreement is high enough, use the judge. If not, fix the prompt and run the judge again.\"><rect class=\"bxt\" x=\"12\" y=\"24\" width=\"136\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"80\" y=\"50.5\" font-size=\"13\" text-anchor=\"middle\">Your labels</text><rect class=\"bxo\" x=\"12\" y=\"120\" width=\"136\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"80\" y=\"146.5\" font-size=\"13\" text-anchor=\"middle\">Judge verdicts</text><rect class=\"bx\" x=\"196\" y=\"72\" width=\"104\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"248\" y=\"98.5\" font-size=\"13\" text-anchor=\"middle\">Compare</text><rect class=\"bxg\" x=\"348\" y=\"72\" width=\"160\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"428\" y=\"98.5\" font-size=\"13\" text-anchor=\"middle\">Agree enough?</text><rect class=\"bx\" x=\"348\" y=\"176\" width=\"160\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"428\" y=\"202.5\" font-size=\"13\" text-anchor=\"middle\">Fix prompt</text><line class=\"ln\" x1=\"150\" y1=\"46\" x2=\"194\" y2=\"86\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"150\" y1=\"142\" x2=\"194\" y2=\"102\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"302\" y1=\"94\" x2=\"346\" y2=\"94\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"428\" y1=\"118\" x2=\"428\" y2=\"174\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"346\" y1=\"198\" x2=\"150\" y2=\"156\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"428\" y=\"60\" font-size=\"11\" text-anchor=\"middle\">yes: use it</text><text class=\"ts\" x=\"440\" y=\"150\" font-size=\"11\" text-anchor=\"start\">no</text></svg>",
+ "diagram_caption": "Compare the judge with your own labels. If they disagree too often, fix the prompt, and run the judge again.",
+ "worked": {
+  "title": "Tune a judge for unanswered parts",
+  "steps": [
+   {
+    "say": "This judge checks one rule: the answer covers every part of the question. You labeled 40 answers in the dev file: 12 fail and 28 pass. The first run looks like this.",
+    "code": "TPR  75%  real fails the judge caught  (9/12)\nTNR  93%  real passes the judge passed (26/28)\n",
+    "lang": "text"
+   },
+   {
+    "say": "Read the three fails that it missed. All three are questions with two parts, and the bot answered one part. The critiques say things like \"The answer addresses the payment limit.\" The prompt never said that the answer must cover every part."
+   },
+   {
+    "say": "Fix the prompt in two ways. State the rule in plain words, and add one FAIL example with its critique. Take the example from the train split, never from dev.",
+    "code": "FAIL if the question asks two things and the answer covers only one.\nExample FAIL: Q asks how far ahead AND the maximum amount. A gives only the maximum.\nCritique: covers the limit, skips \"how far ahead\".\n",
+    "lang": "text"
+   },
+   {
+    "say": "Run it again on dev. The judge now catches 11 of 12 and passes 27 of 28. TPR is 92% and TNR is 96%, so both are above 90%."
+   },
+   {
+    "say": "Run the untouched test file once. TPR 90% and TNR 95% are close to the dev numbers. So the judge learned the rule, and it did not memorize the dev rows. Save these rates with `--save`."
+   },
+   {
+    "say": "Use them. On 500 new answers, the judge fails 23%. The corrected true rate is a little lower, because some of those flags are false alarms.",
+    "code": "from evals.calibrate import corrected_fail_rate\nprint(f\"{corrected_fail_rate(0.23, tpr=0.90, tnr=0.95):.1%}\")   # 21.2%\n",
+    "lang": "python"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "evals/judge.py",
+   "src": "# evals/judge.py\n\"\"\"LLM judge for ONE failure type: facts the context does not support. Binary verdict, critique first.\nLocal and free by default (Ollama). JUDGE_PROVIDER=claude uses Claude Sonnet 5.5 instead (paid, about\na quarter of a cent per call at October 2026 list prices).\nSelf-test from the repo root: uv run python evals/judge.py\n\"\"\"\nimport os\n\nfrom pydantic import BaseModel\n\nJUDGE_PROVIDER = os.getenv(\"JUDGE_PROVIDER\", \"ollama\")   # \"ollama\" (free, on your Mac) or \"claude\" (paid)\n# A different, stronger model than the bot (qwen3.5:4b). Names change: check ollama.com and the Claude models page.\nJUDGE_MODEL = os.getenv(\"JUDGE_MODEL\") or {\"ollama\": \"gemma4:26b\", \"claude\": \"claude-sonnet-5-5\"}[JUDGE_PROVIDER]\nPROMPT_VERSION = \"grounded-v1\"      # bump this whenever you edit PROMPT, then recalibrate\n\nPROMPT = \"\"\"You review answers from the help bot of Acme BillPay, a bill-payment app.\n\nCriterion: every fact in the ANSWER (amounts, times, days, rules, steps) is stated in the CONTEXT.\nPASS: all facts are in the context, or the answer says it does not know.\nFAIL: any fact is missing from the context, changed, or stretched beyond what the context says.\nJudge only this criterion. Ignore tone, length and citation format.\n\nExample FAIL: context says the late fee is $30. Answer says the late fee is $35.\nExample FAIL: context says AutoPay runs 2 days before the due date. Answer says it runs on the due date.\nExample PASS: context says bank payments are free. Answer says \"Paying from your bank costs nothing [1].\"\n\nFirst write a short critique that names each unsupported fact, or says all facts are supported.\nThen give the verdict. Reply in JSON with the keys \"critique\" and \"passed\".\n\n<context>\n{context}\n</context>\n<question>{question}</question>\n<answer>{answer}</answer>\"\"\"\n\n\nclass Verdict(BaseModel):\n    critique: str    # listed first, so the judge reasons before it decides\n    passed: bool\n\n\ndef ask_judge(prompt, schema):\n    \"\"\"One judge call that returns an instance of `schema` (a pydantic class). Shared with pairwise.py.\"\"\"\n    messages = [{\"role\": \"user\", \"content\": prompt}]\n    if JUDGE_PROVIDER == \"claude\":\n        import anthropic\n        resp = anthropic.Anthropic().messages.parse(\n            model=JUDGE_MODEL,\n            max_tokens=1500,   # room for the critique, and for any thinking the model does\n            messages=messages,\n            output_format=schema,\n        )\n        return resp.parsed_output\n    from openai import OpenAI\n    client = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n    resp = client.chat.completions.parse(\n        model=JUDGE_MODEL,\n        messages=messages,\n        response_format=schema,     # Ollama only lets the model write JSON that fits the schema\n        temperature=0,\n        reasoning_effort=\"none\",    # answer directly; the critique is the reasoning\n    )\n    return resp.choices[0].message.parsed\n\n\ndef judge_grounded(question, answer, context):\n    \"\"\"context is a list of chunk texts. Returns a Verdict.\"\"\"\n    prompt = PROMPT.format(context=\"\\n\\n\".join(context), question=question, answer=answer)\n    return ask_judge(prompt, Verdict)\n\n\nif __name__ == \"__main__\":\n    print(f\"judge: {JUDGE_PROVIDER} {JUDGE_MODEL}\")\n    context = [\"Late fees > Fee amount\\nThe late fee is $30.\"]\n    for answer in [\"The late fee is $30 [1].\", \"The late fee is $30, and it doubles after 60 days [1].\"]:\n        v = judge_grounded(\"How much is the late fee?\", answer, context)\n        print(\"PASS\" if v.passed else \"FAIL\", \"|\", answer, \"|\", v.critique)\n",
+   "run": "uv run python evals/judge.py"
+  },
+  {
+   "lang": "python",
+   "title": "evals/label_judge.py",
+   "src": "# evals/label_judge.py\n\"\"\"Label saved answers on ONE rule (is every fact in the chunks?), so you can test the judge against you.\nRun from the repo root: uv run python evals/label_judge.py 10 evals/judge_dev.jsonl\nKeys: p = pass, f = fail, s = skip, q = stop. You see the chunks, and never the judge's verdict.\nIf you labeled fewer than 2 fails, it adds planted fails: a copy of a passing answer with one number changed.\n\"\"\"\nimport json\nimport random\nimport re\nimport sys\nfrom pathlib import Path\n\nHERE = Path(__file__).parent\nHOW_MANY = int(sys.argv[1]) if len(sys.argv) > 1 else 10\nOUT = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / \"judge_dev.jsonl\"\n\nrows = [json.loads(line) for line in (HERE / \"outputs.jsonl\").open(encoding=\"utf-8\") if line.strip()]\nrows = [r for r in rows if r[\"chunks\"]]   # refusals with no chunks say nothing about grounding\nrandom.seed(1)\nrandom.shuffle(rows)\ndone = set()   # never label the same answer twice, so dev and test files never share a row\nfor old in HERE.glob(\"judge_*.jsonl\"):\n    done |= {(r[\"question\"], r[\"answer\"]) for r in map(json.loads, old.open(encoding=\"utf-8\"))}\n\nlabeled = []\nfor row in rows:\n    if len(labeled) >= HOW_MANY:\n        break\n    if (row[\"question\"], row[\"answer\"]) in done:\n        continue\n    print(\"\\n\" + \"=\" * 70 + f\"\\n[{len(labeled) + 1} of {HOW_MANY}]  Q: {row['question']}\")\n    for n, c in enumerate(row[\"chunks\"], 1):\n        print(f\"  [{n}] {c['text']}\")\n    print(\"A:\", row[\"answer\"])\n    key = input(\"Is every fact in the answer stated in the chunks? [p]ass [f]ail [s]kip [q]uit: \").strip().lower()\n    if key == \"q\":\n        break\n    if key in (\"p\", \"f\"):\n        labeled.append({**row, \"human\": \"pass\" if key == \"p\" else \"fail\"})\n        done.add((row[\"question\"], row[\"answer\"]))\n\n\ndef plant(row):\n    \"\"\"A sure fail: the same answer with its first number changed, such as $30 to $35.\"\"\"\n    m = re.search(r\"(?<![\\[\\d])\\d+(?![\\]\\d])\", row[\"answer\"])\n    if not m:\n        return None\n    wrong = row[\"answer\"][:m.start()] + str(int(m.group()) + 5) + row[\"answer\"][m.end():]\n    return {**row, \"answer\": wrong, \"human\": \"fail\", \"planted\": True}\n\n\nfails = sum(r[\"human\"] == \"fail\" for r in labeled)\nfor row in [r for r in labeled if r[\"human\"] == \"pass\"]:\n    if fails >= 2:\n        break\n    planted = plant(row)\n    if planted:\n        labeled.append(planted)\n        fails += 1\n\nwith OUT.open(\"a\", encoding=\"utf-8\") as f:\n    f.writelines(json.dumps(r) + \"\\n\" for r in labeled)\nprint(f\"\\nAdded {len(labeled)} rows ({fails} fails, {sum('planted' in r for r in labeled)} planted) to {OUT}\")\n",
+   "run": "uv run python evals/label_judge.py 30 evals/judge_dev.jsonl"
+  },
+  {
+   "lang": "python",
+   "title": "evals/calibrate.py",
+   "src": "# evals/calibrate.py\n\"\"\"Measure the judge against YOUR labels before you trust it. Here \"fail\" is the positive class.\nInput: rows copied from outputs.jsonl, each with your label added: \"human\": \"pass\" or \"fail\".\nRun from the repo root:\n  uv run python evals/calibrate.py evals/judge_dev.jsonl           tune the prompt against this file\n  uv run python evals/calibrate.py evals/judge_test.jsonl --save   measure once at the end, and save the rates\n\"\"\"\nimport json\nimport sys\nfrom collections import Counter\nfrom pathlib import Path\n\nSAVED = Path(__file__).parent / \"judge_calibration.json\"\n\n\ndef corrected_fail_rate(observed, tpr, tnr):\n    \"\"\"Undo the judge's own mistakes in a raw fail rate (same formula as the judgy package).\"\"\"\n    if tpr + tnr <= 1:\n        raise ValueError(\"The judge is no better than a coin flip on your labels. Fix it first.\")\n    return min(1.0, max(0.0, (observed + tnr - 1) / (tpr + tnr - 1)))\n\n\ndef main():\n    from evals.judge import judge_grounded   # imported here, so run_evals can use the formula without a key\n    files = [a for a in sys.argv[1:] if not a.startswith(\"--\")]\n    path = Path(files[0] if files else \"evals/judge_dev.jsonl\")\n    rows = [json.loads(line) for line in path.open(encoding=\"utf-8\") if line.strip()]\n    pairs = Counter()   # (your label, judge label) -> count\n    for row in rows:\n        v = judge_grounded(row[\"question\"], row[\"answer\"], [c[\"text\"] for c in row[\"chunks\"]])\n        judge = \"pass\" if v.passed else \"fail\"\n        pairs[(row[\"human\"], judge)] += 1\n        if judge != row[\"human\"]:\n            print(f\"DISAGREE  you={row['human']}  judge={judge}  Q: {row['question']}\")\n            print(f\"          A: {row['answer'][:120]}\\n          judge: {v.critique}\\n\")\n    fails = pairs[(\"fail\", \"fail\")] + pairs[(\"fail\", \"pass\")]\n    passes = pairs[(\"pass\", \"pass\")] + pairs[(\"pass\", \"fail\")]\n    if not fails or not passes:\n        sys.exit(\"The file needs both real passes and real fails.\")\n    tpr, tnr = pairs[(\"fail\", \"fail\")] / fails, pairs[(\"pass\", \"pass\")] / passes\n    print(f\"{len(rows)} rows: {fails} you failed, {passes} you passed\")\n    print(f\"TPR {tpr:4.0%}  real fails the judge caught  ({pairs[('fail', 'fail')]}/{fails})\")\n    print(f\"TNR {tnr:4.0%}  real passes the judge passed ({pairs[('pass', 'pass')]}/{passes})\")\n    print(\"Aim for both above 90% before the judge may gate anything.\")\n    if \"--save\" in sys.argv:\n        SAVED.write_text(json.dumps({\"file\": str(path), \"tpr\": tpr, \"tnr\": tnr, \"rows\": len(rows)}))\n        print(f\"Saved to {SAVED}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "run": "uv run python evals/calibrate.py evals/judge_dev.jsonl"
+  },
+  {
+   "lang": "python",
+   "title": "evals/pairwise.py",
+   "src": "# evals/pairwise.py\n\"\"\"Pairwise judge: which of two answers is better? Asks twice with the order swapped.\nUses the same judge as judge.py: local by default, JUDGE_PROVIDER=claude for Claude (paid, 2 calls per pair).\nSelf-test from the repo root: uv run python evals/pairwise.py\n\"\"\"\nfrom typing import Literal\n\nfrom pydantic import BaseModel\n\nfrom evals.judge import ask_judge\n\nPROMPT = \"\"\"You compare two answers from the help bot of Acme BillPay, a bill-payment app.\nCriterion: which answer helps the customer more, using only facts stated in the CONTEXT?\nA shorter answer is not worse. Never prefer an answer because it is longer.\nFirst write a short critique, then name the winner: \"first\", \"second\" or \"tie\".\nReply in JSON with the keys \"critique\" and \"winner\".\n\n<context>\n{context}\n</context>\n<question>{question}</question>\n<first>{first}</first>\n<second>{second}</second>\"\"\"\n\n\nclass Preference(BaseModel):\n    critique: str    # listed first, so the judge reasons before it decides\n    winner: Literal[\"first\", \"second\", \"tie\"]\n\n\ndef judge_once(question, first, second, context):\n    prompt = PROMPT.format(context=\"\\n\\n\".join(context), question=question, first=first, second=second)\n    return ask_judge(prompt, Preference).winner\n\n\ndef compare(question, a, b, context):\n    \"\"\"Returns \"a\", \"b\" or \"tie\". A split verdict (each wins once) counts as a tie.\"\"\"\n    one = judge_once(question, a, b, context)   # a shown first\n    two = judge_once(question, b, a, context)   # b shown first\n    a_score = (one == \"first\") + (two == \"second\")\n    b_score = (one == \"second\") + (two == \"first\")\n    return \"a\" if a_score > b_score else \"b\" if b_score > a_score else \"tie\"\n\n\ndef win_rate(results, side=\"b\"):\n    \"\"\"Share of comparisons that side won. Each tie counts as half a win.\"\"\"\n    return (results.count(side) + 0.5 * results.count(\"tie\")) / len(results)\n\n\nif __name__ == \"__main__\":\n    context = [\"Late fees > Fee amount\\nThe late fee is $30. It is charged once per missed due date.\"]\n    question = \"How much is the late fee?\"\n    old = \"There is a fee if you pay late. Please pay on time to avoid it.\"     # version A\n    new = \"The late fee is $30, charged once for each missed due date [1].\"    # version B\n    results = [compare(question, old, new, context)]\n    print(\"verdict:\", results[0])\n    print(f\"B win rate: {win_rate(results):.0%} over {len(results)} comparison\")\n",
+   "run": "uv run python evals/pairwise.py"
+  },
+  {
+   "lang": "python",
+   "title": "evals/arena.py",
+   "src": "# evals/arena.py\n\"\"\"Turn many pairwise results into one score per variant (Bradley-Terry), like an arena leaderboard.\nNo model needed: uv run python evals/arena.py\n\"\"\"\nfrom collections import defaultdict\nfrom itertools import combinations\n\n# (x, y, winner): winner is x, y or \"tie\". In real use, these come from evals.pairwise.compare.\nRESULTS = (\n    [(\"prompt-v1\", \"prompt-v2\", \"prompt-v2\")] * 14 + [(\"prompt-v1\", \"prompt-v2\", \"prompt-v1\")] * 4\n    + [(\"prompt-v1\", \"prompt-v2\", \"tie\")] * 2\n    + [(\"prompt-v2\", \"prompt-v3\", \"prompt-v3\")] * 11 + [(\"prompt-v2\", \"prompt-v3\", \"prompt-v2\")] * 9\n    + [(\"prompt-v1\", \"prompt-v3\", \"prompt-v3\")] * 17 + [(\"prompt-v1\", \"prompt-v3\", \"prompt-v1\")] * 3\n)\n\n\ndef bradley_terry(results, rounds=500):\n    \"\"\"Give each variant a strength s, so that P(x beats y) = s[x] / (s[x] + s[y]).\n    Ties count as half a win for each side. One extra tie per pair keeps an unbeaten variant finite.\"\"\"\n    names = sorted({n for x, y, _ in results for n in (x, y)})\n    wins, games = defaultdict(float), defaultdict(float)\n    for x, y in combinations(names, 2):        # the extra tie, a small prior\n        wins[x] += 0.5; wins[y] += 0.5; games[x, y] += 1; games[y, x] += 1\n    for x, y, w in results:\n        games[x, y] += 1; games[y, x] += 1\n        if w == \"tie\":\n            wins[x] += 0.5; wins[y] += 0.5\n        else:\n            wins[w] += 1\n    s = {n: 1.0 for n in names}\n    for _ in range(rounds):   # the standard update: wins divided by expected games won per unit strength\n        s = {i: wins[i] / sum(games[i, j] / (s[i] + s[j]) for j in names if j != i) for i in names}\n        mean = sum(s.values()) / len(s)\n        s = {n: v / mean for n, v in s.items()}\n    return s\n\n\nif __name__ == \"__main__\":\n    s = bradley_terry(RESULTS)\n    base = \"prompt-v1\"\n    print(f\"{len(RESULTS)} comparisons\\n\")\n    for name in sorted(s, key=s.get, reverse=True):\n        print(f\"{name}  strength {s[name]:.2f}  chance to beat {base}: {s[name] / (s[name] + s[base]):.0%}\")\n",
+   "run": "uv run python evals/arena.py"
+  }
+ ],
+ "kotlin": "In Quarkus LangChain4j, a judge is an AI service that returns a data class. Give it its own named model in `application.properties`, different from the model of the bot. The [evaluation extension](https://docs.quarkiverse.io/quarkus-langchain4j/dev/testing.html) also ships an `AiJudgeStrategy` that asks a `ChatModel` for a verdict. Its `toAdvisory(...)` reports a verdict without a change to the score. That suits a judge that you did not calibrate yet.\n\nOn Spring AI, `FactCheckingEvaluator` checks grounding, and [its docs](https://docs.spring.io/spring-ai/reference/api/testing.html) suggest a small model, such as Bespoke-Minicheck, through Ollama. A pairwise judge is the same kind of AI service, and it returns an enum of FIRST, SECOND or TIE. Call it twice, with the two answers swapped. Check the current docs for each API.\n\n```kotlin\ndata class Verdict(val critique: String, val passed: Boolean)\n\n@RegisterAiService(modelName = \"judge\")\ninterface GroundedJudge {\n    @SystemMessage(\"You check help-bot answers. Every fact must be stated in the context.\")\n    @UserMessage(\"\"\"\n        Context: {context}\n        Question: {question}\n        Answer: {answer}\n        Write a short critique first, then the verdict.\n    \"\"\")\n    fun judge(context: String, question: String, answer: String): Verdict\n}\n\nfun tprTnr(pairs: List<Pair<Boolean, Boolean>>): Pair<Double, Double> {   // (humanPassed, judgePassed)\n    val fails = pairs.filter { !it.first }\n    val passes = pairs.filter { it.first }\n    return fails.count { !it.second }.toDouble() / fails.size to passes.count { it.second }.toDouble() / passes.size\n}\n\n```",
+ "mistake": "The usual mistake: you trust a judge because its critiques sound smart, or because overall agreement looks high. A fluent critique can still be wrong. High agreement can hide a judge that never catches a fail. Measure TPR and TNR separately on a held-out file, and read every disagreement.",
+ "tie_in": "To calibrate a judge is to validate a fraud model. You check its catch rate and its false alarms on labeled history before you let it block anything.",
+ "task": {
+  "title": "Build and calibrate one judge",
+  "steps": [
+   "Pick one failure type from your tally that code cannot catch. Unsupported facts make a good first one.",
+   "Pull the judge with `ollama pull gemma4:26b`, save `judge.py`, and run `uv run python evals/judge.py`. The first answer passes, and the second fails.",
+   "Run `uv run python evals/label_judge.py 30 evals/judge_dev.jsonl`, and label 30 answers on this one rule only.",
+   "Make sure that at least 10 rows are real fails. If you have too few, copy a good row in the file, and change one fact in its answer.",
+   "Run `uv run python evals/calibrate.py evals/judge_dev.jsonl`, and read every disagreement.",
+   "Improve the prompt or its examples, and bump `PROMPT_VERSION`. Run it again until TPR and TNR pass 90%, or until they stop rising.",
+   "Label 20 fresh rows with `uv run python evals/label_judge.py 20 evals/judge_test.jsonl`. Run calibrate on that file once with `--save`, and use `corrected_fail_rate()` to correct one observed fail rate.",
+   "Optional, paid: run calibrate on the dev file with `JUDGE_PROVIDER=claude` in front. That is 30 calls, usually under 10 cents. Compare its TPR and TNR with those of the local judge.",
+   "Optional: compare two prompt versions with `pairwise.py` on 10 questions. Then report the win rate and how many verdicts split.",
+   "Commit your work: `git add -A && git commit -m \"w07d5\"`."
+  ],
+  "hints": [
+   "Label each row before you see the verdict of the judge. If you see it first, you drift toward agreement with it.",
+   "If TPR is low, read the missed fails first. They usually share one pattern that the prompt never mentions."
+  ],
+  "done_when": "`evals/judge_calibration.json` holds the TPR and TNR from your test file. You can say what each one means."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, how you know that you can trust an LLM judge. Mention TPR and TNR, and say why you do not report raw agreement.",
+  "answer": "I label answers myself on one rule. Then I run the judge on the same answers and compare. TPR is the share of my fails that the judge also failed, and TNR is the share of my passes that it also passed. Raw agreement hides a judge that passes everything, because most answers are passes. I tune the prompt on a dev file and measure once on an untouched test file. I want both rates above about 90% before the judge gates anything."
+ },
+ "recap": [
+  "Use an LLM judge only for what code cannot check, with one judge per failure type.",
+  "Ask for a critique first, then a binary verdict: pass or fail.",
+  "By default, judge with a different and stronger model, and calibrate it either way.",
+  "TPR is the share of your fails that it caught. TNR is the share of your passes that it kept. Aim for both above 90%.",
+  "Tune on dev, measure once on test, then correct the raw fail rate.",
+  "Pairwise: run both orders, count a split as a tie, and report a win rate."
+ ],
+ "check": [
+  {
+   "q": "A judge scores TPR 50% and TNR 50% on your test file. What can you conclude?",
+   "options": [
+    "It is no better than a coin flip, and the correction formula cannot rescue it",
+    "It is good enough for a nightly run",
+    "It is biased toward passing",
+    "It only needs a larger test file"
+   ],
+   "answer": 0,
+   "why": "TPR + TNR equals 1, so its verdicts carry no information about the real answer."
+  },
+  {
+   "q": "You compare two bot versions. A judge picks the better answer, and it always sees version A first. A wins 70% of the time. What do you do before you believe it?",
+   "options": [
+    "Switch to a scale from 1 to 10",
+    "Ship version A",
+    "Run each pair again with B first, and count split results as ties",
+    "Ask the judge to be fair"
+   ],
+   "answer": 2,
+   "why": "Position bias favours the first answer. A swap of the order shows how much of the win is real."
+  },
+  {
+   "q": "Your judge reached 94% TPR and 93% TNR on dev, but only 71% TPR on the untouched test file. What happened?",
+   "options": [
+    "The test file is wrong",
+    "The provider changed the model",
+    "TPR always drops on test files",
+    "You tuned the prompt to the dev rows, so it does not generalize"
+   ],
+   "answer": 3,
+   "why": "A big drop from dev to test is the classic sign of an overfit judge."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "In Week 7, experts disagree in two places, and you need to know both sides.\n\nThe first point is the rating scale:\n\n- [Hamel and Shreya](https://hamel.dev/blog/posts/evals-faq/) say binary only, and [Eugene Yan](https://eugeneyan.com/writing/llm-evaluators/) says binary where possible.\n- [OpenAI](https://developers.openai.com/api/docs/guides/evaluation-best-practices) prefers pass or fail, or a pairwise comparison of two answers.\n- [The Claude docs](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) still show graders from 1 to 5, and [the judge guide of Spring AI](https://docs.spring.io/spring-ai/reference/guides/llm-as-judge.html) uses a rating from 1 to 4.\n\nThe practical rule: one binary verdict per failure mode. When a doc shows a scale, turn it into sub-checks with pass or fail.\n\nThe second point is the choice of judge model:\n\n- [The FAQ](https://hamel.dev/blog/posts/evals-faq/) says that the same model as the app is fine, if you validate it against your labels.\n- [The Claude docs](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) call grading with a different model \"generally best practice\". Spring AI also uses a separate judge to avoid self-bias.\n- [OpenAI](https://developers.openai.com/api/docs/guides/evaluation-best-practices) says to start with its most capable model, and to cut cost only after the judge agrees with humans.\n\nSelf-bias is real. [Eugene Yan](https://eugeneyan.com/writing/llm-evaluators/) summarizes a 2023 study. In it, GPT-4 favoured its own answers by about 10% in win rate. An early Claude model favoured its own by about 25%. That is why `judge.py` defaults to a different, stronger model: `gemma4:26b` on your Mac, or `claude-sonnet-5-5` if you pay. Either one grades answers from `qwen3.5:4b`. Model names change, so check the models page of the provider.\n\nPosition bias in pairwise tests is large. Yan cites the 2023 MT-Bench tests. There, gpt-3.5 changed its verdict 50% of the time when the order was swapped. An early Claude model changed it 70% of the time, and it mostly favoured the first answer. That is why you swap the order and count split results as ties.\n\nYou can correct length bias as well. [Length-controlled AlpacaEval](https://arxiv.org/abs/2404.04475) fits a small regression that removes the effect of answer length. That raised its rank agreement with Chatbot Arena from 0.94 to 0.98.\n\nAgreement metrics differ by camp. [Hamel and Shreya](https://hamel.dev/blog/posts/evals-faq/) use TPR and TNR. [Yan](https://eugeneyan.com/writing/product-evals/) uses precision and recall, plus Cohen's kappa from the Go deeper section of w07d2. They answer the same question from different sides. TPR and TNR go straight into the correction formula, so this course uses them.\n\nJudges can also act at runtime. [The guide of Spring AI](https://docs.spring.io/spring-ai/reference/guides/llm-as-judge.html) shows a `SelfRefineEvaluationAdvisor`. A judge rates the answer from 1 to 4. Then the call tries again with the feedback of the judge, up to a set number of attempts. It uses a separate judge model to avoid self-bias. The guide itself warns about cost and retry limits. It also says that high-stakes uses need human oversight. For a payments bot, treat that pattern as an experiment. It is no safety net.\n\nInterview angle: \"Your judge disagrees with your labelers 30% of the time. What do you do?\" A strong answer has five steps:\n\n1. Split the disagreement into TPR and TNR, so that you know which way the judge errs.\n2. Check the labels and criteria first. Vague definitions or criteria drift often cause it, and an alignment session fixes them.\n3. Narrow the judge to one failure mode, and add critique examples from the train split.\n4. Trim the context, and try a stronger model.\n5. Test again on a test set that the judge never saw.\n\nA weak answer is \"I rewrite the prompt until it agrees.\""
+ },
+ "sources": [
+  {
+   "title": "How do I know if I can trust my automated eval? (Evals FAQ)",
+   "url": "https://hamel.dev/blog/posts/evals-faq/how-do-i-know-if-i-can-trust-my-automated-eval.html"
+  },
+  {
+   "title": "judgy (PyPI)",
+   "url": "https://pypi.org/project/judgy/"
+  },
+  {
+   "title": "A field guide to rapidly improving AI products (Hamel Husain)",
+   "url": "https://hamel.dev/blog/posts/field-guide/"
+  },
+  {
+   "title": "Chatbot Arena: new models and the move to Bradley-Terry (LMSYS blog)",
+   "url": "https://lmsys.org/blog/2023-12-07-leaderboard/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w07d4",
+   "idea": "A code check is a few lines of plain code that test one rule in an answer, such as \"contains $30\". It returns pass or fail with a reason."
+  },
+  {
+   "id": "w07d2",
+   "idea": "In error analysis, you read real answers yourself and label each one pass or fail. So you already hold hand labels that you trust."
+  },
+  {
+   "id": "w04d2",
+   "idea": "Few-shot means that you put a few solved examples in the prompt, so that the model follows their pattern."
+  },
+  {
+   "id": "w06d4",
+   "idea": "A grounded answer says only what its chunks support, so every claim traces back to one of them."
+  }
+ ],
+ "iso": {
+  "intro": "A second model grades the answer of the bot. Step through when to use a judge, its critique, calibration, the corrected fail rate, pairwise judging and judge biases.",
+  "learn": [
+   "When a rule needs an LLM judge",
+   "Why a critique comes before a binary verdict",
+   "How TPR and TNR measure a judge",
+   "How to correct the raw fail rate of a judge",
+   "How a pairwise judge cancels position bias",
+   "Which biases tilt a judge"
+  ],
+  "steps": [
+   {
+    "t": "When code is not enough",
+    "sec": 0,
+    "b": "\"The business day before\" and \"Friday\" can mean the same day. A regex cannot tell, so a second model reads for meaning.",
+    "c": [
+     "insight",
+     "Key idea",
+     "One judge per failure type, never one judge for overall quality."
+    ]
+   },
+   {
+    "t": "Critique, then verdict",
+    "sec": 1,
+    "b": "The judge writes a short critique first, then one verdict: pass or fail.",
+    "c": [
+     "tip",
+     "Tip",
+     "To track gradual progress, split the rule into binary sub-checks."
+    ]
+   },
+   {
+    "t": "Calibrate against your labels",
+    "sec": 2,
+    "b": "TPR is the share of your fails that the judge caught. TNR is the share of your passes that it kept.",
+    "c": [
+     "warn",
+     "Watch out",
+     "Raw agreement hides a judge that passes everything."
+    ]
+   },
+   {
+    "t": "Correct the fail rate",
+    "sec": 3,
+    "b": "The judge fails 22 of 100 answers, and 4 of those are good. The formula takes 22% back to 20%.",
+    "c": [
+     "warn",
+     "Watch out",
+     "The formula works only when TPR + TNR is above 1."
+    ]
+   },
+   {
+    "t": "Pairwise: which is better?",
+    "sec": 4,
+    "b": "The judge sees two answers in both orders. A split result is a tie, and you report a win rate.",
+    "c": [
+     "tip",
+     "Tip",
+     "Bradley-Terry turns many pairs into one strength per version."
+    ]
+   },
+   {
+    "t": "Biases to watch",
+    "sec": 5,
+    "b": "Position, length, self-preference and leniency tilt a judge. A vague answer belongs in your fail examples.",
+    "c": [
+     "next",
+     "Next",
+     "w07d6 grades the two halves of RAG: search and the answer."
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "lesson": "w07d6",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w07d6.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A question goes to search, and search returns the top chunks. Then the model writes the answer from them."
+    },
+    {
+     "text": "A RAG bot can fail in two places. Search can miss the right chunk, or the model can misuse a good one.",
+     "say": "A rag bot can fail in two places. Search can miss the right chunk, or the model can misuse a good one."
+    },
+    {
+     "text": "So score each half on its own: retrieval on the chunks, and answers on the final text."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Score retrieval first. If search misses the right chunk, the answer scores mean little."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The 9 pm question needs two chunks: After the cutoff, and On-time rule.",
+     "say": "The nine p m question needs two chunks: After the cutoff, and On-time rule."
+    },
+    {
+     "text": "The top 4 hold only On-time rule, at rank 2. So hit@4 is 1, and recall@4 is 1/2.",
+     "say": "The top four hold only On-time rule, at rank two. So hit at four is one, and recall at four is one half."
+    },
+    {
+     "text": "Precision@4 is 1/4, and the reciprocal rank is 1/2. No chat model ran for any of it.",
+     "say": "Precision at four is one quarter, and the reciprocal rank is one half. No chat model ran for any of it."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Name chunks by file and heading. Chunk numbers change when you re-chunk."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Faithfulness splits the answer into claims, and it checks each claim against the chunks."
+    },
+    {
+     "text": "$10,000 per payment is in the Limits chunk. 30 days ahead is in no chunk. So faithfulness is 1/2.",
+     "say": "Ten thousand dollars per payment is in the Limits chunk. Thirty days ahead is in no chunk. So faithfulness is one half."
+    },
+    {
+     "text": "Correctness is a separate check. Your code looks for each expected fact in the answer."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A $25 fee quoted for the $30 late fee passes faithfulness, because both numbers are in the docs."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Put the two scores of each case side by side. When both are good, keep the case as a regression guard."
+    },
+    {
+     "text": "Retrieval good, answer bad: fix the prompt or the model."
+    },
+    {
+     "text": "Retrieval bad, answer bad: fix search first. No prompt can use a chunk that the model never saw."
+    },
+    {
+     "text": "Retrieval bad, answer good: the model answered from memory. This is a hidden failure."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "When you are unsure, start with retrieval. It is cheaper to measure, and it is often the real cause."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "MIN_SCORE is the lowest similarity score that a chunk can have and still count.",
+     "say": "Min score is the lowest similarity score that a chunk can have and still count."
+    },
+    {
+     "text": "Set it too high, and real questions get no chunks. Set it too low, and off-topic questions get weak chunks."
+    },
+    {
+     "text": "A sweep tries many values on the saved scores. Pick the value where both counts are acceptable."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Run the sweep again after every change to retrieval."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "An LLM writes a few questions for each chunk. Your code knows the label, because it picked the chunk.",
+     "say": "An L L M writes a few questions for each chunk. Your code knows the label, because it picked the chunk."
+    },
+    {
+     "text": "Filters drop broken replies, duplicates and questions that copy the chunk."
+    },
+    {
+     "text": "Split the set by chunk. Tune on one half, and report on the other."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "w07d7 puts the whole week into one eval suite for your bot."
+   ]
+  }
+ ]
+}

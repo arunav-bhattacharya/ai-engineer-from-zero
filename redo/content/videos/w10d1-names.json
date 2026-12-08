@@ -1,0 +1,74 @@
+{
+ "slug": "w10d1-names",
+ "title": "Shared span names, and whether to record the text",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "lines": [
+    "Your bill-pay bot writes a span for each step. On your laptop, you read them in Phoenix.",
+    "Then your team moves to Lang fuse, a shared backend.",
+    "Two questions come up. Can Lang fuse read your spans? And what text do your spans keep? ..."
+   ]
+  },
+  {
+   "id": "label",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think of a parcel depot. Every parcel carries a label with the same fields, in the same places.",
+    "So any depot can read any parcel, from any sender.",
+    "Now map it. The label fields are the span names. The shared layout is the conventions. And each depot is a backend.",
+    "Where does the picture break? A label layout stays the same for years. These names can still change."
+   ]
+  },
+  {
+   "id": "names",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "Open Telemetry gives A I spans shared names. They are called the Gen A I semantic conventions.",
+    "A model call reads chat, then the model name. For a tool call, the name reads execute tool, then the tool name.",
+    "A model span must carry two fields: the operation name and the provider name.",
+    "The conventions also recommend the model, and the token counts in and out."
+   ]
+  },
+  {
+   "id": "catch",
+   "beat": "BREAK",
+   "lines": [
+    "Now the catch. Every Gen A I name is still at Development status. So a name can change between releases.",
+    "In June, twenty twenty-six, the names also moved into their own repo. That repo has no tagged release yet.",
+    "So link the repo in your docs, and do not pin a version.",
+    "And check what your backend reads. Tools lag behind the spec."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now the second question: the text. The conventions keep prompt capture off until you turn it on.",
+    "But each framework picks its own default. Spring A I, or the Quarkus Lang fuse extension. Which one records the prompt for you? Make a guess.",
+    "The Quarkus Lang fuse extension. It turns on capture of the prompt, the reply and the tool arguments.",
+    "Spring A I keeps prompt logging off, and its docs warn about sensitive data."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So a customer types a card number, with capture on. The number lands in two spans of your trace store.",
+    "So decide on purpose. Always record token counts and I Ds.",
+    "Record the text only after you mask it. The P I I and privacy lesson builds that masking."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So, back to the two questions. Can Lang fuse read your spans? Yes, through the shared names. But expect the names to change.",
+    "And what text do your spans keep? Only text that you mask first.",
+    "Next: where the spans go."
+   ]
+  }
+ ]
+}
