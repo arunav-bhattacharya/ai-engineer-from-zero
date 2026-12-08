@@ -18,14 +18,14 @@ from faster_whisper import WhisperModel
 
 NUMW = set("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
            "seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand "
-           "million billion point".split())
+           "million billion point percent dollars dollar cents".split())
 
 
 UNITS = {"gigabytes": "gb", "gigabyte": "gb", "megabytes": "mb", "terabytes": "tb", "kilobytes": "kb"}
 
 
 def toks(s):
-    return re.sub(r"[^a-z0-9' ]", " ", s.lower().replace("-", " ")).split()
+    return re.sub(r"[^a-z0-9 ]", " ", s.lower().replace("-", " ").replace("'", "")).split()
 
 
 def unit(ts, end):
