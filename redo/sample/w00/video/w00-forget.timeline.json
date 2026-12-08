@@ -1,0 +1,231 @@
+{
+ "slug": "w00-forget",
+ "title": "Why the model forgets you",
+ "duration": 175.735,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 14.94,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 4.039,
+     "text": "In one call, you tell a model your name: Sam."
+    },
+    {
+     "start": 4.989,
+     "end": 9.018,
+     "text": "In the next call, you send only one question. What is my name?"
+    },
+    {
+     "start": 10.418,
+     "end": 13.74,
+     "text": "Pause, and make a guess. Does the model know? ..."
+    }
+   ]
+  },
+  {
+   "id": "call",
+   "beat": "FAMILIAR",
+   "start": 14.94,
+   "end": 36.662,
+   "lines": [
+    {
+     "start": 15.74,
+     "end": 20.509,
+     "text": "Start with what you know: from your code, a model call is an H T T P call."
+    },
+    {
+     "start": 21.459,
+     "end": 25.247,
+     "text": "Your code sends a system prompt and a list of messages, as jason."
+    },
+    {
+     "start": 26.197,
+     "end": 29.727,
+     "text": "Text comes back, with a stop reason and token counts."
+    },
+    {
+     "start": 30.877,
+     "end": 35.462,
+     "text": "So far, so good. A call to any outside service looks the same."
+    }
+   ]
+  },
+  {
+   "id": "loop",
+   "beat": "SHRINK + SHOW",
+   "start": 36.662,
+   "end": 60.701,
+   "lines": [
+    {
+     "start": 37.462,
+     "end": 41.624,
+     "text": "Now look inside the call. The model is a fixed math function."
+    },
+    {
+     "start": 42.574,
+     "end": 50.271,
+     "text": "Feed it, your bill is due on the. It gives fifteenth thirty percent, first twenty percent, and last eight percent."
+    },
+    {
+     "start": 51.221,
+     "end": 54.993,
+     "text": "It picks one token, adds it to the text, and goes around again."
+    },
+    {
+     "start": 55.943,
+     "end": 59.501,
+     "text": "This loop is why a chat app shows the reply word by word."
+    }
+   ]
+  },
+  {
+   "id": "weights",
+   "beat": "WRONG MODEL",
+   "start": 60.701,
+   "end": 83.011,
+   "lines": [
+    {
+     "start": 61.501,
+     "end": 66.755,
+     "text": "So where does your name go? Many people expect it to go into the model."
+    },
+    {
+     "start": 67.705,
+     "end": 72.646,
+     "text": "The knowledge of the model lives in its weights, billions of numbers set in training."
+    },
+    {
+     "start": 73.596,
+     "end": 78.615,
+     "text": "After training, the weights stay fixed. A chat with the model does not change them."
+    },
+    {
+     "start": 79.765,
+     "end": 81.811,
+     "text": "So your name never goes into the model."
+    }
+   ]
+  },
+  {
+   "id": "zero",
+   "beat": "PREDICT + BREAK",
+   "start": 83.011,
+   "end": 104.187,
+   "lines": [
+    {
+     "start": 83.811,
+     "end": 89.857,
+     "text": "Now run the two calls, and watch the context window: everything that the model can see in one call."
+    },
+    {
+     "start": 90.807,
+     "end": 94.053,
+     "text": "Call one carries your name, and the model uses it."
+    },
+    {
+     "start": 95.003,
+     "end": 100.408,
+     "text": "Call two carries only the question. The model has nothing to read, so it cannot know."
+    },
+    {
+     "start": 101.358,
+     "end": 102.987,
+     "text": "Each call starts from zero."
+    }
+   ]
+  },
+  {
+   "id": "hire",
+   "beat": "ANALOGY + MAP",
+   "start": 104.187,
+   "end": 128.92,
+   "lines": [
+    {
+     "start": 104.987,
+     "end": 110.063,
+     "text": "Picture a brilliant new hire with no memory. Every morning, they forget the day before."
+    },
+    {
+     "start": 111.213,
+     "end": 114.833,
+     "text": "So each morning, you hand them a note with everything so far."
+    },
+    {
+     "start": 115.783,
+     "end": 121.602,
+     "text": "The new hire is the model. The note is the context window, the only memory that the model has."
+    },
+    {
+     "start": 122.552,
+     "end": 127.72,
+     "text": "A chat app seems to remember, because it sends the whole conversation again on every call."
+    }
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "GUARDRAIL",
+   "start": 128.92,
+   "end": 152.179,
+   "lines": [
+    {
+     "start": 129.72,
+     "end": 131.496,
+     "text": "But that memory has a price."
+    },
+    {
+     "start": 132.446,
+     "end": 136.862,
+     "text": "Every turn sends the old messages again, and the provider bills them as input again."
+    },
+    {
+     "start": 138.012,
+     "end": 140.738,
+     "text": "So a long chat costs more with each message."
+    },
+    {
+     "start": 141.688,
+     "end": 146.732,
+     "text": "And a bigger window is not always better. Accuracy drops as the input grows."
+    },
+    {
+     "start": 147.882,
+     "end": 150.979,
+     "text": "So treat the window as a budget, and send only what helps."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 152.179,
+   "end": 175.735,
+   "lines": [
+    {
+     "start": 152.979,
+     "end": 160.663,
+     "text": "So, back to our question. Call two cannot know your name, unless your code sends call one again."
+    },
+    {
+     "start": 161.613,
+     "end": 165.554,
+     "text": "The model is a fixed function, and it forgets you after every call."
+    },
+    {
+     "start": 166.504,
+     "end": 170.249,
+     "text": "Your app holds the memory, and your app pays for it in tokens."
+    },
+    {
+     "start": 171.199,
+     "end": 174.535,
+     "text": "The model writes. Your code remembers."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "slug": "w00-forget",
+ "title": "Why the model forgets you",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "In one call, you tell a model your name: Sam.",
+    "In the next call, you send only one question. What is my name?",
+    "Pause, and make a guess. Does the model know? ..."
+   ]
+  },
+  {
+   "id": "call",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Start with what you know: from your code, a model call is an H T T P call.",
+    "Your code sends a system prompt and a list of messages, as jason.",
+    "Text comes back, with a stop reason and token counts.",
+    "So far, so good. A call to any outside service looks the same."
+   ]
+  },
+  {
+   "id": "loop",
+   "beat": "SHRINK + SHOW",
+   "lines": [
+    "Now look inside the call. The model is a fixed math function.",
+    "Feed it, your bill is due on the. It gives fifteenth thirty percent, first twenty percent, and last eight percent.",
+    "It picks one token, adds it to the text, and goes around again.",
+    "This loop is why a chat app shows the reply word by word."
+   ]
+  },
+  {
+   "id": "weights",
+   "beat": "WRONG MODEL",
+   "lines": [
+    "So where does your name go? Many people expect it to go into the model.",
+    "The knowledge of the model lives in its weights, billions of numbers set in training.",
+    "After training, the weights stay fixed. A chat with the model does not change them.",
+    "So your name never goes into the model."
+   ]
+  },
+  {
+   "id": "zero",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Now run the two calls, and watch the context window: everything that the model can see in one call.",
+    "Call one carries your name, and the model uses it.",
+    "Call two carries only the question. The model has nothing to read, so it cannot know.",
+    "Each call starts from zero."
+   ]
+  },
+  {
+   "id": "hire",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Picture a brilliant new hire with no memory. Every morning, they forget the day before.",
+    "So each morning, you hand them a note with everything so far.",
+    "The new hire is the model. The note is the context window, the only memory that the model has.",
+    "A chat app seems to remember, because it sends the whole conversation again on every call."
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "But that memory has a price.",
+    "Every turn sends the old messages again, and the provider bills them as input again.",
+    "So a long chat costs more with each message.",
+    "And a bigger window is not always better. Accuracy drops as the input grows.",
+    "So treat the window as a budget, and send only what helps."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. Call two cannot know your name, unless your code sends call one again.",
+    "The model is a fixed function, and it forgets you after every call.",
+    "Your app holds the memory, and your app pays for it in tokens.",
+    "The model writes. Your code remembers."
+   ]
+  }
+ ]
+}
