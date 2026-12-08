@@ -8,6 +8,12 @@
    "title": "One turn of the chat loop",
    "after": 2,
    "duration": 137.429
+  },
+  {
+   "slug": "w03d7-recover",
+   "title": "A turn that breaks, then recovers",
+   "after": 3,
+   "duration": 204.717
   }
  ],
  "cues": {
@@ -131,6 +137,128 @@
     131.643,
     136.229,
     "Every turn, the same way. A boring loop is a loop that you can debug."
+   ]
+  ],
+  "w03d7-recover": [
+   [
+    0.8,
+    10.144,
+    "Turn nine of a Claude chat. The history holds sixteen messages. The user asks about autopay, and the stream breaks after a few words."
+   ],
+   [
+    11.094,
+    16.2,
+    "What happens to that question in the history? Pause, and make a guess."
+   ],
+   [
+    18.2,
+    24.477,
+    "Follow it step by step. The app appends the question, so the history now has seventeen messages."
+   ],
+   [
+    25.427,
+    32.507,
+    "The stream starts. Claude sends a few words. Then an overload error arrives, as an event."
+   ],
+   [
+    33.457,
+    38.783,
+    "The providers file sees an A P I status error with status two hundred, and raises stream broke."
+   ],
+   [
+    40.783,
+    48.48,
+    "Get reply returns the status broken, with some text already shown. A retry now prints a second answer under the first one."
+   ],
+   [
+    49.63,
+    56.964,
+    "So the loop removes the question instead. The history is back to sixteen messages, as if the turn never happened."
+   ],
+   [
+    58.964,
+    65.294,
+    "The user asks again. This time the stream completes, and the loop appends the reply."
+   ],
+   [
+    66.244,
+    73.248,
+    "And the cost line shows the cache at work. Earlier turns wrote most of the input to the cache, and this turn reads it."
+   ],
+   [
+    75.248,
+    87.148,
+    "So the loop follows two rules on an error. On an A P I error, print the error class, and drop the user message. The history then holds no unanswered question."
+   ],
+   [
+    88.098,
+    91.939,
+    "On a stream that broke after text was shown, drop the turn too."
+   ],
+   [
+    92.889,
+    100.527,
+    "A half reply, saved as a whole one, misleads the model later. Save a reply only when it is whole."
+   ],
+   [
+    102.527,
+    109.504,
+    "Now a third case. Back to the switchboard. The caller hangs up in the middle of a sentence."
+   ],
+   [
+    110.454,
+    114.975,
+    "The operator keeps what was said, and writes a note on the ticket: the caller hung up."
+   ],
+   [
+    115.925,
+    126.703,
+    "Map it. Control C during a reply is the hang-up. The loop keeps the partial text, and marks it stopped by user. So the model knows that the reply was cut."
+   ],
+   [
+    127.653,
+    133.361,
+    "A stopped reply can still be billed, and the estimate misses it. For an estimate, that is fine."
+   ],
+   [
+    135.361,
+    146.551,
+    "Two details of the providers show up here: on Claude, nothing is cached until the prompt passes five hundred twelve tokens. So cached stays at zero for the first few turns."
+   ],
+   [
+    147.501,
+    154.887,
+    "On Ollama, the default context is only about four thousand tokens, on machines with under twenty-four gibibytes of G P U memory."
+   ],
+   [
+    155.837,
+    166.553,
+    "Your thirty-two gigabyte Mac is under that line, because mac O S lets the G P U use only part of the shared memory. And Ollama cuts longer prompts without a warning."
+   ],
+   [
+    167.503,
+    176.607,
+    "For long chats, raise the limit with the context slider in the settings of Ollama. Or set the context length variable with launch control, and restart the app."
+   ],
+   [
+    178.607,
+    184.516,
+    "Trimming has a cost on Claude too. When the loop drops the oldest pair, the start of the prompt changes."
+   ],
+   [
+    185.466,
+    188.589,
+    "The cache then misses, and the prompt goes into the cache again."
+   ],
+   [
+    190.589,
+    196.737,
+    "Back to turn nine. One broken stream, one removed question, and a clean history."
+   ],
+   [
+    197.687,
+    203.517,
+    "Save a reply only when it is whole. Report the problem, and keep the chat alive."
    ]
   ]
  },
@@ -306,10 +434,211 @@
      2.405
     ]
    ]
+  },
+  "w03d7-recover": {
+   "algieba": [
+    [
+     0.8,
+     1.91
+    ],
+    [
+     3.41,
+     1.921
+    ],
+    [
+     6.03,
+     3.963
+    ],
+    [
+     11.094,
+     2.15
+    ],
+    [
+     14.344,
+     1.707
+    ],
+    [
+     18.2,
+     1.395
+    ],
+    [
+     20.295,
+     4.031
+    ],
+    [
+     25.427,
+     0.974
+    ],
+    [
+     27.3,
+     1.445
+    ],
+    [
+     29.645,
+     2.711
+    ],
+    [
+     33.457,
+     5.177
+    ],
+    [
+     40.783,
+     4.094
+    ],
+    [
+     45.578,
+     2.752
+    ],
+    [
+     49.63,
+     2.378
+    ],
+    [
+     52.707,
+     4.107
+    ],
+    [
+     58.964,
+     1.504
+    ],
+    [
+     61.368,
+     3.776
+    ],
+    [
+     66.244,
+     2.16
+    ],
+    [
+     69.104,
+     3.994
+    ],
+    [
+     75.248,
+     2.875
+    ],
+    [
+     78.823,
+     4.615
+    ],
+    [
+     84.138,
+     2.86
+    ],
+    [
+     88.098,
+     3.692
+    ],
+    [
+     92.889,
+     4.21
+    ],
+    [
+     97.8,
+     2.577
+    ],
+    [
+     102.527,
+     1.741
+    ],
+    [
+     105.168,
+     1.075
+    ],
+    [
+     107.143,
+     2.21
+    ],
+    [
+     110.454,
+     4.371
+    ],
+    [
+     115.925,
+     0.54
+    ],
+    [
+     117.365,
+     2.459
+    ],
+    [
+     120.524,
+     2.919
+    ],
+    [
+     124.343,
+     2.21
+    ],
+    [
+     127.653,
+     3.551
+    ],
+    [
+     131.903,
+     1.308
+    ],
+    [
+     135.361,
+     6.782
+    ],
+    [
+     143.043,
+     3.358
+    ],
+    [
+     147.501,
+     7.236
+    ],
+    [
+     155.837,
+     7.075
+    ],
+    [
+     163.612,
+     2.791
+    ],
+    [
+     167.503,
+     3.797
+    ],
+    [
+     172.0,
+     4.458
+    ],
+    [
+     178.607,
+     1.882
+    ],
+    [
+     181.189,
+     3.177
+    ],
+    [
+     185.466,
+     2.973
+    ],
+    [
+     190.589,
+     1.107
+    ],
+    [
+     192.596,
+     3.992
+    ],
+    [
+     197.687,
+     2.354
+    ],
+    [
+     200.741,
+     2.626
+    ]
+   ]
   }
  },
  "vlen": {
-  "w03d7-loop": "2:17"
+  "w03d7-loop": "2:17",
+  "w03d7-recover": "3:24"
  },
  "listen": {
   "voices": {

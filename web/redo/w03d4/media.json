@@ -4,6 +4,18 @@
  ],
  "videos": [
   {
+   "slug": "w03d4-gaps",
+   "title": "What a schema cannot check",
+   "after": 4,
+   "duration": 171.069
+  },
+  {
+   "slug": "w03d4-pydantic",
+   "title": "One Pydantic class, and validate-and-retry",
+   "after": 3,
+   "duration": 214.154
+  },
+  {
    "slug": "w03d4-shape",
    "title": "From \"JSON please\" to constrained decoding",
    "after": 1,
@@ -11,6 +23,255 @@
   }
  ],
  "cues": {
+  "w03d4-gaps": [
+   [
+    0.8,
+    10.365,
+    "A support team for bill pay gets free-text dispute notes. These notes are fake. You want each note as a typed object, so code can route it."
+   ],
+   [
+    11.315,
+    20.56,
+    "You define the shape once, and messages dot parse returns a real object. Is the object right now? Pause, and make a guess."
+   ],
+   [
+    22.56,
+    29.613,
+    "The S D K sends the schema, and adds additional properties false for you. The shape is guaranteed."
+   ],
+   [
+    30.763,
+    36.981,
+    "But a schema fixes the shape, and only the shape. Four cases still reach your code."
+   ],
+   [
+    38.981,
+    46.657,
+    "One, a refusal. Claude returns H T T P two hundred, with the stop reason refusal."
+   ],
+   [
+    47.607,
+    50.167,
+    "You pay for it, and the text can miss the schema."
+   ],
+   [
+    52.167,
+    58.546,
+    "Two, truncation. Set max tokens to forty, and the JSON is cut off in the middle of a string."
+   ],
+   [
+    59.496,
+    68.299,
+    "Parse validates the reply the moment that it arrives. So it raises a validation error from the call itself, before you can look at the stop reason."
+   ],
+   [
+    69.249,
+    73.873,
+    "Catch it. The fix is a bigger budget, because the hidden thinking shares it."
+   ],
+   [
+    75.873,
+    82.932,
+    "Three, casing drift. Say the reply holds Fraud with a capital F, instead of fraud."
+   ],
+   [
+    83.882,
+    90.322,
+    "The Literal check rejects it. So a small validator lowercases the value before the check runs."
+   ],
+   [
+    92.322,
+    98.21,
+    "Four, a wrong value that passes the schema. The note says: my card was stolen and used."
+   ],
+   [
+    99.36,
+    104.595,
+    "But the model returns urgent: false. The shape is perfect, and the value is wrong."
+   ],
+   [
+    105.545,
+    110.716,
+    "No schema can catch that. A plain code rule can, and the rule wins over the model."
+   ],
+   [
+    112.716,
+    116.964,
+    "Think of a form filled in neatly, with a confident guess in one box."
+   ],
+   [
+    117.914,
+    124.113,
+    "The clerk checks that every box holds the right kind of thing. The clerk cannot know whether the amount is true."
+   ],
+   [
+    125.063,
+    134.293,
+    "Map it. The neat form is a valid object. The clerk is the schema. And the truth of each value is your job, in code."
+   ],
+   [
+    136.293,
+    143.035,
+    "So treat the parsed object like any other untrusted input. Check business rules in your own code."
+   ],
+   [
+    143.985,
+    150.306,
+    "The amount is above zero. The date is not in the past. The account exists."
+   ],
+   [
+    151.256,
+    156.522,
+    "Log the raw text next to the parsed object, so you can debug bad extractions later."
+   ],
+   [
+    157.472,
+    161.905,
+    "And never let a parsed amount move money without a rule or a human check."
+   ],
+   [
+    163.905,
+    167.413,
+    "A schema checks the shape. It never checks the truth."
+   ],
+   [
+    168.363,
+    169.869,
+    "Your code checks the values."
+   ]
+  ],
+  "w03d4-pydantic": [
+   [
+    0.8,
+    7.661,
+    "A payment request arrives as free text. You want an object with three fields: an intent, an amount and a due date."
+   ],
+   [
+    8.611,
+    16.205,
+    "Three providers, three response shapes. Do you write the shape three times? Pause, and make a guess."
+   ],
+   [
+    18.205,
+    30.43,
+    "Once. Pydantic turns a Python class into a JSON schema, and checks data against it. Think of the Python cousin of a Kotlin data class, with Jackson and Bean Validation."
+   ],
+   [
+    31.38,
+    37.882,
+    "Literal gives a fixed set of values, like an enum. Float or None marks a field that can be empty."
+   ],
+   [
+    38.832,
+    46.225,
+    "Tell the model to use null when a value is unknown. And the description of each field goes into the schema, where the model reads it."
+   ],
+   [
+    47.175,
+    57.188,
+    "Model JSON schema shows the schema. Model validate JSON parses a string and checks it. You get a real object back, or a validation error."
+   ],
+   [
+    59.188,
+    61.424,
+    "Each provider then has its own helper."
+   ],
+   [
+    62.374,
+    68.371,
+    "On Claude, call messages dot parse with your class as the output format, and read parsed output."
+   ],
+   [
+    69.321,
+    75.351,
+    "On Open A I, call responses dot parse with your class as the text format, and read output parsed."
+   ],
+   [
+    76.301,
+    83.603,
+    "Ollama takes the schema in format on its own endpoint, and in response format on its Open A I compatible endpoint."
+   ],
+   [
+    85.603,
+    94.436,
+    "One trap waits in old tutorials. On Claude, a raw top-level output format request field is deprecated, and it fails without a beta header."
+   ],
+   [
+    95.386,
+    101.351,
+    "Use output config for raw calls. The output format argument of the parse helper is fine."
+   ],
+   [
+    103.351,
+    110.242,
+    "The shared helper has no schema option, though. And small local models still return odd output now and then."
+   ],
+   [
+    111.392,
+    117.369,
+    "So the course teaches a portable fallback. It works with any provider, because it needs only chat."
+   ],
+   [
+    118.319,
+    125.937,
+    "Put the schema in the system prompt, and say: reply with JSON only. Strip any code fences, then validate."
+   ],
+   [
+    126.887,
+    132.791,
+    "On a validation error, add the bad reply and the error text to the chat, and ask for a fix."
+   ],
+   [
+    134.791,
+    136.612,
+    "Think back to the paper form and the clerk."
+   ],
+   [
+    137.562,
+    142.287,
+    "A clerk who finds an empty box sends the form back, with a sticky note on that box."
+   ],
+   [
+    143.237,
+    154.04,
+    "Map it. The sticky note is the error text, and the person who fixes the box is the model. Models often fix a missing field once they see the exact complaint."
+   ],
+   [
+    154.99,
+    163.396,
+    "The picture breaks on cost. The clerk sends a form back for free. Each retry is another full call, billed and timed like the first."
+   ],
+   [
+    165.396,
+    170.634,
+    "So stop after a few tries, and raise an error. Never loop forever."
+   ],
+   [
+    171.584,
+    181.998,
+    "Keep max tries small, and log every retry. If one prompt often needs retries, fix the prompt, or move the task to a stronger model."
+   ],
+   [
+    182.948,
+    190.558,
+    "The Ollama docs add two tips: put the schema in the prompt, and set temperature to zero. The local script follows both."
+   ],
+   [
+    191.508,
+    201.039,
+    "A stronger local model is one step away. Qwen three point five, nine b, is about seven gigabytes, and it runs well in thirty-two gigabytes of memory."
+   ],
+   [
+    203.039,
+    207.744,
+    "Write one class. Use the parse helper of each provider."
+   ],
+   [
+    208.694,
+    212.954,
+    "On local models, validate, and retry with the error text."
+   ]
+  ],
   "w03d4-shape": [
    [
     0.8,
@@ -155,6 +416,394 @@
   ]
  },
  "sent": {
+  "w03d4-gaps": {
+   "algieba": [
+    [
+     0.8,
+     3.185
+    ],
+    [
+     4.685,
+     1.19
+    ],
+    [
+     6.775,
+     3.441
+    ],
+    [
+     11.315,
+     4.471
+    ],
+    [
+     16.486,
+     1.238
+    ],
+    [
+     18.824,
+     1.586
+    ],
+    [
+     22.56,
+     4.623
+    ],
+    [
+     27.884,
+     1.579
+    ],
+    [
+     30.763,
+     3.408
+    ],
+    [
+     34.871,
+     1.96
+    ],
+    [
+     38.981,
+     1.627
+    ],
+    [
+     41.507,
+     4.999
+    ],
+    [
+     47.607,
+     2.41
+    ],
+    [
+     52.167,
+     1.308
+    ],
+    [
+     54.375,
+     4.021
+    ],
+    [
+     59.496,
+     2.954
+    ],
+    [
+     63.35,
+     4.799
+    ],
+    [
+     69.249,
+     0.478
+    ],
+    [
+     70.628,
+     3.095
+    ],
+    [
+     75.873,
+     1.928
+    ],
+    [
+     78.7,
+     4.082
+    ],
+    [
+     83.882,
+     1.491
+    ],
+    [
+     86.273,
+     3.899
+    ],
+    [
+     92.322,
+     2.661
+    ],
+    [
+     95.683,
+     2.377
+    ],
+    [
+     99.36,
+     2.317
+    ],
+    [
+     102.378,
+     2.067
+    ],
+    [
+     105.545,
+     1.387
+    ],
+    [
+     107.632,
+     2.934
+    ],
+    [
+     112.716,
+     4.098
+    ],
+    [
+     117.914,
+     3.128
+    ],
+    [
+     121.742,
+     2.22
+    ],
+    [
+     125.063,
+     0.588
+    ],
+    [
+     126.55,
+     1.853
+    ],
+    [
+     129.103,
+     1.335
+    ],
+    [
+     131.138,
+     3.005
+    ],
+    [
+     136.293,
+     3.888
+    ],
+    [
+     140.881,
+     2.004
+    ],
+    [
+     143.985,
+     1.675
+    ],
+    [
+     146.36,
+     1.695
+    ],
+    [
+     148.755,
+     1.401
+    ],
+    [
+     151.256,
+     5.116
+    ],
+    [
+     157.472,
+     4.283
+    ],
+    [
+     163.905,
+     1.363
+    ],
+    [
+     165.968,
+     1.294
+    ],
+    [
+     168.363,
+     1.356
+    ]
+   ]
+  },
+  "w03d4-pydantic": {
+   "algieba": [
+    [
+     0.8,
+     1.986
+    ],
+    [
+     3.486,
+     4.024
+    ],
+    [
+     8.611,
+     2.239
+    ],
+    [
+     11.55,
+     1.823
+    ],
+    [
+     14.473,
+     1.582
+    ],
+    [
+     18.205,
+     0.699
+    ],
+    [
+     19.804,
+     4.668
+    ],
+    [
+     25.172,
+     5.108
+    ],
+    [
+     31.38,
+     2.882
+    ],
+    [
+     34.962,
+     2.77
+    ],
+    [
+     38.832,
+     2.75
+    ],
+    [
+     42.282,
+     3.793
+    ],
+    [
+     47.175,
+     2.322
+    ],
+    [
+     50.197,
+     3.148
+    ],
+    [
+     54.044,
+     2.994
+    ],
+    [
+     59.188,
+     2.086
+    ],
+    [
+     62.374,
+     5.847
+    ],
+    [
+     69.321,
+     5.88
+    ],
+    [
+     76.301,
+     7.152
+    ],
+    [
+     85.603,
+     2.199
+    ],
+    [
+     88.502,
+     5.784
+    ],
+    [
+     95.386,
+     2.285
+    ],
+    [
+     98.371,
+     2.83
+    ],
+    [
+     103.351,
+     2.368
+    ],
+    [
+     106.419,
+     3.674
+    ],
+    [
+     111.392,
+     2.029
+    ],
+    [
+     114.121,
+     3.098
+    ],
+    [
+     118.319,
+     4.365
+    ],
+    [
+     123.384,
+     2.403
+    ],
+    [
+     126.887,
+     5.753
+    ],
+    [
+     134.791,
+     1.671
+    ],
+    [
+     137.562,
+     4.575
+    ],
+    [
+     143.237,
+     0.459
+    ],
+    [
+     144.595,
+     5.099
+    ],
+    [
+     150.394,
+     3.496
+    ],
+    [
+     154.99,
+     1.335
+    ],
+    [
+     157.025,
+     1.902
+    ],
+    [
+     159.627,
+     3.619
+    ],
+    [
+     165.396,
+     2.962
+    ],
+    [
+     169.058,
+     1.426
+    ],
+    [
+     171.584,
+     3.431
+    ],
+    [
+     175.715,
+     6.133
+    ],
+    [
+     182.948,
+     5.341
+    ],
+    [
+     188.988,
+     1.42
+    ],
+    [
+     191.508,
+     2.442
+    ],
+    [
+     194.65,
+     6.239
+    ],
+    [
+     203.039,
+     1.382
+    ],
+    [
+     205.32,
+     2.274
+    ],
+    [
+     208.694,
+     4.11
+    ]
+   ]
+  },
   "w03d4-shape": {
    "algieba": [
     [
@@ -433,6 +1082,8 @@
   }
  },
  "vlen": {
+  "w03d4-gaps": "2:51",
+  "w03d4-pydantic": "3:34",
   "w03d4-shape": "3:25"
  },
  "listen": {

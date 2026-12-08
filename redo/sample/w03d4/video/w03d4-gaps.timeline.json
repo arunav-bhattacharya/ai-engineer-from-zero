@@ -1,0 +1,194 @@
+{
+ "slug": "w03d4-gaps",
+ "title": "What a schema cannot check",
+ "duration": 171.069,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 21.76,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 10.365,
+     "text": "A support team for bill pay gets free-text dispute notes. These notes are fake. You want each note as a typed object, so code can route it."
+    },
+    {
+     "start": 11.315,
+     "end": 20.56,
+     "text": "You define the shape once, and messages dot parse returns a real object. Is the object right now? Pause, and make a guess."
+    }
+   ]
+  },
+  {
+   "id": "shape",
+   "beat": "NAME",
+   "start": 21.76,
+   "end": 38.181,
+   "lines": [
+    {
+     "start": 22.56,
+     "end": 29.613,
+     "text": "The S D K sends the schema, and adds additional properties false for you. The shape is guaranteed."
+    },
+    {
+     "start": 30.763,
+     "end": 36.981,
+     "text": "But a schema fixes the shape, and only the shape. Four cases still reach your code."
+    }
+   ]
+  },
+  {
+   "id": "refusal",
+   "beat": "SHOW",
+   "start": 38.181,
+   "end": 51.367,
+   "lines": [
+    {
+     "start": 38.981,
+     "end": 46.657,
+     "text": "One, a refusal. Claude returns H T T P two hundred, with the stop reason refusal."
+    },
+    {
+     "start": 47.607,
+     "end": 50.167,
+     "text": "You pay for it, and the text can miss the schema."
+    }
+   ]
+  },
+  {
+   "id": "trunc",
+   "beat": "PREDICT + SHOW",
+   "start": 51.367,
+   "end": 75.073,
+   "lines": [
+    {
+     "start": 52.167,
+     "end": 58.546,
+     "text": "Two, truncation. Set max tokens to forty, and the JSON is cut off in the middle of a string."
+    },
+    {
+     "start": 59.496,
+     "end": 68.299,
+     "text": "Parse validates the reply the moment that it arrives. So it raises a validation error from the call itself, before you can look at the stop reason."
+    },
+    {
+     "start": 69.249,
+     "end": 73.873,
+     "text": "Catch it. The fix is a bigger budget, because the hidden thinking shares it."
+    }
+   ]
+  },
+  {
+   "id": "casing",
+   "beat": "SHOW",
+   "start": 75.073,
+   "end": 91.522,
+   "lines": [
+    {
+     "start": 75.873,
+     "end": 82.932,
+     "text": "Three, casing drift. Say the reply holds Fraud with a capital F, instead of fraud."
+    },
+    {
+     "start": 83.882,
+     "end": 90.322,
+     "text": "The Literal check rejects it. So a small validator lowercases the value before the check runs."
+    }
+   ]
+  },
+  {
+   "id": "wrong",
+   "beat": "BREAK",
+   "start": 91.522,
+   "end": 111.916,
+   "lines": [
+    {
+     "start": 92.322,
+     "end": 98.21,
+     "text": "Four, a wrong value that passes the schema. The note says: my card was stolen and used."
+    },
+    {
+     "start": 99.36,
+     "end": 104.595,
+     "text": "But the model returns urgent: false. The shape is perfect, and the value is wrong."
+    },
+    {
+     "start": 105.545,
+     "end": 110.716,
+     "text": "No schema can catch that. A plain code rule can, and the rule wins over the model."
+    }
+   ]
+  },
+  {
+   "id": "forged",
+   "beat": "ANALOGY + MAP",
+   "start": 111.916,
+   "end": 135.493,
+   "lines": [
+    {
+     "start": 112.716,
+     "end": 116.964,
+     "text": "Think of a form filled in neatly, with a confident guess in one box."
+    },
+    {
+     "start": 117.914,
+     "end": 124.113,
+     "text": "The clerk checks that every box holds the right kind of thing. The clerk cannot know whether the amount is true."
+    },
+    {
+     "start": 125.063,
+     "end": 134.293,
+     "text": "Map it. The neat form is a valid object. The clerk is the schema. And the truth of each value is your job, in code."
+    }
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "GUARDRAIL",
+   "start": 135.493,
+   "end": 163.105,
+   "lines": [
+    {
+     "start": 136.293,
+     "end": 143.035,
+     "text": "So treat the parsed object like any other untrusted input. Check business rules in your own code."
+    },
+    {
+     "start": 143.985,
+     "end": 150.306,
+     "text": "The amount is above zero. The date is not in the past. The account exists."
+    },
+    {
+     "start": 151.256,
+     "end": 156.522,
+     "text": "Log the raw text next to the parsed object, so you can debug bad extractions later."
+    },
+    {
+     "start": 157.472,
+     "end": 161.905,
+     "text": "And never let a parsed amount move money without a rule or a human check."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 163.105,
+   "end": 171.069,
+   "lines": [
+    {
+     "start": 163.905,
+     "end": 167.413,
+     "text": "A schema checks the shape. It never checks the truth."
+    },
+    {
+     "start": 168.363,
+     "end": 169.869,
+     "text": "Your code checks the values."
+    }
+   ]
+  }
+ ]
+}

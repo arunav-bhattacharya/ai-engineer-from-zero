@@ -1,0 +1,211 @@
+{
+ "slug": "w03d2-loop",
+ "title": "Building the list, and why the model stopped",
+ "duration": 229.791,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 21.467,
+   "lines": [
+    {
+     "start": 0.8,
+     "end": 9.104,
+     "text": "A conversation is a Python list that you append to. Your code owns the list, so it decides exactly what the model sees."
+    },
+    {
+     "start": 10.254,
+     "end": 20.267,
+     "text": "But a reply can come back cut off in the middle of a word, and still look fine at a glance. How does your code know? Pause, and make a guess."
+    }
+   ]
+  },
+  {
+   "id": "steps",
+   "beat": "FAMILIAR",
+   "start": 21.467,
+   "end": 44.772,
+   "lines": [
+    {
+     "start": 22.267,
+     "end": 26.851,
+     "text": "First, the list. Each turn runs the same three steps."
+    },
+    {
+     "start": 27.801,
+     "end": 36.989,
+     "text": "Append the text of the user, as a user message. Call the model with the whole list. And append the reply, as an assistant message."
+    },
+    {
+     "start": 37.939,
+     "end": 43.572,
+     "text": "Append, call, append. Turn after turn, the list grows by two."
+    }
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "BREAK",
+   "start": 44.772,
+   "end": 72.936,
+   "lines": [
+    {
+     "start": 45.572,
+     "end": 52.624,
+     "text": "A few rules keep the list valid on every provider. Start with a user turn, then alternate user and assistant."
+    },
+    {
+     "start": 53.574,
+     "end": 58.357,
+     "text": "And end with a user turn when you call, because the model writes the next assistant turn."
+    },
+    {
+     "start": 59.307,
+     "end": 65.802,
+     "text": "Old tutorials break that rule on purpose. They write the start of the reply themselves, a trick called prefill."
+    },
+    {
+     "start": 66.752,
+     "end": 71.736,
+     "text": "Claude four point six and later reject a list that ends with an assistant turn, with a four hundred error."
+    }
+   ]
+  },
+  {
+   "id": "fail",
+   "beat": "PREDICT + SHOW",
+   "start": 72.936,
+   "end": 102.743,
+   "lines": [
+    {
+     "start": 73.736,
+     "end": 80.175,
+     "text": "Now say a call fails. You just added a user message. What goes wrong if you keep it?"
+    },
+    {
+     "start": 81.575,
+     "end": 86.11,
+     "text": "The next call carries a question that never got an answer. So remove it."
+    },
+    {
+     "start": 87.06,
+     "end": 92.951,
+     "text": "Keep the history append only. If you edit earlier turns, Claude can reject the next call."
+    },
+    {
+     "start": 93.901,
+     "end": 101.543,
+     "text": "The shared helper stores only the text of each reply, and drops thinking blocks. So the same list works on every provider."
+    }
+   ]
+  },
+  {
+   "id": "parcel",
+   "beat": "ANALOGY + MAP",
+   "start": 102.743,
+   "end": 147.224,
+   "lines": [
+    {
+     "start": 103.543,
+     "end": 109.031,
+     "text": "Now the check on every reply. Think of a parcel that arrives with a short note from the driver."
+    },
+    {
+     "start": 109.981,
+     "end": 121.075,
+     "text": "Delivered in full. The truck was full, so part of the order stayed behind. Stopped at the address you named. Waiting for your signature. Or refused at the door."
+    },
+    {
+     "start": 122.025,
+     "end": 137.07,
+     "text": "Map it. The note is the stop reason. Delivered in full is end turn. A full truck is max tokens. Your address is a stop sequence. The signature is tool use. And refused is refusal."
+    },
+    {
+     "start": 138.02,
+     "end": 146.024,
+     "text": "The picture breaks on cost. A refused parcel costs you nothing. A refusal from the model still costs you the call."
+    }
+   ]
+  },
+  {
+   "id": "reasons",
+   "beat": "NAME",
+   "start": 147.224,
+   "end": 177.801,
+   "lines": [
+    {
+     "start": 148.024,
+     "end": 153.403,
+     "text": "Every Claude response carries a stop reason, a field that says why the model stopped writing."
+    },
+    {
+     "start": 154.353,
+     "end": 158.413,
+     "text": "End turn: the model finished normally. This is the one that you want."
+    },
+    {
+     "start": 159.363,
+     "end": 165.069,
+     "text": "Max tokens: it hit your cap. The text is cut off, maybe in the middle of a word."
+    },
+    {
+     "start": 166.019,
+     "end": 172.589,
+     "text": "Stop sequence: it wrote one of the stop strings that you passed. Tool use: it wants your code to run a tool."
+    },
+    {
+     "start": 173.539,
+     "end": 176.601,
+     "text": "Refusal: the model declined, and you still pay for the call."
+    }
+   ]
+  },
+  {
+   "id": "think",
+   "beat": "GUARDRAIL",
+   "start": 177.801,
+   "end": 221.386,
+   "lines": [
+    {
+     "start": 178.601,
+     "end": 185.851,
+     "text": "Max tokens needs care on models that think. The cap covers the hidden thinking plus the visible text."
+    },
+    {
+     "start": 186.801,
+     "end": 194.245,
+     "text": "Thinking counts as billed output, even though you never see it. So a small cap can run out before the answer starts."
+    },
+    {
+     "start": 195.195,
+     "end": 208.947,
+     "text": "Open A I has the same trap under other names. A reply that hits max output tokens comes back with the status incomplete, sometimes before any visible text. You pay, and get no answer."
+    },
+    {
+     "start": 209.897,
+     "end": 220.186,
+     "text": "Open A I suggests that you reserve at least twenty-five thousand tokens while you experiment with reasoning models. And read the text with output text, never by position."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 221.386,
+   "end": 229.791,
+   "lines": [
+    {
+     "start": 222.186,
+     "end": 223.941,
+     "text": "Append, call, append."
+    },
+    {
+     "start": 225.091,
+     "end": 228.591,
+     "text": "Then read the stop reason, before you trust the text."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "slug": "w03d2-roles",
+ "title": "Roles, and where the system prompt goes",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your code sends the model a list of messages. The model sees no faces and no names. So how does it know who said what?",
+    "Every message carries a role. Which role carries the rules that the model weighs most? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "desk",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a support agent at PayRiver, on the phone all day.",
+    "A rule card hangs over the desk: be polite, and never promise a refund. A caller asks the questions. And the agent keeps notes of every earlier answer.",
+    "Map it. The rule card is the system role. The caller is the user role. And the notes of earlier answers are the assistant role.",
+    "You add those assistant turns back yourself, so the model sees its own past replies."
+   ]
+  },
+  {
+   "id": "list",
+   "beat": "SHOW",
+   "lines": [
+    "So the chat with Sam goes out like this. A user turn: my bill is due on the twentieth. An assistant turn: got it, the twentieth. Then a user turn: can I move it to the twenty-fifth?",
+    "The system role holds the standing rules for the whole chat, such as who the assistant is and what it must not say.",
+    "Open A I has a newer endpoint, the Responses A P I. It calls its app-level role developer, and that role outranks user.",
+    "Their docs give a neat picture. A developer message is like a function definition, and user messages are like the arguments to it."
+   ]
+  },
+  {
+   "id": "hint",
+   "beat": "BREAK THE WRONG MODEL",
+   "lines": [
+    "Models learn in training to give system rules more weight than user text. So a rule there is a strong hint.",
+    "Perhaps you think: then I write the rule in capital letters.",
+    "A louder hint is still a hint. A determined user can sometimes talk the model out of a rule, just as a clever caller talks past the card.",
+    "So anything that must never happen, such as a move of money, needs a check in your code."
+   ]
+  },
+  {
+   "id": "where",
+   "beat": "SHOW",
+   "lines": [
+    "Now, where does the system prompt go? Each A P I puts it in a slightly different place.",
+    "Start from one history that belongs to no provider, and a separate system string.",
+    "Claude wants the system prompt beside the list, as its own top-level parameter. The list goes in unchanged.",
+    "Chat Completions, which Open A I and Ollama both speak, wants it as the first message, with the role system. So you copy the list and add one item at the front.",
+    "The Responses A P I takes the rules as instructions, and the turns as input. The shared helper takes one system argument, and moves it to the right spot for you."
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "BREAK",
+   "lines": [
+    "Careful with the Responses A P I. Instructions apply only to the request that carries them.",
+    "If you chain calls with a previous response I D, Open A I does not carry the earlier instructions over.",
+    "Forget them once, and the bot quietly loses its rules on turn two. So send them on every call."
+   ]
+  },
+  {
+   "id": "stable",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "A good system prompt reads like a short job description. The role, the rules, the format, and background that rarely changes.",
+    "Data for one request, such as the balance of a user, goes in the user turn instead.",
+    "And keep the system prompt identical from turn to turn. The provider can cache a stable start of the prompt, so repeat calls get cheaper and faster."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "Standing rules go in the system prompt. Turns go in the list. And each A P I wants the system prompt in its own place.",
+    "The moral: a rule in a prompt is a strong hint. A rule in your code is a guarantee."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "slug": "w03d4-gaps",
+ "title": "What a schema cannot check",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A support team for bill pay gets free-text dispute notes. These notes are fake. You want each note as a typed object, so code can route it.",
+    "You define the shape once, and messages dot parse returns a real object. Is the object right now? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "shape",
+   "beat": "NAME",
+   "lines": [
+    "The S D K sends the schema, and adds additional properties false for you. The shape is guaranteed.",
+    "But a schema fixes the shape, and only the shape. Four cases still reach your code."
+   ]
+  },
+  {
+   "id": "refusal",
+   "beat": "SHOW",
+   "lines": [
+    "One, a refusal. Claude returns H T T P two hundred, with the stop reason refusal.",
+    "You pay for it, and the text can miss the schema."
+   ]
+  },
+  {
+   "id": "trunc",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Two, truncation. Set max tokens to forty, and the JSON is cut off in the middle of a string.",
+    "Parse validates the reply the moment that it arrives. So it raises a validation error from the call itself, before you can look at the stop reason.",
+    "Catch it. The fix is a bigger budget, because the hidden thinking shares it."
+   ]
+  },
+  {
+   "id": "casing",
+   "beat": "SHOW",
+   "lines": [
+    "Three, casing drift. Say the reply holds Fraud with a capital F, instead of fraud.",
+    "The Literal check rejects it. So a small validator lowercases the value before the check runs."
+   ]
+  },
+  {
+   "id": "wrong",
+   "beat": "BREAK",
+   "lines": [
+    "Four, a wrong value that passes the schema. The note says: my card was stolen and used.",
+    "But the model returns urgent: false. The shape is perfect, and the value is wrong.",
+    "No schema can catch that. A plain code rule can, and the rule wins over the model."
+   ]
+  },
+  {
+   "id": "forged",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a form filled in neatly, with a confident guess in one box.",
+    "The clerk checks that every box holds the right kind of thing. The clerk cannot know whether the amount is true.",
+    "Map it. The neat form is a valid object. The clerk is the schema. And the truth of each value is your job, in code."
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So treat the parsed object like any other untrusted input. Check business rules in your own code.",
+    "The amount is above zero. The date is not in the past. The account exists.",
+    "Log the raw text next to the parsed object, so you can debug bad extractions later.",
+    "And never let a parsed amount move money without a rule or a human check."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "A schema checks the shape. It never checks the truth.",
+    "Your code checks the values."
+   ]
+  }
+ ]
+}

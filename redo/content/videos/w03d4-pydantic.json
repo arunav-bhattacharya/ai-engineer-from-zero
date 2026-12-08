@@ -1,0 +1,81 @@
+{
+ "slug": "w03d4-pydantic",
+ "title": "One Pydantic class, and validate-and-retry",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A payment request arrives as free text. You want an object with three fields: an intent, an amount and a due date.",
+    "Three providers, three response shapes. Do you write the shape three times? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "class",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Once. Pydantic turns a Python class into a JSON schema, and checks data against it. Think of the Python cousin of a Kotlin data class, with Jackson and Bean Validation.",
+    "Literal gives a fixed set of values, like an enum. Float or None marks a field that can be empty.",
+    "Tell the model to use null when a value is unknown. And the description of each field goes into the schema, where the model reads it.",
+    "Model JSON schema shows the schema. Model validate JSON parses a string and checks it. You get a real object back, or a validation error."
+   ]
+  },
+  {
+   "id": "helpers",
+   "beat": "SHOW",
+   "lines": [
+    "Each provider then has its own helper.",
+    "On Claude, call messages dot parse with your class as the output format, and read parsed output.",
+    "On Open A I, call responses dot parse with your class as the text format, and read output parsed.",
+    "Ollama takes the schema in format on its own endpoint, and in response format on its Open A I compatible endpoint."
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "BREAK",
+   "lines": [
+    "One trap waits in old tutorials. On Claude, a raw top-level output format request field is deprecated, and it fails without a beta header.",
+    "Use output config for raw calls. The output format argument of the parse helper is fine."
+   ]
+  },
+  {
+   "id": "fallback",
+   "beat": "SHOW",
+   "lines": [
+    "The shared helper has no schema option, though. And small local models still return odd output now and then.",
+    "So the course teaches a portable fallback. It works with any provider, because it needs only chat.",
+    "Put the schema in the system prompt, and say: reply with JSON only. Strip any code fences, then validate.",
+    "On a validation error, add the bad reply and the error text to the chat, and ask for a fix."
+   ]
+  },
+  {
+   "id": "form",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think back to the paper form and the clerk.",
+    "A clerk who finds an empty box sends the form back, with a sticky note on that box.",
+    "Map it. The sticky note is the error text, and the person who fixes the box is the model. Models often fix a missing field once they see the exact complaint.",
+    "The picture breaks on cost. The clerk sends a form back for free. Each retry is another full call, billed and timed like the first."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So stop after a few tries, and raise an error. Never loop forever.",
+    "Keep max tries small, and log every retry. If one prompt often needs retries, fix the prompt, or move the task to a stronger model.",
+    "The Ollama docs add two tips: put the schema in the prompt, and set temperature to zero. The local script follows both.",
+    "A stronger local model is one step away. Qwen three point five, nine b, is about seven gigabytes, and it runs well in thirty-two gigabytes of memory."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "Write one class. Use the parse helper of each provider.",
+    "On local models, validate, and retry with the error text."
+   ]
+  }
+ ]
+}
