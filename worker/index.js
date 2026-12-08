@@ -8,6 +8,7 @@
 //   POST /api/logout            clears the session cookie
 //   GET  /api/me                { name, email, picture }               signed in
 //   GET/PUT /api/progress       the learner's saved progress           signed in
+//   GET/PUT /api/highlights?lid=LID  the learner's highlights in one lesson's Theory  signed in
 const JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const ISSUERS = ["https://accounts.google.com", "accounts.google.com"];
 const COOKIE = "aiez_s", DAYS = 30, MAX_BYTES = 256 * 1024;
@@ -157,6 +158,27 @@ export default {
         if (typeof data !== "object" || data === null || Array.isArray(data)) return json({ error: "bad shape" }, 400);
         await env.PROGRESS.put(k, JSON.stringify({ ...data, savedAt: new Date().toISOString() }));
         return json({ ok: true });
+      }
+      return json({ error: "method not allowed" }, 405);
+    }
+    if (path === "/api/highlights") {
+      // one KV value per learner and lesson: { items: [{ id, p, q, pre, suf, t }] } (redo/site/highlight.js)
+      const lid = url.searchParams.get("lid") || "";
+      if (!/^(w\d{2}(d\d{1,2}|s)?|pyd\d{1,2})$/.test(lid)) return json({ error: "bad lesson" }, 400);
+      const k = "hl:" + s.sub + ":" + lid;
+      if (request.method === "GET") return json((await env.PROGRESS.get(k, "json")) || { items: [] });
+      if (request.method === "PUT") {
+        const text = await request.text();
+        if (text.length > 64 * 1024) return json({ error: "too large" }, 413);
+        let data; try { data = JSON.parse(text); } catch { return json({ error: "bad json" }, 400); }
+        const str = (v, n) => typeof v === "string" && v.length <= n;
+        const ok = data && Array.isArray(data.items) && data.items.length <= 500 && data.items.every((h) =>
+          h && str(h.id, 40) && str(h.p, 40) && str(h.q, 4000) && h.q.length > 0 && str(h.pre, 80) && str(h.suf, 80) && (h.t === undefined || Number.isFinite(h.t)));
+        if (!ok) return json({ error: "bad shape" }, 400);
+        const items = data.items.map((h) => ({ id: h.id, p: h.p, q: h.q, pre: h.pre, suf: h.suf, t: h.t || 0 }));
+        if (items.length) await env.PROGRESS.put(k, JSON.stringify({ items, savedAt: new Date().toISOString() }));
+        else await env.PROGRESS.delete(k);
+        return json({ ok: true, n: items.length });
       }
       return json({ error: "method not allowed" }, 405);
     }
