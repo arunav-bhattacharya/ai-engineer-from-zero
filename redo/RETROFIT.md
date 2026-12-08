@@ -45,6 +45,7 @@ The owner's rule: "Don't mention Week # or Day # in the videos". It covers spoke
 - On screen only: w08d9 ("Your Week 8 loop", and one more).
 
 - w01d3 (reported by Week 5): the first video, w01d3-local, says "A hosted A P I in week three", and shows "Week 1: learn the request and the reply" and "Hosted API: Week 3" (House 3D) and "a hosted API, Week 3" (Manim). Name the lesson or cut the reference.
+- Week 2 first videos (reported by Week 5): w02d6-shortlist says "That comes in week ten." and shows "week 10" twice (name "PII and privacy"); w02d8-made says "We build it in week five." and shows "Week 5" twice, and its tour says Week 5 too (name "Why RAG"); w02d7's review video says "this week" and "Next week, you call a model from your own code." (name "Setup and first API call"); w02d4-training says "Attention, in the next lesson" (name "Attention (intuition only)").
 
 An on-screen fix needs a new render only. A spoken fix needs a new take and a new render. w08d2's "day one" is everyday speech ("A new teammate joins on day one"), not a course reference, so it stays.
 
@@ -59,6 +60,8 @@ An on-screen fix needs a new render only. A spoken fix needs a new take and a ne
 - "Rag" for RAG: six video and Listen scripts write "Rag" (w00-map, w00-ragtune, w01d1-ads, w01d9-fix, and the w00 and w01d9 narration), so the captions show "Rag", and the w00-ragtune Manim shows it on screen too. Everywhere else, and in every House 3D video, it is "RAG". `voice.py` already says RAG as "rag", so write "RAG" in the scripts: then it is a rebuild for the captions, plus a Manim render for w00-ragtune, and no new take.
 - w09d6 (reported by Week 9): in V_w09d6-buys_06, the cut after "bare try and except." falls in the stop closure, so the quiet "t" burst (about -42 dB) opens the next segment. No word moves; listen at the retrofit.
 - Pipeline (reported by Week 9): `align.py` can cut inside the stop closure of a final spelled letter, in tour text too ("MCP."), and can cut at a comma pause inside a sentence. Until it is fixed, check every take whose sentence ends in a spelled name.
+- Week 2 cut takes (reported by Week 5): w02d2 temperature video #54 "So lost goes before the roll." and #62 "reject these dials." (the next word bleeds in); w02d3 overflow video #36 ("suitcase" sounds like "suit"); w02d4 training video #39 "One point confuses many people." Voice each again, then render again.
+- w02d2 to w02d9 Listen tracks say "the last lesson", "yesterday" and week numbers, and the w02d7 page says "lesson N" (reported by Week 5; `coursetime.py` lists them).
 
 ## 4. Not to redo (owner's decisions)
 
