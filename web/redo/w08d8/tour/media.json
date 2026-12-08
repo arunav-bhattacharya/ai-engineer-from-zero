@@ -1,0 +1,157 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 25.37,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.244,
+     "text": "A customer asks the Week 6 bot: my payment PAY-0043 failed. Will you try it again?"
+    },
+    {
+     "t": 8.494,
+     "d": 6.275,
+     "text": "The pipeline runs the same steps for every question. It searches the docs once, with the whole question."
+    },
+    {
+     "t": 15.519,
+     "d": 3.238,
+     "text": "It finds the rule about retries, and the model answers from it."
+    },
+    {
+     "t": 19.507,
+     "d": 4.563,
+     "text": "But the bot never looks at the payment. It cannot tell this customer what happened."
+    }
+   ]
+  },
+  {
+   "dur": 29.193,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.726,
+     "text": "Now the agent. First, a router labels each message. A thank-you gets the label direct: no search at all."
+    },
+    {
+     "t": 8.976,
+     "d": 5.314,
+     "text": "A question about a fee gets the label docs. The loop gets only the two search tools."
+    },
+    {
+     "t": 15.04,
+     "d": 7.048,
+     "text": "A question about PAY-0043 gets the label account. The loop also gets the bill-pay tools from Lesson 7."
+    },
+    {
+     "t": 22.839,
+     "d": 5.054,
+     "text": "When the router is unsure, it picks docs. A wasted search costs little."
+    }
+   ]
+  },
+  {
+   "dur": 23.021,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.46,
+     "text": "A question in two parts: what does R01 mean, and what fee do I pay?"
+    },
+    {
+     "t": 6.71,
+     "d": 4.166,
+     "text": "The model writes the queries itself, one for each part of the question."
+    },
+    {
+     "t": 11.626,
+     "d": 5.326,
+     "text": "The search tool runs hybrid search for each query, and it fuses the two lists with RRF."
+    },
+    {
+     "t": 17.701,
+     "d": 4.02,
+     "text": "The results hold chunks from two docs: the return codes and the fee."
+    }
+   ]
+  },
+  {
+   "dur": 24.214,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.924,
+     "text": "Can I pay with a crypto wallet? The best chunk scores under the limit, so the tool returns a WEAK note and no chunks."
+    },
+    {
+     "t": 9.174,
+     "d": 4.458,
+     "text": "The model tries once more, with the words of the help docs: payment methods."
+    },
+    {
+     "t": 14.382,
+     "d": 3.122,
+     "text": "If that search is weak too, the agent stops searching."
+    },
+    {
+     "t": 18.254,
+     "d": 4.66,
+     "text": "It gives the exact refusal sentence. Weak chunks only invite a guess."
+    }
+   ]
+  },
+  {
+   "dur": 26.549,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.074,
+     "text": "Back to PAY-0043. The agent first calls the status tool, and the payment says FAILED."
+    },
+    {
+     "t": 7.324,
+     "d": 3.699,
+     "text": "Now it knows what to search for: the rules for a returned payment."
+    },
+    {
+     "t": 11.773,
+     "d": 6.165,
+     "text": "A checker asks one question: is the evidence enough to answer? Here it says yes."
+    },
+    {
+     "t": 18.688,
+     "d": 6.561,
+     "text": "Gate 2 checks that every cited id is a chunk that the agent saw. Then the reply leaves."
+    }
+   ]
+  },
+  {
+   "dur": 19.893,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.956,
+     "text": "Last, measure. A compare script sends the same cases to both bots."
+    },
+    {
+     "t": 6.206,
+     "d": 3.889,
+     "text": "The pipeline makes one model call for each question, and it is fast."
+    },
+    {
+     "t": 10.846,
+     "d": 3.92,
+     "text": "The agent makes 4 or 5 calls, and it wins on the questions in many parts."
+    },
+    {
+     "t": 15.515,
+     "d": 3.077,
+     "text": "So send each kind of question to the bot that wins on your numbers."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,141 @@
+{
+ "lesson": "w08d8",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w08d8.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks the Week 6 bot: my payment PAY-0043 failed. Will you try it again?",
+     "say": "A customer asks the Week six bot: my payment, pay zero zero four three, failed. Will you try it again?"
+    },
+    {
+     "text": "The pipeline runs the same steps for every question. It searches the docs once, with the whole question.",
+     "say": "The pipeline runs the same steps for every question. It searches the docs once, with the whole question."
+    },
+    {
+     "text": "It finds the rule about retries, and the model answers from it."
+    },
+    {
+     "text": "But the bot never looks at the payment. It cannot tell this customer what happened."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A pipeline fixes the path. An agent picks it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now the agent. First, a router labels each message. A thank-you gets the label direct: no search at all."
+    },
+    {
+     "text": "A question about a fee gets the label docs. The loop gets only the two search tools."
+    },
+    {
+     "text": "A question about PAY-0043 gets the label account. The loop also gets the bill-pay tools from Lesson 7.",
+     "say": "A question about payment forty-three gets the label account. The loop also gets the bill-pay tools from lesson seven."
+    },
+    {
+     "text": "When the router is unsure, it picks docs. A wasted search costs little."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "When the router is unsure, it picks docs."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A question in two parts: what does R01 mean, and what fee do I pay?",
+     "say": "A question in two parts: what does R oh one mean, and what fee do I pay?"
+    },
+    {
+     "text": "The model writes the queries itself, one for each part of the question."
+    },
+    {
+     "text": "The search tool runs hybrid search for each query, and it fuses the two lists with RRF.",
+     "say": "The search tool runs hybrid search for each query, and it fuses the two lists with R R F."
+    },
+    {
+     "text": "The results hold chunks from two docs: the return codes and the fee."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "One query per part of the question."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Can I pay with a crypto wallet? The best chunk scores under the limit, so the tool returns a WEAK note and no chunks.",
+     "say": "Can I pay with a crypto wallet? The best chunk scores under the limit, so the tool returns a weak note, and no chunks."
+    },
+    {
+     "text": "The model tries once more, with the words of the help docs: payment methods."
+    },
+    {
+     "text": "If that search is weak too, the agent stops searching."
+    },
+    {
+     "text": "It gives the exact refusal sentence. Weak chunks only invite a guess."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Weak chunks invite a guess. Return none."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Back to PAY-0043. The agent first calls the status tool, and the payment says FAILED.",
+     "say": "Back to payment forty-three. The agent first calls the status tool, and the payment says failed."
+    },
+    {
+     "text": "Now it knows what to search for: the rules for a returned payment."
+    },
+    {
+     "text": "A checker asks one question: is the evidence enough to answer? Here it says yes."
+    },
+    {
+     "text": "Gate 2 checks that every cited id is a chunk that the agent saw. Then the reply leaves.",
+     "say": "Gate two checks that every cited id is a chunk that the agent saw. Then the reply leaves."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "No citation and no account lookup: refuse."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Last, measure. A compare script sends the same cases to both bots."
+    },
+    {
+     "text": "The pipeline makes one model call for each question, and it is fast."
+    },
+    {
+     "text": "The agent makes 4 or 5 calls, and it wins on the questions in many parts.",
+     "say": "The agent makes four or five calls, and it wins on the questions in many parts."
+    },
+    {
+     "text": "So send each kind of question to the bot that wins on your numbers."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Send each kind of question to the bot that wins."
+   ]
+  }
+ ]
+}

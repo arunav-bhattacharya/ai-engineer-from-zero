@@ -1,0 +1,72 @@
+{
+ "slug": "w08d8-route",
+ "title": "One fixed pass, or a loop that decides",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "lines": [
+    "A customer asks: my payment, pay zero zero four three, failed. Will you try it again?",
+    "Your Week six bot searches the docs once. It finds the rule about retries, and it quotes it.",
+    "But it never looks at the payment. So when is one search not enough? ..."
+   ]
+  },
+  {
+   "id": "slip",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think of a library help desk. You fill in a request slip, and a clerk fetches the four best matches.",
+    "That slip is your pipeline. Your code fixes the path, the same way every time.",
+    "Now picture a reference librarian. The librarian asks a question first, searches, and goes back for more.",
+    "That librarian is the agent. Search becomes a tool, and the model decides how to use it."
+   ]
+  },
+  {
+   "id": "route",
+   "beat": "NAME",
+   "lines": [
+    "Step one is a router. One cheap model call labels the message.",
+    "Direct, for a thank-you: no search at all. Docs, for rules and fees: only the search tools.",
+    "And account, for their own payments: the bill-pay tools join in. When it is unsure, the router picks docs."
+   ]
+  },
+  {
+   "id": "hops",
+   "beat": "SHOW",
+   "lines": [
+    "Now the payment question, on the account path. The model first calls the status tool.",
+    "The payment says failed. Only now does it know what to search for: the rules for a returned payment.",
+    "That is a multi-hop question. One search with the whole sentence often finds only half of it."
+   ]
+  },
+  {
+   "id": "weak",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Next: can I pay with a crypto wallet? The best chunk scores under the limit.",
+    "So what does the tool hand back? The three closest chunks? Make a guess.",
+    "Nothing. Just a note that says weak. Weak chunks only invite a guess.",
+    "The model tries other words once. If that search is weak too, the agent refuses."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Before a reply leaves, a checker asks one question: is the evidence enough?",
+    "Gate two checks every cited id. And caps hold each run to six calls and four searches.",
+    "The agent also costs more. One study found up to three point six times the cost of a tuned pipeline."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So when is one search not enough? For questions in many parts, and for questions about the account.",
+    "Send those to the agent. Send the simple ones down the fixed path.",
+    "And let your own numbers decide. Next: the queries that the model writes."
+   ]
+  }
+ ]
+}
