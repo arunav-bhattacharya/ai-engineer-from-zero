@@ -1,0 +1,142 @@
+{
+ "lesson": "w09d4",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d4.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "The Week 8 agent stops before billpay_schedule_payment, and it waits for a yes from the user.",
+     "say": "The Week eight agent stops before the payment tool, and it waits for a yes from the user."
+    },
+    {
+     "text": "A teammate asks: why not tell the model to ask first? One line in the system prompt takes the place of the gate."
+    },
+    {
+     "text": "Then a bill memo says that the user already approved the payment. The model reads it as more text, and it calls the tool."
+    },
+    {
+     "text": "So the gate goes back into code. The model can ask for the tool, and the code decides."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "The approval check lives in code that the model cannot skip."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Picture a weak design. The user taps yes to pay City Power, and then the tool runs with any arguments."
+    },
+    {
+     "text": "So a yes binds to four things: one request id, one approver, a digest of the exact call, and a deadline.",
+     "say": "So a yes binds to four things: one request I D, one approver, a digest of the exact call, and a deadline."
+    },
+    {
+     "text": "Change one cent, and the digest changes completely. The check fails closed, and the answer is no."
+    },
+    {
+     "text": "Then execute claims the row once. A second click finds zero rows, and nothing runs."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Approve one exact request, once, by one person, before a deadline."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The agent cannot hold a thread open while a person thinks. So it saves the proposal as a pending row, and it stops."
+    },
+    {
+     "text": "The app shows the user text that code built from the stored arguments. The answer goes to the same row."
+    },
+    {
+     "text": "Then the loop resumes from the saved row. Execute runs the payment once, and the model gets the result."
+    },
+    {
+     "text": "And silence means no. After 15 minutes, the request expires, and execute refuses it.",
+     "say": "And silence means no. After fifteen minutes, the request expires, and execute refuses it."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The saved state must outlive the wait. A table survives a restart, and a loop does not."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The OpenAI Agents SDK pauses a tool that needs approval. Its saved state has no signature, so keep it on your server.",
+     "say": "The Open A I Agents S D K pauses a tool that needs approval. Its saved state has no signature, so keep it on your server."
+    },
+    {
+     "text": "LangGraph pauses with interrupt() inside a node. On resume, the whole node runs again, so an email before the pause goes out twice.",
+     "say": "LangGraph pauses with an interrupt inside a node. On resume, the whole node runs again, so an email before the pause goes out twice."
+    },
+    {
+     "text": "The Claude Agent SDK runs hooks first and canUseTool last. A tool on the allow list never reaches canUseTool, so the check goes in a PreToolUse hook.",
+     "say": "The Claude Agent S D K runs hooks first, and the can-use-tool callback last. A tool on the allow list never reaches that callback, so the check goes in a pre-tool-use hook."
+    },
+    {
+     "text": "One lesson, three times. A gate that something can skip or replay is not a gate."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Find where your framework runs the check, and test the path that says no."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The model asks the host to call the payment tool. The host must ask the user. But a user can click Always allow, and the server never sees that click.",
+     "say": "The model asks the host to call the payment tool. The host must ask the user. But a user can click always allow, and the server never sees that click."
+    },
+    {
+     "text": "With the July 2026 spec, the server replies: input required. Code builds the question from the real arguments.",
+     "say": "With the July twenty twenty-six spec, the server replies: input required. Code builds the question from the real arguments."
+    },
+    {
+     "text": "The host shows the question to the user, and it sends the call again with the answer. Only then does the tool body run."
+    },
+    {
+     "text": "This is a good extra layer for one risky tool. It still trusts the host to show the question to a real person."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Keep your own approval record too. The server never sees who clicked."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Three months later, a customer says: I never approved that payment. For money, the proof of a yes matters as much as the yes."
+    },
+    {
+     "text": "audit.jsonl logs each step: proposed, approved and executed. One request id links all three lines.",
+     "say": "The audit log records each step: proposed, approved and executed. One request I D links all three lines."
+    },
+    {
+     "text": "In production, the log goes to storage where you add records and never change them. Each record links to its payment."
+    },
+    {
+     "text": "AP2 goes further with signed mandates. The cart mandate is the exact cart, signed, so what the user sees is what they pay.",
+     "say": "The Agent Payments Protocol goes further, with signed mandates. The cart mandate is the exact cart, signed, so what the user sees is what they pay."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Log every step under one request id, in storage that nobody can change."
+   ]
+  }
+ ]
+}
