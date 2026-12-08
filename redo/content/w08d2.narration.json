@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "The wrong tool",
+   "text": "Here is a puzzle. Your bill helper has a handful of tools, and the model is smart. Still, it picks the wrong tool, or it fills a field with nonsense. Why? ...\n\nPicture a new teammate on their first day. You give them a page of API docs, and you go to a meeting. They do exactly what the page says. When the page is vague, they guess. And they never ask.\n\nThat teammate is the model, and the page is your tool. Anthropic calls a tool a contract. On one side is plain software, which gives the same answer every time. On the other side is an agent, which can act differently on each run. So you design the tool for how the agent reads it.\n\nKeep the puzzle in mind. We come back to it at the end.\n\nHere is the plan. First, the shape of a good tool. Then, the description, and the names. Then, inputs that are hard to get wrong. Then, small results, and errors that teach. And last, how many tools, and writes that are safe to repeat."
+  },
+  {
+   "title": "One tool in the shape of the task",
+   "text": "Say a user asks about their unpaid power bill. Your app offers one tool for each endpoint: list bills, and get bill.\n\nSo the model lists every bill. Then it gets them one by one, and it filters in its head. Each call is one more trip to the model. And every row goes into the prompt, where the model can misread it.\n\nThe first lesson from the Anthropic post on tools is short. More tools do not always give better results. Do not wrap every endpoint that you have. Build tools in the shape of the task.\n\nSo the bill helper gets one tool: bill pay find bills. It takes a payee and a status. One call goes out, and one bill comes back, with five fields.\n\nOpenAI also offers a quick check, the intern test. Can a new hire use the tool from its definition alone? If they need to ask you a question, the model needs the answer in the tool."
+  },
+  {
+   "title": "The description does most of the work",
+   "text": "Here is a tool that a busy team writes. Its name is bills. Its description is two words: gets bills. Which user? Which bills? What comes back? The model has the same questions, and nobody answers them.\n\nThe Claude docs say that a detailed description is by far the most important factor in tool performance. The reason is simple. The model never sees your code. It has three things only: the name, the description, and the schema.\n\nSo write the description for a new hire. Say what the tool does, and what it returns. Say when to use it. Say when not to use it, and which tool to use instead. Give each parameter a meaning, with an example value. And give the limits, such as at most ten bills. The docs ask for three or four sentences per tool, or more.\n\nOne sentence can matter a lot. Anthropic saw its own web search tool add the year twenty twenty-five to search queries, again and again. One fix to the description stopped it."
+  },
+  {
+   "title": "Names, and one trap",
+   "text": "Names matter too. Two services can both offer a tool called send message. So put the service and the resource in the name, such as slack send message, or bill pay find bills. Then tools from different services never collide.\n\nUse parameter names that nobody can misread. User ID, never just user.\n\nAnd one trap is specific to Claude. Do not add a field that asks the model for its step by step reasoning. The docs warn that it can cause a refusal. Ask for a short explanation instead."
+  },
+  {
+   "title": "Make wrong calls hard to write",
+   "text": "Picture a payment form that accepts any text in the amount field. Sooner or later, someone types the word eighty. A good form makes that mistake impossible. A tool schema can do the same.\n\nUse types and enums. A status field that allows only unpaid, paid or any cannot hold a typo. Forbid extra fields, and turn on strict mode. Together they fix the shape.\n\nBut strict mode checks the shape, and nothing more. It accepts a limit of five hundred, because five hundred is an integer. So your code still checks the range.\n\nNow the quiet, dangerous bug. Never ask the model for a value that your code already knows. If a field is required and the model cannot know it, the model makes one up. The signed-in user belongs to your code. So does today's date. Pass these values to the tool directly, out of band. The model fills the payee, the status and the limit. Your code fills the user ID from login, and the user ID is not in the schema at all."
+  },
+  {
+   "title": "Small results, and errors that teach",
+   "text": "What a tool returns becomes part of the next prompt. You pay for every token of it, and a long result makes answers worse. So return names and readable IDs, and not raw long IDs. Return only the fields that answer the question. And page long results, and say how many more exist.\n\nErrors need the same care. Picture the model when it gets the message: error, failed. It has nothing to act on. So it apologizes, or it sends the same call again.\n\nNow say the model asks for fifty bills. Your code replies: limit must be one to ten, got fifty. Try five. What does the model do next? ...\n\nIt calls again, with a limit of five, and this time it works. The Claude docs say that Claude tries two or three times, with corrections, before it gives up. So an error must say what went wrong, and what to try next.\n\nThere is a limit. Never send a raw stack trace or a database error to the model. It can leak private data. Write your own messages."
+  },
+  {
+   "title": "How many tools, and safe writes",
+   "text": "How many tools can one agent handle? It depends on the model. OpenAI suggests fewer than twenty. Claude picks worse past thirty to fifty. And small local models do best with three to five.\n\nTools also cost tokens, because every definition goes with every call. Five tool servers can add about fifty-five thousand tokens of definitions. Claude has a tool search tool for this. The model sees a search tool first, and it loads only the tools that it needs.\n\nTools that write need two more rules, and you know both from payments. First, make writes safe to repeat. A model can send a call again after an error. So a payment tool takes an idempotency key. The same key twice means one payment.\n\nSecond, money moves need a person. Stripe's tool server asks a human to confirm refunds and payments. So the agent asks, and the user approves, before your code moves any money."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task is to design a cancel tool for payments. Give it a namespaced name, a strict schema, and a description of four sentences or more. Let a user cancel only their own payments. Make a second cancel safe. And write errors that say what to try next. Then hand only the definition to a teammate, and ask when they use it.\n\nSo, back to our puzzle. Why does a smart model pick the wrong tool? Because the page was vague, and it guessed. It never asks.\n\nHere are the pictures to keep. The new teammate who never asks: write the description for them. One tool in the shape of the task. The payment form that cannot hold a typo, with the user ID from login. An error that says what to try. And the same key twice, for one payment.\n\nThat is all for this lesson. Thank you. Next time, we look inside the loop that runs these tools."
+  }
+ ]
+}

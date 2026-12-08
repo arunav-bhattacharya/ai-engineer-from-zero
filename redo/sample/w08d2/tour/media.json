@@ -1,0 +1,147 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 25.204,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.085,
+     "text": "A user asks your bill helper: what do I owe on my power bill?"
+    },
+    {
+     "t": 5.335,
+     "d": 4.148,
+     "text": "Your app offers one tool for each endpoint: list_bills and get_bill."
+    },
+    {
+     "t": 10.234,
+     "d": 5.779,
+     "text": "The model calls list_bills. Every bill comes back, with long IDs and internal columns."
+    },
+    {
+     "t": 16.763,
+     "d": 7.141,
+     "text": "Then it calls get_bill for each one and filters in its head. That means many trips, a long prompt and room to misread."
+    }
+   ]
+  },
+  {
+   "dur": 23.921,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.066,
+     "text": "Now your app offers one tool in the shape of the task: billpay_find_bills, with a payee and a status."
+    },
+    {
+     "t": 8.316,
+     "d": 3.865,
+     "text": "The model makes one call: payee power, status UNPAID."
+    },
+    {
+     "t": 12.931,
+     "d": 9.69,
+     "text": "Your code returns one bill with five fields: BILL-1001, City Power, $84.20. The model answers."
+    }
+   ]
+  },
+  {
+   "dur": 25.776,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.483,
+     "text": "The model never sees your code. It sees three things: the name, the description and the schema."
+    },
+    {
+     "t": 7.733,
+     "d": 8.08,
+     "text": "Give it the description \"Gets bills.\" Which user? Which bills? The model guesses, and it picks wrong."
+    },
+    {
+     "t": 16.563,
+     "d": 7.913,
+     "text": "So write what the tool does, when to use it, when not to use it, and its limits. Put the service in the name: billpay_find_bills."
+    }
+   ]
+  },
+  {
+   "dur": 31.496,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.54,
+     "text": "The schema gets tight. The status is an enum of UNPAID, PAID or ANY, and strict mode fixes the shape."
+    },
+    {
+     "t": 8.79,
+     "d": 6.866,
+     "text": "Strict mode still accepts a limit of 500. So a check in your code tests the range, and it stops the call."
+    },
+    {
+     "t": 16.407,
+     "d": 5.705,
+     "text": "The user signs in. Your code knows the user ID from login, and the model never sees it."
+    },
+    {
+     "t": 22.862,
+     "d": 7.334,
+     "text": "Your code calls find_bills with the user ID from login. The model fills only the payee, the status and the limit."
+    }
+   ]
+  },
+  {
+   "dur": 26.838,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.615,
+     "text": "The user asks about the water bill. The model asks for 50 bills at once."
+    },
+    {
+     "t": 6.865,
+     "d": 6.601,
+     "text": "Your code returns an error that teaches: limit must be 1 to 10, got 50. Try 5."
+    },
+    {
+     "t": 14.217,
+     "d": 3.366,
+     "text": "The model reads the error and calls again, with a limit of 5."
+    },
+    {
+     "t": 18.333,
+     "d": 7.204,
+     "text": "This time the call works. Metro Water, BILL-1002: $41.75."
+    }
+   ]
+  },
+  {
+   "dur": 31.699,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.532,
+     "text": "Keep the tool list short. Claude picks worse past 30 to 50 tools, and small local models do best with 3 to 5."
+    },
+    {
+     "t": 9.782,
+     "d": 6.213,
+     "text": "A tool that writes must be safe to repeat. The payment call carries an idempotency key."
+    },
+    {
+     "t": 16.744,
+     "d": 6.937,
+     "text": "After an error, the model sends the same call again. The same key means one payment, and never two."
+    },
+    {
+     "t": 24.431,
+     "d": 5.968,
+     "text": "And money moves need a person. The user approves the payment before your code sends it."
+    }
+   ]
+  }
+ ]
+}

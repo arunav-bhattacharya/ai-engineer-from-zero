@@ -1,0 +1,142 @@
+{
+ "lesson": "w08d2",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w08d2.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A user asks your bill helper: what do I owe on my power bill?"
+    },
+    {
+     "text": "Your app offers one tool for each endpoint: list_bills and get_bill.",
+     "say": "Your app offers one tool for each endpoint: list bills, and get bill."
+    },
+    {
+     "text": "The model calls list_bills. Every bill comes back, with long IDs and internal columns.",
+     "say": "The model calls list bills. Every bill comes back, with long IDs and internal columns."
+    },
+    {
+     "text": "Then it calls get_bill for each one and filters in its head. That means many trips, a long prompt and room to misread.",
+     "say": "Then it calls get bill for each one, and it filters in its head. That means many trips, a long prompt, and room to misread."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "One tool per endpoint gives the model many calls and a long prompt."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now your app offers one tool in the shape of the task: billpay_find_bills, with a payee and a status.",
+     "say": "Now your app offers one tool in the shape of the task: bill pay find bills, with a payee and a status."
+    },
+    {
+     "text": "The model makes one call: payee power, status UNPAID.",
+     "say": "The model makes one call: payee power, status unpaid."
+    },
+    {
+     "text": "Your code returns one bill with five fields: BILL-1001, City Power, $84.20. The model answers.",
+     "say": "Your code returns one bill with five fields: bill one zero zero one, City Power, eighty-four dollars and twenty cents. The model answers."
+    }
+   ],
+   "rule": [
+    "tip",
+    "The intern test",
+    "Can a new hire use the tool from its definition alone?"
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The model never sees your code. It sees three things: the name, the description and the schema."
+    },
+    {
+     "text": "Give it the description \"Gets bills.\" Which user? Which bills? The model guesses, and it picks wrong.",
+     "say": "Give it the description: gets bills. Which user? Which bills? The model guesses, and it picks wrong."
+    },
+    {
+     "text": "So write what the tool does, when to use it, when not to use it, and its limits. Put the service in the name: billpay_find_bills.",
+     "say": "So write what the tool does, when to use it, when not to use it, and its limits. And put the service in the name: bill pay find bills."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The description is the most important factor in tool performance."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The schema gets tight. The status is an enum of UNPAID, PAID or ANY, and strict mode fixes the shape.",
+     "say": "The schema gets tight. The status is an enum of unpaid, paid or any, and strict mode fixes the shape."
+    },
+    {
+     "text": "Strict mode still accepts a limit of 500. So a check in your code tests the range, and it stops the call.",
+     "say": "Strict mode still accepts a limit of five hundred. So a check in your code tests the range, and it stops the call."
+    },
+    {
+     "text": "The user signs in. Your code knows the user ID from login, and the model never sees it."
+    },
+    {
+     "text": "Your code calls find_bills with the user ID from login. The model fills only the payee, the status and the limit.",
+     "say": "Your code calls find bills with the user ID from login. The model fills only the payee, the status and the limit."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Ask the model for a value it cannot know, and it makes one up."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The user asks about the water bill. The model asks for 50 bills at once.",
+     "say": "The user asks about the water bill. The model asks for fifty bills at once."
+    },
+    {
+     "text": "Your code returns an error that teaches: limit must be 1 to 10, got 50. Try 5.",
+     "say": "Your code returns an error that teaches: limit must be one to ten, got fifty. Try five."
+    },
+    {
+     "text": "The model reads the error and calls again, with a limit of 5.",
+     "say": "The model reads the error, and it calls again, with a limit of five."
+    },
+    {
+     "text": "This time the call works. Metro Water, BILL-1002: $41.75.",
+     "say": "This time the call works. Metro Water, bill one zero zero two: forty-one dollars and seventy-five cents."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "An error must say what went wrong and what to try next."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Keep the tool list short. Claude picks worse past 30 to 50 tools, and small local models do best with 3 to 5.",
+     "say": "Keep the tool list short. Claude picks worse past thirty to fifty tools, and small local models do best with three to five."
+    },
+    {
+     "text": "A tool that writes must be safe to repeat. The payment call carries an idempotency key."
+    },
+    {
+     "text": "After an error, the model sends the same call again. The same key means one payment, and never two."
+    },
+    {
+     "text": "And money moves need a person. The user approves the payment before your code sends it."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Same key twice, one payment. A person approves every money move."
+   ]
+  }
+ ]
+}
