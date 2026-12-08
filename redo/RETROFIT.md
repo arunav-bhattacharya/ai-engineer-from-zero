@@ -43,6 +43,8 @@ The owner's rule: "Don't mention Week # or Day # in the videos". It covers spoke
 - Spoken only: w05d7, w06d1, w06d2, w06d4, w09d1. w09d1 also has one on-screen "Week 8".
 - On screen only: w08d9 ("Your Week 8 loop", and one more).
 
+- w01d3 (reported by Week 5): the first video, w01d3-local, says "A hosted A P I in week three", and shows "Week 1: learn the request and the reply" and "Hosted API: Week 3" (House 3D) and "a hosted API, Week 3" (Manim). Name the lesson or cut the reference.
+
 An on-screen fix needs a new render only. A spoken fix needs a new take and a new render. w08d2's "day one" is everyday speech ("A new teammate joins on day one"), not a course reference, so it stays.
 
 ## 3. Other fixes
@@ -52,6 +54,7 @@ An on-screen fix needs a new render only. A spoken fix needs a new take and a ne
 - Week 7 calls one bot by two names: "the bill-pay bot" and "Acme BillPay". Pick one; the spoken lines need new takes.
 - w09d1 (reported by Week 9): tour take T_w09d1_1 (step 2, beat 4). The voice reads "the question of the user" as "the user's question". Voice the take again; a clean take is on Mac 2 in `.work/w09d1`.
 - w09d2 (reported by Week 9): Listen take P_w09d2_02_00. "error" lands after the cut. Reword "...and get an error: module not found." to "...and the import fails with a module-not-found error." (the diff is `w09d2-narration-retrofit.diff` in Week 9's notes); a clean take is on Mac 2.
+- w09d2 (reported by Week 9): video take V_w09d2-tools_05 (both styles share the voice). "class" in "M C P Server is the class." lands after the cut, at the start of the next sentence, and the cut after "Fast M C P." falls inside the "P". Reword so that no sentence ends in a spelled name (for example "In version one, the class had the name Fast M C P, and now it has a new name."), then voice it again and render again. The aligner cuts in the silent closure of a final spelled K, D or P.
 
 ## 4. Not to redo (owner's decisions)
 
