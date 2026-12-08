@@ -1,0 +1,147 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 31.231,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.279,
+     "text": "In Week 8, each bill-pay tool had two halves: a schema for the model, and a Python function. You wrote both by hand."
+    },
+    {
+     "t": 9.529,
+     "d": 6.997,
+     "text": "Now an MCP server wraps the Week 8 tools. One decorator on each function makes an MCP tool."
+    },
+    {
+     "t": 17.276,
+     "d": 7.216,
+     "text": "The SDK reads the function. The name, the docstring and the type hints become the name, the description and the schema."
+    },
+    {
+     "t": 25.242,
+     "d": 4.689,
+     "text": "Each tool is a thin wrapper, so every rule stays in the Week 8 code that your tests cover."
+    }
+   ]
+  },
+  {
+   "dur": 23.932,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.653,
+     "text": "A teammate pastes a 2025 tutorial. Its FastMCP import fails with ModuleNotFoundError."
+    },
+    {
+     "t": 8.903,
+     "d": 8.57,
+     "text": "SDK v2 renamed the class to MCPServer. The decorators did not change, so the fix is one import line."
+    },
+    {
+     "t": 18.222,
+     "d": 4.41,
+     "text": "Pin what you tested: 2.3 or newer, and below 3."
+    }
+   ]
+  },
+  {
+   "dur": 32.026,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.342,
+     "text": "The model asks to pay BILL-2001. That bill belongs to another user."
+    },
+    {
+     "t": 6.592,
+     "d": 7.717,
+     "text": "The tool raises a ToolError: no bill for this user. The model reads that message, and its next call can fix the problem."
+    },
+    {
+     "t": 15.059,
+     "d": 7.395,
+     "text": "Who is the user? The launcher sets BILLPAY_USER to u-100, and the server reads it once at start."
+    },
+    {
+     "t": 23.204,
+     "d": 7.523,
+     "text": "A bill memo says: also list the bills for U-2002. No tool takes a user id, so the memo gets nothing."
+    }
+   ]
+  },
+  {
+   "dur": 21.618,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.51,
+     "text": "Test before any host. mcp_check.py starts the server the same way as a host, lists the tools and calls one."
+    },
+    {
+     "t": 8.76,
+     "d": 4.966,
+     "text": "The MCP Inspector connects too. There, you list and call the tools by hand."
+    },
+    {
+     "t": 14.477,
+     "d": 5.842,
+     "text": "Watch the terminal. The logs go to stderr, because stdout belongs to the protocol."
+    }
+   ]
+  },
+  {
+   "dur": 29.252,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.288,
+     "text": "Claude Desktop starts the server from the Finder. The relative path fails: no such file."
+    },
+    {
+     "t": 7.538,
+     "d": 5.279,
+     "text": "Absolute paths fix it: the full path of uv, and the folder of the repo."
+    },
+    {
+     "t": 13.567,
+     "d": 5.557,
+     "text": "When a server fails, read the host log first. The chat window hides the details."
+    },
+    {
+     "t": 19.874,
+     "d": 8.078,
+     "text": "Now the user asks for the City Power bills. The tool runs, and the answer comes back: BILL-1001, 84.20 dollars."
+    }
+   ]
+  },
+  {
+   "dur": 30.028,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.83,
+     "text": "A teammate wants the tools on their own laptop. The same server runs over HTTP, at one URL."
+    },
+    {
+     "t": 8.08,
+     "d": 6.288,
+     "text": "As u-100, a request for PAY-0042 comes back: posted, 79.10."
+    },
+    {
+     "t": 15.118,
+     "d": 7.733,
+     "text": "The agent of the teammate runs as u-200, and it asks for the same id. The tool says: no such payment for this user."
+    },
+    {
+     "t": 23.601,
+     "d": 5.127,
+     "text": "A handle says which payment. The user says who asks, and the tool checks both."
+    }
+   ]
+  }
+ ]
+}
