@@ -17,6 +17,15 @@ The w05 commits are on `claude/redo-week-05-404c83`; Week 5 checked that only th
 
 w05d3 (a0b4656 put step 6 back to iso, the same as live), w06d3, w06d4, w06d6 and w06d7: checked, no step needs another kind.
 
+## Course-time words
+
+Live pages and scripts still say "yesterday", "tomorrow", "next week", "the last lesson" or "Lesson 7". A reader who does not go one lesson a day gets lost, so name the other lesson by id (w08d7) on the page and by week and day in speech ("Week eight, Day seven"). `python3 redo/pipeline/coursetime.py` lists them per lesson: 47 of the 66 live lessons, after w08d9 went live.
+
+- Page text: a text change and a rebuild, no new take.
+- narration, tour and video: a new take for each changed line, then the low-heard check and both ASR models.
+- Before a new take, check the new line for "Here is" and "There is" (the Male voice contracts them). Lines already voiced with "here's" stay.
+- Known from the week sessions: w07d7 says "next week" on the page and twice in the narration; w08d8 says "Lesson seven" in the narration, the tour and 8 page mentions; w08d3 to w08d7 use "Today", "the last lesson" and "earlier this week".
+
 ## How to take a retrofit live
 
 Take only the scene file from the commit, never the whole lesson: `golive.sh` copies every lesson file that the week branch changed, and an older branch can bring back older media (w06d8 is one).

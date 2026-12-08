@@ -1,0 +1,27 @@
+"""Course-time words in the live lessons: words that assume the reader goes one lesson a day ("yesterday",
+"next week", "the last lesson") and lesson numbers ("Lesson 7"). The site names other lessons by id (w08d7)
+or by week and day. Counts per lesson and place: page = the published page text; narration, tour and video =
+the spoken scripts in redo/content (changing those needs a new take).
+usage: python3 redo/pipeline/coursetime.py [LID...]      (no LID: every live lesson in web/redo)"""
+import collections, glob, os, re, sys
+
+PAT = re.compile(r"\b(yesterday|tomorrow|next week|last week|earlier this week|later this week|the last lesson|"
+                 r"the next lesson|last time|lesson (?:one|two|three|four|five|six|seven|eight|nine|\d))\b", re.I)
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
+live = sorted(d for d in os.listdir("web/redo") if re.fullmatch(r"w\d+(d\d+|s)?", d))
+want = sys.argv[1:] or live
+out = collections.defaultdict(collections.Counter)
+for L in want:
+    f = f"web/redo/{L}/index.html"
+    if os.path.exists(f):
+        t = re.sub(r"<script.*?</script>|<style.*?</style>", "", open(f).read(), flags=re.S)
+        for m in PAT.findall(re.sub(r"<[^>]+>", " ", t)):
+            out[L]["page: " + m.lower()] += 1
+    for f in glob.glob(f"redo/content/{L}.narration.json") + glob.glob(f"redo/content/{L}.tour.json") + glob.glob(f"redo/content/videos/{L}-*.json"):
+        kind = "video" if "/videos/" in f else f.split(".")[-2]
+        for m in PAT.findall(open(f).read()):
+            out[L][kind + ": " + m.lower()] += 1
+for L in want:
+    if out[L]:
+        print(L, ", ".join(f"{k} x{n}" if n > 1 else k for k, n in sorted(out[L].items())))
+print(f"{sum(1 for L in want if out[L])} of {len(want)} lessons have course-time words")
