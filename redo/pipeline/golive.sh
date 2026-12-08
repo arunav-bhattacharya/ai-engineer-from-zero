@@ -5,10 +5,13 @@
 # usage: redo/pipeline/golive.sh COMMIT LID [LID...]     (COMMIT is the one a week session reported as ready)
 #        redo/pipeline/golive.sh LID@COMMIT [LID@COMMIT...]   (lessons from several week branches in one go)
 #        add --dry first to take the files and rebuild, with no commit, push or deploy
+#        redo/pipeline/golive.sh --rebuild "WHY"   (no lesson files: music.py on every live lesson, which re-mixes
+#        only the scores it must, then rebuild and publish every live page; for a pipeline change)
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 DRY=0; [ "${1:-}" = "--dry" ] && { DRY=1; shift; }
-case "$1" in *@*) SHA="";; *) SHA=$1; shift;; esac
+REBUILD=0; WHY=""; [ "${1:-}" = "--rebuild" ] && { REBUILD=1; WHY=${2:-a pipeline change}; shift $#; }
+[ $REBUILD = 1 ] || case "$1" in *@*) SHA="";; *) SHA=$1; shift;; esac
 PY=~/voice-samples/.venv/bin/python
 WRANGLER=/Users/arunav/.npm/_npx/32026684e21afda6/node_modules/.bin/wrangler
 [ "$(git rev-parse --git-common-dir)" = ".git" ] || { echo "run this in the main checkout"; exit 1; }
@@ -16,6 +19,7 @@ WRANGLER=/Users/arunav/.npm/_npx/32026684e21afda6/node_modules/.bin/wrangler
 LIDS=(); SHAS=()
 for a in "$@"; do case "$a" in *@*) LIDS+=("${a%@*}"); SHAS+=("${a#*@}");; *) LIDS+=("$a"); SHAS+=("$SHA");; esac; done
 
+if [ $REBUILD = 0 ]; then
 for i in "${!LIDS[@]}"; do
   L=${LIDS[$i]}; S=${SHAS[$i]}; BASE=$(git merge-base HEAD "$S")
   paths=$(git diff --name-only --diff-filter=AMR "$BASE" "$S" | grep -E "^redo/(content/$L[.]|content/videos/$L-|videos/$L-|site/scenes/$L[.]js$|sample/$L/)" || true)
@@ -38,12 +42,14 @@ for S in $(printf '%s\n' "${SHAS[@]}" | sort -u); do
     echo "merged library.js additions from $S"
   fi
 done
+fi
 
 # a soft score under the video narration of each new lesson (music.py skips tracks that already have it)
-$PY redo/pipeline/music.py "${LIDS[@]}"
+if [ $REBUILD = 1 ]; then $PY redo/pipeline/music.py $(ls web/redo | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$')
+else $PY redo/pipeline/music.py "${LIDS[@]}"; fi
 
 # rebuild and publish every lesson that is live, plus the new ones
-live=$( (ls web/redo; printf '%s\n' "${LIDS[@]}") | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$' | sort -u)
+live=$( (ls web/redo; printf '%s\n' ${LIDS[@]+"${LIDS[@]}"}) | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$' | sort -u)
 for L in $live; do
   $PY redo/pipeline/lesson.py "$L" build >/dev/null && $PY redo/pipeline/lesson.py "$L" publish >/dev/null && echo "built and published $L"
 done
@@ -54,9 +60,10 @@ python3 redo/pipeline/search_index.py # the site search: web/redo/search.json (s
 
 [ $DRY = 1 ] && { echo "dry run: nothing committed"; exit 0; }
 git add redo/content redo/videos redo/site redo/sample web/redo web/index.html web/home
-git commit -q -m "Go live: ${LIDS[*]}
+MSG="Go live: ${LIDS[*]+${LIDS[*]}}"; [ $REBUILD = 1 ] && MSG="Rebuild every live page: $WHY"
+git commit -q -m "$MSG
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 git push -q origin HEAD
 "$WRANGLER" deploy 2>&1 | grep -v '@\|ALLOWED' | grep -E 'Uploaded|Deployed|Version|rror' || true
-echo "live: ${LIDS[*]} ($(git log -1 --format=%h))"
+echo "${MSG} ($(git log -1 --format=%h))"
