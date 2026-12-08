@@ -6,6 +6,10 @@ Run with the speech-to-text venv:  ~/.cache/afz-redo/asr-venv/bin/python redo/pi
   SEGS_DIR    writes <sentence id>.wav for every sentence, and <take id>.json (what was cut, and where)
 Speech-to-text (faster-whisper small.en, from the local cache) gives each word a time. The words are matched to the script,
 and each cut goes in the middle of the longest quiet stretch between two sentences, so no word loses its last sound.
+A quiet stretch under 200 ms can be the stop before a "p", "b" or "k" inside a word, so each side of such a cut is heard
+alone (the edge test of joincheck.py). If a word moved across, the other dips near the gap are tried; if none is clean,
+the cut stays and a CHECK line asks for a listen (the voice ran the two sentences on: voice the take again).
+To cut one take again with this test, delete its <take id>.json in SEGS_DIR and run align again (no new voicing).
 A take that drops or repeats words is bad: its WAV and .txt are deleted so the next tts run voices it again, and the
 script exits with code 3. A take whose cut is up to date (same text, same WAV) is skipped.
 Every check is also scored on the words that are not numbers, and the kinder score counts: the script says "fifteen
@@ -98,6 +102,24 @@ def quiet_cut(db, lo, hi):
     return lo + int(np.argmin(db[lo:hi])), 0
 
 
+def dips(db, lo, hi):
+    """Places where the voice dips between frames lo and hi, quietest first: the middle of each stretch within 3 dB of a
+    local low (3-frame mean). A real sentence gap can be a shallow dip (-30 dB) when the voice runs two sentences on."""
+    lo, hi = max(1, lo), min(len(db) - 1, hi)
+    s = np.convolve(db, np.ones(3) / 3, mode="same")
+    out = {}
+    for f in range(lo, hi):
+        if s[f] <= s[f - 1] and s[f] < s[f + 1] and s[f] < -28:
+            l = r = f
+            while l > lo and s[l - 1] < s[f] + 3: l -= 1
+            while r < hi - 1 and s[r + 1] < s[f] + 3: r += 1
+            out.setdefault((l + r) // 2, s[f])
+    return [f for f, _ in sorted(out.items(), key=lambda x: x[1])]
+
+
+SURE = 20   # a quiet run of 200 ms or more is the gap between sentences; a shorter one can be a stop inside a word
+
+
 def align(model, take, wav):
     a, sr = sf.read(wav, dtype="float32")
     if a.ndim > 1: a = a.mean(axis=1)
@@ -140,7 +162,23 @@ def align(model, take, wav):
     # energy per 10 ms frame (20 ms window)
     e = np.sqrt(np.convolve(a ** 2, np.ones(2 * HOP) / (2 * HOP), mode="same"))[::HOP]
     db = 20 * np.log10(e + 1e-9)
-    dur = len(a) / SR; cuts = []
+    dur = len(a) / SR; cuts = []; moved, unsure = [], []
+    from joincheck import toks, unit, same   # the edge test that joincheck.py runs on the built lesson
+
+    def hear(lo, hi):
+        """The words in a[lo:hi] heard alone, with 0.5 s of silence around them."""
+        x = a[max(0, lo):hi]
+        x = np.interp(np.arange(0, len(x), SR / 16000), np.arange(len(x)), x).astype(np.float32)
+        r, _ = model.transcribe(np.concatenate([np.zeros(8000, np.float32), x, np.zeros(8000, np.float32)]),
+                                language="en", beam_size=5)
+        return toks(" ".join(s.text.strip() for s in r))
+
+    def clean(i, f):
+        """A cut at frame f leaves sentence i ending on its last word and sentence i + 1 starting on its first."""
+        c, prev = f * HOP, cuts[-1] if cuts else 0
+        return same(unit(toks(segs[i]["text"]), True), hear(max(prev, c - 3 * SR), c), True) and \
+            same(unit(toks(segs[i + 1]["text"]), False), hear(c, c + 3 * SR), False)
+
     for i in range(len(segs) - 1):
         # the gap between this sentence's last heard word and the next one's first; guess by word share if unheard
         share = sum(owner.count(k) for k in range(i + 1)) / max(1, len(want))
@@ -151,9 +189,19 @@ def align(model, take, wav):
         f, run = quiet_cut(db, lo, hi)
         # a short dip is still a gap between words; only a voice that never drops between the sentences is bad
         if run == 0 and db[f] > -35: bad.append(f"no pause after sentence {i} (quietest {db[f]:.0f} dB)")
+        # A short quiet run can be the stop before a "p", "b" or "k" inside a word: Whisper's word times are coarse, and
+        # a voice that runs two sentences on leaves only a shallow dip between them. Hear both sides of such a cut; if a
+        # word moved across, try the other dips near the gap, quietest first. With no clean dip, keep the cut and say so.
+        elif run < SURE * 10 and not clean(i, f):
+            for g in dips(db, int((e_t - .35) * 100), int((s_t + .35) * 100)):
+                if g != f and g * HOP > (cuts[-1] if cuts else 0) + SR // 10 and clean(i, g):
+                    moved.append([i, round((g - f) / 100, 2)]); f = g; break
+            else:
+                unsure.append(i)
         cuts.append(f * HOP)
     if any(b <= a_ for a_, b in zip([0] + cuts, cuts)): bad.append("cuts out of order")
-    return a, cuts, {"match": round(ratio, 3), "match_all": round(ratio_all, 3), "heard": [round(p, 2) for p in per], "bad": bad}
+    return a, cuts, {"match": round(ratio, 3), "match_all": round(ratio_all, 3), "heard": [round(p, 2) for p in per], "bad": bad,
+                     "moved": moved, "unsure": unsure}
 
 
 def main():
@@ -181,6 +229,10 @@ def main():
         for i, s in enumerate(take["segs"]):
             sf.write(os.path.join(segs_dir, s["id"] + ".wav"), a[b[i]:b[i + 1]], SR)
         json.dump(dict(key, cuts=[round(c / SR, 3) for c in cuts], **rep), open(meta, "w"), indent=1)
+        for i, d in rep["moved"]: print(f"  moved {take['id']} cut {i} by {d:+.2f} s: a word sat across it", flush=True)
+        for i in rep["unsure"]:
+            print(f"  CHECK {take['id']} cut {i}: no clean place between \"{take['segs'][i]['text'][-30:]}\" and "
+                  f"\"{take['segs'][i + 1]['text'][:30]}\"; listen, and voice the take again if a word is split", flush=True)
         done += 1
         if done % 10 == 0: print(f"  aligned {done} takes", flush=True)
     print(f"aligned {done} takes, {len(todo) - done - len(bad)} up to date, {len(bad)} bad", flush=True)
