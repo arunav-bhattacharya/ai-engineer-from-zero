@@ -193,7 +193,12 @@ def lesson_videos(lid, base):
         if slug in have: continue
         sf = REPO / f"redo/content/videos/{slug}.json"
         vs.append({"slug": slug, "title": json.load(open(sf))["title"] if sf.exists() else slug})
-    return vs
+    # play in page order: a made video sorts by the part it follows ("after" in its script), as the page places it; a planned
+    # video with no script yet keeps its place after them. (w00 has no plan, and file-name order played its videos out of order.)
+    def key(iv):
+        i, v = iv; sf = REPO / f"redo/content/videos/{v['slug']}.json"
+        return (json.load(open(sf))["after"], i) if sf.exists() else (999, i)
+    return [v for _, v in sorted(enumerate(vs), key=key)]
 pl = []
 for lid in CF["order"]:
     les = CF["lessons"][lid]
