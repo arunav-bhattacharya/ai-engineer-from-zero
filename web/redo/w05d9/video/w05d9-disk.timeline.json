@@ -1,0 +1,179 @@
+{
+ "slug": "w05d9-disk",
+ "title": "A graph that lives on disk",
+ "duration": 164.539,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR + PAIN",
+   "start": 0.0,
+   "end": 18.392,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.876,
+     "text": "Compaction gave the ticket store its memory back. In the lesson on shrinking vectors, small codes went into RAM, and the full vectors went to disk."
+    },
+    {
+     "start": 9.376,
+     "end": 17.792,
+     "text": "But the graph links still stayed in RAM, about two hundred fifty-six gigabytes for a billion vectors. So now we move the whole graph to the SSD."
+    }
+   ]
+  },
+  {
+   "id": "hops",
+   "beat": "SHOW + PAIN",
+   "start": 18.392,
+   "end": 36.58,
+   "lines": [
+    {
+     "start": 18.792,
+     "end": 28.077,
+     "text": "H N S W is fast because each hop reads a neighbor list and a vector from RAM. A search makes many hops, and each hop goes to a random place."
+    },
+    {
+     "start": 28.477,
+     "end": 35.98,
+     "text": "On an SSD, each random read is much slower. So a plain H N S W graph on disk is slow."
+    }
+   ]
+  },
+  {
+   "id": "hunt",
+   "beat": "ANALOGY + MAP",
+   "start": 36.58,
+   "end": 57.471,
+   "lines": [
+    {
+     "start": 36.98,
+     "end": 43.882,
+     "text": "Think of a treasure hunt where each clue sits in a different town. You read one clue, and then you drive to the next town for the next clue."
+    },
+    {
+     "start": 44.382,
+     "end": 50.549,
+     "text": "Now map it, part by part. Each clue is a node of the graph, and each drive is a random read from the disk."
+    },
+    {
+     "start": 50.949,
+     "end": 56.871,
+     "text": "A better hunt puts the list of next towns and the answer in the same envelope. Then every drive pays off twice."
+    }
+   ]
+  },
+  {
+   "id": "diskann",
+   "beat": "NAME + SHOW",
+   "start": 57.471,
+   "end": 79.822,
+   "lines": [
+    {
+     "start": 57.871,
+     "end": 67.625,
+     "text": "The DiskANN paper moves the graph to the SSD. It keeps only P Q codes in RAM. The codes guide the search, and they choose which nodes to read from disk."
+    },
+    {
+     "start": 68.025,
+     "end": 73.286,
+     "text": "Each node stores its neighbor list and its full vector in the same four kilobyte disk sector."
+    },
+    {
+     "start": 73.786,
+     "end": 79.222,
+     "text": "So one read gives the next hops and an exact distance. The rescore needs no extra reads."
+    }
+   ]
+  },
+  {
+   "id": "page",
+   "beat": "FAMILIAR + MAP",
+   "start": 79.822,
+   "end": 86.828,
+   "lines": [
+    {
+     "start": 80.222,
+     "end": 86.228,
+     "text": "In database terms, this is a good row layout. All that one step needs sits in one page."
+    }
+   ]
+  },
+  {
+   "id": "result",
+   "beat": "SHOW",
+   "start": 86.828,
+   "end": 105.216,
+   "lines": [
+    {
+     "start": 87.228,
+     "end": 94.968,
+     "text": "The paper reports a strong result for one billion vectors on one workstation, with sixty-four gigabytes of RAM and an SSD."
+    },
+    {
+     "start": 95.368,
+     "end": 104.616,
+     "text": "On sixteen cores, it served more than five thousand queries per second. The mean latency stayed under three milliseconds, at ninety-five percent recall for the top match."
+    }
+   ]
+  },
+  {
+   "id": "budget",
+   "beat": "SHRINK + PREDICT",
+   "start": 105.216,
+   "end": 134.183,
+   "lines": [
+    {
+     "start": 105.616,
+     "end": 111.461,
+     "text": "Now size one hundred million vectors of seven hundred sixty-eight numbers, with thirty-two links each."
+    },
+    {
+     "start": 111.861,
+     "end": 123.314,
+     "text": "Float thirty-two with H N S W needs three hundred thirty-two point eight gigabytes of RAM. Int eight needs one hundred two point four, and binary needs thirty-five point two."
+    },
+    {
+     "start": 123.714,
+     "end": 133.583,
+     "text": "The on-disk graph needs only nine point six gigabytes of RAM. Each hop now reads the SSD, so measure the ninety-fifth percentile latency before you choose it."
+    }
+   ]
+  },
+  {
+   "id": "mmap",
+   "beat": "GUARDRAIL",
+   "start": 134.183,
+   "end": 147.493,
+   "lines": [
+    {
+     "start": 134.583,
+     "end": 138.83,
+     "text": "Qdrant also offers a middle way, with vectors in memory-mapped files."
+    },
+    {
+     "start": 139.23,
+     "end": 146.893,
+     "text": "The operating system then keeps the hot pages in RAM, and it reads the rest from disk on demand. One node still has a limit, though."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 147.493,
+   "end": 164.539,
+   "lines": [
+    {
+     "start": 147.893,
+     "end": 156.452,
+     "text": "So, back to the two hundred fifty-six gigabytes of links. An on-disk graph moves them to the SSD, and it keeps only the small codes in RAM."
+    },
+    {
+     "start": 156.852,
+     "end": 163.939,
+     "text": "It trades RAM for a few disk reads per query. Next, we split the ticket store across nodes, and we pick a store from the workload."
+    }
+   ]
+  }
+ ]
+}

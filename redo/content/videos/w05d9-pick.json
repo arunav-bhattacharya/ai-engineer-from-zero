@@ -1,0 +1,82 @@
+{
+ "slug": "w05d9-pick",
+ "title": "More nodes, harder filters, and how to pick a store",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The on-disk graph moved the links to the SSD. But at some size, one node is not enough for the ticket store, so you add nodes.",
+    "Each node holds part of the collection, and that changes the cost of every query."
+   ]
+  },
+  {
+   "id": "shards",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "Large stores split a collection into shards, and each shard holds part of the points. A replica is a copy of a shard on another node.",
+    "Shards spread the data, and they spread the writes too. Replicas add read capacity, and they keep a shard alive if one node fails."
+   ]
+  },
+  {
+   "id": "merge",
+   "beat": "BREAK",
+   "lines": [
+    "A query goes to every shard, and each shard searches its own segments. The database then merges all the results.",
+    "This is the segment merge from the Friday cleanup, one level up. So more shards add total work to each query, and the slowest shard sets the latency."
+   ]
+  },
+  {
+   "id": "filters",
+   "beat": "PAIN + SHOW",
+   "lines": [
+    "Filters get harder at scale. In the lesson on vector databases, pg vector filtered after the scan.",
+    "A filter that matches ten percent of rows returns about four rows from the default ef search of forty. Since version zero point eight, iterative index scans read more of the index until enough rows match.",
+    "Qdrant takes another path. A strict filter cuts an H N S W graph into pieces, so Qdrant adds extra edges for each indexed payload value.",
+    "You must create that payload index before you load data."
+   ]
+  },
+  {
+   "id": "tenants",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Tenants are a special filter. The pg vector docs warn that one shared index lets the vectors of one tenant change recall for other tenants.",
+    "They suggest list partitions or separate tables. Qdrant keeps tenants in one collection with a tenant index."
+   ]
+  },
+  {
+   "id": "five",
+   "beat": "NAME + GUARDRAIL",
+   "lines": [
+    "So size the store from the workload, never from a product name. Ask five questions before you name any product.",
+    "How many vectors, and how many bytes each? How often do rows change or go away? What do the filters look like?",
+    "What latency do you need at the ninety-fifth percentile? And which database does your team run today?"
+   ]
+  },
+  {
+   "id": "layouts",
+   "beat": "SHOW",
+   "lines": [
+    "Then match the answers to a layout. For up to about ten million vectors in a Postgres or Oracle shop, keep the vectors next to the rows.",
+    "For tens to hundreds of millions, with heavy reads and tight latency, use a dedicated engine with shards. Keep the codes in RAM, and rescore from disk.",
+    "For a very large store with a tight RAM budget, use an on-disk graph. For many tenants with heavy updates, isolate the tenants, and watch the dead share of each segment."
+   ]
+  },
+  {
+   "id": "sync",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Every choice has a sync cost. If the vectors live outside your main database, each insert, update and delete must reach both stores."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the ticket store, and start from the workload. Rows and bytes set the RAM, the change rate sets the compaction load, and the filters and latency set the layout.",
+    "Then pick the store, and write down the RAM per node, the recall at ten, and the latency from a load test. Next, in the lesson on hybrid search, we see why vector search misses a short code such as R zero three."
+   ]
+  }
+ ]
+}
