@@ -1,0 +1,192 @@
+{
+ "slug": "w07d2-cadence",
+ "title": "How many traces, and who reads them",
+ "duration": 164.295,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 8.084,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 7.484,
+     "text": "How many traces are enough? The F A Q from Hamel and Shreya gives numbers. Treat them as a place to start."
+    }
+   ]
+  },
+  {
+   "id": "numbers",
+   "beat": "SHOW",
+   "start": 8.084,
+   "end": 28.042,
+   "lines": [
+    {
+     "start": 8.484,
+     "end": 18.249,
+     "text": "In the first session, open-code at least thirty traces yourself, before any model helps. After every big change, spend about thirty minutes on twenty to fifty outputs."
+    },
+    {
+     "start": 18.649,
+     "end": 27.442,
+     "text": "A full round reads about a hundred varied traces, until new traces show no new failure types. That point has a name: theoretical saturation."
+    }
+   ]
+  },
+  {
+   "id": "cadence",
+   "beat": "SHOW",
+   "start": 28.042,
+   "end": 38.615,
+   "lines": [
+    {
+     "start": 28.442,
+     "end": 34.496,
+     "text": "Run a full round after major changes, often every two to four weeks, on at least a hundred fresh traces."
+    },
+    {
+     "start": 34.896,
+     "end": 38.015,
+     "text": "Between rounds, review ten to twenty odd traces weekly."
+    }
+   ]
+  },
+  {
+   "id": "pick",
+   "beat": "SHOW",
+   "start": 38.615,
+   "end": 59.692,
+   "lines": [
+    {
+     "start": 39.015,
+     "end": 44.518,
+     "text": "How you pick traces matters too. Start with random ones, then target more as you learn."
+    },
+    {
+     "start": 44.918,
+     "end": 50.183,
+     "text": "Target clusters of similar questions, and outliers, such as very long answers or slow requests."
+    },
+    {
+     "start": 50.583,
+     "end": 59.092,
+     "text": "Target the flags of a simple classifier, a small program that labels each trace, such as mentions a fee. And target negative feedback from users."
+    }
+   ]
+  },
+  {
+   "id": "random",
+   "beat": "ANALOGY + MAP",
+   "start": 59.692,
+   "end": 79.698,
+   "lines": [
+    {
+     "start": 60.092,
+     "end": 68.742,
+     "text": "After an outage, you first read the tickets with a flag. But you also pull a few random tickets from the same hour, because some failures never raise an alarm."
+    },
+    {
+     "start": 69.142,
+     "end": 79.098,
+     "text": "Map it. The tickets with a flag are your targeted traces. The random tickets catch the failures that no filter predicts. So keep some random traces in every batch."
+    }
+   ]
+  },
+  {
+   "id": "who",
+   "beat": "NAME",
+   "start": 79.698,
+   "end": 93.212,
+   "lines": [
+    {
+     "start": 80.098,
+     "end": 90.108,
+     "text": "Who reads? The person who knows a right answer owns the labels. The F A Q calls this person the benevolent dictator, the one domain expert who makes the final call."
+    },
+    {
+     "start": 90.508,
+     "end": 92.612,
+     "text": "For this bot, that person is you."
+    }
+   ]
+  },
+  {
+   "id": "never",
+   "beat": "GUARDRAIL",
+   "start": 93.212,
+   "end": 107.278,
+   "lines": [
+    {
+     "start": 93.612,
+     "end": 100.401,
+     "text": "Some work never goes to a model. The first round of open coding. The check that the groups make sense."
+    },
+    {
+     "start": 100.801,
+     "end": 106.678,
+     "text": "The hand labels that later test an L L M judge. And the search for the root cause of a failure."
+    }
+   ]
+  },
+  {
+   "id": "tools",
+   "beat": "SHOW",
+   "start": 107.278,
+   "end": 132.052,
+   "lines": [
+    {
+     "start": 107.678,
+     "end": 117.748,
+     "text": "The tools can be simple. A C S V file and a spreadsheet work for the first rounds. For long traces, a small custom viewer helps a lot."
+    },
+    {
+     "start": 118.148,
+     "end": 126.425,
+     "text": "A good viewer shows the conversation first, and it hides long chunks until you ask. The name for this idea: progressive disclosure."
+    },
+    {
+     "start": 126.825,
+     "end": 131.452,
+     "text": "It also uses one-key labels, and it shows a progress counter, such as forty-five of a hundred."
+    }
+   ]
+  },
+  {
+   "id": "tally",
+   "beat": "SHOW",
+   "start": 132.052,
+   "end": 150.878,
+   "lines": [
+    {
+     "start": 132.452,
+     "end": 140.84,
+     "text": "The file review dot py does all three in the terminal. Then tally dot py counts the groups, and adds a running share."
+    },
+    {
+     "start": 141.24,
+     "end": 150.278,
+     "text": "The top group holds five of thirteen fails, and the next group holds four. So the running share reads thirty-eight percent, then sixty-nine."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 150.878,
+   "end": 164.295,
+   "lines": [
+    {
+     "start": 151.278,
+     "end": 158.675,
+     "text": "So read thirty traces yourself first, keep random traces in every batch, and own the labels. A spreadsheet is enough to start."
+    },
+    {
+     "start": 159.075,
+     "end": 163.695,
+     "text": "Next, in the Building a test set lesson, those failures become test cases."
+    }
+   ]
+  }
+ ]
+}

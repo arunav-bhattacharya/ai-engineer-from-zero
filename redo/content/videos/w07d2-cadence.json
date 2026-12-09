@@ -1,0 +1,88 @@
+{
+ "slug": "w07d2-cadence",
+ "title": "How many traces, and who reads them",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "How many traces are enough? The F A Q from Hamel and Shreya gives numbers. Treat them as a place to start."
+   ]
+  },
+  {
+   "id": "numbers",
+   "beat": "SHOW",
+   "lines": [
+    "In the first session, open-code at least thirty traces yourself, before any model helps. After every big change, spend about thirty minutes on twenty to fifty outputs.",
+    "A full round reads about a hundred varied traces, until new traces show no new failure types. That point has a name: theoretical saturation."
+   ]
+  },
+  {
+   "id": "cadence",
+   "beat": "SHOW",
+   "lines": [
+    "Run a full round after major changes, often every two to four weeks, on at least a hundred fresh traces.",
+    "Between rounds, review ten to twenty odd traces weekly."
+   ]
+  },
+  {
+   "id": "pick",
+   "beat": "SHOW",
+   "lines": [
+    "How you pick traces matters too. Start with random ones, then target more as you learn.",
+    "Target clusters of similar questions, and outliers, such as very long answers or slow requests.",
+    "Target the flags of a simple classifier, a small program that labels each trace, such as mentions a fee. And target negative feedback from users."
+   ]
+  },
+  {
+   "id": "random",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "After an outage, you first read the tickets with a flag. But you also pull a few random tickets from the same hour, because some failures never raise an alarm.",
+    "Map it. The tickets with a flag are your targeted traces. The random tickets catch the failures that no filter predicts. So keep some random traces in every batch."
+   ]
+  },
+  {
+   "id": "who",
+   "beat": "NAME",
+   "lines": [
+    "Who reads? The person who knows a right answer owns the labels. The F A Q calls this person the benevolent dictator, the one domain expert who makes the final call.",
+    "For this bot, that person is you."
+   ]
+  },
+  {
+   "id": "never",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Some work never goes to a model. The first round of open coding. The check that the groups make sense.",
+    "The hand labels that later test an L L M judge. And the search for the root cause of a failure."
+   ]
+  },
+  {
+   "id": "tools",
+   "beat": "SHOW",
+   "lines": [
+    "The tools can be simple. A C S V file and a spreadsheet work for the first rounds. For long traces, a small custom viewer helps a lot.",
+    "A good viewer shows the conversation first, and it hides long chunks until you ask. The name for this idea: progressive disclosure.",
+    "It also uses one-key labels, and it shows a progress counter, such as forty-five of a hundred."
+   ]
+  },
+  {
+   "id": "tally",
+   "beat": "SHOW",
+   "lines": [
+    "The file review dot py does all three in the terminal. Then tally dot py counts the groups, and adds a running share.",
+    "The top group holds five of thirteen fails, and the next group holds four. So the running share reads thirty-eight percent, then sixty-nine."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So read thirty traces yourself first, keep random traces in every batch, and own the labels. A spreadsheet is enough to start.",
+    "Next, in the Building a test set lesson, those failures become test cases."
+   ]
+  }
+ ]
+}
