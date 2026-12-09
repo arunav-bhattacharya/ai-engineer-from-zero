@@ -1,0 +1,28 @@
+{
+ "chapters": [
+  {
+   "title": "The night before the demo",
+   "text": "Picture the night before a demo. You built the router, the RAG path, the agent and the payment step, each one on its own. Tonight, you connect them for the first time. Five parts fail at once. Where do you start? ...\n\nKeep that night in mind. We come back to it at the end.\n\nIn this lesson, we build the core of the helper in a different order. First, a thin slice that runs from end to end on the first day. Then fake data that stays the same on every run. Then a router that fails safe. And last, we see what a strict JSON schema can check, and what it cannot."
+  },
+  {
+   "title": "A thin slice that runs",
+   "text": "The thin slice has a name: a walking skeleton, the thinnest version of the system that runs from end to end.\n\nEach turn runs three steps. A message goes in, and one cheap router call puts a label on it. A stub path answers. And the code writes one trace line: the route, the message, the answer and the time.\n\nA stub is a placeholder with a fixed answer. Ask when AutoPay runs, and the stub says that policy answers arrive later. The answer is fake, but the whole path is real.\n\nThen each later lesson swaps one stub for a real part. The RAG bot replaces the policy stub. A small agent with tools replaces the account stub. After each swap, the skeleton still runs.\n\nOne picture helps here. Think of a new bill-payment screen on a fake back end. Every button works, and every click goes into a log, but the screens show fixed text. Then you swap in the real services, one at a time. You always have a working app.\n\nThe picture breaks at the router. A fake back end does the same thing every time. The router is a model, and it can still pick the wrong path. So the router gets its own tests."
+  },
+  {
+   "title": "Fake data you can trust",
+   "text": "Now the data. An eval says that bill one thousand and four belongs to user one oh one. Next month, you rebuild the database, and the bill belongs to someone else. The eval fails, and your code did not change. The data did.\n\nSo the fake data gets two habits from the Faker docs. First, a seed: a fixed start number for the random generator. With the same seed, every run gives the same users and the same bills. Second, a pin on the Faker version. The docs warn that the output can change between small updates. So the seed makes runs repeat, and the pin makes versions repeat.\n\nThe cards follow one more rule. Each fake card keeps only the last four digits of a public Stripe test card, such as four two four two. A full card number never exists in this database. A number that the database does not store cannot leak from it."
+  },
+  {
+   "title": "A router that fails safe",
+   "text": "Next, the router. One cheap call on the local model puts one of three labels on each message. Policy, for a question about the docs. Account, for a question about the bills of this user. And other, for anything else, such as a request for a poem.\n\nThen plain code matches the label. Case does not matter, because models do not always keep it. Account with a capital letter and a period still counts.\n\nBut what if the router replies: this is about policy, or maybe account? Two labels match. Which path runs? Neither. An unclear label goes to other, the path that takes no action. So a confused label can never start a payment.\n\nTemperature zero helps the labels stay steady, but it does not promise the same output every time. And the newest Claude A P I rejects a temperature setting, so the shared helper sends it only to the local model."
+  },
+  {
+   "title": "Shape, not rules",
+   "text": "On Claude, you can force a reply into a strict JSON schema. Now a question that catches many people: does a strict schema stop a payment of twenty thousand dollars? ...\n\nNo. A strict schema checks the shape. It makes sure that the amount is a number, and that every required field is there. But it has no number limits. It cannot say at most ten thousand dollars. It has no length limits either. A refusal, or a reply that hits its length limit, can still break the schema. And the case of a label is not guaranteed.\n\nSo the schema checks the shape, and code checks the rules. The script in this lesson shows both. The shape check passes a payment of twenty thousand dollars with a date in the past. The rule check refuses both."
+  },
+  {
+   "title": "One message, and your turn",
+   "text": "Watch one message go through the skeleton. A user writes that their card, with a full test number, was charged twice. The router labels it account, so the account stub runs. The stub reads the bills from the fake database with plain S Q L, and no model.\n\nThen read the trace line. The card number shows as a mask, because the trace code masks anything that looks like a card before it writes.\n\nBut look at what the trace does not show. The router call sent the full number to the model. On the local model, the number stays on your Mac. The guardrails come later, and an eval case keeps you honest until then.\n\nNow your turn. Build the skeleton, run the fake data twice, and check that the rows match. Send ten messages of your own to the router, three of them tricky, and count the wrong labels. Then add a fourth route, for a request for a person.\n\nSo, back to the night before the demo. With a walking skeleton, that night never comes. The whole path runs on the first day. After that, every change swaps one part, and you run the whole thing again.\n\nThanks for listening. Next, in the lesson Add RAG, your RAG bot takes over the policy path, and it names its sources."
+  }
+ ]
+}

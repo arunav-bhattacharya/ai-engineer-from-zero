@@ -1,0 +1,87 @@
+{
+ "slug": "w12d3-skeleton",
+ "title": "A walking skeleton, and a router that fails safe",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "The night before a demo, you connect five parts for the first time.",
+    "Each part passed its own tests. How many fail when you run them together? ...",
+    "Make a guess before we look."
+   ]
+  },
+  {
+   "id": "alone",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Most of us build this way. The router first, then the RAG path, then the agent, then the payment step.",
+    "Each part works alone, and each part has its own tests.",
+    "Then the first full run. Three parts fail at once, and each error hides the next one.",
+    "Which part broke first? Nobody can say."
+   ]
+  },
+  {
+   "id": "joins",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "So the obvious fix: more tests on each part, before you connect them.",
+    "Now make a guess. Does the first full run work now? ...",
+    "Still no. The parts disagree on a label, a field name or a path. Those errors live in the joins.",
+    "And the joins get their first test at the very end."
+   ]
+  },
+  {
+   "id": "screen",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a new bill-payment screen on a fake back end.",
+    "Every button works, and every click goes into a log. In the helper, that log is the trace.",
+    "The screens show fixed text. In the helper, those fixed answers are the stubs.",
+    "Then you swap in one real service at a time. In the helper, each lesson swaps one stub for a real part.",
+    "The picture breaks at the router. A fake back end does the same thing every time. The router is a model, so it needs its own tests."
+   ]
+  },
+  {
+   "id": "slice",
+   "beat": "SHOW",
+   "lines": [
+    "Watch one turn. The user asks when AutoPay runs.",
+    "The router puts the label policy on it.",
+    "The policy stub answers with fixed text, and the code writes one trace line.",
+    "Now swap the stub for the RAG bot. The same turn runs, and only one part changed."
+   ]
+  },
+  {
+   "id": "safe",
+   "beat": "NAME",
+   "lines": [
+    "This thin version has a name: a walking skeleton. It runs from end to end on the first day.",
+    "Now the router replies: policy, or maybe account.",
+    "Two labels match, so the code picks other, the path that takes no action.",
+    "We call that a router that fails safe. A confused label can never start a payment."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So does the skeleton prove that the helper works? No.",
+    "It proves that the parts connect. The stubs answer with fixed text, so it says nothing about quality.",
+    "And keep each stub honest. A stub that says the payment went through hides a missing check.",
+    "Quality comes from evals, part by part, as each stub becomes real."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So how many parts fail the night before the demo? None, because that night never comes.",
+    "Run it whole first. Then make it good, one part at a time.",
+    "A thin slice, honest stubs, one trace line per turn, and a router that fails safe.",
+    "Next, the RAG bot replaces the policy stub."
+   ]
+  }
+ ]
+}

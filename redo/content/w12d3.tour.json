@@ -1,0 +1,139 @@
+{
+ "lesson": "w12d3",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w12d3.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A message goes in: when does AutoPay run?"
+    },
+    {
+     "text": "One cheap router call puts the label policy on it."
+    },
+    {
+     "text": "A stub answers with fixed text, because the real policy path does not exist yet."
+    },
+    {
+     "text": "The code writes one trace line for the turn: the route, the message, the answer and the time."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Make it run from end to end first."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Each path starts as a stub, a placeholder with a fixed answer."
+    },
+    {
+     "text": "In the lesson Add RAG, the cited RAG bot replaces the policy stub."
+    },
+    {
+     "text": "In the lesson Add tools, a small agent with tools replaces the account stub."
+    },
+    {
+     "text": "Each swap changes one part. The skeleton keeps working the whole time."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The skeleton never stops running."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "fakedata.py builds the fake database: users, bills and payments.",
+     "say": "The fake data script builds the fake database: users, bills and payments."
+    },
+    {
+     "text": "A fixed seed, 4321, gives the same users and bills on every run.",
+     "say": "A fixed seed, four three two one, gives the same users and bills on every run."
+    },
+    {
+     "text": "A pinned Faker version keeps the output the same next month too."
+    },
+    {
+     "text": "So an eval can rely on BILL-1004 and user u-101, and still pass.",
+     "say": "So an eval can rely on bill one thousand and four and user one oh one, and still pass."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Pin the version as well as the seed."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Real card numbers stay out. The vault of real data has no link."
+    },
+    {
+     "text": "Each fake card keeps only the last 4 digits of a Stripe test card.",
+     "say": "Each fake card keeps only the last four digits of a Stripe test card."
+    },
+    {
+     "text": "A full card number never exists in this database."
+    },
+    {
+     "text": "And the trace masks anything that looks like a card, as [CARD].",
+     "say": "And the trace masks anything that looks like a card number."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "The database cannot leak a number that it never stores."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The router replies Account, with a capital letter and a period. The code ignores case and accepts it."
+    },
+    {
+     "text": "Now the router replies: policy, or maybe account. Two labels match."
+    },
+    {
+     "text": "Two labels, or no label at all, become other: the path that takes no action."
+    },
+    {
+     "text": "So a confused label can never start a payment."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "When the label is unclear, take the path that does nothing."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A model proposes a payment of $20,000 as JSON.",
+     "say": "A model proposes a payment of twenty thousand dollars as JSON."
+    },
+    {
+     "text": "The strict schema checks the shape. The amount is a number, so the schema accepts it."
+    },
+    {
+     "text": "The schema cannot say at most $10,000. It has no number limits.",
+     "say": "The schema cannot say at most ten thousand dollars. It has no number limits."
+    },
+    {
+     "text": "So a check in code refuses the amount, and the date in the past too."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A schema checks shape. Code checks rules."
+   ]
+  }
+ ]
+}
