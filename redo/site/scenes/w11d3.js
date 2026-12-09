@@ -180,7 +180,7 @@
       D.Gpu({ x: T6.gpu.x, y: T6.gpu.y, memory: [{ f: .45, mat: 'blue' }, { f: .15, mat: 'purple' }], highlight: now(1), dim: !at(1) }) +
       D.Lens({ x: T6.lens.x, y: T6.lens.y, highlight: now(2), dim: !at(2) }) +
       D.Form({ x: T6.claim.x, y: T6.claim.y, title: 'claim', rows: [{ mark: 'ok' }, { mark: 'bad' }, {}], highlight: now(2), dim: !at(2) });
-    var over = pill(T6.tab, 'your examples') + P({ x: T6.srv.x, y: -150, text: 'OpenAI: no new jobs from January 2027', tone: 'danger' }) +
+    var over = pill(T6.tab, 'your examples') + P({ x: T6.srv.x, y: -150, text: 'OpenAI: no new jobs from December 2026', tone: 'danger' }) +
       pill(T6.dev, at(1) ? 'your Mac: mlx-lm trains LoRA' : 'your Mac') + pill(T6.gpu, 'GPU: TRL and PEFT', at(1) ? 'mint' : 'plain') +
       pill(T6.lens, 'your check') + pill(T6.claim, 'a vendor claim', at(2) ? 'sand' : 'plain');
     if (now(0)) over += P({ x: 160, y: 150, text: 'a capability that you rent can go away', tone: 'sand' });
@@ -191,7 +191,7 @@
     if (now(1)) { m.go('td', 'e1', 'mine'); m.go('td', 'e2', 'mine', { delay: 500 }); }
     if (now(2)) m.go('lc', 'l', 'ping');
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,
-      label: 'Your training examples once went to a hosted vendor; that link is cut, because OpenAI stops new fine-tuning jobs in January 2027. They now go to your Mac, where mlx-lm trains a LoRA adapter, or to a GPU with TRL and PEFT. A lens checks a vendor claim for leaked test data and judge bias.' };
+      label: 'Your training examples once went to a hosted vendor; that link is cut, because OpenAI stops new fine-tuning jobs in December 2026. They now go to your Mac, where mlx-lm trains a LoRA adapter, or to a GPU with TRL and PEFT. A lens checks a vendor claim for leaked test data and judge bias.' };
   }
 
   function scene(s, b) {

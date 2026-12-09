@@ -1,0 +1,89 @@
+{
+ "slug": "w11d3-platform",
+ "title": "Many tasks, where to fine-tune, and vendor claims",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Say that you have three narrow tasks: intent labels, fields from receipts, and replies in the house tone. One model for all three, or three?"
+   ]
+  },
+  {
+   "id": "ways",
+   "beat": "SHOW",
+   "lines": [
+    "You have three ways. Multi task fine-tuning trains one model on all three tasks. But the tasks can pull against each other, and a change to one means a new run for all three.",
+    "Or train one adapter per task, on a shared base. An adapter is a small file of extra numbers on a frozen model. Each one trains, ships and rolls back on its own.",
+    "Or train separately, then merge the results into one model."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the support agents. Every agent gets the same basic training. Then each queue, such as refunds or disputes, gets its own short practice on top.",
+    "Map it. The training that everyone shares is the frozen base. Each short practice is an adapter, and the base stays the same."
+   ]
+  },
+  {
+   "id": "merge",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "A merge needs no extra training. Task arithmetic adds up the change that each task made. Take one weight. The base has zero point five zero.",
+    "With the first task, it went up by zero point zero three. With the second, it went down by zero point zero two. Pause and guess. What does the merge store?",
+    "Zero point five one. Methods such as ties and dare first drop small or conflicting changes, so the tasks clash less."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "A merge is cheap to try, but it can do worse at each task than the models it came from. So score every task on its own eval.",
+    "On a payments team, separate adapters are often the easiest to run. Each one has a version, its own eval and its own rollback."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Now, where do you train? The obvious answer: the platform that you rent. But in May twenty twenty-six, OpenAI began to close its self serve fine-tuning.",
+    "From December twenty twenty-six, no customer can create new jobs."
+   ]
+  },
+  {
+   "id": "open",
+   "beat": "SHOW",
+   "lines": [
+    "So hands-on fine-tuning mostly means open models. A full fine-tune of a seven B model needs over one hundred gigabytes of memory.",
+    "On a laptop, you train only a small adapter, with Lora. Q Lora also stores the frozen model in four bits.",
+    "You train with M L X on your Mac, or with the Hugging Face libraries on a rented G P U."
+   ]
+  },
+  {
+   "id": "claim",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Last, vendor claims. Take Oumi, a company that sells fine-tuning. It wrote about a small Qwen model. Its training set: public banking questions with seventy-seven intents to pick from.",
+    "It claims eighty-eight point eight percent accuracy, above two large hosted models, at about one cent per thousand queries. Pause and guess. What do you check first?"
+   ]
+  },
+  {
+   "id": "print",
+   "beat": "NAME",
+   "lines": [
+    "The fine print. A second model graded the answers. And one prompt in the post says to fine-tune on the test set. So it is not clear that the test data was kept out of training.",
+    "The cost gap is believable. The accuracy gap needs your own held out check."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So: separate adapters, each with its own eval. Train on things that stay yours, because a vendor can withdraw what you rent. And check how each claim was scored.",
+    "Next, in Lora intuition, you see how a small adapter can change a big model."
+   ]
+  }
+ ]
+}

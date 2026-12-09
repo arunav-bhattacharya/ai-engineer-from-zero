@@ -1,0 +1,197 @@
+{
+ "slug": "w11d3-platform",
+ "title": "Many tasks, where to fine-tune, and vendor claims",
+ "duration": 196.58,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 11.242,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 10.642,
+     "text": "Say that you have three narrow tasks: intent labels, fields from receipts, and replies in the house tone. One model for all three, or three?"
+    }
+   ]
+  },
+  {
+   "id": "ways",
+   "beat": "SHOW",
+   "start": 11.242,
+   "end": 37.363,
+   "lines": [
+    {
+     "start": 11.642,
+     "end": 22.242,
+     "text": "You have three ways. Multi task fine-tuning trains one model on all three tasks. But the tasks can pull against each other, and a change to one means a new run for all three."
+    },
+    {
+     "start": 22.642,
+     "end": 32.923,
+     "text": "Or train one adapter per task, on a shared base. An adapter is a small file of extra numbers on a frozen model. Each one trains, ships and rolls back on its own."
+    },
+    {
+     "start": 33.323,
+     "end": 36.763,
+     "text": "Or train separately, then merge the results into one model."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 37.363,
+   "end": 55.217,
+   "lines": [
+    {
+     "start": 37.763,
+     "end": 46.858,
+     "text": "Back to the support agents. Every agent gets the same basic training. Then each queue, such as refunds or disputes, gets its own short practice on top."
+    },
+    {
+     "start": 47.258,
+     "end": 54.617,
+     "text": "Map it. The training that everyone shares is the frozen base. Each short practice is an adapter, and the base stays the same."
+    }
+   ]
+  },
+  {
+   "id": "merge",
+   "beat": "PREDICT + SHOW",
+   "start": 55.217,
+   "end": 85.166,
+   "lines": [
+    {
+     "start": 55.617,
+     "end": 65.489,
+     "text": "A merge needs no extra training. Task arithmetic adds up the change that each task made. Take one weight. The base has zero point five zero."
+    },
+    {
+     "start": 65.889,
+     "end": 75.351,
+     "text": "With the first task, it went up by zero point zero three. With the second, it went down by zero point zero two. Pause and guess. What does the merge store?"
+    },
+    {
+     "start": 76.051,
+     "end": 84.566,
+     "text": "Zero point five one. Methods such as ties and dare first drop small or conflicting changes, so the tasks clash less."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 85.166,
+   "end": 102.423,
+   "lines": [
+    {
+     "start": 85.566,
+     "end": 93.385,
+     "text": "A merge is cheap to try, but it can do worse at each task than the models it came from. So score every task on its own eval."
+    },
+    {
+     "start": 93.785,
+     "end": 101.823,
+     "text": "On a payments team, separate adapters are often the easiest to run. Each one has a version, its own eval and its own rollback."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 102.423,
+   "end": 117.715,
+   "lines": [
+    {
+     "start": 102.823,
+     "end": 112.345,
+     "text": "Now, where do you train? The obvious answer: the platform that you rent. But in May twenty twenty-six, OpenAI began to close its self serve fine-tuning."
+    },
+    {
+     "start": 112.745,
+     "end": 117.115,
+     "text": "From December twenty twenty-six, no customer can create new jobs."
+    }
+   ]
+  },
+  {
+   "id": "open",
+   "beat": "SHOW",
+   "start": 117.715,
+   "end": 140.775,
+   "lines": [
+    {
+     "start": 118.115,
+     "end": 126.621,
+     "text": "So hands-on fine-tuning mostly means open models. A full fine-tune of a seven B model needs over one hundred gigabytes of memory."
+    },
+    {
+     "start": 127.021,
+     "end": 134.135,
+     "text": "On a laptop, you train only a small adapter, with Lora. Q Lora also stores the frozen model in four bits."
+    },
+    {
+     "start": 134.535,
+     "end": 140.175,
+     "text": "You train with M L X on your Mac, or with the Hugging Face libraries on a rented G P U."
+    }
+   ]
+  },
+  {
+   "id": "claim",
+   "beat": "PREDICT + SHOW",
+   "start": 140.775,
+   "end": 164.246,
+   "lines": [
+    {
+     "start": 141.175,
+     "end": 153.202,
+     "text": "Last, vendor claims. Take Oumi, a company that sells fine-tuning. It wrote about a small Qwen model. Its training set: public banking questions with seventy-seven intents to pick from."
+    },
+    {
+     "start": 153.602,
+     "end": 163.646,
+     "text": "It claims eighty-eight point eight percent accuracy, above two large hosted models, at about one cent per thousand queries. Pause and guess. What do you check first?"
+    }
+   ]
+  },
+  {
+   "id": "print",
+   "beat": "NAME",
+   "start": 164.246,
+   "end": 181.409,
+   "lines": [
+    {
+     "start": 164.646,
+     "end": 175.559,
+     "text": "The fine print. A second model graded the answers. And one prompt in the post says to fine-tune on the test set. So it is not clear that the test data was kept out of training."
+    },
+    {
+     "start": 175.959,
+     "end": 180.809,
+     "text": "The cost gap is believable. The accuracy gap needs your own held out check."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 181.409,
+   "end": 196.58,
+   "lines": [
+    {
+     "start": 181.809,
+     "end": 191.189,
+     "text": "So: separate adapters, each with its own eval. Train on things that stay yours, because a vendor can withdraw what you rent. And check how each claim was scored."
+    },
+    {
+     "start": 191.589,
+     "end": 195.98,
+     "text": "Next, in Lora intuition, you see how a small adapter can change a big model."
+    }
+   ]
+  }
+ ]
+}

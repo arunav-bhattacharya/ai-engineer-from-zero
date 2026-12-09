@@ -1,0 +1,95 @@
+{
+ "slug": "w09d3-rule",
+ "title": "A rule you can use: checkers, briefs and cost",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Planner, payer, notifier: each step needs the last, so the payment flow stays one agent. Now the other kind of job.",
+    "When the parts really are independent, what makes a split work?"
+   ]
+  },
+  {
+   "id": "rule",
+   "beat": "NAME",
+   "lines": [
+    "The rule fits in one line: split only work whose parts do not depend on each other.",
+    "Parallel, separable work gets a lead with workers, and a checker on every result. Work whose steps depend on each other gets one agent, with good tools and a short history."
+   ]
+  },
+  {
+   "id": "sort",
+   "beat": "SHOW",
+   "lines": [
+    "Now sort two jobs. The payment flow finds the bill, checks the amount, schedules the payment and confirms it. Each step needs the step before.",
+    "A review of the monthly statement is different. A worker reads the bills of each payee alone, and a summary comes at the end. That job splits."
+   ]
+  },
+  {
+   "id": "vague",
+   "beat": "PAIN",
+   "lines": [
+    "So you split the review, and you give each worker one line: look at these bills.",
+    "Early versions of the Anthropic research system did much the same. They started fifty subagents for simple queries, and vague tasks made workers do the same work twice."
+   ]
+  },
+  {
+   "id": "card",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the kitchen. A good head cook does not say: help with the vegetables. The cook gives a card. Cut the carrots in small cubes, with the big knife, into the blue bowl, and stop there.",
+    "Map it. The job is the objective. The cubes and the bowl are the output format. The knife is the guidance on tools, and stop there is the task boundary."
+   ]
+  },
+  {
+   "id": "format",
+   "beat": "SHOW",
+   "lines": [
+    "Those four parts make a good brief. The output format matters most for the next step. When every note has a set format, such as payee and amount in dollars, code can check it."
+   ]
+  },
+  {
+   "id": "checker",
+   "beat": "NAME",
+   "lines": [
+    "So the head cook tastes each bowl before it goes into the pot. In an agent team, a checker does that job.",
+    "In the course code, the checker is plain code. Every dollar amount in a note must match the amount of a real bill. A note that fails never reaches the lead, so a wrong number cannot spread."
+   ]
+  },
+  {
+   "id": "judge",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "When a rule does not fit in code, use a model judge as the checker. A judge is a second call that grades the note against one written rule.",
+    "Calibrate the judge first. Check that its grades agree with labels that you gave by hand."
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now the cost, with example prices: three dollars per million input tokens, and fifteen dollars per million output tokens. One agent reads twenty thousand tokens and writes five hundred. That costs about seven cents.",
+    "Five workers each read six thousand tokens and write three hundred. The lead reads three thousand and writes four hundred. Pause, and make a guess. What does the team cost?",
+    "About thirteen cents, which is nearly twice as much."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So the split must buy speed or quality that you can measure. Run both setups on your eval set, and weigh quality against cost.",
+    "And long runs must survive errors, because errors compound. Resume from a checkpoint, as a Temporal workflow does, and do not start over."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So the payment flow stays one agent, and the statement review fans out. Each worker gets a brief with four parts, and code checks every note before the lead uses it.",
+    "Next, in the Multi-agent frameworks lesson, two frameworks built for teams of agents."
+   ]
+  }
+ ]
+}

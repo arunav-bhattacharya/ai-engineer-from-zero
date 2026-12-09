@@ -175,7 +175,7 @@
   },
   {
    "h": "Where you can fine-tune",
-   "body": "The platforms changed in 2026. In May 2026, OpenAI announced the end of its self-serve fine-tuning platform. [The deprecations page of OpenAI](https://developers.openai.com/api/docs/deprecations) gives the steps:\n\n- From May 2026, organizations that never fine-tuned cannot create jobs.\n- From July 2026, organizations with no recent traffic to a fine-tuned model cannot create jobs either.\n- From January 2027, no customer can create new jobs.\n- Fine-tuned GPT-4o, 4o-mini, 4.1 and 4.1-mini models shut down in January 2027.\n\nOther fine-tunes keep serving until OpenAI retires their base model.\n\nSo hands-on fine-tuning mostly means open models. A full fine-tune of even a 7B model needs over 100 GB of memory. Training keeps several extra numbers for every weight, and w11d4 does the math. So on a laptop or a free GPU, you use one of two methods:\n\n- LoRA freezes the model and trains only a small adapter.\n- QLoRA does the same, and it also stores the frozen model in 4 bits.\n\nYour options:\n\n- [mlx-lm](https://github.com/ml-explore/mlx-lm) on your Mac: the MLX library from Apple trains LoRA and QLoRA adapters on the Apple GPU. You use it in w11d5.\n- TRL (Transformer Reinforcement Learning) with PEFT: training libraries from Hugging Face, the main site to share open models. They usually run on NVIDIA GPUs, and they are free and fully under your control. The fallback of w11d5 for Colab (free hosted notebooks from Google) or a rented GPU uses them.\n- [Unsloth](https://unsloth.ai/docs): a faster trainer with free notebooks. Its claim of 2 times the speed with 70% less memory comes from the vendor.\n- [Tinker](https://www.thinkingmachines.ai/tinker) from Thinking Machines: a hosted API for LoRA fine-tuning of open models, generally available since December 2025.\n\nKeep the lesson of the platform in mind. A vendor can withdraw a capability that you rent. An adapter that you trained, and the open base model under it, stay yours.",
+   "body": "The platforms changed in 2026. In May 2026, OpenAI announced the end of its self-serve fine-tuning platform. [The deprecations page of OpenAI](https://developers.openai.com/api/docs/deprecations) gives the steps:\n\n- From May 2026, organizations that never fine-tuned cannot create jobs.\n- From July 2026, organizations with no recent traffic to a fine-tuned model cannot create jobs either.\n- From December 2026, no customer can create new jobs.\n- Fine-tuned GPT-4o, 4o-mini, 4.1 and 4.1-mini models shut down in January 2027.\n\nOther fine-tunes keep serving until OpenAI retires their base model.\n\nSo hands-on fine-tuning mostly means open models. A full fine-tune of even a 7B model needs over 100 GB of memory. Training keeps several extra numbers for every weight, and w11d4 does the math. So on a laptop or a free GPU, you use one of two methods:\n\n- LoRA freezes the model and trains only a small adapter.\n- QLoRA does the same, and it also stores the frozen model in 4 bits.\n\nYour options:\n\n- [mlx-lm](https://github.com/ml-explore/mlx-lm) on your Mac: the MLX library from Apple trains LoRA and QLoRA adapters on the Apple GPU. You use it in w11d5.\n- TRL (Transformer Reinforcement Learning) with PEFT: training libraries from Hugging Face, the main site to share open models. They usually run on NVIDIA GPUs, and they are free and fully under your control. The fallback of w11d5 for Colab (free hosted notebooks from Google) or a rented GPU uses them.\n- [Unsloth](https://unsloth.ai/docs): a faster trainer with free notebooks. Its claim of 2 times the speed with 70% less memory comes from the vendor.\n- [Tinker](https://www.thinkingmachines.ai/tinker) from Thinking Machines: a hosted API for LoRA fine-tuning of open models, generally available since December 2025.\n\nKeep the lesson of the platform in mind. A vendor can withdraw a capability that you rent. An adapter that you trained, and the open base model under it, stay yours.",
    "refs": [
     {
      "title": "Deprecations (OpenAI API docs)",
@@ -311,14 +311,14 @@
  },
  "explain_back": {
   "prompt": "Explain to a teammate, in 3 or 4 sentences, when you fine-tune instead of a prompt or RAG. Mention evals and one fact about the platforms in 2026.",
-  "answer": "I fine-tune only for habits, such as a label set or an output format. I do it only after an eval set and a prompted baseline show a clear gap. If the model misses facts, I use RAG, because facts change and fine-tuning is weak at adding them. OpenAI stops new fine-tuning jobs in January 2027, so I train a LoRA adapter on an open model, and the result stays ours."
+  "answer": "I fine-tune only for habits, such as a label set or an output format. I do it only after an eval set and a prompted baseline show a clear gap. If the model misses facts, I use RAG, because facts change and fine-tuning is weak at adding them. OpenAI stops new fine-tuning jobs in December 2026, so I train a LoRA adapter on an open model, and the result stays ours."
  },
  "recap": [
   "Fine-tuning changes the weights. It is good for habits, such as labels and format, and weak for facts.",
   "SFT copies examples, DPO learns from pairs of a better and a worse answer, and RFT learns from a grader.",
   "Evals and a prompted baseline come first. Fine-tune a stable, narrow task, and only for a measured gap.",
   "For many tasks: one multi-task model, one adapter per task, or a merge. Score each task on its own eval.",
-  "OpenAI stops new fine-tuning jobs in January 2027. Use open models with mlx-lm, TRL and PEFT, Unsloth or Tinker.",
+  "OpenAI stops new fine-tuning jobs in December 2026. Use open models with mlx-lm, TRL and PEFT, Unsloth or Tinker.",
   "Check vendor case studies for test leakage and judge bias before you repeat their numbers."
  ],
  "check": [
@@ -460,7 +460,7 @@
    {
     "t": "Where to train, and claims to check",
     "sec": 4,
-    "b": "OpenAI stops new fine-tuning jobs in January 2027. Open models train with mlx-lm, TRL or Tinker.",
+    "b": "OpenAI stops new fine-tuning jobs in December 2026. Open models train with mlx-lm, TRL or Tinker.",
     "c": [
      "next",
      "Next",

@@ -1,0 +1,187 @@
+{
+ "slug": "w11d3-order",
+ "title": "Fine-tune or not? The order of steps",
+ "duration": 186.068,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 10.395,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 9.795,
+     "text": "Measure first, and train only for the gap that you found. Good advice. But when is a gap worth a fine-tune? And what must come before it?"
+    }
+   ]
+  },
+  {
+   "id": "case",
+   "beat": "SHOW",
+   "start": 10.395,
+   "end": 33.351,
+   "lines": [
+    {
+     "start": 10.795,
+     "end": 18.027,
+     "text": "Start with the case for it. The fine-tuning guide from OpenAI lists the benefits, and they hold on any platform."
+    },
+    {
+     "start": 18.427,
+     "end": 25.256,
+     "text": "You can teach from more examples than fit in a prompt. Prompts get shorter, so each call costs less and returns sooner."
+    },
+    {
+     "start": 25.656,
+     "end": 32.751,
+     "text": "A smaller, cheaper model can learn one narrow task. And your examples train the model once. They do not ride along in every request."
+    }
+   ]
+  },
+  {
+   "id": "signs",
+   "beat": "SHOW",
+   "start": 33.351,
+   "end": 63.996,
+   "lines": [
+    {
+     "start": 33.751,
+     "end": 44.362,
+     "text": "A workshop by Dan Becker and Hamel Husain adds signs. Your prompt keeps growing with if then rules. The domain is narrow, so a seven B model can beat a larger one."
+    },
+    {
+     "start": 44.762,
+     "end": 51.54,
+     "text": "You need low latency, or your data must never leave your systems. Or you have pairs of better and worse answers."
+    },
+    {
+     "start": 51.94,
+     "end": 63.396,
+     "text": "Becker and Husain give a case: one support team gave the model about two hundred such pairs. In blind tests, managers chose the replies of the model over those of human agents, about two to one."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 63.996,
+   "end": 84.078,
+   "lines": [
+    {
+     "start": 64.396,
+     "end": 71.024,
+     "text": "So the obvious plan: you have hundreds of pages of product documents. Train on them, and the bot knows everything."
+    },
+    {
+     "start": 71.424,
+     "end": 83.478,
+     "text": "The same workshop says no. Pages of documents are not pairs of an input and an output. And two more signs say no: requirements that change often, and a broad scope, such as a general chatbot."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 84.078,
+   "end": 103.762,
+   "lines": [
+    {
+     "start": 84.478,
+     "end": 92.372,
+     "text": "Back to the new support agent. Before weeks of practice, you write a clear checklist. Then you test the agent on twenty real tickets."
+    },
+    {
+     "start": 92.772,
+     "end": 103.162,
+     "text": "Map it. The checklist is the prompt. The twenty tickets are the eval set. The weeks of practice are the fine-tune. You start practice only for a gap that the test showed."
+    }
+   ]
+  },
+  {
+   "id": "corbitt",
+   "beat": "SHOW",
+   "start": 103.762,
+   "end": 123.011,
+   "lines": [
+    {
+     "start": 104.162,
+     "end": 113.791,
+     "text": "Kyle Corbitt gave a talk with a blunt message: you probably do not need fine-tuning. Start with a prompted model, and learn the real task and the real inputs first."
+    },
+    {
+     "start": 114.191,
+     "end": 122.411,
+     "text": "Fine-tune only when a specific limit appears. The cost is too high at your volume. The latency is too slow. Or the quality is not consistent."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "start": 123.011,
+   "end": 139.305,
+   "lines": [
+    {
+     "start": 123.411,
+     "end": 128.225,
+     "text": "Now put the steps in order. Pause and guess. Which step comes first?"
+    },
+    {
+     "start": 128.925,
+     "end": 138.705,
+     "text": "The eval set. Hamel Husain writes that you cannot fine-tune well without an eval system. Without evals, you cannot tell whether a fine-tune helped."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 139.305,
+   "end": 157.366,
+   "lines": [
+    {
+     "start": 139.705,
+     "end": 150.315,
+     "text": "So the order has four steps. One, build the eval set, as in Building a test set. Two, push prompting as far as it goes. It also puts your evals to the test."
+    },
+    {
+     "start": 150.715,
+     "end": 156.766,
+     "text": "Three, add RAG if the model needs facts. Four, fine-tune only for a clear gap that you measured."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 157.366,
+   "end": 167.538,
+   "lines": [
+    {
+     "start": 157.766,
+     "end": 166.938,
+     "text": "And count the hidden cost: maintenance. A fine-tune depends on its base model, the model that you started from. When the vendor retires the base, you train again."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 167.538,
+   "end": 186.068,
+   "lines": [
+    {
+     "start": 167.938,
+     "end": 175.152,
+     "text": "So when is a gap worth a fine-tune? When the evals show it, the prompt and RAG cannot close it, and you have real pairs."
+    },
+    {
+     "start": 175.552,
+     "end": 185.468,
+     "text": "Put simply: evals first, the prompt second, RAG third, and training last. Next, three narrow tasks: one model or three, and where you can still train."
+    }
+   ]
+  }
+ ]
+}

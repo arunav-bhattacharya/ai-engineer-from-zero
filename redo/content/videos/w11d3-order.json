@@ -1,0 +1,87 @@
+{
+ "slug": "w11d3-order",
+ "title": "Fine-tune or not? The order of steps",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Measure first, and train only for the gap that you found. Good advice. But when is a gap worth a fine-tune? And what must come before it?"
+   ]
+  },
+  {
+   "id": "case",
+   "beat": "SHOW",
+   "lines": [
+    "Start with the case for it. The fine-tuning guide from OpenAI lists the benefits, and they hold on any platform.",
+    "You can teach from more examples than fit in a prompt. Prompts get shorter, so each call costs less and returns sooner.",
+    "A smaller, cheaper model can learn one narrow task. And your examples train the model once. They do not ride along in every request."
+   ]
+  },
+  {
+   "id": "signs",
+   "beat": "SHOW",
+   "lines": [
+    "A workshop by Dan Becker and Hamel Husain adds signs. Your prompt keeps growing with if then rules. The domain is narrow, so a seven B model can beat a larger one.",
+    "You need low latency, or your data must never leave your systems. Or you have pairs of better and worse answers.",
+    "Becker and Husain give a case: one support team gave the model about two hundred such pairs. In blind tests, managers chose the replies of the model over those of human agents, about two to one."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "So the obvious plan: you have hundreds of pages of product documents. Train on them, and the bot knows everything.",
+    "The same workshop says no. Pages of documents are not pairs of an input and an output. And two more signs say no: requirements that change often, and a broad scope, such as a general chatbot."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the new support agent. Before weeks of practice, you write a clear checklist. Then you test the agent on twenty real tickets.",
+    "Map it. The checklist is the prompt. The twenty tickets are the eval set. The weeks of practice are the fine-tune. You start practice only for a gap that the test showed."
+   ]
+  },
+  {
+   "id": "corbitt",
+   "beat": "SHOW",
+   "lines": [
+    "Kyle Corbitt gave a talk with a blunt message: you probably do not need fine-tuning. Start with a prompted model, and learn the real task and the real inputs first.",
+    "Fine-tune only when a specific limit appears. The cost is too high at your volume. The latency is too slow. Or the quality is not consistent."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now put the steps in order. Pause and guess. Which step comes first?",
+    "The eval set. Hamel Husain writes that you cannot fine-tune well without an eval system. Without evals, you cannot tell whether a fine-tune helped."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "So the order has four steps. One, build the eval set, as in Building a test set. Two, push prompting as far as it goes. It also puts your evals to the test.",
+    "Three, add RAG if the model needs facts. Four, fine-tune only for a clear gap that you measured."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "And count the hidden cost: maintenance. A fine-tune depends on its base model, the model that you started from. When the vendor retires the base, you train again."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So when is a gap worth a fine-tune? When the evals show it, the prompt and RAG cannot close it, and you have real pairs.",
+    "Put simply: evals first, the prompt second, RAG third, and training last. Next, three narrow tasks: one model or three, and where you can still train."
+   ]
+  }
+ ]
+}
