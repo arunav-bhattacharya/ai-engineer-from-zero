@@ -1,0 +1,87 @@
+{
+ "slug": "w08d8-trace",
+ "title": "The agent writes its own searches",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The queries that the model writes. Before, your code made a standalone rewrite of the query. Now the model writes the queries, as tool arguments.",
+    "The model sees the whole conversation. So a follow-up, such as: and on weekends, becomes a full query, with no separate rewrite call."
+   ]
+  },
+  {
+   "id": "tool",
+   "beat": "SHOW",
+   "lines": [
+    "The search policies tool takes a list of one to three queries. The model sends one query per part of the question, in help-doc words.",
+    "The tool runs hybrid search for each query, and it fuses the lists with R R F. Chunks that rank high in several lists rise to the top."
+   ]
+  },
+  {
+   "id": "weak",
+   "beat": "BREAK",
+   "lines": [
+    "Before, the bot refused when the best similarity was under a fixed threshold. Now the tool returns a WEAK note with no chunks, because weak chunks invite the model to guess.",
+    "The system prompt allows one retry with other words. If the second search is weak too, the agent gives the exact refusal sentence."
+   ]
+  },
+  {
+   "id": "shelf",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the reference librarian. The librarian reads the first book, sees the words returned payment, and goes back to the shelf for the fee schedule.",
+    "Map it. Each trip to the shelf is a search, and what the first book says decides the next trip."
+   ]
+  },
+  {
+   "id": "route",
+   "beat": "NAME",
+   "lines": [
+    "A multi-hop question needs one result before you know what to search next. Take this one: my payment, pay zero zero four three, failed. Will you try it again?",
+    "The router reads it. The question names the user's own payment, so the label is account, and the loop gets all five tools."
+   ]
+  },
+  {
+   "id": "status",
+   "beat": "SHOW",
+   "lines": [
+    "Claude cannot know the state of this payment, so its first call is the status tool. The user I D comes from login, so the tool sees only the payments of this user.",
+    "The status says failed. Only then does the agent know to search for returned payments."
+   ]
+  },
+  {
+   "id": "cite",
+   "beat": "SHOW",
+   "lines": [
+    "Next, the agent sends two queries in one call, one per part of the problem. Claude drafts a reply that cites two chunk I Ds.",
+    "The finish step confirms both I Ds, and the checker says yes. The reply says that returned payments get no retry, and that each one costs twenty-five dollars."
+   ]
+  },
+  {
+   "id": "gap",
+   "beat": "BREAK",
+   "lines": [
+    "Now compare the old bot. It runs one search with the raw question, and it never looks up the payment.",
+    "It can quote the retry rule, but it cannot tell this user that this payment failed. The agent pays its extra calls for that gap."
+   ]
+  },
+  {
+   "id": "ircot",
+   "beat": "SHOW",
+   "lines": [
+    "One search with the whole question often finds only one half. The I R C o T paper showed that such questions gain from a new search after each reasoning step.",
+    "On four multi-hop datasets, it improved retrieval by up to twenty-one points, and answers by up to fifteen."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So the model writes the queries, one per part. A weak result gets one retry, and a second hop can depend on the first.",
+    "Next: enough evidence, hard limits, and citations that work."
+   ]
+  }
+ ]
+}

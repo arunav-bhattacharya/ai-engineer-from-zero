@@ -1,0 +1,82 @@
+{
+ "slug": "w13d1-spans",
+ "title": "A turn as a tree of spans",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "lines": [
+    "A customer asks the helper about the late fee, and the helper refuses.",
+    "The trace file from Build the core holds one line for that turn: the policy route, the time, and a note that the turn refused.",
+    "So the turn refused. But which step made it refuse? The router, retrieval or the answer call? ..."
+   ]
+  },
+  {
+   "id": "statement",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think of the itemized statement for one card payment request. Each line is one step, with its cost and its time.",
+    "Now map it. The statement is a trace. Each line is a span. The total at the top is the root span, and the cost on a line is its tokens.",
+    "Where does the picture break? On trust. A card statement is the complete record of money.",
+    "A trace is a debug record. A trace can be cut short, or sampled. So the payments table stays the record of money."
+   ]
+  },
+  {
+   "id": "tree",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "So each turn becomes a tree of spans. The Open Telemetry blog shows the usual agent shape.",
+    "An invoke agent span on top. A chat span for each model call. And an execute tool span for each tool call.",
+    "For the helper, the root is invoke agent, bill pay helper. Under it sits a chat span for the router.",
+    "On the policy path, a retrieval span follows, then a chat span for the answer. On the account path, each step gets a chat span and an execute tool span."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now a policy turn of two point one seconds. The router, retrieval and the answer call sit inside it. Which child takes most of the time? Make a guess. ...",
+    "The answer call. One point seven seconds, against point three for the router and point one for retrieval.",
+    "One look at the tree shows which child took the time, or which child failed."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "BREAK",
+   "lines": [
+    "So why not trace only the model call? That span holds most of the time anyway.",
+    "Picture the late fee refusal with one chat span. Did retrieval find nothing? Or did the model ignore good chunks?",
+    "A trace with only the model call cannot tell a retrieval failure from a reasoning failure. So retrieval and every tool get their own span."
+   ]
+  },
+  {
+   "id": "open",
+   "beat": "HOW",
+   "lines": [
+    "So how does a span work? In the helper, a span is a Python with block, with three moments.",
+    "It opens, gets an I D, and remembers its parent. Your code adds facts as it learns them. Then it closes, records its time and status, and writes one J S O N line.",
+    "The parent link comes from a context var. It holds the span that you are inside, so a new span finds its parent by itself.",
+    "It plays the same role as the M D C in your JVM logging. And it also works with async code."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Two limits. The shared helper for local model calls returns text only. So local spans have a time, but no token counts.",
+    "Local tokens cost nothing, so the gap does no harm. The Claude spans carry real token counts.",
+    "And if the code inside a span raises, the span gets status error and the exception type. The exception still continues."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So, back to the question. Which step made the turn refuse? Read its tree from the root down, and stop at the first step that looks wrong.",
+    "A trace is the full record of one turn. Each step is a span, linked to its parent, so the turn becomes a tree.",
+    "Next: numbers by default, and text by choice."
+   ]
+  }
+ ]
+}

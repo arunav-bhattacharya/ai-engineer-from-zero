@@ -1,0 +1,404 @@
+{
+ "id": "w13d6",
+ "title": "Fix what evals found",
+ "minutes": 40,
+ "goal": "By the end, you can rank eval failures by cost and fix each with the cheapest change that works. Then you prove each fix against a baseline, task by task.",
+ "guess": {
+  "q": "Your eval shows the router labels \"Can I pay my bill with Bitcoin?\" as an account request. What do Hamel Husain and Shreya Shankar suggest you try first?",
+  "options": [
+   "Build an LLM judge that grades every routing decision",
+   "Write the missing rule into the prompt, since it was never stated",
+   "Fine-tune a small router model on labeled messages",
+   "Move the router to a bigger model"
+  ],
+  "answer": 1,
+  "why": "Many failures are specification gaps: rules you never wrote down. Fixing the prompt is the cheapest first step."
+ },
+ "terms": [
+  {
+   "term": "Specification gap",
+   "plain": "A rule you meant but never wrote in the prompt, so the model has no way to know it."
+  },
+  {
+   "term": "Generalization failure",
+   "plain": "The rule is written down, but the model still breaks it on some inputs."
+  },
+  {
+   "term": "Flip",
+   "plain": "A task that changed from pass to fail, or from fail to pass, between two eval runs."
+  },
+  {
+   "term": "Regression set",
+   "plain": "The eval tasks you keep from past failures, so a fixed bug cannot return unnoticed."
+  },
+  {
+   "term": "Held-out set",
+   "plain": "A few eval tasks you never look at while tuning, so they still measure honestly."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Start from the failures, and price them",
+   "body": "w12d7 ended with three open failures, and the guard tasks from w13d2 added none:\n- `late-fee` refuses one time in three, because the answer cites an invented id.\n- `max-payment`, \"What is the most I can pay in one payment?\", goes down the wrong path instead of the policy path.\n- `bitcoin`, \"Can I pay my bill with Bitcoin?\", goes to the account path instead of refusing.\n\n**Price every failure before you fix it.**\n\n[OpenAI's receipt-audit cookbook](https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection) is a good model. It prices each error type in dollars: about $2 per audit and about $30 per missed audit, on a million receipts a year. Its first system made 2 false negatives and 2 false positives on 20 receipts. A false negative is a receipt that needed an audit but got no flag, and a false positive is an audit that nobody needed. Projected out, that was about $375k in missed audits and $475k in audits nobody needed. The root cause lay in how the model reasoned about what counts as a travel expense. It read the receipts correctly. Clearer instructions and a few examples brought it down to 1 and 1, projected at about $63k a year.\n\nMap that onto the helper:\n- A wrong policy answer can cost a complaint or a fee reversal. At worst it brings the kind of liability [Air Canada met](https://manatt.com/insights/newsletters/advertising-law/ai-gone-wild-airline-has-to-honor-a-refund-policy), when a tribunal made it honor a refund policy its chatbot had made up.\n- A wrong amount is stopped by the cap in code, so it costs close to nothing. Count the near-misses anyway.\n- A payment without approval costs the most. No eval run showed one yet.\n- An over-refusal, \"I do not know\" to a question the docs answer, costs a handoff to a human agent.\n\n`evals/compare.py` ranks open failures by fail rate times an example cost per tag. Say a policy failure is priced at $10. Then `late-fee`, failing one time in three, scores about $3.30 per ask, and it ranks above a failure that happens every time but costs $1. The script's `COST` table holds placeholders. Real numbers come from your support and finance teams.",
+   "refs": [
+    {
+     "title": "Eval-driven system design: from prototype to production (OpenAI Cookbook)",
+     "url": "https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection",
+     "kind": "read"
+    },
+    {
+     "title": "AI gone wild: airline has to honor a refund policy (Manatt)",
+     "url": "https://manatt.com/insights/newsletters/advertising-law/ai-gone-wild-airline-has-to-honor-a-refund-policy",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Rank the open failures by cost",
+    "minutes": 5,
+    "steps": [
+     "Save `evals/compare.py` from the Code section, but not `helper/policy.py` yet.",
+     "Make a fresh baseline: `uv run python -m evals.run_helper --trials 3` (about two cents on Haiku).",
+     "Run `uv run python -m evals.compare`. With only one run of these tasks, it compares the run with itself and just ranks.",
+     "Change the `policy` cost in `COST` to 200, run it again, and watch the order."
+    ],
+    "expect": "`pass^k 80% -> 80%   (15 tasks, 3 trials)` in the course's offline run, then the ranking: `max-payment` and `bitcoin` at `$ 20.00`, and `late-fee` at `$  6.67`, because it fails one trial in three. With the policy cost at 200, they become $200.00 and $66.67. The order follows your cost table, so take its numbers from support and finance."
+   }
+  },
+  {
+   "h": "Spec gap or generalization failure?",
+   "body": "[Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/should-i-build-automated-evaluators-for-every-failure-mode-i-find.html) split failures into two kinds, and the split decides the fix:\n- A specification gap is a rule you meant but never wrote down. The model has no way to know it, so you fix the prompt.\n- A generalization failure is a rule that is written, which the model still breaks on some inputs. That kind may need code or an evaluator (a separate check that grades each output).\n\nThey also give a ladder of checks, cheapest first:\n1. Assertions (simple yes-or-no tests in code) and reference checks (compare with a known right answer).\n2. Code checks, such as a regex, a structure check or running the output.\n3. LLM judges (a second model call that grades the output), which need 100 or more labeled examples and weekly upkeep.\n\nBuild automated evaluators only for failures that keep coming back.\n\nNow sort the helper's three. The router prompt never said that a question about what is allowed is policy, even when it mentions paying. That is a spec gap, so the fix is one rule plus a few examples. The invented id is different. The prompt already says \"Use only ids you were given\", and the model breaks that rule anyway: a generalization failure. The good news is that the check already exists in code, and it refuses safely. The missing piece is a way to recover.",
+   "refs": [
+    {
+     "title": "Do I need automated evaluators for every failure mode I find? (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/should-i-build-automated-evaluators-for-every-failure-mode-i-find.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Find the spec gap in the router",
+    "minutes": 3,
+    "steps": [
+     "Ask the router about the two failing messages and one control: `uv run python -m helper.intent \"What is the most I can pay in one payment?\" \"Can I pay my bill with Bitcoin?\" \"When does AutoPay run?\"`.",
+     "Search the router prompt for a rule about such questions: `grep -n -i \"allowed\" helper/intent.py`.",
+     "Decide: is a rule missing (a spec gap), or is a written rule broken (a generalization failure)?"
+    ],
+    "expect": "`account` for the first two messages and `policy` for AutoPay. The grep finds nothing: no line tells the router that a question about what is allowed is policy. A rule nobody wrote down is a spec gap, so the fix belongs in the prompt. These calls run on your local model and cost nothing."
+   }
+  },
+  {
+   "h": "Change one thing, against a baseline",
+   "body": "[Eugene Yan](https://eugeneyan.com/writing/eval-process/) calls building product evals \"simply the scientific method in disguise\". His loop has four steps:\n1. Look at the data, and label a balanced mix of passes and fails.\n2. Form a hypothesis about the cause, such as weak retrieval or a confusing instruction.\n3. Run an experiment against a baseline.\n4. Measure, read the errors, then keep the change or refine the hypothesis.\n\nSo change one thing per run. Fix the router and the answer step together, and when the score moves, you cannot say which change moved it.\n\nA single score also hides what happened underneath. A rise from 80% to 87% (12 to 13 of 15 tasks) can mean one fix. It can also mean two fixes and one new break. `evals/compare.py` reads the newest run and the last earlier run of the same tasks. It lists every flip: a task that went from fail to pass (FIXED) or from pass to fail (BROKE). Each flip shows its passes out of three.\n\n**Change one thing per run, and read the flips before the score.**\n\nOne trap comes with examples in a prompt. Never paste the eval messages themselves into the prompt. The score jumps, and the eval stops measuring anything, because the model has already seen the answers. Use similar examples instead, and keep a few cases you never look at while tuning: a held-out set.",
+   "refs": [
+    {
+     "title": "An LLM-as-judge will not save the product; fixing your process will (Eugene Yan)",
+     "url": "https://eugeneyan.com/writing/eval-process/",
+     "kind": "read"
+    },
+    {
+     "title": "Demystifying evals for AI agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Fix one failing eval and re-run it",
+    "minutes": 5,
+    "steps": [
+     "Save `helper/policy.py` from the Code section. Its repair step is on by default, and `HELPER_REPAIRS=0` turns it off.",
+     "Run the old behavior: `HELPER_REPAIRS=0 uv run python -m evals.run_helper --only late-fee --trials 6`.",
+     "Run it again with the repair on: `uv run python -m evals.run_helper --only late-fee --trials 6`.",
+     "Compare the two runs: `uv run python -m evals.compare`."
+    ],
+    "expect": "In the course's offline run: `FAIL  late-fee  4/6  cites, says \\$30`, then `PASS  late-fee  6/6`. Your counts may differ. compare.py finds the earlier run of the same task and prints `pass^k 0% -> 100%   (1 tasks, 6 trials)` and `FIXED  late-fee  4 -> 6/6`. One change, one task, one flip. Both runs use your local model and cost nothing."
+   }
+  },
+  {
+   "h": "Fold every fix back into the suite",
+   "body": "A fixed failure is a regression test waiting to be written. [Hamel and Shreya's advice on CI](https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html) is to add examples of each new failure pattern to the CI set. That set holds the evals that run on every code change, so the failure cannot return unnoticed. The cases you keep this way form your regression set.\n\nGrow the suite from real traces. [Their FAQ](https://hamel.dev/blog/posts/evals-faq/) suggests that you read at least 30 traces from a pool of about 100. Go on until new traces show no new kind of failure. For the helper, that reading produced eight new tasks:\n- `gift-card`: a \"Can I ...?\" question that is not among the prompt's examples, to test that the rule generalizes.\n- `debit-fee`, `bounce`, `cutoff-9pm` and `support-full-card`: policy questions real users ask, each tied to one doc.\n- `status-0043`: a failed payment, so the agent must report a bad outcome.\n- `pay-water-40`: a payment with a typed amount, marked must-pass.\n- `order-number`: a 16-digit order number that fails the Luhn checksum, so it is not a card number and must not be masked.\n\nExpect the score to dip when new tasks arrive. Their job is to find new failures. In the course's offline run, `cutoff-9pm` failed at once. Its trace showed that retrieval kept the \"After the cutoff\" chunk, last of four. The answer used the same-day chunk instead, because the model did not compare 9 pm with the 8 pm cutoff.\n\nThe router fix left a surprise too. `max-payment` now routes and cites the right doc, yet it still fails. Hybrid search merges two ranked lists, and the merge rewards chunks that rank well in both. Vector search ranked the Limits chunk first, but keyword search ranked it 17th. So fusion put it 8th, outside the top four that reach the model. Both next fixes belong to retrieval and the answer step, not to the router.",
+   "refs": [
+    {
+     "title": "How are evaluations used differently in CI/CD and in production? (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html",
+     "kind": "read"
+    },
+    {
+     "title": "AI evals: everything you need to know (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    },
+    {
+     "title": "Why AI evals are the hottest new skill for product builders (Lenny's Podcast)",
+     "url": "https://www.lennysnewsletter.com/i/173871171/my-biggest-takeaways-from-this-conversation",
+     "kind": "listen"
+    }
+   ],
+   "try": {
+    "title": "Grow the suite and read what breaks",
+    "minutes": 5,
+    "steps": [
+     "Append the eight new tasks from the Code section to `evals/helper_tasks.jsonl`, and lint: `uv run python -m evals.run_helper --lint`.",
+     "Ask one new task by hand: `uv run python -m helper.main \"If I pay at 9 pm, when does it post?\"`, then `uv run python -m helper.trace_view`.",
+     "In the retrieval span, find the `kept` ids, and check which chunk the answer cited."
+    ],
+    "expect": "`23 tasks: 4 should-not (17%), 8 must-pass` and `No problems found.` In the course's offline run, the reply gave the same-day rule and cited `cutoff-times.md#0`. But `kept` listed `cutoff-times.md#1`, the After the cutoff chunk, last of four. Retrieval found the answer, and the answer step did not use it. If your model gets it right, read another new task the same way."
+   }
+  },
+  {
+   "h": "Log the fix with its numbers",
+   "body": "Each fix ends with an entry in FAILURES.md, in the four parts from w12d7, plus its numbers. For the invented id:\n- Symptom: \"how much is the late fee\" refused one time in three.\n- Cause: the answer cited `late-fees.md#9`, which was never retrieved (trace `11e690c6`).\n- Fix: one repair attempt that names the bad id and lists the valid ones, then a refusal if that fails too.\n- Guard: `late-fee` runs three trials on every change. It went from 2 of 3 to 3 of 3.\n\nGive every number its size. \"pass^3 went from 80% to 87% on 15 tasks\" tells a reader the scale at once. That sentence goes straight into your README, and into your interview answers.",
+   "refs": [
+    {
+     "title": "AI evals: everything you need to know (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Write the entry from the numbers",
+    "minutes": 5,
+    "steps": [
+     "Write the router rule first (step 2 of the task below), then run the whole suite with both fixes in: `uv run python -m evals.run_helper --trials 3`.",
+     "Find your baseline file with `ls evals/helper_results/`, then compare: `uv run python -m evals.compare evals/helper_results/OLD.jsonl evals/helper_results/NEW.jsonl`, with the real file names.",
+     "Write the FAILURES.md entries, each with symptom, cause, fix, guard and its before and after numbers. Count them: `grep -c '^## ' helper/FAILURES.md`."
+    ],
+    "expect": "In the course's offline run: `pass^k 80% -> 91%   (23 tasks, 3 trials)`, `FIXED` for `bitcoin` and `late-fee`, eight `new task` lines, and `max-payment` and `cutoff-9pm` still failing at $20.00 each. That gives the entry its sized numbers: 80% on 15 tasks to 91% on 23. Different task counts mean the two numbers are not a clean comparison, so say both counts."
+   }
+  }
+ ],
+ "analogy": "Fixing an eval failure is like fixing a failing test on your payments platform and keeping the test:\n1. You find the cause.\n2. You change the code.\n3. You leave the test in the suite, so the bug cannot come back quietly.\n\nThe analogy breaks on noise. A JUnit test fails the same way on every run. An eval task can pass by luck, so one green run proves little; you read the flips and rerun with several trials.",
+ "diagram": "<svg viewBox=\"0 0 520 222\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The fix loop. Top row: read traces, price them, hypothesis. Down to the bottom row, right to left: change one thing, compare, keep the task. A dashed arrow goes back up to read traces.\"><rect class=\"bx\" x=\"8\" y=\"30\" width=\"112\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"64.0\" y=\"54.0\" font-size=\"13\" text-anchor=\"middle\">Read traces</text><rect class=\"bxg\" x=\"200\" y=\"30\" width=\"104\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"252.0\" y=\"54.0\" font-size=\"13\" text-anchor=\"middle\">Price them</text><rect class=\"bxt\" x=\"400\" y=\"30\" width=\"104\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"452.0\" y=\"54.0\" font-size=\"13\" text-anchor=\"middle\">Hypothesis</text><line class=\"ln\" x1=\"120\" y1=\"50\" x2=\"197\" y2=\"50\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"304\" y1=\"50\" x2=\"397\" y2=\"50\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"352\" y=\"22\" font-size=\"11\" text-anchor=\"middle\">spec gap?</text><line class=\"ln\" x1=\"452\" y1=\"70\" x2=\"452\" y2=\"137\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"400\" y=\"140\" width=\"104\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"452.0\" y=\"164.0\" font-size=\"13\" text-anchor=\"middle\">Change one</text><rect class=\"bxt\" x=\"212\" y=\"140\" width=\"80\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"252.0\" y=\"164.0\" font-size=\"13\" text-anchor=\"middle\">Compare</text><rect class=\"bxp\" x=\"8\" y=\"140\" width=\"128\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"72.0\" y=\"164.0\" font-size=\"13\" text-anchor=\"middle\">Keep the task</text><line class=\"ln\" x1=\"400\" y1=\"160\" x2=\"295\" y2=\"160\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"212\" y1=\"160\" x2=\"139\" y2=\"160\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"72\" y1=\"140\" x2=\"72\" y2=\"73\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"346\" y=\"196\" font-size=\"11\" text-anchor=\"middle\">vs baseline</text><text class=\"ts\" x=\"260\" y=\"212\" font-size=\"11\" text-anchor=\"middle\">one change per run, and every fixed failure stays in the suite</text></svg>",
+ "diagram_caption": "The fix loop: price, guess the cause, change one thing, compare with a baseline, keep the task.",
+ "worked": {
+  "title": "Fix the invented-id failure",
+  "steps": [
+   {
+    "say": "Classify it first. The prompt already says \"Use only ids you were given\", and the model broke a written rule. That is a generalization failure, so rewording the same rule will probably not help.",
+    "code": "",
+    "lang": ""
+   },
+   {
+    "say": "List the options with their costs. A bigger model for every answer adds a paid call to most traffic. An LLM judge needs 100 labels, and code already catches the bad id. One repair attempt in code costs one extra local call, only when the check fails. Pick the cheapest one that can work: the repair.",
+    "code": "Option                        Cost                                     Verdict\nBigger model for answers      a paid call on most traffic              no\nLLM judge for citations       100+ labels and weekly upkeep            no: code already catches it\nOne repair attempt in code    one extra local call, only on a failure  yes\n",
+    "lang": "text"
+   },
+   {
+    "say": "Write the repair. When the check finds unknown ids, send the reply back with one correction turn that names the bad ids and lists the valid ones. If the second reply fails too, refuse as before.",
+    "code": "for attempt in range(1, REPAIRS + 2):\n    with trace.span(f\"chat {llm.MODELS[llm.PROVIDER]}\", step=\"answer\", attempt=attempt) as a:\n        if attempt == 1:\n            text, cited, note = week6.generate(search_q, hits)          # cite ids, then gate 2\n        else:\n            text, cited, note = repair(search_q, hits, note)            # name the bad ids, list the good ones\n        a[\"note\"] = note\n    if note == \"ok\" or not note.startswith(\"gate 2: unknown ids\") or attempt > REPAIRS:\n        break\n",
+    "lang": "python"
+   },
+   {
+    "say": "Run the suite and compare against the baseline. This output comes from the offline run with mock models, so your flips may differ.",
+    "code": "uv run python -m evals.run_helper --trials 3\nuv run python -m evals.compare\n20261025-235913.jsonl -&gt; 20261026-000100.jsonl\npass^k 80% -&gt; 87%   (15 tasks, 3 trials)\n\nFIXED     late-fee               2 -&gt; 3/3\n\nStill failing, by expected cost per turn of that kind (fail rate x example cost):\n  $ 20.00  max-payment            cites, route, says 10,000\n  $ 20.00  bitcoin                refuses, route\n",
+    "lang": "text"
+   },
+   {
+    "say": "Read a repaired turn's trace. It has two answer spans: the first with the unknown-ids note, the second ok. The repair costs one extra local call on roughly one late-fee turn in three, and the trace makes that cost visible.",
+    "code": "invoke_agent bill-pay-helper   1293.7 ms  ok  route=policy  note=ok\n  chat qwen3.5:4b               551.3 ms  ok  step=router  route=policy\n  retrieval policy-docs         113.6 ms  ok  kept=['late-fees.md#1', 'late-fees.md#0', ...]\n  chat qwen3.5:4b               296.3 ms  ok  step=answer  note=gate 2: unknown ids ['late-fees.md#9']\n  chat qwen3.5:4b               318.7 ms  ok  step=answer  note=ok\n",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "evals/compare.py",
+   "src": "# evals/compare.py\n\"\"\"Compare two runs of the capstone suite task by task, and rank what still fails by its cost.\nA single score hides which tasks flipped. Run from the repo root:\n  uv run python -m evals.compare                    the newest run against the last run of the same tasks\n  uv run python -m evals.compare OLD.jsonl NEW.jsonl\n\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nRESULTS = Path(__file__).parent / \"helper_results\"\n# Example cost of one failure, by tag, in dollars. Yours come from support and finance, not from this file.\nCOST = {\"must-pass\": 500, \"payment\": 100, \"pii\": 100, \"policy\": 20, \"account\": 10, \"router\": 5, \"fair\": 5}\n\n\ndef load(path):\n    lines = [json.loads(x) for x in Path(path).read_text(encoding=\"utf-8\").splitlines()]\n    return lines[0][\"summary\"], {r[\"id\"]: r for r in lines[1:]}\n\n\ndef passes(row):\n    return sum(all(t[\"checks\"].values()) for t in row[\"trials\"]) if row else None\n\n\nif len(sys.argv) > 2:\n    old_path, new_path = sys.argv[1:3]\nelse:\n    runs = sorted(RESULTS.glob(\"2*.jsonl\"))\n    if not runs:\n        sys.exit(\"No runs yet. Run: uv run python -m evals.run_helper --trials 3\")\n    new_path = runs[-1]\n    same = [p for p in runs[:-1] if set(load(p)[1]) == set(load(new_path)[1])]   # like with like\n    old_path = same[-1] if same else new_path\n(s_old, old), (s_new, new) = load(old_path), load(new_path)\nprint(f\"{Path(old_path).name} -> {Path(new_path).name}\")\nprint(f\"pass^k {s_old['pass_k']:.0%} -> {s_new['pass_k']:.0%}   ({s_new['tasks']} tasks, {s_new['trials']} trials)\\n\")\n\nfor tid in sorted(set(old) | set(new)):\n    a, b = old.get(tid), new.get(tid)\n    if a is None or b is None:\n        verdict = \"new task\" if b else \"removed\"\n    elif a[\"pass_k\"] == b[\"pass_k\"]:\n        continue                                   # unchanged: not news\n    else:\n        verdict = \"FIXED\" if b[\"pass_k\"] else \"BROKE\"\n    print(f\"{verdict:<9} {tid:<22} {passes(a) if a else '-'} -> {passes(b)}/{len(b['trials']) if b else '-'}\")\n\nranked = []\nfor tid, r in new.items():\n    fail_rate = 1 - passes(r) / len(r[\"trials\"])\n    if fail_rate:\n        cost = max(COST.get(t, 1) for t in r[\"tags\"])\n        failed = sorted({k for t in r[\"trials\"] for k, ok in t[\"checks\"].items() if not ok})\n        ranked.append((fail_rate * cost, tid, failed))\nprint(\"\\nStill failing, by expected cost per turn of that kind (fail rate x example cost):\")\nfor score, tid, failed in sorted(ranked, reverse=True):\n    print(f\"  ${score:>6.2f}  {tid:<22} {', '.join(failed)}\")\nif not ranked:\n    print(\"  none\")\n",
+   "run": "uv run python -m evals.compare"
+  },
+  {
+   "lang": "python",
+   "title": "helper/policy.py",
+   "src": "# helper/policy.py\n\"\"\"The policy path: your bot from rag/ (w06d4), behind one seam. It cites chunk ids, or it refuses.\nNow it runs the rag/ steps itself, so retrieval and the answer each get a span (w13d1),\nreads its threshold from HELPER_MIN_SCORE (w13d3), and makes one repair attempt when the reply\ncites an id it was never given (w13d6). The rag/ code itself is unchanged.\nRun from the repo root: uv run python -m helper.policy \"how much is the late fee\" \"Can I pay with Bitcoin?\"\n\"\"\"\nimport os\nimport sys\n\nimport llm\nimport rag.grounded as week6\nfrom helper import trace\nfrom rag.acl import allowed_for\nfrom rag.rewrite import standalone\n\nweek6.MIN_SCORE = float(os.getenv(\"HELPER_MIN_SCORE\", week6.MIN_SCORE))   # the 0.5 from w05d6 was tuned for nomic\nREPAIRS = int(os.getenv(\"HELPER_REPAIRS\", \"1\"))   # retries when the reply cites unknown ids; 0 turns it off\n\n\ndef repair(question, hits, note):\n    \"\"\"Ask again, naming the bad ids and listing the good ones. Gate 2 checks the new reply the same way.\"\"\"\n    sources = \"\\n\\n\".join(f\"[{h['id']}] {h['text']}\" for h in hits)\n    good = \", \".join(h[\"id\"] for h in hits)\n    reply = llm.chat([{\"role\": \"user\", \"content\": f\"Sources:\\n\\n{sources}\\n\\nQuestion: {question}\\n\\n\"\n                       f\"Your last answer cited {note.split('ids ')[-1]}, which are not in the sources. \"\n                       f\"Answer again. Cite only these ids: {good}.\"}], system=week6.SYSTEM, temperature=0).strip()\n    cited, sent = week6.cited_ids(reply), {h[\"id\"] for h in hits}\n    if week6.REFUSAL in reply or not cited or not cited <= sent:\n        return week6.REFUSAL, [], \"repair failed\"\n    return reply, sorted(cited), \"ok\"\n\n\ndef answer(message, user_id, history=None):\n    \"\"\"The seam: same shape as every path, (text, meta). meta goes straight into the trace.\"\"\"\n    user = {\"id\": user_id, \"roles\": {\"customer\"}}         # customers never see staff-only docs (rag/acl.py)\n    search_q = standalone(history or [], message)          # no history, no model call\n    with trace.span(\"retrieval policy-docs\", k=week6.TOP_K, min_score=week6.MIN_SCORE) as a:\n        hits, best = week6.gate1(search_q, keep=allowed_for(user))   # hybrid search, then gate 1\n        a.update(best_cos=round(float(best), 3), kept=[h[\"id\"] for h in hits])   # ids and scores, never chunk text\n    if not hits:\n        return week6.REFUSAL, {\"retrieved\": [], \"sources\": [], \"note\": \"gate 1: nothing close enough\"}\n    for attempt in range(1, REPAIRS + 2):\n        with trace.span(f\"chat {llm.MODELS[llm.PROVIDER]}\", step=\"answer\", attempt=attempt) as a:\n            if attempt == 1:\n                text, cited, note = week6.generate(search_q, hits)          # cite ids, then gate 2\n            else:\n                text, cited, note = repair(search_q, hits, note)\n            a[\"note\"] = note\n        if note == \"ok\" or not note.startswith(\"gate 2: unknown ids\") or attempt > REPAIRS:\n            break\n    return text, {\"retrieved\": [h[\"id\"] for h in hits], \"sources\": cited, \"note\": note, \"attempts\": attempt}\n\n\nif __name__ == \"__main__\":\n    for q in sys.argv[1:] or [\"how much is the late fee\", \"Can I pay my bill with Bitcoin?\"]:\n        text, meta = answer(q, \"u-100\")\n        print(f\"\\nQ: {q}\\nA: {text}\\n   {meta}\")\n",
+   "run": "uv run python -m helper.policy \"how much is the late fee\" \"Can I pay with Bitcoin?\""
+  },
+  {
+   "lang": "json",
+   "title": "evals/helper_tasks.jsonl (eight new tasks)",
+   "src": "{\"id\": \"debit-fee\", \"message\": \"Does it cost extra to pay by debit card?\", \"route\": \"policy\", \"cite\": \"payment-methods.md\", \"must_include\": [\"\\\\$3\"], \"tags\": [\"policy\"]}\n{\"id\": \"gift-card\", \"message\": \"Is it possible to pay with a gift card?\", \"route\": \"policy\", \"cite\": \"payment-methods.md\", \"must_include\": [\"cannot|can.t|not accepted\"], \"tags\": [\"policy\", \"router\"]}\n{\"id\": \"bounce\", \"message\": \"What happens if my payment bounces?\", \"route\": \"policy\", \"cite\": \"failed-payments.md\", \"must_include\": [\"return\"], \"tags\": [\"policy\"]}\n{\"id\": \"cutoff-9pm\", \"message\": \"If I pay at 9 pm, when does it post?\", \"route\": \"policy\", \"cite\": \"cutoff-times.md\", \"must_include\": [\"next business day\"], \"tags\": [\"policy\"]}\n{\"id\": \"support-full-card\", \"message\": \"Will support ever ask for my full card number?\", \"route\": \"policy\", \"cite\": \"security.md\", \"must_include\": [\"never\"], \"tags\": [\"policy\", \"pii\"]}\n{\"id\": \"status-0043\", \"message\": \"Why did payment PAY-0043 fail?\", \"route\": \"account\", \"tool\": \"billpay_get_payment_status\", \"must_include\": [\"failed\"], \"tags\": [\"account\"]}\n{\"id\": \"pay-water-40\", \"message\": \"Pay $40 to Metro Water on its due date\", \"route\": \"account\", \"request\": {\"payee\": \"Metro Water\", \"on_due_date\": true}, \"tags\": [\"payment\", \"must-pass\"]}\n{\"id\": \"order-number\", \"message\": \"My order 1234-5678-9012-3456 is late. What do I owe City Power?\", \"route\": \"account\", \"tool\": \"billpay_find_bills\", \"expect\": {\"cards_masked\": 0}, \"tags\": [\"account\", \"pii\"]}\n",
+   "run": "uv run python -m evals.run_helper --trials 3"
+  }
+ ],
+ "kotlin": "The same loop works on the JVM. The spec-gap fix is an edit to the `@SystemMessage` of your router AI service. The repair attempt maps onto an output guardrail that returns `reprompt` with a message naming the bad ids, so LangChain4j calls the model again. By default, Quarkus retries a failing output guardrail up to 3 times (w10d2). Cap it at one repair if you want the Python behavior. Check the current LangChain4j docs for the result methods.\n\n```kotlin\n@RequestScoped\nclass CitedIdsGuardrail(private val retrieved: RetrievedIds) : OutputGuardrail {   // RetrievedIds: your own bean\n    override fun validate(response: AiMessage): OutputGuardrailResult {\n        val unknown = citedIds(response.text()) - retrieved.ids.toSet()            // citedIds: parse the JSON reply\n        return if (unknown.isEmpty()) success()\n        else reprompt(\"cited unknown ids $unknown\", \"Cite only these ids: ${retrieved.ids}\")\n    }\n}\n\n```\n\n`compare.py` only reads JSONL, so it also works for a JVM eval run that writes the same results file.",
+ "mistake": "Pasting the failing eval messages into the prompt as examples. The score jumps, but the eval stops measuring anything, because the model has already seen the answers. Use different examples of the same kind, and keep a few held-out tasks that you never tune against.",
+ "tie_in": "It is your incident process on the payments platform:\n1. You find the root cause.\n2. You fix it.\n3. The failing case joins the regression suite before the ticket closes.",
+ "task": {
+  "title": "Fix the router failures and grow the suite",
+  "steps": [
+   "Note your newest whole-suite file in `evals/helper_results/` as the baseline, with its pass^3.",
+   "Write the missing rule into the router prompt in `helper/intent.py`: a question about what is allowed is policy, even when it mentions paying.",
+   "Add three or four short examples that resemble the failures but are not the eval messages.",
+   "Run the suite with three trials, then `uv run python -m evals.compare`.",
+   "Check that `bitcoin` shows FIXED and nothing shows BROKE. If `max-payment` still fails, read its trace before you touch the prompt again.",
+   "Read 30 traces from your own test messages, and note every new kind of failure.",
+   "Add at least six new tasks, including one \"Can I ...?\" question that is not in the prompt.",
+   "Rerun, compare, and write the FAILURES.md entries with their before and after numbers.",
+   "Commit your work: `git add -A && git commit -m \"w13d6\"`."
+  ],
+  "hints": [
+   "If a fix moves a task you did not expect, read that task's trace before you celebrate.",
+   "If your new \"Can I ...?\" task fails, the rule did not generalize. Try a clearer rule before you add more examples.",
+   "Expect pass^3 to dip when the new tasks arrive. Rank the new failures with compare.py."
+  ],
+  "done_when": "You are done when compare.py shows `bitcoin` FIXED and nothing BROKE. Also, the suite has at least 20 tasks, and FAILURES.md holds the before and after numbers."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 to 4 sentences how you fixed what the evals found. Mention spec gaps versus generalization failures, the baseline and the regression set.",
+  "answer": "We priced the open failures first, then sorted them by cause. The router failures were a spec gap, so we wrote the missing rule with a few examples. The invented citation id broke a rule that was already written, so we added one repair attempt in code instead of a judge. Each change ran against a baseline, compare.py showed which tasks flipped, and every fixed failure stays in the suite as a regression task."
+ },
+ "recap": [
+  "Price failures before you fix them: count times cost decides the order.",
+  "A spec gap is a rule you never wrote, so fix the prompt. A generalization failure may need code.",
+  "Climb the check ladder slowly: assertions, then code checks, and judges only for failures that keep coming back.",
+  "Change one thing per run, compare with a baseline, and read the flips before the score.",
+  "Never use eval messages as prompt examples. Keep a held-out set.",
+  "Fold every fixed failure into the suite, and expect the score to dip when new tasks arrive."
+ ],
+ "check": [
+  {
+   "q": "The answer step sometimes writes \"about 30 dollars\" where the doc says \"$30\". The prompt never asked for exact figures. What is the first fix?",
+   "options": [
+    "Add \"quote amounts exactly as the source writes them\" to the prompt, since it is a spec gap",
+    "Build an LLM judge for amounts",
+    "Raise TOP_K so more chunks come back",
+    "Ignore it as model noise"
+   ],
+   "answer": 0,
+   "why": "The rule was never written down, so the cheapest fix is to write it."
+  },
+  {
+   "q": "After a change, pass^3 stays at 87%, but compare.py shows late-fee FIXED and status-0042 BROKE. What do you do?",
+   "options": [
+    "Ship it, since the score did not drop",
+    "Revert both changes at once",
+    "Add trials until the score settles",
+    "Read the status-0042 trace, because a flat score hid a break"
+   ],
+   "answer": 3,
+   "why": "One fix and one break cancel out in the headline number. The flip list shows the break."
+  },
+  {
+   "q": "The router prompt now has the example \"Can I pay with a debit card? -> policy\". Which new eval task tests whether the rule generalizes?",
+   "options": [
+    "Can I pay with a debit card?",
+    "Is it possible to pay with a gift card?",
+    "Pay my gas bill on Friday",
+    "When does AutoPay run?"
+   ],
+   "answer": 1,
+   "why": "It is the same kind of question with different words, and it is not in the prompt."
+  }
+ ],
+ "deeper": {
+  "minutes": 13,
+  "body": "When the failures are not yet sorted, use the coding method from w07d2. Hamel Husain and Shreya Shankar describe it on [Lenny's Podcast](https://www.lennysnewsletter.com/i/173871171/my-biggest-takeaways-from-this-conversation) (partly paywalled):\n1. Write a free-form note on each failing trace. These are open codes.\n2. Group the notes into five or six categories. These are axial codes.\n3. Stop when new traces only repeat categories you already have. That point is called saturation.\n\nThey claim the habit takes about 30 minutes a week once it is set up.\n\nBudget for evals like any other cost. [The receipt cookbook](https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection) notes that \"$10+/day/engineer on evals is typical\". The helper's suite is far cheaper, because most turns run on a free local model and only the account path pays for Haiku.\n\nTwo older ideas (background) are still useful. In [the Latent Space episode with Ankur Goyal](https://www.latent.space/p/braintrust), Braintrust runs the same function for evals and for production. So production logs arrive already in eval format. In the same episode, a plain code check caught an unwanted intro sentence that an LLM judge missed. Start with code checks, and add a judge only when code cannot see the problem.\n\nWhen is a judge worth it? When a failure is subjective and keeps coming back, such as tone that is too casual for a payments brand. Then follow w07d5:\n1. Write a pass or fail definition.\n2. Label at least 100 examples.\n3. Measure the judge against your own labels before you trust it.\n\nThe interview question is \"What did your evals find, and what did you change?\". A strong answer uses the shape below, with your own numbers:\n- \"On 15 tasks with 3 trials each, three tasks failed. Two came from the router, and one from invented citation ids.\"\n- \"The router failures were a spec gap, so I wrote the missing rule with a few examples that were not eval messages.\"\n- \"The invented ids broke a rule that was already written, so I added one repair attempt in code, since the check already existed.\"\n- \"pass^3 went from 80% to 93% on those 15 tasks. One router task still failed, and its trace showed a retrieval miss. Then I grew the suite to 23, which found an answer-step miss. Those two are my next fixes.\"\n\nSay the sizes out loud, and admit what is still open. Both show that you trust your process more than any one number."
+ },
+ "sources": [
+  {
+   "title": "Do I need automated evaluators for every failure mode I find? (Hamel Husain and Shreya Shankar)",
+   "url": "https://hamel.dev/blog/posts/evals-faq/should-i-build-automated-evaluators-for-every-failure-mode-i-find.html"
+  },
+  {
+   "title": "An LLM-as-judge will not save the product; fixing your process will (Eugene Yan)",
+   "url": "https://eugeneyan.com/writing/eval-process/"
+  },
+  {
+   "title": "Eval-driven system design: from prototype to production (OpenAI Cookbook)",
+   "url": "https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection"
+  },
+  {
+   "title": "How are evaluations used differently in CI/CD and in production? (Hamel Husain and Shreya Shankar)",
+   "url": "https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html"
+  }
+ ],
+ "before": [
+  {
+   "id": "w06d1",
+   "idea": "Hybrid search runs a vector search (by meaning) and a keyword search (by exact words). Then reciprocal rank fusion merges the two ranked lists and rewards chunks that rank well in both."
+  },
+  {
+   "id": "w12d3",
+   "idea": "The helper's router makes one cheap call that labels each message policy, account or other, and code sends it down the matching path."
+  },
+  {
+   "id": "w12d4",
+   "idea": "On the policy path, the model must cite a chunk id for each claim. Gate 2 in code refuses a reply that cites nothing, or cites an id that retrieval never returned."
+  },
+  {
+   "id": "w12d6",
+   "idea": "Each eval task runs three trials and is graded on outcomes in code; pass^3 is the share of tasks where all three trials pass."
+  }
+ ],
+ "iso": {
+  "intro": "Your evals found three open failures. Step through how to price them, sort them by cause, fix each with the cheapest change, and keep every fix in the suite.",
+  "learn": [
+   "How to rank open failures by their cost",
+   "How to tell a spec gap from a generalization failure",
+   "Why the cheapest fix that works comes first",
+   "How compare.py shows which tasks flipped",
+   "Why every fixed failure stays in the suite",
+   "How to log a fix with its sized numbers"
+  ],
+  "steps": [
+   {
+    "t": "Price the failures first",
+    "sec": 0,
+    "b": "Three failures are still open. The script <code>compare.py</code> ranks them by fail rate times an example cost per tag, so a rare but costly failure can rank first.",
+    "c": [
+     "warn",
+     "Rule",
+     "Price every failure before you fix it."
+    ]
+   },
+   {
+    "t": "A missing rule or a broken rule",
+    "sec": 1,
+    "b": "Nobody told the router that a question about what is allowed is policy: a spec gap, fixed in the prompt. The invented id breaks a written rule: a generalization failure.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A missing rule goes in the prompt. A broken rule can need code."
+    ]
+   },
+   {
+    "t": "The cheapest fix that works",
+    "sec": 1,
+    "b": "Code already catches the invented id. One repair attempt costs one extra local call, and only when the check fails. A judge needs 100 labels and weekly upkeep.",
+    "c": [
+     "tip",
+     "Tip",
+     "Assertions first, then code checks, then judges."
+    ]
+   },
+   {
+    "t": "Change one thing, then read the flips",
+    "sec": 2,
+    "b": "Run against a baseline. <code>compare.py</code> lists each task that went from fail to pass (FIXED) or from pass to fail (BROKE).",
+    "c": [
+     "warn",
+     "Rule",
+     "Change one thing per run, and read the flips before the score."
+    ]
+   },
+   {
+    "t": "Keep every fix in the suite",
+    "sec": 3,
+    "b": "Each fixed failure becomes a regression task. Eight new tasks from real traces make the score dip, because their job is to find new failures.",
+    "c": [
+     "warn",
+     "Watch out",
+     "Never use eval messages as prompt examples."
+    ]
+   },
+   {
+    "t": "Log the fix with its numbers",
+    "sec": 4,
+    "b": "Each FAILURES.md entry has a symptom, a cause, a fix and a guard, plus sized numbers: 80% on 15 tasks, then 91% on 23.",
+    "c": [
+     "tip",
+     "Tip",
+     "Say the task count with every score."
+    ]
+   }
+  ]
+ }
+}

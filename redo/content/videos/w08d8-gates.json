@@ -1,0 +1,85 @@
+{
+ "slug": "w08d8-gates",
+ "title": "Evidence, limits and citations",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Enough evidence. An agent stops searching when it thinks it is done, and that can be too early.",
+    "So before a reply leaves, a checker asks one question: does the evidence hold everything needed to answer? Researchers call this sufficient context."
+   ]
+  },
+  {
+   "id": "google",
+   "beat": "PAIN",
+   "lines": [
+    "Google Research found that models rarely admit that they do not know when the context falls short. They guess instead.",
+    "For one model, wrong answers rose from ten point two percent with no context, to sixty-six point one percent with insufficient context."
+   ]
+  },
+  {
+   "id": "colleague",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the library. Before the librarian hands over an answer, a colleague reads the question and the open books, and asks: do these books answer all of it?",
+    "Map it. The colleague is the checker, and the open books are the evidence."
+   ]
+  },
+  {
+   "id": "verdict",
+   "beat": "SHOW",
+   "lines": [
+    "Your checker replies YES, or NO plus what the evidence lacks. On YES, the reply leaves.",
+    "On the first NO, the agent gets one more round. On a second NO, it refuses."
+   ]
+  },
+  {
+   "id": "wrong",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The checker is a model too, so it can be wrong. Keep it to one retry, and count its calls in your cost."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "SHOW",
+   "lines": [
+    "Three limits keep each run bounded. Max steps: six Claude calls per question. Max searches: four doc searches, the search budget.",
+    "And max run tokens: thirty thousand tokens per question. When a limit is hit, the agent says sorry, and points to a person."
+   ]
+  },
+  {
+   "id": "ids",
+   "beat": "SHOW",
+   "lines": [
+    "Citations keep working, because every search result carries its chunk I D, such as failed payments dot m d, number one. The agent keeps every chunk that it saw.",
+    "Then the finish step runs the citation gate: each cited I D must be one that the agent saw."
+   ]
+  },
+  {
+   "id": "refuse",
+   "beat": "BREAK",
+   "lines": [
+    "Suppose that a draft cites late fees dot m d, number nine, a chunk that the agent never saw. The gate turns it into the refusal sentence, with no checker call.",
+    "A reply with no citation and no account lookup gets the same refusal."
+   ]
+  },
+  {
+   "id": "evals",
+   "beat": "SHOW",
+   "lines": [
+    "Ask agent returns the text, the hits and the steps. The hits keep the same shape as before, so your existing evals still work."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So check for enough evidence before a reply leaves, bound every run with three limits, and accept only citations that the agent saw.",
+    "Next: does the agent beat the pipeline?"
+   ]
+  }
+ ]
+}

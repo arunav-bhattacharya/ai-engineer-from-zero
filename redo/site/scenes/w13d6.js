@@ -1,0 +1,133 @@
+/* w13d6 · Fix what evals found (capstone): the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   You run the eval suite (a results table) 8 cells down the U line. The compare script (a balance) sits 8 cells up the
+   V line behind it and prices what fails (coins) or logs a fix (a ledger), 10 cells down its U line. In front, the suite
+   asks the model 8 cells down U; the router prompt feeds the model along V, and gate 2 checks its reply along V.
+   Each step is a run of beats (content/w13d6.tour.json). */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
+  var O = { you: G.person(-280, -70), cmp: G.scales(-56, -70), cost: G.coins(84, 0, 3), log: G.ledger(84, 0),
+    model: G.model(-56, 42), prompt: G.docs(-168, 98), gate: G.gate(56, -14) };
+  var suite = function (rows) { return G.table(-168, -14, rows, 3); };
+  var R = function (i) { return { x: 300, y: -74 + i * 34 }; };   // the right column of notes
+  var STEPS = [
+    { t: 'Price the failures first', short: 'Name the kind', sec: 0 },
+    { t: 'A missing rule or a broken rule', short: 'The cheapest fix', sec: 1 },
+    { t: 'The cheapest fix that works', short: 'Read the flips', sec: 1 },
+    { t: 'Change one thing, then read the flips', short: 'Keep every fix', sec: 2 },
+    { t: 'Keep every fix in the suite', short: 'Log the fix', sec: 3 },
+    { t: 'Log the fix with its numbers', short: '', sec: 4 }
+  ];
+  var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
+  var HI = [[['suite'], ['suite'], ['cmp', 'cost'], ['cost']], [['prompt'], ['prompt', 'model'], ['gate'], ['gate']],
+    [['gate'], ['gate'], ['gate'], ['gate', 'model']], [['cmp'], ['cmp'], ['cmp'], ['cmp']], [['suite'], ['suite'], ['suite'], ['prompt']],
+    [['log'], ['log'], ['log'], ['log']]];
+  var HOT = [[['ys'], ['ys'], ['tc', 'ck'], ['ck']], [['pm'], ['sm', 'pm'], ['mg'], ['mg']], [[], [], ['mg'], ['mg']],
+    [['ys', 'tc'], [], ['tc'], []], [['ys'], ['ys'], ['ys', 'sm'], ['pm']], [['tc', 'cl'], ['cl'], ['cl'], []]];
+  var NAME = ['late-fee', 'max-payment', 'bitcoin'];
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
+    var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
+    var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
+    var rows = s >= 4 ? 6 : 4, T = suite(rows);
+    var status = s < 2 || (s === 2 && b < 3) ? ['ok', 'bad', 'bad', 'bad'] : (s < 4 ? (s === 2 ? ['ok', 'ok', 'bad', 'bad'] : ['ok', 'ok', 'bad', 'ok'])
+      : ['ok', 'ok', 'bad', 'ok', 'ok', at(2) || s === 5 ? 'bad' : '']);
+    var front = s === 1 || s === 2 || s === 4;   // the model, the prompt and the gate
+    var L = { ys: D.Connect(O.you, T, { id: 'ys', heads: 'end', variant: v('ys') }),
+      tc: D.Connect(T, O.cmp, { id: 'tc', heads: 'end', variant: v('tc') }) };
+    if (s === 0) L.ck = D.Connect(O.cmp, O.cost, { id: 'ck', heads: 'end', variant: v('ck') });
+    if (s === 5) L.cl = D.Connect(O.cmp, O.log, { id: 'cl', heads: 'end', variant: v('cl') });
+    if (front) {
+      L.sm = D.Connect(T, O.model, { id: 'sm', heads: 'end', variant: v('sm') });
+      L.pm = D.Connect(O.prompt, O.model, { id: 'pm', heads: 'end', variant: v('pm') });
+      if (s < 4) L.mg = D.Connect(O.model, O.gate, { id: 'mg', heads: 'end', variant: v('mg') });
+    }
+    var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
+    var ents = D.Scales({ x: O.cmp.x, y: O.cmp.y, tilt: s === 3 && at(2) ? 1 : 0, left: s === 3 ? 'blue' : null, right: s === 3 && at(1) ? 'green' : null, highlight: hi.cmp }) +
+      D.Person({ x: O.you.x, y: O.you.y, role: 'person', face: 'right', hold: 'laptop', highlight: hi.you });
+    if (s === 0 && at(2)) ents += D.Coins({ x: O.cost.x, y: O.cost.y, stacks: [6, 6, 2], highlight: hi.cost, enter: now(2) });
+    if (s === 5) ents += D.Ledger({ x: O.log.x, y: O.log.y, rows: 4, highlight: hi.log, enter: now(0) });
+    ents += D.Table({ x: T.x, y: T.y, rows: rows, cols: 3, status: status, hl: s === 0 && now(1) ? 1 : (s === 4 && at(1) && b < 3 ? (now(2) ? 5 : [4, 5]) : null),
+      highlight: hi.suite });
+    if (front && s < 4) ents += D.Gate({ x: O.gate.x, y: O.gate.y, state: s === 2 && now(3) ? 'open' : 'closed', highlight: hi.gate });
+    if (front) ents += D.Model({ x: O.model.x, y: O.model.y, highlight: hi.model, glow: hi.model }) +
+      D.Docs({ x: O.prompt.x, y: O.prompt.y, highlight: hi.prompt, dim: s === 4 && b < 3 });
+    var over = P({ x: O.you.x - 50, y: O.you.y + 20, text: 'you', tone: 'plain' }) +
+      P({ x: T.x - 4, y: G.under(T) + 6, text: s >= 4 ? 'the suite: 23 tasks' : 'the suite: 15 tasks', tone: tone('suite') }) +
+      P({ x: O.cmp.x + 90, y: O.cmp.y - 8, text: 'compare.py', tone: tone('cmp') });
+    if (s === 0 && at(2)) over += P({ x: O.cost.x, y: G.under(O.cost) + 6, text: 'fail rate × cost', tone: tone('cost') });
+    if (s === 5) over += P({ x: O.log.x + 6, y: G.under(O.log) + 4, text: 'FAILURES.md', tone: tone('log') });
+    if (front) over += P({ x: O.model.x + 70, y: O.model.y + 14, text: 'the helper', tone: tone('model') }) +
+      P({ x: O.prompt.x - 6, y: G.under(O.prompt) + 2, text: 'router prompt', tone: tone('prompt') });
+    if (front && s < 4) over += P({ x: O.gate.x + 72, y: O.gate.y - 12, text: 'gate 2, in code', tone: tone('gate') });
+    var pk = '', anims = [];
+    var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
+    var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); };
+    if (s === 0) {
+      over += note(R(0), 'three open failures', 'violet', 0);
+      if (at(1)) over += note(R(1), NAME[0] + ': fails 1 time in 3', 'danger', 1);
+      if (at(2)) over += note(R(2), 'rank: fail rate × example cost', 'mint', 2);
+      if (at(3)) over += note(R(3), 'price it before you fix it', 'sand', 3);
+      if (now(0)) go('ys', 'r', 'req');
+      if (now(2)) { go('tc', 'd', 'msg'); go('ck', 'c', 'msg', { delay: 1000 }); }
+    }
+    if (s === 1) {
+      over += note(R(0), 'spec gap: a rule never written', 'violet', 0);
+      if (at(1)) over += note(R(1), '"Can I ...?" had no rule', 'sand', 1);
+      if (at(2)) over += note(R(2), 'invented id: a written rule, broken', 'danger', 2);
+      if (at(3)) over += note(R(3), 'generalization failure: can need code', 'mint', 3);
+      if (now(1)) { go('sm', 'q', 'req'); go('pm', 'p', 'msg'); }
+      if (now(2)) go('mg', 'x', 'poison');
+    }
+    if (s === 2) {
+      over += note(R(0), 'assertions · code checks · judges', 'violet', 0);
+      if (at(1)) over += note(R(1), 'a judge: 100 labels, weekly upkeep', 'danger', 1);
+      if (at(2)) over += note(R(2), 'gate 2 already catches the bad id', 'mint', 2);
+      if (at(3)) over += note(R(3), 'one repair: one extra local call', 'sand', 3);
+      if (now(2)) go('mg', 'x', 'poison');
+      if (now(3)) { go('mg', 'b', 'back', { back: true }); go('mg', 'o', 'msg', { delay: 1100 }); }
+    }
+    if (s === 3) {
+      over += note(R(0), 'one change per run, vs a baseline', 'violet', 0);
+      if (at(1)) over += note(R(1), '80% → 87% can hide a break', 'sand', 1);
+      if (at(2)) over += note(R(2), 'FIXED · BROKE, task by task', 'mint', 2);
+      if (at(3)) over += note(R(3), 'read the flips before the score', 'mint', 3);
+      if (now(0)) { go('ys', 'r', 'req'); go('tc', 'd', 'msg', { delay: 1000 }); }
+      if (now(2)) go('tc', 'd', 'msg');
+    }
+    if (s === 4) {
+      over += note(R(0), 'a fixed failure stays as a task', 'violet', 0);
+      if (at(1)) over += note(R(1), '8 new tasks from real traces', 'mint', 1);
+      if (at(2)) over += note(R(2), 'cutoff-9pm fails at once', 'danger', 2);
+      if (at(3)) over += note(R(3), 'no eval messages in the prompt', 'sand', 3);
+      if (now(0) || now(1)) go('ys', 'r', 'req');
+      if (now(2)) go('sm', 'q', 'req');
+    }
+    if (s === 5) {
+      over += note(R(0), 'symptom · cause · fix · guard', 'violet', 0);
+      if (at(1)) over += note(R(1), 'guard: late-fee, 3 trials', 'mint', 1);
+      if (at(2)) over += note(R(2), '80% on 15 → 91% on 23', 'sand', 2);
+      if (at(3)) over += note(R(3), 'say both task counts', 'mint', 3);
+      if (now(0)) { go('tc', 'd', 'msg'); go('cl', 'e', 'msg', { delay: 1000 }); }
+      if (now(1) || now(2)) go('cl', 'e', 'msg');
+    }
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims,
+      label: 'The capstone fix loop on an isometric floor. You run the eval suite, a results table. The compare script, a balance, prices what fails with coins and later logs each fix in a ledger. In front, the router prompt feeds the model, and gate 2 in code checks each reply and sends it back once to repair.' };
+  }
+  // Readouts: questions a newcomer would ask, answered in plain words.
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var first = s === 0 && b < 2 ? ['Not decided', 'warn'] : ['By cost', 'good'];
+    var kind = s === 0 ? ['Not named', 'warn'] : (s === 1 && b < 3 ? ['Being named', 'warn'] : ['Gap and broken rule', 'good']);
+    var held = s < 3 ? ['Not checked', 'warn'] : (s === 3 ? (b < 2 ? ['Not checked', 'warn'] : ['Flips read', 'good']) : (s === 4 ? ['In the suite', 'good'] : ['Logged', 'good']));
+    return [['Which failure first?', first[0], first[1]], ['What kind is it?', kind[0], kind[1]], ['Did the fix hold?', held[0], held[1]]];
+  }
+  window.LESSON_STAGE = {
+    id: 'w13d6', title: 'Fix what evals found', level: 'Intermediate',
+    legend: [['you', '#f3b47f'], ['suite', '#9fd28f'], ['request', '#efb041', 1], ['bad reply', '#e98b8b']],
+    viewBox: [-440, -190, 880, 365],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
+  };
+})();

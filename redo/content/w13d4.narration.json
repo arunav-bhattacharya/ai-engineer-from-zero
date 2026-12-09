@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "One minute to decide",
+   "text": "Picture a reviewer with your repo open, a coffee, and one minute to spare. They will not clone it. They will not run it. They read the read me, and they decide.\n\nThe helper now runs on the web, with guardrails and traces. None of that counts if the first page of the repo fails to show it. So this lesson writes that page.\n\nKeep one question in mind. What does a stranger need on one page to judge the helper in about a minute?"
+  },
+  {
+   "title": "A release note for strangers",
+   "text": "Think of a read me as the release note, the runbook, and the known issues list for your project, all on one page. A reader learns what it does, how to run it, and what still breaks, and never needs to ask you.\n\nThe picture breaks on the audience. Release notes go to people who already use the system, and they read on. A read me reader has never seen the project, and leaves after a minute.\n\nGitHub's own docs list five things for a read me. What the project does, and why the project is useful. How to get started, where to get help, and who maintains it. GitHub looks for the file in the dot github folder, then the root, then the docs folder. It builds an outline from your headings on its own.\n\nOne old idea helps here. Readme Driven Development says: write your read me first, because it forces you to decide what you build. Your helper already exists, so use the idea the other way round. If a section is hard to write, the design behind that section is probably unclear."
+  },
+  {
+   "title": "Nine parts, in question order",
+   "text": "The helper's read me has nine parts. A title with one line on what it does, and the words all data is fake. A demo G I F. Results. How it works. Run it. Guardrails. Design decisions. Known limitations. And next steps.\n\nWhy that order? Because it follows the questions of a reviewer. What does it do? Does it work? How good are the results? How does it work? Can I run it? Where does it fail? So Results comes before How it works. A reviewer asks about quality first.\n\nThe first screen matters most, because many readers never scroll. Put the summary, the fake data line, and the G I F before the first heading. And if the live demo takes a minute to wake up, say so right there. Otherwise the reader assumes a broken demo."
+  },
+  {
+   "title": "Numbers that hold up",
+   "text": "A number alone tells a reviewer very little. Accuracy ninety two percent raises three questions at once. Of how many cases? Measured how? Compared with what?\n\nSo put these next to every number: the case count, the trials per case, and what the metric means. Add a baseline, and the commit of the run. For the helper, the main metric is pass hat three: the share of tasks where all three trials pass.\n\nSmall suites are noisy, so say that too. The helper has fifteen tasks. One task moves pass hat three by almost seven points. Bigger suites help, but even they hide noise. Compare forty two of fifty with forty six of fifty. That looks like a clear win. But the ranges for the true pass rate overlap a lot, so the gain can be noise. Look at which cases flipped. Four flips that all relate to your change are real evidence. Four unrelated flips are not."
+  },
+  {
+   "title": "A script owns the numbers",
+   "text": "The surest way to keep the numbers honest is to stop typing them. The read me check script finds the newest whole suite file in the eval results folder. It rewrites the block between two H T M L comments that GitHub does not show. A script owns that block, so it cannot drift from the scorecard.\n\nThe same script checks the rest of the page. Every required section exists. Every relative link points to a real file. No to do note is left, and nothing shaped like an A P I key. And the file stays under the size limit of GitHub.\n\nRerun it after every eval run, and commit the read me together with its scorecard file. Then the claim and its evidence travel together. Generate every number in the read me from the eval file."
+  },
+  {
+   "title": "Limits a reviewer can test",
+   "text": "A model card is a read me for a model. Hugging Face asks for one with each open model. Three of its parts suit any A I project: intended use, limitations, and evaluation results.\n\nWriting limitations can feel like admitting defeat. It works the other way. Take this line: the router picks one label, so a message that asks and acts at once takes one path. A reviewer who reads it sees that you found the edge yourself. You can even prove it. Ask for the late fee and a payment in one message, and only half of it gets an answer.\n\nSo name each limitation by an input that breaks the helper. May have bugs tells the reader nothing. And unstated limits are the ones that hurt. A tribunal made Air Canada honor a refund policy that its chatbot made up. What an assistant tells a customer can bind the company."
+  },
+  {
+   "title": "A clean clone",
+   "text": "Setup steps go stale, and nobody notices. You install a package by hand, forget it, and the read me never learns. So test the steps the way a stranger does.\n\nClone the repo into a new folder. Follow Run it exactly, one command at a time, from the copy on the page. Fix every step that fails, and the line that caused it. Then write the date of the test under the commands.\n\nKeys need care here. A fresh clone has no keys until you copy the example direnv file and approve it. The keys come from your Keychain, never from the repo. So the read me must say that step out loud.\n\nFor a last check, find a stand in reader. A fresh A I chat works well. Paste the read me, and ask it to explain the project back in three sentences. Wherever its summary goes wrong, your page is unclear."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your turn. Save the template as the helper's read me, and rewrite the summary in your own words. Run the eval suite, then the check script, and read the results block as a reviewer does.\n\nDraw the architecture, fill in the guardrail table, and write at least four limitations, each with an input that breaks the helper. Then clone into a fresh folder and follow Run it exactly.\n\nLast, ask someone to read it for sixty seconds, then say what the project does and how well it works. If they cannot say how well it works, move the results higher.\n\nIn the Demo notes lesson, the G I F at the top of this page gets its script."
+  }
+ ]
+}

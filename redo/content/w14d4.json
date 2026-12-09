@@ -1,0 +1,433 @@
+{
+ "id": "w14d4",
+ "title": "Concept drill",
+ "minutes": 40,
+ "goal": "By the end, you can answer the common concept questions out loud in about a minute each. You also have two internals answers ready: the transformer and the KV cache.",
+ "guess": {
+  "q": "An interviewer asks: \"How do you make the output of Claude repeatable?\" Which answer is current for the Claude API?",
+  "options": [
+   "No sampling setting can do it: API version 2026-10-21 rejects temperature, so you rely on structured output, validation and evals",
+   "Set temperature to 0",
+   "Set top_k to 1",
+   "Pass a fixed random seed"
+  ],
+  "answer": 0,
+  "why": "Older prep sites still say \"temperature 0\". The current Claude API returns a 400 error for it. Also, temperature 0 was never fully repeatable on hosted models."
+ },
+ "terms": [
+  {
+   "term": "Retrieval practice",
+   "plain": "You answer from memory before you look at the answer. Knowledge sticks better than when you read it again."
+  },
+  {
+   "term": "Answer core",
+   "plain": "The two or three points that a strong answer must contain, before any detail."
+  },
+  {
+   "term": "Stale fact",
+   "plain": "A fact that was true when a prep guide was written, and is no longer true."
+  },
+  {
+   "term": "Effort",
+   "plain": "A setting of the Claude API (output_config.effort). It sets how hard the model works on a reply."
+  },
+  {
+   "term": "pass^k",
+   "plain": "The share of tasks that pass in all k tries. It is the right measure for anything that moves money."
+  }
+ ],
+ "sections": [
+  {
+   "h": "How to use this drill",
+   "body": "Today is practice, with no new material. The method is retrieval practice. You answer from memory first, out loud, and only then do you check. Rereading feels productive. Recall is what makes answers come fast under pressure.\n\n**Answer from memory first, then check.**\n\nDo not try to memorize a bank of questions. [Ahmed Besbes](https://levelup.gitconnected.com/the-ai-engineer-interview-guide-i-wish-i-had-fca327c7e212) (September 2026) calls that \"the wrong way to prepare\". [A hiring manager at Towards AI](https://www.louisbouchard.ai/ai-engineer-interviews/) lists memorized definitions as a red flag. Learn the core of each answer instead. Then you can rebuild the answer for a question that you never saw.\n\n`w14/quiz.py` runs the drill for you:\n\n- It picks random cards from all the flashcards of the course.\n- It times each answer and records every miss.\n- Missed cards and slow cards come back first next time.\n\nHow deep must you go? [The team at Elicit](https://www.latent.space/p/hiring) says that \"AI engineers are not ML experts\". ML (machine learning) is the work of training models. Yet internals questions still appear. Candidates report \"What is a KV cache?\" at a large tech company ([IGotAnOffer](https://igotanoffer.com/en/advice/generative-ai-system-design-interview)). So know the intuition, and what it means for memory and cost in production. You rarely need the math.",
+   "refs": [
+    {
+     "title": "The AI engineer interview guide I wish I had (Ahmed Besbes, 2026)",
+     "url": "https://levelup.gitconnected.com/the-ai-engineer-interview-guide-i-wish-i-had-fca327c7e212",
+     "kind": "read"
+    },
+    {
+     "title": "What I look for when hiring AI engineers (Towards AI)",
+     "url": "https://www.louisbouchard.ai/ai-engineer-interviews/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Five cards, from memory",
+    "minutes": 5,
+    "steps": [
+     "Save `w14/quiz.py` and `w14/drill_cards.json` from The code.",
+     "Run `uv run python w14/quiz.py --n 5`. The cards come from `w14/flashcards.json`, which holds every flashcard of the course.",
+     "For each card, answer out loud, then press Return. Read the back, and mark yourself `y` or `n` honestly.",
+     "Read the summary line at the end."
+    ],
+    "expect": "Five cards, each tagged with its lesson, such as `[1/5] (w05d3) ...`. After each Return, you see your time in seconds and the back of the card. The last line reads like `Hit 3/5, average 21 s. Misses saved to w14/quiz_log.jsonl; they come back first next time.`"
+   }
+  },
+  {
+   "h": "A one-minute answer shape",
+   "body": "Most concept answers fit into one minute with four moves:\n\n1. Define it in one plain sentence.\n2. Say why it matters in production.\n3. Give one number or one example.\n4. Name the trade-off, or what you measure.\n\n**Define it, say why it matters, give one number, name the trade-off.**\n\nApply the shape to \"What is semantic caching, and when is it useful?\". The question comes from [the list of Alexey Grigorev](https://alexeyondata.substack.com/p/50-theory-interview-questions-for):\n\n1. A semantic cache reuses a stored answer when a new question seems to mean the same as an old one.\n2. It skips a model call, so it saves cost and time.\n3. [Chip Huyen](https://huyenchip.com/2024/07/25/genai-platform.html) calls it the \"least reliable\" cache, because a bad match returns a wrong answer.\n4. So use it only for low-risk FAQs with a strict match threshold. Then measure how often it matches wrongly.\n\nThat answer has 66 words. Spoken, it takes under a minute.",
+   "refs": [
+    {
+     "title": "50 theory interview questions for AI engineer roles (Alexey Grigorev)",
+     "url": "https://alexeyondata.substack.com/p/50-theory-interview-questions-for",
+     "kind": "read"
+    },
+    {
+     "title": "Building a generative AI platform (Chip Huyen, 2024)",
+     "url": "https://huyenchip.com/2024/07/25/genai-platform.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Time one answer",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w14/quiz.py --deck drill --n 1`. The drill deck holds the 24 interview cards, each with its core points.",
+     "Answer with the four moves. Press Return when your answer ends.",
+     "Compare your answer with the core points. Over 60 seconds, the quiz marks the answer `(slow)`."
+    ],
+    "expect": "One card, then your time, such as `48.2 s`, and the core points as a list. Some cards add a `Trap:` line. Most first tries run long or forget the number."
+   }
+  },
+  {
+   "h": "Two internals answers to rehearse",
+   "body": "Two internals questions come up often enough to rehearse. Use the four moves from the section above.\n\n\"Walk me through a transformer\" (w02d9):\n\n1. Each token becomes a vector. A stack of the same block updates every vector, and the last vector picks the next token.\n2. One block has two parts. In attention, each token reads the earlier tokens. The MLP then works on each token alone. A residual connection adds the result of each part to its input. RMSNorm keeps the numbers in range before each part. RoPE turns each query and key by an angle that depends on the place of the token, so attention knows the order.\n3. In Llama 3 8B, each of the 32 blocks keeps the vector at 4,096 numbers.\n4. Attention compares each token with every earlier token, so its work grows with the square of the context. The KV cache and FlashAttention exist because of that cost.\n\n\"How big is the KV cache, and how does serving manage it?\" (w11d10):\n\n1. The cache keeps a key and a value for every earlier token in every layer, so decode does not compute them again.\n2. It grows in a straight line with the context and with the users. It sets how many requests fit next to the weights.\n3. KV bytes per token = 2 × layers × KV heads × head size × bytes. Llama 3 8B needs 128 KiB per token, so one request of 128k tokens needs 16 GiB.\n4. Serving cuts the cost in three ways.\n\nThe three ways to cut the cost:\n\n- PagedAttention stores the cache in small blocks, so a request wastes at most one block.\n- A sliding window keeps only the last W tokens in most layers, so the size of the cache stays flat (w11d11).\n- FlashAttention computes attention in tiles, so the N × N score matrix never goes to GPU memory. It cuts memory traffic, and the cache keeps the same size.",
+   "refs": [
+    {
+     "title": "Efficient memory management for LLM serving with PagedAttention (Kwon et al.)",
+     "url": "https://arxiv.org/abs/2309.06180",
+     "kind": "read"
+    },
+    {
+     "title": "RoFormer: rotary position embedding (Su et al.)",
+     "url": "https://arxiv.org/abs/2104.09864",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Two answers against the clock",
+    "minutes": 5,
+    "steps": [
+     "Set a timer for 60 seconds. Answer \"Walk me through a transformer\" out loud.",
+     "Do the same for the KV cache question.",
+     "Check each answer against the lists above. Mark each term that you left out."
+    ],
+    "expect": "Each answer fits in about a minute. A full transformer answer names attention, the MLP, the residual, the norm and RoPE. A full KV cache answer has the formula, one number and at least two of the serving fixes."
+   }
+  },
+  {
+   "h": "Stale facts to update",
+   "body": "Many prep guides came out before the changes below, and interviewers notice stale answers. Update these:\n\n- Claude: API version `2026-10-21` rejects `temperature`, `top_p` and `top_k` with a 400 error, even at their default values ([migration guide](https://platform.claude.com/docs/en/api/migration-2026-10-21)). These are the settings that made the word choice more or less random.\n- The current Claude models already accept only the default values.\n- On Claude, the control to use is `output_config.effort`. It sets how hard the model works on a reply. No setting changes how random the reply is.\n- OpenAI: GPT-6 reasoning models reject `temperature` unless the reasoning effort is `none` ([models page](https://developers.openai.com/api/docs/models)). A reasoning model thinks in hidden steps before it answers.\n- Repeatability: temperature 0 was never fully deterministic on hosted models ([Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)). The server runs your request in a batch with other requests. The size of the batch changes the order of the math a little, and that can flip a word.\n- MCP (Model Context Protocol, the standard to offer tools to models): the [2026-07-28 spec](https://modelcontextprotocol.io/specification/2026-07-28) is stateless. Version 2 of the Python SDK renamed `FastMCP` to `MCPServer`.\n- Model names change, so talk in tiers: flagship, balanced and small ([Claude models overview](https://platform.claude.com/docs/en/about-claude/models/overview)).\n\nSo the current answer to \"How do you make it deterministic?\" sounds like this: \"Repeatable behavior comes from structured outputs, validation and evals. No sampling setting gives it.\" Structured outputs force the reply into a JSON shape that you define. Validation is code that checks the reply.\n\nOne current prep page, [the transformer guide of techinterview.org](https://www.techinterview.org/post/3233476821/what-llm-interviewers-ask-about-transformers/), still says that \"temperature 0 gives near-deterministic greedy output\". Greedy means that the model always takes the most likely next token. Let that remind you to check the date of everything that you read.",
+   "refs": [
+    {
+     "title": "Migration guide for API version 2026-10-21 (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/api/migration-2026-10-21",
+     "kind": "docs"
+    },
+    {
+     "title": "Defeating nondeterminism in LLM inference (Thinking Machines)",
+     "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/",
+     "kind": "read"
+    },
+    {
+     "title": "MCP 2026-07-28 release post (Model Context Protocol blog)",
+     "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Check a stale fact yourself",
+    "minutes": 3,
+    "steps": [
+     "Run the file from w03d1: `uv run python w03/temperature_trap.py`. The Ollama app must run. The check costs nothing.",
+     "Then pull the cards about it: `uv run python w14/quiz.py --grep temperature --n 3`."
+    ],
+    "expect": "Ollama answers with temperature 0. The Claude line reads `claude: Messages.create() got an unexpected keyword argument 'temperature'`. The SDK refuses the field before it sends anything. The quiz then shows only cards that mention temperature."
+   }
+  },
+  {
+   "h": "Where answers go wrong",
+   "body": "Weak answers tend to fail in the same few ways. Each one has a simple fix:\n\n- A definition with no production effect. Add what it does to cost, latency or risk.\n- No number at all. Add one, even a rough one, such as \"about 0.75 words per token\".\n- A framework name in place of a mechanism. Draw the loop or the pipeline.\n- Certainty about how a model behaves. Say how you measure it on your own data.\n- A stale fact. Check the date of your source.\n\n[The TWIML episode with Chip Huyen on AI engineering pitfalls](https://twimlai.com/go/715) is a good listen for the production side of these answers.",
+   "refs": [
+    {
+     "title": "What LLM interviewers actually ask about transformers (techinterview.org)",
+     "url": "https://www.techinterview.org/post/3233476821/what-llm-interviewers-ask-about-transformers/",
+     "kind": "read"
+    },
+    {
+     "title": "AI engineering pitfalls, with Chip Huyen (TWIML AI Podcast #715)",
+     "url": "https://twimlai.com/go/715",
+     "kind": "listen"
+    }
+   ],
+   "try": {
+    "title": "Review your misses",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w14/quiz.py --misses`.",
+     "Pick the top three. For each one, write one sentence that names its failure from the list above.",
+     "Rewrite each answer with one number in it."
+    ],
+    "expect": "Up to ten lines such as `2 miss(es)  What is the KV cache? ...`, worst first. Before your first session, it prints `No misses logged yet.`"
+   }
+  },
+  {
+   "h": "Answers where your backend years count",
+   "body": "Some concept questions are backend questions with a model in the middle. Answer them from experience, in general terms:\n\n- Reliable calls: one retry layer with jittered backoff, and idempotency keys on side effects, so a retried write happens once (w03d5). Jittered backoff means waits that grow, plus a random amount.\n- Durable agents: model calls and tool calls as Temporal Activities, so a crash resumes the run (w09d5).\n- Observability: a trace per request with a span per call, plus the cost per successful task (w10d1). A span is one timed step.\n- Card data: never send a full card number to a model. Redact it before prompts and logs (w10d4).\n\nTalk in patterns, never in the details of your employer. \"In payments, we put a key on every retry\" is safe and strong. Names of internal services, real volumes and incident details stay out of the room.",
+   "refs": [
+    {
+     "title": "Activity definition: idempotency (Temporal docs)",
+     "url": "https://docs.temporal.io/activity-definition",
+     "kind": "docs"
+    },
+    {
+     "title": "Semantic conventions for generative AI (OpenTelemetry)",
+     "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Drill the backend lessons",
+    "minutes": 5,
+    "steps": [
+     "Run `uv run python w14/quiz.py --from w03 --from w09 --from w10 --n 4`. These lessons cover retries, durable agents, tracing and card data.",
+     "Answer each card with one pattern from your payments work, in general terms.",
+     "Then run `uv run python w14/quiz.py --deck drill --grep idempotency` for the interview version."
+    ],
+    "expect": "Four cards, each tagged with a lesson from w03, w09 or w10, such as `(w09d5)`. Answers that start from a pattern that you use at work tend to come faster than the rest."
+   }
+  }
+ ],
+ "analogy": "The drill works like flashcards for a certification exam:\n\n- You test yourself first, and then you check.\n- The cards that you miss come back sooner.\n- Over many sessions, the list of misses gets shorter.\n\nThe analogy breaks at the words. Interviewers rarely ask the exact words of a card. So you practice to rebuild the core of the answer, and you never recite it.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "Six answers, built the way you say them",
+  "steps": [
+   {
+    "say": "(w02d1) \"What is a token, and why does it matter for cost?\" Start plain, then go to money. A number shows that you measured it.",
+    "code": "A token is a piece of a word. A tokenizer such as BPE splits text\ninto common pieces. English runs about 0.75 words per token, and code\nand other languages take more. You pay per input and output token,\nand on Claude output costs about 5x input. So I measure tokens per\nfeature, and I count again when I switch models, because tokenizers differ.\n",
+    "lang": "text"
+   },
+   {
+    "say": "(w02d9 and w11d10) \"What is the KV cache?\" Give the intuition first: without the cache, the model redoes work for every earlier token. Then name the two phases. Then cover memory, because memory is the effect in production.",
+    "code": "When a model writes token 500, it needs keys and values for tokens\n1 to 499. The KV cache stores them, so each new token is cheap.\nPrefill reads the whole prompt in one pass and is compute-bound.\nDecode makes one token at a time and is memory-bandwidth-bound.\nThe cache grows with context length times concurrent users, so it\nlimits how many requests a GPU can serve. GQA and MQA shrink it.\n",
+    "lang": "text"
+   },
+   {
+    "say": "(w05d1 and w11d3) \"RAG, fine-tuning or a long prompt?\" Decide with a rule, then add the measurement. \"It depends\" is fine only if you then decide.",
+    "code": "Under about 200K tokens of knowledge, I start with all of it in a\ncached prompt. If it is bigger, changes often or needs citations, I\nuse RAG. I fine-tune for behavior or format, never for facts that\nchange. Then I compare the options on the same eval set.\n",
+    "lang": "text"
+   },
+   {
+    "say": "(w07d2) \"How do you evaluate an LLM app?\" Order matters here. Start from real failures, then use the cheapest grader that works. Say pass^k for agents, because it marks a candidate who did this work.",
+    "code": "1. Read real traces and group the failures by cause.\n2. Code checks for anything objective: schema, citations, DB state.\n3. An LLM judge only for subjective failures, checked against\n   human labels (true positive and true negative rates).\n4. Run it in CI on every change, and sample production traffic.\nFor money flows I report pass^k: all k tries must pass.\n",
+    "lang": "text"
+   },
+   {
+    "say": "(w10d3) \"What is prompt injection, and how do you defend against it?\" Admit that no complete fix exists. Then show defenses at the level of the design, which is what interviewers want to hear.",
+    "code": "Text from outside, like a web page or an email, that the model\nfollows as if it were an instruction. No filter stops all of it, so\nI design for it. A session gets at most two of: untrusted input,\nsensitive data, the power to act (the Rule of Two). Writes need\napproval in code, tools get least privilege, and tool output is\ntreated as untrusted.\n",
+    "lang": "text"
+   },
+   {
+    "say": "(w03d6 and w10d5) \"Prompt caching or semantic caching?\" Two things share one word. Separate them in your first sentence, then give the risk of the second one.",
+    "code": "Prompt caching reuses the processed prefix of a prompt, such as the\nsystem prompt and tools. It is exact, cache reads cost a small\nfraction of input, and the answer is still written fresh. A semantic\ncache returns an old answer for a question that looks similar. It\nsaves a whole call, but a bad match returns a wrong answer, so I use\nit only for generic FAQs with a strict threshold.\n",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w14/quiz.py",
+   "src": "# w14/quiz.py: a timed self-quiz. It picks random cards, times each answer and records every miss.\n#   uv run python w14/quiz.py --n 8                 8 cards from the course flashcards\n#   uv run python w14/quiz.py --from w03 --from w09  only cards from those lessons\n#   uv run python w14/quiz.py --grep temperature    only cards that mention a word\n#   uv run python w14/quiz.py --deck drill          the 24 interview cards with core points\n#   uv run python w14/quiz.py --misses              cards you still miss, worst first\n# Answer out loud, press Return, then mark yourself. Missed and slow cards come back first next time.\nimport argparse\nimport json\nimport random\nimport re\nimport time\nfrom collections import Counter\nfrom datetime import date\nfrom pathlib import Path\n\nHERE = Path(__file__).parent\nDECKS = {\"cards\": HERE / \"flashcards.json\", \"drill\": HERE / \"drill_cards.json\"}\nLOG = HERE / \"quiz_log.jsonl\"          # one line per answer: card, seconds, hit or miss\n\n\ndef load(deck):\n    raw = json.loads(DECKS[deck].read_text(encoding=\"utf-8\"))\n    if deck == \"cards\":\n        return raw                     # each card: id, lesson (such as w05d3), front, back\n    return [{\"id\": c[\"id\"], \"lesson\": c[\"from\"], \"front\": c[\"q\"],\n             \"back\": \"\\n\".join(f\"- {p}\" for p in c[\"core\"]) + (f\"\\nTrap: {c['trap']}\" if c.get(\"trap\") else \"\")}\n            for c in raw]\n\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--deck\", choices=DECKS, default=\"cards\")\nap.add_argument(\"--n\", type=int, default=8)\nap.add_argument(\"--from\", dest=\"src\", action=\"append\", help=\"a lesson id or its start, such as w03; repeat it\")\nap.add_argument(\"--grep\", help=\"only cards whose text contains this word\")\nap.add_argument(\"--limit\", type=int, default=60, help=\"seconds before an answer counts as slow\")\nap.add_argument(\"--seed\", type=int)\nap.add_argument(\"--misses\", action=\"store_true\")\na = ap.parse_args()\nlog = [json.loads(x) for x in LOG.read_text(encoding=\"utf-8\").splitlines()] if LOG.exists() else []\n\nif a.misses:\n    newest = {r[\"id\"]: r[\"hit\"] for r in log}      # a card you got right on its latest try drops off the list\n    misses = Counter(r[\"front\"] for r in log if not r[\"hit\"] and not newest[r[\"id\"]])\n    for front, n in misses.most_common(10):\n        print(f\"{n} miss(es)  {front}\")\n    raise SystemExit(0 if misses else \"No misses logged yet.\")\n\ncards = load(a.deck)\nif a.src:\n    cards = [c for c in cards if any(re.search(rf\"\\b{re.escape(p)}\", c[\"lesson\"]) for p in a.src)]\nif a.grep:\n    cards = [c for c in cards if a.grep.lower() in (c[\"front\"] + c[\"back\"]).lower()]\nlast = {r[\"id\"]: r for r in log}       # the newest answer per card\nrank = lambda c: 0 if c[\"id\"] in last and not last[c[\"id\"]][\"hit\"] else (    # missed on its latest try\n    1 if c[\"id\"] not in last else 2 if last[c[\"id\"]][\"seconds\"] > a.limit else 3)  # new, slow, fine\nif not cards:\n    raise SystemExit(\"No cards match. Try another --from or --grep.\")\nrandom.seed(a.seed)\nrandom.shuffle(cards)\ntodo = sorted(cards, key=rank)[: a.n]\n\nresults = []\nfor i, card in enumerate(todo, 1):\n    print(f\"\\n[{i}/{len(todo)}] ({card['lesson']}) {card['front']}\")\n    start = time.monotonic()\n    input(\"  Answer out loud, then press Return. \")\n    seconds = round(time.monotonic() - start, 1)\n    back = card[\"back\"].replace(\"\\n\", \"\\n        \")\n    print(f\"  {seconds} s{'  (slow)' if seconds > a.limit else ''}\\n  Back: {back}\")\n    hit = input(\"  Did you get every point? [y/n] \").strip().lower().startswith(\"y\")\n    results.append({\"date\": str(date.today()), \"deck\": a.deck, \"id\": card[\"id\"], \"lesson\": card[\"lesson\"],\n                    \"front\": card[\"front\"], \"seconds\": seconds, \"hit\": hit})\n\nwith LOG.open(\"a\", encoding=\"utf-8\") as f:\n    f.writelines(json.dumps(r) + \"\\n\" for r in results)\nhits = sum(r[\"hit\"] for r in results)\nif results:\n    print(f\"\\nHit {hits}/{len(results)}, average {sum(r['seconds'] for r in results) / len(results):.0f} s. \"\n          f\"Misses saved to {LOG.relative_to(HERE.parent)}; they come back first next time.\")",
+   "run": "uv run python w14/quiz.py --n 8"
+  },
+  {
+   "lang": "json",
+   "title": "w14/drill_cards.json",
+   "src": "[\n {\n  \"id\": \"generate\",\n  \"from\": \"w02d2\",\n  \"q\": \"How does an LLM write text?\",\n  \"core\": [\n   \"It predicts a probability for every possible next token, picks one, adds it, and repeats.\",\n   \"Sampling settings shape the pick; on hosted models nothing makes it fully repeatable.\",\n   \"On the current Claude API you steer with effort, not temperature.\"\n  ],\n  \"trap\": \"Saying 'set temperature to 0 for deterministic output'. Claude's API version 2026-10-21 rejects temperature.\"\n },\n {\n  \"id\": \"tokens\",\n  \"from\": \"w02d1\",\n  \"q\": \"What is a token, and why does it matter for cost?\",\n  \"core\": [\n   \"A token is a piece of a word, from a tokenizer such as BPE.\",\n   \"About 0.75 English words per token; code and non-English text use more tokens.\",\n   \"You pay per input and output token; Claude output costs about 5x input.\"\n  ]\n },\n {\n  \"id\": \"context\",\n  \"from\": \"w02d3, w04d4\",\n  \"q\": \"Why is the context window limited, and what is context rot?\",\n  \"core\": [\n   \"Attention compares every token with every other, so cost grows with the square of length.\",\n   \"The KV cache grows with length, so memory limits it too.\",\n   \"Quality drops as input grows, even inside the window: keep the smallest high-signal context.\"\n  ],\n  \"trap\": \"Saying a 1M-token window means you can paste everything.\"\n },\n {\n  \"id\": \"kvcache\",\n  \"from\": \"w02d9, w11d10\",\n  \"q\": \"What is the KV cache? What are prefill and decode?\",\n  \"core\": [\n   \"It stores the keys and values of earlier tokens so each new token does not redo them.\",\n   \"Prefill reads the prompt in one pass and is compute-bound; decode makes one token at a time and is memory-bandwidth-bound.\",\n   \"Its memory grows with context length times concurrent users; GQA and MQA shrink it.\"\n  ]\n },\n {\n  \"id\": \"embeddings\",\n  \"from\": \"w02d4, w05d3\",\n  \"q\": \"What is an embedding? Cosine or dot product?\",\n  \"core\": [\n   \"A list of numbers that stands for meaning; close vectors mean similar text.\",\n   \"On normalized (unit-length) vectors, cosine and dot product give the same ranking.\",\n   \"Use the same model for questions and documents, and re-embed everything when you change models.\"\n  ]\n },\n {\n  \"id\": \"rag-ft\",\n  \"from\": \"w05d1, w11d3\",\n  \"q\": \"RAG, fine-tuning or long context: how do you choose?\",\n  \"core\": [\n   \"Under about 200K tokens of knowledge: put it all in a cached prompt.\",\n   \"Facts that change, or answers that need citations: RAG.\",\n   \"Fine-tune for behavior, format or a narrow skill, never for changing facts; compare on one eval set.\"\n  ]\n },\n {\n  \"id\": \"retrieval\",\n  \"from\": \"w06d1, w06d2\",\n  \"q\": \"How do you improve retrieval quality?\",\n  \"core\": [\n   \"Measure first: labeled questions and recall@k.\",\n   \"Hybrid search: BM25 plus vectors, fused by rank with RRF (k about 60).\",\n   \"Rerank the top 30 to 50 down to about 5; pick chunk size by measurement.\"\n  ],\n  \"trap\": \"Using 512-token chunks with no reason. One prep site calls that the lazy default.\"\n },\n {\n  \"id\": \"hallucination\",\n  \"from\": \"w04d6, w06d4\",\n  \"q\": \"How do you reduce hallucination in a support bot?\",\n  \"core\": [\n   \"Ground answers in retrieved text, with citations checked in code.\",\n   \"Allow 'I don't know', and refuse when evidence is thin.\",\n   \"Amounts and dates come from systems of record; measure the error rate and the refusal rate.\"\n  ]\n },\n {\n  \"id\": \"evals\",\n  \"from\": \"w07d2, w07d4\",\n  \"q\": \"How do you evaluate an LLM app?\",\n  \"core\": [\n   \"Start with error analysis on real traces, and group the failures.\",\n   \"Code checks first; an LLM judge only for subjective failures, validated against human labels.\",\n   \"Gate releases in CI and sample production; use pass^k for money flows.\"\n  ]\n },\n {\n  \"id\": \"judge-bias\",\n  \"from\": \"w07d5\",\n  \"q\": \"What biases does an LLM judge have?\",\n  \"core\": [\n   \"Position, length and self-preference.\",\n   \"Binary pass or fail with a short critique beats a 1 to 10 score.\",\n   \"Measure agreement with humans (true positive and true negative rates) before trusting it.\"\n  ]\n },\n {\n  \"id\": \"workflow-agent\",\n  \"from\": \"w08d4, w09d3\",\n  \"q\": \"Workflow or agent? When multi-agent?\",\n  \"core\": [\n   \"A workflow follows code paths you wrote; an agent picks its own next step.\",\n   \"Use a workflow when you can map the decisions; start simple.\",\n   \"Multi-agent costs about 15x the tokens of chat; use it for parallel research, not a payment flow.\"\n  ]\n },\n {\n  \"id\": \"agent-parts\",\n  \"from\": \"w08d3\",\n  \"q\": \"What does an agent need beyond the model?\",\n  \"core\": [\n   \"Tools with strict schemas, and a loop with clear stop conditions.\",\n   \"State, plus budgets for steps, dollars and time.\",\n   \"Guardrails, approvals for risky actions, and tracing.\"\n  ]\n },\n {\n  \"id\": \"mcp\",\n  \"from\": \"w09d1\",\n  \"q\": \"What is MCP, and what changed in 2026?\",\n  \"core\": [\n   \"A protocol for connecting tools and data to AI apps: hosts, clients and servers over JSON-RPC.\",\n   \"Servers offer tools, resources and prompts.\",\n   \"Spec 2026-07-28 is stateless: no initialize handshake, no session id, and a required server/discover.\"\n  ],\n  \"trap\": \"Describing the old session handshake as current.\"\n },\n {\n  \"id\": \"injection\",\n  \"from\": \"w10d3\",\n  \"q\": \"What is prompt injection, and how do you defend against it?\",\n  \"core\": [\n   \"Untrusted text (a web page, a document, a tool result) that the model follows as instructions.\",\n   \"No complete defense exists, so design for it: the lethal trifecta and the Rule of Two.\",\n   \"Least privilege, approvals and limits in code, and tool output treated as untrusted.\"\n  ]\n },\n {\n  \"id\": \"caching\",\n  \"from\": \"w03d6, w10d5\",\n  \"q\": \"Prompt caching or semantic caching?\",\n  \"core\": [\n   \"Prompt caching reuses an exact processed prefix; the answer is still generated fresh.\",\n   \"Cache reads cost a small fraction of input (0.05x on Sonnet and Opus 5.5).\",\n   \"A semantic cache returns an old answer for a similar question; a bad match returns a wrong answer.\"\n  ]\n },\n {\n  \"id\": \"cost-latency\",\n  \"from\": \"w03d6, w10d5\",\n  \"q\": \"Costs tripled. What do you check and change?\",\n  \"core\": [\n   \"Measure tokens per feature, history growth, cache hit rate and retry storms.\",\n   \"Route easy traffic to a small model, cache the stable prefix, batch offline work (50% off).\",\n   \"Cap max_tokens and agent steps; stream to cut the wait the user feels.\"\n  ]\n },\n {\n  \"id\": \"structured\",\n  \"from\": \"w03d4\",\n  \"q\": \"Why use structured output instead of 'please return JSON'?\",\n  \"core\": [\n   \"Schema-constrained output guarantees the shape, so parsing does not fail.\",\n   \"Still handle refusals and replies cut off by max_tokens.\",\n   \"Rules such as amount limits are checked in code; strict schemas cannot express them.\"\n  ]\n },\n {\n  \"id\": \"reliable-call\",\n  \"from\": \"w03d5\",\n  \"q\": \"How do you make an LLM call reliable inside a payment flow?\",\n  \"core\": [\n   \"A timeout, and retries in one layer only, with jittered backoff that honors retry-after.\",\n   \"Retry 429, 529 and 5xx; never retry 400, 401 or a spend-cap error.\",\n   \"Keep side effects out of the retried unit or use idempotency keys; add a circuit breaker and a fallback.\"\n  ]\n },\n {\n  \"id\": \"durable\",\n  \"from\": \"w09d5, w12d5\",\n  \"q\": \"How does an agent survive a crash or a deploy?\",\n  \"core\": [\n   \"Each LLM call and tool call is a Temporal Activity with retries and timeouts.\",\n   \"On restart the workflow replays its history; finished steps are not called again.\",\n   \"Writes carry a key from the Run ID plus the Activity ID; approvals wait on a Signal with a timeout.\"\n  ]\n },\n {\n  \"id\": \"tracing\",\n  \"from\": \"w10d1, w13d1\",\n  \"q\": \"How do you observe an LLM app in production?\",\n  \"core\": [\n   \"One trace per request, with spans for each model call and tool call (OTel GenAI names).\",\n   \"Record tokens, latency and finish reason; capturing prompt text is opt-in and redacted.\",\n   \"Track cost per successful task, and read traces for error analysis.\"\n  ]\n },\n {\n  \"id\": \"pan\",\n  \"from\": \"w10d4\",\n  \"q\": \"How do you handle card numbers in an AI feature?\",\n  \"core\": [\n   \"Never send a full card number or CVV to the model.\",\n   \"Detect with a pattern plus the Luhn check, and redact before the prompt and before logs and traces.\",\n   \"Show only the last 4 digits; use tokens and a detokenize step outside the model.\"\n  ]\n },\n {\n  \"id\": \"lora\",\n  \"from\": \"w11d4\",\n  \"q\": \"Explain quantization and LoRA in a minute.\",\n  \"core\": [\n   \"Quantization stores weights in fewer bits: bf16 is 2 bytes per parameter, 4-bit is about 0.5.\",\n   \"LoRA freezes the base model and trains small low-rank adapters; QLoRA does this on a 4-bit base.\",\n   \"Check the quality loss with your own evals.\"\n  ]\n },\n {\n  \"id\": \"open-closed\",\n  \"from\": \"w11d1\",\n  \"q\": \"Open-weight model or closed API for a payments assistant?\",\n  \"core\": [\n   \"Compare quality on your own tasks first.\",\n   \"Then data handling (retention, zero data retention, where data lives) and the license.\",\n   \"Then cost and the work of running GPUs yourself, plus the risk of a model being retired.\"\n  ]\n },\n {\n  \"id\": \"context-eng\",\n  \"from\": \"w04d4\",\n  \"q\": \"Prompt engineering or context engineering?\",\n  \"core\": [\n   \"Prompt engineering is the wording of the instructions.\",\n   \"Context engineering decides everything the model sees each turn: instructions, examples, documents, tools, history.\",\n   \"Because of context rot, aim for the smallest high-signal set.\"\n  ]\n }\n]",
+   "run": "uv run python w14/quiz.py --deck drill"
+  }
+ ],
+ "kotlin": "`w14/quiz.py` is a study tool, so Python is fine for it. The JVM matters inside your answers. When a concept question turns into \"How do you build it?\", name the JVM parts too:\n\n- `@RegisterAiService` interfaces for model calls\n- `@Tool` methods for tools\n- `PgVectorEmbeddingStore` for vectors\n- Temporal Java Activities for durable steps\n\nCheck the current LangChain4j docs before you quote exact names.",
+ "mistake": "The usual mistake: you recite a definition and stop. The interviewer learns that you read a glossary, and nothing about how you build. Add the production effect and one number, then stop.",
+ "tie_in": "Many \"AI\" questions are about retries, idempotency and tracing with a model in the middle. Answer them with the confidence that you bring to a design review for payments.",
+ "task": {
+  "title": "A 30-minute drill session",
+  "steps": [
+   "Run `uv run python w14/quiz.py --deck drill --n 8`. Answer each card out loud before you look.",
+   "Keep each answer near one minute, in the shape of the four moves. The quiz times you.",
+   "Mark each card honestly. A missing core point counts as a miss.",
+   "For each miss, write your own one-minute answer in `w14/answers.md`, and say it twice.",
+   "Run `uv run python w14/quiz.py --n 10` for a mixed set from all lessons.",
+   "Record yourself on two answers (QuickTime Player, File, New Audio Recording). Listen for filler words and missing numbers.",
+   "After a night of sleep, run the drill again. `uv run python w14/quiz.py --misses` shows what to fix first. Then commit: `git add -A && git commit -m \"w14d4\"`."
+  ],
+  "hints": [
+   "If you go blank, say the definition in one sentence. Then ask yourself what it does to cost or latency."
+  ],
+  "done_when": "You are done when you answered all 24 drill cards across a few sessions, and `uv run python w14/quiz.py --misses` lists fewer than five cards."
+ },
+ "explain_back": {
+  "prompt": "Tell a teammate in 3 to 4 sentences why \"set temperature to 0\" is a weak answer about repeatable output from Claude. Say what you say instead.",
+  "answer": "API version 2026-10-21 of Claude rejects temperature, top_p and top_k with a 400 error, so the setting is gone. Even before that, temperature 0 was not fully repeatable on hosted models, because batching on the server changes the math. I get reliable behavior from structured outputs, validation in code and evals that run on every change. To set how hard the model thinks, I use the effort setting."
+ },
+ "recap": [
+  "Answer from memory first, then check. Recall builds speed under pressure.",
+  "Use four moves: define it, say why it matters, give one number, name the trade-off.",
+  "Rehearse two internals answers: the transformer block and the KV cache, each with one number.",
+  "Update stale facts: no temperature on Claude, a stateless MCP, tiers in place of model names.",
+  "Pair every concept with its effect on cost, latency or risk.",
+  "Bring backend patterns to AI questions, in general terms only."
+ ],
+ "check": [
+  {
+   "q": "An interviewer says: \"Our chatbot has a 1M-token window. Why bother with RAG?\" Which answer is strongest?",
+   "options": [
+    "You are right: RAG is obsolete once windows reach 1M tokens",
+    "Quality drops as input grows, and every call costs more. Under about 200K tokens, a cached prompt is fine. Above that, or for citations, retrieve",
+    "RAG is always cheaper, whatever the size of the knowledge base",
+    "Fine-tune the model on the documents instead"
+   ],
+   "answer": 1,
+   "why": "Context rot and the cost per call make long prompts a trade-off. The 200K rule decides, and citations favor retrieval."
+  },
+  {
+   "q": "A payment-scheduling agent passes 9 of 10 tasks at least once in 3 tries. Is it ready to ship?",
+   "options": [
+    "Yes: 90% pass@3 is strong",
+    "Yes, if the failures look random",
+    "Only if a judge model agrees",
+    "Not yet: for money, measure pass^3, where all three tries must pass, and fix the flaky tasks"
+   ],
+   "answer": 3,
+   "why": "pass@k hides flaky tasks. pass^k shows whether the agent is reliable every time, which money needs."
+  },
+  {
+   "q": "In a transformer block, what does the residual connection do?",
+   "options": [
+    "It turns queries and keys by position",
+    "It adds the result of each part to its input",
+    "It keeps the numbers in range",
+    "It stores keys and values for later tokens"
+   ],
+   "answer": 1,
+   "why": "The residual adds the result of each part to its input, so each block makes a small update. RoPE handles position, the norm keeps numbers in range, and the KV cache stores keys and values."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "If an interviewer pushes one level down, these internals still come up. One line is enough for each. [The transformer guide of techinterview.org](https://www.techinterview.org/post/3233476821/what-llm-interviewers-ask-about-transformers/) (July 2026) is the source for most of this list:\n\n- Attention: the query of each token is compared with the key of every token, and the scores then weigh their values.\n- The scale by the square root of the key size \"keeps the variance of the scores near one\", so softmax does not saturate.\n- Cost: attention compares every pair of tokens, so it grows with the square of the context length.\n- Model shapes: encoder-only models suit embeddings, and decoder-only models write text. Encoder-decoder models suit translation.\n- Tokens: BPE merges common pairs of characters. Letter counts fail because the model sees pieces, never letters.\n\nServing questions come up as well. One line each is enough:\n\n- Quantization stores weights in fewer bits (int8 or int4) to save memory, at some cost in quality.\n- Speculative decoding lets a small model draft tokens that the big model checks in one pass.\n- Continuous batching adds new requests to a running batch, which raises throughput.\n- FlashAttention computes attention in tiles, which saves memory traffic.\n\nMemory math shows that you understand the hardware. A model of 70B parameters in bf16 needs about 140 GB for the weights alone, at 2 bytes per parameter. At 4 bits, it needs about 35 GB. The KV cache comes on top, and it grows with the context length and the number of users.\n\nFor the intuition behind all of this, three picks:\n\n- [The Illustrated Transformer of Jay Alammar](https://jalammar.github.io/illustrated-transformer/) draws attention step by step.\n- [\"Deep dive into LLMs\" by Andrej Karpathy](https://www.youtube.com/watch?v=7xTGNNLPyMI) covers training and inference in one long talk.\n- [The KV cache page of Hugging Face](https://huggingface.co/docs/transformers/cache_explanation) shows the cache in code.\n\nKeep the depth honest. If you do not know a derivation, say what you do know, which is the effect in production. That answer beats a guess."
+ },
+ "sources": [
+  {
+   "title": "What LLM interviewers actually ask about transformers (techinterview.org)",
+   "url": "https://www.techinterview.org/post/3233476821/what-llm-interviewers-ask-about-transformers/"
+  },
+  {
+   "title": "Migration guide for API version 2026-10-21 (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/api/migration-2026-10-21"
+  },
+  {
+   "title": "Demystifying evals for AI agents (Anthropic Engineering, 2026)",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  {
+   "title": "50 theory interview questions for AI engineer roles (Alexey Grigorev)",
+   "url": "https://alexeyondata.substack.com/p/50-theory-interview-questions-for"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d1",
+   "idea": "A token is a small piece of text, about three quarters of an English word. Models read, write and bill text in tokens."
+  },
+  {
+   "id": "w02d2",
+   "idea": "A model writes by a score for every possible next token, and then it picks one. Sampling settings made that pick more or less random."
+  },
+  {
+   "id": "w05d1",
+   "idea": "RAG finds the passages that answer a question and puts them in the prompt. The other options are a long prompt with every document, or fine-tuning."
+  },
+  {
+   "id": "w09d5",
+   "idea": "With Temporal, each model call or tool call runs as an Activity, and its result is saved. After a crash, the run resumes from the last finished step."
+  }
+ ],
+ "iso": {
+  "intro": "Drill the common concept questions out loud. Use the four moves, two internals answers, current facts, the usual failures and your backend experience.",
+  "learn": [
+   "How to drill: recall first, then check",
+   "The four moves of a one-minute answer",
+   "Two internals answers: the transformer and the KV cache",
+   "Which facts changed, and what to say now",
+   "Where answers go wrong",
+   "Where your backend years count"
+  ],
+  "steps": [
+   {
+    "t": "Recall first, then check",
+    "sec": 0,
+    "b": "Answer a card from memory and out loud. Then check it. A miss goes to the log and comes back first.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Recall builds speed under pressure."
+    ]
+   },
+   {
+    "t": "Four moves in a minute",
+    "sec": 1,
+    "b": "Define it, say why it matters, give one number, name the trade-off.",
+    "c": [
+     "tip",
+     "Tip",
+     "One number shows that you measured it."
+    ]
+   },
+   {
+    "t": "Two internals answers",
+    "sec": 2,
+    "b": "The transformer block, and the size of the KV cache: 128 KiB per token on Llama 3 8B.",
+    "c": [
+     "insight",
+     "Key idea",
+     "One request of 128k tokens needs 16 GiB of cache."
+    ]
+   },
+   {
+    "t": "Stale facts",
+    "sec": 3,
+    "b": "The Claude API rejects temperature with a 400 error. Effort sets how hard the model works.",
+    "c": [
+     "warn",
+     "Watch out",
+     "Check the date of every prep guide."
+    ]
+   },
+   {
+    "t": "Where answers go wrong",
+    "sec": 4,
+    "b": "No production effect, no number, a framework name, false certainty or a stale fact.",
+    "c": [
+     "warn",
+     "Watch out",
+     "A definition alone tells the interviewer nothing."
+    ]
+   },
+   {
+    "t": "Your backend years",
+    "sec": 5,
+    "b": "Retries, keys, durable runs, traces and card data: answer them from your payments work.",
+    "c": [
+     "next",
+     "Next",
+     "w14d5 is a drill on coding rounds."
+    ]
+   }
+  ]
+ }
+}

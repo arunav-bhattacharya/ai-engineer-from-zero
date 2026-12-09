@@ -1,0 +1,100 @@
+{
+ "slug": "w08d9-stream",
+ "title": "Streaming, step limits, and what is hidden",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Streaming, the step limit, and what is now hidden. Graph dot stream sends events while the graph runs, and the runner asks for two kinds at once.",
+    "Updates: what each node returned, after it ran. Messages: model tokens as they arrive, each with the node that made them."
+   ]
+  },
+  {
+   "id": "trace",
+   "beat": "SHOW",
+   "lines": [
+    "The runner prints each node name, and writes each update to a trace file. It prints only the tokens from the agent node."
+   ]
+  },
+  {
+   "id": "catch",
+   "beat": "BREAK",
+   "lines": [
+    "Streaming has a catch in this design. The check node can replace a draft with the refusal.",
+    "Stream draft tokens to a customer, and the customer can read an answer that never passed the gates. So the runner labels them draft."
+   ]
+  },
+  {
+   "id": "office",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the case office. It sends a status line at each desk: received, checked, approved. It never sends the draft letter before the supervisor signs.",
+    "Map it. The status lines are progress updates, and the draft letter is the draft tokens. The supervisor is the check node."
+   ]
+  },
+  {
+   "id": "progress",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So in a real app, stream progress, such as: searching the docs. Send the final text after the check."
+   ]
+  },
+  {
+   "id": "limit",
+   "beat": "NAME",
+   "lines": [
+    "The step limit is recursion limit, in the config. One step is one node run, so fourteen steps allow about six model calls with their tool steps.",
+    "The default is ten thousand and seven steps since version one point one point four. That number is far too many for a paid model, so set your own limit on every run."
+   ]
+  },
+  {
+   "id": "polite",
+   "beat": "SHOW",
+   "lines": [
+    "When the limit runs out, LangGraph raises graph recursion error. To stop politely instead, the state has a remaining steps field.",
+    "When it falls to three, the agent node returns the sorry message."
+   ]
+  },
+  {
+   "id": "gained",
+   "beat": "SHOW",
+   "lines": [
+    "Now put the two versions side by side. You gained threads that survive a restart, a pause that can wait as long as it needs, and streaming of steps and tokens."
+   ]
+  },
+  {
+   "id": "hidden",
+   "beat": "PAIN",
+   "lines": [
+    "Some things are now hidden. The wrapper classes of LangChain turn your messages into the format of each provider, so you no longer see what you send.",
+    "The limit counts node runs, not model calls, so the search budget is gone unless you add it back. And the whole thread goes to the model each turn."
+   ]
+  },
+  {
+   "id": "local",
+   "beat": "BREAK",
+   "lines": [
+    "That growth bites early on a local model. On a thirty-two gigabyte Mac, the default context of Ollama is about four thousand tokens, and a longer thread is cut without an error.",
+    "So raise the context length in the settings of the Ollama app first."
+   ]
+  },
+  {
+   "id": "tracing",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "To see what is hidden, turn on tracing. Then every node and model call goes to LangSmith, the hosted tracing service of LangChain.",
+    "That sends your prompts to a hosted service, so use fake data, or mask fields with an anonymizer. Offline, your own trace file and the state history cover the basics."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So stream progress, not drafts, and set your own step limit on every run. Know what the framework hides, and trace it.",
+    "Next, in the What MCP is lesson, a standard way to plug ready-made tools into your agent."
+   ]
+  }
+ ]
+}

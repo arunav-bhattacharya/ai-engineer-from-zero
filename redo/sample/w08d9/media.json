@@ -8,6 +8,18 @@
    "title": "Your agent as a LangGraph graph",
    "after": 1,
    "duration": 161.831
+  },
+  {
+   "slug": "w08d9-pause",
+   "title": "Threads, checkpoints and interrupt()",
+   "after": 3,
+   "duration": 178.409
+  },
+  {
+   "slug": "w08d9-stream",
+   "title": "Streaming, step limits, and what is hidden",
+   "after": 5,
+   "duration": 180.997
   }
  ],
  "cues": {
@@ -121,6 +133,230 @@
     157.223,
     160.631,
     "Next: state, nodes and edges, up close."
+   ]
+  ],
+  "w08d9-pause": [
+   [
+    0.4,
+    10.726,
+    "State, nodes and edges carry one turn. Now, the next turn. A checkpointer saves the state after every node, under a thread I D that you choose."
+   ],
+   [
+    11.126,
+    17.866,
+    "On the next turn, you send only the new message. LangGraph loads the saved messages for that thread, and appends the new one."
+   ],
+   [
+    18.866,
+    23.723,
+    "So the chat history lives in the checkpointer, and you no longer pass a history list around."
+   ],
+   [
+    24.723,
+    32.032,
+    "The runner puts two values in the config, a small dict, and you pass it with every call. Thread I D names the conversation."
+   ],
+   [
+    32.432,
+    40.12,
+    "The tools node reads user I D from the config. The model never sees or sets it, the same as in the three-tool agent."
+   ],
+   [
+    41.12,
+    48.652,
+    "Back to the case file that moves between desks. After every desk, a clerk photocopies the file, and stores the copy under the case number."
+   ],
+   [
+    49.052,
+    53.855,
+    "Map it. Each copy is a checkpoint, and the case number is the thread I D."
+   ],
+   [
+    54.855,
+    60.863,
+    "Start with the in-memory saver. That saver is fast, and it forgets everything when the process stops."
+   ],
+   [
+    61.263,
+    70.629,
+    "The persistence docs say to use a database checkpointer in production. Step up to S Q Lite, then to Postgres, and call setup once to create its tables."
+   ],
+   [
+    71.629,
+    77.591,
+    "The docs add two warnings. Keep thread I D under two hundred fifty-five characters on Postgres."
+   ],
+   [
+    77.991,
+    84.161,
+    "And checkpoints pile up in long chats, so remove old threads with delete thread, or with a cleanup job."
+   ],
+   [
+    85.161,
+    94.975,
+    "The payment tool still waits for a person. In LangGraph, the wait is interrupt. The after agent node sees a call to schedule payment, and routes to the approve node."
+   ],
+   [
+    95.375,
+    102.069,
+    "Approve calls interrupt with the tool name and its arguments. The graph stops, and the checkpointer saves the state."
+   ],
+   [
+    103.069,
+    111.575,
+    "The runner shows the request and asks y or n. Then it resumes on the same thread, with a command whose resume value is yes."
+   ],
+   [
+    112.075,
+    119.265,
+    "Now interrupt returns yes, and the node sets approved. The tools node runs the payment only if approved is true."
+   ],
+   [
+    120.265,
+    126.009,
+    "One rule matters here. On resume, the interrupted node runs again from its first line."
+   ],
+   [
+    126.409,
+    136.02,
+    "LangGraph saves state only between nodes, so it cannot restart halfway through a Python function. It runs the node again, and this time interrupt returns the answer."
+   ],
+   [
+    137.02,
+    145.152,
+    "So change nothing before the pause. The approve node only reads the state before interrupt, and the payment runs in a different node, after the pause."
+   ],
+   [
+    145.552,
+    149.413,
+    "The idempotency key from the three-tool agent still guards against a repeat."
+   ],
+   [
+    150.413,
+    159.848,
+    "With a database checkpointer, the pause survives a restart. Stop the runner while it waits, and start it again with the same thread. It asks again."
+   ],
+   [
+    160.248,
+    163.885,
+    "A pause can wait as long as you need, because nothing stays in memory."
+   ],
+   [
+    164.885,
+    173.905,
+    "So a checkpointer keeps each thread, and interrupt pauses the graph for a person. On resume the node runs again, so change nothing before the pause."
+   ],
+   [
+    174.305,
+    177.809,
+    "Next: streaming, the step limit, and what is now hidden."
+   ]
+  ],
+  "w08d9-stream": [
+   [
+    0.4,
+    9.836,
+    "Streaming, the step limit, and what is now hidden. Graph dot stream sends events while the graph runs, and the runner asks for two kinds at once."
+   ],
+   [
+    10.236,
+    16.995,
+    "Updates: what each node returned, after it ran. Messages: model tokens as they arrive, each with the node that made them."
+   ],
+   [
+    17.995,
+    25.272,
+    "The runner prints each node name, and writes each update to a trace file. It prints only the tokens from the agent node."
+   ],
+   [
+    26.272,
+    31.223,
+    "Streaming has a catch in this design. The check node can replace a draft with the refusal."
+   ],
+   [
+    31.623,
+    38.949,
+    "Stream draft tokens to a customer, and the customer can read an answer that never passed the gates. So the runner labels them draft."
+   ],
+   [
+    39.949,
+    49.652,
+    "Back to the case office. It sends a status line at each desk: received, checked, approved. It never sends the draft letter before the supervisor signs."
+   ],
+   [
+    50.052,
+    58.023,
+    "Map it. The status lines are progress updates, and the draft letter is the draft tokens. The supervisor is the check node."
+   ],
+   [
+    59.023,
+    66.288,
+    "So in a real app, stream progress, such as: searching the docs. Send the final text after the check."
+   ],
+   [
+    67.288,
+    76.886,
+    "The step limit is recursion limit, in the config. One step is one node run, so fourteen steps allow about six model calls with their tool steps."
+   ],
+   [
+    77.286,
+    86.389,
+    "The default is ten thousand and seven steps since version one point one point four. That number is far too many for a paid model, so set your own limit on every run."
+   ],
+   [
+    87.389,
+    95.587,
+    "When the limit runs out, LangGraph raises graph recursion error. To stop politely instead, the state has a remaining steps field."
+   ],
+   [
+    95.987,
+    99.682,
+    "When it falls to three, the agent node returns the sorry message."
+   ],
+   [
+    100.682,
+    109.758,
+    "Now put the two versions side by side. You gained threads that survive a restart, a pause that can wait as long as it needs, and streaming of steps and tokens."
+   ],
+   [
+    110.758,
+    119.331,
+    "Some things are now hidden. The wrapper classes of LangChain turn your messages into the format of each provider, so you no longer see what you send."
+   ],
+   [
+    119.731,
+    128.241,
+    "The limit counts node runs, not model calls, so the search budget is gone unless you add it back. And the whole thread goes to the model each turn."
+   ],
+   [
+    129.241,
+    140.119,
+    "That growth bites early on a local model. On a thirty-two gigabyte Mac, the default context of Ollama is about four thousand tokens, and a longer thread is cut without an error."
+   ],
+   [
+    140.619,
+    144.81,
+    "So raise the context length in the settings of the Ollama app first."
+   ],
+   [
+    145.81,
+    154.75,
+    "To see what is hidden, turn on tracing. Then every node and model call goes to LangSmith, the hosted tracing service of LangChain."
+   ],
+   [
+    155.15,
+    165.56,
+    "That sends your prompts to a hosted service, so use fake data, or mask fields with an anonymizer. Offline, your own trace file and the state history cover the basics."
+   ],
+   [
+    166.56,
+    174.48,
+    "So stream progress, not drafts, and set your own step limit on every run. Know what the framework hides, and trace it."
+   ],
+   [
+    174.88,
+    180.397,
+    "Next, in the What MCP is lesson, a standard way to plug ready-made tools into your agent."
    ]
   ]
  },
@@ -312,10 +548,360 @@
      3.258
     ]
    ]
+  },
+  "w08d9-pause": {
+   "algieba": [
+    [
+     0.4,
+     2.623
+    ],
+    [
+     3.473,
+     1.85
+    ],
+    [
+     5.773,
+     4.803
+    ],
+    [
+     11.126,
+     2.426
+    ],
+    [
+     13.902,
+     3.814
+    ],
+    [
+     18.866,
+     4.707
+    ],
+    [
+     24.723,
+     4.728
+    ],
+    [
+     29.802,
+     2.081
+    ],
+    [
+     32.432,
+     2.811
+    ],
+    [
+     35.593,
+     4.377
+    ],
+    [
+     41.12,
+     2.284
+    ],
+    [
+     43.754,
+     4.748
+    ],
+    [
+     49.052,
+     0.584
+    ],
+    [
+     50.086,
+     3.619
+    ],
+    [
+     54.855,
+     1.782
+    ],
+    [
+     56.987,
+     3.726
+    ],
+    [
+     61.263,
+     3.359
+    ],
+    [
+     64.972,
+     5.506
+    ],
+    [
+     71.629,
+     1.656
+    ],
+    [
+     73.635,
+     3.807
+    ],
+    [
+     77.991,
+     6.02
+    ],
+    [
+     85.161,
+     2.142
+    ],
+    [
+     87.653,
+     2.063
+    ],
+    [
+     90.066,
+     4.759
+    ],
+    [
+     95.375,
+     3.599
+    ],
+    [
+     99.325,
+     2.595
+    ],
+    [
+     103.069,
+     3.161
+    ],
+    [
+     106.68,
+     4.745
+    ],
+    [
+     112.075,
+     3.471
+    ],
+    [
+     115.896,
+     3.218
+    ],
+    [
+     120.265,
+     1.785
+    ],
+    [
+     122.5,
+     3.359
+    ],
+    [
+     126.409,
+     5.387
+    ],
+    [
+     132.146,
+     3.724
+    ],
+    [
+     137.02,
+     1.799
+    ],
+    [
+     139.169,
+     5.833
+    ],
+    [
+     145.552,
+     3.71
+    ],
+    [
+     150.413,
+     3.764
+    ],
+    [
+     154.527,
+     3.438
+    ],
+    [
+     158.315,
+     1.383
+    ],
+    [
+     160.248,
+     3.487
+    ],
+    [
+     164.885,
+     4.609
+    ],
+    [
+     169.844,
+     3.91
+    ],
+    [
+     174.305,
+     3.355
+    ]
+   ]
+  },
+  "w08d9-stream": {
+   "algieba": [
+    [
+     0.4,
+     2.939
+    ],
+    [
+     3.689,
+     5.997
+    ],
+    [
+     10.236,
+     2.592
+    ],
+    [
+     13.178,
+     3.667
+    ],
+    [
+     17.995,
+     4.263
+    ],
+    [
+     22.608,
+     2.514
+    ],
+    [
+     26.272,
+     1.898
+    ],
+    [
+     28.52,
+     2.553
+    ],
+    [
+     31.623,
+     5.116
+    ],
+    [
+     37.188,
+     1.611
+    ],
+    [
+     39.949,
+     1.365
+    ],
+    [
+     41.664,
+     4.487
+    ],
+    [
+     46.502,
+     3.0
+    ],
+    [
+     50.052,
+     0.601
+    ],
+    [
+     51.103,
+     4.736
+    ],
+    [
+     56.189,
+     1.684
+    ],
+    [
+     59.023,
+     4.903
+    ],
+    [
+     64.276,
+     1.862
+    ],
+    [
+     67.288,
+     3.371
+    ],
+    [
+     71.009,
+     5.727
+    ],
+    [
+     77.286,
+     4.3
+    ],
+    [
+     81.935,
+     4.304
+    ],
+    [
+     87.389,
+     3.944
+    ],
+    [
+     91.683,
+     3.754
+    ],
+    [
+     95.987,
+     3.546
+    ],
+    [
+     100.682,
+     2.447
+    ],
+    [
+     103.479,
+     6.129
+    ],
+    [
+     110.758,
+     1.452
+    ],
+    [
+     112.56,
+     6.62
+    ],
+    [
+     119.731,
+     5.673
+    ],
+    [
+     125.753,
+     2.338
+    ],
+    [
+     129.241,
+     2.365
+    ],
+    [
+     131.956,
+     8.012
+    ],
+    [
+     140.619,
+     4.041
+    ],
+    [
+     145.81,
+     2.758
+    ],
+    [
+     149.017,
+     5.583
+    ],
+    [
+     155.15,
+     5.9
+    ],
+    [
+     161.4,
+     4.01
+    ],
+    [
+     166.56,
+     5.102
+    ],
+    [
+     172.012,
+     2.318
+    ],
+    [
+     174.88,
+     5.367
+    ]
+   ]
   }
  },
  "vlen": {
-  "w08d9-graph": "2:41"
+  "w08d9-graph": "2:41",
+  "w08d9-pause": "2:58",
+  "w08d9-stream": "3:00"
  },
  "listen": {
   "voices": {

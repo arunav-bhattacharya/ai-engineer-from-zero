@@ -1,0 +1,206 @@
+{
+ "slug": "w13d1-spans",
+ "title": "A turn as a tree of spans",
+ "duration": 210.333,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "start": 0.0,
+   "end": 21.473,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 4.733,
+     "text": "A customer asks the helper about the late fee, and the helper refuses."
+    },
+    {
+     "start": 5.133,
+     "end": 13.383,
+     "text": "The trace file from Build the core holds one line for that turn: the policy route, the time, and a note that the turn refused."
+    },
+    {
+     "start": 13.883,
+     "end": 20.873,
+     "text": "So the turn refused. But which step made it refuse? The router, retrieval or the answer call? ..."
+    }
+   ]
+  },
+  {
+   "id": "statement",
+   "beat": "ANALOGY",
+   "start": 21.473,
+   "end": 54.292,
+   "lines": [
+    {
+     "start": 21.873,
+     "end": 28.63,
+     "text": "Think of the itemized statement for one card payment request. Each line is one step, with its cost and its time."
+    },
+    {
+     "start": 29.13,
+     "end": 38.431,
+     "text": "Now map it. The statement is a trace. Each line is a span. The total at the top is the root span, and the cost on a line is its tokens."
+    },
+    {
+     "start": 38.831,
+     "end": 45.473,
+     "text": "Where does the picture break? On trust. A card statement is the complete record of money."
+    },
+    {
+     "start": 45.873,
+     "end": 53.692,
+     "text": "A trace is a debug record. A trace can be cut short, or sampled. So the payments table stays the record of money."
+    }
+   ]
+  },
+  {
+   "id": "tree",
+   "beat": "NAME + SHOW",
+   "start": 54.292,
+   "end": 84.522,
+   "lines": [
+    {
+     "start": 54.692,
+     "end": 60.382,
+     "text": "So each turn becomes a tree of spans. The Open Telemetry blog shows the usual agent shape."
+    },
+    {
+     "start": 60.782,
+     "end": 68.012,
+     "text": "An invoke agent span on top. A chat span for each model call. And an execute tool span for each tool call."
+    },
+    {
+     "start": 68.412,
+     "end": 74.553,
+     "text": "For the helper, the root is invoke agent, bill pay helper. Under it sits a chat span for the router."
+    },
+    {
+     "start": 74.953,
+     "end": 83.922,
+     "text": "On the policy path, a retrieval span follows, then a chat span for the answer. On the account path, each step gets a chat span and an execute tool span."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "start": 84.522,
+   "end": 108.986,
+   "lines": [
+    {
+     "start": 84.922,
+     "end": 95.361,
+     "text": "Now a policy turn of two point one seconds. The router, retrieval and the answer call sit inside it. Which child takes most of the time? Make a guess. ..."
+    },
+    {
+     "start": 97.661,
+     "end": 103.746,
+     "text": "The answer call. One point seven seconds, against point three for the router and point one for retrieval."
+    },
+    {
+     "start": 104.146,
+     "end": 108.386,
+     "text": "One look at the tree shows which child took the time, or which child failed."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "BREAK",
+   "start": 108.986,
+   "end": 131.275,
+   "lines": [
+    {
+     "start": 109.386,
+     "end": 114.5,
+     "text": "So why not trace only the model call? That span holds most of the time anyway."
+    },
+    {
+     "start": 114.9,
+     "end": 122.467,
+     "text": "Picture the late fee refusal with one chat span. Did retrieval find nothing? Or did the model ignore good chunks?"
+    },
+    {
+     "start": 123.167,
+     "end": 130.675,
+     "text": "A trace with only the model call cannot tell a retrieval failure from a reasoning failure. So retrieval and every tool get their own span."
+    }
+   ]
+  },
+  {
+   "id": "open",
+   "beat": "HOW",
+   "start": 131.275,
+   "end": 165.415,
+   "lines": [
+    {
+     "start": 131.675,
+     "end": 138.016,
+     "text": "So how does a span work? In the helper, a span is a Python with block, with three moments."
+    },
+    {
+     "start": 138.416,
+     "end": 150.273,
+     "text": "It opens, gets an I D, and remembers its parent. Your code adds facts as it learns them. Then it closes, records its time and status, and writes one J S O N line."
+    },
+    {
+     "start": 150.673,
+     "end": 158.749,
+     "text": "The parent link comes from a context var. It holds the span that you are inside, so a new span finds its parent by itself."
+    },
+    {
+     "start": 159.149,
+     "end": 164.815,
+     "text": "It plays the same role as the M D C in your JVM logging. And it also works with async code."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 165.415,
+   "end": 187.714,
+   "lines": [
+    {
+     "start": 165.815,
+     "end": 173.973,
+     "text": "Two limits. The shared helper for local model calls returns text only. So local spans have a time, but no token counts."
+    },
+    {
+     "start": 174.373,
+     "end": 180.118,
+     "text": "Local tokens cost nothing, so the gap does no harm. The Claude spans carry real token counts."
+    },
+    {
+     "start": 180.518,
+     "end": 187.114,
+     "text": "And if the code inside a span raises, the span gets status error and the exception type. The exception still continues."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 187.714,
+   "end": 210.333,
+   "lines": [
+    {
+     "start": 188.114,
+     "end": 197.523,
+     "text": "So, back to the question. Which step made the turn refuse? Read its tree from the root down, and stop at the first step that looks wrong."
+    },
+    {
+     "start": 197.923,
+     "end": 205.548,
+     "text": "A trace is the full record of one turn. Each step is a span, linked to its parent, so the turn becomes a tree."
+    },
+    {
+     "start": 205.948,
+     "end": 209.733,
+     "text": "Next: numbers by default, and text by choice."
+    }
+   ]
+  }
+ ]
+}

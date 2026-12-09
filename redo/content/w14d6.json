@@ -1,0 +1,417 @@
+{
+ "id": "w14d6",
+ "title": "Talking about your project",
+ "minutes": 40,
+ "goal": "By the end, you can tell the story of the Bill-pay helper in two minutes, with your own numbers. You can also answer the probes that follow.",
+ "guess": {
+  "q": "How do you open your project story in an interview?",
+  "options": [
+   "\"I built a RAG app with Claude, pgvector and Temporal.\"",
+   "With the problem: who had it, what they did before, and why it was worth a fix",
+   "With the hardest bug that you fixed",
+   "You share your screen and show the code"
+  ],
+  "answer": 1,
+  "why": "The guide of Formation says: lead with the problem. \"I built a RAG app\" gives the interviewer a tool with no reason for it."
+ },
+ "terms": [
+  {
+   "term": "Project deep dive",
+   "plain": "An interview round where you explain a past project, and the interviewer probes your decisions."
+  },
+  {
+   "term": "STAR",
+   "plain": "Situation, task, action, result: a simple shape for a story about your work."
+  },
+  {
+   "term": "Scope cut",
+   "plain": "Something that you chose not to build, with a reason that you can defend."
+  },
+  {
+   "term": "Error analysis",
+   "plain": "You read the failed cases, group them by cause and count each group."
+  },
+  {
+   "term": "Confidential detail",
+   "plain": "Anything about your employer that is not public, such as the names of systems or real volumes."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Problem first",
+   "body": "In a project deep dive, the interviewer wants to see how you think, with your project as the case. [The guide of Formation](https://formation.dev/blog/how-to-build-an-ai-personal-project) (June 2026) gives an order that works:\n\n1. The problem.\n2. The target user, and what they did before.\n3. What you built, and why that scope.\n4. The technical decisions.\n5. How you evaluated it.\n6. What comes next.\n\n**Lead with the problem, never with the list of tools.**\n\n\"I built a RAG app\" gives the interviewer a tool with no reason for it. A RAG app looks up documents before the model answers. Expect these probes from the same guide:\n\n- Why AI at all? What does a version without AI do?\n- What context did the model need?\n- What happens when it is wrong?\n- What did you choose not to build?\n\n[A hiring manager who writes for Towards AI](https://www.louisbouchard.ai/ai-engineer-interviews/) says that strong candidates \"show how they reason through a vague problem\". So follow three steps:\n\n1. State your assumptions.\n2. Show a baseline.\n3. Say what failed.\n\nYour capstone, the final project of the course, suits this round well. It has what interviewers probe for:\n\n- a real problem\n- a decision with a cost\n- a failure log\n- measured numbers",
+   "refs": [
+    {
+     "title": "How to build an AI personal project that stands out in interviews (Formation, 2026)",
+     "url": "https://formation.dev/blog/how-to-build-an-ai-personal-project",
+     "kind": "read"
+    },
+    {
+     "title": "What I look for when hiring AI engineers (Towards AI)",
+     "url": "https://www.louisbouchard.ai/ai-engineer-interviews/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Check a weak opening",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w14/fillers.py w14/sample_story.txt`. The sample is a made-up first try at the capstone story.",
+     "Write your own opening, problem first, in two or three sentences in `w14/story.txt`.",
+     "Run `uv run python w14/fillers.py w14/story.txt`."
+    ],
+    "expect": "For the sample: `156 words in 1.0 min (estimated)`, `Fillers: 13`, `'I' 4 times, 'we' 7 times`, and `Your first sentence names tools. Open with the problem instead.` Your own opening must not get that last line."
+   }
+  },
+  {
+   "h": "Your two-minute story, with your own numbers",
+   "body": "Use this template for the Bill-pay helper, the capstone that you built for Acme BillPay in w12d1 to w13d7. The brackets are yours to fill from your own runs:\n\n1. Problem: customers ask the same policy questions every day, and they check their bills by hand. [How many, and what it costs support.]\n2. What I built: a router (`helper/intent.py`) that sends each message down one path. Policy questions get a cited answer or a refusal from `helper/policy.py`.\n3. The account path: a small agent with two read tools and one tool that only requests a payment. Anything else gets a polite handoff.\n4. Key decision: workflow first, because money moves. A person approves, and `helper/payments.py` pays once, with an idempotency key.\n5. What broke: one entry from `FAILURES.md`, your failure log, in its four parts: symptom, cause, fix and guard. The guard is the eval task that now catches the failure.\n6. Measured: pass^3 with its task count, from your newest eval run. `helper/readme_check.py` puts these numbers in the results block of the README. Add the p95 latency and the cost per turn. The p95 latency is the time in which 95% of turns finish.\n7. Not built: the out-of-scope list from `SCOPE.md`, such as refunds and setups with many agents.\n8. Next: the failing tasks first, then one bigger step, such as tests in simulation, where a model plays the customer.\n\n`w14/story_card.py` fills in the numbers from your latest eval run.\n\n**Never say a number that is not in your files.**\n\nInterviewers ask \"How did you measure that?\", and the honest answer must be one command away. Practice three lengths of the same story:\n\n- 30 seconds for the recruiter screen\n- two minutes to open the deep dive\n- five minutes for when they say \"go deeper\"\n\nThen record the story and count your filler words. The Whisper setup of w11d6 turns the recording into text on your Mac. Whisper is the open speech-to-text model of OpenAI. It often leaves out \"um\" and \"uh\" ([a long thread on the Whisper model page](https://huggingface.co/spaces/openai/whisper/discussions/30) collects reports). [The speech-to-text guide of OpenAI](https://developers.openai.com/api/docs/guides/speech-to-text) says that the prompt can help the model keep filler words, because the model copies the style of the prompt. So `w14/fillers.py` sends a prompt full of fillers. Still, listen back once.",
+   "refs": [
+    {
+     "title": "How to build an AI personal project that stands out in interviews (Formation, 2026)",
+     "url": "https://formation.dev/blog/how-to-build-an-ai-personal-project",
+     "kind": "read"
+    },
+    {
+     "title": "What we actually look for when hiring an AI engineer (The AI Journal, 2026)",
+     "url": "https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/",
+     "kind": "read"
+    },
+    {
+     "title": "Speech to text: prompting (OpenAI docs)",
+     "url": "https://developers.openai.com/api/docs/guides/speech-to-text",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Fill the story card",
+    "minutes": 4,
+    "steps": [
+     "See the shape on fake numbers first: `uv run python w14/story_card.py --root w14/sample_capstone`.",
+     "Run the evals of your capstone, then fill the card from them: `uv run python -m evals.run_helper --trials 3`, then `uv run python w14/story_card.py`.",
+     "Copy the card into `w14/story.txt` under your opening, and fill every bracket."
+    ],
+    "expect": "Seven numbered lines. The sample shows `pass^3 91% on 23 tasks x 3 trials`, `p95 2552 ms per turn`, `one task moves pass^3 by about 4 points` and `Next: fix max-payment, cutoff-9pm`. Your card shows your own run. If the evals did not run yet, the script tells you the command."
+   }
+  },
+  {
+   "h": "The probes you must survive",
+   "body": "After the story, the probes start. These questions come from people who hire:\n\n- \"How did you evaluate it? What was the hardest decision, and who made that call?\" ([Eugene Yan and Jason Liu](https://eugeneyan.com/writing/how-to-interview/))\n- \"Why this library version?\" and \"Explain this code that the agent wrote.\" ([Towards AI](https://www.louisbouchard.ai/ai-engineer-interviews/))\n- \"Walk me through a production AI system that broke.\" ([The AI Journal](https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/), October 2026)\n- \"Walk me through your AI coding session.\" Some companies ask for the transcripts ([Rootly](https://rootly.com/blog/re-thinking-candidates-take-homes-in-the-ai-era-transcripts-over-code.md)).\n- The hiring manager round at Anthropic reportedly pushes on the details of the implementation and on trade-offs ([interviewing.io](https://interviewing.io/anthropic-interview-questions)).\n\nPrepare one honest line for each probe, and say it out loud. A line that you only wrote often comes out longer, with more filler words. For the Bill-pay helper, \"Who made the call?\" has a clean answer: \"I did. I made the payment tool request-only, because the model must never move money on its own.\"\n\n[The same post by Eugene Yan and Jason Liu](https://eugeneyan.com/writing/how-to-interview/) lists weak signals to avoid:\n\n- You overstate or understate your role.\n- You ramble.\n- You expect models to be deterministic. A deterministic model gives the same output for the same input every time.",
+   "refs": [
+    {
+     "title": "How to interview and hire ML/AI engineers (Eugene Yan and Jason Liu, 2024)",
+     "url": "https://eugeneyan.com/writing/how-to-interview/",
+     "kind": "read"
+    },
+    {
+     "title": "Re-thinking candidate take-homes in the AI era (Rootly)",
+     "url": "https://rootly.com/blog/re-thinking-candidates-take-homes-in-the-ai-era-transcripts-over-code.md",
+     "kind": "read"
+    },
+    {
+     "title": "Anthropic's interview process and questions (interviewing.io)",
+     "url": "https://interviewing.io/anthropic-interview-questions",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Record two minutes and count",
+    "minutes": 8,
+    "steps": [
+     "Record your story, then one probe from the list, in two minutes. In QuickTime Player, choose File, New Audio Recording. Then choose File, Save, and save into the `w14` folder.",
+     "You can also record in Voice Memos and drag the recording into `w14` in Finder. Or record in Terminal with `ffmpeg -f avfoundation -i \":0\" -t 120 w14/story.m4a`, which stops at exactly two minutes.",
+     "If macOS asks, let the app use the microphone (System Settings, Privacy & Security, Microphone). w11d6 installed `ffmpeg` and `mlx-whisper`. If you did not do that lesson, run `brew install ffmpeg && uv add mlx-whisper`.",
+     "Transcribe on your Mac and count: `uv run python w14/fillers.py w14/story.m4a`. Use the real name of your file.",
+     "Listen back once. Whisper often leaves out `um` and `uh`, so the count is a minimum."
+    ],
+    "expect": "`Transcript saved to w14/story_transcript.txt`, then the word count over the real length, the words a minute, the fillers a minute, and your `I` and `we` counts. The first run downloads the Whisper model (about 1.6 GB). If you went past two minutes, the last line says by how much."
+   }
+  },
+  {
+   "h": "STAR for the behavioral version",
+   "body": "Values rounds and behavioral rounds usually want stories from your job. Use STAR, as [the interview guide of Amazon](https://aboutamazon.com/news/workplace/amazon-interview-guide) (April 2025) describes it:\n\n1. Situation: the context, in two sentences.\n2. Task: what you were responsible for.\n3. Action: what you did, in \"I\" statements.\n4. Result: a measurable outcome, and what you learned.\n\nTwo rules make STAR work:\n\n- Say \"I\" for your part, and credit others precisely. For example: \"My teammate built the dashboard. I designed the retry policy.\"\n- Give a number. A rough number is fine if you say how you know it.\n\nPrepare at least two stories. One story must include a disagreement that you handled well. Candidates report that at Anthropic, \"thoughtful disagreement lands better than agreement\" ([interviewing.io](https://interviewing.io/anthropic-interview-questions)).",
+   "refs": [
+    {
+     "title": "Your complete guide to the Amazon interview process (Amazon, 2025)",
+     "url": "https://aboutamazon.com/news/workplace/amazon-interview-guide",
+     "kind": "read"
+    },
+    {
+     "title": "Anthropic's interview process and questions (interviewing.io)",
+     "url": "https://interviewing.io/anthropic-interview-questions",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Check your 'I' and 'we'",
+    "minutes": 4,
+    "steps": [
+     "Write one STAR story from your payments work in `w14/star.md`: four short parts, Situation, Task, Action and Result.",
+     "Run `uv run python w14/fillers.py w14/star.md`.",
+     "If 'we' beats 'I' in the Action part, write it again so that your own part is clear."
+    ],
+    "expect": "A word count with an estimated length: 150 words is about a minute. Then your filler count, the `'I'` and `'we'` counts, and how many numbers you gave. A strong Result has at least one number."
+   }
+  },
+  {
+   "h": "Bring your payments experience, safely",
+   "body": "Your years in payments are your strongest material. You can use them and share nothing confidential. Treat these as confidential unless they are already public:\n\n- names of internal systems and teams\n- real volumes and dollar figures\n- incidents, customers and partners\n- code, schemas and documents\n\nThen talk in patterns. Each pattern below maps straight to an AI answer:\n\n- Idempotency: \"Every payment retry carries a key, so it never charges twice. The payment step of my agent works the same way.\"\n- Durable workflows: \"Long payment flows run as workflows that resume after a crash. The `payments.execute()` of my helper is safe to run again after a crash.\"\n- Observability: \"We trace a payment from end to end. My `helper/trace.py` writes a span for each model call and tool call.\" A span is one timed step in the trace.\n- Card data: \"Card numbers never reach logs. My `guard.mask_cards()` masks them before the model and the traces.\" It uses a Luhn check, a checksum that real card numbers pass, so it has fewer false matches.\n\nRegulators move the same way. The PCI Security Standards Council writes the security rules of the card industry. It now calls for human approval of the actions of AI agents that involve cardholder data ([Help Net Security](https://helpnetsecurity.com/2026/10/09/pci-ssc-payment-environments-ai-security-guidance), October 2026). Your design already requires approval, and that is a strong, safe line.\n\nWhen in doubt, leave it out. \"A bill-payment service at large scale\" says enough. If an interviewer asks for more, offer the pattern and keep the system private. That answer is honest, and it shows that you take confidentiality seriously. The capstone is where you show code, and your job is where you show judgment.",
+   "refs": [
+    {
+     "title": "PCI SSC calls for human approval of AI agent actions involving cardholder data (Help Net Security, 2026)",
+     "url": "https://helpnetsecurity.com/2026/10/09/pci-ssc-payment-environments-ai-security-guidance",
+     "kind": "read"
+    },
+    {
+     "title": "FAQ 1091: acceptable truncation formats (PCI SSC)",
+     "url": "https://www.pcisecuritystandards.org/faqs/1091",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Scan for confidential details",
+    "minutes": 3,
+    "steps": [
+     "Save the script below as `w14/confidential_check.py`.",
+     "Run it on your STAR story: `uv run python w14/confidential_check.py w14/star.md`. Then run it on `w14/story.txt`.",
+     "Write each flagged line again as a pattern. The script only flags lines; you decide."
+    ],
+    "expect": "A line such as `our service called PayHub processed 4.2 million payments a day` gets three flags: an amount, a name that looks internal and a named system. `after the March 2025 incident` gets two flags: an incident and a dated event. A clean story prints only the `Done.` line.",
+    "code": {
+     "lang": "python",
+     "title": "w14/confidential_check.py",
+     "src": "# w14/confidential_check.py: flag lines in a story that may say too much about your employer.\n# It only flags; you decide. Run: uv run python w14/confidential_check.py w14/star.md\nimport re\nimport sys\n\nI = re.I\nRISKS = [  # (pattern, flags, why)\n    (r\"\\b\\d[\\d,.]*\\s*(million|billion)\\b|\\b\\d{1,3}(,\\d{3})+\\b\", I, \"a real-looking volume or amount\"),\n    (r\"\\b[A-Z][a-z]+[A-Z]\\w*\\b\", 0, \"a name that looks internal (CamelCase, like PayHub)\"),\n    (r\"\\b(system|service|platform|team|customer|partner) (called|named)\\b\", I, \"a named system, team or customer\"),\n    (r\"\\b(incident|outage|postmortem|sev ?\\d)\\b\", I, \"an incident: keep it to the pattern\"),\n    (r\"\\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \\d{4}\\b\", I, \"a dated event\"),\n]\nfor n, line in enumerate(open(sys.argv[1], encoding=\"utf-8\"), 1):\n    for pattern, flags, why in RISKS:\n        if re.search(pattern, line, flags):\n            print(f\"line {n}: {why}\\n    {line.strip()[:90]}\")\nprint(\"Done. Rewrite each flagged line as a pattern: what you did and why, with no names or real numbers.\")",
+     "run": "uv run python w14/confidential_check.py w14/star.md"
+    }
+   }
+  }
+ ],
+ "analogy": "A project story is an incident postmortem, told forward:\n\n1. You give the context and the decision first.\n2. You say what broke, and which number proved the fix.\n3. You end with what you do next.\n\nThe analogy breaks at blame. A postmortem is blameless and about the team. In an interview, the listener needs to know exactly what you did, so you say \"I\".",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "Turn a feature list into a story",
+  "steps": [
+   {
+    "say": "Start from the weak version that most people give. It lists tools and says \"we\". It has no problem and no number.",
+    "code": "We built a RAG chatbot with Claude, pgvector and Temporal.\nIt has tools, guardrails, tracing and evals. It runs in Docker.\n",
+    "lang": "text"
+   },
+   {
+    "say": "Write the opening again as a problem. Say who has it and what they do today. Then say what you built for them.",
+    "code": "Customers of a bill-pay product ask the same questions every day:\nwhen AutoPay runs, what the late fee is. They also check bills by\nhand. I built a helper that answers with a cited source, looks up\ntheir bills and prepares a payment that they approve.\n",
+    "lang": "text"
+   },
+   {
+    "say": "Add one decision, with its reason and its cost. A decision without a cost sounds like a slogan.",
+    "code": "The key decision was workflow first. Policy questions follow fixed\nsteps, and only account questions go to a small agent. I gave up\nsome flexibility, but the model can only request a payment. A person\napproves, and code pays once, with an idempotency key.\n",
+    "lang": "text"
+   },
+   {
+    "say": "Tell one failure in four parts. This is an example entry, so use one of yours. Ideally, use one whose guard you can show as an eval task.",
+    "code": "Symptom: 'how much is the late fee' got 'I don't know' in one trial of three.\nCause: the model cited a chunk id it was never given, so my check refused.\nFix: one repair attempt in helper/policy.py lists the valid ids; the check stays strict.\nGuard: the late-fee task runs three trials and must cite the late-fee doc.\n",
+    "lang": "text"
+   },
+   {
+    "say": "Give numbers with their sample size, and admit what is weak. These numbers come from the sample run of the course, with a stand-in model, so use your own. A small sample, told honestly, is better than a big claim.",
+    "code": "On 23 eval tasks, three trials each, pass^3 is 91% and pass@3 is 91%.\nNo must-pass failures: no payment ever ran without approval.\nTwo policy tasks still fail: max-payment, where retrieval drops the\nLimits chunk, and cutoff-9pm, where the answer ignores the kept chunk.\nTwenty-three tasks is small: one task moves pass^3 by about 4 points.\n",
+    "lang": "text"
+   },
+   {
+    "say": "Answer a probe calmly. \"What happens when it is wrong?\" has a design answer, and you built it.",
+    "code": "If the policy answer cannot cite a retrieved chunk, it refuses and\noffers a person. If the agent proposes a wrong payment, it is only a\nrequest: the user sees the summary and can decline, and the request\nexpires after 15 minutes.\n",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w14/fillers.py",
+   "src": "# w14/fillers.py: count filler words in a spoken answer. Give it a recording or a transcript.\n#   uv run python w14/fillers.py w14/story.m4a           transcribes on your Mac first, then counts\n#   uv run python w14/fillers.py w14/sample_story.txt    counts a transcript you already have\n# Recordings need Week 11's speech-to-text setup: brew install ffmpeg && uv add mlx-whisper\nimport os\nimport re\nimport sys\nfrom pathlib import Path\n\nMODEL = os.getenv(\"WHISPER_MODEL\", \"mlx-community/whisper-large-v3-turbo\")   # the Week 11 model\n# Whisper often leaves out \"um\" and \"uh\". A prompt full of fillers helps it keep some, not all.\nKEEP_FILLERS = \"Umm, let me think like, hmm... Okay, here's what I'm, like, thinking.\"\nSURE = [\"um\", \"umm\", \"uh\", \"erm\", \"hmm\", \"you know\", \"i mean\", \"kind of\", \"sort of\", \"basically\", \"actually\", \"literally\"]\nMAYBE = [\"like\", \"so\", \"just\", \"right\"]          # often real words: listen back to decide\nTOOLS = re.compile(r\"\\b(rag|claude|pgvector|temporal|langchain|agent|llm|built|docker)\\b\")\n\n\ndef transcribe(path):\n    import mlx_whisper  # runs on the Apple GPU; the audio never leaves the Mac\n    out = mlx_whisper.transcribe(str(path), path_or_hf_repo=MODEL, initial_prompt=KEEP_FILLERS)\n    seconds = out[\"segments\"][-1][\"end\"] if out[\"segments\"] else 0.0\n    return out[\"text\"].strip(), seconds\n\n\npath = Path(sys.argv[1] if len(sys.argv) > 1 else \"w14/sample_story.txt\")\nif path.suffix.lower() in {\".m4a\", \".mp3\", \".wav\", \".aiff\", \".aif\", \".caf\", \".mov\", \".mp4\"}:\n    text, seconds = transcribe(path)\n    saved = path.with_name(path.stem + \"_transcript.txt\")      # never overwrites your written story\n    saved.write_text(text + \"\\n\", encoding=\"utf-8\")\n    print(f\"Transcript saved to {saved}\")\nelse:\n    text, seconds = path.read_text(encoding=\"utf-8\"), None\n\nwords = re.findall(r\"[a-z0-9$%']+\", text.lower())\njoined = \" \" + \" \".join(words) + \" \"\nminutes = seconds / 60 if seconds else len(words) / 150          # no audio: assume 150 words a minute\ncount = lambda f: joined.count(f\" {f} \")\nsure = {f: count(f) for f in SURE if count(f)}\nmaybe = {f: count(f) for f in MAYBE if count(f)}\nfirst = re.split(r\"(?<=[.!?])\\s+\", text.strip())[0].lower()\n\nprint(f\"{len(words)} words in {minutes:.1f} min{' (estimated)' if not seconds else ''}: {len(words) / minutes:.0f} a minute\")\nprint(f\"Fillers: {sum(sure.values())} ({sum(sure.values()) / minutes:.1f} a minute) {sure}\")\nprint(f\"Maybe fillers, check by ear: {maybe}\")\nprint(f\"'I' {count('i')} times, 'we' {count('we')} times. Numbers said: {sum(any(c.isdigit() for c in w) for w in words)}\")\nif TOOLS.search(first):\n    print(\"Your first sentence names tools. Open with the problem instead.\")\nif minutes > 2:\n    print(f\"Over two minutes by {(minutes - 2) * 60:.0f} s: cut sentences that add no fact and no number.\")",
+   "run": "uv run python w14/fillers.py w14/story.m4a"
+  },
+  {
+   "lang": "python",
+   "title": "w14/story_card.py",
+   "src": "# w14/story_card.py: fill your two-minute project story with real numbers from the Bill-pay helper.\n#   uv run python w14/story_card.py                            your capstone: helper/ and evals/helper_results/\n#   uv run python w14/story_card.py --root w14/sample_capstone  a fake sample, to see the shape\n# Run your evals first: uv run python -m evals.run_helper --trials 3\nimport argparse\nimport json\nimport re\nfrom pathlib import Path\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--root\", default=\".\", help=\"the folder that holds helper/ and evals/ (the repo root)\")\nroot = Path(ap.parse_args().root)\nresults = root / \"evals\" / \"helper_results\"\nruns = sorted(results.glob(\"2*.jsonl\"))\nif not runs:\n    raise SystemExit(f\"No eval results in {results}. Run: uv run python -m evals.run_helper --trials 3\")\nlines = [json.loads(x) for x in runs[-1].read_text(encoding=\"utf-8\").splitlines()]\nsummary, rows = lines[0][\"summary\"], lines[1:]\nk, n = summary[\"trials\"], summary[\"tasks\"]\nms = sorted(t[\"ms\"] for r in rows for t in r[\"trials\"])\np95 = ms[max(0, round(0.95 * len(ms)) - 1)]\nper_turn = summary.get(\"cost_usd\", 0) / max(1, n * k)\nfailing = [r[\"id\"] for r in rows if not r[\"pass_k\"]]\n\n\ndef section(file, heading=None):\n    \"\"\"Lines of a markdown file, or of one '## heading' section of it.\"\"\"\n    path = root / \"helper\" / file\n    if not path.exists():\n        return []\n    text = path.read_text(encoding=\"utf-8\")\n    if heading:\n        part = re.search(rf\"^## {heading}\\n(.*?)(?=^## |\\Z)\", text, re.M | re.S)\n        text = part.group(1) if part else \"\"\n    return [x.strip() for x in text.splitlines() if x.strip()]\n\n\nentries = re.split(r\"^## \", \"\\n\".join(section(\"FAILURES.md\")), flags=re.M)[1:]\nfailure = entries[0].splitlines() if entries else [\"(no FAILURES.md entry yet: write one before you practice)\"]\ncuts = [x.lstrip(\"- \") for x in section(\"SCOPE.md\", \"Out of scope\")] or [\"[from the Out of scope list in SCOPE.md]\"]\n\nprint(f\"STORY CARD (numbers from {runs[-1].name}; every bracket is yours to fill)\\n\")\nprint(\"1. Problem: [who asks what, and what they do today without the helper]\")\nprint(\"2. Built: a router, a cite-or-refuse policy path, and a small account agent whose\")\nprint(\"   only write tool requests a payment. A person approves; code pays exactly once.\")\nprint(\"3. Key decision: workflow first; the agent handles account questions only, because money moves.\")\nprint(\"4. What broke: \" + failure[0])\nfor part in failure[1:]:\n    print(\"   \" + part.lstrip(\"- \"))\nprint(f\"5. Measured: pass^{k} {summary['pass_k']:.0%} on {n} tasks x {k} trials (pass@{k} {summary['pass_at_k']:.0%}); \"\n      f\"must-pass failures: {', '.join(summary['must_pass_failures']) or 'none'}; p95 {p95} ms per turn; \"\n      f\"about ${per_turn:.4f} per turn at example prices.\")\nprint(f\"   Sample size: one task moves pass^{k} by about {100 / n:.0f} points.\")\nprint(\"6. Not built, on purpose: \" + \"; \".join(cuts[:3]))\nprint(f\"7. Next: fix {', '.join(failing) or 'nothing failing'}; then [one bigger step, with its metric]\")",
+   "run": "uv run python w14/story_card.py"
+  },
+  {
+   "lang": "text",
+   "title": "w14/sample_story.txt",
+   "src": "So, um, I built a RAG chatbot with Claude and pgvector and, uh, Temporal. Basically we wanted to, like, help customers with their bills. We had a router and, you know, a small agent that could look up bills. Um, we used hybrid search and a reranker, and we added guardrails, and, uh, tracing. The agent can request a payment, and then, like, a person approves it, and the code pays once with an idempotency key. So that part was actually kind of the key decision, I mean, because money moves. Um, one thing that broke was the late fee question. Sometimes it said I don't know, because the model cited a chunk it was never given. We fixed that with, uh, a repair step. Now we run 23 eval tasks three times each, and pass^3 is 91%. So, yeah, I think it works pretty well, basically. Next we would, um, like, add simulated users.",
+   "run": "uv run python w14/fillers.py w14/sample_story.txt"
+  }
+ ],
+ "kotlin": "If you mention the JVM, expect \"Why not Python?\", because most job posts use Python. An answer of 20 seconds: \"Our payment systems, auth and audit already run on the JVM. Quarkus LangChain4j gives me typed AI services and tracing out of the box, and Temporal Java makes each run durable. I prototype evals in Python when the tools are better there.\"\n\nIf you built a Quarkus version of the helper, name its parts:\n\n- an `@RegisterAiService` interface for the policy path\n- `@Tool` methods for the bill tools\n- a Temporal Signal for the approval\n\nCheck the current docs before you quote exact names.",
+ "mistake": "The usual mistake is a tour of features, with \"we\" and no numbers. Another mistake is a claim that your files do not show. Then the interviewer cannot tell what you did, or stops trusting the rest. Lead with the problem and say \"I\". Give each number with its sample size.",
+ "tie_in": "You already write incident reviews and design reviews at work. The deep dive is the same skill, out loud, with the capstone as the system.",
+ "task": {
+  "title": "Tell it out loud, three times",
+  "steps": [
+   "Run the evals of your capstone, then `uv run python w14/story_card.py`. Save its output in `w14/story.txt`.",
+   "Fill every bracket, and write the two-minute version in its parts.",
+   "Record yourself with QuickTime Player, Voice Memos or the `ffmpeg -t 120` line. Stop at two minutes, wherever you are.",
+   "Run `uv run python w14/fillers.py` on the recording. Cut every sentence that adds no fact and no number. Then record again and compare the counts.",
+   "Write one honest line for each probe in this lesson. Record an answer of 60 seconds to the hardest probe (`-t 60`).",
+   "Make a version of 30 seconds for the recruiter screen, and a version of 5 minutes for the deep dive.",
+   "Write one STAR story from your payments work in `w14/star.md`, in the form of patterns. Run `w14/confidential_check.py` on it.",
+   "Ask a friend, or Claude in a chat (allowed for prep), to probe you with the questions of this lesson. Commit: `git add -A && git commit -m \"w14d6\"`."
+  ],
+  "hints": [
+   "If a number is not in your newest eval run or in your traces, do not say it.",
+   "Pick the failure whose fix you can show as an eval task. Then the probe \"How do you know?\" is easy.",
+   "Recordings and transcripts stay on your Mac. To keep them out of git, run `echo 'w14/*.m4a' >> .gitignore`."
+  ],
+  "done_when": "You are done when you can tell the two-minute story without notes and answer each probe in one or two sentences. You can also tell one STAR story with nothing confidential in it."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 to 4 sentences how you turn payments experience into interview answers, and share nothing confidential. Give one example.",
+  "answer": "I talk in patterns and leave out anything that is not public. For example, I say that every payment retry carries an idempotency key, so a retry never charges twice. Then I show the same pattern in my capstone, where the key of the executor comes from the bill and the date. My job shows my judgment, and the capstone is where I show code."
+ },
+ "recap": [
+  "Lead with the problem, never with the list of tools.",
+  "Take every number from your newest eval run and from FAILURES.md, never from memory.",
+  "Prepare one honest line for each common probe, including \"Who made the call?\".",
+  "For stories from work, use STAR with \"I\" statements and a measurable result.",
+  "Share payments experience as patterns, with nothing that is not public."
+ ],
+ "check": [
+  {
+   "q": "The interviewer asks: \"Who decided that the payment tool only requests payments?\" The idea came from a design guide, and you made the choice. What is the best answer?",
+   "options": [
+    "\"We decided as a team.\"",
+    "\"I did, after I read the agent design guides: the model must never move money on its own.\"",
+    "\"The guide decided it for me.\"",
+    "\"It was obvious, so nobody had to decide.\""
+   ],
+   "answer": 1,
+   "why": "Interviewers probe who made the call. An answer with \"I\" and the reason shows ownership, and it does not overstate."
+  },
+  {
+   "q": "Your pass^3 is 75% on 12 tasks. The interviewer asks if that is good. What is the best reply?",
+   "options": [
+    "\"It is excellent.\"",
+    "\"Evals do not matter much for a capstone.\"",
+    "\"Pass@3 is 83%, so it is basically fine.\"",
+    "Give the number with its task count, name the failing tasks and the next fix, and say that the sample is small"
+   ],
+   "answer": 3,
+   "why": "Hiring managers say that they want numbers with a sample size, a list of failures and an honest limit."
+  },
+  {
+   "q": "Which line about your current job is safe to say in an interview?",
+   "options": [
+    "\"In payments, every retry carries an idempotency key, so a retry never charges twice.\"",
+    "\"Our system handles 4.2 million payments a day on 14 Oracle nodes.\"",
+    "\"Last March our scheduler double-charged a big partner. Here is the postmortem.\"",
+    "\"I can show you our retry code on my laptop.\""
+   ],
+   "answer": 0,
+   "why": "A pattern shows judgment, and it shows no real volumes, incidents or code."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Three more things come up around the project story.\n\nFirst, the AI session itself. [Rootly](https://rootly.com/blog/re-thinking-candidates-take-homes-in-the-ai-era-transcripts-over-code.md) asks candidates for the transcripts of their AI coding sessions and a video walkthrough. It grades judgment and recovery. Keep notes from your sessions, as w12d7 suggested:\n\n- what you asked the assistant for\n- what you kept, and why\n- what you threw away, and why\n\nIf you record a demo, keep it short. [The free plan of Loom](https://www.loom.com/pricing) caps recordings at 5 minutes, which is about the right length anyway.\n\nSecond, the README as evidence. In w13d4, the README took the honest sections of a [model card](https://huggingface.co/docs/hub/model-cards): intended use, limitations and evaluation results. In the interview, point to them: the Results block of the README and its list of Known limitations. \"The limitations section lists what it gets wrong\" is a strong thing to say, because few candidates have one.\n\nThird, your resume line. The formula of [Laszlo Bock](https://www.businessinsider.in/google-hr-boss-says-this-is-the-key-to-a-perfect-resume/articleshow/43924179.cms) (2014, background), the former head of HR at Google, is \"Accomplished X as measured by Y by doing Z\". A line for the capstone, with example numbers to replace with yours:\n\n\"Built a fake-data bill-pay assistant that never paid without approval (100% pass^3 on 8 must-pass tasks) by keeping all money rules in code.\"\n\nLast, a shape to copy. [The write-up of the support bot of DoorDash](https://careersatdoordash.com/?p=12568) follows the same order that you just practiced:\n\n1. The problem.\n2. The design.\n3. What broke.\n4. The metric that proved the fix.\n5. The lesson.\n\nRead it once as a model of how engineers tell a project story in public. Then answer one last probe for yourself: what do you do differently next time? Have one real answer ready, such as \"I write the eval tasks before the retrieval code\"."
+ },
+ "sources": [
+  {
+   "title": "How to build an AI personal project that stands out in interviews (Formation, 2026)",
+   "url": "https://formation.dev/blog/how-to-build-an-ai-personal-project"
+  },
+  {
+   "title": "What I look for when hiring AI engineers (Towards AI)",
+   "url": "https://www.louisbouchard.ai/ai-engineer-interviews/"
+  },
+  {
+   "title": "How to interview and hire ML/AI engineers (Eugene Yan and Jason Liu, 2024)",
+   "url": "https://eugeneyan.com/writing/how-to-interview/"
+  },
+  {
+   "title": "Your complete guide to the Amazon interview process (Amazon, 2025)",
+   "url": "https://aboutamazon.com/news/workplace/amazon-interview-guide"
+  }
+ ],
+ "before": [
+  {
+   "id": "w12d1",
+   "idea": "The capstone is the Bill-pay helper, an assistant for the fake Acme BillPay product. It answers policy questions with a cited source and looks up the bills of the user with read tools. It also prepares one payment that the user must approve."
+  },
+  {
+   "id": "w12d2",
+   "idea": "In a workflow, your code fixes the steps and the model fills in each one. In an agent, the model picks its own next step. So the capstone uses a workflow where the path is known, and one small agent for account questions."
+  },
+  {
+   "id": "w12d5",
+   "idea": "An idempotency key is a stable label sent with a write, so a retry with the same key cannot create a second payment."
+  },
+  {
+   "id": "w12d6",
+   "idea": "Each eval task runs in several trials. The score pass^k is the share of tasks where all k trials pass, so one lucky run cannot hide a flaky one."
+  }
+ ],
+ "iso": {
+  "intro": "Tell your project story in two minutes: problem first, real numbers, honest answers to the probes, STAR stories, and payments patterns with nothing confidential.",
+  "learn": [
+   "Open with the problem",
+   "Fill the story with your own numbers",
+   "Answer the common probes",
+   "Tell STAR stories from work",
+   "Share payments experience safely"
+  ],
+  "steps": [
+   {
+    "t": "Problem first",
+    "sec": 0,
+    "b": "Open with who has the problem and what they do today. A list of tools gives no reason.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Lead with the problem, never with the tools."
+    ]
+   },
+   {
+    "t": "Your own numbers",
+    "sec": 1,
+    "b": "The story card takes pass^3, p95 and the failing tasks from your newest eval run.",
+    "c": [
+     "warn",
+     "Watch out",
+     "Never say a number that is not in your files."
+    ]
+   },
+   {
+    "t": "The probes",
+    "sec": 2,
+    "b": "Who made the call? How do you know? What happens when it is wrong? One honest line each.",
+    "c": [
+     "tip",
+     "Tip",
+     "Say each line out loud before the interview."
+    ]
+   },
+   {
+    "t": "STAR stories",
+    "sec": 3,
+    "b": "Situation, task, action, result: say \"I\" for your part, and give one number.",
+    "c": [
+     "tip",
+     "Tip",
+     "Prepare one story with a disagreement."
+    ]
+   },
+   {
+    "t": "Payments, safely",
+    "sec": 4,
+    "b": "Talk in patterns: keys, workflows, traces and masked cards. Keep names and volumes private.",
+    "c": [
+     "next",
+     "Next",
+     "w14d7 is the final mock interview."
+    ]
+   }
+  ]
+ }
+}

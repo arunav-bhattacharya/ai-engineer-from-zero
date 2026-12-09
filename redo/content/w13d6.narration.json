@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Three open failures",
+   "text": "Your capstone has evals now, and the evals found problems. Three failures are still open. The late fee question refuses one time in three, because the answer cites an invented I D. The max payment question goes down the wrong path. And Bitcoin, can I pay my bill with Bitcoin, goes to the account path instead of a refusal.\n\nYou fix one thing at a time. So which one comes first? This lesson answers that question, and then fixes each failure with the cheapest change that works. At the end, you prove each fix task by task, against a baseline."
+  },
+  {
+   "title": "Price each failure",
+   "text": "Before you fix anything, decide what each failure costs. OpenAI's receipt audit cookbook gives a good model. It prices each kind of error in dollars, on a million receipts a year. An audit costs about two dollars, and a missed audit about thirty.\n\nIts first system made two false negatives and two false positives on twenty receipts. Projected out, that came to about three hundred seventy-five thousand dollars in missed audits. Another four hundred seventy-five thousand went on audits that nobody needed. Clearer instructions and a few examples brought the errors down to one and one, about sixty-three thousand dollars a year.\n\nNow map that onto the helper. A wrong policy answer can cost a complaint or a fee reversal. At worst, it brings the kind of liability that Air Canada met. A tribunal made the airline honor a refund policy that its chatbot made up. A wrong amount hits the cap in code, so it costs close to nothing. A payment without approval costs the most, and no eval run showed one yet. And an over-refusal costs a handoff to a human agent."
+  },
+  {
+   "title": "Rank by fail rate times cost",
+   "text": "The compare script turns those prices into an order. For each open failure, it multiplies the fail rate by an example cost for the task's tag.\n\nSay a policy failure costs ten dollars. The late fee task fails one time in three, so it scores about three dollars thirty per ask. A failure that happens every time, but costs only one dollar, ranks below it. So a rare failure with a big price can come first.\n\nOne warning. The cost table in the script holds placeholders. Real numbers come from your support and finance teams, and they can change the order. Change one price, run the script again, and watch the ranking move."
+  },
+  {
+   "title": "A missing rule or a broken rule",
+   "text": "Next, name the kind of each failure. Hamel Husain and Shreya Shankar split failures into two kinds, and the split decides the fix.\n\nA specification gap is a rule that you meant, but never wrote down. The model has no way to know it, so you fix the prompt. A generalization failure is a rule that you wrote, which the model still breaks on some inputs. That kind can need code, or a separate check that grades each output.\n\nNow sort the helper's failures. The router prompt never said that a question about what the rules allow is policy, even when it mentions paying. So max payment and Bitcoin come from a spec gap, and the fix is one rule plus a few examples.\n\nThe invented I D is different. The prompt already says: use only I Ds that you were given. The model breaks that rule anyway, so this one is a generalization failure."
+  },
+  {
+   "title": "The cheapest fix that works",
+   "text": "Hamel and Shreya also give a ladder of checks, cheapest first. At the bottom are assertions and reference checks: simple yes or no tests in code. Next come code checks, such as a regex or a structure check. At the top are L L M judges, which need a hundred or more labeled examples and weekly upkeep. Build automated evaluators only for failures that keep coming back.\n\nFor the invented I D, the check already exists in code, and it refuses safely. The helper only lacks a way to recover. So list the options with their costs. A bigger model for every answer adds a paid call to most traffic. A judge needs a hundred labels. One repair attempt in code costs one extra local call, and only when the check fails.\n\nPick the cheapest one that can work: the repair. The code sends the question back once, with a note that names the bad I Ds and lists the good ones. If the second reply fails too, the helper refuses as before."
+  },
+  {
+   "title": "One change against a baseline",
+   "text": "Eugene Yan calls the eval process the scientific method in disguise. Look at the data, form a hypothesis, run an experiment against a baseline, then measure and read the errors.\n\nSo change one thing per run. Fix the router and the answer step together, and when the score moves, you cannot say which change moved it.\n\nA single score also hides what happened underneath. A rise from eighty percent to eighty-seven percent can mean one fix. It can also mean two fixes and one new break. The compare script lists every flip: each task that went from fail to pass, or from pass to fail. So read the flips before the score.\n\nOne trap comes with examples in a prompt. Never paste the eval messages themselves into the prompt. The score jumps, and the eval stops measuring anything, because the model already saw the answers. Use similar examples instead, and keep a few held-out tasks that you never tune against."
+  },
+  {
+   "title": "Keep every fix in the suite",
+   "text": "A fixed failure becomes a regression test. Add each new failure pattern to the set that runs on every code change, so the failure cannot return unnoticed.\n\nGrow the suite from real traces. Read at least thirty traces, and stop when new ones show no new kind of failure. For the helper, that reading gave eight new tasks, such as a gift card question that tests whether the router rule generalizes.\n\nExpect the score to dip when new tasks arrive, because their job is to find new failures. In the course's offline run, the nine p m cutoff task failed at once. Retrieval found the right chunk, and the answer step did not use it. And max payment now routes correctly, yet it still fails. Keyword search ranked its chunk seventeenth, so fusion pushed it out of the top four. Both next fixes belong to retrieval and the answer step."
+  },
+  {
+   "title": "Your turn",
+   "text": "Each fix ends with an entry in the failures file: the symptom, the cause, the fix, and the guard, plus its numbers. Give every number its size. Pass hat three went from eighty percent to ninety-one percent, and the task count went from fifteen to twenty-three. Say both counts.\n\nYour turn. Write the missing rule into the router prompt, with three or four examples that are not eval messages. Run the suite with three trials, and compare it with your baseline. Check that Bitcoin flips to fixed, and that nothing breaks. Then read thirty traces, add at least six new tasks, and write the entries with their before and after numbers.\n\nIn the Ship it lesson, these numbers go into a tagged release with its scorecard."
+  }
+ ]
+}

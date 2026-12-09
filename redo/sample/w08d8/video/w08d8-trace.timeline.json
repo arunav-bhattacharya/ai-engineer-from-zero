@@ -1,0 +1,187 @@
+{
+ "slug": "w08d8-trace",
+ "title": "The agent writes its own searches",
+ "duration": 171.76,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 19.668,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 10.42,
+     "text": "The queries that the model writes. Before, your code made a standalone rewrite of the query. Now the model writes the queries, as tool arguments."
+    },
+    {
+     "start": 10.82,
+     "end": 19.068,
+     "text": "The model sees the whole conversation. So a follow-up, such as: and on weekends, becomes a full query, with no separate rewrite call."
+    }
+   ]
+  },
+  {
+   "id": "tool",
+   "beat": "SHOW",
+   "start": 19.668,
+   "end": 36.96,
+   "lines": [
+    {
+     "start": 20.068,
+     "end": 27.847,
+     "text": "The search policies tool takes a list of one to three queries. The model sends one query per part of the question, in help-doc words."
+    },
+    {
+     "start": 28.247,
+     "end": 36.36,
+     "text": "The tool runs hybrid search for each query, and it fuses the lists with R R F. Chunks that rank high in several lists rise to the top."
+    }
+   ]
+  },
+  {
+   "id": "weak",
+   "beat": "BREAK",
+   "start": 36.96,
+   "end": 57.312,
+   "lines": [
+    {
+     "start": 37.36,
+     "end": 47.781,
+     "text": "Before, the bot refused when the best similarity was under a fixed threshold. Now the tool returns a WEAK note with no chunks, because weak chunks invite the model to guess."
+    },
+    {
+     "start": 48.181,
+     "end": 56.712,
+     "text": "The system prompt allows one retry with other words. If the second search is weak too, the agent gives the exact refusal sentence."
+    }
+   ]
+  },
+  {
+   "id": "shelf",
+   "beat": "ANALOGY + MAP",
+   "start": 57.312,
+   "end": 72.742,
+   "lines": [
+    {
+     "start": 57.712,
+     "end": 65.904,
+     "text": "Back to the reference librarian. The librarian reads the first book, sees the words returned payment, and goes back to the shelf for the fee schedule."
+    },
+    {
+     "start": 66.304,
+     "end": 72.142,
+     "text": "Map it. Each trip to the shelf is a search, and what the first book says decides the next trip."
+    }
+   ]
+  },
+  {
+   "id": "route",
+   "beat": "NAME",
+   "start": 72.742,
+   "end": 89.883,
+   "lines": [
+    {
+     "start": 73.142,
+     "end": 82.471,
+     "text": "A multi-hop question needs one result before you know what to search next. Take this one: my payment, pay zero zero four three, failed. Will you try it again?"
+    },
+    {
+     "start": 83.171,
+     "end": 89.283,
+     "text": "The router reads it. The question names the user's own payment, so the label is account, and the loop gets all five tools."
+    }
+   ]
+  },
+  {
+   "id": "status",
+   "beat": "SHOW",
+   "start": 89.883,
+   "end": 107.12,
+   "lines": [
+    {
+     "start": 90.283,
+     "end": 100.127,
+     "text": "Claude cannot know the state of this payment, so its first call is the status tool. The user I D comes from login, so the tool sees only the payments of this user."
+    },
+    {
+     "start": 100.527,
+     "end": 106.52,
+     "text": "The status says failed. Only then does the agent know to search for returned payments."
+    }
+   ]
+  },
+  {
+   "id": "cite",
+   "beat": "SHOW",
+   "start": 107.12,
+   "end": 127.472,
+   "lines": [
+    {
+     "start": 107.52,
+     "end": 116.087,
+     "text": "Next, the agent sends two queries in one call, one per part of the problem. Claude drafts a reply that cites two chunk I Ds."
+    },
+    {
+     "start": 116.487,
+     "end": 126.872,
+     "text": "The finish step confirms both I Ds, and the checker says yes. The reply says that returned payments get no retry, and that each one costs twenty-five dollars."
+    }
+   ]
+  },
+  {
+   "id": "gap",
+   "beat": "BREAK",
+   "start": 127.472,
+   "end": 142.303,
+   "lines": [
+    {
+     "start": 127.872,
+     "end": 134.558,
+     "text": "Now compare the old bot. It runs one search with the raw question, and it never looks up the payment."
+    },
+    {
+     "start": 134.958,
+     "end": 141.703,
+     "text": "It can quote the retry rule, but it cannot tell this user that this payment failed. The agent pays its extra calls for that gap."
+    }
+   ]
+  },
+  {
+   "id": "ircot",
+   "beat": "SHOW",
+   "start": 142.303,
+   "end": 159.299,
+   "lines": [
+    {
+     "start": 142.703,
+     "end": 152.001,
+     "text": "One search with the whole question often finds only one half. The I R C o T paper showed that such questions gain from a new search after each reasoning step."
+    },
+    {
+     "start": 152.401,
+     "end": 158.699,
+     "text": "On four multi-hop datasets, it improved retrieval by up to twenty-one points, and answers by up to fifteen."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 159.299,
+   "end": 171.76,
+   "lines": [
+    {
+     "start": 159.699,
+     "end": 167.263,
+     "text": "So the model writes the queries, one per part. A weak result gets one retry, and a second hop can depend on the first."
+    },
+    {
+     "start": 167.663,
+     "end": 171.16,
+     "text": "Next: enough evidence, hard limits, and citations that work."
+    }
+   ]
+  }
+ ]
+}

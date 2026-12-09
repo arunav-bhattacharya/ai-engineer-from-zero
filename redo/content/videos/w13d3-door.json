@@ -1,0 +1,78 @@
+{
+ "slug": "w13d3-door",
+ "title": "One HTTP front door, and settings for a container",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "lines": [
+    "The helper runs only in your terminal. A reviewer needs a link, and a link needs a front door.",
+    "Serving behind an A P I gave you the pieces. Fast A P I turns plain functions into endpoints.",
+    "So what does the helper need before it can live in a container? ..."
+   ]
+  },
+  {
+   "id": "kitchen",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think of a restaurant at opening time. The lights are on, but the kitchen still preps.",
+    "The host seats nobody yet. And nobody calls an electrician either.",
+    "Now map it. The lights are the health check: is the process alive? The kitchen is the ready check: can it serve yet? The platform restarts a dead process, and waits for one that still loads."
+   ]
+  },
+  {
+   "id": "door",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "The front door has four endpoints. A post to chat runs one turn, and the reply carries the answer and a trace I D.",
+    "A post to approve records a tap on Approve or Deny. No model runs on that path.",
+    "Health and ready answer the platform. And a demo key, a shared passcode in a header, keeps strangers from spending your budget."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now the helper runs in a container on Cloud Run. It calls Ollama at localhost, port one one four three four. What does it reach? Make a guess. ...",
+    "Nothing. Inside a container, localhost points back at the container itself.",
+    "So the deployed build uses hosted models. G P T six Luna runs the router and the answers, and Claude Haiku runs the agent and the screen."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "BREAK",
+   "lines": [
+    "So keep the old threshold of point five for retrieval? The scores are all cosine scores, after all.",
+    "Picture a made up case. On the new embedding model, good chunks score near point four five. Every fair question falls below the line, and the helper refuses them all.",
+    "Each embedding model has its own score scale. So the old threshold does not carry over."
+   ]
+  },
+  {
+   "id": "index",
+   "beat": "HOW",
+   "lines": [
+    "The policy path must search with the model that built the index. So the image builds its own index with text embedding three small.",
+    "The policy code reads the threshold from the environment, as helper min score.",
+    "Before you deploy, run the eval suite with the hosted setup, and set the threshold from what you see."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Two limits. A real app takes the user from login. The demo fixes one fake user, and never reads the user from the request body.",
+    "And the passcode is shared. So treat it as a speed bump, and keep a spend limit with each model provider."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So, back to the question. The helper needs one front door, with health, readiness and a passcode.",
+    "Inside a container, localhost is the container. So the deployed build uses hosted models, and you evaluate that exact setup.",
+    "Next: a small image with no secrets in it."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,150 @@
+{
+ "lesson": "w13d1",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w13d1.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks the helper how much the late fee is."
+    },
+    {
+     "text": "The router picks the policy path. Retrieval searches the docs, and the answer call writes the reply."
+    },
+    {
+     "text": "The reply cites a chunk that retrieval never returned. So the helper refuses to answer."
+    },
+    {
+     "text": "The trace file gets one line: policy, about 1.5 s, refused. The line cannot say which step failed.",
+     "say": "The trace file gets one line: policy, about one and a half seconds, refused. The line cannot say which step failed."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Problem",
+    "One line per turn cannot name the step that failed."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now each turn becomes a tree of spans. The root span, invoke_agent bill-pay-helper, covers the whole turn.",
+     "say": "Now each turn becomes a tree of spans. The root span, invoke agent bill pay helper, covers the whole turn."
+    },
+    {
+     "text": "Its children are the steps. The router takes 0.3 s, retrieval 0.1 s and the answer call 1.7 s.",
+     "say": "Its children are the steps. The router takes point three seconds, retrieval point one, and the answer call one point seven."
+    },
+    {
+     "text": "On the account path, Claude asks for a tool and your code runs it. Each step gets a chat span and an execute_tool span.",
+     "say": "On the account path, Claude asks for a tool, and your code runs it. Each step gets a chat span and an execute tool span."
+    },
+    {
+     "text": "Every span of the turn shares one trace id. One look shows which child took the time, or which child failed.",
+     "say": "Every span of the turn shares one trace I D. One look shows which child took the time, or which child failed."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "One root per turn. One span per step."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A span is a Python with block. When it opens, it gets an id and remembers its parent.",
+     "say": "A span is a Python with block. When it opens, it gets an I D and remembers its parent."
+    },
+    {
+     "text": "A ContextVar holds the span that you are inside. A new span reads it as its parent, then puts itself there.",
+     "say": "A context var holds the span that you are inside. A new span reads it as its parent, then puts itself there."
+    },
+    {
+     "text": "Your code adds facts as it learns them. When the span closes, it records its time and status, and writes one JSON line.",
+     "say": "Your code adds facts as it learns them. When the span closes, it records its time and status, and writes one J S O N line."
+    },
+    {
+     "text": "If the code inside raises an error, the span gets status error and the exception type. The exception then continues."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The span you are inside becomes the parent."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Every model span records the model, the input and output tokens, and why the call stopped."
+    },
+    {
+     "text": "The text of the prompt and the reply goes in only when HELPER_TRACE_CONTENT is 1.",
+     "say": "The text of the prompt and the reply goes in only when you set helper trace content to one."
+    },
+    {
+     "text": "Even then, clean() masks anything shaped like a card number, and cuts long text to 300 characters.",
+     "say": "Even then, the clean function masks anything shaped like a card number, and cuts long text to three hundred characters."
+    },
+    {
+     "text": "A trace id of 32 hex characters can hold 13 digits in a row. So clean() never touches the ids.",
+     "say": "A trace I D of thirty-two hex characters can hold thirteen digits in a row. So the clean function never touches the I Ds."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Record the numbers. Opt in to the text."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The JSON lines file is the source of truth. The trace viewer prints each trace as a tree.",
+     "say": "The J S O N lines file is the source of truth. The trace viewer prints each trace as a tree."
+    },
+    {
+     "text": "Set HELPER_OTLP, and the same spans, with the same trace id, go to Phoenix on port 6006.",
+     "say": "Set helper O T L P, and the same spans, with the same trace I D, go to Phoenix on port six zero zero six."
+    },
+    {
+     "text": "Langfuse Cloud Hobby is free: 50k units a month, 30 days of data and 2 users.",
+     "say": "Lang fuse Cloud Hobby is free: fifty thousand units a month, thirty days of data and two users."
+    },
+    {
+     "text": "An account turn makes about 7 units. So 50k units cover roughly 7,000 traced turns a month, eval runs included.",
+     "say": "An account turn makes about seven units. So fifty thousand units cover roughly seven thousand traced turns a month, eval runs included."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Do the unit math before you pick a backend."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Back to the late-fee refusal. Read from the root down. The router said policy, which is right."
+    },
+    {
+     "text": "Retrieval kept four chunks, and late-fees.md#1 holds the fee. So retrieval did its job.",
+     "say": "Retrieval kept four chunks, and chunk one of the late fees page holds the fee. So retrieval did its job."
+    },
+    {
+     "text": "The answer span cited late-fees.md#9, an id that the model never got. Gate 2 caught it and refused.",
+     "say": "The answer span cited chunk nine, an I D that the model never got. Gate two caught it and refused."
+    },
+    {
+     "text": "So the fault is in the answer step. Write the trace id and the cause into FAILURES.md before you change anything.",
+     "say": "So the fault is in the answer step. Write the trace I D and the cause into the failures file before you change anything."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Stop at the first step that looks wrong."
+   ]
+  }
+ ]
+}

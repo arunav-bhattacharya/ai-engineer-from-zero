@@ -1,0 +1,149 @@
+{
+ "lesson": "w13d3",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w13d3.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "The helper runs only in your terminal. A reviewer needs a URL, so the helper gets an HTTP front door.",
+     "say": "The helper runs only in your terminal. A reviewer needs a U R L, so the helper gets an H T T P front door."
+    },
+    {
+     "text": "A post to /chat runs one turn. The reply carries the answer, a trace id and any payment that waits for approval.",
+     "say": "A post to slash chat runs one turn. The reply carries the answer, a trace I D, and any payment that waits for approval."
+    },
+    {
+     "text": "A post to /approve is a tap on Approve or Deny by a person. No model runs on this path.",
+     "say": "A post to slash approve is a tap on Approve or Deny by a person. No model runs on this path."
+    },
+    {
+     "text": "/health says the process is up, and /ready says the data and the docs are loaded. A passcode header keeps strangers out.",
+     "say": "Slash health says the process is up, and slash ready says the data and the docs are loaded. A passcode header keeps strangers out."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Liveness restarts. Readiness waits."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now the helper moves into a container. Inside it, localhost points back at the container itself."
+    },
+    {
+     "text": "So the deployed build cannot reach Ollama on your Mac. A cloud GPU costs far more than a demo is worth.",
+     "say": "So the deployed build cannot reach Ollama on your Mac. A cloud G P U costs far more than a demo is worth."
+    },
+    {
+     "text": "The router and the policy answers move to gpt-6-luna, a hosted OpenAI model.",
+     "say": "The router and the policy answers move to G P T six Luna, a hosted Open A I model."
+    },
+    {
+     "text": "The account agent and the screen stay on Claude Haiku 5.5, as before.",
+     "say": "The account agent and the screen stay on Claude Haiku five point five, as before."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Problem",
+    "The local model stays on your Mac."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The policy path embeds every question, and it must search with the model that built the index."
+    },
+    {
+     "text": "So the image uses text-embedding-3-small to build its own index.",
+     "say": "So the image uses text embedding three small to build its own index."
+    },
+    {
+     "text": "Each embedding model has its own score scale. The 0.5 threshold from nomic-embed-text can refuse fair questions on the new scale.",
+     "say": "Each embedding model has its own score scale. The point five threshold from nomic embed text can refuse fair questions on the new scale."
+    },
+    {
+     "text": "So HELPER_MIN_SCORE sets the threshold, from an eval run on the hosted setup.",
+     "say": "So helper min score sets the threshold, from an eval run on the hosted setup."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Evaluate the configuration that you ship."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The Dockerfile has two stages. The first builds the index, and the second runs the app."
+    },
+    {
+     "text": "A pinned base, an allow-list of files and a user without root rights keep the image small and safe.",
+     "say": "A pinned base, an allow list of files, and a user without root rights keep the image small and safe."
+    },
+    {
+     "text": "ARG and ENV values persist in the image. So the index step gets the OpenAI key through a secret mount, for that one line only.",
+     "say": "Build arguments and environment values persist in the image. So the index step gets the Open A I key through a secret mount, for that one line only."
+    },
+    {
+     "text": "At run time, Cloud Run fills in the keys from Secret Manager. The image itself holds no key."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Keep every key out of ARG and ENV lines."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Cloud Run gives a monthly free tier: 2 million requests and 180,000 vCPU-seconds.",
+     "say": "Cloud Run gives a monthly free tier: two million requests and one hundred eighty thousand v C P U seconds."
+    },
+    {
+     "text": "It scales to zero, so an idle demo costs nothing. The first request after a quiet spell waits for a cold start."
+    },
+    {
+     "text": "Render is the free fallback. It sleeps after 15 minutes and takes about a minute to wake.",
+     "say": "Render is the free fallback. It sleeps after fifteen minutes and takes about a minute to wake."
+    },
+    {
+     "text": "Inside the free tier, the model calls are the real cost. So the passcode and the spend limits matter more than the host."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Write the cold-start wait in the README."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "gcp_setup.sh runs once. It copies each key from your Keychain into Secret Manager, through a pipe.",
+     "say": "The setup script runs once. It copies each key from your Keychain into Secret Manager, through a pipe."
+    },
+    {
+     "text": "deploy.sh builds the amd64 image, pushes it and deploys one instance, so the rate limit covers every visitor.",
+     "say": "The deploy script builds the A M D sixty four image, pushes it, and deploys one instance, so the rate limit covers every visitor."
+    },
+    {
+     "text": "Then smoke.py checks the live URL the way a visitor does. It runs 10 checks, from a policy answer to a 401.",
+     "say": "Then the smoke test checks the live U R L the way a visitor does. It runs ten checks, from a policy answer to a four oh one."
+    },
+    {
+     "text": "Run the smoke test after every deploy. The smoke test is the eval of the deploy."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The smoke test is the eval of the deploy."
+   ]
+  }
+ ]
+}

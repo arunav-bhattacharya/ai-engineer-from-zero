@@ -1,0 +1,177 @@
+{
+ "slug": "w08d8-gates",
+ "title": "Evidence, limits and citations",
+ "duration": 144.799,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 17.269,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 6.257,
+     "text": "Enough evidence. An agent stops searching when it thinks it is done, and that can be too early."
+    },
+    {
+     "start": 6.757,
+     "end": 16.669,
+     "text": "So before a reply leaves, a checker asks one question: does the evidence hold everything needed to answer? Researchers call this sufficient context."
+    }
+   ]
+  },
+  {
+   "id": "google",
+   "beat": "PAIN",
+   "start": 17.269,
+   "end": 33.623,
+   "lines": [
+    {
+     "start": 17.669,
+     "end": 24.472,
+     "text": "Google Research found that models rarely admit that they do not know when the context falls short. They guess instead."
+    },
+    {
+     "start": 24.872,
+     "end": 33.023,
+     "text": "For one model, wrong answers rose from ten point two percent with no context, to sixty-six point one percent with insufficient context."
+    }
+   ]
+  },
+  {
+   "id": "colleague",
+   "beat": "ANALOGY + MAP",
+   "start": 33.623,
+   "end": 49.342,
+   "lines": [
+    {
+     "start": 34.023,
+     "end": 43.538,
+     "text": "Back to the library. Before the librarian hands over an answer, a colleague reads the question and the open books, and asks: do these books answer all of it?"
+    },
+    {
+     "start": 44.238,
+     "end": 48.742,
+     "text": "Map it. The colleague is the checker, and the open books are the evidence."
+    }
+   ]
+  },
+  {
+   "id": "verdict",
+   "beat": "SHOW",
+   "start": 49.342,
+   "end": 62.772,
+   "lines": [
+    {
+     "start": 49.742,
+     "end": 56.222,
+     "text": "Your checker replies YES, or NO plus what the evidence lacks. On YES, the reply leaves."
+    },
+    {
+     "start": 56.622,
+     "end": 62.172,
+     "text": "On the first NO, the agent gets one more round. On a second NO, it refuses."
+    }
+   ]
+  },
+  {
+   "id": "wrong",
+   "beat": "GUARDRAIL",
+   "start": 62.772,
+   "end": 70.046,
+   "lines": [
+    {
+     "start": 63.172,
+     "end": 69.446,
+     "text": "The checker is a model too, so it can be wrong. Keep it to one retry, and count its calls in your cost."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "SHOW",
+   "start": 70.046,
+   "end": 88.472,
+   "lines": [
+    {
+     "start": 70.446,
+     "end": 79.539,
+     "text": "Three limits keep each run bounded. Max steps: six Claude calls per question. Max searches: four doc searches, the search budget."
+    },
+    {
+     "start": 79.939,
+     "end": 87.872,
+     "text": "And max run tokens: thirty thousand tokens per question. When a limit is hit, the agent says sorry, and points to a person."
+    }
+   ]
+  },
+  {
+   "id": "ids",
+   "beat": "SHOW",
+   "start": 88.472,
+   "end": 107.732,
+   "lines": [
+    {
+     "start": 88.872,
+     "end": 100.174,
+     "text": "Citations keep working, because every search result carries its chunk I D, such as failed payments dot m d, number one. The agent keeps every chunk that it saw."
+    },
+    {
+     "start": 100.674,
+     "end": 107.132,
+     "text": "Then the finish step runs the citation gate: each cited I D must be one that the agent saw."
+    }
+   ]
+  },
+  {
+   "id": "refuse",
+   "beat": "BREAK",
+   "start": 107.732,
+   "end": 124.189,
+   "lines": [
+    {
+     "start": 108.132,
+     "end": 119.041,
+     "text": "Suppose that a draft cites late fees dot m d, number nine, a chunk that the agent never saw. The gate turns it into the refusal sentence, with no checker call."
+    },
+    {
+     "start": 119.441,
+     "end": 123.589,
+     "text": "A reply with no citation and no account lookup gets the same refusal."
+    }
+   ]
+  },
+  {
+   "id": "evals",
+   "beat": "SHOW",
+   "start": 124.189,
+   "end": 132.948,
+   "lines": [
+    {
+     "start": 124.589,
+     "end": 132.348,
+     "text": "Ask agent returns the text, the hits and the steps. The hits keep the same shape as before, so your existing evals still work."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 132.948,
+   "end": 144.799,
+   "lines": [
+    {
+     "start": 133.348,
+     "end": 141.426,
+     "text": "So check for enough evidence before a reply leaves, bound every run with three limits, and accept only citations that the agent saw."
+    },
+    {
+     "start": 141.826,
+     "end": 144.199,
+     "text": "Next: does the agent beat the pipeline?"
+    }
+   ]
+  }
+ ]
+}

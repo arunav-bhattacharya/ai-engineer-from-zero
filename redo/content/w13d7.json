@@ -1,0 +1,352 @@
+{
+ "id": "w13d7",
+ "title": "Ship it",
+ "minutes": 35,
+ "goal": "By the end you can run a ship check, cut a tagged release with its scorecard, and describe the capstone with one honest number.",
+ "guess": {
+  "q": "Which resume line will a hiring manager trust most?",
+  "options": [
+   "Raised pass^3 on a 15-task eval from 80% to 93% by adding a router rule and a citation repair",
+   "Built an AI chatbot with RAG and agents",
+   "Passionate about LLMs and responsible AI",
+   "Used Claude, GPT-6 and Ollama in one project"
+  ],
+  "answer": 0,
+  "why": "It follows Bock's formula: what you achieved, how it was measured and what you did. The others name tools or feelings."
+ },
+ "terms": [
+  {
+   "term": "Git tag",
+   "plain": "A fixed name for one commit, such as v1.0.0."
+  },
+  {
+   "term": "Release",
+   "plain": "A tagged version of the repo on GitHub, with notes and attached files."
+  },
+  {
+   "term": "Pinned repo",
+   "plain": "One of up to six repos you choose to show at the top of your GitHub profile."
+  },
+  {
+   "term": "Learning in public",
+   "plain": "Sharing what you build and learn as you go, mistakes included."
+  }
+ ],
+ "sections": [
+  {
+   "h": "The ship checklist",
+   "body": "Shipping is a short list of checks, run in order. Each one guards against a mistake that this course already showed, such as a leaked key or a stale number in the README. `helper/ship_check.py` runs the ones code can check, and you do the rest by hand:\n1. The money rules pass: `uv run pytest tests/test_payments.py -q` (pytest is Python's test runner).\n2. The eval suite passes with three trials and no failures in must-pass tasks (the ones that block a release if even one trial fails).\n3. The README results block is fresh, every link works and no TODO is left.\n4. Git tracks no `.env`, no data file and nothing shaped like a key.\n5. The Dockerfile keeps secrets out of `ARG` and `ENV`.\n6. The live URL passes `helper/smoke.py`, with a passcode and a spend limit in place.\n7. The README links the GIF, the video and the live demo.\n8. The repo is tagged, released and pinned.\n\n`helper/ship_check.py` covers the first five, and the sixth too when you set `HELPER_URL`. It prints the release commands once they pass. If it finds a key, deleting the file is not enough, because git history keeps every old version of the file.\n\n**Rotate a leaked key first (make a new one and cancel the old one), then remove the file.**",
+   "refs": [
+    {
+     "title": "About releases (GitHub docs)",
+     "url": "https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run the ship check, then break it",
+    "minutes": 6,
+    "steps": [
+     "Save `helper/ship_check.py`, and run `uv run python helper/ship_check.py`. It runs the eval suite, so it takes a few minutes and about two cents on Haiku.",
+     "Plant a fake key on purpose: `echo 'OPENAI_API_KEY=sk-test-EXAMPLE-0123456789abcdefghij' > .env.leak && git add -f .env.leak`.",
+     "Run the check again, and read the two FAIL lines.",
+     "Clean up: `git rm --cached .env.leak && rm .env.leak`. For a real key, rotate it first."
+    ],
+    "expect": "Seven PASS lines, such as `PASS  money rules  4 passed in 1.41s` and `PASS  evals, must-pass gate  pass^3 91% ...`, then the release commands. With the planted file: `FAIL  no .env or data tracked  .env.leak`, `FAIL  no key-like strings  .env.leak (remove it, then ROTATE the key)` and a `Not ready` line. A pass^3 of 91% still passes the gate, because only must-pass failures block it."
+   }
+  },
+  {
+   "h": "Tag a release with its evidence",
+   "body": "[GitHub releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) are built on git tags. A tag names one commit and never moves, unlike a branch, which moves with every new commit. So `v1.0.0` means exactly the code you tested. GitHub can write the release notes from your commits, and it adds the source code as zip and tarball (`.tar.gz`) files on its own. A release can also carry up to 1,000 files of your own, each under 2 GiB.\n\nAttach the newest scorecard from `evals/helper_results/` to the release. Then every number in the README points at evidence that ships with that version. The order matters:\n1. Commit the refreshed README and the scorecard together.\n2. Create the tag `v1.0.0` and push it.\n3. Run `gh release create v1.0.0 --generate-notes`, with the scorecard file attached. `gh` is GitHub's command-line tool.\n\n**Commit before you tag, so the tag points at the README and the scorecard that match.**",
+   "refs": [
+    {
+     "title": "About releases (GitHub docs)",
+     "url": "https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Tag a release",
+    "minutes": 5,
+    "steps": [
+     "Once: install the GitHub CLI with `brew install gh`, then run `gh auth login` and follow the prompts.",
+     "Run the four commands that `helper/ship_check.py` printed, in order: commit, tag, push, release.",
+     "Check the tag: `git show v1.0.0 --stat`. Check the release: `gh release view v1.0.0`, then `gh release view v1.0.0 --web` to open it in the browser."
+    ],
+    "expect": "`git show` names the tagger, your message and the exact commit. `gh release view` shows `v1.0.0`, the generated notes and one asset, your scorecard file, named after the time of its run (such as `20261026-000846.jsonl`). The course ran the tag steps in a local repo. The GitHub steps need your account, so they were not run."
+   }
+  },
+  {
+   "h": "Tell people about it",
+   "body": "A project nobody sees does not help your job search, so finish with three small steps:\n- Pin it. GitHub lets you [pin up to six repositories](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile) to your profile. Put the capstone first.\n- Write the resume line. [Laszlo Bock's formula](https://www.businessinsider.in/google-hr-boss-says-this-is-the-key-to-a-perfect-resume/articleshow/43924179.cms) (2014, background), from Google's former head of people, is \"Accomplished X as measured by Y by doing Z\". For example: \"Raised pass^3 on a 15-task eval from 80% to 93% by writing a missing router rule and a citation repair step.\" Use only numbers from your own runs.\n- Post about it, with one number and one failure in the post.\n\nFor the post, this course suggests five parts. It is a suggestion, not a platform rule:\n- the problem, in one line\n- a 30-second GIF of the approval scene\n- one number, with its size\n- one failure, and how you fixed it\n- a link to the README\n\n[swyx's \"Learn in public\"](https://www.swyx.io/learn-in-public) (2018, background) explains why posting matters: you build a body of work that others can find. Lead with what broke. [The AI Journal](https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/) names \"Walk me through a production AI system that broke\" as a standard interview probe. Your post answers it before anyone asks.",
+   "refs": [
+    {
+     "title": "Pinning items to your profile (GitHub docs)",
+     "url": "https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile",
+     "kind": "docs"
+    },
+    {
+     "title": "Google's HR boss on the key to a perfect resume (Business Insider)",
+     "url": "https://www.businessinsider.in/google-hr-boss-says-this-is-the-key-to-a-perfect-resume/articleshow/43924179.cms",
+     "kind": "read"
+    },
+    {
+     "title": "Learn in public (swyx)",
+     "url": "https://www.swyx.io/learn-in-public",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Draft your resume line from your runs",
+    "minutes": 3,
+    "steps": [
+     "Save `w13/resume_line.py` below, and change `HOW` to what you actually did.",
+     "Run it and copy the line to the clipboard: `uv run python w13/resume_line.py | pbcopy`.",
+     "Paste it into your notes with Command-V, and cut any word that is not true for your runs."
+    ],
+    "expect": "One line built from your first and newest whole-suite runs. In the course's offline run: `Raised pass^3 from 80% on a 15-task eval suite to 91% on a 23-task suite by writing a missing router rule and a citation repair step.` When the two runs have different task counts, the script names both, so the line cannot overstate the change.",
+    "code": {
+     "lang": "python",
+     "title": "w13/resume_line.py",
+     "src": "# w13/resume_line.py\n\"\"\"Draft a resume line from your own eval runs, with Laszlo Bock's formula:\naccomplished X, as measured by Y, by doing Z. Every number comes from evals/helper_results/.\nRun from the repo root: uv run python w13/resume_line.py | pbcopy     (then paste it and edit the wording)\n\"\"\"\nimport json\nfrom pathlib import Path\n\nRESULTS = Path(__file__).parent.parent / \"evals\" / \"helper_results\"\nHOW = \"writing a missing router rule and a citation repair step\"     # Z: change this to what you did\n\nruns = []\nfor path in sorted(RESULTS.glob(\"2*.jsonl\")):\n    summary = json.loads(path.open(encoding=\"utf-8\").readline())[\"summary\"]\n    if summary[\"tasks\"] >= 10:                    # whole-suite runs only, not --only runs\n        runs.append(summary)\nfirst, last = runs[0], runs[-1]\nif last[\"must_pass_failures\"]:\n    raise SystemExit(f\"Fix the must-pass failures first: {last['must_pass_failures']}\")\nk = last[\"trials\"]\nif first[\"tasks\"] == last[\"tasks\"]:\n    print(f\"Raised pass^{k} on a {last['tasks']}-task eval suite from {first['pass_k']:.0%} to {last['pass_k']:.0%} \"\n          f\"by {HOW}.\")\nelse:                                             # different suites: say so, or the comparison misleads\n    print(f\"Raised pass^{k} from {first['pass_k']:.0%} on a {first['tasks']}-task eval suite to {last['pass_k']:.0%} \"\n          f\"on a {last['tasks']}-task suite by {HOW}.\")\n",
+     "run": "uv run python w13/resume_line.py | pbcopy"
+    }
+   }
+  },
+  {
+   "h": "Mixed review: from w11d1 to w13d6",
+   "body": "Before the interview prep that starts at w14d1, mix the lessons from w11d1 to w13d6 together. Answer each question out loud in two or three sentences, then check yourself against the answers in Go deeper:\n1. (w11d3) Why not fine-tune the router, instead of writing a rule in its prompt?\n2. (w11d2) About how much memory do the weights of a 4-billion-parameter model need at 4-bit, and what else uses memory?\n3. (w11d4) What does a LoRA adapter train, and what stays frozen?\n4. (w12d5) Why does the model only propose payments?\n5. (w12d6) What is the difference between pass^3 and pass@3, and which one leads in the README?\n6. (w13d1) Why is prompt text off in the deployed build's traces?\n7. (w13d2) The Haiku screen returns a refusal. What does the helper do, and why?\n8. (w13d3) Why does the deployed build use a hosted provider instead of Ollama?",
+   "refs": [
+    {
+     "title": "What we actually look for when hiring an AI engineer (The AI Journal)",
+     "url": "https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Check three answers against your repo",
+    "minutes": 3,
+    "steps": [
+     "Question 2, the weights: `uv run python -c \"print(4e9 * 0.5 / 1e9, 'GB of weights at 4-bit')\"`.",
+     "Question 7, the refusal rule: `grep -n \"refusal\" helper/guard.py`.",
+     "Question 8, the hosted setup: `grep -n \"LLM_PROVIDER\\|EMBED_PROVIDER\" helper/Dockerfile`."
+    ],
+    "expect": "`2.0 GB of weights at 4-bit`, before the KV cache. The grep finds `if resp.stop_reason == \"refusal\":` and the verdict line under it. The Dockerfile shows `EMBED_PROVIDER=openai` on the index step and `ENV LLM_PROVIDER=openai`: hosted models, because the container has no Ollama."
+   }
+  }
+ ],
+ "analogy": "Shipping the capstone is like a production release on your payments team, from the checklist to the announcement. The analogy breaks at the audience. Your team already trusts the release process. A stranger reading your repo trusts only what they can see, so the scorecard has to ship with the tag.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "Run the ship check",
+  "steps": [
+   {
+    "say": "Run it from the repo root. This run comes from the offline test with mock models, on the full 23-task suite.",
+    "code": "uv run python helper/ship_check.py\nPASS  inside a git repo          567 tracked files\nPASS  no .env or data tracked\nPASS  no key-like strings\nPASS  no secrets in ARG or ENV\nPASS  money rules                4 passed in 1.41s\nPASS  evals, must-pass gate      pass^3 91% (margin about +/- 12%)   pass@3 91%   cost $0.0058 on claude-\nPASS  README results and links   README OK: results block refreshed, links and sections checked\n",
+    "lang": "text"
+   },
+   {
+    "say": "Notice that 91% is not 100%, and that is fine to ship. The two failing tasks, max-payment and cutoff-9pm, are known and logged, and no must-pass task failed. Say so in the README rather than holding the release.",
+    "code": "",
+    "lang": ""
+   },
+   {
+    "say": "Now see it catch a mistake. In this run a file with a fake key, `.env.leak`, was added to git by force.",
+    "code": "FAIL  no .env or data tracked    .env.leak\nFAIL  no key-like strings        .env.leak (remove it, then ROTATE the key)\n\nNot ready: fix no .env or data tracked, no key-like strings, then run again.\n",
+    "lang": "text"
+   },
+   {
+    "say": "Fix it in the right order:\n1. Rotate the key at the provider.\n2. Remove the file from git.\n3. Run the check again.\n\nIf you only remove the file, the key stays in git history.",
+    "code": "",
+    "lang": ""
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "helper/ship_check.py",
+   "src": "# helper/ship_check.py\n\"\"\"The last gate before you tag a release. Every line must say PASS.\nRun from the repo root: uv run python helper/ship_check.py\nSet HELPER_URL (and HELPER_DEMO_KEY) to smoke test the live service too.\n\"\"\"\nimport os\nimport re\nimport subprocess\nimport sys\nfrom pathlib import Path\n\nROOT = Path(__file__).parent.parent\nKEY = re.compile(r\"sk-ant-[\\w-]{10,}|sk-[\\w-]{20,}|AKIA[0-9A-Z]{16}\")\nGATES = [(\"money rules\", [sys.executable, \"-m\", \"pytest\", \"tests/test_payments.py\", \"-q\"]),\n         (\"evals, must-pass gate\", [sys.executable, \"-m\", \"evals.run_helper\", \"--trials\", \"3\"]),\n         (\"README results and links\", [sys.executable, \"helper/readme_check.py\"])]\nif os.getenv(\"HELPER_URL\"):\n    GATES.append((\"live smoke test\", [sys.executable, \"helper/smoke.py\", os.environ[\"HELPER_URL\"]]))\nfailed = []\n\n\ndef report(name, ok, detail=\"\"):\n    if not ok:\n        failed.append(name)\n    print(f\"{'PASS' if ok else 'FAIL'}  {name:<26} {detail}\")\n\n\ntracked = subprocess.run([\"git\", \"ls-files\"], capture_output=True, text=True, cwd=ROOT).stdout.split()\nreport(\"inside a git repo\", bool(tracked), f\"{len(tracked)} tracked files\")\nprivate = [f for f in tracked if (Path(f).name.startswith(\".env\") and not f.endswith(\".example\"))\n           or f.startswith(\"helper/data/\") or f.endswith(\".db\")]\nreport(\"no .env or data tracked\", not private, \", \".join(private))\nleaks = [f for f in tracked if (ROOT / f).is_file() and KEY.search((ROOT / f).read_text(errors=\"ignore\"))]\nreport(\"no key-like strings\", not leaks, \", \".join(leaks) + (\" (remove it, then ROTATE the key)\" if leaks else \"\"))\ndocker = (ROOT / \"helper\" / \"Dockerfile\").read_text(encoding=\"utf-8\")\nreport(\"no secrets in ARG or ENV\", not re.search(r\"^(ARG|ENV)\\b.*(KEY|SECRET|TOKEN|PASSWORD)\", docker, re.M | re.I))\nfor name, cmd in GATES:\n    r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)\n    lines = [x for x in r.stdout.strip().splitlines() if x and not x.startswith(\"Saved\")] or [\"(no output)\"]\n    report(name, r.returncode == 0, lines[-1][:72])\n\nif failed:\n    sys.exit(f\"\\nNot ready: fix {', '.join(failed)}, then run again.\")\nnewest = sorted((ROOT / \"evals\" / \"helper_results\").glob(\"2*.jsonl\"))[-1].relative_to(ROOT)\nprint(\"\\nReady. Commit the refreshed README with its scorecard, then tag and cut a release:\")\nprint(f'  git add helper/README.md {newest} && git commit -m \"Results for v1.0.0\"')\nprint('  git tag -a v1.0.0 -m \"Bill-pay helper v1.0.0\"')\nprint(\"  git push origin main v1.0.0\")\nprint(f\"  gh release create v1.0.0 --generate-notes {newest}     # the scorecard rides along as a file\")\n",
+   "run": "uv run python helper/ship_check.py"
+  }
+ ],
+ "kotlin": "For a JVM build, the ship check runs `./mvnw verify` for the tests and evals. Then it builds and pushes the image, tagged with the release version: `./mvnw install -Dquarkus.container-image.build=true -Dquarkus.container-image.push=true -Dquarkus.container-image.tag=1.0.0`. Tag the git commit with the same version, so the image and the code match. Write the versions you shipped in the release notes. As of October 2026, those were Quarkus 3.40, LangChain4j 1.22.0 and the Temporal Java SDK 1.40.0 ([Quarkus container image guide](https://quarkus.io/guides/container-image)). Quarkus LangChain4j came from the 1.14.x line, so check its release notes.",
+ "mistake": "Waiting for 100% before you ship. A capstone at 91% with known, logged failures and a plan is a better story than one that never ships. Ship when the must-pass tasks pass, and list the rest under known limitations.",
+ "tie_in": "Your payments releases already work this way:\n- a checklist\n- a tag that names the exact build\n- notes that say what changed\n\nThe capstone gets the same discipline, plus the scorecard as evidence.",
+ "task": {
+  "title": "Ship v1.0.0",
+  "steps": [
+   "Run `uv run python helper/ship_check.py`, and fix every FAIL line.",
+   "Run `helper/smoke.py` against the live URL one more time, or rerun the check with `HELPER_URL` set.",
+   "Commit the refreshed README and the scorecard together.",
+   "Tag v1.0.0, push the tag, and create the release with generated notes and the scorecard attached.",
+   "Pin the repo first on your GitHub profile.",
+   "Write your resume line with Bock's formula, using only numbers from your runs.",
+   "Write the post: problem, GIF, one number, one failure and its fix, and the README link.",
+   "Answer the eight mixed review questions out loud, then check the answers in Go deeper.",
+   "Commit your work: `git add -A && git commit -m \"w13d7\"`."
+  ],
+  "hints": [],
+  "done_when": "You are done when the release page shows v1.0.0 with the scorecard attached, and the repo is pinned. You can also answer all eight review questions without notes."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 to 4 sentences what \"shipped\" means for the capstone. Mention the ship check, the release and the number you lead with.",
+  "answer": "Shipped means `helper/ship_check.py` passes: the money rules, the eval gate with no must-pass failures, a fresh README and no secrets in the repo. Then the code is tagged v1.0.0, and the release carries the scorecard, so the README numbers have evidence attached. The live demo passes its smoke test, with a passcode and a spend limit. I lead with one sized number, such as pass^3 from 80% to 93% on 15 tasks, and I name the known failures that are still open."
+ },
+ "recap": [
+  "Ship when the must-pass tasks pass, and list the rest as known limitations.",
+  "`helper/ship_check.py` runs the code checks: tests, eval gate, README and secrets.",
+  "A tag names the exact commit you tested, and the release carries the scorecard.",
+  "If a key ever reaches git, rotate it first, then remove it.",
+  "Pin the repo, write one Bock-style resume line, and post with one number and one failure."
+ ],
+ "check": [
+  {
+   "q": "A teammate wants to fine-tune the router so that it \"knows\" the late-fee policy. What do you say?",
+   "options": [
+    "Good idea, since fine-tuning is the best way to add facts",
+    "Only with LoRA at rank 64",
+    "Use QLoRA, because it learns facts faster",
+    "Fine-tuning is a poor way to add facts. Keep facts in the docs with RAG, and fix routing with a rule"
+   ],
+   "answer": 3,
+   "why": "As w11d3 shows, fine-tuning does not reliably add facts. The docs hold the facts, and the router needed a written rule."
+  },
+  {
+   "q": "Why can no prompt make the helper skip approval?",
+   "options": [
+    "The model can only propose; code runs a payment only after a person approves",
+    "The system prompt forbids it",
+    "The Haiku screen catches every attempt",
+    "pass^3 is 100% on the must-pass tasks"
+   ],
+   "answer": 0,
+   "why": "The design from w12d5 keeps execution out of the model's reach. The screen helps, but it is not the guarantee."
+  },
+  {
+   "q": "Before tagging, ship_check.py finds sk-ant-... in a tracked notebook. What is the full fix?",
+   "options": [
+    "Delete the file and commit",
+    "Add the notebook to .gitignore",
+    "Rotate the key, remove it from the repo, then run the check again",
+    "Make the repo private"
+   ],
+   "answer": 2,
+   "why": "Git history keeps the key, and old keys keep working for years, so rotation comes first."
+  }
+ ],
+ "deeper": {
+  "minutes": 15,
+  "body": "Answers to the mixed review, in the same order:\n1. Fine-tuning is a poor way to add facts, and it needs real input and output pairs plus evals before it pays off. The router's problem was a spec gap: a rule nobody wrote down. One sentence and a few examples fixed it in minutes. Platforms can also go away: as w11d3 notes, OpenAI stops new fine-tuning jobs in January 2027.\n2. About 2 GB: roughly half a byte per parameter at 4-bit, against about 2 bytes in bf16. On top of that comes the KV cache, which grows with the context length and with the number of parallel requests.\n3. LoRA freezes the base model's weights and trains small low-rank matrices beside them. You ship the small adapter, and the base stays as it was.\n4. A wrong payment is expensive, and no prompt can be trusted to prevent one. So code holds the money rules, and a person approves. The executor then runs the payment once, with an idempotency key.\n5. pass^3 counts a task only if all three trials pass; pass@3 counts it if any trial passes. pass^3 leads, because each customer gets one try.\n6. Text is large and holds user data. Metadata is enough to find a failing step, and the trace id in each reply leads straight to it.\n7. It blocks the message. Claude's docs say to treat a refusal from the screen as a harmful verdict. Haiku's own safety classifiers can refuse to screen a harmful request.\n8. Inside a container, localhost is the container, so llm.py cannot reach Ollama on your Mac. A cloud GPU for a local model costs far more than the demo is worth. The index records which embedding model built it, so the image builds its own index with OpenAI embeddings and embeds each question the same way. Chat runs on gpt-6-luna and Haiku, and you evaluate that exact setup.\n\nIf an answer took you more than a minute, reread that lesson's recap.\n\nThe lessons from w14d1 on turn all of this into interview answers. Three results from w13d1 to w13d6 feed them directly:\n- your trace of a real failure, for \"walk me through something that broke\"\n- your guardrail rates, for \"how do you know it is safe?\"\n- your before and after numbers, for \"what did your evals find?\"\n\nBefore any interview where you plan to share the live URL, keep it awake or note the cold start."
+ },
+ "sources": [
+  {
+   "title": "About releases (GitHub docs)",
+   "url": "https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases"
+  },
+  {
+   "title": "Pinning items to your profile (GitHub docs)",
+   "url": "https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile"
+  },
+  {
+   "title": "Google's HR boss on the key to a perfect resume (Business Insider)",
+   "url": "https://www.businessinsider.in/google-hr-boss-says-this-is-the-key-to-a-perfect-resume/articleshow/43924179.cms"
+  },
+  {
+   "title": "Learn in public (swyx)",
+   "url": "https://www.swyx.io/learn-in-public"
+  }
+ ],
+ "before": [
+  {
+   "id": "w12d6",
+   "idea": "Each eval task runs three trials, and pass^3 is the share of tasks where all three pass. A task tagged must-pass blocks a release if even one trial fails."
+  },
+  {
+   "id": "w13d3",
+   "idea": "A key in a Dockerfile <code>ARG</code> or <code>ENV</code> line stays inside the image. So keys reach the running service from the host's secret store, and <code>smoke.py</code> checks the live URL from outside."
+  },
+  {
+   "id": "w13d4",
+   "idea": "<code>readme_check.py</code> rewrites the README's results block from the newest eval scorecard file and checks sections, links and leftover TODOs, so the numbers cannot drift."
+  },
+  {
+   "id": "w13d6",
+   "idea": "Its fixes were one missing rule in the router prompt, and one repair attempt when an answer cites an unknown chunk id. A baseline run measured each fix."
+  }
+ ],
+ "iso": {
+  "intro": "The helper works, and its numbers hold. Step through the ship check, a tagged release with its evidence, and the three small steps that let people find it.",
+  "learn": [
+   "Which checks run before a release, and which ones code can run",
+   "Why a leaked key needs rotation, and removal is not enough",
+   "Why 91% with known failures is fine to ship",
+   "How a tag and a release carry the scorecard as evidence",
+   "How to write a resume line from your own runs",
+   "What a short launch post shows"
+  ],
+  "steps": [
+   {
+    "t": "A ship check, run in order",
+    "sec": 0,
+    "b": "Eight checks, from the money rules to the pinned repo. The script <code>ship_check.py</code> runs the first five, and the live smoke test when you set <code>HELPER_URL</code>.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Each check guards against a mistake the course already showed."
+    ]
+   },
+   {
+    "t": "A leaked key: rotate it first",
+    "sec": 0,
+    "b": "If the check finds a key in git, deleting the file is not enough. Git history keeps every old version of the file.",
+    "c": [
+     "warn",
+     "Rule",
+     "Rotate a leaked key first, then remove the file."
+    ]
+   },
+   {
+    "t": "Ship at 91% with known failures",
+    "sec": 0,
+    "b": "No must-pass task failed. The two open failures are known, logged and listed in the README, so they do not hold the release.",
+    "c": [
+     "tip",
+     "Tip",
+     "Ship when the must-pass tasks pass."
+    ]
+   },
+   {
+    "t": "A tag that carries its evidence",
+    "sec": 1,
+    "b": "A tag names one commit and never moves. The release attaches the scorecard, so every README number points at evidence for that version.",
+    "c": [
+     "warn",
+     "Rule",
+     "Commit before you tag."
+    ]
+   },
+   {
+    "t": "A resume line from your own runs",
+    "sec": 2,
+    "b": "Accomplished X, as measured by Y, by doing Z. The script builds the line from your first and newest runs, and names both task counts.",
+    "c": [
+     "tip",
+     "Tip",
+     "Use only numbers from your own runs."
+    ]
+   },
+   {
+    "t": "Pin it and post it",
+    "sec": 2,
+    "b": "Pin the capstone first on your profile. Post the problem, a short GIF, one sized number, one failure and its fix, and the README link.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Lead with what broke."
+    ]
+   }
+  ]
+ }
+}

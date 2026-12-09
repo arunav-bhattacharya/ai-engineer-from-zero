@@ -1,0 +1,157 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 25.89,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.143,
+     "text": "A customer asks the helper how much the late fee is."
+    },
+    {
+     "t": 4.393,
+     "d": 5.745,
+     "text": "The router picks the policy path. Retrieval searches the docs, and the answer call writes the reply."
+    },
+    {
+     "t": 10.888,
+     "d": 5.638,
+     "text": "The reply cites a chunk that retrieval never returned. So the helper refuses to answer."
+    },
+    {
+     "t": 17.276,
+     "d": 7.314,
+     "text": "The trace file gets one line: policy, about 1.5 s, refused. The line cannot say which step failed."
+    }
+   ]
+  },
+  {
+   "dur": 35.758,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.006,
+     "text": "Now each turn becomes a tree of spans. The root span, invoke_agent bill-pay-helper, covers the whole turn."
+    },
+    {
+     "t": 9.256,
+     "d": 8.356,
+     "text": "Its children are the steps. The router takes 0.3 s, retrieval 0.1 s and the answer call 1.7 s."
+    },
+    {
+     "t": 18.362,
+     "d": 8.415,
+     "text": "On the account path, Claude asks for a tool and your code runs it. Each step gets a chat span and an execute_tool span."
+    },
+    {
+     "t": 27.527,
+     "d": 6.931,
+     "text": "Every span of the turn shares one trace id. One look shows which child took the time, or which child failed."
+    }
+   ]
+  },
+  {
+   "dur": 31.288,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.418,
+     "text": "A span is a Python with block. When it opens, it gets an id and remembers its parent."
+    },
+    {
+     "t": 6.668,
+     "d": 6.847,
+     "text": "A ContextVar holds the span that you are inside. A new span reads it as its parent, then puts itself there."
+    },
+    {
+     "t": 14.265,
+     "d": 8.102,
+     "text": "Your code adds facts as it learns them. When the span closes, it records its time and status, and writes one JSON line."
+    },
+    {
+     "t": 23.117,
+     "d": 6.871,
+     "text": "If the code inside raises an error, the span gets status error and the exception type. The exception then continues."
+    }
+   ]
+  },
+  {
+   "dur": 29.225,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.45,
+     "text": "Every model span records the model, the input and output tokens, and why the call stopped."
+    },
+    {
+     "t": 6.7,
+     "d": 4.914,
+     "text": "The text of the prompt and the reply goes in only when HELPER_TRACE_CONTENT is 1."
+    },
+    {
+     "t": 12.364,
+     "d": 6.943,
+     "text": "Even then, clean() masks anything shaped like a card number, and cuts long text to 300 characters."
+    },
+    {
+     "t": 20.057,
+     "d": 7.868,
+     "text": "A trace id of 32 hex characters can hold 13 digits in a row. So clean() never touches the ids."
+    }
+   ]
+  },
+  {
+   "dur": 33.214,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.918,
+     "text": "The JSON lines file is the source of truth. The trace viewer prints each trace as a tree."
+    },
+    {
+     "t": 8.168,
+     "d": 7.755,
+     "text": "Set HELPER_OTLP, and the same spans, with the same trace id, go to Phoenix on port 6006."
+    },
+    {
+     "t": 16.672,
+     "d": 5.873,
+     "text": "Langfuse Cloud Hobby is free: 50k units a month, 30 days of data and 2 users."
+    },
+    {
+     "t": 23.295,
+     "d": 8.619,
+     "text": "An account turn makes about 7 units. So 50k units cover roughly 7,000 traced turns a month, eval runs included."
+    }
+   ]
+  },
+  {
+   "dur": 31.226,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.615,
+     "text": "Back to the late-fee refusal. Read from the root down. The router said policy, which is right."
+    },
+    {
+     "t": 7.865,
+     "d": 7.267,
+     "text": "Retrieval kept four chunks, and late-fees.md#1 holds the fee. So retrieval did its job."
+    },
+    {
+     "t": 15.882,
+     "d": 6.751,
+     "text": "The answer span cited late-fees.md#9, an id that the model never got. Gate 2 caught it and refused."
+    },
+    {
+     "t": 23.383,
+     "d": 6.543,
+     "text": "So the fault is in the answer step. Write the trace id and the cause into FAILURES.md before you change anything."
+    }
+   ]
+  }
+ ]
+}

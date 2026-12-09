@@ -1,0 +1,451 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "videos": [
+  {
+   "slug": "w13d1-spans",
+   "title": "A turn as a tree of spans",
+   "after": 1,
+   "duration": 210.333
+  }
+ ],
+ "cues": {
+  "w13d1-spans": [
+   [
+    0.4,
+    4.733,
+    "A customer asks the helper about the late fee, and the helper refuses."
+   ],
+   [
+    5.133,
+    13.383,
+    "The trace file from Build the core holds one line for that turn: the policy route, the time, and a note that the turn refused."
+   ],
+   [
+    13.883,
+    20.873,
+    "So the turn refused. But which step made it refuse? The router, retrieval or the answer call?"
+   ],
+   [
+    21.873,
+    28.63,
+    "Think of the itemized statement for one card payment request. Each line is one step, with its cost and its time."
+   ],
+   [
+    29.13,
+    38.431,
+    "Now map it. The statement is a trace. Each line is a span. The total at the top is the root span, and the cost on a line is its tokens."
+   ],
+   [
+    38.831,
+    45.473,
+    "Where does the picture break? On trust. A card statement is the complete record of money."
+   ],
+   [
+    45.873,
+    53.692,
+    "A trace is a debug record. A trace can be cut short, or sampled. So the payments table stays the record of money."
+   ],
+   [
+    54.692,
+    60.382,
+    "So each turn becomes a tree of spans. The Open Telemetry blog shows the usual agent shape."
+   ],
+   [
+    60.782,
+    68.012,
+    "An invoke agent span on top. A chat span for each model call. And an execute tool span for each tool call."
+   ],
+   [
+    68.412,
+    74.553,
+    "For the helper, the root is invoke agent, bill pay helper. Under it sits a chat span for the router."
+   ],
+   [
+    74.953,
+    83.922,
+    "On the policy path, a retrieval span follows, then a chat span for the answer. On the account path, each step gets a chat span and an execute tool span."
+   ],
+   [
+    84.922,
+    95.361,
+    "Now a policy turn of two point one seconds. The router, retrieval and the answer call sit inside it. Which child takes most of the time? Make a guess."
+   ],
+   [
+    97.661,
+    103.746,
+    "The answer call. One point seven seconds, against point three for the router and point one for retrieval."
+   ],
+   [
+    104.146,
+    108.386,
+    "One look at the tree shows which child took the time, or which child failed."
+   ],
+   [
+    109.386,
+    114.5,
+    "So why not trace only the model call? That span holds most of the time anyway."
+   ],
+   [
+    114.9,
+    122.467,
+    "Picture the late fee refusal with one chat span. Did retrieval find nothing? Or did the model ignore good chunks?"
+   ],
+   [
+    123.167,
+    130.675,
+    "A trace with only the model call cannot tell a retrieval failure from a reasoning failure. So retrieval and every tool get their own span."
+   ],
+   [
+    131.675,
+    138.016,
+    "So how does a span work? In the helper, a span is a Python with block, with three moments."
+   ],
+   [
+    138.416,
+    150.273,
+    "It opens, gets an I D, and remembers its parent. Your code adds facts as it learns them. Then it closes, records its time and status, and writes one J S O N line."
+   ],
+   [
+    150.673,
+    158.749,
+    "The parent link comes from a context var. It holds the span that you are inside, so a new span finds its parent by itself."
+   ],
+   [
+    159.149,
+    164.815,
+    "It plays the same role as the M D C in your JVM logging. And it also works with async code."
+   ],
+   [
+    165.815,
+    173.973,
+    "Two limits. The shared helper for local model calls returns text only. So local spans have a time, but no token counts."
+   ],
+   [
+    174.373,
+    180.118,
+    "Local tokens cost nothing, so the gap does no harm. The Claude spans carry real token counts."
+   ],
+   [
+    180.518,
+    187.114,
+    "And if the code inside a span raises, the span gets status error and the exception type. The exception still continues."
+   ],
+   [
+    188.114,
+    197.523,
+    "So, back to the question. Which step made the turn refuse? Read its tree from the root down, and stop at the first step that looks wrong."
+   ],
+   [
+    197.923,
+    205.548,
+    "A trace is the full record of one turn. Each step is a span, linked to its parent, so the turn becomes a tree."
+   ],
+   [
+    205.948,
+    209.733,
+    "Next: numbers by default, and text by choice."
+   ]
+  ]
+ },
+ "sent": {
+  "w13d1-spans": {
+   "algieba": [
+    [
+     0.4,
+     4.183
+    ],
+    [
+     5.133,
+     8.1
+    ],
+    [
+     13.883,
+     1.511
+    ],
+    [
+     15.944,
+     2.022
+    ],
+    [
+     18.566,
+     2.157
+    ],
+    [
+     21.873,
+     3.273
+    ],
+    [
+     25.496,
+     2.985
+    ],
+    [
+     29.13,
+     0.794
+    ],
+    [
+     30.374,
+     1.41
+    ],
+    [
+     32.134,
+     1.397
+    ],
+    [
+     33.882,
+     4.399
+    ],
+    [
+     38.831,
+     1.575
+    ],
+    [
+     41.006,
+     1.017
+    ],
+    [
+     42.473,
+     2.849
+    ],
+    [
+     45.873,
+     2.168
+    ],
+    [
+     48.39,
+     2.579
+    ],
+    [
+     51.419,
+     2.122
+    ],
+    [
+     54.692,
+     2.287
+    ],
+    [
+     57.329,
+     2.903
+    ],
+    [
+     60.782,
+     1.87
+    ],
+    [
+     63.002,
+     1.907
+    ],
+    [
+     65.259,
+     2.604
+    ],
+    [
+     68.412,
+     3.468
+    ],
+    [
+     72.231,
+     2.173
+    ],
+    [
+     74.953,
+     4.428
+    ],
+    [
+     79.731,
+     4.041
+    ],
+    [
+     84.922,
+     2.991
+    ],
+    [
+     88.263,
+     3.204
+    ],
+    [
+     91.818,
+     2.027
+    ],
+    [
+     94.445,
+     0.766
+    ],
+    [
+     97.661,
+     0.777
+    ],
+    [
+     98.887,
+     4.709
+    ],
+    [
+     104.146,
+     4.09
+    ],
+    [
+     109.386,
+     2.053
+    ],
+    [
+     112.038,
+     2.311
+    ],
+    [
+     114.9,
+     2.598
+    ],
+    [
+     117.848,
+     1.826
+    ],
+    [
+     120.274,
+     2.044
+    ],
+    [
+     123.167,
+     4.241
+    ],
+    [
+     127.859,
+     2.666
+    ],
+    [
+     131.675,
+     1.648
+    ],
+    [
+     133.923,
+     3.943
+    ],
+    [
+     138.416,
+     3.532
+    ],
+    [
+     142.298,
+     2.437
+    ],
+    [
+     145.185,
+     4.938
+    ],
+    [
+     150.673,
+     2.387
+    ],
+    [
+     153.411,
+     5.188
+    ],
+    [
+     159.149,
+     3.266
+    ],
+    [
+     162.765,
+     1.901
+    ],
+    [
+     165.815,
+     0.644
+    ],
+    [
+     166.909,
+     3.23
+    ],
+    [
+     170.59,
+     3.233
+    ],
+    [
+     174.373,
+     2.973
+    ],
+    [
+     177.696,
+     2.272
+    ],
+    [
+     180.518,
+     4.783
+    ],
+    [
+     185.652,
+     1.312
+    ],
+    [
+     188.114,
+     1.748
+    ],
+    [
+     190.212,
+     2.478
+    ],
+    [
+     193.29,
+     4.083
+    ],
+    [
+     197.923,
+     2.491
+    ],
+    [
+     200.765,
+     4.633
+    ],
+    [
+     205.948,
+     3.636
+    ]
+   ]
+  }
+ },
+ "vlen": {
+  "w13d1-spans": "3:30"
+ },
+ "listen": {
+  "voices": {
+   "algieba": {
+    "src": "audio/algieba/w13d1.mp3",
+    "duration": 668.39,
+    "chapters": [
+     {
+      "title": "A refusal with no reason",
+      "t": 0.0
+     },
+     {
+      "title": "The itemized statement",
+      "t": 61.98
+     },
+     {
+      "title": "A tree of spans",
+      "t": 121.97
+     },
+     {
+      "title": "How a span finds its parent",
+      "t": 210.63
+     },
+     {
+      "title": "Numbers by default, text by choice",
+      "t": 316.5
+     },
+     {
+      "title": "Where the traces go",
+      "t": 426.45
+     },
+     {
+      "title": "Read the tree from the top",
+      "t": 497.36
+     },
+     {
+      "title": "Your turn",
+      "t": 590.75
+     }
+    ]
+   }
+  }
+ }
+}

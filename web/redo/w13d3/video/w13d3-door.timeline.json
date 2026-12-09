@@ -1,0 +1,186 @@
+{
+ "slug": "w13d3-door",
+ "title": "One HTTP front door, and settings for a container",
+ "duration": 164.393,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "start": 0.0,
+   "end": 15.796,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 5.649,
+     "text": "The helper runs only in your terminal. A reviewer needs a link, and a link needs a front door."
+    },
+    {
+     "start": 6.049,
+     "end": 12.061,
+     "text": "Serving behind an A P I gave you the pieces. Fast A P I turns plain functions into endpoints."
+    },
+    {
+     "start": 12.561,
+     "end": 15.196,
+     "text": "So what does the helper need before it can live in a container? ..."
+    }
+   ]
+  },
+  {
+   "id": "kitchen",
+   "beat": "ANALOGY",
+   "start": 15.796,
+   "end": 38.32,
+   "lines": [
+    {
+     "start": 16.196,
+     "end": 20.53,
+     "text": "Think of a restaurant at opening time. The lights are on, but the kitchen still preps."
+    },
+    {
+     "start": 20.93,
+     "end": 25.194,
+     "text": "The host seats nobody yet. And nobody calls an electrician either."
+    },
+    {
+     "start": 25.694,
+     "end": 37.72,
+     "text": "Now map it. The lights are the health check: is the process alive? The kitchen is the ready check: can it serve yet? The platform restarts a dead process, and waits for one that still loads."
+    }
+   ]
+  },
+  {
+   "id": "door",
+   "beat": "NAME + SHOW",
+   "start": 38.32,
+   "end": 60.622,
+   "lines": [
+    {
+     "start": 38.72,
+     "end": 46.631,
+     "text": "The front door has four endpoints. A post to chat runs one turn, and the reply carries the answer and a trace I D."
+    },
+    {
+     "start": 47.031,
+     "end": 52.675,
+     "text": "A post to approve records a tap on Approve or Deny. No model runs on that path."
+    },
+    {
+     "start": 53.075,
+     "end": 60.022,
+     "text": "Health and ready answer the platform. And a demo key, a shared passcode in a header, keeps strangers from spending your budget."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "start": 60.622,
+   "end": 87.108,
+   "lines": [
+    {
+     "start": 61.022,
+     "end": 70.859,
+     "text": "Now the helper runs in a container on Cloud Run. It calls Ollama at localhost, port one one four three four. What does it reach? Make a guess. ..."
+    },
+    {
+     "start": 73.159,
+     "end": 77.624,
+     "text": "Nothing. Inside a container, localhost points back at the container itself."
+    },
+    {
+     "start": 78.124,
+     "end": 86.508,
+     "text": "So the deployed build uses hosted models. G P T six Luna runs the router and the answers, and Claude Haiku runs the agent and the screen."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "BREAK",
+   "start": 87.108,
+   "end": 108.864,
+   "lines": [
+    {
+     "start": 87.508,
+     "end": 93.664,
+     "text": "So keep the old threshold of point five for retrieval? The scores are all cosine scores, after all."
+    },
+    {
+     "start": 94.064,
+     "end": 103.184,
+     "text": "Picture a made up case. On the new embedding model, good chunks score near point four five. Every fair question falls below the line, and the helper refuses them all."
+    },
+    {
+     "start": 103.584,
+     "end": 108.264,
+     "text": "Each embedding model has its own score scale. So the old threshold does not carry over."
+    }
+   ]
+  },
+  {
+   "id": "index",
+   "beat": "HOW",
+   "start": 108.864,
+   "end": 129.369,
+   "lines": [
+    {
+     "start": 109.264,
+     "end": 117.915,
+     "text": "The policy path must search with the model that built the index. So the image builds its own index with text embedding three small."
+    },
+    {
+     "start": 118.315,
+     "end": 122.514,
+     "text": "The policy code reads the threshold from the environment, as helper min score."
+    },
+    {
+     "start": 122.914,
+     "end": 128.769,
+     "text": "Before you deploy, run the eval suite with the hosted setup, and set the threshold from what you see."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 129.369,
+   "end": 145.052,
+   "lines": [
+    {
+     "start": 129.769,
+     "end": 137.907,
+     "text": "Two limits. A real app takes the user from login. The demo fixes one fake user, and never reads the user from the request body."
+    },
+    {
+     "start": 138.307,
+     "end": 144.452,
+     "text": "And the passcode is shared. So treat it as a speed bump, and keep a spend limit with each model provider."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 145.052,
+   "end": 164.393,
+   "lines": [
+    {
+     "start": 145.452,
+     "end": 152.082,
+     "text": "So, back to the question. The helper needs one front door, with health, readiness and a passcode."
+    },
+    {
+     "start": 152.482,
+     "end": 160.868,
+     "text": "Inside a container, localhost is the container. So the deployed build uses hosted models, and you evaluate that exact setup."
+    },
+    {
+     "start": 161.268,
+     "end": 163.793,
+     "text": "Next: a small image with no secrets in it."
+    }
+   ]
+  }
+ ]
+}
