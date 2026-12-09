@@ -1,0 +1,85 @@
+{
+ "slug": "w06d8-defaults",
+ "title": "What the defaults hide",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Both frameworks rebuild your bot. The compare script asks all three bots the same questions, and it counts the code lines."
+   ]
+  },
+  {
+   "id": "lines",
+   "beat": "SHOW",
+   "lines": [
+    "In the test of this lesson, your three files came to one hundred twenty-seven lines. LangChain took seventy, and LlamaIndex took seventy-one, a little over half.",
+    "The framework versions also do less. They rebuild the index in memory on every start, with no saved index and no dimension check."
+   ]
+  },
+  {
+   "id": "starter",
+   "beat": "SHOW",
+   "lines": [
+    "Start as the LlamaIndex starter does. Read the folder, build an index from the documents, and ask, with no settings at all.",
+    "Only two sources come back, out of nine nodes, so one node per file. Your own index has thirty-four chunks."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "WHY",
+   "lines": [
+    "Two defaults explain it. The splitter makes chunks of one thousand twenty-four tokens, so each short doc became one node. And the query engine keeps the top two."
+   ]
+  },
+  {
+   "id": "prompt",
+   "beat": "BREAK",
+   "lines": [
+    "Now look at the prompt that it sent. Add the simple global handler, and ask again.",
+    "With a chat model, LlamaIndex adds a system message of its own. Its first rule says: never directly reference the given context in your answer. That rule fights your citation rule."
+   ]
+  },
+  {
+   "id": "meta",
+   "beat": "ANALOGY",
+   "lines": [
+    "Look at one node as the model sees it. The metadata comes first, and it holds the full path on your laptop. That path also goes into the embedding.",
+    "In meal kit words, the kit adds salt that the recipe card never mentions."
+   ]
+  },
+  {
+   "id": "own",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Each finding becomes one setting in the LlamaIndex file. You choose the parser, the top k, the prompt, and the metadata that the model sees."
+   ]
+  },
+  {
+   "id": "lc",
+   "beat": "BREAK",
+   "lines": [
+    "LangChain has its own trap. Its Ollama embeddings class has no option for the task prefixes of nomic, so the LangChain file adds them in a tiny subclass.",
+    "Its embed query method calls embed documents. So a careless subclass puts both prefixes on every question.",
+    "And neither framework adds your refusal gate. LangChain returns scores, so the LangChain file filters on the minimum score itself."
+   ]
+  },
+  {
+   "id": "tracing",
+   "beat": "SHOW",
+   "lines": [
+    "Tracing differs too. In LangChain, set debug prints every model call, and LangSmith records traces when you set its tracing variable and its API key.",
+    "In LlamaIndex, the simple global handler prints each prompt, and many tools plug in, such as OpenTelemetry and Langfuse."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So before you ship, print one real prompt and the retrieved chunks. Then set the chunking, the top k and the prompt yourself.",
+    "Next, we swap the chat model, and we meet the version trap."
+   ]
+  }
+ ]
+}

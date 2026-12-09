@@ -4,13 +4,123 @@
  ],
  "videos": [
   {
+   "slug": "w06d8-defaults",
+   "title": "What the defaults hide",
+   "after": 3,
+   "duration": 154.965
+  },
+  {
    "slug": "w06d8-parts",
    "title": "What a framework replaces",
    "after": 0,
    "duration": 168.75
+  },
+  {
+   "slug": "w06d8-pins",
+   "title": "The version trap, and when to use a framework",
+   "after": 5,
+   "duration": 211.837
+  },
+  {
+   "slug": "w06d8-vocab",
+   "title": "LangChain and LlamaIndex, side by side",
+   "after": 2,
+   "duration": 181.023
   }
  ],
  "cues": {
+  "w06d8-defaults": [
+   [
+    0.4,
+    7.419,
+    "Both frameworks rebuild your bot. The compare script asks all three bots the same questions, and it counts the code lines."
+   ],
+   [
+    8.419,
+    17.786,
+    "In the test of this lesson, your three files came to one hundred twenty-seven lines. LangChain took seventy, and LlamaIndex took seventy-one, a little over half."
+   ],
+   [
+    18.186,
+    25.656,
+    "The framework versions also do less. They rebuild the index in memory on every start, with no saved index and no dimension check."
+   ],
+   [
+    26.656,
+    33.694,
+    "Start as the LlamaIndex starter does. Read the folder, build an index from the documents, and ask, with no settings at all."
+   ],
+   [
+    34.094,
+    41.083,
+    "Only two sources come back, out of nine nodes, so one node per file. Your own index has thirty-four chunks."
+   ],
+   [
+    42.083,
+    50.921,
+    "Two defaults explain it. The splitter makes chunks of one thousand twenty-four tokens, so each short doc became one node. And the query engine keeps the top two."
+   ],
+   [
+    51.921,
+    57.752,
+    "Now look at the prompt that it sent. Add the simple global handler, and ask again."
+   ],
+   [
+    58.152,
+    70.04,
+    "With a chat model, LlamaIndex adds a system message of its own. Its first rule says: never directly reference the given context in your answer. That rule fights your citation rule."
+   ],
+   [
+    71.04,
+    80.676,
+    "Look at one node as the model sees it. The metadata comes first, and it holds the full path on your laptop. That path also goes into the embedding."
+   ],
+   [
+    81.076,
+    85.942,
+    "In meal kit words, the kit adds salt that the recipe card never mentions."
+   ],
+   [
+    86.942,
+    96.541,
+    "Each finding becomes one setting in the LlamaIndex file. You choose the parser, the top k, the prompt, and the metadata that the model sees."
+   ],
+   [
+    97.541,
+    107.389,
+    "LangChain has its own trap. Its Ollama embeddings class has no option for the task prefixes of nomic, so the LangChain file adds them in a tiny subclass."
+   ],
+   [
+    107.789,
+    114.914,
+    "Its embed query method calls embed documents. So a careless subclass puts both prefixes on every question."
+   ],
+   [
+    115.314,
+    123.031,
+    "And neither framework adds your refusal gate. LangChain returns scores, so the LangChain file filters on the minimum score itself."
+   ],
+   [
+    124.031,
+    133.732,
+    "Tracing differs too. In LangChain, set debug prints every model call, and LangSmith records traces when you set its tracing variable and its API key."
+   ],
+   [
+    134.132,
+    141.694,
+    "In LlamaIndex, the simple global handler prints each prompt, and many tools plug in, such as OpenTelemetry and Langfuse."
+   ],
+   [
+    142.694,
+    150.43,
+    "So before you ship, print one real prompt and the retrieved chunks. Then set the chunking, the top k and the prompt yourself."
+   ],
+   [
+    150.83,
+    154.365,
+    "Next, we swap the chat model, and we meet the version trap."
+   ]
+  ],
   "w06d8-parts": [
    [
     0.8,
@@ -177,9 +287,356 @@
     167.55,
     "Read the recipe before you serve it."
    ]
+  ],
+  "w06d8-pins": [
+   [
+    0.4,
+    10.821,
+    "Swapping the chat model is short in both frameworks. In LangChain, init chat model takes the provider name. In LlamaIndex, each provider is its own class, from its own package."
+   ],
+   [
+    11.221,
+    14.996,
+    "Both files read the provider setting, just like your own model file."
+   ],
+   [
+    15.996,
+    24.217,
+    "The trap is versions. Integration packages trail the provider SDKs, and installing one can change the SDK under your other code."
+   ],
+   [
+    24.617,
+    33.667,
+    "Picture a meal kit that quietly swaps the oil in your own pantry for an older bottle. The pantry is your project, and the oil is the SDK that your other code uses."
+   ],
+   [
+    34.667,
+    50.177,
+    "The tests of this lesson found three real cases. The LangChain package for Anthropic, version one point seven point six, requires the anthropic SDK below two point zero. Plain pip then replaced the Claude S D K with an older version."
+   ],
+   [
+    50.577,
+    61.856,
+    "In the course project, uv add fails with no solution found, because the project asks for anthropic two point three or newer. Version one point seven point seven dropped that cap."
+   ],
+   [
+    62.856,
+    70.432,
+    "Version zero point eight point three of the LlamaIndex package for OpenAI requires openai below three. Here uv does not fail."
+   ],
+   [
+    70.832,
+    77.882,
+    "With no version given, it quietly picks zero point one point twenty-six, an old release, because that is the newest one that fits."
+   ],
+   [
+    78.882,
+    86.766,
+    "The older OpenAI class of LlamaIndex sent a temperature to G P T six luna, and the newer OpenAI responses class did not."
+   ],
+   [
+    87.166,
+    94.09,
+    "G P T six models reject temperature unless the reasoning effort is none, so that call can fail with a four hundred error."
+   ],
+   [
+    95.09,
+    105.302,
+    "The fix is plain, and it works. Give each framework its own uv project in its own folder, as the setup lesson showed, and a setup script creates both."
+   ],
+   [
+    105.702,
+    117.532,
+    "Pin the versions that you tested, and let each lock file record the rest. Give a new library a lower bound, so uv fails loudly and never picks an old release. And check the current docs before you upgrade."
+   ],
+   [
+    118.532,
+    130.72,
+    "A framework pays off when it saves real work. You need many loaders or stores fast, such as PDFs, a wiki and a ticket system. Or a team wants one shared shape that new people already know."
+   ],
+   [
+    131.12,
+    137.909,
+    "It also pays off when you want ready agent features or hosted tracing, or when you prototype and check the defaults before you ship."
+   ],
+   [
+    138.909,
+    148.807,
+    "Plain SDK code wins when the flow is small and fixed, like your two-step RAG. It also wins when someone must review every prompt, as in payments or audits."
+   ],
+   [
+    149.207,
+    158.194,
+    "Pick plain code when you need exact control of retries, timeouts and idempotency. Pick it too when pins fight the SDKs of your other code."
+   ],
+   [
+    159.194,
+    171.972,
+    "The advice differs. A post from Anthropic on agents suggests that you start by using LLM APIs directly. It adds: if you do use a framework, ensure you understand the underlying code."
+   ],
+   [
+    172.372,
+    180.026,
+    "Octomind removed LangChain for that reason, and Thoughtworks put it on Hold. Both moves came before version one point zero."
+   ],
+   [
+    180.426,
+    193.512,
+    "On the other side, LangChain reports ninety million monthly downloads for langchain and langgraph together, a figure from the company itself. A middle path also works: use one part, such as a splitter, inside your own code."
+   ],
+   [
+    194.512,
+    204.577,
+    "So give each framework its own uv project, with pinned versions. Use a framework for many integrations or a team standard, and plain code for small, reviewed flows."
+   ],
+   [
+    204.977,
+    211.237,
+    "Next, in the lesson on RAG beyond text, the answer lives in a database table, and not in a document."
+   ]
+  ],
+  "w06d8-vocab": [
+   [
+    0.4,
+    7.405,
+    "Before you read the recipe of each kit, learn the words on its box. Each framework gives your five stages its own names."
+   ],
+   [
+    8.405,
+    18.184,
+    "LangChain got a rewrite for version one point zero, and version one point four point seven is current. The release notes call create agent the new standard for building agents."
+   ],
+   [
+    18.584,
+    29.497,
+    "An agent is a model that calls tools in a loop until a task is done, and a later lesson builds one. The notes call middleware the defining feature: hooks that run around each model call or tool call."
+   ],
+   [
+    30.497,
+    39.01,
+    "The code now lives in several packages. The langchain package holds create agent and the chat models, and langchain core holds the base types."
+   ],
+   [
+    39.41,
+    47.59,
+    "The text splitters have their own package, and each provider has an integration package. The old chains and retrievers moved out to langchain classic."
+   ],
+   [
+    48.59,
+    58.326,
+    "Many older tutorials join steps with a pipe, like prompt, pipe, model. That style is called L C E L, and it still ships in langchain core."
+   ],
+   [
+    58.726,
+    64.949,
+    "The version one docs build around create agent. So treat tutorials full of pipes as older."
+   ],
+   [
+    65.949,
+    76.299,
+    "Two sibling products share the name. LangGraph is the low-level orchestration framework, and create agent runs on it. LangSmith is the hosted platform for tracing and evals."
+   ],
+   [
+    76.699,
+    89.099,
+    "For RAG, the docs call your design two-step RAG, because retrieval always comes before generation. Agentic RAG, where an agent decides when to search, builds on the agents of that later lesson."
+   ],
+   [
+    90.099,
+    101.062,
+    "LlamaIndex puts its focus on getting your data into an LLM app. Its core package is at version zero point fourteen point twenty-five, so it is still before one point zero."
+   ],
+   [
+    101.462,
+    112.0,
+    "A Document is a container around any data source, here one markdown file. A Node is a chunk of a Document, and the guide calls it the atomic unit of data in LlamaIndex."
+   ],
+   [
+    113.0,
+    123.71,
+    "VectorStoreIndex embeds the nodes and stores the vectors. A retriever finds the closest nodes for a question, and a response synthesizer builds the prompt from the nodes and calls the model."
+   ],
+   [
+    124.11,
+    129.33,
+    "A query engine is a retriever plus a synthesizer, one flow from the question to the answer."
+   ],
+   [
+    130.33,
+    144.233,
+    "In meal kit words, a Document is the grocery bag, and a Node is one chopped ingredient. The index is the fridge where the ingredients wait, and the query engine is the recipe card that turns them into dinner."
+   ],
+   [
+    145.233,
+    155.992,
+    "A global Settings object holds the defaults, such as the model and the embedding model that every part uses. Workflows give you steps that react to events, marked with the step decorator."
+   ],
+   [
+    156.392,
+    163.701,
+    "The company also runs a hosted service, LlamaParse, which parses documents like PDFs. You do not need it for markdown files."
+   ],
+   [
+    164.701,
+    176.19,
+    "So LangChain one centers on create agent and middleware, with the old chains in langchain classic. LlamaIndex turns Documents into Nodes, indexes them, and answers through a query engine."
+   ],
+   [
+    176.59,
+    180.423,
+    "Next, we rebuild the bot in both, and we look at what the defaults hide."
+   ]
   ]
  },
  "sent": {
+  "w06d8-defaults": {
+   "algieba": [
+    [
+     0.4,
+     1.913
+    ],
+    [
+     2.663,
+     4.606
+    ],
+    [
+     8.419,
+     4.091
+    ],
+    [
+     12.86,
+     4.776
+    ],
+    [
+     18.186,
+     2.175
+    ],
+    [
+     20.711,
+     4.795
+    ],
+    [
+     26.656,
+     2.135
+    ],
+    [
+     29.141,
+     4.403
+    ],
+    [
+     34.094,
+     4.471
+    ],
+    [
+     38.915,
+     2.017
+    ],
+    [
+     42.083,
+     1.183
+    ],
+    [
+     43.715,
+     4.829
+    ],
+    [
+     48.895,
+     1.876
+    ],
+    [
+     51.921,
+     1.869
+    ],
+    [
+     54.139,
+     3.462
+    ],
+    [
+     58.152,
+     4.462
+    ],
+    [
+     62.964,
+     4.337
+    ],
+    [
+     67.651,
+     2.239
+    ],
+    [
+     71.04,
+     2.422
+    ],
+    [
+     73.812,
+     3.903
+    ],
+    [
+     78.065,
+     2.461
+    ],
+    [
+     81.076,
+     4.716
+    ],
+    [
+     86.942,
+     3.414
+    ],
+    [
+     90.706,
+     5.685
+    ],
+    [
+     97.541,
+     1.795
+    ],
+    [
+     99.686,
+     7.552
+    ],
+    [
+     107.789,
+     3.087
+    ],
+    [
+     111.325,
+     3.438
+    ],
+    [
+     115.314,
+     2.614
+    ],
+    [
+     118.278,
+     4.604
+    ],
+    [
+     124.031,
+     1.214
+    ],
+    [
+     125.696,
+     7.886
+    ],
+    [
+     134.132,
+     7.412
+    ],
+    [
+     142.694,
+     4.073
+    ],
+    [
+     147.216,
+     3.063
+    ],
+    [
+     150.83,
+     3.385
+    ]
+   ]
+  },
   "w06d8-parts": {
    "algieba": [
     [
@@ -367,10 +824,325 @@
      1.637
     ]
    ]
+  },
+  "w06d8-pins": {
+   "algieba": [
+    [
+     0.4,
+     2.891
+    ],
+    [
+     3.641,
+     2.918
+    ],
+    [
+     6.909,
+     3.761
+    ],
+    [
+     11.221,
+     3.625
+    ],
+    [
+     15.996,
+     1.132
+    ],
+    [
+     17.578,
+     6.49
+    ],
+    [
+     24.617,
+     4.123
+    ],
+    [
+     29.09,
+     4.427
+    ],
+    [
+     34.667,
+     3.149
+    ],
+    [
+     38.166,
+     7.613
+    ],
+    [
+     46.129,
+     3.898
+    ],
+    [
+     50.577,
+     7.879
+    ],
+    [
+     58.806,
+     2.9
+    ],
+    [
+     62.856,
+     5.652
+    ],
+    [
+     68.858,
+     1.424
+    ],
+    [
+     70.832,
+     6.9
+    ],
+    [
+     78.882,
+     7.735
+    ],
+    [
+     87.166,
+     6.773
+    ],
+    [
+     95.09,
+     2.223
+    ],
+    [
+     97.663,
+     7.489
+    ],
+    [
+     105.702,
+     4.022
+    ],
+    [
+     110.074,
+     5.064
+    ],
+    [
+     115.488,
+     1.894
+    ],
+    [
+     118.532,
+     2.581
+    ],
+    [
+     121.463,
+     5.442
+    ],
+    [
+     127.254,
+     3.316
+    ],
+    [
+     131.12,
+     6.639
+    ],
+    [
+     138.909,
+     5.059
+    ],
+    [
+     144.319,
+     4.338
+    ],
+    [
+     149.207,
+     5.059
+    ],
+    [
+     154.616,
+     3.428
+    ],
+    [
+     159.194,
+     1.311
+    ],
+    [
+     160.955,
+     5.94
+    ],
+    [
+     167.245,
+     4.577
+    ],
+    [
+     172.372,
+     4.238
+    ],
+    [
+     176.96,
+     2.917
+    ],
+    [
+     180.426,
+     7.559
+    ],
+    [
+     188.335,
+     5.026
+    ],
+    [
+     194.512,
+     4.032
+    ],
+    [
+     198.894,
+     5.534
+    ],
+    [
+     204.977,
+     6.11
+    ]
+   ]
+  },
+  "w06d8-vocab": {
+   "algieba": [
+    [
+     0.4,
+     3.994
+    ],
+    [
+     4.744,
+     2.511
+    ],
+    [
+     8.405,
+     5.762
+    ],
+    [
+     14.517,
+     3.517
+    ],
+    [
+     18.584,
+     5.611
+    ],
+    [
+     24.545,
+     4.802
+    ],
+    [
+     30.497,
+     2.564
+    ],
+    [
+     33.411,
+     5.449
+    ],
+    [
+     39.41,
+     4.509
+    ],
+    [
+     44.269,
+     3.171
+    ],
+    [
+     48.59,
+     4.533
+    ],
+    [
+     53.472,
+     4.703
+    ],
+    [
+     58.726,
+     2.726
+    ],
+    [
+     61.901,
+     2.897
+    ],
+    [
+     65.949,
+     1.941
+    ],
+    [
+     68.24,
+     4.522
+    ],
+    [
+     73.112,
+     3.037
+    ],
+    [
+     76.699,
+     6.435
+    ],
+    [
+     83.484,
+     5.465
+    ],
+    [
+     90.099,
+     4.321
+    ],
+    [
+     94.77,
+     6.142
+    ],
+    [
+     101.462,
+     4.418
+    ],
+    [
+     106.23,
+     5.62
+    ],
+    [
+     113.0,
+     3.16
+    ],
+    [
+     116.51,
+     7.05
+    ],
+    [
+     124.11,
+     5.07
+    ],
+    [
+     130.33,
+     5.953
+    ],
+    [
+     136.633,
+     7.45
+    ],
+    [
+     145.233,
+     6.128
+    ],
+    [
+     151.71,
+     4.131
+    ],
+    [
+     156.392,
+     4.857
+    ],
+    [
+     161.598,
+     1.952
+    ],
+    [
+     164.701,
+     5.36
+    ],
+    [
+     170.411,
+     5.63
+    ],
+    [
+     176.59,
+     3.682
+    ]
+   ]
   }
  },
  "vlen": {
-  "w06d8-parts": "2:48"
+  "w06d8-defaults": "2:34",
+  "w06d8-parts": "2:48",
+  "w06d8-pins": "3:31",
+  "w06d8-vocab": "3:01"
  },
  "listen": {
   "voices": {

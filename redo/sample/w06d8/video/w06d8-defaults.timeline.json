@@ -1,0 +1,177 @@
+{
+ "slug": "w06d8-defaults",
+ "title": "What the defaults hide",
+ "duration": 154.965,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 8.019,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 7.419,
+     "text": "Both frameworks rebuild your bot. The compare script asks all three bots the same questions, and it counts the code lines."
+    }
+   ]
+  },
+  {
+   "id": "lines",
+   "beat": "SHOW",
+   "start": 8.019,
+   "end": 26.256,
+   "lines": [
+    {
+     "start": 8.419,
+     "end": 17.786,
+     "text": "In the test of this lesson, your three files came to one hundred twenty-seven lines. LangChain took seventy, and LlamaIndex took seventy-one, a little over half."
+    },
+    {
+     "start": 18.186,
+     "end": 25.656,
+     "text": "The framework versions also do less. They rebuild the index in memory on every start, with no saved index and no dimension check."
+    }
+   ]
+  },
+  {
+   "id": "starter",
+   "beat": "SHOW",
+   "start": 26.256,
+   "end": 41.683,
+   "lines": [
+    {
+     "start": 26.656,
+     "end": 33.694,
+     "text": "Start as the LlamaIndex starter does. Read the folder, build an index from the documents, and ask, with no settings at all."
+    },
+    {
+     "start": 34.094,
+     "end": 41.083,
+     "text": "Only two sources come back, out of nine nodes, so one node per file. Your own index has thirty-four chunks."
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "WHY",
+   "start": 41.683,
+   "end": 51.521,
+   "lines": [
+    {
+     "start": 42.083,
+     "end": 50.921,
+     "text": "Two defaults explain it. The splitter makes chunks of one thousand twenty-four tokens, so each short doc became one node. And the query engine keeps the top two."
+    }
+   ]
+  },
+  {
+   "id": "prompt",
+   "beat": "BREAK",
+   "start": 51.521,
+   "end": 70.64,
+   "lines": [
+    {
+     "start": 51.921,
+     "end": 57.752,
+     "text": "Now look at the prompt that it sent. Add the simple global handler, and ask again."
+    },
+    {
+     "start": 58.152,
+     "end": 70.04,
+     "text": "With a chat model, LlamaIndex adds a system message of its own. Its first rule says: never directly reference the given context in your answer. That rule fights your citation rule."
+    }
+   ]
+  },
+  {
+   "id": "meta",
+   "beat": "ANALOGY",
+   "start": 70.64,
+   "end": 86.542,
+   "lines": [
+    {
+     "start": 71.04,
+     "end": 80.676,
+     "text": "Look at one node as the model sees it. The metadata comes first, and it holds the full path on your laptop. That path also goes into the embedding."
+    },
+    {
+     "start": 81.076,
+     "end": 85.942,
+     "text": "In meal kit words, the kit adds salt that the recipe card never mentions."
+    }
+   ]
+  },
+  {
+   "id": "own",
+   "beat": "GUARDRAIL",
+   "start": 86.542,
+   "end": 97.141,
+   "lines": [
+    {
+     "start": 86.942,
+     "end": 96.541,
+     "text": "Each finding becomes one setting in the LlamaIndex file. You choose the parser, the top k, the prompt, and the metadata that the model sees."
+    }
+   ]
+  },
+  {
+   "id": "lc",
+   "beat": "BREAK",
+   "start": 97.141,
+   "end": 123.631,
+   "lines": [
+    {
+     "start": 97.541,
+     "end": 107.389,
+     "text": "LangChain has its own trap. Its Ollama embeddings class has no option for the task prefixes of nomic, so the LangChain file adds them in a tiny subclass."
+    },
+    {
+     "start": 107.789,
+     "end": 114.914,
+     "text": "Its embed query method calls embed documents. So a careless subclass puts both prefixes on every question."
+    },
+    {
+     "start": 115.314,
+     "end": 123.031,
+     "text": "And neither framework adds your refusal gate. LangChain returns scores, so the LangChain file filters on the minimum score itself."
+    }
+   ]
+  },
+  {
+   "id": "tracing",
+   "beat": "SHOW",
+   "start": 123.631,
+   "end": 142.294,
+   "lines": [
+    {
+     "start": 124.031,
+     "end": 133.732,
+     "text": "Tracing differs too. In LangChain, set debug prints every model call, and LangSmith records traces when you set its tracing variable and its API key."
+    },
+    {
+     "start": 134.132,
+     "end": 141.694,
+     "text": "In LlamaIndex, the simple global handler prints each prompt, and many tools plug in, such as OpenTelemetry and Langfuse."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 142.294,
+   "end": 154.965,
+   "lines": [
+    {
+     "start": 142.694,
+     "end": 150.43,
+     "text": "So before you ship, print one real prompt and the retrieved chunks. Then set the chunking, the top k and the prompt yourself."
+    },
+    {
+     "start": 150.83,
+     "end": 154.365,
+     "text": "Next, we swap the chat model, and we meet the version trap."
+    }
+   ]
+  }
+ ]
+}

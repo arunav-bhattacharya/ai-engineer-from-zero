@@ -80,7 +80,7 @@
       var ents = D.Person({ x: Fr.q.x, y: Fr.q.y, role: 'customer', face: 'right' }) + D.VectorDB({ x: Fr.vdb.x, y: Fr.vdb.y, highlight: lt < L[1] }) +
         D.Docs({ x: Fr.docs.x, y: Fr.docs.y, count: 4, highlight: lt >= f(0, .6) });
       var over = name(Fr.q, 'Capital of France?', 'user') + name(Fr.vdb, 'Hybrid search', 'database') + name(Fr.docs, 'Four unrelated chunks');
-      over += col(0, 'search always returns', 'sand', inA(lt, f(0, .2)));
+      over += col(0, 'search always returns chunks', 'sand', inA(lt, f(0, .2)));
       over += col(1, 'something is always closest', 'sand', inA(lt, f(0, .75)));
       over += col(3, 'the model: its own knowledge', 'danger', inA(lt, f(1, .3)));
       over += col(4, 'fluent, nothing behind it', 'danger', inA(lt, f(1, .75)));

@@ -150,8 +150,7 @@
       over += col(0, 'one line per turn', 'violet', inA(lt, f(0, .3)));
       over += col(1, 'each field: one question', 'plain', inA(lt, f(0, .75)));
       over += col(3, 'question: "and on weekends?"', 'plain', inA(lt, f(1, .45)));
-      over += col(4, 'search: "...weekends post', 'violet', inA(lt, f(1, .8)));
-      over += col(5, 'the same day?"', 'violet', inA(lt, f(1, .85)));
+      over += col(4, 'search: weekend payments?', 'violet', inA(lt, f(1, .8)));
       var pk = loop(a.pts, lt, .3, 99, 1.3, 'msg', false, 'rect') + loop(b.pts, lt, 1, 99, 1.3, 'mine', false, 'rect');
       return { links: a.svg + b.svg, ents: ents, packets: pk, over: over };
     },

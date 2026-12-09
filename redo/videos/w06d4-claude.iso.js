@@ -127,9 +127,8 @@
       var a2 = D.Connect(Ap.m, Ap.gate, {}), b2 = D.Connect(Ap.gate, Ap.rec, {});
       var ents2 = D.Model({ x: Ap.m.x, y: Ap.m.y }) + D.Gate({ x: Ap.gate.x, y: Ap.gate.y, state: 'open', highlight: lt < L[1] }) + D.Receipt({ x: Ap.rec.x, y: Ap.rec.y, lines: 4, total: '[ids]', highlight: lt >= L[2] });
       var over2 = name(Ap.m, 'Claude', null, 'plain', -24) + name(Ap.gate, 'Gate 2, in the API', null, 'plain', -24) + name(Ap.rec, 'Valid pointers', 'file');
-      over2 += col(0, '"guaranteed to contain', 'plain', inA(lt, f(0, .3)), 'file');
-      over2 += col(1, 'valid pointers"', 'plain', inA(lt, f(0, .45)));
-      over2 += col(2, 'gate 2, done by the API', 'mint', inA(lt, f(0, .8)), 'check');
+      over2 += col(0, 'guaranteed: valid pointers', 'plain', inA(lt, f(0, .3)), 'file');
+      over2 += col(1, 'gate 2, done by the API', 'mint', inA(lt, f(0, .8)), 'check');
       over2 += col(6, 'support: not guaranteed', 'danger', inA(lt, f(2, .3)));
       over2 += col(7, 'evals still apply', 'violet', inA(lt, f(2, .55)));
       over2 += col(8, 'gate 1: still your code', 'violet', inA(lt, f(2, .85)));

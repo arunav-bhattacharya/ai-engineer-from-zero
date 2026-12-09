@@ -1,0 +1,192 @@
+{
+ "slug": "w06d8-pins",
+ "title": "The version trap, and when to use a framework",
+ "duration": 211.837,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 15.596,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 10.821,
+     "text": "Swapping the chat model is short in both frameworks. In LangChain, init chat model takes the provider name. In LlamaIndex, each provider is its own class, from its own package."
+    },
+    {
+     "start": 11.221,
+     "end": 14.996,
+     "text": "Both files read the provider setting, just like your own model file."
+    }
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "PAIN",
+   "start": 15.596,
+   "end": 34.267,
+   "lines": [
+    {
+     "start": 15.996,
+     "end": 24.217,
+     "text": "The trap is versions. Integration packages trail the provider SDKs, and installing one can change the SDK under your other code."
+    },
+    {
+     "start": 24.617,
+     "end": 33.667,
+     "text": "Picture a meal kit that quietly swaps the oil in your own pantry for an older bottle. The pantry is your project, and the oil is the SDK that your other code uses."
+    }
+   ]
+  },
+  {
+   "id": "case1",
+   "beat": "SHOW",
+   "start": 34.267,
+   "end": 62.456,
+   "lines": [
+    {
+     "start": 34.667,
+     "end": 50.177,
+     "text": "The tests of this lesson found three real cases. The LangChain package for Anthropic, version one point seven point six, requires the anthropic SDK below two point zero. Plain pip then replaced the Claude S D K with an older version."
+    },
+    {
+     "start": 50.577,
+     "end": 61.856,
+     "text": "In the course project, uv add fails with no solution found, because the project asks for anthropic two point three or newer. Version one point seven point seven dropped that cap."
+    }
+   ]
+  },
+  {
+   "id": "case2",
+   "beat": "SHOW",
+   "start": 62.456,
+   "end": 78.482,
+   "lines": [
+    {
+     "start": 62.856,
+     "end": 70.432,
+     "text": "Version zero point eight point three of the LlamaIndex package for OpenAI requires openai below three. Here uv does not fail."
+    },
+    {
+     "start": 70.832,
+     "end": 77.882,
+     "text": "With no version given, it quietly picks zero point one point twenty-six, an old release, because that is the newest one that fits."
+    }
+   ]
+  },
+  {
+   "id": "case3",
+   "beat": "SHOW",
+   "start": 78.482,
+   "end": 94.69,
+   "lines": [
+    {
+     "start": 78.882,
+     "end": 86.766,
+     "text": "The older OpenAI class of LlamaIndex sent a temperature to G P T six luna, and the newer OpenAI responses class did not."
+    },
+    {
+     "start": 87.166,
+     "end": 94.09,
+     "text": "G P T six models reject temperature unless the reasoning effort is none, so that call can fail with a four hundred error."
+    }
+   ]
+  },
+  {
+   "id": "fix",
+   "beat": "GUARDRAIL",
+   "start": 94.69,
+   "end": 118.132,
+   "lines": [
+    {
+     "start": 95.09,
+     "end": 105.302,
+     "text": "The fix is plain, and it works. Give each framework its own uv project in its own folder, as the setup lesson showed, and a setup script creates both."
+    },
+    {
+     "start": 105.702,
+     "end": 117.532,
+     "text": "Pin the versions that you tested, and let each lock file record the rest. Give a new library a lower bound, so uv fails loudly and never picks an old release. And check the current docs before you upgrade."
+    }
+   ]
+  },
+  {
+   "id": "when",
+   "beat": "GUARDRAIL",
+   "start": 118.132,
+   "end": 138.509,
+   "lines": [
+    {
+     "start": 118.532,
+     "end": 130.72,
+     "text": "A framework pays off when it saves real work. You need many loaders or stores fast, such as PDFs, a wiki and a ticket system. Or a team wants one shared shape that new people already know."
+    },
+    {
+     "start": 131.12,
+     "end": 137.909,
+     "text": "It also pays off when you want ready agent features or hosted tracing, or when you prototype and check the defaults before you ship."
+    }
+   ]
+  },
+  {
+   "id": "plain",
+   "beat": "GUARDRAIL",
+   "start": 138.509,
+   "end": 158.794,
+   "lines": [
+    {
+     "start": 138.909,
+     "end": 148.807,
+     "text": "Plain SDK code wins when the flow is small and fixed, like your two-step RAG. It also wins when someone must review every prompt, as in payments or audits."
+    },
+    {
+     "start": 149.207,
+     "end": 158.194,
+     "text": "Pick plain code when you need exact control of retries, timeouts and idempotency. Pick it too when pins fight the SDKs of your other code."
+    }
+   ]
+  },
+  {
+   "id": "voices",
+   "beat": "BALANCE",
+   "start": 158.794,
+   "end": 194.112,
+   "lines": [
+    {
+     "start": 159.194,
+     "end": 171.972,
+     "text": "The advice differs. A post from Anthropic on agents suggests that you start by using LLM APIs directly. It adds: if you do use a framework, ensure you understand the underlying code."
+    },
+    {
+     "start": 172.372,
+     "end": 180.026,
+     "text": "Octomind removed LangChain for that reason, and Thoughtworks put it on Hold. Both moves came before version one point zero."
+    },
+    {
+     "start": 180.426,
+     "end": 193.512,
+     "text": "On the other side, LangChain reports ninety million monthly downloads for langchain and langgraph together, a figure from the company itself. A middle path also works: use one part, such as a splitter, inside your own code."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 194.112,
+   "end": 211.837,
+   "lines": [
+    {
+     "start": 194.512,
+     "end": 204.577,
+     "text": "So give each framework its own uv project, with pinned versions. Use a framework for many integrations or a team standard, and plain code for small, reviewed flows."
+    },
+    {
+     "start": 204.977,
+     "end": 211.237,
+     "text": "Next, in the lesson on RAG beyond text, the answer lives in a database table, and not in a document."
+    }
+   ]
+  }
+ ]
+}
