@@ -8,6 +8,24 @@
    "title": "Why full fine-tuning is heavy",
    "after": 0,
    "duration": 234.223
+  },
+  {
+   "slug": "w11d4-merge",
+   "title": "The thin patch: merge it or keep it separate",
+   "after": 2,
+   "duration": 190.926
+  },
+  {
+   "slug": "w11d4-qlora",
+   "title": "QLoRA, and the cousins of LoRA",
+   "after": 4,
+   "duration": 178.148
+  },
+  {
+   "slug": "w11d4-settings",
+   "title": "LoRA settings that matter",
+   "after": 5,
+   "duration": 180.918
   }
  ],
  "cues": {
@@ -176,6 +194,312 @@
     229.145,
     233.023,
     "The patch has a name, Lora, and the rest of this lesson shows how it works."
+   ]
+  ],
+  "w11d4-merge": [
+   [
+    0.4,
+    9.563,
+    "So what if we freeze the recipe card, and train only a tiny patch beside it? How tiny can the patch be, and still change a big model?"
+   ],
+   [
+    10.563,
+    15.152,
+    "Lora, short for low rank adaptation, keeps each weight matrix frozen."
+   ],
+   [
+    15.552,
+    24.458,
+    "Beside it, Lora adds two thin matrices: A and B. Their product has the same shape as the frozen matrix, and Lora adds it on top."
+   ],
+   [
+    25.458,
+    32.626,
+    "Take one matrix of four thousand and ninety-six by four thousand and ninety-six: about sixteen point eight million numbers."
+   ],
+   [
+    33.026,
+    44.381,
+    "Pick rank eight. Matrix A is eight by four thousand and ninety-six, and matrix B is four thousand and ninety-six by eight. Pause and guess. What share of the big matrix do they hold?"
+   ],
+   [
+    45.081,
+    48.708,
+    "About sixty-five thousand numbers. Zero point four percent."
+   ],
+   [
+    49.708,
+    59.435,
+    "Shrink it to see why. Take a four by four change at rank one. Matrix B is one column: one, two, zero, minus one. Matrix A is one row."
+   ],
+   [
+    59.835,
+    69.694,
+    "Their product fills all sixteen cells. Row one is the row itself. Row two is twice the row. Row three is all zeros, and row four is the row times minus one."
+   ],
+   [
+    70.094,
+    75.03,
+    "Eight stored numbers describe sixteen, because every row is one pattern at a different scale."
+   ],
+   [
+    76.03,
+    85.645,
+    "So rank counts the independent patterns in a change. A rank eight patch mixes eight patterns. For a label set or a format, eight is often enough."
+   ],
+   [
+    86.045,
+    99.99,
+    "Training moves only the two thin matrices. Matrix A starts random, and matrix B starts as all zeros. So the patch begins as no change at all, and training slowly grows it into a small, useful one."
+   ],
+   [
+    100.99,
+    108.818,
+    "Back to the recipe card. Lora is a sticky note on the card. The card stays the same, and the note is small."
+   ],
+   [
+    109.218,
+    119.214,
+    "After training, you have that note: an adapter file. Its size depends on the rank and the layers. Build: small fine-tune makes one of about sixty-seven megabytes."
+   ],
+   [
+    120.214,
+    127.919,
+    "You can use it in two ways. Merge it: copy the note into the card one time. The result is a normal model, with no extra latency."
+   ],
+   [
+    128.319,
+    136.312,
+    "Or keep it separate. One card stays in memory, and many notes sit beside it. The server picks a note for each request."
+   ],
+   [
+    136.712,
+    147.648,
+    "Each layer then does one small extra multiply per token, so separate notes cost a little time. In return, fifty customers get fifty fine-tunes, without fifty copies of the model."
+   ],
+   [
+    148.648,
+    157.155,
+    "Now a shortcut: train the note on one base, and serve it on another base of the same shape. The loader checks only the shapes."
+   ],
+   [
+    157.655,
+    171.757,
+    "So it loads with no error, and its behavior is unpredictable. Here the analogy breaks. A note is exact and readable. An adapter is a learned blur of numbers, and it works only on its exact base."
+   ],
+   [
+    172.757,
+    179.969,
+    "So train and serve an adapter on the exact same base. Merge it for one model, or keep it separate for many."
+   ],
+   [
+    180.369,
+    190.326,
+    "The moral: a thin patch of two small matrices can change a big model, because the change that a task needs is simple. Next, Q Lora shrinks the frozen card too."
+   ]
+  ],
+  "w11d4-qlora": [
+   [
+    0.4,
+    8.431,
+    "Lora cuts what you train. But the frozen base still sits in memory, at sixteen bits per weight. Can the base shrink too?"
+   ],
+   [
+    9.431,
+    17.795,
+    "Q Lora stores the frozen base in four bits, and trains Lora adapters on top in higher precision. It adds three tricks."
+   ],
+   [
+    18.795,
+    27.447,
+    "First, N F four, a four bit format with sixteen values. Most weights sit near zero, so N F four puts more of its values there."
+   ],
+   [
+    27.847,
+    34.627,
+    "Second, double quantization. Each block of weights keeps a scale, and the scales get rounded to fewer bits too."
+   ],
+   [
+    35.027,
+    39.586,
+    "Third, the optimizer state moves out of G P U memory during spikes, page by page."
+   ],
+   [
+    40.586,
+    50.25,
+    "With these tricks, the paper reports a fine-tune of a sixty-five B model on one forty-eight gigabyte G P U. Pause and guess. What did it cost in quality?"
+   ],
+   [
+    50.95,
+    55.825,
+    "The paper found no loss. It kept the task quality of sixteen bit fine-tuning."
+   ],
+   [
+    56.825,
+    65.479,
+    "So, always Q Lora? It saves memory, and it costs time. Sebastian Raschka ran a seven B model both ways."
+   ],
+   [
+    65.879,
+    74.71,
+    "Memory fell from twenty-one point three three to fourteen point one eight gigabytes. But training time rose from one point eight five to two point seven nine hours."
+   ],
+   [
+    75.71,
+    86.293,
+    "On a thirty-two gigabyte Mac or a small free G P U, that trade is usually worth it. In M L X, Q Lora needs no extra flag. Point it at a four bit model."
+   ],
+   [
+    87.293,
+    95.481,
+    "Back to the recipe card. Q Lora prints the card in tiny type, to save room on the desk. The sticky note stays in full size."
+   ],
+   [
+    95.881,
+    102.604,
+    "Map it. The tiny type is the four bit base, and the full size note is the adapter, in higher precision."
+   ],
+   [
+    103.604,
+    113.766,
+    "Two more terms come up. Post training quantization rounds a finished model to fewer bits. Your four bit model from Running models locally is one example."
+   ],
+   [
+    114.166,
+    126.603,
+    "Quantization aware training fakes the rounding during training, so the weights learn to live with it. In tests from PyTorch on Llama three, it won back ninety-six percent of the accuracy that plain rounding lost, on one benchmark."
+   ],
+   [
+    127.003,
+    129.922,
+    "Fine-tuning ran about thirty-four percent slower."
+   ],
+   [
+    130.922,
+    140.802,
+    "Lora belongs to a family called P E F T, parameter efficient fine-tuning. Older members: adapter layers, small new layers inside each block."
+   ],
+   [
+    141.202,
+    148.072,
+    "Prompt tuning trains a few virtual token vectors before the input. Prefix tuning adds such vectors at every layer."
+   ],
+   [
+    149.072,
+    155.743,
+    "Why did Lora win? Adapter layers have a step between their two small layers that is more than plain multiplication."
+   ],
+   [
+    156.243,
+    166.514,
+    "So they cannot fold into the weights, and they add work on every token. A Lora patch is plain multiplication. It merges into the weights one time, for zero extra cost."
+   ],
+   [
+    167.514,
+    177.548,
+    "So Q Lora trades time for memory: a four bit base, and a full precision note on top. Up next, the settings that matter: rank, alpha and the learning rate."
+   ]
+  ],
+  "w11d4-settings": [
+   [
+    0.4,
+    8.764,
+    "You can train a Lora adapter, and you can shrink the base. Now the knobs. Which settings matter, and which defaults can you trust?"
+   ],
+   [
+    9.764,
+    16.569,
+    "Thinking Machines tested Lora with care, in a study with John Schulman called Lora Without Regret."
+   ],
+   [
+    16.969,
+    25.71,
+    "Lora matched full fine-tuning on small and medium datasets. It fell behind only when the data held more than the adapter had room for."
+   ],
+   [
+    26.71,
+    37.453,
+    "Apply Lora to all layers, especially the M L P layers, the feed forward part of each block. Lora on attention only did worse, even with the same number of trainable numbers."
+   ],
+   [
+    37.853,
+    46.295,
+    "Give it about ten times the learning rate of full fine-tuning. The best rate barely changed with the rank. And Lora handled very large batches less well."
+   ],
+   [
+    47.295,
+    56.221,
+    "So the obvious move: more rank, more quality. Pause and guess. On a small label set, does rank sixty-four beat rank sixteen?"
+   ],
+   [
+    56.921,
+    63.956,
+    "Usually not by much. Treat rank as a capacity limit. Past what your data needs, more rank buys little."
+   ],
+   [
+    64.956,
+    73.688,
+    "Back to the sticky note on the recipe card. The note has a fixed size. A short list of changes fits on it. A whole new cuisine does not."
+   ],
+   [
+    74.188,
+    80.233,
+    "So, map it. The size of the note is the rank. A small label set is the short list."
+   ],
+   [
+    81.233,
+    90.812,
+    "Now the whole new cuisine. Biderman and colleagues tested Lora on large code and math sets, with around one hundred thousand instruction pairs, or billions of tokens."
+   ],
+   [
+    91.212,
+    102.567,
+    "Here, standard Lora did clearly worse than full fine-tuning. But it also forgot less of what the model knew before. So the two results fit: Lora works well until the data outgrows it."
+   ],
+   [
+    103.567,
+    112.259,
+    "Defaults differ across docs, and that is normal. The T R L docs give a rank from eight to sixty-four, with alpha about twice the rank."
+   ],
+   [
+    112.659,
+    120.915,
+    "Thinking Machines fixes alpha at thirty-two. The Hugging Face course gives a rank from four to thirty-two, some dropout, and all linear layers."
+   ],
+   [
+    121.915,
+    129.711,
+    "A fair start: rank sixteen and alpha thirty-two, on all linear layers, with a learning rate near two times ten to the minus four."
+   ],
+   [
+    130.111,
+    138.331,
+    "Train for one to three passes over the data. Stop when the validation loss starts to rise, because a rise means that the model starts to memorize."
+   ],
+   [
+    138.731,
+    147.111,
+    "Keep an effective batch of four to eight. Gradient accumulation adds up several small batches before each update, so it acts like a bigger batch in less memory."
+   ],
+   [
+    148.111,
+    160.612,
+    "One trap: M L X calls alpha over rank the scale, and its defaults differ. Rank eight, scale twenty, and a learning rate of one times ten to the minus five, on the last sixteen layers."
+   ],
+   [
+    161.012,
+    167.121,
+    "Build: small fine-tune sets rank sixteen, scale two, and the higher rate, on every layer."
+   ],
+   [
+    168.121,
+    175.039,
+    "So start from rank sixteen, alpha thirty-two, all layers and the higher rate. Then let your eval decide."
+   ],
+   [
+    175.439,
+    180.318,
+    "Next, in Dataset engineering for fine-tuning, you build the examples that the adapter learns from."
    ]
   ]
  },
@@ -423,10 +747,585 @@
      3.728
     ]
    ]
+  },
+  "w11d4-merge": {
+   "algieba": [
+    [
+     0.4,
+     5.393
+    ],
+    [
+     6.393,
+     3.021
+    ],
+    [
+     10.563,
+     4.439
+    ],
+    [
+     15.552,
+     4.093
+    ],
+    [
+     19.995,
+     4.313
+    ],
+    [
+     25.458,
+     7.017
+    ],
+    [
+     33.026,
+     1.173
+    ],
+    [
+     34.649,
+     5.477
+    ],
+    [
+     40.476,
+     1.366
+    ],
+    [
+     42.292,
+     1.939
+    ],
+    [
+     45.081,
+     1.81
+    ],
+    [
+     47.24,
+     1.318
+    ],
+    [
+     49.708,
+     1.446
+    ],
+    [
+     51.505,
+     1.752
+    ],
+    [
+     53.607,
+     3.414
+    ],
+    [
+     57.371,
+     1.914
+    ],
+    [
+     59.835,
+     2.337
+    ],
+    [
+     62.522,
+     1.71
+    ],
+    [
+     64.582,
+     1.307
+    ],
+    [
+     66.239,
+     3.305
+    ],
+    [
+     70.094,
+     4.786
+    ],
+    [
+     76.03,
+     2.589
+    ],
+    [
+     78.969,
+     3.03
+    ],
+    [
+     82.348,
+     3.147
+    ],
+    [
+     86.045,
+     2.972
+    ],
+    [
+     89.367,
+     4.33
+    ],
+    [
+     94.147,
+     5.693
+    ],
+    [
+     100.99,
+     1.418
+    ],
+    [
+     102.758,
+     2.103
+    ],
+    [
+     105.21,
+     3.458
+    ],
+    [
+     109.218,
+     3.013
+    ],
+    [
+     112.581,
+     2.514
+    ],
+    [
+     115.445,
+     3.618
+    ],
+    [
+     120.214,
+     1.293
+    ],
+    [
+     121.856,
+     2.788
+    ],
+    [
+     124.994,
+     2.775
+    ],
+    [
+     128.319,
+     1.184
+    ],
+    [
+     129.953,
+     3.586
+    ],
+    [
+     133.889,
+     2.272
+    ],
+    [
+     136.712,
+     5.888
+    ],
+    [
+     142.95,
+     4.548
+    ],
+    [
+     148.648,
+     5.899
+    ],
+    [
+     154.896,
+     2.108
+    ],
+    [
+     157.655,
+     3.907
+    ],
+    [
+     161.911,
+     1.648
+    ],
+    [
+     164.009,
+     2.165
+    ],
+    [
+     166.524,
+     5.083
+    ],
+    [
+     172.757,
+     3.763
+    ],
+    [
+     176.87,
+     2.949
+    ],
+    [
+     180.369,
+     6.955
+    ],
+    [
+     187.674,
+     2.501
+    ]
+   ]
+  },
+  "w11d4-qlora": {
+   "algieba": [
+    [
+     0.4,
+     1.487
+    ],
+    [
+     2.337,
+     4.407
+    ],
+    [
+     7.093,
+     1.188
+    ],
+    [
+     9.431,
+     6.286
+    ],
+    [
+     16.067,
+     1.578
+    ],
+    [
+     18.795,
+     4.028
+    ],
+    [
+     23.173,
+     4.124
+    ],
+    [
+     27.847,
+     1.999
+    ],
+    [
+     30.296,
+     4.182
+    ],
+    [
+     35.027,
+     4.409
+    ],
+    [
+     40.586,
+     6.305
+    ],
+    [
+     47.24,
+     1.097
+    ],
+    [
+     48.787,
+     1.313
+    ],
+    [
+     50.95,
+     1.365
+    ],
+    [
+     52.665,
+     3.01
+    ],
+    [
+     56.825,
+     1.939
+    ],
+    [
+     59.364,
+     2.487
+    ],
+    [
+     62.201,
+     3.128
+    ],
+    [
+     65.879,
+     4.388
+    ],
+    [
+     70.718,
+     3.842
+    ],
+    [
+     75.71,
+     5.085
+    ],
+    [
+     81.144,
+     2.984
+    ],
+    [
+     84.478,
+     1.664
+    ],
+    [
+     87.293,
+     1.202
+    ],
+    [
+     88.845,
+     3.983
+    ],
+    [
+     93.177,
+     2.154
+    ],
+    [
+     95.881,
+     0.532
+    ],
+    [
+     96.863,
+     5.592
+    ],
+    [
+     103.604,
+     1.611
+    ],
+    [
+     105.566,
+     3.77
+    ],
+    [
+     109.686,
+     3.93
+    ],
+    [
+     114.166,
+     4.763
+    ],
+    [
+     119.279,
+     7.175
+    ],
+    [
+     127.003,
+     2.769
+    ],
+    [
+     130.922,
+     5.202
+    ],
+    [
+     136.474,
+     4.178
+    ],
+    [
+     141.202,
+     3.69
+    ],
+    [
+     145.242,
+     2.679
+    ],
+    [
+     149.072,
+     1.106
+    ],
+    [
+     150.778,
+     4.815
+    ],
+    [
+     156.243,
+     4.046
+    ],
+    [
+     160.639,
+     2.192
+    ],
+    [
+     163.18,
+     3.184
+    ],
+    [
+     167.514,
+     5.653
+    ],
+    [
+     173.517,
+     3.881
+    ]
+   ]
+  },
+  "w11d4-settings": {
+   "algieba": [
+    [
+     0.4,
+     3.548
+    ],
+    [
+     4.398,
+     0.941
+    ],
+    [
+     5.79,
+     2.824
+    ],
+    [
+     9.764,
+     6.656
+    ],
+    [
+     16.969,
+     4.217
+    ],
+    [
+     21.536,
+     4.024
+    ],
+    [
+     26.71,
+     5.441
+    ],
+    [
+     32.502,
+     4.801
+    ],
+    [
+     37.853,
+     3.17
+    ],
+    [
+     41.373,
+     2.028
+    ],
+    [
+     43.751,
+     2.394
+    ],
+    [
+     47.295,
+     3.246
+    ],
+    [
+     50.891,
+     1.444
+    ],
+    [
+     52.785,
+     3.285
+    ],
+    [
+     56.921,
+     1.459
+    ],
+    [
+     58.83,
+     1.93
+    ],
+    [
+     61.11,
+     2.696
+    ],
+    [
+     64.956,
+     2.231
+    ],
+    [
+     67.536,
+     1.922
+    ],
+    [
+     69.808,
+     1.872
+    ],
+    [
+     72.03,
+     1.509
+    ],
+    [
+     74.188,
+     0.742
+    ],
+    [
+     75.381,
+     1.937
+    ],
+    [
+     77.668,
+     2.415
+    ],
+    [
+     81.233,
+     1.545
+    ],
+    [
+     83.128,
+     7.534
+    ],
+    [
+     91.212,
+     3.233
+    ],
+    [
+     94.896,
+     2.929
+    ],
+    [
+     98.275,
+     4.142
+    ],
+    [
+     103.567,
+     3.01
+    ],
+    [
+     106.927,
+     5.182
+    ],
+    [
+     112.659,
+     2.452
+    ],
+    [
+     115.461,
+     5.304
+    ],
+    [
+     121.915,
+     7.646
+    ],
+    [
+     130.111,
+     2.303
+    ],
+    [
+     132.764,
+     5.417
+    ],
+    [
+     138.731,
+     1.994
+    ],
+    [
+     141.075,
+     5.885
+    ],
+    [
+     148.111,
+     5.623
+    ],
+    [
+     154.084,
+     6.378
+    ],
+    [
+     161.012,
+     5.958
+    ],
+    [
+     168.121,
+     4.535
+    ],
+    [
+     173.105,
+     1.783
+    ],
+    [
+     175.439,
+     4.73
+    ]
+   ]
   }
  },
  "vlen": {
-  "w11d4-memory": "3:54"
+  "w11d4-memory": "3:54",
+  "w11d4-merge": "3:10",
+  "w11d4-qlora": "2:58",
+  "w11d4-settings": "3:00"
  },
  "listen": {
   "voices": {

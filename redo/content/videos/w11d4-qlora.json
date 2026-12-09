@@ -1,0 +1,93 @@
+{
+ "slug": "w11d4-qlora",
+ "title": "QLoRA, and the cousins of LoRA",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Lora cuts what you train. But the frozen base still sits in memory, at sixteen bits per weight. Can the base shrink too?"
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "Q Lora stores the frozen base in four bits, and trains Lora adapters on top in higher precision. It adds three tricks."
+   ]
+  },
+  {
+   "id": "tricks",
+   "beat": "SHOW",
+   "lines": [
+    "First, N F four, a four bit format with sixteen values. Most weights sit near zero, so N F four puts more of its values there.",
+    "Second, double quantization. Each block of weights keeps a scale, and the scales get rounded to fewer bits too.",
+    "Third, the optimizer state moves out of G P U memory during spikes, page by page."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "With these tricks, the paper reports a fine-tune of a sixty-five B model on one forty-eight gigabyte G P U. Pause and guess. What did it cost in quality?",
+    "The paper found no loss. It kept the task quality of sixteen bit fine-tuning."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "So, always Q Lora? It saves memory, and it costs time. Sebastian Raschka ran a seven B model both ways.",
+    "Memory fell from twenty-one point three three to fourteen point one eight gigabytes. But training time rose from one point eight five to two point seven nine hours."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "On a thirty-two gigabyte Mac or a small free G P U, that trade is usually worth it. In M L X, Q Lora needs no extra flag. Point it at a four bit model."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the recipe card. Q Lora prints the card in tiny type, to save room on the desk. The sticky note stays in full size.",
+    "Map it. The tiny type is the four bit base, and the full size note is the adapter, in higher precision."
+   ]
+  },
+  {
+   "id": "terms",
+   "beat": "SHOW",
+   "lines": [
+    "Two more terms come up. Post training quantization rounds a finished model to fewer bits. Your four bit model from Running models locally is one example.",
+    "Quantization aware training fakes the rounding during training, so the weights learn to live with it. In tests from PyTorch on Llama three, it won back ninety-six percent of the accuracy that plain rounding lost, on one benchmark.",
+    "Fine-tuning ran about thirty-four percent slower."
+   ]
+  },
+  {
+   "id": "cousins",
+   "beat": "SHOW",
+   "lines": [
+    "Lora belongs to a family called P E F T, parameter efficient fine-tuning. Older members: adapter layers, small new layers inside each block.",
+    "Prompt tuning trains a few virtual token vectors before the input. Prefix tuning adds such vectors at every layer."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "NAME",
+   "lines": [
+    "Why did Lora win? Adapter layers have a step between their two small layers that is more than plain multiplication.",
+    "So they cannot fold into the weights, and they add work on every token. A Lora patch is plain multiplication. It merges into the weights one time, for zero extra cost."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So Q Lora trades time for memory: a four bit base, and a full precision note on top. Up next, the settings that matter: rank, alpha and the learning rate."
+   ]
+  }
+ ]
+}

@@ -4,13 +4,112 @@
  ],
  "videos": [
   {
+   "slug": "w10d5-caps",
+   "title": "Budgets and caps, and how each one fails",
+   "after": 4,
+   "duration": 163.615
+  },
+  {
    "slug": "w10d5-price",
    "title": "Price it first, then pick the model",
    "after": 1,
    "duration": 186.608
+  },
+  {
+   "slug": "w10d5-route",
+   "title": "Routing, caching and batching: the $197 month",
+   "after": 3,
+   "duration": 191.016
   }
  ],
  "cues": {
+  "w10d5-caps": [
+   [
+    0.4,
+    10.719,
+    "Budgets and caps, and how each one fails. One morning, the bill for last night is ten times the normal amount. Nobody touches the code. So where does the money go?"
+   ],
+   [
+    11.719,
+    23.527,
+    "Costs run away in a few known ways. An agent gets stuck in a loop. A client retries on every error. Or one heavy user sends thousands of requests, or a script that pretends to be one."
+   ],
+   [
+    23.927,
+    33.266,
+    "O W A S P keeps a top ten list of risks for L L M apps. Number ten covers this, under the name unbounded consumption."
+   ],
+   [
+    34.266,
+    44.665,
+    "Back to the courier. A business account comes with limits. Each parcel has a weight limit. Each route has a limit on stops. And the account has a monthly spend limit."
+   ],
+   [
+    45.165,
+    56.58,
+    "Now map it. The weight limit is max tokens, per call. The limit on stops is a limit on agent turns and tool calls. The spend limit is your budget, per user and per account."
+   ],
+   [
+    57.58,
+    63.715,
+    "So put a cap at each level. Per call: max tokens, a cut-off and not a target."
+   ],
+   [
+    64.115,
+    74.988,
+    "Per agent run: a limit on loop turns and tool calls. Per user or key, per day: a budget, at a gateway or in your code. And per account: a spend limit at the provider."
+   ],
+   [
+    75.988,
+    86.77,
+    "Now check how each cap fails. The Lite L L M proxy sets a budget per key, per user or per team. Does that budget always hold? Make a guess."
+   ],
+   [
+    89.07,
+    96.714,
+    "Not always. Those budgets need a Postgres database. Without one, they fail open, and no limit applies at all."
+   ],
+   [
+    97.714,
+    103.501,
+    "On Claude, two caps fail in two ways. A spend limit that you set returns a four hundred."
+   ],
+   [
+    103.901,
+    112.582,
+    "The monthly spend cap of your usage tier returns a four twenty-nine. It has no retry-after header, and it keeps failing until access resumes."
+   ],
+   [
+    113.582,
+    124.225,
+    "So picture a client that retries every four twenty-nine. For a rate limit, a short wait helps. For a spend cap, every retry fails, and the loop runs until access resumes."
+   ],
+   [
+    124.725,
+    129.416,
+    "So never retry a spend cap in a loop. Read the error, stop, and tell a person."
+   ],
+   [
+    130.416,
+    136.473,
+    "Better still, alert before you hit the wall. The router script warns at eighty percent of the daily budget."
+   ],
+   [
+    136.973,
+    145.281,
+    "Then a person can decide: raise the limit, or find the leak. A loop, a retry storm or one heavy user shows up in the trace."
+   ],
+   [
+    146.281,
+    156.74,
+    "So, back to the bill. Cap tokens per call, turns per run, and spend per user and per account. Know how each cap fails, and alert at eighty percent."
+   ],
+   [
+    157.14,
+    163.015,
+    "Next, in Serving behind an A P I: what the client sees when a stream fails halfway."
+   ]
+  ],
   "w10d5-price": [
    [
     0.8,
@@ -122,9 +221,302 @@
     185.408,
     "Next: routing, which sends each question to the right model."
    ]
+  ],
+  "w10d5-route": [
+   [
+    0.4,
+    8.285,
+    "Routing, which sends each question to the right model. Most questions are easy. So why pay the strong model for all of them?"
+   ],
+   [
+    9.285,
+    22.779,
+    "Back to the courier. A dispatcher sends a letter by bike, and a heavy crate by truck. Now map it. The dispatcher is the router. The bike is the cheap model, and the truck is the strong one."
+   ],
+   [
+    23.179,
+    36.619,
+    "Where does the picture break? A dispatcher can weigh a parcel before it leaves. A router cannot weigh how hard a question is. And a cheap model often answers a hard question with confidence, and gets it wrong."
+   ],
+   [
+    37.619,
+    45.289,
+    "The router script uses three cheap ideas. First, a rule: long, multi-part or why questions go straight to the strong model."
+   ],
+   [
+    45.689,
+    54.458,
+    "Second, escalation. The cheap model may reply not sure, and then the strong model gets one try. A question that escalates pays for both calls."
+   ],
+   [
+    54.858,
+    59.528,
+    "Third, a daily budget. Once it runs out, everything stays on the cheap model."
+   ],
+   [
+    60.528,
+    68.116,
+    "The catch: a router changes quality quietly. A question that goes to the cheap model gets a worse answer, and nothing errors."
+   ],
+   [
+    68.516,
+    80.352,
+    "A gateway can hide it too. One proxy falls back to another model on a rate limit, and still returns a two hundred. So run your eval suite with the router on, and compare pass rates per tier."
+   ],
+   [
+    81.352,
+    91.42,
+    "After the model choice, two discounts do most of the work. Prompt caching reuses the start of a prompt that stays the same, such as the system prompt and policy docs."
+   ],
+   [
+    91.82,
+    100.0,
+    "A cache write costs a quarter more than normal input. A cache read costs a tenth, and only a twentieth on Sonnet and Opus."
+   ],
+   [
+    100.4,
+    108.944,
+    "The cache matches only an exact start. So put the stable text first, and the question last. A timestamp near the top breaks every hit."
+   ],
+   [
+    109.944,
+    121.178,
+    "The Batch A P I takes requests that can wait, at half price. Nightly eval runs fit, and so do statement summaries that nobody reads until morning. Live chat does not."
+   ],
+   [
+    121.578,
+    126.658,
+    "And remember from P I I and privacy: Batch is not eligible for zero data retention."
+   ],
+   [
+    127.658,
+    141.434,
+    "Now price the mix. Say your evals show that Haiku passes the easy eighty percent, and the hard twenty percent need Sonnet. All Sonnet costs fifteen hundred dollars a month. What does the mix cost? Make a guess."
+   ],
+   [
+    143.734,
+    150.402,
+    "Close to one tenth of a cent a question. Twelve dollars a day, or three hundred sixty a month: seventy-six percent less."
+   ],
+   [
+    151.402,
+    161.594,
+    "Then add the cache. Twelve hundred of the fifteen hundred input tokens never change: the system prompt and the docs. Only the three hundred new tokens pay full price."
+   ],
+   [
+    161.994,
+    168.189,
+    "Work it through, and the mix comes to about six dollars and sixty cents a day. That makes about one hundred ninety-seven dollars a month."
+   ],
+   [
+    169.189,
+    179.116,
+    "Two caveats. Cache writes cost extra, so check the usage fields for real hits. And the eighty twenty split holds only if your evals say so."
+   ],
+   [
+    179.616,
+    190.416,
+    "So route easy questions to a cheap model, escalate when unsure, cache the stable start, and batch what can wait. Next: budgets and caps, and how each one fails."
+   ]
   ]
  },
  "sent": {
+  "w10d5-caps": {
+   "algieba": [
+    [
+     0.4,
+     2.947
+    ],
+    [
+     3.697,
+     3.511
+    ],
+    [
+     7.558,
+     1.366
+    ],
+    [
+     9.474,
+     1.094
+    ],
+    [
+     11.719,
+     2.164
+    ],
+    [
+     14.233,
+     1.659
+    ],
+    [
+     16.242,
+     1.79
+    ],
+    [
+     18.382,
+     4.996
+    ],
+    [
+     23.927,
+     5.357
+    ],
+    [
+     29.634,
+     3.481
+    ],
+    [
+     34.266,
+     1.503
+    ],
+    [
+     36.219,
+     2.042
+    ],
+    [
+     38.611,
+     1.438
+    ],
+    [
+     40.399,
+     1.972
+    ],
+    [
+     42.721,
+     1.794
+    ],
+    [
+     45.165,
+     1.063
+    ],
+    [
+     46.678,
+     2.383
+    ],
+    [
+     49.411,
+     3.496
+    ],
+    [
+     53.256,
+     3.173
+    ],
+    [
+     57.58,
+     1.899
+    ],
+    [
+     59.829,
+     3.736
+    ],
+    [
+     64.115,
+     3.16
+    ],
+    [
+     67.625,
+     4.335
+    ],
+    [
+     72.31,
+     2.528
+    ],
+    [
+     75.988,
+     2.105
+    ],
+    [
+     78.443,
+     4.786
+    ],
+    [
+     83.58,
+     1.699
+    ],
+    [
+     85.879,
+     0.741
+    ],
+    [
+     89.07,
+     0.754
+    ],
+    [
+     90.274,
+     2.41
+    ],
+    [
+     93.034,
+     3.53
+    ],
+    [
+     97.714,
+     2.666
+    ],
+    [
+     100.731,
+     2.62
+    ],
+    [
+     103.901,
+     3.723
+    ],
+    [
+     107.974,
+     4.458
+    ],
+    [
+     113.582,
+     2.988
+    ],
+    [
+     116.92,
+     2.215
+    ],
+    [
+     119.485,
+     4.591
+    ],
+    [
+     124.725,
+     2.251
+    ],
+    [
+     127.326,
+     1.94
+    ],
+    [
+     130.416,
+     2.58
+    ],
+    [
+     133.346,
+     2.977
+    ],
+    [
+     136.973,
+     3.844
+    ],
+    [
+     141.166,
+     3.965
+    ],
+    [
+     146.281,
+     1.224
+    ],
+    [
+     147.855,
+     4.855
+    ],
+    [
+     153.06,
+     3.53
+    ],
+    [
+     157.14,
+     5.725
+    ]
+   ]
+  },
   "w10d5-price": {
    "algieba": [
     [
@@ -312,10 +704,224 @@
      3.554
     ]
    ]
+  },
+  "w10d5-route": {
+   "algieba": [
+    [
+     0.4,
+     2.825
+    ],
+    [
+     3.575,
+     1.568
+    ],
+    [
+     5.692,
+     2.442
+    ],
+    [
+     9.285,
+     1.14
+    ],
+    [
+     10.875,
+     4.361
+    ],
+    [
+     15.686,
+     0.747
+    ],
+    [
+     16.884,
+     1.912
+    ],
+    [
+     19.145,
+     3.483
+    ],
+    [
+     23.179,
+     1.156
+    ],
+    [
+     24.935,
+     2.927
+    ],
+    [
+     28.212,
+     2.898
+    ],
+    [
+     31.459,
+     5.01
+    ],
+    [
+     37.619,
+     2.268
+    ],
+    [
+     40.237,
+     4.902
+    ],
+    [
+     45.689,
+     1.414
+    ],
+    [
+     47.553,
+     3.952
+    ],
+    [
+     51.856,
+     2.452
+    ],
+    [
+     54.858,
+     1.419
+    ],
+    [
+     56.726,
+     2.652
+    ],
+    [
+     60.528,
+     2.754
+    ],
+    [
+     63.632,
+     4.334
+    ],
+    [
+     68.516,
+     1.619
+    ],
+    [
+     70.486,
+     4.821
+    ],
+    [
+     75.757,
+     4.446
+    ],
+    [
+     81.352,
+     3.323
+    ],
+    [
+     85.026,
+     6.244
+    ],
+    [
+     91.82,
+     2.96
+    ],
+    [
+     95.129,
+     4.721
+    ],
+    [
+     100.4,
+     2.43
+    ],
+    [
+     103.28,
+     2.843
+    ],
+    [
+     106.474,
+     2.321
+    ],
+    [
+     109.944,
+     4.336
+    ],
+    [
+     114.63,
+     4.849
+    ],
+    [
+     119.829,
+     1.199
+    ],
+    [
+     121.578,
+     4.93
+    ],
+    [
+     127.658,
+     1.302
+    ],
+    [
+     129.411,
+     5.992
+    ],
+    [
+     135.753,
+     2.625
+    ],
+    [
+     138.727,
+     1.146
+    ],
+    [
+     140.474,
+     0.81
+    ],
+    [
+     143.734,
+     1.97
+    ],
+    [
+     146.054,
+     4.199
+    ],
+    [
+     151.402,
+     1.225
+    ],
+    [
+     153.077,
+     5.623
+    ],
+    [
+     159.05,
+     2.394
+    ],
+    [
+     161.994,
+     3.545
+    ],
+    [
+     165.889,
+     2.15
+    ],
+    [
+     169.189,
+     1.239
+    ],
+    [
+     170.878,
+     4.418
+    ],
+    [
+     175.646,
+     3.32
+    ],
+    [
+     179.616,
+     7.097
+    ],
+    [
+     187.063,
+     3.203
+    ]
+   ]
   }
  },
  "vlen": {
-  "w10d5-price": "3:06"
+  "w10d5-caps": "2:43",
+  "w10d5-price": "3:06",
+  "w10d5-route": "3:11"
  },
  "listen": {
   "voices": {

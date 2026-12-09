@@ -1,0 +1,81 @@
+{
+ "slug": "w11d4-merge",
+ "title": "The thin patch: merge it or keep it separate",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "So what if we freeze the recipe card, and train only a tiny patch beside it? How tiny can the patch be, and still change a big model?"
+   ]
+  },
+  {
+   "id": "idea",
+   "beat": "NAME",
+   "lines": [
+    "Lora, short for low rank adaptation, keeps each weight matrix frozen.",
+    "Beside it, Lora adds two thin matrices: A and B. Their product has the same shape as the frozen matrix, and Lora adds it on top."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Take one matrix of four thousand and ninety-six by four thousand and ninety-six: about sixteen point eight million numbers.",
+    "Pick rank eight. Matrix A is eight by four thousand and ninety-six, and matrix B is four thousand and ninety-six by eight. Pause and guess. What share of the big matrix do they hold?",
+    "About sixty-five thousand numbers. Zero point four percent."
+   ]
+  },
+  {
+   "id": "shrink",
+   "beat": "SHRINK + SHOW",
+   "lines": [
+    "Shrink it to see why. Take a four by four change at rank one. Matrix B is one column: one, two, zero, minus one. Matrix A is one row.",
+    "Their product fills all sixteen cells. Row one is the row itself. Row two is twice the row. Row three is all zeros, and row four is the row times minus one.",
+    "Eight stored numbers describe sixteen, because every row is one pattern at a different scale."
+   ]
+  },
+  {
+   "id": "rank",
+   "beat": "NAME",
+   "lines": [
+    "So rank counts the independent patterns in a change. A rank eight patch mixes eight patterns. For a label set or a format, eight is often enough.",
+    "Training moves only the two thin matrices. Matrix A starts random, and matrix B starts as all zeros. So the patch begins as no change at all, and training slowly grows it into a small, useful one."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the recipe card. Lora is a sticky note on the card. The card stays the same, and the note is small.",
+    "After training, you have that note: an adapter file. Its size depends on the rank and the layers. Build: small fine-tune makes one of about sixty-seven megabytes."
+   ]
+  },
+  {
+   "id": "ways",
+   "beat": "SHOW",
+   "lines": [
+    "You can use it in two ways. Merge it: copy the note into the card one time. The result is a normal model, with no extra latency.",
+    "Or keep it separate. One card stays in memory, and many notes sit beside it. The server picks a note for each request.",
+    "Each layer then does one small extra multiply per token, so separate notes cost a little time. In return, fifty customers get fifty fine-tunes, without fifty copies of the model."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Now a shortcut: train the note on one base, and serve it on another base of the same shape. The loader checks only the shapes.",
+    "So it loads with no error, and its behavior is unpredictable. Here the analogy breaks. A note is exact and readable. An adapter is a learned blur of numbers, and it works only on its exact base."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So train and serve an adapter on the exact same base. Merge it for one model, or keep it separate for many.",
+    "The moral: a thin patch of two small matrices can change a big model, because the change that a task needs is simple. Next, Q Lora shrinks the frozen card too."
+   ]
+  }
+ ]
+}

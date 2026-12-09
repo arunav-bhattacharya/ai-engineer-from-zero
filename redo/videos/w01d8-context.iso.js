@@ -171,7 +171,7 @@
       over += right(2, '3 tries at most, then a person', 'sand', inA(lt, L[2] + 3) * (on(3) ? 0 : 1));
       over += right(0, 'Mac default: about 4,000 tokens', 'danger', inA(lt, L[3]));
       over += right(1, 'pick the few passages that matter', 'mint', inA(lt, L[4] + 1));
-      over += rail('That is RAG, the next lesson', 'violet', inA(lt, L[4] + 3.5), 1);
+      over += rail('That search has a name: RAG', 'violet', inA(lt, L[4] + 3.5), 1);
       var pk = (big ? '' : ride(e.c.pts, lt, L[1] + .5, 1.0, 'msg', true)) + ride(e.c.pts, lt, L[3] + .2, 1.0, 'write') + ride(e.a.pts, lt, L[3] + 1.2, 1.0, 'req');
       return { links: e.links, ents: e.ents, packets: pk, over: over };
     },
@@ -184,6 +184,7 @@
       over += right(1, 'brief it · what bears on it · question last', 'violet', inA(lt, L[2] + .5));
       over += right(2, 'shape: the schema · values: your code', 'mint', inA(lt, L[3]));
       over += rail('A small question. The context decides.', 'violet', inA(lt, L[4]), 1);
+      over += right(3, 'next: RAG in one picture', 'sand', inA(lt, L[4] + 4.4));
       var pk = loop(e.a.pts, lt, L[2], 99, 1.2, 'req') + loop(e.b.pts, lt, L[2] + .6, 99, 1.2, 'req');
       return { links: e.links, ents: e.ents, packets: pk, over: over };
     }

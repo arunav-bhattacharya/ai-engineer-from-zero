@@ -1,0 +1,164 @@
+{
+ "slug": "w10d5-caps",
+ "title": "Budgets and caps, and how each one fails",
+ "duration": 163.615,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 11.319,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 10.719,
+     "text": "Budgets and caps, and how each one fails. One morning, the bill for last night is ten times the normal amount. Nobody touches the code. So where does the money go?"
+    }
+   ]
+  },
+  {
+   "id": "runaway",
+   "beat": "SHOW",
+   "start": 11.319,
+   "end": 33.866,
+   "lines": [
+    {
+     "start": 11.719,
+     "end": 23.527,
+     "text": "Costs run away in a few known ways. An agent gets stuck in a loop. A client retries on every error. Or one heavy user sends thousands of requests, or a script that pretends to be one."
+    },
+    {
+     "start": 23.927,
+     "end": 33.266,
+     "text": "O W A S P keeps a top ten list of risks for L L M apps. Number ten covers this, under the name unbounded consumption."
+    }
+   ]
+  },
+  {
+   "id": "courier",
+   "beat": "ANALOGY + MAP",
+   "start": 33.866,
+   "end": 57.18,
+   "lines": [
+    {
+     "start": 34.266,
+     "end": 44.665,
+     "text": "Back to the courier. A business account comes with limits. Each parcel has a weight limit. Each route has a limit on stops. And the account has a monthly spend limit."
+    },
+    {
+     "start": 45.165,
+     "end": 56.58,
+     "text": "Now map it. The weight limit is max tokens, per call. The limit on stops is a limit on agent turns and tool calls. The spend limit is your budget, per user and per account."
+    }
+   ]
+  },
+  {
+   "id": "levels",
+   "beat": "NAME",
+   "start": 57.18,
+   "end": 75.588,
+   "lines": [
+    {
+     "start": 57.58,
+     "end": 63.715,
+     "text": "So put a cap at each level. Per call: max tokens, a cut-off and not a target."
+    },
+    {
+     "start": 64.115,
+     "end": 74.988,
+     "text": "Per agent run: a limit on loop turns and tool calls. Per user or key, per day: a budget, at a gateway or in your code. And per account: a spend limit at the provider."
+    }
+   ]
+  },
+  {
+   "id": "failopen",
+   "beat": "PREDICT + BREAK",
+   "start": 75.588,
+   "end": 97.314,
+   "lines": [
+    {
+     "start": 75.988,
+     "end": 86.77,
+     "text": "Now check how each cap fails. The Lite L L M proxy sets a budget per key, per user or per team. Does that budget always hold? Make a guess."
+    },
+    {
+     "start": 89.07,
+     "end": 96.714,
+     "text": "Not always. Those budgets need a Postgres database. Without one, they fail open, and no limit applies at all."
+    }
+   ]
+  },
+  {
+   "id": "codes",
+   "beat": "SHOW",
+   "start": 97.314,
+   "end": 113.182,
+   "lines": [
+    {
+     "start": 97.714,
+     "end": 103.501,
+     "text": "On Claude, two caps fail in two ways. A spend limit that you set returns a four hundred."
+    },
+    {
+     "start": 103.901,
+     "end": 112.582,
+     "text": "The monthly spend cap of your usage tier returns a four twenty-nine. It has no retry-after header, and it keeps failing until access resumes."
+    }
+   ]
+  },
+  {
+   "id": "retry",
+   "beat": "BREAK",
+   "start": 113.182,
+   "end": 130.016,
+   "lines": [
+    {
+     "start": 113.582,
+     "end": 124.225,
+     "text": "So picture a client that retries every four twenty-nine. For a rate limit, a short wait helps. For a spend cap, every retry fails, and the loop runs until access resumes."
+    },
+    {
+     "start": 124.725,
+     "end": 129.416,
+     "text": "So never retry a spend cap in a loop. Read the error, stop, and tell a person."
+    }
+   ]
+  },
+  {
+   "id": "alert",
+   "beat": "GUARDRAIL",
+   "start": 130.016,
+   "end": 145.881,
+   "lines": [
+    {
+     "start": 130.416,
+     "end": 136.473,
+     "text": "Better still, alert before you hit the wall. The router script warns at eighty percent of the daily budget."
+    },
+    {
+     "start": 136.973,
+     "end": 145.281,
+     "text": "Then a person can decide: raise the limit, or find the leak. A loop, a retry storm or one heavy user shows up in the trace."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 145.881,
+   "end": 163.615,
+   "lines": [
+    {
+     "start": 146.281,
+     "end": 156.74,
+     "text": "So, back to the bill. Cap tokens per call, turns per run, and spend per user and per account. Know how each cap fails, and alert at eighty percent."
+    },
+    {
+     "start": 157.14,
+     "end": 163.015,
+     "text": "Next, in Serving behind an A P I: what the client sees when a stream fails halfway."
+    }
+   ]
+  }
+ ]
+}

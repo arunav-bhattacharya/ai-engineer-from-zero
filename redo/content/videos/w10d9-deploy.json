@@ -1,0 +1,36 @@
+{
+ "slug": "w10d9-deploy",
+ "title": "Deploy with no traffic, prove it, roll back",
+ "after": 5,
+ "scenes": [
+  {"id": "ask", "beat": "QUESTION", "lines": [
+   "Deploy with no traffic, prove it, and roll back. A merge to main releases the bot. How do you know the new version works before users see it?"]},
+  {"id": "car", "beat": "ANALOGY + MAP", "lines": [
+   "Back to the car. A dealer drives a new car on a private track before the customer gets the keys. And the old car waits in the garage, just in case.",
+   "Now map it. The private track is a revision with no traffic. The test drive is the smoke script. And the old car is the old revision."]},
+  {"id": "build", "beat": "SHOW", "lines": [
+   "On a merge, the deploy workflow builds the search index with OpenAI embeddings. The service has no Ollama, and the index must match the model it searches with.",
+   "Then it builds the image once, tags it with the commit I D, and pushes it to two registries."]},
+  {"id": "candidate", "beat": "SHOW", "lines": [
+   "Next, it deploys a new revision with no traffic, and the tag candidate. The candidate gets its own U R L, while users still see the old revision.",
+   "The smoke script asks it real questions, such as a known fact and an off-topic one. When it passes, all traffic moves, and the script runs again on the live U R L.",
+   "If that check fails, traffic goes back to the old revision."]},
+  {"id": "caution", "beat": "PREDICT + BREAK", "lines": [
+   "Does a rollback run the health checks again? Make a guess.",
+   "No. A rollback moves traffic at once, without new health checks. And after a split, later deploys keep the split, until you send all traffic to the latest revision.",
+   "So create the service by hand first, to give the first rollback an old revision."]},
+  {"id": "mac", "beat": "BREAK", "lines": [
+   "One Mac trap. Cloud Run runs only images for Linux on A M D sixty-four. A plain docker build on your M two Mac makes an A R M image, and Cloud Run rejects it.",
+   "So the workflow sets the platform, and by hand you pass the same platform to docker buildx."]},
+  {"id": "pin", "beat": "NAME", "lines": [
+   "A pipeline protects you only if what you test is what you ship. So pin every layer. The lock file pins every package. The image tag is the commit I D, and Cloud Run turns it into a digest, a fingerprint of the exact image.",
+   "And the code pins each model I D. From the four point six generation on, a Claude model I D names one snapshot that never changes. Even so, a model can drift a little after infrastructure updates, and the nightly run is how you notice."]},
+  {"id": "rollout", "beat": "SHOW", "lines": [
+   "A new model or a big prompt change deserves a slow rollout. Offline first: run the full suite and the holdout set.",
+   "Then shadow: the new version answers a copy of real questions, and users see only the old answers. Then canary: the new revision gets a small share of traffic, such as ten percent.",
+   "Watch the thumbs and stops, and the errors and cost. Then send it all traffic, or roll back."]},
+  {"id": "moral", "beat": "MORAL + RECAP", "lines": [
+   "So deploy with no traffic, prove it, then move the traffic, and keep the old revision for a rollback. Pin every layer, and roll out new models slowly.",
+   "Next, in User feedback: what users tell you, and what they do."]}
+ ]
+}

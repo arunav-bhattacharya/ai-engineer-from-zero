@@ -4,13 +4,225 @@
  ],
  "videos": [
   {
+   "slug": "w10d9-deploy",
+   "title": "Deploy with no traffic, prove it, roll back",
+   "after": 5,
+   "duration": 183.771
+  },
+  {
+   "slug": "w10d9-gate",
+   "title": "The eval gate: compare with main",
+   "after": 2,
+   "duration": 154.309
+  },
+  {
    "slug": "w10d9-loops",
    "title": "Three loops, and the check that never reports",
    "after": 1,
    "duration": 195.845
+  },
+  {
+   "slug": "w10d9-secrets",
+   "title": "Cost limits and secrets in CI",
+   "after": 3,
+   "duration": 147.832
   }
  ],
  "cues": {
+  "w10d9-deploy": [
+   [
+    0.4,
+    8.768,
+    "Deploy with no traffic, prove it, and roll back. A merge to main releases the bot. How do you know the new version works before users see it?"
+   ],
+   [
+    9.768,
+    19.252,
+    "Back to the car. A dealer drives a new car on a private track before the customer gets the keys. And the old car waits in the garage, just in case."
+   ],
+   [
+    19.752,
+    28.573,
+    "Now map it. The private track is a revision with no traffic. The test drive is the smoke script. And the old car is the old revision."
+   ],
+   [
+    29.573,
+    39.09,
+    "On a merge, the deploy workflow builds the search index with OpenAI embeddings. The service has no Ollama, and the index must match the model it searches with."
+   ],
+   [
+    39.59,
+    45.107,
+    "Then it builds the image once, tags it with the commit I D, and pushes it to two registries."
+   ],
+   [
+    46.107,
+    55.4,
+    "Next, it deploys a new revision with no traffic, and the tag candidate. The candidate gets its own U R L, while users still see the old revision."
+   ],
+   [
+    55.8,
+    65.91,
+    "The smoke script asks it real questions, such as a known fact and an off-topic one. When it passes, all traffic moves, and the script runs again on the live U R L."
+   ],
+   [
+    66.31,
+    69.454,
+    "If that check fails, traffic goes back to the old revision."
+   ],
+   [
+    70.454,
+    73.901,
+    "Does a rollback run the health checks again? Make a guess."
+   ],
+   [
+    76.201,
+    87.217,
+    "No. A rollback moves traffic at once, without new health checks. And after a split, later deploys keep the split, until you send all traffic to the latest revision."
+   ],
+   [
+    87.717,
+    92.812,
+    "So create the service by hand first, to give the first rollback an old revision."
+   ],
+   [
+    93.812,
+    104.89,
+    "One Mac trap. Cloud Run runs only images for Linux on A M D sixty-four. A plain docker build on your M two Mac makes an A R M image, and Cloud Run rejects it."
+   ],
+   [
+    105.39,
+    110.788,
+    "So the workflow sets the platform, and by hand you pass the same platform to docker buildx."
+   ],
+   [
+    111.788,
+    126.423,
+    "A pipeline protects you only if what you test is what you ship. So pin every layer. The lock file pins every package. The image tag is the commit I D, and Cloud Run turns it into a digest, a fingerprint of the exact image."
+   ],
+   [
+    126.823,
+    140.714,
+    "And the code pins each model I D. From the four point six generation on, a Claude model I D names one snapshot that never changes. Even so, a model can drift a little after infrastructure updates, and the nightly run is how you notice."
+   ],
+   [
+    141.714,
+    149.619,
+    "A new model or a big prompt change deserves a slow rollout. Offline first: run the full suite and the holdout set."
+   ],
+   [
+    150.119,
+    160.95,
+    "Then shadow: the new version answers a copy of real questions, and users see only the old answers. Then canary: the new revision gets a small share of traffic, such as ten percent."
+   ],
+   [
+    161.35,
+    167.4,
+    "Watch the thumbs and stops, and the errors and cost. Then send it all traffic, or roll back."
+   ],
+   [
+    168.4,
+    178.997,
+    "So deploy with no traffic, prove it, then move the traffic, and keep the old revision for a rollback. Pin every layer, and roll out new models slowly."
+   ],
+   [
+    179.397,
+    183.171,
+    "Next, in User feedback: what users tell you, and what they do."
+   ]
+  ],
+  "w10d9-gate": [
+   [
+    0.4,
+    7.72,
+    "The eval gate, which compares a pull request with main. The runner already blocks a pass rate under eighty percent. Is that bar enough?"
+   ],
+   [
+    8.72,
+    19.376,
+    "Not quite. A change can drop the score from ninety-five percent to eighty-five percent, and the gate stays open. This bar never moves, so it misses a drop that stays above it."
+   ],
+   [
+    20.376,
+    30.025,
+    "Back to the car. After new tyres, the mechanic compares the alignment with the last reading. A tiny wobble is normal. A big change means trouble."
+   ],
+   [
+    30.525,
+    39.154,
+    "Now map it. The last reading is the result from main. The new reading is your pull request. And the wobble is the noise from run to run."
+   ],
+   [
+    40.154,
+    46.118,
+    "So on every push to main, the eval job runs the smoke set, and saves the results as an artifact."
+   ],
+   [
+    46.518,
+    54.372,
+    "On a pull request, the job downloads those results, and runs the same smoke set. The flip lines show every case that changes against main."
+   ],
+   [
+    54.872,
+    59.743,
+    "Then the gate script blocks the merge if two or more fewer cases pass than on main."
+   ],
+   [
+    60.743,
+    63.544,
+    "Why allow one case? Make a guess."
+   ],
+   [
+    65.844,
+    75.618,
+    "On ten cases, each case is worth ten points. And a local model wobbles from run to run. With twenty-one cases, the margin of error is about seventeen points."
+   ],
+   [
+    76.118,
+    84.704,
+    "So one flip is often noise. Two flips in the same direction deserve a look. And the must-pass cases, for P I I and attacks, stay strict."
+   ],
+   [
+    85.704,
+    93.87,
+    "The smoke set is the golden cases plus the P I I and adversarial cases: ten lines, from your test set, with one search."
+   ],
+   [
+    94.27,
+    99.369,
+    "Compare like with like: the same set, the same model, and one trial on both sides."
+   ],
+   [
+    100.369,
+    112.921,
+    "Now follow one pull request. You raise the minimum search score from zero point five to zero point six, to cut off-topic answers. The unit tests pass in under a minute, because they fake search and the model."
+   ],
+   [
+    113.321,
+    124.474,
+    "The smoke eval passes seven of ten. But main passes nine. Two cases flip to fail, and the gate allows one. The eighty percent bar fails too, so two checks block the merge."
+   ],
+   [
+    125.474,
+    134.91,
+    "Read why. Both questions are real, and the docs cover them. But their best match now falls under zero point six, so the first gate refuses them."
+   ],
+   [
+    135.31,
+    142.304,
+    "A higher bar blocks more off-topic questions, and more real ones too. So you put the threshold back, and push again."
+   ],
+   [
+    143.304,
+    150.708,
+    "So compare each pull request with main, on the same set. Allow one flip, and keep the must-pass cases strict."
+   ],
+   [
+    151.108,
+    153.709,
+    "Next: cost limits and secrets."
+   ]
+  ],
   "w10d9-loops": [
    [
     0.8,
@@ -117,9 +329,452 @@
     194.645,
     "Next: the eval gate, which compares a pull request with main."
    ]
+  ],
+  "w10d9-secrets": [
+   [
+    0.4,
+    9.032,
+    "Cost limits and secrets. An eval job can quietly spend money on every push. So where do the limits go, and where do the keys live?"
+   ],
+   [
+    10.032,
+    18.647,
+    "Put limits in more than one place. Pull requests run the smoke set with code checks only, on the small local model. So they are free."
+   ],
+   [
+    19.047,
+    29.416,
+    "The judge runs only at night, and there it is the paid Claude judge. A timeout stops a stuck job. And concurrency cancels the older run of a pull request when you push again."
+   ],
+   [
+    30.416,
+    39.737,
+    "Back to the car. A company car comes with a fuel card that has a monthly limit. And the keys stay in a key safe, never in the glove box."
+   ],
+   [
+    40.237,
+    49.349,
+    "Now map it. The fuel card is a workspace with a spend cap. The key safe is the secrets store of GitHub. And the glove box is your repo."
+   ],
+   [
+    50.349,
+    57.175,
+    "The nightly key belongs to a Claude workspace just for C I. A workspace is a group of A P I keys with its own limits."
+   ],
+   [
+    57.575,
+    63.661,
+    "You can cap its monthly spend, and scope the key to it. But the Default Workspace cannot have a spend limit."
+   ],
+   [
+    64.661,
+    70.755,
+    "Why not the free local judge from L L M as judge? Make a guess."
+   ],
+   [
+    73.055,
+    85.355,
+    "It does not fit. That judge model is a sixteen to nineteen gigabyte download. A standard GitHub runner has fourteen gigabytes of disk, at most sixteen gigabytes of memory, and no G P U."
+   ],
+   [
+    85.755,
+    88.918,
+    "The small models of the bot fit easily, so they stay on the runner."
+   ],
+   [
+    89.918,
+    96.894,
+    "Keys live in GitHub secrets, never in the repo. GitHub encrypts them. And three rules surprise people."
+   ],
+   [
+    97.294,
+    104.214,
+    "First, secrets do not reach a workflow that starts from a fork. So a pull request from a stranger cannot read your key."
+   ],
+   [
+    104.614,
+    112.738,
+    "Second, a reusable workflow gets no secrets unless the caller passes them. Third, you cannot use a secret directly in an if condition."
+   ],
+   [
+    113.738,
+    123.708,
+    "For Google Cloud, store no key at all. On each run, GitHub can give the job a token that expires soon: a note with a signature that names the repo and the branch."
+   ],
+   [
+    124.108,
+    134.566,
+    "Workload Identity Federation trades that token for Google credentials that also expire soon. With no key on disk, nothing can leak. The job only needs permission to ask for the token."
+   ],
+   [
+    135.566,
+    143.418,
+    "So free checks on pull requests, the paid judge at night, a cap on the workspace, and keys in GitHub secrets, never in the repo."
+   ],
+   [
+    143.818,
+    147.232,
+    "Next: deploy with no traffic, prove it, and roll back."
+   ]
   ]
  },
  "sent": {
+  "w10d9-deploy": {
+   "algieba": [
+    [
+     0.4,
+     3.078
+    ],
+    [
+     3.828,
+     1.993
+    ],
+    [
+     6.171,
+     2.447
+    ],
+    [
+     9.768,
+     0.91
+    ],
+    [
+     11.128,
+     4.619
+    ],
+    [
+     16.097,
+     3.004
+    ],
+    [
+     19.752,
+     0.904
+    ],
+    [
+     21.105,
+     2.427
+    ],
+    [
+     23.882,
+     2.078
+    ],
+    [
+     26.31,
+     2.113
+    ],
+    [
+     29.573,
+     4.468
+    ],
+    [
+     34.391,
+     4.549
+    ],
+    [
+     39.59,
+     5.367
+    ],
+    [
+     46.107,
+     4.425
+    ],
+    [
+     50.881,
+     4.369
+    ],
+    [
+     55.8,
+     5.028
+    ],
+    [
+     61.178,
+     4.582
+    ],
+    [
+     66.31,
+     2.994
+    ],
+    [
+     70.454,
+     1.974
+    ],
+    [
+     73.028,
+     0.723
+    ],
+    [
+     76.201,
+     0.44
+    ],
+    [
+     77.091,
+     3.912
+    ],
+    [
+     81.353,
+     5.713
+    ],
+    [
+     87.717,
+     4.946
+    ],
+    [
+     93.812,
+     1.444
+    ],
+    [
+     95.706,
+     3.54
+    ],
+    [
+     99.596,
+     5.144
+    ],
+    [
+     105.39,
+     5.248
+    ],
+    [
+     111.788,
+     3.891
+    ],
+    [
+     116.129,
+     1.61
+    ],
+    [
+     118.189,
+     1.766
+    ],
+    [
+     120.305,
+     5.968
+    ],
+    [
+     126.823,
+     2.04
+    ],
+    [
+     129.213,
+     5.644
+    ],
+    [
+     135.207,
+     5.357
+    ],
+    [
+     141.714,
+     3.577
+    ],
+    [
+     145.641,
+     3.828
+    ],
+    [
+     150.119,
+     6.006
+    ],
+    [
+     156.576,
+     4.224
+    ],
+    [
+     161.35,
+     3.227
+    ],
+    [
+     165.027,
+     2.224
+    ],
+    [
+     168.4,
+     6.733
+    ],
+    [
+     175.483,
+     3.364
+    ],
+    [
+     179.397,
+     3.623
+    ]
+   ]
+  },
+  "w10d9-gate": {
+   "algieba": [
+    [
+     0.4,
+     2.656
+    ],
+    [
+     3.406,
+     2.959
+    ],
+    [
+     6.715,
+     0.855
+    ],
+    [
+     8.72,
+     0.758
+    ],
+    [
+     9.928,
+     5.544
+    ],
+    [
+     15.822,
+     3.405
+    ],
+    [
+     20.376,
+     0.884
+    ],
+    [
+     21.711,
+     4.326
+    ],
+    [
+     26.387,
+     1.607
+    ],
+    [
+     28.344,
+     1.532
+    ],
+    [
+     30.525,
+     1.131
+    ],
+    [
+     32.106,
+     2.14
+    ],
+    [
+     34.596,
+     1.984
+    ],
+    [
+     36.93,
+     2.074
+    ],
+    [
+     40.154,
+     5.814
+    ],
+    [
+     46.518,
+     4.582
+    ],
+    [
+     51.45,
+     2.772
+    ],
+    [
+     54.872,
+     4.721
+    ],
+    [
+     60.743,
+     1.295
+    ],
+    [
+     62.638,
+     0.756
+    ],
+    [
+     65.844,
+     2.679
+    ],
+    [
+     68.872,
+     2.571
+    ],
+    [
+     71.794,
+     3.675
+    ],
+    [
+     76.118,
+     2.14
+    ],
+    [
+     78.608,
+     2.094
+    ],
+    [
+     81.052,
+     3.502
+    ],
+    [
+     85.704,
+     8.016
+    ],
+    [
+     94.27,
+     4.949
+    ],
+    [
+     100.369,
+     2.152
+    ],
+    [
+     102.87,
+     5.16
+    ],
+    [
+     108.38,
+     4.391
+    ],
+    [
+     113.321,
+     2.358
+    ],
+    [
+     116.129,
+     1.586
+    ],
+    [
+     118.165,
+     2.544
+    ],
+    [
+     121.059,
+     3.266
+    ],
+    [
+     125.474,
+     0.75
+    ],
+    [
+     126.675,
+     2.754
+    ],
+    [
+     129.878,
+     4.881
+    ],
+    [
+     135.31,
+     4.076
+    ],
+    [
+     139.835,
+     2.318
+    ],
+    [
+     143.304,
+     3.629
+    ],
+    [
+     147.283,
+     3.276
+    ],
+    [
+     151.108,
+     2.451
+    ]
+   ]
+  },
   "w10d9-loops": {
    "algieba": [
     [
@@ -315,10 +970,177 @@
      3.485
     ]
    ]
+  },
+  "w10d9-secrets": {
+   "algieba": [
+    [
+     0.4,
+     1.543
+    ],
+    [
+     2.393,
+     3.287
+    ],
+    [
+     6.13,
+     2.753
+    ],
+    [
+     10.032,
+     1.969
+    ],
+    [
+     12.351,
+     4.778
+    ],
+    [
+     17.579,
+     0.917
+    ],
+    [
+     19.047,
+     3.905
+    ],
+    [
+     23.301,
+     1.892
+    ],
+    [
+     25.543,
+     3.723
+    ],
+    [
+     30.416,
+     0.824
+    ],
+    [
+     31.69,
+     3.714
+    ],
+    [
+     35.754,
+     3.833
+    ],
+    [
+     40.237,
+     0.853
+    ],
+    [
+     41.54,
+     2.537
+    ],
+    [
+     44.427,
+     2.448
+    ],
+    [
+     47.225,
+     1.974
+    ],
+    [
+     50.349,
+     3.186
+    ],
+    [
+     53.885,
+     3.14
+    ],
+    [
+     57.575,
+     2.678
+    ],
+    [
+     60.703,
+     2.807
+    ],
+    [
+     64.661,
+     4.404
+    ],
+    [
+     69.665,
+     0.94
+    ],
+    [
+     73.055,
+     1.141
+    ],
+    [
+     74.646,
+     3.608
+    ],
+    [
+     78.604,
+     6.601
+    ],
+    [
+     85.755,
+     3.013
+    ],
+    [
+     89.918,
+     2.882
+    ],
+    [
+     93.15,
+     1.378
+    ],
+    [
+     94.978,
+     1.766
+    ],
+    [
+     97.294,
+     3.209
+    ],
+    [
+     100.953,
+     3.111
+    ],
+    [
+     104.614,
+     4.31
+    ],
+    [
+     109.275,
+     3.314
+    ],
+    [
+     113.738,
+     2.421
+    ],
+    [
+     116.51,
+     7.048
+    ],
+    [
+     124.108,
+     4.814
+    ],
+    [
+     129.272,
+     2.295
+    ],
+    [
+     131.917,
+     2.499
+    ],
+    [
+     135.566,
+     7.702
+    ],
+    [
+     143.818,
+     3.264
+    ]
+   ]
   }
  },
  "vlen": {
-  "w10d9-loops": "3:15"
+  "w10d9-deploy": "3:03",
+  "w10d9-gate": "2:34",
+  "w10d9-loops": "3:15",
+  "w10d9-secrets": "2:27"
  },
  "listen": {
   "voices": {

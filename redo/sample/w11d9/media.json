@@ -8,6 +8,24 @@
    "title": "What good training data looks like",
    "after": 0,
    "duration": 255.156
+  },
+  {
+   "slug": "w11d9-kappa",
+   "title": "Data from logs, and labelers who agree",
+   "after": 1,
+   "duration": 171.721
+  },
+  {
+   "slug": "w11d9-pipeline",
+   "title": "The data pipeline, in a fixed order",
+   "after": 4,
+   "duration": 181.971
+  },
+  {
+   "slug": "w11d9-synth",
+   "title": "Making data with an LLM, and distillation",
+   "after": 3,
+   "duration": 171.238
   }
  ],
  "cues": {
@@ -201,6 +219,307 @@
     250.617,
     253.956,
     "Count the wordings and the right labels before you count the rows."
+   ]
+  ],
+  "w11d9-kappa": [
+   [
+    0.4,
+    7.849,
+    "Count the right labels before you count the rows. But where do good rows come from? And who decides that a label is right?"
+   ],
+   [
+    8.849,
+    15.898,
+    "Your best source is usually your own logs: real messages, in the words of real users. Two jobs come before anything else."
+   ],
+   [
+    16.298,
+    26.466,
+    "First, scrub personal data. A model can repeat its training data. One study found that over one percent of the unprompted output of some models was a word for word copy of training data."
+   ],
+   [
+    26.966,
+    33.262,
+    "So mask card numbers with the same placeholders that your live app sends. Then the training rows look like real traffic."
+   ],
+   [
+    34.262,
+    44.957,
+    "Back to the student and the stack of practice papers. Before you hand over the stack, you black out the names of the students. And you check the answer key, because markers get answers wrong."
+   ],
+   [
+    45.357,
+    52.776,
+    "Map it. The names are the personal data. The answer key holds the labels. The markers are the agents who tag your tickets."
+   ],
+   [
+    53.776,
+    59.995,
+    "The obvious source of labels: the tags that agents already put on tickets. Free, and already there."
+   ],
+   [
+    60.495,
+    67.505,
+    "But agents rush, and two agents often disagree on the same message. So the tags are a start, and nothing more."
+   ],
+   [
+    68.505,
+    75.418,
+    "Run a small labeling workflow. Write a guideline: one short definition per label, plus rules for edge cases."
+   ],
+   [
+    75.818,
+    84.805,
+    "For example, a fee question that mentions autopay gets the late fee label. Then two people label the same fifty to one hundred messages, with no talk between them."
+   ],
+   [
+    85.805,
+    92.188,
+    "Now measure how well they agree. Shrink it to twenty tickets and one question: is this about a late fee?"
+   ],
+   [
+    92.888,
+    104.254,
+    "Both say yes on seven tickets. Both say no on nine. So they agree on sixteen of twenty, eighty percent. Pause and guess. Is eighty percent good?"
+   ],
+   [
+    105.254,
+    115.843,
+    "Some of it is luck. Labeler one says yes on ten tickets of the twenty. Labeler two says yes on eight. With those habits, pure chance agrees half the time."
+   ],
+   [
+    116.343,
+    120.219,
+    "So the real gain is thirty points, out of a possible fifty."
+   ],
+   [
+    121.219,
+    129.226,
+    "Thirty out of fifty, zero point six. This measure has a name: Cohen's kappa. It corrects for agreement by chance."
+   ],
+   [
+    129.626,
+    138.537,
+    "Kappa reads one for full agreement, and zero for no better than chance. So eighty percent agreement here is only a kappa of zero point six."
+   ],
+   [
+    139.537,
+    149.321,
+    "Then read every disagreement, fix the guideline, and label a fresh batch. When agreement is high, split the rest of the work, and check a sample each week."
+   ],
+   [
+    149.721,
+    157.453,
+    "Many teams skip this step, and it costs them later. If your best labelers cannot agree on a label, the model cannot learn it either."
+   ],
+   [
+    158.453,
+    164.968,
+    "So scrub the logs first, and then check the answer key with kappa. Fix the definitions before you add rows."
+   ],
+   [
+    165.368,
+    171.121,
+    "Next: when the logs are thin, an L L M can write more rows. But someone must check them."
+   ]
+  ],
+  "w11d9-pipeline": [
+   [
+    0.4,
+    7.096,
+    "Raw tickets go in, and clean training rows come out. In what order? And why does the order matter?"
+   ],
+   [
+    8.096,
+    20.05,
+    "The pipeline script runs seven steps. One, inspect: count labels, lengths and odd values before you change anything. Two, scrub personal data, so no later file ever holds it."
+   ],
+   [
+    20.45,
+    30.016,
+    "Three, remove exact duplicates, after you lowercase the text and strip the punctuation. Four, drop rows that are too short, too long, or carry unknown tags."
+   ],
+   [
+    30.416,
+    39.896,
+    "Five, remove near duplicates. Six, remove anything close to a frozen eval set. Seven, split by customer, check for leaks, and write chat format rows."
+   ],
+   [
+    40.896,
+    47.127,
+    "Step five hides a problem. A near duplicate differs only a little, such as a typo or an extra thanks."
+   ],
+   [
+    47.627,
+    53.958,
+    "But the obvious check compares every pair, and at scale, the number of pairs grows far too fast."
+   ],
+   [
+    54.958,
+    62.468,
+    "So shrink each text to runs of three words. I want to cancel my payment gives four runs. Add thanks, and you get five."
+   ],
+   [
+    62.868,
+    71.84,
+    "Both texts share four of five runs, so they overlap eighty percent. Now hash every run in sixty-four ways, and keep the smallest hash for each way."
+   ],
+   [
+    72.24,
+    79.598,
+    "Pause and guess. Of the sixty-four numbers, how many match? About fifty-one, which is eighty percent of sixty-four."
+   ],
+   [
+    80.598,
+    88.174,
+    "This trick is MinHash. For each way, two texts share the smallest hash with a chance equal to their overlap."
+   ],
+   [
+    88.674,
+    99.451,
+    "Then L S H puts texts with matching runs of these numbers into one bucket, so only likely pairs get a full check. For duplicates in meaning, compare embeddings instead."
+   ],
+   [
+    100.451,
+    107.647,
+    "Back to the study deck. You never copy questions from the final exam into the deck, or the practice score means nothing."
+   ],
+   [
+    108.047,
+    117.368,
+    "Map it. The final exam is your frozen eval set. An exam question in the deck is contamination: eval data that leaks into training."
+   ],
+   [
+    118.368,
+    126.603,
+    "It happens more than you expect. Lee and colleagues found overlap between train and test in over four percent of the validation sets of standard datasets."
+   ],
+   [
+    127.603,
+    137.314,
+    "Two rules prevent it. First, dedupe before you split. Then split by customer or by time, so the wording of one person never sits on both sides."
+   ],
+   [
+    137.714,
+    149.542,
+    "Because the script hashes each customer I D to a number from zero to ninety-nine, a customer always lands on the same side. Second, check every training row against every frozen eval set."
+   ],
+   [
+    150.542,
+    160.002,
+    "Last, the format. Each base model expects its own chat template, with special tokens that mark each turn. The wrong tokens give much worse results."
+   ],
+   [
+    160.502,
+    167.731,
+    "So store messages with role tags, and let the tokenizer apply the template. Keep the system line the same in training and in real use."
+   ],
+   [
+    168.731,
+    176.448,
+    "So scrub first, dedupe before you split, split by customer, and drop every row close to a frozen eval set."
+   ],
+   [
+    176.848,
+    181.371,
+    "Next, in Build: small fine-tune, you train an adapter on these rows."
+   ]
+  ],
+  "w11d9-synth": [
+   [
+    0.4,
+    7.963,
+    "When the logs are thin, an L L M can write more rows. Who checks them? And do their terms even let you train on them?"
+   ],
+   [
+    8.963,
+    17.478,
+    "Three common moves. Generate new user messages for each label, in styles that your logs lack: short, angry, or full of typos."
+   ],
+   [
+    17.878,
+    25.846,
+    "Rewrite real messages with the same meaning in new words. Or generate whole pairs of an instruction and a response, as the Self Instruct paper did."
+   ],
+   [
+    26.846,
+    36.755,
+    "In Building a test set, the rule was clear: generate inputs, never expected outputs. For training, you often need the outputs too, the label or the reply."
+   ],
+   [
+    37.155,
+    45.087,
+    "And mistakes cost more. A bad eval case gives one wrong score. A bad training case teaches the model, in every later answer."
+   ],
+   [
+    46.087,
+    55.996,
+    "So check each generated output. Use a rule, such as: the label is one of the six. Or a match against your docs, an L L M judge, or a person on a sample."
+   ],
+   [
+    56.496,
+    62.852,
+    "Then filter. Drop the rows that fail a check, the near copies of each other, and the near copies of your eval sets."
+   ],
+   [
+    63.852,
+    71.688,
+    "Back to the practice deck. A helper writes new questions in the style of the old papers. Useful, as long as someone checks each answer."
+   ],
+   [
+    72.188,
+    80.632,
+    "But picture each new deck copied from the last deck, again and again. Pause and guess. What happens to the rare questions?"
+   ],
+   [
+    81.632,
+    90.28,
+    "They fade away. A model writes common cases more often than rare ones. The next model trains on that, and sees even fewer rare cases."
+   ],
+   [
+    90.68,
+    97.487,
+    "Shumailov and colleagues call this model collapse. So keep real data as the core, and tag the synthetic rows."
+   ],
+   [
+    98.487,
+    106.826,
+    "Distillation takes this further: a small model learns to copy a big one. Tune a prompt on a big model until it passes your eval."
+   ],
+   [
+    107.226,
+    116.816,
+    "Run it on many real inputs, scrubbed first, and keep only the outputs that pass your checks. Fine-tune a small model on those pairs, and score it on the same eval."
+   ],
+   [
+    117.816,
+    122.594,
+    "The obvious teacher: the best hosted model. Still, read its terms first."
+   ],
+   [
+    122.994,
+    131.504,
+    "As of October twenty twenty-six, the terms of OpenAI, Anthropic and Google forbid the use of their output to build models that compete with them."
+   ],
+   [
+    132.504,
+    141.24,
+    "Open models differ. The Llama three point one license allows training on its outputs, but a model that you share must have a name that starts with Llama."
+   ],
+   [
+    141.64,
+    149.3,
+    "Qwen three point five, the base model in Build: small fine-tune, uses Apache two point zero, which sets few limits."
+   ],
+   [
+    150.3,
+    159.947,
+    "Does a small internal classifier compete? None of these terms define the word. So ask your legal team before you ship. A lesson is not legal advice."
+   ],
+   [
+    160.947,
+    170.638,
+    "So check every generated label, keep real data at the core, and read the terms of the teacher. Next, the pipeline that turns raw tickets into training rows."
    ]
   ]
  },
@@ -468,10 +787,581 @@
      3.189
     ]
    ]
+  },
+  "w11d9-kappa": {
+   "algieba": [
+    [
+     0.4,
+     2.585
+    ],
+    [
+     3.435,
+     1.999
+    ],
+    [
+     6.034,
+     1.665
+    ],
+    [
+     8.849,
+     4.87
+    ],
+    [
+     14.068,
+     1.679
+    ],
+    [
+     16.298,
+     1.857
+    ],
+    [
+     18.605,
+     1.777
+    ],
+    [
+     20.732,
+     5.584
+    ],
+    [
+     26.966,
+     3.437
+    ],
+    [
+     30.854,
+     2.258
+    ],
+    [
+     34.262,
+     2.88
+    ],
+    [
+     37.492,
+     3.713
+    ],
+    [
+     41.555,
+     3.252
+    ],
+    [
+     45.357,
+     0.593
+    ],
+    [
+     46.4,
+     1.553
+    ],
+    [
+     48.303,
+     1.499
+    ],
+    [
+     50.152,
+     2.474
+    ],
+    [
+     53.776,
+     4.076
+    ],
+    [
+     58.202,
+     1.644
+    ],
+    [
+     60.495,
+     3.949
+    ],
+    [
+     64.895,
+     2.46
+    ],
+    [
+     68.505,
+     2.01
+    ],
+    [
+     70.864,
+     4.404
+    ],
+    [
+     75.818,
+     3.719
+    ],
+    [
+     79.987,
+     4.668
+    ],
+    [
+     85.805,
+     2.036
+    ],
+    [
+     88.191,
+     3.848
+    ],
+    [
+     92.888,
+     2.139
+    ],
+    [
+     95.378,
+     2.125
+    ],
+    [
+     97.953,
+     3.127
+    ],
+    [
+     101.43,
+     0.846
+    ],
+    [
+     102.727,
+     1.377
+    ],
+    [
+     105.254,
+     1.341
+    ],
+    [
+     106.945,
+     2.957
+    ],
+    [
+     110.252,
+     2.137
+    ],
+    [
+     112.74,
+     2.953
+    ],
+    [
+     116.343,
+     3.726
+    ],
+    [
+     121.219,
+     2.521
+    ],
+    [
+     124.09,
+     2.502
+    ],
+    [
+     126.942,
+     2.134
+    ],
+    [
+     129.626,
+     4.057
+    ],
+    [
+     134.133,
+     4.254
+    ],
+    [
+     139.537,
+     4.938
+    ],
+    [
+     144.825,
+     4.346
+    ],
+    [
+     149.721,
+     3.088
+    ],
+    [
+     153.158,
+     4.144
+    ],
+    [
+     158.453,
+     3.829
+    ],
+    [
+     162.631,
+     2.186
+    ],
+    [
+     165.368,
+     3.788
+    ],
+    [
+     169.606,
+     1.365
+    ]
+   ]
+  },
+  "w11d9-pipeline": {
+   "algieba": [
+    [
+     0.4,
+     3.04
+    ],
+    [
+     3.79,
+     0.857
+    ],
+    [
+     5.247,
+     1.699
+    ],
+    [
+     8.096,
+     2.248
+    ],
+    [
+     10.694,
+     5.085
+    ],
+    [
+     16.129,
+     3.771
+    ],
+    [
+     20.45,
+     5.13
+    ],
+    [
+     25.93,
+     3.936
+    ],
+    [
+     30.416,
+     1.704
+    ],
+    [
+     32.57,
+     2.946
+    ],
+    [
+     35.866,
+     3.881
+    ],
+    [
+     40.896,
+     1.675
+    ],
+    [
+     42.921,
+     4.056
+    ],
+    [
+     47.627,
+     6.181
+    ],
+    [
+     54.958,
+     2.696
+    ],
+    [
+     58.004,
+     2.295
+    ],
+    [
+     60.649,
+     1.669
+    ],
+    [
+     62.868,
+     3.924
+    ],
+    [
+     67.242,
+     4.448
+    ],
+    [
+     72.24,
+     1.035
+    ],
+    [
+     73.725,
+     2.178
+    ],
+    [
+     76.504,
+     2.945
+    ],
+    [
+     80.598,
+     2.272
+    ],
+    [
+     83.32,
+     4.705
+    ],
+    [
+     88.674,
+     7.247
+    ],
+    [
+     96.271,
+     3.03
+    ],
+    [
+     100.451,
+     1.213
+    ],
+    [
+     102.014,
+     5.483
+    ],
+    [
+     108.047,
+     0.594
+    ],
+    [
+     109.091,
+     2.553
+    ],
+    [
+     111.994,
+     5.224
+    ],
+    [
+     118.368,
+     1.745
+    ],
+    [
+     120.463,
+     5.99
+    ],
+    [
+     127.603,
+     1.108
+    ],
+    [
+     129.161,
+     2.068
+    ],
+    [
+     131.678,
+     5.485
+    ],
+    [
+     137.714,
+     7.324
+    ],
+    [
+     145.387,
+     4.004
+    ],
+    [
+     150.542,
+     1.394
+    ],
+    [
+     152.386,
+     4.852
+    ],
+    [
+     157.588,
+     2.264
+    ],
+    [
+     160.502,
+     3.895
+    ],
+    [
+     164.747,
+     2.834
+    ],
+    [
+     168.731,
+     7.567
+    ],
+    [
+     176.848,
+     4.373
+    ]
+   ]
+  },
+  "w11d9-synth": {
+   "algieba": [
+    [
+     0.4,
+     3.574
+    ],
+    [
+     4.324,
+     0.877
+    ],
+    [
+     5.802,
+     2.011
+    ],
+    [
+     8.963,
+     1.035
+    ],
+    [
+     10.447,
+     6.881
+    ],
+    [
+     17.878,
+     2.929
+    ],
+    [
+     21.157,
+     4.54
+    ],
+    [
+     26.846,
+     4.82
+    ],
+    [
+     32.016,
+     4.589
+    ],
+    [
+     37.155,
+     1.317
+    ],
+    [
+     38.921,
+     2.637
+    ],
+    [
+     41.909,
+     3.029
+    ],
+    [
+     46.087,
+     1.687
+    ],
+    [
+     48.124,
+     2.505
+    ],
+    [
+     50.979,
+     4.867
+    ],
+    [
+     56.496,
+     0.777
+    ],
+    [
+     57.723,
+     4.979
+    ],
+    [
+     63.852,
+     1.175
+    ],
+    [
+     65.377,
+     3.112
+    ],
+    [
+     68.839,
+     2.699
+    ],
+    [
+     72.188,
+     4.17
+    ],
+    [
+     76.707,
+     1.599
+    ],
+    [
+     78.757,
+     1.726
+    ],
+    [
+     81.632,
+     0.938
+    ],
+    [
+     83.02,
+     2.875
+    ],
+    [
+     86.245,
+     3.884
+    ],
+    [
+     90.68,
+     2.397
+    ],
+    [
+     93.527,
+     3.81
+    ],
+    [
+     98.487,
+     4.37
+    ],
+    [
+     103.207,
+     3.469
+    ],
+    [
+     107.226,
+     5.201
+    ],
+    [
+     112.777,
+     3.889
+    ],
+    [
+     117.816,
+     2.488
+    ],
+    [
+     120.654,
+     1.79
+    ],
+    [
+     122.994,
+     8.361
+    ],
+    [
+     132.504,
+     1.515
+    ],
+    [
+     134.47,
+     6.62
+    ],
+    [
+     141.64,
+     7.51
+    ],
+    [
+     150.3,
+     2.611
+    ],
+    [
+     153.511,
+     1.697
+    ],
+    [
+     155.659,
+     1.939
+    ],
+    [
+     157.947,
+     1.85
+    ],
+    [
+     160.947,
+     5.54
+    ],
+    [
+     166.837,
+     3.651
+    ]
+   ]
   }
  },
  "vlen": {
-  "w11d9-good": "4:15"
+  "w11d9-good": "4:15",
+  "w11d9-kappa": "2:51",
+  "w11d9-pipeline": "3:01",
+  "w11d9-synth": "2:51"
  },
  "listen": {
   "voices": {

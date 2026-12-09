@@ -1,0 +1,87 @@
+{
+ "slug": "w11d4-settings",
+ "title": "LoRA settings that matter",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "You can train a Lora adapter, and you can shrink the base. Now the knobs. Which settings matter, and which defaults can you trust?"
+   ]
+  },
+  {
+   "id": "study",
+   "beat": "SHOW",
+   "lines": [
+    "Thinking Machines tested Lora with care, in a study with John Schulman called Lora Without Regret.",
+    "Lora matched full fine-tuning on small and medium datasets. It fell behind only when the data held more than the adapter had room for."
+   ]
+  },
+  {
+   "id": "layers",
+   "beat": "SHOW",
+   "lines": [
+    "Apply Lora to all layers, especially the M L P layers, the feed forward part of each block. Lora on attention only did worse, even with the same number of trainable numbers.",
+    "Give it about ten times the learning rate of full fine-tuning. The best rate barely changed with the rank. And Lora handled very large batches less well."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "So the obvious move: more rank, more quality. Pause and guess. On a small label set, does rank sixty-four beat rank sixteen?",
+    "Usually not by much. Treat rank as a capacity limit. Past what your data needs, more rank buys little."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the sticky note on the recipe card. The note has a fixed size. A short list of changes fits on it. A whole new cuisine does not.",
+    "So, map it. The size of the note is the rank. A small label set is the short list."
+   ]
+  },
+  {
+   "id": "counter",
+   "beat": "SHOW",
+   "lines": [
+    "Now the whole new cuisine. Biderman and colleagues tested Lora on large code and math sets, with around one hundred thousand instruction pairs, or billions of tokens.",
+    "Here, standard Lora did clearly worse than full fine-tuning. But it also forgot less of what the model knew before. So the two results fit: Lora works well until the data outgrows it."
+   ]
+  },
+  {
+   "id": "defaults",
+   "beat": "SHOW",
+   "lines": [
+    "Defaults differ across docs, and that is normal. The T R L docs give a rank from eight to sixty-four, with alpha about twice the rank.",
+    "Thinking Machines fixes alpha at thirty-two. The Hugging Face course gives a rank from four to thirty-two, some dropout, and all linear layers."
+   ]
+  },
+  {
+   "id": "start",
+   "beat": "NAME",
+   "lines": [
+    "A fair start: rank sixteen and alpha thirty-two, on all linear layers, with a learning rate near two times ten to the minus four.",
+    "Train for one to three passes over the data. Stop when the validation loss starts to rise, because a rise means that the model starts to memorize.",
+    "Keep an effective batch of four to eight. Gradient accumulation adds up several small batches before each update, so it acts like a bigger batch in less memory."
+   ]
+  },
+  {
+   "id": "mlx",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "One trap: M L X calls alpha over rank the scale, and its defaults differ. Rank eight, scale twenty, and a learning rate of one times ten to the minus five, on the last sixteen layers.",
+    "Build: small fine-tune sets rank sixteen, scale two, and the higher rate, on every layer."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So start from rank sixteen, alpha thirty-two, all layers and the higher rate. Then let your eval decide.",
+    "Next, in Dataset engineering for fine-tuning, you build the examples that the adapter learns from."
+   ]
+  }
+ ]
+}

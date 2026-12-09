@@ -1,0 +1,187 @@
+{
+ "slug": "w11d9-pipeline",
+ "title": "The data pipeline, in a fixed order",
+ "duration": 181.971,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 7.696,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 7.096,
+     "text": "Raw tickets go in, and clean training rows come out. In what order? And why does the order matter?"
+    }
+   ]
+  },
+  {
+   "id": "steps",
+   "beat": "SHOW",
+   "start": 7.696,
+   "end": 40.496,
+   "lines": [
+    {
+     "start": 8.096,
+     "end": 20.05,
+     "text": "The pipeline script runs seven steps. One, inspect: count labels, lengths and odd values before you change anything. Two, scrub personal data, so no later file ever holds it."
+    },
+    {
+     "start": 20.45,
+     "end": 30.016,
+     "text": "Three, remove exact duplicates, after you lowercase the text and strip the punctuation. Four, drop rows that are too short, too long, or carry unknown tags."
+    },
+    {
+     "start": 30.416,
+     "end": 39.896,
+     "text": "Five, remove near duplicates. Six, remove anything close to a frozen eval set. Seven, split by customer, check for leaks, and write chat format rows."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 40.496,
+   "end": 54.558,
+   "lines": [
+    {
+     "start": 40.896,
+     "end": 47.127,
+     "text": "Step five hides a problem. A near duplicate differs only a little, such as a typo or an extra thanks."
+    },
+    {
+     "start": 47.627,
+     "end": 53.958,
+     "text": "But the obvious check compares every pair, and at scale, the number of pairs grows far too fast."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "start": 54.558,
+   "end": 80.198,
+   "lines": [
+    {
+     "start": 54.958,
+     "end": 62.468,
+     "text": "So shrink each text to runs of three words. I want to cancel my payment gives four runs. Add thanks, and you get five."
+    },
+    {
+     "start": 62.868,
+     "end": 71.84,
+     "text": "Both texts share four of five runs, so they overlap eighty percent. Now hash every run in sixty-four ways, and keep the smallest hash for each way."
+    },
+    {
+     "start": 72.24,
+     "end": 79.598,
+     "text": "Pause and guess. Of the sixty-four numbers, how many match? About fifty-one, which is eighty percent of sixty-four."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 80.198,
+   "end": 100.051,
+   "lines": [
+    {
+     "start": 80.598,
+     "end": 88.174,
+     "text": "This trick is MinHash. For each way, two texts share the smallest hash with a chance equal to their overlap."
+    },
+    {
+     "start": 88.674,
+     "end": 99.451,
+     "text": "Then L S H puts texts with matching runs of these numbers into one bucket, so only likely pairs get a full check. For duplicates in meaning, compare embeddings instead."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 100.051,
+   "end": 117.968,
+   "lines": [
+    {
+     "start": 100.451,
+     "end": 107.647,
+     "text": "Back to the study deck. You never copy questions from the final exam into the deck, or the practice score means nothing."
+    },
+    {
+     "start": 108.047,
+     "end": 117.368,
+     "text": "Map it. The final exam is your frozen eval set. An exam question in the deck is contamination: eval data that leaks into training."
+    }
+   ]
+  },
+  {
+   "id": "leak",
+   "beat": "SHOW",
+   "start": 117.968,
+   "end": 127.203,
+   "lines": [
+    {
+     "start": 118.368,
+     "end": 126.603,
+     "text": "It happens more than you expect. Lee and colleagues found overlap between train and test in over four percent of the validation sets of standard datasets."
+    }
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "GUARDRAIL",
+   "start": 127.203,
+   "end": 150.142,
+   "lines": [
+    {
+     "start": 127.603,
+     "end": 137.314,
+     "text": "Two rules prevent it. First, dedupe before you split. Then split by customer or by time, so the wording of one person never sits on both sides."
+    },
+    {
+     "start": 137.714,
+     "end": 149.542,
+     "text": "Because the script hashes each customer I D to a number from zero to ninety-nine, a customer always lands on the same side. Second, check every training row against every frozen eval set."
+    }
+   ]
+  },
+  {
+   "id": "format",
+   "beat": "SHOW",
+   "start": 150.142,
+   "end": 168.331,
+   "lines": [
+    {
+     "start": 150.542,
+     "end": 160.002,
+     "text": "Last, the format. Each base model expects its own chat template, with special tokens that mark each turn. The wrong tokens give much worse results."
+    },
+    {
+     "start": 160.502,
+     "end": 167.731,
+     "text": "So store messages with role tags, and let the tokenizer apply the template. Keep the system line the same in training and in real use."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 168.331,
+   "end": 181.971,
+   "lines": [
+    {
+     "start": 168.731,
+     "end": 176.448,
+     "text": "So scrub first, dedupe before you split, split by customer, and drop every row close to a frozen eval set."
+    },
+    {
+     "start": 176.848,
+     "end": 181.371,
+     "text": "Next, in Build: small fine-tune, you train an adapter on these rows."
+    }
+   ]
+  }
+ ]
+}

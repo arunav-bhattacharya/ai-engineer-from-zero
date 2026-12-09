@@ -1,0 +1,87 @@
+{
+ "slug": "w11d9-kappa",
+ "title": "Data from logs, and labelers who agree",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Count the right labels before you count the rows. But where do good rows come from? And who decides that a label is right?"
+   ]
+  },
+  {
+   "id": "logs",
+   "beat": "SHOW",
+   "lines": [
+    "Your best source is usually your own logs: real messages, in the words of real users. Two jobs come before anything else.",
+    "First, scrub personal data. A model can repeat its training data. One study found that over one percent of the unprompted output of some models was a word for word copy of training data.",
+    "So mask card numbers with the same placeholders that your live app sends. Then the training rows look like real traffic."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the student and the stack of practice papers. Before you hand over the stack, you black out the names of the students. And you check the answer key, because markers get answers wrong.",
+    "Map it. The names are the personal data. The answer key holds the labels. The markers are the agents who tag your tickets."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "The obvious source of labels: the tags that agents already put on tickets. Free, and already there.",
+    "But agents rush, and two agents often disagree on the same message. So the tags are a start, and nothing more."
+   ]
+  },
+  {
+   "id": "flow",
+   "beat": "SHOW",
+   "lines": [
+    "Run a small labeling workflow. Write a guideline: one short definition per label, plus rules for edge cases.",
+    "For example, a fee question that mentions autopay gets the late fee label. Then two people label the same fifty to one hundred messages, with no talk between them."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "Now measure how well they agree. Shrink it to twenty tickets and one question: is this about a late fee?",
+    "Both say yes on seven tickets. Both say no on nine. So they agree on sixteen of twenty, eighty percent. Pause and guess. Is eighty percent good?"
+   ]
+  },
+  {
+   "id": "chance",
+   "beat": "SHOW",
+   "lines": [
+    "Some of it is luck. Labeler one says yes on ten tickets of the twenty. Labeler two says yes on eight. With those habits, pure chance agrees half the time.",
+    "So the real gain is thirty points, out of a possible fifty."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "Thirty out of fifty, zero point six. This measure has a name: Cohen's kappa. It corrects for agreement by chance.",
+    "Kappa reads one for full agreement, and zero for no better than chance. So eighty percent agreement here is only a kappa of zero point six."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Then read every disagreement, fix the guideline, and label a fresh batch. When agreement is high, split the rest of the work, and check a sample each week.",
+    "Many teams skip this step, and it costs them later. If your best labelers cannot agree on a label, the model cannot learn it either."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So scrub the logs first, and then check the answer key with kappa. Fix the definitions before you add rows.",
+    "Next: when the logs are thin, an L L M can write more rows. But someone must check them."
+   ]
+  }
+ ]
+}

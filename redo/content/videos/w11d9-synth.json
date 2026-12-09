@@ -1,0 +1,92 @@
+{
+ "slug": "w11d9-synth",
+ "title": "Making data with an LLM, and distillation",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "When the logs are thin, an L L M can write more rows. Who checks them? And do their terms even let you train on them?"
+   ]
+  },
+  {
+   "id": "moves",
+   "beat": "SHOW",
+   "lines": [
+    "Three common moves. Generate new user messages for each label, in styles that your logs lack: short, angry, or full of typos.",
+    "Rewrite real messages with the same meaning in new words. Or generate whole pairs of an instruction and a response, as the Self Instruct paper did."
+   ]
+  },
+  {
+   "id": "differ",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "In Building a test set, the rule was clear: generate inputs, never expected outputs. For training, you often need the outputs too, the label or the reply.",
+    "And mistakes cost more. A bad eval case gives one wrong score. A bad training case teaches the model, in every later answer."
+   ]
+  },
+  {
+   "id": "checks",
+   "beat": "SHOW",
+   "lines": [
+    "So check each generated output. Use a rule, such as: the label is one of the six. Or a match against your docs, an L L M judge, or a person on a sample.",
+    "Then filter. Drop the rows that fail a check, the near copies of each other, and the near copies of your eval sets."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the practice deck. A helper writes new questions in the style of the old papers. Useful, as long as someone checks each answer.",
+    "But picture each new deck copied from the last deck, again and again. Pause and guess. What happens to the rare questions?"
+   ]
+  },
+  {
+   "id": "collapse",
+   "beat": "NAME",
+   "lines": [
+    "They fade away. A model writes common cases more often than rare ones. The next model trains on that, and sees even fewer rare cases.",
+    "Shumailov and colleagues call this model collapse. So keep real data as the core, and tag the synthetic rows."
+   ]
+  },
+  {
+   "id": "distill",
+   "beat": "SHOW",
+   "lines": [
+    "Distillation takes this further: a small model learns to copy a big one. Tune a prompt on a big model until it passes your eval.",
+    "Run it on many real inputs, scrubbed first, and keep only the outputs that pass your checks. Fine-tune a small model on those pairs, and score it on the same eval."
+   ]
+  },
+  {
+   "id": "terms",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "The obvious teacher: the best hosted model. Still, read its terms first.",
+    "As of October twenty twenty-six, the terms of OpenAI, Anthropic and Google forbid the use of their output to build models that compete with them."
+   ]
+  },
+  {
+   "id": "open",
+   "beat": "SHOW",
+   "lines": [
+    "Open models differ. The Llama three point one license allows training on its outputs, but a model that you share must have a name that starts with Llama.",
+    "Qwen three point five, the base model in Build: small fine-tune, uses Apache two point zero, which sets few limits."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Does a small internal classifier compete? None of these terms define the word. So ask your legal team before you ship. A lesson is not legal advice."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So check every generated label, keep real data at the core, and read the terms of the teacher. Next, the pipeline that turns raw tickets into training rows."
+   ]
+  }
+ ]
+}

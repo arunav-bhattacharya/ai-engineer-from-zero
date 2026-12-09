@@ -58,7 +58,7 @@
       (o.sp ? D.Signpost({ x: M.sp.x, y: M.sp.y, arms: o.sp, highlight: hi.sp }) : '') +
       (o.gate ? D.Gate({ x: M.gate.x, y: M.gate.y, state: o.gateOpen ? 'open' : 'closed', highlight: hi.gate, dim: o.gateDim }) : '');
     var t = function (k) { return hi[k] ? 'mint' : 'plain'; };
-    var over = name(M.app, 'Ticket bot', null, t('app')) + name(M.llm, o.llmName || (o.tuned ? 'Tuned model' : 'The model'), null, t('llm')) +
+    var over = name(M.app, 'Support assistant', null, t('app')) + name(M.llm, o.llmName || (o.tuned ? 'Tuned model' : 'The model'), null, t('llm')) +
       (o.docs ? name(M.docs, o.docsName || 'Fee policy', 'file', t('docs')) : '') +
       (o.gate ? name(M.gate, 'Eval', null, t('gate')) : '') +
       (o.sp ? name(M.sp, 'Which fix?', null, t('sp')) : '') +
@@ -198,6 +198,7 @@
       over += right(1, 'prompt, then RAG, then fine-tuning', 'violet', inA(lt, L[2]));
       over += right(2, 'RAG: facts · fine-tuning: habits', 'mint', inA(lt, L[3]));
       over += rail('The most powerful fix is rarely the first', 'violet', inA(lt, L[4]), 1);
+      over += right(3, 'next: the Production lesson', 'sand', inA(lt, L[4] + 3.6));
       var pk = (e.L.da ? loop(e.L.da.pts, lt, L[3], 99, 1.2, 'write') : '') + loop(e.L.ao.pts, lt, L[3] + .6, 99, 1.2, 'req');
       return { links: e.links, ents: e.ents, packets: pk, over: over };
     }

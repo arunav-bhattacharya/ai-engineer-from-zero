@@ -1,0 +1,33 @@
+{
+ "slug": "w10d5-caps",
+ "title": "Budgets and caps, and how each one fails",
+ "after": 4,
+ "scenes": [
+  {"id": "ask", "beat": "QUESTION", "lines": [
+   "Budgets and caps, and how each one fails. One morning, the bill for last night is ten times the normal amount. Nobody touches the code. So where does the money go?"]},
+  {"id": "runaway", "beat": "SHOW", "lines": [
+   "Costs run away in a few known ways. An agent gets stuck in a loop. A client retries on every error. Or one heavy user sends thousands of requests, or a script that pretends to be one.",
+   "O W A S P keeps a top ten list of risks for L L M apps. Number ten covers this, under the name unbounded consumption."]},
+  {"id": "courier", "beat": "ANALOGY + MAP", "lines": [
+   "Back to the courier. A business account comes with limits. Each parcel has a weight limit. Each route has a limit on stops. And the account has a monthly spend limit.",
+   "Now map it. The weight limit is max tokens, per call. The limit on stops is a limit on agent turns and tool calls. The spend limit is your budget, per user and per account."]},
+  {"id": "levels", "beat": "NAME", "lines": [
+   "So put a cap at each level. Per call: max tokens, a cut-off and not a target.",
+   "Per agent run: a limit on loop turns and tool calls. Per user or key, per day: a budget, at a gateway or in your code. And per account: a spend limit at the provider."]},
+  {"id": "failopen", "beat": "PREDICT + BREAK", "lines": [
+   "Now check how each cap fails. The Lite L L M proxy sets a budget per key, per user or per team. Does that budget always hold? Make a guess.",
+   "Not always. Those budgets need a Postgres database. Without one, they fail open, and no limit applies at all."]},
+  {"id": "codes", "beat": "SHOW", "lines": [
+   "On Claude, two caps fail in two ways. A spend limit that you set returns a four hundred.",
+   "The monthly spend cap of your usage tier returns a four twenty-nine. It has no retry-after header, and it keeps failing until access resumes."]},
+  {"id": "retry", "beat": "BREAK", "lines": [
+   "So picture a client that retries every four twenty-nine. For a rate limit, a short wait helps. For a spend cap, every retry fails, and the loop runs until access resumes.",
+   "So never retry a spend cap in a loop. Read the error, stop, and tell a person."]},
+  {"id": "alert", "beat": "GUARDRAIL", "lines": [
+   "Better still, alert before you hit the wall. The router script warns at eighty percent of the daily budget.",
+   "Then a person can decide: raise the limit, or find the leak. A loop, a retry storm or one heavy user shows up in the trace."]},
+  {"id": "moral", "beat": "MORAL + RECAP", "lines": [
+   "So, back to the bill. Cap tokens per call, turns per run, and spend per user and per account. Know how each cap fails, and alert at eighty percent.",
+   "Next, in Serving behind an A P I: what the client sees when a stream fails halfway."]}
+ ]
+}

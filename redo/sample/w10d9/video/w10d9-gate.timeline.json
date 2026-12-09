@@ -1,0 +1,169 @@
+{
+ "slug": "w10d9-gate",
+ "title": "The eval gate: compare with main",
+ "duration": 154.309,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 8.32,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 7.72,
+     "text": "The eval gate, which compares a pull request with main. The runner already blocks a pass rate under eighty percent. Is that bar enough?"
+    }
+   ]
+  },
+  {
+   "id": "fixedbar",
+   "beat": "BREAK",
+   "start": 8.32,
+   "end": 19.976,
+   "lines": [
+    {
+     "start": 8.72,
+     "end": 19.376,
+     "text": "Not quite. A change can drop the score from ninety-five percent to eighty-five percent, and the gate stays open. This bar never moves, so it misses a drop that stays above it."
+    }
+   ]
+  },
+  {
+   "id": "car",
+   "beat": "ANALOGY + MAP",
+   "start": 19.976,
+   "end": 39.754,
+   "lines": [
+    {
+     "start": 20.376,
+     "end": 30.025,
+     "text": "Back to the car. After new tyres, the mechanic compares the alignment with the last reading. A tiny wobble is normal. A big change means trouble."
+    },
+    {
+     "start": 30.525,
+     "end": 39.154,
+     "text": "Now map it. The last reading is the result from main. The new reading is your pull request. And the wobble is the noise from run to run."
+    }
+   ]
+  },
+  {
+   "id": "steps",
+   "beat": "SHOW",
+   "start": 39.754,
+   "end": 60.343,
+   "lines": [
+    {
+     "start": 40.154,
+     "end": 46.118,
+     "text": "So on every push to main, the eval job runs the smoke set, and saves the results as an artifact."
+    },
+    {
+     "start": 46.518,
+     "end": 54.372,
+     "text": "On a pull request, the job downloads those results, and runs the same smoke set. The flip lines show every case that changes against main."
+    },
+    {
+     "start": 54.872,
+     "end": 59.743,
+     "text": "Then the gate script blocks the merge if two or more fewer cases pass than on main."
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "PREDICT + NAME",
+   "start": 60.343,
+   "end": 85.304,
+   "lines": [
+    {
+     "start": 60.743,
+     "end": 63.544,
+     "text": "Why allow one case? Make a guess."
+    },
+    {
+     "start": 65.844,
+     "end": 75.618,
+     "text": "On ten cases, each case is worth ten points. And a local model wobbles from run to run. With twenty-one cases, the margin of error is about seventeen points."
+    },
+    {
+     "start": 76.118,
+     "end": 84.704,
+     "text": "So one flip is often noise. Two flips in the same direction deserve a look. And the must-pass cases, for P I I and attacks, stay strict."
+    }
+   ]
+  },
+  {
+   "id": "smoke",
+   "beat": "SHOW",
+   "start": 85.304,
+   "end": 99.969,
+   "lines": [
+    {
+     "start": 85.704,
+     "end": 93.87,
+     "text": "The smoke set is the golden cases plus the P I I and adversarial cases: ten lines, from your test set, with one search."
+    },
+    {
+     "start": 94.27,
+     "end": 99.369,
+     "text": "Compare like with like: the same set, the same model, and one trial on both sides."
+    }
+   ]
+  },
+  {
+   "id": "walk",
+   "beat": "SHOW",
+   "start": 99.969,
+   "end": 125.074,
+   "lines": [
+    {
+     "start": 100.369,
+     "end": 112.921,
+     "text": "Now follow one pull request. You raise the minimum search score from zero point five to zero point six, to cut off-topic answers. The unit tests pass in under a minute, because they fake search and the model."
+    },
+    {
+     "start": 113.321,
+     "end": 124.474,
+     "text": "The smoke eval passes seven of ten. But main passes nine. Two cases flip to fail, and the gate allows one. The eighty percent bar fails too, so two checks block the merge."
+    }
+   ]
+  },
+  {
+   "id": "read",
+   "beat": "BREAK + GUARDRAIL",
+   "start": 125.074,
+   "end": 142.904,
+   "lines": [
+    {
+     "start": 125.474,
+     "end": 134.91,
+     "text": "Read why. Both questions are real, and the docs cover them. But their best match now falls under zero point six, so the first gate refuses them."
+    },
+    {
+     "start": 135.31,
+     "end": 142.304,
+     "text": "A higher bar blocks more off-topic questions, and more real ones too. So you put the threshold back, and push again."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 142.904,
+   "end": 154.309,
+   "lines": [
+    {
+     "start": 143.304,
+     "end": 150.708,
+     "text": "So compare each pull request with main, on the same set. Allow one flip, and keep the must-pass cases strict."
+    },
+    {
+     "start": 151.108,
+     "end": 153.709,
+     "text": "Next: cost limits and secrets."
+    }
+   ]
+  }
+ ]
+}

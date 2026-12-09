@@ -1,0 +1,187 @@
+{
+ "slug": "w11d9-kappa",
+ "title": "Data from logs, and labelers who agree",
+ "duration": 171.721,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 8.449,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 7.849,
+     "text": "Count the right labels before you count the rows. But where do good rows come from? And who decides that a label is right?"
+    }
+   ]
+  },
+  {
+   "id": "logs",
+   "beat": "SHOW",
+   "start": 8.449,
+   "end": 33.862,
+   "lines": [
+    {
+     "start": 8.849,
+     "end": 15.898,
+     "text": "Your best source is usually your own logs: real messages, in the words of real users. Two jobs come before anything else."
+    },
+    {
+     "start": 16.298,
+     "end": 26.466,
+     "text": "First, scrub personal data. A model can repeat its training data. One study found that over one percent of the unprompted output of some models was a word for word copy of training data."
+    },
+    {
+     "start": 26.966,
+     "end": 33.262,
+     "text": "So mask card numbers with the same placeholders that your live app sends. Then the training rows look like real traffic."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 33.862,
+   "end": 53.376,
+   "lines": [
+    {
+     "start": 34.262,
+     "end": 44.957,
+     "text": "Back to the student and the stack of practice papers. Before you hand over the stack, you black out the names of the students. And you check the answer key, because markers get answers wrong."
+    },
+    {
+     "start": 45.357,
+     "end": 52.776,
+     "text": "Map it. The names are the personal data. The answer key holds the labels. The markers are the agents who tag your tickets."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 53.376,
+   "end": 68.105,
+   "lines": [
+    {
+     "start": 53.776,
+     "end": 59.995,
+     "text": "The obvious source of labels: the tags that agents already put on tickets. Free, and already there."
+    },
+    {
+     "start": 60.495,
+     "end": 67.505,
+     "text": "But agents rush, and two agents often disagree on the same message. So the tags are a start, and nothing more."
+    }
+   ]
+  },
+  {
+   "id": "flow",
+   "beat": "SHOW",
+   "start": 68.105,
+   "end": 85.405,
+   "lines": [
+    {
+     "start": 68.505,
+     "end": 75.418,
+     "text": "Run a small labeling workflow. Write a guideline: one short definition per label, plus rules for edge cases."
+    },
+    {
+     "start": 75.818,
+     "end": 84.805,
+     "text": "For example, a fee question that mentions autopay gets the late fee label. Then two people label the same fifty to one hundred messages, with no talk between them."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "start": 85.405,
+   "end": 104.854,
+   "lines": [
+    {
+     "start": 85.805,
+     "end": 92.188,
+     "text": "Now measure how well they agree. Shrink it to twenty tickets and one question: is this about a late fee?"
+    },
+    {
+     "start": 92.888,
+     "end": 104.254,
+     "text": "Both say yes on seven tickets. Both say no on nine. So they agree on sixteen of twenty, eighty percent. Pause and guess. Is eighty percent good?"
+    }
+   ]
+  },
+  {
+   "id": "chance",
+   "beat": "SHOW",
+   "start": 104.854,
+   "end": 120.819,
+   "lines": [
+    {
+     "start": 105.254,
+     "end": 115.843,
+     "text": "Some of it is luck. Labeler one says yes on ten tickets of the twenty. Labeler two says yes on eight. With those habits, pure chance agrees half the time."
+    },
+    {
+     "start": 116.343,
+     "end": 120.219,
+     "text": "So the real gain is thirty points, out of a possible fifty."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 120.819,
+   "end": 139.137,
+   "lines": [
+    {
+     "start": 121.219,
+     "end": 129.226,
+     "text": "Thirty out of fifty, zero point six. This measure has a name: Cohen's kappa. It corrects for agreement by chance."
+    },
+    {
+     "start": 129.626,
+     "end": 138.537,
+     "text": "Kappa reads one for full agreement, and zero for no better than chance. So eighty percent agreement here is only a kappa of zero point six."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 139.137,
+   "end": 158.053,
+   "lines": [
+    {
+     "start": 139.537,
+     "end": 149.321,
+     "text": "Then read every disagreement, fix the guideline, and label a fresh batch. When agreement is high, split the rest of the work, and check a sample each week."
+    },
+    {
+     "start": 149.721,
+     "end": 157.453,
+     "text": "Many teams skip this step, and it costs them later. If your best labelers cannot agree on a label, the model cannot learn it either."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 158.053,
+   "end": 171.721,
+   "lines": [
+    {
+     "start": 158.453,
+     "end": 164.968,
+     "text": "So scrub the logs first, and then check the answer key with kappa. Fix the definitions before you add rows."
+    },
+    {
+     "start": 165.368,
+     "end": 171.121,
+     "text": "Next: when the logs are thin, an L L M can write more rows. But someone must check them."
+    }
+   ]
+  }
+ ]
+}
