@@ -1,0 +1,78 @@
+{
+ "slug": "w06d5-hops",
+ "title": "Multi-hop questions and agentic search",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Missing and stale docs break a single fact. Some questions need two facts at once.",
+    "Take this one from a customer: my AutoPay came back with R zero one. Will AutoPay still run next month?"
+   ]
+  },
+  {
+   "id": "hops",
+   "beat": "NAME",
+   "lines": [
+    "That is a multi-hop question, because it needs facts from two or more chunks. It needs the R zero one chunk, and the rule that a returned AutoPay payment pauses AutoPay."
+   ]
+  },
+  {
+   "id": "rank",
+   "beat": "PAIN",
+   "lines": [
+    "Search ranks each chunk by its own match with the whole question. So one hop can fall outside the top k.",
+    "In the course docs, B M twenty-five puts the return codes file at rank four, and the R zero one chunk itself comes fifth. The model sees only the top four."
+   ]
+  },
+  {
+   "id": "fixes",
+   "beat": "SHOW",
+   "lines": [
+    "The quick fix is to raise k a little, or to retrieve wider and rerank. The better fix is to decompose.",
+    "Split the question into sub-questions, retrieve for each one, and then answer with all the chunks."
+   ]
+  },
+  {
+   "id": "trips",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a dinner that needs bread from the bakery and fish from the market. One trip to one shop brings back half the meal, so the chef makes two trips.",
+    "Now map it. The dinner is the question, each shop is one hop, and each trip is one sub-question with its own search. Each hop gets its own chance at the top k."
+   ]
+  },
+  {
+   "id": "agent",
+   "beat": "NAME",
+   "lines": [
+    "Longer chains need an agent. It looks something up, and then it decides what to look up next."
+   ]
+  },
+  {
+   "id": "evidence",
+   "beat": "BREAK",
+   "lines": [
+    "The evidence on agents and classic RAG is mixed. Claude Code, the coding assistant from Anthropic, dropped its vector index for agentic search with grep. Boris Cherny of Anthropic said that it outperformed everything else by a lot, and he also called the evidence just vibes.",
+    "Cursor measured the opposite on large codebases. Semantic search raised answer accuracy by twelve point five percent on average, and grep plus semantic search did best.",
+    "LlamaIndex found that a file-reading agent was more accurate on five long PDFs, and it was also slower. On a hundred to a thousand docs, RAG was faster and slightly more correct."
+   ]
+  },
+  {
+   "id": "choose",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So agents suit small collections that change fast, and background work. RAG suits large collections and real-time chat.",
+    "Many systems combine them, with retrieval as one tool that the agent can call."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So a multi-hop question needs wider retrieval, decomposition, or an agent. Where the evidence is mixed, measure on your own data.",
+    "Next, the last failure gives a right answer to the wrong person."
+   ]
+  }
+ ]
+}

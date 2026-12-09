@@ -1,0 +1,89 @@
+{
+ "slug": "w06d3-multi",
+ "title": "Multi-query, step by step",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The standalone rewrite gives a follow-up its subject. But a full question can still miss, because the customer uses other words than the docs.",
+    "Take this one: my payment bounced, will you try it again?"
+   ]
+  },
+  {
+   "id": "tokens",
+   "beat": "PAIN",
+   "lines": [
+    "B M twenty-five splits it into four words: payment, bounced, try and again. The course docs give real I D F weights for them.",
+    "Payment appears in half of the chunks, so its weight is low, zero point six nine. Bounced appears in no doc, so it has no weight at all.",
+    "The word of the docs is returned, worth two point three. And the question never says it."
+   ]
+  },
+  {
+   "id": "idea",
+   "beat": "NAME",
+   "lines": [
+    "Multi-query fixes this in three moves. It asks the model for a few rephrasings, it searches each one, and it fuses all the lists with R R F.",
+    "This family of tricks is called query expansion."
+   ]
+  },
+  {
+   "id": "ask",
+   "beat": "SHOW",
+   "lines": [
+    "So ask the model for three search queries, in the words of the help docs. In an example reply from a small model, the list comes back numbered, with a bullet on top.",
+    "Small models add them, even when you tell them not to."
+   ]
+  },
+  {
+   "id": "clean",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So clean the reply. A regular expression strips the numbers and the dashes, and the code drops the empty lines.",
+    "Then the original question goes first, as a safety net. If every rewrite drifts, the real question still searches."
+   ]
+  },
+  {
+   "id": "search",
+   "beat": "SHOW",
+   "lines": [
+    "Now you have four queries. Search each one twice, once with B M twenty-five and once with vectors. That gives eight ranked lists.",
+    "The word returned appears in three of the four queries. So the keyword lists find the chunks about failed payments."
+   ]
+  },
+  {
+   "id": "fuse",
+   "beat": "SHOW",
+   "lines": [
+    "Then fuse all eight lists with R R F. A chunk that ranks well in many lists wins.",
+    "One odd phrasing adds at most two of the eight lists, so it cannot take over."
+   ]
+  },
+  {
+   "id": "librarian",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "The reference librarian does this too. For one mumble about a bounced payment, the librarian checks three headings in the catalog: returned payments, failed payments and payment retries.",
+    "A book that shows up under many headings is likely the right one. The headings are the rephrasings, each lookup is a search, and that book is the fused winner."
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The price is one extra call to the model before search starts, and that call is the slow part. In LangChain4j, the expanding query transformer makes three variants by default.",
+    "In Spring A I, the multi-query expander keeps the original query by default, which matches the safety net.",
+    "So when does the extra call pay off? When your logs show that the words of the users differ from the words of the docs. A help center written by lawyers and read by customers is the classic case."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So multi-query searches several phrasings, both ways, and fuses the lists with R R F. Keep the original question in the set.",
+    "Next, we search with an answer that the model makes up, and we check what the evidence says."
+   ]
+  }
+ ]
+}

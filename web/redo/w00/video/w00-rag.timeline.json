@@ -1,0 +1,231 @@
+{
+ "slug": "w00-rag",
+ "title": "RAG: look it up first, then answer",
+ "duration": 176.433,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 18.054,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 4.76,
+     "text": "A customer asks your bot: I was late once. Can you waive the fee?"
+    },
+    {
+     "start": 5.46,
+     "end": 11.179,
+     "text": "Your fee policy says yes, once a year, with autopay. The bot says no, with full confidence."
+    },
+    {
+     "start": 11.579,
+     "end": 17.454,
+     "text": "The policy sits in your docs folder. So why did the model not read it? Pause, and make a guess. ..."
+    }
+   ]
+  },
+  {
+   "id": "blur",
+   "beat": "FAMILIAR + WRONG MODEL",
+   "start": 18.054,
+   "end": 37.809,
+   "lines": [
+    {
+     "start": 18.454,
+     "end": 23.512,
+     "text": "Many people think that the model looks things up on its own. By default, it does not."
+    },
+    {
+     "start": 23.912,
+     "end": 29.613,
+     "text": "It learned from public text, up to a knowledge cutoff. Your fee policy was never part of that text."
+    },
+    {
+     "start": 30.113,
+     "end": 33.935,
+     "text": "So it rebuilds a likely answer from the blurry memory in its weights."
+    },
+    {
+     "start": 34.335,
+     "end": 37.209,
+     "text": "The model can only read what your app puts in the request."
+    }
+   ]
+  },
+  {
+   "id": "hire",
+   "beat": "ANALOGY + MAP",
+   "start": 37.809,
+   "end": 62.296,
+   "lines": [
+    {
+     "start": 38.209,
+     "end": 44.187,
+     "text": "Back to our brilliant new hire with no memory. They read a huge library, but never your fee policy."
+    },
+    {
+     "start": 44.587,
+     "end": 48.9,
+     "text": "Ask them about the late fee, and they guess from a general sense of how fees work."
+    },
+    {
+     "start": 49.4,
+     "end": 54.334,
+     "text": "So you hand them the right binder, open at the right page. Now they answer from the rule."
+    },
+    {
+     "start": 54.734,
+     "end": 61.696,
+     "text": "Map it. The binder is the text in the context window. The new hire stays the same. Only what they read changes."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 62.296,
+   "end": 83.135,
+   "lines": [
+    {
+     "start": 62.696,
+     "end": 67.403,
+     "text": "This idea has a name: RAG, short for retrieval augmented generation."
+    },
+    {
+     "start": 67.803,
+     "end": 71.446,
+     "text": "Retrieval: search your documents for the passages that match the question."
+    },
+    {
+     "start": 71.846,
+     "end": 77.432,
+     "text": "Augmented: add those passages to the prompt. Generation: the model writes the answer from them."
+    },
+    {
+     "start": 77.832,
+     "end": 82.535,
+     "text": "Karpathy puts it well: knowledge in the weights is fuzzy, and text in the context is sharp."
+    }
+   ]
+  },
+  {
+   "id": "index",
+   "beat": "SHRINK + SHOW",
+   "start": 83.135,
+   "end": 105.347,
+   "lines": [
+    {
+     "start": 83.535,
+     "end": 88.37,
+     "text": "So how does your app find the right page? Ahead of time, it builds an index."
+    },
+    {
+     "start": 88.77,
+     "end": 92.094,
+     "text": "It splits your documents into chunks of a few hundred tokens."
+    },
+    {
+     "start": 92.494,
+     "end": 99.083,
+     "text": "It turns each chunk into an embedding, a list of numbers for its meaning, and stores both in a vector database."
+    },
+    {
+     "start": 99.483,
+     "end": 104.747,
+     "text": "Why split into chunks? One embedding for a whole document blurs all its topics together."
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "beat": "PREDICT + SHOW",
+   "start": 105.347,
+   "end": 129.463,
+   "lines": [
+    {
+     "start": 105.747,
+     "end": 110.847,
+     "text": "Now the question arrives. The app turns it into an embedding with the same model."
+    },
+    {
+     "start": 111.247,
+     "end": 118.578,
+     "text": "The database finds the closest chunks. The question never says waiver policy, and yet its meaning lands near the waiver chunk."
+    },
+    {
+     "start": 118.978,
+     "end": 125.319,
+     "text": "The app puts the top few chunks into the prompt, with a rule: answer only from these, and cite the chunk."
+    },
+    {
+     "start": 125.819,
+     "end": 128.863,
+     "text": "Now the bot says yes, and it cites the waiver chunk."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "BREAK + GUARDRAIL",
+   "start": 129.463,
+   "end": 156.124,
+   "lines": [
+    {
+     "start": 129.863,
+     "end": 132.572,
+     "text": "But simple RAG breaks in known ways."
+    },
+    {
+     "start": 132.972,
+     "end": 138.207,
+     "text": "If the search never finds the right chunk, the model answers from nothing, and guesses."
+    },
+    {
+     "start": 138.607,
+     "end": 144.379,
+     "text": "Exact strings, like error codes, match poorly by meaning. Keyword search catches them."
+    },
+    {
+     "start": 144.879,
+     "end": 149.521,
+     "text": "So when a RAG answer is wrong, look at what the search found before you touch the prompt."
+    },
+    {
+     "start": 149.921,
+     "end": 155.524,
+     "text": "And retrieved text is untrusted input. A document can hide instructions for the model."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 156.124,
+   "end": 176.433,
+   "lines": [
+    {
+     "start": 156.524,
+     "end": 163.611,
+     "text": "So, back to the late fee. The model never looked anything up. Your app found the rule, and put it in front of the model."
+    },
+    {
+     "start": 164.011,
+     "end": 169.445,
+     "text": "When the policy changes, update the doc, and index it again. No retraining."
+    },
+    {
+     "start": 169.845,
+     "end": 172.165,
+     "text": "Look it up first. Then answer."
+    },
+    {
+     "start": 172.565,
+     "end": 175.833,
+     "text": "Next comes evals: how you know that the bot really works."
+    }
+   ]
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 {
  "id": "w00",
  "title": "The whole map, in one sitting",
- "minutes": 120,
+ "minutes": 134,
  "goal": "By the end, you can draw the map of AI engineering from memory. You can also explain how each area connects to a single model call.",
  "guess": {
   "q": "You tell a model your name in one API call. In the next call you send only \"What is my name?\". What happens?",
@@ -54,6 +54,10 @@
   {
    "term": "Agent",
    "plain": "A model that asks your code to run functions, such as \"look up a payment\", again and again until a task is done."
+  },
+  {
+   "term": "MCP (Model Context Protocol)",
+   "plain": "An open standard to plug tools into AI apps. You write one server, and any app that speaks MCP can call its tools."
   },
   {
    "term": "Prompt injection",
@@ -253,7 +257,7 @@
   },
   {
    "h": "Agents: the model asks, your code acts",
-   "body": "So far, the model only writes text. Tool calling lets it ask your code to do something, such as a lookup of a payment or a search of the docs. An agent is a model that uses tools in a loop until a task is done. The [one-line definition of Simon Willison](https://simonwillison.net/2025/Sep/18/agents/) is the clearest: \"An LLM agent runs tools in a loop to achieve a goal.\"\n\nEach tool that you offer gets a short description:\n\n- A name.\n- What it does.\n- Its inputs, as a JSON schema.\n\nTool calling then works in five steps:\n\n1. You send the tool descriptions along with the request.\n2. The model decides that it needs a tool. It replies with a structured request, such as `get_payment_status` with `{\"payment_id\": \"P-123\"}`.\n3. Your code runs the real function.\n4. You send the result back to the model.\n5. The model answers, or asks for another tool.\n\nHere is the trap. The model never runs your function or calls your API. The [docs of Anthropic](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) say it plainly: \"Claude never executes code itself.\" The model asks, and your code acts. So your code is the place for the careful work:\n\n- Check permissions.\n- Validate inputs.\n- Write logs.\n\nA few tools that the provider hosts, such as web search, run on the side of the provider. Those are the exception.\n\nThe guide [\"Building effective agents\"](https://www.anthropic.com/engineering/building-effective-agents) from Anthropic draws a line between two designs:\n\n- A workflow runs the model and tools through code paths that you wrote ahead of time.\n- An agent lets the model choose its own next step, and which tool to use.\n- Workflows are cheaper and faster. They are also easier to test, so use one when you know the steps.\n- Agents fit open-ended tasks, where the steps depend on what the model finds. They cost more, and errors pile up.\n\nCommon workflow patterns have names:\n\n- Prompt chaining: the output of one call feeds the next call.\n- Routing: a first call picks which path handles the request.\n- Parallel calls: several calls run at once, and code merges the results.\n- Orchestrator and workers: one call splits the task and hands the parts to other calls.\n- Evaluator and optimizer: one call writes, another call critiques, and they repeat.\n\nMost \"agents\" in companies are really workflows. [Menlo Ventures](https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/) found that only 16% of enterprise deployments and 27% of startup deployments were true agents in late 2025. The advice of Anthropic is to start with the simplest thing, often one model call with retrieval and good examples.\n\nIf you know Temporal, this part feels familiar. Temporal is a tool that runs long, multi-step jobs, and resumes them after a crash. A Temporal workflow calls activities, the steps that do real work, in an order that you wrote. An agent picks its next activity, a tool call, at runtime. The old problems come back:\n\n- State.\n- Failures and retries.\n- Long waits.\n\n[Temporal says](https://temporal.io/news/temporal-raises-300M-to-make-agentic-ai-real-for-companies) that many AI companies use it to run long agent loops durably, so that the loops survive crashes and restarts. That is the claim of the vendor.\n\nA few rules keep agents safe and useful:\n\n- Set a step limit and a cost cap. A confused agent can loop and run up a bill.\n- Spend time on the tools. For one coding agent, the team at Anthropic spent more time on the tools than on the prompt.\n- In that project, the agent made the same mistakes again and again with relative file paths. A rule for full paths fixed it.\n- [The test of Anthropic](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): if a human cannot tell which tool to use, the agent probably cannot either.\n- Your code retries tool calls. So a \"pay bill\" tool must be idempotent: two runs have the same effect as one run. Otherwise, a retry pays twice.\n\nA few more terms come up in Weeks 8 and 9:\n\n- Short-term memory is the conversation itself. Long-term memory is more tools, such as tools that save and load notes.\n- A human approval step pauses the agent before a risky action, like a scheduled payment, until a person says yes.\n- MCP (Model Context Protocol) is an open standard to plug tools and data into AI apps.\n- In December 2025, Anthropic [gave MCP to the Agentic AI Foundation](https://serpapi.com/blog/the-state-of-mcp-everything-that-changed-in-h1-2026/), part of the Linux Foundation.\n- By mid-2026, the SDKs of MCP (software development kits, its official code libraries) had about 97 million downloads a month.\n- Sources disagree on its future. [One 2026 opinion piece](https://latent.space/p/ainews-ai-engineer-will-be-the-last) says that command-line tools replace MCP in agents.",
+   "body": "So far, the model only writes text. Tool calling lets it ask your code to do something, such as a lookup of a payment or a search of the docs. An agent is a model that uses tools in a loop until a task is done. The [one-line definition of Simon Willison](https://simonwillison.net/2025/Sep/18/agents/) is the clearest: \"An LLM agent runs tools in a loop to achieve a goal.\"\n\nEach tool that you offer gets a short description:\n\n- A name.\n- What it does.\n- Its inputs, as a JSON schema.\n\nTool calling then works in five steps:\n\n1. You send the tool descriptions along with the request.\n2. The model decides that it needs a tool. It replies with a structured request, such as `get_payment_status` with `{\"payment_id\": \"P-123\"}`.\n3. Your code runs the real function.\n4. You send the result back to the model.\n5. The model answers, or asks for another tool.\n\nHere is the trap. The model never runs your function or calls your API. The [docs of Anthropic](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) say it plainly: \"Claude never executes code itself.\" The model asks, and your code acts. So your code is the place for the careful work:\n\n- Check permissions.\n- Validate inputs.\n- Write logs.\n\nA few tools that the provider hosts, such as web search, run on the side of the provider. Those are the exception.\n\nThe guide [\"Building effective agents\"](https://www.anthropic.com/engineering/building-effective-agents) from Anthropic draws a line between two designs:\n\n- A workflow runs the model and tools through code paths that you wrote ahead of time.\n- An agent lets the model choose its own next step, and which tool to use.\n- Workflows are cheaper and faster. They are also easier to test, so use one when you know the steps.\n- Agents fit open-ended tasks, where the steps depend on what the model finds. They cost more, and errors pile up.\n\nCommon workflow patterns have names:\n\n- Prompt chaining: the output of one call feeds the next call.\n- Routing: a first call picks which path handles the request.\n- Parallel calls: several calls run at once, and code merges the results.\n- Orchestrator and workers: one call splits the task and hands the parts to other calls.\n- Evaluator and optimizer: one call writes, another call critiques, and they repeat.\n\nMost \"agents\" in companies are really workflows. [Menlo Ventures](https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/) found that only 16% of enterprise deployments and 27% of startup deployments were true agents in late 2025. The advice of Anthropic is to start with the simplest thing, often one model call with retrieval and good examples.\n\nIf you know Temporal, this part feels familiar. Temporal is a tool that runs long, multi-step jobs, and resumes them after a crash. A Temporal workflow calls activities, the steps that do real work, in an order that you wrote. An agent picks its next activity, a tool call, at runtime. The old problems come back:\n\n- State.\n- Failures and retries.\n- Long waits.\n\n[Temporal says](https://temporal.io/news/temporal-raises-300M-to-make-agentic-ai-real-for-companies) that many AI companies use it to run long agent loops durably, so that the loops survive crashes and restarts. That is the claim of the vendor.\n\nA few rules keep agents safe and useful:\n\n- Set a step limit and a cost cap. A confused agent can loop and run up a bill.\n- Spend time on the tools. For one coding agent, the team at Anthropic spent more time on the tools than on the prompt.\n- In that project, the agent made the same mistakes again and again with relative file paths. A rule for full paths fixed it.\n- [The test of Anthropic](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): if a human cannot tell which tool to use, the agent probably cannot either.\n- Your code retries tool calls. So a \"pay bill\" tool must be idempotent: two runs have the same effect as one run. Otherwise, a retry pays twice.\n\nTwo more terms come up in Weeks 8 and 9:\n\n- Short-term memory is the conversation itself. Long-term memory is more tools, such as tools that save and load notes.\n- A human approval step pauses the agent before a risky action, like a scheduled payment, until a person says yes.\n\nOne agent with a few good tools does a lot. Next, we look past one agent.",
    "refs": [
     {
      "title": "Building effective agents",
@@ -279,6 +283,38 @@
      "Add one line about the check that your code runs before the tool returns data."
     ],
     "expect": "A name, one sentence on what the tool does, and a schema with one field, `payment_id`. Your check is a permission check: the payment belongs to the user who asks."
+   }
+  },
+  {
+   "h": "Beyond one agent",
+   "body": "Picture your agent a month later. It answers payment questions, and it has three tools. Then three requests arrive in the same week:\n\n- The support team wants the same tools in its own chat app.\n- A teammate wants an agent framework, so that the team writes less code.\n- Your manager wants a team of agents: one to read the bills, one to pay them, and one to send receipts.\n\nEach request sounds like the next step up. Each one solves a real problem, and each one has a price. This section is a short map of all three. Each one gets a lesson of its own later: What MCP is (w09d1), Frameworks tour (w09d6) and Multi-agent setups (w09d3).\n\nStart with the tools. Right now, the tool code lives inside your agent. To share it, you copy the code into the other app and write glue for each tool. Two apps and three tools need six pieces of glue, and each new app adds three more.\n\nMCP (Model Context Protocol) is an open standard for that plug. You write one MCP server that offers your tools. Any app that speaks MCP can then find the tools and call them. [The official intro](https://modelcontextprotocol.io/docs/getting-started/intro) calls MCP \"a USB-C port for AI applications\". A few facts show how far it spread:\n\n- Anthropic started MCP. In December 2025, Anthropic [gave MCP to the Agentic AI Foundation](https://serpapi.com/blog/the-state-of-mcp-everything-that-changed-in-h1-2026/), part of the Linux Foundation.\n- By mid-2026, the SDKs of MCP (software development kits, its official code libraries) had about 97 million downloads a month.\n- Sources disagree on its future. [One 2026 opinion piece](https://latent.space/p/ainews-ai-engineer-will-be-the-last) says that command-line tools replace MCP in agents.\n\nMCP has limits too:\n\n- MCP wraps the API that you already have. Your business API stays where it is.\n- MCP only moves messages. [The spec](https://modelcontextprotocol.io/specification/2026-07-28) says that it cannot enforce security at the protocol level. So the permission checks still live in your code.\n- The tool descriptions of a server go into the context of your model. So a server from someone else is untrusted input. Check who publishes it before you connect.\n\nNext, the framework. An agent framework is a library that packages the parts of an agent for you:\n\n- A tool loop with a step limit.\n- State and memory between turns.\n- Pauses for human approval.\n- Tracing of every model call and tool call.\n\nLangGraph is one well-known example. Both big model vendors ship an agent SDK too, and Quarkus LangChain4j brings the same ideas to the JVM.\n\nA framework saves you code. It also makes choices for you, and some of them stay out of sight. The guide [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) from Anthropic says \"Start by calling LLM APIs directly\". Its reason: frameworks can hide the prompts and the responses, so a bug is harder to find. [12-Factor Agents](https://github.com/humanlayer/12-factor-agents) from HumanLayer says \"Own your control flow\". Neither guide says never. Before you depend on a framework, log the exact request that it sends.\n\nLast, the team of agents. A multi-agent setup splits one task across several agents. Each agent runs its own loop, with a context of its own. Usually a lead agent splits the work and combines the results. Workers each do one part with a fresh, small context.\n\nPicture the new hire again, now with three more new hires. A manager gives each of them a short brief, and each one sees only that brief. Their desks stay clean. Yet nobody sees what the others decided.\n\nThe evidence cuts both ways:\n\n- The [research system of Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system) beat a single agent by 90.2% on an internal research eval. Its workers searched in parallel.\n- That system used about 15 times the tokens of a chat.\n- [Google Research](https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/) tested 180 setups. On a planning task where each step depends on the last, every multi-agent variant did worse than one agent, by 39% to 70%.\n- [Walden Yan at Cognition argues](https://cognition.com/blog/dont-build-multi-agents) that each action carries choices that nobody wrote down. A worker that cannot see them makes different ones.\n\nSo split a task only when its parts can run on their own. Then check the result of each worker in code, before the lead uses it. A payment flow fails that test, because each step needs the result of the step before.\n\nAll three ideas sit on the same loop: the model asks, and your code acts. Next, we take that loop to real users, in production.",
+   "refs": [
+    {
+     "title": "What is the Model Context Protocol? (MCP docs)",
+     "url": "https://modelcontextprotocol.io/docs/getting-started/intro",
+     "kind": "docs"
+    },
+    {
+     "title": "How we built our multi-agent research system",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "kind": "read"
+    },
+    {
+     "title": "12-Factor Agents (HumanLayer)",
+     "url": "https://github.com/humanlayer/12-factor-agents",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Pick the right step up",
+    "minutes": 3,
+    "steps": [
+     "For each request below, pick MCP, a framework, one agent or a team of agents.",
+     "Request 1: a second app needs your three payment tools.",
+     "Request 2: your team wants approval pauses and tracing, with less code of its own.",
+     "Request 3: a payment flow finds a bill, checks the amount, then schedules the payment."
+    ],
+    "expect": "MCP for request 1: one server, and any app that speaks MCP can call it. A framework for request 2, after you log the exact requests that it sends. One agent for request 3, because each step needs the result of the step before."
    }
   },
   {
@@ -450,6 +486,7 @@
   "RAG finds the right chunks of your docs and pastes them into the prompt. When answers go wrong, check retrieval first.",
   "Evals start with reading traces. Grade pass or fail, with code where you can and a checked LLM judge where you cannot.",
   "The model asks for tools, and your code runs them. Prefer workflows, and use agents when you cannot plan the steps.",
+  "MCP shares tools across apps, and a framework packages the loop. Split a task across agents only when its parts stand alone.",
   "Prompt injection has no filter fix. Never give one agent private data, untrusted input and a way to send data out.",
   "Fine-tuning changes the weights. Try prompts, RAG and tools first, and measure each step with evals."
  ],
@@ -557,6 +594,7 @@
    "Why each call starts from zero",
    "How RAG puts the right text in the prompt",
    "Who runs a tool: the model or your code",
+   "What MCP, frameworks and agent teams add, and what they cost",
    "What evals, production and fine-tuning add"
   ],
   "steps": [
@@ -611,8 +649,18 @@
     ]
    },
    {
-    "t": "Evals, production and fine-tuning wrap the call",
+    "t": "Each step past one agent has a price",
     "sec": 7,
+    "b": "MCP shares your tools with any app. A framework packages the loop. A team of agents splits one task between a lead and its workers.",
+    "c": [
+     "next",
+     "Rule",
+     "Split a task across agents only when its parts stand alone, and check each result in code."
+    ]
+   },
+   {
+    "t": "Evals, production and fine-tuning wrap the call",
+    "sec": 8,
     "b": "Evals score the answers on a fixed test set. Production adds cost control, traces and guardrails. Fine-tuning changes the weights.",
     "c": [
      "next",

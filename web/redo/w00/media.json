@@ -10,6 +10,12 @@
    "duration": 196.547
   },
   {
+   "slug": "w00-beyond",
+   "title": "Beyond one agent",
+   "after": 7,
+   "duration": 186.572
+  },
+  {
    "slug": "w00-evals",
    "title": "Evals: how you know it works",
    "after": 5,
@@ -30,14 +36,20 @@
   {
    "slug": "w00-prod",
    "title": "Production: five dials",
-   "after": 7,
+   "after": 8,
    "duration": 194.801
   },
   {
+   "slug": "w00-rag",
+   "title": "RAG: look it up first, then answer",
+   "after": 4,
+   "duration": 176.433
+  },
+  {
    "slug": "w00-ragtune",
-   "title": "RAG or fine-tuning: which comes first",
-   "after": 8,
-   "duration": 195.718
+   "title": "Fine-tuning: the last thing to try",
+   "after": 9,
+   "duration": 188.456
   },
   {
    "slug": "w00-tokens",
@@ -192,6 +204,158 @@
     192.547,
     195.347,
     "The model asks. Your code acts."
+   ]
+  ],
+  "w00-beyond": [
+   [
+    0.4,
+    4.641,
+    "Your agent works. It answers payment questions with three tools."
+   ],
+   [
+    5.141,
+    13.177,
+    "Then three requests arrive. Another app wants the same tools. A teammate wants a framework. And your manager wants a team of agents."
+   ],
+   [
+    13.577,
+    17.43,
+    "Is each one the next step up? Pause, and make a guess."
+   ],
+   [
+    18.43,
+    22.994,
+    "Start with the tools. Right now, the tool code lives inside your agent."
+   ],
+   [
+    23.394,
+    30.172,
+    "The support team wants the same tools in its chat app. So you copy the code, and you write glue for each tool."
+   ],
+   [
+    30.572,
+    35.237,
+    "Two apps and three tools need six pieces of glue. Each new app adds three more."
+   ],
+   [
+    35.637,
+    38.666,
+    "The wish: write the tools once, and plug them into any app."
+   ],
+   [
+    39.666,
+    44.74,
+    "That plug has a name: M C P, the Model Context Protocol."
+   ],
+   [
+    45.14,
+    52.77,
+    "You write one M C P server that offers your tools. Any app that speaks M C P can find the tools and call them."
+   ],
+   [
+    53.17,
+    57.178,
+    "Its own docs call it a U S B C port for A I apps."
+   ],
+   [
+    58.178,
+    64.995,
+    "But M C P only moves messages. Its spec says that it cannot enforce security at the protocol level."
+   ],
+   [
+    65.495,
+    69.583,
+    "So the permission checks still live in your code, the same as before."
+   ],
+   [
+    69.983,
+    76.987,
+    "And the tool descriptions of a server go into the context of your model. So check who publishes a server before you connect it."
+   ],
+   [
+    77.987,
+    84.29,
+    "Next, the framework. A teammate asks: why write our own loop, when a library gives us all of it?"
+   ],
+   [
+    84.99,
+    91.741,
+    "An agent framework packages the parts for you: the tool loop, state between turns, approval pauses, and tracing."
+   ],
+   [
+    92.141,
+    97.086,
+    "The catch: a framework can hide the prompts and the responses, so a bug is harder to find."
+   ],
+   [
+    97.486,
+    105.802,
+    "Anthropic advises direct calls to the model A P I first. And before you depend on a framework, log the exact request that it sends."
+   ],
+   [
+    106.802,
+    112.23,
+    "Last, the team of agents. Picture the new hire again, now with three more new hires."
+   ],
+   [
+    112.63,
+    117.97,
+    "A manager splits the work, hands each one a short brief, and combines the results."
+   ],
+   [
+    118.37,
+    125.446,
+    "Each new hire sees only their own brief. Their desks stay clean, and yet nobody sees what the others decided."
+   ],
+   [
+    125.846,
+    132.46,
+    "Map it. The manager is the lead agent. The new hires are the workers, each with a context of its own."
+   ],
+   [
+    133.46,
+    138.445,
+    "So does a team beat one agent? Pause, and make a guess."
+   ],
+   [
+    140.745,
+    147.838,
+    "On research, where the parts run in parallel, a team at Anthropic beat a single agent by about ninety percent."
+   ],
+   [
+    148.338,
+    151.336,
+    "But it used about fifteen times the tokens of a chat."
+   ],
+   [
+    151.736,
+    157.895,
+    "And on a planning task, where each step depends on the last, every team in a Google study did worse than one agent."
+   ],
+   [
+    158.895,
+    164.946,
+    "So, back to the three requests. Each one is a real step up, and each one has a price."
+   ],
+   [
+    165.346,
+    171.956,
+    "M C P shares your tools, and your code still checks them. A framework saves code, so log what it sends."
+   ],
+   [
+    172.356,
+    175.24,
+    "A team of agents helps only when the parts stand alone."
+   ],
+   [
+    175.64,
+    182.067,
+    "Each one gets a lesson of its own later: What M C P is, the Frameworks tour, and Multi-agent setups."
+   ],
+   [
+    182.467,
+    185.972,
+    "Next comes production: what changes when real users arrive."
    ]
   ],
   "w00-evals": [
@@ -822,171 +986,338 @@
     "A demo works in a day. Production is the rest of the work."
    ]
   ],
-  "w00-ragtune": [
+  "w00-rag": [
    [
-    0.8,
-    6.239,
-    "The fee policy changes. Your bot still gives the old rule, with full confidence."
+    0.4,
+    4.76,
+    "A customer asks your bot: I was late once. Can you waive the fee?"
    ],
    [
-    7.189,
-    10.315,
-    "A teammate says: fine-tune the model on our docs."
+    5.46,
+    11.179,
+    "Your fee policy says yes, once a year, with autopay. The bot says no, with full confidence."
    ],
    [
-    11.265,
-    15.706,
-    "Is fine-tuning the right fix? Pause, and make a guess."
+    11.579,
+    17.454,
+    "The policy sits in your docs folder. So why did the model not read it? Pause, and make a guess."
    ],
    [
-    17.706,
-    23.393,
-    "Start with what you know. The model learned from public text, up to a knowledge cutoff."
+    18.454,
+    23.512,
+    "Many people think that the model looks things up on its own. By default, it does not."
    ],
    [
-    24.343,
-    27.258,
-    "Your fee policy was never part of that text."
+    23.912,
+    29.613,
+    "It learned from public text, up to a knowledge cutoff. Your fee policy was never part of that text."
    ],
    [
-    28.208,
-    32.356,
-    "A model knows only its training data, plus what is in the request."
+    30.113,
+    33.935,
+    "So it rebuilds a likely answer from the blurry memory in its weights."
    ],
    [
-    33.506,
-    38.243,
-    "So the new rule must reach the model somehow. Two tools can do that."
+    34.335,
+    37.209,
+    "The model can only read what your app puts in the request."
    ],
    [
-    40.243,
-    45.291,
-    "Fine-tuning trains an existing model further on your own examples, so its weights change."
+    38.209,
+    44.187,
+    "Back to our brilliant new hire with no memory. They read a huge library, but never your fee policy."
    ],
    [
-    46.241,
-    50.757,
-    "Rag leaves the model alone. Look it up first, then answer."
+    44.587,
+    48.9,
+    "Ask them about the late fee, and they guess from a general sense of how fees work."
    ],
    [
-    51.707,
-    57.861,
-    "Your app searches your documents, pastes the best passages into the prompt, and the model answers from them."
+    49.4,
+    54.334,
+    "So you hand them the right binder, open at the right page. Now they answer from the rule."
    ],
    [
-    58.811,
-    63.713,
-    "One tool changes the model. The other changes only what the model reads."
+    54.734,
+    61.696,
+    "Map it. The binder is the text in the context window. The new hire stays the same. Only what they read changes."
    ],
    [
-    65.713,
-    68.814,
-    "Picture the model as a brilliant new hire with no memory."
+    62.696,
+    67.403,
+    "This idea has a name: RAG, short for retrieval augmented generation."
    ],
    [
-    69.764,
-    72.926,
-    "Rag hands them the right binder, open at the right page."
+    67.803,
+    71.446,
+    "Retrieval: search your documents for the passages that match the question."
    ],
    [
-    73.876,
-    75.926,
-    "Fine-tuning sends them on a training course."
+    71.846,
+    77.432,
+    "Augmented: add those passages to the prompt. Generation: the model writes the answer from them."
    ],
    [
-    76.876,
-    82.639,
-    "Map it. The binder is the text in the context window. The course changes the weights."
-   ],
-   [
-    84.639,
-    88.227,
-    "Now the policy changes again. Which tool keeps up?"
-   ],
-   [
-    89.627,
-    95.968,
-    "With Rag, you update the doc, and index it again. The next answer uses the new rule, with no retraining."
-   ],
-   [
-    96.918,
-    103.719,
-    "With fine-tuning, the old rule sits in the weights. A tuned model still has a cutoff, and it goes stale again."
-   ],
-   [
-    104.669,
-    110.019,
+    77.832,
+    82.535,
     "Karpathy puts it well: knowledge in the weights is fuzzy, and text in the context is sharp."
    ],
    [
-    112.019,
-    116.22,
+    83.535,
+    88.37,
+    "So how does your app find the right page? Ahead of time, it builds an index."
+   ],
+   [
+    88.77,
+    92.094,
+    "It splits your documents into chunks of a few hundred tokens."
+   ],
+   [
+    92.494,
+    99.083,
+    "It turns each chunk into an embedding, a list of numbers for its meaning, and stores both in a vector database."
+   ],
+   [
+    99.483,
+    104.747,
+    "Why split into chunks? One embedding for a whole document blurs all its topics together."
+   ],
+   [
+    105.747,
+    110.847,
+    "Now the question arrives. The app turns it into an embedding with the same model."
+   ],
+   [
+    111.247,
+    118.578,
+    "The database finds the closest chunks. The question never says waiver policy, and yet its meaning lands near the waiver chunk."
+   ],
+   [
+    118.978,
+    125.319,
+    "The app puts the top few chunks into the prompt, with a rule: answer only from these, and cite the chunk."
+   ],
+   [
+    125.819,
+    128.863,
+    "Now the bot says yes, and it cites the waiver chunk."
+   ],
+   [
+    129.863,
+    132.572,
+    "But simple RAG breaks in known ways."
+   ],
+   [
+    132.972,
+    138.207,
+    "If the search never finds the right chunk, the model answers from nothing, and guesses."
+   ],
+   [
+    138.607,
+    144.379,
+    "Exact strings, like error codes, match poorly by meaning. Keyword search catches them."
+   ],
+   [
+    144.879,
+    149.521,
+    "So when a RAG answer is wrong, look at what the search found before you touch the prompt."
+   ],
+   [
+    149.921,
+    155.524,
+    "And retrieved text is untrusted input. A document can hide instructions for the model."
+   ],
+   [
+    156.524,
+    163.611,
+    "So, back to the late fee. The model never looked anything up. Your app found the rule, and put it in front of the model."
+   ],
+   [
+    164.011,
+    169.445,
+    "When the policy changes, update the doc, and index it again. No retraining."
+   ],
+   [
+    169.845,
+    172.165,
+    "Look it up first. Then answer."
+   ],
+   [
+    172.565,
+    175.833,
+    "Next comes evals: how you know that the bot really works."
+   ]
+  ],
+  "w00-ragtune": [
+   [
+    0.4,
+    3.693,
+    "Your bot now answers from your docs, and the facts are right."
+   ],
+   [
+    4.193,
+    8.803,
+    "But the replies sound stiff, and the format changes from one answer to the next."
+   ],
+   [
+    9.204,
+    15.735,
+    "A teammate says: time to fine-tune. Is that the first thing to try? Pause, and make a guess."
+   ],
+   [
+    16.735,
+    23.087,
+    "Start with what you know: the map. Every other box changes what you send to the model, or what you do with its reply."
+   ],
+   [
+    23.487,
+    29.288,
+    "Fine-tuning is different. It trains an existing model further on your own examples, so its weights change."
+   ],
+   [
+    29.688,
+    34.993,
+    "It sounds like the obvious way to teach a model your business. In practice, teams usually try it last."
+   ],
+   [
+    35.393,
+    38.72,
+    "Only eight and a half percent of the A I engineer job postings named it."
+   ],
+   [
+    39.72,
+    42.469,
+    "Back to our brilliant new hire with no memory."
+   ],
+   [
+    42.869,
+    47.352,
+    "RAG hands them the right binder. Fine-tuning sends them on a training course."
+   ],
+   [
+    47.752,
+    52.979,
+    "Map it. The binder is the text in the context window. The course changes the weights."
+   ],
+   [
+    53.379,
+    58.374,
+    "A new binder takes minutes. A course takes time, money, and good examples."
+   ],
+   [
+    59.374,
+    65.643,
+    "So can a course teach them a fact? Say the fee policy changes again. Which tool keeps up?"
+   ],
+   [
+    66.343,
+    73.05,
+    "With RAG, you update the doc, and index it again. The next answer uses the new rule, with no retraining."
+   ],
+   [
+    73.45,
+    79.959,
+    "With fine-tuning, the old rule sits in the weights. A tuned model still has a cutoff, and it goes stale again."
+   ],
+   [
+    80.359,
+    87.863,
+    "Fine-tuning does not fully stop prompt injection either. And when a better model ships, your tuned model can fall behind."
+   ],
+   [
+    88.863,
+    92.564,
     "So when does fine-tuning pay off? Not for facts."
    ],
    [
-    117.17,
-    124.725,
+    92.964,
+    100.168,
     "To shape tone and format, try prompts and examples first. They are fast to change and easy to test."
    ],
    [
-    125.675,
-    130.364,
+    100.568,
+    105.257,
     "Fine-tune when a style or a format does not hold steady through prompts alone."
    ],
    [
-    131.314,
-    137.44,
+    105.657,
+    111.784,
     "A small tuned model can also replace a big general model for one narrow task, and save cost."
    ],
    [
-    139.44,
-    145.898,
+    112.784,
+    118.891,
     "And fine-tuning has a price. It needs good examples, each one an input with the ideal output."
    ],
    [
-    146.848,
-    152.626,
+    119.291,
+    125.069,
     "It needs compute, and a loop: train, compare with the original model on your evals, and repeat."
    ],
    [
-    153.576,
-    156.402,
+    125.469,
+    128.295,
     "And without an eval set, you cannot tell whether tuning helped."
    ],
    [
-    158.402,
-    159.738,
+    129.295,
+    135.306,
+    "Full fine-tuning updates all the billions of weights of a model, and it needs large, costly G P Us."
+   ],
+   [
+    135.706,
+    144.05,
+    "A cheaper method has a name: LoRA, short for low-rank adaptation. It freezes the original weights, and trains a small adapter on top."
+   ],
+   [
+    144.55,
+    147.745,
+    "So you can tune a small open model on a single G P U."
+   ],
+   [
+    148.745,
+    150.081,
     "So use this order."
    ],
    [
-    160.688,
-    166.264,
-    "Start with a prompt. Add Rag for facts. Add tools for actions."
+    150.481,
+    155.157,
+    "Start with a prompt. Add RAG for facts. Add tools for actions."
    ],
    [
-    167.214,
-    170.196,
+    155.557,
+    158.539,
     "Fine-tune only for behavior that nothing else fixes."
    ],
    [
-    171.146,
-    173.02,
+    158.939,
+    160.813,
     "And run evals at every step."
    ],
    [
-    175.02,
-    181.368,
-    "So, back to the old fee rule. The fix is Rag: put the new policy in front of the model."
+    161.813,
+    167.664,
+    "So, back to the stiff replies. First, add tone rules and two example replies to the prompt."
    ],
    [
-    182.318,
-    187.651,
-    "Rag changes what the model reads. Fine-tuning changes the model itself."
+    168.064,
+    172.517,
+    "If the style still does not hold, fine-tune, and measure the result with evals."
    ],
    [
-    188.601,
-    194.518,
+    172.917,
+    177.358,
+    "RAG changes what the model reads. Fine-tuning changes the model itself."
+   ],
+   [
+    177.758,
+    183.351,
     "Facts go in the context. Behavior goes in the weights, and only as the last thing to try."
+   ],
+   [
+    183.751,
+    187.856,
+    "Next comes What an A I engineer does: a closer look at the job itself."
    ]
   ],
   "w00-tokens": [
@@ -1378,6 +1709,210 @@
     [
      194.395,
      0.802
+    ]
+   ]
+  },
+  "w00-beyond": {
+   "algieba": [
+    [
+     0.4,
+     1.146
+    ],
+    [
+     1.996,
+     2.495
+    ],
+    [
+     5.141,
+     1.679
+    ],
+    [
+     7.27,
+     1.615
+    ],
+    [
+     9.235,
+     1.728
+    ],
+    [
+     11.313,
+     1.714
+    ],
+    [
+     13.577,
+     1.615
+    ],
+    [
+     15.792,
+     1.488
+    ],
+    [
+     18.43,
+     1.169
+    ],
+    [
+     20.049,
+     2.795
+    ],
+    [
+     23.394,
+     2.68
+    ],
+    [
+     26.524,
+     3.498
+    ],
+    [
+     30.572,
+     2.596
+    ],
+    [
+     33.518,
+     1.569
+    ],
+    [
+     35.637,
+     2.878
+    ],
+    [
+     39.666,
+     4.924
+    ],
+    [
+     45.14,
+     3.217
+    ],
+    [
+     48.707,
+     3.913
+    ],
+    [
+     53.17,
+     3.858
+    ],
+    [
+     58.178,
+     2.739
+    ],
+    [
+     61.267,
+     3.578
+    ],
+    [
+     65.495,
+     3.938
+    ],
+    [
+     69.983,
+     3.779
+    ],
+    [
+     74.213,
+     2.625
+    ],
+    [
+     77.987,
+     1.257
+    ],
+    [
+     79.694,
+     4.446
+    ],
+    [
+     84.99,
+     6.601
+    ],
+    [
+     92.141,
+     4.796
+    ],
+    [
+     97.486,
+     3.83
+    ],
+    [
+     101.667,
+     3.986
+    ],
+    [
+     106.802,
+     1.575
+    ],
+    [
+     108.727,
+     3.352
+    ],
+    [
+     112.63,
+     5.19
+    ],
+    [
+     118.37,
+     2.348
+    ],
+    [
+     121.067,
+     4.229
+    ],
+    [
+     125.846,
+     0.626
+    ],
+    [
+     126.923,
+     1.55
+    ],
+    [
+     128.823,
+     3.487
+    ],
+    [
+     133.46,
+     2.457
+    ],
+    [
+     136.516,
+     1.779
+    ],
+    [
+     140.745,
+     6.943
+    ],
+    [
+     148.338,
+     2.847
+    ],
+    [
+     151.736,
+     6.009
+    ],
+    [
+     158.895,
+     2.026
+    ],
+    [
+     161.271,
+     3.526
+    ],
+    [
+     165.346,
+     3.244
+    ],
+    [
+     168.94,
+     2.867
+    ],
+    [
+     172.356,
+     2.734
+    ],
+    [
+     175.64,
+     6.277
+    ],
+    [
+     182.467,
+     3.355
     ]
    ]
   },
@@ -2133,215 +2668,455 @@
     ]
    ]
   },
-  "w00-ragtune": {
+  "w00-rag": {
    "algieba": [
     [
-     0.8,
-     1.35
+     0.4,
+     2.837
     ],
     [
-     3.05,
-     3.038
+     3.587,
+     1.023
     ],
     [
-     7.189,
-     2.976
+     5.46,
+     2.959
     ],
     [
-     11.265,
-     1.586
+     8.769,
+     2.259
     ],
     [
-     13.95,
-     1.605
+     11.579,
+     1.899
     ],
     [
-     17.706,
-     1.215
+     13.928,
+     1.51
     ],
     [
-     19.621,
-     3.622
+     16.037,
+     1.266
     ],
     [
-     24.343,
-     2.765
-    ],
-    [
-     28.208,
-     3.998
-    ],
-    [
-     33.506,
-     2.402
-    ],
-    [
-     36.608,
-     1.485
-    ],
-    [
-     40.243,
-     4.898
-    ],
-    [
-     46.241,
-     1.889
-    ],
-    [
-     48.83,
-     1.777
-    ],
-    [
-     51.707,
-     6.004
-    ],
-    [
-     58.811,
-     1.711
-    ],
-    [
-     61.222,
-     2.342
-    ],
-    [
-     65.713,
+     18.454,
      2.95
     ],
     [
-     69.764,
-     3.013
+     21.754,
+     1.608
     ],
     [
-     73.876,
-     1.9
+     23.912,
+     2.894
     ],
     [
-     76.876,
-     0.502
+     27.156,
+     2.307
     ],
     [
-     78.278,
-     2.152
+     30.113,
+     3.672
     ],
     [
-     81.13,
-     1.359
+     34.335,
+     2.725
     ],
     [
-     84.639,
-     1.659
+     38.209,
+     2.252
     ],
     [
-     86.998,
-     1.079
+     40.811,
+     3.226
     ],
     [
-     89.627,
-     2.601
+     44.587,
+     4.163
     ],
     [
-     92.929,
-     2.889
+     49.4,
+     3.027
     ],
     [
-     96.918,
-     2.518
+     52.877,
+     1.307
     ],
     [
-     100.135,
-     3.434
+     54.734,
+     0.65
     ],
     [
-     104.669,
-     5.2
+     55.834,
+     2.332
     ],
     [
-     112.019,
-     1.956
+     58.516,
+     1.324
     ],
     [
-     115.075,
-     0.995
+     60.19,
+     1.356
     ],
     [
-     117.17,
-     4.389
+     62.696,
+     4.556
     ],
     [
-     122.259,
-     2.316
+     67.803,
+     3.494
     ],
     [
-     125.675,
-     4.539
+     71.846,
+     2.57
     ],
     [
-     131.314,
-     5.976
+     74.766,
+     2.516
     ],
     [
-     139.44,
-     1.686
+     77.832,
+     4.553
     ],
     [
-     141.826,
-     3.921
+     83.535,
+     2.045
     ],
     [
-     146.848,
-     5.629
+     86.18,
+     2.04
     ],
     [
-     153.576,
-     2.675
+     88.77,
+     3.174
     ],
     [
-     158.402,
-     1.187
+     92.494,
+     6.438
     ],
     [
-     160.688,
-     1.067
+     99.483,
+     1.275
     ],
     [
-     162.655,
-     1.306
+     101.358,
+     3.239
     ],
     [
-     164.861,
-     1.253
+     105.747,
+     1.558
     ],
     [
-     167.214,
-     2.832
+     107.755,
+     2.943
     ],
     [
-     171.146,
-     1.724
+     111.247,
+     2.419
     ],
     [
-     175.02,
+     114.016,
+     4.412
+    ],
+    [
+     118.978,
+     6.191
+    ],
+    [
+     125.819,
+     2.894
+    ],
+    [
+     129.863,
+     2.56
+    ],
+    [
+     132.972,
+     5.084
+    ],
+    [
+     138.607,
+     3.6
+    ],
+    [
+     142.557,
+     1.672
+    ],
+    [
+     144.879,
+     4.492
+    ],
+    [
+     149.921,
+     2.624
+    ],
+    [
+     152.895,
+     2.478
+    ],
+    [
+     156.524,
+     1.506
+    ],
+    [
+     158.379,
+     2.135
+    ],
+    [
+     160.864,
+     2.597
+    ],
+    [
+     164.011,
+     4.001
+    ],
+    [
+     168.361,
+     0.934
+    ],
+    [
+     169.845,
+     0.895
+    ],
+    [
+     171.291,
+     0.724
+    ],
+    [
+     172.565,
+     3.118
+    ]
+   ]
+  },
+  "w00-ragtune": {
+   "algieba": [
+    [
+     0.4,
+     3.143
+    ],
+    [
+     4.193,
+     4.461
+    ],
+    [
+     9.204,
+     2.351
+    ],
+    [
+     11.905,
+     1.541
+    ],
+    [
+     14.046,
+     1.539
+    ],
+    [
+     16.735,
+     1.769
+    ],
+    [
+     18.854,
+     4.083
+    ],
+    [
+     23.487,
+     1.234
+    ],
+    [
+     25.171,
+     3.967
+    ],
+    [
+     29.688,
+     2.749
+    ],
+    [
+     32.787,
+     2.056
+    ],
+    [
+     35.393,
+     3.177
+    ],
+    [
+     39.72,
+     2.599
+    ],
+    [
+     42.869,
+     1.732
+    ],
+    [
+     44.951,
+     2.251
+    ],
+    [
+     47.752,
+     0.59
+    ],
+    [
+     48.792,
+     2.242
+    ],
+    [
+     51.384,
+     1.445
+    ],
+    [
+     53.379,
+     1.443
+    ],
+    [
+     55.172,
+     3.051
+    ],
+    [
+     59.374,
+     1.708
+    ],
+    [
+     61.682,
      2.22
     ],
     [
-     177.94,
-     3.277
+     64.252,
+     1.241
     ],
     [
-     182.318,
-     2.506
+     66.343,
+     3.083
     ],
     [
-     185.524,
-     1.977
+     69.776,
+     3.125
     ],
     [
-     188.601,
-     1.496
+     73.45,
+     2.529
     ],
     [
-     190.797,
-     3.571
+     76.33,
+     3.48
+    ],
+    [
+     80.359,
+     2.933
+    ],
+    [
+     83.643,
+     4.07
+    ],
+    [
+     88.863,
+     1.956
+    ],
+    [
+     91.418,
+     0.995
+    ],
+    [
+     92.964,
+     4.389
+    ],
+    [
+     97.702,
+     2.316
+    ],
+    [
+     100.568,
+     4.539
+    ],
+    [
+     105.657,
+     5.976
+    ],
+    [
+     112.784,
+     1.686
+    ],
+    [
+     114.82,
+     3.921
+    ],
+    [
+     119.291,
+     5.629
+    ],
+    [
+     125.469,
+     2.675
+    ],
+    [
+     129.295,
+     5.861
+    ],
+    [
+     135.706,
+     4.48
+    ],
+    [
+     140.535,
+     3.364
+    ],
+    [
+     144.55,
+     3.045
+    ],
+    [
+     148.745,
+     1.187
+    ],
+    [
+     150.481,
+     1.067
+    ],
+    [
+     151.998,
+     1.306
+    ],
+    [
+     153.754,
+     1.253
+    ],
+    [
+     155.557,
+     2.832
+    ],
+    [
+     158.939,
+     1.724
+    ],
+    [
+     161.813,
+     2.18
+    ],
+    [
+     164.344,
+     3.171
+    ],
+    [
+     168.064,
+     4.303
+    ],
+    [
+     172.917,
+     1.923
+    ],
+    [
+     175.19,
+     2.018
+    ],
+    [
+     177.758,
+     1.344
+    ],
+    [
+     179.452,
+     3.749
+    ],
+    [
+     183.751,
+     3.955
     ]
    ]
   },
@@ -2564,18 +3339,20 @@
  },
  "vlen": {
   "w00-agents": "3:16",
+  "w00-beyond": "3:06",
   "w00-evals": "3:18",
   "w00-forget": "2:55",
   "w00-map": "2:58",
   "w00-prod": "3:14",
-  "w00-ragtune": "3:15",
+  "w00-rag": "2:56",
+  "w00-ragtune": "3:08",
   "w00-tokens": "3:14"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w00.mp3",
-    "duration": 534.68,
+    "duration": 610.89,
     "chapters": [
      {
       "title": "A picture everyone nods at",
@@ -2598,16 +3375,16 @@
       "t": 266.54
      },
      {
-      "title": "Evals and agents",
+      "title": "Evals, agents and beyond",
       "t": 330.02
      },
      {
       "title": "Production and fine-tuning",
-      "t": 401.56
+      "t": 477.77
      },
      {
       "title": "The route from here",
-      "t": 465.37
+      "t": 541.59
      }
     ]
    }

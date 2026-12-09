@@ -1,0 +1,87 @@
+{
+ "slug": "w00-rag",
+ "title": "RAG: look it up first, then answer",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A customer asks your bot: I was late once. Can you waive the fee?",
+    "Your fee policy says yes, once a year, with autopay. The bot says no, with full confidence.",
+    "The policy sits in your docs folder. So why did the model not read it? Pause, and make a guess. ..."
+   ]
+  },
+  {
+   "id": "blur",
+   "beat": "FAMILIAR + WRONG MODEL",
+   "lines": [
+    "Many people think that the model looks things up on its own. By default, it does not.",
+    "It learned from public text, up to a knowledge cutoff. Your fee policy was never part of that text.",
+    "So it rebuilds a likely answer from the blurry memory in its weights.",
+    "The model can only read what your app puts in the request."
+   ]
+  },
+  {
+   "id": "hire",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to our brilliant new hire with no memory. They read a huge library, but never your fee policy.",
+    "Ask them about the late fee, and they guess from a general sense of how fees work.",
+    "So you hand them the right binder, open at the right page. Now they answer from the rule.",
+    "Map it. The binder is the text in the context window. The new hire stays the same. Only what they read changes."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This idea has a name: RAG, short for retrieval augmented generation.",
+    "Retrieval: search your documents for the passages that match the question.",
+    "Augmented: add those passages to the prompt. Generation: the model writes the answer from them.",
+    "Karpathy puts it well: knowledge in the weights is fuzzy, and text in the context is sharp."
+   ]
+  },
+  {
+   "id": "index",
+   "beat": "SHRINK + SHOW",
+   "lines": [
+    "So how does your app find the right page? Ahead of time, it builds an index.",
+    "It splits your documents into chunks of a few hundred tokens.",
+    "It turns each chunk into an embedding, a list of numbers for its meaning, and stores both in a vector database.",
+    "Why split into chunks? One embedding for a whole document blurs all its topics together."
+   ]
+  },
+  {
+   "id": "answer",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now the question arrives. The app turns it into an embedding with the same model.",
+    "The database finds the closest chunks. The question never says waiver policy, and yet its meaning lands near the waiver chunk.",
+    "The app puts the top few chunks into the prompt, with a rule: answer only from these, and cite the chunk.",
+    "Now the bot says yes, and it cites the waiver chunk."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "BREAK + GUARDRAIL",
+   "lines": [
+    "But simple RAG breaks in known ways.",
+    "If the search never finds the right chunk, the model answers from nothing, and guesses.",
+    "Exact strings, like error codes, match poorly by meaning. Keyword search catches them.",
+    "So when a RAG answer is wrong, look at what the search found before you touch the prompt.",
+    "And retrieved text is untrusted input. A document can hide instructions for the model."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the late fee. The model never looked anything up. Your app found the rule, and put it in front of the model.",
+    "When the policy changes, update the doc, and index it again. No retraining.",
+    "Look it up first. Then answer.",
+    "Next comes evals: how you know that the bot really works."
+   ]
+  }
+ ]
+}

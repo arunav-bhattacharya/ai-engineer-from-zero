@@ -1,0 +1,88 @@
+{
+ "slug": "w06d3-hyde",
+ "title": "HyDE, and what the evidence says",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Multi-query rephrases the question. HyDE goes one step further, and it sounds backwards.",
+    "The model writes a made-up answer, and you search with that answer instead of the question."
+   ]
+  },
+  {
+   "id": "fees",
+   "beat": "SHOW",
+   "lines": [
+    "A customer types only one word, fees, as the question. The model writes a short paragraph full of words from help docs, such as debit card and a fee for a returned payment."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "WHY",
+   "lines": [
+    "Why does that work? A question and a paragraph from a help doc look different, so the vector of the question can land far from the chunks.",
+    "A fake answer looks like a real paragraph, so its vector lands near the real chunk."
+   ]
+  },
+  {
+   "id": "sketch",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a police sketch artist. The witness cannot point to a photo, so the artist draws a face, and the detectives compare that sketch with the photos on file.",
+    "Now map it. The words of the witness are the question, the sketch is the fake answer, and the photos on file are your chunks. The sketch can show a scar that the real person does not have."
+   ]
+  },
+  {
+   "id": "paper",
+   "beat": "SHOW",
+   "lines": [
+    "The HyDE paper tested this with an embedding model trained without labeled data. HyDE beat that model on its own, and it came close to models trained on labeled pairs.",
+    "The paper also says that the fake text can contain false details, like that scar. The embedding keeps the general meaning, and it loses most of the false specifics."
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Three rules keep HyDE safe. Use the fake answer for vector search only, because B M twenty-five still uses the real question. Never show the fake answer to the user.",
+    "And never put it in the final prompt as a source. No detective prints the sketch as the photo of the thief.",
+    "HyDE helps most when questions are short, and the docs are long and formal."
+   ]
+  },
+  {
+   "id": "evidence",
+   "beat": "BREAK",
+   "lines": [
+    "But the evidence disagrees, so look at it honestly. The HyDE paper showed large gains, but with a weak embedding model that had no labels.",
+    "A study by Weller and others tested eleven expansion methods on twenty-four retrievers. Expansion helped weak retrievers, and it hurt strong ones.",
+    "Abe and others found two cases where expansion makes search much worse: the model does not know the topic, or the question is ambiguous. And we found no study that measures HyDE on the strongest embedding models of today."
+   ]
+  },
+  {
+   "id": "yours",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So treat multi-query and HyDE as experiments, and measure before and after, on the same questions. Your small local embedding model can count as a weak retriever, where expansion helps.",
+    "But the model knows nothing about your bill payment product, so its guesses can be wrong."
+   ]
+  },
+  {
+   "id": "standalone",
+   "beat": "CONTRAST",
+   "lines": [
+    "The standalone rewrite is different. A follow-up with no subject matches nothing, so the rewrite fixes a real gap. Make it the default for any chat bot.",
+    "Two more practices hold everywhere. Use temperature zero for rewrites, because the Spring A I docs warn that default temperatures are typically too high for this step. And when a question is truly ambiguous, ask the user a clarifying question, and do not guess."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So HyDE searches with a fake answer that it never shows. Expansion helps some systems and hurts others, so measure it on your own questions.",
+    "Next, we find the filters that hide inside a question."
+   ]
+  }
+ ]
+}

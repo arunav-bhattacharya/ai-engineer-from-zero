@@ -1,0 +1,164 @@
+{
+ "slug": "w06d5-hops",
+ "title": "Multi-hop questions and agentic search",
+ "duration": 149.288,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 13.367,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 5.518,
+     "text": "Missing and stale docs break a single fact. Some questions need two facts at once."
+    },
+    {
+     "start": 5.918,
+     "end": 12.767,
+     "text": "Take this one from a customer: my AutoPay came back with R zero one. Will AutoPay still run next month?"
+    }
+   ]
+  },
+  {
+   "id": "hops",
+   "beat": "NAME",
+   "start": 13.367,
+   "end": 25.133,
+   "lines": [
+    {
+     "start": 13.767,
+     "end": 24.533,
+     "text": "That is a multi-hop question, because it needs facts from two or more chunks. It needs the R zero one chunk, and the rule that a returned AutoPay payment pauses AutoPay."
+    }
+   ]
+  },
+  {
+   "id": "rank",
+   "beat": "PAIN",
+   "start": 25.133,
+   "end": 42.509,
+   "lines": [
+    {
+     "start": 25.533,
+     "end": 32.427,
+     "text": "Search ranks each chunk by its own match with the whole question. So one hop can fall outside the top k."
+    },
+    {
+     "start": 32.827,
+     "end": 41.909,
+     "text": "In the course docs, B M twenty-five puts the return codes file at rank four, and the R zero one chunk itself comes fifth. The model sees only the top four."
+    }
+   ]
+  },
+  {
+   "id": "fixes",
+   "beat": "SHOW",
+   "start": 42.509,
+   "end": 57.017,
+   "lines": [
+    {
+     "start": 42.909,
+     "end": 50.284,
+     "text": "The quick fix is to raise k a little, or to retrieve wider and rerank. The better fix is to decompose."
+    },
+    {
+     "start": 50.684,
+     "end": 56.417,
+     "text": "Split the question into sub-questions, retrieve for each one, and then answer with all the chunks."
+    }
+   ]
+  },
+  {
+   "id": "trips",
+   "beat": "ANALOGY + MAP",
+   "start": 57.017,
+   "end": 77.516,
+   "lines": [
+    {
+     "start": 57.417,
+     "end": 66.088,
+     "text": "Think of a dinner that needs bread from the bakery and fish from the market. One trip to one shop brings back half the meal, so the chef makes two trips."
+    },
+    {
+     "start": 66.588,
+     "end": 76.916,
+     "text": "Now map it. The dinner is the question, each shop is one hop, and each trip is one sub-question with its own search. Each hop gets its own chance at the top k."
+    }
+   ]
+  },
+  {
+   "id": "agent",
+   "beat": "NAME",
+   "start": 77.516,
+   "end": 84.051,
+   "lines": [
+    {
+     "start": 77.916,
+     "end": 83.451,
+     "text": "Longer chains need an agent. It looks something up, and then it decides what to look up next."
+    }
+   ]
+  },
+  {
+   "id": "evidence",
+   "beat": "BREAK",
+   "start": 84.051,
+   "end": 123.59,
+   "lines": [
+    {
+     "start": 84.451,
+     "end": 101.547,
+     "text": "The evidence on agents and classic RAG is mixed. Claude Code, the coding assistant from Anthropic, dropped its vector index for agentic search with grep. Boris Cherny of Anthropic said that it outperformed everything else by a lot, and he also called the evidence just vibes."
+    },
+    {
+     "start": 101.947,
+     "end": 112.446,
+     "text": "Cursor measured the opposite on large codebases. Semantic search raised answer accuracy by twelve point five percent on average, and grep plus semantic search did best."
+    },
+    {
+     "start": 112.846,
+     "end": 122.99,
+     "text": "LlamaIndex found that a file-reading agent was more accurate on five long PDFs, and it was also slower. On a hundred to a thousand docs, RAG was faster and slightly more correct."
+    }
+   ]
+  },
+  {
+   "id": "choose",
+   "beat": "GUARDRAIL",
+   "start": 123.59,
+   "end": 136.562,
+   "lines": [
+    {
+     "start": 123.99,
+     "end": 130.928,
+     "text": "So agents suit small collections that change fast, and background work. RAG suits large collections and real-time chat."
+    },
+    {
+     "start": 131.328,
+     "end": 135.962,
+     "text": "Many systems combine them, with retrieval as one tool that the agent can call."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 136.562,
+   "end": 149.288,
+   "lines": [
+    {
+     "start": 136.962,
+     "end": 145.063,
+     "text": "So a multi-hop question needs wider retrieval, decomposition, or an agent. Where the evidence is mixed, measure on your own data."
+    },
+    {
+     "start": 145.463,
+     "end": 148.688,
+     "text": "Next, the last failure gives a right answer to the wrong person."
+    }
+   ]
+  }
+ ]
+}

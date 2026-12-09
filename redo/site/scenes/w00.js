@@ -1,12 +1,15 @@
 /* w00 · The whole map, in one sitting: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    The one call runs up the V axis: Customer -V(10)-> Your app -V(10)-> LLM -V(10)-> Traces.
    Across it, along U: Your docs -U(10)-> Your app -U(10)-> Tools, and Your examples -U(10)-> LLM -U(10)-> Evals.
+   Past one agent (step 6): the MCP server sits -U(12) from your app, with a check -U(5) on the way, and a chat app
+   -V(10) from the server; two worker agents sit where the examples and the traces were, -U(10) and +V(10) from the LLM.
    Each step is a run of beats (content/w00.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var O = {
     cust: G.person(-252, 112), app: G.app(-112, 42), llm: G.model(28, -28), trace: G.docs(168, -98),
-    vdb: G.vdb(-252, -28), tool: G.tool(28, 112), ex: G.docs(-112, -98), evals: G.gate(168, 42)
+    vdb: G.vdb(-252, -28), tool: G.tool(28, 112), ex: G.docs(-112, -98), evals: G.gate(168, 42),
+    srv: G.socket(56, 126, 3), chat: G.app(196, 56), check: G.gate(-42, 77), w1: G.person(-112, -98), w2: G.person(168, -98)
   };
   var TY = [-172, -146], RX = 316, RY = [-40, -12, 16], BX = 270, BY = [138, 164, 190];
   var STEPS = [
@@ -14,14 +17,15 @@
     { t: 'The model writes one token at a time', short: 'One call', sec: 1 },
     { t: 'Each call starts from zero', short: 'RAG', sec: 2 },
     { t: 'RAG puts the right text in the prompt', short: 'Tools', sec: 4 },
-    { t: 'The model asks, and your code runs the tool', short: 'The rest', sec: 6 },
-    { t: 'Evals, production and fine-tuning wrap the call', short: '', sec: 7 }
+    { t: 'The model asks, and your code runs the tool', short: 'Past one agent', sec: 6 },
+    { t: 'Each step past one agent has a price', short: 'The rest', sec: 7 },
+    { t: 'Evals, production and fine-tuning wrap the call', short: '', sec: 8 }
   ];
-  var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
+  var NB = [4, 4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
   var ALL = ['cust', 'app', 'llm', 'trace', 'vdb', 'tool', 'ex', 'evals'];
-  var SHOW = [ALL, ['app', 'llm', 'ex'], ['cust', 'app', 'llm'], ['cust', 'app', 'llm', 'vdb'], ['cust', 'app', 'llm', 'tool'], ALL];
+  var SHOW = [ALL, ['app', 'llm', 'ex'], ['cust', 'app', 'llm'], ['cust', 'app', 'llm', 'vdb'], ['cust', 'app', 'llm', 'tool'], ['cust', 'app', 'llm'], ALL];
   var HI = [[['app'], ['app', 'llm'], [], []], [['llm'], ['llm'], ['llm'], ['ex']], [['app'], ['app'], ['llm'], ['llm']],
-    [['vdb'], ['vdb'], ['vdb', 'app'], ['llm']], [['tool'], ['llm'], ['app', 'tool'], ['tool']], [['evals'], ['trace'], ['tool'], ['ex', 'llm']]];
+    [['vdb'], ['vdb'], ['vdb', 'app'], ['llm']], [['tool'], ['llm'], ['app', 'tool'], ['tool']], [['srv', 'chat'], ['check'], ['app'], ['llm', 'w1', 'w2']], [['evals'], ['trace'], ['tool'], ['ex', 'llm']]];
 
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
@@ -34,8 +38,15 @@
     if (show.llm && show.trace) L.lt = D.Connect(O.llm, O.trace, { id: 'lt', variant: 'dashed' });
     if (show.vdb && show.app) L.va = D.Connect(O.app, O.vdb, { id: 'va', heads: 'both' });
     if (show.app && show.tool) L.at = D.Connect(O.app, O.tool, { id: 'at', heads: 'both' });
-    if (show.ex && show.llm) L.el = D.Connect(O.ex, O.llm, { id: 'el', variant: s === 5 && b === 3 ? 'solid' : 'dashed' });
+    if (show.ex && show.llm) L.el = D.Connect(O.ex, O.llm, { id: 'el', variant: s === 6 && b === 3 ? 'solid' : 'dashed' });
     if (show.llm && show.evals) L.le = D.Connect(O.llm, O.evals, { id: 'le' });
+    if (s === 5) {
+      show.srv = show.chat = true; show.check = at(1); show.w1 = show.w2 = at(3);
+      if (show.check) { L.ag = D.Connect(O.app, O.check, { id: 'ag' }); L.gs = D.Connect(O.check, O.srv, { id: 'gs', heads: 'both' }); }
+      else L.as = D.Connect(O.app, O.srv, { id: 'as', heads: 'both' });
+      L.cs = D.Connect(O.chat, O.srv, { id: 'cs', heads: 'both' });
+      if (show.w1) { L.l1 = D.Connect(O.llm, O.w1, { id: 'l1', heads: 'both' }); L.l2 = D.Connect(O.llm, O.w2, { id: 'l2', heads: 'both' }); }
+    }
     var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
     var ents = (show.ex ? D.Docs({ x: O.ex.x, y: O.ex.y, count: 6, highlight: hi.ex, dim: s === 1 && b < 3 }) : '') +
       (show.trace ? D.Docs({ x: O.trace.x, y: O.trace.y, count: 4, highlight: hi.trace }) : '') +
@@ -44,8 +55,13 @@
       (show.app ? D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) : '') +
       (show.evals ? D.Gate({ x: O.evals.x, y: O.evals.y, state: 'open', highlight: hi.evals }) : '') +
       (show.tool ? D.Tool({ x: O.tool.x, y: O.tool.y, mat: 'green', highlight: hi.tool }) : '') +
-      (show.cust ? D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', face: 'right', highlight: hi.cust }) : '');
-    var names = { cust: 'Customer', app: 'Your app', llm: 'LLM', trace: 'Traces', vdb: 'Your docs', tool: 'Tools', ex: 'Your examples', evals: 'Evals' };
+      (show.cust ? D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', face: 'right', highlight: hi.cust }) : '') +
+      (show.w1 ? D.Person({ x: O.w1.x, y: O.w1.y, role: 'bot', face: 'right', highlight: hi.w1 }) + D.Person({ x: O.w2.x, y: O.w2.y, role: 'bot', face: 'left', highlight: hi.w2 }) : '') +
+      (show.chat ? D.App({ x: O.chat.x, y: O.chat.y, highlight: hi.chat }) : '') +
+      (show.check ? D.Gate({ x: O.check.x, y: O.check.y, state: 'open', highlight: hi.check }) : '') +
+      (show.srv ? D.Socket({ x: O.srv.x, y: O.srv.y, ports: 3, plugged: [0, 1, 2], highlight: hi.srv }) : '');
+    var names = { cust: 'Customer', app: 'Your app', llm: 'LLM', trace: 'Traces', vdb: 'Your docs', tool: 'Tools', ex: 'Your examples', evals: 'Evals',
+      srv: 'MCP server', chat: 'Chat app', check: 'Your check', w1: 'Worker agent', w2: 'Worker agent' };
     var over = Object.keys(names).map(function (k) {
       if (!show[k]) return '';
       var q = O[k]; return P({ x: q.x, y: G.under(q), text: names[k], tone: hi[k] ? 'mint' : 'plain' });
@@ -94,6 +110,16 @@
       if (now(2)) { go('at', 'c', 'req'); go('at', 'v', 'back', { delay: 1300, back: true }); go('al', 'p', 'msg', { delay: 2600 }); }
     }
     if (s === 5) {
+      over += note(0, TY[0], 'MCP: one server, and any MCP app can call its tools', 'sand', 0);
+      if (at(1)) over += note(RX, RY[0], 'MCP only moves messages', 'violet', 1) + note(RX, RY[1], 'your code checks every call', 'mint', 1);
+      if (at(2)) over += note(BX, BY[1], 'a framework: loop · state · approvals · tracing', 'violet', 2) + note(BX, BY[2], 'log the exact requests it sends', 'mint', 2);
+      if (at(3)) over += note(0, TY[1], 'a team of agents: only when the parts stand alone', 'sand', 3) + note(RX, RY[2], 'one setup: about 15× the tokens', 'danger', 3);
+      if (now(0)) { go('as', 'm', 'msg'); go('cs', 'm2', 'msg', { delay: 700 }); }
+      if (now(1)) { go('ag', 'c', 'msg'); go('gs', 'c2', 'msg', { delay: 1300 }); }
+      if (now(2)) { go('al', 'p', 'msg'); go('al', 'a', 'back', { delay: 1300, back: true }); }
+      if (now(3)) { go('l1', 'w', 'msg'); go('l2', 'w2', 'msg'); go('l1', 'r', 'back', { delay: 1500, back: true }); go('l2', 'r2', 'back', { delay: 1500, back: true }); }
+    }
+    if (s === 6) {
       over += note(RX, RY[2] + 30, 'pass or fail · read traces first', 'mint', 0);
       if (at(1)) over += note(0, TY[0], '100,000 calls a day at $2 and $10 per million: $700', 'sand', 1);
       if (at(2)) over += note(BX, BY[0], 'never give one agent all three:', 'danger', 2) + note(BX, BY[1], 'private data · untrusted input · a way out', 'danger', 2);
@@ -108,15 +134,16 @@
   // Readouts: questions a newcomer would ask, answered in plain words.
   function chips(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var box = [['The one call', 'The one call', 'Every box', 'The job ads'][b], 'The LLM', 'The API call', 'RAG', 'Tools and agents', ['Evals', 'Production', 'Security', 'Fine-tuning'][b]][s];
+    var box = [['The one call', 'The one call', 'Every box', 'The job ads'][b], 'The LLM', 'The API call', 'RAG', 'Tools and agents', ['MCP', 'MCP', 'Frameworks', 'Agent teams'][b], ['Evals', 'Production', 'Security', 'Fine-tuning'][b]][s];
     var job = [['Build a product on a model', 'Prompt out, answer back', 'Feed, check, run, change', 'Mostly apps on models'][b],
       ['Guess the next token', 'One token per turn', 'Sample with some randomness', 'Weights stay fixed'][b],
       ['Messages out, text back', 'Send the history again', 'Pay for old tokens again', 'Pick the cheapest that passes'][b],
       ['Add facts it never saw', 'Index the docs ahead', 'Find the closest chunks', 'Answer from the chunks'][b],
       ['Let the model ask to act', 'A structured request', 'Your code runs it', 'Loop until done'][b],
+      ['One plug for tools', 'It only moves messages', 'Package the loop', 'Split work that stands alone'][b],
       ['Score each answer', 'Cost, traces, guardrails', 'Design out the trifecta', 'Change the weights'][b]][s];
     var risk = [['A vague picture', 'warn'], ['Repeatable at temperature 0?', 'warn'], ['It forgets every call', 'warn'], ['The right chunk is missing', 'warn'],
-      ['A retry pays twice', 'warn'], [['Tuning by gut feel', 'warn'], ['A runaway bill', 'warn'], ['Prompt injection', 'warn'], ['Facts still go stale', 'warn']][b]][s];
+      ['A retry pays twice', 'warn'], [['A server you did not check', 'warn'], ['Checks still in your code', 'warn'], ['Hidden prompts', 'warn'], ['About 15× the tokens', 'warn']][b], [['Tuning by gut feel', 'warn'], ['A runaway bill', 'warn'], ['Prompt injection', 'warn'], ['Facts still go stale', 'warn']][b]][s];
     return [['Which box?', box, 'good'], ['What does it do?', job, 'good'], ['What can go wrong?', risk[0], risk[1]]];
   }
   window.LESSON_STAGE = {

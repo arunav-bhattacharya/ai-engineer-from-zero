@@ -1,55 +1,45 @@
 {
  "slug": "w00-ragtune",
- "title": "RAG or fine-tuning: which comes first",
- "after": 8,
+ "title": "Fine-tuning: the last thing to try",
+ "after": 9,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "lines": [
-    "The fee policy changes. Your bot still gives the old rule, with full confidence.",
-    "A teammate says: fine-tune the model on our docs.",
-    "Is fine-tuning the right fix? Pause, and make a guess. ..."
+    "Your bot now answers from your docs, and the facts are right.",
+    "But the replies sound stiff, and the format changes from one answer to the next.",
+    "A teammate says: time to fine-tune. Is that the first thing to try? Pause, and make a guess. ..."
    ]
   },
   {
-   "id": "why",
-   "beat": "FAMILIAR",
+   "id": "name",
+   "beat": "FAMILIAR + NAME",
    "lines": [
-    "Start with what you know. The model learned from public text, up to a knowledge cutoff.",
-    "Your fee policy was never part of that text.",
-    "A model knows only its training data, plus what is in the request.",
-    "So the new rule must reach the model somehow. Two tools can do that."
-   ]
-  },
-  {
-   "id": "two",
-   "beat": "NAME",
-   "lines": [
-    "Fine-tuning trains an existing model further on your own examples, so its weights change.",
-    "Rag leaves the model alone. Look it up first, then answer.",
-    "Your app searches your documents, pastes the best passages into the prompt, and the model answers from them.",
-    "One tool changes the model. The other changes only what the model reads."
+    "Start with what you know: the map. Every other box changes what you send to the model, or what you do with its reply.",
+    "Fine-tuning is different. It trains an existing model further on your own examples, so its weights change.",
+    "It sounds like the obvious way to teach a model your business. In practice, teams usually try it last.",
+    "Only eight and a half percent of the A I engineer job postings named it."
    ]
   },
   {
    "id": "hire",
    "beat": "ANALOGY + MAP",
    "lines": [
-    "Picture the model as a brilliant new hire with no memory.",
-    "Rag hands them the right binder, open at the right page.",
-    "Fine-tuning sends them on a training course.",
-    "Map it. The binder is the text in the context window. The course changes the weights."
+    "Back to our brilliant new hire with no memory.",
+    "RAG hands them the right binder. Fine-tuning sends them on a training course.",
+    "Map it. The binder is the text in the context window. The course changes the weights.",
+    "A new binder takes minutes. A course takes time, money, and good examples."
    ]
   },
   {
    "id": "change",
    "beat": "PREDICT + BREAK",
    "lines": [
-    "Now the policy changes again. Which tool keeps up?",
-    "With Rag, you update the doc, and index it again. The next answer uses the new rule, with no retraining.",
+    "So can a course teach them a fact? Say the fee policy changes again. Which tool keeps up?",
+    "With RAG, you update the doc, and index it again. The next answer uses the new rule, with no retraining.",
     "With fine-tuning, the old rule sits in the weights. A tuned model still has a cutoff, and it goes stale again.",
-    "Karpathy puts it well: knowledge in the weights is fuzzy, and text in the context is sharp."
+    "Fine-tuning does not fully stop prompt injection either. And when a better model ships, your tuned model can fall behind."
    ]
   },
   {
@@ -72,11 +62,20 @@
    ]
   },
   {
+   "id": "lora",
+   "beat": "SHOW + NAME",
+   "lines": [
+    "Full fine-tuning updates all the billions of weights of a model, and it needs large, costly G P Us.",
+    "A cheaper method has a name: LoRA, short for low-rank adaptation. It freezes the original weights, and trains a small adapter on top.",
+    "So you can tune a small open model on a single G P U."
+   ]
+  },
+  {
    "id": "order",
    "beat": "NAME THE RULE",
    "lines": [
     "So use this order.",
-    "Start with a prompt. Add Rag for facts. Add tools for actions.",
+    "Start with a prompt. Add RAG for facts. Add tools for actions.",
     "Fine-tune only for behavior that nothing else fixes.",
     "And run evals at every step."
    ]
@@ -85,9 +84,11 @@
    "id": "moral",
    "beat": "MORAL + RECAP",
    "lines": [
-    "So, back to the old fee rule. The fix is Rag: put the new policy in front of the model.",
-    "Rag changes what the model reads. Fine-tuning changes the model itself.",
-    "Facts go in the context. Behavior goes in the weights, and only as the last thing to try."
+    "So, back to the stiff replies. First, add tone rules and two example replies to the prompt.",
+    "If the style still does not hold, fine-tune, and measure the result with evals.",
+    "RAG changes what the model reads. Fine-tuning changes the model itself.",
+    "Facts go in the context. Behavior goes in the weights, and only as the last thing to try.",
+    "Next comes What an A I engineer does: a closer look at the job itself."
    ]
   }
  ]

@@ -1,0 +1,85 @@
+{
+ "slug": "w06d3-filters",
+ "title": "Filters hidden in the question",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Multi-query and HyDE change the words of a question. Some questions hide something else, a filter.",
+    "Take this request from the customer: bills from last March, over two hundred dollars."
+   ]
+  },
+  {
+   "id": "weak",
+   "beat": "PAIN",
+   "lines": [
+    "That request holds a date range and an amount, and embeddings are weak at both. So vector search can return a March bill from the wrong year."
+   ]
+  },
+  {
+   "id": "plan",
+   "beat": "NAME",
+   "lines": [
+    "Self-query fixes this. The model turns the request into search words plus metadata filters.",
+    "For that request, the query is just bills. The dates run from the first to the thirty-first of last March, and the minimum amount is two hundred."
+   ]
+  },
+  {
+   "id": "before",
+   "beat": "SHOW",
+   "lines": [
+    "Then your code applies the filters before ranking. Only the bills that pass the filters get ranked at all."
+   ]
+  },
+  {
+   "id": "store",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a shoe store website. You type running shoes in the search box, and you tick two boxes on the side: size ten, and under a hundred dollars.",
+    "Now map it. The search box holds the query words, the boxes are the metadata filters, and the model ticks the boxes for the customer. A shopper can only tick the boxes on the page. A model can invent a box."
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So four rules keep it safe. Give the model the date of today, because last March means nothing without it.",
+    "Use a fixed schema. Pydantic with extra set to forbid rejects any key that you did not plan for."
+   ]
+  },
+  {
+   "id": "values",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Check the values in code, so a payee must come from your own list. A plan that fails to parse means no filters, and never no search.",
+    "And never let the model choose whose data it reads. That check stays in code, as a permission filter. You build it in the lesson on where RAG breaks."
+   ]
+  },
+  {
+   "id": "frameworks",
+   "beat": "SHOW",
+   "lines": [
+    "The big frameworks ship the same idea. LangChain keeps a self-query retriever in its classic package, and LlamaIndex calls it auto-retrieval.",
+    "In LangChain4j, a filter builder asks the model for a SQL where clause, and it applies no filter if the parse fails."
+   ]
+  },
+  {
+   "id": "untrusted",
+   "beat": "BREAK",
+   "lines": [
+    "Treat every filter as untrusted input. A security advisory showed that the pgvector and MariaDB stores of LangChain4j built filter SQL without enough escaping. With a crafted filter key, an attacker was able to inject SQL.",
+    "And when you need an exact total, and not a few matching documents, use SQL instead. The lesson on RAG beyond text covers that."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So let the model turn dates and amounts into filters. Then check them in code, and filter before ranking.",
+    "Next, in the lesson on citations and grounding, the customer asks where the bot found its answer."
+   ]
+  }
+ ]
+}
