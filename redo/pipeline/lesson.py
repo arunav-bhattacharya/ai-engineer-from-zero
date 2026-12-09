@@ -125,6 +125,10 @@ def check():
         slug = v.stem
         f = REPO / "redo/videos" / (slug + ".iso.js")  # Manim (.manim.py) comes later, after every House 3D video
         if not f.exists(): print(f"  MISSING {f.relative_to(REPO)}"); ok = False
+        # assemble.py reads id, beat and lines on every scene; a missing field would fail only after the whole TTS run
+        for i, sc in enumerate(json.load(open(v)).get("scenes", [])):
+            gone = [k for k in ("id", "beat", "lines") if k not in sc]
+            if gone: print(f"  MISSING {', '.join(gone)} in {slug} scene {i + 1}"); ok = False
     print("  check:", "ok" if ok else "incomplete")
     return ok
 
