@@ -1,9 +1,10 @@
 """Quiet background scores in five styles that follow a lesson video's teaching beats.
 usage: python score.py TIMELINE.json OUT.wav STYLE [SEED]   (music.py runs it for each lesson video)
-STYLE: marimba (the chosen one), piano, ambient, lofi, strings.
+STYLE: cinema (the one music.py uses), marimba, piano, ambient, lofi, strings.
 Every style uses the same harmony per beat (open for a question, minor for pain, warm for an analogy,
 bright when the idea gets its name, home at the moral), a low chime at each new scene, and a small
-rising answer in each "make a guess" pause. Everything is synthesized here, so there is no licence to track."""
+rising answer in each "make a guess" pause. cinema adds a slow cello-like bass line and a soft flute-like melody
+over the string pad; its bass carries its 2nd and 3rd harmonics, so a laptop or phone speaker still gives it. Everything is synthesized here, so there is no licence to track."""
 import json, sys, numpy as np
 from scipy.io import wavfile
 from scipy.signal import fftconvolve, butter, sosfilt
@@ -123,6 +124,39 @@ def hat(t0, vel, pan):
 def bell(m, t0, vel):
     piano(m, t0, vel, decay=0.45)
 
+# ---- cinema: a string pad, a slow cello-like bass line and a singable flute-like melody ----------
+def richbass(m, t0, dur, vel):
+    """A round bass with its 2nd and 3rd harmonics, so a laptop or phone speaker still gives the low note."""
+    n = int((dur + 0.6) * SR); t = np.arange(n) / SR; f = hz(m)
+    s = np.sin(2 * np.pi * f * t) + 0.55 * np.sin(4 * np.pi * f * t) + 0.22 * np.sin(6 * np.pi * f * t)
+    add(s * env(n, 0.09, 0.35) * vel * 0.06, t0)
+
+def lead(m, t0, dur, vel, pan=0.0):
+    """A soft flute-like line: breathy attack, late vibrato, legato release."""
+    n = int((dur + 0.5) * SR); t = np.arange(n) / SR; f = hz(m)
+    vib = np.clip((t - 0.35) / 0.6, 0, 1) * 0.004 * np.sin(2 * np.pi * 5.1 * t)
+    ph = 2 * np.pi * np.cumsum(f * (1 + vib)) / SR
+    s = np.sin(ph) + 0.2 * np.sin(2 * ph) + 0.06 * np.sin(3 * ph)
+    s += 0.02 * sosfilt(butter(2, [f * 0.8, f * 3], btype="band", fs=SR, output="sos"), rng.standard_normal(n))
+    add(s * env(n, 0.09, 0.4) * vel * 0.045, t0, pan)
+
+SCALE = [62, 64, 66, 67, 69, 71, 73]                     # D major; the melody moves by step inside 62..81
+DEG = sorted({m + 12 * o for m in SCALE for o in (0, 1)} | {81})
+CUR = [69]
+def melody(notes, pool, c0, c1, q, vel):
+    """One phrase over a chord: start near the last note, move by step, land on a chord tone, rest before the next."""
+    tones = sorted({(m - 62) % 12 + 62 + 12 * o for m in list(notes) + list(pool) for o in (0, 1)} & set(DEG))
+    cur = min(tones, key=lambda x: abs(x - CUR[0])); t = c0 + q * rng.choice([0.5, 1.0])
+    while t < c1 - 1.5 * q:
+        d = q * rng.choice([1, 2, 2, 3], p=[0.25, 0.4, 0.2, 0.15])
+        if not in_gap(t): lead(cur, t, min(d, c1 - t) * 0.95, vel * rng.uniform(0.85, 1.05))
+        t += d
+        i = int(np.clip(DEG.index(cur) + rng.choice([-2, -1, -1, 1, 1, 2]), 0, len(DEG) - 1))
+        if DEG[i] > 79: i -= 2
+        cur = DEG[i]
+        if t >= c1 - 2.5 * q: cur = min(tones, key=lambda x: abs(x - cur))
+    CUR[0] = cur
+
 # ---- the score ---------------------------------------------------------------------------------
 def segments():
     for sc in T["scenes"]:
@@ -146,9 +180,10 @@ for sc, beat, a, b in segments():
     for name, c0, c1 in zip(prog, cut[:-1], cut[1:]):
         bn, notes, pool = CH[name]
         if STYLE == "strings": strings(notes, c0, c1, lvl)
+        elif STYLE == "cinema": strings(notes, c0, c1, lvl * 0.8)
         elif STYLE == "ambient": pad(notes, c0, c1, lvl * 1.25)
         else: pad(notes, c0, c1, lvl * (0.55 if STYLE in ("marimba", "lofi") else 1.0))
-        bass(bn, c0, c1, lvl)
+        if STYLE != "cinema": bass(bn, c0, c1, lvl)
         if STYLE == "piano":
             t = c0 + rng.uniform(0.4, 1.2)
             while t < c1 - 0.8:
@@ -171,6 +206,13 @@ for sc, beat, a, b in segments():
                 if not in_gap(t):
                     marimba(arp[k % len(arp)] + 12, t, (0.55 if k % 4 == 0 else 0.38) * rng.uniform(0.9, 1.1), (-0.4, 0.4)[k % 2])
                 t += step; k += 1
+        elif STYLE == "cinema":
+            Q = 60 / 66; tb = c0                                      # the cello: the root, then a step toward the next chord
+            while tb < c1 - 0.5:
+                d = min(4 * Q, c1 - tb); richbass(bn, tb, d, 0.85)
+                if d > 3 * Q: richbass(bn + (7 if rng.random() < 0.5 else 5), tb + 2.5 * Q, 1.4 * Q, 0.5)
+                tb += 4 * Q
+            melody(notes, pool, c0, c1, Q, 0.75)
         elif STYLE == "lofi":
             t = c0; bar = 0
             while t < c1 - 0.5:
@@ -184,20 +226,20 @@ for sc, beat, a, b in segments():
                     if q % 2 == 1: hat(tq + rng.uniform(0, 0.015), rng.uniform(0.5, 0.8), 0.3)
                 t += 4 * BEAT; bar += 1
 
-answer = {"marimba": lambda m, t, v: marimba(m, t, v), "lofi": lambda m, t, v: rhodes(m, t, 1.5, v)}.get(STYLE, piano)
+answer = {"marimba": lambda m, t, v: marimba(m, t, v), "lofi": lambda m, t, v: rhodes(m, t, 1.5, v), "cinema": lambda m, t, v: lead(m, t, 0.9, v)}.get(STYLE, piano)
 for k, sc in enumerate(T["scenes"]):
     if k: piano(50, sc["start"] + 0.05, 0.6, 0.0)                         # the scene chime
 for g0, g1 in GAPS:                                                        # the small rising answer
     for j, m in enumerate((69, 74, 76, 81)):
         answer(m, g0 + 0.25 + j * (g1 - g0 - 0.6) / 4, 0.75 + 0.08 * j)
 
-wet = 0.6 if STYLE in ("ambient", "strings") else 0.45
+wet = 0.6 if STYLE in ("ambient", "strings", "cinema") else 0.45
 tl = np.arange(int(2.8 * SR)) / SR; lp = butter(2, 3500, fs=SR, output="sos")
 irL = sosfilt(lp, rng.standard_normal(len(tl))) * np.exp(-tl / 0.9); irR = sosfilt(lp, rng.standard_normal(len(tl))) * np.exp(-tl / 0.95)
 irL /= np.sqrt((irL ** 2).sum()); irR /= np.sqrt((irR ** 2).sum())
 wl = fftconvolve(L, irL)[:N]; wr = fftconvolve(R, irR)[:N]
 out = np.stack([0.72 * L + wet * wl, 0.72 * R + wet * wr], 1)
-out = sosfilt(butter(2, [55, 7000], btype="band", fs=SR, output="sos"), out, axis=0)
+out = sosfilt(butter(2, [38 if STYLE == "cinema" else 55, 7000], btype="band", fs=SR, output="sos"), out, axis=0)
 fade = int(3.0 * SR); out[-fade:] *= np.linspace(1, 0, fade)[:, None]
 out /= np.abs(out).max() * 1.12
 wavfile.write(OUT, SR, out.astype(np.float32))

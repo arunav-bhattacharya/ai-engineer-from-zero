@@ -370,24 +370,61 @@
   function voiceFor(it) { var s = it.sent || {}; return s[vopt.voice] ? vopt.voice : (Object.keys(s)[0] || vopt.voice); }
   // A player for one video box. item = {slug, base, cues, sent, vlen, title}
   function Player(box) {
-    var P = { v: box.querySelector('video'), a: box.querySelector('audio'), cap: box.querySelector('.vid__cap'), sub: box.querySelector('.vid__sub'), nodes: [], gain: null, src: '', anchor: null, mode: 'web', item: null, gen: 0, sc: null, scSrc: '', duck: null, lvl: null };
+    var P = { v: box.querySelector('video'), a: box.querySelector('audio'), cap: box.querySelector('.vid__cap'), sub: box.querySelector('.vid__sub'), nodes: [], gain: null, src: '', anchor: null, mode: 'web', item: null, gen: 0, sc: null, scSrc: '', duck: null, lvl: null, scGen: 0, scNode: null, scAt: null, scPending: false };
     var v = P.v, a = P.a;
     function stopAll() { P.gen++; P.nodes.forEach(function (n) { try { n.stop(); } catch (e) {} }); P.nodes = []; P.anchor = null; if (P.mode === 'el') a.pause(); if (P.duck) { P.duck.gain.cancelScheduledValues(0); P.duck.gain.value = 1; } }
-    // The score plays whole, in step with the video (unlike the voice, which plays sentence by sentence), through Web Audio:
-    // duck dips it under each sentence, lvl carries the viewer's level and the video's volume. Off: it is not even loaded.
+    // The score plays whole, in step with the video (unlike the voice, which plays sentence by sentence). At normal speed it
+    // is decoded into memory and played on the voice's own Web Audio clock, like one mixed track: a second media element that
+    // seeks to keep up with the video made the score stutter. At another speed it streams through an <audio> element, which
+    // keeps the pitch (Web Audio cannot). duck dips it under each sentence; lvl carries the viewer's level and the video's
+    // volume. Off: it is not even loaded.
     function scOn() { return vopt.score === 'on' && P.item && P.item.score; }
-    function scLevel() { if (!P.sc) return; var g = (v.muted ? 0 : v.volume) * Math.pow(10, SLEVELS[vopt.slevel][1] / 20); if (P.lvl) P.lvl.gain.value = g; else P.sc.volume = Math.min(1, g); }
-    function scStop() { if (P.sc) P.sc.pause(); }
+    function scGraph() {
+      var ctx = ac(); if (!ctx) return null;
+      if (!P.duck) { P.duck = ctx.createGain(); P.lvl = ctx.createGain(); P.duck.connect(P.lvl); P.lvl.connect(ctx.destination); }
+      return ctx;
+    }
+    function scLevel() { var g = (v.muted ? 0 : v.volume) * Math.pow(10, SLEVELS[vopt.slevel][1] / 20); if (P.lvl) P.lvl.gain.value = g; if (P.sc && !P.scEl) P.sc.volume = Math.min(1, g); }
+    function scHalt() { P.scGen++; P.scPending = false; P.scAt = null; if (P.scNode) { try { P.scNode.stop(); } catch (e) {} P.scNode = null; } }
+    function scStop() { scHalt(); if (P.sc) P.sc.pause(); }
+    // The decoded score of the one video this player shows, at 22.05 kHz: the score has nothing above 7 kHz, and it halves the memory.
+    function scBuffer(src) {
+      if (P.scBuf && P.scBuf.src === src) return P.scBuf.p;
+      var Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      var p = fetch(src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(function (ab) {
+        return new Promise(function (ok, no) { var dc; try { dc = Off ? new Off(2, 1, 22050) : ac(); } catch (e) { dc = ac(); } dc.decodeAudioData(ab, ok, no); });
+      });
+      P.scBuf = { src: src, p: p }; return p;
+    }
     function scSync(force) {
       if (!scOn() || v.paused || v.ended) { scStop(); return; }
+      var ctx = scGraph(), src = P.item.base + 'vvoice/score/' + P.item.slug + '.mp3' + vq(P.item.base);
+      var web = !!ctx && (v.playbackRate || 1) === 1 && !P.scWebBad;
+      scLevel();
+      if (web) {
+        if (P.sc && !P.sc.paused) P.sc.pause();
+        var off = P.scAt ? Math.abs(v.currentTime - (P.scAt.vt + ctx.currentTime - P.scAt.wall)) : 1e9;
+        if (P.scSrc === src && (P.scPending || (P.scNode && off < (force ? 0.12 : 0.35)))) return;   // already playing in step
+        scHalt(); P.scSrc = src; P.scPending = true;
+        var gen = P.scGen;
+        scBuffer(src).then(function (buf) {
+          if (gen !== P.scGen) return; P.scPending = false;
+          if (v.paused || v.ended || !scOn()) return;
+          if (ctx.state === 'suspended') ctx.resume();
+          var t = ctx.currentTime + 0.05, at = v.currentTime + 0.05; if (at >= buf.duration) return;
+          var n = ctx.createBufferSource(); n.buffer = buf; n.connect(P.duck); n.start(t, at);
+          P.scNode = n; P.scAt = { wall: t, vt: at };
+        }).catch(function () { if (gen !== P.scGen) return; P.scPending = false; P.scWebBad = true; scSync(true); });
+        return;
+      }
+      scHalt();
       if (!P.sc) {
         P.sc = new Audio(); P.sc.preload = 'auto'; P.sc.preservesPitch = true; P.sc.webkitPreservesPitch = true;
-        var ctx = ac();
-        if (ctx) { try { var n = ctx.createMediaElementSource(P.sc); P.duck = ctx.createGain(); P.lvl = ctx.createGain(); n.connect(P.duck); P.duck.connect(P.lvl); P.lvl.connect(ctx.destination); } catch (e) { P.duck = P.lvl = null; } }
+        if (ctx) { try { ctx.createMediaElementSource(P.sc).connect(P.duck); P.scEl = true; } catch (e) { P.scEl = false; } }
+        scLevel();
       }
-      var src = P.item.base + 'vvoice/score/' + P.item.slug + '.mp3' + vq(P.item.base);
-      if (P.scSrc !== src) { P.scSrc = src; P.sc.src = src; force = true; }
-      scLevel(); P.sc.playbackRate = v.playbackRate;
+      if (P.scElSrc !== src) { P.scElSrc = src; P.sc.src = src; force = true; }
+      P.scSrc = src; P.sc.playbackRate = v.playbackRate;
       if (force || Math.abs(P.sc.currentTime - v.currentTime) > 0.3) { try { P.sc.currentTime = v.currentTime; } catch (e) {} }
       if (P.sc.paused) { var p = P.sc.play(); if (p && p.catch) p.catch(function () {}); }
     }

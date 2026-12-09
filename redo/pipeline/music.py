@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A soft background score for each lesson video, as a track of its own that the page plays beside the voice.
-usage: music.py LID [LID...] [--below=19] [--style=marimba] [--force]
+usage: music.py LID [LID...] [--below=19] [--style=cinema] [--force]
 
 The score used to be mixed into the voice track. But the page plays the voice track sentence by sentence (app.js), so the
 pauses of that track never played: the score was heard only under speech, where the mix ducked it, and the owner found it
@@ -8,7 +8,8 @@ very faint at 38, then 22 dB under the voice. Now each video's score is its own 
 and the voice tracks stay clean. The page plays the score from start to end in step with the video, dips it while a
 sentence plays, and lets the viewer turn it off or set its level (Style menu, Audio and video).
 
-score.py writes a score that follows the video's teaching beats. Here it gets a dip near 2.5 kHz to keep the words clear,
+score.py writes a score that follows the video's teaching beats, in the cinema style (owner's choice: a string pad,
+a cello-like bass line and a flute-like melody; it replaced marimba). Here it gets a dip near 2.5 kHz to keep the words clear,
 and a level BELOW dB under the loudness of the timing voice (Algieba). The page's "Medium" level plays the file as it is.
 
 redo/sample/LID/vvoice/music.json records, for each video, the style, the level, the seed, and the git blob ids of the voice
@@ -26,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 PY = sys.executable
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 opt = dict(a[2:].split("=", 1) if "=" in a else (a[2:], "1") for a in sys.argv[1:] if a.startswith("--"))
-BELOW = float(opt.get("below", 19)); STYLE = opt.get("style", "marimba"); FORCE = "force" in opt
+BELOW = float(opt.get("below", 19)); STYLE = opt.get("style", "cinema"); FORCE = "force" in opt
 EQ = "equalizer=f=2500:t=q:w=1.2:g=-5"
 TIMING = "algieba"
 CACHE = REPO / ".work/music"
