@@ -11,7 +11,8 @@ alone (the edge test of joincheck.py). If a word moved across, the other dips ne
 the cut stays and a CHECK line asks for a listen (the voice ran the two sentences on: voice the take again).
 To cut one take again with this test, delete its <take id>.json in SEGS_DIR and run align again (no new voicing).
 A take that drops or repeats words is bad: its WAV and .txt are deleted so the next tts run voices it again, and the
-script exits with code 3. A take whose cut is up to date (same text, same WAV) is skipped.
+script exits with code 3. A take whose cut is up to date is skipped: the same text and WAV, the same sentence ids (they
+are numbered across a whole paragraph, so an edit before a take moves its ids), and sentence clips that add up to the take.
 Every check is also scored on the words that are not numbers, and the kinder score counts: the script says "fifteen
 fifty" where Whisper writes "1,550" (one thousand five hundred fifty), or "forty" where it writes "$40", so a take
 full of numbers can look wrong when it is right. A repeat or a dropped sentence still shows in the other words.
@@ -117,6 +118,26 @@ def dips(db, lo, hi):
     return [f for f, _ in sorted(out.items(), key=lambda x: x[1])]
 
 
+def past_release(db, f, run):
+    """A final stop ("except.", "M C P.") ends in a quiet closure, then a faint release. Whisper can hear the release as the
+    start of the next word, so the closure becomes the quiet run that is cut, and the release opens the next sentence
+    (w09d6 buys_06: the cut at 8.19 s, the "t" at 8.27 s, the real pause 8.32 to 8.56 s). If only faint sound (under
+    -30 dB, at most 150 ms) follows the cut's quiet run and a longer pause comes after it, cut in that pause instead.
+    Returns (frame, quiet ms)."""
+    j = f
+    while j < len(db) and db[j] < QUIET_DB: j += 1        # the end of the quiet run that holds the cut
+    k = j
+    while k < min(len(db), j + 15):
+        if db[k] >= -30: return f, run                    # a loud frame: a word, not a release
+        if db[k] < QUIET_DB:
+            m = k
+            while m < len(db) and db[m] < QUIET_DB: m += 1
+            if (m - k) * 10 >= max(100, 2 * run): return (k + m) // 2, (m - k) * 10
+            k = m
+        else: k += 1
+    return f, run
+
+
 SURE = 20   # a quiet run of 200 ms or more is the gap between sentences; a shorter one can be a stop inside a word
 
 
@@ -162,7 +183,7 @@ def align(model, take, wav):
     # energy per 10 ms frame (20 ms window)
     e = np.sqrt(np.convolve(a ** 2, np.ones(2 * HOP) / (2 * HOP), mode="same"))[::HOP]
     db = 20 * np.log10(e + 1e-9)
-    dur = len(a) / SR; cuts = []; moved, unsure = [], []
+    dur = len(a) / SR; cuts = []; moved, unsure, release = [], [], []
     from joincheck import toks, unit, same, start_ok   # the edge test that joincheck.py runs on the built lesson
 
     def hear(lo, hi):
@@ -187,6 +208,8 @@ def align(model, take, wav):
         lo, hi = int((e_t - .08) * 100), int((s_t + .08) * 100)
         if hi - lo < 30: lo, hi = int((e_t + s_t) / 2 * 100) - 25, int((e_t + s_t) / 2 * 100) + 25
         f, run = quiet_cut(db, lo, hi)
+        g, run2 = past_release(db, f, run)
+        if g != f: release.append([i, round((g - f) / 100, 2)]); f, run = g, run2
         # a short dip is still a gap between words; only a voice that never drops between the sentences is bad
         if run == 0 and db[f] > -35: bad.append(f"no pause after sentence {i} (quietest {db[f]:.0f} dB)")
         # A short quiet run can be the stop before a "p", "b" or "k" inside a word: Whisper's word times are coarse, and
@@ -201,7 +224,18 @@ def align(model, take, wav):
         cuts.append(f * HOP)
     if any(b <= a_ for a_, b in zip([0] + cuts, cuts)): bad.append("cuts out of order")
     return a, cuts, {"match": round(ratio, 3), "match_all": round(ratio_all, 3), "heard": [round(p, 2) for p in per], "bad": bad,
-                     "moved": moved, "unsure": unsure}
+                     "moved": moved, "unsure": unsure, "release": release}
+
+
+def fresh(take, wav, meta, segs_dir, key):
+    """The cut on disk belongs to this take as it is now. Sentence ids shift when an earlier take of the paragraph gains or
+    loses a sentence; the clips under the new ids then exist but hold the wrong audio (w14d4 played one sentence twice)."""
+    if not os.path.exists(meta): return False
+    m = json.load(open(meta)); ids = [s["id"] for s in take["segs"]]
+    if any(m.get(k) != v for k, v in key.items()) or ("segs" in m and m["segs"] != ids): return False
+    clips = [os.path.join(segs_dir, i + ".wav") for i in ids]
+    if not all(os.path.exists(c) for c in clips): return False
+    return sum(sf.info(c).frames for c in clips) == sf.info(wav).frames   # also catches an old meta with no ids
 
 
 def main():
@@ -213,9 +247,7 @@ def main():
         wav = os.path.join(takes_dir, take["id"] + ".wav"); meta = os.path.join(segs_dir, take["id"] + ".json")
         if not os.path.exists(wav): bad.append((take["id"], ["not voiced"])); continue
         st = os.stat(wav); key = {"text": take["text"], "size": st.st_size, "mtime": int(st.st_mtime)}
-        if os.path.exists(meta):
-            m = json.load(open(meta))
-            if all(m.get(k) == v for k, v in key.items()) and all(os.path.exists(os.path.join(segs_dir, s["id"] + ".wav")) for s in take["segs"]): continue
+        if fresh(take, wav, meta, segs_dir, key): continue
         if model is None:
             from faster_whisper import WhisperModel
             model = WhisperModel("small.en", device="cpu", compute_type="int8")
@@ -228,7 +260,8 @@ def main():
         b = [0] + cuts + [len(a)]
         for i, s in enumerate(take["segs"]):
             sf.write(os.path.join(segs_dir, s["id"] + ".wav"), a[b[i]:b[i + 1]], SR)
-        json.dump(dict(key, cuts=[round(c / SR, 3) for c in cuts], **rep), open(meta, "w"), indent=1)
+        json.dump(dict(key, segs=[s["id"] for s in take["segs"]], cuts=[round(c / SR, 3) for c in cuts], **rep), open(meta, "w"), indent=1)
+        for i, d in rep["release"]: print(f"  release {take['id']} cut {i} by {d:+.2f} s: past a faint stop release", flush=True)
         for i, d in rep["moved"]: print(f"  moved {take['id']} cut {i} by {d:+.2f} s: a word sat across it", flush=True)
         for i in rep["unsure"]:
             print(f"  CHECK {take['id']} cut {i}: no clean place between \"{take['segs'][i]['text'][-30:]}\" and "
