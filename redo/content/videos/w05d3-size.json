@@ -1,0 +1,87 @@
+{
+ "slug": "w05d3-size",
+ "title": "Sizing an index: price, storage, limits",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "lines": [
+    "One model on both sides makes the vectors line up. Now the team picks that model for the help center, with fifty thousand chunks at about three hundred tokens each.",
+    "You plan to embed them with a hosted model, so we check what really decides the choice."
+   ]
+  },
+  {
+   "id": "price",
+   "beat": "FAMILIAR + SHOW",
+   "lines": [
+    "Count the tokens first. Fifty thousand chunks at three hundred tokens each come to fifteen million tokens, embedded once.",
+    "Hosted models charge per million tokens. At list prices, the small Open A I model costs two cents, and Voyage four costs six cents. The large Open A I model costs thirteen cents.",
+    "Multiply by fifteen. You get thirty cents, ninety cents, and one dollar and ninety-five cents.",
+    "Even the most expensive model in the list, at twenty cents, costs about three dollars. So the price does not decide.",
+    "The time to embed everything again decides. A new model later means that you embed every chunk again, and rebuild the index."
+   ]
+  },
+  {
+   "id": "paint",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "So look at the other cost of a model, the length of its vectors. Think of the color codes in a paint shop.",
+    "A short code names a few hundred colors. A long code names millions of fine shades.",
+    "But a long code takes more room on every label, and more time to compare. And it helps nobody if your customers only ask for blue.",
+    "Now map it, part by part. The code is the vector, and the length of the code is its dimensions.",
+    "The room on each label is storage. The time to compare codes is search time.",
+    "The picture breaks at one point. Each digit of a paint code means something that you can read. Nobody can read the seven hundred sixty-eight numbers of a vector."
+   ]
+  },
+  {
+   "id": "storage",
+   "beat": "SHOW",
+   "lines": [
+    "More dimensions can hold finer shades of meaning. They also cost more to store and to compare, and more is not automatically better on your data.",
+    "In pg vector, each number takes four bytes, as a thirty-two-bit float. A row costs four times the dimensions, plus eight bytes.",
+    "For fifty thousand chunks, seven hundred sixty-eight dimensions take one hundred fifty-four megabytes. One thousand five hundred thirty-six dimensions take three hundred eight megabytes.",
+    "Three thousand seventy-two dimensions take six hundred fifteen megabytes. The table grows in direct proportion.",
+    "The half-size type stores two bytes per number, and that halves the storage."
+   ]
+  },
+  {
+   "id": "limit",
+   "beat": "BREAK",
+   "lines": [
+    "Now check the index limit. Pg vector can index a plain vector column only up to two thousand dimensions.",
+    "Nomic embed text and the small Open A I model sit under the line. The large Open A I model returns three thousand seventy-two numbers, over the line.",
+    "You have two ways out. Ask Open A I for fewer numbers with its dimensions setting, such as one thousand five hundred thirty-six numbers.",
+    "Or index a half-size copy, which allows up to four thousand dimensions. The vector type of Oracle has no such limit below sixty-five thousand five hundred thirty-five dimensions."
+   ]
+  },
+  {
+   "id": "doll",
+   "beat": "NAME",
+   "lines": [
+    "Many new models are Matryoshka models, named after the Russian nesting dolls. Their vectors are trained so that the first part works on its own.",
+    "In training, the model gets a score on the first sixty-four numbers, on the first one hundred twenty-eight, and on the full vector. So it learns to put the most useful meaning first.",
+    "Nomic embed text can be cut as short as sixty-four numbers. A shorter vector is cheaper, and a little less precise.",
+    "Back in the paint shop, the first digits of the code already name the color family."
+   ]
+  },
+  {
+   "id": "decide",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So decide. For a private help center on a laptop, Nomic embed text costs nothing, and it fits easily.",
+    "If you go hosted, test the small model first. Move up only if your own questions show a real gain.",
+    "Test on twenty to fifty of your own questions. Count how often the right chunk is in the top five."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the fifty thousand chunks. The price comes to cents, so the price does not decide.",
+    "Storage follows dimensions. And check the index limit before you pick.",
+    "Next, we see what a cut does to the length of a vector."
+   ]
+  }
+ ]
+}

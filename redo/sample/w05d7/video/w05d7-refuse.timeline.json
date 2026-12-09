@@ -1,0 +1,168 @@
+{
+ "slug": "w05d7-refuse",
+ "title": "Two layers of I do not know",
+ "duration": 155.797,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 18.783,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 9.559,
+     "text": "Four chunks now become one honest answer. But some questions have no answer in the docs, so ask the help bot who won the nineteen ninety-eight World Cup."
+    },
+    {
+     "start": 9.96,
+     "end": 18.183,
+     "text": "Your docs are about bill payments, and the bot says that it does not know. Now we find out who refused, your code or the model."
+    }
+   ]
+  },
+  {
+   "id": "code",
+   "beat": "SHOW",
+   "start": 18.783,
+   "end": 35.629,
+   "lines": [
+    {
+     "start": 19.183,
+     "end": 25.019,
+     "text": "Your code refused. Retrieve scores every chunk, and none of them passes the minimum score."
+    },
+    {
+     "start": 25.519,
+     "end": 32.068,
+     "text": "So the answer function returns the refusal sentence, and an empty list of hits. The model gets no call at all."
+    },
+    {
+     "start": 32.468,
+     "end": 35.029,
+     "text": "This first refusal is cheap, and certain."
+    }
+   ]
+  },
+  {
+   "id": "near",
+   "beat": "SHOW",
+   "start": 35.629,
+   "end": 57.554,
+   "lines": [
+    {
+     "start": 36.029,
+     "end": 40.989,
+     "text": "Now a near miss. Ask whether Acme BillPay accepts Bitcoin."
+    },
+    {
+     "start": 41.389,
+     "end": 47.664,
+     "text": "The question matches the doc about payment methods, just above the threshold. So that chunk reaches the model."
+    },
+    {
+     "start": 48.164,
+     "end": 56.954,
+     "text": "But the chunk does not hold the answer. The model refuses, with the same exact sentence. That refusal is the second layer."
+    }
+   ]
+  },
+  {
+   "id": "binder",
+   "beat": "ANALOGY + MAP",
+   "start": 57.554,
+   "end": 92.517,
+   "lines": [
+    {
+     "start": 57.954,
+     "end": 66.959,
+     "text": "Back to the new agent with the binder. When the colleague finds no matching tab, nobody bothers the agent. The front desk gives the standard I do not know at once."
+    },
+    {
+     "start": 67.359,
+     "end": 72.136,
+     "text": "When the colleague opens a tab that is close but wrong, the agent reads it, and says so."
+    },
+    {
+     "start": 72.636,
+     "end": 82.257,
+     "text": "Now map it, part by part. The colleague who finds no tab is the threshold in code. The agent who reads a wrong tab is the model."
+    },
+    {
+     "start": 82.657,
+     "end": 91.917,
+     "text": "The picture breaks at one point. A human agent notices an old binder. The bot trusts whatever the index holds, so run ingest again whenever the docs change."
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "BREAK",
+   "start": 92.517,
+   "end": 113.888,
+   "lines": [
+    {
+     "start": 92.917,
+     "end": 101.615,
+     "text": "Why refuse in code at all? Without the first layer, a small model answers the World Cup question from AutoPay chunks, or from memory."
+    },
+    {
+     "start": 102.015,
+     "end": 104.353,
+     "text": "And the answer looks as if your docs said it."
+    },
+    {
+     "start": 104.753,
+     "end": 113.288,
+     "text": "Small local models also follow the refusal rule less reliably. If you see guesses, try the same question with the provider set to Claude."
+    }
+   ]
+  },
+  {
+   "id": "same",
+   "beat": "NAME + GUARDRAIL",
+   "start": 113.888,
+   "end": 136.243,
+   "lines": [
+    {
+     "start": 114.288,
+     "end": 119.773,
+     "text": "Both layers use the same sentence, so you can count refusals the way you count an error code."
+    },
+    {
+     "start": 120.173,
+     "end": 129.212,
+     "text": "Treat the refusal sentence like an error code in your payments A P I. The sentence is a fixed, documented value that callers and monitors can match."
+    },
+    {
+     "start": 129.712,
+     "end": 135.643,
+     "text": "So refuse in code when no chunk passes the threshold. And let the model refuse the near misses."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 136.243,
+   "end": 155.797,
+   "lines": [
+    {
+     "start": 136.643,
+     "end": 142.893,
+     "text": "So, who refused the World Cup question? Your code did, before any model call."
+    },
+    {
+     "start": 143.293,
+     "end": 151.407,
+     "text": "Refuse in code when nothing passes. Let the model refuse near misses. The sentence is the same both times."
+    },
+    {
+     "start": 151.807,
+     "end": 155.197,
+     "text": "Next, we switch the chat model, and we read the smoke test."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "slug": "w05d3-normalize",
+ "title": "Normalize, and normalize again after a cut",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Storage follows dimensions, so the team cuts the help center vectors short. Your model returns vectors of length one, and you keep only the first two hundred fifty-six numbers of each.",
+    "Now we see what that cut does to the length of each vector."
+   ]
+  },
+  {
+   "id": "length",
+   "beat": "FAMILIAR + SHOW",
+   "lines": [
+    "Start with a small vector of two numbers, one point two and one point six. Its length is the square root of the sum of the squares.",
+    "One point two squared is one point four four. One point six squared is two point five six. They add up to four, and the square root is two.",
+    "To normalize the vector, divide each number by that length. You get zero point six and zero point eight.",
+    "The direction stays the same, and the length is now exactly one."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "SHOW",
+   "lines": [
+    "Why bother? The dot product multiplies matching numbers, and adds them up.",
+    "Cosine similarity is the dot product divided by both lengths. On vectors of length one, that division does nothing.",
+    "So the dot product equals cosine similarity, and it costs less to compute.",
+    "Ollama returns vectors of length one from its embed endpoint, and the vectors from Open A I are normalized too."
+   ]
+  },
+  {
+   "id": "recipe",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of recipes, each one written for one serving. You compare two dishes by their lists, because the serving size is the same for both.",
+    "Now cross out one ingredient. The rest no longer makes one full serving, so you scale the list back up.",
+    "Now map it, part by part. The recipe is the vector, and one serving is length one.",
+    "Crossing out an ingredient is the cut. Scaling back up is a second normalize.",
+    "The picture breaks at one point. A serving adds the amounts. The length of a vector adds the squares, and then takes a square root."
+   ]
+  },
+  {
+   "id": "cut",
+   "beat": "BREAK",
+   "lines": [
+    "Now the cut, in numbers. Take a unit vector with three numbers, zero point four eight, zero point three six, and zero point eight.",
+    "Their squares add up to one. Keep only the first two numbers.",
+    "The squares now add up to zero point three six, and the square root is zero point six. A cut piece of a unit vector is shorter than one.",
+    "The vector is no longer a unit vector, and the scores drift.",
+    "So normalize again. Divide by zero point six, and you get zero point eight and zero point six. The vector is back on the circle."
+   ]
+  },
+  {
+   "id": "recipe2",
+   "beat": "NAME",
+   "lines": [
+    "Nomic gives the full recipe to shorten a vector. The order is layer norm, then the cut, then normalize.",
+    "Layer norm shifts and scales the numbers, so that their average is zero and their spread is one.",
+    "The Ollama page for EmbeddingGemma two also says that cut vectors must be normalized again.",
+    "In numpy, the normalize step takes one line, v divided by the norm of v. For a matrix, add axis one, with keepdims set to true."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Your code normalizes every vector anyway, at ingest and for each question. The step costs almost nothing.",
+    "And it protects you when you switch models, or shorten vectors.",
+    "Normalizing never changes which texts are similar. Two vectors keep the same angle between them. Normalizing only makes the scores comparable."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the cut. The shorter vectors no longer have length one, so you normalize them again.",
+    "Divide by the length. And after any cut, divide again.",
+    "The help center vectors are ready to store now. Next, in the lesson on vector databases, we store them, first in a numpy array."
+   ]
+  }
+ ]
+}

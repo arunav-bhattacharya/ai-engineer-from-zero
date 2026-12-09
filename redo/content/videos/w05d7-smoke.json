@@ -1,0 +1,81 @@
+{
+ "slug": "w05d7-smoke",
+ "title": "Switching models, and reading the smoke test",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Your code and the model both refuse when they must. Now you set the provider to Claude, and you ask the bot about the late fee.",
+    "The answer reads differently now, so we check the sources too."
+   ]
+  },
+  {
+   "id": "split",
+   "beat": "SHOW",
+   "lines": [
+    "No. The sources and the scores stay the same. Chat and embeddings are separate settings.",
+    "The index decides the embedding model, and the provider setting decides the chat model.",
+    "With Claude as the chat model, the bot still searches with the Ollama embeddings of the index. Only the words of the answer change.",
+    "To move the embeddings to Open A I, rebuild the index with the embed provider set to Open A I. Then tune the minimum score again, because the scores shift."
+   ]
+  },
+  {
+   "id": "limit",
+   "beat": "BREAK",
+   "lines": [
+    "Now watch the local context limit when the prompt grows. The default context of Ollama is about four thousand tokens on machines with less than twenty-four gigabytes of G P U memory.",
+    "The prompt is small now. Four chunks of at most eight hundred characters come to about eight hundred tokens, plus the rules and the question.",
+    "Twenty chunks alone come to about four thousand tokens. Raise top k or the chunk size, and Ollama can cut the prompt with no warning.",
+    "So raise the limit first, with the context length slider in the settings of the Ollama app. Then run ollama ps, and read its context column."
+   ]
+  },
+  {
+   "id": "books",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "How do you know that the bot works? Think back to the librarian in the open-book exam.",
+    "A quick check asks one thing. Did the librarian bring the right book? The check does not read the essay that the student wrote.",
+    "Now map it, part by part. The right book is the expected doc among the hits. The essay is the answer. The quick check is the smoke test.",
+    "The picture breaks at one point. A librarian brings one book. Retrieve brings back up to four chunks, and the test passes if the expected doc is among them."
+   ]
+  },
+  {
+   "id": "smoke",
+   "beat": "SHOW",
+   "lines": [
+    "The smoke test runs eight questions, and checks that the expected doc came back.",
+    "The last question is off-topic, so it expects no sources at all.",
+    "A pass means that the expected doc was among the hits."
+   ]
+  },
+  {
+   "id": "read",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "A miss on a real question means that the right chunk scored too low. Check its scores with retrieve.",
+    "A miss on the off-topic question means that the minimum score is too low.",
+    "And a pass can still carry a wrong answer, or an answer with no citation. So read every answer too.",
+    "Set the minimum score to zero point nine, and almost every real question becomes a miss. A threshold that is too high looks just like a broken bot."
+   ]
+  },
+  {
+   "id": "keep",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Anthropic ends its own RAG tests with one piece of advice. Always run evals on your own use case.",
+    "So keep these eight questions. A later lesson turns them into a proper test set."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to Claude and the late fee. The words changed, and the sources stayed the same.",
+    "The index pins the embeddings. The provider setting picks the chat model. And the smoke test checks retrieval, so read the answers too.",
+    "That ends the first RAG bot build. Next, in the lesson on shrinking vectors, we make the vectors smaller, and we measure what that costs."
+   ]
+  }
+ ]
+}

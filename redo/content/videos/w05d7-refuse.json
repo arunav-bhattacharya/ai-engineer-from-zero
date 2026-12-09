@@ -1,0 +1,70 @@
+{
+ "slug": "w05d7-refuse",
+ "title": "Two layers of I do not know",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Four chunks now become one honest answer. But some questions have no answer in the docs, so ask the help bot who won the nineteen ninety-eight World Cup.",
+    "Your docs are about bill payments, and the bot says that it does not know. Now we find out who refused, your code or the model."
+   ]
+  },
+  {
+   "id": "code",
+   "beat": "SHOW",
+   "lines": [
+    "Your code refused. Retrieve scores every chunk, and none of them passes the minimum score.",
+    "So the answer function returns the refusal sentence, and an empty list of hits. The model gets no call at all.",
+    "This first refusal is cheap, and certain."
+   ]
+  },
+  {
+   "id": "near",
+   "beat": "SHOW",
+   "lines": [
+    "Now a near miss. Ask whether Acme BillPay accepts Bitcoin.",
+    "The question matches the doc about payment methods, just above the threshold. So that chunk reaches the model.",
+    "But the chunk does not hold the answer. The model refuses, with the same exact sentence. That refusal is the second layer."
+   ]
+  },
+  {
+   "id": "binder",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the new agent with the binder. When the colleague finds no matching tab, nobody bothers the agent. The front desk gives the standard I do not know at once.",
+    "When the colleague opens a tab that is close but wrong, the agent reads it, and says so.",
+    "Now map it, part by part. The colleague who finds no tab is the threshold in code. The agent who reads a wrong tab is the model.",
+    "The picture breaks at one point. A human agent notices an old binder. The bot trusts whatever the index holds, so run ingest again whenever the docs change."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "BREAK",
+   "lines": [
+    "Why refuse in code at all? Without the first layer, a small model answers the World Cup question from AutoPay chunks, or from memory.",
+    "And the answer looks as if your docs said it.",
+    "Small local models also follow the refusal rule less reliably. If you see guesses, try the same question with the provider set to Claude."
+   ]
+  },
+  {
+   "id": "same",
+   "beat": "NAME + GUARDRAIL",
+   "lines": [
+    "Both layers use the same sentence, so you can count refusals the way you count an error code.",
+    "Treat the refusal sentence like an error code in your payments A P I. The sentence is a fixed, documented value that callers and monitors can match.",
+    "So refuse in code when no chunk passes the threshold. And let the model refuse the near misses."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, who refused the World Cup question? Your code did, before any model call.",
+    "Refuse in code when nothing passes. Let the model refuse near misses. The sentence is the same both times.",
+    "Next, we switch the chat model, and we read the smoke test."
+   ]
+  }
+ ]
+}
