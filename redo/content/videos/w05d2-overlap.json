@@ -1,0 +1,98 @@
+{
+ "slug": "w05d2-overlap",
+ "title": "Why chunk, and fixed size with overlap",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The folder of help docs is clean now, so we pick up the cutter. Take a twenty-page policy from the folder, about many things at once.",
+    "One vector for the whole policy looks simpler, because one search finds all of it. So first we see why the policy needs a cut."
+   ]
+  },
+  {
+   "id": "blur",
+   "beat": "PAIN",
+   "lines": [
+    "The vector has the same length for one line or for twenty pages, such as seven hundred sixty-eight numbers.",
+    "Pack many topics into it, and each topic leaves only a faint trace. One vector for the whole policy is a blurry average.",
+    "So a question about one fee matches the whole policy weakly, or not at all.",
+    "Cut the policy into pieces, and each piece gets a sharp vector of its own. Now the fee question lands right next to the fee chunk."
+   ]
+  },
+  {
+   "id": "cards",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a recipe book, cut into index cards.",
+    "Cut every three hundred words, and one card holds the end of one recipe and the start of the next.",
+    "A card that is too small loses its subject. A card that says only bake for twenty minutes helps nobody.",
+    "Now map it, part by part. The book is the doc, and each card is a chunk. A cut every three hundred words is fixed-size chunking.",
+    "The picture breaks at one point. A cook can turn to the next card. The retriever and the model see each chunk alone."
+   ]
+  },
+  {
+   "id": "size",
+   "beat": "SHOW",
+   "lines": [
+    "So size pulls in two directions. Small chunks give sharp vectors that match narrow questions. They also keep the prompt short, so each answer costs less.",
+    "But a chunk that is too small loses its subject. It costs three dollars. What costs three dollars?",
+    "A chunk that is too large blurs several topics into one vector, and the prompt fills with text that nobody asked for.",
+    "So aim for the smallest piece that still answers one question on its own.",
+    "Embedding models also have an input limit. The Ollama page lists nomic-embed-text with a context of two thousand tokens. The model card on Hugging Face says eight thousand one hundred ninety-two tokens.",
+    "The two sources disagree, so keep chunks well under two thousand tokens. Text past the limit can be cut off."
+   ]
+  },
+  {
+   "id": "fixed",
+   "beat": "SHOW",
+   "lines": [
+    "The simplest cutter counts. It cuts every N words, or every N tokens. It works on any text, and it needs no structure.",
+    "But the cutter is blind. It has no idea where one topic ends.",
+    "Overlap patches the blind cuts. Each chunk repeats the last few words of the chunk before it.",
+    "Take a short disputes page, seventy-four words in two sections. Cut it into chunks of thirty words, with ten words of overlap.",
+    "Each new chunk starts twenty words after the last one, size minus overlap. The starts are zero, twenty, forty and sixty, so you get four chunks."
+   ]
+  },
+  {
+   "id": "blend",
+   "beat": "BREAK",
+   "lines": [
+    "Overlap saves a sentence cut at a boundary. The sentence appears whole in at least one chunk.",
+    "Now read chunk three. It starts in the middle of the first section, and it runs into the second.",
+    "Its vector is a blend of two topics, so it matches neither question well. Overlap does not stop a blind cut from mixing topics."
+   ]
+  },
+  {
+   "id": "numbers",
+   "beat": "SHOW",
+   "lines": [
+    "How much does overlap help? A study by Chroma measured these settings, with a strong embedding model.",
+    "Recall is the share of the needed text that retrieval found. Precision is the share of the retrieved text that you needed.",
+    "Two hundred tokens with no overlap gave a recall of eighty-eight point one percent, and a precision of seven percent.",
+    "Eight hundred tokens with four hundred of overlap was an old Open A I default. It gave a recall of eighty-five point four percent, and a precision of one point five percent.",
+    "The big chunks with overlap found slightly less, and they carried far more text that nobody needed.",
+    "Overlap still has a use, because with a small embedding model, the same study needed overlap to reach high recall."
+   ]
+  },
+  {
+   "id": "start",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So where do you start? For question answering, try about two hundred fifty-six to five hundred twelve tokens, with about fifty tokens of overlap.",
+    "Quarkus Easy RAG uses three hundred tokens with thirty of overlap. The pg vector example of LangChain4j uses three hundred with fifty of overlap.",
+    "Treat these as first guesses. Then tune them with test questions."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the twenty-page policy. One vector for all of it is a blur, so you cut it into pieces.",
+    "Cut so that each vector is about one thing. And overlap saves sentences cut at the edges.",
+    "But a blind cut still mixes topics. Next, we cut at the headings of the document, and we give each chunk a header."
+   ]
+  }
+ ]
+}

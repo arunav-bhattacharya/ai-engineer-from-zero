@@ -1,0 +1,95 @@
+{
+ "slug": "w05d2-headings",
+ "title": "Cut by headings, then add a header",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "A blind cut also loses the subject of a chunk. Read the last fixed-size chunk of the disputes page, which begins with review it. Interest on that amount is paused.",
+    "Which amount? The retriever reads each chunk alone, and so does the model.",
+    "So we cut at the headings, and we give this chunk back its subject."
+   ]
+  },
+  {
+   "id": "headings",
+   "beat": "SHOW",
+   "lines": [
+    "Docs that people write already have structure. A markdown section under a double-hash heading is usually one topic, so it makes a natural chunk.",
+    "This method is heading-based chunking. Each chunk holds one idea, so its vector is sharp.",
+    "And headings often hold the words that users type, such as late fee, so they help the match.",
+    "Sizes vary. A long section, such as a full fee table, still needs a fixed-size split inside it. A tiny section can match poorly, so merge it with a neighbor."
+   ]
+  },
+  {
+   "id": "recursive",
+   "beat": "SHOW",
+   "lines": [
+    "A recursive splitter is the general version for any text, and it keeps whole paragraphs where it can.",
+    "A paragraph that is too big falls back to sentences. A sentence that is still too long falls back to words, until each piece fits.",
+    "The recursive splitter in LangChain4j works this way."
+   ]
+  },
+  {
+   "id": "clever",
+   "beat": "BREAK",
+   "lines": [
+    "Perhaps you think that a smarter cutter must do better.",
+    "A semantic chunker cuts where the topic seems to change. It compares sentence embeddings to decide.",
+    "In the study by Chroma, a popular semantic chunker on its default settings scored below average, with a recall of eighty-three point six percent.",
+    "Plain recursive splits at two hundred tokens were consistently high-performing.",
+    "One gap to know about. We found no recent study that compares heading chunks with fixed-size chunks directly."
+   ]
+  },
+  {
+   "id": "cards",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Remember the recipe cards. Cut at each recipe title, and every card is one dish.",
+    "Then write the recipe name at the top of each card. A card that says only bake for twenty minutes now says which dish.",
+    "Map it. A cut at each title is a heading chunk, and the name on top is a header."
+   ]
+  },
+  {
+   "id": "header",
+   "beat": "SHOW",
+   "lines": [
+    "Now cut the disputes page by headings. You get two chunks, one topic each. Both are short, so they need no fixed-size split.",
+    "Then put a header line at the top of each chunk, with the doc title and then the heading.",
+    "Even the short second chunk now says that it is about disputes. So that amount has a clear meaning.",
+    "This cheap header costs nothing at all, and your bot uses it."
+   ]
+  },
+  {
+   "id": "rich",
+   "beat": "SHOW",
+   "lines": [
+    "The rich header asks an L L M to write fifty to one hundred tokens on where the chunk sits in its document. Anthropic calls this contextual retrieval.",
+    "In the tests of Anthropic, the rich header alone cut failed retrievals from five point seven percent to three point seven percent. That makes a drop of thirty-five percent.",
+    "The cost comes once, at ingest. Each call sends the whole document and one chunk, so prompt caching keeps that cost down.",
+    "Embed the header with the chunk, and keep it in the text that you show the model. Then the model also knows what that amount means."
+   ]
+  },
+  {
+   "id": "pick",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So how do you pick? Clean docs with headings, such as help centers and runbooks, get heading chunks, with long sections split.",
+    "Text with no structure, such as chat logs, gets fixed size, with a little overlap.",
+    "Keep the source file and the heading on every chunk, for citations and debugging. Give each chunk an id, so you can replace the chunks of one doc, and leave the rest.",
+    "A new chunking means that you embed everything again. So keep ingest a script that you can run again.",
+    "Most of all, read your chunks. Print twenty of them, and ask of each one whether it makes sense on its own."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to that amount. A heading cut gives the chunk one topic, and a header gives it back its subject.",
+    "Split by heading. Split long sections. And give every chunk a header, so it can stand alone.",
+    "That closes the cutting job, from a clean folder to chunks that stand alone. Next, in the lesson on embedding models, we turn each chunk into a vector."
+   ]
+  }
+ ]
+}
