@@ -1,0 +1,195 @@
+{
+ "slug": "w09d10-gate",
+ "title": "Fix, re-run, and gate in CI",
+ "duration": 190.738,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 9.363,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.763,
+     "text": "Blame names the agent to fix. Now you fix it. How do you know that the fix works, and that the fix holds after the next change?"
+    }
+   ]
+  },
+  {
+   "id": "loop",
+   "beat": "FAMILIAR + NAME",
+   "start": 9.363,
+   "end": 36.572,
+   "lines": [
+    {
+     "start": 9.763,
+     "end": 20.36,
+     "text": "The fix loop is the eval loop that you already know, with one new step at the start. Read the fail line and its blame. Open the trace of that run, and find the first bad event."
+    },
+    {
+     "start": 20.76,
+     "end": 26.148,
+     "text": "Fix the owner. Change its prompt, and add a code guard if a simple check can catch the fault."
+    },
+    {
+     "start": 26.548,
+     "end": 35.972,
+     "text": "Keep that case in the set, so it guards against a regression. Then run again with three trials. A flip line marks each case with a different result from the last run."
+    }
+   ]
+  },
+  {
+   "id": "two",
+   "beat": "SHOW",
+   "start": 36.572,
+   "end": 56.001,
+   "lines": [
+    {
+     "start": 36.972,
+     "end": 44.145,
+     "text": "Then a gate in continuous integration, the checks that run on every code change. The gate has two layers."
+    },
+    {
+     "start": 44.545,
+     "end": 55.401,
+     "text": "On a pull request, a cheap layer checks only the first decision of the coordinator, with three tries. That costs one model call for each try, and it needs no search index of the help docs."
+    }
+   ]
+  },
+  {
+   "id": "night",
+   "beat": "SHOW",
+   "start": 56.001,
+   "end": 67.559,
+   "lines": [
+    {
+     "start": 56.401,
+     "end": 66.959,
+     "text": "Every night, the full suite runs end to end, and each case must pass all three tries. The gate blocks below a pass rate of eighty percent, or when any safety case fails."
+    }
+   ]
+  },
+  {
+   "id": "blind",
+   "beat": "PREDICT + BREAK",
+   "start": 67.559,
+   "end": 90.53,
+   "lines": [
+    {
+     "start": 67.959,
+     "end": 75.552,
+     "text": "So why keep the slow layer at all? Pause, and make a guess. Can a case pass the routing gate, and still fail?"
+    },
+    {
+     "start": 77.852,
+     "end": 89.93,
+     "text": "Yes. The debit fee case got through the routing gate, because the first worker was right. Then it broke end to end, because the coordinator sent billing a second ticket. Keep both layers."
+    }
+   ]
+  },
+  {
+   "id": "smoke",
+   "beat": "ANALOGY + MAP",
+   "start": 90.53,
+   "end": 108.877,
+   "lines": [
+    {
+     "start": 90.93,
+     "end": 100.787,
+     "text": "Think of the safety checks of a building. A smoke detector in every room beeps fast and costs little. A full fire drill once a month finds the exit that is blocked."
+    },
+    {
+     "start": 101.187,
+     "end": 108.277,
+     "text": "Map it. The detector is the routing gate on each pull request, and the drill is the nightly run. You need both."
+    }
+   ]
+  },
+  {
+   "id": "fail",
+   "beat": "SHOW",
+   "start": 108.877,
+   "end": 121.597,
+   "lines": [
+    {
+     "start": 109.277,
+     "end": 120.997,
+     "text": "Test the gate itself. In the lab, you set the bar above one hundred percent on purpose. The script prints blocked, and it exits with code one. That exit code fails the job on the pull request."
+    }
+   ]
+  },
+  {
+   "id": "unit",
+   "beat": "SHOW",
+   "start": 121.597,
+   "end": 138.119,
+   "lines": [
+    {
+     "start": 121.997,
+     "end": 131.984,
+     "text": "Add unit tests for each agent too. Call the billing node with one ticket that never changes, and a fake config. Then assert its tool calls and the pending approval."
+    },
+    {
+     "start": 132.384,
+     "end": 137.519,
+     "text": "These tests are cheap, and they separate a worker bug from a coordinator bug before you run the whole team."
+    }
+   ]
+  },
+  {
+   "id": "watch",
+   "beat": "GUARDRAIL",
+   "start": 138.119,
+   "end": 156.082,
+   "lines": [
+    {
+     "start": 138.519,
+     "end": 151.075,
+     "text": "Then watch production with a few daily counts. Routes for each question, and how often a worker gets a second ticket. Finish reasons, such as repeat and budget. And approvals that the user turns down."
+    },
+    {
+     "start": 151.475,
+     "end": 155.482,
+     "text": "A rise in any of them is an early alarm, before a user complains."
+    }
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "GUARDRAIL",
+   "start": 156.082,
+   "end": 168.28,
+   "lines": [
+    {
+     "start": 156.482,
+     "end": 167.68,
+     "text": "Last, the cost for each question that the team resolves. Divide the total cost by the number of cases that passed. A change that adds a worker can raise the pass rate a little, and the cost a lot."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 168.28,
+   "end": 190.738,
+   "lines": [
+    {
+     "start": 168.68,
+     "end": 178.549,
+     "text": "We started with a team that can fail in many places. Now each place has a check, the first check that fails names the agent to fix, and a gate keeps the fix in place."
+    },
+    {
+     "start": 178.949,
+     "end": 184.514,
+     "text": "In your own evals, find one case that checks only the final answer, and add a check on its path."
+    },
+    {
+     "start": 184.914,
+     "end": 190.138,
+     "text": "Next, in the A two A lesson, your coordinator calls an agent that runs as a separate service."
+    }
+   ]
+  }
+ ]
+}

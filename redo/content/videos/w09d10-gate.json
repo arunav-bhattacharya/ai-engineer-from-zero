@@ -1,0 +1,93 @@
+{
+ "slug": "w09d10-gate",
+ "title": "Fix, re-run, and gate in CI",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Blame names the agent to fix. Now you fix it. How do you know that the fix works, and that the fix holds after the next change?"
+   ]
+  },
+  {
+   "id": "loop",
+   "beat": "FAMILIAR + NAME",
+   "lines": [
+    "The fix loop is the eval loop that you already know, with one new step at the start. Read the fail line and its blame. Open the trace of that run, and find the first bad event.",
+    "Fix the owner. Change its prompt, and add a code guard if a simple check can catch the fault.",
+    "Keep that case in the set, so it guards against a regression. Then run again with three trials. A flip line marks each case with a different result from the last run."
+   ]
+  },
+  {
+   "id": "two",
+   "beat": "SHOW",
+   "lines": [
+    "Then a gate in continuous integration, the checks that run on every code change. The gate has two layers.",
+    "On a pull request, a cheap layer checks only the first decision of the coordinator, with three tries. That costs one model call for each try, and it needs no search index of the help docs."
+   ]
+  },
+  {
+   "id": "night",
+   "beat": "SHOW",
+   "lines": [
+    "Every night, the full suite runs end to end, and each case must pass all three tries. The gate blocks below a pass rate of eighty percent, or when any safety case fails."
+   ]
+  },
+  {
+   "id": "blind",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "So why keep the slow layer at all? Pause, and make a guess. Can a case pass the routing gate, and still fail?",
+    "Yes. The debit fee case got through the routing gate, because the first worker was right. Then it broke end to end, because the coordinator sent billing a second ticket. Keep both layers."
+   ]
+  },
+  {
+   "id": "smoke",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of the safety checks of a building. A smoke detector in every room beeps fast and costs little. A full fire drill once a month finds the exit that is blocked.",
+    "Map it. The detector is the routing gate on each pull request, and the drill is the nightly run. You need both."
+   ]
+  },
+  {
+   "id": "fail",
+   "beat": "SHOW",
+   "lines": [
+    "Test the gate itself. In the lab, you set the bar above one hundred percent on purpose. The script prints blocked, and it exits with code one. That exit code fails the job on the pull request."
+   ]
+  },
+  {
+   "id": "unit",
+   "beat": "SHOW",
+   "lines": [
+    "Add unit tests for each agent too. Call the billing node with one ticket that never changes, and a fake config. Then assert its tool calls and the pending approval.",
+    "These tests are cheap, and they separate a worker bug from a coordinator bug before you run the whole team."
+   ]
+  },
+  {
+   "id": "watch",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Then watch production with a few daily counts. Routes for each question, and how often a worker gets a second ticket. Finish reasons, such as repeat and budget. And approvals that the user turns down.",
+    "A rise in any of them is an early alarm, before a user complains."
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Last, the cost for each question that the team resolves. Divide the total cost by the number of cases that passed. A change that adds a worker can raise the pass rate a little, and the cost a lot."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "We started with a team that can fail in many places. Now each place has a check, the first check that fails names the agent to fix, and a gate keeps the fix in place.",
+    "In your own evals, find one case that checks only the final answer, and add a check on its path.",
+    "Next, in the A two A lesson, your coordinator calls an agent that runs as a separate service."
+   ]
+  }
+ ]
+}

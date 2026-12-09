@@ -40,11 +40,11 @@
       var ents = D.Person({ x: A.cust.x, y: A.cust.y, role: 'customer', face: 'right', highlight: lt < L[2] }) +
         D.Model({ x: A.bot.x, y: A.bot.y, mat: lt >= L[2] ? 'orange' : 'blue', glow: lt >= L[1] && lt < L[3], highlight: lt >= L[2] && lt < L[3] }) +
         fade(db(A.db), lt >= L[3] ? 1 : .35);
-      var over = name(A.cust, 'Customer', 'user') + name(A.bot, 'Support bot', 'zap') + fade(name(A.db, 'Payments DB', 'database', lt >= L[3] ? 'mint' : 'plain'), lt >= L[3] ? 1 : .35);
+      var over = name(A.cust, 'Customer', 'user') + name(A.bot, 'Support assistant', 'zap') + fade(name(A.db, 'Payments DB', 'database', lt >= L[3] ? 'mint' : 'plain'), lt >= L[3] ? 1 : .35);
       over += chat('Did payment P-1003 go through?', 'ask', inA(lt, L[1]));
       over += chat('Your payment is probably fine.', 'bad', inA(lt, L[2] + .6), 1);
       over += fade(P({ x: A.db.x, y: G.under(A.db) + 30, text: 'P-1003: failed, card expired', tone: 'mint' }), inA(lt, L[3]));
-      over += rail('Why did the bot not look it up?', 'ink', inA(lt, L[4]), 1);
+      over += rail('Why did the assistant not look it up?', 'ink', inA(lt, L[4]), 1);
       var pk = ride(l1.pts, lt, L[1], 1.4, 'req') + ride(l1.pts, lt, L[2], 1.3, 'back', true);
       return { links: l1.svg + l2.svg, ents: ents, packets: pk, over: over };
     },
@@ -148,11 +148,11 @@
       pk = ride(m.pts, lt, L[2], 1.2, 'poison', true, 'rect') + loop(t1.pts, lt, L[3], L[4], 1.2, 'poison', false, 'rect') + (guard ? loop(t1.pts, lt, L[4] + .4, 99, 1.4, 'poison', false, 'rect') : '');
     }
     if (k === 'moral') {
-      over += railL('Why did the bot not look it up?', 'ink', inA(lt, L[0]) * (lt < L[3] ? 1 : 0));
+      over += railL('Why did the assistant not look it up?', 'ink', inA(lt, L[0]) * (lt < L[3] ? 1 : 0));
       over += fade(P({ x: Sy.llm.x, y: G.under(Sy.llm) + 30, text: 'a model only writes text', tone: 'sand' }), inA(lt, L[1]));
       over += fade(P({ x: RES.x, y: RES.y, text: 'your code does the lookup', tone: 'mint' }), inA(lt, L[2]));
       over += railL('The model writes a request. Your code decides what runs.', 'violet', inA(lt, L[3]));
-      over += fade(P({ x: CALL.x, y: CALL.y, text: 'next: the loop', tone: 'sand' }), inA(lt, L[4]));
+      over += fade(P({ x: CALL.x, y: CALL.y, text: 'next: a model in a loop', tone: 'sand' }), inA(lt, L[4]));
       pk = loop(m.pts, lt, L[2], 99, 1.3, 'mine', true) + loop(t1.pts, lt, L[2] + .7, 99, 1.3, 'mine', true) + loop(d.pts, lt, L[2] + 1.4, 99, 1.3, 'msg', false, 'rect');
     }
     return { links: links, ents: ents, packets: pk, over: over };

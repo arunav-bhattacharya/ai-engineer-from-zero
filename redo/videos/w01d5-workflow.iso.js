@@ -8,7 +8,7 @@
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { ask: 'An agent for this?', chain: 'Errors compound', train: 'A train and a taxi', rails: 'The bot on rails', guess: 'Make a guess', name: 'Workflow and agent', test: 'The flowchart test', moral: 'The moral' };
+  var BEAT = { ask: 'An agent for this?', chain: 'Errors compound', train: 'A train and a taxi', rails: 'The assistant on rails', guess: 'Make a guess', name: 'Workflow and agent', test: 'The flowchart test', moral: 'The moral' };
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
   function fade(svg, a) { return a <= 0 ? '' : (a >= 1 ? svg : '<g opacity="' + a.toFixed(3) + '">' + svg + '</g>'); }
@@ -46,11 +46,11 @@
       var a = D.Connect(A.cust, A.app, {}), b = D.Connect(A.app, A.llm, { heads: 'both' });
       var ents = D.Person({ x: A.cust.x, y: A.cust.y, role: 'customer', face: 'right' }) + D.App({ x: A.app.x, y: A.app.y, highlight: on(0) && !on(1) }) +
         D.Model({ x: A.llm.x, y: A.llm.y, mat: on(1) ? 'orange' : 'blue', highlight: on(1) && !on(2) });
-      var over = name(A.cust, 'A customer', 'user') + name(A.app, 'Support bot') + name(A.llm, on(1) ? 'An agent?' : 'The model', 'zap');
+      var over = name(A.cust, 'A customer', 'user') + name(A.app, 'Support assistant') + name(A.llm, on(1) ? 'An agent?' : 'The model', 'zap');
       over += chat(-210, -112, 'Why did payment P-1003 fail?', 'ask', inA(lt, L[0] + .3));
       over += pill(210, -110, 'the team: “Let us build an agent.”', 'sand', inA(lt, L[1] + .3));
       over += pill(210, -78, 'it sounds modern', 'plain', inA(lt, L[1] + 2.6));
-      over += rail('Does this bot need to choose its own steps?', 'ink', inA(lt, L[2] + 1.6));
+      over += rail('Does the assistant need to choose its own steps?', 'ink', inA(lt, L[2] + 1.6));
       var pk = ride(a.pts, lt, L[0] + 1.6, 1.1, 'req') + ride(b.pts, lt, L[0] + 3, 1.1, 'req');
       return { links: a.svg + b.svg, ents: ents, packets: pk, over: over };
     },
@@ -98,7 +98,7 @@
       var noId = on(3);
       var s = bot(lt, L, { hiC: on(1) && lt < L[1] + 3, hiT: lt >= L[1] + 3 && !on(2), hiM: on(2) && !on(3) });
       var over = s.over;
-      over += rail('Now put the payment bot on rails', 'ink', inA(lt, L[0]));
+      over += rail('Now put the assistant on rails', 'ink', inA(lt, L[0]));
       over += chat(-250, -150, noId ? 'Why did my payment fail?' : 'Why did P-1003 fail?', 'ask', inA(lt, L[0] + .8));
       over += pill(200, -110, '1 · code finds the ID (a regex)', 'plain', inA(lt, L[1] + .3));
       over += pill(200, -78, '2 · code looks up the status', 'plain', inA(lt, L[1] + 3));
@@ -164,7 +164,7 @@
       var on = function (i) { return lt >= L[i]; };
       var s = bot(lt, L, { hiC: on(1) && !on(2), hiT: on(1) && !on(2), hiM: on(1) && !on(2) });
       var over = s.over;
-      over += rail('Does the payment bot need an agent?', 'ink', inA(lt, L[0]));
+      over += rail('Does the assistant need an agent?', 'ink', inA(lt, L[0]));
       over += pill(200, -110, 'no: you know every step ahead', 'mint', inA(lt, L[0] + 2.4), 'check');
       over += pill(200, -78, 'know the steps? lay the tracks in code', 'violet', inA(lt, L[1] + .3));
       over += pill(200, -46, 'the model chooses only where the path depends on it', 'plain', inA(lt, L[1] + 3.4));

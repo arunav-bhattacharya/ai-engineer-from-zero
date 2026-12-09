@@ -36,7 +36,7 @@
     var ents = D.Person({ x: A.cust.x, y: A.cust.y, role: 'customer', face: 'right' }) + D.App({ x: A.app.x, y: A.app.y, highlight: o.hiA }) +
       D.Model({ x: A.llm.x, y: A.llm.y, highlight: o.hiM }) + D.Tool({ x: A.tool.x, y: A.tool.y, mat: 'orange', highlight: o.hiT }) +
       D.Coins({ x: A.coins.x, y: A.coins.y, stacks: [5], highlight: o.hiC, dim: o.stop });
-    var over = name(A.cust, 'A customer', 'user') + name(A.app, 'Support bot') + pill(A.llm.x, -76, 'The model', 'plain', 1, 'zap') + name(A.tool, 'refund_payment') + name(A.coins, 'Money');
+    var over = name(A.cust, 'A customer', 'user') + name(A.app, 'Support assistant') + pill(A.llm.x, -76, 'The model', 'plain', 1, 'zap') + name(A.tool, 'refund_payment') + name(A.coins, 'Money');
     return { a: a, b: b, c: c, d: d, ents: ents, over: over };
   }
 
@@ -45,7 +45,7 @@
       var on = function (i) { return lt >= L[i]; };
       var s = shop(lt, L, { hiT: on(0) && !on(1), hiC: on(0) && !on(1) });
       var over = s.over;
-      over += rail('One more tool: refund_payment. Now the bot can move money.', 'ink', inA(lt, L[0] + .3) * (on(2) ? 0 : 1));
+      over += rail('One more tool: refund_payment. Now the assistant can move money.', 'ink', inA(lt, L[0] + .3) * (on(2) ? 0 : 1));
       over += chat(-230, -150, 'Refund $5,000 on P-1002.', 'ask', inA(lt, L[1] + .3));
       over += pill(200, -40, 'P-1002 belongs to another customer', 'danger', inA(lt, L[2] + .3), 'x');
       over += rail('So what stops the refund?', 'ink', inA(lt, L[2] + 3.4));
@@ -176,7 +176,7 @@
       over += pill(200, -98, 'a prompt rule only asks', 'plain', inA(lt, L[0] + 5));
       over += pill(200, 120, 'your normal backend checklist', 'violet', inA(lt, L[1] + .4));
       over += pill(200, 152, 'tool design = API design for a fast, sometimes wrong caller', 'violet', inA(lt, L[1] + 3.6));
-      over += pill(200, 184, 'next: share these tools with other apps', 'sand', inA(lt, L[2] + .4));
+      over += pill(200, 184, 'next: Evals in one picture', 'sand', inA(lt, L[2] + .4));
       var pk = ride(b.pts, lt, L[0] + .6, 1, 'req');
       return { links: m.svg + b.svg + c.svg + d.svg, ents: ents, packets: pk, over: over };
     }

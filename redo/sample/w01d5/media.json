@@ -7,555 +7,555 @@
    "slug": "w01d5-safety",
    "title": "Safety for tools that act",
    "after": 3,
-   "duration": 231.036
+   "duration": 200.196
   },
   {
    "slug": "w01d5-tools",
    "title": "Tool calling: the model asks, your code acts",
    "after": 0,
-   "duration": 229.157
+   "duration": 190.063
   },
   {
    "slug": "w01d5-workflow",
    "title": "Workflow or agent?",
    "after": 2,
-   "duration": 220.87
+   "duration": 187.335
   }
  ],
  "cues": {
   "w01d5-safety": [
    [
-    0.8,
-    7.537,
-    "Product asks for one more tool: refund payment. Now the bot can move money."
+    0.4,
+    6.411,
+    "Product asks for one more tool: refund payment. Now the assistant can move money."
    ],
    [
-    8.487,
-    12.955,
+    6.811,
+    11.144,
     "A customer writes: refund five thousand dollars on P one zero zero two."
    ],
    [
-    13.905,
-    19.957,
+    11.544,
+    16.764,
     "Payment P one zero zero two belongs to another customer. So what stops the refund?"
    ],
    [
-    21.957,
-    27.794,
+    17.764,
+    23.692,
     "Your first reflex is a line in the system prompt. Never refund a payment that the user does not own."
    ],
    [
-    28.744,
-    31.234,
+    24.092,
+    26.488,
     "That line is only a request to the model."
    ],
    [
-    32.184,
-    35.995,
+    26.888,
+    30.962,
     "Text from a user or a document can talk a model out of a prompt rule."
    ],
    [
-    36.945,
-    42.218,
+    31.362,
+    36.801,
     "An if statement in your code does not listen to arguments. So the guard belongs in code."
    ],
    [
-    44.218,
-    50.246,
+    37.801,
+    43.479,
     "Think of a hotel key card. Your card opens your room and the gym, and no other door."
    ],
    [
-    51.196,
-    56.494,
+    43.879,
+    48.827,
     "The lock checks the card. The story that the guest tells at the door changes nothing."
    ],
    [
-    57.444,
-    59.788,
+    49.227,
+    51.57,
     "And the hotel records every swipe."
    ],
    [
-    60.738,
-    73.476,
+    51.97,
+    63.209,
     "Map it. The key card is the power that you give each tool. The lock is the check in your code. The story of the guest is text in the prompt. The swipe record is the log of tool calls."
    ],
    [
-    75.476,
-    81.915,
+    64.209,
+    70.298,
     "Reading data is low risk. Changing data needs the care that you give any A P I that moves money."
    ],
    [
-    82.865,
-    88.463,
+    70.698,
+    75.945,
     "Give each tool the least power that it needs. A status tool cannot cancel anything."
    ],
    [
-    89.413,
-    96.426,
+    76.345,
+    83.008,
     "Check permissions in your code, before the tool runs. The refund tool asks: does this payment belong to this user?"
    ],
    [
-    97.826,
-    104.468,
+    83.708,
+    90.0,
     "For P one zero zero two, the answer is no. The tool stops, and no money moves."
    ],
    [
-    106.468,
-    112.751,
+    91.0,
+    96.783,
     "Now a customer asks: why did my last payment fail? The question holds no payment ID."
    ],
    [
-    113.701,
-    119.334,
+    97.183,
+    102.316,
     "Does the model ask for the ID, or does it make one up? Pause, and make a guess."
    ],
    [
-    122.534,
-    127.37,
+    104.616,
+    109.003,
     "Either one can happen. The model can invent an ID that looks real."
    ],
    [
-    128.52,
-    134.859,
+    109.503,
+    115.491,
     "So check every input that the model sends. A made-up ID gets: not found, or invalid ID."
    ],
    [
-    136.859,
-    141.161,
+    116.491,
+    120.343,
     "One more trap. An agent can call the same tool twice."
    ],
    [
-    142.111,
-    147.144,
+    120.743,
+    125.427,
     "Picture refund payment, called twice with the same request. Two refunds go out."
    ],
    [
-    148.094,
-    154.743,
+    125.827,
+    132.125,
     "Press the elevator button in the hotel five times, and one elevator comes. Your action tools need the same behavior."
    ],
    [
-    155.693,
-    164.867,
+    132.525,
+    140.999,
     "This property is called idempotent. With the same key, a second identical call has no extra effect. One refund, and only one."
    ],
    [
-    166.867,
-    176.402,
+    141.999,
+    150.734,
     "Two more guards. Ask a person to approve risky actions before they run. And log every tool call, with its input and its result."
    ],
    [
-    177.352,
-    187.856,
+    151.134,
+    160.788,
     "Where does the hotel picture break? A guest walks slowly, one door at a time. The model calls tools fast, and sometimes it calls the wrong one."
    ],
    [
-    189.006,
-    199.789,
+    161.288,
+    171.372,
     "So design tools that are hard to misuse. Anthropic's coding agent made mistakes with relative file paths. A rule that requires absolute paths fixed them."
    ],
    [
-    200.739,
-    204.055,
+    171.772,
+    175.087,
     "The team says that it spent more time on the tools than on the prompt."
    ],
    [
-    206.055,
-    215.311,
+    176.087,
+    184.996,
     "So what stops the refund on P one zero zero two? A check in your code, before the tool runs. A prompt rule only asks."
    ],
    [
-    216.461,
-    224.439,
+    185.496,
+    193.657,
     "Notice that this list is your normal backend checklist. Tool design is A P I design, for a caller that is fast and sometimes wrong."
    ],
    [
-    225.389,
-    229.836,
-    "Next, the lesson shares these tools with other apps, through one standard plug."
+    194.057,
+    199.596,
+    "Next, you learn to test an assistant that is fast and sometimes wrong, in the lesson on evals."
    ]
   ],
   "w01d5-tools": [
    [
-    0.8,
-    4.209,
-    "A customer asks your support bot a simple question."
+    0.4,
+    4.41,
+    "Back at PayRiver, a customer asks the support assistant a simple question."
    ],
    [
-    5.159,
-    6.676,
+    4.81,
+    6.176,
     "Did my payment go through?"
    ],
    [
-    8.076,
-    12.194,
-    "The bot answers at once. Your payment is probably fine."
+    6.876,
+    10.187,
+    "The assistant answers at once. Your payment is probably fine."
    ],
    [
-    13.144,
-    15.139,
+    10.587,
+    12.482,
     "The payment failed an hour ago."
    ],
    [
-    16.289,
-    18.085,
-    "So why did the bot not look it up?"
+    12.982,
+    14.978,
+    "So why did the assistant not look it up?"
    ],
    [
-    20.085,
-    21.679,
+    15.978,
+    17.799,
     "Start with what you already know."
    ],
    [
-    22.629,
-    25.896,
+    18.199,
+    21.2,
     "A model only writes text, one token at a time."
    ],
    [
-    26.846,
-    31.393,
+    21.6,
+    25.485,
     "It cannot open your database. It cannot call your A P I."
    ],
    [
-    32.343,
-    36.307,
+    25.885,
+    30.291,
     "The status of a payment lives in a database, and it changes every minute."
    ],
    [
-    37.457,
-    42.289,
+    30.791,
+    35.302,
     "So the model does what it always does. It writes the most likely words."
    ],
    [
-    43.239,
-    49.077,
-    "Here is the wish. Let the model ask your code for the fact. Then let it answer."
+    35.802,
+    41.418,
+    "So you make a wish. Let the model ask your code for the fact. Then let it answer."
    ],
    [
-    51.077,
-    56.085,
+    42.418,
+    46.976,
     "Perhaps you think: easy. Paste the whole payments table into the prompt."
    ],
    [
-    57.235,
-    58.723,
+    47.476,
+    48.964,
     "Now watch what happens."
    ],
    [
-    59.673,
-    64.915,
+    49.364,
+    54.255,
     "Say you have two million payments. The prompt overflows long before the question."
    ],
    [
-    65.865,
-    68.433,
+    54.655,
+    57.224,
     "And the table is old the moment you paste it."
    ],
    [
-    69.383,
-    72.996,
+    57.624,
+    61.236,
     "Worse, the payments of every customer now sit in one prompt."
    ],
    [
-    73.946,
-    76.741,
+    61.636,
+    63.982,
     "Well. That is not the fix we wanted."
    ],
    [
-    78.741,
-    80.652,
+    64.982,
+    66.892,
     "Think of a new hire on the first day."
    ],
    [
-    81.602,
-    84.614,
+    67.292,
+    70.304,
     "The new hire has a phone, and a printed list of extensions."
    ],
    [
-    85.564,
-    91.947,
+    70.704,
+    76.737,
     "A customer asks about a payment. The new hire does not know the answer, so the new hire calls someone who does."
    ],
    [
-    92.897,
-    96.669,
+    77.137,
+    80.91,
     "A colleague picks up, looks it up, and reads the answer back."
    ],
    [
-    97.819,
-    99.922,
+    81.41,
+    83.513,
     "Now map it, part by part."
    ],
    [
-    100.872,
-    102.405,
+    83.913,
+    85.446,
     "The new hire is the model."
    ],
    [
-    103.355,
-    106.082,
+    85.846,
+    88.573,
     "The list of extensions is your tool descriptions."
    ],
    [
-    107.032,
-    109.593,
+    88.973,
+    91.534,
     "A call to an extension is a tool call."
    ],
    [
-    110.543,
-    112.834,
+    91.934,
+    94.225,
     "And the colleague who picks up is your code."
    ],
    [
-    114.834,
-    120.773,
+    95.225,
+    100.164,
     "Same model. Same question. But now your app sends one tool with it."
    ],
    [
-    121.723,
-    125.305,
+    100.564,
+    103.796,
     "Pause, and make a guess. Does the model answer now?"
    ],
    [
-    128.505,
-    134.276,
+    106.096,
+    110.967,
     "Not yet. It writes a request. Get payment status, for this payment."
    ],
    [
-    135.226,
-    141.147,
+    111.367,
+    116.938,
     "Your code runs the function, and sends back the fact. Failed, card expired."
    ],
    [
-    142.297,
-    145.698,
+    117.438,
+    120.388,
     "Then the model answers. The card expired."
    ],
    [
-    147.698,
-    150.935,
+    121.388,
+    124.276,
     "This idea has a name. Tool calling."
    ],
    [
-    151.885,
-    157.551,
+    124.676,
+    130.341,
     "The tool is the function that you describe: a name, a description, and its inputs."
    ],
    [
-    158.501,
-    161.589,
+    130.741,
+    133.829,
     "The tool call is the request that the model writes."
    ],
    [
-    162.539,
-    165.674,
+    134.229,
+    137.365,
     "The result goes back to the model as a tool message."
    ],
    [
-    166.824,
-    172.531,
+    137.865,
+    142.671,
     "Notice the word call. The model calls nothing. It only asks."
    ],
    [
-    174.531,
-    176.767,
+    143.671,
+    145.966,
     "Now, where does the picture break?"
    ],
    [
-    178.167,
-    182.862,
-    "A real new hire remembers tomorrow. The model forgets when the task ends."
+    146.666,
+    151.488,
+    "A real new hire remembers the call. The model forgets when the task ends."
    ],
    [
-    183.812,
-    189.679,
+    151.888,
+    157.599,
     "A real new hire notices a strange number. The model can invent an ID that looks real."
    ],
    [
-    190.829,
-    193.637,
+    158.099,
+    161.344,
     "So your code checks every input, and every permission."
    ],
    [
-    194.587,
-    199.706,
+    161.744,
+    166.465,
     "And a tool that moves money waits behind a check in code, never behind a rule in the prompt."
    ],
    [
-    201.706,
-    206.343,
-    "So, back to our question. Why did the bot not look it up?"
+    167.465,
+    171.239,
+    "So, back to our question. Why did the assistant not look it up?"
    ],
    [
-    207.743,
-    212.446,
+    171.939,
+    175.927,
     "Because a model only writes text. It cannot look anything up."
    ],
    [
-    213.396,
-    217.374,
+    176.327,
+    180.121,
     "With tool calling, it can ask. Your code does the lookup."
    ],
    [
-    218.324,
-    222.667,
+    180.521,
+    184.659,
     "The model only writes a request. Your code decides what runs."
    ],
    [
-    223.617,
-    227.957,
-    "Next, we let the model ask again and again, in a loop."
+    185.059,
+    189.463,
+    "Next, your team wants more: a model that asks again and again, in a loop."
    ]
   ],
   "w01d5-workflow": [
    [
-    0.8,
-    5.257,
+    0.4,
+    4.401,
     "A customer asks: why did payment P one zero zero three fail?"
    ],
    [
-    6.657,
-    11.569,
-    "Your team wants an agent for this bot. It sounds modern, and the room agrees."
+    5.101,
+    9.921,
+    "Your team wants an agent for the assistant. It sounds modern, and the room agrees."
    ],
    [
-    12.519,
-    18.233,
-    "Before you build one, ask a plain question. Does this bot need to choose its own steps?"
+    10.321,
+    15.548,
+    "Before you build one, ask a plain question. Does the assistant need to choose its own steps?"
    ],
    [
-    20.233,
-    25.761,
+    16.548,
+    21.725,
     "Start with something that you know from backend work: a chain of calls. Each step can fail."
    ],
    [
-    26.711,
-    32.244,
+    22.125,
+    27.659,
     "Say each step of an agent is right ninety percent of the time, and the steps fail independently."
    ],
    [
-    33.394,
-    41.443,
+    28.159,
+    35.858,
     "Then all five steps succeed together only fifty-nine percent of the time. That is zero point nine, five times over."
    ],
    [
-    42.393,
-    47.317,
+    36.258,
+    40.631,
     "Errors compound. So the wish is simple: fewer steps that can go wrong."
    ],
    [
-    49.317,
-    51.538,
+    41.631,
+    43.853,
     "Think of two ways to cross a city."
    ],
    [
-    52.488,
-    59.498,
+    44.253,
+    50.913,
     "A train runs on tracks that someone laid in advance. You know every stop, and the timetable tells you when you arrive."
    ],
    [
-    60.448,
-    64.02,
+    51.313,
+    54.884,
     "A taxi driver picks each turn on the way, from what the road shows."
    ],
    [
-    64.97,
-    75.901,
+    55.284,
+    65.415,
     "Map it. The tracks are code paths that you wrote, so the train is a workflow. The taxi driver is the model in an agent, and each turn is a tool call that it chooses."
    ],
    [
-    77.901,
-    80.122,
-    "Now put the payment bot on rails."
+    66.415,
+    68.288,
+    "Now put the assistant on rails."
    ],
    [
-    81.072,
-    86.466,
+    68.688,
+    73.356,
     "Code finds the payment ID with a regular expression. Code looks up the status."
    ],
    [
-    87.616,
-    95.08,
-    "Then one model call turns that fact into one sentence. The bot has no loop, and the model guesses nothing."
+    73.856,
+    80.665,
+    "Then one model call turns that fact into one sentence. The assistant has no loop, and the model guesses nothing."
    ],
    [
-    96.03,
-    100.717,
+    81.065,
+    85.932,
     "Ask a question with no ID, and the code reports: no payment ID in the question."
    ],
    [
-    102.717,
-    111.794,
+    86.932,
+    95.16,
     "Run the agent and the workflow on the same question. Which run sends fewer input tokens? Pause, and make a guess."
    ],
    [
-    114.994,
-    119.144,
+    97.46,
+    101.159,
     "The workflow. It gives the same answer from one model call."
    ],
    [
-    120.094,
-    127.949,
+    101.559,
+    108.965,
     "The agent sends the whole history again on every turn of its loop. So each extra turn costs more than the last."
    ],
    [
-    129.949,
-    132.688,
+    109.965,
+    112.704,
     "Anthropic draws this line between two designs."
    ],
    [
-    133.638,
-    141.084,
+    113.104,
+    120.199,
     "A workflow runs model calls and tools through code paths that you wrote. An agent lets the model choose its own steps and tools."
    ],
    [
-    142.034,
-    146.129,
+    120.599,
+    124.345,
     "Classify the ticket, then send it to a queue. That is a workflow."
    ],
    [
-    147.079,
-    152.266,
+    124.745,
+    129.582,
     "Find out why this payment failed, with any of five lookup tools. That suits an agent."
    ],
    [
-    154.266,
-    161.159,
+    130.582,
+    137.125,
     "A workflow is cheaper, faster and easier to test. An agent is more flexible, and it is harder to predict."
    ],
    [
-    162.109,
-    168.428,
+    137.525,
+    143.343,
     "A quick test: can you draw the flowchart before the user asks? If yes, write a workflow."
    ],
    [
-    169.378,
-    176.549,
+    143.743,
+    150.564,
     "Real deployments lean the same way. Menlo Ventures surveyed four hundred and ninety-five U S enterprise decision makers."
    ],
    [
-    177.499,
-    185.096,
+    150.964,
+    158.212,
     "Only sixteen percent of the A I deployments that they described were true agents. Most were fixed workflows around one model call."
    ],
    [
-    186.046,
-    195.792,
+    158.612,
+    167.658,
     "And the picture has a limit. Many good systems are mostly workflow, with a small agent inside one step. A train trip, with one short taxi ride."
    ],
    [
-    197.792,
-    205.46,
-    "So does the payment bot need an agent? It does not. You know every step before the customer asks."
+    168.658,
+    174.98,
+    "So does the assistant need an agent? It does not. You know every step before the customer asks."
    ],
    [
-    206.41,
-    213.308,
+    175.38,
+    181.887,
     "If you know the steps, lay the tracks in code. Let the model choose only where the path depends on what it finds."
    ],
    [
-    214.258,
-    219.67,
+    182.287,
+    186.735,
     "Some tools do more than read, though. The next video guards the tools that move money."
    ]
   ]
@@ -564,780 +564,780 @@
   "w01d5-safety": {
    "algieba": [
     [
-     0.8,
-     3.7
+     0.4,
+     3.566
     ],
     [
-     5.4,
-     1.987
+     4.416,
+     1.845
     ],
     [
-     8.487,
-     4.317
+     6.811,
+     4.183
     ],
     [
-     13.905,
-     3.392
+     11.544,
+     3.343
     ],
     [
-     18.197,
-     1.61
+     15.337,
+     1.277
     ],
     [
-     21.957,
-     2.557
+     17.764,
+     2.692
     ],
     [
-     25.213,
-     2.431
+     20.806,
+     2.737
     ],
     [
-     28.744,
-     2.34
+     24.092,
+     2.245
     ],
     [
-     32.184,
-     3.661
+     26.888,
+     3.924
     ],
     [
-     36.945,
-     2.93
+     31.362,
+     3.281
     ],
     [
-     40.775,
-     1.293
+     35.092,
+     1.558
     ],
     [
-     44.218,
+     37.801,
      1.286
     ],
     [
-     46.204,
+     39.437,
      3.892
     ],
     [
-     51.196,
+     43.879,
      1.27
     ],
     [
-     53.166,
+     45.499,
      3.178
     ],
     [
-     57.444,
+     49.227,
      2.194
     ],
     [
-     60.738,
+     51.97,
      0.629
     ],
     [
-     62.267,
+     53.049,
      2.546
     ],
     [
-     65.513,
+     55.946,
      1.747
     ],
     [
-     67.96,
+     58.042,
      2.228
     ],
     [
-     70.888,
+     60.62,
      2.439
     ],
     [
-     75.476,
+     64.209,
      1.642
     ],
     [
-     77.818,
+     66.201,
      3.947
     ],
     [
-     82.865,
+     70.698,
      2.36
     ],
     [
-     85.925,
+     73.408,
      2.387
     ],
     [
-     89.413,
+     76.345,
      2.816
     ],
     [
-     92.929,
+     79.511,
      3.347
     ],
     [
-     97.826,
+     83.708,
      3.488
     ],
     [
-     102.014,
+     87.546,
      2.304
     ],
     [
-     106.468,
+     91.0,
      3.155
     ],
     [
-     110.723,
+     94.756,
      1.877
     ],
     [
-     113.701,
+     97.183,
      2.885
     ],
     [
-     117.686,
+     100.669,
      1.498
     ],
     [
-     122.534,
+     104.616,
      1.348
     ],
     [
-     124.781,
+     106.414,
      2.439
     ],
     [
-     128.52,
+     109.503,
      2.336
     ],
     [
-     131.557,
+     112.189,
      3.152
     ],
     [
-     136.859,
+     116.491,
      0.793
     ],
     [
-     138.552,
+     117.734,
      2.459
     ],
     [
-     142.111,
+     120.743,
      3.037
     ],
     [
-     145.848,
+     124.131,
      1.146
     ],
     [
-     148.094,
+     125.827,
      3.675
     ],
     [
-     152.469,
+     129.852,
      2.124
     ],
     [
-     155.693,
+     132.525,
      1.871
     ],
     [
-     158.264,
+     134.746,
      3.928
     ],
     [
-     162.892,
+     139.024,
      1.825
     ],
     [
-     166.867,
+     141.999,
      1.213
     ],
     [
-     168.98,
+     143.662,
      3.194
     ],
     [
-     172.874,
+     147.207,
      3.377
     ],
     [
-     177.352,
+     151.134,
      1.956
     ],
     [
-     180.408,
+     153.69,
      2.861
     ],
     [
-     183.969,
+     156.901,
      3.737
     ],
     [
-     189.006,
+     161.288,
      2.671
     ],
     [
-     192.377,
+     164.309,
      3.748
     ],
     [
-     196.825,
+     168.407,
      2.814
     ],
     [
-     200.739,
+     171.772,
      3.166
     ],
     [
-     206.055,
-     3.509
+     176.087,
+     3.381
     ],
     [
-     210.664,
-     2.097
+     180.068,
+     2.632
     ],
     [
-     213.461,
-     1.701
+     183.05,
+     1.795
     ],
     [
-     216.461,
-     2.821
+     185.496,
+     2.86
     ],
     [
-     219.983,
-     4.306
+     188.706,
+     4.801
     ],
     [
-     225.389,
-     4.297
+     194.057,
+     5.39
     ]
    ]
   },
   "w01d5-tools": {
    "algieba": [
     [
-     0.8,
-     3.259
+     0.4,
+     3.86
     ],
     [
-     5.159,
-     1.367
+     4.81,
+     1.216
     ],
     [
-     8.076,
-     1.552
+     6.876,
+     1.465
     ],
     [
-     10.327,
-     1.716
+     8.691,
+     1.346
     ],
     [
-     13.144,
-     1.845
+     10.587,
+     1.744
     ],
     [
-     16.289,
-     1.646
+     12.982,
+     1.846
     ],
     [
-     20.085,
-     1.444
+     15.978,
+     1.672
     ],
     [
-     22.629,
-     3.117
+     18.199,
+     2.851
     ],
     [
-     26.846,
-     1.647
+     21.6,
+     1.464
     ],
     [
-     29.193,
-     2.05
+     23.414,
+     1.921
     ],
     [
-     32.343,
-     3.814
+     25.885,
+     4.256
     ],
     [
-     37.457,
-     2.056
+     30.791,
+     2.142
     ],
     [
-     40.213,
-     1.926
+     33.283,
+     1.869
     ],
     [
-     43.239,
-     0.724
+     35.802,
+     1.388
     ],
     [
-     44.863,
-     2.202
+     37.54,
+     2.088
     ],
     [
-     47.965,
-     0.963
+     40.078,
+     1.19
     ],
     [
-     51.077,
+     42.418,
      1.542
     ],
     [
-     53.519,
+     44.409,
      2.416
     ],
     [
-     57.235,
+     47.476,
      1.338
     ],
     [
-     59.673,
+     49.364,
      1.884
     ],
     [
-     62.257,
+     51.597,
      2.507
     ],
     [
-     65.865,
+     54.655,
      2.419
     ],
     [
-     69.383,
+     57.624,
      3.462
     ],
     [
-     73.946,
+     61.636,
      0.406
     ],
     [
-     75.251,
+     62.492,
      1.34
     ],
     [
-     78.741,
+     64.982,
      1.76
     ],
     [
-     81.602,
+     67.292,
      2.862
     ],
     [
-     85.564,
+     70.704,
      1.688
     ],
     [
-     87.952,
+     72.743,
      3.845
     ],
     [
-     92.897,
+     77.137,
      3.623
     ],
     [
-     97.819,
+     81.41,
      1.953
     ],
     [
-     100.872,
+     83.913,
      1.383
     ],
     [
-     103.355,
+     85.846,
      2.577
     ],
     [
-     107.032,
+     88.973,
      2.411
     ],
     [
-     110.543,
+     91.934,
      2.141
     ],
     [
-     114.834,
+     95.225,
      0.694
     ],
     [
-     116.428,
+     96.369,
      0.874
     ],
     [
-     118.402,
+     97.793,
      2.221
     ],
     [
-     121.723,
+     100.564,
      1.403
     ],
     [
-     123.827,
+     102.317,
      1.328
     ],
     [
-     128.505,
+     106.096,
      0.545
     ],
     [
-     129.95,
+     107.091,
      1.107
     ],
     [
-     131.957,
+     108.648,
      2.169
     ],
     [
-     135.226,
+     111.367,
      3.268
     ],
     [
-     139.194,
+     114.985,
      1.803
     ],
     [
-     142.297,
+     117.438,
      1.271
     ],
     [
-     144.468,
+     119.159,
      1.08
     ],
     [
-     147.698,
+     121.388,
      1.516
     ],
     [
-     149.914,
+     123.254,
      0.871
     ],
     [
-     151.885,
+     124.676,
      5.516
     ],
     [
-     158.501,
+     130.741,
      2.938
     ],
     [
-     162.539,
+     134.229,
      2.986
     ],
     [
-     166.824,
+     137.865,
      1.302
     ],
     [
-     169.027,
+     139.617,
      1.559
     ],
     [
-     171.485,
+     141.626,
      0.896
     ],
     [
-     174.531,
-     2.086
+     143.671,
+     2.144
     ],
     [
-     178.167,
-     2.026
+     146.666,
+     2.221
     ],
     [
-     180.893,
-     1.819
+     149.236,
+     2.101
     ],
     [
-     183.812,
-     2.503
+     151.888,
+     2.821
     ],
     [
-     187.015,
-     2.514
+     155.059,
+     2.39
     ],
     [
-     190.829,
-     2.659
+     158.099,
+     3.095
     ],
     [
-     194.587,
-     4.969
+     161.744,
+     4.57
     ],
     [
-     201.706,
-     1.673
+     167.465,
+     1.382
     ],
     [
-     204.079,
-     2.114
+     169.197,
+     1.892
     ],
     [
-     207.743,
-     2.117
+     171.939,
+     1.862
     ],
     [
-     210.56,
-     1.736
+     174.151,
+     1.626
     ],
     [
-     213.396,
-     1.909
+     176.327,
+     1.913
     ],
     [
-     216.005,
-     1.219
+     178.59,
+     1.382
     ],
     [
-     218.324,
-     1.976
+     180.521,
+     1.746
     ],
     [
-     221.0,
-     1.517
+     182.617,
+     1.892
     ],
     [
-     223.617,
-     4.19
+     185.059,
+     4.254
     ]
    ]
   },
   "w01d5-workflow": {
    "algieba": [
     [
-     0.8,
-     4.307
+     0.4,
+     3.851
     ],
     [
-     6.657,
-     1.884
+     5.101,
+     2.142
     ],
     [
-     9.241,
-     2.177
+     7.593,
+     2.178
     ],
     [
-     12.519,
-     2.576
+     10.321,
+     2.694
     ],
     [
-     15.795,
-     2.289
+     13.365,
+     2.033
     ],
     [
-     20.233,
+     16.548,
      3.245
     ],
     [
-     24.179,
+     20.143,
      1.432
     ],
     [
-     26.711,
+     22.125,
      5.384
     ],
     [
-     33.394,
+     28.159,
      4.003
     ],
     [
-     38.097,
+     32.512,
      3.196
     ],
     [
-     42.393,
+     36.258,
      1.073
     ],
     [
-     44.566,
+     37.881,
      2.601
     ],
     [
-     49.317,
+     41.631,
      2.072
     ],
     [
-     52.488,
+     44.253,
      2.639
     ],
     [
-     55.828,
+     47.243,
      3.52
     ],
     [
-     60.448,
+     51.313,
      3.421
     ],
     [
-     64.97,
+     55.284,
      0.582
     ],
     [
-     66.452,
+     56.316,
      3.775
     ],
     [
-     70.926,
+     60.441,
      4.824
     ],
     [
-     77.901,
-     2.072
+     66.415,
+     1.723
     ],
     [
-     81.072,
+     68.688,
+     2.798
+    ],
+    [
+     71.836,
+     1.37
+    ],
+    [
+     73.856,
+     3.299
+    ],
+    [
+     77.505,
      3.01
     ],
     [
-     84.782,
-     1.534
+     81.065,
+     4.717
     ],
     [
-     87.616,
-     3.714
-    ],
-    [
-     92.031,
-     2.9
-    ],
-    [
-     96.03,
-     4.537
-    ],
-    [
-     102.717,
+     86.932,
      3.141
     ],
     [
-     106.558,
+     90.423,
      2.128
     ],
     [
-     109.786,
+     93.152,
      1.858
     ],
     [
-     114.994,
+     97.46,
      0.646
     ],
     [
-     116.541,
+     98.556,
      2.453
     ],
     [
-     120.094,
+     101.559,
      3.989
     ],
     [
-     124.983,
+     105.998,
      2.816
     ],
     [
-     129.949,
+     109.965,
      2.589
     ],
     [
-     133.638,
+     113.104,
      3.813
     ],
     [
-     138.152,
+     117.267,
      2.782
     ],
     [
-     142.034,
+     120.599,
      2.316
     ],
     [
-     145.05,
+     123.265,
      0.929
     ],
     [
-     147.079,
+     124.745,
      3.442
     ],
     [
-     151.221,
+     128.536,
      0.895
     ],
     [
-     154.266,
+     130.582,
      2.914
     ],
     [
-     157.881,
+     133.846,
      3.129
     ],
     [
-     162.109,
+     137.525,
      3.468
     ],
     [
-     166.677,
+     141.593,
      1.6
     ],
     [
-     169.378,
+     143.743,
      2.0
     ],
     [
-     172.078,
+     146.093,
      4.321
     ],
     [
-     177.499,
+     150.964,
      4.164
     ],
     [
-     182.362,
+     155.478,
      2.584
     ],
     [
-     186.046,
+     158.612,
      1.336
     ],
     [
-     188.082,
+     160.298,
      4.347
     ],
     [
-     193.129,
+     164.995,
      2.513
     ],
     [
-     197.792,
-     2.188
+     168.658,
+     1.944
     ],
     [
-     201.081,
-     0.87
+     171.202,
+     0.961
     ],
     [
-     202.851,
-     2.459
+     172.613,
+     2.217
     ],
     [
-     206.41,
-     2.401
+     175.38,
+     2.565
     ],
     [
-     209.511,
-     3.647
+     178.295,
+     3.442
     ],
     [
-     214.258,
-     1.796
+     182.287,
+     1.781
     ],
     [
-     216.754,
-     2.767
+     184.418,
+     2.167
     ]
    ]
   }
  },
  "vlen": {
-  "w01d5-safety": "3:51",
-  "w01d5-tools": "3:49",
-  "w01d5-workflow": "3:40"
+  "w01d5-safety": "3:20",
+  "w01d5-tools": "3:10",
+  "w01d5-workflow": "3:07"
  },
  "listen": {
   "voices": {
