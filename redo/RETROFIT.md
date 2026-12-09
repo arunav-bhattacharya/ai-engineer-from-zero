@@ -89,6 +89,7 @@ The owner found the Week 1 videos choppy, could not hear the score, and found th
 - Pilot: Week 6 rewrites the four w01d1 videos as one story, voices them again and renders House 3D. Its four Manim files go away until the Manim phase. The owner reviews it, then the rest of Week 1 follows the same way. The pilot's new scripts and timing do not match the old Manim videos, so the four w01d1 Manim files (mp4, jpg and .manim.py) are removed: in the Manim phase, write them fresh from the new scripts.
 - Every other live video still has the old pauses (median 1.0 to 1.2 s). Each one needs its timeline assembled again from its segments, and a new render (House 3D, and Manim where one exists). No new take is needed, so fold this into the other fixes per lesson. Videos made after 5d531a82 already have the new pauses.
 - Cohesion: check each lesson's videos in play order. Each close must name what the next video covers, and no video may open on a reference that nothing before it set up.
+  - Week 5 (reported by Week 5): five live first videos end with no bridge line to the next video: w05d3-contract, w05d4-pgvector, w05d5-sign, w05d6-ingest and w05d7-answer. Each needs a new last line, a new take for that line, and a new render. The extra videos of Week 5 already open where these end.
 
 ## 6. Later phases (after this list)
 
