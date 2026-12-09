@@ -1,0 +1,38 @@
+{
+ "slug": "w10d1-where",
+ "title": "Where traces go: a file, Phoenix, or a shared backend",
+ "after": 3,
+ "scenes": [
+  {"id": "ask", "beat": "QUESTION + FAMILIAR", "lines": [
+   "So where do the spans go? Your bill-pay bot writes one span for each step, and each span needs a place to land.",
+   "On your laptop, two places are easy. In a team, you need a third."]},
+  {"id": "laptop", "beat": "SHOW", "lines": [
+   "First, a file. The tracer script in this lesson writes each span as one J S O N record, one record per line.",
+   "Second, Phoenix. The Phoenix container in your compose file gives you a trace page on your laptop, at port six zero zero six.",
+   "One command, make up, starts it."]},
+  {"id": "depot", "beat": "ANALOGY + MAP", "lines": [
+   "Think of the parcel scans again. A driver can note each scan in a notebook. The depot can show its scans on a screen.",
+   "Or every depot can send its scans to one tracking site for the whole company.",
+   "Now map it. The notebook is the file. The depot screen is Phoenix on your laptop. The tracking site is a shared backend."]},
+  {"id": "otlp", "beat": "NAME", "lines": [
+   "Spans travel to a shared backend in one wire format. Its name is O T L P, the Open Telemetry protocol.",
+   "Three common backends accept it. First, Arize Phoenix: open source, and already in your compose file.",
+   "Second, Lang fuse, also open source. The course uses Lang fuse Cloud, because a self-hosted Lang fuse needs six services. Third, Lang Smith, from the Lang Chain team."]},
+  {"id": "phoenix", "beat": "SHOW", "lines": [
+   "Phoenix takes O T L P over H T T P. It files your spans under the project that one resource attribute names.",
+   "Newer versions of Phoenix also convert the Gen A I names as spans arrive. So Phoenix shows the model and the token counts, with no extra code."]},
+  {"id": "grpc", "beat": "PREDICT + BREAK", "lines": [
+   "Now a test. Your exporter, the part of the S D K that sends spans out, speaks g R P C. You point it at Lang fuse. What arrives? Make a guess.",
+   "Nothing. Lang fuse reads O T L P over H T T P only. A g R P C exporter sends nothing that Lang fuse can read."]},
+  {"id": "edges", "beat": "GUARDRAIL", "lines": [
+   "Lang fuse has more sharp edges. Its endpoint uses Basic auth, built from your public key and your secret key.",
+   "Send its ingestion version header, set to four. Without it, traces can arrive up to ten minutes late.",
+   "And Lang fuse has no Java S D K, so a J V M app sends plain O T L P."]},
+  {"id": "swap", "beat": "SHOW", "lines": [
+   "Lang Smith is simpler to point at. Set the exporter endpoint variable to its address, and send your A P I key in one header.",
+   "Your Open Telemetry script uses the real S D K. By default, it sends spans to your local Phoenix. Set three Lang fuse variables, and the same spans go to Lang fuse instead."]},
+  {"id": "moral", "beat": "MORAL + RECAP", "lines": [
+   "So, where do the spans go? On a laptop, to a file or to Phoenix. In a team, over O T L P to a shared backend, where you read them in its own page.",
+   "Next: how to read one trace, and find the cause of a wrong late fee."]}
+ ]
+}
