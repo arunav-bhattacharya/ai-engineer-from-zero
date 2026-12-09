@@ -1,0 +1,87 @@
+{
+ "slug": "w14d2-math",
+ "title": "A 50-minute plan, and the math out loud",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "The interviewer gives you one line: design a support chatbot for a card bill pay product, at one million conversations a day.",
+    "You have fifty minutes. Most people start to draw boxes at once.",
+    "Where do you really start? In about three minutes, we find out."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "lines": [
+    "You already know this kind of problem from payments.",
+    "Before you add a new card processor, you ask about the traffic. How many authorizations a second, and how many at peak?",
+    "Then you ask about the cost per transaction, and about the limits of the partner.",
+    "A chatbot needs the same questions. Only the unit changes, from transactions to tokens."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "BREAK",
+   "lines": [
+    "So try the obvious plan. Draw a vector database, then the model, and price it later.",
+    "Twenty minutes pass. The interviewer asks what one day costs.",
+    "You guess a number. Then the interviewer asks how many calls arrive each second, and you have no number at all.",
+    "The boxes were fine. But the design had no size, so nobody can judge it."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY",
+   "lines": [
+    "Think of a caterer who plans a wedding for three hundred guests.",
+    "The caterer counts the guests, then the courses per guest, then the cost of each plate.",
+    "The bread on every table is the same, so the kitchen bakes it once, in bulk.",
+    "Map it. The guests are conversations, the courses are turns, and each plate is one model call. The bread is the fixed prefix that you cache.",
+    "Where the picture breaks: the caterer has a guest list. You have no list, so every number is an assumption that you say out loud."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT",
+   "lines": [
+    "Now do the sums. One million conversations at four turns each make four million calls a day, about forty six each second.",
+    "Each call reads about six thousand tokens and writes three hundred. At example prices for Sonnet, one call costs one and a half cents.",
+    "With no cache, the bill comes to sixty thousand dollars a day.",
+    "Now cache the prefix, and send seventy percent of turns to the small Haiku model. Pause and guess: how much cheaper?",
+    "About four times cheaper: fifteen and a half thousand dollars a day."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This habit has a name: back of the envelope math.",
+    "You turn traffic into calls a second, tokens into dollars and rate limits, and chunks into storage.",
+    "You do it out loud, in the first twelve minutes, before the boxes."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARD",
+   "lines": [
+    "Three limits keep the math honest.",
+    "First, say each number as an assumption, and ask the interviewer to correct it.",
+    "Second, check the rate limit too. Even with the cache and the small model, each model gets more input than the Start tier allows.",
+    "Third, one number can remove a whole part. Under about two hundred thousand tokens of knowledge, a cached prompt can replace retrieval."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So, back to the first question. Where do you start?",
+    "You start with questions and numbers, out loud, as assumptions.",
+    "The rule: size it before you draw it. Then every box carries a number that the interviewer can test.",
+    "Next, the lesson called System design: agent platform runs the same kind of round for an agent."
+   ]
+  }
+ ]
+}

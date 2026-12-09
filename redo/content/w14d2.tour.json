@@ -1,0 +1,125 @@
+{
+ "lesson": "w14d2",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w14d2.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A design round gives you a vague prompt and a clock. This prompt: a support chatbot for a card bill-pay product.",
+     "say": "A design round gives you a vague prompt and a clock. This prompt is a support chatbot for a card bill pay product."
+    },
+    {
+     "text": "Spend the first 12 minutes on questions and on the frame. Then draw the request path and the paths offline.",
+     "say": "Spend the first twelve minutes on questions and on the frame. Then draw the request path and the paths offline."
+    },
+    {
+     "text": "Go deep on one part, stress-test the design, and close in three lines. The plan leaves time for failures and evals.",
+     "say": "Go deep on one part, stress test the design, and close in three lines. The plan leaves time for failures and evals."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A time plan leaves room for failures and evals."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "1M conversations a day, at 4 turns each, make 4M calls a day, about 46 calls a second.",
+     "say": "One million conversations a day, at four turns each, make four million calls a day, about forty six calls a second."
+    },
+    {
+     "text": "At example prices, one call to Sonnet costs 1.5 cents. With no cache, the bill is $60,000 a day.",
+     "say": "At example prices, one call to Sonnet costs one and a half cents. With no cache, the bill is sixty thousand dollars a day."
+    },
+    {
+     "text": "A cached prefix and a small model for 70% of turns bring it to $15,540 a day. Each model still gets more input than its rate limit.",
+     "say": "A cached prefix, and a small model for seventy percent of turns, bring the bill to about fifteen and a half thousand dollars a day. Each model still gets more input than its rate limit."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Say each number as an assumption."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "One message goes through the gateway and the router. Then it goes into retrieval."
+    },
+    {
+     "text": "The tenant filter runs inside the retrieval query. Only the chunks of this customer come back."
+    },
+    {
+     "text": "A prompt line that says \"ignore other users\" is only a request. Text that the model never sees cannot leak.",
+     "say": "A line in the prompt that says, ignore other users, is only a request. Text that the model never sees cannot leak."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A prompt rule is only a request."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Add parts in layers: context, then guardrails, then a router and caches. Write actions come last, behind human approval."
+    },
+    {
+     "text": "A semantic cache is the least reliable layer. A question that only looks similar gets an old, wrong answer."
+    },
+    {
+     "text": "For the deep dive, pick retrieval quality. Measure recall@k before you touch the prompt.",
+     "say": "For the deep dive, pick retrieval quality. Measure recall at k before you touch the prompt."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A semantic cache can serve a wrong answer fast."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The model provider goes down. A circuit breaker stops the calls, and a second provider takes over."
+    },
+    {
+     "text": "If both fail, a degraded mode serves search results only. A handoff to a human always works."
+    },
+    {
+     "text": "Then name the eval plan. Offline, score recall and faithfulness. Online, watch the handoffs and the cost per successful answer."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Name the eval plan before anyone asks."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Uber measured its Genie bot first, then fixed ingestion. Acceptable answers rose 27%.",
+     "say": "Uber measured its Genie bot first, then fixed ingestion. Acceptable answers rose twenty seven percent."
+    },
+    {
+     "text": "Dropbox Dash kept keyword search and a reranker, to answer within 1 to 2 seconds.",
+     "say": "Dropbox Dash kept keyword search and a reranker, to answer within one to two seconds."
+    },
+    {
+     "text": "LinkedIn kept the structure of its tickets in a graph. The median time to resolve an issue fell 28.6%.",
+     "say": "LinkedIn kept the structure of its tickets in a graph. The median time to resolve an issue fell twenty eight point six percent."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "w14d3 designs an agent platform."
+   ]
+  }
+ ]
+}
