@@ -4,6 +4,12 @@
  ],
  "videos": [
   {
+   "slug": "w12d3-router",
+   "title": "A router that fails safe, and schemas that check shape",
+   "after": 3,
+   "duration": 189.831
+  },
+  {
    "slug": "w12d3-skeleton",
    "title": "A walking skeleton, and a router that fails safe",
    "after": 2,
@@ -11,6 +17,108 @@
   }
  ],
  "cues": {
+  "w12d3-router": [
+   [
+    0.4,
+    10.528,
+    "Before the RAG bot replaces the policy stub, look closer at the router. It makes one cheap call that puts a label on each message: policy, account or other."
+   ],
+   [
+    11.028,
+    15.965,
+    "Then code matches the label. So what happens when the reply is not one clean label?"
+   ],
+   [
+    16.965,
+    26.157,
+    "Three details matter. First, case does not matter. Account with a capital and a full stop still counts, because models do not always follow case."
+   ],
+   [
+    26.557,
+    35.682,
+    "Second, anything unclear becomes other, the path that takes no action. Third, the router runs on the local model with temperature zero, for steadier labels."
+   ],
+   [
+    36.682,
+    43.531,
+    "Make a guess. Temperature zero, the same message, three runs. Do you always get the same label?"
+   ],
+   [
+    45.831,
+    55.967,
+    "Not always. Temperature zero is the least random setting, but the output can still change, above all on hosted models, where server batching changes the math."
+   ],
+   [
+    56.367,
+    64.895,
+    "And never send temperature to Claude. As of October twenty twenty-six, the Claude five point five models reject it with a four hundred error."
+   ],
+   [
+    65.895,
+    74.666,
+    "Now the shape of a reply. Think of the payment form on the fake back end. Before you can press pay, the form checks that the amount box holds a number."
+   ],
+   [
+    75.066,
+    83.031,
+    "Only the back end knows your limit. The form check is a strict J S O N schema, and the back end check is your own code."
+   ],
+   [
+    84.031,
+    95.665,
+    "On Claude, structured outputs force a reply into J S O N. You pass output config with a J S O N schema format. Strict tools do the same for tool arguments."
+   ],
+   [
+    96.065,
+    102.12,
+    "A strict schema is one that the A P I enforces exactly: every required field, and no others."
+   ],
+   [
+    103.12,
+    110.924,
+    "Now make a guess. The schema says the amount is a number. The model sends twenty thousand dollars. Does the schema stop it?"
+   ],
+   [
+    113.224,
+    122.931,
+    "No. Twenty thousand is a fine number, and the schema checks only shape. Structured outputs support no minimum, no maximum and no limit on string length."
+   ],
+   [
+    123.931,
+    131.043,
+    "Know the other limits too. A refusal, or a stop at max tokens, can still give output that breaks the schema."
+   ],
+   [
+    131.443,
+    141.832,
+    "The case of an enum value has no guarantee, so compare labels without case. And structured outputs cannot share a request with citations. That pair returns a four hundred error."
+   ],
+   [
+    142.832,
+    148.749,
+    "Now one message through the skeleton. It asks what I owe, and it holds a full card number."
+   ],
+   [
+    149.149,
+    160.261,
+    "The router labels it account, and the account stub answers from the fake database with S Q L. The trace line shows card in brackets, because the trace code masks anything that looks like a card."
+   ],
+   [
+    160.761,
+    169.366,
+    "But the router call sent the full number to the model. On the local model, it stays on your Mac. The Guardrails lesson masks it before any model sees it."
+   ],
+   [
+    170.366,
+    180.18,
+    "So, the router fails safe to other, and compares labels without case. A schema checks the shape of a reply, and code checks every number rule."
+   ],
+   [
+    180.58,
+    189.231,
+    "In the Add tools lesson, the payment limits go into that code. First, in the Add RAG lesson, the RAG bot replaces the policy stub."
+   ]
+  ],
   "w12d3-skeleton": [
    [
     0.4,
@@ -175,6 +283,202 @@
   ]
  },
  "sent": {
+  "w12d3-router": {
+   "algieba": [
+    [
+     0.4,
+     4.301
+    ],
+    [
+     5.051,
+     5.328
+    ],
+    [
+     11.028,
+     1.531
+    ],
+    [
+     13.01,
+     2.805
+    ],
+    [
+     16.965,
+     1.232
+    ],
+    [
+     18.647,
+     1.742
+    ],
+    [
+     20.739,
+     5.268
+    ],
+    [
+     26.557,
+     3.995
+    ],
+    [
+     30.902,
+     4.63
+    ],
+    [
+     36.682,
+     0.775
+    ],
+    [
+     37.907,
+     2.949
+    ],
+    [
+     41.206,
+     2.175
+    ],
+    [
+     45.831,
+     0.755
+    ],
+    [
+     47.036,
+     8.781
+    ],
+    [
+     56.367,
+     1.895
+    ],
+    [
+     58.611,
+     6.133
+    ],
+    [
+     65.895,
+     1.601
+    ],
+    [
+     67.846,
+     2.229
+    ],
+    [
+     70.425,
+     4.091
+    ],
+    [
+     75.066,
+     1.981
+    ],
+    [
+     77.397,
+     5.484
+    ],
+    [
+     84.031,
+     4.411
+    ],
+    [
+     88.792,
+     4.019
+    ],
+    [
+     93.161,
+     2.354
+    ],
+    [
+     96.065,
+     5.905
+    ],
+    [
+     103.12,
+     1.4
+    ],
+    [
+     104.97,
+     2.067
+    ],
+    [
+     107.387,
+     1.982
+    ],
+    [
+     109.719,
+     1.055
+    ],
+    [
+     113.224,
+     0.475
+    ],
+    [
+     114.149,
+     3.657
+    ],
+    [
+     118.156,
+     4.625
+    ],
+    [
+     123.931,
+     1.387
+    ],
+    [
+     125.668,
+     5.225
+    ],
+    [
+     131.443,
+     4.279
+    ],
+    [
+     136.072,
+     3.27
+    ],
+    [
+     139.692,
+     1.99
+    ],
+    [
+     142.832,
+     1.932
+    ],
+    [
+     145.113,
+     3.486
+    ],
+    [
+     149.149,
+     5.226
+    ],
+    [
+     154.726,
+     5.386
+    ],
+    [
+     160.761,
+     2.635
+    ],
+    [
+     163.747,
+     2.093
+    ],
+    [
+     166.19,
+     3.026
+    ],
+    [
+     170.366,
+     4.501
+    ],
+    [
+     175.217,
+     4.813
+    ],
+    [
+     180.58,
+     3.92
+    ],
+    [
+     184.85,
+     4.231
+    ]
+   ]
+  },
   "w12d3-skeleton": {
    "algieba": [
     [
@@ -393,6 +697,7 @@
   }
  },
  "vlen": {
+  "w12d3-router": "3:09",
   "w12d3-skeleton": "2:45"
  },
  "listen": {

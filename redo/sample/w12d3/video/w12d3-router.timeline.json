@@ -1,0 +1,179 @@
+{
+ "slug": "w12d3-router",
+ "title": "A router that fails safe, and schemas that check shape",
+ "duration": 189.831,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 16.565,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 10.528,
+     "text": "Before the RAG bot replaces the policy stub, look closer at the router. It makes one cheap call that puts a label on each message: policy, account or other."
+    },
+    {
+     "start": 11.028,
+     "end": 15.965,
+     "text": "Then code matches the label. So what happens when the reply is not one clean label? ..."
+    }
+   ]
+  },
+  {
+   "id": "labels",
+   "beat": "SHOW",
+   "start": 16.565,
+   "end": 36.282,
+   "lines": [
+    {
+     "start": 16.965,
+     "end": 26.157,
+     "text": "Three details matter. First, case does not matter. Account with a capital and a full stop still counts, because models do not always follow case."
+    },
+    {
+     "start": 26.557,
+     "end": 35.682,
+     "text": "Second, anything unclear becomes other, the path that takes no action. Third, the router runs on the local model with temperature zero, for steadier labels."
+    }
+   ]
+  },
+  {
+   "id": "temp",
+   "beat": "PREDICT + BREAK",
+   "start": 36.282,
+   "end": 65.495,
+   "lines": [
+    {
+     "start": 36.682,
+     "end": 43.531,
+     "text": "Make a guess. Temperature zero, the same message, three runs. Do you always get the same label? ..."
+    },
+    {
+     "start": 45.831,
+     "end": 55.967,
+     "text": "Not always. Temperature zero is the least random setting, but the output can still change, above all on hosted models, where server batching changes the math."
+    },
+    {
+     "start": 56.367,
+     "end": 64.895,
+     "text": "And never send temperature to Claude. As of October twenty twenty-six, the Claude five point five models reject it with a four hundred error."
+    }
+   ]
+  },
+  {
+   "id": "form",
+   "beat": "ANALOGY + MAP",
+   "start": 65.495,
+   "end": 83.631,
+   "lines": [
+    {
+     "start": 65.895,
+     "end": 74.666,
+     "text": "Now the shape of a reply. Think of the payment form on the fake back end. Before you can press pay, the form checks that the amount box holds a number."
+    },
+    {
+     "start": 75.066,
+     "end": 83.031,
+     "text": "Only the back end knows your limit. The form check is a strict J S O N schema, and the back end check is your own code."
+    }
+   ]
+  },
+  {
+   "id": "schema",
+   "beat": "NAME",
+   "start": 83.631,
+   "end": 102.72,
+   "lines": [
+    {
+     "start": 84.031,
+     "end": 95.665,
+     "text": "On Claude, structured outputs force a reply into J S O N. You pass output config with a J S O N schema format. Strict tools do the same for tool arguments."
+    },
+    {
+     "start": 96.065,
+     "end": 102.12,
+     "text": "A strict schema is one that the A P I enforces exactly: every required field, and no others."
+    }
+   ]
+  },
+  {
+   "id": "amount",
+   "beat": "PREDICT + BREAK",
+   "start": 102.72,
+   "end": 123.531,
+   "lines": [
+    {
+     "start": 103.12,
+     "end": 110.924,
+     "text": "Now make a guess. The schema says the amount is a number. The model sends twenty thousand dollars. Does the schema stop it? ..."
+    },
+    {
+     "start": 113.224,
+     "end": 122.931,
+     "text": "No. Twenty thousand is a fine number, and the schema checks only shape. Structured outputs support no minimum, no maximum and no limit on string length."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 123.531,
+   "end": 142.432,
+   "lines": [
+    {
+     "start": 123.931,
+     "end": 131.043,
+     "text": "Know the other limits too. A refusal, or a stop at max tokens, can still give output that breaks the schema."
+    },
+    {
+     "start": 131.443,
+     "end": 141.832,
+     "text": "The case of an enum value has no guarantee, so compare labels without case. And structured outputs cannot share a request with citations. That pair returns a four hundred error."
+    }
+   ]
+  },
+  {
+   "id": "trace",
+   "beat": "SHOW",
+   "start": 142.432,
+   "end": 169.966,
+   "lines": [
+    {
+     "start": 142.832,
+     "end": 148.749,
+     "text": "Now one message through the skeleton. It asks what I owe, and it holds a full card number."
+    },
+    {
+     "start": 149.149,
+     "end": 160.261,
+     "text": "The router labels it account, and the account stub answers from the fake database with S Q L. The trace line shows card in brackets, because the trace code masks anything that looks like a card."
+    },
+    {
+     "start": 160.761,
+     "end": 169.366,
+     "text": "But the router call sent the full number to the model. On the local model, it stays on your Mac. The Guardrails lesson masks it before any model sees it."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 169.966,
+   "end": 189.831,
+   "lines": [
+    {
+     "start": 170.366,
+     "end": 180.18,
+     "text": "So, the router fails safe to other, and compares labels without case. A schema checks the shape of a reply, and code checks every number rule."
+    },
+    {
+     "start": 180.58,
+     "end": 189.231,
+     "text": "In the Add tools lesson, the payment limits go into that code. First, in the Add RAG lesson, the RAG bot replaces the policy stub."
+    }
+   ]
+  }
+ ]
+}

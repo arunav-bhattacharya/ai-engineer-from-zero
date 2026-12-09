@@ -1,0 +1,81 @@
+{
+ "slug": "w12d3-router",
+ "title": "A router that fails safe, and schemas that check shape",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Before the RAG bot replaces the policy stub, look closer at the router. It makes one cheap call that puts a label on each message: policy, account or other.",
+    "Then code matches the label. So what happens when the reply is not one clean label? ..."
+   ]
+  },
+  {
+   "id": "labels",
+   "beat": "SHOW",
+   "lines": [
+    "Three details matter. First, case does not matter. Account with a capital and a full stop still counts, because models do not always follow case.",
+    "Second, anything unclear becomes other, the path that takes no action. Third, the router runs on the local model with temperature zero, for steadier labels."
+   ]
+  },
+  {
+   "id": "temp",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Make a guess. Temperature zero, the same message, three runs. Do you always get the same label? ...",
+    "Not always. Temperature zero is the least random setting, but the output can still change, above all on hosted models, where server batching changes the math.",
+    "And never send temperature to Claude. As of October twenty twenty-six, the Claude five point five models reject it with a four hundred error."
+   ]
+  },
+  {
+   "id": "form",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Now the shape of a reply. Think of the payment form on the fake back end. Before you can press pay, the form checks that the amount box holds a number.",
+    "Only the back end knows your limit. The form check is a strict J S O N schema, and the back end check is your own code."
+   ]
+  },
+  {
+   "id": "schema",
+   "beat": "NAME",
+   "lines": [
+    "On Claude, structured outputs force a reply into J S O N. You pass output config with a J S O N schema format. Strict tools do the same for tool arguments.",
+    "A strict schema is one that the A P I enforces exactly: every required field, and no others."
+   ]
+  },
+  {
+   "id": "amount",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Now make a guess. The schema says the amount is a number. The model sends twenty thousand dollars. Does the schema stop it? ...",
+    "No. Twenty thousand is a fine number, and the schema checks only shape. Structured outputs support no minimum, no maximum and no limit on string length."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Know the other limits too. A refusal, or a stop at max tokens, can still give output that breaks the schema.",
+    "The case of an enum value has no guarantee, so compare labels without case. And structured outputs cannot share a request with citations. That pair returns a four hundred error."
+   ]
+  },
+  {
+   "id": "trace",
+   "beat": "SHOW",
+   "lines": [
+    "Now one message through the skeleton. It asks what I owe, and it holds a full card number.",
+    "The router labels it account, and the account stub answers from the fake database with S Q L. The trace line shows card in brackets, because the trace code masks anything that looks like a card.",
+    "But the router call sent the full number to the model. On the local model, it stays on your Mac. The Guardrails lesson masks it before any model sees it."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, the router fails safe to other, and compares labels without case. A schema checks the shape of a reply, and code checks every number rule.",
+    "In the Add tools lesson, the payment limits go into that code. First, in the Add RAG lesson, the RAG bot replaces the policy stub."
+   ]
+  }
+ ]
+}
