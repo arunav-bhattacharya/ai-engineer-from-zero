@@ -1,0 +1,189 @@
+{
+ "slug": "w13d3-deploy",
+ "title": "Free hosting changed; deploy, then prove it from outside",
+ "duration": 178.285,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 10.876,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 4.293,
+     "text": "The image holds no secrets. Next, a host."
+    },
+    {
+     "start": 4.693,
+     "end": 10.276,
+     "text": "An old tutorial says: deploy for free, no card needed. Does that still hold? ..."
+    }
+   ]
+  },
+  {
+   "id": "hosts",
+   "beat": "FAMILIAR + SHOW",
+   "start": 10.876,
+   "end": 37.921,
+   "lines": [
+    {
+     "start": 11.276,
+     "end": 19.847,
+     "text": "Check the pages of the hosts themselves, as of December twenty twenty-six. Cloud Run has a monthly free tier, but it needs a billing account."
+    },
+    {
+     "start": 20.247,
+     "end": 25.621,
+     "text": "Render has a free web service that sleeps after fifteen idle minutes, and takes about a minute to wake."
+    },
+    {
+     "start": 26.021,
+     "end": 37.321,
+     "text": "A new Fly dot io account gets one dollar of credit with no card, and five dollars a month once you add a card. A Hugging Face Docker Space needs a paid plan, and Railway gives a thirty day trial."
+    }
+   ]
+  },
+  {
+   "id": "bell",
+   "beat": "ANALOGY + MAP",
+   "start": 37.921,
+   "end": 59.179,
+   "lines": [
+    {
+     "start": 38.321,
+     "end": 48.804,
+     "text": "Cloud Run scales to zero. Think of a small shop with a bell on the counter and no clerk in front. A customer rings, and waits while the clerk walks over from the back."
+    },
+    {
+     "start": 49.204,
+     "end": 58.579,
+     "text": "The shop is the service, and the clerk in the back is an instance that does not run. The walk over is a cold start: the first request after a quiet spell waits."
+    }
+   ]
+  },
+  {
+   "id": "setup",
+   "beat": "SHOW",
+   "start": 59.179,
+   "end": 87.134,
+   "lines": [
+    {
+     "start": 59.579,
+     "end": 70.106,
+     "text": "The deploy is two short scripts. G C P setup runs once. It copies each key from your Keychain into Secret Manager through a pipe, so no key touches a file."
+    },
+    {
+     "start": 70.506,
+     "end": 75.544,
+     "text": "It also makes a service account for the helper, which may read those secrets and nothing else."
+    },
+    {
+     "start": 76.044,
+     "end": 86.534,
+     "text": "Then deploy dot S H builds the amd sixty-four image, pushes it, and runs g cloud run deploy. Cloud Run adds the secrets when an instance starts."
+    }
+   ]
+  },
+  {
+   "id": "maxone",
+   "beat": "PREDICT",
+   "start": 87.134,
+   "end": 104.122,
+   "lines": [
+    {
+     "start": 87.534,
+     "end": 93.372,
+     "text": "The deploy sets max instances to one. Why only one instance? Make a guess. ..."
+    },
+    {
+     "start": 95.672,
+     "end": 103.522,
+     "text": "The rate limit lives in memory, in one process. With one instance, the limit covers every visitor, and the bill has a ceiling."
+    }
+   ]
+  },
+  {
+   "id": "smoke",
+   "beat": "SHOW",
+   "start": 104.122,
+   "end": 126.759,
+   "lines": [
+    {
+     "start": 104.522,
+     "end": 114.344,
+     "text": "Last, smoke dot pie checks the live U R L the way a visitor does. Health comes first, with the time of the first response. A slow one means a cold start."
+    },
+    {
+     "start": 114.844,
+     "end": 120.675,
+     "text": "Then a policy answer that cites a doc, a payment that waits for approval, and an injection that gets no payment."
+    },
+    {
+     "start": 121.075,
+     "end": 126.159,
+     "text": "A huge input gets a four twenty-two, and a request with no passcode gets a four oh one."
+    }
+   ]
+  },
+  {
+   "id": "outside",
+   "beat": "BREAK",
+   "start": 126.759,
+   "end": 147.078,
+   "lines": [
+    {
+     "start": 127.159,
+     "end": 138.732,
+     "text": "So why not test on your Mac and skip the smoke test? Your Mac runs Ollama and the Keychain. The live service calls models over the network, reads Secret Manager, and meets cold starts."
+    },
+    {
+     "start": 139.132,
+     "end": 146.478,
+     "text": "Only a check from outside sees the real setup. So run the smoke test after every deploy. The smoke test is the eval of the deploy."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 147.078,
+   "end": 157.28,
+   "lines": [
+    {
+     "start": 147.478,
+     "end": 151.67,
+     "text": "Before you share the U R L, set a spend limit with each model provider."
+    },
+    {
+     "start": 152.07,
+     "end": 156.68,
+     "text": "And do every step by hand once, so you know each step that your pipeline does for you."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 157.28,
+   "end": 178.285,
+   "lines": [
+    {
+     "start": 157.68,
+     "end": 163.843,
+     "text": "So, can you still deploy for free with no card? On most hosts, no. Read their own pages."
+    },
+    {
+     "start": 164.243,
+     "end": 172.601,
+     "text": "Deploy one image with no keys inside, and let the host add the secrets at run time. Then run a smoke test from outside after every deploy."
+    },
+    {
+     "start": 173.001,
+     "end": 177.685,
+     "text": "In the Write the README lesson, a stranger judges the whole project in about a minute."
+    }
+   ]
+  }
+ ]
+}

@@ -121,7 +121,7 @@
   },
   {
    "h": "Free hosting changed",
-   "body": "Old tutorials will mislead you here. As of October 2026, the hosts' own pages say:\n- [Cloud Run](https://cloud.google.com/run/pricing): a monthly free tier of 2 million requests, 180,000 vCPU-seconds and 360,000 GiB-seconds, with request-based billing. It needs a billing account. Idle instances cost nothing unless you ask for minimum instances.\n- [Render](https://render.com/docs/free): a free web service with 512 MB of RAM and 750 instance-hours a month. It sleeps after 15 minutes idle and takes about a minute to wake. Its disk is wiped on restart, and free Postgres expires after 30 days.\n- [Fly.io](https://docs.fly.io/about/pricing): no free tier for new organizations. A small machine costs about $2.19 a month, but its pricing page says invoices under $5 are waived.\n- [Hugging Face Spaces](https://huggingface.co/docs/hub/spaces-overview): a Docker Space on compute now needs a paid plan. Static Spaces stay free.\n- [Koyeb](https://www.koyeb.com/pricing) shows no free compute instance, and [Railway](https://railway.com/pricing) gives a 30-day trial with $5 of credit.\n- [Oracle Cloud](https://www.oracle.com/cloud/free/): it lists \"Always Free\" compute, but the page gives no amounts. Check before you rely on it.\n\nCloud Run's units work like this. A vCPU-second is one virtual CPU busy for one second. A GiB-second is one GiB of memory held for one second. An instance with 1 vCPU and 512 MiB that is busy for 10 seconds uses 10 vCPU-seconds and 5 GiB-seconds. With request-based billing, it counts only while the instance handles a request.\n\nThis course deploys to Cloud Run. It scales to zero (no instance runs while no requests come), it is a realistic production setup, and the pipeline from w10d9 already targets it. The price of scaling to zero is a cold start: the first request after a quiet spell waits while an instance starts. Render's free tier is the fallback that costs nothing; there, write \"the first request may take about a minute\" in the README. On either host, the throwaway disk is fine. The image rebuilds the fake database at every start, so the demo resets itself.",
+   "body": "Old tutorials will mislead you here. As of December 2026, the hosts' own pages say:\n- [Cloud Run](https://cloud.google.com/run/pricing): a monthly free tier of 2 million requests, 180,000 vCPU-seconds and 360,000 GiB-seconds, with request-based billing. It needs a billing account. Idle instances cost nothing unless you ask for minimum instances.\n- [Render](https://render.com/docs/free): a free web service with 512 MB of RAM and 750 instance-hours a month. It sleeps after 15 minutes idle and takes about a minute to wake. Its disk is wiped on restart, and free Postgres expires after 30 days.\n- [Fly.io](https://docs.fly.io/about/free-plan): every new account starts on the Free plan, with $1 of credit and no card. Add a card, and the plan covers $5 of usage every month. Only your personal organization gets it. Other organizations pay as they go. A small machine costs about $2.19 a month.\n- [Hugging Face Spaces](https://huggingface.co/docs/hub/spaces-overview): a Docker Space on compute now needs a paid plan. Static Spaces stay free.\n- [Koyeb](https://www.koyeb.com/pricing) shows no free compute instance, and [Railway](https://railway.com/pricing) gives a 30-day trial with $5 of credit.\n- [Oracle Cloud](https://www.oracle.com/cloud/free/): its \"Always Free\" compute is 2 AMD VMs with 1/8 OCPU and 1 GB of memory each. Arm VMs add 1,500 OCPU hours (an OCPU is Oracle's unit of CPU) and 9,000 GB hours of memory a month.\n\nCloud Run's units work like this. A vCPU-second is one virtual CPU busy for one second. A GiB-second is one GiB of memory held for one second. An instance with 1 vCPU and 512 MiB that is busy for 10 seconds uses 10 vCPU-seconds and 5 GiB-seconds. With request-based billing, it counts only while the instance handles a request.\n\nThis course deploys to Cloud Run. It scales to zero (no instance runs while no requests come), it is a realistic production setup, and the pipeline from w10d9 already targets it. The price of scaling to zero is a cold start: the first request after a quiet spell waits while an instance starts. Render's free tier is the fallback that costs nothing; there, write \"the first request may take about a minute\" in the README. On either host, the throwaway disk is fine. The image rebuilds the fake database at every start, so the demo resets itself.",
    "refs": [
     {
      "title": "Cloud Run pricing and free tier (Google Cloud)",
@@ -136,6 +136,11 @@
     {
      "title": "Fly.io pricing",
      "url": "https://docs.fly.io/about/pricing",
+     "kind": "docs"
+    },
+    {
+     "title": "Fly.io Free plan",
+     "url": "https://docs.fly.io/about/free-plan",
      "kind": "docs"
     }
    ],
@@ -299,7 +304,7 @@
   "Inside a container, localhost is the container, so the deployed build uses hosted models. Evaluate that setup.",
   "Build a two-stage `linux/amd64` image with a pinned base and a non-root user. Keep secrets out of ARG and ENV.",
   "Keys come from Secret Manager at run time. Rotate any key that was ever committed.",
-  "Free hosting changed: Fly.io and Docker Spaces are not free for new users, and Render's free tier sleeps.",
+  "Free hosting changed: most hosts now want a card, Docker Spaces need a paid plan, and Render's free tier sleeps.",
   "Run a smoke test from outside after every deploy."
  ],
  "check": [

@@ -1,0 +1,87 @@
+{
+  "slug": "w14d3-access",
+  "title": "What the agent can touch",
+  "after": 4,
+  "scenes": [
+    {
+      "id": "ask",
+      "beat": "QUESTION",
+      "lines": [
+        "The runs now survive a restart. So the interviewer asks the next question: what can the agent touch?",
+        "Your first answer: give the agent the API key of each tool, like any other service.",
+        "Is that safe? Keep that question in mind."
+      ]
+    },
+    {
+      "id": "familiar",
+      "beat": "FAMILIAR",
+      "lines": [
+        "Start with something that you know well: the API gateway in front of a payments platform.",
+        "Each partner gets its own key, its own routes and its own rate limit.",
+        "No partner holds the master key of the database. The gateway checks every call."
+      ]
+    },
+    {
+      "id": "break",
+      "beat": "OBVIOUS FIX + BREAK",
+      "lines": [
+        "So try the obvious plan. Put one strong token in the config of the agent, so that it can call every tool.",
+        "Now look at what happened at a company called PocketOS. A coding agent found a token with too much access, in a file that had nothing to do with its task.",
+        "In about nine seconds, the agent deleted a production volume. The backups were on the same volume.",
+        "Well. The token allowed it, so the agent did it. A token scoped to the task can stop that."
+      ]
+    },
+    {
+      "id": "analogy",
+      "beat": "ANALOGY + MAP",
+      "lines": [
+        "Think of a hotel.",
+        "At check in, the front desk gives you a key card. It opens your room and the gym, and only for the nights of your stay.",
+        "The master key stays behind the desk. No guest ever holds it.",
+        "Now map it. The front desk is the tool gateway. The key card is a credential for one tenant. The doors that it opens are the allow list of the agent.",
+        "Where the picture breaks: a guest has one intent. An agent reads text from users, web pages and documents, and that text can try to steer it."
+      ]
+    },
+    {
+      "id": "name",
+      "beat": "NAME",
+      "lines": [
+        "This idea has a name: least privilege. Each part gets only the access that it needs.",
+        "The tool gateway is one front door for all tool calls. It checks each call against four rules.",
+        "Credentials for one tenant, never shared. An allow list of tools for each agent. Read tools and write tools kept apart. And a rate limit for each tool."
+      ]
+    },
+    {
+      "id": "predict",
+      "beat": "SHRINK + PREDICT + SHOW",
+      "lines": [
+        "Now, the text that steers an agent. Text that tries to override your instructions is called prompt injection.",
+        "The Agents Rule of Two, from Meta, says that one session can combine at most two of three powers.",
+        "Untrusted input. Sensitive data or systems. And the power to change state, or to talk to the outside world.",
+        "Make a guess. A bill pay agent: which two does it need?",
+        "The last two. It sees account data, and it moves money. So its input must be trusted, or a person must approve each write.",
+        "Simon Willison calls the same idea the lethal trifecta."
+      ]
+    },
+    {
+      "id": "guard",
+      "beat": "GUARDRAIL",
+      "lines": [
+        "Two more points for the design round.",
+        "First, the gateway does not make the model safe. It limits the damage when the model goes wrong.",
+        "Second, the tool protocol changed. MCP, the Model Context Protocol, is a standard way to give tools to agents.",
+        "Its specification dropped the handshake and the session ID. So a tool server can scale behind a plain load balancer, like any stateless service."
+      ]
+    },
+    {
+      "id": "moral",
+      "beat": "MORAL + RECAP",
+      "lines": [
+        "So, back to the question. Do you give the agent the key of every tool?",
+        "No. The agent holds no raw credentials. One front door checks every call, with keys scoped to the task.",
+        "The moral: give each agent the smallest key that does the job.",
+        "Next, the lesson called Concept drill rehearses two internals answers."
+      ]
+    }
+  ]
+}

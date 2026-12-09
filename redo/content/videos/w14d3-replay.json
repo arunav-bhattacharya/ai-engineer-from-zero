@@ -1,0 +1,88 @@
+{
+  "slug": "w14d3-replay",
+  "title": "A restart in the middle of a payment",
+  "after": 3,
+  "scenes": [
+    {
+      "id": "ask",
+      "beat": "QUESTION",
+      "lines": [
+        "Your design now has a router, fixed flows, and one agent for the hard requests.",
+        "So the interviewer pushes on the agent path. The agent pays a bill, and the server restarts in the middle of the run.",
+        "How do you stop a second charge? Keep that question in mind."
+      ]
+    },
+    {
+      "id": "familiar",
+      "beat": "FAMILIAR",
+      "lines": [
+        "Start with something that you know well: a retry in a payments API.",
+        "A client sends a payment, and the network drops the reply. So the client sends the same request again.",
+        "Both requests carry the same idempotency key. The API finds the first result and returns it. The customer pays once."
+      ]
+    },
+    {
+      "id": "break",
+      "beat": "OBVIOUS FIX + BREAK",
+      "lines": [
+        "So try the obvious plan for the agent. Keep the state of the run in memory. After a restart, start the run again from the top.",
+        "The agent plans again, and reads the bill again. Then it calls the payment tool again.",
+        "Well. The first payment went through before the crash. Now the customer pays twice.",
+        "Memory goes away with the process. The run needs a record that stays."
+      ]
+    },
+    {
+      "id": "analogy",
+      "beat": "ANALOGY + MAP",
+      "lines": [
+        "Think of the hospital again, at a change of shift.",
+        "Each dose goes on the chart of the patient, with the time, as soon as the nurse gives it.",
+        "The next nurse reads the chart first, and skips every dose that the chart shows.",
+        "Now map it. The chart is the event history, the record of each finished step. The next nurse is the worker after the restart.",
+        "Where the picture breaks: a nurse can see the patient. A workflow cannot see if the payment in flight went through. So that step needs a key."
+      ]
+    },
+    {
+      "id": "predict",
+      "beat": "SHRINK + PREDICT + SHOW",
+      "lines": [
+        "Shrink it to one step: schedule one payment, crash, then retry.",
+        "The lesson code builds the key from the Run ID and the Activity ID. The retry gets the same payment number, and one payment is stored.",
+        "Now change one thing. Add the attempt number to the key, to make each key unique.",
+        "Make a guess. After the retry, how many payments are stored?",
+        "Two. Temporal raises the attempt number on every retry, so the key changes. The payments API sees a new payment.",
+        "So a key must never include the attempt number."
+      ]
+    },
+    {
+      "id": "name",
+      "beat": "NAME",
+      "lines": [
+        "This idea has a name: durable execution. The engine saves the progress of a run, step by step.",
+        "Temporal is an open source engine that does this. Each model call and each tool call is an Activity, with retries and timeouts.",
+        "After a restart, the workflow replays. It runs its code again, and reads the result of each finished step from the history.",
+        "Finished steps do not run again. The step in flight retries with the same key."
+      ]
+    },
+    {
+      "id": "guard",
+      "beat": "GUARDRAIL",
+      "lines": [
+        "Three limits come with it.",
+        "First, the key protects you only if the payments API stores it and returns the first result. Check that.",
+        "Second, an approval step waits on a Signal: a message that you send into a workflow while it runs. The wait has a timeout, and silence ends in a timeout, never in an approval.",
+        "Third, an update must not break the runs in flight. Anthropic runs old and new versions side by side, and calls this a rainbow deployment."
+      ]
+    },
+    {
+      "id": "moral",
+      "beat": "MORAL + RECAP",
+      "lines": [
+        "So, back to the question. How do you stop a second charge after a restart?",
+        "The history skips each finished step, and the key turns the retry into the first result.",
+        "The moral: save every step, and key every write.",
+        "Next in this lesson: what the agent can touch, and the gateway in front of its tools."
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@
    The support bot: a customer -V-> your app -U-> the model, with a prompt form -U-> the app and a table of rows on U
    from the model. The analogy: a trainer -U-> a new hire -V-> the fee handbook on a shelf, a customer -V-> the hire.
    Numbers: Llama 3 8B in bf16 = 16 GB of weights; 2 × 32 × 8 × 128 × 2 = 131,072 bytes of KV cache per token,
-   × 131,072 tokens = 16 GiB for one user (w11/kv_calc.py). OpenAI stops all new fine-tuning jobs in January 2027. */
+   × 131,072 tokens = 16 GiB for one user (w11/kv_calc.py). OpenAI stops all new fine-tuning jobs in December 2026. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
@@ -197,7 +197,7 @@
       over += name(N.shelf, 'facts: RAG') + name(N.app, 'support bot') + name(N.tbl, 'habits: labeled rows');
       over += P({ x: N.model.x + 44, y: N.model.y - 40, text: 'open model + LoRA', tone: on(3) ? 'mint' : 'plain' });
       over += col([['1. beat the baseline on held-out rows', 'sand']], 250, -64, lt, L[1] + .3);
-      over += col([['2. January 2027: no new OpenAI jobs', 'danger']], 250, -30, lt, L[2] + .3);
+      over += col([['2. December 2026: no new OpenAI jobs', 'danger']], 250, -30, lt, L[2] + .3);
       over += col([['3. one adapter, one base model', 'mint']], 250, 4, lt, L[3] + .3);
       var pk = loop(Lk.tm.pts, lt, L[1] + .3, L[2], 1.2, 'mine', false, null, .5);
       return { links: links(Lk), ents: ents, packets: pk, over: over };

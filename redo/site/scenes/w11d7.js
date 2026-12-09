@@ -121,7 +121,7 @@
     }
     if (s === 4) {
       over += right([['May 2026: no new jobs for new orgs', 'danger']], now(0));
-      if (at(1)) over += right([['January 2027: no new jobs at all', 'danger'], ['fine-tuned GPT-4.x models shut down', 'danger']], now(1), 1);
+      if (at(1)) over += right([['December 2026: no new jobs at all', 'danger'], ['January 2027: GPT-4.x fine-tunes shut down', 'danger']], now(1), 1);
       if (at(2)) over += right([['February 2027: whisper-1 shuts down', 'danger']], now(2), 3);
       if (at(2)) over += left([['an adapter on open weights stays yours', 'mint']], now(2));
       if (now(2)) m.go('tm', 'd', 'mine');

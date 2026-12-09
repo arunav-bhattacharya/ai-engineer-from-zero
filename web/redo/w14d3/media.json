@@ -4,6 +4,18 @@
  ],
  "videos": [
   {
+   "slug": "w14d3-access",
+   "title": "What the agent can touch",
+   "after": 4,
+   "duration": 206.027
+  },
+  {
+   "slug": "w14d3-replay",
+   "title": "A restart in the middle of a payment",
+   "after": 3,
+   "duration": 208.414
+  },
+  {
    "slug": "w14d3-workflow",
    "title": "Six parts to cover, and workflow first",
    "after": 1,
@@ -11,6 +23,335 @@
   }
  ],
  "cues": {
+  "w14d3-access": [
+   [
+    0.4,
+    6.451,
+    "The runs now survive a restart. So the interviewer asks the next question: what can the agent touch?"
+   ],
+   [
+    7.151,
+    12.715,
+    "Your first answer: give the agent the API key of each tool, like any other service."
+   ],
+   [
+    13.115,
+    15.641,
+    "Is that safe? Keep that question in mind."
+   ],
+   [
+    16.641,
+    21.397,
+    "Start with something that you know well: the API gateway in front of a payments platform."
+   ],
+   [
+    21.797,
+    25.94,
+    "Each partner gets its own key, its own routes and its own rate limit."
+   ],
+   [
+    26.34,
+    31.239,
+    "No partner holds the master key of the database. The gateway checks every call."
+   ],
+   [
+    32.239,
+    39.223,
+    "So try the obvious plan. Put one strong token in the config of the agent, so that it can call every tool."
+   ],
+   [
+    39.723,
+    48.743,
+    "Now look at what happened at a company called PocketOS. A coding agent found a token with too much access, in a file that had nothing to do with its task."
+   ],
+   [
+    49.143,
+    54.517,
+    "In about nine seconds, the agent deleted a production volume. The backups were on the same volume."
+   ],
+   [
+    54.917,
+    60.97,
+    "Well. The token allowed it, so the agent did it. A token scoped to the task can stop that."
+   ],
+   [
+    61.97,
+    63.082,
+    "Think of a hotel."
+   ],
+   [
+    63.482,
+    69.772,
+    "At check in, the front desk gives you a key card. It opens your room and the gym, and only for the nights of your stay."
+   ],
+   [
+    70.172,
+    74.276,
+    "The master key stays behind the desk. No guest ever holds it."
+   ],
+   [
+    74.776,
+    84.657,
+    "Now map it. The front desk is the tool gateway. The key card is a credential for one tenant. The doors that it opens are the allow list of the agent."
+   ],
+   [
+    85.057,
+    93.65,
+    "Where the picture breaks: a guest has one intent. An agent reads text from users, web pages and documents, and that text can try to steer it."
+   ],
+   [
+    94.65,
+    100.504,
+    "This idea has a name: least privilege. Each part gets only the access that it needs."
+   ],
+   [
+    100.904,
+    106.732,
+    "The tool gateway is one front door for all tool calls. It checks each call against four rules."
+   ],
+   [
+    107.132,
+    116.427,
+    "Credentials for one tenant, never shared. An allow list of tools for each agent. Read tools and write tools kept apart. And a rate limit for each tool."
+   ],
+   [
+    117.427,
+    124.375,
+    "Now, the text that steers an agent. Text that tries to override your instructions is called prompt injection."
+   ],
+   [
+    124.775,
+    130.919,
+    "The Agents Rule of Two, from Meta, says that one session can combine at most two of three powers."
+   ],
+   [
+    131.319,
+    138.751,
+    "Untrusted input. Sensitive data or systems. And the power to change state, or to talk to the outside world."
+   ],
+   [
+    139.151,
+    143.252,
+    "Make a guess. A bill pay agent: which two does it need?"
+   ],
+   [
+    145.552,
+    154.1,
+    "The last two. It sees account data, and it moves money. So its input must be trusted, or a person must approve each write."
+   ],
+   [
+    154.5,
+    157.822,
+    "Simon Willison calls the same idea the lethal trifecta."
+   ],
+   [
+    158.822,
+    160.69,
+    "Two more points for the design round."
+   ],
+   [
+    161.09,
+    166.583,
+    "First, the gateway does not make the model safe. It limits the damage when the model goes wrong."
+   ],
+   [
+    166.983,
+    174.25,
+    "Second, the tool protocol changed. MCP, the Model Context Protocol, is a standard way to give tools to agents."
+   ],
+   [
+    174.65,
+    182.627,
+    "Its specification dropped the handshake and the session ID. So a tool server can scale behind a plain load balancer, like any stateless service."
+   ],
+   [
+    183.627,
+    188.061,
+    "So, back to the question. Do you give the agent the key of every tool?"
+   ],
+   [
+    188.761,
+    196.457,
+    "No. The agent holds no raw credentials. One front door checks every call, with keys scoped to the task."
+   ],
+   [
+    196.857,
+    200.535,
+    "The moral: give each agent the smallest key that does the job."
+   ],
+   [
+    200.935,
+    205.427,
+    "Next, the lesson called Concept drill rehearses two internals answers."
+   ]
+  ],
+  "w14d3-replay": [
+   [
+    0.4,
+    5.34,
+    "Your design now has a router, fixed flows, and one agent for the hard requests."
+   ],
+   [
+    5.84,
+    12.692,
+    "So the interviewer pushes on the agent path. The agent pays a bill, and the server restarts in the middle of the run."
+   ],
+   [
+    13.092,
+    16.503,
+    "How do you stop a second charge? Keep that question in mind."
+   ],
+   [
+    17.503,
+    21.369,
+    "Start with something that you know well: a retry in a payments API."
+   ],
+   [
+    21.769,
+    27.832,
+    "A client sends a payment, and the network drops the reply. So the client sends the same request again."
+   ],
+   [
+    28.232,
+    35.622,
+    "Both requests carry the same idempotency key. The API finds the first result and returns it. The customer pays once."
+   ],
+   [
+    36.622,
+    43.927,
+    "So try the obvious plan for the agent. Keep the state of the run in memory. After a restart, start the run again from the top."
+   ],
+   [
+    44.327,
+    49.817,
+    "The agent plans again, and reads the bill again. Then it calls the payment tool again."
+   ],
+   [
+    50.217,
+    55.351,
+    "Well. The first payment went through before the crash. Now the customer pays twice."
+   ],
+   [
+    55.751,
+    59.881,
+    "Memory goes away with the process. The run needs a record that stays."
+   ],
+   [
+    60.881,
+    63.778,
+    "Think of the hospital again, at a change of shift."
+   ],
+   [
+    64.178,
+    68.256,
+    "Each dose goes on the chart of the patient, with the time, as soon as the nurse gives it."
+   ],
+   [
+    68.656,
+    73.597,
+    "The next nurse reads the chart first, and skips every dose that the chart shows."
+   ],
+   [
+    74.097,
+    83.334,
+    "Now map it. The chart is the event history, the record of each finished step. The next nurse is the worker after the restart."
+   ],
+   [
+    83.734,
+    93.208,
+    "Where the picture breaks: a nurse can see the patient. A workflow cannot see if the payment in flight went through. So that step needs a key."
+   ],
+   [
+    94.208,
+    99.017,
+    "Shrink it to one step: schedule one payment, crash, then retry."
+   ],
+   [
+    99.417,
+    107.746,
+    "The lesson code builds the key from the Run ID and the Activity ID. The retry gets the same payment number, and one payment is stored."
+   ],
+   [
+    108.246,
+    112.571,
+    "Now change one thing. Add the attempt number to the key, to make each key unique."
+   ],
+   [
+    112.971,
+    116.749,
+    "Make a guess. After the retry, how many payments are stored?"
+   ],
+   [
+    119.049,
+    126.657,
+    "Two. Temporal raises the attempt number on every retry, so the key changes. The payments API sees a new payment."
+   ],
+   [
+    127.157,
+    129.701,
+    "So a key must never include the attempt number."
+   ],
+   [
+    130.701,
+    137.553,
+    "This idea has a name: durable execution. The engine saves the progress of a run, step by step."
+   ],
+   [
+    137.953,
+    146.06,
+    "Temporal is an open source engine that does this. Each model call and each tool call is an Activity, with retries and timeouts."
+   ],
+   [
+    146.46,
+    153.893,
+    "After a restart, the workflow replays. It runs its code again, and reads the result of each finished step from the history."
+   ],
+   [
+    154.293,
+    159.066,
+    "Finished steps do not run again. The step in flight retries with the same key."
+   ],
+   [
+    160.066,
+    161.393,
+    "Three limits come with it."
+   ],
+   [
+    161.793,
+    168.027,
+    "First, the key protects you only if the payments API stores it and returns the first result. Check that."
+   ],
+   [
+    168.427,
+    179.199,
+    "Second, an approval step waits on a Signal: a message that you send into a workflow while it runs. The wait has a timeout, and silence ends in a timeout, never in an approval."
+   ],
+   [
+    179.599,
+    187.049,
+    "Third, an update must not break the runs in flight. Anthropic runs old and new versions side by side, and calls this a rainbow deployment."
+   ],
+   [
+    188.049,
+    192.567,
+    "So, back to the question. How do you stop a second charge after a restart?"
+   ],
+   [
+    193.267,
+    198.265,
+    "The history skips each finished step, and the key turns the retry into the first result."
+   ],
+   [
+    198.665,
+    202.592,
+    "The moral: save every step, and key every write."
+   ],
+   [
+    202.992,
+    207.814,
+    "Next in this lesson: what the agent can touch, and the gateway in front of its tools."
+   ]
+  ],
   "w14d3-workflow": [
    [
     0.4,
@@ -175,6 +516,510 @@
   ]
  },
  "sent": {
+  "w14d3-access": {
+   "algieba": [
+    [
+     0.4,
+     1.585
+    ],
+    [
+     2.435,
+     3.866
+    ],
+    [
+     7.151,
+     5.414
+    ],
+    [
+     13.115,
+     0.771
+    ],
+    [
+     14.486,
+     1.005
+    ],
+    [
+     16.641,
+     4.606
+    ],
+    [
+     21.797,
+     3.993
+    ],
+    [
+     26.34,
+     2.714
+    ],
+    [
+     29.404,
+     1.685
+    ],
+    [
+     32.239,
+     1.663
+    ],
+    [
+     34.252,
+     4.82
+    ],
+    [
+     39.723,
+     3.136
+    ],
+    [
+     43.209,
+     5.384
+    ],
+    [
+     49.143,
+     3.344
+    ],
+    [
+     52.837,
+     1.53
+    ],
+    [
+     54.917,
+     0.389
+    ],
+    [
+     55.756,
+     2.404
+    ],
+    [
+     58.51,
+     2.31
+    ],
+    [
+     61.97,
+     0.962
+    ],
+    [
+     63.482,
+     2.614
+    ],
+    [
+     66.446,
+     3.177
+    ],
+    [
+     70.172,
+     2.16
+    ],
+    [
+     72.682,
+     1.444
+    ],
+    [
+     74.776,
+     0.803
+    ],
+    [
+     76.029,
+     1.855
+    ],
+    [
+     78.234,
+     2.603
+    ],
+    [
+     81.187,
+     3.32
+    ],
+    [
+     85.057,
+     3.041
+    ],
+    [
+     88.448,
+     5.053
+    ],
+    [
+     94.65,
+     2.822
+    ],
+    [
+     97.822,
+     2.532
+    ],
+    [
+     100.904,
+     3.056
+    ],
+    [
+     104.31,
+     2.272
+    ],
+    [
+     107.132,
+     2.321
+    ],
+    [
+     109.804,
+     1.985
+    ],
+    [
+     112.139,
+     2.211
+    ],
+    [
+     114.7,
+     1.576
+    ],
+    [
+     117.427,
+     2.327
+    ],
+    [
+     120.103,
+     4.121
+    ],
+    [
+     124.775,
+     5.994
+    ],
+    [
+     131.319,
+     1.361
+    ],
+    [
+     133.13,
+     1.858
+    ],
+    [
+     135.438,
+     3.163
+    ],
+    [
+     139.151,
+     0.724
+    ],
+    [
+     140.326,
+     2.776
+    ],
+    [
+     145.552,
+     0.698
+    ],
+    [
+     146.7,
+     2.339
+    ],
+    [
+     149.489,
+     4.46
+    ],
+    [
+     154.5,
+     3.173
+    ],
+    [
+     158.822,
+     1.717
+    ],
+    [
+     161.09,
+     2.84
+    ],
+    [
+     164.279,
+     2.153
+    ],
+    [
+     166.983,
+     2.25
+    ],
+    [
+     169.583,
+     4.518
+    ],
+    [
+     174.65,
+     3.062
+    ],
+    [
+     178.163,
+     4.314
+    ],
+    [
+     183.627,
+     1.817
+    ],
+    [
+     185.794,
+     2.117
+    ],
+    [
+     188.761,
+     0.437
+    ],
+    [
+     189.649,
+     2.454
+    ],
+    [
+     192.453,
+     3.855
+    ],
+    [
+     196.857,
+     3.528
+    ],
+    [
+     200.935,
+     4.342
+    ]
+   ]
+  },
+  "w14d3-replay": {
+   "algieba": [
+    [
+     0.4,
+     4.79
+    ],
+    [
+     5.84,
+     2.107
+    ],
+    [
+     8.297,
+     4.245
+    ],
+    [
+     13.092,
+     1.422
+    ],
+    [
+     15.113,
+     1.24
+    ],
+    [
+     17.503,
+     3.715
+    ],
+    [
+     21.769,
+     3.284
+    ],
+    [
+     25.503,
+     2.179
+    ],
+    [
+     28.232,
+     3.036
+    ],
+    [
+     31.618,
+     2.397
+    ],
+    [
+     34.365,
+     1.107
+    ],
+    [
+     36.622,
+     2.124
+    ],
+    [
+     39.095,
+     1.465
+    ],
+    [
+     40.91,
+     2.867
+    ],
+    [
+     44.327,
+     3.198
+    ],
+    [
+     47.975,
+     1.692
+    ],
+    [
+     50.217,
+     0.388
+    ],
+    [
+     51.055,
+     2.131
+    ],
+    [
+     53.636,
+     1.565
+    ],
+    [
+     55.751,
+     1.714
+    ],
+    [
+     57.815,
+     1.916
+    ],
+    [
+     60.881,
+     2.748
+    ],
+    [
+     64.178,
+     3.927
+    ],
+    [
+     68.656,
+     4.792
+    ],
+    [
+     74.097,
+     0.841
+    ],
+    [
+     75.389,
+     4.615
+    ],
+    [
+     80.354,
+     2.83
+    ],
+    [
+     83.734,
+     2.879
+    ],
+    [
+     86.963,
+     3.984
+    ],
+    [
+     91.397,
+     1.661
+    ],
+    [
+     94.208,
+     4.659
+    ],
+    [
+     99.417,
+     3.851
+    ],
+    [
+     103.617,
+     3.978
+    ],
+    [
+     108.246,
+     0.833
+    ],
+    [
+     109.529,
+     2.892
+    ],
+    [
+     112.971,
+     0.751
+    ],
+    [
+     114.172,
+     2.428
+    ],
+    [
+     119.049,
+     0.438
+    ],
+    [
+     119.937,
+     4.15
+    ],
+    [
+     124.437,
+     2.069
+    ],
+    [
+     127.157,
+     2.394
+    ],
+    [
+     130.701,
+     3.301
+    ],
+    [
+     134.352,
+     3.051
+    ],
+    [
+     137.953,
+     2.911
+    ],
+    [
+     141.215,
+     4.696
+    ],
+    [
+     146.46,
+     2.341
+    ],
+    [
+     149.151,
+     4.591
+    ],
+    [
+     154.293,
+     1.955
+    ],
+    [
+     156.597,
+     2.319
+    ],
+    [
+     160.066,
+     1.177
+    ],
+    [
+     161.793,
+     5.127
+    ],
+    [
+     167.269,
+     0.608
+    ],
+    [
+     168.427,
+     5.867
+    ],
+    [
+     174.644,
+     4.405
+    ],
+    [
+     179.599,
+     2.692
+    ],
+    [
+     182.641,
+     4.258
+    ],
+    [
+     188.049,
+     1.252
+    ],
+    [
+     189.651,
+     2.766
+    ],
+    [
+     193.267,
+     4.848
+    ],
+    [
+     198.665,
+     3.778
+    ],
+    [
+     202.992,
+     4.672
+    ]
+   ]
+  },
   "w14d3-workflow": {
    "algieba": [
     [
@@ -353,6 +1198,8 @@
   }
  },
  "vlen": {
+  "w14d3-access": "3:26",
+  "w14d3-replay": "3:28",
   "w14d3-workflow": "2:45"
  },
  "listen": {

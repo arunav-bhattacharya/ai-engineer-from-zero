@@ -114,7 +114,7 @@
   },
   {
    "h": "Numbers and dates worth remembering",
-   "body": "Numbers to have ready:\n\n- About 4 months: the average lag of open models behind closed ones ([Epoch AI](https://epoch.ai/data-insights/open-closed-eci-gap), May 2026).\n- 700 million monthly users: the threshold in the Llama 4 license.\n- 2 bytes per parameter in bf16, and about half a byte at 4 bits.\n- About 10 times: the learning rate of LoRA, compared with full fine-tuning.\n- About 0.4%: the share of a rank-8 patch in one 4,096 by 4,096 matrix.\n- About 0.9%: what rank 16 on every layer trains on Qwen3.5-2B. That is about 16.8 million numbers and 67 MB, because mlx-lm saves them as float32.\n- 8 of 32: the layers of `qwen3.5:4b` that keep a growing KV cache.\n- 28 by 28 pixels: one Claude image token.\n\nDates that change your code, from the [deprecations page of OpenAI](https://developers.openai.com/api/docs/deprecations):\n\n- May 2026: organizations that never fine-tuned can no longer create fine-tuning jobs.\n- January 2027: no customer can create new fine-tuning jobs.\n- January 2027: fine-tuned GPT-4.x models shut down.\n- February 2027: `whisper-1` and `gpt-4o-transcribe` shut down.\n\nThe habit behind the dates: before you use a model name, a price or an endpoint, check the deprecations page of the provider. Three tools of this week change within one year.",
+   "body": "Numbers to have ready:\n\n- About 4 months: the average lag of open models behind closed ones ([Epoch AI](https://epoch.ai/data-insights/open-closed-eci-gap), May 2026).\n- 700 million monthly users: the threshold in the Llama 4 license.\n- 2 bytes per parameter in bf16, and about half a byte at 4 bits.\n- About 10 times: the learning rate of LoRA, compared with full fine-tuning.\n- About 0.4%: the share of a rank-8 patch in one 4,096 by 4,096 matrix.\n- About 0.9%: what rank 16 on every layer trains on Qwen3.5-2B. That is about 16.8 million numbers and 67 MB, because mlx-lm saves them as float32.\n- 8 of 32: the layers of `qwen3.5:4b` that keep a growing KV cache.\n- 28 by 28 pixels: one Claude image token.\n\nDates that change your code, from the [deprecations page of OpenAI](https://developers.openai.com/api/docs/deprecations):\n\n- May 2026: organizations that never fine-tuned can no longer create fine-tuning jobs.\n- December 2026: no customer can create new fine-tuning jobs.\n- January 2027: fine-tuned GPT-4.x models shut down.\n- February 2027: `whisper-1` and `gpt-4o-transcribe` shut down.\n\nThe habit behind the dates: before you use a model name, a price or an endpoint, check the deprecations page of the provider. Three tools of this week change within one year.",
    "refs": [
     {
      "title": "Open models lag state-of-the-art closed models by 4 months (Epoch AI)",
@@ -182,7 +182,7 @@
     "say": "Name the constraints with numbers: the daily volume, the latency budget and the data rules. If card data must stay inside, that favors a self-hosted open model, or a vendor contract with zero retention."
    },
    {
-    "say": "Pick the platform. OpenAI stops new fine-tuning jobs in January 2027. So train a LoRA adapter on an open model with an Apache license. Use mlx-lm on a Mac, or the TRL and PEFT libraries of Hugging Face on a GPU."
+    "say": "Pick the platform. OpenAI stops new fine-tuning jobs in December 2026. So train a LoRA adapter on an open model with an Apache license. Use mlx-lm on a Mac, or the TRL and PEFT libraries of Hugging Face on a GPU."
    },
    {
     "say": "Serve it with Ollama or `mlx_lm.server` on one machine, or with the vLLM server for many users."
@@ -379,7 +379,7 @@
    {
     "t": "Dates that change your code",
     "sec": 3,
-    "b": "OpenAI fine-tuning closes in steps from May 2026 to January 2027, and two transcription models shut down in February 2027.",
+    "b": "OpenAI fine-tuning closes in steps from May to December 2026, and two transcription models shut down in February 2027.",
     "c": [
      "warn",
      "Watch out",

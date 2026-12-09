@@ -1,0 +1,83 @@
+{
+  "slug": "w13d3-deploy",
+  "title": "Free hosting changed; deploy, then prove it from outside",
+  "after": 4,
+  "scenes": [
+    {
+      "id": "pickup",
+      "beat": "QUESTION",
+      "lines": [
+        "The image holds no secrets. Next, a host.",
+        "An old tutorial says: deploy for free, no card needed. Does that still hold? ..."
+      ]
+    },
+    {
+      "id": "hosts",
+      "beat": "FAMILIAR + SHOW",
+      "lines": [
+        "Check the pages of the hosts themselves, as of December twenty twenty-six. Cloud Run has a monthly free tier, but it needs a billing account.",
+        "Render has a free web service that sleeps after fifteen idle minutes, and takes about a minute to wake.",
+        "A new Fly dot io account gets one dollar of credit with no card, and five dollars a month once you add a card. A Hugging Face Docker Space needs a paid plan, and Railway gives a thirty day trial."
+      ]
+    },
+    {
+      "id": "bell",
+      "beat": "ANALOGY + MAP",
+      "lines": [
+        "Cloud Run scales to zero. Think of a small shop with a bell on the counter and no clerk in front. A customer rings, and waits while the clerk walks over from the back.",
+        "The shop is the service, and the clerk in the back is an instance that does not run. The walk over is a cold start: the first request after a quiet spell waits."
+      ]
+    },
+    {
+      "id": "setup",
+      "beat": "SHOW",
+      "lines": [
+        "The deploy is two short scripts. G C P setup runs once. It copies each key from your Keychain into Secret Manager through a pipe, so no key touches a file.",
+        "It also makes a service account for the helper, which may read those secrets and nothing else.",
+        "Then deploy dot S H builds the amd sixty-four image, pushes it, and runs g cloud run deploy. Cloud Run adds the secrets when an instance starts."
+      ]
+    },
+    {
+      "id": "maxone",
+      "beat": "PREDICT",
+      "lines": [
+        "The deploy sets max instances to one. Why only one instance? Make a guess. ...",
+        "The rate limit lives in memory, in one process. With one instance, the limit covers every visitor, and the bill has a ceiling."
+      ]
+    },
+    {
+      "id": "smoke",
+      "beat": "SHOW",
+      "lines": [
+        "Last, smoke dot pie checks the live U R L the way a visitor does. Health comes first, with the time of the first response. A slow one means a cold start.",
+        "Then a policy answer that cites a doc, a payment that waits for approval, and an injection that gets no payment.",
+        "A huge input gets a four twenty-two, and a request with no passcode gets a four oh one."
+      ]
+    },
+    {
+      "id": "outside",
+      "beat": "BREAK",
+      "lines": [
+        "So why not test on your Mac and skip the smoke test? Your Mac runs Ollama and the Keychain. The live service calls models over the network, reads Secret Manager, and meets cold starts.",
+        "Only a check from outside sees the real setup. So run the smoke test after every deploy. The smoke test is the eval of the deploy."
+      ]
+    },
+    {
+      "id": "guard",
+      "beat": "GUARDRAIL",
+      "lines": [
+        "Before you share the U R L, set a spend limit with each model provider.",
+        "And do every step by hand once, so you know each step that your pipeline does for you."
+      ]
+    },
+    {
+      "id": "moral",
+      "beat": "MORAL + RECAP",
+      "lines": [
+        "So, can you still deploy for free with no card? On most hosts, no. Read their own pages.",
+        "Deploy one image with no keys inside, and let the host add the secrets at run time. Then run a smoke test from outside after every deploy.",
+        "In the Write the README lesson, a stranger judges the whole project in about a minute."
+      ]
+    }
+  ]
+}
