@@ -195,7 +195,7 @@
       over += note('MAX_MODEL_CALLS = 12', 'ink', inA(lt, L[2] + 1.6), 2);
       over += note('BILLING_STEPS = 6', 'ink', inA(lt, L[2] + 3.2), 3);
       over += note('RECURSION_LIMIT = 40', 'ink', inA(lt, L[3] + .3), 4);
-      over += botSay('Sorry, I could not finish this. Billing found no gas bill.', inA(lt, L[4] + .4));
+      over += botSay('Sorry, I could not finish this. Billing found no gas bill.', inA(lt, L[4] + .4));  // lint: example output (the give_up text of the lesson code)
       over += rail('A plain sorry, plus what it found', 'mint', inA(lt, L[4] + 1.6), 1);
       var pk = ride(w.L.cb.pts, lt, L[1] + .1, .9, 'msg') + ride(w.L.uc.pts, lt, L[4] + .2, 1.0, 'back', true);
       return { links: w.links, ents: w.ents, packets: pk, over: over };
