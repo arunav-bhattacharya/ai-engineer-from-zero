@@ -35,7 +35,7 @@
     var a = D.Connect(A.cust, A.app, {}), b = D.Connect(A.app, A.llm, { heads: 'both' }), d = D.Connect(A.db, A.app, {});
     var ents = D.Person({ x: A.cust.x, y: A.cust.y, role: 'customer', face: 'right' }) + D.App({ x: A.app.x, y: A.app.y, highlight: o.hiA }) +
       D.Model({ x: A.llm.x, y: A.llm.y, highlight: o.hiM }) + D.VectorDB({ x: A.db.x, y: A.db.y, highlight: o.hiD, hit: o.hit ? ['#9fd28f'] : null });
-    var over = name(A.cust, 'A customer', 'user') + name(A.app, 'Support bot') + name(A.llm, 'The model', 'zap') + name(A.db, 'Vector database', 'server');
+    var over = name(A.cust, 'A customer', 'user') + name(A.app, 'Support assistant') + name(A.llm, 'The model', 'zap') + name(A.db, 'Vector database', 'server');
     return { a: a, b: b, d: d, ents: ents, over: over };
   }
 

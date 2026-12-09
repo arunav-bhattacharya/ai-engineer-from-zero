@@ -37,11 +37,11 @@
       var ents = D.Person({ x: A.cust.x, y: A.cust.y, role: 'customer', face: 'right', highlight: lt < L[2] }) +
         D.Model({ x: A.bot.x, y: A.bot.y, mat: lt >= L[2] ? 'orange' : 'blue', glow: lt >= L[1] && lt < L[3], highlight: lt >= L[2] && lt < L[3] }) +
         fade(D.Docs({ x: A.docs.x, y: A.docs.y, highlight: lt >= L[3] }), lt >= L[3] ? 1 : .35);
-      var over = name(A.cust, 'Customer', 'user') + name(A.bot, 'Support bot', 'zap') + fade(name(A.docs, 'Fee schedule', 'file', lt >= L[3] ? 'mint' : 'plain'), lt >= L[3] ? 1 : .35);
+      var over = name(A.cust, 'Customer', 'user') + name(A.bot, 'Support assistant', 'zap') + fade(name(A.docs, 'Fee schedule', 'file', lt >= L[3] ? 'mint' : 'plain'), lt >= L[3] ? 1 : .35);
       over += says(A.cust, 'What is the late fee?', 'ask', cl((lt - L[1]) / .4));
       over += fade(Say({ x: 0, y: 28, text: 'Usually $35.', tone: 'bad', tail: 'bl' }), cl((lt - L[2] - .6) / .4));
       over += fade(P({ x: 224, y: -126, text: 'Late fee: $25', tone: 'mint' }), cl((lt - L[3]) / .4));
-      over += fade(P({ x: 0, y: -10, text: 'Where did 35 come from?', tone: 'ink' }), cl((lt - L[4]) / .4));
+      over += fade(P({ x: 0, y: -26, text: 'Where did 35 come from?', tone: 'ink' }), cl((lt - L[4]) / .4));
       var pk = ride(l1.pts, lt, L[1], 1.4, 'req') + ride(l1.pts, lt, L[2], 1.3, 'back', true);
       return { links: l1.svg + l2.svg, ents: ents, packets: pk, over: over };
     },

@@ -1,32 +1,32 @@
 {
  "slug": "w01d4-wrong",
  "title": "Where RAG goes wrong, and how to debug it",
- "duration": 216.473,
+ "duration": 180.674,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 23.743,
+   "end": 18.195,
    "lines": [
     {
-     "start": 0.8,
-     "end": 5.523,
+     "start": 0.4,
+     "end": 4.337,
      "text": "A customer asks: I was charged twice. When do I get my money back?"
     },
     {
-     "start": 6.923,
-     "end": 12.771,
-     "text": "The bot says: I do not know. Yet the refund doc sits in your vector database."
+     "start": 5.037,
+     "end": 9.818,
+     "text": "The assistant says: I do not know. Yet the refund doc sits in your vector database."
     },
     {
-     "start": 13.721,
-     "end": 20.154,
+     "start": 10.218,
+     "end": 15.62,
      "text": "Your first reflex is to edit the prompt. You add: be accurate. Nothing changes."
     },
     {
-     "start": 21.304,
-     "end": 22.543,
+     "start": 16.12,
+     "end": 17.595,
      "text": "So where is the fault?"
     }
    ]
@@ -34,32 +34,32 @@
   {
    "id": "ticket",
    "beat": "ANALOGY + MAP",
-   "start": 23.743,
-   "end": 53.172,
+   "start": 18.195,
+   "end": 42.474,
    "lines": [
     {
-     "start": 24.543,
-     "end": 28.102,
+     "start": 18.595,
+     "end": 21.704,
      "text": "Think of a restaurant. A dish comes out wrong."
     },
     {
-     "start": 29.052,
-     "end": 32.411,
+     "start": 22.104,
+     "end": 25.463,
      "text": "Before you blame the cook, read the ticket that the cook got."
     },
     {
-     "start": 33.361,
-     "end": 39.408,
+     "start": 25.863,
+     "end": 31.56,
      "text": "If the ticket is wrong, the waiter made the mistake. If the ticket is right, look at the cook."
     },
     {
-     "start": 40.358,
-     "end": 48.301,
+     "start": 31.96,
+     "end": 38.753,
      "text": "Map it. The ticket is the list of chunks in the prompt. The waiter is the search. The cook is the model."
     },
     {
-     "start": 49.251,
-     "end": 51.972,
+     "start": 39.153,
+     "end": 41.873,
      "text": "A perfect cook cannot fix a wrong ticket."
     }
    ]
@@ -67,27 +67,27 @@
   {
    "id": "miss",
    "beat": "BREAK",
-   "start": 53.172,
-   "end": 79.804,
+   "start": 42.474,
+   "end": 65.306,
    "lines": [
     {
-     "start": 53.972,
-     "end": 59.944,
+     "start": 42.873,
+     "end": 48.496,
      "text": "Now break it on purpose. Say the refund doc scores third, and top K is two."
     },
     {
-     "start": 60.894,
-     "end": 69.492,
+     "start": 48.896,
+     "end": 56.694,
      "text": "The code drops it. The model reads the late-fee rule and the cutoff rule, and says: I do not know. On a bad day, it guesses."
     },
     {
-     "start": 70.442,
-     "end": 75.095,
+     "start": 57.094,
+     "end": 61.747,
      "text": "Be accurate cannot help, because the answer is absent from the text that the model reads."
     },
     {
-     "start": 76.045,
-     "end": 78.604,
+     "start": 62.147,
+     "end": 64.706,
      "text": "Most bad RAG answers come from bad retrieval."
     }
    ]
@@ -95,37 +95,37 @@
   {
    "id": "five",
    "beat": "SHOW",
-   "start": 79.804,
-   "end": 120.037,
+   "start": 65.306,
+   "end": 98.339,
    "lines": [
     {
-     "start": 80.604,
-     "end": 83.126,
+     "start": 65.706,
+     "end": 68.228,
      "text": "Five faults come back again and again."
     },
     {
-     "start": 84.076,
-     "end": 88.475,
+     "start": 68.628,
+     "end": 72.577,
      "text": "One. The search misses the right chunk, so the model guesses."
     },
     {
-     "start": 89.425,
-     "end": 96.221,
+     "start": 72.977,
+     "end": 78.623,
      "text": "Two. A chunk loses its context. The fee is twenty-five dollars. Which fee?"
     },
     {
-     "start": 97.621,
-     "end": 104.519,
+     "start": 79.323,
+     "end": 85.771,
      "text": "Three. Exact codes, such as error code E four zero one two, match poorly by meaning."
     },
     {
-     "start": 105.469,
-     "end": 109.662,
+     "start": 86.171,
+     "end": 89.914,
      "text": "Four. The model ignores the chunks, and answers from memory."
     },
     {
-     "start": 110.612,
-     "end": 118.837,
+     "start": 90.314,
+     "end": 97.739,
      "text": "Five. Retrieved text is untrusted input. A document can carry hidden instructions, and the Production lesson shows how."
     }
    ]
@@ -133,22 +133,22 @@
   {
    "id": "guess",
    "beat": "PREDICT + SHOW",
-   "start": 120.037,
-   "end": 144.128,
+   "start": 98.339,
+   "end": 118.33,
    "lines": [
     {
-     "start": 120.837,
-     "end": 126.921,
+     "start": 98.739,
+     "end": 104.473,
      "text": "A customer asks about error code E four zero one two. A doc for that code exists."
     },
     {
-     "start": 127.871,
-     "end": 132.525,
+     "start": 104.873,
+     "end": 109.027,
      "text": "Does search by meaning find it? Pause, and make a guess."
     },
     {
-     "start": 135.725,
-     "end": 142.928,
+     "start": 111.327,
+     "end": 117.73,
      "text": "Often it misses. A code carries little meaning to compare. Keyword search catches the exact string."
     }
    ]
@@ -156,27 +156,27 @@
   {
    "id": "order",
    "beat": "NAME + RULE",
-   "start": 144.128,
-   "end": 164.595,
+   "start": 118.33,
+   "end": 135.297,
    "lines": [
     {
-     "start": 144.928,
-     "end": 146.929,
+     "start": 118.73,
+     "end": 120.731,
      "text": "So debug in this order."
     },
     {
-     "start": 147.879,
-     "end": 152.823,
+     "start": 121.131,
+     "end": 125.725,
      "text": "First, print what was retrieved for the question. Is the right chunk there?"
     },
     {
-     "start": 154.223,
-     "end": 159.615,
+     "start": 126.425,
+     "end": 131.467,
      "text": "If it is absent, fix the search or the chunking. If it is there, fix the prompt."
     },
     {
-     "start": 160.565,
-     "end": 163.395,
+     "start": 131.867,
+     "end": 134.697,
      "text": "In kitchen words: read the ticket before you blame the cook."
     }
    ]
@@ -184,27 +184,27 @@
   {
    "id": "fixes",
    "beat": "GUARDRAIL",
-   "start": 164.595,
-   "end": 194.287,
+   "start": 135.297,
+   "end": 161.639,
    "lines": [
     {
-     "start": 165.395,
-     "end": 168.153,
+     "start": 135.697,
+     "end": 138.455,
      "text": "The fixes are known, and measured."
     },
     {
-     "start": 169.103,
-     "end": 175.415,
+     "start": 138.855,
+     "end": 145.167,
      "text": "Anthropic found that a short line of context on each chunk cut retrieval failures by thirty-five percent."
     },
     {
-     "start": 176.365,
-     "end": 183.428,
+     "start": 145.567,
+     "end": 152.28,
      "text": "Keyword search on top brought the cut to forty-nine percent. A later lesson on hybrid search builds both."
     },
     {
-     "start": 184.378,
-     "end": 193.087,
+     "start": 152.68,
+     "end": 161.039,
      "text": "And keep one rule in the prompt: answer only from the chunks, or say I do not know. Without it, the model answers from memory."
     }
    ]
@@ -212,27 +212,27 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 194.287,
-   "end": 216.473,
+   "start": 161.639,
+   "end": 180.674,
    "lines": [
     {
-     "start": 195.087,
-     "end": 201.005,
+     "start": 162.039,
+     "end": 167.457,
      "text": "So why did be accurate change nothing? The right page never reached the prompt."
     },
     {
-     "start": 201.955,
-     "end": 204.678,
+     "start": 167.857,
+     "end": 170.58,
      "text": "Most bad RAG answers start in the search."
     },
     {
-     "start": 205.628,
-     "end": 209.934,
+     "start": 170.98,
+     "end": 175.286,
      "text": "In your own RAG code, find the line that builds the prompt, and print the chunks there."
     },
     {
-     "start": 210.884,
-     "end": 215.273,
+     "start": 175.686,
+     "end": 180.074,
      "text": "Next, in Agents in one picture, the model asks your code to do things for it."
     }
    ]

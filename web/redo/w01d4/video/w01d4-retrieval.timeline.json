@@ -1,32 +1,32 @@
 {
  "slug": "w01d4-retrieval",
  "title": "Inside retrieval: closeness and top-k",
- "duration": 243.458,
+ "duration": 208.563,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 23.71,
+   "end": 19.66,
    "lines": [
     {
-     "start": 0.8,
-     "end": 6.627,
+     "start": 0.4,
+     "end": 5.777,
      "text": "In the open-book exam, a librarian finds the right pages. Now look inside the librarian."
     },
     {
-     "start": 7.577,
-     "end": 12.449,
+     "start": 6.177,
+     "end": 10.699,
      "text": "A customer types: I was charged twice. When do I get my money back?"
     },
     {
-     "start": 13.849,
-     "end": 19.704,
+     "start": 11.399,
+     "end": 16.904,
      "text": "Your refund doc never says charged twice. It says: a duplicate payment is refunded."
     },
     {
-     "start": 20.854,
-     "end": 22.51,
+     "start": 17.404,
+     "end": 19.06,
      "text": "So how does a search find that doc?"
     }
    ]
@@ -34,22 +34,22 @@
   {
    "id": "words",
    "beat": "FAMILIAR + PAIN",
-   "start": 23.71,
-   "end": 40.401,
+   "start": 19.66,
+   "end": 33.451,
    "lines": [
     {
-     "start": 24.51,
-     "end": 26.874,
+     "start": 20.06,
+     "end": 22.424,
      "text": "Start with the search that you know: keywords."
     },
     {
-     "start": 27.824,
-     "end": 33.498,
+     "start": 22.824,
+     "end": 28.148,
      "text": "Search the docs for charged twice. The refund doc has none of those words, so it does not match."
     },
     {
-     "start": 34.448,
-     "end": 39.201,
+     "start": 28.548,
+     "end": 32.851,
      "text": "Customers rarely use your words. So the wish is a search that matches what the words mean."
     }
    ]
@@ -57,27 +57,27 @@
   {
    "id": "songs",
    "beat": "ANALOGY + MAP",
-   "start": 40.401,
-   "end": 73.15,
+   "start": 33.451,
+   "end": 61.7,
    "lines": [
     {
-     "start": 41.201,
-     "end": 44.432,
+     "start": 33.851,
+     "end": 37.082,
      "text": "Think of a music app, and its list of songs like this one."
     },
     {
-     "start": 45.382,
-     "end": 54.615,
+     "start": 37.482,
+     "end": 46.365,
      "text": "The app gives every song a few scores, such as energy, mood and tempo. Two songs with similar scores feel alike, even with different titles."
     },
     {
-     "start": 55.565,
-     "end": 64.942,
+     "start": 46.765,
+     "end": 54.992,
      "text": "Map it. Each song is a chunk of your docs. Its scores are its embedding. The list of songs like this one holds the closest chunks."
     },
     {
-     "start": 65.892,
-     "end": 71.95,
+     "start": 55.392,
+     "end": 61.1,
      "text": "A real embedding has seven hundred and sixty-eight scores. A model such as nomic embed text makes them."
     }
    ]
@@ -85,27 +85,27 @@
   {
    "id": "index",
    "beat": "SHOW",
-   "start": 73.15,
-   "end": 100.306,
+   "start": 61.7,
+   "end": 85.356,
    "lines": [
     {
-     "start": 73.95,
-     "end": 76.595,
+     "start": 62.1,
+     "end": 64.745,
      "text": "The preparation happens before anyone asks."
     },
     {
-     "start": 77.545,
-     "end": 83.254,
+     "start": 65.145,
+     "end": 70.854,
      "text": "Load the docs, and split each doc into chunks of a few hundred tokens, about one idea each."
     },
     {
-     "start": 84.204,
-     "end": 92.389,
+     "start": 71.254,
+     "end": 79.089,
      "text": "Turn each chunk into an embedding. Store the chunk and its embedding in a vector database, such as Postgres with p g vector."
     },
     {
-     "start": 93.339,
-     "end": 99.106,
+     "start": 79.489,
+     "end": 84.756,
      "text": "Why split? One set of scores for a thirty-page doc blurs all of its topics."
     }
    ]
@@ -113,27 +113,27 @@
   {
    "id": "arrows",
    "beat": "SHOW + NAME",
-   "start": 100.306,
-   "end": 131.356,
+   "start": 85.356,
+   "end": 112.111,
    "lines": [
     {
-     "start": 101.106,
-     "end": 107.433,
+     "start": 85.756,
+     "end": 91.673,
      "text": "Now the question arrives. Embed it with the same model. It becomes one more list of scores."
     },
     {
-     "start": 108.383,
-     "end": 115.449,
+     "start": 92.073,
+     "end": 98.346,
      "text": "Picture each list as an arrow. Closeness is usually cosine similarity, which compares the direction of two arrows."
     },
     {
-     "start": 116.399,
-     "end": 124.924,
+     "start": 98.746,
+     "end": 106.777,
      "text": "Try it with two numbers per arrow. The question and the refund chunk point almost the same way. They score about zero point nine nine."
     },
     {
-     "start": 125.874,
-     "end": 130.156,
+     "start": 107.177,
+     "end": 111.511,
      "text": "A fee chunk points another way. It scores about zero point two two."
     }
    ]
@@ -141,27 +141,27 @@
   {
    "id": "guess",
    "beat": "PREDICT + SHOW",
-   "start": 131.356,
-   "end": 157.287,
+   "start": 112.111,
+   "end": 133.743,
    "lines": [
     {
-     "start": 132.156,
-     "end": 134.999,
+     "start": 112.511,
+     "end": 115.355,
      "text": "Score every chunk against the question, and sort."
     },
     {
-     "start": 135.949,
-     "end": 144.044,
+     "start": 115.755,
+     "end": 123.0,
      "text": "The refund doc never says charged twice. Does it still win? Pause, and make a guess."
     },
     {
-     "start": 147.244,
-     "end": 153.261,
+     "start": 125.3,
+     "end": 130.867,
      "text": "It does. In the worked example, it scores zero point seven one, and comes first."
     },
     {
-     "start": 154.211,
-     "end": 156.087,
+     "start": 131.267,
+     "end": 133.143,
      "text": "That is search by meaning."
     }
    ]
@@ -169,22 +169,22 @@
   {
    "id": "topk",
    "beat": "NAME + SHOW",
-   "start": 157.287,
-   "end": 177.848,
+   "start": 133.743,
+   "end": 151.654,
    "lines": [
     {
-     "start": 158.087,
-     "end": 164.105,
+     "start": 134.143,
+     "end": 139.711,
      "text": "Keep the top few. This number is called top K, and three to five is a common start."
     },
     {
-     "start": 165.055,
-     "end": 169.785,
+     "start": 140.111,
+     "end": 144.841,
      "text": "Put those chunks and the question into one prompt, below your instructions."
     },
     {
-     "start": 170.935,
-     "end": 176.648,
+     "start": 145.341,
+     "end": 151.054,
      "text": "Then tell the model to answer only from the chunks, or to say: I do not know."
     }
    ]
@@ -192,32 +192,32 @@
   {
    "id": "limits",
    "beat": "GUARDRAIL",
-   "start": 177.848,
-   "end": 221.455,
+   "start": 151.654,
+   "end": 189.81,
    "lines": [
     {
-     "start": 178.648,
-     "end": 187.052,
+     "start": 152.054,
+     "end": 159.608,
      "text": "Where does the song picture break? Embeddings capture how people use words. That is close to meaning, and still a different thing."
     },
     {
-     "start": 188.002,
-     "end": 192.642,
+     "start": 160.008,
+     "end": 164.648,
      "text": "Good and bad appear in similar sentences, so their arrows can sit close together."
     },
     {
-     "start": 193.592,
-     "end": 202.927,
+     "start": 165.048,
+     "end": 173.682,
      "text": "Chunk size is a trade-off. A big chunk brings noise, and costs tokens. A small chunk can lose the sentence that explains its rule."
     },
     {
-     "start": 203.877,
-     "end": 210.554,
+     "start": 174.082,
+     "end": 180.41,
      "text": "Two small rules save hours. Never mix embedding models, because their vectors do not line up."
     },
     {
-     "start": 211.504,
-     "end": 220.255,
+     "start": 180.81,
+     "end": 189.21,
      "text": "And remember the four K default from the lesson Calling a model from code. Five long chunks can overflow it, and Ollama cuts the overflow without a warning."
     }
    ]
@@ -225,27 +225,27 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 221.455,
-   "end": 243.458,
+   "start": 189.81,
+   "end": 208.563,
    "lines": [
     {
-     "start": 222.255,
-     "end": 226.526,
+     "start": 190.21,
+     "end": 194.481,
      "text": "So how does the search find a refund doc that never says charged twice?"
     },
     {
-     "start": 227.926,
-     "end": 233.406,
+     "start": 195.181,
+     "end": 200.212,
      "text": "It compares directions. Embed the question, score every chunk, and keep the top few."
     },
     {
-     "start": 234.356,
-     "end": 238.413,
+     "start": 200.612,
+     "end": 204.669,
      "text": "The librarian is a sort by closeness, with a cut after top K."
     },
     {
-     "start": 239.363,
-     "end": 242.258,
+     "start": 205.069,
+     "end": 207.963,
      "text": "Next: what happens when the right page never arrives."
     }
    ]

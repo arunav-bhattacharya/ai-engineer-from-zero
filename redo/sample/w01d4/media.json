@@ -7,595 +7,595 @@
    "slug": "w01d4-retrieval",
    "title": "Inside retrieval: closeness and top-k",
    "after": 2,
-   "duration": 243.458
+   "duration": 208.563
   },
   {
    "slug": "w01d4-why",
    "title": "Why RAG: the open-book exam",
    "after": 0,
-   "duration": 207.871
+   "duration": 169.585
   },
   {
    "slug": "w01d4-wrong",
    "title": "Where RAG goes wrong, and how to debug it",
    "after": 3,
-   "duration": 216.473
+   "duration": 180.674
   }
  ],
  "cues": {
   "w01d4-retrieval": [
    [
-    0.8,
-    6.627,
+    0.4,
+    5.777,
     "In the open-book exam, a librarian finds the right pages. Now look inside the librarian."
    ],
    [
-    7.577,
-    12.449,
+    6.177,
+    10.699,
     "A customer types: I was charged twice. When do I get my money back?"
    ],
    [
-    13.849,
-    19.704,
+    11.399,
+    16.904,
     "Your refund doc never says charged twice. It says: a duplicate payment is refunded."
    ],
    [
-    20.854,
-    22.51,
+    17.404,
+    19.06,
     "So how does a search find that doc?"
    ],
    [
-    24.51,
-    26.874,
+    20.06,
+    22.424,
     "Start with the search that you know: keywords."
    ],
    [
-    27.824,
-    33.498,
+    22.824,
+    28.148,
     "Search the docs for charged twice. The refund doc has none of those words, so it does not match."
    ],
    [
-    34.448,
-    39.201,
+    28.548,
+    32.851,
     "Customers rarely use your words. So the wish is a search that matches what the words mean."
    ],
    [
-    41.201,
-    44.432,
+    33.851,
+    37.082,
     "Think of a music app, and its list of songs like this one."
    ],
    [
-    45.382,
-    54.615,
+    37.482,
+    46.365,
     "The app gives every song a few scores, such as energy, mood and tempo. Two songs with similar scores feel alike, even with different titles."
    ],
    [
-    55.565,
-    64.942,
+    46.765,
+    54.992,
     "Map it. Each song is a chunk of your docs. Its scores are its embedding. The list of songs like this one holds the closest chunks."
    ],
    [
-    65.892,
-    71.95,
+    55.392,
+    61.1,
     "A real embedding has seven hundred and sixty-eight scores. A model such as nomic embed text makes them."
    ],
    [
-    73.95,
-    76.595,
+    62.1,
+    64.745,
     "The preparation happens before anyone asks."
    ],
    [
-    77.545,
-    83.254,
+    65.145,
+    70.854,
     "Load the docs, and split each doc into chunks of a few hundred tokens, about one idea each."
    ],
    [
-    84.204,
-    92.389,
+    71.254,
+    79.089,
     "Turn each chunk into an embedding. Store the chunk and its embedding in a vector database, such as Postgres with p g vector."
    ],
    [
-    93.339,
-    99.106,
+    79.489,
+    84.756,
     "Why split? One set of scores for a thirty-page doc blurs all of its topics."
    ],
    [
-    101.106,
-    107.433,
+    85.756,
+    91.673,
     "Now the question arrives. Embed it with the same model. It becomes one more list of scores."
    ],
    [
-    108.383,
-    115.449,
+    92.073,
+    98.346,
     "Picture each list as an arrow. Closeness is usually cosine similarity, which compares the direction of two arrows."
    ],
    [
-    116.399,
-    124.924,
+    98.746,
+    106.777,
     "Try it with two numbers per arrow. The question and the refund chunk point almost the same way. They score about zero point nine nine."
    ],
    [
-    125.874,
-    130.156,
+    107.177,
+    111.511,
     "A fee chunk points another way. It scores about zero point two two."
    ],
    [
-    132.156,
-    134.999,
+    112.511,
+    115.355,
     "Score every chunk against the question, and sort."
    ],
    [
-    135.949,
-    144.044,
+    115.755,
+    123.0,
     "The refund doc never says charged twice. Does it still win? Pause, and make a guess."
    ],
    [
-    147.244,
-    153.261,
+    125.3,
+    130.867,
     "It does. In the worked example, it scores zero point seven one, and comes first."
    ],
    [
-    154.211,
-    156.087,
+    131.267,
+    133.143,
     "That is search by meaning."
    ],
    [
-    158.087,
-    164.105,
+    134.143,
+    139.711,
     "Keep the top few. This number is called top K, and three to five is a common start."
    ],
    [
-    165.055,
-    169.785,
+    140.111,
+    144.841,
     "Put those chunks and the question into one prompt, below your instructions."
    ],
    [
-    170.935,
-    176.648,
+    145.341,
+    151.054,
     "Then tell the model to answer only from the chunks, or to say: I do not know."
    ],
    [
-    178.648,
-    187.052,
+    152.054,
+    159.608,
     "Where does the song picture break? Embeddings capture how people use words. That is close to meaning, and still a different thing."
    ],
    [
-    188.002,
-    192.642,
+    160.008,
+    164.648,
     "Good and bad appear in similar sentences, so their arrows can sit close together."
    ],
    [
-    193.592,
-    202.927,
+    165.048,
+    173.682,
     "Chunk size is a trade-off. A big chunk brings noise, and costs tokens. A small chunk can lose the sentence that explains its rule."
    ],
    [
-    203.877,
-    210.554,
+    174.082,
+    180.41,
     "Two small rules save hours. Never mix embedding models, because their vectors do not line up."
    ],
    [
-    211.504,
-    220.255,
+    180.81,
+    189.21,
     "And remember the four K default from the lesson Calling a model from code. Five long chunks can overflow it, and Ollama cuts the overflow without a warning."
    ],
    [
-    222.255,
-    226.526,
+    190.21,
+    194.481,
     "So how does the search find a refund doc that never says charged twice?"
    ],
    [
-    227.926,
-    233.406,
+    195.181,
+    200.212,
     "It compares directions. Embed the question, score every chunk, and keep the top few."
    ],
    [
-    234.356,
-    238.413,
+    200.612,
+    204.669,
     "The librarian is a sort by closeness, with a cut after top K."
    ],
    [
-    239.363,
-    242.258,
+    205.069,
+    207.963,
     "Next: what happens when the right page never arrives."
    ]
   ],
   "w01d4-why": [
    [
-    0.8,
-    4.268,
-    "A customer asks your support bot a simple question."
+    0.4,
+    4.565,
+    "Back at PayRiver, a customer asks the support assistant a simple question."
    ],
    [
-    5.218,
-    6.339,
+    4.965,
+    6.235,
     "What is the late fee?"
    ],
    [
-    7.739,
-    12.0,
-    "The bot answers at once. Usually, thirty-five dollars."
+    6.935,
+    10.557,
+    "The assistant answers at once. Usually, thirty-five dollars."
    ],
    [
-    12.95,
-    15.399,
+    10.957,
+    13.024,
     "Your fee schedule says twenty-five."
    ],
    [
-    16.549,
-    18.284,
+    13.524,
+    15.473,
     "So where did thirty-five come from?"
    ],
    [
-    20.284,
-    22.02,
+    16.473,
+    18.176,
     "Start with what you already know."
    ],
    [
-    22.97,
-    26.459,
+    18.576,
+    21.565,
     "A model learns from public text, up to a cutoff date."
    ],
    [
-    27.409,
-    29.761,
+    21.965,
+    24.628,
     "Your fee schedule was never in that text."
    ],
    [
-    30.911,
-    35.771,
+    25.128,
+    30.405,
     "So the model does what it always does. It writes the most likely next words."
    ],
    [
-    36.721,
-    41.211,
+    30.805,
+    35.067,
     "Thirty-five dollars is a likely late fee on the web. It is wrong for you."
    ],
    [
-    42.161,
-    47.71,
-    "Here is the wish. Let the model read your rule first. Then let it answer."
+    35.567,
+    40.411,
+    "So you make a wish. Let the model read your rule first. Then let it answer."
    ],
    [
-    49.71,
-    53.916,
+    41.411,
+    45.167,
     "Perhaps you think: easy. Train the model on the fee schedule."
    ],
    [
-    54.866,
-    58.681,
+    45.567,
+    48.832,
     "That is fine-tuning. Now watch what happens on Monday."
    ],
    [
-    59.631,
-    63.788,
+    49.232,
+    52.94,
     "The fee changes. You train again, and that takes hours."
    ],
    [
-    64.938,
-    67.489,
+    53.44,
+    55.99,
     "Then a customer asks: which page says that?"
    ],
    [
-    68.889,
-    74.171,
+    56.69,
+    61.622,
     "The model cannot point to a page. The rule is now a blur in its weights."
    ],
    [
-    75.121,
-    78.043,
+    62.022,
+    64.494,
     "Well. That is not the fix we wanted."
    ],
    [
-    80.043,
-    81.848,
+    65.494,
+    67.3,
     "Think of an open-book exam."
    ],
    [
-    82.798,
-    85.424,
+    67.7,
+    70.325,
     "The student is smart, but never read your handbook."
    ],
    [
-    86.374,
-    90.922,
+    70.725,
+    75.273,
     "Before each question, a librarian finds the two right pages, and puts them on the desk."
    ],
    [
-    91.872,
-    93.662,
+    75.673,
+    77.463,
     "The student answers from those pages."
    ],
    [
-    94.812,
-    96.565,
+    77.963,
+    79.717,
     "Now map it, part by part."
    ],
    [
-    97.515,
-    98.852,
+    80.117,
+    81.454,
     "The student is the model."
    ],
    [
-    99.802,
-    101.377,
+    81.854,
+    83.428,
     "The handbook is your documents."
    ],
    [
-    102.327,
-    104.824,
+    83.828,
+    86.326,
     "The librarian is the search step in your code."
    ],
    [
-    105.774,
-    108.619,
+    86.726,
+    89.57,
     "And the pages on the desk are chunks of text in the prompt."
    ],
    [
-    110.619,
-    117.262,
+    90.57,
+    96.016,
     "Same model. Same question. But now the late-fee page sits in the prompt."
    ],
    [
-    118.212,
-    122.205,
-    "Pause, and make a guess. What does the bot say now?"
+    96.416,
+    99.843,
+    "Pause, and make a guess. What does the assistant say now?"
    ],
    [
-    125.405,
-    129.57,
+    102.143,
+    105.507,
     "Twenty-five dollars. And it can show the page that it used."
    ],
    [
-    130.72,
-    136.121,
+    106.007,
+    110.635,
     "Notice what changed. The model stayed the same. Only what it reads changed."
    ],
    [
-    138.121,
-    142.561,
+    111.635,
+    115.725,
     "This idea has a long name. Retrieval-augmented generation."
    ],
    [
-    143.511,
-    146.285,
+    116.125,
+    118.898,
     "Retrieval: the librarian fetches the pages."
    ],
    [
-    147.235,
-    149.916,
+    119.298,
+    121.979,
     "Augmented: the pages go into the prompt."
    ],
    [
-    150.866,
-    153.165,
+    122.379,
+    124.679,
     "Generation: the model writes the answer."
    ],
    [
-    154.115,
-    155.515,
+    125.079,
+    126.479,
     "Everyone just says RAG."
    ],
    [
-    157.515,
-    159.674,
+    127.479,
+    129.638,
     "Now, where does the picture break?"
    ],
    [
-    161.074,
-    164.456,
+    130.338,
+    133.72,
     "A real student notices when the pages do not answer the question."
    ],
    [
-    165.406,
-    170.882,
+    134.12,
+    139.146,
     "A model can still guess. So tell it to say, I do not know."
    ],
    [
-    171.832,
-    176.884,
+    139.546,
+    144.598,
     "And if the librarian brings the wrong pages, the answer is wrong, even from a perfect student."
    ],
    [
-    177.834,
-    182.524,
+    144.998,
+    149.238,
     "One more limit. If all your documents fit in the prompt, you can skip the search."
    ],
    [
-    184.524,
-    188.452,
+    150.238,
+    153.815,
     "So, back to our question. Where did thirty-five come from?"
    ],
    [
-    189.852,
-    193.415,
+    154.515,
+    157.728,
     "From the memory of the model. Blurry, and old."
    ],
    [
-    194.365,
-    197.823,
+    158.128,
+    161.587,
     "RAG puts the real page on the desk, where the text is sharp."
    ],
    [
-    198.773,
-    202.235,
+    161.987,
+    165.098,
     "The model stays the same. Only the pages change."
    ],
    [
-    203.185,
-    206.671,
+    165.498,
+    168.985,
     "Next, we look inside the librarian, and see how it finds the right pages."
    ]
   ],
   "w01d4-wrong": [
    [
-    0.8,
-    5.523,
+    0.4,
+    4.337,
     "A customer asks: I was charged twice. When do I get my money back?"
    ],
    [
-    6.923,
-    12.771,
-    "The bot says: I do not know. Yet the refund doc sits in your vector database."
+    5.037,
+    9.818,
+    "The assistant says: I do not know. Yet the refund doc sits in your vector database."
    ],
    [
-    13.721,
-    20.154,
+    10.218,
+    15.62,
     "Your first reflex is to edit the prompt. You add: be accurate. Nothing changes."
    ],
    [
-    21.304,
-    22.543,
+    16.12,
+    17.595,
     "So where is the fault?"
    ],
    [
-    24.543,
-    28.102,
+    18.595,
+    21.704,
     "Think of a restaurant. A dish comes out wrong."
    ],
    [
-    29.052,
-    32.411,
+    22.104,
+    25.463,
     "Before you blame the cook, read the ticket that the cook got."
    ],
    [
-    33.361,
-    39.408,
+    25.863,
+    31.56,
     "If the ticket is wrong, the waiter made the mistake. If the ticket is right, look at the cook."
    ],
    [
-    40.358,
-    48.301,
+    31.96,
+    38.753,
     "Map it. The ticket is the list of chunks in the prompt. The waiter is the search. The cook is the model."
    ],
    [
-    49.251,
-    51.972,
+    39.153,
+    41.873,
     "A perfect cook cannot fix a wrong ticket."
    ],
    [
-    53.972,
-    59.944,
+    42.873,
+    48.496,
     "Now break it on purpose. Say the refund doc scores third, and top K is two."
    ],
    [
-    60.894,
-    69.492,
+    48.896,
+    56.694,
     "The code drops it. The model reads the late-fee rule and the cutoff rule, and says: I do not know. On a bad day, it guesses."
    ],
    [
-    70.442,
-    75.095,
+    57.094,
+    61.747,
     "Be accurate cannot help, because the answer is absent from the text that the model reads."
    ],
    [
-    76.045,
-    78.604,
+    62.147,
+    64.706,
     "Most bad RAG answers come from bad retrieval."
    ],
    [
-    80.604,
-    83.126,
+    65.706,
+    68.228,
     "Five faults come back again and again."
    ],
    [
-    84.076,
-    88.475,
+    68.628,
+    72.577,
     "One. The search misses the right chunk, so the model guesses."
    ],
    [
-    89.425,
-    96.221,
+    72.977,
+    78.623,
     "Two. A chunk loses its context. The fee is twenty-five dollars. Which fee?"
    ],
    [
-    97.621,
-    104.519,
+    79.323,
+    85.771,
     "Three. Exact codes, such as error code E four zero one two, match poorly by meaning."
    ],
    [
-    105.469,
-    109.662,
+    86.171,
+    89.914,
     "Four. The model ignores the chunks, and answers from memory."
    ],
    [
-    110.612,
-    118.837,
+    90.314,
+    97.739,
     "Five. Retrieved text is untrusted input. A document can carry hidden instructions, and the Production lesson shows how."
    ],
    [
-    120.837,
-    126.921,
+    98.739,
+    104.473,
     "A customer asks about error code E four zero one two. A doc for that code exists."
    ],
    [
-    127.871,
-    132.525,
+    104.873,
+    109.027,
     "Does search by meaning find it? Pause, and make a guess."
    ],
    [
-    135.725,
-    142.928,
+    111.327,
+    117.73,
     "Often it misses. A code carries little meaning to compare. Keyword search catches the exact string."
    ],
    [
-    144.928,
-    146.929,
+    118.73,
+    120.731,
     "So debug in this order."
    ],
    [
-    147.879,
-    152.823,
+    121.131,
+    125.725,
     "First, print what was retrieved for the question. Is the right chunk there?"
    ],
    [
-    154.223,
-    159.615,
+    126.425,
+    131.467,
     "If it is absent, fix the search or the chunking. If it is there, fix the prompt."
    ],
    [
-    160.565,
-    163.395,
+    131.867,
+    134.697,
     "In kitchen words: read the ticket before you blame the cook."
    ],
    [
-    165.395,
-    168.153,
+    135.697,
+    138.455,
     "The fixes are known, and measured."
    ],
    [
-    169.103,
-    175.415,
+    138.855,
+    145.167,
     "Anthropic found that a short line of context on each chunk cut retrieval failures by thirty-five percent."
    ],
    [
-    176.365,
-    183.428,
+    145.567,
+    152.28,
     "Keyword search on top brought the cut to forty-nine percent. A later lesson on hybrid search builds both."
    ],
    [
-    184.378,
-    193.087,
+    152.68,
+    161.039,
     "And keep one rule in the prompt: answer only from the chunks, or say I do not know. Without it, the model answers from memory."
    ],
    [
-    195.087,
-    201.005,
+    162.039,
+    167.457,
     "So why did be accurate change nothing? The right page never reached the prompt."
    ],
    [
-    201.955,
-    204.678,
+    167.857,
+    170.58,
     "Most bad RAG answers start in the search."
    ],
    [
-    205.628,
-    209.934,
+    170.98,
+    175.286,
     "In your own RAG code, find the line that builds the prompt, and print the chunks there."
    ],
    [
-    210.884,
-    215.273,
+    175.686,
+    180.074,
     "Next, in Agents in one picture, the model asks your code to do things for it."
    ]
   ]
@@ -604,259 +604,259 @@
   "w01d4-retrieval": {
    "algieba": [
     [
-     0.8,
+     0.4,
      3.288
     ],
     [
-     4.988,
+     4.138,
      1.489
     ],
     [
-     7.577,
+     6.177,
      2.702
     ],
     [
-     10.979,
+     9.229,
      1.32
     ],
     [
-     13.849,
+     11.399,
      2.809
     ],
     [
-     17.359,
+     14.559,
      2.195
     ],
     [
-     20.854,
+     17.404,
      1.507
     ],
     [
-     24.51,
+     20.06,
      2.214
     ],
     [
-     27.824,
+     22.824,
      1.825
     ],
     [
-     30.349,
+     24.999,
      3.0
     ],
     [
-     34.448,
+     28.548,
      1.64
     ],
     [
-     36.988,
+     30.638,
      2.063
     ],
     [
-     41.201,
+     33.851,
      3.081
     ],
     [
-     45.382,
+     37.482,
      4.539
     ],
     [
-     50.621,
+     42.371,
      3.844
     ],
     [
-     55.565,
+     46.765,
      0.58
     ],
     [
-     57.044,
+     47.794,
      1.948
     ],
     [
-     59.692,
+     50.092,
      1.701
     ],
     [
-     62.093,
+     52.143,
      2.7
     ],
     [
-     65.892,
+     55.392,
      2.644
     ],
     [
-     69.236,
+     58.386,
      2.564
     ],
     [
-     73.95,
+     62.1,
      2.495
     ],
     [
-     77.545,
+     65.145,
      5.559
     ],
     [
-     84.204,
+     71.254,
      2.077
     ],
     [
-     86.981,
+     73.681,
      5.258
     ],
     [
-     93.339,
+     79.489,
      0.68
     ],
     [
-     95.118,
+     80.768,
      3.838
     ],
     [
-     101.106,
-     1.37
+     85.756,
+     1.277
     ],
     [
-     103.376,
-     1.387
+     87.483,
+     1.433
     ],
     [
-     105.463,
-     1.82
+     89.266,
+     2.257
     ],
     [
-     108.383,
-     1.665
+     92.073,
+     1.567
     ],
     [
-     110.748,
-     4.551
+     93.99,
+     4.206
     ],
     [
-     116.399,
-     1.994
+     98.746,
+     2.183
     ],
     [
-     119.092,
-     3.038
+     101.279,
+     3.015
     ],
     [
-     122.83,
-     1.943
+     104.644,
+     1.983
     ],
     [
-     125.874,
-     1.632
+     107.177,
+     1.624
     ],
     [
-     128.206,
-     1.8
+     109.151,
+     2.211
     ],
     [
-     132.156,
+     112.511,
      2.694
     ],
     [
-     135.949,
+     115.755,
      2.913
     ],
     [
-     139.563,
+     119.018,
      1.171
     ],
     [
-     141.833,
+     120.789,
      2.061
     ],
     [
-     147.244,
+     125.3,
      0.708
     ],
     [
-     148.853,
+     126.458,
      4.259
     ],
     [
-     154.211,
+     131.267,
      1.726
     ],
     [
-     158.087,
+     134.143,
      0.997
     ],
     [
-     159.984,
+     135.59,
      3.971
     ],
     [
-     165.055,
+     140.111,
      4.58
     ],
     [
-     170.935,
+     145.341,
      5.563
     ],
     [
-     178.648,
+     152.054,
      1.598
     ],
     [
-     181.346,
+     154.251,
      2.339
     ],
     [
-     184.385,
+     156.94,
      2.517
     ],
     [
-     188.002,
+     160.008,
      4.491
     ],
     [
-     193.592,
+     165.048,
      1.49
     ],
     [
-     195.783,
+     166.888,
      3.236
     ],
     [
-     199.719,
+     170.474,
      3.058
     ],
     [
-     203.877,
+     174.082,
      1.855
     ],
     [
-     206.432,
+     176.287,
      3.972
     ],
     [
-     211.504,
+     180.81,
      3.736
     ],
     [
-     215.94,
+     184.896,
      4.165
     ],
     [
-     222.255,
+     190.21,
      4.121
     ],
     [
-     227.926,
+     195.181,
      1.36
     ],
     [
-     230.186,
+     196.991,
      3.071
     ],
     [
-     234.356,
+     200.612,
      3.907
     ],
     [
-     239.363,
+     205.069,
      2.745
     ]
    ]
@@ -864,271 +864,271 @@
   "w01d4-why": {
    "algieba": [
     [
-     0.8,
-     3.318
+     0.4,
+     4.015
     ],
     [
-     5.218,
-     0.971
+     4.965,
+     1.121
     ],
     [
-     7.739,
-     1.77
+     6.935,
+     1.511
     ],
     [
-     10.209,
-     1.642
+     8.797,
+     1.611
     ],
     [
-     12.95,
-     2.299
+     10.957,
+     1.916
     ],
     [
-     16.549,
-     1.585
+     13.524,
+     1.799
     ],
     [
-     20.284,
-     1.586
+     16.473,
+     1.553
     ],
     [
-     22.97,
-     3.34
+     18.576,
+     2.839
     ],
     [
-     27.409,
-     2.202
+     21.965,
+     2.513
     ],
     [
-     30.911,
-     2.001
+     25.128,
+     2.386
     ],
     [
-     33.612,
-     2.009
+     27.864,
+     2.392
     ],
     [
-     36.721,
-     2.617
+     30.805,
+     2.522
     ],
     [
-     40.038,
-     1.023
+     33.677,
+     1.24
     ],
     [
-     42.161,
-     0.829
+     35.567,
+     1.104
     ],
     [
-     43.889,
-     1.745
+     37.021,
+     1.751
     ],
     [
-     46.534,
-     1.026
+     39.222,
+     1.039
     ],
     [
-     49.71,
+     41.411,
      1.485
     ],
     [
-     52.095,
+     43.346,
      1.671
     ],
     [
-     54.866,
+     45.567,
      1.152
     ],
     [
-     57.118,
+     47.269,
      1.413
     ],
     [
-     59.631,
+     49.232,
      1.053
     ],
     [
-     61.584,
+     50.735,
      2.055
     ],
     [
-     64.938,
+     53.44,
      2.4
     ],
     [
-     68.889,
+     56.69,
      2.277
     ],
     [
-     71.866,
+     59.317,
      2.155
     ],
     [
-     75.121,
+     62.022,
      0.391
     ],
     [
-     76.412,
+     62.863,
      1.481
     ],
     [
-     80.043,
+     65.494,
      1.656
     ],
     [
-     82.798,
+     67.7,
      2.475
     ],
     [
-     86.374,
+     70.725,
      4.398
     ],
     [
-     91.872,
+     75.673,
      1.64
     ],
     [
-     94.812,
+     77.963,
      1.603
     ],
     [
-     97.515,
+     80.117,
      1.187
     ],
     [
-     99.802,
+     81.854,
      1.424
     ],
     [
-     102.327,
+     83.828,
      2.348
     ],
     [
-     105.774,
+     86.726,
      2.695
     ],
     [
-     110.619,
-     0.731
+     90.57,
+     0.668
     ],
     [
-     112.25,
-     1.011
+     91.688,
+     0.839
     ],
     [
-     114.361,
-     2.751
+     93.076,
+     2.79
     ],
     [
-     118.212,
-     1.72
+     96.416,
+     1.493
     ],
     [
-     120.631,
-     1.424
+     98.259,
+     1.433
     ],
     [
-     125.405,
-     1.11
+     102.143,
+     0.974
     ],
     [
-     127.416,
-     2.005
+     103.567,
+     1.791
     ],
     [
-     130.72,
-     1.131
+     106.007,
+     1.101
     ],
     [
-     132.752,
-     1.329
+     107.559,
+     1.237
     ],
     [
-     134.781,
-     1.191
+     109.145,
+     1.34
     ],
     [
-     138.121,
+     111.635,
      1.909
     ],
     [
-     140.73,
+     113.894,
      1.681
     ],
     [
-     143.511,
+     116.125,
      2.623
     ],
     [
-     147.235,
+     119.298,
      2.531
     ],
     [
-     150.866,
+     122.379,
      2.149
     ],
     [
-     154.115,
+     125.079,
      1.25
     ],
     [
-     157.515,
+     127.479,
      2.009
     ],
     [
-     161.074,
+     130.338,
      3.232
     ],
     [
-     165.406,
+     134.12,
      1.546
     ],
     [
-     167.852,
+     136.116,
      2.88
     ],
     [
-     171.832,
+     139.546,
      4.902
     ],
     [
-     177.834,
+     144.998,
      0.666
     ],
     [
-     179.4,
+     146.114,
      2.974
     ],
     [
-     184.524,
+     150.238,
      1.574
     ],
     [
-     186.798,
+     152.161,
      1.504
     ],
     [
-     189.852,
+     154.515,
      1.408
     ],
     [
-     191.959,
+     156.273,
      1.305
     ],
     [
-     194.365,
+     158.128,
      3.308
     ],
     [
-     198.773,
+     161.987,
      1.446
     ],
     [
-     200.92,
+     163.783,
      1.165
     ],
     [
-     203.185,
+     165.498,
      3.336
     ]
    ]
@@ -1136,264 +1136,264 @@
   "w01d4-wrong": {
    "algieba": [
     [
-     0.8,
-     2.43
+     0.4,
+     2.181
     ],
     [
-     3.93,
-     1.443
+     2.931,
+     1.256
     ],
     [
-     6.923,
-     2.047
+     5.037,
+     1.696
     ],
     [
-     9.671,
-     2.951
+     7.083,
+     2.586
     ],
     [
-     13.721,
-     2.422
-    ],
-    [
-     16.843,
-     1.346
-    ],
-    [
-     19.089,
-     0.915
-    ],
-    [
-     21.304,
-     1.089
-    ],
-    [
-     24.543,
-     0.991
-    ],
-    [
-     26.434,
-     1.518
-    ],
-    [
-     29.052,
-     3.209
-    ],
-    [
-     33.361,
-     3.074
-    ],
-    [
-     37.135,
-     2.123
-    ],
-    [
-     40.358,
-     0.646
-    ],
-    [
-     41.904,
-     2.121
-    ],
-    [
-     44.725,
-     1.477
-    ],
-    [
-     46.902,
-     1.249
-    ],
-    [
-     49.251,
-     2.571
-    ],
-    [
-     53.972,
-     1.477
-    ],
-    [
-     56.148,
-     3.646
-    ],
-    [
-     60.894,
-     0.892
-    ],
-    [
-     62.686,
-     4.431
-    ],
-    [
-     67.817,
-     1.526
-    ],
-    [
-     70.442,
-     4.502
-    ],
-    [
-     76.045,
-     2.409
-    ],
-    [
-     80.604,
-     2.372
-    ],
-    [
-     84.076,
-     0.596
-    ],
-    [
-     85.572,
-     2.753
-    ],
-    [
-     89.425,
-     0.381
-    ],
-    [
-     90.706,
-     1.777
-    ],
-    [
-     93.183,
-     1.472
-    ],
-    [
-     95.355,
-     0.716
-    ],
-    [
-     97.621,
-     0.592
-    ],
-    [
-     99.113,
-     5.255
-    ],
-    [
-     105.469,
-     0.56
-    ],
-    [
-     106.928,
-     2.583
-    ],
-    [
-     110.612,
-     0.502
-    ],
-    [
-     112.014,
-     2.175
-    ],
-    [
-     114.889,
-     3.797
-    ],
-    [
-     120.837,
-     3.237
-    ],
-    [
-     124.774,
-     1.997
-    ],
-    [
-     127.871,
-     1.732
-    ],
-    [
-     130.703,
-     1.673
-    ],
-    [
-     135.725,
-     0.97
-    ],
-    [
-     137.595,
+     10.218,
      1.992
     ],
     [
-     140.288,
+     12.561,
+     1.562
+    ],
+    [
+     14.573,
+     0.898
+    ],
+    [
+     16.12,
+     1.325
+    ],
+    [
+     18.595,
+     0.991
+    ],
+    [
+     20.036,
+     1.518
+    ],
+    [
+     22.104,
+     3.209
+    ],
+    [
+     25.863,
+     3.074
+    ],
+    [
+     29.287,
+     2.123
+    ],
+    [
+     31.96,
+     0.646
+    ],
+    [
+     33.056,
+     2.121
+    ],
+    [
+     35.527,
+     1.477
+    ],
+    [
+     37.354,
+     1.249
+    ],
+    [
+     39.153,
+     2.571
+    ],
+    [
+     42.873,
+     1.477
+    ],
+    [
+     44.7,
+     3.646
+    ],
+    [
+     48.896,
+     0.892
+    ],
+    [
+     50.238,
+     4.431
+    ],
+    [
+     55.019,
+     1.526
+    ],
+    [
+     57.094,
+     4.502
+    ],
+    [
+     62.147,
+     2.409
+    ],
+    [
+     65.706,
+     2.372
+    ],
+    [
+     68.628,
+     0.596
+    ],
+    [
+     69.674,
+     2.753
+    ],
+    [
+     72.977,
+     0.381
+    ],
+    [
+     73.808,
+     1.777
+    ],
+    [
+     75.935,
+     1.472
+    ],
+    [
+     77.757,
+     0.716
+    ],
+    [
+     79.323,
+     0.592
+    ],
+    [
+     80.365,
+     5.255
+    ],
+    [
+     86.171,
+     0.56
+    ],
+    [
+     87.18,
+     2.583
+    ],
+    [
+     90.314,
+     0.502
+    ],
+    [
+     91.266,
+     2.175
+    ],
+    [
+     93.791,
+     3.797
+    ],
+    [
+     98.739,
+     3.237
+    ],
+    [
+     102.326,
+     1.997
+    ],
+    [
+     104.873,
+     1.732
+    ],
+    [
+     107.204,
+     1.673
+    ],
+    [
+     111.327,
+     0.97
+    ],
+    [
+     112.747,
+     1.992
+    ],
+    [
+     115.09,
      2.49
     ],
     [
-     144.928,
+     118.73,
      1.851
     ],
     [
-     147.879,
+     121.131,
      2.716
     ],
     [
-     151.295,
+     124.197,
      1.378
     ],
     [
-     154.223,
+     126.425,
      2.931
     ],
     [
-     157.854,
+     129.706,
      1.611
     ],
     [
-     160.565,
+     131.867,
      2.68
     ],
     [
-     165.395,
+     135.697,
      2.607
     ],
     [
-     169.103,
+     138.855,
      6.163
     ],
     [
-     176.365,
+     145.567,
      3.595
     ],
     [
-     180.661,
+     149.513,
      2.617
     ],
     [
-     184.378,
+     152.68,
      5.54
     ],
     [
-     190.618,
+     158.57,
      2.319
     ],
     [
-     195.087,
+     162.039,
      2.575
     ],
     [
-     198.761,
+     165.213,
      2.093
     ],
     [
-     201.955,
+     167.857,
      2.574
     ],
     [
-     205.628,
+     170.98,
      4.156
     ],
     [
-     210.884,
+     175.686,
      4.238
     ]
    ]
   }
  },
  "vlen": {
-  "w01d4-retrieval": "4:03",
-  "w01d4-why": "3:27",
-  "w01d4-wrong": "3:36"
+  "w01d4-retrieval": "3:28",
+  "w01d4-why": "2:49",
+  "w01d4-wrong": "3:00"
  },
  "listen": {
   "voices": {
