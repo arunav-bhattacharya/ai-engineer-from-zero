@@ -82,6 +82,23 @@ $PY redo/pipeline/lesson.py LID build
 - To voice one take again, delete its `.wav` and `.txt` in `.work/LID/clips/algieba/` here, then run the stages again: the deletion goes up with the sources.
 - In a worktree that is older than this section, run the main checkout's copy: `bash /Users/arunav/workspace/claude-code/ai-engineer-from-zero/redo/pipeline/remote.sh ...`
 
+### Speech checks go there too
+
+Every speech (ASR) check uses faster-whisper with 4 threads. Eleven at once on this 12-core Mac made each one 3 to 4 times slower (a join check took 30 minutes). Run them on the second Mac, which has 18 cores:
+
+```
+bash redo/pipeline/rcheck.sh LID redo/pipeline/joincheck.py LID --only V_LID-slug
+bash redo/pipeline/rcheck.sh LID redo/pipeline/segaudit.py LID TAKE ...
+bash redo/pipeline/rcheck.sh LID /path/to/your/own_check.py ARGS ...
+```
+
+- It is read-only. The lesson's `.work/LID`, its page folder (without mp4 and jpg), `redo/pipeline` and `redo/content` go up to a mirror of their own; only the output and the exit status come back. A `remote.sh` that runs for the same lesson is not disturbed.
+- Give paths in ARGS relative to the worktree root, never absolute. Your own script runs with `redo/pipeline` on `PYTHONPATH`.
+- Up to 3 checks run there at once; more wait for a slot. Start them anyway: the wait is shorter than a crowded run.
+- Only if the second Mac is off: `AFZ_LOCAL=1 bash redo/pipeline/rcheck.sh ...` runs it here under one of 2 slots. Never start a speech check here without a slot.
+- `align` stays a stage: run it with `remote.sh`.
+- In a worktree that is older than this section, run the main checkout's copy by its full path, from inside the worktree.
+
 ## Diagram kinds: iso first, mix in a few
 
 The goal is that the reader understands and keeps the concept: each step pairs the best picture of the idea with its analogy and with narration that walks through that picture. Isometric 3D is the house look, and the owner wants the weight on it: most of every lesson stays iso. The skill's "Choose the diagram kind" section has the table of nine kinds and their rules. The library has five more objects:
