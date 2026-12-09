@@ -1,0 +1,201 @@
+{
+ "slug": "w05d6-retrieve",
+ "title": "Inside retrieve: a dot product and the top 4",
+ "duration": 182.55,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 14.017,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.934,
+     "text": "Ingest built the index once, with twenty-seven chunks in three files. Then a customer asks the help bot, can you waive my late fee?"
+    },
+    {
+     "start": 9.734,
+     "end": 13.417,
+     "text": "Now we follow the work that the bot does to find the right chunk."
+    }
+   ]
+  },
+  {
+   "id": "load",
+   "beat": "FAMILIAR + SHOW",
+   "start": 14.017,
+   "end": 42.771,
+   "lines": [
+    {
+     "start": 14.417,
+     "end": 21.009,
+     "text": "Retrieve loads the index once, when Python imports it. The vectors, the chunks, and the meta file."
+    },
+    {
+     "start": 21.409,
+     "end": 27.212,
+     "text": "For each question, it takes the query prefix and the model from the meta file, never from your environment."
+    },
+    {
+     "start": 27.712,
+     "end": 34.331,
+     "text": "Then the model of the index embeds the question, and retrieve checks that the question vector has the same size as the index."
+    },
+    {
+     "start": 34.731,
+     "end": 42.171,
+     "text": "If the size does not match, retrieve stops with a clear error that says to rebuild. Then it normalizes the question vector."
+    }
+   ]
+  },
+  {
+   "id": "reader",
+   "beat": "ANALOGY + MAP",
+   "start": 42.771,
+   "end": 71.14,
+   "lines": [
+    {
+     "start": 43.171,
+     "end": 49.028,
+     "text": "Remember the index at the back of a book. Ingest wrote it once, slowly and carefully."
+    },
+    {
+     "start": 49.428,
+     "end": 54.146,
+     "text": "Retrieve is the reader, who looks up a word and turns straight to the right pages."
+    },
+    {
+     "start": 54.646,
+     "end": 61.107,
+     "text": "Now map it, part by part. The lookup is one dot product per chunk, and the pages are the top four hits."
+    },
+    {
+     "start": 61.507,
+     "end": 70.54,
+     "text": "The picture breaks at one point. A book index matches exact words. Retrieval matches meaning, so it can also bring back a page that only sounds related."
+    }
+   ]
+  },
+  {
+   "id": "score",
+   "beat": "SHOW",
+   "start": 71.14,
+   "end": 91.789,
+   "lines": [
+    {
+     "start": 71.54,
+     "end": 76.727,
+     "text": "Now score every chunk with one line, the vectors matrix times the question."
+    },
+    {
+     "start": 77.127,
+     "end": 82.092,
+     "text": "Seven docs make twenty-seven chunks, so you get twenty-seven scores, one per row."
+    },
+    {
+     "start": 82.492,
+     "end": 85.337,
+     "text": "Sort them, best first, and keep the top four."
+    },
+    {
+     "start": 85.737,
+     "end": 91.189,
+     "text": "The courtesy waiver in row fourteen comes back near the top. We traced that chunk through ingest."
+    }
+   ]
+  },
+  {
+   "id": "cut",
+   "beat": "SHOW + GUARDRAIL",
+   "start": 91.789,
+   "end": 117.509,
+   "lines": [
+    {
+     "start": 92.189,
+     "end": 99.81,
+     "text": "Then drop each hit below the minimum score. It starts at zero point five, which is only a guess for Nomic embed text."
+    },
+    {
+     "start": 100.21,
+     "end": 108.021,
+     "text": "You tune it in this lesson. Ask on-topic and off-topic questions, note the best score of each one, and set the cut between the two groups."
+    },
+    {
+     "start": 108.421,
+     "end": 116.909,
+     "text": "Retrieve returns one plain dictionary per hit, with the id, the source, the heading, the text and the score. The prompt step needs nothing more."
+    }
+   ]
+  },
+  {
+   "id": "speed",
+   "beat": "SHOW",
+   "start": 117.509,
+   "end": 144.595,
+   "lines": [
+    {
+     "start": 117.909,
+     "end": 124.767,
+     "text": "So how much work was it? One search over every chunk takes a few microseconds, about two microseconds on our test machine."
+    },
+    {
+     "start": 125.167,
+     "end": 131.095,
+     "text": "Twenty-seven chunks times seven hundred sixty-eight numbers times four bytes comes to about eighty-three kilobytes."
+    },
+    {
+     "start": 131.495,
+     "end": 139.335,
+     "text": "A numpy matrix searches them exactly and instantly, and you have no server to run. Max Woolf makes the same case for small sets of embeddings."
+    },
+    {
+     "start": 139.735,
+     "end": 143.995,
+     "text": "A rebuild is cheap. Delete the index folder, and run ingest again."
+    }
+   ]
+  },
+  {
+   "id": "snapshot",
+   "beat": "GUARDRAIL",
+   "start": 144.595,
+   "end": 161.536,
+   "lines": [
+    {
+     "start": 144.995,
+     "end": 153.083,
+     "text": "The index is a snapshot of the docs, and retrieve never reads the docs themselves. So run ingest again after every doc edit."
+    },
+    {
+     "start": 153.483,
+     "end": 160.936,
+     "text": "The retrieve function also hides the storage. A move to pg vector or Oracle later changes that one file, and nothing that calls it."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 161.536,
+   "end": 182.55,
+   "lines": [
+    {
+     "start": 161.936,
+     "end": 170.175,
+     "text": "So, back to the late fee question. The steps are prefix, embed, check the size, normalize, one dot product, the top four, and a threshold."
+    },
+    {
+     "start": 170.575,
+     "end": 174.023,
+     "text": "Search is one line of math, over a small file."
+    },
+    {
+     "start": 174.423,
+     "end": 181.95,
+     "text": "The bot can find the page now, and that ends part one of the build. Next, in part two, it reads the chunks, and it writes a cited answer."
+    }
+   ]
+  }
+ ]
+}
