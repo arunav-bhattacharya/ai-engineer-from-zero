@@ -34,12 +34,12 @@
   var LATE = 'The late fee is $25.', FEE = 'Policy: a $7 late fee after a 3-day grace period';
 
   function shop(lt, L, opt) {
-    // the PayRiver bot: customer -> bot -> model, with an optional page (the policy) on the desk of the bot
+    // the PayRiver assistant: customer -> assistant -> model, with an optional page (the policy) on the desk of the bot
     var a = D.Connect(A.cust, A.app, { heads: 'both' }), b = D.Connect(A.app, A.llm, { heads: 'both' }), c = opt.page ? D.Connect(A.page, A.app, {}) : null;
     var ents = D.Person({ x: A.cust.x, y: A.cust.y, role: 'customer', face: 'right', highlight: !!opt.custHi }) + D.App({ x: A.app.x, y: A.app.y, highlight: !!opt.appHi }) +
       D.Model({ x: A.llm.x, y: A.llm.y, mat: opt.guess ? 'orange' : 'blue', glow: !!opt.glow, highlight: !!opt.llmHi }) +
       (opt.page ? fade(D.Docs({ x: A.page.x, y: A.page.y, highlight: !!opt.pageHi }), opt.page) : '');
-    var over = name(A.cust, 'Customer', 'user') + name(A.app, 'PayRiver bot') + name(A.llm, 'The model', 'zap') + (opt.page ? fade(name(A.page, 'The policy, in the prompt', 'file', 'mint'), opt.page) : '');
+    var over = name(A.cust, 'Customer', 'user') + name(A.app, 'PayRiver assistant') + name(A.llm, 'The model', 'zap') + (opt.page ? fade(name(A.page, 'The policy, in the prompt', 'file', 'mint'), opt.page) : '');
     return { a: a, b: b, c: c, links: a.svg + b.svg + (c ? fade(c.svg, opt.page) : ''), ents: ents, over: over };
   }
 

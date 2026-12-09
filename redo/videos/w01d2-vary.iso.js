@@ -88,9 +88,9 @@
     ask: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
       var a = D.Connect(A.cust, A.app, { heads: 'both' }), b = D.Connect(A.app, A.llm, { heads: 'both' });
-      var ents = D.Person({ x: A.cust.x, y: A.cust.y, role: 'customer', face: 'right', highlight: on(0) && !on(1) }) +
+      var ents = D.Person({ x: A.cust.x, y: A.cust.y, role: 'engineer', face: 'right', highlight: on(0) && !on(1) }) +
         D.App({ x: A.app.x, y: A.app.y }) + D.Model({ x: A.llm.x, y: A.llm.y, highlight: on(2), mat: on(2) ? 'orange' : 'blue' });
-      var over = name(A.cust, 'Customer', 'user') + name(A.app, 'PayRiver bot') + name(A.llm, 'The model', 'zap');
+      var over = name(A.cust, 'You', 'user') + name(A.app, 'PayRiver assistant') + name(A.llm, 'The model', 'zap');
       over += chat(-300, -100, 'When is my bill due?', 'ask', inA(lt, L[0] + .3));
       over += chat(150, -128, 'Your bill is due on the 5th.', 'good', inA(lt, L[1] + .4));
       over += chat(150, -78, 'Your bill is due tomorrow.', 'note', inA(lt, L[1] + 3.2));
@@ -220,7 +220,7 @@
       over += pill(-210, -86, 'temperature sets how much', 'violet', inA(lt, L[1] + 3.6));
       over += pill(-200, 160, 'one early pick steers the rest', 'violet', inA(lt, L[2] + .3));
       over += pill(-200, 192, 'temperature 0 can drift on a busy server', 'danger', inA(lt, L[2] + 2.6));
-      over += pill(200, 160, 'next: where the model keeps what it knows', 'sand', inA(lt, L[3]));
+      over += pill(200, 160, 'next: a late fee PayRiver never published', 'sand', inA(lt, L[3]));
       var pk = loop(t.pts, lt, L[1], 99, 1.3, 'msg') + loop(k.pts, lt, L[1] + 1.4, 99, 1.3, 'msg');
       return { links: t.svg + o.svg + k.svg + fade(g.svg, on(1) ? 1 : .3), ents: ents, packets: pk, over: over };
     }

@@ -44,7 +44,7 @@
       var wrong = lt >= L[3];
       var ents = D.Person({ x: A.you.x, y: A.you.y, role: 'engineer', face: 'right', highlight: lt >= L[1] && lt < L[3] }) +
         D.Model({ x: A.bot.x, y: A.bot.y, mat: wrong ? 'orange' : 'blue', glow: lt >= L[1], highlight: wrong });
-      var over = name(A.you, 'You', 'user') + name(A.bot, 'The model', 'zap');
+      var over = name(A.you, 'You', 'user') + name(A.bot, 'The support assistant', 'zap');
       if (lt < L[2]) {
         over += chat('What is a late fee?', 'ask', inA(lt, L[1]));
         over += chat('A fee for a payment after its due date.', 'good', inA(lt, L[1] + 1.6), 1);
@@ -52,7 +52,7 @@
         over += chat('How many r’s are in strawberry?', 'ask', inA(lt, L[2]));
         over += chat('Strawberry has 2 r’s.', 'bad', inA(lt, L[3]), 1);
       }
-      over += fade(P({ x: -150, y: 150, text: 'clear English, and a wrong count', tone: 'sand' }), inA(lt, L[3] + .8));
+      over += fade(P({ x: -240, y: 150, text: 'clear English, and a wrong count', tone: 'sand' }), inA(lt, L[3] + .8));
       over += fade(P({ x: -200, y: -150, text: 'How can it miss a simple count?', tone: 'ink' }), inA(lt, L[4]));
       var pk = ride(l.pts, lt, L[1], 1.2, 'req') + ride(l.pts, lt, L[1] + 1.2, 1.1, 'back', true) + ride(l.pts, lt, L[2], 1.2, 'req') + ride(l.pts, lt, L[3] - .3, 1.1, 'back', true);
       return { links: l.svg, ents: ents, packets: pk, over: over };
@@ -149,9 +149,9 @@
       over += rail('Why did the model miss the r’s?', 'ink', inA(lt, L[0]) * (lt < L[2] ? 1 : 0), 0);
       over += fade(P({ x: -230, y: -96, text: 'it saw chunks, as numbers', tone: 'sand' }), inA(lt, L[1]));
       over += rail('Text → tokens → numbers', 'violet', inA(lt, L[2]), 0);
-      over += fade(P({ x: 250, y: -40, text: 'words: count in tokens', tone: 'mint' }), inA(lt, L[3]));
-      over += fade(P({ x: 250, y: -8, text: 'letters: count in code', tone: 'mint' }), inA(lt, L[3] + .8));
-      over += fade(P({ x: -230, y: 140, text: 'next: one token at a time', tone: 'sand' }), inA(lt, L[4]));
+      over += fade(P({ x: 250, y: -40, text: 'measure text: tokens', tone: 'mint' }), inA(lt, L[3]));
+      over += fade(P({ x: 250, y: -8, text: 'count letters: code', tone: 'mint' }), inA(lt, L[3] + 1.6));
+      over += fade(P({ x: -230, y: 140, text: 'next: one question, two answers', tone: 'sand' }), inA(lt, L[4] + .4));
       pk = loop(t.pts, lt, L[2], 99, 1.3, 'msg', false) + (c ? loop(c.pts, lt, L[3] + .4, 99, 1.2, 'mine', false) : '');
     }
     return { links: t.svg + (c ? c.svg : ''), ents: ents, packets: pk, over: over };
