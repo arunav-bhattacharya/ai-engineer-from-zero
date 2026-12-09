@@ -387,3 +387,49 @@ details.fold[open] > summary { margin-bottom: 16px; }
   .sec, .extra { padding: 16px 16px 18px; }
   .prose { text-align: left; }
 }
+
+/* Previous and next lesson. Top: two joined buttons in the lesson head, the same height and ink as Mark as done.
+   End: two cards after the end card, in the ink-outline style of the callouts; the next card carries the green of "go on". */
+.lnav { display: inline-flex; margin-left: auto; border: 1.2px solid var(--ink-2); border-radius: var(--radius-btn); background: var(--next-tile); box-shadow: var(--shadow-ghost); overflow: hidden; }
+.lnav__btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; font-size: 12px; font-weight: 500; color: var(--ink); text-decoration: none; }
+.lnav__btn--prev { padding-left: 7px; }
+.lnav__btn--next { padding-right: 7px; border-left: 1.2px solid var(--ink-2); }
+.lnav__btn svg { display: block; width: 14px; height: 14px; flex: none; }
+a.lnav__btn:hover { background: var(--green-tile); }
+a.lnav__btn:active { background: var(--green); }
+a.lnav__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; border-radius: 6px; }
+.lnav__btn[aria-disabled="true"] { color: var(--muted); opacity: .5; }
+
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pager__card {
+  display: grid; gap: 7px; align-content: start; min-width: 0; padding: 14px 18px 15px;
+  border: 1.3px solid var(--ink-2); border-radius: 13px; background: var(--card);
+  box-shadow: 0 1.5px 0 var(--ink-2), 0 14px 26px -20px #503c2380;
+  color: var(--ink); text-decoration: none; transition: transform .15s ease, box-shadow .15s ease;
+}
+.pager__card--next { text-align: right; justify-items: end; background: color-mix(in srgb, var(--green-tile) 70%, var(--card)); }
+.pager__dir { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: var(--w-head, 600); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.pager__dir svg { width: 13px; height: 13px; display: block; transition: transform .15s ease; }
+.pager__title { display: flex; align-items: flex-start; gap: 9px; font-size: calc(15px * var(--text-scale)); font-weight: var(--w-head, 600); line-height: 1.35; letter-spacing: -.1px; }
+.pager__card--next .pager__title { flex-direction: row-reverse; }
+.pager__num { flex: none; display: grid; place-items: center; min-width: 27px; height: 21px; margin-top: 1px; padding: 0 4px; box-sizing: border-box; border-radius: 11px; border: 1.2px solid var(--line-strong); background: var(--card); font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
+.pager__card--next .pager__num { border-color: var(--ink-2); background: var(--green); color: var(--ink); }
+.pager__card:hover { transform: translateY(-1.5px); box-shadow: 0 3px 0 var(--ink-2), 0 18px 30px -20px #503c2399; }
+.pager__card--next .pager__dir { color: color-mix(in srgb, var(--muted) 45%, var(--ink)); }  /* AA on the green card in every palette */
+.pager__card:hover .pager__dir { color: var(--ink); }
+.pager__card--prev:hover .pager__dir svg { transform: translateX(-3px); }
+.pager__card--next:hover .pager__dir svg { transform: translateX(3px); }
+.pager__card:active { transform: translate(.5px, 1px); box-shadow: 0 0 0 var(--ink-2); }
+.pager__card:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+[data-theme="dark"] .pager__card { border-color: color-mix(in srgb, var(--ink) 38%, var(--card)); box-shadow: 0 1.5px 0 #0b0907, 0 14px 26px -20px #000000b3; }
+[data-theme="dark"] .pager__card--next { background: color-mix(in srgb, var(--green-tile) 50%, var(--card)); }
+[data-theme="dark"] .pager__card:hover { box-shadow: 0 3px 0 #0b0907, 0 18px 30px -20px #000000cc; }
+@media (prefers-reduced-motion: reduce) { .pager__card, .pager__dir svg { transition: none; } .pager__card:hover { transform: none; } }
+@media (max-width: 640px) {
+  .lnav__btn span { display: none; }                      /* the phone keeps two arrow buttons; the names stay in the labels */
+  .lnav__btn { width: 34px; padding: 0; justify-content: center; }
+  .pager { grid-template-columns: 1fr; }
+  .pager__gap { display: none; }
+  .pager__card--next { order: -1; text-align: left; justify-items: start; }   /* on a phone the next lesson comes first */
+  .pager__card--next .pager__title { flex-direction: row; }
+}

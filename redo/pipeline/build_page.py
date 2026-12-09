@@ -284,15 +284,54 @@ def media_ver(base):
     return h.hexdigest()[:8]
 MEDIA["ver"] = {b: media_ver(b) for b in sorted({""} | {it["base"] for it in pl + apl if it["has"]})}
 
+# Previous and next lesson: two joined buttons in the lesson head, two cards after the end card.
+CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>'
+CHEV_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
+
+def neighbours(lid):
+    """The lessons before and after this one: course order for lessons 1 to 121, appendix order for A1 to A7 (None at an end)."""
+    seq = [l for w in (APPX if NUM[lid].startswith("A") else CORE) for l in w["lessons"]]
+    i = seq.index(lid)
+    return (seq[i - 1] if i > 0 else None), (seq[i + 1] if i + 1 < len(seq) else None)
+
+def nav_href(lid, built):
+    return f"../{lid}/" if built(lid) else f"../../#{lid}"
+
+def lnav_top(lid, built):
+    """Two small joined buttons at the top right of the lesson head, before Mark as done; the lesson names are in their tooltips."""
+    p, n = neighbours(lid); out = []
+    for d, o, word, rel in (("prev", p, "Previous", "prev"), ("next", n, "Next", "next")):
+        inner = (CHEV_L + f"<span>{word}</span>") if d == "prev" else (f"<span>{word}</span>" + CHEV_R)
+        if o is None:
+            out.append(f'<span class="lnav__btn lnav__btn--{d}" aria-disabled="true">{inner}</span>')
+        else:
+            t = esc(f"{word} lesson: {NUM[o]} · {ltitle(o)}")
+            out.append(f'<a class="lnav__btn lnav__btn--{d}" href="{nav_href(o, built)}" rel="{rel}" title="{t}" aria-label="{t}">{inner}</a>')
+    return f'<nav class="lnav" aria-label="Previous and next lesson">{"".join(out)}</nav>'
+
+def lnav_end(lid, built):
+    """Two cards after the end of the lesson: the previous lesson on the left, the next one on the right."""
+    p, n = neighbours(lid); out = []
+    for d, o, word in (("prev", p, "Previous lesson"), ("next", n, "Next lesson")):
+        if o is None:
+            out.append(f'<span class="pager__gap" aria-hidden="true"></span>'); continue
+        head = (CHEV_L + word) if d == "prev" else (word + CHEV_R)
+        out.append(f'<a class="pager__card pager__card--{d}" href="{nav_href(o, built)}" rel="{d}" data-lid="{o}">'
+                   f'<span class="pager__dir">{head}</span>'
+                   f'<span class="pager__title"><span class="pager__num">{NUM[o]}</span><span>{esc(ltitle(o))}</span></span></a>')
+    return f'<nav class="pager" aria-label="Previous and next lesson">{"".join(out)}</nav>'
+
 ex = (SITE.parent.parent / "redo/site/shell.html").read_text()
 # The Style menu's markup is shared with the landing page (stylepop.html); a lesson page adds its Audio and video section.
 STYLE_AV = ('      <section class="sp-sec" aria-label="Audio and video">\n        <div class="sp-row"><span class="ido-eyebrow">Audio and video</span></div>\n'
             '        <div class="sp-opts" id="vOpts"></div>\n      </section>')
-page = (ex.replace("{{TITLE}}", esc(X["title"]) + " · AI Engineer, from zero")
+_p, _n = neighbours(X["id"])
+RELS = "".join(f'<link rel="{r}" href="{nav_href(o, built)}">\n' for r, o in (("prev", _p), ("next", _n)) if o)
+page = (ex.replace("</head>", RELS + "</head>", 1).replace("{{TITLE}}", esc(X["title"]) + " · AI Engineer, from zero")
           .replace("{{CORE_IDS}}", " ".join(l for w in CORE for l in w["lessons"]))
           .replace("{{STYLEPOP}}", (SITE / "stylepop.html").read_text().rstrip("\n").replace("{{STYLE_AV}}", STYLE_AV))
           .replace("{{CSS}}", (SITE / "ds.css").read_text() + "\n" + (SITE / "style.css").read_text() + "\n" + (SITE / "lesson.css").read_text())
-          .replace("{{NAV}}", "".join(navh)).replace("{{BODY}}", lids("\n".join(body))).replace("{{LISTEN}}", listen).replace("{{TOC}}", tocs)
+          .replace("{{NAV}}", "".join(navh)).replace("{{LNAV_TOP}}", lnav_top(X["id"], built)).replace("{{LNAV_END}}", lnav_end(X["id"], built)).replace("{{BODY}}", lids("\n".join(body))).replace("{{LISTEN}}", listen).replace("{{TOC}}", tocs)
           .replace("{{BUNDLE}}", (SITE / "bundle.js").read_text() + "\n" + (SITE / "library.js").read_text())
           .replace("{{SCENE}}", (SITE / f"scenes/{X['id']}.js").read_text())
           .replace("{{DATA}}", "window.LESSON_META = " + json.dumps(META, ensure_ascii=False) + ";\nwindow.LESSON_MEDIA = " + json.dumps(MEDIA, ensure_ascii=False).replace("</", "<\\/") + ";")
