@@ -87,19 +87,46 @@ html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-pill, html[data-dfont]:not
 .ido-btn:active { box-shadow: none; transform: translate(1px, 1.5px); }
 .ido-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
 
-.ido-callout { display: flex; gap: 11px; padding: 11px 12px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-callout); }
-.ido-callout__icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 1.2px solid var(--ink-2); border-radius: var(--radius-btn); background: var(--next-tile); font-size: 12px; }
-/* the title is small and sits on a coloured tile, so it takes a colour between --muted and --ink: WCAG AA in every palette */
-.ido-callout__title { margin-bottom: 3px; font-size: 10px; font-weight: var(--w-callout, 700); letter-spacing: 0.06em; text-transform: uppercase; color: color-mix(in srgb, var(--muted) 45%, var(--ink)); }
-[data-theme="dark"] .ido-callout__title { color: color-mix(in srgb, var(--muted) 25%, var(--ink)); }
-.ido-callout p { margin: 0; font-size: 12.8px; line-height: 1.6; color: var(--ink-2); }
-.ido-callout--warn { background: var(--problem-tile); border-color: var(--problem-line); }
-.ido-callout--warn .ido-callout__icon { background: var(--problem-icon); color: var(--problem-ink); }
-.ido-callout--tip { background: var(--green-tile); border-color: var(--green-tile-line); }
-.ido-callout--tip .ido-callout__icon { background: var(--green); }
-.ido-callout--insight { background: var(--violet-tile); border-color: var(--violet-tile-line); }
-.ido-callout--insight .ido-callout__icon { background: var(--violet); }
-.ido-callout--next { background: var(--next-tile); }
+/* Callout cards (Analogy, For JVM engineers, Common mistake, At work): a tinted head band with an icon tile and a real heading,
+   then the body on a lighter wash of the same tint. Head tints are fixed per theme (palettes do not set them); the body mixes the
+   tint into --card, so it follows the palette. Every title and body colour pair is WCAG AA (6.2:1 or more). */
+:root, [data-theme="light"] {
+  --co-warn-head: #f9e0d9;    --co-warn-icon: #f3c6bc;    --co-warn-ink: #8a2a20;    --co-warn-line: #ebc0b6;
+  --co-insight-head: #e9e0f3; --co-insight-icon: #d8c8ee; --co-insight-ink: #54388a; --co-insight-line: #d6c8e6;
+  --co-next-head: #f5e5c6;    --co-next-icon: #edd39f;    --co-next-ink: #6a4810;    --co-next-line: #e3cfa5;
+  --co-tip-head: #e4edd3;     --co-tip-icon: #cfe3b2;     --co-tip-ink: #3b5a1d;     --co-tip-line: #cbd9b4;
+  --co-shadow: 0 1.5px 0 #34302b, 0 14px 26px -20px #503c2380;
+}
+[data-theme="dark"] {
+  --co-warn-head: #5a3730;    --co-warn-icon: #6e443b;    --co-warn-ink: #f0bdb6;    --co-warn-line: #6f463d;
+  --co-insight-head: #43354f; --co-insight-icon: #574569; --co-insight-ink: #dcccf3; --co-insight-line: #564763;
+  --co-next-head: #4f4129;    --co-next-icon: #665436;    --co-next-ink: #f1d6a2;    --co-next-line: #64533a;
+  --co-tip-head: #3f4a2c;     --co-tip-icon: #51603a;     --co-tip-ink: #d4e7af;     --co-tip-line: #535f3e;
+  --co-shadow: 0 1.5px 0 #0b0907, 0 14px 26px -20px #000000b3;
+}
+.ido-callout--warn    { --co-head: var(--co-warn-head);    --co-icon: var(--co-warn-icon);    --co-ink: var(--co-warn-ink);    --co-line: var(--co-warn-line); }
+.ido-callout--insight { --co-head: var(--co-insight-head); --co-icon: var(--co-insight-icon); --co-ink: var(--co-insight-ink); --co-line: var(--co-insight-line); }
+.ido-callout--next    { --co-head: var(--co-next-head);    --co-icon: var(--co-next-icon);    --co-ink: var(--co-next-ink);    --co-line: var(--co-next-line); }
+.ido-callout--tip     { --co-head: var(--co-tip-head);     --co-icon: var(--co-tip-icon);     --co-ink: var(--co-tip-ink);     --co-line: var(--co-tip-line); }
+.ido-callout { display: block; padding: 0; overflow: hidden; border: 1.3px solid var(--ink-2); border-radius: 13px; background: color-mix(in srgb, var(--co-head) 38%, var(--card)); box-shadow: var(--co-shadow); }
+.ido-callout + .ido-callout { margin-top: 16px; }
+.ido-callout__head { display: flex; align-items: center; gap: 11px; padding: 10px 16px 10px 12px; background: var(--co-head); border-bottom: 1.2px solid var(--co-line); }
+.ido-callout__icon { flex: none; display: grid; place-items: center; width: 31px; height: 31px; border: 1.2px solid var(--ink-2); border-radius: 9px; background: var(--co-icon); color: var(--co-ink); box-shadow: var(--shadow-tag); font-size: 0; }
+.ido-callout__title { margin: 0; font-size: 16px; line-height: 1.25; font-weight: var(--w-callout, 700); letter-spacing: -0.15px; color: var(--co-ink); }
+.ido-callout__body { min-width: 0; padding: 13px 18px 15px; }
+.ido-callout .ido-callout__body > * { margin: 0; }
+.ido-callout .ido-callout__body > * + * { margin-top: 10px; }
+.ido-callout p, .ido-callout__body li { font-size: 14px; line-height: 1.62; color: var(--ink-2); }
+.ido-callout__body ul, .ido-callout__body ol { padding-left: 1.25em; }
+.ido-callout__body li + li { margin-top: 4px; }
+.ido-callout__body li::marker { color: var(--co-ink); }
+/* dark: a light ink outline is harsh around a big dark card, so the outline takes the card's own colour */
+[data-theme="dark"] .ido-callout { border-color: color-mix(in srgb, var(--co-ink) 42%, var(--co-head)); }
+[data-theme="dark"] .ido-callout__icon { border-color: color-mix(in srgb, var(--co-ink) 55%, var(--co-icon)); }
+@media (max-width: 560px) {
+  .ido-callout__head { padding: 9px 12px 9px 10px; }
+  .ido-callout__body { padding: 12px 14px 14px; }
+}
 
 .ido-check { display: flex; align-items: flex-start; gap: 10px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 .ido-check__box { flex: none; display: grid; place-items: center; width: 16px; height: 16px; margin-top: 1px; border: 1.3px solid var(--line-strong); border-radius: 3px; background: var(--next-tile); color: var(--ink); line-height: 0; }

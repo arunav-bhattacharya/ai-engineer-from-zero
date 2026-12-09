@@ -64,9 +64,20 @@ def lids(h):
         out.append(s)
     return "".join(out)
 
-ICON = {"warn": "!", "tip": "✓", "insight": "i", "next": "→"}
+def _svg(paths):
+    return ('<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" '
+            f'stroke-linecap="round" stroke-linejoin="round">{paths}</svg>')
+# Lucide icons (ISC licence): triangle-alert (mistake), lightbulb (analogy), coffee (the JVM), briefcase (at work)
+ICON = {
+    "warn": _svg('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
+    "tip": _svg('<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>'),
+    "insight": _svg('<path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>'),
+    "next": _svg('<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>'),
+}
 def callout(kind, title, body):
-    return f'<div class="ido-callout ido-callout--{kind}"><div class="ido-callout__icon" aria-hidden="true">{ICON[kind]}</div><div><div class="ido-callout__title">{title}</div>{body}</div></div>'
+    """A callout card: a head band (icon tile and title) over the body. search_index.py skips the icon and title by class."""
+    return (f'<div class="ido-callout ido-callout--{kind}"><div class="ido-callout__head"><span class="ido-callout__icon" aria-hidden="true">{ICON[kind]}</span>'
+            f'<span class="ido-callout__title">{title}</span></div><div class="ido-callout__body">{body}</div></div>')
 
 def quiz(q, cls=""):
     opts = "".join(f'<button class="ido-choice" role="radio" aria-checked="false" data-i="{i}"><span class="ido-choice__mark"></span><span>{C.inline(o)}</span></button>' for i, o in enumerate(q["options"]))
@@ -139,7 +150,7 @@ tabs = "".join(f'<button data-tab="c{i}" aria-pressed="{str(i == 0).lower()}">{e
 panes = "".join(f'<div class="code" data-pane="c{i}"{" hidden" if i else ""}><div class="code__bar"><b class="code__tab">{esc(c["title"])}</b><span>{esc(c["run"])}</span></div><pre>{c["html"]}</pre></div>' for i, c in enumerate(X["code"]))
 card("code", "The code", f'<section class="extra ido-card codeset" id="code"><div class="ido-eyebrow">The code</div><div class="tabs seg" role="group">{tabs}</div>{panes}'
      f'{callout("insight", "For JVM engineers", lids(X["kotlin"]))}</section>')
-card("mistake", "Common mistake", f'<section class="extra ido-card" id="mistake">{callout("warn", "Common mistake", lids(X["mistake"]))}<div style="height:10px"></div>{callout("next", "At work", lids(X["tieIn"]))}</section>')
+card("mistake", "Common mistake", f'<section class="extra ido-card" id="mistake">{callout("warn", "Common mistake", lids(X["mistake"]))}{callout("next", "At work", lids(X["tieIn"]))}</section>')
 T = X["task"]
 card("task", "Your task", f'<section class="extra ido-card" id="task"><div class="ido-eyebrow">Your task</div><h3>{T["title"]}</h3><div class="prose"><ol>' + "".join(f"<li>{s}</li>" for s in T["steps"]) + "</ol>"
      + "<p><b>Hints</b></p><ul>" + "".join(f"<li>{h}</li>" for h in T["hints"]) + f'</ul><p><b>Done when:</b> {T["doneWhen"]}</p></div></section>')
