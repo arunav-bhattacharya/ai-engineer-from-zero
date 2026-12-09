@@ -1590,6 +1590,8 @@ window.AFZ_MEDIA = {"v": ["w00-agents", "w00-beyond", "w00-evals", "w00-forget",
     s += prism(x, y, hu, hv, h, o.mat || WOOD, { shadow: false, sw: 1.4 });
     var g = '<rect x="' + n(-hu + 2.5) + '" y="5" width="' + n(2 * hu - 5) + '" height="' + n(h - 8) + '" rx="1" fill="' + PAPER.top + '" stroke="' + INK + '" stroke-width=".9"' + NS + '/>';
     var ry = 11.5;
+    // a full form (4 rows under a title, or 5 rows) steps closer, so its last box stays on the paper (it ends at y 39)
+    var step = rows.length > (o.title ? 3 : 4) ? (o.title ? 6.0 : 6.2) : 6.6;
     if (o.title) { g += txt(0, ry + 1.8, o.title, 6.2, { weight: 800, max: 2 * hu - 9 }); ry += 7.4; }
     rows.forEach(function (r) {
       var bx = -hu + 5.5;
@@ -1597,7 +1599,7 @@ window.AFZ_MEDIA = {"v": ["w00-agents", "w00-beyond", "w00-evals", "w00-forget",
       if (r.mark === 'ok') g += tick(bx + 2.2, ry - .3, .95); else if (r.mark === 'bad') g += cross(bx + 2.2, ry - .4, .85);
       g += r.label ? txt(bx + 7, ry + 1.6, r.label, 5.4, { anchor: 'start', max: hu - 3.5 - (bx + 7) })
         : '<rect x="' + n(bx + 7) + '" y="' + n(ry - 1.1) + '" width="' + n(2 * hu - 18 - (r.short ? 9 : 0)) + '" height="1.7" rx=".85" fill="#cfc5b8"/>';
-      ry += 6.6;
+      ry += step;
     });
     s += '<g transform="' + onLeft(x, y, hv) + '">' + g + '</g>';
     s += prism(x, y - 2, 6, hv + 1.2, 4, DARK, { shadow: false, sw: 1.1 });   // the clip on the top edge
