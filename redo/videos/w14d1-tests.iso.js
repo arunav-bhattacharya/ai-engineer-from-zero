@@ -136,7 +136,7 @@
         D.Form({ x: M.c1.x, y: M.c1.y, rows: [{ label: 'card', mark: on(1) ? 'ok' : null }], highlight: on(1) && lt < L[1] + 1.2 }) +
         D.Gauge({ x: M.c2.x, y: M.c2.y, value: on(1) ? .18 : .5, highlight: on(1) && lt >= L[1] + 1.2 && lt < L[1] + 2.6 }) +
         D.Receipt({ x: M.c3.x, y: M.c3.y, lines: 2, total: on(1) && lt >= L[1] + 2.6 ? '$0.00' : '', mat: empty ? 'orange' : null, highlight: lt >= L[1] + 2.6 && lt < L[3] }) +
-        D.Gate({ x: M.ok.x, y: M.ok.y, state: empty ? 'closed' : 'open', highlight: on(3) });
+        D.Gate({ x: M.ok.x, y: M.ok.y, state: empty ? 'closed' : 'open' });
       var over = rail('A payment pipeline, with its checks', 'ink', inA(lt, .3));
       over += name(M.card, 'a payment') + P({ x: M.c1.x, y: M.c1.y - 34, text: 'card number', tone: 'plain' }) + name(M.c2, 'fraud score') +
         P({ x: M.c3.x, y: M.c3.y - 26, text: 'balance', tone: 'plain' }) + name(M.ok, 'approval', on(3) ? 'mint' : 'plain');

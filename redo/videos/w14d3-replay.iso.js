@@ -163,7 +163,7 @@
       var ents = D.Ledger({ x: Q.hist.x, y: Q.hist.y, rows: 5 }) +
         fade(D.App({ x: Q.api.x, y: Q.api.y, highlight: on(1) && !on(2) }), inA(lt, L[1])) +
         fade(D.Person({ x: Q.who.x, y: Q.who.y, role: 'engineer', face: 'right' }), inA(lt, L[2])) +
-        fade(D.Gate({ x: Q.gate.x, y: Q.gate.y, state: 'closed', highlight: on(2) && !on(3) }), inA(lt, L[2])) +
+        fade(D.Gate({ x: Q.gate.x, y: Q.gate.y, state: 'closed' }), inA(lt, L[2])) +
         fade(D.Container({ x: Q.v1.x, y: Q.v1.y, label: 'v1', highlight: on(3) }), inA(lt, L[3])) +
         fade(D.Container({ x: Q.v2.x, y: Q.v2.y, label: 'v2', highlight: on(3) }), inA(lt, L[3] + .3));
       var over = name(Q.hist, 'the workflow') + rail('Three limits', 'ink', inA(lt, .3));

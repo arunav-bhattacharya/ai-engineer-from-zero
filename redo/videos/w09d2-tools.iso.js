@@ -1,7 +1,7 @@
 /* House 3D frames for "From functions to MCP tools: v2, errors and identity" (w09d2-tools).
    draw(t) renders the frame at time t from window.TL alone. Every object sits on a grid node (x = 14i, y = 7j, i + j even),
    links come from Connect along the U and V axes, packets ride the pts that Connect returns.
-   One U line for the whole video: host (-168, -84) -U-> centre (0, 0) -U-> Week 8 tools (140, 70) -V-> billpay.db.
+   One U line for the whole video: host (-168, -84) -U-> centre (0, 0) -U-> bill-pay tools (140, 70) -V-> billpay.db.
    The model hangs off the host along V. In the first two scenes the host spot holds the hand-written schema and the
    centre holds the Python function; from the third scene the centre is the MCP server (a power strip). The spot down-left
    of the centre, on the V line, holds the 2025 tutorial (scene 3) and the launcher (scene 7). */
@@ -41,7 +41,7 @@
       if (lt >= L[2]) { links += fade(D.Connect(A.fn, A.tools, { variant: 'dashed' }).svg, inA(lt, L[2])); ents += fade(D.Socket({ x: A.tools.x, y: A.tools.y, ports: 3, highlight: true }), inA(lt, L[2])); }
       var over = fade(name(A.schema, 'schema, for the model', 'file'), inA(lt, L[0])) + fade(name(A.fn, 'function, for your loop', 'server', null, 16), inA(lt, L[1]));
       over += fade(name(A.tools, 'MCP server: a third copy?', 'zap', 'danger'), inA(lt, L[2]));
-      over += rail('Week 8: each tool, written twice', 'sand', span(lt, L[0], L[3]));
+      over += rail('before: each tool, written twice', 'sand', span(lt, L[0], L[3]));
       over += rail('Do we write it all a third time?', 'ink', inA(lt, L[3]), 1);
       return { links: links, ents: ents, packets: '', over: over };
     },
@@ -63,7 +63,7 @@
       var mt = D.Connect(A.mid, A.tools, { heads: 'both', variant: 'dashed' }), td = D.Connect(A.tools, A.db, { heads: 'both', variant: 'dashed' });
       var tm = D.Connect(A.tut, A.mid, { variant: fail ? 'cut' : fixed ? 'solid' : 'dashed' });
       var ents = db() + D.Socket({ x: A.mid.x, y: A.mid.y, ports: 3, highlight: fixed }) + D.Tool({ x: A.tools.x, y: A.tools.y }) + D.Docs({ x: A.tut.x, y: A.tut.y, highlight: lt < L[2] });
-      var over = name(A.tut, '2025 tutorial', 'file', 'danger') + name(A.mid, fixed ? 'MCPServer' : 'FastMCP?', 'zap', fail ? 'danger' : fixed ? 'mint' : 'plain', 16) + name(A.tools, 'Week 8 tools', 'server') + name(A.db, 'billpay.db', 'database');
+      var over = name(A.tut, '2025 tutorial', 'file', 'danger') + name(A.mid, fixed ? 'MCPServer' : 'FastMCP?', 'zap', fail ? 'danger' : fixed ? 'mint' : 'plain', 16) + name(A.tools, 'bill-pay tools', 'server') + name(A.db, 'billpay.db', 'database');
       over += rail('a tutorial from 2025', 'sand', span(lt, L[0], L[1]));
       over += rail('from mcp.server.fastmcp import FastMCP', 'ink', span(lt, L[1], L[3]));
       over += note('ModuleNotFoundError', 'danger', span(lt, L[2], L[4]), 0);
@@ -79,7 +79,7 @@
     guard: function (lt, L) { return sys(lt, L, 'guard'); },
     moral: function (lt, L) { return sys(lt, L, 'moral'); }
   };
-  // the real setup, reused by the last five scenes: model -V- host -U-> MCP server -U-> Week 8 tools -V-> billpay.db
+  // the real setup, reused by the last five scenes: model -V- host -U-> MCP server -U-> bill-pay tools -V-> billpay.db
   function sys(lt, L, k) {
     var on = function (i) { return lt >= L[i]; }, during = function (i, j) { return lt >= L[i] && (j == null || lt < L[j]); };
     var hl = D.Connect(A.host, A.llm, { heads: 'both' }), hm = D.Connect(A.host, A.mid, { heads: 'both' }),
@@ -94,13 +94,13 @@
       D.Model({ x: A.llm.x, y: A.llm.y, mat: guess ? 'orange' : 'blue', highlight: hiM, glow: hiM }) + D.Device({ x: A.host.x, y: A.host.y }) +
       (boss ? fade(D.Person({ x: A.boss.x, y: A.boss.y, role: 'engineer', face: 'right', highlight: during(3, 4) }), inA(lt, L[3])) : '');
     var over = name(A.host, 'Claude Desktop (host)', 'zap') + name(A.llm, 'Model') + name(A.mid, 'billpay_mcp.py', 'zap', hiS ? 'mint' : 'plain', 16) +
-      name(A.tools, 'Week 8 tools', 'server', hiT ? 'mint' : 'plain') + name(A.db, 'billpay.db', 'database') +
+      name(A.tools, 'bill-pay tools', 'server', hiT ? 'mint' : 'plain') + name(A.db, 'billpay.db', 'database') +
       (boss ? fade(name(A.boss, 'Launcher', 'user', 'mint'), inA(lt, L[3])) : '');
     var pk = '';
     if (k === 'controller') {
       over += rail('a REST controller in front of a service', 'sand', span(lt, L[0], L[4]));
       over += rail('service: the rules · controller: maps calls', 'violet', span(lt, L[1], L[5]), 1);
-      over += note('service = Week 8 tools', 'violet', inA(lt, L[2]), 0);
+      over += note('service = bill-pay tools', 'violet', inA(lt, L[2]), 0);
       over += note('controller = MCP server', 'violet', inA(lt, L[3]), 1);
       over += note('route annotation = @mcp.tool()', 'violet', inA(lt, L[3] + 2), 2);
       over += rail('the rules stay in tested code', 'mint', inA(lt, L[4]));

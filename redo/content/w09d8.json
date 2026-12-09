@@ -39,7 +39,7 @@
  "sections": [
   {
    "h": "Teams of agents in a framework",
-   "body": "Picture the bill-pay helper one more time. In w09d3, you learned when several agents beat one: when the work splits into parallel parts that a checker can verify. In w09d6, you toured frameworks built around one agent. Today joins the two, with frameworks built for teams of agents.\n\nYou can wire a team by hand. You call agent A, paste its output into the prompt of agent B, decide who goes next, and decide when to stop. That gets tedious fast. A multi-agent framework gives you ready parts for a team. Most frameworks offer these parts:\n\n- Agents, each with a role, instructions and tools.\n- A shared space, such as a task list or one shared conversation.\n- A rule for who works next.\n- A rule for when to stop.\n\nThe two names that you hear most are CrewAI and AutoGen. CrewAI organizes agents like a project team with tickets. AutoGen organizes them like a meeting, where agents take turns in one group chat. Today, you build the same small helper in both styles. Then you compare them with your Week 8 loop and with LangGraph.\n\nThe helper does one job. A clerk finds a bill, and a planner proposes a payment. A person approves, and only then does your code call `billpay_schedule_payment`, the Week 8 tool that schedules a payment. Next, the first style: a crew.",
+   "body": "Picture the bill-pay helper one more time. In w09d3, you learned when several agents beat one: when the work splits into parallel parts that a checker can verify. In w09d6, you toured frameworks built around one agent. This lesson joins the two, with frameworks built for teams of agents.\n\nYou can wire a team by hand. You call agent A, paste its output into the prompt of agent B, decide who goes next, and decide when to stop. That gets tedious fast. A multi-agent framework gives you ready parts for a team. Most frameworks offer these parts:\n\n- Agents, each with a role, instructions and tools.\n- A shared space, such as a task list or one shared conversation.\n- A rule for who works next.\n- A rule for when to stop.\n\nThe two names that you hear most are CrewAI and AutoGen. CrewAI organizes agents like a project team with tickets. AutoGen organizes them like a meeting, where agents take turns in one group chat. You build the same small helper in both styles. Then you compare them with your loop from w08d7 and with LangGraph.\n\nThe helper does one job. A clerk finds a bill, and a planner proposes a payment. A person approves, and only then does your code call `billpay_schedule_payment`, the w08d7 tool that schedules a payment. Next, the first style: a crew.",
    "refs": [
     {
      "title": "CrewAI introduction (docs)",
@@ -91,7 +91,7 @@
      "Run `uv run --project envs/crewai python -m w09.billpay_crew`. The `-m` form runs it from the repo root, so the environment can import `w08.billpay_tools`.",
      "Answer `no`, then run `sqlite3 w08/billpay.db \"SELECT COUNT(*) FROM payments\"`."
     ],
-    "expect": "In our test: `proposal: {'bill_id': 'BILL-1001', 'amount_usd': 84.2, ...} | model calls: 3`, then the yes or no question and `not paid`. The count stays at 2, the two Week 8 payments. A small local model can propose a wrong bill, and then you see `blocked by the checker` instead."
+    "expect": "In our test: `proposal: {'bill_id': 'BILL-1001', 'amount_usd': 84.2, ...} | model calls: 3`, then the yes or no question and `not paid`. The count stays at 2, the two payments from w08d7. A small local model can propose a wrong bill, and then you see `blocked by the checker` instead."
    }
   },
   {
@@ -153,7 +153,7 @@
   },
   {
    "h": "Same helper, four ways",
-   "body": "Take one request, \"Pay my power bill in full on its due date\", through four builds:\n\n- The Week 8 loop: one agent and three model calls when the model behaves (find, schedule, reply). You wrote every prompt, so you can read every prompt.\n- LangGraph, from w09d6: you draw the steps as a graph. `interrupt()` pauses for approval, and a checkpointer saves the state, so the run can resume after the pause.\n- A CrewAI crew: two agents and three model calls in our test. CrewAI adds its own words to your prompts.\n- An Agent Framework group chat: two agents and three model calls in our test. The planner sees only the text of the clerk, and not the raw tool data.\n\nSo for this small job, the team saved nothing. It made the same number of calls and sent more text. In an offline test with a fake model server, the crew sent a little more than twice as much prompt text as the group chat. Most of it was the task wording and the output schema of CrewAI.\n\nThe [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) from w09d6 works in another way. One agent hands the whole conversation to another with a handoff. Pick by what you must control:\n\n- The steps, as an explicit graph: LangGraph.\n- Roles and tasks: CrewAI.\n- Turns in a shared chat: Agent Framework.\n- Handoffs between agents: the OpenAI Agents SDK.\n\nNext, the honest question: do you need a team at all?",
+   "body": "Take one request, \"Pay my power bill in full on its due date\", through four builds:\n\n- The loop from w08d7: one agent and three model calls when the model behaves (find, schedule, reply). You wrote every prompt, so you can read every prompt.\n- LangGraph, from w09d6: you draw the steps as a graph. `interrupt()` pauses for approval, and a checkpointer saves the state, so the run can resume after the pause.\n- A CrewAI crew: two agents and three model calls in our test. CrewAI adds its own words to your prompts.\n- An Agent Framework group chat: two agents and three model calls in our test. The planner sees only the text of the clerk, and not the raw tool data.\n\nSo for this small job, the team saved nothing. It made the same number of calls and sent more text. In an offline test with a fake model server, the crew sent a little more than twice as much prompt text as the group chat. Most of it was the task wording and the output schema of CrewAI.\n\nThe [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) from w09d6 works in another way. One agent hands the whole conversation to another with a handoff. Pick by what you must control:\n\n- The steps, as an explicit graph: LangGraph.\n- Roles and tasks: CrewAI.\n- Turns in a shared chat: Agent Framework.\n- Handoffs between agents: the OpenAI Agents SDK.\n\nNext, the honest question: do you need a team at all?",
    "refs": [
     {
      "title": "Interrupts (LangGraph docs)",
@@ -201,7 +201,7 @@
     "title": "Ask one agent instead",
     "minutes": 4,
     "steps": [
-     "Run `grep -c \"/api/chat\" ~/.ollama/logs/server.log`. The Week 8 local agent uses the native API of Ollama.",
+     "Run `grep -c \"/api/chat\" ~/.ollama/logs/server.log`. The local agent of w08d7 uses the native API of Ollama.",
      "Run `uv run python w08/billpay_agent_local.py`, ask \"Pay my power bill in full on its due date\", answer `n`, then type `quit`.",
      "Count again."
     ],
@@ -211,7 +211,7 @@
  ],
  "analogy": "A multi-agent framework works like work that runs through a meeting. CrewAI is a project plan: each person has a role and a ticket, and the tickets go in order. A group chat is a meeting with a chair who picks the next speaker, and a timer that ends the meeting. Map it part by part. The people are the agents, the tickets are the tasks, the chair is the speaker selection, and the timer is the termination condition. The picture breaks at one point. People remember the meeting. An agent reads the whole transcript again each time it speaks, and you pay for every read.",
  "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A request goes to a clerk agent and a planner agent inside the framework. The planner only proposes. A code check, your yes or no, and then the schedule tool follow in your own code.\"><line class=\"lnd\" x1=\"164\" y1=\"14\" x2=\"504\" y2=\"14\"/><line class=\"lnd\" x1=\"164\" y1=\"96\" x2=\"504\" y2=\"96\"/><line class=\"lnd\" x1=\"164\" y1=\"14\" x2=\"164\" y2=\"96\"/><line class=\"lnd\" x1=\"504\" y1=\"14\" x2=\"504\" y2=\"96\"/><text class=\"ts\" x=\"334\" y=\"31\" font-size=\"11\" text-anchor=\"middle\">framework: turns and step cap</text><rect class=\"bx\" x=\"12\" y=\"44\" width=\"104\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"64\" y=\"68.5\" font-size=\"13\" text-anchor=\"middle\">Request</text><rect class=\"bxt\" x=\"176\" y=\"44\" width=\"128\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"240\" y=\"68.5\" font-size=\"13\" text-anchor=\"middle\">Clerk agent</text><rect class=\"bxt\" x=\"352\" y=\"44\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"422\" y=\"68.5\" font-size=\"13\" text-anchor=\"middle\">Planner agent</text><line class=\"ln\" x1=\"116\" y1=\"64\" x2=\"174\" y2=\"64\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"304\" y1=\"64\" x2=\"350\" y2=\"64\" marker-end=\"url(#ar)\"/><path class=\"ln\" d=\"M422 84 V136 H82 V168\" fill=\"none\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"252\" y=\"128\" font-size=\"11\" text-anchor=\"middle\">proposal only</text><rect class=\"bxg\" x=\"12\" y=\"170\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"82\" y=\"194.5\" font-size=\"13\" text-anchor=\"middle\">Code check</text><rect class=\"bxo\" x=\"190\" y=\"170\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"194.5\" font-size=\"13\" text-anchor=\"middle\">Your yes or no</text><rect class=\"bx\" x=\"368\" y=\"170\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"438\" y=\"194.5\" font-size=\"13\" text-anchor=\"middle\">Schedule tool</text><line class=\"ln\" x1=\"152\" y1=\"190\" x2=\"188\" y2=\"190\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"330\" y1=\"190\" x2=\"366\" y2=\"190\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"236\" font-size=\"11\" text-anchor=\"middle\">your code: nothing is paid until you say yes</text></svg>",
- "diagram_caption": "The agents only read and propose. Your code checks, you approve, and then the Week 8 tool pays.",
+ "diagram_caption": "The agents only read and propose. Your code checks, you approve, and then the bill-pay tool pays.",
  "worked": {
   "title": "A clerk that does not stop",
   "steps": [
@@ -272,7 +272,7 @@
    "Give the clerk of the group chat a second `@tool` function for `billpay_get_payment_status`.",
    "Ask both builds: \"Did payment PAY-0043 go through? If not, pay that bill again in full.\" Note which bill each one proposes.",
    "Count the model calls of each build. The crew prints its count. For the group chat, count the `/v1/chat/completions` lines in `~/.ollama/logs/server.log`.",
-   "Ask your Week 8 `w08/billpay_agent_local.py` the same question, and count its calls.",
+   "Ask your local agent `w08/billpay_agent_local.py` the same question, and count its calls.",
    "Set `MAX_STEPS = 1` and `MAX_TOOL_LOOPS = 1`, run again, and write down what each build does at the cap.",
    "Write three lines in your notes: which build you ship for this question, and why.",
    "Commit your work: `git add -A && git commit -m \"w09d8\"`."
@@ -435,7 +435,7 @@
    {
     "t": "Same helper, four ways",
     "sec": 4,
-    "b": "The Week 8 loop, LangGraph, a crew and a group chat all make about three calls. The crew sends about twice the prompt text.",
+    "b": "The plain loop, LangGraph, a crew and a group chat all make about three calls. The crew sends about twice the prompt text.",
     "c": [
      "tip",
      "Tip",

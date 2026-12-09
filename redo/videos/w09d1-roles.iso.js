@@ -52,7 +52,7 @@
         fade(D.Person({ x: A.mate.x, y: A.mate.y, role: 'bot', face: 'right' }), inA(lt, L[2] + 1.8));
       var over = name(A.mid, 'Your 3 tools', 'file', 'mint') +
         fade(name(A.chat, 'Chat app', 'zap'), inA(lt, L[2])) + fade(name(A.ide, 'IDE assistant', 'server'), inA(lt, L[2] + .9)) + fade(name(A.mate, "Teammate's agent", 'user'), inA(lt, L[2] + 1.8));
-      over += rail('one agent · three tools (Week 8)', 'sand', span(lt, L[0], L[1]));
+      over += rail('one agent · three tools', 'sand', span(lt, L[0], L[1]));
       over += rail('three more apps want the same tools', 'sand', span(lt, L[1], L[3]));
       over += rail('How much glue code do you write?', 'ink', inA(lt, L[3]), 1);
       return { links: '', ents: ents, packets: '', over: over };

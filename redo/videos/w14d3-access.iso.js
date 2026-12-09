@@ -49,7 +49,7 @@
     var Lk = { sg: D.Connect(N.safe, N.gw, { variant: 'solid' }), bg: D.Connect(N.bot, N.gw, { variant: 'solid' }),
       gr: D.Connect(N.gw, N.read, { variant: 'solid' }), gw: D.Connect(N.gw, N.write, { variant: 'solid' }) };
     var ents = D.Vault({ x: N.safe.x, y: N.safe.y, highlight: hi.safe }) + D.Person({ x: N.bot.x, y: N.bot.y, role: 'bot', face: 'right', highlight: hi.bot }) +
-      D.Gate({ x: N.gw.x, y: N.gw.y, state: 'open', highlight: hi.gw }) + D.Tool({ x: N.read.x, y: N.read.y, mat: 'blue', highlight: hi.read }) +
+      D.Gate({ x: N.gw.x, y: N.gw.y, state: 'open' }) + D.Tool({ x: N.read.x, y: N.read.y, mat: 'blue', highlight: hi.read }) +
       D.Tool({ x: N.write.x, y: N.write.y, mat: 'orange', highlight: hi.write });
     var over = above(N.safe, 'credentials: tenant A', hi.safe ? 'mint' : 'plain', 40) + name(N.bot, 'agent') +
       P({ x: N.gw.x + 4, y: G.under(N.gw) + 4, text: 'tool gateway', tone: hi.gw ? 'mint' : 'plain' }) +
@@ -76,7 +76,7 @@
       var Lk = { ag: D.Connect(F.pa, F.gw, { variant: 'solid' }), bg: D.Connect(F.pb, F.gw, { variant: 'solid' }),
         gp: D.Connect(F.gw, F.pay, { variant: 'solid' }), gd: D.Connect(F.gw, F.db, { variant: on(2) ? 'dashed' : 'solid' }) };
       var ents = D.Person({ x: F.pa.x, y: F.pa.y, role: 'person', face: 'right', hold: 'laptop' }) + D.Person({ x: F.pb.x, y: F.pb.y, role: 'engineer', face: 'right', hold: 'laptop' }) +
-        D.Gate({ x: F.gw.x, y: F.gw.y, state: 'open', highlight: on(1) && !on(2) || lt >= L[2] + 3 }) + D.App({ x: F.pay.x, y: F.pay.y }) +
+        D.Gate({ x: F.gw.x, y: F.gw.y, state: 'open' }) + D.App({ x: F.pay.x, y: F.pay.y }) +
         D.Server({ x: F.db.x, y: F.db.y, highlight: on(2) && lt < L[2] + 3 });
       var over = above(F.pa, 'partner A', 'plain', 52) + name(F.pb, 'partner B') + P({ x: F.gw.x + 4, y: G.under(F.gw) + 4, text: 'API gateway', tone: 'plain' }) +
         above(F.pay, 'payments', 'plain', 44) + name(F.db, on(2) ? 'database: master key inside' : 'database', on(2) ? 'sand' : 'plain');
@@ -115,8 +115,8 @@
       var ents = D.Person({ x: H.desk.x, y: H.desk.y, role: 'person', face: 'right', highlight: on(3) && lt < L[3] + 2.6 }) +
         D.Vault({ x: H.safe.x, y: H.safe.y, highlight: on(2) && !on(3) }) +
         D.Key({ x: H.card.x, y: H.card.y, mat: 'blue', highlight: on(1) && !on(2) || on(3) && lt >= L[3] + 2.6 && lt < L[3] + 5.4 }) +
-        D.Gate({ x: H.room.x, y: H.room.y, state: on(1) ? 'open' : 'closed', highlight: on(3) && lt >= L[3] + 5.4 }) +
-        D.Gate({ x: H.gym.x, y: H.gym.y, state: on(1) ? 'open' : 'closed', highlight: on(3) && lt >= L[3] + 5.4 }) +
+        D.Gate({ x: H.room.x, y: H.room.y, state: on(1) ? 'open' : 'closed' }) +
+        D.Gate({ x: H.gym.x, y: H.gym.y, state: on(1) ? 'open' : 'closed' }) +
         D.Gate({ x: H.other.x, y: H.other.y, state: 'closed' });
       var over = above(H.desk, 'front desk', 'plain', 52) + above(H.safe, 'master key', on(2) ? 'sand' : 'plain', 40) +
         P({ x: H.card.x, y: G.under(H.card) + 2, text: 'key card', tone: on(1) ? 'mint' : 'plain' }) + above(H.room, 'your room', 'plain', 48) +
@@ -169,7 +169,7 @@
         l1: mcp ? D.Connect(Z.lb, Z.s1, { variant: 'solid' }) : null, l2: mcp ? D.Connect(Z.lb, Z.s2, { variant: 'solid' }) : null };
       var rr = on(3) ? Math.floor((lt - L[3]) / 1.6) % 2 : -1;
       var ents = D.Person({ x: Z.bot.x, y: Z.bot.y, role: 'bot', face: 'right' }) +
-        D.Gate({ x: Z.gw.x, y: Z.gw.y, state: on(1) && !mcp ? 'closed' : 'open', highlight: on(1) && !mcp }) +
+        D.Gate({ x: Z.gw.x, y: Z.gw.y, state: on(1) && !mcp ? 'closed' : 'open' }) +
         fade(D.Signpost({ x: Z.lb.x, y: Z.lb.y, arms: [{ dir: 'V', label: 'one', on: rr === 0 }, { dir: 'U', label: 'two', on: rr === 1 }] }), inA(lt, L[2])) +
         fade(D.Server({ x: Z.s1.x, y: Z.s1.y, highlight: rr === 0 }), inA(lt, L[2] + .2)) + fade(D.Server({ x: Z.s2.x, y: Z.s2.y, highlight: rr === 1 }), inA(lt, L[2] + .4));
       var over = name(Z.bot, 'agent') + P({ x: Z.gw.x + 4, y: G.under(Z.gw) + 4, text: 'tool gateway', tone: 'plain' });

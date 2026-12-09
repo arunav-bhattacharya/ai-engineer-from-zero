@@ -141,7 +141,7 @@ class McpTools(Scene):
         self.go(s, 0, FadeIn(row), GrowArrow(cs))
         rules = T("the rules", 26, GREEN).next_to(svc, DOWN, buff=0.2); maps = T("maps a request to a call", 26, VIOLET).next_to(ctl, DOWN, buff=0.2)
         self.go(s, 1, FadeIn(rules), FadeIn(maps))
-        tb = table([("service class", "Week 8 tools"), ("controller", "the MCP server"), ("route annotation", "<tt>@mcp.tool()</tt>")]).to_edge(UP, buff=1.0)
+        tb = table([("service class", "bill-pay tools"), ("controller", "the MCP server"), ("route annotation", "<tt>@mcp.tool()</tt>")]).to_edge(UP, buff=1.0)
         self.go(s, 2, FadeIn(tb[0], shift=RIGHT * 0.2), rt=0.6)
         self.go(s, 3, FadeIn(tb[1], shift=RIGHT * 0.2), FadeIn(tb[2], shift=RIGHT * 0.2), rt=0.8)
         self.go(s, 4, Indicate(svc, color=GREEN), Indicate(rules, color=GREEN))
