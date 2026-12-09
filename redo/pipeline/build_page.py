@@ -225,7 +225,10 @@ def vlen_of(slug, base):  # a made video's length, from this page or from the ot
     return secs(json.load(open(f))["vlen"]) if f.exists() else None
 def lesson_videos(lid, base):
     """The old plan's videos, plus any made video that the plan does not list (w01d8 and w01d9 had no plan), with its script's title."""
-    vs = list(CF["lessons"][lid].get("videos", [])); have = {v["slug"] for v in vs}; vd = OUT / base / "video"
+    # a made video keeps its script title; the old plan (course-full.json) keeps planned names, some with Week N
+    vs = [dict(v, title=json.load(open(sf))["title"]) if (sf := REPO / f"redo/content/videos/{v['slug']}.json").exists()
+          else dict(v) for v in CF["lessons"][lid].get("videos", [])]
+    have = {v["slug"] for v in vs}; vd = OUT / base / "video"
     for mp4 in sorted(vd.glob(f"{lid}-*-iso.mp4")) if vd.exists() else []:
         slug = mp4.name[:-len("-iso.mp4")]
         if slug in have: continue
