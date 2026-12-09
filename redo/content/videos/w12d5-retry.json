@@ -1,0 +1,81 @@
+{
+ "slug": "w12d5-retry",
+ "title": "One payment, a crash and a retry",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Code pays. Now picture a payment that goes through, and then the reply times out.",
+    "The app tries again with the same request. How many payments does the customer get? ..."
+   ]
+  },
+  {
+   "id": "pain",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "If nothing links the two calls, the customer gets two. The second call looks like a new payment.",
+    "And retries do happen. Temporal retries an Activity on failure, and its default retry policy has no limit on attempts."
+   ]
+  },
+  {
+   "id": "cheque",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of the back office of the bank branch. Every cheque carries a number, and the bank never clears the same cheque twice, however many times it arrives.",
+    "The cheque number is an idempotency key: a stable label on a write, so that a repeat cannot create a second result."
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "The idempotency docs of Stripe give rules that most payment systems follow. A key can have up to two hundred fifty-five characters. Use a version four U U I D, or another string with high entropy.",
+    "Keep sensitive data, such as emails, out of keys. Stripe saves the first response and replays it for repeats, even a five hundred error.",
+    "And a key that comes back with different parameters is an error."
+   ]
+  },
+  {
+   "id": "fresh",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "So the obvious fix: make a new U U I D inside the tool, on every call. Make a guess. Does a retry now find the first payment? ...",
+    "No. Every retry carries a new key, so every retry is a new payment. The tool only looks idempotent.",
+    "The picture breaks here. The bank prints the cheque numbers for you. You choose your own key, so make it once."
+   ]
+  },
+  {
+   "id": "identity",
+   "beat": "SHOW",
+   "lines": [
+    "So execute uses the business identity as its key: the bill and the pay date. That allows one payment per bill per day.",
+    "A repeat with the same values returns the first payment, with a repeat flag. A repeat with a different amount raises an error, and the app shows it to the user."
+   ]
+  },
+  {
+   "id": "crash",
+   "beat": "SHOW",
+   "lines": [
+    "Now the crash. The user approves, and execute writes the payment under the key of bill ten oh one and its pay date. Then the process stops before the app hears back.",
+    "On restart, the app calls execute again. The lookup finds the key, and the values match. So it returns the first payment, with a repeat flag. One payment, not two."
+   ]
+  },
+  {
+   "id": "temporal",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "In Temporal, the same execute runs inside an Activity. The Activity docs of Temporal say to always make business Activities idempotent.",
+    "Their example is a worker that finishes a payment and then crashes before it reports back. As the key, Temporal suggests the workflow run I D plus the Activity I D, because that pair stays the same on every retry."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, how many payments does the customer get? One. Make the key once, from what makes the payment unique.",
+    "The bill and the date, or the run I D plus the Activity I D. Then every retry finds the first payment."
+   ]
+  }
+ ]
+}

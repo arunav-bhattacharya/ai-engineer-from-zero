@@ -1,0 +1,87 @@
+{
+ "slug": "w11d5-score",
+ "title": "Scoring a fine-tune honestly, then serving it",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "After training comes the honest score. But which number is honest, and how do you know that the served copy matches?"
+   ]
+  },
+  {
+   "id": "two",
+   "beat": "SHOW",
+   "lines": [
+    "Score the run in two ways. The test flag prints the test loss and the perplexity, a smooth signal that moves with every small gain.",
+    "Perplexity is the loss as a count of choices. One means sure of every token. Four means as torn as a pick among four.",
+    "Then the eval script labels each test row, and prints the accuracy. You report this number."
+   ]
+  },
+  {
+   "id": "protect",
+   "beat": "SHOW",
+   "lines": [
+    "The eval script protects the result in three ways. First, it uses the same chat template and system line as training.",
+    "Second, it decodes greedily: it always picks the most likely next token, so the runs repeat. Third, it scores only test rows, never training rows."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "The obvious eval call: a plain apply chat template, as in any tutorial. But Qwen three point five can think.",
+    "It writes hidden reasoning inside think tags before its answer, and M L X turns thinking on by default. So the prompt ends with an open think tag."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the mail room clerk. Every practice letter came with its envelope shut. Then the test pile arrives, every envelope open, a shape that the clerk never saw.",
+    "Map it. The envelope is the chat template. The shut envelope is the empty think block before each label. Pause and guess. What does the clerk do?"
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "The clerk starts to write notes, and sorts nothing. The model writes reasoning instead of a label.",
+    "Becker and Husain name the usual signs of a template mismatch: the model rambles, or it goes off topic. So the script turns thinking off, and the prompt matches training."
+   ]
+  },
+  {
+   "id": "compare",
+   "beat": "SHOW",
+   "lines": [
+    "Now compare three numbers on the same forty-eight rows: the base model alone, your prompted baseline, and the base plus the adapter.",
+    "But the test set is small and built from templates. One row is about two points of accuracy, so a gap of one or two rows is noise."
+   ]
+  },
+  {
+   "id": "fuse",
+   "beat": "SHOW",
+   "lines": [
+    "Next, fuse. An adapter on its own needs M L X to run. The fuse command adds the patch of the adapter, B times A, into the base weights.",
+    "With the dequantize flag, it saves plain sixteen-bit weights, about four gigabytes here. Then serve the folder with the M L X server, or register it with Ollama."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So, does the served copy still score the same? Run the eval script against the server. If the Ollama copy scores lower, its prompt format differs from training.",
+    "Then serve with the M L X server, and write down the gap. Keep that server on your own machine, because its docs do not recommend it for production."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So score held-out rows only, with the same system line and template as training. Then fuse the adapter, and check that the served copy scores the same.",
+    "Next, in Images and audio as input, you send a model more than text."
+   ]
+  }
+ ]
+}

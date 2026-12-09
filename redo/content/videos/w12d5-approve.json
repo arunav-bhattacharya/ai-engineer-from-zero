@@ -1,0 +1,89 @@
+{
+ "slug": "w12d5-approve",
+ "title": "Approval with a deadline, and least privilege",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Retries are safe now. Next, the approval itself. The helper asks the user to approve a payment, and the user walks away.",
+    "Two days later, the user comes back and says yes. Does the payment run? ..."
+   ]
+  },
+  {
+   "id": "maker",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the bank branch. A clerk fills in the payment form, and a second person signs it. Banks call this maker-checker.",
+    "The model is the maker, and the user is the checker. The executor refuses to run without the decision of the checker."
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "SHOW",
+   "lines": [
+    "Decide and execute enforce three rules. First, a decision is bound to one request I D, so a decision for any other request changes nothing.",
+    "Second, only the account holder can approve. Third, every request expires after fifteen minutes."
+   ]
+  },
+  {
+   "id": "silence",
+   "beat": "NAME",
+   "lines": [
+    "So the late yes changes nothing. If nobody answers in fifteen minutes, the request ends as expired.",
+    "We call that rule silence never approves."
+   ]
+  },
+  {
+   "id": "outside",
+   "beat": "SHOW",
+   "lines": [
+    "The main file asks the person in the terminal, outside the model loop. The model has no tool that approves or executes, so no prompt injection can reach that code.",
+    "The code stores the request first, so the approval can wait, expire or come from another screen."
+   ]
+  },
+  {
+   "id": "durable",
+   "beat": "SHOW",
+   "lines": [
+    "For the durable version, use your Temporal workflow. The human in the loop cookbook of Temporal parks the workflow on a Signal named approval decision.",
+    "The workflow accepts the Signal only when its request I D matches. It waits with a timeout, and the wait uses no compute, even for days.",
+    "The M C P server of Stripe uses deadlines too. Its approval links expire after twenty-four hours."
+   ]
+  },
+  {
+   "id": "prompt",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Now a tempting shortcut: one line in the prompt that says never pay without approval. Is that a control? ...",
+    "No. Instructions are not controls. In July twenty twenty-five, a coding agent deleted a production database, although its user told it not to."
+   ]
+  },
+  {
+   "id": "least",
+   "beat": "NAME + GUARDRAIL",
+   "lines": [
+    "So give the payment path the least privilege that it needs. The model can request a payment. It cannot approve or execute one.",
+    "The executor accepts only requests that a person approves, each for one bill, amount and date. And code caps the amount, whatever the request says."
+   ]
+  },
+  {
+   "id": "token",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Payment networks move the same way for agents. In the Design lesson, you met the four limits on the agent payment token that Stripe described.",
+    "It has a scope, a time limit and a cap on the amount, and you can revoke it at any moment. Your design of request, then approve is a small version of the same idea. You can explain it that way in an interview."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, does the late yes pay? No. After fifteen minutes of silence, the request ends as expired.",
+    "The model proposes, a person approves within fifteen minutes, and only code that holds the limits can pay.",
+    "In the Add evals lesson, the agent gets its first scorecard: twelve tasks, three trials each."
+   ]
+  }
+ ]
+}

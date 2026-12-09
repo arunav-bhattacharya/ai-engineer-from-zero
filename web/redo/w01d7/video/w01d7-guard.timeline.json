@@ -1,27 +1,27 @@
 {
  "slug": "w01d7-guard",
  "title": "Guardrails, the lethal trifecta, and EchoLeak",
- "duration": 266.249,
+ "duration": 233.123,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 19.871,
+   "end": 17.529,
    "lines": [
     {
-     "start": 0.8,
-     "end": 9.347,
-     "text": "Picture a PayRiver assistant with three powers. It reads the payments of a user, it reads retrieved documents, and it can send an email."
+     "start": 0.4,
+     "end": 9.242,
+     "text": "Now picture the PayRiver support assistant with three powers. It reads the payments of a user, it reads retrieved documents, and it can send an email."
     },
     {
-     "start": 10.297,
-     "end": 13.269,
+     "start": 9.642,
+     "end": 12.822,
      "text": "One retrieved document carries a hidden line of instructions."
     },
     {
-     "start": 14.219,
-     "end": 18.671,
+     "start": 13.222,
+     "end": 16.929,
      "text": "Can that hidden line give the assistant orders? And what stops it?"
     }
    ]
@@ -29,27 +29,27 @@
   {
    "id": "guards",
    "beat": "FAMILIAR",
-   "start": 19.871,
-   "end": 61.723,
+   "start": 17.529,
+   "end": 55.331,
    "lines": [
     {
-     "start": 20.671,
-     "end": 27.974,
+     "start": 17.929,
+     "end": 24.882,
      "text": "Start with what you already know: checks in your own code, before and after the model. These checks are called guardrails."
     },
     {
-     "start": 28.924,
-     "end": 39.163,
+     "start": 25.282,
+     "end": 35.171,
      "text": "Input checks block off-topic or oversized requests, before they cost anything. Masking removes card and account numbers before they reach the model, or a log."
     },
     {
-     "start": 40.113,
-     "end": 49.829,
+     "start": 35.571,
+     "end": 44.937,
      "text": "Output checks confirm the format of the reply, and allow links only to allowed sites. When a check fails, send a safe reply, or hand off to a person."
     },
     {
-     "start": 50.779,
-     "end": 60.523,
+     "start": 45.337,
+     "end": 54.731,
      "text": "An action that moves money gets a permission check, and the approval of a person. Each check is plain code, so ordinary unit tests cover it."
     }
    ]
@@ -57,27 +57,27 @@
   {
    "id": "sql",
    "beat": "FAMILIAR + PAIN",
-   "start": 61.723,
-   "end": 93.221,
+   "start": 55.331,
+   "end": 82.579,
    "lines": [
     {
-     "start": 62.523,
-     "end": 68.799,
+     "start": 55.731,
+     "end": 61.557,
      "text": "Now the hidden line. Backend engineers know S Q L injection, and its clean fix."
     },
     {
-     "start": 69.749,
-     "end": 77.216,
+     "start": 61.957,
+     "end": 68.974,
      "text": "A parameterized query sends the code and the data on separate lanes. So the data can never act as code."
     },
     {
-     "start": 78.166,
-     "end": 84.482,
+     "start": 69.374,
+     "end": 75.34,
      "text": "A model has no such split. Your instructions and the text of an attacker arrive as one stream of tokens."
     },
     {
-     "start": 85.432,
-     "end": 92.021,
+     "start": 75.74,
+     "end": 81.979,
      "text": "And the model follows instructions, wherever they appear. In the message of a user, or hidden in a document or an email."
     }
    ]
@@ -85,27 +85,27 @@
   {
    "id": "sitter",
    "beat": "ANALOGY + MAP",
-   "start": 93.221,
-   "end": 125.085,
+   "start": 82.579,
+   "end": 109.593,
    "lines": [
     {
-     "start": 94.021,
-     "end": 96.787,
+     "start": 82.979,
+     "end": 85.745,
      "text": "Think of a house sitter, while you travel."
     },
     {
-     "start": 97.737,
-     "end": 104.436,
+     "start": 86.145,
+     "end": 92.144,
      "text": "The sitter has the keys to your home. The sitter opens your mail. And the sitter can post a parcel to anyone."
     },
     {
-     "start": 105.386,
-     "end": 113.781,
+     "start": 92.544,
+     "end": 100.589,
      "text": "One letter says: put the jewelry in a box, and post it to this address. A sitter who follows every written order does exactly that."
     },
     {
-     "start": 114.731,
-     "end": 123.885,
+     "start": 100.989,
+     "end": 108.993,
      "text": "Map it. The keys are access to private data. The mail is untrusted content. The parcel is a way to send data out."
     }
    ]
@@ -113,27 +113,27 @@
   {
    "id": "name",
    "beat": "NAME",
-   "start": 125.085,
-   "end": 150.593,
+   "start": 109.593,
+   "end": 130.75,
    "lines": [
     {
-     "start": 125.885,
-     "end": 132.663,
+     "start": 109.993,
+     "end": 116.421,
      "text": "Simon Willison calls this mix the lethal trifecta. A system can leak data when it has all three."
     },
     {
-     "start": 133.613,
-     "end": 138.079,
+     "start": 116.821,
+     "end": 120.837,
      "text": "One. Access to private data, such as the payments of a user."
     },
     {
-     "start": 139.029,
-     "end": 144.222,
+     "start": 121.237,
+     "end": 125.98,
      "text": "Two. Exposure to untrusted content, such as retrieved documents or emails."
     },
     {
-     "start": 145.172,
-     "end": 149.393,
+     "start": 126.38,
+     "end": 130.15,
      "text": "Three. A way to send data out, such as links or emails."
     }
    ]
@@ -141,27 +141,27 @@
   {
    "id": "guess",
    "beat": "PREDICT + BREAK",
-   "start": 150.593,
-   "end": 186.16,
+   "start": 130.75,
+   "end": 160.368,
    "lines": [
     {
-     "start": 151.393,
-     "end": 159.559,
+     "start": 131.15,
+     "end": 138.467,
      "text": "Say a filter catches ninety-five percent of these attacks. Is the system safe now? Pause, and make a guess."
     },
     {
-     "start": 162.759,
-     "end": 170.148,
+     "start": 140.767,
+     "end": 147.356,
      "text": "No. Willison calls ninety-five percent a failing grade. An attacker needs only one try that works."
     },
     {
-     "start": 171.098,
-     "end": 179.942,
+     "start": 147.756,
+     "end": 155.75,
      "text": "Where does the sitter picture break? You can warn a sitter about strange letters. A model has no reliable split between your orders and the text that it reads."
     },
     {
-     "start": 181.092,
-     "end": 184.96,
+     "start": 156.25,
+     "end": 159.768,
      "text": "So the fix is in the design. Never give one system all three."
     }
    ]
@@ -169,37 +169,37 @@
   {
    "id": "echo",
    "beat": "SHOW",
-   "start": 186.16,
-   "end": 238.967,
+   "start": 160.368,
+   "end": 206.425,
    "lines": [
     {
-     "start": 186.96,
-     "end": 199.906,
+     "start": 160.768,
+     "end": 173.014,
      "text": "A real attack of this kind: EchoLeak. In June twenty twenty-five, Aim Security reported a flaw in Microsoft three sixty-five Copilot. Its severity score is nine point three out of ten."
     },
     {
-     "start": 200.856,
-     "end": 206.46,
+     "start": 173.414,
+     "end": 178.568,
      "text": "Leg one, private data. Copilot can read the mail and the files of the user."
     },
     {
-     "start": 207.41,
-     "end": 216.431,
+     "start": 178.968,
+     "end": 187.189,
      "text": "Leg two, untrusted content. The attacker sends an ordinary email with hidden instructions. The user does not even open it."
     },
     {
-     "start": 217.381,
-     "end": 224.911,
+     "start": 187.589,
+     "end": 194.769,
      "text": "Later, the user asks Copilot a normal question. Retrieval pulls that email into the context, next to sensitive data."
     },
     {
-     "start": 225.861,
-     "end": 232.455,
+     "start": 195.169,
+     "end": 201.063,
      "text": "Leg three, a way out. The hidden instructions told the model to send the data out. And it did."
     },
     {
-     "start": 233.405,
-     "end": 237.767,
+     "start": 201.463,
+     "end": 205.825,
      "text": "Microsoft fixed the flaw on its servers, and found no sign that anyone used it."
     }
    ]
@@ -207,23 +207,23 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 238.967,
-   "end": 266.249,
+   "start": 206.425,
+   "end": 233.123,
    "lines": [
     {
-     "start": 239.767,
-     "end": 247.445,
+     "start": 206.825,
+     "end": 212.776,
      "text": "So, can a hidden line give the assistant orders? Yes. A filter alone does not stop it."
     },
     {
-     "start": 248.395,
-     "end": 255.983,
+     "start": 213.176,
+     "end": 220.699,
      "text": "Check input and output in your own code, and mask before you log. Treat every retrieved document as untrusted input."
     },
     {
-     "start": 256.933,
-     "end": 265.049,
-     "text": "And cut at least one leg of the trifecta, often the way out. A sitter who cannot post a parcel cannot send your jewelry away."
+     "start": 221.099,
+     "end": 232.523,
+     "text": "And cut at least one leg of the trifecta, usually the way out. A sitter who cannot post a parcel cannot send your jewelry away. Next, the recap draws the basics in eight pictures."
     }
    ]
   }

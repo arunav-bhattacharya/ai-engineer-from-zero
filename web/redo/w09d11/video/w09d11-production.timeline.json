@@ -1,0 +1,213 @@
+{
+ "slug": "w09d11-production",
+ "title": "A2A in practice: build, run, and when it is worth it",
+ "duration": 188.213,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 10.24,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 9.64,
+     "text": "The help agent now answers over A two A. A remote agent is a remote service with a model inside. So which of your service rules need extra care?"
+    }
+   ]
+  },
+  {
+   "id": "auth",
+   "beat": "BREAK",
+   "start": 10.24,
+   "end": 24.544,
+   "lines": [
+    {
+     "start": 10.64,
+     "end": 16.585,
+     "text": "Auth and trust come first. The spec says that a server must check credentials on every request."
+    },
+    {
+     "start": 16.985,
+     "end": 23.944,
+     "text": "Yet the A D K helper only writes the security schemes onto the card. Nothing checks a token unless your code does."
+    }
+   ]
+  },
+  {
+   "id": "creds",
+   "beat": "GUARDRAIL",
+   "start": 24.544,
+   "end": 42.865,
+   "lines": [
+    {
+     "start": 24.944,
+     "end": 32.769,
+     "text": "So give each calling agent its own credential. Prefer O Auth client credentials or mutual T L S to one common secret."
+    },
+    {
+     "start": 33.169,
+     "end": 42.265,
+     "text": "In the client credentials flow, each caller trades its own I D and secret for tokens that expire soon. And require H T T P S, as the spec does."
+    }
+   ]
+  },
+  {
+   "id": "timeout",
+   "beat": "PREDICT",
+   "start": 42.865,
+   "end": 63.307,
+   "lines": [
+    {
+     "start": 43.265,
+     "end": 54.577,
+     "text": "Now timeouts. The client waits a few seconds for a slow task, gives up, and retries. Pause, and make a guess. How many times does the server do the work?"
+    },
+    {
+     "start": 56.877,
+     "end": 62.707,
+     "text": "Twice. The first task ran to the end after the client left, and the retry ran it again."
+    }
+   ]
+  },
+  {
+   "id": "repeat",
+   "beat": "NAME",
+   "start": 63.307,
+   "end": 76.624,
+   "lines": [
+    {
+     "start": 63.707,
+     "end": 70.685,
+     "text": "A timeout ends only your wait. The spec only says that agents may use the message I D to spot repeats."
+    },
+    {
+     "start": 71.185,
+     "end": 76.024,
+     "text": "So retry a remote agent only when a repeat is safe, or check with get task first."
+    }
+   ]
+  },
+  {
+   "id": "contractor",
+   "beat": "ANALOGY + MAP",
+   "start": 76.624,
+   "end": 96.597,
+   "lines": [
+    {
+     "start": 77.024,
+     "end": 89.062,
+     "text": "Back to the contractor. You call about the job, and the line drops. If you book a second visit, you can get two plumbers and two bills. So you call back, and you ask about your job number first."
+    },
+    {
+     "start": 89.462,
+     "end": 95.997,
+     "text": "Map it. The second visit is a blind retry, and the question about the job number is get task."
+    }
+   ]
+  },
+  {
+   "id": "quick",
+   "beat": "SHOW",
+   "start": 96.597,
+   "end": 113.972,
+   "lines": [
+    {
+     "start": 96.997,
+     "end": 104.43,
+     "text": "Three more rules are quick. Raise the card version when skills or outputs change, because callers check the major number."
+    },
+    {
+     "start": 104.83,
+     "end": 113.372,
+     "text": "Send a trace parent header, and log its trace I D on both sides. And send the question only, then return the answer and its sources."
+    }
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "BREAK",
+   "start": 113.972,
+   "end": 130.274,
+   "lines": [
+    {
+     "start": 114.372,
+     "end": 124.634,
+     "text": "One cost trap remains. The model calls of the remote agent never show up in the step budget of your coordinator. After the swap, the help step reports zero model calls."
+    },
+    {
+     "start": 125.134,
+     "end": 129.674,
+     "text": "So ask the owner team for usage numbers, or put them in the task metadata."
+    }
+   ]
+  },
+  {
+   "id": "worth",
+   "beat": "NAME",
+   "start": 130.274,
+   "end": 145.792,
+   "lines": [
+    {
+     "start": 130.674,
+     "end": 139.588,
+     "text": "So when is all of this worth it? A two A pays off when another team or company owns the agent, or when the agent uses another language or framework."
+    },
+    {
+     "start": 139.988,
+     "end": 145.192,
+     "text": "It also pays off when the work runs long or asks back, or when you want to find agents through cards."
+    }
+   ]
+  },
+  {
+   "id": "simpler",
+   "beat": "GUARDRAIL",
+   "start": 145.792,
+   "end": 158.635,
+   "lines": [
+    {
+     "start": 146.192,
+     "end": 158.035,
+     "text": "Inside one team and one codebase, simpler tools win. Use a plain function call when the agents share a process. Use a queue or a Temporal workflow when the work must survive restarts."
+    }
+   ]
+  },
+  {
+   "id": "price",
+   "beat": "SHOW",
+   "start": 158.635,
+   "end": 172.466,
+   "lines": [
+    {
+     "start": 159.035,
+     "end": 165.479,
+     "text": "In the lab, a direct call and the A two A call take about as long, because the model calls take most of the time."
+    },
+    {
+     "start": 165.879,
+     "end": 171.866,
+     "text": "The real cost is the extra parts to run: a server, a token, a card, and two logs to read when something fails."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 172.466,
+   "end": 188.213,
+   "lines": [
+    {
+     "start": 172.866,
+     "end": 183.213,
+     "text": "So check every token in your own code, and treat a timeout as the end of your wait only. Count the cost of the remote model, and use A two A where another team owns the agent."
+    },
+    {
+     "start": 183.613,
+     "end": 187.613,
+     "text": "Next, in the Review lesson, you see all the parts in one path."
+    }
+   ]
+  }
+ ]
+}

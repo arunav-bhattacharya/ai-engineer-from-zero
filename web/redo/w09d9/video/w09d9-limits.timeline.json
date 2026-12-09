@@ -1,0 +1,218 @@
+{
+ "slug": "w09d9-limits",
+ "title": "Limits, persistence, and when not to split",
+ "duration": 194.309,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 16.544,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 9.034,
+     "text": "Limits at each layer stop the ping-pong. Now a crash that costs trust. The runner waits at the approval prompt, and the laptop restarts."
+    },
+    {
+     "start": 9.434,
+     "end": 15.944,
+     "text": "With no state on disk, the pause is gone, and the user must ask again. So where does a team live while it waits?"
+    }
+   ]
+  },
+  {
+   "id": "saver",
+   "beat": "SHOW",
+   "start": 16.544,
+   "end": 28.147,
+   "lines": [
+    {
+     "start": 16.944,
+     "end": 27.547,
+     "text": "A checkpointer saves the state after every step, under a thread I D that names one conversation. The team uses the S Q Lite saver, a database in one local file."
+    }
+   ]
+  },
+  {
+   "id": "three",
+   "beat": "SHOW",
+   "start": 28.147,
+   "end": 46.489,
+   "lines": [
+    {
+     "start": 28.547,
+     "end": 37.27,
+     "text": "It gives you three things. First, an approval pause survives a crash. Start the runner again with the same thread I D, and it asks again."
+    },
+    {
+     "start": 37.67,
+     "end": 45.889,
+     "text": "Second, follow-up questions work, because the history stays on the thread. Third, you can look back, because the state history lists every step that it saved."
+    }
+   ]
+  },
+  {
+   "id": "cabinet",
+   "beat": "ANALOGY + MAP",
+   "start": 46.489,
+   "end": 65.511,
+   "lines": [
+    {
+     "start": 46.889,
+     "end": 58.591,
+     "text": "Back to the dispatcher. After every visit, the job sheet goes into a filing cabinet, under the job number. If the office closes for the night, the next shift opens the drawer and carries on."
+    },
+    {
+     "start": 58.991,
+     "end": 64.911,
+     "text": "Map it. The cabinet is the checkpointer, and the job number is the thread I D."
+    }
+   ]
+  },
+  {
+   "id": "node",
+   "beat": "PREDICT + BREAK",
+   "start": 65.511,
+   "end": 89.757,
+   "lines": [
+    {
+     "start": 65.911,
+     "end": 72.649,
+     "text": "Approval gets its own node for a reason. On resume, LangGraph runs the interrupted node again from the top."
+    },
+    {
+     "start": 73.049,
+     "end": 79.162,
+     "text": "Pause, and make a guess. If the billing loop calls interrupt itself, what runs again on resume?"
+    },
+    {
+     "start": 81.462,
+     "end": 89.157,
+     "text": "Every model call before the pause. With a separate node, the course test shows no extra model call for the pause or the resume."
+    }
+   ]
+  },
+  {
+   "id": "prod",
+   "beat": "GUARDRAIL",
+   "start": 89.757,
+   "end": 98.242,
+   "lines": [
+    {
+     "start": 90.157,
+     "end": 97.642,
+     "text": "Use the in-memory saver only in tests, because it forgets everything on restart. In production, use the Postgres saver."
+    }
+   ]
+  },
+  {
+   "id": "ticket",
+   "beat": "BREAK",
+   "start": 98.242,
+   "end": 114.327,
+   "lines": [
+    {
+     "start": 98.642,
+     "end": 107.474,
+     "text": "Now a quieter trap. In an offline test, the coordinator gave the help agent the whole question, and the ticket said: pay my power bill."
+    },
+    {
+     "start": 107.874,
+     "end": 113.727,
+     "text": "The help agent went for the payment tool. Only an approval function that always says no stood in the way."
+    }
+   ]
+  },
+  {
+   "id": "narrow",
+   "beat": "GUARDRAIL",
+   "start": 114.327,
+   "end": 128.336,
+   "lines": [
+    {
+     "start": 114.727,
+     "end": 124.162,
+     "text": "So give each worker a narrow ticket, with only its part of the job, plus every I D that it needs. Give each agent only the tools that its job needs."
+    },
+    {
+     "start": 124.562,
+     "end": 127.736,
+     "text": "And read the tickets in the trace, not only the final answer."
+    }
+   ]
+  },
+  {
+   "id": "split",
+   "beat": "QUESTION + SHOW",
+   "start": 128.336,
+   "end": 147.17,
+   "lines": [
+    {
+     "start": 128.736,
+     "end": 139.018,
+     "text": "Now the honest question: does this job need a team at all? Help and billing are separate, and one agent with both tool sets also works, at a lower cost."
+    },
+    {
+     "start": 139.418,
+     "end": 146.57,
+     "text": "The team spends two extra coordinator calls, one to route and one to answer. For a question with one worker, those calls buy nothing."
+    }
+   ]
+  },
+  {
+   "id": "pays",
+   "beat": "NAME",
+   "start": 147.17,
+   "end": 162.978,
+   "lines": [
+    {
+     "start": 147.57,
+     "end": 157.028,
+     "text": "So a split pays off only for one of three reasons. Different permissions for each agent, as here, where only billing can pay. Different teams that own different agents."
+    },
+    {
+     "start": 157.428,
+     "end": 162.378,
+     "text": "Or fewer tools for each agent, because one agent with too many tools picks the wrong one."
+    }
+   ]
+  },
+  {
+   "id": "temporal",
+   "beat": "SHOW",
+   "start": 162.978,
+   "end": 172.157,
+   "lines": [
+    {
+     "start": 163.378,
+     "end": 171.557,
+     "text": "Temporal makes the same point about child workflows. Its docs say that there is no reason to use them only for code organization."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 172.157,
+   "end": 194.309,
+   "lines": [
+    {
+     "start": 172.557,
+     "end": 181.198,
+     "text": "We started with one message that hid two jobs. Each job got its own agent, each key got an owner, the limits form layers, and every step is saved."
+    },
+    {
+     "start": 181.598,
+     "end": 186.984,
+     "text": "In your own code, find one agent that holds a tool it never needs, and take the tool away."
+    },
+    {
+     "start": 187.384,
+     "end": 193.709,
+     "text": "Next, in the Evaluating and debugging multi-agent systems lesson, you measure whether this team gives correct answers."
+    }
+   ]
+  }
+ ]
+}

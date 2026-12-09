@@ -1,0 +1,93 @@
+{
+ "slug": "w09d11-tasks",
+ "title": "Tasks, messages, parts and artifacts",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "The coordinator reads the Agent Card first. Now the call itself. What comes back, and how do you follow a job that takes minutes?"
+   ]
+  },
+  {
+   "id": "call",
+   "beat": "SHOW",
+   "lines": [
+    "Take one call, from start to end. The coordinator sends a message with one text part: is there a fee if I pay by debit card?",
+    "The help agent replies with a task, in the state working. At the end, the task is completed. It holds one artifact, with the answer as a text part, and its sources as a data part."
+   ]
+  },
+  {
+   "id": "nouns",
+   "beat": "NAME",
+   "lines": [
+    "That call shows the four nouns of A two A. A message is one turn, with a role, an I D and a list of parts. A task is the unit of work, with an I D, a state and a history.",
+    "A part is one piece of content: text, raw bytes, a file link, or JSON data. And an artifact is an output of a task, made of parts."
+   ]
+  },
+  {
+   "id": "contractor",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the contractor. You hand over a note: fix the leak under the sink. The contractor gives you a job number, and at the end you get the work, with a receipt and some photos.",
+    "Map it. The note is a message, and the job number is the task. The receipt and the photos are parts, and the work at the end is the artifact."
+   ]
+  },
+  {
+   "id": "states",
+   "beat": "SHOW",
+   "lines": [
+    "A task moves through states. Submitted, then working. Input required, when the agent needs more from you. Auth required, when it needs a credential or the approval of a person.",
+    "And four end states: failed, completed, rejected, and canceled."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT",
+   "lines": [
+    "Now the agent asks back: which card network do you mean? Pause, and make a guess. Which state is the task in?",
+    "Input required. The task waits for your next message, on the same task I D."
+   ]
+  },
+  {
+   "id": "ways",
+   "beat": "SHOW",
+   "lines": [
+    "You get results in one of three ways. Wait: send message returns when the task ends or needs input. Stream: the connection stays open, and server-sent events deliver each change.",
+    "Or get a call: the agent posts a push notification to your webhook when the task changes. You can also poll with get task at any time."
+   ]
+  },
+  {
+   "id": "adk",
+   "beat": "SHOW",
+   "lines": [
+    "Now the code. Google A D K has A two A built in. One helper turns an A D K agent into a web app that serves its card and its tasks. Another helper lets an A D K agent use a remote agent as a sub-agent."
+   ]
+  },
+  {
+   "id": "wrap",
+   "beat": "SHOW",
+   "lines": [
+    "Your help agent is plain Python, so you wrap it with the A two A Python S D K. An executor class receives each request, and it calls the agent.",
+    "A task updater then reports three things in order: the work started, here is the artifact, and the task is complete. The coordinator changes one import line, and nothing else."
+   ]
+  },
+  {
+   "id": "surprise",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The offline runs found three surprises. The server must send the task before any status update, or the client gets an error.",
+    "The default reply of A D K put the internal tool call of the agent in the task history. And a number inside a data part comes back as a float, so four arrives as four point oh."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So a message carries one turn, and a task carries the job and its state. Parts carry the content, and an artifact holds the result.",
+    "Next, what changes when the call crosses a network."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "slug": "w09d11-production",
+ "title": "A2A in practice: build, run, and when it is worth it",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "The help agent now answers over A two A. A remote agent is a remote service with a model inside. So which of your service rules need extra care?"
+   ]
+  },
+  {
+   "id": "auth",
+   "beat": "BREAK",
+   "lines": [
+    "Auth and trust come first. The spec says that a server must check credentials on every request.",
+    "Yet the A D K helper only writes the security schemes onto the card. Nothing checks a token unless your code does."
+   ]
+  },
+  {
+   "id": "creds",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So give each calling agent its own credential. Prefer O Auth client credentials or mutual T L S to one common secret.",
+    "In the client credentials flow, each caller trades its own I D and secret for tokens that expire soon. And require H T T P S, as the spec does."
+   ]
+  },
+  {
+   "id": "timeout",
+   "beat": "PREDICT",
+   "lines": [
+    "Now timeouts. The client waits a few seconds for a slow task, gives up, and retries. Pause, and make a guess. How many times does the server do the work?",
+    "Twice. The first task ran to the end after the client left, and the retry ran it again."
+   ]
+  },
+  {
+   "id": "repeat",
+   "beat": "NAME",
+   "lines": [
+    "A timeout ends only your wait. The spec only says that agents may use the message I D to spot repeats.",
+    "So retry a remote agent only when a repeat is safe, or check with get task first."
+   ]
+  },
+  {
+   "id": "contractor",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the contractor. You call about the job, and the line drops. If you book a second visit, you can get two plumbers and two bills. So you call back, and you ask about your job number first.",
+    "Map it. The second visit is a blind retry, and the question about the job number is get task."
+   ]
+  },
+  {
+   "id": "quick",
+   "beat": "SHOW",
+   "lines": [
+    "Three more rules are quick. Raise the card version when skills or outputs change, because callers check the major number.",
+    "Send a trace parent header, and log its trace I D on both sides. And send the question only, then return the answer and its sources."
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "BREAK",
+   "lines": [
+    "One cost trap remains. The model calls of the remote agent never show up in the step budget of your coordinator. After the swap, the help step reports zero model calls.",
+    "So ask the owner team for usage numbers, or put them in the task metadata."
+   ]
+  },
+  {
+   "id": "worth",
+   "beat": "NAME",
+   "lines": [
+    "So when is all of this worth it? A two A pays off when another team or company owns the agent, or when the agent uses another language or framework.",
+    "It also pays off when the work runs long or asks back, or when you want to find agents through cards."
+   ]
+  },
+  {
+   "id": "simpler",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Inside one team and one codebase, simpler tools win. Use a plain function call when the agents share a process. Use a queue or a Temporal workflow when the work must survive restarts."
+   ]
+  },
+  {
+   "id": "price",
+   "beat": "SHOW",
+   "lines": [
+    "In the lab, a direct call and the A two A call take about as long, because the model calls take most of the time.",
+    "The real cost is the extra parts to run: a server, a token, a card, and two logs to read when something fails."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So check every token in your own code, and treat a timeout as the end of your wait only. Count the cost of the remote model, and use A two A where another team owns the agent.",
+    "Next, in the Review lesson, you see all the parts in one path."
+   ]
+  }
+ ]
+}

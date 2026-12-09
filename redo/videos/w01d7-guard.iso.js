@@ -41,7 +41,7 @@
     ask: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
       var t = three(A, on(1) && !on(2) ? 2 : (on(0) && !on(1) ? 0 : -1), false);
-      var over = name(A.data, 'Payments of a user', 'lock') + name(A.docs, 'Retrieved documents', 'file') + name(A.app, 'A PayRiver assistant', 'server') + name(A.out, 'Send an email', 'globe');
+      var over = name(A.data, 'Payments of a user', 'lock') + name(A.docs, 'Retrieved documents', 'file') + name(A.app, 'Support assistant', 'server') + name(A.out, 'Send an email', 'globe');
       over += rail('Three powers', 'ink', inA(lt, L[0]) * (on(2) ? 0 : 1));
       over += pill(-196, 190, 'one carries a hidden line of instructions', 'danger', inA(lt, L[1] + .4), 'x');
       over += rail('Can a hidden line give it orders? What stops it?', 'violet', inA(lt, L[2] + .2));
@@ -162,7 +162,8 @@
       over += pill(210, 110, 'check input and output in your own code', 'mint', inA(lt, L[1] + .3), 'check');
       over += pill(210, 142, 'mask before you log', 'mint', inA(lt, L[1] + 2.4), 'check');
       over += pill(210, 174, 'every retrieved document: untrusted', 'sand', inA(lt, L[1] + 4.2));
-      over += pill(-210, -110, 'cut one leg, often the way out', 'violet', inA(lt, L[2] + .6));
+      over += pill(-210, -110, 'cut one leg, usually the way out', 'violet', inA(lt, L[2] + .6));
+      over += pill(-210, 174, 'next: the basics in eight pictures', 'sand', inA(lt, L[2] + 7));
       var pk = ride(t.b.pts, lt, L[0] + 1, 1, 'poison') + (cut ? '' : ride(t.c.pts, lt, L[0] + 2, 1, 'poison'));
       return { links: t.links, ents: t.ents, packets: pk, over: over };
     }

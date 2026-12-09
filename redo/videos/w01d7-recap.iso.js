@@ -24,7 +24,7 @@
   // layouts (top-face centres on grid nodes)
   var AK = { you: G.person(-196, 14), pics: G.docs(-56, -56) };                                               // you -V(10)-> eight pictures
   var J = { llm: G.model(-224, -28), app: G.app(-112, 28), eng: G.person(-224, 84), cust: G.person(0, -28) }; // model -U(8)-> product <-V(8)- engineer; product -V(8)-> customers
-  var TK = { llm: G.model(-224, -28), odds: G.odds(-84, 42, 3, 4) };                                          // model -U(10)-> the chances
+  var TK = { llm: G.model(-266, -49), odds: G.odds(-84, 42, 3, 4, 'U') };                                          // model -U(13)-> the chances (a row along U)
   var LC = { app: G.app(-224, -14), ol: G.server(-84, 56, 40), m: G.model(56, -14) };                         // script -U(10)-> Ollama -V(10)-> a local model
   var RG = { docs: G.docs(-266, -35), vdb: G.vdb(-154, 21), app: G.app(-42, -35), llm: G.model(70, 21) };    // docs -U(8)-> index -V(8)-> your code -U(8)-> model
   var AG = { llm: G.model(-196, -28), app: G.app(-84, 28), tool: G.tool(28, -28), belt: G.conveyor(140, 70, 4, 'U') }; // model <-U(8)-> your code <-V(8)-> a tool
@@ -71,7 +71,7 @@
       var a = D.Connect(TK.llm, TK.odds, {});
       var k = Math.floor(Math.max(0, lt - L[0] - 3) / 1.6), pick = on(0) && lt >= L[0] + 3 ? [0, 1, 0, 2, 0, 1][k % 6] : null;
       var bars = [{ label: 'fee', p: .6, t: '60%' }, { label: 'charge', p: .3, t: '30%' }, { label: 'cost', p: .1, t: '10%' }];
-      var ents = D.Model({ x: TK.llm.x, y: TK.llm.y, highlight: on(0) && lt < L[0] + 3 }) + D.Odds({ x: TK.odds.x, y: TK.odds.y, gap: 4, pct: true, bars: bars, pick: pick, highlight: on(1) });
+      var ents = D.Model({ x: TK.llm.x, y: TK.llm.y, highlight: on(0) && lt < L[0] + 3 }) + D.Odds({ x: TK.odds.x, y: TK.odds.y, gap: 4, axis: 'U', pct: true, bars: bars, pick: pick, highlight: on(1) });
       var over = from(2, 'How an LLM writes text', lt) + name(TK.llm, 'The model', 'zap') + name(TK.odds, 'The next token: chances (example)', 'eye');
       over += pill(210, -60, 'one token at a time', 'plain', inA(lt, L[0] + 2), 'clock');
       over += pill(210, -28, 'the pick is random', 'sand', inA(lt, L[0] + 4));
@@ -126,7 +126,7 @@
       var n = on(0) ? Math.min(4, Math.floor(Math.max(0, lt - L[0] - 2.4) / .7)) : 0, st = ['ok', 'ok', 'bad', 'ok'].slice(0, n);
       var ents = D.Form({ x: EV.cases.x, y: EV.cases.y, title: 'Cases', rows: [{ label: 'real' }, { label: 'real' }, {}], highlight: on(0) && lt < L[0] + 2.4 }) + D.App({ x: EV.bot.x, y: EV.bot.y }) +
         D.Table({ x: EV.res.x, y: EV.res.y, rows: 4, cols: 3, status: st, highlight: on(0) && lt >= L[0] + 2.4 && !on(1) }) + D.Lens({ x: EV.lens.x, y: EV.lens.y, highlight: on(1) });
-      var over = from(6, 'Evals in one picture', lt) + name(EV.cases, 'Realistic cases', 'file') + name(EV.bot, 'Your bot', 'server') + pill(EV.res.x - 20, EV.res.y - 66, 'Several trials each', 'plain', 1, 'check') +
+      var over = from(6, 'Evals in one picture', lt) + name(EV.cases, 'Realistic cases', 'file') + name(EV.bot, 'Your assistant', 'server') + pill(EV.res.x - 20, EV.res.y - 66, 'Several trials each', 'plain', 1, 'check') +
         fade(name(EV.lens, 'Read the outputs first', 'eye', 'violet'), inA(lt, L[1] + .4));
       over += pill(210, -90, 'cheap graders first', 'mint', inA(lt, L[0] + 5), 'check');
       var pk = ride(a.pts, lt, L[0] + 1, 1, 'msg') + ride(b.pts, lt, L[0] + 2, 1, 'msg') + ride(c.pts, lt, L[1] + .4, 1, 'msg');
@@ -173,6 +173,7 @@
       var over = rail('Eight pictures, one per idea', 'ink', inA(lt, L[0] + .3) * (on(1) ? 0 : 1));
       over += pill(0, 150, 'one picture blurry? go back to its lesson', 'violet', inA(lt, L[0] + 3.4));
       over += rail('Now: the quiz in this lesson', 'mint', inA(lt, L[1] + .2));
+      over += pill(0, 182, 'next: Tokens', 'sand', inA(lt, L[1] + 3.2));
       return { links: '', ents: ents, packets: '', over: over, grid: false };
     }
   };

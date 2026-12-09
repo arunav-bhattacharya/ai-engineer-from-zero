@@ -8,6 +8,18 @@
    "title": "Why A2A, and the Agent Card",
    "after": 1,
    "duration": 257.142
+  },
+  {
+   "slug": "w09d11-production",
+   "title": "A2A in practice: build, run, and when it is worth it",
+   "after": 5,
+   "duration": 188.213
+  },
+  {
+   "slug": "w09d11-tasks",
+   "title": "Tasks, messages, parts and artifacts",
+   "after": 2,
+   "duration": 192.389
   }
  ],
  "cues": {
@@ -196,6 +208,220 @@
     254.256,
     255.942,
     "Next: the life of a task."
+   ]
+  ],
+  "w09d11-production": [
+   [
+    0.4,
+    9.64,
+    "The help agent now answers over A two A. A remote agent is a remote service with a model inside. So which of your service rules need extra care?"
+   ],
+   [
+    10.64,
+    16.585,
+    "Auth and trust come first. The spec says that a server must check credentials on every request."
+   ],
+   [
+    16.985,
+    23.944,
+    "Yet the A D K helper only writes the security schemes onto the card. Nothing checks a token unless your code does."
+   ],
+   [
+    24.944,
+    32.769,
+    "So give each calling agent its own credential. Prefer O Auth client credentials or mutual T L S to one common secret."
+   ],
+   [
+    33.169,
+    42.265,
+    "In the client credentials flow, each caller trades its own I D and secret for tokens that expire soon. And require H T T P S, as the spec does."
+   ],
+   [
+    43.265,
+    54.577,
+    "Now timeouts. The client waits a few seconds for a slow task, gives up, and retries. Pause, and make a guess. How many times does the server do the work?"
+   ],
+   [
+    56.877,
+    62.707,
+    "Twice. The first task ran to the end after the client left, and the retry ran it again."
+   ],
+   [
+    63.707,
+    70.685,
+    "A timeout ends only your wait. The spec only says that agents may use the message I D to spot repeats."
+   ],
+   [
+    71.185,
+    76.024,
+    "So retry a remote agent only when a repeat is safe, or check with get task first."
+   ],
+   [
+    77.024,
+    89.062,
+    "Back to the contractor. You call about the job, and the line drops. If you book a second visit, you can get two plumbers and two bills. So you call back, and you ask about your job number first."
+   ],
+   [
+    89.462,
+    95.997,
+    "Map it. The second visit is a blind retry, and the question about the job number is get task."
+   ],
+   [
+    96.997,
+    104.43,
+    "Three more rules are quick. Raise the card version when skills or outputs change, because callers check the major number."
+   ],
+   [
+    104.83,
+    113.372,
+    "Send a trace parent header, and log its trace I D on both sides. And send the question only, then return the answer and its sources."
+   ],
+   [
+    114.372,
+    124.634,
+    "One cost trap remains. The model calls of the remote agent never show up in the step budget of your coordinator. After the swap, the help step reports zero model calls."
+   ],
+   [
+    125.134,
+    129.674,
+    "So ask the owner team for usage numbers, or put them in the task metadata."
+   ],
+   [
+    130.674,
+    139.588,
+    "So when is all of this worth it? A two A pays off when another team or company owns the agent, or when the agent uses another language or framework."
+   ],
+   [
+    139.988,
+    145.192,
+    "It also pays off when the work runs long or asks back, or when you want to find agents through cards."
+   ],
+   [
+    146.192,
+    158.035,
+    "Inside one team and one codebase, simpler tools win. Use a plain function call when the agents share a process. Use a queue or a Temporal workflow when the work must survive restarts."
+   ],
+   [
+    159.035,
+    165.479,
+    "In the lab, a direct call and the A two A call take about as long, because the model calls take most of the time."
+   ],
+   [
+    165.879,
+    171.866,
+    "The real cost is the extra parts to run: a server, a token, a card, and two logs to read when something fails."
+   ],
+   [
+    172.866,
+    183.213,
+    "So check every token in your own code, and treat a timeout as the end of your wait only. Count the cost of the remote model, and use A two A where another team owns the agent."
+   ],
+   [
+    183.613,
+    187.613,
+    "Next, in the Review lesson, you see all the parts in one path."
+   ]
+  ],
+  "w09d11-tasks": [
+   [
+    0.4,
+    8.294,
+    "The coordinator reads the Agent Card first. Now the call itself. What comes back, and how do you follow a job that takes minutes?"
+   ],
+   [
+    9.294,
+    17.205,
+    "Take one call, from start to end. The coordinator sends a message with one text part: is there a fee if I pay by debit card?"
+   ],
+   [
+    17.905,
+    28.61,
+    "The help agent replies with a task, in the state working. At the end, the task is completed. It holds one artifact, with the answer as a text part, and its sources as a data part."
+   ],
+   [
+    29.61,
+    41.787,
+    "That call shows the four nouns of A two A. A message is one turn, with a role, an I D and a list of parts. A task is the unit of work, with an I D, a state and a history."
+   ],
+   [
+    42.187,
+    50.926,
+    "A part is one piece of content: text, raw bytes, a file link, or JSON data. And an artifact is an output of a task, made of parts."
+   ],
+   [
+    51.926,
+    62.13,
+    "Back to the contractor. You hand over a note: fix the leak under the sink. The contractor gives you a job number, and at the end you get the work, with a receipt and some photos."
+   ],
+   [
+    62.53,
+    70.767,
+    "Map it. The note is a message, and the job number is the task. The receipt and the photos are parts, and the work at the end is the artifact."
+   ],
+   [
+    71.767,
+    83.278,
+    "A task moves through states. Submitted, then working. Input required, when the agent needs more from you. Auth required, when it needs a credential or the approval of a person."
+   ],
+   [
+    83.678,
+    87.323,
+    "And four end states: failed, completed, rejected, and canceled."
+   ],
+   [
+    88.323,
+    96.042,
+    "Now the agent asks back: which card network do you mean? Pause, and make a guess. Which state is the task in?"
+   ],
+   [
+    98.342,
+    103.091,
+    "Input required. The task waits for your next message, on the same task I D."
+   ],
+   [
+    104.091,
+    114.327,
+    "You get results in one of three ways. Wait: send message returns when the task ends or needs input. Stream: the connection stays open, and server-sent events deliver each change."
+   ],
+   [
+    114.727,
+    122.287,
+    "Or get a call: the agent posts a push notification to your webhook when the task changes. You can also poll with get task at any time."
+   ],
+   [
+    123.287,
+    138.301,
+    "Now the code. Google A D K has A two A built in. One helper turns an A D K agent into a web app that serves its card and its tasks. Another helper lets an A D K agent use a remote agent as a sub-agent."
+   ],
+   [
+    139.301,
+    148.501,
+    "Your help agent is plain Python, so you wrap it with the A two A Python S D K. An executor class receives each request, and it calls the agent."
+   ],
+   [
+    148.901,
+    158.878,
+    "A task updater then reports three things in order: the work started, here is the artifact, and the task is complete. The coordinator changes one import line, and nothing else."
+   ],
+   [
+    159.878,
+    167.243,
+    "The offline runs found three surprises. The server must send the task before any status update, or the client gets an error."
+   ],
+   [
+    167.643,
+    178.969,
+    "The default reply of A D K put the internal tool call of the agent in the task history. And a number inside a data part comes back as a float, so four arrives as four point oh."
+   ],
+   [
+    179.969,
+    188.4,
+    "So a message carries one turn, and a task carries the job and its state. Parts carry the content, and an artifact holds the result."
+   ],
+   [
+    188.8,
+    191.789,
+    "Next, what changes when the call crosses a network."
    ]
   ]
  },
@@ -479,10 +705,396 @@
      1.536
     ]
    ]
+  },
+  "w09d11-production": {
+   "algieba": [
+    [
+     0.4,
+     2.716
+    ],
+    [
+     3.466,
+     2.921
+    ],
+    [
+     6.837,
+     2.653
+    ],
+    [
+     10.64,
+     1.762
+    ],
+    [
+     12.752,
+     3.683
+    ],
+    [
+     16.985,
+     4.13
+    ],
+    [
+     21.465,
+     2.329
+    ],
+    [
+     24.944,
+     2.502
+    ],
+    [
+     27.796,
+     4.823
+    ],
+    [
+     33.169,
+     5.466
+    ],
+    [
+     38.985,
+     3.13
+    ],
+    [
+     43.265,
+     1.346
+    ],
+    [
+     45.061,
+     4.519
+    ],
+    [
+     49.93,
+     1.775
+    ],
+    [
+     52.056,
+     2.372
+    ],
+    [
+     56.877,
+     0.552
+    ],
+    [
+     57.879,
+     4.678
+    ],
+    [
+     63.707,
+     1.89
+    ],
+    [
+     65.947,
+     4.588
+    ],
+    [
+     71.185,
+     4.689
+    ],
+    [
+     77.024,
+     1.31
+    ],
+    [
+     78.784,
+     2.327
+    ],
+    [
+     81.461,
+     3.627
+    ],
+    [
+     85.538,
+     3.374
+    ],
+    [
+     89.462,
+     0.677
+    ],
+    [
+     90.589,
+     5.258
+    ],
+    [
+     96.997,
+     1.323
+    ],
+    [
+     98.67,
+     5.609
+    ],
+    [
+     104.83,
+     4.075
+    ],
+    [
+     109.255,
+     3.967
+    ],
+    [
+     114.372,
+     1.494
+    ],
+    [
+     116.316,
+     4.356
+    ],
+    [
+     121.022,
+     3.462
+    ],
+    [
+     125.134,
+     4.39
+    ],
+    [
+     130.674,
+     1.675
+    ],
+    [
+     132.949,
+     6.489
+    ],
+    [
+     139.988,
+     5.054
+    ],
+    [
+     146.192,
+     3.589
+    ],
+    [
+     150.131,
+     3.227
+    ],
+    [
+     153.708,
+     4.176
+    ],
+    [
+     159.035,
+     6.295
+    ],
+    [
+     165.879,
+     5.837
+    ],
+    [
+     172.866,
+     4.821
+    ],
+    [
+     178.036,
+     5.027
+    ],
+    [
+     183.613,
+     3.849
+    ]
+   ]
+  },
+  "w09d11-tasks": {
+   "algieba": [
+    [
+     0.4,
+     2.239
+    ],
+    [
+     3.089,
+     1.361
+    ],
+    [
+     4.9,
+     3.244
+    ],
+    [
+     9.294,
+     1.969
+    ],
+    [
+     11.612,
+     5.442
+    ],
+    [
+     17.905,
+     2.95
+    ],
+    [
+     21.205,
+     1.913
+    ],
+    [
+     23.468,
+     4.992
+    ],
+    [
+     29.61,
+     3.011
+    ],
+    [
+     32.971,
+     3.999
+    ],
+    [
+     37.32,
+     4.318
+    ],
+    [
+     42.187,
+     5.24
+    ],
+    [
+     47.778,
+     2.998
+    ],
+    [
+     51.926,
+     1.227
+    ],
+    [
+     53.603,
+     2.925
+    ],
+    [
+     56.878,
+     5.102
+    ],
+    [
+     62.53,
+     0.616
+    ],
+    [
+     63.596,
+     2.931
+    ],
+    [
+     66.876,
+     3.74
+    ],
+    [
+     71.767,
+     1.754
+    ],
+    [
+     73.871,
+     1.692
+    ],
+    [
+     76.013,
+     2.607
+    ],
+    [
+     78.971,
+     4.158
+    ],
+    [
+     83.678,
+     3.495
+    ],
+    [
+     88.323,
+     3.404
+    ],
+    [
+     92.327,
+     1.697
+    ],
+    [
+     94.374,
+     1.518
+    ],
+    [
+     98.342,
+     1.012
+    ],
+    [
+     99.805,
+     3.136
+    ],
+    [
+     104.091,
+     1.75
+    ],
+    [
+     106.191,
+     3.623
+    ],
+    [
+     110.164,
+     4.013
+    ],
+    [
+     114.727,
+     4.93
+    ],
+    [
+     120.007,
+     2.13
+    ],
+    [
+     123.287,
+     0.832
+    ],
+    [
+     124.569,
+     3.734
+    ],
+    [
+     128.653,
+     5.266
+    ],
+    [
+     134.268,
+     3.883
+    ],
+    [
+     139.301,
+     5.226
+    ],
+    [
+     144.877,
+     3.474
+    ],
+    [
+     148.901,
+     6.456
+    ],
+    [
+     155.707,
+     3.02
+    ],
+    [
+     159.878,
+     2.157
+    ],
+    [
+     162.385,
+     4.708
+    ],
+    [
+     167.643,
+     5.755
+    ],
+    [
+     173.749,
+     5.071
+    ],
+    [
+     179.969,
+     4.327
+    ],
+    [
+     184.646,
+     3.603
+    ],
+    [
+     188.8,
+     2.839
+    ]
+   ]
   }
  },
  "vlen": {
-  "w09d11-card": "4:17"
+  "w09d11-card": "4:17",
+  "w09d11-production": "3:08",
+  "w09d11-tasks": "3:12"
  },
  "listen": {
   "voices": {

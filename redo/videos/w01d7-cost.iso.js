@@ -35,7 +35,7 @@
     var a = D.Connect(M.cust, M.bot, { heads: 'both', variant: 'dashed' }), b = D.Connect(M.bot, M.llm, { heads: 'both', busy: o.busy });
     var ents = D.App({ x: M.bot.x, y: M.bot.y, highlight: o.hiBot }) + D.Model({ x: M.llm.x, y: M.llm.y, mat: 'purple', highlight: o.hiLlm, glow: o.hiLlm }) +
       D.Person({ x: M.cust.x, y: M.cust.y, role: 'customer', face: 'right', highlight: o.hiCust });
-    var over = name(M.cust, 'Customer', 'user', o.hiCust ? 'mint' : 'plain') + name(M.bot, 'FAQ bot', null, o.hiBot ? 'mint' : 'plain') +
+    var over = name(M.cust, 'Customer', 'user', o.hiCust ? 'mint' : 'plain') + name(M.bot, 'Support assistant', null, o.hiBot ? 'mint' : 'plain') +
       name(M.llm, o.llmName || 'Hosted model', null, o.hiLlm ? 'mint' : 'plain');
     return { a: a, b: b, links: a.svg + b.svg, ents: ents, over: over };
   }
@@ -138,7 +138,7 @@
         b = D.Connect(T.bot, T.llm, { heads: 'both', busy: on(1) && !on(3) });
       var ents = D.App({ x: T.bot.x, y: T.bot.y }) + D.Model({ x: T.llm.x, y: T.llm.y, mat: 'purple' }) +
         D.Person({ x: T.c1.x, y: T.c1.y, role: 'customer', face: 'right', highlight: on(1) && !on(2) }) + D.Person({ x: T.c2.x, y: T.c2.y, role: 'person', face: 'right', highlight: on(2) && !on(3) });
-      var over = name(T.c1, 'Customer 1', 'user') + name(T.c2, 'Customer 2', 'user') + name(T.bot, 'FAQ bot') + name(T.llm, 'Hosted model');
+      var over = name(T.c1, 'Customer 1', 'user') + name(T.c2, 'Customer 2', 'user') + name(T.bot, 'Support assistant') + name(T.llm, 'Hosted model');
       // a clock from 0 to 6.5 s between the second line and the fourth
       var sim = cl((lt - L[1]) / Math.max(1, L[3] - L[1])) * 6.5;
       var reply = 'Your bill is due on the 15th of the month.', words = reply.split(' ');
@@ -182,7 +182,7 @@
       over += pill(250, 36, 'cost = tokens × price, output costs more', 'violet', inA(lt, L[2]));
       over += pill(250, 68, 'latency = the first token, then the rest', 'violet', inA(lt, L[2] + 2.4));
       over += rail('Count the tokens: predict both bills', 'mint', inA(lt, L[3]), 0);
-      over += pill(-200, 150, 'next: a trace of every call', 'sand', inA(lt, L[4]));
+      over += pill(-200, 150, 'next: orders hidden in a document', 'sand', inA(lt, L[4]));
       var pk = loop(m.a.pts, lt, L[1], 99, .8, 'req') + loop(m.b.pts, lt, L[1] + .4, 99, .8, 'req');
       return { links: m.links, ents: m.ents, packets: pk, over: over };
     }

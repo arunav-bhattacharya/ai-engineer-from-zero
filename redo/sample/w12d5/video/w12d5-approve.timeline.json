@@ -1,0 +1,197 @@
+{
+ "slug": "w12d5-approve",
+ "title": "Approval with a deadline, and least privilege",
+ "duration": 175.597,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 13.997,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.887,
+     "text": "Retries are safe now. Next, the approval itself. The helper asks the user to approve a payment, and the user walks away."
+    },
+    {
+     "start": 9.287,
+     "end": 13.397,
+     "text": "Two days later, the user comes back and says yes. Does the payment run? ..."
+    }
+   ]
+  },
+  {
+   "id": "maker",
+   "beat": "ANALOGY + MAP",
+   "start": 13.997,
+   "end": 29.06,
+   "lines": [
+    {
+     "start": 14.397,
+     "end": 21.701,
+     "text": "Back to the bank branch. A clerk fills in the payment form, and a second person signs it. Banks call this maker-checker."
+    },
+    {
+     "start": 22.101,
+     "end": 28.46,
+     "text": "The model is the maker, and the user is the checker. The executor refuses to run without the decision of the checker."
+    }
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "SHOW",
+   "start": 29.06,
+   "end": 46.739,
+   "lines": [
+    {
+     "start": 29.46,
+     "end": 39.267,
+     "text": "Decide and execute enforce three rules. First, a decision is bound to one request I D, so a decision for any other request changes nothing."
+    },
+    {
+     "start": 39.667,
+     "end": 46.139,
+     "text": "Second, only the account holder can approve. Third, every request expires after fifteen minutes."
+    }
+   ]
+  },
+  {
+   "id": "silence",
+   "beat": "NAME",
+   "start": 46.739,
+   "end": 57.092,
+   "lines": [
+    {
+     "start": 47.139,
+     "end": 53.419,
+     "text": "So the late yes changes nothing. If nobody answers in fifteen minutes, the request ends as expired."
+    },
+    {
+     "start": 53.819,
+     "end": 56.492,
+     "text": "We call that rule silence never approves."
+    }
+   ]
+  },
+  {
+   "id": "outside",
+   "beat": "SHOW",
+   "start": 57.092,
+   "end": 73.46,
+   "lines": [
+    {
+     "start": 57.492,
+     "end": 67.08,
+     "text": "The main file asks the person in the terminal, outside the model loop. The model has no tool that approves or executes, so no prompt injection can reach that code."
+    },
+    {
+     "start": 67.48,
+     "end": 72.86,
+     "text": "The code stores the request first, so the approval can wait, expire or come from another screen."
+    }
+   ]
+  },
+  {
+   "id": "durable",
+   "beat": "SHOW",
+   "start": 73.46,
+   "end": 97.997,
+   "lines": [
+    {
+     "start": 73.86,
+     "end": 82.485,
+     "text": "For the durable version, use your Temporal workflow. The human in the loop cookbook of Temporal parks the workflow on a Signal named approval decision."
+    },
+    {
+     "start": 82.885,
+     "end": 90.863,
+     "text": "The workflow accepts the Signal only when its request I D matches. It waits with a timeout, and the wait uses no compute, even for days."
+    },
+    {
+     "start": 91.263,
+     "end": 97.397,
+     "text": "The M C P server of Stripe uses deadlines too. Its approval links expire after twenty-four hours."
+    }
+   ]
+  },
+  {
+   "id": "prompt",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 97.997,
+   "end": 115.115,
+   "lines": [
+    {
+     "start": 98.397,
+     "end": 104.503,
+     "text": "Now a tempting shortcut: one line in the prompt that says never pay without approval. Is that a control? ..."
+    },
+    {
+     "start": 105.203,
+     "end": 114.515,
+     "text": "No. Instructions are not controls. In July twenty twenty-five, a coding agent deleted a production database, although its user told it not to."
+    }
+   ]
+  },
+  {
+   "id": "least",
+   "beat": "NAME + GUARDRAIL",
+   "start": 115.115,
+   "end": 133.828,
+   "lines": [
+    {
+     "start": 115.515,
+     "end": 123.915,
+     "text": "So give the payment path the least privilege that it needs. The model can request a payment. It cannot approve or execute one."
+    },
+    {
+     "start": 124.315,
+     "end": 133.228,
+     "text": "The executor accepts only requests that a person approves, each for one bill, amount and date. And code caps the amount, whatever the request says."
+    }
+   ]
+  },
+  {
+   "id": "token",
+   "beat": "GUARDRAIL",
+   "start": 133.828,
+   "end": 155.086,
+   "lines": [
+    {
+     "start": 134.228,
+     "end": 141.96,
+     "text": "Payment networks move the same way for agents. In the Design lesson, you met the four limits on the agent payment token that Stripe described."
+    },
+    {
+     "start": 142.36,
+     "end": 154.486,
+     "text": "It has a scope, a time limit and a cap on the amount, and you can revoke it at any moment. Your design of request, then approve is a small version of the same idea. You can explain it that way in an interview."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 155.086,
+   "end": 175.597,
+   "lines": [
+    {
+     "start": 155.486,
+     "end": 162.254,
+     "text": "So, does the late yes pay? No. After fifteen minutes of silence, the request ends as expired."
+    },
+    {
+     "start": 162.654,
+     "end": 168.792,
+     "text": "The model proposes, a person approves within fifteen minutes, and only code that holds the limits can pay."
+    },
+    {
+     "start": 169.192,
+     "end": 174.997,
+     "text": "In the Add evals lesson, the agent gets its first scorecard: twelve tasks, three trials each."
+    }
+   ]
+  }
+ ]
+}

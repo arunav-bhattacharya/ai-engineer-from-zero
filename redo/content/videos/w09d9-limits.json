@@ -1,0 +1,102 @@
+{
+ "slug": "w09d9-limits",
+ "title": "Limits, persistence, and when not to split",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Limits at each layer stop the ping-pong. Now a crash that costs trust. The runner waits at the approval prompt, and the laptop restarts.",
+    "With no state on disk, the pause is gone, and the user must ask again. So where does a team live while it waits?"
+   ]
+  },
+  {
+   "id": "saver",
+   "beat": "SHOW",
+   "lines": [
+    "A checkpointer saves the state after every step, under a thread I D that names one conversation. The team uses the S Q Lite saver, a database in one local file."
+   ]
+  },
+  {
+   "id": "three",
+   "beat": "SHOW",
+   "lines": [
+    "It gives you three things. First, an approval pause survives a crash. Start the runner again with the same thread I D, and it asks again.",
+    "Second, follow-up questions work, because the history stays on the thread. Third, you can look back, because the state history lists every step that it saved."
+   ]
+  },
+  {
+   "id": "cabinet",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the dispatcher. After every visit, the job sheet goes into a filing cabinet, under the job number. If the office closes for the night, the next shift opens the drawer and carries on.",
+    "Map it. The cabinet is the checkpointer, and the job number is the thread I D."
+   ]
+  },
+  {
+   "id": "node",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Approval gets its own node for a reason. On resume, LangGraph runs the interrupted node again from the top.",
+    "Pause, and make a guess. If the billing loop calls interrupt itself, what runs again on resume?",
+    "Every model call before the pause. With a separate node, the course test shows no extra model call for the pause or the resume."
+   ]
+  },
+  {
+   "id": "prod",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Use the in-memory saver only in tests, because it forgets everything on restart. In production, use the Postgres saver."
+   ]
+  },
+  {
+   "id": "ticket",
+   "beat": "BREAK",
+   "lines": [
+    "Now a quieter trap. In an offline test, the coordinator gave the help agent the whole question, and the ticket said: pay my power bill.",
+    "The help agent went for the payment tool. Only an approval function that always says no stood in the way."
+   ]
+  },
+  {
+   "id": "narrow",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So give each worker a narrow ticket, with only its part of the job, plus every I D that it needs. Give each agent only the tools that its job needs.",
+    "And read the tickets in the trace, not only the final answer."
+   ]
+  },
+  {
+   "id": "split",
+   "beat": "QUESTION + SHOW",
+   "lines": [
+    "Now the honest question: does this job need a team at all? Help and billing are separate, and one agent with both tool sets also works, at a lower cost.",
+    "The team spends two extra coordinator calls, one to route and one to answer. For a question with one worker, those calls buy nothing."
+   ]
+  },
+  {
+   "id": "pays",
+   "beat": "NAME",
+   "lines": [
+    "So a split pays off only for one of three reasons. Different permissions for each agent, as here, where only billing can pay. Different teams that own different agents.",
+    "Or fewer tools for each agent, because one agent with too many tools picks the wrong one."
+   ]
+  },
+  {
+   "id": "temporal",
+   "beat": "SHOW",
+   "lines": [
+    "Temporal makes the same point about child workflows. Its docs say that there is no reason to use them only for code organization."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "We started with one message that hid two jobs. Each job got its own agent, each key got an owner, the limits form layers, and every step is saved.",
+    "In your own code, find one agent that holds a tool it never needs, and take the tool away.",
+    "Next, in the Evaluating and debugging multi-agent systems lesson, you measure whether this team gives correct answers."
+   ]
+  }
+ ]
+}
