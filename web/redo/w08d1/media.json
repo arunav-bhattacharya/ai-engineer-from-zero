@@ -4,13 +4,230 @@
  ],
  "videos": [
   {
+   "slug": "w08d1-choice",
+   "title": "tool_choice and strict mode on the newest models",
+   "after": 3,
+   "duration": 150.805
+  },
+  {
+   "slug": "w08d1-parallel",
+   "title": "Several tool calls in one reply",
+   "after": 2,
+   "duration": 152.998
+  },
+  {
    "slug": "w08d1-roundtrip",
    "title": "One tool round trip, step by step",
    "after": 1,
    "duration": 195.44
+  },
+  {
+   "slug": "w08d1-wire",
+   "title": "Same idea, three wire formats",
+   "after": 4,
+   "duration": 161.495
   }
  ],
  "cues": {
+  "w08d1-choice": [
+   [
+    0.4,
+    8.391,
+    "The model chose to make two calls. Now, the setting that controls what it may choose. Its name is tool choice."
+   ],
+   [
+    8.791,
+    10.936,
+    "On Claude, tool choice has four options."
+   ],
+   [
+    11.936,
+    19.485,
+    "Auto: the model decides. This is the default when you pass tools. Any: the model must call some tool."
+   ],
+   [
+    19.885,
+    26.071,
+    "Tool: the model must call the one tool that you name. None: the model may not call tools."
+   ],
+   [
+    27.071,
+    35.49,
+    "Picture a teammate who copies a tool example from a popular tutorial. The code sets tool choice to any, so the model must call a tool."
+   ],
+   [
+    35.89,
+    43.644,
+    "It runs well for months. Then the team moves to Sonnet five point five, and every request fails with a four hundred."
+   ],
+   [
+    44.644,
+    50.45,
+    "The define tools page lists the models that return a four hundred error for any and for tool."
+   ],
+   [
+    50.85,
+    57.68,
+    "Opus five point five, Sonnet five point five, and every Fable and Mythos model since five point one."
+   ],
+   [
+    58.68,
+    67.933,
+    "Think of an old flag in a payment A P I. A new version of the A P I refuses that flag, so every old client that sends it gets a four hundred."
+   ],
+   [
+    68.333,
+    76.326,
+    "Map it. The flag is the forced call, and the new version is the newest models. The old clients are code from older tutorials."
+   ],
+   [
+    77.326,
+    86.151,
+    "Haiku five point five and Opus five still accept a forced call. But then the model skips its thinking, the hidden reasoning that it writes before it answers."
+   ],
+   [
+    87.151,
+    94.993,
+    "So use auto, and steer with the prompt. The docs suggest lines such as: always call a tool first before responding."
+   ],
+   [
+    95.393,
+    102.75,
+    "They also warn that with auto, the model can answer without the tool. So your code must handle a reply with no tool call."
+   ],
+   [
+    103.75,
+    111.161,
+    "Strict mode, set with strict true on the tool, makes the arguments always match your schema. It uses grammar constrained sampling."
+   ],
+   [
+    111.561,
+    120.151,
+    "The model writes one token at a time. At each step, strict mode removes every token that breaks the schema. So you get the number two, never the word."
+   ],
+   [
+    121.151,
+    127.218,
+    "Think of a bank form with boxes for digits. You cannot write the word two in the amount box."
+   ],
+   [
+    127.718,
+    135.805,
+    "But the box cannot tell you if the account is the right one. In the same way, a valid bill I D can still be the wrong bill."
+   ],
+   [
+    136.805,
+    145.444,
+    "Strict mode fixes the shape of the arguments. Your code still checks their meaning. So use auto, steer with the prompt, and turn on strict."
+   ],
+   [
+    145.844,
+    150.205,
+    "Next: the same round trip on OpenAI and on a local model."
+   ]
+  ],
+  "w08d1-parallel": [
+   [
+    0.4,
+    8.597,
+    "Two bills in one question. A user writes: what do I owe on bill one zero zero one, and on bill one zero zero two?"
+   ],
+   [
+    9.297,
+    14.328,
+    "The two lookups do not depend on each other. So why wait for one answer before you ask for the other?"
+   ],
+   [
+    15.328,
+    24.867,
+    "Claude does not wait. One reply can ask for several tools at once. The docs say that Claude four and later models make parallel tool calls by default."
+   ],
+   [
+    25.367,
+    29.957,
+    "So the reply holds two tool use blocks, and each block has its own I D."
+   ],
+   [
+    30.957,
+    41.357,
+    "Think of a batch file of payment instructions. Your service runs each line, and it sends back one response file, with a result for each request I D."
+   ],
+   [
+    41.757,
+    51.443,
+    "Map it. The batch is the reply of the model, and each line is a tool use block. The response file is one user message with every tool result."
+   ],
+   [
+    52.443,
+    59.678,
+    "Rule one: return every result in one user message. The model copies the patterns that it sees earlier in the conversation."
+   ],
+   [
+    60.178,
+    64.067,
+    "So separate messages teach Claude to stop its parallel calls."
+   ],
+   [
+    65.067,
+    74.25,
+    "Now suppose that bill one zero zero two does not exist. Your code still returns a result for that call, with is error set to true."
+   ],
+   [
+    74.65,
+    82.868,
+    "The message says what happened, and what to try next. So the model asks the user to check the I D, and it invents no bill."
+   ],
+   [
+    83.868,
+    90.018,
+    "Rule two: if you skip a call, still return a tool result for it. Set is error, and give a reason."
+   ],
+   [
+    90.418,
+    95.87,
+    "For example: not executed, the preceding call failed. Every tool use block gets its own answer."
+   ],
+   [
+    96.87,
+    105.141,
+    "Rule three: run tools with side effects one at a time, in order. A side effect changes something, such as a scheduled payment."
+   ],
+   [
+    105.541,
+    112.558,
+    "If the first write fails, you must know before the second one runs. Parallel calls are for reads that do not depend on each other."
+   ],
+   [
+    113.558,
+    121.867,
+    "The providers differ in the details. To turn parallel calls off on Claude, put disable parallel tool use inside tool choice."
+   ],
+   [
+    122.267,
+    125.227,
+    "The top level of the request is the wrong place for it."
+   ],
+   [
+    126.227,
+    135.046,
+    "The guide from OpenAI says to assume several calls in every response. Its parallel tool calls setting, set to false, allows zero calls or one."
+   ],
+   [
+    135.446,
+    137.626,
+    "Ollama supports parallel calls too."
+   ],
+   [
+    138.626,
+    147.245,
+    "So parallel calls are on by default. Return all the results in one message, errors included, and run the writes one at a time."
+   ],
+   [
+    147.645,
+    152.398,
+    "Next: the setting that controls what the model may choose, and strict mode."
+   ]
+  ],
   "w08d1-roundtrip": [
    [
     0.8,
@@ -177,9 +394,423 @@
     194.24,
     "Next, two bills in one question, and two calls in one reply."
    ]
+  ],
+  "w08d1-wire": [
+   [
+    0.4,
+    7.436,
+    "So far, we spoke only to Claude. Your team wants a free local model for tests, and OpenAI as a backup."
+   ],
+   [
+    7.836,
+    15.822,
+    "The idea is the same on all three providers. The wire format is different: the exact J S O N shape that goes over the network."
+   ],
+   [
+    16.822,
+    25.567,
+    "Think of one transfer that you send through three banks. Each bank wants the same facts: the amount, the account and a reference. But each form puts them in different boxes."
+   ],
+   [
+    25.967,
+    32.091,
+    "Map it. The facts are the schema, the call and the result. The three forms are the three wire formats."
+   ],
+   [
+    33.091,
+    42.488,
+    "Claude puts the schema in input schema, and the call in a tool use block. The result goes back in a tool result, with its tool use I D."
+   ],
+   [
+    43.488,
+    49.967,
+    "OpenAI uses its Responses A P I. The schema goes in parameters, and the call in a function call item."
+   ],
+   [
+    50.367,
+    54.255,
+    "The result goes back in a function call output, with its call I D."
+   ],
+   [
+    55.255,
+    63.793,
+    "Ollama has its own native A P I. The schema goes under function dot parameters, and the calls come in message dot tool calls."
+   ],
+   [
+    64.193,
+    67.351,
+    "Each result goes back as a message with the role tool."
+   ],
+   [
+    68.351,
+    77.255,
+    "Four details catch people. First, OpenAI sends the arguments as a J S O N string, so you must parse them with J S O N loads."
+   ],
+   [
+    77.655,
+    81.46,
+    "In the native A P I of Ollama, the arguments are already an object."
+   ],
+   [
+    82.46,
+    95.894,
+    "Second, G P T six Astra and G P T six point one Sol need the Responses A P I for tool calls. Third, OpenAI reasoning models return reasoning items with their calls."
+   ],
+   [
+    96.294,
+    103.839,
+    "Send those items back with your outputs. Fourth, Ollama wants one message with the role tool for each result, with the tool name set."
+   ],
+   [
+    104.839,
+    112.767,
+    "Local models are less reliable at tool calls. First, run ollama show, and check that tools appears under Capabilities."
+   ],
+   [
+    113.167,
+    123.099,
+    "One practitioner ran twenty requests per model on a sixteen gigabyte laptop. The better seven to eight billion parameter models made a valid call about eighty to ninety percent of the time."
+   ],
+   [
+    123.499,
+    128.663,
+    "One model managed only about thirty percent. The author calls these numbers approximate."
+   ],
+   [
+    129.663,
+    141.409,
+    "Three failures were common. Some models wrote J S O N inside the text instead of a real call. Others gave the keys new names, or sent wrong values, such as the wrong city."
+   ],
+   [
+    142.409,
+    146.732,
+    "So keep small models to three to five tools, and always check what comes back."
+   ],
+   [
+    147.732,
+    156.554,
+    "The round trip is the same everywhere. Only the shape on the wire changes: OpenAI sends a string, and Ollama sends each result back with the role tool."
+   ],
+   [
+    156.954,
+    160.895,
+    "Next, in the Writing good tools lesson, we design tools that a model gets right."
+   ]
   ]
  },
  "sent": {
+  "w08d1-choice": {
+   "algieba": [
+    [
+     0.4,
+     2.093
+    ],
+    [
+     2.943,
+     3.378
+    ],
+    [
+     6.67,
+     1.571
+    ],
+    [
+     8.791,
+     1.995
+    ],
+    [
+     11.936,
+     1.65
+    ],
+    [
+     14.036,
+     2.143
+    ],
+    [
+     16.528,
+     2.807
+    ],
+    [
+     19.885,
+     3.066
+    ],
+    [
+     23.302,
+     2.619
+    ],
+    [
+     27.071,
+     3.662
+    ],
+    [
+     31.083,
+     4.258
+    ],
+    [
+     35.89,
+     1.517
+    ],
+    [
+     37.857,
+     5.637
+    ],
+    [
+     44.644,
+     5.656
+    ],
+    [
+     50.85,
+     6.68
+    ],
+    [
+     58.68,
+     3.051
+    ],
+    [
+     62.081,
+     5.702
+    ],
+    [
+     68.333,
+     0.534
+    ],
+    [
+     69.317,
+     4.008
+    ],
+    [
+     73.675,
+     2.5
+    ],
+    [
+     77.326,
+     3.802
+    ],
+    [
+     81.577,
+     4.424
+    ],
+    [
+     87.151,
+     2.429
+    ],
+    [
+     89.931,
+     4.912
+    ],
+    [
+     95.393,
+     3.604
+    ],
+    [
+     99.447,
+     3.153
+    ],
+    [
+     103.75,
+     4.944
+    ],
+    [
+     109.045,
+     1.966
+    ],
+    [
+     111.561,
+     1.936
+    ],
+    [
+     113.847,
+     3.468
+    ],
+    [
+     117.764,
+     2.236
+    ],
+    [
+     121.151,
+     2.867
+    ],
+    [
+     124.368,
+     2.7
+    ],
+    [
+     127.718,
+     3.627
+    ],
+    [
+     131.695,
+     3.96
+    ],
+    [
+     136.805,
+     2.367
+    ],
+    [
+     139.522,
+     1.941
+    ],
+    [
+     141.913,
+     3.381
+    ],
+    [
+     145.844,
+     4.211
+    ]
+   ]
+  },
+  "w08d1-parallel": {
+   "algieba": [
+    [
+     0.4,
+     1.775
+    ],
+    [
+     2.525,
+     5.921
+    ],
+    [
+     9.297,
+     2.077
+    ],
+    [
+     11.823,
+     2.354
+    ],
+    [
+     15.328,
+     1.35
+    ],
+    [
+     17.127,
+     2.679
+    ],
+    [
+     20.157,
+     4.561
+    ],
+    [
+     25.367,
+     4.439
+    ],
+    [
+     30.957,
+     2.336
+    ],
+    [
+     33.643,
+     7.565
+    ],
+    [
+     41.757,
+     0.607
+    ],
+    [
+     42.814,
+     4.63
+    ],
+    [
+     47.794,
+     3.499
+    ],
+    [
+     52.443,
+     3.316
+    ],
+    [
+     56.109,
+     3.419
+    ],
+    [
+     60.178,
+     3.739
+    ],
+    [
+     65.067,
+     3.879
+    ],
+    [
+     69.295,
+     4.805
+    ],
+    [
+     74.65,
+     3.283
+    ],
+    [
+     78.383,
+     4.335
+    ],
+    [
+     83.868,
+     3.677
+    ],
+    [
+     87.895,
+     1.973
+    ],
+    [
+     90.418,
+     2.728
+    ],
+    [
+     93.496,
+     2.224
+    ],
+    [
+     96.87,
+     4.491
+    ],
+    [
+     101.711,
+     3.28
+    ],
+    [
+     105.541,
+     3.462
+    ],
+    [
+     109.353,
+     3.055
+    ],
+    [
+     113.558,
+     1.91
+    ],
+    [
+     115.818,
+     5.899
+    ],
+    [
+     122.267,
+     2.81
+    ],
+    [
+     126.227,
+     3.917
+    ],
+    [
+     130.494,
+     4.402
+    ],
+    [
+     135.446,
+     2.03
+    ],
+    [
+     138.626,
+     2.751
+    ],
+    [
+     141.727,
+     5.369
+    ],
+    [
+     147.645,
+     4.603
+    ]
+   ]
+  },
   "w08d1-roundtrip": {
    "algieba": [
     [
@@ -387,16 +1018,175 @@
      3.824
     ]
    ]
+  },
+  "w08d1-wire": {
+   "algieba": [
+    [
+     0.4,
+     1.949
+    ],
+    [
+     2.699,
+     4.587
+    ],
+    [
+     7.836,
+     2.649
+    ],
+    [
+     10.835,
+     4.838
+    ],
+    [
+     16.822,
+     2.581
+    ],
+    [
+     19.753,
+     3.202
+    ],
+    [
+     23.405,
+     2.012
+    ],
+    [
+     25.967,
+     0.536
+    ],
+    [
+     26.953,
+     2.47
+    ],
+    [
+     29.773,
+     2.168
+    ],
+    [
+     33.091,
+     4.726
+    ],
+    [
+     38.167,
+     4.171
+    ],
+    [
+     43.488,
+     2.789
+    ],
+    [
+     46.628,
+     3.189
+    ],
+    [
+     50.367,
+     3.738
+    ],
+    [
+     55.255,
+     2.725
+    ],
+    [
+     58.329,
+     5.314
+    ],
+    [
+     64.193,
+     3.008
+    ],
+    [
+     68.351,
+     1.62
+    ],
+    [
+     70.421,
+     6.684
+    ],
+    [
+     77.655,
+     3.655
+    ],
+    [
+     82.46,
+     8.512
+    ],
+    [
+     91.322,
+     4.422
+    ],
+    [
+     96.294,
+     2.067
+    ],
+    [
+     98.711,
+     4.978
+    ],
+    [
+     104.839,
+     2.911
+    ],
+    [
+     108.1,
+     4.517
+    ],
+    [
+     113.167,
+     4.075
+    ],
+    [
+     117.592,
+     5.356
+    ],
+    [
+     123.499,
+     2.612
+    ],
+    [
+     126.461,
+     2.051
+    ],
+    [
+     129.663,
+     1.759
+    ],
+    [
+     131.872,
+     4.544
+    ],
+    [
+     136.766,
+     4.492
+    ],
+    [
+     142.409,
+     4.173
+    ],
+    [
+     147.732,
+     1.853
+    ],
+    [
+     149.935,
+     6.469
+    ],
+    [
+     156.954,
+     3.791
+    ]
+   ]
   }
  },
  "vlen": {
-  "w08d1-roundtrip": "3:15"
+  "w08d1-choice": "2:30",
+  "w08d1-parallel": "2:32",
+  "w08d1-roundtrip": "3:15",
+  "w08d1-wire": "2:41"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w08d1.mp3",
-    "duration": 491.11,
+    "duration": 488.76,
     "chapters": [
      {
       "title": "A bill it cannot see",
@@ -424,11 +1214,11 @@
      },
      {
       "title": "Three wire formats",
-      "t": 374.49
+      "t": 372.14
      },
      {
       "title": "Your turn",
-      "t": 430.48
+      "t": 428.14
      }
     ]
    }

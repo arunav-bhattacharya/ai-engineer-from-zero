@@ -1,0 +1,87 @@
+{
+ "slug": "w08d1-parallel",
+ "title": "Several tool calls in one reply",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Two bills in one question. A user writes: what do I owe on bill one zero zero one, and on bill one zero zero two?",
+    "The two lookups do not depend on each other. So why wait for one answer before you ask for the other?"
+   ]
+  },
+  {
+   "id": "both",
+   "beat": "SHOW",
+   "lines": [
+    "Claude does not wait. One reply can ask for several tools at once. The docs say that Claude four and later models make parallel tool calls by default.",
+    "So the reply holds two tool use blocks, and each block has its own I D."
+   ]
+  },
+  {
+   "id": "batch",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a batch file of payment instructions. Your service runs each line, and it sends back one response file, with a result for each request I D.",
+    "Map it. The batch is the reply of the model, and each line is a tool use block. The response file is one user message with every tool result."
+   ]
+  },
+  {
+   "id": "onemsg",
+   "beat": "NAME",
+   "lines": [
+    "Rule one: return every result in one user message. The model copies the patterns that it sees earlier in the conversation.",
+    "So separate messages teach Claude to stop its parallel calls."
+   ]
+  },
+  {
+   "id": "missing",
+   "beat": "BREAK",
+   "lines": [
+    "Now suppose that bill one zero zero two does not exist. Your code still returns a result for that call, with is error set to true.",
+    "The message says what happened, and what to try next. So the model asks the user to check the I D, and it invents no bill."
+   ]
+  },
+  {
+   "id": "skip",
+   "beat": "SHOW",
+   "lines": [
+    "Rule two: if you skip a call, still return a tool result for it. Set is error, and give a reason.",
+    "For example: not executed, the preceding call failed. Every tool use block gets its own answer."
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Rule three: run tools with side effects one at a time, in order. A side effect changes something, such as a scheduled payment.",
+    "If the first write fails, you must know before the second one runs. Parallel calls are for reads that do not depend on each other."
+   ]
+  },
+  {
+   "id": "off",
+   "beat": "SHOW",
+   "lines": [
+    "The providers differ in the details. To turn parallel calls off on Claude, put disable parallel tool use inside tool choice.",
+    "The top level of the request is the wrong place for it."
+   ]
+  },
+  {
+   "id": "others",
+   "beat": "SHOW",
+   "lines": [
+    "The guide from OpenAI says to assume several calls in every response. Its parallel tool calls setting, set to false, allows zero calls or one.",
+    "Ollama supports parallel calls too."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So parallel calls are on by default. Return all the results in one message, errors included, and run the writes one at a time.",
+    "Next: the setting that controls what the model may choose, and strict mode."
+   ]
+  }
+ ]
+}

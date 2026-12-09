@@ -1,0 +1,195 @@
+{
+ "slug": "w08d1-wire",
+ "title": "Same idea, three wire formats",
+ "duration": 161.495,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 16.422,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 7.436,
+     "text": "So far, we spoke only to Claude. Your team wants a free local model for tests, and OpenAI as a backup."
+    },
+    {
+     "start": 7.836,
+     "end": 15.822,
+     "text": "The idea is the same on all three providers. The wire format is different: the exact J S O N shape that goes over the network."
+    }
+   ]
+  },
+  {
+   "id": "banks",
+   "beat": "ANALOGY + MAP",
+   "start": 16.422,
+   "end": 32.691,
+   "lines": [
+    {
+     "start": 16.822,
+     "end": 25.567,
+     "text": "Think of one transfer that you send through three banks. Each bank wants the same facts: the amount, the account and a reference. But each form puts them in different boxes."
+    },
+    {
+     "start": 25.967,
+     "end": 32.091,
+     "text": "Map it. The facts are the schema, the call and the result. The three forms are the three wire formats."
+    }
+   ]
+  },
+  {
+   "id": "claude",
+   "beat": "SHOW",
+   "start": 32.691,
+   "end": 43.088,
+   "lines": [
+    {
+     "start": 33.091,
+     "end": 42.488,
+     "text": "Claude puts the schema in input schema, and the call in a tool use block. The result goes back in a tool result, with its tool use I D."
+    }
+   ]
+  },
+  {
+   "id": "openai",
+   "beat": "SHOW",
+   "start": 43.088,
+   "end": 54.855,
+   "lines": [
+    {
+     "start": 43.488,
+     "end": 49.967,
+     "text": "OpenAI uses its Responses A P I. The schema goes in parameters, and the call in a function call item."
+    },
+    {
+     "start": 50.367,
+     "end": 54.255,
+     "text": "The result goes back in a function call output, with its call I D."
+    }
+   ]
+  },
+  {
+   "id": "ollama",
+   "beat": "SHOW",
+   "start": 54.855,
+   "end": 67.951,
+   "lines": [
+    {
+     "start": 55.255,
+     "end": 63.793,
+     "text": "Ollama has its own native A P I. The schema goes under function dot parameters, and the calls come in message dot tool calls."
+    },
+    {
+     "start": 64.193,
+     "end": 67.351,
+     "text": "Each result goes back as a message with the role tool."
+    }
+   ]
+  },
+  {
+   "id": "string",
+   "beat": "BREAK",
+   "start": 67.951,
+   "end": 82.06,
+   "lines": [
+    {
+     "start": 68.351,
+     "end": 77.255,
+     "text": "Four details catch people. First, OpenAI sends the arguments as a J S O N string, so you must parse them with J S O N loads."
+    },
+    {
+     "start": 77.655,
+     "end": 81.46,
+     "text": "In the native A P I of Ollama, the arguments are already an object."
+    }
+   ]
+  },
+  {
+   "id": "details",
+   "beat": "SHOW",
+   "start": 82.06,
+   "end": 104.439,
+   "lines": [
+    {
+     "start": 82.46,
+     "end": 95.894,
+     "text": "Second, G P T six Astra and G P T six point one Sol need the Responses A P I for tool calls. Third, OpenAI reasoning models return reasoning items with their calls."
+    },
+    {
+     "start": 96.294,
+     "end": 103.839,
+     "text": "Send those items back with your outputs. Fourth, Ollama wants one message with the role tool for each result, with the tool name set."
+    }
+   ]
+  },
+  {
+   "id": "local",
+   "beat": "PAIN",
+   "start": 104.439,
+   "end": 129.263,
+   "lines": [
+    {
+     "start": 104.839,
+     "end": 112.767,
+     "text": "Local models are less reliable at tool calls. First, run ollama show, and check that tools appears under Capabilities."
+    },
+    {
+     "start": 113.167,
+     "end": 123.099,
+     "text": "One practitioner ran twenty requests per model on a sixteen gigabyte laptop. The better seven to eight billion parameter models made a valid call about eighty to ninety percent of the time."
+    },
+    {
+     "start": 123.499,
+     "end": 128.663,
+     "text": "One model managed only about thirty percent. The author calls these numbers approximate."
+    }
+   ]
+  },
+  {
+   "id": "fails",
+   "beat": "BREAK",
+   "start": 129.263,
+   "end": 142.009,
+   "lines": [
+    {
+     "start": 129.663,
+     "end": 141.409,
+     "text": "Three failures were common. Some models wrote J S O N inside the text instead of a real call. Others gave the keys new names, or sent wrong values, such as the wrong city."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 142.009,
+   "end": 147.332,
+   "lines": [
+    {
+     "start": 142.409,
+     "end": 146.732,
+     "text": "So keep small models to three to five tools, and always check what comes back."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 147.332,
+   "end": 161.495,
+   "lines": [
+    {
+     "start": 147.732,
+     "end": 156.554,
+     "text": "The round trip is the same everywhere. Only the shape on the wire changes: OpenAI sends a string, and Ollama sends each result back with the role tool."
+    },
+    {
+     "start": 156.954,
+     "end": 160.895,
+     "text": "Next, in the Writing good tools lesson, we design tools that a model gets right."
+    }
+   ]
+  }
+ ]
+}
