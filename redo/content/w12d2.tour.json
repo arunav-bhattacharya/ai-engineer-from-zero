@@ -1,0 +1,135 @@
+{
+ "lesson": "w12d2",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w12d2.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Start with the simplest version: a model with better context from retrieval."
+    },
+    {
+     "text": "Then add guardrails, then a router and a gateway, then a cache."
+    },
+    {
+     "text": "Write actions go on top, last, because there a mistake costs money."
+    },
+    {
+     "text": "Observability runs across every layer from the first day. A framework waits."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Add one layer at a time. Add the write action last."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A message arrives. One cheap router call puts a label on it."
+    },
+    {
+     "text": "A policy question always takes the same steps: retrieve, answer, check. So it runs as a fixed workflow."
+    },
+    {
+     "text": "A bill question depends on the user and on what the tools return. So a small agent handles it."
+    },
+    {
+     "text": "Anything else gets a polite handoff, with no model call at all."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "If you can map the decision tree, use a workflow."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The agent proposes a payment of $9,000. The prompt says the limit is $10,000.",
+     "say": "The agent proposes a payment of nine thousand dollars. The prompt says the limit is ten thousand dollars."
+    },
+    {
+     "text": "But the model can ignore a prompt. So the executor checks the amount, the date and the owner in code."
+    },
+    {
+     "text": "Then the executor waits for the approval of a person."
+    },
+    {
+     "text": "Only after the yes does the executor write the payment, exactly once."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A prompt is a request. The model can ignore it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The agent pays with a token, and the token has four limits."
+    },
+    {
+     "text": "A scope says what it can pay for. A time limit makes it expire."
+    },
+    {
+     "text": "An amount cap stops a large payment, even with a valid token."
+    },
+    {
+     "text": "And a revoke switch cuts the token off at any moment."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Give each part only the access that it needs."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "DESIGN.md answers three questions: why you build it, what it does and how."
+    },
+    {
+     "text": "Each big choice gets a short, numbered ADR: context, decision and consequences."
+    },
+    {
+     "text": "Later, a new ADR replaces an old one. The old record stays, marked superseded."
+    },
+    {
+     "text": "A script checks the design doc and the ADRs, line by line."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Supersede an old ADR. Never delete it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Before you build, price one turn on each model with budget.py."
+    },
+    {
+     "text": "On Haiku 5.5, one account turn costs about a tenth of a cent.",
+     "say": "On Haiku five point five, one account turn costs about a tenth of a cent."
+    },
+    {
+     "text": "On Sonnet 5.5, the same turn costs about twenty times as much.",
+     "say": "On Sonnet five point five, the same turn costs about twenty times as much."
+    },
+    {
+     "text": "One eval run on Haiku costs about twelve cents. Put that number in your README."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Put the cost of one eval run in your README."
+   ]
+  }
+ ]
+}

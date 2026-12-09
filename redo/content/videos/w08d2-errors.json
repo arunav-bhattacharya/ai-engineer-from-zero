@@ -1,0 +1,86 @@
+{
+ "slug": "w08d2-errors",
+ "title": "Small outputs and errors the model can act on",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Now, what comes back. What a tool returns is part of the next prompt of the model, and you pay for every token of it.",
+    "A long result also fills the context window, and answers get worse as it fills."
+   ]
+  },
+  {
+   "id": "row",
+   "beat": "PAIN",
+   "lines": [
+    "Picture a raw database row. It holds long U U I Ds and internal columns that the model does not need.",
+    "The model reads every one of them, on every call."
+   ]
+  },
+  {
+   "id": "statement",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a bank statement. It shows the payee, the date and the amount. It hides the internal codes of the bank.",
+    "Map it. The statement is the tool result, and the internal codes are the raw columns. Keep the result as clean as the statement."
+   ]
+  },
+  {
+   "id": "habits",
+   "beat": "SHOW",
+   "lines": [
+    "The Anthropic tools post suggests four habits. Return names and readable I Ds instead of raw U U I Ds. Return only the fields that answer the question.",
+    "Page long results with a sensible default size, and say how many more exist. And offer a response format choice: concise or detailed."
+   ]
+  },
+  {
+   "id": "slack",
+   "beat": "SHOW",
+   "lines": [
+    "In the tests of the post, concise Slack results used about a third of the tokens."
+   ]
+  },
+  {
+   "id": "vague",
+   "beat": "BREAK",
+   "lines": [
+    "Errors need the same care. Picture the model when it gets: error, failed.",
+    "It has nothing to act on. So it apologizes, or it sends the same call again."
+   ]
+  },
+  {
+   "id": "instructive",
+   "beat": "NAME",
+   "lines": [
+    "Claude's docs ask for instructive error messages, such as: rate limit exceeded, retry after sixty seconds.",
+    "Suppose that a call has no value for a required parameter, and your tool result sets the is error flag. The docs say that Claude then tries again two or three times, with corrections, before it apologizes."
+   ]
+  },
+  {
+   "id": "examples",
+   "beat": "SHOW",
+   "lines": [
+    "An error must say what went wrong, and what to try next. Two examples. Limit must be one to ten, got fifty. Try five.",
+    "No unpaid bills match payee gas. Try an empty payee, or status any."
+   ]
+  },
+  {
+   "id": "leak",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "This care has a limit. The LangChain4j tools docs warn that raw exception text can expose sensitive data.",
+    "So write your own messages. Never send a stack trace or a S Q L error to the model."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So return small, readable results, and errors that say what to try next. A good error turns a dead end into a second try.",
+    "Next: how many tools one agent can handle, and writes that are safe to repeat."
+   ]
+  }
+ ]
+}

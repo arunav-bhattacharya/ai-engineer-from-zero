@@ -1,0 +1,187 @@
+{
+ "slug": "w08d2-inputs",
+ "title": "Make wrong calls hard to write",
+ "duration": 157.652,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 14.457,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 9.169,
+     "text": "Wrong calls, hard to write. Picture a payment form that accepts any text in the amount field. Sooner or later, someone types the word eighty."
+    },
+    {
+     "start": 9.569,
+     "end": 13.857,
+     "text": "A good form makes that mistake impossible. A tool schema can do the same."
+    }
+   ]
+  },
+  {
+   "id": "poka",
+   "beat": "NAME",
+   "start": 14.457,
+   "end": 35.468,
+   "lines": [
+    {
+     "start": 14.857,
+     "end": 25.305,
+     "text": "The Anthropic post Building effective agents calls this poka-yoke, a Japanese term for mistake-proofing. Its advice is to change the arguments, so that mistakes are harder to make."
+    },
+    {
+     "start": 25.705,
+     "end": 34.868,
+     "text": "Its coding team made a tool require absolute file paths, because the model got relative paths wrong. The team spent more time on its tools than on the overall prompt."
+    }
+   ]
+  },
+  {
+   "id": "enums",
+   "beat": "SHOW",
+   "start": 35.468,
+   "end": 47.678,
+   "lines": [
+    {
+     "start": 35.868,
+     "end": 41.171,
+     "text": "Tight inputs come from four habits. Habit one: use types and enums."
+    },
+    {
+     "start": 41.571,
+     "end": 47.078,
+     "text": "A status field that allows only unpaid, paid or any cannot hold a typo."
+    }
+   ]
+  },
+  {
+   "id": "shape",
+   "beat": "SHOW",
+   "start": 47.678,
+   "end": 59.144,
+   "lines": [
+    {
+     "start": 48.078,
+     "end": 54.454,
+     "text": "Habit two: set additional properties to false. That setting forbids every field that the schema does not list."
+    },
+    {
+     "start": 54.954,
+     "end": 58.544,
+     "text": "Then turn on strict mode. Together, they fix the shape."
+    }
+   ]
+  },
+  {
+   "id": "range",
+   "beat": "BREAK",
+   "start": 59.144,
+   "end": 72.948,
+   "lines": [
+    {
+     "start": 59.544,
+     "end": 69.014,
+     "text": "But strict mode checks the shape, not the range. Ask for a limit of five hundred, and strict mode accepts it, because five hundred is an integer."
+    },
+    {
+     "start": 69.514,
+     "end": 72.348,
+     "text": "So habit three: check ranges and meaning in your code."
+    }
+   ]
+  },
+  {
+   "id": "invent",
+   "beat": "PAIN",
+   "start": 72.948,
+   "end": 88.989,
+   "lines": [
+    {
+     "start": 73.348,
+     "end": 80.263,
+     "text": "Habit four prevents a quiet, dangerous bug. Never ask the model for a value that your code already knows."
+    },
+    {
+     "start": 80.663,
+     "end": 88.389,
+     "text": "Spring A I warns about this. Mark a parameter required when the model has no way to know its value, and the model makes one up."
+    }
+   ]
+  },
+  {
+   "id": "terminal",
+   "beat": "ANALOGY + MAP",
+   "start": 88.989,
+   "end": 105.303,
+   "lines": [
+    {
+     "start": 89.389,
+     "end": 97.885,
+     "text": "Think of a card terminal in a shop. The terminal knows its own merchant I D. The customer never types it, so no customer can pay the wrong shop."
+    },
+    {
+     "start": 98.285,
+     "end": 104.703,
+     "text": "Map it. The terminal is your code, and the merchant I D is the user I D. The customer is the model."
+    }
+   ]
+  },
+  {
+   "id": "whose",
+   "beat": "NAME",
+   "start": 105.303,
+   "end": 116.247,
+   "lines": [
+    {
+     "start": 105.703,
+     "end": 115.647,
+     "text": "Three values belong to your code. The signed-in user. The tenant, the customer company of a user in a system that serves many companies. And the current date."
+    }
+   ]
+  },
+  {
+   "id": "outofband",
+   "beat": "SHOW",
+   "start": 116.247,
+   "end": 144.118,
+   "lines": [
+    {
+     "start": 116.647,
+     "end": 125.848,
+     "text": "Pass these values to the tool directly, as out of band values that the model never sees. In good tools dot p y, the function is find bills."
+    },
+    {
+     "start": 126.248,
+     "end": 134.847,
+     "text": "The model fills payee, status and limit. Your code fills user I D from the login session, and user I D is not in the schema at all."
+    },
+    {
+     "start": 135.247,
+     "end": 143.518,
+     "text": "On the J V M, the tool context of Spring A I does the same job. So do the invocation parameters of LangChain4j."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 144.118,
+   "end": 157.652,
+   "lines": [
+    {
+     "start": 144.518,
+     "end": 153.102,
+     "text": "So make wrong calls hard to write. Use enums for choices, strict mode for the shape, your code for ranges, and your code for every value that it already knows."
+    },
+    {
+     "start": 153.502,
+     "end": 157.052,
+     "text": "Next: small results, and errors that say what to try."
+    }
+   ]
+  }
+ ]
+}

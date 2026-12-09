@@ -1,0 +1,213 @@
+/* w12d4 · Add RAG: the lesson stage. All six steps are iso, on the floor grid (x = 14i, y = 7j, i + j even),
+   with links only along U and V:
+   - Step 1: cite or refuse. The customer (U) asks the search funnel; staff docs have a cut link (V) to it; the funnel
+     (V) passes to gate 1; gate 1 (U) passes to the model, which answers with a chunk id.
+   - Step 2: one feature per request. Citations (U) and a schema (V) meet in one request; the request (U) goes to
+     Claude and gets a 400.
+   - Step 3: ids checked in code. The model (U) writes an answer with ids; the answer (V) goes to the id check in code;
+     a judge (U, dashed) checks support later.
+   - Step 4: was it retrieved? The retrieved docs (U) and the reply that cites #9 (V) meet at gate 2; gate 2 has a cut
+     link (V) to the customer; a schema form (U, dashed) checks only shape.
+   - Step 5: measure recall@k. The test set (U) goes to the search; the search (V) feeds the recall gauge.
+   - Step 6: one seam, one line. The router (V) sends policy to the stub, then to the RAG bot; the path (U) writes the
+     trace.
+   Each step is a run of beats (content/w12d4.tour.json): scene(step, beat) draws the moment a beat is spoken. */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  var STEPS = [
+    { t: 'Cite or refuse', short: 'The gates', sec: 0 },
+    { t: 'One feature per request', short: 'One feature', sec: 1 },
+    { t: 'Ids checked in code', short: 'Design B', sec: 1 },
+    { t: 'Was it retrieved?', short: 'Gate 2', sec: 2 },
+    { t: 'Measure recall@k', short: 'Recall', sec: 3 },
+    { t: 'One seam, one line', short: 'The seam', sec: 4 }
+  ];
+  var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
+  var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 318, y: y }; });
+  var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
+  var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
+  var blkAt = function (x, y) { return { x: x, y: y, a: 30, t: 24 }; };
+  var stub = function (o, h, dim) { return D.Block({ x: o.x, y: o.y, a: 30, t: 24, mat: 'slab', icon: 'file', highlight: h, dim: dim }); };
+  function kit() {
+    var pk = '', anims = [];
+    return {
+      go: function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); },
+      out: function () { return { packets: pk, anims: anims }; }
+    };
+  }
+  function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
+
+  // ---- Step 1: cite or refuse ----
+  var A = { user: G.person(-168, -70), staff: G.docs(-168, 70), find: G.funnel(-28, 0), g1: G.gate(112, -70), llm: G.model(252, 0) };
+  function cite(b) {
+    var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
+    var L = { uf: D.Connect(A.user, A.find, { id: 'uf' }) };
+    if (at(1)) L.sf = D.Connect(A.staff, A.find, { id: 'sf', variant: 'cut' });
+    if (at(2)) L.fg = D.Connect(A.find, A.g1, { id: 'fg' });
+    if (at(3)) L.gm = D.Connect(A.g1, A.llm, { id: 'gm' });
+    var ents = D.Person({ x: A.user.x, y: A.user.y, role: 'customer', face: 'right', highlight: now(0) }) +
+      D.Funnel({ x: A.find.x, y: A.find.y, in: 7, out: at(2) ? 4 : 0, highlight: now(1) }) +
+      (at(1) ? D.Docs({ x: A.staff.x, y: A.staff.y, count: 2, dim: true, enter: now(1) }) : '') +
+      (at(2) ? D.Gate({ x: A.g1.x, y: A.g1.y, state: 'open', highlight: now(2), enter: now(2) }) : '') +
+      (at(3) ? D.Model({ x: A.llm.x, y: A.llm.y, highlight: true, enter: true }) : '');
+    var over = name(A.user, 'Customer') + name(A.find, 'Search: this user only', now(1) ? 'mint' : 'plain');
+    if (at(1)) over += name(A.staff, 'Staff docs', 'danger');
+    if (at(2)) over += name(A.g1, 'Gate 1: close enough?', now(2) ? 'mint' : 'plain');
+    if (at(3)) over += name(A.llm, 'Model: cites ids', 'mint');
+    over += S({ x: -166, y: -165, text: 'How much is the late fee?', from: 'person', tail: 'bl', max: 200 });
+    if (at(3)) over += S({ x: 120, y: -178, text: 'The late fee is $30. [late-fees.md#1]', from: 'bot', tail: 'bl', max: 230 });
+    if (at(1)) over += note(b, 1, ROW[3], 'Staff docs: never in the prompt', 'danger');
+    if (at(2)) over += note(b, 2, ROW[4], 'Nothing close: refuse at once', 'sand');
+    var k = kit();
+    if (now(0)) k.go('uf', 'q', 'req', { duration: 1200 });
+    if (now(2)) k.go('fg', 'c', 'mine', { duration: 1100 });
+    if (now(3)) k.go('gm', 'm', 'mine', { duration: 1100 });
+    return Object.assign({ links: links(L), ents: ents, over: over,
+      label: 'An isometric floor. A customer asks about the late fee. The search keeps only the docs this user can read, and cuts the staff docs. Gate 1 lets four close chunks through, and the model answers with a chunk id.' }, k.out());
+  }
+
+  // ---- Step 2: one feature per request ----
+  var B = { cites: G.docs(-168, -70), schema: G.form(-168, 70), req: G.app(-28, 0), llm: G.model(112, 70) };
+  function onefeat(b) {
+    var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
+    var L = { cr: D.Connect(B.cites, B.req, { id: 'cr' }) };
+    if (at(1)) L.sr = D.Connect(B.schema, B.req, { id: 'sr' });
+    if (at(2)) L.rm = D.Connect(B.req, B.llm, { id: 'rm', variant: at(2) ? 'cut' : 'solid' });
+    var ents = D.Docs({ x: B.cites.x, y: B.cites.y, count: 3, highlight: now(0) }) + D.App({ x: B.req.x, y: B.req.y, highlight: now(2) }) +
+      (at(1) ? D.Form({ x: B.schema.x, y: B.schema.y, title: 'schema', rows: [{ label: 'answer' }, { label: 'sources' }], highlight: now(1), enter: now(1) }) : '') +
+      (at(2) ? D.Model({ x: B.llm.x, y: B.llm.y, enter: now(2) }) : '');
+    var over = name(B.cites, 'Citations: on', now(0) ? 'mint' : 'plain') + name(B.req, 'One request');
+    if (at(1)) over += name(B.schema, 'Structured output: on', now(1) ? 'mint' : 'plain');
+    if (at(2)) over += name(B.llm, 'Claude: 400 error', 'danger');
+    if (at(2)) over += note(b, 2, ROW[0], 'Incompatible in one request', 'danger');
+    if (at(3)) over += note(b, 3, ROW[1], 'Pick one design: ADR 0003', 'violet');
+    var k = kit();
+    if (now(0)) k.go('cr', 'a', 'msg', { duration: 1100 });
+    if (now(1)) k.go('sr', 'b', 'msg', { duration: 1100 });
+    if (now(2)) k.go('rm', 'r', 'poison', { duration: 1100 });
+    return Object.assign({ links: links(L), ents: ents, over: over,
+      label: 'An isometric floor. Citations and a structured output schema go into one request to Claude. The link to Claude is cut: the request returns a 400 error, so the capstone picks one design.' }, k.out());
+  }
+
+  // ---- Step 3: ids checked in code ----
+  var C = { llm: G.model(-168, -70), ans: G.receipt(-28, 0), chk: G.app(112, -70), judge: G.scales(252, 0) };
+  function design(b) {
+    var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
+    var L = { la: D.Connect(C.llm, C.ans, { id: 'la' }) };
+    if (at(1)) L.ac = D.Connect(C.ans, C.chk, { id: 'ac' });
+    if (at(3)) L.cj = D.Connect(C.chk, C.judge, { id: 'cj', variant: 'dashed' });
+    var ents = D.Model({ x: C.llm.x, y: C.llm.y, highlight: now(0) || now(2) }) + D.Receipt({ x: C.ans.x, y: C.ans.y, lines: 3, total: '[#1]', highlight: now(0) }) +
+      (at(1) ? D.App({ x: C.chk.x, y: C.chk.y, highlight: now(1), enter: now(1) }) : '') +
+      (at(3) ? D.Scales({ x: C.judge.x, y: C.judge.y, highlight: true, enter: true }) : '');
+    var over = name(C.llm, at(2) ? 'Any model, local too' : 'Model', now(2) ? 'mint' : 'plain') + name(C.ans, 'Answer + chunk ids');
+    if (at(1)) over += name(C.chk, 'Code: check the ids', now(1) ? 'mint' : 'plain');
+    if (at(3)) over += name(C.judge, 'Judge: support?', 'violet');
+    if (at(1)) over += note(b, 1, ROW[0], 'Claude, OpenAI or Ollama', 'mint');
+    if (at(2)) over += note(b, 2, ROW[1], 'Free on your Mac', 'mint');
+    if (at(3)) over += note(b, 3, ROW[2], 'Ids prove retrieval only', 'danger');
+    var k = kit();
+    if (now(0)) k.go('la', 'w', 'write', { duration: 1100 });
+    if (now(1)) k.go('ac', 'i', 'req', { duration: 1100 });
+    return Object.assign({ links: links(L), ents: ents, over: over,
+      label: 'An isometric floor. In design B, the model writes an answer with chunk ids, and code checks the ids. It runs on any provider. A judge, later, checks that the chunks support the answer.' }, k.out());
+  }
+
+  // ---- Step 4: was it retrieved? ----
+  var F = { got: G.docs(-168, -70), reply: G.receipt(-168, 70), g2: G.gate(-28, 0), user: G.person(112, -70), schema: G.form(112, 70) };
+  function gate2(b) {
+    var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
+    var L = { rg: D.Connect(F.reply, F.g2, { id: 'rg' }) };
+    if (at(1)) L.dg = D.Connect(F.got, F.g2, { id: 'dg' });
+    if (at(2)) L.gu = D.Connect(F.g2, F.user, { id: 'gu', variant: 'cut' });
+    if (at(3)) L.gs = D.Connect(F.g2, F.schema, { id: 'gs', variant: 'dashed' });
+    var ents = D.Receipt({ x: F.reply.x, y: F.reply.y, lines: 2, total: '[#9]', highlight: now(0) }) +
+      D.Gate({ x: F.g2.x, y: F.g2.y, state: 'closed', highlight: now(2) }) +
+      (at(1) ? D.Docs({ x: F.got.x, y: F.got.y, count: 4, highlight: now(1), enter: now(1) }) : '') +
+      (at(2) ? D.Person({ x: F.user.x, y: F.user.y, role: 'customer', face: 'left', enter: now(2) }) : '') +
+      (at(3) ? D.Form({ x: F.schema.x, y: F.schema.y, title: 'schema', rows: [{ label: 'answer', mark: 'ok' }, { label: 'sources', mark: 'ok' }], enter: true }) : '');
+    var over = name(F.reply, 'Reply cites #9', 'danger') + name(F.g2, 'Gate 2', now(2) ? 'mint' : 'plain');
+    if (at(1)) over += name(F.got, 'Retrieved: #0 to #3', now(1) ? 'mint' : 'plain');
+    if (at(2)) over += name(F.user, 'Customer');
+    if (at(3)) over += name(F.schema, 'Schema: shape ok', 'sand');
+    if (at(2)) over += S({ x: 96, y: -176, text: 'I do not know, based on the docs.', from: 'bot', tail: 'bl', max: 220 });
+    if (at(1)) over += note(b, 1, ROW[0], '#9 does not exist', 'danger');
+    if (at(3)) over += note(b, 3, ROW[1], 'Only code knows the ids', 'violet');
+    var k = kit();
+    if (now(0)) k.go('rg', 'r', 'poison', { duration: 1100 });
+    if (now(1)) k.go('dg', 'd', 'mine', { duration: 1100 });
+    return Object.assign({ links: links(L), ents: ents, over: over,
+      label: 'An isometric floor. A reply cites chunk #9, but the search retrieved only #0 to #3. Gate 2 compares the two, stays closed and sends a refusal. A schema form checks only the shape, and finds it fine.' }, k.out());
+  }
+
+  // ---- Step 5: measure recall@k ----
+  var R = { set: G.table(-168, -70, 4, 2), find: G.funnel(-28, 0), gauge: G.gauge(112, -70) };
+  function recall(b) {
+    var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
+    var L = {};
+    if (at(1)) { L.sf = D.Connect(R.set, R.find, { id: 'sf' }); L.fg = D.Connect(R.find, R.gauge, { id: 'fg' }); }
+    var ents = (at(1) ? D.Table({ x: R.set.x, y: R.set.y, rows: 4, cols: 2, highlight: now(1), enter: now(1) }) : '') +
+      D.Funnel({ x: R.find.x, y: R.find.y, in: 7, out: at(2) ? 1 : 4, highlight: now(0) }) +
+      (at(1) ? D.Gauge({ x: R.gauge.x, y: R.gauge.y, value: at(2) ? .5 : .1, highlight: now(2), enter: now(1) }) : '');
+    var over = name(R.find, now(0) ? 'Search: misses a chunk' : 'Search: top 4', now(0) ? 'danger' : 'plain');
+    if (at(1)) over += name(R.set, 'Test set') + name(R.gauge, at(2) ? 'Recall@4: 50%' : 'Recall@4', at(2) ? 'sand' : 'plain');
+    over += note(b, 0, ROW[0], 'No prompt saves a missed chunk', 'danger');
+    if (at(1)) over += note(b, 1, ROW[1], 'No chat call: seconds', 'mint');
+    if (at(2)) over += note(b, 2, ROW[2], 'Needs 2, gets 1', 'sand');
+    if (at(3)) over += note(b, 3, ROW[3], 'Fix: threshold, chunk text', 'violet') + note(b, 3, ROW[4], 'Then a reranker', 'violet');
+    var k = kit();
+    if (now(1)) k.go('sf', 'q', 'req', { duration: 1100 });
+    if (now(2)) k.go('fg', 'c', 'mine', { duration: 1100 });
+    return Object.assign({ links: links(L), ents: ents, over: over,
+      label: 'An isometric floor. The eval script sends the test set through the search, with no chat call. A question needs two chunks and gets one in the top 4, so the recall gauge reads 50%.' }, k.out());
+  }
+
+  // ---- Step 6: one seam, one line ----
+  var T = { route: G.signpost(-112, 0), pol: blkAt(28, -70), acc: G.person(28, 70), log: G.ledger(168, 0) };
+  function seam(b) {
+    var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
+    var real = at(1);
+    var L = { rp: D.Connect(T.route, T.pol, { id: 'rp' }), ra: D.Connect(T.route, T.acc, { id: 'ra', variant: 'dashed' }) };
+    if (at(2)) L.pl = D.Connect(T.pol, T.log, { id: 'pl' });
+    var ents = D.Signpost({ x: T.route.x, y: T.route.y, highlight: now(1), arms: [{ dir: 'V', label: 'policy', on: true }, { dir: 'U', label: 'account' }] }) +
+      (real ? D.Shelf({ x: T.pol.x, y: T.pol.y, highlight: now(1), enter: now(1) }) : stub(T.pol, now(0))) +
+      D.Person({ x: T.acc.x, y: T.acc.y, role: 'bot', face: 'right', dim: true }) +
+      (at(2) ? D.Ledger({ x: T.log.x, y: T.log.y, rows: at(3) ? 3 : 1, highlight: at(3), enter: now(2) }) : '');
+    var over = name(T.route, 'Route table') + name(T.pol, real ? 'policy.answer' : 'Policy stub', real ? 'mint' : 'plain') + name(T.acc, 'Account: a stub for now');
+    if (at(2)) over += name(T.log, 'Trace line', at(3) ? 'mint' : 'plain');
+    if (at(1)) over += note(b, 1, ROW[0], 'One line changes', 'mint');
+    if (at(2)) over += note(b, 2, ROW[1], 'Same shape: text, meta', 'violet');
+    if (at(3)) over += note(b, 3, ROW[2], 'retrieved, sources, note', 'mint');
+    var k = kit();
+    if (now(1)) k.go('rp', 'p', 'req', { duration: 1100 });
+    if (now(2)) k.go('pl', 'm', 'write', { duration: 1100 });
+    return Object.assign({ links: links(L), ents: ents, over: over,
+      label: 'An isometric floor. The route table sends policy questions to a stub. One changed line points them at policy.answer, the RAG bot. Its meta goes into the trace line: the retrieved ids, the cited ids and a note.' }, k.out());
+  }
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    return [cite, onefeat, design, gate2, recall, seam][s](b);
+  }
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    return [
+      [['Docs this user can read?', b < 1 ? 'Not filtered yet' : 'Customer docs only', b < 1 ? 'warn' : 'good'],
+        ['Close enough?', b < 2 ? 'Not checked yet' : '4 chunks pass gate 1', b < 2 ? 'warn' : 'good'], ['Answer cites?', b < 3 ? 'Not yet' : 'late-fees.md#1', b < 3 ? 'warn' : 'good']],
+      [['Citations?', 'On', 'good'], ['Structured output?', b < 1 ? 'Off' : 'On', b < 1 ? 'good' : 'warn'], ['Result?', b < 2 ? 'Not sent yet' : 'A 400 error', b < 2 ? 'warn' : 'bad']],
+      [['Who checks the ids?', b < 1 ? 'Not checked yet' : 'Code', b < 1 ? 'warn' : 'good'], ['Runs on?', b < 1 ? 'Not sure yet' : 'Any provider', b < 1 ? 'warn' : 'good'],
+        ['Proves support?', b < 3 ? 'Not asked yet' : 'No: a judge checks that', b < 3 ? 'warn' : 'bad']],
+      [['Cited id?', '#9', 'bad'], ['Retrieved?', b < 1 ? 'Not compared yet' : 'No: only #0 to #3', b < 1 ? 'warn' : 'bad'],
+        ['What the user gets?', b < 2 ? 'Not decided yet' : 'A refusal', b < 2 ? 'warn' : 'good']],
+      [['Chat calls?', b < 1 ? 'Not run yet' : 'None', b < 1 ? 'warn' : 'good'], ['Recall@4?', b < 2 ? 'Not measured yet' : '50%', b < 2 ? 'warn' : 'bad'],
+        ['First fix?', b < 3 ? 'Not picked yet' : 'The threshold', b < 3 ? 'warn' : 'good']],
+      [['Policy path?', b < 1 ? 'A stub' : 'The RAG bot', b < 1 ? 'warn' : 'good'], ['Lines changed?', b < 1 ? 'None yet' : 'One', b < 1 ? 'warn' : 'good'],
+        ['In the trace?', b < 3 ? 'Route and time' : 'Ids and a note', b < 3 ? 'warn' : 'good']]
+    ][s];
+  }
+  window.LESSON_STAGE = {
+    id: 'w12d4', title: 'Add RAG', level: 'Intermediate',
+    legend: [['question', '#f3b47f'], ['chunk', '#9fd28f'], ['message', '#efb041', 1], ['write', '#5d5466', 1]],
+    viewBox: [-440, -232, 880, 412],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
+  };
+})();

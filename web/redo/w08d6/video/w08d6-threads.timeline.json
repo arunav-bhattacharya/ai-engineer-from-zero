@@ -1,0 +1,169 @@
+{
+ "slug": "w08d6-threads",
+ "title": "Save chat threads in a database",
+ "duration": 127.857,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 14.412,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 7.906,
+     "text": "The chart, kept in a database. The file memory dot p y keeps the chat in a Python list, so a restart forgets it."
+    },
+    {
+     "start": 8.306,
+     "end": 13.812,
+     "text": "A real app saves each conversation as a thread: one I D, with its messages stored in order."
+    }
+   ]
+  },
+  {
+   "id": "cabinet",
+   "beat": "ANALOGY + MAP",
+   "start": 14.412,
+   "end": 29.836,
+   "lines": [
+    {
+     "start": 14.812,
+     "end": 23.259,
+     "text": "Back to the doctor. The clinic keeps each chart in a filing cabinet, not on the desk. Each visit adds pages, and the chart survives the night."
+    },
+    {
+     "start": 23.659,
+     "end": 29.236,
+     "text": "Map it. The cabinet is your database, a chart is a thread, and the pages are the messages."
+    }
+   ]
+  },
+  {
+   "id": "tables",
+   "beat": "SHOW",
+   "start": 29.836,
+   "end": 42.536,
+   "lines": [
+    {
+     "start": 30.236,
+     "end": 36.758,
+     "text": "The file threads dot p y uses two tables. The threads table holds the owner, the summary and the last update."
+    },
+    {
+     "start": 37.158,
+     "end": 41.936,
+     "text": "The messages table holds one row per message. The same two tables work in Postgres."
+    }
+   ]
+  },
+  {
+   "id": "steps",
+   "beat": "SHOW",
+   "start": 42.536,
+   "end": 61.688,
+   "lines": [
+    {
+     "start": 42.936,
+     "end": 49.355,
+     "text": "Each turn follows four steps. One: load the summary and the messages after it. Two: call the model."
+    },
+    {
+     "start": 49.755,
+     "end": 55.207,
+     "text": "Three: save the question and the reply in one transaction, so that a crash never leaves half a turn."
+    },
+    {
+     "start": 55.607,
+     "end": 61.088,
+     "text": "Four: when more than ten messages wait, fold the oldest into the summary, and keep the newest six."
+    }
+   ]
+  },
+  {
+   "id": "owner",
+   "beat": "GUARDRAIL",
+   "start": 61.688,
+   "end": 73.946,
+   "lines": [
+    {
+     "start": 62.088,
+     "end": 67.145,
+     "text": "Three rules carry over from your payment services. Rule one: check the owner."
+    },
+    {
+     "start": 67.545,
+     "end": 73.346,
+     "text": "Take the user I D from the login session, and refuse a thread that belongs to someone else."
+    }
+   ]
+  },
+  {
+   "id": "retain",
+   "beat": "SHOW",
+   "start": 73.946,
+   "end": 81.999,
+   "lines": [
+    {
+     "start": 74.346,
+     "end": 81.399,
+     "text": "Rule two: set a retention rule, such as: delete threads idle for ninety days. Then run it on a schedule."
+    }
+   ]
+  },
+  {
+   "id": "delete",
+   "beat": "SHOW",
+   "start": 81.999,
+   "end": 98.889,
+   "lines": [
+    {
+     "start": 82.399,
+     "end": 90.889,
+     "text": "Rule three: make delete this chat complete. Delete the thread, its summary and every message. Logs and saved facts count too."
+    },
+    {
+     "start": 91.289,
+     "end": 98.289,
+     "text": "Article seventeen of the G D P R, the data protection law of the E U, asks for erasure without undue delay."
+    }
+   ]
+  },
+  {
+   "id": "frameworks",
+   "beat": "SHOW",
+   "start": 98.889,
+   "end": 114.657,
+   "lines": [
+    {
+     "start": 99.289,
+     "end": 108.361,
+     "text": "Agent frameworks do this for you. Sessions in the OpenAI Agents S D K store history by session I D, in S Q Lite or Postgres."
+    },
+    {
+     "start": 108.761,
+     "end": 114.057,
+     "text": "The LangGraph hands-on lesson shows checkpointers, which save state by thread I D."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 114.657,
+   "end": 127.857,
+   "lines": [
+    {
+     "start": 115.057,
+     "end": 123.918,
+     "text": "So keep each chat as a thread in a database. Check the owner on every load, save each turn in one transaction, and make deletion complete."
+    },
+    {
+     "start": 124.318,
+     "end": 127.257,
+     "text": "Next: long-term memory, and what to keep out of it."
+    }
+   ]
+  }
+ ]
+}

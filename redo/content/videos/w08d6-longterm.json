@@ -1,0 +1,95 @@
+{
+ "slug": "w08d6-longterm",
+ "title": "Long-term memory, and what to keep out",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Long-term memory is what survives after the chat ends. Willison calls an extra set of tools the most promising approach.",
+    "The agent saves and reads notes through tools, the same way it reads bills."
+   ]
+  },
+  {
+   "id": "tool",
+   "beat": "SHOW",
+   "lines": [
+    "Claude ships one such tool. The memory tool works on files, on Claude four and later models.",
+    "Its commands are view and create, string replace and insert, and delete and rename."
+   ]
+  },
+  {
+   "id": "yourside",
+   "beat": "NAME",
+   "lines": [
+    "The tool runs on your side. In the words of the docs, memory lives entirely in your application.",
+    "Paths start with slash memories, and your handler maps them to real storage, such as a folder for each user."
+   ]
+  },
+  {
+   "id": "example",
+   "beat": "SHOW",
+   "lines": [
+    "Suppose that the model asks to create the file preferences dot m d, with the text: prefers to pay on the first.",
+    "Your code writes it into the folder of this user. In a later chat, the model calls view first, and reads the note back."
+   ]
+  },
+  {
+   "id": "prompt",
+   "beat": "SHOW",
+   "lines": [
+    "The A P I also adds two instructions to the prompt. One says: always view your memory directory before doing anything else.",
+    "The other tells the model to expect a reset of its context window at any moment."
+   ]
+  },
+  {
+   "id": "products",
+   "beat": "SHOW",
+   "lines": [
+    "Products choose differently. ChatGPT adds past details to the prompt automatically. The chat memory of Claude started blank each time, and it searched past chats through tools when needed.",
+    "Willison preferred the visible tool approach, to understand what goes into the context."
+   ]
+  },
+  {
+   "id": "keepout",
+   "beat": "NAME",
+   "lines": [
+    "Some things must never go into memory. Card numbers, C V Vs and PINs. Passwords, A P I keys and session tokens. Full bank account and routing numbers.",
+    "And anything that only a fresh, authorized lookup can answer, such as balances and payment status."
+   ]
+  },
+  {
+   "id": "monday",
+   "beat": "BREAK",
+   "lines": [
+    "The last item is easy to miss. A balance saved on Monday is wrong on Tuesday.",
+    "So save stable facts, such as: prefers to pay on the first. Read live state through tools, every time."
+   ]
+  },
+  {
+   "id": "filter",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The Claude docs say that the model usually refuses to write sensitive information, and they suggest validation that strips sensitive data.",
+    "The remember function in memory dot p y refuses any fact that looks like a card number, or holds a word such as password. The check is a crude regular expression, so treat it as the last line of defense."
+   ]
+  },
+  {
+   "id": "habits",
+   "beat": "SHOW",
+   "lines": [
+    "Three more habits come from the memory tool docs. Scope everything per user. Cap the size of each file or fact.",
+    "And expire what nobody uses. The file memory dot p y drops facts older than one hundred eighty days."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So keep long-term memory as tools on your side. Save stable facts, read live state through tools, and keep secrets out.",
+    "Next: memory as an attack surface."
+   ]
+  }
+ ]
+}

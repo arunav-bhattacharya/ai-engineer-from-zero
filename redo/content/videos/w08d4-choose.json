@@ -1,0 +1,102 @@
+{
+ "slug": "w08d4-choose",
+ "title": "Three requests, three decisions",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "A test that tells you when a workflow wins. Anthropic's advice is to start simple.",
+    "Agentic systems trade latency and cost for better performance. So use one only when the gain is worth it."
+   ]
+  },
+  {
+   "id": "test",
+   "beat": "SHOW",
+   "lines": [
+    "Choose a workflow when you can write the steps down in advance, and a rule decides the outcome.",
+    "Also choose one when the same input must give the same path, and when cost and time matter. And choose one when you want to test each step alone."
+   ]
+  },
+  {
+   "id": "rule",
+   "beat": "NAME",
+   "lines": [
+    "If you can write the steps down, build a workflow. Most bill-payment features pass this test."
+   ]
+  },
+  {
+   "id": "r1",
+   "beat": "SHOW",
+   "lines": [
+    "Now try three requests. Request one: send a reminder three days before each due date.",
+    "The steps are easy to write down. Query the bills, compare the dates, and send a message. A template is enough, with no agent, and perhaps no model."
+   ]
+  },
+  {
+   "id": "r2",
+   "beat": "SHOW",
+   "lines": [
+    "Request two: answer questions about fees from the policy docs. The steps are known: search, then answer with citations.",
+    "That plan is your RAG bot, and the bot is a workflow. The model writes the answer, and your code fixes the path."
+   ]
+  },
+  {
+   "id": "r3",
+   "beat": "PAIN",
+   "lines": [
+    "Request three: find out why the AutoPay of a customer failed three months in a row, and suggest a fix.",
+    "The cause can be a closed bank account, a new due date, or a card limit. Each answer leads to a different next lookup.",
+    "If you write every branch by hand, the code is slow to build and easy to break."
+   ]
+  },
+  {
+   "id": "party",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a train and a search party. A train follows a track that someone laid in advance. A search party goes where each clue leads.",
+    "Map it. The track is a workflow, and the search party is an agent. Request three needs a search party."
+   ]
+  },
+  {
+   "id": "signs",
+   "beat": "NAME",
+   "lines": [
+    "The guide from OpenAI lists the same signs: complex decisions that need judgment, rules too tangled to maintain, and a lot of unstructured data."
+   ]
+  },
+  {
+   "id": "bound",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now bound the agent. Give it only read tools, plus a tool that sends the case to a person. Cap it at eight steps, and send its suggested fix to a person to approve.",
+    "Then wrap it in a workflow. Timeouts and runs that hit the cap go to the support queue."
+   ]
+  },
+  {
+   "id": "razorpay",
+   "beat": "SHOW",
+   "lines": [
+    "Real systems often mix both. The merchant-risk agent of Razorpay began as a workflow, and it hit branch explosion at up to forty nodes.",
+    "It moved to a single agent, and then to a planner with parallel data fetchers. Fixed rules in code still run before any model call."
+   ]
+  },
+  {
+   "id": "tau",
+   "beat": "BREAK",
+   "lines": [
+    "Agents also cost about four times the tokens of a chat, and their paths change from run to run. Sierra's tau bench shows the reliability problem.",
+    "The best G P T four oh agent passed under fifty percent of the tasks. On retail tasks, a pass on all eight tries of a task fell to about twenty-five percent."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So if you can write the steps down, build a workflow. Keep the agent for the part whose path depends on what it finds, and wrap that agent in a workflow.",
+    "Next, in the Agent patterns lesson, five shapes from one building block."
+   ]
+  }
+ ]
+}

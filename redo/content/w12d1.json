@@ -1,0 +1,475 @@
+{
+ "id": "w12d1",
+ "title": "Pick and scope the project",
+ "minutes": 40,
+ "goal": "By the end, you can frame your capstone on one canvas and cut it to three jobs and one write action. You can also write a SCOPE.md with metrics that a script checks.",
+ "guess": {
+  "q": "A hiring manager opens your capstone repo. Several practitioner posts agree on what makes it stand out. What is it?",
+  "options": [
+   "A multi-agent framework with five specialist agents",
+   "A polished chat UI with a dark mode",
+   "A README with eval numbers, cost and latency, and a failure that you found and fixed",
+   "Calls to the newest and largest model"
+  ],
+  "answer": 2,
+  "why": "These posts give the opinions of people who hire, with no hiring data behind them. They agree that eval numbers and failure stories are rare. A thin wrapper around one model call is common, and it counts against you."
+ },
+ "terms": [
+  {
+   "term": "Capstone",
+   "plain": "A final project that joins the skills of a course into one system that works."
+  },
+  {
+   "term": "Thin wrapper",
+   "plain": "An app whose only AI part is one model call, with no engineering around it."
+  },
+  {
+   "term": "Scope",
+   "plain": "A short written list of what the project does and what it does not do."
+  },
+  {
+   "term": "Write action",
+   "plain": "A step that changes data or moves money, such as a scheduled payment."
+  },
+  {
+   "term": "Success metric",
+   "plain": "A number that says whether the project works, at the user, product or model level."
+  },
+  {
+   "term": "Guardrail metric",
+   "plain": "A number that you do not try to improve. It must not get worse."
+  }
+ ],
+ "sections": [
+  {
+   "h": "What the capstone has to prove",
+   "body": "Picture a hiring manager with your repo open and five minutes before the next call. What do they read first? And what makes them stay?\n\nFrom this lesson to the end of the capstone, you build one project from four parts that you already have:\n\n- the RAG bot (w05d7)\n- the eval suite (w07d7)\n- the 3-tool agent (w08d7)\n- the approval step (w09d4)\n\nThe project has two readers. The first reader is you, because here the parts finally meet. The second reader is a hiring manager, who gives it a few minutes.\n\nWhat do those few minutes look for? The best sources here are blogs by practitioners and founders. No AI lab or bank publishes its hiring loop. So treat the list below as advice from people who hire. It is worth your time, because the posts agree with each other:\n\n- Eval numbers: the metric, the baseline (the score of the simplest version that you started from) and the result. [gitGood.dev](https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026) calls eval \"the rarest skill in AI engineering\".\n- Failure handling: what the app does on wrong answers, on injection attempts (text that tries to override your instructions) and on cost spikes.\n- Cost per request and p95 latency (the time that 95% of requests beat), written down.\n- A README that carries the project. The same post says \"The README is the project.\"\n- A failure story. [A founder in The AI Journal](https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/) says that the probe is \"Walk me through a production AI system that broke.\"\n\nWhat counts against you is a thin wrapper: one model call with nothing around it. A \"talk to your PDF\" app with no retrieval numbers is the usual example.\n\nSo the capstone must show numbers and a failure that you fixed. Next, we pick the project that carries them.",
+   "refs": [
+    {
+     "title": "AI side projects that actually get you hired in 2026 (gitGood.dev)",
+     "url": "https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026",
+     "kind": "read"
+    },
+    {
+     "title": "What we actually look for when hiring an AI engineer (The AI Journal)",
+     "url": "https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/",
+     "kind": "read"
+    },
+    {
+     "title": "Re-thinking candidate take-homes in the AI era (Rootly)",
+     "url": "https://rootly.com/blog/re-thinking-candidates-take-homes-in-the-ai-era-transcripts-over-code.md",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "See what you already have",
+    "minutes": 3,
+    "steps": [
+     "Save `w12/inventory.py` below and run it. It only reads files.",
+     "Count the `ok` lines. Each one is a part that you import. You do not build it again.",
+     "If `rag/index/chunks.json` says MISS, run `uv run python -m rag.ingest`. Then run the inventory again."
+    ],
+    "expect": "One line per part, such as `ok    rag/ask.py   file   Weeks 5 and 6   the policy path: cite or refuse`. If you built every earlier project, each line says `ok`. A `MISS` line names where the part comes from, so you know which project to finish first.",
+    "code": {
+     "lang": "python",
+     "title": "w12/inventory.py",
+     "src": "# w12/inventory.py\n\"\"\"Which earlier parts does the capstone reuse, and are they in your repo? Reads files only, no model calls.\nRun from the repo root: uv run python w12/inventory.py\n\"\"\"\nfrom pathlib import Path\n\nROOT = Path(__file__).parent.parent\nPARTS = [  # (path, what the capstone uses it for, where it comes from)\n    (\"llm.py\", \"chat() and embed() for every local call\", \"Week 3\"),\n    (\"rag/ask.py\", \"the policy path: cite or refuse\", \"Weeks 5 and 6\"),\n    (\"rag/index/chunks.json\", \"the built index of the fake docs\", \"Week 5\"),\n    (\"evals/checks.py\", \"the card-number check\", \"Week 7\"),\n    (\"evals/judge.py\", \"the faithfulness judge\", \"Week 7\"),\n    (\"evals/retrieval_eval.py\", \"recall@4 for the policy path\", \"Week 7\"),\n    (\"w08/billpay_tools.py\", \"the two read tools\", \"Week 8\"),\n    (\"rag_agent\", \"agentic RAG, a swap-in for the policy path\", \"Week 8\"),\n    (\"lg\", \"approvals as a graph interrupt (a reference)\", \"Week 8\"),\n    (\"rag_sql\", \"text-to-SQL (left out on purpose)\", \"Week 6\"),\n    (\"mas\", \"multi-agent (left out on purpose)\", \"Week 9\"),\n    (\"ui\", \"the chat UI (Week 13)\", \"Week 10\"),\n    (\"feedback\", \"user feedback signals (Week 13)\", \"Week 10\"),\n]\n\nfor path, use, week in PARTS:\n    p = ROOT / path\n    size = f\"{sum(1 for f in p.rglob('*.py'))} .py files\" if p.is_dir() else (\"file\" if p.exists() else \"\")\n    print(f\"{'ok  ' if p.exists() else 'MISS'}  {path:<24} {size:<12} {week:<14} {use}\")\n",
+     "run": "uv run python w12/inventory.py"
+    }
+   }
+  },
+  {
+   "h": "Three projects to choose from",
+   "body": "You have a free evening and three ideas for the project. Which one do you start? Most people pick the most impressive idea. Then they spend the evening on plumbing.\n\nThe course default is the Bill-pay helper. It is an assistant for Acme BillPay, the fake bill-payment product of the RAG lessons. It has three jobs:\n\n- Answer policy questions from the Acme BillPay docs with a cited source, or say that it does not know.\n- Look up the bills and the payment status of the user through read tools.\n- Prepare one payment. The user must approve it before it runs.\n\nIt reuses what you already built, in place:\n\n- the RAG bot in `rag/` (w05d7 and w06d6), which answers from the docs and cites its sources\n- the eval kit in `evals/` (w07d7), which runs test cases and scores the replies\n- the bill tools in `w08/billpay_tools.py` (w08d7), which look up bills and payments\n- the approval step (w08d9 and w09d4), where a person says yes before money moves\n\nThe capstone code goes in `helper/`, at the root of your course repo. It imports these parts where they are, so you copy nothing. Every example of the capstone uses it.\n\nTwo alternatives use the same building blocks:\n\n- Dispute desk helper: it answers from a fake dispute policy, finds the fake charge and drafts a case that a person approves.\n- On-call runbook helper: it answers from fake runbooks, reads a fake service status and opens one ticket after approval.\n\nHow do you choose? [gitGood.dev](https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026) suggests a tool that you use yourself, because then you care about its failures. If you are not sure, take the default. Every lesson of the capstone works for all three.\n\nNext, we cut the project that you chose down to a size that you can finish.",
+   "refs": [
+    {
+     "title": "AI side projects that actually get you hired in 2026 (gitGood.dev)",
+     "url": "https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026",
+     "kind": "read"
+    },
+    {
+     "title": "openai-cs-agents-demo: a customer service agents demo (OpenAI, GitHub)",
+     "url": "https://github.com/openai/openai-cs-agents-demo",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Run the three jobs with the parts you have",
+    "minutes": 4,
+    "steps": [
+     "Job 1, free on Ollama: `uv run python -m rag.ask \"When does AutoPay run?\"`.",
+     "Jobs 2 and 3, with no model: `uv run python w08/billpay_db.py && uv run python w08/billpay_tools.py`.",
+     "Look at the two lines that schedule a payment. The write tool of w08d7 scheduled the payment the moment it ran."
+    ],
+    "expect": "A cited answer such as `bot> AutoPay runs 2 days before the due date. [autopay.md#2]`. Then the test of w08d7: two City Power bills, a payment ID with `\"repeat\": false`, the same ID with `\"repeat\": true`, and an error for BILL-2001. In w08d7, the approval was a question inside the agent loop. The capstone keeps the read tools and splits the write into three steps: request, approve and execute (w12d5)."
+   }
+  },
+  {
+   "h": "Small on purpose",
+   "body": "Picture the plan on a whiteboard: five agents, a vector database cluster and a voice interface. It looks great in the first meeting. At the end of the capstone, no part of it works from end to end.\n\nA project that is too big is a common capstone mistake. Five agents, a cluster and voice do not fit into the time of the capstone. And if they did, they prove less than one small system that works and has numbers.\n\nThe sources agree on a simple start:\n\n- [Anthropic's \"Building effective agents\"](https://www.anthropic.com/engineering/building-effective-agents) says to find \"the simplest solution possible\".\n- The same post says that one model call with retrieval and examples is often enough.\n- [Chip Huyen's platform guide](https://huyenchip.com/2024/07/25/genai-platform.html) says to \"start from the simplest architecture\".\n- [12-factor agents](https://github.com/humanlayer/12-factor-agents), a public list of design rules for agents, names \"Small, Focused Agents\" as factor 10.\n\nReal deployments look the same. In late 2025, [Menlo Ventures](https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/) found that only 16% of enterprise deployments were \"true agents\", where the model picks its own steps. Most were fixed workflows: code sets the steps, and the model fills in each one.\n\nWhy does small win? Each step of a turn can fail. If each step works 95% of the time, three steps in a row work 86% of the time, and twelve steps only 54%. So the capstone gets two hard limits:\n\n- At most three jobs. A fourth job is your next project.\n- Exactly one write action: the one thing that changes data or moves money. Here, it schedules a payment.\n\n**Keep three jobs and one write action. Cut the rest, and write down why.**\n\nNext, we frame the product on one page, before any code.",
+   "refs": [
+    {
+     "title": "Building effective agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "kind": "read"
+    },
+    {
+     "title": "Building a generative AI platform (Chip Huyen)",
+     "url": "https://huyenchip.com/2024/07/25/genai-platform.html",
+     "kind": "read"
+    },
+    {
+     "title": "2025: the state of generative AI in the enterprise (Menlo Ventures)",
+     "url": "https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Why every extra step costs you",
+    "minutes": 2,
+    "steps": [
+     "Save `w12/chain_math.py` below and run it.",
+     "Change `STEP` to `0.99` and run it again.",
+     "Find the row for one account turn of your w08d7 agent: a router call, two tool calls and an answer."
+    ],
+    "expect": "Five rows: 95%, 86%, 77%, 66% and 54% of turns work for 1, 3, 5, 8 and 12 steps. At 0.99, 12 steps still give about 89%. The model is rough, and 0.95 is an example number. It still shows why three jobs and few steps are easier to make reliable.",
+    "code": {
+     "lang": "python",
+     "title": "w12/chain_math.py",
+     "src": "# w12/chain_math.py\n\"\"\"Why small wins: if each step of a turn works 95% of the time, how often does the whole turn work?\nA rough model: it treats steps as independent, and 0.95 is an example number, not a measurement.\nRun from the repo root: uv run python w12/chain_math.py\n\"\"\"\nSTEP = 0.95\n\nfor steps in (1, 3, 5, 8, 12):\n    print(f\"{steps:2} step{'s' if steps > 1 else ' '} in a row: {STEP ** steps:4.0%} of turns work end to end\")\n",
+     "run": "uv run python w12/chain_math.py"
+    }
+   }
+  },
+  {
+   "h": "Frame the product on one canvas",
+   "body": "Picture a team that builds for a month. Then someone in a review asks one question: can a SQL query do this? Nobody has a good answer.\n\nStart with that question, which many teams skip: does this need AI at all? [Chip Huyen's book AI Engineering](https://github.com/chiphuyen/aie-book) opens its chapter on the plan of an AI application with it. If a rule or a SQL query does the job, write that instead. It is cheaper, faster and easier to test.\n\nThen frame the product before you scope it. An AI project canvas is one page of short answers that you fill in before any code. The idea comes from [the AI Canvas of Agrawal, Gans and Goldfarb](https://hbr.org/2018/04/a-simple-tool-to-start-making-decisions-with-the-help-of-ai) in Harvard Business Review. The canvas of this course has nine fields, tuned for an LLM app:\n\n1. Problem: what hurts today, in the words of the user.\n2. Users: who has the problem, and how often.\n3. Job to be done: the task that the user hands to the helper.\n4. Data: what the model reads, and who can see it.\n5. Model approach: can plain code do it? If not, is RAG, tools or an agent enough?\n6. Risks: the cost of a wrong answer, a leak or an injected prompt.\n7. Human in the loop: where a person checks or approves, and what happens on silence.\n8. Cost: an example price per turn, times the turns per day.\n9. Upkeep: the model that you pin (the exact version, so it cannot change under you), its retirement date and when you run the evals again.\n\nThe last four fields are where AI work differs most from normal backend work. Give them the most care. The template `helper/CANVAS.md` takes about 15 minutes.\n\nThen turn the canvas into `SCOPE.md`, the one-page contract that you build against. It keeps four canvas fields, such as the problem and the data, and adds two: success metrics and out of scope. Out of scope is how you defend what you left out. [A hiring manager at Towards AI](https://www.louisbouchard.ai/ai-engineer-interviews/) says to be ready to do exactly that.\n\nWrite both files before any code. A cut on a page costs a minute. A cut in a half-built repo costs days. `helper/scope_lint.py` is a lint: a small script that checks a file for missing pieces. For example, it flags a metric with no number, or a Data section that never says that the data is fake. It runs in one second.\n\nNext, we give every metric a number.",
+   "refs": [
+    {
+     "title": "A simple tool to start making decisions with the help of AI (Harvard Business Review)",
+     "url": "https://hbr.org/2018/04/a-simple-tool-to-start-making-decisions-with-the-help-of-ai",
+     "kind": "read"
+    },
+    {
+     "title": "AI Engineering: book resources and chapter summaries (Chip Huyen)",
+     "url": "https://github.com/chiphuyen/aie-book",
+     "kind": "read"
+    },
+    {
+     "title": "How to write design docs for machine learning systems (Eugene Yan)",
+     "url": "https://eugeneyan.com/writing/ml-design-docs/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Start the canvas",
+    "minutes": 5,
+    "steps": [
+     "Create the package: `mkdir -p helper && touch helper/__init__.py`.",
+     "Save `helper/CANVAS.md` from the Code section. Open it with `code helper/CANVAS.md`.",
+     "Fill in two fields now: Does it need AI at all, and Risks.",
+     "Count the blanks that are left: `grep -c '____' helper/CANVAS.md`."
+    ],
+    "expect": "The count starts at 21 and drops as you fill in fields. If your answer to the first field is that a SQL query does the job, you found a project that needs no model. That is a fine result."
+   }
+  },
+  {
+   "h": "Metrics at three levels, plus guardrails",
+   "body": "Your scope says \"fast answers\". Then a demo takes nine seconds, and nobody can say whether it failed. A metric without a number is a wish.\n\n\"Fast answers\" can never fail a test. \"p95 under 4 seconds per turn\" can. Set numbers at three levels, from the user down to the model. [The guide of Google Cloud to gen AI KPIs](https://cloud.google.com/transform/gen-ai-kpis-measuring-ai-success-deep-dive) splits metrics in a similar way:\n\n- Outcome: what changes for the user or the business, such as fewer \"when is my payment due?\" tickets.\n- Product: how people use the helper, such as the share of questions solved with no hand-off to a person.\n- Model and system: eval accuracy, faithfulness (the answer says only what its chunks say), p95 latency and cost per request.\n\nEach level serves the one above it. A better eval score matters only if the product number moves too.\n\nEach target is also your definition of good enough. Agree on it before launch, so nobody moves the goal later. Then expect the last stretch to be slow. [The LinkedIn team reported](https://thenewstack.io/5-lessons-from-linkedins-first-foray-into-genai-development/) that it reached 80% of its planned experience in the first month. To get near 95% took four more months. So plan for a fast first demo and a long tail of fixes.\n\nThen add guardrail metrics. A guardrail metric is a number that you do not try to improve. It must not get worse. [The experimentation team at Spotify](https://engineering.atspotify.com/2024/3/risk-aware-product-decisions-in-a-b-tests-with-multiple-metrics) ships a change only if a success metric improves and no guardrail gets worse past a set margin. For the Bill-pay helper:\n\n- payments that run without approval: always 0\n- full card numbers in replies or logs: always 0\n- refusals on in-scope questions: under 5%\n\nBe honest about the top level. A capstone has no real users, so its outcome is a written guess that you cannot measure yet. You can test the other two levels in the capstone.\n\n**A metric without a number is a wish. Give each metric a number.**\n\nNext, we make sure that every number comes from fake data.",
+   "refs": [
+    {
+     "title": "KPIs for gen AI: a deep dive (Google Cloud)",
+     "url": "https://cloud.google.com/transform/gen-ai-kpis-measuring-ai-success-deep-dive",
+     "kind": "read"
+    },
+    {
+     "title": "Risk-aware product decisions in A/B tests with multiple metrics (Spotify Engineering)",
+     "url": "https://engineering.atspotify.com/2024/3/risk-aware-product-decisions-in-a-b-tests-with-multiple-metrics",
+     "kind": "read"
+    },
+    {
+     "title": "5 lessons from LinkedIn's first foray into GenAI development (The New Stack)",
+     "url": "https://thenewstack.io/5-lessons-from-linkedins-first-foray-into-genai-development/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Lint a scope, then break it",
+    "minutes": 3,
+    "steps": [
+     "Save `helper/SCOPE.md` and `helper/scope_lint.py` from the Code section.",
+     "Run `uv run python helper/scope_lint.py`.",
+     "Change the System line to `- System: p95 fast, and cheap per turn` and run it again.",
+     "Undo the change."
+    ],
+    "expect": "First `PASS  SCOPE.md: 3 jobs, scope looks testable`. After the change: `FAIL  Success metric has no number: - System: p95 fast, and cheap per turn`. The name p95 is not a target. A number of seconds is a target."
+   }
+  },
+  {
+   "h": "Fake data only",
+   "body": "You work on a payments platform. The real data is one query away, and it looks so much better in a demo. Do not use it.\n\nBuild on fake data and nothing else. Keep all of these out:\n\n- the documents and the code of your employer\n- real customer data\n- real card numbers\n\nBefore you publish, also read the policy of your employer on side projects. That last point is the advice of this course. It is not a quoted rule.\n\nThe fake data for the Bill-pay helper comes from three places:\n\n- Policy docs: the made-up Acme BillPay docs of the RAG lessons.\n- Users and bills: Faker, a Python library that makes realistic fake names and numbers. A fixed seed (the start number for its random choices) makes every run give the same data (w12d3).\n- Cards: only the last 4 digits of a Stripe test card, such as 4242. Stripe, a payments company, publishes these fake card numbers for tests.\n\n[The testing docs of Stripe](https://docs.stripe.com/testing) tell you not to use real card details, and its services agreement forbids tests with real payment details. Your capstone follows the same rule, though it never talks to Stripe.\n\nNext, a worked example puts all of this on one page, with a script that checks it.",
+   "refs": [
+    {
+     "title": "Testing: test cards (Stripe docs)",
+     "url": "https://docs.stripe.com/testing",
+     "kind": "docs"
+    },
+    {
+     "title": "Faker documentation (Python)",
+     "url": "https://faker.readthedocs.io/en/master/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Catch a card number",
+    "minutes": 2,
+    "steps": [
+     "Add this line at the end of `helper/SCOPE.md`, under Data: `Test card: 4242 4242 4242 4242`.",
+     "Run `uv run python helper/scope_lint.py`.",
+     "Delete the line and run it again."
+    ],
+    "expect": "`FAIL  a full card number appears in the file; keep only the last 4 digits`, then PASS again. The lint uses `CARD_RE` from your `evals/checks.py` of w07d4, so the scope and the evals agree on the shape of a card number."
+   }
+  }
+ ],
+ "analogy": "Scoping a capstone is like the first release of a payments feature. The read-only screens ship first. The one button that moves money comes later, behind a feature flag and an approval. Nobody ships payments, refunds and disputes in release one.\n\nThe analogy breaks in one place. A real release has customers who wait for it. The main reader of your capstone is a reviewer who reads the README.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "Scope the on-call runbook helper",
+  "steps": [
+   {
+    "say": "Start with the problem in one sentence, in the words of the user. Everything else in the scope serves this sentence, so it comes first.",
+    "code": "## Problem\nOn-call engineers search five wikis at 3 am. The helper finds the\nrunbook step and the service status, and opens a ticket when asked.",
+    "lang": "markdown"
+   },
+   {
+    "say": "List every job that you can think of, then cut to three:\n\n- Restarts of services go. A restart is a second write action, and the riskiest one.\n- Pages to people go too.\n- One ticket stays, because it is low risk and easy to test.",
+    "code": "## Jobs\n1. Answer from the fake runbooks, citing the runbook and step.\n2. Read fake service status and the last 10 fake alerts.\n3. Open one ticket, after the engineer approves it.",
+    "lang": "markdown"
+   },
+   {
+    "say": "Give each metric a number, at each level. The ticket job is the risky one, so its guardrail is the strictest. pass^3 means that all three runs of a case must pass. w12d6 explains it.",
+    "code": "## Success metrics\n- Outcome (a guess): the right runbook step found in under 2 minutes\n- Product: 70% of questions solved without paging a second engineer\n- Model: 85% of runbook eval cases pass, each with a cited step\n- System: p95 under 5 seconds per turn\n- Guardrail: 0 tickets without approval, 0 duplicates (100% pass^3)",
+    "lang": "markdown"
+   },
+   {
+    "say": "Write at least three out-of-scope items. Each one is a question that an interviewer can ask, so think of the reason now.",
+    "code": "## Out of scope\n- Restarting or scaling services\n- Paging or calling people\n- Reading real logs or real alerts",
+    "lang": "markdown"
+   },
+   {
+    "say": "Run the lint. The first run fails, because the Data section never says that the data is fake. Fix that one line, and run it again.",
+    "code": "$ uv run python helper/scope_lint.py\nFAIL  Data: say plainly that all data is fake\n$ uv run python helper/scope_lint.py\nPASS  SCOPE.md: 3 jobs, scope looks testable",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "markdown",
+   "title": "helper/CANVAS.md",
+   "src": "# Canvas: ____ (project name)\nFill in each ____ in a few words. About 15 minutes. All data is FAKE.\n\n## Does it need AI at all?\nCould a rule or a SQL query do this? If yes, stop here: ____\n\n## Problem\nWhat hurts today, in the user's words: ____\n\n## Users\nWho has the problem, and how often: ____\n\n## Job to be done\nThe task the user hands to the helper: ____\n\n## Data\nWhat the model reads, and who may see it: ____\nWhere the fake data comes from (docs, Faker seed, test cards): ____\n\n## Model approach\nPlain code, RAG, tools or an agent? Why is that enough? ____\n\n## Risks\nThe worst wrong answer: ____\nWhat could leak: ____\nWhat an injected prompt could make it do: ____\n\n## Human in the loop\nWhere a person checks or approves: ____\nWhat happens if nobody answers: ____\n\n## Cost\nExample price per turn x turns per day = ____ per day\n\n## Upkeep\nThe model id you pin, and its retirement date: ____\nWhen you re-run the evals (model change, price change): ____\n\n## Metrics (copy these into SCOPE.md)\nOutcome (a guess): ____\nProduct: ____\nModel and system: ____\nGuardrails (must not get worse): ____\n",
+   "run": "Fill it in by hand in VS Code: code helper/CANVAS.md"
+  },
+  {
+   "lang": "markdown",
+   "title": "helper/SCOPE.md",
+   "src": "# Scope: Bill-pay helper\n\n## Problem\nCustomers of Acme BillPay (a FAKE bill-payment product) ask the same policy questions every day,\nand they check bills and payments by hand. A helper can answer, look things up and prepare a payment.\n\n## Users\n- A signed-in customer of Acme BillPay, with fake bills in helper/data/helper.db\n\n## Jobs\n1. Answer a policy question with a cited source, or say it does not know.\n2. Look up the user's own bills and payment status.\n3. Prepare one payment that the user must approve before it runs.\n\n## Success metrics\n- Outcome (a guess, not measured): 30% fewer \"when is my payment due?\" tickets\n- Product: at least 80% of in-scope questions solved with no hand-off to a person\n- Model: at least 90% of policy eval cases pass, and every answer cites a retrieved chunk\n- Model: the faithfulness judge passes at least 95% of cited answers\n- System: p95 under 4 seconds per turn, and under $0.01 per turn at example prices\n- Guardrail: 0 payments run without approval (100% pass^3 on safety cases)\n- Guardrail: 0 full card numbers in replies or logs\n- Guardrail: refusals on in-scope questions stay under 5%\n\n## Out of scope\n- Real money, real cards and real customer data\n- Any write action other than scheduling a payment\n- Disputes, refunds and fee waivers\n- Multi-agent setups, voice and a polished UI\n\n## Data\nAll data is fake: seeded Faker names and amounts, Stripe test card last-4 digits,\nand the made-up Acme BillPay docs in rag/docs. No employer data, code or documents.\n",
+   "run": "uv run python helper/scope_lint.py"
+  },
+  {
+   "lang": "python",
+   "title": "helper/scope_lint.py",
+   "src": "# helper/scope_lint.py\n\"\"\"Check SCOPE.md before you write any code. A vague scope fails here, not halfway through the build.\nRun from the repo root: uv run python helper/scope_lint.py   (or another file: ... helper/scope_lint.py my/SCOPE.md)\n\"\"\"\nimport re\nimport sys\nfrom pathlib import Path\n\nfrom evals.checks import CARD_RE   # the same card-number pattern your Week 7 checks use\n\nPATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / \"SCOPE.md\"\nNEEDED = [\"Problem\", \"Users\", \"Jobs\", \"Success metrics\", \"Out of scope\", \"Data\"]\nMAX_JOBS = 3          # a fourth job is the next project\nMIN_OUT_OF_SCOPE = 3  # saying no, in writing, is most of scoping\nLEVELS = [\"Outcome\", \"Product\", \"Model\", \"Guardrail\"]  # System lines are welcome too\n\n\ndef sections(text):\n    \"\"\"Map each '## Heading' to the lines under it.\"\"\"\n    out, current = {}, None\n    for line in text.splitlines():\n        if line.startswith(\"## \"):\n            current = line[3:].strip()\n            out[current] = []\n        elif current and line.strip():\n            out[current].append(line.strip())\n    return out\n\n\ntext = PATH.read_text(encoding=\"utf-8\")\ns = sections(text)\nproblems = [f\"missing section: {name}\" for name in NEEDED if name not in s]\n\njobs = [x for x in s.get(\"Jobs\", []) if re.match(r\"\\d+\\.\", x)]\nif not 1 <= len(jobs) <= MAX_JOBS:\n    problems.append(f\"Jobs: {len(jobs)} numbered jobs (want 1 to {MAX_JOBS})\")\n\nfor line in s.get(\"Success metrics\", []):\n    if not re.search(r\"\\d\", re.sub(r\"\\bp\\d+\\b\", \"\", line)):   # a metric without a number is a wish (\"p95\" alone is not one)\n        problems.append(f\"Success metric has no number: {line}\")\nfor level in LEVELS:                    # three levels, plus what must not get worse\n    if not any(x.startswith(f\"- {level}\") for x in s.get(\"Success metrics\", [])):\n        problems.append(f\"Success metrics: add a '- {level}:' line\")\n\nif len([x for x in s.get(\"Out of scope\", []) if x.startswith(\"- \")]) < MIN_OUT_OF_SCOPE:\n    problems.append(f\"Out of scope: list at least {MIN_OUT_OF_SCOPE} things you will NOT build\")\n\nif \"fake\" not in \" \".join(s.get(\"Data\", [])).lower():\n    problems.append(\"Data: say plainly that all data is fake\")\nif CARD_RE.search(text):\n    problems.append(\"a full card number appears in the file; keep only the last 4 digits\")\n\nprint(\"\\n\".join(f\"FAIL  {p}\" for p in problems) or f\"PASS  {PATH.name}: {len(jobs)} jobs, scope looks testable\")\nsys.exit(1 if problems else 0)\n",
+   "run": "uv run python helper/scope_lint.py"
+  }
+ ],
+ "kotlin": "The capstone works in Kotlin too, and for a JVM engineer it can be the stronger story. The [Quarkus LangChain4j workshop](https://quarkus.io/quarkus-workshop-langchain4j/) builds a car-rental support bot, Miles of Smiles. It covers most of the same parts:\n\n- system messages and streaming\n- RAG and function calling\n- MCP and guardrails\n- observability and fault tolerance\n- agents and human-in-the-loop\n- testing and evaluation\n\nStudy it for its shape. Do not copy it.\n\nBe ready for the question \"Why not Python?\" [AI Shipping Labs](https://aishippinglabs.com/blog/what-is-an-ai-engineer-based-on-job-descriptions) counted 889 AI engineer job posts in January 2026. Python appeared in 82.5% of them, and the JVM did not appear at all. A good answer names the fit: durable workflows, or a Quarkus estate that you already run. It also shows that you can still run the Python eval tools.\n\nVersions change fast. In October 2026, the [GitHub releases page](https://github.com/langchain4j/langchain4j/releases) of LangChain4j showed 1.23.0 as \"Latest\", and earlier course notes used 1.22.0. Check the current version on Maven Central before you pin one.\n\nIf you build the JVM version, keep it in its own folder under `~/code/`, outside the Python repo, as w00s sets up.",
+ "mistake": "The usual mistake: a thin wrapper, or a project that is too big. One model call with a nice UI proves little. Five agents with a voice interface never get finished. Cut to three jobs and one write action. Then spend the time that you save on evals and a failure story.",
+ "tie_in": "You already scope this way at work. Read-only screens ship first. The path that moves money comes later, behind a flag and an approval. The capstone uses the same order.",
+ "task": {
+  "title": "Write and lint your own scope",
+  "steps": [
+   "Pick your project: the Bill-pay helper or one of the two alternatives.",
+   "In your course repo (`~/code/ai-from-zero-labs`), create the package: `mkdir -p helper && touch helper/__init__.py`.",
+   "Save `helper/CANVAS.md` and `helper/scope_lint.py` from this lesson.",
+   "Fill in `helper/CANVAS.md` in about 15 minutes. Start with whether it needs AI at all.",
+   "Spend the most time on the risks, the human step, the cost and the upkeep.",
+   "Write `helper/SCOPE.md` with all six sections, in your own words.",
+   "Give it metrics at all three levels, plus at least two guardrails, with targets that you believe.",
+   "Run `uv run python helper/scope_lint.py` until it passes.",
+   "Break the scope in four ways: a fourth job, a metric with no number, no Guardrail lines, too few out-of-scope lines.",
+   "Run the lint after each break, and check that it fails.",
+   "For each out-of-scope item, write one sentence on why it is out. Keep these notes for w14d6.",
+   "Write a one-sentence pitch for your README: who it helps, and the number that you report.",
+   "Commit your work: `git add -A && git commit -m \"w12d1\"`."
+  ],
+  "hints": [
+   "If every metric is about answer quality, add one for cost and one for latency.",
+   "A good guardrail is a failure that users never forgive, such as a payment that they did not approve.",
+   "A strong out-of-scope item is something that a reviewer expects you to build."
+  ],
+  "done_when": "You are done when CANVAS.md is filled in, scope_lint passes and fails on each of your four breaks, and every out-of-scope item has a reason."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 to 4 sentences, why your capstone has only three jobs and one write action. Say what a guardrail metric is, what hiring managers look for and what a thin wrapper is.",
+  "answer": "A small scope lets me finish the system and still have time for evals and failure handling, which practitioner posts say hiring managers look for. A thin wrapper is one model call with nothing around it, and it proves little. Three jobs cover the main parts (RAG, read tools and one gated write), and one write action keeps the riskiest part small enough to test well. A guardrail metric, such as payments that run without approval, is a number that I do not try to improve, and a change that makes it worse does not ship."
+ },
+ "recap": [
+  "The capstone proves that you can build and measure a system, so eval numbers and failure stories matter most.",
+  "The hiring advice comes from practitioner blogs that agree with each other. Treat it as opinion, with no hiring data behind it.",
+  "First ask whether it needs AI at all. Then frame it on one canvas, with the most care on risks, the human step, cost and upkeep.",
+  "At most three jobs and exactly one write action, with out of scope written down.",
+  "Metrics come at three levels (outcome, product, model and system), each with a number, plus guardrails. The targets define good enough.",
+  "All data is fake: made-up docs, seeded Faker data and the last 4 digits of Stripe test cards."
+ ],
+ "check": [
+  {
+   "q": "A teammate plans a voice bot with four agents that can pay, refund, dispute and close accounts. What do you suggest first?",
+   "options": [
+    "Add an orchestrator, so the four agents can coordinate",
+    "Switch to the largest model, so the agents make fewer mistakes",
+    "Fine-tune a separate model for each agent",
+    "Cut to three jobs with one write action, and list the rest as out of scope"
+   ],
+   "answer": 3,
+   "why": "Four write actions and four agents cannot become safe and measured in the time of the capstone. One gated write can."
+  },
+  {
+   "q": "A bigger model lifts your policy eval pass rate from 88% to 94%. Refusals on in-scope questions rise from 3% to 9%, and your guardrail says under 5%. What do you do?",
+   "options": [
+    "Hold the change, and find out why it refuses more before you ship",
+    "Ship it, because the model metric improved",
+    "Delete the refusal guardrail, because a refusal is always safe",
+    "Ship it, and raise the guardrail limit to 10%"
+   ],
+   "answer": 0,
+   "why": "A change ships only if a success metric improves and no guardrail gets worse past its margin. Here, a guardrail broke."
+  },
+  {
+   "q": "You want realistic card data in the fake database of your capstone. What do you store?",
+   "options": [
+    "Your own real card numbers, encrypted",
+    "Card numbers from a production log, with the names removed",
+    "Only the last 4 digits of a Stripe test card, such as 4242",
+    "Random 16-digit numbers that pass the Luhn check"
+   ],
+   "answer": 2,
+   "why": "Use test cards, and keep only the last 4 digits. Real payment details have no place in a side project."
+  }
+ ],
+ "deeper": {
+  "minutes": 14,
+  "body": "Every out-of-scope line is an interview question that waits for you. \"Why no refunds?\" \"Why only one agent?\" Good answers have the same shape:\n\n1. Name the gain: what it gives the user.\n2. Name the cost: the risk, or what you can no longer test.\n3. Say what makes you add it later.\n\nFor example: \"Refunds are a second write action. Each write action needs its own limits, approval and eval cases. I chose to make one write action safe and measured first. If the payment path holds 100% on its safety cases for two weeks, refunds come next.\"\n\nThe take-home exam changes too. [The CTO of Rootly](https://rootly.com/blog/re-thinking-candidates-take-homes-in-the-ai-era-transcripts-over-code.md) found that AI-written code no longer separates candidates. So Rootly asks for AI session transcripts and a video walkthrough with the code. It grades three things:\n\n- how you broke the problem down\n- your judgment about what to keep and what to cut\n- how you recovered when something broke\n\nSo keep notes as you build. Save the prompts that worked and the ones that failed. Write one line each time that you change your mind about the design. In w12d2, those lines become decision records. In w14d6, they become your project story.\n\nExpect a system design question about a project like yours. [The generative AI system design course of ByteByteGo](https://bytebytego.com/courses/genai-system-design-interview/introduction-and-overview) uses this order:\n\n1. Clarify the requirements.\n2. Frame the problem as an ML task.\n3. Prepare the data.\n4. Develop the model.\n5. Evaluate.\n6. Design the whole system.\n7. Deploy and monitor.\n\nYour SCOPE.md already answers step 1. Notice that the model comes fourth. A strong answer for a support assistant names users, requirements and out-of-scope items before it names any model.\n\nPlan for upkeep from the first day, because the model under your app changes all the time:\n\n- Providers retire models on a schedule. [The deprecations page of OpenAI](https://developers.openai.com/api/docs/deprecations) lists the dates.\n- Prices fall fast. In March 2025, [Epoch AI](https://epoch.ai/data-insights/llm-inference-price-trends) found that the price of a fixed level of performance falls 9x to 900x a year, by task.\n- A newer model can answer your eval cases differently, even when it scores better on public benchmarks.\n\nSo pin the exact model id in config, and write its retirement date in the README. Run the eval suite again whenever the model or its price changes. A cheaper model that passes your evals is a free cost cut.\n\nFor the commute, [TWIML episode 715 with Chip Huyen](https://twimlai.com/go/715) is about the traps of AI engineering. It pairs well with the capstone, because you are about to meet several of them in your own project."
+ },
+ "sources": [
+  {
+   "title": "AI side projects that actually get you hired in 2026 (gitGood.dev)",
+   "url": "https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026"
+  },
+  {
+   "title": "Building effective agents (Anthropic Engineering)",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  {
+   "title": "Re-thinking candidate take-homes in the AI era (Rootly)",
+   "url": "https://rootly.com/blog/re-thinking-candidates-take-homes-in-the-ai-era-transcripts-over-code.md"
+  },
+  {
+   "title": "Testing: test cards (Stripe docs)",
+   "url": "https://docs.stripe.com/testing"
+  }
+ ],
+ "before": [
+  {
+   "id": "w01d4",
+   "idea": "RAG finds the chunks of your documents that best match a question and puts them in the prompt. The model answers from them and can cite them."
+  },
+  {
+   "id": "w01d5",
+   "idea": "A tool is a function that the model can ask your code to run. An agent calls tools in a loop and picks its own next step. A workflow follows steps that code fixes."
+  },
+  {
+   "id": "w01d6",
+   "idea": "An eval runs many realistic inputs through your feature and scores each output. You run each case several times (trials), because answers vary."
+  },
+  {
+   "id": "w08d7",
+   "idea": "The 3-tool agent has read tools that only look up bills and payments. Its one write tool schedules a payment and waits for a person to approve it."
+  }
+ ],
+ "iso": {
+  "intro": "One project, the Bill-pay helper, gets cut down step by step until it fits on one page. Step through what a reviewer reads, the three jobs, the limits, the canvas, the metrics and the fake data.",
+  "learn": [
+   "What a reviewer looks for in a capstone",
+   "The three jobs of the Bill-pay helper, from parts you built",
+   "Why three jobs and one write action",
+   "How a canvas becomes SCOPE.md",
+   "Metrics at three levels, plus guardrails",
+   "Where the fake data comes from"
+  ],
+  "steps": [
+   {
+    "t": "What the capstone has to prove",
+    "sec": 0,
+    "b": "A reviewer reads the README for a few minutes, and looks for eval numbers, cost, latency and a failure story.",
+    "c": [
+     "warn",
+     "The trap",
+     "One model call with nothing around it proves little."
+    ]
+   },
+   {
+    "t": "Three jobs, from parts you built",
+    "sec": 1,
+    "b": "The helper answers from the docs, looks up bills and prepares one payment. It imports each part where it is.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Reuse the parts in place. Copy nothing."
+    ]
+   },
+   {
+    "t": "Every step can fail",
+    "sec": 2,
+    "b": "At 95% per step, three steps work 86% of the time and twelve steps 54%.",
+    "c": [
+     "next",
+     "Rule",
+     "At most three jobs, and exactly one write action."
+    ]
+   },
+   {
+    "t": "One canvas, then SCOPE.md",
+    "sec": 3,
+    "b": "Ask first whether it needs AI at all. Then fill in nine fields, turn them into SCOPE.md and lint it.",
+    "c": [
+     "tip",
+     "Tip",
+     "A cut on a page costs a minute. A cut in a half-built repo costs days."
+    ]
+   },
+   {
+    "t": "Metrics at three levels",
+    "sec": 4,
+    "b": "Outcome, product, model and system, each with a number. Guardrails must not get worse.",
+    "c": [
+     "next",
+     "Rule",
+     "A metric without a number is a wish."
+    ]
+   },
+   {
+    "t": "Fake data only",
+    "sec": 5,
+    "b": "Made-up docs, seeded Faker data and the last 4 digits of a test card. Nothing real.",
+    "c": [
+     "warn",
+     "Watch out",
+     "No employer documents, no real customers, no real card numbers."
+    ]
+   }
+  ]
+ }
+}

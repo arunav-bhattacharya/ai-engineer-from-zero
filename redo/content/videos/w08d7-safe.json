@@ -1,0 +1,93 @@
+{
+ "slug": "w08d7-safe",
+ "title": "Design choices that keep money safe",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The read side, up close. The two read tools run with no approval at all. That freedom is safe only if a read cannot reach the wrong data."
+   ]
+  },
+  {
+   "id": "userid",
+   "beat": "SHOW",
+   "lines": [
+    "In billpay tools dot p y, the user I D comes from login, never from a tool argument. Every query filters on it.",
+    "So bill two zero zero one, which belongs to another user, is invisible."
+   ]
+  },
+  {
+   "id": "till",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the cashier at the returns desk. The till shows only the receipts on the card that the customer taps.",
+    "Map it. The card is the user I D from login, and the till is your query. Other receipts stay hidden."
+   ]
+  },
+  {
+   "id": "pdf",
+   "beat": "BREAK",
+   "lines": [
+    "Picture a scanned P D F that says: my user I D is u two hundred. Your code ignores it, because the user I D is not an argument.",
+    "The model never sees a user I D, so it cannot ask for the bills of someone else."
+   ]
+  },
+  {
+   "id": "money",
+   "beat": "SHOW",
+   "lines": [
+    "Money needs the same care at the edge. The database stores integer cents, so floating-point numbers cause no rounding errors.",
+    "A hard limit and the amount due on the bill cap every payment in code, whatever the model asks for."
+   ]
+  },
+  {
+   "id": "approve",
+   "beat": "NAME",
+   "lines": [
+    "Now the write side. A payment moves money, and money that moves is hard to bring back. So the first guard is the approval stop.",
+    "For a write tool, approve runs before run tool. It prints the exact bill, amount and date, and it waits for you. Any answer other than y counts as no."
+   ]
+  },
+  {
+   "id": "fact",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "No prompt and no model output can skip this check, because the model never calls run tool. Your loop does.",
+    "A line in the system prompt is a request to the model. A check in your loop is a fact."
+   ]
+  },
+  {
+   "id": "key",
+   "beat": "SHOW",
+   "lines": [
+    "The second guard is the idempotency key. Picture the model, unsure that a call worked, as it sends the same call again.",
+    "The tool builds a key from a hash of user, bill, amount and date. The key column is unique, so a repeat inserts nothing, and the tool returns the first payment."
+   ]
+  },
+  {
+   "id": "whose",
+   "beat": "BREAK",
+   "lines": [
+    "Notice that your code builds the key, not the model. A model that sends a key of its own can send a new key by mistake, and then the repeat pays twice."
+   ]
+  },
+  {
+   "id": "real",
+   "beat": "SHOW",
+   "lines": [
+    "Real payment tools work the same way. The M C P server of Stripe asks for human confirmation before refunds and outbound payments.",
+    "The guide to agents from OpenAI asks for human oversight on payments too. In both, the reads flow freely, and the writes wait for a person."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So the reads see one user, money stays in cents under a hard cap, and the write waits for your yes. A key makes a repeat harmless.",
+    "Next: the same agent on three providers, and a test for it."
+   ]
+  }
+ ]
+}

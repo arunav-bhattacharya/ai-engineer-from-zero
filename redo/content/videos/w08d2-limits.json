@@ -1,0 +1,87 @@
+{
+ "slug": "w08d2-limits",
+ "title": "How many tools, and safe writes",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Small results and clear errors help each call. Now, the whole set. How many tools can one agent handle?",
+    "The answer depends on the model."
+   ]
+  },
+  {
+   "id": "counts",
+   "beat": "SHOW",
+   "lines": [
+    "OpenAI says: aim for fewer than twenty functions at the start of a turn. It calls this just a soft suggestion.",
+    "For Claude, the tool search page says that the choice of tool gets worse past thirty to fifty tools. Small local models do best with three to five tools."
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "PAIN",
+   "lines": [
+    "Large tool sets also cost tokens, because every definition goes with every call. The same page says that five M C P servers can use about fifty-five thousand tokens for definitions alone.",
+    "M C P, the Model Context Protocol, is a standard way to plug a ready-made set of tools into an agent."
+   ]
+  },
+  {
+   "id": "counter",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a parts counter. The clerk does not put every part on the counter. The clerk looks up a part in a catalog, and brings out only that part.",
+    "Map it. The catalog is a search tool, and the parts are the tool definitions."
+   ]
+  },
+  {
+   "id": "search",
+   "beat": "SHOW",
+   "lines": [
+    "The Claude tool search tool works this way. The model first sees only a search tool, and it looks up the tools that it needs.",
+    "Only their full definitions load. The page suggests it from ten tools on."
+   ]
+  },
+  {
+   "id": "idem",
+   "beat": "NAME",
+   "lines": [
+    "Tools that write need two more rules, and you know both from payments. Rule one: make writes safe to repeat.",
+    "A model can send a call again after an error. So a write tool must be idempotent: two runs have the effect of one run."
+   ]
+  },
+  {
+   "id": "stripe",
+   "beat": "SHOW",
+   "lines": [
+    "Stripe's idempotency keys work this way. A reused key with different parameters gets an error.",
+    "And a key must never hold sensitive data."
+   ]
+  },
+  {
+   "id": "person",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Rule two: a person approves every money move. Stripe's M C P server requires human confirmation before refunds and outbound payments.",
+    "The agent returns a link, and a person approves it within twenty-four hours."
+   ]
+  },
+  {
+   "id": "confirm",
+   "beat": "SHOW",
+   "lines": [
+    "The G P T six guide from OpenAI says to require confirmation for external writes, destructive actions, purchases, and a material expansion of scope.",
+    "Spring A I adds a rule: give risky tools to a call only when that call needs them, and never load them by default."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So keep the tool set small, or let the model search it. Make every write safe to repeat, and put a person in front of every money move.",
+    "Next, in The agent loop lesson, the model calls tools again and again until the task is done."
+   ]
+  }
+ ]
+}

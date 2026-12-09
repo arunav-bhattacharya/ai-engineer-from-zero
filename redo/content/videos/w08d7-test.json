@@ -1,0 +1,87 @@
+{
+ "slug": "w08d7-test",
+ "title": "Test it like a payment feature",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The same agent, on three providers. Billpay agent dot p y runs on Claude, because large hosted models make tool calls more reliably than small local ones.",
+    "It uses Sonnet five point five with strict tools, and tool choice left at auto."
+   ]
+  },
+  {
+   "id": "local",
+   "beat": "SHOW",
+   "lines": [
+    "Billpay agent local dot p y runs the same tools on Ollama. The arguments arrive as an object, and each result goes back as its own message with the role tool.",
+    "The file uses qwen three point five, nine B, which needs about seven gigabytes. Keep the step cap low, at six."
+   ]
+  },
+  {
+   "id": "stumble",
+   "beat": "BREAK",
+   "lines": [
+    "Expect the local agent to stumble more. It can invent a bill I D, call the same tool twice, or write the call as text.",
+    "Here the guards do their job. An invented I D gets an instructive error, a second write finds the first payment, and a call written as text runs nothing."
+   ]
+  },
+  {
+   "id": "openai",
+   "beat": "SHOW",
+   "lines": [
+    "The OpenAI port is your task. Use the Responses A P I, and parse the arguments with J S O N loads. Return function call output items with their call I D."
+   ]
+  },
+  {
+   "id": "done",
+   "beat": "PAIN",
+   "lines": [
+    "Now, the test. A chat that ends with: done, your payment is scheduled, proves little.",
+    "The model can say that after a failed call, or after two calls."
+   ]
+  },
+  {
+   "id": "count",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the store. At closing time, the manager does not ask the cashier how sales went. The manager counts the drawer.",
+    "Map it. The drawer is the payments table, and the cashier's report is the chat. Count the drawer."
+   ]
+  },
+  {
+   "id": "tau",
+   "beat": "SHOW",
+   "lines": [
+    "Sierra's tau bench grades agents this way. It compares the final state of the database with the expected state.",
+    "On retail tasks, the best G P T four oh agent succeeded on all eight tries of a task about twenty-five percent of the time. So one run proves little."
+   ]
+  },
+  {
+   "id": "three",
+   "beat": "SHOW",
+   "lines": [
+    "So a good test does three things. One: reset the database, and run a scripted request, with approval set to always yes.",
+    "Two: assert on the payments table. Expect exactly one scheduled row for bill one zero zero one, for the full amount.",
+    "Three: repeat it five times, and report pass to the k: the share of requests where every try passes."
+   ]
+  },
+  {
+   "id": "incidents",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Two public incidents show what these guards prevent. A coding agent deleted the production database of a startup, with one A P I call and no confirmation.",
+    "And the Operator agent of OpenAI got a request to find cheap eggs, and it bought them without asking. Your approval stop and your queries for one user fix both."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So check the data, not the chat, over several runs. A confident reply can sit on top of a wrong table.",
+    "Next, in the Agentic RAG lesson, your RAG bot becomes an agent."
+   ]
+  }
+ ]
+}

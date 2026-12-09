@@ -1,0 +1,139 @@
+{
+ "lesson": "w12d4",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w12d4.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks how much the late fee is."
+    },
+    {
+     "text": "The search keeps only the chunks that a customer can read. Staff docs never reach the prompt."
+    },
+    {
+     "text": "Gate 1 checks the best score. If no chunk is close enough, the helper refuses at once."
+    },
+    {
+     "text": "Here, four chunks pass. The model answers and cites late-fees.md#1.",
+     "say": "Here, four chunks pass. The model answers and cites the first chunk of the late fees doc."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Cite the chunks, or refuse."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Claude offers citations, which tie each claim to quoted text."
+    },
+    {
+     "text": "Claude also offers structured outputs, which force a JSON shape."
+    },
+    {
+     "text": "Turn on both in one request, and the API returns a 400 error.",
+     "say": "Turn on both in one request, and the API returns a four hundred error."
+    },
+    {
+     "text": "So the capstone picks one design, and writes the choice down as ADR 0003.",
+     "say": "So the capstone picks one design, and writes the choice down as a decision record."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Pick one design, and write it down as ADR 0003."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Design B asks the model to write chunk ids after each sentence."
+    },
+    {
+     "text": "Code then checks the ids, so the path works on Claude, OpenAI and a local model."
+    },
+    {
+     "text": "The policy path runs free on your Mac."
+    },
+    {
+     "text": "But the ids prove only that the search retrieved the chunks. A judge in the evals checks support."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The ids prove retrieval, not support."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now the model cites late-fees.md#9.",
+     "say": "Now the model cites chunk nine of the late fees doc."
+    },
+    {
+     "text": "The search retrieved only chunks zero to three. Chunk nine does not even exist."
+    },
+    {
+     "text": "Gate 2 compares the cited ids with the retrieved ids, and refuses."
+    },
+    {
+     "text": "No schema can make this check. Only your code knows what it retrieved."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A schema checks shape. Only your code knows what it retrieved."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "If retrieval misses the right chunk, no prompt can save the answer."
+    },
+    {
+     "text": "The eval script runs the search over your test set, with no chat call."
+    },
+    {
+     "text": "A question needs two chunks, and one comes back in the top 4. Recall@4 is 50%.",
+     "say": "A question needs two chunks, and one comes back in the top four. Recall at four is fifty percent."
+    },
+    {
+     "text": "A low number points at the threshold, the chunk text or a reranker."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Measure retrieval before you judge answers."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The skeleton still sends policy questions to the stub."
+    },
+    {
+     "text": "One line in the route table points the policy label at policy.answer.",
+     "say": "One line in the route table points the policy label at the new policy function."
+    },
+    {
+     "text": "The new path returns text and a meta dict, the same shape as the stub.",
+     "say": "The new path returns text and a meta record, the same shape as the stub."
+    },
+    {
+     "text": "The trace line now holds the retrieved ids, the cited ids and a note."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Fix retrieval behind the seam."
+   ]
+  }
+ ]
+}

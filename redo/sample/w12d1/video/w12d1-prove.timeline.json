@@ -1,0 +1,236 @@
+{
+ "slug": "w12d1-prove",
+ "title": "What the capstone has to prove, and why small",
+ "duration": 175.394,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 12.944,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 5.366,
+     "text": "A hiring manager opens your capstone repo. The next call starts in five minutes."
+    },
+    {
+     "start": 5.766,
+     "end": 10.277,
+     "text": "What do they look for in those five minutes? And what makes them close the tab? ..."
+    },
+    {
+     "start": 10.977,
+     "end": 12.344,
+     "text": "Make a guess before we look."
+    }
+   ]
+  },
+  {
+   "id": "wrapper",
+   "beat": "FAMILIAR + PAIN",
+   "start": 12.944,
+   "end": 33.347,
+   "lines": [
+    {
+     "start": 13.344,
+     "end": 17.835,
+     "text": "Start with the project that many people build first: a chat app over a PDF."
+    },
+    {
+     "start": 18.235,
+     "end": 22.848,
+     "text": "One model call, a nice screen, and nothing around it. We call it a thin wrapper."
+    },
+    {
+     "start": 23.248,
+     "end": 29.254,
+     "text": "Does it work? Nobody knows. No eval numbers, no cost, no latency, no failure story."
+    },
+    {
+     "start": 29.754,
+     "end": 32.747,
+     "text": "So the reviewer cannot tell a good system from a lucky demo."
+    }
+   ]
+  },
+  {
+   "id": "readme",
+   "beat": "SHOW",
+   "start": 33.347,
+   "end": 55.09,
+   "lines": [
+    {
+     "start": 33.747,
+     "end": 40.119,
+     "text": "Posts by people who hire agree on a short list. Treat it as opinion, with no hiring data behind it."
+    },
+    {
+     "start": 40.519,
+     "end": 44.538,
+     "text": "First, eval numbers: the metric, the baseline and the result."
+    },
+    {
+     "start": 45.038,
+     "end": 49.198,
+     "text": "Then the cost per request and the p ninety-five latency, written down."
+    },
+    {
+     "start": 49.598,
+     "end": 54.49,
+     "text": "And one failure that you found and fixed. The README carries all of it."
+    }
+   ]
+  },
+  {
+   "id": "big",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 55.09,
+   "end": 84.189,
+   "lines": [
+    {
+     "start": 55.49,
+     "end": 61.303,
+     "text": "So the obvious fix: build more. Five agents, a vector database cluster, and voice."
+    },
+    {
+     "start": 61.803,
+     "end": 68.362,
+     "text": "Now make a guess. If each step of a turn works ninety-five percent of the time, how often do twelve steps in a row work? ..."
+    },
+    {
+     "start": 70.662,
+     "end": 73.261,
+     "text": "Three steps give about eighty-six percent."
+    },
+    {
+     "start": 73.661,
+     "end": 77.6,
+     "text": "Twelve steps give about fifty-four percent, almost a coin toss."
+    },
+    {
+     "start": 78.0,
+     "end": 83.589,
+     "text": "The numbers are an example, and the model is rough. But every extra step is one more place to fail."
+    }
+   ]
+  },
+  {
+   "id": "release",
+   "beat": "ANALOGY + MAP",
+   "start": 84.189,
+   "end": 114.832,
+   "lines": [
+    {
+     "start": 84.589,
+     "end": 87.422,
+     "text": "Think about the first release of a payments feature at work."
+    },
+    {
+     "start": 87.822,
+     "end": 94.853,
+     "text": "The read-only screens ship first. In the capstone, those screens are the policy answers and the bill lookups."
+    },
+    {
+     "start": 95.253,
+     "end": 103.241,
+     "text": "The one button that moves money comes later, behind a flag and an approval. In the capstone, that button is the one payment."
+    },
+    {
+     "start": 103.641,
+     "end": 106.838,
+     "text": "Nobody ships payments, refunds and disputes in release one."
+    },
+    {
+     "start": 107.238,
+     "end": 114.232,
+     "text": "The picture breaks in one place. A real release has customers who wait. Your capstone has a reviewer who reads the README."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "NAME",
+   "start": 114.832,
+   "end": 133.308,
+   "lines": [
+    {
+     "start": 115.232,
+     "end": 118.194,
+     "text": "So the capstone gets a written size: the scope."
+    },
+    {
+     "start": 118.594,
+     "end": 123.242,
+     "text": "At most three jobs: answer from the docs, look up bills, and prepare one payment."
+    },
+    {
+     "start": 123.642,
+     "end": 128.481,
+     "text": "Exactly one write action: the payment, after the user says yes."
+    },
+    {
+     "start": 128.881,
+     "end": 132.708,
+     "text": "And each part comes from a project that you already built, imported in place."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 133.308,
+   "end": 154.551,
+   "lines": [
+    {
+     "start": 133.708,
+     "end": 137.192,
+     "text": "Is bigger ever right? Yes, later."
+    },
+    {
+     "start": 137.592,
+     "end": 140.733,
+     "text": "A fourth job waits until the first three have numbers."
+    },
+    {
+     "start": 141.133,
+     "end": 146.279,
+     "text": "A second write action, such as a refund, needs its own limits, approval and eval cases."
+    },
+    {
+     "start": 146.779,
+     "end": 153.951,
+     "text": "So add it when the payment path passes every safety case. Until then, list it as out of scope, with the reason."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 154.551,
+   "end": 175.394,
+   "lines": [
+    {
+     "start": 154.951,
+     "end": 162.022,
+     "text": "So, what does the reviewer look for? Numbers, cost, latency, and a failure that you fixed."
+    },
+    {
+     "start": 162.422,
+     "end": 164.722,
+     "text": "A small scope buys the time to measure them."
+    },
+    {
+     "start": 165.122,
+     "end": 170.413,
+     "text": "Three jobs, one write action, and everything else written down as out of scope."
+    },
+    {
+     "start": 170.813,
+     "end": 174.794,
+     "text": "Next, frame the product on one canvas, with metrics that can fail."
+    }
+   ]
+  }
+ ]
+}

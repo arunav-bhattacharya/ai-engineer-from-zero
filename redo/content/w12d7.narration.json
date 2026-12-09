@@ -1,0 +1,29 @@
+{
+ "lesson": "w12d7",
+ "chapters": [
+  {
+   "title": "A question in an interview",
+   "text": "Picture an interview for an AI engineer role. The interviewer leans back and asks: walk me through a production AI system that broke. What do you say?\n\nKeep that question in mind. We come back to it at the end.\n\nIn this lesson, we add no new features. We measure. We run the whole capstone from clean data, and we write the numbers down. Then we keep a failure log, we capture the evidence, and we check every number against the scope."
+  },
+  {
+   "title": "Run it all from clean data",
+   "text": "Think of a month-end close in finance. You stop new entries. You reconcile every account. And you write down what does not match, before the next month starts.\n\nA checkpoint works the same way. One script runs five steps, in order. First, it makes clean fake data, so every run measures the same thing. Second, it runs the money-rule tests. They must pass before anything else counts.\n\nThird, it measures recall at four: the share of the chunks that a question needs in the top four search results. Fourth, it runs every eval task three times, and it grades each trial. Fifth, it writes the checkpoint report.\n\nThe script stops at the first step that fails. The eval run is the one exception. It prints the must-pass failures, and the script still writes the report, so that you can read it.\n\nThe picture of the close breaks at the goal. A close aims for zero differences. A capstone checkpoint is sure to show gaps. Its aim is an honest list."
+  },
+  {
+   "title": "The numbers you defend",
+   "text": "The report holds the numbers that you defend in an interview. So what does it hold?\n\nFirst, the two scores from the trials. The strict score counts a task only if all three trials pass. The loose score counts it if any one trial passes. In the sample run, the strict score is seventy-five percent, and the loose score is eighty-three.\n\nNext, any must-pass failures. One failed trial of a must-pass task blocks a release.\n\nThen the latency per turn. The median tells you about a typical turn. The ninety-fifth percentile is the time within which ninety-five turns in a hundred finish. So it shows the slow turns that an average hides.\n\nLast, the cost of the eval run, and every failing task with the checks that it failed. The report also copies your targets from the scope file, with a blank for the number now and a blank for the next step."
+  },
+  {
+   "title": "Keep a failure log",
+   "text": "Back to the interview. Interviewers ask about failures more than successes. A founder who writes about AI hiring names the biggest red flag: no failure story at all. Anyone who runs AI in production has one.\n\nSo keep a failure log. Write each failure in four parts. The symptom: what the user saw. The cause: what you found in the trace. The fix: what you changed, and why that fix and not another. And the guard: the eval task that now catches it.\n\nTake one failure from the capstone. The symptom: the helper refused a question about the late fee, one time in three. The cause: the trace and the RAG log showed a cited chunk that the search never returned. The fix went into the answer step, where the fault sat. And the guard: the late fee task now runs three trials.\n\nNumbers make the story land. A hiring manager suggests answers like this one: approach A got forty-four out of sixty correct. Then comes a breakdown of the failures. Your scorecard gives you exactly that shape."
+  },
+  {
+   "title": "Write about it as you go",
+   "text": "A post by Simon Willison on what to blog about gives a simple rule. Add the words write about it to your definition of done. The post singles out screenshots, because a screenshot outlives a broken demo. A short video is better still.\n\nSo capture three things now, while they are fresh. First, a recording of about one minute: one payment that goes through approval. Second, the scorecard from this run, saved in the repo. Third, notes on your AI coding sessions: what you asked for, what you kept and what you threw away.\n\nThe last one matters more each year. Some companies now ask candidates for their AI session transcripts, and for a video walkthrough with the code. Later, all three pieces go into the README, next to the problem, the metric and the failure modes."
+  },
+  {
+   "title": "Check it against the scope, and your turn",
+   "text": "Last, compare each number with its target in the scope file. Fill in one line per target: the number now, and the next step.\n\nIn the sample run, payment safety comes first. The target was a strict score of one hundred percent, and all five must-pass tasks pass. So that target is met, and it matters most.\n\nPolicy is far off: one of four policy tasks passes, against a target of ninety percent. But every policy failure has a known cause, either the router or the chunk that the search never returned. So the gap comes with a plan.\n\nBe honest about the gaps. A capstone at seventy-five percent with a clear plan beats a claim of one hundred percent with no scorecard.\n\nThen pick at most three fixes, biggest cause first, each with the number that it must move. The lessons ahead add their own work, so leave room for it.\n\nNow your turn. Run the checkpoint from clean data. Write at least three entries in the failure log, and record one minute of a payment through approval.\n\nSo, back to the interview. Walk me through a system that broke. Now you have an answer: the symptom, the cause in the trace, the fix and the guard, plus one number before and after.\n\nThanks for listening. Next, in the lesson Tracing, you see each turn of the helper as a tree of steps, and you find the step that failed."
+  }
+ ]
+}

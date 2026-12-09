@@ -1,0 +1,136 @@
+{
+ "lesson": "w12d5",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w12d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks the helper to pay the City Power bill."
+    },
+    {
+     "text": "Two read tools look up the bill and its status. They change nothing."
+    },
+    {
+     "text": "The third tool only asks. It stores a request as PENDING."
+    },
+    {
+     "text": "No money moves. The person sees a summary with the card ending 4242.",
+     "say": "No money moves. The person sees a summary with the card ending four two four two."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "The model can only ask. Code decides, and code pays."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The model asks for $12,500 on a $300 bill.",
+     "say": "The model asks for twelve thousand five hundred dollars on a three hundred dollar bill."
+    },
+    {
+     "text": "The strict schema lets it through. The amount is a number, and the schema checks only that."
+    },
+    {
+     "text": "propose() checks the owner, the amount and the date, in code.",
+     "say": "The propose function checks the owner, the amount and the date, in code."
+    },
+    {
+     "text": "The refusal goes back to the model, with the allowed range for this bill."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A schema says number. Code sets the limit."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The person approves. The executor builds one key from the bill and the date."
+    },
+    {
+     "text": "It looks the key up before it writes. Nothing exists yet, so it writes one payment."
+    },
+    {
+     "text": "A second call with the same values finds the key. It returns the first payment."
+    },
+    {
+     "text": "A second call with a different amount under the same key is an error that the user sees."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Make the key once, from what makes the payment unique."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now the process crashes, right after the payment row commits."
+    },
+    {
+     "text": "The app restarts, and it calls the executor again for the same request."
+    },
+    {
+     "text": "The key is the same, so the executor finds the first payment."
+    },
+    {
+     "text": "It returns that payment, marked repeat. One payment, not two."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A stable key turns a retry into a no-op."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The model is the maker. The person is the checker."
+    },
+    {
+     "text": "The approval binds to one request. A decision for any other request changes nothing."
+    },
+    {
+     "text": "Only the account holder can approve."
+    },
+    {
+     "text": "Nobody answers for 15 minutes, so the request expires.",
+     "say": "Nobody answers for fifteen minutes, so the request expires."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Silence never approves."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A sentence in the prompt says: never pay without approval."
+    },
+    {
+     "text": "A sentence is a request, not a control. The model has no tool that approves or pays."
+    },
+    {
+     "text": "Only an approved request reaches the executor, for one bill, one amount and one date."
+    },
+    {
+     "text": "And code caps the amount, whatever the request says."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "An instruction is not a control."
+   ]
+  }
+ ]
+}

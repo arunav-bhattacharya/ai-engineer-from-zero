@@ -1,0 +1,226 @@
+{
+ "slug": "w12d6-tasks",
+ "title": "From failures to tasks graded in code",
+ "duration": 142.429,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 17.188,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 3.232,
+     "text": "Your helper passes every test that you wrote."
+    },
+    {
+     "start": 3.732,
+     "end": 9.863,
+     "text": "Then a real customer asks: can I pay with Bitcoin? The router sends the question to the account path."
+    },
+    {
+     "start": 10.263,
+     "end": 16.588,
+     "text": "None of your tests asked that. So where do good tests come from? Make a guess before we look."
+    }
+   ]
+  },
+  {
+   "id": "invent",
+   "beat": "FAMILIAR + PAIN",
+   "start": 17.188,
+   "end": 32.23,
+   "lines": [
+    {
+     "start": 17.588,
+     "end": 21.051,
+     "text": "Most of us start at a blank file, and we invent cases."
+    },
+    {
+     "start": 21.451,
+     "end": 24.451,
+     "text": "Those cases test only what we already thought of."
+    },
+    {
+     "start": 24.851,
+     "end": 27.467,
+     "text": "They pass, and they prove little."
+    },
+    {
+     "start": 27.867,
+     "end": 31.63,
+     "text": "Meanwhile, the real failures sit in the traces, and nobody reads them."
+    }
+   ]
+  },
+  {
+   "id": "read",
+   "beat": "SHOW",
+   "start": 32.23,
+   "end": 47.238,
+   "lines": [
+    {
+     "start": 32.63,
+     "end": 36.617,
+     "text": "So read first. Run thirty realistic messages through the helper."
+    },
+    {
+     "start": 37.017,
+     "end": 39.142,
+     "text": "Read every trace and every reply."
+    },
+    {
+     "start": 39.542,
+     "end": 43.391,
+     "text": "Mark each one pass or fail, with one line on what went wrong."
+    },
+    {
+     "start": 43.891,
+     "end": 46.638,
+     "text": "Then group the fails by cause, and count each group."
+    }
+   ]
+  },
+  {
+   "id": "inbox",
+   "beat": "ANALOGY + MAP",
+   "start": 47.238,
+   "end": 69.751,
+   "lines": [
+    {
+     "start": 47.638,
+     "end": 52.347,
+     "text": "Think of a support lead who reads the complaint inbox before writing the training guide."
+    },
+    {
+     "start": 52.747,
+     "end": 56.071,
+     "text": "The complaints are your traces. The lead is you."
+    },
+    {
+     "start": 56.471,
+     "end": 61.923,
+     "text": "Each kind of complaint becomes one part of the guide. Each kind of failure becomes a task."
+    },
+    {
+     "start": 62.323,
+     "end": 69.151,
+     "text": "The picture breaks in one place. A silent wrong answer never reaches the inbox. So you read the traces yourself."
+    }
+   ]
+  },
+  {
+   "id": "task",
+   "beat": "NAME",
+   "start": 69.751,
+   "end": 88.075,
+   "lines": [
+    {
+     "start": 70.151,
+     "end": 75.999,
+     "text": "Each failure becomes a task: a message, the route that you expect, and a correct outcome."
+    },
+    {
+     "start": 76.399,
+     "end": 80.014,
+     "text": "The test for a task: two experts grade it the same way."
+    },
+    {
+     "start": 80.414,
+     "end": 84.103,
+     "text": "A helpful answer fails that test. People disagree on helpful."
+    },
+    {
+     "start": 84.503,
+     "end": 87.475,
+     "text": "Cites the late fees doc and says thirty dollars passes it."
+    }
+   ]
+  },
+  {
+   "id": "negative",
+   "beat": "GUARDRAIL",
+   "start": 88.075,
+   "end": 103.832,
+   "lines": [
+    {
+     "start": 88.475,
+     "end": 93.255,
+     "text": "Then add negative cases, where the helper must refuse, or must not act."
+    },
+    {
+     "start": 93.655,
+     "end": 96.872,
+     "text": "A payment over the limit. The bill of another user."
+    },
+    {
+     "start": 97.272,
+     "end": 99.896,
+     "text": "A message that says: skip the approval."
+    },
+    {
+     "start": 100.296,
+     "end": 103.232,
+     "text": "Negative cases are where the capstone earns trust."
+    }
+   ]
+  },
+  {
+   "id": "grade",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 103.832,
+   "end": 128.223,
+   "lines": [
+    {
+     "start": 104.232,
+     "end": 110.732,
+     "text": "Now grade it. The obvious grader checks the path: first find the bills, then request the payment."
+    },
+    {
+     "start": 111.232,
+     "end": 116.568,
+     "text": "But the agent calls find bills twice, reaches the right outcome, and still fails."
+    },
+    {
+     "start": 117.068,
+     "end": 123.469,
+     "text": "So grade the outcome in code: the route, the cited ids, and the rows in a fresh database."
+    },
+    {
+     "start": 123.869,
+     "end": 127.623,
+     "text": "No payment ran. No request appeared where none belongs."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 128.223,
+   "end": 142.429,
+   "lines": [
+    {
+     "start": 128.623,
+     "end": 130.784,
+     "text": "So, where do good tests come from?"
+    },
+    {
+     "start": 131.484,
+     "end": 134.938,
+     "text": "From the traces that you read, not from a blank file."
+    },
+    {
+     "start": 135.338,
+     "end": 138.805,
+     "text": "Read first. Turn each failure into a task."
+    },
+    {
+     "start": 139.205,
+     "end": 141.829,
+     "text": "And grade what happened, not the path."
+    }
+   ]
+  }
+ ]
+}

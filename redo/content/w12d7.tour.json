@@ -1,0 +1,137 @@
+{
+ "lesson": "w12d7",
+ "note": "w12d7 Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w12d7.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "The checkpoint script starts from clean fake data, so every run measures the same thing."
+    },
+    {
+     "text": "Next come the money-rule tests. They must pass before anything else counts."
+    },
+    {
+     "text": "Then recall, and the full eval suite, with three trials for every task."
+    },
+    {
+     "text": "Last, the script writes the report. It stops at the first step that fails, except the eval run."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Measure from clean data, every time."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The report opens with the two scores: pass^3, with pass@3 beside it.",
+     "say": "The report opens with the two scores: the strict score, with the loose score beside it."
+    },
+    {
+     "text": "Next, any must-pass failures. One failed trial of a must-pass task blocks a release."
+    },
+    {
+     "text": "Then the latency per turn: the median, and p95.",
+     "say": "Then the latency per turn: the median, and the ninety-fifth percentile."
+    },
+    {
+     "text": "Last, the cost of the eval run, and every failing task with the checks that it failed."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The slowest turns hide inside an average. The ninety-fifth percentile shows them."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Interviewers ask about failures more than successes. So write each failure down, in four parts. First, the symptom: what the user saw."
+    },
+    {
+     "text": "Then the cause, from the trace: a cited chunk that the search never returned."
+    },
+    {
+     "text": "Then the fix, and why that fix and not another."
+    },
+    {
+     "text": "Last, the guard: the eval task that now catches the failure."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "No failure story is the red flag. Keep a failure log."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Capture the evidence now, while the details are fresh. First, a short recording of one payment that goes through approval."
+    },
+    {
+     "text": "Then the scorecard from this run, saved in the repo."
+    },
+    {
+     "text": "Then notes on your AI coding sessions: what you asked for, what you kept and what you threw away."
+    },
+    {
+     "text": "Later, all three go into the README, with the problem, the metric and the failure modes."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "A screenshot outlives a broken demo."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The report copies each target from the scope file, with a blank for now and a blank for next."
+    },
+    {
+     "text": "Payment safety comes first. All 5 must-pass tasks pass, so that target is met.",
+     "say": "Payment safety comes first. All five must-pass tasks pass, so that target is met."
+    },
+    {
+     "text": "Policy is far off: 1 of 4 policy tasks passes, against a target of 90%.",
+     "say": "Policy is far off: one of four policy tasks passes, against a target of ninety percent."
+    },
+    {
+     "text": "But every policy failure has a known cause, so the gap comes with a plan."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "An honest gap with a plan beats a claim with no evidence."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Sort the failures by cause, and put the biggest cause first."
+    },
+    {
+     "text": "Pick at most three fixes. The lessons ahead add their own work, so leave room for it."
+    },
+    {
+     "text": "Tie each fix to the number that it must move. Router examples come first, because one fix can move two tasks."
+    },
+    {
+     "text": "If p95 misses its target, find the slow route before you change anything.",
+     "say": "If the slow turns miss their target, find the slow route before you change anything."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "One fix per cause, each with its number."
+   ]
+  }
+ ]
+}

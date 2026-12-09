@@ -1,0 +1,205 @@
+{
+ "slug": "w08d5-plan",
+ "title": "Plan first, check the plan, then run",
+ "duration": 172.501,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 15.824,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.73,
+     "text": "Plan first, check the plan, then run. The agent loop decides one step at a time. Plan-then-execute splits that in two."
+    },
+    {
+     "start": 9.13,
+     "end": 15.224,
+     "text": "A planner call writes the whole plan first, as a list of tool calls. Then plain code runs the steps."
+    }
+   ]
+  },
+  {
+   "id": "gains",
+   "beat": "SHOW",
+   "start": 15.824,
+   "end": 31.011,
+   "lines": [
+    {
+     "start": 16.224,
+     "end": 25.754,
+     "text": "The write-up from LangChain lists the gains: fewer calls to the big model, cheaper executors, and better plans, because the model thinks through every step."
+    },
+    {
+     "start": 26.154,
+     "end": 30.411,
+     "text": "An executor is the code or the small model that runs each step."
+    }
+   ]
+  },
+  {
+   "id": "flight",
+   "beat": "ANALOGY + MAP",
+   "start": 31.011,
+   "end": 44.948,
+   "lines": [
+    {
+     "start": 31.411,
+     "end": 37.251,
+     "text": "Think of a flight plan. The pilot files the whole route, and the tower checks it before take-off."
+    },
+    {
+     "start": 37.651,
+     "end": 44.348,
+     "text": "Map it. The route is the plan, and the tower is your checker. Take-off is the first tool call."
+    }
+   ]
+  },
+  {
+   "id": "kamb",
+   "beat": "NAME",
+   "start": 44.948,
+   "end": 64.104,
+   "lines": [
+    {
+     "start": 45.348,
+     "end": 55.461,
+     "text": "A written plan has a bonus: you can check it before anything runs. Kambhampati and colleagues argue that L L Ms cannot plan, or check their own plans, alone."
+    },
+    {
+     "start": 55.861,
+     "end": 63.504,
+     "text": "They must work with outside checkers. Check plan, in plan check dot p y, is that checker, in plain code."
+    }
+   ]
+  },
+  {
+   "id": "checks",
+   "beat": "SHOW",
+   "start": 64.104,
+   "end": 78.027,
+   "lines": [
+    {
+     "start": 64.504,
+     "end": 71.244,
+     "text": "Every tool name exists. Every step has exactly the arguments that its tool needs, with the right types."
+    },
+    {
+     "start": 71.644,
+     "end": 77.427,
+     "text": "Amounts stay under the limit, and the plan stays under the step limit. And no step repeats."
+    }
+   ]
+  },
+  {
+   "id": "reject",
+   "beat": "BREAK",
+   "start": 78.027,
+   "end": 88.952,
+   "lines": [
+    {
+     "start": 78.427,
+     "end": 86.942,
+     "text": "Suppose that the planner proposes a payment of nine hundred dollars. Check plan returns: step two, amount nine hundred is over the five hundred limit."
+    },
+    {
+     "start": 87.342,
+     "end": 88.352,
+     "text": "Nothing runs."
+    }
+   ]
+  },
+  {
+   "id": "reflect",
+   "beat": "SHOW",
+   "start": 88.952,
+   "end": 112.08,
+   "lines": [
+    {
+     "start": 89.352,
+     "end": 96.106,
+     "text": "Sometimes a step fails anyway. Then the agent reflects: it looks at what went wrong, and it changes course."
+    },
+    {
+     "start": 96.506,
+     "end": 102.171,
+     "text": "In Reflexion, an agent writes a short note about its failure, and it uses the note on the next try."
+    },
+    {
+     "start": 102.571,
+     "end": 111.48,
+     "text": "The run function does a small version. It sends the error and the results back to the planner, and it checks the new plan too. After three plans, a person takes over."
+    }
+   ]
+  },
+  {
+   "id": "fails",
+   "beat": "NAME",
+   "start": 112.08,
+   "end": 130.459,
+   "lines": [
+    {
+     "start": 112.48,
+     "end": 122.071,
+     "text": "Agents fail in a few repeated ways, and each way needs its own check. A bad plan. A wrong tool. Bad arguments, such as the wrong account."
+    },
+    {
+     "start": 122.471,
+     "end": 129.859,
+     "text": "Wasted steps, such as the same call twice. And no stop: the agent never ends, or it says done when the task is not done."
+    }
+   ]
+  },
+  {
+   "id": "tools",
+   "beat": "SHOW",
+   "start": 130.459,
+   "end": 140.926,
+   "lines": [
+    {
+     "start": 130.859,
+     "end": 140.326,
+     "text": "More tools mean more wrong-tool failures. So merge tools that overlap, give related tools a shared prefix, and use tool search when you have dozens."
+    }
+   ]
+  },
+  {
+   "id": "eval",
+   "beat": "GUARDRAIL",
+   "start": 140.926,
+   "end": 159.275,
+   "lines": [
+    {
+     "start": 141.326,
+     "end": 146.566,
+     "text": "To evaluate one agent, run a set of tasks several times each, and score three things."
+    },
+    {
+     "start": 146.966,
+     "end": 158.675,
+     "text": "The outcome: is the end state right? The errors: the share of plans that check plan rejects, and the tool calls that fail. And the cost: steps, tokens and time for each task."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 159.275,
+   "end": 172.501,
+   "lines": [
+    {
+     "start": 159.675,
+     "end": 168.551,
+     "text": "So plan first, check the plan in code, and run it with plain code. When a step fails, plan again, and stop after three plans."
+    },
+    {
+     "start": 168.951,
+     "end": 171.901,
+     "text": "Next, in the Memory lesson, a model that remembers nothing."
+    }
+   ]
+  }
+ ]
+}

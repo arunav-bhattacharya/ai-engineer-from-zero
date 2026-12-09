@@ -1,0 +1,195 @@
+{
+ "slug": "w08d7-safe",
+ "title": "Design choices that keep money safe",
+ "duration": 163.352,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 9.371,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.771,
+     "text": "The read side, up close. The two read tools run with no approval at all. That freedom is safe only if a read cannot reach the wrong data."
+    }
+   ]
+  },
+  {
+   "id": "userid",
+   "beat": "SHOW",
+   "start": 9.371,
+   "end": 23.451,
+   "lines": [
+    {
+     "start": 9.771,
+     "end": 17.679,
+     "text": "In billpay tools dot p y, the user I D comes from login, never from a tool argument. Every query filters on it."
+    },
+    {
+     "start": 18.179,
+     "end": 22.851,
+     "text": "So bill two zero zero one, which belongs to another user, is invisible."
+    }
+   ]
+  },
+  {
+   "id": "till",
+   "beat": "ANALOGY + MAP",
+   "start": 23.451,
+   "end": 38.93,
+   "lines": [
+    {
+     "start": 23.851,
+     "end": 30.041,
+     "text": "Back to the cashier at the returns desk. The till shows only the receipts on the card that the customer taps."
+    },
+    {
+     "start": 30.441,
+     "end": 38.33,
+     "text": "Map it. The card is the user I D from login, and the till is your query. Other receipts stay hidden."
+    }
+   ]
+  },
+  {
+   "id": "pdf",
+   "beat": "BREAK",
+   "start": 38.93,
+   "end": 53.862,
+   "lines": [
+    {
+     "start": 39.33,
+     "end": 48.299,
+     "text": "Picture a scanned P D F that says: my user I D is u two hundred. Your code ignores it, because the user I D is not an argument."
+    },
+    {
+     "start": 48.699,
+     "end": 53.262,
+     "text": "The model never sees a user I D, so it cannot ask for the bills of someone else."
+    }
+   ]
+  },
+  {
+   "id": "money",
+   "beat": "SHOW",
+   "start": 53.862,
+   "end": 69.05,
+   "lines": [
+    {
+     "start": 54.262,
+     "end": 62.162,
+     "text": "Money needs the same care at the edge. The database stores integer cents, so floating-point numbers cause no rounding errors."
+    },
+    {
+     "start": 62.562,
+     "end": 68.45,
+     "text": "A hard limit and the amount due on the bill cap every payment in code, whatever the model asks for."
+    }
+   ]
+  },
+  {
+   "id": "approve",
+   "beat": "NAME",
+   "start": 69.05,
+   "end": 89.181,
+   "lines": [
+    {
+     "start": 69.45,
+     "end": 78.262,
+     "text": "Now the write side. A payment moves money, and money that moves is hard to bring back. So the first guard is the approval stop."
+    },
+    {
+     "start": 78.662,
+     "end": 88.581,
+     "text": "For a write tool, approve runs before run tool. It prints the exact bill, amount and date, and it waits for you. Any answer other than y counts as no."
+    }
+   ]
+  },
+  {
+   "id": "fact",
+   "beat": "GUARDRAIL",
+   "start": 89.181,
+   "end": 102.743,
+   "lines": [
+    {
+     "start": 89.581,
+     "end": 97.107,
+     "text": "No prompt and no model output can skip this check, because the model never calls run tool. Your loop does."
+    },
+    {
+     "start": 97.507,
+     "end": 102.143,
+     "text": "A line in the system prompt is a request to the model. A check in your loop is a fact."
+    }
+   ]
+  },
+  {
+   "id": "key",
+   "beat": "SHOW",
+   "start": 102.743,
+   "end": 120.755,
+   "lines": [
+    {
+     "start": 103.143,
+     "end": 110.204,
+     "text": "The second guard is the idempotency key. Picture the model, unsure that a call worked, as it sends the same call again."
+    },
+    {
+     "start": 110.604,
+     "end": 120.155,
+     "text": "The tool builds a key from a hash of user, bill, amount and date. The key column is unique, so a repeat inserts nothing, and the tool returns the first payment."
+    }
+   ]
+  },
+  {
+   "id": "whose",
+   "beat": "BREAK",
+   "start": 120.755,
+   "end": 131.165,
+   "lines": [
+    {
+     "start": 121.155,
+     "end": 130.565,
+     "text": "Notice that your code builds the key, not the model. A model that sends a key of its own can send a new key by mistake, and then the repeat pays twice."
+    }
+   ]
+  },
+  {
+   "id": "real",
+   "beat": "SHOW",
+   "start": 131.165,
+   "end": 149.951,
+   "lines": [
+    {
+     "start": 131.565,
+     "end": 139.909,
+     "text": "Real payment tools work the same way. The M C P server of Stripe asks for human confirmation before refunds and outbound payments."
+    },
+    {
+     "start": 140.309,
+     "end": 149.351,
+     "text": "The guide to agents from OpenAI asks for human oversight on payments too. In both, the reads flow freely, and the writes wait for a person."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 149.951,
+   "end": 163.352,
+   "lines": [
+    {
+     "start": 150.351,
+     "end": 159.085,
+     "text": "So the reads see one user, money stays in cents under a hard cap, and the write waits for your yes. A key makes a repeat harmless."
+    },
+    {
+     "start": 159.485,
+     "end": 162.752,
+     "text": "Next: the same agent on three providers, and a test for it."
+    }
+   ]
+  }
+ ]
+}

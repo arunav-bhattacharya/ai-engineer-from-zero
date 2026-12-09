@@ -1,0 +1,182 @@
+{
+ "slug": "w08d2-errors",
+ "title": "Small outputs and errors the model can act on",
+ "duration": 140.347,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 13.67,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 7.267,
+     "text": "Now, what comes back. What a tool returns is part of the next prompt of the model, and you pay for every token of it."
+    },
+    {
+     "start": 7.667,
+     "end": 13.07,
+     "text": "A long result also fills the context window, and answers get worse as it fills."
+    }
+   ]
+  },
+  {
+   "id": "row",
+   "beat": "PAIN",
+   "start": 13.67,
+   "end": 24.62,
+   "lines": [
+    {
+     "start": 14.07,
+     "end": 21.111,
+     "text": "Picture a raw database row. It holds long U U I Ds and internal columns that the model does not need."
+    },
+    {
+     "start": 21.511,
+     "end": 24.02,
+     "text": "The model reads every one of them, on every call."
+    }
+   ]
+  },
+  {
+   "id": "statement",
+   "beat": "ANALOGY + MAP",
+   "start": 24.62,
+   "end": 41.712,
+   "lines": [
+    {
+     "start": 25.02,
+     "end": 31.752,
+     "text": "Think of a bank statement. It shows the payee, the date and the amount. It hides the internal codes of the bank."
+    },
+    {
+     "start": 32.152,
+     "end": 41.112,
+     "text": "Map it. The statement is the tool result, and the internal codes are the raw columns. Keep the result as clean as the statement."
+    }
+   ]
+  },
+  {
+   "id": "habits",
+   "beat": "SHOW",
+   "start": 41.712,
+   "end": 63.816,
+   "lines": [
+    {
+     "start": 42.112,
+     "end": 53.677,
+     "text": "The Anthropic tools post suggests four habits. Return names and readable I Ds instead of raw U U I Ds. Return only the fields that answer the question."
+    },
+    {
+     "start": 54.077,
+     "end": 63.216,
+     "text": "Page long results with a sensible default size, and say how many more exist. And offer a response format choice: concise or detailed."
+    }
+   ]
+  },
+  {
+   "id": "slack",
+   "beat": "SHOW",
+   "start": 63.816,
+   "end": 69.356,
+   "lines": [
+    {
+     "start": 64.216,
+     "end": 68.756,
+     "text": "In the tests of the post, concise Slack results used about a third of the tokens."
+    }
+   ]
+  },
+  {
+   "id": "vague",
+   "beat": "BREAK",
+   "start": 69.356,
+   "end": 80.479,
+   "lines": [
+    {
+     "start": 69.756,
+     "end": 74.465,
+     "text": "Errors need the same care. Picture the model when it gets: error, failed."
+    },
+    {
+     "start": 74.865,
+     "end": 79.879,
+     "text": "It has nothing to act on. So it apologizes, or it sends the same call again."
+    }
+   ]
+  },
+  {
+   "id": "instructive",
+   "beat": "NAME",
+   "start": 80.479,
+   "end": 98.57,
+   "lines": [
+    {
+     "start": 80.879,
+     "end": 87.122,
+     "text": "Claude's docs ask for instructive error messages, such as: rate limit exceeded, retry after sixty seconds."
+    },
+    {
+     "start": 87.522,
+     "end": 97.97,
+     "text": "Suppose that a call has no value for a required parameter, and your tool result sets the is error flag. The docs say that Claude then tries again two or three times, with corrections, before it apologizes."
+    }
+   ]
+  },
+  {
+   "id": "examples",
+   "beat": "SHOW",
+   "start": 98.57,
+   "end": 114.237,
+   "lines": [
+    {
+     "start": 98.97,
+     "end": 107.898,
+     "text": "An error must say what went wrong, and what to try next. Two examples. Limit must be one to ten, got fifty. Try five."
+    },
+    {
+     "start": 108.298,
+     "end": 113.637,
+     "text": "No unpaid bills match payee gas. Try an empty payee, or status any."
+    }
+   ]
+  },
+  {
+   "id": "leak",
+   "beat": "GUARDRAIL",
+   "start": 114.237,
+   "end": 128.039,
+   "lines": [
+    {
+     "start": 114.637,
+     "end": 121.426,
+     "text": "This care has a limit. The LangChain4j tools docs warn that raw exception text can expose sensitive data."
+    },
+    {
+     "start": 121.926,
+     "end": 127.439,
+     "text": "So write your own messages. Never send a stack trace or a S Q L error to the model."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 128.039,
+   "end": 140.347,
+   "lines": [
+    {
+     "start": 128.439,
+     "end": 135.417,
+     "text": "So return small, readable results, and errors that say what to try next. A good error turns a dead end into a second try."
+    },
+    {
+     "start": 135.817,
+     "end": 139.747,
+     "text": "Next: how many tools one agent can handle, and writes that are safe to repeat."
+    }
+   ]
+  }
+ ]
+}

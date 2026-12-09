@@ -1,0 +1,85 @@
+{
+ "slug": "w12d5-request",
+ "title": "The model only asks: three tools and limits in code",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A customer tells your agent: pay my power bill.",
+    "The agent has a payment tool. What stops it from paying twelve thousand five hundred dollars?",
+    "Make a guess before we look."
+   ]
+  },
+  {
+   "id": "pays",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Most first agents get a tool that pays at once.",
+    "The model fills in the bill, the amount and the date, and the money moves.",
+    "One wrong number, and the money is gone.",
+    "The prompt says: be careful. A wish is not a check."
+   ]
+  },
+  {
+   "id": "asks",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "So change what the third tool does. It does not pay. It asks.",
+    "Two read tools look up the bills and the status of a payment. They change nothing.",
+    "The third tool stores a request as pending, and no money moves.",
+    "Then the person sees a summary, with the card ending four two four two."
+   ]
+  },
+  {
+   "id": "bank",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Remember the bank branch from the lesson Design?",
+    "The account desk fills in a payment form for you. That desk is the agent.",
+    "The form is the request. Your signature is the approval.",
+    "And only the back office moves money. The back office is the executor."
+   ]
+  },
+  {
+   "id": "schema",
+   "beat": "NAME",
+   "lines": [
+    "Now, the obvious fix for the big amount: a maximum in the tool schema.",
+    "Try it. The structured outputs docs list minimum and maximum as unsupported.",
+    "A strict schema checks only that the amount is a number.",
+    "And twelve thousand five hundred is a fine number."
+   ]
+  },
+  {
+   "id": "code",
+   "beat": "SHOW",
+   "lines": [
+    "So the rules live in plain code, in one function: propose.",
+    "Propose checks three things. The bill belongs to this user. The amount fits. The date fits.",
+    "Twelve thousand five hundred dollars, on a bill of two hundred thirty-five, fails.",
+    "The error goes back to the model with the allowed range, so the model can ask a better question."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "One warning. Where does the user id come from?",
+    "From the login, never from the model.",
+    "If the model picks the user, one clever prompt can act for another account."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the question. What stops twelve thousand five hundred dollars?",
+    "Not the prompt, and not the schema.",
+    "The propose function stops it. After that, a person must say yes.",
+    "The model can only ask. Code decides, and code pays."
+   ]
+  }
+ ]
+}

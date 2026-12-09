@@ -1,0 +1,84 @@
+{
+ "slug": "w08d3-stop",
+ "title": "Every way a loop can stop",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Every way a loop can stop. A stop reason is the field that says why the model stopped. Your loop is a small state machine over it.",
+    "On Claude, the docs say to keep the loop going while the stop reason is tool use."
+   ]
+  },
+  {
+   "id": "status",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of the status field of a payment: settled, pending, failed or returned. Your code reads the status, and each value gets its own action.",
+    "Map it. The status is the stop reason, and each action is one branch of your loop."
+   ]
+  },
+  {
+   "id": "two",
+   "beat": "SHOW",
+   "lines": [
+    "With end turn, the model finished, so return its text. With tool use, run the tools, and loop."
+   ]
+  },
+  {
+   "id": "maxtok",
+   "beat": "BREAK",
+   "lines": [
+    "Max tokens: the reply hit max tokens, the length cap that you set on one reply. The model stopped in the middle.",
+    "On Claude, hidden thinking counts toward that cap. So a cut-off can come before any text. Treat it as a failure, not as an answer."
+   ]
+  },
+  {
+   "id": "refusal",
+   "beat": "SHOW",
+   "lines": [
+    "Refusal: the model declined. Do not send the same request again in a loop."
+   ]
+  },
+  {
+   "id": "pause",
+   "beat": "SHOW",
+   "lines": [
+    "Pause turn: the server-side tool loop of Anthropic hit its cap. Server-side tools, such as web search, are tools that Anthropic runs for you.",
+    "Send the conversation back, with the paused reply, so that the model can continue."
+   ]
+  },
+  {
+   "id": "openai",
+   "beat": "SHOW",
+   "lines": [
+    "The other providers use a simpler signal. On OpenAI, a response with no function call items is the final one.",
+    "The agents guide from OpenAI names two ways for a run to end. A final-output tool gets a call, or the model replies with no tool calls."
+   ]
+  },
+  {
+   "id": "ollama",
+   "beat": "SHOW",
+   "lines": [
+    "On Ollama, a message with no tool calls ends the loop. Its OpenAI-style endpoint also sends a finish reason: stop for an answer, and length for a reply that got cut off.",
+    "The file agent loop local dot p y treats length as a failure."
+   ]
+  },
+  {
+   "id": "warn",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "One warning. The loop example from Ollama has no step limit at all. So add one when you copy it."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So loop while the stop reason is tool use, and return on end turn. Treat max tokens and refusal as failures, and send a paused turn back.",
+    "Next: guards that the model cannot talk past, and what long loops cost."
+   ]
+  }
+ ]
+}

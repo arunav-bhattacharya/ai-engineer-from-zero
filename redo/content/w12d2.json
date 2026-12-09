@@ -1,0 +1,415 @@
+{
+ "id": "w12d2",
+ "title": "Design",
+ "minutes": 40,
+ "goal": "By the end, you can draw the architecture of your capstone and put each money rule in code. You can also record each big design choice in a short decision record.",
+ "guess": {
+  "q": "You build an AI system one layer at a time. Which layer comes last?",
+  "options": [
+   "Observability: logs and traces",
+   "Write actions, such as a scheduled payment",
+   "Retrieval, to give the model context",
+   "Guardrails on input and output"
+  ],
+  "answer": 1,
+  "why": "Chip Huyen's order adds context first and write actions last, because a write action carries the most risk. Observability is not a late layer at all. It goes in from the first day."
+ },
+ "terms": [
+  {
+   "term": "Reference architecture",
+   "plain": "A drawing of the parts of a system and of how a request moves between them."
+  },
+  {
+   "term": "Workflow",
+   "plain": "A system where your code sets the steps and the model fills in each one."
+  },
+  {
+   "term": "Agent",
+   "plain": "A model that uses tools in a loop and picks its own next step."
+  },
+  {
+   "term": "Design doc",
+   "plain": "A short document that says why you build something, what it does and how."
+  },
+  {
+   "term": "ADR",
+   "plain": "Architecture decision record: a short, numbered note about one design choice."
+  },
+  {
+   "term": "Least privilege",
+   "plain": "Each part gets only the access that it needs, and nothing more."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Build in layers, write actions last",
+   "body": "You have a scope with three jobs. Where do you start? Picture a team that adds every part on the first day. A run fails, and nobody can say which part broke it.\n\n[Chip Huyen's \"Building a generative AI platform\"](https://huyenchip.com/2024/07/25/genai-platform.html) gives an order for this problem. Start with the simplest version. Then add one layer at a time, and measure after each one:\n\n1. Better context: retrieval, SQL queries or web search.\n2. Guardrails: fast checks on what goes into the model and what comes out.\n3. A router, a cheap first step that picks the path for each request. Next to it, a gateway: one front door for all model calls.\n4. A cache. Huyen calls semantic caching (an old answer reused for a question that seems to mean the same) the least reliable kind.\n5. Complex logic and write actions.\n\nWrite actions come last, because there a mistake costs money. Huyen warns against an unreliable AI that starts bank transfers on its own.\n\nTwo things go across every stage. Observability (logs and traces of what each request did) starts on the first day, so you can always see what happened. An orchestration framework, a library such as LangGraph that runs the steps for you, waits. Huyen suggests that you build without one first, because \"any external tool brings added complexity\".\n\n**Add one layer at a time. Add the write action last.**\n\nThe capstone follows this order. Context comes in w12d4, the one write action in w12d5, and evals in w12d6. A small trace file starts in w12d3, and w13d1 grows it.",
+   "refs": [
+    {
+     "title": "Building a generative AI platform (Chip Huyen)",
+     "url": "https://huyenchip.com/2024/07/25/genai-platform.html",
+     "kind": "read"
+    },
+    {
+     "title": "AI engineering pitfalls, with Chip Huyen (TWIML AI Podcast #715)",
+     "url": "https://twimlai.com/go/715",
+     "kind": "listen"
+    }
+   ],
+   "try": {
+    "title": "Start DESIGN.md and run the checklist",
+    "minutes": 3,
+    "steps": [
+     "Save `helper/design_check.py` and `helper/docs/adr/0001-workflow-first.md` from the Code section.",
+     "Run `uv run python helper/design_check.py --new`. It writes a `helper/DESIGN.md` skeleton, then checks it.",
+     "Read the FAIL lines. Each one is a decision that you did not write down yet."
+    ],
+    "expect": "`1/15 design checks pass`. Only the line for the format of the ADR passes. Everything else fails, from `DESIGN.md: 'Success criteria' is filled in` to `Budget: the helper/budget.py table is pasted in`. The next four try boxes turn them into PASS lines."
+   }
+  },
+  {
+   "h": "Workflow first, one small agent",
+   "body": "A policy question and a bill question arrive one after the other. Do both need an agent? Many first designs say yes, and they pay for it in cost and in errors.\n\n[Anthropic's \"Building effective agents\"](https://www.anthropic.com/engineering/building-effective-agents) puts AI systems into two kinds. In a workflow, the model works inside code paths that you wrote in advance. In an agent, the model picks its own steps. Agents handle open tasks, but they cost more, and their errors can add up.\n\n[Barry Zhang's talk](https://ai.engineer/talks/effective-ai-agents) gives a short definition: an agent is \"a model using tools in a loop\". Zhang's rule of thumb: when you can map out the decision tree, use a workflow.\n\nSo map the decisions of the capstone:\n\n- A policy question always takes the same steps: retrieve, answer, check. So it is a workflow.\n- A bill question depends on what the user asks and on what the tools return. So it is a small agent.\n- Anything else gets a polite handoff, with no model call at all.\n\nA cheap router call picks the path. It is the routing pattern from w08d5. Inside the account path, three factors from [12-factor agents](https://github.com/humanlayer/12-factor-agents), a public list of design rules for agents, keep the agent small:\n\n- Factor 4, tools are structured outputs. The model writes JSON, and your code runs it.\n- Factor 7, contact humans with tool calls. A request for approval is one more tool.\n- Factor 8, own your control flow. Your code holds the loop, the step cap (a hard limit on model calls per turn) and the approval.",
+   "refs": [
+    {
+     "title": "Building effective agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "kind": "read"
+    },
+    {
+     "title": "How we build effective agents (Barry Zhang, AI Engineer Summit)",
+     "url": "https://www.youtube.com/watch?v=D7_ipDqhtwk",
+     "kind": "watch"
+    },
+    {
+     "title": "12-factor agents (HumanLayer, GitHub)",
+     "url": "https://github.com/humanlayer/12-factor-agents",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Ask the router, then map the paths",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w08/router_check.py`. It runs the router from w08d5 on Ollama, so it is free.",
+     "Map its labels to the capstone labels: docs becomes policy, account stays account, direct becomes other.",
+     "In `helper/DESIGN.md`, write the Implementation section. Say which paths are workflows and which one is an agent."
+    ],
+    "expect": "Six labels, such as `docs     How much is the late fee?` and `account  Did PAY-0042 clear?`. Small models often change their answer on \"Is my water bill late?\". Borderline cases like that one are the reason why the capstone router gets its own eval tasks in w12d6."
+   }
+  },
+  {
+   "h": "Where the rules live",
+   "body": "The agent proposes a payment of $9,000. Which part says no? If the answer is \"the prompt\", the design has a hole.\n\nThe whole reference architecture fits in one list. Each part names the lesson that it comes from:\n\n- Router: one cheap local call that labels the message (w08d5).\n- Policy path: the RAG bot in `rag/`, with cited answers over the fake docs (w06d6).\n- Account path: a tool loop with the two read tools of w08d7 and one new request tool.\n- Approval and executor: a person approves. Then the executor, the only code that moves money, pays exactly once (w08d9 and w09d4).\n- Trace: one JSON line per turn (w10d1, grown in w13d1).\n- Evals: tasks graded in code and run several times, on top of `evals/` from w07d7.\n\nLook at where the money rules sit. All of them are in code:\n\n- the amount limit\n- the date window\n- the owner check (the bill belongs to this user)\n- the approval itself\n\nNone of them lives only in the prompt. The model cannot skip a check in your executor. **A prompt is a request, and the model can ignore it. Put every money rule in code.**\n\nLarge teams draw the same line. On [the TWIML podcast, episode 765](https://twimlai.com/go/765), the AI platform team of a large US bank describes this split. Agent design is one job. Runtime governance is another: policies and guardrails at the edges of the agent, checked while it runs.\n\nPayment credentials follow the same idea. [Stripe describes an agent payment token on the Latent Space podcast](https://latent.space/p/stripe). The token is a credential that an agent uses to pay, and it has four limits:\n\n- a scope: what it can pay for\n- a time limit\n- an amount cap\n- a revoke switch, which works at any moment\n\nThat is least privilege: each part gets only the access that it needs.",
+   "refs": [
+    {
+     "title": "Delivering multi-agent systems at a large bank (TWIML AI Podcast #765)",
+     "url": "https://twimlai.com/go/765",
+     "kind": "listen"
+    },
+    {
+     "title": "Agentic Commerce Protocol and the economic infrastructure for AI (Latent Space)",
+     "url": "https://latent.space/p/stripe",
+     "kind": "listen"
+    }
+   ],
+   "try": {
+    "title": "Find the money rules in the agent code",
+    "minutes": 4,
+    "steps": [
+     "Run `grep -n -e MAX_PAYMENT_CENTS -e \"date.today\" -e \"user_id = ?\" w08/billpay_tools.py`.",
+     "Note what is there: an amount cap, a past-date check and an owner check, all in code.",
+     "Note what the code lacks: an upper date limit, a request that expires, and a cap from the policy doc.",
+     "In `helper/DESIGN.md`, under Implementation, write where each rule lives: amount, date, owner and approval.",
+     "Run `uv run python helper/design_check.py`."
+    ],
+    "expect": "Lines such as `10:MAX_PAYMENT_CENTS = 200_000`, the owner check `WHERE bill_id = ? AND user_id = ?` and `76:    if when < date.today():`. The 3-tool agent of w08d7 capped a payment at $2,000. The capstone follows the policy doc instead: $1 to $10,000, up to 60 days ahead, and an approval window of 15 minutes. After your edit, the four `Implementation: says where the ... rule lives in code` lines pass."
+   }
+  },
+  {
+   "h": "Write it down: a design doc and ADRs",
+   "body": "Six weeks from now, a reviewer asks why the account path uses Haiku. Do you remember the reason? A short document remembers it for you.\n\nA design doc says why you build something, what it does and how. When you write one, the decisions come out of your head and onto the page. [Eugene Yan's guide to ML design docs](https://eugeneyan.com/writing/ml-design-docs/) builds one around those three questions. Its main sections:\n\n- Success criteria: how you know that it works.\n- Requirements: what it must do, and its limits (latency, security, privacy, cost).\n- Out of scope, as a full section.\n- Methodology: offline evaluation (on a test set, before real users), guardrail metrics and human review.\n- Implementation: monitoring, cost and risks.\n\nFor the capstone, one page is enough. Your SCOPE.md already holds two of these sections.\n\nThe second habit is the ADR, short for architecture decision record. [Michael Nygard's post](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions) describes short, numbered Markdown files in the repo. Each one has a title, a status and three short parts:\n\n1. Context: the facts that force a choice.\n2. Decision: what you chose.\n3. Consequences: what follows, good and bad.\n\nTwo rules make ADRs useful. First, never delete an old one. Mark it superseded (replaced by a newer record), and link the new one. Second, list the bad consequences as well as the good ones. Your first ADR, `helper/docs/adr/0001-workflow-first.md`, is in the Code section.",
+   "refs": [
+    {
+     "title": "How to write design docs for machine learning systems (Eugene Yan)",
+     "url": "https://eugeneyan.com/writing/ml-design-docs/",
+     "kind": "read"
+    },
+    {
+     "title": "Documenting architecture decisions (Michael Nygard)",
+     "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Break an ADR on purpose",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python helper/design_check.py`. Find the `0001-workflow-first.md` line.",
+     "Open the ADR, delete both lines that start with `- Bad`, and run the check again.",
+     "Put the lines back. Then add one more Bad consequence of your own."
+    ],
+    "expect": "The ADR line turns from PASS to `FAIL  0001-workflow-first.md: status, context, decision, consequences, and a '- Bad' line`. A record with only good news reads like an advert, so the checklist refuses it."
+   }
+  },
+  {
+   "h": "Budget before you build",
+   "body": "What does one chat turn cost? What does one eval run cost? Get both numbers before you write the agent, not after the first bill.\n\nThe prices below come from [the Claude pricing page](https://platform.claude.com/docs/en/about-claude/pricing), read in October 2026. The page shows no date, and it names another page as the final word. So check again before you quote them.\n\nPrices per million tokens, input then output:\n\n- Claude Haiku 5.5: $0.10 and $0.50, for prompts up to 100k tokens.\n- Claude Sonnet 5.5: $2 and $10.\n- Claude Opus 5.5: $4 and $20.\n- The Batch API takes 50% off, if you can wait for the results.\n\nOn each model, output costs five times as much as input. A local model through Ollama, the free tool that runs open models on your Mac, costs nothing per token. So the local model is the default for the router and the policy path.\n\n`helper/budget.py` turns your guesses into a cost per turn, per month and per eval run. Do one check by hand. Take 200 eval cases at about 6,000 input and 500 output tokens each. Together they use 1.2 million input and 0.1 million output tokens. On Sonnet 5.5 that costs about $3.40, and on Haiku 5.5 about $0.17.\n\nPut a line such as \"one eval run costs $0.17 on Haiku 5.5\" in your README. When your traces give real token counts, replace the guesses.",
+   "refs": [
+    {
+     "title": "Pricing (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run the design checklist until it passes",
+    "minutes": 6,
+    "steps": [
+     "Run `uv run python helper/budget.py`.",
+     "Paste its table into `helper/DESIGN.md`, under a new `## Budget` heading at the end.",
+     "Save the ADR of the worked example as `helper/docs/adr/0002-agent-model.md`, with a `Status: Accepted` line.",
+     "Fill in every section that still fails. Then run `uv run python helper/design_check.py`."
+    ],
+    "expect": "The table starts `one turn = 7,500 tokens in, 450 out;  one eval run = 120 turns`, with a row per model: `claude-haiku-5-5  0.0010  5.85  0.12  0.06` and `claude-sonnet-5-5  0.0195  117.00  2.34  1.17`. Then `200-case check: Sonnet $3.40, Haiku $0.17`. When the design is complete, every line says PASS, and the last line reads `16/16 design checks pass`."
+   }
+  }
+ ],
+ "analogy": "The architecture works like a bank branch:\n\n- A greeter (the router) sends you to the right desk.\n- The information desk (the policy path) answers from the printed rules.\n- The account desk (the agent) looks things up and fills in a payment form for you.\n- Only the back office (the executor) moves money, and only with your signature (the approval).\n\nThe picture breaks in one place. A clerk understands the rules. The model only predicts text, so code must also check every rule.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "ADR 0002: which model runs the account agent",
+  "steps": [
+   {
+    "say": "Write the context: the facts that force a choice. Give only what a new teammate needs to follow the decision.",
+    "code": "## Context\nThe account path makes about 3 model calls per turn, and tool calls\nneed a hosted model. Haiku 5.5 is cheaper; Sonnet 5.5 is stronger.",
+    "lang": "markdown"
+   },
+   {
+    "say": "Put numbers on it with budget.py, with your own guesses for tokens and traffic. The gap is about 20 times per turn.",
+    "code": "model                 per turn   per month   eval run  eval, batch\nclaude-haiku-5-5        0.0010        5.85       0.12         0.06\nclaude-sonnet-5-5       0.0195      117.00       2.34         1.17",
+    "lang": "text"
+   },
+   {
+    "say": "Write the decision as a rule with a trigger. Then a later switch is a measurement, not an argument.",
+    "code": "## Decision\nStart with claude-haiku-5-5. Switch to claude-sonnet-5-5 if payment\nsafety cases drop below 100% pass^3, or tool-call cases below 90%.",
+    "lang": "markdown"
+   },
+   {
+    "say": "List the consequences, and include the bad ones. A record with only good news is an advert, and nobody trusts it.",
+    "code": "## Consequences\n- Good: about 20x cheaper per turn than Sonnet 5.5.\n- Bad: more wrong tool arguments are likely; evals must catch them.\n- Bad: a model switch later means re-running every eval.",
+    "lang": "markdown"
+   },
+   {
+    "say": "Set the status. If you switch models later, do not edit this file. Instead:\n\n1. Write a new ADR, such as 0005 (by then, 0003 and 0004 are taken).\n2. Mark 0002 as superseded.\n3. Link the two, so the history of the choice stays in the repo.",
+    "code": "Status: Superseded by 0005 (2027-02-14)",
+    "lang": "markdown"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "helper/budget.py",
+   "src": "# helper/budget.py\n\"\"\"What one chat turn and one eval run cost on each model, before you build.\nExample prices in dollars per million tokens (input, output), from the Claude pricing page as read on\n24 Oct 2026. Prices change: check the pricing page before you trust these.\nRun from the repo root: uv run python helper/budget.py\n\"\"\"\nPRICES = {\n    \"qwen3.5:4b (local)\": (0.00, 0.00),\n    \"claude-haiku-5-5\": (0.10, 0.50),     # prompts up to 100k tokens\n    \"claude-sonnet-5-5\": (2.00, 10.00),\n    \"claude-opus-5-5\": (4.00, 20.00),\n}\nBATCH_DISCOUNT = 0.50                     # the Batch API is 50% off; results can take hours\n\n# Your guesses. Replace them with real numbers from your traces once you have them.\nCALLS_PER_TURN = 3                        # an account turn: tool call, tool call, final answer\nTOKENS_IN_PER_CALL = 2_500                # system prompt + tool definitions + messages so far\nTOKENS_OUT_PER_CALL = 150\nTURNS_PER_DAY = 200\nEVAL_CASES, EVAL_TRIALS = 40, 3\n\n\ndef cost(model, tokens_in, tokens_out, batch=False):\n    price_in, price_out = PRICES[model]\n    dollars = (tokens_in * price_in + tokens_out * price_out) / 1_000_000\n    return dollars * (1 - BATCH_DISCOUNT) if batch else dollars\n\n\nturn_in, turn_out = CALLS_PER_TURN * TOKENS_IN_PER_CALL, CALLS_PER_TURN * TOKENS_OUT_PER_CALL\nruns = EVAL_CASES * EVAL_TRIALS\nprint(f\"one turn = {turn_in:,} tokens in, {turn_out:,} out;  one eval run = {runs} turns\\n\")\nprint(f\"{'model':<20}{'per turn':>10}{'per month':>12}{'eval run':>11}{'eval, batch':>13}\")\nfor model in PRICES:\n    turn = cost(model, turn_in, turn_out)\n    print(f\"{model:<20}{turn:>10.4f}{turn * TURNS_PER_DAY * 30:>12.2f}\"\n          f\"{turn * runs:>11.2f}{cost(model, turn_in * runs, turn_out * runs, batch=True):>13.2f}\")\n\n# Sanity check against a worked example: 200 cases at about 6k tokens in and 500 out each.\nprint(f\"\\n200-case check: Sonnet ${cost('claude-sonnet-5-5', 1_200_000, 100_000):.2f}, \"\n      f\"Haiku ${cost('claude-haiku-5-5', 1_200_000, 100_000):.2f}\")\n",
+   "run": "uv run python helper/budget.py"
+  },
+  {
+   "lang": "markdown",
+   "title": "helper/docs/adr/0001-workflow-first.md",
+   "src": "# 1. Workflow first, with one small agent for account questions\n\nDate: 2027-02-03\nStatus: Accepted\n\n## Context\nThe helper has three jobs: policy answers, account lookups and preparing a payment.\nPolicy answers follow the same steps every time. Account questions vary\n(\"what do I owe\", \"did PAY-0042 go through\", \"pay my power bill on Friday\").\nScheduling a payment moves money, so a wrong action is expensive.\n\n## Decision\n- A router call labels each message: policy, account or other.\n- Policy is a fixed workflow: the Week 6 bot in rag/ (retrieve, answer with chunk ids, check the ids in code).\n- Account is one small agent: a tool loop with two read tools and one tool that only\n  requests a payment. It has a step cap of 6.\n- Code owns the money rules (amount, date, owner) and the approval. The model only proposes.\n- No orchestrator, no multi-agent setup, no cache in version 1.\n\n## Consequences\n- Good: each path can be tested on its own, and the router has its own eval cases.\n- Good: no prompt or model output can skip the approval, because the model never executes.\n- Bad: a wrong router label sends a question down the wrong path. We measure the router.\n- Bad: two model calls at least per account turn, so account turns are slower and cost more.\n- Revisit if account questions need more than 6 steps, or if the router accuracy drops below 95%.\n",
+   "run": "Save it, then check it: uv run python helper/design_check.py"
+  },
+  {
+   "lang": "python",
+   "title": "helper/design_check.py",
+   "src": "# helper/design_check.py\n\"\"\"The design checklist: is DESIGN.md complete, does it agree with SCOPE.md, and does every ADR\nrecord a real trade-off? Reads files only.\nRun from the repo root: uv run python helper/design_check.py   (add --new to start DESIGN.md from a skeleton)\n\"\"\"\nimport re\nimport sys\nfrom pathlib import Path\n\nHERE = Path(__file__).parent\nDESIGN, SCOPE, ADR_DIR = HERE / \"DESIGN.md\", HERE / \"SCOPE.md\", HERE / \"docs\" / \"adr\"\nSECTIONS = [\"Success criteria\", \"Requirements\", \"Out of scope\", \"Methodology\", \"Implementation\"]\nMONEY_RULES = [\"amount\", \"date\", \"owner\", \"approval\"]   # each one needs a home in code\nMIN_ADRS = 2\n\n\ndef sections(text):\n    \"\"\"Map each '## Heading' to its filled-in lines (lines with ____ still count as blank).\"\"\"\n    out, current = {}, None\n    for line in text.splitlines():\n        if line.startswith(\"## \"):\n            current = line[3:].strip()\n            out[current] = []\n        elif current and line.strip() and \"____\" not in line:\n            out[current].append(line.strip())\n    return out\n\n\nif \"--new\" in sys.argv and not DESIGN.exists():\n    DESIGN.write_text(\"# Design: Bill-pay helper\\n\\n\" + \"\".join(f\"## {s}\\n____\\n\\n\" for s in SECTIONS),\n                      encoding=\"utf-8\")\ntext = DESIGN.read_text(encoding=\"utf-8\") if DESIGN.exists() else \"\"\nd = sections(text)\nchecks = [(bool(d.get(s)), f\"DESIGN.md: '{s}' is filled in\") for s in SECTIONS]\n\n\ndef has_number(words):\n    return any(any(w in line.lower() for w in words) and re.search(r\"\\d\", line) for line in d.get(\"Requirements\", []))\n\n\nchecks.append((has_number([\"latency\", \"p95\"]), \"Requirements: a latency target with a number\"))\nchecks.append((has_number([\"cost\", \"$\"]), \"Requirements: a cost-per-turn target with a number\"))\nimpl = \" \".join(d.get(\"Implementation\", [])).lower()\nchecks += [(rule in impl, f\"Implementation: says where the {rule} rule lives in code\") for rule in MONEY_RULES]\n\nscope_out = sections(SCOPE.read_text(encoding=\"utf-8\")).get(\"Out of scope\", []) if SCOPE.exists() else []\nmissing = [x for x in scope_out if x not in d.get(\"Out of scope\", [])]\nchecks.append((bool(scope_out) and not missing,\n               \"Out of scope: matches SCOPE.md\" + (f\" (missing: {missing[0]})\" if missing else \"\")))\nchecks.append((\"per turn\" in text and \"eval run\" in text, \"Budget: the helper/budget.py table is pasted in\"))\n\nadrs = sorted(ADR_DIR.glob(\"*.md\"))\nchecks.append((len(adrs) >= MIN_ADRS, f\"ADRs: {len(adrs)} in helper/docs/adr (want {MIN_ADRS} or more)\"))\nfor p in adrs:\n    t = p.read_text(encoding=\"utf-8\")\n    parts = all(h in t for h in (\"Status:\", \"## Context\", \"## Decision\", \"## Consequences\"))\n    checks.append((parts and bool(re.search(r\"^- Bad\", t, re.M)),\n                   f\"{p.name}: status, context, decision, consequences, and a '- Bad' line\"))\n\nfor ok, line in checks:\n    print((\"PASS  \" if ok else \"FAIL  \") + line)\nfailed = sum(not ok for ok, _ in checks)\nprint(f\"\\n{len(checks) - failed}/{len(checks)} design checks pass\")\nsys.exit(1 if failed else 0)\n",
+   "run": "uv run python helper/design_check.py   (add --new to start helper/DESIGN.md)"
+  }
+ ],
+ "kotlin": "On the JVM, the same architecture maps to modules. This layout is a suggestion from the course, not from a source:\n\n- `api/`: Quarkus REST endpoints\n- `ai/`: AI service interfaces and their prompts\n- `tools/`: the read tools and one `PaymentTools` bean\n- `rag/`: ingestion and the embedding store\n- `payments/`: the Temporal workflow and activities, plus an idempotency table in Postgres or Oracle\n- `evals/`: YAML samples and evaluation tests\n- `fakedata/`: seeded Datafaker generators\n- `docs/adr/`: the decision records\n\nKeep the money rules in `payments/`, outside the AI service. The AI service only proposes. For the names of the annotations that you use, check the current Quarkus LangChain4j docs.\n\n```kotlin\n// payments/PaymentRules.kt: plain Kotlin, no AI imports, easy to unit test.\nimport java.time.LocalDate\n\nobject PaymentRules {\n    const val MIN_CENTS = 100L\n    const val MAX_CENTS = 1_000_000L      // $10,000, as in the policy doc\n    const val MAX_DAYS_AHEAD = 60L\n\n    fun check(cents: Long, amountDue: Long, payDate: LocalDate, today: LocalDate): String? = when {\n        cents !in MIN_CENTS..minOf(amountDue, MAX_CENTS) -> \"amount must be 1.00 to ${minOf(amountDue, MAX_CENTS) / 100.0}\"\n        payDate.isBefore(today) || payDate.isAfter(today.plusDays(MAX_DAYS_AHEAD)) -> \"date out of range\"\n        else -> null                     // null means the rules allow it\n    }\n}\n```",
+ "mistake": "A team puts a business rule only in the prompt, such as \"never pay more than $10,000\". The model follows it most of the time, and that hides the problem until the day it does not. Put every money rule in the executor. Use the prompt only to help the model make good requests.",
+ "tie_in": "This is maker-checker, the four-eyes control that your payments platform already uses. The model is the maker, and a person is the checker. The executor refuses to run without the approval of the checker.",
+ "task": {
+  "title": "Write your design doc and two ADRs",
+  "steps": [
+   "Run `uv run python helper/design_check.py --new`. It starts `helper/DESIGN.md` with the five sections of Eugene Yan.",
+   "Copy the success criteria and the out-of-scope list from `helper/SCOPE.md`, so the two files agree.",
+   "Under Requirements, give a number for latency and one for cost per turn.",
+   "Under Requirements, add one line on security and one on privacy.",
+   "Sketch your architecture as boxes and arrows. Mark the workflows and the agent.",
+   "Under Implementation, name the file for each money rule: amount, date, owner and approval.",
+   "Edit `helper/budget.py` with your own guesses. Paste its table into `helper/DESIGN.md`.",
+   "Write ADR 0001 for your own project in `helper/docs/adr/`.",
+   "Write one more ADR for a choice that you made in this lesson.",
+   "Run `uv run python helper/design_check.py` until every line says PASS.",
+   "Commit your work: `git add -A && git commit -m \"w12d2\"`."
+  ],
+  "hints": [
+   "If you cannot say why a part needs to be an agent, it is probably a workflow.",
+   "Give each ADR at least one line that starts with Bad."
+  ],
+  "done_when": "You are done when `helper/design_check.py` passes on your DESIGN.md, your budget table and two ADRs, and every money rule has a home in code."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate why the capstone is a workflow with one small agent. Say why write actions come last, and where the money rules live.",
+  "answer": "Policy questions always follow the same steps, so they run as a fixed workflow. Only account questions need a small agent, because their tool calls depend on what the user asks. A router call picks the path for each message. Write actions come last because there a mistake costs money, and the executor checks every money rule and the approval in code, whatever the prompt says."
+ },
+ "recap": [
+  "Add parts one layer at a time: write actions last, observability from the first day.",
+  "Use a workflow where you can map the steps, and a small agent only where you cannot.",
+  "A router call sends each message to policy, account or a polite handoff.",
+  "Money rules and approvals live in code, never only in the prompt.",
+  "A design doc covers why, what and how. You supersede an ADR, and you never delete it.",
+  "Price it first: Haiku 5.5 is $0.10/$0.50 and Sonnet 5.5 is $2/$10 per million tokens (October 2026)."
+ ],
+ "check": [
+  {
+   "q": "A teammate wants version 1 to schedule payments, and to add retrieval later. What does the layer order say?",
+   "options": [
+    "Add retrieval and the read paths first, and the write action last, behind checks",
+    "Fine: payments are the core feature, so they go first",
+    "Add a semantic cache first to keep costs down",
+    "Add an orchestration framework first so the layers fit together"
+   ],
+   "answer": 0,
+   "why": "Write actions are the riskiest layer. So they come after the read paths work and have numbers."
+  },
+  {
+   "q": "Which part of the Bill-pay helper is an agent, not a workflow?",
+   "options": [
+    "The policy path, because the docs change",
+    "The handoff for off-topic messages",
+    "The router, because it has to think hard",
+    "The account path, because its steps depend on the request and on what the tools return"
+   ],
+   "answer": 3,
+   "why": "You can map the policy steps in advance. You cannot map every account conversation."
+  },
+  {
+   "q": "Later, you move the agent from Haiku to Sonnet. What happens to ADR 0002?",
+   "options": [
+    "Edit it to say Sonnet, so the repo stays current",
+    "Keep it, mark it superseded, and write a new ADR that links to it",
+    "Delete it, because it is now wrong",
+    "Move it to a separate archive branch"
+   ],
+   "answer": 1,
+   "why": "ADRs keep the history of a choice. A new record supersedes the old one."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "A classic interview question: design a support assistant for a bill-payment app that can schedule payments. Below is a strong skeleton for the answer. The course built it from the sources of this lesson, so it is not an official answer.\n\n1. Requirements first: who uses it, the p95 and cost targets, and what is out of scope.\n2. Workflow first: a router sends each message to policy answers or to an account action.\n3. RAG over the policy docs: hybrid search and a reranker, with cite or refuse.\n4. Read tools: least privilege, and masked card data in every result.\n5. One write tool, with the money rules in code. Give it a stable idempotency key and a human approval with a timeout.\n6. Evals: 20 to 50 tasks from failure analysis. Code graders check tool arguments, and pass^k scores the cases that customers see.\n7. Tracing and cost: a record per step and a cost-per-run number.\n8. What you left out, and why.\n\nIn the capstone, w12d4, w12d5 and w12d6 build steps 3 to 6. Then w13d1 adds step 7.\n\nInterviewers often ask three follow-up questions.\n\n\"Do you add a cache?\" [Chip Huyen](https://huyenchip.com/2024/07/25/genai-platform.html) ranks semantic caching as the least reliable kind. A semantic cache reuses an old answer for a new question that seems to mean the same thing. In a payments assistant, a cached answer to \"what do I owe\" is wrong the moment a payment posts. An exact-match cache for policy answers is safer. Version 1 of the capstone has no cache, and an ADR says so.\n\n\"Why not a multi-agent system?\" The account path has three tools and a step cap of six. A second agent adds a handoff to test and a new way to fail, with no new ability. Then say what changes your mind: many more tools, or tasks that split into independent parts. Your `mas/` system from w09d9 is the reference for that version.\n\n\"Why not text-to-SQL for account questions?\" Your `rag_sql/` from w06d9 can answer \"which payee do I owe most?\". But its guard limits the statement and the views, not the user. So a query that the model writes can read any row in those views. Two fixed read tools read only the bills of the signed-in user. Next to a payment, least privilege wins.\n\nTo listen, [Practical AI episode 373](https://practicalai.show/373) covers agents in a large company. [Dex Horthy's talk on 12-factor agents](https://www.youtube.com/watch?v=8kMaTybvDUw) walks through the factors from production experience."
+ },
+ "sources": [
+  {
+   "title": "Building a generative AI platform (Chip Huyen)",
+   "url": "https://huyenchip.com/2024/07/25/genai-platform.html"
+  },
+  {
+   "title": "Building effective agents (Anthropic Engineering)",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  {
+   "title": "Documenting architecture decisions (Michael Nygard)",
+   "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+  },
+  {
+   "title": "Pricing (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+  }
+ ],
+ "before": [
+  {
+   "id": "w03d6",
+   "idea": "Providers charge per million tokens, with a separate, higher price for output tokens. The Batch API halves the price if you can wait for the results."
+  },
+  {
+   "id": "w06d4",
+   "idea": "The RAG bot answers only from retrieved chunks and cites a chunk id after each claim. Gates in code refuse when no chunk is close enough, or when a cited id was never retrieved."
+  },
+  {
+   "id": "w08d5",
+   "idea": "Routing is a first step that labels each request, often with one cheap model call, and sends it to the right handler."
+  },
+  {
+   "id": "w08d7",
+   "idea": "The 3-tool agent has two read tools for bills and payment status, and one write tool that schedules a payment only after a person approves."
+  }
+ ],
+ "iso": {
+  "intro": "One message goes through the Bill-pay helper, part by part. Step through the layer order, the router and its paths, the executor and its money rules, the token limits, the design doc and the budget.",
+  "learn": [
+   "Why write actions come last",
+   "Which path is a workflow and which is an agent",
+   "Why the money rules live in code",
+   "Least privilege for a payment token",
+   "A design doc and decision records",
+   "What a turn and an eval run cost"
+  ],
+  "steps": [
+   {
+    "t": "Build in layers, write actions last",
+    "sec": 0,
+    "b": "Context, guardrails, a router, a cache, then write actions. Observability runs across all of them from the first day.",
+    "c": [
+     "next",
+     "Rule",
+     "Add one layer at a time. Add the write action last."
+    ]
+   },
+   {
+    "t": "Workflow first, one small agent",
+    "sec": 1,
+    "b": "A router call sends policy questions to a fixed workflow, bill questions to a small agent, and the rest to a handoff.",
+    "c": [
+     "insight",
+     "Key idea",
+     "If you can map the decision tree, use a workflow."
+    ]
+   },
+   {
+    "t": "Where the money rules live",
+    "sec": 2,
+    "b": "The agent only proposes. The executor checks amount, date, owner and approval in code, then pays once.",
+    "c": [
+     "warn",
+     "The trap",
+     "A prompt is a request. The model can ignore it."
+    ]
+   },
+   {
+    "t": "Least privilege",
+    "sec": 2,
+    "b": "A payment token has a scope, a time limit, an amount cap and a revoke switch.",
+    "c": [
+     "tip",
+     "Tip",
+     "Give each part only the access that it needs."
+    ]
+   },
+   {
+    "t": "A design doc and ADRs",
+    "sec": 3,
+    "b": "DESIGN.md answers why, what and how. Each big choice gets a numbered ADR, with its bad consequences too.",
+    "c": [
+     "next",
+     "Rule",
+     "Supersede an old ADR. Never delete it."
+    ]
+   },
+   {
+    "t": "Budget before you build",
+    "sec": 4,
+    "b": "budget.py prices a turn and an eval run on each model. Haiku 5.5 costs about a twentieth of Sonnet 5.5 per turn.",
+    "c": [
+     "tip",
+     "Tip",
+     "Put the cost of one eval run in your README."
+    ]
+   }
+  ]
+ }
+}

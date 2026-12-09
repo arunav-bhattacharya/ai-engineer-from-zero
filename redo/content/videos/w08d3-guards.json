@@ -1,0 +1,95 @@
+{
+ "slug": "w08d3-guards",
+ "title": "Guards, and what long loops cost",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "A loop that the model controls needs guards that the model cannot talk its way past.",
+    "The file agent loop dot p y has three guards, and all three run before every model call."
+   ]
+  },
+  {
+   "id": "three",
+   "beat": "SHOW",
+   "lines": [
+    "One: a step cap of six model calls for one question. Two: a run budget of twenty thousand tokens, checked before each call.",
+    "Three: a repeat check. Your code skips an exact repeat of an earlier call, with the same tool and the same arguments."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "BREAK",
+   "lines": [
+    "Why is max tokens not enough? It bounds one response, not the run. A loop can make fifty calls that each stay under the limit.",
+    "So cap the run in your code. Add a wall-clock timeout too, and a kill switch that does not depend on the model."
+   ]
+  },
+  {
+   "id": "card",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a company card. A limit per purchase stops one big charge. It does not stop fifty small charges in one night, so the card needs a daily limit too.",
+    "Map it. The limit per purchase is max tokens, and the daily limit is your run budget."
+   ]
+  },
+  {
+   "id": "defaults",
+   "beat": "SHOW",
+   "lines": [
+    "Agent frameworks run this loop for you, and they all have a step cap. The defaults are very different.",
+    "The OpenAI Agents S D K allows ten turns, and Quarkus LangChain4j allows ten round trips. LangChain4j core allows one hundred, and Spring A I allows one hundred fifty calls in total.",
+    "The tool runner of the Claude S D K has a max iterations setting, and the docs state no default."
+   ]
+  },
+  {
+   "id": "setcap",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So set the cap yourself. Otherwise, a Quarkus service and a plain LangChain4j service can run away to very different limits."
+   ]
+  },
+  {
+   "id": "story",
+   "beat": "PAIN",
+   "lines": [
+    "You can meet a story about a forty-seven thousand dollar agent loop, in which two agents spoke to each other for eleven days.",
+    "The story comes from a vendor, with no named company, so treat it as an anecdote. But its lesson holds: logs record a runaway loop, and they do not stop it."
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "SHOW",
+   "lines": [
+    "Long loops also cost more than chat. First, tokens. Anthropic says that agents use about four times the tokens of chat, and multi-agent systems about fifteen times.",
+    "Second, time. Every tool call adds at least one model round trip, and the context grows each time."
+   ]
+  },
+  {
+   "id": "stack",
+   "beat": "BREAK",
+   "lines": [
+    "Third, errors stack up. Suppose that each step is right ninety-five percent of the time. Then ten steps in a row are all right only about sixty percent of the time.",
+    "That number comes from arithmetic, not from a measured rate. But it explains why short loops are easier to trust."
+   ]
+  },
+  {
+   "id": "help",
+   "beat": "SHOW",
+   "lines": [
+    "Parallel calls help with time: three independent reads cost one round trip instead of three.",
+    "And small local models need tighter caps, such as five steps, because they can call the same tool again and again."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So cap the run in your code: steps, tokens, repeats and time. Keep loops short, because errors and tokens both stack up.",
+    "Next, in the lesson Workflow or agent, we ask when plain code beats a loop."
+   ]
+  }
+ ]
+}

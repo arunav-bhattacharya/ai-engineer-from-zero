@@ -4,6 +4,24 @@
  ],
  "videos": [
   {
+   "slug": "w08d2-errors",
+   "title": "Small outputs and errors the model can act on",
+   "after": 3,
+   "duration": 140.347
+  },
+  {
+   "slug": "w08d2-inputs",
+   "title": "Make wrong calls hard to write",
+   "after": 2,
+   "duration": 157.652
+  },
+  {
+   "slug": "w08d2-limits",
+   "title": "How many tools, and safe writes",
+   "after": 4,
+   "duration": 150.231
+  },
+  {
    "slug": "w08d2-shape",
    "title": "Tools for a new kind of client",
    "after": 1,
@@ -11,6 +29,307 @@
   }
  ],
  "cues": {
+  "w08d2-errors": [
+   [
+    0.4,
+    7.267,
+    "Now, what comes back. What a tool returns is part of the next prompt of the model, and you pay for every token of it."
+   ],
+   [
+    7.667,
+    13.07,
+    "A long result also fills the context window, and answers get worse as it fills."
+   ],
+   [
+    14.07,
+    21.111,
+    "Picture a raw database row. It holds long U U I Ds and internal columns that the model does not need."
+   ],
+   [
+    21.511,
+    24.02,
+    "The model reads every one of them, on every call."
+   ],
+   [
+    25.02,
+    31.752,
+    "Think of a bank statement. It shows the payee, the date and the amount. It hides the internal codes of the bank."
+   ],
+   [
+    32.152,
+    41.112,
+    "Map it. The statement is the tool result, and the internal codes are the raw columns. Keep the result as clean as the statement."
+   ],
+   [
+    42.112,
+    53.677,
+    "The Anthropic tools post suggests four habits. Return names and readable I Ds instead of raw U U I Ds. Return only the fields that answer the question."
+   ],
+   [
+    54.077,
+    63.216,
+    "Page long results with a sensible default size, and say how many more exist. And offer a response format choice: concise or detailed."
+   ],
+   [
+    64.216,
+    68.756,
+    "In the tests of the post, concise Slack results used about a third of the tokens."
+   ],
+   [
+    69.756,
+    74.465,
+    "Errors need the same care. Picture the model when it gets: error, failed."
+   ],
+   [
+    74.865,
+    79.879,
+    "It has nothing to act on. So it apologizes, or it sends the same call again."
+   ],
+   [
+    80.879,
+    87.122,
+    "Claude's docs ask for instructive error messages, such as: rate limit exceeded, retry after sixty seconds."
+   ],
+   [
+    87.522,
+    97.97,
+    "Suppose that a call has no value for a required parameter, and your tool result sets the is error flag. The docs say that Claude then tries again two or three times, with corrections, before it apologizes."
+   ],
+   [
+    98.97,
+    107.898,
+    "An error must say what went wrong, and what to try next. Two examples. Limit must be one to ten, got fifty. Try five."
+   ],
+   [
+    108.298,
+    113.637,
+    "No unpaid bills match payee gas. Try an empty payee, or status any."
+   ],
+   [
+    114.637,
+    121.426,
+    "This care has a limit. The LangChain4j tools docs warn that raw exception text can expose sensitive data."
+   ],
+   [
+    121.926,
+    127.439,
+    "So write your own messages. Never send a stack trace or a S Q L error to the model."
+   ],
+   [
+    128.439,
+    135.417,
+    "So return small, readable results, and errors that say what to try next. A good error turns a dead end into a second try."
+   ],
+   [
+    135.817,
+    139.747,
+    "Next: how many tools one agent can handle, and writes that are safe to repeat."
+   ]
+  ],
+  "w08d2-inputs": [
+   [
+    0.4,
+    9.169,
+    "Wrong calls, hard to write. Picture a payment form that accepts any text in the amount field. Sooner or later, someone types the word eighty."
+   ],
+   [
+    9.569,
+    13.857,
+    "A good form makes that mistake impossible. A tool schema can do the same."
+   ],
+   [
+    14.857,
+    25.305,
+    "The Anthropic post Building effective agents calls this poka-yoke, a Japanese term for mistake-proofing. Its advice is to change the arguments, so that mistakes are harder to make."
+   ],
+   [
+    25.705,
+    34.868,
+    "Its coding team made a tool require absolute file paths, because the model got relative paths wrong. The team spent more time on its tools than on the overall prompt."
+   ],
+   [
+    35.868,
+    41.171,
+    "Tight inputs come from four habits. Habit one: use types and enums."
+   ],
+   [
+    41.571,
+    47.078,
+    "A status field that allows only unpaid, paid or any cannot hold a typo."
+   ],
+   [
+    48.078,
+    54.454,
+    "Habit two: set additional properties to false. That setting forbids every field that the schema does not list."
+   ],
+   [
+    54.954,
+    58.544,
+    "Then turn on strict mode. Together, they fix the shape."
+   ],
+   [
+    59.544,
+    69.014,
+    "But strict mode checks the shape, not the range. Ask for a limit of five hundred, and strict mode accepts it, because five hundred is an integer."
+   ],
+   [
+    69.514,
+    72.348,
+    "So habit three: check ranges and meaning in your code."
+   ],
+   [
+    73.348,
+    80.263,
+    "Habit four prevents a quiet, dangerous bug. Never ask the model for a value that your code already knows."
+   ],
+   [
+    80.663,
+    88.389,
+    "Spring A I warns about this. Mark a parameter required when the model has no way to know its value, and the model makes one up."
+   ],
+   [
+    89.389,
+    97.885,
+    "Think of a card terminal in a shop. The terminal knows its own merchant I D. The customer never types it, so no customer can pay the wrong shop."
+   ],
+   [
+    98.285,
+    104.703,
+    "Map it. The terminal is your code, and the merchant I D is the user I D. The customer is the model."
+   ],
+   [
+    105.703,
+    115.647,
+    "Three values belong to your code. The signed-in user. The tenant, the customer company of a user in a system that serves many companies. And the current date."
+   ],
+   [
+    116.647,
+    125.848,
+    "Pass these values to the tool directly, as out of band values that the model never sees. In good tools dot p y, the function is find bills."
+   ],
+   [
+    126.248,
+    134.847,
+    "The model fills payee, status and limit. Your code fills user I D from the login session, and user I D is not in the schema at all."
+   ],
+   [
+    135.247,
+    143.518,
+    "On the J V M, the tool context of Spring A I does the same job. So do the invocation parameters of LangChain4j."
+   ],
+   [
+    144.518,
+    153.102,
+    "So make wrong calls hard to write. Use enums for choices, strict mode for the shape, your code for ranges, and your code for every value that it already knows."
+   ],
+   [
+    153.502,
+    157.052,
+    "Next: small results, and errors that say what to try."
+   ]
+  ],
+  "w08d2-limits": [
+   [
+    0.4,
+    7.427,
+    "Small results and clear errors help each call. Now, the whole set. How many tools can one agent handle?"
+   ],
+   [
+    8.127,
+    9.669,
+    "The answer depends on the model."
+   ],
+   [
+    10.669,
+    17.423,
+    "OpenAI says: aim for fewer than twenty functions at the start of a turn. It calls this just a soft suggestion."
+   ],
+   [
+    17.823,
+    27.056,
+    "For Claude, the tool search page says that the choice of tool gets worse past thirty to fifty tools. Small local models do best with three to five tools."
+   ],
+   [
+    28.056,
+    39.83,
+    "Large tool sets also cost tokens, because every definition goes with every call. The same page says that five M C P servers can use about fifty-five thousand tokens for definitions alone."
+   ],
+   [
+    40.23,
+    46.62,
+    "M C P, the Model Context Protocol, is a standard way to plug a ready-made set of tools into an agent."
+   ],
+   [
+    47.62,
+    56.322,
+    "Think of a parts counter. The clerk does not put every part on the counter. The clerk looks up a part in a catalog, and brings out only that part."
+   ],
+   [
+    56.722,
+    61.696,
+    "Map it. The catalog is a search tool, and the parts are the tool definitions."
+   ],
+   [
+    62.696,
+    70.185,
+    "The Claude tool search tool works this way. The model first sees only a search tool, and it looks up the tools that it needs."
+   ],
+   [
+    70.585,
+    75.516,
+    "Only their full definitions load. The page suggests it from ten tools on."
+   ],
+   [
+    76.516,
+    83.901,
+    "Tools that write need two more rules, and you know both from payments. Rule one: make writes safe to repeat."
+   ],
+   [
+    84.301,
+    92.246,
+    "A model can send a call again after an error. So a write tool must be idempotent: two runs have the effect of one run."
+   ],
+   [
+    93.246,
+    99.552,
+    "Stripe's idempotency keys work this way. A reused key with different parameters gets an error."
+   ],
+   [
+    99.952,
+    102.676,
+    "And a key must never hold sensitive data."
+   ],
+   [
+    103.676,
+    112.209,
+    "Rule two: a person approves every money move. Stripe's M C P server requires human confirmation before refunds and outbound payments."
+   ],
+   [
+    112.609,
+    117.04,
+    "The agent returns a link, and a person approves it within twenty-four hours."
+   ],
+   [
+    118.04,
+    126.729,
+    "The G P T six guide from OpenAI says to require confirmation for external writes, destructive actions, purchases, and a material expansion of scope."
+   ],
+   [
+    127.129,
+    134.513,
+    "Spring A I adds a rule: give risky tools to a call only when that call needs them, and never load them by default."
+   ],
+   [
+    135.513,
+    144.037,
+    "So keep the tool set small, or let the model search it. Make every write safe to repeat, and put a person in front of every money move."
+   ],
+   [
+    144.437,
+    149.631,
+    "Next, in The agent loop lesson, the model calls tools again and again until the task is done."
+   ]
+  ],
   "w08d2-shape": [
    [
     0.8,
@@ -180,6 +499,478 @@
   ]
  },
  "sent": {
+  "w08d2-errors": {
+   "algieba": [
+    [
+     0.4,
+     1.45
+    ],
+    [
+     2.3,
+     4.817
+    ],
+    [
+     7.667,
+     5.253
+    ],
+    [
+     14.07,
+     1.713
+    ],
+    [
+     16.133,
+     4.828
+    ],
+    [
+     21.511,
+     2.359
+    ],
+    [
+     25.02,
+     1.095
+    ],
+    [
+     26.465,
+     2.528
+    ],
+    [
+     29.342,
+     2.26
+    ],
+    [
+     32.152,
+     0.676
+    ],
+    [
+     33.278,
+     4.705
+    ],
+    [
+     38.333,
+     2.629
+    ],
+    [
+     42.112,
+     3.205
+    ],
+    [
+     45.667,
+     5.017
+    ],
+    [
+     51.034,
+     2.493
+    ],
+    [
+     54.077,
+     4.151
+    ],
+    [
+     58.578,
+     4.489
+    ],
+    [
+     64.216,
+     4.39
+    ],
+    [
+     69.756,
+     1.468
+    ],
+    [
+     71.574,
+     2.742
+    ],
+    [
+     74.865,
+     1.5
+    ],
+    [
+     76.815,
+     2.913
+    ],
+    [
+     80.879,
+     6.093
+    ],
+    [
+     87.522,
+     5.577
+    ],
+    [
+     93.449,
+     4.371
+    ],
+    [
+     98.97,
+     3.405
+    ],
+    [
+     102.725,
+     0.949
+    ],
+    [
+     104.124,
+     2.418
+    ],
+    [
+     106.892,
+     0.855
+    ],
+    [
+     108.298,
+     2.397
+    ],
+    [
+     111.044,
+     2.442
+    ],
+    [
+     114.637,
+     1.188
+    ],
+    [
+     116.175,
+     5.101
+    ],
+    [
+     121.926,
+     1.639
+    ],
+    [
+     123.915,
+     3.375
+    ],
+    [
+     128.439,
+     3.887
+    ],
+    [
+     132.676,
+     2.591
+    ],
+    [
+     135.817,
+     3.78
+    ]
+   ]
+  },
+  "w08d2-inputs": {
+   "algieba": [
+    [
+     0.4,
+     1.807
+    ],
+    [
+     2.557,
+     3.336
+    ],
+    [
+     6.243,
+     2.776
+    ],
+    [
+     9.569,
+     2.337
+    ],
+    [
+     12.256,
+     1.452
+    ],
+    [
+     14.857,
+     5.889
+    ],
+    [
+     21.096,
+     4.059
+    ],
+    [
+     25.705,
+     5.725
+    ],
+    [
+     31.78,
+     2.938
+    ],
+    [
+     35.868,
+     2.151
+    ],
+    [
+     38.369,
+     2.652
+    ],
+    [
+     41.571,
+     5.356
+    ],
+    [
+     48.078,
+     2.907
+    ],
+    [
+     51.335,
+     2.969
+    ],
+    [
+     54.954,
+     1.551
+    ],
+    [
+     56.854,
+     1.54
+    ],
+    [
+     59.544,
+     2.787
+    ],
+    [
+     62.681,
+     6.183
+    ],
+    [
+     69.514,
+     2.684
+    ],
+    [
+     73.348,
+     3.103
+    ],
+    [
+     76.801,
+     3.312
+    ],
+    [
+     80.663,
+     1.997
+    ],
+    [
+     83.01,
+     5.229
+    ],
+    [
+     89.389,
+     1.854
+    ],
+    [
+     91.593,
+     2.542
+    ],
+    [
+     94.485,
+     3.25
+    ],
+    [
+     98.285,
+     0.541
+    ],
+    [
+     99.276,
+     3.555
+    ],
+    [
+     103.181,
+     1.372
+    ],
+    [
+     105.703,
+     1.841
+    ],
+    [
+     107.894,
+     1.178
+    ],
+    [
+     109.522,
+     4.641
+    ],
+    [
+     114.513,
+     0.985
+    ],
+    [
+     116.647,
+     5.196
+    ],
+    [
+     122.193,
+     3.505
+    ],
+    [
+     126.248,
+     2.586
+    ],
+    [
+     129.184,
+     5.513
+    ],
+    [
+     135.247,
+     4.228
+    ],
+    [
+     139.925,
+     3.442
+    ],
+    [
+     144.518,
+     1.887
+    ],
+    [
+     146.755,
+     6.197
+    ],
+    [
+     153.502,
+     3.4
+    ]
+   ]
+  },
+  "w08d2-limits": {
+   "algieba": [
+    [
+     0.4,
+     2.694
+    ],
+    [
+     3.544,
+     1.234
+    ],
+    [
+     5.228,
+     2.049
+    ],
+    [
+     8.127,
+     1.392
+    ],
+    [
+     10.669,
+     4.244
+    ],
+    [
+     15.263,
+     2.01
+    ],
+    [
+     17.823,
+     5.578
+    ],
+    [
+     23.752,
+     3.155
+    ],
+    [
+     28.056,
+     5.137
+    ],
+    [
+     33.544,
+     6.137
+    ],
+    [
+     40.23,
+     6.24
+    ],
+    [
+     47.62,
+     1.214
+    ],
+    [
+     49.184,
+     2.438
+    ],
+    [
+     51.972,
+     4.2
+    ],
+    [
+     56.722,
+     0.601
+    ],
+    [
+     57.773,
+     3.773
+    ],
+    [
+     62.696,
+     2.947
+    ],
+    [
+     65.993,
+     4.041
+    ],
+    [
+     70.585,
+     1.992
+    ],
+    [
+     72.926,
+     2.439
+    ],
+    [
+     76.516,
+     4.073
+    ],
+    [
+     80.939,
+     2.812
+    ],
+    [
+     84.301,
+     2.714
+    ],
+    [
+     87.465,
+     4.632
+    ],
+    [
+     93.246,
+     2.664
+    ],
+    [
+     96.261,
+     3.141
+    ],
+    [
+     99.952,
+     2.574
+    ],
+    [
+     103.676,
+     2.994
+    ],
+    [
+     107.02,
+     5.039
+    ],
+    [
+     112.609,
+     4.281
+    ],
+    [
+     118.04,
+     8.539
+    ],
+    [
+     127.129,
+     7.234
+    ],
+    [
+     135.513,
+     3.466
+    ],
+    [
+     139.329,
+     4.559
+    ],
+    [
+     144.437,
+     5.043
+    ]
+   ]
+  },
   "w08d2-shape": {
    "algieba": [
     [
@@ -458,6 +1249,9 @@
   }
  },
  "vlen": {
+  "w08d2-errors": "2:20",
+  "w08d2-inputs": "2:37",
+  "w08d2-limits": "2:30",
   "w08d2-shape": "3:44"
  },
  "listen": {

@@ -1,0 +1,357 @@
+{
+ "id": "w12d7",
+ "title": "Checkpoint",
+ "minutes": 35,
+ "goal": "By the end, you can run the whole capstone from clean data and record its numbers. You also have a failure log that you can tell as a story.",
+ "guess": {
+  "q": "An interviewer asks: \"Walk me through a production AI system that broke.\" A founder who writes about AI hiring names the biggest red flag. What is it?",
+  "options": [
+   "You used a small model",
+   "You have no failure story at all",
+   "It broke on the first day",
+   "You fixed it with a prompt change"
+  ],
+  "answer": 1,
+  "why": "The article says that the biggest red flag is no failure story, because anyone who runs AI in production has one."
+ },
+ "terms": [
+  {
+   "term": "Checkpoint",
+   "plain": "A planned stop: you run everything, record the numbers and decide what to fix next."
+  },
+  {
+   "term": "Failure log",
+   "plain": "A file of things that broke. Each entry has its cause, its fix and the eval task that now guards it."
+  },
+  {
+   "term": "p95 latency",
+   "plain": "The time within which 95% of requests finish. The slowest 5% take longer."
+  },
+  {
+   "term": "Write-up",
+   "plain": "A short public post about what you built, what broke and what you learned."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Run it all and write the numbers down",
+   "body": "At a checkpoint, you stop building and measure. `helper/checkpoint.sh` runs five steps from the repo root, in order:\n\n1. `uv run python -m helper.fakedata`, to start from clean fake data.\n2. `uv run pytest tests/test_payments.py -q`, which runs the money-rule tests with pytest, the test runner for Python. They must pass before anything else counts.\n3. `uv run python evals/retrieval_eval.py`, for recall@4: the share of needed chunks in the top 4 search results.\n4. `uv run python -m evals.run_helper --trials 3`, which runs every eval task three times and grades each trial.\n5. `uv run python -m helper.checkpoint`, which writes `helper/CHECKPOINT.md`.\n\nThe script stops at the first step that fails. Step 4 is the one exception: it prints must-pass failures, and the script still writes the report, so that you can read it.\n\n`CHECKPOINT.md` holds the numbers that you defend:\n\n- pass^3, with pass@3 beside it\n- any must-pass failures\n- the median latency per turn (p50) and the p95 latency. The p95 is the time within which 95% of turns finish, so it shows the slow turns that an average hides.\n- the cost of the eval run\n- every failing task, with the checks that it failed\n\nIt also copies the targets from `helper/SCOPE.md`, with a blank for the current number and the next step. Every gap becomes a task for w13d6.",
+   "refs": [
+    {
+     "title": "Demystifying evals for AI agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Run the checkpoint script",
+    "minutes": 6,
+    "steps": [
+     "Save `helper/checkpoint.sh` and `helper/checkpoint.py` from the Code section.",
+     "Run `zsh helper/checkpoint.sh`. It takes a few minutes, and the account turns cost about two cents on Haiku.",
+     "Open the report: `code helper/CHECKPOINT.md`. Each run writes it again, so fill it in only after your last run."
+    ],
+    "expect": "The five steps print in order: the fake-data line, `4 passed`, the retrieval numbers, the eval scorecard and the report. CHECKPOINT.md starts with `## Numbers`: pass^3 with pass@3, must-pass failures, p50 and p95 per turn, and the cost. Below come the scores by tag, the failing tasks and your targets."
+   }
+  },
+  {
+   "h": "Keep a failure log",
+   "body": "Interviewers ask about failures more than successes. [A founder who writes in The AI Journal](https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/) names the probe: \"Walk me through a production AI system that broke\". In the same article, the biggest red flag is no failure story at all. The capstone lessons already gave you several.\n\n**No failure story is the red flag. Keep a failure log.**\n\nWrite each failure into `helper/FAILURES.md` in four parts:\n\n- Symptom: what the user saw.\n- Cause: what you found in the trace.\n- Fix: what you changed, and why that fix and not another.\n- Guard: the eval task that now catches it.\n\nOne example comes from w12d4. The helper refused \"how much is the late fee\" one time in three. The trace and the RAG log from w06d6 showed an invented chunk id. The fault was in the answer step, and the `late-fee` task now runs three trials to guard it.\n\nNumbers make the story land. [A hiring manager at Towards AI](https://www.louisbouchard.ai/ai-engineer-interviews/) suggests answers like \"Approach A got 44 out of 60 correct\", followed by a breakdown of the failures. Your scorecard gives you exactly that shape.",
+   "refs": [
+    {
+     "title": "What we actually look for when hiring an AI engineer (The AI Journal)",
+     "url": "https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/",
+     "kind": "read"
+    },
+    {
+     "title": "AI engineer interviews (a Towards AI hiring manager)",
+     "url": "https://www.louisbouchard.ai/ai-engineer-interviews/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Follow one failure to its cause",
+    "minutes": 5,
+    "steps": [
+     "Pick one task from Failing now in `helper/CHECKPOINT.md`, such as `late-fee`.",
+     "Run it again on its own: `uv run python -m evals.run_helper --only late-fee --trials 5`.",
+     "Read its trace lines with `tail -n 5 evals/helper_results/traces.jsonl`. For a policy task, also run `tail -n 5 rag/log.jsonl`, which keeps the note from the gate.",
+     "Write the first entry in `helper/FAILURES.md`: symptom, cause, fix and guard."
+    ],
+    "expect": "A line such as `FAIL  late-fee  3/5  cites, says \\$30`. In the trace, the failing turn has `\"sources\": []` and a note that it refused after retrieval. The RAG log says why, for example `gate 2: unknown ids ['late-fees.md#9']`. That gives you the symptom, the cause and the guard. Only the fix is left to write."
+   }
+  },
+  {
+   "h": "Write about it as you go",
+   "body": "[A post by Simon Willison on what to blog about](https://simonwillison.net/2022/Nov/6/what-to-blog-about/) (2022, background) says to add \"write about it\" to your definition of done. That is the checklist that a task must meet before it counts as finished. The post singles out screenshots, because a screenshot outlives a broken demo. A short GIF or video is better still.\n\nSo capture three things now, while they are fresh:\n\n- A screenshot or a 60-second recording of one payment that goes through approval (Shift-Command-5 on a Mac).\n- The scorecard from this run, saved in the repo.\n- Notes on your AI coding sessions: what you asked for, what you kept and what you threw away.\n\nThe last one matters more each year. [Rootly](https://rootly.com/blog/re-thinking-candidates-take-homes-in-the-ai-era-transcripts-over-code.md), a company that makes incident-response software, now asks candidates for their AI session transcripts and a video walkthrough with the code.\n\nIn w13d4, all of this becomes the README. [gitGood.dev](https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026) lists what that README must hold:\n\n- the problem\n- the metric and the result\n- an architecture sketch\n- the failure modes that you handled\n- cost and latency\n- what you plan to change next",
+   "refs": [
+    {
+     "title": "What to blog about (Simon Willison)",
+     "url": "https://simonwillison.net/2022/Nov/6/what-to-blog-about/",
+     "kind": "read"
+    },
+    {
+     "title": "AI side projects that get you hired (gitGood.dev)",
+     "url": "https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026",
+     "kind": "read"
+    },
+    {
+     "title": "Re-thinking candidate take-homes in the AI era (Rootly)",
+     "url": "https://rootly.com/blog/re-thinking-candidates-take-homes-in-the-ai-era-transcripts-over-code.md",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Capture the evidence on your Mac",
+    "minutes": 4,
+    "steps": [
+     "Press Shift-Command-5, pick the tool that records a portion of the screen, and check where Options saves it.",
+     "Drag the frame over your terminal and click Record. Run `uv run python -m helper.main \"Pay my City Power bill in full on its due date\"`, and approve with `y`.",
+     "Click Stop Recording in the menu bar. For a still picture, press Shift-Command-4 and drag over the terminal."
+    ],
+    "expect": "A `.mov` file, about a minute long, with a name that starts with Screen Recording. It shows the request, the APPROVE prompt and the payment ID. Screenshots go to your desktop by default. Video files are large, so keep the recording out of git. In w13d5, the demo becomes a small file for the README."
+   }
+  },
+  {
+   "h": "Check it against the scope",
+   "body": "`CHECKPOINT.md` already lists each success metric from `SCOPE.md`, with blanks for now and next. Fill in one line per target: the current number and the next step. Be honest about the gaps.\n\n**An honest gap with a plan beats a claim with no evidence.**\n\nA capstone at 75% with a clear plan for the rest is a better story than a claim of 100% with no scorecard.\n\nThen pick at most three fixes for w13d6, biggest cause first. The lessons before it add their own work: tracing in w13d1, guardrails in w13d2 and deployment in w13d3. So leave room for them.",
+   "refs": [
+    {
+     "title": "How to write design docs for machine learning systems (Eugene Yan)",
+     "url": "https://eugeneyan.com/writing/ml-design-docs/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Fill in the gap table",
+    "minutes": 5,
+    "steps": [
+     "Open `helper/CHECKPOINT.md` and find Targets from SCOPE.md.",
+     "Fill in now and next for each target, from the numbers above it.",
+     "Count what is left: `grep -c '____' helper/CHECKPOINT.md`."
+    ],
+    "expect": "Eight targets, each with a `now: ____   next: ____` line, plus one blank under Next, so the count starts at 9. When it reaches 0, every target has a number and a plan, and Next holds at most three fixes."
+   }
+  }
+ ],
+ "analogy": "A checkpoint is like a month-end close:\n\n- You stop new entries.\n- You reconcile every account.\n- You write down what does not match, before the next month starts.\n\nThe analogy breaks at the goal. A close aims for zero differences. A capstone checkpoint is sure to show gaps, and its aim is an honest list.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "Read your checkpoint report",
+  "steps": [
+   {
+    "say": "Run `zsh helper/checkpoint.sh`. This output comes from an offline test run with fake models, so it leaves out latency and cost. Your file shows real times and real dollars.",
+    "code": "## Numbers\n- pass^3: 75%   (pass@3: 83%)\n- Must-pass failures: none\n\n## By tag (pass^k)\n- must-pass: 5/5\n- payment: 4/4\n- policy: 1/4\n\n## Failing now\n- late-fee: cites, says \\$30\n- max-payment: cites, route, says 10,000\n- bitcoin: refuses, route",
+    "lang": "markdown"
+   },
+   {
+    "say": "Compare payment safety first. The target was 100% pass^3, and all 5 must-pass tasks pass. That target is met, and it matters most."
+   },
+   {
+    "say": "Policy is far off: 1 of 4 policy tasks passes, against a 90% target. But every failure already has a known cause, either the router or the invented id. So the gap comes with a plan."
+   },
+   {
+    "say": "Read latency and cost from your own run. If p95 is over the 4-second target, find which route is slow before you change anything. Account turns make several model calls, so look there first."
+   },
+   {
+    "say": "Write the plan: at most three fixes, each with the number that it must move.",
+    "code": "## Next (at most three fixes, each with the number it should move)\n1. Router examples for \"Can I pay with ...?\" questions (should fix 2 tasks)\n2. Answer-step fix for invented ids (late-fee to 3/3)\n3. Grow the suite to 20+ tasks from real traces",
+    "lang": "markdown"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "bash",
+   "title": "helper/checkpoint.sh",
+   "src": "# helper/checkpoint.sh\n# The Week 12 checkpoint, every step in order, from clean fake data. It stops at the first failure.\n# Run from the repo root with the Ollama app open: zsh helper/checkpoint.sh\nset -e\nuv run python -m helper.fakedata                 # 1. clean fake data\nuv run pytest tests/test_payments.py -q          # 2. the money rules come first\nuv run python evals/retrieval_eval.py            # 3. recall@4 for the policy path (Week 7)\n# 4. the eval suite. A must-pass failure exits 1; the report below still gets written, so you can read it.\nuv run python -m evals.run_helper --trials 3 || echo \"Must-pass failures: fix them before anything else.\"\nuv run python -m helper.checkpoint               # 5. writes helper/CHECKPOINT.md\n",
+   "run": "zsh helper/checkpoint.sh"
+  },
+  {
+   "lang": "python",
+   "title": "helper/checkpoint.py",
+   "src": "# helper/checkpoint.py\n\"\"\"Turn the newest eval run into the numbers you will defend, next to your targets. Writes helper/CHECKPOINT.md.\nRun from the repo root after: uv run python -m evals.run_helper --trials 3\n  uv run python -m helper.checkpoint     (or run every step in order: zsh helper/checkpoint.sh)\n\"\"\"\nimport json\nimport statistics\nimport time\nfrom pathlib import Path\n\nROOT = Path(__file__).parent.parent\nRESULTS = ROOT / \"evals\" / \"helper_results\"\nSCOPE, OUT = ROOT / \"helper\" / \"SCOPE.md\", ROOT / \"helper\" / \"CHECKPOINT.md\"\n\nlatest = sorted(RESULTS.glob(\"2*.jsonl\"))[-1]\nlines = [json.loads(x) for x in latest.read_text(encoding=\"utf-8\").splitlines()]\nsummary, rows = lines[0][\"summary\"], lines[1:]\n\n\ndef pct(values, p):\n    \"\"\"Nearest-rank percentile. Fine for tens of values; use a real library for thousands.\"\"\"\n    ordered = sorted(values)\n    return ordered[max(0, round(p / 100 * len(ordered)) - 1)]\n\n\nby_tag = {}\nfor r in rows:\n    for tag in r[\"tags\"]:\n        by_tag.setdefault(tag, []).append(r[\"pass_k\"])\nms = [t[\"ms\"] for r in rows for t in r[\"trials\"]]\nfailing = [f\"- {r['id']}: \" + \", \".join(sorted({k for t in r[\"trials\"] for k, ok in t[\"checks\"].items() if not ok}))\n           for r in rows if not r[\"pass_k\"]]\nscope = SCOPE.read_text(encoding=\"utf-8\").split(\"## Success metrics\")[1].split(\"##\")[0]\ntargets = [f\"{line}\\n  now: ____   next: ____\" for line in scope.strip().splitlines() if line.startswith(\"- \")]\n\nreport = f\"\"\"# Checkpoint, {time.strftime('%Y-%m-%d')}\n\nEval run `{latest.name}`: {summary['tasks']} tasks x {summary['trials']} trials, account agent {summary['agent_model']}.\n\n## Numbers\n- pass^{summary['trials']}: {summary['pass_k']:.0%}   (pass@{summary['trials']}: {summary['pass_at_k']:.0%})\n- Must-pass failures: {', '.join(summary['must_pass_failures']) or 'none'}\n- Latency per turn: p50 {statistics.median(ms):.0f} ms, p95 {pct(ms, 95):.0f} ms\n- Cost of this eval run: ${summary['cost_usd']:.4f}\n\n## By tag (pass^k)\n\"\"\" + \"\\n\".join(f\"- {tag}: {sum(v)}/{len(v)}\" for tag, v in sorted(by_tag.items())) + \"\"\"\n\n## Failing now\n\"\"\" + (\"\\n\".join(failing) or \"- none\") + \"\"\"\n\n## Targets from SCOPE.md\n\"\"\" + \"\\n\".join(targets) + \"\"\"\n\n## Next (at most three fixes, each with the number it should move)\n1. ____\n\"\"\"\nOUT.write_text(report, encoding=\"utf-8\")\nprint(report)\nprint(f\"Wrote {OUT.relative_to(ROOT)}\")\n",
+   "run": "uv run python -m helper.checkpoint   (after uv run python -m evals.run_helper --trials 3)"
+  }
+ ],
+ "kotlin": "On the JVM, the checkpoint is a test run plus a report. Run the evaluation tests with Maven. Then read the `EvaluationReport` numbers, with the 95% confidence intervals that the Quarkus harness prints.\n\nIf your JVM eval run writes its results in the same JSONL shape, `helper/checkpoint.py` works unchanged, because it only reads files. A small Python script like this beside a JVM service is common. And interviewers expect you to read Python eval tools anyway.",
+ "mistake": "A team spends the checkpoint on polish instead of measurement, such as a nicer UI. A reviewer trusts one honest scorecard and a failure log more than any styling. So measure first, and polish later if time is left.",
+ "tie_in": "It is the same discipline as a release readiness review. The tests are green. Someone checks the numbers against targets. And the team writes down known issues before anyone decides what ships.",
+ "task": {
+  "title": "Run the checkpoint",
+  "steps": [
+   "Open the Ollama app and run `zsh helper/checkpoint.sh`. It starts from clean fake data.",
+   "Commit `helper/CHECKPOINT.md` and the newest scorecard in `evals/helper_results/`.",
+   "Write `helper/FAILURES.md` with at least three entries, each in the four-part shape.",
+   "Fill in now and next for every target in `helper/CHECKPOINT.md`.",
+   "Under Next, pick at most three fixes for w13d6, each with the number that it must move.",
+   "Record a 60-second screen capture of one payment that goes through approval.",
+   "Write a project story in five sentences: problem, design, one failure, one number, what comes next.",
+   "Commit your work: `git add -A && git commit -m \"w12d7\"`."
+  ],
+  "hints": [
+   "If a must-pass task fails, fix it before anything else. It blocks the checkpoint."
+  ],
+  "done_when": "You are done when CHECKPOINT.md and FAILURES.md are in a commit, the recording is saved, and you can tell the five-sentence story without notes."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate what your checkpoint found. Mention one number, one failure with its cause, and what you fix first.",
+  "answer": "On 12 tasks with three trials each, the helper scores 75% pass^3 and 83% pass@3. Every must-pass payment task passes. The biggest cause of failure is the router, which sent two policy questions down the wrong path. One more task is flaky, because the answer step sometimes invents a chunk id, and the code catches it as a refusal. I add router examples first, because that one fix can move two tasks."
+ },
+ "recap": [
+  "Run everything from clean data: tests, recall, evals, then the checkpoint report.",
+  "CHECKPOINT.md holds the numbers that you defend, next to the targets in SCOPE.md.",
+  "FAILURES.md records the symptom, the cause, the fix and the eval task that guards each failure.",
+  "Capture a screenshot or a short recording, and your AI session notes, now.",
+  "Pick at most three fixes for the next lessons, each tied to a number."
+ ],
+ "check": [
+  {
+   "q": "Your checkpoint shows 75% pass^3, every must-pass task green, and p95 over its target. What do you look at first?",
+   "options": [
+    "A new style for the chat UI before the demo",
+    "The flaky tasks, to delete them so that the score rises",
+    "Which route is slow, because latency misses its target",
+    "A move of every path to the largest model"
+   ],
+   "answer": 2,
+   "why": "The safety cases pass, so latency is the next gap. The trace shows where the time goes."
+  },
+  {
+   "q": "Which FAILURES.md entry is the most useful in an interview?",
+   "options": [
+    "The helper was sometimes wrong.",
+    "Evals failed, so we changed the prompt.",
+    "Everything passed after some tweaks.",
+    "Refused 1 in 3 late-fee questions; the trace showed an invented chunk id; fixed the answer step; the late-fee task guards it."
+   ],
+   "answer": 3,
+   "why": "It has all four parts, from symptom to guard."
+  },
+  {
+   "q": "The checkpoint of a teammate claims 100% on every task, but it has no scorecard file. How do you read it?",
+   "options": [
+    "As strong evidence of a good system",
+    "As unverified, until the run repeats and the scorecard is in the repo",
+    "As a sign that the suite is too easy, so delete it",
+    "As proof that the model is good"
+   ],
+   "answer": 1,
+   "why": "A number that you cannot run again or inspect is a claim, not evidence."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "The full project story comes back in w14d6. Start to shape it now, while the details are fresh. A good two-minute version has five beats:\n\n1. The problem, in the words of the user.\n2. One design choice and its trade-off, such as \"the model only proposes payments\".\n3. One failure, with the trace that showed it.\n4. One number, before and after a fix.\n5. What you left out, and why.\n\n[A talk by Barry Zhang on effective agents](https://ai.engineer/talks/effective-ai-agents) gives a habit that makes beat 3 easy: think like your agent. Look at the limited context that the model really saw when it went wrong. Your trace lines are that view. When you explain a failure, start from what the model saw, not from what you meant it to see.\n\nExpect follow-up questions that test whether you understand your own numbers. \"Is 75% good?\" A strong answer says that the number is rough. On 12 tasks, one task moves the score by about 8 points. The must-pass tasks matter more, and they are all green.\n\n\"How does this change in production?\" Name what a real launch adds:\n\n- real traffic, sampled into the eval set\n- alerts on cost and latency\n- a person who reviews a sample of conversations each week\n\nLast, be ready to show your evidence. [The take-home process at Rootly](https://rootly.com/blog/re-thinking-candidates-take-homes-in-the-ai-era-transcripts-over-code.md) asks candidates to walk through their AI session transcripts, and to explain how they recovered when something broke. Your FAILURES.md and your session notes are that walkthrough, already written."
+ },
+ "sources": [
+  {
+   "title": "What to blog about (Simon Willison)",
+   "url": "https://simonwillison.net/2022/Nov/6/what-to-blog-about/"
+  },
+  {
+   "title": "What we actually look for when hiring an AI engineer (The AI Journal)",
+   "url": "https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/"
+  },
+  {
+   "title": "AI engineer interviews (a Towards AI hiring manager)",
+   "url": "https://www.louisbouchard.ai/ai-engineer-interviews/"
+  },
+  {
+   "title": "AI side projects that get you hired (gitGood.dev)",
+   "url": "https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026"
+  }
+ ],
+ "before": [
+  {
+   "id": "w12d1",
+   "idea": "SCOPE.md is the one-page contract: at most three jobs and exactly one write action. It also sets success metrics with a number at each level, and guardrail metrics that must not get worse."
+  },
+  {
+   "id": "w12d4",
+   "idea": "Recall@4 is the share of the chunks that a question needs in the top 4 search results. `evals/retrieval_eval.py` measures it, with no chat call."
+  },
+  {
+   "id": "w12d5",
+   "idea": "Every money rule (owner, amount from $1 to $10,000, date window) lives in `helper/payments.py`. Nothing gets paid until the account holder approves."
+  },
+  {
+   "id": "w12d6",
+   "idea": "Each eval task runs several trials. pass^3 counts a task only if all three pass, and pass@3 if any one does. A must-pass task blocks a release on one failed trial."
+  }
+ ],
+ "iso": {
+  "intro": "The capstone stops for a checkpoint. Step through the run from clean data, the numbers that you defend, the failure log, the evidence, and the gaps against the scope.",
+  "learn": [
+   "What the checkpoint script runs",
+   "Which numbers you defend",
+   "How to write a failure log entry",
+   "What evidence to capture now",
+   "How to read a gap against the scope",
+   "How to pick the next fixes"
+  ],
+  "steps": [
+   {
+    "t": "Run it all from clean data",
+    "sec": 0,
+    "b": "Clean data, the money tests, recall, the eval suite, then the report. The script stops at the first step that fails.",
+    "c": [
+     "next",
+     "Rule",
+     "Measure from clean data, every time."
+    ]
+   },
+   {
+    "t": "The numbers you defend",
+    "sec": 0,
+    "b": "CHECKPOINT.md holds pass^3 and pass@3, must-pass failures, p50 and p95 latency, and the cost.",
+    "c": [
+     "insight",
+     "Key idea",
+     "p95 shows the slow turns that an average hides."
+    ]
+   },
+   {
+    "t": "Keep a failure log",
+    "sec": 1,
+    "b": "Each entry has four parts: the symptom, the cause, the fix and the eval task that guards it.",
+    "c": [
+     "next",
+     "Rule",
+     "No failure story is the red flag. Keep a failure log."
+    ]
+   },
+   {
+    "t": "Write about it as you go",
+    "sec": 2,
+    "b": "Capture a short recording, the scorecard and your AI session notes while they are fresh.",
+    "c": [
+     "tip",
+     "Tip",
+     "A screenshot outlives a broken demo."
+    ]
+   },
+   {
+    "t": "Check it against the scope",
+    "sec": 3,
+    "b": "Each target from SCOPE.md gets the number now and the next step. Payment safety is met, and policy is far off.",
+    "c": [
+     "warn",
+     "Watch out",
+     "An honest gap with a plan beats a claim with no evidence."
+    ]
+   },
+   {
+    "t": "Pick at most three fixes",
+    "sec": 3,
+    "b": "Pick the fixes by the biggest cause, each tied to the number that it must move.",
+    "c": [
+     "tip",
+     "Tip",
+     "One fix per cause, each with its number."
+    ]
+   }
+  ]
+ }
+}

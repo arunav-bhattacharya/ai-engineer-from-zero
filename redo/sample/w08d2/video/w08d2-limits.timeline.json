@@ -1,0 +1,187 @@
+{
+ "slug": "w08d2-limits",
+ "title": "How many tools, and safe writes",
+ "duration": 150.231,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 10.269,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 7.427,
+     "text": "Small results and clear errors help each call. Now, the whole set. How many tools can one agent handle?"
+    },
+    {
+     "start": 8.127,
+     "end": 9.669,
+     "text": "The answer depends on the model."
+    }
+   ]
+  },
+  {
+   "id": "counts",
+   "beat": "SHOW",
+   "start": 10.269,
+   "end": 27.657,
+   "lines": [
+    {
+     "start": 10.669,
+     "end": 17.423,
+     "text": "OpenAI says: aim for fewer than twenty functions at the start of a turn. It calls this just a soft suggestion."
+    },
+    {
+     "start": 17.823,
+     "end": 27.056,
+     "text": "For Claude, the tool search page says that the choice of tool gets worse past thirty to fifty tools. Small local models do best with three to five tools."
+    }
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "PAIN",
+   "start": 27.657,
+   "end": 47.22,
+   "lines": [
+    {
+     "start": 28.056,
+     "end": 39.83,
+     "text": "Large tool sets also cost tokens, because every definition goes with every call. The same page says that five M C P servers can use about fifty-five thousand tokens for definitions alone."
+    },
+    {
+     "start": 40.23,
+     "end": 46.62,
+     "text": "M C P, the Model Context Protocol, is a standard way to plug a ready-made set of tools into an agent."
+    }
+   ]
+  },
+  {
+   "id": "counter",
+   "beat": "ANALOGY + MAP",
+   "start": 47.22,
+   "end": 62.296,
+   "lines": [
+    {
+     "start": 47.62,
+     "end": 56.322,
+     "text": "Think of a parts counter. The clerk does not put every part on the counter. The clerk looks up a part in a catalog, and brings out only that part."
+    },
+    {
+     "start": 56.722,
+     "end": 61.696,
+     "text": "Map it. The catalog is a search tool, and the parts are the tool definitions."
+    }
+   ]
+  },
+  {
+   "id": "search",
+   "beat": "SHOW",
+   "start": 62.296,
+   "end": 76.116,
+   "lines": [
+    {
+     "start": 62.696,
+     "end": 70.185,
+     "text": "The Claude tool search tool works this way. The model first sees only a search tool, and it looks up the tools that it needs."
+    },
+    {
+     "start": 70.585,
+     "end": 75.516,
+     "text": "Only their full definitions load. The page suggests it from ten tools on."
+    }
+   ]
+  },
+  {
+   "id": "idem",
+   "beat": "NAME",
+   "start": 76.116,
+   "end": 92.846,
+   "lines": [
+    {
+     "start": 76.516,
+     "end": 83.901,
+     "text": "Tools that write need two more rules, and you know both from payments. Rule one: make writes safe to repeat."
+    },
+    {
+     "start": 84.301,
+     "end": 92.246,
+     "text": "A model can send a call again after an error. So a write tool must be idempotent: two runs have the effect of one run."
+    }
+   ]
+  },
+  {
+   "id": "stripe",
+   "beat": "SHOW",
+   "start": 92.846,
+   "end": 103.276,
+   "lines": [
+    {
+     "start": 93.246,
+     "end": 99.552,
+     "text": "Stripe's idempotency keys work this way. A reused key with different parameters gets an error."
+    },
+    {
+     "start": 99.952,
+     "end": 102.676,
+     "text": "And a key must never hold sensitive data."
+    }
+   ]
+  },
+  {
+   "id": "person",
+   "beat": "GUARDRAIL",
+   "start": 103.276,
+   "end": 117.64,
+   "lines": [
+    {
+     "start": 103.676,
+     "end": 112.209,
+     "text": "Rule two: a person approves every money move. Stripe's M C P server requires human confirmation before refunds and outbound payments."
+    },
+    {
+     "start": 112.609,
+     "end": 117.04,
+     "text": "The agent returns a link, and a person approves it within twenty-four hours."
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "beat": "SHOW",
+   "start": 117.64,
+   "end": 135.113,
+   "lines": [
+    {
+     "start": 118.04,
+     "end": 126.729,
+     "text": "The G P T six guide from OpenAI says to require confirmation for external writes, destructive actions, purchases, and a material expansion of scope."
+    },
+    {
+     "start": 127.129,
+     "end": 134.513,
+     "text": "Spring A I adds a rule: give risky tools to a call only when that call needs them, and never load them by default."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 135.113,
+   "end": 150.231,
+   "lines": [
+    {
+     "start": 135.513,
+     "end": 144.037,
+     "text": "So keep the tool set small, or let the model search it. Make every write safe to repeat, and put a person in front of every money move."
+    },
+    {
+     "start": 144.437,
+     "end": 149.631,
+     "text": "Next, in The agent loop lesson, the model calls tools again and again until the task is done."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,172 @@
+{
+ "slug": "w08d3-stop",
+ "title": "Every way a loop can stop",
+ "duration": 134.659,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 14.414,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.794,
+     "text": "Every way a loop can stop. A stop reason is the field that says why the model stopped. Your loop is a small state machine over it."
+    },
+    {
+     "start": 9.194,
+     "end": 13.814,
+     "text": "On Claude, the docs say to keep the loop going while the stop reason is tool use."
+    }
+   ]
+  },
+  {
+   "id": "status",
+   "beat": "ANALOGY + MAP",
+   "start": 14.414,
+   "end": 30.794,
+   "lines": [
+    {
+     "start": 14.814,
+     "end": 24.223,
+     "text": "Think of the status field of a payment: settled, pending, failed or returned. Your code reads the status, and each value gets its own action."
+    },
+    {
+     "start": 24.623,
+     "end": 30.194,
+     "text": "Map it. The status is the stop reason, and each action is one branch of your loop."
+    }
+   ]
+  },
+  {
+   "id": "two",
+   "beat": "SHOW",
+   "start": 30.794,
+   "end": 37.976,
+   "lines": [
+    {
+     "start": 31.194,
+     "end": 37.376,
+     "text": "With end turn, the model finished, so return its text. With tool use, run the tools, and loop."
+    }
+   ]
+  },
+  {
+   "id": "maxtok",
+   "beat": "BREAK",
+   "start": 37.976,
+   "end": 56.15,
+   "lines": [
+    {
+     "start": 38.376,
+     "end": 45.956,
+     "text": "Max tokens: the reply hit max tokens, the length cap that you set on one reply. The model stopped in the middle."
+    },
+    {
+     "start": 46.356,
+     "end": 55.55,
+     "text": "On Claude, hidden thinking counts toward that cap. So a cut-off can come before any text. Treat it as a failure, not as an answer."
+    }
+   ]
+  },
+  {
+   "id": "refusal",
+   "beat": "SHOW",
+   "start": 56.15,
+   "end": 62.483,
+   "lines": [
+    {
+     "start": 56.55,
+     "end": 61.883,
+     "text": "Refusal: the model declined. Do not send the same request again in a loop."
+    }
+   ]
+  },
+  {
+   "id": "pause",
+   "beat": "SHOW",
+   "start": 62.483,
+   "end": 76.429,
+   "lines": [
+    {
+     "start": 62.883,
+     "end": 71.242,
+     "text": "Pause turn: the server-side tool loop of Anthropic hit its cap. Server-side tools, such as web search, are tools that Anthropic runs for you."
+    },
+    {
+     "start": 71.642,
+     "end": 75.829,
+     "text": "Send the conversation back, with the paused reply, so that the model can continue."
+    }
+   ]
+  },
+  {
+   "id": "openai",
+   "beat": "SHOW",
+   "start": 76.429,
+   "end": 93.767,
+   "lines": [
+    {
+     "start": 76.829,
+     "end": 83.992,
+     "text": "The other providers use a simpler signal. On OpenAI, a response with no function call items is the final one."
+    },
+    {
+     "start": 84.392,
+     "end": 93.167,
+     "text": "The agents guide from OpenAI names two ways for a run to end. A final-output tool gets a call, or the model replies with no tool calls."
+    }
+   ]
+  },
+  {
+   "id": "ollama",
+   "beat": "SHOW",
+   "start": 93.767,
+   "end": 110.995,
+   "lines": [
+    {
+     "start": 94.167,
+     "end": 105.527,
+     "text": "On Ollama, a message with no tool calls ends the loop. Its OpenAI-style endpoint also sends a finish reason: stop for an answer, and length for a reply that got cut off."
+    },
+    {
+     "start": 105.927,
+     "end": 110.395,
+     "text": "The file agent loop local dot p y treats length as a failure."
+    }
+   ]
+  },
+  {
+   "id": "warn",
+   "beat": "GUARDRAIL",
+   "start": 110.995,
+   "end": 119.19,
+   "lines": [
+    {
+     "start": 111.395,
+     "end": 118.59,
+     "text": "One warning. The loop example from Ollama has no step limit at all. So add one when you copy it."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 119.19,
+   "end": 134.659,
+   "lines": [
+    {
+     "start": 119.59,
+     "end": 129.37,
+     "text": "So loop while the stop reason is tool use, and return on end turn. Treat max tokens and refusal as failures, and send a paused turn back."
+    },
+    {
+     "start": 129.77,
+     "end": 134.059,
+     "text": "Next: guards that the model cannot talk past, and what long loops cost."
+    }
+   ]
+  }
+ ]
+}
