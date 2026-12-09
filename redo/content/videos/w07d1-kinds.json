@@ -1,0 +1,97 @@
+{
+ "slug": "w07d1-kinds",
+ "title": "Evals next to your tests, in two kinds",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Fixed questions, several trials and a score. You already write tests like that for the fee code of a bill-pay backend.",
+    "You load fixed accounts, you call the function, and you assert on the result."
+   ]
+  },
+  {
+   "id": "map",
+   "beat": "SHOW",
+   "lines": [
+    "An eval is a repeatable test for an AI feature. It runs fixed inputs, scores each output, and gives you a pass rate to track.",
+    "A unit test becomes a code check, a fast assertion on one output. An integration test becomes a run of the whole bot over a test set.",
+    "A regression suite becomes a regression eval, and every past bug stays as a case. Test fixtures become the test set."
+   ]
+  },
+  {
+   "id": "assert",
+   "beat": "BREAK",
+   "lines": [
+    "So you assert on the answer text, like any other output? An exact assert fails a right answer that uses other words.",
+    "A check on the one fact that matters passes it. The fee is thirty dollars, in any wording."
+   ]
+  },
+  {
+   "id": "warn",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Three warnings keep the mapping honest. First, a pass rate below one hundred percent can be normal. Hamel Husain and Shreya Shankar say that seventy percent can mean your evals really test the system.",
+    "Second, the same case can pass on one run and fail on the next. Third, when a model grades another model, the grader can be wrong too."
+   ]
+  },
+  {
+   "id": "levels",
+   "beat": "SHOW",
+   "lines": [
+    "An older guide from Hamel stacks evals in three levels, ordered by cost.",
+    "Cheap assertions run on every code change. People and models read logged traces on a schedule. And A B tests come when the product is mature."
+   ]
+  },
+  {
+   "id": "two",
+   "beat": "PAIN",
+   "lines": [
+    "One pass rate for the whole bot hides a question. Picture two scores on the same Monday report. One is forty percent, and one is one hundred percent.",
+    "Which one is bad news? The answer depends on the question that each eval asks."
+   ]
+  },
+  {
+   "id": "kinds",
+   "beat": "NAME",
+   "lines": [
+    "The engineering guide from Anthropic names two kinds. A capability eval asks: what can the bot not do well yet? It starts low on purpose, so you have a hill to climb.",
+    "A regression eval asks: does the bot still do what it did before? It stays near one hundred percent."
+   ]
+  },
+  {
+   "id": "routes",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Picture two payment routes. The new route runs as a pilot, and its success rate climbs month by month. The old route carries real money, and it must never drop.",
+    "Map it. For the bill-pay bot, answering both parts of a two-part question is the pilot, at forty percent. Quoting the thirty dollar late fee is the old route.",
+    "So the forty percent is a plan. A drop below one hundred percent is the bad news."
+   ]
+  },
+  {
+   "id": "saturate",
+   "beat": "SHOW",
+   "lines": [
+    "When a capability eval reaches one hundred percent, the eval is saturated. It no longer shows you where to improve, so it moves into the regression suite.",
+    "Anthropic gives an example. On S W E bench Verified, a public coding test, scores went from about thirty percent to over eighty percent in about a year."
+   ]
+  },
+  {
+   "id": "bench",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Keep model benchmarks apart. They compare models on general tasks, such as exam questions. They help you pick a starting model, and not much more.",
+    "Product evals test your prompts, your retrieval and your code together. A model can know graduate physics and still forget your thirty dollar fee."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So map evals onto the tests that you know, and keep two kinds: a hill to climb, and a floor that must hold.",
+    "Next, the experts disagree about when to write them."
+   ]
+  }
+ ]
+}

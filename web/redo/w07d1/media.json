@@ -4,6 +4,24 @@
  ],
  "videos": [
   {
+   "slug": "w07d1-kinds",
+   "title": "Evals next to your tests, in two kinds",
+   "after": 3,
+   "duration": 198.272
+  },
+  {
+   "slug": "w07d1-start",
+   "title": "When to write evals, and what to read first",
+   "after": 5,
+   "duration": 189.741
+  },
+  {
+   "slug": "w07d1-trials",
+   "title": "Several trials, two numbers",
+   "after": 1,
+   "duration": 162.575
+  },
+  {
    "slug": "w07d1-vibe",
    "title": "The vibe check, and what it hides",
    "after": 0,
@@ -11,6 +29,352 @@
   }
  ],
  "cues": {
+  "w07d1-kinds": [
+   [
+    0.4,
+    6.933,
+    "Fixed questions, several trials and a score. You already write tests like that for the fee code of a bill-pay backend."
+   ],
+   [
+    7.333,
+    11.616,
+    "You load fixed accounts, you call the function, and you assert on the result."
+   ],
+   [
+    12.616,
+    21.206,
+    "An eval is a repeatable test for an AI feature. It runs fixed inputs, scores each output, and gives you a pass rate to track."
+   ],
+   [
+    21.606,
+    30.55,
+    "A unit test becomes a code check, a fast assertion on one output. An integration test becomes a run of the whole bot over a test set."
+   ],
+   [
+    30.95,
+    39.056,
+    "A regression suite becomes a regression eval, and every past bug stays as a case. Test fixtures become the test set."
+   ],
+   [
+    40.056,
+    47.811,
+    "So you assert on the answer text, like any other output? An exact assert fails a right answer that uses other words."
+   ],
+   [
+    48.211,
+    54.319,
+    "A check on the one fact that matters passes it. The fee is thirty dollars, in any wording."
+   ],
+   [
+    55.319,
+    66.443,
+    "Three warnings keep the mapping honest. First, a pass rate below one hundred percent can be normal. Hamel Husain and Shreya Shankar say that seventy percent can mean your evals really test the system."
+   ],
+   [
+    66.843,
+    75.184,
+    "Second, the same case can pass on one run and fail on the next. Third, when a model grades another model, the grader can be wrong too."
+   ],
+   [
+    76.184,
+    80.564,
+    "An older guide from Hamel stacks evals in three levels, ordered by cost."
+   ],
+   [
+    80.964,
+    88.979,
+    "Cheap assertions run on every code change. People and models read logged traces on a schedule. And A B tests come when the product is mature."
+   ],
+   [
+    89.979,
+    98.132,
+    "One pass rate for the whole bot hides a question. Picture two scores on the same Monday report. One is forty percent, and one is one hundred percent."
+   ],
+   [
+    98.532,
+    103.736,
+    "Which one is bad news? The answer depends on the question that each eval asks."
+   ],
+   [
+    104.736,
+    115.216,
+    "The engineering guide from Anthropic names two kinds. A capability eval asks: what can the bot not do well yet? It starts low on purpose, so you have a hill to climb."
+   ],
+   [
+    115.616,
+    121.814,
+    "A regression eval asks: does the bot still do what it did before? It stays near one hundred percent."
+   ],
+   [
+    122.814,
+    131.845,
+    "Picture two payment routes. The new route runs as a pilot, and its success rate climbs month by month. The old route carries real money, and it must never drop."
+   ],
+   [
+    132.245,
+    141.345,
+    "Map it. For the bill-pay bot, answering both parts of a two-part question is the pilot, at forty percent. Quoting the thirty dollar late fee is the old route."
+   ],
+   [
+    141.845,
+    147.211,
+    "So the forty percent is a plan. A drop below one hundred percent is the bad news."
+   ],
+   [
+    148.211,
+    157.291,
+    "When a capability eval reaches one hundred percent, the eval is saturated. It no longer shows you where to improve, so it moves into the regression suite."
+   ],
+   [
+    157.691,
+    167.828,
+    "Anthropic gives an example. On S W E bench Verified, a public coding test, scores went from about thirty percent to over eighty percent in about a year."
+   ],
+   [
+    168.828,
+    177.455,
+    "Keep model benchmarks apart. They compare models on general tasks, such as exam questions. They help you pick a starting model, and not much more."
+   ],
+   [
+    177.855,
+    186.461,
+    "Product evals test your prompts, your retrieval and your code together. A model can know graduate physics and still forget your thirty dollar fee."
+   ],
+   [
+    187.461,
+    194.366,
+    "So map evals onto the tests that you know, and keep two kinds: a hill to climb, and a floor that must hold."
+   ],
+   [
+    194.766,
+    197.672,
+    "Next, the experts disagree about when to write them."
+   ]
+  ],
+  "w07d1-start": [
+   [
+    0.4,
+    9.01,
+    "The experts disagree about when to write evals. Your team starts a new feature on Monday: the bot will explain returned payments."
+   ],
+   [
+    9.41,
+    12.141,
+    "Do you write the evals before the feature exists?"
+   ],
+   [
+    13.141,
+    19.802,
+    "One camp says yes. The name is eval-driven development, much like test-driven development for normal code."
+   ],
+   [
+    20.201,
+    30.742,
+    "Anthropic, OpenAI and Eugene Yan support it. Define success before you build. Then test every change against a baseline, the score of the version that you have now."
+   ],
+   [
+    31.742,
+    39.143,
+    "Hamel and Shreya call it generally not recommended. Write evaluators only for errors that you find in real outputs."
+   ],
+   [
+    39.543,
+    45.232,
+    "Their exception is an explicit rule. For example, the bot must never name a competitor."
+   ],
+   [
+    46.232,
+    51.218,
+    "Much of the gap is about what you write early. A practical rule fits both camps."
+   ],
+   [
+    51.618,
+    61.041,
+    "Write tasks early: real inputs, plus the outcome that you expect. Anthropic suggests twenty to fifty tasks to start, drawn from real failures."
+   ],
+   [
+    61.441,
+    70.432,
+    "Write checks early for the rules that the bot promises. It cites its sources. It refuses when the docs are silent. It never repeats a card number."
+   ],
+   [
+    70.832,
+    76.99,
+    "And write L L M judges only after error analysis shows a real failure that code cannot catch."
+   ],
+   [
+    77.99,
+    83.404,
+    "Both camps agree on the first step. Before you score anything, read what the bot says."
+   ],
+   [
+    83.804,
+    95.952,
+    "Reading costs the least of any eval, and it finds failures that you never think to test. The F A Q from Hamel and Shreya suggests about thirty minutes with twenty to fifty outputs after every big change."
+   ],
+   [
+    96.952,
+    106.829,
+    "Think of a new teller on the first morning. The supervisor does not write a scorecard first. The supervisor watches twenty transactions, and notes what goes wrong."
+   ],
+   [
+    107.229,
+    115.332,
+    "Map it. The transactions are the outputs of the bot. The notes are your first evals. The scorecard comes last."
+   ],
+   [
+    116.332,
+    127.171,
+    "The code for this lesson has two files. The file bot dot py holds the adapter function, ask. An adapter is a thin layer between your bot and the eval code."
+   ],
+   [
+    127.571,
+    135.404,
+    "The adapter is the only code that knows the shape of your bot: the answer text, plus the hits, the chunks that search found."
+   ],
+   [
+    135.804,
+    146.186,
+    "It names each hit by file and heading, it turns each chunk id citation into a number, and it maps each number to a name. Change your bot, and you change only this file."
+   ],
+   [
+    147.186,
+    156.55,
+    "The second file, collect dot py, runs ten questions three times each through ask. It saves every output to one file, with one JSON record per line."
+   ],
+   [
+    156.95,
+    160.564,
+    "Three trials for each question show you the answers that change between runs."
+   ],
+   [
+    161.564,
+    170.219,
+    "Real users send messy questions, so include some. Typos and lowercase. Two questions in one message. Questions that your docs never cover."
+   ],
+   [
+    170.619,
+    173.623,
+    "A file of outputs and your eyes are enough tools for now."
+   ],
+   [
+    174.623,
+    182.112,
+    "So write tasks and rule checks early, and write judges after error analysis. And before any score, read the outputs."
+   ],
+   [
+    182.512,
+    189.141,
+    "Next, in the Error analysis lesson, you read those outputs with a plan, and you count what goes wrong."
+   ]
+  ],
+  "w07d1-trials": [
+   [
+    0.4,
+    9.889,
+    "One question needs several trials, because the answer moves. With normal code, the same input gives the same output, and one assertion settles it."
+   ],
+   [
+    10.289,
+    13.13,
+    "A large language model breaks both halves of that rule."
+   ],
+   [
+    14.13,
+    20.526,
+    "First, the output moves between runs. Even at temperature zero, a hosted model is not fully repeatable."
+   ],
+   [
+    20.926,
+    28.036,
+    "The server runs your request in a batch with requests from other people. Tiny rounding steps shift, and a close pick can flip."
+   ],
+   [
+    28.436,
+    34.175,
+    "Providers also update hosted models. So the same code can act differently next month."
+   ],
+   [
+    35.175,
+    42.897,
+    "Second, many answers can be right. Two days before the due date, and two days ahead of your due date, say the same thing."
+   ],
+   [
+    43.297,
+    51.718,
+    "An exact string assert fails one of them. And a fix for one question can quietly break another. Only a fixed set of questions shows it."
+   ],
+   [
+    52.718,
+    58.537,
+    "So you ask each question several times, and each run is a trial. Two numbers then matter."
+   ],
+   [
+    58.937,
+    66.433,
+    "Pass at K is the chance that at least one of K trials succeeds. Pass to the K is the chance that all K trials succeed."
+   ],
+   [
+    67.433,
+    73.827,
+    "Work one out. An answer is right seventy-five percent of the time, and you ask three times."
+   ],
+   [
+    74.227,
+    84.605,
+    "All three fail only a quarter of a quarter of a quarter of the time. The result: about one point six percent. So pass at K is about ninety-eight percent."
+   ],
+   [
+    85.005,
+    94.413,
+    "Pass to the K is zero point seven five, three times over. About forty-two percent. Same bot, same answers, two very different numbers."
+   ],
+   [
+    95.413,
+    99.633,
+    "Think of the new payment route again. A customer pays three bills through it."
+   ],
+   [
+    100.033,
+    107.998,
+    "Map it. One payment of three went through? Pass at K calls that a success. The customer calls it a failure."
+   ],
+   [
+    108.398,
+    114.063,
+    "All three went through? Pass to the K counts only that case, and so does the customer."
+   ],
+   [
+    115.063,
+    125.289,
+    "The eval guide from Anthropic uses these numbers. It adds a warning. By ten trials, pass at K nears one hundred percent, and pass to the K nears zero."
+   ],
+   [
+    125.689,
+    129.996,
+    "A money answer must be right every time. So watch pass to the K."
+   ],
+   [
+    130.996,
+    139.621,
+    "A public benchmark of customer service agents, tau bench, showed the same gap. An agent is a model that takes actions, such as a change to an order."
+   ],
+   [
+    140.021,
+    148.958,
+    "The model G P T four o solved under half of the tasks. In the retail tasks, it passed all eight trials of a task less than a quarter of the time."
+   ],
+   [
+    149.958,
+    157.895,
+    "So one run of a question proves little. Run several trials, and track pass to the K for every answer that moves money."
+   ],
+   [
+    158.295,
+    161.975,
+    "Next, these trials sit next to the tests that you already write."
+   ]
+  ],
   "w07d1-vibe": [
    [
     0.8,
@@ -205,6 +569,602 @@
   ]
  },
  "sent": {
+  "w07d1-kinds": {
+   "algieba": [
+    [
+     0.4,
+     2.503
+    ],
+    [
+     3.253,
+     3.53
+    ],
+    [
+     7.333,
+     4.133
+    ],
+    [
+     12.616,
+     3.237
+    ],
+    [
+     16.203,
+     4.853
+    ],
+    [
+     21.606,
+     4.058
+    ],
+    [
+     26.014,
+     4.387
+    ],
+    [
+     30.95,
+     6.135
+    ],
+    [
+     37.435,
+     1.471
+    ],
+    [
+     40.056,
+     3.353
+    ],
+    [
+     44.009,
+     3.652
+    ],
+    [
+     48.211,
+     2.94
+    ],
+    [
+     51.502,
+     2.667
+    ],
+    [
+     55.319,
+     1.966
+    ],
+    [
+     57.635,
+     2.757
+    ],
+    [
+     60.742,
+     5.551
+    ],
+    [
+     66.843,
+     3.946
+    ],
+    [
+     71.139,
+     3.895
+    ],
+    [
+     76.184,
+     4.231
+    ],
+    [
+     80.964,
+     2.08
+    ],
+    [
+     83.395,
+     2.807
+    ],
+    [
+     86.552,
+     2.277
+    ],
+    [
+     89.979,
+     2.453
+    ],
+    [
+     92.782,
+     2.171
+    ],
+    [
+     95.303,
+     2.679
+    ],
+    [
+     98.532,
+     1.673
+    ],
+    [
+     100.804,
+     2.781
+    ],
+    [
+     104.736,
+     2.852
+    ],
+    [
+     107.938,
+     3.741
+    ],
+    [
+     112.279,
+     2.787
+    ],
+    [
+     115.616,
+     3.773
+    ],
+    [
+     119.989,
+     1.675
+    ],
+    [
+     122.814,
+     1.244
+    ],
+    [
+     124.509,
+     3.777
+    ],
+    [
+     128.636,
+     3.059
+    ],
+    [
+     132.245,
+     0.607
+    ],
+    [
+     133.302,
+     4.864
+    ],
+    [
+     138.515,
+     2.679
+    ],
+    [
+     141.845,
+     1.752
+    ],
+    [
+     143.946,
+     3.114
+    ],
+    [
+     148.211,
+     4.748
+    ],
+    [
+     153.309,
+     3.833
+    ],
+    [
+     157.691,
+     1.574
+    ],
+    [
+     159.715,
+     7.963
+    ],
+    [
+     168.828,
+     1.596
+    ],
+    [
+     170.874,
+     3.234
+    ],
+    [
+     174.458,
+     2.847
+    ],
+    [
+     177.855,
+     4.141
+    ],
+    [
+     182.346,
+     3.965
+    ],
+    [
+     187.461,
+     6.755
+    ],
+    [
+     194.766,
+     2.757
+    ]
+   ]
+  },
+  "w07d1-start": {
+   "algieba": [
+    [
+     0.4,
+     2.906
+    ],
+    [
+     3.656,
+     5.205
+    ],
+    [
+     9.41,
+     2.581
+    ],
+    [
+     13.141,
+     1.352
+    ],
+    [
+     14.942,
+     4.709
+    ],
+    [
+     20.201,
+     3.463
+    ],
+    [
+     24.014,
+     1.986
+    ],
+    [
+     26.451,
+     4.141
+    ],
+    [
+     31.742,
+     3.121
+    ],
+    [
+     35.213,
+     3.78
+    ],
+    [
+     39.543,
+     2.089
+    ],
+    [
+     41.982,
+     3.1
+    ],
+    [
+     46.232,
+     2.392
+    ],
+    [
+     48.974,
+     2.094
+    ],
+    [
+     51.618,
+     4.127
+    ],
+    [
+     56.095,
+     4.796
+    ],
+    [
+     61.441,
+     2.687
+    ],
+    [
+     64.478,
+     1.461
+    ],
+    [
+     66.39,
+     1.942
+    ],
+    [
+     68.681,
+     1.6
+    ],
+    [
+     70.832,
+     6.008
+    ],
+    [
+     77.99,
+     1.734
+    ],
+    [
+     80.074,
+     3.18
+    ],
+    [
+     83.804,
+     5.128
+    ],
+    [
+     89.282,
+     6.52
+    ],
+    [
+     96.952,
+     2.103
+    ],
+    [
+     99.405,
+     2.758
+    ],
+    [
+     102.513,
+     4.166
+    ],
+    [
+     107.229,
+     0.495
+    ],
+    [
+     108.174,
+     2.73
+    ],
+    [
+     111.254,
+     2.085
+    ],
+    [
+     113.688,
+     1.494
+    ],
+    [
+     116.332,
+     2.451
+    ],
+    [
+     119.132,
+     4.18
+    ],
+    [
+     123.662,
+     3.359
+    ],
+    [
+     127.571,
+     7.683
+    ],
+    [
+     135.804,
+     7.481
+    ],
+    [
+     143.635,
+     2.401
+    ],
+    [
+     147.186,
+     4.798
+    ],
+    [
+     152.334,
+     4.065
+    ],
+    [
+     156.95,
+     3.464
+    ],
+    [
+     161.564,
+     2.962
+    ],
+    [
+     164.876,
+     1.379
+    ],
+    [
+     166.704,
+     1.294
+    ],
+    [
+     168.348,
+     1.721
+    ],
+    [
+     170.619,
+     2.854
+    ],
+    [
+     174.623,
+     4.498
+    ],
+    [
+     179.471,
+     2.492
+    ],
+    [
+     182.512,
+     6.479
+    ]
+   ]
+  },
+  "w07d1-trials": {
+   "algieba": [
+    [
+     0.4,
+     3.759
+    ],
+    [
+     4.509,
+     5.231
+    ],
+    [
+     10.289,
+     2.691
+    ],
+    [
+     14.13,
+     2.364
+    ],
+    [
+     16.844,
+     3.532
+    ],
+    [
+     20.926,
+     3.364
+    ],
+    [
+     24.64,
+     3.245
+    ],
+    [
+     28.436,
+     2.123
+    ],
+    [
+     31.008,
+     3.017
+    ],
+    [
+     35.175,
+     2.215
+    ],
+    [
+     37.74,
+     5.007
+    ],
+    [
+     43.297,
+     2.427
+    ],
+    [
+     46.074,
+     3.237
+    ],
+    [
+     49.661,
+     1.907
+    ],
+    [
+     52.718,
+     4.157
+    ],
+    [
+     57.225,
+     1.162
+    ],
+    [
+     58.937,
+     3.555
+    ],
+    [
+     62.841,
+     3.442
+    ],
+    [
+     67.433,
+     0.855
+    ],
+    [
+     68.738,
+     4.939
+    ],
+    [
+     74.227,
+     4.38
+    ],
+    [
+     78.957,
+     2.198
+    ],
+    [
+     81.605,
+     2.85
+    ],
+    [
+     85.005,
+     4.61
+    ],
+    [
+     89.965,
+     1.151
+    ],
+    [
+     91.566,
+     2.697
+    ],
+    [
+     95.413,
+     1.574
+    ],
+    [
+     97.337,
+     2.146
+    ],
+    [
+     100.033,
+     0.6
+    ],
+    [
+     101.083,
+     1.538
+    ],
+    [
+     103.221,
+     2.602
+    ],
+    [
+     106.173,
+     1.676
+    ],
+    [
+     108.398,
+     1.333
+    ],
+    [
+     110.331,
+     3.582
+    ],
+    [
+     115.063,
+     2.734
+    ],
+    [
+     118.147,
+     0.976
+    ],
+    [
+     119.573,
+     5.567
+    ],
+    [
+     125.689,
+     2.461
+    ],
+    [
+     128.601,
+     1.245
+    ],
+    [
+     130.996,
+     4.424
+    ],
+    [
+     135.77,
+     3.701
+    ],
+    [
+     140.021,
+     3.494
+    ],
+    [
+     143.865,
+     4.943
+    ],
+    [
+     149.958,
+     2.573
+    ],
+    [
+     152.881,
+     4.864
+    ],
+    [
+     158.295,
+     3.53
+    ]
+   ]
+  },
   "w07d1-vibe": {
    "algieba": [
     [
@@ -475,6 +1435,9 @@
   }
  },
  "vlen": {
+  "w07d1-kinds": "3:18",
+  "w07d1-start": "3:09",
+  "w07d1-trials": "2:42",
   "w07d1-vibe": "3:28"
  },
  "listen": {

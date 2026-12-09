@@ -1,0 +1,82 @@
+{
+ "slug": "w07d1-trials",
+ "title": "Several trials, two numbers",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "One question needs several trials, because the answer moves. With normal code, the same input gives the same output, and one assertion settles it.",
+    "A large language model breaks both halves of that rule."
+   ]
+  },
+  {
+   "id": "moves",
+   "beat": "PAIN",
+   "lines": [
+    "First, the output moves between runs. Even at temperature zero, a hosted model is not fully repeatable.",
+    "The server runs your request in a batch with requests from other people. Tiny rounding steps shift, and a close pick can flip.",
+    "Providers also update hosted models. So the same code can act differently next month."
+   ]
+  },
+  {
+   "id": "many",
+   "beat": "BREAK",
+   "lines": [
+    "Second, many answers can be right. Two days before the due date, and two days ahead of your due date, say the same thing.",
+    "An exact string assert fails one of them. And a fix for one question can quietly break another. Only a fixed set of questions shows it."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "So you ask each question several times, and each run is a trial. Two numbers then matter.",
+    "Pass at K is the chance that at least one of K trials succeeds. Pass to the K is the chance that all K trials succeed."
+   ]
+  },
+  {
+   "id": "worked",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Work one out. An answer is right seventy-five percent of the time, and you ask three times.",
+    "All three fail only a quarter of a quarter of a quarter of the time. The result: about one point six percent. So pass at K is about ninety-eight percent.",
+    "Pass to the K is zero point seven five, three times over. About forty-two percent. Same bot, same answers, two very different numbers."
+   ]
+  },
+  {
+   "id": "bills",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of the new payment route again. A customer pays three bills through it.",
+    "Map it. One payment of three went through? Pass at K calls that a success. The customer calls it a failure.",
+    "All three went through? Pass to the K counts only that case, and so does the customer."
+   ]
+  },
+  {
+   "id": "ten",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The eval guide from Anthropic uses these numbers. It adds a warning. By ten trials, pass at K nears one hundred percent, and pass to the K nears zero.",
+    "A money answer must be right every time. So watch pass to the K."
+   ]
+  },
+  {
+   "id": "tau",
+   "beat": "SHOW",
+   "lines": [
+    "A public benchmark of customer service agents, tau bench, showed the same gap. An agent is a model that takes actions, such as a change to an order.",
+    "The model G P T four o solved under half of the tasks. In the retail tasks, it passed all eight trials of a task less than a quarter of the time."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So one run of a question proves little. Run several trials, and track pass to the K for every answer that moves money.",
+    "Next, these trials sit next to the tests that you already write."
+   ]
+  }
+ ]
+}
