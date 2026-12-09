@@ -14,6 +14,22 @@ const ISSUERS = ["https://accounts.google.com", "accounts.google.com"];
 const COOKIE = "aiez_s", DAYS = 30, MAX_BYTES = 256 * 1024;
 let jwksCache = { at: 0, keys: [] }, hmacKey = null, publicMedia = null, publicRedo = null;
 const withCache = (res, cc) => { const out = new Response(res.body, res); out.headers.set("cache-control", cc); return out; };
+// Static assets answer a Range request with the whole file (200), so an <audio> or <video> element cannot seek inside a
+// file: each resync stalls and restarts it (the score stuttered under clean narration, which is fetched whole). This answers
+// the asked bytes with 206, as a media element expects. The asset response carries no content-length inside the Worker,
+// so a range request reads the file whole (the largest, a video, is about 20 MB).
+async function ranged(request, res) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec((request.headers.get("range") || "").trim());
+  const plain = () => { const out = new Response(res.body, res); if (res.status === 200) out.headers.set("accept-ranges", "bytes"); return out; };
+  if (res.status !== 200 || request.method !== "GET" || !m || (!m[1] && !m[2])) return plain();
+  const buf = await res.arrayBuffer(), size = buf.byteLength, h = new Headers(res.headers);
+  h.set("accept-ranges", "bytes");
+  const a = m[1] ? +m[1] : Math.max(0, size - +m[2]), b = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+  if (a >= size || a > b) { h.set("content-range", `bytes */${size}`); return new Response(null, { status: 416, headers: h }); }
+  h.set("content-range", `bytes ${a}-${b}/${size}`); h.delete("content-length");
+  return new Response(buf.slice(a, b + 1), { status: 206, headers: h });
+}
+const asset = async (env, request) => ranged(request, await env.ASSETS.fetch(request));
 
 const enc = new TextEncoder(), dec = new TextDecoder();
 const b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -130,14 +146,14 @@ export default {
       out.headers.set("cache-control", "no-cache"); return out;
     }
     if (!publicMedia) publicMedia = new Set((await (await env.ASSETS.fetch(new Request(url.origin + "/public-media.json"))).json()).map((x) => "/" + x));
-    if (publicMedia.has(path)) return env.ASSETS.fetch(request);
+    if (publicMedia.has(path)) return asset(env, request);
     // free lessons' new pages (redo/free.json, written by redo/pipeline/live_index.py), with their media
     if (path === "/redo/free.json") return withCache(await env.ASSETS.fetch(request), "no-cache");
     // the search index of the free lessons only (redo/pipeline/search_index.py); /redo/search.json stays signed-in
     if (path === "/redo/search-free.json") return withCache(await env.ASSETS.fetch(request), "no-cache");
     if (!publicRedo) publicRedo = new Set(await (await env.ASSETS.fetch(new Request(url.origin + "/redo/free.json"))).json().catch(() => []));
     const lid = (path.match(/^\/redo\/([a-z0-9]+)(?:\/|$)/) || [])[1];
-    if (lid && publicRedo.has(lid)) return withCache(await env.ASSETS.fetch(request), path.endsWith("/") || path.endsWith(".html") ? "no-cache" : "public, max-age=604800");
+    if (lid && publicRedo.has(lid)) return withCache(await asset(env, request), path.endsWith("/") || path.endsWith(".html") ? "no-cache" : "public, max-age=604800");
     // everything else needs an allowed, signed-in learner
     const s = await session(request, env);
     if (!s) {
@@ -183,8 +199,7 @@ export default {
       return json({ error: "method not allowed" }, 405);
     }
     if (path.startsWith("/api/")) return json({ error: "not found" }, 404);
-    const res = await env.ASSETS.fetch(request);
-    const out = new Response(res.body, res);
+    const out = await asset(env, request);
     out.headers.set("cache-control", path === "/" || path.endsWith(".html") ? "private, no-cache" : "private, max-age=604800");
     return out;
   },
