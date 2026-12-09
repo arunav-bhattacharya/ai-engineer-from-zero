@@ -1,0 +1,184 @@
+{
+ "slug": "w06d1-bm25",
+ "title": "BM25: exact words, rare words weigh more",
+ "duration": 218.342,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 19.034,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.794,
+     "text": "Before we merge the two lists, we look closer at the first clerk, the one who reads every label letter by letter. That clerk is keyword search."
+    },
+    {
+     "start": 9.194,
+     "end": 18.434,
+     "text": "Keyword search matches the actual words of the question against the words in each chunk. Most search engines still rank their results with a formula called B M twenty-five."
+    }
+   ]
+  },
+  {
+   "id": "tokens",
+   "beat": "SHOW",
+   "start": 19.034,
+   "end": 38.791,
+   "lines": [
+    {
+     "start": 19.434,
+     "end": 28.548,
+     "text": "The code first splits the question into words, and it drops the common ones. From what does R zero three mean, only R zero three and mean are left."
+    },
+    {
+     "start": 29.048,
+     "end": 38.191,
+     "text": "Then it checks each chunk for those words. Only one chunk contains R zero three, so only that chunk gets a score for it. The other chunks get nothing."
+    }
+   ]
+  },
+  {
+   "id": "phone",
+   "beat": "ANALOGY + MAP",
+   "start": 38.791,
+   "end": 60.862,
+   "lines": [
+    {
+     "start": 39.191,
+     "end": 50.079,
+     "text": "Think of a phone book. A caller asks for Smith, and hundreds of entries match. A caller asks for a rare surname, and one entry matches. That one match tells you almost everything."
+    },
+    {
+     "start": 50.579,
+     "end": 60.262,
+     "text": "Now map it, part by part. The phone book is your chunks, and each name is a word of the question. A rare name gets a high weight, and a common name gets a low one."
+    }
+   ]
+  },
+  {
+   "id": "idf",
+   "beat": "NAME",
+   "start": 60.862,
+   "end": 80.909,
+   "lines": [
+    {
+     "start": 61.262,
+     "end": 67.936,
+     "text": "This weight is called I D F, inverse document frequency. It is high for a word that appears in few chunks."
+    },
+    {
+     "start": 68.336,
+     "end": 80.309,
+     "text": "Payment appears in almost every chunk of the help center docs, so its weight is zero point six nine. Returned is rarer, at two point three, and R zero three gets three point one five."
+    }
+   ]
+  },
+  {
+   "id": "repeats",
+   "beat": "SHOW",
+   "start": 80.909,
+   "end": 102.011,
+   "lines": [
+    {
+     "start": 81.309,
+     "end": 88.986,
+     "text": "The second adjustment is about repeats. Each mention adds to the score, but each new mention adds less than the one before."
+    },
+    {
+     "start": 89.386,
+     "end": 101.411,
+     "text": "The first few mentions add a lot, and later ones add little. So ten mentions score only a little higher than three. A knob called k one sets how fast repeats stop to help."
+    }
+   ]
+  },
+  {
+   "id": "length",
+   "beat": "ANALOGY",
+   "start": 102.011,
+   "end": 134.414,
+   "lines": [
+    {
+     "start": 102.411,
+     "end": 114.574,
+     "text": "The third adjustment is about length. Picture one mention of AutoPay on a postcard, and one mention in a thick manual. The postcard is about AutoPay, and the manual only passes by."
+    },
+    {
+     "start": 115.074,
+     "end": 126.799,
+     "text": "So B M twenty-five scales the score of a long chunk down, and a big chunk cannot win only because it has more words. A second knob, called b, sets how much length matters."
+    },
+    {
+     "start": 127.199,
+     "end": 133.814,
+     "text": "The common defaults are k one at one point two, and b at zero point seven five. Leave them alone at first."
+    }
+   ]
+  },
+  {
+   "id": "cheap",
+   "beat": "GUARDRAIL",
+   "start": 134.414,
+   "end": 171.148,
+   "lines": [
+    {
+     "start": 134.814,
+     "end": 148.566,
+     "text": "One detail decides whether a word matches at all. Lowercase every word, and strip the punctuation, or AutoPay with a capital and a comma never matches autopay. Use the same function for chunks and for questions."
+    },
+    {
+     "start": 148.966,
+     "end": 158.117,
+     "text": "B M twenty-five needs no model, no G P U and no training, because it only counts and adds. The course code builds it in about twenty lines of Python."
+    },
+    {
+     "start": 158.517,
+     "end": 170.548,
+     "text": "For a real corpus, use a library. B M twenty-five S is a current, fast one, built on numpy. The older rank B M twenty-five package still works, but the benchmarks show that it is far slower."
+    }
+   ]
+  },
+  {
+   "id": "blind",
+   "beat": "BREAK",
+   "start": 171.148,
+   "end": 202.533,
+   "lines": [
+    {
+     "start": 171.548,
+     "end": 181.635,
+     "text": "The two searches make opposite mistakes. For what does R zero three mean, B M twenty-five finds the one chunk with the code, and vector search ranks that chunk third."
+    },
+    {
+     "start": 182.035,
+     "end": 194.378,
+     "text": "For my payment bounced, the docs say returned, so B M twenty-five finds no shared word. Vector search still matches the meaning. A typo breaks B M twenty-five too, and vectors often survive it."
+    },
+    {
+     "start": 194.778,
+     "end": 201.933,
+     "text": "Both searches cost very little next to the chat model call. So run both, and each one covers the blind spot of the other."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 202.533,
+   "end": 218.342,
+   "lines": [
+    {
+     "start": 202.933,
+     "end": 212.046,
+     "text": "So B M twenty-five matches exact words, and it weighs rare words heavily. Repeats help less and less, and a long chunk counts for less."
+    },
+    {
+     "start": 212.446,
+     "end": 217.742,
+     "text": "Next, we merge the two ranked lists by hand, and we see why the raw scores never mix."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "slug": "w06d1-postgres",
+ "title": "Hybrid search inside Postgres",
+ "duration": 175.206,
+ "scenes": [
+  {
+   "id": "db",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 18.189,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 9.453,
+     "text": "Now the fusion moves inside the database. In production, you run both searches where the chunks already live, and the course file shows the shape in Postgres."
+    },
+    {
+     "start": 9.853,
+     "end": 17.589,
+     "text": "Each search makes one ranked list, and each list gives a rank to every chunk that it found. We keep the same question about R zero three."
+    }
+   ]
+  },
+  {
+   "id": "join",
+   "beat": "SHOW",
+   "start": 18.189,
+   "end": 35.603,
+   "lines": [
+    {
+     "start": 18.589,
+     "end": 26.127,
+     "text": "A full outer join on the chunk id keeps every chunk that either search found. Each side adds one over sixty plus its rank."
+    },
+    {
+     "start": 26.527,
+     "end": 35.003,
+     "text": "If one side did not find the chunk, coalesce turns the missing value into zero. Two ranked lists, one join, and one sum make the heart of the query."
+    }
+   ]
+  },
+  {
+   "id": "match",
+   "beat": "ANALOGY + MAP",
+   "start": 35.603,
+   "end": 57.083,
+   "lines": [
+    {
+     "start": 36.003,
+     "end": 45.657,
+     "text": "Think of the month-end match between the bank statement and your own ledger. You join the two on the payment id, and a payment absent from one side counts as zero there."
+    },
+    {
+     "start": 46.157,
+     "end": 56.483,
+     "text": "Now map it, part by part. The two statements are the two ranked lists, and the payment id is the chunk id. The missing side is a chunk that one search did not find."
+    }
+   ]
+  },
+  {
+   "id": "result",
+   "beat": "SHOW",
+   "start": 57.083,
+   "end": 67.662,
+   "lines": [
+    {
+     "start": 57.483,
+     "end": 67.062,
+     "text": "The query runs in the course Postgres, and it prints the same numbers that you worked out by hand. R zero three comes first, with zero point zero three two three."
+    }
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "BREAK",
+   "start": 67.662,
+   "end": 94.683,
+   "lines": [
+    {
+     "start": 68.062,
+     "end": 74.944,
+     "text": "Now the trap that catches most people. The full-text search of Postgres is not B M twenty-five."
+    },
+    {
+     "start": 75.344,
+     "end": 83.085,
+     "text": "The Postgres docs say that its ranking functions, T S rank and T S rank C D, use no global information across documents."
+    },
+    {
+     "start": 83.485,
+     "end": 94.083,
+     "text": "B M twenty-five knows that R zero three is rare and payment is common, because it counts across all chunks. T S rank does not, so a rare code weighs the same as a common word."
+    }
+   ]
+  },
+  {
+   "id": "funcs",
+   "beat": "GUARDRAIL",
+   "start": 94.683,
+   "end": 126.896,
+   "lines": [
+    {
+     "start": 95.083,
+     "end": 103.78,
+     "text": "Two more traps hide in the query functions. For raw user input, use web search to T S query, because it never raises a syntax error."
+    },
+    {
+     "start": 104.18,
+     "end": 118.952,
+     "text": "The second trap is plain to T S query, which joins every word with AND. No chunk contains both R zero three and mean, so the keyword list comes back empty. R zero three falls to third, with zero point zero one five nine."
+    },
+    {
+     "start": 119.452,
+     "end": 126.296,
+     "text": "So the demo turns AND into OR. Postgres can also normalize for length, but that option is off by default."
+    }
+   ]
+  },
+  {
+   "id": "ext",
+   "beat": "GUARDRAIL",
+   "start": 126.896,
+   "end": 155.076,
+   "lines": [
+    {
+     "start": 127.296,
+     "end": 139.251,
+     "text": "For true B M twenty-five inside Postgres, use an extension. One is P G text search from Tiger Data, which reached version one point zero and supports Postgres seventeen and eighteen."
+    },
+    {
+     "start": 139.651,
+     "end": 151.319,
+     "text": "It sorts with a special operator, and its scores are negative, so lower is better. Search engines also ship hybrid search with R R F built in, and Redis added it in version eight point four."
+    },
+    {
+     "start": 151.719,
+     "end": 154.476,
+     "text": "Check their current docs before you copy any syntax."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 155.076,
+   "end": 175.206,
+   "lines": [
+    {
+     "start": 155.476,
+     "end": 165.533,
+     "text": "So Postgres can fuse both searches by rank in one query. But its built-in ranking is not B M twenty-five, so use an extension when ranking quality matters."
+    },
+    {
+     "start": 166.033,
+     "end": 174.606,
+     "text": "Now the bot finds R zero three, and it finds bounced too. Next, in the lesson on reranking, we fix a chunk that search finds, but only at rank six."
+    }
+   ]
+  }
+ ]
+}

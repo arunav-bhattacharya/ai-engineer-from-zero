@@ -1,0 +1,73 @@
+{
+ "slug": "w06d1-postgres",
+ "title": "Hybrid search inside Postgres",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "db",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Now the fusion moves inside the database. In production, you run both searches where the chunks already live, and the course file shows the shape in Postgres.",
+    "Each search makes one ranked list, and each list gives a rank to every chunk that it found. We keep the same question about R zero three."
+   ]
+  },
+  {
+   "id": "join",
+   "beat": "SHOW",
+   "lines": [
+    "A full outer join on the chunk id keeps every chunk that either search found. Each side adds one over sixty plus its rank.",
+    "If one side did not find the chunk, coalesce turns the missing value into zero. Two ranked lists, one join, and one sum make the heart of the query."
+   ]
+  },
+  {
+   "id": "match",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of the month-end match between the bank statement and your own ledger. You join the two on the payment id, and a payment absent from one side counts as zero there.",
+    "Now map it, part by part. The two statements are the two ranked lists, and the payment id is the chunk id. The missing side is a chunk that one search did not find."
+   ]
+  },
+  {
+   "id": "result",
+   "beat": "SHOW",
+   "lines": [
+    "The query runs in the course Postgres, and it prints the same numbers that you worked out by hand. R zero three comes first, with zero point zero three two three."
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "BREAK",
+   "lines": [
+    "Now the trap that catches most people. The full-text search of Postgres is not B M twenty-five.",
+    "The Postgres docs say that its ranking functions, T S rank and T S rank C D, use no global information across documents.",
+    "B M twenty-five knows that R zero three is rare and payment is common, because it counts across all chunks. T S rank does not, so a rare code weighs the same as a common word."
+   ]
+  },
+  {
+   "id": "funcs",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Two more traps hide in the query functions. For raw user input, use web search to T S query, because it never raises a syntax error.",
+    "The second trap is plain to T S query, which joins every word with AND. No chunk contains both R zero three and mean, so the keyword list comes back empty. R zero three falls to third, with zero point zero one five nine.",
+    "So the demo turns AND into OR. Postgres can also normalize for length, but that option is off by default."
+   ]
+  },
+  {
+   "id": "ext",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "For true B M twenty-five inside Postgres, use an extension. One is P G text search from Tiger Data, which reached version one point zero and supports Postgres seventeen and eighteen.",
+    "It sorts with a special operator, and its scores are negative, so lower is better. Search engines also ship hybrid search with R R F built in, and Redis added it in version eight point four.",
+    "Check their current docs before you copy any syntax."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So Postgres can fuse both searches by rank in one query. But its built-in ranking is not B M twenty-five, so use an extension when ranking quality matters.",
+    "Now the bot finds R zero three, and it finds bounced too. Next, in the lesson on reranking, we fix a chunk that search finds, but only at rank six."
+   ]
+  }
+ ]
+}

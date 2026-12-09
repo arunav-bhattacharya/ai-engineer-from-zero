@@ -1,0 +1,81 @@
+{
+ "slug": "w06d1-fuse",
+ "title": "Fusing two ranked lists by hand",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "lists",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The two clerks now hand back two ranked lists for what does R zero three mean. The keyword list has one entry, the chunk with R zero three, with a B M twenty-five score of three point zero one.",
+    "The vector list ranks R zero one first, then R zero two, then R zero three, then the late fee chunk. These vector ranks are made up for the example."
+   ]
+  },
+  {
+   "id": "add",
+   "beat": "BREAK",
+   "lines": [
+    "You need one list. So why not add the two scores?",
+    "A cosine similarity always sits between minus one and one. A B M twenty-five score has no fixed range, and here R zero three got three point zero one.",
+    "Add the two, and B M twenty-five decides everything. The vector scores barely change the order."
+   ]
+  },
+  {
+   "id": "judges",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a talent show with two judges. One judge scores out of ten, and the other scores out of a hundred. Add the points, and the second judge decides alone.",
+    "So the show compares places, not points. Now map it, part by part. Each judge is one search, the points are the raw scores, and the places are the ranks."
+   ]
+  },
+  {
+   "id": "rrf",
+   "beat": "NAME",
+   "lines": [
+    "Reciprocal rank fusion, or R R F, ignores the scores, and it uses the places only. A chunk at rank r in a list gets one over sixty plus r. Rank starts at one.",
+    "The fused score of a chunk is the sum over every list that contains it. Then you sort by that score, highest first."
+   ]
+  },
+  {
+   "id": "sixty",
+   "beat": "SHOW",
+   "lines": [
+    "The constant sixty comes from the paper that introduced R R F. Its authors set it in a pilot study, and they found it near the best, but not critical.",
+    "Sixty flattens the curve. Rank one gets zero point zero one six four, and rank two gets zero point zero one six one. They differ by less than two percent, so one list cannot dominate."
+   ]
+  },
+  {
+   "id": "score",
+   "beat": "SHOW",
+   "lines": [
+    "Now score each chunk. R zero three is first in the keyword list and third in the vector list, so it collects two shares. One over sixty-one plus one over sixty-three makes zero point zero three two three.",
+    "R zero one appears in the vector list only, at rank one, so it gets zero point zero one six four. R zero two gets zero point zero one six one, and the late fee chunk gets zero point zero one five six.",
+    "Sort by the fused score. R zero three wins clearly, though the vectors put it third."
+   ]
+  },
+  {
+   "id": "agree",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The same rule holds in general. A chunk that is third in both lists scores two over sixty-three, about zero point zero three one seven. A chunk that is first in one list only scores about zero point zero one six four.",
+    "So a good place in both lists beats a great place in one. And the raw score of three point zero one no longer matters, because a first place in either list is worth the same."
+   ]
+  },
+  {
+   "id": "more",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "R R F needs no tuning, and it merges any number of lists. The lesson on query rewriting uses it again, to fuse the results of several versions of one question.",
+    "The course file runs this exact case in Postgres, and it prints the same numbers."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So never add raw scores from two searches. Sum one over sixty plus the rank across the lists, and agreement wins.",
+    "Next, we move the whole fusion inside Postgres, into one query."
+   ]
+  }
+ ]
+}
