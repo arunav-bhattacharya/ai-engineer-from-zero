@@ -21,6 +21,8 @@ for L in want:
     f = next((g for g in (f"redo/sample/{L}/index.html", f"web/redo/{L}/index.html") if os.path.exists(g)), "")
     if f:
         t = re.sub(r"<script.*?</script>|<style.*?</style>", "", open(f).read(), flags=re.S)
+        # builder output, not lesson text: the previous/next buttons and the named links to other lessons
+        t = re.sub(r'<nav [^>]*aria-label="Previous and next lesson".*?</nav>|<a class="lid"[^>]*>.*?</a>', " ", t, flags=re.S)
         for m in PAT.findall(re.sub(r"<[^>]+>", " ", t)):
             out[L]["page: " + m.lower()] += 1
     for f in glob.glob(f"redo/content/{L}.narration.json") + glob.glob(f"redo/content/{L}.tour.json") + glob.glob(f"redo/content/videos/{L}-*.json"):
