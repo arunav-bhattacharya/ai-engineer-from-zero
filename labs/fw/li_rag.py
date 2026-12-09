@@ -35,7 +35,8 @@ def make_llm(provider):
     """One class per provider, each from its own package."""
     if provider == "claude":
         from llama_index.llms.anthropic import Anthropic
-        return Anthropic(model="claude-haiku-5-5", max_tokens=1024)
+        # 4096, not 1024: hidden thinking and the answer share max_tokens (Haiku 5.5 thinks by default).
+        return Anthropic(model="claude-haiku-5-5", max_tokens=4096)
     if provider == "openai":
         from llama_index.llms.openai import OpenAIResponses   # the older OpenAI class sends a temperature
         return OpenAIResponses(model="gpt-6-luna")

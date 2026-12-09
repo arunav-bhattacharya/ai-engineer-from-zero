@@ -28,7 +28,8 @@ def chat_model():
     """The model for the agent node. Each connector is imported only when used, so each env needs only its own."""
     if PROVIDER == "claude":
         from langchain_anthropic import ChatAnthropic
-        return ChatAnthropic(model=MODEL, max_tokens=1024)
+        # 4096, not 1024: hidden thinking and the answer share max_tokens (Haiku 5.5 thinks by default).
+        return ChatAnthropic(model=MODEL, max_tokens=4096)
     from langchain_openai import ChatOpenAI
     # Ollama speaks the OpenAI format. reasoning_effort="none" turns qwen3.5's thinking off, as llm.py does.
     return ChatOpenAI(model=MODEL, base_url="http://localhost:11434/v1", api_key="ollama",

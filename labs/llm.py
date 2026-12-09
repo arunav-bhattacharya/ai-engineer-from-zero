@@ -11,7 +11,8 @@ def _openai_client(provider):
         return OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
     return OpenAI()
 
-def chat(messages, system=None, provider=None, model=None, temperature=None, max_tokens=1024, think=False):
+# 4096, not 1024: hidden thinking and the answer share max_tokens (Haiku 5.5 thinks by default).
+def chat(messages, system=None, provider=None, model=None, temperature=None, max_tokens=4096, think=False):
     """Send a list of {"role","content"} messages. Returns the reply text."""
     provider = provider or PROVIDER
     model = model or MODELS[provider]

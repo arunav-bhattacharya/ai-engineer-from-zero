@@ -31,7 +31,8 @@ def system_prompt():
 
 def claude_step(messages):
     """One Claude call. Returns (text, [(call id, tool name, args)], tokens in, tokens out)."""
-    resp = anthropic.Anthropic().messages.create(model=MODEL, max_tokens=1024, system=system_prompt(),
+    # 4096, not 1024: hidden thinking and the answer share max_tokens (Haiku 5.5 thinks by default).
+    resp = anthropic.Anthropic().messages.create(model=MODEL, max_tokens=4096, system=system_prompt(),
                                                  tools=TOOLS, messages=messages)
     messages.append({"role": "assistant", "content": resp.content})
     calls = [(b.id, b.name, b.input) for b in resp.content if b.type == "tool_use"]
