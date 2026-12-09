@@ -174,16 +174,23 @@
     ['Source Code Pro', 'Mono', 'wght@400..800'], ['Martian Mono', 'Mono', 'wght@400..800'], ['Azeret Mono', 'Mono', 'wght@400..800'], ['Spline Sans Mono', 'Mono', 'wght@400..700'], ['Victor Mono', 'Mono', 'wght@400..700'], ['Ubuntu Mono', 'Mono', 'wght@400;700'],
     ['Sans-serif', 'Sans', '', SYS_SANS, 'System font'], ['SF Pro', 'Sans', '', SF_PRO_V], ['SF Pro Display', 'Sans', '', SF_PRO], ['Proxima Nova', 'Sans', '', PROXIMA, 'Paid font'], ['Inter', 'Sans', 'wght@400..800'], ['Space Grotesk', 'Sans', 'wght@400..700'], ['Outfit', 'Sans', 'wght@400..800'], ['Manrope', 'Sans', 'wght@400..800'],
     ['Plus Jakarta Sans', 'Sans', 'wght@400..800'], ['Instrument Sans', 'Sans', 'wght@400..700'], ['Archivo', 'Sans', 'wght@400..800'],
+    ['Atkinson Hyperlegible Next', 'Sans', 'wght@400..800'], ['Source Sans 3', 'Sans', 'wght@400..800'], ['IBM Plex Sans', 'Sans', 'wght@400..700'], ['Public Sans', 'Sans', 'wght@400..800'], ['Nunito Sans', 'Sans', 'wght@400..800'], ['Lato', 'Sans', 'wght@400;700'],
+    ['Open Sans', 'Sans', 'wght@400..800'], ['Readex Pro', 'Sans', 'wght@400..700'], ['Hanken Grotesk', 'Sans', 'wght@400..800'], ['Libre Franklin', 'Sans', 'wght@400..800'], ['Noto Sans', 'Sans', 'wght@400..800'],
     ['DM Sans', 'Sans', 'wght@400..800'], ['Sora', 'Sans', 'wght@400..800'], ['Lexend', 'Sans', 'wght@400..800'], ['Figtree', 'Sans', 'wght@400..800'], ['Work Sans', 'Sans', 'wght@400..800'], ['Rubik', 'Sans', 'wght@400..800'],
     ['Comfortaa', 'Rounded', 'wght@400..700'], ['SF Pro Rounded', 'Rounded', '', SF_ROUND], ['Nunito', 'Rounded', 'wght@400..800'], ['Quicksand', 'Rounded', 'wght@400..700'], ['Fredoka', 'Rounded', 'wght@400..700'], ['Varela Round', 'Rounded', ''],
     ['M PLUS Rounded 1c', 'Rounded', 'wght@400;500;700;800'], ['Baloo 2', 'Rounded', 'wght@400..800'],
     ['New York', 'Serif', '', NEW_YORK], ['Iowan Old Style', 'Serif', '', IOWAN], ['Palatino', 'Serif', '', PALATINO, 'System font'], ['Newsreader', 'Serif', 'opsz,wght@6..72,400..800'], ['Fraunces', 'Serif', 'wght@400..800'], ['Source Serif 4', 'Serif', 'wght@400..800'], ['IBM Plex Serif', 'Serif', 'wght@400;700'], ['Young Serif', 'Serif', ''],
     ['Lora', 'Serif', 'wght@400..700'], ['Merriweather', 'Serif', 'wght@400;700'], ['Roboto Slab', 'Serif', 'wght@400..800'], ['Zilla Slab', 'Serif', 'wght@400;500;600;700'], ['Bitter', 'Serif', 'wght@400..800'],
+    ['Literata', 'Serif', 'opsz,wght@7..72,400..800'], ['Charis SIL', 'Serif', 'wght@400;700'], ['Crimson Pro', 'Serif', 'wght@400..800'], ['EB Garamond', 'Serif', 'wght@400..800'], ['Libre Baskerville', 'Serif', 'wght@400;700'], ['Spectral', 'Serif', 'wght@400;500;600;700'],
+    ['Alegreya', 'Serif', 'wght@400..800'], ['PT Serif', 'Serif', 'wght@400;700'], ['Vollkorn', 'Serif', 'wght@400..800'], ['Gelasio', 'Serif', 'wght@400..700'], ['Noto Serif', 'Serif', 'wght@400..800'],
     ['Caveat', 'Hand', 'wght@400..700'], ['Kalam', 'Hand', 'wght@400;700'], ['Patrick Hand', 'Hand', ''], ['Architects Daughter', 'Hand', ''],
     ['Shantell Sans', 'Hand', 'wght@400..800'], ['Gochi Hand', 'Hand', ''], ['Indie Flower', 'Hand', ''], ['Gaegu', 'Hand', 'wght@400;700'],
     ['Chakra Petch', 'Tech', 'wght@400;500;600;700'], ['Orbitron', 'Tech', 'wght@400..800'], ['Exo 2', 'Tech', 'wght@400..800'], ['Oxanium', 'Tech', 'wght@400..800'], ['Silkscreen', 'Tech', 'wght@400;700'], ['Press Start 2P', 'Tech', '']
   ];
-  var CATS = ['All', 'Mono', 'Sans', 'Rounded', 'Serif', 'Hand', 'Tech'];
+  var CATS = ['All', 'Reading', 'Mono', 'Sans', 'Rounded', 'Serif', 'Hand', 'Tech'];
+  // Reading: faces made for long text (book and screen serifs, and sans faces with open shapes and clear letters), serifs first
+  var READ = ['Literata', 'Charis SIL', 'Source Serif 4', 'Newsreader', 'Lora', 'Merriweather', 'Crimson Pro', 'EB Garamond', 'Libre Baskerville', 'PT Serif', 'Spectral', 'Vollkorn', 'Gelasio', 'Alegreya', 'Noto Serif', 'Iowan Old Style', 'New York',
+    'Atkinson Hyperlegible Next', 'Inter', 'Source Sans 3', 'IBM Plex Sans', 'Public Sans', 'Lato', 'Open Sans', 'Nunito Sans', 'Readex Pro', 'Lexend', 'Noto Sans', 'SF Pro'];
   var FALLBACK = { Mono: 'ui-monospace, monospace', Sans: 'system-ui, sans-serif', Rounded: 'system-ui, sans-serif', Serif: 'Georgia, serif', Hand: 'cursive', Tech: 'system-ui, sans-serif' };
   var okF = function (n) { return FONTS.some(function (f) { return f[0] === n; }); };
   var fs = { cat: 'All', target: 'diagram', diagram: 'Comfortaa', text: 'Comfortaa' }, loaded = { 'JetBrains Mono': true, Comfortaa: true };
@@ -208,7 +215,7 @@
   D.measure = function (t) { mctx.font = (fs.diagram === 'Comfortaa' ? '700' : '500') + ' 10.5px ' + stack(fs.diagram); return mctx.measureText(t).width; };
   function fontUI() {
     $('fontTabs').innerHTML = CATS.map(function (c) { return '<button role="tab" aria-selected="' + (c === fs.cat) + '" data-cat="' + c + '">' + c + '</button>'; }).join('');
-    $('fontList').innerHTML = FONTS.filter(function (f) { return fs.cat === 'All' || f[1] === fs.cat; }).map(function (f) {
+    $('fontList').innerHTML = (fs.cat === 'Reading' ? READ.map(info) : FONTS.filter(function (f) { return fs.cat === 'All' || f[1] === fs.cat; })).map(function (f) {
       return '<button class="fchip" data-font="' + f[0] + '" aria-pressed="' + (f[0] === fs[fs.target]) + '" title="' + f[0] + ' · ' + f[1] + (f[3] ? ' · ' + (f[4] || 'Apple') + ', shown if installed' : '') + '"><b style="font-family:' + stack(f[0]).replace(/"/g, '&quot;') + '">' + f[0] + '</b>' +
         (f[0] === fs.diagram ? '<i title="Diagram font">D</i>' : '') + (f[0] === fs.text ? '<i title="Text font">T</i>' : '') + '</button>';
     }).join('');
@@ -218,7 +225,7 @@
   function setFontVars() { var h = document.documentElement, r = h.style; r.setProperty('--diagram-font', stack(fs.diagram)); r.setProperty('--text-font', stack(fs.text)); h.setAttribute('data-dfont', fs.diagram); h.setAttribute('data-tfont', fs.text); }
   function applyFont() { setFontVars(); store.set('afz-font2', { diagram: fs.diagram, text: fs.text }); fontUI(); redraw(); }
   function pick(name) { var t = fs.target; fs[t] = name; applyFont(); loadFont(name).then(function () { if (fs[t] === name) redraw(); }); }
-  $('fontTabs').onclick = function (e) { var b = e.target.closest('[data-cat]'); if (b) { fs.cat = b.dataset.cat; fontUI(); } };
+  $('fontTabs').onclick = function (e) { var b = e.target.closest('[data-cat]'); if (b) { fs.cat = b.dataset.cat; fontUI(); $('fontList').scrollTop = 0; } };
   $('fontList').onclick = function (e) { var b = e.target.closest('[data-font]'); if (b) pick(b.dataset.font); };
   $('fontTarget').onclick = function (e) { var b = e.target.closest('[data-target]'); if (b) { fs.target = b.dataset.target; fontUI(); } };
 
@@ -270,7 +277,33 @@
       dark: M(['#101a15', '#15211b', '#19261f', '#1e2d25', '#0c1410', '#25362c', '#3a5143', '#e3efe6', '#cadbcf', '#8eaa97', '#2f6b44', '#21402e', '#2a5139']) },
     { id: 'contrast', name: 'High contrast', short: 'Contrast', slab: ['#ffffff', '#f3f3f3', '#e4e4e4', '#d4d4d4'],
       light: M(['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#f0f0f0', '#8a8a8a', '#3a3a3a', '#000000', '#111111', '#3d3d3d', '#ffe14d', '#fff4b8', '#000000']),
-      dark: M(['#000000', '#0a0a0a', '#0d0d0d', '#141414', '#1a1a1a', '#6e6e6e', '#bdbdbd', '#ffffff', '#f0f0f0', '#c8c8c8', '#7a5f00', '#3a3000', '#8a7400']) }
+      dark: M(['#000000', '#0a0a0a', '#0d0d0d', '#141414', '#1a1a1a', '#6e6e6e', '#bdbdbd', '#ffffff', '#f0f0f0', '#c8c8c8', '#7a5f00', '#3a3000', '#8a7400']) },
+    // Bold: one clear hue each, made in OKLCH from a hue and a chroma, so every palette shares the same lightness steps
+    // (the depth of paper, card and tile) and only the hue differs; each sets its own diagram grid tint (grid-line).
+    { id: 'sepia', name: 'Sepia', group: 'Bold', slab: ['#fff3dc',  '#fcebd5',  '#f3e3cc',  '#e9d9c2'],
+      light: { paper: '#fee6c5', 'paper-2': '#ffe9cc', card: '#fff0dd', 'card-2': '#feecd4', stage: '#fff5e7', 'next-tile': '#fff9f0', 'code-bg': '#f8deba', line: '#eacea7', 'line-soft': '#f2d8b5', 'line-strong': '#c0a075', 'grid-line': '#966b27', ink: '#341a02', 'ink-2': '#4b321c', muted: '#715c4b', green: '#ffc073', 'green-tile': '#fee1c0', 'green-tile-line': '#dfb587' },
+      dark: { paper: '#261200', 'paper-2': '#281400', card: '#2c1800', 'card-2': '#291600', stage: '#301e06', 'next-tile': '#36240e', 'code-bg': '#1d0c00', line: '#422e17', 'line-soft': '#39260e', 'line-strong': '#5d4932', 'grid-line': '#946b3b', ink: '#f4ebe4', 'ink-2': '#ded4cb', muted: '#b3a59a', green: '#6c4302', 'green-tile': '#473013', 'green-tile-line': '#583c19' } },
+    { id: 'ember', name: 'Ember', group: 'Bold', slab: ['#fff0e6',  '#ffe8de',  '#f9dfd5',  '#efd5cb'],
+      light: { paper: '#ffe0d2', 'paper-2': '#ffe5d8', card: '#ffede5', 'card-2': '#ffe8de', stage: '#fff3ec', 'next-tile': '#fff8f3', 'code-bg': '#ffd8c9', line: '#f3c8b7', 'line-soft': '#fad2c3', 'line-strong': '#c99a87', 'grid-line': '#a16249', ink: '#410c01', 'ink-2': '#59271b', muted: '#7e5449', green: '#ffb08c', 'green-tile': '#ffdac9', 'green-tile-line': '#eeac95' },
+      dark: { paper: '#2a0d0a', 'paper-2': '#2d0f0c', card: '#301410', 'card-2': '#2e110e', stage: '#351916', 'next-tile': '#3b201c', 'code-bg': '#210705', line: '#472a26', 'line-soft': '#3e211d', 'line-strong': '#624440', 'grid-line': '#9e625a', ink: '#fbe8e3', 'ink-2': '#e6d0cb', muted: '#bca19a', green: '#7d3317', 'green-tile': '#51281a', 'green-tile-line': '#643321' } },
+    { id: 'notepad', name: 'Notepad', group: 'Bold', slab: ['#fff8ca',  '#f7f0c2',  '#eee7ba',  '#e4ddb0'],
+      light: { paper: '#f6eca9', 'paper-2': '#f8efb4', card: '#faf4cd', 'card-2': '#f9f1c0', stage: '#fcf8db', 'next-tile': '#fefbe8', 'code-bg': '#f0e49b', line: '#e2d584', 'line-soft': '#eade95', 'line-strong': '#b8a846', 'grid-line': '#8d7300', ink: '#2a2100', 'ink-2': '#403818', muted: '#676048', green: '#ffb65d', 'green-tile': '#ffddb9', 'green-tile-line': '#ebb07b' },
+      dark: { paper: '#1b1800', 'paper-2': '#1d1a00', card: '#211e00', 'card-2': '#1f1c00', stage: '#262301', 'next-tile': '#2c2a09', 'code-bg': '#141100', line: '#363412', 'line-soft': '#2e2b08', 'line-strong': '#504f2e', 'grid-line': '#7c7831', ink: '#efede3', 'ink-2': '#d9d6ca', muted: '#aca899', green: '#733e00', 'green-tile': '#4b2e11', 'green-tile-line': '#5d3916' } },
+    { id: 'matcha', name: 'Matcha', group: 'Bold', slab: ['#eefcde',  '#e6f4d6',  '#ddebce',  '#d3e1c4'],
+      light: { paper: '#def2c7', 'paper-2': '#e2f4ce', card: '#ebf8de', 'card-2': '#e6f5d6', stage: '#f1fbe7', 'next-tile': '#f7fdf0', 'code-bg': '#d5ebbc', line: '#c5dcaa', 'line-soft': '#d0e5b7', 'line-strong': '#97b177', 'grid-line': '#60812b', ink: '#142807', 'ink-2': '#2c3e21', muted: '#56664e', green: '#b1e070', 'green-tile': '#d9f0c0', 'green-tile-line': '#acca86' },
+      dark: { paper: '#111b02', 'paper-2': '#131d04', card: '#172108', 'card-2': '#151f06', stage: '#1c260e', 'next-tile': '#222c16', 'code-bg': '#0b1401', line: '#2c371f', 'line-soft': '#242e16', 'line-strong': '#475239', 'grid-line': '#677d4b', ink: '#e9efe5', 'ink-2': '#d1d9cd', muted: '#a1ab9c', green: '#3e5615', 'green-tile': '#2d3b19', 'green-tile-line': '#384920' } },
+    { id: 'lagoon', name: 'Lagoon', group: 'Bold', slab: ['#e2fcf9',  '#daf4f1',  '#d1ece9',  '#c8e2df'],
+      light: { paper: '#ccf3ee', 'paper-2': '#d3f5f1', card: '#e1f8f5', 'card-2': '#daf6f3', stage: '#eafbf9', 'next-tile': '#f2fdfc', 'code-bg': '#c2ece7', line: '#b0ddd8', 'line-soft': '#bce6e2', 'line-strong': '#7db2ad', 'grid-line': '#30847d', ink: '#002a28', 'ink-2': '#0a413e', muted: '#446866', green: '#7ce3d3', 'green-tile': '#c6f1e8', 'green-tile-line': '#8eccc1' },
+      dark: { paper: '#001c1a', 'paper-2': '#021f1c', card: '#072220', 'card-2': '#05201e', stage: '#0e2725', 'next-tile': '#162d2b', 'code-bg': '#001513', line: '#1f3836', 'line-soft': '#162f2d', 'line-strong': '#3a5350', 'grid-line': '#4c7f7a', ink: '#e2f0ef', 'ink-2': '#c9dad8', muted: '#97adab', green: '#015a50', 'green-tile': '#163d37', 'green-tile-line': '#1d4b44' } },
+    { id: 'midnight', name: 'Midnight', group: 'Bold', slab: ['#edf7ff',  '#e5effc',  '#dde6f4',  '#d3dcea'],
+      light: { paper: '#ddebfe', 'paper-2': '#e2eeff', card: '#ebf3ff', 'card-2': '#e6f0ff', stage: '#f1f7ff', 'next-tile': '#f7fbff', 'code-bg': '#d5e3f8', line: '#c4d4eb', 'line-soft': '#cfdef3', 'line-strong': '#96a7c1', 'grid-line': '#5f7698', ink: '#011b55', 'ink-2': '#1a356a', muted: '#48608c', green: '#a1d1ff', 'green-tile': '#d3e8ff', 'green-tile-line': '#a2c0e8' },
+      dark: { paper: '#041633', 'paper-2': '#051935', card: '#0a1d39', 'card-2': '#081b36', stage: '#10223c', 'next-tile': '#172942', 'code-bg': '#020f28', line: '#20334f', 'line-soft': '#182a45', 'line-strong': '#3b4e6a', 'grid-line': '#4f75ae', ink: '#e3edff', 'ink-2': '#cad6ec', muted: '#99a8c4', green: '#0b4c92', 'green-tile': '#16365c', 'green-tile-line': '#1d4371' } },
+    { id: 'dusk', name: 'Dusk', group: 'Bold', slab: ['#f4f3ff',  '#ecebff',  '#e4e3f7',  '#dad9ed'],
+      light: { paper: '#e7e6ff', 'paper-2': '#ebeaff', card: '#f1f0ff', 'card-2': '#eeecff', stage: '#f6f5ff', 'next-tile': '#faf9ff', 'code-bg': '#e0defe', line: '#d0cef1', 'line-soft': '#dad8f9', 'line-strong': '#a4a1c8', 'grid-line': '#726da1', ink: '#221152', 'ink-2': '#372d67', muted: '#5e598a', green: '#ffbe5c', 'green-tile': '#ffe0b9', 'green-tile-line': '#e2b47b' },
+      dark: { paper: '#1a112c', 'paper-2': '#1c142e', card: '#201832', 'card-2': '#1d162f', stage: '#241d36', 'next-tile': '#2a243c', 'code-bg': '#130b22', line: '#352e48', 'line-soft': '#2c253f', 'line-strong': '#4f4863', 'grid-line': '#796aa0', ink: '#ebeaff', 'ink-2': '#d4d3eb', muted: '#a6a4c2', green: '#6e4200', 'green-tile': '#48300d', 'green-tile-line': '#593b11' } },
+    { id: 'plum', name: 'Plum', group: 'Bold', slab: ['#ffefff',  '#fbe7f8',  '#f2deef',  '#e8d4e5'],
+      light: { paper: '#fcdff8', 'paper-2': '#fde4fa', card: '#feecfb', 'card-2': '#fde7fa', stage: '#fff2fd', 'next-tile': '#fff7ff', 'code-bg': '#f6d7f2', line: '#e8c6e4', 'line-soft': '#f0d1ec', 'line-strong': '#bd98b9', 'grid-line': '#92618e', ink: '#3a0738', 'ink-2': '#51244e', muted: '#775273', green: '#fab1f3', 'green-tile': '#fcdaf8', 'green-tile-line': '#dbacd6' },
+      dark: { paper: '#220f21', 'paper-2': '#251123', card: '#291627', 'card-2': '#261324', stage: '#2d1b2b', 'next-tile': '#332131', 'code-bg': '#1a0919', line: '#3f2b3d', 'line-soft': '#362334', 'line-strong': '#594657', 'grid-line': '#8d6589', ink: '#f7e7f5', 'ink-2': '#e2cfdf', muted: '#b79fb4', green: '#70306c', 'green-tile': '#4a2647', 'green-tile-line': '#5b3057' } }
   ];
   var pal = { light: 'paper', dark: 'paper' }, sp = store.get('afz-palette', null);
   var getPal = function (id) { return PALS.filter(function (p) { return p.id === id; })[0] || PALS[0]; };
@@ -282,12 +315,13 @@
     D.materialStops.slab = getPal(pal[curMode()]).slab.slice();
   }
   function palUI() {
-    var m = curMode();
+    var m = curMode(), last = '';
     $('palMode').textContent = m === 'dark' ? 'dark mode' : 'light mode';
     $('palSwap').textContent = 'Edit ' + (m === 'dark' ? 'light' : 'dark') + ' mode';
     $('palList').innerHTML = PALS.map(function (p) {
       var v = p[m]; var sw = [v.paper, v.card, v.green, v.ink].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('');
-      return '<button class="pchip" data-pal="' + p.id + '" aria-pressed="' + (pal[m] === p.id) + '" title="' + p.name + '"><span class="pchip__sw" aria-hidden="true">' + sw + '</span>' + (p.short || p.name) + '</button>';
+      var g = p.group || 'Soft', head = g !== last ? '<span class="palbar__grp">' + g + '</span>' : ''; last = g;
+      return head + '<button class="pchip" data-pal="' + p.id + '" aria-pressed="' + (pal[m] === p.id) + '" title="' + p.name + '"><span class="pchip__sw" aria-hidden="true">' + sw + '</span>' + (p.short || p.name) + '</button>';
     }).join('');
   }
   $('palList').onclick = function (e) { var b = e.target.closest('[data-pal]'); if (!b) return; pal[curMode()] = b.dataset.pal; store.set('afz-palette', pal); palCSS(); palUI(); redraw(); };

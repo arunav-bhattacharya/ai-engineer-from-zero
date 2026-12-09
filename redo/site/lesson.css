@@ -45,6 +45,9 @@ a.brand { color: inherit; text-decoration: none; }
 .fontbar__now i { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-right: 4px; border-radius: 50%; font: 700 8px/1 var(--font-mono); font-style: normal; background: var(--ink); color: var(--paper); vertical-align: -2px; }
 /* colours: a 4-column grid of swatch tiles */
 .palbar__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 2px; }
+.palbar__grp { grid-column: 1 / -1; padding: 4px 2px 0; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+/* the diagram floor grid takes the palette's tint (bundle.js draws it in the house tan, which a presentation attribute sets, so CSS wins) */
+pattern#ido-iso-grid path { stroke: var(--grid-line); }
 .pchip { min-width: 0; display: grid; gap: 5px; padding: 6px 6px 5px; border: 1.2px solid var(--line-strong); border-radius: 9px; background: var(--next-tile); box-shadow: var(--shadow-ghost); color: var(--ink); font: inherit; font-size: 11px; font-weight: 500; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .pchip__sw { display: flex; height: 14px; border: 1.2px solid var(--ink-2); border-radius: 5px; overflow: hidden; }
 .pchip__sw i { flex: 1; }
@@ -63,6 +66,7 @@ a.brand { color: inherit; text-decoration: none; }
 .seg--step output + button { border-left: 0; }
 .seg--fill { display: flex; }
 .seg--fill button { flex: 1 1 auto; padding: 0 4px; font-size: 11px; }
+@media (max-width: 480px) { .seg--fill button { padding: 0 2px; font-size: 10.5px; } }  /* eight font groups fit a phone */
 /* audio and video: label left, control right */
 .sp-opts { display: grid; gap: 6px; }
 .dopt { display: flex; align-items: center; gap: 10px; font-size: 12px; min-height: 26px; }
