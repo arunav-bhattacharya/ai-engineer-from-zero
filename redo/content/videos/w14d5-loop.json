@@ -1,0 +1,40 @@
+{
+ "slug": "w14d5-loop",
+ "title": "The tool loop, and an agent that loops",
+ "after": 4,
+ "scenes": [
+  {"id": "ask", "beat": "QUESTION", "lines": [
+   "The interviewer hands you a bill-pay agent with one bug. A user asks: did my payment forty-two go through?",
+   "The trace shows the same tool call eight times, and then the step cap ends the run. Why does the model ask again and again?"]},
+  {"id": "shape", "beat": "FAMILIAR", "lines": [
+   "First, the shape of the tool loop, because you write it from memory in the round.",
+   "You send the messages with a list of tools. When the stop reason says tool use, you run each tool that the model asks for.",
+   "Then you send back one tool result for each call, with the I D of its call. You repeat until another stop reason comes back, such as end turn."]},
+  {"id": "silent", "beat": "SHOW", "lines": [
+   "Now read the tool before you touch the prompt. Payment forty-two does not exist, so the status tool returns the text None, with no error flag.",
+   "To the model, that looks like a success that says nothing. So it asks again, with the same input."]},
+  {"id": "obvious", "beat": "BREAK", "lines": [
+   "So try the obvious fix. Raise the step cap from eight to twenty, and add one line to the prompt: never repeat a call.",
+   "The run now costs more, and the loop comes back with the next odd tool result. The cause still sits in the tool."]},
+  {"id": "barrier", "beat": "ANALOGY + MAP", "lines": [
+   "Back to the driving test with the navigator. A barrier blocks the road ahead, and the barrier has no sign.",
+   "The navigator says: turn left. You drive round the block, meet the same barrier, and the navigator says it again.",
+   "Now map it. The barrier is the tool, and no sign is a result with no error flag. Each lap is one more model call."]},
+  {"id": "sign", "beat": "PREDICT", "lines": [
+   "So fix the cause, and put up a sign. The tool sets the error flag and says: no payment forty-two for this user, so call the list tool.",
+   "Pause and guess. How many steps does the run take now?",
+   "Two. The model reads the error, lists the payments, and answers: payment seven, to City Power, is settled."]},
+  {"id": "guards", "beat": "NAME", "lines": [
+   "The fix handles this bug. Guards in code handle the next one.",
+   "A step cap ends any run after eight model calls. A repeat check stops the third identical call, before the tool runs.",
+   "A token budget ends a run that costs too much, and code checks it before each call. Every stop hands the user to a person."]},
+  {"id": "why", "beat": "GUARDRAIL", "lines": [
+   "The interviewer asks: why three repeats? Two identical calls can be a fair retry. Three identical calls are a loop.",
+   "A step cap alone is a weak answer. A strong answer adds the other guards and a way out, such as a handoff to a person.",
+   "You know this pattern from payments. A looping agent is a retry storm with a model as the client, and you fix it the same way."]},
+  {"id": "moral", "beat": "MORAL + RECAP", "lines": [
+   "So, the moral of the story: a barrier with no sign sends the navigator round the block. Put up the sign, and count the laps.",
+   "Fix the tool first, with a clear error and a next step. Then add the guards in code, as a second layer.",
+   "Next, in Talking about your project: your two-minute story, problem first."]}
+ ]
+}

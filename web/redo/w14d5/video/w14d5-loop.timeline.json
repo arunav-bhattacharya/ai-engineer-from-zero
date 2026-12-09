@@ -1,0 +1,199 @@
+{
+ "slug": "w14d5-loop",
+ "title": "The tool loop, and an agent that loops",
+ "duration": 181.497,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 16.32,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 7.255,
+     "text": "The interviewer hands you a bill-pay agent with one bug. A user asks: did my payment forty-two go through?"
+    },
+    {
+     "start": 7.955,
+     "end": 15.72,
+     "text": "The trace shows the same tool call eight times, and then the step cap ends the run. Why does the model ask again and again?"
+    }
+   ]
+  },
+  {
+   "id": "shape",
+   "beat": "FAMILIAR",
+   "start": 16.32,
+   "end": 38.409,
+   "lines": [
+    {
+     "start": 16.72,
+     "end": 20.958,
+     "text": "First, the shape of the tool loop, because you write it from memory in the round."
+    },
+    {
+     "start": 21.358,
+     "end": 28.889,
+     "text": "You send the messages with a list of tools. When the stop reason says tool use, you run each tool that the model asks for."
+    },
+    {
+     "start": 29.389,
+     "end": 37.809,
+     "text": "Then you send back one tool result for each call, with the I D of its call. You repeat until another stop reason comes back, such as end turn."
+    }
+   ]
+  },
+  {
+   "id": "silent",
+   "beat": "SHOW",
+   "start": 38.409,
+   "end": 54.138,
+   "lines": [
+    {
+     "start": 38.809,
+     "end": 47.471,
+     "text": "Now read the tool before you touch the prompt. Payment forty-two does not exist, so the status tool returns the text None, with no error flag."
+    },
+    {
+     "start": 47.871,
+     "end": 53.538,
+     "text": "To the model, that looks like a success that says nothing. So it asks again, with the same input."
+    }
+   ]
+  },
+  {
+   "id": "obvious",
+   "beat": "BREAK",
+   "start": 54.138,
+   "end": 70.053,
+   "lines": [
+    {
+     "start": 54.538,
+     "end": 62.301,
+     "text": "So try the obvious fix. Raise the step cap from eight to twenty, and add one line to the prompt: never repeat a call."
+    },
+    {
+     "start": 62.701,
+     "end": 69.454,
+     "text": "The run now costs more, and the loop comes back with the next odd tool result. The cause still sits in the tool."
+    }
+   ]
+  },
+  {
+   "id": "barrier",
+   "beat": "ANALOGY + MAP",
+   "start": 70.053,
+   "end": 93.324,
+   "lines": [
+    {
+     "start": 70.454,
+     "end": 77.013,
+     "text": "Back to the driving test with the navigator. A barrier blocks the road ahead, and the barrier has no sign."
+    },
+    {
+     "start": 77.413,
+     "end": 83.841,
+     "text": "The navigator says: turn left. You drive round the block, meet the same barrier, and the navigator says it again."
+    },
+    {
+     "start": 84.341,
+     "end": 92.724,
+     "text": "Now map it. The barrier is the tool, and no sign is a result with no error flag. Each lap is one more model call."
+    }
+   ]
+  },
+  {
+   "id": "sign",
+   "beat": "PREDICT",
+   "start": 93.324,
+   "end": 115.967,
+   "lines": [
+    {
+     "start": 93.724,
+     "end": 102.979,
+     "text": "So fix the cause, and put up a sign. The tool sets the error flag and says: no payment forty-two for this user, so call the list tool."
+    },
+    {
+     "start": 103.379,
+     "end": 107.455,
+     "text": "Pause and guess. How many steps does the run take now?"
+    },
+    {
+     "start": 108.155,
+     "end": 115.367,
+     "text": "Two. The model reads the error, lists the payments, and answers: payment seven, to City Power, is settled."
+    }
+   ]
+  },
+  {
+   "id": "guards",
+   "beat": "NAME",
+   "start": 115.967,
+   "end": 136.191,
+   "lines": [
+    {
+     "start": 116.367,
+     "end": 120.648,
+     "text": "The fix handles this bug. Guards in code handle the next one."
+    },
+    {
+     "start": 121.048,
+     "end": 128.265,
+     "text": "A step cap ends any run after eight model calls. A repeat check stops the third identical call, before the tool runs."
+    },
+    {
+     "start": 128.665,
+     "end": 135.591,
+     "text": "A token budget ends a run that costs too much, and code checks it before each call. Every stop hands the user to a person."
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "GUARDRAIL",
+   "start": 136.191,
+   "end": 160.679,
+   "lines": [
+    {
+     "start": 136.591,
+     "end": 145.224,
+     "text": "The interviewer asks: why three repeats? Two identical calls can be a fair retry. Three identical calls are a loop."
+    },
+    {
+     "start": 145.624,
+     "end": 152.761,
+     "text": "A step cap alone is a weak answer. A strong answer adds the other guards and a way out, such as a handoff to a person."
+    },
+    {
+     "start": 153.161,
+     "end": 160.079,
+     "text": "You know this pattern from payments. A looping agent is a retry storm with a model as the client, and you fix it the same way."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 160.679,
+   "end": 181.497,
+   "lines": [
+    {
+     "start": 161.079,
+     "end": 169.138,
+     "text": "So, the moral of the story: a barrier with no sign sends the navigator round the block. Put up the sign, and count the laps."
+    },
+    {
+     "start": 169.538,
+     "end": 176.043,
+     "text": "Fix the tool first, with a clear error and a next step. Then add the guards in code, as a second layer."
+    },
+    {
+     "start": 176.443,
+     "end": 180.897,
+     "text": "Next, in Talking about your project: your two-minute story, problem first."
+    }
+   ]
+  }
+ ]
+}
