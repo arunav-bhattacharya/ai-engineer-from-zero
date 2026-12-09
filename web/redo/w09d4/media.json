@@ -8,6 +8,18 @@
    "title": "Approval that means one exact thing",
    "after": 1,
    "duration": 213.873
+  },
+  {
+   "slug": "w09d4-pause",
+   "title": "Pause, decide, resume, and where frameworks put the gate",
+   "after": 3,
+   "duration": 191.565
+  },
+  {
+   "slug": "w09d4-record",
+   "title": "The record is part of the product",
+   "after": 5,
+   "duration": 194.255
   }
  ],
  "cues": {
@@ -196,6 +208,235 @@
     209.764,
     212.673,
     "Next, we see what the agent does while the person thinks."
+   ]
+  ],
+  "w09d4-pause": [
+   [
+    0.4,
+    8.596,
+    "The agent proposes one exact payment. Now the user is at lunch. A person can answer in ten seconds, or hours later."
+   ],
+   [
+    9.096,
+    12.052,
+    "So what does the agent do while the person thinks?"
+   ],
+   [
+    13.052,
+    23.429,
+    "The easy answer: the agent waits. But a process that waits takes memory, and any restart or deploy kills it. Then the proposal is gone, and nobody knows."
+   ],
+   [
+    24.429,
+    31.515,
+    "So an approval step has three parts. Pause: save the proposal, stop the loop, and tell the user what waits."
+   ],
+   [
+    31.915,
+    43.164,
+    "Decide: the app records the answer of the person, from a button or an A P I call. Resume: the loop picks up where it stopped, with a tool result such as scheduled, or a no from the user."
+   ],
+   [
+    44.164,
+    52.305,
+    "Back to the hotel hold. The clerk does not stand at your door until check-out. The hold sits in the system of the bank, and the clerk goes home."
+   ],
+   [
+    52.705,
+    60.076,
+    "Map it. The hold record is the proposal in the table, and the clerk is the agent loop. The record must outlive the clerk."
+   ],
+   [
+    61.076,
+    69.396,
+    "In the course code, the proposal sits in a S Q Lite table, a small database in one file. The table survives a restart, and the loop does not."
+   ],
+   [
+    69.796,
+    79.093,
+    "Something must still start the loop again after a crash. The Durable agents with Temporal lesson gives that job to Temporal, which waits with no compute."
+   ],
+   [
+    80.093,
+    88.759,
+    "Now decide what silence means. The deadline passes, and nobody answers. Pause, and make a guess. Does the payment run?"
+   ],
+   [
+    91.059,
+    102.826,
+    "No. Silence means no. The approval recipe of Temporal does the same. A rejection cancels, a timeout ends with a timeout result, and only a matching request I D counts."
+   ],
+   [
+    103.826,
+    110.82,
+    "Now three teams, on three agent frameworks. Each one has an approval hook, and each hook has a trap."
+   ],
+   [
+    111.22,
+    120.304,
+    "In the Open A I Agents S D K, you mark a tool as needs approval. The run pauses, you approve or reject, and you run again."
+   ],
+   [
+    120.704,
+    130.089,
+    "You can save the state of the pause as JSON, but the S D K does not authenticate it. A person who edits that JSON can change the payment. So keep the state on your server."
+   ],
+   [
+    131.089,
+    138.719,
+    "In LangGraph, you call interrupt inside a node, and you resume on the same thread. On resume, the whole node runs again from the top."
+   ],
+   [
+    139.219,
+    147.641,
+    "So a node that sends a waiting for approval email before it pauses sends that email twice. Anything above the interrupt must be safe to repeat."
+   ],
+   [
+    148.641,
+    158.09,
+    "In the Claude Agent S D K, hooks run first, and the can use tool callback runs last. Tools that already have approval never reach that callback."
+   ],
+   [
+    158.59,
+    162.704,
+    "So a check that must always run belongs in a pre tool use hook."
+   ],
+   [
+    163.704,
+    170.615,
+    "One lesson shows up three times. A gate that something can skip, or replay by surprise, is not a gate."
+   ],
+   [
+    171.015,
+    175.476,
+    "Find where your framework runs the check, and write a test for the path that says no."
+   ],
+   [
+    176.476,
+    186.055,
+    "So pause, decide and resume, with the proposal in a table and not in a waiting process. Silence means no, and the gate sits where nothing skips it."
+   ],
+   [
+    186.455,
+    190.965,
+    "Next, the server asks the user for itself, and we keep the proof of every answer."
+   ]
+  ],
+  "w09d4-record": [
+   [
+    0.4,
+    6.345,
+    "The frameworks put the gate in the loop. Now one level down, at the M C P server itself."
+   ],
+   [
+    6.745,
+    15.932,
+    "The spec says that hosts must ask the user before any tool runs. But hosts let users click always allow, and your server never sees that click."
+   ],
+   [
+    16.932,
+    28.624,
+    "The current spec gives the server its own way to ask. A tool replies input required, with a question. The host shows the question to the user, and then it sends the call again, with the answer."
+   ],
+   [
+    29.024,
+    35.552,
+    "In the course code, code builds the question from the real arguments: pay eighty-four dollars and twenty cents for this bill?"
+   ],
+   [
+    36.552,
+    41.838,
+    "The answer parameter is hidden from the schema, so the model cannot fill in the yes of the user."
+   ],
+   [
+    42.238,
+    50.403,
+    "Still, this layer trusts the host to show the question to a real person. So a payments platform keeps its own approval record as well."
+   ],
+   [
+    51.403,
+    57.915,
+    "Now picture a dispute three months later. A customer says: I did not approve that payment. What do you show?"
+   ],
+   [
+    58.915,
+    65.37,
+    "A law firm paper with the title Who said buy makes this point. Disputes move from one question to another."
+   ],
+   [
+    65.77,
+    73.358,
+    "The old question asks if the payment was authorized. The new one asks if anyone can prove what the user gave the agent permission to do."
+   ],
+   [
+    74.358,
+    83.31,
+    "The paper lists the records to keep. First, the request of the user, and the exact payment that they approved. Second, the scope of authority of the agent."
+   ],
+   [
+    83.71,
+    90.812,
+    "Third, the identity credentials of the agent. Fourth, the transaction itself, with the activity log of the agent."
+   ],
+   [
+    91.812,
+    101.74,
+    "Back to the hotel. At check-out, you get a bill with every line: the hold, the capture, your signature, and each charge with its time. If you dispute a charge, that bill is the evidence."
+   ],
+   [
+    102.14,
+    107.303,
+    "Map it. The hotel bill is the audit log, and each line is one step of the request."
+   ],
+   [
+    108.303,
+    115.333,
+    "The Agent Payments Protocol of Google makes the idea concrete, and more than sixty payments and technology companies back it."
+   ],
+   [
+    115.733,
+    125.529,
+    "It uses mandates. A mandate is a record of what the user allows, with a signature from a key. So anyone can check who made it, and that nothing changed."
+   ],
+   [
+    125.929,
+    135.879,
+    "An intent mandate holds the rules of the user, such as a price limit. A cart mandate is the exact cart with a signature, so what the user sees is what they pay."
+   ],
+   [
+    136.879,
+    142.612,
+    "The course code keeps a small audit log, one line for each step, and the request I D links them."
+   ],
+   [
+    143.012,
+    151.211,
+    "Take one request with a wrong approver, then a new amount, then a real yes. Pause, and make a guess. How many lines does the log get?"
+   ],
+   [
+    153.511,
+    163.485,
+    "Five. Proposed. Refused, for the wrong approver. Refused, because the request changed. Approved. And executed, with the payment I D."
+   ],
+   [
+    164.485,
+    171.151,
+    "In production, send these records to append-only storage, where you can add records but never change or delete them."
+   ],
+   [
+    171.551,
+    176.039,
+    "Link each record to its payment, and keep the records as long as your retention rules say."
+   ],
+   [
+    177.039,
+    187.523,
+    "We started with a prompt rule that a model can ignore. Now code pauses the call, binds the yes to one exact request, treats silence as no, and logs every step."
+   ],
+   [
+    187.923,
+    193.655,
+    "Next, in the Durable agents with Temporal lesson, a run that waits lives through crashes and deploys."
    ]
   ]
  },
@@ -459,10 +700,412 @@
      2.758
     ]
    ]
+  },
+  "w09d4-pause": {
+   "algieba": [
+    [
+     0.4,
+     2.601
+    ],
+    [
+     3.451,
+     1.629
+    ],
+    [
+     5.429,
+     3.017
+    ],
+    [
+     9.096,
+     2.806
+    ],
+    [
+     13.052,
+     2.738
+    ],
+    [
+     16.24,
+     4.374
+    ],
+    [
+     21.064,
+     2.215
+    ],
+    [
+     24.429,
+     2.225
+    ],
+    [
+     27.004,
+     4.361
+    ],
+    [
+     31.915,
+     4.779
+    ],
+    [
+     37.044,
+     5.97
+    ],
+    [
+     44.164,
+     1.302
+    ],
+    [
+     45.815,
+     2.549
+    ],
+    [
+     48.714,
+     3.441
+    ],
+    [
+     52.705,
+     0.539
+    ],
+    [
+     53.694,
+     4.026
+    ],
+    [
+     58.07,
+     1.856
+    ],
+    [
+     61.076,
+     5.24
+    ],
+    [
+     66.666,
+     2.58
+    ],
+    [
+     69.796,
+     3.38
+    ],
+    [
+     73.526,
+     5.417
+    ],
+    [
+     80.093,
+     2.179
+    ],
+    [
+     82.622,
+     2.361
+    ],
+    [
+     85.333,
+     1.936
+    ],
+    [
+     87.619,
+     0.99
+    ],
+    [
+     91.059,
+     0.474
+    ],
+    [
+     91.983,
+     1.464
+    ],
+    [
+     93.897,
+     2.544
+    ],
+    [
+     96.791,
+     5.885
+    ],
+    [
+     103.826,
+     3.047
+    ],
+    [
+     107.223,
+     3.446
+    ],
+    [
+     111.22,
+     5.277
+    ],
+    [
+     116.847,
+     3.307
+    ],
+    [
+     120.704,
+     4.221
+    ],
+    [
+     125.275,
+     2.751
+    ],
+    [
+     128.476,
+     1.463
+    ],
+    [
+     131.089,
+     4.176
+    ],
+    [
+     135.615,
+     2.954
+    ],
+    [
+     139.219,
+     5.488
+    ],
+    [
+     145.057,
+     2.435
+    ],
+    [
+     148.641,
+     5.695
+    ],
+    [
+     154.686,
+     3.254
+    ],
+    [
+     158.59,
+     3.964
+    ],
+    [
+     163.704,
+     1.749
+    ],
+    [
+     165.803,
+     4.662
+    ],
+    [
+     171.015,
+     4.31
+    ],
+    [
+     176.476,
+     5.73
+    ],
+    [
+     182.556,
+     3.349
+    ],
+    [
+     186.455,
+     4.36
+    ]
+   ]
+  },
+  "w09d4-record": {
+   "algieba": [
+    [
+     0.4,
+     2.052
+    ],
+    [
+     2.902,
+     3.293
+    ],
+    [
+     6.745,
+     4.129
+    ],
+    [
+     11.324,
+     4.458
+    ],
+    [
+     16.932,
+     3.186
+    ],
+    [
+     20.468,
+     2.787
+    ],
+    [
+     23.605,
+     4.869
+    ],
+    [
+     29.024,
+     6.378
+    ],
+    [
+     36.552,
+     5.137
+    ],
+    [
+     42.238,
+     4.387
+    ],
+    [
+     47.075,
+     3.178
+    ],
+    [
+     51.403,
+     2.179
+    ],
+    [
+     53.932,
+     2.81
+    ],
+    [
+     57.092,
+     0.673
+    ],
+    [
+     58.915,
+     3.399
+    ],
+    [
+     62.664,
+     2.556
+    ],
+    [
+     65.77,
+     2.722
+    ],
+    [
+     68.842,
+     4.367
+    ],
+    [
+     74.358,
+     2.154
+    ],
+    [
+     76.862,
+     3.689
+    ],
+    [
+     80.901,
+     2.259
+    ],
+    [
+     83.71,
+     2.806
+    ],
+    [
+     86.866,
+     3.796
+    ],
+    [
+     91.812,
+     1.237
+    ],
+    [
+     93.499,
+     5.362
+    ],
+    [
+     99.212,
+     2.378
+    ],
+    [
+     102.14,
+     0.579
+    ],
+    [
+     103.169,
+     3.984
+    ],
+    [
+     108.303,
+     6.881
+    ],
+    [
+     115.733,
+     1.347
+    ],
+    [
+     117.531,
+     3.758
+    ],
+    [
+     121.738,
+     3.64
+    ],
+    [
+     125.929,
+     3.833
+    ],
+    [
+     130.112,
+     5.617
+    ],
+    [
+     136.879,
+     5.583
+    ],
+    [
+     143.012,
+     4.065
+    ],
+    [
+     147.428,
+     1.466
+    ],
+    [
+     149.244,
+     1.817
+    ],
+    [
+     153.511,
+     0.533
+    ],
+    [
+     154.493,
+     0.647
+    ],
+    [
+     155.591,
+     1.733
+    ],
+    [
+     157.674,
+     1.896
+    ],
+    [
+     159.92,
+     0.873
+    ],
+    [
+     161.242,
+     2.093
+    ],
+    [
+     164.485,
+     6.516
+    ],
+    [
+     171.551,
+     4.338
+    ],
+    [
+     177.039,
+     2.892
+    ],
+    [
+     180.381,
+     6.992
+    ],
+    [
+     187.923,
+     5.582
+    ]
+   ]
   }
  },
  "vlen": {
-  "w09d4-bind": "3:33"
+  "w09d4-bind": "3:33",
+  "w09d4-pause": "3:11",
+  "w09d4-record": "3:14"
  },
  "listen": {
   "voices": {

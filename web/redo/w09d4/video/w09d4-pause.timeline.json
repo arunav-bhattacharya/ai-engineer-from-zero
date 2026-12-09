@@ -1,0 +1,205 @@
+{
+ "slug": "w09d4-pause",
+ "title": "Pause, decide, resume, and where frameworks put the gate",
+ "duration": 191.565,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 12.652,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.596,
+     "text": "The agent proposes one exact payment. Now the user is at lunch. A person can answer in ten seconds, or hours later."
+    },
+    {
+     "start": 9.096,
+     "end": 12.052,
+     "text": "So what does the agent do while the person thinks?"
+    }
+   ]
+  },
+  {
+   "id": "wait",
+   "beat": "PAIN",
+   "start": 12.652,
+   "end": 24.029,
+   "lines": [
+    {
+     "start": 13.052,
+     "end": 23.429,
+     "text": "The easy answer: the agent waits. But a process that waits takes memory, and any restart or deploy kills it. Then the proposal is gone, and nobody knows."
+    }
+   ]
+  },
+  {
+   "id": "three",
+   "beat": "NAME",
+   "start": 24.029,
+   "end": 43.764,
+   "lines": [
+    {
+     "start": 24.429,
+     "end": 31.515,
+     "text": "So an approval step has three parts. Pause: save the proposal, stop the loop, and tell the user what waits."
+    },
+    {
+     "start": 31.915,
+     "end": 43.164,
+     "text": "Decide: the app records the answer of the person, from a button or an A P I call. Resume: the loop picks up where it stopped, with a tool result such as scheduled, or a no from the user."
+    }
+   ]
+  },
+  {
+   "id": "hold",
+   "beat": "ANALOGY + MAP",
+   "start": 43.764,
+   "end": 60.676,
+   "lines": [
+    {
+     "start": 44.164,
+     "end": 52.305,
+     "text": "Back to the hotel hold. The clerk does not stand at your door until check-out. The hold sits in the system of the bank, and the clerk goes home."
+    },
+    {
+     "start": 52.705,
+     "end": 60.076,
+     "text": "Map it. The hold record is the proposal in the table, and the clerk is the agent loop. The record must outlive the clerk."
+    }
+   ]
+  },
+  {
+   "id": "table",
+   "beat": "SHOW",
+   "start": 60.676,
+   "end": 79.693,
+   "lines": [
+    {
+     "start": 61.076,
+     "end": 69.396,
+     "text": "In the course code, the proposal sits in a S Q Lite table, a small database in one file. The table survives a restart, and the loop does not."
+    },
+    {
+     "start": 69.796,
+     "end": 79.093,
+     "text": "Something must still start the loop again after a crash. The Durable agents with Temporal lesson gives that job to Temporal, which waits with no compute."
+    }
+   ]
+  },
+  {
+   "id": "silence",
+   "beat": "PREDICT",
+   "start": 79.693,
+   "end": 103.426,
+   "lines": [
+    {
+     "start": 80.093,
+     "end": 88.759,
+     "text": "Now decide what silence means. The deadline passes, and nobody answers. Pause, and make a guess. Does the payment run?"
+    },
+    {
+     "start": 91.059,
+     "end": 102.826,
+     "text": "No. Silence means no. The approval recipe of Temporal does the same. A rejection cancels, a timeout ends with a timeout result, and only a matching request I D counts."
+    }
+   ]
+  },
+  {
+   "id": "openai",
+   "beat": "SHOW",
+   "start": 103.426,
+   "end": 130.689,
+   "lines": [
+    {
+     "start": 103.826,
+     "end": 110.82,
+     "text": "Now three teams, on three agent frameworks. Each one has an approval hook, and each hook has a trap."
+    },
+    {
+     "start": 111.22,
+     "end": 120.304,
+     "text": "In the Open A I Agents S D K, you mark a tool as needs approval. The run pauses, you approve or reject, and you run again."
+    },
+    {
+     "start": 120.704,
+     "end": 130.089,
+     "text": "You can save the state of the pause as JSON, but the S D K does not authenticate it. A person who edits that JSON can change the payment. So keep the state on your server."
+    }
+   ]
+  },
+  {
+   "id": "langgraph",
+   "beat": "BREAK",
+   "start": 130.689,
+   "end": 148.241,
+   "lines": [
+    {
+     "start": 131.089,
+     "end": 138.719,
+     "text": "In LangGraph, you call interrupt inside a node, and you resume on the same thread. On resume, the whole node runs again from the top."
+    },
+    {
+     "start": 139.219,
+     "end": 147.641,
+     "text": "So a node that sends a waiting for approval email before it pauses sends that email twice. Anything above the interrupt must be safe to repeat."
+    }
+   ]
+  },
+  {
+   "id": "claude",
+   "beat": "SHOW",
+   "start": 148.241,
+   "end": 163.304,
+   "lines": [
+    {
+     "start": 148.641,
+     "end": 158.09,
+     "text": "In the Claude Agent S D K, hooks run first, and the can use tool callback runs last. Tools that already have approval never reach that callback."
+    },
+    {
+     "start": 158.59,
+     "end": 162.704,
+     "text": "So a check that must always run belongs in a pre tool use hook."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 163.304,
+   "end": 176.076,
+   "lines": [
+    {
+     "start": 163.704,
+     "end": 170.615,
+     "text": "One lesson shows up three times. A gate that something can skip, or replay by surprise, is not a gate."
+    },
+    {
+     "start": 171.015,
+     "end": 175.476,
+     "text": "Find where your framework runs the check, and write a test for the path that says no."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 176.076,
+   "end": 191.565,
+   "lines": [
+    {
+     "start": 176.476,
+     "end": 186.055,
+     "text": "So pause, decide and resume, with the proposal in a table and not in a waiting process. Silence means no, and the gate sits where nothing skips it."
+    },
+    {
+     "start": 186.455,
+     "end": 190.965,
+     "text": "Next, the server asks the user for itself, and we keep the proof of every answer."
+    }
+   ]
+  }
+ ]
+}
