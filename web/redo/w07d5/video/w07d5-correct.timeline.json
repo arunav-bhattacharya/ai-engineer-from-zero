@@ -1,0 +1,169 @@
+{
+ "slug": "w07d5-correct",
+ "title": "Correct the fail rate of the judge",
+ "duration": 138.331,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 11.444,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 6.658,
+     "text": "Even a good judge makes mistakes, so its raw fail rate is off. Its fails come from two places."
+    },
+    {
+     "start": 7.058,
+     "end": 10.844,
+     "text": "Real fails that it catches, and good answers that it fails by mistake."
+    }
+   ]
+  },
+  {
+   "id": "hundred",
+   "beat": "SHOW",
+   "start": 11.444,
+   "end": 32.548,
+   "lines": [
+    {
+     "start": 11.844,
+     "end": 20.073,
+     "text": "Picture a hundred answers with twenty real fails. The judge has a T P R of ninety percent, and a T N R of ninety-five."
+    },
+    {
+     "start": 20.473,
+     "end": 31.948,
+     "text": "It catches eighteen of the twenty real fails. It also fails five percent of the eighty good answers, which is four. So it reports twenty-two fails, not twenty."
+    }
+   ]
+  },
+  {
+   "id": "formula",
+   "beat": "NAME",
+   "start": 32.548,
+   "end": 47.629,
+   "lines": [
+    {
+     "start": 32.948,
+     "end": 40.427,
+     "text": "You can undo that, because you know both rates. Add the observed fail rate and the T N R, and subtract one."
+    },
+    {
+     "start": 40.927,
+     "end": 47.029,
+     "text": "Then divide by the T P R plus the T N R, minus one. The result is the true fail rate."
+    }
+   ]
+  },
+  {
+   "id": "backwards",
+   "beat": "SHOW",
+   "start": 47.629,
+   "end": 65.045,
+   "lines": [
+    {
+     "start": 48.029,
+     "end": 56.29,
+     "text": "Run the example backwards. Zero point two two, plus zero point nine five, minus one, gives zero point one seven."
+    },
+    {
+     "start": 56.69,
+     "end": 64.445,
+     "text": "The bottom gives zero point eight five. Divide the top by the bottom, and the true fail rate is twenty percent."
+    }
+   ]
+  },
+  {
+   "id": "coin",
+   "beat": "GUARDRAIL",
+   "start": 65.045,
+   "end": 77.587,
+   "lines": [
+    {
+     "start": 65.445,
+     "end": 73.582,
+     "text": "The bottom must stay above zero. So the formula works only when the T P R plus the T N R is above one."
+    },
+    {
+     "start": 73.982,
+     "end": 76.987,
+     "text": "In plain words, the judge must beat a coin flip."
+    }
+   ]
+  },
+  {
+   "id": "judgy",
+   "beat": "SHOW",
+   "start": 77.587,
+   "end": 91.983,
+   "lines": [
+    {
+     "start": 77.987,
+     "end": 84.14,
+     "text": "The judgy package from Shreya Shankar uses the same formula, with pass as the positive class."
+    },
+    {
+     "start": 84.54,
+     "end": 91.383,
+     "text": "It also adds a bootstrap confidence interval: a range that it gets when it redoes the math on many random resamples of your labels."
+    }
+   ]
+  },
+  {
+   "id": "rare",
+   "beat": "BREAK",
+   "start": 91.983,
+   "end": 108.998,
+   "lines": [
+    {
+     "start": 92.383,
+     "end": 99.98,
+     "text": "Rare failures add a trap. Picture a thousand answers with twenty real fails. The judge catches eighteen of them."
+    },
+    {
+     "start": 100.38,
+     "end": 108.398,
+     "text": "With a T N R of ninety-five percent, it also flags forty-nine good answers. So only about a quarter of its flags are real."
+    }
+   ]
+  },
+  {
+   "id": "fatigue",
+   "beat": "ANALOGY + MAP",
+   "start": 108.998,
+   "end": 124.491,
+   "lines": [
+    {
+     "start": 109.398,
+     "end": 116.505,
+     "text": "Your fraud team knows this as alert fatigue. Someone must read all sixty-seven flags, and most of them are false alarms."
+    },
+    {
+     "start": 116.905,
+     "end": 123.891,
+     "text": "Map it. Each flag from the judge is an alert. When fails are rare, even a good judge buries the real ones."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 124.491,
+   "end": 138.331,
+   "lines": [
+    {
+     "start": 124.891,
+     "end": 133.448,
+     "text": "So correct the fail rate of the judge with its two rates, and check that it beats a coin flip. When fails are rare, expect many false alarms."
+    },
+    {
+     "start": 133.848,
+     "end": 137.731,
+     "text": "Next, some questions have no pass rule at all, so you compare two answers."
+    }
+   ]
+  }
+ ]
+}

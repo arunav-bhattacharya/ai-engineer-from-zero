@@ -1,0 +1,205 @@
+{
+ "slug": "w07d5-pairwise",
+ "title": "Pairwise judging, and the habits of judges",
+ "duration": 172.954,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 13.012,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 6.572,
+     "text": "Some questions have no clear pass rule. Is the tone of the new prompt kinder? Are its answers clearer?"
+    },
+    {
+     "start": 7.272,
+     "end": 12.412,
+     "text": "For these, show the judge two answers, and ask which one is better. This is pairwise judging."
+    }
+   ]
+  },
+  {
+   "id": "criterion",
+   "beat": "SHOW",
+   "start": 13.012,
+   "end": 25.375,
+   "lines": [
+    {
+     "start": 13.412,
+     "end": 21.739,
+     "text": "The guide from OpenAI lists pairwise next to pass or fail. Eugene Yan suggests it for subjective qualities, such as tone."
+    },
+    {
+     "start": 22.139,
+     "end": 24.775,
+     "text": "Keep one criterion for each judge here too."
+    }
+   ]
+  },
+  {
+   "id": "position",
+   "beat": "BREAK",
+   "start": 25.375,
+   "end": 39.613,
+   "lines": [
+    {
+     "start": 25.775,
+     "end": 31.935,
+     "text": "Pairwise has one big trap: position bias. Judges often favour the answer that comes first."
+    },
+    {
+     "start": 32.435,
+     "end": 39.013,
+     "text": "So the file pairwise dot py asks twice. First A comes first, and then B comes first."
+    }
+   ]
+  },
+  {
+   "id": "swap",
+   "beat": "SHOW",
+   "start": 39.613,
+   "end": 56.552,
+   "lines": [
+    {
+     "start": 40.013,
+     "end": 46.249,
+     "text": "If one answer wins once and does not lose, it wins. If each answer wins once, call it a tie."
+    },
+    {
+     "start": 46.749,
+     "end": 55.952,
+     "text": "Then report a win rate: the share of comparisons that the new version wins, with each tie as half a win. Near fifty percent means about even."
+    }
+   ]
+  },
+  {
+   "id": "cups",
+   "beat": "ANALOGY + MAP",
+   "start": 56.552,
+   "end": 74.134,
+   "lines": [
+    {
+     "start": 56.952,
+     "end": 64.509,
+     "text": "Think of a blind taste test with two cups. The first sip often wins, so a fair test swaps the order for the next taster."
+    },
+    {
+     "start": 64.909,
+     "end": 73.534,
+     "text": "Map it. The cups are the two answers. The swap is the second run, with B first. A cup that wins in both orders really is better."
+    }
+   ]
+  },
+  {
+   "id": "strength",
+   "beat": "NAME",
+   "start": 74.134,
+   "end": 90.027,
+   "lines": [
+    {
+     "start": 74.534,
+     "end": 82.521,
+     "text": "With three or more versions, you want one score each. Arena leaderboards use the Bradley Terry model. It gives each version a strength."
+    },
+    {
+     "start": 82.921,
+     "end": 89.427,
+     "text": "If A has strength three and B has strength one, A wins three times out of four, or seventy-five percent."
+    }
+   ]
+  },
+  {
+   "id": "elo",
+   "beat": "SHOW",
+   "start": 90.027,
+   "end": 109.05,
+   "lines": [
+    {
+     "start": 90.427,
+     "end": 101.766,
+     "text": "Chatbot Arena moved to it from Elo ratings, the chess style scores. Elo updates one game at a time, so the same games in a different order give different ratings."
+    },
+    {
+     "start": 102.166,
+     "end": 108.45,
+     "text": "The file arena dot py fits Bradley Terry in a few lines, with your prompts and models as the players."
+    }
+   ]
+  },
+  {
+   "id": "habits",
+   "beat": "SHOW",
+   "start": 109.05,
+   "end": 130.514,
+   "lines": [
+    {
+     "start": 109.45,
+     "end": 120.727,
+     "text": "Judges have more habits that tilt results. Length: judges often prefer longer answers. In one set of tests, two popular models picked padded answers over ninety percent of the time."
+    },
+    {
+     "start": 121.127,
+     "end": 129.914,
+     "text": "Self preference: a model can rate its own style higher. Leniency: judges pass vague answers, so put a vague answer in your fail examples."
+    }
+   ]
+  },
+  {
+   "id": "calm",
+   "beat": "SHOW",
+   "start": 130.514,
+   "end": 147.405,
+   "lines": [
+    {
+     "start": 130.914,
+     "end": 140.121,
+     "text": "A study called C A L M measured twelve kinds of judge bias. Strong models did well overall, but they still showed clear biases on some tasks."
+    },
+    {
+     "start": 140.521,
+     "end": 146.805,
+     "text": "Anthropic adds a tip. Let the judge answer unknown when it cannot tell. This cuts made-up verdicts."
+    }
+   ]
+  },
+  {
+   "id": "retire",
+   "beat": "GUARDRAIL",
+   "start": 147.405,
+   "end": 157.897,
+   "lines": [
+    {
+     "start": 147.805,
+     "end": 154.179,
+     "text": "Judges also cost money on every run. So retire expensive judges faster than cheap checks."
+    },
+    {
+     "start": 154.579,
+     "end": 157.297,
+     "text": "If a judge always passes, perhaps it tells you little."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 157.897,
+   "end": 172.954,
+   "lines": [
+    {
+     "start": 158.297,
+     "end": 165.631,
+     "text": "So compare two answers in both orders, and report a win rate. Watch for position, length, self preference and leniency."
+    },
+    {
+     "start": 166.031,
+     "end": 172.354,
+     "text": "Next, in the Evaluating RAG lesson, you split the eval into its two halves: search and the answer."
+    }
+   ]
+  }
+ ]
+}

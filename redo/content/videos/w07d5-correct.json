@@ -1,0 +1,79 @@
+{
+ "slug": "w07d5-correct",
+ "title": "Correct the fail rate of the judge",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Even a good judge makes mistakes, so its raw fail rate is off. Its fails come from two places.",
+    "Real fails that it catches, and good answers that it fails by mistake."
+   ]
+  },
+  {
+   "id": "hundred",
+   "beat": "SHOW",
+   "lines": [
+    "Picture a hundred answers with twenty real fails. The judge has a T P R of ninety percent, and a T N R of ninety-five.",
+    "It catches eighteen of the twenty real fails. It also fails five percent of the eighty good answers, which is four. So it reports twenty-two fails, not twenty."
+   ]
+  },
+  {
+   "id": "formula",
+   "beat": "NAME",
+   "lines": [
+    "You can undo that, because you know both rates. Add the observed fail rate and the T N R, and subtract one.",
+    "Then divide by the T P R plus the T N R, minus one. The result is the true fail rate."
+   ]
+  },
+  {
+   "id": "backwards",
+   "beat": "SHOW",
+   "lines": [
+    "Run the example backwards. Zero point two two, plus zero point nine five, minus one, gives zero point one seven.",
+    "The bottom gives zero point eight five. Divide the top by the bottom, and the true fail rate is twenty percent."
+   ]
+  },
+  {
+   "id": "coin",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The bottom must stay above zero. So the formula works only when the T P R plus the T N R is above one.",
+    "In plain words, the judge must beat a coin flip."
+   ]
+  },
+  {
+   "id": "judgy",
+   "beat": "SHOW",
+   "lines": [
+    "The judgy package from Shreya Shankar uses the same formula, with pass as the positive class.",
+    "It also adds a bootstrap confidence interval: a range that it gets when it redoes the math on many random resamples of your labels."
+   ]
+  },
+  {
+   "id": "rare",
+   "beat": "BREAK",
+   "lines": [
+    "Rare failures add a trap. Picture a thousand answers with twenty real fails. The judge catches eighteen of them.",
+    "With a T N R of ninety-five percent, it also flags forty-nine good answers. So only about a quarter of its flags are real."
+   ]
+  },
+  {
+   "id": "fatigue",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Your fraud team knows this as alert fatigue. Someone must read all sixty-seven flags, and most of them are false alarms.",
+    "Map it. Each flag from the judge is an alert. When fails are rare, even a good judge buries the real ones."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So correct the fail rate of the judge with its two rates, and check that it beats a coin flip. When fails are rare, expect many false alarms.",
+    "Next, some questions have no pass rule at all, so you compare two answers."
+   ]
+  }
+ ]
+}

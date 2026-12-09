@@ -1,0 +1,215 @@
+{
+ "slug": "w07d5-critique",
+ "title": "Pass or fail, with a written critique",
+ "duration": 193.064,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 15.508,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.701,
+     "text": "Before you measure the judge against your own labels, read what it writes. Each verdict comes with a critique: a short written reason."
+    },
+    {
+     "start": 9.101,
+     "end": 14.908,
+     "text": "And the order matters. The critique comes first, and the verdict comes after it."
+    }
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "QUESTION",
+   "start": 15.508,
+   "end": 28.027,
+   "lines": [
+    {
+     "start": 15.908,
+     "end": 21.3,
+     "text": "Why first? When the critique comes first, the model reasons before it decides."
+    },
+    {
+     "start": 21.7,
+     "end": 27.427,
+     "text": "The docs for Claude and the guide from OpenAI both advise that order: the reason first, then the verdict."
+    }
+   ]
+  },
+  {
+   "id": "checker",
+   "beat": "ANALOGY + MAP",
+   "start": 28.027,
+   "end": 47.231,
+   "lines": [
+    {
+     "start": 28.427,
+     "end": 38.321,
+     "text": "Back to the maker-checker step in payments. The checker does not just stamp the form. The checker writes the reason first: the amount does not match the invoice."
+    },
+    {
+     "start": 38.721,
+     "end": 46.631,
+     "text": "Map it. The written reason is the critique, and the stamp is the verdict. When the maker disagrees, the reason shows what to fix."
+    }
+   ]
+  },
+  {
+   "id": "three",
+   "beat": "SHRINK",
+   "start": 47.231,
+   "end": 69.181,
+   "lines": [
+    {
+     "start": 47.631,
+     "end": 59.049,
+     "text": "Now shrink it. One question: how much is the late fee? The context holds two chunks. The late fee is thirty dollars. A returned payment costs twenty-five dollars."
+    },
+    {
+     "start": 59.449,
+     "end": 68.581,
+     "text": "Three answers. One says thirty dollars, in new words. One says twenty-five dollars, from the wrong chunk. And one names no amount at all."
+    }
+   ]
+  },
+  {
+   "id": "support",
+   "beat": "BREAK",
+   "start": 69.181,
+   "end": 92.047,
+   "lines": [
+    {
+     "start": 69.581,
+     "end": 75.657,
+     "text": "The judge checks one rule: every fact must be in the chunks. The first answer passes, as it must."
+    },
+    {
+     "start": 76.057,
+     "end": 82.015,
+     "text": "The second answer passes too. Twenty-five dollars is in the context, in the chunk about returned payments."
+    },
+    {
+     "start": 82.415,
+     "end": 91.447,
+     "text": "The judge checks support. It does not check that the fee answers the question. So your code check for the expected facts must catch this one."
+    }
+   ]
+  },
+  {
+   "id": "vague",
+   "beat": "BREAK",
+   "start": 92.047,
+   "end": 104.274,
+   "lines": [
+    {
+     "start": 92.447,
+     "end": 98.284,
+     "text": "The vague answer passes as well. It states no fact, so no fact can break the rule."
+    },
+    {
+     "start": 98.684,
+     "end": 103.674,
+     "text": "This is the leniency trap: a judge that passes an answer with nothing in it."
+    }
+   ]
+  },
+  {
+   "id": "read",
+   "beat": "SHOW",
+   "start": 104.274,
+   "end": 122.071,
+   "lines": [
+    {
+     "start": 104.674,
+     "end": 113.014,
+     "text": "So read the critiques, and not only the verdicts. For the vague answer, the critique says that all facts are supported. True, and empty."
+    },
+    {
+     "start": 113.414,
+     "end": 121.471,
+     "text": "Read the critiques of the fails, and each one names the claim that broke. When you disagree with a verdict, the critique shows which part of the prompt to fix."
+    }
+   ]
+  },
+  {
+   "id": "prompt",
+   "beat": "NAME",
+   "start": 122.071,
+   "end": 138.708,
+   "lines": [
+    {
+     "start": 122.471,
+     "end": 132.748,
+     "text": "So the prompt asks for the critique first. Name each unsupported fact, or say that all facts are supported. Then give one verdict: pass or fail."
+    },
+    {
+     "start": 133.148,
+     "end": 138.108,
+     "text": "State the rule in plain words, and add one fail example with its critique."
+    }
+   ]
+  },
+  {
+   "id": "binary",
+   "beat": "GUARDRAIL",
+   "start": 138.708,
+   "end": 168.147,
+   "lines": [
+    {
+     "start": 139.108,
+     "end": 146.384,
+     "text": "Why pass or fail, and not a score from one to five? The F A Q from Hamel and Shreya gives three reasons."
+    },
+    {
+     "start": 146.784,
+     "end": 158.626,
+     "text": "The gaps between points are uneven, so a three and a four mean different things to different people. Scales need bigger samples to show a real change. And judges and people both hedge in the middle."
+    },
+    {
+     "start": 159.026,
+     "end": 167.547,
+     "text": "To track gradual progress, split the rule into binary sub-checks, such as four of five expected facts present. Then report a pass-all rate."
+    }
+   ]
+  },
+  {
+   "id": "limit",
+   "beat": "GUARDRAIL",
+   "start": 168.147,
+   "end": 182.54,
+   "lines": [
+    {
+     "start": 168.547,
+     "end": 175.867,
+     "text": "Now the limit. A fluent critique can still be wrong. Smart words in the critique prove nothing about the verdict."
+    },
+    {
+     "start": 176.267,
+     "end": 181.94,
+     "text": "A critique tells you why the judge decided. It does not tell you how often the judge is right."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 182.54,
+   "end": 193.064,
+   "lines": [
+    {
+     "start": 182.94,
+     "end": 189.297,
+     "text": "So ask for the critique first, then a binary verdict. Read the critiques, and fix the prompt where you disagree."
+    },
+    {
+     "start": 189.697,
+     "end": 192.464,
+     "text": "Next, you measure the judge against your own labels."
+    }
+   ]
+  }
+ ]
+}

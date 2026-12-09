@@ -1,0 +1,95 @@
+{
+ "slug": "w07d5-pairwise",
+ "title": "Pairwise judging, and the habits of judges",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Some questions have no clear pass rule. Is the tone of the new prompt kinder? Are its answers clearer?",
+    "For these, show the judge two answers, and ask which one is better. This is pairwise judging."
+   ]
+  },
+  {
+   "id": "criterion",
+   "beat": "SHOW",
+   "lines": [
+    "The guide from OpenAI lists pairwise next to pass or fail. Eugene Yan suggests it for subjective qualities, such as tone.",
+    "Keep one criterion for each judge here too."
+   ]
+  },
+  {
+   "id": "position",
+   "beat": "BREAK",
+   "lines": [
+    "Pairwise has one big trap: position bias. Judges often favour the answer that comes first.",
+    "So the file pairwise dot py asks twice. First A comes first, and then B comes first."
+   ]
+  },
+  {
+   "id": "swap",
+   "beat": "SHOW",
+   "lines": [
+    "If one answer wins once and does not lose, it wins. If each answer wins once, call it a tie.",
+    "Then report a win rate: the share of comparisons that the new version wins, with each tie as half a win. Near fifty percent means about even."
+   ]
+  },
+  {
+   "id": "cups",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a blind taste test with two cups. The first sip often wins, so a fair test swaps the order for the next taster.",
+    "Map it. The cups are the two answers. The swap is the second run, with B first. A cup that wins in both orders really is better."
+   ]
+  },
+  {
+   "id": "strength",
+   "beat": "NAME",
+   "lines": [
+    "With three or more versions, you want one score each. Arena leaderboards use the Bradley Terry model. It gives each version a strength.",
+    "If A has strength three and B has strength one, A wins three times out of four, or seventy-five percent."
+   ]
+  },
+  {
+   "id": "elo",
+   "beat": "SHOW",
+   "lines": [
+    "Chatbot Arena moved to it from Elo ratings, the chess style scores. Elo updates one game at a time, so the same games in a different order give different ratings.",
+    "The file arena dot py fits Bradley Terry in a few lines, with your prompts and models as the players."
+   ]
+  },
+  {
+   "id": "habits",
+   "beat": "SHOW",
+   "lines": [
+    "Judges have more habits that tilt results. Length: judges often prefer longer answers. In one set of tests, two popular models picked padded answers over ninety percent of the time.",
+    "Self preference: a model can rate its own style higher. Leniency: judges pass vague answers, so put a vague answer in your fail examples."
+   ]
+  },
+  {
+   "id": "calm",
+   "beat": "SHOW",
+   "lines": [
+    "A study called C A L M measured twelve kinds of judge bias. Strong models did well overall, but they still showed clear biases on some tasks.",
+    "Anthropic adds a tip. Let the judge answer unknown when it cannot tell. This cuts made-up verdicts."
+   ]
+  },
+  {
+   "id": "retire",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Judges also cost money on every run. So retire expensive judges faster than cheap checks.",
+    "If a judge always passes, perhaps it tells you little."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So compare two answers in both orders, and report a win rate. Watch for position, length, self preference and leniency.",
+    "Next, in the Evaluating RAG lesson, you split the eval into its two halves: search and the answer."
+   ]
+  }
+ ]
+}

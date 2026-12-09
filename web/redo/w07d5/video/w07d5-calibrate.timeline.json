@@ -1,0 +1,200 @@
+{
+ "slug": "w07d5-calibrate",
+ "title": "Measure the judge against your labels",
+ "duration": 155.363,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 12.556,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.909,
+     "text": "So you measure the judge against your own labels. A judge is a classifier: a program that sorts each input into a label, here pass or fail."
+    },
+    {
+     "start": 9.309,
+     "end": 11.956,
+     "text": "And you never ship a classifier that you did not measure."
+    }
+   ]
+  },
+  {
+   "id": "fraud",
+   "beat": "ANALOGY + MAP",
+   "start": 12.556,
+   "end": 27.625,
+   "lines": [
+    {
+     "start": 12.956,
+     "end": 19.493,
+     "text": "Think of a fraud model. You check how many real frauds it catches, and how many good payments it lets through."
+    },
+    {
+     "start": 19.893,
+     "end": 27.025,
+     "text": "Map it. A fail plays the part of fraud. The judge is the fraud model, and your labels are the confirmed cases."
+    }
+   ]
+  },
+  {
+   "id": "rates",
+   "beat": "NAME",
+   "start": 27.625,
+   "end": 43.302,
+   "lines": [
+    {
+     "start": 28.025,
+     "end": 35.937,
+     "text": "Two numbers come from this. The true positive rate, T P R: of the answers that you labeled fail, the share that the judge also failed."
+    },
+    {
+     "start": 36.337,
+     "end": 42.702,
+     "text": "The true negative rate, T N R: of the answers that you labeled pass, the share that the judge also passed."
+    }
+   ]
+  },
+  {
+   "id": "example",
+   "beat": "SHOW",
+   "start": 43.302,
+   "end": 57.5,
+   "lines": [
+    {
+     "start": 43.702,
+     "end": 50.903,
+     "text": "The F A Q gives an example. A judge catches eight of ten real fails, so its T P R is eighty percent."
+    },
+    {
+     "start": 51.303,
+     "end": 56.9,
+     "text": "It passes ninety-five of a hundred good answers, so its T N R is ninety-five percent."
+    }
+   ]
+  },
+  {
+   "id": "raw",
+   "beat": "BREAK",
+   "start": 57.5,
+   "end": 71.249,
+   "lines": [
+    {
+     "start": 57.9,
+     "end": 64.44,
+     "text": "Why two numbers, and not one agreement score? Say that ninety-five percent of the answers are passes."
+    },
+    {
+     "start": 64.94,
+     "end": 70.649,
+     "text": "Then a judge that passes everything agrees ninety-five percent of the time. And it catches nothing."
+    }
+   ]
+  },
+  {
+   "id": "split",
+   "beat": "SHOW",
+   "start": 71.249,
+   "end": 87.004,
+   "lines": [
+    {
+     "start": 71.649,
+     "end": 78.771,
+     "text": "So split your labels into three parts. Train, ten to twenty percent: the examples that you paste into the judge prompt."
+    },
+    {
+     "start": 79.171,
+     "end": 86.404,
+     "text": "Dev, forty to forty-five percent: where you tune the prompt. Test, forty to forty-five percent: measured once, at the end."
+    }
+   ]
+  },
+  {
+   "id": "counts",
+   "beat": "SHOW",
+   "start": 87.004,
+   "end": 104.327,
+   "lines": [
+    {
+     "start": 87.404,
+     "end": 99.974,
+     "text": "The F A Q wants thirty to fifty passes and thirty to fifty fails, in each of dev and test. Eugene Yan uses a simpler split: seventy-five percent dev, and twenty-five percent test."
+    },
+    {
+     "start": 100.374,
+     "end": 103.727,
+     "text": "Either way, the test file stays untouched until the end."
+    }
+   ]
+  },
+  {
+   "id": "tune",
+   "beat": "SHOW",
+   "start": 104.327,
+   "end": 119.049,
+   "lines": [
+    {
+     "start": 104.727,
+     "end": 111.856,
+     "text": "Hamel's rule: tune until both the T P R and the T N R pass ninety percent. Then run the test set once."
+    },
+    {
+     "start": 112.256,
+     "end": 118.449,
+     "text": "If test is much worse than dev, you overfit the judge. You tuned it to the dev rows, instead of the rule."
+    }
+   ]
+  },
+  {
+   "id": "honeycomb",
+   "beat": "SHOW",
+   "start": 119.049,
+   "end": 135.15,
+   "lines": [
+    {
+     "start": 119.449,
+     "end": 126.9,
+     "text": "Written critiques help here. In a project with Honeycomb, three rounds got the judge above ninety percent agreement with the expert."
+    },
+    {
+     "start": 127.4,
+     "end": 134.55,
+     "text": "Then the team added the written critiques of the expert as examples, and agreement rose by about fifteen to twenty percent."
+    }
+   ]
+  },
+  {
+   "id": "again",
+   "beat": "GUARDRAIL",
+   "start": 135.15,
+   "end": 143.523,
+   "lines": [
+    {
+     "start": 135.55,
+     "end": 142.923,
+     "text": "Calibrate again whenever the judge model, the prompt, or your traffic changes. An old score describes an old judge."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 143.523,
+   "end": 155.363,
+   "lines": [
+    {
+     "start": 143.923,
+     "end": 150.883,
+     "text": "So measure the judge like a fraud model, with two rates instead of one. Tune on dev, and touch test once."
+    },
+    {
+     "start": 151.283,
+     "end": 154.763,
+     "text": "Next, those two rates correct the fail rate that the judge reports."
+    }
+   ]
+  }
+ ]
+}
