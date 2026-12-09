@@ -97,6 +97,19 @@ bash redo/pipeline/rcheck.sh LID /path/to/your/own_check.py ARGS ...
 - Up to 3 checks run there at once; more wait for a slot. Start them anyway: the wait is shorter than a crowded run.
 - Only if the second Mac is off: `AFZ_LOCAL=1 bash redo/pipeline/rcheck.sh ...` runs it here under one of 2 slots. Never start a speech check here without a slot.
 - `align` stays a stage: run it with `remote.sh`.
+
+### Renders go to the first free Mac
+
+Each Mac renders one lesson at a time (its render lock). Six renders once waited on the second Mac while this Mac rendered one. Start every render with the dispatcher instead of `remote.sh LID render`:
+
+```
+bash redo/pipeline/anyrender.sh LID [--voices=algieba]
+```
+
+- It waits until either Mac's render lock is free, then renders there: the second Mac when both are free (18 cores), else this Mac. The results land in the worktree in both cases.
+- The probe is quick and lesson.py still takes the real lock, so a lost race only means a short wait.
+- If the second Mac is off, it renders here. `AFZ_LOCAL=1` renders here only.
+- A render that already waits on one Mac stays there. Use the dispatcher for the next one.
 - In a worktree that is older than this section, run the main checkout's copy by its full path, from inside the worktree.
 
 ## Diagram kinds: iso first, mix in a few
