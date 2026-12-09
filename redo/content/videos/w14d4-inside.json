@@ -1,0 +1,90 @@
+{
+  "slug": "w14d4-inside",
+  "title": "Two internals answers, one minute each",
+  "after": 3,
+  "scenes": [
+    {
+      "id": "ask",
+      "beat": "QUESTION",
+      "lines": [
+        "The four moves fit a short question. Now the interviewer asks a deep one: walk me through a transformer.",
+        "The follow up comes at once: how big is the KV cache, and how does serving manage it?",
+        "Can the same four moves carry an internals answer? Keep that question in mind."
+      ]
+    },
+    {
+      "id": "familiar",
+      "beat": "FAMILIAR",
+      "lines": [
+        "Start with something that you know well: you explain a service to a new engineer.",
+        "You follow one request from the edge to the database and back. One path, in order.",
+        "Then you give one number from production, and the part that hurts at scale."
+      ]
+    },
+    {
+      "id": "break",
+      "beat": "OBVIOUS FIX + BREAK",
+      "lines": [
+        "So try the obvious answer. You draw the diagram from the original paper: an encoder, a decoder, and arrows between them.",
+        "Two minutes later, you named ten boxes and not one number.",
+        "Well. Llama three eight b, the model in this lesson, has no encoder at all.",
+        "The interviewer hears the history of the paper. They wanted the model that you actually run."
+      ]
+    },
+    {
+      "id": "analogy",
+      "beat": "ANALOGY + MAP",
+      "lines": [
+        "Think of a long meeting with a notes file.",
+        "Before each person speaks, they read the notes of everyone before them. Then they add one line.",
+        "Nobody writes an old line again. But the file grows with every speaker, and every meeting keeps its own file.",
+        "Now map it. Each speaker is a token. Reading the earlier notes is attention. The notes file is the KV cache.",
+        "Where the picture breaks: a model keeps one file for every layer, not one for the meeting. So the cache grows fast."
+      ]
+    },
+    {
+      "id": "name",
+      "beat": "NAME",
+      "lines": [
+        "Now the transformer answer, in the four moves.",
+        "Define it: each token becomes a vector. A stack of the same block updates every vector, and the last vector picks the next token.",
+        "The parts: in each block, attention lets each token read the earlier tokens. Then the MLP works on each token alone.",
+        "A residual connection adds each result to its input. RMSNorm keeps the numbers in range. RoPE turns each query and key by an angle, so attention knows the order.",
+        "One number: Llama three eight b has thirty two blocks, and each keeps the vector at four thousand ninety six numbers.",
+        "The cost: attention compares each token with every earlier token, so its work grows with the square of the context."
+      ]
+    },
+    {
+      "id": "predict",
+      "beat": "SHRINK + PREDICT + SHOW",
+      "lines": [
+        "That cost is why the KV cache exists. So shrink the second answer to one formula.",
+        "Bytes per token: two, times the layers, times the KV heads, times the head size, times the bytes per number.",
+        "For Llama three eight b, that comes to one hundred twenty eight kibibytes for each token.",
+        "Make a guess. Llama three point one eight b has the same shape, and it reads up to one hundred twenty eight thousand tokens. How much memory does one full request need?",
+        "Sixteen gibibytes, for one request. So the cache sets how many requests fit next to the weights."
+      ]
+    },
+    {
+      "id": "guard",
+      "beat": "GUARDRAIL",
+      "lines": [
+        "Serving cuts that cost in three ways.",
+        "PagedAttention stores the cache in small blocks, so a request wastes at most one block.",
+        "A sliding window keeps only the last tokens in most layers, so the size of the cache stays flat.",
+        "FlashAttention computes attention in tiles, so the big score matrix never goes to GPU memory.",
+        "One trap: FlashAttention cuts memory traffic. It does not make the cache smaller."
+      ]
+    },
+    {
+      "id": "moral",
+      "beat": "MORAL + RECAP",
+      "lines": [
+        "So, back to the question. Can the four moves carry an internals answer?",
+        "Yes. Define it, walk one path through the parts, give one number, and end on the cost.",
+        "The moral: one path, one number, one cost.",
+        "Next, the lesson called Coding drill prepares you for the coding rounds."
+      ]
+    }
+  ]
+}
