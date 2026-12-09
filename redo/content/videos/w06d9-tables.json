@@ -1,0 +1,87 @@
+{
+ "slug": "w06d9-tables",
+ "title": "Tables and images in documents",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "So far, every answer lived in a database or in plain text. Some answers sit in a table inside a document, like a fee schedule in a PDF."
+   ]
+  },
+  {
+   "id": "flat",
+   "beat": "PAIN",
+   "lines": [
+    "Plain text extraction often flattens a table into a stream of words and numbers. The rows and columns disappear, so two point nine percent no longer lines up with debit card.",
+    "Picture a spreadsheet with every grid line erased, and then cut into strips. That is what your chunker gets."
+   ]
+  },
+  {
+   "id": "shape",
+   "beat": "SHOW",
+   "lines": [
+    "So keep the shape of the table. Extract it as markdown or HTML. Docling, an open-source parser, detects tables in PDFs and exports them that way.",
+    "Never split a table across chunks. Make the whole table one chunk, with its heading above it."
+   ]
+  },
+  {
+   "id": "long",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "If a table is too long, split it by rows, and repeat the header row in every piece.",
+    "Add a one-line summary above the table, because rows of numbers alone make weak embeddings."
+   ]
+  },
+  {
+   "id": "format",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Markdown suits simple grids, and it costs few tokens. HTML keeps merged cells, and headers that span two rows.",
+    "If the table is data that you must add up, such as a list of transactions, load it into a database table. Then use text-to-SQL."
+   ]
+  },
+  {
+   "id": "caption",
+   "beat": "SHOW",
+   "lines": [
+    "Charts, scanned forms and screenshots carry meaning that text extraction misses. You have three ways to make them searchable.",
+    "The simplest way is to caption them. A vision model writes a text description of each image, and you embed each description as a chunk of text. It fits the bot that you already have."
+   ]
+  },
+  {
+   "id": "multi",
+   "beat": "SHOW",
+   "lines": [
+    "The second way is a multimodal embedding model. It puts images and text in one vector space, so a text question can find an image.",
+    "CLIP started this. Hosted options include Voyage multimodal three point five and Cohere Embed version four."
+   ]
+  },
+  {
+   "id": "pages",
+   "beat": "SHOW",
+   "lines": [
+    "The third way is to retrieve page images. Skip the parser, and embed each page as a picture. ColPali makes many small vectors per page, one for each small patch of the page.",
+    "It scores with late interaction. Take the query: late fee debit card. Late finds the patch that shows late fee, and debit finds the patch that shows debit card. The best matches add up to the score for the page."
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "On ViDoRe V three, a benchmark of about twenty-six thousand pages, visual retrievers beat text-based ones. The costs are real.",
+    "Many vectors per page need much more storage than one vector per chunk. You need a G P U or a paid API to embed every page. And an answer model that reads images costs more tokens than text."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So keep tables whole, as markdown or HTML, and caption images first. Move to page images when your documents are mostly charts, scans or complex layouts, and your eval shows that text retrieval misses them.",
+    "We started with a short question about money, and a search that returned a sample. Now SQL counts every row, four walls guard each query, and tables and pictures keep their shape.",
+    "Next, in the lesson on why gut feel fails, three good answers make you ship, and we ask what you really tested."
+   ]
+  }
+ ]
+}

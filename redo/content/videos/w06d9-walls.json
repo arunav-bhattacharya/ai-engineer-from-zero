@@ -1,0 +1,85 @@
+{
+ "slug": "w06d9-walls",
+ "title": "Four walls around generated SQL",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The clerk works in the reading room, and the model writes a confident query against a column that does not exist. So treat SQL from the model like input from a stranger.",
+    "It can be wrong. And injected text can steer it toward harm."
+   ]
+  },
+  {
+   "id": "rule",
+   "beat": "BREAK",
+   "lines": [
+    "A prompt rule, such as never write DELETE, helps. But the model can still break it.",
+    "So the guard file puts the rules in code, and in the database. Four walls stand around every query."
+   ]
+  },
+  {
+   "id": "wall1",
+   "beat": "SHOW",
+   "lines": [
+    "Wall one: check before you run. The S Q L glot library, a Python SQL parser, turns the query into a tree of its parts. Then code can see every piece, even a DELETE inside a WITH block.",
+    "The check allows one SELECT, no write anywhere in the tree, and only the three views. It also adds a LIMIT when the query has none."
+   ]
+  },
+  {
+   "id": "wall2",
+   "beat": "SHOW",
+   "lines": [
+    "Wall two: open a read-only connection. The SQLite file opens in read-only mode, so a write fails even if the check missed it."
+   ]
+  },
+  {
+   "id": "wall3",
+   "beat": "SHOW",
+   "lines": [
+    "Wall three: limit what the database user can read. A SQLite authorizer is a function that SQLite calls to allow or deny each action.",
+    "Ours allows reads only, and base tables only through a view."
+   ]
+  },
+  {
+   "id": "wall4",
+   "beat": "SHOW",
+   "lines": [
+    "Wall four: cap the cost. The query stops after two seconds, and the code reads at most fifty rows."
+   ]
+  },
+  {
+   "id": "holes",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Why so many walls? Picture slices of cheese, each with holes. Stack them, and a straight path through every hole is rare.",
+    "Now map it. Each wall has holes, but the holes sit in different places. A bad query that slips through one hole hits the next wall."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The S Q L glot README calls it a transpiler, not a validator. It translates SQL between dialects, and it does not check the SQL against your tables. So SQL that parses can still fail.",
+    "Text checks can be fooled. The permissions of the database hold when the rest fail."
+   ]
+  },
+  {
+   "id": "postgres",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "On Postgres, wall three is a role with SELECT on your views, and nothing else. Set a statement timeout on that role.",
+    "The default read-only setting helps, but a session can switch it off, so it is no wall on its own. Point the role at a read replica, so a slow query never slows payments."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So put the rules where the model cannot change them. Parse and check the SQL, then run it read-only, with narrow grants and with time and row limits.",
+    "Next, a query fails, and the error goes back to the model for a repair."
+   ]
+  }
+ ]
+}

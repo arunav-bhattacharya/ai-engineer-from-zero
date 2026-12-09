@@ -4,13 +4,133 @@
  ],
  "videos": [
   {
+   "slug": "w06d9-repair",
+   "title": "Repair loops and execution accuracy",
+   "after": 3,
+   "duration": 176.49
+  },
+  {
    "slug": "w06d9-sql",
    "title": "When the answer lives in a database",
    "after": 1,
    "duration": 179.285
+  },
+  {
+   "slug": "w06d9-tables",
+   "title": "Tables and images in documents",
+   "after": 5,
+   "duration": 186.892
+  },
+  {
+   "slug": "w06d9-walls",
+   "title": "Four walls around generated SQL",
+   "after": 2,
+   "duration": 155.585
   }
  ],
  "cues": {
+  "w06d9-repair": [
+   [
+    0.4,
+    8.051,
+    "The walls stop a bad query. Now follow one question through the whole loop: which payee has the largest total of unpaid bills?"
+   ],
+   [
+    9.051,
+    13.491,
+    "Schema linking comes first. The words bill and payee pick the bills view."
+   ],
+   [
+    13.891,
+    22.238,
+    "The word unpaid contains paid, so the payments view comes along too. That is harmless here, and it shows how crude keyword linking is."
+   ],
+   [
+    23.238,
+    31.611,
+    "The first query passes the check, because S Q L glot does not know your columns. Then SQLite rejects it."
+   ],
+   [
+    32.011,
+    35.972,
+    "The model wrote amount due, and the view calls it amount due U S D."
+   ],
+   [
+    36.972,
+    46.942,
+    "Generated SQL often fails in small ways, such as a column name that is slightly off, or a date in the wrong format. The error message says what broke, so send it back."
+   ],
+   [
+    47.342,
+    54.687,
+    "Run the SQL, and keep the error text. Add the failed query and the error to the conversation, and ask for a corrected query."
+   ],
+   [
+    55.087,
+    63.316,
+    "Stop after three tries, and refuse, because each try costs a model call. This is your payment retry logic again, with a cap."
+   ],
+   [
+    64.316,
+    72.974,
+    "The loop adds two messages: the bad reply as the assistant, then the error as the user. The model now sees exactly what broke."
+   ],
+   [
+    73.374,
+    78.717,
+    "The second query runs. It already had a limit of one, so the check left it alone."
+   ],
+   [
+    79.717,
+    89.832,
+    "Check it by hand. City Power has two unpaid bills, ninety-one dollars and seventy-seven dollars. So one hundred sixty-eight dollars beats the other payees."
+   ],
+   [
+    90.232,
+    102.936,
+    "The answer step sees the question, the SQL and the rows. The rows hold the name City Power, and no total. So the model cannot name the amount. If you want the amount, the SQL must select it."
+   ],
+   [
+    103.936,
+    113.158,
+    "A repair loop only fixes SQL that fails. The bigger risk is SQL that runs and is wrong, like a total that forgets the posted status."
+   ],
+   [
+    113.558,
+    116.747,
+    "No error comes back, so the loop sees nothing to fix."
+   ],
+   [
+    117.747,
+    128.893,
+    "Execution accuracy catches it. Keep a small gold set: questions, each with a correct query. Run the SQL of the model and the gold SQL, then compare the rows."
+   ],
+   [
+    129.293,
+    140.133,
+    "Think of a teacher who marks the final answer, because two students can solve one problem in two ways. Compare rows, and not SQL text, because two different queries can both be right."
+   ],
+   [
+    141.133,
+    150.091,
+    "Public benchmarks use the same score. On BIRD, the best systems reach about eighty-three percent on the test set, and human experts score about ninety-three."
+   ],
+   [
+    150.491,
+    162.298,
+    "Spider two point zero uses enterprise schemas, and at its launch it held the best model to about one task in five. The boards change every month. Thirty questions over your own schema tell you more."
+   ],
+   [
+    163.298,
+    171.464,
+    "So feed errors back for a capped number of repairs. Then score with execution accuracy, and compare the rows with a gold query."
+   ],
+   [
+    171.864,
+    175.89,
+    "Next, the answer sits in a table inside a document, or in a picture."
+   ]
+  ],
   "w06d9-sql": [
    [
     0.8,
@@ -167,9 +287,375 @@
     178.085,
     "A sample sounds sure. A query counts every row."
    ]
+  ],
+  "w06d9-tables": [
+   [
+    0.4,
+    10.105,
+    "So far, every answer lived in a database or in plain text. Some answers sit in a table inside a document, like a fee schedule in a PDF."
+   ],
+   [
+    11.105,
+    20.679,
+    "Plain text extraction often flattens a table into a stream of words and numbers. The rows and columns disappear, so two point nine percent no longer lines up with debit card."
+   ],
+   [
+    21.079,
+    26.804,
+    "Picture a spreadsheet with every grid line erased, and then cut into strips. That is what your chunker gets."
+   ],
+   [
+    27.804,
+    39.035,
+    "So keep the shape of the table. Extract it as markdown or HTML. Docling, an open-source parser, detects tables in PDFs and exports them that way."
+   ],
+   [
+    39.435,
+    44.882,
+    "Never split a table across chunks. Make the whole table one chunk, with its heading above it."
+   ],
+   [
+    45.882,
+    50.392,
+    "If a table is too long, split it by rows, and repeat the header row in every piece."
+   ],
+   [
+    50.792,
+    55.71,
+    "Add a one-line summary above the table, because rows of numbers alone make weak embeddings."
+   ],
+   [
+    56.71,
+    65.418,
+    "Markdown suits simple grids, and it costs few tokens. HTML keeps merged cells, and headers that span two rows."
+   ],
+   [
+    65.818,
+    73.694,
+    "If the table is data that you must add up, such as a list of transactions, load it into a database table. Then use text-to-SQL."
+   ],
+   [
+    74.694,
+    81.988,
+    "Charts, scanned forms and screenshots carry meaning that text extraction misses. You have three ways to make them searchable."
+   ],
+   [
+    82.388,
+    92.391,
+    "The simplest way is to caption them. A vision model writes a text description of each image, and you embed each description as a chunk of text. It fits the bot that you already have."
+   ],
+   [
+    93.391,
+    101.558,
+    "The second way is a multimodal embedding model. It puts images and text in one vector space, so a text question can find an image."
+   ],
+   [
+    101.958,
+    108.627,
+    "CLIP started this. Hosted options include Voyage multimodal three point five and Cohere Embed version four."
+   ],
+   [
+    109.627,
+    121.159,
+    "The third way is to retrieve page images. Skip the parser, and embed each page as a picture. ColPali makes many small vectors per page, one for each small patch of the page."
+   ],
+   [
+    121.559,
+    133.965,
+    "It scores with late interaction. Take the query: late fee debit card. Late finds the patch that shows late fee, and debit finds the patch that shows debit card. The best matches add up to the score for the page."
+   ],
+   [
+    134.965,
+    143.228,
+    "On ViDoRe V three, a benchmark of about twenty-six thousand pages, visual retrievers beat text-based ones. The costs are real."
+   ],
+   [
+    143.629,
+    155.578,
+    "Many vectors per page need much more storage than one vector per chunk. You need a G P U or a paid API to embed every page. And an answer model that reads images costs more tokens than text."
+   ],
+   [
+    156.578,
+    169.276,
+    "So keep tables whole, as markdown or HTML, and caption images first. Move to page images when your documents are mostly charts, scans or complex layouts, and your eval shows that text retrieval misses them."
+   ],
+   [
+    169.676,
+    179.826,
+    "We started with a short question about money, and a search that returned a sample. Now SQL counts every row, four walls guard each query, and tables and pictures keep their shape."
+   ],
+   [
+    180.226,
+    186.292,
+    "Next, in the lesson on why gut feel fails, three good answers make you ship, and we ask what you really tested."
+   ]
+  ],
+  "w06d9-walls": [
+   [
+    0.4,
+    10.82,
+    "The clerk works in the reading room, and the model writes a confident query against a column that does not exist. So treat SQL from the model like input from a stranger."
+   ],
+   [
+    11.22,
+    15.213,
+    "It can be wrong. And injected text can steer it toward harm."
+   ],
+   [
+    16.213,
+    23.021,
+    "A prompt rule, such as never write DELETE, helps. But the model can still break it."
+   ],
+   [
+    23.521,
+    30.195,
+    "So the guard file puts the rules in code, and in the database. Four walls stand around every query."
+   ],
+   [
+    31.195,
+    45.222,
+    "Wall one: check before you run. The S Q L glot library, a Python SQL parser, turns the query into a tree of its parts. Then code can see every piece, even a DELETE inside a WITH block."
+   ],
+   [
+    45.622,
+    53.518,
+    "The check allows one SELECT, no write anywhere in the tree, and only the three views. It also adds a LIMIT when the query has none."
+   ],
+   [
+    54.518,
+    62.869,
+    "Wall two: open a read-only connection. The SQLite file opens in read-only mode, so a write fails even if the check missed it."
+   ],
+   [
+    63.869,
+    72.276,
+    "Wall three: limit what the database user can read. A SQLite authorizer is a function that SQLite calls to allow or deny each action."
+   ],
+   [
+    72.676,
+    76.225,
+    "Ours allows reads only, and base tables only through a view."
+   ],
+   [
+    77.225,
+    83.68,
+    "Wall four: cap the cost. The query stops after two seconds, and the code reads at most fifty rows."
+   ],
+   [
+    84.68,
+    92.413,
+    "Why so many walls? Picture slices of cheese, each with holes. Stack them, and a straight path through every hole is rare."
+   ],
+   [
+    92.913,
+    101.096,
+    "Now map it. Each wall has holes, but the holes sit in different places. A bad query that slips through one hole hits the next wall."
+   ],
+   [
+    102.096,
+    115.706,
+    "The S Q L glot README calls it a transpiler, not a validator. It translates SQL between dialects, and it does not check the SQL against your tables. So SQL that parses can still fail."
+   ],
+   [
+    116.106,
+    120.696,
+    "Text checks can be fooled. The permissions of the database hold when the rest fail."
+   ],
+   [
+    121.696,
+    128.986,
+    "On Postgres, wall three is a role with SELECT on your views, and nothing else. Set a statement timeout on that role."
+   ],
+   [
+    129.386,
+    139.646,
+    "The default read-only setting helps, but a session can switch it off, so it is no wall on its own. Point the role at a read replica, so a slow query never slows payments."
+   ],
+   [
+    140.646,
+    149.945,
+    "So put the rules where the model cannot change them. Parse and check the SQL, then run it read-only, with narrow grants and with time and row limits."
+   ],
+   [
+    150.345,
+    154.985,
+    "Next, a query fails, and the error goes back to the model for a repair."
+   ]
   ]
  },
  "sent": {
+  "w06d9-repair": {
+   "algieba": [
+    [
+     0.4,
+     1.811
+    ],
+    [
+     2.661,
+     5.24
+    ],
+    [
+     9.051,
+     1.445
+    ],
+    [
+     10.946,
+     2.395
+    ],
+    [
+     13.891,
+     4.447
+    ],
+    [
+     18.688,
+     3.4
+    ],
+    [
+     23.238,
+     5.623
+    ],
+    [
+     29.31,
+     2.151
+    ],
+    [
+     32.011,
+     3.812
+    ],
+    [
+     36.972,
+     6.688
+    ],
+    [
+     44.011,
+     2.781
+    ],
+    [
+     47.342,
+     2.176
+    ],
+    [
+     49.868,
+     4.669
+    ],
+    [
+     55.087,
+     5.117
+    ],
+    [
+     60.554,
+     2.612
+    ],
+    [
+     64.316,
+     5.951
+    ],
+    [
+     70.617,
+     2.208
+    ],
+    [
+     73.374,
+     1.44
+    ],
+    [
+     75.264,
+     3.303
+    ],
+    [
+     79.717,
+     0.881
+    ],
+    [
+     81.048,
+     4.712
+    ],
+    [
+     86.209,
+     3.473
+    ],
+    [
+     90.232,
+     3.708
+    ],
+    [
+     94.29,
+     2.854
+    ],
+    [
+     97.594,
+     2.002
+    ],
+    [
+     99.946,
+     2.84
+    ],
+    [
+     103.936,
+     2.87
+    ],
+    [
+     107.156,
+     5.852
+    ],
+    [
+     113.558,
+     3.039
+    ],
+    [
+     117.747,
+     1.788
+    ],
+    [
+     119.985,
+     3.921
+    ],
+    [
+     124.257,
+     4.486
+    ],
+    [
+     129.293,
+     5.482
+    ],
+    [
+     135.124,
+     4.858
+    ],
+    [
+     141.133,
+     2.017
+    ],
+    [
+     143.5,
+     6.442
+    ],
+    [
+     150.491,
+     7.258
+    ],
+    [
+     158.099,
+     1.428
+    ],
+    [
+     159.877,
+     2.271
+    ],
+    [
+     163.298,
+     3.167
+    ],
+    [
+     166.915,
+     4.399
+    ],
+    [
+     171.864,
+     3.876
+    ]
+   ]
+  },
   "w06d9-sql": {
    "algieba": [
     [
@@ -377,10 +863,345 @@
      1.566
     ]
    ]
+  },
+  "w06d9-tables": {
+   "algieba": [
+    [
+     0.4,
+     3.739
+    ],
+    [
+     4.489,
+     5.466
+    ],
+    [
+     11.105,
+     4.329
+    ],
+    [
+     15.784,
+     4.745
+    ],
+    [
+     21.079,
+     3.663
+    ],
+    [
+     25.092,
+     1.562
+    ],
+    [
+     27.804,
+     1.76
+    ],
+    [
+     29.914,
+     2.788
+    ],
+    [
+     33.052,
+     5.833
+    ],
+    [
+     39.435,
+     2.108
+    ],
+    [
+     41.892,
+     2.84
+    ],
+    [
+     45.882,
+     4.36
+    ],
+    [
+     50.792,
+     4.767
+    ],
+    [
+     56.71,
+     4.138
+    ],
+    [
+     61.198,
+     4.07
+    ],
+    [
+     65.818,
+     5.584
+    ],
+    [
+     71.851,
+     1.693
+    ],
+    [
+     74.694,
+     4.813
+    ],
+    [
+     79.857,
+     1.981
+    ],
+    [
+     82.388,
+     1.795
+    ],
+    [
+     84.533,
+     5.388
+    ],
+    [
+     90.271,
+     1.97
+    ],
+    [
+     93.391,
+     2.635
+    ],
+    [
+     96.375,
+     5.033
+    ],
+    [
+     101.958,
+     1.116
+    ],
+    [
+     103.524,
+     4.953
+    ],
+    [
+     109.627,
+     2.607
+    ],
+    [
+     112.584,
+     3.256
+    ],
+    [
+     116.19,
+     4.819
+    ],
+    [
+     121.559,
+     1.844
+    ],
+    [
+     123.753,
+     2.122
+    ],
+    [
+     126.225,
+     4.635
+    ],
+    [
+     131.21,
+     2.605
+    ],
+    [
+     134.965,
+     6.509
+    ],
+    [
+     141.824,
+     1.255
+    ],
+    [
+     143.629,
+     3.751
+    ],
+    [
+     147.73,
+     3.81
+    ],
+    [
+     151.89,
+     3.538
+    ],
+    [
+     156.578,
+     4.656
+    ],
+    [
+     161.584,
+     7.543
+    ],
+    [
+     169.676,
+     3.817
+    ],
+    [
+     173.943,
+     5.733
+    ],
+    [
+     180.226,
+     5.916
+    ]
+   ]
+  },
+  "w06d9-walls": {
+   "algieba": [
+    [
+     0.4,
+     6.485
+    ],
+    [
+     7.335,
+     3.335
+    ],
+    [
+     11.22,
+     0.859
+    ],
+    [
+     12.529,
+     2.534
+    ],
+    [
+     16.213,
+     4.541
+    ],
+    [
+     21.204,
+     1.667
+    ],
+    [
+     23.521,
+     4.181
+    ],
+    [
+     28.052,
+     1.992
+    ],
+    [
+     31.195,
+     1.907
+    ],
+    [
+     33.452,
+     6.702
+    ],
+    [
+     40.604,
+     4.468
+    ],
+    [
+     45.622,
+     5.25
+    ],
+    [
+     51.222,
+     2.146
+    ],
+    [
+     54.518,
+     2.442
+    ],
+    [
+     57.309,
+     5.41
+    ],
+    [
+     63.869,
+     2.809
+    ],
+    [
+     67.029,
+     5.097
+    ],
+    [
+     72.676,
+     3.4
+    ],
+    [
+     77.225,
+     1.857
+    ],
+    [
+     79.432,
+     4.098
+    ],
+    [
+     84.68,
+     1.118
+    ],
+    [
+     86.399,
+     2.274
+    ],
+    [
+     89.023,
+     3.24
+    ],
+    [
+     92.913,
+     0.871
+    ],
+    [
+     94.234,
+     3.292
+    ],
+    [
+     97.876,
+     3.07
+    ],
+    [
+     102.096,
+     4.257
+    ],
+    [
+     106.703,
+     5.805
+    ],
+    [
+     112.958,
+     2.598
+    ],
+    [
+     116.106,
+     1.422
+    ],
+    [
+     117.878,
+     2.668
+    ],
+    [
+     121.696,
+     4.479
+    ],
+    [
+     126.525,
+     2.311
+    ],
+    [
+     129.386,
+     5.4
+    ],
+    [
+     135.136,
+     4.36
+    ],
+    [
+     140.646,
+     2.79
+    ],
+    [
+     143.786,
+     6.01
+    ],
+    [
+     150.345,
+     4.49
+    ]
+   ]
   }
  },
  "vlen": {
-  "w06d9-sql": "2:59"
+  "w06d9-repair": "2:56",
+  "w06d9-sql": "2:59",
+  "w06d9-tables": "3:06",
+  "w06d9-walls": "2:35"
  },
  "listen": {
   "voices": {

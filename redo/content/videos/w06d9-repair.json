@@ -1,0 +1,87 @@
+{
+ "slug": "w06d9-repair",
+ "title": "Repair loops and execution accuracy",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The walls stop a bad query. Now follow one question through the whole loop: which payee has the largest total of unpaid bills?"
+   ]
+  },
+  {
+   "id": "link",
+   "beat": "SHOW",
+   "lines": [
+    "Schema linking comes first. The words bill and payee pick the bills view.",
+    "The word unpaid contains paid, so the payments view comes along too. That is harmless here, and it shows how crude keyword linking is."
+   ]
+  },
+  {
+   "id": "fail",
+   "beat": "BREAK",
+   "lines": [
+    "The first query passes the check, because S Q L glot does not know your columns. Then SQLite rejects it.",
+    "The model wrote amount due, and the view calls it amount due U S D."
+   ]
+  },
+  {
+   "id": "loop",
+   "beat": "NAME",
+   "lines": [
+    "Generated SQL often fails in small ways, such as a column name that is slightly off, or a date in the wrong format. The error message says what broke, so send it back.",
+    "Run the SQL, and keep the error text. Add the failed query and the error to the conversation, and ask for a corrected query.",
+    "Stop after three tries, and refuse, because each try costs a model call. This is your payment retry logic again, with a cap."
+   ]
+  },
+  {
+   "id": "messages",
+   "beat": "SHOW",
+   "lines": [
+    "The loop adds two messages: the bad reply as the assistant, then the error as the user. The model now sees exactly what broke.",
+    "The second query runs. It already had a limit of one, so the check left it alone."
+   ]
+  },
+  {
+   "id": "hand",
+   "beat": "PREDICT",
+   "lines": [
+    "Check it by hand. City Power has two unpaid bills, ninety-one dollars and seventy-seven dollars. So one hundred sixty-eight dollars beats the other payees.",
+    "The answer step sees the question, the SQL and the rows. The rows hold the name City Power, and no total. So the model cannot name the amount. If you want the amount, the SQL must select it."
+   ]
+  },
+  {
+   "id": "wrong",
+   "beat": "BREAK",
+   "lines": [
+    "A repair loop only fixes SQL that fails. The bigger risk is SQL that runs and is wrong, like a total that forgets the posted status.",
+    "No error comes back, so the loop sees nothing to fix."
+   ]
+  },
+  {
+   "id": "grade",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Execution accuracy catches it. Keep a small gold set: questions, each with a correct query. Run the SQL of the model and the gold SQL, then compare the rows.",
+    "Think of a teacher who marks the final answer, because two students can solve one problem in two ways. Compare rows, and not SQL text, because two different queries can both be right."
+   ]
+  },
+  {
+   "id": "bench",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Public benchmarks use the same score. On BIRD, the best systems reach about eighty-three percent on the test set, and human experts score about ninety-three.",
+    "Spider two point zero uses enterprise schemas, and at its launch it held the best model to about one task in five. The boards change every month. Thirty questions over your own schema tell you more."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So feed errors back for a capped number of repairs. Then score with execution accuracy, and compare the rows with a gold query.",
+    "Next, the answer sits in a table inside a document, or in a picture."
+   ]
+  }
+ ]
+}
