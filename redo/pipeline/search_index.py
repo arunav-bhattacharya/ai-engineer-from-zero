@@ -2,8 +2,9 @@
 
 It reads every web/redo/LID/index.html (what readers see, so the index never drifts from the page) and keeps the
 text of each part that has an anchor: the theory parts (#sec-N), the videos (#v-SLUG), the picture, the worked
-example, the code, the common mistake, the task, explain it back, the recap, the checks, the terms and go deeper.
-Diagrams (svg), scripts and styles are left out.
+example, the code, the common mistake, the task, explain it back, the assessment, the recap, the terms and go deeper.
+Diagrams (svg), scripts and styles are left out. Each lesson carries its number and section label as the landing page
+course map shows them; a learner never sees a week, a day or a lesson id.
 
 Writes two files:
   web/redo/search.json       every live lesson; the worker serves it only to signed-in learners
@@ -17,7 +18,7 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 WEB = REPO / "web"
 PART = re.compile(r"^(sec-\d+|v-[\w-]+|picture|worked|code|mistake|task|explain|recap|check|terms|deeper)$")
 LABEL = {"picture": "The picture to keep", "worked": "Worked example", "code": "The code", "mistake": "Common mistake",
-         "task": "Your task", "explain": "Explain it back", "recap": "Recap", "check": "Check yourself",
+         "task": "Your task", "explain": "Explain it back", "recap": "Recap", "check": "Assessment",
          "terms": "Key terms", "deeper": "Go deeper"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 SKIP = {"script", "style", "svg", "button", "video", "audio", "title"}
@@ -86,12 +87,24 @@ class Page(html.parser.HTMLParser):
                 self.cur["hbuf"].append(d)
 
 
-def label(lid):
-    m = re.match(r"^w(\d+)(?:d(\d+)|(s))?$", lid)
-    if m:
-        return f"Week {int(m[1])}" + (f", Day {int(m[2])}" if m[2] else (", setup" if m[3] else ""))
-    m = re.match(r"^pyd(\d+)$", lid)
-    return f"Python appendix, drill {int(m[1])}" if m else lid
+# Section and lesson numbers, the same as the landing page course map (landing.py, NUM and week_rows) and the lesson
+# pages (build_page.py): from the course plan; a lesson that no section lists joins its own week's section; sections 1 to
+# 15 in course order and the Python appendix "A"; lessons 1 to 121 in that order and the appendix lessons A1 to A7.
+CF = json.loads((WEB / "data/course-full.json").read_text())
+SECS = [dict(w, lessons=list(w["lessons"])) for w in CF["weeks"]]
+_listed = {l for w in SECS for l in w["lessons"]}
+for _lid in sorted(set(CF["lessons"]) - _listed, key=lambda l: CF["lessons"][l].get("k", 0)):
+    next(w for w in SECS if w["week"] == CF["lessons"][_lid]["week"])["lessons"].append(_lid)
+CORE = [w for w in SECS if w.get("phase") != "appendix"]
+APPX = [w for w in SECS if w.get("phase") == "appendix"]
+NUM = ({lid: str(i + 1) for i, lid in enumerate(l for w in CORE for l in w["lessons"])}
+       | {lid: f"A{i + 1}" for i, lid in enumerate(l for w in APPX for l in w["lessons"])})
+SEC_LABEL = ({lid: f"Section {i + 1} · {w['title']}" for i, w in enumerate(CORE) for lid in w["lessons"]}
+             | {lid: "Python appendix" for w in APPX for lid in w["lessons"]})
+
+
+def label(lid):  # the line under the lesson title in a search result; the number goes in its own chip
+    return SEC_LABEL.get(lid, "")
 
 
 def lesson(lid):
@@ -108,7 +121,7 @@ def lesson(lid):
         if x or h:
             parts.append({"a": c["a"], "h": h, "x": x[:CODE_CAP if c["a"] == "code" else CAP]})
     title = " ".join(p.title.split()).split(" · AI Engineer")[0]
-    return {"id": lid, "t": title, "w": label(lid), "p": parts}
+    return {"id": lid, "num": NUM.get(lid, ""), "t": title, "w": label(lid), "p": parts}
 
 
 def order_key(lid):

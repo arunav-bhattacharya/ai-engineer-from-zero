@@ -1,6 +1,6 @@
 /* Course search: the lesson pages and the landing page share this file (build_page.py and landing.py inline it).
    The index is web/redo/search.json, written by redo/pipeline/search_index.py from the live pages: per lesson its id,
-   title, week label and parts (anchor, heading, text). The worker serves it only to signed-in learners; a visitor who is
+   number, title, section label and parts (anchor, heading, text). The worker serves it only to signed-in learners; a visitor who is
    not signed in gets search-free.json (the free lessons) and a line that offers sign-in.
    Open: the search button (#srchBtn), "/" or Ctrl/Cmd+K. Each word of the query must start a word in the part.
    A result links to /redo/LID/?q=QUERY&at=ANCHOR#ANCHOR; on arrival this file opens a folded part, scrolls to it and marks the words. */
@@ -75,7 +75,7 @@
       return get('/redo/search-free.json');
     }).then(function (rows) {
       rows.forEach(function (L, i) {
-        L.o = i; L.n = norm(L.id + ' ' + L.t);
+        L.o = i; L.n = norm(L.id + ' ' + (L.num ? 'lesson ' + L.num + ' ' : '') + L.t);
         L.p.forEach(function (p) { p.nh = norm(p.h); p.n = norm(p.h + ' ' + p.x); });
       });
       return (idx = rows);
@@ -130,7 +130,7 @@
     var qs = '?q=' + encodeURIComponent(q.trim()), h = [];
     res.slice(0, MAX_LES).forEach(function (r) {
       var L = r.L, base = '/redo/' + L.id + '/';
-      h.push('<a class="srch__les" role="option" href="' + base + '"><code>' + esc(L.id) + '</code><b>' + marked(L.t, ts) + '</b><small>' + esc(L.w) +
+      h.push('<a class="srch__les" role="option" href="' + base + '">' + (L.num ? '<code>' + esc(L.num) + '</code>' : '') + '<b>' + marked(L.t, ts) + '</b><small>' + esc(L.w) +
         (r.hits.length ? ' · ' + r.hits.length + (r.hits.length === 1 ? ' part' : ' parts') : '') + '</small></a>');
       r.hits.slice(0, MAX_HITS).forEach(function (x) {
         h.push('<a class="srch__hit" role="option" href="' + base + qs + '&at=' + x.p.a + '#' + x.p.a + '"><b>' + marked(x.p.h, ts) + '</b><span>' + snippet(x.p.x, ts) + '</span></a>');

@@ -2,13 +2,14 @@
 // the setup lesson, the whole map and the Python appendix
 // (their media, and their new pages under /redo/ as listed in /redo/free.json).
 // Everything else (the full course file, other videos and audio) only for Google accounts on ALLOWED_EMAILS.
-//   /login                      sign-in page (Google button)            public
+//   /login                      sign-in page (web/login/, the Google button)  public
 //   GET  /api/config            { clientId }                           public
 //   POST /api/session           body { credential: <Google ID token> } -> sets the session cookie if the email is allowed
 //   POST /api/logout            clears the session cookie
 //   GET  /api/me                { name, email, picture }               signed in
-//   GET/PUT /api/progress       the learner's saved progress           signed in
+//   GET/PUT /api/progress       the learner's saved progress (the old course app at /app)  signed in
 //   GET/PUT /api/highlights?lid=LID  the learner's highlights in one lesson's Theory  signed in
+//   GET/POST /api/track         the learner's progress on the lesson pages (redo/site/track.js): POST merges  signed in
 const JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const ISSUERS = ["https://accounts.google.com", "accounts.google.com"];
 const COOKIE = "aiez_s", DAYS = 30, MAX_BYTES = 256 * 1024;
@@ -80,46 +81,58 @@ async function session(request, env) {
   } catch { return null; }
 }
 
-const LOGIN = (clientId) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sign in · AI Engineer from Zero</title><style>
-:root{--bg:#0a0a0a;--fg:#ede8e0;--mute:#b5ada2;--acc:#e07a3a}
-:root.light{--bg:#ffffff;--fg:#24262d;--mute:#50473a;--acc:#a2401a}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:17px/1.5 Georgia,serif;padding:24px}
-.card{max-width:420px;width:100%;text-align:center;display:grid;gap:18px;justify-items:center}
-.art{width:220px;height:220px}.art img{width:100%;height:100%}:root.light .d,:root:not(.light) .l{display:none}
-h1{font-weight:400;font-size:40px;line-height:1.05;margin:0}h1 em{color:var(--acc)}
-p{margin:0;color:var(--mute)}a{color:var(--acc)}#g{min-height:44px;display:grid;place-items:center}
-.msg{min-height:1.5em;font:14px -apple-system,system-ui,sans-serif;color:var(--mute)}.msg.bad{color:#e0634b}</style>
-<script>try{if((JSON.parse(localStorage.getItem('aiez-prefs-v2')||'{}').theme||'dark')==='light')document.documentElement.className='light'}catch(e){}</script>
-</head><body><div class="card">
-<div class="art"><img class="d" src="/art/orbits-dark.webp" alt=""><img class="l" src="/art/orbits-light.webp" alt=""></div>
-<h1>AI Engineer,<br><em>from zero</em></h1>
-<p>Sign in with an invited Google account to open every lesson.</p>
-<div id="g"></div><div class="msg" id="msg">Loading Google sign-in…</div>
-<p><a href="/">Or keep browsing the free lessons</a></p></div>
-<script>
-var msg=document.getElementById('msg');
-function say(t,bad){msg.textContent=t;msg.className='msg'+(bad?' bad':'');}
-async function done(r){say('Checking…');
- var x=await fetch('/api/session',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({credential:r.credential})});
- if(x.ok){var n=new URLSearchParams(location.search).get('next')||'/';if(n.charAt(0)!=='/'||n.charAt(1)==='/')n='/';location.replace(n);}
- else say(x.status===403?'This Google account is not invited. Ask the course owner to add it.':'Sign-in failed. Please try again.',true);}
-function start(){
- var light=document.documentElement.className==='light';
- google.accounts.id.initialize({client_id:${JSON.stringify(clientId)},callback:done,auto_select:true,itp_support:true});
- google.accounts.id.renderButton(document.getElementById('g'),{theme:light?'outline':'filled_black',size:'large',shape:'pill',text:'signin_with',width:260});
- google.accounts.id.prompt();
- setTimeout(function(){if(document.querySelector('#g iframe, #g div[role=button]'))say('');else say('Google sign-in did not load. If this site was set up just now, Google can take up to a few hours to allow it. Please try again later.',true);},5000);}
-</script>
-<script src="https://accounts.google.com/gsi/client" async defer onload="start()" onerror="say('Could not reach Google. Check your connection and reload.',true)"></script>
-</body></html>`;
+// Progress on the new lesson pages (/api/track). Same shape, clean and merge rules as redo/site/track.js:
+//   { v: 1, lessons: { LID: { done, at } }, videos: { SLUG: { p, done, at } }, audio: { LID: { p, done, at } }, last: { lid, at } | null }
+const LID_RE = /^(w\d{2}(d\d{1,2}|s)?|pyd\d{1,2})$/, SLUG_RE = /^[a-z0-9][a-z0-9-]{0,63}$/, TRACK_MAX = 3000;
+const emptyTrack = () => ({ v: 1, lessons: {}, videos: {}, audio: {}, last: null });
+const num = (x) => (typeof x === "number" && Number.isFinite(x) ? x : 0);
+// keep only well-formed entries, at most TRACK_MAX in each map; an entry dated more than a day ahead (a wrong clock) is dropped
+function cleanTrack(s) {
+  const o = emptyTrack(), soon = Date.now() + 86400_000;
+  if (!s || typeof s !== "object") return o;
+  const take = (kind, re, entry) => {
+    const m = s[kind] && typeof s[kind] === "object" ? s[kind] : {};
+    let n = 0;
+    for (const k of Object.keys(m)) {
+      if (n >= TRACK_MAX) break;
+      const e = m[k];
+      if (re.test(k) && e && typeof e === "object" && num(e.at) <= soon) { o[kind][k] = entry(e); n++; }
+    }
+  };
+  const played = (e) => ({ p: Math.max(0, Math.min(1, num(e.p))), done: !!e.done, at: num(e.at) });
+  take("lessons", LID_RE, (e) => ({ done: !!e.done, at: num(e.at) }));
+  take("videos", SLUG_RE, played);
+  take("audio", LID_RE, played);
+  const l = s.last;
+  if (l && typeof l.lid === "string" && LID_RE.test(l.lid) && num(l.at) <= soon) o.last = { lid: l.lid, at: num(l.at) };
+  return o;
+}
+// a lesson: the later at wins (so "not done" can undo "done"); a video or audio track: the larger p, done on either side,
+// the later at; last: the later at. a and b are clean.
+function mergeTrack(a, b) {
+  const o = emptyTrack(), keys = (kind) => new Set([...Object.keys(a[kind]), ...Object.keys(b[kind])]);
+  for (const k of keys("lessons")) { const x = a.lessons[k], y = b.lessons[k]; o.lessons[k] = !x ? y : !y ? x : y.at > x.at ? y : x; }
+  for (const kind of ["videos", "audio"]) for (const k of keys(kind)) {
+    const x = a[kind][k], y = b[kind][k];
+    o[kind][k] = !x ? y : !y ? x : { p: Math.max(x.p, y.p), done: x.done || y.done, at: Math.max(x.at, y.at) };
+  }
+  o.last = !a.last ? b.last : !b.last ? a.last : b.last.at > a.last.at ? b.last : a.last;
+  return o;
+}
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), path = url.pathname;
     const clientId = env.GOOGLE_CLIENT_ID || "";
-    // public: the sign-in page, its picture, and the sign-in API
-    if (path === "/login") return new Response(LOGIN(clientId), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    // public: the sign-in page (web/login/, built by redo/pipeline/login_page.py; the worker writes in the client id) and the sign-in API
+    if (path === "/login") {
+      const res = await env.ASSETS.fetch(new Request(url.origin + "/login/"));
+      if (!res.ok) return new Response("The sign-in page is missing", { status: 500, headers: { "cache-control": "no-store" } });
+      const page = (await res.text()).replace('"__GOOGLE_CLIENT_ID__"', () => JSON.stringify(clientId));
+      return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    }
+    if (path === "/login/" || path === "/login/index.html") return Response.redirect(url.origin + "/login" + url.search, 301);
+    // the picture on the course app's front page (web/index.html, free at /app)
     if (path === "/art/orbits-dark.webp" || path === "/art/orbits-light.webp") return env.ASSETS.fetch(request);
     if (path === "/api/config") return json({ clientId, gated: true });
     if (path === "/api/session" && request.method === "POST") {
@@ -197,6 +210,20 @@ export default {
         return json({ ok: true, n: items.length });
       }
       return json({ error: "method not allowed" }, 405);
+    }
+    if (path === "/api/track") {
+      // one KV value per learner; POST sends all of the progress, the worker merges it with what it has and answers with the result
+      if (request.method !== "GET" && request.method !== "POST") return json({ error: "method not allowed" }, 405);
+      const k = "tr:" + s.sub, had = cleanTrack(await env.PROGRESS.get(k, "json").catch(() => null));
+      if (request.method === "GET") return json(had);
+      if (+(request.headers.get("content-length") || 0) > MAX_BYTES) return json({ error: "too large" }, 413);
+      const buf = await request.arrayBuffer();
+      if (buf.byteLength > MAX_BYTES) return json({ error: "too large" }, 413);
+      let data; try { data = JSON.parse(dec.decode(buf)); } catch { return json({ error: "bad json" }, 400); }
+      if (typeof data !== "object" || data === null || Array.isArray(data)) return json({ error: "bad shape" }, 400);
+      const out = cleanTrack(mergeTrack(had, cleanTrack(data)));   // cleaned again: the merge can pass TRACK_MAX
+      if (JSON.stringify(out) !== JSON.stringify(had)) await env.PROGRESS.put(k, JSON.stringify(out));   // no change, no write
+      return json(out);
     }
     if (path.startsWith("/api/")) return json({ error: "not found" }, 404);
     const out = await asset(env, request);

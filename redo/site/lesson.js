@@ -34,29 +34,40 @@
   });
   applyFolds();
 
-  // Course contents: expand or collapse all weeks
+  // Course contents: expand or collapse all sections
   lay.addEventListener('click', function (e) {
     var b = e.target.closest('[data-all]'); if (!b) return;
     [].forEach.call($('nav').querySelectorAll('details'), function (d) { d.open = b.dataset.all === 'open'; });
   });
 
-  // On this page: the part in view gets the bar
+  // On this page: the part in view gets the bar. A part inside a folded group is not on screen, so it is skipped.
   var links = [].slice.call(document.querySelectorAll('.ido-toc a[href^="#"]'));
   var targets = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
   var spyT = 0;
+  function shown(t) { return t && !(t.parentElement && t.parentElement.closest('details:not([open])')); }
   function spy() {
-    spyT = 0; var cut = 96, now = 0;
-    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top - cut <= 0) now = i; });
-    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) now = targets.length - 1;
+    spyT = 0; var cut = 96, now = 0, last = 0;
+    targets.forEach(function (t, i) { if (!shown(t)) return; last = i; if (t.getBoundingClientRect().top - cut <= 0) now = i; });
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) now = last;
     links.forEach(function (a, i) { a.classList.toggle('is-now', i === now); if (i === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   }
   window.addEventListener('scroll', function () { if (!spyT) spyT = requestAnimationFrame(spy); }, { passive: true });
   spy();
-  // A closed Check yourself opens when its link is used
+  // A link to a part opens every closed fold around it first (Assessment, Recap and resources), so the jump lands on it.
+  // A search hit does the same in search.js, and the browser's find opens a closed <details> on its own.
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]'); if (!a) return;
-    var t = document.getElementById(a.getAttribute('href').slice(1)); if (t && t.tagName === 'DETAILS') t.open = true;
+    for (var d = document.getElementById(a.getAttribute('href').slice(1)); d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
   });
+  // Recap and resources starts folded. When the learner opens or closes it, this browser keeps that choice for every lesson;
+  // a fold opened by a link, a search hit or find is not kept.
+  var rr = $('recap-resources');
+  if (rr) {
+    var byHand = false;
+    if (store.get('afz-recap-open', false)) rr.open = true;
+    rr.querySelector('summary').addEventListener('click', function () { byHand = true; });
+    rr.addEventListener('toggle', function () { if (byHand) store.set('afz-recap-open', rr.open); byHand = false; spy(); });
+  }
 
   // Quizzes: one click answers; the right option gets a green tick, a wrong pick a red cross, then the reason.
   var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -83,13 +94,17 @@
   // Listen: the whole lesson as one narrated track, in the voice chosen in the Style menu.
   var Lt = M.listen; if (!Lt || !$('listen')) return;
   var a = new Audio(); a.preload = 'metadata';
+  // Progress: the parts of this track that really play count toward its Listened mark (app.js counts them, track.js keeps it)
+  var LID = (window.LESSON_META || {}).id, TR = window.afzTrack;
+  if (AFZ.seenWatch && LID) AFZ.seenWatch(a);
   var voices = Object.keys(Lt.voices), voice = voices[0], sv = store.get('afz-vopts', null);
   if (sv && Lt.voices[sv.voice]) voice = sv.voice;
   var fmt = function (t) { t = Math.max(0, Math.round(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); };
   var NAMES = { algieba: 'Male voice', despina: 'Female voice' };
   function load() {
     var V = Lt.voices[voice], t = a.currentTime || 0, was = !a.paused;
-    a.src = V.src + ((M.ver || {})[''] ? '?v=' + M.ver[''] : ''); $('lsVoice').textContent = NAMES[voice] + ' · ' + fmt(V.duration);
+    if (AFZ.seen) AFZ.seen(a, true);   // count what played in the old voice before the new one loads
+    a.afzKey = 'audio:' + LID; a.src = V.src + ((M.ver || {})[''] ? '?v=' + M.ver[''] : ''); $('lsVoice').textContent = NAMES[voice] + ' · ' + fmt(V.duration);
     if (t) a.addEventListener('loadedmetadata', function f() { a.removeEventListener('loadedmetadata', f); a.currentTime = Math.min(t, V.duration - 1); if (was) a.play(); });
     $('lsTime').textContent = '0:00 / ' + fmt(V.duration);
   }
@@ -106,5 +121,7 @@
   $('lsRate').onclick = function (e) { var b = e.target.closest('[data-rate]'); if (!b) return; a.playbackRate = +b.dataset.rate; [].forEach.call(this.querySelectorAll('[data-rate]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); };
   // the Style menu's Voice choice also sets the Listen voice
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-vk="voice"]'); if (b && Lt.voices[b.dataset.v] && b.dataset.v !== voice) { voice = b.dataset.v; load(); } });
-  load(); icon();
+  function heard() { var e = TR && TR.item('audio', LID); if ($('lsDone')) $('lsDone').hidden = !(e && e.done); }
+  if (TR) TR.on(heard);
+  load(); icon(); heard();
 })();

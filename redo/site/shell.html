@@ -18,39 +18,20 @@
     <button class="stylebtn srch-btn" id="srchBtn" aria-label="Search the course" title="Search (/)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button>
     <button class="stylebtn" id="plBtn" aria-label="Play all videos as a playlist" title="Video playlist"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13M3 11h13M3 16h7"/><path d="M15 14.5v6.5l5.5-3.25z" fill="currentColor"/></svg></button>
     <button class="stylebtn" id="aplBtn" aria-label="Audio lessons playlist" aria-expanded="false" aria-controls="apl" title="Audio lessons"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.2" y="14" width="4.6" height="6.6" rx="1.7"/><rect x="16.2" y="14" width="4.6" height="6.6" rx="1.7"/></svg></button>
-    <button class="stylebtn" id="styleBtn" aria-label="Style: fonts, colours, audio and video" aria-expanded="false" aria-controls="stylePop" title="Style"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11.5" r="1.1" fill="currentColor"/><circle cx="10" cy="7.2" r="1.1" fill="currentColor"/><circle cx="14.8" cy="7.2" r="1.1" fill="currentColor"/></svg></button>
-    <button class="switch" id="theme" role="switch" aria-checked="false" aria-label="Dark theme"></button>
-    <div class="stylepop" id="stylePop" role="dialog" aria-label="Style" hidden>
-      <div class="stylepop__head"><b>Style</b><button class="ido-btn ido-btn--ghost stylepop__small" id="styleReset">Reset</button></div>
-      <section class="sp-sec" aria-label="Audio and video">
-        <div class="sp-row"><span class="ido-eyebrow">Audio and video</span></div>
-        <div class="sp-opts" id="vOpts"></div>
-      </section>
-      <section class="sp-sec" aria-label="Text">
-        <div class="sp-row"><span class="ido-eyebrow">Font for</span><div class="seg" id="fontTarget" role="group" aria-label="Apply font to"><button data-target="diagram" aria-pressed="true">Diagram</button><button data-target="text" aria-pressed="false">Text</button></div></div>
-        <div class="seg seg--fill" role="tablist" aria-label="Font groups" id="fontTabs"></div>
-        <div class="fontbar__list" id="fontList" role="group" aria-label="Fonts"></div>
-        <div class="fontbar__now" id="fontNow"></div>
-        <div class="sp-row"><span class="ido-eyebrow">Text size</span><div class="seg" id="textSize" role="group" aria-label="Text size"></div></div>
-      </section>
-      <section class="sp-sec" aria-label="Colour palette">
-        <div class="sp-row"><span class="ido-eyebrow">Colours</span><span class="palbar__mode" id="palMode"></span><button class="sp-link" id="palSwap"></button></div>
-        <div class="palbar__list" id="palList" role="group" aria-label="Palettes"></div>
-      </section>
-    </div>
+{{STYLEPOP}}
   </div>
 </header>
 <div class="layout ido-root" id="layout">
   <nav class="rail rail--nav ido-card" id="nav" aria-label="Course contents">
     <button class="rail__tab" data-unfold="nav" aria-label="Show the course list"><span>Course</span></button>
     <div class="rail__body">
-      <div class="rail__head"><b>Course contents</b><button class="ido-fold" data-fold="nav" aria-label="Hide the course list" title="Hide"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/></svg></button></div>
+      <div class="rail__head"><div class="rail__title"><b>Course contents</b><small class="nav__count" id="navCount"></small></div><button class="ido-fold" data-fold="nav" aria-label="Hide the course list" title="Hide"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/></svg></button></div>
       {{NAV}}
     </div>
   </nav>
   <main class="main">
     <section class="head ido-card">
-      <div class="crumb" id="crumb"></div>
+      <div class="head__top"><div class="crumb" id="crumb"></div><button class="donebtn" data-done aria-pressed="false" aria-label="Mark as done" title="Mark this lesson as done"><span class="donebtn__box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="donebtn__t">Mark as done</span></button></div>
       <div class="head__row"><h1 id="title"></h1><div class="tags" id="tags"></div></div>
       <p class="intro" id="intro"></p>
 {{LISTEN}}
@@ -72,6 +53,10 @@
       <div class="ido-stage__foot"><div class="ido-dots" id="dots" role="group" aria-label="Steps"></div><div class="ido-stage__legend" id="legend"></div></div>
     </section>
 {{BODY}}
+    <section class="endcard ido-card" aria-labelledby="endH">
+      <div><h2 class="endcard__h" id="endH">End of the lesson</h2><p class="endcard__p">When you finish this lesson, mark it as done. The course contents then show a check mark next to it.</p></div>
+      <button class="donebtn" data-done aria-pressed="false" aria-label="Mark as done" title="Mark this lesson as done"><span class="donebtn__box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="donebtn__t">Mark as done</span></button>
+    </section>
   </main>
   <aside class="rail rail--toc ido-card" id="toc" aria-label="On this page">
     <button class="rail__tab" data-unfold="toc" aria-label="Show the table of contents"><span>On this page</span></button>
@@ -82,16 +67,21 @@
   </aside>
 </div>
 <div class="theater" id="theater" role="dialog" aria-modal="true" aria-label="Video playlist" hidden>
-  <div class="theater__box">
+  <div class="theater__box" id="thBox">
     <div class="theater__main">
-      <div class="theater__head"><div><b id="thTitle"></b><small id="thSub"></small></div><button class="ido-ctl" id="thClose" aria-label="Close the playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="theater__head"><div class="theater__what"><b id="thTitle"></b><small id="thSub"></small></div><div class="theater__tools">
+        <button class="ido-ctl fs-only" id="fsPrev" aria-label="Previous video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-8 6 8 6"/></svg></button><button class="ido-ctl fs-only" id="fsNext" aria-label="Next video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 6l8 6-8 6"/></svg></button>
+        <button class="fsbtn fs-only" id="fsPl" aria-expanded="false" aria-controls="thPl" title="Show or hide the playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13M3 11h13M3 16h7"/><path d="M15 14.5v6.5l5.5-3.25z" fill="currentColor"/></svg>Playlist</button>
+        <button class="ido-ctl fs-only" id="fsExit" aria-label="Leave full screen" title="Leave full screen (F or Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M15 20v-5h5M9 20v-5H4"/></svg></button>
+        <button class="ido-ctl fs-hide" id="thClose" aria-label="Close the playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
       <div class="vid" id="thVid"><div class="vid__frame"><video id="thVideo" controls preload="metadata" playsinline></video><div class="vid__cap" aria-live="off"></div></div><audio preload="auto"></audio>
         <div class="vid__meta"><div class="theater__nav"><button class="ido-ctl" id="thPrev" aria-label="Previous video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-8 6 8 6"/></svg></button><button class="ido-ctl" id="thNext" aria-label="Next video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 6l8 6-8 6"/></svg></button><small class="vid__sub"></small></div>
-          <div class="vid__rate" data-for="thVideo"><div class="seg" role="group" aria-label="Playback speed"><button data-rate="0.85" aria-pressed="false">Slow</button><button data-rate="1" aria-pressed="true">Medium</button><button data-rate="1.2" aria-pressed="false">Fast</button></div></div></div>
+          <div class="vid__tools"><div class="vid__rate" data-for="thVideo"><div class="seg" role="group" aria-label="Playback speed"><button data-rate="0.85" aria-pressed="false">Slow</button><button data-rate="1" aria-pressed="true">Medium</button><button data-rate="1.2" aria-pressed="false">Fast</button></div></div>
+          <button class="ido-ctl vid__fs" id="thFs" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></div>
       </div>
     </div>
-    <aside class="ido-pl" aria-label="Playlist">
-      <div class="ido-pl__head"><b>Course playlist</b><div class="ido-pl__tools"><button data-plall="open">Expand all</button><button data-plall="close">Collapse all</button></div></div>
+    <aside class="ido-pl" id="thPl" aria-label="Playlist">
+      <div class="ido-pl__head"><b>Course playlist</b><div class="ido-pl__tools"><button data-plall="open">Expand all</button><button data-plall="close">Collapse all</button><button class="ido-pl__x fs-only" id="fsPlClose" aria-label="Hide the playlist" title="Hide the playlist (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
       <div class="ido-pl__list" id="thList"></div>
       <div class="ido-pl__total" id="thTotal"></div>
     </aside>
@@ -124,6 +114,8 @@
 <script>{{BUNDLE}}</script>
 <script>{{SCENE}}</script>
 <script>{{DATA}}</script>
+<script>{{TRACK}}</script>
+<script>{{STYLE_JS}}</script>
 <script>{{APP}}</script>
 <script>{{LESSON_JS}}</script>
 <script>{{SEARCH}}</script>

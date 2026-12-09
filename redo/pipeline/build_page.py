@@ -20,7 +20,26 @@ R = {k: OLD[k] for k in ("id", "k", "title", "date", "dow")}
 X = C.lesson(L, R, OLD["week"], OLD["day"], {})
 esc = html.escape
 
-# lesson ids (w01d2, w00s) become small links; titles come from the schedule
+# Section and lesson numbers, the same as the landing page course map (landing.py, NUM and week_rows): read from the course
+# plan (web/data/course-full.json); a lesson that no section lists joins its own week's section; the sections are numbered
+# 1 to 15 in course order and the Python appendix is "A"; the lessons are numbered 1 to 121 in that order and the appendix
+# lessons A1 to A7. A learner never sees a week, a day or a lesson id; ids stay in URLs, anchors and data attributes.
+CF0 = json.load(open(REPO / "web/data/course-full.json"))
+SECS = [dict(w, lessons=list(w["lessons"])) for w in CF0["weeks"]]
+_listed = {l for w in SECS for l in w["lessons"]}
+for _lid in sorted(set(CF0["lessons"]) - _listed, key=lambda l: CF0["lessons"][l].get("k", 0)):
+    next(w for w in SECS if w["week"] == CF0["lessons"][_lid]["week"])["lessons"].append(_lid)
+CORE = [w for w in SECS if w.get("phase") != "appendix"]
+APPX = [w for w in SECS if w.get("phase") == "appendix"]
+SEC = {w["week"]: str(i + 1) for i, w in enumerate(CORE)} | {w["week"]: "A" for w in APPX}
+NUM = ({lid: str(i + 1) for i, lid in enumerate(l for w in CORE for l in w["lessons"])}
+       | {lid: f"A{i + 1}" for i, lid in enumerate(l for w in APPX for l in w["lessons"])})
+SEC_OF = {lid: w["week"] for w in SECS for lid in w["lessons"]}
+def sec_name(week): return "Python appendix" if SEC.get(week) == "A" else f"Section {SEC.get(week, week)}"
+def ltitle(lid): return CF0["lessons"].get(lid, {}).get("title") or (TITLES[lid][2] if lid in TITLES else lid)
+
+# A lesson id in the text (w01d2, w00s) becomes a small link that reads "Lesson N: title". The whole body passes through
+# lids() once more as the page is put together, so ids in tasks, tries, quizzes and recaps are caught too.
 TITLES = {}
 for line in (REPO / "brief/schedule.txt").read_text().splitlines():
     p = line.split(None, 3)
@@ -29,16 +48,16 @@ def built(lid):  # a lesson page exists next to this one (redo/sample/<lid>/inde
     return (OUT.parent / lid / "index.html").exists()
 def lid_chip(m):
     lid = m.group(1)
-    if lid not in TITLES: return m.group(0)
-    t = esc(TITLES[lid][2])
-    if lid == X["id"]: return f'<span class="lid" title="{t}">{lid}</span>'
-    return f'<a class="lid" href="../{lid}/" title="{t}">{lid}</a>' if built(lid) else f'<a class="lid" href="../../#{lid}" title="{t} (older page)" data-old="1">{lid}</a>'
+    if lid not in NUM: return m.group(0)
+    t = esc(ltitle(lid)); txt = f"Lesson {NUM[lid]}: {t}" if lid in NUM else t
+    if lid == X["id"]: return f'<span class="lid" data-lid="{lid}">{txt}</span>'
+    return f'<a class="lid" href="../{lid}/" data-lid="{lid}">{txt}</a>' if built(lid) else f'<a class="lid" href="../../#{lid}" data-lid="{lid}" data-old="1">{txt}</a>'
 def lids(h):
     parts = re.split(r"(<[^>]+>)", h); out, in_code = [], 0
     for s in parts:
         if s.startswith("<"):
-            if re.match(r"<(code|pre|a)\b", s): in_code += 1
-            elif re.match(r"</(code|pre|a)>", s): in_code = max(0, in_code - 1)
+            if re.match(r"<(code|pre|a|button|summary)\b", s): in_code += 1   # no link inside code, a link, a button or a fold's head
+            elif re.match(r"</(code|pre|a|button|summary)>", s): in_code = max(0, in_code - 1)
             out.append(s); continue
         if not in_code:
             s = re.sub(r"\b(w\d\d(?:d\d+|s)?)\b", lid_chip, s)
@@ -60,38 +79,47 @@ def tryit(t):
     exp = f'<div class="tryit__expect"><b>You should see:</b> {re.sub(r"^<p>|</p>$", "", t["expect"])}</div>' if t.get("expect") else ""
     return f'<div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · {t["minutes"]} min</span>{t["title"]}</div><ol>{steps}</ol>{exp}</div>'
 
+# a check for the Watched and Listened tags (app.js and lesson.js show them once track.js marks the video or track done)
+CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+# this page's full-screen button: app.js moves the card's video to the playlist player's full screen (title bar, playlist)
+FS_BTN = ('<button class="ido-ctl vid__fs" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+          'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>')
 def video_block(v):
     sid = "vid-" + v["slug"]
     rate = "".join(f'<button data-rate="{r}" aria-pressed="{str(r == 1).lower()}">{n}</button>' for r, n in ((0.85, "Slow"), (1, "Medium"), (1.2, "Fast")))
-    return (f'<section class="vidcard ido-card" id="v-{v["slug"]}"><div class="vidcard__head"><b>{esc(v["title"])}</b><span class="ido-tag ido-tag--violet">Video · {MEDIA["vlen"][v["slug"]]}</span></div>'
+    return (f'<section class="vidcard ido-card" id="v-{v["slug"]}"><div class="vidcard__head"><b>{esc(v["title"])}</b><div class="vidcard__tags">'
+            f'<span class="ido-tag ido-tag--mint vidcard__done" hidden>{CHECK}Watched</span><span class="ido-tag ido-tag--violet">Video · {MEDIA["vlen"][v["slug"]]}</span></div></div>'
             f'<div class="vid" data-topic="{v["slug"]}"><div class="vid__frame"><video id="{sid}" controls preload="metadata" playsinline></video><div class="vid__cap" aria-live="off"></div></div><audio preload="auto"></audio>'
-            f'<div class="vid__meta"><div><small class="vid__sub"></small></div><div class="vid__rate" data-for="{sid}"><div class="seg" role="group" aria-label="Playback speed">{rate}</div></div></div></div></section>')
+            f'<div class="vid__meta"><div><small class="vid__sub"></small></div><div class="vid__tools"><div class="vid__rate" data-for="{sid}"><div class="seg" role="group" aria-label="Playback speed">{rate}</div></div>{FS_BTN}</div></div></div></section>')
 
 n = len(X["sections"])
 body, toc = [], [("stage", "•", "Lesson diagram", None)]
-GROUP = None  # (id, label) while cards belong to a group: they nest under it in "On this page"
+GROUP = None  # (id, label, colour class) while cards belong to a group: they nest under it in "On this page"
 def card(tid, label, html, mark="•"):
     toc.append((tid, mark, label, GROUP)); body.append(html)
 videos = MEDIA.get("videos", [])
-CF0 = json.load(open(REPO / "web/data/course-full.json"))
 _made = {v["slug"] for v in videos}
 _rest = [v for v in CF0["lessons"].get(X["id"], {}).get("videos", []) if v["slug"] not in _made]
 LATER = ("Coming next: this lesson gets " + ("one more video" if len(_rest) == 1 else f"{len(_rest)} more videos") + ", "
          + " and ".join(f"<em>{esc(v['title'])}</em>" for v in _rest) + ".") if _rest and videos else ""
 # Groups: after the diagram, the cards fall into runs by what the reader does with them.
-# Theory (learn it), Practice (use it), Review (check it), Reference (look it up). Each is a tray in the body
-# with a head (name, then a count), and its cards nest under one entry in "On this page".
+# Theory (learn it), Practice (use it and test it), Recap and resources (look back and look it up). Each is a tray in the
+# body with a head (name, then a count) and its own colour (lesson.css .g-*); its cards nest under one entry in "On this page".
+# Recap and resources is a <details>, folded at first: search.js and the browser's find open a closed <details> on their own.
 def plural(k, word): return f"{k} {word}" + ("" if k == 1 else "s")
-def group_open(gid, label, meta):
-    global GROUP
-    GROUP = (gid, label)
-    body.append(f'<section class="group" id="{gid}" aria-labelledby="{gid}-h"><div class="group__head"><h2 class="group__title" id="{gid}-h">{label}</h2>'
-                f'<span class="group__meta">{meta}</span></div>')
+def group_open(gid, label, meta, hue, fold=False):
+    global GROUP, GROUP_AT
+    GROUP, GROUP_AT = (gid, label, hue), len(body)
+    head = f'<h2 class="group__title" id="{gid}-h">{label}</h2><span class="group__meta">{meta}</span>'
+    if fold:
+        body.append(f'<details class="group group--fold {hue}" id="{gid}"><summary class="group__head">{head}<span class="group__chev" aria-hidden="true"></span></summary><div class="group__body">')
+    else:
+        body.append(f'<section class="group {hue}" id="{gid}" aria-labelledby="{gid}-h"><div class="group__head">{head}</div>')
 def group_close():
     global GROUP
-    body.append('</section>'); GROUP = None
+    body.append('</div></details>' if body[GROUP_AT].startswith('<details') else '</section>'); GROUP = None
 nv = len([v for v in videos if v["after"] < n])
-group_open("theory", "Theory", plural(n, "part") + (" · " + plural(nv, "video") if nv else ""))
+group_open("theory", "Theory", plural(n, "part") + (" · " + plural(nv, "video") if nv else ""), "g-theory")
 for i, s in enumerate(X["sections"]):
     refs = "".join(f'<a href="{esc(r["url"])}" target="_blank" rel="noopener">{r["title"]}</a>' for r in s["refs"])
     card(f"sec-{i + 1}", s["h"], f'<article class="sec ido-card" id="sec-{i + 1}" data-sec="{i}"><div class="eyebrow-row"><span class="ido-eyebrow">Part {i + 1} of {n}</span></div>'
@@ -104,7 +132,7 @@ for i, s in enumerate(X["sections"]):
 # The picture in words closes Theory; then the worked example opens Practice
 card("picture", "The picture to keep", f'<section class="extra ido-card" id="picture"><div class="ido-eyebrow">The picture to keep</div>{callout("tip", "Analogy", lids(X["analogy"]))}</section>')
 group_close()
-group_open("practice", "Practice", plural(len(X["code"]), "code file") + " · 1 task")
+group_open("practice", "Practice", plural(len(X["code"]), "code file") + " · 1 task · " + plural(len(X["check"]), "question"), "g-practice")
 steps = "".join(f'<li><div class="prose">{lids(w["say"])}</div>' + (f'<div class="code"><pre>{w["code"]}</pre></div>' if w["code"] else "") + "</li>" for w in X["worked"]["steps"])
 card("worked", "Worked example", f'<section class="extra ido-card" id="worked"><div class="ido-eyebrow">Worked example</div><h3>{esc(X["worked"]["title"])}</h3><ol class="worked">{steps}</ol></section>')
 tabs = "".join(f'<button data-tab="c{i}" aria-pressed="{str(i == 0).lower()}">{esc(c["title"])}</button>' for i, c in enumerate(X["code"]))
@@ -115,21 +143,21 @@ card("mistake", "Common mistake", f'<section class="extra ido-card" id="mistake"
 T = X["task"]
 card("task", "Your task", f'<section class="extra ido-card" id="task"><div class="ido-eyebrow">Your task</div><h3>{T["title"]}</h3><div class="prose"><ol>' + "".join(f"<li>{s}</li>" for s in T["steps"]) + "</ol>"
      + "<p><b>Hints</b></p><ul>" + "".join(f"<li>{h}</li>" for h in T["hints"]) + f'</ul><p><b>Done when:</b> {T["doneWhen"]}</p></div></section>')
-group_close()
-group_open("review", "Review", plural(len(X["recap"]), "recap point") + " · " + plural(len(X["check"]), "question"))
 E = X["explainBack"]
 card("explain", "Explain it back", f'<section class="extra ido-card explain" id="explain"><div class="ido-eyebrow">Explain it back</div><p class="prose">{C.inline(E["prompt"])}</p><textarea aria-label="Your explanation"></textarea>'
      f'<details><summary>Compare with a model answer</summary><p class="prose">{C.inline(E["answer"])}</p></details></section>')
+# The assessment ends Practice (its id stays "check", the part name that search_index.py indexes)
+card("check", "Assessment", f'<details class="extra ido-card fold" id="check"><summary><span class="ido-eyebrow">Assessment</span><small>{plural(len(X["check"]), "question")}</small></summary>' + "".join(quiz(q) for q in X["check"]) + "</details>")
+group_close()
+group_open("recap-resources", "Recap and resources", plural(len(X["recap"]), "recap point") + " · " + plural(len(X["terms"]), "term") + " · " + plural(len(X["sources"]), "source"), "g-recap", fold=True)
 checks = "".join('<div class="ido-check is-done"><span class="ido-check__box"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span>' + r + "</span></div>" for r in X["recap"])  # one text item, so code inside can wrap
 card("recap", "Recap", f'<section class="extra ido-card" id="recap"><div class="ido-eyebrow">Recap</div><div style="display:grid;gap:9px;margin-top:8px">{checks}</div></section>')
-card("check", "Check yourself", f'<details class="extra ido-card fold" id="check"><summary><span class="ido-eyebrow">Check yourself</span><small>{len(X["check"])} questions</small></summary>' + "".join(quiz(q) for q in X["check"]) + "</details>")
-group_close()
-group_open("reference", "Reference", plural(len(X["terms"]), "term") + " · " + plural(len(X["sources"]), "source"))
-terms = "".join(f'<div><b>{esc(t["term"])}</b>{C.inline(t["plain"])}</div>' for t in X["terms"])
-card("terms", "Key terms", f'<section class="extra ido-card" id="terms"><div class="ido-eyebrow">Key terms</div><div class="terms" style="margin-top:8px">{terms}</div></section>')
+# Key terms: a grid of term cards (a list of terms and their meanings, so screen readers say "term" and "definition")
+terms = "".join(f'<div class="term"><dt>{esc(t["term"])}</dt><dd>{C.inline(t["plain"])}</dd></div>' for t in X["terms"])
+card("terms", "Key terms", f'<section class="extra ido-card" id="terms"><div class="ido-eyebrow">Key terms</div><dl class="terms">{terms}</dl></section>')
 D = X["deeper"]
 src = "".join(f'<li><a href="{esc(s["url"])}" target="_blank" rel="noopener">{esc(s["title"])}</a></li>' for s in X["sources"])
-card("deeper", "Go deeper", f'<section class="extra ido-card" id="deeper"><details class="fold"><summary><span class="ido-eyebrow">Go deeper</span><small>{D["minutes"]} min</small></summary><div class="prose">{lids(D["html"])}</div></details>'
+card("deeper", "Go deeper and sources", f'<section class="extra ido-card" id="deeper"><details class="fold"><summary><span class="ido-eyebrow">Go deeper</span><small>{D["minutes"]} min</small></summary><div class="prose">{lids(D["html"])}</div></details>'
      f'<div class="ido-eyebrow" style="margin-top:14px">Sources</div><ul class="prose">{src}</ul></section>')
 group_close()
 def toc_li(tid, mark, label): return f'<li><a href="#{tid}"><span class="tn">{mark}</span><span>{esc(label)}</span></a></li>'
@@ -139,32 +167,31 @@ while k < len(toc):
     if not grp: tocl.append(toc_li(*toc[k][:3])); k += 1; continue
     kids = []
     while k < len(toc) and toc[k][3] == grp: kids.append(toc_li(*toc[k][:3])); k += 1
-    tocl.append(f'<li class="toc-group"><a href="#{grp[0]}"><span class="tn">•</span><span>{esc(grp[1])}</span></a><ol>{"".join(kids)}</ol></li>')
+    tocl.append(f'<li class="toc-group {grp[2]}"><a href="#{grp[0]}"><span class="tn"><i class="g-dot" aria-hidden="true"></i></span><span>{esc(grp[1])}</span></a><ol>{"".join(kids)}</ol></li>')
 tocs = '<ol>' + "".join(tocl) + '</ol>'
 
 # Course contents
-weeks = json.load(open(REPO / "brief/index.json"))
-ORDER = [r["id"] for w in weeks for r in w["lessons"]]  # course day = place in the whole course, as on the main site
-def cday(lid): return f"Day {ORDER.index(lid) + 1}" if lid in ORDER else "Appendix"
 navh = ['<div class="nav__tools"><button data-all="open">Expand all</button><button data-all="close">Collapse all</button></div>']
-for w in weeks:
+for w in CORE + ([w for w in APPX if X["id"] in w["lessons"]]):  # the appendix shows only on an appendix lesson
     items = []
-    for j, r in enumerate(w["lessons"]):
+    for lid in w["lessons"]:
+        r = {"id": lid, "title": ltitle(lid)}
         cur = r["id"] == X["id"]
-        href = "#top" if cur else (f'../{r["id"]}/' if built(r["id"]) else f'../../#{r["id"]}')  # not redone yet: the older page on the main site
-        items.append(f'<a href="{href}"' + (' aria-current="page"' if cur else ('' if built(r["id"]) else ' data-old="1"')) + f'><span class="num">{j + 1}</span><span><b>{esc(r["title"])}</b><small>{cday(r["id"])}</small></span></a>')
-    op = " open" if w["week"] == X["week"] else ""
-    navh.append(f'<details{op}><summary>Week {w["week"]} · {esc(w["title"])}<small>{len(w["lessons"])}</small></summary>{"".join(items)}</details>')
+        href = "#top" if cur else (f'../{r["id"]}/' if built(r["id"]) else f'../../#{r["id"]}')  # no page in this design yet: the lesson in the course app
+        items.append(f'<a href="{href}" data-lid="{r["id"]}"' + (' aria-current="page"' if cur else ('' if built(r["id"]) else ' data-old="1"')) + f'><span class="num">{NUM[lid]}</span><span><b>{esc(r["title"])}</b></span></a>')
+    op = " open" if X["id"] in w["lessons"] else ""
+    navh.append(f'<details{op}><summary>{SEC[w["week"]]} · {esc(w["title"])}<small>{len(w["lessons"])}</small></summary>{"".join(items)}</details>')
 
-WT = next(w["title"] for w in weeks if w["week"] == X["week"])
-META = {"id": X["id"], "title": X["title"], "goal": L["goal"], "minutes": X["minutes"], "crumb": f"Week {X['week']} · {WT}  /  Lesson {X['day']} · {cday(X['id'])}"}
+_w = SEC_OF.get(X["id"], X["week"]); WT = next(w["title"] for w in SECS if w["week"] == _w)
+CRUMB = (f"Python appendix  /  Lesson {NUM[X['id']]}" if SEC.get(_w) == "A" else f"Section {SEC[_w]} · {WT}  /  Lesson {NUM[X['id']]}")
+META = {"id": X["id"], "title": X["title"], "goal": L["goal"], "minutes": X["minutes"], "crumb": CRUMB}
 iso = L["iso"]
 
 listen = ""
 if MEDIA.get("listen"):
     rate = "".join(f'<button data-rate="{r}" aria-pressed="{str(r == 1).lower()}">{n}</button>' for r, n in ((0.9, "Slow"), (1, "Medium"), (1.15, "Fast")))
     listen = (f'<div class="listen" id="listen"><button class="ido-btn ido-btn--pop listen__play" id="lsPlay" aria-label="Play the lesson audio"></button>'
-              f'<div class="listen__what"><b>Listen to this lesson</b><small id="lsVoice"></small></div>'
+              f'<div class="listen__what"><b>Listen to this lesson</b><small id="lsVoice"></small></div><span class="ido-tag ido-tag--mint listen__done" id="lsDone" hidden>{CHECK}Listened</span>'
               f'<input class="listen__bar" id="lsBar" type="range" min="0" max="1000" value="0" aria-label="Position">'
               f'<span class="listen__time" id="lsTime"></span><div class="seg" id="lsRate" role="group" aria-label="Speed">{rate}</div></div>')
 
@@ -176,7 +203,7 @@ if OPT.get("tour") and TJ.exists():
     MEDIA["tour"] = TM
 
 # Playlist: every lesson video in course order. A video is playable once its House 3D file exists.
-CF = json.load(open(REPO / "web/data/course-full.json"))
+CF = CF0
 WTS = {w["week"]: w["title"] for w in CF["weeks"]}
 NEWT = {v["slug"]: v["title"] for v in videos}
 def secs(mss):  # "3:30" -> 210
@@ -206,7 +233,7 @@ for lid in CF["order"]:
     for v in lesson_videos(lid, base):
         has = (OUT / base / "video" / f'{v["slug"]}-iso.mp4').exists()
         pl.append({"slug": v["slug"], "title": NEWT.get(v["slug"], v["title"]), "lid": lid, "ltitle": les["title"], "week": les["week"],
-                   "wtitle": WTS.get(les["week"], ""), "base": base, "has": has, "sec": vlen_of(v["slug"], base) if has else None})
+                   "wtitle": WTS.get(les["week"], ""), "n": NUM.get(lid, ""), "sn": sec_name(SEC_OF.get(lid, les["week"])), "base": base, "has": has, "sec": vlen_of(v["slug"], base) if has else None})
 MEDIA["playlist"] = pl
 # Audio playlist: every lesson's Listen track in course order. Each lesson writes audio/listen.json (voices, lengths,
 # chapters) so another lesson's page can list it and play it.
@@ -222,7 +249,7 @@ apl = []
 for lid in CF["order"]:
     les = CF["lessons"][lid]; base = "" if lid == X["id"] else f"../{lid}/"; sec = alen_of(base)
     apl.append({"lid": lid, "title": X["title"] if lid == X["id"] else les["title"], "week": les["week"], "wtitle": WTS.get(les["week"], ""),
-                "base": base, "has": sec is not None, "sec": sec})
+                "n": NUM.get(lid, ""), "sn": sec_name(SEC_OF.get(lid, les["week"])), "base": base, "has": sec is not None, "sec": sec})
 MEDIA["aplaylist"] = apl
 # the styles each video has: House 3D always; Manim only once it is rendered (owner: House 3D first, Manim later)
 MEDIA["styles"] = {v["slug"]: ["iso"] + (["manim"] if (OUT / "video" / f'{v["slug"]}-manim.mp4').exists() else []) for v in videos}
@@ -247,12 +274,17 @@ def media_ver(base):
 MEDIA["ver"] = {b: media_ver(b) for b in sorted({""} | {it["base"] for it in pl + apl if it["has"]})}
 
 ex = (SITE.parent.parent / "redo/site/shell.html").read_text()
+# The Style menu's markup is shared with the landing page (stylepop.html); a lesson page adds its Audio and video section.
+STYLE_AV = ('      <section class="sp-sec" aria-label="Audio and video">\n        <div class="sp-row"><span class="ido-eyebrow">Audio and video</span></div>\n'
+            '        <div class="sp-opts" id="vOpts"></div>\n      </section>')
 page = (ex.replace("{{TITLE}}", esc(X["title"]) + " · AI Engineer, from zero")
-          .replace("{{CSS}}", (SITE / "ds.css").read_text() + "\n" + (SITE / "lesson.css").read_text())
-          .replace("{{NAV}}", "".join(navh)).replace("{{BODY}}", "\n".join(body)).replace("{{LISTEN}}", listen).replace("{{TOC}}", tocs)
+          .replace("{{STYLEPOP}}", (SITE / "stylepop.html").read_text().rstrip("\n").replace("{{STYLE_AV}}", STYLE_AV))
+          .replace("{{CSS}}", (SITE / "ds.css").read_text() + "\n" + (SITE / "style.css").read_text() + "\n" + (SITE / "lesson.css").read_text())
+          .replace("{{NAV}}", "".join(navh)).replace("{{BODY}}", lids("\n".join(body))).replace("{{LISTEN}}", listen).replace("{{TOC}}", tocs)
           .replace("{{BUNDLE}}", (SITE / "bundle.js").read_text() + "\n" + (SITE / "library.js").read_text())
           .replace("{{SCENE}}", (SITE / f"scenes/{X['id']}.js").read_text())
           .replace("{{DATA}}", "window.LESSON_META = " + json.dumps(META, ensure_ascii=False) + ";\nwindow.LESSON_MEDIA = " + json.dumps(MEDIA, ensure_ascii=False).replace("</", "<\\/") + ";")
+          .replace("{{TRACK}}", (SITE / "track.js").read_text()).replace("{{STYLE_JS}}", (SITE / "style.js").read_text())
           .replace("{{APP}}", (SITE / "app.js").read_text()).replace("{{LESSON_JS}}", (SITE / "lesson.js").read_text())
           .replace("{{SEARCH}}", (SITE / "search.js").read_text())
           .replace("{{HIGHLIGHT}}", (SITE / "highlight.js").read_text()))

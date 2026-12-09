@@ -12,65 +12,7 @@ code, kbd, pre, .code { font-family: "JetBrains Mono", ui-monospace, monospace; 
 .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
 .brand mark { background: var(--green); padding: 0 3px; color: var(--ink); }
 a.brand { color: inherit; text-decoration: none; }
-.style-wrap { position: relative; display: flex; align-items: center; gap: 8px; }
-.stylebtn { width: 36px; height: 32px; display: grid; place-items: center; padding: 0; border: 1.2px solid var(--ink-2); border-radius: 8px; background: var(--next-tile); box-shadow: var(--shadow-ghost); color: var(--ink); cursor: pointer; }
-.stylebtn[aria-expanded="true"] { background: var(--green); border-color: var(--ink); box-shadow: var(--shadow-pop); }
-.switch { position: relative; width: 44px; height: 25px; border-radius: 13px; border: 1.2px solid var(--ink-2); background: var(--next-tile); box-shadow: var(--shadow-ghost); cursor: pointer; padding: 0; }
-.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: var(--ink); transition: transform .25s; }
-[data-theme="dark"] .switch::after { transform: translateX(19px); }
-.stylebtn:focus-visible, .switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-
-/* Style menu */
-.stylepop { position: absolute; top: calc(100% + 10px); right: 0; width: min(384px, calc(100vw - 24px)); max-height: min(86vh, 760px); overflow-y: auto; padding: 12px 14px 14px; display: grid; gap: 0; background: var(--card); border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: inset 0 1px 0 #ffffff59, 0 26px 50px -20px #3c281499; scrollbar-width: thin; }
-.stylepop[hidden] { display: none; }
-.stylepop__head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; }
-.stylepop__head b { font-size: 14px; font-weight: var(--w-head, 600); }
-.stylepop__small { height: 26px; padding: 0 10px; font-size: 11px; }
-/* three sections (Text, Colours, Audio and video), each a short stack with a hairline above it */
-.sp-sec { display: grid; gap: 8px; padding: 11px 0 12px; border-top: 1px solid var(--line); }
-.sp-sec:last-child { padding-bottom: 0; }
-.sp-row { display: flex; align-items: center; gap: 8px; min-height: 26px; }
-.sp-row > .seg, .sp-row > .sp-link { margin-left: auto; }
-.sp-row > .ido-eyebrow { color: var(--ink); }
-.sp-link { border: 0; background: none; padding: 2px 0; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); cursor: pointer; }
-.sp-link:hover { text-decoration-color: currentColor; }
-.palbar__mode, .fontbar__now { font-size: 11px; color: var(--muted); }
-.fontbar__now { margin-top: -2px; }
-/* fonts: a 3-column list of names drawn in their own face */
-.fontbar__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-height: 158px; overflow-y: auto; padding: 2px 4px 4px 2px; scrollbar-width: thin; }
-.fchip { position: relative; min-width: 0; height: 34px; padding: 0 8px; display: flex; align-items: center; gap: 5px; text-align: left; border: 1.2px solid var(--line-strong); border-radius: 8px; background: var(--next-tile); box-shadow: var(--shadow-ghost); color: var(--ink); cursor: pointer; }
-.fchip b { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fchip > i { position: absolute; top: -6px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; font: 700 8.5px/1 var(--font-mono); font-style: normal; background: var(--ink); color: var(--paper); box-shadow: 0 0 0 2px var(--card); }
-.fchip > i:last-of-type { right: -5px; } .fchip > i:nth-last-of-type(2) { right: 13px; }
-.fontbar__now i { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-right: 4px; border-radius: 50%; font: 700 8px/1 var(--font-mono); font-style: normal; background: var(--ink); color: var(--paper); vertical-align: -2px; }
-/* colours: a 4-column grid of swatch tiles */
-.palbar__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 2px; }
-.palbar__grp { grid-column: 1 / -1; padding: 4px 2px 0; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-/* the diagram floor grid takes the palette's tint (bundle.js draws it in the house tan, which a presentation attribute sets, so CSS wins) */
-pattern#ido-iso-grid path { stroke: var(--grid-line); }
-.pchip { min-width: 0; display: grid; gap: 5px; padding: 6px 6px 5px; border: 1.2px solid var(--line-strong); border-radius: 9px; background: var(--next-tile); box-shadow: var(--shadow-ghost); color: var(--ink); font: inherit; font-size: 11px; font-weight: 500; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.pchip__sw { display: flex; height: 14px; border: 1.2px solid var(--ink-2); border-radius: 5px; overflow: hidden; }
-.pchip__sw i { flex: 1; }
-.fchip[aria-pressed="true"], .pchip[aria-pressed="true"] { background: var(--green); border-color: var(--ink); box-shadow: var(--shadow-pop); }
-.fchip:focus-visible, .pchip:focus-visible, .sp-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-/* segmented controls */
-.seg { display: inline-flex; border: 1.2px solid var(--ink-2); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-ghost); }
-.seg button { min-height: 26px; padding: 0 10px; border: 0; background: var(--next-tile); font: inherit; font-size: 11.5px; font-weight: 500; color: var(--ink); cursor: pointer; }
-.seg button + button { border-left: 1.2px solid var(--ink-2); }
-.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--green); font-weight: 600; }
-.seg button:disabled { color: var(--muted); cursor: not-allowed; background: repeating-linear-gradient(135deg, var(--next-tile) 0 5px, var(--card-2) 5px 10px); }
-.seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
-/* A stepper: minus, the current value, plus (the score level) */
-.seg--step button { min-width: 30px; font-size: 14px; font-weight: 600; }
-.seg--step output { display: grid; place-items: center; min-width: 76px; padding: 0 8px; font-size: 11.5px; font-weight: 600; background: var(--next-tile); border-left: 1.2px solid var(--ink-2); border-right: 1.2px solid var(--ink-2); }
-.seg--step output + button { border-left: 0; }
-.seg--fill { display: flex; }
-.seg--fill button { flex: 1 1 auto; padding: 0 4px; font-size: 11px; }
-@media (max-width: 480px) { .seg--fill button { padding: 0 2px; font-size: 10.5px; } }  /* eight font groups fit a phone */
-/* audio and video: label left, control right */
-.sp-opts { display: grid; gap: 6px; }
-.dopt { display: flex; align-items: center; gap: 10px; font-size: 12px; min-height: 26px; }
-.dopt > span { flex: 1; color: var(--ink-2); }
+/* The Style menu and the header buttons are in style.css */
 
 /* Three columns; each side rail folds to a slim tab and the lesson takes the width */
 .layout { --navw: 248px; --tocw: 228px; display: grid; grid-template-columns: var(--navw) minmax(0, 1fr) var(--tocw); gap: 14px; padding: 14px 18px 28px; max-width: 1640px; margin: 0 auto; transition: grid-template-columns .25s ease; }
@@ -98,9 +40,9 @@ pattern#ido-iso-grid path { stroke: var(--grid-line); }
 .rail--nav summary small { margin-left: auto; font-weight: 500; font-size: 10px; color: var(--muted); }
 .rail--nav summary:hover { background: var(--card-2); }
 .rail--nav a { display: flex; gap: 10px; align-items: flex-start; padding: 7px 8px; margin-bottom: 2px; border: 1.2px solid transparent; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 12.3px; line-height: 1.3; }
-.rail--nav a small { display: block; margin-top: 2px; font-size: 10.5px; color: var(--muted); }
 .rail--nav a b { font-weight: 500; }
-.rail--nav a .num { flex: none; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; border: 1.2px solid var(--line-strong); font-size: 10px; font-weight: 600; }
+/* the lesson number, as on the landing page course map (1 to 121, A1 to A7): a pill wide enough for three digits */
+.rail--nav a .num { flex: none; display: grid; place-items: center; min-width: 27px; height: 21px; padding: 0 3px; box-sizing: border-box; border-radius: 11px; border: 1.2px solid var(--line-strong); font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .rail--nav a:hover { background: var(--card-2); }
 .rail--nav a[aria-current="page"] { background: var(--next-tile); border-color: var(--ink-2); box-shadow: var(--shadow-ghost); }
 .rail--nav a[aria-current="page"] b { font-weight: var(--w-head, 600); }
@@ -114,6 +56,27 @@ pattern#ido-iso-grid path { stroke: var(--grid-line); }
 .main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .head { padding: 16px 20px 14px; }
 .crumb { font-size: 11.5px; color: var(--muted); }
+.head__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+/* Progress: Mark as done (in the head and at the end of the lesson); a check in the course contents */
+.donebtn { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 9px; border: 1.2px solid var(--ink-2); border-radius: var(--radius-btn); background: var(--next-tile); box-shadow: var(--shadow-ghost); font: inherit; font-size: 12.5px; font-weight: var(--w-head, 600); color: var(--ink); white-space: nowrap; cursor: pointer; }
+.donebtn__box { display: grid; place-items: center; width: 16px; height: 16px; border: 1.3px solid var(--line-strong); border-radius: 4px; background: var(--card); }
+.donebtn__box svg { display: block; width: 10px; height: 10px; opacity: 0; }
+.donebtn:hover .donebtn__box { border-color: var(--ink-2); }
+.donebtn[aria-pressed="true"] { background: var(--green); border-color: var(--ink); box-shadow: var(--shadow-pop); }
+.donebtn[aria-pressed="true"] .donebtn__box { background: var(--next-tile); border-color: var(--ink); }
+.donebtn[aria-pressed="true"] .donebtn__box svg { opacity: 1; }
+.donebtn:active { transform: translate(.5px, 1px); box-shadow: none; }
+.donebtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.donebtn[hidden], .endcard[hidden] { display: none; }
+.endcard { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; padding: 16px 20px; }
+.endcard > div { flex: 1 1 320px; min-width: 0; }
+.endcard__h { margin: 0 0 4px; font-size: calc(13.5px * var(--text-scale)); font-weight: var(--w-label, 650); letter-spacing: .07em; text-transform: uppercase; color: var(--ink); }
+.endcard__p { margin: 0; font-size: calc(13px * var(--text-scale)); line-height: 1.5; color: var(--muted); }
+.rail__title { display: grid; gap: 3px; min-width: 0; }
+.nav__count { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rail--nav a.is-done .num { font-size: 0; background: var(--green); border-color: var(--ink); }
+.rail--nav a.is-done .num::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid var(--ink); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
 .head__row { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-top: 6px; flex-wrap: wrap; }
 h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: var(--w-head, 600); letter-spacing: -.4px; }
 .intro { margin: 8px 0 0; font-size: calc(12.5px * var(--text-scale)); line-height: 1.5; color: var(--muted); }
@@ -128,6 +91,8 @@ h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: var(--w-head, 6
 .listen__what small { font-size: 10.5px; color: var(--muted); }
 .listen__bar { flex: 1 1 160px; min-width: 120px; accent-color: var(--green-3); }
 .listen__time { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 74px; text-align: right; }
+.listen__done { flex: none; }
+.listen__done[hidden], .vidcard__done[hidden], .ido-ctl[hidden] { display: none; }
 
 /* The stage keeps the design system; reading text scales with the Text size choice */
 .ido-stage__cap { font-size: calc(13px * var(--text-scale)); }
@@ -136,7 +101,7 @@ h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: var(--w-head, 6
 /* Lesson body: prose fills the card, justified */
 .sec, .extra { padding: 18px 24px 20px; }
 .eyebrow-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-/* Block labels: the heading of a block (The code, Recap, Check yourself) and the part label above a card title */
+/* Block labels: the heading of a block (The code, Recap, Assessment) and the part label above a card title */
 .main .ido-eyebrow { font-size: calc(13.5px * var(--text-scale)); font-weight: var(--w-label, 650); letter-spacing: .07em; color: var(--ink-2); }
 .main .ido-card > .ido-eyebrow { display: block; margin-bottom: 14px; }
 .main .ido-card > .ido-eyebrow + h3 { margin-top: -6px; }
@@ -146,9 +111,11 @@ h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: var(--w-head, 6
 .prose ul, .prose ol { margin: 0 0 12px; padding-left: 22px; }
 .prose li { margin: 4px 0; }
 .prose strong { font-weight: 650; background: linear-gradient(transparent 60%, var(--green) 60%); padding: 0 2px; }
-.prose a { color: var(--ink); text-decoration-color: var(--violet); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose a, .ido-callout a { color: var(--ink); text-decoration-color: var(--violet); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.ido-callout--insight a { text-decoration-color: var(--violet-tile-line); }
 .prose code, .tryit code, .ido-callout code, .quiz code, .ido-stage__cap code { font-size: .88em; padding: 1px 5px; border-radius: 5px; background: var(--code-bg); border: 1px solid var(--line); }
-.lid { font-weight: 500; padding: 0 5px; border-radius: 6px; border: 1.2px solid var(--line-strong); background: var(--card-2); text-decoration: none; color: var(--ink); font-size: .9em; }
+/* a reference to another lesson: "Lesson N: title" in a chip that may wrap onto the next line */
+.lid { font-weight: 500; padding: 0 5px; border-radius: 6px; border: 1.2px solid var(--line-strong); background: var(--card-2); text-decoration: none; color: var(--ink); font-size: .9em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .tryit { margin-top: 14px; border: 1.4px solid var(--ink-2); border-radius: var(--radius-callout); background: var(--green-tile); box-shadow: var(--shadow-ghost); padding: 12px 16px; }
 .tryit__head { display: flex; align-items: center; gap: 10px; font-weight: var(--w-head, 600); font-size: calc(13.5px * var(--text-scale)); }
 .tryit ol { margin: 8px 0 6px; padding-left: 20px; font-size: calc(13.5px * var(--text-scale)); line-height: 1.6; }
@@ -158,13 +125,44 @@ h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: var(--w-head, 6
 .refs a { font-size: 11.5px; font-weight: 500; color: var(--ink); text-decoration: none; padding: 4px 10px; border-radius: 999px; border: 1.2px solid var(--line-strong); background: var(--card-2); }
 .refs a::before { content: "↗ "; }
 .soon { padding: 12px 18px; font-size: 12.5px; color: var(--muted); border: 1.3px dashed var(--line-strong); border-radius: var(--radius-card); }
-/* Groups (Theory, Practice, Review, Reference): each run of cards sits in one recessed tray, under a head that names the group and counts what is in it */
-.group { display: flex; flex-direction: column; gap: 12px; padding: 10px; border-radius: calc(var(--radius-card) + 6px); background: color-mix(in srgb, var(--line-soft) 55%, var(--paper)); box-shadow: inset 0 1px 2px #503c231a, inset 0 0 0 1px color-mix(in srgb, var(--line) 75%, transparent); }
-[data-theme="dark"] .group { background: color-mix(in srgb, var(--line-soft) 70%, var(--paper)); box-shadow: inset 0 1px 3px #00000059, inset 0 0 0 1px var(--line); }
+/* Groups (Theory, Practice, Recap and resources): each run of cards sits in one recessed tray, under a head that names the group and counts what is in it.
+   Each group has its own colour. --g is a theme token with a light and a dark value (--violet, --orange, --mint); the tray and its cards mix it
+   into the palette's own paper and card colours, so the tints follow light, dark and every palette. --g-mark is the stronger material colour of
+   the small marks: the square by the group name and the bar beside its entries in "On this page". */
+.g-theory { --g: var(--violet); --g-mark: var(--purple-side-b); }
+.g-practice { --g: var(--orange); --g-mark: var(--orange-side-b); }
+.g-recap { --g: var(--mint); --g-mark: var(--green-side-b); }
+.group { --g-tray: 50%; --g-card: 30%; display: flex; flex-direction: column; gap: 12px; padding: 10px; border-radius: calc(var(--radius-card) + 6px); background: color-mix(in srgb, var(--g) var(--g-tray), var(--paper)); box-shadow: inset 0 1px 2px #503c231a, inset 0 0 0 1px color-mix(in srgb, var(--line) 75%, transparent); }
+[data-theme="dark"] .group { --g-tray: 45%; --g-card: 24%; box-shadow: inset 0 1px 3px #00000059, inset 0 0 0 1px var(--line); }
+.group .ido-card { background: color-mix(in srgb, var(--g) var(--g-card), var(--card)); }
 .group__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 4px 8px 0; }
-.group__title { margin: 0; font-size: calc(13.5px * var(--text-scale)); font-weight: var(--w-label, 650); letter-spacing: .07em; text-transform: uppercase; color: var(--ink); }
-.group__meta { font-size: calc(12px * var(--text-scale)); color: var(--muted); font-variant-numeric: tabular-nums; }
-@media (max-width: 640px) { .group { padding: 6px; gap: 10px; } }
+.group__title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: calc(13.5px * var(--text-scale)); font-weight: var(--w-label, 650); letter-spacing: .07em; text-transform: uppercase; color: var(--ink); }
+.g-dot, .group__title::before { content: ""; flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--g-mark); border: 1.2px solid var(--ink-2); box-sizing: border-box; }
+/* the counts sit on the tinted tray: a step closer to ink than --muted keeps them at WCAG AA (4.5:1) in every palette */
+.group__meta { font-size: calc(12px * var(--text-scale)); color: color-mix(in srgb, var(--muted) 70%, var(--ink)); font-variant-numeric: tabular-nums; }
+/* Recap and resources folds: the head is one wide row to click (name, counts, then the arrow box); the learner's choice is kept (lesson.js) */
+.group--fold { display: block; }
+.group--fold > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 14px; padding: 4px 4px 4px 8px; border-radius: 10px; }
+.group--fold > summary::-webkit-details-marker { display: none; }
+.group--fold > summary:hover { background: color-mix(in srgb, var(--g) 45%, var(--next-tile)); }
+.group--fold > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.group--fold .group__meta { justify-self: end; text-align: right; }
+.group__chev { width: 28px; height: 28px; display: grid; place-items: center; border: 1.2px solid var(--ink-2); border-radius: 7px; background: var(--next-tile); box-shadow: var(--shadow-ghost); }
+.group__chev::after { content: ""; width: 7px; height: 7px; border-right: 1.8px solid var(--ink); border-bottom: 1.8px solid var(--ink); transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+.group--fold[open] .group__chev::after { transform: translateY(2px) rotate(-135deg); }
+.group__body { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+/* "On this page": a bar in the group colour runs beside the group's parts; the part in view still takes the ink bar */
+.ido-toc .toc-group > ol { margin-left: 4px; border-left: 3px solid var(--g-mark); }
+.ido-toc .toc-group > ol a { margin-left: -3px; border-left-width: 3px; padding-left: 17px; }
+.ido-toc .toc-group > a .tn { display: grid; place-items: center; }
+@media (max-width: 640px) {
+  .group { padding: 6px; gap: 10px; }
+  .group__body { gap: 10px; margin-top: 10px; }
+  .group--fold > summary { grid-template-columns: 1fr auto; }
+  .group--fold .group__title { grid-column: 1; }
+  .group--fold .group__meta { grid-column: 1; grid-row: 2; justify-self: start; text-align: left; }
+  .group__chev { grid-column: 2; grid-row: 1 / span 2; }
+}
 
 /* Code: the IntelliJ Islands look, Islands Light in light mode and Islands Dark in dark mode. Islands Light uses the editor
    scheme "Light" and Islands Dark its own "Islands Dark" scheme. The colors come from IntelliJ IDEA 2026.1
@@ -231,7 +229,7 @@ pre.cx code { padding: 0; border: 0; border-radius: 0; background: none; font-si
 .quiz.is-answered .ido-choice:hover { background: none; }
 .quiz + .quiz { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
 
-/* Folding sections (Check yourself, Go deeper) */
+/* Folding sections (Assessment, Go deeper) */
 details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; }
 details.fold > summary::-webkit-details-marker { display: none; }
 details.fold > summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 1.8px solid var(--ink-2); border-bottom: 1.8px solid var(--ink-2); transform: rotate(45deg); transition: transform .15s; }
@@ -239,25 +237,33 @@ details.fold[open] > summary::after { transform: rotate(-135deg); }
 details.fold > summary small { font-size: calc(11.5px * var(--text-scale)); color: var(--muted); }
 details.fold[open] > summary { margin-bottom: 16px; }
 
-.terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
-.terms div { border: 1.2px solid var(--line); border-radius: 10px; padding: 9px 12px; background: var(--card-2); font-size: calc(12.8px * var(--text-scale)); line-height: 1.5; }
-.terms b { display: block; font-weight: var(--w-head, 600); margin-bottom: 2px; }
+/* Key terms: a grid of term cards, three columns at most and one on a phone. Each card is the term as a small heading, then what it means. */
+.terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(210px, calc((100% - 24px) / 3))), 1fr)); gap: 12px; margin: 0; }
+.term { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 10px 13px 12px; border: 1.2px solid var(--ink-2); border-radius: 10px; background: color-mix(in srgb, var(--g, var(--mint)) 55%, var(--next-tile)); box-shadow: var(--shadow-ghost); }
+.term dt { font-size: calc(13.8px * var(--text-scale)); font-weight: var(--w-head, 600); line-height: 1.3; color: var(--ink); overflow-wrap: anywhere; }
+.term dd { margin: 0; font-size: calc(12.8px * var(--text-scale)); line-height: 1.5; color: var(--ink-2); }
+.term dd code { font-size: .88em; padding: 1px 5px; border-radius: 5px; background: var(--code-bg); border: 1px solid var(--line); }
 .explain textarea { width: 100%; min-height: 96px; font: inherit; font-size: calc(13px * var(--text-scale)); padding: 10px; border-radius: 10px; border: 1.3px solid var(--line-strong); background: var(--card); color: var(--ink); }
 .explain details > summary { cursor: pointer; font-weight: var(--w-head, 600); font-size: 13px; margin-top: 10px; }
 
 /* Videos */
 .vidcard { padding: 14px; }
-.vidcard__head > .ido-tag { white-space: nowrap; flex: none; }
+.vidcard__tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: none; }
+.vidcard__tags .ido-tag { white-space: nowrap; }
 .vidcard__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 2px 4px 14px; }
 .vidcard__head b { font-size: 19px; font-weight: var(--w-head, 600); letter-spacing: -.1px; }
 .vid { display: grid; gap: 10px; }
 .vid video { width: 100%; aspect-ratio: 16 / 9; border-radius: 9px; border: 1.2px solid var(--ink-2); background: #0c0c0e; display: block; }
 .vid__frame { position: relative; }
+/* With controlsList="nofullscreen" (app.js sets it where this page's full screen works) Chrome still draws its full-screen
+   button, greyed out; hide it, as this page has its own button beside the speeds */
+.vid video[controlslist~="nofullscreen"]::-webkit-media-controls-fullscreen-button { display: none; }
 .vid__cap { position: absolute; left: 6%; right: 6%; bottom: 66px; display: flex; justify-content: center; pointer-events: none; }
 .vid__cap span { max-width: 100%; padding: 5px 12px; border-radius: 8px; background: #1d1b18d9; color: #fbf7f1; font: 600 clamp(11px, 1.35vw, 16px)/1.4 var(--text-font, Comfortaa); text-align: center; }
 .vid__cap:empty { display: none; }
 .vid__meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .vid__meta small { display: block; font-size: 11.5px; color: var(--muted); }
+.vid__tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 
 /* Playlist theatre */
 .theater { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px; background: #14110ecc; backdrop-filter: blur(3px); }
@@ -269,6 +275,42 @@ details.fold[open] > summary { margin-bottom: 16px; }
 .theater__head small { font-size: 11.5px; color: var(--muted); }
 .theater__nav { display: flex; align-items: center; gap: 6px; }
 .theater__nav small { margin-left: 6px; }
+.theater__what { min-width: 0; }
+.theater__tools { display: flex; align-items: center; gap: 6px; flex: none; }
+.theater__box:not(.is-fs) .fs-only, .theater__box.is-fs .fs-hide { display: none; }
+.fsbtn { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px 0 8px; border: 1.2px solid var(--ink-2); border-radius: 7px; background: var(--next-tile); box-shadow: var(--shadow-ghost); color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.fsbtn svg { display: block; width: 15px; height: 15px; }
+.fsbtn[aria-expanded="true"] { background: var(--green); border-color: var(--ink); }
+.fsbtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* Full screen is on the playlist player's box (app.js): the video fits the screen; the title bar and the playlist lie over it */
+.theater__box.is-fs { display: block; position: relative; width: 100vw; height: 100vh; max-height: none; padding: 0; border: 0; border-radius: 0; background: #000; box-shadow: none; overflow: hidden; }
+.is-fs .theater__main, .is-fs .vid, .is-fs .vid__frame { display: block; height: 100%; }
+.is-fs .vid video { width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; object-fit: contain; }
+.is-fs .vid__meta { display: none; }
+.is-fs .vid__cap { bottom: 76px; }
+.is-fs .vid__cap span { font-size: clamp(16px, 1.9vw, 34px); }
+.is-fs .theater__head { position: absolute; z-index: 2; top: 0; left: 0; right: 0; align-items: center; padding: 14px 20px 46px; background: linear-gradient(#000000b8, #0000005c 62%, #0000); color: #fff; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.is-fs.is-ui .theater__head { opacity: 1; pointer-events: auto; }
+.is-fs .theater__head b { font-size: 19px; text-shadow: 0 1px 3px #0009; }
+.is-fs .theater__head small { font-size: 13px; color: #ffffffcc; }
+.is-fs .theater__tools .fsbtn:focus-visible, .is-fs .theater__tools .ido-ctl:focus-visible { outline-color: #fff; }
+.is-fs.is-idle, .is-fs.is-idle * { cursor: none; }
+.is-fs .ido-pl { display: none; }
+.is-fs.is-pl .ido-pl { display: flex; position: absolute; z-index: 3; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); max-height: none; border: 0; border-left: 1px solid var(--line-strong); border-radius: 0; box-shadow: -18px 0 40px -20px #000; }
+.is-fs.is-pl .theater__head { right: min(380px, 92vw); }
+.is-fs.is-pl .vid__cap { right: calc(min(380px, 92vw) + 3%); }
+.ido-pl__tools .ido-pl__x { display: grid; place-items: center; width: 26px; padding: 0; }
+.ido-pl__x svg { display: block; width: 12px; height: 12px; }
+/* A phone: the title takes its own line above the tools; the playlist takes the whole screen and has its own close button */
+@media (max-width: 640px) {
+  .is-fs .theater__head { flex-wrap: wrap; gap: 8px; padding: 10px 12px 30px; }
+  .is-fs .theater__what { flex: 1 1 100%; }
+  .is-fs .theater__tools { margin-left: auto; }
+  .is-fs .theater__head b { font-size: 16px; }
+  .is-fs .theater__head small { font-size: 12px; }
+  .is-fs.is-pl .ido-pl { width: 100vw; border-left: 0; }
+  .is-fs.is-pl .theater__head { display: none; }
+}
 .ido-pl { max-height: calc(100vh - 64px); }
 /* Audio playlist: a side panel with its own player above the course audio list. The track keeps playing when it closes. */
 .stylebtn.is-playing { position: relative; }
@@ -301,7 +343,7 @@ details.fold[open] > summary { margin-bottom: 16px; }
 .apl__chapters button:hover { background: var(--card); }
 .apl__chapters button.is-now { background: var(--green-tile); border-color: var(--green-tile-line); color: var(--ink); }
 .apl .ido-pl { flex: 1 1 auto; min-height: 280px; max-height: none; }
-@media (prefers-reduced-motion: reduce) { .stylebtn.is-playing::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .stylebtn.is-playing::after { animation: none; } .is-fs .theater__head { transition: none; } }
 
 /* Narrow screens */
 @media (max-width: 980px) {
