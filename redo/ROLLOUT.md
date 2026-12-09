@@ -110,6 +110,7 @@ bash redo/pipeline/anyrender.sh LID [--voices=algieba]
 - The probe is quick and lesson.py still takes the real lock, so a lost race only means a short wait.
 - If the second Mac is off, it renders here. `AFZ_LOCAL=1` renders here only.
 - A render that already waits on one Mac stays there. Use the dispatcher for the next one.
+- Render only what changed: `--only=SLUG,...` (the full slug, or the part after "LID-") limits render, stills and estills to those videos, so a live first video is not rendered again. `--styles=iso` skips Manim. Both pass through the dispatcher and `remote.sh`, for example `anyrender.sh w09d5 --only=retries,update --styles=iso`. A worktree needs main's lesson.py for these; the dispatcher stops and says how if the copy is older.
 - In a worktree that is older than this section, run the main checkout's copy by its full path, from inside the worktree.
 
 ## Diagram kinds: iso first, mix in a few

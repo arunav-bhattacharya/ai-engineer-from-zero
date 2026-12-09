@@ -8,6 +8,11 @@ set -uo pipefail
 L=${1:-}; shift || true
 [[ $L =~ ^(w[0-9]{2}(d[0-9]+|s)?|pyd[0-9]+)$ ]] || { echo "usage: anyrender.sh LID [ARGS ...]  (bad lesson id: '$L')"; exit 2; }
 R=$(git rev-parse --show-toplevel) || exit 2; cd "$R" || exit 2
+# an older lesson.py ignores --only and --styles and renders every video in both styles: stop instead
+case " $* " in *" --only="*|*" --styles="*)
+  grep -q '^def picked' redo/pipeline/lesson.py || { echo "[anyrender] this worktree's lesson.py has no --only or --styles. Take main's copy first (check git diff for your own changes):"
+    echo "  git show redo/w01d4-sample:redo/pipeline/lesson.py > redo/pipeline/lesson.py"; exit 2; };;
+esac
 H=${AFZ_REMOTE:-mac2}
 SSH=(ssh -o BatchMode=yes -o ConnectTimeout=10)
 LK='~/.cache/afz-redo/render.lock'

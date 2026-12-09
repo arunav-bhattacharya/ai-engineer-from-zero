@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """One lesson through the redo pipeline, the same way for every lesson.
 
-usage: python3 redo/pipeline/lesson.py LID STAGE [STAGE ...] [--voices=algieba] [--jobs=4]
+usage: python3 redo/pipeline/lesson.py LID STAGE [STAGE ...] [--voices=algieba] [--jobs=4] [--only=SLUG,...] [--styles=iso]
+  --only=SLUG,...  stills, estills and render touch only these videos (the full slug, or the part after "LID-"),
+                   so a lesson that gets a new video does not render its live videos again
+  --styles=iso     render House 3D only, no Manim (default: iso,manim)
 
 Sources (written by hand, per the isometric-lesson-diagrams skill):
   redo/content/LID.json             the lesson (content/v2 schema plus an "iso" block)
@@ -77,6 +80,21 @@ def machine_lock(kind):
 
 def videos():
     return sorted((C / "videos").glob(f"{LID}-*.json"))
+
+
+def picked():
+    """The videos that stills, estills and render touch: all of them, or only those that --only names."""
+    return [v for v in videos() if ONLY is None or v.stem in ONLY]
+
+
+ONLY = None
+if opt.get("only"):
+    ONLY = {s if s.startswith(LID + "-") else f"{LID}-{s}" for s in opt["only"].split(",") if s}
+    bad = ONLY - {v.stem for v in videos()}
+    if bad: sys.exit(f"--only: {LID} has no video {', '.join(sorted(bad))} (it has: {', '.join(v.stem for v in videos())})")
+    print(f"  only: {', '.join(sorted(ONLY))}", flush=True)
+STYLES = set(opt.get("styles", "iso,manim").split(","))
+if STYLES - {"iso", "manim"} or "iso" not in STYLES: sys.exit("--styles: iso or iso,manim")
 
 
 def run(cmd, **kw):
@@ -160,7 +178,7 @@ def scene_class(py):
 
 def stills():
     env = dict(os.environ, PPTR=PPTR)
-    for v in videos():
+    for v in picked():
         slug = v.stem
         run(["node", HERE / "render_iso.js", REPO / f"redo/videos/{slug}.iso.js", OUT / f"video/{slug}.timeline.json", WORK / f"{slug}-iso.mp4",
              f"--stills={WORK / 'stills' / slug}"], env=env)
@@ -169,7 +187,7 @@ def stills():
 def render():
     lk = machine_lock("render")
     env = dict(os.environ, PPTR=PPTR)
-    for v in videos():
+    for v in picked():
         slug = v.stem; tl = OUT / f"video/{slug}.timeline.json"
         # House 3D: parts render in .work, the joined file and its poster go to the page
         part = WORK / f"{slug}-iso.mp4"
@@ -178,6 +196,7 @@ def render():
         # Manim: 2560 x 1440, 30 fps, scenes wait for their lines by start time. Optional: House 3D first, Manim later.
         py = REPO / f"redo/videos/{slug}.manim.py"
         if not py.exists(): print(f"  {slug}: no Manim source yet, House 3D only"); continue
+        if "manim" not in STYLES: print(f"  {slug}: --styles=iso, no Manim render"); continue
         cls = scene_class(py); md = WORK / "manim"
         run([MPY, "-m", "manim", "-r", "2560,1440", "--fps", "30", "--media_dir", md, "--disable_caching", "-v", "WARNING", py, cls],
             env=dict(os.environ, TIMELINE=str(tl)))
@@ -207,7 +226,7 @@ def stage():
 def estills():
     """A timeline guessed from the script (2.6 words a second plus the pacing pauses), for stills before any voice exists."""
     env = dict(os.environ, PPTR=PPTR)
-    for v in videos():
+    for v in picked():
         V = json.load(open(v)); t = 0.0; sc = []
         for scn in V["scenes"]:
             st = t; t += 0.8; L = []
