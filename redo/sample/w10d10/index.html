@@ -379,20 +379,16 @@ h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: var(--w-head, 6
 .refs a::before { content: "↗ "; }
 .soon { padding: 12px 18px; font-size: 12.5px; color: var(--muted); border: 1.3px dashed var(--line-strong); border-radius: var(--radius-card); }
 /* Groups (Theory, Practice, Recap and resources): each run of cards sits in one recessed tray, under a head that names the group and counts what is in it.
-   The owner wants each tray in one fixed colour that no palette moves (one value for light, one for dark), and the cards inside in the palette's
+   The owner wants each tray in one fixed pastel that no palette or theme moves (the same in light and dark), and the cards inside in the palette's
    own card colour. So these are plain hex values on purpose: --g-fix is the tray, --g-mark the stronger colour of the small marks (the square by
    the group name and the bar beside its entries in "On this page"), --g-ink and --g-meta the text that sits on the tray. "On this page" puts
    each group's entries on the same tray colour. --g stays the palette's own tint, for the term cards inside. */
 .g-theory { --g: var(--violet); --g-fix: #e7ddf5; --g-mark: #a58bd6; }
 .g-practice { --g: var(--orange); --g-fix: #fcdcbd; --g-mark: #e8975a; }
 .g-recap { --g: var(--mint); --g-fix: #dff0de; --g-mark: #86bd70; }
-[data-theme="dark"] .g-theory { --g-fix: #392c46; --g-mark: #9d84c9; }
-[data-theme="dark"] .g-practice { --g-fix: #433528; --g-mark: #d4955c; }
-[data-theme="dark"] .g-recap { --g-fix: #31432d; --g-mark: #86b979; }
+/* the trays stay pastel in dark mode too, so the text on them is dark ink in both themes */
 :is(.g-theory, .g-practice, .g-recap) { --g-ink: #1d1b18; --g-meta: #4e4841; }
-[data-theme="dark"] :is(.g-theory, .g-practice, .g-recap) { --g-ink: #f2ebe0; --g-meta: #d2c8b9; }
 .group { display: flex; flex-direction: column; gap: 12px; padding: 10px; border-radius: calc(var(--radius-card) + 6px); background: var(--g-fix); box-shadow: inset 0 1px 2px #503c231a, inset 0 0 0 1px #503c2324; }
-[data-theme="dark"] .group { box-shadow: inset 0 1px 3px #00000059, inset 0 0 0 1px #ffffff14; }
 .group__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 4px 8px 0; }
 .group__title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: calc(13.5px * var(--text-scale)); font-weight: var(--w-label, 650); letter-spacing: .07em; text-transform: uppercase; color: var(--g-ink); }
 .g-dot, .group__title::before { content: ""; flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--g-mark); border: 1.2px solid var(--g-ink); box-sizing: border-box; }
@@ -405,8 +401,8 @@ h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: var(--w-head, 6
 .group--fold > summary:hover { background: color-mix(in srgb, var(--g-fix) 90%, var(--g-ink)); }
 .group--fold > summary:focus-visible { outline: 2px solid var(--g-ink); outline-offset: 2px; }
 .group--fold .group__meta { justify-self: end; text-align: right; }
-.group__chev { width: 28px; height: 28px; display: grid; place-items: center; border: 1.2px solid var(--ink-2); border-radius: 7px; background: var(--next-tile); box-shadow: var(--shadow-ghost); }
-.group__chev::after { content: ""; width: 7px; height: 7px; border-right: 1.8px solid var(--ink); border-bottom: 1.8px solid var(--ink); transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+.group__chev { width: 28px; height: 28px; display: grid; place-items: center; border: 1.2px solid var(--g-ink); border-radius: 7px; background: color-mix(in srgb, var(--g-fix) 55%, #fff); box-shadow: 0 1.5px 0 #503c2340; }
+.group__chev::after { content: ""; width: 7px; height: 7px; border-right: 1.8px solid var(--g-ink); border-bottom: 1.8px solid var(--g-ink); transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
 .group--fold[open] .group__chev::after { transform: translateY(2px) rotate(-135deg); }
 .group__body { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 /* "On this page": each group's entries sit on the group's tray colour, with a bar in its mark colour; the part in view keeps the palette's ink bar */
