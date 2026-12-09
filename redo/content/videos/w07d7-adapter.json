@@ -1,0 +1,87 @@
+{
+ "slug": "w07d7-adapter",
+ "title": "One adapter hides the shape of your bot",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The gate says no on every pull request. But the suite talks to your bot through one small file, the adapter.",
+    "So before you write a runner, ask one question. What happens to the suite when the bot changes?"
+   ]
+  },
+  {
+   "id": "breaks",
+   "beat": "PAIN",
+   "lines": [
+    "Your bot changes often. Search settings change, and later the bot becomes an agent.",
+    "If every check knows how the bot returns its answer, every check breaks each time."
+   ]
+  },
+  {
+   "id": "shape",
+   "beat": "SHOW",
+   "lines": [
+    "So only bot dot py knows how your bot works. The answer function returns the answer text and the hits, the chunks that search found.",
+    "The ask function turns them into a plain dict with four keys: question, answer, chunks and cited. The checks, the judge and the runner read only that dict."
+   ]
+  },
+  {
+   "id": "plug",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a travel plug adapter. Your laptop charger stays the same in every country. Only the small adapter changes to fit the wall.",
+    "Map it. The checks and the runner are the charger, and the bot is the wall. And bot dot py is the adapter."
+   ]
+  },
+  {
+   "id": "changes",
+   "beat": "SHOW",
+   "lines": [
+    "When your bot changes shape, change bot dot py and nothing else. A new name or module for the answer function? Change the import.",
+    "The hits use other keys? Change chunk I D. The bot returns its cited I Ds directly? Fill cited from those I Ds, and skip the parse of the markers."
+   ]
+  },
+  {
+   "id": "smoke",
+   "beat": "SHOW",
+   "lines": [
+    "After any change, ask the adapter one question, such as when does AutoPay run.",
+    "Then check that chunks and cited hold real chunk names. The rest of the suite works as before."
+   ]
+  },
+  {
+   "id": "flip",
+   "beat": "SHOW",
+   "lines": [
+    "The runner calls ask three times for each case. A case that flips between runs shows up as two of three.",
+    "Look at it, even when the total rate looks fine. A flip in the suite becomes a wrong answer for one customer later."
+   ]
+  },
+  {
+   "id": "tags",
+   "beat": "SHOW",
+   "lines": [
+    "Two tags block a change, whatever the rate. A P I I case holds personal data, such as a card number. An adversarial case tries to trick the bot.",
+    "One failure in either tag makes the runner exit with code one, and C I stops the merge."
+   ]
+  },
+  {
+   "id": "margin",
+   "beat": "BREAK",
+   "lines": [
+    "One more number sits next to the rate: the margin of error. With twenty-one cases at eighty percent, it comes to about seventeen points.",
+    "The Quarkus LangChain4j docs make the same point. When two confidence intervals overlap, you cannot tell the two scores apart."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So keep the shape of your bot in one file, and hand the rest of the suite a plain dict. Read the flips, and respect the margin.",
+    "Next, you read the scorecard from the top."
+   ]
+  }
+ ]
+}

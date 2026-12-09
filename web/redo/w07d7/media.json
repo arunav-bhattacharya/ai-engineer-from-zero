@@ -4,6 +4,24 @@
  ],
  "videos": [
   {
+   "slug": "w07d7-adapter",
+   "title": "One adapter hides the shape of your bot",
+   "after": 2,
+   "duration": 157.261
+  },
+  {
+   "slug": "w07d7-ci",
+   "title": "Let a grid pick the settings",
+   "after": 5,
+   "duration": 136.582
+  },
+  {
+   "slug": "w07d7-scorecard",
+   "title": "Read the scorecard, and run it in CI",
+   "after": 4,
+   "duration": 158.047
+  },
+  {
    "slug": "w07d7-suite",
    "title": "The suite: adapter, trials and the gate",
    "after": 2,
@@ -11,6 +29,292 @@
   }
  ],
  "cues": {
+  "w07d7-adapter": [
+   [
+    0.4,
+    7.455,
+    "The gate says no on every pull request. But the suite talks to your bot through one small file, the adapter."
+   ],
+   [
+    7.955,
+    13.148,
+    "So before you write a runner, ask one question. What happens to the suite when the bot changes?"
+   ],
+   [
+    14.148,
+    20.07,
+    "Your bot changes often. Search settings change, and later the bot becomes an agent."
+   ],
+   [
+    20.47,
+    25.408,
+    "If every check knows how the bot returns its answer, every check breaks each time."
+   ],
+   [
+    26.408,
+    35.714,
+    "So only bot dot py knows how your bot works. The answer function returns the answer text and the hits, the chunks that search found."
+   ],
+   [
+    36.114,
+    46.077,
+    "The ask function turns them into a plain dict with four keys: question, answer, chunks and cited. The checks, the judge and the runner read only that dict."
+   ],
+   [
+    47.077,
+    54.408,
+    "Think of a travel plug adapter. Your laptop charger stays the same in every country. Only the small adapter changes to fit the wall."
+   ],
+   [
+    54.808,
+    61.656,
+    "Map it. The checks and the runner are the charger, and the bot is the wall. And bot dot py is the adapter."
+   ],
+   [
+    62.656,
+    71.224,
+    "When your bot changes shape, change bot dot py and nothing else. A new name or module for the answer function? Change the import."
+   ],
+   [
+    71.624,
+    82.717,
+    "The hits use other keys? Change chunk I D. The bot returns its cited I Ds directly? Fill cited from those I Ds, and skip the parse of the markers."
+   ],
+   [
+    83.717,
+    89.866,
+    "After any change, ask the adapter one question, such as when does AutoPay run."
+   ],
+   [
+    90.366,
+    96.989,
+    "Then check that chunks and cited hold real chunk names. The rest of the suite works as before."
+   ],
+   [
+    97.989,
+    104.405,
+    "The runner calls ask three times for each case. A case that flips between runs shows up as two of three."
+   ],
+   [
+    104.805,
+    111.445,
+    "Look at it, even when the total rate looks fine. A flip in the suite becomes a wrong answer for one customer later."
+   ],
+   [
+    112.445,
+    121.985,
+    "Two tags block a change, whatever the rate. A P I I case holds personal data, such as a card number. An adversarial case tries to trick the bot."
+   ],
+   [
+    122.385,
+    128.103,
+    "One failure in either tag makes the runner exit with code one, and C I stops the merge."
+   ],
+   [
+    129.103,
+    137.039,
+    "One more number sits next to the rate: the margin of error. With twenty-one cases at eighty percent, it comes to about seventeen points."
+   ],
+   [
+    137.439,
+    145.325,
+    "The Quarkus LangChain4j docs make the same point. When two confidence intervals overlap, you cannot tell the two scores apart."
+   ],
+   [
+    146.325,
+    153.924,
+    "So keep the shape of your bot in one file, and hand the rest of the suite a plain dict. Read the flips, and respect the margin."
+   ],
+   [
+    154.324,
+    156.661,
+    "Next, you read the scorecard from the top."
+   ]
+  ],
+  "w07d7-ci": [
+   [
+    0.4,
+    5.304,
+    "The suite tells you if one setup is good enough. It cannot tell you which settings are best."
+   ],
+   [
+    5.705,
+    10.744,
+    "You know this problem from load tests. You try a few pool sizes, and the numbers pick one."
+   ],
+   [
+    11.744,
+    22.396,
+    "The file grid dot py does the same for four knobs. Chunk size: two hundred, four hundred or eight hundred characters for long sections. Top k: four or six chunks."
+   ],
+   [
+    22.796,
+    33.521,
+    "Hybrid search, keyword plus vector search: on or off. Reranking, a second and more careful sort of the results: on or off. That makes twenty-four rows in the grid."
+   ],
+   [
+    34.521,
+    44.26,
+    "Each chunk size gets its own index, built in memory, so your saved index stays as it is. Retrieval scores need only embeddings, so all twenty-four rows stay cheap."
+   ],
+   [
+    44.66,
+    54.02,
+    "With the answers flag, only the four best rows also run the bot and the code checks. Answers for every row cost too much time, and money on a paid model."
+   ],
+   [
+    55.02,
+    63.159,
+    "Each row shows quality, speed and cost. Quality is recall at k and M R R, plus the pass rate with answers."
+   ],
+   [
+    63.559,
+    70.822,
+    "Speed is the search time, plus the answer time. Cost is an estimate for a thousand questions, at example prices."
+   ],
+   [
+    71.822,
+    77.931,
+    "Write the rule for the winner before you look. The script takes every row within one case of the best score."
+   ],
+   [
+    78.431,
+    86.335,
+    "Then it picks the cheapest and fastest of those rows. One case is noise at twenty-one cases, so the simpler setup wins a tie."
+   ],
+   [
+    87.335,
+    95.919,
+    "Back to the load test. Pool sizes of forty and fifty give the same latency, so you keep forty. The extra ten cost more and buy nothing."
+   ],
+   [
+    96.319,
+    102.15,
+    "Map it. The pool size is a grid row, and latency is the score. The tie goes to the cheaper setup."
+   ],
+   [
+    103.15,
+    110.138,
+    "One trap. Your bot always runs hybrid search. Say that a row without keyword search wins."
+   ],
+   [
+    110.538,
+    121.58,
+    "Before you drop keyword search, check the questions with exact codes, such as R zero three. Keyword search matches such codes letter for letter, and vector search often misses them."
+   ],
+   [
+    122.58,
+    131.7,
+    "So write the winning rule first, let the grid score every row, and give ties to the simpler setup. Your settings come from numbers, and the suite guards them."
+   ],
+   [
+    132.1,
+    135.982,
+    "Next, in the Tool calling lesson, the bot starts to call tools."
+   ]
+  ],
+  "w07d7-scorecard": [
+   [
+    0.4,
+    6.49,
+    "Picture the first full run. Forty lines scroll past, and your eye goes straight to the big number at the bottom."
+   ],
+   [
+    6.89,
+    13.746,
+    "Break that habit. The big number tells you that something moved. The lines above it tell you what moved, and why."
+   ],
+   [
+    14.746,
+    23.955,
+    "Read from the top. FAIL lines name each failing case, with the reason from every failing check. The rate for each check shows which kind of failure grows."
+   ],
+   [
+    24.355,
+    31.657,
+    "The rate for each tag shows weak spots, such as multi chunk. FLIP lines list the cases that changed since the last saved run."
+   ],
+   [
+    32.657,
+    38.893,
+    "With the judge flag, a judge line shows its raw fail rate, and the corrected rate after calibration."
+   ],
+   [
+    39.293,
+    43.957,
+    "The last lines give the pass rate with its margin, then any blocked reason."
+   ],
+   [
+    44.957,
+    49.998,
+    "Your first run shows failures that come from the test set, such as a fact typed differently from the doc."
+   ],
+   [
+    50.398,
+    58.426,
+    "Fix those first, with the docs open, and commit them alone. Then fix the bot in a separate commit, so each change has its own before and after."
+   ],
+   [
+    59.426,
+    68.781,
+    "The judge stays advisory. The scorecard shows it, but it never fails the build, until its T P R and T N R both pass ninety percent."
+   ],
+   [
+    69.781,
+    79.163,
+    "Now the suite goes into C I, next to your backend tests, layer by layer. Unit tests test the checks, with no model. A lint catches broken cases."
+   ],
+   [
+    79.563,
+    86.436,
+    "Integration runs the real bot on a local model. And regression lives in the test set, where must pass tags block the merge."
+   ],
+   [
+    87.436,
+    98.792,
+    "Run the same steps on your Mac before you push. Do that with the script ci local dot sh. It runs them in the same order, and it stops at the first failure, as C I does."
+   ],
+   [
+    99.192,
+    105.276,
+    "Your Mac runs faster here. Ollama uses its G P U, and a standard GitHub runner has none."
+   ],
+   [
+    106.276,
+    112.978,
+    "Every pull request runs the free parts. A nightly run adds three trials and the judge on Claude."
+   ],
+   [
+    113.378,
+    118.057,
+    "Per night, that makes eighteen judge calls, usually under five cents at list prices."
+   ],
+   [
+    119.057,
+    127.756,
+    "Back to the regression pack. When a release fails, nobody edits the pass mark. The team fixes the payment code, or proves that a test was wrong."
+   ],
+   [
+    128.156,
+    137.716,
+    "Map it. The pass mark is min pass. A red build late in the day tempts you to set it to zero point seven. Never lower the gate to get a green build."
+   ],
+   [
+    138.716,
+    145.569,
+    "Raise min pass as the bot gets better. And add a case for every new bug, in the same pull request as the fix."
+   ],
+   [
+    146.569,
+    154.941,
+    "So read the scorecard from the top, and keep test-set fixes apart from bot fixes. Run the same steps on your Mac and in C I."
+   ],
+   [
+    155.341,
+    157.447,
+    "Next, a grid picks the settings."
+   ]
+  ],
   "w07d7-suite": [
    [
     0.8,
@@ -180,6 +484,498 @@
   ]
  },
  "sent": {
+  "w07d7-adapter": {
+   "algieba": [
+    [
+     0.4,
+     2.593
+    ],
+    [
+     3.443,
+     3.861
+    ],
+    [
+     7.955,
+     2.675
+    ],
+    [
+     10.98,
+     2.017
+    ],
+    [
+     14.148,
+     1.352
+    ],
+    [
+     15.95,
+     3.97
+    ],
+    [
+     20.47,
+     4.787
+    ],
+    [
+     26.408,
+     3.632
+    ],
+    [
+     30.39,
+     5.174
+    ],
+    [
+     36.114,
+     5.798
+    ],
+    [
+     42.261,
+     3.666
+    ],
+    [
+     47.077,
+     1.476
+    ],
+    [
+     48.902,
+     2.754
+    ],
+    [
+     52.006,
+     2.252
+    ],
+    [
+     54.808,
+     0.611
+    ],
+    [
+     55.869,
+     3.166
+    ],
+    [
+     59.385,
+     2.121
+    ],
+    [
+     62.656,
+     3.987
+    ],
+    [
+     66.994,
+     2.546
+    ],
+    [
+     70.14,
+     0.934
+    ],
+    [
+     71.624,
+     1.464
+    ],
+    [
+     73.688,
+     1.708
+    ],
+    [
+     75.846,
+     2.649
+    ],
+    [
+     79.095,
+     3.473
+    ],
+    [
+     83.717,
+     5.999
+    ],
+    [
+     90.366,
+     3.845
+    ],
+    [
+     94.561,
+     2.279
+    ],
+    [
+     97.989,
+     2.569
+    ],
+    [
+     100.909,
+     3.346
+    ],
+    [
+     104.805,
+     2.772
+    ],
+    [
+     107.927,
+     3.368
+    ],
+    [
+     112.445,
+     2.526
+    ],
+    [
+     115.321,
+     3.41
+    ],
+    [
+     119.082,
+     2.753
+    ],
+    [
+     122.385,
+     5.568
+    ],
+    [
+     129.103,
+     3.294
+    ],
+    [
+     132.747,
+     4.141
+    ],
+    [
+     137.439,
+     3.017
+    ],
+    [
+     140.806,
+     4.37
+    ],
+    [
+     146.325,
+     4.931
+    ],
+    [
+     151.606,
+     2.168
+    ],
+    [
+     154.324,
+     2.187
+    ]
+   ]
+  },
+  "w07d7-ci": {
+   "algieba": [
+    [
+     0.4,
+     2.185
+    ],
+    [
+     2.935,
+     2.219
+    ],
+    [
+     5.705,
+     1.893
+    ],
+    [
+     7.947,
+     2.647
+    ],
+    [
+     11.744,
+     3.573
+    ],
+    [
+     15.667,
+     4.371
+    ],
+    [
+     20.387,
+     1.859
+    ],
+    [
+     22.796,
+     4.027
+    ],
+    [
+     27.173,
+     4.159
+    ],
+    [
+     31.682,
+     1.689
+    ],
+    [
+     34.521,
+     5.387
+    ],
+    [
+     40.259,
+     3.852
+    ],
+    [
+     44.66,
+     5.344
+    ],
+    [
+     50.354,
+     3.517
+    ],
+    [
+     55.02,
+     2.721
+    ],
+    [
+     58.091,
+     4.918
+    ],
+    [
+     63.559,
+     2.952
+    ],
+    [
+     66.862,
+     3.81
+    ],
+    [
+     71.822,
+     2.046
+    ],
+    [
+     74.217,
+     3.564
+    ],
+    [
+     78.431,
+     3.076
+    ],
+    [
+     81.858,
+     4.328
+    ],
+    [
+     87.335,
+     1.235
+    ],
+    [
+     88.92,
+     3.639
+    ],
+    [
+     92.91,
+     2.859
+    ],
+    [
+     96.319,
+     0.637
+    ],
+    [
+     97.406,
+     2.624
+    ],
+    [
+     100.38,
+     1.62
+    ],
+    [
+     103.15,
+     0.735
+    ],
+    [
+     104.335,
+     2.512
+    ],
+    [
+     107.197,
+     2.791
+    ],
+    [
+     110.538,
+     5.596
+    ],
+    [
+     116.485,
+     4.946
+    ],
+    [
+     122.58,
+     5.583
+    ],
+    [
+     128.514,
+     3.036
+    ],
+    [
+     132.1,
+     3.732
+    ]
+   ]
+  },
+  "w07d7-scorecard": {
+   "algieba": [
+    [
+     0.4,
+     1.481
+    ],
+    [
+     2.231,
+     4.109
+    ],
+    [
+     6.89,
+     0.906
+    ],
+    [
+     8.246,
+     2.23
+    ],
+    [
+     10.827,
+     2.769
+    ],
+    [
+     14.746,
+     1.117
+    ],
+    [
+     16.313,
+     4.437
+    ],
+    [
+     21.101,
+     2.704
+    ],
+    [
+     24.355,
+     3.212
+    ],
+    [
+     27.917,
+     3.59
+    ],
+    [
+     32.657,
+     6.086
+    ],
+    [
+     39.293,
+     4.514
+    ],
+    [
+     44.957,
+     4.891
+    ],
+    [
+     50.398,
+     2.834
+    ],
+    [
+     53.682,
+     4.594
+    ],
+    [
+     59.426,
+     1.784
+    ],
+    [
+     61.66,
+     6.971
+    ],
+    [
+     69.781,
+     4.416
+    ],
+    [
+     74.547,
+     2.439
+    ],
+    [
+     77.336,
+     1.677
+    ],
+    [
+     79.563,
+     2.526
+    ],
+    [
+     82.439,
+     3.847
+    ],
+    [
+     87.436,
+     2.528
+    ],
+    [
+     90.315,
+     3.623
+    ],
+    [
+     94.288,
+     4.353
+    ],
+    [
+     99.192,
+     1.583
+    ],
+    [
+     101.125,
+     4.001
+    ],
+    [
+     106.276,
+     2.484
+    ],
+    [
+     109.11,
+     3.718
+    ],
+    [
+     113.378,
+     4.528
+    ],
+    [
+     119.057,
+     1.493
+    ],
+    [
+     120.9,
+     2.737
+    ],
+    [
+     123.987,
+     3.62
+    ],
+    [
+     128.156,
+     0.559
+    ],
+    [
+     129.166,
+     2.111
+    ],
+    [
+     131.626,
+     3.76
+    ],
+    [
+     135.736,
+     1.83
+    ],
+    [
+     138.716,
+     2.238
+    ],
+    [
+     141.304,
+     4.116
+    ],
+    [
+     146.569,
+     5.22
+    ],
+    [
+     152.139,
+     2.652
+    ],
+    [
+     155.341,
+     1.956
+    ]
+   ]
+  },
   "w07d7-suite": {
    "algieba": [
     [
@@ -370,6 +1166,9 @@
   }
  },
  "vlen": {
+  "w07d7-adapter": "2:37",
+  "w07d7-ci": "2:16",
+  "w07d7-scorecard": "2:38",
   "w07d7-suite": "2:58"
  },
  "listen": {

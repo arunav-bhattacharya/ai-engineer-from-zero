@@ -1,0 +1,151 @@
+{
+ "slug": "w07d7-ci",
+ "title": "Let a grid pick the settings",
+ "duration": 136.582,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 11.344,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 5.304,
+     "text": "The suite tells you if one setup is good enough. It cannot tell you which settings are best."
+    },
+    {
+     "start": 5.705,
+     "end": 10.744,
+     "text": "You know this problem from load tests. You try a few pool sizes, and the numbers pick one."
+    }
+   ]
+  },
+  {
+   "id": "knobs",
+   "beat": "SHOW",
+   "start": 11.344,
+   "end": 34.121,
+   "lines": [
+    {
+     "start": 11.744,
+     "end": 22.396,
+     "text": "The file grid dot py does the same for four knobs. Chunk size: two hundred, four hundred or eight hundred characters for long sections. Top k: four or six chunks."
+    },
+    {
+     "start": 22.796,
+     "end": 33.521,
+     "text": "Hybrid search, keyword plus vector search: on or off. Reranking, a second and more careful sort of the results: on or off. That makes twenty-four rows in the grid."
+    }
+   ]
+  },
+  {
+   "id": "cheap",
+   "beat": "SHOW",
+   "start": 34.121,
+   "end": 54.62,
+   "lines": [
+    {
+     "start": 34.521,
+     "end": 44.26,
+     "text": "Each chunk size gets its own index, built in memory, so your saved index stays as it is. Retrieval scores need only embeddings, so all twenty-four rows stay cheap."
+    },
+    {
+     "start": 44.66,
+     "end": 54.02,
+     "text": "With the answers flag, only the four best rows also run the bot and the code checks. Answers for every row cost too much time, and money on a paid model."
+    }
+   ]
+  },
+  {
+   "id": "columns",
+   "beat": "SHOW",
+   "start": 54.62,
+   "end": 71.422,
+   "lines": [
+    {
+     "start": 55.02,
+     "end": 63.159,
+     "text": "Each row shows quality, speed and cost. Quality is recall at k and M R R, plus the pass rate with answers."
+    },
+    {
+     "start": 63.559,
+     "end": 70.822,
+     "text": "Speed is the search time, plus the answer time. Cost is an estimate for a thousand questions, at example prices."
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "beat": "NAME",
+   "start": 71.422,
+   "end": 86.935,
+   "lines": [
+    {
+     "start": 71.822,
+     "end": 77.931,
+     "text": "Write the rule for the winner before you look. The script takes every row within one case of the best score."
+    },
+    {
+     "start": 78.431,
+     "end": 86.335,
+     "text": "Then it picks the cheapest and fastest of those rows. One case is noise at twenty-one cases, so the simpler setup wins a tie."
+    }
+   ]
+  },
+  {
+   "id": "pool",
+   "beat": "ANALOGY + MAP",
+   "start": 86.935,
+   "end": 102.75,
+   "lines": [
+    {
+     "start": 87.335,
+     "end": 95.919,
+     "text": "Back to the load test. Pool sizes of forty and fifty give the same latency, so you keep forty. The extra ten cost more and buy nothing."
+    },
+    {
+     "start": 96.319,
+     "end": 102.15,
+     "text": "Map it. The pool size is a grid row, and latency is the score. The tie goes to the cheaper setup."
+    }
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "BREAK",
+   "start": 102.75,
+   "end": 122.18,
+   "lines": [
+    {
+     "start": 103.15,
+     "end": 110.138,
+     "text": "One trap. Your bot always runs hybrid search. Say that a row without keyword search wins."
+    },
+    {
+     "start": 110.538,
+     "end": 121.58,
+     "text": "Before you drop keyword search, check the questions with exact codes, such as R zero three. Keyword search matches such codes letter for letter, and vector search often misses them."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 122.18,
+   "end": 136.582,
+   "lines": [
+    {
+     "start": 122.58,
+     "end": 131.7,
+     "text": "So write the winning rule first, let the grid score every row, and give ties to the simpler setup. Your settings come from numbers, and the suite guards them."
+    },
+    {
+     "start": 132.1,
+     "end": 135.982,
+     "text": "Next, in the Tool calling lesson, the bot starts to call tools."
+    }
+   ]
+  }
+ ]
+}

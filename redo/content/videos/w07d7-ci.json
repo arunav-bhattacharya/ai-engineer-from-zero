@@ -1,0 +1,71 @@
+{
+ "slug": "w07d7-ci",
+ "title": "Let a grid pick the settings",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The suite tells you if one setup is good enough. It cannot tell you which settings are best.",
+    "You know this problem from load tests. You try a few pool sizes, and the numbers pick one."
+   ]
+  },
+  {
+   "id": "knobs",
+   "beat": "SHOW",
+   "lines": [
+    "The file grid dot py does the same for four knobs. Chunk size: two hundred, four hundred or eight hundred characters for long sections. Top k: four or six chunks.",
+    "Hybrid search, keyword plus vector search: on or off. Reranking, a second and more careful sort of the results: on or off. That makes twenty-four rows in the grid."
+   ]
+  },
+  {
+   "id": "cheap",
+   "beat": "SHOW",
+   "lines": [
+    "Each chunk size gets its own index, built in memory, so your saved index stays as it is. Retrieval scores need only embeddings, so all twenty-four rows stay cheap.",
+    "With the answers flag, only the four best rows also run the bot and the code checks. Answers for every row cost too much time, and money on a paid model."
+   ]
+  },
+  {
+   "id": "columns",
+   "beat": "SHOW",
+   "lines": [
+    "Each row shows quality, speed and cost. Quality is recall at k and M R R, plus the pass rate with answers.",
+    "Speed is the search time, plus the answer time. Cost is an estimate for a thousand questions, at example prices."
+   ]
+  },
+  {
+   "id": "rule",
+   "beat": "NAME",
+   "lines": [
+    "Write the rule for the winner before you look. The script takes every row within one case of the best score.",
+    "Then it picks the cheapest and fastest of those rows. One case is noise at twenty-one cases, so the simpler setup wins a tie."
+   ]
+  },
+  {
+   "id": "pool",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the load test. Pool sizes of forty and fifty give the same latency, so you keep forty. The extra ten cost more and buy nothing.",
+    "Map it. The pool size is a grid row, and latency is the score. The tie goes to the cheaper setup."
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "BREAK",
+   "lines": [
+    "One trap. Your bot always runs hybrid search. Say that a row without keyword search wins.",
+    "Before you drop keyword search, check the questions with exact codes, such as R zero three. Keyword search matches such codes letter for letter, and vector search often misses them."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So write the winning rule first, let the grid score every row, and give ties to the simpler setup. Your settings come from numbers, and the suite guards them.",
+    "Next, in the Tool calling lesson, the bot starts to call tools."
+   ]
+  }
+ ]
+}
