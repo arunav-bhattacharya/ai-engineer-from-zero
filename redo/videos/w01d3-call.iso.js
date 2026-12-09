@@ -55,7 +55,7 @@
         over += chat(-290, -100, 'Make it shorter.', 'ask', inA(lt, L[1]));
         over += chat(150, -110, 'Shorter than what?', 'bad', inA(lt, L[1] + 2.4));
       }
-      over += rail('Rude? Or does it forget you?', 'ink', inA(lt, L[2]));
+      over += rail('Rude, or does it forget you?', 'ink', inA(lt, L[2]));
       var pk = ride(r.a.pts, lt, L[0] + .4, 1, 'req') + ride(r.b.pts, lt, L[0] + 1.3, 1, 'req') + ride(r.b.pts, lt, L[0] + 2.3, 1, 'back', true) +
         ride(r.a.pts, lt, L[1], 1, 'req') + ride(r.b.pts, lt, L[1] + .9, 1, 'req') + ride(r.b.pts, lt, L[1] + 2, 1, 'back', true);
       return { links: r.links, ents: r.ents, packets: pk, over: over };
@@ -148,8 +148,8 @@
         D.Model({ x: C.llm.x, y: C.llm.y }) + D.Coins({ x: C.coins.x, y: C.coins.y, stacks: [Math.min(10, 1 + turns * 2 + (on(2) ? 3 : 0))], highlight: on(1) && !on(2) });
       var over = name(C.app, 'Your script') + P({ x: -56, y: 50, text: 'Context window', icon: 'file' }) + name(C.llm, 'Ollama', 'zap') + name(C.coins, 'Input cost');
       over += rail('Sending the history again has two costs', 'ink', inA(lt, L[0]));
-      over += pill(250, -40, 'every turn: billed as input again', 'sand', inA(lt, L[1] + .4));
-      over += pill(250, -8, 'long chats: slower, and cost more', 'sand', inA(lt, L[1] + 3));
+      over += pill(250, -18, 'every turn: billed as input again', 'sand', inA(lt, L[1] + .4));
+      over += pill(250, 14, 'long chats: slower, and cost more', 'sand', inA(lt, L[1] + 3));
       over += pill(220, 60, 'too long: the oldest turns drop', 'danger', inA(lt, L[2] + 4.4));
       over += pill(220, 92, 'no warning', 'danger', inA(lt, L[2] + 6.4), 'x');
       over += pill(60, 196, 'The model remembers nothing. Your code keeps the history.', 'ink', inA(lt, L[3] + .4));

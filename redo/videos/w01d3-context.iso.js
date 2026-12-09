@@ -162,7 +162,7 @@
       over += pill(250, 4, 'check: ollama ps, CONTEXT', 'plain', inA(lt, L[1] + .3), 'eye');
       over += pill(250, 36, 'raise it before long text', 'mint', inA(lt, L[1] + 2.4));
       over += pill(100, 150, 'print: input tokens next to the context size', 'violet', inA(lt, L[2] + .4));
-      over += pill(100, 182, 'later: Prompts and context in one picture', 'sand', inA(lt, L[3] + .4));
+      over += pill(100, 182, 'next: Prompts and context in one picture', 'sand', inA(lt, L[3] + .4));
       var pk = loop(a.pts, lt, L[1], 99, 1.2, 'msg') + loop(b.pts, lt, L[1] + .8, 99, 1.2, 'msg');
       return { links: a.svg + b.svg, ents: ents, packets: pk, over: over };
     }

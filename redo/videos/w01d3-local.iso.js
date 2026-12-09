@@ -154,7 +154,7 @@
         over += pill(250, -40, 'local Postgres = managed Postgres', 'mint', inA(lt, L[1]));
         over += pill(250, -8, 'a small model ≠ a big model', 'danger', inA(lt, L[1] + 2.2));
         over += pill(250, 24, 'weaker answers', 'danger', inA(lt, L[2]));
-        over += pill(250, 56, 'Week 1: learn the request and the reply', 'sand', inA(lt, L[2] + 1.6));
+        over += pill(250, 56, 'for now: learn the request and the reply', 'sand', inA(lt, L[2] + 1.6));
       } else {
         over += rail('Before the first call: four checks', 'ink', inA(lt, L[3]), 0);
         over += pill(250, -110, '1 · ollama --version', 'violet', inA(lt, L[4]));
@@ -172,7 +172,7 @@
       var u = D.Connect(H.app, H.loc, { heads: 'both', busy: on(1) }), v = D.Connect(H.app, H.host, { heads: 'both', variant: on(3) ? 'dashed' : 'off' });
       var ents = D.App({ x: H.app.x, y: H.app.y, highlight: on(2) && !on(3) }) + D.Model({ x: H.loc.x, y: H.loc.y, glow: on(1), highlight: on(1) && !on(2) }) +
         dim(D.Server({ x: H.host.x, y: H.host.y, units: 2, mat: 'blue', highlight: on(3) && !on(4) }), on(3));
-      var over = name(H.app, 'Your code') + name(H.loc, 'Ollama: your laptop today', 'zap') + name(H.host, 'Hosted API: Week 3', 'globe');
+      var over = name(H.app, 'Your code') + name(H.loc, 'Ollama: your laptop now', 'zap') + name(H.host, 'Hosted API: a later lesson', 'globe');
       over += rail('Can the model run on your laptop?', 'ink', inA(lt, L[0]) * (on(2) ? 0 : 1), 0);
       over += pill(250, 110, 'Yes. The same API format.', 'mint', inA(lt, L[1]));
       over += rail('Only the base URL says where the model lives', 'violet', inA(lt, L[2]), 0);

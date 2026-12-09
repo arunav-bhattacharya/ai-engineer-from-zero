@@ -7,521 +7,521 @@
    "slug": "w01d3-call",
    "title": "Your first call, and why it forgets",
    "after": 3,
-   "duration": 210.572
+   "duration": 181.628
   },
   {
    "slug": "w01d3-context",
    "title": "The 4k context trap",
    "after": 4,
-   "duration": 193.496
+   "duration": 166.482
   },
   {
    "slug": "w01d3-local",
    "title": "A model on your laptop",
    "after": 1,
-   "duration": 230.559
+   "duration": 196.279
   }
  ],
  "cues": {
   "w01d3-call": [
    [
-    0.8,
-    6.089,
-    "You send your first request to a model from code. One question goes out, and one answer comes back."
+    0.4,
+    7.092,
+    "So you send your first request to the local model from code. One question goes out, and one answer comes back."
    ],
    [
-    7.239,
-    12.07,
+    7.592,
+    12.99,
     "Then you type a follow-up: make it shorter. The model replies: shorter than what?"
    ],
    [
-    13.47,
-    16.613,
-    "Is the model rude? Or does it forget you?"
+    13.69,
+    16.018,
+    "Is the model rude, or does it forget you?"
    ],
    [
-    18.613,
-    21.576,
+    17.018,
+    19.982,
     "Start with something that you know: a web request."
    ],
    [
-    22.526,
-    29.503,
+    20.382,
+    27.009,
     "Under the client library, the first call is an H T T P post with a jay-son body. Nothing else is hidden."
    ],
    [
-    30.453,
-    35.062,
+    27.409,
+    32.017,
     "The script sends one request, and prints the reply, the token counts and the time."
    ],
    [
-    37.062,
-    41.076,
+    33.017,
+    36.681,
     "Read the request from the top. Each line has one job."
    ],
    [
-    42.026,
-    47.699,
+    37.081,
+    42.754,
     "The base U R L points the client at Ollama, and not at the servers of Open A I."
    ],
    [
-    48.649,
-    55.118,
+    43.154,
+    49.273,
     "The A P I key, ollama, is a dummy. The client needs a value, and Ollama ignores it."
    ],
    [
-    56.068,
-    63.163,
+    49.673,
+    56.069,
     "Messages is a list of turns. The system message sets standing rules. The user message holds the question."
    ],
    [
-    65.163,
-    67.483,
+    57.069,
+    59.389,
     "The response comes back as jay-son too."
    ],
    [
-    68.433,
-    80.039,
+    59.789,
+    70.694,
     "The reply text sits in choices, index zero, message, content. Choices is a list, because one request can ask for several replies. You get one by default."
    ],
    [
-    80.989,
-    87.305,
+    71.094,
+    76.71,
     "Usage holds the token counts. Prompt tokens are the input. Completion tokens are the output."
    ],
    [
-    88.255,
-    90.826,
+    77.11,
+    79.682,
     "Watch these two numbers in every lesson from now on."
    ],
    [
-    92.826,
-    99.226,
+    80.682,
+    86.631,
     "Now the follow-up. Think of a help line where a new agent answers every call, and nobody keeps notes."
    ],
    [
-    100.176,
-    107.209,
+    87.031,
+    93.714,
     "Call back with: make it shorter, and the new agent has no idea what you mean. You must tell the whole story again."
    ],
    [
-    108.159,
-    115.687,
+    94.114,
+    100.842,
     "Map it. Each agent is one call to the model. The story that you tell again is the history that your code sends."
    ],
    [
-    116.637,
-    124.24,
+    101.242,
+    107.945,
     "This has a name. The model is stateless. Each call starts fresh, and the server keeps nothing from earlier calls."
    ],
    [
-    126.24,
-    131.389,
+    108.945,
+    113.594,
     "So what must the second request carry? Pause, and make a guess."
    ],
    [
-    134.589,
-    142.467,
+    115.894,
+    123.323,
     "Four messages. The system rules, the first question, the first answer that your code saved, and then: make it shorter."
    ],
    [
-    143.417,
-    149.273,
+    123.723,
+    129.229,
     "With the history, make it shorter works. Without it, the model sees three words, and nothing else."
    ],
    [
-    151.273,
-    154.339,
+    130.229,
+    133.294,
     "Sending the history again has two costs."
    ],
    [
-    155.289,
-    163.21,
+    133.694,
+    141.165,
     "First, every turn that you send again is billed as input again. So long chats get slower, and cost more."
    ],
    [
-    164.16,
-    175.659,
+    141.565,
+    152.264,
     "Second, the history can grow past the context window. Then Ollama drops the oldest turns, and keeps the system message and the newest message. It gives no warning."
    ],
    [
-    176.809,
-    182.246,
+    152.764,
+    157.851,
     "So the rule: the model remembers nothing. Your code keeps the history, and sends it every time."
    ],
    [
-    184.246,
-    189.978,
+    158.851,
+    163.633,
     "So, is the model rude? No. It is stateless."
    ],
    [
-    190.928,
-    196.319,
+    164.033,
+    169.425,
     "Read the reply from choices zero, message, content, and the token counts from usage."
    ],
    [
-    197.269,
-    202.52,
+    169.825,
+    175.075,
     "The memory of a chat app is a list that your code keeps, and sends again on every call."
    ],
    [
-    203.47,
-    209.372,
+    175.475,
+    181.028,
     "Next, that list meets a size limit. On your Mac, the limit is smaller than you expect."
    ]
   ],
   "w01d3-context": [
    [
-    0.8,
-    6.34,
-    "You paste a thirty-page fee schedule into the prompt, and ask about a fee on page one."
+    0.4,
+    6.56,
+    "So you paste the thirty-page PayRiver fee schedule into the prompt, and ask about a fee on page one."
    ],
    [
-    7.29,
-    13.25,
+    6.96,
+    11.481,
     "The model answers at once. It sounds sure. And the answer is wrong."
    ],
    [
-    14.4,
-    15.784,
+    11.981,
+    13.546,
     "So where did page one go?"
    ],
    [
-    17.784,
-    25.213,
+    14.546,
+    21.626,
     "Start with the context window: all the text that one call can hold. Its size is the context length, counted in tokens."
    ],
    [
-    26.163,
-    34.164,
+    22.026,
+    29.676,
     "Below twenty-four gigabytes of G P U memory, the default context length of Ollama is only four K tokens. About four thousand."
    ],
    [
-    35.114,
-    40.987,
+    30.076,
+    35.949,
     "Your thirty-two gigabyte Mac is below that line, because mac O S gives the G P U only part of the shared memory."
    ],
    [
-    41.937,
-    44.587,
+    36.349,
+    38.999,
     "And thirty pages do not fit in four thousand tokens."
    ],
    [
-    46.587,
-    53.664,
+    39.999,
+    46.727,
     "Think of a meeting room with a small whiteboard. When the board is full, someone wipes the oldest notes to make room."
    ],
    [
-    54.614,
-    59.18,
+    47.127,
+    51.242,
     "Nobody says a word. The meeting goes on, from what is left on the board."
    ],
    [
-    60.13,
-    70.095,
+    51.642,
+    60.458,
     "Map it. The board is the context window. The oldest notes are page one. The silent wipe is the cut that Ollama makes."
    ],
    [
-    71.245,
-    74.746,
+    60.958,
+    64.459,
     "So the model answers from what is left, and it sounds just as sure."
    ],
    [
-    76.746,
-    83.573,
+    65.459,
+    71.836,
     "Now a test. Hide one fact at the very top of a long document, and ask for it at the end."
    ],
    [
-    84.523,
-    91.251,
+    72.236,
+    78.463,
     "On the default four K, what does the model say? Pause, and make a guess."
    ],
    [
-    94.451,
-    98.915,
+    80.763,
+    84.877,
     "It cannot find the fact. The top was cut, with no error."
    ],
    [
-    99.865,
-    106.798,
+    85.277,
+    91.86,
     "The context check script shows the cut. It prints the tokens that you sent, next to the tokens that the model read."
    ],
    [
-    108.798,
-    110.588,
+    92.86,
+    94.651,
     "Raise the limit, best first."
    ],
    [
-    111.538,
-    115.544,
+    95.051,
+    99.056,
     "In the Ollama app, open Settings, and move the context length slider."
    ],
    [
-    116.494,
-    122.236,
+    99.456,
+    105.198,
     "Or set the Ollama context length variable, then quit and open Ollama again."
    ],
    [
-    123.186,
-    132.096,
+    105.598,
+    114.158,
     "Or send num c t x with each request, on the own A P I of Ollama. The Open A I style A P I has no such field."
    ],
    [
-    133.246,
-    137.821,
+    114.658,
+    118.883,
     "Then run the test again. With the bigger window, the fact comes back."
    ],
    [
-    139.821,
-    148.408,
+    119.883,
+    127.971,
     "So why not set it huge? A bigger context uses more memory, because the model keeps working data for every token in the window."
    ],
    [
-    149.358,
-    155.572,
+    128.371,
+    134.234,
     "Thirty-two K suits this course. Ollama suggests at least sixty-four K for agents and coding tools."
    ],
    [
-    156.522,
-    159.89,
+    134.634,
+    138.003,
     "Read the result in the context column of ollama p s."
    ],
    [
-    160.84,
-    165.398,
+    138.403,
+    142.961,
     "And the rule: check the context size before you trust an answer about long text."
    ],
    [
-    167.398,
-    174.065,
+    143.961,
+    150.236,
     "So, where did page one go? Ollama cut it, in silence, to fit four K tokens."
    ],
    [
-    175.015,
-    180.204,
+    150.636,
+    155.359,
     "Check the context column of ollama p s, and raise the limit before you send long text."
    ],
    [
-    181.154,
-    185.228,
+    155.759,
+    159.655,
     "In your own scripts, print the input tokens next to the context size."
    ],
    [
-    186.178,
-    192.296,
-    "A later lesson, Prompts and context in one picture, looks at everything that fills the context window."
+    160.055,
+    165.882,
+    "Next comes Prompts and context in one picture. It looks at everything that fills the context window."
    ]
   ],
   "w01d3-local": [
    [
-    0.8,
-    1.823,
-    "Here is a question."
+    0.4,
+    3.93,
+    "Back at PayRiver, you start to build the support assistant yourself."
    ],
    [
-    2.772,
-    7.721,
-    "You want to try a model a thousand times today, and make a thousand mistakes."
+    4.33,
+    8.379,
+    "You want to try a model a thousand times, and make a thousand mistakes."
    ],
    [
-    8.671,
-    12.597,
+    8.779,
+    13.222,
     "On a paid A P I, each call costs money, and each call needs a key."
    ],
    [
-    13.747,
-    16.473,
+    13.722,
+    16.546,
     "So can the model run on your own laptop instead?"
    ],
    [
-    18.473,
-    20.511,
+    17.546,
+    19.367,
     "Start with something that you already know."
    ],
    [
-    21.461,
-    27.845,
+    19.767,
+    25.564,
     "In development, you do not use the production database. You run Postgres in a container on your laptop."
    ],
    [
-    28.995,
-    36.131,
+    26.064,
+    32.331,
     "Now picture the same habit with a model. Without a local model, every small test is a paid call over the network."
    ],
    [
-    37.081,
-    42.429,
-    "Here is the wish. A real model on your Mac, with no bill and no key."
+    32.831,
+    37.271,
+    "So you wish for a real model on your Mac, with no bill and no key."
    ],
    [
-    44.429,
-    49.445,
+    38.271,
+    43.288,
     "Perhaps you think: a local model needs a new client library, and new code."
    ],
    [
-    50.595,
-    51.999,
+    43.788,
+    45.191,
     "Now watch what happens."
    ],
    [
-    52.949,
-    57.859,
+    45.591,
+    50.501,
     "The local server speaks the same A P I format as Open A I."
    ],
    [
-    59.009,
-    65.134,
+    51.001,
+    56.776,
     "So the same openai package works. You change only the address, and the model name."
    ],
    [
-    66.084,
-    69.269,
+    57.176,
+    59.911,
     "Well. That is much less work than we feared."
    ],
    [
-    71.269,
-    74.384,
+    60.911,
+    64.026,
     "Think of Postgres again, in a local container."
    ],
    [
-    75.334,
-    78.96,
+    64.426,
+    68.052,
     "Your code uses one driver, and one connection string."
    ],
    [
-    79.91,
-    83.094,
+    68.452,
+    71.636,
     "In production, the same code points at a managed service."
    ],
    [
-    84.244,
-    86.419,
+    72.136,
+    74.311,
     "Now map it, part by part."
    ],
    [
-    87.369,
-    89.87,
+    74.711,
+    77.212,
     "The local container is Ollama."
    ],
    [
-    90.82,
-    93.444,
+    77.612,
+    80.236,
     "The connection string is the base U R L."
    ],
    [
-    94.394,
-    98.159,
+    80.636,
+    84.402,
     "The managed service is a hosted A P I, such as Claude."
    ],
    [
-    99.109,
-    101.529,
+    84.802,
+    87.222,
     "And the driver is the openai client."
    ],
    [
-    103.529,
-    105.739,
+    88.222,
+    90.432,
     "Now send the first call of the day."
    ],
    [
-    106.689,
-    111.115,
+    90.832,
+    94.907,
     "Pause, and make a guess. Is the first call fast or slow?"
    ],
    [
-    114.315,
-    118.612,
+    97.207,
+    101.055,
     "Slow. Ollama must load the model into memory first."
    ],
    [
-    119.762,
-    125.018,
+    101.555,
+    106.46,
     "Now send a second call. It is much faster, because the model is already loaded."
    ],
    [
-    125.968,
-    129.934,
+    106.86,
+    110.827,
     "Ollama keeps the model in memory for five minutes after the last call."
    ],
    [
-    131.934,
-    133.31,
+    111.827,
+    113.203,
     "These parts have names."
    ],
    [
-    134.26,
-    140.449,
+    113.603,
+    119.442,
     "Ollama is a free app that runs open-weight models. Anyone can download their weights."
    ],
    [
-    141.399,
-    147.841,
+    119.842,
+    125.933,
     "The default model of the course is qwen three point five, four b. About four billion weights."
    ],
    [
-    148.791,
-    154.349,
+    126.333,
+    131.891,
     "On a thirty-two gigabyte Mac, two bigger models also run well, and answer better."
    ],
    [
-    155.299,
-    160.386,
+    132.291,
+    137.379,
     "Ollama serves them all at local host, port one one four three four."
    ],
    [
-    162.386,
-    164.156,
+    138.379,
+    139.946,
     "Now, where does the picture break?"
    ],
    [
-    165.556,
-    172.535,
+    140.646,
+    146.816,
     "A local Postgres behaves like the managed one. A small local model does not match a big hosted model."
    ],
    [
-    173.485,
-    180.774,
-    "It gives weaker answers. For this week, that is fine. You learn the shape of a request and a response."
+    147.216,
+    152.951,
+    "It gives weaker answers, but that is fine for now. You learn the shape of a request and a response."
    ],
    [
-    181.724,
-    184.302,
+    153.351,
+    155.741,
     "And before the first call, check four things."
    ],
    [
-    185.252,
-    193.522,
-    "The version. The model names. The model list from the server. And the share of the model on the G P U."
+    156.141,
+    163.136,
+    "The version. The model names. The model list from the server. And the G P U share of the model."
    ],
    [
-    194.472,
-    201.619,
+    163.536,
+    170.99,
     "Connection refused means that the app is not running. Model not found means that the name does not match exactly."
    ],
    [
-    203.619,
-    208.389,
+    171.99,
+    175.904,
     "So, back to our question. Can the model run on your laptop?"
    ],
    [
-    209.789,
-    214.941,
+    176.604,
+    180.968,
     "Yes. Ollama runs it, and serves the same A P I format."
    ],
    [
-    215.891,
-    219.161,
+    181.368,
+    184.598,
     "Only the base U R L says where the model lives."
    ],
    [
-    220.111,
-    224.397,
-    "Your laptop today. A hosted A P I in week three."
+    184.998,
+    190.643,
+    "Your laptop now. A hosted A P I later, in Setup and first A P I call."
    ],
    [
-    225.347,
-    229.359,
-    "Next, we send the first real call from Python, and read every part of the reply."
+    191.043,
+    195.679,
+    "Next, you send your first real call from Python, and read every part of the reply."
    ]
   ]
  },
@@ -529,231 +529,227 @@
   "w01d3-call": {
    "algieba": [
     [
-     0.8,
-     2.129
+     0.4,
+     3.313
     ],
     [
-     3.629,
-     2.31
+     4.063,
+     2.879
     ],
     [
-     7.239,
-     2.041
+     7.592,
+     2.624
     ],
     [
-     9.98,
-     1.94
+     10.566,
+     2.274
     ],
     [
-     13.47,
-     0.913
+     13.69,
+     2.177
     ],
     [
-     15.483,
-     0.98
-    ],
-    [
-     18.613,
+     17.018,
      2.814
     ],
     [
-     22.526,
+     20.382,
      5.086
     ],
     [
-     28.313,
+     25.818,
      1.041
     ],
     [
-     30.453,
+     27.409,
      4.458
     ],
     [
-     37.062,
+     33.017,
      1.622
     ],
     [
-     39.384,
+     34.989,
      1.542
     ],
     [
-     42.026,
+     37.081,
      5.523
     ],
     [
-     48.649,
+     43.154,
      2.882
     ],
     [
-     52.23,
+     46.386,
      2.737
     ],
     [
-     56.068,
+     49.673,
      1.825
     ],
     [
-     58.593,
+     51.848,
      2.012
     ],
     [
-     61.305,
+     54.21,
      1.708
     ],
     [
-     65.163,
+     57.069,
      2.17
     ],
     [
-     68.433,
+     59.789,
      4.545
     ],
     [
-     73.678,
+     64.684,
      4.068
     ],
     [
-     78.447,
+     69.102,
      1.442
     ],
     [
-     80.989,
+     71.094,
      1.563
     ],
     [
-     83.252,
+     73.008,
      1.468
     ],
     [
-     85.421,
+     74.826,
      1.734
     ],
     [
-     88.255,
+     77.11,
      2.422
     ],
     [
-     92.826,
+     80.682,
      0.969
     ],
     [
-     94.696,
+     82.101,
      4.38
     ],
     [
-     100.176,
+     87.031,
      4.354
     ],
     [
-     105.23,
+     91.736,
      1.828
     ],
     [
-     108.159,
+     94.114,
      0.573
     ],
     [
-     109.632,
+     95.137,
      2.061
     ],
     [
-     112.392,
+     97.548,
      3.145
     ],
     [
-     116.637,
+     101.242,
      0.9
     ],
     [
-     118.437,
+     102.592,
      1.184
     ],
     [
-     120.521,
+     104.226,
      3.569
     ],
     [
-     126.24,
+     108.945,
      2.21
     ],
     [
-     129.55,
+     111.755,
      1.689
     ],
     [
-     134.589,
+     115.894,
      0.996
     ],
     [
-     136.485,
+     117.341,
      5.832
     ],
     [
-     143.417,
+     123.723,
      2.07
     ],
     [
-     146.188,
+     126.143,
      2.936
     ],
     [
-     151.273,
+     130.229,
      2.916
     ],
     [
-     155.289,
+     133.694,
      3.768
     ],
     [
-     159.957,
+     137.912,
      3.103
     ],
     [
-     164.16,
+     141.565,
      3.065
     ],
     [
-     168.125,
+     145.08,
      5.468
     ],
     [
-     174.293,
+     150.899,
      1.215
     ],
     [
-     176.809,
+     152.764,
      1.956
     ],
     [
-     179.465,
+     155.07,
      2.631
     ],
     [
-     184.246,
+     158.851,
      1.972
     ],
     [
-     187.318,
+     161.424,
      0.572
     ],
     [
-     188.79,
+     162.445,
      1.038
     ],
     [
-     190.928,
+     164.033,
      5.241
     ],
     [
-     197.269,
+     169.825,
      5.101
     ],
     [
-     203.47,
+     175.475,
      2.487
     ],
     [
-     206.656,
+     178.312,
      2.566
     ]
    ]
@@ -761,448 +757,444 @@
   "w01d3-context": {
    "algieba": [
     [
-     0.8,
-     5.39
+     0.4,
+     6.01
     ],
     [
-     7.29,
-     1.991
+     6.96,
+     1.398
     ],
     [
-     9.982,
-     1.012
+     8.707,
+     0.954
     ],
     [
-     11.893,
-     1.206
+     10.111,
+     1.22
     ],
     [
-     14.4,
-     1.234
+     11.981,
+     1.415
     ],
     [
-     17.784,
+     14.546,
      3.36
     ],
     [
-     21.843,
+     18.256,
      3.22
     ],
     [
-     26.163,
+     22.026,
      6.033
     ],
     [
-     32.896,
+     28.409,
      1.117
     ],
     [
-     35.114,
+     30.076,
      5.723
     ],
     [
-     41.937,
+     36.349,
      2.5
     ],
     [
-     46.587,
+     39.999,
      2.46
     ],
     [
-     49.747,
+     42.809,
      3.768
     ],
     [
-     54.614,
+     47.127,
      1.283
     ],
     [
-     56.797,
+     48.86,
      2.233
     ],
     [
-     60.13,
+     51.642,
      0.651
     ],
     [
-     61.681,
+     52.744,
      1.753
     ],
     [
-     64.134,
+     54.847,
      2.05
     ],
     [
-     66.885,
+     57.247,
      3.061
     ],
     [
-     71.245,
+     60.958,
      3.351
     ],
     [
-     76.746,
+     65.459,
      1.017
     ],
     [
-     78.663,
+     66.926,
      4.76
     ],
     [
-     84.523,
+     72.236,
      3.779
     ],
     [
-     89.402,
+     76.615,
      1.699
     ],
     [
-     94.451,
+     80.763,
      1.697
     ],
     [
-     96.848,
+     82.81,
      1.917
     ],
     [
-     99.865,
+     85.277,
      2.412
     ],
     [
-     102.976,
+     88.039,
      3.671
     ],
     [
-     108.798,
+     92.86,
      1.64
     ],
     [
-     111.538,
+     95.051,
      3.855
     ],
     [
-     116.494,
+     99.456,
      5.592
     ],
     [
-     123.186,
+     105.598,
      5.027
     ],
     [
-     128.913,
+     110.975,
      3.033
     ],
     [
-     133.246,
+     114.658,
      1.349
     ],
     [
-     135.295,
+     116.357,
      2.376
     ],
     [
-     139.821,
+     119.883,
      1.572
     ],
     [
-     142.492,
+     122.055,
      5.766
     ],
     [
-     149.358,
+     128.371,
      1.714
     ],
     [
-     151.772,
+     130.435,
      3.649
     ],
     [
-     156.522,
+     134.634,
      3.218
     ],
     [
-     160.84,
+     138.403,
      4.408
     ],
     [
-     167.398,
-     2.015
+     143.961,
+     2.144
     ],
     [
-     170.513,
-     3.402
+     146.705,
+     3.381
     ],
     [
-     175.015,
-     5.039
+     150.636,
+     4.573
     ],
     [
-     181.154,
-     3.924
+     155.759,
+     3.746
     ],
     [
-     186.178,
-     5.968
+     160.055,
+     2.796
+    ],
+    [
+     163.201,
+     2.531
     ]
    ]
   },
   "w01d3-local": {
    "algieba": [
     [
-     0.8,
-     0.873
+     0.4,
+     3.38
     ],
     [
-     2.772,
-     4.799
+     4.33,
+     3.899
     ],
     [
-     8.671,
-     3.776
+     8.779,
+     4.293
     ],
     [
-     13.747,
-     2.577
+     13.722,
+     2.674
     ],
     [
-     18.473,
-     1.887
+     17.546,
+     1.671
     ],
     [
-     21.461,
-     2.958
+     19.767,
+     2.893
     ],
     [
-     25.119,
-     2.576
+     23.01,
+     2.404
     ],
     [
-     28.995,
-     2.295
+     26.064,
+     2.116
     ],
     [
-     31.989,
-     3.992
+     28.53,
+     3.651
     ],
     [
-     37.081,
-     1.116
+     32.831,
+     4.29
     ],
     [
-     39.097,
-     3.181
-    ],
-    [
-     44.429,
+     38.271,
      4.867
     ],
     [
-     50.595,
+     43.788,
      1.254
     ],
     [
-     52.949,
+     45.591,
      4.76
     ],
     [
-     59.009,
+     51.001,
      2.543
     ],
     [
-     62.251,
+     53.894,
      2.732
     ],
     [
-     66.084,
+     57.176,
      0.389
     ],
     [
-     67.372,
+     58.014,
      1.747
     ],
     [
-     71.269,
+     60.911,
      2.965
     ],
     [
-     75.334,
+     64.426,
      3.476
     ],
     [
-     79.91,
+     68.452,
      3.034
     ],
     [
-     84.244,
+     72.136,
      2.025
     ],
     [
-     87.369,
+     74.711,
      2.351
     ],
     [
-     90.82,
+     77.612,
      2.474
     ],
     [
-     94.394,
+     80.636,
      3.616
     ],
     [
-     99.109,
+     84.802,
      2.27
     ],
     [
-     103.529,
+     88.222,
      2.06
     ],
     [
-     106.689,
+     90.832,
      1.532
     ],
     [
-     108.922,
+     92.714,
      2.043
     ],
     [
-     114.315,
+     97.207,
      0.703
     ],
     [
-     115.918,
+     98.36,
      2.545
     ],
     [
-     119.762,
+     101.555,
      1.645
     ],
     [
-     122.108,
+     103.55,
      2.76
     ],
     [
-     125.968,
+     106.86,
      3.817
     ],
     [
-     131.934,
+     111.827,
      1.226
     ],
     [
-     134.26,
+     113.603,
      3.695
     ],
     [
-     138.655,
+     117.648,
      1.644
     ],
     [
-     141.399,
+     119.842,
      4.182
     ],
     [
-     146.281,
+     124.373,
      1.41
     ],
     [
-     148.791,
+     126.333,
      5.407
     ],
     [
-     155.299,
+     132.291,
      4.938
     ],
     [
-     162.386,
-     1.62
+     138.379,
+     1.417
     ],
     [
-     165.556,
-     2.868
+     140.646,
+     2.525
     ],
     [
-     169.124,
-     3.261
+     143.52,
+     3.146
     ],
     [
-     173.485,
-     1.353
+     147.216,
+     2.72
     ],
     [
-     175.738,
-     1.755
+     150.286,
+     2.514
     ],
     [
-     178.193,
-     2.431
+     153.351,
+     2.24
     ],
     [
-     181.724,
-     2.427
+     156.141,
+     0.69
     ],
     [
-     185.252,
-     0.789
+     157.281,
+     0.925
     ],
     [
-     186.941,
-     1.009
+     158.656,
+     1.93
     ],
     [
-     188.85,
-     1.981
+     160.936,
+     2.049
     ],
     [
-     191.531,
-     1.841
+     163.536,
+     3.257
     ],
     [
-     194.472,
-     3.129
+     167.143,
+     3.697
     ],
     [
-     198.301,
-     3.168
+     171.99,
+     1.715
     ],
     [
-     203.619,
-     1.717
+     174.055,
+     1.699
     ],
     [
-     206.036,
-     2.203
+     176.604,
+     0.598
     ],
     [
-     209.789,
-     0.554
+     177.652,
+     3.166
     ],
     [
-     211.243,
-     3.548
+     181.368,
+     3.08
     ],
     [
-     215.891,
-     3.12
+     184.998,
+     1.039
     ],
     [
-     220.111,
-     1.057
+     186.487,
+     4.006
     ],
     [
-     222.069,
-     2.179
-    ],
-    [
-     225.347,
-     3.862
+     191.043,
+     4.486
     ]
    ]
   }
  },
  "vlen": {
-  "w01d3-call": "3:30",
-  "w01d3-context": "3:13",
-  "w01d3-local": "3:50"
+  "w01d3-call": "3:01",
+  "w01d3-context": "2:46",
+  "w01d3-local": "3:16"
  },
  "listen": {
   "voices": {
