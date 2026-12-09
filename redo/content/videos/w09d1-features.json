@@ -1,0 +1,93 @@
+{
+ "slug": "w09d1-features",
+ "title": "Tools, resources, prompts, and two transports",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "One server, and every host plugs in. Now, what can that server offer? Three kinds of things, and in a list they look alike.",
+    "So teams mix them up. The clearest test is one question: who decides when each one is used?"
+   ]
+  },
+  {
+   "id": "tools",
+   "beat": "SHOW",
+   "lines": [
+    "The model controls tools. A tool is an action, such as an A P I call that schedules a payment. The model reads the list, and it asks the host for a call."
+   ]
+  },
+  {
+   "id": "resources",
+   "beat": "SHOW",
+   "lines": [
+    "The app controls resources. A resource is data that the host can attach, such as a refund policy. The host attaches it when a user opens a refunds chat."
+   ]
+  },
+  {
+   "id": "prompts",
+   "beat": "SHOW",
+   "lines": [
+    "The user controls prompts. A prompt is a ready template that the user picks, often from a slash menu. Type a slash in the chat box, and the list appears."
+   ]
+  },
+  {
+   "id": "button",
+   "beat": "BREAK + NAME",
+   "lines": [
+    "Perhaps you think: a resource is only a tool that reads. That misses the point. The difference is who presses the button.",
+    "A rough H T T P picture helps. Tools are like post endpoints that the model calls. Resources are like get data that the app attaches. Prompts are like request templates that you keep."
+   ]
+  },
+  {
+   "id": "host",
+   "beat": "SHOW",
+   "lines": [
+    "The host can offer a feature to the server too. Elicitation lets the server ask the user a question through the host, such as: pay eighty-four dollars and twenty cents?",
+    "Three older features are deprecated: roots, sampling and logging. Now you pass file paths as tool arguments, call the model provider directly, and write logs to standard error."
+   ]
+  },
+  {
+   "id": "roads",
+   "beat": "NAME",
+   "lines": [
+    "All of these travel as the same J S O N R P C messages. A transport is how they travel, and M C P has two.",
+    "With standard I O, the host starts the server as a child process. It writes one message per line to its standard input, and it reads replies from its standard output.",
+    "With Streamable H T T P, the server is a web service at one U R L. Each message is an H T T P post, and the reply comes back whole, or as a stream."
+   ]
+  },
+  {
+   "id": "strip",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the power strip. Standard I O is the strip under your own desk. One cord, one user, and nobody else can reach it.",
+    "Streamable H T T P is the charging station in the lobby. The whole team uses it, so it sits behind a badge reader. Map it: the badge is an O Auth login."
+   ]
+  },
+  {
+   "id": "stdout",
+   "beat": "BREAK",
+   "lines": [
+    "Standard I O has one rule that catches most people: standard output is the protocol.",
+    "Picture a debug line that you add on a Friday evening: print, got here. That text goes into the message stream, and the host fails with an unclear error. So log to standard error."
+   ]
+  },
+  {
+   "id": "pick",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Pick the transport by audience. Use standard I O for your own laptop, and H T T P for anything that a team shares.",
+    "The security guidance prefers standard I O for a local server, because no network port is open. A local H T T P server needs a token at the very least."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So the model picks a tool, the app attaches a resource, and the user picks a prompt. One message travels two roads, one for a person and one for a team.",
+    "Next, what is new in the messages themselves: a protocol with no sessions."
+   ]
+  }
+ ]
+}

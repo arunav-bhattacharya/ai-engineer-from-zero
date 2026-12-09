@@ -1,0 +1,85 @@
+{
+ "slug": "w09d1-stateless",
+ "title": "The 2026 spec has no sessions",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "One message, two roads. Now the message itself. Picture your late fee server a month later. Many agents use it, so it runs as three copies behind a load balancer.",
+    "With the old spec, that setup was awkward. With the current spec, it is easy. So what changed?"
+   ]
+  },
+  {
+   "id": "old",
+   "beat": "PAIN",
+   "lines": [
+    "Older versions began with a handshake. The client sent initialize, and the server replied. After that, the two sides held one session. Its I D went in a header, M C P session I D.",
+    "A session had to reach the same copy every time. So servers behind a load balancer were awkward, because only one copy knew each session."
+   ]
+  },
+  {
+   "id": "socket",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a bank with three counters. The old way was a teller who remembers your talk, so you queue at the same counter every time.",
+    "The new way is a form that carries everything. Any counter can take it. Map it: each counter is one copy of the server, and the form is one request."
+   ]
+  },
+  {
+   "id": "removed",
+   "beat": "NAME",
+   "lines": [
+    "The current spec removes all of that. It has no initialize handshake, and no session I D.",
+    "Every request carries the protocol version and the features of the client, in a field with the name underscore meta. And servers must answer a new request, server discover, which lists their versions and features."
+   ]
+  },
+  {
+   "id": "quote",
+   "beat": "SHOW",
+   "lines": [
+    "The release post puts the result plainly: any request can now land on any server instance, behind a plain round robin load balancer."
+   ]
+  },
+  {
+   "id": "input",
+   "beat": "SHOW",
+   "lines": [
+    "What if the server needs the user in the middle of a call? It returns input required. The client asks the user, and then it sends the call again with the answer."
+   ]
+  },
+  {
+   "id": "state",
+   "beat": "BREAK",
+   "lines": [
+    "Perhaps you think: my server needs state across calls, so it needs a session. It does not. The server gives out a handle, such as a payment I D.",
+    "The model passes that handle back as an ordinary tool argument, like the account number on the bank form. You already build REST A P Is this way, with an order I D in place of a sticky session."
+   ]
+  },
+  {
+   "id": "headers",
+   "beat": "SHOW",
+   "lines": [
+    "Over H T T P, the spec now requires an M C P name header on every request. Without it, the server returns error minus thirty-two thousand twenty.",
+    "And a client with an old version gets error minus thirty-two thousand twenty-two, with the list of versions that the server supports."
+   ]
+  },
+  {
+   "id": "old_docs",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The maintainers call this release the most important since remote M C P first launched. So older tutorials are wrong in places.",
+    "If a guide starts with initialize or a session header, it describes the old spec. Check the version string of the guide before you copy it."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So every request stands alone. It carries its version, and any copy of the server can answer it. State travels in handles, or lives in a database that all copies share.",
+    "A stateless protocol makes a server easy to share. It also makes a bad server easy to share. Next, who keeps the tools safe."
+   ]
+  }
+ ]
+}

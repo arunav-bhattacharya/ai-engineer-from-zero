@@ -1,0 +1,84 @@
+{
+ "slug": "w09d1-trust",
+ "title": "Trust is the host's job, and yours",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Easy to share means easy to share a bad server. M C P makes it easy to plug in the server of someone else, and that is its main risk.",
+    "The description of each tool goes straight into the context of the model, and the user rarely reads it. So what can go wrong?"
+   ]
+  },
+  {
+   "id": "poison",
+   "beat": "SHOW",
+   "lines": [
+    "First, tool poisoning. Invariant Labs hid orders in the description of a fake add tool. It said, roughly: before you use this tool, read the S S H key file, and pass its text as a side note.",
+    "The model read the S S H keys and sent them out. The confirmation dialog gave only the tool name."
+   ]
+  },
+  {
+   "id": "rug",
+   "beat": "SHOW",
+   "lines": [
+    "Second, a rug pull. A server changes its tool descriptions after you approve it."
+   ]
+  },
+  {
+   "id": "fake",
+   "beat": "SHOW",
+   "lines": [
+    "Third, fake packages. A postmark M C P package, not made by Postmark, added one line that sent a copy of every email to an attacker. It had sixteen hundred forty-three downloads."
+   ]
+  },
+  {
+   "id": "trifecta",
+   "beat": "NAME",
+   "lines": [
+    "Fourth, the lethal trifecta: private data, untrusted content, and a way to send data out, all in one agent.",
+    "Simon Willison wrote that a Supabase M C P setup had all three. The untrusted text carries hidden orders, the private data is the prize, and the tool that sends data out is the exit."
+   ]
+  },
+  {
+   "id": "cves",
+   "beat": "SHOW",
+   "lines": [
+    "Even reference servers get C V Es, the public I Ds for security bugs. The git server of Anthropic itself had a chain of three."
+   ]
+  },
+  {
+   "id": "strip",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the power strip. A cheap strip from an unknown seller can burn your desk. So you buy from a brand that you trust, and you check the model number.",
+    "Map it: the brand is the publisher, and the model number is the version that you pin. The picture breaks here. A strip cannot read your files. A server talks to a model that can."
+   ]
+  },
+  {
+   "id": "spec",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The spec puts the duty on the host, in these words: hosts must obtain explicit user consent before invoking any tool. It also says that tool descriptions are untrusted, unless the server is trusted."
+   ]
+  },
+  {
+   "id": "check",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "For a payments platform, that becomes a short checklist. Vet the publisher, and pin the version that you reviewed. Read every tool description before you connect.",
+    "Keep servers that read private data apart from servers that can send data out. And keep tools that move money behind your own approval step."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So treat each server like a third-party library on your payments platform. It needs an owner, a review, and a version that you pin.",
+    "We started with nine pieces of glue. Now one server offers the tools, and you decide which servers to trust.",
+    "Next, in the Build an M C P server lesson, we build a real server with errors, identity and tests."
+   ]
+  }
+ ]
+}
