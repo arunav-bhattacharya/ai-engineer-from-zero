@@ -122,6 +122,15 @@ The owner found the Week 1 videos choppy, could not hear the score, and found th
 - Before public or paid use: check whether the voice-clone terms allow it.
 - Merge the week branches into main, only with the owner's OK.
 
+## 7. Colour themes (owner's request, at the end of the list)
+
+The owner asked for these after the callout card redesign (e3a67376). They come after everything above.
+
+- Theory, Practice, and Recap and resources cards (the stage groups in "On this page" and on the page): their background colours can follow the theme colours, but the three must stay distinct from each other in every theme, light and dark.
+- Bold themes: remove all of them except Midnight (remove Sepia, Ember, Notepad, Matcha, Lagoon, Dusk and Plum). Keep Midnight as one more theme in the list. Remove the Soft and Bold group labels from the menu.
+- Soft themes: try better variations and combinations of soft colours, such as red, yellow, blue, purple, pink and orange. Show the owner the candidates, light and dark, before they replace the current soft themes. Every new theme must keep WCAG AA contrast for text and for the callout cards.
+- A visitor whose saved theme is removed must fall back to Paper without an error (style.js already does this for an unknown id; check it).
+
 ## How to take a diagram retrofit live
 
 Take only the scene file from the commit, never the whole lesson: `golive.sh` copies every lesson file that the week branch changed, and an older branch can bring back older media (w06d8 is one).
