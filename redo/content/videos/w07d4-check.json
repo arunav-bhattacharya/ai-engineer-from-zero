@@ -1,0 +1,102 @@
+{
+ "slug": "w07d4-check",
+ "title": "One check, one function, with its own tests",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "One check becomes one tested function. It takes the test case and the output of the bot. It returns a pass flag, plus a short reason.",
+    "You know this shape already. A validator in your service code takes a request, and it returns valid or not, with a message."
+   ]
+  },
+  {
+   "id": "habits",
+   "beat": "SHOW",
+   "lines": [
+    "Keep each check to one rule, so that a failure has one meaning. Name it after the rule, such as has citation, so the scorecard reads like a spec.",
+    "And return a reason, such as missing thirty dollars. You read a lot of these."
+   ]
+  },
+  {
+   "id": "pertype",
+   "beat": "SHOW",
+   "lines": [
+    "Pick the checks for each case type. Answer cases get citation and fact checks. Refuse cases get a refusal check.",
+    "Then run every check on every case, even after one fails. So you see the full picture."
+   ]
+  },
+  {
+   "id": "blend",
+   "beat": "BREAK",
+   "lines": [
+    "Now combine them. The obvious move is a weighted score. Citations count for forty percent, and facts count for sixty.",
+    "Say that the fact check drops from every case to half of them. The blend slips from one hundred to seventy, and it hides which rule moved."
+   ]
+  },
+  {
+   "id": "passall",
+   "beat": "NAME",
+   "lines": [
+    "So the F A Q warns against weighted composite scores. Use a pass all rule instead. A case passes only if every check passes.",
+    "Promptfoo, a popular open source eval tool, works the same way by default. And report a rate for each check, so that you see which rule moved."
+   ]
+  },
+  {
+   "id": "buggy",
+   "beat": "BREAK",
+   "lines": [
+    "But a check is code, so a check can have bugs. A buggy check reports wrong verdicts with full confidence."
+   ]
+  },
+  {
+   "id": "tests",
+   "beat": "SHOW",
+   "lines": [
+    "So the file test checks dot py gives each check three outputs. A good one that must pass, a bad one that must fail, and one tricky case.",
+    "The tests run in under a second, with no model. So they belong in the same C I job as your other unit tests."
+   ]
+  },
+  {
+   "id": "rows",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the database constraints. A new constraint gets its own test: one row that the database must accept, and one row that it must reject.",
+    "Map it. The accepted row is the good output, and the rejected row is the bad one. The tricky case is the row at the edge, such as an amount of zero."
+   ]
+  },
+  {
+   "id": "rerun",
+   "beat": "SHOW",
+   "lines": [
+    "Checks also run on saved outputs. When you change a check, run it again on old results, and look at the verdicts that flipped.",
+    "For this reason, every eval run gets saved."
+   ]
+  },
+  {
+   "id": "rechat",
+   "beat": "SHOW",
+   "lines": [
+    "Small checks add up. Rechat built a real estate assistant. Its C R M returned internal I Ds, long random strings, and the prompt said never to show them.",
+    "One regex failed any reply that leaked one. The team grew hundreds of small, narrow checks like that one."
+   ]
+  },
+  {
+   "id": "endstate",
+   "beat": "SHOW",
+   "lines": [
+    "Agents, models that take actions through tools, get one more kind of code check. Anthropic advises you to grade the end state.",
+    "Does the scheduled payment row exist? The exact order of the tool calls matters less."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So write one rule per function, with a reason, and combine the rules with pass all. Give every check its own tests, and run it again on old results.",
+    "Next, text matching hides a few traps."
+   ]
+  }
+ ]
+}

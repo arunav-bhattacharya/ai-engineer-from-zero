@@ -1,0 +1,87 @@
+{
+ "slug": "w07d4-reference",
+ "title": "Reference scores, guardrails and gates",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Sometimes each case has a reference answer, a known good answer that someone writes in advance. Then you can score how close the bot comes to it."
+   ]
+  },
+  {
+   "id": "families",
+   "beat": "SHOW",
+   "lines": [
+    "Four families, from strict to loose. Exact match: the answer equals the reference after cleanup. It suits labels, I Ds and amounts.",
+    "Lexical similarity counts the words that the two answers share.",
+    "Semantic similarity measures closeness in meaning, with embeddings. Functional correctness runs the output and tests it, as pass at k does for code."
+   ]
+  },
+  {
+   "id": "rouge",
+   "beat": "BREAK",
+   "lines": [
+    "Now the trap. In reference scores dot py, a right answer in new words gets a Rouge one score of zero point one two.",
+    "The wrong answer, three hundred dollars, gets zero point eight. It copies the reference, and it changes only the number."
+   ]
+  },
+  {
+   "id": "mislead",
+   "beat": "SHOW",
+   "lines": [
+    "Each family misleads in its own way. Word overlap rewards copies. Embeddings handle new words, but they often miss small flips, such as a negation.",
+    "Exact match fails every rewording. A run of the output is the strongest test, but only outputs like code or SQL can run."
+   ]
+  },
+  {
+   "id": "signals",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So treat these scores as cheap signals. They are not verdicts.",
+    "When a fact matters, guard it with a code check. When meaning matters, use a judge."
+   ]
+  },
+  {
+   "id": "roles",
+   "beat": "NAME",
+   "lines": [
+    "One function can play two roles. A guardrail runs inline, before the user sees the answer, with a tiny time budget. It can block the reply.",
+    "An evaluator runs after the response, often in a batch. It can be heavier, such as a model judge, and it feeds reports."
+   ]
+  },
+  {
+   "id": "nightly",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the database. A constraint stops a bad row at write time. A nightly reconciliation report finds bad rows after the fact.",
+    "Map it. The constraint is the guardrail. The nightly report is the evaluator. And one rule can live in both places."
+   ]
+  },
+  {
+   "id": "card",
+   "beat": "SHOW",
+   "lines": [
+    "The no card number check plays both roles. In the suite, it scores answers. Later, it becomes a live guardrail.",
+    "Guardrail false alarms are production bugs. So keep the rules under version control, and log every time that one fires."
+   ]
+  },
+  {
+   "id": "gates",
+   "beat": "SHOW",
+   "lines": [
+    "In the suite, some checks are hard gates, and one failure stops the build. A leaked card number fails the build, at any rate.",
+    "Other checks report a rate that you watch over time. Hamel calls the target pass rate a product decision, not a fixed one hundred percent."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So treat reference scores as signals, and guard the facts with code. One rule can serve as a guardrail and as an evaluator.",
+    "Next, in the L L M as judge lesson, a model takes the rules that need judgment."
+   ]
+  }
+ ]
+}

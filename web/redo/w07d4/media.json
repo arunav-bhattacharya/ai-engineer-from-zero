@@ -4,13 +4,148 @@
  ],
  "videos": [
   {
+   "slug": "w07d4-check",
+   "title": "One check, one function, with its own tests",
+   "after": 2,
+   "duration": 186.853
+  },
+  {
    "slug": "w07d4-graders",
    "title": "Start with code: graders and what code can check",
    "after": 1,
    "duration": 253.776
+  },
+  {
+   "slug": "w07d4-match",
+   "title": "Text checks that do not fool you",
+   "after": 3,
+   "duration": 110.357
+  },
+  {
+   "slug": "w07d4-reference",
+   "title": "Reference scores, guardrails and gates",
+   "after": 5,
+   "duration": 161.217
   }
  ],
  "cues": {
+  "w07d4-check": [
+   [
+    0.4,
+    8.223,
+    "One check becomes one tested function. It takes the test case and the output of the bot. It returns a pass flag, plus a short reason."
+   ],
+   [
+    8.623,
+    15.837,
+    "You know this shape already. A validator in your service code takes a request, and it returns valid or not, with a message."
+   ],
+   [
+    16.837,
+    26.328,
+    "Keep each check to one rule, so that a failure has one meaning. Name it after the rule, such as has citation, so the scorecard reads like a spec."
+   ],
+   [
+    26.728,
+    31.554,
+    "And return a reason, such as missing thirty dollars. You read a lot of these."
+   ],
+   [
+    32.554,
+    39.972,
+    "Pick the checks for each case type. Answer cases get citation and fact checks. Refuse cases get a refusal check."
+   ],
+   [
+    40.472,
+    46.416,
+    "Then run every check on every case, even after one fails. So you see the full picture."
+   ],
+   [
+    47.416,
+    54.952,
+    "Now combine them. The obvious move is a weighted score. Citations count for forty percent, and facts count for sixty."
+   ],
+   [
+    55.352,
+    63.159,
+    "Say that the fact check drops from every case to half of them. The blend slips from one hundred to seventy, and it hides which rule moved."
+   ],
+   [
+    64.159,
+    73.398,
+    "So the F A Q warns against weighted composite scores. Use a pass all rule instead. A case passes only if every check passes."
+   ],
+   [
+    73.798,
+    82.41,
+    "Promptfoo, a popular open source eval tool, works the same way by default. And report a rate for each check, so that you see which rule moved."
+   ],
+   [
+    83.41,
+    90.157,
+    "But a check is code, so a check can have bugs. A buggy check reports wrong verdicts with full confidence."
+   ],
+   [
+    91.157,
+    100.15,
+    "So the file test checks dot py gives each check three outputs. A good one that must pass, a bad one that must fail, and one tricky case."
+   ],
+   [
+    100.55,
+    107.518,
+    "The tests run in under a second, with no model. So they belong in the same C I job as your other unit tests."
+   ],
+   [
+    108.518,
+    117.384,
+    "Back to the database constraints. A new constraint gets its own test: one row that the database must accept, and one row that it must reject."
+   ],
+   [
+    117.784,
+    127.895,
+    "Map it. The accepted row is the good output, and the rejected row is the bad one. The tricky case is the row at the edge, such as an amount of zero."
+   ],
+   [
+    128.895,
+    135.615,
+    "Checks also run on saved outputs. When you change a check, run it again on old results, and look at the verdicts that flipped."
+   ],
+   [
+    136.015,
+    138.593,
+    "For this reason, every eval run gets saved."
+   ],
+   [
+    139.593,
+    150.072,
+    "Small checks add up. Rechat built a real estate assistant. Its C R M returned internal I Ds, long random strings, and the prompt said never to show them."
+   ],
+   [
+    150.472,
+    156.342,
+    "One regex failed any reply that leaked one. The team grew hundreds of small, narrow checks like that one."
+   ],
+   [
+    157.342,
+    165.056,
+    "Agents, models that take actions through tools, get one more kind of code check. Anthropic advises you to grade the end state."
+   ],
+   [
+    165.456,
+    170.797,
+    "Does the scheduled payment row exist? The exact order of the tool calls matters less."
+   ],
+   [
+    171.797,
+    181.322,
+    "So write one rule per function, with a reason, and combine the rules with pass all. Give every check its own tests, and run it again on old results."
+   ],
+   [
+    181.722,
+    186.253,
+    "Next, text matching hides a few traps."
+   ]
+  ],
   "w07d4-graders": [
    [
     0.8,
@@ -197,9 +332,402 @@
     252.576,
     "Next, one check becomes one tested function."
    ]
+  ],
+  "w07d4-match": [
+   [
+    0.4,
+    7.599,
+    "Text matching looks simple, but it has traps. A loose check passes bad answers, and a strict check fails good ones."
+   ],
+   [
+    7.999,
+    10.908,
+    "Either way, you stop trusting the scorecard."
+   ],
+   [
+    11.908,
+    18.175,
+    "Search a bank statement for three dollars. The search box also finds thirty dollars, and three hundred."
+   ],
+   [
+    18.575,
+    25.33,
+    "Map it. The search is your must include check. Three dollars sits inside thirty, so the wrong answer passes."
+   ],
+   [
+    26.33,
+    31.615,
+    "So guard the number. No digit may come right before it, or right after it."
+   ],
+   [
+    32.015,
+    39.252,
+    "The guard uses a lookaround. A lookaround is a regex part that checks the characters next to a match, without including them."
+   ],
+   [
+    40.252,
+    45.453,
+    "One lookaround says no digit just before. The other says no digit just after."
+   ],
+   [
+    45.853,
+    49.979,
+    "Together, they match three dollars, but not the three inside thirty."
+   ],
+   [
+    50.979,
+    57.512,
+    "Next, allow known variants. The check for two days also accepts the word two, spelled out."
+   ],
+   [
+    57.912,
+    62.56,
+    "And ignore case when you match, because models and users vary their capitals."
+   ],
+   [
+    63.56,
+    74.042,
+    "Now a quiet trap. A refusal check looks for the word no. But that pattern also matches inside longer words, such as know and not."
+   ],
+   [
+    74.542,
+    77.519,
+    "So that check passes many answers that refuse nothing."
+   ],
+   [
+    78.519,
+    84.354,
+    "When a check fails a good answer, fix the check. When it passes a bad answer, make it stricter."
+   ],
+   [
+    85.354,
+    91.906,
+    "Some facts cannot be matched as text at all. The business day before, and Friday, can both be right."
+   ],
+   [
+    92.306,
+    96.421,
+    "No regex knows the calendar. So give those facts to a judge."
+   ],
+   [
+    97.421,
+    106.347,
+    "So guard the numbers, allow the known variants, ignore case, and skip the tiny words. When a check fails a good answer, fix the check."
+   ],
+   [
+    106.747,
+    109.757,
+    "Next, you score the answer against a whole reference answer."
+   ]
+  ],
+  "w07d4-reference": [
+   [
+    0.4,
+    8.893,
+    "Sometimes each case has a reference answer, a known good answer that someone writes in advance. Then you can score how close the bot comes to it."
+   ],
+   [
+    9.893,
+    18.837,
+    "Four families, from strict to loose. Exact match: the answer equals the reference after cleanup. It suits labels, I Ds and amounts."
+   ],
+   [
+    19.237,
+    22.882,
+    "Lexical similarity counts the words that the two answers share."
+   ],
+   [
+    23.282,
+    32.55,
+    "Semantic similarity measures closeness in meaning, with embeddings. Functional correctness runs the output and tests it, as pass at k does for code."
+   ],
+   [
+    33.55,
+    41.371,
+    "Now the trap. In reference scores dot py, a right answer in new words gets a Rouge one score of zero point one two."
+   ],
+   [
+    41.771,
+    48.691,
+    "The wrong answer, three hundred dollars, gets zero point eight. It copies the reference, and it changes only the number."
+   ],
+   [
+    49.691,
+    59.912,
+    "Each family misleads in its own way. Word overlap rewards copies. Embeddings handle new words, but they often miss small flips, such as a negation."
+   ],
+   [
+    60.312,
+    68.437,
+    "Exact match fails every rewording. A run of the output is the strongest test, but only outputs like code or SQL can run."
+   ],
+   [
+    69.437,
+    73.729,
+    "So treat these scores as cheap signals. They are not verdicts."
+   ],
+   [
+    74.129,
+    79.546,
+    "When a fact matters, guard it with a code check. When meaning matters, use a judge."
+   ],
+   [
+    80.546,
+    88.961,
+    "One function can play two roles. A guardrail runs inline, before the user sees the answer, with a tiny time budget. It can block the reply."
+   ],
+   [
+    89.361,
+    96.151,
+    "An evaluator runs after the response, often in a batch. It can be heavier, such as a model judge, and it feeds reports."
+   ],
+   [
+    97.151,
+    105.39,
+    "Back to the database. A constraint stops a bad row at write time. A nightly reconciliation report finds bad rows after the fact."
+   ],
+   [
+    105.79,
+    113.388,
+    "Map it. The constraint is the guardrail. The nightly report is the evaluator. And one rule can live in both places."
+   ],
+   [
+    114.388,
+    121.351,
+    "The no card number check plays both roles. In the suite, it scores answers. Later, it becomes a live guardrail."
+   ],
+   [
+    121.751,
+    128.834,
+    "Guardrail false alarms are production bugs. So keep the rules under version control, and log every time that one fires."
+   ],
+   [
+    129.834,
+    138.189,
+    "In the suite, some checks are hard gates, and one failure stops the build. A leaked card number fails the build, at any rate."
+   ],
+   [
+    138.589,
+    146.251,
+    "Other checks report a rate that you watch over time. Hamel calls the target pass rate a product decision, not a fixed one hundred percent."
+   ],
+   [
+    147.251,
+    155.352,
+    "So treat reference scores as signals, and guard the facts with code. One rule can serve as a guardrail and as an evaluator."
+   ],
+   [
+    155.752,
+    160.617,
+    "Next, in the L L M as judge lesson, a model takes the rules that need judgment."
+   ]
   ]
  },
  "sent": {
+  "w07d4-check": {
+   "algieba": [
+    [
+     0.4,
+     1.923
+    ],
+    [
+     2.673,
+     2.695
+    ],
+    [
+     5.719,
+     2.354
+    ],
+    [
+     8.623,
+     1.438
+    ],
+    [
+     10.411,
+     5.276
+    ],
+    [
+     16.837,
+     3.597
+    ],
+    [
+     20.785,
+     5.393
+    ],
+    [
+     26.728,
+     3.323
+    ],
+    [
+     30.401,
+     1.004
+    ],
+    [
+     32.554,
+     1.746
+    ],
+    [
+     34.65,
+     2.532
+    ],
+    [
+     37.532,
+     2.289
+    ],
+    [
+     40.472,
+     4.088
+    ],
+    [
+     45.01,
+     1.257
+    ],
+    [
+     47.416,
+     1.003
+    ],
+    [
+     48.87,
+     2.347
+    ],
+    [
+     51.566,
+     3.235
+    ],
+    [
+     55.352,
+     3.172
+    ],
+    [
+     58.874,
+     4.135
+    ],
+    [
+     64.159,
+     3.473
+    ],
+    [
+     67.981,
+     2.156
+    ],
+    [
+     70.488,
+     2.76
+    ],
+    [
+     73.798,
+     4.528
+    ],
+    [
+     78.676,
+     3.584
+    ],
+    [
+     83.41,
+     3.182
+    ],
+    [
+     86.942,
+     3.065
+    ],
+    [
+     91.157,
+     4.201
+    ],
+    [
+     95.708,
+     4.291
+    ],
+    [
+     100.55,
+     2.796
+    ],
+    [
+     103.796,
+     3.572
+    ],
+    [
+     108.518,
+     1.691
+    ],
+    [
+     110.559,
+     6.675
+    ],
+    [
+     117.784,
+     0.585
+    ],
+    [
+     118.818,
+     4.402
+    ],
+    [
+     123.571,
+     4.174
+    ],
+    [
+     128.895,
+     1.913
+    ],
+    [
+     131.158,
+     4.307
+    ],
+    [
+     136.015,
+     2.428
+    ],
+    [
+     139.593,
+     1.341
+    ],
+    [
+     141.384,
+     1.979
+    ],
+    [
+     143.713,
+     6.209
+    ],
+    [
+     150.472,
+     2.512
+    ],
+    [
+     153.334,
+     2.858
+    ],
+    [
+     157.342,
+     4.762
+    ],
+    [
+     162.454,
+     2.452
+    ],
+    [
+     165.456,
+     2.042
+    ],
+    [
+     168.097,
+     2.55
+    ],
+    [
+     171.797,
+     5.035
+    ],
+    [
+     177.183,
+     3.99
+    ],
+    [
+     181.722,
+     4.38
+    ]
+   ]
+  },
   "w07d4-graders": {
    "algieba": [
     [
@@ -507,10 +1035,325 @@
      2.528
     ]
    ]
+  },
+  "w07d4-match": {
+   "algieba": [
+    [
+     0.4,
+     2.648
+    ],
+    [
+     3.398,
+     4.051
+    ],
+    [
+     7.999,
+     2.76
+    ],
+    [
+     11.908,
+     2.133
+    ],
+    [
+     14.391,
+     3.633
+    ],
+    [
+     18.575,
+     0.521
+    ],
+    [
+     19.546,
+     2.0
+    ],
+    [
+     21.896,
+     3.284
+    ],
+    [
+     26.33,
+     1.513
+    ],
+    [
+     28.292,
+     3.172
+    ],
+    [
+     32.015,
+     1.529
+    ],
+    [
+     33.893,
+     5.209
+    ],
+    [
+     40.252,
+     2.368
+    ],
+    [
+     42.97,
+     2.333
+    ],
+    [
+     45.853,
+     3.976
+    ],
+    [
+     50.979,
+     2.33
+    ],
+    [
+     53.759,
+     3.602
+    ],
+    [
+     57.912,
+     4.499
+    ],
+    [
+     63.56,
+     1.815
+    ],
+    [
+     65.826,
+     2.582
+    ],
+    [
+     68.857,
+     5.035
+    ],
+    [
+     74.542,
+     2.828
+    ],
+    [
+     78.519,
+     2.676
+    ],
+    [
+     81.545,
+     2.659
+    ],
+    [
+     85.354,
+     2.825
+    ],
+    [
+     88.53,
+     3.226
+    ],
+    [
+     92.306,
+     1.857
+    ],
+    [
+     94.614,
+     1.657
+    ],
+    [
+     97.421,
+     5.652
+    ],
+    [
+     103.423,
+     2.774
+    ],
+    [
+     106.747,
+     2.859
+    ]
+   ]
+  },
+  "w07d4-reference": {
+   "algieba": [
+    [
+     0.4,
+     5.667
+    ],
+    [
+     6.517,
+     2.226
+    ],
+    [
+     9.893,
+     2.07
+    ],
+    [
+     12.313,
+     3.619
+    ],
+    [
+     16.282,
+     2.405
+    ],
+    [
+     19.237,
+     3.495
+    ],
+    [
+     23.282,
+     3.668
+    ],
+    [
+     27.3,
+     5.1
+    ],
+    [
+     33.55,
+     0.784
+    ],
+    [
+     34.784,
+     6.437
+    ],
+    [
+     41.771,
+     3.221
+    ],
+    [
+     45.342,
+     3.198
+    ],
+    [
+     49.691,
+     2.119
+    ],
+    [
+     52.159,
+     2.078
+    ],
+    [
+     54.687,
+     5.074
+    ],
+    [
+     60.312,
+     2.319
+    ],
+    [
+     62.981,
+     5.307
+    ],
+    [
+     69.437,
+     2.544
+    ],
+    [
+     72.331,
+     1.248
+    ],
+    [
+     74.129,
+     2.466
+    ],
+    [
+     76.945,
+     2.451
+    ],
+    [
+     80.546,
+     2.11
+    ],
+    [
+     83.007,
+     4.211
+    ],
+    [
+     87.568,
+     1.243
+    ],
+    [
+     89.361,
+     3.209
+    ],
+    [
+     92.919,
+     3.082
+    ],
+    [
+     97.151,
+     1.241
+    ],
+    [
+     98.842,
+     2.511
+    ],
+    [
+     101.703,
+     3.537
+    ],
+    [
+     105.79,
+     0.571
+    ],
+    [
+     106.811,
+     1.715
+    ],
+    [
+     108.877,
+     2.009
+    ],
+    [
+     111.235,
+     2.002
+    ],
+    [
+     114.388,
+     2.409
+    ],
+    [
+     117.147,
+     1.834
+    ],
+    [
+     119.331,
+     1.87
+    ],
+    [
+     121.751,
+     2.262
+    ],
+    [
+     124.463,
+     4.221
+    ],
+    [
+     129.834,
+     4.447
+    ],
+    [
+     134.63,
+     3.409
+    ],
+    [
+     138.589,
+     2.705
+    ],
+    [
+     141.644,
+     4.458
+    ],
+    [
+     147.251,
+     4.222
+    ],
+    [
+     151.823,
+     3.379
+    ],
+    [
+     155.752,
+     4.714
+    ]
+   ]
   }
  },
  "vlen": {
-  "w07d4-graders": "4:13"
+  "w07d4-check": "3:06",
+  "w07d4-graders": "4:13",
+  "w07d4-match": "1:50",
+  "w07d4-reference": "2:41"
  },
  "listen": {
   "voices": {

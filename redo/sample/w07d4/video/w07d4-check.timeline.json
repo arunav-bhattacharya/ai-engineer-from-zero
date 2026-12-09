@@ -1,0 +1,218 @@
+{
+ "slug": "w07d4-check",
+ "title": "One check, one function, with its own tests",
+ "duration": 186.853,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 16.437,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.223,
+     "text": "One check becomes one tested function. It takes the test case and the output of the bot. It returns a pass flag, plus a short reason."
+    },
+    {
+     "start": 8.623,
+     "end": 15.837,
+     "text": "You know this shape already. A validator in your service code takes a request, and it returns valid or not, with a message."
+    }
+   ]
+  },
+  {
+   "id": "habits",
+   "beat": "SHOW",
+   "start": 16.437,
+   "end": 32.154,
+   "lines": [
+    {
+     "start": 16.837,
+     "end": 26.328,
+     "text": "Keep each check to one rule, so that a failure has one meaning. Name it after the rule, such as has citation, so the scorecard reads like a spec."
+    },
+    {
+     "start": 26.728,
+     "end": 31.554,
+     "text": "And return a reason, such as missing thirty dollars. You read a lot of these."
+    }
+   ]
+  },
+  {
+   "id": "pertype",
+   "beat": "SHOW",
+   "start": 32.154,
+   "end": 47.016,
+   "lines": [
+    {
+     "start": 32.554,
+     "end": 39.972,
+     "text": "Pick the checks for each case type. Answer cases get citation and fact checks. Refuse cases get a refusal check."
+    },
+    {
+     "start": 40.472,
+     "end": 46.416,
+     "text": "Then run every check on every case, even after one fails. So you see the full picture."
+    }
+   ]
+  },
+  {
+   "id": "blend",
+   "beat": "BREAK",
+   "start": 47.016,
+   "end": 63.759,
+   "lines": [
+    {
+     "start": 47.416,
+     "end": 54.952,
+     "text": "Now combine them. The obvious move is a weighted score. Citations count for forty percent, and facts count for sixty."
+    },
+    {
+     "start": 55.352,
+     "end": 63.159,
+     "text": "Say that the fact check drops from every case to half of them. The blend slips from one hundred to seventy, and it hides which rule moved."
+    }
+   ]
+  },
+  {
+   "id": "passall",
+   "beat": "NAME",
+   "start": 63.759,
+   "end": 83.01,
+   "lines": [
+    {
+     "start": 64.159,
+     "end": 73.398,
+     "text": "So the F A Q warns against weighted composite scores. Use a pass all rule instead. A case passes only if every check passes."
+    },
+    {
+     "start": 73.798,
+     "end": 82.41,
+     "text": "Promptfoo, a popular open source eval tool, works the same way by default. And report a rate for each check, so that you see which rule moved."
+    }
+   ]
+  },
+  {
+   "id": "buggy",
+   "beat": "BREAK",
+   "start": 83.01,
+   "end": 90.757,
+   "lines": [
+    {
+     "start": 83.41,
+     "end": 90.157,
+     "text": "But a check is code, so a check can have bugs. A buggy check reports wrong verdicts with full confidence."
+    }
+   ]
+  },
+  {
+   "id": "tests",
+   "beat": "SHOW",
+   "start": 90.757,
+   "end": 108.118,
+   "lines": [
+    {
+     "start": 91.157,
+     "end": 100.15,
+     "text": "So the file test checks dot py gives each check three outputs. A good one that must pass, a bad one that must fail, and one tricky case."
+    },
+    {
+     "start": 100.55,
+     "end": 107.518,
+     "text": "The tests run in under a second, with no model. So they belong in the same C I job as your other unit tests."
+    }
+   ]
+  },
+  {
+   "id": "rows",
+   "beat": "ANALOGY + MAP",
+   "start": 108.118,
+   "end": 128.495,
+   "lines": [
+    {
+     "start": 108.518,
+     "end": 117.384,
+     "text": "Back to the database constraints. A new constraint gets its own test: one row that the database must accept, and one row that it must reject."
+    },
+    {
+     "start": 117.784,
+     "end": 127.895,
+     "text": "Map it. The accepted row is the good output, and the rejected row is the bad one. The tricky case is the row at the edge, such as an amount of zero."
+    }
+   ]
+  },
+  {
+   "id": "rerun",
+   "beat": "SHOW",
+   "start": 128.495,
+   "end": 139.193,
+   "lines": [
+    {
+     "start": 128.895,
+     "end": 135.615,
+     "text": "Checks also run on saved outputs. When you change a check, run it again on old results, and look at the verdicts that flipped."
+    },
+    {
+     "start": 136.015,
+     "end": 138.593,
+     "text": "For this reason, every eval run gets saved."
+    }
+   ]
+  },
+  {
+   "id": "rechat",
+   "beat": "SHOW",
+   "start": 139.193,
+   "end": 156.942,
+   "lines": [
+    {
+     "start": 139.593,
+     "end": 150.072,
+     "text": "Small checks add up. Rechat built a real estate assistant. Its C R M returned internal I Ds, long random strings, and the prompt said never to show them."
+    },
+    {
+     "start": 150.472,
+     "end": 156.342,
+     "text": "One regex failed any reply that leaked one. The team grew hundreds of small, narrow checks like that one."
+    }
+   ]
+  },
+  {
+   "id": "endstate",
+   "beat": "SHOW",
+   "start": 156.942,
+   "end": 171.397,
+   "lines": [
+    {
+     "start": 157.342,
+     "end": 165.056,
+     "text": "Agents, models that take actions through tools, get one more kind of code check. Anthropic advises you to grade the end state."
+    },
+    {
+     "start": 165.456,
+     "end": 170.797,
+     "text": "Does the scheduled payment row exist? The exact order of the tool calls matters less."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 171.397,
+   "end": 186.853,
+   "lines": [
+    {
+     "start": 171.797,
+     "end": 181.322,
+     "text": "So write one rule per function, with a reason, and combine the rules with pass all. Give every check its own tests, and run it again on old results."
+    },
+    {
+     "start": 181.722,
+     "end": 186.253,
+     "text": "Next, text matching hides a few traps."
+    }
+   ]
+  }
+ ]
+}

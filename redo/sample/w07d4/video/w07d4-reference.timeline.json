@@ -1,0 +1,187 @@
+{
+ "slug": "w07d4-reference",
+ "title": "Reference scores, guardrails and gates",
+ "duration": 161.217,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 9.493,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.893,
+     "text": "Sometimes each case has a reference answer, a known good answer that someone writes in advance. Then you can score how close the bot comes to it."
+    }
+   ]
+  },
+  {
+   "id": "families",
+   "beat": "SHOW",
+   "start": 9.493,
+   "end": 33.15,
+   "lines": [
+    {
+     "start": 9.893,
+     "end": 18.837,
+     "text": "Four families, from strict to loose. Exact match: the answer equals the reference after cleanup. It suits labels, I Ds and amounts."
+    },
+    {
+     "start": 19.237,
+     "end": 22.882,
+     "text": "Lexical similarity counts the words that the two answers share."
+    },
+    {
+     "start": 23.282,
+     "end": 32.55,
+     "text": "Semantic similarity measures closeness in meaning, with embeddings. Functional correctness runs the output and tests it, as pass at k does for code."
+    }
+   ]
+  },
+  {
+   "id": "rouge",
+   "beat": "BREAK",
+   "start": 33.15,
+   "end": 49.291,
+   "lines": [
+    {
+     "start": 33.55,
+     "end": 41.371,
+     "text": "Now the trap. In reference scores dot py, a right answer in new words gets a Rouge one score of zero point one two."
+    },
+    {
+     "start": 41.771,
+     "end": 48.691,
+     "text": "The wrong answer, three hundred dollars, gets zero point eight. It copies the reference, and it changes only the number."
+    }
+   ]
+  },
+  {
+   "id": "mislead",
+   "beat": "SHOW",
+   "start": 49.291,
+   "end": 69.037,
+   "lines": [
+    {
+     "start": 49.691,
+     "end": 59.912,
+     "text": "Each family misleads in its own way. Word overlap rewards copies. Embeddings handle new words, but they often miss small flips, such as a negation."
+    },
+    {
+     "start": 60.312,
+     "end": 68.437,
+     "text": "Exact match fails every rewording. A run of the output is the strongest test, but only outputs like code or SQL can run."
+    }
+   ]
+  },
+  {
+   "id": "signals",
+   "beat": "GUARDRAIL",
+   "start": 69.037,
+   "end": 80.146,
+   "lines": [
+    {
+     "start": 69.437,
+     "end": 73.729,
+     "text": "So treat these scores as cheap signals. They are not verdicts."
+    },
+    {
+     "start": 74.129,
+     "end": 79.546,
+     "text": "When a fact matters, guard it with a code check. When meaning matters, use a judge."
+    }
+   ]
+  },
+  {
+   "id": "roles",
+   "beat": "NAME",
+   "start": 80.146,
+   "end": 96.751,
+   "lines": [
+    {
+     "start": 80.546,
+     "end": 88.961,
+     "text": "One function can play two roles. A guardrail runs inline, before the user sees the answer, with a tiny time budget. It can block the reply."
+    },
+    {
+     "start": 89.361,
+     "end": 96.151,
+     "text": "An evaluator runs after the response, often in a batch. It can be heavier, such as a model judge, and it feeds reports."
+    }
+   ]
+  },
+  {
+   "id": "nightly",
+   "beat": "ANALOGY + MAP",
+   "start": 96.751,
+   "end": 113.988,
+   "lines": [
+    {
+     "start": 97.151,
+     "end": 105.39,
+     "text": "Back to the database. A constraint stops a bad row at write time. A nightly reconciliation report finds bad rows after the fact."
+    },
+    {
+     "start": 105.79,
+     "end": 113.388,
+     "text": "Map it. The constraint is the guardrail. The nightly report is the evaluator. And one rule can live in both places."
+    }
+   ]
+  },
+  {
+   "id": "card",
+   "beat": "SHOW",
+   "start": 113.988,
+   "end": 129.434,
+   "lines": [
+    {
+     "start": 114.388,
+     "end": 121.351,
+     "text": "The no card number check plays both roles. In the suite, it scores answers. Later, it becomes a live guardrail."
+    },
+    {
+     "start": 121.751,
+     "end": 128.834,
+     "text": "Guardrail false alarms are production bugs. So keep the rules under version control, and log every time that one fires."
+    }
+   ]
+  },
+  {
+   "id": "gates",
+   "beat": "SHOW",
+   "start": 129.434,
+   "end": 146.851,
+   "lines": [
+    {
+     "start": 129.834,
+     "end": 138.189,
+     "text": "In the suite, some checks are hard gates, and one failure stops the build. A leaked card number fails the build, at any rate."
+    },
+    {
+     "start": 138.589,
+     "end": 146.251,
+     "text": "Other checks report a rate that you watch over time. Hamel calls the target pass rate a product decision, not a fixed one hundred percent."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 146.851,
+   "end": 161.217,
+   "lines": [
+    {
+     "start": 147.251,
+     "end": 155.352,
+     "text": "So treat reference scores as signals, and guard the facts with code. One rule can serve as a guardrail and as an evaluator."
+    },
+    {
+     "start": 155.752,
+     "end": 160.617,
+     "text": "Next, in the L L M as judge lesson, a model takes the rules that need judgment."
+    }
+   ]
+  }
+ ]
+}
