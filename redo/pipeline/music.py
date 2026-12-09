@@ -64,10 +64,12 @@ def unmix(lid, voice, slug, entry, mp3):
     return True
 
 
-def score(lid, slug, seed):
-    out = CACHE / "score" / f"{slug}-{STYLE}-{seed}.wav"; tl = REPO / f"redo/sample/{lid}/video/{slug}.timeline.json"
-    if not out.exists() or out.stat().st_mtime < tl.stat().st_mtime:
-        out.parent.mkdir(parents=True, exist_ok=True); sh(PY, HERE / "score.py", tl, out, STYLE, seed)
+def score(lid, slug, seed, where):
+    """The raw score (about 75 MB of WAV) goes in the caller's temporary folder. A cache of these filled the disk
+    (29 GB, 425 files), and it saved almost nothing: a score is made again only when the voice track or the timeline
+    changed, and then the cached WAV was out of date anyway."""
+    out = Path(where) / f"{slug}-{STYLE}-{seed}.wav"; tl = REPO / f"redo/sample/{lid}/video/{slug}.timeline.json"
+    sh(PY, HERE / "score.py", tl, out, STYLE, seed)
     return out
 
 
@@ -98,7 +100,7 @@ def lesson(lid):
             print(f"{lid} {slug}: already has this score"); continue
         out.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory() as t:
-            tmp = Path(t) / "score.mp3"; vl, ml = level(score(lid, slug, seed), ref, tmp)
+            tmp = Path(t) / "score.mp3"; vl, ml = level(score(lid, slug, seed, t), ref, tmp)
             dv, ds = dur(ref), dur(tmp)
             if abs(dv - ds) > 0.06: raise SystemExit(f"{lid} {slug}: the score is {ds:.2f} s, the voice {dv:.2f} s")
             shutil.copy(tmp, out)
