@@ -5,7 +5,7 @@
 # usage: redo/pipeline/golive.sh COMMIT LID [LID...]     (COMMIT is the one a week session reported as ready)
 #        redo/pipeline/golive.sh LID@COMMIT [LID@COMMIT...]   (lessons from several week branches in one go)
 #        add --dry first to take the files and rebuild, with no commit, push or deploy
-#        redo/pipeline/golive.sh --rebuild "WHY"   (no lesson files: music.py on every live lesson, which re-mixes
+#        redo/pipeline/golive.sh --rebuild "WHY"   (no lesson files: music.py on every live lesson, which remakes
 #        only the scores it must, then rebuild and publish every live page; for a pipeline change)
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -44,7 +44,7 @@ for S in $(printf '%s\n' "${SHAS[@]}" | sort -u); do
 done
 fi
 
-# a soft score under the video narration of each new lesson (music.py skips tracks that already have it)
+# a background score track for each new lesson video, which the page plays beside the voice (music.py skips up-to-date ones)
 if [ $REBUILD = 1 ]; then $PY redo/pipeline/music.py $(ls web/redo | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$')
 else $PY redo/pipeline/music.py "${LIDS[@]}"; fi
 

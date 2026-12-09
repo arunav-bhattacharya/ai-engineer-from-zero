@@ -306,15 +306,22 @@
   // Each video is silent; the chosen voice plays beside it in sync.
   var VSTYLE = { iso: { label: 'House 3D', file: 'iso' }, manim: { label: '3Blue1Brown style (Manim)', file: 'manim' } };
   var VNAME = { algieba: 'Male', despina: 'Female' }, VHAVE = MEDIA.voices || ['algieba'];
-  var VOPT_DEFAULT = { style: 'iso', voice: 'algieba', caps: 'on' };
-  var VOPT_ROWS = [['voice', 'Voice', [['algieba', 'Male'], ['despina', 'Female']]], ['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['caps', 'Captions', [['on', 'On'], ['off', 'Off']]]];
+  // The background score is a track of its own; the viewer turns it on or off and steps its level (Medium plays the file as made).
+  var SLEVELS = [['Very soft', -8], ['Soft', -4], ['Medium', 0], ['Loud', 4], ['Very loud', 8]], SDUCK = 0.35;  // 0.35: about 9 dB down while a sentence plays
+  var VOPT_DEFAULT = { style: 'iso', voice: 'algieba', caps: 'on', score: 'on', slevel: 2 };
+  var VOPT_ROWS = [['voice', 'Voice', [['algieba', 'Male'], ['despina', 'Female']]], ['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['caps', 'Captions', [['on', 'On'], ['off', 'Off']]], ['score', 'Score', [['on', 'On'], ['off', 'Off']]]];
   var vopt = Object.assign({}, VOPT_DEFAULT), sv = store.get('afz-vopts', null);
   var vok = function (k, v) { return k !== 'voice' || VHAVE.indexOf(v) >= 0; };
   if (sv) VOPT_ROWS.forEach(function (r) { if (r[2].some(function (o) { return o[0] === sv[r[0]]; }) && vok(r[0], sv[r[0]])) vopt[r[0]] = sv[r[0]]; });
+  if (sv && sv.slevel >= 0 && sv.slevel < SLEVELS.length && sv.slevel % 1 === 0) vopt.slevel = sv.slevel;
   function voptUI() {
+    var off = vopt.score !== 'on';
     $('vOpts').innerHTML = VOPT_ROWS.map(function (r) {
       return '<div class="dopt"><span>' + r[1] + '</span><div class="seg" role="group" aria-label="' + r[1] + '">' + r[2].map(function (o) { return '<button data-vk="' + r[0] + '" data-v="' + o[0] + '" aria-pressed="' + (vopt[r[0]] === o[0]) + '"' + (vok(r[0], o[0]) ? '' : ' disabled title="' + o[1] + ' voice: coming soon"') + '>' + o[1] + '</button>'; }).join('') + '</div></div>';
-    }).join('');
+    }).join('') + '<div class="dopt"><span>Score level</span><div class="seg seg--step" role="group" aria-label="Score level">' +
+      '<button data-sl="-1" aria-label="Softer score"' + (off || vopt.slevel === 0 ? ' disabled' : '') + '>&minus;</button>' +
+      '<output aria-live="polite">' + SLEVELS[vopt.slevel][0] + '</output>' +
+      '<button data-sl="1" aria-label="Louder score"' + (off || vopt.slevel === SLEVELS.length - 1 ? ' disabled' : '') + '>+</button></div></div>';
   }
   // Narration plays sentence by sentence through Web Audio, never time-stretched: each sentence starts when the
   // video reaches it (later if the one before is still speaking), so a faster video only shortens the pauses.
@@ -329,9 +336,27 @@
   function voiceFor(it) { var s = it.sent || {}; return s[vopt.voice] ? vopt.voice : (Object.keys(s)[0] || vopt.voice); }
   // A player for one video box. item = {slug, base, cues, sent, vlen, title}
   function Player(box) {
-    var P = { v: box.querySelector('video'), a: box.querySelector('audio'), cap: box.querySelector('.vid__cap'), sub: box.querySelector('.vid__sub'), nodes: [], gain: null, src: '', anchor: null, mode: 'web', item: null, gen: 0 };
+    var P = { v: box.querySelector('video'), a: box.querySelector('audio'), cap: box.querySelector('.vid__cap'), sub: box.querySelector('.vid__sub'), nodes: [], gain: null, src: '', anchor: null, mode: 'web', item: null, gen: 0, sc: null, scSrc: '', duck: null, lvl: null };
     var v = P.v, a = P.a;
-    function stopAll() { P.gen++; P.nodes.forEach(function (n) { try { n.stop(); } catch (e) {} }); P.nodes = []; P.anchor = null; if (P.mode === 'el') a.pause(); }
+    function stopAll() { P.gen++; P.nodes.forEach(function (n) { try { n.stop(); } catch (e) {} }); P.nodes = []; P.anchor = null; if (P.mode === 'el') a.pause(); if (P.duck) { P.duck.gain.cancelScheduledValues(0); P.duck.gain.value = 1; } }
+    // The score plays whole, in step with the video (unlike the voice, which plays sentence by sentence), through Web Audio:
+    // duck dips it under each sentence, lvl carries the viewer's level and the video's volume. Off: it is not even loaded.
+    function scOn() { return vopt.score === 'on' && P.item && P.item.score; }
+    function scLevel() { if (!P.sc) return; var g = (v.muted ? 0 : v.volume) * Math.pow(10, SLEVELS[vopt.slevel][1] / 20); if (P.lvl) P.lvl.gain.value = g; else P.sc.volume = Math.min(1, g); }
+    function scStop() { if (P.sc) P.sc.pause(); }
+    function scSync(force) {
+      if (!scOn() || v.paused || v.ended) { scStop(); return; }
+      if (!P.sc) {
+        P.sc = new Audio(); P.sc.preload = 'auto'; P.sc.preservesPitch = true; P.sc.webkitPreservesPitch = true;
+        var ctx = ac();
+        if (ctx) { try { var n = ctx.createMediaElementSource(P.sc); P.duck = ctx.createGain(); P.lvl = ctx.createGain(); n.connect(P.duck); P.duck.connect(P.lvl); P.lvl.connect(ctx.destination); } catch (e) { P.duck = P.lvl = null; } }
+      }
+      var src = P.item.base + 'vvoice/score/' + P.item.slug + '.mp3' + vq(P.item.base);
+      if (P.scSrc !== src) { P.scSrc = src; P.sc.src = src; force = true; }
+      scLevel(); P.sc.playbackRate = v.playbackRate;
+      if (force || Math.abs(P.sc.currentTime - v.currentTime) > 0.3) { try { P.sc.currentTime = v.currentTime; } catch (e) {} }
+      if (P.sc.paused) { var p = P.sc.play(); if (p && p.catch) p.catch(function () {}); }
+    }
     function elSync(force) { if (a.readyState === 0) return; if (force || Math.abs(a.currentTime - v.currentTime) > 0.25) { try { a.currentTime = v.currentTime; } catch (e) {} } a.playbackRate = v.playbackRate; if (!v.paused) { var p = a.play(); if (p && p.catch) p.catch(function () {}); } }
     function schedule() {
       stopAll();
@@ -346,13 +371,18 @@
         P.gain.gain.value = v.muted ? 0 : v.volume;
         var r = v.playbackRate || 1, vt = v.currentTime, now = ctx.currentTime + 0.06, free = now, when;
         P.anchor = { wall: now, vt: vt, r: r };
+        var spans = [];
         list.forEach(function (q) {
           var s = q[0], d = q[1]; if (s + d <= vt + 0.05) return;
           var n = ctx.createBufferSource(); n.buffer = buf; n.connect(P.gain);
-          if (s <= vt) { n.start(now, vt, s + d - vt); free = now + (s + d - vt); }
-          else { when = Math.max(now + (s - vt) / r, free + 0.18); n.start(when, s, d); free = when + d; }
+          if (s <= vt) { n.start(now, vt, s + d - vt); free = now + (s + d - vt); spans.push([now, free]); }
+          else { when = Math.max(now + (s - vt) / r, free + 0.18); n.start(when, s, d); free = when + d; spans.push([when, free]); }
           P.nodes.push(n);
         });
+        if (P.duck) {  // the score dips just before each sentence starts and comes back after it ends
+          var g = P.duck.gain; g.cancelScheduledValues(0); g.setValueAtTime(1, ctx.currentTime);
+          spans.forEach(function (w) { g.setTargetAtTime(SDUCK, Math.max(ctx.currentTime, w[0] - 0.1), 0.04); g.setTargetAtTime(1, w[1] + 0.05, 0.12); });
+        }
       }).catch(function () { P.mode = 'el'; a.setAttribute('src', P.src); elSync(true); });
     }
     function drift() { if (P.mode !== 'web' || !P.anchor || v.paused || !AC) return; var exp = P.anchor.vt + (AC.currentTime - P.anchor.wall) * P.anchor.r; if (Math.abs(v.currentTime - exp) > 0.35) schedule(); }
@@ -362,15 +392,15 @@
       if (P.capText !== c) { P.capText = c; P.cap.innerHTML = c ? '<span>' + c + '</span>' : ''; }
     }
     function tick() { showCap(); if (!v.paused && !v.ended) requestAnimationFrame(tick); }
-    v.addEventListener('play', function () { hush('video', v); schedule(); tick(); });
-    v.addEventListener('pause', stopAll);
-    v.addEventListener('waiting', stopAll);
-    v.addEventListener('playing', schedule);
-    v.addEventListener('seeked', function () { if (!v.paused) schedule(); showCap(); });
-    v.addEventListener('ended', stopAll);
-    v.addEventListener('ratechange', function () { if (!v.paused) schedule(); });
-    v.addEventListener('volumechange', function () { if (P.gain) P.gain.gain.value = v.muted ? 0 : v.volume; a.volume = v.volume; a.muted = v.muted; });
-    v.addEventListener('timeupdate', function () { if (P.mode === 'el' && !v.paused) elSync(false); else drift(); showCap(); });
+    v.addEventListener('play', function () { hush('video', v); schedule(); scSync(true); tick(); });
+    v.addEventListener('pause', function () { stopAll(); scStop(); });
+    v.addEventListener('waiting', function () { stopAll(); scStop(); });
+    v.addEventListener('playing', function () { schedule(); scSync(true); });
+    v.addEventListener('seeked', function () { if (!v.paused) { schedule(); scSync(true); } showCap(); });
+    v.addEventListener('ended', function () { stopAll(); scStop(); });
+    v.addEventListener('ratechange', function () { if (!v.paused) { schedule(); scSync(false); } });
+    v.addEventListener('volumechange', function () { if (P.gain) P.gain.gain.value = v.muted ? 0 : v.volume; a.volume = v.volume; a.muted = v.muted; scLevel(); });
+    v.addEventListener('timeupdate', function () { if (P.mode === 'el' && !v.paused) elSync(false); else drift(); if (!v.paused) scSync(false); showCap(); });
     // Point the player at the chosen style and voice; keep the place unless a new item starts at t0
     P.refresh = function (t0, autoplay) {
       var it = P.item; if (!it) return;
@@ -382,18 +412,20 @@
         v.addEventListener('loadedmetadata', function f() { v.removeEventListener('loadedmetadata', f); if (t > 0) v.currentTime = Math.min(t, (v.duration || t + 1) - 0.5); if (was) v.play(); });
       } else if (t0 != null) { v.currentTime = t0; if (was) v.play(); }
       if (P.src !== as) { P.src = as; if (P.mode === 'el') { a.setAttribute('src', as); a.load(); } if (!v.paused) schedule(); }
-      showCap();
+      scSync(false); showCap();
     };
     P.open = function (item, t0, autoplay) { P.item = item; P.refresh(t0 || 0, !!autoplay); };
     return P;
   }
   var players = [].map.call(document.querySelectorAll('.vidcard .vid[data-topic]'), function (box) {
     var slug = box.dataset.topic, P = Player(box);
-    P.item = { slug: slug, base: '', cues: (MEDIA.cues || {})[slug], sent: (MEDIA.sent || {})[slug], vlen: (MEDIA.vlen || {})[slug], styles: (MEDIA.styles || {})[slug] };
+    P.item = { slug: slug, base: '', cues: (MEDIA.cues || {})[slug], sent: (MEDIA.sent || {})[slug], vlen: (MEDIA.vlen || {})[slug], styles: (MEDIA.styles || {})[slug], score: !!(MEDIA.score || {})[slug] };
     return P;
   });
   function refreshAll() { players.forEach(function (P) { P.refresh(); }); if (thP && thP.item) thP.refresh(); }
   $('vOpts').onclick = function (e) {
+    var sl = e.target.closest('[data-sl]');
+    if (sl) { vopt.slevel = Math.max(0, Math.min(SLEVELS.length - 1, vopt.slevel + +sl.dataset.sl)); store.set('afz-vopts', vopt); voptUI(); refreshAll(); return; }
     var b = e.target.closest('[data-vk]'); if (!b) return; vopt[b.dataset.vk] = b.dataset.v; store.set('afz-vopts', vopt); voptUI(); refreshAll();
     if (b.dataset.vk === 'voice' && st.voice) { playAudio(st.s, st.t); }
   };
@@ -414,7 +446,7 @@
   function tallyCount(c, noun) { noun = noun || 'video'; var n = c.n + ' ' + noun + (c.n === 1 ? '' : 's'); return c.r === c.n || !c.r ? n : c.r + ' of ' + n + ' ready'; }
   function tallyLine(c, noun) { return tallyCount(c, noun) + ' · ' + (c.r ? span(c.t) : 'coming soon'); }
   function media(it) {
-    if (it.base === '' && (MEDIA.cues || {})[it.slug]) return Promise.resolve({ cues: MEDIA.cues[it.slug], sent: MEDIA.sent[it.slug], vlen: MEDIA.vlen[it.slug], styles: (MEDIA.styles || {})[it.slug] });
+    if (it.base === '' && (MEDIA.cues || {})[it.slug]) return Promise.resolve({ cues: MEDIA.cues[it.slug], sent: MEDIA.sent[it.slug], vlen: MEDIA.vlen[it.slug], styles: (MEDIA.styles || {})[it.slug], score: !!(MEDIA.score || {})[it.slug] });
     if (!MCACHE[it.slug]) MCACHE[it.slug] = fetch(it.base + 'video/' + it.slug + '.media.json' + vq(it.base)).then(function (r) { return r.json(); });
     return MCACHE[it.slug];
   }
@@ -458,7 +490,7 @@
     $('thTitle').textContent = it.title; $('thSub').textContent = 'Week ' + it.week + ' · ' + it.ltitle;
     $('thPrev').disabled = avail(i - 1, -1) < 0; $('thNext').disabled = avail(i + 1, 1) < 0;
     plMark();
-    media(it).then(function (m) { thP.open({ slug: it.slug, base: it.base, cues: m.cues, sent: m.sent, vlen: m.vlen, styles: m.styles }, t0 || 0, autoplay); });
+    media(it).then(function (m) { thP.open({ slug: it.slug, base: it.base, cues: m.cues, sent: m.sent, vlen: m.vlen, styles: m.styles, score: !!m.score }, t0 || 0, autoplay); });
     store.set('afz-pl', { slug: it.slug, t: t0 || 0 });
   }
   function thOpen() {
