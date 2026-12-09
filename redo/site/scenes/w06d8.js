@@ -34,8 +34,23 @@
   var HI = [[[], [], [], ['chunk', 'vdb']], [['llm'], ['chunk'], ['llm']], [['chunk'], ['emb', 'vdb'], ['llm']],
     [[], ['vdb'], ['emb'], ['llm']], [['main'], ['main'], ['lc', 'li']], [['docs'], ['llm'], ['chunk']]];
 
+  // Step 6 is a choice with three answers: a flowchart (flat, no floor). One answer per beat.
+  function whenFlow(b) {
+    var F = { idp: 'wf', upto: b, hot: ['q', ['f', 'p', 'm'][b]],
+      nodes: [{ id: 'q', kind: 'ask', x: 0, y: -100, text: 'What does your project need?', maxW: 130 },
+        { id: 'f', kind: 'step', x: -272, y: 30, text: 'A framework pays off: many sources, a team standard, ready agent features, or a prototype', mat: 'green', maxW: 168 },
+        { id: 'p', kind: 'step', x: 0, y: 30, text: 'Plain SDK code wins: a small fixed flow, prompts that someone reviews, exact control of retries', mat: 'blue', maxW: 168 },
+        { id: 'm', kind: 'step', x: 272, y: 30, text: 'A middle path: one part, such as a splitter, inside your own code', mat: 'yellow', maxW: 168 }],
+      edges: [{ from: 'q', to: 'f', via: 'h' }, { from: 'q', to: 'p' }, { from: 'q', to: 'm', via: 'h' }] };
+    var pk = K({ id: 'd', kind: 'msg' }), anims = [['wf' + b, 'd', { duration: 1000 }]];
+    var over = b >= 1 ? '<g class="' + (b === 1 ? 'ido-enter' : '') + '">' + P({ x: 0, y: 140, text: 'start with the API directly', tone: 'violet' }) + '</g>' : '';
+    return { grid: false, links: '', ents: D.Flowchart(F), packets: pk, over: over, anims: anims,
+      label: 'A flowchart with three answers. A framework pays off for many sources, a team standard, ready agent features or a prototype. Plain SDK code wins for a small fixed flow, reviewed prompts and exact control of retries. A middle path uses one part, such as a splitter, inside your own code.' };
+  }
+
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
+    if (s === 5) return whenFlow(b);
     var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
     var hasEnvs = s === 4;
     var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };

@@ -30,8 +30,28 @@
   var HI = [[['cust'], ['vdb'], ['llm'], ['cust']], [['vdb'], ['vdb'], ['vdb']], [['lens'], ['lens'], ['lens'], ['lens']], [['cust'], ['lens'], ['vdb']],
     [['lens', 'vdb'], ['lens', 'vdb'], ['rrf'], ['rrf', 'llm']], [['app'], ['rrf'], ['lens']]];
 
+  // Step 6 is one request and one reply: a sequence (flat, no floor). Postgres runs all three parts inside the one query.
+  function pgSeq(b) {
+    var Q = { x: -70, y: -172, w: 500, row: 40, idp: 'pq', upto: b < 1 ? -1 : 4, hot: b === 2 ? 1 : b === 1 ? 0 : null,
+      hiActors: b === 1 ? ['app', 'pg'] : ['pg'],
+      actors: [{ id: 'app', name: 'Your app', mat: 'blue' }, { id: 'pg', name: 'Postgres', mat: 'purple' }],
+      msgs: [{ from: 'app', to: 'pg', text: 'one SQL query' },
+        { from: 'pg', to: 'pg', text: 'Full-text search (tsvector)' },
+        { from: 'pg', to: 'pg', text: 'pgvector' },
+        { from: 'pg', to: 'pg', text: 'RRF in SQL' },
+        { from: 'pg', to: 'app', text: 'top chunks: R03 1st', reply: true }] };
+    var over = '<g class="' + (b === 0 ? 'ido-enter' : '') + '">' + P({ x: 296, y: -157, text: 'both searches, next to the data', tone: 'sand' }) + '</g>';
+    if (b >= 2) over += '<g class="' + (b === 2 ? 'ido-enter' : '') + '">' + P({ x: -150, y: 142, text: 'ts_rank: no IDF, so not BM25', tone: 'danger' }) +
+      P({ x: 150, y: 142, text: 'true BM25: pg_textsearch', tone: 'mint' }) + '</g>';
+    var pk = '', anims = [];
+    if (b === 1) { pk = K({ id: 'q', kind: 'req' }) + K({ id: 'r', kind: 'msg' }); anims.push(['pq0', 'q', { duration: 1000 }], ['pq4', 'r', { duration: 1000, delay: 1100 }]); }
+    return { grid: false, links: '', ents: D.Sequence(Q), packets: pk, over: over, anims: anims,
+      label: 'A sequence diagram. Your app sends one SQL query to Postgres. Inside that query, Postgres runs full-text search, pgvector search and the RRF fusion, then sends the top chunks back. Postgres ts_rank has no IDF, so it is not BM25.' };
+  }
+
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
+    if (s === 5) return pgSeq(b);
     var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
     var hasKw = s >= 2, fuse = s >= 4, pg = s === 5;
     var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };

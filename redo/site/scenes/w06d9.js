@@ -34,8 +34,25 @@
   var HI = [[['cust'], ['vdb'], ['llm'], ['db']], [['llm'], ['db'], ['vault']], [['gate'], ['db'], ['db'], ['watch']],
     [['llm'], ['db'], ['gold']], [['fee'], ['fee'], ['vdb']], [['pic'], ['llm'], ['vdb'], ['vdb']]];
 
+  // Step 3 shows the four walls as a stack of layers (iso, on the floor): a query passes them top to bottom.
+  // The bottom slab sits on the grid node (-196, 56); 35 px between slabs. One wall lights up per beat.
+  function wallStack(b) {
+    var W = [['Wall 1: sqlglot allows one SELECT on the three views, and adds a LIMIT', 'blue'],
+      ['Wall 2: a read-only connection, mode=ro', 'purple'], ['Wall 3: an authorizer allows reads only', 'green'],
+      ['Wall 4: the query stops after 2 seconds, at most 50 rows', 'yellow']];
+    var St = { x: -196, y: -49, t: 10, gap: 25, hot: b, side: 'right',
+      layers: W.map(function (w, i) { return { name: w[0], mat: w[1], tone: i < b ? 'mint' : 'plain' }; }) };
+    var x = St.x, y0 = -168, y1 = G.stackY(St, b) - 4, bad = b === 0;
+    var links = '<path id="drop" d="M' + x + ' ' + y0 + ' V' + y1 + '" fill="none" stroke="none"/>';
+    var over = P({ x: x, y: -178, text: bad ? 'DELETE FROM payments' : 'SELECT from the model', tone: bad ? 'danger' : 'plain' });
+    if (bad) over += '<g class="ido-enter">' + P({ x: x - 150, y: -112, text: 'stopped at wall 1', tone: 'danger' }) + '</g>';
+    return { links: links, ents: D.Stack(St), packets: K({ id: 'q', kind: bad ? 'poison' : 'req' }), over: over, anims: [['drop', 'q', { duration: 1100 }]],
+      label: 'Four walls as a stack of layers. A query from the model passes them top to bottom. Wall 1: sqlglot allows one SELECT on the three views and adds a LIMIT; it stops a DELETE. Wall 2: a read-only connection. Wall 3: an authorizer allows reads only. Wall 4: the query stops after 2 seconds, and the code reads at most 50 rows.' };
+  }
+
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
+    if (s === 2) return wallStack(b);
     var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
     var hasFee = s === 4, hasPic = s === 5, hasGold = s === 3 && b >= 2, hasWatch = s === 2 && b >= 3, src = hasFee ? O.fee : O.pic;
     var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };

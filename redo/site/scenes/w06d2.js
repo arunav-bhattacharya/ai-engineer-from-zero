@@ -29,8 +29,30 @@
   var HI = [[['cust'], ['vdb'], ['llm'], ['cust']], [['rr'], ['rr'], ['rr', 'llm']], [['vdb'], ['rr'], ['rr'], ['rr']], [['api'], ['api'], ['api']],
     [['judge'], ['judge'], ['judge'], ['llm']], [['vdb'], ['rr'], ['vdb']]];
 
+  // Step 3 is about when each model runs: a sequence (flat, no floor). Ahead of time, then at question time.
+  function encSeq(b) {
+    var Q = { x: 0, y: -172, w: 600, row: 34, idp: 'eq', upto: [1, 2, 5, 5][b], hot: [0, 2, 3, 2][b],
+      hiActors: b === 0 ? ['bi'] : ['cross'],
+      actors: [{ id: 'app', name: 'Your app', mat: 'blue' }, { id: 'bi', name: 'Bi-encoder', mat: 'purple' }, { id: 'cross', name: 'Cross-encoder', mat: 'green' }],
+      phases: [{ at: 0, label: 'ahead of time' }, { at: 1, label: 'at question time' }],
+      msgs: [{ from: 'app', to: 'bi', text: 'each chunk, apart: a vector' },
+        { from: 'app', to: 'bi', text: 'the question: a vector' },
+        { from: 'app', to: 'cross', text: 'question + R02 chunk, together' },
+        { from: 'cross', to: 'app', text: 'one score: 9.4 (made up)', reply: true },
+        { from: 'app', to: 'cross', text: 'question + R01 chunk, together' },
+        { from: 'cross', to: 'app', text: 'one score: 1.2 (made up)', reply: true }] };
+    var over = b >= 3 ? '<g class="' + (b === 3 ? 'ido-enter' : '') + '">' + P({ x: 0, y: 152, text: 'one model run per pair: 10,000 sentences, 65 hours vs 5 seconds', tone: 'danger' }) + '</g>' : '';
+    var pk = '', anims = [], go = function (k, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push(['eq' + k, id, Object.assign({ duration: 1000 }, o || {})]); };
+    if (b === 0) { go(0, 'c', 'msg'); go(1, 'q', 'req', { delay: 1100 }); }
+    if (b === 1) go(2, 'p', 'req');
+    if (b === 2) { go(3, 's', 'back'); go(4, 'p2', 'req', { delay: 1100 }); go(5, 's2', 'back', { delay: 2200 }); }
+    return { grid: false, links: '', ents: D.Sequence(Q), packets: pk, over: over, anims: anims,
+      label: 'A sequence diagram. Ahead of time, the bi-encoder turns each chunk into a vector. At question time it turns the question into a vector. The cross-encoder reads the question and one chunk together and gives one score: 9.4 for R02 and 1.2 for R01 (made-up numbers). One model run per pair: 10,000 sentences take about 65 hours, against 5 seconds.' };
+  }
+
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
+    if (s === 2) return encSeq(b);
     var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
     var hasRr = s >= 1, side = s === 3 ? 'api' : s === 4 ? 'judge' : null;
     var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };

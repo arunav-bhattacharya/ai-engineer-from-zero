@@ -4,6 +4,7 @@
    (long context) the help center links straight to the app along the same line.
    Fine-tuning sits on the right: Training examples -(-U, 6)-> Training run -(-V, 8)-> LLM.
    The context window (a Budget tray) lies on the left, on its own: it shows what the prompt holds.
+   Step 2 is flat (no floor): a Sequence, because the RAG run is six messages among four actors, in order.
    Each step is a run of beats (content/w05d1.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -32,8 +33,31 @@
   var HI = [[['cust'], ['app'], ['llm'], ['docs']], [['app', 'vdb'], ['vdb'], ['app'], ['llm']], [['docs', 'app'], ['app'], [], []],
     [['train'], ['llm'], ['train']], [[], [], ['vdb']], [['docs', 'vdb'], ['vdb'], ['llm'], ['vdb']]];
 
+  // Step 2 is an order of messages, so it uses a flat kind (grid: false): a Sequence. The actors keep their iso
+  // names and materials. Step 5 (two questions, two endings) stays iso: two links with yes or no pills show it.
+  var flatNote = function (b, k, x, y, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
+  function flatGo(pk, anims, link, id, kind, o) { pk.s += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); }
+  // Step 2 · Retrieve, augment, generate: who says what, and when. One message per beat.
+  var SEQ = { x: 0, y: -180, w: 760, row: 36, idp: 'sq',
+    actors: [{ id: 'cust', name: 'Customer', mat: 'orange' }, { id: 'app', name: 'Your app', mat: 'blue' }, { id: 'vdb', name: 'Retriever', mat: 'purple' }, { id: 'llm', name: 'LLM', mat: 'blue' }],
+    msgs: [{ from: 'cust', to: 'app', text: 'When does AutoPay run?' }, { from: 'app', to: 'vdb', text: 'the closest chunks?' },
+      { from: 'vdb', to: 'app', text: '1 chunk: AutoPay page', reply: true }, { from: 'app', to: 'llm', text: 'prompt: [1] + question' },
+      { from: 'llm', to: 'app', text: '2 days before [1]', reply: true }, { from: 'app', to: 'cust', text: '2 days before [1]', reply: true }],
+    phases: [{ at: 1, label: 'A · Retrieve' }, { at: 3, label: 'B · Augment' }, { at: 4, label: 'C · Generate' }] };
+  function seqScene(b) {
+    var o = Object.assign({}, SEQ, { upto: [1, 2, 3, 5][b], hot: [1, 2, 3, 4][b], hiActors: [['app', 'vdb'], ['vdb'], ['app'], ['llm']][b] });
+    var pk = { s: '' }, anims = [], over = '';
+    if (b >= 1) over += flatNote(b, 1, 300, -35, 'AutoPay runs 2 days before the due date.', 'violet');
+    if (b === 0) { flatGo(pk, anims, 'sq0', 'q0', 'req'); flatGo(pk, anims, 'sq1', 'q', 'req', { delay: 1100 }); }
+    if (b === 1) flatGo(pk, anims, 'sq2', 'c', 'msg');
+    if (b === 2) flatGo(pk, anims, 'sq3', 'p', 'msg', { duration: 1300 });
+    if (b === 3) { flatGo(pk, anims, 'sq4', 'a', 'back', { duration: 1300 }); flatGo(pk, anims, 'sq5', 'a2', 'back', { delay: 1300 }); }
+    return { grid: false, links: '', ents: D.Sequence(o), packets: pk.s, over: over, anims: anims,
+      label: 'A sequence diagram. The customer asks your app. A: your app asks the retriever for the closest chunks, and it returns one chunk from the AutoPay page. B: your app sends a prompt with that chunk as block one and the question to the LLM. C: the LLM answers 2 days before the due date and cites block one, and your app passes the answer on.' };
+  }
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
+    if (s === 1) return seqScene(b);
     var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
     var rag = s === 1 || s === 5 || (s === 4 && b === 2), long = s === 2, tune = s === 3;
     var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };

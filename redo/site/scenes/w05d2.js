@@ -3,6 +3,7 @@
    The Chunks row lies along V, so links reach its two ends along V.
    Step 1 swaps the vector DB for a meaning map at the same spot, to show where each vector lands.
    Step 0 checks the folder first: Docs -(V, 6)-> Lens.
+   Step 4 is flat (no floor): a Flowchart, because the heading rules have three endings (split, merge, one chunk).
    Each step is a run of beats (content/w05d2.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -24,8 +25,36 @@
   // the late fee page: four sections, one colour each (the same colours as the pins on the meaning map)
   var FEE = [BLUE, ORANGE, GREEN, VIOLET];
 
+  // Step 4 is if-then rules, so it uses a flat kind (grid: false): a Flowchart. Step 6 (four steps in order)
+  // stays iso: packets that run one link after the other show the order.
+  var flatNote = function (b, k, x, y, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
+  function flatGo(pk, anims, link, id, kind, o) { pk.s += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); }
+  var FLOW = { idp: 'fc',
+    nodes: [{ id: 'cut', kind: 'end', x: -150, y: -156, text: 'Disputes page: cut at each ## heading', mat: 'paper', maxW: 170 },
+      { id: 'long', kind: 'ask', x: -150, y: -80, text: 'Section too long?' },
+      { id: 'tiny', kind: 'ask', x: -150, y: 10, text: 'Section tiny?' },
+      { id: 'one', kind: 'end', x: -150, y: 100, text: 'One chunk, one topic', mat: 'green' },
+      { id: 'split', kind: 'end', x: 160, y: -80, text: 'Split inside: paragraphs, then sentences, then words', mat: 'blue', maxW: 170 },
+      { id: 'merge', kind: 'end', x: 160, y: 10, text: 'Merge with a neighbor', mat: 'yellow' }],
+    edges: [{ from: 'cut', to: 'long' }, { from: 'long', to: 'tiny', label: 'no' }, { from: 'tiny', to: 'one', label: 'no' },
+      { from: 'long', to: 'split', label: 'yes' }, { from: 'tiny', to: 'merge', label: 'yes' }] };
+  function flowScene(b) {
+    var o = Object.assign({}, FLOW, { upto: [2, 4, 4, 4][b], hot: [['cut', 'one'], ['split', 'merge'], ['split'], []][b],
+      dim: [['split', 'merge'], [], ['merge'], []][b] });   // dim the endings the narration has not reached, or has left
+    var pk = { s: '' }, anims = [], over = '';
+    over += flatNote(b, 0, 115, 100, '2 sections → 2 chunks, one topic each', 'mint');
+    if (b >= 2) over += flatNote(b, 2, 160, -150, 'recursive splitter: it works on any text', 'violet');
+    if (b >= 3) over += flatNote(b, 3, 160, 62, 'semantic chunker, default: below average', 'danger');
+    if (b === 0) { flatGo(pk, anims, 'fc0', 'p0', 'msg', { duration: 600 }); flatGo(pk, anims, 'fc1', 'p1', 'msg', { duration: 700, delay: 600 }); flatGo(pk, anims, 'fc2', 'p2', 'msg', { duration: 700, delay: 1300 }); }
+    if (b === 1) { flatGo(pk, anims, 'fc3', 'p3', 'msg', { duration: 1000 }); flatGo(pk, anims, 'fc4', 'p4', 'msg', { duration: 1000, delay: 1000 }); }
+    if (b === 2) flatGo(pk, anims, 'fc3', 'p3', 'msg', { duration: 1100 });
+    return { grid: false, links: '', ents: D.Flowchart(o), packets: pk.s, over: over, anims: anims,
+      label: 'A flowchart for cutting the disputes page at each heading. Is a section too long? Then split it inside: paragraphs, then sentences, then words, as a recursive splitter does for any text. Is it tiny? Then merge it with a neighbor. Otherwise one section is one chunk with one topic: 2 sections give 2 chunks. A semantic chunker on its default settings scored below average.' };
+  }
+
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
+    if (s === 3) return flowScene(b);
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     // the chunks in this beat
     var cards, over = 0;
