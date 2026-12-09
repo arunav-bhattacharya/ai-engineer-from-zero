@@ -126,32 +126,44 @@ h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: var(--w-head, 6
 .refs a::before { content: "↗ "; }
 .soon { padding: 12px 18px; font-size: 12.5px; color: var(--muted); border: 1.3px dashed var(--line-strong); border-radius: var(--radius-card); }
 /* Groups (Theory, Practice, Recap and resources): each run of cards sits in one recessed tray, under a head that names the group and counts what is in it.
-   Each group has its own colour. --g is a theme token with a light and a dark value (--violet, --orange, --mint); the tray and its cards mix it
-   into the palette's own paper and card colours, so the tints follow light, dark and every palette. --g-mark is the stronger material colour of
-   the small marks: the square by the group name and the bar beside its entries in "On this page". */
-.g-theory { --g: var(--violet); --g-mark: var(--purple-side-b); }
-.g-practice { --g: var(--orange); --g-mark: var(--orange-side-b); }
-.g-recap { --g: var(--mint); --g-mark: var(--green-side-b); }
-.group { --g-tray: 50%; --g-card: 30%; display: flex; flex-direction: column; gap: 12px; padding: 10px; border-radius: calc(var(--radius-card) + 6px); background: color-mix(in srgb, var(--g) var(--g-tray), var(--paper)); box-shadow: inset 0 1px 2px #503c231a, inset 0 0 0 1px color-mix(in srgb, var(--line) 75%, transparent); }
-[data-theme="dark"] .group { --g-tray: 45%; --g-card: 24%; box-shadow: inset 0 1px 3px #00000059, inset 0 0 0 1px var(--line); }
-.group .ido-card { background: color-mix(in srgb, var(--g) var(--g-card), var(--card)); }
+   The owner wants each tray in one fixed colour that no palette moves (one value for light, one for dark), and the cards inside in the palette's
+   own card colour. So these are plain hex values on purpose: --g-fix is the tray, --g-mark the stronger colour of the small marks (the square by
+   the group name and the bar beside its entries in "On this page"), --g-ink and --g-meta the text that sits on the tray. "On this page" puts
+   each group's entries on the same tray colour. --g stays the palette's own tint, for the term cards inside. */
+.g-theory { --g: var(--violet); --g-fix: #e7ddf5; --g-mark: #a58bd6; }
+.g-practice { --g: var(--orange); --g-fix: #fcdcbd; --g-mark: #e8975a; }
+.g-recap { --g: var(--mint); --g-fix: #dff0de; --g-mark: #86bd70; }
+[data-theme="dark"] .g-theory { --g-fix: #392c46; --g-mark: #9d84c9; }
+[data-theme="dark"] .g-practice { --g-fix: #433528; --g-mark: #d4955c; }
+[data-theme="dark"] .g-recap { --g-fix: #31432d; --g-mark: #86b979; }
+:is(.g-theory, .g-practice, .g-recap) { --g-ink: #1d1b18; --g-meta: #4e4841; }
+[data-theme="dark"] :is(.g-theory, .g-practice, .g-recap) { --g-ink: #f2ebe0; --g-meta: #d2c8b9; }
+.group { display: flex; flex-direction: column; gap: 12px; padding: 10px; border-radius: calc(var(--radius-card) + 6px); background: var(--g-fix); box-shadow: inset 0 1px 2px #503c231a, inset 0 0 0 1px #503c2324; }
+[data-theme="dark"] .group { box-shadow: inset 0 1px 3px #00000059, inset 0 0 0 1px #ffffff14; }
 .group__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 4px 8px 0; }
-.group__title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: calc(13.5px * var(--text-scale)); font-weight: var(--w-label, 650); letter-spacing: .07em; text-transform: uppercase; color: var(--ink); }
-.g-dot, .group__title::before { content: ""; flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--g-mark); border: 1.2px solid var(--ink-2); box-sizing: border-box; }
-/* the counts sit on the tinted tray: a step closer to ink than --muted keeps them at WCAG AA (4.5:1) in every palette */
-.group__meta { font-size: calc(12px * var(--text-scale)); color: color-mix(in srgb, var(--muted) 70%, var(--ink)); font-variant-numeric: tabular-nums; }
+.group__title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: calc(13.5px * var(--text-scale)); font-weight: var(--w-label, 650); letter-spacing: .07em; text-transform: uppercase; color: var(--g-ink); }
+.g-dot, .group__title::before { content: ""; flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--g-mark); border: 1.2px solid var(--g-ink); box-sizing: border-box; }
+/* the counts sit on the fixed tray, so their colour is fixed too (WCAG AA on every tray) */
+.group__meta { font-size: calc(12px * var(--text-scale)); color: var(--g-meta); font-variant-numeric: tabular-nums; }
 /* Recap and resources folds: the head is one wide row to click (name, counts, then the arrow box); the learner's choice is kept (lesson.js) */
 .group--fold { display: block; }
 .group--fold > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 14px; padding: 4px 4px 4px 8px; border-radius: 10px; }
 .group--fold > summary::-webkit-details-marker { display: none; }
-.group--fold > summary:hover { background: color-mix(in srgb, var(--g) 45%, var(--next-tile)); }
-.group--fold > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.group--fold > summary:hover { background: color-mix(in srgb, var(--g-fix) 90%, var(--g-ink)); }
+.group--fold > summary:focus-visible { outline: 2px solid var(--g-ink); outline-offset: 2px; }
 .group--fold .group__meta { justify-self: end; text-align: right; }
 .group__chev { width: 28px; height: 28px; display: grid; place-items: center; border: 1.2px solid var(--ink-2); border-radius: 7px; background: var(--next-tile); box-shadow: var(--shadow-ghost); }
 .group__chev::after { content: ""; width: 7px; height: 7px; border-right: 1.8px solid var(--ink); border-bottom: 1.8px solid var(--ink); transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
 .group--fold[open] .group__chev::after { transform: translateY(2px) rotate(-135deg); }
 .group__body { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
-/* "On this page": a bar in the group colour runs beside the group's parts; the part in view still takes the ink bar */
+/* "On this page": each group's entries sit on the group's tray colour, with a bar in its mark colour; the part in view keeps the palette's ink bar */
+.ido-toc .toc-group { margin: 6px 0; padding: 3px 4px 5px 2px; border-radius: 10px; background: var(--g-fix); }
+.ido-toc .toc-group a { color: var(--g-meta); }
+.ido-toc .toc-group > a { color: var(--g-ink); }
+.ido-toc .toc-group .tn { color: var(--g-meta); }
+.ido-toc .toc-group a:hover { color: var(--g-ink); background: color-mix(in srgb, var(--g-fix) 86%, var(--g-ink)); }
+.ido-toc .toc-group a.is-now { color: var(--ink); background: var(--next-tile); }
+.ido-toc .toc-group a.is-now .tn { color: var(--ink); }
 .ido-toc .toc-group > ol { margin-left: 4px; border-left: 3px solid var(--g-mark); }
 .ido-toc .toc-group > ol a { margin-left: -3px; border-left-width: 3px; padding-left: 17px; }
 .ido-toc .toc-group > a .tn { display: grid; place-items: center; }
