@@ -1,0 +1,194 @@
+{
+ "slug": "w02d9-params",
+ "title": "Add, normalize, then widen: where the numbers live",
+ "duration": 186.502,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 19.619,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 9.415,
+     "text": "The teammate fixed the split, and the tiny block now learns. But attention is only one half of each block, and the feed-forward network is the other half."
+    },
+    {
+     "start": 9.815,
+     "end": 19.019,
+     "text": "Attention has the famous name, and it gets most of the talks. So we count where the numbers sit, in the tiny block and in Llama three eight b."
+    }
+   ]
+  },
+  {
+   "id": "pattern",
+   "beat": "SHOW",
+   "start": 19.619,
+   "end": 32.578,
+   "lines": [
+    {
+     "start": 20.019,
+     "end": 27.673,
+     "text": "Each half of a block follows the same pattern. It normalizes its input, does its work, and adds the result back to the input."
+    },
+    {
+     "start": 28.073,
+     "end": 31.978,
+     "text": "Two ideas hide in that pattern: the add, and the norm."
+    }
+   ]
+  },
+  {
+   "id": "doc",
+   "beat": "ANALOGY + MAP",
+   "start": 32.578,
+   "end": 67.907,
+   "lines": [
+    {
+     "start": 32.978,
+     "end": 41.425,
+     "text": "Think of a shared document that thirty-two reviewers edit in turn. Each reviewer adds a few changes, and nobody deletes the text to start again."
+    },
+    {
+     "start": 41.925,
+     "end": 50.655,
+     "text": "Now map it, part by part. Each reviewer is a layer, and each edit is the change that the layer adds. This add is the residual connection."
+    },
+    {
+     "start": 51.155,
+     "end": 59.548,
+     "text": "So the original signal passes through all thirty-two layers. During training, the gradient also flows back through these adds, and a deep stack stays trainable."
+    },
+    {
+     "start": 59.948,
+     "end": 67.307,
+     "text": "The picture breaks at one point. A reviewer reads the whole document, but in attention each token reads only the tokens before it."
+    }
+   ]
+  },
+  {
+   "id": "norm",
+   "beat": "NAME + SHOW",
+   "start": 67.907,
+   "end": 90.651,
+   "lines": [
+    {
+     "start": 68.307,
+     "end": 73.342,
+     "text": "The second idea is the norm. A norm keeps the numbers in a stable range."
+    },
+    {
+     "start": 73.742,
+     "end": 80.988,
+     "text": "Llama uses R M S norm. It divides each vector by its root mean square, and then it multiplies by a learned scale."
+    },
+    {
+     "start": 81.388,
+     "end": 90.051,
+     "text": "The original Transformer put the norm after the add step. Most models now put it before each half, and this pre-norm order trains more stably."
+    }
+   ]
+  },
+  {
+   "id": "ffn",
+   "beat": "SHOW",
+   "start": 90.651,
+   "end": 118.129,
+   "lines": [
+    {
+     "start": 91.051,
+     "end": 98.15,
+     "text": "Now the feed-forward network. It works on each token alone, and Llama uses a design called SwiGLU."
+    },
+    {
+     "start": 98.55,
+     "end": 108.308,
+     "text": "Two matrices widen each vector from four thousand ninety-six numbers to fourteen thousand three hundred thirty-six. One is a gate, and one is an up projection."
+    },
+    {
+     "start": 108.708,
+     "end": 117.529,
+     "text": "The gate goes through a smooth on and off function, and it multiplies the up projection. A third matrix brings the result back to four thousand ninety-six numbers."
+    }
+   ]
+  },
+  {
+   "id": "count",
+   "beat": "PREDICT + BREAK",
+   "start": 118.129,
+   "end": 141.639,
+   "lines": [
+    {
+     "start": 118.529,
+     "end": 127.684,
+     "text": "Now count. Those three matrices hold about one hundred seventy-six million parameters per layer. Attention holds about forty-two million."
+    },
+    {
+     "start": 128.184,
+     "end": 135.198,
+     "text": "So the part with the famous name holds only about a fifth of the numbers in a layer. Well, fame and size are two different things."
+    },
+    {
+     "start": 135.598,
+     "end": 141.039,
+     "text": "The two norms hold only eight thousand one hundred ninety-two numbers, and RoPE has no parameters at all."
+    }
+   ]
+  },
+  {
+   "id": "tiny",
+   "beat": "SHRINK + SHOW",
+   "start": 141.639,
+   "end": 154.484,
+   "lines": [
+    {
+     "start": 142.039,
+     "end": 150.56,
+     "text": "The tiny block of the teammate shows the same shape, with two hundred fifty-six attention parameters and three hundred eighty-four feed-forward parameters."
+    },
+    {
+     "start": 150.96,
+     "end": 153.884,
+     "text": "As in Llama, the feed-forward network is the larger part."
+    }
+   ]
+  },
+  {
+   "id": "total",
+   "beat": "SHOW",
+   "start": 154.484,
+   "end": 170.235,
+   "lines": [
+    {
+     "start": 154.884,
+     "end": 160.745,
+     "text": "Now add up the whole model. Thirty-two layers give about six point nine eight billion parameters."
+    },
+    {
+     "start": 161.145,
+     "end": 169.635,
+     "text": "The embedding table and the separate output head add about one point oh five billion. The total is eight point oh three billion, the eight b in the name."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 170.235,
+   "end": 186.502,
+   "lines": [
+    {
+     "start": 170.635,
+     "end": 177.277,
+     "text": "So, back to the tiny block of the teammate. Attention mixes the tokens, but the feed-forward network holds most of the numbers."
+    },
+    {
+     "start": 177.677,
+     "end": 185.902,
+     "text": "Each layer adds a small change, and the input stays. Next, we look at two softmaxes that people mix up, and at how order gets into attention."
+    }
+   ]
+  }
+ ]
+}

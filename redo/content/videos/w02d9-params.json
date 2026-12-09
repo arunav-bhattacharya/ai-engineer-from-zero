@@ -1,0 +1,84 @@
+{
+ "slug": "w02d9-params",
+ "title": "Add, normalize, then widen: where the numbers live",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The teammate fixed the split, and the tiny block now learns. But attention is only one half of each block, and the feed-forward network is the other half.",
+    "Attention has the famous name, and it gets most of the talks. So we count where the numbers sit, in the tiny block and in Llama three eight b."
+   ]
+  },
+  {
+   "id": "pattern",
+   "beat": "SHOW",
+   "lines": [
+    "Each half of a block follows the same pattern. It normalizes its input, does its work, and adds the result back to the input.",
+    "Two ideas hide in that pattern: the add, and the norm."
+   ]
+  },
+  {
+   "id": "doc",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a shared document that thirty-two reviewers edit in turn. Each reviewer adds a few changes, and nobody deletes the text to start again.",
+    "Now map it, part by part. Each reviewer is a layer, and each edit is the change that the layer adds. This add is the residual connection.",
+    "So the original signal passes through all thirty-two layers. During training, the gradient also flows back through these adds, and a deep stack stays trainable.",
+    "The picture breaks at one point. A reviewer reads the whole document, but in attention each token reads only the tokens before it."
+   ]
+  },
+  {
+   "id": "norm",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "The second idea is the norm. A norm keeps the numbers in a stable range.",
+    "Llama uses R M S norm. It divides each vector by its root mean square, and then it multiplies by a learned scale.",
+    "The original Transformer put the norm after the add step. Most models now put it before each half, and this pre-norm order trains more stably."
+   ]
+  },
+  {
+   "id": "ffn",
+   "beat": "SHOW",
+   "lines": [
+    "Now the feed-forward network. It works on each token alone, and Llama uses a design called SwiGLU.",
+    "Two matrices widen each vector from four thousand ninety-six numbers to fourteen thousand three hundred thirty-six. One is a gate, and one is an up projection.",
+    "The gate goes through a smooth on and off function, and it multiplies the up projection. A third matrix brings the result back to four thousand ninety-six numbers."
+   ]
+  },
+  {
+   "id": "count",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Now count. Those three matrices hold about one hundred seventy-six million parameters per layer. Attention holds about forty-two million.",
+    "So the part with the famous name holds only about a fifth of the numbers in a layer. Well, fame and size are two different things.",
+    "The two norms hold only eight thousand one hundred ninety-two numbers, and RoPE has no parameters at all."
+   ]
+  },
+  {
+   "id": "tiny",
+   "beat": "SHRINK + SHOW",
+   "lines": [
+    "The tiny block of the teammate shows the same shape, with two hundred fifty-six attention parameters and three hundred eighty-four feed-forward parameters.",
+    "As in Llama, the feed-forward network is the larger part."
+   ]
+  },
+  {
+   "id": "total",
+   "beat": "SHOW",
+   "lines": [
+    "Now add up the whole model. Thirty-two layers give about six point nine eight billion parameters.",
+    "The embedding table and the separate output head add about one point oh five billion. The total is eight point oh three billion, the eight b in the name."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the tiny block of the teammate. Attention mixes the tokens, but the feed-forward network holds most of the numbers.",
+    "Each layer adds a small change, and the input stays. Next, we look at two softmaxes that people mix up, and at how order gets into attention."
+   ]
+  }
+ ]
+}

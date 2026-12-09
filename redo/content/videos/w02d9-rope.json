@@ -1,0 +1,83 @@
+{
+ "slug": "w02d9-rope",
+ "title": "Two softmaxes, and order by rotation",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The block of the teammate now learns, and we know where its numbers sit. But a decoder uses softmax in two places, and people often mix them up.",
+    "So first we sort out which softmax does which job, and which one temperature changes. Then we see how word order gets into attention."
+   ]
+  },
+  {
+   "id": "two",
+   "beat": "SHOW",
+   "lines": [
+    "Softmax one is inside attention. It runs over the keys, once for each head and each query. Its weights say how much each earlier token counts.",
+    "Softmax two is at the end. It runs over the vocabulary, once for each position, and it gives the next-token probabilities.",
+    "Temperature divides the scores of softmax two only, and attention stays the same."
+   ]
+  },
+  {
+   "id": "head",
+   "beat": "SHOW",
+   "lines": [
+    "The output head makes the scores for softmax two. In Llama three eight b, it turns each token vector into one hundred twenty-eight thousand two hundred fifty-six scores.",
+    "In training, every position predicts its next token, so all rows count. In generation, only the last row matters."
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "PAIN",
+   "lines": [
+    "Attention alone has no sense of order. Dog bites man and man bites dog give the same set of scores, which is bad news for the man.",
+    "The original Transformer added a fixed position vector to each embedding. Most open models now use a rotation instead."
+   ]
+  },
+  {
+   "id": "rope",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "This rotation is rotary position embedding, or RoPE. It works on the queries and keys, after the projection, and it takes their numbers in pairs.",
+    "Then it rotates each pair by an angle. The angle is the position times a frequency, and each pair has its own frequency."
+   ]
+  },
+  {
+   "id": "distance",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "A rotation gives a useful result. The dot product of two rotated vectors depends only on the difference of their angles.",
+    "So a query at position one hundred five and a key at one hundred three get the same score as positions five and three.",
+    "The check script prints two point eight eight six seven for both pairs. Attention sees the distance between two tokens, not their places."
+   ]
+  },
+  {
+   "id": "clock",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of the hands of a clock. Fast pairs are the second hand. They turn once every few tokens, and they track near order.",
+    "Slow pairs are the hour hand. They turn once in tens of thousands of tokens or more, and they track far order.",
+    "A base sets the speeds. The RoPE paper uses ten thousand, and Llama three uses five hundred thousand. A larger base makes the slowest pairs slower, and that helps with long context."
+   ]
+  },
+  {
+   "id": "decay",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The RoPE paper also notes a decay. Scores tend to fall as the distance grows.",
+    "This is one reason why a model can miss facts far from the question. The lesson on long context without quadratic cost comes back to it."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, temperature changes softmax two only, and RoPE puts order into attention by rotation.",
+    "In the next attention code that you read, find where RoPE touches the queries and keys.",
+    "Next, in the lesson on setup and the first A P I call, we call a model from our own code."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "slug": "w02d9-shapes",
+ "title": "Every shape right, every head wrong",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "lines": [
+    "Picture a teammate who writes attention from scratch for a team talk. The code runs, and every shape looks right.",
+    "Training starts, and the loss never falls. It is easy to trust code that does not crash, because in most code a wrong shape does crash.",
+    "So how can every shape be right, and the model learn nothing? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "path",
+   "beat": "SHRINK + SHOW",
+   "lines": [
+    "Take a tiny model. It has three tokens, vectors of eight numbers, two heads and a vocabulary of ten tokens.",
+    "A shape is the size of each axis of an array. The tokenizer gives three token I Ds, and a lookup in the embedding table gives a three by eight array.",
+    "Each block takes three by eight, and it returns three by eight.",
+    "After the last block, a norm and the output head give ten scores for each token. A softmax on the last row gives the next-token odds."
+   ]
+  },
+  {
+   "id": "train",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of train cars with the same coupler. Any car hooks onto any other car, so a train can be as long as you like.",
+    "Now map it, part by part. Each car is a block, and the coupler is the shape three by eight.",
+    "Llama three eight b hooks thirty-two blocks together, with vectors of four thousand ninety-six numbers.",
+    "The picture breaks at one point. A car carries its freight unchanged, but each block adds a small change to the numbers."
+   ]
+  },
+  {
+   "id": "five",
+   "beat": "SHOW",
+   "lines": [
+    "Now open the attention half of one block. It does five things.",
+    "Step one multiplies the vectors by three learned matrices. That gives q, k and v, each three by eight.",
+    "Step two splits them into heads. Reshape to three by two by four, then swap the first two axes. Each head now holds four numbers for each token.",
+    "Step three multiplies q by the transpose of k in each head, and it divides by the square root of four. Each head gets a three by three table of scores.",
+    "Step four masks the later tokens, and a softmax turns each row into weights. Step five mixes v with the weights, and it joins the heads back to three by eight."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Now look at the code of the teammate. It reshapes q straight to two by three by four, with no swap. Is that the same array? Pause, and make a guess.",
+    "The shape is the same, and nothing crashes. But a reshape reads the numbers in their stored order.",
+    "So each head now holds numbers from two tokens. Well, that is a quiet way to learn nothing."
+   ]
+  },
+  {
+   "id": "fix",
+   "beat": "NAME + GUARDRAIL",
+   "lines": [
+    "The fix is the order of step two. First reshape to three by two by four, so the numbers of each token stay together. Then swap the axes.",
+    "A right shape does not prove right data. So test the values too.",
+    "A good test takes one row of one head, and it checks that row against the token that it comes from."
+   ]
+  },
+  {
+   "id": "gqa",
+   "beat": "SHOW",
+   "lines": [
+    "Real models add one change to the heads. Llama three eight b has thirty-two query heads, and only eight key and value heads.",
+    "Each group of four query heads shares one key head and one value head. So the K V cache is four times smaller."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the teammate. Every shape was right, and the data in each head was wrong.",
+    "In the next attention code that you read, find the split into heads, and check the order of the reshape and the swap.",
+    "Next, we look at the other half of the block, and we count where its numbers live."
+   ]
+  }
+ ]
+}

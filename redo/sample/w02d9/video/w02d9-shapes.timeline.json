@@ -1,0 +1,206 @@
+{
+ "slug": "w02d9-shapes",
+ "title": "Every shape right, every head wrong",
+ "duration": 201.861,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "start": 0.0,
+   "end": 21.441,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 6.419,
+     "text": "Picture a teammate who writes attention from scratch for a team talk. The code runs, and every shape looks right."
+    },
+    {
+     "start": 6.819,
+     "end": 15.224,
+     "text": "Training starts, and the loss never falls. It is easy to trust code that does not crash, because in most code a wrong shape does crash."
+    },
+    {
+     "start": 15.724,
+     "end": 20.841,
+     "text": "So how can every shape be right, and the model learn nothing? Pause, and make a guess."
+    }
+   ]
+  },
+  {
+   "id": "path",
+   "beat": "SHRINK + SHOW",
+   "start": 21.441,
+   "end": 52.331,
+   "lines": [
+    {
+     "start": 21.841,
+     "end": 28.629,
+     "text": "Take a tiny model. It has three tokens, vectors of eight numbers, two heads and a vocabulary of ten tokens."
+    },
+    {
+     "start": 29.029,
+     "end": 39.281,
+     "text": "A shape is the size of each axis of an array. The tokenizer gives three token I Ds, and a lookup in the embedding table gives a three by eight array."
+    },
+    {
+     "start": 39.681,
+     "end": 42.988,
+     "text": "Each block takes three by eight, and it returns three by eight."
+    },
+    {
+     "start": 43.388,
+     "end": 51.731,
+     "text": "After the last block, a norm and the output head give ten scores for each token. A softmax on the last row gives the next-token odds."
+    }
+   ]
+  },
+  {
+   "id": "train",
+   "beat": "ANALOGY + MAP",
+   "start": 52.331,
+   "end": 81.259,
+   "lines": [
+    {
+     "start": 52.731,
+     "end": 61.007,
+     "text": "Think of train cars with the same coupler. Any car hooks onto any other car, so a train can be as long as you like."
+    },
+    {
+     "start": 61.507,
+     "end": 67.772,
+     "text": "Now map it, part by part. Each car is a block, and the coupler is the shape three by eight."
+    },
+    {
+     "start": 68.172,
+     "end": 73.795,
+     "text": "Llama three eight b hooks thirty-two blocks together, with vectors of four thousand ninety-six numbers."
+    },
+    {
+     "start": 74.195,
+     "end": 80.659,
+     "text": "The picture breaks at one point. A car carries its freight unchanged, but each block adds a small change to the numbers."
+    }
+   ]
+  },
+  {
+   "id": "five",
+   "beat": "SHOW",
+   "start": 81.259,
+   "end": 124.357,
+   "lines": [
+    {
+     "start": 81.659,
+     "end": 85.759,
+     "text": "Now open the attention half of one block. It does five things."
+    },
+    {
+     "start": 86.159,
+     "end": 93.112,
+     "text": "Step one multiplies the vectors by three learned matrices. That gives q, k and v, each three by eight."
+    },
+    {
+     "start": 93.512,
+     "end": 102.736,
+     "text": "Step two splits them into heads. Reshape to three by two by four, then swap the first two axes. Each head now holds four numbers for each token."
+    },
+    {
+     "start": 103.136,
+     "end": 112.832,
+     "text": "Step three multiplies q by the transpose of k in each head, and it divides by the square root of four. Each head gets a three by three table of scores."
+    },
+    {
+     "start": 113.232,
+     "end": 123.757,
+     "text": "Step four masks the later tokens, and a softmax turns each row into weights. Step five mixes v with the weights, and it joins the heads back to three by eight."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + BREAK",
+   "start": 124.357,
+   "end": 149.025,
+   "lines": [
+    {
+     "start": 124.757,
+     "end": 134.694,
+     "text": "Now look at the code of the teammate. It reshapes q straight to two by three by four, with no swap. Is that the same array? Pause, and make a guess."
+    },
+    {
+     "start": 136.994,
+     "end": 142.228,
+     "text": "The shape is the same, and nothing crashes. But a reshape reads the numbers in their stored order."
+    },
+    {
+     "start": 142.728,
+     "end": 148.425,
+     "text": "So each head now holds numbers from two tokens. Well, that is a quiet way to learn nothing."
+    }
+   ]
+  },
+  {
+   "id": "fix",
+   "beat": "NAME + GUARDRAIL",
+   "start": 149.025,
+   "end": 169.65,
+   "lines": [
+    {
+     "start": 149.425,
+     "end": 158.613,
+     "text": "The fix is the order of step two. First reshape to three by two by four, so the numbers of each token stay together. Then swap the axes."
+    },
+    {
+     "start": 159.013,
+     "end": 163.44,
+     "text": "A right shape does not prove right data. So test the values too."
+    },
+    {
+     "start": 163.84,
+     "end": 169.05,
+     "text": "A good test takes one row of one head, and it checks that row against the token that it comes from."
+    }
+   ]
+  },
+  {
+   "id": "gqa",
+   "beat": "SHOW",
+   "start": 169.65,
+   "end": 185.104,
+   "lines": [
+    {
+     "start": 170.05,
+     "end": 177.701,
+     "text": "Real models add one change to the heads. Llama three eight b has thirty-two query heads, and only eight key and value heads."
+    },
+    {
+     "start": 178.101,
+     "end": 184.504,
+     "text": "Each group of four query heads shares one key head and one value head. So the K V cache is four times smaller."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 185.104,
+   "end": 201.861,
+   "lines": [
+    {
+     "start": 185.504,
+     "end": 190.795,
+     "text": "So, back to the teammate. Every shape was right, and the data in each head was wrong."
+    },
+    {
+     "start": 191.195,
+     "end": 197.005,
+     "text": "In the next attention code that you read, find the split into heads, and check the order of the reshape and the swap."
+    },
+    {
+     "start": 197.405,
+     "end": 201.261,
+     "text": "Next, we look at the other half of the block, and we count where its numbers live."
+    }
+   ]
+  }
+ ]
+}
