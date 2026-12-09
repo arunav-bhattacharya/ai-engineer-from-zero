@@ -382,15 +382,17 @@
   D.Brick = Brick;
 
   /* ---------- Odds (added for w02d2, next-token odds) ---------- */
-  // Odds: a bar chart of next-token probabilities. Bars stand in a row along V, `gap` grid cells apart, on a low base.
-  // (x, y) is the top-face centre of the base. Token names are printed on the long side face of the base, under each bar.
-  // Outline G.odds(x, y, bars, gap): links reach it along V, at either end of the base. Put any name pill by hand.
+  // Odds: a bar chart of next-token probabilities. Bars stand in a row along V (or U), `gap` grid cells apart, on a low base.
+  // (x, y) is the top-face centre of the base. Token names are printed on the long front face of the base, under each bar.
+  // Outline G.odds(x, y, bars, gap, axis): links reach it along the row, at either end of the base. Put any name pill by hand.
   // o: bars [{label, p, t}] (p from 0 to 1, likeliest first; t overrides the printed percent), gap (cells between
   //    bars, default 3; 4 for long token names), max (bar height in px for p = 1, default 78), kept (how many bars a
   //    filter keeps; the rest fade), pick (index of the sampled bar, drawn green), pct (true: print each percent above
-  //    its bar; a bar with t '' gets no tag), mat (bar material, default blue), highlight, enter, dim.
+  //    its bar; a bar with t '' gets no tag), mat (bar material, default blue), axis ('V' default: the row runs up-right;
+  //    'U': the row runs down-right, so a series that falls from the first bar to the last also falls on screen. Use U
+  //    for a falling series), highlight, enter, dim.
   function Odds(o) {
-    o = o || {}; var x = o.x, y = o.y, bars = o.bars || [], k = bars.length, sp = 14 * (o.gap || 3), hu = 14, hv = sp * k / 2 + 3, h = 12, H = o.max || 78, s = '';
+    o = o || {}; var x = o.x, y = o.y, bars = o.bars || [], k = bars.length, sp = 14 * (o.gap || 3), U = o.axis === 'U', L = sp * k / 2 + 3, hu = U ? L : 14, hv = U ? 14 : L, h = 12, H = o.max || 78, s = '';
     var kept = o.kept == null ? k : o.kept;
     if (o.highlight) s += ring(x, y + h + 3, hu + 8, hv + 8);
     s += prism(x, y, hu, hv, h, 'slab', { sdy: 3 });
@@ -400,10 +402,10 @@
       var lt = txt(v, h / 2 + 3, b.label, 8, { weight: 800, max: sp - 3 });
       face += i >= kept ? '<g opacity=".4">' + lt + '</g>' : lt;
     });
-    s += '<g transform="' + onRight(x, y, hu) + '">' + face + '</g>';
-    // bars from the back (larger v, up-right) to the front
-    for (var i = k - 1; i >= 0; i--) {
-      var b = bars[i], v = -sp * (k - 1) / 2 + sp * i, c = Q(x, y, 0, v), bh = Math.max(2, (b.p || 0) * H);
+    s += '<g transform="' + (U ? onLeft(x, y, hv) : onRight(x, y, hu)) + '">' + face + '</g>';
+    // bars from the back to the front: along V the last bar is furthest back, along U the first one is
+    for (var j = 0; j < k; j++) {
+      var i = U ? j : k - 1 - j, b = bars[i], v = -sp * (k - 1) / 2 + sp * i, c = U ? Q(x, y, v, 0) : Q(x, y, 0, v), bh = Math.max(2, (b.p || 0) * H);
       var mat = i === o.pick ? 'green' : (o.mat || 'blue'), g = prism(c[0], c[1] - bh, 8, 8, bh, mat, { shadow: false, sw: 1.3 });
       var t = b.t != null ? b.t : (Math.round((b.p || 0) * 1000) / 10) + '%';
       if (o.pct && t !== '') {
@@ -416,7 +418,11 @@
     }
     return wrapG('ido-odds', s, o);
   }
-  G.odds = function (x, y, k, gap) { return { x: x, y: y, a: 14 * (gap || 3) * (k || 5) + 14, t: 12 }; };
+  G.odds = function (x, y, k, gap, axis) {
+    var g = { x: x, y: y, a: 14 * (gap || 3) * (k || 5) + 14, t: 12 };
+    if (axis === 'U') { g.hu = 7 * (gap || 3) * (k || 5) + 3; g.hv = 14; }
+    return g;
+  };
   D.Odds = Odds;
 
   /* ---------- Budget (added for w02d3, the context window) ---------- */
@@ -1522,7 +1528,7 @@
     { name: 'Tool', geo: 'tool', what: 'a function your code runs when the model asks: a tool, a lookup, an action' },
     { name: 'Gate', geo: 'gate', what: 'a check in your code before an action: permission, input check, human sign-off (state closed | open)' },
     { name: 'Brick', geo: 'brick', what: 'a toy brick: a byte or a token piece; n studs, a longer brick is a merged token (label on its side)' },
-    { name: 'Odds', geo: 'odds', what: 'a bar chart of next-token odds: one bar per token, kept and picked bars (links reach its ends along V)' },
+    { name: 'Odds', geo: 'odds', what: 'a bar chart of next-token odds: one bar per token, kept and picked bars (links reach its ends along V, or along U for a falling series)' },
     { name: 'Budget', geo: 'budget', what: 'a context window as a tray with a hard end wall: parts fill it, overflow lies beside its far end in red (links reach its ends along V)' },
     { name: 'MeaningMap', geo: 'meaningMap', what: 'an embedding space squashed to two dimensions: pins for texts, arrows for vectors from the centre, an angle arc for cosine similarity (links reach its sides along U or V)' },
     { name: 'PairGrid', geo: 'pairGrid', what: 'the attention pattern: an n x n tile with one cell per pair of tokens (rows look, columns are looked at); with mask, only the lower triangle fills; pat draws any mask, such as a window or sinks (links reach its sides along U or V)' },
