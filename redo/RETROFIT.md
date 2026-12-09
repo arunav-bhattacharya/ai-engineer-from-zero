@@ -6,6 +6,30 @@ The owner: "Anything that needs to be redone keep a track of it. Can be done onc
 - Nothing here is done until every unfinished lesson is live (owner's order: unfinished lessons first, from the start of the course; then this list).
 - Each item says what to change, and whether it needs a new take, a new render or only a rebuild.
 
+## How to run the retrofit, one lesson at a time
+
+Every lesson is live, so this list is now open. Each lesson gets every item that touches it in one pass: one round of takes and one render per video. When a lesson is done and checked, send "LID retrofit ready: SHA" to the parent; there is no hold now, so each one goes live after its precheck.
+
+Start each lesson from the current main tip (`refs/heads/redo/w01d4-sample`): take its lesson files and the pipeline from there (the pipeline fixes below are in main), and the live `vvoice/music.json` and `vvoice/score/` files too.
+
+For each lesson, in this order:
+1. Read every line of this file that names the lesson, its week, or "all live lessons", and run `python3 redo/pipeline/coursetime.py LID` and `python3 redo/pipeline/lint.py LID` (lint now also scans the on-screen strings in the video files).
+2. Page text: course-time words, and "Week N" or "Day N" become the lesson name (section 5, owner's decision); a section name only where the text means the whole section. No new take.
+3. Listen and tour: the same fixes in the spoken lines, plus every take item for the lesson (section 3). Before each new take, check the line for "Here is" and "There is". For a take that this file names for a bad cut, delete its meta json in `.work/LID/segs/VOICE/` so align cuts it again with the new rules (2f2e9443), then listen.
+4. Videos: week and day words, spoken and on screen (2a); the cohesion close (5a: each close names what the next video covers, and no video opens on a reference that nothing set up); the section 3 items (takes, bar tags `pct: true`, dashes, "Rag", pronouns, Llama 3.1 8B).
+5. Re-pace every video that still has the old pauses (median line gap 0.95 s or more in its timeline): assemble its timeline again from the segments, and render House 3D and Manim where a Manim file exists. No new take is needed for that part.
+6. Checks: lint 0 errors; `joincheck.py` on the lesson (confirm each CHECK by ear, then cut again or voice again); the loud-last-80 ms scan of every take; segaudit; both speech models on the changed lines; mp4, mp3 and timeline durations agree; look at the end frame of every scene.
+7. Commit only that lesson's files, and send "LID retrofit ready: SHA" with the changed takes and videos named.
+
+Who does which weeks:
+- Week 5 session: w02, w05
+- Week 6 session: w00, w00s, w01, w03
+- Week 7 session: w04, w07
+- Week 8 session: w06, w08, w10, w13
+- Week 9 session: w09, w11, w12, w14
+
+Shared rules: renders only at 8 GB or more free; never push a week branch; never delete live files; mark nothing done in this file (the parent does that at go-live).
+
 ## 1. Diagram kinds
 
 Retrofit the live lessons with the newer diagram kinds (iso first: usually at most 1 flat or 2.5D step in a tour of up to 7 steps; see ROLLOUT.md "Diagram kinds"). These are done on week branches and wait here. None of them is live.
@@ -67,7 +91,7 @@ An on-screen fix needs a new render only. A spoken fix needs a new take and a ne
 - Done (84e04fce): w09d2 (reported by Week 9): video take V_w09d2-tools_05 (both styles share the voice). "class" in "M C P Server is the class." lands after the cut, at the start of the next sentence, and the cut after "Fast M C P." falls inside the "P". Reword so that no sentence ends in a spelled name (for example "In version one, the class had the name Fast M C P, and now it has a new name."), then voice it again and render again. The aligner cuts in the silent closure of a final spelled K, D or P.
 - "Rag" for RAG: six video and Listen scripts write "Rag" (w00-map, w00-ragtune, w01d1-ads, w01d9-fix, and the w00 and w01d9 narration), so the captions show "Rag", and the w00-ragtune Manim shows it on screen too. Everywhere else, and in every House 3D video, it is "RAG". `voice.py` already says RAG as "rag", so write "RAG" in the scripts: then it is a rebuild for the captions, plus a Manim render for w00-ragtune, and no new take.
 - w09d6 (reported by Week 9): in V_w09d6-buys_06, the cut after "bare try and except." falls in the stop closure, so the quiet "t" burst (about -42 dB) opens the next segment. No word moves; listen at the retrofit.
-- Pipeline (reported by Week 9): `align.py` can cut inside the stop closure of a final spelled letter, in tour text too ("MCP."), and can cut at a comma pause inside a sentence. Until it is fixed, check every take whose sentence ends in a spelled name.
+- Done (2f2e9443 for the stop release: a faint release before a longer pause stays with its word. The comma-pause case is not changed; joincheck.py finds it): Pipeline (reported by Week 9): `align.py` can cut inside the stop closure of a final spelled letter, in tour text too ("MCP."), and can cut at a comma pause inside a sentence. Until it is fixed, check every take whose sentence ends in a spelled name.
 - All live lessons: run `redo/pipeline/joincheck.py` on every lesson. Week 11 showed that the bad cuts are common and that both the 80 ms screen and ASR in context miss them: "a practice | pile now", "the label with | thinking on", "the first | three in", "the G P | U on a Mac" (the word moves across the set pause). Confirm each CHECK by ear, then cut the take again at the right place or voice it again; a video needs a new render.
 - Week 2 cut takes (reported by Week 5): w02d2 temperature video #54 "So lost goes before the roll." and #62 "reject these dials." (the next word bleeds in); w02d3 overflow video #36 ("suitcase" sounds like "suit"); w02d4 training video #39 "One point confuses many people." Voice each again, then render again.
 - w03d7 (reported by Week 5): w03d7-loop, the live first video, #37 "Real apps summarize the old turns, or pin the key facts." The last 80 ms is at -22.4 dB and ASR hears "key factor": the next sound bleeds into "facts". Listen; if the cut is real, voice the take again and render again. The next sentence, "That comes next week.", breaks the course-time rule: name the lesson instead, in the same new take.
@@ -79,7 +103,7 @@ An on-screen fix needs a new render only. A spoken fix needs a new take and a ne
 - Done (89eeb952, the owner said "fix it now"): w14d2 no longer names the payments company. The page text, the reference title, the `expect` line, the case list and one Listen paragraph say "a large payments company"; only the source URL keeps the name, as in w02d6.
 - Bar charts drop their value tags (reported by Week 8 extras): the shared `bars()` helper passes `pct:false` to `D.Odds`, so the value written for each bar ("about 15x", "66.1%") never shows. 14 live videos: w07d1-kinds, w07d1-trials, w07d2-cadence, w07d3-size, w07d4-check, w07d4-reference, w07d5-calibrate, w07d5-correct, w07d5-pairwise, w07d6-faithful, w07d6-threshold, w07d7-adapter, w07d7-ci and w08d1-wire. Set `pct` to true in each iso.js, render House 3D again (no new voice), and check stills for tags that collide (bars are 56 px apart, so shorten long values). w08d2 onward already show the tags.
 - Done (ab670608 for tours; a video gets it when it is rendered again, as every older video is in 5a): library.js Form (reported by Week 14): with a title it keeps 4 rows at y = 18.9 + 6.6k, so the 4th checkbox spans 36.1 to 40.5 while the paper ends at 39 (5 untitled rows overflow the same way). Any titled Form with 4 rows shows its last box on the wood edge, in live tours and videos. Suggested fix: a row step of 6.0 with a title and 6.2 without (the last box then ends at 38.7 and 38.1). Then rebuild the live pages for the tours, and render again each live video whose Form has 4 or more rows. w14d4 to w14d7 dropped those titles instead.
-- Pipeline (reported by Week 14): `align.py` keeps stale sentence clips when sentence ids shift after an edit, so a changed line can play an old take. Details in the shared note week-14-stale-segs.md. Fix it before the voice-again items above.
+- Done (2f2e9443: the meta json stores the sentence ids, and the clips must add up to the take): Pipeline (reported by Week 14): `align.py` keeps stale sentence clips when sentence ids shift after an edit, so a changed line can play an old take. Details in the shared note week-14-stale-segs.md. Fix it before the voice-again items above.
 - Done (66ead6f4, lesson.py check names the scene): Pipeline (reported by Week 12): `assemble.py` line 68 reads `sc["beat"]` with no default, so a video script without a beat on a scene fails with a bare KeyError after the whole TTS run; `lesson.py check` does not test for the field. Give a clear error in `lesson.py check`. No live script lacks the field.
 - Done (main, lesson.py `--styles=iso` and `--only=SLUG,...`): Pipeline (reported by Week 12): `lesson.py render` always renders both House 3D and Manim. Add a style option, so a one-style fix does not hold the shared render lock for both.
 - Done (7dc3b7da): lint.py (reported by Week 12), three false or noisy checks: the sentence splitter merges two sentences when the second starts in lower case after a period ("p50 is the median."); `\b(would|could|might|should)\b` matches the eval tag "should-not"; and line 59 notes "symbol in spoken text" on every tour caption that has its own `say` line (103 live tour files), which hides real notes.
