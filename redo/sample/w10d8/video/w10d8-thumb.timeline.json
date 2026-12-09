@@ -1,0 +1,156 @@
+{
+ "slug": "w10d8-thumb",
+ "title": "From a thumbs down to a test case",
+ "duration": 140.193,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 8.111,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 7.511,
+     "text": "Feedback that leads back to a trace. A customer clicks thumbs down on one answer. What can you do with one vote?"
+    }
+   ]
+  },
+  {
+   "id": "parcel",
+   "beat": "ANALOGY + MAP",
+   "start": 8.111,
+   "end": 24.803,
+   "lines": [
+    {
+     "start": 8.511,
+     "end": 16.112,
+     "text": "Back to the parcel. A complaint about a missing parcel starts with the tracking number. Without it, the courier searches every truck."
+    },
+    {
+     "start": 16.612,
+     "end": 24.203,
+     "text": "Now map it. The complaint is the thumbs down. The tracking number is the trace I D, which the page gets in the start event."
+    }
+   ]
+  },
+  {
+   "id": "files",
+   "beat": "NAME",
+   "start": 24.803,
+   "end": 50.148,
+   "lines": [
+    {
+     "start": 25.203,
+     "end": 33.488,
+     "text": "The server uses that one I D in three files. The trace file holds one root span per turn, with the chunks from search, and a status."
+    },
+    {
+     "start": 33.888,
+     "end": 42.674,
+     "text": "The feedback file holds one line per vote, with a score of zero or one. And the events file holds quiet signals, such as stop and regenerate."
+    },
+    {
+     "start": 43.074,
+     "end": 49.548,
+     "text": "Before anything goes to a file, the card numbers in the question get a mask, as in P I I and privacy."
+    }
+   ]
+  },
+  {
+   "id": "vote",
+   "beat": "SHOW",
+   "start": 50.148,
+   "end": 70.832,
+   "lines": [
+    {
+     "start": 50.548,
+     "end": 62.277,
+     "text": "Now follow one vote. A user asks: how much is the late fee? The answer streams in, cites source one, and says twenty-five dollars. The user clicks thumbs down."
+    },
+    {
+     "start": 62.677,
+     "end": 70.232,
+     "text": "One search for the trace I D pulls the root span out of the trace file. It shows what search returned, and what the bot said."
+    }
+   ]
+  },
+  {
+   "id": "read",
+   "beat": "PREDICT + BREAK",
+   "start": 70.832,
+   "end": 93.247,
+   "lines": [
+    {
+     "start": 71.232,
+     "end": 76.633,
+     "text": "Read it as in Tracing. Which step goes wrong first? Make a guess."
+    },
+    {
+     "start": 78.933,
+     "end": 87.096,
+     "text": "Search finds the right chunk, about the fee amount, and that chunk says thirty dollars. So retrieval works, and the answer contradicts a good chunk."
+    },
+    {
+     "start": 87.496,
+     "end": 92.647,
+     "text": "Error analysis tells you what that means: fix the prompt or the model, and leave search alone."
+    }
+   ]
+  },
+  {
+   "id": "case",
+   "beat": "SHOW",
+   "start": 93.247,
+   "end": 108.024,
+   "lines": [
+    {
+     "start": 93.647,
+     "end": 99.453,
+     "text": "Now turn the vote into a regression case. Keep the question word for word, and tag its source."
+    },
+    {
+     "start": 99.853,
+     "end": 107.424,
+     "text": "Run the suite, and watch the new case fail before you change anything. Then fix the prompt, run it again, and see it pass."
+    }
+   ]
+  },
+  {
+   "id": "tell",
+   "beat": "GUARDRAIL",
+   "start": 108.024,
+   "end": 125.007,
+   "lines": [
+    {
+     "start": 108.424,
+     "end": 120.001,
+     "text": "Two more points. The guidebook from Google says: tell people what their feedback changes. And a copy button is the one event Streamlit cannot see, because copying happens inside the browser."
+    },
+    {
+     "start": 120.401,
+     "end": 124.407,
+     "text": "The lesson User feedback goes deeper on which signals to trust."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 125.007,
+   "end": 140.193,
+   "lines": [
+    {
+     "start": 125.407,
+     "end": 135.486,
+     "text": "So thumbs go to the feedback file and stops to the events file, both with the trace I D as the key. One vote leads to the trace, and the trace leads to a test."
+    },
+    {
+     "start": 135.886,
+     "end": 139.593,
+     "text": "Next: Streamlit, plain HTML, Gradio or Chainlit."
+    }
+   ]
+  }
+ ]
+}

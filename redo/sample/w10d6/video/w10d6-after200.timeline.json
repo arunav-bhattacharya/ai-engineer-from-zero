@@ -1,0 +1,174 @@
+{
+ "slug": "w10d6-after200",
+ "title": "After the 200: retry, resume or stop",
+ "duration": 168.309,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 12.365,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 11.765,
+     "text": "Retries, and one owner for them. A stream fails halfway. The client holds an error event and half an answer. So what now: retry, resume, or stop?"
+    }
+   ]
+  },
+  {
+   "id": "radio",
+   "beat": "ANALOGY + MAP",
+   "start": 12.365,
+   "end": 34.072,
+   "lines": [
+    {
+     "start": 12.765,
+     "end": 25.14,
+     "text": "Back to the radio. The signal drops in the middle of the match. The station has three choices. Wait a moment and go back on air. Pick up the commentary where it stopped. Or end the broadcast for today."
+    },
+    {
+     "start": 25.64,
+     "end": 33.472,
+     "text": "Now map it. Back on air is a retry. The commentary that picks up is a resume. And the end of the broadcast is a stop."
+    }
+   ]
+  },
+  {
+   "id": "codes",
+   "beat": "SHOW",
+   "start": 34.072,
+   "end": 59.2,
+   "lines": [
+    {
+     "start": 34.472,
+     "end": 44.825,
+     "text": "The errors page for Claude tells you which one fits. A four twenty-nine is a rate limit. Retry with backoff, and honour the retry-after header, which says how long to wait."
+    },
+    {
+     "start": 45.225,
+     "end": 49.607,
+     "text": "Backoff waits longer after each failure: one second, then two, then four."
+    },
+    {
+     "start": 50.007,
+     "end": 58.6,
+     "text": "A five twenty-nine means that the service is busy, so retry with backoff too. A five hundred or a five oh four: retry a few times."
+    }
+   ]
+  },
+  {
+   "id": "stop",
+   "beat": "PREDICT + BREAK",
+   "start": 59.2,
+   "end": 86.334,
+   "lines": [
+    {
+     "start": 59.6,
+     "end": 63.689,
+     "text": "So does every error deserve a retry? Make a guess."
+    },
+    {
+     "start": 65.989,
+     "end": 73.908,
+     "text": "No. A four thirteen means the request is over thirty-two megabytes. A retry only sends the same problem again."
+    },
+    {
+     "start": 74.308,
+     "end": 85.734,
+     "text": "And a spend-cap four twenty-nine, from Cost control and model routing, has no retry-after header. It keeps failing until access resumes. So stop, and tell a person."
+    }
+   ]
+  },
+  {
+   "id": "sdk",
+   "beat": "NAME",
+   "start": 86.334,
+   "end": 103.466,
+   "lines": [
+    {
+     "start": 86.734,
+     "end": 96.651,
+     "text": "Before you write a retry loop, look at the SDK. The Claude SDK already retries connection errors, four twenty-nines and five hundreds, twice by default, with backoff."
+    },
+    {
+     "start": 97.151,
+     "end": 102.866,
+     "text": "So a second loop around each call only multiplies the attempts. One retry owner is enough."
+    }
+   ]
+  },
+  {
+   "id": "resume",
+   "beat": "SHOW",
+   "start": 103.466,
+   "end": 119.95,
+   "lines": [
+    {
+     "start": 103.866,
+     "end": 111.232,
+     "text": "Now the resume. For plain text, send the partial reply back in a user message, and ask the model to continue."
+    },
+    {
+     "start": 111.632,
+     "end": 119.35,
+     "text": "The streaming docs describe this for Claude four point six and later models. The customer keeps the first half, and the model writes the rest."
+    }
+   ]
+  },
+  {
+   "id": "whole",
+   "beat": "BREAK",
+   "start": 119.95,
+   "end": 135.87,
+   "lines": [
+    {
+     "start": 120.35,
+     "end": 130.093,
+     "text": "But some blocks cannot resume. Two kinds come back only whole: a tool-use block, a request to run a function, and a thinking block, the reasoning of the model."
+    },
+    {
+     "start": 130.593,
+     "end": 135.27,
+     "text": "So when a tool call or a thinking block is in flight, retry the whole call."
+    }
+   ]
+  },
+  {
+   "id": "client",
+   "beat": "GUARDRAIL",
+   "start": 135.87,
+   "end": 152.504,
+   "lines": [
+    {
+     "start": 136.27,
+     "end": 145.329,
+     "text": "On the client side, keep the partial text on screen, next to a retry button. A script exits with code one, so the failure never looks like a success."
+    },
+    {
+     "start": 145.729,
+     "end": 151.904,
+     "text": "And log the request ID that every Claude response carries, next to your own. Support will ask for it."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 152.504,
+   "end": 168.309,
+   "lines": [
+    {
+     "start": 152.904,
+     "end": 164.175,
+     "text": "So retry rate limits, busy errors and server errors with backoff. Resume plain text, retry tool calls whole, and stop on a four thirteen or a spend cap."
+    },
+    {
+     "start": 164.575,
+     "end": 167.709,
+     "text": "Next: who owns the retries, and the Quarkus version."
+    }
+   ]
+  }
+ ]
+}

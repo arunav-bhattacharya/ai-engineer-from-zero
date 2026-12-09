@@ -1,0 +1,38 @@
+{
+ "slug": "w10d3-leaks",
+ "title": "Jailbreaks, prompt leaks and red teaming",
+ "after": 5,
+ "scenes": [
+  {"id": "ask", "beat": "QUESTION", "lines": [
+   "Jailbreaks, prompt leaks, and red teaming. Two other attacks get mixed up with injection, and they need different defences."]},
+  {"id": "split", "beat": "NAME", "lines": [
+   "Simon Willison draws the line like this. Jailbreaking: a user attacks the safety training of the model, to get output that its training forbids. The harm is mostly bad content.",
+   "Prompt injection: text from an attacker attacks your app, to misuse its data and tools. The harm is a security breach."]},
+  {"id": "bank", "beat": "ANALOGY + MAP", "lines": [
+   "Back to the bank. One customer talks the new employee into rude words at the counter. A scam caller talks the same employee into a transfer.",
+   "Now map it. The rude words are a jailbreak: bad content. The transfer is an injection: an attack on your data and tools."]},
+  {"id": "filter", "beat": "BREAK + GUARDRAIL", "lines": [
+   "So a filter that learns from jailbreaks can still let an injection through.",
+   "Against jailbreaks, the Claude docs suggest two steps. Screen inputs with a small model, and slow down users who keep trying."]},
+  {"id": "extract", "beat": "PREDICT + SHOW", "lines": [
+   "Prompt extraction means that a user asks the model to repeat its instructions. Will that work on your bot? Make a guess.",
+   "Assume it will. The O WASP list says a system prompt is neither a secret nor a security control. So keep keys, internal addresses and permission rules out of it, and enforce them in code."]},
+  {"id": "canary", "beat": "SHOW", "lines": [
+   "The leak guard script puts a canary in the prompt: a random marker found nowhere else.",
+   "It flags any reply that holds the canary, or copies a long run of prompt words."]},
+  {"id": "memory", "beat": "SHOW", "lines": [
+   "Models can also repeat their training data. Researchers got names, phone numbers and emails out of G P T two, an older Open A I model.",
+   "You cannot clean the training data of a vendor. But you can keep customer data out of anything that you fine-tune, and mask personal data in replies."]},
+  {"id": "redteam", "beat": "NAME + SHOW", "lines": [
+   "Red teaming means that you attack your own system on purpose, before real attackers do. A planning guide from Microsoft suggests four steps.",
+   "Pick a mix of testers: security people for jailbreaks and leaks, and ordinary users for everyday harms. List the harms to probe, such as a transfer of money.",
+   "Test the real app through its interface, before and after each fix. And record every try: the input, the reply, and an I D to replay it."]},
+  {"id": "tests", "beat": "GUARDRAIL", "lines": [
+   "Open-source tools such as promptfoo can generate many attacks for you. They change fast, so check their current docs.",
+   "Then turn every real finding into an eval case. The leak guard script writes each one as a refuse case, with the tag adversarial. Your eval runner treats that tag as a hard gate: one failure blocks the change.",
+   "The guide adds a warning. Red teaming finds problems, but it does not measure how common they are. Your eval suite does that."]},
+  {"id": "moral", "beat": "MORAL + RECAP", "lines": [
+   "So a jailbreak attacks the model, and an injection attacks your app. Assume the prompt leaks, and turn every finding into a test.",
+   "Next, in P I I and privacy: mask card numbers at the edge, before the first copy."]}
+ ]
+}

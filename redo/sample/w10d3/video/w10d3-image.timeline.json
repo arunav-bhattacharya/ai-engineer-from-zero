@@ -1,0 +1,192 @@
+{
+ "slug": "w10d3-image",
+ "title": "Controls that hold, and the image that leaks data",
+ "duration": 201.27,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 11.407,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 7.634,
+     "text": "Controls that hold, and the image that leaks data. No single control stops injection, so you stack several."
+    },
+    {
+     "start": 8.134,
+     "end": 10.807,
+     "text": "But which of them still hold when the model is fooled?"
+    }
+   ]
+  },
+  {
+   "id": "seven",
+   "beat": "NAME",
+   "start": 11.407,
+   "end": 34.812,
+   "lines": [
+    {
+     "start": 11.807,
+     "end": 23.025,
+     "text": "The O WASP list for model apps gives seven mitigations. Constrain the model in the system prompt. Check output formats with plain code. Filter inputs and outputs."
+    },
+    {
+     "start": 23.425,
+     "end": 34.212,
+     "text": "Give each part least privilege: only the access it needs. Require human approval for risky actions. Separate and label untrusted content. And test with adversarial attacks."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + BREAK",
+   "start": 34.812,
+   "end": 55.317,
+   "lines": [
+    {
+     "start": 35.212,
+     "end": 40.592,
+     "text": "They are not equal. Which ones still hold when the model is fooled? Make a guess."
+    },
+    {
+     "start": 42.892,
+     "end": 54.717,
+     "text": "Only the ones that plain code enforces: format checks, least privilege, and human approval. The prompt, the filters and the labels make attacks harder. A clever attack still gets through."
+    }
+   ]
+  },
+  {
+   "id": "bank",
+   "beat": "ANALOGY + MAP",
+   "start": 55.317,
+   "end": 72.374,
+   "lines": [
+    {
+     "start": 55.717,
+     "end": 65.018,
+     "text": "Back to the bank. A training course makes a scam call harder. But a limit on transfers and a second sign-off hold even when the new employee believes the caller."
+    },
+    {
+     "start": 65.518,
+     "end": 71.774,
+     "text": "Now map it. The course is the system prompt. The limit and the sign-off are rules in code."
+    }
+   ]
+  },
+  {
+   "id": "gate",
+   "beat": "SHOW",
+   "start": 72.374,
+   "end": 95.399,
+   "lines": [
+    {
+     "start": 72.774,
+     "end": 81.23,
+     "text": "The tool gate script builds on that second group. Each route gets only the tools it needs. The F A Q route cannot schedule payments at all."
+    },
+    {
+     "start": 81.63,
+     "end": 94.799,
+     "text": "A payment must name a payee of the user, and stay under a limit. A person approves every payment, in code the model cannot skip. And links and images in replies must point to your own help domain."
+    }
+   ]
+  },
+  {
+   "id": "cases",
+   "beat": "SHOW",
+   "start": 95.399,
+   "end": 129.774,
+   "lines": [
+    {
+     "start": 95.799,
+     "end": 108.426,
+     "text": "Real products show why. Public web forms brought hidden instructions into agents from Copilot Studio and Agentforce, and data got out. So label every form field and email as untrusted input."
+    },
+    {
+     "start": 108.826,
+     "end": 118.752,
+     "text": "A hidden line in one email made the A I in Superhuman, an email app, send other emails to an attacker. So allow only your own domains for links and images."
+    },
+    {
+     "start": 119.152,
+     "end": 129.174,
+     "text": "Forcepoint, a security company, found real attack text that tries to force a payment of five thousand dollars. So put a human approval on every payment, in code."
+    }
+   ]
+  },
+  {
+   "id": "image",
+   "beat": "SHOW",
+   "start": 129.774,
+   "end": 148.932,
+   "lines": [
+    {
+     "start": 130.174,
+     "end": 140.237,
+     "text": "The image trick is the classic way data gets out. First, the model writes a Markdown image, and its address carries stolen data, such as the last four digits of a card."
+    },
+    {
+     "start": 140.637,
+     "end": 148.332,
+     "text": "Second, the chat app of the user loads the image. Third, the server of the attacker logs the address. Nobody clicks anything."
+    }
+   ]
+  },
+  {
+   "id": "allow",
+   "beat": "PREDICT + BREAK",
+   "start": 148.932,
+   "end": 169.303,
+   "lines": [
+    {
+     "start": 149.332,
+     "end": 155.058,
+     "text": "You allow images from only one outside domain. Is that safe now? Make a guess."
+    },
+    {
+     "start": 157.358,
+     "end": 168.703,
+     "text": "Not always. In the Superhuman case, the domain on the list was Google Forms. Anyone can make a form there, and collect what arrives. So the list holds only domains that you control."
+    }
+   ]
+  },
+  {
+   "id": "slashes",
+   "beat": "GUARDRAIL",
+   "start": 169.303,
+   "end": 187.633,
+   "lines": [
+    {
+     "start": 169.703,
+     "end": 175.985,
+     "text": "The output filter removes any address outside your help domain, even one that starts with two slashes."
+    },
+    {
+     "start": 176.385,
+     "end": 187.033,
+     "text": "A browser adds the scheme by itself, so two slashes and a host make a full address. A real leak, in a note from the Cloud Security Alliance, used exactly that form."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 187.633,
+   "end": 201.27,
+   "lines": [
+    {
+     "start": 188.033,
+     "end": 197.203,
+     "text": "So stack the layers, but trust the ones in code: least privilege, limits, and human approval. And allow only your own domains for links and images."
+    },
+    {
+     "start": 197.603,
+     "end": 200.67,
+     "text": "Next: jailbreaks, prompt leaks, and red teaming."
+    }
+   ]
+  }
+ ]
+}

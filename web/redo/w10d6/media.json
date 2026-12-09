@@ -4,6 +4,18 @@
  ],
  "videos": [
   {
+   "slug": "w10d6-after200",
+   "title": "After the 200: retry, resume or stop",
+   "after": 3,
+   "duration": 168.309
+  },
+  {
+   "slug": "w10d6-retries",
+   "title": "One retry owner, and the Quarkus version",
+   "after": 4,
+   "duration": 160.395
+  },
+  {
    "slug": "w10d6-shape",
    "title": "A stream has no second status",
    "after": 1,
@@ -11,6 +23,190 @@
   }
  ],
  "cues": {
+  "w10d6-after200": [
+   [
+    0.4,
+    11.765,
+    "Retries, and one owner for them. A stream fails halfway. The client holds an error event and half an answer. So what now: retry, resume, or stop?"
+   ],
+   [
+    12.765,
+    25.14,
+    "Back to the radio. The signal drops in the middle of the match. The station has three choices. Wait a moment and go back on air. Pick up the commentary where it stopped. Or end the broadcast for today."
+   ],
+   [
+    25.64,
+    33.472,
+    "Now map it. Back on air is a retry. The commentary that picks up is a resume. And the end of the broadcast is a stop."
+   ],
+   [
+    34.472,
+    44.825,
+    "The errors page for Claude tells you which one fits. A four twenty-nine is a rate limit. Retry with backoff, and honour the retry-after header, which says how long to wait."
+   ],
+   [
+    45.225,
+    49.607,
+    "Backoff waits longer after each failure: one second, then two, then four."
+   ],
+   [
+    50.007,
+    58.6,
+    "A five twenty-nine means that the service is busy, so retry with backoff too. A five hundred or a five oh four: retry a few times."
+   ],
+   [
+    59.6,
+    63.689,
+    "So does every error deserve a retry? Make a guess."
+   ],
+   [
+    65.989,
+    73.908,
+    "No. A four thirteen means the request is over thirty-two megabytes. A retry only sends the same problem again."
+   ],
+   [
+    74.308,
+    85.734,
+    "And a spend-cap four twenty-nine, from Cost control and model routing, has no retry-after header. It keeps failing until access resumes. So stop, and tell a person."
+   ],
+   [
+    86.734,
+    96.651,
+    "Before you write a retry loop, look at the SDK. The Claude SDK already retries connection errors, four twenty-nines and five hundreds, twice by default, with backoff."
+   ],
+   [
+    97.151,
+    102.866,
+    "So a second loop around each call only multiplies the attempts. One retry owner is enough."
+   ],
+   [
+    103.866,
+    111.232,
+    "Now the resume. For plain text, send the partial reply back in a user message, and ask the model to continue."
+   ],
+   [
+    111.632,
+    119.35,
+    "The streaming docs describe this for Claude four point six and later models. The customer keeps the first half, and the model writes the rest."
+   ],
+   [
+    120.35,
+    130.093,
+    "But some blocks cannot resume. Two kinds come back only whole: a tool-use block, a request to run a function, and a thinking block, the reasoning of the model."
+   ],
+   [
+    130.593,
+    135.27,
+    "So when a tool call or a thinking block is in flight, retry the whole call."
+   ],
+   [
+    136.27,
+    145.329,
+    "On the client side, keep the partial text on screen, next to a retry button. A script exits with code one, so the failure never looks like a success."
+   ],
+   [
+    145.729,
+    151.904,
+    "And log the request ID that every Claude response carries, next to your own. Support will ask for it."
+   ],
+   [
+    152.904,
+    164.175,
+    "So retry rate limits, busy errors and server errors with backoff. Resume plain text, retry tool calls whole, and stop on a four thirteen or a spend cap."
+   ],
+   [
+    164.575,
+    167.709,
+    "Next: who owns the retries, and the Quarkus version."
+   ]
+  ],
+  "w10d6-retries": [
+   [
+    0.4,
+    9.689,
+    "Who owns the retries, and the Quarkus version. Your SDK retries a call that fails. So does your workflow engine. How many calls reach the model?"
+   ],
+   [
+    10.689,
+    17.903,
+    "Picture a Temporal shop. Temporal retries an activity that fails, such as a model call, on its own policy."
+   ],
+   [
+    18.303,
+    24.995,
+    "Inside the activity, the SDK makes one call plus two retries. That makes three tries for each attempt."
+   ],
+   [
+    25.995,
+    32.312,
+    "Now say Temporal makes five attempts at the activity. How many model calls is that? Make a guess."
+   ],
+   [
+    34.612,
+    42.424,
+    "Fifteen. The two retry layers multiply. And the default Temporal policy has no limit on attempts at all."
+   ],
+   [
+    43.424,
+    51.52,
+    "Back to the radio. After each cut, the engineer restarts the broadcast, and so does the presenter. The listeners hear every restart twice."
+   ],
+   [
+    52.02,
+    59.545,
+    "Now map it. The engineer is Temporal, and the presenter is the SDK. One person must own the restart."
+   ],
+   [
+    60.545,
+    73.61,
+    "So pick one retry owner. A sensible choice: set max retries to zero for the SDK inside activities, and let Temporal own retries. The Claude loop recipe from Temporal does exactly this."
+   ],
+   [
+    74.01,
+    84.208,
+    "Two more habits. After a launch, ramp traffic up slowly, because sharp jumps cause acceleration limit errors. And stream any request that runs near ten minutes, or send it to Batch."
+   ],
+   [
+    85.208,
+    93.395,
+    "Now the same endpoint on Quarkus. It becomes a REST resource that returns a Mutiny Multi: a stream of items that arrive over time."
+   ],
+   [
+    93.795,
+    107.866,
+    "One annotation makes it a server-sent events endpoint, and another sends each item as JSON. A LangChain4j AI service can already return a Multi of strings, token by token. So the resource mostly maps tokens to events."
+   ],
+   [
+    108.866,
+    117.275,
+    "But remember: exception mappers do not run on a stream. The mapper that turns your failures into tidy JSON stays silent."
+   ],
+   [
+    117.775,
+    124.734,
+    "So recover inside the Multi, and emit an error item, the same way that the Python app sends an error event."
+   ],
+   [
+    125.734,
+    136.923,
+    "Two points from earlier lessons apply here too. Output guardrails on a Multi method hold the whole reply by default. So a stream with guardrails stops being a stream."
+   ],
+   [
+    137.323,
+    144.768,
+    "And long work, such as an agent that schedules a payment, belongs in a Temporal workflow that streams its progress."
+   ],
+   [
+    145.768,
+    153.687,
+    "So give the retries one owner, and cap the attempts. On Quarkus, recover inside the Multi, because no mapper catches a stream."
+   ],
+   [
+    154.087,
+    159.795,
+    "Next, in A chat UI with sources and streaming: how the page knows how an answer ended."
+   ]
+  ],
   "w10d6-shape": [
    [
     0.8,
@@ -120,6 +316,362 @@
   ]
  },
  "sent": {
+  "w10d6-after200": {
+   "algieba": [
+    [
+     0.4,
+     2.383
+    ],
+    [
+     3.133,
+     1.763
+    ],
+    [
+     5.346,
+     2.952
+    ],
+    [
+     8.749,
+     2.867
+    ],
+    [
+     12.765,
+     1.157
+    ],
+    [
+     14.372,
+     2.3
+    ],
+    [
+     17.022,
+     1.6
+    ],
+    [
+     18.972,
+     1.811
+    ],
+    [
+     21.133,
+     1.742
+    ],
+    [
+     23.224,
+     1.766
+    ],
+    [
+     25.64,
+     0.797
+    ],
+    [
+     26.887,
+     1.58
+    ],
+    [
+     28.817,
+     2.055
+    ],
+    [
+     31.222,
+     2.1
+    ],
+    [
+     34.472,
+     2.651
+    ],
+    [
+     37.473,
+     1.669
+    ],
+    [
+     39.492,
+     5.183
+    ],
+    [
+     45.225,
+     4.232
+    ],
+    [
+     50.007,
+     4.595
+    ],
+    [
+     54.952,
+     3.498
+    ],
+    [
+     59.6,
+     2.566
+    ],
+    [
+     62.766,
+     0.773
+    ],
+    [
+     65.989,
+     0.531
+    ],
+    [
+     66.97,
+     3.457
+    ],
+    [
+     70.777,
+     2.982
+    ],
+    [
+     74.308,
+     6.316
+    ],
+    [
+     80.974,
+     2.11
+    ],
+    [
+     83.534,
+     2.049
+    ],
+    [
+     86.734,
+     2.674
+    ],
+    [
+     89.758,
+     6.743
+    ],
+    [
+     97.151,
+     3.502
+    ],
+    [
+     101.002,
+     1.713
+    ],
+    [
+     103.866,
+     0.887
+    ],
+    [
+     105.202,
+     5.88
+    ],
+    [
+     111.632,
+     3.9
+    ],
+    [
+     115.882,
+     3.317
+    ],
+    [
+     120.35,
+     1.953
+    ],
+    [
+     122.653,
+     7.291
+    ],
+    [
+     130.593,
+     4.526
+    ],
+    [
+     136.27,
+     4.672
+    ],
+    [
+     141.292,
+     3.888
+    ],
+    [
+     145.729,
+     4.315
+    ],
+    [
+     150.394,
+     1.36
+    ],
+    [
+     152.904,
+     4.591
+    ],
+    [
+     157.845,
+     6.18
+    ],
+    [
+     164.575,
+     2.984
+    ]
+   ]
+  },
+  "w10d6-retries": {
+   "algieba": [
+    [
+     0.4,
+     2.604
+    ],
+    [
+     3.354,
+     2.536
+    ],
+    [
+     6.34,
+     1.446
+    ],
+    [
+     8.136,
+     1.403
+    ],
+    [
+     10.689,
+     1.418
+    ],
+    [
+     12.557,
+     5.196
+    ],
+    [
+     18.303,
+     4.442
+    ],
+    [
+     23.095,
+     1.75
+    ],
+    [
+     25.995,
+     3.293
+    ],
+    [
+     29.638,
+     1.154
+    ],
+    [
+     31.392,
+     0.77
+    ],
+    [
+     34.612,
+     0.568
+    ],
+    [
+     35.63,
+     2.085
+    ],
+    [
+     38.066,
+     4.209
+    ],
+    [
+     43.424,
+     0.969
+    ],
+    [
+     44.843,
+     3.993
+    ],
+    [
+     49.187,
+     2.183
+    ],
+    [
+     52.02,
+     0.757
+    ],
+    [
+     53.226,
+     4.173
+    ],
+    [
+     57.75,
+     1.646
+    ],
+    [
+     60.545,
+     1.627
+    ],
+    [
+     62.523,
+     7.301
+    ],
+    [
+     70.174,
+     3.286
+    ],
+    [
+     74.01,
+     0.682
+    ],
+    [
+     75.142,
+     5.21
+    ],
+    [
+     80.702,
+     3.356
+    ],
+    [
+     85.208,
+     2.383
+    ],
+    [
+     87.942,
+     5.303
+    ],
+    [
+     93.795,
+     5.147
+    ],
+    [
+     99.292,
+     5.401
+    ],
+    [
+     105.143,
+     2.573
+    ],
+    [
+     108.866,
+     3.659
+    ],
+    [
+     112.875,
+     4.25
+    ],
+    [
+     117.775,
+     6.809
+    ],
+    [
+     125.734,
+     2.58
+    ],
+    [
+     128.664,
+     4.228
+    ],
+    [
+     133.342,
+     3.431
+    ],
+    [
+     137.323,
+     7.296
+    ],
+    [
+     145.768,
+     3.197
+    ],
+    [
+     149.315,
+     4.221
+    ],
+    [
+     154.087,
+     5.558
+    ]
+   ]
+  },
   "w10d6-shape": {
    "algieba": [
     [
@@ -306,6 +858,8 @@
   }
  },
  "vlen": {
+  "w10d6-after200": "2:48",
+  "w10d6-retries": "2:40",
   "w10d6-shape": "2:51"
  },
  "listen": {

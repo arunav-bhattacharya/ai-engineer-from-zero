@@ -7,520 +7,520 @@
    "slug": "w01d6-errors",
    "title": "Read before you measure: error analysis",
    "after": 3,
-   "duration": 214.486
+   "duration": 182.418
   },
   {
    "slug": "w01d6-grading",
    "title": "Three graders, and pass@k vs pass^k",
    "after": 2,
-   "duration": 217.353
+   "duration": 186.703
   },
   {
    "slug": "w01d6-parts",
    "title": "The parts of an eval",
    "after": 1,
-   "duration": 219.372
+   "duration": 187.467
   }
  ],
  "cues": {
   "w01d6-errors": [
    [
-    0.8,
-    7.38,
-    "You want an eval for the F A Q bot of PayRiver. So you open an editor, and start a grader."
+    0.4,
+    6.418,
+    "Now you want an eval for the PayRiver support assistant. So you open an editor, and start a grader."
    ],
    [
-    8.53,
-    15.19,
+    6.918,
+    12.156,
     "But what does the grader check? Wrong numbers? Tone? Format?"
    ],
    [
-    16.59,
-    20.936,
+    12.856,
+    16.322,
     "You cannot measure everything. So what do you measure first?"
    ],
    [
-    22.936,
-    32.318,
+    17.322,
+    24.86,
     "The usual reflex is to measure what is easy. Reply length. Valid JSON. A score from one to five."
    ],
    [
-    33.268,
-    36.43,
+    25.26,
+    27.865,
     "Those graders pass, and the dashboard looks green."
    ],
    [
-    37.38,
-    45.189,
-    "Meanwhile the bot fails customers in ways that no grader checks. Without a look at real outputs, you measure only what is easy."
+    28.265,
+    36.057,
+    "Meanwhile the assistant fails customers in ways that no grader checks. Without a look at real outputs, you measure only what is easy."
    ],
    [
-    47.189,
-    52.689,
+    37.057,
+    42.208,
     "Think of a football coach after a bad month. Other teams scored many goals against the team."
    ],
    [
-    53.639,
-    63.552,
+    42.608,
+    51.721,
     "Before the coach plans any new practice, the coach watches the video of each goal, and writes why it happened. A lost ball. A missed header."
    ],
    [
-    64.502,
-    72.549,
+    52.121,
+    59.817,
     "The coach puts the notes into groups, one group per reason, and counts each group. The biggest group gets the first practice."
    ],
    [
-    73.499,
-    84.397,
+    60.217,
+    69.616,
     "Map it. A goal against the team is a failed output. The note is a failure note. A group is a failure type. And the count tells you what to fix first."
    ],
    [
-    86.397,
-    93.942,
-    "Now do it with the bot. Read at least thirty real outputs, and note each failure in one plain sentence."
+    70.616,
+    77.419,
+    "Now do it with the assistant. Read at least thirty real outputs, and note each failure in one plain sentence."
    ],
    [
-    94.892,
-    99.715,
-    "Take five replies from the F A Q bot logs. One note on each."
+    77.819,
+    81.687,
+    "Take five replies from the logs of the assistant. One note on each."
    ],
    [
-    100.665,
-    103.56,
+    82.087,
+    84.178,
     "No scores yet. Only notes."
    ],
    [
-    105.56,
-    113.568,
+    85.178,
+    92.386,
     "Group the notes. Replies one, two and five state a wrong number. Reply four used the wrong document."
    ],
    [
-    114.518,
-    120.501,
+    92.786,
+    98.27,
     "How many failure types do you have, and which one gets fixed first? Pause, and make a guess."
    ],
    [
-    123.701,
-    129.089,
+    100.57,
+    105.508,
     "Two types. The wrong number appears in three of the five replies, so it gets fixed first."
    ],
    [
-    131.089,
-    135.457,
+    106.508,
+    110.526,
     "This process is called error analysis. It tells you what to measure."
    ],
    [
-    136.607,
-    143.745,
+    111.026,
+    117.814,
     "Now pick a grader for each type. A wrong fee is easy to catch in code: the reply must contain twenty-five."
    ],
    [
-    144.695,
-    150.311,
+    118.214,
+    123.48,
     "A wrong document needs a look at what the search retrieved. Your trace already records that."
    ],
    [
-    151.461,
-    160.013,
+    123.98,
+    132.082,
     "Then write each case as one line of JSON, in a file in git, next to the code. Now this failure cannot come back unseen."
    ],
    [
-    162.013,
-    170.548,
+    133.082,
+    140.767,
     "Where does the coach picture break? A team repeats a few known mistakes. A model can fail in new ways after each change."
    ],
    [
-    171.698,
-    176.157,
+    141.267,
+    145.725,
     "So read new traces again and again, until no new failure types appear."
    ],
    [
-    177.107,
-    180.542,
+    146.125,
+    149.561,
     "Anthropic's advice fits in three words: read the transcripts."
    ],
    [
-    181.492,
-    190.465,
+    149.961,
+    158.134,
     "It also says that no single eval catches everything. Think of Swiss cheese. Each layer has holes, and several layers together catch most problems."
    ],
    [
-    192.465,
-    197.553,
+    159.134,
+    163.782,
     "So what do you measure first? The failures that you found when you read the outputs."
    ],
    [
-    198.503,
-    203.348,
+    164.182,
+    169.19,
     "Read, group, count, fix the biggest type, and turn it into a test."
    ],
    [
-    204.298,
-    213.286,
-    "In your own work, find one AI feature that you test by hand, and write down five real inputs for it. A later lesson builds a full eval suite."
+    169.59,
+    181.818,
+    "In your own work, find one AI feature that you test by hand, and write down five real inputs for it. Next, Open models and fine-tuning in one picture asks when to change the model itself."
    ]
   ],
   "w01d6-grading": [
    [
-    0.8,
-    6.827,
+    0.4,
+    6.077,
     "Your eval runs the late-fee task three times. The results are pass, pass, fail."
    ],
    [
-    7.777,
-    9.99,
+    6.477,
+    8.69,
     "Is that task a pass, or a fail?"
    ],
    [
-    11.39,
-    14.591,
+    9.39,
+    12.591,
     "And before that: who decides what pass means for one reply?"
    ],
    [
-    16.591,
-    19.92,
+    13.591,
+    16.92,
     "Start with the check that you already know: plain code."
    ],
    [
-    20.87,
-    28.758,
+    17.32,
+    24.208,
     "Is the reply valid JSON? Does it mention twenty-five dollars? A code check is cheap, fast and exact."
    ],
    [
-    29.908,
-    35.686,
+    24.708,
+    29.986,
     "But how does code grade the tone of a reply? Or check that the reply is complete?"
    ],
    [
-    37.686,
-    39.702,
+    30.986,
+    33.002,
     "Think of a bakery that checks its bread."
    ],
    [
-    40.652,
-    45.238,
+    33.402,
+    37.638,
     "A scale weighs every loaf. It is fast, cheap and exact."
    ],
    [
-    46.188,
-    54.849,
+    38.038,
+    46.349,
     "A trained taster scores the crust against a short scorecard. And the head baker tastes a few loaves, and notices problems that nobody wrote down."
    ],
    [
-    55.799,
-    65.003,
+    46.749,
+    55.153,
     "Map it. The scale is a code check. The taster is an L L M judge, a second model that grades against a rubric that you write."
    ],
    [
-    65.953,
-    71.412,
+    55.553,
+    60.662,
     "The head baker is human review. It is slow, and it is where you find new kinds of failure."
    ],
    [
-    73.412,
-    76.408,
+    61.662,
+    64.658,
     "Use the cheapest grader that can judge what you care about."
    ],
    [
-    77.358,
-    85.726,
+    65.058,
+    73.076,
     "For judges, Husain and Shankar give three rules. First, make each grade a plain pass or fail, with no one to five scale."
    ],
    [
-    86.676,
-    92.532,
+    73.476,
+    78.982,
     "Second, use one judge per failure type, with a narrow question. Did it promise a refund?"
    ],
    [
-    93.932,
-    101.872,
+    79.682,
+    87.272,
     "Third, check a judge against one hundred to two hundred of your own labels before you trust it. A judge is a model too, and it can be wrong."
    ],
    [
-    103.872,
-    109.475,
+    88.272,
+    93.425,
     "Now count the trials. Outputs vary, so you run each task several times."
    ],
    [
-    110.425,
-    118.955,
+    93.825,
+    101.855,
     "Pass at k asks: did at least one of k trials pass? For pass, pass, fail, the answer is yes."
    ],
    [
-    119.905,
-    127.043,
+    102.255,
+    108.893,
     "Pass to the power k asks: did all k trials pass? For pass, pass, fail, the answer is no."
    ],
    [
-    127.993,
-    132.875,
+    109.293,
+    114.175,
     "As k grows, pass at k goes up, and pass to the power k goes down."
    ],
    [
-    134.875,
-    144.898,
+    115.175,
+    124.348,
     "Say one trial passes seventy-five percent of the time. What is the chance that all three trials pass? Pause, and make a guess."
    ],
    [
-    148.098,
-    153.984,
+    126.648,
+    132.084,
     "About forty-two percent. That is zero point seven five, three times over."
    ],
    [
-    154.934,
-    161.315,
+    132.484,
+    138.515,
     "Pass at three is about ninety-eight percent. The same task gives two very different numbers."
    ],
    [
-    163.315,
-    168.138,
+    139.515,
+    143.838,
     "So which number tells the truth? Go back to the bakery."
    ],
    [
-    169.088,
-    177.037,
+    144.238,
+    151.837,
     "For the shop window, one good loaf out of three is enough. A regular customer buys a loaf every day, and meets every loaf."
    ],
    [
-    177.987,
-    186.365,
+    152.237,
+    160.265,
     "Your customers are the regulars. For a feature that must work every time a customer uses it, pass to the power k is the honest number."
    ],
    [
-    187.315,
-    193.339,
+    160.665,
+    166.689,
     "Even at ninety-nine percent per trial, ten trials in a row all pass only about ninety percent of the time."
    ],
    [
-    195.339,
-    204.848,
+    167.689,
+    176.348,
     "So is pass, pass, fail a pass? Under pass at k, yes. Under pass to the power k, no."
    ],
    [
-    205.798,
-    212.097,
+    176.748,
+    182.597,
     "Use the cheapest grader that works. Then pick the number that matches what your customer sees."
    ],
    [
-    213.047,
-    216.153,
+    182.997,
+    186.103,
     "The next video asks a different question: what do you measure at all?"
    ]
   ],
   "w01d6-parts": [
    [
-    0.8,
-    1.822,
-    "Here is a question."
+    0.4,
+    3.638,
+    "Back at PayRiver, you work on the support assistant again."
    ],
    [
-    2.772,
-    9.073,
-    "You change one line in the prompt of a support bot. You try two questions, and both answers look fine."
+    4.038,
+    9.346,
+    "You change one line in its prompt. You try two questions, and both answers look fine."
    ],
    [
-    10.023,
-    12.838,
-    "Is the bot better now, or only different?"
+    9.746,
+    12.406,
+    "Is the assistant better now, or only different?"
    ],
    [
-    14.238,
-    15.022,
+    13.106,
+    13.825,
     "How do you know?"
    ],
    [
-    17.022,
-    20.978,
+    14.825,
+    18.326,
     "Start with what you already know: a unit test with an assert."
    ],
    [
-    21.928,
-    24.34,
-    "Ask the bot for the late fee, twice."
+    18.726,
+    21.262,
+    "Ask the assistant for the late fee, twice."
    ],
    [
-    25.29,
-    32.344,
+    21.662,
+    28.779,
     "The first reply says, the late fee is twenty-five dollars. The second says, you will pay twenty-five dollars if you are late."
    ],
    [
-    33.294,
-    36.851,
+    29.179,
+    32.438,
     "Both are right. And the assert fails on one of them."
    ],
    [
-    37.801,
-    43.423,
-    "Here is the wish. A test that accepts every right answer, and catches the wrong ones."
+    32.938,
+    38.132,
+    "So you make a wish. A test that accepts every right answer, and catches the wrong ones."
    ],
    [
-    45.423,
-    49.469,
+    39.132,
+    43.179,
     "Perhaps you think: run the question once more, and check that it passes."
    ],
    [
-    50.619,
-    52.187,
+    43.679,
+    45.247,
     "Now watch what happens."
    ],
    [
-    53.137,
-    57.957,
+    45.647,
+    50.466,
     "Even at temperature zero, a hosted model can reply differently on the next run."
    ],
    [
-    59.107,
-    63.595,
+    50.966,
+    55.104,
     "So one pass proves little. And one failure can be bad luck."
    ],
    [
-    64.545,
-    68.602,
+    55.504,
+    59.111,
     "Well. One question and one run do not make a test."
    ],
    [
-    70.602,
-    72.564,
+    60.111,
+    62.074,
     "Think of a teacher who grades essays."
    ],
    [
-    73.514,
-    80.034,
+    62.474,
+    68.544,
     "The teacher cannot demand one exact essay. So the teacher uses a rubric, a short list of the key points."
    ],
    [
-    81.184,
-    82.864,
+    69.044,
+    70.723,
     "Now map it, part by part."
    ],
    [
-    83.814,
-    85.821,
+    71.123,
+    73.131,
     "The essay question is the task."
    ],
    [
-    86.771,
-    88.548,
+    73.531,
+    75.307,
     "One essay is one trial."
    ],
    [
-    89.498,
-    91.579,
+    75.707,
+    77.789,
     "The rubric is the grader."
    ],
    [
-    92.529,
-    99.833,
+    78.189,
+    84.693,
     "And the picture breaks at one point. A model writes a slightly different essay every time. So you grade several attempts."
    ],
    [
-    101.833,
-    104.196,
+    85.693,
+    88.055,
     "Now take one small eval."
    ],
    [
-    105.146,
-    109.934,
+    88.455,
+    93.243,
     "Ask for the late fee, run it three times, and check each reply for twenty-five."
    ],
    [
-    110.884,
-    114.689,
+    93.643,
+    97.098,
     "Pause, and make a guess. Do all three runs pass?"
    ],
    [
-    117.889,
-    122.697,
+    99.398,
+    103.757,
     "Two runs pass. The third says thirty-five dollars, and fails."
    ],
    [
-    123.847,
-    132.219,
+    104.257,
+    111.928,
     "Now run twenty cases the same way. This prompt passes eighteen of twenty, up from fifteen. A feeling became a number."
    ],
    [
-    134.219,
-    135.573,
+    112.928,
+    114.282,
     "These parts have names."
    ],
    [
-    136.523,
-    142.599,
+    114.682,
+    120.408,
     "The question is the task, or test case. One input, with a clear idea of success."
    ],
    [
-    143.549,
-    144.902,
+    120.808,
+    122.161,
     "Each run is a trial."
    ],
    [
-    145.852,
-    147.749,
+    122.561,
+    124.458,
     "The check for twenty-five is the grader."
    ],
    [
-    148.699,
-    153.073,
+    124.858,
+    129.233,
     "The full record of one trial, with every tool call, is the transcript, or trace."
    ],
    [
-    154.023,
-    155.764,
+    129.633,
+    131.374,
     "And the real end state is the outcome."
    ],
    [
-    157.764,
-    159.694,
+    132.374,
+    135.048,
     "Now, where does an eval go wrong?"
    ],
    [
-    161.094,
-    166.254,
+    135.748,
+    141.187,
     "Say an agent replies, your payment is scheduled. That reply is only a claim."
    ],
    [
-    167.204,
-    170.553,
+    141.587,
+    144.839,
     "Grade the outcome. Check the database for the payment."
    ],
    [
-    171.503,
-    178.11,
-    "For a rag bot, grade the retrieval and the answer separately. Then a failing case tells you which half broke."
+    145.239,
+    152.204,
+    "For a RAG assistant, grade the retrieval and the answer separately. Then a failing case tells you which half broke."
    ],
    [
-    179.06,
-    185.553,
+    152.604,
+    159.809,
     "And build the task set with care. Start with twenty to fifty tasks from real failures, plus a few odd ones."
    ],
    [
-    186.503,
-    191.056,
+    160.209,
+    165.094,
     "Keep them in git, and use the same set on every run, so that the scores compare fairly."
    ],
    [
-    193.056,
-    196.236,
-    "So, back to our question. Is the bot better?"
+    166.094,
+    169.605,
+    "So, back to our question. Is the assistant better?"
    ],
    [
-    197.636,
-    203.472,
+    170.305,
+    175.585,
     "Run the same tasks before and after the change, several trials each, and read the score."
    ],
    [
-    204.422,
-    207.857,
+    175.985,
+    178.797,
     "Task, trial, grader, transcript, outcome."
    ],
    [
-    208.807,
-    212.801,
+    179.197,
+    182.455,
     "Learn those five words once, and every eval tool makes sense."
    ],
    [
-    213.751,
-    218.172,
+    182.855,
+    186.867,
     "Next, we pick the cheapest grader that works, and we count the trials with care."
    ]
   ]
@@ -529,467 +529,467 @@
   "w01d6-errors": {
    "algieba": [
     [
-     0.8,
-     2.945
+     0.4,
+     3.064
     ],
     [
-     4.645,
-     2.585
+     3.914,
+     2.355
     ],
     [
-     8.53,
-     1.32
+     6.918,
+     1.532
     ],
     [
-     10.95,
-     0.833
+     9.05,
+     0.725
     ],
     [
-     12.883,
-     0.477
+     10.375,
+     0.48
     ],
     [
-     14.46,
-     0.58
+     11.455,
+     0.551
     ],
     [
-     16.59,
-     1.552
+     12.856,
+     1.524
     ],
     [
-     19.242,
-     1.544
+     14.93,
+     1.242
     ],
     [
-     22.936,
-     3.074
+     17.322,
+     2.558
     ],
     [
-     26.71,
-     1.1
+     20.23,
+     0.911
     ],
     [
-     28.71,
-     1.095
+     21.591,
+     1.204
     ],
     [
-     30.705,
-     1.463
+     23.244,
+     1.465
     ],
     [
-     33.268,
-     3.013
+     25.26,
+     2.455
     ],
     [
-     37.38,
-     3.388
+     28.265,
+     3.989
     ],
     [
-     41.469,
-     3.57
+     32.604,
+     3.303
     ],
     [
-     47.189,
+     37.057,
      2.399
     ],
     [
-     50.287,
+     39.806,
      2.252
     ],
     [
-     53.639,
+     42.608,
      6.311
     ],
     [
-     60.65,
+     49.269,
      1.075
     ],
     [
-     62.625,
+     50.794,
      0.777
     ],
     [
-     64.502,
+     52.121,
      5.163
     ],
     [
-     70.365,
+     57.634,
      2.034
     ],
     [
-     73.499,
+     60.217,
      0.61
     ],
     [
-     75.009,
+     61.278,
      2.24
     ],
     [
-     77.949,
+     63.867,
      1.486
     ],
     [
-     80.135,
+     65.704,
      1.442
     ],
     [
-     82.277,
+     67.496,
      1.97
     ],
     [
-     86.397,
-     1.652
+     70.616,
+     1.741
     ],
     [
-     88.749,
-     5.043
+     72.707,
+     4.562
     ],
     [
-     94.892,
-     2.759
+     77.819,
+     2.218
     ],
     [
-     98.351,
-     1.214
+     80.386,
+     1.151
     ],
     [
-     100.665,
-     1.119
+     82.087,
+     0.852
     ],
     [
-     102.684,
-     0.726
+     83.389,
+     0.639
     ],
     [
-     105.56,
+     85.178,
      0.783
     ],
     [
-     107.243,
+     86.412,
      3.32
     ],
     [
-     111.263,
+     90.082,
      2.154
     ],
     [
-     114.518,
+     92.786,
      3.174
     ],
     [
-     118.791,
+     96.56,
      1.56
     ],
     [
-     123.701,
+     100.57,
      0.619
     ],
     [
-     125.22,
+     101.639,
      3.719
     ],
     [
-     131.089,
+     106.508,
      2.26
     ],
     [
-     134.049,
+     109.117,
      1.258
     ],
     [
-     136.607,
+     111.026,
      1.872
     ],
     [
-     139.179,
+     113.248,
      4.416
     ],
     [
-     144.695,
+     118.214,
      2.856
     ],
     [
-     148.251,
+     121.419,
      1.91
     ],
     [
-     151.461,
+     123.98,
      4.771
     ],
     [
-     157.133,
+     129.201,
      2.731
     ],
     [
-     162.013,
+     133.082,
      1.641
     ],
     [
-     164.754,
+     135.322,
      2.069
     ],
     [
-     167.523,
+     137.741,
      2.875
     ],
     [
-     171.698,
+     141.267,
      4.309
     ],
     [
-     177.107,
+     146.125,
      3.286
     ],
     [
-     181.492,
+     149.961,
      2.678
     ],
     [
-     184.87,
+     152.988,
      1.044
     ],
     [
-     186.814,
+     154.482,
      3.502
     ],
     [
-     192.465,
-     1.339
+     159.134,
+     1.333
     ],
     [
-     194.904,
-     2.499
+     161.067,
+     2.565
     ],
     [
-     198.503,
-     4.695
+     164.182,
+     4.858
     ],
     [
-     204.298,
-     5.783
+     169.59,
+     6.451
     ],
     [
-     210.781,
-     2.355
+     176.391,
+     5.277
     ]
    ]
   },
   "w01d6-grading": {
    "algieba": [
     [
-     0.8,
+     0.4,
      2.807
     ],
     [
-     4.307,
+     3.557,
      2.37
     ],
     [
-     7.777,
+     6.477,
      2.063
     ],
     [
-     11.39,
+     9.39,
      3.051
     ],
     [
-     16.591,
+     13.591,
      3.179
     ],
     [
-     20.87,
+     17.32,
      1.642
     ],
     [
-     23.612,
+     19.562,
      1.667
     ],
     [
-     26.379,
+     21.829,
      2.229
     ],
     [
-     29.908,
+     24.708,
      2.567
     ],
     [
-     33.575,
+     27.875,
      1.961
     ],
     [
-     37.686,
+     30.986,
      1.867
     ],
     [
-     40.652,
+     33.402,
      1.715
     ],
     [
-     43.067,
+     35.467,
      2.021
     ],
     [
-     46.188,
+     38.038,
      3.637
     ],
     [
-     50.526,
+     42.026,
      4.173
     ],
     [
-     55.799,
+     46.749,
      0.566
     ],
     [
-     57.265,
+     47.765,
      1.364
     ],
     [
-     59.329,
+     49.479,
      5.524
     ],
     [
-     65.953,
+     55.553,
      1.692
     ],
     [
-     68.345,
+     57.595,
      2.917
     ],
     [
-     73.412,
+     61.662,
      2.846
     ],
     [
-     77.358,
+     65.058,
      2.885
     ],
     [
-     80.942,
+     68.292,
      4.634
     ],
     [
-     86.676,
+     73.476,
      3.778
     ],
     [
-     91.154,
+     77.604,
      1.228
     ],
     [
-     93.932,
+     79.682,
      4.407
     ],
     [
-     99.039,
+     84.439,
      2.683
     ],
     [
-     103.872,
+     88.272,
      1.174
     ],
     [
-     105.946,
+     89.896,
      3.38
     ],
     [
-     110.425,
+     93.825,
      4.431
     ],
     [
-     115.957,
+     98.857,
      2.849
     ],
     [
-     119.905,
+     102.255,
      3.669
     ],
     [
-     124.674,
+     106.524,
      2.219
     ],
     [
-     127.993,
+     109.293,
      4.732
     ],
     [
-     134.875,
+     115.175,
      3.128
     ],
     [
-     138.704,
+     118.654,
      3.064
     ],
     [
-     142.867,
+     122.317,
      1.881
     ],
     [
-     148.098,
+     126.648,
      1.547
     ],
     [
-     150.545,
+     128.645,
      3.288
     ],
     [
-     154.934,
+     132.484,
      2.585
     ],
     [
-     158.219,
+     135.419,
      2.946
     ],
     [
-     163.315,
+     139.515,
      2.338
     ],
     [
-     166.754,
+     142.454,
      1.235
     ],
     [
-     169.088,
+     144.238,
      3.155
     ],
     [
-     172.944,
+     147.744,
      3.943
     ],
     [
-     177.987,
+     152.237,
      1.493
     ],
     [
-     180.18,
+     154.08,
      6.035
     ],
     [
-     187.315,
+     160.665,
      5.875
     ],
     [
-     195.339,
+     167.689,
      2.812
     ],
     [
-     199.251,
+     171.101,
      2.279
     ],
     [
-     202.23,
+     173.73,
      2.468
     ],
     [
-     205.798,
+     176.748,
      1.855
     ],
     [
-     208.553,
+     179.053,
      3.394
     ],
     [
-     213.047,
+     182.997,
      2.956
     ]
    ]
@@ -997,260 +997,260 @@
   "w01d6-parts": {
    "algieba": [
     [
-     0.8,
-     0.872
+     0.4,
+     3.088
     ],
     [
-     2.772,
-     2.461
+     4.038,
+     1.805
     ],
     [
-     5.933,
-     2.99
+     6.193,
+     3.003
     ],
     [
-     10.023,
-     2.665
+     9.746,
+     2.51
     ],
     [
-     14.238,
-     0.634
+     13.106,
+     0.569
     ],
     [
-     17.022,
-     3.806
+     14.825,
+     3.351
     ],
     [
-     21.928,
-     2.262
+     18.726,
+     2.386
     ],
     [
-     25.29,
-     3.075
+     21.662,
+     3.482
     ],
     [
-     29.065,
-     3.129
+     25.494,
+     3.135
     ],
     [
-     33.294,
-     0.723
+     29.179,
+     1.071
     ],
     [
-     34.917,
-     1.783
+     30.7,
+     1.587
     ],
     [
-     37.801,
-     0.918
+     32.938,
+     1.045
     ],
     [
-     39.618,
-     3.655
+     34.333,
+     3.65
     ],
     [
-     45.423,
+     39.132,
      3.897
     ],
     [
-     50.619,
+     43.679,
      1.418
     ],
     [
-     53.137,
+     45.647,
      4.669
     ],
     [
-     59.107,
+     50.966,
      1.721
     ],
     [
-     61.527,
+     53.037,
      1.917
     ],
     [
-     64.545,
+     55.504,
      0.332
     ],
     [
-     65.777,
+     56.286,
      2.675
     ],
     [
-     70.602,
+     60.111,
      1.812
     ],
     [
-     73.514,
+     62.474,
      2.339
     ],
     [
-     76.753,
+     65.262,
      3.131
     ],
     [
-     81.184,
+     69.044,
      1.53
     ],
     [
-     83.814,
+     71.123,
      1.857
     ],
     [
-     86.771,
+     73.531,
      1.626
     ],
     [
-     89.498,
+     75.707,
      1.932
     ],
     [
-     92.529,
+     78.189,
      1.557
     ],
     [
-     94.786,
+     80.096,
      2.58
     ],
     [
-     98.266,
+     83.125,
      1.417
     ],
     [
-     101.833,
+     85.693,
      2.212
     ],
     [
-     105.146,
+     88.455,
      4.638
     ],
     [
-     110.884,
+     93.643,
      1.486
     ],
     [
-     113.07,
+     95.48,
      1.469
     ],
     [
-     117.889,
+     99.398,
      1.155
     ],
     [
-     119.944,
+     101.003,
      2.603
     ],
     [
-     123.847,
+     104.257,
      2.058
     ],
     [
-     126.606,
+     106.665,
      3.442
     ],
     [
-     130.748,
+     110.458,
      1.321
     ],
     [
-     134.219,
+     112.928,
      1.204
     ],
     [
-     136.523,
+     114.682,
      2.545
     ],
     [
-     139.768,
+     117.577,
      2.681
     ],
     [
-     143.549,
+     120.808,
      1.203
     ],
     [
-     145.852,
+     122.561,
      1.747
     ],
     [
-     148.699,
+     124.858,
      4.224
     ],
     [
-     154.023,
+     129.633,
      1.591
     ],
     [
-     157.764,
-     1.78
+     132.374,
+     2.524
     ],
     [
-     161.094,
-     2.648
+     135.748,
+     2.915
     ],
     [
-     164.442,
-     1.662
+     139.013,
+     2.024
     ],
     [
-     167.204,
-     0.912
+     141.587,
+     1.101
     ],
     [
-     169.016,
-     1.387
+     143.138,
+     1.55
     ],
     [
-     171.503,
-     3.119
+     145.239,
+     3.877
     ],
     [
-     175.522,
-     2.438
+     149.566,
+     2.488
     ],
     [
-     179.06,
-     1.798
+     152.604,
+     2.105
     ],
     [
-     181.557,
-     3.845
+     155.059,
+     4.6
     ],
     [
-     186.503,
-     4.404
+     160.209,
+     4.735
     ],
     [
-     193.056,
-     1.139
+     166.094,
+     1.568
     ],
     [
-     194.895,
-     1.191
+     168.013,
+     1.442
     ],
     [
-     197.636,
-     5.686
+     170.305,
+     5.13
     ],
     [
-     204.422,
-     3.285
+     175.985,
+     2.663
     ],
     [
-     208.807,
-     3.844
+     179.197,
+     3.107
     ],
     [
-     213.751,
-     4.271
+     182.855,
+     3.863
     ]
    ]
   }
  },
  "vlen": {
-  "w01d6-errors": "3:34",
-  "w01d6-grading": "3:37",
-  "w01d6-parts": "3:39"
+  "w01d6-errors": "3:02",
+  "w01d6-grading": "3:06",
+  "w01d6-parts": "3:07"
  },
  "listen": {
   "voices": {

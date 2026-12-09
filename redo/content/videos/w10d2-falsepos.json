@@ -1,0 +1,38 @@
+{
+ "slug": "w10d2-falsepos",
+ "title": "False positives, and what guardrails cannot do",
+ "after": 4,
+ "scenes": [
+  {"id": "ask", "beat": "QUESTION + PAIN", "lines": [
+   "A guardrail that never misses a bad request sounds perfect. But what if it also blocks good ones?",
+   "That guardrail is broken. The F A Q from Hamel Husain treats a false positive as a production bug. A false positive is a fair request that the guardrail blocks."]},
+  {"id": "orderid", "beat": "SHOW", "lines": [
+   "You meet one in this lesson. The rough card regex also matches a sixteen-digit order number.",
+   "So every customer who pastes an order I D gets a request to remove their card number.",
+   "The lesson P I I and privacy fixes this with a Luhn check: a checksum that real card numbers pass, and most random numbers fail."]},
+  {"id": "toast", "beat": "ANALOGY + MAP", "lines": [
+   "Back to the kitchen. A smoke detector beeps at every slice of toast. It never misses a fire, and it is still broken.",
+   "Now map it. The toast is a fair request. The beep is a false positive."]},
+  {"id": "habits", "beat": "NAME", "lines": [
+   "So keep three habits. First, version your rules, so you know which rule set made each decision.",
+   "Second, log every trigger with the rule and its version, but never the raw text. Third, watch trigger rates. A jump after a release means a rule or the traffic changed.",
+   "The guards script does the first two, with a rules version and a guard log."]},
+  {"id": "measure", "beat": "SHOW", "lines": [
+   "So measure false positives. Run the guardrail over your test set from the lesson Building a test set.",
+   "Its answer-type questions are all fair: the bot must answer them. Count the refusals on those. Each one is a false positive."]},
+  {"id": "perrule", "beat": "PREDICT + BREAK", "lines": [
+   "Say the total rate comes out at one percent. Is that safe? Make a guess.",
+   "Not always. A total of one percent can hide a new rule that blocks a third of all AutoPay questions. So track the rate per rule, not only one total."]},
+  {"id": "cannot", "beat": "BREAK", "lines": [
+   "Guardrails catch clear, known patterns. They are weak against an attacker who keeps rephrasing.",
+   "Simon Willison points out that a filter that catches ninety-five percent of attacks is a failing grade in security. In Prompt injection, adaptive attacks beat most defences that researchers publish.",
+   "And here the kitchen picture breaks. Nobody can talk a smoke detector out of a beep. An attacker can talk a model check out of a block."]},
+  {"id": "limits", "beat": "GUARDRAIL", "lines": [
+   "So treat guardrails as one layer. Put the hard limits where the model cannot argue. Permissions: which tools each route may call at all.",
+   "Limits in code: amounts, payees and rates. And human approval for anything that moves money.",
+   "Researchers at Gray Swan, an A I security company, suggest a better question for agents. Do not only ask: did I spot an injection? Ask: does this action break policy?"]},
+  {"id": "moral", "beat": "MORAL + RECAP", "lines": [
+   "So a false positive is a production bug. You version your rules, log every trigger, and measure the rate per rule. And keep the hard limits in code.",
+   "Next, in Prompt injection: attacks that hide inside the text that your bot reads."]}
+ ]
+}

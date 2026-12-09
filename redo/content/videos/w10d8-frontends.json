@@ -1,0 +1,34 @@
+{
+ "slug": "w10d8-frontends",
+ "title": "Streamlit, plain HTML, Gradio or Chainlit",
+ "after": 4,
+ "scenes": [
+  {"id": "ask", "beat": "QUESTION", "lines": [
+   "Streamlit, plain HTML, Gradio or Chainlit. Streamlit is the default here. You stay in Python, and you get a working page in about a hundred lines. But is it the right page for your customers?"]},
+  {"id": "parcel", "beat": "ANALOGY + MAP", "lines": [
+   "Back to the parcel. The same tracking updates show up on a web page, in a phone app, and in a text message. The courier sends one set of updates, each with a name, to all three.",
+   "Now map it. The updates are the events from your server. Each screen is a front end, and you can swap one without a change to the courier."]},
+  {"id": "html", "beat": "SHOW", "lines": [
+   "First, plain HTML and JavaScript. You get full control, and no extra server.",
+   "But the EventSource of the browser only takes a U R L, so it cannot send the POST body that this A P I needs. So you read the stream with fetch, and stop it with an AbortController.",
+   "Stop, sources and feedback are yours to write."]},
+  {"id": "gradio", "beat": "SHOW", "lines": [
+   "Second, Gradio, a Python library for model pages. Its chat interface shows a stop button by default, and manual flagging adds thumbs up and down to each answer.",
+   "A message can also show a tool step as a thought. Gradio suits quick demos."]},
+  {"id": "chainlit", "beat": "PREDICT + BREAK", "lines": [
+   "Third, Chainlit, a Python framework for chat, with steps for tool calls. Is it a good choice for a new project? Make a guess.",
+   "No. Its original team no longer runs it, and its GitHub repository is now archived. Do not start new work on it."]},
+  {"id": "streamlit", "beat": "SHOW", "lines": [
+   "And Streamlit: one Python file, chat elements, a stop mode, and AppTest, for tests without a browser.",
+   "But every click runs the whole script again. So a busy page needs care with state."]},
+  {"id": "pick", "beat": "GUARDRAIL", "lines": [
+   "So pick by the reader. For an internal tool or a demo, pick Streamlit or Gradio.",
+   "For a page that your customers use, a plain web front end gives you full control of design and accessibility."]},
+  {"id": "contract", "beat": "NAME", "lines": [
+   "Notice that the A P I stays the same in every case. Every page reads the same events, each with a name: start, status, sources, tokens, and done or error.",
+   "The event contract is the real interface. The page is a client that you can replace."]},
+  {"id": "moral", "beat": "MORAL + RECAP", "lines": [
+   "So Streamlit or Gradio for a demo, a plain web page for customers, and the same event stream under all of them.",
+   "Next, in C I C D, eval gates and deploy: the checks that run on every pull request."]}
+ ]
+}

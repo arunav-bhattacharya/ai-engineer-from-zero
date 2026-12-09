@@ -1,0 +1,38 @@
+{
+ "slug": "w10d2-layers",
+ "title": "Layers, cheapest first, and what to do when one fails",
+ "after": 2,
+ "scenes": [
+  {"id": "layers", "beat": "QUESTION + SHOW", "lines": [
+   "Three layers, and what to do when one fails. The guards script stacks three layers around one model call, cheapest first.",
+   "Layer one: code checks on the input, such as its length and any card-like number. These take microseconds. Layer two: a small model as a topic classifier, which answers yes or no.",
+   "Then the real model call. Layer three: checks on the output. The reply must parse into the Answer schema, and contain no card number."]},
+  {"id": "cost", "beat": "GUARDRAIL", "lines": [
+   "Notice what layer two costs: a whole model call on every request, fair ones too. On a laptop model, that can add a second.",
+   "Time it with the tracer from the lesson Tracing. Keep it only if it earns that second."]},
+  {"id": "kitchen", "beat": "ANALOGY + MAP", "lines": [
+   "Back to the kitchen. The smoke detector beeps, and the cook has four moves. A sign on the door: no dish tonight. Cook again. Cook again with less heat. Or clear the kitchen.",
+   "Now map it. The sign is a refusal. Cooking again is a retry. Less heat is a retry with a note. Clearing the kitchen is a hard stop."]},
+  {"id": "names", "beat": "NAME + BREAK", "lines": [
+   "LangChain4j names each move. Failure: refuse with a message. Retry: call the model again. Reprompt: call again, with a note on what was wrong. Fatal: stop at once.",
+   "The guards script refuses input problems with set messages, and retries once on a bad output.",
+   "Why set messages? A refusal that the model writes can leak hints about your rules, and a user can talk it into saying more. A string that you write in advance cannot."]},
+  {"id": "statement", "beat": "SHOW", "lines": [
+   "Now a feature. A user uploads a fake monthly statement, and the model returns a J S O N summary.",
+   "List the clear, costly failures. A card number in the summary. J S O N that does not parse. A total due that differs from the statement. A summary over sixty words.",
+   "An unfriendly tone goes to an evaluator, because two people can argue about it."]},
+  {"id": "total", "beat": "PREDICT + SHOW", "lines": [
+   "Most of these checks need no model. But does the total need one? Make a guess.",
+   "No. Code reads the new balance from the statement, and compares. So you never ask a model whether the model was right."]},
+  {"id": "actions", "beat": "GUARDRAIL", "lines": [
+   "Match each action to the cost of the mistake. A card number: stop and log. Never show it, and never retry it.",
+   "Bad J S O N: retry once, because it is usually a one-off slip. A wrong total: reprompt, because the model can fix a mistake that you name.",
+   "Too long: trim. Code fixes that without a second call."]},
+  {"id": "order", "beat": "SHOW", "lines": [
+   "Order the checks by cost. The schema and card checks run first, because they are nearly free. The total check needs the J S O N, so it runs next.",
+   "The reprompt runs last, because it costs a model call. Test them too. Feed in five fair statements, and count the refusals. Plant a card number in one, and confirm the run stops."]},
+  {"id": "moral", "beat": "MORAL + RECAP", "lines": [
+   "So order the layers by cost: code, then a small model, then the output checks. And match each action to the cost of the mistake.",
+   "Next: false positives, and what guardrails cannot do."]}
+ ]
+}

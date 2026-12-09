@@ -1,0 +1,164 @@
+{
+ "slug": "w10d6-retries",
+ "title": "One retry owner, and the Quarkus version",
+ "duration": 160.395,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 10.289,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 9.689,
+     "text": "Who owns the retries, and the Quarkus version. Your SDK retries a call that fails. So does your workflow engine. How many calls reach the model?"
+    }
+   ]
+  },
+  {
+   "id": "temporal",
+   "beat": "SHOW",
+   "start": 10.289,
+   "end": 25.595,
+   "lines": [
+    {
+     "start": 10.689,
+     "end": 17.903,
+     "text": "Picture a Temporal shop. Temporal retries an activity that fails, such as a model call, on its own policy."
+    },
+    {
+     "start": 18.303,
+     "end": 24.995,
+     "text": "Inside the activity, the SDK makes one call plus two retries. That makes three tries for each attempt."
+    }
+   ]
+  },
+  {
+   "id": "multiply",
+   "beat": "PREDICT + BREAK",
+   "start": 25.595,
+   "end": 43.024,
+   "lines": [
+    {
+     "start": 25.995,
+     "end": 32.312,
+     "text": "Now say Temporal makes five attempts at the activity. How many model calls is that? Make a guess."
+    },
+    {
+     "start": 34.612,
+     "end": 42.424,
+     "text": "Fifteen. The two retry layers multiply. And the default Temporal policy has no limit on attempts at all."
+    }
+   ]
+  },
+  {
+   "id": "radio",
+   "beat": "ANALOGY + MAP",
+   "start": 43.024,
+   "end": 60.145,
+   "lines": [
+    {
+     "start": 43.424,
+     "end": 51.52,
+     "text": "Back to the radio. After each cut, the engineer restarts the broadcast, and so does the presenter. The listeners hear every restart twice."
+    },
+    {
+     "start": 52.02,
+     "end": 59.545,
+     "text": "Now map it. The engineer is Temporal, and the presenter is the SDK. One person must own the restart."
+    }
+   ]
+  },
+  {
+   "id": "owner",
+   "beat": "NAME + GUARDRAIL",
+   "start": 60.145,
+   "end": 84.808,
+   "lines": [
+    {
+     "start": 60.545,
+     "end": 73.61,
+     "text": "So pick one retry owner. A sensible choice: set max retries to zero for the SDK inside activities, and let Temporal own retries. The Claude loop recipe from Temporal does exactly this."
+    },
+    {
+     "start": 74.01,
+     "end": 84.208,
+     "text": "Two more habits. After a launch, ramp traffic up slowly, because sharp jumps cause acceleration limit errors. And stream any request that runs near ten minutes, or send it to Batch."
+    }
+   ]
+  },
+  {
+   "id": "quarkus",
+   "beat": "SHOW",
+   "start": 84.808,
+   "end": 108.466,
+   "lines": [
+    {
+     "start": 85.208,
+     "end": 93.395,
+     "text": "Now the same endpoint on Quarkus. It becomes a REST resource that returns a Mutiny Multi: a stream of items that arrive over time."
+    },
+    {
+     "start": 93.795,
+     "end": 107.866,
+     "text": "One annotation makes it a server-sent events endpoint, and another sends each item as JSON. A LangChain4j AI service can already return a Multi of strings, token by token. So the resource mostly maps tokens to events."
+    }
+   ]
+  },
+  {
+   "id": "mapper",
+   "beat": "BREAK",
+   "start": 108.466,
+   "end": 125.334,
+   "lines": [
+    {
+     "start": 108.866,
+     "end": 117.275,
+     "text": "But remember: exception mappers do not run on a stream. The mapper that turns your failures into tidy JSON stays silent."
+    },
+    {
+     "start": 117.775,
+     "end": 124.734,
+     "text": "So recover inside the Multi, and emit an error item, the same way that the Python app sends an error event."
+    }
+   ]
+  },
+  {
+   "id": "guards",
+   "beat": "GUARDRAIL",
+   "start": 125.334,
+   "end": 145.368,
+   "lines": [
+    {
+     "start": 125.734,
+     "end": 136.923,
+     "text": "Two points from earlier lessons apply here too. Output guardrails on a Multi method hold the whole reply by default. So a stream with guardrails stops being a stream."
+    },
+    {
+     "start": 137.323,
+     "end": 144.768,
+     "text": "And long work, such as an agent that schedules a payment, belongs in a Temporal workflow that streams its progress."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 145.368,
+   "end": 160.395,
+   "lines": [
+    {
+     "start": 145.768,
+     "end": 153.687,
+     "text": "So give the retries one owner, and cap the attempts. On Quarkus, recover inside the Multi, because no mapper catches a stream."
+    },
+    {
+     "start": 154.087,
+     "end": 159.795,
+     "text": "Next, in A chat UI with sources and streaming: how the page knows how an answer ended."
+    }
+   ]
+  }
+ ]
+}

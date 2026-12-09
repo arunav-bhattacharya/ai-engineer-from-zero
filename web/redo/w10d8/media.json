@@ -8,6 +8,24 @@
    "title": "How the page knows how an answer ended",
    "after": 1,
    "duration": 197.862
+  },
+  {
+   "slug": "w10d8-frontends",
+   "title": "Streamlit, plain HTML, Gradio or Chainlit",
+   "after": 4,
+   "duration": 150.444
+  },
+  {
+   "slug": "w10d8-honest",
+   "title": "Four rules for an honest AI page",
+   "after": 2,
+   "duration": 156.242
+  },
+  {
+   "slug": "w10d8-thumb",
+   "title": "From a thumbs down to a test case",
+   "after": 3,
+   "duration": 140.193
   }
  ],
  "cues": {
@@ -131,6 +149,277 @@
     194.276,
     196.662,
     "Next: four rules for an honest page."
+   ]
+  ],
+  "w10d8-frontends": [
+   [
+    0.4,
+    12.211,
+    "Streamlit, plain HTML, Gradio or Chainlit. Streamlit is the default here. You stay in Python, and you get a working page in about a hundred lines. But is it the right page for your customers?"
+   ],
+   [
+    13.211,
+    24.009,
+    "Back to the parcel. The same tracking updates show up on a web page, in a phone app, and in a text message. The courier sends one set of updates, each with a name, to all three."
+   ],
+   [
+    24.509,
+    32.115,
+    "Now map it. The updates are the events from your server. Each screen is a front end, and you can swap one without a change to the courier."
+   ],
+   [
+    33.115,
+    39.127,
+    "First, plain HTML and JavaScript. You get full control, and no extra server."
+   ],
+   [
+    39.627,
+    50.52,
+    "But the EventSource of the browser only takes a U R L, so it cannot send the POST body that this A P I needs. So you read the stream with fetch, and stop it with an AbortController."
+   ],
+   [
+    50.92,
+    53.8,
+    "Stop, sources and feedback are yours to write."
+   ],
+   [
+    54.8,
+    65.336,
+    "Second, Gradio, a Python library for model pages. Its chat interface shows a stop button by default, and manual flagging adds thumbs up and down to each answer."
+   ],
+   [
+    65.736,
+    70.885,
+    "A message can also show a tool step as a thought. Gradio suits quick demos."
+   ],
+   [
+    71.885,
+    80.72,
+    "Third, Chainlit, a Python framework for chat, with steps for tool calls. Is it a good choice for a new project? Make a guess."
+   ],
+   [
+    83.02,
+    90.412,
+    "No. Its original team no longer runs it, and its GitHub repository is now archived. Do not start new work on it."
+   ],
+   [
+    91.412,
+    99.436,
+    "And Streamlit: one Python file, chat elements, a stop mode, and AppTest, for tests without a browser."
+   ],
+   [
+    99.936,
+    105.356,
+    "But every click runs the whole script again. So a busy page needs care with state."
+   ],
+   [
+    106.356,
+    112.586,
+    "So pick by the reader. For an internal tool or a demo, pick Streamlit or Gradio."
+   ],
+   [
+    112.986,
+    118.618,
+    "For a page that your customers use, a plain web front end gives you full control of design and accessibility."
+   ],
+   [
+    119.618,
+    130.733,
+    "Notice that the A P I stays the same in every case. Every page reads the same events, each with a name: start, status, sources, tokens, and done or error."
+   ],
+   [
+    131.133,
+    136.177,
+    "The event contract is the real interface. The page is a client that you can replace."
+   ],
+   [
+    137.177,
+    143.617,
+    "So Streamlit or Gradio for a demo, a plain web page for customers, and the same event stream under all of them."
+   ],
+   [
+    144.017,
+    149.844,
+    "Next, in C I C D, eval gates and deploy: the checks that run on every pull request."
+   ]
+  ],
+  "w10d8-honest": [
+   [
+    0.4,
+    10.304,
+    "Four rules for an honest page. A chat page decides whether people trust the bot too much, too little, or about right. So what makes a page honest?"
+   ],
+   [
+    11.304,
+    24.258,
+    "Back to the parcel that you track online. A good tracking page says late, in plain words. It says back to the sender, calmly. It shows a photo of the parcel at your door. And it lets you cancel."
+   ],
+   [
+    24.758,
+    33.697,
+    "Now map it. Late is the warning on a weak answer. Back to the sender is a refusal. The photo is a source. And cancel is the stop button."
+   ],
+   [
+    34.697,
+    43.064,
+    "Rule one: show uncertainty in words. The People plus A I Guidebook from Google warns that numeric confidence indicators are risky."
+   ],
+   [
+    43.464,
+    51.629,
+    "People read eighty-two percent as a promise that the score cannot keep. So the page shows a plain warning, and no raw score."
+   ],
+   [
+    52.629,
+    59.167,
+    "Rule two: let users stop. A long wrong answer wastes their time, and your money."
+   ],
+   [
+    59.567,
+    65.329,
+    "The stop button also closes the connection. So the server stops the model, and the bill stops too."
+   ],
+   [
+    66.329,
+    74.594,
+    "Rule three is about refusals. The docs do not cover a question. How does an honest page show that? Make a guess."
+   ],
+   [
+    76.894,
+    84.865,
+    "As a calm note: the docs do not cover this. Never as an error, and never as an empty bubble. A refusal is a good answer."
+   ],
+   [
+    85.865,
+    93.065,
+    "Rule four: make sources clickable. Each source is an expander with a number, and it opens the exact text of its chunk."
+   ],
+   [
+    93.465,
+    99.794,
+    "Show only the chunks that the answer cites, so the numbers on the chips match the one and the two in the text."
+   ],
+   [
+    100.794,
+    110.004,
+    "The page also says, under its title, that the user chats with an A I. That notice comes from Article fifty, in P I I and privacy."
+   ],
+   [
+    110.404,
+    119.007,
+    "And each way that an answer can end gets its own look. Users learn what each look means, and so do you, when you read feedback later."
+   ],
+   [
+    120.007,
+    129.596,
+    "Where does the parcel picture break? The tracking page shows the photo only after the drop-off. But a stream puts the answer on screen before any check runs."
+   ],
+   [
+    130.096,
+    137.915,
+    "So the server checks the citations at the end, and sets weak in the done event. Then the page adds a warning under the answer."
+   ],
+   [
+    138.315,
+    144.373,
+    "If an answer must never appear unchecked, call the JSON endpoint instead, and check it before you show it."
+   ],
+   [
+    145.373,
+    152.624,
+    "So show uncertainty in words, let users stop, show refusals calmly, and keep the sources one click away."
+   ],
+   [
+    153.024,
+    155.642,
+    "Next: feedback that leads back to a trace."
+   ]
+  ],
+  "w10d8-thumb": [
+   [
+    0.4,
+    7.511,
+    "Feedback that leads back to a trace. A customer clicks thumbs down on one answer. What can you do with one vote?"
+   ],
+   [
+    8.511,
+    16.112,
+    "Back to the parcel. A complaint about a missing parcel starts with the tracking number. Without it, the courier searches every truck."
+   ],
+   [
+    16.612,
+    24.203,
+    "Now map it. The complaint is the thumbs down. The tracking number is the trace I D, which the page gets in the start event."
+   ],
+   [
+    25.203,
+    33.488,
+    "The server uses that one I D in three files. The trace file holds one root span per turn, with the chunks from search, and a status."
+   ],
+   [
+    33.888,
+    42.674,
+    "The feedback file holds one line per vote, with a score of zero or one. And the events file holds quiet signals, such as stop and regenerate."
+   ],
+   [
+    43.074,
+    49.548,
+    "Before anything goes to a file, the card numbers in the question get a mask, as in P I I and privacy."
+   ],
+   [
+    50.548,
+    62.277,
+    "Now follow one vote. A user asks: how much is the late fee? The answer streams in, cites source one, and says twenty-five dollars. The user clicks thumbs down."
+   ],
+   [
+    62.677,
+    70.232,
+    "One search for the trace I D pulls the root span out of the trace file. It shows what search returned, and what the bot said."
+   ],
+   [
+    71.232,
+    76.633,
+    "Read it as in Tracing. Which step goes wrong first? Make a guess."
+   ],
+   [
+    78.933,
+    87.096,
+    "Search finds the right chunk, about the fee amount, and that chunk says thirty dollars. So retrieval works, and the answer contradicts a good chunk."
+   ],
+   [
+    87.496,
+    92.647,
+    "Error analysis tells you what that means: fix the prompt or the model, and leave search alone."
+   ],
+   [
+    93.647,
+    99.453,
+    "Now turn the vote into a regression case. Keep the question word for word, and tag its source."
+   ],
+   [
+    99.853,
+    107.424,
+    "Run the suite, and watch the new case fail before you change anything. Then fix the prompt, run it again, and see it pass."
+   ],
+   [
+    108.424,
+    120.001,
+    "Two more points. The guidebook from Google says: tell people what their feedback changes. And a copy button is the one event Streamlit cannot see, because copying happens inside the browser."
+   ],
+   [
+    120.401,
+    124.407,
+    "The lesson User feedback goes deeper on which signals to trust."
+   ],
+   [
+    125.407,
+    135.486,
+    "So thumbs go to the feedback file and stops to the events file, both with the trace I D as the key. One vote leads to the trace, and the trace leads to a test."
+   ],
+   [
+    135.886,
+    139.593,
+    "Next: Streamlit, plain HTML, Gradio or Chainlit."
    ]
   ]
  },
@@ -346,10 +635,493 @@
      2.236
     ]
    ]
+  },
+  "w10d8-frontends": {
+   "algieba": [
+    [
+     0.4,
+     2.967
+    ],
+    [
+     3.717,
+     2.023
+    ],
+    [
+     6.091,
+     3.659
+    ],
+    [
+     10.2,
+     1.861
+    ],
+    [
+     13.211,
+     1.038
+    ],
+    [
+     14.698,
+     5.071
+    ],
+    [
+     20.12,
+     3.739
+    ],
+    [
+     24.509,
+     0.837
+    ],
+    [
+     25.796,
+     1.943
+    ],
+    [
+     28.088,
+     3.877
+    ],
+    [
+     33.115,
+     2.63
+    ],
+    [
+     36.095,
+     2.882
+    ],
+    [
+     39.627,
+     6.243
+    ],
+    [
+     46.32,
+     4.05
+    ],
+    [
+     50.92,
+     2.73
+    ],
+    [
+     54.8,
+     3.74
+    ],
+    [
+     58.889,
+     6.297
+    ],
+    [
+     65.736,
+     3.031
+    ],
+    [
+     69.117,
+     1.618
+    ],
+    [
+     71.885,
+     4.912
+    ],
+    [
+     77.147,
+     2.1
+    ],
+    [
+     79.847,
+     0.723
+    ],
+    [
+     83.02,
+     0.413
+    ],
+    [
+     83.883,
+     4.73
+    ],
+    [
+     88.963,
+     1.299
+    ],
+    [
+     91.412,
+     7.873
+    ],
+    [
+     99.936,
+     2.442
+    ],
+    [
+     102.827,
+     2.379
+    ],
+    [
+     106.356,
+     1.708
+    ],
+    [
+     108.415,
+     4.022
+    ],
+    [
+     112.986,
+     5.481
+    ],
+    [
+     119.618,
+     3.653
+    ],
+    [
+     123.621,
+     6.962
+    ],
+    [
+     131.133,
+     2.584
+    ],
+    [
+     134.067,
+     1.96
+    ],
+    [
+     137.177,
+     6.29
+    ],
+    [
+     144.017,
+     5.678
+    ]
+   ]
+  },
+  "w10d8-honest": {
+   "algieba": [
+    [
+     0.4,
+     2.105
+    ],
+    [
+     2.855,
+     4.967
+    ],
+    [
+     8.272,
+     1.882
+    ],
+    [
+     11.304,
+     2.471
+    ],
+    [
+     14.125,
+     3.549
+    ],
+    [
+     18.023,
+     2.369
+    ],
+    [
+     20.743,
+     1.992
+    ],
+    [
+     23.084,
+     1.024
+    ],
+    [
+     24.758,
+     0.816
+    ],
+    [
+     26.024,
+     1.869
+    ],
+    [
+     28.244,
+     2.008
+    ],
+    [
+     30.602,
+     1.157
+    ],
+    [
+     32.108,
+     1.439
+    ],
+    [
+     34.697,
+     2.568
+    ],
+    [
+     37.615,
+     5.299
+    ],
+    [
+     43.464,
+     3.886
+    ],
+    [
+     47.8,
+     3.679
+    ],
+    [
+     52.629,
+     2.397
+    ],
+    [
+     55.376,
+     3.641
+    ],
+    [
+     59.567,
+     2.657
+    ],
+    [
+     62.674,
+     2.505
+    ],
+    [
+     66.329,
+     2.256
+    ],
+    [
+     68.936,
+     1.817
+    ],
+    [
+     71.102,
+     1.971
+    ],
+    [
+     73.674,
+     0.77
+    ],
+    [
+     76.894,
+     2.633
+    ],
+    [
+     79.876,
+     2.96
+    ],
+    [
+     83.187,
+     1.528
+    ],
+    [
+     85.865,
+     2.18
+    ],
+    [
+     88.394,
+     4.52
+    ],
+    [
+     93.465,
+     6.18
+    ],
+    [
+     100.794,
+     4.72
+    ],
+    [
+     105.864,
+     3.99
+    ],
+    [
+     110.404,
+     3.37
+    ],
+    [
+     114.125,
+     4.732
+    ],
+    [
+     120.007,
+     1.93
+    ],
+    [
+     122.537,
+     3.014
+    ],
+    [
+     126.0,
+     3.446
+    ],
+    [
+     130.096,
+     4.499
+    ],
+    [
+     135.046,
+     2.72
+    ],
+    [
+     138.315,
+     5.907
+    ],
+    [
+     145.373,
+     7.101
+    ],
+    [
+     153.024,
+     2.468
+    ]
+   ]
+  },
+  "w10d8-thumb": {
+   "algieba": [
+    [
+     0.4,
+     2.026
+    ],
+    [
+     2.776,
+     2.538
+    ],
+    [
+     5.664,
+     1.697
+    ],
+    [
+     8.511,
+     0.87
+    ],
+    [
+     9.831,
+     3.344
+    ],
+    [
+     13.525,
+     2.437
+    ],
+    [
+     16.612,
+     0.793
+    ],
+    [
+     17.855,
+     1.895
+    ],
+    [
+     20.1,
+     3.954
+    ],
+    [
+     25.203,
+     2.655
+    ],
+    [
+     28.208,
+     5.13
+    ],
+    [
+     33.888,
+     4.565
+    ],
+    [
+     38.804,
+     3.72
+    ],
+    [
+     43.074,
+     6.324
+    ],
+    [
+     50.548,
+     1.65
+    ],
+    [
+     52.648,
+     2.459
+    ],
+    [
+     55.707,
+     4.47
+    ],
+    [
+     60.527,
+     1.6
+    ],
+    [
+     62.677,
+     4.062
+    ],
+    [
+     67.089,
+     2.993
+    ],
+    [
+     71.232,
+     1.838
+    ],
+    [
+     73.419,
+     1.631
+    ],
+    [
+     75.651,
+     0.832
+    ],
+    [
+     78.933,
+     4.364
+    ],
+    [
+     83.748,
+     3.198
+    ],
+    [
+     87.496,
+     5.001
+    ],
+    [
+     93.647,
+     2.343
+    ],
+    [
+     96.34,
+     2.963
+    ],
+    [
+     99.853,
+     3.459
+    ],
+    [
+     103.762,
+     3.513
+    ],
+    [
+     108.424,
+     0.789
+    ],
+    [
+     109.663,
+     3.742
+    ],
+    [
+     113.755,
+     6.096
+    ],
+    [
+     120.401,
+     3.855
+    ],
+    [
+     125.407,
+     5.934
+    ],
+    [
+     131.691,
+     3.645
+    ],
+    [
+     135.886,
+     3.557
+    ]
+   ]
   }
  },
  "vlen": {
-  "w10d8-events": "3:17"
+  "w10d8-events": "3:17",
+  "w10d8-frontends": "2:30",
+  "w10d8-honest": "2:36",
+  "w10d8-thumb": "2:20"
  },
  "listen": {
   "voices": {

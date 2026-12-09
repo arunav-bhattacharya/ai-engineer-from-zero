@@ -43,8 +43,8 @@
       var ents = D.Person({ x: A.you.x, y: A.you.y, role: 'engineer', face: 'right', highlight: on(0) && !on(1) }) +
         D.Form({ x: A.grader.x, y: A.grader.y, title: 'grader', rows: [{ label: '?' }, { label: '?' }, { label: '?' }], highlight: on(1) && !on(2) }) +
         D.App({ x: A.bot.x, y: A.bot.y });
-      var over = name(A.you, 'You', 'user') + name(A.grader, 'A new grader', 'check') + name(A.bot, 'The PayRiver FAQ bot', 'server');
-      over += rail('An eval for the FAQ bot', 'ink', inA(lt, L[0]) * (on(2) ? 0 : 1));
+      var over = name(A.you, 'You', 'user') + name(A.grader, 'A new grader', 'check') + name(A.bot, 'The PayRiver assistant', 'server');
+      over += rail('An eval for the assistant', 'ink', inA(lt, L[0]) * (on(2) ? 0 : 1));
       over += pill(200, -120, 'wrong numbers?', 'sand', inA(lt, L[1] + 1.4));
       over += pill(200, -88, 'tone?', 'sand', inA(lt, L[1] + 2.2));
       over += pill(200, -56, 'format?', 'sand', inA(lt, L[1] + 2.9));
@@ -59,7 +59,7 @@
       var a = D.Connect(E.bot, E.dash, {}), b = D.Connect(E.bot, E.cust, {});
       var ents = D.App({ x: E.bot.x, y: E.bot.y }) + D.Gauge({ x: E.dash.x, y: E.dash.y, value: on(1) ? .9 : .2, highlight: on(1) && !on(2) }) +
         D.Person({ x: E.cust.x, y: E.cust.y, role: 'customer', face: 'left', highlight: on(2) });
-      var over = name(E.bot, 'FAQ bot', 'server') + name(E.dash, 'The eval dashboard') + pill(E.cust.x + 96, E.cust.y + 20, 'A customer', 'plain', 1, 'user');
+      var over = name(E.bot, 'The assistant', 'server') + name(E.dash, 'The eval dashboard') + pill(E.cust.x + 96, E.cust.y + 20, 'A customer', 'plain', 1, 'user');
       over += rail('The usual reflex: measure what is easy', 'ink', inA(lt, L[0]));
       over += pill(220, -40, 'reply length', 'mint', inA(lt, L[0] + 2.4), 'check');
       over += pill(220, -8, 'valid JSON', 'mint', inA(lt, L[0] + 3.2), 'check');
@@ -98,7 +98,7 @@
       var n = on(1) ? Math.min(5, Math.floor((lt - L[1]) / 1.0) + 1) : 0;
       var ents = D.Ledger({ x: R.log.x, y: R.log.y, rows: 12, highlight: on(0) && !on(1) }) + D.Lens({ x: R.lens.x, y: R.lens.y, highlight: on(1) && !on(2) }) +
         fade(D.Table({ x: R.notes.x, y: R.notes.y, rows: 5, cols: 1, status: STAT.slice(0, n).concat([undefined, undefined, undefined, undefined, undefined]).slice(0, 5), highlight: on(1) && !on(2) }), inA(lt, L[1]));
-      var over = name(R.log, 'FAQ bot logs', 'database') + name(R.lens, 'You read', 'eye') + fade(name(R.notes, 'One note on each'), inA(lt, L[1]));
+      var over = name(R.log, 'Logs of the assistant', 'database') + name(R.lens, 'You read', 'eye') + fade(name(R.notes, 'One note on each'), inA(lt, L[1]));
       over += rail('Read at least 30 real outputs', 'ink', inA(lt, L[0]) * (on(2) ? 0 : 1));
       over += pill(-200, 150, 'each failure: one plain sentence', 'sand', inA(lt, L[0] + 3.6));
       NOTE.forEach(function (t, i) { over += pill(210, -120 + 32 * i, t, STAT[i] === 'ok' ? 'mint' : 'plain', on(1) && n > i ? inA(lt, L[1] + i * 1.0 + .2) : 0); });
@@ -175,7 +175,7 @@
       over += pill(200, -110, 'read · group · count', 'mint', inA(lt, L[1] + .3));
       over += pill(200, -78, 'fix the biggest type · test it', 'mint', inA(lt, L[1] + 2.2));
       over += pill(180, 120, 'your work: one AI feature, five real inputs', 'violet', inA(lt, L[2] + .4));
-      over += pill(180, 156, 'a later lesson: a full eval suite', 'sand', inA(lt, L[2] + 6));
+      over += pill(180, 156, 'next: Open models and fine-tuning', 'sand', inA(lt, L[2] + 6));
       var pk = ride(a.pts, lt, L[1] + .4, 1, 'msg') + ride(b.pts, lt, L[1] + 2, 1, 'write');
       return { links: a.svg + b.svg, ents: ents, packets: pk, over: over };
     }

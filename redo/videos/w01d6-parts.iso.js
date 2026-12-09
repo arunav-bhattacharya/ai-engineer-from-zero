@@ -35,7 +35,7 @@
     var a = D.Connect(F.cases, F.bot, {}), b = D.Connect(F.bot, F.gate, { busy: o.busy });
     var ents = D.Docs({ x: F.cases.x, y: F.cases.y, count: o.count || 20, highlight: o.hiCases }) + D.App({ x: F.bot.x, y: F.bot.y, highlight: o.hiBot }) +
       D.Gate({ x: F.gate.x, y: F.gate.y, state: o.open ? 'open' : 'closed', highlight: o.hiGate });
-    var over = name(F.cases, o.casesName || 'Test set', 'file', o.hiCases ? 'mint' : 'plain') + name(F.bot, o.botName || 'Your bot', null, o.hiBot ? 'mint' : 'plain') +
+    var over = name(F.cases, o.casesName || 'Test set', 'file', o.hiCases ? 'mint' : 'plain') + name(F.bot, o.botName || 'Your assistant', null, o.hiBot ? 'mint' : 'plain') +
       name(F.gate, o.gateName || 'Grader', null, o.hiGate ? 'mint' : 'plain');
     return { a: a, b: b, links: a.svg + b.svg, ents: ents, over: over };
   }
@@ -44,7 +44,7 @@
     ask: function (lt, L) {
       var l = D.Connect(A.you, A.bot, { heads: 'both', variant: lt >= L[1] ? 'solid' : 'dashed' });
       var ents = D.Person({ x: A.you.x, y: A.you.y, role: 'engineer', face: 'right', highlight: lt >= L[1] && lt < L[2] }) + D.App({ x: A.bot.x, y: A.bot.y, highlight: lt >= L[1] });
-      var over = name(A.you, 'You', 'user') + name(A.bot, 'A support bot');
+      var over = name(A.you, 'You', 'user') + name(A.bot, 'The support assistant');
       over += pill(-200, 90, 'one line changed in the prompt', 'sand', inA(lt, L[1]));
       over += chat(140, -112, 'Two questions: both answers look fine.', 'good', inA(lt, L[1] + 1.8));
       over += rail('Better now, or only different?', 'ink', inA(lt, L[2]), 0);
@@ -104,7 +104,7 @@
     limits: function (lt, L) {
       var on = function (i) { return lt >= L[i]; }, during = function (i, j) { return lt >= L[i] && (j == null || lt < L[j]); };
       var agent = !on(3), set = on(4);
-      var e = evalLine(lt, on, { open: during(2, 3) && lt > L[2] + 1.6, hiGate: during(2, 3), hiBot: during(1, 2), hiCases: set, botName: agent ? 'Payment agent' : 'Your bot', casesName: 'Test set' });
+      var e = evalLine(lt, on, { open: during(2, 3) && lt > L[2] + 1.6, hiGate: during(2, 3), hiBot: during(1, 2), hiCases: set, botName: agent ? 'Payment agent' : 'Your assistant', casesName: 'Test set' });
       var d = agent && on(2) ? D.Connect(F.gate, F.side, {}) : null;
       var ents = e.ents + (agent && on(2) ? D.Cylinder({ x: F.side.x, y: F.side.y, rx: 34, h: 30, highlight: during(2, 3) }) : '');
       var over = e.over + (agent && on(2) ? name(F.side, 'Payments DB', 'file') : '');
@@ -114,7 +114,7 @@
         over += pill(250, -60, 'a claim: it passes nothing', 'sand', inA(lt, L[1] + 2));
         over += pill(250, -28, 'grade the outcome: check the DB', 'mint', inA(lt, L[2]));
       } else {
-        over += rail('A RAG bot: grade the two halves', 'ink', inA(lt, L[3]), 0);
+        over += rail('A RAG assistant: grade the two halves', 'ink', inA(lt, L[3]), 0);
         over += pill(250, -60, 'grade the retrieval', 'violet', inA(lt, L[3] + .8));
         over += pill(250, -28, 'grade the answer', 'violet', inA(lt, L[3] + 1.6));
         over += pill(-210, 110, '20 to 50 tasks from real failures', 'sand', inA(lt, L[4]));
@@ -128,7 +128,7 @@
       var on = function (i) { return lt >= L[i]; };
       var e = evalLine(lt, on, { busy: on(1), open: on(1), hiGate: on(1) && !on(2) });
       var over = e.over;
-      over += rail('Is the bot better?', 'ink', inA(lt, L[0]) * (on(2) ? 0 : 1), 0);
+      over += rail('Is the assistant better?', 'ink', inA(lt, L[0]) * (on(2) ? 0 : 1), 0);
       over += pill(250, -60, 'before the change: 15 of 20', 'sand', inA(lt, L[1] + .6));
       over += pill(250, -28, 'after the change: 18 of 20', 'mint', inA(lt, L[1] + 1.8));
       over += rail('task · trial · grader · transcript · outcome', 'violet', inA(lt, L[2]), 0);
@@ -142,7 +142,7 @@
     var on = function (i) { return lt >= L[i]; };
     var l = D.Connect(A.you, A.bot, { heads: 'both', busy: k === 'again' && on(2) });
     var ents = D.Person({ x: A.you.x, y: A.you.y, role: 'engineer', face: 'right' }) + D.App({ x: A.bot.x, y: A.bot.y, highlight: k === 'why' ? on(1) && !on(3) : on(2) && !on(3) });
-    var over = name(A.you, 'You', 'user') + name(A.bot, 'A support bot');
+    var over = name(A.you, 'You', 'user') + name(A.bot, 'The support assistant');
     var pk = '';
     if (k === 'why') {
       over += pill(-200, -150, 'assertEquals(expected, reply)', 'ink', inA(lt, L[0]));

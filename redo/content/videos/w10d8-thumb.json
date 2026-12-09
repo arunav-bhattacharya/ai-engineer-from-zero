@@ -1,0 +1,32 @@
+{
+ "slug": "w10d8-thumb",
+ "title": "From a thumbs down to a test case",
+ "after": 3,
+ "scenes": [
+  {"id": "ask", "beat": "QUESTION", "lines": [
+   "Feedback that leads back to a trace. A customer clicks thumbs down on one answer. What can you do with one vote?"]},
+  {"id": "parcel", "beat": "ANALOGY + MAP", "lines": [
+   "Back to the parcel. A complaint about a missing parcel starts with the tracking number. Without it, the courier searches every truck.",
+   "Now map it. The complaint is the thumbs down. The tracking number is the trace I D, which the page gets in the start event."]},
+  {"id": "files", "beat": "NAME", "lines": [
+   "The server uses that one I D in three files. The trace file holds one root span per turn, with the chunks from search, and a status.",
+   "The feedback file holds one line per vote, with a score of zero or one. And the events file holds quiet signals, such as stop and regenerate.",
+   "Before anything goes to a file, the card numbers in the question get a mask, as in P I I and privacy."]},
+  {"id": "vote", "beat": "SHOW", "lines": [
+   "Now follow one vote. A user asks: how much is the late fee? The answer streams in, cites source one, and says twenty-five dollars. The user clicks thumbs down.",
+   "One search for the trace I D pulls the root span out of the trace file. It shows what search returned, and what the bot said."]},
+  {"id": "read", "beat": "PREDICT + BREAK", "lines": [
+   "Read it as in Tracing. Which step goes wrong first? Make a guess.",
+   "Search finds the right chunk, about the fee amount, and that chunk says thirty dollars. So retrieval works, and the answer contradicts a good chunk.",
+   "Error analysis tells you what that means: fix the prompt or the model, and leave search alone."]},
+  {"id": "case", "beat": "SHOW", "lines": [
+   "Now turn the vote into a regression case. Keep the question word for word, and tag its source.",
+   "Run the suite, and watch the new case fail before you change anything. Then fix the prompt, run it again, and see it pass."]},
+  {"id": "tell", "beat": "GUARDRAIL", "lines": [
+   "Two more points. The guidebook from Google says: tell people what their feedback changes. And a copy button is the one event Streamlit cannot see, because copying happens inside the browser.",
+   "The lesson User feedback goes deeper on which signals to trust."]},
+  {"id": "moral", "beat": "MORAL + RECAP", "lines": [
+   "So thumbs go to the feedback file and stops to the events file, both with the trace I D as the key. One vote leads to the trace, and the trace leads to a test.",
+   "Next: Streamlit, plain HTML, Gradio or Chainlit."]}
+ ]
+}

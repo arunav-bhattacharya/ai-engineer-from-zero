@@ -1,0 +1,38 @@
+{
+ "slug": "w10d4-luhn",
+ "title": "Masking, truncation, and the Luhn check by hand",
+ "after": 2,
+ "scenes": [
+  {"id": "ask", "beat": "QUESTION", "lines": [
+   "Masking versus truncation, and the Luhn check. Two words get mixed up, and the difference matters in an audit."]},
+  {"id": "two", "beat": "NAME", "lines": [
+   "Masking hides digits when a screen shows a number. The full number still exists somewhere. Truncation removes digits from the copy that you store, for good."]},
+  {"id": "receipt", "beat": "ANALOGY + MAP", "lines": [
+   "Back to the shop receipt. It shows only the last four digits of your card: masking, a rule for display.",
+   "The shop can also decide never to keep the full number in its own records: truncation, a rule for storage."]},
+  {"id": "display", "beat": "SHOW", "lines": [
+   "P C I D S S is the rulebook for anyone who handles card numbers. As one practitioner guide reads it, a normal display may show at most the B I N plus the last four digits.",
+   "The B I N is the first six or eight digits, which identify the bank behind the card. So first six is not always right.",
+   "For support screens, show even less: the brand, the last four digits, and an internal I D to look up the rest."]},
+  {"id": "store", "beat": "SHOW + BREAK", "lines": [
+   "For storage, a P C I F A Q lists the formats that it allows. A sixteen-digit number loses at least four digits, and keeps at most the first eight plus any other four.",
+   "And a warning. Two copies of one number, cut in different ways, can rebuild it. The first eight and the last four, plus the first six and digits nine to twelve: together, all sixteen.",
+   "The model never needs more than the last four digits. So prompts, logs and traces get card ending one one one one, and nothing else."]},
+  {"id": "luhn", "beat": "NAME", "lines": [
+   "Now the false positive from Guardrails: the card regex also caught order numbers. The fix is the Luhn check, a checksum built into almost every card number.",
+   "Start from the rightmost digit. Moving left, double every second digit. If a result is over nine, subtract nine. Add up all the digits. If the total is a multiple of ten, the number passes."]},
+  {"id": "hand", "beat": "SHOW", "lines": [
+   "Take the classic example: seven nine nine two seven three nine eight seven one three. After the doubling, five digits become two, seven, six, four and nine.",
+   "Add the whole row, and you get seventy. Seventy is a multiple of ten, so the number passes.",
+   "Now change the eight to a three. One value drops from seven to six. The total is sixty-nine, so the check fails."]},
+  {"id": "blind", "beat": "PREDICT + BREAK", "lines": [
+   "Does Luhn catch every swap of two digits? Make a guess.",
+   "Not all of them. Swap a zero and a nine that sit side by side, and the total stays the same. Luhn guards against accidental errors, not attacks."]},
+  {"id": "job", "beat": "GUARDRAIL", "lines": [
+   "So give it one job: cut false positives. A random sixteen-digit order number passes about one time in ten. Only one of the ten last digits makes the total a multiple of ten.",
+   "So a regex plus Luhn masks far fewer innocent numbers. But a pass is not proof that a card exists."]},
+  {"id": "moral", "beat": "MORAL + RECAP", "lines": [
+   "So masking hides digits, and truncation removes them. Luhn catches typos and cuts false positives, and it is not security.",
+   "Next: what providers keep, and two rulebooks."]}
+ ]
+}

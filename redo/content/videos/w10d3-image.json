@@ -1,0 +1,38 @@
+{
+ "slug": "w10d3-image",
+ "title": "Controls that hold, and the image that leaks data",
+ "after": 3,
+ "scenes": [
+  {"id": "ask", "beat": "QUESTION", "lines": [
+   "Controls that hold, and the image that leaks data. No single control stops injection, so you stack several.",
+   "But which of them still hold when the model is fooled?"]},
+  {"id": "seven", "beat": "NAME", "lines": [
+   "The O WASP list for model apps gives seven mitigations. Constrain the model in the system prompt. Check output formats with plain code. Filter inputs and outputs.",
+   "Give each part least privilege: only the access it needs. Require human approval for risky actions. Separate and label untrusted content. And test with adversarial attacks."]},
+  {"id": "predict", "beat": "PREDICT + BREAK", "lines": [
+   "They are not equal. Which ones still hold when the model is fooled? Make a guess.",
+   "Only the ones that plain code enforces: format checks, least privilege, and human approval. The prompt, the filters and the labels make attacks harder. A clever attack still gets through."]},
+  {"id": "bank", "beat": "ANALOGY + MAP", "lines": [
+   "Back to the bank. A training course makes a scam call harder. But a limit on transfers and a second sign-off hold even when the new employee believes the caller.",
+   "Now map it. The course is the system prompt. The limit and the sign-off are rules in code."]},
+  {"id": "gate", "beat": "SHOW", "lines": [
+   "The tool gate script builds on that second group. Each route gets only the tools it needs. The F A Q route cannot schedule payments at all.",
+   "A payment must name a payee of the user, and stay under a limit. A person approves every payment, in code the model cannot skip. And links and images in replies must point to your own help domain."]},
+  {"id": "cases", "beat": "SHOW", "lines": [
+   "Real products show why. Public web forms brought hidden instructions into agents from Copilot Studio and Agentforce, and data got out. So label every form field and email as untrusted input.",
+   "A hidden line in one email made the A I in Superhuman, an email app, send other emails to an attacker. So allow only your own domains for links and images.",
+   "Forcepoint, a security company, found real attack text that tries to force a payment of five thousand dollars. So put a human approval on every payment, in code."]},
+  {"id": "image", "beat": "SHOW", "lines": [
+   "The image trick is the classic way data gets out. First, the model writes a Markdown image, and its address carries stolen data, such as the last four digits of a card.",
+   "Second, the chat app of the user loads the image. Third, the server of the attacker logs the address. Nobody clicks anything."]},
+  {"id": "allow", "beat": "PREDICT + BREAK", "lines": [
+   "You allow images from only one outside domain. Is that safe now? Make a guess.",
+   "Not always. In the Superhuman case, the domain on the list was Google Forms. Anyone can make a form there, and collect what arrives. So the list holds only domains that you control."]},
+  {"id": "slashes", "beat": "GUARDRAIL", "lines": [
+   "The output filter removes any address outside your help domain, even one that starts with two slashes.",
+   "A browser adds the scheme by itself, so two slashes and a host make a full address. A real leak, in a note from the Cloud Security Alliance, used exactly that form."]},
+  {"id": "moral", "beat": "MORAL + RECAP", "lines": [
+   "So stack the layers, but trust the ones in code: least privilege, limits, and human approval. And allow only your own domains for links and images.",
+   "Next: jailbreaks, prompt leaks, and red teaming."]}
+ ]
+}
