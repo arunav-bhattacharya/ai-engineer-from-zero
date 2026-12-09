@@ -4,6 +4,30 @@
  ],
  "videos": [
   {
+   "slug": "w06d2-cross",
+   "title": "Bi-encoders and cross-encoders",
+   "after": 1,
+   "duration": 163.417
+  },
+  {
+   "slug": "w06d2-llm",
+   "title": "The chat model as reranker",
+   "after": 3,
+   "duration": 139.846
+  },
+  {
+   "slug": "w06d2-pool",
+   "title": "Pool size, price, and when reranking helps",
+   "after": 4,
+   "duration": 155.409
+  },
+  {
+   "slug": "w06d2-rent",
+   "title": "Hosted and open rerankers",
+   "after": 2,
+   "duration": 121.366
+  },
+  {
    "slug": "w06d2-rough",
    "title": "Retrieve wide, then rerank",
    "after": 0,
@@ -11,6 +35,324 @@
   }
  ],
  "cues": {
+  "w06d2-cross": [
+   [
+    0.4,
+    9.007,
+    "The reranker is the interview from the hiring story. To see what it does differently, start with the model that you already have, your embedding model."
+   ],
+   [
+    10.007,
+    21.039,
+    "Your embedding model is a bi-encoder. It turns the question into one vector, and each chunk into another vector, separately. The chunk vectors come from ingest, once."
+   ],
+   [
+    21.439,
+    28.486,
+    "At question time, it only compares two vectors, and that is fast. But the question and the chunk never see each other."
+   ],
+   [
+    29.486,
+    42.423,
+    "Take a made-up case, with the question what does R zero two mean. The bi-encoder gives the R zero one chunk a cosine of zero point eight one, and the R zero two chunk zero point eight."
+   ],
+   [
+    42.823,
+    45.614,
+    "That is nearly a tie, and the wrong chunk wins it."
+   ],
+   [
+    46.614,
+    55.446,
+    "A cross-encoder reads the question and one chunk together, as a single input. Every word of the question can look at every word of the chunk."
+   ],
+   [
+    55.946,
+    64.556,
+    "So it sees that R zero two in the question lines up with R zero two, account closed, in the chunk. It gives one relevance score for the pair."
+   ],
+   [
+    65.556,
+    72.635,
+    "Now map it to the hiring story. The bi-encoder is the resume screen, which compares summaries that were made in advance."
+   ],
+   [
+    73.035,
+    80.484,
+    "The cross-encoder is the interview, which reads one person against this exact job. It is slower, and it is far more careful."
+   ],
+   [
+    81.484,
+    88.363,
+    "That care has a price. The model cannot compute anything ahead of time, because the question is part of the input."
+   ],
+   [
+    88.763,
+    104.096,
+    "A Redis guide to rerankers, which cites the sentence transformers docs, gives the scale. To score every pair among ten thousand sentences, a cross-encoder needs about sixty-five hours. A bi-encoder embeds the same sentences in about five seconds."
+   ],
+   [
+    105.096,
+    115.232,
+    "So you use both. B M twenty-five and vectors pick about twenty candidates from all your chunks, the cross-encoder scores those twenty pairs, and you keep the best four."
+   ],
+   [
+    115.632,
+    123.8,
+    "Twenty pairs are cheap. The small cross-encoder is listed at about eighteen hundred documents per second, so twenty chunks take a small part of a second."
+   ],
+   [
+    124.8,
+    139.61,
+    "The course code uses a small cross-encoder of about ninety megabytes. It needs sentence transformers, version six point two or newer, which pulls in PyTorch. On your Mac, it runs on the Apple G P U through Metal, with no setting."
+   ],
+   [
+    140.01,
+    146.248,
+    "The model learned from English web search questions. So test it on your own bill payment questions before you trust it."
+   ],
+   [
+    147.248,
+    157.799,
+    "So a bi-encoder is fast, and it reads the two texts apart. A cross-encoder is slow, and it reads them together. Pick twenty with the first, and rerank them to four with the second."
+   ],
+   [
+    158.199,
+    162.817,
+    "Next, we compare rerankers that you rent with rerankers that you run yourself."
+   ]
+  ],
+  "w06d2-llm": [
+   [
+    0.4,
+    9.189,
+    "Every reranker so far is one more model to run or to rent. If you want no extra model, ask the chat model itself to grade the passages."
+   ],
+   [
+    10.189,
+    16.952,
+    "Two styles exist. Pointwise means that the model scores each passage on its own, for example from zero to ten."
+   ],
+   [
+    17.352,
+    22.156,
+    "Listwise means that the model sees all the passages in one prompt, and it returns an order."
+   ],
+   [
+    23.156,
+    34.26,
+    "The course function does pointwise scoring in one call, and the model replies with J S O N, keyed by passage id. It is easy to start with, and it is slow."
+   ],
+   [
+    34.76,
+    44.974,
+    "So parse its J S O N with care, and plan for a reply that does not parse. Then the bot keeps the hybrid order, and the answer still goes out."
+   ],
+   [
+    45.974,
+    56.895,
+    "A vendor study by Zero Entropy found listwise reranking with a chat model slightly better than a cross-encoder. That small gain came at nine times the cost, and thirty-five times the latency."
+   ],
+   [
+    57.295,
+    62.192,
+    "The same study found that the scores of the chat model vary between runs, even at temperature zero."
+   ],
+   [
+    63.192,
+    72.411,
+    "The support bot of Intercom, called Fin, gives a real story in three acts. In act one, they paid for Rerank three point five from Cohere, and they found it costly."
+   ],
+   [
+    72.811,
+    82.808,
+    "In act two, they tried a chat model as the reranker. Answers improved, but at first it added about five seconds. They tuned that down to about zero point nine seconds."
+   ],
+   [
+    83.808,
+    94.164,
+    "In act three, they used the chat model as a teacher. Think of a senior engineer who reviews slowly and well, and then writes a checklist that a junior applies fast."
+   ],
+   [
+    94.664,
+    102.95,
+    "Now map it. The senior is the chat model, the checklist is its scores, and the junior is a small cross-encoder that they trained on those scores."
+   ],
+   [
+    103.95,
+    114.34,
+    "The trained model beat Cohere offline. A ranking score called N D C G at ten rose from zero point five seven to zero point six six five."
+   ],
+   [
+    114.74,
+    123.168,
+    "The small model also cost about eighty percent less, at the same one hundred fifty milliseconds. These numbers come from Intercom itself."
+   ],
+   [
+    124.168,
+    133.562,
+    "So a chat model can rerank, and it can even teach a small reranker. But it costs latency, so measure it, and parse its reply with care."
+   ],
+   [
+    133.962,
+    139.246,
+    "Next, we size the pool, we price each option, and we check when reranking helps at all."
+   ]
+  ],
+  "w06d2-pool": [
+   [
+    0.4,
+    10.222,
+    "Every reranker needs two numbers from you. The pool is how many chunks go in, and top k is how many come out. Start with twenty in and four out, and then measure."
+   ],
+   [
+    11.222,
+    17.707,
+    "A pool of four that outputs four only shuffles the same chunks. You pay, and you gain little."
+   ],
+   [
+    18.107,
+    27.107,
+    "A bigger pool raises the chance that the answer is in it, but each extra pair costs time. A top k that is too small can drop a second chunk that the answer needs."
+   ],
+   [
+    28.107,
+    37.488,
+    "In the hiring story, the pool is the shortlist for interviews. Too short, and the best person never gets a call. Too long, and the interviews take all your time."
+   ],
+   [
+    37.888,
+    44.403,
+    "The reranker can also fail, or time out. Then fall back to the hybrid order, and never fail the whole answer."
+   ],
+   [
+    45.403,
+    60.193,
+    "Reranking does not always help. FinRAG Q A, a study on bank reports, found that cross-encoder reranking hurt when the first stage was already strong. A Redis survey adds that a real share of queries see no benefit at all."
+   ],
+   [
+    60.593,
+    68.376,
+    "A study from Anthropic points the other way. Its reranking step cut top twenty failures from two point nine to one point nine percent."
+   ],
+   [
+    68.776,
+    77.899,
+    "Results depend on the data, so run both versions on your own questions. In the build lesson that improves your bot, a compare script runs exactly this test."
+   ],
+   [
+    78.899,
+    88.325,
+    "Now the price, with example prices only. Each question reranks forty chunks of about four hundred tokens each, and the question itself is about thirty tokens."
+   ],
+   [
+    88.725,
+    102.485,
+    "Voyage bills the question tokens times the number of chunks, plus all the chunk tokens. That makes seventeen thousand two hundred tokens per question, so eighty-six cents per thousand questions. The lite model comes to thirty-four cents."
+   ],
+   [
+    103.485,
+    114.04,
+    "Rerank four Pro from Cohere bills per search, and one search is one question with up to a hundred documents. A secondary source lists it at two dollars fifty per thousand searches."
+   ],
+   [
+    114.44,
+    124.0,
+    "Intercom reports about eight thousand input tokens for forty shorter passages. With Claude Haiku five point five, that comes to about ninety cents per thousand questions."
+   ],
+   [
+    125.0,
+    133.657,
+    "Every option costs a few dollars or less per thousand questions, which is small next to the cost of the answers. So the real budget is latency."
+   ],
+   [
+    134.057,
+    141.315,
+    "The small cross-encoder handles twenty chunks in a small part of a second. A call to a chat model adds around a second."
+   ],
+   [
+    142.315,
+    148.896,
+    "So start with twenty in and four out. Reranking does not always help, so measure it, and watch the latency."
+   ],
+   [
+    149.296,
+    154.809,
+    "Next, in the lesson on query rewriting, we fix a short follow-up question that breaks a good bot."
+   ]
+  ],
+  "w06d2-rent": [
+   [
+    0.4,
+    7.233,
+    "The small cross-encoder runs on your own Mac. You can also rent a reranker from a vendor, and two vendors lead the hosted market."
+   ],
+   [
+    8.233,
+    17.514,
+    "Cohere has Rerank four and Rerank five, each in a Pro version and a Fast version. Voyage A I has rerank three, and the cheaper rerank three lite."
+   ],
+   [
+    17.914,
+    28.099,
+    "Voyage lists rerank three at five cents per million tokens, and the lite model at two cents. Cohere bills some models per search, so check its pricing page yourself."
+   ],
+   [
+    29.099,
+    41.763,
+    "Be careful with the vendor benchmarks, because they contradict each other. Voyage says that rerank three beats Rerank four Pro from Cohere. Cohere says that Rerank five Pro beats rerank three from Voyage."
+   ],
+   [
+    42.163,
+    48.714,
+    "Both claims are self-reported. Treat them as reasons to try a model, never as proof for your data."
+   ],
+   [
+    49.714,
+    60.144,
+    "Think of two restaurants on one street, and each one hangs a sign: best pizza in town. Each sign can be true for some judge. Neither sign tells you how the pizza tastes to you."
+   ],
+   [
+    60.644,
+    69.713,
+    "Now map it, part by part. The signs are the vendor benchmarks, and the judge is their own test set. Your taste test is a run on your own questions."
+   ],
+   [
+    70.713,
+    78.937,
+    "Open models that you run yourself are better now too. The Qwen three reranker and the B G E reranker family are common choices."
+   ],
+   [
+    79.937,
+    84.559,
+    "One more trap hides in the numbers. Rerank scores are not probabilities."
+   ],
+   [
+    84.959,
+    92.211,
+    "The Cohere docs say that its scores depend on the query. So a score of zero point eight does not mean eighty percent relevant."
+   ],
+   [
+    93.211,
+    100.712,
+    "If you need a cutoff, Cohere suggests a recipe. Pick thirty to fifty typical questions, and pair each one with a borderline chunk."
+   ],
+   [
+    101.112,
+    107.042,
+    "Rerank those pairs, and use the average score as your cutoff. Do it again whenever you switch models."
+   ],
+   [
+    108.042,
+    115.816,
+    "So rent a reranker or run one yourself, but test it on your own questions. And calibrate any cutoff yourself."
+   ],
+   [
+    116.216,
+    120.766,
+    "Next, we skip the extra model, and we ask the chat model to rerank."
+   ]
+  ],
   "w06d2-rough": [
    [
     0.8,
@@ -195,6 +537,538 @@
   ]
  },
  "sent": {
+  "w06d2-cross": {
+   "algieba": [
+    [
+     0.4,
+     3.132
+    ],
+    [
+     3.882,
+     4.975
+    ],
+    [
+     10.007,
+     2.5
+    ],
+    [
+     12.857,
+     5.106
+    ],
+    [
+     18.313,
+     2.575
+    ],
+    [
+     21.439,
+     3.66
+    ],
+    [
+     25.549,
+     2.787
+    ],
+    [
+     29.486,
+     4.032
+    ],
+    [
+     33.868,
+     8.405
+    ],
+    [
+     42.823,
+     2.64
+    ],
+    [
+     46.614,
+     4.782
+    ],
+    [
+     51.746,
+     3.55
+    ],
+    [
+     55.946,
+     6.074
+    ],
+    [
+     62.37,
+     2.036
+    ],
+    [
+     65.556,
+     1.834
+    ],
+    [
+     67.741,
+     4.744
+    ],
+    [
+     73.035,
+     4.6
+    ],
+    [
+     77.985,
+     2.35
+    ],
+    [
+     81.484,
+     1.496
+    ],
+    [
+     83.33,
+     4.882
+    ],
+    [
+     88.763,
+     5.548
+    ],
+    [
+     94.661,
+     5.56
+    ],
+    [
+     100.571,
+     3.375
+    ],
+    [
+     105.096,
+     1.26
+    ],
+    [
+     106.806,
+     8.277
+    ],
+    [
+     115.632,
+     1.056
+    ],
+    [
+     117.138,
+     6.512
+    ],
+    [
+     124.8,
+     4.082
+    ],
+    [
+     129.233,
+     5.589
+    ],
+    [
+     135.171,
+     4.289
+    ],
+    [
+     140.01,
+     2.51
+    ],
+    [
+     142.97,
+     3.128
+    ],
+    [
+     147.248,
+     3.667
+    ],
+    [
+     151.265,
+     2.783
+    ],
+    [
+     154.399,
+     3.25
+    ],
+    [
+     158.199,
+     4.468
+    ]
+   ]
+  },
+  "w06d2-llm": {
+   "algieba": [
+    [
+     0.4,
+     3.786
+    ],
+    [
+     4.536,
+     4.503
+    ],
+    [
+     10.189,
+     1.227
+    ],
+    [
+     11.866,
+     4.936
+    ],
+    [
+     17.352,
+     4.654
+    ],
+    [
+     23.156,
+     7.982
+    ],
+    [
+     31.488,
+     2.622
+    ],
+    [
+     34.76,
+     6.353
+    ],
+    [
+     41.563,
+     3.261
+    ],
+    [
+     45.974,
+     6.09
+    ],
+    [
+     52.414,
+     4.332
+    ],
+    [
+     57.295,
+     4.747
+    ],
+    [
+     63.192,
+     4.284
+    ],
+    [
+     67.826,
+     4.435
+    ],
+    [
+     72.811,
+     3.711
+    ],
+    [
+     76.872,
+     3.029
+    ],
+    [
+     80.251,
+     2.408
+    ],
+    [
+     83.808,
+     3.257
+    ],
+    [
+     87.415,
+     6.599
+    ],
+    [
+     94.664,
+     0.892
+    ],
+    [
+     96.006,
+     6.794
+    ],
+    [
+     103.95,
+     2.365
+    ],
+    [
+     106.665,
+     7.525
+    ],
+    [
+     114.74,
+     5.546
+    ],
+    [
+     120.636,
+     2.382
+    ],
+    [
+     124.168,
+     4.428
+    ],
+    [
+     129.045,
+     4.366
+    ],
+    [
+     133.962,
+     5.134
+    ]
+   ]
+  },
+  "w06d2-pool": {
+   "algieba": [
+    [
+     0.4,
+     2.382
+    ],
+    [
+     3.132,
+     3.894
+    ],
+    [
+     7.376,
+     2.696
+    ],
+    [
+     11.222,
+     4.108
+    ],
+    [
+     15.68,
+     1.876
+    ],
+    [
+     18.107,
+     4.767
+    ],
+    [
+     23.223,
+     3.734
+    ],
+    [
+     28.107,
+     3.365
+    ],
+    [
+     31.823,
+     2.498
+    ],
+    [
+     34.671,
+     2.667
+    ],
+    [
+     37.888,
+     2.647
+    ],
+    [
+     40.985,
+     3.268
+    ],
+    [
+     45.403,
+     2.211
+    ],
+    [
+     47.964,
+     6.992
+    ],
+    [
+     55.305,
+     4.738
+    ],
+    [
+     60.593,
+     2.326
+    ],
+    [
+     63.269,
+     4.957
+    ],
+    [
+     68.776,
+     4.132
+    ],
+    [
+     73.259,
+     4.49
+    ],
+    [
+     78.899,
+     2.455
+    ],
+    [
+     81.704,
+     6.471
+    ],
+    [
+     88.725,
+     4.806
+    ],
+    [
+     93.88,
+     5.811
+    ],
+    [
+     100.042,
+     2.293
+    ],
+    [
+     103.485,
+     6.151
+    ],
+    [
+     109.986,
+     3.904
+    ],
+    [
+     114.44,
+     4.39
+    ],
+    [
+     119.18,
+     4.67
+    ],
+    [
+     125.0,
+     5.97
+    ],
+    [
+     131.42,
+     2.088
+    ],
+    [
+     134.057,
+     3.827
+    ],
+    [
+     138.234,
+     2.931
+    ],
+    [
+     142.315,
+     2.086
+    ],
+    [
+     144.751,
+     3.994
+    ],
+    [
+     149.296,
+     5.364
+    ]
+   ]
+  },
+  "w06d2-rent": {
+   "algieba": [
+    [
+     0.4,
+     2.405
+    ],
+    [
+     3.155,
+     3.928
+    ],
+    [
+     8.233,
+     4.76
+    ],
+    [
+     13.343,
+     4.021
+    ],
+    [
+     17.914,
+     5.409
+    ],
+    [
+     23.673,
+     4.277
+    ],
+    [
+     29.099,
+     3.269
+    ],
+    [
+     32.718,
+     4.286
+    ],
+    [
+     37.354,
+     4.258
+    ],
+    [
+     42.163,
+     1.806
+    ],
+    [
+     44.319,
+     4.245
+    ],
+    [
+     49.714,
+     5.006
+    ],
+    [
+     55.07,
+     2.055
+    ],
+    [
+     57.474,
+     2.52
+    ],
+    [
+     60.644,
+     1.931
+    ],
+    [
+     62.924,
+     3.691
+    ],
+    [
+     66.966,
+     2.597
+    ],
+    [
+     70.713,
+     3.08
+    ],
+    [
+     74.143,
+     4.644
+    ],
+    [
+     79.937,
+     1.968
+    ],
+    [
+     82.255,
+     2.154
+    ],
+    [
+     84.959,
+     3.044
+    ],
+    [
+     88.453,
+     3.608
+    ],
+    [
+     93.211,
+     2.694
+    ],
+    [
+     96.255,
+     4.307
+    ],
+    [
+     101.112,
+     3.23
+    ],
+    [
+     104.692,
+     2.2
+    ],
+    [
+     108.042,
+     4.89
+    ],
+    [
+     113.282,
+     2.384
+    ],
+    [
+     116.216,
+     4.4
+    ]
+   ]
+  },
   "w06d2-rough": {
    "algieba": [
     [
@@ -417,6 +1291,10 @@
   }
  },
  "vlen": {
+  "w06d2-cross": "2:43",
+  "w06d2-llm": "2:19",
+  "w06d2-pool": "2:35",
+  "w06d2-rent": "2:01",
   "w06d2-rough": "3:24"
  },
  "listen": {

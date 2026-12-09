@@ -1,0 +1,151 @@
+{
+ "slug": "w06d2-pool",
+ "title": "Pool size, price, and when reranking helps",
+ "duration": 155.409,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 10.822,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 10.222,
+     "text": "Every reranker needs two numbers from you. The pool is how many chunks go in, and top k is how many come out. Start with twenty in and four out, and then measure."
+    }
+   ]
+  },
+  {
+   "id": "edges",
+   "beat": "BREAK",
+   "start": 10.822,
+   "end": 27.707,
+   "lines": [
+    {
+     "start": 11.222,
+     "end": 17.707,
+     "text": "A pool of four that outputs four only shuffles the same chunks. You pay, and you gain little."
+    },
+    {
+     "start": 18.107,
+     "end": 27.107,
+     "text": "A bigger pool raises the chance that the answer is in it, but each extra pair costs time. A top k that is too small can drop a second chunk that the answer needs."
+    }
+   ]
+  },
+  {
+   "id": "shortlist",
+   "beat": "ANALOGY",
+   "start": 27.707,
+   "end": 45.003,
+   "lines": [
+    {
+     "start": 28.107,
+     "end": 37.488,
+     "text": "In the hiring story, the pool is the shortlist for interviews. Too short, and the best person never gets a call. Too long, and the interviews take all your time."
+    },
+    {
+     "start": 37.888,
+     "end": 44.403,
+     "text": "The reranker can also fail, or time out. Then fall back to the hybrid order, and never fail the whole answer."
+    }
+   ]
+  },
+  {
+   "id": "helps",
+   "beat": "BREAK",
+   "start": 45.003,
+   "end": 78.499,
+   "lines": [
+    {
+     "start": 45.403,
+     "end": 60.193,
+     "text": "Reranking does not always help. FinRAG Q A, a study on bank reports, found that cross-encoder reranking hurt when the first stage was already strong. A Redis survey adds that a real share of queries see no benefit at all."
+    },
+    {
+     "start": 60.593,
+     "end": 68.376,
+     "text": "A study from Anthropic points the other way. Its reranking step cut top twenty failures from two point nine to one point nine percent."
+    },
+    {
+     "start": 68.776,
+     "end": 77.899,
+     "text": "Results depend on the data, so run both versions on your own questions. In the build lesson that improves your bot, a compare script runs exactly this test."
+    }
+   ]
+  },
+  {
+   "id": "price",
+   "beat": "SHOW",
+   "start": 78.499,
+   "end": 103.085,
+   "lines": [
+    {
+     "start": 78.899,
+     "end": 88.325,
+     "text": "Now the price, with example prices only. Each question reranks forty chunks of about four hundred tokens each, and the question itself is about thirty tokens."
+    },
+    {
+     "start": 88.725,
+     "end": 102.485,
+     "text": "Voyage bills the question tokens times the number of chunks, plus all the chunk tokens. That makes seventeen thousand two hundred tokens per question, so eighty-six cents per thousand questions. The lite model comes to thirty-four cents."
+    }
+   ]
+  },
+  {
+   "id": "others",
+   "beat": "SHOW",
+   "start": 103.085,
+   "end": 124.6,
+   "lines": [
+    {
+     "start": 103.485,
+     "end": 114.04,
+     "text": "Rerank four Pro from Cohere bills per search, and one search is one question with up to a hundred documents. A secondary source lists it at two dollars fifty per thousand searches."
+    },
+    {
+     "start": 114.44,
+     "end": 124.0,
+     "text": "Intercom reports about eight thousand input tokens for forty shorter passages. With Claude Haiku five point five, that comes to about ninety cents per thousand questions."
+    }
+   ]
+  },
+  {
+   "id": "budget",
+   "beat": "GUARDRAIL",
+   "start": 124.6,
+   "end": 141.915,
+   "lines": [
+    {
+     "start": 125.0,
+     "end": 133.657,
+     "text": "Every option costs a few dollars or less per thousand questions, which is small next to the cost of the answers. So the real budget is latency."
+    },
+    {
+     "start": 134.057,
+     "end": 141.315,
+     "text": "The small cross-encoder handles twenty chunks in a small part of a second. A call to a chat model adds around a second."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 141.915,
+   "end": 155.409,
+   "lines": [
+    {
+     "start": 142.315,
+     "end": 148.896,
+     "text": "So start with twenty in and four out. Reranking does not always help, so measure it, and watch the latency."
+    },
+    {
+     "start": 149.296,
+     "end": 154.809,
+     "text": "Next, in the lesson on query rewriting, we fix a short follow-up question that breaks a good bot."
+    }
+   ]
+  }
+ ]
+}

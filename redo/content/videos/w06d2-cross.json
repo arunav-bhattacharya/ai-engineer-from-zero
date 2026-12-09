@@ -1,0 +1,78 @@
+{
+ "slug": "w06d2-cross",
+ "title": "Bi-encoders and cross-encoders",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The reranker is the interview from the hiring story. To see what it does differently, start with the model that you already have, your embedding model."
+   ]
+  },
+  {
+   "id": "bi",
+   "beat": "SHOW",
+   "lines": [
+    "Your embedding model is a bi-encoder. It turns the question into one vector, and each chunk into another vector, separately. The chunk vectors come from ingest, once.",
+    "At question time, it only compares two vectors, and that is fast. But the question and the chunk never see each other."
+   ]
+  },
+  {
+   "id": "tie",
+   "beat": "SHOW",
+   "lines": [
+    "Take a made-up case, with the question what does R zero two mean. The bi-encoder gives the R zero one chunk a cosine of zero point eight one, and the R zero two chunk zero point eight.",
+    "That is nearly a tie, and the wrong chunk wins it."
+   ]
+  },
+  {
+   "id": "cross",
+   "beat": "NAME",
+   "lines": [
+    "A cross-encoder reads the question and one chunk together, as a single input. Every word of the question can look at every word of the chunk.",
+    "So it sees that R zero two in the question lines up with R zero two, account closed, in the chunk. It gives one relevance score for the pair."
+   ]
+  },
+  {
+   "id": "hiring",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Now map it to the hiring story. The bi-encoder is the resume screen, which compares summaries that were made in advance.",
+    "The cross-encoder is the interview, which reads one person against this exact job. It is slower, and it is far more careful."
+   ]
+  },
+  {
+   "id": "price",
+   "beat": "PAIN",
+   "lines": [
+    "That care has a price. The model cannot compute anything ahead of time, because the question is part of the input.",
+    "A Redis guide to rerankers, which cites the sentence transformers docs, gives the scale. To score every pair among ten thousand sentences, a cross-encoder needs about sixty-five hours. A bi-encoder embeds the same sentences in about five seconds."
+   ]
+  },
+  {
+   "id": "both",
+   "beat": "SHOW",
+   "lines": [
+    "So you use both. B M twenty-five and vectors pick about twenty candidates from all your chunks, the cross-encoder scores those twenty pairs, and you keep the best four.",
+    "Twenty pairs are cheap. The small cross-encoder is listed at about eighteen hundred documents per second, so twenty chunks take a small part of a second."
+   ]
+  },
+  {
+   "id": "setup",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The course code uses a small cross-encoder of about ninety megabytes. It needs sentence transformers, version six point two or newer, which pulls in PyTorch. On your Mac, it runs on the Apple G P U through Metal, with no setting.",
+    "The model learned from English web search questions. So test it on your own bill payment questions before you trust it."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So a bi-encoder is fast, and it reads the two texts apart. A cross-encoder is slow, and it reads them together. Pick twenty with the first, and rerank them to four with the second.",
+    "Next, we compare rerankers that you rent with rerankers that you run yourself."
+   ]
+  }
+ ]
+}

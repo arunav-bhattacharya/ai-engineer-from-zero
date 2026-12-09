@@ -1,0 +1,69 @@
+{
+ "slug": "w06d2-rent",
+ "title": "Hosted and open rerankers",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The small cross-encoder runs on your own Mac. You can also rent a reranker from a vendor, and two vendors lead the hosted market."
+   ]
+  },
+  {
+   "id": "vendors",
+   "beat": "SHOW",
+   "lines": [
+    "Cohere has Rerank four and Rerank five, each in a Pro version and a Fast version. Voyage A I has rerank three, and the cheaper rerank three lite.",
+    "Voyage lists rerank three at five cents per million tokens, and the lite model at two cents. Cohere bills some models per search, so check its pricing page yourself."
+   ]
+  },
+  {
+   "id": "bench",
+   "beat": "BREAK",
+   "lines": [
+    "Be careful with the vendor benchmarks, because they contradict each other. Voyage says that rerank three beats Rerank four Pro from Cohere. Cohere says that Rerank five Pro beats rerank three from Voyage.",
+    "Both claims are self-reported. Treat them as reasons to try a model, never as proof for your data."
+   ]
+  },
+  {
+   "id": "pizza",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of two restaurants on one street, and each one hangs a sign: best pizza in town. Each sign can be true for some judge. Neither sign tells you how the pizza tastes to you.",
+    "Now map it, part by part. The signs are the vendor benchmarks, and the judge is their own test set. Your taste test is a run on your own questions."
+   ]
+  },
+  {
+   "id": "open",
+   "beat": "SHOW",
+   "lines": [
+    "Open models that you run yourself are better now too. The Qwen three reranker and the B G E reranker family are common choices."
+   ]
+  },
+  {
+   "id": "scores",
+   "beat": "BREAK",
+   "lines": [
+    "One more trap hides in the numbers. Rerank scores are not probabilities.",
+    "The Cohere docs say that its scores depend on the query. So a score of zero point eight does not mean eighty percent relevant."
+   ]
+  },
+  {
+   "id": "cutoff",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "If you need a cutoff, Cohere suggests a recipe. Pick thirty to fifty typical questions, and pair each one with a borderline chunk.",
+    "Rerank those pairs, and use the average score as your cutoff. Do it again whenever you switch models."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So rent a reranker or run one yourself, but test it on your own questions. And calibrate any cutoff yourself.",
+    "Next, we skip the extra model, and we ask the chat model to rerank."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "slug": "w06d2-llm",
+ "title": "The chat model as reranker",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Every reranker so far is one more model to run or to rent. If you want no extra model, ask the chat model itself to grade the passages."
+   ]
+  },
+  {
+   "id": "styles",
+   "beat": "NAME",
+   "lines": [
+    "Two styles exist. Pointwise means that the model scores each passage on its own, for example from zero to ten.",
+    "Listwise means that the model sees all the passages in one prompt, and it returns an order."
+   ]
+  },
+  {
+   "id": "code",
+   "beat": "SHOW",
+   "lines": [
+    "The course function does pointwise scoring in one call, and the model replies with J S O N, keyed by passage id. It is easy to start with, and it is slow.",
+    "So parse its J S O N with care, and plan for a reply that does not parse. Then the bot keeps the hybrid order, and the answer still goes out."
+   ]
+  },
+  {
+   "id": "study",
+   "beat": "SHOW",
+   "lines": [
+    "A vendor study by Zero Entropy found listwise reranking with a chat model slightly better than a cross-encoder. That small gain came at nine times the cost, and thirty-five times the latency.",
+    "The same study found that the scores of the chat model vary between runs, even at temperature zero."
+   ]
+  },
+  {
+   "id": "fin",
+   "beat": "STORY",
+   "lines": [
+    "The support bot of Intercom, called Fin, gives a real story in three acts. In act one, they paid for Rerank three point five from Cohere, and they found it costly.",
+    "In act two, they tried a chat model as the reranker. Answers improved, but at first it added about five seconds. They tuned that down to about zero point nine seconds."
+   ]
+  },
+  {
+   "id": "teacher",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "In act three, they used the chat model as a teacher. Think of a senior engineer who reviews slowly and well, and then writes a checklist that a junior applies fast.",
+    "Now map it. The senior is the chat model, the checklist is its scores, and the junior is a small cross-encoder that they trained on those scores."
+   ]
+  },
+  {
+   "id": "result",
+   "beat": "SHOW",
+   "lines": [
+    "The trained model beat Cohere offline. A ranking score called N D C G at ten rose from zero point five seven to zero point six six five.",
+    "The small model also cost about eighty percent less, at the same one hundred fifty milliseconds. These numbers come from Intercom itself."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So a chat model can rerank, and it can even teach a small reranker. But it costs latency, so measure it, and parse its reply with care.",
+    "Next, we size the pool, we price each option, and we check when reranking helps at all."
+   ]
+  }
+ ]
+}

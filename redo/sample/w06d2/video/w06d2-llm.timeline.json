@@ -1,0 +1,146 @@
+{
+ "slug": "w06d2-llm",
+ "title": "The chat model as reranker",
+ "duration": 139.846,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 9.789,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 9.189,
+     "text": "Every reranker so far is one more model to run or to rent. If you want no extra model, ask the chat model itself to grade the passages."
+    }
+   ]
+  },
+  {
+   "id": "styles",
+   "beat": "NAME",
+   "start": 9.789,
+   "end": 22.756,
+   "lines": [
+    {
+     "start": 10.189,
+     "end": 16.952,
+     "text": "Two styles exist. Pointwise means that the model scores each passage on its own, for example from zero to ten."
+    },
+    {
+     "start": 17.352,
+     "end": 22.156,
+     "text": "Listwise means that the model sees all the passages in one prompt, and it returns an order."
+    }
+   ]
+  },
+  {
+   "id": "code",
+   "beat": "SHOW",
+   "start": 22.756,
+   "end": 45.574,
+   "lines": [
+    {
+     "start": 23.156,
+     "end": 34.26,
+     "text": "The course function does pointwise scoring in one call, and the model replies with J S O N, keyed by passage id. It is easy to start with, and it is slow."
+    },
+    {
+     "start": 34.76,
+     "end": 44.974,
+     "text": "So parse its J S O N with care, and plan for a reply that does not parse. Then the bot keeps the hybrid order, and the answer still goes out."
+    }
+   ]
+  },
+  {
+   "id": "study",
+   "beat": "SHOW",
+   "start": 45.574,
+   "end": 62.792,
+   "lines": [
+    {
+     "start": 45.974,
+     "end": 56.895,
+     "text": "A vendor study by Zero Entropy found listwise reranking with a chat model slightly better than a cross-encoder. That small gain came at nine times the cost, and thirty-five times the latency."
+    },
+    {
+     "start": 57.295,
+     "end": 62.192,
+     "text": "The same study found that the scores of the chat model vary between runs, even at temperature zero."
+    }
+   ]
+  },
+  {
+   "id": "fin",
+   "beat": "STORY",
+   "start": 62.792,
+   "end": 83.408,
+   "lines": [
+    {
+     "start": 63.192,
+     "end": 72.411,
+     "text": "The support bot of Intercom, called Fin, gives a real story in three acts. In act one, they paid for Rerank three point five from Cohere, and they found it costly."
+    },
+    {
+     "start": 72.811,
+     "end": 82.808,
+     "text": "In act two, they tried a chat model as the reranker. Answers improved, but at first it added about five seconds. They tuned that down to about zero point nine seconds."
+    }
+   ]
+  },
+  {
+   "id": "teacher",
+   "beat": "ANALOGY + MAP",
+   "start": 83.408,
+   "end": 103.55,
+   "lines": [
+    {
+     "start": 83.808,
+     "end": 94.164,
+     "text": "In act three, they used the chat model as a teacher. Think of a senior engineer who reviews slowly and well, and then writes a checklist that a junior applies fast."
+    },
+    {
+     "start": 94.664,
+     "end": 102.95,
+     "text": "Now map it. The senior is the chat model, the checklist is its scores, and the junior is a small cross-encoder that they trained on those scores."
+    }
+   ]
+  },
+  {
+   "id": "result",
+   "beat": "SHOW",
+   "start": 103.55,
+   "end": 123.768,
+   "lines": [
+    {
+     "start": 103.95,
+     "end": 114.34,
+     "text": "The trained model beat Cohere offline. A ranking score called N D C G at ten rose from zero point five seven to zero point six six five."
+    },
+    {
+     "start": 114.74,
+     "end": 123.168,
+     "text": "The small model also cost about eighty percent less, at the same one hundred fifty milliseconds. These numbers come from Intercom itself."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 123.768,
+   "end": 139.846,
+   "lines": [
+    {
+     "start": 124.168,
+     "end": 133.562,
+     "text": "So a chat model can rerank, and it can even teach a small reranker. But it costs latency, so measure it, and parse its reply with care."
+    },
+    {
+     "start": 133.962,
+     "end": 139.246,
+     "text": "Next, we size the pool, we price each option, and we check when reranking helps at all."
+    }
+   ]
+  }
+ ]
+}
