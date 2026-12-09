@@ -3144,7 +3144,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w06d2-rough",
   var VSTYLE = { iso: { label: 'House 3D', file: 'iso' }, manim: { label: '3Blue1Brown style (Manim)', file: 'manim' } };
   var VNAME = { algieba: 'Male', despina: 'Female' }, VHAVE = MEDIA.voices || ['algieba'];
   // The background score is a track of its own; the viewer turns it on or off and steps its level (Medium plays the file as made).
-  var SLEVELS = [['Very soft', -8], ['Soft', -4], ['Medium', 0], ['Loud', 4], ['Very loud', 8]], SDUCK = 0.35;  // 0.35: about 9 dB down while a sentence plays
+  var SLEVELS = [['Very soft', -8], ['Soft', -4], ['Medium', 0], ['Loud', 4], ['Very loud', 8]], SDUCK = 0.35, SBRIDGE = 1.6;  // 0.35: about 9 dB down under speech; gaps under 1.6 s stay down
   var VOPT_DEFAULT = { style: 'iso', voice: 'algieba', caps: 'on', score: 'on', slevel: 2 };
   var VOPT_ROWS = [['voice', 'Voice', [['algieba', 'Male'], ['despina', 'Female']]], ['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['caps', 'Captions', [['on', 'On'], ['off', 'Off']]], ['score', 'Score', [['on', 'On'], ['off', 'Off']]]];
   var vopt = Object.assign({}, VOPT_DEFAULT), sv = store.get('afz-vopts', null);
@@ -3216,9 +3216,14 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w06d2-rough",
           else { when = Math.max(now + (s - vt) / r, free + 0.18); n.start(when, s, d); free = when + d; spans.push([when, free]); }
           P.nodes.push(n);
         });
-        if (P.duck) {  // the score dips just before each sentence starts and comes back after it ends
-          var g = P.duck.gain; g.cancelScheduledValues(0); g.setValueAtTime(1, ctx.currentTime);
-          spans.forEach(function (w) { g.setTargetAtTime(SDUCK, Math.max(ctx.currentTime, w[0] - 0.1), 0.04); g.setTargetAtTime(1, w[1] + 0.05, 0.12); });
+        if (P.duck) {
+          // The score dips under speech and comes back only in a real pause. Sentences less than SBRIDGE s apart share one
+          // dip: a rise and fall in every short gap pumps the score, and that pumping sounds like a stutter.
+          var dips = [];
+          spans.forEach(function (w) { var l = dips[dips.length - 1]; if (l && w[0] - l[1] < SBRIDGE) l[1] = Math.max(l[1], w[1]); else dips.push([w[0], w[1]]); });
+          var g = P.duck.gain, t0 = ctx.currentTime;
+          g.cancelScheduledValues(0); g.setValueAtTime(dips.length && dips[0][0] - 0.25 <= t0 ? SDUCK : 1, t0);  // restart mid-speech: already down
+          dips.forEach(function (w) { g.setTargetAtTime(SDUCK, Math.max(t0, w[0] - 0.25), 0.08); g.setTargetAtTime(1, w[1] + 0.2, 0.35); });
         }
       }).catch(function () { P.mode = 'el'; a.setAttribute('src', P.src); elSync(true); });
     }
