@@ -1,0 +1,85 @@
+{
+ "slug": "w05d5-topk",
+ "title": "Top-k and a threshold: two knobs",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The sort now puts the best chunks first, so the retriever keeps the top four. Then a customer asks the help bot about the weather in Paris.",
+    "Your help center is about bill payments. Now we see what comes back."
+   ]
+  },
+  {
+   "id": "k",
+   "beat": "FAMILIAR + SHOW",
+   "lines": [
+    "Start with the first knob. Top-k means that you keep the k best chunks.",
+    "It trades the risk that you miss the answer, against the risk that you drown the model in noise.",
+    "With k set to one, one retrieval miss and the answer is gone. And some answers need two chunks from different docs, such as a fee and a cutoff time.",
+    "With k set to twenty, prompts get longer, so each reply costs more and takes longer. The model can also pick a wrong chunk that sounds right."
+   ]
+  },
+  {
+   "id": "defaults",
+   "beat": "SHOW",
+   "lines": [
+    "Each framework picks its own default. LangChain4j keeps three chunks, Spring A I keeps four, and Quarkus Easy RAG keeps five.",
+    "Research does not agree either. Anthropic found that the top twenty did better than the top five in their setup, after a rerank of one hundred fifty candidates.",
+    "A study on bank reports found that one top-ranked chunk often did better than larger contexts.",
+    "So start with three to five for short chunks, and measure on your own questions."
+   ]
+  },
+  {
+   "id": "paris",
+   "beat": "BREAK",
+   "lines": [
+    "Now back to Paris. Top-k always returns k chunks, even when none of them is any good.",
+    "Without a threshold, the weather question still gets four chunks, and the model can answer from them.",
+    "Many frameworks work this way by default. The minimum score of LangChain4j is zero, and the threshold of Spring A I is zero point zero. Both mean accept everything.",
+    "A threshold is the second knob. It drops each chunk whose score is too low, even inside the top k. With it, your bot learns to say I do not know."
+   ]
+  },
+  {
+   "id": "grades",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "But where do you set it? Think of two teachers who grade the same essays.",
+    "One teacher gives most essays eighty or more. The other gives most essays around forty-five.",
+    "A pass mark of eighty fits the first teacher, and fails almost every essay from the second.",
+    "Now map it, part by part. The teacher is the embedding model, the grade is the similarity score, and the pass mark is the threshold.",
+    "The picture breaks at one point. A teacher can explain a grade. An embedding score has no fixed meaning, so zero point four five does not mean forty-five percent relevant."
+   ]
+  },
+  {
+   "id": "scales",
+   "beat": "SHOW",
+   "lines": [
+    "Each model spreads its scores over its own range. In one test, related words scored about zero point four five with the version three models of Open A I.",
+    "Unrelated words scored about zero point two zero. The older ada zero zero two model averaged about zero point eight five on the same words.",
+    "So a cut at zero point eight that suited the older model drops almost everything on the version three models."
+   ]
+  },
+  {
+   "id": "pick",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So pick each threshold from your own labeled questions. Write twenty to fifty questions that your docs answer, and ten that they do not.",
+    "Record the best score for each question, and set the cut between the two groups.",
+    "Say that the answerable questions score zero point six two to zero point eight one at best. The others score zero point three one to zero point four eight. A cut near zero point five five separates them.",
+    "Do it again whenever you change the embedding model.",
+    "If the groups overlap, no cut is clean. Then rely on top-k, plus a firm rule in the prompt to say I do not know."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the weather in Paris. Without a threshold, the bot gets four chunks anyway.",
+    "k decides how many. The threshold decides how weak is too weak. Set both from your own questions.",
+    "Next, we start to build the first RAG bot, and we trace one doc through ingest."
+   ]
+  }
+ ]
+}

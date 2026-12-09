@@ -1,0 +1,221 @@
+{
+ "slug": "w05d5-topk",
+ "title": "Top-k and a threshold: two knobs",
+ "duration": 221.618,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 13.78,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.535,
+     "text": "The sort now puts the best chunks first, so the retriever keeps the top four. Then a customer asks the help bot about the weather in Paris."
+    },
+    {
+     "start": 8.935,
+     "end": 13.18,
+     "text": "Your help center is about bill payments. Now we see what comes back."
+    }
+   ]
+  },
+  {
+   "id": "k",
+   "beat": "FAMILIAR + SHOW",
+   "start": 13.78,
+   "end": 40.972,
+   "lines": [
+    {
+     "start": 14.18,
+     "end": 18.604,
+     "text": "Start with the first knob. Top-k means that you keep the k best chunks."
+    },
+    {
+     "start": 19.004,
+     "end": 23.879,
+     "text": "It trades the risk that you miss the answer, against the risk that you drown the model in noise."
+    },
+    {
+     "start": 24.279,
+     "end": 32.257,
+     "text": "With k set to one, one retrieval miss and the answer is gone. And some answers need two chunks from different docs, such as a fee and a cutoff time."
+    },
+    {
+     "start": 32.657,
+     "end": 40.372,
+     "text": "With k set to twenty, prompts get longer, so each reply costs more and takes longer. The model can also pick a wrong chunk that sounds right."
+    }
+   ]
+  },
+  {
+   "id": "defaults",
+   "beat": "SHOW",
+   "start": 40.972,
+   "end": 71.315,
+   "lines": [
+    {
+     "start": 41.372,
+     "end": 50.384,
+     "text": "Each framework picks its own default. LangChain4j keeps three chunks, Spring A I keeps four, and Quarkus Easy RAG keeps five."
+    },
+    {
+     "start": 50.784,
+     "end": 60.089,
+     "text": "Research does not agree either. Anthropic found that the top twenty did better than the top five in their setup, after a rerank of one hundred fifty candidates."
+    },
+    {
+     "start": 60.489,
+     "end": 65.88,
+     "text": "A study on bank reports found that one top-ranked chunk often did better than larger contexts."
+    },
+    {
+     "start": 66.38,
+     "end": 70.715,
+     "text": "So start with three to five for short chunks, and measure on your own questions."
+    }
+   ]
+  },
+  {
+   "id": "paris",
+   "beat": "BREAK",
+   "start": 71.315,
+   "end": 104.718,
+   "lines": [
+    {
+     "start": 71.715,
+     "end": 77.864,
+     "text": "Now back to Paris. Top-k always returns k chunks, even when none of them is any good."
+    },
+    {
+     "start": 78.264,
+     "end": 83.664,
+     "text": "Without a threshold, the weather question still gets four chunks, and the model can answer from them."
+    },
+    {
+     "start": 84.064,
+     "end": 94.395,
+     "text": "Many frameworks work this way by default. The minimum score of LangChain4j is zero, and the threshold of Spring A I is zero point zero. Both mean accept everything."
+    },
+    {
+     "start": 94.795,
+     "end": 104.118,
+     "text": "A threshold is the second knob. It drops each chunk whose score is too low, even inside the top k. With it, your bot learns to say I do not know."
+    }
+   ]
+  },
+  {
+   "id": "grades",
+   "beat": "ANALOGY + MAP",
+   "start": 104.718,
+   "end": 139.868,
+   "lines": [
+    {
+     "start": 105.118,
+     "end": 109.423,
+     "text": "But where do you set it? Think of two teachers who grade the same essays."
+    },
+    {
+     "start": 109.823,
+     "end": 115.423,
+     "text": "One teacher gives most essays eighty or more. The other gives most essays around forty-five."
+    },
+    {
+     "start": 115.823,
+     "end": 120.808,
+     "text": "A pass mark of eighty fits the first teacher, and fails almost every essay from the second."
+    },
+    {
+     "start": 121.308,
+     "end": 129.345,
+     "text": "Now map it, part by part. The teacher is the embedding model, the grade is the similarity score, and the pass mark is the threshold."
+    },
+    {
+     "start": 129.745,
+     "end": 139.268,
+     "text": "The picture breaks at one point. A teacher can explain a grade. An embedding score has no fixed meaning, so zero point four five does not mean forty-five percent relevant."
+    }
+   ]
+  },
+  {
+   "id": "scales",
+   "beat": "SHOW",
+   "start": 139.868,
+   "end": 164.557,
+   "lines": [
+    {
+     "start": 140.268,
+     "end": 148.986,
+     "text": "Each model spreads its scores over its own range. In one test, related words scored about zero point four five with the version three models of Open A I."
+    },
+    {
+     "start": 149.386,
+     "end": 158.493,
+     "text": "Unrelated words scored about zero point two zero. The older ada zero zero two model averaged about zero point eight five on the same words."
+    },
+    {
+     "start": 158.993,
+     "end": 163.957,
+     "text": "So a cut at zero point eight that suited the older model drops almost everything on the version three models."
+    }
+   ]
+  },
+  {
+   "id": "pick",
+   "beat": "GUARDRAIL",
+   "start": 164.557,
+   "end": 203.96,
+   "lines": [
+    {
+     "start": 164.957,
+     "end": 173.215,
+     "text": "So pick each threshold from your own labeled questions. Write twenty to fifty questions that your docs answer, and ten that they do not."
+    },
+    {
+     "start": 173.615,
+     "end": 177.905,
+     "text": "Record the best score for each question, and set the cut between the two groups."
+    },
+    {
+     "start": 178.305,
+     "end": 191.954,
+     "text": "Say that the answerable questions score zero point six two to zero point eight one at best. The others score zero point three one to zero point four eight. A cut near zero point five five separates them."
+    },
+    {
+     "start": 192.354,
+     "end": 195.303,
+     "text": "Do it again whenever you change the embedding model."
+    },
+    {
+     "start": 195.703,
+     "end": 203.36,
+     "text": "If the groups overlap, no cut is clean. Then rely on top-k, plus a firm rule in the prompt to say I do not know."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 203.96,
+   "end": 221.618,
+   "lines": [
+    {
+     "start": 204.36,
+     "end": 209.201,
+     "text": "So, back to the weather in Paris. Without a threshold, the bot gets four chunks anyway."
+    },
+    {
+     "start": 209.601,
+     "end": 216.431,
+     "text": "k decides how many. The threshold decides how weak is too weak. Set both from your own questions."
+    },
+    {
+     "start": 216.831,
+     "end": 221.018,
+     "text": "Next, we start to build the first RAG bot, and we trace one doc through ingest."
+    }
+   ]
+  }
+ ]
+}

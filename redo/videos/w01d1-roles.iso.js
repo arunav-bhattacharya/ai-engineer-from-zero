@@ -8,7 +8,7 @@
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { ask: 'The question', ads: 'Three job ads', title: 'Read the title?', engine: 'A car and its engine', sort: 'Two questions', name: 'Name it', limits: 'Where it stops', moral: 'The moral' };
+  var BEAT = { ask: 'The question', ads: 'Monday at PayRiver', title: 'Read the title?', engine: 'A car and its engine', sort: 'Two questions', name: 'Name it', limits: 'Where it stops', moral: 'The moral' };
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
   function fade(svg, a) { return a <= 0 ? '' : (a >= 1 ? svg : '<g opacity="' + a.toFixed(3) + '">' + svg + '</g>'); }
@@ -52,11 +52,11 @@
       var names = ['Data scientist', 'ML engineer', 'AI engineer', 'AI researcher'], roles = ['person', 'engineer', 'engineer', 'teacher'];
       var links = '', ents = D.Model({ x: Q.model.x, y: Q.model.y, mat: 'purple', glow: on(1) }), over = name(Q.model, 'A model'), pk = '';
       Q.p.forEach(function (p, i) {
-        var a = inA(lt, L[1] + .5 * i), l = D.Connect(p, Q.model, { heads: 'none', variant: 'dashed' });
+        var a = inA(lt, L[0] + .3 + .9 * i), l = D.Connect(p, Q.model, { heads: 'none', variant: 'dashed' });
         links += fade(l.svg, a); ents += fade(D.Person({ x: p.x, y: p.y, role: roles[i], face: p.x < 0 ? 'right' : 'left', highlight: i === 2 && on(2) }), a);
         over += fade(name(p, names[i], 'user', i === 2 && on(2) ? 'mint' : 'plain'), a);
       });
-      over += rail('Four titles. All four work with models.', 'ink', inA(lt, L[1] + 2), 0);
+      over += rail('Four titles. All four work with models.', 'ink', inA(lt, L[1] + .4) * (on(2) ? 0 : 1), 0);
       over += rail('So what does an AI engineer do?', 'violet', inA(lt, L[2]), 1);
       return { links: links, ents: ents, packets: pk, over: over };
     },
@@ -64,16 +64,17 @@
       var on = function (i) { return lt >= L[i]; };
       var a = D.Connect(A.boss, A.ads, {}), b = D.Connect(A.ads, A.you, {});
       var ents = D.Person({ x: A.boss.x, y: A.boss.y, role: 'person', face: 'right', highlight: on(1) && !on(2) }) + D.Docs({ x: A.ads.x, y: A.ads.y, count: 3, highlight: on(2) && !on(3) }) +
-        D.Person({ x: A.you.x, y: A.you.y, role: 'engineer', face: 'left', highlight: on(3) });
-      var over = name(A.boss, 'Your manager', 'user') + name(A.ads, '3 job ads', 'file') + name(A.you, 'You', 'user');
-      over += rail('Start with something you know: a job ad', 'ink', inA(lt, L[0]) * (on(3) ? 0 : 1), 0);
-      over += chat(-170, -120, 'Which one is the job that we need?', 'ask', inA(lt, L[1] + .8), 'manager');
+        D.Person({ x: A.you.x, y: A.you.y, role: 'engineer', face: 'left', highlight: (on(0) && !on(1)) || on(3) });
+      var over = name(A.boss, 'Your manager', 'user') + name(A.ads, '3 job ads', 'file') + name(A.you, 'You: a backend developer', 'user');
+      over += rail('PayRiver, a made-up bill-payment company', 'ink', inA(lt, L[0]) * (on(3) ? 0 : 1), 0);
+      over += pill(-196, 92, 'wants: a support assistant', 'mint', inA(lt, L[1] + .6));
+      over += chat(-170, -120, 'Which one is the job that we need?', 'ask', inA(lt, L[1] + 4.2), 'manager');
       over += pill(250, -60, 'AI Engineer, Payments Support', 'sand', inA(lt, L[2]));
       over += pill(250, -28, 'Machine Learning Engineer', 'sand', inA(lt, L[2] + .5));
       over += pill(250, 4, 'Data Scientist, AI', 'sand', inA(lt, L[2] + 1));
       over += pill(250, 36, 'the titles mix them up', 'danger', inA(lt, L[2] + 2));
       over += rail('The wish: a quick test that sorts any role', 'mint', inA(lt, L[3]), 0);
-      var pk = ride(a.pts, lt, L[1] + .3, 1.2, 'msg') + ride(b.pts, lt, L[1] + 1.6, 1.2, 'msg');
+      var pk = ride(a.pts, lt, L[1] + 2.4, 1.2, 'msg') + ride(b.pts, lt, L[1] + 3.6, 1.2, 'msg');
       return { links: a.svg + b.svg, ents: ents, packets: pk, over: over };
     },
     title: function (lt, L) {
@@ -81,15 +82,17 @@
       var a = D.Connect(C.start, C.role, {}), b = on(2) ? D.Connect(C.role, C.ship, {}) : null;
       var ents = D.Docs({ x: C.start.x, y: C.start.y, count: 12, highlight: on(1) && !on(2) }) + D.Person({ x: C.role.x, y: C.role.y, role: 'engineer', face: 'right', highlight: on(2) }) +
         (on(2) ? D.Model({ x: C.ship.x, y: C.ship.y, mat: 'purple', highlight: on(2) }) : '');
-      var over = name(C.start, on(1) ? 'Labeled transactions' : 'One ad', 'file') + name(C.role, on(3) ? 'ML engineer' : 'Title: AI engineer', 'user', on(3) ? 'mint' : 'plain') +
+      var ml = lt >= L[2] + 3;
+      var over = name(C.start, on(1) ? 'Labeled transactions' : 'One ad', 'file') + name(C.role, ml ? 'ML engineer' : 'Title: AI engineer', 'user', ml ? 'mint' : 'plain') +
         (on(2) ? name(C.ship, 'Fraud model') : '');
       over += rail('Just read the title?', 'ink', inA(lt, L[0]) * (on(1) ? 0 : 1), 0);
-      over += chat(110, -110, 'Train and retrain fraud models on labeled transactions.', 'bot', inA(lt, L[1] + .4), 'one duty in the ad');
-      over += pill(250, 60, 'starts from data', 'violet', inA(lt, L[2]));
-      over += pill(250, 92, 'ships a model', 'violet', inA(lt, L[2] + 1.4));
-      over += pill(250, 124, 'ML engineering, whatever the title', 'danger', inA(lt, L[2] + 2.6));
+      over += chat(110, -110, 'Train and retrain fraud models on labeled transactions.', 'bot', inA(lt, L[1] + 3), 'one duty in the ad');
+      over += rail('Which job is that? Pause and guess.', 'violet', inA(lt, L[2] - 3.4) * (on(2) ? 0 : 1), 0);
+      over += pill(250, 60, 'starts from data', 'violet', inA(lt, L[2] + .3));
+      over += pill(250, 92, 'ships a model', 'violet', inA(lt, L[2] + 1.6));
+      over += pill(250, 124, 'ML engineering, whatever the title', 'danger', inA(lt, L[2] + 3));
       over += rail('The title is a label. The duties tell the truth.', 'mint', inA(lt, L[3]), 0);
-      var pk = ride(a.pts, lt, L[1] + .8, 1.2, 'write') + (b ? ride(b.pts, lt, L[2] + .4, 1.2, 'msg') : '');
+      var pk = ride(a.pts, lt, L[1] + 3.2, 1.2, 'write') + (b ? ride(b.pts, lt, L[2] + 1.4, 1.2, 'msg') : '');
       return { links: a.svg + (b ? b.svg : ''), ents: ents, packets: pk, over: over };
     },
     engine: function (lt, L) {
@@ -113,24 +116,22 @@
     sort: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
       var k = on(3) ? 2 : on(2) ? 1 : on(1) ? 0 : -1;   // which role the chain shows
-      var R = [['Business data', 'Data scientist', 'Answers', 'person'], ['Training data', 'ML engineer', 'A trained model', 'engineer'], ['A trained model', 'AI engineer', 'A product', 'engineer']][Math.max(0, k)];
-      var a = D.Connect(C.start, C.role, {}), b = D.Connect(C.role, C.ship, {});
-      var ch = inA(lt, L[1]) * (on(4) ? Math.max(0, 1 - (lt - L[4]) / .4) : 1);
+      var R = [['Business data', 'Data scientist', 'Answers', 'person'], ['Training data', 'ML engineer', 'A trained model', 'engineer'], ['A trained model', 'AI engineer', on(4) ? 'The assistant' : 'A product', 'engineer']][Math.max(0, k)];
+      var a = D.Connect(k === 2 ? G.model(C.start.x, C.start.y) : C.start, C.role, {}), b = D.Connect(C.role, k === 2 ? G.app(C.ship.x, C.ship.y) : k === 1 ? G.model(C.ship.x, C.ship.y) : C.ship, {});
+      var ch = inA(lt, L[1]);
       var ents = fade((k === 2 ? D.Model({ x: C.start.x, y: C.start.y, mat: 'purple' }) : k === 0 ? D.Cylinder({ x: C.start.x, y: C.start.y, rx: 30, h: 26 }) : D.Docs({ x: C.start.x, y: C.start.y, count: 12 })) +
         D.Person({ x: C.role.x, y: C.role.y, role: R[3], face: 'right', highlight: true }) +
         (k === 1 ? D.Model({ x: C.ship.x, y: C.ship.y, mat: 'purple' }) : k === 2 ? D.App({ x: C.ship.x, y: C.ship.y }) : D.Docs({ x: C.ship.x, y: C.ship.y, count: 3 })), ch);
-      var over = fade(name(C.start, R[0]) + name(C.role, R[1], 'user', 'mint') + name(C.ship, R[2]), ch);
+      var over = fade(name(C.start, R[0]) + name(C.role, R[1], 'user', 'mint') + (on(4) ? P({ x: C.ship.x + 22, y: G.under(C.ship), text: R[2], tone: 'mint' }) : name(C.ship, R[2])), ch);
       over += rail('What does it start with? What does it ship?', 'ink', inA(lt, L[0]) * (on(4) ? 0 : 1), 0);
       over += pill(270, -60, 'data scientist: business data → answers', 'sand', inA(lt, L[1] + .8));
       over += pill(270, -28, 'ML engineer: training data → a model', 'sand', inA(lt, L[2] + .8));
       over += pill(270, 4, 'AI engineer: a model → a product', 'mint', inA(lt, L[3] + .8));
-      over += rail('889 ads: how many were mainly about training? Make a guess.', 'violet', inA(lt, L[4] + .6) * (on(5) ? 0 : 1), 0);
-      over += pill(-200, 110, 'under 2% · model training', 'danger', inA(lt, L[5]));
-      over += pill(-200, 142, 'about 70% · apps on models', 'mint', inA(lt, L[5] + 1.6));
-      over += pill(-200, 174, 'about 28.5% · platform work', 'sand', inA(lt, L[5] + 2.8));
+      over += rail('The support assistant needs an AI engineer', 'mint', inA(lt, L[4] + .3), 0);
       var pk = '';
       [1, 2, 3].forEach(function (i) { pk += ride(a.pts, lt, L[i] + .5, 1.0, 'write') + ride(b.pts, lt, L[i] + 1.6, 1.0, 'msg'); });
-      return { links: fade(a.svg + b.svg, ch), ents: ents, packets: on(4) ? '' : pk, over: over };
+      [4].forEach(function (i) { pk += ride(a.pts, lt, L[i] + 2.4, 1.0, 'write') + ride(b.pts, lt, L[i] + 3.5, 1.0, 'msg'); });
+      return { links: fade(a.svg + b.svg, ch), ents: ents, packets: pk, over: over };
     },
     name: function (lt, L) {
       var on = function (i) { return lt >= L[i]; }, during = function (i, j) { return lt >= L[i] && (j == null || lt < L[j]); };
@@ -167,7 +168,8 @@
       over += pill(270, -118, 'ML engineers ship models', 'sand', inA(lt, L[1] + 1.4));
       over += pill(270, -86, 'AI engineers ship products on models', 'mint', inA(lt, L[1] + 2.6));
       over += rail('Sort a role by what it starts with, and what it ships', 'mint', inA(lt, L[2]), 0);
-      over += pill(-14, 160, 'next: a typical week of that work', 'violet', inA(lt, L[3]));
+      over += pill(-14, 150, 'How many real jobs have each shape?', 'sand', inA(lt, L[3] + .8));
+      over += pill(-14, 182, 'next: count a big pile of job ads', 'violet', inA(lt, L[3] + 5));
       var pk = loop(n.a.pts, lt, L[1], 99, 1.2, 'write') + loop(n.b.pts, lt, L[1] + .6, 99, 1.2, 'msg');
       return { links: n.links, ents: n.ents, packets: pk, over: over };
     }

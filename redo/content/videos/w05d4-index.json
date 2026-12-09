@@ -1,0 +1,86 @@
+{
+ "slug": "w05d4-index",
+ "title": "HNSW, IVFFlat, and proof the index is used",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The chunks now live in the database that you already run, in a chunks table with an index on its vector column.",
+    "You write a search query, and it returns the right rows, with no error. Now we check if the query really uses the index."
+   ]
+  },
+  {
+   "id": "exact",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Start without an index. Pg vector then searches exactly, and it compares the question with every row.",
+    "At a million rows of seven hundred sixty-eight numbers, that comes to seven hundred sixty-eight million multiplications for each question.",
+    "An index goes fast, because it visits only the rows that are likely to be close. This kind is an approximate nearest neighbor index.",
+    "The cost comes in one place. An approximate index can skip a true match."
+   ]
+  },
+  {
+   "id": "post",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a postal sorting office. Exact search reads the address on every letter.",
+    "One method sorts the letters into city bins, and checks only the nearest few bins. With one probe, you check one bin, and you can miss the letter.",
+    "Another method is a road map. You take the highway first, then main roads, then side streets near the address.",
+    "Now map it, part by part. The letters are vectors. The city bins are I V F lists, and the road map is H N S W.",
+    "The picture breaks at one point. A real address is exact. An approximate index only judges closeness, so it can stop on the wrong street."
+   ]
+  },
+  {
+   "id": "ivf",
+   "beat": "SHOW",
+   "lines": [
+    "I V F flat sorts vectors into groups, called lists, around center points. A query finds the nearest centers, then searches only those groups.",
+    "Set lists to the row count divided by one thousand, for up to a million rows.",
+    "The probes setting is one by default, so start at the square root of lists.",
+    "Build this index after you load data, because it picks the centers from the rows that exist at build time."
+   ]
+  },
+  {
+   "id": "hnsw",
+   "beat": "SHOW",
+   "lines": [
+    "H N S W links each vector to a few of its nearest neighbors, in layers. The top layers hold few vectors, with long links, and the bottom layer holds them all.",
+    "A search starts at the top, and it steps to whichever neighbor is closer to the question. When no step helps, it drops a layer.",
+    "The ef search setting is how many candidates the search keeps on its walk, forty by default. A higher value finds more true matches, and it runs slower.",
+    "And you can build H N S W on an empty table."
+   ]
+  },
+  {
+   "id": "rule",
+   "beat": "BREAK",
+   "lines": [
+    "Now the part that catches most people. An index helps only if the planner can use it. The planner is the part of Postgres that picks how to run a query.",
+    "The query needs order by a distance operator, ascending. It needs a limit. And the operator must match the distance that the index was built for.",
+    "Two queries look fine, and skip the index. A Euclidean query on a cosine index falls back to a table scan and a sort.",
+    "So does order by one minus the cosine distance, descending, because the index gives back rows only by rising distance.",
+    "Neither one gives an error. They just get slow as the table grows."
+   ]
+  },
+  {
+   "id": "explain",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So read the plan with explain. A good plan shows an index scan. A bad plan shows a sort over a sequential scan.",
+    "Approximate results can also differ from exact ones. Check recall, the share of the true top results that the index also returned.",
+    "Inside a transaction, switch index scans off, run the same query exactly, and compare the two lists.",
+    "Here the index found four of the exact top five. Whether that is good enough is your call, so measure it."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to your query. No error tells you whether the index is used. The plan tells you.",
+    "Order by the matching operator, ascending, with a limit. Then read the plan, and compare with exact search.",
+    "Next, a filter that quietly loses rows."
+   ]
+  }
+ ]
+}

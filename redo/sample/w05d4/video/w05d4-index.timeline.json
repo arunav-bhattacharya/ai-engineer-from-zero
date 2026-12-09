@@ -1,0 +1,226 @@
+{
+ "slug": "w05d4-index",
+ "title": "HNSW, IVFFlat, and proof the index is used",
+ "duration": 223.287,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 14.308,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 6.591,
+     "text": "The chunks now live in the database that you already run, in a chunks table with an index on its vector column."
+    },
+    {
+     "start": 6.991,
+     "end": 13.708,
+     "text": "You write a search query, and it returns the right rows, with no error. Now we check if the query really uses the index."
+    }
+   ]
+  },
+  {
+   "id": "exact",
+   "beat": "FAMILIAR + PAIN",
+   "start": 14.308,
+   "end": 41.981,
+   "lines": [
+    {
+     "start": 14.708,
+     "end": 21.179,
+     "text": "Start without an index. Pg vector then searches exactly, and it compares the question with every row."
+    },
+    {
+     "start": 21.579,
+     "end": 28.448,
+     "text": "At a million rows of seven hundred sixty-eight numbers, that comes to seven hundred sixty-eight million multiplications for each question."
+    },
+    {
+     "start": 28.848,
+     "end": 36.442,
+     "text": "An index goes fast, because it visits only the rows that are likely to be close. This kind is an approximate nearest neighbor index."
+    },
+    {
+     "start": 36.842,
+     "end": 41.381,
+     "text": "The cost comes in one place. An approximate index can skip a true match."
+    }
+   ]
+  },
+  {
+   "id": "post",
+   "beat": "ANALOGY + MAP",
+   "start": 41.981,
+   "end": 80.693,
+   "lines": [
+    {
+     "start": 42.381,
+     "end": 47.558,
+     "text": "Think of a postal sorting office. Exact search reads the address on every letter."
+    },
+    {
+     "start": 47.958,
+     "end": 55.691,
+     "text": "One method sorts the letters into city bins, and checks only the nearest few bins. With one probe, you check one bin, and you can miss the letter."
+    },
+    {
+     "start": 56.091,
+     "end": 62.503,
+     "text": "Another method is a road map. You take the highway first, then main roads, then side streets near the address."
+    },
+    {
+     "start": 63.003,
+     "end": 71.858,
+     "text": "Now map it, part by part. The letters are vectors. The city bins are I V F lists, and the road map is H N S W."
+    },
+    {
+     "start": 72.258,
+     "end": 80.093,
+     "text": "The picture breaks at one point. A real address is exact. An approximate index only judges closeness, so it can stop on the wrong street."
+    }
+   ]
+  },
+  {
+   "id": "ivf",
+   "beat": "SHOW",
+   "start": 80.693,
+   "end": 105.928,
+   "lines": [
+    {
+     "start": 81.093,
+     "end": 90.366,
+     "text": "I V F flat sorts vectors into groups, called lists, around center points. A query finds the nearest centers, then searches only those groups."
+    },
+    {
+     "start": 90.766,
+     "end": 95.305,
+     "text": "Set lists to the row count divided by one thousand, for up to a million rows."
+    },
+    {
+     "start": 95.705,
+     "end": 99.643,
+     "text": "The probes setting is one by default, so start at the square root of lists."
+    },
+    {
+     "start": 100.043,
+     "end": 105.328,
+     "text": "Build this index after you load data, because it picks the centers from the rows that exist at build time."
+    }
+   ]
+  },
+  {
+   "id": "hnsw",
+   "beat": "SHOW",
+   "start": 105.928,
+   "end": 136.122,
+   "lines": [
+    {
+     "start": 106.328,
+     "end": 115.608,
+     "text": "H N S W links each vector to a few of its nearest neighbors, in layers. The top layers hold few vectors, with long links, and the bottom layer holds them all."
+    },
+    {
+     "start": 116.008,
+     "end": 123.016,
+     "text": "A search starts at the top, and it steps to whichever neighbor is closer to the question. When no step helps, it drops a layer."
+    },
+    {
+     "start": 123.416,
+     "end": 132.228,
+     "text": "The ef search setting is how many candidates the search keeps on its walk, forty by default. A higher value finds more true matches, and it runs slower."
+    },
+    {
+     "start": 132.628,
+     "end": 135.522,
+     "text": "And you can build H N S W on an empty table."
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "beat": "BREAK",
+   "start": 136.122,
+   "end": 176.498,
+   "lines": [
+    {
+     "start": 136.522,
+     "end": 146.153,
+     "text": "Now the part that catches most people. An index helps only if the planner can use it. The planner is the part of Postgres that picks how to run a query."
+    },
+    {
+     "start": 146.553,
+     "end": 155.182,
+     "text": "The query needs order by a distance operator, ascending. It needs a limit. And the operator must match the distance that the index was built for."
+    },
+    {
+     "start": 155.582,
+     "end": 163.602,
+     "text": "Two queries look fine, and skip the index. A Euclidean query on a cosine index falls back to a table scan and a sort."
+    },
+    {
+     "start": 164.102,
+     "end": 171.213,
+     "text": "So does order by one minus the cosine distance, descending, because the index gives back rows only by rising distance."
+    },
+    {
+     "start": 171.613,
+     "end": 175.898,
+     "text": "Neither one gives an error. They just get slow as the table grows."
+    }
+   ]
+  },
+  {
+   "id": "explain",
+   "beat": "GUARDRAIL",
+   "start": 176.498,
+   "end": 205.425,
+   "lines": [
+    {
+     "start": 176.898,
+     "end": 184.545,
+     "text": "So read the plan with explain. A good plan shows an index scan. A bad plan shows a sort over a sequential scan."
+    },
+    {
+     "start": 184.945,
+     "end": 192.418,
+     "text": "Approximate results can also differ from exact ones. Check recall, the share of the true top results that the index also returned."
+    },
+    {
+     "start": 192.818,
+     "end": 198.709,
+     "text": "Inside a transaction, switch index scans off, run the same query exactly, and compare the two lists."
+    },
+    {
+     "start": 199.109,
+     "end": 204.825,
+     "text": "Here the index found four of the exact top five. Whether that is good enough is your call, so measure it."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 205.425,
+   "end": 223.287,
+   "lines": [
+    {
+     "start": 205.825,
+     "end": 212.029,
+     "text": "So, back to your query. No error tells you whether the index is used. The plan tells you."
+    },
+    {
+     "start": 212.429,
+     "end": 219.306,
+     "text": "Order by the matching operator, ascending, with a limit. Then read the plan, and compare with exact search."
+    },
+    {
+     "start": 219.706,
+     "end": 222.687,
+     "text": "Next, a filter that quietly loses rows."
+    }
+   ]
+  }
+ ]
+}

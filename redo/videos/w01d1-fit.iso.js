@@ -7,7 +7,7 @@
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { ask: 'The question', dep: 'One unusual dependency', contractor: 'A brilliant contractor', map: 'Map the skills', more: 'Three more', new: 'What is new', moral: 'The moral' };
+  var BEAT = { ask: 'You, at PayRiver', dep: 'One unusual dependency', contractor: 'A brilliant contractor', map: 'Map the skills', more: 'Three more', new: 'What is new', moral: 'The moral' };
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
   function fade(svg, a) { return a <= 0 ? '' : (a >= 1 ? svg : '<g opacity="' + a.toFixed(3) + '">' + svg + '</g>'); }
@@ -40,9 +40,9 @@
       var ents = D.Person({ x: A.you.x, y: A.you.y, role: 'engineer', face: 'right', highlight: on(0) && !on(1) }) + D.App({ x: A.app.x, y: A.app.y }) +
         fade(D.Model({ x: A.llm.x, y: A.llm.y, glow: on(1), highlight: on(1) && !on(2) }), inA(lt, L[1]));
       var over = name(A.you, 'You', 'user') + name(A.app, 'The PayRiver app', 'server') + fade(name(A.llm, 'A model joins', 'zap'), inA(lt, L[1]));
-      over += pill(-230, -120, 'a backend developer: APIs, retries', 'sand', inA(lt, L[0] + 2.4));
-      over += pill(-230, -88, 'Postgres and logs', 'sand', inA(lt, L[0] + 3.6));
-      over += rail('Do you start from zero?', 'violet', inA(lt, L[1] + 1.4), 0);
+      over += pill(-230, -120, 'a backend developer: APIs, retries', 'sand', inA(lt, L[0] + 4));
+      over += pill(-230, -88, 'Postgres and logs', 'sand', inA(lt, L[0] + 5.4));
+      over += rail('Do you start from zero?', 'violet', inA(lt, L[1] + 2.4), 0);
       over += pill(240, -110, 'hold that question', 'mint', inA(lt, L[2]));
       var pk = loop(a.pts, lt, L[0] + .4, 99, 1.3, 'write') + loop(b.pts, lt, L[1] + .6, 99, 1.3, 'req');
       return { links: a.svg + fade(b.svg, inA(lt, L[1])), ents: ents, packets: pk, over: over };
@@ -50,7 +50,7 @@
     dep: function (lt, L) {
       var on = function (i) { return lt >= L[i]; }, during = function (i, j) { return lt >= L[i] && (j == null || lt < L[j]); };
       var a = D.Connect(B.app, B.llm, { busy: on(1) }), b = D.Connect(B.llm, B.coins, {});
-      var t1 = L[1] + .3, t2 = L[1] + 1.6, t3 = L[1] + 3.2;
+      var t1 = L[1] + .3, t2 = L[1] + 1.5, t3 = L[1] + 2.9;
       var ents = D.App({ x: B.app.x, y: B.app.y }) + D.Model({ x: B.llm.x, y: B.llm.y, highlight: during(0, 1) || lt >= t3, glow: during(0, 1) }) +
         fade(D.Stopwatch({ x: B.watch.x, y: B.watch.y, value: .75, highlight: lt >= t1 && lt < t2 }), inA(lt, t1)) +
         fade(D.Coins({ x: B.coins.x, y: B.coins.y, stacks: [3, 6], highlight: lt >= t2 && lt < t3 }), inA(lt, t2));
@@ -75,8 +75,8 @@
       over += pill(250, 4, 'now and then wrong', 'danger', inA(lt, L[0] + 4.2));
       over += pill(-276, 110, 'give clear instructions', 'mint', inA(lt, L[1] + 2));
       over += pill(-276, 142, 'ask again when no reply comes', 'mint', inA(lt, L[1] + 3.6));
-      over += pill(-276, 174, 'never pay for one job twice', 'mint', inA(lt, L[1] + 5.4));
-      over += pill(-276, 206, 'keep a written record', 'mint', inA(lt, L[1] + 7.2));
+      over += pill(-276, 174, 'never pay for one job twice', 'mint', inA(lt, L[1] + 5.8));
+      over += pill(-276, 206, 'keep a written record', 'mint', inA(lt, L[1] + 7.4));
       over += rail('You already know how to work with one', 'ink', inA(lt, L[1] + .3) * (on(2) ? 0 : 1), 0);
       over += rail('Your habits are your backend skills', 'violet', inA(lt, L[2] + 2), 0);
       var pk = loop(a.pts, lt, L[0] + .5, 99, 1.3, 'req') + loop(b.pts, lt, L[0] + 1.4, 99, 1.6, 'msg');
@@ -91,7 +91,7 @@
         fade(D.Receipt({ x: M.rc.x, y: M.rc.y, lines: 2, total: '1 payment', highlight: lt >= L[3] + 3.4 }), inA(lt, L[3] + .4));
       var over = name(M.app, 'Your code', 'server') + name(M.llm, 'The model (an agent)', 'zap') + P({ x: M.tool.x, y: M.tool.y - 52, text: 'schedule payment tool', tone: during(1, 2) ? 'mint' : 'plain' }) +
         fade(name(M.rc, 'One payment', 'file'), inA(lt, L[3] + .4));
-      over += rail('The course reads the ads. Not a survey result.', 'ink', inA(lt, L[0] + 3) * (on(1) ? 0 : 1), 0);
+      over += rail('From this course, which reads the ads. Not a survey.', 'ink', inA(lt, L[0] + 3) * (on(1) ? 0 : 1), 0);
       over += pill(200, -130, 'API design → tool design', 'mint', inA(lt, L[1] + .3));
       over += pill(200, -98, 'clear names and inputs', 'plain', inA(lt, L[1] + 3));
       over += pill(-230, -120, 'retries · rate limits', 'mint', inA(lt, L[2] + .3));
@@ -108,7 +108,7 @@
       var dim = function (i, j) { return during(i, j) ? 1 : .4; };
       var ents = fade(D.Ledger({ x: W.wf.x, y: W.wf.y, rows: 8, highlight: during(0, 1) }) + D.Person({ x: W.ok.x, y: W.ok.y, role: 'person', face: 'left', highlight: during(0, 1) }), dim(0, 1)) +
         fade(D.VectorDB({ x: W.vdb.x, y: W.vdb.y, highlight: during(1, 2) }), on(1) ? dim(1, 2) : .4) +
-        fade(D.Ledger({ x: W.tr.x, y: W.tr.y, rows: 12, highlight: during(2) }) + D.Gate({ x: W.ev.x, y: W.ev.y, state: on(2) ? 'open' : 'closed', highlight: during(2) }), on(2) ? 1 : .4);
+        fade(D.Ledger({ x: W.tr.x, y: W.tr.y, rows: 12, highlight: during(2) }) + D.Gate({ x: W.ev.x, y: W.ev.y, state: on(2) ? 'open' : 'closed' }), on(2) ? 1 : .4);
       var over = fade(name(W.wf, 'Durable workflow', 'file') + name(W.ok, 'Human approval', 'user'), dim(0, 1)) + fade(name(W.vdb, 'Postgres', 'database'), on(1) ? dim(1, 2) : .4) +
         fade(name(W.tr, 'Traces', 'file') + name(W.ev, 'Evals'), on(2) ? 1 : .4);
       over += pill(-230, -140, 'survives crashes and restarts', 'mint', inA(lt, L[0] + 1.2));
@@ -125,32 +125,34 @@
       var on = function (i) { return lt >= L[i]; }, during = function (i, j) { return lt >= L[i] && (j == null || lt < L[j]); };
       var a = D.Connect(N.cust, N.app, {}), b = D.Connect(N.app, N.gate, {});
       var ents = D.Person({ x: N.cust.x, y: N.cust.y, role: 'customer', face: 'right', highlight: during(1, 2) }) + D.App({ x: N.app.x, y: N.app.y, highlight: during(2, 3) }) +
-        fade(D.Gate({ x: N.gate.x, y: N.gate.y, state: on(4) ? 'open' : 'closed', highlight: on(3) }), inA(lt, L[3] - .6));
-      var over = name(N.cust, 'A customer', 'user') + name(N.app, 'The assistant', 'server') +
+        fade(D.Gate({ x: N.gate.x, y: N.gate.y, state: on(4) ? 'open' : 'closed' }), inA(lt, L[3] - .6));
+      var over = name(N.cust, 'A customer', 'user') + name(N.app, 'The PayRiver assistant', 'server') +
         fade(name(N.gate, on(4) ? 'An eval' : 'An exact assert', null, on(4) ? 'mint' : (on(3) ? 'danger' : 'plain')), inA(lt, L[3] - .6));
       over += rail('Same input, different output', 'ink', inA(lt, L[0] + 2.6), 0);
       over += chat(-270, -120, 'When is my bill due? (twice)', 'ask', inA(lt, L[1]), 'customer');
-      over += chat(110, -120, 'It is due on the 5th.', 'good', inA(lt, L[2] + .3), 'run 1');
+      over += chat(110, -120, 'Your bill is due on the 5th.', 'good', inA(lt, L[2] + .3), 'run 1');
       over += chat(110, -74, 'Your payment is due March 5.', 'good', inA(lt, L[2] + 3), 'run 2');
       over += pill(220, 100, 'assertEquals: fails on one right answer', 'danger', inA(lt, L[3] + 2));
       over += pill(220, 132, 'eval: gives the 5th as the due date → pass', 'mint', inA(lt, L[4] + 2.6));
+      over += pill(220, 164, 'the eval suite of the PayRiver team', 'violet', inA(lt, L[4] + 6));
       var pk = ride(a.pts, lt, L[1] + .3, 1.1, 'req') + ride(a.pts, lt, L[1] + 1.6, 1.1, 'req') + ride(b.pts, lt, L[3] + .2, 1.1, 'msg') + loop(b.pts, lt, L[4] + .4, 99, 1.2, 'msg');
       return { links: a.svg + fade(b.svg, inA(lt, L[3] - .6)), ents: ents, packets: pk, over: over };
     },
     moral: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
       var a = D.Connect(Z.you, Z.app, {}), b = D.Connect(Z.app, Z.llm, { heads: 'both' }), c = D.Connect(Z.llm, Z.ev, {});
-      var ents = D.Person({ x: Z.you.x, y: Z.you.y, role: 'engineer', face: 'right', highlight: on(1) && !on(2) }) + D.App({ x: Z.app.x, y: Z.app.y, highlight: on(1) && !on(2) }) +
-        D.Model({ x: Z.llm.x, y: Z.llm.y, glow: on(2) && !on(3) }) + D.Gate({ x: Z.ev.x, y: Z.ev.y, state: 'open', highlight: on(2) && !on(3) });
-      var over = name(Z.you, 'You', 'user', on(3) ? 'mint' : 'plain') + name(Z.app, 'Backend work you know', 'server') + name(Z.llm, 'A model', 'zap') + name(Z.ev, 'Evals');
-      over += rail('Do you start from zero? No.', 'ink', inA(lt, L[0] + .3) * (on(3) ? 0 : 1), 0);
+      var nw = lt >= L[1] + 3.6;
+      var ents = D.Person({ x: Z.you.x, y: Z.you.y, role: 'engineer', face: 'right', highlight: (on(1) && !nw) || on(2) }) + D.App({ x: Z.app.x, y: Z.app.y, highlight: on(1) && !nw }) +
+        D.Model({ x: Z.llm.x, y: Z.llm.y, glow: nw && !on(2) }) + D.Gate({ x: Z.ev.x, y: Z.ev.y, state: 'open' });
+      var over = name(Z.you, 'You', 'user', on(2) ? 'mint' : 'plain') + name(Z.app, 'Backend work you know', 'server') + name(Z.llm, 'A model', 'zap') + name(Z.ev, 'Evals');
+      over += rail('Do you start from zero? No.', 'ink', inA(lt, L[0] + .3) * (on(2) ? 0 : 1), 0);
       over += pill(250, -140, 'tool design · retries · rate limits', 'mint', inA(lt, L[1] + .4));
       over += pill(250, -108, 'idempotency · durable workflows', 'mint', inA(lt, L[1] + 1.2));
       over += pill(250, -76, 'Postgres · traces', 'mint', inA(lt, L[1] + 2));
-      over += pill(-14, 170, 'new: an answer that varies, so evals', 'violet', inA(lt, L[2] + .4));
-      over += pill(-14, 202, 'How an LLM writes text: where the variation comes from', 'sand', inA(lt, L[2] + 4));
-      over += rail('You start from a strong place', 'mint', inA(lt, L[3] + 2.6), 0);
-      var pk = loop(a.pts, lt, L[0] + .4, 99, 1.3, 'write') + loop(b.pts, lt, L[0] + 1, 99, 1.3, 'req') + loop(c.pts, lt, L[2] + .4, 99, 1.3, 'msg');
+      over += pill(-14, 170, 'new: an answer that varies, so evals', 'violet', inA(lt, L[1] + 3.6));
+      over += rail('Back to Monday: you know where you fit', 'mint', inA(lt, L[2] + .4), 0);
+      over += pill(-14, 202, 'next: How an LLM writes text', 'sand', inA(lt, L[3] + .3));
+      var pk = loop(a.pts, lt, L[0] + .4, 99, 1.3, 'write') + loop(b.pts, lt, L[0] + 1, 99, 1.3, 'req') + loop(c.pts, lt, L[1] + 4, 99, 1.3, 'msg');
       return { links: a.svg + b.svg + c.svg, ents: ents, packets: pk, over: over };
     }
   };

@@ -4,6 +4,24 @@
  ],
  "videos": [
   {
+   "slug": "w05d4-filter",
+   "title": "Why a filtered top 10 returns 4 rows",
+   "after": 3,
+   "duration": 153.684
+  },
+  {
+   "slug": "w05d4-index",
+   "title": "HNSW, IVFFlat, and proof the index is used",
+   "after": 2,
+   "duration": 223.287
+  },
+  {
+   "slug": "w05d4-oracle",
+   "title": "The same search in Oracle 26ai",
+   "after": 5,
+   "duration": 222.767
+  },
+  {
    "slug": "w05d4-pgvector",
    "title": "From a numpy array to pgvector",
    "after": 1,
@@ -11,6 +29,427 @@
   }
  ],
  "cues": {
+  "w05d4-filter": [
+   [
+    0.4,
+    10.74,
+    "The index is in use now, so add a filter. A customer asks about AutoPay, and your code asks for the ten closest chunks, only for the AutoPay product."
+   ],
+   [
+    11.14,
+    15.716,
+    "One chunk in ten belongs to AutoPay. Now we count the rows that come back."
+   ],
+   [
+    16.716,
+    21.174,
+    "About four rows come back. Nobody notices, because nothing failed."
+   ],
+   [
+    21.574,
+    26.391,
+    "With an approximate index, Postgres applies the where clause after the index scan."
+   ],
+   [
+    26.791,
+    33.151,
+    "The scan returns about ef search candidates, forty by default. Then the filter throws most of them away."
+   ],
+   [
+    33.651,
+    38.532,
+    "So if ten percent of rows match, you get about four rows on average, even with a limit of ten."
+   ],
+   [
+    39.532,
+    46.516,
+    "Think of a fishing boat with a net that holds forty fish. You want ten salmon, and one fish in ten is a salmon."
+   ],
+   [
+    46.916,
+    51.907,
+    "You haul in the net once, throw back everything else, and land about four salmon."
+   ],
+   [
+    52.407,
+    61.991,
+    "Now map it, part by part. The net is ef search. One haul is one index scan. The salmon are the rows that pass the filter."
+   ],
+   [
+    62.391,
+    68.948,
+    "The picture breaks at one point. A fisher sees a short catch at once. Your code gets four rows, and no warning."
+   ],
+   [
+    69.948,
+    77.04,
+    "The filter demo for this lesson shows it. On our test Postgres, the search with the index returned two to eight rows."
+   ],
+   [
+    77.44,
+    82.596,
+    "The exact search returned ten rows. The vectors are random, so the first count moves on every run."
+   ],
+   [
+    82.996,
+    85.512,
+    "You get fewer results, and you can lose the good ones."
+   ],
+   [
+    86.012,
+    89.027,
+    "So check the row count of every filtered vector search."
+   ],
+   [
+    90.027,
+    97.858,
+    "The pg vector readme gives four fixes. The first fix is iterative scans, in version zero point eight point zero and later."
+   ],
+   [
+    98.258,
+    107.16,
+    "Set the iterative scan to strict order, or relaxed order. The scan keeps going until enough rows pass, up to twenty thousand rows by default."
+   ],
+   [
+    107.56,
+    111.802,
+    "Back on the boat, the crew hauls the net again, until ten salmon are on deck."
+   ],
+   [
+    112.802,
+    120.899,
+    "The other three fixes narrow the search first. A partial index covers a few common filter values, such as only the AutoPay product."
+   ],
+   [
+    121.299,
+    127.956,
+    "Partitions help with many filter values, such as one partition per tenant, one customer company in a shared system."
+   ],
+   [
+    128.356,
+    136.368,
+    "And a plain B-tree index on the filter column helps when the filter matches few rows. Postgres can then search those rows exactly."
+   ],
+   [
+    137.368,
+    145.431,
+    "So, why did a top ten return four rows? The filter ran after the scan, and threw most candidates away."
+   ],
+   [
+    145.831,
+    150.454,
+    "Keep scanning, or narrow the search first. And check the row count."
+   ],
+   [
+    150.854,
+    153.084,
+    "Next, we run the same search in Oracle."
+   ]
+  ],
+  "w05d4-index": [
+   [
+    0.4,
+    6.591,
+    "The chunks now live in the database that you already run, in a chunks table with an index on its vector column."
+   ],
+   [
+    6.991,
+    13.708,
+    "You write a search query, and it returns the right rows, with no error. Now we check if the query really uses the index."
+   ],
+   [
+    14.708,
+    21.179,
+    "Start without an index. Pg vector then searches exactly, and it compares the question with every row."
+   ],
+   [
+    21.579,
+    28.448,
+    "At a million rows of seven hundred sixty-eight numbers, that comes to seven hundred sixty-eight million multiplications for each question."
+   ],
+   [
+    28.848,
+    36.442,
+    "An index goes fast, because it visits only the rows that are likely to be close. This kind is an approximate nearest neighbor index."
+   ],
+   [
+    36.842,
+    41.381,
+    "The cost comes in one place. An approximate index can skip a true match."
+   ],
+   [
+    42.381,
+    47.558,
+    "Think of a postal sorting office. Exact search reads the address on every letter."
+   ],
+   [
+    47.958,
+    55.691,
+    "One method sorts the letters into city bins, and checks only the nearest few bins. With one probe, you check one bin, and you can miss the letter."
+   ],
+   [
+    56.091,
+    62.503,
+    "Another method is a road map. You take the highway first, then main roads, then side streets near the address."
+   ],
+   [
+    63.003,
+    71.858,
+    "Now map it, part by part. The letters are vectors. The city bins are I V F lists, and the road map is H N S W."
+   ],
+   [
+    72.258,
+    80.093,
+    "The picture breaks at one point. A real address is exact. An approximate index only judges closeness, so it can stop on the wrong street."
+   ],
+   [
+    81.093,
+    90.366,
+    "I V F flat sorts vectors into groups, called lists, around center points. A query finds the nearest centers, then searches only those groups."
+   ],
+   [
+    90.766,
+    95.305,
+    "Set lists to the row count divided by one thousand, for up to a million rows."
+   ],
+   [
+    95.705,
+    99.643,
+    "The probes setting is one by default, so start at the square root of lists."
+   ],
+   [
+    100.043,
+    105.328,
+    "Build this index after you load data, because it picks the centers from the rows that exist at build time."
+   ],
+   [
+    106.328,
+    115.608,
+    "H N S W links each vector to a few of its nearest neighbors, in layers. The top layers hold few vectors, with long links, and the bottom layer holds them all."
+   ],
+   [
+    116.008,
+    123.016,
+    "A search starts at the top, and it steps to whichever neighbor is closer to the question. When no step helps, it drops a layer."
+   ],
+   [
+    123.416,
+    132.228,
+    "The ef search setting is how many candidates the search keeps on its walk, forty by default. A higher value finds more true matches, and it runs slower."
+   ],
+   [
+    132.628,
+    135.522,
+    "And you can build H N S W on an empty table."
+   ],
+   [
+    136.522,
+    146.153,
+    "Now the part that catches most people. An index helps only if the planner can use it. The planner is the part of Postgres that picks how to run a query."
+   ],
+   [
+    146.553,
+    155.182,
+    "The query needs order by a distance operator, ascending. It needs a limit. And the operator must match the distance that the index was built for."
+   ],
+   [
+    155.582,
+    163.602,
+    "Two queries look fine, and skip the index. A Euclidean query on a cosine index falls back to a table scan and a sort."
+   ],
+   [
+    164.102,
+    171.213,
+    "So does order by one minus the cosine distance, descending, because the index gives back rows only by rising distance."
+   ],
+   [
+    171.613,
+    175.898,
+    "Neither one gives an error. They just get slow as the table grows."
+   ],
+   [
+    176.898,
+    184.545,
+    "So read the plan with explain. A good plan shows an index scan. A bad plan shows a sort over a sequential scan."
+   ],
+   [
+    184.945,
+    192.418,
+    "Approximate results can also differ from exact ones. Check recall, the share of the true top results that the index also returned."
+   ],
+   [
+    192.818,
+    198.709,
+    "Inside a transaction, switch index scans off, run the same query exactly, and compare the two lists."
+   ],
+   [
+    199.109,
+    204.825,
+    "Here the index found four of the exact top five. Whether that is good enough is your call, so measure it."
+   ],
+   [
+    205.825,
+    212.029,
+    "So, back to your query. No error tells you whether the index is used. The plan tells you."
+   ],
+   [
+    212.429,
+    219.306,
+    "Order by the matching operator, ascending, with a limit. Then read the plan, and compare with exact search."
+   ],
+   [
+    219.706,
+    222.687,
+    "Next, a filter that quietly loses rows."
+   ]
+  ],
+  "w05d4-oracle": [
+   [
+    0.4,
+    11.076,
+    "The same search also runs in Oracle, and many payments teams already run Oracle. Oracle A I Database twenty-six A I keeps vectors inside Oracle, next to your relational data."
+   ],
+   [
+    11.476,
+    16.394,
+    "For a team that runs Oracle, that means one database to back up, and one to secure."
+   ],
+   [
+    16.894,
+    22.483,
+    "Now a vector from the wrong model arrives, with the wrong length, and we follow what Oracle does with it."
+   ],
+   [
+    23.483,
+    32.843,
+    "Oracle refuses it at insert. The column type is vector, with a dimension count and a format, such as seven hundred sixty-eight numbers as thirty-two-bit floats."
+   ],
+   [
+    33.243,
+    40.058,
+    "If you set a dimension count, a vector of a different length raises an error. A mix-up of embedding models stops at the door."
+   ],
+   [
+    40.458,
+    46.018,
+    "The relational columns sit right beside the vector, such as the source, the product and the content."
+   ],
+   [
+    46.418,
+    56.127,
+    "Float thirty-two stores each number in four bytes. Smaller formats exist too, such as int eight with one byte per number, and binary with one bit."
+   ],
+   [
+    57.127,
+    63.84,
+    "A vector column has rules of its own. It cannot be any kind of key, and it cannot have a B-tree index."
+   ],
+   [
+    64.24,
+    69.975,
+    "The raw column cannot appear in order by or group by, in join conditions, or in comparisons."
+   ],
+   [
+    70.375,
+    74.972,
+    "Order by the vector distance of the column is fine. That is how you search."
+   ],
+   [
+    75.972,
+    81.944,
+    "Write the exact search first. It is the source of truth, and it is fast enough for a few thousand rows."
+   ],
+   [
+    82.344,
+    91.038,
+    "The filter and the vector search share one statement. The where clause picks the product, and the order by ranks the rows by vector distance."
+   ],
+   [
+    91.438,
+    97.405,
+    "Vector distance returns a distance, so smaller is closer. Cosine is the default metric."
+   ],
+   [
+    97.805,
+    105.57,
+    "Dot returns the negative dot product, like the operator of pg vector. And if either input is null, the result is null too."
+   ],
+   [
+    106.57,
+    112.017,
+    "Remember the road map for H N S W. You need a desk to unfold a map on."
+   ],
+   [
+    112.417,
+    117.618,
+    "In Oracle, the desk starts with no room at all, so the map has nowhere to go."
+   ],
+   [
+    118.118,
+    125.396,
+    "Now map it. The road map is the H N S W index, and the desk is the vector pool in memory."
+   ],
+   [
+    126.396,
+    135.418,
+    "Before any H N S W index, size the vector pool. The vector memory size setting starts at zero, so the index has no place to live."
+   ],
+   [
+    135.818,
+    140.585,
+    "Ask the memory advisor for a size, and have your D B A set it."
+   ],
+   [
+    141.085,
+    145.482,
+    "Then create the H N S W index with the same metric that the queries use."
+   ],
+   [
+    145.882,
+    154.708,
+    "With a mismatch, Oracle skips the index, and runs an exact search. It still returns rows, only slower. And it does not tell you."
+   ],
+   [
+    155.708,
+    162.551,
+    "Switch the query to approximate with fetch approx, and check the plan for a vector index H N S W scan."
+   ],
+   [
+    162.951,
+    169.051,
+    "A filtered approximate query can return fewer than five rows, so your code must handle a short list."
+   ],
+   [
+    169.451,
+    178.372,
+    "Accuracy means overlap with the exact answer. If the approximate top five shares four rows with the exact top five, the accuracy is eighty percent."
+   ],
+   [
+    178.772,
+    190.266,
+    "The default target accuracy is unclear. The Oracle blog shows ninety for the memory advisor, and the Spring A I docs say ninety-five for the index. So set it yourself."
+   ],
+   [
+    190.666,
+    198.862,
+    "One more quiet trap. Parallel D M L on a table with an H N S W index quietly runs one worker at a time."
+   ],
+   [
+    199.862,
+    206.937,
+    "So, back to the vector of the wrong length. Oracle stops it at insert, and that check is a gift."
+   ],
+   [
+    207.337,
+    214.409,
+    "Exact search first. Size the pool. Match the metric. Then read the plan, and compare."
+   ],
+   [
+    214.809,
+    222.167,
+    "Next, in the lesson on similarity search, we read the scores that these queries return, and which way each one points."
+   ]
+  ],
   "w05d4-pgvector": [
    [
     0.8,
@@ -210,6 +649,626 @@
   ]
  },
  "sent": {
+  "w05d4-filter": {
+   "algieba": [
+    [
+     0.4,
+     2.833
+    ],
+    [
+     3.583,
+     7.007
+    ],
+    [
+     11.14,
+     2.366
+    ],
+    [
+     13.956,
+     1.611
+    ],
+    [
+     16.716,
+     1.718
+    ],
+    [
+     18.785,
+     2.239
+    ],
+    [
+     21.574,
+     4.668
+    ],
+    [
+     26.791,
+     3.737
+    ],
+    [
+     30.978,
+     2.023
+    ],
+    [
+     33.651,
+     4.731
+    ],
+    [
+     39.532,
+     3.325
+    ],
+    [
+     43.208,
+     3.158
+    ],
+    [
+     46.916,
+     4.841
+    ],
+    [
+     52.407,
+     1.969
+    ],
+    [
+     54.727,
+     1.735
+    ],
+    [
+     56.812,
+     2.163
+    ],
+    [
+     59.324,
+     2.516
+    ],
+    [
+     62.391,
+     1.495
+    ],
+    [
+     64.236,
+     1.95
+    ],
+    [
+     66.536,
+     2.262
+    ],
+    [
+     69.948,
+     2.094
+    ],
+    [
+     72.392,
+     4.498
+    ],
+    [
+     77.44,
+     1.684
+    ],
+    [
+     79.474,
+     2.972
+    ],
+    [
+     82.996,
+     2.367
+    ],
+    [
+     86.012,
+     2.865
+    ],
+    [
+     90.027,
+     2.476
+    ],
+    [
+     92.854,
+     4.854
+    ],
+    [
+     98.258,
+     3.819
+    ],
+    [
+     102.427,
+     4.583
+    ],
+    [
+     107.56,
+     4.092
+    ],
+    [
+     112.802,
+     2.377
+    ],
+    [
+     115.529,
+     5.22
+    ],
+    [
+     121.299,
+     6.507
+    ],
+    [
+     128.356,
+     4.794
+    ],
+    [
+     133.5,
+     2.718
+    ],
+    [
+     137.368,
+     3.388
+    ],
+    [
+     141.356,
+     3.925
+    ],
+    [
+     145.831,
+     2.58
+    ],
+    [
+     148.762,
+     1.542
+    ],
+    [
+     150.854,
+     2.08
+    ]
+   ]
+  },
+  "w05d4-index": {
+   "algieba": [
+    [
+     0.4,
+     6.041
+    ],
+    [
+     6.991,
+     3.837
+    ],
+    [
+     11.279,
+     2.279
+    ],
+    [
+     14.708,
+     1.551
+    ],
+    [
+     16.709,
+     4.32
+    ],
+    [
+     21.579,
+     6.719
+    ],
+    [
+     28.848,
+     4.245
+    ],
+    [
+     33.443,
+     2.849
+    ],
+    [
+     36.842,
+     1.543
+    ],
+    [
+     38.734,
+     2.496
+    ],
+    [
+     42.381,
+     1.633
+    ],
+    [
+     44.364,
+     3.045
+    ],
+    [
+     47.958,
+     4.363
+    ],
+    [
+     52.671,
+     2.869
+    ],
+    [
+     56.091,
+     1.793
+    ],
+    [
+     58.233,
+     4.12
+    ],
+    [
+     63.003,
+     1.9
+    ],
+    [
+     65.254,
+     1.456
+    ],
+    [
+     67.16,
+     4.548
+    ],
+    [
+     72.258,
+     1.715
+    ],
+    [
+     74.323,
+     1.38
+    ],
+    [
+     76.053,
+     3.891
+    ],
+    [
+     81.093,
+     4.514
+    ],
+    [
+     85.957,
+     4.259
+    ],
+    [
+     90.766,
+     4.389
+    ],
+    [
+     95.705,
+     3.788
+    ],
+    [
+     100.043,
+     5.135
+    ],
+    [
+     106.328,
+     4.367
+    ],
+    [
+     111.045,
+     4.414
+    ],
+    [
+     116.008,
+     4.045
+    ],
+    [
+     120.403,
+     2.463
+    ],
+    [
+     123.416,
+     5.078
+    ],
+    [
+     128.844,
+     3.234
+    ],
+    [
+     132.628,
+     2.744
+    ],
+    [
+     136.522,
+     2.322
+    ],
+    [
+     139.193,
+     2.683
+    ],
+    [
+     142.226,
+     3.777
+    ],
+    [
+     146.553,
+     3.179
+    ],
+    [
+     150.083,
+     0.978
+    ],
+    [
+     151.511,
+     3.522
+    ],
+    [
+     155.582,
+     2.672
+    ],
+    [
+     158.605,
+     4.847
+    ],
+    [
+     164.102,
+     6.961
+    ],
+    [
+     171.613,
+     1.596
+    ],
+    [
+     173.558,
+     2.189
+    ],
+    [
+     176.898,
+     1.636
+    ],
+    [
+     178.884,
+     2.149
+    ],
+    [
+     181.383,
+     3.012
+    ],
+    [
+     184.945,
+     2.975
+    ],
+    [
+     188.27,
+     3.998
+    ],
+    [
+     192.818,
+     5.741
+    ],
+    [
+     199.109,
+     2.547
+    ],
+    [
+     202.005,
+     2.67
+    ],
+    [
+     205.825,
+     1.55
+    ],
+    [
+     207.725,
+     2.699
+    ],
+    [
+     210.774,
+     1.105
+    ],
+    [
+     212.429,
+     3.233
+    ],
+    [
+     216.112,
+     3.044
+    ],
+    [
+     219.706,
+     2.831
+    ]
+   ]
+  },
+  "w05d4-oracle": {
+   "algieba": [
+    [
+     0.4,
+     4.832
+    ],
+    [
+     5.582,
+     5.344
+    ],
+    [
+     11.476,
+     4.768
+    ],
+    [
+     16.894,
+     5.438
+    ],
+    [
+     23.483,
+     1.988
+    ],
+    [
+     25.821,
+     6.872
+    ],
+    [
+     33.243,
+     3.692
+    ],
+    [
+     37.285,
+     2.623
+    ],
+    [
+     40.458,
+     5.41
+    ],
+    [
+     46.418,
+     3.019
+    ],
+    [
+     49.787,
+     6.19
+    ],
+    [
+     57.127,
+     1.992
+    ],
+    [
+     59.47,
+     4.22
+    ],
+    [
+     64.24,
+     5.585
+    ],
+    [
+     70.375,
+     2.867
+    ],
+    [
+     73.592,
+     1.23
+    ],
+    [
+     75.972,
+     1.705
+    ],
+    [
+     78.026,
+     3.768
+    ],
+    [
+     82.344,
+     3.061
+    ],
+    [
+     85.756,
+     5.133
+    ],
+    [
+     91.438,
+     3.693
+    ],
+    [
+     95.481,
+     1.774
+    ],
+    [
+     97.805,
+     4.339
+    ],
+    [
+     102.494,
+     2.925
+    ],
+    [
+     106.57,
+     2.607
+    ],
+    [
+     109.527,
+     2.34
+    ],
+    [
+     112.417,
+     5.051
+    ],
+    [
+     118.118,
+     1.155
+    ],
+    [
+     119.722,
+     5.524
+    ],
+    [
+     126.396,
+     3.82
+    ],
+    [
+     130.567,
+     4.701
+    ],
+    [
+     135.818,
+     4.617
+    ],
+    [
+     141.085,
+     4.247
+    ],
+    [
+     145.882,
+     4.175
+    ],
+    [
+     150.407,
+     2.485
+    ],
+    [
+     153.241,
+     1.316
+    ],
+    [
+     155.708,
+     6.693
+    ],
+    [
+     162.951,
+     5.95
+    ],
+    [
+     169.451,
+     2.601
+    ],
+    [
+     172.402,
+     5.82
+    ],
+    [
+     178.772,
+     2.227
+    ],
+    [
+     181.348,
+     6.952
+    ],
+    [
+     188.751,
+     1.366
+    ],
+    [
+     190.666,
+     1.546
+    ],
+    [
+     192.662,
+     6.05
+    ],
+    [
+     199.862,
+     2.597
+    ],
+    [
+     202.809,
+     3.978
+    ],
+    [
+     207.337,
+     1.266
+    ],
+    [
+     209.053,
+     0.87
+    ],
+    [
+     210.373,
+     1.03
+    ],
+    [
+     211.952,
+     2.307
+    ],
+    [
+     214.809,
+     7.208
+    ]
+   ]
+  },
   "w05d4-pgvector": {
    "algieba": [
     [
@@ -432,6 +1491,9 @@
   }
  },
  "vlen": {
+  "w05d4-filter": "2:33",
+  "w05d4-index": "3:43",
+  "w05d4-oracle": "3:42",
   "w05d4-pgvector": "3:15"
  },
  "listen": {

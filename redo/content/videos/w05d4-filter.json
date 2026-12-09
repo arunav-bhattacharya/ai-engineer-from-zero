@@ -1,0 +1,72 @@
+{
+ "slug": "w05d4-filter",
+ "title": "Why a filtered top 10 returns 4 rows",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The index is in use now, so add a filter. A customer asks about AutoPay, and your code asks for the ten closest chunks, only for the AutoPay product.",
+    "One chunk in ten belongs to AutoPay. Now we count the rows that come back."
+   ]
+  },
+  {
+   "id": "four",
+   "beat": "SHOW",
+   "lines": [
+    "About four rows come back. Nobody notices, because nothing failed.",
+    "With an approximate index, Postgres applies the where clause after the index scan.",
+    "The scan returns about ef search candidates, forty by default. Then the filter throws most of them away.",
+    "So if ten percent of rows match, you get about four rows on average, even with a limit of ten."
+   ]
+  },
+  {
+   "id": "net",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a fishing boat with a net that holds forty fish. You want ten salmon, and one fish in ten is a salmon.",
+    "You haul in the net once, throw back everything else, and land about four salmon.",
+    "Now map it, part by part. The net is ef search. One haul is one index scan. The salmon are the rows that pass the filter.",
+    "The picture breaks at one point. A fisher sees a short catch at once. Your code gets four rows, and no warning."
+   ]
+  },
+  {
+   "id": "demo",
+   "beat": "SHOW",
+   "lines": [
+    "The filter demo for this lesson shows it. On our test Postgres, the search with the index returned two to eight rows.",
+    "The exact search returned ten rows. The vectors are random, so the first count moves on every run.",
+    "You get fewer results, and you can lose the good ones.",
+    "So check the row count of every filtered vector search."
+   ]
+  },
+  {
+   "id": "fixes",
+   "beat": "SHOW",
+   "lines": [
+    "The pg vector readme gives four fixes. The first fix is iterative scans, in version zero point eight point zero and later.",
+    "Set the iterative scan to strict order, or relaxed order. The scan keeps going until enough rows pass, up to twenty thousand rows by default.",
+    "Back on the boat, the crew hauls the net again, until ten salmon are on deck."
+   ]
+  },
+  {
+   "id": "narrow",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The other three fixes narrow the search first. A partial index covers a few common filter values, such as only the AutoPay product.",
+    "Partitions help with many filter values, such as one partition per tenant, one customer company in a shared system.",
+    "And a plain B-tree index on the filter column helps when the filter matches few rows. Postgres can then search those rows exactly."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, why did a top ten return four rows? The filter ran after the scan, and threw most candidates away.",
+    "Keep scanning, or narrow the search first. And check the row count.",
+    "Next, we run the same search in Oracle."
+   ]
+  }
+ ]
+}

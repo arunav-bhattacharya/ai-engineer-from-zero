@@ -8,7 +8,7 @@
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { ask: 'The question', team: 'A team and a mechanic', read: 'Monday and Tuesday', fix: 'Wednesday and Thursday', ship: 'Friday, and all week', guess: 'Make a guess', gap: 'Ads lag the work', moral: 'The moral' };
+  var BEAT = { ask: 'A week with the team', team: 'A team and a mechanic', read: 'Monday and Tuesday', fix: 'Wednesday and Thursday', ship: 'Friday, and all week', guess: 'Make a guess', gap: 'Ads lag the work', moral: 'The moral' };
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
   function fade(svg, a) { return a <= 0 ? '' : (a >= 1 ? svg : '<g opacity="' + a.toFixed(3) + '">' + svg + '</g>'); }
@@ -52,8 +52,8 @@
       var ents = D.Docs({ x: J.ads.x, y: J.ads.y, count: 889, highlight: on(0) && !on(1) }) + D.Person({ x: J.you.x, y: J.you.y, role: 'engineer', face: 'right', highlight: on(1) && !on(2) }) +
         fade(D.Stopwatch({ x: J.watch.x, y: J.watch.y, value: .3, highlight: on(2) }), on(2) ? 1 : .35);
       var over = name(J.ads, 'The ads: apps on models', 'file') + name(J.you, 'An AI engineer', 'user') + name(J.watch, 'Their hours: ?', 'clock');
-      over += rail('What does the work look like, day by day?', 'ink', inA(lt, L[0] + .6) * (on(2) ? 0 : 1), 0);
-      over += chat(-150, -110, 'Prompts, all day long?', 'ask', inA(lt, L[1]), 'you');
+      over += rail('One week with the PayRiver assistant team', 'ink', inA(lt, L[0] + .3) * (on(2) ? 0 : 1), 0);
+      over += chat(-150, -110, 'Prompts, all day long?', 'ask', inA(lt, L[1] + 1.6), 'you');
       over += pill(240, -110, 'no study measures the hours', 'danger', inA(lt, L[2] + .3));
       over += pill(240, -78, 'a sketch: job ads + practitioners', 'sand', inA(lt, L[2] + 3));
       var pk = ride(a.pts, lt, L[0] + .4, 1.2, 'write') + loop(b.pts, lt, L[2] + .3, 99, 1.2, 'msg');
@@ -67,7 +67,7 @@
       var over = name(T.cust, 'Customers', 'user') + name(T.app, 'PayRiver support assistant', 'server') + name(T.llm, 'A model', 'zap') + fade(name(T.tool, 'A car mechanic'), inA(lt, L[2]));
       over += rail('A support assistant for a bill-payment app', 'ink', inA(lt, L[0] + .4) * (on(2) ? 0 : 1), 0);
       over += chat(-290, -110, 'When is my bill due?', 'ask', inA(lt, L[1]), 'customer');
-      over += pill(-112, -40, 'not always right', 'danger', inA(lt, L[1] + 2.4));
+      over += pill(-112, -40, 'not always right', 'danger', inA(lt, L[1] + 3.8));
       over += pill(270, 30, 'listen to the complaints', 'sand', inA(lt, L[2] + 2.2));
       over += pill(270, 62, 'find the most common fault', 'sand', inA(lt, L[2] + 3.6));
       over += pill(270, 94, 'fix it, test drive it', 'sand', inA(lt, L[2] + 5));
@@ -85,13 +85,13 @@
         big(D.Trays({ x: C.trays.x, y: C.trays.y, bins: bins, highlight: on(2) }), C.trays, TK);
       var over = name(C.log, '40 real conversations', 'file') + name(C.lens, 'You read', 'eye') + name(C.trays, 'Groups of failures', null, on(3) ? 'mint' : 'plain');
       over += pill(-200, -130, 'Monday · read 40 real conversations', 'sand', inA(lt, L[0] + .2));
-      over += pill(-200, -98, 'note each place it went wrong', 'sand', inA(lt, L[0] + 3.2));
+      over += pill(-200, -98, 'note each place it went wrong', 'sand', inA(lt, L[0] + 4.4));
       over += pill(-210, 150, 'conversations = the complaints', 'violet', inA(lt, L[1] + .4));
       over += pill(240, -130, 'Tuesday · group the notes', 'sand', inA(lt, L[2] + .2));
       over += pill(-210, 182, 'biggest group = the common fault', 'violet', inA(lt, L[2] + 2.4));
       over += pill(240, -98, 'biggest: found the wrong document', 'danger', inA(lt, L[2] + 4.5));
-      over += pill(240, 130, 'focus of the week: retrieval', 'mint', inA(lt, L[3] + .4));
-      over += pill(240, 162, 'retrieval finds the right document', 'plain', inA(lt, L[3] + 3));
+      over += pill(240, 130, 'focus of the week: retrieval, the R in RAG', 'mint', inA(lt, L[3] + .4));
+      over += pill(240, 162, 'retrieval finds the right document', 'plain', inA(lt, L[3] + 3.4));
       var pk = loop(a.pts, lt, L[0] + .5, L[2], 1.2, 'write') + loop(b.pts, lt, L[2] + .2, L[3], 0.9, 'write');
       return { links: a.svg + b.svg, ents: ents, packets: pk, over: over };
     },
@@ -100,7 +100,7 @@
       var a = D.Connect(F.docs, F.chunks, {}), b = D.Connect(F.chunks, F.gate, {}), c = D.Connect(F.gate, F.sc, {});
       var cards = [{ c: BLUE, head: true, n: 1 }, { c: GREEN, head: true, n: 2, lit: on(1) }, { c: ORANGE, head: true, n: 3 }];
       var ents = D.Docs({ x: F.docs.x, y: F.docs.y, count: 3, highlight: during(0, 1) }) + D.Chunks({ x: F.chunks.x, y: F.chunks.y, cards: cards, highlight: during(0, 1) }) +
-        D.Gate({ x: F.gate.x, y: F.gate.y, state: on(1) ? 'open' : 'closed', highlight: during(1, 3) }) +
+        D.Gate({ x: F.gate.x, y: F.gate.y, state: on(1) ? 'open' : 'closed' }) +
         fade(D.Scales({ x: F.sc.x, y: F.sc.y, tilt: 0, left: 'purple', right: 'green', highlight: on(3) }), inA(lt, L[3]));
       var over = name(F.docs, 'Help documents', 'file') + name(F.chunks, 'Small pieces') + name(F.gate, 'Eval suite', null, during(1, 3) ? 'mint' : 'plain') +
         fade(name(F.sc, 'Two models, the same evals'), inA(lt, L[3]));
@@ -152,7 +152,7 @@
       var a = D.Connect(O.ads, O.odds, {});
       var ents = D.Docs({ x: O.ads.x, y: O.ads.y, count: 889, highlight: on(1) && !on(2) }) + D.Odds({ x: O.odds.x, y: O.odds.y, gap: 5, max: 160, pct: true, bars: bars, pick: 0, highlight: on(2) && !on(3) });
       var over = name(O.ads, 'January 2026 ads', 'file') + P({ x: 150, y: 70, text: 'Time on evals, and the ads that ask for them' });
-      over += rail('So the ads ask for evals? Well, barely.', 'ink', inA(lt, L[0] + .2) * (on(3) ? 0 : 1), 0);
+      over += rail('The skill that barely showed up in the ads: evals', 'ink', inA(lt, L[0] + .2) * (on(3) ? 0 : 1), 0);
       over += pill(-220, -100, 'only 4.5% mentioned evaluation', 'danger', inA(lt, L[1] + 3.4));
       over += pill(-220, -68, 'the ads lag the real work', 'sand', inA(lt, L[2] + .2));
       over += pill(-220, -36, 'good news: few candidates prepare', 'mint', inA(lt, L[2] + 2.8));
@@ -169,7 +169,7 @@
       var over = rail('Prompts all day? No.', 'ink', inA(lt, L[0] + .3) * (on(1) ? 0 : 1), 0);
       over += rail('Read the outputs, measure, and fix', 'mint', inA(lt, L[1] + .2), 0);
       over += pill(0, 150, 'like the mechanic: listen, find the fault, fix, test, watch', 'violet', inA(lt, L[2] + .3));
-      over += pill(0, 186, 'next: why your backend skills carry over', 'sand', inA(lt, L[3]));
+      over += pill(0, 186, 'next: which of your skills carry over', 'sand', inA(lt, L[3] + 3.6));
       return { links: '', ents: ents, packets: '', over: over, grid: false };
     }
   };

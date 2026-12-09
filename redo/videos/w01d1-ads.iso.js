@@ -7,7 +7,7 @@
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { ask: 'The question', pile: 'A pile of ads', sort: 'A mail room', prod: 'In production', guess: 'Make a guess', trust: 'How far to trust it', moral: 'The moral' };
+  var BEAT = { ask: 'A fair follow-up', pile: 'A pile of ads', sort: 'A mail room', prod: 'In production', guess: 'Make a guess', trust: 'How far to trust it', moral: 'The moral' };
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
   function fade(svg, a) { return a <= 0 ? '' : (a >= 1 ? svg : '<g opacity="' + a.toFixed(3) + '">' + svg + '</g>'); }
@@ -50,14 +50,14 @@
       var on = function (i) { return lt >= L[i]; };
       var a = D.Connect(A.boss, A.ad, {}), b = D.Connect(A.ad, A.you, {});
       var ents = D.Person({ x: A.boss.x, y: A.boss.y, role: 'person', face: 'right', highlight: on(0) && !on(2) }) +
-        D.Docs({ x: A.ad.x, y: A.ad.y, count: 1, highlight: on(2) }) + D.Person({ x: A.you.x, y: A.you.y, role: 'engineer', face: 'left' });
-      var over = name(A.boss, 'Your manager', 'user') + name(A.ad, 'One job ad', 'file') + name(A.you, 'You', 'user');
-      over += rail('PayRiver: one more question', 'ink', inA(lt, L[0]) * (on(1) ? 0 : 1), 0);
-      over += chat(-170, -120, 'What do AI engineer jobs actually ask for?', 'ask', inA(lt, L[1]), 'manager');
-      over += pill(-56, 146, 'one team', 'sand', inA(lt, L[2] + .6));
-      over += pill(-56, 178, 'one wish list', 'sand', inA(lt, L[2] + 1.6));
-      over += rail('What does a big pile of ads say?', 'violet', inA(lt, L[2] + 3.4), 0);
-      var pk = ride(a.pts, lt, L[1] + .4, 1.2, 'msg') + ride(b.pts, lt, L[2] + .3, 1.2, 'write');
+        D.Docs({ x: A.ad.x, y: A.ad.y, count: 3, highlight: on(1) && !on(2) }) + D.Person({ x: A.you.x, y: A.you.y, role: 'engineer', face: 'left' });
+      var over = name(A.boss, 'Your manager', 'user') + name(A.ad, 'The 3 ads from Monday', 'file') + name(A.you, 'You', 'user');
+      over += rail('PayRiver: a fair follow-up', 'ink', inA(lt, L[0]) * (on(2) ? 0 : 1), 0);
+      over += chat(-170, -120, 'How many real jobs have each shape?', 'ask', inA(lt, L[0] + .4), 'manager');
+      over += pill(-56, 146, 'one team', 'sand', inA(lt, L[1] + 1.6));
+      over += pill(-56, 178, 'one wish list', 'sand', inA(lt, L[1] + 2.8));
+      over += rail('What does a big pile of ads say?', 'violet', inA(lt, L[2] + .3), 0);
+      var pk = ride(a.pts, lt, L[0] + .6, 1.2, 'msg') + ride(b.pts, lt, L[1] + .3, 1.2, 'write');
       return { links: a.svg + b.svg, ents: ents, packets: pk, over: over };
     },
     pile: function (lt, L) {
@@ -68,7 +68,7 @@
         fade(D.Lens({ x: B.lens.x, y: B.lens.y, highlight: during(2, 3) }), on(2) ? 1 : .35);
       var over = name(B.globe, 'AI Shipping Labs', 'globe') + name(B.pile, on(1) ? '889 AI engineer ads' : 'A pile of job ads', 'file', on(3) ? 'mint' : 'plain') +
         fade(pill(116, -14, 'Read one at a time', 'plain', 1), on(2) ? 1 : .35);
-      over += rail('Start with something you know', 'ink', inA(lt, L[0]) * (on(1) ? 0 : 1), 0);
+      over += rail('Start with a pile of job ads', 'ink', inA(lt, L[0]) * (on(1) ? 0 : 1), 0);
       over += pill(-250, 110, '5 cities, US and Europe', 'sand', inA(lt, L[1] + 2.4));
       over += pill(-250, 142, 'January 2026', 'sand', inA(lt, L[1] + 4.4));
       over += pill(250, -60, 'the titles change', 'danger', inA(lt, L[2] + 2.6));
@@ -89,6 +89,7 @@
       over += pill(-230, -98, 'each cubby = one kind of role', 'violet', inA(lt, L[1] + 1.6));
       over += pill(-230, -66, 'letters in a cubby = its share', 'violet', inA(lt, L[1] + 3.6));
       over += pill(230, -60, '1 · apps on models (RAG, agents): about 70%', 'mint', inA(lt, L[2] + .4));
+      over += pill(230, -92, 'the PayRiver assistant goes here', 'plain', inA(lt, L[2] + 4) * (on(3) ? 0 : 1));
       over += pill(230, -28, '2 · platform and backend: about 28.5%', 'sand', inA(lt, L[3] + .4));
       over += pill(230, 4, '3 · classic model training: under 2%', 'danger', inA(lt, L[4] + .4));
       var pk = '';
@@ -123,6 +124,7 @@
       over += rail('Which AI skill did the ads ask for most? Pause and guess.', 'violet', inA(lt, L[0] + .3) * (on(1) ? 0 : 1), 0);
       over += pill(-190, -100, 'RAG: look up your own documents', 'mint', inA(lt, L[1] + 2.4));
       over += pill(-190, -68, 'and hand the right parts to the model', 'mint', inA(lt, L[1] + 3.4));
+      over += pill(-190, -36, 'PayRiver: its help documents', 'sand', inA(lt, L[1] + 7.2));
       over += pill(270, -110, 'small asks', 'sand', inA(lt, L[3] + 3.6));
       var pk = loop(a.pts, lt, L[0] + .6, L[1], 1.2, 'write');
       return { links: a.svg, ents: ents, packets: pk, over: over };
@@ -160,11 +162,12 @@
         bigTrays({ x: Z.trays.x, y: Z.trays.y, bins: bins(3, on(1) ? 0 : -1), highlight: on(1) && !on(3) }) +
         D.Person({ x: Z.you.x, y: Z.you.y, role: 'engineer', face: 'left', highlight: on(3) });
       var over = name(Z.boss, 'Your manager', 'user') + name(Z.trays, '889 ads, sorted') + name(Z.you, 'You', 'user', on(3) ? 'mint' : 'plain');
-      over += chat(-226, -120, 'What do AI engineer jobs ask for?', 'ask', inA(lt, L[0] + .3) * (on(1) ? 0 : 1), 'manager');
+      over += chat(-226, -120, 'How many real jobs have each shape?', 'ask', inA(lt, L[0] + .3) * (on(1) ? 0 : 1), 'manager');
       over += pill(240, -110, 'about 70% build apps on models', 'mint', inA(lt, L[1] + .2));
       over += pill(240, -78, 'under 2% train them', 'sand', inA(lt, L[1] + 2.4));
       over += pill(240, -46, 'top skills: RAG, prompts, model APIs', 'violet', inA(lt, L[2] + .2));
-      over += pill(200, 150, 'next: a typical week of that work', 'violet', inA(lt, L[3]));
+      over += pill(240, -14, 'barely there: evals', 'danger', inA(lt, L[2] + 3.4));
+      over += pill(200, 150, 'next: a week with the PayRiver assistant team', 'violet', inA(lt, L[3] + .4));
       over += rail('What the ads ask for', 'ink', inA(lt, L[1]), 0);
       var pk = loop(a.pts, lt, L[0] + .4, L[1] + 2, 1.2, 'msg') + loop(b.pts, lt, L[1] + .4, 99, 1.2, 'write');
       return { links: a.svg + b.svg, ents: ents, packets: pk, over: over };

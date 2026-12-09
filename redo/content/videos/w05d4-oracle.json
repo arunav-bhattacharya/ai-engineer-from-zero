@@ -1,0 +1,84 @@
+{
+ "slug": "w05d4-oracle",
+ "title": "The same search in Oracle 26ai",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The same search also runs in Oracle, and many payments teams already run Oracle. Oracle A I Database twenty-six A I keeps vectors inside Oracle, next to your relational data.",
+    "For a team that runs Oracle, that means one database to back up, and one to secure.",
+    "Now a vector from the wrong model arrives, with the wrong length, and we follow what Oracle does with it."
+   ]
+  },
+  {
+   "id": "table",
+   "beat": "SHOW",
+   "lines": [
+    "Oracle refuses it at insert. The column type is vector, with a dimension count and a format, such as seven hundred sixty-eight numbers as thirty-two-bit floats.",
+    "If you set a dimension count, a vector of a different length raises an error. A mix-up of embedding models stops at the door.",
+    "The relational columns sit right beside the vector, such as the source, the product and the content.",
+    "Float thirty-two stores each number in four bytes. Smaller formats exist too, such as int eight with one byte per number, and binary with one bit."
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "SHOW",
+   "lines": [
+    "A vector column has rules of its own. It cannot be any kind of key, and it cannot have a B-tree index.",
+    "The raw column cannot appear in order by or group by, in join conditions, or in comparisons.",
+    "Order by the vector distance of the column is fine. That is how you search."
+   ]
+  },
+  {
+   "id": "exact",
+   "beat": "SHOW",
+   "lines": [
+    "Write the exact search first. It is the source of truth, and it is fast enough for a few thousand rows.",
+    "The filter and the vector search share one statement. The where clause picks the product, and the order by ranks the rows by vector distance.",
+    "Vector distance returns a distance, so smaller is closer. Cosine is the default metric.",
+    "Dot returns the negative dot product, like the operator of pg vector. And if either input is null, the result is null too."
+   ]
+  },
+  {
+   "id": "desk",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Remember the road map for H N S W. You need a desk to unfold a map on.",
+    "In Oracle, the desk starts with no room at all, so the map has nowhere to go.",
+    "Now map it. The road map is the H N S W index, and the desk is the vector pool in memory."
+   ]
+  },
+  {
+   "id": "pool",
+   "beat": "BREAK",
+   "lines": [
+    "Before any H N S W index, size the vector pool. The vector memory size setting starts at zero, so the index has no place to live.",
+    "Ask the memory advisor for a size, and have your D B A set it.",
+    "Then create the H N S W index with the same metric that the queries use.",
+    "With a mismatch, Oracle skips the index, and runs an exact search. It still returns rows, only slower. And it does not tell you."
+   ]
+  },
+  {
+   "id": "approx",
+   "beat": "SHOW + GUARDRAIL",
+   "lines": [
+    "Switch the query to approximate with fetch approx, and check the plan for a vector index H N S W scan.",
+    "A filtered approximate query can return fewer than five rows, so your code must handle a short list.",
+    "Accuracy means overlap with the exact answer. If the approximate top five shares four rows with the exact top five, the accuracy is eighty percent.",
+    "The default target accuracy is unclear. The Oracle blog shows ninety for the memory advisor, and the Spring A I docs say ninety-five for the index. So set it yourself.",
+    "One more quiet trap. Parallel D M L on a table with an H N S W index quietly runs one worker at a time."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the vector of the wrong length. Oracle stops it at insert, and that check is a gift.",
+    "Exact search first. Size the pool. Match the metric. Then read the plan, and compare.",
+    "Next, in the lesson on similarity search, we read the scores that these queries return, and which way each one points."
+   ]
+  }
+ ]
+}

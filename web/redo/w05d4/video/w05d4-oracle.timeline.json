@@ -1,0 +1,216 @@
+{
+ "slug": "w05d4-oracle",
+ "title": "The same search in Oracle 26ai",
+ "duration": 222.767,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 23.083,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 11.076,
+     "text": "The same search also runs in Oracle, and many payments teams already run Oracle. Oracle A I Database twenty-six A I keeps vectors inside Oracle, next to your relational data."
+    },
+    {
+     "start": 11.476,
+     "end": 16.394,
+     "text": "For a team that runs Oracle, that means one database to back up, and one to secure."
+    },
+    {
+     "start": 16.894,
+     "end": 22.483,
+     "text": "Now a vector from the wrong model arrives, with the wrong length, and we follow what Oracle does with it."
+    }
+   ]
+  },
+  {
+   "id": "table",
+   "beat": "SHOW",
+   "start": 23.083,
+   "end": 56.727,
+   "lines": [
+    {
+     "start": 23.483,
+     "end": 32.843,
+     "text": "Oracle refuses it at insert. The column type is vector, with a dimension count and a format, such as seven hundred sixty-eight numbers as thirty-two-bit floats."
+    },
+    {
+     "start": 33.243,
+     "end": 40.058,
+     "text": "If you set a dimension count, a vector of a different length raises an error. A mix-up of embedding models stops at the door."
+    },
+    {
+     "start": 40.458,
+     "end": 46.018,
+     "text": "The relational columns sit right beside the vector, such as the source, the product and the content."
+    },
+    {
+     "start": 46.418,
+     "end": 56.127,
+     "text": "Float thirty-two stores each number in four bytes. Smaller formats exist too, such as int eight with one byte per number, and binary with one bit."
+    }
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "SHOW",
+   "start": 56.727,
+   "end": 75.572,
+   "lines": [
+    {
+     "start": 57.127,
+     "end": 63.84,
+     "text": "A vector column has rules of its own. It cannot be any kind of key, and it cannot have a B-tree index."
+    },
+    {
+     "start": 64.24,
+     "end": 69.975,
+     "text": "The raw column cannot appear in order by or group by, in join conditions, or in comparisons."
+    },
+    {
+     "start": 70.375,
+     "end": 74.972,
+     "text": "Order by the vector distance of the column is fine. That is how you search."
+    }
+   ]
+  },
+  {
+   "id": "exact",
+   "beat": "SHOW",
+   "start": 75.572,
+   "end": 106.17,
+   "lines": [
+    {
+     "start": 75.972,
+     "end": 81.944,
+     "text": "Write the exact search first. It is the source of truth, and it is fast enough for a few thousand rows."
+    },
+    {
+     "start": 82.344,
+     "end": 91.038,
+     "text": "The filter and the vector search share one statement. The where clause picks the product, and the order by ranks the rows by vector distance."
+    },
+    {
+     "start": 91.438,
+     "end": 97.405,
+     "text": "Vector distance returns a distance, so smaller is closer. Cosine is the default metric."
+    },
+    {
+     "start": 97.805,
+     "end": 105.57,
+     "text": "Dot returns the negative dot product, like the operator of pg vector. And if either input is null, the result is null too."
+    }
+   ]
+  },
+  {
+   "id": "desk",
+   "beat": "ANALOGY + MAP",
+   "start": 106.17,
+   "end": 125.996,
+   "lines": [
+    {
+     "start": 106.57,
+     "end": 112.017,
+     "text": "Remember the road map for H N S W. You need a desk to unfold a map on."
+    },
+    {
+     "start": 112.417,
+     "end": 117.618,
+     "text": "In Oracle, the desk starts with no room at all, so the map has nowhere to go."
+    },
+    {
+     "start": 118.118,
+     "end": 125.396,
+     "text": "Now map it. The road map is the H N S W index, and the desk is the vector pool in memory."
+    }
+   ]
+  },
+  {
+   "id": "pool",
+   "beat": "BREAK",
+   "start": 125.996,
+   "end": 155.308,
+   "lines": [
+    {
+     "start": 126.396,
+     "end": 135.418,
+     "text": "Before any H N S W index, size the vector pool. The vector memory size setting starts at zero, so the index has no place to live."
+    },
+    {
+     "start": 135.818,
+     "end": 140.585,
+     "text": "Ask the memory advisor for a size, and have your D B A set it."
+    },
+    {
+     "start": 141.085,
+     "end": 145.482,
+     "text": "Then create the H N S W index with the same metric that the queries use."
+    },
+    {
+     "start": 145.882,
+     "end": 154.708,
+     "text": "With a mismatch, Oracle skips the index, and runs an exact search. It still returns rows, only slower. And it does not tell you."
+    }
+   ]
+  },
+  {
+   "id": "approx",
+   "beat": "SHOW + GUARDRAIL",
+   "start": 155.308,
+   "end": 199.462,
+   "lines": [
+    {
+     "start": 155.708,
+     "end": 162.551,
+     "text": "Switch the query to approximate with fetch approx, and check the plan for a vector index H N S W scan."
+    },
+    {
+     "start": 162.951,
+     "end": 169.051,
+     "text": "A filtered approximate query can return fewer than five rows, so your code must handle a short list."
+    },
+    {
+     "start": 169.451,
+     "end": 178.372,
+     "text": "Accuracy means overlap with the exact answer. If the approximate top five shares four rows with the exact top five, the accuracy is eighty percent."
+    },
+    {
+     "start": 178.772,
+     "end": 190.266,
+     "text": "The default target accuracy is unclear. The Oracle blog shows ninety for the memory advisor, and the Spring A I docs say ninety-five for the index. So set it yourself."
+    },
+    {
+     "start": 190.666,
+     "end": 198.862,
+     "text": "One more quiet trap. Parallel D M L on a table with an H N S W index quietly runs one worker at a time."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 199.462,
+   "end": 222.767,
+   "lines": [
+    {
+     "start": 199.862,
+     "end": 206.937,
+     "text": "So, back to the vector of the wrong length. Oracle stops it at insert, and that check is a gift."
+    },
+    {
+     "start": 207.337,
+     "end": 214.409,
+     "text": "Exact search first. Size the pool. Match the metric. Then read the plan, and compare."
+    },
+    {
+     "start": 214.809,
+     "end": 222.167,
+     "text": "Next, in the lesson on similarity search, we read the scores that these queries return, and which way each one points."
+    }
+   ]
+  }
+ ]
+}
