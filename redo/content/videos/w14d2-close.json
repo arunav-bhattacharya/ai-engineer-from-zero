@@ -1,0 +1,93 @@
+{
+ "slug": "w14d2-close",
+ "title": "Failure handling, evals and the close",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "The request path has six steps, and any of them can fail. Say that the model provider times out at peak.",
+    "What does the user see? And when the clock runs down, how do you close the interview?"
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Backend work already gave you the first answers. Set a timeout on every hop.",
+    "Then retry with bounds and jitter. Bounded means a few tries at most. Jittered means a random wait, so the clients do not all retry at once."
+   ]
+  },
+  {
+   "id": "fallback",
+   "beat": "SHOW",
+   "lines": [
+    "Put a circuit breaker on each model provider. It stops the calls to a failing provider for a while.",
+    "Then fail over to a second model or a second provider. If both fail, a degraded mode serves search results only, or answers from a cache.",
+    "And keep a human handoff that always works."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Picture a restaurant on a busy night when the main oven fails. Still, the kitchen does not close.",
+    "Cooks move the dishes to the second oven. If that one fails too, the kitchen serves the cold menu. And a manager comes out to talk to any guest.",
+    "Map it. The oven is the model provider. The second oven is failover. The cold menu is the degraded mode. The manager is the human handoff.",
+    "Where the picture breaks: a guest sees a cold dish at once. But a user cannot always see a wrong answer. So the answers need checks."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "One obvious check: an L L M judge grades every answer before it goes out. A judge is a second model call that grades the answer.",
+    "But at forty-six calls each second, that doubles the model calls, and it adds latency to every reply."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "In September twenty twenty-four, DoorDash wrote up a cheaper design for its support bot. Pause and guess. How do you check every answer, with no judge on every answer?",
+    "Two tiers. A cheap check compares every answer with the source chunks. A judge runs only when that first check flags an answer.",
+    "DoorDash reported that hallucinations fell ninety percent, and severe compliance issues fell ninety-nine percent. Answers that still failed went to human agents."
+   ]
+  },
+  {
+   "id": "human",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So the human path is a requirement. In May twenty twenty-five, after complaints about generic answers, a large payments company turned back to human reps.",
+    "During the same month, its C E O said that customers always need the option to speak with a human."
+   ]
+  },
+  {
+   "id": "evals",
+   "beat": "NAME",
+   "lines": [
+    "Then name the eval plan. Offline evals run on a frozen test set before a release.",
+    "Measure recall at k on labeled questions. Next, a judge scores faithfulness, and you check that judge against human labels.",
+    "By contrast, online evals run on live traffic. Watch the handoff rate, the refusal rate, and the cost per successful answer."
+   ]
+  },
+  {
+   "id": "close",
+   "beat": "SHOW",
+   "lines": [
+    "Then close in three lines. First, what you optimized for, with a number: about fifteen and a half thousand dollars a day, down from sixty thousand.",
+    "Second, the main risk: a wrong answer that sounds sure. Third, the main trade off: the judge adds latency, but only to the answers that the first check flags."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So what does the user see when the provider times out? A second model, then search results, then a person. Never a dead end.",
+    "And you end the round in three lines: the goal with a number, the risk, and the trade off.",
+    "Next, the lesson called System design: agent platform runs the same kind of round for an agent."
+   ]
+  }
+ ]
+}

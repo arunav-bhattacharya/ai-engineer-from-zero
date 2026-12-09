@@ -1,0 +1,217 @@
+{
+ "slug": "w14d2-close",
+ "title": "Failure handling, evals and the close",
+ "duration": 208.746,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 12.62,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 6.926,
+     "text": "The request path has six steps, and any of them can fail. Say that the model provider times out at peak."
+    },
+    {
+     "start": 7.326,
+     "end": 12.02,
+     "text": "What does the user see? And when the clock runs down, how do you close the interview?"
+    }
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "start": 12.62,
+   "end": 28.105,
+   "lines": [
+    {
+     "start": 13.02,
+     "end": 17.914,
+     "text": "Backend work already gave you the first answers. Set a timeout on every hop."
+    },
+    {
+     "start": 18.414,
+     "end": 27.505,
+     "text": "Then retry with bounds and jitter. Bounded means a few tries at most. Jittered means a random wait, so the clients do not all retry at once."
+    }
+   ]
+  },
+  {
+   "id": "fallback",
+   "beat": "SHOW",
+   "start": 28.105,
+   "end": 47.51,
+   "lines": [
+    {
+     "start": 28.505,
+     "end": 34.086,
+     "text": "Put a circuit breaker on each model provider. It stops the calls to a failing provider for a while."
+    },
+    {
+     "start": 34.586,
+     "end": 44.221,
+     "text": "Then fail over to a second model or a second provider. If both fail, a degraded mode serves search results only, or answers from a cache."
+    },
+    {
+     "start": 44.621,
+     "end": 46.91,
+     "text": "And keep a human handoff that always works."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 47.51,
+   "end": 82.071,
+   "lines": [
+    {
+     "start": 47.91,
+     "end": 53.77,
+     "text": "Picture a restaurant on a busy night when the main oven fails. Still, the kitchen does not close."
+    },
+    {
+     "start": 54.17,
+     "end": 61.888,
+     "text": "Cooks move the dishes to the second oven. If that one fails too, the kitchen serves the cold menu. And a manager comes out to talk to any guest."
+    },
+    {
+     "start": 62.288,
+     "end": 73.218,
+     "text": "Map it. The oven is the model provider. The second oven is failover. The cold menu is the degraded mode. The manager is the human handoff."
+    },
+    {
+     "start": 73.618,
+     "end": 81.471,
+     "text": "Where the picture breaks: a guest sees a cold dish at once. But a user cannot always see a wrong answer. So the answers need checks."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 82.071,
+   "end": 97.227,
+   "lines": [
+    {
+     "start": 82.471,
+     "end": 90.564,
+     "text": "One obvious check: an L L M judge grades every answer before it goes out. A judge is a second model call that grades the answer."
+    },
+    {
+     "start": 91.064,
+     "end": 96.627,
+     "text": "But at forty-six calls each second, that doubles the model calls, and it adds latency to every reply."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "start": 97.227,
+   "end": 126.336,
+   "lines": [
+    {
+     "start": 97.627,
+     "end": 107.648,
+     "text": "In September twenty twenty-four, DoorDash wrote up a cheaper design for its support bot. Pause and guess. How do you check every answer, with no judge on every answer?"
+    },
+    {
+     "start": 108.348,
+     "end": 116.088,
+     "text": "Two tiers. A cheap check compares every answer with the source chunks. A judge runs only when that first check flags an answer."
+    },
+    {
+     "start": 116.488,
+     "end": 125.736,
+     "text": "DoorDash reported that hallucinations fell ninety percent, and severe compliance issues fell ninety-nine percent. Answers that still failed went to human agents."
+    }
+   ]
+  },
+  {
+   "id": "human",
+   "beat": "GUARDRAIL",
+   "start": 126.336,
+   "end": 143.295,
+   "lines": [
+    {
+     "start": 126.736,
+     "end": 136.407,
+     "text": "So the human path is a requirement. In May twenty twenty-five, after complaints about generic answers, a large payments company turned back to human reps."
+    },
+    {
+     "start": 136.807,
+     "end": 142.695,
+     "text": "During the same month, its C E O said that customers always need the option to speak with a human."
+    }
+   ]
+  },
+  {
+   "id": "evals",
+   "beat": "NAME",
+   "start": 143.295,
+   "end": 166.783,
+   "lines": [
+    {
+     "start": 143.695,
+     "end": 149.481,
+     "text": "Then name the eval plan. Offline evals run on a frozen test set before a release."
+    },
+    {
+     "start": 149.881,
+     "end": 157.935,
+     "text": "Measure recall at k on labeled questions. Next, a judge scores faithfulness, and you check that judge against human labels."
+    },
+    {
+     "start": 158.335,
+     "end": 166.183,
+     "text": "By contrast, online evals run on live traffic. Watch the handoff rate, the refusal rate, and the cost per successful answer."
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "beat": "SHOW",
+   "start": 166.783,
+   "end": 187.515,
+   "lines": [
+    {
+     "start": 167.183,
+     "end": 176.048,
+     "text": "Then close in three lines. First, what you optimized for, with a number: about fifteen and a half thousand dollars a day, down from sixty thousand."
+    },
+    {
+     "start": 176.448,
+     "end": 186.915,
+     "text": "Second, the main risk: a wrong answer that sounds sure. Third, the main trade off: the judge adds latency, but only to the answers that the first check flags."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 187.515,
+   "end": 208.746,
+   "lines": [
+    {
+     "start": 187.915,
+     "end": 196.453,
+     "text": "So what does the user see when the provider times out? A second model, then search results, then a person. Never a dead end."
+    },
+    {
+     "start": 196.853,
+     "end": 202.031,
+     "text": "And you end the round in three lines: the goal with a number, the risk, and the trade off."
+    },
+    {
+     "start": 202.431,
+     "end": 208.146,
+     "text": "Next, the lesson called System design: agent platform runs the same kind of round for an agent."
+    }
+   ]
+  }
+ ]
+}

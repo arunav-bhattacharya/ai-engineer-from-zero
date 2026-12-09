@@ -1,0 +1,87 @@
+{
+ "slug": "w14d2-path",
+ "title": "The request path, and the paths offline",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "The math gave this design its size: about forty-six calls each second, and about fifteen and a half thousand dollars a day.",
+    "Now you can draw. But what does one message pass through, on its way to a reply? And what runs while no user waits?"
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "lines": [
+    "You know a path like this from payments. A card authorization goes through the gateway, then the fraud checks, then the issuer, and back.",
+    "Each hop gets a slice of the latency budget. A chat message gets the same kind of path. Only the hops change."
+   ]
+  },
+  {
+   "id": "path",
+   "beat": "SHOW",
+   "lines": [
+    "So draw the request path in six steps. One, the A P I gateway, with sign in and the permission checks.",
+    "Two, a conversation service loads recent history. Three, a router picks a path for the message, with a small model or a classifier.",
+    "Four, retrieval. Five, a reranker, then the model writes an answer with citations. Six, output checks, and the reply streams back to the user."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Say that the bot of Acme BillPay, the fake product of this course, serves many businesses. Each business is a tenant.",
+    "A tenant is a customer whose data must stay apart from the data of other customers.",
+    "So the obvious shortcut: retrieve the closest chunks from every tenant, and add one prompt line: ignore the data of other users.",
+    "Sadly, that line is only a request, and the model can ignore it. A chunk from another tenant sits in the context, so it can leak into the answer."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "So where does the check belong? Pause and guess.",
+    "Put it inside the retrieval query. PracHub puts authorization before retrieval. Text that the model never sees cannot leak into an answer.",
+    "So step four runs with the tenant filter and the permission filters inside the query."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of the mail room of an office tower with many companies. A clerk sorts the letters by company before they go upstairs.",
+    "Nobody sends the whole sack up with a note that says: open only your own letters.",
+    "Map it. The companies are tenants. Sorting in the mail room is the filter in the query. The note is the prompt line.",
+    "Where the picture breaks: a letter carries a name on the envelope. A chunk carries a tenant only if ingestion wrote it there."
+   ]
+  },
+  {
+   "id": "offline",
+   "beat": "SHOW",
+   "lines": [
+    "So draw the paths offline below the request path. Ingestion chunks, embeds and indexes each doc, and tags each chunk with the tenant that owns it.",
+    "When a doc changes, ingestion indexes it again. When a doc goes away, ingestion deletes its chunks, so the old page never answers again.",
+    "The eval path replays labeled questions on every change. A labeled question has a known right answer."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "A guide from DataTalks Club adds two habits. Log the chunk ids and the scores behind every answer.",
+    "And plan how to roll out, and how to roll back, each change to a prompt or to the index."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So what does one message pass through? Six steps, with the permission filter inside the retrieval query.",
+    "Below them, ingestion keeps the index fresh, and the eval path scores every change. Put simply, filter the chunks before the model reads them.",
+    "Next: failure handling, evals, and how to close the round."
+   ]
+  }
+ ]
+}

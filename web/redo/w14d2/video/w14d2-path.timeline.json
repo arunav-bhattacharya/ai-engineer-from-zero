@@ -1,0 +1,209 @@
+{
+ "slug": "w14d2-path",
+ "title": "The request path, and the paths offline",
+ "duration": 191.554,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 16.085,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 7.327,
+     "text": "The math gave this design its size: about forty-six calls each second, and about fifteen and a half thousand dollars a day."
+    },
+    {
+     "start": 7.827,
+     "end": 15.485,
+     "text": "Now you can draw. But what does one message pass through, on its way to a reply? And what runs while no user waits?"
+    }
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "start": 16.085,
+   "end": 32.106,
+   "lines": [
+    {
+     "start": 16.485,
+     "end": 24.588,
+     "text": "You know a path like this from payments. A card authorization goes through the gateway, then the fraud checks, then the issuer, and back."
+    },
+    {
+     "start": 24.988,
+     "end": 31.506,
+     "text": "Each hop gets a slice of the latency budget. A chat message gets the same kind of path. Only the hops change."
+    }
+   ]
+  },
+  {
+   "id": "path",
+   "beat": "SHOW",
+   "start": 32.106,
+   "end": 56.702,
+   "lines": [
+    {
+     "start": 32.506,
+     "end": 39.499,
+     "text": "So draw the request path in six steps. One, the A P I gateway, with sign in and the permission checks."
+    },
+    {
+     "start": 39.899,
+     "end": 47.341,
+     "text": "Two, a conversation service loads recent history. Three, a router picks a path for the message, with a small model or a classifier."
+    },
+    {
+     "start": 47.741,
+     "end": 56.102,
+     "text": "Four, retrieval. Five, a reranker, then the model writes an answer with citations. Six, output checks, and the reply streams back to the user."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 56.702,
+   "end": 86.362,
+   "lines": [
+    {
+     "start": 57.102,
+     "end": 63.912,
+     "text": "Say that the bot of Acme BillPay, the fake product of this course, serves many businesses. Each business is a tenant."
+    },
+    {
+     "start": 64.312,
+     "end": 68.812,
+     "text": "A tenant is a customer whose data must stay apart from the data of other customers."
+    },
+    {
+     "start": 69.312,
+     "end": 77.345,
+     "text": "So the obvious shortcut: retrieve the closest chunks from every tenant, and add one prompt line: ignore the data of other users."
+    },
+    {
+     "start": 77.745,
+     "end": 85.762,
+     "text": "Sadly, that line is only a request, and the model can ignore it. A chunk from another tenant sits in the context, so it can leak into the answer."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT + SHOW",
+   "start": 86.362,
+   "end": 105.291,
+   "lines": [
+    {
+     "start": 86.762,
+     "end": 90.426,
+     "text": "So where does the check belong? Pause and guess."
+    },
+    {
+     "start": 90.826,
+     "end": 99.623,
+     "text": "Put it inside the retrieval query. PracHub puts authorization before retrieval. Text that the model never sees cannot leak into an answer."
+    },
+    {
+     "start": 100.123,
+     "end": 104.691,
+     "text": "So step four runs with the tenant filter and the permission filters inside the query."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 105.291,
+   "end": 132.442,
+   "lines": [
+    {
+     "start": 105.691,
+     "end": 112.108,
+     "text": "Think of the mail room of an office tower with many companies. A clerk sorts the letters by company before they go upstairs."
+    },
+    {
+     "start": 112.508,
+     "end": 116.932,
+     "text": "Nobody sends the whole sack up with a note that says: open only your own letters."
+    },
+    {
+     "start": 117.332,
+     "end": 124.722,
+     "text": "Map it. The companies are tenants. Sorting in the mail room is the filter in the query. The note is the prompt line."
+    },
+    {
+     "start": 125.122,
+     "end": 131.842,
+     "text": "Where the picture breaks: a letter carries a name on the envelope. A chunk carries a tenant only if ingestion wrote it there."
+    }
+   ]
+  },
+  {
+   "id": "offline",
+   "beat": "SHOW",
+   "start": 132.442,
+   "end": 158.783,
+   "lines": [
+    {
+     "start": 132.842,
+     "end": 142.24,
+     "text": "So draw the paths offline below the request path. Ingestion chunks, embeds and indexes each doc, and tags each chunk with the tenant that owns it."
+    },
+    {
+     "start": 142.64,
+     "end": 151.316,
+     "text": "When a doc changes, ingestion indexes it again. When a doc goes away, ingestion deletes its chunks, so the old page never answers again."
+    },
+    {
+     "start": 151.716,
+     "end": 158.183,
+     "text": "The eval path replays labeled questions on every change. A labeled question has a known right answer."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 158.783,
+   "end": 171.27,
+   "lines": [
+    {
+     "start": 159.183,
+     "end": 165.365,
+     "text": "A guide from DataTalks Club adds two habits. Log the chunk ids and the scores behind every answer."
+    },
+    {
+     "start": 165.765,
+     "end": 170.67,
+     "text": "And plan how to roll out, and how to roll back, each change to a prompt or to the index."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 171.27,
+   "end": 191.554,
+   "lines": [
+    {
+     "start": 171.67,
+     "end": 178.309,
+     "text": "So what does one message pass through? Six steps, with the permission filter inside the retrieval query."
+    },
+    {
+     "start": 178.709,
+     "end": 187.221,
+     "text": "Below them, ingestion keeps the index fresh, and the eval path scores every change. Put simply, filter the chunks before the model reads them."
+    },
+    {
+     "start": 187.621,
+     "end": 190.954,
+     "text": "Next: failure handling, evals, and how to close the round."
+    }
+   ]
+  }
+ ]
+}
