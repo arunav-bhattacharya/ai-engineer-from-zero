@@ -1,0 +1,204 @@
+{
+ "slug": "w05d8-rescore",
+ "title": "One bit per number, and a second look",
+ "duration": 194.708,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR + NAME",
+   "start": 0.0,
+   "end": 23.716,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 7.474,
+     "text": "Int eight made the support ticket vectors four times smaller. Now we try the hardest cut, with one bit for each number."
+    },
+    {
+     "start": 7.874,
+     "end": 14.71,
+     "text": "Keep only the sign of each number. The bit is one if the number is above zero, and zero for all other numbers."
+    },
+    {
+     "start": 15.11,
+     "end": 23.116,
+     "text": "A vector of seven hundred sixty-eight numbers becomes ninety-six bytes, thirty-two times smaller, and the sign keeps the direction of each number."
+    }
+   ]
+  },
+  {
+   "id": "hamming",
+   "beat": "SHOW",
+   "start": 23.716,
+   "end": 41.505,
+   "lines": [
+    {
+     "start": 24.116,
+     "end": 31.369,
+     "text": "Comparison gets cheap too. To compare two bit vectors, count the bits that differ. This count is the Hamming distance."
+    },
+    {
+     "start": 31.769,
+     "end": 40.905,
+     "text": "A C P U computes it with two fast operations, an X O R and then a bit count. Qdrant reports up to a forty times speedup over the original vectors."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "PREDICT + BREAK",
+   "start": 41.505,
+   "end": 61.793,
+   "lines": [
+    {
+     "start": 41.905,
+     "end": 49.136,
+     "text": "I expected a fair recall, because the sign keeps the direction. The binary index gives zero point four two two."
+    },
+    {
+     "start": 49.536,
+     "end": 54.948,
+     "text": "More than half of the true top ten is gone. Well, that is not the top ten that we hoped for."
+    },
+    {
+     "start": 55.348,
+     "end": 61.193,
+     "text": "One bit cannot tell zero point nine from zero point zero one, so close neighbors change places."
+    }
+   ]
+  },
+  {
+   "id": "wish",
+   "beat": "PAIN + WISH",
+   "start": 61.793,
+   "end": 73.645,
+   "lines": [
+    {
+     "start": 62.193,
+     "end": 68.556,
+     "text": "You may be thinking that binary codes are no good. They are a poor final judge, and a good first filter."
+    },
+    {
+     "start": 69.056,
+     "end": 73.045,
+     "text": "So let the bits find the candidates, and let the full vectors pick the winners."
+    }
+   ]
+  },
+  {
+   "id": "store",
+   "beat": "ANALOGY + MAP",
+   "start": 73.645,
+   "end": 105.884,
+   "lines": [
+    {
+     "start": 74.045,
+     "end": 80.441,
+     "text": "Think of a parts store with two catalogs. Thumbnail photos sit at the front desk, and exact measurements sit in the back room."
+    },
+    {
+     "start": 80.841,
+     "end": 87.015,
+     "text": "A clerk scans the thumbnails for thirty likely parts. Then the clerk checks only those thirty in the back room."
+    },
+    {
+     "start": 87.515,
+     "end": 97.505,
+     "text": "Now map it, part by part. The thumbnails are the small codes in RAM. The back room holds the full vectors on disk, and the second look of the clerk is the rescore."
+    },
+    {
+     "start": 97.905,
+     "end": 105.284,
+     "text": "The picture breaks at one point. A clerk can see that a thumbnail is bad, but a quantized vector gives no sign of the detail that it lost."
+    }
+   ]
+  },
+  {
+   "id": "steps",
+   "beat": "NAME + SHOW",
+   "start": 105.884,
+   "end": 127.105,
+   "lines": [
+    {
+     "start": 106.284,
+     "end": 114.23,
+     "text": "The rescore has three steps. Step one searches with the bits, and it takes more candidates than you need, for example three times k."
+    },
+    {
+     "start": 114.63,
+     "end": 121.357,
+     "text": "This step has a name too: oversampling. Step two reads the full float thirty-two vectors of those candidates."
+    },
+    {
+     "start": 121.757,
+     "end": 126.505,
+     "text": "Step three ranks the candidates again with the full vectors, and it keeps the top k."
+    }
+   ]
+  },
+  {
+   "id": "result",
+   "beat": "SHOW",
+   "start": 127.105,
+   "end": 149.667,
+   "lines": [
+    {
+     "start": 127.505,
+     "end": 134.659,
+     "text": "Run the test index again with the rescore. Recall goes from zero point four two two to zero point eight eight one."
+    },
+    {
+     "start": 135.059,
+     "end": 143.701,
+     "text": "Hugging Face measured the same shape on real data. It saw about ninety-two point five percent of retrieval performance without a rescore, and about ninety-six percent with one."
+    },
+    {
+     "start": 144.101,
+     "end": 149.067,
+     "text": "In the lesson on vector databases, pg vector did the same work with binary quantize and a subquery."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 149.667,
+   "end": 174.51,
+   "lines": [
+    {
+     "start": 150.067,
+     "end": 157.756,
+     "text": "Use small codes to find candidates, and full vectors to rank them. So keep the full vectors, on disk when RAM is short."
+    },
+    {
+     "start": 158.156,
+     "end": 169.124,
+     "text": "Long vectors help too. In a test by Qdrant without a rescore, the codes kept seventy-six to seventy-seven percent of the exact top results at three thousand seventy-two numbers."
+    },
+    {
+     "start": 169.524,
+     "end": 173.91,
+     "text": "At five hundred twelve numbers, they kept only fifty-three to fifty-five percent."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 174.51,
+   "end": 194.708,
+   "lines": [
+    {
+     "start": 174.91,
+     "end": 182.822,
+     "text": "So, back to the billion support tickets. Bits alone lose more than half of the top ten, and a rescore gets most of it back."
+    },
+    {
+     "start": 183.222,
+     "end": 194.108,
+     "text": "Keep the full vectors for the rescore, and measure recall at ten before you ship. Next, we spend the same ninety-six bytes on codes that learn, and we set an order to choose a format."
+    }
+   ]
+  }
+ ]
+}

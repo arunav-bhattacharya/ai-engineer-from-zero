@@ -1,0 +1,82 @@
+{
+ "slug": "w05d8-choose",
+ "title": "Codes that learn, fewer numbers, and the order to choose",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "FAMILIAR + WISH",
+   "lines": [
+    "The rescore got most of the lost neighbors back. Binary codes still apply one fixed rule, one bit per number, and the rule never looks at your data.",
+    "Now we spend the same ninety-six bytes on codes that learn from your vectors, and we see if they keep more of the top ten."
+   ]
+  },
+  {
+   "id": "pieces",
+   "beat": "NAME + SHOW",
+   "lines": [
+    "Product quantization, or P Q, cuts each vector into pieces, and it stores one small code per piece. One common setup uses ninety-six pieces of eight numbers.",
+    "For each piece position, k-means learns two hundred fifty-six centers from a sample. This list of centers is the codebook.",
+    "Each piece of each vector becomes the number of its nearest center, in one byte. So a vector becomes ninety-six bytes, and the whole index shares one codebook."
+   ]
+  },
+  {
+   "id": "table",
+   "beat": "FAMILIAR + MAP",
+   "lines": [
+    "You know this shape from your database. The codebook is a lookup table, and each code is a foreign key into it."
+   ]
+  },
+  {
+   "id": "search",
+   "beat": "SHOW",
+   "lines": [
+    "Search does not decode the vectors. For a question, the system builds one table per piece, with the distance from that piece of the question to each center.",
+    "The distance to a stored vector is then the sum of ninety-six table values. The question keeps full precision, so the name of this method is asymmetric distance."
+   ]
+  },
+  {
+   "id": "result",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now compare the two ninety-six byte formats on the test index. P Q alone reaches zero point five five one, against zero point four two two for binary.",
+    "With a rescore, P Q reaches zero point nine six five. Qdrant says that P Q can compress up to sixty-four times. Its distance math is slower than int eight, and it loses accuracy."
+   ]
+  },
+  {
+   "id": "cut",
+   "beat": "SHOW",
+   "lines": [
+    "The last way keeps fewer numbers. A Matryoshka model puts the most useful meaning first, like a news story that puts the main facts in its first line.",
+    "You cut the vector, and then you normalize it again. Hugging Face reports that the model of nomic keeps ninety-five point eight percent of its performance at three times compression.",
+    "The test vectors copy this shape only weakly, so their first two hundred fifty-six numbers keep a recall of zero point seven seven."
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "One more trap shows up at scale. Grow the test index to fifty thousand rows, and keep the short list at three times k.",
+    "Binary plus a rescore falls from zero point eight eight one to zero point five four nine. More rows put more close neighbors in competition.",
+    "An oversample of ten lifts recall to zero point nine nine four. Recall moves with your data, so measure it."
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Use this order when you choose. Below a few million vectors, keep float thirty-two or half vec, because everything fits in RAM.",
+    "If RAM is the limit, try int eight first. For thirty-two times smaller, use binary or P Q codes, and always rescore.",
+    "Keep the small codes in RAM and the full vectors on disk. Then measure recall at ten against exact search on your own vectors."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the billion support tickets. With binary codes, the vectors need about ninety-six gigabytes of RAM instead of three terabytes.",
+    "The H N S W links still need about two hundred fifty-six gigabytes, more than the codes. Next, we look inside a vector database, and we follow one vector from insert to delete."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "slug": "w05d8-bytes",
+ "title": "Outgrowing RAM, and one byte per number",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION + FAMILIAR",
+   "lines": [
+    "Picture the help bot on a good day. Then a product manager asks for one more thing. The bot must search every support ticket from the last ten years.",
+    "That comes to about one billion chunks. In the lesson on embedding models, fifty thousand chunks took very little storage.",
+    "Does the index still fit in memory? Pause, and make a guess."
+   ]
+  },
+  {
+   "id": "math",
+   "beat": "SHOW + PAIN",
+   "lines": [
+    "Redo the math at the new size. One billion vectors of seven hundred sixty-eight numbers, at four bytes a number, take about three point oh seven terabytes.",
+    "The vectors are only part of the bill. An H N S W index also stores links between neighbors. The Faiss guide counts M times two times four bytes for them.",
+    "M is the number of links per vector. With thirty-two links, a billion vectors need about three point three terabytes of RAM. That is a lot of RAM for a help center."
+   ]
+  },
+  {
+   "id": "four",
+   "beat": "NAME",
+   "lines": [
+    "To quantize a vector is to store each number with fewer bits. The lesson shrinks one test index of twenty thousand vectors in four ways.",
+    "Int eight keeps one byte per number, four times smaller. Binary keeps one bit per number, thirty-two times smaller.",
+    "Product quantization, or P Q, is also thirty-two times smaller. And a Matryoshka cut keeps fewer numbers.",
+    "Each format loses some recall at ten, the share of the true top ten that a search returns. We start with the gentlest cut."
+   ]
+  },
+  {
+   "id": "range",
+   "beat": "PAIN + WISH",
+   "lines": [
+    "Look at one number of your vectors, say the third one. It runs from minus zero point one two to zero point one two across your chunks.",
+    "A float thirty-two spends four bytes on that narrow range. So give the range two hundred fifty-six levels, and store the level in one byte."
+   ]
+  },
+  {
+   "id": "scale",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a kitchen scale with a dial of two hundred fifty-six marks. You write down the nearest mark, not the exact weight.",
+    "Now map it, part by part. The dial covers the range of one number. Each mark is a level, and the mark fits in one byte. Your note is off by less than half a mark.",
+    "The picture breaks at one point. One misread weight stays small. A vector adds up small errors over seven hundred sixty-eight numbers."
+   ]
+  },
+  {
+   "id": "steps",
+   "beat": "SHOW",
+   "lines": [
+    "The name of this method is scalar quantization, or int eight. Step one measures the range of each number on a sample of vectors, the calibration set.",
+    "Step two cuts each range into two hundred fifty-five equal steps. Step three stores the step of each value, from zero to two hundred fifty-five.",
+    "Hugging Face notes that the calibration set has a large effect. A range from too few vectors clips the values outside it, like a weight past the end of the dial."
+   ]
+  },
+  {
+   "id": "trace",
+   "beat": "SHRINK + SHOW",
+   "lines": [
+    "Now follow one value. One step is zero point two four divided by two hundred fifty-five, about zero point zero zero zero nine four.",
+    "The value zero point zero three one becomes step one hundred sixty.",
+    "Step one hundred sixty decodes to zero point zero three zero six. The error is less than half a step."
+   ]
+  },
+  {
+   "id": "test",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Now run the test index. Each error is tiny. So how much recall do you expect to lose? Pause, and make a guess.",
+    "The int eight index shrinks from sixty-one point four megabytes to fifteen point four megabytes. Recall at ten is zero point nine one five.",
+    "So about one true neighbor in twelve drops out. Well, that is a little more than tiny.",
+    "Close neighbors trade places when small errors add up. The test vectors are synthetic, so your own index gives other numbers."
+   ]
+  },
+  {
+   "id": "cousins",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "You met two cousins of int eight in the lesson on vector databases. The half vec type of pg vector stores two bytes per number. The vector type of Oracle has an int eight format.",
+    "The Qdrant docs call int eight a four times compression with minimal accuracy loss. So when RAM is the limit, try int eight first."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to the billion support tickets. Int eight makes the vectors four times smaller, and it loses a little recall.",
+    "Measure that loss on your own vectors. Next, we try the hardest cut, one bit per number. And a rescore gets most of the lost neighbors back."
+   ]
+  }
+ ]
+}

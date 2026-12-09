@@ -2,10 +2,1044 @@
  "voices": [
   "algieba"
  ],
- "videos": [],
- "cues": {},
- "sent": {},
- "vlen": {},
+ "videos": [
+  {
+   "slug": "w05d8-bytes",
+   "title": "Outgrowing RAM, and one byte per number",
+   "after": 1,
+   "duration": 247.348
+  },
+  {
+   "slug": "w05d8-choose",
+   "title": "Codes that learn, fewer numbers, and the order to choose",
+   "after": 4,
+   "duration": 191.363
+  },
+  {
+   "slug": "w05d8-rescore",
+   "title": "One bit per number, and a second look",
+   "after": 2,
+   "duration": 194.708
+  }
+ ],
+ "cues": {
+  "w05d8-bytes": [
+   [
+    0.4,
+    9.178,
+    "Picture the help bot on a good day. Then a product manager asks for one more thing. The bot must search every support ticket from the last ten years."
+   ],
+   [
+    9.578,
+    16.757,
+    "That comes to about one billion chunks. In the lesson on embedding models, fifty thousand chunks took very little storage."
+   ],
+   [
+    17.157,
+    21.43,
+    "Does the index still fit in memory? Pause, and make a guess."
+   ],
+   [
+    22.43,
+    32.108,
+    "Redo the math at the new size. One billion vectors of seven hundred sixty-eight numbers, at four bytes a number, take about three point oh seven terabytes."
+   ],
+   [
+    32.508,
+    42.036,
+    "The vectors are only part of the bill. An H N S W index also stores links between neighbors. The Faiss guide counts M times two times four bytes for them."
+   ],
+   [
+    42.436,
+    51.568,
+    "M is the number of links per vector. With thirty-two links, a billion vectors need about three point three terabytes of RAM. That is a lot of RAM for a help center."
+   ],
+   [
+    52.568,
+    60.342,
+    "To quantize a vector is to store each number with fewer bits. The lesson shrinks one test index of twenty thousand vectors in four ways."
+   ],
+   [
+    60.742,
+    67.778,
+    "Int eight keeps one byte per number, four times smaller. Binary keeps one bit per number, thirty-two times smaller."
+   ],
+   [
+    68.178,
+    74.818,
+    "Product quantization, or P Q, is also thirty-two times smaller. And a Matryoshka cut keeps fewer numbers."
+   ],
+   [
+    75.218,
+    82.274,
+    "Each format loses some recall at ten, the share of the true top ten that a search returns. We start with the gentlest cut."
+   ],
+   [
+    83.274,
+    90.502,
+    "Look at one number of your vectors, say the third one. It runs from minus zero point one two to zero point one two across your chunks."
+   ],
+   [
+    90.902,
+    97.934,
+    "A float thirty-two spends four bytes on that narrow range. So give the range two hundred fifty-six levels, and store the level in one byte."
+   ],
+   [
+    98.934,
+    105.459,
+    "Think of a kitchen scale with a dial of two hundred fifty-six marks. You write down the nearest mark, not the exact weight."
+   ],
+   [
+    105.959,
+    116.095,
+    "Now map it, part by part. The dial covers the range of one number. Each mark is a level, and the mark fits in one byte. Your note is off by less than half a mark."
+   ],
+   [
+    116.495,
+    124.499,
+    "The picture breaks at one point. One misread weight stays small. A vector adds up small errors over seven hundred sixty-eight numbers."
+   ],
+   [
+    125.499,
+    133.612,
+    "The name of this method is scalar quantization, or int eight. Step one measures the range of each number on a sample of vectors, the calibration set."
+   ],
+   [
+    134.012,
+    142.481,
+    "Step two cuts each range into two hundred fifty-five equal steps. Step three stores the step of each value, from zero to two hundred fifty-five."
+   ],
+   [
+    142.881,
+    151.449,
+    "Hugging Face notes that the calibration set has a large effect. A range from too few vectors clips the values outside it, like a weight past the end of the dial."
+   ],
+   [
+    152.449,
+    161.599,
+    "Now follow one value. One step is zero point two four divided by two hundred fifty-five, about zero point zero zero zero nine four."
+   ],
+   [
+    161.999,
+    165.936,
+    "The value zero point zero three one becomes step one hundred sixty."
+   ],
+   [
+    166.336,
+    173.02,
+    "Step one hundred sixty decodes to zero point zero three zero six. The error is less than half a step."
+   ],
+   [
+    174.02,
+    182.785,
+    "Now run the test index. Each error is tiny. So how much recall do you expect to lose? Pause, and make a guess."
+   ],
+   [
+    185.085,
+    193.769,
+    "The int eight index shrinks from sixty-one point four megabytes to fifteen point four megabytes. Recall at ten is zero point nine one five."
+   ],
+   [
+    194.269,
+    200.184,
+    "So about one true neighbor in twelve drops out. Well, that is a little more than tiny."
+   ],
+   [
+    200.584,
+    207.824,
+    "Close neighbors trade places when small errors add up. The test vectors are synthetic, so your own index gives other numbers."
+   ],
+   [
+    208.824,
+    220.372,
+    "You met two cousins of int eight in the lesson on vector databases. The half vec type of pg vector stores two bytes per number. The vector type of Oracle has an int eight format."
+   ],
+   [
+    220.772,
+    230.124,
+    "The Qdrant docs call int eight a four times compression with minimal accuracy loss. So when RAM is the limit, try int eight first."
+   ],
+   [
+    231.124,
+    237.993,
+    "So, back to the billion support tickets. Int eight makes the vectors four times smaller, and it loses a little recall."
+   ],
+   [
+    238.393,
+    246.748,
+    "Measure that loss on your own vectors. Next, we try the hardest cut, one bit per number. And a rescore gets most of the lost neighbors back."
+   ]
+  ],
+  "w05d8-choose": [
+   [
+    0.4,
+    8.424,
+    "The rescore got most of the lost neighbors back. Binary codes still apply one fixed rule, one bit per number, and the rule never looks at your data."
+   ],
+   [
+    8.924,
+    14.898,
+    "Now we spend the same ninety-six bytes on codes that learn from your vectors, and we see if they keep more of the top ten."
+   ],
+   [
+    15.898,
+    26.2,
+    "Product quantization, or P Q, cuts each vector into pieces, and it stores one small code per piece. One common setup uses ninety-six pieces of eight numbers."
+   ],
+   [
+    26.599,
+    33.24,
+    "For each piece position, k-means learns two hundred fifty-six centers from a sample. This list of centers is the codebook."
+   ],
+   [
+    33.64,
+    42.868,
+    "Each piece of each vector becomes the number of its nearest center, in one byte. So a vector becomes ninety-six bytes, and the whole index shares one codebook."
+   ],
+   [
+    43.868,
+    50.884,
+    "You know this shape from your database. The codebook is a lookup table, and each code is a foreign key into it."
+   ],
+   [
+    51.884,
+    60.519,
+    "Search does not decode the vectors. For a question, the system builds one table per piece, with the distance from that piece of the question to each center."
+   ],
+   [
+    60.919,
+    69.884,
+    "The distance to a stored vector is then the sum of ninety-six table values. The question keeps full precision, so the name of this method is asymmetric distance."
+   ],
+   [
+    70.884,
+    80.432,
+    "Now compare the two ninety-six byte formats on the test index. P Q alone reaches zero point five five one, against zero point four two two for binary."
+   ],
+   [
+    80.832,
+    92.481,
+    "With a rescore, P Q reaches zero point nine six five. Qdrant says that P Q can compress up to sixty-four times. Its distance math is slower than int eight, and it loses accuracy."
+   ],
+   [
+    93.481,
+    103.102,
+    "The last way keeps fewer numbers. A Matryoshka model puts the most useful meaning first, like a news story that puts the main facts in its first line."
+   ],
+   [
+    103.502,
+    114.172,
+    "You cut the vector, and then you normalize it again. Hugging Face reports that the model of nomic keeps ninety-five point eight percent of its performance at three times compression."
+   ],
+   [
+    114.572,
+    122.503,
+    "The test vectors copy this shape only weakly, so their first two hundred fifty-six numbers keep a recall of zero point seven seven."
+   ],
+   [
+    123.503,
+    131.129,
+    "One more trap shows up at scale. Grow the test index to fifty thousand rows, and keep the short list at three times k."
+   ],
+   [
+    131.529,
+    139.906,
+    "Binary plus a rescore falls from zero point eight eight one to zero point five four nine. More rows put more close neighbors in competition."
+   ],
+   [
+    140.306,
+    146.573,
+    "An oversample of ten lifts recall to zero point nine nine four. Recall moves with your data, so measure it."
+   ],
+   [
+    147.573,
+    155.401,
+    "Use this order when you choose. Below a few million vectors, keep float thirty-two or half vec, because everything fits in RAM."
+   ],
+   [
+    155.801,
+    164.007,
+    "If RAM is the limit, try int eight first. For thirty-two times smaller, use binary or P Q codes, and always rescore."
+   ],
+   [
+    164.407,
+    171.966,
+    "Keep the small codes in RAM and the full vectors on disk. Then measure recall at ten against exact search on your own vectors."
+   ],
+   [
+    172.966,
+    180.794,
+    "So, back to the billion support tickets. With binary codes, the vectors need about ninety-six gigabytes of RAM instead of three terabytes."
+   ],
+   [
+    181.194,
+    190.763,
+    "The H N S W links still need about two hundred fifty-six gigabytes, more than the codes. Next, we look inside a vector database, and we follow one vector from insert to delete."
+   ]
+  ],
+  "w05d8-rescore": [
+   [
+    0.4,
+    7.474,
+    "Int eight made the support ticket vectors four times smaller. Now we try the hardest cut, with one bit for each number."
+   ],
+   [
+    7.874,
+    14.71,
+    "Keep only the sign of each number. The bit is one if the number is above zero, and zero for all other numbers."
+   ],
+   [
+    15.11,
+    23.116,
+    "A vector of seven hundred sixty-eight numbers becomes ninety-six bytes, thirty-two times smaller, and the sign keeps the direction of each number."
+   ],
+   [
+    24.116,
+    31.369,
+    "Comparison gets cheap too. To compare two bit vectors, count the bits that differ. This count is the Hamming distance."
+   ],
+   [
+    31.769,
+    40.905,
+    "A C P U computes it with two fast operations, an X O R and then a bit count. Qdrant reports up to a forty times speedup over the original vectors."
+   ],
+   [
+    41.905,
+    49.136,
+    "I expected a fair recall, because the sign keeps the direction. The binary index gives zero point four two two."
+   ],
+   [
+    49.536,
+    54.948,
+    "More than half of the true top ten is gone. Well, that is not the top ten that we hoped for."
+   ],
+   [
+    55.348,
+    61.193,
+    "One bit cannot tell zero point nine from zero point zero one, so close neighbors change places."
+   ],
+   [
+    62.193,
+    68.556,
+    "You may be thinking that binary codes are no good. They are a poor final judge, and a good first filter."
+   ],
+   [
+    69.056,
+    73.045,
+    "So let the bits find the candidates, and let the full vectors pick the winners."
+   ],
+   [
+    74.045,
+    80.441,
+    "Think of a parts store with two catalogs. Thumbnail photos sit at the front desk, and exact measurements sit in the back room."
+   ],
+   [
+    80.841,
+    87.015,
+    "A clerk scans the thumbnails for thirty likely parts. Then the clerk checks only those thirty in the back room."
+   ],
+   [
+    87.515,
+    97.505,
+    "Now map it, part by part. The thumbnails are the small codes in RAM. The back room holds the full vectors on disk, and the second look of the clerk is the rescore."
+   ],
+   [
+    97.905,
+    105.284,
+    "The picture breaks at one point. A clerk can see that a thumbnail is bad, but a quantized vector gives no sign of the detail that it lost."
+   ],
+   [
+    106.284,
+    114.23,
+    "The rescore has three steps. Step one searches with the bits, and it takes more candidates than you need, for example three times k."
+   ],
+   [
+    114.63,
+    121.357,
+    "This step has a name too: oversampling. Step two reads the full float thirty-two vectors of those candidates."
+   ],
+   [
+    121.757,
+    126.505,
+    "Step three ranks the candidates again with the full vectors, and it keeps the top k."
+   ],
+   [
+    127.505,
+    134.659,
+    "Run the test index again with the rescore. Recall goes from zero point four two two to zero point eight eight one."
+   ],
+   [
+    135.059,
+    143.701,
+    "Hugging Face measured the same shape on real data. It saw about ninety-two point five percent of retrieval performance without a rescore, and about ninety-six percent with one."
+   ],
+   [
+    144.101,
+    149.067,
+    "In the lesson on vector databases, pg vector did the same work with binary quantize and a subquery."
+   ],
+   [
+    150.067,
+    157.756,
+    "Use small codes to find candidates, and full vectors to rank them. So keep the full vectors, on disk when RAM is short."
+   ],
+   [
+    158.156,
+    169.124,
+    "Long vectors help too. In a test by Qdrant without a rescore, the codes kept seventy-six to seventy-seven percent of the exact top results at three thousand seventy-two numbers."
+   ],
+   [
+    169.524,
+    173.91,
+    "At five hundred twelve numbers, they kept only fifty-three to fifty-five percent."
+   ],
+   [
+    174.91,
+    182.822,
+    "So, back to the billion support tickets. Bits alone lose more than half of the top ten, and a rescore gets most of it back."
+   ],
+   [
+    183.222,
+    194.108,
+    "Keep the full vectors for the rescore, and measure recall at ten before you ship. Next, we spend the same ninety-six bytes on codes that learn, and we set an order to choose a format."
+   ]
+  ]
+ },
+ "sent": {
+  "w05d8-bytes": {
+   "algieba": [
+    [
+     0.4,
+     1.768
+    ],
+    [
+     2.617,
+     2.663
+    ],
+    [
+     5.63,
+     3.397
+    ],
+    [
+     9.578,
+     2.276
+    ],
+    [
+     12.204,
+     4.402
+    ],
+    [
+     17.157,
+     1.872
+    ],
+    [
+     19.629,
+     1.651
+    ],
+    [
+     22.43,
+     1.963
+    ],
+    [
+     24.744,
+     7.215
+    ],
+    [
+     32.508,
+     1.667
+    ],
+    [
+     34.526,
+     3.519
+    ],
+    [
+     38.395,
+     3.492
+    ],
+    [
+     42.436,
+     2.218
+    ],
+    [
+     45.005,
+     4.223
+    ],
+    [
+     49.578,
+     1.841
+    ],
+    [
+     52.568,
+     3.469
+    ],
+    [
+     56.387,
+     3.805
+    ],
+    [
+     60.742,
+     3.282
+    ],
+    [
+     64.374,
+     3.254
+    ],
+    [
+     68.178,
+     3.881
+    ],
+    [
+     72.408,
+     2.259
+    ],
+    [
+     75.218,
+     5.219
+    ],
+    [
+     80.787,
+     1.337
+    ],
+    [
+     83.274,
+     2.669
+    ],
+    [
+     86.293,
+     4.059
+    ],
+    [
+     90.902,
+     2.694
+    ],
+    [
+     94.046,
+     3.738
+    ],
+    [
+     98.934,
+     3.223
+    ],
+    [
+     102.507,
+     2.802
+    ],
+    [
+     105.959,
+     1.96
+    ],
+    [
+     108.269,
+     1.962
+    ],
+    [
+     110.581,
+     2.857
+    ],
+    [
+     113.789,
+     2.157
+    ],
+    [
+     116.495,
+     1.503
+    ],
+    [
+     118.348,
+     2.11
+    ],
+    [
+     120.808,
+     3.541
+    ],
+    [
+     125.499,
+     3.511
+    ],
+    [
+     129.361,
+     4.101
+    ],
+    [
+     134.012,
+     3.529
+    ],
+    [
+     137.89,
+     4.44
+    ],
+    [
+     142.881,
+     3.155
+    ],
+    [
+     146.386,
+     4.913
+    ],
+    [
+     152.449,
+     1.336
+    ],
+    [
+     154.234,
+     7.215
+    ],
+    [
+     161.999,
+     3.787
+    ],
+    [
+     166.336,
+     4.127
+    ],
+    [
+     170.813,
+     2.057
+    ],
+    [
+     174.02,
+     1.538
+    ],
+    [
+     175.908,
+     1.306
+    ],
+    [
+     177.765,
+     2.423
+    ],
+    [
+     180.788,
+     1.847
+    ],
+    [
+     185.085,
+     5.526
+    ],
+    [
+     190.961,
+     2.659
+    ],
+    [
+     194.269,
+     3.19
+    ],
+    [
+     197.809,
+     2.225
+    ],
+    [
+     200.584,
+     2.736
+    ],
+    [
+     203.67,
+     4.004
+    ],
+    [
+     208.824,
+     3.905
+    ],
+    [
+     213.078,
+     3.73
+    ],
+    [
+     217.158,
+     3.063
+    ],
+    [
+     220.772,
+     5.83
+    ],
+    [
+     227.052,
+     2.923
+    ],
+    [
+     231.124,
+     2.22
+    ],
+    [
+     233.695,
+     4.148
+    ],
+    [
+     238.393,
+     1.999
+    ],
+    [
+     240.742,
+     3.063
+    ],
+    [
+     244.155,
+     2.443
+    ]
+   ]
+  },
+  "w05d8-choose": {
+   "algieba": [
+    [
+     0.4,
+     2.54
+    ],
+    [
+     3.29,
+     4.983
+    ],
+    [
+     8.924,
+     5.824
+    ],
+    [
+     15.898,
+     6.438
+    ],
+    [
+     22.686,
+     3.364
+    ],
+    [
+     26.599,
+     4.226
+    ],
+    [
+     31.176,
+     1.914
+    ],
+    [
+     33.64,
+     4.088
+    ],
+    [
+     38.178,
+     4.54
+    ],
+    [
+     43.868,
+     2.046
+    ],
+    [
+     46.264,
+     4.47
+    ],
+    [
+     51.884,
+     1.876
+    ],
+    [
+     54.11,
+     6.258
+    ],
+    [
+     60.919,
+     3.829
+    ],
+    [
+     65.098,
+     4.636
+    ],
+    [
+     70.884,
+     3.273
+    ],
+    [
+     74.507,
+     5.775
+    ],
+    [
+     80.832,
+     3.708
+    ],
+    [
+     84.89,
+     3.331
+    ],
+    [
+     88.571,
+     3.76
+    ],
+    [
+     93.481,
+     2.156
+    ],
+    [
+     95.987,
+     6.965
+    ],
+    [
+     103.502,
+     3.281
+    ],
+    [
+     107.132,
+     6.89
+    ],
+    [
+     114.572,
+     7.782
+    ],
+    [
+     123.503,
+     1.805
+    ],
+    [
+     125.658,
+     5.321
+    ],
+    [
+     131.529,
+     5.352
+    ],
+    [
+     137.231,
+     2.525
+    ],
+    [
+     140.306,
+     3.762
+    ],
+    [
+     144.418,
+     2.005
+    ],
+    [
+     147.573,
+     1.943
+    ],
+    [
+     149.866,
+     5.385
+    ],
+    [
+     155.801,
+     2.791
+    ],
+    [
+     158.942,
+     4.915
+    ],
+    [
+     164.407,
+     3.14
+    ],
+    [
+     167.997,
+     3.819
+    ],
+    [
+     172.966,
+     2.233
+    ],
+    [
+     175.549,
+     5.095
+    ],
+    [
+     181.194,
+     4.634
+    ],
+    [
+     186.178,
+     4.435
+    ]
+   ]
+  },
+  "w05d8-rescore": {
+   "algieba": [
+    [
+     0.4,
+     3.359
+    ],
+    [
+     4.209,
+     3.114
+    ],
+    [
+     7.874,
+     1.887
+    ],
+    [
+     10.111,
+     4.449
+    ],
+    [
+     15.11,
+     7.856
+    ],
+    [
+     24.116,
+     1.512
+    ],
+    [
+     26.078,
+     2.914
+    ],
+    [
+     29.342,
+     1.877
+    ],
+    [
+     31.769,
+     5.066
+    ],
+    [
+     37.185,
+     3.57
+    ],
+    [
+     41.905,
+     3.319
+    ],
+    [
+     45.574,
+     3.413
+    ],
+    [
+     49.536,
+     2.586
+    ],
+    [
+     52.473,
+     2.325
+    ],
+    [
+     55.348,
+     5.696
+    ],
+    [
+     62.193,
+     2.786
+    ],
+    [
+     65.329,
+     3.077
+    ],
+    [
+     69.056,
+     3.839
+    ],
+    [
+     74.045,
+     1.952
+    ],
+    [
+     76.347,
+     3.943
+    ],
+    [
+     80.841,
+     2.993
+    ],
+    [
+     84.284,
+     2.582
+    ],
+    [
+     87.515,
+     1.814
+    ],
+    [
+     89.679,
+     2.209
+    ],
+    [
+     92.238,
+     5.117
+    ],
+    [
+     97.905,
+     1.46
+    ],
+    [
+     99.715,
+     5.419
+    ],
+    [
+     106.284,
+     1.601
+    ],
+    [
+     108.235,
+     5.845
+    ],
+    [
+     114.63,
+     2.487
+    ],
+    [
+     117.466,
+     3.74
+    ],
+    [
+     121.757,
+     4.598
+    ],
+    [
+     127.505,
+     2.193
+    ],
+    [
+     130.048,
+     4.46
+    ],
+    [
+     135.059,
+     2.66
+    ],
+    [
+     138.069,
+     5.482
+    ],
+    [
+     144.101,
+     4.815
+    ],
+    [
+     150.067,
+     3.712
+    ],
+    [
+     154.228,
+     3.378
+    ],
+    [
+     158.156,
+     1.621
+    ],
+    [
+     160.227,
+     8.747
+    ],
+    [
+     169.524,
+     4.236
+    ],
+    [
+     174.91,
+     2.407
+    ],
+    [
+     177.667,
+     5.005
+    ],
+    [
+     183.222,
+     5.07
+    ],
+    [
+     188.642,
+     5.316
+    ]
+   ]
+  }
+ },
+ "vlen": {
+  "w05d8-bytes": "4:07",
+  "w05d8-choose": "3:11",
+  "w05d8-rescore": "3:14"
+ },
  "listen": {
   "voices": {
    "algieba": {
