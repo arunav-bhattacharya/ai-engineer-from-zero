@@ -1,0 +1,86 @@
+{
+ "slug": "w07d6-threshold",
+ "title": "A bigger retrieval set from your own chunks",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "A hand-written set of twenty cases makes a good start, but its margin of error is wide.",
+    "A retrieval case needs only the right chunk. It needs no expected answer. So you can grow the set from your own chunks."
+   ]
+  },
+  {
+   "id": "steps",
+   "beat": "SHOW",
+   "lines": [
+    "The file synth retrieval dot py works in four steps. For each chunk, ask a model for a few questions that only this chunk answers.",
+    "Save each question with the I D of that chunk as its expected source.",
+    "Drop broken replies, duplicates, and questions that copy the chunk. Then read a random sample and every miss, and score recall at k and M R R."
+   ]
+  },
+  {
+   "id": "label",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The rule from the Building a test set lesson still holds. The model writes only the input.",
+    "Your code knows the label, because your code picked the chunk."
+   ]
+  },
+  {
+   "id": "scale",
+   "beat": "SHOW",
+   "lines": [
+    "At a thousand questions, you cannot read every draft. So filters do the first pass, and you read a sample.",
+    "In return, the margin on recall shrinks to about two or three points."
+   ]
+  },
+  {
+   "id": "use",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Use this set to compare retrieval settings. Keep your hand-written cases as the main score."
+   ]
+  },
+  {
+   "id": "copied",
+   "beat": "BREAK",
+   "lines": [
+    "Two traps make the score look better than real use. First, copied wording. A question that repeats the words of the chunk is too easy.",
+    "Chroma, a vector database company, found that plain synthetic questions scored higher than real ones. So the script drops any question that repeats four words in a row."
+   ]
+  },
+  {
+   "id": "exam",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of an open book exam where each question copies a sentence from the textbook. Students find the page by its words, with no need to understand it.",
+    "Map it. The textbook is your docs, and the copied question is the easy synthetic question. Real users ask in their own words."
+   ]
+  },
+  {
+   "id": "leak",
+   "beat": "BREAK",
+   "lines": [
+    "Second, leakage. If you tune settings on these questions and report on the same ones, you fit them.",
+    "So split the synthetic set by chunk, so that no chunk has questions in both halves."
+   ]
+  },
+  {
+   "id": "split",
+   "beat": "SHOW",
+   "lines": [
+    "Tune on one half, report on the other half, and keep the holdout for the end."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So grow a retrieval set from your own chunks, drop the copies, and split by chunk. Keep the hand-written cases as the main score.",
+    "Next, in the build lesson on an eval suite for your bot, all of these pieces run together."
+   ]
+  }
+ ]
+}

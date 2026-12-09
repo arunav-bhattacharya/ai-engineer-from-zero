@@ -1,0 +1,182 @@
+{
+ "slug": "w07d6-threshold",
+ "title": "A bigger retrieval set from your own chunks",
+ "duration": 137.268,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 13.889,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 5.125,
+     "text": "A hand-written set of twenty cases makes a good start, but its margin of error is wide."
+    },
+    {
+     "start": 5.525,
+     "end": 13.289,
+     "text": "A retrieval case needs only the right chunk. It needs no expected answer. So you can grow the set from your own chunks."
+    }
+   ]
+  },
+  {
+   "id": "steps",
+   "beat": "SHOW",
+   "start": 13.889,
+   "end": 38.688,
+   "lines": [
+    {
+     "start": 14.289,
+     "end": 22.943,
+     "text": "The file synth retrieval dot py works in four steps. For each chunk, ask a model for a few questions that only this chunk answers."
+    },
+    {
+     "start": 23.343,
+     "end": 27.437,
+     "text": "Save each question with the I D of that chunk as its expected source."
+    },
+    {
+     "start": 27.837,
+     "end": 38.088,
+     "text": "Drop broken replies, duplicates, and questions that copy the chunk. Then read a random sample and every miss, and score recall at k and M R R."
+    }
+   ]
+  },
+  {
+   "id": "label",
+   "beat": "GUARDRAIL",
+   "start": 38.688,
+   "end": 49.454,
+   "lines": [
+    {
+     "start": 39.088,
+     "end": 44.768,
+     "text": "The rule from the Building a test set lesson still holds. The model writes only the input."
+    },
+    {
+     "start": 45.168,
+     "end": 48.854,
+     "text": "Your code knows the label, because your code picked the chunk."
+    }
+   ]
+  },
+  {
+   "id": "scale",
+   "beat": "SHOW",
+   "start": 49.454,
+   "end": 62.206,
+   "lines": [
+    {
+     "start": 49.854,
+     "end": 56.763,
+     "text": "At a thousand questions, you cannot read every draft. So filters do the first pass, and you read a sample."
+    },
+    {
+     "start": 57.163,
+     "end": 61.606,
+     "text": "In return, the margin on recall shrinks to about two or three points."
+    }
+   ]
+  },
+  {
+   "id": "use",
+   "beat": "GUARDRAIL",
+   "start": 62.206,
+   "end": 68.623,
+   "lines": [
+    {
+     "start": 62.606,
+     "end": 68.023,
+     "text": "Use this set to compare retrieval settings. Keep your hand-written cases as the main score."
+    }
+   ]
+  },
+  {
+   "id": "copied",
+   "beat": "BREAK",
+   "start": 68.623,
+   "end": 87.008,
+   "lines": [
+    {
+     "start": 69.023,
+     "end": 76.531,
+     "text": "Two traps make the score look better than real use. First, copied wording. A question that repeats the words of the chunk is too easy."
+    },
+    {
+     "start": 76.931,
+     "end": 86.408,
+     "text": "Chroma, a vector database company, found that plain synthetic questions scored higher than real ones. So the script drops any question that repeats four words in a row."
+    }
+   ]
+  },
+  {
+   "id": "exam",
+   "beat": "ANALOGY + MAP",
+   "start": 87.008,
+   "end": 104.771,
+   "lines": [
+    {
+     "start": 87.408,
+     "end": 95.249,
+     "text": "Think of an open book exam where each question copies a sentence from the textbook. Students find the page by its words, with no need to understand it."
+    },
+    {
+     "start": 95.649,
+     "end": 104.171,
+     "text": "Map it. The textbook is your docs, and the copied question is the easy synthetic question. Real users ask in their own words."
+    }
+   ]
+  },
+  {
+   "id": "leak",
+   "beat": "BREAK",
+   "start": 104.771,
+   "end": 117.481,
+   "lines": [
+    {
+     "start": 105.171,
+     "end": 111.467,
+     "text": "Second, leakage. If you tune settings on these questions and report on the same ones, you fit them."
+    },
+    {
+     "start": 111.967,
+     "end": 116.881,
+     "text": "So split the synthetic set by chunk, so that no chunk has questions in both halves."
+    }
+   ]
+  },
+  {
+   "id": "split",
+   "beat": "SHOW",
+   "start": 117.481,
+   "end": 123.263,
+   "lines": [
+    {
+     "start": 117.881,
+     "end": 122.663,
+     "text": "Tune on one half, report on the other half, and keep the holdout for the end."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 123.263,
+   "end": 137.268,
+   "lines": [
+    {
+     "start": 123.663,
+     "end": 131.105,
+     "text": "So grow a retrieval set from your own chunks, drop the copies, and split by chunk. Keep the hand-written cases as the main score."
+    },
+    {
+     "start": 131.505,
+     "end": 136.668,
+     "text": "Next, in the build lesson on an eval suite for your bot, all of these pieces run together."
+    }
+   ]
+  }
+ ]
+}

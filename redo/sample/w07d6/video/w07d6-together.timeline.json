@@ -1,0 +1,195 @@
+{
+ "slug": "w07d6-together",
+ "title": "Read the two scores together",
+ "duration": 136.514,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 9.38,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 5.728,
+     "text": "Put the retrieval result of a case next to its answer result. The pair tells you where to look."
+    },
+    {
+     "start": 6.128,
+     "end": 8.78,
+     "text": "And the pair stops a fix in the wrong half."
+    }
+   ]
+  },
+  {
+   "id": "goodbad",
+   "beat": "SHOW",
+   "start": 9.38,
+   "end": 17.472,
+   "lines": [
+    {
+     "start": 9.78,
+     "end": 16.872,
+     "text": "Retrieval good, answer bad: the problem sits in the prompt or the model. Fix the instructions, or try a stronger model."
+    }
+   ]
+  },
+  {
+   "id": "badbad",
+   "beat": "SHOW",
+   "start": 17.472,
+   "end": 24.854,
+   "lines": [
+    {
+     "start": 17.872,
+     "end": 24.254,
+     "text": "Retrieval bad, answer bad: fix search first. No prompt can use a chunk that the model never saw."
+    }
+   ]
+  },
+  {
+   "id": "badgood",
+   "beat": "BREAK",
+   "start": 24.854,
+   "end": 36.64,
+   "lines": [
+    {
+     "start": 25.254,
+     "end": 31.077,
+     "text": "Retrieval bad, answer good. A win? No. The model answered from memory."
+    },
+    {
+     "start": 31.477,
+     "end": 36.04,
+     "text": "Treat it as a hidden failure, because memory goes stale when the policy changes."
+    }
+   ]
+  },
+  {
+   "id": "goodgood",
+   "beat": "SHOW",
+   "start": 36.64,
+   "end": 49.688,
+   "lines": [
+    {
+     "start": 37.04,
+     "end": 42.099,
+     "text": "Retrieval good, answer good: keep it as a regression case, so that it stays good."
+    },
+    {
+     "start": 42.499,
+     "end": 49.088,
+     "text": "When you are unsure, start with retrieval. Retrieval costs less to measure, and it often holds the real cause."
+    }
+   ]
+  },
+  {
+   "id": "hops",
+   "beat": "ANALOGY + MAP",
+   "start": 49.688,
+   "end": 64.293,
+   "lines": [
+    {
+     "start": 50.088,
+     "end": 57.658,
+     "text": "Back to the slow payment. When the gateway is fast and the query is slow, you tune the query. Nobody rewrites the gateway."
+    },
+    {
+     "start": 58.058,
+     "end": 63.693,
+     "text": "Map it. The two scores are the two hop timings. Together, they point at the hop to fix."
+    }
+   ]
+  },
+  {
+   "id": "threshold",
+   "beat": "NAME",
+   "start": 64.293,
+   "end": 77.005,
+   "lines": [
+    {
+     "start": 64.693,
+     "end": 71.821,
+     "text": "One setting decides whether the bot gets any chunks at all. The bot refuses without a model call when no chunk clears min score."
+    },
+    {
+     "start": 72.221,
+     "end": 76.405,
+     "text": "Min score is the lowest similarity score that a chunk can have, and still count."
+    }
+   ]
+  },
+  {
+   "id": "tradeoff",
+   "beat": "SHOW",
+   "start": 77.005,
+   "end": 91.692,
+   "lines": [
+    {
+     "start": 77.405,
+     "end": 85.502,
+     "text": "This one number trades two failures against each other. Set it too high, and real questions get no chunks, so the bot refuses them."
+    },
+    {
+     "start": 85.903,
+     "end": 91.092,
+     "text": "Set it too low, and off-topic questions get weak chunks, so the model can answer anyway."
+    }
+   ]
+  },
+  {
+   "id": "sweep",
+   "beat": "SHOW",
+   "start": 91.692,
+   "end": 110.755,
+   "lines": [
+    {
+     "start": 92.092,
+     "end": 103.513,
+     "text": "So track two numbers together: answer cases with a right chunk, and off-topic cases with no chunks. The file retrieval eval dot py prints both, for a sweep of thresholds."
+    },
+    {
+     "start": 103.913,
+     "end": 110.155,
+     "text": "It searches once per case, and then it tries each threshold on the saved scores. So the sweep is fast."
+    }
+   ]
+  },
+  {
+   "id": "pick",
+   "beat": "GUARDRAIL",
+   "start": 110.755,
+   "end": 123.146,
+   "lines": [
+    {
+     "start": 111.155,
+     "end": 116.381,
+     "text": "Pick the value where both numbers are acceptable, and keep these cases in the set to hold it there."
+    },
+    {
+     "start": 116.781,
+     "end": 122.546,
+     "text": "A new embedding model or a reranker shifts the scores. So run the sweep again after each one."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 123.146,
+   "end": 136.514,
+   "lines": [
+    {
+     "start": 123.546,
+     "end": 132.27,
+     "text": "So read the two scores as a pair, and fix the half that the pair points at. Sweep the threshold, and sweep again after each retrieval change."
+    },
+    {
+     "start": 132.67,
+     "end": 135.914,
+     "text": "Next, you grow a bigger retrieval set from your own chunks."
+    }
+   ]
+  }
+ ]
+}
