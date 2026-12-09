@@ -1,0 +1,79 @@
+{
+ "slug": "w11d8-cheaper",
+ "title": "Making each token cheaper",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Two ways to make each token cheaper: read fewer bytes per step, or take fewer decode steps. How does each one work, and what does it cost you?"
+   ]
+  },
+  {
+   "id": "bytes",
+   "beat": "SHOW",
+   "lines": [
+    "Fewer bytes means a smaller model. Quantization: four-bit weights are a quarter of B F sixteen, so decode reads a quarter as much.",
+    "Distillation: train a small student to copy a big teacher. DistilBERT was forty percent smaller and sixty percent faster, and kept ninety-seven percent of the language skill of its teacher.",
+    "Pruning: cut the parts that matter least, then train briefly to recover. Minitron, from NVIDIA, cut a model of fifteen billion parameters down to eight billion and four billion."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Fewer steps sounds impossible. Decode writes one token per pass, because token six does not exist until the model writes token five.",
+    "But what if a cheap guesser writes a draft first?"
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "Say the draft is: your bill is due Friday. The big model checks all five tokens in one pass. It agrees up to due, but it writes Monday.",
+    "Pause and guess. How many tokens does that one pass give? Five: the four draft tokens that it keeps, plus its own Monday."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "The name: speculative decoding. The check works like a small prefill, so five tokens cost about the same as one. Leviathan and colleagues got two to three times faster decode, with identical outputs.",
+    "Your guesser can be a small draft model from the same family. Or an n-gram lookup copies the next tokens from a matching spot in the prompt."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the cook. A helper lays out a guess of the next five dishes. The cook checks all five on one trolley trip, keeps the right ones, and fixes the first wrong one.",
+    "Map it. The helper is the draft. One trip for five dishes is one pass for five tokens."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Does a draft always help? Only when the guesses are good. Prompt lookup decoding runs about two point four times faster on average on summaries, where the reply copies the prompt.",
+    "When the guesses are poor, the big model keeps few tokens, and the draft is wasted work."
+   ]
+  },
+  {
+   "id": "tricks",
+   "beat": "SHOW",
+   "lines": [
+    "Last, tricks for attention and the KV cache. PagedAttention stores the cache in small blocks, so memory goes out as each reply grows, and more users fit.",
+    "FlashAttention computes exact attention in tiles that fit in the fast memory on the chip. Prefix caching keeps the cache of a shared prompt start, so the next request skips that part of prefill."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So a smaller model reads fewer bytes, a draft takes fewer steps, and the cache tricks fit more users.",
+    "Next: the service itself, where one read serves many users."
+   ]
+  }
+ ]
+}

@@ -4,6 +4,12 @@
  ],
  "videos": [
   {
+   "slug": "w13d1-read",
+   "title": "Numbers by default, text by choice, then read the trace",
+   "after": 4,
+   "duration": 183.696
+  },
+  {
    "slug": "w13d1-spans",
    "title": "A turn as a tree of spans",
    "after": 1,
@@ -11,6 +17,123 @@
   }
  ],
  "cues": {
+  "w13d1-read": [
+   [
+    0.4,
+    5.44,
+    "The tree shows which step refused. Next, what goes inside each span?"
+   ],
+   [
+    6.14,
+    11.673,
+    "A customer pastes a card number into a question. Does the trace keep that number?"
+   ],
+   [
+    12.673,
+    21.121,
+    "Think of your phone bill. Each call gets one line: the number, the time and the length. The words of the call never appear."
+   ],
+   [
+    21.521,
+    30.941,
+    "The bill is the trace, and each line is a span. The number and the length are the model name and the tokens. The words are the prompt text."
+   ],
+   [
+    31.941,
+    38.496,
+    "So by default, a span records the model, the input and output tokens, and the finish reason: why the call ended."
+   ],
+   [
+    38.896,
+    47.856,
+    "A record of the actual text has a name: content capture. Content capture stays off by default, because the text is large and full of user data."
+   ],
+   [
+    48.256,
+    55.686,
+    "The helper copies that default. Text goes into a span only when helper trace content is one, for local runs on fake data."
+   ],
+   [
+    56.686,
+    66.469,
+    "Even with capture on, clean masks anything in the shape of a card number. The pattern is rough on purpose, because a mask on an order number costs nothing in a log."
+   ],
+   [
+    66.869,
+    73.849,
+    "In a test, the pattern also masks a trace I D. Thirty-two hex characters can hold thirteen digits in a row."
+   ],
+   [
+    74.249,
+    80.81,
+    "The span then loses the link to its trace. So clean masks the text and never touches the I Ds."
+   ],
+   [
+    81.81,
+    90.494,
+    "For a web view, Langfuse Cloud has a free plan of fifty thousand units a month. A trace, a span and a score each count as one unit."
+   ],
+   [
+    90.894,
+    97.954,
+    "An account turn makes one trace and six spans. So how many turns fit in a month? Make a guess."
+   ],
+   [
+    100.254,
+    106.093,
+    "About seven thousand. And eval runs count too, so trace those runs only when you need them."
+   ],
+   [
+    107.093,
+    114.926,
+    "Back to the late fee refusal. The viewer with the problems flag shows its tree. The router says policy, which is right."
+   ],
+   [
+    115.326,
+    122.403,
+    "Retrieval keeps four chunks, and late fees number one holds the fee. So retrieval does its job."
+   ],
+   [
+    122.803,
+    132.177,
+    "The answer span carries a note. The reply cites late fees number nine, a chunk that the model never gets, so gate two refuses."
+   ],
+   [
+    132.577,
+    141.433,
+    "The fault sits in the answer step, and only there. Before you change anything, write the symptom, the trace I D and the cause in failures dot M D."
+   ],
+   [
+    142.433,
+    150.419,
+    "Three patterns cover most trees. A refusal with nothing kept means that no chunk scores high enough, so check the threshold."
+   ],
+   [
+    150.819,
+    158.783,
+    "A refusal with good chunks and a note about unknown I Ds means that the answer step failed. So leave retrieval alone."
+   ],
+   [
+    159.183,
+    165.645,
+    "And for a slow turn, compare the children. Account turns make several model calls in a row, so look there first."
+   ],
+   [
+    166.645,
+    173.85,
+    "So, does the trace keep the card number? Not by default. A span keeps the numbers, and the text only when you opt in."
+   ],
+   [
+    174.25,
+    178.086,
+    "Read the tree from the root, and stop at the first step that looks wrong."
+   ],
+   [
+    178.486,
+    183.096,
+    "In the Guardrails lesson, cheap checks stop a bad message before the main model sees it."
+   ]
+  ],
   "w13d1-spans": [
    [
     0.4,
@@ -150,6 +273,202 @@
   ]
  },
  "sent": {
+  "w13d1-read": {
+   "algieba": [
+    [
+     0.4,
+     2.053
+    ],
+    [
+     2.803,
+     2.487
+    ],
+    [
+     6.14,
+     3.493
+    ],
+    [
+     9.983,
+     1.54
+    ],
+    [
+     12.673,
+     1.239
+    ],
+    [
+     14.262,
+     4.083
+    ],
+    [
+     18.694,
+     2.276
+    ],
+    [
+     21.521,
+     3.03
+    ],
+    [
+     24.901,
+     3.476
+    ],
+    [
+     28.726,
+     2.064
+    ],
+    [
+     31.941,
+     6.405
+    ],
+    [
+     38.896,
+     3.715
+    ],
+    [
+     42.961,
+     4.745
+    ],
+    [
+     48.256,
+     1.48
+    ],
+    [
+     50.086,
+     5.45
+    ],
+    [
+     56.686,
+     3.949
+    ],
+    [
+     60.985,
+     5.334
+    ],
+    [
+     66.869,
+     3.186
+    ],
+    [
+     70.405,
+     3.295
+    ],
+    [
+     74.249,
+     2.271
+    ],
+    [
+     76.97,
+     3.69
+    ],
+    [
+     81.81,
+     4.392
+    ],
+    [
+     86.552,
+     3.793
+    ],
+    [
+     90.894,
+     3.053
+    ],
+    [
+     94.398,
+     2.012
+    ],
+    [
+     97.01,
+     0.794
+    ],
+    [
+     100.254,
+     1.26
+    ],
+    [
+     101.964,
+     3.979
+    ],
+    [
+     107.093,
+     1.59
+    ],
+    [
+     109.033,
+     2.81
+    ],
+    [
+     112.193,
+     2.583
+    ],
+    [
+     115.326,
+     4.1
+    ],
+    [
+     119.876,
+     2.377
+    ],
+    [
+     122.803,
+     1.666
+    ],
+    [
+     124.819,
+     7.208
+    ],
+    [
+     132.577,
+     2.812
+    ],
+    [
+     135.738,
+     5.545
+    ],
+    [
+     142.433,
+     2.233
+    ],
+    [
+     145.016,
+     5.254
+    ],
+    [
+     150.819,
+     5.893
+    ],
+    [
+     157.163,
+     1.47
+    ],
+    [
+     159.183,
+     2.296
+    ],
+    [
+     161.828,
+     3.667
+    ],
+    [
+     166.645,
+     1.841
+    ],
+    [
+     169.086,
+     0.951
+    ],
+    [
+     170.487,
+     3.213
+    ],
+    [
+     174.25,
+     3.687
+    ],
+    [
+     178.486,
+     4.459
+    ]
+   ]
+  },
   "w13d1-spans": {
    "algieba": [
     [
@@ -404,6 +723,7 @@
   }
  },
  "vlen": {
+  "w13d1-read": "3:03",
   "w13d1-spans": "3:30"
  },
  "listen": {

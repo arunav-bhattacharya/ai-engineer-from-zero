@@ -1,0 +1,87 @@
+{
+ "slug": "w11d6-send",
+ "title": "Sending an image, and checking what comes back",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Crop to what the model needs, and check every number that comes back. But how does the image reach the model? And what exactly do you check?"
+   ]
+  },
+  {
+   "id": "shape",
+   "beat": "SHOW",
+   "lines": [
+    "The request shape is small. For Claude, the user message holds an image block, and then a text block with your question.",
+    "The image block carries the picture as base sixty-four: the bytes of the file, written as plain text characters that fit in JSON. Claude works best with the image first."
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "SHOW",
+   "lines": [
+    "Some practical rules. Send JPEG, PNG, GIF or WebP. For a GIF, the model reads only the first frame. Keep each image under ten megabytes as base sixty-four.",
+    "For several images, label them Image one and Image two in the text, so your question can point at each one."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Now a chat of many turns about one bill. The obvious way: keep the base sixty-four in the history.",
+    "But the base sixty-four goes again with every turn. Ten turns, ten copies of the same bytes. So upload the image once with the Files API, and refer to it by its file I D."
+   ]
+  },
+  {
+   "id": "others",
+   "beat": "SHOW",
+   "lines": [
+    "Other providers differ a little. The Responses API of OpenAI takes an input image part: a URL, a base sixty-four data URL, or a file I D.",
+    "Its detail setting runs from low to original, but its guide warns that low does not always use fewer tokens than high.",
+    "Local models read images too. Qwen three point five, the four B size, takes text and images through the chat endpoint of Ollama."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the scanner that bills per tile. A scanner copies exact text. The model reads the squares, and makes a guess.",
+    "Map it. The guess is the JSON that comes back. A wrong digit in the amount looks just as sure as a right one."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "So which images go wrong? The docs of Claude list known limits. Pause and guess.",
+    "Pictures of low quality, rotated images, and images under two hundred pixels. Counts and positions are approximate. And Claude does not identify people, or tell if an image is A I generated."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So treat extracted values like any input that you do not trust. The read bill script asks for JSON, and parses it.",
+    "Then it flags any empty field, and any amount that is not a number, for a person to check. The amount must match the record of the biller before any money moves."
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "SHOW",
+   "lines": [
+    "Cost follows the patches. Take Opus five point five, at four dollars per million input tokens. One thousand images of one thousand by one thousand pixels cost about five dollars.",
+    "PDFs work the same way. Claude reads each page as an image plus its text, at about fifteen hundred to three thousand text tokens per page."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So put the image first and the question second, crop before you send, and check every field that comes back.",
+    "Next: sound. Speech to text, and the voice agents that chain it."
+   ]
+  }
+ ]
+}

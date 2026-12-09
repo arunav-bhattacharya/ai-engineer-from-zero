@@ -1,0 +1,169 @@
+{
+ "slug": "w11d8-goodput",
+ "title": "Latency, goodput, and pricing a GPU",
+ "duration": 158.04,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 8.888,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.288,
+     "text": "Before you buy more math, count the bytes. But how do you measure speed? And what does a token really cost on your own G P U?"
+    }
+   ]
+  },
+  {
+   "id": "four",
+   "beat": "SHOW",
+   "start": 8.888,
+   "end": 38.843,
+   "lines": [
+    {
+     "start": 9.288,
+     "end": 17.557,
+     "text": "Picture one request. It waits in a queue, runs prefill, and then writes tokens one by one. Four numbers describe its speed."
+    },
+    {
+     "start": 17.957,
+     "end": 29.165,
+     "text": "Time to first token runs from the request to the first token: the queue plus prefill. Time per output token is the gap between later tokens, the speed that one user feels."
+    },
+    {
+     "start": 29.565,
+     "end": 38.243,
+     "text": "Total latency adds them up. Throughput counts output tokens per second across all users, the number that the owner of the G P U watches."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 38.843,
+   "end": 55.912,
+   "lines": [
+    {
+     "start": 39.243,
+     "end": 44.498,
+     "text": "So the obvious goal for the owner: more throughput. Put more users on the server."
+    },
+    {
+     "start": 44.898,
+     "end": 55.312,
+     "text": "Throughput rises a little. But each user waits much longer, and some replies arrive too late to use. Well, a busy chip and a happy user are two different things."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 55.912,
+   "end": 72.505,
+   "lines": [
+    {
+     "start": 56.312,
+     "end": 63.294,
+     "text": "Back to the cook and the trolley. One trolley trip can feed many plates, so the owner packs the kitchen with orders."
+    },
+    {
+     "start": 63.694,
+     "end": 71.905,
+     "text": "Map it. Each plate is a request. A plate that arrives cold counts for nothing. Only the plates that arrive hot, on time, count."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 72.505,
+   "end": 84.013,
+   "lines": [
+    {
+     "start": 72.905,
+     "end": 83.413,
+     "text": "That count has a name: goodput. The requests per second that meet your targets for both time to first token and time per output token. The DistServe paper defines it this way."
+    }
+   ]
+  },
+  {
+   "id": "util",
+   "beat": "SHOW",
+   "start": 84.013,
+   "end": 106.502,
+   "lines": [
+    {
+     "start": 84.413,
+     "end": 94.977,
+     "text": "Two more numbers say how much of the chip you use. M F U divides the math done per second by the peak math. Prefill can run high, near seventy-six percent in one study."
+    },
+    {
+     "start": 95.377,
+     "end": 105.902,
+     "text": "M B U divides the bytes read per second by the peak bandwidth. In one Databricks example, a seven billion parameter model moves about one terabyte per second, half of the peak."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "start": 106.502,
+   "end": 129.906,
+   "lines": [
+    {
+     "start": 106.902,
+     "end": 115.29,
+     "text": "Now price it. Cost per million tokens is the G P U price per hour, divided by the millions of good output tokens per hour."
+    },
+    {
+     "start": 115.69,
+     "end": 124.343,
+     "text": "Take a G P U at three dollars an hour that makes nine million good tokens an hour. Pause and guess. What does one million tokens cost?"
+    },
+    {
+     "start": 125.043,
+     "end": 129.306,
+     "text": "Three dollars over nine million tokens: about thirty-three cents per million."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 129.906,
+   "end": 148.026,
+   "lines": [
+    {
+     "start": 130.306,
+     "end": 139.385,
+     "text": "So, is a full G P U always cheaper? Only while it stays full. You pay for the G P U every hour, busy or idle."
+    },
+    {
+     "start": 139.785,
+     "end": 147.426,
+     "text": "And count only good tokens. A late answer is wasted work, so price with goodput, never with raw throughput."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 148.026,
+   "end": 158.04,
+   "lines": [
+    {
+     "start": 148.426,
+     "end": 154.503,
+     "text": "So measure the four numbers, count goodput against your targets, and divide the price per hour by the good tokens."
+    },
+    {
+     "start": 154.903,
+     "end": 157.44,
+     "text": "Next: two ways to make each token cheaper."
+    }
+   ]
+  }
+ ]
+}

@@ -4,13 +4,215 @@
  ],
  "videos": [
   {
+   "slug": "w11d8-cheaper",
+   "title": "Making each token cheaper",
+   "after": 2,
+   "duration": 166.723
+  },
+  {
+   "slug": "w11d8-goodput",
+   "title": "Latency, goodput, and pricing a GPU",
+   "after": 1,
+   "duration": 158.04
+  },
+  {
    "slug": "w11d8-phases",
    "title": "Prefill and decode: why memory decides",
    "after": 0,
    "duration": 259.221
+  },
+  {
+   "slug": "w11d8-service",
+   "title": "Batching, parallelism, load tests, and engines",
+   "after": 5,
+   "duration": 162.361
   }
  ],
  "cues": {
+  "w11d8-cheaper": [
+   [
+    0.4,
+    9.159,
+    "Two ways to make each token cheaper: read fewer bytes per step, or take fewer decode steps. How does each one work, and what does it cost you?"
+   ],
+   [
+    10.159,
+    19.819,
+    "Fewer bytes means a smaller model. Quantization: four-bit weights are a quarter of B F sixteen, so decode reads a quarter as much."
+   ],
+   [
+    20.219,
+    30.969,
+    "Distillation: train a small student to copy a big teacher. DistilBERT was forty percent smaller and sixty percent faster, and kept ninety-seven percent of the language skill of its teacher."
+   ],
+   [
+    31.369,
+    41.848,
+    "Pruning: cut the parts that matter least, then train briefly to recover. Minitron, from NVIDIA, cut a model of fifteen billion parameters down to eight billion and four billion."
+   ],
+   [
+    42.848,
+    50.902,
+    "Fewer steps sounds impossible. Decode writes one token per pass, because token six does not exist until the model writes token five."
+   ],
+   [
+    51.402,
+    53.838,
+    "But what if a cheap guesser writes a draft first?"
+   ],
+   [
+    54.838,
+    64.152,
+    "Say the draft is: your bill is due Friday. The big model checks all five tokens in one pass. It agrees up to due, but it writes Monday."
+   ],
+   [
+    64.552,
+    73.237,
+    "Pause and guess. How many tokens does that one pass give? Five: the four draft tokens that it keeps, plus its own Monday."
+   ],
+   [
+    74.237,
+    86.545,
+    "The name: speculative decoding. The check works like a small prefill, so five tokens cost about the same as one. Leviathan and colleagues got two to three times faster decode, with identical outputs."
+   ],
+   [
+    86.945,
+    95.085,
+    "Your guesser can be a small draft model from the same family. Or an n-gram lookup copies the next tokens from a matching spot in the prompt."
+   ],
+   [
+    96.085,
+    106.792,
+    "Back to the cook. A helper lays out a guess of the next five dishes. The cook checks all five on one trolley trip, keeps the right ones, and fixes the first wrong one."
+   ],
+   [
+    107.192,
+    113.563,
+    "Map it. The helper is the draft. One trip for five dishes is one pass for five tokens."
+   ],
+   [
+    114.563,
+    125.601,
+    "Does a draft always help? Only when the guesses are good. Prompt lookup decoding runs about two point four times faster on average on summaries, where the reply copies the prompt."
+   ],
+   [
+    126.001,
+    130.795,
+    "When the guesses are poor, the big model keeps few tokens, and the draft is wasted work."
+   ],
+   [
+    131.795,
+    141.917,
+    "Last, tricks for attention and the KV cache. PagedAttention stores the cache in small blocks, so memory goes out as each reply grows, and more users fit."
+   ],
+   [
+    142.317,
+    153.714,
+    "FlashAttention computes exact attention in tiles that fit in the fast memory on the chip. Prefix caching keeps the cache of a shared prompt start, so the next request skips that part of prefill."
+   ],
+   [
+    154.714,
+    161.615,
+    "So a smaller model reads fewer bytes, a draft takes fewer steps, and the cache tricks fit more users."
+   ],
+   [
+    162.015,
+    166.123,
+    "Next: the service itself, where one read serves many users."
+   ]
+  ],
+  "w11d8-goodput": [
+   [
+    0.4,
+    8.288,
+    "Before you buy more math, count the bytes. But how do you measure speed? And what does a token really cost on your own G P U?"
+   ],
+   [
+    9.288,
+    17.557,
+    "Picture one request. It waits in a queue, runs prefill, and then writes tokens one by one. Four numbers describe its speed."
+   ],
+   [
+    17.957,
+    29.165,
+    "Time to first token runs from the request to the first token: the queue plus prefill. Time per output token is the gap between later tokens, the speed that one user feels."
+   ],
+   [
+    29.565,
+    38.243,
+    "Total latency adds them up. Throughput counts output tokens per second across all users, the number that the owner of the G P U watches."
+   ],
+   [
+    39.243,
+    44.498,
+    "So the obvious goal for the owner: more throughput. Put more users on the server."
+   ],
+   [
+    44.898,
+    55.312,
+    "Throughput rises a little. But each user waits much longer, and some replies arrive too late to use. Well, a busy chip and a happy user are two different things."
+   ],
+   [
+    56.312,
+    63.294,
+    "Back to the cook and the trolley. One trolley trip can feed many plates, so the owner packs the kitchen with orders."
+   ],
+   [
+    63.694,
+    71.905,
+    "Map it. Each plate is a request. A plate that arrives cold counts for nothing. Only the plates that arrive hot, on time, count."
+   ],
+   [
+    72.905,
+    83.413,
+    "That count has a name: goodput. The requests per second that meet your targets for both time to first token and time per output token. The DistServe paper defines it this way."
+   ],
+   [
+    84.413,
+    94.977,
+    "Two more numbers say how much of the chip you use. M F U divides the math done per second by the peak math. Prefill can run high, near seventy-six percent in one study."
+   ],
+   [
+    95.377,
+    105.902,
+    "M B U divides the bytes read per second by the peak bandwidth. In one Databricks example, a seven billion parameter model moves about one terabyte per second, half of the peak."
+   ],
+   [
+    106.902,
+    115.29,
+    "Now price it. Cost per million tokens is the G P U price per hour, divided by the millions of good output tokens per hour."
+   ],
+   [
+    115.69,
+    124.343,
+    "Take a G P U at three dollars an hour that makes nine million good tokens an hour. Pause and guess. What does one million tokens cost?"
+   ],
+   [
+    125.043,
+    129.306,
+    "Three dollars over nine million tokens: about thirty-three cents per million."
+   ],
+   [
+    130.306,
+    139.385,
+    "So, is a full G P U always cheaper? Only while it stays full. You pay for the G P U every hour, busy or idle."
+   ],
+   [
+    139.785,
+    147.426,
+    "And count only good tokens. A late answer is wasted work, so price with goodput, never with raw throughput."
+   ],
+   [
+    148.426,
+    154.503,
+    "So measure the four numbers, count goodput against your targets, and divide the price per hour by the good tokens."
+   ],
+   [
+    154.903,
+    157.44,
+    "Next: two ways to make each token cheaper."
+   ]
+  ],
   "w11d8-phases": [
    [
     0.8,
@@ -192,9 +394,424 @@
     258.021,
     "Before you buy more math, count the bytes."
    ]
+  ],
+  "w11d8-service": [
+   [
+    0.4,
+    7.66,
+    "One read of the weights can serve many users at once. How do you group them? And how many users does your server really hold?"
+   ],
+   [
+    8.66,
+    18.33,
+    "That group is a batch, in one of three styles. Static: take a fixed group, and run it until the longest reply ends. Short replies wait for long ones."
+   ],
+   [
+    18.73,
+    27.436,
+    "Dynamic: wait for a full batch or a time limit, then run it. Continuous: after every step, finished requests leave, and waiting requests join."
+   ],
+   [
+    27.836,
+    34.316,
+    "Careful: some posts use dynamic batching to mean continuous batching. Check which one a writer means."
+   ],
+   [
+    35.316,
+    46.393,
+    "Back to the kitchen. With a static batch, a table of quick salads waits for one slow roast. With a continuous batch, each plate leaves the moment it is ready, and a new order takes its spot."
+   ],
+   [
+    46.793,
+    52.09,
+    "Map it. The table is the batch. The slow roast is the longest reply."
+   ],
+   [
+    53.09,
+    65.537,
+    "More levers. Split prefill and decode onto different machines, so a long prompt never stalls other users. The vLLM docs say this helps tail latency, but not throughput."
+   ],
+   [
+    65.937,
+    78.952,
+    "Or spread the work over more G P Us. Replicas add users at the same speed. Tensor parallelism splits each layer inside one machine. Pipeline parallelism puts layers on different machines."
+   ],
+   [
+    79.952,
+    90.407,
+    "Now, how many users fit? The obvious test: send one request, and time it. But one request tells you nothing about capacity. It never meets a queue."
+   ],
+   [
+    91.407,
+    100.891,
+    "So ramp the users: one, then two, four, eight, sixteen and thirty-two users. Record the p ninety-five latencies, tokens per second and errors at each level."
+   ],
+   [
+    101.291,
+    113.01,
+    "Pause and guess. What happens as the users grow? Tokens per second climb, then flatten. At that knee, the p ninety-five time to first token jumps. Plan to run below it."
+   ],
+   [
+    114.01,
+    123.64,
+    "Against a provider, you hit rate limits before you hit the G P U. Over the limit, you get an H T T P four twenty-nine, often with a retry after header."
+   ],
+   [
+    124.14,
+    132.089,
+    "So run load tests in a separate project with its own key, and a test never starves real traffic. Count every four twenty-nine as an error."
+   ],
+   [
+    133.089,
+    144.86,
+    "When you host a model yourself, an engine does all of this. vLLM and SGLang batch, cache and draft for you. Ollama and llama dot cpp suit one machine and few users."
+   ],
+   [
+    145.26,
+    149.452,
+    "Because they all speak the OpenAI API, your client code stays the same."
+   ],
+   [
+    150.452,
+    156.526,
+    "So batch continuously, ramp the users to find the knee, and count goodput, never one request."
+   ],
+   [
+    156.926,
+    161.761,
+    "Next, in KV cache blocks and FlashAttention by hand, you build two of these tricks yourself."
+   ]
   ]
  },
  "sent": {
+  "w11d8-cheaper": {
+   "algieba": [
+    [
+     0.4,
+     5.912
+    ],
+    [
+     6.662,
+     2.346
+    ],
+    [
+     10.159,
+     2.42
+    ],
+    [
+     12.928,
+     6.741
+    ],
+    [
+     20.219,
+     3.417
+    ],
+    [
+     23.986,
+     6.833
+    ],
+    [
+     31.369,
+     4.092
+    ],
+    [
+     35.811,
+     5.886
+    ],
+    [
+     42.848,
+     1.833
+    ],
+    [
+     45.131,
+     5.621
+    ],
+    [
+     51.402,
+     2.286
+    ],
+    [
+     54.838,
+     3.132
+    ],
+    [
+     58.32,
+     2.901
+    ],
+    [
+     61.571,
+     2.431
+    ],
+    [
+     64.552,
+     1.071
+    ],
+    [
+     66.073,
+     2.11
+    ],
+    [
+     68.783,
+     4.305
+    ],
+    [
+     74.237,
+     2.031
+    ],
+    [
+     76.718,
+     4.584
+    ],
+    [
+     81.653,
+     4.742
+    ],
+    [
+     86.945,
+     3.183
+    ],
+    [
+     90.478,
+     4.457
+    ],
+    [
+     96.085,
+     0.839
+    ],
+    [
+     97.374,
+     3.086
+    ],
+    [
+     100.81,
+     5.832
+    ],
+    [
+     107.192,
+     0.553
+    ],
+    [
+     108.196,
+     1.65
+    ],
+    [
+     110.196,
+     3.217
+    ],
+    [
+     114.563,
+     1.528
+    ],
+    [
+     116.691,
+     1.392
+    ],
+    [
+     118.433,
+     7.018
+    ],
+    [
+     126.001,
+     4.644
+    ],
+    [
+     131.795,
+     2.804
+    ],
+    [
+     134.949,
+     6.818
+    ],
+    [
+     142.317,
+     4.878
+    ],
+    [
+     147.544,
+     6.02
+    ],
+    [
+     154.714,
+     6.751
+    ],
+    [
+     162.015,
+     3.958
+    ]
+   ]
+  },
+  "w11d8-goodput": {
+   "algieba": [
+    [
+     0.4,
+     2.291
+    ],
+    [
+     3.141,
+     1.623
+    ],
+    [
+     5.364,
+     2.773
+    ],
+    [
+     9.288,
+     1.25
+    ],
+    [
+     10.988,
+     4.229
+    ],
+    [
+     15.567,
+     1.84
+    ],
+    [
+     17.957,
+     5.025
+    ],
+    [
+     23.331,
+     5.683
+    ],
+    [
+     29.565,
+     1.859
+    ],
+    [
+     31.774,
+     6.32
+    ],
+    [
+     39.243,
+     2.927
+    ],
+    [
+     42.521,
+     1.828
+    ],
+    [
+     44.898,
+     1.521
+    ],
+    [
+     46.969,
+     4.516
+    ],
+    [
+     51.835,
+     3.327
+    ],
+    [
+     56.312,
+     1.898
+    ],
+    [
+     58.559,
+     4.585
+    ],
+    [
+     63.694,
+     0.613
+    ],
+    [
+     64.757,
+     1.466
+    ],
+    [
+     66.573,
+     2.206
+    ],
+    [
+     69.13,
+     2.625
+    ],
+    [
+     72.905,
+     2.157
+    ],
+    [
+     75.412,
+     5.689
+    ],
+    [
+     81.451,
+     1.812
+    ],
+    [
+     84.413,
+     2.564
+    ],
+    [
+     87.328,
+     3.221
+    ],
+    [
+     90.899,
+     3.929
+    ],
+    [
+     95.377,
+     3.509
+    ],
+    [
+     99.236,
+     6.515
+    ],
+    [
+     106.902,
+     0.871
+    ],
+    [
+     108.223,
+     6.917
+    ],
+    [
+     115.69,
+     4.352
+    ],
+    [
+     120.391,
+     1.29
+    ],
+    [
+     122.131,
+     2.062
+    ],
+    [
+     125.043,
+     4.113
+    ],
+    [
+     130.306,
+     3.013
+    ],
+    [
+     133.919,
+     1.456
+    ],
+    [
+     135.725,
+     3.51
+    ],
+    [
+     139.785,
+     1.928
+    ],
+    [
+     142.063,
+     5.213
+    ],
+    [
+     148.426,
+     5.927
+    ],
+    [
+     154.903,
+     2.387
+    ]
+   ]
+  },
   "w11d8-phases": {
    "algieba": [
     [
@@ -470,10 +1087,189 @@
      2.274
     ]
    ]
+  },
+  "w11d8-service": {
+   "algieba": [
+    [
+     0.4,
+     2.978
+    ],
+    [
+     3.728,
+     0.985
+    ],
+    [
+     5.312,
+     2.198
+    ],
+    [
+     8.66,
+     3.055
+    ],
+    [
+     12.065,
+     3.958
+    ],
+    [
+     16.372,
+     1.807
+    ],
+    [
+     18.73,
+     3.757
+    ],
+    [
+     22.837,
+     4.449
+    ],
+    [
+     27.836,
+     3.983
+    ],
+    [
+     32.168,
+     1.998
+    ],
+    [
+     35.316,
+     0.864
+    ],
+    [
+     36.63,
+     4.301
+    ],
+    [
+     41.282,
+     4.961
+    ],
+    [
+     46.793,
+     0.597
+    ],
+    [
+     47.84,
+     1.758
+    ],
+    [
+     49.948,
+     1.992
+    ],
+    [
+     53.09,
+     0.887
+    ],
+    [
+     54.427,
+     6.095
+    ],
+    [
+     60.871,
+     4.516
+    ],
+    [
+     65.937,
+     2.582
+    ],
+    [
+     68.869,
+     2.357
+    ],
+    [
+     71.576,
+     3.552
+    ],
+    [
+     75.478,
+     3.324
+    ],
+    [
+     79.952,
+     1.709
+    ],
+    [
+     82.261,
+     3.266
+    ],
+    [
+     85.978,
+     2.677
+    ],
+    [
+     89.005,
+     1.252
+    ],
+    [
+     91.407,
+     4.428
+    ],
+    [
+     96.185,
+     4.557
+    ],
+    [
+     101.291,
+     1.155
+    ],
+    [
+     102.897,
+     1.686
+    ],
+    [
+     105.182,
+     2.864
+    ],
+    [
+     108.396,
+     3.121
+    ],
+    [
+     111.867,
+     0.993
+    ],
+    [
+     114.01,
+     3.71
+    ],
+    [
+     118.07,
+     5.42
+    ],
+    [
+     124.14,
+     5.586
+    ],
+    [
+     130.076,
+     1.863
+    ],
+    [
+     133.089,
+     7.124
+    ],
+    [
+     140.563,
+     4.148
+    ],
+    [
+     145.26,
+     4.041
+    ],
+    [
+     150.452,
+     5.924
+    ],
+    [
+     156.926,
+     4.685
+    ]
+   ]
   }
  },
  "vlen": {
-  "w11d8-phases": "4:19"
+  "w11d8-cheaper": "2:46",
+  "w11d8-goodput": "2:38",
+  "w11d8-phases": "4:19",
+  "w11d8-service": "2:42"
  },
  "listen": {
   "voices": {

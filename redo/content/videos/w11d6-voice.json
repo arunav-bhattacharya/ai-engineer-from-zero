@@ -1,0 +1,88 @@
+{
+ "slug": "w11d6-voice",
+ "title": "Speech to text, voice agents, and card data",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Images reach the model as patches. But how does a phone call reach it? And what happens to the card number that a caller reads aloud?"
+   ]
+  },
+  {
+   "id": "stt",
+   "beat": "SHOW",
+   "lines": [
+    "Audio usually enters a system as text. A speech to text model writes down the recording, and your normal text pipeline takes over.",
+    "Inside, it works much like vision. Whisper turns each thirty second piece of sound into a spectrogram, a picture of the loud pitches at each moment.",
+    "Then an encoder turns that picture into vectors, and a decoder writes the text one token at a time."
+   ]
+  },
+  {
+   "id": "names",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "The obvious move: copy the transcription code from an old tutorial. But OpenAI gave its speech models new names.",
+    "Whisper one and the G P T four o transcribe models are on the deprecation list, with shutdown in February twenty twenty-seven. The recommended model is now G P T transcribe."
+   ]
+  },
+  {
+   "id": "options",
+   "beat": "SHOW",
+   "lines": [
+    "Files can be up to twenty-five megabytes. A prompt gives context, and a keywords list names terms that you expect to hear.",
+    "Languages replaces the old language field, so never send both. Speaker labels exist only on a deprecated model."
+   ]
+  },
+  {
+   "id": "local",
+   "beat": "SHOW",
+   "lines": [
+    "You can also transcribe locally. Whisper has open weights under the MIT license, from tiny, at about one gigabyte of memory, to large, at about ten.",
+    "Turbo needs about six gigabytes, and runs about eight times faster than large. On a Mac, M L X Whisper runs it on the Apple G P U, and the recordings never leave your machine."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the print shop. Now the customer calls instead. A typist writes down the call, a clerk decides the answer, and a reader speaks it.",
+    "Map it. The typist is speech to text. The clerk is the language model. The reader is text to speech. Together they make a voice agent."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "When the three work one after another, each waits for the one before. Pause and guess. How much delay does the chain add?",
+    "Often two to four seconds. LiveKit, a vendor of a voice platform, says that a stream through all three stages can get under one second."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "Speech to speech models go further. They hear audio and answer in audio, with no text step between. OpenAI Realtime and Gemini Live work this way.",
+    "They can get under five hundred milliseconds, but you get less control over each step."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "In payments, images and audio carry card data. Callers read card numbers aloud, and photos of statements show them.",
+    "So crop or mask card numbers before an image leaves your system. Mask numbers in transcripts before you log them: the transcribe script keeps only the last four digits.",
+    "Prefer a local model when recordings must stay inside."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So audio becomes text first, a chain of three adds delay at each step, and card numbers get masked before any log.",
+    "Next, in Inference optimization, you see how serving gets fast and cheap."
+   ]
+  }
+ ]
+}

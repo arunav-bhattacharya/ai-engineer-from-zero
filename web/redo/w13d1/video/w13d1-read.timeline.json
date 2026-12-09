@@ -1,0 +1,186 @@
+{
+ "slug": "w13d1-read",
+ "title": "Numbers by default, text by choice, then read the trace",
+ "duration": 183.696,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 12.273,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 5.44,
+     "text": "The tree shows which step refused. Next, what goes inside each span?"
+    },
+    {
+     "start": 6.14,
+     "end": 11.673,
+     "text": "A customer pastes a card number into a question. Does the trace keep that number? ..."
+    }
+   ]
+  },
+  {
+   "id": "phone",
+   "beat": "ANALOGY + MAP",
+   "start": 12.273,
+   "end": 31.541,
+   "lines": [
+    {
+     "start": 12.673,
+     "end": 21.121,
+     "text": "Think of your phone bill. Each call gets one line: the number, the time and the length. The words of the call never appear."
+    },
+    {
+     "start": 21.521,
+     "end": 30.941,
+     "text": "The bill is the trace, and each line is a span. The number and the length are the model name and the tokens. The words are the prompt text."
+    }
+   ]
+  },
+  {
+   "id": "text",
+   "beat": "NAME",
+   "start": 31.541,
+   "end": 56.286,
+   "lines": [
+    {
+     "start": 31.941,
+     "end": 38.496,
+     "text": "So by default, a span records the model, the input and output tokens, and the finish reason: why the call ended."
+    },
+    {
+     "start": 38.896,
+     "end": 47.856,
+     "text": "A record of the actual text has a name: content capture. Content capture stays off by default, because the text is large and full of user data."
+    },
+    {
+     "start": 48.256,
+     "end": 55.686,
+     "text": "The helper copies that default. Text goes into a span only when helper trace content is one, for local runs on fake data."
+    }
+   ]
+  },
+  {
+   "id": "clean",
+   "beat": "BREAK",
+   "start": 56.286,
+   "end": 81.41,
+   "lines": [
+    {
+     "start": 56.686,
+     "end": 66.469,
+     "text": "Even with capture on, clean masks anything in the shape of a card number. The pattern is rough on purpose, because a mask on an order number costs nothing in a log."
+    },
+    {
+     "start": 66.869,
+     "end": 73.849,
+     "text": "In a test, the pattern also masks a trace I D. Thirty-two hex characters can hold thirteen digits in a row."
+    },
+    {
+     "start": 74.249,
+     "end": 80.81,
+     "text": "The span then loses the link to its trace. So clean masks the text and never touches the I Ds."
+    }
+   ]
+  },
+  {
+   "id": "budget",
+   "beat": "PREDICT",
+   "start": 81.41,
+   "end": 106.693,
+   "lines": [
+    {
+     "start": 81.81,
+     "end": 90.494,
+     "text": "For a web view, Langfuse Cloud has a free plan of fifty thousand units a month. A trace, a span and a score each count as one unit."
+    },
+    {
+     "start": 90.894,
+     "end": 97.954,
+     "text": "An account turn makes one trace and six spans. So how many turns fit in a month? Make a guess. ..."
+    },
+    {
+     "start": 100.254,
+     "end": 106.093,
+     "text": "About seven thousand. And eval runs count too, so trace those runs only when you need them."
+    }
+   ]
+  },
+  {
+   "id": "read",
+   "beat": "SHOW",
+   "start": 106.693,
+   "end": 142.033,
+   "lines": [
+    {
+     "start": 107.093,
+     "end": 114.926,
+     "text": "Back to the late fee refusal. The viewer with the problems flag shows its tree. The router says policy, which is right."
+    },
+    {
+     "start": 115.326,
+     "end": 122.403,
+     "text": "Retrieval keeps four chunks, and late fees number one holds the fee. So retrieval does its job."
+    },
+    {
+     "start": 122.803,
+     "end": 132.177,
+     "text": "The answer span carries a note. The reply cites late fees number nine, a chunk that the model never gets, so gate two refuses."
+    },
+    {
+     "start": 132.577,
+     "end": 141.433,
+     "text": "The fault sits in the answer step, and only there. Before you change anything, write the symptom, the trace I D and the cause in failures dot M D."
+    }
+   ]
+  },
+  {
+   "id": "patterns",
+   "beat": "GUARDRAIL",
+   "start": 142.033,
+   "end": 166.245,
+   "lines": [
+    {
+     "start": 142.433,
+     "end": 150.419,
+     "text": "Three patterns cover most trees. A refusal with nothing kept means that no chunk scores high enough, so check the threshold."
+    },
+    {
+     "start": 150.819,
+     "end": 158.783,
+     "text": "A refusal with good chunks and a note about unknown I Ds means that the answer step failed. So leave retrieval alone."
+    },
+    {
+     "start": 159.183,
+     "end": 165.645,
+     "text": "And for a slow turn, compare the children. Account turns make several model calls in a row, so look there first."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 166.245,
+   "end": 183.696,
+   "lines": [
+    {
+     "start": 166.645,
+     "end": 173.85,
+     "text": "So, does the trace keep the card number? Not by default. A span keeps the numbers, and the text only when you opt in."
+    },
+    {
+     "start": 174.25,
+     "end": 178.086,
+     "text": "Read the tree from the root, and stop at the first step that looks wrong."
+    },
+    {
+     "start": 178.486,
+     "end": 183.096,
+     "text": "In the Guardrails lesson, cheap checks stop a bad message before the main model sees it."
+    }
+   ]
+  }
+ ]
+}

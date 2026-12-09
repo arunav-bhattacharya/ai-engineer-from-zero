@@ -1,0 +1,192 @@
+{
+ "slug": "w11d6-voice",
+ "title": "Speech to text, voice agents, and card data",
+ "duration": 176.424,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 9.363,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.763,
+     "text": "Images reach the model as patches. But how does a phone call reach it? And what happens to the card number that a caller reads aloud?"
+    }
+   ]
+  },
+  {
+   "id": "stt",
+   "beat": "SHOW",
+   "start": 9.363,
+   "end": 33.858,
+   "lines": [
+    {
+     "start": 9.763,
+     "end": 17.857,
+     "text": "Audio usually enters a system as text. A speech to text model writes down the recording, and your normal text pipeline takes over."
+    },
+    {
+     "start": 18.257,
+     "end": 27.505,
+     "text": "Inside, it works much like vision. Whisper turns each thirty second piece of sound into a spectrogram, a picture of the loud pitches at each moment."
+    },
+    {
+     "start": 28.005,
+     "end": 33.258,
+     "text": "Then an encoder turns that picture into vectors, and a decoder writes the text one token at a time."
+    }
+   ]
+  },
+  {
+   "id": "names",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 33.858,
+   "end": 51.87,
+   "lines": [
+    {
+     "start": 34.258,
+     "end": 41.461,
+     "text": "The obvious move: copy the transcription code from an old tutorial. But OpenAI gave its speech models new names."
+    },
+    {
+     "start": 41.861,
+     "end": 51.27,
+     "text": "Whisper one and the G P T four o transcribe models are on the deprecation list, with shutdown in February twenty twenty-seven. The recommended model is now G P T transcribe."
+    }
+   ]
+  },
+  {
+   "id": "options",
+   "beat": "SHOW",
+   "start": 51.87,
+   "end": 67.924,
+   "lines": [
+    {
+     "start": 52.27,
+     "end": 59.925,
+     "text": "Files can be up to twenty-five megabytes. A prompt gives context, and a keywords list names terms that you expect to hear."
+    },
+    {
+     "start": 60.325,
+     "end": 67.324,
+     "text": "Languages replaces the old language field, so never send both. Speaker labels exist only on a deprecated model."
+    }
+   ]
+  },
+  {
+   "id": "local",
+   "beat": "SHOW",
+   "start": 67.924,
+   "end": 89.184,
+   "lines": [
+    {
+     "start": 68.324,
+     "end": 77.858,
+     "text": "You can also transcribe locally. Whisper has open weights under the MIT license, from tiny, at about one gigabyte of memory, to large, at about ten."
+    },
+    {
+     "start": 78.258,
+     "end": 88.585,
+     "text": "Turbo needs about six gigabytes, and runs about eight times faster than large. On a Mac, M L X Whisper runs it on the Apple G P U, and the recordings never leave your machine."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 89.184,
+   "end": 109.016,
+   "lines": [
+    {
+     "start": 89.585,
+     "end": 98.384,
+     "text": "Back to the print shop. Now the customer calls instead. A typist writes down the call, a clerk decides the answer, and a reader speaks it."
+    },
+    {
+     "start": 98.784,
+     "end": 108.416,
+     "text": "Map it. The typist is speech to text. The clerk is the language model. The reader is text to speech. Together they make a voice agent."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "start": 109.016,
+   "end": 125.811,
+   "lines": [
+    {
+     "start": 109.416,
+     "end": 116.877,
+     "text": "When the three work one after another, each waits for the one before. Pause and guess. How much delay does the chain add?"
+    },
+    {
+     "start": 117.577,
+     "end": 125.211,
+     "text": "Often two to four seconds. LiveKit, a vendor of a voice platform, says that a stream through all three stages can get under one second."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 125.811,
+   "end": 141.039,
+   "lines": [
+    {
+     "start": 126.211,
+     "end": 135.731,
+     "text": "Speech to speech models go further. They hear audio and answer in audio, with no text step between. OpenAI Realtime and Gemini Live work this way."
+    },
+    {
+     "start": 136.131,
+     "end": 140.439,
+     "text": "They can get under five hundred milliseconds, but you get less control over each step."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 141.039,
+   "end": 163.627,
+   "lines": [
+    {
+     "start": 141.439,
+     "end": 148.796,
+     "text": "In payments, images and audio carry card data. Callers read card numbers aloud, and photos of statements show them."
+    },
+    {
+     "start": 149.296,
+     "end": 159.548,
+     "text": "So crop or mask card numbers before an image leaves your system. Mask numbers in transcripts before you log them: the transcribe script keeps only the last four digits."
+    },
+    {
+     "start": 159.948,
+     "end": 163.027,
+     "text": "Prefer a local model when recordings must stay inside."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 163.627,
+   "end": 176.424,
+   "lines": [
+    {
+     "start": 164.027,
+     "end": 171.405,
+     "text": "So audio becomes text first, a chain of three adds delay at each step, and card numbers get masked before any log."
+    },
+    {
+     "start": 171.805,
+     "end": 175.824,
+     "text": "Next, in Inference optimization, you see how serving gets fast and cheap."
+    }
+   ]
+  }
+ ]
+}

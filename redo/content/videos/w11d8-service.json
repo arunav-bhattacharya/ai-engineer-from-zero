@@ -1,0 +1,78 @@
+{
+ "slug": "w11d8-service",
+ "title": "Batching, parallelism, load tests, and engines",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "One read of the weights can serve many users at once. How do you group them? And how many users does your server really hold?"
+   ]
+  },
+  {
+   "id": "styles",
+   "beat": "SHOW",
+   "lines": [
+    "That group is a batch, in one of three styles. Static: take a fixed group, and run it until the longest reply ends. Short replies wait for long ones.",
+    "Dynamic: wait for a full batch or a time limit, then run it. Continuous: after every step, finished requests leave, and waiting requests join.",
+    "Careful: some posts use dynamic batching to mean continuous batching. Check which one a writer means."
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the kitchen. With a static batch, a table of quick salads waits for one slow roast. With a continuous batch, each plate leaves the moment it is ready, and a new order takes its spot.",
+    "Map it. The table is the batch. The slow roast is the longest reply."
+   ]
+  },
+  {
+   "id": "levers",
+   "beat": "SHOW",
+   "lines": [
+    "More levers. Split prefill and decode onto different machines, so a long prompt never stalls other users. The vLLM docs say this helps tail latency, but not throughput.",
+    "Or spread the work over more G P Us. Replicas add users at the same speed. Tensor parallelism splits each layer inside one machine. Pipeline parallelism puts layers on different machines."
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Now, how many users fit? The obvious test: send one request, and time it. But one request tells you nothing about capacity. It never meets a queue."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "lines": [
+    "So ramp the users: one, then two, four, eight, sixteen and thirty-two users. Record the p ninety-five latencies, tokens per second and errors at each level.",
+    "Pause and guess. What happens as the users grow? Tokens per second climb, then flatten. At that knee, the p ninety-five time to first token jumps. Plan to run below it."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Against a provider, you hit rate limits before you hit the G P U. Over the limit, you get an H T T P four twenty-nine, often with a retry after header.",
+    "So run load tests in a separate project with its own key, and a test never starves real traffic. Count every four twenty-nine as an error."
+   ]
+  },
+  {
+   "id": "engines",
+   "beat": "SHOW",
+   "lines": [
+    "When you host a model yourself, an engine does all of this. vLLM and SGLang batch, cache and draft for you. Ollama and llama dot cpp suit one machine and few users.",
+    "Because they all speak the OpenAI API, your client code stays the same."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So batch continuously, ramp the users to find the knee, and count goodput, never one request.",
+    "Next, in KV cache blocks and FlashAttention by hand, you build two of these tricks yourself."
+   ]
+  }
+ ]
+}

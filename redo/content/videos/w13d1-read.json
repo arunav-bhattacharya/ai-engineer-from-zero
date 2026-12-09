@@ -1,0 +1,78 @@
+{
+  "slug": "w13d1-read",
+  "title": "Numbers by default, text by choice, then read the trace",
+  "after": 4,
+  "scenes": [
+    {
+      "id": "pickup",
+      "beat": "QUESTION",
+      "lines": [
+        "The tree shows which step refused. Next, what goes inside each span?",
+        "A customer pastes a card number into a question. Does the trace keep that number? ..."
+      ]
+    },
+    {
+      "id": "phone",
+      "beat": "ANALOGY + MAP",
+      "lines": [
+        "Think of your phone bill. Each call gets one line: the number, the time and the length. The words of the call never appear.",
+        "The bill is the trace, and each line is a span. The number and the length are the model name and the tokens. The words are the prompt text."
+      ]
+    },
+    {
+      "id": "text",
+      "beat": "NAME",
+      "lines": [
+        "So by default, a span records the model, the input and output tokens, and the finish reason: why the call ended.",
+        "A record of the actual text has a name: content capture. Content capture stays off by default, because the text is large and full of user data.",
+        "The helper copies that default. Text goes into a span only when helper trace content is one, for local runs on fake data."
+      ]
+    },
+    {
+      "id": "clean",
+      "beat": "BREAK",
+      "lines": [
+        "Even with capture on, clean masks anything in the shape of a card number. The pattern is rough on purpose, because a mask on an order number costs nothing in a log.",
+        "In a test, the pattern also masks a trace I D. Thirty-two hex characters can hold thirteen digits in a row.",
+        "The span then loses the link to its trace. So clean masks the text and never touches the I Ds."
+      ]
+    },
+    {
+      "id": "budget",
+      "beat": "PREDICT",
+      "lines": [
+        "For a web view, Langfuse Cloud has a free plan of fifty thousand units a month. A trace, a span and a score each count as one unit.",
+        "An account turn makes one trace and six spans. So how many turns fit in a month? Make a guess. ...",
+        "About seven thousand. And eval runs count too, so trace those runs only when you need them."
+      ]
+    },
+    {
+      "id": "read",
+      "beat": "SHOW",
+      "lines": [
+        "Back to the late fee refusal. The viewer with the problems flag shows its tree. The router says policy, which is right.",
+        "Retrieval keeps four chunks, and late fees number one holds the fee. So retrieval does its job.",
+        "The answer span carries a note. The reply cites late fees number nine, a chunk that the model never gets, so gate two refuses.",
+        "The fault sits in the answer step, and only there. Before you change anything, write the symptom, the trace I D and the cause in failures dot M D."
+      ]
+    },
+    {
+      "id": "patterns",
+      "beat": "GUARDRAIL",
+      "lines": [
+        "Three patterns cover most trees. A refusal with nothing kept means that no chunk scores high enough, so check the threshold.",
+        "A refusal with good chunks and a note about unknown I Ds means that the answer step failed. So leave retrieval alone.",
+        "And for a slow turn, compare the children. Account turns make several model calls in a row, so look there first."
+      ]
+    },
+    {
+      "id": "moral",
+      "beat": "MORAL + RECAP",
+      "lines": [
+        "So, does the trace keep the card number? Not by default. A span keeps the numbers, and the text only when you opt in.",
+        "Read the tree from the root, and stop at the first step that looks wrong.",
+        "In the Guardrails lesson, cheap checks stop a bad message before the main model sees it."
+      ]
+    }
+  ]
+}
