@@ -253,7 +253,7 @@ a { color: inherit; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .brand mark { background: var(--green); padding: 0 3px; color: var(--ink); }
 .nav { display: flex; align-items: center; gap: 18px; font-size: 13px; }
-.nav a { text-decoration: none; color: var(--ink-2); }
+.nav a { text-decoration: none; color: var(--ink-2); white-space: nowrap; }
 .nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .nav .ido-btn { height: 32px; font-size: 12.5px; white-space: nowrap; }
 .nav .ido-btn:hover { text-decoration: none; }
@@ -324,8 +324,9 @@ footer a { color: var(--ink-2); }
   .wk-time { grid-area: time; white-space: normal; }
   .wk-prog { grid-area: prog; display: none; } .has-progress .wk-prog { display: flex; } .wk-bar { flex: none; width: 120px; }
 }
+/* the two page links need about 900 px beside the brand and the buttons; below that, the hero buttons lead there */
+@media (max-width: 900px) { .nav a.hide-s { display: none; } }
 @media (max-width: 640px) {
-  .nav a.hide-s { display: none; }
   .top { padding: 0 12px; } .nav { gap: 10px; } .brand { font-size: 13.5px; gap: 8px; }
   #tilesWide { display: none; } #tilesTall { display: block; }
   .li-min { display: none; }
