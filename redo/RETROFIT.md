@@ -85,6 +85,8 @@ An on-screen fix needs a new render only. A spoken fix needs a new take and a ne
 - w05d8 (found by the Week 12 scan): the House 3D video w05d8-rescore shows en dashes in two pills, "3,072 numbers: 76–77% kept" and "512 numbers: 53–55% kept" (w05d8-rescore.iso.js lines 174 and 175). Write "76 to 77% kept" and "53 to 55% kept". House 3D render again; the voice does not change.
 - w04d3 (found by the Week 12 scan): the House 3D video w04d3-effort shows an em dash as the receipt total while the answer is cut off (w04d3-effort.iso.js line 80, `total: cap ? '—' : '$790.00'`). Show a word such as "none". House 3D render again.
 
+- Bar charts (found by main at the w12d6 and w01d4 prechecks): two House 3D charts show falling values on a base that runs up-right, so each later bar starts higher and the drop is hard to see. The heights are right and the labels give the numbers. w12d6-scorecard scene "Three in a row" (90, 81, 73%) and w01d4-wrong scene "Measured fixes" (failures before, minus 35%, minus 49%). Run the base down-right (U) for a falling series.
+
 ## 4. Not to redo (owner's decisions)
 
 - Lines already voiced where the Male voice says "here's" or "there's" stay as they are.
