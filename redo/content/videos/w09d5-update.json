@@ -1,0 +1,101 @@
+{
+ "slug": "w09d5-update",
+ "title": "Approval as a Temporal Update",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Retries now live in one place. Now the person. The user is at lunch when the payment request arrives, and the run must wait, maybe for a day.",
+    "So how does a yes reach a run that waits inside Temporal?"
+   ]
+  },
+  {
+   "id": "three",
+   "beat": "FAMILIAR",
+   "lines": [
+    "In the Human approval steps lesson, pause, decide and resume were three steps. Here, they become three Temporal features."
+   ]
+  },
+  {
+   "id": "wait",
+   "beat": "SHOW",
+   "lines": [
+    "First, ask human stores the pending payment, and it waits on a condition with a timeout of twenty-four hours. The wait consumes no compute, even for a day.",
+    "A timeout becomes declined, so silence means no."
+   ]
+  },
+  {
+   "id": "query",
+   "beat": "SHOW",
+   "lines": [
+    "Second, pending payment is a query: a read-only question to a running workflow. The app uses it to show what waits."
+   ]
+  },
+  {
+   "id": "update",
+   "beat": "NAME",
+   "lines": [
+    "Third, decide is an update: a message to a running workflow that Temporal checks, records and answers. The start script sends it, and it gets the reply back."
+   ]
+  },
+  {
+   "id": "signal",
+   "beat": "BREAK",
+   "lines": [
+    "Perhaps you think: a signal does the same job. It does not. A signal is fire and forget, and it returns nothing.",
+    "An update returns a value. And its validator can reject a request before anything is written to history."
+   ]
+  },
+  {
+   "id": "counter",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a letter in a post box, and a form at a bank counter. The letter goes in, and you hear nothing back.",
+    "At the counter, a clerk checks the form, hands back a wrong one at once, and stamps a receipt for a good one.",
+    "Map it. The letter is a signal. The clerk is the validator, and the stamped receipt is the value that the update returns."
+   ]
+  },
+  {
+   "id": "validator",
+   "beat": "SHOW",
+   "lines": [
+    "Here the validator rejects two things: an unknown or old request I D, and any approver other than the account holder.",
+    "The handler then clears the pending payment, so a second click gets a refusal too. And before the workflow returns, it waits until all handlers finish, so an update that still runs is not cut off."
+   ]
+  },
+  {
+   "id": "kill",
+   "beat": "PREDICT",
+   "lines": [
+    "Now the test that matters. The run waits for approval, and you stop the worker. Then you start it again.",
+    "Pause, and make a guess. How many model calls happen before the run asks you again?",
+    "None. Replay takes the earlier replies of the model from history."
+   ]
+  },
+  {
+   "id": "survive",
+   "beat": "SHOW",
+   "lines": [
+    "The pending payment lives in the state of the workflow, and replay rebuilds it. The Temporal server holds the timer of twenty-four hours, and your process does not.",
+    "A tool call in flight runs again, and the idempotency key stops a double payment."
+   ]
+  },
+  {
+   "id": "keys",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "One more rule. Temporal stores workflow inputs and activity results in history, so never pass A P I keys through them. Activities read keys from the environment."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "We started with a loop that lost everything on a deploy. Now the workflow decides, activities act, one layer retries, and an update with a validator carries the yes.",
+    "Next, in the Frameworks tour lesson, we choose between a framework and your own loop."
+   ]
+  }
+ ]
+}

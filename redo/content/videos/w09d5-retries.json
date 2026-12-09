@@ -1,0 +1,88 @@
+{
+ "slug": "w09d5-retries",
+ "title": "One retry layer, and the right errors",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "The workflow decides, and activities act. Now picture one bad minute at the model provider, with overload errors.",
+    "When a model call fails, two layers want to retry it. So which one gets the job?"
+   ]
+  },
+  {
+   "id": "both",
+   "beat": "PAIN",
+   "lines": [
+    "The Anthropic S D K retries on its own, and Temporal retries the activity too. Neither layer knows about the other, and each one waits longer between its own tries."
+   ]
+  },
+  {
+   "id": "guess",
+   "beat": "PREDICT",
+   "lines": [
+    "Take an example. The S D K makes three attempts, and Temporal makes ten. Pause, and make a guess. How many calls does one bad minute become?",
+    "Thirty. The two layers multiply."
+   ]
+  },
+  {
+   "id": "phone",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a busy phone line. You ask an assistant to call the bank. The assistant asks an intern, and the intern redials three times before reporting back.",
+    "Each time, the assistant sends the intern again, ten times in all. Map it. The intern is the S D K, and the assistant is Temporal.",
+    "So tell the intern to report the first failure, and let the assistant decide."
+   ]
+  },
+  {
+   "id": "zero",
+   "beat": "NAME",
+   "lines": [
+    "The Claude loop recipe of Temporal says the same with two rules. First, create the client with max retries set to zero, because, in its words, retries belong to Temporal.",
+    "Second, mark the client errors as non retryable: four hundred, four oh one, four oh three, four oh four and four twenty-two. These codes mean that the request itself is wrong, such as a bad key. A retry cannot fix them."
+   ]
+  },
+  {
+   "id": "let",
+   "beat": "SHOW",
+   "lines": [
+    "Let a rate limit, code four twenty-nine, go up to Temporal, with the server errors in the five hundreds. Overloads are in this group.",
+    "Temporal retries them with backoff, a wait that grows after each try."
+   ]
+  },
+  {
+   "id": "timeouts",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Then set the timeouts on purpose. The default retry policy starts at one second, doubles each time up to one hundred seconds, and never stops.",
+    "So a start to close timeout limits one attempt, here sixty seconds. A schedule to close timeout limits all attempts together, here ten minutes. An outage cannot hold a run forever."
+   ]
+  },
+  {
+   "id": "idem",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Retries mean that an activity can run more than once. So it must be idempotent: two runs have the same effect as one.",
+    "The payment tool already is, thanks to its idempotency key. A key built from the workflow I D and the request I D of the approval also works."
+   ]
+  },
+  {
+   "id": "live",
+   "beat": "SHOW",
+   "lines": [
+    "Now watch it live. In the lab, you point the worker at a model address where nothing listens.",
+    "The worker logs attempt one, two, three and four, with gaps of two, four and eight seconds. The U I shows the attempt count and the connection error.",
+    "Then you restart the worker with the normal address. The same run carries on, and it asks for approval. So the fix happens under a live workflow."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So keep one retry layer, and give it to Temporal. Client errors fail fast, timeouts cap each attempt and the whole run, and every write is idempotent.",
+    "Next, the person: how does a yes reach a run that waits inside Temporal?"
+   ]
+  }
+ ]
+}
