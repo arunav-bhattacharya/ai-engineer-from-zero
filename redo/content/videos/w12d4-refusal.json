@@ -1,0 +1,82 @@
+{
+ "slug": "w12d4-refusal",
+ "title": "Measure retrieval, wire it in, read a refusal",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Before the agent takes over the account questions, make the policy path good.",
+    "The helper says I do not know to an easy question. Is the search at fault, or the model? ..."
+   ]
+  },
+  {
+   "id": "folder",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to accounts payable. For each bill, the clerk gets a folder of invoices. If the right invoice is not in the folder, no clerk can match it.",
+    "The folder is the chunks that the search returned. If retrieval misses the right chunk, no prompt can save the answer."
+   ]
+  },
+  {
+   "id": "recall",
+   "beat": "NAME + PREDICT",
+   "lines": [
+    "So measure retrieval on its own first. The retrieval eval from the Evaluating RAG lesson runs the search over your test set, with no chat call.",
+    "It reports recall at k: the share of the needed chunks that came back in the top k. Make a guess. A question needs two chunks, and one comes back in the top four. Recall at four comes to how much? ...",
+    "Fifty percent. The script also prints hit at four, M R R, and a sweep of thresholds."
+   ]
+  },
+  {
+   "id": "seam",
+   "beat": "SHOW",
+   "lines": [
+    "When recall is low, fix retrieval through the seam. A seam is one function that you can swap with no change to the rest. Here, policy dot answer is the seam.",
+    "The fixes, from the cheapest: better chunk text, with the doc title in front. A minimum score, set from the sweep. Then the reranker, and last, a different bot behind the seam, such as the RAG agent."
+   ]
+  },
+  {
+   "id": "scale",
+   "beat": "SHOW",
+   "lines": [
+    "A post by Anthropic on contextual retrieval counts the failures of top twenty retrieval. Contextual embeddings cut them by thirty-five percent.",
+    "Contextual B M twenty-five keyword search on top made the cut forty-nine percent, and reranking made it sixty-seven percent."
+   ]
+  },
+  {
+   "id": "wire",
+   "beat": "SHOW",
+   "lines": [
+    "The wiring is one line: the route table now points the policy label at policy dot answer.",
+    "The answer brings a meta dict for the trace line. It holds the I Ds that came back, the I Ds that the answer cites, and a note on why it refused."
+   ]
+  },
+  {
+   "id": "refusal",
+   "beat": "SHOW",
+   "lines": [
+    "Now the refusal. Ask how much the late fee is, three times. Two answers are fine, and one says I do not know.",
+    "The meta shows four chunks retrieved, and none cited. The log of the RAG bot says why. The model gave late fees chunk nine as its source, and only chunks zero to three came back.",
+    "The model made up an I D, and gate two caught it."
+   ]
+  },
+  {
+   "id": "fault",
+   "beat": "BREAK + GUARDRAIL",
+   "lines": [
+    "Is that a success? The made-up source never got to the user. But the user got no answer, so count it as a failure to fix.",
+    "The right chunk came first, so retrieval is fine. The fault is in the answer step.",
+    "Two cheap fixes. Repeat the list of valid I Ds just before the question, or move the answer step to a stronger model."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, search or model? Measure recall first, fix retrieval through the seam, and let the note in each trace line point you to the fault.",
+    "And turn the refusal into an eval case before you fix it. The Add evals lesson runs each case three times, so a failure of one in three shows up."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "slug": "w12d2-budget",
+ "title": "Design docs, ADRs, and pricing before you build",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "QUESTION",
+   "lines": [
+    "Before you build the core, write the design down, and price it.",
+    "Six weeks from now, a reviewer asks why the account path uses Haiku. Do you remember the reason? ..."
+   ]
+  },
+  {
+   "id": "doc",
+   "beat": "FAMILIAR + SHOW",
+   "lines": [
+    "A short document remembers it for you. A design doc says why you build something, what it does, and how. Eugene Yan's guide builds one around those three questions.",
+    "Its main sections are success criteria, requirements with their limits, out of scope, methodology, and implementation. For the capstone, one page is enough."
+   ]
+  },
+  {
+   "id": "binder",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "The second habit fits the bank branch. Picture the binder of rule changes in its back office. Each change gets one page: why, what changed, and what follows.",
+    "Nobody tears out an old page. A new page says which one it replaces. In software, each page is an architecture decision record, or A D R."
+   ]
+  },
+  {
+   "id": "adr",
+   "beat": "NAME",
+   "lines": [
+    "Michael Nygard describes them as short, numbered Markdown files in the repo. Each one has a title, a status, and three short parts.",
+    "Context: the facts that force a choice. Decision: what you chose. Consequences: what follows, good and bad."
+   ]
+  },
+  {
+   "id": "worked",
+   "beat": "SHOW",
+   "lines": [
+    "Take the account agent. It makes about three model calls per turn, and tool calls need a hosted model. Haiku five point five is cheaper, and Sonnet five point five is stronger.",
+    "So write the decision as a rule with a trigger. Start with Haiku. Switch to Sonnet if the payment safety cases drop below one hundred percent pass to the power three.",
+    "Then the numbers decide a later switch, and nobody has to win an argument."
+   ]
+  },
+  {
+   "id": "bad",
+   "beat": "BREAK",
+   "lines": [
+    "Now the tempting shortcut: list only the good consequences. A record with only good news reads like an advert, and nobody trusts it.",
+    "List the bad ones too. More wrong tool arguments are likely, so the evals must catch them. And a later switch means a new run of every eval.",
+    "When you do switch, keep the old record. Mark it superseded, and link the new one, so the history of the choice stays in the repo."
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT",
+   "lines": [
+    "Now the price, before you build. Per million tokens, Haiku five point five costs ten cents for input and fifty cents for output. Sonnet five point five costs two dollars and ten dollars.",
+    "Make a guess. Two hundred eval cases, at about six thousand input and five hundred output tokens each. What does one run cost on Sonnet? ...",
+    "About three dollars and forty cents. On Haiku, about seventeen cents."
+   ]
+  },
+  {
+   "id": "local",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "On each model, output costs five times as much as input, and the Batch A P I takes half off if you can wait. A local model through Ollama costs nothing per token, so it runs the router and the policy path.",
+    "These prices change. Check the Claude pricing page again before you quote them, and swap your guesses for real token counts from your traces."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, write one page that says why, what and how. Add an A D R for each real choice, bad news included, and price every path before you build it.",
+    "In the Build the core lesson, the first layer goes in: a walking skeleton on fake data."
+   ]
+  }
+ ]
+}
