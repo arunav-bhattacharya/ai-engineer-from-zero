@@ -1,0 +1,202 @@
+{
+ "slug": "w06d4-gates",
+ "title": "Two gates in code",
+ "duration": 217.33,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "start": 0.0,
+   "end": 15.011,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.003,
+     "text": "The prompt asks the model to cite, and small models still break the rules. So the checks live in code, like finance."
+    },
+    {
+     "start": 8.403,
+     "end": 14.411,
+     "text": "A gate is a check that can stop an answer. Gate one runs before the model, and gate two runs after it."
+    }
+   ]
+  },
+  {
+   "id": "france",
+   "beat": "PAIN",
+   "start": 15.011,
+   "end": 35.466,
+   "lines": [
+    {
+     "start": 15.411,
+     "end": 24.662,
+     "text": "Search always returns something. Ask the bot for the capital of France, and hybrid search still hands back four chunks, because something is always closest."
+    },
+    {
+     "start": 25.062,
+     "end": 34.866,
+     "text": "The model then gets four unrelated chunks, and it can answer from its own knowledge. That is the worst case: a fluent answer with nothing behind it."
+    }
+   ]
+  },
+  {
+   "id": "gate1",
+   "beat": "NAME",
+   "start": 35.466,
+   "end": 55.713,
+   "lines": [
+    {
+     "start": 35.866,
+     "end": 47.578,
+     "text": "The fix is gate one. Before the model call, take the best cosine similarity among the chunks that search found. Below a threshold, refuse at once, and you also save a model call."
+    },
+    {
+     "start": 47.978,
+     "end": 55.113,
+     "text": "Gate one reuses the minimum score from the retrieve file of your first RAG bot. You set that threshold with your own questions."
+    }
+   ]
+  },
+  {
+   "id": "tune",
+   "beat": "GUARDRAIL",
+   "start": 55.713,
+   "end": 71.686,
+   "lines": [
+    {
+     "start": 56.113,
+     "end": 65.294,
+     "text": "To tune it, print the best cosine for ten questions that the docs cover, and ten that they do not. Then pick a value in the gap between the two groups."
+    },
+    {
+     "start": 65.694,
+     "end": 71.086,
+     "text": "Too high, and the bot refuses real questions. Too low, and junk gets through."
+    }
+   ]
+  },
+  {
+   "id": "frameworks",
+   "beat": "SHOW",
+   "start": 71.686,
+   "end": 92.887,
+   "lines": [
+    {
+     "start": 72.086,
+     "end": 82.941,
+     "text": "Each framework has its own default, so check yours. In LangChain4j, the embedding store content retriever has a minimum score of zero by default, so it always returns chunks."
+    },
+    {
+     "start": 83.341,
+     "end": 92.287,
+     "text": "In Spring A I, the contextual query augmenter tells the model not to answer when search finds nothing. Once you add a reranker, its calibrated score can be the gate instead."
+    }
+   ]
+  },
+  {
+   "id": "reply",
+   "beat": "SHOW",
+   "start": 92.887,
+   "end": 121.653,
+   "lines": [
+    {
+     "start": 93.287,
+     "end": 104.069,
+     "text": "Now gate two, on one reply. The customer asks: can I turn AutoPay off the day before it runs? Search sent three chunks, so only those three ids are allowed."
+    },
+    {
+     "start": 104.469,
+     "end": 112.534,
+     "text": "The model replies with three sentences, and each one ends with an id. A function pulls the ids out of the brackets, and it splits them on commas."
+    },
+    {
+     "start": 112.934,
+     "end": 121.053,
+     "text": "The third id is autopay dot m d, chunk four. That chunk was never in the prompt, and it does not even exist in the index."
+    }
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "SHOW",
+   "start": 121.653,
+   "end": 150.404,
+   "lines": [
+    {
+     "start": 122.053,
+     "end": 128.272,
+     "text": "So gate two returns the refusal, with a short note. The generate function applies three rules."
+    },
+    {
+     "start": 128.672,
+     "end": 142.895,
+     "text": "If the reply contains the refusal sentence, return the refusal. If the reply has no citations at all, refuse, because nothing supports it. If it cites an id that you never sent, the model invented a source, so refuse."
+    },
+    {
+     "start": 143.295,
+     "end": 149.804,
+     "text": "Log the raw reply before you replace it with the refusal. Without that log, you never see what went wrong."
+    }
+   ]
+  },
+  {
+   "id": "laundering",
+   "beat": "BREAK",
+   "start": 150.404,
+   "end": 183.174,
+   "lines": [
+    {
+     "start": 150.804,
+     "end": 161.62,
+     "text": "Now the catch that trips up most people. Imagine that the third sentence cites autopay dot m d, chunk three. That chunk is real, so gate two passes it."
+    },
+    {
+     "start": 162.12,
+     "end": 173.716,
+     "text": "But that chunk says to turn AutoPay off at least three days ahead, and never at any time. Interviewers call that gap citation laundering: real citations that do not back up the sentence."
+    },
+    {
+     "start": 174.116,
+     "end": 182.574,
+     "text": "In the expense report, the receipt is real, and the amount is wrong. Only a support check catches it, and the lessons on evals build that check."
+    }
+   ]
+  },
+  {
+   "id": "display",
+   "beat": "GUARDRAIL",
+   "start": 183.174,
+   "end": 200.602,
+   "lines": [
+    {
+     "start": 183.574,
+     "end": 193.057,
+     "text": "Show citations with care. List only the chunks that the answer cites, and not every chunk from the search. On a refusal, show no sources at all."
+    },
+    {
+     "start": 193.457,
+     "end": 200.002,
+     "text": "And count the refusals per day. A sudden jump can mean that a doc went missing, or that the index is stale."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 200.602,
+   "end": 217.33,
+   "lines": [
+    {
+     "start": 201.002,
+     "end": 211.493,
+     "text": "So gate one refuses before the model, when nothing is similar enough. Gate two checks every chunk id after the model. And a valid pointer is not proof that the claim is true."
+    },
+    {
+     "start": 211.893,
+     "end": 216.73,
+     "text": "Next, we let Claude do the citing, and we see which checks the API does for us."
+    }
+   ]
+  }
+ ]
+}

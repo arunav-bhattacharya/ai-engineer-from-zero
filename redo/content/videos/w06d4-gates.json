@@ -1,0 +1,90 @@
+{
+ "slug": "w06d4-gates",
+ "title": "Two gates in code",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The prompt asks the model to cite, and small models still break the rules. So the checks live in code, like finance.",
+    "A gate is a check that can stop an answer. Gate one runs before the model, and gate two runs after it."
+   ]
+  },
+  {
+   "id": "france",
+   "beat": "PAIN",
+   "lines": [
+    "Search always returns something. Ask the bot for the capital of France, and hybrid search still hands back four chunks, because something is always closest.",
+    "The model then gets four unrelated chunks, and it can answer from its own knowledge. That is the worst case: a fluent answer with nothing behind it."
+   ]
+  },
+  {
+   "id": "gate1",
+   "beat": "NAME",
+   "lines": [
+    "The fix is gate one. Before the model call, take the best cosine similarity among the chunks that search found. Below a threshold, refuse at once, and you also save a model call.",
+    "Gate one reuses the minimum score from the retrieve file of your first RAG bot. You set that threshold with your own questions."
+   ]
+  },
+  {
+   "id": "tune",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "To tune it, print the best cosine for ten questions that the docs cover, and ten that they do not. Then pick a value in the gap between the two groups.",
+    "Too high, and the bot refuses real questions. Too low, and junk gets through."
+   ]
+  },
+  {
+   "id": "frameworks",
+   "beat": "SHOW",
+   "lines": [
+    "Each framework has its own default, so check yours. In LangChain4j, the embedding store content retriever has a minimum score of zero by default, so it always returns chunks.",
+    "In Spring A I, the contextual query augmenter tells the model not to answer when search finds nothing. Once you add a reranker, its calibrated score can be the gate instead."
+   ]
+  },
+  {
+   "id": "reply",
+   "beat": "SHOW",
+   "lines": [
+    "Now gate two, on one reply. The customer asks: can I turn AutoPay off the day before it runs? Search sent three chunks, so only those three ids are allowed.",
+    "The model replies with three sentences, and each one ends with an id. A function pulls the ids out of the brackets, and it splits them on commas.",
+    "The third id is autopay dot m d, chunk four. That chunk was never in the prompt, and it does not even exist in the index."
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "SHOW",
+   "lines": [
+    "So gate two returns the refusal, with a short note. The generate function applies three rules.",
+    "If the reply contains the refusal sentence, return the refusal. If the reply has no citations at all, refuse, because nothing supports it. If it cites an id that you never sent, the model invented a source, so refuse.",
+    "Log the raw reply before you replace it with the refusal. Without that log, you never see what went wrong."
+   ]
+  },
+  {
+   "id": "laundering",
+   "beat": "BREAK",
+   "lines": [
+    "Now the catch that trips up most people. Imagine that the third sentence cites autopay dot m d, chunk three. That chunk is real, so gate two passes it.",
+    "But that chunk says to turn AutoPay off at least three days ahead, and never at any time. Interviewers call that gap citation laundering: real citations that do not back up the sentence.",
+    "In the expense report, the receipt is real, and the amount is wrong. Only a support check catches it, and the lessons on evals build that check."
+   ]
+  },
+  {
+   "id": "display",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Show citations with care. List only the chunks that the answer cites, and not every chunk from the search. On a refusal, show no sources at all.",
+    "And count the refusals per day. A sudden jump can mean that a doc went missing, or that the index is stale."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So gate one refuses before the model, when nothing is similar enough. Gate two checks every chunk id after the model. And a valid pointer is not proof that the claim is true.",
+    "Next, we let Claude do the citing, and we see which checks the API does for us."
+   ]
+  }
+ ]
+}

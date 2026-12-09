@@ -4,6 +4,18 @@
  ],
  "videos": [
   {
+   "slug": "w06d4-claude",
+   "title": "Letting Claude cite",
+   "after": 4,
+   "duration": 159.007
+  },
+  {
+   "slug": "w06d4-gates",
+   "title": "Two gates in code",
+   "after": 3,
+   "duration": 217.33
+  },
+  {
    "slug": "w06d4-ids",
    "title": "Grounded answers and chunk ids",
    "after": 1,
@@ -11,6 +23,215 @@
   }
  ],
  "cues": {
+  "w06d4-claude": [
+   [
+    0.4,
+    7.685,
+    "Gate two checks every id in your own code. Claude can do the citing for you, and then the API checks the pointers."
+   ],
+   [
+    8.685,
+    16.562,
+    "The API of Claude takes each message as a list of content blocks. Each block is a typed piece, such as text or an image."
+   ],
+   [
+    16.962,
+    25.965,
+    "Send each chunk as a search result content block, and Claude returns citations that point back to it. The course file shows the whole flow in three moves."
+   ],
+   [
+    26.965,
+    32.771,
+    "Set the source of each block to your chunk id. The docs say that it can be any stable string."
+   ],
+   [
+    33.271,
+    37.942,
+    "Then put the chunk text in the content, as a text block, with citations enabled."
+   ],
+   [
+    38.942,
+    47.901,
+    "Then read the citations of each text block in the reply. Each citation of type search result location carries the source, and the quoted cited text."
+   ],
+   [
+    48.301,
+    55.619,
+    "The source is your own chunk id, so a link in your app is a simple lookup. And the quoted text does not count as output tokens."
+   ],
+   [
+    56.619,
+    66.227,
+    "Try it on one AutoPay question: when does AutoPay run? The search gives four short chunks, and one call costs far less than one cent at the example Haiku prices."
+   ],
+   [
+    66.627,
+    77.943,
+    "The reply prints the answer, then a line per citation: autopay dot m d, chunk two, and the quoted words, AutoPay runs two days before. Compare the quoted text with the chunk text."
+   ],
+   [
+    78.943,
+    88.297,
+    "The citations docs promise that citations are guaranteed to contain valid pointers to the provided documents. That is your gate two, done by the API."
+   ],
+   [
+    88.697,
+    96.23,
+    "In the expense report, the receipts now arrive stapled to each line, and every receipt is real. Finance still checks the amounts."
+   ],
+   [
+    96.63,
+    105.097,
+    "Support is still not guaranteed, so the support checks from the lessons on evals still apply. And gate one stays in your code too."
+   ],
+   [
+    106.097,
+    112.844,
+    "Know the limits before you build on it. Citations work on text only, so Claude cannot cite images in documents."
+   ],
+   [
+    113.244,
+    126.42,
+    "Citations are all or nothing for the results in one request. And you cannot combine citations with structured output, the feature that forces the reply into a J S O N shape. That combination returns a four hundred error."
+   ],
+   [
+    127.42,
+    134.166,
+    "Claude cites whole text blocks. So if you want finer citations, split a long chunk into several blocks."
+   ],
+   [
+    135.166,
+    143.713,
+    "We started with a customer who asked where the bot found a thirty dollar fee. Now every sentence carries a chunk id, and code checks each id."
+   ],
+   [
+    144.213,
+    152.447,
+    "So set the source to your chunk id, and the citations from Claude come back as valid pointers. But a valid pointer does not prove support."
+   ],
+   [
+    152.847,
+    158.407,
+    "Next, in the lesson on where RAG breaks, we trace one wrong answer back to the place where it starts."
+   ]
+  ],
+  "w06d4-gates": [
+   [
+    0.4,
+    8.003,
+    "The prompt asks the model to cite, and small models still break the rules. So the checks live in code, like finance."
+   ],
+   [
+    8.403,
+    14.411,
+    "A gate is a check that can stop an answer. Gate one runs before the model, and gate two runs after it."
+   ],
+   [
+    15.411,
+    24.662,
+    "Search always returns something. Ask the bot for the capital of France, and hybrid search still hands back four chunks, because something is always closest."
+   ],
+   [
+    25.062,
+    34.866,
+    "The model then gets four unrelated chunks, and it can answer from its own knowledge. That is the worst case: a fluent answer with nothing behind it."
+   ],
+   [
+    35.866,
+    47.578,
+    "The fix is gate one. Before the model call, take the best cosine similarity among the chunks that search found. Below a threshold, refuse at once, and you also save a model call."
+   ],
+   [
+    47.978,
+    55.113,
+    "Gate one reuses the minimum score from the retrieve file of your first RAG bot. You set that threshold with your own questions."
+   ],
+   [
+    56.113,
+    65.294,
+    "To tune it, print the best cosine for ten questions that the docs cover, and ten that they do not. Then pick a value in the gap between the two groups."
+   ],
+   [
+    65.694,
+    71.086,
+    "Too high, and the bot refuses real questions. Too low, and junk gets through."
+   ],
+   [
+    72.086,
+    82.941,
+    "Each framework has its own default, so check yours. In LangChain4j, the embedding store content retriever has a minimum score of zero by default, so it always returns chunks."
+   ],
+   [
+    83.341,
+    92.287,
+    "In Spring A I, the contextual query augmenter tells the model not to answer when search finds nothing. Once you add a reranker, its calibrated score can be the gate instead."
+   ],
+   [
+    93.287,
+    104.069,
+    "Now gate two, on one reply. The customer asks: can I turn AutoPay off the day before it runs? Search sent three chunks, so only those three ids are allowed."
+   ],
+   [
+    104.469,
+    112.534,
+    "The model replies with three sentences, and each one ends with an id. A function pulls the ids out of the brackets, and it splits them on commas."
+   ],
+   [
+    112.934,
+    121.053,
+    "The third id is autopay dot m d, chunk four. That chunk was never in the prompt, and it does not even exist in the index."
+   ],
+   [
+    122.053,
+    128.272,
+    "So gate two returns the refusal, with a short note. The generate function applies three rules."
+   ],
+   [
+    128.672,
+    142.895,
+    "If the reply contains the refusal sentence, return the refusal. If the reply has no citations at all, refuse, because nothing supports it. If it cites an id that you never sent, the model invented a source, so refuse."
+   ],
+   [
+    143.295,
+    149.804,
+    "Log the raw reply before you replace it with the refusal. Without that log, you never see what went wrong."
+   ],
+   [
+    150.804,
+    161.62,
+    "Now the catch that trips up most people. Imagine that the third sentence cites autopay dot m d, chunk three. That chunk is real, so gate two passes it."
+   ],
+   [
+    162.12,
+    173.716,
+    "But that chunk says to turn AutoPay off at least three days ahead, and never at any time. Interviewers call that gap citation laundering: real citations that do not back up the sentence."
+   ],
+   [
+    174.116,
+    182.574,
+    "In the expense report, the receipt is real, and the amount is wrong. Only a support check catches it, and the lessons on evals build that check."
+   ],
+   [
+    183.574,
+    193.057,
+    "Show citations with care. List only the chunks that the answer cites, and not every chunk from the search. On a refusal, show no sources at all."
+   ],
+   [
+    193.457,
+    200.002,
+    "And count the refusals per day. A sudden jump can mean that a doc went missing, or that the index is stale."
+   ],
+   [
+    201.002,
+    211.493,
+    "So gate one refuses before the model, when nothing is similar enough. Gate two checks every chunk id after the model. And a valid pointer is not proof that the claim is true."
+   ],
+   [
+    211.893,
+    216.73,
+    "Next, we let Claude do the citing, and we see which checks the API does for us."
+   ]
+  ],
   "w06d4-ids": [
    [
     0.8,
@@ -175,6 +396,358 @@
   ]
  },
  "sent": {
+  "w06d4-claude": {
+   "algieba": [
+    [
+     0.4,
+     2.805
+    ],
+    [
+     3.555,
+     3.98
+    ],
+    [
+     8.685,
+     3.898
+    ],
+    [
+     12.933,
+     3.479
+    ],
+    [
+     16.962,
+     5.894
+    ],
+    [
+     23.206,
+     2.609
+    ],
+    [
+     26.965,
+     2.761
+    ],
+    [
+     30.077,
+     2.544
+    ],
+    [
+     33.271,
+     4.521
+    ],
+    [
+     38.942,
+     3.105
+    ],
+    [
+     42.397,
+     5.354
+    ],
+    [
+     48.301,
+     4.134
+    ],
+    [
+     52.786,
+     2.684
+    ],
+    [
+     56.619,
+     3.265
+    ],
+    [
+     60.485,
+     5.593
+    ],
+    [
+     66.627,
+     8.666
+    ],
+    [
+     75.644,
+     2.149
+    ],
+    [
+     78.943,
+     5.892
+    ],
+    [
+     85.184,
+     2.963
+    ],
+    [
+     88.697,
+     5.026
+    ],
+    [
+     94.073,
+     2.007
+    ],
+    [
+     96.63,
+     5.975
+    ],
+    [
+     102.955,
+     1.992
+    ],
+    [
+     106.097,
+     1.984
+    ],
+    [
+     108.432,
+     4.262
+    ],
+    [
+     113.244,
+     3.292
+    ],
+    [
+     116.886,
+     6.881
+    ],
+    [
+     124.117,
+     2.153
+    ],
+    [
+     127.42,
+     1.955
+    ],
+    [
+     129.825,
+     4.191
+    ],
+    [
+     135.166,
+     3.546
+    ],
+    [
+     139.161,
+     4.401
+    ],
+    [
+     144.213,
+     5.266
+    ],
+    [
+     149.928,
+     2.369
+    ],
+    [
+     152.847,
+     5.41
+    ]
+   ]
+  },
+  "w06d4-gates": {
+   "algieba": [
+    [
+     0.4,
+     4.272
+    ],
+    [
+     5.122,
+     2.732
+    ],
+    [
+     8.403,
+     2.328
+    ],
+    [
+     11.081,
+     3.18
+    ],
+    [
+     15.411,
+     1.81
+    ],
+    [
+     17.671,
+     6.84
+    ],
+    [
+     25.062,
+     5.069
+    ],
+    [
+     30.481,
+     4.235
+    ],
+    [
+     35.866,
+     1.395
+    ],
+    [
+     37.61,
+     5.035
+    ],
+    [
+     42.995,
+     4.433
+    ],
+    [
+     47.978,
+     4.444
+    ],
+    [
+     52.772,
+     2.191
+    ],
+    [
+     56.113,
+     5.827
+    ],
+    [
+     62.39,
+     2.754
+    ],
+    [
+     65.694,
+     2.822
+    ],
+    [
+     68.866,
+     2.07
+    ],
+    [
+     72.086,
+     3.025
+    ],
+    [
+     75.461,
+     7.329
+    ],
+    [
+     83.341,
+     5.426
+    ],
+    [
+     89.117,
+     3.021
+    ],
+    [
+     93.287,
+     2.181
+    ],
+    [
+     95.818,
+     4.083
+    ],
+    [
+     100.502,
+     3.417
+    ],
+    [
+     104.469,
+     3.892
+    ],
+    [
+     108.711,
+     3.673
+    ],
+    [
+     112.934,
+     3.57
+    ],
+    [
+     116.855,
+     4.048
+    ],
+    [
+     122.053,
+     3.339
+    ],
+    [
+     125.742,
+     2.38
+    ],
+    [
+     128.672,
+     3.508
+    ],
+    [
+     132.53,
+     4.838
+    ],
+    [
+     137.718,
+     5.027
+    ],
+    [
+     143.295,
+     3.338
+    ],
+    [
+     146.982,
+     2.672
+    ],
+    [
+     150.804,
+     2.273
+    ],
+    [
+     153.428,
+     4.713
+    ],
+    [
+     158.491,
+     2.979
+    ],
+    [
+     162.12,
+     5.551
+    ],
+    [
+     168.02,
+     5.545
+    ],
+    [
+     174.116,
+     3.769
+    ],
+    [
+     178.234,
+     4.19
+    ],
+    [
+     183.574,
+     1.498
+    ],
+    [
+     185.522,
+     4.521
+    ],
+    [
+     190.393,
+     2.514
+    ],
+    [
+     193.457,
+     1.783
+    ],
+    [
+     195.59,
+     4.263
+    ],
+    [
+     201.002,
+     3.871
+    ],
+    [
+     205.223,
+     3.138
+    ],
+    [
+     208.711,
+     2.632
+    ],
+    [
+     211.893,
+     4.687
+    ]
+   ]
+  },
   "w06d4-ids": {
    "algieba": [
     [
@@ -353,6 +926,8 @@
   }
  },
  "vlen": {
+  "w06d4-claude": "2:39",
+  "w06d4-gates": "3:37",
   "w06d4-ids": "2:48"
  },
  "listen": {

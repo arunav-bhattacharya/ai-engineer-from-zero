@@ -1,0 +1,88 @@
+{
+ "slug": "w06d6-measure",
+ "title": "Measure the change, then read the log",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "The counter at the exit of the line gives two numbers, and the log tells you why they moved. Start with the numbers.",
+    "A feeling that the bot got better does not survive the first bad answer."
+   ]
+  },
+  {
+   "id": "versions",
+   "beat": "SHOW",
+   "lines": [
+    "The compare script scores three versions of retrieval on the same questions. Version one is the vector search from your first RAG bot, with no threshold.",
+    "Version two is hybrid search. Version three is hybrid search plus the cross-encoder, when you pass the rerank flag."
+   ]
+  },
+  {
+   "id": "numbers",
+   "beat": "NAME",
+   "lines": [
+    "It prints two numbers per version. Hit rate at four is the share of questions with a chunk from the right doc in the top four.",
+    "M R R, the mean reciprocal rank, averages one divided by the position of the first right chunk. So rank one counts one, and rank two counts a half."
+   ]
+  },
+  {
+   "id": "worked",
+   "beat": "SHOW",
+   "lines": [
+    "Take three made-up questions. Their first right chunks sit at rank one, at rank two, and nowhere in the list.",
+    "Hit rate at four is two out of three, about zero point six seven. M R R is one, plus a half, plus zero, divided by three. That gives zero point five."
+   ]
+  },
+  {
+   "id": "drawers",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of your keys and four drawers. Hit rate asks if the keys are in any of the four drawers. M R R asks how many drawers you open before you find them.",
+    "Now map it. The drawers are the top four ranks, and the keys are the right chunk. Hit rate tells you if search found the answer at all, and M R R also tells you how high search put it."
+   ]
+  },
+  {
+   "id": "one",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Add one feature at a time, and measure after each. Keep only the steps that improve the numbers, and put the numbers in your commit messages.",
+    "Read every miss too. Six questions are a smoke test, so a difference of one question can be noise. The lessons on evals turn this into a real eval suite."
+   ]
+  },
+  {
+   "id": "log",
+   "beat": "SHOW",
+   "lines": [
+    "Now the log. Every turn appends one line, and each field answers one question that you ask when you debug.",
+    "Take one turn, shortened. After a question about the cutoff, the customer typed: and on weekends? The search field says: do payments made on weekends post the same day?"
+   ]
+  },
+  {
+   "id": "read",
+   "beat": "SHOW",
+   "lines": [
+    "Check the rewrite first. The search kept the topic, and it added the missing subject, so the rewrite did its job. A best cosine of zero point seven one tells you if the minimum score is too high for questions that must work.",
+    "Then check retrieval and citations. The cited chunk is the cutoff chunk about weekends, and the note is ok, so both gates passed. If the cited id points at an AutoPay chunk, look at retrieval next."
+   ]
+  },
+  {
+   "id": "cost",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Last, check the cost. Most of the two point four seconds go to the two model calls, one rewrite and one answer. Turn on rerank, and compare this field to see what reranking adds.",
+    "Keep this file. The lessons on evals build tests from its real questions, and a later lesson grows it into tracing."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "We started with six pieces that passed their own tests, and nobody ran them together. Now one bot runs them in order, a number says if it helped, and a log line explains each turn.",
+    "So measure hit rate and M R R, add one feature at a time, and keep only what moves the numbers. Then read the log.",
+    "Next, in the review lesson, an interviewer asks how you improve a basic RAG bot."
+   ]
+  }
+ ]
+}

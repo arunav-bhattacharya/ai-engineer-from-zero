@@ -1,0 +1,79 @@
+{
+ "slug": "w06d4-claude",
+ "title": "Letting Claude cite",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "pickup",
+   "beat": "FAMILIAR",
+   "lines": [
+    "Gate two checks every id in your own code. Claude can do the citing for you, and then the API checks the pointers."
+   ]
+  },
+  {
+   "id": "block",
+   "beat": "SHOW",
+   "lines": [
+    "The API of Claude takes each message as a list of content blocks. Each block is a typed piece, such as text or an image.",
+    "Send each chunk as a search result content block, and Claude returns citations that point back to it. The course file shows the whole flow in three moves."
+   ]
+  },
+  {
+   "id": "source",
+   "beat": "SHOW",
+   "lines": [
+    "Set the source of each block to your chunk id. The docs say that it can be any stable string.",
+    "Then put the chunk text in the content, as a text block, with citations enabled."
+   ]
+  },
+  {
+   "id": "read",
+   "beat": "SHOW",
+   "lines": [
+    "Then read the citations of each text block in the reply. Each citation of type search result location carries the source, and the quoted cited text.",
+    "The source is your own chunk id, so a link in your app is a simple lookup. And the quoted text does not count as output tokens."
+   ]
+  },
+  {
+   "id": "run",
+   "beat": "SHOW",
+   "lines": [
+    "Try it on one AutoPay question: when does AutoPay run? The search gives four short chunks, and one call costs far less than one cent at the example Haiku prices.",
+    "The reply prints the answer, then a line per citation: autopay dot m d, chunk two, and the quoted words, AutoPay runs two days before. Compare the quoted text with the chunk text."
+   ]
+  },
+  {
+   "id": "promise",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "The citations docs promise that citations are guaranteed to contain valid pointers to the provided documents. That is your gate two, done by the API.",
+    "In the expense report, the receipts now arrive stapled to each line, and every receipt is real. Finance still checks the amounts.",
+    "Support is still not guaranteed, so the support checks from the lessons on evals still apply. And gate one stays in your code too."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Know the limits before you build on it. Citations work on text only, so Claude cannot cite images in documents.",
+    "Citations are all or nothing for the results in one request. And you cannot combine citations with structured output, the feature that forces the reply into a J S O N shape. That combination returns a four hundred error."
+   ]
+  },
+  {
+   "id": "blocks",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Claude cites whole text blocks. So if you want finer citations, split a long chunk into several blocks."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "We started with a customer who asked where the bot found a thirty dollar fee. Now every sentence carries a chunk id, and code checks each id.",
+    "So set the source to your chunk id, and the citations from Claude come back as valid pointers. But a valid pointer does not prove support.",
+    "Next, in the lesson on where RAG breaks, we trace one wrong answer back to the place where it starts."
+   ]
+  }
+ ]
+}
