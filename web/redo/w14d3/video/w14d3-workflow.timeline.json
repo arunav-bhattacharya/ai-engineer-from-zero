@@ -1,0 +1,231 @@
+{
+ "slug": "w14d3-workflow",
+ "title": "Six parts to cover, and workflow first",
+ "duration": 165.562,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 13.004,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 5.204,
+     "text": "The interviewer says: design a platform where many teams run AI agents at scale."
+    },
+    {
+     "start": 5.604,
+     "end": 8.794,
+     "text": "Your first idea is one big agent for every request."
+    },
+    {
+     "start": 9.194,
+     "end": 12.404,
+     "text": "Is that the right start? In about three minutes, we find out."
+    }
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "start": 13.004,
+   "end": 28.121,
+   "lines": [
+    {
+     "start": 13.404,
+     "end": 15.463,
+     "text": "You already run something close to this."
+    },
+    {
+     "start": 15.864,
+     "end": 20.896,
+     "text": "A payment orchestration engine takes each payment through fixed steps: check, authorize, settle."
+    },
+    {
+     "start": 21.296,
+     "end": 24.096,
+     "text": "Each step has a timeout, a retry and a limit."
+    },
+    {
+     "start": 24.496,
+     "end": 27.521,
+     "text": "Most payments follow the same path, so the path lives in code."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "BREAK",
+   "start": 28.121,
+   "end": 48.131,
+   "lines": [
+    {
+     "start": 28.521,
+     "end": 34.626,
+     "text": "So try the obvious plan. Send every request to one capable agent, and let it pick the steps."
+    },
+    {
+     "start": 35.026,
+     "end": 37.837,
+     "text": "A customer asks to pay the power bill on the due date."
+    },
+    {
+     "start": 38.237,
+     "end": 43.944,
+     "text": "The agent plans, calls tools and checks its work, for a task that one fixed flow does in one call."
+    },
+    {
+     "start": 44.344,
+     "end": 47.531,
+     "text": "Multiply that by every request, and the bill grows fast."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY",
+   "start": 48.131,
+   "end": 78.048,
+   "lines": [
+    {
+     "start": 48.531,
+     "end": 49.813,
+     "text": "Think of a hospital."
+    },
+    {
+     "start": 50.213,
+     "end": 55.683,
+     "text": "Most patients find the right clinic from a sign at the door. Broken arm, turn left."
+    },
+    {
+     "start": 56.083,
+     "end": 61.971,
+     "text": "Only the unclear cases see the triage doctor, who decides the next steps one by one."
+    },
+    {
+     "start": 62.371,
+     "end": 68.588,
+     "text": "Map it. The sign is the router, the clinics are fixed flows, and the triage doctor is the agent."
+    },
+    {
+     "start": 68.988,
+     "end": 77.448,
+     "text": "Where the picture breaks: a doctor follows protocols, while an agent can pick any step that its tools allow. So the platform sets the limits."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "PREDICT",
+   "start": 78.048,
+   "end": 103.03,
+   "lines": [
+    {
+     "start": 78.448,
+     "end": 82.381,
+     "text": "Now the numbers, from the multi agent research post of Anthropic."
+    },
+    {
+     "start": 82.781,
+     "end": 87.048,
+     "text": "Pause and guess. How many times the tokens of a chat does one agent use?"
+    },
+    {
+     "start": 87.748,
+     "end": 92.257,
+     "text": "About four times. A system of many agents uses about fifteen times."
+    },
+    {
+     "start": 92.657,
+     "end": 97.351,
+     "text": "In the lesson script, every request on the agent costs two thousand four hundred dollars a day."
+    },
+    {
+     "start": 97.751,
+     "end": 102.43,
+     "text": "Route one request in five to the agent, and the bill falls to nine hundred sixty dollars."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 103.03,
+   "end": 118.965,
+   "lines": [
+    {
+     "start": 103.43,
+     "end": 107.394,
+     "text": "This idea has a name: workflow first, agent where it pays."
+    },
+    {
+     "start": 107.794,
+     "end": 111.606,
+     "text": "In a workflow, the model works inside code paths that you wrote."
+    },
+    {
+     "start": 112.006,
+     "end": 118.365,
+     "text": "In an agent, the model directs its own steps. Save that for hard, valuable tasks where nobody can map the path."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARD",
+   "start": 118.965,
+   "end": 144.898,
+   "lines": [
+    {
+     "start": 119.365,
+     "end": 120.896,
+     "text": "Three limits come with it."
+    },
+    {
+     "start": 121.296,
+     "end": 129.504,
+     "text": "First, even the agent path needs a platform: tool calls, state, sandboxing, billing, observability and isolation between tenants."
+    },
+    {
+     "start": 129.904,
+     "end": 136.03,
+     "text": "Second, the agent still needs caps on steps, dollars and time, and code checks them before every call."
+    },
+    {
+     "start": 136.43,
+     "end": 144.298,
+     "text": "Third, many agents pay only for broad research in parallel. A payment flow is sequential, so one agent is enough, and often none."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "start": 144.898,
+   "end": 165.562,
+   "lines": [
+    {
+     "start": 145.298,
+     "end": 149.296,
+     "text": "So, back to the first question. Do you start with one big agent?"
+    },
+    {
+     "start": 149.996,
+     "end": 156.388,
+     "text": "No. You start with a router and fixed flows, and you keep the agent for the requests that truly need one."
+    },
+    {
+     "start": 156.788,
+     "end": 160.235,
+     "text": "The rule: workflow first, agent where it pays."
+    },
+    {
+     "start": 160.635,
+     "end": 164.962,
+     "text": "Next, the lesson called Concept drill rehearses two internals answers."
+    }
+   ]
+  }
+ ]
+}

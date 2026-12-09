@@ -1,0 +1,122 @@
+{
+ "lesson": "w14d3",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w14d3.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "The prompt: a platform where many teams run agents at scale. One run makes many calls, lasts minutes and can move money."
+    },
+    {
+     "text": "Cover six parts: tool calls, state, sandboxing, billing, observability and the isolation between tenants."
+    },
+    {
+     "text": "The usual mistakes: you treat agents as plain model serving, you say \"we use Docker\" with no threat model, and you set no spend limit.",
+     "say": "The usual mistakes: you treat agents as plain model serving, you say we use Docker with no threat model, and you set no spend limit."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "One agent run makes many calls."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A router reads each request first. \"Pay my power bill on the due date\" takes a fixed flow in plain code.",
+     "say": "A router reads each request first. Pay my power bill on the due date takes a fixed flow, in plain code."
+    },
+    {
+     "text": "Only the ambiguous requests reach the agent, a model that picks its own steps."
+    },
+    {
+     "text": "An agent uses about 4 times the tokens of a chat. A multi-agent system uses about 15 times.",
+     "say": "An agent uses about four times the tokens of a chat. A multi agent system uses about fifteen times."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "An agent uses about 4 times the tokens of a chat."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Each model call and each tool call is an Activity. The history saves each finished step."
+    },
+    {
+     "text": "The worker crashes after the charge. On restart, the replay skips the finished steps, and only the payment step runs again."
+    },
+    {
+     "text": "The retry sends the same key, built from the Run ID and the Activity ID. The payments API returns the first result, so the customer pays once."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Never put the attempt number in the key."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Every tool call goes through one gateway. It holds credentials scoped to one tenant, and it keeps read tools apart from write tools."
+    },
+    {
+     "text": "In April 2026, a token with too much access let a coding agent delete a production volume in about 9 seconds.",
+     "say": "In April twenty twenty six, a token with too much access let a coding agent delete a production volume in about nine seconds."
+    },
+    {
+     "text": "A bill-pay agent can move money. So its input must be trusted, or a person approves each write.",
+     "say": "A bill pay agent can move money. So its input must be trusted, or a person approves each write."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Untrusted input and the power to pay need a person to approve."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Code checks the caps before every model call: steps, dollars and time."
+    },
+    {
+     "text": "Each step sends the whole history again. A 40-step run costs about $4.22, and a cap of 50 cents stops it after step 13.",
+     "say": "Each step sends the whole history again. A forty step run costs about four dollars and twenty two cents, and a cap of fifty cents stops it after step thirteen."
+    },
+    {
+     "text": "The history becomes the trace. Evals score each step, and on flows that move money, all k tries must pass."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A cap is the only thing between a loop and the bill."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Anthropic: a lead agent starts 3 to 5 subagents that search in parallel, and the plan lives outside the context window.",
+     "say": "At Anthropic, a lead agent starts three to five subagents that search in parallel, and the plan lives outside the context window."
+    },
+    {
+     "text": "Spotify Honk: the agent works in a small box, and code checks its work before a person reviews it."
+    },
+    {
+     "text": "Shopify Sidekick: past 50 tools, the prompt became a tangle. So now each tool returns its own guidance.",
+     "say": "Shopify Sidekick: past fifty tools, the prompt became a tangle. So now each tool returns its own guidance."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "w14d4 is a drill on concepts."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,127 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 26.292,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.837,
+     "text": "The prompt: a platform where many teams run agents at scale. One run makes many calls, lasts minutes and can move money."
+    },
+    {
+     "t": 10.087,
+     "d": 6.562,
+     "text": "Cover six parts: tool calls, state, sandboxing, billing, observability and the isolation between tenants."
+    },
+    {
+     "t": 17.4,
+     "d": 7.592,
+     "text": "The usual mistakes: you treat agents as plain model serving, you say \"we use Docker\" with no threat model, and you set no spend limit."
+    }
+   ]
+  },
+  {
+   "dur": 21.345,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.008,
+     "text": "A router reads each request first. \"Pay my power bill on the due date\" takes a fixed flow in plain code."
+    },
+    {
+     "t": 8.258,
+     "d": 4.608,
+     "text": "Only the ambiguous requests reach the agent, a model that picks its own steps."
+    },
+    {
+     "t": 13.616,
+     "d": 6.429,
+     "text": "An agent uses about 4 times the tokens of a chat. A multi-agent system uses about 15 times."
+    }
+   ]
+  },
+  {
+   "dur": 27.579,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.942,
+     "text": "Each model call and each tool call is an Activity. The history saves each finished step."
+    },
+    {
+     "t": 8.192,
+     "d": 8.069,
+     "text": "The worker crashes after the charge. On restart, the replay skips the finished steps, and only the payment step runs again."
+    },
+    {
+     "t": 17.011,
+     "d": 9.268,
+     "text": "The retry sends the same key, built from the Run ID and the Activity ID. The payments API returns the first result, so the customer pays once."
+    }
+   ]
+  },
+  {
+   "dur": 25.401,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.364,
+     "text": "Every tool call goes through one gateway. It holds credentials scoped to one tenant, and it keeps read tools apart from write tools."
+    },
+    {
+     "t": 9.614,
+     "d": 6.57,
+     "text": "In April 2026, a token with too much access let a coding agent delete a production volume in about 9 seconds."
+    },
+    {
+     "t": 16.933,
+     "d": 7.168,
+     "text": "A bill-pay agent can move money. So its input must be trusted, or a person approves each write."
+    }
+   ]
+  },
+  {
+   "dur": 24.082,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.849,
+     "text": "Code checks the caps before every model call: steps, dollars and time."
+    },
+    {
+     "t": 6.099,
+     "d": 9.129,
+     "text": "Each step sends the whole history again. A 40-step run costs about $4.22, and a cap of 50 cents stops it after step 13."
+    },
+    {
+     "t": 15.979,
+     "d": 6.803,
+     "text": "The history becomes the trace. Evals score each step, and on flows that move money, all k tries must pass."
+    }
+   ]
+  },
+  {
+   "dur": 24.052,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.586,
+     "text": "Anthropic: a lead agent starts 3 to 5 subagents that search in parallel, and the plan lives outside the context window."
+    },
+    {
+     "t": 8.836,
+     "d": 5.436,
+     "text": "Spotify Honk: the agent works in a small box, and code checks its work before a person reviews it."
+    },
+    {
+     "t": 15.022,
+     "d": 7.73,
+     "text": "Shopify Sidekick: past 50 tools, the prompt became a tangle. So now each tool returns its own guidance."
+    }
+   ]
+  }
+ ]
+}
