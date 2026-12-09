@@ -90,11 +90,11 @@ An on-screen fix needs a new render only. A spoken fix needs a new take and a ne
 - Lines already voiced where the Male voice says "here's" or "there's" stay as they are.
 - Dated facts (API versions, model releases, example data such as `pay_date`) stay; the site has no course dates.
 
-## 5. Owner's calls, to ask at the start
+## 5. Owner's calls (decided)
 
-- Lesson pages show other lessons as ids (w07d3), with the name on hover. Show the name instead? One change in the builder does it, but some sentences then read badly ("the Agentic RAG: your RAG bot becomes an agent agent"), so every page needs a read.
-- w00 and w00s describe the course map by week. May their audio keep the week numbers?
-- Section numbers in lesson texts (after the features go-live): the course map and the page frame now number sections 1 to 15 (Week N is section N+1) and lessons 1 to 121 (the old day number), with no week or day labels. The lesson texts still say "Week N" 473 times in 75 lessons; 86 of those are spoken in 32 Listen tracks and 43 in 15 tours. Rename them to the lesson or section name (as the videos do), or to "section N+1"? The spoken ones need new takes.
+- Lesson pages name other lessons. The owner: "Ok" to showing the name instead of the id (w07d3). Make the one change in the builder, then read every page and fix the sentences that read badly ("the Agentic RAG: your RAG bot becomes an agent agent").
+- w00 and w00s audio. The owner: "No", their audio may not keep the week numbers. Say the section or lesson names instead, in the Listen tracks and the tours, with new takes.
+- "Week N" in lesson texts (473 in 75 lessons; 86 spoken in 32 Listen tracks, 43 in 15 tours). The owner: "You can probably mention the lesson name instead of Week N". Name the lesson, as the videos do (a section name only where the text means the whole section); not "section N+1". The spoken ones need new takes.
 
 ## 5a. Video pacing and score (owner's decision, after the Week 4 videos went live)
 
