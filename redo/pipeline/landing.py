@@ -8,7 +8,9 @@ The course map numbers the sections 1 to 15 and the lessons 1 to 121 in course o
 with lessons A1 to A7 (it is not part of the daily order). Each section shows its time: the minutes of its lessons
 (the lesson page's own time when it has a page, else the course plan) and one day per lesson.
 Progress (track.js): the first button goes back to the last lesson the learner opened, each lesson marked done gets a
-check, each section a bar, and one line under the buttons counts lessons, videos and audio lessons.
+check and each section a bar in the map. Under the hero, a "Your progress" panel shows the share of lessons done, the
+videos watched and the audio lessons listened to (of those on the live pages), and a strip with one segment per section
+that marks where the learner is. It shows for a signed-in learner, and for a visitor whose browser has progress.
 Old links such as /#w03d2 go on to /app#w03d2. Run it after live_index.py (golive.sh does).
 usage: python3 redo/pipeline/landing.py
 """
@@ -67,6 +69,10 @@ for lid in sorted(LIVE):
     if f.exists():
         VIDEOS += json.loads(f.read_text()).get("videos", [])
 n_videos, video_hours = len(VIDEOS), round(sum(v.get("duration") or 0 for v in VIDEOS) / 3600)
+VIDEO_SLUGS = sorted({v["slug"] for v in VIDEOS if v.get("slug")})
+# Listen tracks: every lesson page with an audio/listen.json that names a voice
+AUDIO_LIDS = sorted(lid for lid in LIVE if (WEB / "redo" / lid / "audio/listen.json").exists()
+                    and json.loads((WEB / "redo" / lid / "audio/listen.json").read_text()).get("voices"))
 
 
 def half_hours(m):
@@ -124,6 +130,19 @@ def week_rows():
 
 
 n_sections, n_lessons = len(CORE), len(core_lids)
+# The progress panel: one entry per section, the daily sections first, then the appendix. wk = the section's row in the map.
+SECS = [{"n": str(i + 1), "t": w["title"], "l": w["lessons"], "a": 0, "wk": WEEKS.index(w)} for i, w in enumerate(CORE)] + \
+       [{"n": "A", "t": w["title"], "l": w["lessons"], "a": 1, "wk": WEEKS.index(w)} for w in APPX]
+CK = ('<svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/>'
+      '<path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+def strip_items():
+    out = []
+    for i, s in enumerate(SECS):
+        li = '<li class="pp__a" hidden>' if s["a"] else "<li>"
+        out.append(f'{li}<a class="pp__seg" href="#map" data-wk="{s["wk"]}"><span class="pp__cell">{CK}</span><span class="pp__no">{s["n"]}</span></a></li>')
+    return "".join(out)
 # for the first button: the title and the address of every lesson, so it can name the last lesson the learner opened
 LESSONS = {lid: [C["lessons"].get(lid, {}).get("title", lid), href(lid)] for w in WEEKS for lid in w["lessons"]}
 
@@ -185,12 +204,67 @@ RESUME_JS = r"""
 })();
 """
 
+# The progress panel. It paints right after its markup from this browser's copy of the progress (track.js is in <head>),
+# so a learner with progress sees it from the first paint; PAGE_JS paints it again after ready, after /api/me and on
+# each change.
+PANEL_JS = r"""
+(function () {
+  var S = window.AFZ_SECTIONS, M = window.AFZ_MEDIA, T = window.afzTrack, signed = false;
+  var $ = function (id) { return document.getElementById(id); }, panel = $('progress'), segs = panel.querySelectorAll('.pp__seg');
+  var share = function (d, n) { if (!n) return 0; var p = Math.round(100 * d / n); return d && !p ? 1 : (d < n && p === 100 ? 99 : p); };
+  function bar(el, d, n) {
+    var p = n ? 100 * d / n : 0; el.style.width = p + '%'; el.classList.toggle('is-part', p > 0 && p < 100);
+    el.parentNode.setAttribute('aria-valuenow', String(d)); el.parentNode.setAttribute('aria-valuemax', String(n));
+  }
+  function paint() {
+    var last = T.last(), here = -1, core = [0, 0], appx = [0, 0];
+    S.forEach(function (s, i) {
+      var n = s.l.length, d = s.l.filter(function (l) { return T.lessonDone(l); }).length, p = n ? 100 * d / n : 0, a = segs[i];
+      var t = s.a ? appx : core; t[0] += n; t[1] += d;
+      if (last && s.l.indexOf(last.lid) >= 0) here = i;
+      a.firstChild.style.setProperty('--p', p + '%');
+      a.classList.toggle('is-part', p > 0 && p < 100); a.classList.toggle('is-full', n > 0 && d === n);
+      a.setAttribute('aria-label', (s.a ? 'Python appendix' : 'Section ' + s.n) + ', ' + s.t + ': ' + d + ' of ' + n + ' lessons done');
+      a.title = (s.a ? 'Appendix' : 'Section ' + s.n) + ': ' + s.t + ' · ' + d + ' of ' + n + ' done';
+    });
+    [].forEach.call(segs, function (a, i) {
+      a.classList.toggle('is-here', i === here);
+      if (i === here) { a.setAttribute('aria-current', 'step'); a.setAttribute('aria-label', a.getAttribute('aria-label') + ', you are here'); }
+      else a.removeAttribute('aria-current');
+    });
+    var v = T.count('videos', M.v), au = T.count('audio', M.a), done = core[1] + appx[1];
+    var has = done > 0 || v > 0 || au > 0 || here >= 0, isIn = signed || T.signedIn();
+    panel.hidden = !(has || isIn);
+    if (panel.hidden) return;
+    $('ppPct').textContent = share(core[1], core[0]) + '%';
+    $('ppLessons').textContent = core[1] + ' of ' + core[0] + ' lessons done';
+    bar($('ppBar'), core[1], core[0]);
+    $('ppV').textContent = v + ' of ' + M.v.length; bar($('ppVBar'), v, M.v.length); $('ppVRow').hidden = !M.v.length;
+    $('ppA').textContent = au + ' of ' + M.a.length; bar($('ppABar'), au, M.a.length); $('ppARow').hidden = !M.a.length;
+    var A = panel.querySelector('.pp__a'); if (A) A.hidden = !(appx[1] > 0 || (here >= 0 && S[here].a));
+    $('ppHere').textContent = here < 0 ? '' : 'You are here: ' + (S[here].a ? 'the Python appendix' : 'section ' + S[here].n + ', ' + S[here].t);
+    $('ppWhere').textContent = isIn ? 'Saved in your account' : 'Saved in this browser only';
+    $('ppNote').hidden = done > 0;
+  }
+  // a segment opens its section in the course map
+  panel.querySelector('.pp__strip').addEventListener('click', function (e) {
+    var a = e.target.closest('.pp__seg'), wk = a && document.querySelectorAll('.wk')[+a.dataset.wk];
+    if (!wk) return;
+    e.preventDefault(); wk.open = true;
+    wk.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    try { history.replaceState(null, '', '#map'); } catch (x) {}
+    var s = wk.querySelector('summary'); if (s) s.focus({ preventScroll: true });
+  });
+  window.afzPanel = { paint: paint, signedIn: function (v) { signed = !!v; paint(); } };
+  paint();
+})();
+"""
+
 PAGE_JS = r"""
 (function () {
   var $ = function (id) { return document.getElementById(id); }, T = window.afzTrack;
-  var plural = function (n, one, many) { return n + ' ' + (n === 1 ? one : many); };
 
-  // Progress: a check on each lesson marked done, a bar per section, and one line under the buttons
+  // Progress: a check on each lesson marked done and a bar per section in the map, and the progress panel
   function paint() {
     var tot = { core: [0, 0], appendix: [0, 0] }, any = false;
     [].forEach.call(document.querySelectorAll('.wk'), function (wk) {
@@ -201,19 +275,11 @@ PAGE_JS = r"""
         li.querySelector('.li-sr').textContent = done ? ' (done)' : '';
       });
       var t = tot[wk.dataset.part] || tot.core; t[0] += n; t[1] += d; if (d) any = true;
-      wk.querySelector('.wk-bar i').style.width = (n ? Math.round(100 * d / n) : 0) + '%';
+      var bi = wk.querySelector('.wk-bar i'); bi.style.width = (n ? Math.round(100 * d / n) : 0) + '%'; bi.classList.toggle('is-part', d > 0 && d < n);
       wk.querySelector('.wk-done').textContent = d + ' of ' + n + ' done';
     });
     $('map').classList.toggle('has-progress', any);
-    var v = T.count('videos'), a = T.count('audio'), parts = [];
-    if (any || v || a) {
-      parts.push(tot.core[1] + ' of ' + tot.core[0] + ' lessons done');
-      if (tot.appendix[1]) parts.push(tot.appendix[1] + ' of ' + tot.appendix[0] + ' appendix lessons done');
-      if (v) parts.push(plural(v, 'video', 'videos') + ' watched');
-      if (a) parts.push(plural(a, 'audio lesson', 'audio lessons') + ' listened to');
-    }
-    $('progT').textContent = parts.join(' · ');
-    $('prog').hidden = !parts.length;
+    window.afzPanel.paint();
     window.afzResume();
   }
   paint(); T.on(paint); T.ready.then(paint);
@@ -230,6 +296,7 @@ PAGE_JS = r"""
     };
     a.replaceWith(b);
     var note = $('signinNote'); if (note) note.hidden = true;
+    window.afzPanel.signedIn(true);   // a signed-in learner sees the panel, even with no progress yet
   }).catch(function () {});
 
   // The pictures: drawn once the fonts are in, and again after each change in the Style menu
@@ -266,16 +333,57 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 22px 64px; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
 .cta .ido-btn { height: 42px; font-size: 14px; text-decoration: none; justify-content: center; }
 .cta .ido-btn.is-resume { height: auto; min-height: 42px; max-width: 100%; padding-top: 8px; padding-bottom: 8px; line-height: 1.35; text-align: left; justify-content: flex-start; }
-.prog { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 10px; font-size: calc(13px * var(--tz)); color: var(--ink-2); }
-.prog[hidden] { display: none; }
-.prog__ic { flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: var(--green); border: 1.2px solid var(--ink); }
-.prog__ic::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid var(--ink); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
 .fine { font-size: calc(12.5px * var(--tz)); color: var(--muted); margin: 0; }
 .fine a { color: var(--ink-2); }
 .fine span[hidden] { display: none; }
 .stagecard { padding: 14px 14px 8px; }
 .stagecard svg { width: 100%; height: auto; display: block; overflow: visible; }
 .stagecard p { margin: 4px 6px 6px; font-size: calc(12.5px * var(--tz)); color: var(--muted); text-align: center; }
+/* Your progress: one card under the hero. The fills use the palette's done colour (--green) with an ink edge. */
+.pp { padding: 18px 20px 16px; margin: 0 0 22px; }
+.pp[hidden], .pp [hidden] { display: none; }
+.pp__head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 16px; margin-bottom: 12px; }
+.pp__head h2 { font-size: 20px; margin: 0; }
+.pp__where { font-size: calc(12.5px * var(--tz)); color: var(--muted); }
+.pp__top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px 40px; align-items: end; }
+.pp__pct { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 10px; }
+.pp__pct b { font-size: 44px; line-height: 1; font-weight: calc(var(--w-head, 600) + 100); letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.pp__pct span { font-size: calc(14px * var(--tz)); color: var(--ink-2); }
+.pp__bar { height: 9px; border-radius: 6px; border: 1.2px solid var(--ink-2); background: var(--next-tile); overflow: hidden; }
+.pp__bar i { display: block; width: 0; height: 100%; background: var(--green); transition: width .45s ease; }
+.pp__bar i.is-part { box-shadow: 1.3px 0 0 var(--ink); }
+.pp__bar--big { height: 16px; border-radius: 9px; border: 1.4px solid var(--ink); box-shadow: var(--shadow-ghost); }
+.pp__more { display: grid; gap: 12px; }
+.pp__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 12px; font-size: calc(13px * var(--tz)); }
+.pp__row .pp__bar { grid-column: 1 / -1; }
+.pp__lbl { color: var(--ink-2); }
+.pp__val { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pp__sh { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 16px; margin: 20px 0 8px; }
+.pp__sh .ido-eyebrow { color: var(--ink-2); }
+.pp__here { display: flex; align-items: center; gap: 7px; font-size: calc(13px * var(--tz)); color: var(--ink); }
+.pp__here:not(:empty)::before { content: ""; flex: none; border: 5px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
+.pp__strip { list-style: none; margin: 0; padding: 12px 0 0; display: flex; gap: 6px; }
+.pp__strip li { flex: 1 1 0; min-width: 0; }
+.pp__strip li.pp__a { flex: 0 0 44px; margin-left: 10px; }
+/* a segment: a short bar that fills left to right with the section's done share, and the section number under it */
+.pp__seg { display: grid; justify-items: center; gap: 5px; padding: 0 0 2px; border-radius: 8px; text-decoration: none; color: var(--muted); }
+.pp__cell { --p: 0%; position: relative; justify-self: stretch; height: 20px; border: 1.2px solid var(--ink-2); border-radius: 6px; box-shadow: var(--shadow-ghost);
+  background: linear-gradient(to right, var(--green) var(--p), var(--next-tile) var(--p)); transition: transform .15s; }
+.pp__seg.is-part .pp__cell { background: linear-gradient(to right, var(--green) var(--p), var(--ink) var(--p), var(--ink) calc(var(--p) + 1.3px), var(--next-tile) calc(var(--p) + 1.3px)); }
+.pp__seg:hover .pp__cell { transform: translateY(-1px); }
+.pp__seg:hover .pp__no { color: var(--ink); }
+.pp__seg:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.pp__no { font-size: calc(12.5px * var(--tz)); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.pp__seg.is-full .pp__cell { border-color: var(--ink); }
+.pp__seg.is-full .pp__no { color: var(--ink-2); }
+.pp__ck { position: absolute; top: -7px; right: -6px; width: 15px; height: 15px; display: none; }
+.pp__ck circle { fill: var(--ink); } .pp__ck path { stroke: var(--paper); }
+.pp__seg.is-full .pp__ck { display: block; }
+.pp__seg.is-here .pp__cell { border: 2px solid var(--ink); box-shadow: var(--shadow-pop); }
+.pp__seg.is-here .pp__cell::before { content: ""; position: absolute; top: -11px; left: 50%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
+.pp__seg.is-here .pp__no { color: var(--ink); font-weight: 700; }
+.pp__note { margin: 12px 0 0; font-size: calc(13px * var(--tz)); color: var(--muted); }
+.wk { scroll-margin-top: 70px; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 8px 0 48px; }
 .stat { padding: 14px 16px; }
 .stat b { display: block; font-size: 26px; line-height: 1.2; }
@@ -298,8 +406,9 @@ h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.2px; font-weight: calc(
 .wk-n, .wk-time, .wk-done { font-size: calc(12.5px * var(--tz)); color: var(--muted); white-space: nowrap; }
 .wk-prog { display: flex; align-items: center; gap: 8px; visibility: hidden; }
 .has-progress .wk-prog { visibility: visible; }
-.wk-bar { flex: 1; min-width: 36px; height: 8px; border-radius: 4px; background: var(--line-soft); border: 1px solid var(--line); overflow: hidden; }
-.wk-bar i { display: block; width: 0; height: 100%; background: var(--green-3); }
+.wk-bar { flex: 1; min-width: 36px; height: 8px; border-radius: 5px; background: var(--next-tile); border: 1.2px solid var(--ink-2); overflow: hidden; }
+.wk-bar i { display: block; width: 0; height: 100%; background: var(--green); }
+.wk-bar i.is-part { box-shadow: 1.3px 0 0 var(--ink); }
 .wk-chev { color: var(--muted); transition: transform .2s; transform-origin: 50% 50%; }
 .wk[open] .wk-chev { transform: rotate(180deg); }
 .wk-list { list-style: none; margin: 0; padding: 6px 16px 12px; display: grid; gap: 2px; border-top: 1px solid var(--line-soft); }
@@ -327,6 +436,13 @@ footer a { color: var(--ink-2); }
 /* the two page links need about 900 px beside the brand and the buttons; below that, the hero buttons lead there */
 @media (max-width: 900px) { .nav a.hide-s { display: none; } }
 @media (max-width: 640px) {
+  /* the progress panel on a phone: one column, and the strip in two rows of 8 */
+  .pp { padding: 14px 14px 12px; }
+  .pp__top { grid-template-columns: minmax(0, 1fr); }
+  .pp__pct b { font-size: 38px; }
+  .pp__strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px 5px; }
+  .pp__strip li.pp__a { margin-left: 0; }
+  .pp__cell { height: 16px; }
   .top { padding: 0 12px; } .nav { gap: 10px; } .brand { font-size: 13.5px; gap: 8px; }
   #tilesWide { display: none; } #tilesTall { display: block; }
   .li-min { display: none; }
@@ -358,7 +474,7 @@ page = f"""<!doctype html>
 <html lang="en" data-theme="light" data-dfont="Comfortaa" data-tfont="Comfortaa">
 <head>
 <meta charset="utf-8">
-<script>(function(){{var h=location.hash.slice(1);if(h&&!/^(map|how|top)$/.test(h))location.replace('/app'+location.hash);
+<script>(function(){{var h=location.hash.slice(1);if(h&&!/^(map|how|top|progress)$/.test(h))location.replace('/app'+location.hash);
 try{{if(localStorage.getItem('afz-theme')==='dark')document.documentElement.dataset.theme='dark'}}catch(e){{}}}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Engineer, from zero</title>
@@ -370,7 +486,9 @@ try{{if(localStorage.getItem('afz-theme')==='dark')document.documentElement.data
 {(SITE / "style.css").read_text()}
 {CSS}</style>
 <script>{(SITE / "track.js").read_text()}</script>
-<script>window.AFZ_LESSONS = {js_data(LESSONS)};</script>
+<script>window.AFZ_LESSONS = {js_data(LESSONS)};
+window.AFZ_SECTIONS = {js_data([dict(n=s["n"], t=s["t"], l=s["l"], a=s["a"]) for s in SECS])};
+window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
 </head>
 <body>
 <header class="top" id="top">
@@ -400,7 +518,6 @@ try{{if(localStorage.getItem('afz-theme')==='dark')document.documentElement.data
         <a class="ido-btn ido-btn--ghost" href="#map">See the course map</a>
       </div>
 <script>{RESUME_JS}</script>
-      <p class="prog" id="prog" hidden><span class="prog__ic" aria-hidden="true"></span><span id="progT"></span></p>
       <p class="fine">Section 1 is free to all.<span id="signinNote"> To open the other lessons, <a href="/login?next=/">sign in</a> with an invited Google account.</span></p>
     </div>
     <figure class="ido-card stagecard" style="margin:0">
@@ -408,6 +525,26 @@ try{{if(localStorage.getItem('afz-theme')==='dark')document.documentElement.data
       <p>Your code sits between the user, the model and your data. Each section adds one part of this picture.</p>
     </figure>
   </section>
+
+  <section class="ido-card pp" id="progress" aria-labelledby="pp-h" hidden>
+    <div class="pp__head"><h2 id="pp-h">Your progress</h2><span class="pp__where" id="ppWhere"></span></div>
+    <div class="pp__top">
+      <div>
+        <div class="pp__pct"><b id="ppPct">0%</b><span id="ppLessons">0 of {n_lessons} lessons done</span></div>
+        <div class="pp__bar pp__bar--big" role="progressbar" aria-label="Lessons done" aria-valuemin="0" aria-valuemax="{n_lessons}" aria-valuenow="0"><i id="ppBar"></i></div>
+      </div>
+      <div class="pp__more">
+        <div class="pp__row" id="ppVRow"><span class="pp__lbl">Videos watched</span><span class="pp__val" id="ppV">0 of {len(VIDEO_SLUGS)}</span>
+          <div class="pp__bar" role="progressbar" aria-label="Videos watched" aria-valuemin="0" aria-valuemax="{len(VIDEO_SLUGS)}" aria-valuenow="0"><i id="ppVBar"></i></div></div>
+        <div class="pp__row" id="ppARow"><span class="pp__lbl">Audio lessons listened to</span><span class="pp__val" id="ppA">0 of {len(AUDIO_LIDS)}</span>
+          <div class="pp__bar" role="progressbar" aria-label="Audio lessons listened to" aria-valuemin="0" aria-valuemax="{len(AUDIO_LIDS)}" aria-valuenow="0"><i id="ppABar"></i></div></div>
+      </div>
+    </div>
+    <div class="pp__sh"><span class="ido-eyebrow">Sections</span><span class="pp__here" id="ppHere"></span></div>
+    <ol class="pp__strip" aria-label="Sections, with the share of lessons done">{strip_items()}</ol>
+    <p class="pp__note" id="ppNote">Mark a lesson done at its end, and your progress shows here.</p>
+  </section>
+<script>{PANEL_JS}</script>
 
   <div class="stats">
     <div class="ido-card stat"><b>{n_sections}</b><span>sections, plus a Python appendix</span></div>
@@ -450,4 +587,4 @@ out = WEB / "home/index.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(page)
 print(f"landing: {out.relative_to(REPO)} ({n_lessons} lessons in {n_sections} sections and {len(appx_lids)} in the appendix, "
-      f"{len(LESSONS)} in the map; about {hours} hours; {n_videos} videos)")
+      f"{len(LESSONS)} in the map; about {hours} hours; {n_videos} videos, {len(AUDIO_LIDS)} Listen tracks)")

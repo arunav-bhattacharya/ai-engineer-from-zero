@@ -7,11 +7,27 @@ code, kbd, pre, .code { font-family: "JetBrains Mono", ui-monospace, monospace; 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* Header: sticky; hides while you scroll down, comes back on any scroll up or when the pointer nears the top */
-.top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 54px; padding: 0 18px; background: var(--paper); box-shadow: 0 1px 0 var(--line), 0 8px 18px -16px #503c2373; transition: transform .28s ease; }
+.top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 54px; padding: 0 18px; background: var(--paper); box-shadow: 0 8px 18px -16px #503c2373; transition: transform .28s ease; }
 .top.is-hidden { transform: translateY(-100%); }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
 .brand mark { background: var(--green); padding: 0 3px; color: var(--ink); }
 a.brand { color: inherit; text-decoration: none; }
+/* Course progress (shell.html, app.js): --cp on the header is the share of the course lessons marked done, 0 to 1. A line
+   in the done green fills the bottom edge of the header on every screen (it takes the place of the old hairline); a chip
+   with a short bar and "12 of 121" sits by the buttons where there is room. The track is a step darker than the paper and
+   the fill mixes the palette's green with its stronger green, so both show in light, dark and every palette. Only a
+   transform moves, so nothing else shifts. */
+.top { --cp-fill: color-mix(in srgb, var(--green-3) 70%, var(--green)); --cp-track: color-mix(in srgb, var(--line) 85%, var(--paper)); }
+.cprog-line { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--cp-track); pointer-events: none; }
+.cprog-line i, .cprog__bar i { display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(var(--cp, 0)); background: var(--cp-fill); }
+.cp-ready .cprog-line i, .cp-ready .cprog__bar i { transition: transform .5s ease; }
+.cprog { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 11px; border: 1.2px solid var(--line-strong); border-radius: 15px; background: var(--next-tile); color: var(--ink-2); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none; }
+.cprog:hover { border-color: var(--ink-2); color: var(--ink); }
+.cprog:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.cprog[hidden], .cprog.is-tight { display: none; }
+.cprog__bar { width: 80px; height: 6px; border-radius: 3px; background: var(--cp-track); overflow: hidden; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line-strong) 60%, transparent); }
+@media (max-width: 699px) { .cprog { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cp-ready .cprog-line i, .cp-ready .cprog__bar i { transition: none; } }
 /* The Style menu and the header buttons are in style.css */
 
 /* Three columns; each side rail folds to a slim tab and the lesson takes the width */

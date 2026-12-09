@@ -260,11 +260,27 @@ code, kbd, pre, .code { font-family: "JetBrains Mono", ui-monospace, monospace; 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* Header: sticky; hides while you scroll down, comes back on any scroll up or when the pointer nears the top */
-.top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 54px; padding: 0 18px; background: var(--paper); box-shadow: 0 1px 0 var(--line), 0 8px 18px -16px #503c2373; transition: transform .28s ease; }
+.top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 54px; padding: 0 18px; background: var(--paper); box-shadow: 0 8px 18px -16px #503c2373; transition: transform .28s ease; }
 .top.is-hidden { transform: translateY(-100%); }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
 .brand mark { background: var(--green); padding: 0 3px; color: var(--ink); }
 a.brand { color: inherit; text-decoration: none; }
+/* Course progress (shell.html, app.js): --cp on the header is the share of the course lessons marked done, 0 to 1. A line
+   in the done green fills the bottom edge of the header on every screen (it takes the place of the old hairline); a chip
+   with a short bar and "12 of 121" sits by the buttons where there is room. The track is a step darker than the paper and
+   the fill mixes the palette's green with its stronger green, so both show in light, dark and every palette. Only a
+   transform moves, so nothing else shifts. */
+.top { --cp-fill: color-mix(in srgb, var(--green-3) 70%, var(--green)); --cp-track: color-mix(in srgb, var(--line) 85%, var(--paper)); }
+.cprog-line { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--cp-track); pointer-events: none; }
+.cprog-line i, .cprog__bar i { display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(var(--cp, 0)); background: var(--cp-fill); }
+.cp-ready .cprog-line i, .cp-ready .cprog__bar i { transition: transform .5s ease; }
+.cprog { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 11px; border: 1.2px solid var(--line-strong); border-radius: 15px; background: var(--next-tile); color: var(--ink-2); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none; }
+.cprog:hover { border-color: var(--ink-2); color: var(--ink); }
+.cprog:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.cprog[hidden], .cprog.is-tight { display: none; }
+.cprog__bar { width: 80px; height: 6px; border-radius: 3px; background: var(--cp-track); overflow: hidden; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line-strong) 60%, transparent); }
+@media (max-width: 699px) { .cprog { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cp-ready .cprog-line i, .cp-ready .cprog__bar i { transition: none; } }
 /* The Style menu and the header buttons are in style.css */
 
 /* Three columns; each side rail folds to a slim tab and the lesson takes the width */
@@ -630,6 +646,7 @@ details.fold[open] > summary { margin-bottom: 16px; }
 <body>
 <header class="top" id="top">
   <a class="brand" href="/" title="Home: the course map"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 25 8.5 14 14 3 8.5Z" fill="#cfe3b2" stroke="#211e1b" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 8.5V19.5L14 25V14Z" fill="#cbbae6" stroke="#211e1b" stroke-width="1.4" stroke-linejoin="round"/><path d="M25 8.5V19.5L14 25V14Z" fill="#a9c5e8" stroke="#211e1b" stroke-width="1.4" stroke-linejoin="round"/></svg><span>AI Engineer, <mark>from zero</mark></span></a>
+  <a class="cprog" id="cprog" href="/#map" hidden><span class="cprog__bar" aria-hidden="true"><i></i></span><span class="cprog__t" id="cprogT"></span></a>
   <div class="style-wrap">
     <button class="stylebtn srch-btn" id="srchBtn" aria-label="Search the course" title="Search (/)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button>
     <button class="stylebtn" id="plBtn" aria-label="Play all videos as a playlist" title="Video playlist"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13M3 11h13M3 16h7"/><path d="M15 14.5v6.5l5.5-3.25z" fill="currentColor"/></svg></button>
@@ -655,7 +672,26 @@ details.fold[open] > summary { margin-bottom: 16px; }
       </section>
     </div>
   </div>
+  <div class="cprog-line" aria-hidden="true"><i></i></div>
 </header>
+<script>
+/* Course progress in the header: the share of the course lessons marked done fills the line under the header and the bar
+   in the chip. This reads the copy of the progress in this browser before the first paint, so nothing jumps; app.js then
+   keeps it up to date (afzTrack.on) and also shows the chip to a signed-in learner. The appendix lessons do not count. */
+window.afzCprog = function (n, N, show) {
+  var c = document.getElementById('cprog'), pc = Math.round(100 * n / N);
+  document.getElementById('top').style.setProperty('--cp', String(Math.min(1, n / N)));
+  c.hidden = !show; document.getElementById('cprogT').textContent = n + ' of ' + N;
+  c.title = n + ' of ' + N + ' lessons done, ' + pc + '%. Open the course map.';
+  c.setAttribute('aria-label', c.title);
+};
+(function () {
+  var ids = 'w00s w00 w01d1 w01d2 w01d3 w01d8 w01d4 w01d5 w01d6 w01d9 w01d7 w02d1 w02d2 w02d3 w02d4 w02d5 w02d6 w02d8 w02d9 w02d7 w03d1 w03d2 w03d3 w03d4 w03d5 w03d6 w03d7 w04d1 w04d2 w04d3 w04d4 w04d5 w04d6 w04d7 w05d1 w05d2 w05d3 w05d4 w05d5 w05d6 w05d7 w05d8 w05d9 w06d1 w06d2 w06d3 w06d4 w06d5 w06d6 w06d8 w06d9 w06d7 w07d1 w07d2 w07d3 w07d4 w07d5 w07d6 w07d7 w08d1 w08d2 w08d3 w08d4 w08d5 w08d6 w08d7 w08d8 w08d9 w09d1 w09d2 w09d4 w09d5 w09d6 w09d3 w09d8 w09d9 w09d10 w09d11 w09d7 w10d1 w10d2 w10d3 w10d4 w10d5 w10d6 w10d8 w10d9 w10d10 w10d7 w11d1 w11d2 w11d3 w11d4 w11d9 w11d5 w11d6 w11d8 w11d10 w11d11 w11d7 w12d1 w12d2 w12d3 w12d4 w12d5 w12d6 w12d7 w13d1 w13d2 w13d3 w13d4 w13d5 w13d6 w13d7 w14d1 w14d2 w14d3 w14d4 w14d5 w14d6 w14d7'.split(' '), L = {}, n = 0;
+  try { L = (JSON.parse(localStorage.getItem('afz-track')) || {}).lessons || {}; } catch (e) {}
+  ids.forEach(function (k) { if (L[k] && L[k].done) n++; });
+  window.afzCprog(n, ids.length, n > 0);
+})();
+</script>
 <div class="layout ido-root" id="layout">
   <nav class="rail rail--nav ido-card" id="nav" aria-label="Course contents">
     <button class="rail__tab" data-unfold="nav" aria-label="Show the course list"><span>Course</span></button>
@@ -4088,6 +4124,15 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w00-agents", 
   /* ---------------- Progress (track.js): this lesson done by hand; marks on the course contents and the video cards ---------------- */
   var CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   var navLinks = [].slice.call(document.querySelectorAll('#nav a[data-lid]'));
+  // The header chip hides where the header has no room for it (the brand would wrap or the buttons overflow); the line stays.
+  function cpFit() {
+    var c = $('cprog'), t = $('top'); if (!c || c.hidden) return;
+    c.classList.remove('is-tight');
+    if (t.scrollWidth > t.clientWidth + 1 || t.querySelector('.brand').offsetHeight > 30) c.classList.add('is-tight');
+  }
+  var cpT = 0;
+  window.addEventListener('resize', function () { if (!cpT) cpT = requestAnimationFrame(function () { cpT = 0; cpFit(); }); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(cpFit);
   function progressUI() {
     var done = TR.lessonDone(META.id), n = 0;
     [].forEach.call(document.querySelectorAll('[data-done]'), function (b) {
@@ -4101,6 +4146,8 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w00-agents", 
       if (d && !sr) a.insertAdjacentHTML('beforeend', '<span class="sr nav__done">, done</span>'); else if (!d && sr) sr.remove();
     });
     if ($('navCount')) $('navCount').textContent = n + ' of ' + navLinks.length + ' lessons done';
+    // the header line and chip (shell.html): the chip once a lesson is done, or for a signed-in learner
+    if (window.afzCprog && navLinks.length) { window.afzCprog(n, navLinks.length, n > 0 || TR.signedIn()); cpFit(); }
     players.forEach(function (P) { var t = P.box.closest('.vidcard').querySelector('.vidcard__done'); if (t) t.hidden = !doneOf('videos', P.item.slug); });
     plProgress(); apProgress();
   }
@@ -4109,6 +4156,9 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w00-agents", 
     TR.on(progressUI);   // also when another tab, or the account at sign-in, changes the marks
     TR.visit(META.id);   // the landing page sends the learner back to the last lesson opened
     progressUI();
+    TR.ready.then(progressUI);   // a signed-in learner sees the chip before the first lesson is done
+    // the line and the bar in the chip move smoothly from now on; the first draw had no motion
+    requestAnimationFrame(function () { requestAnimationFrame(function () { $('top').classList.add('cp-ready'); }); });
   } else [].forEach.call(document.querySelectorAll('[data-done], .endcard'), function (b) { b.hidden = true; });
 
   /* ---------------- Start ---------------- */

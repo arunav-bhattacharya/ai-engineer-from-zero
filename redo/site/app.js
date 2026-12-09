@@ -746,6 +746,15 @@
   /* ---------------- Progress (track.js): this lesson done by hand; marks on the course contents and the video cards ---------------- */
   var CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   var navLinks = [].slice.call(document.querySelectorAll('#nav a[data-lid]'));
+  // The header chip hides where the header has no room for it (the brand would wrap or the buttons overflow); the line stays.
+  function cpFit() {
+    var c = $('cprog'), t = $('top'); if (!c || c.hidden) return;
+    c.classList.remove('is-tight');
+    if (t.scrollWidth > t.clientWidth + 1 || t.querySelector('.brand').offsetHeight > 30) c.classList.add('is-tight');
+  }
+  var cpT = 0;
+  window.addEventListener('resize', function () { if (!cpT) cpT = requestAnimationFrame(function () { cpT = 0; cpFit(); }); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(cpFit);
   function progressUI() {
     var done = TR.lessonDone(META.id), n = 0;
     [].forEach.call(document.querySelectorAll('[data-done]'), function (b) {
@@ -759,6 +768,8 @@
       if (d && !sr) a.insertAdjacentHTML('beforeend', '<span class="sr nav__done">, done</span>'); else if (!d && sr) sr.remove();
     });
     if ($('navCount')) $('navCount').textContent = n + ' of ' + navLinks.length + ' lessons done';
+    // the header line and chip (shell.html): the chip once a lesson is done, or for a signed-in learner
+    if (window.afzCprog && navLinks.length) { window.afzCprog(n, navLinks.length, n > 0 || TR.signedIn()); cpFit(); }
     players.forEach(function (P) { var t = P.box.closest('.vidcard').querySelector('.vidcard__done'); if (t) t.hidden = !doneOf('videos', P.item.slug); });
     plProgress(); apProgress();
   }
@@ -767,6 +778,9 @@
     TR.on(progressUI);   // also when another tab, or the account at sign-in, changes the marks
     TR.visit(META.id);   // the landing page sends the learner back to the last lesson opened
     progressUI();
+    TR.ready.then(progressUI);   // a signed-in learner sees the chip before the first lesson is done
+    // the line and the bar in the chip move smoothly from now on; the first draw had no motion
+    requestAnimationFrame(function () { requestAnimationFrame(function () { $('top').classList.add('cp-ready'); }); });
   } else [].forEach.call(document.querySelectorAll('[data-done], .endcard'), function (b) { b.hidden = true; });
 
   /* ---------------- Start ---------------- */

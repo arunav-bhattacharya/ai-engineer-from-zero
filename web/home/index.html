@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light" data-dfont="Comfortaa" data-tfont="Comfortaa">
 <head>
 <meta charset="utf-8">
-<script>(function(){var h=location.hash.slice(1);if(h&&!/^(map|how|top)$/.test(h))location.replace('/app'+location.hash);
+<script>(function(){var h=location.hash.slice(1);if(h&&!/^(map|how|top|progress)$/.test(h))location.replace('/app'+location.hash);
 try{if(localStorage.getItem('afz-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Engineer, from zero</title>
@@ -278,16 +278,57 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 22px 64px; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
 .cta .ido-btn { height: 42px; font-size: 14px; text-decoration: none; justify-content: center; }
 .cta .ido-btn.is-resume { height: auto; min-height: 42px; max-width: 100%; padding-top: 8px; padding-bottom: 8px; line-height: 1.35; text-align: left; justify-content: flex-start; }
-.prog { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 10px; font-size: calc(13px * var(--tz)); color: var(--ink-2); }
-.prog[hidden] { display: none; }
-.prog__ic { flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: var(--green); border: 1.2px solid var(--ink); }
-.prog__ic::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid var(--ink); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
 .fine { font-size: calc(12.5px * var(--tz)); color: var(--muted); margin: 0; }
 .fine a { color: var(--ink-2); }
 .fine span[hidden] { display: none; }
 .stagecard { padding: 14px 14px 8px; }
 .stagecard svg { width: 100%; height: auto; display: block; overflow: visible; }
 .stagecard p { margin: 4px 6px 6px; font-size: calc(12.5px * var(--tz)); color: var(--muted); text-align: center; }
+/* Your progress: one card under the hero. The fills use the palette's done colour (--green) with an ink edge. */
+.pp { padding: 18px 20px 16px; margin: 0 0 22px; }
+.pp[hidden], .pp [hidden] { display: none; }
+.pp__head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 16px; margin-bottom: 12px; }
+.pp__head h2 { font-size: 20px; margin: 0; }
+.pp__where { font-size: calc(12.5px * var(--tz)); color: var(--muted); }
+.pp__top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px 40px; align-items: end; }
+.pp__pct { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 10px; }
+.pp__pct b { font-size: 44px; line-height: 1; font-weight: calc(var(--w-head, 600) + 100); letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.pp__pct span { font-size: calc(14px * var(--tz)); color: var(--ink-2); }
+.pp__bar { height: 9px; border-radius: 6px; border: 1.2px solid var(--ink-2); background: var(--next-tile); overflow: hidden; }
+.pp__bar i { display: block; width: 0; height: 100%; background: var(--green); transition: width .45s ease; }
+.pp__bar i.is-part { box-shadow: 1.3px 0 0 var(--ink); }
+.pp__bar--big { height: 16px; border-radius: 9px; border: 1.4px solid var(--ink); box-shadow: var(--shadow-ghost); }
+.pp__more { display: grid; gap: 12px; }
+.pp__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 12px; font-size: calc(13px * var(--tz)); }
+.pp__row .pp__bar { grid-column: 1 / -1; }
+.pp__lbl { color: var(--ink-2); }
+.pp__val { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pp__sh { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 16px; margin: 20px 0 8px; }
+.pp__sh .ido-eyebrow { color: var(--ink-2); }
+.pp__here { display: flex; align-items: center; gap: 7px; font-size: calc(13px * var(--tz)); color: var(--ink); }
+.pp__here:not(:empty)::before { content: ""; flex: none; border: 5px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
+.pp__strip { list-style: none; margin: 0; padding: 12px 0 0; display: flex; gap: 6px; }
+.pp__strip li { flex: 1 1 0; min-width: 0; }
+.pp__strip li.pp__a { flex: 0 0 44px; margin-left: 10px; }
+/* a segment: a short bar that fills left to right with the section's done share, and the section number under it */
+.pp__seg { display: grid; justify-items: center; gap: 5px; padding: 0 0 2px; border-radius: 8px; text-decoration: none; color: var(--muted); }
+.pp__cell { --p: 0%; position: relative; justify-self: stretch; height: 20px; border: 1.2px solid var(--ink-2); border-radius: 6px; box-shadow: var(--shadow-ghost);
+  background: linear-gradient(to right, var(--green) var(--p), var(--next-tile) var(--p)); transition: transform .15s; }
+.pp__seg.is-part .pp__cell { background: linear-gradient(to right, var(--green) var(--p), var(--ink) var(--p), var(--ink) calc(var(--p) + 1.3px), var(--next-tile) calc(var(--p) + 1.3px)); }
+.pp__seg:hover .pp__cell { transform: translateY(-1px); }
+.pp__seg:hover .pp__no { color: var(--ink); }
+.pp__seg:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.pp__no { font-size: calc(12.5px * var(--tz)); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.pp__seg.is-full .pp__cell { border-color: var(--ink); }
+.pp__seg.is-full .pp__no { color: var(--ink-2); }
+.pp__ck { position: absolute; top: -7px; right: -6px; width: 15px; height: 15px; display: none; }
+.pp__ck circle { fill: var(--ink); } .pp__ck path { stroke: var(--paper); }
+.pp__seg.is-full .pp__ck { display: block; }
+.pp__seg.is-here .pp__cell { border: 2px solid var(--ink); box-shadow: var(--shadow-pop); }
+.pp__seg.is-here .pp__cell::before { content: ""; position: absolute; top: -11px; left: 50%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
+.pp__seg.is-here .pp__no { color: var(--ink); font-weight: 700; }
+.pp__note { margin: 12px 0 0; font-size: calc(13px * var(--tz)); color: var(--muted); }
+.wk { scroll-margin-top: 70px; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 8px 0 48px; }
 .stat { padding: 14px 16px; }
 .stat b { display: block; font-size: 26px; line-height: 1.2; }
@@ -310,8 +351,9 @@ h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.2px; font-weight: calc(
 .wk-n, .wk-time, .wk-done { font-size: calc(12.5px * var(--tz)); color: var(--muted); white-space: nowrap; }
 .wk-prog { display: flex; align-items: center; gap: 8px; visibility: hidden; }
 .has-progress .wk-prog { visibility: visible; }
-.wk-bar { flex: 1; min-width: 36px; height: 8px; border-radius: 4px; background: var(--line-soft); border: 1px solid var(--line); overflow: hidden; }
-.wk-bar i { display: block; width: 0; height: 100%; background: var(--green-3); }
+.wk-bar { flex: 1; min-width: 36px; height: 8px; border-radius: 5px; background: var(--next-tile); border: 1.2px solid var(--ink-2); overflow: hidden; }
+.wk-bar i { display: block; width: 0; height: 100%; background: var(--green); }
+.wk-bar i.is-part { box-shadow: 1.3px 0 0 var(--ink); }
 .wk-chev { color: var(--muted); transition: transform .2s; transform-origin: 50% 50%; }
 .wk[open] .wk-chev { transform: rotate(180deg); }
 .wk-list { list-style: none; margin: 0; padding: 6px 16px 12px; display: grid; gap: 2px; border-top: 1px solid var(--line-soft); }
@@ -339,6 +381,13 @@ footer a { color: var(--ink-2); }
 /* the two page links need about 900 px beside the brand and the buttons; below that, the hero buttons lead there */
 @media (max-width: 900px) { .nav a.hide-s { display: none; } }
 @media (max-width: 640px) {
+  /* the progress panel on a phone: one column, and the strip in two rows of 8 */
+  .pp { padding: 14px 14px 12px; }
+  .pp__top { grid-template-columns: minmax(0, 1fr); }
+  .pp__pct b { font-size: 38px; }
+  .pp__strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px 5px; }
+  .pp__strip li.pp__a { margin-left: 0; }
+  .pp__cell { height: 16px; }
   .top { padding: 0 12px; } .nav { gap: 10px; } .brand { font-size: 13.5px; gap: 8px; }
   #tilesWide { display: none; } #tilesTall { display: block; }
   .li-min { display: none; }
@@ -494,7 +543,9 @@ footer a { color: var(--ink-2); }
   };
 })();
 </script>
-<script>window.AFZ_LESSONS = {"w00s": ["Set up your Mac", "/redo/w00s/"], "w00": ["The whole map, in one sitting", "/redo/w00/"], "w01d1": ["What an AI engineer does", "/redo/w01d1/"], "w01d2": ["How an LLM writes text", "/redo/w01d2/"], "w01d3": ["Calling a model from code", "/redo/w01d3/"], "w01d8": ["Prompts and context in one picture", "/redo/w01d8/"], "w01d4": ["RAG in one picture", "/redo/w01d4/"], "w01d5": ["Agents in one picture", "/redo/w01d5/"], "w01d6": ["Evals in one picture", "/redo/w01d6/"], "w01d9": ["Open models and fine-tuning in one picture", "/redo/w01d9/"], "w01d7": ["Production, plus week quiz", "/redo/w01d7/"], "w02d1": ["Tokens", "/redo/w02d1/"], "w02d2": ["Next-token prediction and temperature", "/redo/w02d2/"], "w02d3": ["Context window", "/redo/w02d3/"], "w02d4": ["Embeddings", "/redo/w02d4/"], "w02d5": ["Attention (intuition only)", "/redo/w02d5/"], "w02d6": ["Picking a model", "/redo/w02d6/"], "w02d8": ["How models are trained: data, scale and post-training", "/redo/w02d8/"], "w02d9": ["One decoder block, with shapes", "/redo/w02d9/"], "w02d7": ["Review", "/redo/w02d7/"], "w03d1": ["Setup and first API call", "/redo/w03d1/"], "w03d2": ["Messages, roles, system prompt", "/redo/w03d2/"], "w03d3": ["Streaming", "/redo/w03d3/"], "w03d4": ["Structured JSON output", "/redo/w03d4/"], "w03d5": ["Errors, retries, rate limits", "/redo/w03d5/"], "w03d6": ["Cost, latency, caching", "/redo/w03d6/"], "w03d7": ["Build: CLI chat app", "/redo/w03d7/"], "w04d1": ["Anatomy of a good prompt", "/redo/w04d1/"], "w04d2": ["Few-shot examples", "/redo/w04d2/"], "w04d3": ["Reasoning and chain of thought", "/redo/w04d3/"], "w04d4": ["Context engineering", "/redo/w04d4/"], "w04d5": ["Prompt templates and versions", "/redo/w04d5/"], "w04d6": ["Cutting hallucination", "/redo/w04d6/"], "w04d7": ["Build: ticket classifier", "/redo/w04d7/"], "w05d1": ["Why RAG", "/redo/w05d1/"], "w05d2": ["Loading and chunking docs", "/redo/w05d2/"], "w05d3": ["Embedding models", "/redo/w05d3/"], "w05d4": ["Vector databases (pgvector, Oracle)", "/redo/w05d4/"], "w05d5": ["Similarity search", "/redo/w05d5/"], "w05d6": ["Build: first RAG bot, part 1", "/redo/w05d6/"], "w05d7": ["Build: first RAG bot, part 2", "/redo/w05d7/"], "w05d8": ["Shrinking vectors", "/redo/w05d8/"], "w05d9": ["Inside a vector database", "/redo/w05d9/"], "w06d1": ["Hybrid search", "/redo/w06d1/"], "w06d2": ["Reranking", "/redo/w06d2/"], "w06d3": ["Query rewriting", "/redo/w06d3/"], "w06d4": ["Citations and grounding", "/redo/w06d4/"], "w06d5": ["Where RAG breaks", "/redo/w06d5/"], "w06d6": ["Build: improve your bot", "/redo/w06d6/"], "w06d8": ["Frameworks: LangChain and LlamaIndex", "/redo/w06d8/"], "w06d9": ["RAG beyond text: tables, SQL and images", "/redo/w06d9/"], "w06d7": ["Review", "/redo/w06d7/"], "w07d1": ["Why gut feel fails", "/redo/w07d1/"], "w07d2": ["Error analysis", "/redo/w07d2/"], "w07d3": ["Building a test set", "/redo/w07d3/"], "w07d4": ["Code checks", "/redo/w07d4/"], "w07d5": ["LLM as judge", "/redo/w07d5/"], "w07d6": ["Evaluating RAG", "/redo/w07d6/"], "w07d7": ["Build: eval suite for your bot", "/redo/w07d7/"], "w08d1": ["Tool calling", "/redo/w08d1/"], "w08d2": ["Writing good tools", "/redo/w08d2/"], "w08d3": ["The agent loop", "/redo/w08d3/"], "w08d4": ["Workflow or agent?", "/redo/w08d4/"], "w08d5": ["Agent patterns", "/redo/w08d5/"], "w08d6": ["Memory", "/redo/w08d6/"], "w08d7": ["Build: 3-tool agent", "/redo/w08d7/"], "w08d8": ["Agentic RAG: your RAG bot becomes an agent", "/redo/w08d8/"], "w08d9": ["LangGraph hands-on: state, streaming, approvals", "/redo/w08d9/"], "w09d1": ["What MCP is", "/redo/w09d1/"], "w09d2": ["Build an MCP server", "/redo/w09d2/"], "w09d4": ["Human approval steps", "/redo/w09d4/"], "w09d5": ["Durable agents with Temporal", "/redo/w09d5/"], "w09d6": ["Frameworks tour (LangGraph, LangChain4j, agent SDKs)", "/redo/w09d6/"], "w09d3": ["Multi-agent setups", "/redo/w09d3/"], "w09d8": ["Multi-agent frameworks: CrewAI and AutoGen", "/redo/w09d8/"], "w09d9": ["Build a multi-agent system", "/redo/w09d9/"], "w09d10": ["Evaluating and debugging multi-agent systems", "/redo/w09d10/"], "w09d11": ["A2A: agents talking to agents (with Google ADK)", "/redo/w09d11/"], "w09d7": ["Review", "/redo/w09d7/"], "w10d1": ["Tracing", "/redo/w10d1/"], "w10d2": ["Guardrails", "/redo/w10d2/"], "w10d3": ["Prompt injection", "/redo/w10d3/"], "w10d4": ["PII and privacy", "/redo/w10d4/"], "w10d5": ["Cost control and model routing", "/redo/w10d5/"], "w10d6": ["Serving behind an API (FastAPI, Quarkus)", "/redo/w10d6/"], "w10d8": ["A chat UI with sources and streaming", "/redo/w10d8/"], "w10d9": ["CI/CD: eval gates and deploy", "/redo/w10d9/"], "w10d10": ["User feedback: signals, design and traps", "/redo/w10d10/"], "w10d7": ["Review", "/redo/w10d7/"], "w11d1": ["Open vs closed models", "/redo/w11d1/"], "w11d2": ["Running models locally", "/redo/w11d2/"], "w11d3": ["When fine-tuning is worth it", "/redo/w11d3/"], "w11d4": ["LoRA (intuition)", "/redo/w11d4/"], "w11d9": ["Dataset engineering for fine-tuning", "/redo/w11d9/"], "w11d5": ["Build: small fine-tune", "/redo/w11d5/"], "w11d6": ["Images and audio as input", "/redo/w11d6/"], "w11d8": ["Inference optimization: how serving gets fast and cheap", "/redo/w11d8/"], "w11d10": ["KV cache blocks and FlashAttention by hand", "/redo/w11d10/"], "w11d11": ["Long context without quadratic cost", "/redo/w11d11/"], "w11d7": ["Review", "/redo/w11d7/"], "w12d1": ["Pick and scope the project", "/app#w12d1"], "w12d2": ["Design", "/app#w12d2"], "w12d3": ["Build the core", "/app#w12d3"], "w12d4": ["Add RAG", "/app#w12d4"], "w12d5": ["Add tools", "/app#w12d5"], "w12d6": ["Add evals", "/app#w12d6"], "w12d7": ["Checkpoint", "/app#w12d7"], "w13d1": ["Tracing", "/app#w13d1"], "w13d2": ["Guardrails", "/app#w13d2"], "w13d3": ["Deploy", "/app#w13d3"], "w13d4": ["Write the README", "/app#w13d4"], "w13d5": ["Demo notes", "/app#w13d5"], "w13d6": ["Fix what evals found", "/app#w13d6"], "w13d7": ["Ship it", "/app#w13d7"], "w14d1": ["How AI interviews run", "/app#w14d1"], "w14d2": ["System design: RAG chatbot at scale", "/app#w14d2"], "w14d3": ["System design: agent platform", "/app#w14d3"], "w14d4": ["Concept drill", "/app#w14d4"], "w14d5": ["Coding drill", "/app#w14d5"], "w14d6": ["Talking about your project", "/app#w14d6"], "w14d7": ["Final mock", "/app#w14d7"], "pyd1": ["Reading Python as a Kotlin developer", "/app#pyd1"], "pyd2": ["Data every day", "/app#pyd2"], "pyd3": ["Types and validation", "/app#pyd3"], "pyd4": ["Projects and tooling", "/app#pyd4"], "pyd5": ["Errors, HTTP and async", "/app#pyd5"], "pyd6": ["Drills day", "/app#pyd6"], "pyd7": ["Build: a bill-summary CLI", "/app#pyd7"]};</script>
+<script>window.AFZ_LESSONS = {"w00s": ["Set up your Mac", "/redo/w00s/"], "w00": ["The whole map, in one sitting", "/redo/w00/"], "w01d1": ["What an AI engineer does", "/redo/w01d1/"], "w01d2": ["How an LLM writes text", "/redo/w01d2/"], "w01d3": ["Calling a model from code", "/redo/w01d3/"], "w01d8": ["Prompts and context in one picture", "/redo/w01d8/"], "w01d4": ["RAG in one picture", "/redo/w01d4/"], "w01d5": ["Agents in one picture", "/redo/w01d5/"], "w01d6": ["Evals in one picture", "/redo/w01d6/"], "w01d9": ["Open models and fine-tuning in one picture", "/redo/w01d9/"], "w01d7": ["Production, plus week quiz", "/redo/w01d7/"], "w02d1": ["Tokens", "/redo/w02d1/"], "w02d2": ["Next-token prediction and temperature", "/redo/w02d2/"], "w02d3": ["Context window", "/redo/w02d3/"], "w02d4": ["Embeddings", "/redo/w02d4/"], "w02d5": ["Attention (intuition only)", "/redo/w02d5/"], "w02d6": ["Picking a model", "/redo/w02d6/"], "w02d8": ["How models are trained: data, scale and post-training", "/redo/w02d8/"], "w02d9": ["One decoder block, with shapes", "/redo/w02d9/"], "w02d7": ["Review", "/redo/w02d7/"], "w03d1": ["Setup and first API call", "/redo/w03d1/"], "w03d2": ["Messages, roles, system prompt", "/redo/w03d2/"], "w03d3": ["Streaming", "/redo/w03d3/"], "w03d4": ["Structured JSON output", "/redo/w03d4/"], "w03d5": ["Errors, retries, rate limits", "/redo/w03d5/"], "w03d6": ["Cost, latency, caching", "/redo/w03d6/"], "w03d7": ["Build: CLI chat app", "/redo/w03d7/"], "w04d1": ["Anatomy of a good prompt", "/redo/w04d1/"], "w04d2": ["Few-shot examples", "/redo/w04d2/"], "w04d3": ["Reasoning and chain of thought", "/redo/w04d3/"], "w04d4": ["Context engineering", "/redo/w04d4/"], "w04d5": ["Prompt templates and versions", "/redo/w04d5/"], "w04d6": ["Cutting hallucination", "/redo/w04d6/"], "w04d7": ["Build: ticket classifier", "/redo/w04d7/"], "w05d1": ["Why RAG", "/redo/w05d1/"], "w05d2": ["Loading and chunking docs", "/redo/w05d2/"], "w05d3": ["Embedding models", "/redo/w05d3/"], "w05d4": ["Vector databases (pgvector, Oracle)", "/redo/w05d4/"], "w05d5": ["Similarity search", "/redo/w05d5/"], "w05d6": ["Build: first RAG bot, part 1", "/redo/w05d6/"], "w05d7": ["Build: first RAG bot, part 2", "/redo/w05d7/"], "w05d8": ["Shrinking vectors", "/redo/w05d8/"], "w05d9": ["Inside a vector database", "/redo/w05d9/"], "w06d1": ["Hybrid search", "/redo/w06d1/"], "w06d2": ["Reranking", "/redo/w06d2/"], "w06d3": ["Query rewriting", "/redo/w06d3/"], "w06d4": ["Citations and grounding", "/redo/w06d4/"], "w06d5": ["Where RAG breaks", "/redo/w06d5/"], "w06d6": ["Build: improve your bot", "/redo/w06d6/"], "w06d8": ["Frameworks: LangChain and LlamaIndex", "/redo/w06d8/"], "w06d9": ["RAG beyond text: tables, SQL and images", "/redo/w06d9/"], "w06d7": ["Review", "/redo/w06d7/"], "w07d1": ["Why gut feel fails", "/redo/w07d1/"], "w07d2": ["Error analysis", "/redo/w07d2/"], "w07d3": ["Building a test set", "/redo/w07d3/"], "w07d4": ["Code checks", "/redo/w07d4/"], "w07d5": ["LLM as judge", "/redo/w07d5/"], "w07d6": ["Evaluating RAG", "/redo/w07d6/"], "w07d7": ["Build: eval suite for your bot", "/redo/w07d7/"], "w08d1": ["Tool calling", "/redo/w08d1/"], "w08d2": ["Writing good tools", "/redo/w08d2/"], "w08d3": ["The agent loop", "/redo/w08d3/"], "w08d4": ["Workflow or agent?", "/redo/w08d4/"], "w08d5": ["Agent patterns", "/redo/w08d5/"], "w08d6": ["Memory", "/redo/w08d6/"], "w08d7": ["Build: 3-tool agent", "/redo/w08d7/"], "w08d8": ["Agentic RAG: your RAG bot becomes an agent", "/redo/w08d8/"], "w08d9": ["LangGraph hands-on: state, streaming, approvals", "/redo/w08d9/"], "w09d1": ["What MCP is", "/redo/w09d1/"], "w09d2": ["Build an MCP server", "/redo/w09d2/"], "w09d4": ["Human approval steps", "/redo/w09d4/"], "w09d5": ["Durable agents with Temporal", "/redo/w09d5/"], "w09d6": ["Frameworks tour (LangGraph, LangChain4j, agent SDKs)", "/redo/w09d6/"], "w09d3": ["Multi-agent setups", "/redo/w09d3/"], "w09d8": ["Multi-agent frameworks: CrewAI and AutoGen", "/redo/w09d8/"], "w09d9": ["Build a multi-agent system", "/redo/w09d9/"], "w09d10": ["Evaluating and debugging multi-agent systems", "/redo/w09d10/"], "w09d11": ["A2A: agents talking to agents (with Google ADK)", "/redo/w09d11/"], "w09d7": ["Review", "/redo/w09d7/"], "w10d1": ["Tracing", "/redo/w10d1/"], "w10d2": ["Guardrails", "/redo/w10d2/"], "w10d3": ["Prompt injection", "/redo/w10d3/"], "w10d4": ["PII and privacy", "/redo/w10d4/"], "w10d5": ["Cost control and model routing", "/redo/w10d5/"], "w10d6": ["Serving behind an API (FastAPI, Quarkus)", "/redo/w10d6/"], "w10d8": ["A chat UI with sources and streaming", "/redo/w10d8/"], "w10d9": ["CI/CD: eval gates and deploy", "/redo/w10d9/"], "w10d10": ["User feedback: signals, design and traps", "/redo/w10d10/"], "w10d7": ["Review", "/redo/w10d7/"], "w11d1": ["Open vs closed models", "/redo/w11d1/"], "w11d2": ["Running models locally", "/redo/w11d2/"], "w11d3": ["When fine-tuning is worth it", "/redo/w11d3/"], "w11d4": ["LoRA (intuition)", "/redo/w11d4/"], "w11d9": ["Dataset engineering for fine-tuning", "/redo/w11d9/"], "w11d5": ["Build: small fine-tune", "/redo/w11d5/"], "w11d6": ["Images and audio as input", "/redo/w11d6/"], "w11d8": ["Inference optimization: how serving gets fast and cheap", "/redo/w11d8/"], "w11d10": ["KV cache blocks and FlashAttention by hand", "/redo/w11d10/"], "w11d11": ["Long context without quadratic cost", "/redo/w11d11/"], "w11d7": ["Review", "/redo/w11d7/"], "w12d1": ["Pick and scope the project", "/app#w12d1"], "w12d2": ["Design", "/app#w12d2"], "w12d3": ["Build the core", "/app#w12d3"], "w12d4": ["Add RAG", "/app#w12d4"], "w12d5": ["Add tools", "/app#w12d5"], "w12d6": ["Add evals", "/app#w12d6"], "w12d7": ["Checkpoint", "/app#w12d7"], "w13d1": ["Tracing", "/app#w13d1"], "w13d2": ["Guardrails", "/app#w13d2"], "w13d3": ["Deploy", "/app#w13d3"], "w13d4": ["Write the README", "/app#w13d4"], "w13d5": ["Demo notes", "/app#w13d5"], "w13d6": ["Fix what evals found", "/app#w13d6"], "w13d7": ["Ship it", "/app#w13d7"], "w14d1": ["How AI interviews run", "/app#w14d1"], "w14d2": ["System design: RAG chatbot at scale", "/app#w14d2"], "w14d3": ["System design: agent platform", "/app#w14d3"], "w14d4": ["Concept drill", "/app#w14d4"], "w14d5": ["Coding drill", "/app#w14d5"], "w14d6": ["Talking about your project", "/app#w14d6"], "w14d7": ["Final mock", "/app#w14d7"], "pyd1": ["Reading Python as a Kotlin developer", "/app#pyd1"], "pyd2": ["Data every day", "/app#pyd2"], "pyd3": ["Types and validation", "/app#pyd3"], "pyd4": ["Projects and tooling", "/app#pyd4"], "pyd5": ["Errors, HTTP and async", "/app#pyd5"], "pyd6": ["Drills day", "/app#pyd6"], "pyd7": ["Build: a bill-summary CLI", "/app#pyd7"]};
+window.AFZ_SECTIONS = [{"n": "1", "t": "The whole map", "l": ["w00s", "w00"], "a": 0}, {"n": "2", "t": "Quick tour", "l": ["w01d1", "w01d2", "w01d3", "w01d8", "w01d4", "w01d5", "w01d6", "w01d9", "w01d7"], "a": 0}, {"n": "3", "t": "How LLMs work", "l": ["w02d1", "w02d2", "w02d3", "w02d4", "w02d5", "w02d6", "w02d8", "w02d9", "w02d7"], "a": 0}, {"n": "4", "t": "Calling models from code", "l": ["w03d1", "w03d2", "w03d3", "w03d4", "w03d5", "w03d6", "w03d7"], "a": 0}, {"n": "5", "t": "Prompts and context", "l": ["w04d1", "w04d2", "w04d3", "w04d4", "w04d5", "w04d6", "w04d7"], "a": 0}, {"n": "6", "t": "RAG basics", "l": ["w05d1", "w05d2", "w05d3", "w05d4", "w05d5", "w05d6", "w05d7", "w05d8", "w05d9"], "a": 0}, {"n": "7", "t": "Better RAG", "l": ["w06d1", "w06d2", "w06d3", "w06d4", "w06d5", "w06d6", "w06d8", "w06d9", "w06d7"], "a": 0}, {"n": "8", "t": "Evals", "l": ["w07d1", "w07d2", "w07d3", "w07d4", "w07d5", "w07d6", "w07d7"], "a": 0}, {"n": "9", "t": "Tools and agents", "l": ["w08d1", "w08d2", "w08d3", "w08d4", "w08d5", "w08d6", "w08d7", "w08d8", "w08d9"], "a": 0}, {"n": "10", "t": "Advanced agents", "l": ["w09d1", "w09d2", "w09d4", "w09d5", "w09d6", "w09d3", "w09d8", "w09d9", "w09d10", "w09d11", "w09d7"], "a": 0}, {"n": "11", "t": "Production", "l": ["w10d1", "w10d2", "w10d3", "w10d4", "w10d5", "w10d6", "w10d8", "w10d9", "w10d10", "w10d7"], "a": 0}, {"n": "12", "t": "Open models and fine-tuning", "l": ["w11d1", "w11d2", "w11d3", "w11d4", "w11d9", "w11d5", "w11d6", "w11d8", "w11d10", "w11d11", "w11d7"], "a": 0}, {"n": "13", "t": "Capstone, part 1", "l": ["w12d1", "w12d2", "w12d3", "w12d4", "w12d5", "w12d6", "w12d7"], "a": 0}, {"n": "14", "t": "Capstone, part 2", "l": ["w13d1", "w13d2", "w13d3", "w13d4", "w13d5", "w13d6", "w13d7"], "a": 0}, {"n": "15", "t": "Interview prep", "l": ["w14d1", "w14d2", "w14d3", "w14d4", "w14d5", "w14d6", "w14d7"], "a": 0}, {"n": "A", "t": "Python for Kotlin developers", "l": ["pyd1", "pyd2", "pyd3", "pyd4", "pyd5", "pyd6", "pyd7"], "a": 1}];
+window.AFZ_MEDIA = {"v": ["w00-agents", "w00-beyond", "w00-evals", "w00-forget", "w00-map", "w00-prod", "w00-rag", "w00-ragtune", "w00-tokens", "w00s-setup", "w01d1-ads", "w01d1-fit", "w01d1-roles", "w01d1-week", "w01d2-knowledge", "w01d2-tokens", "w01d2-vary", "w01d3-call", "w01d3-context", "w01d3-local", "w01d4-retrieval", "w01d4-why", "w01d4-wrong", "w01d5-safety", "w01d5-tools", "w01d5-workflow", "w01d6-errors", "w01d6-grading", "w01d6-parts", "w01d7-cost", "w01d7-guard", "w01d7-recap", "w01d8-context", "w01d9-fix", "w02d1-bpe", "w02d1-counts", "w02d1-strange", "w02d2-knobs", "w02d2-temp0", "w02d2-temperature", "w02d3-budget", "w02d3-overflow", "w02d3-rot", "w02d4-cosine", "w02d4-training", "w02d4-traps", "w02d5-cost", "w02d5-qkv", "w02d6-arena", "w02d6-bench", "w02d6-price", "w02d6-shortlist", "w02d7-review", "w02d8-made", "w02d8-moe", "w02d8-post", "w02d8-scale", "w02d9-params", "w02d9-rope", "w02d9-shapes", "w03d1-call", "w03d1-helper", "w03d1-trap", "w03d2-loop", "w03d2-roles", "w03d2-stateless", "w03d3-fail", "w03d3-why", "w03d3-wire", "w03d4-gaps", "w03d4-pydantic", "w03d4-shape", "w03d5-bucket", "w03d5-idempotent", "w03d5-layers", "w03d5-sort", "w03d6-batch", "w03d6-cache", "w03d6-latency", "w03d6-math", "w03d7-loop", "w03d7-recover", "w04d1-drop", "w04d1-parts", "w04d1-rules", "w04d1-where", "w04d2-shot", "w04d2-teach", "w04d2-test", "w04d3-effort", "w04d3-faithful", "w04d3-more", "w04d3-tokens", "w04d4-fix", "w04d4-hurt", "w04d4-order", "w04d4-trim", "w04d5-builder", "w04d5-slots", "w04d5-versions", "w04d6-count", "w04d6-ground", "w04d6-why", "w04d7-score", "w04d7-service", "w04d7-setup", "w05d1-choose", "w05d1-options", "w05d2-headings", "w05d2-look", "w05d2-overlap", "w05d3-contract", "w05d3-normalize", "w05d3-size", "w05d4-filter", "w05d4-index", "w05d4-oracle", "w05d4-pgvector", "w05d5-sign", "w05d5-topk", "w05d6-ingest", "w05d6-retrieve", "w05d7-answer", "w05d7-refuse", "w05d7-smoke", "w05d8-bytes", "w05d8-choose", "w05d8-rescore", "w05d9-delete", "w05d9-disk", "w05d9-pick", "w06d1-bm25", "w06d1-fuse", "w06d1-postgres", "w06d1-slip", "w06d2-cross", "w06d2-llm", "w06d2-pool", "w06d2-rent", "w06d2-rough", "w06d3-filters", "w06d3-hyde", "w06d3-multi", "w06d3-standalone", "w06d4-claude", "w06d4-gates", "w06d4-ids", "w06d5-data", "w06d5-hops", "w06d5-leak", "w06d5-stage", "w06d6-measure", "w06d6-pipeline", "w06d7-review", "w06d8-defaults", "w06d8-parts", "w06d8-pins", "w06d8-vocab", "w06d9-repair", "w06d9-sql", "w06d9-tables", "w06d9-walls", "w07d1-kinds", "w07d1-start", "w07d1-trials", "w07d1-vibe", "w07d2-look", "w07d3-case", "w07d4-graders", "w07d5-when", "w07d6-halves", "w07d7-suite", "w08d1-roundtrip", "w08d2-shape", "w08d3-recover", "w08d4-waiver", "w08d5-shapes", "w08d6-window", "w08d7-flow", "w08d8-route", "w08d9-graph", "w09d1-roles", "w09d10-measure", "w09d11-card", "w09d2-tools", "w09d3-evidence", "w09d4-bind", "w09d5-split", "w09d6-buys", "w09d7-review", "w09d8-teams", "w09d9-state", "w10d1-names", "w10d10-signals", "w10d2-places", "w10d3-nopatch", "w10d4-edge", "w10d5-price", "w10d6-shape", "w10d7-layers", "w10d8-events", "w10d9-loops", "w11d1-weights", "w11d10-blocks", "w11d11-window", "w11d2-weights", "w11d3-changes", "w11d4-memory", "w11d5-train", "w11d6-patches", "w11d7-review", "w11d8-phases", "w11d9-good"], "a": ["w00", "w00s", "w01d1", "w01d2", "w01d3", "w01d4", "w01d5", "w01d6", "w01d7", "w01d8", "w01d9", "w02d1", "w02d2", "w02d3", "w02d4", "w02d5", "w02d6", "w02d7", "w02d8", "w02d9", "w03d1", "w03d2", "w03d3", "w03d4", "w03d5", "w03d6", "w03d7", "w04d1", "w04d2", "w04d3", "w04d4", "w04d5", "w04d6", "w04d7", "w05d1", "w05d2", "w05d3", "w05d4", "w05d5", "w05d6", "w05d7", "w05d8", "w05d9", "w06d1", "w06d2", "w06d3", "w06d4", "w06d5", "w06d6", "w06d7", "w06d8", "w06d9", "w07d1", "w07d2", "w07d3", "w07d4", "w07d5", "w07d6", "w07d7", "w08d1", "w08d2", "w08d3", "w08d4", "w08d5", "w08d6", "w08d7", "w08d8", "w08d9", "w09d1", "w09d10", "w09d11", "w09d2", "w09d3", "w09d4", "w09d5", "w09d6", "w09d7", "w09d8", "w09d9", "w10d1", "w10d10", "w10d2", "w10d3", "w10d4", "w10d5", "w10d6", "w10d7", "w10d8", "w10d9", "w11d1", "w11d10", "w11d11", "w11d2", "w11d3", "w11d4", "w11d5", "w11d6", "w11d7", "w11d8", "w11d9"]};</script>
 </head>
 <body>
 <header class="top" id="top">
@@ -2729,7 +2780,6 @@ footer a { color: var(--ink-2); }
   window.afzResume();
 })();
 </script>
-      <p class="prog" id="prog" hidden><span class="prog__ic" aria-hidden="true"></span><span id="progT"></span></p>
       <p class="fine">Section 1 is free to all.<span id="signinNote"> To open the other lessons, <a href="/login?next=/">sign in</a> with an invited Google account.</span></p>
     </div>
     <figure class="ido-card stagecard" style="margin:0">
@@ -2737,6 +2787,77 @@ footer a { color: var(--ink-2); }
       <p>Your code sits between the user, the model and your data. Each section adds one part of this picture.</p>
     </figure>
   </section>
+
+  <section class="ido-card pp" id="progress" aria-labelledby="pp-h" hidden>
+    <div class="pp__head"><h2 id="pp-h">Your progress</h2><span class="pp__where" id="ppWhere"></span></div>
+    <div class="pp__top">
+      <div>
+        <div class="pp__pct"><b id="ppPct">0%</b><span id="ppLessons">0 of 121 lessons done</span></div>
+        <div class="pp__bar pp__bar--big" role="progressbar" aria-label="Lessons done" aria-valuemin="0" aria-valuemax="121" aria-valuenow="0"><i id="ppBar"></i></div>
+      </div>
+      <div class="pp__more">
+        <div class="pp__row" id="ppVRow"><span class="pp__lbl">Videos watched</span><span class="pp__val" id="ppV">0 of 213</span>
+          <div class="pp__bar" role="progressbar" aria-label="Videos watched" aria-valuemin="0" aria-valuemax="213" aria-valuenow="0"><i id="ppVBar"></i></div></div>
+        <div class="pp__row" id="ppARow"><span class="pp__lbl">Audio lessons listened to</span><span class="pp__val" id="ppA">0 of 100</span>
+          <div class="pp__bar" role="progressbar" aria-label="Audio lessons listened to" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ppABar"></i></div></div>
+      </div>
+    </div>
+    <div class="pp__sh"><span class="ido-eyebrow">Sections</span><span class="pp__here" id="ppHere"></span></div>
+    <ol class="pp__strip" aria-label="Sections, with the share of lessons done"><li><a class="pp__seg" href="#map" data-wk="0"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">1</span></a></li><li><a class="pp__seg" href="#map" data-wk="1"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">2</span></a></li><li><a class="pp__seg" href="#map" data-wk="2"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">3</span></a></li><li><a class="pp__seg" href="#map" data-wk="3"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">4</span></a></li><li><a class="pp__seg" href="#map" data-wk="4"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">5</span></a></li><li><a class="pp__seg" href="#map" data-wk="5"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">6</span></a></li><li><a class="pp__seg" href="#map" data-wk="6"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">7</span></a></li><li><a class="pp__seg" href="#map" data-wk="7"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">8</span></a></li><li><a class="pp__seg" href="#map" data-wk="8"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">9</span></a></li><li><a class="pp__seg" href="#map" data-wk="9"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">10</span></a></li><li><a class="pp__seg" href="#map" data-wk="10"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">11</span></a></li><li><a class="pp__seg" href="#map" data-wk="11"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">12</span></a></li><li><a class="pp__seg" href="#map" data-wk="12"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">13</span></a></li><li><a class="pp__seg" href="#map" data-wk="13"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">14</span></a></li><li><a class="pp__seg" href="#map" data-wk="14"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">15</span></a></li><li class="pp__a" hidden><a class="pp__seg" href="#map" data-wk="15"><span class="pp__cell"><svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/><path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pp__no">A</span></a></li></ol>
+    <p class="pp__note" id="ppNote">Mark a lesson done at its end, and your progress shows here.</p>
+  </section>
+<script>
+(function () {
+  var S = window.AFZ_SECTIONS, M = window.AFZ_MEDIA, T = window.afzTrack, signed = false;
+  var $ = function (id) { return document.getElementById(id); }, panel = $('progress'), segs = panel.querySelectorAll('.pp__seg');
+  var share = function (d, n) { if (!n) return 0; var p = Math.round(100 * d / n); return d && !p ? 1 : (d < n && p === 100 ? 99 : p); };
+  function bar(el, d, n) {
+    var p = n ? 100 * d / n : 0; el.style.width = p + '%'; el.classList.toggle('is-part', p > 0 && p < 100);
+    el.parentNode.setAttribute('aria-valuenow', String(d)); el.parentNode.setAttribute('aria-valuemax', String(n));
+  }
+  function paint() {
+    var last = T.last(), here = -1, core = [0, 0], appx = [0, 0];
+    S.forEach(function (s, i) {
+      var n = s.l.length, d = s.l.filter(function (l) { return T.lessonDone(l); }).length, p = n ? 100 * d / n : 0, a = segs[i];
+      var t = s.a ? appx : core; t[0] += n; t[1] += d;
+      if (last && s.l.indexOf(last.lid) >= 0) here = i;
+      a.firstChild.style.setProperty('--p', p + '%');
+      a.classList.toggle('is-part', p > 0 && p < 100); a.classList.toggle('is-full', n > 0 && d === n);
+      a.setAttribute('aria-label', (s.a ? 'Python appendix' : 'Section ' + s.n) + ', ' + s.t + ': ' + d + ' of ' + n + ' lessons done');
+      a.title = (s.a ? 'Appendix' : 'Section ' + s.n) + ': ' + s.t + ' · ' + d + ' of ' + n + ' done';
+    });
+    [].forEach.call(segs, function (a, i) {
+      a.classList.toggle('is-here', i === here);
+      if (i === here) { a.setAttribute('aria-current', 'step'); a.setAttribute('aria-label', a.getAttribute('aria-label') + ', you are here'); }
+      else a.removeAttribute('aria-current');
+    });
+    var v = T.count('videos', M.v), au = T.count('audio', M.a), done = core[1] + appx[1];
+    var has = done > 0 || v > 0 || au > 0 || here >= 0, isIn = signed || T.signedIn();
+    panel.hidden = !(has || isIn);
+    if (panel.hidden) return;
+    $('ppPct').textContent = share(core[1], core[0]) + '%';
+    $('ppLessons').textContent = core[1] + ' of ' + core[0] + ' lessons done';
+    bar($('ppBar'), core[1], core[0]);
+    $('ppV').textContent = v + ' of ' + M.v.length; bar($('ppVBar'), v, M.v.length); $('ppVRow').hidden = !M.v.length;
+    $('ppA').textContent = au + ' of ' + M.a.length; bar($('ppABar'), au, M.a.length); $('ppARow').hidden = !M.a.length;
+    var A = panel.querySelector('.pp__a'); if (A) A.hidden = !(appx[1] > 0 || (here >= 0 && S[here].a));
+    $('ppHere').textContent = here < 0 ? '' : 'You are here: ' + (S[here].a ? 'the Python appendix' : 'section ' + S[here].n + ', ' + S[here].t);
+    $('ppWhere').textContent = isIn ? 'Saved in your account' : 'Saved in this browser only';
+    $('ppNote').hidden = done > 0;
+  }
+  // a segment opens its section in the course map
+  panel.querySelector('.pp__strip').addEventListener('click', function (e) {
+    var a = e.target.closest('.pp__seg'), wk = a && document.querySelectorAll('.wk')[+a.dataset.wk];
+    if (!wk) return;
+    e.preventDefault(); wk.open = true;
+    wk.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    try { history.replaceState(null, '', '#map'); } catch (x) {}
+    var s = wk.querySelector('summary'); if (s) s.focus({ preventScroll: true });
+  });
+  window.afzPanel = { paint: paint, signedIn: function (v) { signed = !!v; paint(); } };
+  paint();
+})();
+</script>
 
   <div class="stats">
     <div class="ido-card stat"><b>15</b><span>sections, plus a Python appendix</span></div>
@@ -3131,9 +3252,8 @@ footer a { color: var(--ink-2); }
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, T = window.afzTrack;
-  var plural = function (n, one, many) { return n + ' ' + (n === 1 ? one : many); };
 
-  // Progress: a check on each lesson marked done, a bar per section, and one line under the buttons
+  // Progress: a check on each lesson marked done and a bar per section in the map, and the progress panel
   function paint() {
     var tot = { core: [0, 0], appendix: [0, 0] }, any = false;
     [].forEach.call(document.querySelectorAll('.wk'), function (wk) {
@@ -3144,19 +3264,11 @@ footer a { color: var(--ink-2); }
         li.querySelector('.li-sr').textContent = done ? ' (done)' : '';
       });
       var t = tot[wk.dataset.part] || tot.core; t[0] += n; t[1] += d; if (d) any = true;
-      wk.querySelector('.wk-bar i').style.width = (n ? Math.round(100 * d / n) : 0) + '%';
+      var bi = wk.querySelector('.wk-bar i'); bi.style.width = (n ? Math.round(100 * d / n) : 0) + '%'; bi.classList.toggle('is-part', d > 0 && d < n);
       wk.querySelector('.wk-done').textContent = d + ' of ' + n + ' done';
     });
     $('map').classList.toggle('has-progress', any);
-    var v = T.count('videos'), a = T.count('audio'), parts = [];
-    if (any || v || a) {
-      parts.push(tot.core[1] + ' of ' + tot.core[0] + ' lessons done');
-      if (tot.appendix[1]) parts.push(tot.appendix[1] + ' of ' + tot.appendix[0] + ' appendix lessons done');
-      if (v) parts.push(plural(v, 'video', 'videos') + ' watched');
-      if (a) parts.push(plural(a, 'audio lesson', 'audio lessons') + ' listened to');
-    }
-    $('progT').textContent = parts.join(' · ');
-    $('prog').hidden = !parts.length;
+    window.afzPanel.paint();
     window.afzResume();
   }
   paint(); T.on(paint); T.ready.then(paint);
@@ -3173,6 +3285,7 @@ footer a { color: var(--ink-2); }
     };
     a.replaceWith(b);
     var note = $('signinNote'); if (note) note.hidden = true;
+    window.afzPanel.signedIn(true);   // a signed-in learner sees the panel, even with no progress yet
   }).catch(function () {});
 
   // The pictures: drawn once the fonts are in, and again after each change in the Style menu

@@ -278,6 +278,7 @@ ex = (SITE.parent.parent / "redo/site/shell.html").read_text()
 STYLE_AV = ('      <section class="sp-sec" aria-label="Audio and video">\n        <div class="sp-row"><span class="ido-eyebrow">Audio and video</span></div>\n'
             '        <div class="sp-opts" id="vOpts"></div>\n      </section>')
 page = (ex.replace("{{TITLE}}", esc(X["title"]) + " · AI Engineer, from zero")
+          .replace("{{CORE_IDS}}", " ".join(l for w in CORE for l in w["lessons"]))
           .replace("{{STYLEPOP}}", (SITE / "stylepop.html").read_text().rstrip("\n").replace("{{STYLE_AV}}", STYLE_AV))
           .replace("{{CSS}}", (SITE / "ds.css").read_text() + "\n" + (SITE / "style.css").read_text() + "\n" + (SITE / "lesson.css").read_text())
           .replace("{{NAV}}", "".join(navh)).replace("{{BODY}}", lids("\n".join(body))).replace("{{LISTEN}}", listen).replace("{{TOC}}", tocs)
