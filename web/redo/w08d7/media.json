@@ -7,7 +7,7 @@
    "slug": "w08d7-flow",
    "title": "A 3-tool bill-pay agent, end to end",
    "after": 0,
-   "duration": 170.504
+   "duration": 145.51
   },
   {
    "slug": "w08d7-safe",
@@ -25,123 +25,123 @@
  "cues": {
   "w08d7-flow": [
    [
-    0.8,
-    6.445,
+    0.4,
+    5.337,
     "You give a model three tools. Two of them look things up. One of them moves money."
    ],
    [
-    7.595,
-    12.778,
+    5.837,
+    10.832,
     "So what stops it from paying twice? Or from paying with nobody's yes?"
    ],
    [
-    14.178,
-    16.365,
-    "Today we build that agent, and we find out."
+    11.532,
+    14.871,
+    "In this lesson, we build that agent, and we find out."
    ],
    [
-    18.365,
-    23.966,
+    15.871,
+    21.122,
     "Picture a new cashier at the returns desk of a big store. The cashier is the model."
    ],
    [
-    24.916,
-    31.695,
+    21.522,
+    27.951,
     "The till shows only the receipts on the card that the customer taps. That card is the user ID from login."
    ],
    [
-    32.645,
-    37.892,
+    28.351,
+    33.248,
     "The refund drawer opens only when the manager turns a key. That key is the approval stop."
    ],
    [
-    38.842,
-    44.2,
+    33.648,
+    38.656,
     "And each refunded receipt gets a stamp. That stamp is the idempotency key."
    ],
    [
-    46.2,
-    51.44,
+    39.656,
+    44.446,
     "Now the agent. You type: pay my power bill in full on its due date."
    ],
    [
-    52.39,
-    58.026,
+    44.846,
+    50.132,
     "The model asks for find bills, with power. A read tool runs at once, with no approval."
    ],
    [
-    58.976,
-    66.23,
+    50.532,
+    57.436,
     "It returns bill ten oh one: City Power, eighty-four twenty. The query filters on the user from login."
    ],
    [
-    67.18,
-    72.309,
+    57.836,
+    62.615,
     "A bill of another user never shows up. The model never even sees a user ID."
    ],
    [
-    74.309,
-    79.164,
+    63.615,
+    68.47,
     "Next, the model asks to schedule the payment, with the exact bill, amount and date."
    ],
    [
-    80.114,
-    86.141,
+    68.87,
+    74.547,
     "Your loop sees a write tool, and it stops. It prints the request, and it asks you."
    ],
    [
-    87.091,
-    92.872,
+    74.947,
+    80.278,
     "You type y. Only then does the tool run, and one row goes into the table."
    ],
    [
-    94.872,
-    101.864,
+    81.278,
+    87.92,
     "Now say the model is unsure that the call worked. It sends the same call again, and you approve it by mistake."
    ],
    [
-    102.814,
-    105.941,
+    88.32,
+    90.947,
     "How many payments do we get? Make a guess."
    ],
    [
-    109.141,
-    114.611,
+    93.247,
+    98.267,
     "One. Your code builds a key from the user, the bill, the amount and the date."
    ],
    [
-    115.561,
-    122.453,
+    98.667,
+    105.209,
     "The key column is unique, so the second insert does nothing. The tool returns the first payment, with repeat true."
    ],
    [
-    124.453,
-    130.324,
+    106.209,
+    111.58,
     "So why not just write it in the system prompt? Always ask before you pay."
    ],
    [
-    131.274,
-    137.838,
+    111.98,
+    118.194,
     "The model follows that most of the time. For money, one miss is one payment that nobody approved."
    ],
    [
-    138.788,
-    146.667,
+    118.594,
+    125.573,
     "The model never runs a tool. Your loop does. So put the approval in code, before the write tool runs."
    ],
    [
-    148.667,
-    155.691,
+    126.573,
+    133.097,
     "So what stops the agent from paying twice, or with nobody's yes? Your code, not the model."
    ],
    [
-    156.641,
-    162.89,
+    133.497,
+    139.396,
     "Two read tools run freely. The write tool waits at a stop, and a key makes a repeat harmless."
    ],
    [
-    163.84,
-    169.304,
+    139.796,
+    144.91,
     "And to test it, check the data, not the chat. Next: the read side, up close."
    ]
   ],
@@ -354,195 +354,195 @@
   "w08d7-flow": {
    "algieba": [
     [
-     0.8,
-     1.597
+     0.4,
+     1.656
     ],
     [
-     3.097,
-     1.313
+     2.406,
+     1.268
     ],
     [
-     5.11,
-     1.185
+     4.024,
+     1.163
     ],
     [
-     7.595,
-     1.838
+     5.837,
+     1.938
     ],
     [
-     10.533,
-     2.095
+     8.374,
+     2.308
     ],
     [
-     14.178,
-     2.037
+     11.532,
+     3.189
     ],
     [
-     18.365,
+     15.871,
      3.305
     ],
     [
-     22.37,
+     19.526,
      1.446
     ],
     [
-     24.916,
+     21.522,
      3.733
     ],
     [
-     29.349,
+     25.605,
      2.196
     ],
     [
-     32.645,
+     28.351,
      2.842
     ],
     [
-     36.187,
+     31.543,
      1.555
     ],
     [
-     38.842,
+     33.648,
      2.562
     ],
     [
-     42.103,
+     36.559,
      1.947
     ],
     [
-     46.2,
+     39.656,
      0.926
     ],
     [
-     48.026,
+     41.032,
      3.264
     ],
     [
-     52.39,
+     44.846,
      2.306
     ],
     [
-     55.396,
+     47.502,
      2.48
     ],
     [
-     58.976,
+     50.532,
      3.834
     ],
     [
-     63.51,
+     54.716,
      2.57
     ],
     [
-     67.18,
+     57.836,
      2.041
     ],
     [
-     69.921,
+     60.227,
      2.237
     ],
     [
-     74.309,
+     63.615,
      4.705
     ],
     [
-     80.114,
+     68.87,
      2.858
     ],
     [
-     83.672,
+     72.078,
      2.319
     ],
     [
-     87.091,
+     74.947,
      0.969
     ],
     [
-     88.96,
+     76.366,
      3.762
     ],
     [
-     94.872,
+     81.278,
      2.678
     ],
     [
-     98.251,
+     84.307,
      3.464
     ],
     [
-     102.814,
+     88.32,
      1.155
     ],
     [
-     105.07,
+     90.076,
      0.721
     ],
     [
-     109.141,
+     93.247,
      0.464
     ],
     [
-     110.505,
+     94.161,
      3.957
     ],
     [
-     115.561,
+     98.667,
      3.38
     ],
     [
-     119.641,
+     102.397,
      2.662
     ],
     [
-     124.453,
+     106.209,
      2.727
     ],
     [
-     128.28,
+     109.536,
      1.893
     ],
     [
-     131.274,
+     111.98,
      2.299
     ],
     [
-     134.272,
+     114.628,
      3.416
     ],
     [
-     138.788,
+     118.594,
      1.56
     ],
     [
-     141.049,
+     120.505,
      0.92
     ],
     [
-     143.069,
+     121.975,
      3.448
     ],
     [
-     148.667,
+     126.573,
      4.178
     ],
     [
-     153.945,
+     131.351,
      1.596
     ],
     [
-     156.641,
+     133.497,
      1.914
     ],
     [
-     159.255,
+     135.761,
      3.485
     ],
     [
-     163.84,
+     139.796,
      2.445
     ],
     [
-     166.985,
+     142.591,
      2.169
     ]
    ]
@@ -873,7 +873,7 @@
   }
  },
  "vlen": {
-  "w08d7-flow": "2:50",
+  "w08d7-flow": "2:25",
   "w08d7-safe": "2:43",
   "w08d7-test": "2:48"
  },
@@ -881,7 +881,7 @@
   "voices": {
    "algieba": {
     "src": "audio/algieba/w08d7.mp3",
-    "duration": 474.12,
+    "duration": 480.2,
     "chapters": [
      {
       "title": "Three tools and a promise",
@@ -889,35 +889,35 @@
      },
      {
       "title": "The returns desk",
-      "t": 46.44
+      "t": 47.72
      },
      {
       "title": "What you build",
-      "t": 113.52
+      "t": 114.8
      },
      {
       "title": "Reads that see one user",
-      "t": 159.04
+      "t": 160.32
      },
      {
       "title": "A stop for a person",
-      "t": 207.71
+      "t": 208.92
      },
      {
       "title": "A key for repeats",
-      "t": 274.24
+      "t": 275.45
      },
      {
       "title": "The same agent, on a local model",
-      "t": 325.58
+      "t": 326.79
      },
      {
       "title": "Test the data",
-      "t": 365.65
+      "t": 366.86
      },
      {
       "title": "Your turn",
-      "t": 421.41
+      "t": 422.62
      }
     ]
    }

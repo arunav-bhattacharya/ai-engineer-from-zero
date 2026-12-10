@@ -1,55 +1,55 @@
 {
  "slug": "w08d7-flow",
  "title": "A 3-tool bill-pay agent, end to end",
- "duration": 170.504,
+ "duration": 145.51,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 17.565,
+   "end": 15.471,
    "lines": [
     {
-     "start": 0.8,
-     "end": 6.445,
+     "start": 0.4,
+     "end": 5.337,
      "text": "You give a model three tools. Two of them look things up. One of them moves money."
     },
     {
-     "start": 7.595,
-     "end": 12.778,
+     "start": 5.837,
+     "end": 10.832,
      "text": "So what stops it from paying twice? Or from paying with nobody's yes? ..."
     },
     {
-     "start": 14.178,
-     "end": 16.365,
-     "text": "Today we build that agent, and we find out."
+     "start": 11.532,
+     "end": 14.871,
+     "text": "In this lesson, we build that agent, and we find out."
     }
    ]
   },
   {
    "id": "desk",
    "beat": "FAMILIAR + ANALOGY",
-   "start": 17.565,
-   "end": 45.4,
+   "start": 15.471,
+   "end": 39.256,
    "lines": [
     {
-     "start": 18.365,
-     "end": 23.966,
+     "start": 15.871,
+     "end": 21.122,
      "text": "Picture a new cashier at the returns desk of a big store. The cashier is the model."
     },
     {
-     "start": 24.916,
-     "end": 31.695,
+     "start": 21.522,
+     "end": 27.951,
      "text": "The till shows only the receipts on the card that the customer taps. That card is the user ID from login."
     },
     {
-     "start": 32.645,
-     "end": 37.892,
+     "start": 28.351,
+     "end": 33.248,
      "text": "The refund drawer opens only when the manager turns a key. That key is the approval stop."
     },
     {
-     "start": 38.842,
-     "end": 44.2,
+     "start": 33.648,
+     "end": 38.656,
      "text": "And each refunded receipt gets a stamp. That stamp is the idempotency key."
     }
    ]
@@ -57,27 +57,27 @@
   {
    "id": "read",
    "beat": "SHRINK + SHOW",
-   "start": 45.4,
-   "end": 73.509,
+   "start": 39.256,
+   "end": 63.215,
    "lines": [
     {
-     "start": 46.2,
-     "end": 51.44,
+     "start": 39.656,
+     "end": 44.446,
      "text": "Now the agent. You type: pay my power bill in full on its due date."
     },
     {
-     "start": 52.39,
-     "end": 58.026,
+     "start": 44.846,
+     "end": 50.132,
      "text": "The model asks for find bills, with power. A read tool runs at once, with no approval."
     },
     {
-     "start": 58.976,
-     "end": 66.23,
+     "start": 50.532,
+     "end": 57.436,
      "text": "It returns bill ten oh one: City Power, eighty-four twenty. The query filters on the user from login."
     },
     {
-     "start": 67.18,
-     "end": 72.309,
+     "start": 57.836,
+     "end": 62.615,
      "text": "A bill of another user never shows up. The model never even sees a user ID."
     }
    ]
@@ -85,22 +85,22 @@
   {
    "id": "stop",
    "beat": "SHOW",
-   "start": 73.509,
-   "end": 94.072,
+   "start": 63.215,
+   "end": 80.878,
    "lines": [
     {
-     "start": 74.309,
-     "end": 79.164,
+     "start": 63.615,
+     "end": 68.47,
      "text": "Next, the model asks to schedule the payment, with the exact bill, amount and date."
     },
     {
-     "start": 80.114,
-     "end": 86.141,
+     "start": 68.87,
+     "end": 74.547,
      "text": "Your loop sees a write tool, and it stops. It prints the request, and it asks you."
     },
     {
-     "start": 87.091,
-     "end": 92.872,
+     "start": 74.947,
+     "end": 80.278,
      "text": "You type y. Only then does the tool run, and one row goes into the table."
     }
    ]
@@ -108,27 +108,27 @@
   {
    "id": "twice",
    "beat": "PREDICT + BREAK",
-   "start": 94.072,
-   "end": 123.653,
+   "start": 80.878,
+   "end": 105.809,
    "lines": [
     {
-     "start": 94.872,
-     "end": 101.864,
+     "start": 81.278,
+     "end": 87.92,
      "text": "Now say the model is unsure that the call worked. It sends the same call again, and you approve it by mistake."
     },
     {
-     "start": 102.814,
-     "end": 105.941,
+     "start": 88.32,
+     "end": 90.947,
      "text": "How many payments do we get? Make a guess."
     },
     {
-     "start": 109.141,
-     "end": 114.611,
+     "start": 93.247,
+     "end": 98.267,
      "text": "One. Your code builds a key from the user, the bill, the amount and the date."
     },
     {
-     "start": 115.561,
-     "end": 122.453,
+     "start": 98.667,
+     "end": 105.209,
      "text": "The key column is unique, so the second insert does nothing. The tool returns the first payment, with repeat true."
     }
    ]
@@ -136,22 +136,22 @@
   {
    "id": "prompt",
    "beat": "NAME + GUARDRAIL",
-   "start": 123.653,
-   "end": 147.867,
+   "start": 105.809,
+   "end": 126.173,
    "lines": [
     {
-     "start": 124.453,
-     "end": 130.324,
+     "start": 106.209,
+     "end": 111.58,
      "text": "So why not just write it in the system prompt? Always ask before you pay."
     },
     {
-     "start": 131.274,
-     "end": 137.838,
+     "start": 111.98,
+     "end": 118.194,
      "text": "The model follows that most of the time. For money, one miss is one payment that nobody approved."
     },
     {
-     "start": 138.788,
-     "end": 146.667,
+     "start": 118.594,
+     "end": 125.573,
      "text": "The model never runs a tool. Your loop does. So put the approval in code, before the write tool runs."
     }
    ]
@@ -159,22 +159,22 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 147.867,
-   "end": 170.504,
+   "start": 126.173,
+   "end": 145.51,
    "lines": [
     {
-     "start": 148.667,
-     "end": 155.691,
+     "start": 126.573,
+     "end": 133.097,
      "text": "So what stops the agent from paying twice, or with nobody's yes? Your code, not the model."
     },
     {
-     "start": 156.641,
-     "end": 162.89,
+     "start": 133.497,
+     "end": 139.396,
      "text": "Two read tools run freely. The write tool waits at a stop, and a key makes a repeat harmless."
     },
     {
-     "start": 163.84,
-     "end": 169.304,
+     "start": 139.796,
+     "end": 144.91,
      "text": "And to test it, check the data, not the chat. Next: the read side, up close."
     }
    ]

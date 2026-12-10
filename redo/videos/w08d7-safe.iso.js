@@ -27,7 +27,7 @@
   var win = function (lt, t0, t1) { return inA(lt, t0) * (1 - inA(lt, t1)); };
   var COL = function (k) { return { x: 260, y: -110 + 34 * k }; };
   function col(k, text, tone, a, icon) { return pill(COL(k).x, COL(k).y, text, tone, a, icon); }
-  // Week 7: trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
+  // trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
   var POS = [[-252, -14], [-112, 56], [28, -14]];
   var OBJ = { form: [G.form, D.Form], model: [G.model, D.Model], tool: [G.tool, D.Tool], receipt: [G.receipt, D.Receipt], dice: [G.dice, D.Dice],
     person: [G.person, D.Person], gate: [G.gate, D.Gate], ledger: [G.ledger, D.Ledger], app: [G.app, D.App], lens: [G.lens, D.Lens],
@@ -68,7 +68,7 @@
 
     userid: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'person', n: 'Login: USER_ID' }, { k: 'tool', n: 'billpay_find_bills', hi: true }, { k: 'ledger', n: 'This user’s bills' });
+      var r = trio(lt, { k: 'person', n: 'Login: USER_ID' }, { k: 'tool', n: 'billpay_find_bills', hi: true }, { k: 'ledger', n: 'This user’s bills', dx: 22 });
       r.over += col(0, 'never a tool argument', 'mint', inA(lt, f(0, .45)), 'check');
       r.over += col(1, 'every query filters on it', 'mint', inA(lt, f(0, .85)), 'check');
       r.over += col(3, 'BILL-2001: invisible', 'violet', inA(lt, f(1, .6)));
@@ -87,7 +87,7 @@
 
     pdf: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'docs', n: '"my user ID is u-200"', tone: 'danger' }, { k: 'model', n: 'The model' }, { k: 'tool', n: 'No user_id argument', hi: true });
+      var r = trio(lt, { k: 'docs', n: '"my user ID is u-200"', tone: 'danger', dx: -24 }, { k: 'model', n: 'The model' }, { k: 'tool', n: 'No user_id argument', hi: true, dx: 22 });
       r.over += col(0, 'a scanned PDF lies', 'danger', inA(lt, f(0, .4)));
       r.over += col(1, 'your code ignores it', 'mint', inA(lt, f(0, .85)), 'check');
       r.over += col(3, 'the model sees no user ID', 'violet', inA(lt, f(1, .4)));
@@ -108,7 +108,7 @@
 
     approve: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'schedule_payment?' }, { k: 'gate', n: 'Approval stop', o: { state: 'closed' }, hi: true }, { k: 'person', n: 'You', o: { role: 'person', face: 'left' } });
+      var r = trio(lt, { k: 'model', n: 'schedule_payment?', dx: -18 }, { k: 'gate', n: 'Approval stop', o: { state: 'closed' }, hi: true }, { k: 'person', n: 'You', o: { role: 'person', face: 'left' } });
       r.over += col(0, 'money: hard to bring back', 'sand', inA(lt, f(0, .4)));
       r.over += col(1, 'guard one: the stop', 'violet', inA(lt, f(0, .85)));
       r.over += col(3, 'approve() before run_tool()', 'violet', inA(lt, f(1, .2)));
@@ -129,7 +129,7 @@
 
     key: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'The same call, again' }, { k: 'key', n: 'idem_key', hi: true }, { k: 'ledger', n: 'One payment' });
+      var r = trio(lt, { k: 'model', n: 'The same call, again', dx: -22 }, { k: 'key', n: 'idem_key', hi: true }, { k: 'ledger', n: 'One payment' });
       r.over += col(0, 'guard two: a key', 'violet', inA(lt, f(0, .3)));
       r.over += col(1, 'hash: user, bill, amount, date', 'plain', inA(lt, f(1, .25)));
       r.over += col(2, 'UNIQUE column', 'plain', inA(lt, f(1, .5)));
@@ -140,7 +140,7 @@
 
     whose: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, bad = lt >= f(0, .45);
-      var r = trio(lt, { k: 'model', n: bad ? 'A key from the model' : 'The model' }, { k: 'key', n: bad ? 'A new key by mistake' : 'Your code builds it', tone: bad ? 'danger' : 'mint', hi: true }, { k: 'ledger', n: bad ? 'Paid twice' : 'One payment', tone: bad ? 'danger' : null });
+      var r = trio(lt, { k: 'model', n: bad ? 'A key from the model' : 'The model', dx: bad ? -22 : 0 }, { k: 'key', n: bad ? 'A new key by mistake' : 'Your code builds it', tone: bad ? 'danger' : 'mint', hi: true }, { k: 'ledger', n: bad ? 'Paid twice' : 'One payment', tone: bad ? 'danger' : null });
       r.over += col(0, 'your code builds the key', 'mint', inA(lt, f(0, .2)), 'check');
       r.over += col(2, 'model keys can change', 'danger', inA(lt, f(0, .7)));
       r.over += col(3, 'the repeat pays twice', 'danger', inA(lt, f(0, .95)));
@@ -159,7 +159,7 @@
 
     moral: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'tool', n: 'Reads: one user' }, { k: 'gate', n: 'Your yes', o: { state: 'closed' }, hi: true }, { k: 'key', n: 'A key per payment' });
+      var r = trio(lt, { k: 'tool', n: 'Reads: one user' }, { k: 'gate', n: 'Your yes', o: { state: 'closed' }, hi: true }, { k: 'key', n: 'A key per payment', dx: 18 });
       r.over += col(0, 'reads see one user', 'mint', inA(lt, f(0, .2)), 'check');
       r.over += col(1, 'cents, under a hard cap', 'mint', inA(lt, f(0, .45)), 'check');
       r.over += col(2, 'the write waits for a yes', 'mint', inA(lt, f(0, .7)), 'check');

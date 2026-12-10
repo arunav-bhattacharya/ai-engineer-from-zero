@@ -129,7 +129,7 @@ class FiveShapes(Scene):
         nm = T("Prompt chaining", 38, GREEN).next_to(steps, DOWN, buff=0.7)
         self.wait(0.8); self.play(Write(nm), run_time=0.8)
         own = VGroup(*[T("model" if c == VIOLET else "code", 24, c).next_to(b, DOWN, buff=0.2) for (t, c), b in zip(st, steps)])
-        w1 = T("Last lesson: the waiver workflow, a chain of five steps.", 32).next_to(nm, DOWN, buff=0.45)
+        w1 = T("From Workflow or agent: the waiver workflow, a chain of five steps.", 32).next_to(nm, DOWN, buff=0.45)
         self.go(s, 1, FadeOut(nm), FadeIn(own), FadeIn(w1, shift=UP * 0.1), rt=0.6)
         self.wait(1.2); self.travel([links[0]], GOLD, 0.5); self.travel([links[1]], GOLD, 0.5); self.travel([links[2]], GOLD, 0.5); self.travel([links[3]], GOLD, 0.5)
         good = T("each call: an easier job", 32, GREEN)

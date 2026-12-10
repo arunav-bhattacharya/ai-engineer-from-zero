@@ -96,7 +96,7 @@
     ents += D.App({ x: Sy.app.x, y: Sy.app.y }) + D.Model({ x: Sy.A.x, y: Sy.A.y, mat: k === 'ask' && on(1) ? 'orange' : 'blue', highlight: hiA, glow: hiA }) +
       D.Person({ x: Sy.user.x, y: Sy.user.y, role: 'customer', face: 'left' });
     var over = name(Sy.app, 'Your code', 'server') + name(Sy.user, 'Customer', 'user') + name(Sy.A, nm[0], 'zap', hiA ? 'mint' : 'plain');
-    if (three) over += name(B, nm[1], block ? null : 'zap', hiB ? 'mint' : 'plain') + name(C, nm[2], block ? null : 'zap', wrong ? 'danger' : (hiC ? 'mint' : 'plain'));
+    if (three) over += P({ x: B.x + (k === 'parallel' ? -22 : 0), y: G.under(B), text: nm[1], icon: block ? null : 'zap', tone: hiB ? 'mint' : 'plain' }) + name(C, nm[2], block ? null : 'zap', wrong ? 'danger' : (hiC ? 'mint' : 'plain'));
     var pk = '', Q = 'Why was I charged a late fee this month?';
     if (k === 'ask') {
       over += chat(Q, 'ask', inA(lt, L[0]));

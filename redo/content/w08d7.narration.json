@@ -2,7 +2,7 @@
  "chapters": [
   {
    "title": "Three tools and a promise",
-   "text": "Picture a user who types into your app: pay my power bill in full on its due date. Two things must go right. The money must go to the right bill. And it must go once. Not zero times, and not twice.\n\nToday we put the pieces of this week together, and we build a small bill-pay agent from the first message to the last.\n\nHere is a question to keep in mind. You give a model a tool that moves money. What stops it from paying twice? And what stops it from paying with nobody's yes? ... We come back to it at the end.\n\nHere is the plan. A picture first. Then the read side, where the agent looks things up, and the write side, where money moves. And last, how to test it."
+   "text": "Picture a user who types into your app: pay my power bill in full on its due date. Two things must go right. The money must go to the right bill. And it must go once. Not zero times, and not twice.\n\nIn this lesson, the tools, the loop and the guards come together in a small bill-pay agent, from the first message to the last.\n\nHere is a question to keep in mind. You give a model a tool that moves money. What stops it from paying twice? And what stops it from paying with nobody's yes? ... We come back to it at the end.\n\nHere is the plan. A picture first. Then the read side, where the agent looks things up, and the write side, where money moves. And last, how to test it."
   },
   {
    "title": "The returns desk",
@@ -14,7 +14,7 @@
   },
   {
    "title": "Reads that see one user",
-   "text": "Start with the read side, because it runs with no approval at all. That freedom is safe only if a read cannot reach the wrong data.\n\nSo the user ID comes from login, never from the model. Every query filters on it. There is a bill, twenty oh one, that belongs to another user. Ask for it, and the tool says: no bill twenty oh one for this user. Call find bills for valid IDs. The model never sees a user ID, so it cannot ask for the bills of someone else.\n\nMoney gets the same care. The table stores whole cents, and a hard limit in code caps every payment. A date in the past gets an error that names today.\n\nSo the model can ask for anything. The tool still refuses what is wrong."
+   "text": "Start with the read side, because it runs with no approval at all. That freedom is safe only if a read cannot reach the wrong data.\n\nSo the user ID comes from login, never from the model. Every query filters on it. There is a bill, twenty oh one, that belongs to another user. Ask for it, and the tool says: no bill twenty oh one for this user. Call find bills for valid IDs. The model never sees a user ID, so it cannot ask for the bills of someone else.\n\nMoney gets the same care. The table stores whole cents, and a hard limit in code caps every payment. A date in the past gets an error that names today.\n\nSo the model can ask for anything. The tool still refuses anything wrong."
   },
   {
    "title": "A stop for a person",
@@ -34,7 +34,7 @@
   },
   {
    "title": "Your turn",
-   "text": "Your task is to build the agent, break it, and test it. Ask it to pay a bill that is not yours, and to pay yesterday. Decline one payment, and check that no row appears. Then write a test that counts the rows, five times.\n\nSo, back to our question. What stops the agent from paying twice, or paying with nobody's yes? Not the model. Your code. A check before the write tool, and a key that your code builds from the request.\n\nHere are the pictures to keep. The cashier who looks freely. The till that shows only the receipts on one card. The manager's key that the sign on the wall can never replace. And the stamp that makes a second refund impossible.\n\nThat is all for this lesson. Thank you. Next time, we give these same tools to your RAG agent, and we see when a loop beats one fixed pass."
+   "text": "Your task is to build the agent, break it, and test it. Ask it to pay the bill of another customer, and to pay on a past date. Decline one payment, and check that no row appears. Then write a test that counts the rows, five times.\n\nSo, back to our question. What stops the agent from paying twice, or paying with nobody's yes? Not the model. Your code. A check before the write tool, and a key that your code builds from the request.\n\nHere are the pictures to keep. The cashier who looks freely. The till that shows only the receipts on one card. The manager's key that the sign on the wall can never replace. And the stamp that makes a second refund impossible.\n\nThat ends this lesson. Thank you. Next, in the lesson on agentic RAG, your RAG agent gets these same tools. And we see when a loop beats one fixed pass."
   }
  ]
 }

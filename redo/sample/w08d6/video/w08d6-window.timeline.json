@@ -1,27 +1,27 @@
 {
  "slug": "w08d6-window",
  "title": "The model remembers nothing: windows and summaries",
- "duration": 163.343,
+ "duration": 137.943,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 19.365,
+   "end": 15.765,
    "lines": [
     {
-     "start": 0.8,
-     "end": 7.531,
+     "start": 0.4,
+     "end": 6.781,
      "text": "A user tells your assistant: I always pay on the first. A week later, the assistant still knows it."
     },
     {
-     "start": 8.681,
-     "end": 10.469,
+     "start": 7.281,
+     "end": 9.069,
      "text": "So did the model learn something? ..."
     },
     {
-     "start": 11.869,
-     "end": 18.165,
+     "start": 9.769,
+     "end": 15.165,
      "text": "It did not. A model remembers nothing between calls. So where does the memory live? ..."
     }
    ]
@@ -29,22 +29,22 @@
   {
    "id": "chart",
    "beat": "FAMILIAR + ANALOGY",
-   "start": 19.365,
-   "end": 39.977,
+   "start": 15.765,
+   "end": 33.576,
    "lines": [
     {
-     "start": 20.165,
-     "end": 25.746,
+     "start": 16.165,
+     "end": 21.396,
      "text": "Picture a doctor who never met you before. At each visit, the front desk hands over your chart."
     },
     {
-     "start": 26.696,
-     "end": 32.343,
+     "start": 21.796,
+     "end": 27.093,
      "text": "The doctor reads it first, because the doctor remembers nothing. Your code is that front desk."
     },
     {
-     "start": 33.294,
-     "end": 38.776,
+     "start": 27.493,
+     "end": 32.976,
      "text": "The chart holds the rules, a short history, the notes from the last few visits, and your allergies."
     }
    ]
@@ -52,27 +52,27 @@
   {
    "id": "forget",
    "beat": "PREDICT + SHOW",
-   "start": 39.977,
-   "end": 73.507,
+   "start": 33.576,
+   "end": 61.157,
    "lines": [
     {
-     "start": 40.776,
-     "end": 47.646,
+     "start": 33.976,
+     "end": 40.046,
      "text": "Let us prove it. Call one says: my favorite payment day is the first. Please remember it."
     },
     {
-     "start": 48.596,
-     "end": 55.926,
+     "start": 40.446,
+     "end": 47.076,
      "text": "Call two is a new call, with no history. Pause, and make a guess. Does the model know the day? ..."
     },
     {
-     "start": 59.126,
-     "end": 66.773,
+     "start": 49.376,
+     "end": 56.023,
      "text": "No. Then call three sends call one again, as history. Now the same model says: the first."
     },
     {
-     "start": 67.723,
-     "end": 72.307,
+     "start": 56.423,
+     "end": 60.557,
      "text": "Same model, same question. Only the messages from your code differ."
     }
    ]
@@ -80,22 +80,22 @@
   {
    "id": "grow",
    "beat": "PAIN + WISH",
-   "start": 73.507,
-   "end": 93.214,
+   "start": 61.157,
+   "end": 77.864,
    "lines": [
     {
-     "start": 74.307,
-     "end": 79.442,
+     "start": 61.557,
+     "end": 66.342,
      "text": "So we send the whole chat on every call. That works, for a while."
     },
     {
-     "start": 80.592,
-     "end": 88.21,
+     "start": 66.842,
+     "end": 74.11,
      "text": "But each turn makes the next call longer and more expensive. And a small local window cuts long chats without a warning."
     },
     {
-     "start": 89.36,
-     "end": 92.014,
+     "start": 74.61,
+     "end": 77.264,
      "text": "So how do we keep the memory, and lose the bulk? ..."
     }
    ]
@@ -103,22 +103,22 @@
   {
    "id": "fold",
    "beat": "NAME + SHOW",
-   "start": 93.214,
-   "end": 124.223,
+   "start": 77.864,
+   "end": 104.823,
    "lines": [
     {
-     "start": 94.014,
-     "end": 103.151,
+     "start": 78.264,
+     "end": 86.601,
      "text": "Two methods. A window keeps the last few messages, word for word. A rolling summary folds older turns into a short text at the top."
     },
     {
-     "start": 104.101,
-     "end": 113.538,
+     "start": 87.001,
+     "end": 95.638,
      "text": "Our code keeps six messages. At twelve, it is over the limit of ten. So it folds the oldest six into a summary of under eighty words."
     },
     {
-     "start": 114.488,
-     "end": 123.023,
+     "start": 96.038,
+     "end": 104.223,
      "text": "That is the short history at the top of the chart. On turn seven, the model sees the rules, the saved facts, the summary and the newest six."
     }
    ]
@@ -126,17 +126,17 @@
   {
    "id": "details",
    "beat": "GUARDRAIL",
-   "start": 124.223,
-   "end": 139.236,
+   "start": 104.823,
+   "end": 117.486,
    "lines": [
     {
-     "start": 125.023,
-     "end": 130.308,
+     "start": 105.223,
+     "end": 110.058,
      "text": "Two details catch people. Keep the system message out of the window, so it never drops."
     },
     {
-     "start": 131.258,
-     "end": 138.036,
+     "start": 110.458,
+     "end": 116.886,
      "text": "And when you drop a tool call, drop its results too. Providers reject a tool result with no matching request."
     }
    ]
@@ -144,22 +144,22 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 139.236,
-   "end": 163.343,
+   "start": 117.486,
+   "end": 137.943,
    "lines": [
     {
-     "start": 140.036,
-     "end": 147.357,
+     "start": 117.886,
+     "end": 124.357,
      "text": "So, back to our question. Where does the memory live? In your code, not in the model."
     },
     {
-     "start": 148.307,
-     "end": 153.739,
+     "start": 124.757,
+     "end": 129.839,
      "text": "The model is the doctor who reads the chart. Your code decides what goes into the chart."
     },
     {
-     "start": 154.689,
-     "end": 162.143,
+     "start": 130.239,
+     "end": 137.343,
      "text": "A window for the recent turns, and a summary for the rest. Next, we keep the chart in a database, so it survives a restart."
     }
    ]

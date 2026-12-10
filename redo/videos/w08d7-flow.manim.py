@@ -86,7 +86,7 @@ class BillPayFlow(Scene):
         q2 = T("Pay with nobody's yes?", 40, RED).next_to(q1, DOWN, buff=0.35)
         self.go(s, 1, Write(q1), rt=0.7)
         self.wait(1.6); self.play(Write(q2), run_time=0.8)
-        today = T("Today: build it, and find out.", 34, GOLD).to_edge(DOWN, buff=0.5)
+        today = T("This lesson: build it, and find out.", 34, GOLD).to_edge(DOWN, buff=0.5)
         self.go(s, 2, FadeIn(today, shift=UP * 0.1), rt=0.6)
         self.close(s)
 

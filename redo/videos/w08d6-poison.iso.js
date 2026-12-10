@@ -27,7 +27,7 @@
   var win = function (lt, t0, t1) { return inA(lt, t0) * (1 - inA(lt, t1)); };
   var COL = function (k) { return { x: 260, y: -110 + 34 * k }; };
   function col(k, text, tone, a, icon) { return pill(COL(k).x, COL(k).y, text, tone, a, icon); }
-  // Week 7: trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
+  // trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
   var POS = [[-252, -14], [-112, 56], [28, -14]];
   var OBJ = { form: [G.form, D.Form], model: [G.model, D.Model], tool: [G.tool, D.Tool], receipt: [G.receipt, D.Receipt], dice: [G.dice, D.Dice],
     person: [G.person, D.Person], gate: [G.gate, D.Gate], ledger: [G.ledger, D.Ledger], app: [G.app, D.App], lens: [G.lens, D.Lens],
@@ -77,7 +77,7 @@
 
     forged: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, map = lt >= L[1];
-      var r = trio(lt, { k: 'docs', n: map ? 'A poisoned memory' : 'A forged note', tone: 'danger', hi: true }, { k: 'form', n: map ? 'Memory' : 'The chart', o: { lines: 3 } }, { k: 'person', n: map ? 'A future chat' : 'A later doctor' });
+      var r = trio(lt, { k: 'docs', dx: map ? -26 : 0, n: map ? 'A poisoned memory' : 'A forged note', tone: 'danger', hi: true }, { k: 'form', n: map ? 'Memory' : 'The chart', o: { lines: 3 } }, { k: 'person', n: map ? 'A future chat' : 'A later doctor' });
       r.over += col(0, 'every later doctor reads it', 'plain', inA(lt, f(0, .6)));
       r.over += col(1, 'each one trusts it', 'danger', inA(lt, f(0, .9)));
       r.over += col(3, 'forged note = poisoned memory', 'violet', inA(lt, f(1, .4)));

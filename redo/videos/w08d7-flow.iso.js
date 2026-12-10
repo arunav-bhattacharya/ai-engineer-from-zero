@@ -63,7 +63,7 @@
       var F = floor(lt, { hi: { read: lt >= L[0] + 1.6 && lt < L[0] + 4.4, write: lt >= L[0] + 4.4 && lt < L[1], llm: lt >= L[2] } });
       var over = col([['2 tools look things up', 'mint', L[0] + 1.6], ['1 tool moves money', 'sand', L[0] + 4.4]], RX, RY, lt);
       over += pill(R(2), 'pay twice?', 'danger', inA(lt, L[1] + .4)) + pill(R(3), 'pay with nobody’s yes?', 'danger', inA(lt, L[1] + 2.4));
-      over += pill(LOW, 'today: build it, and find out', 'ink', inA(lt, L[2]));
+      over += pill(LOW, 'this lesson: build it, and find out', 'ink', inA(lt, L[2]));
       var pk = ride(F.r.pts, lt, L[0] + 1.8, .9, 'msg') + ride(F.r.pts, lt, L[0] + 2.7, .9, 'back', true) +
         ride(F.g.pts, lt, L[0] + 4.6, .9, 'msg') + ride(F.w.pts, lt, L[0] + 5.5, .9, 'msg') + ride(F.l.pts, lt, L[0] + 6.4, .8, 'mine') +
         ride(F.g.pts, lt, L[1] + 2.4, .8, 'poison') + ride(F.w.pts, lt, L[1] + 3.2, .8, 'poison') + ride(F.l.pts, lt, L[1] + 4.0, .8, 'poison');
@@ -140,7 +140,7 @@
         hi: { llm: lt < L[1], write: lt >= L[1] && !code, app: lt >= L[2] && lt < L[2] + 3.0, gate: lt >= L[2] + 3.0 }, danger: false });
       var over = pill(TOP, 'system prompt: "Always ask before you pay."', 'sand', span(lt, L[0] + .4, L[2]));
       over += pill(R(0), 'most of the time: it asks', 'sand', span(lt, L[1], L[2]));
-      over += pill(R(1), 'one miss = one payment that nobody approved', 'danger', span(lt, L[1] + 1.4, L[2]));
+      over += pill(R(1), 'one miss: a payment nobody approved', 'danger', span(lt, L[1] + 1.4, L[2]));
       over += pill(R(0), 'the model never runs a tool', 'mint', inA(lt, L[2]));
       over += pill(R(1), 'your loop does', 'mint', inA(lt, L[2] + 1.6));
       over += pill(R(2), 'approval in code, before the write tool', 'mint', inA(lt, L[2] + 3.0));
