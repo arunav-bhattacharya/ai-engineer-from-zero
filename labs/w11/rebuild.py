@@ -1,5 +1,5 @@
 # w11/rebuild.py
-# Rebuild Week 11 from memory. Replace each `raise NotImplementedError` with your code,
+# Rebuild this section from memory. Replace each `raise NotImplementedError` with your code,
 # then run:  uv run python w11/check_rebuild.py
 # Try not to look back at the lessons until every check says ok.
 import math  # noqa: F401  (you will need it)

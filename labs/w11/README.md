@@ -1,14 +1,14 @@
 # Week 11: Open models and fine-tuning
 
 Run everything from the repo root (`~/code/ai-from-zero-labs`). You need the Ollama app running with
-`qwen3.5:4b` (`make models`) and `llm.py` from Week 3. All data here is fake.
+`qwen3.5:4b` (`make models`) and `llm.py` from w03d1. All data here is fake.
 
-Add this week's libraries once:
+Add this section's libraries once:
 
 ```zsh
-uv add "mlx-lm[train]"          # Lesson 2 and Lesson 6: run and fine-tune on the Apple GPU
-uv add pillow                   # Lesson 7: draw the fake bill
-brew install ffmpeg && uv add mlx-whisper   # Lesson 7: local speech to text
+uv add "mlx-lm[train]"          # w11d2 and w11d5: run and fine-tune on the Apple GPU
+uv add pillow                   # w11d6: draw the fake bill
+brew install ffmpeg && uv add mlx-whisper   # w11d6: local speech to text
 ```
 
 | Lesson | Files | Commands |
@@ -25,7 +25,7 @@ brew install ffmpeg && uv add mlx-whisper   # Lesson 7: local speech to text
 | w11d10 KV cache blocks and FlashAttention | `w11/kv_calc.py`, `w11/block_table.py`, `w11/flash_tiles.py` | `uv run python w11/kv_calc.py`<br>`uv run python w11/block_table.py --block 32`<br>`uv run python w11/flash_tiles.py --tile 256` |
 | w11d11 Long context without quadratic cost | `w11/window_attention.py`, `w11/long_context_kv.py` | `uv run python w11/window_attention.py --tokens 16 --window 6`<br>`uv run python w11/long_context_kv.py w11/gemma3.json` |
 
-- `ft_data/` ships the Lesson 3 set (`train.jsonl` 192 rows, `valid.jsonl` and `test.jsonl` 48 each), in the chat format mlx-lm reads.
+- `ft_data/` ships the w11d3 set (`train.jsonl` 192 rows, `valid.jsonl` and `test.jsonl` 48 each), in the chat format mlx-lm reads.
 - The base model `mlx-community/Qwen3.5-2B-4bit` (about 1.7 GB) downloads to `~/.cache/huggingface/hub` on first use.
 - `adapters/` and `models/` are git-ignored. A fused model is about 4 GB.
 - `llm.py` passes `max_tokens` to Claude only, so on Ollama the scripts keep replies short with the prompt.

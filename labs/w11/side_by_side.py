@@ -1,6 +1,6 @@
 # w11/side_by_side.py
 # Run the same small task on an open local model and a closed hosted model, then compare.
-# Uses llm.py from Week 3. Needs the Ollama app running; the "claude" run needs ANTHROPIC_API_KEY.
+# Uses llm.py from w03d1. Needs the Ollama app running; the "claude" run needs ANTHROPIC_API_KEY.
 #   PROVIDERS=ollama uv run python w11/side_by_side.py              free, local only
 #   PROVIDERS=ollama,claude uv run python w11/side_by_side.py       adds five tiny paid calls
 #   OLLAMA_MODEL=qwen3.5:9b PROVIDERS=ollama uv run python w11/side_by_side.py
