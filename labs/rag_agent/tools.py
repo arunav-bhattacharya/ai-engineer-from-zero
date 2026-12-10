@@ -3,7 +3,7 @@ Run from the repo root: uv run python -m rag_agent.tools   (tries the searches w
 """
 import json
 
-from w08 import billpay_tools   # Lesson 7's tools; they open w08/billpay.db, so run w08/billpay_db.py first
+from w08 import billpay_tools   # the bill-pay agent's tools; they open w08/billpay.db, so run w08/billpay_db.py first
 from rag.acl import CUSTOMER, allowed_for
 from rag.grounded import TOP_K
 from rag.hybrid import BM25, hybrid, rrf
@@ -42,7 +42,7 @@ NEEDS_APPROVAL = billpay_tools.NEEDS_APPROVAL    # still only billpay_schedule_p
 
 
 def search_policies(queries):
-    """Week 6 hybrid search for each query, fused with RRF. Weak results are held back, as gate 1 did."""
+    """Hybrid search for each query, fused with RRF. Weak results are held back, as gate 1 did."""
     queries = [q for q in queries if q.strip()][:MAX_QUERIES]
     if not queries:
         raise ValueError("Give at least one query.")
@@ -53,7 +53,7 @@ def search_policies(queries):
             best[h["id"]] = h
     top = [best[i] for i, _ in rrf([[h["id"] for h in hits] for hits in lists])[:TOP_K]]
     score = max((h["cos"] for h in top), default=0.0)
-    if score < MIN_SCORE:   # Week 6 refused here. The agent gets one more try with better words.
+    if score < MIN_SCORE:   # The pipeline refused here. The agent gets one more try with better words.
         return {"note": f"WEAK: best similarity {score:.2f} is under {MIN_SCORE}. "
                         "Try other words or split the question."}, []
     return {"note": "ok", "results": [{"id": h["id"], "text": h["text"]} for h in top]}, top
@@ -81,7 +81,7 @@ def run(name, args, user_id):
         except (ValueError, TypeError) as e:
             return f"Error: {e}", True, []
         return json.dumps(out), False, chunks
-    text, is_error = billpay_tools.run_tool(name, args, user_id)   # Week 8 tools, user ID out of band
+    text, is_error = billpay_tools.run_tool(name, args, user_id)   # bill-pay tools, user ID out of band
     return text, is_error, []
 
 

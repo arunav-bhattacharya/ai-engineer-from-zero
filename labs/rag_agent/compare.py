@@ -1,5 +1,5 @@
-"""rag_agent/compare.py: the Week 6 pipeline and the agent on the same questions, side by side.
-Part 1: Week 7's test set and code checks. Part 2: Week 6's compare cases plus multi-hop ones.
+"""rag_agent/compare.py: the RAG pipeline and the agent on the same questions, side by side.
+Part 1: the eval test set and code checks. Part 2: the compare cases of rag/compare.py plus multi-hop ones.
 Run from the repo root: uv run python -m rag_agent.compare
 The agent part calls Claude about 30 times: a few cents on claude-haiku-5-5, about a dollar on Sonnet (example prices).
 """
@@ -37,7 +37,7 @@ def agent(q):
 
 def run(name, answer_fn):
     calls.clear()
-    bot.answer = answer_fn            # evals/bot.py is the only file that knows the bot (Week 7)
+    bot.answer = answer_fn            # evals/bot.py is the only file that knows the bot
     start, passed = time.perf_counter(), 0
     cases = [json.loads(line) for line in TESTSET.open(encoding="utf-8") if line.strip()]
     for case in cases:
