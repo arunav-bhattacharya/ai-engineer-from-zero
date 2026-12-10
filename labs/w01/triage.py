@@ -1,5 +1,5 @@
 # w01/triage.py
-# Day 2 of the sample week: group last week's failure notes and find the biggest type.
+# Tuesday of the sample week: group the failure notes of the past seven days and find the biggest type.
 from collections import Counter
 
 # Config: one note per line, "type | what you saw". All fake.
