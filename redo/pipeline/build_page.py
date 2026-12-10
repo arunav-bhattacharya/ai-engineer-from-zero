@@ -52,6 +52,9 @@ def lid_chip(m):
     t = esc(ltitle(lid)); txt = f"Lesson {NUM[lid]}: {t}" if lid in NUM else t
     if lid == X["id"]: return f'<span class="lid" data-lid="{lid}">{txt}</span>'
     return f'<a class="lid" href="../{lid}/" data-lid="{lid}">{txt}</a>' if built(lid) else f'<a class="lid" href="../../#{lid}" data-lid="{lid}" data-old="1">{txt}</a>'
+def lid_plain(s):  # tour captions follow the voice: an id there becomes the plain "Lesson N: title", with no link
+    if not isinstance(s, str): return s
+    return re.sub(r"\b(w\d\d(?:d\d+|s)?)\b", lambda m: f"Lesson {NUM[m.group(1)]}: {esc(ltitle(m.group(1)))}" if m.group(1) in NUM else m.group(0), s)
 def lids(h):
     parts = re.split(r"(<[^>]+>)", h); out, in_code = [], 0
     for s in parts:
@@ -260,7 +263,12 @@ if MEDIA.get("listen"):
 TJ = REPO / f"redo/content/{X['id']}.tour.json"
 if OPT.get("tour") and TJ.exists():
     TM, TS = json.load(open(OPT["tour"])), json.load(open(TJ))
-    for i, st in enumerate(TM["steps"]): st["rule"] = TS["steps"][i].get("rule")
+    for i, st in enumerate(TM["steps"]):
+        st["rule"] = TS["steps"][i].get("rule")
+        # app.js puts the beat text and the rule on the page as they are, so a lesson id there would show raw
+        if st["rule"]: st["rule"] = [st["rule"][0]] + [lid_plain(x) for x in st["rule"][1:]]
+        for bt in st.get("beats", []):
+            if "text" in bt: bt["text"] = lid_plain(bt["text"])
     MEDIA["tour"] = TM
 
 # Playlist: every lesson video in course order. A video is playable once its House 3D file exists.
