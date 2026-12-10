@@ -44,7 +44,10 @@
       D.Gate({ x: F0.gate.x, y: F0.gate.y, state: o.gate || 'open', highlight: hi.gate }) + D.App({ x: F0.neu.x, y: F0.neu.y, highlight: hi.neu }) +
       D.Container({ x: F0.img.x, y: F0.img.y, highlight: hi.img }) + D.Person({ x: F0.dev.x, y: F0.dev.y, role: 'person', face: 'right', highlight: hi.dev });
     var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
-    var nm = function (k, text, dx, dy) { var p = pn[k] || [text, tone(k)]; return name(F0[k], p[0], p[1], dx == null && k === 'gate' ? -24 : dx, dy); };
+    var nm = function (k, text, dx, dy) { var p = pn[k] || [text, tone(k)];
+      // a long note on the CI run sits to the right of the box, between its two right-hand links
+      if (k === 'ci' && pn.ci) { var w = (D.measure ? D.measure(p[0]) : p[0].length * 6.3) + 18; return P({ x: F0.ci.x + 50 + w / 2, y: F0.ci.y + 2, text: p[0], tone: p[1] }); }
+      return name(F0[k], p[0], p[1], dx == null && k === 'gate' ? -24 : dx, dy); };
     var over = nm('dev', 'Developer') + nm('ci', 'CI run') + nm('gate', 'eval gate') + nm('img', 'image') + nm('neu', 'new revision') +
       P({ x: F0.model.x + 64, y: F0.model.y, text: pn.model ? pn.model[0] : 'local model', tone: pn.model ? pn.model[1] : tone('model') }) +
       P({ x: F0.key.x + 70, y: F0.key.y - 4, text: pn.key ? pn.key[0] : 'CI key', tone: pn.key ? pn.key[1] : tone('key') });

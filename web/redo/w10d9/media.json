@@ -7,7 +7,7 @@
    "slug": "w10d9-deploy",
    "title": "Deploy with no traffic, prove it, roll back",
    "after": 5,
-   "duration": 183.771
+   "duration": 184.023
   },
   {
    "slug": "w10d9-gate",
@@ -19,7 +19,7 @@
    "slug": "w10d9-loops",
    "title": "Three loops, and the check that never reports",
    "after": 1,
-   "duration": 195.845
+   "duration": 170.845
   },
   {
    "slug": "w10d9-secrets",
@@ -122,12 +122,12 @@
    ],
    [
     168.4,
-    178.997,
+    178.606,
     "So deploy with no traffic, prove it, then move the traffic, and keep the old revision for a rollback. Pin every layer, and roll out new models slowly."
    ],
    [
-    179.397,
-    183.171,
+    179.006,
+    183.423,
     "Next, in User feedback: what users tell you, and what they do."
    ]
   ],
@@ -225,108 +225,108 @@
   ],
   "w10d9-loops": [
    [
-    0.8,
-    7.821,
+    0.4,
+    7.071,
     "Your payment service already has a pipeline. Every pull request runs the tests, and every merge goes out in stages."
    ],
    [
-    8.971,
-    16.901,
+    7.571,
+    14.701,
     "Now a teammate changes one sentence in the system prompt. Every unit test passes. Is the change safe to merge?"
    ],
    [
-    18.901,
-    27.596,
+    15.701,
+    24.046,
     "The unit tests fake the model, so they never see the change. A real eval sees it, but it takes minutes, and the judge costs money."
    ],
    [
-    28.546,
-    38.004,
+    24.446,
+    33.454,
     "Run the real eval on every push, and you pay for every typo fix. So the wish is simple: run the slow check only when it can change the outcome."
    ],
    [
-    40.004,
-    46.72,
+    34.454,
+    40.82,
     "So the pipeline runs three loops. Every pull request gets fast checks, with a fake model and no key."
    ],
    [
-    47.67,
-    52.597,
+    41.22,
+    46.147,
     "If an A I file changed, a small smoke eval runs too, on a local model."
    ],
    [
-    53.547,
-    60.56,
+    46.547,
+    53.21,
     "Every merge builds, deploys and tests the image. And every night, the full suite runs with the paid judge."
    ],
    [
-    62.56,
-    75.528,
+    54.21,
+    66.128,
     "Think of the checks on a car. Before each trip, you glance at the fuel and the lights. After new tyres, a mechanic checks the alignment. And once a year, the car gets a full inspection."
    ],
    [
-    76.678,
-    90.198,
+    66.628,
+    78.998,
     "Now map it. The glance is the fast checks on every pull request. The alignment check is the smoke eval after an A I change. And the yearly inspection is the nightly run."
    ],
    [
-    91.148,
-    105.339,
+    79.398,
+    92.289,
     "Where does the picture break? A parked car does not change. A hosted model can drift a little while its name stays the same. So the nightly run happens even when nobody touched the code."
    ],
    [
-    107.339,
-    115.825,
+    93.289,
+    101.275,
     "Now, how does the pipeline know that an A I file changed? The obvious answer is a path filter on the whole workflow."
    ],
    [
-    116.775,
-    125.741,
+    101.675,
+    109.491,
     "Make a guess. Main requires this check before a merge. A pull request edits only the read me file. What happens?"
    ],
    [
-    127.741,
-    130.884,
+    111.791,
+    114.934,
     "The workflow never starts, so it never reports."
    ],
    [
-    132.034,
-    139.47,
+    115.434,
+    122.52,
     "But GitHub still waits for the required check. The check stays pending, and the merge stays blocked, for a read me edit."
    ],
    [
-    141.47,
-    148.981,
+    123.52,
+    130.681,
     "So filter the job, never the workflow. A small step lists the changed files, and sets a flag."
    ],
    [
-    149.931,
-    157.834,
+    131.081,
+    138.634,
     "The eval job reads the flag. When the flag skips the job, GitHub counts the skip as a success, and the merge goes through."
    ],
    [
-    159.834,
-    165.438,
+    139.634,
+    144.888,
     "Two rules come with this. Fake the model in every unit test, so the fast loop stays free."
    ],
    [
-    166.388,
-    172.397,
+    145.288,
+    151.297,
     "And count the lock file as an A I file, because a new S D K version can change how the bot behaves."
    ],
    [
-    174.397,
-    183.092,
+    152.297,
+    160.142,
     "So, back to the question. Is a one-line prompt change safe to merge? Only after a smoke eval says so."
    ],
    [
-    184.042,
-    190.06,
+    160.542,
+    166.21,
     "Cheap checks run often, and paid checks run rarely. And the filter goes on the job."
    ],
    [
-    191.01,
-    194.645,
+    166.61,
+    170.245,
     "Next: the eval gate, which compares a pull request with main."
    ]
   ],
@@ -587,15 +587,15 @@
     ],
     [
      168.4,
-     6.733
+     6.389
     ],
     [
-     175.483,
-     3.364
+     175.139,
+     3.317
     ],
     [
-     179.397,
-     3.623
+     179.006,
+     4.267
     ]
    ]
   },
@@ -778,195 +778,195 @@
   "w10d9-loops": {
    "algieba": [
     [
-     0.8,
+     0.4,
      2.132
     ],
     [
-     3.632,
+     2.882,
      4.04
     ],
     [
-     8.971,
+     7.571,
      3.29
     ],
     [
-     12.961,
+     11.211,
      1.426
     ],
     [
-     15.287,
+     13.087,
      1.464
     ],
     [
-     18.901,
+     15.701,
      3.8
     ],
     [
-     23.401,
+     19.851,
      4.046
     ],
     [
-     28.546,
+     24.446,
      4.36
     ],
     [
-     33.806,
+     29.256,
      4.048
     ],
     [
-     40.004,
+     34.454,
      1.83
     ],
     [
-     42.535,
+     36.635,
      4.036
     ],
     [
-     47.67,
+     41.22,
      4.776
     ],
     [
-     53.547,
+     46.547,
      2.957
     ],
     [
-     57.204,
+     49.854,
      3.206
     ],
     [
-     62.56,
+     54.21,
      1.656
     ],
     [
-     64.916,
+     56.216,
      3.324
     ],
     [
-     68.94,
+     59.89,
      2.606
     ],
     [
-     72.246,
+     62.846,
      3.132
     ],
     [
-     76.678,
+     66.628,
      0.778
     ],
     [
-     78.356,
+     67.856,
      2.943
     ],
     [
-     81.999,
+     71.149,
      4.191
     ],
     [
-     86.89,
+     75.69,
      3.158
     ],
     [
-     91.148,
+     79.398,
      1.732
     ],
     [
-     93.98,
+     81.73,
      2.105
     ],
     [
-     96.785,
+     84.185,
      4.08
     ],
     [
-     101.765,
+     88.715,
      3.423
     ],
     [
-     107.339,
+     93.289,
      3.397
     ],
     [
-     111.836,
+     97.286,
      3.839
     ],
     [
-     116.775,
+     101.675,
      0.83
     ],
     [
-     118.505,
+     102.955,
      2.15
     ],
     [
-     121.354,
+     105.454,
      2.769
     ],
     [
-     124.824,
+     108.574,
      0.768
     ],
     [
-     127.741,
+     111.791,
      2.993
     ],
     [
-     132.034,
+     115.434,
      2.317
     ],
     [
-     135.051,
+     118.101,
      4.269
     ],
     [
-     141.47,
+     123.52,
      3.077
     ],
     [
-     145.247,
+     126.947,
      3.584
     ],
     [
-     149.931,
+     131.081,
      2.11
     ],
     [
-     152.741,
+     133.541,
      4.943
     ],
     [
-     159.834,
+     139.634,
      1.322
     ],
     [
-     161.857,
+     141.306,
      3.432
     ],
     [
-     166.388,
+     145.288,
      5.858
     ],
     [
-     174.397,
+     152.297,
      1.521
     ],
     [
-     176.618,
+     154.168,
      2.862
     ],
     [
-     180.58,
+     157.63,
      2.362
     ],
     [
-     184.042,
+     160.542,
      3.319
     ],
     [
-     188.061,
+     164.211,
      1.849
     ],
     [
-     191.01,
+     166.61,
      3.485
     ]
    ]
@@ -1137,16 +1137,16 @@
   }
  },
  "vlen": {
-  "w10d9-deploy": "3:03",
+  "w10d9-deploy": "3:04",
   "w10d9-gate": "2:34",
-  "w10d9-loops": "3:15",
+  "w10d9-loops": "2:50",
   "w10d9-secrets": "2:27"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w10d9.mp3",
-    "duration": 553.1,
+    "duration": 551.62,
     "chapters": [
      {
       "title": "One sentence in a prompt",
@@ -1162,31 +1162,31 @@
      },
      {
       "title": "The filter that blocks the merge",
-      "t": 177.49
+      "t": 177.85
      },
      {
       "title": "The gate compares with main",
-      "t": 228.66
+      "t": 229.03
      },
      {
       "title": "Keys and spend",
-      "t": 289.79
+      "t": 290.15
      },
      {
       "title": "Deploy with no traffic",
-      "t": 341.31
+      "t": 341.67
      },
      {
       "title": "Pin, then roll out slowly",
-      "t": 403.02
+      "t": 402.45
      },
      {
       "title": "A kitchen that changes a recipe",
-      "t": 455.02
+      "t": 453.55
      },
      {
       "title": "Your turn",
-      "t": 496.0
+      "t": 494.53
      }
     ]
    }

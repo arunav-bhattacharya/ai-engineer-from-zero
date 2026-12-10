@@ -1,22 +1,22 @@
 {
  "slug": "w10d9-loops",
  "title": "Three loops, and the check that never reports",
- "duration": 195.845,
+ "duration": 170.845,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION + FAMILIAR",
    "start": 0.0,
-   "end": 18.101,
+   "end": 15.301,
    "lines": [
     {
-     "start": 0.8,
-     "end": 7.821,
+     "start": 0.4,
+     "end": 7.071,
      "text": "Your payment service already has a pipeline. Every pull request runs the tests, and every merge goes out in stages."
     },
     {
-     "start": 8.971,
-     "end": 16.901,
+     "start": 7.571,
+     "end": 14.701,
      "text": "Now a teammate changes one sentence in the system prompt. Every unit test passes. Is the change safe to merge? ..."
     }
    ]
@@ -24,17 +24,17 @@
   {
    "id": "pain",
    "beat": "PAIN + WISH",
-   "start": 18.101,
-   "end": 39.204,
+   "start": 15.301,
+   "end": 34.054,
    "lines": [
     {
-     "start": 18.901,
-     "end": 27.596,
+     "start": 15.701,
+     "end": 24.046,
      "text": "The unit tests fake the model, so they never see the change. A real eval sees it, but it takes minutes, and the judge costs money."
     },
     {
-     "start": 28.546,
-     "end": 38.004,
+     "start": 24.446,
+     "end": 33.454,
      "text": "Run the real eval on every push, and you pay for every typo fix. So the wish is simple: run the slow check only when it can change the outcome."
     }
    ]
@@ -42,22 +42,22 @@
   {
    "id": "loops",
    "beat": "NAME + SHOW",
-   "start": 39.204,
-   "end": 61.76,
+   "start": 34.054,
+   "end": 53.81,
    "lines": [
     {
-     "start": 40.004,
-     "end": 46.72,
+     "start": 34.454,
+     "end": 40.82,
      "text": "So the pipeline runs three loops. Every pull request gets fast checks, with a fake model and no key."
     },
     {
-     "start": 47.67,
-     "end": 52.597,
+     "start": 41.22,
+     "end": 46.147,
      "text": "If an A I file changed, a small smoke eval runs too, on a local model."
     },
     {
-     "start": 53.547,
-     "end": 60.56,
+     "start": 46.547,
+     "end": 53.21,
      "text": "Every merge builds, deploys and tests the image. And every night, the full suite runs with the paid judge."
     }
    ]
@@ -65,22 +65,22 @@
   {
    "id": "car",
    "beat": "ANALOGY",
-   "start": 61.76,
-   "end": 106.539,
+   "start": 53.81,
+   "end": 92.889,
    "lines": [
     {
-     "start": 62.56,
-     "end": 75.528,
+     "start": 54.21,
+     "end": 66.128,
      "text": "Think of the checks on a car. Before each trip, you glance at the fuel and the lights. After new tyres, a mechanic checks the alignment. And once a year, the car gets a full inspection."
     },
     {
-     "start": 76.678,
-     "end": 90.198,
+     "start": 66.628,
+     "end": 78.998,
      "text": "Now map it. The glance is the fast checks on every pull request. The alignment check is the smoke eval after an A I change. And the yearly inspection is the nightly run."
     },
     {
-     "start": 91.148,
-     "end": 105.339,
+     "start": 79.398,
+     "end": 92.289,
      "text": "Where does the picture break? A parked car does not change. A hosted model can drift a little while its name stays the same. So the nightly run happens even when nobody touched the code."
     }
    ]
@@ -88,17 +88,17 @@
   {
    "id": "predict",
    "beat": "PREDICT",
-   "start": 106.539,
-   "end": 126.941,
+   "start": 92.889,
+   "end": 111.391,
    "lines": [
     {
-     "start": 107.339,
-     "end": 115.825,
+     "start": 93.289,
+     "end": 101.275,
      "text": "Now, how does the pipeline know that an A I file changed? The obvious answer is a path filter on the whole workflow."
     },
     {
-     "start": 116.775,
-     "end": 125.741,
+     "start": 101.675,
+     "end": 109.491,
      "text": "Make a guess. Main requires this check before a merge. A pull request edits only the read me file. What happens? ..."
     }
    ]
@@ -106,17 +106,17 @@
   {
    "id": "break",
    "beat": "BREAK",
-   "start": 126.941,
-   "end": 140.67,
+   "start": 111.391,
+   "end": 123.12,
    "lines": [
     {
-     "start": 127.741,
-     "end": 130.884,
+     "start": 111.791,
+     "end": 114.934,
      "text": "The workflow never starts, so it never reports."
     },
     {
-     "start": 132.034,
-     "end": 139.47,
+     "start": 115.434,
+     "end": 122.52,
      "text": "But GitHub still waits for the required check. The check stays pending, and the merge stays blocked, for a read me edit."
     }
    ]
@@ -124,17 +124,17 @@
   {
    "id": "fix",
    "beat": "NAME + SHOW",
-   "start": 140.67,
-   "end": 159.034,
+   "start": 123.12,
+   "end": 139.234,
    "lines": [
     {
-     "start": 141.47,
-     "end": 148.981,
+     "start": 123.52,
+     "end": 130.681,
      "text": "So filter the job, never the workflow. A small step lists the changed files, and sets a flag."
     },
     {
-     "start": 149.931,
-     "end": 157.834,
+     "start": 131.081,
+     "end": 138.634,
      "text": "The eval job reads the flag. When the flag skips the job, GitHub counts the skip as a success, and the merge goes through."
     }
    ]
@@ -142,17 +142,17 @@
   {
    "id": "guard",
    "beat": "GUARDRAIL",
-   "start": 159.034,
-   "end": 173.597,
+   "start": 139.234,
+   "end": 151.897,
    "lines": [
     {
-     "start": 159.834,
-     "end": 165.438,
+     "start": 139.634,
+     "end": 144.888,
      "text": "Two rules come with this. Fake the model in every unit test, so the fast loop stays free."
     },
     {
-     "start": 166.388,
-     "end": 172.397,
+     "start": 145.288,
+     "end": 151.297,
      "text": "And count the lock file as an A I file, because a new S D K version can change how the bot behaves."
     }
    ]
@@ -160,22 +160,22 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 173.597,
-   "end": 195.845,
+   "start": 151.897,
+   "end": 170.845,
    "lines": [
     {
-     "start": 174.397,
-     "end": 183.092,
+     "start": 152.297,
+     "end": 160.142,
      "text": "So, back to the question. Is a one-line prompt change safe to merge? Only after a smoke eval says so."
     },
     {
-     "start": 184.042,
-     "end": 190.06,
+     "start": 160.542,
+     "end": 166.21,
      "text": "Cheap checks run often, and paid checks run rarely. And the filter goes on the job."
     },
     {
-     "start": 191.01,
-     "end": 194.645,
+     "start": 166.61,
+     "end": 170.245,
      "text": "Next: the eval gate, which compares a pull request with main."
     }
    ]

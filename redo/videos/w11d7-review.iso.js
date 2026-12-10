@@ -3,7 +3,7 @@
    links come from Connect along the U and V axes, packets ride the pts that Connect returns.
    The support bot: a customer -V-> your app -U-> the model, with a prompt form -U-> the app and a table of rows on U
    from the model. The analogy: a trainer -U-> a new hire -V-> the fee handbook on a shelf, a customer -V-> the hire.
-   Numbers: Llama 3 8B in bf16 = 16 GB of weights; 2 × 32 × 8 × 128 × 2 = 131,072 bytes of KV cache per token,
+   Numbers: Llama 3.1 8B in bf16 = 16 GB of weights; 2 × 32 × 8 × 128 × 2 = 131,072 bytes of KV cache per token,
    × 131,072 tokens = 16 GiB for one user (w11/kv_calc.py). OpenAI stops all new fine-tuning jobs in December 2026. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
@@ -145,8 +145,8 @@
         D.Model({ x: R.model.x, y: R.model.y, highlight: lt < L[1] }) +
         D.Gpu({ x: R.gpu.x, y: R.gpu.y, memory: mem, highlight: on(1) }) +
         fade(D.Person({ x: R.user2.x, y: R.user2.y, role: 'customer', face: 'right', hold: 'phone', highlight: true }), inA(lt, L[3] + 3));
-      var over = rail('Llama 3 8B in bf16', 'ink', inA(lt, .3));
-      over += name(R.user, 'one user') + P({ x: R.model.x, y: R.model.y - 40, text: 'Llama 3 8B', tone: 'plain' });
+      var over = rail('Llama 3.1 8B in bf16', 'ink', inA(lt, .3));
+      over += name(R.user, 'one user') + P({ x: R.model.x, y: R.model.y - 40, text: 'Llama 3.1 8B', tone: 'plain' });
       over += P({ x: R.gpu.x + 112, y: R.gpu.y + 14, text: 'GPU memory', tone: on(1) ? 'mint' : 'plain' });
       over += fade(name(R.user2, 'a second user', 'sand'), inA(lt, L[3] + 3.3));
       over += col([['weights: 16 GB', 'violet']], 250, -64, lt, .8);
