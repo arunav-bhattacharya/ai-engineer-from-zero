@@ -34,7 +34,7 @@
   // two judges -> the scoreboard
   var Jd = { act: G.person(-252, 56), j1: G.person(-112, -14), j2: G.person(-112, 126), board: G.podium(28, 56) };
   // the ranks -(U)-> the shares
-  var Cv = { tab: G.table(-252, -14, 4, 1), odds: G.odds(-84, 70, 4, 3) };
+  var Cv = { tab: G.table(-280, -28, 4, 1), odds: G.odds(-84, 70, 4, 3, 'U') };
 
   function diamond(lt, o) {
     var a = D.Connect(Dm.q, Dm.kw, {}), b = D.Connect(Dm.q, Dm.vec, {}), c = D.Connect(Dm.kw, Dm.out, {}), d = D.Connect(Dm.vec, Dm.out, {});
@@ -103,8 +103,8 @@
       var BARS = [{ label: 'rank 1', p: .97 }, { label: 'rank 2', p: .95 }, { label: 'rank 3', p: .94 }, { label: 'rank 4', p: .92 }];
       var a = D.Connect(Cv.tab, Cv.odds, {});
       var ents = D.Table({ x: Cv.tab.x, y: Cv.tab.y, rows: 4, cols: 1, hl: n ? [n - 1] : [], highlight: lt < L[1] }) +
-        D.Odds({ x: Cv.odds.x, y: Cv.odds.y, gap: 3, max: 110, pct: false, bars: BARS.slice(0, n), highlight: lt >= L[1] });
-      var over = name(Cv.tab, 'Ranks in one list') + P({ x: Cv.odds.x + 70, y: Cv.odds.y + 62, text: 'Share: 1 / (60 + rank)', tone: 'plain' });
+        D.Odds({ x: Cv.odds.x, y: Cv.odds.y, gap: 3, axis: 'U', max: 110, pct: false, bars: BARS.slice(0, n), highlight: lt >= L[1] });
+      var over = name(Cv.tab, 'Ranks in one list', null, null, -50) + P({ x: Cv.odds.x - 10, y: Cv.odds.y + 84, text: 'Share: 1 / (60 + rank)', tone: 'plain' });
       over += col(0, '60: from the RRF paper', 'violet', inA(lt, f(0, .25)), 'file');
       over += col(1, 'set in a pilot study', 'plain', inA(lt, f(0, .55)));
       over += col(2, 'near the best, not critical', 'sand', inA(lt, f(0, .85)));

@@ -228,7 +228,7 @@ class VectorSlip(Scene):
         self.go(s, 2, FadeIn(m2, shift=UP * 0.2))
         m3 = T(r"Each search fails where the other one works.", 40, GOLD).next_to(m2, DOWN, buff=0.7)
         self.go(s, 3, Write(m3), rt=1.0)
-        nx = T(r"Next: run both, and merge the two lists", 30, DIM).to_edge(DOWN, buff=0.5)
+        nx = T(r"Next: BM25, then the merge of the two lists", 30, DIM).to_edge(DOWN, buff=0.5)
         self.go(s, 4, FadeIn(nx))
         self.close(s)
         self.until(TL["duration"])

@@ -164,7 +164,7 @@
       over += pill(J.vdb.x, G.under(J.vdb) + 34, 'keeps the gist · blurs codes', 'sand', inA(lt, L[1]));
       over += pill(J.lens.x, G.under(J.lens) + 34, 'keeps exact words · misses meaning', 'sand', inA(lt, L[2]));
       over += rail('Each search fails where the other works.', 'violet', inA(lt, L[3]), 0);
-      if (join) over += fade(name(J.rrf, 'next: run both, merge the lists'), inA(lt, L[4] + .3));
+      if (join) over += fade(name(J.rrf, 'next: BM25, then the merge'), inA(lt, L[4] + .3));
       var pk = join ? loop(a.pts, lt, L[4] + .4, 99, 1.2, 'msg', false, 'rect') + loop(b.pts, lt, L[4] + .4, 99, 1.2, 'msg', false, 'rect') : '';
       return { links: (a ? a.svg : '') + (b ? b.svg : ''), ents: ents, packets: pk, over: over };
     }
