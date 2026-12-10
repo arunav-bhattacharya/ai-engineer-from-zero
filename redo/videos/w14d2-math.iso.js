@@ -170,7 +170,7 @@
       over += fade(P({ x: B.vdb.x, y: B.vdb.y - 84, text: '10M chunks · 41 GB', tone: 'mint' }), inA(lt, L[1] + 2));
       over += rail('Where do you start?', 'violet', inA(lt, .3));
       over += rail('Size it before you draw it', 'ink', inA(lt, L[2] + .3), 1);
-      over += col([['Next: System design: agent platform', 'sand']], 200, 72, lt, L[3] + .3);
+      over += col([['Next: the request path, and the offline paths', 'sand']], 200, 72, lt, L[3] + .3);
       var pk = loop(Lk.uv.pts, lt, .6, 99, 1.1, 'req', false, .5) + loop(Lk.vm.pts, lt, 1.4, 99, 1.1, 'mine', false, .5);
       return { links: links(Lk), ents: ents, packets: pk, over: over };
     }

@@ -1,22 +1,22 @@
 {
  "slug": "w03d5-layers",
  "title": "Retry at one layer, with a budget",
- "duration": 208.218,
+ "duration": 177.918,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 23.973,
+   "end": 20.323,
    "lines": [
     {
-     "start": 0.8,
-     "end": 13.911,
+     "start": 0.4,
+     "end": 12.361,
      "text": "One user request. The S D K tries three times. Your own retry loop wraps that, and tries three times. A Temporal retry policy wraps that, and tries three times."
     },
     {
-     "start": 15.061,
-     "end": 22.773,
+     "start": 12.861,
+     "end": 19.723,
      "text": "Now the provider has an outage. How many calls reach it, for that one request? Pause, and make a guess."
     }
    ]
@@ -24,22 +24,22 @@
   {
    "id": "multiply",
    "beat": "PREDICT + SHOW",
-   "start": 23.973,
-   "end": 44.774,
+   "start": 20.323,
+   "end": 38.224,
    "lines": [
     {
-     "start": 24.773,
-     "end": 30.136,
+     "start": 20.723,
+     "end": 25.636,
      "text": "Twenty-seven. Each layer multiplies the tries of the layer inside it."
     },
     {
-     "start": 31.085,
-     "end": 35.923,
+     "start": 26.035,
+     "end": 30.873,
      "text": "With five layers of three tries, the count is two hundred forty-three."
     },
     {
-     "start": 36.873,
-     "end": 43.574,
+     "start": 31.273,
+     "end": 37.624,
      "text": "And Open A I warns about this overlap. Failed calls still count against your limits."
     }
    ]
@@ -47,27 +47,27 @@
   {
    "id": "table",
    "beat": "ANALOGY + MAP",
-   "start": 44.774,
-   "end": 82.101,
+   "start": 38.224,
+   "end": 69.801,
    "lines": [
     {
-     "start": 45.574,
-     "end": 54.195,
+     "start": 38.624,
+     "end": 46.545,
      "text": "Think of a dinner booking. You ask your assistant to book a table. The assistant asks the hotel concierge, and the concierge calls the restaurant."
     },
     {
-     "start": 55.145,
-     "end": 65.862,
+     "start": 46.945,
+     "end": 56.412,
      "text": "The line is busy. So the concierge tries three times. The assistant asks the concierge three times. And you ask the assistant three times."
     },
     {
-     "start": 66.812,
-     "end": 70.473,
+     "start": 56.812,
+     "end": 60.473,
      "text": "The restaurant, already too busy to answer, gets twenty-seven calls."
     },
     {
-     "start": 71.423,
-     "end": 80.901,
+     "start": 60.873,
+     "end": 69.201,
      "text": "Map it. You are the Temporal policy. The assistant is your loop. The concierge is the S D K, and the restaurant is the provider."
     }
    ]
@@ -75,17 +75,17 @@
   {
    "id": "one",
    "beat": "NAME",
-   "start": 82.101,
-   "end": 94.677,
+   "start": 69.801,
+   "end": 80.127,
    "lines": [
     {
-     "start": 82.901,
-     "end": 88.518,
+     "start": 70.201,
+     "end": 75.468,
      "text": "So keep the plan simple. Retry at one layer only, and turn the others off."
     },
     {
-     "start": 89.468,
-     "end": 93.477,
+     "start": 75.868,
+     "end": 79.527,
      "text": "One person makes the calls. Everyone else waits for the answer."
     }
    ]
@@ -93,22 +93,22 @@
   {
    "id": "backoff",
    "beat": "SHOW",
-   "start": 94.677,
-   "end": 112.706,
+   "start": 80.127,
+   "end": 95.156,
    "lines": [
     {
-     "start": 95.477,
-     "end": 98.609,
+     "start": 80.527,
+     "end": 83.659,
      "text": "Honor retry after, when the server sends it."
     },
     {
-     "start": 99.559,
-     "end": 104.899,
+     "start": 84.059,
+     "end": 88.949,
      "text": "Otherwise, back off exponentially. The backoff doubles after each failure."
     },
     {
-     "start": 105.849,
-     "end": 111.506,
+     "start": 89.349,
+     "end": 94.556,
      "text": "And add full jitter. You wait a random time, between zero and the backoff."
     }
    ]
@@ -116,22 +116,22 @@
   {
    "id": "caps",
    "beat": "GUARDRAIL",
-   "start": 112.706,
-   "end": 136.463,
+   "start": 95.156,
+   "end": 115.463,
    "lines": [
     {
-     "start": 113.506,
-     "end": 117.934,
+     "start": 95.556,
+     "end": 99.534,
      "text": "Cap the attempts. And cap the total time that a person waits."
     },
     {
-     "start": 118.884,
-     "end": 126.437,
+     "start": 99.934,
+     "end": 107.037,
      "text": "Keep a retry budget. One practitioner guide suggests that retries add at most about ten percent extra traffic."
     },
     {
-     "start": 127.587,
-     "end": 135.263,
+     "start": 107.537,
+     "end": 114.863,
      "text": "Then fall back to a second model or provider, with the same prompt and schema. Or fail fast, with a clear message."
     }
    ]
@@ -139,17 +139,17 @@
   {
    "id": "stream",
    "beat": "BREAK",
-   "start": 136.463,
-   "end": 154.858,
+   "start": 115.463,
+   "end": 131.608,
    "lines": [
     {
-     "start": 137.263,
-     "end": 145.56,
+     "start": 115.863,
+     "end": 123.81,
      "text": "One case slips past all of this. Remember the Streaming lesson: a stream can break halfway, after H T T P two hundred."
     },
     {
-     "start": 146.51,
-     "end": 153.658,
+     "start": 124.21,
+     "end": 131.008,
      "text": "That failure never reaches the retry logic of the S D K. Your own code decides, from what the user already saw."
     }
    ]
@@ -157,32 +157,32 @@
   {
    "id": "script",
    "beat": "SHOW",
-   "start": 154.858,
-   "end": 194.518,
+   "start": 131.608,
+   "end": 167.018,
    "lines": [
     {
-     "start": 155.658,
-     "end": 164.268,
+     "start": 132.008,
+     "end": 140.268,
      "text": "The lesson script puts these rules in one short loop. It turns the S D K retries off, so you can watch a loop that you wrote do the work."
     },
     {
-     "start": 165.218,
-     "end": 171.445,
+     "start": 140.668,
+     "end": 146.545,
      "text": "First, it looks for a spend cap inside the error body. If the cap is there, the loop stops at once."
     },
     {
-     "start": 172.395,
-     "end": 180.673,
+     "start": 146.945,
+     "end": 154.873,
      "text": "Retryable errors, such as the overloaded error, wait. They use retry after when the server sends it, and full jitter when it does not."
     },
     {
-     "start": 181.623,
-     "end": 187.957,
+     "start": 155.273,
+     "end": 161.607,
      "text": "Any other status error, such as a four hundred or a four oh one, prints its request id and fails fast."
     },
     {
-     "start": 188.907,
-     "end": 193.318,
+     "start": 162.007,
+     "end": 166.418,
      "text": "And after the last try, the script falls back to the local model, through the shared helper."
     }
    ]
@@ -190,17 +190,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 194.518,
-   "end": 208.218,
+   "start": 167.018,
+   "end": 177.918,
    "lines": [
     {
-     "start": 195.318,
-     "end": 200.011,
+     "start": 167.418,
+     "end": 171.761,
      "text": "Back to the dinner booking. One person calls, and waits longer each time."
     },
     {
-     "start": 200.961,
-     "end": 207.018,
+     "start": 172.161,
+     "end": 177.318,
      "text": "One retry layer. Backoff with jitter. A budget, and a fallback."
     }
    ]

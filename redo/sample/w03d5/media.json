@@ -7,563 +7,563 @@
    "slug": "w03d5-bucket",
    "title": "Rate limits are a token bucket",
    "after": 2,
-   "duration": 181.939
+   "duration": 155.889
   },
   {
    "slug": "w03d5-idempotent",
    "title": "Retry without doing it twice",
    "after": 3,
-   "duration": 237.629
+   "duration": 202.229
   },
   {
    "slug": "w03d5-layers",
    "title": "Retry at one layer, with a budget",
    "after": 4,
-   "duration": 208.218
+   "duration": 177.918
   },
   {
    "slug": "w03d5-sort",
    "title": "Sort errors by who has to act",
    "after": 1,
-   "duration": 206.95
+   "duration": 172.15
   }
  ],
  "cues": {
   "w03d5-bucket": [
    [
-    0.8,
-    7.987,
+    0.4,
+    7.237,
     "Your limit says sixty requests per minute. At the top of the minute, your job sends thirty requests in two seconds."
    ],
    [
-    8.937,
-    15.308,
+    7.637,
+    13.158,
     "Thirty is half the limit. Do all thirty get through? Pause, and make a guess."
    ],
    [
-    17.308,
-    22.071,
+    14.158,
+    18.571,
     "Start with what the providers count. Claude measures three things for each model."
    ],
    [
-    23.021,
-    28.832,
+    18.971,
+    23.882,
     "Requests per minute. Input tokens per minute. And output tokens per minute."
    ],
    [
-    29.782,
-    33.514,
+    24.282,
+    28.014,
     "Open A I measures requests and tokens per minute, and per day."
    ],
    [
-    35.514,
-    41.462,
+    29.014,
+    34.612,
     "Now picture a small bucket under a slow tap. The tap adds a little water every moment."
    ],
    [
-    42.412,
-    48.82,
+    35.012,
+    41.07,
     "Each request takes one cup from the bucket. When the bucket is empty, the next request gets a four twenty-nine."
    ],
    [
-    49.77,
-    58.875,
+    41.47,
+    49.775,
     "Map it. The tap is the refill rate. The cup is one unit of allowance, and that unit is the token in the name token bucket."
    ],
    [
-    59.825,
-    65.925,
+    50.175,
+    55.925,
     "For the request limit, a cup is one request. For the token limits, a cup is one text token."
    ],
    [
-    67.925,
-    72.327,
+    56.925,
+    61.327,
     "So sixty requests per minute really means about one request per second."
    ],
    [
-    73.477,
-    80.926,
+    61.827,
+    68.476,
     "Now the burst. Thirty requests in two seconds. The bucket empties, and the rest get a four twenty-nine."
    ],
    [
-    81.876,
-    86.468,
+    68.876,
+    73.118,
     "Your total for the minute looks fine. The bucket does not care about the total."
    ],
    [
-    88.468,
-    96.966,
+    74.118,
+    82.266,
     "Here the providers part ways, and this catches people. Say a request sets max tokens to four thousand, and the model writes three hundred."
    ],
    [
-    97.916,
-    106.629,
+    82.666,
+    91.029,
     "Claude counts toward output tokens per minute only the tokens that the model actually writes. A large max tokens costs nothing against the limit."
    ],
    [
-    107.579,
-    116.943,
+    91.429,
+    100.343,
     "Open A I estimates each request from the larger of max tokens and the expected tokens. So an oversized max tokens can throttle you early."
    ],
    [
-    117.893,
-    123.713,
+    100.743,
+    106.213,
     "In the picture, Open A I takes water for the size of your cup. Claude takes only what you drink."
    ],
    [
-    125.713,
-    133.231,
+    107.213,
+    114.381,
     "A few more rules help. On Claude, cached input tokens that the model reads do not count toward input tokens per minute."
    ],
    [
-    134.181,
-    143.298,
+    114.781,
+    123.198,
     "Sharp spikes can trigger a four twenty-nine below your limits. Claude calls these acceleration limits. The Open A I code is slow down."
    ],
    [
-    144.248,
-    148.195,
+    123.598,
+    127.545,
     "On Open A I, failed requests still count toward your limits per minute."
    ],
    [
-    149.145,
-    154.011,
+    127.945,
+    132.811,
     "And headers such as anthropic rate limit requests remaining let you slow down before you hit the limit."
    ],
    [
-    156.011,
-    159.283,
+    133.811,
+    137.083,
     "So for a big job, never fire everything at once."
    ],
    [
-    160.233,
-    167.133,
+    137.483,
+    143.933,
     "Put the requests on a queue, with a fixed number of workers. Then ramp up slowly, and read the headers as you go."
    ],
    [
-    169.133,
-    173.831,
+    144.933,
+    149.281,
     "Back to the thirty requests. The bucket empties long before the minute ends."
    ],
    [
-    174.781,
-    180.739,
+    149.681,
+    155.289,
     "The limit is a bucket that refills at a steady rate. Spread your calls out, and watch the headers."
    ]
   ],
   "w03d5-idempotent": [
    [
-    0.8,
-    7.546,
+    0.4,
+    6.796,
     "A plain model call only turns text into text. A retry of it costs tokens, and nothing else."
    ],
    [
-    8.696,
-    14.271,
+    7.296,
+    12.371,
     "So when can a retry of a model step cost you twice? Pause, and make a guess."
    ],
    [
-    16.271,
-    22.192,
+    13.371,
+    18.492,
     "When the call sits inside a step with a side effect. A card charge. An email."
    ],
    [
-    23.142,
-    29.368,
+    18.892,
+    24.768,
     "You already know the fix from payments. A retry is safe only if a second run of the action is harmless."
    ],
    [
-    30.518,
-    36.182,
+    25.268,
+    30.582,
     "So you send a unique id with the action, an idempotency key. The receiver stores it."
    ],
    [
-    37.132,
-    42.755,
+    30.982,
+    36.255,
     "If the same key arrives again, the receiver returns the first result. It does not act twice."
    ],
    [
-    44.755,
-    51.182,
+    37.255,
+    42.982,
     "Back to the busy helpline. You call to cancel an order, and the line drops. Did the cancel go through?"
    ],
    [
-    52.582,
-    58.333,
+    43.682,
+    49.083,
     "You call again, and you give the order number. The agent finds it, and says: already done."
    ],
    [
-    59.283,
-    68.424,
+    49.483,
+    57.474,
     "Map it. The order number is the idempotency key. The agent who checks the number is the receiver. And the second call is the retry."
    ],
    [
-    70.424,
-    76.73,
+    58.474,
+    64.08,
     "The picture breaks in one place. The agent gives the same answer twice. A model does not."
    ],
    [
-    77.68,
-    85.825,
+    64.48,
+    71.825,
     "Two tries give two different answers. So once you accept a reply, store it. Never generate it again when the step runs again."
    ],
    [
-    86.775,
-    93.792,
+    72.225,
+    78.892,
     "And a timeout does not mean that the request failed. The model can finish anyway, and you still get the bill."
    ],
    [
-    94.742,
-    103.319,
+    79.292,
+    87.419,
     "This course found no idempotency key header in the docs, for Claude Messages or Open A I Responses. So the key belongs on your own side effect."
    ],
    [
-    105.319,
-    115.532,
+    88.419,
+    97.832,
     "Now a real shape. A nightly workflow reads each new dispute note, with fake data. A model labels the note, and then the workflow opens a case."
    ],
    [
-    116.482,
-    124.677,
+    98.232,
+    106.077,
     "The first version does both in one Temporal Activity. Temporal saves the result of each Activity, and retries a failed one for you."
    ],
    [
-    125.627,
-    134.659,
+    106.477,
+    114.809,
     "Say the case call times out. Temporal retries the whole Activity, so the model runs again. Another bill, and maybe a different label."
    ],
    [
-    136.659,
-    143.031,
+    115.809,
+    121.831,
     "Split the step into two Activities. The model call changes nothing, so a retry of it is safe."
    ],
    [
-    143.981,
-    152.432,
+    122.231,
+    130.332,
     "The case call is the only step that changes the world. The workflow records each result once, so a replay never calls the model again."
    ],
    [
-    153.382,
-    161.355,
+    130.732,
+    138.355,
     "Give the case call a key that stays the same across retries. The workflow id plus the step name works, because it is fixed for this run."
    ],
    [
-    163.355,
-    171.043,
+    139.355,
+    146.693,
     "Inside the model Activity, set the max retries of the S D K to zero. Temporal owns the retries now."
    ],
    [
-    172.193,
-    182.603,
+    147.193,
+    156.803,
     "Then sort the errors. A four hundred, four oh one, four oh three, or a spend-cap four twenty-nine never recovers. Mark them as non-retryable."
    ],
    [
-    183.553,
-    189.426,
+    157.203,
+    162.726,
     "This matters more than it looks. The default retry policy of Temporal retries with no limit."
    ],
    [
-    190.376,
-    195.686,
+    163.126,
+    168.436,
     "A spend-cap four twenty-nine inside it retries until access resumes, at the start of next month."
    ],
    [
-    197.686,
-    203.135,
+    169.436,
+    174.535,
     "Now walk a bad night through it. The model answers, and the workflow records the label."
    ],
    [
-    204.285,
-    212.354,
+    175.035,
+    182.254,
     "Then the case call times out, after the case system created the case anyway. How many cases do you get? Make a guess."
    ],
    [
-    215.554,
-    223.743,
+    184.554,
+    191.943,
     "One. Temporal retries only the case call, with the same key. The case system returns the case that it already made."
    ],
    [
-    224.693,
-    228.902,
+    192.343,
+    195.652,
     "One label. One case. One model bill."
    ],
    [
-    230.902,
-    232.648,
+    196.652,
+    198.398,
     "Retry the model call freely."
    ],
    [
-    233.598,
-    236.429,
+    198.798,
+    201.629,
     "Give every side effect a key, so it happens once."
    ]
   ],
   "w03d5-layers": [
    [
-    0.8,
-    13.911,
+    0.4,
+    12.361,
     "One user request. The S D K tries three times. Your own retry loop wraps that, and tries three times. A Temporal retry policy wraps that, and tries three times."
    ],
    [
-    15.061,
-    22.773,
+    12.861,
+    19.723,
     "Now the provider has an outage. How many calls reach it, for that one request? Pause, and make a guess."
    ],
    [
-    24.773,
-    30.136,
+    20.723,
+    25.636,
     "Twenty-seven. Each layer multiplies the tries of the layer inside it."
    ],
    [
-    31.085,
-    35.923,
+    26.035,
+    30.873,
     "With five layers of three tries, the count is two hundred forty-three."
    ],
    [
-    36.873,
-    43.574,
+    31.273,
+    37.624,
     "And Open A I warns about this overlap. Failed calls still count against your limits."
    ],
    [
-    45.574,
-    54.195,
+    38.624,
+    46.545,
     "Think of a dinner booking. You ask your assistant to book a table. The assistant asks the hotel concierge, and the concierge calls the restaurant."
    ],
    [
-    55.145,
-    65.862,
+    46.945,
+    56.412,
     "The line is busy. So the concierge tries three times. The assistant asks the concierge three times. And you ask the assistant three times."
    ],
    [
-    66.812,
-    70.473,
+    56.812,
+    60.473,
     "The restaurant, already too busy to answer, gets twenty-seven calls."
    ],
    [
-    71.423,
-    80.901,
+    60.873,
+    69.201,
     "Map it. You are the Temporal policy. The assistant is your loop. The concierge is the S D K, and the restaurant is the provider."
    ],
    [
-    82.901,
-    88.518,
+    70.201,
+    75.468,
     "So keep the plan simple. Retry at one layer only, and turn the others off."
    ],
    [
-    89.468,
-    93.477,
+    75.868,
+    79.527,
     "One person makes the calls. Everyone else waits for the answer."
    ],
    [
-    95.477,
-    98.609,
+    80.527,
+    83.659,
     "Honor retry after, when the server sends it."
    ],
    [
-    99.559,
-    104.899,
+    84.059,
+    88.949,
     "Otherwise, back off exponentially. The backoff doubles after each failure."
    ],
    [
-    105.849,
-    111.506,
+    89.349,
+    94.556,
     "And add full jitter. You wait a random time, between zero and the backoff."
    ],
    [
-    113.506,
-    117.934,
+    95.556,
+    99.534,
     "Cap the attempts. And cap the total time that a person waits."
    ],
    [
-    118.884,
-    126.437,
+    99.934,
+    107.037,
     "Keep a retry budget. One practitioner guide suggests that retries add at most about ten percent extra traffic."
    ],
    [
-    127.587,
-    135.263,
+    107.537,
+    114.863,
     "Then fall back to a second model or provider, with the same prompt and schema. Or fail fast, with a clear message."
    ],
    [
-    137.263,
-    145.56,
+    115.863,
+    123.81,
     "One case slips past all of this. Remember the Streaming lesson: a stream can break halfway, after H T T P two hundred."
    ],
    [
-    146.51,
-    153.658,
+    124.21,
+    131.008,
     "That failure never reaches the retry logic of the S D K. Your own code decides, from what the user already saw."
    ],
    [
-    155.658,
-    164.268,
+    132.008,
+    140.268,
     "The lesson script puts these rules in one short loop. It turns the S D K retries off, so you can watch a loop that you wrote do the work."
    ],
    [
-    165.218,
-    171.445,
+    140.668,
+    146.545,
     "First, it looks for a spend cap inside the error body. If the cap is there, the loop stops at once."
    ],
    [
-    172.395,
-    180.673,
+    146.945,
+    154.873,
     "Retryable errors, such as the overloaded error, wait. They use retry after when the server sends it, and full jitter when it does not."
    ],
    [
-    181.623,
-    187.957,
+    155.273,
+    161.607,
     "Any other status error, such as a four hundred or a four oh one, prints its request id and fails fast."
    ],
    [
-    188.907,
-    193.318,
+    162.007,
+    166.418,
     "And after the last try, the script falls back to the local model, through the shared helper."
    ],
    [
-    195.318,
-    200.011,
+    167.418,
+    171.761,
     "Back to the dinner booking. One person calls, and waits longer each time."
    ],
    [
-    200.961,
-    207.018,
+    172.161,
+    177.318,
     "One retry layer. Backoff with jitter. A budget, and a fallback."
    ]
   ],
   "w03d5-sort": [
    [
-    0.8,
-    7.266,
+    0.4,
+    6.516,
     "Your batch job fails three ways in one night. A four hundred, a five twenty-nine, and a four twenty-nine."
    ],
    [
-    8.216,
-    13.924,
+    6.916,
+    12.274,
     "Your loop retries all three, five times each. How many of those retries can ever work?"
    ],
    [
-    15.924,
-    23.084,
+    13.274,
+    19.184,
     "Start with the loop that we all wrote once. Catch everything. Sleep. Try again."
    ],
    [
-    24.034,
-    30.394,
+    19.584,
+    25.594,
     "The four hundred fails five times, the same way. The request is broken, and a retry sends it again."
    ],
    [
-    31.344,
-    35.953,
+    25.994,
+    30.253,
     "The four twenty-nine fails five times too. It was a spend cap."
    ],
    [
-    36.903,
-    42.573,
+    30.653,
+    35.973,
     "Only the five twenty-nine clears, on the second try. One error in three was worth a retry."
    ],
    [
-    44.573,
-    46.047,
+    36.973,
+    38.447,
     "Think of a busy helpline."
    ],
    [
-    46.997,
-    54.247,
+    38.847,
+    45.247,
     "A busy signal? Call again in a minute. That is the five twenty-nine, and the plain four twenty-nine."
    ],
    [
-    55.197,
-    64.931,
+    45.647,
+    53.981,
     "Wrong number? Calling again is pointless. Fix the number first. That is the four hundred, four oh one, and four oh four."
    ],
    [
-    65.881,
-    74.122,
+    54.381,
+    61.322,
     "This line is suspended until next month? No call helps. Someone must pay the bill. That is the spend cap."
    ],
    [
-    76.122,
-    81.333,
+    62.322,
+    67.183,
     "So every error gets one question. Who has to act before a retry can work?"
    ],
    [
-    82.733,
-    88.492,
+    67.883,
+    72.742,
     "You fix the request. You wait, then retry. Or a human acts."
    ],
    [
-    89.442,
-    91.935,
+    73.142,
+    75.635,
     "Only the middle group ever gets a retry."
    ],
    [
-    93.935,
-    101.742,
+    76.635,
+    83.642,
     "Now a tempting shortcut. Four twenty-nine means rate limit, so always wait and retry. Right?"
    ],
    [
-    103.142,
-    110.717,
+    84.342,
+    91.117,
     "Wrong. A spend-cap four twenty-nine uses the same status code. It never clears with retries."
    ],
    [
-    111.667,
-    120.034,
+    91.517,
+    99.084,
     "The status alone is not enough. Read the details. On Claude, the error code says enforced spend limit reached."
    ],
    [
-    120.984,
-    126.318,
+    99.484,
+    104.468,
     "And match on the error class or the error type. Never on the message text."
    ],
    [
-    128.318,
-    135.018,
+    105.468,
+    111.718,
     "Make a guess. When your code sees an error, how many tries has the S D K already made?"
    ],
    [
-    138.218,
-    142.277,
+    114.018,
+    117.627,
     "Three. The first try, plus two retries by default."
    ],
    [
-    143.227,
-    150.465,
+    118.027,
+    124.815,
     "It honors retry after. Without it, it waits about half a second, then doubles the wait, with a little jitter."
    ],
    [
-    151.415,
-    156.422,
+    125.215,
+    129.872,
     "And the default timeout is ten minutes. Your user leaves long before that."
    ],
    [
-    158.422,
-    163.18,
+    130.872,
+    135.631,
     "So set the timeout and the max retries yourself, when you build the client."
    ],
    [
-    164.13,
-    175.359,
+    136.031,
+    146.559,
     "Catch the most specific class first. In the anthropic package, the overloaded error is its own class. A catch of the internal server error alone misses it."
    ],
    [
-    176.309,
-    182.884,
+    146.959,
+    153.184,
     "And a spend-cap four twenty-nine fails both S D K retries. Your code must spot it, and stop."
    ],
    [
-    184.884,
-    191.461,
+    154.184,
+    159.961,
     "Back to that night. Three errors, and one question for each. Who has to act?"
    ],
    [
-    192.861,
-    199.115,
+    160.661,
+    166.015,
     "Fix the request. Wait and retry. Or stop, and call a human."
    ],
    [
-    200.065,
-    205.75,
+    166.415,
+    171.55,
     "Sort every error first. Then retry only what clears with time."
    ]
   ]
@@ -572,195 +572,195 @@
   "w03d5-bucket": {
    "algieba": [
     [
-     0.8,
+     0.4,
      2.438
     ],
     [
-     3.938,
+     3.188,
      3.899
     ],
     [
-     8.937,
+     7.637,
      1.678
     ],
     [
-     11.316,
+     9.666,
      1.201
     ],
     [
-     13.617,
+     11.467,
      1.542
     ],
     [
-     17.308,
+     14.158,
      1.602
     ],
     [
-     19.61,
+     16.11,
      2.31
     ],
     [
-     23.021,
+     18.971,
      1.089
     ],
     [
-     25.009,
+     20.509,
      1.232
     ],
     [
-     27.141,
+     22.191,
      1.541
     ],
     [
-     29.782,
+     24.282,
      3.582
     ],
     [
-     35.514,
+     29.014,
      2.576
     ],
     [
-     38.79,
+     31.94,
      2.522
     ],
     [
-     42.412,
+     35.012,
      2.113
     ],
     [
-     45.225,
+     37.475,
      3.445
     ],
     [
-     49.77,
+     41.47,
      0.565
     ],
     [
-     51.236,
+     42.486,
      1.588
     ],
     [
-     53.524,
+     44.424,
      5.201
     ],
     [
-     59.825,
+     50.175,
      2.72
     ],
     [
-     63.245,
+     53.245,
      2.53
     ],
     [
-     67.925,
+     56.925,
      4.252
     ],
     [
-     73.477,
+     61.827,
      0.873
     ],
     [
-     75.25,
+     63.15,
      1.744
     ],
     [
-     77.695,
+     65.245,
      3.081
     ],
     [
-     81.876,
+     68.876,
      2.049
     ],
     [
-     84.625,
+     71.275,
      1.693
     ],
     [
-     88.468,
+     74.118,
      2.702
     ],
     [
-     91.87,
+     77.17,
      4.946
     ],
     [
-     97.916,
+     82.666,
      5.026
     ],
     [
-     103.642,
+     88.042,
      2.837
     ],
     [
-     107.579,
+     91.429,
      4.861
     ],
     [
-     113.339,
+     96.739,
      3.454
     ],
     [
-     117.893,
+     100.743,
      3.319
     ],
     [
-     121.912,
+     104.412,
      1.651
     ],
     [
-     125.713,
+     107.213,
      1.366
     ],
     [
-     127.779,
+     108.93,
      5.301
     ],
     [
-     134.181,
+     114.781,
      3.258
     ],
     [
-     138.139,
+     118.389,
      1.919
     ],
     [
-     140.758,
+     120.658,
      2.39
     ],
     [
-     144.248,
+     123.598,
      3.797
     ],
     [
-     149.145,
+     127.945,
      4.716
     ],
     [
-     156.011,
+     133.811,
      3.122
     ],
     [
-     160.233,
+     137.483,
      3.179
     ],
     [
-     164.311,
+     141.111,
      2.672
     ],
     [
-     169.133,
+     144.933,
      1.406
     ],
     [
-     171.238,
+     146.688,
      2.443
     ],
     [
-     174.781,
+     149.681,
      2.641
     ],
     [
-     178.123,
+     152.673,
      2.466
     ]
    ]
@@ -768,271 +768,271 @@
   "w03d5-idempotent": {
    "algieba": [
     [
-     0.8,
+     0.4,
      2.687
     ],
     [
-     4.187,
+     3.437,
      3.209
     ],
     [
-     8.696,
+     7.296,
      2.871
     ],
     [
-     12.667,
+     10.767,
      1.454
     ],
     [
-     16.271,
+     13.371,
      2.621
     ],
     [
-     19.592,
+     16.342,
      0.878
     ],
     [
-     21.37,
+     17.67,
      0.671
     ],
     [
-     23.142,
+     18.892,
      1.772
     ],
     [
-     25.614,
+     21.014,
      3.604
     ],
     [
-     30.518,
+     25.268,
      3.701
     ],
     [
-     34.919,
+     29.319,
      1.112
     ],
     [
-     37.132,
+     30.982,
      3.655
     ],
     [
-     41.487,
+     34.987,
      1.119
     ],
     [
-     44.755,
+     37.255,
      1.311
     ],
     [
-     46.766,
+     38.916,
      2.463
     ],
     [
-     49.929,
+     41.73,
      1.103
     ],
     [
-     52.582,
+     43.682,
      2.085
     ],
     [
-     55.367,
+     46.117,
      2.816
     ],
     [
-     59.283,
+     49.483,
      0.535
     ],
     [
-     60.718,
+     50.468,
      2.31
     ],
     [
-     63.728,
+     53.128,
      2.048
     ],
     [
-     66.476,
+     55.526,
      1.798
     ],
     [
-     70.424,
+     58.474,
      1.701
     ],
     [
-     72.825,
+     60.525,
      1.892
     ],
     [
-     75.417,
+     62.767,
      1.163
     ],
     [
-     77.68,
+     64.48,
      1.793
     ],
     [
-     80.373,
+     66.723,
      2.009
     ],
     [
-     83.082,
+     69.082,
      2.592
     ],
     [
-     86.775,
+     72.225,
      3.088
     ],
     [
-     90.562,
+     75.662,
      3.08
     ],
     [
-     94.742,
+     79.292,
      5.696
     ],
     [
-     101.339,
+     85.439,
      1.83
     ],
     [
-     105.319,
+     88.419,
      1.156
     ],
     [
-     107.374,
+     90.024,
      3.991
     ],
     [
-     112.065,
+     94.365,
      3.317
     ],
     [
-     116.482,
+     98.232,
      2.808
     ],
     [
-     119.99,
+     101.39,
      4.536
     ],
     [
-     125.627,
+     106.477,
      1.484
     ],
     [
-     127.81,
+     108.31,
      3.598
     ],
     [
-     132.108,
+     112.258,
      2.4
     ],
     [
-     136.659,
+     115.809,
      2.161
     ],
     [
-     139.52,
+     118.32,
      3.361
     ],
     [
-     143.981,
+     122.231,
      3.069
     ],
     [
-     147.749,
+     125.649,
      4.533
     ],
     [
-     153.382,
+     130.732,
      2.932
     ],
     [
-     157.014,
+     134.014,
      4.191
     ],
     [
-     163.355,
+     139.355,
      4.835
     ],
     [
-     168.891,
+     144.541,
      2.002
     ],
     [
-     172.193,
+     147.193,
      1.551
     ],
     [
-     174.644,
+     149.194,
      5.187
     ],
     [
-     180.53,
+     154.73,
      1.923
     ],
     [
-     183.553,
+     157.203,
      1.49
     ],
     [
-     185.743,
+     159.043,
      3.533
     ],
     [
-     190.376,
+     163.126,
      5.16
     ],
     [
-     197.686,
+     169.436,
      1.544
     ],
     [
-     199.931,
+     171.331,
      3.055
     ],
     [
-     204.285,
+     175.035,
      3.89
     ],
     [
-     208.875,
+     179.275,
      1.35
     ],
     [
-     211.326,
+     181.226,
      0.879
     ],
     [
-     215.554,
+     184.554,
      0.517
     ],
     [
-     216.971,
+     185.521,
      3.384
     ],
     [
-     221.055,
+     189.255,
      2.538
     ],
     [
-     224.693,
+     192.343,
      0.704
     ],
     [
-     226.298,
+     193.498,
      0.753
     ],
     [
-     227.951,
+     194.701,
      0.801
     ],
     [
-     230.902,
+     196.652,
      1.596
     ],
     [
-     233.598,
+     198.798,
      2.681
     ]
    ]
@@ -1040,227 +1040,227 @@
   "w03d5-layers": {
    "algieba": [
     [
-     0.8,
+     0.4,
      1.163
     ],
     [
-     2.863,
+     2.013,
      2.322
     ],
     [
-     5.885,
+     4.685,
      3.217
     ],
     [
-     9.802,
+     8.252,
      3.959
     ],
     [
-     15.061,
+     12.861,
      1.96
     ],
     [
-     17.721,
+     15.171,
      2.401
     ],
     [
-     21.222,
+     18.172,
      1.401
     ],
     [
-     24.773,
+     20.723,
      1.465
     ],
     [
-     27.137,
+     22.637,
      2.848
     ],
     [
-     31.085,
+     26.035,
      4.687
     ],
     [
-     36.873,
+     31.273,
      3.286
     ],
     [
-     40.858,
+     34.908,
      2.566
     ],
     [
-     45.574,
+     38.624,
      1.276
     ],
     [
-     47.55,
+     40.25,
      1.706
     ],
     [
-     49.956,
+     42.306,
      4.089
     ],
     [
-     55.145,
+     46.945,
      0.891
     ],
     [
-     57.135,
+     48.385,
      1.958
     ],
     [
-     59.793,
+     50.693,
      2.883
     ],
     [
-     63.376,
+     53.926,
      2.336
     ],
     [
-     66.812,
+     56.812,
      3.511
     ],
     [
-     71.423,
+     60.873,
      0.504
     ],
     [
-     72.828,
+     61.828,
      1.521
     ],
     [
-     75.048,
+     63.698,
      1.246
     ],
     [
-     76.994,
+     65.294,
      3.757
     ],
     [
-     82.901,
+     70.201,
      1.429
     ],
     [
-     85.03,
+     71.98,
      3.338
     ],
     [
-     89.468,
+     75.868,
      1.657
     ],
     [
-     91.825,
+     77.875,
      1.502
     ],
     [
-     95.477,
+     80.527,
      2.982
     ],
     [
-     99.559,
+     84.059,
      1.966
     ],
     [
-     102.425,
+     86.475,
      2.324
     ],
     [
-     105.849,
+     89.349,
      1.185
     ],
     [
-     107.934,
+     90.984,
      3.422
     ],
     [
-     113.506,
+     95.556,
      0.939
     ],
     [
-     115.344,
+     96.944,
      2.439
     ],
     [
-     118.884,
+     99.934,
      1.188
     ],
     [
-     120.972,
+     101.572,
      5.315
     ],
     [
-     127.587,
+     107.537,
      4.523
     ],
     [
-     132.81,
+     112.41,
      2.303
     ],
     [
-     137.263,
+     115.863,
      2.144
     ],
     [
-     140.107,
+     118.357,
      5.304
     ],
     [
-     146.51,
+     124.21,
      3.58
     ],
     [
-     150.791,
+     128.141,
      2.717
     ],
     [
-     155.658,
+     132.008,
      3.386
     ],
     [
-     159.744,
+     135.744,
      4.375
     ],
     [
-     165.218,
+     140.668,
      2.746
     ],
     [
-     168.665,
+     143.765,
      2.631
     ],
     [
-     172.395,
+     146.945,
      2.851
     ],
     [
-     175.946,
+     150.146,
      4.577
     ],
     [
-     181.623,
+     155.273,
      6.184
     ],
     [
-     188.907,
+     162.007,
      4.261
     ],
     [
-     195.318,
+     167.418,
      1.293
     ],
     [
-     197.31,
+     169.06,
      2.55
     ],
     [
-     200.961,
+     172.161,
      1.6
     ],
     [
-     203.461,
+     174.211,
      1.095
     ],
     [
-     205.456,
+     175.756,
      1.412
     ]
    ]
@@ -1268,279 +1268,279 @@
   "w03d5-sort": {
    "algieba": [
     [
-     0.8,
+     0.4,
      2.558
     ],
     [
-     4.058,
+     3.308,
      3.058
     ],
     [
-     8.216,
+     6.916,
      2.868
     ],
     [
-     11.784,
+     10.134,
      1.99
     ],
     [
-     15.924,
+     13.274,
      2.335
     ],
     [
-     18.959,
+     15.959,
      0.86
     ],
     [
-     20.719,
+     17.269,
      0.591
     ],
     [
-     22.21,
+     18.31,
      0.724
     ],
     [
-     24.034,
+     19.584,
      2.502
     ],
     [
-     27.236,
+     22.436,
      3.008
     ],
     [
-     31.344,
+     25.994,
      2.483
     ],
     [
-     34.527,
+     28.827,
      1.275
     ],
     [
-     36.903,
+     30.653,
      2.57
     ],
     [
-     40.173,
+     33.573,
      2.25
     ],
     [
-     44.573,
+     36.973,
      1.324
     ],
     [
-     46.997,
+     38.847,
      1.088
     ],
     [
-     49.185,
+     40.535,
      0.997
     ],
     [
-     50.882,
+     41.882,
      3.215
     ],
     [
-     55.197,
+     45.647,
      0.896
     ],
     [
-     57.193,
+     47.143,
      1.417
     ],
     [
-     59.509,
+     49.009,
      1.253
     ],
     [
-     61.663,
+     50.713,
      3.118
     ],
     [
-     65.881,
+     54.381,
      2.008
     ],
     [
-     68.988,
+     56.988,
      0.985
     ],
     [
-     70.874,
+     58.424,
      1.193
     ],
     [
-     72.767,
+     59.966,
      1.206
     ],
     [
-     76.122,
+     62.322,
      1.967
     ],
     [
-     78.789,
+     64.639,
      2.394
     ],
     [
-     82.733,
+     67.883,
      1.116
     ],
     [
-     84.75,
+     69.45,
      1.584
     ],
     [
-     87.234,
+     71.484,
      1.108
     ],
     [
-     89.442,
+     73.142,
      2.343
     ],
     [
-     93.935,
+     76.635,
      1.904
     ],
     [
-     96.74,
+     78.99,
      3.787
     ],
     [
-     101.227,
+     83.127,
      0.365
     ],
     [
-     103.142,
+     84.342,
      0.547
     ],
     [
-     104.589,
+     85.339,
      3.398
     ],
     [
-     108.688,
+     89.088,
      1.879
     ],
     [
-     111.667,
+     91.517,
      2.185
     ],
     [
-     114.552,
+     94.052,
      0.909
     ],
     [
-     116.361,
+     95.411,
      3.523
     ],
     [
-     120.984,
+     99.484,
      2.922
     ],
     [
-     124.606,
+     102.756,
      1.561
     ],
     [
-     128.318,
+     105.468,
      0.797
     ],
     [
-     130.015,
+     106.715,
      4.853
     ],
     [
-     138.218,
+     114.018,
      0.493
     ],
     [
-     139.611,
+     114.961,
      2.516
     ],
     [
-     143.227,
+     118.027,
      1.358
     ],
     [
-     145.485,
+     119.835,
      4.83
     ],
     [
-     151.415,
+     125.215,
      2.381
     ],
     [
-     154.496,
+     127.946,
      1.777
     ],
     [
-     158.422,
+     130.872,
      4.608
     ],
     [
-     164.13,
+     136.031,
      2.195
     ],
     [
-     167.025,
+     138.575,
      4.303
     ],
     [
-     172.029,
+     143.229,
      3.18
     ],
     [
-     176.309,
+     146.959,
      3.991
     ],
     [
-     181.0,
+     151.3,
      1.734
     ],
     [
-     184.884,
+     154.184,
      0.985
     ],
     [
-     186.769,
+     155.619,
      2.711
     ],
     [
-     190.18,
+     158.68,
      1.131
     ],
     [
-     192.861,
+     160.661,
      1.042
     ],
     [
-     194.804,
+     162.154,
      1.355
     ],
     [
-     197.058,
+     163.958,
      1.907
     ],
     [
-     200.065,
+     166.415,
      1.853
     ],
     [
-     203.019,
+     168.819,
      2.582
     ]
    ]
   }
  },
  "vlen": {
-  "w03d5-bucket": "3:01",
-  "w03d5-idempotent": "3:57",
-  "w03d5-layers": "3:28",
-  "w03d5-sort": "3:26"
+  "w03d5-bucket": "2:35",
+  "w03d5-idempotent": "3:22",
+  "w03d5-layers": "2:57",
+  "w03d5-sort": "2:52"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w03d5.mp3",
-    "duration": 526.18,
+    "duration": 527.77,
     "chapters": [
      {
       "title": "Red at two a.m.",

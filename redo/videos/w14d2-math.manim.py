@@ -186,6 +186,6 @@ class MathOutLoud(Scene):
         pic = VGroup(boxes, arrows, tags).next_to(a1, DOWN, buff=0.6)
         m = T("Size it before you draw it.", 40, GREEN).next_to(pic, DOWN, buff=0.5)
         self.go(s, 2, FadeIn(boxes), Create(arrows), LaggedStart(*[FadeIn(t) for t in tags], lag_ratio=0.4), Write(m), rt=1.4)
-        n = T("Next: System design: agent platform", 28, GOLD).to_edge(DOWN, buff=0.5)
+        n = T("Next: the request path, and the offline paths", 28, GOLD).to_edge(DOWN, buff=0.5)
         self.go(s, 3, FadeIn(n), rt=0.5)
         self.close(s)
