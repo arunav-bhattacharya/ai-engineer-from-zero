@@ -10,7 +10,7 @@ spec = importlib.util.spec_from_file_location("rebuild", Path(__file__).parent /
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
-SCORES = {"received": 3.0, "declined": 2.0, "lost": 0.0}   # from the Lesson 2 worked example
+SCORES = {"received": 3.0, "declined": 2.0, "lost": 0.0}   # from the worked example of Next-token prediction
 KEYS = [[1.0, 0.0, 0.0], [0.0, 0.1, 1.0], [0.2, 1.0, 0.0], [0.0, 0.2, 0.8], [0.5, 0.0, 0.3]]
 VALUES = [[1.0, 0.0], [0.0, 0.2], [0.1, 1.0], [0.0, 0.1], [0.4, 0.0]]   # from toy_attention.py
 
