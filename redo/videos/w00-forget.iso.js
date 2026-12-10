@@ -37,7 +37,7 @@
   // the token loop: the text so far as bricks along V, the model -V-> the odds
   var WORDS = ['Your', 'bill', 'is', 'due', 'on', 'the'];
   var brick = function (i) { return { x: -336 + 56 * i, y: 56 - 28 * i }; };
-  var T = { llm: G.model(-14, 105), odds: G.odds(154, 21, 3, 3) };
+  var T = { llm: G.model(56, -28), odds: G.odds(252, 70, 3, 3, 'U') };                    // the model -U(14)-> the odds (a falling row, along U)
   var BARS = [{ label: '15th', p: .30 }, { label: '1st', p: .20 }, { label: 'last', p: .08 }];
   // training: the text -U-> training -V-> the model; your chat -U-> the model
   var W = { web: G.globe(-252, -14), train: G.hourglass(-140, 42), llm: G.model(28, -42), chat: G.app(196, 42) };
@@ -99,8 +99,8 @@
       var ents = WORDS.map(function (w, i) { var b = brick(i); return fade(D.Brick({ x: b.x, y: b.y, n: 2, label: w, mat: 'purple' }), inA(lt, L[1] - .6 + i * .12)); }).join('') +
         (pick ? fade(D.Brick({ x: brick(6).x, y: brick(6).y, n: 2, label: '15th', mat: 'green', highlight: lt < L[3] }), inA(lt, L[2] + .4)) : '') +
         D.Model({ x: T.llm.x, y: T.llm.y, mat: 'blue', highlight: lt < L[1] || (lt >= L[2] && lt < L[3]), glow: lt < L[1] }) +
-        (odds ? fade(D.Odds({ x: T.odds.x, y: T.odds.y, gap: 3, max: 150, pct: true, bars: BARS, pick: pick ? 0 : null, highlight: lt >= L[1] && lt < L[2] }), inA(lt, L[1] + .3)) : '');
-      var over = name(T.llm, 'The model: a fixed function', null, lt < L[1] ? 'mint' : 'plain') + pill(T.odds.x + 70, T.odds.y + 62, 'next-token odds', 'plain', inA(lt, L[1] + .3));
+        (odds ? fade(D.Odds({ x: T.odds.x, y: T.odds.y, axis: 'U', gap: 3, max: 150, pct: true, bars: BARS, pick: pick ? 0 : null, highlight: lt >= L[1] && lt < L[2] }), inA(lt, L[1] + .3)) : '');
+      var over = name(T.llm, 'The model', null, lt < L[1] ? 'mint' : 'plain') + pill(T.odds.x + 10, T.odds.y + 70, 'next-token odds', 'plain', inA(lt, L[1] + .3));
       over += pill(-250, -62, 'the text so far', 'violet', inA(lt, L[1] - .6));
       over += rail('a fixed math function: text in, odds out', 'sand', inA(lt, L[0]), 0);
       over += pill(RX, -120, 'pick one, add it, go again', 'mint', inA(lt, L[2] + .4));
@@ -183,7 +183,8 @@
     moral: function (lt, L) {
       var parts = [SYS, part(5, 'my name is Sam', 'yellow'), part(4, 'nice to meet you', 'green'), part(4, 'what is my name?', 'yellow')];
       var p = callLine(lt, { you: true, tray: true, parts: parts, hi: { app: lt >= L[2] && lt < L[3], llm: lt >= L[1] && lt < L[2], win: lt < L[1] } }), over = p.over;
-      over += rail('call 2 knows only what your code sends', 'ink', inA(lt, L[0]), 0);
+      over += rail('call 2 knows only what your code sends', 'ink', during(lt, L[0], L[4]), 0);
+      over += rail('next: RAG, look it up first', 'sand', inA(lt, L[4]), 0);
       over += chat(YOU_SAY.x, YOU_SAY.y, 'What is my name?', 'person', inA(lt, L[0] + .2));
       over += chat(BOT_SAY.x, BOT_SAY.y, 'Your name is Sam.', 'bot', inA(lt, L[0] + 3), { verdict: 'right' });
       over += pill(RX, RY[0], 'the model: fixed, forgets every call', 'sand', inA(lt, L[1]));

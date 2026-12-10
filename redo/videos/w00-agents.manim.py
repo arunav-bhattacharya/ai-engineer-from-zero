@@ -247,5 +247,7 @@ class ModelAsksCodeActs(Scene):
         self.play(FadeIn(ans), run_time=0.6)
         m = T("The model asks. Your code acts.", 44, GREEN).to_edge(DOWN, buff=0.6)
         self.go(s, 2, Write(m), rt=1.0)
+        nx = T("Next: beyond one agent.", 32, DIM).move_to(DOWN * 0.8)
+        self.go(s, 3, FadeOut(VGroup(q, chain, ca, ans)), m.animate.move_to(UP * 0.4), FadeIn(nx, shift=UP * 0.1), rt=1.0)
         self.close(s)
         self.until(TL["duration"])

@@ -182,7 +182,8 @@
     },
     moral: function (lt, L) {
       var p = testLine(lt, { rows: 5, status: lt >= L[0] + 1.5 ? ['ok', 'ok', 'ok', 'ok', 'ok'] : null, hiTab: lt < L[1], hiGate: lt >= L[0] + 1.5 && lt < L[1], hiApp: lt >= L[1] && lt < L[2], tabName: 'The eval set' }), over = p.over;
-      over += rail('back to the prompt change', 'ink', inA(lt, L[0]), 0);
+      over += rail('back to the prompt change', 'ink', during(lt, L[0], L[3]), 0);
+      over += rail('next: agents, the model asks and your code acts', 'sand', inA(lt, L[3]), 0);
       over += pill(RX, RY[1], 'run the eval set: nothing else broke', 'mint', inA(lt, L[0] + 2));
       over += pill(RX, RY[2], 'on every change: prompt · model · retrieval', 'violet', inA(lt, L[1]));
       over += pill(RX, RY[3], 'like CI on every commit', 'sand', inA(lt, at(L, 1, .6)));

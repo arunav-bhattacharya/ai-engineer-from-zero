@@ -193,5 +193,7 @@ class WhyItForgets(Scene):
         self.go(s, 2, FadeIn(m2, shift=UP * 0.1))
         m3 = T("The model writes. Your code remembers.", 40, GREEN).to_edge(DOWN, buff=0.7)
         self.go(s, 3, Write(m3))
+        nx = T("Next: RAG. Look it up first, then answer.", 32, DIM).move_to(DOWN * 0.8)
+        self.go(s, 4, FadeOut(VGroup(q, w, m1, m2)), m3.animate.move_to(UP * 0.4), FadeIn(nx, shift=UP * 0.1), rt=1.0)
         self.close(s)
         self.until(TL["duration"])

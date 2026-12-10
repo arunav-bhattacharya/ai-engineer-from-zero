@@ -224,7 +224,8 @@
       var p = trip(lt, { tool: 1, pay: 1, gate: 1, status: lt >= c2 + 1.4 ? ['ok', null, null] : null,
         hi: { cust: lt < L[1], llm: (lt >= L[1] && lt < c1 + .6) || lt >= L[2], gate: lt >= c1 + .6 && lt < c2, tool: lt >= c2 && lt < c3, app: lt >= L[2] } }), over = p.over, g = legs(p, true);
       over += chat(CUST_SAY.x, CUST_SAY.y, 'Did my payment go through?', 'person', inA(lt, L[0] + .2));
-      over += rail('back to the payment question', 'ink', inA(lt, L[0]), 0);
+      over += rail('back to the payment question', 'ink', during(lt, L[0], L[3]), 0);
+      over += rail('next: beyond one agent', 'sand', inA(lt, L[3]), 0);
       over += pill(BOT_SAY.x, BOT_SAY.y, 'get_payment_status · P123', 'violet', during(lt, L[1], c4));
       over += pill(RX, RY[0], 'checks the user', 'sand', inA(lt, c1 + .6));
       over += pill(RX, RY[1], 'runs the lookup', 'sand', inA(lt, c2));

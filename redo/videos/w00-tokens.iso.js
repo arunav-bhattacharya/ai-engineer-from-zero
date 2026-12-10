@@ -42,14 +42,14 @@
   // the loop: the text so far as bricks along V, the model -V-> the odds
   var WORDS = ['Your', 'bill', 'is', 'due', 'on', 'the'];
   var brick = function (i) { return { x: -336 + 56 * i, y: 56 - 28 * i }; };
-  var T = { llm: G.model(-14, 105), odds: G.odds(154, 21, 3, 3) };
+  var T = { llm: G.model(56, -28), odds: G.odds(252, 70, 3, 3, 'U') };                    // the model -U(14)-> the odds (a falling row, along U)
   var BARS = [{ label: '15th', p: .30 }, { label: '1st', p: .20 }, { label: 'last', p: .08 }];
-  // the raffle: the box of tickets -V-> the draw
-  var R = { box: G.odds(-56, 28, 3, 4), dice: G.dice(140, -70) };
+  // the raffle: the box of tickets -U-> the draw
+  var R = { box: G.odds(-98, -7, 3, 4, 'U'), dice: G.dice(98, 91) };                     // the tickets -U(14)-> the draw
   var TICKETS = [{ label: '15th', p: .30, t: '30 tickets' }, { label: '1st', p: .20, t: '20 tickets' }, { label: 'last', p: .08, t: '8 tickets' }];
   var DRAWS = [0, 0, 1, 0, 2, 0, 1, 0, 0, 1], FACE = [5, 3, 1];
-  // temperature: the dial -V-> the odds -V-> the draw
-  var M = { dial: G.gauge(-210, 77), odds: G.odds(-14, -21, 3, 3), dice: G.dice(182, -119) };
+  // temperature: the dial -U-> the odds -U-> the draw
+  var M = { dial: G.gauge(-210, -49), odds: G.odds(-14, 49, 3, 3, 'U'), dice: G.dice(182, 147) };     // the dial -U(14)-> the odds -U(14)-> the draw
   // the batch: your request and other requests -> the server -> the completions
   var B = { you: G.person(-210, -63), others: G.person(-210, 105), gpu: G.gpu(-42, 21), table: G.table(126, -63, 4, 3) };
 
@@ -118,8 +118,8 @@
         (pick ? fade(D.Brick({ x: brick(6).x, y: brick(6).y, n: 2, label: '15th', mat: 'green', highlight: lt < L[4] }), inA(lt, L[3] + .3)) : '') +
         (stop ? fade(D.Brick({ x: brick(7).x, y: brick(7).y, n: 2, label: 'stop', mat: 'red', highlight: lt < at(L, 4, .55) }), inA(lt, L[4] + .3)) : '') +
         D.Model({ x: T.llm.x, y: T.llm.y, mat: 'blue', highlight: lt < L[1], glow: lt < L[1] }) +
-        (odds ? fade(D.Odds({ x: T.odds.x, y: T.odds.y, gap: 3, max: 150, pct: lt >= L[2], bars: BARS, pick: pick ? 0 : null, highlight: lt >= L[2] && lt < L[3] }), inA(lt, at(L, 1, .45))) : '');
-      var over = name(T.llm, 'The model: a fixed function', null, lt < L[1] ? 'mint' : 'plain') + pill(T.odds.x + 70, T.odds.y + 62, 'next-token odds', 'plain', inA(lt, at(L, 1, .45)));
+        (odds ? fade(D.Odds({ x: T.odds.x, y: T.odds.y, axis: 'U', gap: 3, max: 150, pct: lt >= L[2], bars: BARS, pick: pick ? 0 : null, highlight: lt >= L[2] && lt < L[3] }), inA(lt, at(L, 1, .45))) : '');
+      var over = name(T.llm, 'The model', null, lt < L[1] ? 'mint' : 'plain') + pill(T.odds.x + 10, T.odds.y + 70, 'next-token odds', 'plain', inA(lt, at(L, 1, .45)));
       over += rail('a fixed math function, run in a loop', 'sand', inA(lt, L[0]), 0);
       var steps = [[L[1], '1 · read the tokens so far'], [at(L, 1, .45), '2 · score every next token'], [L[3], '3 · pick one, add it, go again'], [L[4], '4 · stop at the stop token']];
       steps.forEach(function (s, i) { var t1 = i + 1 < steps.length ? steps[i + 1][0] : 1e9; over += pill(RX, -120, s[1], i === 3 ? 'danger' : 'mint', during(lt, s[0], t1)); });
@@ -130,9 +130,9 @@
     draw: function (lt, L) {
       var n = lt < L[2] + .3 ? -1 : Math.min(DRAWS.length - 1, Math.floor((lt - L[2] - .3) / .9)), pick = n < 0 ? null : DRAWS[n];
       var link = D.Connect(R.box, R.dice, { variant: 'solid' });
-      var ents = D.Odds({ x: R.box.x, y: R.box.y, gap: 4, max: 150, pct: lt >= L[1], bars: TICKETS, pick: pick, highlight: lt >= L[1] && lt < L[2] }) +
+      var ents = D.Odds({ x: R.box.x, y: R.box.y, axis: 'U', gap: 4, max: 150, pct: lt >= L[1], bars: TICKETS, pick: pick, highlight: lt >= L[1] && lt < L[2] }) +
         fade(D.Dice({ x: R.dice.x, y: R.dice.y, value: pick == null ? 5 : FACE[pick], highlight: lt >= L[2] && lt < L[3] }), inA(lt, L[2]));
-      var over = pill(R.box.x + 84, R.box.y + 70, 'a box of tickets', 'plain', 1) + fade(name(R.dice, 'the draw', null, lt >= L[2] && lt < L[3] ? 'mint' : 'plain'), inA(lt, L[2]));
+      var over = pill(R.box.x - 22, R.box.y + 77, 'a box of tickets', 'plain', 1) + fade(name(R.dice, 'the draw', null, lt >= L[2] && lt < L[3] ? 'mint' : 'plain'), inA(lt, L[2]));
       over += rail('the pick hides a choice: a raffle', 'sand', inA(lt, L[0]), 0);
       if (pick != null) over += pill(RX, -112, 'draw ' + (n + 1) + ': ' + BARS[pick].label, pick ? 'sand' : 'mint', during(lt, L[2] + .3, L[3]));
       over += pill(RX, RY[1], 'likely tokens win more often, not always', 'violet', during(lt, at(L, 2, .5), L[3]));
@@ -147,14 +147,14 @@
       var bars = lo ? [.62, .12, .03] : hi ? [.22, .19, .16] : [.30, .20, .08];
       var k = { dm: D.Connect(M.dial, M.odds, { variant: 'solid' }), md: D.Connect(M.odds, M.dice, { variant: 'solid' }) };
       var ents = D.Gauge({ x: M.dial.x, y: M.dial.y, value: zero ? 0 : lo ? .12 : hi ? .88 : .45, highlight: lt < L[3] }) +
-        D.Odds({ x: M.odds.x, y: M.odds.y, gap: 3, max: 150, bars: BARS.map(function (b, i) { return { label: b.label, p: bars[i] }; }), kept: zero ? 1 : 3, pick: zero ? 0 : null }) +
+        D.Odds({ x: M.odds.x, y: M.odds.y, axis: 'U', gap: 3, max: 150, bars: BARS.map(function (b, i) { return { label: b.label, p: bars[i] }; }), kept: zero ? 1 : 3, pick: zero ? 0 : null }) +
         D.Dice({ x: M.dice.x, y: M.dice.y, value: zero ? 5 : 3, highlight: lt >= L[3] });
-      var over = name(M.dial, 'Temperature', null, lt < L[3] ? 'mint' : 'plain') + pill(M.odds.x + 70, M.odds.y + 62, 'next-token odds', 'plain', 1) + name(M.dice, 'the draw', null, 'plain');
+      var over = name(M.dial, 'Temperature', null, lt < L[3] ? 'mint' : 'plain') + pill(M.odds.x - 56, M.odds.y + 66, 'next-token odds', 'plain', 1) + name(M.dice, 'the draw', null, 'plain');
       over += rail('temperature: how adventurous the draw is', 'sand', inA(lt, L[0]), 0);
       over += pill(RX, RY[2], 'low: sticks to the likely tokens', 'violet', during(lt, L[1], at(L, 1, .5)));
       over += pill(RX, RY[2], 'high: more variety', 'sand', during(lt, at(L, 1, .5), L[2]));
       over += pill(RX, RY[2], 'temperature 0: always the top token', 'mint', inA(lt, L[2]));
-      over += pill(LOWX, LOWY[1], 'bar heights: an illustration', 'plain', during(lt, L[1], L[2]));
+      over += pill(-100, 152, 'bar heights: an illustration', 'plain', during(lt, L[1], L[2]));
       over += rail('So: the same answer every time?', 'ink', inA(lt, L[3]), 2);
       var pk = loop(k.dm.pts, lt, L[1] + .2, L[3], 1, 'msg') + loop(k.md.pts, lt, L[1] + 1, 99, 1, 'msg');
       return { links: k.dm.svg + k.md.svg, ents: ents, packets: pk, over: over };
@@ -180,7 +180,8 @@
     },
     moral: function (lt, L) {
       var p = chatLine(lt, { llm: lt >= L[1] && lt < L[2], app: lt >= L[2] && lt < L[3] }), over = p.over;
-      over += rail('back to our two questions', 'ink', inA(lt, L[0]), 0);
+      over += rail('back to our two questions', 'ink', during(lt, L[0], L[4]), 0);
+      over += rail('next: why the model forgets you', 'sand', inA(lt, L[4]), 0);
       over += chat(YOU_SAY.x, YOU_SAY.y, 'Your bill is due on the', 'person', inA(lt, L[0] + .2));
       if (lt >= L[1] + .2) over += chat(BOT_SAY.x, BOT_SAY.y, typed(['15th', 'of', 'each', 'month.'], lt, L[1] + .2, .45), 'bot', 1);
       over += pill(LOWX, LOWY[0], 'word by word: one token per turn', 'sand', inA(lt, L[1]));

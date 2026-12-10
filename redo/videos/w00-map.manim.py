@@ -184,5 +184,7 @@ class TheMap(Scene):
         self.go(s, 2, Write(jobs))
         m = T("The model is one part. The product is everything around it.", 36, GREEN).to_edge(DOWN, buff=0.8)
         self.go(s, 3, Write(m), rt=1.2)
+        nx = T("Next: how a model writes, one token at a time.", 32, DIM).move_to(DOWN * 0.8)
+        self.go(s, 4, FadeOut(VGroup(q, why, jobs)), m.animate.move_to(UP * 0.4), FadeIn(nx, shift=UP * 0.1), rt=1.0)
         self.close(s)
         self.until(TL["duration"])

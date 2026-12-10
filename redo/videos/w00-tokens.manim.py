@@ -245,5 +245,7 @@ class OneTokenAtATime(Scene):
         self.play(FadeIn(m3, shift=UP * 0.1), run_time=0.6)
         m4 = T("One token per turn. One draw per token.", 40, GREEN).to_edge(DOWN, buff=0.7)
         self.go(s, 3, Write(m4))
+        nx = T("Next: why the model forgets you.", 32, DIM).move_to(DOWN * 0.8)
+        self.go(s, 4, FadeOut(VGroup(q, m1, m2, m3)), m4.animate.move_to(UP * 0.4), FadeIn(nx, shift=UP * 0.1), rt=1.0)
         self.close(s)
         self.until(TL["duration"])

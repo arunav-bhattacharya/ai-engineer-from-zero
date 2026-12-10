@@ -262,5 +262,7 @@ class FiveDials(Scene):
         self.go(s, 1, FadeOut(VGroup(st, tr, own)), LaggedStart(*[FadeIn(d, shift=UP * 0.1) for d in D], lag_ratio=0.3), rt=1.6)
         m = T("A demo works in a day. Production is the rest of the work.", 36, GREEN).to_edge(DOWN, buff=0.7)
         self.go(s, 2, Write(m), rt=1.3)
+        nx = T("Next: fine-tuning, the last thing to try.", 32, DIM).move_to(DOWN * 0.8)
+        self.go(s, 3, FadeOut(D), m.animate.move_to(UP * 0.4), FadeIn(nx, shift=UP * 0.1), rt=1.0)
         self.close(s)
         self.until(TL["duration"])

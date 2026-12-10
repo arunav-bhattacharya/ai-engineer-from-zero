@@ -273,6 +273,7 @@
         over += rail('back to our question', 'ink', B * outA(lt, L[2]), 0);
         over += rail('real users bring five dials', 'violet', inA(lt, at(L, 1, .3)), 1);
         over += rail('A demo works in a day. Production is the rest of the work.', 'mint', inA(lt, L[2]), 2);
+        over += rail('next: fine-tuning, the last thing to try', 'sand', inA(lt, L[3]), 0);
       }
       return { links: links, ents: ents, packets: pk, over: over };
     }

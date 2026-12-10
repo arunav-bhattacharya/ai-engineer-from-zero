@@ -169,7 +169,8 @@
       over += rail('Why is most of the job everything around the model?', 'ink', during(lt, L[0], L[3]), 0);
       over += pill(RX, RY[0] + 50, 'forgets · can be wrong', 'danger', inA(lt, L[1]));
       over += pill(RX, RY[1] + 50, 'cannot act alone', 'danger', inA(lt, L[1] + 1.2));
-      over += rail('feed it · let it act · check it · run it', 'violet', inA(lt, L[2]), 2);
+      over += rail('feed it · let it act · check it · run it', 'violet', during(lt, L[2], L[4]), 2);
+      over += rail('next: how a model writes, one token at a time', 'sand', inA(lt, L[4]), 2);
       over += rail('The model is one part. The product is everything around it.', 'mint', inA(lt, L[3]), 0);
       var c = 4.6, ph = function (i) { return L[2] + i * .5; };
       var pk = loop(p.k.ca.pts, lt, ph(0), 99, c, 'req') + loop(p.k.va.pts, lt, ph(1), 99, c, 'req') + loop(p.k.al.pts, lt, ph(2), 99, c, 'msg') +

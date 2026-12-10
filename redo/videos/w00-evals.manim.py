@@ -219,5 +219,7 @@ class HowYouKnow(Scene):
         self.play(FadeIn(ci), run_time=0.5)
         m = T("Read first. Then measure every change.", 40, GREEN).to_edge(DOWN, buff=0.55)
         self.go(s, 2, Write(m), rt=1.1)
+        nx = T("Next: agents. The model asks, your code acts.", 32, DIM).move_to(DOWN * 0.8)
+        self.go(s, 3, FadeOut(VGroup(hd, sub, chg, ev, ci, ar)), m.animate.move_to(UP * 0.4), FadeIn(nx, shift=UP * 0.1), rt=1.0)
         self.close(s)
         self.until(TL["duration"])
