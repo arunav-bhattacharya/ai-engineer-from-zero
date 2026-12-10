@@ -1,6 +1,6 @@
 /* w01d3 · Your first local LLM call: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    The hub has the shape of w01d2: You -(-V, 10 cells)-> Your script, Your script -(U, 10)-> Ollama (the local model).
-   The long document feeds the script along U (10 cells). The hosted API of Week 3 sits on the script's -V line (10 cells).
+   The long document feeds the script along U (10 cells). The hosted API of w03d1 sits on the script's -V line (10 cells).
    Each object shows only in the steps that need it. Checks, usage and context numbers are pills in a column on the right.
    Each step is a run of beats (content/w01d3.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
@@ -11,7 +11,7 @@
   };
   var YOU_SAY = { x: 188, y: -162 }, BOT_SAY = { x: 206, y: -114 };
   var COL = 262, SC = [-40, -10, 20, 50], LEFT = -262, ROWS = [-160, -132, -104, -76];
-  var NAMES = { app: 'Your script', you: 'You', llm: 'Ollama · qwen3.5:4b', docs: 'Long document', host: 'Hosted API (Week 3)' };
+  var NAMES = { app: 'Your script', you: 'You', llm: 'Ollama · qwen3.5:4b', docs: 'Long document', host: 'Hosted API (later)' };
   var STEPS = [
     { t: 'Only the base URL says where the model lives', short: 'Four checks', sec: 0 },
     { t: 'Four checks before the first call', short: 'One call', sec: 1 },
@@ -58,7 +58,7 @@
       over += note(-84, -74, 'from openai import OpenAI', 'ink', 0);
       if (at(1)) over += col(0, 'base_url = localhost:11434/v1', 'violet', 1);
       if (at(2)) over += col(1, 'the GPU of your Mac · $0 a call', 'mint', 2);
-      if (at(3)) over += col(2, 'Week 3: a new address and model name', 'sand', 3) + col(3, 'the code stays the same', 'sand', 3);
+      if (at(3)) over += col(2, 'Later: a new address and model name', 'sand', 3) + col(3, 'the code stays the same', 'sand', 3);
       if (now(1)) go('al', 'm', 'req');
       if (now(2)) go('al', 'a', 'back', { back: true });
     }
@@ -119,7 +119,7 @@
   // Readouts: questions a newcomer would ask, answered in plain words.
   function chips(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var where = s === 0 ? (b < 1 ? ['Not chosen yet', 'warn'] : b < 3 ? ['On your Mac (Ollama)', 'good'] : ['Your Mac now, a hosted API in Week 3', 'good'])
+    var where = s === 0 ? (b < 1 ? ['Not chosen yet', 'warn'] : b < 3 ? ['On your Mac (Ollama)', 'good'] : ['Your Mac now, a hosted API later', 'good'])
       : s === 1 ? (b < 3 ? ['On your Mac, if the checks pass', 'warn'] : ['100% on the GPU', 'good']) : ['On your Mac (Ollama)', 'good'];
     var cost = s === 0 ? (b < 2 ? ['No call yet', 'warn'] : ['Nothing: $0', 'good']) : s === 1 ? ['Nothing: $0', 'good']
       : s === 2 ? (b < 2 ? ['Tokens in and tokens out', 'warn'] : ['31 in, 58 out (example)', 'good'])

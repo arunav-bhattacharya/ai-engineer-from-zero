@@ -106,7 +106,7 @@
       over += note(CX, CY[0], 'the API key, encrypted', 'sand', 0);
       if (at(1)) over += note(-300, TY[0], 'cd into the repo → direnv runs .envrc', 'violet', 1);
       if (at(2)) over += note(300, TY[0], 'ANTHROPIC_API_KEY → the SDK', 'violet', 2);
-      if (at(3)) over += note(CX, CY[1], 'make doctor: red FAIL → fix before Week 1', 'danger', 3) + note(CX, CY[2], 'yellow warn → it can wait', 'sand', 3);
+      if (at(3)) over += note(CX, CY[1], 'make doctor: red FAIL → fix it first', 'danger', 3) + note(CX, CY[2], 'yellow warn → it can wait', 'sand', 3);
       if (now(1)) go('kd', 'k', 'msg');
       if (now(2)) { go('dc', 'k', 'msg'); go('co', 'q', 'req', { delay: 1300 }); }
     }

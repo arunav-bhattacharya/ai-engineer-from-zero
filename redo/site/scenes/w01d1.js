@@ -104,9 +104,9 @@
       if (now(1)) { go('ma', 'm', 'msg'); go('ac', 'r', 'back', { delay: 1300 }); }
     }
     if (s === 3) {
-      over += note(LX, LY[0], 'Day 1 · read 40 real chats', 'sand', 0) + note(LX, LY[1], 'Day 2 · group: the wrong document', 'sand', 0);
-      if (at(1)) over += note(LX, LY[2], 'Day 3 · fix the split, 10 cases, evals', 'violet', 1) + note(LX, LY[3], 'Day 4 · a cheaper model, the same evals', 'violet', 1);
-      if (at(2)) over += note(LX, -30, 'Day 5 · ship behind a flag, watch traces', 'mint', 2);
+      over += note(LX, LY[0], 'Monday · read 40 real chats', 'sand', 0) + note(LX, LY[1], 'Tuesday · group: the wrong document', 'sand', 0);
+      if (at(1)) over += note(LX, LY[2], 'Wednesday · fix the split, 10 cases, evals', 'violet', 1) + note(LX, LY[3], 'Thursday · a cheaper model, the same evals', 'violet', 1);
+      if (at(2)) over += note(LX, -30, 'Friday · ship behind a flag, watch traces', 'mint', 2);
       if (at(3)) over += note(BX, BY[0], 'practice: 60 to 80% of the time on evals', 'mint', 3) + note(BX, BY[1], 'job ads: only 4.5% mention evals', 'danger', 3);
       if (now(0)) { go('al', 'l', 'write'); go('al', 'l2', 'write', { delay: 500 }); }
       if (now(1)) { go('ag', 'e', 'msg'); go('ag', 'e2', 'msg', { delay: 500 }); }

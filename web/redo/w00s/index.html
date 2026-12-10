@@ -1138,7 +1138,7 @@ All required checks pass. You are ready.
         <span class="n">http</span><span class="p">(</span><span class="s2">"GET"</span><span class="p">,</span> <span class="n">PHOENIX_URL</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
         <span class="n">show</span><span class="p">(</span><span class="s2">"PASS"</span><span class="p">,</span> <span class="s2">"Phoenix (tracing)"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"UI at </span><span class="si">{</span><span class="n">PHOENIX_URL</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">except</span> <span class="p">(</span><span class="n">urllib</span><span class="o">.</span><span class="n">error</span><span class="o">.</span><span class="n">URLError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">):</span>
-        <span class="n">show</span><span class="p">(</span><span class="s2">"WARN"</span><span class="p">,</span> <span class="s2">"Phoenix (tracing)"</span><span class="p">,</span> <span class="s2">"not running (needed from Week 10)"</span><span class="p">,</span> <span class="s2">"make up"</span><span class="p">)</span>
+        <span class="n">show</span><span class="p">(</span><span class="s2">"WARN"</span><span class="p">,</span> <span class="s2">"Phoenix (tracing)"</span><span class="p">,</span> <span class="s2">"not running (needed from w10d1)"</span><span class="p">,</span> <span class="s2">"make up"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">port_open</span><span class="p">(</span><span class="s2">"localhost"</span><span class="p">,</span> <span class="mi">1521</span><span class="p">):</span>
         <span class="n">show</span><span class="p">(</span><span class="s2">"PASS"</span><span class="p">,</span> <span class="s2">"Oracle Free"</span><span class="p">,</span> <span class="s2">"listening on localhost:1521"</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
@@ -1163,7 +1163,7 @@ All required checks pass. You are ready.
         <span class="k">elif</span> <span class="n">keychain_has</span><span class="p">(</span><span class="n">service</span><span class="p">):</span>
             <span class="n">show</span><span class="p">(</span><span class="s2">"WARN"</span><span class="p">,</span> <span class="n">env</span><span class="p">,</span> <span class="s2">"in the Keychain but not loaded here"</span><span class="p">,</span> <span class="s2">"cd into the repo and run: direnv allow"</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">show</span><span class="p">(</span><span class="s2">"WARN"</span><span class="p">,</span> <span class="n">env</span><span class="p">,</span> <span class="s2">"not set (needed from Week 2)"</span><span class="p">,</span>
+            <span class="n">show</span><span class="p">(</span><span class="s2">"WARN"</span><span class="p">,</span> <span class="n">env</span><span class="p">,</span> <span class="s2">"not set (needed from w02d1)"</span><span class="p">,</span>
                  <span class="sa">f</span><span class="s1">'security add-generic-password -a "$USER" -s </span><span class="si">{</span><span class="n">service</span><span class="si">}</span><span class="s1"> -U -w'</span><span class="p">)</span>
 
 
@@ -1229,7 +1229,7 @@ All required checks pass. You are ready.
 <span class="p">]</span>
 
 <span class="c1"># Build setup: installs the repo root on the import path of .venv, so</span>
-<span class="c1"># `from llm import chat` works from every week folder once Week 3 creates llm.py.</span>
+<span class="c1"># `from llm import chat` works from every section folder once w03d1 creates llm.py.</span>
 <span class="k">[build-system]</span>
 <span class="n">requires</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"hatchling&gt;=1.27"</span><span class="p">]</span>
 <span class="n">build-backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"hatchling.build"</span>
@@ -1270,7 +1270,7 @@ All required checks pass. You are ready.
 <span class="w">      </span><span class="nt">retries</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
 
 <span class="w">  </span><span class="nt">phoenix</span><span class="p">:</span>
-<span class="w">    </span><span class="c1"># Tracing UI (Week 10). Pinned so the UI does not change under you; bump it on purpose.</span>
+<span class="w">    </span><span class="c1"># Tracing UI (w10d1). Pinned so the UI does not change under you; bump it on purpose.</span>
 <span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">arizephoenix/phoenix:version-20.26.1</span>
 <span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">PHOENIX_WORKING_DIR</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/mnt/data</span>
@@ -1356,7 +1356,7 @@ keychain_export<span class="w"> </span>OPENAI_API_KEY<span class="w"> </span>ope
 <span class="c1"># Never put API keys here. They live in the macOS Keychain (see .envrc.example).</span>
 <span class="c1"># The passwords below are for local containers bound to 127.0.0.1 only.</span>
 
-<span class="c1"># Which model provider llm.py uses by default (Week 3): ollama, claude or openai</span>
+<span class="c1"># Which model provider llm.py uses by default (w03d1): ollama, claude or openai</span>
 <span class="nv">LLM_PROVIDER</span><span class="o">=</span>ollama
 
 <span class="c1"># Postgres with pgvector (compose service "postgres")</span>
@@ -1371,7 +1371,7 @@ keychain_export<span class="w"> </span>OPENAI_API_KEY<span class="w"> </span>ope
 <span class="nv">ORACLE_APP_PASSWORD</span><span class="o">=</span>course
 <span class="nv">ORACLE_DSN</span><span class="o">=</span>localhost:1521/FREEPDB1
 
-<span class="c1"># Phoenix tracing (compose service "phoenix", Week 10)</span>
+<span class="c1"># Phoenix tracing (compose service "phoenix", w10d1)</span>
 <span class="nv">PHOENIX_COLLECTOR_ENDPOINT</span><span class="o">=</span>http://localhost:6006
 </pre></div><div class="code" data-pane="c6" hidden><div class="code__bar"><b class="code__tab">.gitignore</b><span></span></div><pre># Secrets and local settings (keys live in the Keychain, never in the repo)
 .env
@@ -3541,7 +3541,7 @@ traces/
       over += note(CX, CY[0], 'the API key, encrypted', 'sand', 0);
       if (at(1)) over += note(-300, TY[0], 'cd into the repo → direnv runs .envrc', 'violet', 1);
       if (at(2)) over += note(300, TY[0], 'ANTHROPIC_API_KEY → the SDK', 'violet', 2);
-      if (at(3)) over += note(CX, CY[1], 'make doctor: red FAIL → fix before Week 1', 'danger', 3) + note(CX, CY[2], 'yellow warn → it can wait', 'sand', 3);
+      if (at(3)) over += note(CX, CY[1], 'make doctor: red FAIL → fix it first', 'danger', 3) + note(CX, CY[2], 'yellow warn → it can wait', 'sand', 3);
       if (now(1)) go('kd', 'k', 'msg');
       if (now(2)) { go('dc', 'k', 'msg'); go('co', 'q', 'req', { delay: 1300 }); }
     }
