@@ -1,4 +1,4 @@
-# w09/rebuild_test.py: checks your w09/rebuild.py against the week's rules, with no model.
+# w09/rebuild_test.py: checks your w09/rebuild.py against this section's rules, with no model.
 # Run: uv run pytest w09/rebuild_test.py -q   (it resets the fake bill-pay data first)
 import asyncio
 import importlib

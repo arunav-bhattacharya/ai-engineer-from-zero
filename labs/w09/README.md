@@ -1,6 +1,6 @@
 # Week 9: Advanced agents
 
-Run everything from the repo root (`~/code/ai-from-zero-labs`). Setup (uv, Ollama, Keychain keys, direnv, the Temporal CLI) is in lesson w00s. Reset the fake bill-pay data any time with `uv run python w08/billpay_db.py`; every Week 9 file reads it through `from w08 import billpay_tools`. One-off scripts live in `w09/`; the shared project this week starts lives at the root: `mas/` (w09d9 to w09d11).
+Run everything from the repo root (`~/code/ai-from-zero-labs`). Setup (uv, Ollama, Keychain keys, direnv, the Temporal CLI) is in lesson w00s. Reset the fake bill-pay data any time with `uv run python w08/billpay_db.py`; every w09/ file reads it through `from w08 import billpay_tools`. One-off scripts live in `w09/`; the shared project this section starts lives at the root: `mas/` (w09d9 to w09d11).
 
 | Lesson | Files | Main command |
 |---|---|---|
@@ -18,7 +18,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Setup (uv, Ollam
 
 ## Libraries and environments
 
-- Main project, added when a lesson first needs them: `uv add "mcp[cli]>=2.3,<3"` (d1), `uv add "temporalio>=1.34"` (d5), `uv add "agent-framework-core>=1.23" agent-framework-openai agent-framework-orchestrations` (d8), `uv add "a2a-sdk[http-server]>=1.2.3"` (d11). LangGraph and its SQLite checkpointer came in Week 8.
+- Main project, added when a lesson first needs them: `uv add "mcp[cli]>=2.3,<3"` (d1), `uv add "temporalio>=1.34"` (d5), `uv add "agent-framework-core>=1.23" agent-framework-openai agent-framework-orchestrations` (d8), `uv add "a2a-sdk[http-server]>=1.2.3"` (d11). LangGraph and its SQLite checkpointer came in w08d9.
 - `envs/crewai` (d8): `uv init --bare --no-workspace --name env-crewai envs/crewai`, then `uv add --project envs/crewai "crewai==1.15.30"`. CrewAI needs `openai<3` and `mcp<2`. Run its file as a module from the root so it can import `w08`.
 - `envs/adk` (d6 and d11): `uv init --bare --no-workspace --name env-adk envs/adk`, then `uv add --project envs/adk "google-adk[a2a]==2.13.0" "litellm>=1.106" mcp`. ADK pins `opentelemetry-sdk<=1.44`; LiteLLM needs `openai<3` and imports `mcp`.
 - AutoGen 0.7 (d8) is for reading old code only: `uv run --with "autogen-agentchat==0.7.5" --with "autogen-ext[openai]==0.7.5" python w09/autogen_legacy.py` changes nothing in `pyproject.toml`. The same trick peeks at the agent SDKs in d6.
@@ -33,8 +33,8 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Setup (uv, Ollam
 ## Models and cost
 
 - Free on Ollama (`qwen3.5:4b`, thinking turned off as in `llm.py`): d3, the d4 prompt gate, d8 and the d11 ADK agent. Try `qwen3.5:9b` if the small model will not call a tool.
-- Paid, small: d5 uses Claude Sonnet (about three calls per run; `BILLPAY_MODEL=claude-haiku-5-5` costs less). `mas/` uses Claude Haiku for the coordinator and billing, and Week 8's help agent uses Sonnet unless you set `RAG_AGENT_MODEL=claude-haiku-5-5`. The d10 routing gate is 36 Haiku calls with `--trials 3`.
-- The d10 `--judge` flag uses Week 7's judge: local `gemma4:26b` by default (`ollama pull gemma4:26b`), or `JUDGE_PROVIDER=claude` for the paid one.
+- Paid, small: d5 uses Claude Sonnet (about three calls per run; `BILLPAY_MODEL=claude-haiku-5-5` costs less). `mas/` uses Claude Haiku for the coordinator and billing, and the help agent of rag_agent/ uses Sonnet unless you set `RAG_AGENT_MODEL=claude-haiku-5-5`. The d10 routing gate is 36 Haiku calls with `--trials 3`.
+- The d10 `--judge` flag uses the judge of evals/judge.py: local `gemma4:26b` by default (`ollama pull gemma4:26b`), or `JUDGE_PROVIDER=claude` for the paid one.
 
 ## Notes
 

@@ -1,4 +1,4 @@
-# w09/rebuild_reference.py: one way to rebuild the week from memory. Peek only after you try.
+# w09/rebuild_reference.py: one way to rebuild this section from memory. Peek only after you try.
 # An MCP server whose payment tool only PROPOSES. Code checks the person's yes, then pays once.
 # Check yours: uv run pytest w09/rebuild_test.py -q   (or REBUILD=rebuild_reference to test this file)
 import hashlib
@@ -10,7 +10,7 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
-from w08 import billpay_tools as bp   # Week 8 tools: run w08/billpay_db.py first
+from w08 import billpay_tools as bp   # the w08/ tools: run w08/billpay_db.py first
 
 USER_ID = "u-100"     # from the launcher, never from the model
 TTL_SECONDS = 600     # silence for 10 minutes means no
