@@ -196,7 +196,7 @@ class Shortlist(Scene):
         short = VGroup(*[SurroundingRectangle(col[k], color=GREEN, buff=0.08) for k in (0, 2, 3, 4)])
         lab = T("shortlist: 2 to 4 is plenty", 30, GREEN).next_to(col, RIGHT, buff=0.7).shift(UP * 1.2)
         self.go(s, 0, FadeIn(col), Create(short), FadeIn(lab))
-        mask = T("mask fields first: a wider list (week 10)", 30, GOLD).next_to(lab, DOWN, buff=0.4).align_to(lab, LEFT)
+        mask = T("mask more fields first (PII and privacy)", 30, GOLD).next_to(lab, DOWN, buff=0.4).align_to(lab, LEFT)
         self.go(s, 1, FadeIn(mask))
         rm = T("A hard limit removes. It never picks.", 36, RED).next_to(mask, DOWN, buff=0.7).align_to(lab, LEFT)
         self.go(s, 2, FadeIn(rm))

@@ -121,7 +121,7 @@
       var on = function (i) { return lt >= L[i]; };
       var bars = [{ label: 'agree', p: .8, t: '80%' }, { label: 'chance alone', p: lt > 6.4 ? .5 : .02, t: lt > 6.4 ? '50%' : '' }];
       var ents = D.Person({ x: KL.a.x, y: KL.a.y, role: 'person', face: 'right' }) + D.Person({ x: KL.b.x, y: KL.b.y, role: 'person', face: 'right' }) +
-        D.Odds({ x: KL.chart.x, y: KL.chart.y, gap: 5, max: 200, bars: bars, pct: true, pick: on(1) ? 0 : null, highlight: on(1) });
+        D.Odds({ x: KL.chart.x, y: KL.chart.y, axis: 'U', gap: 5, max: 200, bars: bars, pct: true, pick: on(1) ? 0 : null, highlight: on(1) });
       var over = name(KL.a, 'yes on 10 of 20', null, 'sand') + fade(name(KL.b, 'yes on 8 of 20', null, 'sand'), inA(lt, 3.6));
       over += rail('Some of it is luck', 'ink', inA(lt, .3));
       over += pill(220, -100, 'the real gain: 30 points of a possible 50', 'mint', inA(lt, L[1] + .3));

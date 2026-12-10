@@ -87,8 +87,8 @@
       var wrong = lt > 6.4;
       WORDS.forEach(function (w, i) { over += pill(WX[i], -120, w, i === 4 && wrong ? 'danger' : (lt > 3.4 + i * .4 ? 'mint' : 'plain'), inA(lt, .6 + i * .3)); });
       over += pill(WX[4], -84, 'Monday', 'mint', inA(lt, 7.4));
-      over += rail('Pause and guess: how many tokens from one pass?', 'violet', span(lt, L[1] + .2, L[1] + 4), 1);
-      over += pill(160, 60, '4 kept + its own Monday = 5 tokens', 'mint', inA(lt, L[1] + 4.2));
+      over += rail('Pause and guess: how many tokens from one pass?', 'violet', span(lt, L[1] + .2, L[1] + 5.85), 1);
+      over += pill(160, 60, '4 kept + its own Monday = 5 tokens', 'mint', inA(lt, L[1] + 6.05));
       var pk = loop(Lk.db.pts, lt, .6, 99, 1.4, 'req');
       return { links: links(Lk), ents: ents, packets: pk, over: over };
     },

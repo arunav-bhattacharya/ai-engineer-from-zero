@@ -129,7 +129,7 @@
       var over = b.over;
       over += pill(CH[NOMIC].x - 110, CH[NOMIC].y - 12, 'embedding only: out', 'danger', 1);
       over += pill(COL(0).x, COL(0).y, 'shortlist: 4 candidates', 'mint', inA(lt, L[0] + .4));
-      over += pill(COL(1).x, COL(1).y, 'mask fields: a wider list (week 10)', 'sand', inA(lt, L[1]));
+      over += pill(COL(1).x, COL(1).y, 'mask more fields (PII and privacy)', 'sand', inA(lt, L[1]));
       over += rail('A hard limit removes. It never picks.', 'danger', inA(lt, L[2]));
       over += rail('Vendor terms change: read the current page', 'ink', inA(lt, L[3]), 1);
       var pk = ride(b.l2.pts, lt, L[0] + .2, 1.2, 'req');

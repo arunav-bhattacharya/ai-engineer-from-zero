@@ -1,22 +1,22 @@
 {
  "slug": "w03d7-recover",
  "title": "A turn that breaks, then recovers",
- "duration": 204.717,
+ "duration": 178.867,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 17.4,
+   "end": 15.95,
    "lines": [
     {
-     "start": 0.8,
-     "end": 10.144,
+     "start": 0.4,
+     "end": 9.044,
      "text": "Turn nine of a Claude chat. The history holds sixteen messages. The user asks about autopay, and the stream breaks after a few words."
     },
     {
-     "start": 11.094,
-     "end": 16.2,
+     "start": 9.444,
+     "end": 14.05,
      "text": "What happens to that question in the history? Pause, and make a guess."
     }
    ]
@@ -24,22 +24,22 @@
   {
    "id": "trace",
    "beat": "SHOW",
-   "start": 17.4,
-   "end": 39.983,
+   "start": 15.95,
+   "end": 35.183,
    "lines": [
     {
-     "start": 18.2,
-     "end": 24.477,
+     "start": 16.35,
+     "end": 22.277,
      "text": "Follow it step by step. The app appends the question, so the history now has seventeen messages."
     },
     {
-     "start": 25.427,
-     "end": 32.507,
+     "start": 22.677,
+     "end": 28.857,
      "text": "The stream starts. Claude sends a few words. Then an overload error arrives, as an event."
     },
     {
-     "start": 33.457,
-     "end": 38.783,
+     "start": 29.257,
+     "end": 34.583,
      "text": "The providers file sees an A P I status error with status two hundred, and raises stream broke."
     }
    ]
@@ -47,17 +47,17 @@
   {
    "id": "pop",
    "beat": "PREDICT + SHOW",
-   "start": 39.983,
-   "end": 58.164,
+   "start": 35.183,
+   "end": 51.014,
    "lines": [
     {
-     "start": 40.783,
-     "end": 48.48,
+     "start": 35.583,
+     "end": 42.93,
      "text": "Get reply returns the status broken, with some text already shown. A retry now prints a second answer under the first one."
     },
     {
-     "start": 49.63,
-     "end": 56.964,
+     "start": 43.43,
+     "end": 50.414,
      "text": "So the loop removes the question instead. The history is back to sixteen messages, as if the turn never happened."
     }
    ]
@@ -65,17 +65,17 @@
   {
    "id": "again",
    "beat": "SHOW",
-   "start": 58.164,
-   "end": 74.448,
+   "start": 51.014,
+   "end": 64.948,
    "lines": [
     {
-     "start": 58.964,
-     "end": 65.294,
+     "start": 51.414,
+     "end": 57.294,
      "text": "The user asks again. This time the stream completes, and the loop appends the reply."
     },
     {
-     "start": 66.244,
-     "end": 73.248,
+     "start": 57.694,
+     "end": 64.348,
      "text": "And the cost line shows the cache at work. Earlier turns wrote most of the input to the cache, and this turn reads it."
     }
    ]
@@ -83,22 +83,22 @@
   {
    "id": "rules",
    "beat": "NAME",
-   "start": 74.448,
-   "end": 101.727,
+   "start": 64.948,
+   "end": 89.077,
    "lines": [
     {
-     "start": 75.248,
-     "end": 87.148,
+     "start": 65.348,
+     "end": 76.548,
      "text": "So the loop follows two rules on an error. On an A P I error, print the error class, and drop the user message. The history then holds no unanswered question."
     },
     {
-     "start": 88.098,
-     "end": 91.939,
+     "start": 76.948,
+     "end": 80.789,
      "text": "On a stream that broke after text was shown, drop the turn too."
     },
     {
-     "start": 92.889,
-     "end": 100.527,
+     "start": 81.189,
+     "end": 88.477,
      "text": "A half reply, saved as a whole one, misleads the model later. Save a reply only when it is whole."
     }
    ]
@@ -106,27 +106,27 @@
   {
    "id": "hangup",
    "beat": "ANALOGY + MAP",
-   "start": 101.727,
-   "end": 134.561,
+   "start": 89.077,
+   "end": 116.761,
    "lines": [
     {
-     "start": 102.527,
-     "end": 109.504,
+     "start": 89.477,
+     "end": 95.554,
      "text": "Now a third case. Back to the switchboard. The caller hangs up in the middle of a sentence."
     },
     {
-     "start": 110.454,
-     "end": 114.975,
+     "start": 95.954,
+     "end": 100.475,
      "text": "The operator keeps what was said, and writes a note on the ticket: the caller hung up."
     },
     {
-     "start": 115.925,
-     "end": 126.703,
+     "start": 100.875,
+     "end": 110.403,
      "text": "Map it. Control C during a reply is the hang-up. The loop keeps the partial text, and marks it stopped by user. So the model knows that the reply was cut."
     },
     {
-     "start": 127.653,
-     "end": 133.361,
+     "start": 110.803,
+     "end": 116.161,
      "text": "A stopped reply can still be billed, and the estimate misses it. For an estimate, that is fine."
     }
    ]
@@ -134,27 +134,27 @@
   {
    "id": "providers",
    "beat": "SHOW",
-   "start": 134.561,
-   "end": 177.807,
+   "start": 116.761,
+   "end": 156.208,
    "lines": [
     {
-     "start": 135.361,
-     "end": 146.551,
+     "start": 117.161,
+     "end": 127.901,
      "text": "Two details of the providers show up here: on Claude, nothing is cached until the prompt passes five hundred twelve tokens. So cached stays at zero for the first few turns."
     },
     {
-     "start": 147.501,
-     "end": 154.887,
+     "start": 128.301,
+     "end": 135.687,
      "text": "On Ollama, the default context is only about four thousand tokens, on machines with under twenty-four gibibytes of G P U memory."
     },
     {
-     "start": 155.837,
-     "end": 166.553,
+     "start": 136.087,
+     "end": 146.453,
      "text": "Your thirty-two gigabyte Mac is under that line, because mac O S lets the G P U use only part of the shared memory. And Ollama cuts longer prompts without a warning."
     },
     {
-     "start": 167.503,
-     "end": 176.607,
+     "start": 146.853,
+     "end": 155.608,
      "text": "For long chats, raise the limit with the context slider in the settings of Ollama. Or set the context length variable with launch control, and restart the app."
     }
    ]
@@ -162,17 +162,17 @@
   {
    "id": "trim",
    "beat": "BREAK",
-   "start": 177.807,
-   "end": 189.789,
+   "start": 156.208,
+   "end": 166.289,
    "lines": [
     {
-     "start": 178.607,
-     "end": 184.516,
+     "start": 156.608,
+     "end": 162.166,
      "text": "Trimming has a cost on Claude too. When the loop drops the oldest pair, the start of the prompt changes."
     },
     {
-     "start": 185.466,
-     "end": 188.589,
+     "start": 162.566,
+     "end": 165.689,
      "text": "The cache then misses, and the prompt goes into the cache again."
     }
    ]
@@ -180,17 +180,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 189.789,
-   "end": 204.717,
+   "start": 166.289,
+   "end": 178.867,
    "lines": [
     {
-     "start": 190.589,
-     "end": 196.737,
+     "start": 166.689,
+     "end": 172.387,
      "text": "Back to turn nine. One broken stream, one removed question, and a clean history."
     },
     {
-     "start": 197.687,
-     "end": 203.517,
+     "start": 172.787,
+     "end": 178.267,
      "text": "Save a reply only when it is whole. Report the problem, and keep the chat alive."
     }
    ]

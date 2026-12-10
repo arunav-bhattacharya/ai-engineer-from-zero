@@ -7,179 +7,179 @@
    "slug": "w11d10-blocks",
    "title": "KV blocks: where the memory went",
    "after": 0,
-   "duration": 236.728
+   "duration": 207.978
   }
  ],
  "cues": {
   "w11d10-blocks": [
    [
-    0.8,
-    5.77,
+    0.4,
+    5.37,
     "Your team serves a seventy billion parameter model on one GPU with eighty gigabytes."
    ],
    [
-    6.72,
-    12.26,
+    5.77,
+    10.96,
     "A four bit file of the weights takes forty two and a half gigabytes. That leaves plenty of room."
    ],
    [
-    13.41,
-    16.952,
+    11.46,
+    15.002,
     "Then the load test runs, and only twelve users fit at a time."
    ],
    [
-    18.102,
-    23.777,
+    15.502,
+    20.677,
     "So where did the other thirty seven gigabytes go? In about three minutes, we find them."
    ],
    [
-    25.777,
-    29.581,
+    21.677,
+    25.481,
     "Start with the K V cache from the lesson Running models locally."
    ],
    [
-    30.531,
-    37.545,
+    25.881,
+    32.545,
     "Every token keeps a key and a value in every layer. For this model, one token costs three hundred twenty kilobytes."
    ],
    [
-    38.495,
-    45.031,
+    32.945,
+    39.481,
     "After the runtime, thirty two and a half gigabytes hold about ninety nine thousand tokens, for all users together."
    ],
    [
-    45.981,
-    54.013,
+    39.881,
+    47.563,
     "Ninety nine thousand over twelve users gives more than eight thousand tokens each. Odd, because a typical request uses about fifteen hundred."
    ],
    [
-    56.013,
-    63.197,
+    48.563,
+    55.297,
     "The server cannot know how long a reply gets. So the obvious design: reserve the maximum for every request."
    ],
    [
-    64.147,
-    68.866,
+    55.697,
+    60.416,
     "Eight thousand one hundred ninety two token slots per request, before the reply exists."
    ],
    [
-    69.816,
-    77.921,
+    60.816,
+    68.571,
     "A request of fifteen hundred tokens uses less than a fifth of its slots. The rest sits empty, and blocks other users."
    ],
    [
-    78.871,
-    87.315,
+    68.971,
+    77.065,
     "The V L L M paper measured servers built this way. Only twenty to thirty eight percent of the cache held real tokens."
    ],
    [
-    88.265,
-    93.16,
+    77.465,
+    82.01,
     "Well, the GPU was full. Full of promises for tokens that never came."
    ],
    [
-    95.16,
-    101.992,
+    83.01,
+    89.492,
     "Picture a coat check at a busy party. The attendant gives each guest a whole row of cubbies, in case more coats arrive."
    ],
    [
-    102.942,
-    108.203,
+    89.892,
+    94.803,
     "Most rows hold one coat. The rack looks full, and new guests wait at the door."
    ],
    [
-    109.153,
-    115.623,
+    95.203,
+    101.673,
     "A smarter attendant hands out one cubby at a time, anywhere on the rack, and writes each number on the guest's ticket."
    ],
    [
-    116.573,
-    124.542,
+    102.073,
+    109.242,
     "Map it. A coat is a token, and a cubby is a block of sixteen tokens. The rack is GPU memory."
    ],
    [
-    125.492,
-    129.087,
+    109.642,
+    113.237,
     "The guest is a request, and the ticket is the block table."
    ],
    [
-    130.037,
-    137.017,
+    113.637,
+    120.267,
     "Where it breaks: two guests never share a coat. Two requests can share a block, when both start with the same prompt."
    ],
    [
-    139.017,
-    145.736,
+    121.267,
+    127.636,
     "Shrink it to our numbers. A request of fifteen hundred tokens needs ninety four blocks of sixteen."
    ],
    [
-    146.686,
-    152.087,
+    128.036,
+    132.987,
     "Pause and guess. With blocks, how many requests fit in the same memory?"
    ],
    [
-    153.487,
-    158.701,
+    135.287,
+    140.501,
     "Ninety nine thousand tokens over fifteen hundred four slots gives sixty five requests."
    ],
    [
-    159.651,
-    164.217,
+    140.901,
+    145.467,
     "Sixty five instead of twelve, more than five times as many, on the same GPU."
    ],
    [
-    166.217,
-    171.936,
+    146.467,
+    151.836,
     "The name for this: PagedAttention. Your operating system pages memory the same way."
    ],
    [
-    172.886,
-    178.236,
+    152.236,
+    157.586,
     "The block table maps logical block zero, one and two to physical blocks anywhere in memory."
    ],
    [
-    179.186,
-    184.357,
+    157.986,
+    163.157,
     "Only the last block of each request has empty slots, so the waste stays under one block."
    ],
    [
-    186.357,
-    192.794,
+    164.157,
+    169.644,
     "So, do blocks solve memory for good? No. Three limits."
    ],
    [
-    193.744,
-    202.054,
+    170.044,
+    178.004,
     "First, a long request still holds all of its blocks. One request of thirty two thousand tokens takes about a third of the cache."
    ],
    [
-    203.004,
-    210.869,
+    178.404,
+    185.919,
     "Second, blocks fix storage only. The attention math still reads every key, and FlashAttention cuts those trips to memory."
    ],
    [
-    211.819,
-    217.943,
+    186.319,
+    192.443,
     "Third, a rule of thumb: size the GPU for the weights plus the cache of the longest context you allow."
    ],
    [
-    219.943,
-    222.974,
+    193.443,
+    196.474,
     "Back to the GPU with room to spare and twelve users."
    ],
    [
-    223.924,
-    226.847,
+    196.874,
+    199.797,
     "The memory held promises for tokens that never came."
    ],
    [
-    227.797,
-    231.794,
+    200.197,
+    204.194,
     "The moral: give memory to the tokens you have, one block at a time."
    ],
    [
-    232.744,
-    235.528,
+    204.594,
+    207.378,
     "Before you blame the weights, count the empty slots."
    ]
   ]
@@ -188,226 +188,226 @@
   "w11d10-blocks": {
    "algieba": [
     [
-     0.8,
+     0.4,
      4.82
     ],
     [
-     6.72,
+     5.77,
      3.317
     ],
     [
-     10.737,
+     9.437,
      1.373
     ],
     [
-     13.41,
+     11.46,
      3.392
     ],
     [
-     18.102,
+     15.502,
      2.56
     ],
     [
-     21.762,
+     18.662,
      1.865
     ],
     [
-     25.777,
+     21.677,
      3.654
     ],
     [
-     30.531,
+     25.881,
      3.124
     ],
     [
-     34.355,
+     29.355,
      3.04
     ],
     [
-     38.495,
+     32.945,
      6.386
     ],
     [
-     45.981,
+     39.881,
      4.138
     ],
     [
-     50.819,
+     44.369,
      3.044
     ],
     [
-     56.013,
+     48.563,
      2.467
     ],
     [
-     59.38,
+     51.48,
      3.667
     ],
     [
-     64.147,
+     55.697,
      4.569
     ],
     [
-     69.816,
+     60.816,
      4.467
     ],
     [
-     74.983,
+     65.633,
      2.788
     ],
     [
-     78.871,
+     68.971,
      3.889
     ],
     [
-     83.461,
+     73.211,
      3.705
     ],
     [
-     88.265,
+     77.465,
      1.681
     ],
     [
-     90.646,
+     79.496,
      2.364
     ],
     [
-     95.16,
+     83.01,
      1.85
     ],
     [
-     97.71,
+     85.21,
      4.132
     ],
     [
-     102.942,
+     89.892,
      1.69
     ],
     [
-     105.332,
+     91.932,
      2.72
     ],
     [
-     109.153,
+     95.203,
      6.32
     ],
     [
-     116.573,
+     102.073,
      0.629
     ],
     [
-     118.102,
+     103.152,
      3.867
     ],
     [
-     122.669,
+     107.369,
      1.723
     ],
     [
-     125.492,
+     109.642,
      3.444
     ],
     [
-     130.037,
+     113.637,
      2.816
     ],
     [
-     133.553,
+     116.803,
      3.314
     ],
     [
-     139.017,
+     121.267,
      1.447
     ],
     [
-     141.164,
+     123.064,
      4.421
     ],
     [
-     146.686,
+     128.036,
      1.204
     ],
     [
-     148.79,
+     129.69,
      3.146
     ],
     [
-     153.487,
+     135.287,
      5.064
     ],
     [
-     159.651,
+     140.901,
      4.417
     ],
     [
-     166.217,
+     146.467,
      2.129
     ],
     [
-     169.046,
+     148.946,
      2.74
     ],
     [
-     172.886,
+     152.236,
      5.2
     ],
     [
-     179.186,
+     157.986,
      5.021
     ],
     [
-     186.357,
+     164.157,
      2.988
     ],
     [
-     190.444,
+     167.744,
      0.473
     ],
     [
-     191.818,
+     168.668,
      0.826
     ],
     [
-     193.744,
+     170.044,
      3.78
     ],
     [
-     198.224,
+     174.174,
      3.681
     ],
     [
-     203.004,
+     178.404,
      2.343
     ],
     [
-     206.047,
+     181.097,
      4.671
     ],
     [
-     211.819,
+     186.319,
      5.975
     ],
     [
-     219.943,
+     193.443,
      2.881
     ],
     [
-     223.924,
+     196.874,
      2.773
     ],
     [
-     227.797,
+     200.197,
      3.847
     ],
     [
-     232.744,
+     204.594,
      2.634
     ]
    ]
   }
  },
  "vlen": {
-  "w11d10-blocks": "3:56"
+  "w11d10-blocks": "3:27"
  },
  "listen": {
   "voices": {

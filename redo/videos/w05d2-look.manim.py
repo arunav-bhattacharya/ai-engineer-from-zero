@@ -56,9 +56,12 @@ class LookFirst(Scene):
         return SC[sid]["lines"][k]["start"]
 
     def go(self, sid, k, *anims, rt=0.8):
-        self.until(self.line(sid, k))
+        # Late-lines rule: everything is drawn by the scene end minus 1.6 s. A draw due later starts early enough,
+        # and runs no longer than the room left (at least 0.3 s).
+        last = SC[sid]["end"] - 1.65
+        self.until(min(self.line(sid, k), last - rt))
         if anims:
-            self.play(*anims, run_time=rt)
+            self.play(*anims, run_time=max(0.3, min(rt, last - self.renderer.time)))
 
     def close(self, sid):
         self.until(SC[sid]["end"] - 0.55)

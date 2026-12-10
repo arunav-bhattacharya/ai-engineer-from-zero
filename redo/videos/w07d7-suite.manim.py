@@ -169,5 +169,6 @@ class TheSuite(Scene):
         self.go(s, 2, Write(m2), rt=1.0)
         m3 = T("The gate says no for you, on every pull request.", 34, GREEN).next_to(m2, DOWN, buff=0.45)
         self.go(s, 3, FadeIn(m3, shift=UP * 0.2))
+        self.go(s, 4, FadeIn(T("Next: the adapter, one small file.", 28, DIM).next_to(m3, DOWN, buff=0.5)))
         self.close(s)
         self.until(TL["duration"])

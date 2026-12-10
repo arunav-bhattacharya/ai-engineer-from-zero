@@ -1,22 +1,22 @@
 {
  "slug": "w03d3-fail",
  "title": "When a stream fails after HTTP 200",
- "duration": 206.291,
+ "duration": 177.541,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 17.502,
+   "end": 16.052,
    "lines": [
     {
-     "start": 0.8,
-     "end": 7.448,
+     "start": 0.4,
+     "end": 6.698,
      "text": "A normal call either succeeds or fails, with an H T T P status. One answer, at one moment."
     },
     {
-     "start": 8.398,
-     "end": 16.302,
+     "start": 7.098,
+     "end": 14.152,
      "text": "Your stream returns H T T P two hundred. Is the reply safe now? Pause, and make a guess."
     }
    ]
@@ -24,22 +24,22 @@
   {
    "id": "late",
    "beat": "BREAK",
-   "start": 17.502,
-   "end": 37.125,
+   "start": 16.052,
+   "end": 33.025,
    "lines": [
     {
-     "start": 18.302,
-     "end": 23.51,
+     "start": 16.452,
+     "end": 21.21,
      "text": "No. A stream returns two hundred first, and only then starts to send events."
     },
     {
-     "start": 24.66,
-     "end": 29.029,
+     "start": 21.71,
+     "end": 26.079,
      "text": "So a failure can arrive later, as an error event, in the middle of the reply."
     },
     {
-     "start": 29.979,
-     "end": 35.925,
+     "start": 26.479,
+     "end": 32.425,
      "text": "On Claude, the usual one is the overloaded error, the same overload that a normal call reports as a five twenty-nine."
     }
    ]
@@ -47,22 +47,22 @@
   {
    "id": "already",
    "beat": "PAIN",
-   "start": 37.125,
-   "end": 52.28,
+   "start": 33.025,
+   "end": 46.08,
    "lines": [
     {
-     "start": 37.925,
-     "end": 40.388,
+     "start": 33.425,
+     "end": 35.888,
      "text": "By then, two things are already true."
     },
     {
-     "start": 41.338,
-     "end": 47.371,
+     "start": 36.288,
+     "end": 42.321,
      "text": "The H T T P layer reported success, so the automatic retries of the S D K never start."
     },
     {
-     "start": 48.321,
-     "end": 51.08,
+     "start": 42.721,
+     "end": 45.48,
      "text": "And your user can already be halfway through an answer."
     }
    ]
@@ -70,27 +70,27 @@
   {
    "id": "except",
    "beat": "PREDICT + BREAK",
-   "start": 52.28,
-   "end": 86.382,
+   "start": 46.08,
+   "end": 74.982,
    "lines": [
     {
-     "start": 53.08,
-     "end": 62.24,
+     "start": 46.48,
+     "end": 54.34,
      "text": "Now the code. You write an except branch for the overloaded error. Does it run? Pause, and make a guess."
     },
     {
-     "start": 65.44,
-     "end": 73.072,
+     "start": 56.64,
+     "end": 63.822,
      "text": "It does not. In the Python S D K, the error event comes up as a plain A P I status error."
     },
     {
-     "start": 74.022,
-     "end": 81.795,
+     "start": 64.222,
+     "end": 71.645,
      "text": "Its status code is two hundred, because that was the H T T P status. The real error type sits inside the body."
     },
     {
-     "start": 82.945,
-     "end": 85.182,
+     "start": 72.145,
+     "end": 74.382,
      "text": "So catch the base class, and read the body."
     }
    ]
@@ -98,27 +98,27 @@
   {
    "id": "phone",
    "beat": "ANALOGY + MAP",
-   "start": 86.382,
-   "end": 110.138,
+   "start": 74.982,
+   "end": 95.288,
    "lines": [
     {
-     "start": 87.182,
-     "end": 91.574,
+     "start": 75.382,
+     "end": 79.423,
      "text": "Think back to the phone call. Halfway through a sentence, the line drops."
     },
     {
-     "start": 92.524,
-     "end": 97.175,
+     "start": 79.823,
+     "end": 84.475,
      "text": "You call back, and you pick up the thread, because both of you remember the call."
     },
     {
-     "start": 98.125,
-     "end": 103.059,
+     "start": 84.875,
+     "end": 89.459,
      "text": "The picture breaks right here. A broken stream has no built-in resume."
     },
     {
-     "start": 104.209,
-     "end": 108.938,
+     "start": 89.959,
+     "end": 94.688,
      "text": "So you restart, or you ask the model to continue from the text that you saved."
     }
    ]
@@ -126,27 +126,27 @@
   {
    "id": "choose",
    "beat": "GUARDRAIL",
-   "start": 110.138,
-   "end": 142.7,
+   "start": 95.288,
+   "end": 122.3,
    "lines": [
     {
-     "start": 110.938,
-     "end": 116.067,
+     "start": 95.688,
+     "end": 100.317,
      "text": "So what does your code do next? That depends on what the user already saw."
     },
     {
-     "start": 117.017,
-     "end": 122.96,
+     "start": 100.717,
+     "end": 105.71,
      "text": "Nothing shown yet? Retry the whole call. Nobody saw anything."
     },
     {
-     "start": 123.91,
-     "end": 130.505,
+     "start": 106.11,
+     "end": 112.205,
      "text": "Some text shown? Clear it and restart, or keep it on screen, marked as cut off."
     },
     {
-     "start": 131.455,
-     "end": 141.5,
+     "start": 112.605,
+     "end": 121.7,
      "text": "Want to keep it? Ask Claude to continue. Send a new user message that quotes the text so far, and asks it to continue from where it left off."
     }
    ]
@@ -154,22 +154,22 @@
   {
    "id": "example",
    "beat": "PREDICT + SHOW",
-   "start": 142.7,
-   "end": 168.686,
+   "start": 122.3,
+   "end": 144.486,
    "lines": [
     {
-     "start": 143.5,
-     "end": 148.428,
+     "start": 122.7,
+     "end": 127.178,
      "text": "Take our broken stream. Thirty-three characters are already on screen."
     },
     {
-     "start": 149.378,
-     "end": 157.163,
+     "start": 127.578,
+     "end": 134.563,
      "text": "A silent retry prints a second, different answer under the first one. Well. Not the fix that we wanted."
     },
     {
-     "start": 158.113,
-     "end": 167.486,
+     "start": 134.963,
+     "end": 143.886,
      "text": "The safe choice: mark the text as cut off, and keep it out of the history. Then restart, or ask Claude to continue from the saved text."
     }
    ]
@@ -177,27 +177,27 @@
   {
    "id": "rules",
    "beat": "GUARDRAIL",
-   "start": 168.686,
-   "end": 197.815,
+   "start": 144.486,
+   "end": 170.615,
    "lines": [
     {
-     "start": 169.486,
-     "end": 171.778,
+     "start": 144.886,
+     "end": 147.178,
      "text": "A few rules hold for any recovery."
     },
     {
-     "start": 172.728,
-     "end": 180.217,
+     "start": 147.578,
+     "end": 154.717,
      "text": "Do not prefill to continue. Claude four point six and later reject a list that ends with an assistant turn."
     },
     {
-     "start": 181.167,
-     "end": 186.743,
+     "start": 155.117,
+     "end": 160.693,
      "text": "You cannot recover part of a tool use block or a thinking block, so restart those from the beginning."
     },
     {
-     "start": 187.693,
-     "end": 196.615,
+     "start": 161.093,
+     "end": 170.015,
      "text": "And save the reply to the history only after the final event arrives: message stop on Claude, response completed on Open A I."
     }
    ]
@@ -205,17 +205,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 197.815,
-   "end": 206.291,
+   "start": 170.615,
+   "end": 177.541,
    "lines": [
     {
-     "start": 198.615,
-     "end": 201.381,
+     "start": 171.015,
+     "end": 173.781,
      "text": "For a stream, two hundred is not success."
     },
     {
-     "start": 202.331,
-     "end": 205.091,
+     "start": 174.181,
+     "end": 176.941,
      "text": "Save the reply only after the final event."
     }
    ]

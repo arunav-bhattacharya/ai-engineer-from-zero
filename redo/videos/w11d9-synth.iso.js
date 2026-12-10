@@ -43,7 +43,7 @@
   var AL = { helper: G.person(-252, -56), deck: G.docs(-112, 14), key: G.form(-252, 84) };
   var DK = [G.docs(-224, -14), G.docs(-84, 56), G.docs(56, -14)];
   // K: rare cases, round by round
-  var KL = { chart: G.odds(14, 35, 3, 4) };
+  var KL = { chart: G.odds(14, 35, 3, 4, 'U') };
   // D: big model -U-> kept pairs -V-> small model -U-> the same eval
   var DL = { big: G.model(-224, -14), pairs: G.table(-84, 56, 4, 3), small: G.model(56, -14), eval: G.gauge(196, 56) };
   // T: hosted model -U-> your small model; the terms form
@@ -126,7 +126,7 @@
     collapse: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
       var bars = [{ label: 'round 1', p: .6, t: '6' }, { label: 'round 2', p: lt > 3 ? .3 : .6, t: lt > 3 ? '3' : '' }, { label: 'round 3', p: lt > 5.4 ? .1 : .6, t: lt > 5.4 ? '1' : '' }];
-      var ents = D.Odds({ x: KL.chart.x, y: KL.chart.y, gap: 4, max: 100, mat: 'orange', bars: bars, pick: lt > 5.4 ? 2 : null, highlight: true });
+      var ents = D.Odds({ x: KL.chart.x, y: KL.chart.y, axis: 'U', gap: 4, max: 100, mat: 'orange', bars: bars, pick: lt > 5.4 ? 2 : null, highlight: true });
       var over = fade(P({ x: KL.chart.x + 20, y: G.under(KL.chart) + 10, text: 'rare questions, round by round (a sketch)', tone: 'plain' }), inA(lt, .3));
       over += pill(-220, -110, 'a model writes common cases more often', 'sand', inA(lt, 1.6));
       over += rail('Model collapse: Shumailov and colleagues', 'ink', inA(lt, L[1] + .2));

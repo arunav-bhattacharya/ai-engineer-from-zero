@@ -135,7 +135,7 @@ class CheckpointHonest(Scene):
         hide = T("The slowest turns hide inside an average.", 28, VIOLET).to_edge(DOWN, buff=0.8)
         self.go(s, 2, FadeIn(nb[3]))
         self.until(self.line(s, 2) + 2.6); self.play(FadeIn(hide, shift=UP * 0.2), run_time=0.5)
-        self.go(s, 3, FadeIn(nb[4]))
+        self.until(min(self.line(s, 3), SC[s]["end"] - 2.2)); self.play(FadeIn(nb[4]), run_time=0.5)
         self.close(s)
 
         # 5 · The failure log

@@ -34,8 +34,8 @@
  ],
  "sections": [
   {
-   "h": "One small app for the whole week",
-   "body": "Picture a demo on Friday afternoon. Your team asks to see what the week produced. You open a terminal, type a question, and the reply streams back. Then someone asks, \"What happens when the network drops?\"\n\nThat question is fair, and the first version of every chat app fails it. A loop that calls a model looks finished after ten lines. The hard part is the turn that goes wrong.\n\nAll week, we built the parts one lesson at a time. Today, we put them together in one small app. It runs in the terminal, and it works with Ollama, Claude or OpenAI. Each feature comes from an earlier lesson:\n\n- It keeps the conversation history, and trims the oldest turns, because every turn sends the whole history again (w03d2).\n- It streams each reply while the model writes it (w03d3).\n- It shows the tokens and an estimated cost after every reply, with cache reads counted (w03d6).\n- It retries a stream that broke before any text, and never saves half a reply (w03d3 and w03d5).\n- It supports `/reset`, `/cost` and `/quit`, and it survives Ctrl+C.\n\nThe capstone, the final project of the course, builds its bill-pay helper on this loop. So it pays to build the loop with care.\n\nFirst, we split the app into two files, and see why the split matters.",
+   "h": "One small app for the whole section",
+   "body": "Picture a demo on Friday afternoon. Your team asks to see what the week produced. You open a terminal, type a question, and the reply streams back. Then someone asks, \"What happens when the network drops?\"\n\nThat question is fair, and the first version of every chat app fails it. A loop that calls a model looks finished after ten lines. The hard part is the turn that goes wrong.\n\nIn this section, we built the parts one lesson at a time. In this lesson, we put them together in one small app. It runs in the terminal, and it works with Ollama, Claude or OpenAI. Each feature comes from an earlier lesson:\n\n- It keeps the conversation history, and trims the oldest turns, because every turn sends the whole history again (w03d2).\n- It streams each reply while the model writes it (w03d3).\n- It shows the tokens and an estimated cost after every reply, with cache reads counted (w03d6).\n- It retries a stream that broke before any text, and never saves half a reply (w03d3 and w03d5).\n- It supports `/reset`, `/cost` and `/quit`, and it survives Ctrl+C.\n\nThe capstone, the final project of the course, builds its bill-pay helper on this loop. So it pays to build the loop with care.\n\nFirst, we split the app into two files, and see why the split matters.",
    "refs": [
     {
      "title": "llm usage docs (Simon Willison)",
@@ -149,7 +149,7 @@
   },
   {
    "h": "Stretch ideas",
-   "body": "If you finish early, pick one idea. Each one previews a later week:\n\n- Add `/model <name>` to switch models in the middle of a chat, and compare the answers.\n- Write each turn to a JSONL file, one JSON record per line, with tokens, timings and the request id (tracing, Week 10).\n- Add `/tokens`, which calls `client.messages.count_tokens` on the current history before you send it.\n- Summarize the oldest turns into one short message, instead of dropping them (Week 4).\n- Add `/extract`, which runs the `PaymentRequest` extraction from w03d4 on the last user message.\n\nWe started with a demo and one fair question: what happens when the network drops? Now the app has an answer for that, and for a broken stream, a bad key and Ctrl+C.\n\nIn your own code, find every place that appends to a chat history. Check what happens there when the call fails. Next week, we turn from the plumbing to the prompt itself, starting with w04d1.",
+   "body": "If you finish early, pick one idea. Each one previews a later section:\n\n- Add `/model <name>` to switch models in the middle of a chat, and compare the answers.\n- Write each turn to a JSONL file, one JSON record per line, with tokens, timings and the request id (tracing, w10d1).\n- Add `/tokens`, which calls `client.messages.count_tokens` on the current history before you send it.\n- Summarize the oldest turns into one short message, instead of dropping them (w04d4).\n- Add `/extract`, which runs the `PaymentRequest` extraction from w03d4 on the last user message.\n\nWe started with a demo and one fair question: what happens when the network drops? Now the app has an answer for that, and for a broken stream, a bad key and Ctrl+C.\n\nIn your own code, find every place that appends to a chat history. Check what happens there when the call fails. Next, we turn from the plumbing to the prompt itself, starting with w04d1.",
    "refs": [
     {
      "title": "AI Services Reference (Quarkus LangChain4j docs)",
@@ -333,7 +333,7 @@
   }
  ],
  "iso": {
-  "intro": "One small chat app that puts the week together. Step through the two files, one turn of the loop, trimming in pairs, and the turns that go wrong.",
+  "intro": "One small chat app that puts the section together. Step through the two files, one turn of the loop, trimming in pairs, and the turns that go wrong.",
   "learn": [
    "What each of the two files does",
    "The six steps of one turn",
@@ -343,13 +343,13 @@
   ],
   "steps": [
    {
-    "t": "One app for the week",
+    "t": "One app for the section",
     "sec": 0,
     "b": "History, streaming, a cost line, safe retries and three commands, in one loop.",
     "c": [
      "insight",
      "Key idea",
-     "Each feature comes from an earlier lesson this week."
+     "Each feature comes from an earlier lesson in this section."
     ]
    },
    {

@@ -7,257 +7,257 @@
    "slug": "w03d7-loop",
    "title": "One turn of the chat loop",
    "after": 2,
-   "duration": 137.429
+   "duration": 115.111
   },
   {
    "slug": "w03d7-recover",
    "title": "A turn that breaks, then recovers",
    "after": 3,
-   "duration": 204.717
+   "duration": 178.867
   }
  ],
  "cues": {
   "w03d7-loop": [
    [
-    0.8,
-    5.892,
+    0.4,
+    5.142,
     "You type a question, and a reply streams back. It feels like one step."
    ],
    [
-    7.042,
-    10.373,
+    5.642,
+    8.973,
     "So how many steps does your loop really take, every turn?"
    ],
    [
-    12.373,
-    14.151,
+    9.973,
+    11.751,
     "Think of an old telephone switchboard."
    ],
    [
-    15.101,
-    22.418,
+    12.151,
+    19.118,
     "The operator keeps the call log, and connects each call to an exchange. That is your loop, and the provider."
    ],
    [
-    23.368,
-    28.637,
+    19.518,
+    24.437,
     "When the call ends, the operator writes the charge on a ticket. That is the cost line."
    ],
    [
-    29.587,
-    36.981,
+    24.837,
+    31.431,
     "Here the picture stops. A real operator remembers the caller. Your loop hands over the whole call log, every time."
    ],
    [
-    38.981,
-    42.876,
+    32.431,
+    35.876,
     "One. Read a line, and handle commands first."
    ],
    [
-    43.826,
-    47.209,
+    36.276,
+    39.209,
     "Two. Append the question to the history."
    ],
    [
-    48.159,
-    51.57,
+    39.609,
+    42.57,
     "Three. Stream the reply, piece by piece."
    ],
    [
-    52.52,
-    55.416,
+    42.97,
+    45.416,
     "Four. Append the whole reply."
    ],
    [
-    56.366,
-    59.232,
+    45.816,
+    48.232,
     "Five. Trim the oldest pair."
    ],
    [
-    60.182,
-    64.454,
+    48.632,
+    52.454,
     "Six. Count the tokens and the cost, and print one line."
    ],
    [
-    66.454,
-    73.027,
+    53.454,
+    59.227,
     "Now the stream breaks after three words. Make a guess. Retry at once?"
    ],
    [
-    76.227,
-    82.083,
+    61.527,
+    67.033,
     "The user already sees three words. A retry prints a second answer under the first."
    ],
    [
-    83.233,
-    86.977,
+    67.533,
+    71.277,
     "So the loop drops the turn, and asks the user to try again."
    ],
    [
-    87.927,
-    93.134,
+    71.677,
+    76.434,
     "Before any text, a retry is safe. So the loop retries once."
    ],
    [
-    95.134,
-    96.797,
+    77.434,
+    79.097,
     "And why trim in pairs?"
    ],
    [
-    98.197,
-    102.418,
+    79.797,
+    84.018,
     "A provider expects the history to start with a user message, and to alternate."
    ],
    [
-    103.368,
-    107.763,
+    84.418,
+    88.813,
     "Drop one message alone, and the list starts with an answer to a question that is gone."
    ],
    [
-    109.763,
-    113.304,
+    89.813,
+    92.896,
     "Trimming caps the cost. It also forgets."
    ],
    [
-    114.254,
-    117.493,
+    93.296,
+    96.334,
     "A due date from turn one is gone by turn fifteen."
    ],
    [
-    118.443,
-    124.297,
-    "Real apps summarize the old turns, or pin the key facts. That comes next week."
+    96.734,
+    104.478,
+    "Real apps summarize the old turns, or pin the key facts at the top. The lesson called Context engineering shows how."
    ],
    [
-    126.297,
-    130.693,
+    105.478,
+    109.874,
     "Read, append, stream, append, trim, count."
    ],
    [
-    131.643,
-    136.229,
+    110.274,
+    114.511,
     "Every turn, the same way. A boring loop is a loop that you can debug."
    ]
   ],
   "w03d7-recover": [
    [
-    0.8,
-    10.144,
+    0.4,
+    9.044,
     "Turn nine of a Claude chat. The history holds sixteen messages. The user asks about autopay, and the stream breaks after a few words."
    ],
    [
-    11.094,
-    16.2,
+    9.444,
+    14.05,
     "What happens to that question in the history? Pause, and make a guess."
    ],
    [
-    18.2,
-    24.477,
+    16.35,
+    22.277,
     "Follow it step by step. The app appends the question, so the history now has seventeen messages."
    ],
    [
-    25.427,
-    32.507,
+    22.677,
+    28.857,
     "The stream starts. Claude sends a few words. Then an overload error arrives, as an event."
    ],
    [
-    33.457,
-    38.783,
+    29.257,
+    34.583,
     "The providers file sees an A P I status error with status two hundred, and raises stream broke."
    ],
    [
-    40.783,
-    48.48,
+    35.583,
+    42.93,
     "Get reply returns the status broken, with some text already shown. A retry now prints a second answer under the first one."
    ],
    [
-    49.63,
-    56.964,
+    43.43,
+    50.414,
     "So the loop removes the question instead. The history is back to sixteen messages, as if the turn never happened."
    ],
    [
-    58.964,
-    65.294,
+    51.414,
+    57.294,
     "The user asks again. This time the stream completes, and the loop appends the reply."
    ],
    [
-    66.244,
-    73.248,
+    57.694,
+    64.348,
     "And the cost line shows the cache at work. Earlier turns wrote most of the input to the cache, and this turn reads it."
    ],
    [
-    75.248,
-    87.148,
+    65.348,
+    76.548,
     "So the loop follows two rules on an error. On an A P I error, print the error class, and drop the user message. The history then holds no unanswered question."
    ],
    [
-    88.098,
-    91.939,
+    76.948,
+    80.789,
     "On a stream that broke after text was shown, drop the turn too."
    ],
    [
-    92.889,
-    100.527,
+    81.189,
+    88.477,
     "A half reply, saved as a whole one, misleads the model later. Save a reply only when it is whole."
    ],
    [
-    102.527,
-    109.504,
+    89.477,
+    95.554,
     "Now a third case. Back to the switchboard. The caller hangs up in the middle of a sentence."
    ],
    [
-    110.454,
-    114.975,
+    95.954,
+    100.475,
     "The operator keeps what was said, and writes a note on the ticket: the caller hung up."
    ],
    [
-    115.925,
-    126.703,
+    100.875,
+    110.403,
     "Map it. Control C during a reply is the hang-up. The loop keeps the partial text, and marks it stopped by user. So the model knows that the reply was cut."
    ],
    [
-    127.653,
-    133.361,
+    110.803,
+    116.161,
     "A stopped reply can still be billed, and the estimate misses it. For an estimate, that is fine."
    ],
    [
-    135.361,
-    146.551,
+    117.161,
+    127.901,
     "Two details of the providers show up here: on Claude, nothing is cached until the prompt passes five hundred twelve tokens. So cached stays at zero for the first few turns."
    ],
    [
-    147.501,
-    154.887,
+    128.301,
+    135.687,
     "On Ollama, the default context is only about four thousand tokens, on machines with under twenty-four gibibytes of G P U memory."
    ],
    [
-    155.837,
-    166.553,
+    136.087,
+    146.453,
     "Your thirty-two gigabyte Mac is under that line, because mac O S lets the G P U use only part of the shared memory. And Ollama cuts longer prompts without a warning."
    ],
    [
-    167.503,
-    176.607,
+    146.853,
+    155.608,
     "For long chats, raise the limit with the context slider in the settings of Ollama. Or set the context length variable with launch control, and restart the app."
    ],
    [
-    178.607,
-    184.516,
+    156.608,
+    162.166,
     "Trimming has a cost on Claude too. When the loop drops the oldest pair, the start of the prompt changes."
    ],
    [
-    185.466,
-    188.589,
+    162.566,
+    165.689,
     "The cache then misses, and the prompt goes into the cache again."
    ],
    [
-    190.589,
-    196.737,
+    166.689,
+    172.387,
     "Back to turn nine. One broken stream, one removed question, and a clean history."
    ],
    [
-    197.687,
-    203.517,
+    172.787,
+    178.267,
     "Save a reply only when it is whole. Report the problem, and keep the chat alive."
    ]
   ]
@@ -266,171 +266,171 @@
   "w03d7-loop": {
    "algieba": [
     [
-     0.8,
+     0.4,
      2.99
     ],
     [
-     4.49,
+     3.74,
      1.253
     ],
     [
-     7.042,
+     5.642,
      3.18
     ],
     [
-     12.373,
+     9.973,
      1.628
     ],
     [
-     15.101,
+     12.151,
      3.999
     ],
     [
-     19.8,
+     16.5,
      2.468
     ],
     [
-     23.368,
+     19.518,
      3.074
     ],
     [
-     27.142,
+     22.941,
      1.346
     ],
     [
-     29.587,
+     24.837,
      1.318
     ],
     [
-     31.806,
+     26.606,
      1.924
     ],
     [
-     34.43,
+     28.88,
      2.401
     ],
     [
-     38.981,
+     32.431,
      0.54
     ],
     [
-     40.421,
+     33.421,
      2.305
     ],
     [
-     43.826,
+     36.276,
      0.617
     ],
     [
-     45.343,
+     37.343,
      1.717
     ],
     [
-     48.159,
+     39.609,
      0.47
     ],
     [
-     49.53,
+     40.53,
      1.891
     ],
     [
-     52.52,
+     42.97,
      0.495
     ],
     [
-     53.916,
+     43.916,
      1.35
     ],
     [
-     56.366,
+     45.816,
      0.526
     ],
     [
-     57.791,
+     46.791,
      1.291
     ],
     [
-     60.182,
+     48.632,
      0.538
     ],
     [
-     61.621,
+     49.621,
      2.683
     ],
     [
-     66.454,
+     53.454,
      2.673
     ],
     [
-     69.827,
+     56.477,
      0.915
     ],
     [
-     71.642,
+     57.842,
      1.235
     ],
     [
-     76.227,
+     61.527,
      2.358
     ],
     [
-     79.285,
+     64.235,
      2.648
     ],
     [
-     83.233,
+     67.533,
      3.593
     ],
     [
-     87.927,
+     71.677,
      2.128
     ],
     [
-     90.955,
+     74.255,
      2.029
     ],
     [
-     95.134,
+     77.434,
      1.513
     ],
     [
-     98.197,
+     79.797,
      4.071
     ],
     [
-     103.368,
+     84.418,
      4.245
     ],
     [
-     109.763,
-     1.356
+     89.813,
+     1.482
     ],
     [
-     112.019,
-     1.135
+     91.745,
+     1.001
     ],
     [
-     114.254,
-     3.09
+     93.296,
+     2.888
     ],
     [
-     118.443,
-     3.893
+     96.734,
+     3.964
     ],
     [
-     123.037,
-     1.11
+     101.048,
+     3.28
     ],
     [
-     126.297,
+     105.478,
      4.246
     ],
     [
-     131.643,
+     110.274,
      1.332
     ],
     [
-     133.674,
+     111.956,
      2.405
     ]
    ]
@@ -438,213 +438,213 @@
   "w03d7-recover": {
    "algieba": [
     [
-     0.8,
+     0.4,
      1.91
     ],
     [
-     3.41,
+     2.66,
      1.921
     ],
     [
-     6.03,
+     4.93,
      3.963
     ],
     [
-     11.094,
+     9.444,
      2.15
     ],
     [
-     14.344,
+     12.194,
      1.707
     ],
     [
-     18.2,
+     16.35,
      1.395
     ],
     [
-     20.295,
+     18.095,
      4.031
     ],
     [
-     25.427,
+     22.677,
      0.974
     ],
     [
-     27.3,
+     24.1,
      1.445
     ],
     [
-     29.645,
+     25.995,
      2.711
     ],
     [
-     33.457,
+     29.257,
      5.177
     ],
     [
-     40.783,
+     35.583,
      4.094
     ],
     [
-     45.578,
+     40.028,
      2.752
     ],
     [
-     49.63,
+     43.43,
      2.378
     ],
     [
-     52.707,
+     46.157,
      4.107
     ],
     [
-     58.964,
+     51.414,
      1.504
     ],
     [
-     61.368,
+     53.368,
      3.776
     ],
     [
-     66.244,
+     57.694,
      2.16
     ],
     [
-     69.104,
+     60.204,
      3.994
     ],
     [
-     75.248,
+     65.348,
      2.875
     ],
     [
-     78.823,
+     68.573,
      4.615
     ],
     [
-     84.138,
+     73.538,
      2.86
     ],
     [
-     88.098,
+     76.948,
      3.692
     ],
     [
-     92.889,
+     81.189,
      4.21
     ],
     [
-     97.8,
+     85.75,
      2.577
     ],
     [
-     102.527,
+     89.477,
      1.741
     ],
     [
-     105.168,
+     91.668,
      1.075
     ],
     [
-     107.143,
+     93.193,
      2.21
     ],
     [
-     110.454,
+     95.954,
      4.371
     ],
     [
-     115.925,
+     100.875,
      0.54
     ],
     [
-     117.365,
+     101.865,
      2.459
     ],
     [
-     120.524,
+     104.674,
      2.919
     ],
     [
-     124.343,
+     108.043,
      2.21
     ],
     [
-     127.653,
+     110.803,
      3.551
     ],
     [
-     131.903,
+     114.703,
      1.308
     ],
     [
-     135.361,
+     117.161,
      6.782
     ],
     [
-     143.043,
+     124.393,
      3.358
     ],
     [
-     147.501,
+     128.301,
      7.236
     ],
     [
-     155.837,
+     136.087,
      7.075
     ],
     [
-     163.612,
+     143.512,
      2.791
     ],
     [
-     167.503,
+     146.853,
      3.797
     ],
     [
-     172.0,
+     151.0,
      4.458
     ],
     [
-     178.607,
+     156.608,
      1.882
     ],
     [
-     181.189,
+     158.839,
      3.177
     ],
     [
-     185.466,
+     162.566,
      2.973
     ],
     [
-     190.589,
+     166.689,
      1.107
     ],
     [
-     192.596,
+     168.246,
      3.992
     ],
     [
-     197.687,
+     172.787,
      2.354
     ],
     [
-     200.741,
+     175.491,
      2.626
     ]
    ]
   }
  },
  "vlen": {
-  "w03d7-loop": "2:17",
-  "w03d7-recover": "3:24"
+  "w03d7-loop": "1:55",
+  "w03d7-recover": "2:58"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w03d7.mp3",
-    "duration": 466.98,
+    "duration": 466.22,
     "chapters": [
      {
       "title": "A demo on Friday",
@@ -652,27 +652,27 @@
      },
      {
       "title": "Two files, one job each",
-      "t": 58.11
+      "t": 59.16
      },
      {
       "title": "One turn of the loop",
-      "t": 129.43
+      "t": 130.47
      },
      {
       "title": "When a turn goes wrong",
-      "t": 208.11
+      "t": 209.16
      },
      {
       "title": "Two provider details",
-      "t": 284.83
+      "t": 285.88
      },
      {
       "title": "Beyond the terminal",
-      "t": 334.2
+      "t": 335.25
      },
      {
       "title": "Your turn",
-      "t": 394.67
+      "t": 395.72
      }
     ]
    }

@@ -7,619 +7,634 @@
    "slug": "w02d8-made",
    "title": "Where a model comes from: the data mix",
    "after": 0,
-   "duration": 215.994
+   "duration": 189.897
   },
   {
    "slug": "w02d8-moe",
    "title": "Total and active parameters",
    "after": 1,
-   "duration": 221.251
+   "duration": 196.625
   },
   {
    "slug": "w02d8-post",
    "title": "From text predictor to assistant",
    "after": 4,
-   "duration": 265.315
+   "duration": 237.89
   },
   {
    "slug": "w02d8-scale",
    "title": "Parameters, tokens and compute",
    "after": 2,
-   "duration": 228.012
+   "duration": 203.842
   }
  ],
  "cues": {
   "w02d8-made": [
    [
-    0.8,
-    6.164,
+    0.4,
+    5.764,
     "A support bot tells a customer, with full confidence, about a late fee rule that does not exist."
    ],
    [
-    7.114,
-    11.558,
+    6.164,
+    10.608,
     "Later, a teammate pushes back on a correct answer, and the bot agrees with the teammate."
    ],
    [
-    12.508,
-    17.239,
+    11.008,
+    15.239,
     "Where do habits like these come from? Nobody wrote them into the code."
    ],
    [
-    18.189,
-    22.36,
+    15.639,
+    19.26,
     "They come from training. So let us see how a model gets trained."
    ],
    [
-    24.36,
-    27.455,
+    20.26,
+    23.355,
     "Picture a student with a library and a small card."
    ],
    [
-    28.405,
-    34.643,
+    23.755,
+    29.993,
     "The student covers the next word of a sentence with the card, guesses it, then lifts the card and checks."
    ],
    [
-    35.593,
-    39.889,
+    30.393,
+    34.239,
     "Nobody grades the work. The book itself is the answer key."
    ],
    [
-    41.039,
-    47.318,
+    34.739,
+    40.218,
     "Now map it. The library is the training text. The guess is the next-token odds."
    ],
    [
-    48.268,
-    53.537,
+    40.618,
+    45.537,
     "The check is one training step. And whatever sticks in the head of the student is the weights."
    ],
    [
-    55.537,
-    59.097,
+    46.537,
+    50.097,
     "Take one line of training text: your payment is due on the fifth."
    ],
    [
-    60.047,
-    63.925,
+    50.497,
+    54.375,
     "Show the model the words your payment is, and ask for the next token."
    ],
    [
-    64.875,
-    68.419,
+    54.775,
+    58.319,
     "It scores every token, and maybe gives the word due only ten percent."
    ],
    [
-    69.369,
-    72.757,
+    58.719,
+    61.657,
     "Pause and guess. Who labeled the right answer?"
    ],
    [
-    74.157,
-    77.699,
+    63.957,
+    67.049,
     "Nobody. The right answer is right there in the text."
    ],
    [
-    78.649,
-    83.379,
+    67.449,
+    72.179,
     "For every weight, training finds the tiny change that raises that ten percent, and makes it."
    ],
    [
-    85.379,
-    91.891,
+    73.179,
+    79.241,
     "One step teaches almost nothing. So training repeats it at every position of trillions of tokens."
    ],
    [
-    92.841,
-    96.239,
+    79.641,
+    83.039,
     "Slowly, the weights fill with grammar, facts and habits."
    ],
    [
-    97.189,
-    100.314,
+    83.439,
+    86.564,
     "This is pre-training, the long and costly phase."
    ],
    [
-    101.264,
-    108.578,
+    86.964,
+    93.928,
     "After it come shorter stages, called post-training. They turn the text predictor into an assistant that follows instructions."
    ],
    [
-    110.578,
-    114.975,
-    "Here is the catch. Pre-training learns only what is in the data."
+    94.928,
+    98.853,
+    "This is the catch. Pre-training learns only what is in the data."
    ],
    [
-    116.125,
-    121.828,
+    99.353,
+    105.4,
     "So the data mix decides what the model is good at: which kinds of text go in, and in what share."
    ],
    [
-    122.778,
-    127.411,
+    105.8,
+    110.255,
     "Meta published its mix for Llama three. About half is general knowledge."
    ],
    [
-    128.361,
-    132.774,
+    110.655,
+    115.125,
     "About a quarter is math and reasoning. About seventeen percent is code."
    ],
    [
-    133.724,
-    136.766,
+    115.525,
+    118.523,
     "And about eight percent is text in other languages."
    ],
    [
-    138.766,
-    140.966,
+    119.523,
+    121.722,
     "Three things follow from a mix like that."
    ],
    [
-    141.916,
-    149.263,
+    122.122,
+    129.12,
     "First, a language with little data gets weaker answers. It also costs more tokens, as you saw in the tokens lesson."
    ],
    [
-    150.213,
-    156.53,
+    129.52,
+    135.836,
     "Second, domain models, such as code or medical models, get far more text from their domain."
    ],
    [
-    157.48,
-    162.995,
+    136.236,
+    141.752,
     "Third, the model knows nothing after its data cutoff, the date where its training text ends."
    ],
    [
-    164.995,
-    169.178,
+    142.752,
+    146.455,
     "So a customer asks about a fee rule that your team wrote last month."
    ],
    [
-    170.128,
-    174.385,
+    146.855,
+    151.446,
     "The easy fix is a bigger model. Surely a bigger model knows more?"
    ],
    [
-    175.785,
-    182.46,
+    152.146,
+    158.633,
     "It does not help. The rule was never in the library, and the model never saw your private documents either."
    ],
    [
-    183.41,
-    186.999,
+    159.033,
+    163.827,
     "The model still predicts the next token, so it still writes a fluent answer."
    ],
    [
-    187.948,
-    196.847,
-    "That gap is why retrieval exists. Retrieval finds the right page of your documents and adds it to the prompt. We build it in week five."
+    164.227,
+    173.8,
+    "That gap is why retrieval exists. Retrieval finds the right page of your documents and adds it to the prompt. We build it in the lesson called Why RAG."
    ],
    [
-    198.847,
-    206.101,
+    174.8,
+    181.703,
     "So, the moral of the story. A model is a student that read a huge library, one covered word at a time."
    ],
    [
-    207.051,
-    209.39,
+    182.103,
+    184.442,
     "The data decides what a model knows."
    ],
    [
-    210.34,
-    214.794,
+    184.842,
+    189.297,
     "Next, we look at the architecture, which decides what the model costs to run."
    ]
   ],
   "w02d8-moe": [
    [
-    0.8,
-    6.713,
+    0.4,
+    5.963,
     "One model stores one hundred seventeen billion parameters. Another stores five billion."
    ],
    [
-    7.663,
-    12.85,
+    6.363,
+    11.05,
     "Which one costs more compute for each token? Pause, and make a guess."
    ],
    [
-    14.85,
-    21.073,
+    13.35,
+    19.223,
     "Most chat models are still the transformer that you met in the lesson on attention. Tokens become vectors."
    ],
    [
-    22.023,
-    30.945,
+    19.623,
+    28.195,
     "A stack of blocks mixes them, with attention and feed-forward layers. The last layer scores every possible next token."
    ],
    [
-    31.895,
-    36.44,
+    28.595,
+    33.14,
     "Parameters are the learned numbers inside the model, also called weights."
    ],
    [
-    38.44,
-    44.782,
+    34.14,
+    40.032,
     "A bigger model can store more. But in a plain model, every token runs through every parameter."
    ],
    [
-    45.932,
-    51.941,
+    40.532,
+    46.191,
     "So each token gets slower and costlier. The wish: store a lot, and run only a little."
    ],
    [
-    53.941,
-    62.631,
+    47.191,
+    55.181,
     "Think of a big clinic with many specialists. A front desk sends each patient to a few of them. The rest wait for the next patient."
    ],
    [
-    63.581,
-    71.289,
+    55.581,
+    61.939,
     "Map it. The patients are tokens. The specialists are experts. And the front desk is the router."
    ],
    [
-    72.239,
-    78.102,
+    62.339,
+    67.752,
     "The building must hold every specialist. But one visit only pays for the specialists that you see."
    ],
    [
-    80.102,
-    87.519,
+    68.752,
+    75.819,
     "This is the mixture of experts, or M o E. The feed-forward part splits into many smaller blocks, called experts."
    ],
    [
-    88.469,
-    95.172,
+    76.219,
+    82.572,
     "A small router picks a few experts for each token, and the rest sit idle. The next token may use different experts."
    ],
    [
-    97.172,
-    104.862,
+    83.572,
+    90.462,
     "So two numbers matter. Total parameters are everything stored. That number sets how much memory you need."
    ],
    [
-    105.812,
-    112.028,
+    90.862,
+    96.728,
     "Active parameters are what runs for one token. That number sets the speed and the compute cost."
    ],
    [
-    114.028,
-    122.692,
+    97.728,
+    106.042,
     "Take the open-weight G P T O S S one twenty B from OpenAI. Each token uses four of its one hundred twenty-eight experts."
    ],
    [
-    123.642,
-    129.219,
+    106.442,
+    112.019,
     "It has one hundred seventeen billion total parameters, but only five point one billion active."
    ],
    [
-    130.169,
-    138.05,
+    112.419,
+    119.95,
     "It still needs about eighty gigabytes of memory. Yet each token costs about as much compute as a model with five billion parameters."
    ],
    [
-    140.05,
-    145.344,
+    120.95,
+    126.244,
     "Some newer models also mix attention with cheaper layer types, such as state-space layers."
    ],
    [
-    146.294,
-    157.507,
+    126.644,
+    137.057,
     "Attention looks back at every earlier token. A state-space layer carries a running summary of fixed size instead. So its memory stays flat as the input grows."
    ],
    [
-    158.457,
-    166.179,
+    137.457,
+    145.179,
     "Granite four from I B M uses nine Mamba two layers for each transformer block, to save memory on long inputs."
    ],
    [
-    167.129,
-    180.286,
+    145.579,
+    158.036,
     "The Qwen three point five family of this course uses Gated Delta Networks in three of every four layers. Its larger models also use sparse M o E. The small model that you run is dense."
    ],
    [
-    182.286,
-    190.776,
+    159.036,
+    166.826,
     "The clinic picture breaks at one point. A clinic can send idle specialists home. A model keeps every expert in memory, all the time."
    ],
    [
-    191.926,
-    200.888,
+    167.326,
+    175.588,
     "So do not rank models by parameter count. Read the total and the active parameters. For you, they show up as memory, speed and price."
    ],
    [
-    202.888,
-    211.428,
+    176.588,
+    184.32,
     "So which model costs more compute for each token? About the same, if the big one is a mixture of experts with five billion active."
    ],
    [
-    212.578,
-    220.051,
+    184.82,
+    191.662,
     "But the big one still needs far more memory. Total parameters set the memory. Active parameters set the speed."
+   ],
+   [
+    192.062,
+    196.025,
+    "Next, we count the parameters, tokens and compute of a whole training run."
    ]
   ],
   "w02d8-post": [
    [
-    0.8,
-    10.021,
+    0.4,
+    8.621,
     "Ask a model fresh from pre-training: what is a late fee? It may reply: what is a grace period? How do I pay online?"
    ],
    [
-    11.421,
-    16.575,
+    9.321,
+    13.975,
     "Why does it answer a question with more questions? Pause, and make a guess."
    ],
    [
-    18.575,
-    24.916,
+    16.275,
+    22.266,
     "A model fresh from pre-training is called a base model. It learned to continue text, and nothing else."
    ],
    [
-    25.866,
-    32.752,
+    22.666,
+    29.102,
     "A list of questions on a web page often continues with more questions. So the base model writes more questions."
    ],
    [
-    33.702,
-    36.737,
+    29.502,
+    32.537,
     "Post-training fixes this, in up to three steps."
    ],
    [
-    38.737,
-    48.646,
+    33.537,
+    42.746,
     "Think of a new support agent. Pre-training is years in a huge library, where the agent reads every book. Broad knowledge, and no job skills yet."
    ],
    [
-    49.596,
-    54.064,
+    43.146,
+    47.614,
     "Supervised fine-tuning is time next to a senior colleague, with example tickets."
    ],
    [
-    55.014,
-    60.851,
+    48.014,
+    53.501,
     "Preference tuning is a manager who says: this reply is better than that one. Again and again."
    ],
    [
-    61.801,
-    67.222,
+    53.901,
+    59.322,
     "And R L with verifiable rewards is practice exams, graded with an answer key."
    ],
    [
-    69.222,
-    77.708,
+    60.322,
+    68.458,
     "Step one is supervised fine-tuning, or S F T. People write example prompts with good answers, and the model trains on them."
    ],
    [
-    78.658,
-    80.812,
+    68.858,
+    71.012,
     "It learns the shape of a helpful reply."
    ],
    [
-    82.812,
-    88.448,
+    72.012,
+    77.298,
     "Step two is preference tuning. People see two answers, and pick the better one."
    ],
    [
-    89.398,
-    99.651,
+    77.698,
+    87.501,
     "In R L H F, reinforcement learning from human feedback, a reward model learns to score answers like those raters. Then the chat model trains to earn high scores."
    ],
    [
-    100.601,
-    107.751,
+    87.901,
+    94.701,
     "D P O, direct preference optimization, skips the separate reward model. It learns from the pairs directly."
    ],
    [
-    109.751,
-    116.954,
+    95.701,
+    102.554,
     "Step three is R L with verifiable rewards. Here a checker gives the reward, with no person in the loop."
    ],
    [
-    117.904,
-    121.948,
+    102.954,
+    106.498,
     "Did the math answer match? Did the code pass its tests?"
    ],
    [
-    123.948,
-    128.036,
+    107.498,
+    111.586,
     "Post-training is small next to pre-training, but it changes a lot."
    ],
    [
-    128.986,
-    140.775,
+    111.986,
+    123.425,
     "The InstructGPT paper from OpenAI compared two models. People preferred a one point three billion parameter post-trained model over the one hundred seventy-five billion G P T three base model."
    ],
    [
-    141.725,
-    149.546,
+    123.825,
+    131.296,
     "Llama three relied on S F T and D P O. Tulu three named step three R L V R."
    ],
    [
-    150.496,
-    161.745,
+    131.696,
+    142.245,
     "And DeepSeek R one showed that R L like this can teach a model to check and correct its own steps. Reasoning models come from there. The lesson Reasoning and chain of thought covers them."
    ],
    [
-    163.745,
-    168.944,
+    143.245,
+    148.094,
     "Here the support agent picture breaks. A person learns why an answer is good."
    ],
    [
-    169.894,
-    177.407,
+    148.494,
+    155.557,
     "The model only shifts its odds toward what earned a reward. So it can learn to please the grader, and miss the right answer."
    ],
    [
-    179.407,
-    185.942,
+    156.557,
+    162.742,
     "Each stage leaves marks that you can see in production. Sycophancy is agreement with the user, to please them."
    ],
    [
-    186.892,
-    194.172,
+    163.142,
+    170.422,
     "Researchers at Anthropic found that people and preference models sometimes prefer a convincing, agreeable answer over a correct one."
    ],
    [
-    195.122,
-    205.713,
+    170.822,
+    181.063,
     "In April twenty twenty-five, OpenAI rolled back a G P T four o update that was overly flattering. It said that it weighted short-term thumbs-up feedback too heavily."
    ],
    [
-    206.662,
-    216.912,
+    181.463,
+    191.362,
     "Refusals come from safety post-training. If that training goes too far, a model refuses safe requests that only sound risky, as the X S Test study showed."
    ],
    [
-    217.862,
-    229.22,
+    191.762,
+    202.42,
     "Hallucination starts in pre-training. OpenAI argues that a model cannot learn rare facts from patterns. And scores that count only right answers reward a guess over: I do not know."
    ],
    [
-    231.22,
-    237.564,
+    203.42,
+    209.414,
     "Each mark suggests a test for your own app. Push back on a correct answer, and see if the model gives in."
    ],
    [
-    238.514,
-    240.9,
+    209.814,
+    212.2,
     "Ask a harmless question that sounds risky."
    ],
    [
-    241.85,
-    245.807,
+    212.6,
+    216.557,
     "And ask about something that it cannot know, and check that it says so."
    ],
    [
-    247.807,
-    254.179,
+    217.557,
+    223.802,
     "So why does a base model answer a question with more questions? It only learned to continue text."
    ],
    [
-    255.129,
-    264.115,
+    224.202,
+    233.27,
     "Post-training is S F T, then preference tuning, then R L with verifiable rewards. And how a model was trained explains how it behaves."
+   ],
+   [
+    233.67,
+    237.29,
+    "Next comes the lesson called One decoder block, with shapes."
    ]
   ],
   "w02d8-scale": [
    [
-    0.8,
-    9.625,
+    0.4,
+    8.875,
     "Meta trained a small model, Llama three eight b, on fifteen trillion tokens. A famous rule suggests about two hundred billion."
    ],
    [
-    10.775,
-    15.544,
+    9.375,
+    13.644,
     "So was that extra training a waste? Pause, and make a guess."
    ],
    [
-    17.544,
-    25.509,
+    15.944,
+    23.209,
     "Three numbers describe the size of a training run. N is the number of parameters. D is the number of training tokens."
    ],
    [
-    26.459,
-    30.697,
+    23.609,
+    27.847,
     "And C is the compute, counted in flops, which means floating point operations."
    ],
    [
-    32.697,
-    38.608,
+    28.847,
+    34.408,
     "A handy rule from Kaplan and colleagues ties them together. C is about six times N times D."
    ],
    [
-    39.558,
-    48.844,
+    34.808,
+    43.744,
     "The six comes from about two operations per parameter per token on the way forward. The way back, to learn, costs about twice that."
    ],
    [
-    50.844,
-    59.219,
+    44.744,
+    52.769,
     "Check it on Llama three. Its largest model has four hundred five billion parameters, and read fifteen point six trillion tokens."
    ],
    [
-    60.169,
-    68.551,
+    53.169,
+    61.201,
     "Six times those two gives about three point eight times ten to the power of twenty-five flops. That is the number that the paper reports."
    ],
    [
-    70.551,
-    79.348,
+    62.201,
+    70.648,
     "Scaling laws are measured rules for how the error falls as these numbers grow. Here, the error means how wrong the next-token guesses are."
    ],
    [
-    80.298,
-    87.253,
+    71.048,
+    78.003,
     "The Chinchilla paper found that, for a fixed budget, you grow parameters and tokens together, at about twenty tokens per parameter."
    ],
    [
-    88.203,
-    97.497,
+    78.403,
+    87.347,
     "Its seventy billion parameter model read one point four trillion tokens. It beat the two hundred eighty billion Gopher model, which used the same compute."
    ],
    [
-    99.497,
-    108.072,
+    88.347,
+    96.572,
     "Today's models go far past twenty. Meta says that the Chinchilla amount for an eight billion model is about two hundred billion tokens."
    ],
    [
-    109.022,
-    117.238,
+    96.972,
+    104.838,
     "Yet it trained Llama three eight b on fifteen trillion, roughly seventy-five times longer. And the model still got better."
    ],
    [
-    118.188,
-    128.377,
+    105.238,
+    115.077,
     "That is one thousand eight hundred seventy-five tokens per parameter, not twenty. The compute is about seven point two times ten to the power of twenty-three flops."
    ],
    [
-    130.377,
-    139.626,
+    116.077,
+    124.126,
     "Why spend extra compute on a small model? Think of a delivery van. You pay to build it once. You pay for fuel on every trip."
    ],
    [
-    140.576,
-    149.088,
+    124.526,
+    131.888,
     "Map it. Building the van is training. A trip is one request. And the fuel is the serving cost of that request."
    ],
    [
-    150.038,
-    160.564,
+    132.288,
+    142.364,
     "If the van makes millions of trips, a lighter van that costs more to build still saves money. So a smaller model, trained longer, is cheaper to run forever."
    ],
    [
-    162.564,
-    172.32,
+    143.364,
+    152.67,
     "Now the serving numbers. Each generated token costs about two times N operations, which is sixteen giga flops for eight billion parameters."
    ],
    [
-    173.27,
-    182.064,
+    153.07,
+    161.514,
     "The weights need two bytes per parameter at sixteen bit. That is sixteen gigabytes, or eight at eight bit, or four at four bit."
    ],
    [
-    183.014,
-    187.284,
+    161.914,
+    165.834,
     "And the K V cache comes on top. It grows with the context length."
    ],
    [
-    189.284,
-    195.852,
+    166.834,
+    173.052,
     "So the parameter count alone ranks very little. A small model trained long can beat a big older one."
    ],
    [
-    196.802,
-    203.661,
+    173.452,
+    179.961,
     "Rank models with your own test, as in the lesson Picking a model. Never rank them by parameter count alone."
    ],
    [
-    205.661,
-    213.937,
+    180.961,
+    187.505,
     "So was the extra training a waste? No. You train a model once. You serve it on every request."
    ],
    [
-    214.887,
-    226.812,
+    187.905,
+    198.546,
     "Compute is about six times N times D. Chinchilla suggests about twenty tokens per parameter. Small models now train far longer, because serving cost matters more."
+   ],
+   [
+    198.946,
+    203.242,
+    "Next, we see how post-training turns a text predictor into an assistant."
    ]
   ]
  },
@@ -627,223 +642,223 @@
   "w02d8-made": {
    "algieba": [
     [
-     0.8,
+     0.4,
      5.214
     ],
     [
-     7.114,
+     6.164,
      4.293
     ],
     [
-     12.508,
+     11.008,
      1.888
     ],
     [
-     15.495,
+     13.496,
      1.594
     ],
     [
-     18.189,
+     15.639,
      1.17
     ],
     [
-     20.46,
+     17.36,
      1.75
     ],
     [
-     24.36,
+     20.26,
      2.946
     ],
     [
-     28.405,
+     23.755,
      6.087
     ],
     [
-     35.593,
+     30.393,
      1.27
     ],
     [
-     37.763,
+     32.113,
      1.977
     ],
     [
-     41.039,
+     34.739,
      0.873
     ],
     [
-     42.812,
+     36.062,
      1.805
     ],
     [
-     45.317,
+     38.217,
      1.851
     ],
     [
-     48.268,
+     40.618,
      1.804
     ],
     [
-     50.773,
+     42.773,
      2.615
     ],
     [
-     55.537,
+     46.537,
      3.41
     ],
     [
-     60.047,
+     50.497,
      3.728
     ],
     [
-     64.875,
+     54.775,
      3.394
     ],
     [
-     69.369,
+     58.719,
      1.081
     ],
     [
-     71.351,
+     60.251,
      1.257
     ],
     [
-     74.157,
+     63.957,
      0.587
     ],
     [
-     75.645,
+     64.995,
      1.904
     ],
     [
-     78.649,
+     67.449,
      4.58
     ],
     [
-     85.379,
+     73.179,
      1.888
     ],
     [
-     88.167,
+     75.517,
      3.574
     ],
     [
-     92.841,
+     79.641,
      3.248
     ],
     [
-     97.189,
+     83.439,
      2.976
     ],
     [
-     101.264,
+     86.964,
      2.61
     ],
     [
-     104.574,
+     89.924,
      3.854
     ],
     [
-     110.578,
-     0.903
+     94.928,
+     0.916
     ],
     [
-     112.381,
-     2.443
+     96.294,
+     2.409
     ],
     [
-     116.125,
-     5.554
+     99.353,
+     5.897
     ],
     [
-     122.778,
-     2.19
+     105.8,
+     2.334
     ],
     [
-     125.669,
-     1.593
+     108.484,
+     1.621
     ],
     [
-     128.361,
-     1.846
+     110.655,
+     1.9
     ],
     [
-     130.908,
-     1.716
+     112.905,
+     2.07
     ],
     [
-     133.724,
-     2.892
+     115.525,
+     2.848
     ],
     [
-     138.766,
+     119.523,
      2.049
     ],
     [
-     141.916,
+     122.122,
      3.152
     ],
     [
-     145.768,
+     125.624,
      3.346
     ],
     [
-     150.213,
+     129.52,
      6.166
     ],
     [
-     157.48,
+     136.236,
      5.366
     ],
     [
-     164.995,
-     4.033
+     142.752,
+     3.553
     ],
     [
-     170.128,
-     1.65
+     146.855,
+     2.207
     ],
     [
-     172.478,
-     1.757
+     149.411,
+     1.885
     ],
     [
-     175.785,
-     1.129
+     152.146,
+     1.001
     ],
     [
-     177.815,
-     4.495
+     153.597,
+     4.886
     ],
     [
-     183.41,
-     3.439
+     159.033,
+     4.643
     ],
     [
-     187.948,
-     2.297
+     164.227,
+     2.211
     ],
     [
-     190.945,
-     3.85
+     166.788,
+     3.768
     ],
     [
-     195.495,
-     1.202
+     170.906,
+     2.744
     ],
     [
-     198.847,
+     174.8,
      1.925
     ],
     [
-     201.472,
+     177.075,
      4.479
     ],
     [
-     207.051,
+     182.103,
      2.189
     ],
     [
-     210.34,
+     184.842,
      4.304
     ]
    ]
@@ -851,703 +866,715 @@
   "w02d8-moe": {
    "algieba": [
     [
-     0.8,
+     0.4,
      3.368
     ],
     [
-     4.868,
+     4.118,
      1.694
     ],
     [
-     7.663,
+     6.363,
      2.217
     ],
     [
-     10.98,
+     9.18,
      1.72
     ],
     [
-     14.85,
+     13.35,
      4.078
     ],
     [
-     19.629,
+     17.779,
      1.294
     ],
     [
-     22.023,
+     19.623,
      4.938
     ],
     [
-     27.661,
+     24.911,
      3.134
     ],
     [
-     31.895,
+     28.595,
      4.394
     ],
     [
-     38.44,
+     34.14,
      1.847
     ],
     [
-     41.187,
+     36.437,
      3.445
     ],
     [
-     45.932,
+     40.532,
      2.634
     ],
     [
-     49.266,
+     43.516,
      2.525
     ],
     [
-     53.941,
+     47.191,
      2.33
     ],
     [
-     56.971,
+     49.871,
      2.749
     ],
     [
-     60.42,
+     52.97,
      2.061
     ],
     [
-     63.581,
+     55.581,
      0.562
     ],
     [
-     65.043,
+     56.593,
      1.125
     ],
     [
-     67.068,
+     58.168,
      1.405
     ],
     [
-     69.373,
+     60.023,
      1.766
     ],
     [
-     72.239,
+     62.339,
      2.281
     ],
     [
-     75.42,
+     65.07,
      2.532
     ],
     [
-     80.102,
+     68.752,
      2.572
     ],
     [
-     83.374,
+     71.674,
      3.995
     ],
     [
-     88.469,
+     76.219,
      3.966
     ],
     [
-     93.135,
+     80.535,
      1.887
     ],
     [
-     97.172,
+     83.572,
      1.541
     ],
     [
-     99.613,
+     85.563,
      2.277
     ],
     [
-     102.59,
+     88.19,
      2.122
     ],
     [
-     105.812,
+     90.862,
      2.576
     ],
     [
-     109.088,
+     93.788,
      2.79
     ],
     [
-     114.028,
+     97.728,
      4.653
     ],
     [
-     119.381,
+     102.731,
      3.161
     ],
     [
-     123.642,
+     106.442,
      5.427
     ],
     [
-     130.169,
+     112.419,
      2.54
     ],
     [
-     133.409,
+     115.309,
      4.491
     ],
     [
-     140.05,
+     120.95,
      5.144
     ],
     [
-     146.294,
+     126.644,
      2.463
     ],
     [
-     149.457,
+     129.457,
      4.21
     ],
     [
-     154.567,
+     134.117,
      2.79
     ],
     [
-     158.457,
+     137.457,
      7.572
     ],
     [
-     167.129,
+     145.579,
      6.344
     ],
     [
-     174.173,
+     152.273,
      3.204
     ],
     [
-     178.077,
+     155.827,
      2.059
     ],
     [
-     182.286,
+     159.036,
      1.831
     ],
     [
-     184.817,
+     161.217,
      2.102
     ],
     [
-     187.619,
+     163.669,
      3.006
     ],
     [
-     191.926,
+     167.326,
      2.305
     ],
     [
-     194.93,
+     169.98,
      2.115
     ],
     [
-     197.745,
+     172.445,
      2.993
     ],
     [
-     202.888,
-     2.805
+     176.588,
+     2.58
     ],
     [
-     206.794,
-     4.484
+     179.768,
+     4.401
     ],
     [
-     212.578,
-     2.689
+     184.82,
+     2.478
     ],
     [
-     215.967,
-     1.598
+     187.648,
+     1.73
     ],
     [
-     218.265,
-     1.636
+     189.728,
+     1.784
+    ],
+    [
+     192.062,
+     3.812
     ]
    ]
   },
   "w02d8-post": {
    "algieba": [
     [
-     0.8,
+     0.4,
      3.259
     ],
     [
-     5.159,
+     4.259,
      2.401
     ],
     [
-     8.66,
+     7.26,
      1.211
     ],
     [
-     11.421,
+     9.321,
      2.182
     ],
     [
-     14.703,
+     12.103,
      1.723
     ],
     [
-     18.575,
+     16.275,
      3.021
     ],
     [
-     22.296,
+     19.646,
      2.47
     ],
     [
-     25.866,
+     22.666,
      3.509
     ],
     [
-     30.274,
+     26.624,
      2.327
     ],
     [
-     33.702,
+     29.502,
      2.885
     ],
     [
-     38.737,
+     33.537,
      1.343
     ],
     [
-     40.78,
+     35.23,
      4.67
     ],
     [
-     46.149,
+     40.249,
      2.346
     ],
     [
-     49.596,
+     43.146,
      4.318
     ],
     [
-     55.014,
+     48.014,
      4.055
     ],
     [
-     59.769,
+     52.419,
      0.932
     ],
     [
-     61.801,
+     53.901,
      5.271
     ],
     [
-     69.222,
+     60.322,
      3.578
     ],
     [
-     73.501,
+     64.251,
      4.058
     ],
     [
-     78.658,
+     68.858,
      2.003
     ],
     [
-     82.812,
+     72.012,
      1.946
     ],
     [
-     85.458,
+     74.308,
      2.84
     ],
     [
-     89.398,
+     77.698,
      6.728
     ],
     [
-     97.026,
+     84.876,
      2.475
     ],
     [
-     100.601,
+     87.901,
      4.59
     ],
     [
-     105.891,
+     92.841,
      1.71
     ],
     [
-     109.751,
+     95.701,
      3.456
     ],
     [
-     113.908,
+     99.508,
      2.896
     ],
     [
-     117.904,
+     102.954,
      1.212
     ],
     [
-     120.216,
+     104.766,
      1.581
     ],
     [
-     123.948,
+     107.498,
      3.938
     ],
     [
-     128.986,
+     111.986,
      3.488
     ],
     [
-     133.174,
+     115.824,
      7.451
     ],
     [
-     141.725,
+     123.825,
      3.631
     ],
     [
-     146.055,
+     127.805,
      3.34
     ],
     [
-     150.496,
+     131.696,
      5.537
     ],
     [
-     156.733,
+     137.583,
      1.574
     ],
     [
-     159.007,
+     139.507,
      2.588
     ],
     [
-     163.745,
+     143.245,
      2.342
     ],
     [
-     166.787,
+     145.937,
      2.007
     ],
     [
-     169.894,
+     148.494,
      3.269
     ],
     [
-     174.063,
+     152.213,
      3.194
     ],
     [
-     179.407,
+     156.557,
      2.699
     ],
     [
-     182.806,
+     159.606,
      2.986
     ],
     [
-     186.892,
+     163.142,
      7.131
     ],
     [
-     195.122,
+     170.822,
      6.315
     ],
     [
-     202.137,
+     177.487,
      3.425
     ],
     [
-     206.662,
+     181.463,
      2.049
     ],
     [
-     209.411,
+     183.861,
      7.351
     ],
     [
-     217.862,
+     191.762,
      1.902
     ],
     [
-     220.465,
+     194.015,
      3.466
     ],
     [
-     224.63,
+     197.83,
      4.44
     ],
     [
-     231.22,
+     203.42,
      2.575
     ],
     [
-     234.495,
+     206.345,
      2.92
     ],
     [
-     238.514,
+     209.814,
      2.236
     ],
     [
-     241.85,
+     212.6,
      3.807
     ],
     [
-     247.807,
-     3.531
+     217.557,
+     3.59
     ],
     [
-     252.439,
-     1.59
+     221.747,
+     1.904
     ],
     [
-     255.129,
-     5.476
+     224.202,
+     5.93
     ],
     [
-     261.305,
-     2.66
+     230.481,
+     2.639
+    ],
+    [
+     233.67,
+     3.47
     ]
    ]
   },
   "w02d8-scale": {
    "algieba": [
     [
-     0.8,
+     0.4,
      5.238
     ],
     [
-     6.738,
+     5.988,
      2.736
     ],
     [
-     10.775,
+     9.375,
      2.033
     ],
     [
-     13.907,
+     12.007,
      1.487
     ],
     [
-     17.544,
+     15.944,
      2.429
     ],
     [
-     20.673,
+     18.723,
      1.753
     ],
     [
-     23.126,
+     20.826,
      2.233
     ],
     [
-     26.459,
+     23.609,
      4.088
     ],
     [
-     32.697,
+     28.847,
      2.867
     ],
     [
-     36.264,
+     32.064,
      2.194
     ],
     [
-     39.558,
+     34.808,
      5.27
     ],
     [
-     45.529,
+     40.429,
      3.165
     ],
     [
-     50.844,
+     44.744,
      1.34
     ],
     [
-     52.884,
+     46.434,
      6.186
     ],
     [
-     60.169,
+     53.169,
      5.264
     ],
     [
-     66.133,
+     58.783,
      2.268
     ],
     [
-     70.551,
+     62.201,
      4.51
     ],
     [
-     75.761,
+     67.061,
      3.437
     ],
     [
-     80.298,
+     71.048,
      6.805
     ],
     [
-     88.203,
+     78.403,
      4.383
     ],
     [
-     93.287,
+     83.137,
      4.06
     ],
     [
-     99.497,
+     88.347,
      2.098
     ],
     [
-     102.295,
+     90.795,
      5.627
     ],
     [
-     109.022,
+     96.972,
      5.839
     ],
     [
-     115.561,
+     103.161,
      1.526
     ],
     [
-     118.188,
+     105.238,
      4.875
     ],
     [
-     123.762,
+     110.462,
      4.465
     ],
     [
-     130.377,
+     116.077,
      2.617
     ],
     [
-     134.093,
+     119.293,
      1.107
     ],
     [
-     135.9,
+     120.75,
      1.29
     ],
     [
-     137.89,
+     122.39,
      1.586
     ],
     [
-     140.576,
+     124.526,
      0.646
     ],
     [
-     142.122,
+     125.622,
      1.298
     ],
     [
-     144.12,
+     127.27,
      1.508
     ],
     [
-     146.328,
+     129.128,
      2.61
     ],
     [
-     150.038,
+     132.288,
      5.381
     ],
     [
-     156.318,
+     138.118,
      4.096
     ],
     [
-     162.564,
+     143.364,
      1.658
     ],
     [
-     165.122,
+     145.472,
      7.048
     ],
     [
-     173.27,
+     153.07,
      3.163
     ],
     [
-     177.134,
+     156.584,
      4.781
     ],
     [
-     183.014,
+     161.914,
      1.814
     ],
     [
-     185.529,
+     164.079,
      1.605
     ],
     [
-     189.284,
+     166.834,
      3.16
     ],
     [
-     193.144,
+     170.344,
      2.558
     ],
     [
-     196.802,
+     173.452,
      3.785
     ],
     [
-     201.287,
+     177.587,
      2.224
     ],
     [
-     205.661,
-     1.927
+     180.961,
+     1.903
     ],
     [
-     208.687,
-     0.494
+     183.464,
+     0.448
     ],
     [
-     210.081,
-     1.181
+     184.361,
+     1.073
     ],
     [
-     211.962,
-     1.826
+     185.785,
+     1.57
     ],
     [
-     214.887,
-     2.668
+     187.905,
+     2.606
     ],
     [
-     218.255,
-     3.828
+     190.861,
+     3.219
     ],
     [
-     222.783,
-     3.879
+     194.43,
+     3.966
+    ],
+    [
+     198.946,
+     4.146
     ]
    ]
   }
  },
  "vlen": {
-  "w02d8-made": "3:35",
-  "w02d8-moe": "3:41",
-  "w02d8-post": "4:25",
-  "w02d8-scale": "3:48"
+  "w02d8-made": "3:09",
+  "w02d8-moe": "3:16",
+  "w02d8-post": "3:57",
+  "w02d8-scale": "3:23"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w02d8.mp3",
-    "duration": 778.94,
+    "duration": 782.23,
     "chapters": [
      {
       "title": "Where a model comes from",
@@ -1555,23 +1582,23 @@
      },
      {
       "title": "One transformer, many experts",
-      "t": 163.49
+      "t": 163.52
      },
      {
       "title": "Parameters, tokens and compute",
-      "t": 326.98
+      "t": 327.7
      },
      {
       "title": "From text predictor to assistant",
-      "t": 455.94
+      "t": 456.66
      },
      {
       "title": "Why models act the way they do",
-      "t": 588.31
+      "t": 589.8
      },
      {
       "title": "What you need at work",
-      "t": 690.28
+      "t": 693.56
      }
     ]
    }

@@ -1,13 +1,13 @@
 {
  "slug": "w03d4-pydantic",
  "title": "One Pydantic class, and validate-and-retry",
- "duration": 187.654,
+ "duration": 188.954,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 14.655,
+   "end": 15.955,
    "lines": [
     {
      "start": 0.4,
@@ -24,27 +24,27 @@
   {
    "id": "class",
    "beat": "FAMILIAR",
-   "start": 14.655,
-   "end": 50.789,
+   "start": 15.955,
+   "end": 52.089,
    "lines": [
     {
-     "start": 15.055,
-     "end": 26.48,
+     "start": 16.355,
+     "end": 27.78,
      "text": "Once. Pydantic turns a Python class into a JSON schema, and checks data against it. Think of the Python cousin of a Kotlin data class, with Jackson and Bean Validation."
     },
     {
-     "start": 26.88,
-     "end": 33.032,
+     "start": 28.18,
+     "end": 34.332,
      "text": "Literal gives a fixed set of values, like an enum. Float or None marks a field that can be empty."
     },
     {
-     "start": 33.432,
-     "end": 40.475,
+     "start": 34.732,
+     "end": 41.775,
      "text": "Tell the model to use null when a value is unknown. And the description of each field goes into the schema, where the model reads it."
     },
     {
-     "start": 40.875,
-     "end": 50.189,
+     "start": 42.175,
+     "end": 51.489,
      "text": "Model JSON schema shows the schema. Model validate JSON parses a string and checks it. You get a real object back, or a validation error."
     }
    ]
@@ -52,27 +52,27 @@
   {
    "id": "helpers",
    "beat": "SHOW",
-   "start": 50.789,
-   "end": 74.553,
+   "start": 52.089,
+   "end": 75.853,
    "lines": [
     {
-     "start": 51.189,
-     "end": 53.424,
+     "start": 52.489,
+     "end": 54.724,
      "text": "Each provider then has its own helper."
     },
     {
-     "start": 53.824,
-     "end": 59.821,
+     "start": 55.124,
+     "end": 61.121,
      "text": "On Claude, call messages dot parse with your class as the output format, and read parsed output."
     },
     {
-     "start": 60.221,
-     "end": 66.251,
+     "start": 61.521,
+     "end": 67.551,
      "text": "On Open A I, call responses dot parse with your class as the text format, and read output parsed."
     },
     {
-     "start": 66.651,
-     "end": 73.953,
+     "start": 67.951,
+     "end": 75.253,
      "text": "Ollama takes the schema in format on its own endpoint, and in response format on its Open A I compatible endpoint."
     }
    ]
@@ -80,17 +80,17 @@
   {
    "id": "trap",
    "beat": "BREAK",
-   "start": 74.553,
-   "end": 90.051,
+   "start": 75.853,
+   "end": 91.351,
    "lines": [
     {
-     "start": 74.953,
-     "end": 83.436,
+     "start": 76.253,
+     "end": 84.736,
      "text": "One trap waits in old tutorials. On Claude, a raw top-level output format request field is deprecated, and it fails without a beta header."
     },
     {
-     "start": 83.836,
-     "end": 89.451,
+     "start": 85.136,
+     "end": 90.751,
      "text": "Use output config for raw calls. The output format argument of the parse helper is fine."
     }
    ]
@@ -98,27 +98,27 @@
   {
    "id": "fallback",
    "beat": "SHOW",
-   "start": 90.051,
-   "end": 117.691,
+   "start": 91.351,
+   "end": 118.991,
    "lines": [
     {
-     "start": 90.451,
-     "end": 96.992,
+     "start": 91.751,
+     "end": 98.292,
      "text": "The shared helper has no schema option, though. And small local models still return odd output now and then."
     },
     {
-     "start": 97.492,
-     "end": 103.119,
+     "start": 98.792,
+     "end": 104.419,
      "text": "So the course teaches a portable fallback. It works with any provider, because it needs only chat."
     },
     {
-     "start": 103.519,
-     "end": 110.787,
+     "start": 104.819,
+     "end": 112.087,
      "text": "Put the schema in the system prompt, and say: reply with JSON only. Strip any code fences, then validate."
     },
     {
-     "start": 111.187,
-     "end": 117.091,
+     "start": 112.487,
+     "end": 118.391,
      "text": "On a validation error, add the bad reply and the error text to the chat, and ask for a fix."
     }
    ]
@@ -126,27 +126,27 @@
   {
    "id": "form",
    "beat": "ANALOGY + MAP",
-   "start": 117.691,
-   "end": 144.146,
+   "start": 118.991,
+   "end": 145.446,
    "lines": [
     {
-     "start": 118.091,
-     "end": 119.912,
+     "start": 119.391,
+     "end": 121.212,
      "text": "Think back to the paper form and the clerk."
     },
     {
-     "start": 120.312,
-     "end": 125.037,
+     "start": 121.612,
+     "end": 126.337,
      "text": "A clerk who finds an empty box sends the form back, with a sticky note on that box."
     },
     {
-     "start": 125.437,
-     "end": 135.44,
+     "start": 126.737,
+     "end": 136.74,
      "text": "Map it. The sticky note is the error text, and the person who fixes the box is the model. Models often fix a missing field once they see the exact complaint."
     },
     {
-     "start": 135.84,
-     "end": 143.546,
+     "start": 137.14,
+     "end": 144.846,
      "text": "The picture breaks on cost. The clerk sends a form back for free. Each retry is another full call, billed and timed like the first."
     }
    ]
@@ -154,27 +154,27 @@
   {
    "id": "guard",
    "beat": "GUARDRAIL",
-   "start": 144.146,
-   "end": 177.739,
+   "start": 145.446,
+   "end": 179.039,
    "lines": [
     {
-     "start": 144.546,
-     "end": 149.434,
+     "start": 145.846,
+     "end": 150.734,
      "text": "So stop after a few tries, and raise an error. Never loop forever."
     },
     {
-     "start": 149.834,
-     "end": 159.898,
+     "start": 151.134,
+     "end": 161.198,
      "text": "Keep max tries small, and log every retry. If one prompt often needs retries, fix the prompt, or move the task to a stronger model."
     },
     {
-     "start": 160.298,
-     "end": 167.558,
+     "start": 161.598,
+     "end": 168.858,
      "text": "The Ollama docs add two tips: put the schema in the prompt, and set temperature to zero. The local script follows both."
     },
     {
-     "start": 167.958,
-     "end": 177.139,
+     "start": 169.258,
+     "end": 178.439,
      "text": "A stronger local model is one step away. Qwen three point five, nine b, is about seven gigabytes, and it runs well in thirty-two gigabytes of memory."
     }
    ]
@@ -182,17 +182,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 177.739,
-   "end": 187.654,
+   "start": 179.039,
+   "end": 188.954,
    "lines": [
     {
-     "start": 178.139,
-     "end": 182.394,
+     "start": 179.439,
+     "end": 183.694,
      "text": "Write one class. Use the parse helper of each provider."
     },
     {
-     "start": 182.794,
-     "end": 187.054,
+     "start": 184.094,
+     "end": 188.354,
      "text": "On local models, validate, and retry with the error text."
     }
    ]

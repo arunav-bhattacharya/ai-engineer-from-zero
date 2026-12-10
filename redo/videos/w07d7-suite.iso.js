@@ -30,7 +30,7 @@
   // Runner -(-V, 8)-> Results. The dice stand on a free cell.
   var SL = { set: G.table(-210, -35, 5, 3), run: G.app(-98, 21), ad: G.socket(-14, -21, 2), bot: G.person(70, -63),
     form: G.form(14, 77), gate: G.gate(126, 21), log: G.ledger(-210, 77), dice: G.dice(182, -77) };
-  // F: five pieces of the week, one script each. Then you, and a release gate on the V line.
+  // F: five pieces from the Evals section, one script each. Then you, and a release gate on the V line.
   var FL = { set: G.table(-224, -56, 3, 3), ad: G.socket(-112, -84, 2), form: G.form(0, -84), judge: G.scales(112, -98), log: G.ledger(224, -56),
     you: G.person(-140, 98), rel: G.gate(0, 28) };
   // R: the regression pack. Payment tests on a belt -(V, 8)-> Summary -(U, 8)-> Release gate.
@@ -71,7 +71,7 @@
       var nm = function (o, i, text, script) { return fade(name(o, own ? script : text, own ? 'file' : 'zap', own ? 'sand' : 'plain'), show(i)); };
       var over = nm(FL.set, 0, 'Test set', 'lint_testset.py') + nm(FL.ad, 1, 'Adapter', 'bot.py') + nm(FL.form, 2, 'Code checks', 'checks.py') +
         nm(FL.judge, 3, 'Judge', 'judge.py') + nm(FL.log, 4, 'Compare runs', 'a diff by hand');
-      over += rail('five pieces from this week', 'sand', inA(lt, L[0]), 0);
+      over += rail('five pieces you built', 'sand', inA(lt, L[0]), 0);
       over += rail('one script each', 'violet', inA(lt, L[1]), 1);
       over += rail('How do you know that a change is safe?', 'ink', inA(lt, L[2]), 2);
       return { links: '', ents: ents, packets: '', over: over };
@@ -186,6 +186,7 @@
       over += rail('one command, through the adapter, three trials each', 'mint', inA(lt, L[1]), 0);
       over += pill(RX, -6, 'every trial must pass', 'violet', inA(lt, L[2]));
       over += rail('The gate says no for you, on every pull request.', 'mint', inA(lt, L[3]), 2);
+      over += rail('next: the adapter, one small file', 'sand', inA(lt, L[4]), 1);
       var c = 2.6, ph = function (k) { return L[1] + k * .45; };
       var pk = loop(p.k.sr.pts, lt, ph(0), 99, c, 'mine') + loop(p.k.ra.pts, lt, ph(1), 99, c, 'req') + loop(p.k.ab.pts, lt, ph(2), 99, c, 'req') +
         loop(p.k.rf.pts, lt, ph(3), 99, c, 'msg', false, 'rect') + loop(p.k.fg.pts, lt, ph(4), 99, c, 'msg', false, 'rect') + loop(p.k.rl.pts, lt, ph(4), 99, c, 'msg', false, 'rect');

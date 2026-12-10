@@ -176,8 +176,9 @@
       var c = lead(lt, { trained: on(1), hiL: lt < L[1] });
       var ents = c.ents + (on(1) ? D.Odds({ x: AL.chart.x, y: AL.chart.y, gap: 3, max: 90, bars: CURVE, pct: true, pick: 2 }) : '');
       var over = c.over + fade(P({ x: AL.chart.x + 8, y: AL.chart.y + 62, text: 'draw the curve, let it decide', tone: 'mint' }), inA(lt, L[1] + .3));
-      over += rail('Quality first, then coverage, then quantity', 'violet', inA(lt, L[2] + .3));
-      over += rail('Count the wordings before the rows', 'ink', inA(lt, L[3] + .3), 1);
+      over += rail('Quality first, then coverage, then quantity', 'violet', span(lt, L[2] + .3, L[4]));
+      over += rail('Count the wordings before the rows', 'ink', span(lt, L[3] + .3, L[4]), 1);
+      over += rail('Next: rows from your logs, and labels you can trust', 'sand', inA(lt, L[4]));
       var pk = loop(c.L.ll.pts, lt, .4, 99, 1.3, 'mine', false, null, .9) + (on(1) ? loop(c.L.lm.pts, lt, L[1] + .3, 99, 1.3, 'mine', false, null, .9) : '');
       return { links: c.links, ents: ents, packets: pk, over: over };
     }

@@ -7,13 +7,13 @@
    "slug": "w03d2-loop",
    "title": "Building the list, and why the model stopped",
    "after": 4,
-   "duration": 197.241
+   "duration": 198.541
   },
   {
    "slug": "w03d2-roles",
    "title": "Roles, and where the system prompt goes",
    "after": 2,
-   "duration": 202.053
+   "duration": 203.353
   },
   {
    "slug": "w03d2-stateless",
@@ -35,133 +35,133 @@
     "But a reply can come back cut off in the middle of a word, and still look fine at a glance. How does your code know? Pause, and make a guess."
    ],
    [
-    19.017,
-    23.151,
+    20.317,
+    24.451,
     "First, the list. Each turn runs the same three steps."
    ],
    [
-    23.551,
-    32.039,
+    24.851,
+    33.339,
     "Append the text of the user, as a user message. Call the model with the whole list. And append the reply, as an assistant message."
    ],
    [
-    32.439,
-    37.622,
+    33.739,
+    38.922,
     "Append, call, append. Turn after turn, the list grows by two."
    ],
    [
-    38.622,
-    45.324,
+    39.922,
+    46.624,
     "A few rules keep the list valid on every provider. Start with a user turn, then alternate user and assistant."
    ],
    [
-    45.724,
-    50.507,
+    47.024,
+    51.807,
     "And end with a user turn when you call, because the model writes the next assistant turn."
    ],
    [
-    50.907,
-    57.052,
+    52.207,
+    58.352,
     "Old tutorials break that rule on purpose. They write the start of the reply themselves, a trick called prefill."
    ],
    [
-    57.452,
-    62.435,
+    58.752,
+    63.735,
     "Claude four point six and later reject a list that ends with an assistant turn, with a four hundred error."
    ],
    [
-    63.435,
-    69.175,
+    64.736,
+    70.475,
     "Now say a call fails. You just added a user message. What goes wrong if you keep it?"
    ],
    [
-    69.875,
-    73.96,
+    71.175,
+    75.26,
     "The next call carries a question that never got an answer. So remove it."
    ],
    [
-    74.36,
-    79.901,
+    75.66,
+    81.201,
     "Keep the history append only. If you edit earlier turns, Claude can reject the next call."
    ],
    [
-    80.301,
-    87.493,
+    81.601,
+    88.793,
     "The shared helper stores only the text of each reply, and drops thinking blocks. So the same list works on every provider."
    ],
    [
-    88.493,
-    93.631,
+    89.793,
+    94.931,
     "Now the check on every reply. Think of a parcel that arrives with a short note from the driver."
    ],
    [
-    94.031,
-    103.525,
+    95.331,
+    104.825,
     "Delivered in full. The truck was full, so part of the order stayed behind. Stopped at the address you named. Waiting for your signature. Or refused at the door."
    ],
    [
-    103.925,
-    116.77,
+    105.225,
+    118.07,
     "Map it. The note is the stop reason. Delivered in full is end turn. A full truck is max tokens. Your address is a stop sequence. The signature is tool use. And refused is refusal."
    ],
    [
-    117.17,
-    124.474,
+    118.47,
+    125.774,
     "The picture breaks on cost. A refused parcel costs you nothing. A refusal from the model still costs you the call."
    ],
    [
-    125.474,
-    130.853,
+    126.774,
+    132.153,
     "Every Claude response carries a stop reason, a field that says why the model stopped writing."
    ],
    [
-    131.253,
-    134.963,
+    132.553,
+    136.263,
     "End turn: the model finished normally. This is the one that you want."
    ],
    [
-    135.363,
-    140.719,
+    136.663,
+    142.019,
     "Max tokens: it hit your cap. The text is cut off, maybe in the middle of a word."
    ],
    [
-    141.119,
-    147.339,
+    142.419,
+    148.639,
     "Stop sequence: it wrote one of the stop strings that you passed. Tool use: it wants your code to run a tool."
    ],
    [
-    147.739,
-    150.801,
+    149.039,
+    152.101,
     "Refusal: the model declined, and you still pay for the call."
    ],
    [
-    151.801,
-    158.701,
+    153.101,
+    160.001,
     "Max tokens needs care on models that think. The cap covers the hidden thinking plus the visible text."
    ],
    [
-    159.101,
-    166.095,
+    160.401,
+    167.395,
     "Thinking counts as billed output, even though you never see it. So a small cap can run out before the answer starts."
    ],
    [
-    166.495,
-    179.547,
+    167.795,
+    180.847,
     "Open A I has the same trap under other names. A reply that hits max output tokens comes back with the status incomplete, sometimes before any visible text. You pay, and get no answer."
    ],
    [
-    179.947,
-    189.886,
+    181.247,
+    191.186,
     "Open A I suggests that you reserve at least twenty-five thousand tokens while you experiment with reasoning models. And read the text with output text, never by position."
    ],
    [
-    190.886,
-    192.641,
+    192.186,
+    193.941,
     "Append, call, append."
    ],
    [
-    193.141,
-    196.641,
+    194.441,
+    197.941,
     "Then read the stop reason, before you trust the text."
    ]
   ],
@@ -177,128 +177,128 @@
     "Every message carries a role. Which role carries the rules that the model weighs most? Pause, and make a guess."
    ],
    [
-    17.281,
-    21.076,
+    18.581,
+    22.376,
     "Think of a support agent at PayRiver, on the phone all day."
    ],
    [
-    21.476,
-    31.689,
+    22.776,
+    32.989,
     "A rule card hangs over the desk: be polite, and never promise a refund. A caller asks the questions. And the agent keeps notes of every earlier answer."
    ],
    [
-    32.089,
-    39.779,
+    33.389,
+    41.079,
     "Map it. The rule card is the system role. The caller is the user role. And the notes of earlier answers are the assistant role."
    ],
    [
-    40.179,
-    45.066,
+    41.479,
+    46.366,
     "You add those assistant turns back yourself, so the model sees its own past replies."
    ],
    [
-    46.066,
-    57.631,
+    47.366,
+    58.931,
     "So the chat with Sam goes out like this. A user turn: my bill is due on the twentieth. An assistant turn: got it, the twentieth. Then a user turn: can I move it to the twenty-fifth?"
    ],
    [
-    58.331,
-    64.373,
+    59.631,
+    65.673,
     "The system role holds the standing rules for the whole chat, such as who the assistant is and what it must not say."
    ],
    [
-    64.773,
-    73.13,
+    66.073,
+    74.43,
     "Open A I has a newer endpoint, the Responses A P I. It calls its app-level role developer, and that role outranks user."
    ],
    [
-    73.53,
-    80.442,
+    74.83,
+    81.742,
     "Their docs give a neat picture. A developer message is like a function definition, and user messages are like the arguments to it."
    ],
    [
-    81.442,
-    88.426,
+    82.742,
+    89.726,
     "Models learn in training to give system rules more weight than user text. So a rule there is a strong hint."
    ],
    [
-    88.826,
-    92.259,
+    90.126,
+    93.559,
     "Perhaps you think: then I write the rule in capital letters."
    ],
    [
-    92.659,
-    100.538,
+    93.959,
+    101.838,
     "A louder hint is still a hint. A determined user can sometimes talk the model out of a rule, just as a clever caller talks past the card."
    ],
    [
-    101.038,
-    105.888,
+    102.338,
+    107.188,
     "So anything that must never happen, such as a move of money, needs a check in your code."
    ],
    [
-    106.888,
-    113.232,
+    108.188,
+    114.532,
     "Now, where does the system prompt go? Each A P I puts it in a slightly different place."
    ],
    [
-    113.632,
-    118.708,
+    114.932,
+    120.008,
     "Start from one history that belongs to no provider, and a separate system string."
    ],
    [
-    119.108,
-    126.19,
+    120.408,
+    127.49,
     "Claude wants the system prompt beside the list, as its own top-level parameter. The list goes in unchanged."
    ],
    [
-    126.59,
-    137.922,
+    127.89,
+    139.222,
     "Chat Completions, which Open A I and Ollama both speak, wants it as the first message, with the role system. So you copy the list and add one item at the front."
    ],
    [
-    138.322,
-    147.466,
+    139.622,
+    148.766,
     "The Responses A P I takes the rules as instructions, and the turns as input. The shared helper takes one system argument, and moves it to the right spot for you."
    ],
    [
-    148.466,
-    153.953,
+    149.766,
+    155.253,
     "Careful with the Responses A P I. Instructions apply only to the request that carries them."
    ],
    [
-    154.353,
-    159.918,
+    155.653,
+    161.218,
     "If you chain calls with a previous response I D, Open A I does not carry the earlier instructions over."
    ],
    [
-    160.318,
-    166.516,
+    161.618,
+    167.816,
     "Forget them once, and the bot quietly loses its rules on turn two. So send them on every call."
    ],
    [
-    167.516,
-    174.746,
+    168.816,
+    176.046,
     "A good system prompt reads like a short job description. The role, the rules, the format, and background that rarely changes."
    ],
    [
-    175.146,
-    179.567,
+    176.446,
+    180.867,
     "Data for one request, such as the balance of a user, goes in the user turn instead."
    ],
    [
-    179.967,
-    187.496,
+    181.267,
+    188.796,
     "And keep the system prompt identical from turn to turn. The provider can cache a stable start of the prompt, so repeat calls get cheaper and faster."
    ],
    [
-    188.496,
-    195.927,
+    189.796,
+    197.227,
     "Standing rules go in the system prompt. Turns go in the list. And each A P I wants the system prompt in its own place."
    ],
    [
-    196.327,
-    201.453,
+    197.627,
+    202.753,
     "The moral: a rule in a prompt is a strong hint. A rule in your code is a guarantee."
    ]
   ],
@@ -494,235 +494,235 @@
      1.443
     ],
     [
-     19.017,
+     20.317,
      1.067
     ],
     [
-     20.534,
+     21.834,
      2.467
     ],
     [
-     23.551,
+     24.851,
      2.749
     ],
     [
-     26.65,
+     27.95,
      1.846
     ],
     [
-     28.846,
+     30.146,
      3.043
     ],
     [
-     32.439,
+     33.739,
      2.763
     ],
     [
-     35.652,
+     36.952,
      1.82
     ],
     [
-     38.622,
+     39.922,
      2.871
     ],
     [
-     41.843,
+     43.143,
      3.331
     ],
     [
-     45.724,
+     47.024,
      4.634
     ],
     [
-     50.907,
+     52.207,
      2.347
     ],
     [
-     53.604,
+     54.904,
      3.298
     ],
     [
-     57.452,
+     58.752,
      4.833
     ],
     [
-     63.435,
+     64.736,
      1.879
     ],
     [
-     65.664,
+     66.964,
      1.613
     ],
     [
-     67.628,
+     68.928,
      1.397
     ],
     [
-     69.875,
+     71.175,
      2.611
     ],
     [
-     72.936,
+     74.236,
      0.874
     ],
     [
-     74.36,
+     75.66,
      1.72
     ],
     [
-     76.43,
+     77.73,
      3.32
     ],
     [
-     80.301,
+     81.601,
      4.32
     ],
     [
-     85.07,
+     86.37,
      2.273
     ],
     [
-     88.493,
+     89.793,
      1.786
     ],
     [
-     90.629,
+     91.929,
      2.852
     ],
     [
-     94.031,
+     95.331,
      0.945
     ],
     [
-     95.426,
+     96.726,
      2.531
     ],
     [
-     98.307,
+     99.607,
      1.687
     ],
     [
-     100.344,
+     101.644,
      1.3
     ],
     [
-     102.094,
+     103.394,
      1.282
     ],
     [
-     103.925,
+     105.225,
      0.549
     ],
     [
-     104.924,
+     106.224,
      1.573
     ],
     [
-     106.847,
+     108.147,
      1.9
     ],
     [
-     109.097,
+     110.397,
      1.822
     ],
     [
-     111.269,
+     112.569,
      1.645
     ],
     [
-     113.264,
+     114.564,
      1.486
     ],
     [
-     115.1,
+     116.4,
      1.519
     ],
     [
-     117.17,
+     118.47,
      1.651
     ],
     [
-     119.171,
+     120.471,
      2.376
     ],
     [
-     121.898,
+     123.198,
      2.426
     ],
     [
-     125.474,
+     126.774,
      5.229
     ],
     [
-     131.253,
+     132.553,
      1.968
     ],
     [
-     133.571,
+     134.871,
      1.242
     ],
     [
-     135.363,
+     136.663,
      2.246
     ],
     [
-     137.959,
+     139.259,
      2.61
     ],
     [
-     141.119,
+     142.419,
      3.38
     ],
     [
-     144.849,
+     146.149,
      2.339
     ],
     [
-     147.739,
+     149.039,
      2.913
     ],
     [
-     151.801,
+     153.101,
      2.774
     ],
     [
-     154.925,
+     156.225,
      3.626
     ],
     [
-     159.101,
+     160.401,
      3.266
     ],
     [
-     162.817,
+     164.117,
      3.128
     ],
     [
-     166.495,
+     167.795,
      3.488
     ],
     [
-     170.334,
+     171.634,
      6.269
     ],
     [
-     176.952,
+     178.252,
      2.444
     ],
     [
-     179.947,
+     181.247,
      6.064
     ],
     [
-     186.361,
+     187.661,
      3.375
     ],
     [
-     190.886,
+     192.186,
      1.605
     ],
     [
-     193.141,
+     194.441,
      3.35
     ]
    ]
@@ -754,195 +754,195 @@
      1.61
     ],
     [
-     17.281,
+     18.581,
      3.645
     ],
     [
-     21.476,
+     22.776,
      4.635
     ],
     [
-     26.461,
+     27.761,
      1.938
     ],
     [
-     28.749,
+     30.049,
      2.79
     ],
     [
-     32.089,
+     33.389,
      0.559
     ],
     [
-     33.099,
+     34.399,
      1.879
     ],
     [
-     35.328,
+     36.628,
      1.429
     ],
     [
-     37.107,
+     38.407,
      2.522
     ],
     [
-     40.179,
+     41.479,
      4.737
     ],
     [
-     46.066,
+     47.366,
      2.668
     ],
     [
-     49.084,
+     50.384,
      2.786
     ],
     [
-     52.22,
+     53.52,
      2.754
     ],
     [
-     55.424,
+     56.724,
      2.057
     ],
     [
-     58.331,
+     59.631,
      5.892
     ],
     [
-     64.773,
+     66.073,
      4.146
     ],
     [
-     69.268,
+     70.568,
      3.712
     ],
     [
-     73.53,
+     74.83,
      1.51
     ],
     [
-     75.39,
+     76.69,
      4.902
     ],
     [
-     81.442,
+     82.742,
      4.131
     ],
     [
-     86.024,
+     87.324,
      2.253
     ],
     [
-     88.826,
+     90.126,
      3.283
     ],
     [
-     92.659,
+     93.959,
      1.816
     ],
     [
-     94.825,
+     96.125,
      5.563
     ],
     [
-     101.038,
+     102.338,
      4.7
     ],
     [
-     106.888,
+     108.188,
      2.285
     ],
     [
-     109.772,
+     111.072,
      3.31
     ],
     [
-     113.632,
+     114.932,
      4.926
     ],
     [
-     119.108,
+     120.408,
      4.827
     ],
     [
-     124.286,
+     125.586,
      1.754
     ],
     [
-     126.59,
+     127.89,
      7.323
     ],
     [
-     134.364,
+     135.664,
      3.409
     ],
     [
-     138.322,
+     139.622,
      4.915
     ],
     [
-     143.587,
+     144.887,
      3.728
     ],
     [
-     148.466,
+     149.766,
      2.14
     ],
     [
-     150.955,
+     152.255,
      2.847
     ],
     [
-     154.353,
+     155.653,
      5.415
     ],
     [
-     160.318,
+     161.618,
      3.987
     ],
     [
-     164.755,
+     166.055,
      1.611
     ],
     [
-     167.516,
+     168.816,
      2.739
     ],
     [
-     170.605,
+     171.905,
      3.991
     ],
     [
-     175.146,
+     176.446,
      4.271
     ],
     [
-     179.967,
+     181.267,
      2.598
     ],
     [
-     182.914,
+     184.214,
      4.432
     ],
     [
-     188.496,
+     189.796,
      1.981
     ],
     [
-     190.827,
+     192.127,
      1.329
     ],
     [
-     192.507,
+     193.807,
      3.27
     ],
     [
-     196.327,
+     197.627,
      3.043
     ],
     [
-     199.72,
+     201.02,
      1.583
     ]
    ]
@@ -1153,8 +1153,8 @@
   }
  },
  "vlen": {
-  "w03d2-loop": "3:17",
-  "w03d2-roles": "3:22",
+  "w03d2-loop": "3:18",
+  "w03d2-roles": "3:23",
   "w03d2-stateless": "2:23"
  },
  "listen": {

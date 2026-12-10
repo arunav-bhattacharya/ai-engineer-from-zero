@@ -110,17 +110,17 @@
     },
     predict: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
-      var Lk = { yg: D.Connect(Q.you, Q.gate, { variant: 'solid' }), ga: D.Connect(Q.gate, Q.api, { variant: on(3) ? 'cut' : 'solid' }) };
-      var ents = D.Person({ x: Q.you.x, y: Q.you.y, role: 'student', face: 'right', highlight: on(2) && !on(3) }) +
-        D.Gate({ x: Q.gate.x, y: Q.gate.y, state: on(3) ? 'closed' : 'open', highlight: on(3) && !on(4) }) +
-        D.Model({ x: Q.api.x, y: Q.api.y, label: 'Claude', highlight: on(4) });
-      var over = name(Q.you, 'you') + above(Q.gate, 'temperature', on(3) ? 'danger' : 'plain', 40) + name(Q.api, 'Claude API');
+      var Lk = { yg: D.Connect(Q.you, Q.gate, { variant: 'solid' }), ga: D.Connect(Q.gate, Q.api, { variant: on(2) ? 'cut' : 'solid' }) };
+      var ents = D.Person({ x: Q.you.x, y: Q.you.y, role: 'student', face: 'right', highlight: on(1) && !on(2) }) +
+        D.Gate({ x: Q.gate.x, y: Q.gate.y, state: on(2) ? 'closed' : 'open', highlight: on(2) && !on(3) }) +
+        D.Model({ x: Q.api.x, y: Q.api.y, label: 'Claude', highlight: on(3) });
+      var over = name(Q.you, 'you') + above(Q.gate, 'temperature', on(2) ? 'danger' : 'plain', 40) + name(Q.api, 'Claude API');
       over += rail('Make a guess: repeatable output?', 'ink', inA(lt, .3));
-      over += rail('Pause and guess', 'sand', span(lt, .8, L[2]), 1);
-      over += chat(-250, -130, 'Set temperature to 0.', 'person', inA(lt, L[2] + .3), { tail: 'bl', max: 200 });
-      over += col([['400 error, at any value', 'danger'], ['0 was never fully repeatable', 'danger']], 230, -64, lt, L[3] + .3, 2.2);
-      over += col([['structured outputs · validation · evals', 'mint']], 230, 10, lt, L[4] + .3);
-      var pk = loop(Lk.yg.pts, lt, L[2] + .5, 99, 1, 'req', false, .6) + loop(Lk.ga.pts, lt, L[2] + 1.5, L[3], 1, 'req', false, .6);
+      over += rail('Pause and guess', 'sand', span(lt, .8, L[1]), 1);
+      over += chat(-250, -130, 'Set temperature to 0.', 'person', inA(lt, L[1] + .3), { tail: 'bl', max: 200 });
+      over += col([['400 error, at any value', 'danger'], ['0 was never fully repeatable', 'danger']], 230, -64, lt, L[2] + .3, 2.2);
+      over += col([['structured outputs · validation · evals', 'mint']], 230, 10, lt, L[3] + .3);
+      var pk = loop(Lk.yg.pts, lt, L[1] + .5, 99, 1, 'req', false, .6) + loop(Lk.ga.pts, lt, L[1] + 1.5, L[2], 1, 'req', false, .6);
       return { links: links(Lk), ents: ents, packets: pk, over: over };
     },
     name: function (lt, L) {

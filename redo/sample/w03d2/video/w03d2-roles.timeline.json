@@ -1,13 +1,13 @@
 {
  "slug": "w03d2-roles",
  "title": "Roles, and where the system prompt goes",
- "duration": 202.053,
+ "duration": 203.353,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 16.881,
+   "end": 18.181,
    "lines": [
     {
      "start": 0.4,
@@ -24,27 +24,27 @@
   {
    "id": "desk",
    "beat": "ANALOGY + MAP",
-   "start": 16.881,
-   "end": 45.666,
+   "start": 18.181,
+   "end": 46.966,
    "lines": [
     {
-     "start": 17.281,
-     "end": 21.076,
+     "start": 18.581,
+     "end": 22.376,
      "text": "Think of a support agent at PayRiver, on the phone all day."
     },
     {
-     "start": 21.476,
-     "end": 31.689,
+     "start": 22.776,
+     "end": 32.989,
      "text": "A rule card hangs over the desk: be polite, and never promise a refund. A caller asks the questions. And the agent keeps notes of every earlier answer."
     },
     {
-     "start": 32.089,
-     "end": 39.779,
+     "start": 33.389,
+     "end": 41.079,
      "text": "Map it. The rule card is the system role. The caller is the user role. And the notes of earlier answers are the assistant role."
     },
     {
-     "start": 40.179,
-     "end": 45.066,
+     "start": 41.479,
+     "end": 46.366,
      "text": "You add those assistant turns back yourself, so the model sees its own past replies."
     }
    ]
@@ -52,27 +52,27 @@
   {
    "id": "list",
    "beat": "SHOW",
-   "start": 45.666,
-   "end": 81.042,
+   "start": 46.966,
+   "end": 82.342,
    "lines": [
     {
-     "start": 46.066,
-     "end": 57.631,
+     "start": 47.366,
+     "end": 58.931,
      "text": "So the chat with Sam goes out like this. A user turn: my bill is due on the twentieth. An assistant turn: got it, the twentieth. Then a user turn: can I move it to the twenty-fifth?"
     },
     {
-     "start": 58.331,
-     "end": 64.373,
+     "start": 59.631,
+     "end": 65.673,
      "text": "The system role holds the standing rules for the whole chat, such as who the assistant is and what it must not say."
     },
     {
-     "start": 64.773,
-     "end": 73.13,
+     "start": 66.073,
+     "end": 74.43,
      "text": "Open A I has a newer endpoint, the Responses A P I. It calls its app-level role developer, and that role outranks user."
     },
     {
-     "start": 73.53,
-     "end": 80.442,
+     "start": 74.83,
+     "end": 81.742,
      "text": "Their docs give a neat picture. A developer message is like a function definition, and user messages are like the arguments to it."
     }
    ]
@@ -80,27 +80,27 @@
   {
    "id": "hint",
    "beat": "BREAK THE WRONG MODEL",
-   "start": 81.042,
-   "end": 106.488,
+   "start": 82.342,
+   "end": 107.788,
    "lines": [
     {
-     "start": 81.442,
-     "end": 88.426,
+     "start": 82.742,
+     "end": 89.726,
      "text": "Models learn in training to give system rules more weight than user text. So a rule there is a strong hint."
     },
     {
-     "start": 88.826,
-     "end": 92.259,
+     "start": 90.126,
+     "end": 93.559,
      "text": "Perhaps you think: then I write the rule in capital letters."
     },
     {
-     "start": 92.659,
-     "end": 100.538,
+     "start": 93.959,
+     "end": 101.838,
      "text": "A louder hint is still a hint. A determined user can sometimes talk the model out of a rule, just as a clever caller talks past the card."
     },
     {
-     "start": 101.038,
-     "end": 105.888,
+     "start": 102.338,
+     "end": 107.188,
      "text": "So anything that must never happen, such as a move of money, needs a check in your code."
     }
    ]
@@ -108,32 +108,32 @@
   {
    "id": "where",
    "beat": "SHOW",
-   "start": 106.488,
-   "end": 148.066,
+   "start": 107.788,
+   "end": 149.366,
    "lines": [
     {
-     "start": 106.888,
-     "end": 113.232,
+     "start": 108.188,
+     "end": 114.532,
      "text": "Now, where does the system prompt go? Each A P I puts it in a slightly different place."
     },
     {
-     "start": 113.632,
-     "end": 118.708,
+     "start": 114.932,
+     "end": 120.008,
      "text": "Start from one history that belongs to no provider, and a separate system string."
     },
     {
-     "start": 119.108,
-     "end": 126.19,
+     "start": 120.408,
+     "end": 127.49,
      "text": "Claude wants the system prompt beside the list, as its own top-level parameter. The list goes in unchanged."
     },
     {
-     "start": 126.59,
-     "end": 137.922,
+     "start": 127.89,
+     "end": 139.222,
      "text": "Chat Completions, which Open A I and Ollama both speak, wants it as the first message, with the role system. So you copy the list and add one item at the front."
     },
     {
-     "start": 138.322,
-     "end": 147.466,
+     "start": 139.622,
+     "end": 148.766,
      "text": "The Responses A P I takes the rules as instructions, and the turns as input. The shared helper takes one system argument, and moves it to the right spot for you."
     }
    ]
@@ -141,22 +141,22 @@
   {
    "id": "trap",
    "beat": "BREAK",
-   "start": 148.066,
-   "end": 167.116,
+   "start": 149.366,
+   "end": 168.416,
    "lines": [
     {
-     "start": 148.466,
-     "end": 153.953,
+     "start": 149.766,
+     "end": 155.253,
      "text": "Careful with the Responses A P I. Instructions apply only to the request that carries them."
     },
     {
-     "start": 154.353,
-     "end": 159.918,
+     "start": 155.653,
+     "end": 161.218,
      "text": "If you chain calls with a previous response I D, Open A I does not carry the earlier instructions over."
     },
     {
-     "start": 160.318,
-     "end": 166.516,
+     "start": 161.618,
+     "end": 167.816,
      "text": "Forget them once, and the bot quietly loses its rules on turn two. So send them on every call."
     }
    ]
@@ -164,22 +164,22 @@
   {
    "id": "stable",
    "beat": "GUARDRAIL",
-   "start": 167.116,
-   "end": 188.096,
+   "start": 168.416,
+   "end": 189.396,
    "lines": [
     {
-     "start": 167.516,
-     "end": 174.746,
+     "start": 168.816,
+     "end": 176.046,
      "text": "A good system prompt reads like a short job description. The role, the rules, the format, and background that rarely changes."
     },
     {
-     "start": 175.146,
-     "end": 179.567,
+     "start": 176.446,
+     "end": 180.867,
      "text": "Data for one request, such as the balance of a user, goes in the user turn instead."
     },
     {
-     "start": 179.967,
-     "end": 187.496,
+     "start": 181.267,
+     "end": 188.796,
      "text": "And keep the system prompt identical from turn to turn. The provider can cache a stable start of the prompt, so repeat calls get cheaper and faster."
     }
    ]
@@ -187,17 +187,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 188.096,
-   "end": 202.053,
+   "start": 189.396,
+   "end": 203.353,
    "lines": [
     {
-     "start": 188.496,
-     "end": 195.927,
+     "start": 189.796,
+     "end": 197.227,
      "text": "Standing rules go in the system prompt. Turns go in the list. And each A P I wants the system prompt in its own place."
     },
     {
-     "start": 196.327,
-     "end": 201.453,
+     "start": 197.627,
+     "end": 202.753,
      "text": "The moral: a rule in a prompt is a strong hint. A rule in your code is a guarantee."
     }
    ]

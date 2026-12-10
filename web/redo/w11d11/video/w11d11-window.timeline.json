@@ -1,27 +1,27 @@
 {
  "slug": "w11d11-window",
  "title": "What a window forgets",
- "duration": 232.383,
+ "duration": 202.933,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 24.128,
+   "end": 20.178,
    "lines": [
     {
-     "start": 0.8,
-     "end": 8.75,
+     "start": 0.4,
+     "end": 8.0,
      "text": "A team sends a contract of thirty thousand tokens to a model. The model card says thirty two thousand tokens of context."
     },
     {
-     "start": 9.7,
-     "end": 15.271,
+     "start": 8.4,
+     "end": 13.521,
      "text": "The answers about the last pages are good. Then the model misses a clause on page two."
     },
     {
-     "start": 16.221,
-     "end": 22.928,
+     "start": 13.921,
+     "end": 19.578,
      "text": "The whole contract fit. So why did page two go missing? In about three minutes, we find out."
     }
    ]
@@ -29,27 +29,27 @@
   {
    "id": "familiar",
    "beat": "FAMILIAR",
-   "start": 24.128,
-   "end": 52.445,
+   "start": 20.178,
+   "end": 45.145,
    "lines": [
     {
-     "start": 24.928,
-     "end": 29.294,
+     "start": 20.578,
+     "end": 24.944,
      "text": "Start with causal attention, from the lesson Attention, intuition only."
     },
     {
-     "start": 30.244,
-     "end": 37.518,
+     "start": 25.344,
+     "end": 32.268,
      "text": "Each token scores itself and every earlier token. Eight tokens give thirty six pairs, in the shape of a triangle."
     },
     {
-     "start": 38.468,
-     "end": 47.373,
+     "start": 32.668,
+     "end": 41.223,
      "text": "Twice the tokens give about four times the pairs. At one hundred twenty eight thousand tokens, one head scores about eight point six billion pairs."
     },
     {
-     "start": 48.323,
-     "end": 51.245,
+     "start": 41.623,
+     "end": 44.545,
      "text": "And the model does this in every layer, for every head."
     }
    ]
@@ -57,32 +57,32 @@
   {
    "id": "break",
    "beat": "OBVIOUS FIX + BREAK",
-   "start": 52.445,
-   "end": 83.587,
+   "start": 45.145,
+   "end": 72.287,
    "lines": [
     {
-     "start": 53.245,
-     "end": 58.183,
+     "start": 45.545,
+     "end": 50.483,
      "text": "The obvious fix: each token reads only the last four thousand ninety six tokens."
     },
     {
-     "start": 59.133,
-     "end": 68.114,
+     "start": 50.883,
+     "end": 59.514,
      "text": "The work now grows in a straight line, and the cache keeps a fixed size. At one hundred twenty eight thousand tokens, the work falls about sixteen times."
     },
     {
-     "start": 69.064,
-     "end": 73.003,
+     "start": 59.914,
+     "end": 63.853,
      "text": "And the contract model works exactly like this, in every layer."
     },
     {
-     "start": 74.153,
-     "end": 77.454,
+     "start": 64.353,
+     "end": 67.654,
      "text": "So page two sits far behind the window of the question at the end."
     },
     {
-     "start": 78.404,
-     "end": 82.387,
+     "start": 68.054,
+     "end": 71.687,
      "text": "Well, the cost went down. And so did the memory of page two."
     }
    ]
@@ -90,37 +90,37 @@
   {
    "id": "analogy",
    "beat": "ANALOGY + MAP",
-   "start": 83.587,
-   "end": 126.664,
+   "start": 72.287,
+   "end": 110.014,
    "lines": [
     {
-     "start": 84.387,
-     "end": 92.968,
+     "start": 72.687,
+     "end": 80.918,
      "text": "Picture the security cameras of a corner shop. Most cameras keep only the last hour, and each new minute records over the oldest one."
     },
     {
-     "start": 93.918,
-     "end": 97.306,
+     "start": 81.318,
+     "end": 84.706,
      "text": "Ask such a camera about the morning, and it has nothing."
     },
     {
-     "start": 98.456,
-     "end": 105.296,
+     "start": 85.206,
+     "end": 91.696,
      "text": "So the owner sets one camera in six to keep the whole day. The disk fills up mostly because of that one camera."
     },
     {
-     "start": 106.246,
-     "end": 110.661,
+     "start": 92.096,
+     "end": 96.061,
      "text": "Map it. A camera is a layer, and the last hour is the window."
     },
     {
-     "start": 111.611,
-     "end": 116.846,
+     "start": 96.461,
+     "end": 101.696,
      "text": "The camera that keeps the whole day is a global layer, and the disk is the cache."
     },
     {
-     "start": 117.796,
-     "end": 125.464,
+     "start": 102.096,
+     "end": 109.414,
      "text": "Where it breaks: cameras never share what they see. Layers pass a summary up the stack, so the morning reaches the top, with less detail."
     }
    ]
@@ -128,27 +128,27 @@
   {
    "id": "predict",
    "beat": "SHRINK + PREDICT + SHOW",
-   "start": 126.664,
-   "end": 158.929,
+   "start": 110.014,
+   "end": 139.579,
    "lines": [
     {
-     "start": 127.464,
-     "end": 138.27,
+     "start": 110.414,
+     "end": 120.52,
      "text": "Shrink it to a real model, Gemma three with four billion parameters. Twenty nine layers keep a window of one thousand twenty four tokens. Five layers keep every token."
     },
     {
-     "start": 139.22,
-     "end": 146.853,
+     "start": 120.92,
+     "end": 128.103,
      "text": "Pause and guess. At one hundred twenty eight thousand tokens, how much smaller is the cache than with all layers global?"
     },
     {
-     "start": 148.253,
-     "end": 153.632,
+     "start": 130.403,
+     "end": 135.432,
      "text": "About two point six gigabytes, instead of seventeen. More than six times smaller."
     },
     {
-     "start": 154.582,
-     "end": 157.729,
+     "start": 135.832,
+     "end": 138.979,
      "text": "And the five global layers can still read page two directly."
     }
    ]
@@ -156,22 +156,22 @@
   {
    "id": "name",
    "beat": "NAME",
-   "start": 158.929,
-   "end": 181.154,
+   "start": 139.579,
+   "end": 159.004,
    "lines": [
     {
-     "start": 159.729,
-     "end": 163.556,
+     "start": 139.979,
+     "end": 143.806,
      "text": "The name for this design: a hybrid of window layers and global layers."
     },
     {
-     "start": 164.506,
-     "end": 172.111,
+     "start": 144.206,
+     "end": 151.461,
      "text": "Gemma three uses five window layers for each global layer. Other open models mix the same two kinds in other ratios."
     },
     {
-     "start": 173.061,
-     "end": 179.954,
+     "start": 151.861,
+     "end": 158.404,
      "text": "The config file says which kind each layer is. Count the global layers, because they set how the cache grows."
     }
    ]
@@ -179,27 +179,27 @@
   {
    "id": "guard",
    "beat": "GUARDRAIL",
-   "start": 181.154,
-   "end": 211.91,
+   "start": 159.004,
+   "end": 185.46,
    "lines": [
     {
-     "start": 181.954,
-     "end": 188.054,
+     "start": 159.404,
+     "end": 164.554,
      "text": "So, do windows make long context free? No. Three limits."
     },
     {
-     "start": 189.004,
-     "end": 192.609,
+     "start": 164.954,
+     "end": 168.559,
      "text": "First, the global layers still do the full square work in the prefill."
     },
     {
-     "start": 193.559,
-     "end": 202.234,
+     "start": 168.959,
+     "end": 177.284,
      "text": "Second, a window cache must keep the first few tokens. Models park extra attention on them, and without these sinks the output falls apart."
     },
     {
-     "start": 203.184,
-     "end": 210.71,
+     "start": 177.684,
+     "end": 184.86,
      "text": "Third, a rule of thumb: test recall. Hide one known fact at the start, the middle and the end, and ask for it each time."
     }
    ]
@@ -207,27 +207,27 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 211.91,
-   "end": 232.383,
+   "start": 185.46,
+   "end": 202.933,
    "lines": [
     {
-     "start": 212.71,
-     "end": 216.091,
+     "start": 185.86,
+     "end": 189.241,
      "text": "Back to the contract, and the clause on page two."
     },
     {
-     "start": 217.041,
-     "end": 222.749,
+     "start": 189.641,
+     "end": 194.999,
      "text": "The card gives the length that the model accepts. The config tells you what each layer reads."
     },
     {
-     "start": 223.699,
-     "end": 227.375,
+     "start": 195.399,
+     "end": 199.075,
      "text": "The moral: count the global layers, then test the start of your prompt."
     },
     {
-     "start": 228.325,
-     "end": 231.183,
+     "start": 199.475,
+     "end": 202.333,
      "text": "Before you trust the card, test page two."
     }
    ]

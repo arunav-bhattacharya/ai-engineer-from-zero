@@ -172,8 +172,9 @@
       var over = c.over;
       over += fade(P({ x: AL.sw.x + 96, y: AL.sw.y + 42, text: 'prompt: one trip, all 2,000', tone: 'mint' }), inA(lt, L[1] + .3));
       over += fade(P({ x: AL.sw.x + 96, y: AL.sw.y + 76, text: 'reply: one trip per token', tone: 'danger' }), inA(lt, L[1] + 2.4));
-      over += rail('Decode waits on memory', 'violet', inA(lt, L[2] + .3));
-      over += rail('Move fewer bytes, or share each trip', 'ink', inA(lt, L[2] + 2.2), 1);
+      over += rail('Decode waits on memory', 'violet', span(lt, L[2] + .3, L[4]));
+      over += rail('Move fewer bytes, or share each trip', 'ink', span(lt, L[2] + 2.2, L[4]), 1);
+      over += rail('Next: measure speed, and price a token', 'sand', inA(lt, L[4]));
       var pk = loop(c.L.gm.pts, lt, .4, 99, 1.2, 'mine', false, null, .9) + loop(c.L.mr.pts, lt, 1.6, 99, 1.2, 'back', false, null, .9);
       return { links: c.links, ents: c.ents, packets: pk, over: over };
     }

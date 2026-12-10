@@ -7,7 +7,7 @@
    "slug": "w05d9-delete",
    "title": "A delete that frees nothing",
    "after": 1,
-   "duration": 256.864
+   "duration": 258.164
   },
   {
    "slug": "w05d9-disk",
@@ -40,133 +40,133 @@
     "Is the dashboard wrong, or did the delete free nothing? Pause, and make a guess."
    ],
    [
-    23.544,
-    31.634,
+    24.844,
+    32.934,
     "In the lesson on vector databases, pg vector did this work out of sight. Now we open the box, and we follow one vector from insert to delete."
    ],
    [
-    32.034,
-    36.787,
+    33.334,
+    38.087,
     "A toy collection of ten thousand points stands in for the ticket store, and it shows each step."
    ],
    [
-    37.787,
-    48.073,
+    39.087,
+    49.373,
     "Every write starts in the write-ahead log, or W A L. The storage docs of Qdrant say that the W A L orders all operations, with a sequence number for each."
    ],
    [
-    48.473,
-    56.254,
+    49.773,
+    57.554,
     "After a change is in the W A L, a power loss does not lose it. Postgres uses the same idea for every table that you own."
    ],
    [
-    57.254,
-    66.853,
+    58.554,
+    68.153,
     "Next, the change goes into a segment. A segment is a small, self-contained part of a collection, with its own vectors, payload, indexes and I D map."
    ],
    [
-    67.253,
-    74.977,
+    68.553,
+    76.277,
     "Qdrant puts new points in an appendable segment with no vector index. A full scan of a small segment is fast enough."
    ],
    [
-    75.377,
-    87.987,
+    76.677,
+    89.287,
     "When the segment grows past the indexing threshold, Qdrant builds an H N S W index for it. A new appendable segment then takes the new points. Milvus calls the two states growing and sealed."
    ],
    [
-    88.987,
-    95.224,
+    90.287,
+    96.524,
     "Think of a library. A new book goes into the logbook at the front desk first, and then onto an open cart."
    ],
    [
-    95.624,
-    104.2,
+    96.924,
+    105.5,
     "When the cart is full, the staff shelve it as a new section with its own catalog. A lost book gets a slip, and it stays on the shelf until a weekend cleanup."
    ],
    [
-    104.7,
-    116.927,
+    106.0,
+    118.227,
     "Now map it, part by part. The logbook is the W A L, and the cart is the appendable segment. A full section is a sealed segment, and the slip is a deleted mark."
    ],
    [
-    117.327,
-    124.15,
+    118.627,
+    125.45,
     "The picture breaks at one point. A reader checks one section, but a query must search every cart and every section."
    ],
    [
-    125.15,
-    133.044,
+    126.45,
+    134.344,
     "Insert our ten thousand points. The W A L has ten thousand entries, and the store has ten segments of one thousand rows."
    ],
    [
-    133.444,
-    140.88,
+    134.744,
+    142.179,
     "A search must cover every segment. Each segment returns its best matches, and the database merges them into one top k."
    ],
    [
-    141.38,
-    147.194,
+    142.679,
+    148.494,
     "So many small segments make each query slower. Now run the Friday delete on the toy collection."
    ],
    [
-    148.194,
-    156.84,
+    149.494,
+    158.14,
     "Delete thirty percent of the points, and update another ten percent. How many rows does the store hold now? Pause, and make a guess."
    ],
    [
-    159.14,
-    167.688,
+    160.44,
+    168.988,
     "I expected about seven thousand. The store holds eleven thousand, more than before the delete. Well, that is not much of a cleanup."
    ],
    [
-    168.688,
-    176.646,
+    169.988,
+    177.946,
     "A delete does not remove a vector at once. Qdrant marks the point as deleted, so that queries do not wait for slow disk work."
    ],
    [
-    177.046,
-    182.65,
+    178.346,
+    183.95,
     "The mark is a tombstone. The dead row stays in memory, and every search must step over it."
    ],
    [
-    183.05,
-    191.925,
+    184.35,
+    193.225,
     "An update works the same way. The new version becomes a new row, and the old row becomes a tombstone. A sealed segment never changes a row in place."
    ],
    [
-    192.425,
-    200.207,
+    193.725,
+    201.507,
     "So four thousand rows are now dead, thirty-six percent of the store. Postgres also keeps old row versions until vacuum removes them."
    ],
    [
-    201.207,
-    211.466,
+    202.507,
+    212.766,
     "Tombstones build up, so a background job cleans them. This job is compaction. It rebuilds a segment with live rows only, and it builds a new index."
    ],
    [
-    211.866,
-    221.212,
+    213.166,
+    222.512,
     "In Qdrant, the vacuum optimizer rebuilds a segment when more than twenty percent of its points have a deleted mark. The merge optimizer joins the smallest segments."
    ],
    [
-    221.612,
-    229.409,
+    222.912,
+    230.709,
     "Run compaction on the toy collection. It rebuilds ten segments, and it leaves seven thousand live rows in seven segments."
    ],
    [
-    229.809,
-    237.98,
+    231.109,
+    239.28,
     "Compaction has a cost. It uses C P U and disk while it runs, and the new segment exists next to the old one until the swap."
    ],
    [
-    238.98,
-    245.954,
+    240.28,
+    247.254,
     "So, back to the Friday cleanup. The delete left tombstones, and memory comes back only after compaction."
    ],
    [
-    246.354,
-    256.264,
+    247.654,
+    257.564,
     "Plan for it, and watch query latency and memory during a large delete. Next, we see why the graph inside each segment wants RAM, and how it can live on disk."
    ]
   ],
@@ -408,231 +408,231 @@
      1.434
     ],
     [
-     23.544,
+     24.844,
      3.674
     ],
     [
-     27.667,
+     28.967,
      3.817
     ],
     [
-     32.034,
+     33.334,
      4.603
     ],
     [
-     37.787,
+     39.087,
      3.596
     ],
     [
-     41.733,
+     43.033,
      6.19
     ],
     [
-     48.473,
+     49.773,
      4.352
     ],
     [
-     53.175,
+     54.475,
      2.929
     ],
     [
-     57.254,
+     58.554,
      2.209
     ],
     [
-     59.813,
+     61.113,
      6.89
     ],
     [
-     67.253,
+     68.553,
      4.393
     ],
     [
-     71.996,
+     73.296,
      2.831
     ],
     [
-     75.377,
+     76.677,
      6.092
     ],
     [
-     81.819,
+     83.119,
      3.249
     ],
     [
-     85.418,
+     86.718,
      2.418
     ],
     [
-     88.987,
+     90.287,
      0.928
     ],
     [
-     90.365,
+     91.665,
      4.71
     ],
     [
-     95.624,
+     96.924,
      4.12
     ],
     [
-     100.094,
+     101.394,
      3.956
     ],
     [
-     104.7,
+     106.0,
      1.955
     ],
     [
-     107.005,
+     108.305,
      4.499
     ],
     [
-     111.854,
+     113.154,
      4.924
     ],
     [
-     117.327,
+     118.627,
      1.554
     ],
     [
-     119.231,
+     120.531,
      4.768
     ],
     [
-     125.15,
+     126.45,
      1.885
     ],
     [
-     127.385,
+     128.685,
      5.509
     ],
     [
-     133.444,
+     134.744,
      2.003
     ],
     [
-     135.797,
+     137.097,
      4.933
     ],
     [
-     141.38,
+     142.679,
      2.644
     ],
     [
-     144.473,
+     145.773,
      2.571
     ],
     [
-     148.194,
+     149.494,
      3.922
     ],
     [
-     152.466,
+     153.766,
      1.764
     ],
     [
-     154.83,
+     156.13,
      1.86
     ],
     [
-     159.14,
+     160.44,
      1.947
     ],
     [
-     161.437,
+     162.737,
      3.716
     ],
     [
-     165.502,
+     166.802,
      2.036
     ],
     [
-     168.688,
+     169.988,
      2.476
     ],
     [
-     171.514,
+     172.814,
      4.982
     ],
     [
-     177.046,
+     178.346,
      1.718
     ],
     [
-     179.115,
+     180.415,
      3.385
     ],
     [
-     183.05,
+     184.35,
      1.37
     ],
     [
-     184.77,
+     186.07,
      3.979
     ],
     [
-     189.099,
+     190.399,
      2.676
     ],
     [
-     192.425,
+     193.725,
      3.791
     ],
     [
-     196.566,
+     197.866,
      3.491
     ],
     [
-     201.207,
+     202.507,
      3.253
     ],
     [
-     204.81,
+     206.11,
      1.426
     ],
     [
-     206.685,
+     207.985,
      4.631
     ],
     [
-     211.866,
+     213.166,
      6.065
     ],
     [
-     218.281,
+     219.581,
      2.781
     ],
     [
-     221.612,
+     222.912,
      2.131
     ],
     [
-     224.092,
+     225.392,
      5.167
     ],
     [
-     229.809,
+     231.109,
      1.326
     ],
     [
-     231.585,
+     232.885,
      6.245
     ],
     [
-     238.98,
+     240.28,
      1.888
     ],
     [
-     241.218,
+     242.518,
      4.586
     ],
     [
-     246.354,
+     247.654,
      4.397
     ],
     [
-     251.101,
+     252.401,
      5.013
     ]
    ]
@@ -959,7 +959,7 @@
   }
  },
  "vlen": {
-  "w05d9-delete": "4:16",
+  "w05d9-delete": "4:18",
   "w05d9-disk": "2:44",
   "w05d9-pick": "3:06"
  },
@@ -967,7 +967,7 @@
   "voices": {
    "algieba": {
     "src": "audio/algieba/w05d9.mp3",
-    "duration": 539.79,
+    "duration": 540.54,
     "chapters": [
      {
       "title": "A delete that frees nothing",
@@ -975,27 +975,27 @@
      },
      {
       "title": "Every write starts in a log",
-      "t": 46.63
+      "t": 46.69
      },
      {
       "title": "A delete leaves a mark",
-      "t": 139.27
+      "t": 139.32
      },
      {
       "title": "Compaction brings the memory back",
-      "t": 207.4
+      "t": 207.46
      },
      {
       "title": "When the graph does not fit in RAM",
-      "t": 273.63
+      "t": 273.68
      },
      {
       "title": "Shards, replicas and filters",
-      "t": 363.96
+      "t": 364.42
      },
      {
       "title": "Start from the workload",
-      "t": 447.64
+      "t": 448.11
      }
     ]
    }

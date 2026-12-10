@@ -1,32 +1,32 @@
 {
  "slug": "w11d10-blocks",
  "title": "KV blocks: where the memory went",
- "duration": 236.728,
+ "duration": 207.978,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 24.977,
+   "end": 21.277,
    "lines": [
     {
-     "start": 0.8,
-     "end": 5.77,
+     "start": 0.4,
+     "end": 5.37,
      "text": "Your team serves a seventy billion parameter model on one GPU with eighty gigabytes."
     },
     {
-     "start": 6.72,
-     "end": 12.26,
+     "start": 5.77,
+     "end": 10.96,
      "text": "A four bit file of the weights takes forty two and a half gigabytes. That leaves plenty of room."
     },
     {
-     "start": 13.41,
-     "end": 16.952,
+     "start": 11.46,
+     "end": 15.002,
      "text": "Then the load test runs, and only twelve users fit at a time."
     },
     {
-     "start": 18.102,
-     "end": 23.777,
+     "start": 15.502,
+     "end": 20.677,
      "text": "So where did the other thirty seven gigabytes go? In about three minutes, we find them."
     }
    ]
@@ -34,27 +34,27 @@
   {
    "id": "familiar",
    "beat": "FAMILIAR",
-   "start": 24.977,
-   "end": 55.213,
+   "start": 21.277,
+   "end": 48.163,
    "lines": [
     {
-     "start": 25.777,
-     "end": 29.581,
+     "start": 21.677,
+     "end": 25.481,
      "text": "Start with the K V cache from the lesson Running models locally."
     },
     {
-     "start": 30.531,
-     "end": 37.545,
+     "start": 25.881,
+     "end": 32.545,
      "text": "Every token keeps a key and a value in every layer. For this model, one token costs three hundred twenty kilobytes."
     },
     {
-     "start": 38.495,
-     "end": 45.031,
+     "start": 32.945,
+     "end": 39.481,
      "text": "After the runtime, thirty two and a half gigabytes hold about ninety nine thousand tokens, for all users together."
     },
     {
-     "start": 45.981,
-     "end": 54.013,
+     "start": 39.881,
+     "end": 47.563,
      "text": "Ninety nine thousand over twelve users gives more than eight thousand tokens each. Odd, because a typical request uses about fifteen hundred."
     }
    ]
@@ -62,32 +62,32 @@
   {
    "id": "break",
    "beat": "OBVIOUS FIX + BREAK",
-   "start": 55.213,
-   "end": 94.36,
+   "start": 48.163,
+   "end": 82.61,
    "lines": [
     {
-     "start": 56.013,
-     "end": 63.197,
+     "start": 48.563,
+     "end": 55.297,
      "text": "The server cannot know how long a reply gets. So the obvious design: reserve the maximum for every request."
     },
     {
-     "start": 64.147,
-     "end": 68.866,
+     "start": 55.697,
+     "end": 60.416,
      "text": "Eight thousand one hundred ninety two token slots per request, before the reply exists."
     },
     {
-     "start": 69.816,
-     "end": 77.921,
+     "start": 60.816,
+     "end": 68.571,
      "text": "A request of fifteen hundred tokens uses less than a fifth of its slots. The rest sits empty, and blocks other users."
     },
     {
-     "start": 78.871,
-     "end": 87.315,
+     "start": 68.971,
+     "end": 77.065,
      "text": "The V L L M paper measured servers built this way. Only twenty to thirty eight percent of the cache held real tokens."
     },
     {
-     "start": 88.265,
-     "end": 93.16,
+     "start": 77.465,
+     "end": 82.01,
      "text": "Well, the GPU was full. Full of promises for tokens that never came."
     }
    ]
@@ -95,37 +95,37 @@
   {
    "id": "analogy",
    "beat": "ANALOGY + MAP",
-   "start": 94.36,
-   "end": 138.217,
+   "start": 82.61,
+   "end": 120.867,
    "lines": [
     {
-     "start": 95.16,
-     "end": 101.992,
+     "start": 83.01,
+     "end": 89.492,
      "text": "Picture a coat check at a busy party. The attendant gives each guest a whole row of cubbies, in case more coats arrive."
     },
     {
-     "start": 102.942,
-     "end": 108.203,
+     "start": 89.892,
+     "end": 94.803,
      "text": "Most rows hold one coat. The rack looks full, and new guests wait at the door."
     },
     {
-     "start": 109.153,
-     "end": 115.623,
+     "start": 95.203,
+     "end": 101.673,
      "text": "A smarter attendant hands out one cubby at a time, anywhere on the rack, and writes each number on the guest's ticket."
     },
     {
-     "start": 116.573,
-     "end": 124.542,
+     "start": 102.073,
+     "end": 109.242,
      "text": "Map it. A coat is a token, and a cubby is a block of sixteen tokens. The rack is GPU memory."
     },
     {
-     "start": 125.492,
-     "end": 129.087,
+     "start": 109.642,
+     "end": 113.237,
      "text": "The guest is a request, and the ticket is the block table."
     },
     {
-     "start": 130.037,
-     "end": 137.017,
+     "start": 113.637,
+     "end": 120.267,
      "text": "Where it breaks: two guests never share a coat. Two requests can share a block, when both start with the same prompt."
     }
    ]
@@ -133,27 +133,27 @@
   {
    "id": "predict",
    "beat": "SHRINK + PREDICT + SHOW",
-   "start": 138.217,
-   "end": 165.417,
+   "start": 120.867,
+   "end": 146.067,
    "lines": [
     {
-     "start": 139.017,
-     "end": 145.736,
+     "start": 121.267,
+     "end": 127.636,
      "text": "Shrink it to our numbers. A request of fifteen hundred tokens needs ninety four blocks of sixteen."
     },
     {
-     "start": 146.686,
-     "end": 152.087,
+     "start": 128.036,
+     "end": 132.987,
      "text": "Pause and guess. With blocks, how many requests fit in the same memory?"
     },
     {
-     "start": 153.487,
-     "end": 158.701,
+     "start": 135.287,
+     "end": 140.501,
      "text": "Ninety nine thousand tokens over fifteen hundred four slots gives sixty five requests."
     },
     {
-     "start": 159.651,
-     "end": 164.217,
+     "start": 140.901,
+     "end": 145.467,
      "text": "Sixty five instead of twelve, more than five times as many, on the same GPU."
     }
    ]
@@ -161,22 +161,22 @@
   {
    "id": "name",
    "beat": "NAME",
-   "start": 165.417,
-   "end": 185.557,
+   "start": 146.067,
+   "end": 163.757,
    "lines": [
     {
-     "start": 166.217,
-     "end": 171.936,
+     "start": 146.467,
+     "end": 151.836,
      "text": "The name for this: PagedAttention. Your operating system pages memory the same way."
     },
     {
-     "start": 172.886,
-     "end": 178.236,
+     "start": 152.236,
+     "end": 157.586,
      "text": "The block table maps logical block zero, one and two to physical blocks anywhere in memory."
     },
     {
-     "start": 179.186,
-     "end": 184.357,
+     "start": 157.986,
+     "end": 163.157,
      "text": "Only the last block of each request has empty slots, so the waste stays under one block."
     }
    ]
@@ -184,27 +184,27 @@
   {
    "id": "guard",
    "beat": "GUARDRAIL",
-   "start": 185.557,
-   "end": 219.143,
+   "start": 163.757,
+   "end": 193.043,
    "lines": [
     {
-     "start": 186.357,
-     "end": 192.794,
+     "start": 164.157,
+     "end": 169.644,
      "text": "So, do blocks solve memory for good? No. Three limits."
     },
     {
-     "start": 193.744,
-     "end": 202.054,
+     "start": 170.044,
+     "end": 178.004,
      "text": "First, a long request still holds all of its blocks. One request of thirty two thousand tokens takes about a third of the cache."
     },
     {
-     "start": 203.004,
-     "end": 210.869,
+     "start": 178.404,
+     "end": 185.919,
      "text": "Second, blocks fix storage only. The attention math still reads every key, and FlashAttention cuts those trips to memory."
     },
     {
-     "start": 211.819,
-     "end": 217.943,
+     "start": 186.319,
+     "end": 192.443,
      "text": "Third, a rule of thumb: size the GPU for the weights plus the cache of the longest context you allow."
     }
    ]
@@ -212,27 +212,27 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 219.143,
-   "end": 236.728,
+   "start": 193.043,
+   "end": 207.978,
    "lines": [
     {
-     "start": 219.943,
-     "end": 222.974,
+     "start": 193.443,
+     "end": 196.474,
      "text": "Back to the GPU with room to spare and twelve users."
     },
     {
-     "start": 223.924,
-     "end": 226.847,
+     "start": 196.874,
+     "end": 199.797,
      "text": "The memory held promises for tokens that never came."
     },
     {
-     "start": 227.797,
-     "end": 231.794,
+     "start": 200.197,
+     "end": 204.194,
      "text": "The moral: give memory to the tokens you have, one block at a time."
     },
     {
-     "start": 232.744,
-     "end": 235.528,
+     "start": 204.594,
+     "end": 207.378,
      "text": "Before you blame the weights, count the empty slots."
     }
    ]

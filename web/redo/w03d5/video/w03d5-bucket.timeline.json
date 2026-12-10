@@ -1,13 +1,13 @@
 {
  "slug": "w03d5-bucket",
  "title": "Rate limits are a token bucket",
- "duration": 155.889,
+ "duration": 157.189,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 13.758,
+   "end": 15.058,
    "lines": [
     {
      "start": 0.4,
@@ -24,22 +24,22 @@
   {
    "id": "measure",
    "beat": "FAMILIAR",
-   "start": 13.758,
-   "end": 28.614,
+   "start": 15.058,
+   "end": 29.914,
    "lines": [
     {
-     "start": 14.158,
-     "end": 18.571,
+     "start": 15.458,
+     "end": 19.871,
      "text": "Start with what the providers count. Claude measures three things for each model."
     },
     {
-     "start": 18.971,
-     "end": 23.882,
+     "start": 20.271,
+     "end": 25.182,
      "text": "Requests per minute. Input tokens per minute. And output tokens per minute."
     },
     {
-     "start": 24.282,
-     "end": 28.014,
+     "start": 25.582,
+     "end": 29.314,
      "text": "Open A I measures requests and tokens per minute, and per day."
     }
    ]
@@ -47,27 +47,27 @@
   {
    "id": "tap",
    "beat": "ANALOGY + MAP",
-   "start": 28.614,
-   "end": 56.525,
+   "start": 29.914,
+   "end": 57.825,
    "lines": [
     {
-     "start": 29.014,
-     "end": 34.612,
+     "start": 30.314,
+     "end": 35.912,
      "text": "Now picture a small bucket under a slow tap. The tap adds a little water every moment."
     },
     {
-     "start": 35.012,
-     "end": 41.07,
+     "start": 36.312,
+     "end": 42.37,
      "text": "Each request takes one cup from the bucket. When the bucket is empty, the next request gets a four twenty-nine."
     },
     {
-     "start": 41.47,
-     "end": 49.775,
+     "start": 42.77,
+     "end": 51.075,
      "text": "Map it. The tap is the refill rate. The cup is one unit of allowance, and that unit is the token in the name token bucket."
     },
     {
-     "start": 50.175,
-     "end": 55.925,
+     "start": 51.475,
+     "end": 57.225,
      "text": "For the request limit, a cup is one request. For the token limits, a cup is one text token."
     }
    ]
@@ -75,22 +75,22 @@
   {
    "id": "burst",
    "beat": "PREDICT + SHOW",
-   "start": 56.525,
-   "end": 73.718,
+   "start": 57.825,
+   "end": 75.018,
    "lines": [
     {
-     "start": 56.925,
-     "end": 61.327,
+     "start": 58.225,
+     "end": 62.627,
      "text": "So sixty requests per minute really means about one request per second."
     },
     {
-     "start": 61.827,
-     "end": 68.476,
+     "start": 63.127,
+     "end": 69.776,
      "text": "Now the burst. Thirty requests in two seconds. The bucket empties, and the rest get a four twenty-nine."
     },
     {
-     "start": 68.876,
-     "end": 73.118,
+     "start": 70.176,
+     "end": 74.418,
      "text": "Your total for the minute looks fine. The bucket does not care about the total."
     }
    ]
@@ -98,27 +98,27 @@
   {
    "id": "cups",
    "beat": "BREAK",
-   "start": 73.718,
-   "end": 106.813,
+   "start": 75.018,
+   "end": 108.113,
    "lines": [
     {
-     "start": 74.118,
-     "end": 82.266,
+     "start": 75.418,
+     "end": 83.566,
      "text": "Here the providers part ways, and this catches people. Say a request sets max tokens to four thousand, and the model writes three hundred."
     },
     {
-     "start": 82.666,
-     "end": 91.029,
+     "start": 83.966,
+     "end": 92.329,
      "text": "Claude counts toward output tokens per minute only the tokens that the model actually writes. A large max tokens costs nothing against the limit."
     },
     {
-     "start": 91.429,
-     "end": 100.343,
+     "start": 92.729,
+     "end": 101.643,
      "text": "Open A I estimates each request from the larger of max tokens and the expected tokens. So an oversized max tokens can throttle you early."
     },
     {
-     "start": 100.743,
-     "end": 106.213,
+     "start": 102.043,
+     "end": 107.513,
      "text": "In the picture, Open A I takes water for the size of your cup. Claude takes only what you drink."
     }
    ]
@@ -126,27 +126,27 @@
   {
    "id": "rules",
    "beat": "SHOW",
-   "start": 106.813,
-   "end": 133.411,
+   "start": 108.113,
+   "end": 134.711,
    "lines": [
     {
-     "start": 107.213,
-     "end": 114.381,
+     "start": 108.513,
+     "end": 115.681,
      "text": "A few more rules help. On Claude, cached input tokens that the model reads do not count toward input tokens per minute."
     },
     {
-     "start": 114.781,
-     "end": 123.198,
+     "start": 116.081,
+     "end": 124.498,
      "text": "Sharp spikes can trigger a four twenty-nine below your limits. Claude calls these acceleration limits. The Open A I code is slow down."
     },
     {
-     "start": 123.598,
-     "end": 127.545,
+     "start": 124.898,
+     "end": 128.845,
      "text": "On Open A I, failed requests still count toward your limits per minute."
     },
     {
-     "start": 127.945,
-     "end": 132.811,
+     "start": 129.245,
+     "end": 134.111,
      "text": "And headers such as anthropic rate limit requests remaining let you slow down before you hit the limit."
     }
    ]
@@ -154,17 +154,17 @@
   {
    "id": "queue",
    "beat": "GUARDRAIL",
-   "start": 133.411,
-   "end": 144.533,
+   "start": 134.711,
+   "end": 145.833,
    "lines": [
     {
-     "start": 133.811,
-     "end": 137.083,
+     "start": 135.111,
+     "end": 138.383,
      "text": "So for a big job, never fire everything at once."
     },
     {
-     "start": 137.483,
-     "end": 143.933,
+     "start": 138.783,
+     "end": 145.233,
      "text": "Put the requests on a queue, with a fixed number of workers. Then ramp up slowly, and read the headers as you go."
     }
    ]
@@ -172,17 +172,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 144.533,
-   "end": 155.889,
+   "start": 145.833,
+   "end": 157.189,
    "lines": [
     {
-     "start": 144.933,
-     "end": 149.281,
+     "start": 146.233,
+     "end": 150.581,
      "text": "Back to the thirty requests. The bucket empties long before the minute ends."
     },
     {
-     "start": 149.681,
-     "end": 155.289,
+     "start": 150.981,
+     "end": 156.589,
      "text": "The limit is a bucket that refills at a steady rate. Spread your calls out, and watch the headers."
     }
    ]

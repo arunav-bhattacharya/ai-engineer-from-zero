@@ -99,10 +99,10 @@
         over += pill(220, -110, '64 ways: keep the smallest hash of each', 'plain', inA(lt, L[1] + 3.2));
       }
       if (on(2)) {
-        ents = D.Odds({ x: RL.chart.x, y: RL.chart.y, gap: 5, max: 100, bars: [{ label: 'match', p: lt > L[2] + 4 ? .8 : .02, t: lt > L[2] + 4 ? '51' : '?' }, { label: 'differ', p: lt > L[2] + 4 ? .2 : .02, t: lt > L[2] + 4 ? '13' : '?' }], pick: lt > L[2] + 4 ? 0 : null, highlight: true });
+        ents = D.Odds({ x: RL.chart.x, y: RL.chart.y, gap: 5, max: 100, bars: [{ label: 'match', p: lt > L[2] + 5.85 ? .8 : .02, t: lt > L[2] + 5.85 ? '51' : '?' }, { label: 'differ', p: lt > L[2] + 5.85 ? .2 : .02, t: lt > L[2] + 5.85 ? '13' : '?' }], pick: lt > L[2] + 5.85 ? 0 : null, highlight: true });
         over += pill(-260, 80, '4 of 5 runs shared: 80% overlap', 'mint', 1);
-        over += rail('Pause and guess: how many of 64 match?', 'violet', span(lt, L[2] + .2, L[2] + 4), 1);
-        over += pill(220, 150, 'about 51 of 64: 80%', 'mint', inA(lt, L[2] + 4.4));
+        over += rail('Pause and guess: how many of 64 match?', 'violet', span(lt, L[2] + .2, L[2] + 5.85), 1);
+        over += pill(220, 150, 'about 51 of 64: 80%', 'mint', inA(lt, L[2] + 6.25));
       }
       return { links: '', ents: ents, packets: '', over: over };
     },

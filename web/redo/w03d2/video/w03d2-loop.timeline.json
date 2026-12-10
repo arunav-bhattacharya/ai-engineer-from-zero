@@ -1,13 +1,13 @@
 {
  "slug": "w03d2-loop",
  "title": "Building the list, and why the model stopped",
- "duration": 197.241,
+ "duration": 198.541,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 18.617,
+   "end": 19.917,
    "lines": [
     {
      "start": 0.4,
@@ -24,22 +24,22 @@
   {
    "id": "steps",
    "beat": "FAMILIAR",
-   "start": 18.617,
-   "end": 38.222,
+   "start": 19.917,
+   "end": 39.522,
    "lines": [
     {
-     "start": 19.017,
-     "end": 23.151,
+     "start": 20.317,
+     "end": 24.451,
      "text": "First, the list. Each turn runs the same three steps."
     },
     {
-     "start": 23.551,
-     "end": 32.039,
+     "start": 24.851,
+     "end": 33.339,
      "text": "Append the text of the user, as a user message. Call the model with the whole list. And append the reply, as an assistant message."
     },
     {
-     "start": 32.439,
-     "end": 37.622,
+     "start": 33.739,
+     "end": 38.922,
      "text": "Append, call, append. Turn after turn, the list grows by two."
     }
    ]
@@ -47,27 +47,27 @@
   {
    "id": "rules",
    "beat": "BREAK",
-   "start": 38.222,
-   "end": 63.035,
+   "start": 39.522,
+   "end": 64.335,
    "lines": [
     {
-     "start": 38.622,
-     "end": 45.324,
+     "start": 39.922,
+     "end": 46.624,
      "text": "A few rules keep the list valid on every provider. Start with a user turn, then alternate user and assistant."
     },
     {
-     "start": 45.724,
-     "end": 50.507,
+     "start": 47.024,
+     "end": 51.807,
      "text": "And end with a user turn when you call, because the model writes the next assistant turn."
     },
     {
-     "start": 50.907,
-     "end": 57.052,
+     "start": 52.207,
+     "end": 58.352,
      "text": "Old tutorials break that rule on purpose. They write the start of the reply themselves, a trick called prefill."
     },
     {
-     "start": 57.452,
-     "end": 62.435,
+     "start": 58.752,
+     "end": 63.735,
      "text": "Claude four point six and later reject a list that ends with an assistant turn, with a four hundred error."
     }
    ]
@@ -75,27 +75,27 @@
   {
    "id": "fail",
    "beat": "PREDICT + SHOW",
-   "start": 63.035,
-   "end": 88.093,
+   "start": 64.335,
+   "end": 89.393,
    "lines": [
     {
-     "start": 63.435,
-     "end": 69.175,
+     "start": 64.736,
+     "end": 70.475,
      "text": "Now say a call fails. You just added a user message. What goes wrong if you keep it?"
     },
     {
-     "start": 69.875,
-     "end": 73.96,
+     "start": 71.175,
+     "end": 75.26,
      "text": "The next call carries a question that never got an answer. So remove it."
     },
     {
-     "start": 74.36,
-     "end": 79.901,
+     "start": 75.66,
+     "end": 81.201,
      "text": "Keep the history append only. If you edit earlier turns, Claude can reject the next call."
     },
     {
-     "start": 80.301,
-     "end": 87.493,
+     "start": 81.601,
+     "end": 88.793,
      "text": "The shared helper stores only the text of each reply, and drops thinking blocks. So the same list works on every provider."
     }
    ]
@@ -103,27 +103,27 @@
   {
    "id": "parcel",
    "beat": "ANALOGY + MAP",
-   "start": 88.093,
-   "end": 125.074,
+   "start": 89.393,
+   "end": 126.374,
    "lines": [
     {
-     "start": 88.493,
-     "end": 93.631,
+     "start": 89.793,
+     "end": 94.931,
      "text": "Now the check on every reply. Think of a parcel that arrives with a short note from the driver."
     },
     {
-     "start": 94.031,
-     "end": 103.525,
+     "start": 95.331,
+     "end": 104.825,
      "text": "Delivered in full. The truck was full, so part of the order stayed behind. Stopped at the address you named. Waiting for your signature. Or refused at the door."
     },
     {
-     "start": 103.925,
-     "end": 116.77,
+     "start": 105.225,
+     "end": 118.07,
      "text": "Map it. The note is the stop reason. Delivered in full is end turn. A full truck is max tokens. Your address is a stop sequence. The signature is tool use. And refused is refusal."
     },
     {
-     "start": 117.17,
-     "end": 124.474,
+     "start": 118.47,
+     "end": 125.774,
      "text": "The picture breaks on cost. A refused parcel costs you nothing. A refusal from the model still costs you the call."
     }
    ]
@@ -131,32 +131,32 @@
   {
    "id": "reasons",
    "beat": "NAME",
-   "start": 125.074,
-   "end": 151.401,
+   "start": 126.374,
+   "end": 152.701,
    "lines": [
     {
-     "start": 125.474,
-     "end": 130.853,
+     "start": 126.774,
+     "end": 132.153,
      "text": "Every Claude response carries a stop reason, a field that says why the model stopped writing."
     },
     {
-     "start": 131.253,
-     "end": 134.963,
+     "start": 132.553,
+     "end": 136.263,
      "text": "End turn: the model finished normally. This is the one that you want."
     },
     {
-     "start": 135.363,
-     "end": 140.719,
+     "start": 136.663,
+     "end": 142.019,
      "text": "Max tokens: it hit your cap. The text is cut off, maybe in the middle of a word."
     },
     {
-     "start": 141.119,
-     "end": 147.339,
+     "start": 142.419,
+     "end": 148.639,
      "text": "Stop sequence: it wrote one of the stop strings that you passed. Tool use: it wants your code to run a tool."
     },
     {
-     "start": 147.739,
-     "end": 150.801,
+     "start": 149.039,
+     "end": 152.101,
      "text": "Refusal: the model declined, and you still pay for the call."
     }
    ]
@@ -164,27 +164,27 @@
   {
    "id": "think",
    "beat": "GUARDRAIL",
-   "start": 151.401,
-   "end": 190.486,
+   "start": 152.701,
+   "end": 191.786,
    "lines": [
     {
-     "start": 151.801,
-     "end": 158.701,
+     "start": 153.101,
+     "end": 160.001,
      "text": "Max tokens needs care on models that think. The cap covers the hidden thinking plus the visible text."
     },
     {
-     "start": 159.101,
-     "end": 166.095,
+     "start": 160.401,
+     "end": 167.395,
      "text": "Thinking counts as billed output, even though you never see it. So a small cap can run out before the answer starts."
     },
     {
-     "start": 166.495,
-     "end": 179.547,
+     "start": 167.795,
+     "end": 180.847,
      "text": "Open A I has the same trap under other names. A reply that hits max output tokens comes back with the status incomplete, sometimes before any visible text. You pay, and get no answer."
     },
     {
-     "start": 179.947,
-     "end": 189.886,
+     "start": 181.247,
+     "end": 191.186,
      "text": "Open A I suggests that you reserve at least twenty-five thousand tokens while you experiment with reasoning models. And read the text with output text, never by position."
     }
    ]
@@ -192,17 +192,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 190.486,
-   "end": 197.241,
+   "start": 191.786,
+   "end": 198.541,
    "lines": [
     {
-     "start": 190.886,
-     "end": 192.641,
+     "start": 192.186,
+     "end": 193.941,
      "text": "Append, call, append."
     },
     {
-     "start": 193.141,
-     "end": 196.641,
+     "start": 194.441,
+     "end": 197.941,
      "text": "Then read the stop reason, before you trust the text."
     }
    ]

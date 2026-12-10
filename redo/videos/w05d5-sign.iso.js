@@ -49,7 +49,7 @@
       over += chat(-330, -40, 'When does automatic payment happen?', 'ask', win(lt, L[0], L[2]));
       over += note(A.db.x + 96, A.db.y - 20, 'best chunk: 0.18', 'sand', inA(lt, L[1]));
       over += rail('Is that good, or bad?', 'ink', inA(lt, L[2]));
-      if (on(3)) over += fade(name(A.t, 'numpy, last week', 'database', 'mint'), inA(lt, L[3]));
+      if (on(3)) over += fade(name(A.t, 'numpy code', 'database', 'mint'), inA(lt, L[3]));
       var pk = loop(q.pts, lt, L[0] + .3, L[1], 1.2, 'req') + loop(q.pts, lt, L[1], 99, 1.2, 'back', true);
       return { links: q.svg, ents: ents, packets: pk, over: over };
     },

@@ -1,7 +1,7 @@
 {
  "slug": "w11d9-pipeline",
  "title": "The data pipeline, in a fixed order",
- "duration": 181.971,
+ "duration": 183.821,
  "scenes": [
   {
    "id": "pickup",
@@ -61,7 +61,7 @@
    "id": "predict",
    "beat": "SHRINK + PREDICT + SHOW",
    "start": 54.558,
-   "end": 80.198,
+   "end": 82.048,
    "lines": [
     {
      "start": 54.958,
@@ -75,7 +75,7 @@
     },
     {
      "start": 72.24,
-     "end": 79.598,
+     "end": 81.448,
      "text": "Pause and guess. Of the sixty-four numbers, how many match? About fifty-one, which is eighty percent of sixty-four."
     }
    ]
@@ -83,17 +83,17 @@
   {
    "id": "name",
    "beat": "NAME",
-   "start": 80.198,
-   "end": 100.051,
+   "start": 82.048,
+   "end": 101.901,
    "lines": [
     {
-     "start": 80.598,
-     "end": 88.174,
+     "start": 82.448,
+     "end": 90.024,
      "text": "This trick is MinHash. For each way, two texts share the smallest hash with a chance equal to their overlap."
     },
     {
-     "start": 88.674,
-     "end": 99.451,
+     "start": 90.524,
+     "end": 101.301,
      "text": "Then L S H puts texts with matching runs of these numbers into one bucket, so only likely pairs get a full check. For duplicates in meaning, compare embeddings instead."
     }
    ]
@@ -101,17 +101,17 @@
   {
    "id": "analogy",
    "beat": "ANALOGY + MAP",
-   "start": 100.051,
-   "end": 117.968,
+   "start": 101.901,
+   "end": 119.818,
    "lines": [
     {
-     "start": 100.451,
-     "end": 107.647,
+     "start": 102.301,
+     "end": 109.497,
      "text": "Back to the study deck. You never copy questions from the final exam into the deck, or the practice score means nothing."
     },
     {
-     "start": 108.047,
-     "end": 117.368,
+     "start": 109.897,
+     "end": 119.218,
      "text": "Map it. The final exam is your frozen eval set. An exam question in the deck is contamination: eval data that leaks into training."
     }
    ]
@@ -119,12 +119,12 @@
   {
    "id": "leak",
    "beat": "SHOW",
-   "start": 117.968,
-   "end": 127.203,
+   "start": 119.818,
+   "end": 129.053,
    "lines": [
     {
-     "start": 118.368,
-     "end": 126.603,
+     "start": 120.218,
+     "end": 128.453,
      "text": "It happens more than you expect. Lee and colleagues found overlap between train and test in over four percent of the validation sets of standard datasets."
     }
    ]
@@ -132,17 +132,17 @@
   {
    "id": "rules",
    "beat": "GUARDRAIL",
-   "start": 127.203,
-   "end": 150.142,
+   "start": 129.053,
+   "end": 151.992,
    "lines": [
     {
-     "start": 127.603,
-     "end": 137.314,
+     "start": 129.453,
+     "end": 139.163,
      "text": "Two rules prevent it. First, dedupe before you split. Then split by customer or by time, so the wording of one person never sits on both sides."
     },
     {
-     "start": 137.714,
-     "end": 149.542,
+     "start": 139.564,
+     "end": 151.392,
      "text": "Because the script hashes each customer I D to a number from zero to ninety-nine, a customer always lands on the same side. Second, check every training row against every frozen eval set."
     }
    ]
@@ -150,17 +150,17 @@
   {
    "id": "format",
    "beat": "SHOW",
-   "start": 150.142,
-   "end": 168.331,
+   "start": 151.992,
+   "end": 170.181,
    "lines": [
     {
-     "start": 150.542,
-     "end": 160.002,
+     "start": 152.392,
+     "end": 161.852,
      "text": "Last, the format. Each base model expects its own chat template, with special tokens that mark each turn. The wrong tokens give much worse results."
     },
     {
-     "start": 160.502,
-     "end": 167.731,
+     "start": 162.352,
+     "end": 169.581,
      "text": "So store messages with role tags, and let the tokenizer apply the template. Keep the system line the same in training and in real use."
     }
    ]
@@ -168,17 +168,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 168.331,
-   "end": 181.971,
+   "start": 170.181,
+   "end": 183.821,
    "lines": [
     {
-     "start": 168.731,
-     "end": 176.448,
+     "start": 170.581,
+     "end": 178.298,
      "text": "So scrub first, dedupe before you split, split by customer, and drop every row close to a frozen eval set."
     },
     {
-     "start": 176.848,
-     "end": 181.371,
+     "start": 178.698,
+     "end": 183.221,
      "text": "Next, in Build: small fine-tune, you train an adapter on these rows."
     }
    ]

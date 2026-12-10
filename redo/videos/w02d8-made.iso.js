@@ -125,7 +125,7 @@
       var b = base({ live: ['sm', 'mm'], parts: codey ? CODEY : FULL, hi: { mix: lt >= L[1] && lt < L[3] }, mixPill: codey ? 'A code model (illustrative)' : 'Data mix (Llama 3)' });
       var over = b.over + rail('Three things follow from the mix', 'ink', inA(lt, L[0] + .3));
       over += pill(COL(0).x, COL(0).y, '1  little data: weaker answers', 'danger', inA(lt, L[1] + .6));
-      over += pill(COL(1).x, COL(1).y, 'and more tokens (w02d1)', 'sand', inA(lt, L[1] + 3.2));
+      over += pill(COL(1).x, COL(1).y, 'and more tokens', 'sand', inA(lt, L[1] + 3.2));
       over += pill(COL(2).x, COL(2).y, '2  a domain model: more domain text', 'violet', inA(lt, L[2] + .6));
       over += pill(COL(3).x, COL(3).y, '3  after the data cutoff: nothing', 'danger', inA(lt, L[3] + 1.2));
       over += fade(P({ x: SH.x + 14, y: SH.y - 70, text: 'the text ends here: the cutoff', tone: 'danger' }), inA(lt, L[3] + 1.8));
@@ -141,7 +141,7 @@
       over += rail('Never in the library', 'danger', inA(lt, L[2] + .3));
       over += fade(Say({ x: BOT_AT.x, y: BOT_AT.y, text: 'It doubles after 3 days.', from: 'bot', verdict: 'wrong', tail: 'br', max: 200 }), inA(lt, L[3] + .8) * (lt < L[4] + .6 ? 1 : 0));
       over += pill(COL(0).x, COL(0).y, 'still predicts: still fluent', 'danger', inA(lt, L[3] + 1.6));
-      over += rail('Retrieval adds the right page (Week 5)', 'mint', inA(lt, L[4] + 1.2), 1);
+      over += rail('Retrieval adds the right page', 'mint', inA(lt, L[4] + 1.2), 1);
       var pk = ride(b.L.wm.pts, lt, L[0] + .4, 1.0, 'req') + (fixed ? loop(b.L.dm.pts, lt, L[4] + 1.4, 1.6, 'write') : '');
       return { links: b.links, ents: b.ents, packets: pk, over: over };
     },

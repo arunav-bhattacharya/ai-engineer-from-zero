@@ -2,7 +2,7 @@
  "chapters": [
   {
    "title": "A question for the help bot",
-   "text": "Picture a customer of Acme BillPay. They ask the help bot: when does automatic payment happen? The bot has six short docs, and one of them answers the question. The search must find it.\n\nIn the last lesson, we stored the vectors, and we searched them with a distance. Today we look closer at the scores. How do we rank the chunks? How many do we keep? And when do we keep none?\n\nKeep one question in mind for the whole lesson. A blog post says: keep every chunk with a score above zero point eight. Is that number safe to copy? We come back to it.\n\nHere is the plan. First, why search is a sort. Then the three scores, and the sign that flips a ranking. And last, the two knobs: how many chunks, and how weak is too weak."
+   "text": "Picture a customer of Acme BillPay. They ask the help bot: when does automatic payment happen? The bot has six short docs, and one of them answers the question. The search must find it.\n\nIn the lesson on vector databases, we stored the vectors, and we searched them with a distance. In this lesson, we look closer at the scores. How do we rank the chunks? How many do we keep? And when do we keep none?\n\nKeep one question in mind for the whole lesson. A blog post says: keep every chunk with a score above zero point eight. Is that number safe to copy? We come back to it.\n\nHere is the plan. First, why search is a sort. Then the three scores, and the sign that flips a ranking. And last, the two knobs: how many chunks, and how weak is too weak."
   },
   {
    "title": "Search is a sort",
@@ -18,7 +18,7 @@
   },
   {
    "title": "How many chunks",
-   "text": "Top k means that you keep the k best chunks. With one chunk, one miss loses the answer. With twenty, prompts get long, and each reply costs more. The model can also pick a wrong chunk that sounds right. And some answers need two chunks, such as a fee and a cutoff time.\n\nEach framework picks its own default. Lang Chain four J keeps three, Spring A I keeps four, and Quarkus Easy rag keeps five. Research does not agree either. Anthropic found that the top twenty did better than the top five in their setup, after a rerank. Another study found that one top chunk often did better on bank reports.\n\nSo start with three to five for short chunks, and measure on your own questions. A second, smarter scorer can also trim a long list. That is called reranking, and week six covers it."
+   "text": "Top k means that you keep the k best chunks. With one chunk, one miss loses the answer. With twenty, prompts get long, and each reply costs more. The model can also pick a wrong chunk that sounds right. And some answers need two chunks, such as a fee and a cutoff time.\n\nEach framework picks its own default. Lang Chain four J keeps three, Spring A I keeps four, and Quarkus Easy rag keeps five. Research does not agree either. Anthropic found that the top twenty did better than the top five in their setup, after a rerank. Another study found that one top chunk often did better on bank reports.\n\nSo start with three to five for short chunks, and measure on your own questions. A second, smarter scorer can also trim a long list. This step is called reranking, and you meet it in the lesson called Reranking."
   },
   {
    "title": "A threshold belongs to one model",

@@ -212,6 +212,6 @@ class LookFirst(Scene):
         self.go(s, 2, FadeIn(m2, shift=UP * 0.2))
         m3 = T("Look before you measure.", 48, GREEN).next_to(m2, DOWN, buff=0.6)
         self.go(s, 3, Write(m3), rt=1.2)
-        self.go(s, 4, FadeIn(T("Next: test cases", 30, DIM).to_edge(DOWN, buff=0.5)))
+        self.go(s, 4, FadeIn(T("Next: one good note per trace", 30, DIM).to_edge(DOWN, buff=0.5)))
         self.close(s)
         self.until(TL["duration"])

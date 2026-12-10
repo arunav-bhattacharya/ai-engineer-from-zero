@@ -1,32 +1,32 @@
 {
  "slug": "w11d8-phases",
  "title": "Prefill and decode: why memory decides",
- "duration": 259.221,
+ "duration": 231.281,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 30.822,
+   "end": 26.522,
    "lines": [
     {
-     "start": 0.8,
-     "end": 7.261,
+     "start": 0.4,
+     "end": 6.511,
      "text": "A support bot on your team streams its replies. The first word shows up fast, and then the rest trickles out."
     },
     {
-     "start": 8.211,
-     "end": 15.134,
+     "start": 6.911,
+     "end": 13.484,
      "text": "A teammate times it on one H one hundred, roughly. Two thousand prompt tokens take about a twentieth of a second."
     },
     {
-     "start": 16.084,
-     "end": 22.351,
+     "start": 13.884,
+     "end": 19.801,
      "text": "Two hundred reply tokens take more than a second. Per token, the reply costs hundreds of times more than the prompt."
     },
     {
-     "start": 23.501,
-     "end": 29.622,
+     "start": 20.301,
+     "end": 25.922,
      "text": "So why does writing cost so much more than reading? In about three minutes, we find out where the time goes."
     }
    ]
@@ -34,27 +34,27 @@
   {
    "id": "familiar",
    "beat": "FAMILIAR",
-   "start": 30.822,
-   "end": 58.09,
+   "start": 26.522,
+   "end": 50.09,
    "lines": [
     {
-     "start": 31.622,
-     "end": 35.031,
+     "start": 26.922,
+     "end": 30.331,
      "text": "Start with what you know from the lesson Running models locally."
     },
     {
-     "start": 35.981,
-     "end": 41.621,
+     "start": 30.731,
+     "end": 36.021,
      "text": "A model is a big file of weights. Each new token comes from one pass through every layer."
     },
     {
-     "start": 42.571,
-     "end": 51.167,
+     "start": 36.421,
+     "end": 44.667,
      "text": "Each layer multiplies its input by its weights. For an eight billion parameter model in B F sixteen, the weights take sixteen gigabytes."
     },
     {
-     "start": 52.117,
-     "end": 56.89,
+     "start": 45.067,
+     "end": 49.49,
      "text": "On your Mac, a bigger model writes more slowly. Keep that clue in mind."
     }
    ]
@@ -62,32 +62,32 @@
   {
    "id": "break",
    "beat": "OBVIOUS FIX + BREAK",
-   "start": 58.09,
-   "end": 90.707,
+   "start": 50.09,
+   "end": 78.457,
    "lines": [
     {
-     "start": 58.89,
-     "end": 62.586,
+     "start": 50.49,
+     "end": 54.186,
      "text": "The obvious fix for a slow reply: a chip with more math."
     },
     {
-     "start": 63.536,
-     "end": 67.549,
+     "start": 54.586,
+     "end": 58.599,
      "text": "An H one hundred does about one thousand trillion operations per second."
     },
     {
-     "start": 68.499,
-     "end": 74.671,
+     "start": 58.999,
+     "end": 64.821,
      "text": "One new token needs about two operations per weight. That makes sixteen billion operations."
     },
     {
-     "start": 75.621,
-     "end": 82.947,
+     "start": 65.221,
+     "end": 72.197,
      "text": "On paper, the chip writes about sixty thousand tokens per second. A real server gives one user about one hundred twenty five."
     },
     {
-     "start": 83.897,
-     "end": 89.507,
+     "start": 72.597,
+     "end": 77.857,
      "text": "Well, the math runs about five hundred times faster than the result. Something else sets the pace."
     }
    ]
@@ -95,47 +95,47 @@
   {
    "id": "analogy",
    "beat": "ANALOGY + MAP",
-   "start": 90.707,
-   "end": 149.127,
+   "start": 78.457,
+   "end": 128.827,
    "lines": [
     {
-     "start": 91.507,
-     "end": 98.419,
+     "start": 78.857,
+     "end": 85.419,
      "text": "Picture a fast cook in a tiny kitchen. The ingredients sit in a big pantry at the end of a long hall."
     },
     {
-     "start": 99.369,
-     "end": 105.883,
+     "start": 85.819,
+     "end": 91.883,
      "text": "The counter holds almost nothing. So every dish needs a trolley trip down the hall for every ingredient."
     },
     {
-     "start": 106.833,
-     "end": 109.972,
+     "start": 92.283,
+     "end": 95.422,
      "text": "The cook chops in a blink, and then waits for the next trolley."
     },
     {
-     "start": 111.122,
-     "end": 117.439,
+     "start": 95.922,
+     "end": 101.889,
      "text": "Now a party of two thousand orders one dish. Each trolley trip feeds all two thousand plates at once."
     },
     {
-     "start": 118.389,
-     "end": 126.681,
+     "start": 102.289,
+     "end": 109.781,
      "text": "Map it. The cook is the math units. The pantry is the memory of the G P U, and the hall is its bandwidth."
     },
     {
-     "start": 127.631,
-     "end": 134.993,
+     "start": 110.181,
+     "end": 117.193,
      "text": "The counter is the fast memory on the chip, a few tens of megabytes. Sixteen gigabytes of weights never fit there."
     },
     {
-     "start": 135.943,
-     "end": 139.967,
+     "start": 117.593,
+     "end": 121.167,
      "text": "The party is prefill. One plate per trip is decode."
     },
     {
-     "start": 140.917,
-     "end": 147.927,
+     "start": 121.567,
+     "end": 128.227,
      "text": "Where it breaks: a real chip streams the weights layer by layer, and computes during the trip. The limit stays the same."
     }
    ]
@@ -143,27 +143,27 @@
   {
    "id": "predict",
    "beat": "SHRINK + PREDICT + SHOW",
-   "start": 149.127,
-   "end": 181.692,
+   "start": 128.827,
+   "end": 158.592,
    "lines": [
     {
-     "start": 149.927,
-     "end": 155.898,
+     "start": 129.227,
+     "end": 134.848,
      "text": "Shrink the question to one division. The hall moves three point three five terabytes per second."
     },
     {
-     "start": 156.848,
-     "end": 165.355,
+     "start": 135.248,
+     "end": 142.955,
      "text": "Each token moves sixteen gigabytes of weights. Pause and guess. How many tokens per second can one user get, at most?"
     },
     {
-     "start": 166.755,
-     "end": 172.206,
+     "start": 145.255,
+     "end": 150.706,
      "text": "Three point three five terabytes over sixteen gigabytes gives about two hundred ten tokens per second."
     },
     {
-     "start": 173.156,
-     "end": 180.492,
+     "start": 151.106,
+     "end": 157.992,
      "text": "Real servers reach about sixty percent of that ceiling. So one user gets about one hundred twenty five, the number from before."
     }
    ]
@@ -171,22 +171,22 @@
   {
    "id": "name",
    "beat": "NAME",
-   "start": 181.692,
-   "end": 206.499,
+   "start": 158.592,
+   "end": 180.149,
    "lines": [
     {
-     "start": 182.492,
-     "end": 190.52,
+     "start": 158.992,
+     "end": 166.67,
      "text": "The name for this: decode is memory bound. The chip waits on bytes, and the math units sit idle."
     },
     {
-     "start": 191.47,
-     "end": 197.635,
+     "start": 167.07,
+     "end": 172.885,
      "text": "The chip can do about three hundred operations for every byte that it reads. Decode does about one."
     },
     {
-     "start": 198.585,
-     "end": 205.299,
+     "start": 173.285,
+     "end": 179.549,
      "text": "Prefill is compute bound. Thousands of prompt tokens share each read, so the math units stay busy."
     }
    ]
@@ -194,27 +194,27 @@
   {
    "id": "guard",
    "beat": "GUARDRAIL",
-   "start": 206.499,
-   "end": 236.842,
+   "start": 180.149,
+   "end": 205.742,
    "lines": [
     {
-     "start": 207.299,
-     "end": 213.2,
+     "start": 180.549,
+     "end": 185.5,
      "text": "So, is a faster chip a waste of money? Not quite. Three points."
     },
     {
-     "start": 214.15,
-     "end": 219.926,
+     "start": 185.9,
+     "end": 191.326,
      "text": "First, prefill gains from more math. A long prompt reaches its first token sooner."
     },
     {
-     "start": 220.876,
-     "end": 227.7,
+     "start": 191.726,
+     "end": 198.2,
      "text": "Second, decode gains from fewer bytes. A four bit model moves a quarter of the bytes of B F sixteen."
     },
     {
-     "start": 228.65,
-     "end": 235.642,
+     "start": 198.6,
+     "end": 205.142,
      "text": "Third, share each trip. A batch serves many users with one read of the weights, so each token costs less."
     }
    ]
@@ -222,28 +222,33 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 236.842,
-   "end": 259.221,
+   "start": 205.742,
+   "end": 231.281,
    "lines": [
     {
-     "start": 237.642,
-     "end": 239.882,
+     "start": 206.142,
+     "end": 208.757,
      "text": "Back to the teammate and the slow reply."
     },
     {
-     "start": 240.832,
-     "end": 246.98,
+     "start": 209.157,
+     "end": 216.086,
      "text": "The prompt took one trip down the hall for all two thousand tokens. The reply took one trip for every token."
     },
     {
-     "start": 247.93,
-     "end": 254.647,
+     "start": 216.486,
+     "end": 222.402,
      "text": "The moral: decode waits on memory. To make it faster, move fewer bytes, or share each trip."
     },
     {
-     "start": 255.597,
-     "end": 258.021,
+     "start": 222.802,
+     "end": 225.343,
      "text": "Before you buy more math, count the bytes."
+    },
+    {
+     "start": 225.743,
+     "end": 230.681,
+     "text": "Two questions come next: how to measure speed, and what a token costs on your own G P U."
     }
    ]
   }

@@ -1,13 +1,13 @@
 {
  "slug": "w05d9-delete",
  "title": "A delete that frees nothing",
- "duration": 256.864,
+ "duration": 258.164,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION + FAMILIAR",
    "start": 0.0,
-   "end": 23.144,
+   "end": 24.444,
    "lines": [
     {
      "start": 0.4,
@@ -29,17 +29,17 @@
   {
    "id": "box",
    "beat": "FAMILIAR",
-   "start": 23.144,
-   "end": 37.387,
+   "start": 24.444,
+   "end": 38.687,
    "lines": [
     {
-     "start": 23.544,
-     "end": 31.634,
+     "start": 24.844,
+     "end": 32.934,
      "text": "In the lesson on vector databases, pg vector did this work out of sight. Now we open the box, and we follow one vector from insert to delete."
     },
     {
-     "start": 32.034,
-     "end": 36.787,
+     "start": 33.334,
+     "end": 38.087,
      "text": "A toy collection of ten thousand points stands in for the ticket store, and it shows each step."
     }
    ]
@@ -47,17 +47,17 @@
   {
    "id": "wal",
    "beat": "SHOW",
-   "start": 37.387,
-   "end": 56.854,
+   "start": 38.687,
+   "end": 58.154,
    "lines": [
     {
-     "start": 37.787,
-     "end": 48.073,
+     "start": 39.087,
+     "end": 49.373,
      "text": "Every write starts in the write-ahead log, or W A L. The storage docs of Qdrant say that the W A L orders all operations, with a sequence number for each."
     },
     {
-     "start": 48.473,
-     "end": 56.254,
+     "start": 49.773,
+     "end": 57.554,
      "text": "After a change is in the W A L, a power loss does not lose it. Postgres uses the same idea for every table that you own."
     }
    ]
@@ -65,22 +65,22 @@
   {
    "id": "segment",
    "beat": "SHOW",
-   "start": 56.854,
-   "end": 88.587,
+   "start": 58.154,
+   "end": 89.887,
    "lines": [
     {
-     "start": 57.254,
-     "end": 66.853,
+     "start": 58.554,
+     "end": 68.153,
      "text": "Next, the change goes into a segment. A segment is a small, self-contained part of a collection, with its own vectors, payload, indexes and I D map."
     },
     {
-     "start": 67.253,
-     "end": 74.977,
+     "start": 68.553,
+     "end": 76.277,
      "text": "Qdrant puts new points in an appendable segment with no vector index. A full scan of a small segment is fast enough."
     },
     {
-     "start": 75.377,
-     "end": 87.987,
+     "start": 76.677,
+     "end": 89.287,
      "text": "When the segment grows past the indexing threshold, Qdrant builds an H N S W index for it. A new appendable segment then takes the new points. Milvus calls the two states growing and sealed."
     }
    ]
@@ -88,27 +88,27 @@
   {
    "id": "library",
    "beat": "ANALOGY + MAP",
-   "start": 88.587,
-   "end": 124.75,
+   "start": 89.887,
+   "end": 126.05,
    "lines": [
     {
-     "start": 88.987,
-     "end": 95.224,
+     "start": 90.287,
+     "end": 96.524,
      "text": "Think of a library. A new book goes into the logbook at the front desk first, and then onto an open cart."
     },
     {
-     "start": 95.624,
-     "end": 104.2,
+     "start": 96.924,
+     "end": 105.5,
      "text": "When the cart is full, the staff shelve it as a new section with its own catalog. A lost book gets a slip, and it stays on the shelf until a weekend cleanup."
     },
     {
-     "start": 104.7,
-     "end": 116.927,
+     "start": 106.0,
+     "end": 118.227,
      "text": "Now map it, part by part. The logbook is the W A L, and the cart is the appendable segment. A full section is a sealed segment, and the slip is a deleted mark."
     },
     {
-     "start": 117.327,
-     "end": 124.15,
+     "start": 118.627,
+     "end": 125.45,
      "text": "The picture breaks at one point. A reader checks one section, but a query must search every cart and every section."
     }
    ]
@@ -116,22 +116,22 @@
   {
    "id": "merge",
    "beat": "SHOW",
-   "start": 124.75,
-   "end": 147.794,
+   "start": 126.05,
+   "end": 149.094,
    "lines": [
     {
-     "start": 125.15,
-     "end": 133.044,
+     "start": 126.45,
+     "end": 134.344,
      "text": "Insert our ten thousand points. The W A L has ten thousand entries, and the store has ten segments of one thousand rows."
     },
     {
-     "start": 133.444,
-     "end": 140.88,
+     "start": 134.744,
+     "end": 142.179,
      "text": "A search must cover every segment. Each segment returns its best matches, and the database merges them into one top k."
     },
     {
-     "start": 141.38,
-     "end": 147.194,
+     "start": 142.679,
+     "end": 148.494,
      "text": "So many small segments make each query slower. Now run the Friday delete on the toy collection."
     }
    ]
@@ -139,17 +139,17 @@
   {
    "id": "predict",
    "beat": "PREDICT + BREAK",
-   "start": 147.794,
-   "end": 168.288,
+   "start": 149.094,
+   "end": 169.588,
    "lines": [
     {
-     "start": 148.194,
-     "end": 156.84,
+     "start": 149.494,
+     "end": 158.14,
      "text": "Delete thirty percent of the points, and update another ten percent. How many rows does the store hold now? Pause, and make a guess."
     },
     {
-     "start": 159.14,
-     "end": 167.688,
+     "start": 160.44,
+     "end": 168.988,
      "text": "I expected about seven thousand. The store holds eleven thousand, more than before the delete. Well, that is not much of a cleanup."
     }
    ]
@@ -157,27 +157,27 @@
   {
    "id": "tomb",
    "beat": "NAME",
-   "start": 168.288,
-   "end": 200.807,
+   "start": 169.588,
+   "end": 202.107,
    "lines": [
     {
-     "start": 168.688,
-     "end": 176.646,
+     "start": 169.988,
+     "end": 177.946,
      "text": "A delete does not remove a vector at once. Qdrant marks the point as deleted, so that queries do not wait for slow disk work."
     },
     {
-     "start": 177.046,
-     "end": 182.65,
+     "start": 178.346,
+     "end": 183.95,
      "text": "The mark is a tombstone. The dead row stays in memory, and every search must step over it."
     },
     {
-     "start": 183.05,
-     "end": 191.925,
+     "start": 184.35,
+     "end": 193.225,
      "text": "An update works the same way. The new version becomes a new row, and the old row becomes a tombstone. A sealed segment never changes a row in place."
     },
     {
-     "start": 192.425,
-     "end": 200.207,
+     "start": 193.725,
+     "end": 201.507,
      "text": "So four thousand rows are now dead, thirty-six percent of the store. Postgres also keeps old row versions until vacuum removes them."
     }
    ]
@@ -185,27 +185,27 @@
   {
    "id": "compact",
    "beat": "NAME + GUARDRAIL",
-   "start": 200.807,
-   "end": 238.58,
+   "start": 202.107,
+   "end": 239.88,
    "lines": [
     {
-     "start": 201.207,
-     "end": 211.466,
+     "start": 202.507,
+     "end": 212.766,
      "text": "Tombstones build up, so a background job cleans them. This job is compaction. It rebuilds a segment with live rows only, and it builds a new index."
     },
     {
-     "start": 211.866,
-     "end": 221.212,
+     "start": 213.166,
+     "end": 222.512,
      "text": "In Qdrant, the vacuum optimizer rebuilds a segment when more than twenty percent of its points have a deleted mark. The merge optimizer joins the smallest segments."
     },
     {
-     "start": 221.612,
-     "end": 229.409,
+     "start": 222.912,
+     "end": 230.709,
      "text": "Run compaction on the toy collection. It rebuilds ten segments, and it leaves seven thousand live rows in seven segments."
     },
     {
-     "start": 229.809,
-     "end": 237.98,
+     "start": 231.109,
+     "end": 239.28,
      "text": "Compaction has a cost. It uses C P U and disk while it runs, and the new segment exists next to the old one until the swap."
     }
    ]
@@ -213,17 +213,17 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 238.58,
-   "end": 256.864,
+   "start": 239.88,
+   "end": 258.164,
    "lines": [
     {
-     "start": 238.98,
-     "end": 245.954,
+     "start": 240.28,
+     "end": 247.254,
      "text": "So, back to the Friday cleanup. The delete left tombstones, and memory comes back only after compaction."
     },
     {
-     "start": 246.354,
-     "end": 256.264,
+     "start": 247.654,
+     "end": 257.564,
      "text": "Plan for it, and watch query latency and memory during a large delete. Next, we see why the graph inside each segment wants RAM, and how it can live on disk."
     }
    ]

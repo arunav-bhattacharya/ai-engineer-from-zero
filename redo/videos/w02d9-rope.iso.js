@@ -189,7 +189,7 @@
       r.over += col(0, 'temperature: softmax 2 only', 'mint', inA(lt, f(0, .25)), 'check');
       r.over += col(1, 'RoPE: order by rotation', 'mint', inA(lt, f(0, .7)), 'check');
       r.over += col(3, 'find RoPE on q and k', 'violet', inA(lt, f(1, .4)));
-      r.over += col(5, 'next: a first API call', 'plain', inA(lt, f(2, .4)));
+      r.over += col(5, 'next: the review', 'plain', inA(lt, f(2, .4)));
       return r;
     }
   };

@@ -27,7 +27,7 @@
   var win = function (lt, t0, t1) { return inA(lt, t0) * (1 - inA(lt, t1)); };
   var COL = function (k) { return { x: 260, y: -110 + 34 * k }; };
   function col(k, text, tone, a, icon) { return pill(COL(k).x, COL(k).y, text, tone, a, icon); }
-  // Week 7: trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
+  // trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
   var POS = [[-252, -14], [-112, 56], [28, -14]];
   var OBJ = { form: [G.form, D.Form], model: [G.model, D.Model], tool: [G.tool, D.Tool], receipt: [G.receipt, D.Receipt], dice: [G.dice, D.Dice],
     person: [G.person, D.Person], gate: [G.gate, D.Gate], ledger: [G.ledger, D.Ledger], app: [G.app, D.App], lens: [G.lens, D.Lens],
@@ -47,10 +47,12 @@
     var pk = loop(l1.pts, lt, .3, 99, 1.3, opt.p1 || 'msg', false, 'rect') + loop(l2.pts, lt, 1, 99, 1.3, opt.p2 || 'mine', false, 'rect');
     return { links: l1.svg + l2.svg, ents: r[0].ent + r[1].ent + r[2].ent, packets: pk, over: r[0].name + r[1].name + r[2].name };
   }
-  // bars(lt, T, bars, cap): a source table at (-252, -14) -(U)-> an Odds chart at (-84, 70), caption pill below the chart.
-  function bars(lt, T, B, cap, hiT) {
-    var tab = G.table(-252, -14, T.rows || 3, 1), od = G.odds(-84, 70, Math.max(1, B.length), 4), a = D.Connect(tab, od, {});
-    var ents = D.Table({ x: tab.x, y: tab.y, rows: T.rows || 3, cols: 1, highlight: hiT }) + D.Odds({ x: od.x, y: od.y, gap: 4, max: 110, pct: false, bars: B });
+  // bars(lt, T, bars, cap, hiT, ax): a source table at (-252, -14) -(U)-> an Odds chart at (-84, 70), caption pill below the chart.
+  // ax 'U' for a falling series (agreement then fails caught, dev then test); the rising one keeps the V row.
+  function bars(lt, T, B, cap, hiT, ax) {
+    ax = ax;
+    var tab = G.table(-252, -14, T.rows || 3, 1), od = G.odds(-84, 70, Math.max(1, B.length), 4, ax), a = D.Connect(tab, od, {});
+    var ents = D.Table({ x: tab.x, y: tab.y, rows: T.rows || 3, cols: 1, highlight: hiT }) + D.Odds({ x: od.x, y: od.y, gap: 4, max: 110, pct: true, axis: ax, bars: B });
     var over = name(tab, T.n, T.icon, null, -44) + (cap ? P({ x: od.x + 70, y: od.y + 62, text: cap, tone: 'plain' }) : '');
     return { links: a.svg, ents: ents, packets: loop(a.pts, lt, .3, 99, 1.3, 'msg', false, 'rect'), over: over };
   }
@@ -99,7 +101,7 @@
     raw: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = lt < f(1, .3) ? 0 : lt < f(1, .7) ? 1 : 2;
       var B = [{ label: 'agreement', p: .95, t: '95%' }, { label: 'fails caught', p: 0, t: '0%' }];
-      var r = bars(lt, { n: '95% passes', rows: 4 }, B.slice(0, n), n ? 'a judge that passes all' : '', n === 2);
+      var r = bars(lt, { n: '95% passes', rows: 4 }, B.slice(0, n), n ? 'a judge that passes all' : '', n === 2, 'U');
       r.over += col(0, 'why not one agreement score?', 'sand', inA(lt, f(0, .3)));
       r.over += col(1, 'say 95% are passes', 'plain', inA(lt, f(0, .8)));
       r.over += col(3, 'pass all: agrees 95%', 'danger', inA(lt, f(1, .35)));
@@ -129,8 +131,8 @@
 
     tune: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, over = lt >= L[1];
-      var B = [{ label: 'dev', p: .93, t: 'TPR, TNR > 90%' }, { label: 'test', p: over ? .7 : .92, t: over ? 'much worse' : 'once' }];
-      var r = bars(lt, { n: 'Tune, then test', rows: 4 }, B, 'example', over);
+      var B = [{ label: 'dev', p: .93, t: '> 90%' }, { label: 'test', p: over ? .7 : .92, t: over ? 'worse' : 'once' }];
+      var r = bars(lt, { n: 'Tune, then test', rows: 4 }, B, 'example', over, 'U');
       r.over += col(0, 'tune until both pass 90%', 'violet', inA(lt, f(0, .35)));
       r.over += col(1, 'test: run once, at the end', 'mint', inA(lt, f(0, .8)));
       r.over += col(3, 'test much worse than dev?', 'danger', inA(lt, f(1, .2)));

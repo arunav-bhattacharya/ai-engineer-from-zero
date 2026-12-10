@@ -123,15 +123,15 @@
     },
     predict: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
-      var n = on(1) && lt > L[1] + 3.6 ? 6 : Math.max(1, Math.min(6, Math.floor(lt / 1.2)));
+      var n = on(1) && lt > L[1] + 5.45 ? 6 : Math.max(1, Math.min(6, Math.floor(lt / 1.2)));
       var tp = [.15, .3, .5, .7, .74, .76], labels = ['1', '2', '4', '8', '16', '32'];
       var bars = labels.map(function (s, i) { return { label: s + (s === '1' ? ' user' : ' users'), p: i < n ? tp[i] : .02, t: '' }; });
-      var ents = D.Odds({ x: QL.chart.x, y: QL.chart.y, gap: 4, max: 88, bars: bars, mat: 'blue', pick: on(1) && lt > L[1] + 3.6 ? 3 : null, highlight: true });
+      var ents = D.Odds({ x: QL.chart.x, y: QL.chart.y, gap: 4, max: 88, bars: bars, mat: 'blue', pick: on(1) && lt > L[1] + 5.45 ? 3 : null, highlight: true });
       var over = rail('Record p95 latency, tokens per second, errors', 'ink', inA(lt, 3));
-      over += rail('Pause and guess: what happens as users grow?', 'violet', span(lt, L[1] + .2, L[1] + 3.6), 1);
-      over += pill(-250, -60, 'tokens per second: climb, then flatten', 'plain', inA(lt, L[1] + 3.8));
-      over += pill(-250, -26, 'the knee: p95 first token jumps', 'danger', inA(lt, L[1] + 6));
-      over += pill(-250, 8, 'plan to run below it', 'mint', inA(lt, L[1] + 8.4));
+      over += rail('Pause and guess: what happens as users grow?', 'violet', span(lt, L[1] + .2, L[1] + 5.45), 1);
+      over += pill(-250, -60, 'tokens per second: climb, then flatten', 'plain', inA(lt, L[1] + 5.65));
+      over += pill(-250, -26, 'the knee: p95 first token jumps', 'danger', inA(lt, L[1] + 7.85));
+      over += pill(-250, 8, 'plan to run below it', 'mint', inA(lt, L[1] + 10.25));
       return { links: '', ents: ents, packets: '', over: over };
     },
     limits: function (lt, L) {

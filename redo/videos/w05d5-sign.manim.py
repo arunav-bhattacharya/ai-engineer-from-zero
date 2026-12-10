@@ -62,9 +62,12 @@ class Sign(Scene):
         return SC[sid]["lines"][k]["start"]
 
     def go(self, sid, k, *anims, rt=0.8):
-        self.until(self.line(sid, k))
+        # Late-lines rule: everything is drawn by the scene end minus 1.6 s. A draw due later starts early enough,
+        # and runs no longer than the room left (at least 0.3 s).
+        last = SC[sid]["end"] - 1.65
+        self.until(min(self.line(sid, k), last - rt))
         if anims:
-            self.play(*anims, run_time=rt)
+            self.play(*anims, run_time=max(0.3, min(rt, last - self.renderer.time)))
 
     def close(self, sid):
         self.until(SC[sid]["end"] - 0.55)
@@ -93,7 +96,7 @@ class Sign(Scene):
         self.go(s, 1, GrowArrow(a1), Write(num), FadeIn(lab))
         gb = T("good, or bad?", 40, INK).to_edge(DOWN, buff=1.3)
         self.go(s, 2, Write(gb))
-        np_ = T("start from the numpy code of last week", 28, GREEN).next_to(gb, DOWN, buff=0.3)
+        np_ = T("start from the numpy code", 28, GREEN).next_to(gb, DOWN, buff=0.3)
         self.go(s, 3, FadeIn(np_))
         self.close(s)
 

@@ -7,13 +7,13 @@
    "slug": "w03d4-gaps",
    "title": "What a schema cannot check",
    "after": 4,
-   "duration": 145.169
+   "duration": 146.469
   },
   {
    "slug": "w03d4-pydantic",
    "title": "One Pydantic class, and validate-and-retry",
    "after": 3,
-   "duration": 187.654
+   "duration": 188.954
   },
   {
    "slug": "w03d4-shape",
@@ -35,108 +35,108 @@
     "You define the shape once, and messages dot parse returns a real object. Is the object right now? Pause, and make a guess."
    ],
    [
-    18.96,
-    25.663,
+    20.26,
+    26.963,
     "The S D K sends the schema, and adds additional properties false for you. The shape is guaranteed."
    ],
    [
-    26.163,
-    32.031,
+    27.463,
+    33.331,
     "But a schema fixes the shape, and only the shape. Four cases still reach your code."
    ],
    [
-    33.031,
-    40.257,
+    34.331,
+    41.557,
     "One, a refusal. Claude returns H T T P two hundred, with the stop reason refusal."
    ],
    [
-    40.657,
-    43.217,
+    41.957,
+    44.517,
     "You pay for it, and the text can miss the schema."
    ],
    [
-    44.217,
-    50.146,
+    45.517,
+    51.446,
     "Two, truncation. Set max tokens to forty, and the JSON is cut off in the middle of a string."
    ],
    [
-    50.546,
-    58.899,
+    51.846,
+    60.199,
     "Parse validates the reply the moment that it arrives. So it raises a validation error from the call itself, before you can look at the stop reason."
    ],
    [
-    59.299,
-    63.473,
+    60.599,
+    64.773,
     "Catch it. The fix is a bigger budget, because the hidden thinking shares it."
    ],
    [
-    64.473,
-    71.082,
+    65.773,
+    72.382,
     "Three, casing drift. Say the reply holds Fraud with a capital F, instead of fraud."
    ],
    [
-    71.482,
-    77.472,
+    72.782,
+    78.772,
     "The Literal check rejects it. So a small validator lowercases the value before the check runs."
    ],
    [
-    78.472,
-    84.01,
+    79.772,
+    85.31,
     "Four, a wrong value that passes the schema. The note says: my card was stolen and used."
    ],
    [
-    84.51,
-    89.395,
+    85.81,
+    90.695,
     "But the model returns urgent: false. The shape is perfect, and the value is wrong."
    ],
    [
-    89.795,
-    94.616,
+    91.095,
+    95.916,
     "No schema can catch that. A plain code rule can, and the rule wins over the model."
    ],
    [
-    95.616,
-    99.864,
+    96.916,
+    101.164,
     "Think of a form filled in neatly, with a confident guess in one box."
    ],
    [
-    100.264,
-    106.113,
+    101.564,
+    107.413,
     "The clerk checks that every box holds the right kind of thing. The clerk cannot know whether the amount is true."
    ],
    [
-    106.513,
-    114.593,
+    107.813,
+    115.893,
     "Map it. The neat form is a valid object. The clerk is the schema. And the truth of each value is your job, in code."
    ],
    [
-    115.593,
-    121.985,
+    116.893,
+    123.285,
     "So treat the parsed object like any other untrusted input. Check business rules in your own code."
    ],
    [
-    122.385,
-    128.006,
+    123.685,
+    129.306,
     "The amount is above zero. The date is not in the past. The account exists."
    ],
    [
-    128.406,
-    133.672,
+    129.706,
+    134.972,
     "Log the raw text next to the parsed object, so you can debug bad extractions later."
    ],
    [
-    134.072,
-    138.505,
+    135.372,
+    139.805,
     "And never let a parsed amount move money without a rule or a human check."
    ],
    [
-    139.505,
-    142.663,
+    140.805,
+    143.963,
     "A schema checks the shape. It never checks the truth."
    ],
    [
-    143.063,
-    144.569,
+    144.363,
+    145.869,
     "Your code checks the values."
    ]
   ],
@@ -152,123 +152,123 @@
     "Three providers, three response shapes. Do you write the shape three times? Pause, and make a guess."
    ],
    [
-    15.055,
-    26.48,
+    16.355,
+    27.78,
     "Once. Pydantic turns a Python class into a JSON schema, and checks data against it. Think of the Python cousin of a Kotlin data class, with Jackson and Bean Validation."
    ],
    [
-    26.88,
-    33.032,
+    28.18,
+    34.332,
     "Literal gives a fixed set of values, like an enum. Float or None marks a field that can be empty."
    ],
    [
-    33.432,
-    40.475,
+    34.732,
+    41.775,
     "Tell the model to use null when a value is unknown. And the description of each field goes into the schema, where the model reads it."
    ],
    [
-    40.875,
-    50.189,
+    42.175,
+    51.489,
     "Model JSON schema shows the schema. Model validate JSON parses a string and checks it. You get a real object back, or a validation error."
    ],
    [
-    51.189,
-    53.424,
+    52.489,
+    54.724,
     "Each provider then has its own helper."
    ],
    [
-    53.824,
-    59.821,
+    55.124,
+    61.121,
     "On Claude, call messages dot parse with your class as the output format, and read parsed output."
    ],
    [
-    60.221,
-    66.251,
+    61.521,
+    67.551,
     "On Open A I, call responses dot parse with your class as the text format, and read output parsed."
    ],
    [
-    66.651,
-    73.953,
+    67.951,
+    75.253,
     "Ollama takes the schema in format on its own endpoint, and in response format on its Open A I compatible endpoint."
    ],
    [
-    74.953,
-    83.436,
+    76.253,
+    84.736,
     "One trap waits in old tutorials. On Claude, a raw top-level output format request field is deprecated, and it fails without a beta header."
    ],
    [
-    83.836,
-    89.451,
+    85.136,
+    90.751,
     "Use output config for raw calls. The output format argument of the parse helper is fine."
    ],
    [
-    90.451,
-    96.992,
+    91.751,
+    98.292,
     "The shared helper has no schema option, though. And small local models still return odd output now and then."
    ],
    [
-    97.492,
-    103.119,
+    98.792,
+    104.419,
     "So the course teaches a portable fallback. It works with any provider, because it needs only chat."
    ],
    [
-    103.519,
-    110.787,
+    104.819,
+    112.087,
     "Put the schema in the system prompt, and say: reply with JSON only. Strip any code fences, then validate."
    ],
    [
-    111.187,
-    117.091,
+    112.487,
+    118.391,
     "On a validation error, add the bad reply and the error text to the chat, and ask for a fix."
    ],
    [
-    118.091,
-    119.912,
+    119.391,
+    121.212,
     "Think back to the paper form and the clerk."
    ],
    [
-    120.312,
-    125.037,
+    121.612,
+    126.337,
     "A clerk who finds an empty box sends the form back, with a sticky note on that box."
    ],
    [
-    125.437,
-    135.44,
+    126.737,
+    136.74,
     "Map it. The sticky note is the error text, and the person who fixes the box is the model. Models often fix a missing field once they see the exact complaint."
    ],
    [
-    135.84,
-    143.546,
+    137.14,
+    144.846,
     "The picture breaks on cost. The clerk sends a form back for free. Each retry is another full call, billed and timed like the first."
    ],
    [
-    144.546,
-    149.434,
+    145.846,
+    150.734,
     "So stop after a few tries, and raise an error. Never loop forever."
    ],
    [
-    149.834,
-    159.898,
+    151.134,
+    161.198,
     "Keep max tries small, and log every retry. If one prompt often needs retries, fix the prompt, or move the task to a stronger model."
    ],
    [
-    160.298,
-    167.558,
+    161.598,
+    168.858,
     "The Ollama docs add two tips: put the schema in the prompt, and set temperature to zero. The local script follows both."
    ],
    [
-    167.958,
-    177.139,
+    169.258,
+    178.439,
     "A stronger local model is one step away. Qwen three point five, nine b, is about seven gigabytes, and it runs well in thirty-two gigabytes of memory."
    ],
    [
-    178.139,
-    182.394,
+    179.439,
+    183.694,
     "Write one class. Use the parse helper of each provider."
    ],
    [
-    182.794,
-    187.054,
+    184.094,
+    188.354,
     "On local models, validate, and retry with the error text."
    ]
   ],
@@ -443,163 +443,163 @@
      1.586
     ],
     [
-     18.96,
+     20.26,
      4.623
     ],
     [
-     23.934,
+     25.234,
      1.579
     ],
     [
-     26.163,
+     27.463,
      3.408
     ],
     [
-     29.921,
+     31.221,
      1.96
     ],
     [
-     33.031,
+     34.331,
      1.627
     ],
     [
-     35.107,
+     36.407,
      4.999
     ],
     [
-     40.657,
+     41.957,
      2.41
     ],
     [
-     44.217,
+     45.517,
      1.308
     ],
     [
-     45.975,
+     47.275,
      4.021
     ],
     [
-     50.546,
+     51.846,
      2.954
     ],
     [
-     53.95,
+     55.25,
      4.799
     ],
     [
-     59.299,
+     60.599,
      0.478
     ],
     [
-     60.228,
+     61.528,
      3.095
     ],
     [
-     64.473,
+     65.773,
      1.928
     ],
     [
-     66.85,
+     68.15,
      4.082
     ],
     [
-     71.482,
+     72.782,
      1.491
     ],
     [
-     73.423,
+     74.723,
      3.899
     ],
     [
-     78.472,
+     79.772,
      2.661
     ],
     [
-     81.483,
+     82.783,
      2.377
     ],
     [
-     84.51,
+     85.81,
      2.317
     ],
     [
-     87.178,
+     88.478,
      2.067
     ],
     [
-     89.795,
+     91.095,
      1.387
     ],
     [
-     91.532,
+     92.832,
      2.934
     ],
     [
-     95.616,
+     96.916,
      4.098
     ],
     [
-     100.264,
+     101.564,
      3.128
     ],
     [
-     103.742,
+     105.042,
      2.22
     ],
     [
-     106.513,
+     107.813,
      0.588
     ],
     [
-     107.55,
+     108.85,
      1.853
     ],
     [
-     109.753,
+     111.053,
      1.335
     ],
     [
-     111.438,
+     112.738,
      3.005
     ],
     [
-     115.593,
+     116.893,
      3.888
     ],
     [
-     119.831,
+     121.131,
      2.004
     ],
     [
-     122.385,
+     123.685,
      1.675
     ],
     [
-     124.41,
+     125.71,
      1.695
     ],
     [
-     126.455,
+     127.755,
      1.401
     ],
     [
-     128.406,
+     129.706,
      5.116
     ],
     [
-     134.072,
+     135.372,
      4.283
     ],
     [
-     139.505,
+     140.805,
      1.363
     ],
     [
-     141.218,
+     142.518,
      1.294
     ],
     [
-     143.063,
+     144.363,
      1.356
     ]
    ]
@@ -627,179 +627,179 @@
      1.582
     ],
     [
-     15.055,
+     16.355,
      0.699
     ],
     [
-     16.204,
+     17.504,
      4.668
     ],
     [
-     21.222,
+     22.522,
      5.108
     ],
     [
-     26.88,
+     28.18,
      2.882
     ],
     [
-     30.112,
+     31.412,
      2.77
     ],
     [
-     33.432,
+     34.732,
      2.75
     ],
     [
-     36.532,
+     37.832,
      3.793
     ],
     [
-     40.875,
+     42.175,
      2.322
     ],
     [
-     43.547,
+     44.847,
      3.148
     ],
     [
-     47.044,
+     48.344,
      2.994
     ],
     [
-     51.189,
+     52.489,
      2.086
     ],
     [
-     53.824,
+     55.124,
      5.847
     ],
     [
-     60.221,
+     61.521,
      5.88
     ],
     [
-     66.651,
+     67.951,
      7.152
     ],
     [
-     74.953,
+     76.253,
      2.199
     ],
     [
-     77.502,
+     78.802,
      5.784
     ],
     [
-     83.836,
+     85.136,
      2.285
     ],
     [
-     86.471,
+     87.771,
      2.83
     ],
     [
-     90.451,
+     91.751,
      2.368
     ],
     [
-     93.169,
+     94.469,
      3.674
     ],
     [
-     97.492,
+     98.792,
      2.029
     ],
     [
-     99.871,
+     101.171,
      3.098
     ],
     [
-     103.519,
+     104.819,
      4.365
     ],
     [
-     108.234,
+     109.534,
      2.403
     ],
     [
-     111.187,
+     112.487,
      5.753
     ],
     [
-     118.091,
+     119.391,
      1.671
     ],
     [
-     120.312,
+     121.612,
      4.575
     ],
     [
-     125.437,
+     126.737,
      0.459
     ],
     [
-     126.345,
+     127.645,
      5.099
     ],
     [
-     131.794,
+     133.094,
      3.496
     ],
     [
-     135.84,
+     137.14,
      1.335
     ],
     [
-     137.525,
+     138.825,
      1.902
     ],
     [
-     139.777,
+     141.077,
      3.619
     ],
     [
-     144.546,
+     145.846,
      2.962
     ],
     [
-     147.858,
+     149.158,
      1.426
     ],
     [
-     149.834,
+     151.134,
      3.431
     ],
     [
-     153.615,
+     154.915,
      6.133
     ],
     [
-     160.298,
+     161.598,
      5.341
     ],
     [
-     165.988,
+     167.288,
      1.42
     ],
     [
-     167.958,
+     169.258,
      2.442
     ],
     [
-     170.75,
+     172.05,
      6.239
     ],
     [
-     178.139,
+     179.439,
      1.382
     ],
     [
-     179.97,
+     181.27,
      2.274
     ],
     [
-     182.794,
+     184.094,
      4.11
     ]
    ]
@@ -1082,8 +1082,8 @@
   }
  },
  "vlen": {
-  "w03d4-gaps": "2:25",
-  "w03d4-pydantic": "3:07",
+  "w03d4-gaps": "2:26",
+  "w03d4-pydantic": "3:08",
   "w03d4-shape": "2:50"
  },
  "listen": {

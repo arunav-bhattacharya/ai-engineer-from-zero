@@ -213,7 +213,7 @@ class MadeModel(Scene):
         s = "follow"; self.title(6, "What the mix decides")
         h = T("Three things follow from the mix", 38).move_to(UP * 2.4)
         self.go(s, 0, FadeIn(h))
-        items = [("1", "A language with little data: weaker answers, and more tokens (w02d1).", GOLD),
+        items = [("1", "A language with little data: weaker answers, and more tokens.", GOLD),
                  ("2", "A domain model, such as code or medical: far more text from its domain.", VIOLET),
                  ("3", "After the data cutoff, the date where its text ends: nothing.", RED)]
         rows = VGroup(*[VGroup(T(f"<b>{n}</b>", 34, c), T(t, 30)).arrange(RIGHT, buff=0.35) for n, t, c in items]).arrange(DOWN, aligned_edge=LEFT, buff=0.55).move_to(DOWN * 0.3)
@@ -240,7 +240,7 @@ class MadeModel(Scene):
         fl = T("It still predicts the next token, so it still writes a fluent answer.", 30, RED).move_to(DOWN * 1.6)
         fl.scale_to_fit_width(min(fl.width, 12.6))
         self.go(s, 3, FadeIn(fl))
-        rag = T("Retrieval adds the right page to the prompt (Week 5).", 32, GREEN).to_edge(DOWN, buff=0.8)
+        rag = T("Retrieval adds the right page to the prompt.", 32, GREEN).to_edge(DOWN, buff=0.8)
         rag.scale_to_fit_width(min(rag.width, 12.6))
         self.go(s, 4, FadeIn(rag), priv.animate.set_color(GREEN))
         self.close(s)

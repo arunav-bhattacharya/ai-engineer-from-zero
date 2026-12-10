@@ -60,7 +60,7 @@
       over += pill(RIGHT[0], 'pre-training: long and costly', 'plain', 0);
       if (at(1)) over += pill(RIGHT[1], 'no labels: the answer is in the text', 'mint', 1);
       if (at(2)) over += pill(RIGHT[2], '50% general, 25% math', 'sand', 2) + pill(RIGHT[3], '17% code, 8% other languages', 'sand', 2);
-      if (at(3)) over += pill(RIGHT[4], 'after the cutoff: RAG (Week 5)', 'danger', 3);
+      if (at(3)) over += pill(RIGHT[4], 'after the cutoff: RAG', 'danger', 3);
     }
     if (s === 1) {
       var lr = D.Connect(O.llm, G.brick(EX[0][0], EX[0][1], 1), { id: 'rt', variant: 'solid' });

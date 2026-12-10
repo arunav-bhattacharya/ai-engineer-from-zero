@@ -9,7 +9,7 @@
   var TOP2 = { x: 0, y: -118 }, RT = { x: 322, y: -152 }, RT2 = { x: 330, y: -120 }, R3 = { x: 304, y: 84 },
     LT = { x: -322, y: -30 }, LM = { x: -322, y: 34 }, BOT = { x: 70, y: 156 };
   var STEPS = [
-    { t: 'One app for the week', short: 'Two files', sec: 0 },
+    { t: 'One app for the section', short: 'Two files', sec: 0 },
     { t: 'Two files, one job each', short: 'One turn', sec: 1 },
     { t: 'One turn of the loop', short: 'Trim in pairs', sec: 2 },
     { t: 'Trim in pairs', short: 'A broken stream', sec: 2 },
@@ -65,7 +65,7 @@
     };
     var fail = function (d0) { go('pm', 'x1', 'poison', { back: true, duration: 700, delay: d0 || 0 }); go('ap', 'x2', 'poison', { back: true, duration: 700, delay: (d0 || 0) + 700 }); };
     if (s === 0) {
-      over += note(TOP2, 'one small app for the whole week', 'violet', 0);
+      over += note(TOP2, 'one small app for the whole section', 'violet', 0);
       if (at(1)) { over += note(LT, 'history (w03d2)', 'sand', 1); over += note(R3, 'streamed replies (w03d3)', 'mint', 1); }
       if (at(2)) over += note(BOT, '[47 in, 0 cached, 63 out, $0.00000]', 'ink', 2);
       if (at(3)) { over += note(RT, 'survives errors (w03d5)', 'sand', 3); over += note(RT2, '/reset  /cost  /quit', 'ink', 3); }

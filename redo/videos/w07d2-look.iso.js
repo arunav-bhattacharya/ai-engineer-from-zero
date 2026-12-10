@@ -143,7 +143,7 @@
       over += fade(P({ x: -28, y: 160, text: 'read · note · group · count', tone: 'mint' }), inA(lt, L[2]));
       over += fade(P({ x: 0, y: 196, text: 'fix the biggest group · guard the harmful one', tone: 'violet' }), inA(lt, L[2] + .8));
       over += rail('Look before you measure.', 'ink', inA(lt, L[3]));
-      over += fade(P({ x: F.trays.x, y: G.under(F.trays) + 30, text: 'next: test cases', tone: 'sand' }), inA(lt, L[4]));
+      over += fade(P({ x: F.trays.x, y: G.under(F.trays) + 30, text: 'next: one good note per trace', tone: 'sand' }), inA(lt, L[4]));
       pk = loop(a.pts, lt, L[1], 99, 1.2, 'msg', false, 'rect') + loop(b.pts, lt, L[1] + .6, 99, 1.2, 'mine') + loop(c.pts, lt, L[2], 99, 1.2, 'mine');
     }
     return { links: links, ents: ents, packets: pk, over: over };
