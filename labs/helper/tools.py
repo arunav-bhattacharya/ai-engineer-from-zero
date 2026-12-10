@@ -1,11 +1,11 @@
 # helper/tools.py
-"""The account tools. The two read tools are Week 8's, unchanged. The third only REQUESTS a payment;
-Week 8's billpay_schedule_payment stays out. No model code here, so every tool runs without a model.
+"""The account tools. The two read tools come from w08/, unchanged. The third only REQUESTS a payment;
+The billpay_schedule_payment of w08/ stays out. No model code here, so every tool runs without a model.
 Try it from the repo root (after uv run python -m helper.fakedata): uv run python -m helper.tools
 """
 import json
 
-import w08.billpay_tools as week8          # Week 8, Lesson 7: schemas and read functions
+import w08.billpay_tools as week8          # w08d7: schemas and read functions
 from helper import fakedata, payments
 
 READ_TOOLS = [t for t in week8.TOOLS if t["name"] in ("billpay_find_bills", "billpay_get_payment_status")]

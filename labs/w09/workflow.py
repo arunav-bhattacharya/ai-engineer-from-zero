@@ -1,4 +1,4 @@
-# w09/workflow.py: the Week 8 agent loop as a durable Temporal workflow. It only decides;
+# w09/workflow.py: the agent loop from w08/ as a durable Temporal workflow. It only decides;
 # activities do the work. After a crash, replay reuses recorded results instead of asking again.
 import asyncio
 from dataclasses import dataclass

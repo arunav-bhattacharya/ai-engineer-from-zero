@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-from evals.checks import CARD_RE   # the same card-number pattern your Week 7 checks use
+from evals.checks import CARD_RE   # the same card-number pattern your evals/checks.py uses
 
 PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "SCOPE.md"
 NEEDED = ["Problem", "Users", "Jobs", "Success metrics", "Out of scope", "Data"]

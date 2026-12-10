@@ -13,7 +13,7 @@ from agent_framework import Agent, tool
 from agent_framework.openai import OpenAIChatCompletionClient
 from agent_framework.orchestrations import GroupChatBuilder, GroupChatState
 
-from w08.billpay_tools import DB_PATH, run_tool   # Week 8 tools; run w08/billpay_db.py first
+from w08.billpay_tools import DB_PATH, run_tool   # the w08/ tools; run w08/billpay_db.py first
 
 USER_ID = "u-100"     # comes from login, never from the model
 MAX_ROUNDS = 4        # cap on turns in the group chat

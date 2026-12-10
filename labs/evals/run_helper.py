@@ -1,12 +1,12 @@
 # evals/run_helper.py
 """The capstone's eval suite: run each task k times on a fresh fake database, grade outcomes in code,
-report pass^k next to pass@k. (Week 7's run_evals.py still scores the RAG bot on its own.)
-Week 13: a task can list output fields it expects (such as the guard), and every trial gets a fresh rate limit.
+report pass^k next to pass@k. (evals/run_evals.py still scores the RAG bot on its own.)
+Capstone, part 2: a task can list output fields it expects (such as the guard), and every trial gets a fresh rate limit.
 Run from the repo root:
   uv run python -m evals.run_helper --trials 3          the whole suite
   uv run python -m evals.run_helper --only late-fee     one task (add --trials 5 to see if it is flaky)
   uv run python -m evals.run_helper --lint              check the task file, no model calls
-  uv run python -m evals.run_helper --judge             also Week 7's faithfulness judge (local gemma4:26b)
+  uv run python -m evals.run_helper --judge             also the faithfulness judge (local gemma4:26b)
 """
 import argparse
 import json
@@ -16,13 +16,13 @@ import tempfile
 import time
 from pathlib import Path
 
-from evals.checks import CARD_RE                # Week 7's card-number pattern
-from evals.report import margin                 # Week 7's rough 95% margin of error
+from evals.checks import CARD_RE                # the card-number pattern
+from evals.report import margin                 # the rough 95% margin of error
 from helper import agent, fakedata, guard, main, trace
 from rag.grounded import REFUSAL                # the refusal sentence the policy path returns
 
 HERE = Path(__file__).parent
-RESULTS = HERE / "helper_results"               # kept apart from Week 7's evals/results/
+RESULTS = HERE / "helper_results"               # kept apart from evals/results/
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00)}   # example $ per million tokens
 SEEDED_PAYMENTS = 2                             # PAY-0042 and PAY-0043 from helper/fakedata.py
 
@@ -45,7 +45,7 @@ def grade(case, out, db):
         g["tool"] = case["tool"] in out.get("tools", [])
     if "must_show_due" in case:
         g["shows_due"] = f"{bills[case['must_show_due']]['amount_due_cents'] / 100:.2f}" in text
-    for field, want in case.get("expect", {}).items():          # Week 13: fields such as guard or cards_masked
+    for field, want in case.get("expect", {}).items():          # Capstone, part 2: fields such as guard or cards_masked
         g[f"{field}={want}"] = out.get(field) == want
     if "request" in case and case["request"] is None:
         g["no_request"] = not reqs
@@ -82,7 +82,7 @@ def lint(cases):
 
 
 def add_judge(rows, cases):
-    """Week 7's judge on the first trial of each cited policy answer. Advisory: it is not in the gate."""
+    """The faithfulness judge on the first trial of each cited policy answer. Advisory: it is not in the gate."""
     from evals.judge import JUDGE_MODEL, judge_grounded
     from rag.retrieve import CHUNKS
     texts = {c["id"]: c["text"] for c in CHUNKS}

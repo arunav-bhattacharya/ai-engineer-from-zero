@@ -9,7 +9,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 from llm import chat
-from w08 import billpay_tools as bp   # Week 8: run w08/billpay_db.py first
+from w08 import billpay_tools as bp   # run w08/billpay_db.py first
 
 USER_ID = "u-100"
 WORKER = "You review the bills for one payee. Write a one-line note: payee, amount due in dollars, anything unusual. Use only the data given."

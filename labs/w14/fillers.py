@@ -1,13 +1,13 @@
 # w14/fillers.py: count filler words in a spoken answer. Give it a recording or a transcript.
 #   uv run python w14/fillers.py w14/story.m4a           transcribes on your Mac first, then counts
 #   uv run python w14/fillers.py w14/sample_story.txt    counts a transcript you already have
-# Recordings need Week 11's speech-to-text setup: brew install ffmpeg && uv add mlx-whisper
+# Recordings need the speech-to-text setup of w11d6: brew install ffmpeg && uv add mlx-whisper
 import os
 import re
 import sys
 from pathlib import Path
 
-MODEL = os.getenv("WHISPER_MODEL", "mlx-community/whisper-large-v3-turbo")   # the Week 11 model
+MODEL = os.getenv("WHISPER_MODEL", "mlx-community/whisper-large-v3-turbo")   # the speech-to-text model of w11d6
 # Whisper often leaves out "um" and "uh". A prompt full of fillers helps it keep some, not all.
 KEEP_FILLERS = "Umm, let me think like, hmm... Okay, here's what I'm, like, thinking."
 SURE = ["um", "umm", "uh", "erm", "hmm", "you know", "i mean", "kind of", "sort of", "basically", "actually", "literally"]

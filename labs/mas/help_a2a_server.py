@@ -1,4 +1,4 @@
-# mas/help_a2a_server.py: the Week 8 help agent (rag_agent.ask_agent), served as a remote A2A agent.
+# mas/help_a2a_server.py: the help agent (rag_agent.ask_agent), served as a remote A2A agent.
 # Add once: uv add "a2a-sdk[http-server]>=1.2.3"   (it fits the main project; ADK does not)
 # Run: HELP_AGENT_TOKEN=change-me uv run uvicorn mas.help_a2a_server:app --host 127.0.0.1 --port 8002
 import asyncio, hmac, json, os, time
@@ -16,7 +16,7 @@ from starlette.middleware import Middleware
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 
-import rag_agent.agent as rag   # Week 8: rag.ask_agent(question) -> (text, hits, steps)
+import rag_agent.agent as rag   # rag.ask_agent(question) -> (text, hits, steps)
 rag.TOOLS = rag.DOC_TOOLS   # docs only: a remote caller must never reach the account tools
 
 PORT = 8002

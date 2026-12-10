@@ -9,7 +9,7 @@ from autogen_agentchat.conditions import MaxMessageTermination, TextMentionTermi
 from autogen_agentchat.teams import RoundRobinGroupChat
 from autogen_ext.models.openai import OpenAIChatCompletionClient
 
-from w08.billpay_tools import run_tool   # Week 8 tools; run w08/billpay_db.py first
+from w08.billpay_tools import run_tool   # the w08/ tools; run w08/billpay_db.py first
 
 USER_ID = "u-100"
 model = OpenAIChatCompletionClient(

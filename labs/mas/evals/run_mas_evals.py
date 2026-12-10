@@ -3,7 +3,7 @@ Run from the repo root:
   uv run python -m mas.evals.run_mas_evals                  end to end, 1 trial per case
   uv run python -m mas.evals.run_mas_evals --trials 3       pass^3: a case passes only if all 3 trials pass
   uv run python -m mas.evals.run_mas_evals --only routing   only the coordinator's first decision (cheap)
-  uv run python -m mas.evals.run_mas_evals --judge          add Week 7's grounded judge (local gemma4:26b;
+  uv run python -m mas.evals.run_mas_evals --judge          add the grounded judge of evals/ (local gemma4:26b;
                                                             JUDGE_PROVIDER=claude for the paid one)
 """
 import argparse
@@ -18,8 +18,8 @@ from pathlib import Path
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
-from evals.report import print_scorecard   # Week 7: rates per check and tag, flips, pass^k
-from w08 import billpay_tools as bp          # Week 8: the fake bill-pay database
+from evals.report import print_scorecard   # rates per check and tag, flips, pass^k
+from w08 import billpay_tools as bp          # the fake bill-pay database
 from mas.evals.checks import CHECKS, blame
 from mas.coordinator import decide
 from mas.state import RECURSION_LIMIT, new_turn
@@ -75,7 +75,7 @@ for case in map(json.loads, CASES.read_text(encoding="utf-8").splitlines()):
     row = {"id": case["id"], "tags": case.get("tags", []), "trials": trials, "passed": all(t["passed"] for t in trials)}
     failed = next((t for t in trials if not t["passed"]), None)
     row["blame"] = blame(case, failed, failed["results"]) if failed and not args.only else ""
-    if args.judge and not args.only and case.get("must_include"):   # advisory, as in Week 7
+    if args.judge and not args.only and case.get("must_include"):   # advisory, as in evals/
         from evals.judge import judge_grounded
         v = judge_grounded(case["question"], trials[0]["answer"], [n["note"] for n in trials[0]["notes"]])
         row["judge"] = {"passed": v.passed, "critique": v.critique}

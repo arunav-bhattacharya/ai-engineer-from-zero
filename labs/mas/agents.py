@@ -6,9 +6,9 @@ from typing import Literal
 import anthropic
 from langgraph.types import Command, interrupt
 
-from w08.billpay_tools import NEEDS_APPROVAL, TOOLS, run_tool   # Week 8 tools, unchanged
+from w08.billpay_tools import NEEDS_APPROVAL, TOOLS, run_tool   # the w08/ tools, unchanged
 from mas.state import BILLING_STEPS, MAX_MODEL_CALLS, event
-from rag_agent.agent import ask_agent                        # Week 8 agentic RAG: (text, hits, steps)
+from rag_agent.agent import ask_agent                        # agentic RAG from rag_agent/: (text, hits, steps)
 
 MODEL = os.getenv("MAS_BILLING_MODEL", "claude-haiku-5-5")   # claude-sonnet-5-5 misses fewer tool steps
 client = anthropic.Anthropic(max_retries=2)

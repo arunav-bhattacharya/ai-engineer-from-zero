@@ -23,7 +23,7 @@
 - Human review: read 20 traces a week and turn each surprise into a task
 
 ## Implementation
-- Router (helper/intent.py) -> policy path (helper/policy.py, the Week 6 bot) | account agent (helper/agent.py) | handoff
+- Router (helper/intent.py) -> policy path (helper/policy.py, the RAG bot in rag/) | account agent (helper/agent.py) | handoff
 - Workflows: the router and the policy path. Agent: the account path only.
 - Rules in code, in helper/payments.py: the amount limit ($1 to $10,000, at most the amount due), the date
   window (today to 60 days), the owner check (the bill belongs to the logged-in user)

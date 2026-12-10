@@ -1,6 +1,6 @@
 # helper/intent.py
 """The router. One cheap local call labels the message; code picks the path.
-Week 13: a router span (Lesson 1) and the rule for "can I" questions (Lesson 6).
+Capstone, part 2: a router span (w13d1) and the rule for "can I" questions (w13d6).
 Run from the repo root: uv run python -m helper.intent "When does AutoPay run?" "Pay my water bill"
 """
 import re
@@ -8,7 +8,7 @@ import sys
 
 import llm
 from helper import trace
-from llm import chat   # Week 3 helper: local qwen3.5:4b by default, with thinking turned off
+from llm import chat   # the llm.py helper: local qwen3.5:4b by default, with thinking turned off
 
 ROUTES = ("policy", "account", "other")
 SYSTEM = """You route messages for Acme BillPay, a bill-payment app.
@@ -21,7 +21,7 @@ Examples:
 "Can I pay with a check?" -> policy
 "Is there a limit on payments per day?" -> policy
 "Pay my gas bill on Friday" -> account
-"What do I owe for internet?" -> account"""   # Lesson 6: the rule that was missing (a spec gap)
+"What do I owe for internet?" -> account"""   # w13d6: the rule that was missing (a spec gap)
 
 
 def classify(message):

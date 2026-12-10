@@ -7,7 +7,7 @@ import anthropic
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
-from w08 import billpay_tools as bp   # the Week 8 tools, unchanged
+from w08 import billpay_tools as bp   # the w08/ tools, unchanged
 
 MODEL = os.getenv("BILLPAY_MODEL", "claude-sonnet-5-5")
 NON_RETRYABLE = {400, 401, 403, 404, 422}      # our request is wrong, so a retry cannot help
@@ -45,7 +45,7 @@ def call_llm(req: LlmRequest) -> dict:
 
 @activity.defn
 def run_tool(req: ToolRequest) -> dict:
-    """Run one Week 8 tool. schedule_payment is idempotent, so a retry never pays twice."""
+    """Run one w08/ tool. schedule_payment is idempotent, so a retry never pays twice."""
     activity.logger.info("run_tool: %s %s", req.name, req.args)
     text, is_error = bp.run_tool(req.name, req.args, req.user_id)
     return {"text": text, "is_error": is_error}

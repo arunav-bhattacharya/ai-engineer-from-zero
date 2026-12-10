@@ -92,7 +92,7 @@ def execute(request_id, run_tool):
     return text
 
 
-if __name__ == "__main__":   # a demo with the Week 8 tools and no model
+if __name__ == "__main__":   # a demo with the w08/ tools and no model
     from w08.billpay_tools import run_tool
     args = {"bill_id": "BILL-1001", "amount_usd": 84.20, "pay_date": time.strftime("%Y-%m-%d")}
     p = propose("u-100", "billpay_schedule_payment", args)

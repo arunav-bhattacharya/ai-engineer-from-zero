@@ -1,5 +1,5 @@
-# w09/billpay_crew.py: the Week 8 bill-pay helper as a CrewAI crew with two agents.
-# The crew only PROPOSES a payment. Your code checks it, asks a person, then calls the Week 8 tool.
+# w09/billpay_crew.py: the bill-pay helper from w08/ as a CrewAI crew with two agents.
+# The crew only PROPOSES a payment. Your code checks it, asks a person, then calls the w08/ tool.
 # CrewAI lives in envs/crewai (it needs openai<3 and mcp<2). Run it as a module from the repo root:
 #   uv run --project envs/crewai python -m w09.billpay_crew   (check the current CrewAI docs; the API moves fast)
 import os
@@ -13,7 +13,7 @@ from crewai import LLM, Agent, Crew, Process, Task
 from crewai.tools import tool
 from pydantic import BaseModel
 
-from w08.billpay_tools import DB_PATH, run_tool   # Week 8 tools; run w08/billpay_db.py first
+from w08.billpay_tools import DB_PATH, run_tool   # the w08/ tools; run w08/billpay_db.py first
 
 USER_ID = "u-100"     # comes from login, never from the model
 MAX_STEPS = 4         # step cap per agent: model calls before it must answer (CrewAI's default is 25)

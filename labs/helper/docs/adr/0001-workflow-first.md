@@ -11,7 +11,7 @@ Scheduling a payment moves money, so a wrong action is expensive.
 
 ## Decision
 - A router call labels each message: policy, account or other.
-- Policy is a fixed workflow: the Week 6 bot in rag/ (retrieve, answer with chunk ids, check the ids in code).
+- Policy is a fixed workflow: the RAG bot in rag/ (retrieve, answer with chunk ids, check the ids in code).
 - Account is one small agent: a tool loop with two read tools and one tool that only
   requests a payment. It has a step cap of 6.
 - Code owns the money rules (amount, date, owner) and the approval. The model only proposes.

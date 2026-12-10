@@ -1,7 +1,7 @@
-"""Code checks for the multi-agent system. Each takes (case, out) and returns (passed, detail), as in Week 7.
+"""Code checks for the multi-agent system. Each takes (case, out) and returns (passed, detail), as in evals/checks.py.
 out comes from run_mas_evals.run_once(): answer, trace, notes, new_payments, model_calls, finish.
 """
-from evals.checks import includes_facts   # Week 7: "a|b" means either one is fine
+from evals.checks import includes_facts   # "a|b" means either one is fine
 
 
 def routes(out):

@@ -1,4 +1,4 @@
-# w09/billpay_mcp.py: the Week 8 bill-pay tools, served over MCP with the Python SDK v2.
+# w09/billpay_mcp.py: the bill-pay tools from w08/, served over MCP with the Python SDK v2.
 # Run w08/billpay_db.py first (fake data only). Test: uv run python w09/mcp_check.py
 import logging
 import os
@@ -7,7 +7,7 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
-from w08 import billpay_tools as bp   # the Week 8 tools, unchanged; DB_PATH is already absolute
+from w08 import billpay_tools as bp   # the w08/ tools, unchanged; DB_PATH is already absolute
 
 USER_ID = os.environ.get("BILLPAY_USER", "u-100")    # set by whoever launches the server, never by the model
 logging.basicConfig(level=logging.INFO)              # logging writes to stderr; stdout carries the protocol
