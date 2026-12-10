@@ -211,6 +211,6 @@ class ScoreTeam(Scene):
         self.go(s, 1, FadeIn(g[1], shift=UP * 0.2))
         self.go(s, 2, FadeIn(g[2], shift=UP * 0.2))
         self.go(s, 3, FadeIn(g[3], shift=UP * 0.2))
-        nx = T("Next: an agent that runs as a separate service", 28, DIM).to_edge(DOWN, buff=0.5)
+        nx = T("Next: the first bad event, and common failures", 28, DIM).to_edge(DOWN, buff=0.5)
         self.go(s, 4, FadeIn(nx))
         self.close(s)

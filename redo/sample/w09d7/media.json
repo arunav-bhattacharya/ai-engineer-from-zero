@@ -7,189 +7,189 @@
    "slug": "w09d7-review",
    "title": "One path to production: the recap",
    "after": 0,
-   "duration": 230.453
+   "duration": 197.353
   }
  ],
  "cues": {
   "w09d7-review": [
    [
-    0.8,
-    5.87,
+    0.4,
+    5.47,
     "An interviewer asks one question: how do you make the bill-pay agent ready for production?"
    ],
    [
-    7.27,
-    11.73,
+    6.17,
+    10.63,
     "You know every piece: MCP, approvals, Temporal, teams and A2A."
    ],
    [
-    12.88,
-    16.557,
+    11.13,
+    14.807,
     "But can you give the answer as one path, in order, in two minutes?"
    ],
    [
-    17.957,
-    19.027,
+    15.507,
+    16.577,
     "Try it with me now."
    ],
    [
-    21.027,
-    24.7,
+    17.577,
+    21.25,
     "Start from something you know: a service that works on your laptop."
    ],
    [
-    25.65,
-    32.975,
+    21.65,
+    28.975,
     "To ship it, you add four things: a standard interface, a choice of scale, access control and a runtime that survives a crash."
    ],
    [
-    34.125,
-    41.437,
+    29.475,
+    35.987,
     "Now map them. MCP is the standard interface. One agent or a team is the choice of scale."
    ],
    [
-    42.387,
-    47.072,
+    36.387,
+    40.722,
     "The approval gate is the access control. And Temporal is the runtime."
    ],
    [
-    48.022,
-    52.519,
+    41.122,
+    45.169,
     "Hold that picture. It breaks in one place, and the break matters most."
    ],
    [
-    54.519,
-    61.166,
+    46.169,
+    52.816,
     "Now one pass, with one fake bill: bill ten oh one, for eighty-four dollars and twenty cents."
    ],
    [
-    62.116,
-    69.041,
+    53.216,
+    59.791,
     "The agent finds the bill through an MCP tool. The user id comes from the token, never from the model."
    ],
    [
-    69.991,
-    75.852,
+    60.191,
+    65.602,
     "It asks to pay the bill. Then a gate in code stops the call and shows the exact request."
    ],
    [
-    76.802,
-    80.659,
+    66.002,
+    69.859,
     "The account holder says yes to that exact request, before the deadline."
    ],
    [
-    81.609,
-    87.775,
+    70.259,
+    76.075,
     "Temporal runs each step as an activity. A log links the proposal, the yes and the payment."
    ],
    [
-    89.775,
-    97.8,
+    77.075,
+    84.3,
     "Now make a guess. The worker crashes right after the payment call, and Temporal retries it. How many payments?"
    ],
    [
-    101.0,
-    106.624,
+    86.6,
+    91.674,
     "One. But only because of a rule that you already know: the idempotency key."
    ],
    [
-    107.574,
-    112.255,
+    92.074,
+    96.755,
     "The retry sends the same key, so the payment service finds the first payment."
    ],
    [
-    113.205,
-    118.477,
+    97.155,
+    102.077,
     "And here the analogy breaks. A normal service does the same thing for the same input."
    ],
    [
-    119.427,
-    125.291,
+    102.477,
+    107.891,
     "An agent can choose differently on every run. So every control sits outside the model."
    ],
    [
-    127.291,
-    129.246,
+    108.891,
+    110.846,
     "The same rules hold for a team."
    ],
    [
-    130.196,
-    136.899,
+    111.246,
+    117.599,
     "A coordinator routes each question. Only the billing agent can pay, and the gate still waits for a person."
    ],
    [
-    137.849,
-    145.489,
+    117.999,
+    125.289,
     "A scorecard checks the route, the handoffs, each agent and the end state. The first check that fails names the agent to blame."
    ],
    [
-    146.439,
-    152.262,
+    125.689,
+    131.162,
     "And the help agent of another team sits behind A2A. Your own code checks its token."
    ],
    [
-    154.262,
-    156.033,
+    132.162,
+    133.933,
     "Two names tie it all together."
    ],
    [
-    156.983,
-    163.101,
+    134.333,
+    140.451,
     "Durable execution: a runtime that saves each step, so a crash or a long wait loses no work."
    ],
    [
-    164.051,
-    170.094,
+    140.851,
+    146.894,
     "And an end-state check: an eval that reads the payments table, never the words of the reply."
    ],
    [
-    171.043,
-    175.199,
+    147.294,
+    150.999,
     "Interviews rarely ask about the first one. So raise it yourself."
    ],
    [
-    177.199,
-    182.462,
+    151.999,
+    156.312,
     "Is a team always better? No. Keep three numbers in mind."
    ],
    [
-    183.412,
-    186.391,
+    156.712,
+    159.691,
     "A team uses about fifteen times the tokens of a chat."
    ],
    [
-    187.341,
-    193.925,
+    160.091,
+    166.325,
     "With no checker, errors grew up to seventeen point two times. A checker cut that to four point four."
    ],
    [
-    194.875,
-    199.091,
+    166.725,
+    170.941,
     "And on step-by-step work, every multi-agent variant did worse than one agent."
    ],
    [
-    200.241,
-    204.861,
+    171.441,
+    175.711,
     "So start with one agent. Add a team only for parallel work, with a checker."
    ],
    [
-    206.861,
-    212.822,
+    176.711,
+    182.322,
     "So, the moral of the story. MCP serves the tools, and one agent runs the flow."
    ],
    [
-    213.772,
-    220.416,
+    182.722,
+    189.016,
     "A gate in code waits for the yes. Temporal keeps the run alive, and the log proves what happened."
    ],
    [
-    221.366,
-    224.691,
+    189.416,
+    192.741,
     "A team adds new parts, but no new trust in the model."
    ],
    [
-    225.641,
-    229.253,
+    193.141,
+    196.753,
     "Next, in the lesson Tracing, you see every step of an agent run."
    ]
   ]
@@ -198,248 +198,248 @@
   "w09d7-review": {
    "algieba": [
     [
-     0.8,
+     0.4,
      4.92
     ],
     [
-     7.27,
+     6.17,
      4.31
     ],
     [
-     12.88,
+     11.13,
      3.527
     ],
     [
-     17.957,
+     15.507,
      0.919
     ],
     [
-     21.027,
+     17.577,
      3.524
     ],
     [
-     25.65,
+     21.65,
      7.175
     ],
     [
-     34.125,
+     29.475,
      1.319
     ],
     [
-     36.344,
+     31.244,
      1.979
     ],
     [
-     39.023,
+     33.573,
      2.264
     ],
     [
-     42.387,
+     36.387,
      2.064
     ],
     [
-     45.151,
+     38.801,
      1.771
     ],
     [
-     48.022,
+     41.122,
      0.799
     ],
     [
-     49.721,
+     42.371,
      2.648
     ],
     [
-     54.519,
+     46.169,
      6.497
     ],
     [
-     62.116,
+     53.216,
      2.635
     ],
     [
-     65.451,
+     56.201,
      3.441
     ],
     [
-     69.991,
+     60.191,
      1.319
     ],
     [
-     72.211,
+     61.961,
      3.492
     ],
     [
-     76.802,
+     66.002,
      3.706
     ],
     [
-     81.609,
+     70.259,
      2.461
     ],
     [
-     84.77,
+     73.07,
      2.856
     ],
     [
-     89.775,
+     77.075,
      1.23
     ],
     [
-     91.906,
+     78.756,
      4.086
     ],
     [
-     96.692,
+     83.192,
      0.958
     ],
     [
-     101.0,
+     86.6,
      0.507
     ],
     [
-     102.608,
+     87.658,
      3.866
     ],
     [
-     107.574,
+     92.074,
      4.531
     ],
     [
-     113.205,
+     97.155,
      1.54
     ],
     [
-     115.445,
+     99.045,
      2.882
     ],
     [
-     119.427,
+     102.477,
      2.608
     ],
     [
-     122.935,
+     105.535,
      2.206
     ],
     [
-     127.291,
+     108.891,
      1.805
     ],
     [
-     130.196,
+     111.246,
      1.906
     ],
     [
-     132.802,
+     113.502,
      3.947
     ],
     [
-     137.849,
+     117.999,
      4.121
     ],
     [
-     142.67,
+     122.47,
      2.668
     ],
     [
-     146.439,
+     125.689,
      3.096
     ],
     [
-     150.234,
+     129.134,
      1.878
     ],
     [
-     154.262,
+     132.162,
      1.621
     ],
     [
-     156.983,
+     134.333,
      5.968
     ],
     [
-     164.051,
+     140.851,
      5.892
     ],
     [
-     171.043,
+     147.294,
      2.197
     ],
     [
-     174.14,
+     149.94,
      0.909
     ],
     [
-     177.199,
+     151.999,
      1.214
     ],
     [
-     179.514,
+     153.814,
      0.425
     ],
     [
-     180.838,
+     154.689,
      1.474
     ],
     [
-     183.412,
+     156.712,
      2.828
     ],
     [
-     187.341,
+     160.091,
      3.292
     ],
     [
-     191.333,
+     163.733,
      2.442
     ],
     [
-     194.875,
+     166.725,
      4.066
     ],
     [
-     200.241,
+     171.441,
      1.126
     ],
     [
-     202.067,
+     172.917,
      2.644
     ],
     [
-     206.861,
+     176.711,
      1.916
     ],
     [
-     209.477,
+     178.977,
      3.195
     ],
     [
-     213.772,
+     182.722,
      2.129
     ],
     [
-     216.601,
+     185.201,
      3.665
     ],
     [
-     221.366,
+     189.416,
      3.175
     ],
     [
-     225.641,
+     193.141,
      3.462
     ]
    ]
   }
  },
  "vlen": {
-  "w09d7-review": "3:50"
+  "w09d7-review": "3:17"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w09d7.mp3",
-    "duration": 583.72,
+    "duration": 583.98,
     "chapters": [
      {
       "title": "One agent, from demo to production",

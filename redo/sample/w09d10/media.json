@@ -19,7 +19,7 @@
    "slug": "w09d10-measure",
    "title": "Score a team of agents, and find who failed",
    "after": 3,
-   "duration": 266.203
+   "duration": 226.182
   }
  ],
  "cues": {
@@ -239,184 +239,184 @@
   ],
   "w09d10-measure": [
    [
-    0.8,
-    7.135,
+    0.4,
+    6.235,
     "A user asks the team: did payment forty-three go through? If not, pay that bill again."
    ],
    [
-    8.085,
-    12.17,
+    6.635,
+    10.37,
     "The final answer reads well. It says the payment is done."
    ],
    [
-    13.32,
-    19.87,
+    10.87,
+    16.62,
     "Then you open the payments table. Billing paid a bill. The wrong bill."
    ],
    [
-    21.02,
-    26.653,
+    17.12,
+    22.253,
     "So how do you score a team of agents? And when a run fails, which agent do you fix?"
    ],
    [
-    28.053,
-    31.352,
+    22.953,
+    25.802,
     "Keep both questions. We answer them at the end."
    ],
    [
-    33.352,
-    40.396,
+    26.802,
+    33.496,
     "So far, you scored one bot on its final answer. A judge read the reply and gave a grade."
    ],
    [
-    41.346,
-    47.39,
+    33.896,
+    39.14,
     "Try that here. The judge reads: the payment is done. It gives a pass."
    ],
    [
-    48.34,
-    55.345,
+    39.54,
+    45.745,
     "The judge never sees the ticket, the tools or the table. Well. This is a pass for a wrong payment."
    ],
    [
-    56.295,
-    61.288,
+    46.145,
+    51.138,
     "What we want is a view of every step, in order, and a check on each one."
    ],
    [
-    63.288,
-    66.546,
+    52.138,
+    55.396,
     "For a picture, think of the review after a flight with a problem."
    ],
    [
-    67.496,
-    72.433,
+    55.796,
+    60.383,
     "First, the reviewers check that the plane landed safely. This is the end state."
    ],
    [
-    73.583,
-    82.761,
+    60.883,
+    69.261,
     "Then they read the flight recorder, in order. This is the trace. A checklist catches the skipped steps: those are the code checks."
    ],
    [
-    83.711,
-    90.735,
+    69.661,
+    76.335,
     "A reviewer judges how clear the radio calls were. This is the judge, and it scores only the words."
    ],
    [
-    91.685,
-    98.617,
+    76.735,
+    83.317,
     "And the first wrong call names the crew member to talk to. In our code, a function called blame does the same."
    ],
    [
-    100.617,
-    103.265,
+    84.317,
+    86.965,
     "So check each place where a team can fail."
    ],
    [
-    104.215,
-    111.066,
+    87.365,
+    93.716,
     "Routing: did the coordinator pick the right workers? Handoffs: did each ticket carry every ID?"
    ],
    [
-    112.466,
-    120.88,
+    94.416,
+    102.33,
     "Each agent: given its ticket, did the worker do its part? The trajectory: the right tools, in order, with no forbidden call?"
    ],
    [
-    122.28,
-    128.769,
+    103.03,
+    109.019,
     "The whole run: did it pass on all three tries? And the cost: model calls, dollars and seconds."
    ],
    [
-    129.719,
-    135.099,
+    109.419,
+    114.449,
     "One place is the anchor: the end state. Here, the end state is the payments table."
    ],
    [
-    137.099,
-    145.576,
+    115.449,
+    123.576,
     "Each test case says what a good run must show. The route, the IDs in the ticket, the tools, and the bills that get a payment."
    ],
    [
-    146.526,
-    153.001,
+    123.976,
+    130.101,
     "Seven small checks in code read the trace and the table. Code checks a path the same way every time."
    ],
    [
-    153.951,
-    157.644,
+    130.501,
+    134.194,
     "The judge reads only the answer, and checks it against the notes of the workers."
    ],
    [
-    158.794,
-    164.096,
+    134.694,
+    139.996,
     "So the rule: check paths and end states in code, and let a judge score only the wording."
    ],
    [
-    166.096,
-    175.225,
+    140.996,
+    149.325,
     "Now make a guess. The retry case fails three checks: the ticket, the tool order and the end state. Which agent do you fix?"
    ],
    [
-    178.425,
-    181.702,
+    151.625,
+    154.902,
     "Billing paid the wrong bill, so billing looks guilty."
    ],
    [
-    182.852,
-    189.442,
+    155.402,
+    161.642,
     "Now read the trace in order. The coordinator wrote the ticket first, and the payment ID is gone."
    ],
    [
-    190.392,
-    195.858,
+    162.042,
+    167.158,
     "Billing did a reasonable thing with a vague ticket. It paid the next bill due."
    ],
    [
-    197.858,
-    204.488,
+    168.158,
+    174.338,
     "So fix the coordinator. Look for the first bad event, because the later ones often only follow it."
    ],
    [
-    205.438,
-    211.364,
+    174.738,
+    180.314,
     "The blame function walks the checks in pipeline order. The first check that fails names the owner."
    ],
    [
-    212.314,
-    220.988,
+    180.714,
+    189.038,
     "A study called MAST read over sixteen hundred traces of agent teams. Better prompts raised success by at most fifteen point six percent."
    ],
    [
-    222.138,
-    228.898,
+    189.538,
+    195.598,
     "So pair each prompt fix with a check in code. A prompt is a request. A check in code is a rule."
    ],
    [
-    230.898,
-    238.805,
+    196.598,
+    203.489,
     "Back to our questions. How do you score a team? Check each place, with the end state as the anchor."
    ],
    [
-    239.755,
-    244.483,
+    203.889,
+    208.118,
     "Code checks the paths and the table. A judge scores only the words."
    ],
    [
-    245.433,
-    250.628,
+    208.518,
+    212.976,
     "And which agent do you fix? The owner of the first check that fails."
    ],
    [
-    251.778,
-    260.102,
+    213.476,
+    220.779,
     "Then guard it. On each pull request, a cheap gate checks the routing. Every night, the full suite runs three times."
    ],
    [
-    261.052,
-    265.003,
-    "Next, your coordinator calls an agent that runs as a separate service."
+    221.179,
+    225.582,
+    "Next, we find the first bad event in a trace, and learn the common failures by name."
    ]
   ]
  },
@@ -828,296 +828,296 @@
   "w09d10-measure": {
    "algieba": [
     [
-     0.8,
+     0.4,
      3.173
     ],
     [
-     5.073,
+     4.173,
      1.912
     ],
     [
-     8.085,
+     6.635,
      1.499
     ],
     [
-     10.284,
+     8.484,
      1.737
     ],
     [
-     13.32,
+     10.87,
      1.9
     ],
     [
-     15.921,
+     13.121,
      1.345
     ],
     [
-     18.165,
+     14.915,
      1.555
     ],
     [
-     21.02,
+     17.12,
      1.781
     ],
     [
-     23.901,
+     19.501,
      2.601
     ],
     [
-     28.053,
+     22.953,
      1.207
     ],
     [
-     30.159,
+     24.609,
      1.043
     ],
     [
-     33.352,
+     26.802,
      3.822
     ],
     [
-     37.875,
+     30.975,
      2.372
     ],
     [
-     41.346,
+     33.896,
      0.979
     ],
     [
-     43.225,
+     35.325,
      2.183
     ],
     [
-     46.108,
+     37.858,
      1.132
     ],
     [
-     48.34,
+     39.54,
      2.768
     ],
     [
-     51.807,
+     42.657,
      0.421
     ],
     [
-     53.128,
+     43.528,
      2.067
     ],
     [
-     56.295,
+     46.145,
      4.843
     ],
     [
-     63.288,
+     52.138,
      3.108
     ],
     [
-     67.496,
+     55.796,
      3.031
     ],
     [
-     71.227,
+     59.177,
      1.056
     ],
     [
-     73.583,
+     60.883,
      2.298
     ],
     [
-     76.58,
+     63.53,
      1.45
     ],
     [
-     78.93,
+     65.43,
      3.682
     ],
     [
-     83.711,
+     69.661,
      2.712
     ],
     [
-     87.123,
+     72.723,
      3.462
     ],
     [
-     91.685,
+     76.735,
      2.919
     ],
     [
-     95.304,
+     80.004,
      3.163
     ],
     [
-     100.617,
+     84.317,
      2.498
     ],
     [
-     104.215,
+     87.365,
      2.751
     ],
     [
-     108.066,
+     90.716,
      2.85
     ],
     [
-     112.466,
+     94.416,
      3.613
     ],
     [
-     117.179,
+     98.629,
      3.551
     ],
     [
-     122.28,
+     103.03,
      2.453
     ],
     [
-     125.833,
+     106.083,
      2.786
     ],
     [
-     129.719,
+     109.419,
      2.089
     ],
     [
-     132.508,
+     111.858,
      2.441
     ],
     [
-     137.099,
+     115.449,
      2.45
     ],
     [
-     140.248,
+     118.248,
      5.178
     ],
     [
-     146.526,
+     123.976,
      3.116
     ],
     [
-     150.342,
+     127.442,
      2.509
     ],
     [
-     153.951,
+     130.501,
      3.543
     ],
     [
-     158.794,
+     134.694,
      5.153
     ],
     [
-     166.096,
+     140.996,
      0.99
     ],
     [
-     167.986,
+     142.436,
      5.14
     ],
     [
-     173.826,
+     147.926,
      1.249
     ],
     [
-     178.425,
+     151.625,
      3.127
     ],
     [
-     182.852,
+     155.402,
      1.952
     ],
     [
-     185.503,
+     157.703,
      3.789
     ],
     [
-     190.392,
+     162.042,
      2.61
     ],
     [
-     193.702,
+     165.002,
      2.006
     ],
     [
-     197.858,
+     168.158,
      1.488
     ],
     [
-     200.246,
+     170.096,
      4.091
     ],
     [
-     205.438,
+     174.738,
      2.979
     ],
     [
-     209.117,
+     178.067,
      2.098
     ],
     [
-     212.314,
+     180.714,
      3.91
     ],
     [
-     216.924,
+     184.974,
      3.914
     ],
     [
-     222.138,
+     189.538,
      2.677
     ],
     [
-     225.515,
+     192.565,
      1.234
     ],
     [
-     227.449,
+     194.149,
      1.299
     ],
     [
-     230.898,
-     1.163
+     196.598,
+     1.435
     ],
     [
-     232.961,
-     1.273
+     198.483,
+     1.413
     ],
     [
-     235.334,
-     3.321
+     200.497,
+     2.843
     ],
     [
-     239.755,
-     2.317
+     203.889,
+     1.834
     ],
     [
-     242.772,
-     1.561
+     206.074,
+     1.895
     ],
     [
-     245.433,
-     1.734
+     208.518,
+     1.596
     ],
     [
-     248.266,
-     2.212
+     210.714,
+     2.112
     ],
     [
-     251.778,
-     0.676
+     213.476,
+     0.881
     ],
     [
-     253.355,
-     3.151
+     214.807,
+     3.237
     ],
     [
-     257.205,
-     2.746
+     218.394,
+     2.235
     ],
     [
-     261.052,
-     3.802
+     221.179,
+     4.253
     ]
    ]
   }
@@ -1125,7 +1125,7 @@
  "vlen": {
   "w09d10-blame": "3:14",
   "w09d10-gate": "3:10",
-  "w09d10-measure": "4:26"
+  "w09d10-measure": "3:46"
  },
  "listen": {
   "voices": {

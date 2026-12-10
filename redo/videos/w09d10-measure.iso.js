@@ -235,7 +235,7 @@
       over += note('Code: paths and the table', 'violet', inA(lt, L[1] + .3), 1);
       over += note('Judge: only the words', 'violet', inA(lt, L[1] + 1.8), 2);
       over += note('Fix: the first check that fails', 'mint', inA(lt, L[2] + 1.4), 3);
-      over += rail('Next: an agent that runs as a separate service', 'sand', inA(lt, L[4]));
+      over += rail('Next: the first bad event, and common failures', 'sand', inA(lt, L[4]));
       var pk = ride(L4.p1.pts, lt, L[3] + 1.0, 1.0, 'req') + ride(L4.g1m.pts, lt, L[3] + 2.1, .9, 'back') +
         ride(L4.n2.pts, lt, L[3] + 3.6, 1.0, 'req') + ride(L4.g2m.pts, lt, L[3] + 4.7, .9, 'back');
       return { links: joined(L4, { p1: .3 + .7 * inA(lt, L[3]), n2: .3 + .7 * inA(lt, L[3]) }), ents: ents, packets: pk, over: over };
