@@ -29,7 +29,7 @@
    "beat": "OBVIOUS FIX + BREAK",
    "lines": [
     "The first idea: give the judge more to read. Show it the answer and the chunks, and ask: is this good?",
-    "It says fail. Fine. But why? Search can miss a chunk, or the model can ignore a chunk right in front of it.",
+    "It says fail. Fine. But why? Perhaps search missed a chunk, or perhaps the model ignored a chunk right in front of it.",
     "And every case costs a model call, and the verdict can change from run to run.",
     "You still cannot tell which half to fix. You only moved the guess into a prompt."
    ]
@@ -40,7 +40,7 @@
    "lines": [
     "Think of a slow payment. The total time tells you only that the payment takes too long.",
     "So you time each hop: the gateway, the service, the database query. Now you know where.",
-    "Map it. The question is the payment. Search is the first hop, and the model is the second.",
+    "Back to the bot. The question is the payment. Search is the first hop, and the model is the second.",
     "The retrieval score and the answer score are the timings per hop.",
     "Where the picture breaks: hop times simply add up. A missing chunk also ruins the answer, so a bad answer score can really be a search problem."
    ]
@@ -62,7 +62,7 @@
     "Hit at k: the share of questions with at least one right chunk in the top k. Here, hit at four is one.",
     "Recall at k: of the chunks that a question needs, the share in the top k. Here, one half.",
     "Precision at k: of the top k chunks, the share that are relevant. Here, one quarter.",
-    "M R R, the mean reciprocal rank: one if a right chunk came first, one half if second. Here, one."
+    "M R R, the mean reciprocal rank: one if a right chunk came first, one half if second. Here, M R R comes to one, the top score."
    ]
   },
   {
@@ -83,7 +83,8 @@
     "So, back to the question. Which half of the bot broke?",
     "Score each half on its own. Recall at k for search. Faithfulness for the answer, later in this lesson.",
     "If search misses the right chunk, no prompt can fix the answer. So score retrieval first.",
-    "Two halves, two scores. Then you fix the half that broke."
+    "Two halves, two scores. Then you fix the half that broke.",
+    "Next, the answer half gets a score of its own."
    ]
   }
  ]

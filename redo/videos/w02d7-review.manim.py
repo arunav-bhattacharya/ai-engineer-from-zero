@@ -178,10 +178,10 @@ class WeekPath(Scene):
         vt = T("text → a vector: compare meaning, write no text", 28, GREEN).next_to(emb, RIGHT, buff=0.5)
         self.go(s, 1, FadeIn(emb), GrowArrow(da), FadeIn(vt))
         box = SurroundingRectangle(VGroup(main, ma), color=GOLD, buff=0.2)
-        pk = T("The model pick (w02d6) sets every number: tokenizer → price", 30, GOLD).to_edge(DOWN, buff=0.9)
+        pk = T("The model pick sets every number: tokenizer → price", 30, GOLD).to_edge(DOWN, buff=0.9)
         pk.scale_to_fit_width(min(pk.width, 12.5))
         self.go(s, 2, Create(box), FadeIn(pk))
-        tr = VGroup(T("Behind it all: training set the weights (w02d8)", 30, GOLD),
+        tr = VGroup(T("Behind it all: training set the weights", 30, GOLD),
                     T("pre-training on a data mix, then post-training", 28, INK)).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
         tr.next_to(emb, DOWN, buff=0.55).align_to(emb, LEFT)
         self.go(s, 3, FadeIn(tr))
@@ -228,11 +228,12 @@ class WeekPath(Scene):
         loop = CurvedArrow(ch[3].get_top() + UP * 0.05, ch[1].get_top() + UP * 0.05, angle=TAU / 4, color=GREEN)
         self.go(s, 0, LaggedStart(*[FadeIn(m) for m in [ch[0], ca[0], ch[1], ca[1], ch[2], ca[2], ch[3]]], lag_ratio=0.5), rt=3.0)
         self.play(Create(loop), run_time=0.8)
-        ids = under(ch, ["w02d1", "w02d3", "w02d5", "w02d2"], 26, DIM)
+        ids = T("every stop is one lesson: Tokens, Context window, Attention, Next-token prediction", 26, DIM).next_to(ch, DOWN, buff=0.35)
+        ids.scale_to_fit_width(min(ids.width, 12.5))
         self.go(s, 1, FadeIn(ids))
-        bk = VGroup(T("training set every weight (w02d8)", 30, GOLD),
-                    T("each block keeps its shape, so blocks stack (w02d9)", 30, VIOLET)).arrange(DOWN, buff=0.2).next_to(ids, DOWN, buff=0.6)
+        bk = VGroup(T("training set every weight", 30, GOLD),
+                    T("each block keeps its shape, so blocks stack", 30, VIOLET)).arrange(DOWN, buff=0.2).next_to(ids, DOWN, buff=0.6)
         self.go(s, 2, FadeIn(bk))
-        nxt = T("Next week: your first API call (w03d1).", 32, GREEN).to_edge(DOWN, buff=0.9)
+        nxt = T("Next: Setup and first API call.", 32, GREEN).to_edge(DOWN, buff=0.9)
         self.go(s, 3, FadeIn(nxt))
         self.close(s)

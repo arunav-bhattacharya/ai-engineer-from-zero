@@ -7,7 +7,7 @@
    "slug": "w05d6-ingest",
    "title": "Trace one doc through ingest",
    "after": 2,
-   "duration": 249.655
+   "duration": 216.062
   },
   {
    "slug": "w05d6-retrieve",
@@ -19,259 +19,264 @@
  "cues": {
   "w05d6-ingest": [
    [
-    0.8,
-    4.482,
+    0.4,
+    4.002,
     "A customer asks the help bot: can you waive my late fee?"
    ],
    [
-    5.882,
-    9.966,
+    4.702,
+    8.548,
     "The answer is one sentence, in one section, of one doc."
    ],
    [
-    10.916,
-    14.259,
-    "The bot finds it in a few microseconds. How?"
+    8.948,
+    14.192,
+    "The bot finds it in a few microseconds. How does the bot do that?"
    ],
    [
-    15.659,
-    20.617,
+    14.892,
+    19.573,
     "It reads no docs when the question comes in. The work happens earlier."
    ],
    [
-    22.617,
-    25.129,
+    20.573,
+    23.085,
     "Think of the index at the back of a book."
    ],
    [
-    26.079,
-    30.436,
+    23.485,
+    27.842,
     "Somebody writes it once, slowly and carefully, before anyone reads the book."
    ],
    [
-    31.386,
-    35.154,
+    28.242,
+    32.01,
     "Later, a reader looks up a word, and turns straight to the right page."
    ],
    [
-    36.105,
-    40.398,
+    32.41,
+    36.354,
     "The writer of that index is ingest. The reader is retrieve."
    ],
    [
-    41.348,
-    42.934,
+    36.754,
+    38.34,
     "And each page is a chunk."
    ],
    [
-    44.934,
-    47.121,
-    "Today's bot has three files."
+    39.34,
+    41.221,
+    "This bot has three files."
    ],
    [
-    48.071,
-    53.971,
+    41.621,
+    47.985,
     "The make docs script writes seven short help docs, for Acme BillPay, a fake product."
    ],
    [
-    54.921,
-    58.037,
+    48.385,
+    51.331,
     "The ingest script turns them into a saved index."
    ],
    [
-    58.987,
-    60.956,
+    51.731,
+    53.659,
     "And the retrieve script searches it."
    ],
    [
-    61.906,
-    64.546,
-    "Let us follow one doc through ingest."
+    54.159,
+    56.435,
+    "Now we follow one doc through ingest."
    ],
    [
-    66.546,
-    71.056,
+    57.435,
+    61.595,
     "Start with the late fees doc. It has a title, and four sections."
    ],
    [
-    72.006,
-    76.403,
+    61.995,
+    66.041,
     "Ingest cuts it at every heading. One chunk per section."
    ],
    [
-    77.353,
-    82.874,
+    66.441,
+    71.963,
     "A section over eight hundred characters becomes several pieces, with one hundred characters of overlap."
    ],
    [
-    83.824,
-    86.538,
+    72.363,
+    75.076,
     "These four sections are all short, so nothing splits."
    ],
    [
-    88.538,
-    91.35,
+    76.076,
+    78.888,
     "Here is the third chunk, as the chunks file saves it."
    ],
    [
-    92.3,
-    96.703,
+    79.288,
+    83.341,
     "Its text starts with a header line. The doc title, then the heading."
    ],
    [
-    97.653,
-    99.545,
+    83.741,
+    85.633,
     "The header makes the chunk stand alone."
    ],
    [
-    100.495,
-    105.515,
+    86.033,
+    91.053,
     "And the id, the file name plus the number two, lets you replace the chunks of this doc later."
    ],
    [
-    107.515,
-    111.223,
+    92.053,
+    95.761,
     "Before the embed call, ingest adds the document prefix."
    ],
    [
-    112.173,
-    115.57,
+    96.161,
+    99.559,
     "The prefix goes only into the text for the model."
    ],
    [
-    116.52,
-    119.895,
+    99.959,
+    103.333,
     "The saved text stays clean, for the prompt."
    ],
    [
-    121.895,
-    124.737,
+    104.333,
+    107.676,
     "Texts go to the model in batches of thirty-two."
    ],
    [
-    125.687,
-    130.14,
-    "Today's twenty-seven chunks go in one request, instead of twenty-seven."
+    108.076,
+    111.92,
+    "These twenty-seven chunks go in one request, instead of twenty-seven."
    ],
    [
-    131.09,
-    134.993,
+    112.32,
+    115.325,
     "Back come seven hundred sixty-eight numbers for each chunk."
    ],
    [
-    135.943,
-    140.65,
+    115.725,
+    120.155,
     "Ingest divides each vector by its length, so that search is one dot product."
    ],
    [
-    141.6,
-    144.194,
+    120.555,
+    123.061,
     "The vector becomes row fourteen of the vectors file."
    ],
    [
-    145.144,
-    151.22,
+    123.461,
+    129.021,
     "Row fourteen lines up with item fourteen in the chunks file, because ingest reads the docs in sorted order."
    ],
    [
-    153.22,
-    154.475,
+    130.021,
+    131.277,
     "Now a question for you."
    ],
    [
-    155.425,
-    159.1,
+    131.677,
+    135.351,
     "Later, someone changes one setting, to try a hosted model."
    ],
    [
-    160.05,
-    165.671,
+    135.751,
+    141.023,
     "The index stays as it is. Search now embeds each question with the hosted model."
    ],
    [
-    166.621,
-    167.431,
+    141.423,
+    142.232,
     "What happens?"
    ],
    [
-    168.831,
-    169.7,
+    142.932,
+    143.801,
     "Make a guess."
    ],
    [
-    171.7,
-    178.273,
+    146.101,
+    152.225,
     "Here the sizes differ. One thousand five hundred thirty-six numbers, against seven hundred sixty-eight."
    ],
    [
-    179.423,
-    183.185,
+    152.725,
+    156.137,
     "So you get an error. That is the lucky case."
    ],
    [
-    184.135,
-    189.633,
+    156.537,
+    161.584,
     "Two models can both give seven hundred sixty-eight numbers. Then nothing crashes."
    ],
    [
-    190.583,
-    194.263,
+    161.984,
+    165.665,
     "Each model lays out meaning its own way, so the scores are noise."
    ],
    [
-    195.213,
-    198.573,
+    166.065,
+    169.425,
     "The bot answers from the wrong page, and it sounds sure."
    ],
    [
-    200.573,
-    204.038,
+    170.425,
+    173.89,
     "So ingest writes a third file, the meta file."
    ],
    [
-    204.988,
-    208.001,
+    174.29,
+    177.303,
     "It records exactly what built the index."
    ],
    [
-    208.951,
-    214.053,
+    177.703,
+    182.804,
     "The provider and the model name, the vector size, both prefixes, and the number of chunks."
    ],
    [
-    215.003,
-    219.132,
+    183.204,
+    187.334,
     "Read the model and the prefixes from the index, never from the environment."
    ],
    [
-    220.082,
-    226.286,
+    187.734,
+    193.588,
     "Retrieve also checks the size. On a mismatch, it stops with a clear error that tells you to rebuild."
    ],
    [
-    227.236,
-    229.565,
+    193.988,
+    196.317,
     "A loud stop is better than quiet nonsense."
    ],
    [
-    231.565,
-    233.846,
+    197.317,
+    199.773,
     "So, back to the index at the back of the book."
    ],
    [
-    234.796,
-    239.957,
+    200.173,
+    204.164,
     "Load. Cut at the headings. Add a header and a prefix."
    ],
    [
-    240.907,
-    242.766,
+    204.564,
+    206.182,
     "Embed, normalize, and save."
    ],
    [
-    243.716,
-    248.455,
+    206.582,
+    210.927,
     "Three files, built once. And built again after every doc edit."
+   ],
+   [
+    211.327,
+    215.462,
+    "Next, we look inside retrieve: a dot product and the top four."
    ]
   ],
   "w05d6-retrieve": [
@@ -411,264 +416,268 @@
   "w05d6-ingest": {
    "algieba": [
     [
-     0.8,
-     3.532
+     0.4,
+     3.452
     ],
     [
-     5.882,
-     3.934
+     4.702,
+     3.696
     ],
     [
-     10.916,
-     2.222
+     8.948,
+     2.383
     ],
     [
-     13.839,
-     0.27
+     11.681,
+     2.36
     ],
     [
-     15.659,
-     3.007
+     14.892,
+     2.667
     ],
     [
-     19.365,
-     1.101
+     17.908,
+     1.514
     ],
     [
-     22.617,
+     20.573,
      2.362
     ],
     [
-     26.079,
+     23.485,
      4.208
     ],
     [
-     31.386,
+     28.242,
      3.618
     ],
     [
-     36.105,
+     32.41,
      2.137
     ],
     [
-     38.941,
+     34.897,
      1.306
     ],
     [
-     41.348,
+     36.754,
      1.437
     ],
     [
-     44.934,
-     2.037
+     39.34,
+     1.73
     ],
     [
-     48.071,
-     5.75
+     41.621,
+     6.214
     ],
     [
-     54.921,
-     2.966
+     48.385,
+     2.797
     ],
     [
-     58.987,
-     1.819
+     51.731,
+     1.777
     ],
     [
-     61.906,
-     2.49
+     54.159,
+     2.126
     ],
     [
-     66.546,
+     57.435,
      1.647
     ],
     [
-     68.893,
+     59.432,
      2.013
     ],
     [
-     72.006,
+     61.995,
      2.07
     ],
     [
-     74.776,
+     64.415,
      1.477
     ],
     [
-     77.353,
+     66.441,
      5.371
     ],
     [
-     83.824,
+     72.363,
      2.564
     ],
     [
-     88.538,
+     76.076,
      2.662
     ],
     [
-     92.3,
+     79.288,
      1.96
     ],
     [
-     94.96,
+     81.598,
      1.593
     ],
     [
-     97.653,
+     83.741,
      1.742
     ],
     [
-     100.495,
+     86.033,
      4.87
     ],
     [
-     107.515,
+     92.053,
      3.558
     ],
     [
-     112.173,
+     96.161,
      3.248
     ],
     [
-     116.52,
+     99.959,
      3.225
     ],
     [
-     121.895,
-     2.692
+     104.333,
+     3.192
     ],
     [
-     125.687,
-     4.303
+     108.076,
+     3.694
     ],
     [
-     131.09,
-     3.753
+     112.32,
+     2.855
     ],
     [
-     135.943,
-     4.557
+     115.725,
+     4.28
     ],
     [
-     141.6,
-     2.444
+     120.555,
+     2.356
     ],
     [
-     145.144,
-     5.926
+     123.461,
+     5.41
     ],
     [
-     153.22,
+     130.021,
      1.106
     ],
     [
-     155.425,
+     131.677,
      3.524
     ],
     [
-     160.05,
+     135.751,
      1.787
     ],
     [
-     162.536,
+     137.888,
      2.985
     ],
     [
-     166.621,
+     141.423,
      0.66
     ],
     [
-     168.831,
+     142.932,
      0.719
     ],
     [
-     171.7,
+     146.101,
      1.215
     ],
     [
-     173.814,
+     147.766,
      4.309
     ],
     [
-     179.423,
+     152.725,
      1.295
     ],
     [
-     181.418,
+     154.369,
      1.617
     ],
     [
-     184.135,
+     156.537,
      3.0
     ],
     [
-     188.036,
+     159.987,
      1.447
     ],
     [
-     190.583,
+     161.984,
      3.53
     ],
     [
-     195.213,
+     166.065,
      3.21
     ],
     [
-     200.573,
+     170.425,
      3.315
     ],
     [
-     204.988,
+     174.29,
      2.863
     ],
     [
-     208.951,
+     177.703,
      4.951
     ],
     [
-     215.003,
+     183.204,
      3.98
     ],
     [
-     220.082,
+     187.734,
      1.844
     ],
     [
-     222.627,
+     189.928,
      3.51
     ],
     [
-     227.236,
+     193.988,
      2.179
     ],
     [
-     231.565,
-     2.131
+     197.317,
+     2.306
     ],
     [
-     234.796,
-     0.625
+     200.173,
+     0.54
     ],
     [
-     236.321,
-     0.988
+     201.163,
+     0.978
     ],
     [
-     238.209,
-     1.598
+     202.591,
+     1.424
     ],
     [
-     240.907,
-     1.709
+     204.564,
+     1.467
     ],
     [
-     243.716,
-     1.415
+     206.582,
+     1.499
     ],
     [
-     246.031,
-     2.274
+     208.53,
+     2.246
+    ],
+    [
+     211.327,
+     3.986
     ]
    ]
   },
@@ -854,14 +863,14 @@
   }
  },
  "vlen": {
-  "w05d6-ingest": "4:09",
+  "w05d6-ingest": "3:36",
   "w05d6-retrieve": "3:02"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w05d6.mp3",
-    "duration": 478.05,
+    "duration": 487.91,
     "chapters": [
      {
       "title": "A bot that answers from the right page",
@@ -869,27 +878,27 @@
      },
      {
       "title": "Three files and a clean folder",
-      "t": 56.46
+      "t": 58.54
      },
      {
       "title": "How ingest works",
-      "t": 120.04
+      "t": 126.33
      },
      {
       "title": "Trace one doc",
-      "t": 211.5
+      "t": 217.77
      },
      {
       "title": "The meta file pins the model",
-      "t": 290.33
+      "t": 296.61
      },
      {
       "title": "How retrieve works",
-      "t": 361.77
+      "t": 368.05
      },
      {
       "title": "A plain file is enough",
-      "t": 414.96
+      "t": 424.35
      }
     ]
    }

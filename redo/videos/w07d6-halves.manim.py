@@ -198,5 +198,7 @@ class TwoHalves(Scene):
         self.go(s, 1, FadeIn(bs), GrowArrow(ar[0]), rt=0.8)
         self.play(LaggedStart(*[FadeIn(x) for x in sc], lag_ratio=0.5), run_time=1.0)
         self.go(s, 2, FadeIn(T("search misses → no prompt can fix it. Score retrieval first.", 30, GOLD).shift(DOWN * 1.4)))
-        self.go(s, 3, FadeIn(T("Two halves, two scores. Fix the half that broke.", 36, GREEN).to_edge(DOWN, buff=0.6)))
+        mor = T("Two halves, two scores. Fix the half that broke.", 36, GREEN).to_edge(DOWN, buff=0.6)
+        self.go(s, 3, FadeIn(mor))
+        self.go(s, 4, FadeIn(T("Next: a score for the answer half.", 28, DIM).next_to(mor, UP, buff=0.35)))
         self.close(s)

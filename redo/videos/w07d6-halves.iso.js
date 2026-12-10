@@ -156,6 +156,7 @@
       over += fade(P({ x: 300, y: 200, text: 'the answer: faithfulness', tone: 'violet' }), inA(lt, L[1] + 1.2));
       over += fade(P({ x: 270, y: -80, text: 'search misses: no prompt can fix it', tone: 'danger' }), inA(lt, L[2] + .3));
       over += rail('Two halves, two scores. Fix the half that broke.', 'mint', inA(lt, L[3]));
+      over += fade(P({ x: 0, y: 190, text: 'next: a score for the answer half', tone: 'sand' }), inA(lt, L[4]));
       var pk = flow(ch, lt, 0.3) + loop(ch.t.pts, lt, 1.0, 99, 1.2, 'mine') + loop((ch.s && ch.s.pts), lt, 1.8, 99, 1.2, 'mine');
       return { links: ch.links, ents: ch.ents, packets: pk, over: over };
     }

@@ -44,7 +44,7 @@
       var over = name(A.you, 'Customer', 'user') + P({ x: A.t.x, y: A.t.y - 34, text: 'Index', icon: 'database', tone: 'plain' }) + name(A.h, on(1) ? '4 hits' : 'Chunks', 'file', on(1) ? 'mint' : 'plain');
       if (on(2)) over += fade(name(A.r, 'An answer?', null, 'sand'), inA(lt, L[2]));
       over += chat(-300, -70, 'Can I pay with a credit card?', 'ask', win(lt, L[0], L[2]));
-      over += rail('the search finds the right chunk (w05d6)', 'mint', win(lt, L[1], L[2]));
+      over += rail('the search finds the right chunk', 'mint', win(lt, L[1], L[2]));
       over += rail('a chunk is not an answer: words, and a source to check', 'sand', win(lt, L[2], L[3]));
       over += rail('four chunks into one honest answer?', 'ink', inA(lt, L[3]));
       var pk = loop(a.pts, lt, L[0] + .3, 99, 1.2, 'req') + loop(b.pts, lt, L[1], 99, 1.2, 'mine');

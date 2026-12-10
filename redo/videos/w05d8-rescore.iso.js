@@ -171,8 +171,8 @@
       over += col(1, 'full vectors rank', 'violet', inA(lt, f(0, .45)));
       over += col(2, 'RAM short? full ones on disk', 'plain', inA(lt, f(0, .8)));
       over += col(4, 'Qdrant test, no rescore', 'plain', inA(lt, f(1, .2)), 'file');
-      over += col(5, '3,072 numbers: 76–77% kept', 'mint', inA(lt, f(1, .6)));
-      over += col(6, '512 numbers: 53–55% kept', 'danger', inA(lt, f(2, .3)));
+      over += col(5, '3,072 numbers: 76 to 77% kept', 'mint', inA(lt, f(1, .6)));
+      over += col(6, '512 numbers: 53 to 55% kept', 'danger', inA(lt, f(2, .3)));
       return { links: '', ents: ents, packets: '', over: over };
     },
 

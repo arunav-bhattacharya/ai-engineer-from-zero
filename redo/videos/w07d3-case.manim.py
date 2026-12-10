@@ -202,5 +202,5 @@ class CaseFacts(Scene):
         mk = VGroup(mark(True).next_to(ans[0], RIGHT, buff=0.2), mark(True).next_to(ans[1], RIGHT, buff=0.2), mark(False).next_to(ans[2], RIGHT, buff=0.2))
         self.go(s, 2, LaggedStart(*[AnimationGroup(FadeIn(a), FadeIn(m)) for a, m in zip(ans, mk)], lag_ratio=0.5), rt=1.8)
         self.go(s, 3, FadeIn(T("Test the facts. Let the words vary.", 40, GREEN).to_edge(DOWN, buff=1.1)))
-        self.go(s, 4, FadeIn(T("Next: code checks score every answer.", 28, DIM).to_edge(DOWN, buff=0.45)))
+        self.go(s, 4, FadeIn(T("Next: where cases come from.", 28, DIM).to_edge(DOWN, buff=0.45)))
         self.close(s)

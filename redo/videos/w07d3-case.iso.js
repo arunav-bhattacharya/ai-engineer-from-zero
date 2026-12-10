@@ -150,7 +150,7 @@
       over += bub(268, -150, 'The late fee is $30.', 'bot', 'right', inA(lt, L[2] + .3), 170, 'bl');
       over += bub(268, -96, 'You pay a $30 fee.', 'bot', 'right', inA(lt, L[2] + 1.3), 170, 'bl');
       over += rail('Test the facts. Let the words vary.', 'ink', inA(lt, L[3]));
-      over += fade(P({ x: 210, y: 112, text: 'next: code checks score every answer', tone: 'sand' }), inA(lt, L[4]));
+      over += fade(P({ x: 210, y: 112, text: 'next: where cases come from', tone: 'sand' }), inA(lt, L[4]));
       pk = loop(a.pts, lt, L[1], 99, 1.2, 'mine') + loop(c.pts, lt, L[1], 99, 1.2, 'msg', false, 'rect') + loop(d.pts, lt, L[1] + .6, 99, 1.2, 'mine') + loop(b.pts, lt, L[2], 99, 1.2, 'mine');
     }
     return { links: links, ents: ents, packets: pk, over: over };
