@@ -67,13 +67,36 @@ def lids(h):
 def _svg(paths):
     return ('<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" '
             f'stroke-linecap="round" stroke-linejoin="round">{paths}</svg>')
-# Lucide icons (ISC licence): triangle-alert (mistake), lightbulb (analogy), coffee (the JVM), briefcase (at work)
+# Lucide icons (ISC licence): triangle-alert (mistake), lightbulb (analogy), briefcase (at work). The JVM cup is our own drawing,
+# a steaming cup in the spirit of the Java mark (a wide bowl on a curved saucer, a small steam curl on the left and a tall one on the right).
 ICON = {
     "warn": _svg('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
     "tip": _svg('<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>'),
-    "insight": _svg('<path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>'),
+    "insight": _svg('<path d="M4.6 12.2h12v2.6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.6 13.2h.8a2 2 0 0 1 0 4h-1.4"/><path d="M2.8 21.4c3 1.3 13.4 1.3 16.4 0"/>'
+                    '<path d="M8.9 10.2c-1.4-1-1-2 .2-2.9s1.3-2-.1-3"/><path d="M12.6 10.2c-2-1.4-1.5-3 .2-4.2s2-3 .2-4.6"/>'),
     "next": _svg('<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>'),
 }
+# Card heads in Practice and Recap (Lucide icons, ISC licence): pen-line, code-xml, target, message-circle-more, circle-help,
+# list-checks, book-a, telescope, link. The head is an icon tile and a title on a band of the tray tone (lesson.css .khead), like the
+# callout heads; search_index.py skips it by class. A fold's head is its <summary> (tag="summary"): the count, then the arrow.
+KICON = {
+    "worked": _svg('<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>'),
+    "code": _svg('<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>'),
+    "task": _svg('<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.6"/>'),
+    "explain": _svg('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/>'),
+    "check": _svg('<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>'),
+    "recap": _svg('<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>'),
+    "terms": _svg('<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 4-7 4 7"/><path d="M9.1 11h5.7"/>'),
+    "deeper": _svg('<path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44"/><path d="m13.56 11.747 4.332-.924"/>'
+                   '<path d="m16 21-3.105-6.21"/><path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z"/>'
+                   '<path d="m6.158 8.633 1.114 4.456"/><path d="m8 21 3.105-6.21"/><circle cx="12" cy="13" r="2"/>'),
+    "sources": _svg('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
+}
+def khead(kind, title, small="", tag="div"):
+    return (f'<{tag} class="khead"><span class="khead__icon" aria-hidden="true">{KICON[kind]}</span><span class="khead__title">{title}</span>'
+            + (f"<small>{small}</small>" if small else "") + f"</{tag}>")
+def ksub(kind, title):
+    return f'<div class="ksub"><span aria-hidden="true">{KICON[kind]}</span><span>{title}</span></div>'
 def callout(kind, title, body):
     """A callout card: a head band (icon tile and title) over the body. search_index.py skips the icon and title by class."""
     return (f'<div class="ido-callout ido-callout--{kind}"><div class="ido-callout__head"><span class="ido-callout__icon" aria-hidden="true">{ICON[kind]}</span>'
@@ -150,31 +173,31 @@ card("picture", "The picture to keep", f'<section class="extra ido-card" id="pic
 group_close()
 group_open("practice", "Practice", plural(len(X["code"]), "code file") + " · 1 task · " + plural(len(X["check"]), "question"), "g-practice")
 steps = "".join(f'<li><div class="prose">{lids(w["say"])}</div>' + (f'<div class="code"><pre>{w["code"]}</pre></div>' if w["code"] else "") + "</li>" for w in X["worked"]["steps"])
-card("worked", "Worked example", f'<section class="extra ido-card" id="worked"><div class="ido-eyebrow">Worked example</div><h3>{esc(X["worked"]["title"])}</h3><ol class="worked">{steps}</ol></section>')
+card("worked", "Worked example", f'<section class="extra ido-card" id="worked">{khead("worked", "Worked example")}<h3>{esc(X["worked"]["title"])}</h3><ol class="worked">{steps}</ol></section>')
 tabs = "".join(f'<button data-tab="c{i}" aria-pressed="{str(i == 0).lower()}">{esc(c["title"])}</button>' for i, c in enumerate(X["code"]))
 panes = "".join(f'<div class="code" data-pane="c{i}"{" hidden" if i else ""}><div class="code__bar"><b class="code__tab">{esc(c["title"])}</b><span>{esc(c["run"])}</span></div><pre>{c["html"]}</pre></div>' for i, c in enumerate(X["code"]))
-card("code", "The code", f'<section class="extra ido-card codeset" id="code"><div class="ido-eyebrow">The code</div><div class="tabs seg" role="group">{tabs}</div>{panes}'
+card("code", "The code", f'<section class="extra ido-card codeset" id="code">{khead("code", "The code")}<div class="tabs seg" role="group">{tabs}</div>{panes}'
      f'{callout("insight", "For JVM engineers", lids(X["kotlin"]))}</section>')
 card("mistake", "Common mistake", f'<section class="extra ido-card" id="mistake">{callout("warn", "Common mistake", lids(X["mistake"]))}{callout("next", "At work", lids(X["tieIn"]))}</section>')
 T = X["task"]
-card("task", "Your task", f'<section class="extra ido-card" id="task"><div class="ido-eyebrow">Your task</div><h3>{T["title"]}</h3><div class="prose"><ol>' + "".join(f"<li>{s}</li>" for s in T["steps"]) + "</ol>"
+card("task", "Your task", f'<section class="extra ido-card" id="task">{khead("task", "Your task")}<h3>{T["title"]}</h3><div class="prose"><ol>' + "".join(f"<li>{s}</li>" for s in T["steps"]) + "</ol>"
      + "<p><b>Hints</b></p><ul>" + "".join(f"<li>{h}</li>" for h in T["hints"]) + f'</ul><p><b>Done when:</b> {T["doneWhen"]}</p></div></section>')
 E = X["explainBack"]
-card("explain", "Explain it back", f'<section class="extra ido-card explain" id="explain"><div class="ido-eyebrow">Explain it back</div><p class="prose">{C.inline(E["prompt"])}</p><textarea aria-label="Your explanation"></textarea>'
+card("explain", "Explain it back", f'<section class="extra ido-card explain" id="explain">{khead("explain", "Explain it back")}<p class="prose">{C.inline(E["prompt"])}</p><textarea aria-label="Your explanation"></textarea>'
      f'<details><summary>Compare with a model answer</summary><p class="prose">{C.inline(E["answer"])}</p></details></section>')
 # The assessment ends Practice (its id stays "check", the part name that search_index.py indexes)
-card("check", "Assessment", f'<details class="extra ido-card fold" id="check"><summary><span class="ido-eyebrow">Assessment</span><small>{plural(len(X["check"]), "question")}</small></summary>' + "".join(quiz(q) for q in X["check"]) + "</details>")
+card("check", "Assessment", f'<details class="extra ido-card fold" id="check">{khead("check", "Assessment", plural(len(X["check"]), "question"), "summary")}' + "".join(quiz(q) for q in X["check"]) + "</details>")
 group_close()
 group_open("recap-resources", "Recap and resources", plural(len(X["recap"]), "recap point") + " · " + plural(len(X["terms"]), "term") + " · " + plural(len(X["sources"]), "source"), "g-recap", fold=True)
 checks = "".join('<div class="ido-check is-done"><span class="ido-check__box"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span>' + r + "</span></div>" for r in X["recap"])  # one text item, so code inside can wrap
-card("recap", "Recap", f'<section class="extra ido-card" id="recap"><div class="ido-eyebrow">Recap</div><div style="display:grid;gap:9px;margin-top:8px">{checks}</div></section>')
-# Key terms: a grid of term cards (a list of terms and their meanings, so screen readers say "term" and "definition")
+card("recap", "Recap", f'<section class="extra ido-card" id="recap">{khead("recap", "Recap")}<div style="display:grid;gap:9px">{checks}</div></section>')
+# Key terms: a ledger, one numbered line per term (a list of terms and their meanings, so screen readers say "term" and "definition")
 terms = "".join(f'<div class="term"><dt>{esc(t["term"])}</dt><dd>{C.inline(t["plain"])}</dd></div>' for t in X["terms"])
-card("terms", "Key terms", f'<section class="extra ido-card" id="terms"><div class="ido-eyebrow">Key terms</div><dl class="terms">{terms}</dl></section>')
+card("terms", "Key terms", f'<section class="extra ido-card" id="terms">{khead("terms", "Key terms", plural(len(X["terms"]), "term"))}<dl class="terms">{terms}</dl></section>')
 D = X["deeper"]
 src = "".join(f'<li><a href="{esc(s["url"])}" target="_blank" rel="noopener">{esc(s["title"])}</a></li>' for s in X["sources"])
-card("deeper", "Go deeper and sources", f'<section class="extra ido-card" id="deeper"><details class="fold"><summary><span class="ido-eyebrow">Go deeper</span><small>{D["minutes"]} min</small></summary><div class="prose">{lids(D["html"])}</div></details>'
-     f'<div class="ido-eyebrow" style="margin-top:14px">Sources</div><ul class="prose">{src}</ul></section>')
+card("deeper", "Go deeper and sources", f'<section class="extra ido-card" id="deeper"><details class="fold">{khead("deeper", "Go deeper", str(D["minutes"]) + " min", "summary")}<div class="prose">{lids(D["html"])}</div></details>'
+     f'{ksub("sources", "Sources")}<ul class="prose">{src}</ul></section>')
 group_close()
 def toc_li(tid, mark, label): return f'<li><a href="#{tid}"><span class="tn">{mark}</span><span>{esc(label)}</span></a></li>'
 tocl, k = [], 0
@@ -183,7 +206,7 @@ while k < len(toc):
     if not grp: tocl.append(toc_li(*toc[k][:3])); k += 1; continue
     kids = []
     while k < len(toc) and toc[k][3] == grp: kids.append(toc_li(*toc[k][:3])); k += 1
-    tocl.append(f'<li class="toc-group {grp[2]}"><a href="#{grp[0]}"><span class="tn"><i class="g-dot" aria-hidden="true"></i></span><span>{esc(grp[1])}</span></a><ol>{"".join(kids)}</ol></li>')
+    tocl.append(f'<li class="toc-group {grp[2]}"><a href="#{grp[0]}"><span>{esc(grp[1])}</span></a><ol>{"".join(kids)}</ol></li>')
 tocs = '<ol>' + "".join(tocl) + '</ol>'
 
 # Course contents

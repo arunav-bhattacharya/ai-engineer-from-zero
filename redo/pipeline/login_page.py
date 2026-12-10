@@ -1,6 +1,6 @@
 """Build the sign-in page: web/login/index.html, served at /login by the worker.
 
-Same look as the landing page and the lesson pages: ds.css tokens, Comfortaa, ink outlines, the brand mark in the
+Same look as the landing page and the lesson pages: ds.css tokens, Instrument Sans, ink outlines, the brand mark in the
 header. It takes the learner's saved style from the shared Style menu (style.js: theme, colour palette, text font and
 size, kept in localStorage), so it looks like the page they came from; it shows only the theme switch, not the menu.
 The sign-in flow is Google Identity Services: the button
@@ -27,7 +27,7 @@ html, body { margin: 0; background: var(--paper); color: var(--ink); }
 :root { --text-scale: 1.1; --tz: calc(var(--text-scale) / 1.1); }  /* Medium before style.js reads the saved size; --tz is 1 at Medium */
 [data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
-body { font-family: var(--text-font, Comfortaa, system-ui, sans-serif); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+body { font-family: var(--text-font, "Instrument Sans", system-ui, sans-serif); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
 a { color: inherit; }
 .top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 54px; padding: 0 18px; background: var(--paper); box-shadow: 0 1px 0 var(--line), 0 8px 18px -16px #503c2373; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
@@ -94,7 +94,7 @@ afzStyle.on(function (what) { if (what === 'theme' && started) button(); });
 """
 
 page = f"""<!doctype html>
-<html lang="en" data-theme="light" data-dfont="Comfortaa" data-tfont="Comfortaa">
+<html lang="en" data-theme="light" data-dfont="Comfortaa" data-tfont="Instrument Sans">
 <head>
 <meta charset="utf-8">
 <script>try{{if(localStorage.getItem('afz-theme')==='dark')document.documentElement.dataset.theme='dark'}}catch(e){{}}</script>
@@ -103,7 +103,7 @@ page = f"""<!doctype html>
 <title>Sign in · AI Engineer, from zero</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M16 3 28 10v12L16 29 4 22V10z%22 fill=%22%23cbbae6%22 stroke=%22%23222%22 stroke-width=%222%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400..700&family=Instrument+Sans:wght@400..700&display=swap">
 <style>{(SITE / "ds.css").read_text()}
 {(SITE / "style.css").read_text()}
 {CSS}</style>

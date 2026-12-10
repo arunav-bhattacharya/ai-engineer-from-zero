@@ -22,7 +22,7 @@ LABEL = {"picture": "The picture to keep", "worked": "Worked example", "code": "
          "terms": "Key terms", "deeper": "Go deeper"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 SKIP = {"script", "style", "svg", "button", "video", "audio", "title"}
-SKIPCLS = {"ido-eyebrow", "eyebrow-row", "ido-callout__icon", "ido-callout__title", "ido-tag", "vid__cap", "code__bar"}
+SKIPCLS = {"ido-eyebrow", "eyebrow-row", "ido-callout__icon", "ido-callout__title", "ido-tag", "vid__cap", "code__bar", "khead", "ksub"}
 BLOCK = {"p", "li", "div", "h1", "h2", "h3", "h4", "pre", "tr", "td", "th", "dt", "dd", "section", "article",
          "details", "summary", "ol", "ul", "table", "figure", "figcaption", "blockquote", "br", "b", "strong"}
 OWN_HEAD = re.compile(r"^(sec-\d+|v-[\w-]+|worked|task)$")  # these parts have their own title; the rest use LABEL

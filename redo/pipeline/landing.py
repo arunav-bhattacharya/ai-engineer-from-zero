@@ -2,7 +2,7 @@
 
 It reads the course plan (web/data/course-full.json: sections, lesson titles and minutes) and the lessons that have a
 page in web/redo (their time and their videos). Public page: titles only, never lesson content. Same look as the
-lesson pages: ds.css tokens, Comfortaa, ink outlines, the object library, and the shared Style menu (style.js), so a
+lesson pages: ds.css tokens, Instrument Sans (Comfortaa in the diagrams), ink outlines, the object library, and the shared Style menu (style.js), so a
 learner's fonts, colours and text size show here too.
 The course map numbers the sections 1 to 15 and the lessons 1 to 121 in course order; the Python appendix is section A
 with lessons A1 to A7 (it is not part of the daily order). Each section shows its time: the minutes of its lessons
@@ -322,7 +322,7 @@ CSS = r"""
 html, body { margin: 0; background: var(--paper); color: var(--ink); }
 [data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
-body { font-family: var(--text-font, Comfortaa, system-ui, sans-serif); line-height: 1.6; }
+body { font-family: var(--text-font, "Instrument Sans", system-ui, sans-serif); line-height: 1.6; }
 a { color: inherit; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 54px; padding: 0 18px; background: var(--paper); box-shadow: 0 1px 0 var(--line), 0 8px 18px -16px #503c2373; }
@@ -488,7 +488,7 @@ video_stat = (f'<div class="ido-card stat"><b>{n_videos}</b><span>short videos, 
               f'<div class="ido-card stat"><b>{len(LIVE & set(LESSONS))}</b><span>lessons with a diagram tour, audio and video</span></div>')
 
 page = f"""<!doctype html>
-<html lang="en" data-theme="light" data-dfont="Comfortaa" data-tfont="Comfortaa">
+<html lang="en" data-theme="light" data-dfont="Comfortaa" data-tfont="Instrument Sans">
 <head>
 <meta charset="utf-8">
 <script>(function(){{var h=location.hash.slice(1);if(h&&!/^(map|how|top|progress)$/.test(h))location.replace('/app'+location.hash);
@@ -498,7 +498,7 @@ try{{if(localStorage.getItem('afz-theme')==='dark')document.documentElement.data
 <meta name="description" content="A course for backend engineers: one short lesson a day on models, RAG, evals, agents and shipping, with diagrams, audio and video.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M16 3 28 10v12L16 29 4 22V10z%22 fill=%22%23cbbae6%22 stroke=%22%23222%22 stroke-width=%222%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..800&family=Comfortaa:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..800&family=Comfortaa:wght@400..700&family=Instrument+Sans:wght@400..700&display=swap">
 <style>{(SITE / "ds.css").read_text()}
 {(SITE / "style.css").read_text()}
 {CSS}</style>

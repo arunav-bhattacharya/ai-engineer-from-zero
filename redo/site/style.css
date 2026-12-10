@@ -1,55 +1,62 @@
 /* The Style menu and the header buttons beside it: the lesson pages and the landing page share this file
    (build_page.py inlines it after ds.css; style.js runs the menu; stylepop.html is its markup). */
 .style-wrap { position: relative; display: flex; align-items: center; gap: 8px; }
-.stylebtn { width: 36px; height: 32px; display: grid; place-items: center; padding: 0; border: 1.2px solid var(--ink-2); border-radius: 8px; background: var(--next-tile); box-shadow: var(--shadow-ghost); color: var(--ink); cursor: pointer; }
-.stylebtn[aria-expanded="true"] { background: var(--green); border-color: var(--ink); box-shadow: var(--shadow-pop); }
-.switch { position: relative; width: 44px; height: 25px; border-radius: 13px; border: 1.2px solid var(--ink-2); background: var(--next-tile); box-shadow: var(--shadow-ghost); cursor: pointer; padding: 0; }
-.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: var(--ink); transition: transform .25s; }
+.stylebtn { width: 36px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; box-shadow: none; color: var(--ink-2); cursor: pointer; }
+.stylebtn:hover { background: var(--card-2); color: var(--ink); }
+.stylebtn[aria-expanded="true"] { background: var(--accent-wash); color: var(--ink); }
+.switch { position: relative; width: 44px; height: 25px; border-radius: 13px; border: 1px solid var(--line-strong); background: transparent; box-shadow: none; cursor: pointer; padding: 0; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: var(--ink-2); transition: transform .25s; }
 [data-theme="dark"] .switch::after { transform: translateX(19px); }
 .stylebtn:focus-visible, .switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* the search button and panel (search.js adds their first look) follow the same quiet controls */
+.style-wrap .srch-btn { border: 0; background: transparent; box-shadow: none; color: var(--ink-2); }
+.style-wrap .srch-btn:hover { background: var(--card-2); color: var(--ink); }
+.srch .srch__panel { background: var(--paper); border: 1px solid var(--line-strong); box-shadow: 0 24px 48px -28px #00000066; }
+/* a phone: narrower buttons, so the name in the header keeps to two lines */
+@media (max-width: 480px) { .style-wrap { gap: 2px; } .stylebtn { width: 32px; } .top { gap: 8px; padding: 0 12px; } }
 
 /* Style menu */
-.stylepop { position: absolute; top: calc(100% + 10px); right: 0; width: min(384px, calc(100vw - 24px)); max-height: min(86vh, 760px); overflow-y: auto; padding: 12px 14px 14px; display: grid; gap: 0; background: var(--card); border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: inset 0 1px 0 #ffffff59, 0 26px 50px -20px #3c281499; scrollbar-width: thin; }
+.stylepop { position: absolute; top: calc(100% + 10px); right: 0; width: min(384px, calc(100vw - 24px)); max-height: min(86vh, 760px); overflow-y: auto; padding: 12px 14px 14px; display: grid; gap: 0; background: var(--paper); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: 0 24px 48px -28px #00000066; scrollbar-width: thin; }
 .stylepop[hidden] { display: none; }
 .stylepop__head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; }
-.stylepop__head b { font-size: 14px; font-weight: var(--w-head, 600); }
+.stylepop__head b { font-size: 14px; font-weight: 600; }
 .stylepop__small { height: 26px; padding: 0 10px; font-size: 11px; }
 /* three sections (Text, Colours, Audio and video), each a short stack with a hairline above it */
-.sp-sec { display: grid; gap: 8px; padding: 11px 0 12px; border-top: 1px solid var(--line); }
+.sp-sec { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--hair); }
 .sp-sec:last-child { padding-bottom: 0; }
 .sp-row { display: flex; align-items: center; gap: 8px; min-height: 26px; }
 .sp-row > .seg, .sp-row > .sp-link { margin-left: auto; }
-.sp-row > .ido-eyebrow { color: var(--ink); }
+.sp-row > .ido-eyebrow { color: var(--muted); }
 .sp-link { border: 0; background: none; padding: 2px 0; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); cursor: pointer; }
 .sp-link:hover { text-decoration-color: currentColor; }
 .palbar__mode, .fontbar__now { font-size: 11px; color: var(--muted); }
 .fontbar__now { margin-top: -2px; }
 /* fonts: a 3-column list of names drawn in their own face */
 .fontbar__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-height: 158px; overflow-y: auto; padding: 2px 4px 4px 2px; scrollbar-width: thin; }
-.fchip { position: relative; min-width: 0; height: 34px; padding: 0 8px; display: flex; align-items: center; gap: 5px; text-align: left; border: 1.2px solid var(--line-strong); border-radius: 8px; background: var(--next-tile); box-shadow: var(--shadow-ghost); color: var(--ink); cursor: pointer; }
+.fchip { position: relative; min-width: 0; height: 34px; padding: 0 8px; display: flex; align-items: center; gap: 5px; text-align: left; border: 1px solid var(--line-strong); border-radius: 8px; background: transparent; box-shadow: none; color: var(--ink); cursor: pointer; }
 .fchip b { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fchip > i { position: absolute; top: -6px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; font: 700 8.5px/1 var(--font-mono); font-style: normal; background: var(--ink); color: var(--paper); box-shadow: 0 0 0 2px var(--card); }
 .fchip > i:last-of-type { right: -5px; } .fchip > i:nth-last-of-type(2) { right: 13px; }
 .fontbar__now i { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-right: 4px; border-radius: 50%; font: 700 8px/1 var(--font-mono); font-style: normal; background: var(--ink); color: var(--paper); vertical-align: -2px; }
-/* colours: a 4-column grid of swatch tiles */
-.palbar__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 2px; }
-/* the diagram floor grid takes the palette's tint (bundle.js draws it in the house tan, which a presentation attribute sets, so CSS wins) */
+/* colours: the nine themes in a 3-column grid of swatch tiles (paper, accent, ink) */
+.palbar__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 2px; }
+/* the diagram floor grid takes the theme's tint (bundle.js draws it in the house tan, which a presentation attribute sets, so CSS wins) */
 pattern#ido-iso-grid path { stroke: var(--grid-line); }
-.pchip { min-width: 0; display: grid; gap: 5px; padding: 6px 6px 5px; border: 1.2px solid var(--line-strong); border-radius: 9px; background: var(--next-tile); box-shadow: var(--shadow-ghost); color: var(--ink); font: inherit; font-size: 11px; font-weight: 500; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.pchip__sw { display: flex; height: 14px; border: 1.2px solid var(--ink-2); border-radius: 5px; overflow: hidden; }
+.pchip { min-width: 0; display: grid; gap: 5px; padding: 6px 6px 5px; border: 1px solid var(--line-strong); border-radius: 8px; background: transparent; box-shadow: none; color: var(--ink); font: inherit; font-size: 11px; font-weight: 500; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.pchip__sw { display: flex; height: 14px; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; }
 .pchip__sw i { flex: 1; }
-.fchip[aria-pressed="true"], .pchip[aria-pressed="true"] { background: var(--green); border-color: var(--ink); box-shadow: var(--shadow-pop); }
+.fchip[aria-pressed="true"], .pchip[aria-pressed="true"] { background: var(--accent-wash); border-color: var(--accent-mark); box-shadow: none; }
 .fchip:focus-visible, .pchip:focus-visible, .sp-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 /* segmented controls */
-.seg { display: inline-flex; border: 1.2px solid var(--ink-2); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-ghost); }
-.seg button { min-height: 26px; padding: 0 10px; border: 0; background: var(--next-tile); font: inherit; font-size: 11.5px; font-weight: 500; color: var(--ink); cursor: pointer; }
-.seg button + button { border-left: 1.2px solid var(--ink-2); }
-.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--green); font-weight: 600; }
-.seg button:disabled { color: var(--muted); cursor: not-allowed; background: repeating-linear-gradient(135deg, var(--next-tile) 0 5px, var(--card-2) 5px 10px); }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; box-shadow: none; }
+.seg button { min-height: 26px; padding: 0 10px; border: 0; background: transparent; font: inherit; font-size: 11.5px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line-strong); }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--accent-wash); font-weight: 600; }
+.seg button:disabled { color: var(--muted); cursor: not-allowed; background: repeating-linear-gradient(135deg, var(--paper) 0 5px, var(--card-2) 5px 10px); }
 .seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
 /* A stepper: minus, the current value, plus (the score level) */
 .seg--step button { min-width: 30px; font-size: 14px; font-weight: 600; }
-.seg--step output { display: grid; place-items: center; min-width: 76px; padding: 0 8px; font-size: 11.5px; font-weight: 600; background: var(--next-tile); border-left: 1.2px solid var(--ink-2); border-right: 1.2px solid var(--ink-2); }
+.seg--step output { display: grid; place-items: center; min-width: 76px; padding: 0 8px; font-size: 11.5px; font-weight: 600; background: transparent; border-left: 1px solid var(--line-strong); border-right: 1px solid var(--line-strong); }
 .seg--step output + button { border-left: 0; }
 .seg--fill { display: flex; }
 .seg--fill button { flex: 1 1 auto; padding: 0 4px; font-size: 11px; }
