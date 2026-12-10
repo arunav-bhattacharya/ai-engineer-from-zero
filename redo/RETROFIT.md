@@ -174,3 +174,24 @@ Take only the scene file from the commit, never the whole lesson: `golive.sh` co
 1. `git checkout SHA -- redo/site/scenes/LID.js`
 2. `$PY redo/pipeline/lesson.py LID build stage` and look at the changed steps, light and dark.
 3. Commit, then publish with the next go-live (every live page is rebuilt there).
+
+## 8. End-of-redo fixes (open now)
+
+Every lesson is live (45d10be4), so this last list is open. Use the same steps as the retrofit pass above: one pass per lesson, every item that touches it, one round of takes, one render per video. Send "LID fix ready: SHA" to the parent. Lab files changed on a week branch reach the site only when the parent commits them in the go-live script, so name every changed lab file in the message.
+
+1. Week and day words that `coursetime.py` misses. Run `python3 redo/pipeline/weekwords.py LID`. The first scan found 278 hits. Read each one:
+   - Course time becomes the lesson name, or the section name where the text means the whole section: "this week", "Week 7's judge", "the Week 12 checkpoint", "the week in one path".
+   - Story time stays: "its first week in production", "practice this week" in a plan for the reader's own job search, example data.
+   - Code on the page and in labs/ counts too: "# the Week 11 model", a table column of week numbers (use lesson ids there). Change the matching lab file in the same commit.
+   - Spoken hits need a new take (Listen, tour) or a new take and a render (video). Spoken hits at the first scan: w01d1 (Listen 2, video 7), w01d6 (Listen, tour), w01d7, w02d5 (Listen, video), w02d8 (video), w03d7 (Listen, tour), w05d1, w05d8, w05d9, w06d5, w06d6, w06d9, w07d1 (Listen, tour, video), w07d6 (tour), w08d2, w09d7 (2), w11d7 (Listen 7, tour), w11d11 (tour), w14d7.
+   - Page only, the most hits: w10d7 (27), w11d7 (21), w10d9 (19), w10d10 (18), w12d1 (13), w10d2 (10), w10d3 (9).
+   - w00s: the course map names its weeks on purpose. Keep the map labels; fix only the course time in its sentences.
+2. The `coursetime.py` hits that remain (23 lessons): run `python3 redo/pipeline/coursetime.py LID` and read each hit. "tomorrow" and "yesterday" inside a story or example data stay; "last week", "the last lesson", "lesson 4" and "lesson one" as course references become lesson names.
+3. w03d7 (Week 6): tour step 0 "This week ends with one small app" (T_w03d7_0). Say "This section ends ..." and voice it again.
+4. w01d8 (Week 6): V_w01d8-context_00_03_1, the live take, is fast (9 words in 1.6 s). Voice it again and render the video again.
+5. w02d7 (Week 5): Listen chapter 2, paragraph 2 says "come from lessons one and six". Name the lessons and voice it again. The two voiced "Here's" lines in the same Listen stay (section 4).
+6. w13d5 (Week 8): "Say why, not how." is heard as "Say, why not how?" (Listen P_w13d5_02_01, page, tour). Reword it, for example "Give the reason, not the steps.", and voice it again.
+7. w13d4 (Week 8, optional): Listen P_w13d4_06_01 and P_w13d4_07_01 say "follow Run it exactly"; the tour says "follow the Run it section exactly". Make them match.
+8. Lab files with course time (Week 9 for w12 and w14, Week 8 for labs/w10 if any): labs/helper/checkpoint.sh "# The Week 12 checkpoint" (and the w12d7 page), labs/helper/DESIGN.md and labs/helper/docs/adr/0001-workflow-first.md "the Week 6 bot" (and the w12d2 page), labs/w12/README.md, labs/w14/fillers.py "# the Week 11 model" (and the w14d6 page). Run `grep -rn -E "Week [0-9]+" labs/` for the rest.
+
+Owner's question still open: the "On this page" number contrast (section 7).
