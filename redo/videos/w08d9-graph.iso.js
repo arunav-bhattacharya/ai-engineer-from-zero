@@ -32,7 +32,7 @@
   var R = function (i) { return { x: RX, y: RY + i * 32 }; };
   var PAY = 'Pay my power bill in full today.';
 
-  // the graph floor; o: old (Week 8 loop, no checkpointer), lost (all dim), rows (checkpoints), gate ('closed' | 'open'), hi {...}
+  // the graph floor; o: old (hand-written loop, no checkpointer), lost (all dim), rows (checkpoints), gate ('closed' | 'open'), hi {...}
   function floor(lt, o) {
     o = o || {}; var hi = o.hi || {}, dim = !!o.lost;
     var ur = D.Connect(Sy.user, Sy.route, { heads: 'end' }), ra = D.Connect(Sy.route, Sy.agent, { heads: 'end' }),
@@ -50,7 +50,7 @@
     var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
     var over = P({ x: USER_NAME.x, y: USER_NAME.y, text: 'Customer', icon: 'user', tone: tone('user') }) +
       P({ x: ROUTE_NAME.x, y: ROUTE_NAME.y, text: 'route', tone: hi.route ? 'violet' : 'plain' }) +
-      name(Sy.agent, o.old ? 'Your Week 8 loop' : 'agent', 'zap', tone('agent')) + name(Sy.tools, 'tools', null, tone('tools')) +
+      name(Sy.agent, o.old ? 'Your own loop' : 'agent', 'zap', tone('agent')) + name(Sy.tools, 'tools', null, tone('tools')) +
       name(Sy.approve, 'approve', null, hi.approve ? (o.gate === 'open' ? 'mint' : 'danger') : 'plain') + name(Sy.check, 'check', null, tone('check'));
     if (!o.old && rows) over += name(Sy.ck, 'Checkpointer: thread t7', 'database', tone('ck'));
     return { links: links, ents: ents, over: over, ur: ur, ra: ra, at: at, ap: ap, pt: pt, ac: ac };

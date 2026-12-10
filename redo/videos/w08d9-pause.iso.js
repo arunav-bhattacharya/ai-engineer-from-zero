@@ -27,7 +27,7 @@
   var win = function (lt, t0, t1) { return inA(lt, t0) * (1 - inA(lt, t1)); };
   var COL = function (k) { return { x: 260, y: -110 + 34 * k }; };
   function col(k, text, tone, a, icon) { return pill(COL(k).x, COL(k).y, text, tone, a, icon); }
-  // Week 7: trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
+  // trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
   var POS = [[-252, -14], [-112, 56], [28, -14]];
   var OBJ = { form: [G.form, D.Form], model: [G.model, D.Model], tool: [G.tool, D.Tool], receipt: [G.receipt, D.Receipt], dice: [G.dice, D.Dice],
     person: [G.person, D.Person], gate: [G.gate, D.Gate], ledger: [G.ledger, D.Ledger], app: [G.app, D.App], lens: [G.lens, D.Lens],
@@ -59,7 +59,7 @@
   var S = {
     pickup: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'A node' }, { k: 'form', n: 'The state', o: { lines: 3 } }, { k: 'ledger', n: 'Checkpointer', hi: true });
+      var r = trio(lt, { k: 'model', n: 'A node' }, { k: 'form', n: 'The state', o: { lines: 3 } }, { k: 'ledger', n: 'Checkpointer', hi: true, dx: 14 });
       r.over += col(0, 'saved after every node', 'violet', inA(lt, f(0, .6)));
       r.over += col(1, 'under a thread_id', 'plain', inA(lt, f(0, .9)));
       r.over += col(3, 'next turn: the new message', 'plain', inA(lt, f(1, .3)));
@@ -87,7 +87,7 @@
 
     copier: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, map = lt >= L[1];
-      var r = trio(lt, { k: 'form', n: map ? 'The state' : 'The case file', o: { lines: 3 } }, { k: 'person', n: map ? 'Checkpointer' : 'A clerk', hi: true }, { k: 'ledger', n: map ? 'Checkpoints by thread_id' : 'Copies by case number' });
+      var r = trio(lt, { k: 'form', n: map ? 'The state' : 'The case file', o: { lines: 3 } }, { k: 'person', n: map ? 'Checkpointer' : 'A clerk', hi: true }, { k: 'ledger', n: map ? 'Checkpoints by thread_id' : 'Copies by case number', dx: 64 });
       r.over += col(0, 'a copy after every desk', 'plain', inA(lt, f(0, .5)));
       r.over += col(1, 'filed by case number', 'plain', inA(lt, f(0, .9)));
       r.over += col(3, 'a copy = a checkpoint', 'violet', inA(lt, f(1, .35)));
@@ -98,7 +98,7 @@
     savers: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = lt < f(1, .4) ? 0 : (lt < f(1, .65) ? 1 : 2);
       var nm = ['InMemorySaver', 'SqliteSaver', 'PostgresSaver'][n];
-      var r = trio(lt, { k: 'model', n: 'The graph' }, { k: 'ledger', n: nm, hi: true, tone: n ? 'mint' : 'sand' }, { k: n ? 'table' : 'stopwatch', n: n ? 'A database' : 'Gone on stop', o: { rows: 3 } });
+      var r = trio(lt, { k: 'model', n: 'The graph' }, { k: 'ledger', n: nm, hi: true, tone: n ? 'mint' : 'sand' }, { k: n ? 'table' : 'stopwatch', n: n ? 'A database' : 'Gone on stop', dx: n ? 15 : 0, o: { rows: 3 } });
       r.over += col(0, 'in memory: fast', 'plain', inA(lt, f(0, .3)));
       r.over += col(1, 'forgets when it stops', 'danger', inA(lt, f(0, .8)));
       r.over += col(3, 'production: a database', 'violet', inA(lt, f(1, .3)));
@@ -129,7 +129,7 @@
 
     resume: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, yes = lt >= f(0, .6);
-      var r = trio(lt, { k: 'person', n: 'You: y' }, { k: 'gate', n: yes ? 'approved = true' : 'approve', o: { state: yes ? 'open' : 'closed' }, hi: true }, { k: 'tool', n: 'tools: the payment' });
+      var r = trio(lt, { k: 'person', n: 'You: y' }, { k: 'gate', n: yes ? 'approved = true' : 'approve', o: { state: yes ? 'open' : 'closed' }, hi: true }, { k: 'tool', n: 'tools: the payment', dx: 14 });
       r.over += col(0, 'the runner asks y or n', 'plain', inA(lt, f(0, .3)));
       r.over += col(1, 'Command(resume="yes")', 'violet', inA(lt, f(0, .85)));
       r.over += col(3, 'interrupt() returns "yes"', 'plain', inA(lt, f(1, .3)));
@@ -139,7 +139,7 @@
 
     rerun: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'ledger', n: 'Saved between nodes' }, { k: 'gate', n: 'approve, from line 1', o: { state: 'closed' }, hi: true, tone: 'sand' }, { k: 'person', n: 'Your answer' });
+      var r = trio(lt, { k: 'ledger', n: 'Saved between nodes', dx: -48 }, { k: 'gate', n: 'approve, from line 1', o: { state: 'closed' }, hi: true, tone: 'sand' }, { k: 'person', n: 'Your answer' });
       r.over += col(0, 'resume: the node runs again', 'sand', inA(lt, f(0, .5)));
       r.over += col(2, 'no restart mid-function', 'plain', inA(lt, f(1, .3)));
       r.over += col(3, 'now interrupt() answers', 'mint', inA(lt, f(1, .85)));

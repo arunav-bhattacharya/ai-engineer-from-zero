@@ -1,27 +1,27 @@
 {
  "slug": "w08d9-graph",
  "title": "Your agent as a LangGraph graph",
- "duration": 161.831,
+ "duration": 136.381,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION + FAMILIAR",
    "start": 0.0,
-   "end": 21.747,
+   "end": 18.297,
    "lines": [
     {
-     "start": 0.8,
-     "end": 8.802,
+     "start": 0.4,
+     "end": 7.602,
      "text": "Your agent asks for a yes before it pays. The customer goes to lunch. Then a deploy restarts the server."
     },
     {
-     "start": 9.752,
-     "end": 15.967,
+     "start": 8.002,
+     "end": 13.768,
      "text": "The chat lived in a Python list. So the list is gone, and the payment request is gone with it."
     },
     {
-     "start": 17.117,
-     "end": 20.547,
+     "start": 14.268,
+     "end": 17.697,
      "text": "So how does an agent wait for a person, across a restart? ..."
     }
    ]
@@ -29,27 +29,27 @@
   {
    "id": "file",
    "beat": "ANALOGY",
-   "start": 21.747,
-   "end": 51.97,
+   "start": 18.297,
+   "end": 44.47,
    "lines": [
     {
-     "start": 22.547,
-     "end": 29.184,
+     "start": 18.697,
+     "end": 24.984,
      "text": "Think of a case file that moves between desks. The file is the state, and each desk is a node."
     },
     {
-     "start": 30.134,
-     "end": 34.991,
+     "start": 25.384,
+     "end": 29.891,
      "text": "Routing slips say which desk is next. Those are the edges."
     },
     {
-     "start": 35.941,
-     "end": 43.517,
+     "start": 30.291,
+     "end": 37.517,
      "text": "After every desk, a clerk photocopies the file under the case number. That is the checkpointer, and the thread I D."
     },
     {
-     "start": 44.467,
-     "end": 50.77,
+     "start": 37.917,
+     "end": 43.87,
      "text": "And when a page needs a signature, the file waits in a tray. That tray is an interrupt."
     }
    ]
@@ -57,22 +57,22 @@
   {
    "id": "graph",
    "beat": "NAME + SHOW",
-   "start": 51.97,
-   "end": 73.217,
+   "start": 44.47,
+   "end": 62.017,
    "lines": [
     {
-     "start": 52.77,
-     "end": 58.797,
+     "start": 44.87,
+     "end": 50.547,
      "text": "Here is your agent as a Lang Graph graph. Five nodes, and each one comes from your own code."
     },
     {
-     "start": 59.747,
-     "end": 65.752,
+     "start": 50.947,
+     "end": 56.052,
      "text": "Route labels the message. Agent calls the model. Tools runs the tool calls."
     },
     {
-     "start": 66.702,
-     "end": 72.017,
+     "start": 56.452,
+     "end": 61.417,
      "text": "Approve waits for a person. And check runs gate two before a reply leaves."
     }
    ]
@@ -80,27 +80,27 @@
   {
    "id": "pause",
    "beat": "PREDICT + BREAK",
-   "start": 73.217,
-   "end": 104.879,
+   "start": 62.017,
+   "end": 87.979,
    "lines": [
     {
-     "start": 74.017,
-     "end": 79.716,
+     "start": 62.417,
+     "end": 67.766,
      "text": "Now the model asks to pay. The edge sends the call to approve, and interrupt stops the graph."
     },
     {
-     "start": 80.666,
-     "end": 86.883,
+     "start": 68.166,
+     "end": 73.583,
      "text": "The checkpointer saves the state. The server restarts. Later, the customer types yes."
     },
     {
-     "start": 88.033,
-     "end": 94.823,
+     "start": 74.083,
+     "end": 79.873,
      "text": "So where does the paused node carry on from? The line after interrupt? Make a guess."
     },
     {
-     "start": 98.023,
-     "end": 103.679,
+     "start": 82.173,
+     "end": 87.379,
      "text": "From its first line. Lang Graph saves only between nodes, so it runs approve again."
     }
    ]
@@ -108,22 +108,22 @@
   {
    "id": "guard",
    "beat": "GUARDRAIL",
-   "start": 104.879,
-   "end": 124.419,
+   "start": 87.979,
+   "end": 104.269,
    "lines": [
     {
-     "start": 105.679,
-     "end": 111.253,
+     "start": 88.379,
+     "end": 93.603,
      "text": "So change nothing before the pause. The payment runs later, in the tools node."
     },
     {
-     "start": 112.203,
-     "end": 117.953,
+     "start": 94.003,
+     "end": 99.303,
      "text": "Two more guardrails. Stream drafts as drafts, because the check can still replace them."
     },
     {
-     "start": 118.903,
-     "end": 123.219,
+     "start": 99.703,
+     "end": 103.669,
      "text": "And set your own step limit. The default is ten thousand and seven steps."
     }
    ]
@@ -131,17 +131,17 @@
   {
    "id": "hidden",
    "beat": "LIMITS",
-   "start": 124.419,
-   "end": 139.146,
+   "start": 104.269,
+   "end": 116.746,
    "lines": [
     {
-     "start": 125.219,
-     "end": 131.708,
+     "start": 104.669,
+     "end": 110.808,
      "text": "The framework also hides things. Wrapper classes build the request, so you no longer see it."
     },
     {
-     "start": 132.658,
-     "end": 137.946,
+     "start": 111.208,
+     "end": 116.146,
      "text": "And the history grows with every turn. Turn on tracing to see what goes to the model."
     }
    ]
@@ -149,22 +149,22 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 139.146,
-   "end": 161.831,
+   "start": 116.746,
+   "end": 136.381,
    "lines": [
     {
-     "start": 139.946,
-     "end": 148.631,
+     "start": 117.146,
+     "end": 125.331,
      "text": "So how does an agent wait for a person, across a restart? A checkpointer saves each thread, and interrupt pauses the graph."
     },
     {
-     "start": 149.581,
-     "end": 156.273,
+     "start": 125.731,
+     "end": 131.973,
      "text": "On resume, the node starts again from the top. So the pause comes first, and the payment comes after it."
     },
     {
-     "start": 157.223,
-     "end": 160.631,
+     "start": 132.373,
+     "end": 135.781,
      "text": "Next: state, nodes and edges, up close."
     }
    ]
