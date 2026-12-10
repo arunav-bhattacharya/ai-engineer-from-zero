@@ -179,7 +179,7 @@ class FewShot(Scene):
         s = "limits"; self.title(7, "Where it breaks")
         hd = T("Where does the picture break?", 44).to_edge(UP, buff=1.2)
         self.go(s, 0, Write(hd))
-        items = [(1, "A new agent remembers tomorrow. The model forgets after the call.", RED),
+        items = [(1, "A new agent remembers the next day. The model forgets after the call.", RED),
                  (2, "So you send the examples on every call, and pay for the tokens.", GOLD),
                  (3, "With message pairs, end with the real user input.", GREEN),
                  (4, "A fake assistant turn at the end is prefill: a 400 error.", RED),
