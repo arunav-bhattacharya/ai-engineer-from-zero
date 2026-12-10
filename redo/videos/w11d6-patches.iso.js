@@ -170,8 +170,9 @@
       var c = shop(lt, { paid: true, hiC: on(1) });
       var over = c.over;
       over += fade(P({ x: AL.coins.x + 4, y: AL.coins.y - 26, text: 'about 4,740 tokens, any file size', tone: 'mint' }), inA(lt, L[1] + .3));
-      over += rail('The model pays for squares', 'violet', inA(lt, L[2] + .3));
-      over += rail('Crop to what it needs. Check every number.', 'ink', inA(lt, L[3] + .3), 1);
+      over += rail('The model pays for squares', 'violet', span(lt, L[2] + .3, L[4]));
+      over += rail('Crop to what it needs. Check every number.', 'ink', span(lt, L[3] + .3, L[4]), 1);
+      over += rail('Next: send the image, and check the reply', 'sand', inA(lt, L[4]));
       var pk = trip(lt, c.L, 0.4) + loop(c.L.mc.pts, lt, 1.1, 99, 1.3, 'msg', false, 'rect');
       return { links: c.links, ents: c.ents, packets: pk, over: over };
     }

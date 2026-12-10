@@ -7,192 +7,197 @@
    "slug": "w11d6-patches",
    "title": "How a model reads an image, and what it costs",
    "after": 0,
-   "duration": 222.14
+   "duration": 196.735
   },
   {
    "slug": "w11d6-send",
    "title": "Sending an image, and checking what comes back",
    "after": 2,
-   "duration": 178.74
+   "duration": 180.64
   },
   {
    "slug": "w11d6-voice",
    "title": "Speech to text, voice agents, and card data",
    "after": 4,
-   "duration": 176.424
+   "duration": 178.024
   }
  ],
  "cues": {
   "w11d6-patches": [
    [
-    0.8,
-    6.08,
+    0.4,
+    5.33,
     "A customer uploads a phone photo of a paper bill. The file weighs three megabytes."
    ],
    [
-    7.03,
-    11.902,
+    5.73,
+    10.252,
     "A teammate asks a fair question. What does this one photo cost to send to the model?"
    ],
    [
-    13.302,
-    17.911,
+    10.952,
+    15.211,
     "Most people reach for the file size. A bigger file means a bigger bill."
    ],
    [
-    18.861,
-    21.517,
+    15.611,
+    18.267,
     "In about three minutes, we find out what the model really counts."
    ],
    [
-    23.517,
-    26.026,
+    19.267,
+    21.776,
     "Start with what you know from the lesson Tokens."
    ],
    [
-    26.976,
-    30.646,
+    22.176,
+    25.846,
     "A model reads tokens, and you pay for each one, in and out."
    ],
    [
-    31.596,
-    36.719,
+    26.246,
+    31.369,
     "For text, a tokenizer cuts the words into small pieces, a few characters at a time."
    ],
    [
-    37.669,
-    43.091,
+    31.769,
+    36.741,
     "A photo holds no characters at all. So something must turn pixels into tokens first."
    ],
    [
-    45.091,
-    47.803,
+    37.741,
+    40.453,
     "The obvious fix for cost: compress the photo."
    ],
    [
-    48.753,
-    54.867,
+    40.853,
+    46.617,
     "Save it at a lower quality, and the file drops to three hundred kilobytes. Ten times smaller."
    ],
    [
-    55.817,
-    64.112,
+    47.017,
+    54.612,
     "Send both copies, and read the token count of each. These file sizes are made up. The counts follow the real rule."
    ],
    [
-    65.062,
-    71.167,
+    55.012,
+    60.767,
     "Both copies cost about four thousand seven hundred forty tokens. Well, so much for compression."
    ],
    [
-    73.167,
-    76.431,
+    61.767,
+    65.031,
     "Picture a print shop with a scanner that charges by the tile."
    ],
    [
-    77.381,
-    82.282,
+    65.431,
+    70.332,
     "It lays a grid of small squares over your page, and it bills one coin per square."
    ],
    [
-    83.232,
-    89.939,
+    70.732,
+    77.089,
     "A heavy page and a thin page of the same size cost the same. A page too big for the glass shrinks first."
    ],
    [
-    90.889,
-    98.02,
+    77.489,
+    83.82,
     "Map it. The page is the image. Each tile is a square of twenty eight by twenty eight pixels."
    ],
    [
-    98.97,
-    103.727,
+    84.22,
+    88.627,
     "Each coin is one token. The glass is the size limit of the model."
    ],
    [
-    104.677,
-    110.803,
+    89.027,
+    94.803,
     "Where it breaks: the scanner copies exact text. The model reads the squares and makes a guess."
    ],
    [
-    112.803,
-    118.324,
+    95.803,
+    101.324,
     "Shrink it to one small image, one thousand pixels wide and one thousand pixels tall."
    ],
    [
-    119.274,
-    122.889,
+    101.724,
+    104.889,
     "Pause and guess. How many tokens does it cost?"
    ],
    [
-    124.289,
-    131.165,
+    107.189,
+    113.715,
     "Divide each side by twenty eight, and round up. Thirty six squares across, and thirty six down."
    ],
    [
-    132.115,
-    140.667,
+    114.115,
+    122.317,
     "Thirty six times thirty six makes one thousand two hundred ninety six tokens. The script in the lesson prints the same number."
    ],
    [
-    142.667,
-    145.57,
+    123.317,
+    126.22,
     "The name for the scanner part: a vision encoder."
    ],
    [
-    146.52,
-    151.898,
+    126.62,
+    131.998,
     "It cuts the image into patches, and it turns each patch into a vector, a list of numbers."
    ],
    [
-    152.848,
-    159.225,
+    132.398,
+    138.425,
     "The vectors go to the language model, right next to the text of your question. One patch is one token."
    ],
    [
-    160.175,
-    165.243,
+    138.825,
+    143.543,
     "The size of the file never enters the math. Only the width and the height count."
    ],
    [
-    167.243,
-    173.3,
+    144.543,
+    149.65,
     "So, is width times height the whole story? Not quite. Three limits."
    ],
    [
-    174.25,
-    183.309,
+    150.05,
+    158.759,
     "First, Claude shrinks a big image to fit its limit. On the Claude five point five models, one image stops at four thousand seven hundred eighty four tokens."
    ],
    [
-    184.259,
-    191.861,
+    159.159,
+    166.411,
     "Second, a crop of the amount box costs six hundred forty five tokens, about eighty six percent less. The card number stays out too."
    ],
    [
-    192.811,
-    199.612,
+    166.811,
+    173.262,
     "Third, too small breaks the reading. Tiny images, under about two hundred pixels, can make the model misread the numbers."
    ],
    [
-    201.612,
-    204.63,
+    174.262,
+    177.17,
     "Back to the teammate and the three megabyte photo."
    ],
    [
-    205.58,
-    210.444,
+    177.57,
+    182.025,
     "The answer: about four thousand seven hundred forty tokens, whatever the size of the file."
    ],
    [
-    211.394,
-    216.32,
+    182.425,
+    187.114,
     "The moral: the model pays for squares. The bytes of the file never count."
    ],
    [
-    217.47,
-    220.94,
+    187.614,
+    191.587,
     "So crop to what the model needs, and check every number that comes back."
+   ],
+   [
+    191.987,
+    196.135,
+    "Next, we send the image in a real request, and see what to check in the reply."
    ]
   ],
   "w11d6-send": [
@@ -262,38 +267,38 @@
     "So which images go wrong? The docs of Claude list known limits. Pause and guess."
    ],
    [
-    113.922,
-    126.257,
+    115.822,
+    128.157,
     "Pictures of low quality, rotated images, and images under two hundred pixels. Counts and positions are approximate. And Claude does not identify people, or tell if an image is A I generated."
    ],
    [
-    127.257,
-    135.169,
+    129.157,
+    137.069,
     "So treat extracted values like any input that you do not trust. The read bill script asks for JSON, and parses it."
    ],
    [
-    135.669,
-    144.791,
+    137.569,
+    146.691,
     "Then it flags any empty field, and any amount that is not a number, for a person to check. The amount must match the record of the biller before any money moves."
    ],
    [
-    145.791,
-    156.944,
+    147.691,
+    158.844,
     "Cost follows the patches. Take Opus five point five, at four dollars per million input tokens. One thousand images of one thousand by one thousand pixels cost about five dollars."
    ],
    [
-    157.344,
-    165.307,
+    159.244,
+    167.207,
     "PDFs work the same way. Claude reads each page as an image plus its text, at about fifteen hundred to three thousand text tokens per page."
    ],
    [
-    166.307,
-    173.155,
+    168.207,
+    175.055,
     "So put the image first and the question second, crop before you send, and check every field that comes back."
    ],
    [
-    173.555,
-    178.14,
+    175.455,
+    180.04,
     "Next: sound. Speech to text, and the voice agents that chain it."
    ]
   ],
@@ -364,43 +369,43 @@
     "When the three work one after another, each waits for the one before. Pause and guess. How much delay does the chain add?"
    ],
    [
-    117.577,
-    125.211,
+    119.177,
+    126.811,
     "Often two to four seconds. LiveKit, a vendor of a voice platform, says that a stream through all three stages can get under one second."
    ],
    [
-    126.211,
-    135.731,
+    127.811,
+    137.331,
     "Speech to speech models go further. They hear audio and answer in audio, with no text step between. OpenAI Realtime and Gemini Live work this way."
    ],
    [
-    136.131,
-    140.439,
+    137.731,
+    142.039,
     "They can get under five hundred milliseconds, but you get less control over each step."
    ],
    [
-    141.439,
-    148.796,
+    143.039,
+    150.396,
     "In payments, images and audio carry card data. Callers read card numbers aloud, and photos of statements show them."
    ],
    [
-    149.296,
-    159.548,
+    150.896,
+    161.148,
     "So crop or mask card numbers before an image leaves your system. Mask numbers in transcripts before you log them: the transcribe script keeps only the last four digits."
    ],
    [
-    159.948,
-    163.027,
+    161.548,
+    164.627,
     "Prefer a local model when recordings must stay inside."
    ],
    [
-    164.027,
-    171.405,
+    165.627,
+    173.005,
     "So audio becomes text first, a chain of three adds delay at each step, and card numbers get masked before any log."
    ],
    [
-    171.805,
-    175.824,
+    173.405,
+    177.424,
     "Next, in Inference optimization, you see how serving gets fast and cheap."
    ]
   ]
@@ -409,236 +414,240 @@
   "w11d6-patches": {
    "algieba": [
     [
-     0.8,
+     0.4,
      2.68
     ],
     [
-     4.18,
+     3.43,
      1.751
     ],
     [
-     7.03,
+     5.73,
      1.676
     ],
     [
-     9.406,
+     7.756,
      2.346
     ],
     [
-     13.302,
+     10.952,
      1.677
     ],
     [
-     15.679,
+     12.979,
      2.082
     ],
     [
-     18.861,
+     15.611,
      2.506
     ],
     [
-     23.517,
+     19.267,
      2.359
     ],
     [
-     26.976,
+     22.176,
      3.52
     ],
     [
-     31.596,
+     26.246,
      4.973
     ],
     [
-     37.669,
+     31.769,
      1.865
     ],
     [
-     40.434,
+     34.084,
      2.507
     ],
     [
-     45.091,
+     37.741,
      2.562
     ],
     [
-     48.753,
+     40.853,
      4.166
     ],
     [
-     53.619,
+     45.369,
      1.099
     ],
     [
-     55.817,
+     47.017,
      3.064
     ],
     [
-     59.581,
+     50.431,
      1.945
     ],
     [
-     62.226,
+     52.726,
      1.736
     ],
     [
-     65.062,
+     55.012,
      3.532
     ],
     [
-     69.294,
+     58.894,
      1.723
     ],
     [
-     73.167,
+     61.767,
      3.115
     ],
     [
-     77.381,
+     65.431,
      4.751
     ],
     [
-     83.232,
+     70.732,
      3.605
     ],
     [
-     87.537,
+     74.687,
      2.252
     ],
     [
-     90.889,
+     77.489,
      0.563
     ],
     [
-     92.353,
+     78.503,
      1.417
     ],
     [
-     94.469,
+     80.269,
      3.401
     ],
     [
-     98.97,
+     84.22,
      1.636
     ],
     [
-     101.306,
+     86.206,
      2.271
     ],
     [
-     104.677,
+     89.027,
      3.099
     ],
     [
-     108.477,
+     92.477,
      2.177
     ],
     [
-     112.803,
+     95.803,
      5.371
     ],
     [
-     119.274,
+     101.724,
      1.144
     ],
     [
-     121.318,
+     103.318,
      1.421
     ],
     [
-     124.289,
+     107.189,
      2.695
     ],
     [
-     127.684,
+     110.234,
      3.331
     ],
     [
-     132.115,
+     114.115,
      5.586
     ],
     [
-     138.4,
+     120.05,
      2.117
     ],
     [
-     142.667,
+     123.317,
      2.753
     ],
     [
-     146.52,
+     126.62,
      5.228
     ],
     [
-     152.848,
+     132.398,
      3.81
     ],
     [
-     157.358,
+     136.558,
      1.717
     ],
     [
-     160.175,
+     138.825,
      2.447
     ],
     [
-     163.323,
+     141.623,
      1.77
     ],
     [
-     167.243,
+     144.543,
      2.416
     ],
     [
-     170.759,
+     147.559,
      0.765
     ],
     [
-     172.424,
+     148.774,
      0.725
     ],
     [
-     174.25,
+     150.05,
      2.62
     ],
     [
-     177.57,
+     153.02,
      5.589
     ],
     [
-     184.259,
+     159.159,
      5.118
     ],
     [
-     190.076,
+     164.626,
      1.635
     ],
     [
-     192.811,
+     166.811,
      1.9
     ],
     [
-     195.411,
+     169.061,
      4.051
     ],
     [
-     201.612,
-     2.868
+     174.262,
+     2.757
     ],
     [
-     205.58,
-     4.714
+     177.57,
+     4.305
     ],
     [
-     211.394,
-     2.226
+     182.425,
+     2.446
     ],
     [
-     214.32,
-     1.85
+     185.22,
+     1.744
     ],
     [
-     217.47,
-     3.319
+     187.614,
+     3.823
+    ],
+    [
+     191.987,
+     3.998
     ]
    ]
   },
@@ -769,63 +778,63 @@
      0.984
     ],
     [
-     113.922,
+     115.822,
      4.752
     ],
     [
-     119.024,
+     120.924,
      1.791
     ],
     [
-     121.165,
+     123.065,
      4.942
     ],
     [
-     127.257,
+     129.157,
      3.793
     ],
     [
-     131.4,
+     133.3,
      3.619
     ],
     [
-     135.669,
+     137.569,
      5.184
     ],
     [
-     141.203,
+     143.103,
      3.438
     ],
     [
-     145.791,
+     147.691,
      1.374
     ],
     [
-     147.615,
+     149.515,
      4.561
     ],
     [
-     152.526,
+     154.426,
      4.268
     ],
     [
-     157.344,
+     159.244,
      1.485
     ],
     [
-     159.178,
+     161.078,
      5.979
     ],
     [
-     166.307,
+     168.207,
      6.698
     ],
     [
-     173.555,
+     175.455,
      1.49
     ],
     [
-     175.495,
+     177.395,
      2.495
     ]
    ]
@@ -957,64 +966,64 @@
      1.653
     ],
     [
-     117.577,
+     119.177,
      1.526
     ],
     [
-     119.452,
+     121.052,
      5.609
     ],
     [
-     126.211,
+     127.811,
      1.975
     ],
     [
-     128.536,
+     130.136,
      3.368
     ],
     [
-     132.253,
+     133.853,
      3.328
     ],
     [
-     136.131,
+     137.731,
      4.158
     ],
     [
-     141.439,
+     143.039,
      2.934
     ],
     [
-     144.723,
+     146.323,
      3.923
     ],
     [
-     149.296,
+     150.896,
      3.862
     ],
     [
-     153.508,
+     155.108,
      5.89
     ],
     [
-     159.948,
+     161.548,
      2.929
     ],
     [
-     164.027,
+     165.627,
      7.229
     ],
     [
-     171.805,
+     173.405,
      3.868
     ]
    ]
   }
  },
  "vlen": {
-  "w11d6-patches": "3:42",
-  "w11d6-send": "2:58",
-  "w11d6-voice": "2:56"
+  "w11d6-patches": "3:16",
+  "w11d6-send": "3:00",
+  "w11d6-voice": "2:58"
  },
  "listen": {
   "voices": {
