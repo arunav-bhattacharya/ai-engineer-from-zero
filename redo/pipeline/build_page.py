@@ -145,7 +145,7 @@ _rest = [v for v in CF0["lessons"].get(X["id"], {}).get("videos", []) if v["slug
 LATER = ("Coming next: this lesson gets " + ("one more video" if len(_rest) == 1 else f"{len(_rest)} more videos") + ", "
          + " and ".join(f"<em>{esc(v['title'])}</em>" for v in _rest) + ".") if _rest and videos else ""
 # Groups: after the diagram, the cards fall into runs by what the reader does with them.
-# Theory (learn it), Practice (use it and test it), Recap and resources (look back and look it up). Each is a tray in the
+# Lesson (learn it; the id stays #theory), Practice (use it and test it), Recap and resources (look back and look it up). Each is a tray in the
 # body with a head (name, then a count) and its own colour (lesson.css .g-*); its cards nest under one entry in "On this page".
 # Recap and resources is a <details>, folded at first: search.js and the browser's find open a closed <details> on their own.
 def plural(k, word): return f"{k} {word}" + ("" if k == 1 else "s")
@@ -161,7 +161,7 @@ def group_close():
     global GROUP
     body.append('</div></details>' if body[GROUP_AT].startswith('<details') else '</section>'); GROUP = None
 nv = len([v for v in videos if v["after"] < n])
-group_open("theory", "Theory", plural(n, "part") + (" · " + plural(nv, "video") if nv else ""), "g-theory")
+group_open("theory", "Lesson", plural(n, "part") + (" · " + plural(nv, "video") if nv else ""), "g-theory")
 for i, s in enumerate(X["sections"]):
     refs = "".join(f'<a href="{esc(r["url"])}" target="_blank" rel="noopener">{r["title"]}</a>' for r in s["refs"])
     card(f"sec-{i + 1}", s["h"], f'<article class="sec ido-card" id="sec-{i + 1}" data-sec="{i}"><div class="eyebrow-row"><span class="ido-eyebrow">Part {i + 1} of {n}</span></div>'
