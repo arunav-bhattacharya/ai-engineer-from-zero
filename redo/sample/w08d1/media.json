@@ -19,7 +19,7 @@
    "slug": "w08d1-roundtrip",
    "title": "One tool round trip, step by step",
    "after": 1,
-   "duration": 195.44
+   "duration": 165.89
   },
   {
    "slug": "w08d1-wire",
@@ -230,168 +230,168 @@
   ],
   "w08d1-roundtrip": [
    [
-    0.8,
-    5.794,
+    0.4,
+    5.394,
     "A user asks your bill helper: how much is bill one zero zero one?"
    ],
    [
-    7.194,
-    9.513,
+    6.094,
+    8.413,
     "The model has never seen your bill data."
    ],
    [
-    10.663,
-    13.693,
+    8.913,
+    11.943,
     "So it guesses, or it says that it does not know."
    ],
    [
-    14.843,
-    21.696,
+    12.443,
+    18.396,
     "Now you give it a tool. But the model never runs your code. So how does the bill get looked up?"
    ],
    [
-    23.696,
-    26.5,
+    19.396,
+    22.2,
     "Start with the trick that many teams try first."
    ],
    [
-    27.45,
-    31.194,
+    22.6,
+    26.344,
     "Tell the model to write a lookup line, and catch that line with a regex."
    ],
    [
-    32.144,
-    38.091,
+    26.744,
+    32.141,
     "It works once. Then the model adds a word, or puts the line inside a sentence."
    ],
    [
-    39.041,
-    41.166,
+    32.541,
+    34.666,
     "And the regex finds nothing."
    ],
    [
-    42.116,
-    48.914,
+    35.066,
+    41.514,
     "The docs have a test for this. If you pull a decision out of model text, that decision belongs in a tool call."
    ],
    [
-    50.914,
-    54.221,
+    42.514,
+    45.821,
     "Think of a payment instruction that a client sends to your API."
    ],
    [
-    55.171,
-    58.498,
+    46.221,
+    49.548,
     "The client names the operation, and fills in the fields."
    ],
    [
-    59.448,
-    63.087,
+    49.948,
+    53.587,
     "Your service checks it, runs it, and replies with the same request ID."
    ],
    [
-    64.237,
-    72.008,
+    54.087,
+    61.058,
     "Now map it. The client is the model. The operation is the tool name, and the fields are the arguments."
    ],
    [
-    72.958,
-    77.494,
+    61.458,
+    65.644,
     "The request ID is the tool use ID. And your service is your code."
    ],
    [
-    79.494,
-    84.177,
+    66.644,
+    71.327,
     "Your app sends the question, and one tool: a name, a description, and an input schema."
    ],
    [
-    85.127,
-    90.551,
+    71.727,
+    76.801,
     "Pause, and make a guess. What comes back first, the answer or something else?"
    ],
    [
-    93.751,
-    99.24,
+    79.101,
+    84.14,
     "Something else. The model stops, and its stop reason says tool use."
    ],
    [
-    100.19,
-    105.623,
+    84.54,
+    89.973,
     "Its reply holds a request: get bill, for bill one zero zero one, with an ID."
    ],
    [
-    106.573,
-    112.905,
+    90.373,
+    96.355,
     "Your code runs the function, and gets the bill. City Power, eighty-four dollars and twenty cents."
    ],
    [
-    114.905,
-    116.504,
+    97.355,
+    98.954,
     "Now the result must go back."
    ],
    [
-    117.454,
-    121.262,
+    99.354,
+    103.162,
     "Your code appends the reply of the model, exactly as it came back."
    ],
    [
-    122.412,
-    126.756,
+    103.662,
+    108.006,
     "Then one user message, with a tool result that carries the same ID."
    ],
    [
-    127.706,
-    131.399,
+    108.406,
+    112.099,
     "Your app calls the model again, and this time it answers."
    ],
    [
-    132.349,
-    140.696,
+    112.499,
+    119.696,
     "That is one round trip. The model asks. Your code runs the tool. The result goes back with its ID."
    ],
    [
-    142.696,
-    145.67,
+    120.696,
+    123.67,
     "Three order rules cause most four hundred errors."
    ],
    [
-    146.62,
-    151.887,
+    124.07,
+    128.987,
     "The results must come in the very next user message. Nothing may sit between them."
    ],
    [
-    152.837,
-    157.703,
+    129.387,
+    133.903,
     "Inside that message, the results come first. Any text goes after them."
    ],
    [
-    158.653,
-    164.006,
+    134.303,
+    139.656,
     "When a tool fails, still send a result, marked as an error, with a message that the model can act on."
    ],
    [
-    164.956,
-    172.505,
+    140.056,
+    147.155,
     "And notice the price. Each round trip is one more call, and tool use adds a hidden prompt of two hundred eighty-six tokens."
    ],
    [
-    174.505,
-    178.449,
+    148.155,
+    151.749,
     "So, back to our question. How does the bill get looked up?"
    ],
    [
-    179.849,
-    184.822,
+    152.449,
+    157.072,
     "The model writes a typed request. Your code checks it and runs it."
    ],
    [
-    185.972,
-    189.315,
+    157.572,
+    160.915,
     "Then your code replies in the very next message, with the same ID."
    ],
    [
-    190.265,
-    194.24,
+    161.315,
+    165.29,
     "Next, two bills in one question, and two calls in one reply."
    ]
   ],
@@ -814,207 +814,207 @@
   "w08d1-roundtrip": {
    "algieba": [
     [
-     0.8,
+     0.4,
      4.844
     ],
     [
-     7.194,
+     6.094,
      2.169
     ],
     [
-     10.663,
+     8.913,
      2.88
     ],
     [
-     14.843,
+     12.443,
      1.6
     ],
     [
-     17.343,
+     14.493,
      1.685
     ],
     [
-     19.927,
+     16.627,
      1.618
     ],
     [
-     23.696,
+     19.396,
      2.654
     ],
     [
-     27.45,
+     22.6,
      3.595
     ],
     [
-     32.144,
+     26.744,
      0.977
     ],
     [
-     34.221,
+     28.271,
      3.72
     ],
     [
-     39.041,
+     32.541,
      1.975
     ],
     [
-     42.116,
+     35.066,
      1.617
     ],
     [
-     44.433,
+     37.033,
      4.331
     ],
     [
-     50.914,
+     42.514,
      3.157
     ],
     [
-     55.171,
+     46.221,
      3.177
     ],
     [
-     59.448,
+     49.948,
      3.489
     ],
     [
-     64.237,
+     54.087,
      1.14
     ],
     [
-     66.277,
+     55.677,
      1.295
     ],
     [
-     68.272,
+     57.322,
      3.586
     ],
     [
-     72.958,
+     61.458,
      2.373
     ],
     [
-     76.03,
+     64.18,
      1.314
     ],
     [
-     79.494,
+     66.644,
      4.533
     ],
     [
-     85.127,
+     71.727,
      1.718
     ],
     [
-     87.545,
+     73.795,
      2.856
     ],
     [
-     93.751,
+     79.101,
      0.887
     ],
     [
-     95.539,
+     80.439,
      3.551
     ],
     [
-     100.19,
+     84.54,
      5.283
     ],
     [
-     106.573,
+     90.373,
      2.577
     ],
     [
-     109.85,
+     93.3,
      2.905
     ],
     [
-     114.905,
+     97.355,
      1.449
     ],
     [
-     117.454,
+     99.354,
      3.657
     ],
     [
-     122.412,
+     103.662,
      4.195
     ],
     [
-     127.706,
+     108.406,
      3.543
     ],
     [
-     132.349,
+     112.499,
      1.597
     ],
     [
-     134.646,
+     114.446,
      1.002
     ],
     [
-     136.548,
+     115.898,
      1.34
     ],
     [
-     138.587,
+     117.587,
      1.959
     ],
     [
-     142.696,
+     120.696,
      2.824
     ],
     [
-     146.62,
+     124.07,
      3.094
     ],
     [
-     150.415,
+     127.515,
      1.323
     ],
     [
-     152.837,
+     129.387,
      2.653
     ],
     [
-     156.19,
+     132.39,
      1.363
     ],
     [
-     158.653,
+     134.303,
      5.203
     ],
     [
-     164.956,
+     140.056,
      1.116
     ],
     [
-     166.971,
+     141.621,
      5.384
     ],
     [
-     174.505,
+     148.155,
      1.453
     ],
     [
-     176.659,
+     149.959,
      1.64
     ],
     [
-     179.849,
+     152.449,
      2.098
     ],
     [
-     182.647,
+     154.897,
      2.026
     ],
     [
-     185.972,
+     157.572,
      3.193
     ],
     [
-     190.265,
+     161.315,
      3.824
     ]
    ]
@@ -1179,14 +1179,14 @@
  "vlen": {
   "w08d1-choice": "2:30",
   "w08d1-parallel": "2:32",
-  "w08d1-roundtrip": "3:15",
+  "w08d1-roundtrip": "2:45",
   "w08d1-wire": "2:41"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w08d1.mp3",
-    "duration": 488.76,
+    "duration": 488.07,
     "chapters": [
      {
       "title": "A bill it cannot see",
@@ -1198,27 +1198,27 @@
      },
      {
       "title": "One round trip",
-      "t": 121.6
+      "t": 122.05
      },
      {
       "title": "The rules that bite",
-      "t": 199.24
+      "t": 199.69
      },
      {
       "title": "Two bills at once",
-      "t": 250.02
+      "t": 250.47
      },
      {
       "title": "Choice and strict mode",
-      "t": 306.16
+      "t": 305.47
      },
      {
       "title": "Three wire formats",
-      "t": 372.14
+      "t": 371.46
      },
      {
       "title": "Your turn",
-      "t": 428.14
+      "t": 427.45
      }
     ]
    }

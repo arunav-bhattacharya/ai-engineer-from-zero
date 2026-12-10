@@ -75,7 +75,7 @@
       var over = name(C.cli, 'Client', 'user') + name(C.form, 'Instruction', 'file') + name(C.svc, 'Your service', 'server');
       over += rail('a payment instruction to your API', 'sand', inA(lt, L[0]) * (lt < L[3] ? 1 : 0));
       over += fade(P({ x: C.form.x, y: G.under(C.form) + 30, text: 'operation + fields', tone: 'violet' }), inA(lt, L[1]));
-      over += fade(P({ x: C.svc.x + 40, y: -150, text: 'result · same request ID: R-77', tone: 'mint' }), inA(lt, L[2]) * (lt < L[3] ? 1 : 0));
+      over += fade(P({ x: 262, y: -150, text: 'result · same request ID: R-77', tone: 'mint' }), inA(lt, L[2]) * (lt < L[3] ? 1 : 0));
       over += col([['client = the model', 'violet', L[3]], ['operation = tool name', 'violet', L[3] + 1.4], ['fields = arguments', 'violet', L[3] + 2.6],
         ['request ID = tool_use_id', 'violet', L[4]], ['your service = your code', 'mint', L[4] + 1.6]], 262, -150, lt);
       var pk = ride(a.pts, lt, L[0], 1.1, 'mine', false, 'rect') + ride(b.pts, lt, L[0] + 1.1, 1.1, 'mine', false, 'rect') +
@@ -102,7 +102,7 @@
     var CALL = { x: 296, y: 170 }, RES = { x: -212, y: -30 };
     if (k === 'guess') {
       over += railL('question + one tool: name · description · input schema', 'violet', inA(lt, L[0]) * (lt < L[1] ? 1 : 0));
-      over += fade(P({ x: Sy.llm.x, y: Sy.llm.y - 52, text: '?', tone: 'ink' }), inA(lt, L[1]) * (lt < L[2] ? 1 : 0));
+      over += fade(P({ x: Sy.llm.x + 52, y: Sy.llm.y - 26, text: '?', tone: 'ink' }), inA(lt, L[1]) * (lt < L[2] ? 1 : 0));
       over += fade(P({ x: CALL.x, y: CALL.y - 34, text: 'stop_reason: tool_use', tone: 'sand' }), inA(lt, L[2]));
       over += fade(P({ x: CALL.x, y: CALL.y, text: 'get_bill(BILL-1001) · id toolu_01', tone: 'violet' }), inA(lt, L[3]));
       over += fade(P({ x: RES.x, y: RES.y, text: 'City Power · $84.20', tone: 'mint' }), inA(lt, L[4] + 1.6));

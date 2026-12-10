@@ -209,6 +209,6 @@ class TeamsOfAgents(Scene):
         self.go(s, 1, FadeIn(g[1]))
         k = T("The approval and the checks stay in your code.", 34, GOLD).next_to(g, DOWN, buff=0.8)
         self.go(s, 2, Write(k), rt=1.0)
-        nx = T("Next: a team where the split pays", 28, DIM).to_edge(DOWN, buff=0.5)
+        nx = T("Next: one request, four builds", 28, DIM).to_edge(DOWN, buff=0.5)
         self.go(s, 3, FadeIn(nx))
         self.close(s)

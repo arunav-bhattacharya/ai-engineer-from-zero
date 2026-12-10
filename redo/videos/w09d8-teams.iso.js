@@ -267,7 +267,7 @@
       over += rail('It gives you: roles, turns and stops', 'mint', inA(lt, L[0] + 2.4));
       over += rail('It hides: its prompts, a forced answer', 'danger', inA(lt, L[1] + .4), 1);
       over += note('Approval and checks: your code', 'mint', inA(lt, L[2] + .3), 0);
-      over += note('Next: a team where the split pays', 'sand', inA(lt, L[3]), 1);
+      over += note('Next: one request, four builds', 'sand', inA(lt, L[3]), 1);
       var pk = ride(w.L.pg.pts, lt, L[2] + .2, .8, 'msg') + ride(w.L.gy.pts, lt, L[2] + 1.1, .8, 'msg') + ride(w.L.yp.pts, lt, L[2] + 2.0, .8, 'write');
       return { links: w.links, ents: w.ents, packets: pk, over: over };
     }

@@ -43,7 +43,7 @@
   var F = { docs: G.docs(-336, 70), chunks: G.chunks(-196, 0, 3), gate: G.gate(-28, -84), sc: G.scales(84, -28) };   // docs -V(10)-> pieces -V(12)-> evals -U(8)-> compare
   var S5 = { app: G.app(-196, -14), cust: G.person(-56, 56), log: G.ledger(-56, -84), dash: G.gauge(84, -14), prod: G.person(140, 98), legal: G.person(252, 42) };
   var Q = { you: G.person(-140, 42), watch: watchBox(0, -28) };                                                         // you -V(10)-> the hours
-  var O = { ads: G.docs(-196, 112), odds: G.odds(28, 0, 2, 5) };                                                       // the ads -V(16)-> the chart
+  var O = { ads: G.docs(-210, -42), odds: G.odds(0, 63, 2, 5, 'U') };                                                  // the ads -U(15)-> the chart (a falling row, along U)
 
   var S = {
     ask: function (lt, L) {
@@ -150,12 +150,12 @@
       var g1 = ease((lt - L[1] - 3.4) / .8), g0 = ease((lt - L[0] - .3) / .8);
       var bars = [{ label: 'practice', p: Math.max(.02, .7 * g0), t: '60 to 80%' }, { label: 'job ads', p: Math.max(.02, .045 * g1), t: lt < L[1] + 3.4 ? '?' : '4.5%' }];
       var a = D.Connect(O.ads, O.odds, {});
-      var ents = D.Docs({ x: O.ads.x, y: O.ads.y, count: 889, highlight: on(1) && !on(2) }) + D.Odds({ x: O.odds.x, y: O.odds.y, gap: 5, max: 160, pct: true, bars: bars, pick: 0, highlight: on(2) && !on(3) });
-      var over = name(O.ads, 'January 2026 ads', 'file') + P({ x: 150, y: 70, text: 'Time on evals, and the ads that ask for them' });
+      var ents = D.Docs({ x: O.ads.x, y: O.ads.y, count: 889, highlight: on(1) && !on(2) }) + D.Odds({ x: O.odds.x, y: O.odds.y, axis: 'U', gap: 5, max: 160, pct: true, bars: bars, pick: 0, highlight: on(2) && !on(3) });
+      var over = P({ x: O.ads.x, y: O.ads.y - 50, text: 'January 2026 ads', icon: 'file', tone: 'plain' }) + P({ x: 120, y: 140, text: 'Time on evals, and the ads that ask for them' });
       over += rail('The skill that barely showed up in the ads: evals', 'ink', inA(lt, L[0] + .2) * (on(3) ? 0 : 1), 0);
-      over += pill(-220, -100, 'only 4.5% mentioned evaluation', 'danger', inA(lt, L[1] + 3.4));
-      over += pill(-220, -68, 'the ads lag the real work', 'sand', inA(lt, L[2] + .2));
-      over += pill(-220, -36, 'good news: few candidates prepare', 'mint', inA(lt, L[2] + 2.8));
+      over += pill(230, -100, 'only 4.5% mentioned evaluation', 'danger', inA(lt, L[1] + 3.4));
+      over += pill(230, -68, 'the ads lag the real work', 'sand', inA(lt, L[2] + .2));
+      over += pill(230, -36, 'good news: few candidates prepare', 'mint', inA(lt, L[2] + 2.8));
       over += rail('Guardrail: the week is a sketch. No study measures it.', 'danger', inA(lt, L[3] + .2), 0);
       var pk = loop(a.pts, lt, L[1], L[3], 1.4, 'write');
       return { links: a.svg, ents: ents, packets: pk, over: over };

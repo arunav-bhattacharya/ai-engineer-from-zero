@@ -1,32 +1,32 @@
 {
  "slug": "w08d1-roundtrip",
  "title": "One tool round trip, step by step",
- "duration": 195.44,
+ "duration": 165.89,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 22.896,
+   "end": 18.996,
    "lines": [
     {
-     "start": 0.8,
-     "end": 5.794,
+     "start": 0.4,
+     "end": 5.394,
      "text": "A user asks your bill helper: how much is bill one zero zero one?"
     },
     {
-     "start": 7.194,
-     "end": 9.513,
+     "start": 6.094,
+     "end": 8.413,
      "text": "The model has never seen your bill data."
     },
     {
-     "start": 10.663,
-     "end": 13.693,
+     "start": 8.913,
+     "end": 11.943,
      "text": "So it guesses, or it says that it does not know."
     },
     {
-     "start": 14.843,
-     "end": 21.696,
+     "start": 12.443,
+     "end": 18.396,
      "text": "Now you give it a tool. But the model never runs your code. So how does the bill get looked up? ..."
     }
    ]
@@ -34,32 +34,32 @@
   {
    "id": "regex",
    "beat": "FAMILIAR + PAIN",
-   "start": 22.896,
-   "end": 50.114,
+   "start": 18.996,
+   "end": 42.114,
    "lines": [
     {
-     "start": 23.696,
-     "end": 26.5,
+     "start": 19.396,
+     "end": 22.2,
      "text": "Start with the trick that many teams try first."
     },
     {
-     "start": 27.45,
-     "end": 31.194,
+     "start": 22.6,
+     "end": 26.344,
      "text": "Tell the model to write a lookup line, and catch that line with a regex."
     },
     {
-     "start": 32.144,
-     "end": 38.091,
+     "start": 26.744,
+     "end": 32.141,
      "text": "It works once. Then the model adds a word, or puts the line inside a sentence."
     },
     {
-     "start": 39.041,
-     "end": 41.166,
+     "start": 32.541,
+     "end": 34.666,
      "text": "And the regex finds nothing."
     },
     {
-     "start": 42.116,
-     "end": 48.914,
+     "start": 35.066,
+     "end": 41.514,
      "text": "The docs have a test for this. If you pull a decision out of model text, that decision belongs in a tool call."
     }
    ]
@@ -67,32 +67,32 @@
   {
    "id": "card",
    "beat": "ANALOGY + MAP",
-   "start": 50.114,
-   "end": 78.694,
+   "start": 42.114,
+   "end": 66.244,
    "lines": [
     {
-     "start": 50.914,
-     "end": 54.221,
+     "start": 42.514,
+     "end": 45.821,
      "text": "Think of a payment instruction that a client sends to your API."
     },
     {
-     "start": 55.171,
-     "end": 58.498,
+     "start": 46.221,
+     "end": 49.548,
      "text": "The client names the operation, and fills in the fields."
     },
     {
-     "start": 59.448,
-     "end": 63.087,
+     "start": 49.948,
+     "end": 53.587,
      "text": "Your service checks it, runs it, and replies with the same request ID."
     },
     {
-     "start": 64.237,
-     "end": 72.008,
+     "start": 54.087,
+     "end": 61.058,
      "text": "Now map it. The client is the model. The operation is the tool name, and the fields are the arguments."
     },
     {
-     "start": 72.958,
-     "end": 77.494,
+     "start": 61.458,
+     "end": 65.644,
      "text": "The request ID is the tool use ID. And your service is your code."
     }
    ]
@@ -100,32 +100,32 @@
   {
    "id": "guess",
    "beat": "PREDICT + SHOW",
-   "start": 78.694,
-   "end": 114.105,
+   "start": 66.244,
+   "end": 96.955,
    "lines": [
     {
-     "start": 79.494,
-     "end": 84.177,
+     "start": 66.644,
+     "end": 71.327,
      "text": "Your app sends the question, and one tool: a name, a description, and an input schema."
     },
     {
-     "start": 85.127,
-     "end": 90.551,
+     "start": 71.727,
+     "end": 76.801,
      "text": "Pause, and make a guess. What comes back first, the answer or something else? ..."
     },
     {
-     "start": 93.751,
-     "end": 99.24,
+     "start": 79.101,
+     "end": 84.14,
      "text": "Something else. The model stops, and its stop reason says tool use."
     },
     {
-     "start": 100.19,
-     "end": 105.623,
+     "start": 84.54,
+     "end": 89.973,
      "text": "Its reply holds a request: get bill, for bill one zero zero one, with an ID."
     },
     {
-     "start": 106.573,
-     "end": 112.905,
+     "start": 90.373,
+     "end": 96.355,
      "text": "Your code runs the function, and gets the bill. City Power, eighty-four dollars and twenty cents."
     }
    ]
@@ -133,32 +133,32 @@
   {
    "id": "back",
    "beat": "NAME",
-   "start": 114.105,
-   "end": 141.896,
+   "start": 96.955,
+   "end": 120.296,
    "lines": [
     {
-     "start": 114.905,
-     "end": 116.504,
+     "start": 97.355,
+     "end": 98.954,
      "text": "Now the result must go back."
     },
     {
-     "start": 117.454,
-     "end": 121.262,
+     "start": 99.354,
+     "end": 103.162,
      "text": "Your code appends the reply of the model, exactly as it came back."
     },
     {
-     "start": 122.412,
-     "end": 126.756,
+     "start": 103.662,
+     "end": 108.006,
      "text": "Then one user message, with a tool result that carries the same ID."
     },
     {
-     "start": 127.706,
-     "end": 131.399,
+     "start": 108.406,
+     "end": 112.099,
      "text": "Your app calls the model again, and this time it answers."
     },
     {
-     "start": 132.349,
-     "end": 140.696,
+     "start": 112.499,
+     "end": 119.696,
      "text": "That is one round trip. The model asks. Your code runs the tool. The result goes back with its ID."
     }
    ]
@@ -166,32 +166,32 @@
   {
    "id": "rules",
    "beat": "GUARDRAIL",
-   "start": 141.896,
-   "end": 173.705,
+   "start": 120.296,
+   "end": 147.755,
    "lines": [
     {
-     "start": 142.696,
-     "end": 145.67,
+     "start": 120.696,
+     "end": 123.67,
      "text": "Three order rules cause most four hundred errors."
     },
     {
-     "start": 146.62,
-     "end": 151.887,
+     "start": 124.07,
+     "end": 128.987,
      "text": "The results must come in the very next user message. Nothing may sit between them."
     },
     {
-     "start": 152.837,
-     "end": 157.703,
+     "start": 129.387,
+     "end": 133.903,
      "text": "Inside that message, the results come first. Any text goes after them."
     },
     {
-     "start": 158.653,
-     "end": 164.006,
+     "start": 134.303,
+     "end": 139.656,
      "text": "When a tool fails, still send a result, marked as an error, with a message that the model can act on."
     },
     {
-     "start": 164.956,
-     "end": 172.505,
+     "start": 140.056,
+     "end": 147.155,
      "text": "And notice the price. Each round trip is one more call, and tool use adds a hidden prompt of two hundred eighty-six tokens."
     }
    ]
@@ -199,27 +199,27 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 173.705,
-   "end": 195.44,
+   "start": 147.755,
+   "end": 165.89,
    "lines": [
     {
-     "start": 174.505,
-     "end": 178.449,
+     "start": 148.155,
+     "end": 151.749,
      "text": "So, back to our question. How does the bill get looked up?"
     },
     {
-     "start": 179.849,
-     "end": 184.822,
+     "start": 152.449,
+     "end": 157.072,
      "text": "The model writes a typed request. Your code checks it and runs it."
     },
     {
-     "start": 185.972,
-     "end": 189.315,
+     "start": 157.572,
+     "end": 160.915,
      "text": "Then your code replies in the very next message, with the same ID."
     },
     {
-     "start": 190.265,
-     "end": 194.24,
+     "start": 161.315,
+     "end": 165.29,
      "text": "Next, two bills in one question, and two calls in one reply."
     }
    ]

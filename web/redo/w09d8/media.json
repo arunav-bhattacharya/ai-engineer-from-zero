@@ -7,13 +7,13 @@
    "slug": "w09d8-compare",
    "title": "Same helper, four ways, and when one agent is better",
    "after": 5,
-   "duration": 206.555
+   "duration": 206.921
   },
   {
    "slug": "w09d8-teams",
    "title": "Teams of agents: CrewAI and AutoGen's successor",
    "after": 2,
-   "duration": 281.18
+   "duration": 240.868
   }
  ],
  "cues": {
@@ -60,255 +60,255 @@
    ],
    [
     79.123,
-    89.801,
-    "So pick by what you must control. The steps, as an explicit graph: LangGraph. Roles and tasks: CrewAI. Turns in one group chat: Agent Framework."
+    91.071,
+    "So pick by what you must control. Pick LangGraph when the steps form an explicit graph. Pick CrewAI for roles and tasks. Pick Agent Framework for turns in one group chat."
    ],
    [
-    90.201,
-    97.321,
-    "And handoffs between agents: the Open A I Agents S D K, where one agent hands the whole conversation to another."
+    91.471,
+    97.688,
+    "Pick the Open A I Agents S D K for handoffs, where one agent hands the whole conversation to another."
    ],
    [
-    98.321,
-    104.575,
+    98.688,
+    104.941,
     "Now the honest question: do you need a team at all? Most production agents stay small."
    ],
    [
-    104.975,
-    114.972,
+    105.341,
+    115.338,
     "In a study of agents in production, seventeen of twenty case-study teams built their own agent code. And sixty-eight percent of the agents ran at most ten steps before a person came in."
    ],
    [
-    115.972,
-    127.209,
+    116.338,
+    127.575,
     "Choose one agent with tools when any of four things is true. The steps depend on each other, as in a payment. Cost matters, because every extra agent reads the context again."
    ],
    [
-    127.609,
-    137.642,
+    127.975,
+    138.008,
     "You must debug it, and hidden prompts make a wrong answer harder to trace. Or loops hurt, because more agents give more ways to repeat a step or to miss the stop."
    ],
    [
-    138.642,
-    147.995,
+    139.008,
+    148.362,
     "The built-in manager of CrewAI shows the risk. Partha Sarkar ran a test. The manager ran the tasks in order, and it did not route them."
    ],
    [
-    148.395,
-    159.776,
+    148.762,
+    160.142,
     "One test took about sixteen thousand tokens for about two hundred tokens of answer. Well. The meeting ran long for one short note. A custom manager with explicit routing rules was the fix."
    ],
    [
-    160.776,
-    168.693,
+    161.142,
+    169.059,
     "Back to the meeting. Some work needs no meeting at all. One person with the right tools finishes it alone, with no transcript to read again."
    ],
    [
-    169.093,
-    176.924,
+    169.459,
+    177.291,
     "Map it. The one person is one agent with tools, and the transcript is the context that every extra agent pays to read."
    ],
    [
-    177.924,
-    191.054,
+    178.291,
+    191.42,
     "So when does a team framework help? When the work splits into parallel parts that a checker can verify. Or when your team already runs one, or needs one of its built-in features, such as tracing or checkpoints."
    ],
    [
-    192.054,
-    201.006,
+    192.42,
+    201.372,
     "We started with a team of two agents for one bill. You built it twice, kept the money in your own code, and saw one agent do the same job with less to read."
    ],
    [
-    201.406,
-    205.955,
+    201.772,
+    206.321,
     "Next, in the Build a multi-agent system lesson, you build a team where the split pays."
    ]
   ],
   "w09d8-teams": [
    [
-    0.8,
-    5.143,
+    0.4,
+    4.743,
     "In the lesson Multi-agent setups, the numbers said one agent for a bill payment."
    ],
    [
-    6.093,
-    12.573,
+    5.143,
+    11.273,
     "Still, team frameworks are everywhere. CrewAI and AutoGen are the two names that you hear most."
    ],
    [
-    13.723,
-    19.354,
+    11.773,
+    16.904,
     "So what does a team framework give you that your own loop does not? And what does it hide?"
    ],
    [
-    20.754,
-    24.054,
+    17.604,
+    20.454,
     "Keep both questions. We answer them at the end."
    ],
    [
-    26.054,
-    30.096,
+    21.454,
+    25.146,
     "Start with what you know. You can wire two agents by hand."
    ],
    [
-    31.046,
-    39.446,
+    25.546,
+    33.046,
     "Call the clerk. Paste its answer into the prompt of the planner. Then decide who goes next, and when to stop."
    ],
    [
-    40.396,
-    47.566,
+    33.446,
+    40.266,
     "With two agents, this works. With five agents, you write a lot of glue code, and every stop rule is yours to get right."
    ],
    [
-    48.716,
-    52.372,
+    40.766,
+    44.422,
     "So the wish is this: ready parts for roles, turns and a stop."
    ],
    [
-    54.372,
-    56.478,
+    45.422,
+    47.529,
     "Think of work that runs through a meeting."
    ],
    [
-    57.428,
-    65.158,
+    47.928,
+    55.308,
     "A CrewAI crew is a project plan. Each person has a role and a ticket, and the tickets go in order."
    ],
    [
-    66.108,
-    71.199,
+    55.708,
+    60.799,
     "A group chat is a meeting with a chair who picks the next speaker, and a timer that ends it."
    ],
    [
-    72.149,
-    81.546,
+    61.199,
+    69.796,
     "Map it. The people are the agents, and the tickets are the tasks. The chair is the speaker selection, and the timer is the stop rule."
    ],
    [
-    82.496,
-    91.213,
+    70.196,
+    78.113,
     "The picture breaks at one point. An agent remembers nothing. It reads the whole transcript again each time it speaks, and you pay for every read."
    ],
    [
-    93.213,
-    99.426,
+    79.113,
+    84.976,
     "Now our helper, as a CrewAI crew. Two agents, each with a role, a goal and a backstory."
    ],
    [
-    100.376,
-    105.666,
+    85.376,
+    90.666,
     "CrewAI turns those three into the system prompt, the instructions that go with every model call."
    ],
    [
-    106.616,
-    114.876,
+    91.066,
+    98.976,
     "Task one tells the clerk to find the power bill. Task two tells the planner to propose one payment, with task one in its context."
    ],
    [
-    115.826,
-    123.317,
+    99.376,
+    106.517,
     "The sequential process runs the tasks in list order, and the crew returns one proposal. That takes about three model calls."
    ],
    [
-    125.317,
-    135.439,
+    107.517,
+    116.739,
     "Now AutoGen. Check its status first. AutoGen is in maintenance mode, and its own page sends new users to Microsoft Agent Framework."
    ],
    [
-    136.389,
-    145.871,
+    117.139,
+    125.821,
     "The idea carries over. Agents take turns in one shared chat. On its turn, an agent reads the whole chat and adds one message."
    ],
    [
-    146.821,
-    153.346,
+    126.221,
+    132.396,
     "A selection rule picks the next speaker. Round robin is the simplest: clerk, planner, clerk."
    ],
    [
-    154.296,
-    160.027,
+    132.796,
+    138.177,
     "And a termination condition ends the chat, such as six messages. Give every chat a hard stop."
    ],
    [
-    162.027,
-    171.217,
+    139.177,
+    147.217,
     "Now make a guess. The clerk keeps calling its tool, and never answers. The step cap is four. What happens at the cap?"
    ],
    [
-    174.417,
-    180.126,
+    149.517,
+    154.776,
     "No error. The framework asks the model for its best answer so far, with no tools."
    ],
    [
-    181.076,
-    188.495,
+    155.176,
+    161.795,
     "In our test, the planner then proposed a bill called NONE. Well. This is a very confident answer about nothing."
    ],
    [
-    189.445,
-    191.717,
+    162.195,
+    164.468,
     "The checker in your code blocked it before you saw it."
    ],
    [
-    193.717,
-    196.296,
+    165.468,
+    168.046,
     "So, two rules for any team framework."
    ],
    [
-    197.246,
-    206.735,
+    168.446,
+    177.135,
     "One. Keep the approval outside the framework, on the exact arguments that run. The review in CrewAI reads the answer text but not the call."
    ],
    [
-    207.685,
-    212.876,
+    177.535,
+    182.276,
     "Two. A step cap forces an answer, so check every result after the run."
    ],
    [
-    213.826,
-    225.122,
+    182.676,
+    192.772,
     "And the cost? Four builds of this helper all made about three model calls. The crew sent about twice the prompt text of the chat. For this job, the team saved nothing."
    ],
    [
-    227.122,
-    231.669,
+    193.772,
+    197.819,
     "So when does a team framework help? Ask three questions."
    ],
    [
-    232.619,
-    238.675,
+    198.219,
+    203.675,
     "Do the steps depend on each other, as in a payment? Then use one agent with tools."
    ],
    [
-    239.625,
-    245.404,
+    204.075,
+    209.354,
     "Can a checker verify parallel parts? If not, one agent is still simpler."
    ],
    [
-    246.354,
-    255.716,
+    209.754,
+    218.066,
     "If yes, do you need roles and tasks? Then a crew fits. For turns in a shared chat, use an Agent Framework group chat."
    ],
    [
-    257.716,
-    264.999,
+    219.066,
+    225.409,
     "Back to the questions. What does a team framework give you? Ready parts for roles, turns and stops."
    ],
    [
-    265.949,
-    272.226,
+    225.809,
+    231.648,
     "What does it hide? Its own prompts, and a cap that gives an answer where you expect an error."
    ],
    [
-    273.376,
-    276.813,
+    232.148,
+    235.387,
     "So the approval and the checks stay in your code, whatever you pick."
    ],
    [
-    277.763,
-    279.98,
-    "Next, we build a team where the split pays."
+    235.787,
+    240.268,
+    "Next, one request goes through four builds, and we see when one agent is better."
    ]
   ]
  },
@@ -393,130 +393,130 @@
     ],
     [
      79.123,
-     1.883
+     2.069
     ],
     [
-     81.355,
-     2.977
+     81.542,
+     3.262
     ],
     [
-     84.682,
-     2.041
+     85.154,
+     2.443
     ],
     [
-     87.173,
-     2.478
+     87.947,
+     2.974
     ],
     [
-     90.201,
-     6.97
+     91.471,
+     6.067
     ],
     [
-     98.321,
+     98.688,
      3.71
     ],
     [
-     102.632,
+     102.998,
      1.793
     ],
     [
-     104.975,
+     105.341,
      4.967
     ],
     [
-     110.292,
+     110.658,
      4.53
     ],
     [
-     115.972,
+     116.338,
      3.508
     ],
     [
-     119.831,
+     120.197,
      2.921
     ],
     [
-     123.102,
+     123.468,
      3.957
     ],
     [
-     127.609,
+     127.975,
      4.337
     ],
     [
-     132.296,
+     132.662,
      5.196
     ],
     [
-     138.642,
+     139.008,
      3.227
     ],
     [
-     142.219,
+     142.586,
      1.941
     ],
     [
-     144.51,
+     144.876,
      3.336
     ],
     [
-     148.395,
+     148.762,
      3.941
     ],
     [
-     152.686,
+     153.052,
      0.599
     ],
     [
-     153.735,
+     154.101,
      2.222
     ],
     [
-     156.307,
+     156.673,
      3.319
     ],
     [
-     160.776,
+     161.142,
      0.845
     ],
     [
-     162.07,
+     162.436,
      1.571
     ],
     [
-     163.991,
+     164.357,
      4.552
     ],
     [
-     169.093,
+     169.459,
      0.573
     ],
     [
-     170.117,
+     170.483,
      6.658
     ],
     [
-     177.924,
+     178.291,
      2.183
     ],
     [
-     180.707,
+     181.074,
      3.296
     ],
     [
-     184.354,
+     184.72,
      6.55
     ],
     [
-     192.054,
+     192.42,
      2.829
     ],
     [
-     195.233,
+     195.599,
      5.623
     ],
     [
-     201.406,
+     201.772,
      4.399
     ]
    ]
@@ -524,329 +524,329 @@
   "w09d8-teams": {
    "algieba": [
     [
-     0.8,
+     0.4,
      4.193
     ],
     [
-     6.093,
+     5.143,
      2.191
     ],
     [
-     8.984,
+     7.684,
      3.439
     ],
     [
-     13.723,
+     11.773,
      3.255
     ],
     [
-     18.077,
+     15.627,
      1.127
     ],
     [
-     20.754,
+     17.604,
      1.239
     ],
     [
-     22.893,
+     19.293,
      1.011
     ],
     [
-     26.054,
+     21.454,
      1.16
     ],
     [
-     27.914,
+     22.964,
      2.032
     ],
     [
-     31.046,
+     25.546,
      1.026
     ],
     [
-     32.972,
+     27.022,
      2.23
     ],
     [
-     36.102,
+     29.702,
      3.193
     ],
     [
-     40.396,
+     33.446,
      1.662
     ],
     [
-     42.758,
+     35.458,
      4.658
     ],
     [
-     48.716,
+     40.766,
      3.507
     ],
     [
-     54.372,
+     45.422,
      1.956
     ],
     [
-     57.428,
+     47.928,
      3.447
     ],
     [
-     61.575,
+     51.725,
      3.433
     ],
     [
-     66.108,
+     55.708,
      4.941
     ],
     [
-     72.149,
+     61.199,
      0.43
     ],
     [
-     73.479,
+     62.079,
      3.081
     ],
     [
-     77.26,
+     65.51,
      4.136
     ],
     [
-     82.496,
+     70.196,
      1.347
     ],
     [
-     84.543,
+     71.893,
      1.54
     ],
     [
-     86.983,
+     73.883,
      4.08
     ],
     [
-     93.213,
+     79.113,
      2.643
     ],
     [
-     96.556,
+     82.106,
      2.72
     ],
     [
-     100.376,
+     85.376,
      5.14
     ],
     [
-     106.616,
+     91.066,
      2.469
     ],
     [
-     109.784,
+     93.884,
      4.942
     ],
     [
-     115.826,
+     99.376,
      4.871
     ],
     [
-     121.397,
+     104.597,
      1.77
     ],
     [
-     125.317,
+     107.517,
      1.117
     ],
     [
-     127.334,
+     109.084,
      1.436
     ],
     [
-     129.67,
+     110.97,
      5.619
     ],
     [
-     136.389,
+     117.139,
      1.222
     ],
     [
-     138.511,
+     118.811,
      2.23
     ],
     [
-     141.441,
+     121.391,
      4.28
     ],
     [
-     146.821,
+     126.221,
      2.108
     ],
     [
-     149.629,
+     128.679,
      3.566
     ],
     [
-     154.296,
+     132.796,
      3.511
     ],
     [
-     158.507,
+     136.657,
      1.37
     ],
     [
-     162.027,
+     139.177,
      1.031
     ],
     [
-     163.958,
+     140.658,
      2.826
     ],
     [
-     167.484,
+     143.834,
      1.674
     ],
     [
-     169.859,
+     145.859,
      1.208
     ],
     [
-     174.417,
+     149.517,
      0.657
     ],
     [
-     175.974,
+     150.624,
      4.001
     ],
     [
-     181.076,
+     155.176,
      3.04
     ],
     [
-     184.816,
+     158.566,
      0.446
     ],
     [
-     186.162,
+     159.462,
      2.183
     ],
     [
-     189.445,
+     162.195,
      2.123
     ],
     [
-     193.717,
+     165.468,
      2.428
     ],
     [
-     197.246,
+     168.446,
      0.502
     ],
     [
-     198.648,
+     169.398,
      3.78
     ],
     [
-     203.128,
+     173.528,
      3.457
     ],
     [
-     207.685,
+     177.535,
      0.394
     ],
     [
-     208.979,
+     178.379,
      3.747
     ],
     [
-     213.826,
+     182.676,
      0.857
     ],
     [
-     215.783,
+     184.133,
      3.359
     ],
     [
-     219.841,
+     187.841,
      2.563
     ],
     [
-     223.104,
+     190.754,
      1.868
     ],
     [
-     227.122,
+     193.772,
      1.945
     ],
     [
-     230.167,
+     196.317,
      1.352
     ],
     [
-     232.619,
+     198.219,
      2.689
     ],
     [
-     236.608,
+     201.608,
      1.917
     ],
     [
-     239.625,
+     204.075,
      2.092
     ],
     [
-     242.817,
+     206.767,
      2.437
     ],
     [
-     246.354,
+     209.754,
      2.348
     ],
     [
-     250.002,
+     212.802,
      1.185
     ],
     [
-     252.087,
+     214.437,
      3.479
     ],
     [
-     257.716,
-     1.105
+     219.066,
+     1.103
     ],
     [
-     259.721,
-     1.75
+     220.619,
+     1.953
     ],
     [
-     262.571,
-     2.278
+     223.173,
+     2.086
     ],
     [
-     265.949,
-     0.86
+     225.809,
+     0.919
     ],
     [
-     267.909,
-     4.168
+     227.327,
+     4.171
     ],
     [
-     273.376,
-     3.287
+     232.148,
+     3.089
     ],
     [
-     277.763,
-     2.067
+     235.787,
+     4.331
     ]
    ]
   }
  },
  "vlen": {
   "w09d8-compare": "3:26",
-  "w09d8-teams": "4:41"
+  "w09d8-teams": "4:00"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w09d8.mp3",
-    "duration": 432.73,
+    "duration": 432.53,
     "chapters": [
      {
       "title": "A team for one bill",
@@ -858,27 +858,27 @@
      },
      {
       "title": "A meeting, two ways",
-      "t": 79.59
+      "t": 79.6
      },
      {
       "title": "A CrewAI crew",
-      "t": 126.11
+      "t": 126.12
      },
      {
       "title": "AutoGen became Agent Framework",
-      "t": 194.38
+      "t": 194.39
      },
      {
       "title": "Money stays in your code",
-      "t": 247.17
+      "t": 247.18
      },
      {
       "title": "Four builds, one request",
-      "t": 315.49
+      "t": 315.5
      },
      {
       "title": "When one agent wins",
-      "t": 369.58
+      "t": 369.38
      }
     ]
    }

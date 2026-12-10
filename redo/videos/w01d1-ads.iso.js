@@ -36,7 +36,7 @@
   var A = { boss: G.person(-196, -14), ad: G.docs(-56, 56), you: G.person(84, -14) };                       // manager -U(10)-> one ad -V(10)-> you
   var B = { globe: G.globe(-252, -42), pile: G.docs(-112, 28), lens: G.lens(28, -42) };                     // the web -U(10)-> 889 ads -V(10)-> a reader
   var M = { pile: G.docs(-252, -14), trays: trayBox(-112, 56), app: G.app(56, -28), llm: G.model(196, 42) };   // ads -U(10)-> cubbies -V(12)-> a system -U(10)-> its model
-  var O = { pile: G.docs(-140, 140), odds: G.odds(84, 28, 6, 3) };                                          // ads -V(16)-> the skill chart
+  var O = { pile: G.docs(-224, -84), odds: G.odds(56, 56, 6, 3, 'U') };                                     // ads -U(20)-> the skill chart (a falling row, along U)
   var R = { s1: G.docs(-140, 0), s2: G.docs(140, 0), sc: G.scales(0, 70), sorter: G.model(-28, -56) };      // study 1 -U(10)-> scales <-(-V)(10)- study 2; study 1 -V(8)-> the sorter
   var Z = { boss: G.person(-252, -14), trays: trayBox(-112, 56), you: G.person(56, -28) };                     // manager -U(10)-> cubbies -V(12)-> you
 
@@ -119,13 +119,13 @@
       });
       var a = D.Connect(O.pile, O.odds, { busy: on(0) && !on(1) });
       var ents = D.Docs({ x: O.pile.x, y: O.pile.y, count: 889 }) +
-        D.Odds({ x: O.odds.x, y: O.odds.y, gap: 3, max: 250, pct: true, bars: bars, pick: on(1) ? 0 : null, highlight: on(0) && !on(1) });
-      var over = name(O.pile, '889 ads', 'file') + P({ x: 160, y: 96, text: 'AI skills the ads asked for' });
+        D.Odds({ x: O.odds.x, y: O.odds.y, axis: 'U', gap: 3, max: 250, pct: true, bars: bars, pick: on(1) ? 0 : null, highlight: on(0) && !on(1) });
+      var over = P({ x: O.pile.x, y: O.pile.y - 50, text: '889 ads', icon: 'file', tone: 'plain' }) + P({ x: -40, y: 120, text: 'AI skills the ads asked for' });
       over += rail('Which AI skill did the ads ask for most? Pause and guess.', 'violet', inA(lt, L[0] + .3) * (on(1) ? 0 : 1), 0);
-      over += pill(-190, -100, 'RAG: look up your own documents', 'mint', inA(lt, L[1] + 2.4));
-      over += pill(-190, -68, 'and hand the right parts to the model', 'mint', inA(lt, L[1] + 3.4));
-      over += pill(-190, -36, 'PayRiver: its help documents', 'sand', inA(lt, L[1] + 7.2));
-      over += pill(270, -110, 'small asks', 'sand', inA(lt, L[3] + 3.6));
+      over += pill(250, -110, 'RAG: look up your own documents', 'mint', inA(lt, L[1] + 2.4));
+      over += pill(250, -78, 'and hand the right parts to the model', 'mint', inA(lt, L[1] + 3.4));
+      over += pill(250, -46, 'PayRiver: its help documents', 'sand', inA(lt, L[1] + 7.2));
+      over += pill(270, 96, 'small asks', 'sand', inA(lt, L[3] + 3.6));
       var pk = loop(a.pts, lt, L[0] + .6, L[1], 1.2, 'write');
       return { links: a.svg, ents: ents, packets: pk, over: over };
     },
