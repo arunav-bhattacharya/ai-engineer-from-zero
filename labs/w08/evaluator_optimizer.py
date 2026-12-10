@@ -3,7 +3,7 @@ import os
 from llm import chat
 
 MAX_ROUNDS = 3
-JUDGE = os.getenv("JUDGE_PROVIDER")      # set to "claude" for a stronger grader (Week 7)
+JUDGE = os.getenv("JUDGE_PROVIDER")      # set to "claude" for a stronger grader (as in LLM as judge)
 RUBRIC = """You grade a reply to a bill-payment customer against the facts.
 Rules: it states the amount and date from the facts; it promises nothing beyond the facts.
 Answer PASS, or FAIL followed by one line on what to fix."""

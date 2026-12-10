@@ -5,7 +5,7 @@ from llm import chat
 
 MAX_STEPS = 4         # a plan longer than this is rejected
 MAX_PLANS = 3         # stop after this many plans and hand the task to a person
-MAX_AMOUNT = 500.00   # same limit as the Week 10 tool gate
+MAX_AMOUNT = 500.00   # same limit as w10/tool_gate.py
 FAKE_PAYMENTS = {"PAY-0050": "scheduled for the 15th, $100.00 to ACC-1001"}
 FAKE_BALANCES = {"ACC-1001": 240.00}
 
