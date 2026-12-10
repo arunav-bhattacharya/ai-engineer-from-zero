@@ -567,6 +567,7 @@ details.fold[open] > summary { margin-bottom: 16px; }
 .vid__meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .vid__meta small { display: block; font-size: 11.5px; color: var(--muted); }
 .vid__tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.vid__cc { font-size: 11.5px; font-weight: 700; line-height: 1; letter-spacing: .04em; }   /* captions on (green) or off, for every video */
 
 /* Playlist theatre */
 .theater { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px; background: #14110ecc; backdrop-filter: blur(3px); }
@@ -803,7 +804,7 @@ sysctl<span class="w"> </span>-n<span class="w"> </span>hw.memsize<span class="w
 sysctl<span class="w"> </span>-n<span class="w"> </span>sysctl.proc_translated<span class="w">  </span><span class="c1"># 1 means Rosetta (Intel mode)</span>
 <span class="nb">echo</span><span class="w"> </span><span class="nv">$SHELL</span>
 </pre></div><div class="tryit__expect"><b>You should see:</b> <code>arm64</code>, a macOS version of 14 or higher, <code>34359738368</code> (that is 32 GB), <code>0</code>, and <code>/bin/zsh</code>. If you see <code>x86_64</code> or <code>1</code>, Terminal runs under Rosetta. In Finder, select Terminal, choose Get Info, and untick Open using Rosetta.</div></div><div class="refs"><a href="https://docs.ollama.com/macos" target="_blank" rel="noopener">Ollama on macOS</a><a href="https://docs.orbstack.dev/docker/network" target="_blank" rel="noopener">OrbStack container networking</a></div></article>
-<section class="vidcard ido-card" id="v-w00s-setup"><div class="vidcard__head"><b>How the pieces fit on your Mac</b><div class="vidcard__tags"><span class="ido-tag ido-tag--mint vidcard__done" hidden><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Watched</span><span class="ido-tag ido-tag--violet">Video · 3:55</span></div></div><div class="vid" data-topic="w00s-setup"><div class="vid__frame"><video id="vid-w00s-setup" controls preload="metadata" playsinline></video><div class="vid__cap" aria-live="off"></div></div><audio preload="auto"></audio><div class="vid__meta"><div></div><div class="vid__tools"><div class="vid__rate" data-for="vid-w00s-setup"><div class="seg" role="group" aria-label="Playback speed"><button data-rate="0.85" aria-pressed="false">Slow</button><button data-rate="1" aria-pressed="true">Medium</button><button data-rate="1.2" aria-pressed="false">Fast</button></div></div><button class="ido-ctl vid__fs" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></div></div></section>
+<section class="vidcard ido-card" id="v-w00s-setup"><div class="vidcard__head"><b>How the pieces fit on your Mac</b><div class="vidcard__tags"><span class="ido-tag ido-tag--mint vidcard__done" hidden><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Watched</span><span class="ido-tag ido-tag--violet">Video · 3:55</span></div></div><div class="vid" data-topic="w00s-setup"><div class="vid__frame"><video id="vid-w00s-setup" controls preload="metadata" playsinline></video><div class="vid__cap" aria-live="off"></div></div><audio preload="auto"></audio><div class="vid__meta"><div></div><div class="vid__tools"><button class="ido-ctl vid__cc" data-cc aria-pressed="true" aria-label="Captions" title="Captions (C)">CC</button><div class="vid__rate" data-for="vid-w00s-setup"><div class="seg" role="group" aria-label="Playback speed"><button data-rate="0.85" aria-pressed="false">Slow</button><button data-rate="1" aria-pressed="true">Medium</button><button data-rate="1.2" aria-pressed="false">Fast</button></div></div><button class="ido-ctl vid__fs" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></div></div></section>
 <article class="sec ido-card" id="sec-2" data-sec="1"><div class="eyebrow-row"><span class="ido-eyebrow">Part 2 of 8</span></div><h3>Homebrew and the command-line tools</h3><div class="prose"><p>Homebrew is a package manager for macOS: one command installs or updates a tool. On Apple Silicon, it lives in <code>/opt/homebrew</code>. It needs the Command Line Tools of Apple, which bring git and a C compiler, and its installer offers to add them.</p><p>The install takes three steps:</p><ol><li>Install the Command Line Tools with <code>xcode-select --install</code>, if you do not have them yet.</li><li>Run the Homebrew install script. It asks for your Mac password.</li><li>Add one line to <code>~/.zprofile</code>. Then every new Terminal window finds <code>brew</code>.</li></ol><p>That file is the one that zsh, the default shell of the Mac, reads when a Terminal window opens.</p><p>Then install the command-line tools of the course: git, uv, direnv and the Temporal CLI, plus VS Code as an app. You meet uv and direnv later today. Temporal runs long multi-step jobs and resumes them after a crash, and you meet it in Week 9.</p><p>If <code>brew --prefix</code> prints <code>/usr/local</code>, stop and fix that first. It means an Intel-mode Homebrew. Often it came over from an old Intel Mac, or from a Terminal under Rosetta. Rosetta is the translator of Apple that runs Intel code on Apple Silicon. Every package that you install after it is the slow, emulated kind.</p><p>After each big macOS upgrade, run <code>xcode-select --install</code> again if git or brew starts to fail. Upgrades can leave the tools out of date.</p><p>With Homebrew in place, the next tool is the one that owns Python.</p></div><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 10 min</span>Install Homebrew and the basics</div><ol><li>Run the lines below one at a time. If <code>xcode-select</code> says that the tools are already there, go on.</li><li>The Homebrew script asks for your Mac password. Nothing shows while you type it.</li><li>Open a new Terminal window. Then run the last two lines again.</li></ol><div class="code"><div class="code__bar"><b class="code__tab">install Homebrew and tools</b><span></span></div><pre>xcode-select<span class="w"> </span>--install
 /bin/bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh<span class="k">)</span><span class="s2">"</span>
 <span class="nb">echo</span><span class="w"> </span><span class="s1">'eval "$(/opt/homebrew/bin/brew shellenv zsh)"'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.zprofile
@@ -1402,12 +1403,12 @@ traces/
     <div class="theater__main">
       <div class="theater__head"><div class="theater__what"><b id="thTitle"></b><small id="thSub"></small></div><div class="theater__tools">
         <button class="ido-ctl fs-only" id="fsPrev" aria-label="Previous video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-8 6 8 6"/></svg></button><button class="ido-ctl fs-only" id="fsNext" aria-label="Next video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 6l8 6-8 6"/></svg></button>
-        <button class="fsbtn fs-only" id="fsPl" aria-expanded="false" aria-controls="thPl" title="Show or hide the playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13M3 11h13M3 16h7"/><path d="M15 14.5v6.5l5.5-3.25z" fill="currentColor"/></svg>Playlist</button>
+        <button class="ido-ctl fs-only vid__cc" data-cc aria-pressed="true" aria-label="Captions" title="Captions (C)">CC</button><button class="fsbtn fs-only" id="fsPl" aria-expanded="false" aria-controls="thPl" title="Show or hide the playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13M3 11h13M3 16h7"/><path d="M15 14.5v6.5l5.5-3.25z" fill="currentColor"/></svg>Playlist</button>
         <button class="ido-ctl fs-only" id="fsExit" aria-label="Leave full screen" title="Leave full screen (F or Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M15 20v-5h5M9 20v-5H4"/></svg></button>
         <button class="ido-ctl fs-hide" id="thClose" aria-label="Close the playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
       <div class="vid" id="thVid"><div class="vid__frame"><video id="thVideo" controls preload="metadata" playsinline></video><div class="vid__cap" aria-live="off"></div></div><audio preload="auto"></audio>
         <div class="vid__meta"><div class="theater__nav"><button class="ido-ctl" id="thPrev" aria-label="Previous video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-8 6 8 6"/></svg></button><button class="ido-ctl" id="thNext" aria-label="Next video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 6l8 6-8 6"/></svg></button></div>
-          <div class="vid__tools"><div class="vid__rate" data-for="thVideo"><div class="seg" role="group" aria-label="Playback speed"><button data-rate="0.85" aria-pressed="false">Slow</button><button data-rate="1" aria-pressed="true">Medium</button><button data-rate="1.2" aria-pressed="false">Fast</button></div></div>
+          <div class="vid__tools"><button class="ido-ctl vid__cc" data-cc aria-pressed="true" aria-label="Captions" title="Captions (C)">CC</button><div class="vid__rate" data-for="thVideo"><div class="seg" role="group" aria-label="Playback speed"><button data-rate="0.85" aria-pressed="false">Slow</button><button data-rate="1" aria-pressed="true">Medium</button><button data-rate="1.2" aria-pressed="false">Fast</button></div></div>
           <button class="ido-ctl vid__fs" id="thFs" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></div>
       </div>
     </div>
@@ -4137,20 +4138,21 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w00s-setup", 
 
   /* ---------------- Videos: style, captions, score ---------------- */
   // Each video is silent; the narration plays beside it in sync. One voice is left (Algieba, the male voice), so the menu
-  // has no Voice row: vopt.voice is always 'algieba', and a voice saved by an older page (despina) is not read back.
+  // has no Voice row: vopt.voice is always 'algieba', and a voice saved before this change (despina) is not read back.
   var VSTYLE = { iso: { label: 'House 3D', file: 'iso' }, manim: { label: '3Blue1Brown style (Manim)', file: 'manim' } };
   // The background score is a track of its own; the viewer turns it on or off and steps its level (Medium plays the file as made).
   var SLEVELS = [['Very soft', -8], ['Soft', -4], ['Medium', 0], ['Loud', 4], ['Very loud', 8]], SDUCK = 0.35, SBRIDGE = 1.6;  // 0.35: about 9 dB down under speech; gaps under 1.6 s stay down
   var VOPT_DEFAULT = { style: 'iso', voice: 'algieba', caps: 'on', score: 'on', slevel: 2 };
-  var VOPT_ROWS = [['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['caps', 'Captions', [['on', 'On'], ['off', 'Off']]], ['score', 'Score', [['on', 'On'], ['off', 'Off']]]];
+  var VOPT_ROWS = [['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['score', 'Background score', [['on', 'On'], ['off', 'Off']]]];
   var vopt = Object.assign({}, VOPT_DEFAULT), sv = store.get('afz-vopts', null);
   if (sv) VOPT_ROWS.forEach(function (r) { if (r[2].some(function (o) { return o[0] === sv[r[0]]; })) vopt[r[0]] = sv[r[0]]; });
   if (sv && sv.slevel >= 0 && sv.slevel < SLEVELS.length && sv.slevel % 1 === 0) vopt.slevel = sv.slevel;
+  if (sv && (sv.caps === 'on' || sv.caps === 'off')) vopt.caps = sv.caps;
   function voptUI() {
     var off = vopt.score !== 'on';
     $('vOpts').innerHTML = VOPT_ROWS.map(function (r) {
       return '<div class="dopt"><span>' + r[1] + '</span><div class="seg" role="group" aria-label="' + r[1] + '">' + r[2].map(function (o) { return '<button data-vk="' + r[0] + '" data-v="' + o[0] + '" aria-pressed="' + (vopt[r[0]] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
-    }).join('') + '<div class="dopt"><span>Score level</span><div class="seg seg--step" role="group" aria-label="Score level">' +
+    }).join('') + '<div class="dopt"><span>Background score level</span><div class="seg seg--step" role="group" aria-label="Background score level">' +
       '<button data-sl="-1" aria-label="Softer score"' + (off || vopt.slevel === 0 ? ' disabled' : '') + '>&minus;</button>' +
       '<output aria-live="polite">' + SLEVELS[vopt.slevel][0] + '</output>' +
       '<button data-sl="1" aria-label="Louder score"' + (off || vopt.slevel === SLEVELS.length - 1 ? ' disabled' : '') + '>+</button></div></div>';
@@ -4344,7 +4346,12 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w00s-setup", 
     if (sl) { vopt.slevel = Math.max(0, Math.min(SLEVELS.length - 1, vopt.slevel + +sl.dataset.sl)); store.set('afz-vopts', vopt); voptUI(); refreshAll(); return; }
     var b = e.target.closest('[data-vk]'); if (!b) return; vopt[b.dataset.vk] = b.dataset.v; store.set('afz-vopts', vopt); voptUI(); refreshAll();
   };
-  function resetVideoOpts() { vopt = Object.assign({}, VOPT_DEFAULT); store.set('afz-vopts', vopt); voptUI(); refreshAll(); }
+  function resetVideoOpts() { vopt = Object.assign({}, VOPT_DEFAULT, { caps: vopt.caps }); store.set('afz-vopts', vopt); voptUI(); refreshAll(); }
+  // Captions: one choice for every video, set with the CC button under each video (and in the full-screen bar) or the C key
+  var ccBtns = [].slice.call(document.querySelectorAll('[data-cc]'));
+  function capsUI() { ccBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(vopt.caps === 'on')); }); }
+  function setCaps(on) { vopt.caps = on ? 'on' : 'off'; store.set('afz-vopts', vopt); capsUI(); refreshAll(); }
+  ccBtns.forEach(function (b) { b.onclick = function () { setCaps(vopt.caps !== 'on'); }; });
   // Speed buttons under each video. They show the video's speed, also after the browser's own menu or a new source changes it.
   function setRate(v, r) { v.defaultPlaybackRate = r; v.playbackRate = r; }
   [].forEach.call(document.querySelectorAll('.vid__rate'), function (r) {
@@ -4581,6 +4588,8 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w00s-setup", 
     } else if ((e.key === 'f' || e.key === 'F') && FS_OK && !typing(e)) {
       if (open) { e.preventDefault(); fsToggle(); }
       else if ($('apl').hidden) { var P = cardFor(e.target); if (P) { e.preventDefault(); cardFs(P); } }
+    } else if ((e.key === 'c' || e.key === 'C') && ccBtns.length && !typing(e) && (open || ($('apl').hidden && cardFor(e.target)))) {
+      e.preventDefault(); setCaps(vopt.caps !== 'on');
     }
   });
 
@@ -4753,7 +4762,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w00s-setup", 
   } else [].forEach.call(document.querySelectorAll('[data-done], .endcard'), function (b) { b.hidden = true; });
 
   /* ---------------- Start ---------------- */
-  voptUI(); refreshAll(); icons();
+  voptUI(); capsUI(); refreshAll(); icons();
   show(st.s);
   // The home page's progress panel links here with ?open=videos or ?open=audio: open that playlist, then take the word
   // out of the address, so a reload or a copied link shows the lesson itself.
@@ -4864,7 +4873,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w00s-setup", 
   // Progress: the parts of this track that really play count toward its Listened mark (app.js counts them, track.js keeps it)
   var LID = (window.LESSON_META || {}).id, TR = window.afzTrack;
   if (AFZ.seenWatch && LID) AFZ.seenWatch(a);
-  // one voice is left: Algieba (the male voice); a voice saved by an older page is not read
+  // one voice is left: Algieba (the male voice); a voice saved before this change is not read
   var voice = Lt.voices.algieba ? 'algieba' : Object.keys(Lt.voices)[0];
   var fmt = function (t) { t = Math.max(0, Math.round(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); };
   var NAMES = { algieba: 'Male voice', despina: 'Female voice' };
