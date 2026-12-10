@@ -1,5 +1,5 @@
 /* w02d7 · Review: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   The whole week on one path. A customer -(U, 7)-> the tokenizer -(V)-> the window (a Budget tray, 10 cells) -(U, 8)->
+   The whole section on one path. A customer -(U, 7)-> the tokenizer -(V)-> the window (a Budget tray, 10 cells) -(U, 8)->
    the model -(V, 9)-> the odds chart. The loop runs back from the chart to the far end of the window with one bend
    (along -U, then -V). The embedder sits on a side path, 8 cells along U from the tokenizer.
    The stops stay put; each step swaps the pill under each stop: the lesson, its function, its number, its trap.
@@ -17,7 +17,7 @@
   var RIGHT = [{ x: 316, y: -150 }, { x: 316, y: -114 }, { x: 316, y: -78 }, { x: 316, y: -42 }];
   var SAY_AT = { x: -298, y: -108 };
   var STEPS = [
-    { t: 'The week in one path', short: 'Rebuild', sec: 0 },
+    { t: 'The section in one path', short: 'Rebuild', sec: 0 },
     { t: 'Rebuild it from memory', short: 'Mixed', sec: 1 },
     { t: 'Mixed questions', short: 'Numbers', sec: 2 },
     { t: 'Numbers worth remembering', short: 'Traps', sec: 3 },
