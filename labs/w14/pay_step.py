@@ -1,7 +1,7 @@
 # w14/pay_step.py: a payment Activity that is safe to retry. Its idempotency key is the workflow
 # Run ID plus the Activity ID, which stay the same on every retry of this step (Temporal's advice).
 # The demo runs the Activity twice in Temporal's test environment to act out a crash and a retry.
-# Needs temporalio (Week 9): uv add temporalio, then: uv run python w14/pay_step.py
+# Needs temporalio (as in w09d5): uv add temporalio, then: uv run python w14/pay_step.py
 import asyncio
 import dataclasses
 from dataclasses import dataclass

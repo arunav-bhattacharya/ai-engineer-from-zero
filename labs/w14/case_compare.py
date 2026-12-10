@@ -1,4 +1,4 @@
-# w14/case_compare.py: compare your design notes with this week's checklist and case studies.
+# w14/case_compare.py: compare your design notes with the checklist and case studies of this section.
 #   uv run python w14/case_compare.py w14/designs/sketch-rag.md
 #   uv run python w14/case_compare.py w14/designs/sketch-agent.md --kind agent
 # It only matches words, so treat every line as a prompt to look, not as a grade.

@@ -2,12 +2,12 @@
 
 Run everything from the repo root (`~/code/ai-from-zero-labs`). Most files here are plain Python with no model
 calls, so they are instant and free. All data is fake. The tools come from the "Set up your Mac" lesson; two
-lessons also need a Week 9 or Week 11 library:
+lessons also need a library from an earlier section:
 
 ```zsh
-uv add temporalio               # Lesson 3's pay_step.py (Week 9 added it already)
-brew install ffmpeg             # Lesson 6: decodes recordings (Week 11 Lesson 7)
-uv add mlx-whisper              # Lesson 6: speech to text on the Apple GPU (Week 11 Lesson 7)
+uv add temporalio               # w14d3's pay_step.py (w09d5 added it already)
+brew install ffmpeg             # w14d6: decodes recordings (as in w11d6)
+uv add mlx-whisper              # w14d6: speech to text on the Apple GPU (as in w11d6)
 ```
 
 | Lesson | Files | Commands |
@@ -27,7 +27,7 @@ uv add mlx-whisper              # Lesson 6: speech to text on the Apple GPU (Wee
 - `w14/flashcards.json` is a snapshot of every course flashcard. Add your own cards in the same shape
   (`id`, `week`, `front`, `back`).
 - Logs you create here are yours and fake-data only: `quiz_log.jsonl`, `drill_log.jsonl`, `mock_log.jsonl`,
-  `designs/*.md`, and the recordings and transcripts from Lesson 6. Keep recordings out of git if you like:
+  `designs/*.md`, and the recordings and transcripts from w14d6. Keep recordings out of git if you like:
   `echo 'w14/*.m4a' >> .gitignore`.
 - `story_card.py` reads your capstone: `helper/FAILURES.md`, `helper/SCOPE.md` and the newest run in
   `evals/helper_results/` (from `uv run python -m evals.run_helper --trials 3`). `w14/sample_capstone/` is a fake

@@ -13,12 +13,12 @@ QUESTIONS = {
     "format": "What is the setup: a shared doc, an online editor, or my own IDE and repo?",
 }
 PREP = {  # where to review in this course, by round kind
-    "screen": "Lesson 14.1, plus a 60-second 'why AI engineering' answer",
-    "take_home": "Weeks 5 to 7 (RAG and evals) and the Week 13 README",
-    "coding": "Lesson 14.5 drills, timed",
+    "screen": "w14d1, plus a 60-second 'why AI engineering' answer",
+    "take_home": "the RAG and Evals sections, and the README of w13d4",
+    "coding": "w14d5 drills, timed",
     "algorithms": "two timed algorithm problems a week (outside this course)",
     "design": "Lessons 14.2 and 14.3, with the capacity scripts",
-    "deep_dive": "Lesson 14.6 and your CHECKPOINT.md",
+    "deep_dive": "w14d6 and your CHECKPOINT.md",
     "values": "Two STAR stories, one with an honest disagreement",
 }
 
