@@ -42,7 +42,7 @@
       D.Device({ x: F0.page.x, y: F0.page.y, highlight: hi.page }) + D.Ledger({ x: F0.log.x, y: F0.log.y, rows: o.rows == null ? 5 : o.rows, highlight: hi.log }) +
       D.App({ x: F0.app.x, y: F0.app.y, highlight: hi.app }) + D.Person({ x: F0.user.x, y: F0.user.y, role: 'customer', face: 'right', highlight: hi.user });
     var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
-    var nm = function (k, text, dx, dy) { var p = pn[k] || [text, tone(k)]; return name(F0[k], p[0], p[1], dx, dy); };
+    var nm = function (k, text, dx, dy) { var p = pn[k] || [text, tone(k)]; return name(F0[k], p[0], p[1], p[2] != null ? p[2] : dx, dy); };
     var over = nm('user', 'Customer') + nm('page', 'chat page') + nm('app', 'FastAPI app') + nm('log', 'trace log', 0, -4) +
       P({ x: F0.dash.x + 74, y: F0.dash.y - 4, text: pn.dash ? pn.dash[0] : 'dashboard', tone: pn.dash ? pn.dash[1] : tone('dash') });
     F.links = links; F.ents = ents; F.over = over;
@@ -114,7 +114,7 @@
       return out(F, pk, over);
     },
     break: function (lt, L) {
-      var F = floor(lt, { hot: ['al'], hi: { log: true }, pn: { log: lt >= L[0] + 1.6 ? ['bad mark: turn 3', 'danger'] : ['trace log', 'mint'] } });
+      var F = floor(lt, { hot: ['al'], hi: { log: true }, pn: { log: lt >= L[0] + 1.6 ? ['bad mark: turn 3', 'danger', 40] : ['trace log', 'mint'] } });
       var over = bubble(BOT_AT, WRONG, 'bot', 1, 170, 'bl') + bubble(SAY_AT, Q2, 'ask', 1, 210);
       over += pill(R(0), 'the rephrase sits in turn 3', 'sand', inA(lt, L[0] + .6));
       over += pill(R(1), 'turn 3: no judgment yet', 'sand', inA(lt, L[1] + 1.0));
@@ -123,7 +123,7 @@
       return out(F, pk, over);
     },
     fix: function (lt, L) {
-      var F = floor(lt, { hot: ['al'], hi: { log: lt < L[1], user: lt >= L[1] }, pn: { log: ['bad mark: turn 2', 'mint'] } });
+      var F = floor(lt, { hot: ['al'], hi: { log: lt < L[1], user: lt >= L[1] }, pn: { log: ['bad mark: turn 2', 'mint', 40] } });
       var over = bubble(BOT_AT, WRONG, 'bad', 1, 170, 'bl');
       over += lt >= L[1] ? bubble(SAY_AT, Q2, 'ask', 1, 210) : '';
       over += pill(R(0), 'the next message judges the last answer', 'mint', inA(lt, L[0] + .6));
