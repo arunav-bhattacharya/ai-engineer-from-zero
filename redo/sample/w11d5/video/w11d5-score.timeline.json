@@ -1,7 +1,7 @@
 {
  "slug": "w11d5-score",
  "title": "Scoring a fine-tune honestly, then serving it",
- "duration": 180.213,
+ "duration": 181.513,
  "scenes": [
   {
    "id": "pickup",
@@ -79,7 +79,7 @@
    "id": "analogy",
    "beat": "ANALOGY + MAP",
    "start": 65.732,
-   "end": 86.087,
+   "end": 87.387,
    "lines": [
     {
      "start": 66.132,
@@ -96,17 +96,17 @@
   {
    "id": "name",
    "beat": "NAME",
-   "start": 86.087,
-   "end": 104.493,
+   "start": 87.387,
+   "end": 105.793,
    "lines": [
     {
-     "start": 86.487,
-     "end": 92.429,
+     "start": 87.787,
+     "end": 93.729,
      "text": "The clerk starts to write notes, and sorts nothing. The model writes reasoning instead of a label."
     },
     {
-     "start": 92.829,
-     "end": 103.893,
+     "start": 94.129,
+     "end": 105.193,
      "text": "Becker and Husain name the usual signs of a template mismatch: the model rambles, or it goes off topic. So the script turns thinking off, and the prompt matches training."
     }
    ]
@@ -114,17 +114,17 @@
   {
    "id": "compare",
    "beat": "SHOW",
-   "start": 104.493,
-   "end": 123.17,
+   "start": 105.793,
+   "end": 124.47,
    "lines": [
     {
-     "start": 104.893,
-     "end": 113.455,
+     "start": 106.193,
+     "end": 114.755,
      "text": "Now compare three numbers on the same forty-eight rows: the base model alone, your prompted baseline, and the base plus the adapter."
     },
     {
-     "start": 113.955,
-     "end": 122.57,
+     "start": 115.255,
+     "end": 123.87,
      "text": "But the test set is small and built from templates. One row is about two points of accuracy, so a gap of one or two rows is noise."
     }
    ]
@@ -132,17 +132,17 @@
   {
    "id": "fuse",
    "beat": "SHOW",
-   "start": 123.17,
-   "end": 144.868,
+   "start": 124.47,
+   "end": 146.168,
    "lines": [
     {
-     "start": 123.57,
-     "end": 133.644,
+     "start": 124.87,
+     "end": 134.944,
      "text": "Next, fuse. An adapter on its own needs M L X to run. The fuse command adds the patch of the adapter, B times A, into the base weights."
     },
     {
-     "start": 134.044,
-     "end": 144.268,
+     "start": 135.344,
+     "end": 145.568,
      "text": "With the dequantize flag, it saves plain sixteen-bit weights, about four gigabytes here. Then serve the folder with the M L X server, or register it with Ollama."
     }
    ]
@@ -150,17 +150,17 @@
   {
    "id": "guard",
    "beat": "GUARDRAIL",
-   "start": 144.868,
-   "end": 164.295,
+   "start": 146.168,
+   "end": 165.595,
    "lines": [
     {
-     "start": 145.268,
-     "end": 155.133,
+     "start": 146.568,
+     "end": 156.433,
      "text": "So, does the served copy still score the same? Run the eval script against the server. If the Ollama copy scores lower, its prompt format differs from training."
     },
     {
-     "start": 155.633,
-     "end": 163.695,
+     "start": 156.933,
+     "end": 164.995,
      "text": "Then serve with the M L X server, and write down the gap. Keep that server on your own machine, because its docs do not recommend it for production."
     }
    ]
@@ -168,17 +168,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 164.295,
-   "end": 180.213,
+   "start": 165.595,
+   "end": 181.513,
    "lines": [
     {
-     "start": 164.695,
-     "end": 174.632,
+     "start": 165.995,
+     "end": 175.932,
      "text": "So score held-out rows only, with the same system line and template as training. Then fuse the adapter, and check that the served copy scores the same."
     },
     {
-     "start": 175.032,
-     "end": 179.613,
+     "start": 176.332,
+     "end": 180.913,
      "text": "Next, in Images and audio as input, you send a model more than text."
     }
    ]
