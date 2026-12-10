@@ -98,13 +98,15 @@ CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="cur
 # this page's full-screen button: app.js moves the card's video to the playlist player's full screen (title bar, playlist)
 FS_BTN = ('<button class="ido-ctl vid__fs" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
           'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>')
+# captions on or off, for every video at once (app.js keeps every CC button in step with the choice)
+CC_BTN = '<button class="ido-ctl vid__cc" data-cc aria-pressed="true" aria-label="Captions" title="Captions (C)">CC</button>'
 def video_block(v):
     sid = "vid-" + v["slug"]
     rate = "".join(f'<button data-rate="{r}" aria-pressed="{str(r == 1).lower()}">{n}</button>' for r, n in ((0.85, "Slow"), (1, "Medium"), (1.2, "Fast")))
     return (f'<section class="vidcard ido-card" id="v-{v["slug"]}"><div class="vidcard__head"><b>{esc(v["title"])}</b><div class="vidcard__tags">'
             f'<span class="ido-tag ido-tag--mint vidcard__done" hidden>{CHECK}Watched</span><span class="ido-tag ido-tag--violet">Video · {MEDIA["vlen"][v["slug"]]}</span></div></div>'
             f'<div class="vid" data-topic="{v["slug"]}"><div class="vid__frame"><video id="{sid}" controls preload="metadata" playsinline></video><div class="vid__cap" aria-live="off"></div></div><audio preload="auto"></audio>'
-            f'<div class="vid__meta"><div></div><div class="vid__tools"><div class="vid__rate" data-for="{sid}"><div class="seg" role="group" aria-label="Playback speed">{rate}</div></div>{FS_BTN}</div></div></div></section>')
+            f'<div class="vid__meta"><div></div><div class="vid__tools">{CC_BTN}<div class="vid__rate" data-for="{sid}"><div class="seg" role="group" aria-label="Playback speed">{rate}</div></div>{FS_BTN}</div></div></div></section>')
 
 n = len(X["sections"])
 body, toc = [], [("stage", "•", "Lesson diagram", None)]

@@ -165,15 +165,16 @@
   // The background score is a track of its own; the viewer turns it on or off and steps its level (Medium plays the file as made).
   var SLEVELS = [['Very soft', -8], ['Soft', -4], ['Medium', 0], ['Loud', 4], ['Very loud', 8]], SDUCK = 0.35, SBRIDGE = 1.6;  // 0.35: about 9 dB down under speech; gaps under 1.6 s stay down
   var VOPT_DEFAULT = { style: 'iso', voice: 'algieba', caps: 'on', score: 'on', slevel: 2 };
-  var VOPT_ROWS = [['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['caps', 'Captions', [['on', 'On'], ['off', 'Off']]], ['score', 'Score', [['on', 'On'], ['off', 'Off']]]];
+  var VOPT_ROWS = [['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['score', 'Background score', [['on', 'On'], ['off', 'Off']]]];
   var vopt = Object.assign({}, VOPT_DEFAULT), sv = store.get('afz-vopts', null);
   if (sv) VOPT_ROWS.forEach(function (r) { if (r[2].some(function (o) { return o[0] === sv[r[0]]; })) vopt[r[0]] = sv[r[0]]; });
   if (sv && sv.slevel >= 0 && sv.slevel < SLEVELS.length && sv.slevel % 1 === 0) vopt.slevel = sv.slevel;
+  if (sv && (sv.caps === 'on' || sv.caps === 'off')) vopt.caps = sv.caps;
   function voptUI() {
     var off = vopt.score !== 'on';
     $('vOpts').innerHTML = VOPT_ROWS.map(function (r) {
       return '<div class="dopt"><span>' + r[1] + '</span><div class="seg" role="group" aria-label="' + r[1] + '">' + r[2].map(function (o) { return '<button data-vk="' + r[0] + '" data-v="' + o[0] + '" aria-pressed="' + (vopt[r[0]] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
-    }).join('') + '<div class="dopt"><span>Score level</span><div class="seg seg--step" role="group" aria-label="Score level">' +
+    }).join('') + '<div class="dopt"><span>Background score level</span><div class="seg seg--step" role="group" aria-label="Background score level">' +
       '<button data-sl="-1" aria-label="Softer score"' + (off || vopt.slevel === 0 ? ' disabled' : '') + '>&minus;</button>' +
       '<output aria-live="polite">' + SLEVELS[vopt.slevel][0] + '</output>' +
       '<button data-sl="1" aria-label="Louder score"' + (off || vopt.slevel === SLEVELS.length - 1 ? ' disabled' : '') + '>+</button></div></div>';
@@ -367,7 +368,12 @@
     if (sl) { vopt.slevel = Math.max(0, Math.min(SLEVELS.length - 1, vopt.slevel + +sl.dataset.sl)); store.set('afz-vopts', vopt); voptUI(); refreshAll(); return; }
     var b = e.target.closest('[data-vk]'); if (!b) return; vopt[b.dataset.vk] = b.dataset.v; store.set('afz-vopts', vopt); voptUI(); refreshAll();
   };
-  function resetVideoOpts() { vopt = Object.assign({}, VOPT_DEFAULT); store.set('afz-vopts', vopt); voptUI(); refreshAll(); }
+  function resetVideoOpts() { vopt = Object.assign({}, VOPT_DEFAULT, { caps: vopt.caps }); store.set('afz-vopts', vopt); voptUI(); refreshAll(); }
+  // Captions: one choice for every video, set with the CC button under each video (and in the full-screen bar) or the C key
+  var ccBtns = [].slice.call(document.querySelectorAll('[data-cc]'));
+  function capsUI() { ccBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(vopt.caps === 'on')); }); }
+  function setCaps(on) { vopt.caps = on ? 'on' : 'off'; store.set('afz-vopts', vopt); capsUI(); refreshAll(); }
+  ccBtns.forEach(function (b) { b.onclick = function () { setCaps(vopt.caps !== 'on'); }; });
   // Speed buttons under each video. They show the video's speed, also after the browser's own menu or a new source changes it.
   function setRate(v, r) { v.defaultPlaybackRate = r; v.playbackRate = r; }
   [].forEach.call(document.querySelectorAll('.vid__rate'), function (r) {
@@ -604,6 +610,8 @@
     } else if ((e.key === 'f' || e.key === 'F') && FS_OK && !typing(e)) {
       if (open) { e.preventDefault(); fsToggle(); }
       else if ($('apl').hidden) { var P = cardFor(e.target); if (P) { e.preventDefault(); cardFs(P); } }
+    } else if ((e.key === 'c' || e.key === 'C') && ccBtns.length && !typing(e) && (open || ($('apl').hidden && cardFor(e.target)))) {
+      e.preventDefault(); setCaps(vopt.caps !== 'on');
     }
   });
 
@@ -776,7 +784,7 @@
   } else [].forEach.call(document.querySelectorAll('[data-done], .endcard'), function (b) { b.hidden = true; });
 
   /* ---------------- Start ---------------- */
-  voptUI(); refreshAll(); icons();
+  voptUI(); capsUI(); refreshAll(); icons();
   show(st.s);
   // The home page's progress panel links here with ?open=videos or ?open=audio: open that playlist, then take the word
   // out of the address, so a reload or a copied link shows the lesson itself.
