@@ -57,8 +57,8 @@ class WhyItForgets(Scene):
     def line(self, sid, k):
         return SC[sid]["lines"][k]["start"]
 
-    def go(self, sid, k, *anims, rt=0.8):
-        self.until(self.line(sid, k))
+    def go(self, sid, k, *anims, rt=0.8, t=None):
+        self.until(self.line(sid, k) if t is None else t)
         if anims:
             self.play(*anims, run_time=rt)
 
@@ -145,7 +145,7 @@ class WhyItForgets(Scene):
         r2 = T("``I cannot know that.''", 32, RED).move_to(r1)
         self.go(s, 2, ReplacementTransform(w1[1], w2[1]), ReplacementTransform(r1, r2), rt=1.0)
         z = T("Each call starts from zero.", 40).to_edge(DOWN, buff=0.8)
-        self.go(s, 3, FadeOut(w2[1]), Write(z))
+        self.go(s, 3, FadeOut(w2[1]), Write(z), t=min(self.line(s, 3), SC[s]["end"] - 1.65 - 0.8))  # drawn by the end - 1.6 s
         self.close(s)
 
         # 6 · A new hire with no memory

@@ -1,13 +1,13 @@
 {
  "slug": "w00-rag",
  "title": "RAG: look it up first, then answer",
- "duration": 176.433,
+ "duration": 177.733,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 18.054,
+   "end": 19.354,
    "lines": [
     {
      "start": 0.4,
@@ -29,27 +29,27 @@
   {
    "id": "blur",
    "beat": "FAMILIAR + WRONG MODEL",
-   "start": 18.054,
-   "end": 37.809,
+   "start": 19.354,
+   "end": 39.109,
    "lines": [
     {
-     "start": 18.454,
-     "end": 23.512,
+     "start": 19.754,
+     "end": 24.812,
      "text": "Many people think that the model looks things up on its own. By default, it does not."
     },
     {
-     "start": 23.912,
-     "end": 29.613,
+     "start": 25.212,
+     "end": 30.913,
      "text": "It learned from public text, up to a knowledge cutoff. Your fee policy was never part of that text."
     },
     {
-     "start": 30.113,
-     "end": 33.935,
+     "start": 31.413,
+     "end": 35.235,
      "text": "So it rebuilds a likely answer from the blurry memory in its weights."
     },
     {
-     "start": 34.335,
-     "end": 37.209,
+     "start": 35.635,
+     "end": 38.509,
      "text": "The model can only read what your app puts in the request."
     }
    ]
@@ -57,27 +57,27 @@
   {
    "id": "hire",
    "beat": "ANALOGY + MAP",
-   "start": 37.809,
-   "end": 62.296,
+   "start": 39.109,
+   "end": 63.596,
    "lines": [
     {
-     "start": 38.209,
-     "end": 44.187,
+     "start": 39.509,
+     "end": 45.487,
      "text": "Back to our brilliant new hire with no memory. They read a huge library, but never your fee policy."
     },
     {
-     "start": 44.587,
-     "end": 48.9,
+     "start": 45.887,
+     "end": 50.2,
      "text": "Ask them about the late fee, and they guess from a general sense of how fees work."
     },
     {
-     "start": 49.4,
-     "end": 54.334,
+     "start": 50.7,
+     "end": 55.634,
      "text": "So you hand them the right binder, open at the right page. Now they answer from the rule."
     },
     {
-     "start": 54.734,
-     "end": 61.696,
+     "start": 56.034,
+     "end": 62.996,
      "text": "Map it. The binder is the text in the context window. The new hire stays the same. Only what they read changes."
     }
    ]
@@ -85,27 +85,27 @@
   {
    "id": "name",
    "beat": "NAME",
-   "start": 62.296,
-   "end": 83.135,
+   "start": 63.596,
+   "end": 84.435,
    "lines": [
     {
-     "start": 62.696,
-     "end": 67.403,
+     "start": 63.996,
+     "end": 68.703,
      "text": "This idea has a name: RAG, short for retrieval augmented generation."
     },
     {
-     "start": 67.803,
-     "end": 71.446,
+     "start": 69.103,
+     "end": 72.746,
      "text": "Retrieval: search your documents for the passages that match the question."
     },
     {
-     "start": 71.846,
-     "end": 77.432,
+     "start": 73.146,
+     "end": 78.732,
      "text": "Augmented: add those passages to the prompt. Generation: the model writes the answer from them."
     },
     {
-     "start": 77.832,
-     "end": 82.535,
+     "start": 79.132,
+     "end": 83.835,
      "text": "Karpathy puts it well: knowledge in the weights is fuzzy, and text in the context is sharp."
     }
    ]
@@ -113,27 +113,27 @@
   {
    "id": "index",
    "beat": "SHRINK + SHOW",
-   "start": 83.135,
-   "end": 105.347,
+   "start": 84.435,
+   "end": 106.647,
    "lines": [
     {
-     "start": 83.535,
-     "end": 88.37,
+     "start": 84.835,
+     "end": 89.67,
      "text": "So how does your app find the right page? Ahead of time, it builds an index."
     },
     {
-     "start": 88.77,
-     "end": 92.094,
+     "start": 90.07,
+     "end": 93.394,
      "text": "It splits your documents into chunks of a few hundred tokens."
     },
     {
-     "start": 92.494,
-     "end": 99.083,
+     "start": 93.794,
+     "end": 100.383,
      "text": "It turns each chunk into an embedding, a list of numbers for its meaning, and stores both in a vector database."
     },
     {
-     "start": 99.483,
-     "end": 104.747,
+     "start": 100.783,
+     "end": 106.047,
      "text": "Why split into chunks? One embedding for a whole document blurs all its topics together."
     }
    ]
@@ -141,27 +141,27 @@
   {
    "id": "answer",
    "beat": "PREDICT + SHOW",
-   "start": 105.347,
-   "end": 129.463,
+   "start": 106.647,
+   "end": 130.763,
    "lines": [
     {
-     "start": 105.747,
-     "end": 110.847,
+     "start": 107.047,
+     "end": 112.147,
      "text": "Now the question arrives. The app turns it into an embedding with the same model."
     },
     {
-     "start": 111.247,
-     "end": 118.578,
+     "start": 112.547,
+     "end": 119.878,
      "text": "The database finds the closest chunks. The question never says waiver policy, and yet its meaning lands near the waiver chunk."
     },
     {
-     "start": 118.978,
-     "end": 125.319,
+     "start": 120.278,
+     "end": 126.619,
      "text": "The app puts the top few chunks into the prompt, with a rule: answer only from these, and cite the chunk."
     },
     {
-     "start": 125.819,
-     "end": 128.863,
+     "start": 127.119,
+     "end": 130.163,
      "text": "Now the bot says yes, and it cites the waiver chunk."
     }
    ]
@@ -169,32 +169,32 @@
   {
    "id": "limits",
    "beat": "BREAK + GUARDRAIL",
-   "start": 129.463,
-   "end": 156.124,
+   "start": 130.763,
+   "end": 157.424,
    "lines": [
     {
-     "start": 129.863,
-     "end": 132.572,
+     "start": 131.163,
+     "end": 133.872,
      "text": "But simple RAG breaks in known ways."
     },
     {
-     "start": 132.972,
-     "end": 138.207,
+     "start": 134.272,
+     "end": 139.507,
      "text": "If the search never finds the right chunk, the model answers from nothing, and guesses."
     },
     {
-     "start": 138.607,
-     "end": 144.379,
+     "start": 139.907,
+     "end": 145.679,
      "text": "Exact strings, like error codes, match poorly by meaning. Keyword search catches them."
     },
     {
-     "start": 144.879,
-     "end": 149.521,
+     "start": 146.179,
+     "end": 150.821,
      "text": "So when a RAG answer is wrong, look at what the search found before you touch the prompt."
     },
     {
-     "start": 149.921,
-     "end": 155.524,
+     "start": 151.221,
+     "end": 156.824,
      "text": "And retrieved text is untrusted input. A document can hide instructions for the model."
     }
    ]
@@ -202,27 +202,27 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 156.124,
-   "end": 176.433,
+   "start": 157.424,
+   "end": 177.733,
    "lines": [
     {
-     "start": 156.524,
-     "end": 163.611,
+     "start": 157.824,
+     "end": 164.911,
      "text": "So, back to the late fee. The model never looked anything up. Your app found the rule, and put it in front of the model."
     },
     {
-     "start": 164.011,
-     "end": 169.445,
+     "start": 165.311,
+     "end": 170.745,
      "text": "When the policy changes, update the doc, and index it again. No retraining."
     },
     {
-     "start": 169.845,
-     "end": 172.165,
+     "start": 171.145,
+     "end": 173.465,
      "text": "Look it up first. Then answer."
     },
     {
-     "start": 172.565,
-     "end": 175.833,
+     "start": 173.865,
+     "end": 177.133,
      "text": "Next comes evals: how you know that the bot really works."
     }
    ]

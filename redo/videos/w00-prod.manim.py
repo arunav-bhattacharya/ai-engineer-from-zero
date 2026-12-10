@@ -105,8 +105,9 @@ class FiveDials(Scene):
         self.until(self.at(s, 0, 0.5))
         self.play(FadeIn(sub), run_time=0.5)
         D = self.dials().shift(DOWN * 0.8)
+        last = SC[s]["end"] - 1.8 - 0.35  # every dial drawn by the scene end minus 1.6 s (0.4 s apart: no fade waits for another)
         for i, d in enumerate(D):
-            self.until(self.atw(s, 1, (0.5, 0.58, 0.66, 0.76, 0.9)[i]))
+            self.until(min(self.atw(s, 1, (0.5, 0.58, 0.66, 0.76, 0.9)[i]), last - 0.4 * (len(D) - 1 - i)))
             self.play(FadeIn(d, shift=UP * 0.1), run_time=0.35)
         self.close(s)
 

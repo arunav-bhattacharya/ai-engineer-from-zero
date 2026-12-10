@@ -174,7 +174,7 @@ class OneTokenAtATime(Scene):
         mp = VGroup(T("tickets = the probabilities", 30, VIOLET), T("the draw = the pick", 30, VIOLET)).arrange(DOWN, buff=0.25).move_to(nw).shift(DOWN * 0.2)
         self.go(s, 3, FadeOut(nw), LaggedStart(*[FadeIn(x, shift=UP * 0.1) for x in mp], lag_ratio=0.5), rt=1.2)
         sm = T("The draw has a name: sampling.", 36, GREEN).to_edge(DOWN, buff=0.55)
-        self.until(self.at(s, 3, 0.62))
+        self.until(min(self.at(s, 3, 0.62), SC[s]["end"] - 1.65 - 1.0))  # drawn by the end - 1.6 s
         self.play(Write(sm), run_time=1.0)
         self.close(s)
 
