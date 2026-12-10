@@ -71,6 +71,9 @@ class OneRequest(Scene):
             self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.45)
         self.until(SC[sid]["end"])
 
+    def fit(self, sid, need, lead=1.7):  # k for a scene's last steps (need s at k = 1), so they end by the scene end - lead (rule: 1.6 s)
+        return max(0.3, min(1.0, (SC[sid]["end"] - lead - self.renderer.time) / need))
+
     def title(self, n, text):
         self.add(T(f"<b>{n}</b>    {text}", 28, DIM).to_corner(UL, buff=0.45))
 
@@ -210,9 +213,12 @@ class OneRequest(Scene):
         self.go(s, 1, FadeIn(B[2]), rt=0.5)
         self.until(self.line(s, 1) + 2.4); self.play(FadeIn(B[3]), run_time=0.5)
         bad = Dot(radius=0.11, color=RED).move_to(r["nodes"][0].get_top() + UP * 0.25)
-        self.until(self.line(s, 1) + 4.4); self.play(FadeIn(bad), run_time=0.2)
-        self.play(bad.animate.move_to(r["nodes"][2].get_top() + UP * 0.25), run_time=1.2)
-        self.play(FadeIn(B[4]), run_time=0.5)
+        gap = max(0.0, self.line(s, 1) + 4.4 - self.renderer.time)  # the wait before the bad call, at k = 1
+        k = self.fit(s, gap + 1.9)
+        if gap: self.wait(gap * k)
+        self.play(FadeIn(bad), run_time=0.2 * k)
+        self.play(bad.animate.move_to(r["nodes"][2].get_top() + UP * 0.25), run_time=1.2 * k)
+        self.play(FadeIn(B[4]), run_time=0.5 * k)
         self.close(s)
 
         # 7 · The gate holds

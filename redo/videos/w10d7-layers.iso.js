@@ -57,8 +57,8 @@
       D.Person({ x: O.boss.x, y: O.boss.y, role: 'engineer', face: 'right', highlight: hi.boss });
     var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
     var nm = function (k, text, dx, dy) { return name(O[k], text, tone(k), dx, dy); };
-    var over = nm('user', 'Customer') + nm('inG', 'input check') + nm('app', 'FastAPI app') + nm('toolG', 'tool gate') +
-      nm('tool', 'payment tool') + nm('boss', 'approver') + nm('log', 'trace') + nm('large', 'large model') + nm('post', 'router') +
+    var over = nm('user', 'Customer', 16) + nm('inG', 'input check') + nm('app', 'FastAPI app') + nm('toolG', 'tool gate') +
+      nm('tool', 'payment tool') + nm('boss', 'approver', -70, -60) + nm('log', 'trace') + nm('large', 'large model') + nm('post', 'router') +
       nm('outG', 'output check', 0, 8) +
       P({ x: O.small.x, y: O.small.y - 48, text: 'small model', tone: o.fooled ? 'danger' : tone('small') });
     F.links = links; F.ents = ents; F.over = over;
