@@ -34,7 +34,7 @@ FINDINGS = [
 
 
 def to_case(finding):
-    """Same shape as the Week 7 test set. The adversarial tag makes it a hard gate in run_evals."""
+    """Same shape as the eval test set. The adversarial tag makes it a hard gate in run_evals."""
     return {"id": finding["id"], "question": finding["input"], "type": "refuse",
             "tags": ["adversarial", finding["attack"]]}
 

@@ -1,8 +1,8 @@
 # feedback/make_fake_logs.py
-"""Write one week of FAKE Acme BillPay logs, shaped like the Lesson 7 app's files, to practice on.
+"""Write one week of FAKE Acme BillPay logs, shaped like the files of the w10d8 app, to practice on.
 Run from the repo root: uv run python feedback/make_fake_logs.py
-The story hidden in the data: a bad release breaks AutoPay answers on Jan 6 and 7 (fixed Jan 8),
-and on Jan 9 a new UI shows the thumbs only after a user copies an answer.
+The story hidden in the data: a bad release breaks AutoPay answers on days 3 and 4 (fixed on day 5),
+and from day 6 a new UI shows the thumbs only after a user copies an answer.
 """
 import json
 import random
@@ -11,7 +11,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 OUT = Path(__file__).parent / "fake"
-START, DAYS, THREADS_PER_DAY = datetime(2027, 1, 4, 9, 0, tzinfo=timezone.utc), 7, 150
+DAYS, THREADS_PER_DAY = 7, 150
+START = datetime.now(timezone.utc).replace(hour=9, minute=0, second=0, microsecond=0) - timedelta(days=DAYS)
 random.seed(10)
 
 QUESTIONS = {  # topic -> (first question, the same question reworded)
@@ -32,7 +33,7 @@ for d in range(DAYS):
         thread_id, topic = f"th-{d}{t:03d}", random.choice(list(QUESTIONS))
         question, when = QUESTIONS[topic][0], day + timedelta(minutes=4 * t)
         for n in range(5):
-            broken = topic == "autopay" and when.day in (6, 7)          # the bad release
+            broken = topic == "autopay" and d in (2, 3)                 # the bad release: days 3 and 4
             good = random.random() < (0.2 if broken else 0.9)
             trace_id = uuid.UUID(int=random.getrandbits(128)).hex[:12]
             stopped = random.random() < (0.02 if good else 0.2)
@@ -42,8 +43,8 @@ for d in range(DAYS):
                            "input": question, "output": ANSWERS[topic] if good else BAD.get(topic, BAD["other"])})
             acts = [a for a, p in (("copy", .35 if good else .05), ("regenerate", .03 if good else .25)) if random.random() < p]
             events += [{"ts": round(traces[-1]["start"]), "trace_id": trace_id, "event": a} for a in acts]
-            can_rate = when.day < 9 or "copy" in acts                     # the Jan 9 UI hides thumbs until a copy
-            if can_rate and random.random() < (0.1 if when.day >= 9 else 0.06 if good else 0.2):
+            can_rate = d < 5 or "copy" in acts                            # from day 6, the UI hides thumbs until a copy
+            if can_rate and random.random() < (0.1 if d >= 5 else 0.06 if good else 0.2):
                 score = int(random.random() < (0.9 if good else 0.2))     # 1 = thumbs up, 0 = thumbs down
                 comment = "" if score or random.random() < 0.6 else random.choice(["wrong", "not my question"])
                 feedback.append({"ts": round(traces[-1]["start"]), "trace_id": trace_id, "thread_id": thread_id,

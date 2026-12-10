@@ -1,4 +1,4 @@
-# w10/smoke.py: check a deployed bot from the outside, the way a user would. deploy.yml runs it on every deploy.
+# w10/smoke.py: check a deployed bot from the outside, the way a user does. deploy.yml runs it on every deploy.
 # Run: uv run python w10/smoke.py https://your-service-url        (or with no argument, for localhost:8000)
 import re
 import sys

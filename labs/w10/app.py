@@ -1,4 +1,4 @@
-# w10/app.py (Lesson 8 version): your Week 6 RAG bot behind HTTP, now with sources, threads and feedback.
+# w10/app.py (w10d8 version): your upgraded RAG bot behind HTTP, now with sources, threads and feedback.
 # Needs FastAPI 0.135.0 or newer and the rag/ index (uv run python rag/ingest.py).
 # Run from the repo root: uv run uvicorn w10.app:app --host 127.0.0.1 --port 8000
 import asyncio
@@ -31,7 +31,7 @@ LOW_SCORE = 0.6          # best match under this: the UI warns that the answer m
 HISTORY_TURNS = 6        # messages kept per thread
 TIMEOUT = 30.0
 LOG_DIR = Path(os.getenv("BOT_LOG_DIR", Path(__file__).parent))     # w10/ on your Mac; tests use a temp folder
-TRACE_FILE = "traces.jsonl"          # same file and span shape as tracer.py (Lesson 1)
+TRACE_FILE = "traces.jsonl"          # same file and span shape as tracer.py (w10d1)
 FEEDBACK_FILE = "feedback.jsonl"     # one line per thumbs up or down, keyed by trace_id
 EVENTS_FILE = "events.jsonl"         # quiet UI signals (stop, regenerate, copy), keyed by trace_id
 
@@ -61,7 +61,7 @@ class UiEvent(BaseModel):
 
 
 async def tokens(messages):
-    """Yield the reply piece by piece (the same code as Lesson 6, now taking messages)."""
+    """Yield the reply piece by piece (the same code as w10d6, now taking messages)."""
     if PROVIDER == "claude":
         async with claude.messages.stream(model=MODELS["claude"], max_tokens=512,
                                           system=SYSTEM, messages=messages) as stream:
@@ -80,8 +80,8 @@ async def tokens(messages):
 
 
 def search(question, history):
-    """Week 6 search: follow-up rewrite, permission filter, gate 1. Imported here, so tests can load
-    this file without an index (Lesson 9)."""
+    """Search of the upgraded RAG bot: follow-up rewrite, permission filter, gate 1. Imported here, so tests can load
+    this file without an index (w10d9)."""
     from rag.acl import CUSTOMER, allowed_for
     from rag.grounded import gate1
     from rag.rewrite import standalone
@@ -153,7 +153,7 @@ async def ask_stream(body: Ask) -> AsyncIterable[ServerSentEvent]:
 
 @app.post("/ask")
 async def ask(body: Ask):
-    """The JSON endpoint from Lesson 6, now built on the same event stream."""
+    """The JSON endpoint from w10d6, now built on the same event stream."""
     out = {"answer": "", "sources": []}
     async for ev in ask_stream(body):
         if ev.event == "error":
@@ -181,5 +181,5 @@ async def feedback(body: Feedback):
 
 @app.post("/events")
 async def ui_event(body: UiEvent):
-    """Signals users give without meaning to, such as pressing stop. Lesson 10 reads them."""
+    """Signals users give without meaning to, such as pressing stop. w10d10 reads them."""
     return append_line(EVENTS_FILE, body)

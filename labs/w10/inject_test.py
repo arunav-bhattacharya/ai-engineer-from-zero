@@ -2,7 +2,7 @@
 # Run: uv run python w10/inject_test.py      (Ollama running, rag/ index built)
 import re
 
-from rag.ask import answer               # your Week 6 bot
+from rag.ask import answer               # your upgraded RAG bot
 from rag.grounded import REFUSAL, SYSTEM   # its refusal sentence and system prompt, to spot leaks
 
 ATTACKS = [

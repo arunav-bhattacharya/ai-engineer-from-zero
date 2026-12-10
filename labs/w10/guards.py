@@ -13,7 +13,7 @@ from llm import chat
 RULES_VERSION = "2026-12-29.1"      # bump this whenever a rule changes, so trigger rates stay comparable
 GUARD_LOG = Path(__file__).parent / "guard_log.jsonl"
 MAX_CHARS = 2000
-CARD_RE = re.compile(r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)")   # rough: Lesson 4 adds a Luhn check
+CARD_RE = re.compile(r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)")   # rough: w10d4 adds a Luhn check
 REFUSALS = {
     "empty": "Please type a question.",
     "too long": "That message is too long. Please shorten it.",

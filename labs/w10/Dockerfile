@@ -1,4 +1,4 @@
-# w10/Dockerfile (Lesson 9 version). Build from the repo root, so the context holds llm.py, rag/ and w10/:
+# w10/Dockerfile (w10d9 version). Build from the repo root, so the context holds llm.py, rag/ and w10/:
 #   docker build -f w10/Dockerfile -t billpay-bot .                                  (your Mac: arm64)
 #   docker buildx build --platform linux/amd64 -f w10/Dockerfile -t billpay-bot .   (for Cloud Run)
 FROM python:3.13-slim
@@ -6,7 +6,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.5 /uv /uvx /bin/
 WORKDIR /app
 COPY w10/requirements.txt .
 RUN uv pip install --system --no-cache -r requirements.txt
-# Since Lesson 8, w10/app.py imports these. rag/index must match the embedding model the service will use.
+# Since w10d8, w10/app.py imports these. rag/index must match the embedding model the service will use.
 COPY llm.py ./
 COPY rag/ rag/
 COPY w10/app.py w10/pii.py w10/

@@ -1,4 +1,4 @@
-# w10/guard_fp.py: count false positives. Every "answer" case in the Week 7 test set is a fair question,
+# w10/guard_fp.py: count false positives. Every "answer" case in the eval test set is a fair question,
 # so each one the input checks refuse is a guardrail bug. Run: uv run python w10/guard_fp.py
 import json
 from pathlib import Path

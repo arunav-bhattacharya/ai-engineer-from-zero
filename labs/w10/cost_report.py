@@ -1,4 +1,4 @@
-# w10/cost_report.py: read Lesson 1's w10/traces.jsonl, show where the tokens go, and price them on each model.
+# w10/cost_report.py: read the w10/traces.jsonl from w10d1, show where the tokens go, and price them on each model.
 # Run: uv run python w10/cost_report.py
 import json
 from collections import defaultdict

@@ -1,4 +1,4 @@
-# w10/recall_w8.py: two Week 8 safety nets from memory: an idempotency key and a turn cap.
+# w10/recall_w8.py: two agent safety nets from memory: an idempotency key and a turn cap.
 # Run: uv run python w10/recall_w8.py
 done = {}                                    # idempotency key -> the first result
 

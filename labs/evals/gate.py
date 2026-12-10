@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 RESULTS = Path(__file__).parent / "results"
-MAX_DROP = 1      # one case can flip by chance on a small set (Week 7's margin of error), two cannot
+MAX_DROP = 1      # one case can flip by chance on a small set (the margin of error), two cannot
 
 
 def passed(path):

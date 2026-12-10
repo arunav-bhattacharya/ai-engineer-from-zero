@@ -1,4 +1,4 @@
-# w10/app_lesson6.py: Lesson 6's first version of w10/app.py, kept for reference (Lesson 8 grew w10/app.py).
+# w10/app_lesson6.py: the first version of w10/app.py, from w10d6, kept for reference (w10d8 grew w10/app.py).
 # Needs FastAPI 0.135.0 or newer for fastapi.sse (uv add fastapi uvicorn).
 # Run from the repo root: uv run uvicorn w10.app_lesson6:app --host 127.0.0.1 --port 8000
 import logging

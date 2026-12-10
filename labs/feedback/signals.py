@@ -1,14 +1,14 @@
 # feedback/signals.py
 """Turn chat logs into daily feedback signals, then list the worst traces to review.
 Run from the repo root: uv run python feedback/signals.py feedback/fake   (or: ... w10, for your own app's logs)
-Reads the Lesson 7 app's files: traces.jsonl (one root span per turn) and feedback.jsonl (thumbs),
+Reads the files of the w10d8 app: traces.jsonl (one root span per turn) and feedback.jsonl (thumbs),
 plus events.jsonl (copy and regenerate clicks) if your UI logs them. Everything joins on trace_id.
+Day numbers count from the first turn in the logs, so the report never prints a date.
 """
 import json
 import re
 import sys
 from collections import defaultdict
-from datetime import datetime, timezone
 from pathlib import Path
 
 COMPLAINT = re.compile(r"\b(wrong|not right|incorrect|useless|i asked something else)\b", re.I)
@@ -45,7 +45,7 @@ def main(folder):
         if span["parent_id"] is None and "thread_id" in span["attributes"]:   # one root span = one turn
             threads[span["attributes"]["thread_id"]].append(span)
 
-    turns = []
+    turns, first = [], min((r["start"] for rows in threads.values() for r in rows), default=0)
     for rows in threads.values():
         rows.sort(key=lambda r: r["start"])
         for i, r in enumerate(rows):
@@ -56,25 +56,25 @@ def main(folder):
                  "complaint": bool(COMPLAINT.search(nxt)), "escalate": bool(HUMAN.search(nxt))}
             r["signals"] = [k for k, v in s.items() if v]
             r["badness"] = sum(WEIGHTS[k] for k in r["signals"])
-            r["rated"], r["day"] = score is not None, str(datetime.fromtimestamp(r["start"], timezone.utc).date())
+            r["rated"], r["day"] = score is not None, int((r["start"] - first) // 86400) + 1
             turns.append(r)
 
     by_day = defaultdict(list)
     for r in turns:
         by_day[r["day"]].append(r)
     cols = ["regen", "copy", "stop", "rephrase", "complaint", "escalate"]
-    print("day          turns rated  up%  " + "  ".join(f"{c[:6]:>6}" for c in cols) + "  turns/thread")
+    print("day  turns rated  up%  " + "  ".join(f"{c[:6]:>6}" for c in cols) + "  turns/thread")
     for day, rows in sorted(by_day.items()):
         rated = [r for r in rows if r["rated"]]
         up = sum("up" in r["signals"] for r in rated) / max(len(rated), 1)
         rates = "  ".join(f"{sum(c in r['signals'] for r in rows) / len(rows):6.0%}" for c in cols)
         per_thread = len(rows) / len({r["attributes"]["thread_id"] for r in rows})
-        print(f"{day}  {len(rows):5} {len(rated) / len(rows):5.0%} {up:4.0%}  {rates}  {per_thread:12.1f}")
+        print(f"{day:3}  {len(rows):5} {len(rated) / len(rows):5.0%} {up:4.0%}  {rates}  {per_thread:12.1f}")
 
     worst = sorted(turns, key=lambda r: -r["badness"])[:TOP_N]
     print(f"\nWorst {TOP_N} traces to review (look each id up in traces.jsonl):")
     for r in worst:
-        print(f"  {r['trace_id']}  {r['day']}  score {r['badness']}  {','.join(r['signals'])}  Q: {r['input'][:40]}")
+        print(f"  {r['trace_id']}  day {r['day']}  score {r['badness']}  {','.join(r['signals'])}  Q: {r['input'][:40]}")
     with (folder / "review_queue.jsonl").open("w", encoding="utf-8") as f:
         for r in worst:
             f.write(json.dumps({"trace_id": r["trace_id"], "question": r["input"], "answer": r["output"],
