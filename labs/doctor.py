@@ -216,7 +216,7 @@ def check_optional_services():
         http("GET", PHOENIX_URL, timeout=3)
         show("PASS", "Phoenix (tracing)", f"UI at {PHOENIX_URL}")
     except (urllib.error.URLError, OSError):
-        show("WARN", "Phoenix (tracing)", "not running (needed from Week 10)", "make up")
+        show("WARN", "Phoenix (tracing)", "not running (needed from w10d1)", "make up")
     if port_open("localhost", 1521):
         show("PASS", "Oracle Free", "listening on localhost:1521")
     else:
@@ -241,7 +241,7 @@ def check_keys():
         elif keychain_has(service):
             show("WARN", env, "in the Keychain but not loaded here", "cd into the repo and run: direnv allow")
         else:
-            show("WARN", env, "not set (needed from Week 2)",
+            show("WARN", env, "not set (needed from w02d1)",
                  f'security add-generic-password -a "$USER" -s {service} -U -w')
 
 

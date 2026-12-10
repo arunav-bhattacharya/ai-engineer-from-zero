@@ -62,10 +62,10 @@ Your hands-on code for the course "AI Engineer, from zero". It is set up for a M
 
 ```
 pyproject.toml  uv.lock     the main Python project (Python 3.13)
-llm.py                      your model helper (you write it in Week 3)
+llm.py                      your model helper (you write it in w03d1)
 doctor.py  Makefile         setup checks and short commands
 compose.yaml                Postgres + pgvector, Phoenix, Oracle (profile)
-rag/ evals/ ... helper/     shared projects that grow across weeks (list below)
+rag/ evals/ ... helper/     shared projects that grow across sections (list below)
 prompts/ tests/ .github/    prompt files, tests, CI
 w01/ ... w14/               one-off lesson scripts and notebooks
 envs/<framework>/           separate uv projects for frameworks that clash
@@ -73,21 +73,21 @@ envs/<framework>/           separate uv projects for frameworks that clash
 
 Shared projects live at the root under these names; one-off scripts go in `wNN/`. The lessons create each shared project when they start it:
 
-- `rag/` (Week 5 onward)
-- `evals/` (Week 7)
-- `fw/` (Week 6, frameworks) and `rag_sql/` (Week 6, RAG beyond text)
-- `rag_agent/` and `lg/` (Week 8)
-- `mas/` (Week 9)
-- `ui/` and `feedback/` (Week 10)
-- `ft_data/` (Week 11)
-- `helper/` (the capstone, Weeks 12 and 13)
+- `rag/` (RAG basics onward)
+- `evals/` (Evals)
+- `fw/` (Better RAG, frameworks) and `rag_sql/` (Better RAG, RAG beyond text)
+- `rag_agent/` and `lg/` (Tools and agents)
+- `mas/` (Advanced agents)
+- `ui/` and `feedback/` (Production)
+- `ft_data/` (Open models and fine-tuning)
+- `helper/` (the capstone, parts 1 and 2)
 - `prompts/`, `tests/` and `.github/`
 
 Rules:
 
 - Run everything from the repo root: `uv run python w02/count_tokens.py` or `uv run python rag/ask.py`.
 - Imports work from every folder, because the root is on the import path: `from llm import chat`, `from rag.retrieve import retrieve`.
-- Later weeks edit a shared project in place; they never copy it.
+- Later sections edit a shared project in place; they never copy it.
 - Commit at the end of each lesson: `git add -A && git commit -m "w05d6"`.
 
 ## Frameworks with their own environment
