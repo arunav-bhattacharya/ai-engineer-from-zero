@@ -1,22 +1,22 @@
 {
  "slug": "w04d4-order",
  "title": "Order matters, for the answer and the bill",
- "duration": 182.678,
+ "duration": 157.978,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 17.325,
+   "end": 16.125,
    "lines": [
     {
-     "start": 0.8,
-     "end": 7.966,
+     "start": 0.4,
+     "end": 7.566,
      "text": "You picked the right parts for the bill-pay bot: the rules, three policy sections, a summary, the recent turns, and the question."
     },
     {
-     "start": 8.916,
-     "end": 16.125,
+     "start": 7.966,
+     "end": 14.225,
      "text": "The model reads all of them anyway. So does their order matter? Pause, and make a guess."
     }
    ]
@@ -24,22 +24,22 @@
   {
    "id": "judge",
    "beat": "ANALOGY + MAP",
-   "start": 17.325,
-   "end": 47.395,
+   "start": 16.125,
+   "end": 41.895,
    "lines": [
     {
-     "start": 18.125,
-     "end": 22.862,
+     "start": 16.525,
+     "end": 20.812,
      "text": "It does. Think of the judge again, and the packet before a hearing."
     },
     {
-     "start": 23.812,
-     "end": 33.1,
+     "start": 21.212,
+     "end": 29.8,
      "text": "A good clerk puts the standing rules on top. The exhibits come next, each with a tab. The question for this hearing goes on the last page."
     },
     {
-     "start": 34.05,
-     "end": 46.195,
+     "start": 30.2,
+     "end": 41.295,
      "text": "Map it, part by part. The standing rules are your system rules. Each exhibit is a document in its own tagged block, with an id. And the last page is the question of the user."
     }
    ]
@@ -47,22 +47,22 @@
   {
    "id": "order",
    "beat": "SHOW",
-   "start": 47.395,
-   "end": 71.808,
+   "start": 41.895,
+   "end": 62.858,
    "lines": [
     {
-     "start": 48.195,
-     "end": 57.904,
+     "start": 42.295,
+     "end": 51.204,
      "text": "So, from the top, use this order. First, the system rules and the output format. Then the tool definitions, and the fixed examples."
     },
     {
-     "start": 59.054,
-     "end": 67.843,
+     "start": 51.704,
+     "end": 60.044,
      "text": "Then the reference documents, each in its own tagged block. Then a summary of the older chat, and the recent turns, word for word."
     },
     {
-     "start": 68.793,
-     "end": 70.608,
+     "start": 60.444,
+     "end": 62.258,
      "text": "And the current question goes last."
     }
    ]
@@ -70,17 +70,17 @@
   {
    "id": "sources",
    "beat": "SHOW",
-   "start": 71.808,
-   "end": 85.453,
+   "start": 62.858,
+   "end": 74.953,
    "lines": [
     {
-     "start": 72.608,
-     "end": 78.404,
+     "start": 63.258,
+     "end": 69.054,
      "text": "The Open A I guide puts it plainly: keep static content first, and dynamic content later."
     },
     {
-     "start": 79.354,
-     "end": 84.253,
+     "start": 69.454,
+     "end": 74.353,
      "text": "Anthropic adds that a question after long documents can improve answers by up to thirty percent."
     }
    ]
@@ -88,27 +88,27 @@
   {
    "id": "cache",
    "beat": "PREDICT + SHOW",
-   "start": 85.453,
-   "end": 121.646,
+   "start": 74.953,
+   "end": 106.046,
    "lines": [
     {
-     "start": 86.253,
-     "end": 93.949,
+     "start": 75.353,
+     "end": 82.699,
      "text": "The order also helps your bill. Prompt caching reuses an identical prefix: the same first tokens, call after call."
     },
     {
-     "start": 94.899,
-     "end": 102.757,
+     "start": 83.099,
+     "end": 90.507,
      "text": "Two calls in a row share everything above the question. So the second call reuses that part, and pays less for it."
     },
     {
-     "start": 103.907,
-     "end": 110.815,
+     "start": 91.007,
+     "end": 97.065,
      "text": "Now change one token near the top. What happens to the cache? Pause, and make a guess."
     },
     {
-     "start": 114.015,
-     "end": 120.446,
+     "start": 99.365,
+     "end": 105.446,
      "text": "The cache breaks for everything after that token. Only the part above the change still counts as a hit."
     }
    ]
@@ -116,17 +116,17 @@
   {
    "id": "stamp",
    "beat": "BREAK",
-   "start": 121.646,
-   "end": 139.989,
+   "start": 106.046,
+   "end": 122.039,
    "lines": [
     {
-     "start": 122.446,
-     "end": 129.481,
+     "start": 106.446,
+     "end": 113.131,
      "text": "A common mistake breaks this order. A team puts a timestamp, or the name of the user, at the top of the system prompt."
     },
     {
-     "start": 130.431,
-     "end": 138.789,
+     "start": 113.531,
+     "end": 121.439,
      "text": "The code rebuilds that top on every call. So the first tokens differ every time, and that kills every cache hit."
     }
    ]
@@ -134,22 +134,22 @@
   {
    "id": "append",
    "beat": "GUARDRAIL",
-   "start": 139.989,
-   "end": 161.359,
+   "start": 122.039,
+   "end": 140.509,
    "lines": [
     {
-     "start": 140.789,
-     "end": 148.356,
+     "start": 122.439,
+     "end": 129.656,
      "text": "Current Claude models add a second trap. In a conversation with thinking blocks, an edit to earlier context can return a four hundred error."
     },
     {
-     "start": 149.306,
-     "end": 153.309,
+     "start": 130.056,
+     "end": 134.059,
      "text": "Thinking blocks are the hidden reasoning that the model wrote in earlier turns."
     },
     {
-     "start": 154.459,
-     "end": 160.159,
+     "start": 134.559,
+     "end": 139.909,
      "text": "So keep the history append-only. Add a new fact later in the conversation, and leave the top alone."
     }
    ]
@@ -157,22 +157,22 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 161.359,
-   "end": 182.678,
+   "start": 140.509,
+   "end": 157.978,
    "lines": [
     {
-     "start": 162.159,
-     "end": 169.808,
+     "start": 140.909,
+     "end": 147.708,
      "text": "So, back to the question. Does the order matter? Yes: for the answer, and for the bill."
     },
     {
-     "start": 170.758,
-     "end": 177.382,
+     "start": 148.108,
+     "end": 153.832,
      "text": "Stable parts on top. New facts appended below. And the question, last."
     },
     {
-     "start": 178.332,
-     "end": 181.478,
+     "start": 154.232,
+     "end": 157.378,
      "text": "Next, the parts that you keep must still fit a budget."
     }
    ]

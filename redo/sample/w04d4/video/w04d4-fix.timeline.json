@@ -1,22 +1,22 @@
 {
  "slug": "w04d4-fix",
  "title": "Fix a bot that got worse",
- "duration": 211.843,
+ "duration": 185.893,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 16.375,
+   "end": 15.275,
    "lines": [
     {
-     "start": 0.8,
-     "end": 10.205,
+     "start": 0.4,
+     "end": 9.455,
      "text": "The bill-pay bot started to get late fee answers wrong. Someone began to send the whole sixty-page policy manual, and the full chat history, on every call."
     },
     {
-     "start": 11.155,
-     "end": 15.175,
+     "start": 9.855,
+     "end": 13.375,
      "text": "Where do you start? Pause, and make a guess."
     }
    ]
@@ -24,22 +24,22 @@
   {
    "id": "read",
    "beat": "SHOW",
-   "start": 16.375,
-   "end": 38.941,
+   "start": 15.275,
+   "end": 35.041,
    "lines": [
     {
-     "start": 17.175,
-     "end": 22.903,
+     "start": 15.675,
+     "end": 21.403,
      "text": "Start where you always start with a bad answer: read the exact context that the model got."
     },
     {
-     "start": 23.853,
-     "end": 32.371,
+     "start": 21.803,
+     "end": 29.621,
      "text": "Count the tokens per part. The rules take one hundred eighty. The manual takes forty-one thousand, and the history six thousand two hundred."
     },
     {
-     "start": 33.321,
-     "end": 37.741,
+     "start": 30.021,
+     "end": 34.441,
      "text": "The question takes twenty-five tokens, out of more than forty-seven thousand."
     }
    ]
@@ -47,22 +47,22 @@
   {
    "id": "find",
    "beat": "BREAK",
-   "start": 38.941,
-   "end": 58.508,
+   "start": 35.041,
+   "end": 51.358,
    "lines": [
     {
-     "start": 39.741,
-     "end": 45.421,
+     "start": 35.441,
+     "end": 40.771,
      "text": "Now read it from top to bottom. The current fee rule sits deep in the middle of the manual."
     },
     {
-     "start": 46.371,
-     "end": 52.053,
+     "start": 41.171,
+     "end": 46.403,
      "text": "The manual also still holds the fee table of last year. So two fee rules clash."
     },
     {
-     "start": 53.003,
-     "end": 57.308,
+     "start": 46.803,
+     "end": 50.758,
      "text": "Remember the judge with the box of four hundred pages. This bot got the box."
     }
    ]
@@ -70,22 +70,22 @@
   {
    "id": "local",
    "beat": "GUARDRAIL",
-   "start": 58.508,
-   "end": 93.986,
+   "start": 51.358,
+   "end": 83.486,
    "lines": [
     {
-     "start": 59.308,
-     "end": 67.628,
+     "start": 51.758,
+     "end": 59.728,
      "text": "In development, the local model did even worse. The small default context of Ollama cut most of the input, with no error."
     },
     {
-     "start": 68.578,
-     "end": 78.743,
+     "start": 60.128,
+     "end": 69.943,
      "text": "On machines with less than twenty-four gigabytes of G P U memory, that default is only about four thousand tokens. Your thirty-two gigabyte Mac is below that line."
     },
     {
-     "start": 79.893,
-     "end": 92.786,
+     "start": 70.443,
+     "end": 82.886,
      "text": "So raise the context length in the settings of the Ollama app, or pass the option num C T X in the request. Then run ollama P S, and read the context that the loaded model really has."
     }
    ]
@@ -93,17 +93,17 @@
   {
    "id": "select",
    "beat": "SHOW",
-   "start": 93.986,
-   "end": 113.234,
+   "start": 83.486,
+   "end": 100.384,
    "lines": [
     {
-     "start": 94.786,
-     "end": 103.392,
+     "start": 83.886,
+     "end": 92.142,
      "text": "Now fix it in three moves. First, select: retrieve the three policy sections that match the question, instead of the whole manual."
     },
     {
-     "start": 104.542,
-     "end": 112.034,
+     "start": 92.642,
+     "end": 99.784,
      "text": "Then delete the outdated fee table from the source. A clash in the documents is a documents bug, so fix it there."
     }
    ]
@@ -111,17 +111,17 @@
   {
    "id": "trim",
    "beat": "SHOW",
-   "start": 113.234,
-   "end": 129.974,
+   "start": 100.384,
+   "end": 115.124,
    "lines": [
     {
-     "start": 114.034,
-     "end": 123.823,
+     "start": 100.784,
+     "end": 110.123,
      "text": "Second, trim and compact. Keep the last four turns word for word, and summarize the older twenty-seven turns into four bullets."
     },
     {
-     "start": 124.773,
-     "end": 128.774,
+     "start": 110.523,
+     "end": 114.524,
      "text": "Tell the summarizer to keep the amounts and the reference number exactly."
     }
    ]
@@ -129,22 +129,22 @@
   {
    "id": "order",
    "beat": "SHOW",
-   "start": 129.974,
-   "end": 156.942,
+   "start": 115.124,
+   "end": 138.492,
    "lines": [
     {
-     "start": 130.774,
-     "end": 137.513,
+     "start": 115.524,
+     "end": 121.813,
      "text": "Third, order and measure. Use the order from this lesson, with the question last, and count again."
     },
     {
-     "start": 138.463,
-     "end": 149.707,
+     "start": 122.213,
+     "end": 132.757,
      "text": "The rules take one hundred eighty tokens, and the documents take four hundred twenty. The summary takes ninety tokens, and the recent turns take one hundred sixty tokens. The question takes twenty-five."
     },
     {
-     "start": 150.657,
-     "end": 155.742,
+     "start": 133.157,
+     "end": 137.892,
      "text": "That makes eight hundred seventy-five tokens in total. The input is now about fifty times smaller."
     }
    ]
@@ -152,22 +152,22 @@
   {
    "id": "measure",
    "beat": "GUARDRAIL",
-   "start": 156.942,
-   "end": 179.035,
+   "start": 138.492,
+   "end": 158.135,
    "lines": [
     {
-     "start": 157.742,
-     "end": 166.361,
+     "start": 138.892,
+     "end": 147.161,
      "text": "You cannot manage a budget that you do not measure. One token is about four characters of English, and the counter of the provider gives exact numbers."
     },
     {
-     "start": 167.311,
-     "end": 171.943,
+     "start": 147.561,
+     "end": 152.193,
      "text": "Give each part its own budget, so a long chat cannot push out the documents."
     },
     {
-     "start": 172.893,
-     "end": 177.835,
+     "start": 152.593,
+     "end": 157.535,
      "text": "Also, alert when a call gets close to the limit of the model, the way you alert on disk usage."
     }
    ]
@@ -175,17 +175,17 @@
   {
    "id": "check",
    "beat": "SHOW",
-   "start": 179.035,
-   "end": 192.902,
+   "start": 158.135,
+   "end": 170.452,
    "lines": [
     {
-     "start": 179.835,
-     "end": 185.352,
+     "start": 158.535,
+     "end": 164.052,
      "text": "Last, run the ten saved fee questions again, and check which section each answer used."
     },
     {
-     "start": 186.302,
-     "end": 191.702,
+     "start": 164.452,
+     "end": 169.852,
      "text": "With a token alert per part, the next small change shows up in your logs before customers notice it."
     }
    ]
@@ -193,22 +193,22 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 192.902,
-   "end": 211.843,
+   "start": 170.452,
+   "end": 185.893,
    "lines": [
     {
-     "start": 193.702,
-     "end": 200.78,
+     "start": 170.852,
+     "end": 177.08,
      "text": "So, back to the question. Where do you start? With the exact context that the model got."
     },
     {
-     "start": 201.73,
-     "end": 205.881,
+     "start": 177.48,
+     "end": 181.081,
      "text": "Read it. Then select, trim, order, and measure."
     },
     {
-     "start": 206.831,
-     "end": 210.643,
+     "start": 181.481,
+     "end": 185.293,
      "text": "Next, we treat prompts as code, with templates and versions."
     }
    ]

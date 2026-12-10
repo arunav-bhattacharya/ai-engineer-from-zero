@@ -1,22 +1,22 @@
 {
  "slug": "w04d4-trim",
  "title": "Trim in code, summarize with care",
- "duration": 237.664,
+ "duration": 208.364,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 18.326,
+   "end": 16.776,
    "lines": [
     {
-     "start": 0.8,
-     "end": 8.855,
+     "start": 0.4,
+     "end": 8.105,
      "text": "A chat about a late fee runs to thirty-one turns. Most of the chat is small talk, and the model reads all of it on every call."
     },
     {
-     "start": 9.805,
-     "end": 17.126,
+     "start": 8.505,
+     "end": 14.876,
      "text": "Something must go. Who decides what to forget: your code, or the model? Pause, and make a guess."
     }
    ]
@@ -24,17 +24,17 @@
   {
    "id": "code",
    "beat": "SHOW",
-   "start": 18.326,
-   "end": 33.995,
+   "start": 16.776,
+   "end": 30.095,
    "lines": [
     {
-     "start": 19.126,
-     "end": 27.548,
+     "start": 17.176,
+     "end": 24.798,
      "text": "Your code decides. A trim drops what this call does not need. Do it in code, with clear rules, before the call."
     },
     {
-     "start": 28.498,
-     "end": 32.795,
+     "start": 25.198,
+     "end": 29.495,
      "text": "A trim rule that you can unit test is safer than a model that decides what to forget."
     }
    ]
@@ -42,27 +42,27 @@
   {
    "id": "rules",
    "beat": "SHOW",
-   "start": 33.995,
-   "end": 65.697,
+   "start": 30.095,
+   "end": 58.447,
    "lines": [
     {
-     "start": 34.795,
-     "end": 39.098,
+     "start": 30.495,
+     "end": 34.798,
      "text": "First, keep the last few turns, or as many as fit a token budget."
     },
     {
-     "start": 40.048,
-     "end": 49.809,
+     "start": 35.198,
+     "end": 44.609,
      "text": "Replace a big tool output with a one-line result after its first use, such as status settled. Anthropic calls this the lightest form of compaction."
     },
     {
-     "start": 50.759,
-     "end": 60.48,
+     "start": 45.009,
+     "end": 54.38,
      "text": "Send the top few retrieved chunks, never the top fifty. Cut fields that the model never needs, such as internal I D numbers and raw H T M L."
     },
     {
-     "start": 61.43,
-     "end": 64.497,
+     "start": 54.78,
+     "end": 57.847,
      "text": "And never trim the system rules, or the current question."
     }
    ]
@@ -70,22 +70,22 @@
   {
    "id": "minutes",
    "beat": "ANALOGY + MAP",
-   "start": 65.697,
-   "end": 87.397,
+   "start": 58.447,
+   "end": 76.447,
    "lines": [
     {
-     "start": 66.497,
-     "end": 70.665,
+     "start": 58.847,
+     "end": 62.665,
      "text": "But some older turns still matter. Think of the minutes of a long meeting."
     },
     {
-     "start": 71.615,
-     "end": 77.564,
+     "start": 63.065,
+     "end": 68.564,
      "text": "The chatter is gone. The decisions, the amounts and the reference numbers stay, word for word."
     },
     {
-     "start": 78.514,
-     "end": 86.197,
+     "start": 68.964,
+     "end": 75.847,
      "text": "Map it. The meeting is the older chat, and the minutes are a short summary. This step is called compaction."
     }
    ]
@@ -93,22 +93,22 @@
   {
    "id": "compact",
    "beat": "SHOW",
-   "start": 87.397,
-   "end": 111.39,
+   "start": 76.447,
+   "end": 97.99,
    "lines": [
     {
-     "start": 88.197,
-     "end": 96.012,
+     "start": 76.847,
+     "end": 84.312,
      "text": "So twenty-seven turns about a late fee become four short lines. Autopay failed, and a twenty-five dollar late fee posted."
     },
     {
-     "start": 96.962,
-     "end": 103.89,
+     "start": 84.712,
+     "end": 91.64,
      "text": "The customer asked for a waiver under reference B P four eight two one three, and we said that billing decides."
     },
     {
-     "start": 104.84,
-     "end": 110.19,
+     "start": 92.04,
+     "end": 97.39,
      "text": "Tell the summarizer to keep exact facts, such as amounts and reference numbers, word for word."
     }
    ]
@@ -116,17 +116,17 @@
   {
    "id": "recall",
    "beat": "GUARDRAIL",
-   "start": 111.39,
-   "end": 129.339,
+   "start": 97.99,
+   "end": 113.689,
    "lines": [
     {
-     "start": 112.19,
-     "end": 119.732,
+     "start": 98.39,
+     "end": 105.582,
      "text": "The minutes have a limit. Anthropic warns that compaction is a poor fit when you need precise recall of early details."
     },
     {
-     "start": 120.682,
-     "end": 128.139,
+     "start": 105.982,
+     "end": 113.089,
      "text": "For those, keep the full history in your database. Fetch the exact turn when you need it, the way you play back the recording of a meeting."
     }
    ]
@@ -134,27 +134,27 @@
   {
    "id": "long",
    "beat": "SHOW",
-   "start": 129.339,
-   "end": 170.752,
+   "start": 113.689,
+   "end": 150.352,
    "lines": [
     {
-     "start": 130.139,
-     "end": 137.866,
+     "start": 114.089,
+     "end": 121.466,
      "text": "Some tasks outgrow any window, even with a trim. Picture an agent that works through a queue of failed payments for an hour."
     },
     {
-     "start": 138.816,
-     "end": 148.643,
+     "start": 121.866,
+     "end": 130.993,
      "text": "Anthropic names three ways to cope. Compaction: summarize the conversation near the limit, then carry on from the summary. It suits long chats."
     },
     {
-     "start": 149.593,
-     "end": 158.29,
+     "start": 131.393,
+     "end": 139.74,
      "text": "Structured notes: the model writes notes outside the window, such as a notes file, and reads them back later. They suit work with clear milestones."
     },
     {
-     "start": 159.24,
-     "end": 169.552,
+     "start": 140.14,
+     "end": 149.752,
      "text": "Sub-agents are helper calls with clean windows. Each one does one job, and returns a summary of one to two thousand tokens. They suit research that can run in parallel."
     }
    ]
@@ -162,22 +162,22 @@
   {
    "id": "jit",
    "beat": "SHOW",
-   "start": 170.752,
-   "end": 198.364,
+   "start": 150.352,
+   "end": 174.814,
    "lines": [
     {
-     "start": 171.552,
-     "end": 182.462,
+     "start": 150.752,
+     "end": 160.962,
      "text": "A fourth idea is just-in-time retrieval. Keep light pointers in the context, such as file paths or links. Load the data with a tool only when the task needs it."
     },
     {
-     "start": 183.412,
-     "end": 187.905,
+     "start": 161.362,
+     "end": 165.855,
      "text": "Claude Code works this way: it reads part of a file, instead of the whole file."
     },
     {
-     "start": 188.855,
-     "end": 197.164,
+     "start": 166.255,
+     "end": 174.214,
      "text": "Anthropic says that some upfront context plus exploration often works best. Its advice is short: do the simplest thing that works."
     }
    ]
@@ -185,17 +185,17 @@
   {
    "id": "tools",
    "beat": "GUARDRAIL",
-   "start": 198.364,
-   "end": 215.38,
+   "start": 174.814,
+   "end": 189.83,
    "lines": [
     {
-     "start": 199.164,
-     "end": 209.66,
+     "start": 175.214,
+     "end": 185.36,
      "text": "Tools need the same care. A pick of fewer than thirty relevant tools per task gave up to three times better tool selection, in the tests that Drew Breunig reports."
     },
     {
-     "start": 210.81,
-     "end": 214.18,
+     "start": 185.86,
+     "end": 189.23,
      "text": "So give each task only the tools that it needs."
     }
    ]
@@ -203,22 +203,22 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 215.38,
-   "end": 237.664,
+   "start": 189.83,
+   "end": 208.364,
    "lines": [
     {
-     "start": 216.18,
-     "end": 223.759,
+     "start": 190.23,
+     "end": 196.959,
      "text": "So, back to the question. Who decides what to forget? Your code, with rules that you can test."
     },
     {
-     "start": 224.709,
-     "end": 231.994,
+     "start": 197.359,
+     "end": 203.844,
      "text": "Trim in code. Compact with care, and keep exact facts exact. And fetch the rest just in time."
     },
     {
-     "start": 232.944,
-     "end": 236.464,
+     "start": 204.244,
+     "end": 207.764,
      "text": "Next, we fix a bot that got worse after a small change."
     }
    ]

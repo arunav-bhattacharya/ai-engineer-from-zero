@@ -77,7 +77,7 @@
 
     pay: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, cap = lt >= f(1, .55) && lt < L[2] + 2.5;
-      var c = reply({ hiThink: lt < L[1], ansLines: cap ? 0 : 1, total: cap ? '—' : '$790.00', hiAns: cap, mat: cap ? 'orange' : 'blue' });
+      var c = reply({ hiThink: lt < L[1], ansLines: cap ? 0 : 1, total: cap ? 'none' : '$790.00', hiAns: cap, mat: cap ? 'orange' : 'blue' });
       var over = c.over + pill(COL(0).x, COL(0).y, 'you pay for every one', 'danger', inA(lt, f(0, .45)));
       over += pill(COL(1).x, COL(1).y, 'even when hidden', 'danger', inA(lt, f(0, .75)));
       over += pill(COL(3).x, COL(3).y, 'max_tokens: thinking + answer', 'sand', inA(lt, L[1] + .3));

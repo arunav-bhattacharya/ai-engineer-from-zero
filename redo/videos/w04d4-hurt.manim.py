@@ -94,7 +94,9 @@ class MoreCanHurt(Scene):
         wl = T("the window: 1,000,000 tokens", 32, BLUE).next_to(win, DOWN, buff=0.3)
         self.go(s, 0, Create(win), FadeIn(wl), rt=1.0)
         q = T("So why not send it everything?", 46).to_edge(UP, buff=1.2)
-        self.go(s, 1, Write(q))
+        # drawn ahead of the short last line, so the scene is complete 1.6 s before it ends
+        self.until(self.line(s, 1) - 0.2)
+        self.play(Write(q), run_time=0.5)
         self.close(s)
 
         # 2 · One good call
