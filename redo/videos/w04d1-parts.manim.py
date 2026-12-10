@@ -88,7 +88,9 @@ class PromptParts(Scene):
         self.go(s, 1, FadeIn(note, shift=UP * 0.2))
         self.play(note.animate.next_to(hire, UP, buff=0.5), run_time=1.2)
         q = T("?", 110, GOLD).next_to(note, UP, buff=0.3)
-        self.go(s, 2, Write(q), Write(T("What comes back?", 44).to_edge(UP, buff=1.1)))
+        # drawn ahead of the short last line, so the scene is complete 1.6 s before it ends
+        self.until(self.line(s, 2) - 0.8)
+        self.play(Write(q), Write(T("What comes back?", 44).to_edge(UP, buff=1.1)), run_time=0.6)
         self.close(s)
 
         # 2 · A one-line prompt

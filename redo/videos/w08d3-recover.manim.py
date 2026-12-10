@@ -64,6 +64,9 @@ class LoopRecover(Scene):
             self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.45)
         self.until(SC[sid]["end"])
 
+    def fit(self, sid, need, lead=1.7):  # k for a scene's last steps (need s at k = 1), so they end by the scene end - lead (rule: 1.6 s)
+        return max(0.3, min(1.0, (SC[sid]["end"] - lead - self.renderer.time) / need))
+
     def title(self, n, text):
         self.add(T(f"<b>{n}</b>    {text}", 28, DIM).to_corner(UL, buff=0.45))
 
@@ -132,9 +135,10 @@ class LoopRecover(Scene):
         self.play(GrowArrow(a23), FadeIn(steps[3]), run_time=0.6)
         out = T("any other stop reason: return the text", 30, DIM).to_edge(DOWN, buff=0.5)
         self.go(s, 3, GrowArrow(a30), rt=0.6)
+        k = self.fit(s, 2.3)
         for a in (a01, a12, a23, a30):
-            self.travel(a, GOLD, 0.45)
-        self.play(FadeIn(out), run_time=0.5)
+            self.travel(a, GOLD, 0.45 * k)
+        self.play(FadeIn(out), run_time=0.5 * k)
         self.close(s)
 
         # 4 · Make a guess
