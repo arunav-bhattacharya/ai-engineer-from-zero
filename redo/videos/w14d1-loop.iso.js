@@ -225,7 +225,7 @@
       over += chat(40, 112, 'No AI in this round.', 'person', inA(lt, L[1] + 2.4));
       over += col([['ask, in writing', 'mint'], ['confirm when the round starts', 'mint']], 250, -64, lt, L[1] + .6, 1.4);
       over += rail('Map the loop. Carry no rule to the next round', 'ink', inA(lt, L[2] + .3), 1);
-      over += col([['Next: System design: RAG chatbot at scale', 'sand']], 200, 72, lt, L[3] + .3);
+      over += col([['Next: what each round tests', 'sand']], 200, 72, lt, L[3] + .3);
       var pk = loop(Lk.cb.pts, lt, .6, 99, 1.2, 'req', false, .8);
       return { links: links(Lk), ents: ents, packets: pk, over: over };
     }

@@ -202,4 +202,6 @@ class ModelOnlyAsks(Scene):
         self.play(GrowArrow(ar[1]), FadeIn(rq), GrowArrow(ar[2]), FadeIn(pe), run_time=0.9)
         mo = T("The model can only ask. Code decides, and code pays.", 32, GOLD).to_edge(DOWN, buff=0.8)
         self.go(s, 3, FadeIn(mo, shift=UP * 0.2))
+        nx = T("Next: a payment, a crash and a retry", 28, DIM).to_edge(DOWN, buff=0.4)
+        self.go(s, 4, mo.animate.shift(UP * 0.4), FadeIn(nx))
         self.close(s)

@@ -184,6 +184,6 @@ class InterviewLoop(Scene):
         self.go(s, 1, FadeIn(a1), rt=0.6)
         m = T("Map the loop. Carry no rule from one round to the next.", 34, GREEN).next_to(a1, DOWN, buff=0.6)
         self.go(s, 2, Write(m), rt=1.0)
-        n = T("Next: System design: RAG chatbot at scale", 28, GOLD).to_edge(DOWN, buff=0.8)
+        n = T("Next: what each round tests", 28, GOLD).to_edge(DOWN, buff=0.8)
         self.go(s, 3, FadeIn(n), rt=0.5)
         self.close(s)

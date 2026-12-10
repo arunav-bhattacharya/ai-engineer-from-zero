@@ -154,6 +154,7 @@
       over += note('Code: the rules', 'mint', inA(lt, L[2] + .3), 2);
       over += note('A person: the yes', 'mint', inA(lt, L[2] + 2), 3);
       over += rail('The model can only ask. Code decides, and code pays.', 'mint', inA(lt, L[3] + .3), 0);
+      over += rail('Next: a payment, a crash and a retry', 'sand', inA(lt, L[4]), 1);
       var pk = ride(Lk.bg.pts, lt, L[2] + .2, 1, 'write') + ride(Lk.gr.pts, lt, L[2] + 1.2, 1, 'write') + ride(Lk.ru.pts, lt, L[2] + 2.2, 1, 'msg');
       return { links: joined(Lk), ents: ents, packets: pk, over: over };
     }
