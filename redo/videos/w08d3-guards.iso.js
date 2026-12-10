@@ -47,11 +47,12 @@
     var pk = loop(l1.pts, lt, .3, 99, 1.3, opt.p1 || 'msg', false, 'rect') + loop(l2.pts, lt, 1, 99, 1.3, opt.p2 || 'mine', false, 'rect');
     return { links: l1.svg + l2.svg, ents: r[0].ent + r[1].ent + r[2].ent, packets: pk, over: r[0].name + r[1].name + r[2].name };
   }
-  // bars(lt, T, bars, cap): a source table at (-252, -14) -(U)-> an Odds chart at (-84, 70), caption pill below the chart.
-  function bars(lt, T, B, cap, hiT) {
-    var tab = G.table(-252, -14, T.rows || 3, 1), od = G.odds(-84, 70, Math.max(1, B.length), 4), a = D.Connect(tab, od, {});
-    var ents = D.Table({ x: tab.x, y: tab.y, rows: T.rows || 3, cols: 1, highlight: hiT }) + D.Odds({ x: od.x, y: od.y, gap: 4, max: 110, pct: T.pct !== false, bars: B });
-    var over = name(tab, T.n, T.icon, null, -44) + (cap ? P({ x: od.x + 70, y: od.y + 62, text: cap, tone: 'plain' }) : '');
+  // bars(lt, T, bars, cap, hiT, ax): a source table at (-252, -14) -(U)-> an Odds chart at (-84, 70), caption pill below the chart.
+  // ax 'U' runs the chart base down-right, for a falling series; the default 'V' runs it up-right.
+  function bars(lt, T, B, cap, hiT, ax) {
+    var tab = G.table(-252, -14, T.rows || 3, 1), od = G.odds(-84, 70, Math.max(1, B.length), 4, ax || 'V'), a = D.Connect(tab, od, {});
+    var ents = D.Table({ x: tab.x, y: tab.y, rows: T.rows || 3, cols: 1, highlight: hiT }) + D.Odds({ x: od.x, y: od.y, axis: ax || 'V', gap: 4, max: 110, pct: T.pct !== false, bars: B });
+    var over = name(tab, T.n, T.icon, null, -44) + (cap ? P({ x: ax === 'U' ? od.x - 28 : od.x + 70, y: od.y + 62, text: cap, tone: 'plain' }) : '');
     return { links: a.svg, ents: ents, packets: loop(a.pts, lt, .3, 99, 1.3, 'msg', false, 'rect'), over: over };
   }
 
@@ -142,7 +143,7 @@
     stack: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = lt < f(0, .45) ? 0 : (lt < f(0, .8) ? 1 : 2);
       var B = [{ label: 'one step', p: .95, t: '95%' }, { label: 'ten steps', p: .6, t: 'about 60%' }];
-      var r = bars(lt, { n: 'All steps right', rows: 2 }, B.slice(0, n), n ? '0.95 to the 10th power' : '', false);
+      var r = bars(lt, { n: 'All steps right', rows: 2 }, B.slice(0, n), n ? '0.95 to the 10th power' : '', false, 'U');
       r.over += col(0, 'cost 3: errors stack up', 'violet', inA(lt, f(0, .2)));
       r.over += col(2, 'arithmetic, not measured', 'sand', inA(lt, f(1, .35)));
       r.over += col(3, 'short loops: easier to trust', 'mint', inA(lt, f(1, .85)));

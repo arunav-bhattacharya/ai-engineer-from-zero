@@ -1,7 +1,7 @@
 {
  "slug": "w08d3-recover",
  "title": "Inside the loop: a run that recovers from a bad ID",
- "duration": 163.443,
+ "duration": 164.204,
  "scenes": [
   {
    "id": "ask",
@@ -91,26 +91,26 @@
    "id": "guess",
    "beat": "PREDICT + SHOW",
    "start": 64.892,
-   "end": 94.112,
+   "end": 94.872,
    "lines": [
     {
      "start": 65.292,
-     "end": 67.954,
+     "end": 68.169,
      "text": "The question has no ID in the right format."
     },
     {
-     "start": 68.354,
-     "end": 72.85,
+     "start": 68.569,
+     "end": 72.949,
      "text": "Pause, and make a guess. What does the model do with a bad ID? ..."
     },
     {
-     "start": 75.15,
-     "end": 85.111,
+     "start": 75.249,
+     "end": 85.794,
      "text": "It guesses. Step one asks for payment forty-three. The tool replies: no record forty-three. IDs look like pay zero zero four two."
     },
     {
-     "start": 85.511,
-     "end": 93.512,
+     "start": 86.194,
+     "end": 94.272,
      "text": "The error is instructive, so the model fixes its own call. Step two asks for pay zero zero four three. The payment failed."
     }
    ]
@@ -118,27 +118,27 @@
   {
    "id": "choose",
    "beat": "BREAK",
-   "start": 94.112,
-   "end": 117.823,
+   "start": 94.872,
+   "end": 118.584,
    "lines": [
     {
-     "start": 94.512,
-     "end": 98.043,
+     "start": 95.272,
+     "end": 98.803,
      "text": "Now notice step three. No code planned it."
     },
     {
-     "start": 98.443,
-     "end": 102.505,
+     "start": 99.203,
+     "end": 103.266,
      "text": "The model sees the failed payment, and it asks for the bill behind it."
     },
     {
-     "start": 102.905,
-     "end": 110.013,
+     "start": 103.666,
+     "end": 110.773,
      "text": "Step four ends with end turn. The bank account closed, and forty-one dollars and seventy-five cents is still due."
     },
     {
-     "start": 110.413,
-     "end": 117.223,
+     "start": 111.173,
+     "end": 117.984,
      "text": "Nothing in the code chose that path. The model chose it from the results, and that is what makes this an agent."
     }
    ]
@@ -146,27 +146,27 @@
   {
    "id": "memory",
    "beat": "GUARDRAIL",
-   "start": 117.823,
-   "end": 145.696,
+   "start": 118.584,
+   "end": 146.456,
    "lines": [
     {
-     "start": 118.223,
-     "end": 121.424,
+     "start": 118.984,
+     "end": 122.185,
      "text": "So what holds the memory? The message list."
     },
     {
-     "start": 121.824,
-     "end": 130.427,
+     "start": 122.585,
+     "end": 131.187,
      "text": "Every result stays in it, so the model still knows why the payment failed. But it also grows on every step, so each call costs more."
     },
     {
-     "start": 130.827,
-     "end": 135.762,
+     "start": 131.587,
+     "end": 136.522,
      "text": "This run used four model calls. With a cap of three, it stops before its answer."
     },
     {
-     "start": 136.162,
-     "end": 145.096,
+     "start": 136.922,
+     "end": 145.856,
      "text": "With no cap, a model that keeps sending forty-three never stops. So pick a cap above your normal runs, and log every time a run hits it."
     }
    ]
@@ -174,27 +174,27 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 145.696,
-   "end": 163.443,
+   "start": 146.456,
+   "end": 164.204,
    "lines": [
     {
-     "start": 146.096,
-     "end": 150.341,
+     "start": 146.856,
+     "end": 151.102,
      "text": "So, back to our question. How many calls does a question need?"
     },
     {
-     "start": 151.041,
-     "end": 156.912,
+     "start": 151.802,
+     "end": 157.672,
      "text": "Nobody knows in advance. So your code loops, and the model picks each next step."
     },
     {
-     "start": 157.312,
-     "end": 160.052,
+     "start": 158.072,
+     "end": 160.813,
      "text": "Your code owns the loop, the guards and the memory."
     },
     {
-     "start": 160.452,
-     "end": 162.843,
+     "start": 161.213,
+     "end": 163.604,
      "text": "Next, every way a loop can stop."
     }
    ]

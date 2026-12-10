@@ -77,9 +77,9 @@
 
   // layouts (top-face centres on grid nodes)
   var A = { cust: G.person(-252, -14), app: G.app(-112, 56), llm: G.model(28, -14) };                               // customer -U(10)-> bot -V(10)-> model
-  var W = { o: { x: -112, y: 28 }, odds: G.odds(196, 14, 3, 4) };                                                     // the big wheel, and the chances beside it
-  var F = { toks: G.docs(-336, 0), llm: G.model(-196, 70), odds: G.odds(0, -28, 3, 4), pick: wheelBox(182, -119, 30), knob: G.gauge(294, -63) };
-  //        tokens -U(10)-> model -V(14)-> chances -V(13)-> the pick <-U(8)- temperature
+  var W = { o: { x: -112, y: 28 }, odds: G.odds(196, 42, 3, 4, 'U') };                                                     // the big wheel, and the chances beside it
+  var F = { toks: G.docs(-252, 14), llm: G.model(-140, -42), odds: G.odds(14, 35, 3, 4, 'U'), pick: wheelBox(168, 112, 30), knob: G.gauge(280, 56) };
+  //        tokens -V(8)-> model -U(11)-> chances (a falling row, along U) -U(11)-> the pick <-V(8)- temperature
   var Z = { knob: G.gauge(-252, -14), llm: G.model(-112, 56), out: G.docs(28, -14) };                                // temperature 0 -U(10)-> model -V(10)-> replies
   var B = { you: G.person(-308, -56), belt: G.conveyor(-168, 14, 8, 'U'), llm: G.model(-28, 84), odds: G.odds(140, 0, 2, 4) };
   //        you -U(10)-> the batch -U(10)-> model -V(12)-> two tied chances
@@ -105,14 +105,14 @@
       var t = D.Connect(F.toks, F.llm, {}), o = D.Connect(F.llm, F.odds, {}), k = D.Connect(F.odds, F.pick, {});
       var grow = cl((lt - L[0] - 2.2) / .8), fr = slices(BASE);
       var ents = D.Docs({ x: F.toks.x, y: F.toks.y, highlight: on(0) && !on(1) }) + D.Model({ x: F.llm.x, y: F.llm.y, glow: on(0) && !on(2), highlight: on(1) && !on(2) }) +
-        D.Odds({ x: F.odds.x, y: F.odds.y, bars: BASE.map(function (b) { return { label: b.label, p: b.p * grow, t: grow > .95 ? b.t : '' }; }), gap: 4, pct: true, highlight: on(1) && !on(2) }) +
+        D.Odds({ x: F.odds.x, y: F.odds.y, axis: 'U', bars: BASE.map(function (b) { return { label: b.label, p: b.p * grow, t: grow > .95 ? b.t : '' }; }), gap: 4, pct: true, highlight: on(1) && !on(2) }) +
         fade(wheel(F.pick, F.pick.hu, spin(lt, L[2] + 1, 2.4, -135, landOn(fr, 0, 20)), fr), on(2) ? 1 : .3);
       var over = name(F.toks, '"Your bill is due"', 'file') + name(F.llm, 'The model', 'zap') + fade(name(F.pick, 'The pick', 'zap', on(2) ? 'mint' : 'plain'), on(2) ? 1 : .3);
-      over += pill(110, 66, 'a score for every possible next token', 'violet', inA(lt, L[0] + 2.4));
+      over += pill(-60, 120, 'a score for every possible next token', 'violet', inA(lt, L[0] + 2.4));
       over += pill(-200, -150, 'run 1: on 60% · tomorrow 30%', 'plain', inA(lt, L[1] + .4));
       over += pill(-200, -118, 'run 2: on 60% · tomorrow 30%', 'plain', inA(lt, L[1] + 2));
       over += pill(-200, -86, 'same tokens, same scores', 'mint', inA(lt, L[1] + 3), 'check');
-      over += pill(300, -170, 'the randomness: at the pick', 'sand', inA(lt, L[2] + 1));
+      over += pill(290, 60, 'the randomness: at the pick', 'sand', inA(lt, L[2] + 1));
       var pk = ride(t.pts, lt, L[0] + .4, 1.1, 'msg') + ride(t.pts, lt, L[1] + .2, 1.1, 'msg') + ride(t.pts, lt, L[1] + 1.8, 1.1, 'msg') + ride(k.pts, lt, L[2] + .2, .9, 'msg');
       return { links: t.svg + o.svg + fade(k.svg, on(2) ? 1 : .3), ents: ents, packets: pk, over: over };
     },
@@ -122,11 +122,11 @@
       var rot = spin(lt, L[2] + .2, 2.6, -135, landOn(fr, 0, 20));
       var lab = [{ text: 'on' }, { text: 'tomorrow' }, on(1) ? { text: 'banana', out: true, tone: 'danger' } : null, null];
       var ents = wheel(W.o, 80, rot, fr, lit, lab) +
-        fade(D.Odds({ x: W.odds.x, y: W.odds.y, bars: BASE, gap: 4, pct: true, pick: lt >= L[2] + 2.9 ? 0 : null }), inA(lt, L[3]));
+        fade(D.Odds({ x: W.odds.x, y: W.odds.y, axis: 'U', bars: BASE, gap: 4, pct: true, pick: lt >= L[2] + 2.9 ? 0 : null }), inA(lt, L[3]));
       var over = pill(-112, 150, 'a prize wheel at a fair', 'plain', inA(lt, L[0]));
       over += pill(-112, 182, 'one slice per possible next token', 'plain', inA(lt, L[0] + 2));
-      over += pill(-290, -60, 'big chance: big slice', 'mint', inA(lt, L[1] + .3));
-      over += pill(-290, -28, 'tiny chance: thin slice', 'danger', inA(lt, L[1] + 2.6));
+      over += pill(-290, -110, 'big chance: big slice', 'mint', inA(lt, L[1] + .3));
+      over += pill(-290, -78, 'tiny chance: thin slice', 'danger', inA(lt, L[1] + 2.6));
       over += pill(80, -60, 'spin: the pointer stops on one slice', 'sand', inA(lt, L[2] + .3) * (on(3) ? 0 : 1));
       over += pill(250, -150, 'slices = the chances', 'violet', inA(lt, L[3] + 1));
       over += pill(250, -118, 'the spin = the pick', 'violet', inA(lt, L[3] + 2.6));
@@ -142,12 +142,12 @@
       var cur = [0, 1, 2, 3].map(function (i) { return f3 > 0 ? mix(ph[1][i], ph[2][i], f3) : mix(ph[0][i], ph[1][i], f2); });
       var settled = (f2 === 0 || f2 === 1) && (f3 === 0 || f3 === 1), bs = bars(cur[0], cur[1], cur[2], null, settled), fr = slices(bs);
       var o = D.Connect(F.llm, F.odds, {}), k = D.Connect(F.odds, F.pick, {}), g = D.Connect(F.knob, F.pick, {});
-      var ents = D.Model({ x: F.llm.x, y: F.llm.y }) + D.Odds({ x: F.odds.x, y: F.odds.y, bars: bs, gap: 4, pct: true, highlight: on(2) && !on(4) }) +
+      var ents = D.Model({ x: F.llm.x, y: F.llm.y }) + D.Odds({ x: F.odds.x, y: F.odds.y, axis: 'U', bars: bs, gap: 4, pct: true, highlight: on(2) && !on(4) }) +
         wheel(F.pick, F.pick.hu, landOn(fr, 0, 0), fr) + D.Gauge({ x: F.knob.x, y: F.knob.y, value: cur[3], highlight: on(0) && !on(1) || on(2) && !on(4) });
       var over = name(F.llm, 'The model', 'zap') + name(F.pick, 'The pick', 'zap') + name(F.knob, 'Temperature');
       over += pill(-210, -150, '"Your bill is due" + ?', 'plain', inA(lt, L[1]));
       over += pill(-210, -118, 'made-up numbers', 'sand', inA(lt, L[1] + 3));
-      over += pill(110, 70, on(3) ? 'high: the slices even out' : 'low: the big slice grows', on(3) ? 'violet' : 'mint', inA(lt, L[2]) * (on(4) ? 0 : 1));
+      over += pill(-60, 120, on(3) ? 'high: the slices even out' : 'low: the big slice grows', on(3) ? 'violet' : 'mint', inA(lt, L[2]) * (on(4) ? 0 : 1));
       over += pill(-200, 160, 'low: labels and extraction', 'mint', inA(lt, L[4] + .3));
       over += pill(-200, 192, 'higher: brainstorming', 'violet', inA(lt, L[4] + 2));
       var pk = loop(g.pts, lt, L[0] + .3, L[4], 1.2, 'msg');
@@ -159,7 +159,7 @@
       var rot = on(2) ? spin(lt, L[2], 2.4, landOn(fr, 0, 20), landOn(fr, 1, -8)) : spin(lt, L[1] + .2, 2.4, -135, landOn(fr, 0, 20));
       var t = D.Connect(F.toks, F.llm, {}), o = D.Connect(F.llm, F.odds, {}), k = D.Connect(F.odds, F.pick, {});
       var ents = D.Docs({ x: F.toks.x, y: F.toks.y }) + D.Model({ x: F.llm.x, y: F.llm.y, glow: on(1) }) +
-        D.Odds({ x: F.odds.x, y: F.odds.y, bars: BASE, gap: 4, pct: true, pick: pick }) + wheel(F.pick, F.pick.hu, rot, fr, null);
+        D.Odds({ x: F.odds.x, y: F.odds.y, axis: 'U', bars: BASE, gap: 4, pct: true, pick: pick }) + wheel(F.pick, F.pick.hu, rot, fr, null);
       var over = name(F.toks, 'The text so far', 'file') + name(F.llm, 'The model', 'zap') + name(F.pick, 'The pick', 'zap', pick != null ? 'mint' : 'plain');
       over += rail('How much of the reply does one spin change?', 'ink', inA(lt, L[0]) * (on(1) ? 0 : 1));
       over += row(['run 1:', 'Your bill is due', 'on', 'the', '5th.'], -330, -150, ['ink', 'plain', 'mint', 'sand', 'sand'], lt, L[1] + 2.8, .6);
@@ -210,7 +210,7 @@
       var on = function (i) { return lt >= L[i]; }, fr = slices(BASE);
       var t = D.Connect(F.toks, F.llm, {}), o = D.Connect(F.llm, F.odds, {}), k = D.Connect(F.odds, F.pick, {}), g = D.Connect(F.knob, F.pick, {});
       var ents = D.Docs({ x: F.toks.x, y: F.toks.y }) + D.Model({ x: F.llm.x, y: F.llm.y, highlight: on(1) && lt < L[1] + 2 }) +
-        D.Odds({ x: F.odds.x, y: F.odds.y, bars: BASE, gap: 4, pct: true, highlight: on(1) && lt < L[1] + 2 }) +
+        D.Odds({ x: F.odds.x, y: F.odds.y, axis: 'U', bars: BASE, gap: 4, pct: true, highlight: on(1) && lt < L[1] + 2 }) +
         wheel(F.pick, F.pick.hu, spin(lt, L[1] + 2, 2.4, landOn(fr, 1, -8), landOn(fr, 0, 20)), fr, null) +
         fade(D.Gauge({ x: F.knob.x, y: F.knob.y, value: .5, highlight: on(1) && lt >= L[1] + 3.6 && !on(2) }), on(1) ? 1 : .3);
       var over = name(F.toks, 'The text so far', 'file') + name(F.llm, 'The model', 'zap') + name(F.pick, 'The pick', 'zap') + fade(name(F.knob, 'Temperature'), on(1) ? 1 : .3);
@@ -220,7 +220,7 @@
       over += pill(-210, -86, 'temperature sets how much', 'violet', inA(lt, L[1] + 3.6));
       over += pill(-200, 160, 'one early pick steers the rest', 'violet', inA(lt, L[2] + .3));
       over += pill(-200, 192, 'temperature 0 can drift on a busy server', 'danger', inA(lt, L[2] + 2.6));
-      over += pill(200, 160, 'next: a late fee PayRiver never published', 'sand', inA(lt, L[3]));
+      over += pill(250, -150, 'next: a late fee PayRiver never published', 'sand', inA(lt, L[3]));
       var pk = loop(t.pts, lt, L[1], 99, 1.3, 'msg') + loop(k.pts, lt, L[1] + 1.4, 99, 1.3, 'msg');
       return { links: t.svg + o.svg + k.svg + fade(g.svg, on(1) ? 1 : .3), ents: ents, packets: pk, over: over };
     }
