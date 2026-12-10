@@ -13,14 +13,14 @@ def classify(email):
 
 def handle(email):
     kind = classify(email)
-    if kind != "waiver":
+    if kind != "waiver":                                # step 2 (code): the gate
         return f"[sent to the {kind} queue for a person]"
-    match = re.search(r"ACC-\d{4}", email)              # step 2 (code): find the account
+    match = re.search(r"ACC-\d{4}", email)              # step 3 (code): find the account
     if not match:
         return "[reply: please send your account ID]"
     used = WAIVERS_LAST_YEAR.get(match.group(), 0)
-    decision = "approved" if used == 0 else "declined"  # step 3 (code): the business rule
-    return chat(                                        # step 4 (model): write the reply
+    decision = "approved" if used == 0 else "declined"  # step 4 (code): the business rule
+    return chat(                                        # step 5 (model): write the reply
         [{"role": "user", "content": email}],
         system=f"Write a polite 3-sentence reply. The late fee waiver is {decision}. "
                "Do not promise anything else.")

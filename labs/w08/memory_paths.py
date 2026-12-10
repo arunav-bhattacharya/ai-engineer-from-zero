@@ -20,7 +20,7 @@ def safe_path(user_id, requested):
 
 if __name__ == "__main__":
     tries = ["/memories/preferences.md", "/memories/../../secrets.env",
-             "/memories/%2e%2e%2fsecrets.env", "/etc/passwd", "/memories/notes/2026.md"]
+             "/memories/%2e%2e%2fsecrets.env", "/etc/passwd", "/memories/notes/payday.md"]
     for p in tries:
         try:
             print("ok     ", p, "->", safe_path("u-100", p).relative_to(ROOT))

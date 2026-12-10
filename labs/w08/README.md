@@ -1,6 +1,6 @@
 # Week 8: Tools and agents
 
-Run everything from the repo root (`~/code/ai-from-zero-labs`). Start the Ollama app first. Setup (uv, Ollama, Keychain keys, direnv) is in lesson w00s. One-off scripts live in `w08/`; the two shared projects this week starts live at the root: `rag_agent/` (w08d8) and `lg/` (w08d9).
+Run everything from the repo root (`~/code/ai-from-zero-labs`). Start the Ollama app first. Setup (uv, Ollama, Keychain keys, direnv) is in lesson w00s. One-off scripts live in `w08/`; the two shared projects of this section live at the root: `rag_agent/` (w08d8) and `lg/` (w08d9).
 
 | Lesson | Files | Main command |
 |---|---|---|
@@ -20,7 +20,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Start the Ollama
 - Local models: `qwen3.5:4b` for the small scripts, `qwen3.5:9b` for the bill-pay agent and the LangGraph agent (about 7 GB, fine on a 32 GB Mac). Pull it with `ollama pull qwen3.5:9b`. For long LangGraph threads, raise Ollama's context length in the app's settings.
 - Paid calls are small: one Haiku question costs well under a cent at example prices. `rag_agent/agent.py` uses Sonnet unless you set `RAG_AGENT_MODEL=claude-haiku-5-5`. A full `uv run python -m rag_agent.compare` makes about 30 agent runs: a few cents on Haiku, about a dollar on Sonnet. `w08/tool_tokens.py` uses Claude's token counter, which is free.
 - `w08/billpay.db`, `memory.db` and `threads.db` sit next to the scripts and are git-ignored. Reset the bill-pay data any time with `uv run python w08/billpay_db.py`. `rag_agent/` and `lg/` use the same `w08/billpay.db` through `from w08 import billpay_tools`.
-- `rag_agent/` needs the Week 5 and 6 index (`uv run python -m rag.ingest`) and Week 7's `evals/` for the compare script.
-- LangGraph: `uv add langgraph langgraph-checkpoint-sqlite langchain-openai` in the main project. The Claude version needs `langchain-anthropic`, which pins `anthropic<2`, so it runs from Week 6's `envs/langchain`: `uv add --project envs/langchain langgraph langgraph-checkpoint-sqlite`, then `LG_PROVIDER=claude uv run --project envs/langchain python -m lg.run`.
+- `rag_agent/` needs the index from the RAG basics and Better RAG sections (`uv run python -m rag.ingest`) and the `evals/` suite from the Evals section for the compare script.
+- LangGraph: `uv add langgraph langgraph-checkpoint-sqlite langchain-openai` in the main project. The Claude version needs `langchain-anthropic`, which pins `anthropic<2`, so it runs from `envs/langchain`, made in w06d8: `uv add --project envs/langchain langgraph langgraph-checkpoint-sqlite`, then `LG_PROVIDER=claude uv run --project envs/langchain python -m lg.run`.
 - `lg/threads.db` and `lg/trace.jsonl` are git-ignored. Look inside any of the databases with macOS's built-in `sqlite3`, for example `sqlite3 lg/threads.db "SELECT thread_id, COUNT(*) FROM checkpoints GROUP BY thread_id"`.
 - Commit at the end of each lesson: `git add -A && git commit -m "w08d1"`.
