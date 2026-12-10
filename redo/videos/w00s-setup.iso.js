@@ -173,7 +173,7 @@
       var ents = D.Gate({ x: DOC.x, y: DOC.y, state: on(1) && !on(3) ? 'closed' : 'open', highlight: on(3) });
       var over = name(DOC, 'make doctor', null, 'mint');
       over += rail('How do you read the doctor?', 'ink', span(lt, L[0], L[1]), 0);
-      over += rail('Red FAIL: fix it before Week 1. Yellow warn: it can wait.', 'ink', span(lt, L[1], L[2]), 0);
+      over += rail('Red FAIL: fix it before the Quick tour. Yellow warn: it can wait.', 'ink', span(lt, L[1], L[2]), 0);
       over += checklist(lt, [['FAIL · Ollama: nothing answers on port 11434', 'danger', L[0] + .8], ['FAIL · Postgres: nothing listens on 5432', 'danger', L[0] + 1.4],
         ['warn · key in the Keychain, no direnv allow', 'sand', L[0] + 2], ['ok · JDK 21', 'mint', L[0] + 2.6]], 70, -60);
       over += pill(270, -60, '← start here', 'violet', span(lt, L[2] + .4, L[3]));
@@ -193,7 +193,7 @@
       over += pill(300, 186, 'databases in containers', 'mint', inA(lt, L[1] + 2.4));
       over += pill(-300, -70, 'keys from the Keychain', 'mint', inA(lt, L[1] + 3.6));
       over += rail('One doctor to check them all', 'mint', inA(lt, L[2]), 0);
-      over += pill(40, 190, 'next: the map of the course', 'violet', inA(lt, L[3]));
+      over += pill(40, 190, 'next: The whole map, in one sitting', 'violet', inA(lt, L[3]));
       var pk = loop(m.l.uc.pts, lt, L[1], 99, 1.2, 'msg') + loop(m.l.co.pts, lt, L[1] + .6, 99, 1.2, 'req') + loop(m.l.dc.pts, lt, L[1] + 1.2, 99, 1.3, 'msg');
       return { links: m.links, ents: m.ents, packets: pk, over: over };
     }

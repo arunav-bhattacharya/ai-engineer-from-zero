@@ -220,7 +220,7 @@ class Setup(Scene):
         chk = self.rows([("FAIL  Ollama: nothing answers on port 11434", RED), ("FAIL  Postgres: nothing listens on 5432", RED),
                          ("warn  the key is in the Keychain, no direnv allow", GOLD), ("ok  JDK 21", GREEN)], 30, 0.25).next_to(h, DOWN, buff=0.6)
         self.play(LaggedStart(*[FadeIn(c, shift=RIGHT * 0.2) for c in chk], lag_ratio=0.3), run_time=1.6)
-        rule = T("Red FAIL: fix it before Week 1. Yellow warn: it can wait.", 30, INK).next_to(chk, DOWN, buff=0.5)
+        rule = T("Red FAIL: fix it before the Quick tour. Yellow warn: it can wait.", 30, INK).next_to(chk, DOWN, buff=0.5)
         self.go(s, 1, FadeIn(rule))
         st = T("← start here", 28, VIOLET).next_to(chk[0], RIGHT, buff=0.4)
         top = T("Fix from the top down, then run the doctor again.", 30, VIOLET).next_to(rule, DOWN, buff=0.3)
@@ -237,6 +237,6 @@ class Setup(Scene):
         self.go(s, 1, LaggedStart(*[FadeIn(r, shift=RIGHT * 0.2) for r in four], lag_ratio=0.5), rt=2.4)
         doc = T("And one doctor to check them all.", 36, GOLD).next_to(four, DOWN, buff=0.6)
         self.go(s, 2, Write(doc))
-        nx = T("Next: the map of the course.", 30, DIM).to_edge(DOWN, buff=0.5)
+        nx = T("Next: The whole map, in one sitting.", 30, DIM).to_edge(DOWN, buff=0.5)
         self.go(s, 3, FadeIn(nx))
         self.close(s)
