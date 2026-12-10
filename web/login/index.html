@@ -428,16 +428,20 @@ main { flex: 1; display: grid; place-items: center; padding: 40px 18px 72px; }
        ij-*         the code colours of IntelliJ Islands Light (light) and Islands Dark (dark), as lesson.css gives them; a colour
                     that is under need on code-bg keeps its hue and gets darker (dark mode: lighter) until it is need or more
      The names the rest of the CSS still uses (card, line, green, violet, co-*, shadow-*) are set from these, so no theme adds its
-     own trays, art or shadows. The diagram keeps its house materials; its floor (stage, grid-line) and the plain slab follow the paper. */
+     own trays, art or shadows. The diagram keeps its house materials; its floor (stage, grid-line) and the plain slab follow the paper.
+     Clean is the default in both modes. Clean Mist and Clean Teal change its paper or its accent; Linen and Ivory are Paper on a
+     whiter paper. The Clean blue is a calm blue (OKLCH chroma about 0.12 light, 0.085 dark), not a violet one. */
   var THEMES = [
+    { id: 'clean', name: 'Clean', light: { paper: '#ffffff', ink: '#121214', accent: '#3463a6' }, dark: { paper: '#0e0e10', ink: '#f4f4f5', accent: '#8fb7ea' } },
+    { id: 'mist', name: 'Clean Mist', short: 'Mist', light: { paper: '#f5f7f9', ink: '#16181c', accent: '#3463a6' }, dark: { paper: '#181a1d', ink: '#e4e6ea', accent: '#8fb7ea' } },
+    { id: 'teal', name: 'Clean Teal', short: 'Teal', light: { paper: '#ffffff', ink: '#121214', accent: '#007277' }, dark: { paper: '#0e0e10', ink: '#f4f4f5', accent: '#83cec8' } },
     { id: 'paper', name: 'Paper', light: { paper: '#f4ebe0', ink: '#1d1b18', accent: '#5e9a44' }, dark: { paper: '#211e1a', ink: '#efe6d6', accent: '#8cc46f' } },
+    { id: 'linen', name: 'Linen', light: { paper: '#f8f1e8', ink: '#1d1b18', accent: '#5e9a44' }, dark: { paper: '#1e1c18', ink: '#efe6d6', accent: '#8cc46f' } },
+    { id: 'ivory', name: 'Ivory', light: { paper: '#fbf7f0', ink: '#1d1b18', accent: '#5e9a44' }, dark: { paper: '#1b1917', ink: '#ece6dc', accent: '#8cc46f' } },
     { id: 'slate', name: 'Slate', light: { paper: '#eceff3', ink: '#161a20', accent: '#2a8a6e' }, dark: { paper: '#14171c', ink: '#e6ebf2', accent: '#5cc0a0' } },
     { id: 'graphite', name: 'Graphite', light: { paper: '#efefee', ink: '#161616', accent: '#c29a00' }, dark: { paper: '#151515', ink: '#ececea', accent: '#e0b93a' } },
     { id: 'lavender', name: 'Lavender', light: { paper: '#f0edf6', ink: '#1c1824', accent: '#7a5cc8' }, dark: { paper: '#18151f', ink: '#ece6f5', accent: '#a68ce8' } },
     { id: 'nord', name: 'Nord', light: { paper: '#e9edf2', ink: '#2e3440', accent: '#5e81ac' }, dark: { paper: '#2e3440', ink: '#eceff4', accent: '#88c0d0' } },
-    { id: 'lemon', name: 'Lemon', light: { paper: '#f4eed0', ink: '#1f1c0b', accent: '#c9a800' }, dark: { paper: '#1b190e', ink: '#eeecdd', accent: '#dcc33c' } },
-    { id: 'harbor', name: 'Harbor', light: { paper: '#e0f0fa', ink: '#061e2c', accent: '#e07a3a' }, dark: { paper: '#0b1b24', ink: '#dfeef7', accent: '#f0995a' } },
-    { id: 'clean', name: 'Clean', light: { paper: '#ffffff', ink: '#121214', accent: '#2f5bea' }, dark: { paper: '#0e0e10', ink: '#f4f4f5', accent: '#7c9cff' } },
     { id: 'contrast', name: 'High contrast', short: 'Contrast', hc: true, light: { paper: '#ffffff', ink: '#000000', accent: '#1a5fd6' }, dark: { paper: '#000000', ink: '#ffffff', accent: '#8ab4ff' } }
   ];
   // IntelliJ Islands code colours (the same values as lesson.css, which uses them when the script has not run)
@@ -449,7 +453,7 @@ main { flex: 1; display: grid; place-items: center; padding: 40px 18px 72px; }
   };
   // A saved theme id that THEMES does not list maps to the nearest theme that it does list (and the saved choice is rewritten)
   var MOVED = { sage: 'paper', blush: 'paper', dune: 'paper', solarized: 'paper', forest: 'paper', apricot: 'paper', melon: 'paper',
-    ocean: 'slate', sky: 'harbor', iris: 'lavender', petal: 'lavender', midnight: 'nord', poppy: 'clean' };
+    ocean: 'slate', sky: 'nord', iris: 'lavender', petal: 'lavender', midnight: 'nord', poppy: 'clean', lemon: 'graphite', harbor: 'nord' };
   var hexRGB = function (h) { h = h.replace('#', ''); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); };
   var lin = function (c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
   function toLab(h) {
@@ -513,13 +517,13 @@ main { flex: 1; display: grid; place-items: center; padding: 40px 18px 72px; }
   // keeps its lightness and moves its tint by the difference between the theme's paper and Paper's, so Paper keeps the house slab
   var SLAB = ['#f7f0e7', '#f0e7dc', '#ece2d5', '#e3d7c8'];
   function slabOf(t) {
-    var p = toLab(t.light.paper), q = toLab(THEMES[0].light.paper);
+    var p = toLab(t.light.paper), q = toLab(getPal('paper').light.paper);
     return SLAB.map(function (h) { var s = toLab(h); return t.id === 'paper' ? h : toHex([s[0], s[1] + p[1] - q[1], s[2] + p[2] - q[2]]); });
   }
-  var pal = { light: 'paper', dark: 'paper' }, sp = store.get('afz-palette', null);
+  var pal = { light: 'clean', dark: 'clean' }, sp = store.get('afz-palette', null);
   var getPal = function (id) { return THEMES.filter(function (p) { return p.id === id; })[0] || THEMES[0]; };
   var known = function (id) { id = MOVED[id] || id; return THEMES.some(function (p) { return p.id === id; }) ? id : null; };
-  if (sp) { pal.light = known(sp.light) || 'paper'; pal.dark = known(sp.dark) || 'paper'; if (pal.light !== sp.light || pal.dark !== sp.dark) store.set('afz-palette', pal); }
+  if (sp) { pal.light = known(sp.light) || 'clean'; pal.dark = known(sp.dark) || 'clean'; if (pal.light !== sp.light || pal.dark !== sp.dark) store.set('afz-palette', pal); }
   var curMode = function () { return html.dataset.theme === 'dark' ? 'dark' : 'light'; };
   var palStyle = null;
   function palCSS() {
@@ -568,7 +572,7 @@ main { flex: 1; display: grid; place-items: center; padding: 40px 18px 72px; }
       $('palList').onclick = function (e) { var b = e.target.closest('[data-pal]'); if (!b) return; pal[curMode()] = b.dataset.pal; store.set('afz-palette', pal); palCSS(); palUI(); emit('palette'); };
       $('palSwap').onclick = function () { $('theme').click(); };
       $('styleReset').onclick = function () {
-        fs.diagram = 'Comfortaa'; fs.text = 'Instrument Sans'; fs.cat = 'All'; pal = { light: 'paper', dark: 'paper' }; tsz = 'm';
+        fs.diagram = 'Comfortaa'; fs.text = 'Instrument Sans'; fs.cat = 'All'; pal = { light: 'clean', dark: 'clean' }; tsz = 'm';
         store.set('afz-palette', pal); store.set('afz-tsize', tsz);
         tsUI(); palCSS(); palUI(); applyFont(); emit('reset');
       };
