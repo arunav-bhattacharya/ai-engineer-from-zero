@@ -2,7 +2,7 @@
 Free, in the main project, on a local model through Ollama:
   uv add langgraph langgraph-checkpoint-sqlite langchain-openai
   uv run python -m lg.run
-On Claude: langchain-anthropic 1.7.6 pins anthropic below 2.0, so it runs from envs/langchain (made in Week 6):
+On Claude: langchain-anthropic 1.7.6 pins anthropic below 2.0, so it runs from envs/langchain (made by fw/setup_envs.sh):
   uv add --project envs/langchain langgraph langgraph-checkpoint-sqlite
   LG_PROVIDER=claude uv run --project envs/langchain python -m lg.run
 The API moves fast, so check the current LangGraph docs.
@@ -77,7 +77,7 @@ def build_graph(model=None, checkpointer=None):
         return {"approved": answer == "yes"}
 
     def tools_node(state, config):
-        user_id = config["configurable"]["user_id"]          # out of band, as in Week 8
+        user_id = config["configurable"]["user_id"]          # out of band, as in rag_agent/tools.py
         hits, results = dict(state["hits"]), []
         for c in state["messages"][-1].tool_calls:
             if c["name"] in NEEDS_APPROVAL and not state["approved"]:
