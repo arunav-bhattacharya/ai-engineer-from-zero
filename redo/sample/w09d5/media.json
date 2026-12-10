@@ -13,7 +13,7 @@
    "slug": "w09d5-split",
    "title": "The workflow decides, activities act",
    "after": 1,
-   "duration": 229.667
+   "duration": 194.367
   },
   {
    "slug": "w09d5-update",
@@ -132,183 +132,183 @@
   ],
   "w09d5-split": [
    [
-    0.8,
-    4.394,
+    0.4,
+    3.994,
     "Your agent asked the model for its next step, and the model answered."
    ],
    [
-    5.544,
-    7.1,
+    4.494,
+    6.05,
     "Then the process crashed."
    ],
    [
-    8.25,
-    11.746,
+    6.55,
+    10.046,
     "So when the run starts again, does the model get asked again?"
    ],
    [
-    13.146,
-    15.95,
+    10.746,
+    13.1,
     "Keep that question. We answer it at the end."
    ],
    [
-    17.95,
-    25.692,
+    14.1,
+    21.492,
     "Start with the bill-pay agent loop. One Python process asks the model, runs a tool, and asks again."
    ],
    [
-    26.642,
-    31.417,
+    21.892,
+    26.667,
     "Everything lives in memory: the messages, the step count, the payment that waits for a yes."
    ],
    [
-    32.567,
-    35.132,
+    27.167,
+    29.732,
     "Now a deploy restarts the process."
    ],
    [
-    36.082,
-    40.225,
+    30.132,
+    33.825,
     "Everything is gone. The run starts over from the first message."
    ],
    [
-    41.175,
-    45.974,
+    34.225,
+    39.023,
     "And the second time, the model can pick a different path, and a write can happen twice."
    ],
    [
-    47.974,
-    53.755,
+    40.023,
+    45.455,
     "So the obvious fix is a save file. After each step, write the messages to disk."
    ],
    [
-    54.705,
-    57.642,
+    45.855,
+    48.792,
     "On restart, load the file, and carry on."
    ],
    [
-    58.792,
-    63.32,
+    49.292,
+    53.82,
     "Now crash at the worst moment: after the payment tool ran, and before the save."
    ],
    [
-    64.27,
-    68.688,
+    54.22,
+    58.188,
     "The file says that the payment never happened. So the loop pays again."
    ],
    [
-    69.638,
-    73.648,
+    58.588,
+    62.148,
     "Well. Two payments for one bill is not the fix that we wanted."
    ],
    [
-    75.648,
-    78.138,
+    63.148,
+    65.638,
     "Think of a flight recorder with a resume button."
    ],
    [
-    79.088,
-    83.618,
+    66.038,
+    70.568,
     "Every call goes on the tape as it happens, by a recorder that lives outside the plane."
    ],
    [
-    84.568,
-    90.083,
+    70.968,
+    76.483,
     "After a crash, you play the tape back to rebuild where you were, then you carry on from the next step."
    ],
    [
-    91.233,
-    101.545,
+    76.983,
+    86.145,
     "Now map it. The tape is the history on the Temporal server. Each entry is the result of one call. The playback is replay."
    ],
    [
-    102.495,
-    110.379,
+    86.545,
+    93.729,
     "The picture breaks at one point. Temporal does more than play a tape. It runs your code again, against the tape."
    ],
    [
-    112.379,
-    119.295,
+    94.729,
+    101.295,
     "So shrink it to two steps. The model asked for the tool that finds bills, and the tool returned two bills."
    ],
    [
-    120.245,
-    122.344,
+    101.695,
+    103.794,
     "Both results sit in the history."
    ],
    [
-    123.494,
-    132.613,
+    104.294,
+    112.263,
     "Now replay. The code asks the model again. Pause, and make a guess. How many real model calls happen?"
    ],
    [
-    135.813,
-    141.928,
+    114.563,
+    120.228,
     "Zero. Temporal hands back the recorded reply, and the code picks the same tool."
    ],
    [
-    142.878,
-    147.723,
+    120.628,
+    125.473,
     "The tool returns the same two bills from history, and the run is back where it was."
    ],
    [
-    148.873,
-    156.889,
+    125.973,
+    133.189,
     "Now break it. The code reads the clock and takes a different branch. The steps no longer match the tape, and Temporal stops the run."
    ],
    [
-    158.889,
-    160.708,
+    134.189,
+    136.008,
     "So let us name the parts."
    ],
    [
-    161.658,
-    167.115,
+    136.408,
+    141.515,
     "The code that decides is the workflow. It must make the same decisions every time."
    ],
    [
-    168.065,
-    172.905,
+    141.915,
+    146.755,
     "The code that touches the world is an activity: the model call, and each tool call."
    ],
    [
-    173.855,
-    181.22,
+    147.155,
+    154.17,
     "Temporal records each activity result. A run that survives a crash this way has durable execution."
    ],
    [
-    183.22,
-    185.043,
+    155.17,
+    156.993,
     "This power has rules, though."
    ],
    [
-    185.993,
-    194.516,
+    157.393,
+    165.566,
     "Workflow code never reads the clock, picks a random number, or calls the network. It asks Temporal for time and I Ds."
    ],
    [
-    195.466,
-    201.547,
+    165.966,
+    171.697,
     "The history keeps every result, so it grows. For long runs, continue as new starts a fresh run."
    ],
    [
-    202.497,
-    208.322,
+    172.097,
+    177.572,
     "And never pass an A P I key through the history. Activities read keys from the environment."
    ],
    [
-    210.322,
-    216.8,
+    178.572,
+    184.1,
     "So, does the model get asked again? No. Temporal hands back the recorded reply."
    ],
    [
-    217.75,
-    222.622,
+    184.5,
+    188.472,
     "The workflow decides. Activities act. The history remembers."
    ],
    [
-    223.572,
-    228.467,
+    188.872,
+    193.767,
     "Next, we decide who retries a failed model call, because two layers want the job."
    ]
   ],
@@ -617,255 +617,255 @@
   "w09d5-split": {
    "algieba": [
     [
-     0.8,
+     0.4,
      3.444
     ],
     [
-     5.544,
+     4.494,
      1.406
     ],
     [
-     8.25,
+     6.55,
      3.346
     ],
     [
-     13.146,
+     10.746,
      0.864
     ],
     [
-     14.91,
+     12.06,
      0.89
     ],
     [
-     17.95,
+     14.1,
      2.028
     ],
     [
-     20.677,
+     16.477,
      4.865
     ],
     [
-     26.642,
+     21.892,
      4.624
     ],
     [
-     32.567,
+     27.167,
      2.416
     ],
     [
-     36.082,
+     30.132,
      1.021
     ],
     [
-     38.003,
+     31.603,
      2.073
     ],
     [
-     41.175,
+     34.225,
      4.648
     ],
     [
-     47.974,
+     40.023,
      2.621
     ],
     [
-     51.295,
+     42.995,
      2.31
     ],
     [
-     54.705,
+     45.855,
      2.788
     ],
     [
-     58.792,
+     49.292,
      4.378
     ],
     [
-     64.27,
+     54.22,
      2.005
     ],
     [
-     67.175,
+     56.675,
      1.363
     ],
     [
-     69.638,
+     58.588,
      0.424
     ],
     [
-     70.962,
+     59.462,
      2.535
     ],
     [
-     75.648,
+     63.148,
      2.341
     ],
     [
-     79.088,
+     66.038,
      4.38
     ],
     [
-     84.568,
+     70.968,
      5.364
     ],
     [
-     91.233,
+     76.983,
      1.193
     ],
     [
-     93.325,
+     78.625,
      2.735
     ],
     [
-     96.76,
+     81.71,
      2.421
     ],
     [
-     99.88,
+     84.48,
      1.515
     ],
     [
-     102.495,
+     86.545,
      1.72
     ],
     [
-     104.915,
+     88.615,
      2.183
     ],
     [
-     107.798,
+     91.148,
      2.431
     ],
     [
-     112.379,
+     94.729,
      1.786
     ],
     [
-     114.865,
+     96.865,
      4.28
     ],
     [
-     120.245,
+     101.695,
      1.949
     ],
     [
-     123.494,
+     104.294,
      1.191
     ],
     [
-     125.585,
+     105.935,
      1.752
     ],
     [
-     128.037,
+     108.037,
      1.653
     ],
     [
-     130.391,
+     110.041,
      2.073
     ],
     [
-     135.813,
+     114.563,
      0.491
     ],
     [
-     137.204,
+     115.504,
      4.574
     ],
     [
-     142.878,
+     120.628,
      4.696
     ],
     [
-     148.873,
+     125.973,
      0.592
     ],
     [
-     150.365,
+     127.015,
      2.289
     ],
     [
-     153.354,
+     129.654,
      3.385
     ],
     [
-     158.889,
+     134.189,
      1.669
     ],
     [
-     161.658,
+     136.408,
      2.196
     ],
     [
-     164.555,
+     138.955,
      2.411
     ],
     [
-     168.065,
+     141.915,
      4.69
     ],
     [
-     173.855,
+     147.155,
      2.276
     ],
     [
-     176.831,
+     149.781,
      4.238
     ],
     [
-     183.22,
+     155.17,
      1.674
     ],
     [
-     185.993,
+     157.393,
      5.045
     ],
     [
-     191.738,
+     162.788,
      2.628
     ],
     [
-     195.466,
+     165.966,
      2.398
     ],
     [
-     198.564,
+     168.714,
      2.833
     ],
     [
-     202.497,
+     172.097,
      2.999
     ],
     [
-     206.197,
+     175.447,
      1.975
     ],
     [
-     210.322,
+     178.572,
      1.978
     ],
     [
-     213.4,
+     181.15,
      0.464
     ],
     [
-     214.764,
+     182.064,
      1.886
     ],
     [
-     217.75,
+     184.5,
      1.048
     ],
     [
-     219.698,
+     185.998,
      0.886
     ],
     [
-     221.484,
+     187.334,
      0.988
     ],
     [
-     223.572,
+     188.872,
      4.745
     ]
    ]
@@ -1049,7 +1049,7 @@
  },
  "vlen": {
   "w09d5-retries": "3:08",
-  "w09d5-split": "3:49",
+  "w09d5-split": "3:14",
   "w09d5-update": "2:54"
  },
  "listen": {

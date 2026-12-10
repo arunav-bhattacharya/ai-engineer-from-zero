@@ -1,32 +1,32 @@
 {
  "slug": "w02d3-overflow",
  "title": "What happens when the window overflows",
- "duration": 226.815,
+ "duration": 192.867,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 20.427,
+   "end": 16.727,
    "lines": [
     {
-     "start": 0.8,
-     "end": 4.791,
+     "start": 0.4,
+     "end": 4.391,
      "text": "Your local bot summarizes a card dispute from twelve case notes."
     },
     {
-     "start": 5.741,
-     "end": 10.829,
+     "start": 4.791,
+     "end": 9.429,
      "text": "The summary sounds sure of itself. But the refund from note three is gone."
     },
     {
-     "start": 11.779,
-     "end": 14.277,
+     "start": 9.829,
+     "end": 12.327,
      "text": "And the logs show no error."
     },
     {
-     "start": 15.427,
-     "end": 19.227,
+     "start": 12.827,
+     "end": 16.127,
      "text": "So where did note three go? Let us find out."
     }
    ]
@@ -34,27 +34,27 @@
   {
    "id": "resend",
    "beat": "FAMILIAR",
-   "start": 20.427,
-   "end": 46.371,
+   "start": 16.727,
+   "end": 39.571,
    "lines": [
     {
-     "start": 21.227,
-     "end": 27.172,
+     "start": 17.127,
+     "end": 22.622,
      "text": "Start with a chat. The model is stateless, so the app resends the whole conversation on every turn."
     },
     {
-     "start": 28.122,
-     "end": 31.114,
+     "start": 23.022,
+     "end": 26.014,
      "text": "Turn one sends the system prompt and one question."
     },
     {
-     "start": 32.064,
-     "end": 37.606,
+     "start": 26.414,
+     "end": 31.956,
      "text": "Turn ten sends the system prompt, nine earlier questions and answers, and the new question."
     },
     {
-     "start": 38.556,
-     "end": 45.171,
+     "start": 32.356,
+     "end": 38.971,
      "text": "With a five-hundred-token system prompt, the chat passes a window of four thousand ninety-six at turn thirteen."
     }
    ]
@@ -62,32 +62,32 @@
   {
    "id": "square",
    "beat": "PAIN",
-   "start": 46.371,
-   "end": 74.613,
+   "start": 39.571,
+   "end": 64.263,
    "lines": [
     {
-     "start": 47.171,
-     "end": 52.136,
+     "start": 39.971,
+     "end": 44.936,
      "text": "So input tokens grow every turn, and cost and wait time grow with them."
     },
     {
-     "start": 53.086,
-     "end": 57.748,
+     "start": 45.336,
+     "end": 49.998,
      "text": "Over a whole chat, the total grows roughly with the square of the number of turns."
     },
     {
-     "start": 58.698,
-     "end": 62.65,
+     "start": 50.398,
+     "end": 54.35,
      "text": "A twenty-turn chat sends seventy thousand one hundred input tokens."
     },
     {
-     "start": 63.6,
-     "end": 68.32,
+     "start": 54.75,
+     "end": 59.47,
      "text": "If each turn sent only its own message, the total is eleven thousand two hundred."
     },
     {
-     "start": 69.27,
-     "end": 73.413,
+     "start": 59.87,
+     "end": 63.663,
      "text": "Sooner or later, the history alone fills the window. Something must go."
     }
    ]
@@ -95,32 +95,32 @@
   {
    "id": "loud",
    "beat": "OBVIOUS FIX + BREAK",
-   "start": 74.613,
-   "end": 102.234,
+   "start": 64.263,
+   "end": 86.884,
    "lines": [
     {
-     "start": 75.413,
-     "end": 80.236,
+     "start": 64.663,
+     "end": 69.026,
      "text": "Perhaps you think: no problem. The server tells me when the prompt is too big."
     },
     {
-     "start": 81.186,
-     "end": 86.62,
+     "start": 69.426,
+     "end": 74.52,
      "text": "The Claude API does. It returns a four hundred error that says the prompt is too long."
     },
     {
-     "start": 87.57,
-     "end": 92.926,
+     "start": 74.92,
+     "end": 79.826,
      "text": "Ollama does not. It cuts the prompt to fit, with no error at all."
     },
     {
-     "start": 93.876,
-     "end": 96.828,
+     "start": 80.226,
+     "end": 83.178,
      "text": "It keeps the start and the end, and it drops the middle."
     },
     {
-     "start": 97.778,
-     "end": 101.034,
+     "start": 83.578,
+     "end": 86.284,
      "text": "Well. So much for the server telling us."
     }
    ]
@@ -128,32 +128,32 @@
   {
    "id": "bag",
    "beat": "ANALOGY + MAP",
-   "start": 102.234,
-   "end": 131.226,
+   "start": 86.884,
+   "end": 110.726,
    "lines": [
     {
-     "start": 103.034,
-     "end": 106.141,
+     "start": 87.284,
+     "end": 90.391,
      "text": "Think of a suitcase at the gate, with a strict size limit."
     },
     {
-     "start": 107.091,
-     "end": 113.777,
+     "start": 90.791,
+     "end": 96.777,
      "text": "A gate agent repacks it without a word. The top and the bottom stay. The middle goes."
     },
     {
-     "start": 114.727,
-     "end": 116.303,
+     "start": 97.177,
+     "end": 98.753,
      "text": "You find out at the hotel."
     },
     {
-     "start": 117.453,
-     "end": 123.776,
+     "start": 99.253,
+     "end": 104.776,
      "text": "Now map it. The suitcase is the window. The size limit is the context length."
     },
     {
-     "start": 124.726,
-     "end": 130.026,
+     "start": 105.176,
+     "end": 110.126,
      "text": "The gate agent is Ollama. And the hotel is the summary that misses note three."
     }
    ]
@@ -161,32 +161,32 @@
   {
    "id": "default",
    "beat": "SHRINK + PREDICT + SHOW",
-   "start": 131.226,
-   "end": 174.108,
+   "start": 110.726,
+   "end": 147.56,
    "lines": [
     {
-     "start": 132.026,
-     "end": 138.553,
+     "start": 111.126,
+     "end": 117.392,
      "text": "So how big is the suitcase? On Ollama, the default depends on the memory of your graphics chip."
     },
     {
-     "start": 139.503,
-     "end": 150.017,
+     "start": 117.792,
+     "end": 126.649,
      "text": "Under twenty-four gigabytes, about four thousand tokens. Up to forty-eight, about thirty-two thousand. Above that, about two hundred fifty-six thousand."
     },
     {
-     "start": 150.967,
-     "end": 156.892,
+     "start": 127.049,
+     "end": 133.073,
      "text": "A Mac with thirty-two gigabytes lands in the first group. So expect four thousand ninety-six."
     },
     {
-     "start": 157.842,
-     "end": 165.229,
+     "start": 133.473,
+     "end": 140.388,
      "text": "Twelve notes of four hundred fifty tokens make five thousand four hundred. Pause, and make a guess. Do they fit?"
     },
     {
-     "start": 168.429,
-     "end": 172.908,
+     "start": 142.688,
+     "end": 146.96,
      "text": "They do not. And the prompt tokens count comes back far below your estimate."
     }
    ]
@@ -194,32 +194,32 @@
   {
    "id": "check",
    "beat": "NAME + GUARDRAIL",
-   "start": 174.108,
-   "end": 205.045,
+   "start": 147.56,
+   "end": 174.397,
    "lines": [
     {
-     "start": 174.908,
-     "end": 180.607,
+     "start": 147.96,
+     "end": 153.309,
      "text": "That gives us the cheap check. The server reports its prompt tokens count on every call."
     },
     {
-     "start": 181.557,
-     "end": 187.404,
+     "start": 153.709,
+     "end": 159.206,
      "text": "Compare it with what you expected to send. A number far below your estimate means that text was cut."
     },
     {
-     "start": 188.354,
-     "end": 193.912,
+     "start": 159.606,
+     "end": 165.165,
      "text": "To raise the window, set the context length before Ollama starts, or pass it with one request."
     },
     {
-     "start": 195.062,
-     "end": 198.255,
+     "start": 165.665,
+     "end": 168.857,
      "text": "Then list the running models, and read the context size."
     },
     {
-     "start": 199.405,
-     "end": 203.845,
+     "start": 169.357,
+     "end": 173.797,
      "text": "But a bigger window uses more memory, so raise it only as far as you need."
     }
    ]
@@ -227,22 +227,22 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 205.045,
-   "end": 226.815,
+   "start": 174.397,
+   "end": 192.867,
    "lines": [
     {
-     "start": 205.845,
-     "end": 212.065,
+     "start": 174.797,
+     "end": 180.518,
      "text": "So, where did note three go? Ollama cut it, and it told nobody."
     },
     {
-     "start": 213.015,
-     "end": 219.875,
+     "start": 180.918,
+     "end": 187.427,
      "text": "Loud failures are easy to spot. To catch the quiet ones, check the prompt tokens count on every call."
     },
     {
-     "start": 220.825,
-     "end": 225.615,
+     "start": 187.827,
+     "end": 192.267,
      "text": "Next: a bigger window fixes the cut. Does it also fix the answer?"
     }
    ]
