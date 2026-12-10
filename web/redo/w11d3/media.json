@@ -7,19 +7,19 @@
    "slug": "w11d3-changes",
    "title": "What fine-tuning changes",
    "after": 0,
-   "duration": 193.494
+   "duration": 195.094
   },
   {
    "slug": "w11d3-order",
    "title": "Fine-tune or not? The order of steps",
    "after": 2,
-   "duration": 186.068
+   "duration": 187.668
   },
   {
    "slug": "w11d3-platform",
    "title": "Many tasks, where to fine-tune, and vendor claims",
    "after": 5,
-   "duration": 196.58
+   "duration": 199.48
   }
  ],
  "cues": {
@@ -125,73 +125,73 @@
     "Pause and guess. Which one moves the weight more?"
    ],
    [
-    109.634,
-    115.408,
+    111.234,
+    117.008,
     "The label wins by far. Each example gives a tiny push, and two hundred pushes add up."
    ],
    [
-    115.808,
-    121.783,
+    117.408,
+    123.383,
     "Three pushes barely move the weight, and they blur with other facts. No record says where the fee came from."
    ],
    [
-    122.783,
-    127.61,
+    124.383,
+    129.21,
     "So the field has a rule for this: fine-tune for habits, and use RAG for facts."
    ],
    [
-    128.01,
-    134.558,
+    129.61,
+    136.158,
     "Habits are syntax, style and rules. Facts are values that change, such as fees and cutoff times."
    ],
    [
-    134.958,
-    144.554,
+    136.558,
+    146.154,
     "Fine-tuning comes in three common kinds. S F T copies examples. D P O learns from better and worse pairs. R F T learns from a grader."
    ],
    [
-    145.554,
-    150.081,
+    147.154,
+    151.681,
     "So, fine-tune every habit? Not always. Three limits."
    ],
    [
-    150.481,
-    157.082,
+    152.081,
+    158.682,
     "First, you need an eval set and a prompted baseline. Without them, you cannot tell whether a fine-tune helped."
    ],
    [
-    157.482,
-    163.022,
+    159.082,
+    164.622,
     "Second, you need real pairs of an input and an output. Pages of documents are not pairs."
    ],
    [
-    163.422,
-    168.751,
+    165.022,
+    170.351,
     "Third, a fine-tune ties you to its base model. When the vendor retires the base, you train again."
    ],
    [
-    169.751,
-    175.735,
+    171.351,
+    177.335,
     "Back to the teammate. The labels are a habit, so a fine-tune can fix them, after a baseline."
    ],
    [
-    176.135,
-    180.134,
+    177.735,
+    181.734,
     "The late fee is a fact, so it goes to RAG, where you can update it."
    ],
    [
-    180.534,
-    184.84,
+    182.134,
+    186.44,
     "The moral: training shapes how the model acts. Retrieval supplies what it knows."
    ],
    [
-    185.24,
-    188.304,
+    186.84,
+    189.904,
     "Measure first, and train only for the gap that you found."
    ],
    [
-    188.704,
-    192.894,
+    190.304,
+    194.494,
     "Next, we ask when a gap is worth a fine-tune, and what must come before it."
    ]
   ],
@@ -267,33 +267,33 @@
     "Now put the steps in order. Pause and guess. Which step comes first?"
    ],
    [
-    128.925,
-    138.705,
+    130.525,
+    140.305,
     "The eval set. Hamel Husain writes that you cannot fine-tune well without an eval system. Without evals, you cannot tell whether a fine-tune helped."
    ],
    [
-    139.705,
-    150.315,
+    141.305,
+    151.915,
     "So the order has four steps. One, build the eval set, as in Building a test set. Two, push prompting as far as it goes. It also puts your evals to the test."
    ],
    [
-    150.715,
-    156.766,
+    152.315,
+    158.366,
     "Three, add RAG if the model needs facts. Four, fine-tune only for a clear gap that you measured."
    ],
    [
-    157.766,
-    166.938,
+    159.366,
+    168.538,
     "And count the hidden cost: maintenance. A fine-tune depends on its base model, the model that you started from. When the vendor retires the base, you train again."
    ],
    [
-    167.938,
-    175.152,
+    169.538,
+    176.752,
     "So when is a gap worth a fine-tune? When the evals show it, the prompt and RAG cannot close it, and you have real pairs."
    ],
    [
-    175.552,
-    185.468,
+    177.152,
+    187.068,
     "Put simply: evals first, the prompt second, RAG third, and training last. Next, three narrow tasks: one model or three, and where you can still train."
    ]
   ],
@@ -339,73 +339,73 @@
     "With the first task, it went up by zero point zero three. With the second, it went down by zero point zero two. Pause and guess. What does the merge store?"
    ],
    [
-    76.051,
-    84.566,
+    77.651,
+    86.166,
     "Zero point five one. Methods such as ties and dare first drop small or conflicting changes, so the tasks clash less."
    ],
    [
-    85.566,
-    93.385,
+    87.166,
+    94.985,
     "A merge is cheap to try, but it can do worse at each task than the models it came from. So score every task on its own eval."
    ],
    [
-    93.785,
-    101.823,
+    95.385,
+    103.423,
     "On a payments team, separate adapters are often the easiest to run. Each one has a version, its own eval and its own rollback."
    ],
    [
-    102.823,
-    112.345,
+    104.423,
+    113.945,
     "Now, where do you train? The obvious answer: the platform that you rent. But in May twenty twenty-six, OpenAI began to close its self serve fine-tuning."
    ],
    [
-    112.745,
-    117.115,
+    114.345,
+    118.715,
     "From December twenty twenty-six, no customer can create new jobs."
    ],
    [
-    118.115,
-    126.621,
+    119.715,
+    128.221,
     "So hands-on fine-tuning mostly means open models. A full fine-tune of a seven B model needs over one hundred gigabytes of memory."
    ],
    [
-    127.021,
-    134.135,
+    128.621,
+    135.735,
     "On a laptop, you train only a small adapter, with Lora. Q Lora also stores the frozen model in four bits."
    ],
    [
-    134.535,
-    140.175,
+    136.135,
+    141.775,
     "You train with M L X on your Mac, or with the Hugging Face libraries on a rented G P U."
    ],
    [
-    141.175,
-    153.202,
+    142.775,
+    154.802,
     "Last, vendor claims. Take Oumi, a company that sells fine-tuning. It wrote about a small Qwen model. Its training set: public banking questions with seventy-seven intents to pick from."
    ],
    [
-    153.602,
-    163.646,
+    155.202,
+    165.246,
     "It claims eighty-eight point eight percent accuracy, above two large hosted models, at about one cent per thousand queries. Pause and guess. What do you check first?"
    ],
    [
-    164.646,
-    175.559,
+    167.546,
+    178.459,
     "The fine print. A second model graded the answers. And one prompt in the post says to fine-tune on the test set. So it is not clear that the test data was kept out of training."
    ],
    [
-    175.959,
-    180.809,
+    178.859,
+    183.709,
     "The cost gap is believable. The accuracy gap needs your own held out check."
    ],
    [
-    181.809,
-    191.189,
+    184.709,
+    194.089,
     "So: separate adapters, each with its own eval. Train on things that stay yours, because a vendor can withdraw what you rent. And check how each claim was scored."
    ],
    [
-    191.589,
-    195.98,
+    194.489,
+    198.88,
     "Next, in Lora intuition, you see how a small adapter can change a big model."
    ]
   ]
@@ -562,111 +562,111 @@
      1.723
     ],
     [
-     109.634,
+     111.234,
      1.518
     ],
     [
-     111.502,
+     113.102,
      3.756
     ],
     [
-     115.808,
+     117.408,
      3.479
     ],
     [
-     119.637,
+     121.237,
      1.996
     ],
     [
-     122.783,
+     124.383,
      4.677
     ],
     [
-     128.01,
+     129.61,
      2.609
     ],
     [
-     130.969,
+     132.569,
      3.439
     ],
     [
-     134.958,
+     136.558,
      2.141
     ],
     [
-     137.449,
+     139.049,
      2.073
     ],
     [
-     139.872,
+     141.472,
      2.458
     ],
     [
-     142.68,
+     144.28,
      1.724
     ],
     [
-     145.554,
+     147.154,
      1.762
     ],
     [
-     147.915,
+     149.515,
      0.773
     ],
     [
-     149.139,
+     150.739,
      0.793
     ],
     [
-     150.481,
+     152.081,
      3.22
     ],
     [
-     154.051,
+     155.651,
      2.881
     ],
     [
-     157.482,
+     159.082,
      2.922
     ],
     [
-     160.755,
+     162.355,
      2.118
     ],
     [
-     163.422,
+     165.022,
      2.579
     ],
     [
-     166.352,
+     167.952,
      2.25
     ],
     [
-     169.751,
+     171.351,
      1.017
     ],
     [
-     171.218,
+     172.818,
      4.367
     ],
     [
-     176.135,
+     177.735,
      3.849
     ],
     [
-     180.534,
+     182.134,
      2.217
     ],
     [
-     183.1,
+     184.7,
      1.59
     ],
     [
-     185.24,
+     186.84,
      2.914
     ],
     [
-     188.704,
+     190.304,
      4.039
     ]
    ]
@@ -834,67 +834,67 @@
      1.229
     ],
     [
-     128.925,
+     130.525,
      1.251
     ],
     [
-     130.625,
+     132.225,
      4.068
     ],
     [
-     135.044,
+     136.644,
      3.511
     ],
     [
-     139.705,
+     141.305,
      1.375
     ],
     [
-     141.43,
+     143.03,
      3.76
     ],
     [
-     145.539,
+     147.139,
      2.367
     ],
     [
-     148.256,
+     149.856,
      1.909
     ],
     [
-     150.715,
+     152.315,
      2.798
     ],
     [
-     153.862,
+     155.462,
      2.754
     ],
     [
-     157.766,
+     159.366,
      2.244
     ],
     [
-     160.36,
+     161.96,
      3.793
     ],
     [
-     164.503,
+     166.103,
      2.285
     ],
     [
-     167.938,
+     169.538,
      1.763
     ],
     [
-     170.301,
+     171.901,
      4.701
     ],
     [
-     175.552,
+     177.152,
      4.795
     ],
     [
-     180.697,
+     182.297,
      4.621
     ]
    ]
@@ -994,140 +994,140 @@
      1.099
     ],
     [
-     76.051,
+     77.651,
      1.325
     ],
     [
-     77.826,
+     79.426,
      6.59
     ],
     [
-     85.566,
+     87.166,
      4.753
     ],
     [
-     90.769,
+     92.369,
      2.466
     ],
     [
-     93.785,
+     95.385,
      4.147
     ],
     [
-     98.282,
+     99.882,
      3.391
     ],
     [
-     102.823,
+     104.423,
      1.211
     ],
     [
-     104.634,
+     106.234,
      2.464
     ],
     [
-     107.548,
+     109.148,
      4.647
     ],
     [
-     112.745,
+     114.345,
      4.22
     ],
     [
-     118.115,
+     119.715,
      3.386
     ],
     [
-     121.851,
+     123.451,
      4.62
     ],
     [
-     127.021,
+     128.621,
      3.51
     ],
     [
-     130.881,
+     132.481,
      3.104
     ],
     [
-     134.535,
+     136.135,
      5.49
     ],
     [
-     141.175,
+     142.775,
      1.545
     ],
     [
-     143.17,
+     144.77,
      2.57
     ],
     [
-     146.09,
+     147.69,
      2.158
     ],
     [
-     148.598,
+     150.198,
      4.454
     ],
     [
-     153.602,
+     155.202,
      6.965
     ],
     [
-     160.917,
+     162.517,
      1.209
     ],
     [
-     162.576,
+     164.176,
      0.92
     ],
     [
-     164.646,
+     167.546,
      1.008
     ],
     [
-     166.105,
+     169.005,
      1.86
     ],
     [
-     168.315,
+     171.215,
      3.448
     ],
     [
-     172.213,
+     175.113,
      3.197
     ],
     [
-     175.959,
+     178.859,
      1.784
     ],
     [
-     178.093,
+     180.993,
      2.566
     ],
     [
-     181.809,
+     184.709,
      2.877
     ],
     [
-     185.036,
+     187.936,
      3.858
     ],
     [
-     189.244,
+     192.144,
      1.794
     ],
     [
-     191.589,
+     194.489,
      4.242
     ]
    ]
   }
  },
  "vlen": {
-  "w11d3-changes": "3:13",
-  "w11d3-order": "3:06",
-  "w11d3-platform": "3:16"
+  "w11d3-changes": "3:15",
+  "w11d3-order": "3:07",
+  "w11d3-platform": "3:19"
  },
  "listen": {
   "voices": {
