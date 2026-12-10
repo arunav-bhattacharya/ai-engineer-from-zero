@@ -7,7 +7,7 @@
    "slug": "w10d8-events",
    "title": "How the page knows how an answer ended",
    "after": 1,
-   "duration": 197.862
+   "duration": 171.062
   },
   {
    "slug": "w10d8-frontends",
@@ -19,7 +19,7 @@
    "slug": "w10d8-honest",
    "title": "Four rules for an honest AI page",
    "after": 2,
-   "duration": 156.242
+   "duration": 156.858
   },
   {
    "slug": "w10d8-thumb",
@@ -31,123 +31,123 @@
  "cues": {
   "w10d8-events": [
    [
-    0.8,
-    9.093,
+    0.4,
+    8.343,
     "Your payment screens already tell declined, failed and pending apart. Each state gets its own look, so the customer knows what happened."
    ],
    [
-    10.243,
-    16.928,
+    8.843,
+    15.178,
     "Now a chat page streams an answer, word by word. When the words stop, how does the page know how the answer ended?"
    ],
    [
-    18.928,
-    24.333,
+    16.178,
+    21.133,
     "A plain stream of words carries no state. So the server gives each message a name."
    ],
    [
-    25.283,
-    34.908,
+    21.533,
+    30.458,
     "Start comes first, with the I D of the trace. Status says what the bot does, such as searching the help docs. Sources carries the numbered chunks."
    ],
    [
-    36.058,
-    42.533,
+    30.958,
+    37.083,
     "Then many token events follow, with one piece of text each. And at the end comes done, or error."
    ],
    [
-    43.483,
-    47.717,
+    37.483,
+    41.717,
     "The done event says how the answer ended: refused, cited, or weak."
    ],
    [
-    49.717,
-    57.24,
+    42.717,
+    49.54,
     "Think of a parcel that you track online. The tracking page does not show a moving truck. It shows named updates."
    ],
    [
-    58.19,
-    64.517,
+    49.94,
+    55.368,
     "Picked up, with a tracking number. Out for delivery. Then delivered, or sent back."
    ],
    [
-    65.668,
-    75.781,
+    55.868,
+    64.831,
     "Now map it. The tracking number is the trace I D. Out for delivery is a status event. And delivered is the done event."
    ],
    [
-    76.731,
-    83.753,
+    65.231,
+    71.903,
     "If the updates stop with no delivered, you know that something went wrong. A stream with no done event means the same thing."
    ],
    [
-    84.703,
-    93.856,
+    72.303,
+    80.606,
     "Where does the picture break? A parcel arrives in one piece. An answer arrives in many pieces, and the customer reads each one as it lands."
    ],
    [
-    95.856,
-    102.185,
+    81.606,
+    87.485,
     "Now the page itself. Streamlit runs the whole script again, from the top, on every click."
    ],
    [
-    103.135,
-    111.289,
+    87.885,
+    95.239,
     "Make a guess. The customer presses stop halfway through an answer. On the next click, what happens to the half answer?"
    ],
    [
-    113.289,
-    120.367,
+    97.539,
+    104.267,
     "The obvious page saves the answer after the stream ends. First it reads the text, and then it stores the turn."
    ],
    [
-    121.517,
-    128.186,
+    104.767,
+    111.086,
     "But stop ends the script run, right there. The line that saves the turn never runs."
    ],
    [
-    129.136,
-    136.021,
+    111.486,
+    118.021,
     "On the next click, the half answer vanishes. The customer loses the text, and you lose the record."
    ],
    [
-    138.021,
-    141.785,
+    119.021,
+    122.785,
     "So save the turn first, marked running, and then stream into it."
    ],
    [
-    142.735,
-    152.569,
+    123.185,
+    132.669,
     "On the next run, the page finds a turn still marked running, so it knows that the customer stopped it. The page keeps the text, and adds one quiet line: stopped."
    ],
    [
-    153.519,
-    160.122,
+    133.069,
+    139.122,
     "The stream closes too. So the server stops the model, and the trace records the turn as stopped."
    ],
    [
-    162.122,
-    169.297,
+    140.122,
+    146.947,
     "Two rules come with this. Keep every turn in session state, because a plain variable is gone on the next click."
    ],
    [
-    170.247,
-    175.496,
+    147.347,
+    152.246,
     "And treat a stream with no done event as a failure. Never show it as a finished answer."
    ],
    [
-    177.496,
-    187.269,
+    153.246,
+    162.169,
     "So, back to the question. How does the page know how the answer ended? The server tells it, with named events and a done event at the end."
    ],
    [
-    188.219,
-    193.326,
+    162.569,
+    167.676,
     "And the page saves each turn before it streams, so even a stopped answer keeps its text."
    ],
    [
-    194.276,
-    196.662,
+    168.076,
+    170.462,
     "Next: four rules for an honest page."
    ]
   ],
@@ -281,57 +281,57 @@
    ],
    [
     66.329,
-    74.594,
+    74.562,
     "Rule three is about refusals. The docs do not cover a question. How does an honest page show that? Make a guess."
    ],
    [
-    76.894,
-    84.865,
+    76.862,
+    85.481,
     "As a calm note: the docs do not cover this. Never as an error, and never as an empty bubble. A refusal is a good answer."
    ],
    [
-    85.865,
-    93.065,
+    86.481,
+    93.68,
     "Rule four: make sources clickable. Each source is an expander with a number, and it opens the exact text of its chunk."
    ],
    [
-    93.465,
-    99.794,
+    94.08,
+    100.41,
     "Show only the chunks that the answer cites, so the numbers on the chips match the one and the two in the text."
    ],
    [
-    100.794,
-    110.004,
+    101.41,
+    110.62,
     "The page also says, under its title, that the user chats with an A I. That notice comes from Article fifty, in P I I and privacy."
    ],
    [
-    110.404,
-    119.007,
+    111.02,
+    119.623,
     "And each way that an answer can end gets its own look. Users learn what each look means, and so do you, when you read feedback later."
    ],
    [
-    120.007,
-    129.596,
+    120.623,
+    130.212,
     "Where does the parcel picture break? The tracking page shows the photo only after the drop-off. But a stream puts the answer on screen before any check runs."
    ],
    [
-    130.096,
-    137.915,
+    130.712,
+    138.531,
     "So the server checks the citations at the end, and sets weak in the done event. Then the page adds a warning under the answer."
    ],
    [
-    138.315,
-    144.373,
+    138.931,
+    144.989,
     "If an answer must never appear unchecked, call the JSON endpoint instead, and check it before you show it."
    ],
    [
-    145.373,
-    152.624,
+    145.989,
+    153.24,
     "So show uncertainty in words, let users stop, show refusals calmly, and keep the sources one click away."
    ],
    [
-    153.024,
-    155.642,
+    153.64,
+    156.258,
     "Next: feedback that leads back to a trace."
    ]
   ],
@@ -427,211 +427,211 @@
   "w10d8-events": {
    "algieba": [
     [
-     0.8,
+     0.4,
      3.968
     ],
     [
-     5.468,
+     4.718,
      3.475
     ],
     [
-     10.243,
+     8.843,
      3.103
     ],
     [
-     14.046,
+     12.296,
      2.733
     ],
     [
-     18.928,
+     16.178,
      2.204
     ],
     [
-     22.033,
+     18.833,
      2.151
     ],
     [
-     25.283,
+     21.533,
      2.928
     ],
     [
-     28.912,
+     24.811,
      3.365
     ],
     [
-     32.977,
+     28.527,
      1.782
     ],
     [
-     36.058,
+     30.958,
      3.628
     ],
     [
-     40.386,
+     34.936,
      1.997
     ],
     [
-     43.483,
+     37.483,
      4.084
     ],
     [
-     49.717,
+     42.717,
      2.042
     ],
     [
-     52.459,
+     45.109,
      2.375
     ],
     [
-     55.534,
+     47.834,
      1.556
     ],
     [
-     58.19,
+     49.94,
      1.442
     ],
     [
-     60.332,
+     51.732,
      1.112
     ],
     [
-     62.544,
+     53.394,
      1.824
     ],
     [
-     65.668,
+     55.868,
      0.755
     ],
     [
-     67.323,
+     57.073,
      2.999
     ],
     [
-     71.022,
+     60.422,
      1.994
     ],
     [
-     73.716,
+     62.766,
      1.915
     ],
     [
-     76.731,
+     65.231,
      3.718
     ],
     [
-     81.149,
+     69.299,
      2.454
     ],
     [
-     84.703,
+     72.303,
      1.162
     ],
     [
-     86.965,
+     74.065,
      1.779
     ],
     [
-     89.444,
+     76.194,
      4.262
     ],
     [
-     95.856,
+     81.606,
      1.218
     ],
     [
-     97.974,
+     83.274,
      4.061
     ],
     [
-     103.135,
+     87.885,
      0.858
     ],
     [
-     104.892,
+     89.193,
      2.89
     ],
     [
-     108.483,
+     92.433,
      2.656
     ],
     [
-     113.289,
+     97.539,
      3.14
     ],
     [
-     117.129,
+     101.029,
      3.088
     ],
     [
-     121.517,
+     104.767,
      3.142
     ],
     [
-     125.359,
+     108.259,
      2.677
     ],
     [
-     129.136,
+     111.486,
      2.863
     ],
     [
-     132.699,
+     114.699,
      3.173
     ],
     [
-     138.021,
+     119.021,
      3.614
     ],
     [
-     142.735,
+     123.185,
      5.001
     ],
     [
-     148.437,
+     128.537,
      3.982
     ],
     [
-     153.519,
+     133.069,
      1.195
     ],
     [
-     155.814,
+     134.814,
      4.158
     ],
     [
-     162.122,
+     140.122,
      1.702
     ],
     [
-     164.524,
+     142.174,
      4.623
     ],
     [
-     170.247,
+     147.347,
      2.593
     ],
     [
-     173.541,
+     150.291,
      1.805
     ],
     [
-     177.496,
+     153.246,
      1.439
     ],
     [
-     179.635,
+     155.035,
      2.548
     ],
     [
-     183.283,
+     158.183,
      3.836
     ],
     [
-     188.219,
+     162.569,
      4.957
     ],
     [
-     194.276,
+     168.076,
      2.236
     ]
    ]
@@ -876,90 +876,90 @@
     ],
     [
      66.329,
-     2.256
+     1.892
     ],
     [
-     68.936,
-     1.817
+     68.571,
+     1.73
     ],
     [
-     71.102,
-     1.971
+     70.651,
+     2.331
     ],
     [
-     73.674,
-     0.77
+     73.582,
+     0.83
     ],
     [
-     76.894,
-     2.633
+     76.862,
+     2.661
     ],
     [
-     79.876,
-     2.96
+     79.874,
+     3.682
     ],
     [
-     83.187,
-     1.528
+     83.905,
+     1.425
     ],
     [
-     85.865,
+     86.481,
      2.18
     ],
     [
-     88.394,
+     89.01,
      4.52
     ],
     [
-     93.465,
+     94.08,
      6.18
     ],
     [
-     100.794,
+     101.41,
      4.72
     ],
     [
-     105.864,
+     106.48,
      3.99
     ],
     [
-     110.404,
+     111.02,
      3.37
     ],
     [
-     114.125,
+     114.74,
      4.732
     ],
     [
-     120.007,
+     120.623,
      1.93
     ],
     [
-     122.537,
+     123.153,
      3.014
     ],
     [
-     126.0,
+     126.616,
      3.446
     ],
     [
-     130.096,
+     130.712,
      4.499
     ],
     [
-     135.046,
+     135.661,
      2.72
     ],
     [
-     138.315,
+     138.931,
      5.907
     ],
     [
-     145.373,
+     145.989,
      7.101
     ],
     [
-     153.024,
+     153.64,
      2.468
     ]
    ]
@@ -1118,7 +1118,7 @@
   }
  },
  "vlen": {
-  "w10d8-events": "3:17",
+  "w10d8-events": "2:51",
   "w10d8-frontends": "2:30",
   "w10d8-honest": "2:36",
   "w10d8-thumb": "2:20"
