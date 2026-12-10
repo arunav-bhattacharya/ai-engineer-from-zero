@@ -38,7 +38,7 @@ rsync -a --delete -e "${SSH[*]}" ".work/$L/" "$H:$M/.work/$L/"
 [ -d "redo/sample/$L" ] && rsync -a --delete -e "${SSH[*]}" "redo/sample/$L/" "$H:$M/redo/sample/$L/"
 echo "[remote $H] lesson.py $L ${args[*]}"
 st=0
-"${SSH[@]}" "$H" "cd '$M' && export PATH=/opt/homebrew/bin:/Library/TeX/texbin:\$PATH HF_HUB_OFFLINE=1 && ~/voice-samples/.venv/bin/python redo/pipeline/lesson.py $L ${args[*]}" || st=$?
+"${SSH[@]}" "$H" "cd '$M' && export PATH=/opt/homebrew/bin:/Library/TeX/texbin:\$PATH HF_HUB_OFFLINE=1 ${AFZ_LOCK_NOWAIT:+AFZ_LOCK_NOWAIT=1} && ~/voice-samples/.venv/bin/python redo/pipeline/lesson.py $L ${args[*]}" || st=$?
 # down: what the stages made; keep local-only work that the second Mac never has
 mkdir -p "redo/sample/$L"
 rsync -a --delete -e "${SSH[*]}" --filter='P /stage/' --filter='P /mq/' --filter='P /media.stub.json' "$H:$M/.work/$L/" ".work/$L/"

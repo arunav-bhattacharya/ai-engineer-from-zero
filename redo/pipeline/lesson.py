@@ -62,20 +62,41 @@ SEGS = WORK / "segs"     # one WAV per sentence, cut from the takes
 
 
 def machine_lock(kind):
-    """One voice job and one render job at a time on this Mac, across sessions and worktrees. The two kinds run side by
-    side: tts works on the GPU, render mostly waits on Chrome screenshots and ffmpeg. The voice lock keeps the old file
-    name, machine.lock, so a session that still runs an older copy of this file (one lock for both) waits for voicing."""
+    """One voice job at a time on this Mac, and up to N render jobs (N from ~/.cache/afz-redo/render.slots, or the
+    AFZ_RENDER_SLOTS variable; default 1), across sessions and worktrees. The voice lock keeps the old file name,
+    machine.lock, and render slot 1 keeps render.lock, so a session that still runs an older copy of this file waits on
+    the same files. With AFZ_LOCK_NOWAIT=1, exit with code 75 at once when every slot is busy (try the other Mac)."""
     import fcntl, time
     d = pathlib.Path.home() / ".cache/afz-redo"; d.mkdir(parents=True, exist_ok=True)
-    name, what = {"voice": ("machine.lock", "voicing"), "render": ("render.lock", "rendering")}[kind]
-    f = open(d / name, "a")   # "a": waiting must not wipe the note of the holder
-    try:
-        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        print(f"  waiting for the {kind} lock (another lesson is {what})", flush=True); t = time.time()
-        fcntl.flock(f, fcntl.LOCK_EX); print(f"  got the {kind} lock after {time.time() - t:.0f} s", flush=True)
-    f.seek(0); f.truncate(); f.write(f"{LID} {os.getpid()}\n"); f.flush()
-    return f
+    if kind == "voice":
+        names, what = ["machine.lock"], "voicing"
+    else:
+        try:
+            n = max(1, int(os.environ.get("AFZ_RENDER_SLOTS") or (d / "render.slots").read_text().split()[0]))
+        except (OSError, ValueError, IndexError):
+            n = 1
+        names, what = ["render.lock"] + [f"render-{i}.lock" for i in range(2, n + 1)], "rendering"
+    nowait = os.environ.get("AFZ_LOCK_NOWAIT") == "1"
+    t, said = time.time(), False
+    while True:
+        for name in names:
+            f = open(d / name, "a")   # "a": waiting must not wipe the note of the holder
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                if len(names) == 1 and not nowait:   # one slot: block in the queue, as before
+                    print(f"  waiting for the {kind} lock (another lesson is {what})", flush=True)
+                    fcntl.flock(f, fcntl.LOCK_EX); said = True
+                else:
+                    f.close(); continue
+            if said: print(f"  got the {kind} lock ({name}) after {time.time() - t:.0f} s", flush=True)
+            f.seek(0); f.truncate(); f.write(f"{LID} {os.getpid()}\n"); f.flush()
+            return f
+        if nowait:
+            print(f"  every {kind} slot is busy ({len(names)}); exit 75", flush=True); sys.exit(75)
+        if not said:
+            print(f"  waiting for a {kind} slot (all {len(names)} busy: other lessons are {what})", flush=True); said = True
+        time.sleep(5)
 
 
 def videos():
