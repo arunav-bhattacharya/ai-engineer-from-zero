@@ -97,7 +97,7 @@
   // Progress: the parts of this track that really play count toward its Listened mark (app.js counts them, track.js keeps it)
   var LID = (window.LESSON_META || {}).id, TR = window.afzTrack;
   if (AFZ.seenWatch && LID) AFZ.seenWatch(a);
-  // one voice is left: Algieba (the male voice); a voice saved by an older page is not read
+  // one voice is left: Algieba (the male voice); a voice saved before this change is not read
   var voice = Lt.voices.algieba ? 'algieba' : Object.keys(Lt.voices)[0];
   var fmt = function (t) { t = Math.max(0, Math.round(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); };
   var NAMES = { algieba: 'Male voice', despina: 'Female voice' };

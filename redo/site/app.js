@@ -160,7 +160,7 @@
 
   /* ---------------- Videos: style, captions, score ---------------- */
   // Each video is silent; the narration plays beside it in sync. One voice is left (Algieba, the male voice), so the menu
-  // has no Voice row: vopt.voice is always 'algieba', and a voice saved by an older page (despina) is not read back.
+  // has no Voice row: vopt.voice is always 'algieba', and a voice saved before this change (despina) is not read back.
   var VSTYLE = { iso: { label: 'House 3D', file: 'iso' }, manim: { label: '3Blue1Brown style (Manim)', file: 'manim' } };
   // The background score is a track of its own; the viewer turns it on or off and steps its level (Medium plays the file as made).
   var SLEVELS = [['Very soft', -8], ['Soft', -4], ['Medium', 0], ['Loud', 4], ['Very loud', 8]], SDUCK = 0.35, SBRIDGE = 1.6;  // 0.35: about 9 dB down under speech; gaps under 1.6 s stay down
