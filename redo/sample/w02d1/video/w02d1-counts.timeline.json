@@ -1,22 +1,22 @@
 {
  "slug": "w02d1-counts",
  "title": "Token counts, and what they cost",
- "duration": 329.102,
+ "duration": 288.965,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 18.139,
+   "end": 14.839,
    "lines": [
     {
-     "start": 0.8,
-     "end": 7.43,
+     "start": 0.4,
+     "end": 6.68,
      "text": "Your PayRiver bot sends one short reply: your bill is due on Friday. It sends it in English, and in Bengali."
     },
     {
-     "start": 8.38,
-     "end": 16.939,
+     "start": 7.08,
+     "end": 14.239,
      "text": "Same meaning. Same model. Does each reply cost the same? Pause, and make a guess."
     }
    ]
@@ -24,32 +24,32 @@
   {
    "id": "split",
    "beat": "SHOW",
-   "start": 18.139,
-   "end": 71.115,
+   "start": 14.839,
+   "end": 61.615,
    "lines": [
     {
-     "start": 18.939,
-     "end": 27.92,
+     "start": 15.239,
+     "end": 23.42,
      "text": "Usually not. The English reply splits into a few long pieces. The Bengali reply splits into many short pieces."
     },
     {
-     "start": 28.87,
-     "end": 39.005,
+     "start": 23.82,
+     "end": 33.005,
      "text": "Why? Tokenizers learn their pieces from text that is mostly English. So English gets long, efficient pieces, and other scripts get short ones."
     },
     {
-     "start": 39.955,
-     "end": 50.1,
+     "start": 33.405,
+     "end": 43.2,
      "text": "A preprint from twenty twenty-six, not yet peer reviewed, looked at Indian languages. On an older Open A I tokenizer, they averaged eight times the tokens of English."
     },
     {
-     "start": 51.25,
-     "end": 60.524,
+     "start": 43.7,
+     "end": 52.624,
      "text": "So a reply of one hundred English tokens took about eight hundred. The same study found that newer multilingual tokenizers removed about three quarters of that extra cost."
     },
     {
-     "start": 61.674,
-     "end": 69.915,
+     "start": 53.124,
+     "end": 61.015,
      "text": "So if you serve users in Hindi or Bengali, measure first. The same reply can cost several times more, and fill the context window much faster."
     }
    ]
@@ -57,32 +57,32 @@
   {
    "id": "family",
    "beat": "OBVIOUS FIX + BREAK",
-   "start": 71.115,
-   "end": 109.925,
+   "start": 61.615,
+   "end": 95.375,
    "lines": [
     {
-     "start": 71.915,
-     "end": 78.691,
+     "start": 62.015,
+     "end": 68.441,
      "text": "Perhaps you think: fine, a token is a token. Count once, and use that number for every model."
     },
     {
-     "start": 79.641,
-     "end": 84.807,
+     "start": 68.841,
+     "end": 73.657,
      "text": "Each model family counts differently. And two versions of one family can count differently too."
     },
     {
-     "start": 85.757,
-     "end": 94.227,
+     "start": 74.057,
+     "end": 82.177,
      "text": "Claude models from Opus four point seven on use a newer tokenizer. Anthropic says that it makes about thirty percent more tokens for the same text."
     },
     {
-     "start": 95.177,
-     "end": 101.585,
+     "start": 82.577,
+     "end": 88.635,
      "text": "Simon Willison measured one long text at one point four six times the old count. At the same list price."
     },
     {
-     "start": 102.535,
-     "end": 108.725,
+     "start": 89.035,
+     "end": 94.775,
      "text": "Same price per token, more tokens. So the bill goes up, and nobody changed the price list."
     }
    ]
@@ -90,27 +90,27 @@
   {
    "id": "meter",
    "beat": "ANALOGY + MAP",
-   "start": 109.925,
-   "end": 147.291,
+   "start": 95.375,
+   "end": 127.191,
    "lines": [
     {
-     "start": 110.725,
-     "end": 116.815,
+     "start": 95.775,
+     "end": 101.515,
      "text": "Think of a taxi meter. It ticks as the taxi drives, and you pay a fixed price for each tick."
     },
     {
-     "start": 117.965,
-     "end": 126.258,
+     "start": 102.015,
+     "end": 109.608,
      "text": "Now a new meter ticks more often on the same trip. The price per tick stays the same. The fare goes up."
     },
     {
-     "start": 127.208,
-     "end": 138.451,
+     "start": 110.008,
+     "end": 119.851,
      "text": "Map it, part by part. The trip is your text. The meter is the tokenizer. A tick is a token. And the price per tick is the price per token."
     },
     {
-     "start": 139.401,
-     "end": 146.091,
+     "start": 120.251,
+     "end": 126.591,
      "text": "The new meter is the newer tokenizer. More ticks for the same trip means more tokens for the same text."
     }
    ]
@@ -118,37 +118,37 @@
   {
    "id": "count",
    "beat": "NAME",
-   "start": 147.291,
-   "end": 210.404,
+   "start": 127.191,
+   "end": 183.054,
    "lines": [
     {
-     "start": 148.091,
-     "end": 156.949,
+     "start": 127.591,
+     "end": 135.949,
      "text": "So which count goes into the budget? Open A I gives a rule of thumb for English: about four characters per token, or three quarters of a word."
     },
     {
-     "start": 157.899,
-     "end": 165.951,
+     "start": 136.349,
+     "end": 143.701,
      "text": "That gives a rough size. For a budget or a limit, count with the model that you ship. Each provider gives you a way."
     },
     {
-     "start": 166.901,
-     "end": 176.909,
+     "start": 144.101,
+     "end": 153.759,
      "text": "For a local model, Ollama returns token counts in the usage part of every response. For Claude, the free count tokens endpoint counts with the tokenizer of the model that you name."
     },
     {
-     "start": 177.859,
-     "end": 188.199,
+     "start": 154.159,
+     "end": 164.149,
      "text": "For older Open A I models, the tiktoken package counts offline. G P T six has no public tokenizer yet, so read its counts from usage after each call."
     },
     {
-     "start": 189.149,
-     "end": 199.475,
+     "start": 164.549,
+     "end": 174.175,
      "text": "The count also includes a few hidden tokens. Chat formats wrap each message in markers for its role. It is like the fixed charge at the start of every taxi fare."
     },
     {
-     "start": 200.425,
-     "end": 209.204,
+     "start": 174.575,
+     "end": 182.454,
      "text": "And two tools rarely agree on the same text. Two meters, two fares. So compare only numbers that came from the same tool."
     }
    ]
@@ -156,32 +156,32 @@
   {
    "id": "four",
    "beat": "NAME",
-   "start": 210.404,
-   "end": 247.821,
+   "start": 183.054,
+   "end": 214.771,
    "lines": [
     {
-     "start": 211.204,
-     "end": 217.516,
+     "start": 183.454,
+     "end": 189.416,
      "text": "Almost every limit and every bill in A I engineering counts tokens. Tokens set four things."
     },
     {
-     "start": 218.466,
-     "end": 227.468,
+     "start": 189.816,
+     "end": 198.018,
      "text": "Price. Providers price input and output tokens separately, per million. Output usually costs about five times as much as input."
     },
     {
-     "start": 228.418,
-     "end": 232.918,
+     "start": 198.418,
+     "end": 202.468,
      "text": "The context window. It is a token limit on the input plus the output."
     },
     {
-     "start": 233.868,
-     "end": 240.52,
+     "start": 202.868,
+     "end": 209.07,
      "text": "Max tokens. This setting caps how many tokens the model can write, and that count includes any hidden thinking."
     },
     {
-     "start": 241.47,
-     "end": 246.621,
+     "start": 209.47,
+     "end": 214.171,
      "text": "And speed. The model writes one token at a time, so more tokens take more time."
     }
    ]
@@ -189,32 +189,32 @@
   {
    "id": "math",
    "beat": "PREDICT + SHOW",
-   "start": 247.821,
-   "end": 302.282,
+   "start": 214.771,
+   "end": 262.632,
    "lines": [
     {
-     "start": 248.621,
-     "end": 258.206,
+     "start": 215.171,
+     "end": 224.406,
      "text": "Now put a price on one request. Take example prices: one dollar per million input tokens, and five dollars per million output tokens."
     },
     {
-     "start": 259.156,
-     "end": 268.637,
+     "start": 224.806,
+     "end": 233.437,
      "text": "One request sends two thousand input tokens, and gets three hundred output tokens back. Which side costs more? Pause, and make a guess."
     },
     {
-     "start": 271.837,
-     "end": 282.604,
+     "start": 235.737,
+     "end": 245.354,
      "text": "Close. The input costs zero point two cents. The output costs zero point one five cents. Three hundred tokens cost almost as much as two thousand."
     },
     {
-     "start": 283.554,
-     "end": 292.696,
+     "start": 245.754,
+     "end": 254.546,
      "text": "Together, that is zero point three five cents per request. At one hundred thousand requests a day, it is three hundred fifty dollars a day."
     },
     {
-     "start": 293.646,
-     "end": 301.082,
+     "start": 254.946,
+     "end": 262.032,
      "text": "And notice the input side. A long system prompt goes out again on every call, so you pay for it again on every call."
     }
    ]
@@ -222,23 +222,28 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 302.282,
-   "end": 329.102,
+   "start": 262.632,
+   "end": 288.965,
    "lines": [
     {
-     "start": 303.082,
-     "end": 312.585,
+     "start": 263.032,
+     "end": 271.069,
      "text": "So, does the same reply cost the same in every language? No. And not on every model either."
     },
     {
-     "start": 313.535,
-     "end": 321.037,
+     "start": 271.469,
+     "end": 278.172,
      "text": "Think in tokens, not words. Count with the model that you ship, and compare only counts from the same tool."
     },
     {
-     "start": 321.987,
-     "end": 327.902,
+     "start": 278.572,
+     "end": 284.895,
      "text": "And keep the taxi meter in mind. Same price per tick, more ticks, a bigger fare."
+    },
+    {
+     "start": 285.295,
+     "end": 288.365,
+     "text": "Next, these same pieces explain some strange answers."
     }
    ]
   }
