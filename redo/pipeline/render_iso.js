@@ -12,7 +12,9 @@ const TL = JSON.parse(fs.readFileSync(timelineJson, 'utf8'));
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 function framePage() {
-  const css = fs.readFileSync(path.join(SITE, 'ds.css'), 'utf8');
+  // The frames take their tokens from frame-ds.css, a frozen copy of the site's ds.css from before the Still Page redesign
+  // (6ac0dfd9), not from redo/site/ds.css: a site restyle must not change how new renders look next to the live videos.
+  const css = fs.readFileSync(path.join(__dirname, 'frame-ds.css'), 'utf8');
   return `<!doctype html><html data-theme="light"><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400..700&display=swap">
 <style>${css}
