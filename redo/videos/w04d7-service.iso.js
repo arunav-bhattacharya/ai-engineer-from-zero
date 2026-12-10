@@ -7,7 +7,7 @@
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { ask: 'The live queue, tomorrow', schema: 'Let the API enforce the labels', effort: 'Low effort on Claude', sort: 'A sorting room', human: 'Retry, then a human',
+  var BEAT = { ask: 'The live queue, on Monday', schema: 'Let the API enforce the labels', effort: 'Low effort on Claude', sort: 'A sorting room', human: 'Retry, then a human',
     hier: 'Country first, then city', grow: 'A bigger test set', real: 'A real example', moral: 'The moral' };
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -59,7 +59,7 @@
         fade(D.Person({ x: Sv.team.x, y: Sv.team.y, role: 'agent', face: 'left', highlight: lt >= L[1] }), tm);
       var over = name(Sv.tk, 'Twenty tickets', 'file', 'plain', -14) + name(Sv.llm, 'The classifier') + fade(name(Sv.team, 'The live queue', 'user'), tm);
       over += pill(COL(0).x, COL(0).y, '20 tickets: scores well', 'mint', inA(lt, f(0, .25)), 'check');
-      over += pill(COL(1).x, COL(1).y, 'the live queue, tomorrow?', 'sand', inA(lt, f(0, .6)));
+      over += pill(COL(1).x, COL(1).y, 'the live queue, on Monday?', 'sand', inA(lt, f(0, .6)));
       over += rail('Which pieces does it still need? Pause, and make a guess.', 'violet', inA(lt, L[1] + .2));
       var pk = loop(a.pts, lt, .3, 99, 1.3, 'msg', false, 'rect');
       return { links: a.svg + fade(b.svg, tm), ents: ents, packets: pk, over: over };

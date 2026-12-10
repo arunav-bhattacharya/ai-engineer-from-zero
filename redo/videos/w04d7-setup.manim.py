@@ -88,7 +88,9 @@ class TicketClassifier(Scene):
         self.go(s, 0, FadeIn(zs, shift=UP * 0.15), rt=0.7)
         self.play(FadeIn(fs, shift=UP * 0.15), run_time=0.7)
         q = T("So is few-shot better?", 48).to_edge(UP, buff=1.2)
-        self.go(s, 1, Write(q))
+        # drawn ahead of the short last line, so the scene is complete 1.6 s before it ends
+        self.until(self.line(s, 1) - 0.2)
+        self.play(Write(q), run_time=0.5)
         self.close(s)
 
         # 2 · Route one ticket

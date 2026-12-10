@@ -7,430 +7,430 @@
    "slug": "w04d7-score",
    "title": "Score each reply, and read the misses first",
    "after": 3,
-   "duration": 251.922
+   "duration": 221.872
   },
   {
    "slug": "w04d7-service",
    "title": "From experiment to service",
    "after": 4,
-   "duration": 192.403
+   "duration": 169.319
   },
   {
    "slug": "w04d7-setup",
    "title": "The ticket classifier and its test",
    "after": 1,
-   "duration": 176.251
+   "duration": 146.601
   }
  ],
  "cues": {
   "w04d7-score": [
    [
-    0.8,
-    8.8,
+    0.4,
+    8.05,
     "The classifier returns a reply in valid JSON. Its category says billing, and billing is not one of the seven labels."
    ],
    [
-    9.75,
-    14.251,
+    8.45,
+    12.451,
     "Does the reply count as right? Pause, and make a guess."
    ],
    [
-    16.251,
-    23.289,
+    14.751,
+    21.339,
     "No. The script parses each reply defensively, and a label outside the set counts as wrong."
    ],
    [
-    24.239,
-    32.921,
+    21.739,
+    29.971,
     "First, it drops any think block, where some local models write their thinking. Then it finds the JSON, and checks that both labels are allowed."
    ],
    [
-    33.871,
-    41.545,
+    30.371,
+    37.695,
     "A reply that the script cannot parse also counts as wrong. In production, that reply goes to a retry, or to a human queue."
    ],
    [
-    43.545,
-    50.318,
+    38.695,
+    45.018,
     "Before you run sixty calls, score five replies by hand. Then you know what the numbers in the output mean."
    ],
    [
-    51.268,
-    60.921,
+    45.418,
+    54.371,
     "Count the matches for each label. The category matches on three of five tickets, and the priority on four of five. Both labels match on only two of five."
    ],
    [
-    61.871,
-    68.281,
+    54.771,
+    60.831,
     "The script scores each label on its own, and both together. A routing queue depends on the number for both."
    ],
    [
-    70.281,
-    76.463,
+    61.831,
+    67.663,
     "But one overall score can hide the costly miss. Think of a weather forecaster who says sunny every day."
    ],
    [
-    77.413,
-    82.013,
+    68.063,
+    72.663,
     "Most days are sunny, so the forecaster is right most of the time, and misses every storm."
    ],
    [
-    82.963,
-    90.865,
+    73.063,
+    80.165,
     "Map it. The forecast is the label, and the storm is a fraud ticket. The share of storms that the forecaster calls is recall."
    ],
    [
-    91.815,
-    98.998,
+    80.565,
+    87.398,
     "The picture breaks at one point. Real storms are rare, but this test holds three fraud tickets out of twenty, on purpose."
    ],
    [
-    100.998,
-    108.833,
+    88.398,
+    95.883,
     "So the script counts fraud on its own. This number is recall for fraud: of all the real fraud tickets, the share that it caught."
    ],
    [
-    109.783,
-    117.95,
+    96.283,
+    104.0,
     "In the five replies, two tickets are fraud, and only ticket twenty was caught. So recall for fraud is one of two, or fifty percent."
    ],
    [
-    118.9,
-    126.969,
+    104.4,
+    112.119,
     "Ticket eleven went to the login queue. Someone else changed the email of that customer, and the customer now waits behind password resets."
    ],
    [
-    127.919,
-    135.719,
+    112.519,
+    119.969,
     "That one miss matters more than the other two. A missed fraud ticket costs far more than a wrong label on a how-to question."
    ],
    [
-    137.719,
-    144.552,
+    120.969,
+    127.452,
     "Next, read each miss for a cause. On ticket seven, the model ignored the rule about a bill due today."
    ],
    [
-    145.502,
-    152.242,
+    127.852,
+    134.242,
     "On ticket nineteen, a keyword beat the rule. On ticket eleven, the fraud tie-break did not land."
    ],
    [
-    153.192,
-    158.336,
+    134.642,
+    139.786,
     "Each cause points at a fix: an example for seven and nineteen, and a clearer tie-break for eleven."
    ],
    [
-    160.336,
-    165.295,
+    140.786,
+    145.395,
     "Now read your own results. Read the misses before you read the score."
    ],
    [
-    166.245,
-    172.781,
+    145.795,
+    151.981,
     "If few-shot wins, look at which tickets flipped. They usually sit on a boundary that an example covers."
    ],
    [
-    173.731,
-    182.061,
+    152.381,
+    160.361,
     "If the scores tie, the rules are perhaps clear enough already. Zero-shot costs less, so a tie is a fine result."
    ],
    [
-    183.011,
-    193.412,
+    160.761,
+    170.812,
     "If you disagree with a gold label, fix the label or the rule, because labels have bugs too. And fix bad JSON first, because a format failure costs less to fix."
    ],
    [
-    195.412,
-    208.625,
+    171.812,
+    184.675,
     "For a sense of scale, the classification guide of Anthropic had ten categories and sixty-eight test tickets. A simple prompt scored zero point seven four, and retrieved examples raised it to zero point nine four."
    ],
    [
-    209.575,
-    215.975,
+    185.075,
+    191.125,
     "Your own test set is smaller. With five tickets, each one is twenty points, so never ship on five."
    ],
    [
-    216.925,
-    227.382,
+    191.525,
+    201.632,
     "At eighty percent right, twenty tickets give a rough range of sixty-two to ninety-eight percent. One hundred tickets narrow it to seventy-two to eighty-eight, and four hundred to seventy-six to eighty-four."
    ],
    [
-    229.382,
-    239.572,
+    202.632,
+    212.022,
     "So, back to billing. Valid JSON is not enough. A label outside the set counts as wrong, and the ticket goes to a retry or a human."
    ],
    [
-    240.522,
-    246.843,
+    212.422,
+    217.943,
     "Parse with care. Count fraud on its own. And read the misses before the score."
    ],
    [
-    247.793,
-    250.722,
+    218.343,
+    221.272,
     "Next, we turn the experiment into a service."
    ]
   ],
   "w04d7-service": [
    [
-    0.8,
-    7.09,
-    "Your classifier scores well on twenty tickets. A payments support team wants it on the live queue tomorrow."
+    0.4,
+    6.522,
+    "Your classifier scores well on twenty tickets. A payments support team wants it on the live queue on Monday."
    ],
    [
-    8.04,
-    12.639,
+    6.922,
+    11.36,
     "Which pieces does it still need? Pause, and make a guess."
    ],
    [
-    14.639,
-    23.38,
+    13.66,
+    22.051,
     "First, let the A P I enforce the label set. Structured output sends a schema with the allowed labels, so the output must fit it."
    ],
    [
-    24.33,
-    35.58,
+    22.451,
+    33.002,
     "Ollama can do this too. Its Open A I compatible endpoint takes a JSON schema in the response format field. It puts that schema into the format field of its chat endpoint."
    ],
    [
-    36.53,
-    42.508,
+    33.402,
+    39.03,
     "A schema guarantees the shape and the label set. The label can still be wrong, so you still score it."
    ],
    [
-    44.508,
-    52.58,
+    40.03,
+    47.752,
     "On Claude, the guide of Anthropic recommends Haiku five point five at low effort for this job. Low effort keeps its thinking short."
    ],
    [
-    53.53,
-    59.78,
+    48.152,
+    53.951,
     "Your shared helper keeps the defaults. So call the S D K directly to set the effort."
    ],
    [
-    61.78,
-    66.21,
+    54.951,
+    59.032,
     "Now the rest of the service. Think of a sorting room at a post office."
    ],
    [
-    67.16,
-    77.605,
+    59.432,
+    69.176,
     "The machine puts each letter into one bin from a fixed set. It never makes a new bin. A letter with an address that nobody can read goes to a desk, where a person reads it."
    ],
    [
-    78.555,
-    85.452,
+    69.576,
+    75.674,
     "Map it. The machine is the classifier, and the bins are the label set. The desk is the human queue."
    ],
    [
-    87.452,
-    94.828,
+    76.674,
+    83.599,
     "So retry once on bad output. Then send the ticket to a human queue, along with any ticket labeled general."
    ],
    [
-    95.778,
-    107.451,
+    83.999,
+    95.322,
     "In a real payments support queue, the classifier runs as a Temporal activity, with a retry policy for timeouts. A reply that fails to parse sends the ticket to a human, instead of a guess."
    ],
    [
-    109.451,
-    120.453,
+    96.322,
+    106.975,
     "A big post office sorts by country first, then by city. Do the same with twenty or more categories: a broad group first, then a second classifier inside it."
    ],
    [
-    121.403,
-    132.071,
+    107.375,
+    117.242,
     "The picture breaks at one point. An address is exact, and a ticket can fit two bins. So the rules need a tie-break, such as: fraud wins."
    ],
    [
-    134.071,
-    142.157,
+    118.242,
+    125.978,
     "Then grow the test set to a few hundred tickets. The sample target of Anthropic is ninety-five percent accuracy over one hundred tests."
    ],
    [
-    143.107,
-    149.126,
+    126.378,
+    132.397,
     "And track accuracy per category, so one weak category cannot hide inside a good total."
    ],
    [
-    151.126,
-    158.566,
+    133.397,
+    140.487,
     "A support classifier at UiPath gives a real example. Ticket fields were all correct at creation less than half the time."
    ],
    [
-    159.516,
-    166.746,
+    140.887,
+    147.767,
     "Its final design retrieved solved tickets as examples. And it limited the output to valid combinations of labels."
    ],
    [
-    168.746,
-    177.099,
-    "So, back to the live queue tomorrow. The classifier still needs a schema, a retry, a human queue, and a bigger test set."
+    148.767,
+    156.866,
+    "So, back to the live queue on Monday. The classifier still needs a schema, a retry, a human queue, and a bigger test set."
    ],
    [
-    178.049,
-    184.786,
+    157.266,
+    163.04,
     "Enforce the labels. Send doubt to a human. And measure each category on its own."
    ],
    [
-    185.736,
-    191.203,
+    163.44,
+    168.719,
     "Next, we see why RAG exists, and when long context or fine-tuning fits better."
    ]
   ],
   "w04d7-setup": [
    [
-    0.8,
-    3.878,
+    0.4,
+    3.478,
     "Few-shot scores one ticket better than zero-shot."
    ],
    [
-    5.028,
-    6.714,
+    3.978,
+    5.664,
     "So is few-shot better?"
    ],
    [
-    8.714,
-    13.103,
+    6.664,
+    10.703,
     "Here is a familiar job. A support ticket arrives, and someone must route it."
    ],
    [
-    14.053,
-    17.257,
+    11.103,
+    14.307,
     "A ticket says: my payment failed, and the bill is due tomorrow."
    ],
    [
-    18.207,
-    23.889,
+    14.707,
+    20.389,
     "The classifier returns J S O N: payment failed, priority high, and a short reason."
    ],
    [
-    25.039,
-    30.155,
+    20.889,
+    25.505,
     "But which prompt does it best? Rules only, or rules with examples?"
    ],
    [
-    31.555,
-    35.345,
+    26.205,
+    29.545,
     "Here is the wish. A number that says which prompt is better."
    ],
    [
-    37.345,
-    43.307,
+    30.545,
+    36.057,
     "Perhaps you think: easy. Try a few tickets by hand, and pick the prompt that looks better."
    ],
    [
-    44.457,
-    48.505,
+    36.557,
+    40.155,
     "Now watch. Change the prompt and the model at the same time."
    ],
    [
-    49.455,
-    53.122,
+    40.555,
+    43.672,
     "The score moves. But which change moved it?"
    ],
    [
-    54.522,
-    58.098,
+    44.372,
+    47.498,
     "Well. Two changes at once teach you nothing."
    ],
    [
-    60.098,
-    65.839,
+    48.498,
+    53.889,
     "Think of an A B test of two retry policies. You replay the same traffic through both."
    ],
    [
-    66.789,
-    70.354,
+    54.289,
+    57.404,
     "Map it. The traffic is the twenty labeled tickets."
    ],
    [
-    71.304,
-    74.525,
+    57.804,
+    61.025,
     "The two policies are the prompts, and the only change is the examples."
    ],
    [
-    75.475,
-    78.011,
+    61.425,
+    63.961,
     "And the metrics are the scores against the gold labels."
    ],
    [
-    80.011,
-    84.827,
+    64.961,
+    69.427,
     "Now, three tickets are tricky on purpose. Pause, and make a guess."
    ],
    [
-    88.027,
-    94.032,
+    71.727,
+    77.282,
     "Ticket seven is about autopay, but the bill is due today. So its priority is high."
    ],
    [
-    94.982,
-    100.922,
+    77.682,
+    83.172,
     "Ticket nineteen says two times, yet a fee was doubled. So it is about fees."
    ],
    [
-    101.872,
-    106.022,
+    83.572,
+    87.722,
     "Ticket twenty mentions a failed payment, but it describes a scam email."
    ],
    [
-    107.172,
-    112.595,
+    88.222,
+    93.195,
     "So it is fraud. When a ticket fits fraud and another category, fraud wins."
    ],
    [
-    114.595,
-    120.168,
+    94.195,
+    99.768,
     "This is a classifier: a program that puts each input into one label from a fixed set."
    ],
    [
-    121.118,
-    124.646,
+    100.168,
+    103.696,
     "The gold labels are the answers that a person decided are correct."
    ],
    [
-    125.596,
-    129.756,
+    104.096,
+    108.256,
     "And accuracy is the share of tickets where the label matches the gold label."
    ],
    [
-    131.756,
-    133.315,
+    109.256,
+    110.815,
     "Now, where does the picture break?"
    ],
    [
-    134.715,
-    141.368,
+    111.515,
+    117.818,
     "Replayed traffic gives the same result every time. A model can flip a ticket between runs."
    ],
    [
-    142.318,
-    147.925,
+    118.218,
+    123.475,
     "And with twenty tickets, one ticket is five points. A gap of one ticket can be noise."
    ],
    [
-    149.075,
-    153.69,
+    123.975,
+    128.59,
     "So run twice, read the misses, and grow the test set before you trust a small gap."
    ],
    [
-    155.69,
-    161.45,
+    129.59,
+    134.65,
     "So, back to the question. Few-shot scores one ticket better. Is it better?"
    ],
    [
-    162.85,
-    166.347,
+    135.35,
+    138.397,
     "Not yet. One ticket is inside the noise."
    ],
    [
-    167.297,
-    171.062,
+    138.797,
+    142.562,
     "Change one thing, hold the rest still, and count fraud on its own."
    ],
    [
-    172.012,
-    175.051,
+    142.962,
+    146.001,
     "Next, we see how the script scores each reply."
    ]
   ]
@@ -439,239 +439,239 @@
   "w04d7-score": {
    "algieba": [
     [
-     0.8,
+     0.4,
      2.951
     ],
     [
-     4.451,
+     3.701,
      4.198
     ],
     [
-     9.75,
+     8.45,
      1.554
     ],
     [
-     12.404,
+     10.604,
      1.697
     ],
     [
-     16.251,
+     14.751,
      0.436
     ],
     [
-     17.587,
+     15.637,
      5.553
     ],
     [
-     24.239,
+     21.739,
      3.987
     ],
     [
-     29.127,
+     26.177,
      3.645
     ],
     [
-     33.871,
+     30.371,
      3.297
     ],
     [
-     37.869,
+     34.019,
      3.526
     ],
     [
-     43.545,
+     38.695,
      3.189
     ],
     [
-     47.633,
+     42.333,
      2.535
     ],
     [
-     51.268,
+     45.418,
      1.52
     ],
     [
-     53.488,
+     47.288,
      4.322
     ],
     [
-     58.51,
+     51.96,
      2.261
     ],
     [
-     61.871,
+     54.771,
      3.41
     ],
     [
-     65.981,
+     58.531,
      2.15
     ],
     [
-     70.281,
+     61.831,
      2.531
     ],
     [
-     73.512,
+     64.712,
      2.801
     ],
     [
-     77.413,
+     68.063,
      4.449
     ],
     [
-     82.963,
+     73.063,
      0.541
     ],
     [
-     84.404,
+     74.054,
      2.874
     ],
     [
-     87.978,
+     77.278,
      2.737
     ],
     [
-     91.815,
+     80.565,
      1.292
     ],
     [
-     93.807,
+     82.207,
      5.042
     ],
     [
-     100.998,
+     88.398,
      2.372
     ],
     [
-     104.071,
+     91.121,
      4.612
     ],
     [
-     109.783,
+     96.283,
      4.377
     ],
     [
-     115.06,
+     101.11,
      2.74
     ],
     [
-     118.9,
+     104.4,
      1.921
     ],
     [
-     121.521,
+     106.671,
      5.298
     ],
     [
-     127.919,
+     112.519,
      2.313
     ],
     [
-     130.932,
+     115.182,
      4.637
     ],
     [
-     137.719,
+     120.969,
      2.302
     ],
     [
-     140.72,
+     123.62,
      3.682
     ],
     [
-     145.502,
+     127.852,
      2.943
     ],
     [
-     149.145,
+     131.145,
      2.946
     ],
     [
-     153.192,
+     134.642,
      4.995
     ],
     [
-     160.336,
+     140.786,
      1.664
     ],
     [
-     162.7,
+     142.8,
      2.444
     ],
     [
-     166.245,
+     145.795,
      2.735
     ],
     [
-     169.68,
+     148.88,
      2.951
     ],
     [
-     173.731,
+     152.381,
      3.704
     ],
     [
-     178.135,
+     156.435,
      3.776
     ],
     [
-     183.011,
+     160.761,
      4.991
     ],
     [
-     188.702,
+     166.102,
      4.56
     ],
     [
-     195.412,
+     171.812,
      6.593
     ],
     [
-     202.705,
+     178.755,
      5.77
     ],
     [
-     209.575,
+     185.075,
      1.63
     ],
     [
-     211.905,
+     187.055,
      3.92
     ],
     [
-     216.925,
+     191.525,
      4.523
     ],
     [
-     222.148,
+     196.398,
      5.084
     ],
     [
-     229.382,
+     202.632,
      1.347
     ],
     [
-     231.629,
+     204.429,
      1.949
     ],
     [
-     234.278,
+     206.728,
      5.144
     ],
     [
-     240.522,
+     212.422,
      0.971
     ],
     [
-     242.393,
+     213.843,
      1.661
     ],
     [
-     244.754,
+     215.854,
      1.939
     ],
     [
-     247.793,
+     218.343,
      2.779
     ]
    ]
@@ -679,398 +679,398 @@
   "w04d7-service": {
    "algieba": [
     [
-     0.8,
-     2.46
+     0.4,
+     2.417
     ],
     [
-     3.96,
-     2.98
+     3.167,
+     3.205
     ],
     [
-     8.04,
-     1.851
+     6.922,
+     1.963
     ],
     [
-     10.991,
-     1.498
+     9.486,
+     1.725
     ],
     [
-     14.639,
+     13.66,
      3.2
     ],
     [
-     18.538,
+     17.21,
      4.691
     ],
     [
-     24.33,
+     22.451,
      1.715
     ],
     [
-     26.745,
+     24.516,
      4.665
     ],
     [
-     32.109,
+     29.531,
      3.321
     ],
     [
-     36.53,
+     33.402,
      2.572
     ],
     [
-     39.803,
+     36.324,
      2.556
     ],
     [
-     44.508,
+     40.03,
      5.343
     ],
     [
-     50.551,
+     45.723,
      1.879
     ],
     [
-     53.53,
+     48.152,
      1.992
     ],
     [
-     56.422,
+     50.594,
      3.208
     ],
     [
-     61.78,
+     54.951,
      1.416
     ],
     [
-     63.895,
+     56.717,
      2.165
     ],
     [
-     67.16,
+     59.432,
      3.057
     ],
     [
-     70.917,
+     62.838,
      1.28
     ],
     [
-     72.897,
+     64.469,
      4.558
     ],
     [
-     78.555,
+     69.576,
      0.587
     ],
     [
-     80.042,
+     70.613,
      3.039
     ],
     [
-     83.781,
+     74.002,
      1.521
     ],
     [
-     87.452,
+     76.674,
      2.066
     ],
     [
-     90.418,
+     79.19,
      4.26
     ],
     [
-     95.778,
+     83.999,
      6.825
     ],
     [
-     103.303,
+     91.175,
      3.998
     ],
     [
-     109.451,
+     96.322,
      3.91
     ],
     [
-     114.061,
+     100.583,
      6.242
     ],
     [
-     121.403,
+     107.375,
      1.715
     ],
     [
-     123.818,
+     109.439,
      3.353
     ],
     [
-     128.071,
+     113.242,
      3.85
     ],
     [
-     134.071,
+     118.242,
      2.606
     ],
     [
-     137.377,
+     121.199,
      4.63
     ],
     [
-     143.107,
+     126.378,
      5.869
     ],
     [
-     151.126,
+     133.397,
      3.188
     ],
     [
-     155.014,
+     136.935,
      3.402
     ],
     [
-     159.516,
+     140.887,
      3.381
     ],
     [
-     163.596,
+     144.618,
      2.999
     ],
     [
-     168.746,
-     2.533
+     148.767,
+     2.175
     ],
     [
-     171.979,
-     4.97
+     151.292,
+     5.424
     ],
     [
-     178.049,
-     1.405
+     157.266,
+     1.107
     ],
     [
-     180.354,
-     1.381
+     158.824,
+     1.406
     ],
     [
-     182.435,
-     2.201
+     160.58,
+     2.311
     ],
     [
-     185.736,
-     5.318
+     163.44,
+     5.128
     ]
    ]
   },
   "w04d7-setup": {
    "algieba": [
     [
-     0.8,
+     0.4,
      2.928
     ],
     [
-     5.028,
+     3.978,
      1.536
     ],
     [
-     8.714,
+     6.664,
      1.116
     ],
     [
-     10.53,
+     8.13,
      2.423
     ],
     [
-     14.053,
+     11.103,
      3.054
     ],
     [
-     18.207,
+     14.707,
      5.532
     ],
     [
-     25.039,
+     20.889,
      1.583
     ],
     [
-     27.723,
+     23.073,
      2.283
     ],
     [
-     31.555,
+     26.205,
      0.749
     ],
     [
-     33.204,
+     27.404,
      1.99
     ],
     [
-     37.345,
+     30.545,
      1.527
     ],
     [
-     39.771,
+     32.521,
      3.385
     ],
     [
-     44.457,
+     36.557,
      0.723
     ],
     [
-     46.08,
+     37.73,
      2.275
     ],
     [
-     49.455,
+     40.555,
      0.957
     ],
     [
-     51.512,
+     42.062,
      1.461
     ],
     [
-     54.522,
+     44.372,
      0.49
     ],
     [
-     55.912,
+     45.312,
      2.036
     ],
     [
-     60.098,
+     48.498,
      2.872
     ],
     [
-     63.67,
+     51.72,
      2.019
     ],
     [
-     66.789,
+     54.289,
      0.652
     ],
     [
-     68.341,
+     55.391,
      1.863
     ],
     [
-     71.304,
+     57.804,
      3.07
     ],
     [
-     75.475,
+     61.425,
      2.386
     ],
     [
-     80.011,
+     64.961,
      2.303
     ],
     [
-     83.013,
+     67.613,
      1.664
     ],
     [
-     88.027,
+     71.727,
      3.494
     ],
     [
-     92.421,
+     75.671,
      1.462
     ],
     [
-     94.982,
+     77.682,
      3.273
     ],
     [
-     99.155,
+     81.405,
      1.617
     ],
     [
-     101.872,
+     83.572,
      4.0
     ],
     [
-     107.172,
+     88.222,
      1.141
     ],
     [
-     109.212,
+     89.812,
      3.233
     ],
     [
-     114.595,
+     94.195,
      5.423
     ],
     [
-     121.118,
+     100.168,
      3.377
     ],
     [
-     125.596,
+     104.096,
      4.01
     ],
     [
-     131.756,
+     109.256,
      1.409
     ],
     [
-     134.715,
+     111.515,
      3.174
     ],
     [
-     138.589,
+     115.039,
      2.629
     ],
     [
-     142.318,
+     118.218,
      2.746
     ],
     [
-     145.765,
+     121.315,
      2.01
     ],
     [
-     149.075,
+     123.975,
      4.465
     ],
     [
-     155.69,
+     129.59,
      1.436
     ],
     [
-     157.827,
+     131.377,
      2.039
     ],
     [
-     160.566,
+     133.766,
      0.734
     ],
     [
-     162.85,
+     135.35,
      0.679
     ],
     [
-     164.429,
+     136.479,
      1.768
     ],
     [
-     167.297,
+     138.797,
      3.615
     ],
     [
-     172.012,
+     142.962,
      2.889
     ]
    ]
   }
  },
  "vlen": {
-  "w04d7-score": "4:11",
-  "w04d7-service": "3:12",
-  "w04d7-setup": "2:56"
+  "w04d7-score": "3:41",
+  "w04d7-service": "2:49",
+  "w04d7-setup": "2:26"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w04d7.mp3",
-    "duration": 350.65,
+    "duration": 351.78,
     "chapters": [
      {
       "title": "One ticket, one label",
@@ -1094,7 +1094,7 @@
      },
      {
       "title": "Your turn",
-      "t": 286.66
+      "t": 287.31
      }
     ]
    }
