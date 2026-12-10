@@ -127,7 +127,7 @@ class RetrieveRerank(Scene):
         self.go(s, 0, Write(q), LaggedStart(*[FadeIn(b, shift=DOWN * 0.2) for b in strip], lag_ratio=0.05), rt=1.2)
         cost = T("more tokens · the answer buried in noise", 30, RED).next_to(strip, DOWN, buff=0.35)
         self.go(s, 1, FadeIn(cost))
-        lim = T("lost in the middle  (w02d3)", 34, VIOLET).move_to(q)
+        lim = T("lost in the middle  (Context window)", 34, VIOLET).move_to(q)
         self.go(s, 2, ReplacementTransform(q, lim))
         x0, x1 = strip[0].get_center()[0], strip[-1].get_center()[0]
         curve = FunctionGraph(lambda x: 0.1 + 1.2 * ((x - (x0 + x1) / 2) / ((x1 - x0) / 2)) ** 2, x_range=[x0, x1], color=GOLD, stroke_width=5)

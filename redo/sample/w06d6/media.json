@@ -7,13 +7,13 @@
    "slug": "w06d6-measure",
    "title": "Measure the change, then read the log",
    "after": 3,
-   "duration": 196.201
+   "duration": 195.235
   },
   {
    "slug": "w06d6-pipeline",
    "title": "One turn through the new bot",
    "after": 1,
-   "duration": 175.02
+   "duration": 149.055
   }
  ],
  "cues": {
@@ -50,250 +50,255 @@
    ],
    [
     47.397,
-    54.399,
+    54.227,
     "Take three made-up questions. Their first right chunks sit at rank one, at rank two, and nowhere in the list."
    ],
    [
-    54.799,
-    65.501,
+    54.627,
+    64.719,
     "Hit rate at four is two out of three, about zero point six seven. M R R is one, plus a half, plus zero, divided by three. That gives zero point five."
    ],
    [
-    66.501,
-    75.567,
+    65.719,
+    74.785,
     "Think of your keys and four drawers. Hit rate asks if the keys are in any of the four drawers. M R R asks how many drawers you open before you find them."
    ],
    [
-    76.067,
-    86.967,
+    75.285,
+    86.185,
     "Now map it. The drawers are the top four ranks, and the keys are the right chunk. Hit rate tells you if search found the answer at all, and M R R also tells you how high search put it."
    ],
    [
-    87.967,
-    95.652,
+    87.185,
+    94.87,
     "Add one feature at a time, and measure after each. Keep only the steps that improve the numbers, and put the numbers in your commit messages."
    ],
    [
-    96.052,
-    106.481,
+    95.27,
+    105.699,
     "Read every miss too. Six questions are a smoke test, so a difference of one question can be noise. The lessons on evals turn this into a real eval suite."
    ],
    [
-    107.481,
-    114.074,
+    106.699,
+    113.292,
     "Now the log. Every turn appends one line, and each field answers one question that you ask when you debug."
    ],
    [
-    114.474,
-    124.573,
+    113.692,
+    123.791,
     "Take one turn, shortened. After a question about the cutoff, the customer typed: and on weekends? The search field says: do payments made on weekends post the same day?"
    ],
    [
-    125.573,
-    138.326,
+    124.791,
+    137.544,
     "Check the rewrite first. The search kept the topic, and it added the missing subject, so the rewrite did its job. A best cosine of zero point seven one tells you if the minimum score is too high for questions that must work."
    ],
    [
-    138.826,
-    151.829,
+    138.044,
+    151.047,
     "Then check retrieval and citations. The cited chunk is the cutoff chunk about weekends, and the note is ok, so both gates passed. If the cited id points at an AutoPay chunk, look at retrieval next."
    ],
    [
-    152.829,
-    163.803,
+    152.047,
+    163.02,
     "Last, check the cost. Most of the two point four seconds go to the two model calls, one rewrite and one answer. Turn on rerank, and compare this field to see what reranking adds."
    ],
    [
-    164.203,
-    170.94,
+    163.421,
+    170.158,
     "Keep this file. The lessons on evals build tests from its real questions, and a later lesson grows it into tracing."
    ],
    [
-    171.94,
-    182.115,
+    171.158,
+    181.281,
     "We started with six pieces that passed their own tests, and nobody ran them together. Now one bot runs them in order, a number says if it helped, and a log line explains each turn."
    ],
    [
-    182.615,
-    190.468,
+    181.781,
+    189.369,
     "So measure hit rate and M R R, add one feature at a time, and keep only what moves the numbers. Then read the log."
    ],
    [
-    190.868,
-    195.601,
-    "Next, in the review lesson, an interviewer asks how you improve a basic RAG bot."
+    189.769,
+    194.635,
+    "Next, in the lesson on LangChain and LlamaIndex, we see what a framework replaces in this bot."
    ]
   ],
   "w06d6-pipeline": [
    [
-    0.8,
-    4.521,
-    "Six pieces of your bot passed their own tests this week."
+    0.4,
+    3.365,
+    "Six pieces of your bot passed their own tests."
    ],
    [
-    5.471,
-    9.749,
+    3.765,
+    7.777,
     "Search, the reranker, the rewrite, two gates, and a filter."
    ],
    [
-    10.899,
-    15.206,
-    "So here is the question. If each piece works, does the whole bot work?"
+    8.277,
+    12.5,
+    "So ask one question. If each piece works, does the whole bot work?"
    ],
    [
-    17.206,
-    21.482,
+    13.5,
+    17.426,
     "Start with what you know. A demo of one piece always looks fine."
    ],
    [
-    22.632,
-    26.293,
+    17.926,
+    21.588,
     "So you turn on every piece at once, and the answers get worse."
    ],
    [
-    27.243,
-    30.028,
+    21.988,
+    24.772,
     "Was it the rewrite, the fusion, or the threshold?"
    ],
    [
-    31.428,
-    33.768,
+    25.472,
+    27.813,
     "With three changes at once, you cannot tell."
    ],
    [
-    35.768,
-    37.154,
+    28.813,
+    30.336,
     "Think of an assembly line."
    ],
    [
-    38.104,
-    40.292,
+    30.736,
+    32.812,
     "Each station passed its own test."
    ],
    [
-    41.242,
-    45.663,
-    "Today you run the whole line, end to end, and you put a counter at the exit."
+    33.312,
+    37.783,
+    "Now you run the whole line, end to end, and you put a counter at the exit."
    ],
    [
-    46.613,
-    51.788,
+    38.183,
+    42.515,
     "The stations are the pieces of your bot. The counter is a number that you measure."
    ],
    [
-    53.788,
-    57.957,
+    43.515,
+    47.235,
     "Here is one turn. The customer types: and on weekends?"
    ],
    [
-    59.357,
-    61.657,
+    47.935,
+    50.235,
     "The rewrite turns it into a full question."
    ],
    [
-    62.607,
-    68.424,
+    50.635,
+    56.001,
     "The filter keeps only the chunks that this user can read. Then hybrid search ranks the rest."
    ],
    [
-    69.374,
-    72.396,
+    56.401,
+    59.424,
     "Gate one refuses if nothing is similar enough."
    ],
    [
-    73.346,
-    77.395,
+    59.824,
+    63.872,
     "With rerank on, search pulls twenty chunks, and the reranker keeps four."
    ],
    [
-    78.345,
-    82.907,
+    64.272,
+    68.835,
     "The model cites chunk ids, gate two checks them, and the turn goes into the log."
    ],
    [
-    84.907,
-    86.62,
+    69.835,
+    71.548,
     "Here the picture breaks a little."
    ],
    [
-    87.57,
-    93.297,
+    71.948,
+    77.324,
     "On a real line, the stations rarely change the inputs of each other. Here, they do."
    ],
    [
-    94.247,
-    99.775,
+    77.724,
+    83.252,
     "Say the rewrite turns: and on weekends, into: how do I close my account on weekends?"
    ],
    [
-    101.175,
-    106.275,
+    83.952,
+    88.703,
     "Pause, and make a guess. Which station shows the error first?"
    ],
    [
-    109.475,
-    113.155,
+    91.003,
+    94.233,
     "Search. It finds good chunks for the wrong question."
    ],
    [
-    114.305,
-    118.339,
+    94.733,
+    98.766,
     "So a bad rewrite upstream changes everything that search sees."
    ],
    [
-    120.339,
-    123.746,
+    99.766,
+    103.173,
     "This habit has a short name: one feature at a time."
    ],
    [
-    124.696,
-    130.991,
+    103.573,
+    109.518,
     "The compare script is your counter. It gives two numbers: hit rate at four, and M R R."
    ],
    [
-    131.941,
-    134.579,
+    109.918,
+    112.557,
     "Run it after each change, on the same questions."
    ],
    [
-    135.529,
-    137.427,
+    112.957,
+    114.854,
     "Keep only the steps that moved the numbers."
    ],
    [
-    139.427,
-    143.175,
+    115.854,
+    119.152,
     "One caution. Six questions are a smoke test."
    ],
    [
-    144.125,
-    147.597,
+    119.552,
+    123.024,
     "A difference of one question can be noise, so read every miss."
    ],
    [
-    148.547,
-    153.562,
+    123.424,
+    128.089,
     "And watch the seconds too. A slow step can cost more than a small gain is worth."
    ],
    [
-    155.562,
-    160.611,
+    129.089,
+    134.243,
     "So, back to our question. If each piece works, does the whole bot work?"
    ],
    [
-    162.011,
-    164.662,
+    134.943,
+    137.276,
     "Only a run of the whole line can tell you."
    ],
    [
-    165.612,
-    169.079,
+    137.677,
+    140.589,
     "Add one feature at a time, and measure after each."
    ],
    [
-    170.029,
-    173.82,
+    140.989,
+    144.081,
     "And keep the log. It tells you why a number moved."
+   ],
+   [
+    144.481,
+    148.455,
+    "Next, we read the two numbers at the exit, and the log behind them."
    ]
   ]
  },
@@ -346,356 +351,360 @@
     ],
     [
      47.397,
-     1.706
+     1.67
     ],
     [
-     49.453,
-     4.796
+     49.416,
+     4.661
     ],
     [
-     54.799,
-     3.984
+     54.627,
+     3.519
     ],
     [
-     59.133,
-     4.669
+     58.496,
+     4.023
     ],
     [
-     64.151,
-     1.2
+     62.869,
+     1.7
     ],
     [
-     66.501,
+     65.719,
      1.739
     ],
     [
-     68.59,
+     67.808,
      2.85
     ],
     [
-     71.791,
+     71.009,
      3.627
     ],
     [
-     76.067,
+     75.285,
      0.867
     ],
     [
-     77.384,
+     76.602,
      3.376
     ],
     [
-     81.11,
+     80.328,
      5.707
     ],
     [
-     87.967,
+     87.185,
      2.835
     ],
     [
-     91.152,
+     90.37,
      4.35
     ],
     [
-     96.052,
+     95.27,
      1.374
     ],
     [
-     97.877,
+     97.094,
      5.166
     ],
     [
-     103.393,
+     102.611,
      2.938
     ],
     [
-     107.481,
+     106.699,
      0.958
     ],
     [
-     108.889,
+     108.107,
      5.035
     ],
     [
-     114.474,
+     113.692,
      1.43
     ],
     [
-     116.354,
+     115.572,
      3.689
     ],
     [
-     120.643,
+     119.861,
      3.78
     ],
     [
-     125.573,
+     124.791,
      1.18
     ],
     [
-     127.204,
+     126.422,
      4.713
     ],
     [
-     132.266,
+     131.484,
      5.91
     ],
     [
-     138.826,
+     138.044,
      2.221
     ],
     [
-     141.397,
+     140.615,
      6.028
     ],
     [
-     147.775,
+     146.993,
      3.904
     ],
     [
-     152.829,
+     152.047,
      1.583
     ],
     [
-     154.862,
+     154.08,
      4.715
     ],
     [
-     159.927,
+     159.145,
      3.726
     ],
     [
-     164.203,
+     163.421,
      0.857
     ],
     [
-     165.51,
+     164.728,
      5.28
     ],
     [
-     171.94,
-     4.159
+     171.158,
+     3.98
     ],
     [
-     176.549,
-     5.417
+     175.587,
+     5.544
     ],
     [
-     182.615,
-     6.104
+     181.781,
+     5.594
     ],
     [
-     189.17,
-     1.148
+     187.825,
+     1.394
     ],
     [
-     190.868,
-     4.584
+     189.769,
+     4.715
     ]
    ]
   },
   "w06d6-pipeline": {
    "algieba": [
     [
-     0.8,
-     3.571
+     0.4,
+     2.815
     ],
     [
-     5.471,
-     4.128
+     3.765,
+     3.861
     ],
     [
-     10.899,
-     1.299
+     8.277,
+     1.494
     ],
     [
-     12.898,
-     2.158
+     10.22,
+     2.13
     ],
     [
-     17.206,
+     13.5,
      1.172
     ],
     [
-     19.078,
+     15.022,
      2.254
     ],
     [
-     22.632,
+     17.926,
      3.512
     ],
     [
-     27.243,
+     21.988,
      2.634
     ],
     [
-     31.428,
+     25.472,
      2.191
     ],
     [
-     35.768,
-     1.236
+     28.813,
+     1.373
     ],
     [
-     38.104,
-     2.038
+     30.736,
+     1.926
     ],
     [
-     41.242,
-     4.271
+     33.312,
+     4.321
     ],
     [
-     46.613,
-     2.272
+     38.183,
+     2.175
     ],
     [
-     49.585,
-     2.052
+     40.707,
+     1.658
     ],
     [
-     53.788,
+     43.515,
      0.951
     ],
     [
-     55.639,
+     44.916,
      2.168
     ],
     [
-     59.357,
+     47.935,
      2.15
     ],
     [
-     62.607,
+     50.635,
      2.882
     ],
     [
-     66.389,
+     53.967,
      1.885
     ],
     [
-     69.374,
+     56.401,
      2.872
     ],
     [
-     73.346,
+     59.824,
      3.898
     ],
     [
-     78.345,
+     64.272,
      4.413
     ],
     [
-     84.907,
+     69.835,
      1.563
     ],
     [
-     87.57,
+     71.948,
      4.06
     ],
     [
-     92.331,
+     76.358,
      0.816
     ],
     [
-     94.247,
+     77.724,
      5.378
     ],
     [
-     101.175,
+     83.952,
      1.902
     ],
     [
-     103.777,
+     86.204,
      2.349
     ],
     [
-     109.475,
+     91.003,
      0.536
     ],
     [
-     110.911,
+     91.989,
      2.094
     ],
     [
-     114.305,
+     94.733,
      3.883
     ],
     [
-     120.339,
+     99.766,
      3.257
     ],
     [
-     124.696,
+     103.573,
      1.758
     ],
     [
-     127.155,
+     105.682,
      3.686
     ],
     [
-     131.941,
+     109.918,
      2.489
     ],
     [
-     135.529,
+     112.957,
      1.748
     ],
     [
-     139.427,
+     115.854,
      0.858
     ],
     [
-     141.185,
+     117.163,
      1.84
     ],
     [
-     144.125,
+     119.552,
      3.322
     ],
     [
-     148.547,
+     123.424,
      1.448
     ],
     [
-     150.695,
+     125.223,
      2.717
     ],
     [
-     155.562,
-     1.582
+     129.089,
+     1.881
     ],
     [
-     157.844,
-     2.617
+     131.321,
+     2.773
     ],
     [
-     162.011,
-     2.501
+     134.943,
+     2.183
     ],
     [
-     165.612,
-     3.317
+     137.677,
+     2.762
     ],
     [
-     170.029,
-     1.123
+     140.989,
+     0.939
     ],
     [
-     172.052,
-     1.618
+     142.378,
+     1.554
+    ],
+    [
+     144.481,
+     3.824
     ]
    ]
   }
  },
  "vlen": {
-  "w06d6-measure": "3:16",
-  "w06d6-pipeline": "2:55"
+  "w06d6-measure": "3:15",
+  "w06d6-pipeline": "2:29"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w06d6.mp3",
-    "duration": 482.84,
+    "duration": 480.25,
     "chapters": [
      {
       "title": "Six pieces",
@@ -703,31 +712,31 @@
      },
      {
       "title": "One turn, in order",
-      "t": 51.82
+      "t": 53.03
      },
      {
       "title": "A wide pool, and two checks",
-      "t": 110.54
+      "t": 113.08
      },
      {
       "title": "Where each file lives",
-      "t": 174.61
+      "t": 175.58
      },
      {
       "title": "Two numbers",
-      "t": 226.63
+      "t": 227.16
      },
      {
       "title": "One change at a time",
-      "t": 294.29
+      "t": 294.56
      },
      {
       "title": "One line per turn",
-      "t": 361.18
+      "t": 358.49
      },
      {
       "title": "Your turn",
-      "t": 425.06
+      "t": 422.47
      }
     ]
    }

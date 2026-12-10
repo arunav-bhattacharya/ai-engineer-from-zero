@@ -69,7 +69,7 @@
     ask: function (lt, L, E2) {
       var q = bot(lt, { hi: { cust: lt < L[1], vdb: lt >= L[1] && lt < L[2], docs: lt >= L[1] && lt < L[2] }, hot: lt < L[1] ? 'ca' : 'av' });
       var over = q.over + rail('How much did I pay last month?', 'ink', inA(lt, L[0]), 0);
-      over += rail('Week 5 bot: the closest chunks from your docs', 'violet', inA(lt, L[1]), 1);
+      over += rail('your bot: the closest chunks from your docs', 'violet', inA(lt, L[1]), 1);
       over += rail('Can a search for close chunks add up money?', 'ink', inA(lt, L[2]), 2);
       var pk = loop(q.ca.pts, lt, .4, L[1], 1.3, 'req') + loop(q.av.pts, lt, L[1], L[2] + 1, 1.2, 'req') + loop(q.av.pts, lt, L[1] + .6, L[2] + 1, 1.2, 'heavy', true);
       return { links: q.links, ents: q.ents, packets: pk, over: over };
@@ -110,7 +110,7 @@
         D.Shelf({ x: CK.room.x, y: CK.room.y, highlight: lt >= L[2] && lt < L[3] }) +
         fade(D.Vault({ x: CK.vault.x, y: CK.vault.y, highlight: lt >= L[2] && lt < L[3] }), inA(lt, L[2]));
       var over = name(CK.you, 'You', 'user') + name(CK.clerk, 'Records clerk', 'user', lt < L[1] ? 'mint' : 'plain') +
-        name(CK.room, 'Reading room: copies', 'file', 'mint') + fade(name(CK.vault, 'Vault: originals', 'lock', 'danger'), inA(lt, L[2]));
+        P({ x: CK.room.x + 24, y: G.under(CK.room), text: 'Reading room: copies', icon: 'file', tone: 'mint' }) + fade(name(CK.vault, 'Vault: originals', 'lock', 'danger'), inA(lt, L[2]));
       var links = a.svg + b.svg + fade(c.svg, inA(lt, L[2]));
       over += rail('a report, asked in plain words', 'violet', inA(lt, L[1]) * outA(lt, L[3]), 0);
       over += rail('Map it:', 'ink', inA(lt, L[3]), 0);
@@ -173,6 +173,7 @@
       var over = q.over + rail('Can a search for close chunks add up money?', 'ink', inA(lt, L[0]) * outA(lt, L[1]), 0);
       over += rail('No: a sample. Totals, counts and statuses need SQL.', 'mint', inA(lt, L[1]), 0);
       over += rail('A sample sounds sure. A query counts every row.', 'ink', inA(lt, L[2]), 2);
+      over += rail('next: four walls around each query', 'plain', inA(lt, L[3]), 1);
       var pk = lt < L[1] ? loop(q.av.pts, lt, .3, L[1], 1.2, 'heavy', true) : sqlTrip(q, lt, L[1], 99);
       return { links: q.links, ents: q.ents, packets: pk, over: over };
     }

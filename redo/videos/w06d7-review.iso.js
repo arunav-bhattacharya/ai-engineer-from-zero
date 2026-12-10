@@ -6,7 +6,7 @@
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { ask: 'The question', pipeline: 'The week in one breath', mechanic: 'A mechanic', search: 'Symptom to stage',
+  var BEAT = { ask: 'The question', pipeline: 'The pipeline in one breath', mechanic: 'A mechanic', search: 'Symptom to stage',
     before: 'Before search', name: 'Symptom, stage, fix', guard: 'Not every technique', moral: 'The moral' };
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -82,7 +82,7 @@
       over += fade(Say({ x: AK.who.x + 50, y: AK.who.y - 96, text: 'How do you improve a basic RAG bot?', tone: 'ask', tail: 'bl', max: 190 }), inA(lt, L[0] + .4));
       over += nm(AK.vdb, 0, 'Hybrid search') + nm(AK.rw, 1, 'Rewrite') + nm(AK.rr, 2, 'Reranker') + nm(AK.gate, 3, 'Filter by user') +
         nm(AK.cite, 4, 'Citation check') + nm(AK.log, 5, 'Log');
-      over += rail('you built every piece this week', 'sand', span(lt, L[1], L[2]), 0);
+      over += rail('you built every piece in Better RAG', 'sand', span(lt, L[1], L[2]), 0);
       over += rail('An answer goes wrong. Which piece do you fix?', 'ink', inA(lt, L[2]), 2);
       return { links: '', ents: ents, packets: '', over: over };
     },
@@ -92,7 +92,7 @@
       else if (lt >= L[3] && lt < L[4]) hi.rr = true; else if (lt >= L[4]) { hi.llm = lt < L[4] + 2.4; hi.log = lt >= L[4] + 2.4; }
       var p = pipe(lt, { hi: hi, docs: true, tbl: inA(lt, L[1]), rows: lt >= L[4] + 2.4 ? 6 : 5, fresh: lt >= L[4] + 2.4, hit: hi.vdb ? '#9fd28f' : null });
       var over = p.over;
-      over += rail('the week, in one breath', 'ink', span(lt, L[0], L[1]), 0);
+      over += rail('the pipeline, in one breath', 'ink', span(lt, L[0], L[1]), 0);
       over += rail('measure first: 20 to 30 labeled questions, from real logs', 'sand', span(lt, L[1], L[2]), 0);
       over += rail('rewrite · filter by user · BM25 + vectors, fused by RRF', 'violet', span(lt, L[2], L[3]), 0);
       over += rail('rerank if the numbers say so · refuse when nothing is close', 'violet', span(lt, L[3], L[4]), 0);
@@ -190,6 +190,7 @@
       over += rail('An answer goes wrong. Which piece do you fix?', 'ink', inA(lt, L[0]), 0);
       over += pill(RX - 30, 140, 'the one the symptom points to', 'mint', inA(lt, L[1]));
       over += rail('Fix that stage. Measure the change.', 'mint', inA(lt, L[2]), 2);
+      over += pill(RX - 30, 174, 'next: Why gut feel fails', 'plain', inA(lt, L[3]));
       var pk = loop(p.k.gv.pts, lt, L[1], 99, 1.3, 'heavy', true) + (ms ? loop(p.k.ca.pts, lt, L[2], 99, 1.3, 'req') : '');
       return { links: p.links, ents: p.ents, packets: pk, over: over };
     }

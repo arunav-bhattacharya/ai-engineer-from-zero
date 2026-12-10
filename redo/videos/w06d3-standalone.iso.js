@@ -147,6 +147,7 @@
       over += pill(W.vdb.x + 40, G.under(W.vdb) + 34, 'search matches only the text that it gets', 'sand', inA(lt, L[1]));
       over += rail('Rewrite every follow-up into a standalone question.', 'violet', inA(lt, L[2]), 0);
       over += pill(-240, 144, 'log both versions', 'mint', inA(lt, L[3]));
+      over += pill(-240, 178, 'next: several rewrites of one question', 'plain', inA(lt, L[4]));
       var pk = loop(p.a.pts, lt, L[2], 99, 1.2, 'msg', false, 'rect') + loop(p.b.pts, lt, L[2] + .6, 99, 1.2, 'req');
       return { links: p.links, ents: p.ents, packets: pk, over: over };
     }

@@ -89,7 +89,7 @@
       var over = name(C.docs, '20 chunks', 'file') + name(C.llm, 'LLM', 'zap') + fade(name(C.coins, 'Tokens'), inA(lt, L[1]));
       over += rail('Why not send twenty chunks?', 'ink', inA(lt, L[0]) * (lt < L[2] ? 1 : 0), 0);
       over += pill(-140, 100, 'the answer, buried in noise', 'danger', inA(lt, L[1] + 1.2));
-      over += rail('lost in the middle · w02d3', 'violet', inA(lt, L[2]), 0);
+      over += rail('lost in the middle · Context window', 'violet', inA(lt, L[2]), 0);
       over += pill(-190, 150, 'start: used well', 'mint', inA(lt, L[3]));
       over += pill(0, 150, 'middle: missed', 'danger', inA(lt, L[3] + .6));
       over += pill(190, 150, 'end: used well', 'mint', inA(lt, L[3] + 1.2));

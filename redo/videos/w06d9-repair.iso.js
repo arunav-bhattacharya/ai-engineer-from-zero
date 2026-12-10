@@ -47,7 +47,7 @@
   function rp(lt, o) {
     var a = D.Connect(Rp.m, Rp.gate, {}), b = D.Connect(Rp.gate, Rp.db, {});
     var ents = D.Model({ x: Rp.m.x, y: Rp.m.y, highlight: o.hiM }) + D.Gate({ x: Rp.gate.x, y: Rp.gate.y, state: 'open', highlight: o.hiG }) + D.VectorDB({ x: Rp.db.x, y: Rp.db.y, highlight: o.hiD });
-    var over = name(Rp.m, o.n0 || 'The model writes SQL') + name(Rp.gate, o.n1 || 'The check', null, 'plain', -24) + name(Rp.db, o.n2 || 'SQLite', 'database', o.bad ? 'danger' : 'plain');
+    var over = name(Rp.m, o.n0 || 'The model writes SQL', null, 'plain', -24) + name(Rp.gate, o.n1 || 'The check', null, 'plain', -24) + name(Rp.db, o.n2 || 'SQLite', 'database', o.bad ? 'danger' : 'plain');
     var pk = loop(a.pts, lt, .3, 99, 1.3, 'msg', false, 'rect') + loop(b.pts, lt, 1, 99, 1.3, o.bad ? 'poison' : 'mine', false, 'rect') +
       (o.back ? loop(b.pts, lt, 2, 99, 1.3, 'poison', true, 'rect') + loop(a.pts, lt, 2.8, 99, 1.3, 'poison', true, 'rect') : '');
     return { links: a.svg + b.svg, ents: ents, packets: pk, over: over };
@@ -109,7 +109,7 @@
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, ok = lt >= L[1];
       var a = D.Connect(Ms.led, Ms.m, {}), b = D.Connect(Ms.m, Ms.db, {});
       var ents = D.Ledger({ x: Ms.led.x, y: Ms.led.y, rows: lt < f(0, .3) ? 2 : lt < f(0, .55) ? 3 : 4, highlight: !ok }) + D.Model({ x: Ms.m.x, y: Ms.m.y }) + D.VectorDB({ x: Ms.db.x, y: Ms.db.y, highlight: ok });
-      var over = name(Ms.led, 'The conversation', 'file') + name(Ms.m, 'Try 2', null, 'plain', -24) + name(Ms.db, ok ? 'It runs' : 'SQLite', 'database', ok ? 'plain' : 'plain');
+      var over = name(Ms.led, 'The conversation', 'file', null, -30) + name(Ms.m, 'Try 2', null, 'plain', -24) + name(Ms.db, ok ? 'It runs' : 'SQLite', 'database', ok ? 'plain' : 'plain');
       over += col(0, 'assistant: the failed SQL', 'plain', inA(lt, f(0, .3)));
       over += col(1, 'user: the error', 'sand', inA(lt, f(0, .55)));
       over += col(2, 'it sees exactly what broke', 'violet', inA(lt, f(0, .9)));
@@ -124,7 +124,7 @@
       if (lt >= L[1]) {
         var c = D.Connect(Hd.tab, Hd.m, {}), d = D.Connect(Hd.m, Hd.app, {});
         var en = D.Table({ x: Hd.tab.x, y: Hd.tab.y, rows: 1, cols: 1, hl: [0], highlight: lt < f(1, .5) }) + D.Model({ x: Hd.m.x, y: Hd.m.y }) + D.App({ x: Hd.app.x, y: Hd.app.y, highlight: lt >= f(1, .5) });
-        var ov = name(Hd.tab, "Rows: 'City Power'") + name(Hd.m, 'The answer step', null, 'plain', -24) + name(Hd.app, 'A name, no amount', 'user');
+        var ov = name(Hd.tab, "Rows: 'City Power'", null, null, -30) + name(Hd.m, 'The answer step', null, 'plain', -24) + name(Hd.app, 'A name, no amount', 'user');
         ov += col(0, 'City Power: $91 + $77', 'plain', 1);
         ov += col(1, '= $168, the largest', 'mint', 1, 'check');
         ov += col(3, 'it sees: question, SQL, rows', 'plain', inA(lt, f(1, .25)));
@@ -160,7 +160,7 @@
         (kids ? D.Person({ x: Gr.s1.x, y: Gr.s1.y, role: 'student', face: 'right' }) + D.Person({ x: Gr.s2.x, y: Gr.s2.y, role: 'student', face: 'right' }) + D.Person({ x: Gr.t.x, y: Gr.t.y, role: 'teacher', face: 'left', highlight: true })
               : D.Form({ x: Gr.a.x, y: Gr.a.y, title: 'model', rows: [{}, { short: true }], highlight: lt < f(0, .5) }) + D.Form({ x: Gr.b.x, y: Gr.b.y, title: 'gold', rows: [{}, {}], mat: 'green', highlight: lt < f(0, .5) }) +
                 D.Scales({ x: Gr.sc.x, y: Gr.sc.y, tilt: 0, left: 'blue', right: 'green', highlight: lt >= f(0, .6) }));
-      var over = name(Gr.q, kids ? 'One problem' : 'Gold set: questions') + name(kids ? Gr.s1 : Gr.a, kids ? 'Student 1' : 'Model SQL') + name(kids ? Gr.s2 : Gr.b, kids ? 'Student 2' : 'Gold SQL') +
+      var over = name(Gr.q, kids ? 'One problem' : 'Gold set: questions', null, null, -30) + name(kids ? Gr.s1 : Gr.a, kids ? 'Student 1' : 'Model SQL') + name(kids ? Gr.s2 : Gr.b, kids ? 'Student 2' : 'Gold SQL') +
         name(kids ? Gr.t : Gr.sc, kids ? 'Marks the answer' : 'Compare the rows');
       over += col(0, 'execution accuracy', 'violet', inA(lt, f(0, .1)));
       over += col(1, 'gold set: question + query', 'plain', inA(lt, f(0, .4)));
@@ -177,7 +177,7 @@
       var BARS = sp ? [{ label: 'Spider 2.0, at launch', p: .2, t: '~1 in 5' }] : [{ label: 'best systems', p: .83, t: '83%' }, { label: 'human experts', p: .93, t: '93%' }].slice(0, lt < f(0, .65) ? 1 : 2);
       var a = D.Connect(Bn.tab, Bn.odds, {});
       var ents = D.Table({ x: Bn.tab.x, y: Bn.tab.y, rows: 3, cols: 1 }) + D.Odds({ x: Bn.odds.x, y: Bn.odds.y, gap: 4, max: 110, bars: BARS, highlight: true });
-      var over = name(Bn.tab, sp ? 'Enterprise schemas' : 'BIRD, test set') + P({ x: Bn.odds.x + 70, y: Bn.odds.y + 62, text: 'execution accuracy', tone: 'plain' });
+      var over = name(Bn.tab, sp ? 'Enterprise schemas' : 'BIRD, test set', null, null, -30) + P({ x: Bn.odds.x + 70, y: Bn.odds.y + 62, text: 'execution accuracy', tone: 'plain' });
       over += col(0, 'boards: the same score', 'violet', inA(lt, f(0, .2)));
       over += col(1, 'BIRD: best about 83%', 'plain', inA(lt, f(0, .5)));
       over += col(2, 'human experts: about 93%', 'plain', inA(lt, f(0, .85)));

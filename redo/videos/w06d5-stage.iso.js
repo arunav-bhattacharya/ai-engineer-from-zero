@@ -151,6 +151,7 @@
       over += rail('The stage that failed', 'mint', inA(lt, L[1]), 2);
       over += pill(110, 140, 'check retrieval before the prompt', 'violet', inA(lt, L[2]));
       over += pill(-252, 140, 'like a chef: each step, in order', 'sand', inA(lt, L[3]));
+      over += pill(-252, 174, 'next: ingest, and how it breaks', 'plain', inA(lt, L[4]));
       return { links: c.links, ents: c.ents, packets: '', over: over };
     }
   };

@@ -31,7 +31,7 @@
    "slug": "w06d2-rough",
    "title": "Retrieve wide, then rerank",
    "after": 0,
-   "duration": 204.458
+   "duration": 171.935
   }
  ],
  "cues": {
@@ -355,183 +355,183 @@
   ],
   "w06d2-rough": [
    [
-    0.8,
-    6.759,
+    0.4,
+    5.909,
     "Picture this. A customer asks your bot a question, and the right chunk is in your docs."
    ],
    [
-    7.709,
-    11.928,
+    6.309,
+    9.978,
     "Search even finds it. But it lands at rank six."
    ],
    [
-    12.878,
-    16.002,
+    10.378,
+    13.502,
     "Your bot sends only the top four chunks to the model."
    ],
    [
-    17.152,
-    19.586,
+    14.002,
+    16.436,
     "So, was the chunk found or not?"
    ],
    [
-    21.586,
-    26.418,
+    17.436,
+    21.918,
     "Start with what you already know. Your first search must be fast over every chunk."
    ],
    [
-    27.568,
-    33.672,
+    22.418,
+    28.172,
     "So it uses work from ahead of time. The vectors and the word counts come from ingest."
    ],
    [
-    34.622,
-    38.879,
+    28.572,
+    32.829,
     "At question time, only the question becomes a vector, or a list of words."
    ],
    [
-    40.029,
-    45.72,
+    33.329,
+    38.67,
     "Then the search compares two summaries. The question and the chunk never actually meet."
    ],
    [
-    46.67,
-    52.77,
+    39.07,
+    44.82,
     "That is why the top of the list is rough. And for the model, rank six is as bad as not found."
    ],
    [
-    54.77,
-    57.151,
+    45.82,
+    48.096,
     "So why not send twenty chunks instead?"
    ],
    [
-    58.551,
-    61.978,
+    48.796,
+    52.42,
     "That costs tokens, and it buries the answer in noise."
    ],
    [
-    62.928,
-    65.645,
-    "Remember lost in the middle, from Week two?"
+    52.82,
+    54.836,
+    "Remember the lost-in-the-middle effect?"
    ],
    [
-    67.045,
-    70.637,
+    55.536,
+    59.174,
     "Models use text at the start and the end of a prompt best."
    ],
    [
-    71.587,
-    74.423,
+    59.574,
+    62.35,
     "A long pile of chunks hides the answer in the middle."
    ],
    [
-    76.423,
-    78.522,
+    63.35,
+    65.449,
     "The fix is a second stage."
    ],
    [
-    79.472,
-    85.592,
+    65.849,
+    71.968,
     "First, fast search picks a wide shortlist, say twenty chunks, from all your chunks."
    ],
    [
-    86.742,
-    92.204,
+    72.468,
+    77.931,
     "Then a reranker scores each of those twenty again, more carefully, and puts them in a new order."
    ],
    [
-    93.154,
-    99.001,
+    78.331,
+    83.728,
     "Only the best four go to the model. Now the chunk about failed payments is first."
    ],
    [
-    101.001,
-    103.558,
+    84.728,
+    87.285,
     "Think of hiring, with five hundred applicants."
    ],
    [
-    104.508,
-    109.446,
+    87.685,
+    92.623,
     "A recruiter screens every resume in seconds, by keywords and job titles."
    ],
    [
-    110.396,
-    117.215,
+    93.023,
+    99.492,
     "Only the best twenty get a one-hour interview. Someone reads each person closely against this exact job."
    ],
    [
-    118.165,
-    122.676,
+    99.892,
+    104.053,
     "Search is the resume screen. The reranker is the interview."
    ],
    [
-    124.676,
-    130.24,
+    105.053,
+    110.266,
     "The first stage aims for recall. That means it gets the right chunk somewhere in the pool."
    ],
    [
-    131.19,
-    136.906,
+    110.666,
+    116.032,
     "The second stage aims for precision. That means it puts the right chunk at the top."
    ],
    [
-    137.856,
-    141.638,
+    116.432,
+    120.215,
     "Search teams call this shape: retrieve, then rerank."
    ],
    [
-    143.638,
-    148.713,
+    121.215,
+    125.94,
     "But the analogy breaks in one place. A real interviewer can ask for more candidates."
    ],
    [
-    149.663,
-    152.767,
+    126.34,
+    129.444,
     "A reranker only ever sees the twenty that it gets."
    ],
    [
-    153.717,
-    160.869,
+    129.844,
+    136.296,
     "Say that the right chunk sits at rank thirty-five. Pause, and make a guess. What does the reranker do?"
    ],
    [
-    164.069,
-    167.403,
+    138.596,
+    141.48,
     "Nothing at all. It never sees that chunk."
    ],
    [
-    168.553,
-    173.226,
+    141.98,
+    146.303,
     "So here is the rule. A reranker cannot promote a chunk that never reached the pool."
    ],
    [
-    174.176,
-    180.19,
+    146.703,
+    152.166,
     "Print the pool first. Then widen the first stage, or fix chunking, before you tune the reranker."
    ],
    [
-    182.19,
-    186.308,
+    153.166,
+    156.935,
     "So, back to our question. Was the chunk found or not?"
    ],
    [
-    187.708,
-    189.821,
+    157.635,
+    159.747,
     "Search found it, and the model never saw it."
    ],
    [
-    190.971,
-    193.167,
+    160.247,
+    162.443,
     "So retrieve wide and cheap, for recall."
    ],
    [
-    194.317,
-    197.353,
+    162.943,
+    165.98,
     "Then rerank a short list carefully, for precision."
    ],
    [
-    198.303,
-    203.258,
+    166.38,
+    171.335,
     "Next, we look inside the reranker, at a model that reads the question and the chunk together."
    ]
   ]
@@ -1072,219 +1072,219 @@
   "w06d2-rough": {
    "algieba": [
     [
-     0.8,
+     0.4,
      0.708
     ],
     [
-     2.408,
+     1.558,
      4.201
     ],
     [
-     7.709,
+     6.309,
      1.144
     ],
     [
-     9.952,
+     8.002,
      1.826
     ],
     [
-     12.878,
+     10.378,
      2.974
     ],
     [
-     17.152,
+     14.002,
      2.284
     ],
     [
-     21.586,
+     17.436,
      1.526
     ],
     [
-     23.812,
+     19.312,
      2.456
     ],
     [
-     27.568,
+     22.418,
      2.213
     ],
     [
-     30.481,
+     24.981,
      3.041
     ],
     [
-     34.622,
+     28.572,
      4.107
     ],
     [
-     40.029,
+     33.329,
      2.41
     ],
     [
-     43.14,
+     36.09,
      2.43
     ],
     [
-     46.67,
+     39.07,
      2.188
     ],
     [
-     49.558,
+     41.608,
      3.062
     ],
     [
-     54.77,
-     2.231
+     45.82,
+     2.126
     ],
     [
-     58.551,
-     3.277
+     48.796,
+     3.474
     ],
     [
-     62.928,
-     2.567
+     52.82,
+     1.866
     ],
     [
-     67.045,
-     3.442
+     55.536,
+     3.489
     ],
     [
-     71.587,
-     2.686
+     59.574,
+     2.625
     ],
     [
-     76.423,
+     63.35,
      1.949
     ],
     [
-     79.472,
+     65.849,
      5.969
     ],
     [
-     86.742,
+     72.468,
      5.312
     ],
     [
-     93.154,
+     78.331,
      2.251
     ],
     [
-     96.305,
+     81.032,
      2.546
     ],
     [
-     101.001,
+     84.728,
      2.407
     ],
     [
-     104.508,
+     87.685,
      4.787
     ],
     [
-     110.396,
+     93.023,
      2.638
     ],
     [
-     113.734,
+     96.011,
      3.332
     ],
     [
-     118.165,
+     99.892,
      1.747
     ],
     [
-     120.612,
+     101.989,
      1.914
     ],
     [
-     124.676,
+     105.053,
      2.019
     ],
     [
-     127.396,
+     107.422,
      2.694
     ],
     [
-     131.19,
+     110.666,
      2.377
     ],
     [
-     134.266,
+     113.393,
      2.489
     ],
     [
-     137.856,
+     116.432,
      3.633
     ],
     [
-     143.638,
+     121.215,
      1.963
     ],
     [
-     146.301,
+     123.528,
      2.262
     ],
     [
-     149.663,
+     126.34,
      2.954
     ],
     [
-     153.717,
+     129.844,
      2.778
     ],
     [
-     157.195,
+     132.972,
      1.565
     ],
     [
-     159.46,
+     134.887,
      1.259
     ],
     [
-     164.069,
+     138.596,
      0.817
     ],
     [
-     165.786,
+     139.863,
      1.467
     ],
     [
-     168.553,
+     141.98,
      0.925
     ],
     [
-     170.179,
+     143.255,
      2.898
     ],
     [
-     174.176,
+     146.703,
      1.001
     ],
     [
-     176.277,
+     148.254,
      3.762
     ],
     [
-     182.19,
+     153.166,
      1.918
     ],
     [
-     184.808,
+     155.434,
      1.35
     ],
     [
-     187.708,
+     157.635,
      1.963
     ],
     [
-     190.971,
+     160.247,
      2.046
     ],
     [
-     194.317,
+     162.943,
      2.886
     ],
     [
-     198.303,
+     166.38,
      4.805
     ]
    ]
@@ -1295,13 +1295,13 @@
   "w06d2-llm": "2:19",
   "w06d2-pool": "2:35",
   "w06d2-rent": "2:01",
-  "w06d2-rough": "3:24"
+  "w06d2-rough": "2:51"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w06d2.mp3",
-    "duration": 502.38,
+    "duration": 501.18,
     "chapters": [
      {
       "title": "Found, but not seen",
@@ -1309,31 +1309,31 @@
      },
      {
       "title": "Why the top is rough",
-      "t": 56.57
+      "t": 56.16
      },
      {
       "title": "Retrieve wide, then rerank",
-      "t": 115.18
+      "t": 113.63
      },
      {
       "title": "Reading together",
-      "t": 183.21
+      "t": 181.65
      },
      {
       "title": "Rent one, or run one",
-      "t": 266.6
+      "t": 265.01
      },
      {
       "title": "The chat model as judge",
-      "t": 323.38
+      "t": 321.79
      },
      {
       "title": "How wide a pool",
-      "t": 385.93
+      "t": 384.34
      },
      {
       "title": "Your turn",
-      "t": 441.75
+      "t": 440.55
      }
     ]
    }

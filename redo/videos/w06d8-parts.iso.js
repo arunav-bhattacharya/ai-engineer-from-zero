@@ -83,7 +83,7 @@
       var over = k.over + rail('A meal kit', 'ink', inA(lt, L[0]), 0);
       over += pill(-250, 110, 'chopped and measured', 'sand', inA(lt, L[1]));
       over += pill(M.card.x + 120, M.card.y + 10, 'recipe card', 'sand', inA(lt, L[1] + .8));
-      over += pill(250, 40, 'cooked from scratch, last week', 'mint', inA(lt, L[2]));
+      over += pill(250, 40, 'you cooked it from scratch', 'mint', inA(lt, L[2]));
       over += pill(250, 90, 'skips a step?', 'violet', inA(lt, L[3]));
       over += pill(250, 124, 'too much salt?', 'violet', inA(lt, L[3] + 1.2));
       var pk = loop(k.a.pts, lt, L[1], 99, 1.2, 'msg', false, 'rect') + loop(k.b.pts, lt, L[1] + .6, 99, 1.2, 'msg', false, 'rect');
@@ -134,7 +134,7 @@
       var lens = lt >= L[3], bad = lt >= L[2];
       var c = chain(lt, { solid: true, mat: bad && !lens ? 'orange' : 'blue', hi: { llm: bad } });
       var ents = c.ents + (lens ? D.Lens({ x: C.lens.x, y: C.lens.y, highlight: true }) : '');
-      var over = c.over + (lens ? fade(name(C.lens, 'Print the prompt', 'eye', 'mint'), inA(lt, L[3])) : '');
+      var over = c.over + (lens ? fade(P({ x: C.lens.x - 40, y: C.lens.y - 46, text: 'Print the prompt', icon: 'eye', tone: 'mint' }), inA(lt, L[3])) : '');
       over += rail('Shorter code, same answers?', 'ink', inA(lt, L[0]), 0);
       over += rail('no framework makes answers better on its own', 'sand', inA(lt, L[1]) * outA(lt, L[2]), 1);
       over += rail('a default prompt: never reference the context', 'danger', inA(lt, L[2]), 1);
@@ -151,6 +151,7 @@
       var k = kit(lt, { hiC: true, hiR: lt >= L[3] });
       var over2 = k.over + rail('a faster dinner, and the same cook', 'mint', inA(lt, L[2]), 0);
       over2 += pill(M.card.x + 150, M.card.y + 10, 'read the recipe first', 'violet', inA(lt, L[3]));
+      over2 += pill(M.card.x + 150, M.card.y + 44, 'next: the words on each box', 'plain', inA(lt, L[4]));
       var pk = loop(k.a.pts, lt, L[2], 99, 1.2, 'msg', false, 'rect') + loop(k.b.pts, lt, L[2] + .6, 99, 1.2, 'msg', false, 'rect');
       return { links: k.links, ents: k.ents, packets: pk, over: over2 };
     }

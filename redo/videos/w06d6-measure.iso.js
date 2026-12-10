@@ -56,7 +56,7 @@
     var a = D.Connect(Cp.q, Cp.tool, {}), b = D.Connect(Cp.tool, o.gauge ? Cp.g : Cp.tab, {});
     var ents = D.Table({ x: Cp.q.x, y: Cp.q.y, rows: 6, cols: 1, highlight: o.hiQ }) + D.Tool({ x: Cp.tool.x, y: Cp.tool.y, highlight: o.hiT }) +
       (o.gauge ? D.Gauge({ x: Cp.g.x, y: Cp.g.y, value: o.val, highlight: true }) : D.Table({ x: Cp.tab.x, y: Cp.tab.y, rows: o.rows || 3, cols: 2, hl: o.hl || [], highlight: o.hiR }));
-    var over = name(Cp.q, 'Same questions') + name(Cp.tool, 'compare.py', null, 'plain', -24) + name(o.gauge ? Cp.g : Cp.tab, o.out || 'Three versions');
+    var over = name(Cp.q, 'Same questions', null, null, -30) + name(Cp.tool, 'compare.py', null, 'plain', -24) + name(o.gauge ? Cp.g : Cp.tab, o.out || 'Three versions', null, null, 30);
     var pk = loop(a.pts, lt, .3, 99, 1.3, 'msg', false, 'rect') + loop(b.pts, lt, 1, 99, 1.3, 'mine', false, 'rect');
     return { links: a.svg + b.svg, ents: ents, packets: pk, over: over };
   }
@@ -101,7 +101,7 @@
       var a = D.Connect(Wk.tab, Wk.odds, {});
       var ents = D.Table({ x: Wk.tab.x, y: Wk.tab.y, rows: 3, cols: 1, highlight: lt < f(0, .4) }) +
         D.Odds({ x: Wk.odds.x, y: Wk.odds.y, gap: 4, max: 110, pct: false, bars: BARS.slice(0, n), highlight: lt >= L[1] });
-      var over = name(Wk.tab, '3 made-up questions') + P({ x: Wk.odds.x + 70, y: Wk.odds.y + 62, text: '1 / first right rank', tone: 'plain' });
+      var over = name(Wk.tab, '3 made-up questions', null, null, -30) + P({ x: Wk.odds.x + 70, y: Wk.odds.y + 62, text: '1 / first right rank', tone: 'plain' });
       over += col(0, 'q1: rank 1', 'plain', inA(lt, f(0, .4)));
       over += col(1, 'q2: rank 2', 'plain', inA(lt, f(0, .65)));
       over += col(2, 'q3: not in the list', 'danger', inA(lt, f(0, .85)));
@@ -175,7 +175,7 @@
       var a = D.Connect(Cs.app, Cs.m, {}), b = D.Connect(Cs.m, keep ? Cs.led : Cs.sw, {});
       var ents = D.App({ x: Cs.app.x, y: Cs.app.y }) + D.Model({ x: Cs.m.x, y: Cs.m.y, highlight: !keep && lt < f(0, .5) }) +
         (keep ? D.Ledger({ x: Cs.led.x, y: Cs.led.y, rows: 6, highlight: true }) : D.Stopwatch({ x: Cs.sw.x, y: Cs.sw.y, value: .6, highlight: lt >= f(0, .5) }));
-      var over = name(Cs.app, 'Your bot', 'user') + name(Cs.m, 'Rewrite + answer', null, 'plain', -24) + name(keep ? Cs.led : Cs.sw, keep ? 'Keep log.jsonl' : 'seconds: 2.4');
+      var over = name(Cs.app, 'Your bot', 'user') + name(Cs.m, 'Rewrite + answer', null, 'plain', -24) + name(keep ? Cs.led : Cs.sw, keep ? 'Keep log.jsonl' : 'seconds: 2.4', null, null, keep ? 30 : 0);
       over += col(0, 'last: the cost', 'plain', inA(lt, f(0, .15)));
       over += col(1, 'mostly 2 model calls', 'violet', inA(lt, f(0, .45)));
       over += col(2, 'RERANK=1: compare seconds', 'sand', inA(lt, f(0, .85)), 'file');
@@ -193,7 +193,7 @@
       r.over += col(3, 'hit rate and MRR', 'mint', inA(lt, f(1, .2)), 'check');
       r.over += col(4, 'one feature at a time', 'mint', inA(lt, f(1, .45)), 'check');
       r.over += col(5, 'then read the log', 'mint', inA(lt, f(1, .8)), 'check');
-      r.over += col(7, 'next: the Review lesson', 'plain', inA(lt, f(2, .4)));
+      r.over += col(7, 'next: LangChain and LlamaIndex', 'plain', inA(lt, f(2, .4)));
       return r;
     }
   };

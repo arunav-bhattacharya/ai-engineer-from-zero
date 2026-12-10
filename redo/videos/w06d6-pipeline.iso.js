@@ -125,7 +125,7 @@
       var p = pipe(lt, { hi: hi, hit: lt >= L[4] ? '#e8a39a' : null });
       var over = p.over;
       over += rail('Where the picture breaks', 'ink', inA(lt, L[0]) * outA(lt, L[2]), 0);
-      over += pill(RX2, RY, 'a station changes the next input', 'sand', inA(lt, L[1]) * outA(lt, L[2]));
+      over += pill(LX + 20, -60, 'a station changes the next input', 'sand', inA(lt, L[1]) * outA(lt, L[2]));
       over += chat('and on weekends?', 'ask', inA(lt, L[2]));
       over += rail('search: "How do I close my account on weekends?"', 'danger', inA(lt, L[2] + 1.2), 0);
       over += rail('Which station shows the error first?', 'ink', inA(lt, L[3]) * outA(lt, L[4]), 2);
@@ -166,6 +166,7 @@
       over += pill(LX, -60, 'one feature at a time', 'mint', inA(lt, L[2]));
       over += pill(LX, -26, 'measure after each', 'mint', inA(lt, L[2] + 1));
       over += pill(RX, 140, 'the log: why a number moved', 'violet', inA(lt, L[3]));
+      over += pill(RX, 174, 'next: two numbers and the log', 'plain', inA(lt, L[4]));
       var c = 2.6, ph = function (k) { return L[1] + k * .45; };
       var pk = loop(p.k.ca.pts, lt, ph(0), 99, c, 'req') + loop(p.k.ag.pts, lt, ph(1), 99, c, 'req') + loop(p.k.gv.pts, lt, ph(2), 99, c, 'heavy', true) +
         loop(p.k.ra.pts, lt, ph(3), 99, c, 'heavy') + loop(p.k.al.pts, lt, ph(4), 99, c, 'msg', false, 'rect');

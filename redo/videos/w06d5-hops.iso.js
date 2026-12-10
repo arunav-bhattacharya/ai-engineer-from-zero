@@ -56,7 +56,7 @@
     var obj = function (p, hi) { return o.kind === 'shop' ? D.Shelf({ x: p.x, y: p.y, highlight: hi }) : o.kind === 'split' ? D.Lens({ x: p.x, y: p.y, highlight: hi }) : D.Docs({ x: p.x, y: p.y, highlight: hi }); };
     var ents = D.Person({ x: Dm.q.x, y: Dm.q.y, role: o.kind === 'shop' ? 'person' : 'customer', face: 'right' }) + obj(A, o.hi === 'a') + obj(B, o.hi === 'b') +
       (o.kind === 'shop' ? D.Cake({ x: out.x, y: out.y, highlight: o.hi === 'out' }) : D.Model({ x: out.x, y: out.y, highlight: o.hi === 'out' }));
-    var over = name(Dm.q, o.q || 'R01. AutoPay next month?', 'user') + P({ x: A.x, y: A.y - 46, text: o.aName, tone: 'plain' }) + name(B, o.bName) + name(out, o.out || 'The answer');
+    var over = name(Dm.q, o.q || 'R01. AutoPay next month?', 'user') + P({ x: A.x, y: A.y - 46, text: o.aName, tone: 'plain' }) + name(B, o.bName) + name(out, o.out || 'The answer', null, null, o.outDx);
     var pk = loop(a.pts, lt, .3, 99, 1.3, 'req') + loop(b.pts, lt, .3, 99, 1.3, 'req') + loop(c.pts, lt, 1, 99, 1.3, 'msg', false, 'rect') + (o.missB ? '' : loop(d.pts, lt, 1, 99, 1.3, 'msg', false, 'rect'));
     return { links: a.svg + b.svg + c.svg + d.svg, ents: ents, packets: pk, over: over };
   }
@@ -101,7 +101,7 @@
         r.over += col(2, 'better fix: decompose', 'mint', inA(lt, f(0, .85)), 'check');
         return r;
       }
-      var r2 = diamond(lt, { kind: 'split', hi: lt < f(1, .6) ? 'a' : 'out', aName: 'Search: what is R01?', bName: 'Search: does a return pause it?', out: 'Answer from all chunks' });
+      var r2 = diamond(lt, { kind: 'split', hi: lt < f(1, .6) ? 'a' : 'out', aName: 'Search: what is R01?', bName: 'Search: does a return pause it?', out: 'Answer from all chunks', outDx: 36 });
       r2.over += col(4, 'split into sub-questions', 'violet', inA(lt, f(1, .2)));
       r2.over += col(5, 'retrieve for each one', 'violet', inA(lt, f(1, .5)));
       r2.over += col(6, 'answer with all the chunks', 'mint', inA(lt, f(1, .85)), 'check');

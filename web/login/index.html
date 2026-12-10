@@ -482,6 +482,38 @@ main { flex: 1; display: grid; place-items: center; padding: 40px 18px 72px; }
     { id: 'melon', name: 'Melon', slab: ['#fff0f2', '#f9e5e8', '#f3dade', '#ebcbcf'],
       light: { paper: '#fbe7ea', 'paper-2': '#fcebee', card: '#fdf1f2', 'card-2': '#fbecee', stage: '#fef5f6', 'next-tile': '#fff9f9', 'code-bg': '#f5dee1', line: '#e8cfd3', 'line-soft': '#f1dcdf', 'line-strong': '#cfb0b4', 'grid-line': '#ad7d85', ink: '#281619', 'ink-2': '#412a2e', muted: '#725459', green: '#a8e4b4', 'green-tile': '#d6f0da', 'green-tile-line': '#add5b4' },
       dark: { paper: '#211517', 'paper-2': '#25191b', card: '#281b1d', 'card-2': '#24181a', stage: '#2c1f21', 'next-tile': '#322426', 'code-bg': '#1b1012', line: '#3e2c2f', 'line-soft': '#322325', 'line-strong': '#5a4347', 'grid-line': '#a07179', ink: '#f8e6e8', 'ink-2': '#e7cfd2', muted: '#b6999d', green: '#2f5b39', 'green-tile': '#253d2a', 'green-tile-line': '#2f4c35' } },
+    // Clean: white page and cards; the colour comes from a few bright accents (yellow for the selected and done fill and the highlights,
+    // deep blue for links, red for mistakes, orange for progress, pink and blue for marks). Dark mode: near black with the same accents.
+    // Beyond the usual tokens it sets the accent tokens, the callout heads and neutral shadows, and four fields of its own:
+    // trays (three shades of white, each with an edge in its mark colour and a deeper shadow, in place of the trayVars colours),
+    // swatch (the four tokens its menu chip shows, so that it does not look like High contrast) and art (the diagram colours, see artCSS).
+    { id: 'clean', name: 'Clean', slab: ['#ffffff', '#fafafb', '#ebebef', '#dedee4'], swatch: ['paper', 'green', 'violet', 'link'],
+      light: { paper: '#fafafa', 'paper-2': '#fbfbfb', card: '#ffffff', 'card-2': '#f6f6f7', stage: '#ffffff', 'next-tile': '#ffffff', 'code-bg': '#f3f3f5', line: '#e3e3e7', 'line-soft': '#ececef', 'line-strong': '#c4c4cb', 'grid-line': '#a4a9b4', ink: '#121214', 'ink-2': '#2b2b31', muted: '#5a5c63', 'muted-2': '#686a72',
+        green: '#ffd43b', 'green-2': '#fcc419', 'green-3': '#e8590c', 'green-tile': '#fff6cf', 'green-tile-line': '#f0d264', violet: '#ffc2df', 'violet-tile': '#ffeef6', 'violet-tile-line': '#f6bfd8', mint: '#d7e4ff', sand: '#ffedab', link: '#1d3fc8',
+        good: '#2f9e44', 'good-ink': '#1d7a33', warn: '#ec5f00', 'warn-text': '#c2410c', bad: '#e03131', 'bad-text': '#c92a2a', 'problem-tile': '#ffebe9', 'problem-line': '#ffbcb5', 'problem-ink': '#b0151c',
+        'co-warn-head': '#ffe6e3', 'co-warn-icon': '#ffc7c1', 'co-warn-ink': '#b0151c', 'co-warn-line': '#fbc6c0', 'co-insight-head': '#ffe5f1', 'co-insight-icon': '#ffc2dd', 'co-insight-ink': '#a0175c', 'co-insight-line': '#f6c3da',
+        'co-next-head': '#fff1bf', 'co-next-icon': '#ffdf5e', 'co-next-ink': '#7a4600', 'co-next-line': '#efd68a', 'co-tip-head': '#e2eaff', 'co-tip-icon': '#bfd0ff', 'co-tip-ink': '#1d3fc8', 'co-tip-line': '#c3d1f8',
+        'shadow-card': 'inset 0 1px 0 #ffffff, 0 1px 0 #0000000a, 0 10px 24px -16px #00000047', 'shadow-pop': 'inset 0 1px 0 #ffffff8c, 1.5px 2.5px 0 #121214', 'shadow-tag': 'inset 0 1px 0 #ffffff99, 0 1.5px 0 #2b2b31',
+        'shadow-ghost': '0 1.5px 0 #2b2b31', 'shadow-chip': '0 1px 0 #00000012', 'co-shadow': '0 1.5px 0 #2b2b31, 0 14px 26px -20px #00000066' },
+      dark: { paper: '#0e0e10', 'paper-2': '#111113', card: '#161618', 'card-2': '#131315', stage: '#121214', 'next-tile': '#1e1e21', 'code-bg': '#0a0a0b', line: '#2a2a2f', 'line-soft': '#202024', 'line-strong': '#46464e', 'grid-line': '#6c717c', ink: '#f4f4f5', 'ink-2': '#d9d9de', muted: '#a2a2ab', 'muted-2': '#8f8f99',
+        green: '#806000', 'green-2': '#9a7000', 'green-3': '#e8590c', 'green-tile': '#2b2410', 'green-tile-line': '#4d3f12', violet: '#5e2148', 'violet-tile': '#2e1626', 'violet-tile-line': '#4c2340', mint: '#1f2f5e', sand: '#4d3d06', link: '#7c9cff',
+        good: '#40c057', 'good-ink': '#8ce99a', warn: '#ff922b', 'warn-text': '#ffc078', bad: '#ff6b6b', 'bad-text': '#ffa8a8', 'problem-tile': '#3d1517', 'problem-line': '#5e2327', 'problem-ink': '#ffb5b5',
+        'co-warn-head': '#3b1618', 'co-warn-icon': '#5c2125', 'co-warn-ink': '#ffbcbc', 'co-warn-line': '#56252a', 'co-insight-head': '#3a1630', 'co-insight-icon': '#5a2249', 'co-insight-ink': '#ffc4e3', 'co-insight-line': '#552645',
+        'co-next-head': '#382c06', 'co-next-icon': '#57440b', 'co-next-ink': '#ffe08a', 'co-next-line': '#54451a', 'co-tip-head': '#152452', 'co-tip-icon': '#213679', 'co-tip-ink': '#bccdff', 'co-tip-line': '#273b72',
+        'shadow-card': 'inset 0 1px 0 #ffffff0a, 0 1px 0 #00000099, 0 10px 22px -14px #000000', 'shadow-pop': 'inset 0 1px 0 #ffffff0d, 1.5px 2.5px 0 #000000', 'shadow-tag': 'inset 0 1px 0 #ffffff0d, 0 1.5px 0 #000000',
+        'shadow-ghost': '0 1.5px 0 #000000', 'shadow-chip': '0 1px 0 #00000080', 'co-shadow': '0 1.5px 0 #000000, 0 14px 26px -20px #000000' },
+      trays: {
+        light: { 'tray-ink': '#121214', 'tray-theory': '#fff8f1', 'tray-practice': '#fbf6fd', 'tray-recap': '#f3f9f7', 'tray-theory-meta': '#5a5c63', 'tray-practice-meta': '#5a5c63', 'tray-recap-meta': '#5a5c63',
+          'tray-theory-mark': '#e8590c', 'tray-practice-mark': '#e03d82', 'tray-recap-mark': '#1d3fc8', 'tray-edge': '3px', 'tray-shadow': '0 0 0 1px #00000012, 0 1px 2px #0000000f, 0 14px 30px -14px #00000045' },
+        dark: { 'tray-ink': '#f4f4f5', 'tray-theory': '#1f1c19', 'tray-practice': '#1e1b20', 'tray-recap': '#191e1c', 'tray-theory-meta': '#a2a2ab', 'tray-practice-meta': '#a2a2ab', 'tray-recap-meta': '#a2a2ab',
+          'tray-theory-mark': '#ff8a3d', 'tray-practice-mark': '#f06fa8', 'tray-recap-mark': '#7c9cff', 'tray-edge': '3px', 'tray-shadow': 'inset 0 1px 0 #ffffff0f, 0 0 0 1px #ffffff14, 0 16px 32px -14px #000000' }
+      },
+      art: { '#fbf6ef': '#ffffff', '#fdfaf5': '#ffffff', '#fffdf8': '#ffffff', '#fbf8f4': '#ffffff', '#e7ddd0': '#e6e6eb', '#cfc5b8': '#cdcdd4', '#b9b1a7': '#b5b5bd', '#6b5236': '#454a57', '#3a2a14': '#1e222b',
+        '#e7ddf5': '#ffd8ea', '#f6e6c9': '#ffefad', '#dff0de': '#dce7ff', '#f8d5cf': '#ffdad6', '#8f2a22': '#b3151c',
+        '#dfebf9': '#e5edff', '#cde0f5': '#d0deff', '#bcd3ef': '#b3c7ff', '#a9c5e8': '#98b2fb', '#e2f2d7': '#e2f6e7', '#d1e9c2': '#cbeed4', '#c3e1b2': '#ace2bb', '#b3d79f': '#92d6a5',
+        '#fee6cc': '#ffe9d9', '#fcd4ad': '#ffd4b3', '#f9c697': '#ffbd8c', '#f3b47f': '#ffa86a', '#fff3d6': '#fff8d1', '#fee7b8': '#ffed99', '#fcdb9c': '#ffe066', '#f6cd82': '#fcd23f',
+        '#f2eaf9': '#ffedf6', '#e6dbf4': '#ffdaeb', '#d9cbef': '#ffc2de', '#cbbae6': '#f9abd0', '#f6f1fa': '#fbfbfd', '#ece4f4': '#f1f2f6', '#e2d8ee': '#e4e6ed', '#d6c9e6': '#d6d9e3', '#e3d6f3': '#e3eaff', '#c9b5e6': '#b8c9ff',
+        '#9fd28f': '#7fd394', '#e8834d': '#ff7b33', '#efb041': '#ffc61a', '#b79ce6': '#f78cbd', '#e5534b': '#f03e3e', '#fde3df': '#ffe3e0', '#c0392b': '#e03131' } },
     // Midnight: one clear hue (blue), made in OKLCH from a hue and a chroma; it sets its own diagram grid tint (grid-line).
     { id: 'midnight', name: 'Midnight', slab: ['#edf7ff', '#e5effc', '#dde6f4', '#d3dcea'],
       light: { paper: '#ddebfe', 'paper-2': '#e2eeff', card: '#ebf3ff', 'card-2': '#e6f0ff', stage: '#f1f7ff', 'next-tile': '#f7fbff', 'code-bg': '#d5e3f8', line: '#c4d4eb', 'line-soft': '#cfdef3', 'line-strong': '#96a7c1', 'grid-line': '#5f7698', ink: '#011b55', 'ink-2': '#1a356a', muted: '#48608c', green: '#a1d1ff', 'green-tile': '#d3e8ff', 'green-tile-line': '#a2c0e8' },
@@ -497,7 +529,8 @@ main { flex: 1; display: grid; place-items: center; padding: 40px 18px 72px; }
      from the page and the cards (OKLab distance 0.05 or more) and from the other two trays (0.08 or more); while one does not, the
      step and the hue grow. The text on the trays is the palette's ink (WCAG AA 5:1 or more, else black or white) and, for the
      counts, a mix of ink and tray as strong as the palette's own muted text (5:1 to 7:1); the marks are 3:1 or more on their tray.
-     Every palette sets paper, card, green and ink. The colours go to the page as --tray-*, which lesson.css reads. */
+     Every palette sets paper, card, green and ink. The colours go to the page as --tray-*, which lesson.css reads. A palette with
+     trays (Clean) replaces these colours with its own and may add --tray-edge (an edge in the mark colour) and --tray-shadow. */
   var TRAYS = [['theory', 62, 1], ['practice', 302, 1], ['recap', 158, 0.9]];  // name, OKLCH hue, share of the chroma
   var hexRGB = function (h) { h = h.replace('#', ''); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); };
   var lin = function (c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
@@ -550,11 +583,20 @@ main { flex: 1; display: grid; place-items: center; padding: 40px 18px 72px; }
   if (sp) { if (PALS.some(function (p) { return p.id === sp.light; })) pal.light = sp.light; if (PALS.some(function (p) { return p.id === sp.dark; })) pal.dark = sp.dark; }
   var curMode = function () { return html.dataset.theme === 'dark' ? 'dark' : 'light'; };
   var palStyle = null;
+  /* A palette with art recolours the diagrams: the diagram code draws with fixed colours (bundle.js, library.js), and each one the
+     palette names takes its new colour through CSS (fill, stroke and gradient stops), as do the legend dots under the stage. */
+  function artCSS(art, sel) {
+    return Object.keys(art || {}).map(function (k) {
+      return ['fill', 'stroke', 'stop-color'].map(function (a) { return sel + ' .ido-stage-svg [' + a + '="' + k + '"]{' + a + ':' + art[k] + '}'; }).join('') +
+        sel + ' .ido-stage__legend .ido-dot[style*="' + k + '"]{background:' + art[k] + '!important}';
+    }).join('');
+  }
   function palCSS() {
     if (!palStyle) { palStyle = document.createElement('style'); document.head.appendChild(palStyle); }
     palStyle.textContent = ['light', 'dark'].map(function (m) {
-      var v = getPal(pal[m])[m], t = trayVars(v, m === 'dark'), css = function (o) { return Object.keys(o).map(function (k) { return '--' + k + ':' + o[k]; }); };
-      return 'html[data-theme="' + m + '"]{' + css(v).concat(css(t)).join(';') + '}';
+      var p = getPal(pal[m]), v = p[m], t = trayVars(v, m === 'dark'), sel = 'html[data-theme="' + m + '"]', css = function (o) { return Object.keys(o).map(function (k) { return '--' + k + ':' + o[k]; }); };
+      if (p.trays) Object.keys(p.trays[m]).forEach(function (k) { t[k] = p.trays[m][k]; });  // a palette's own trays (Clean)
+      return sel + '{' + css(v).concat(css(t)).join(';') + '}' + artCSS(p.art, sel);
     }).join('\n');
     if (D && D.materialStops) D.materialStops.slab = getPal(pal[curMode()]).slab.slice();
   }
@@ -564,7 +606,7 @@ main { flex: 1; display: grid; place-items: center; padding: 40px 18px 72px; }
     $('palMode').textContent = m === 'dark' ? 'dark mode' : 'light mode';
     $('palSwap').textContent = 'Edit ' + (m === 'dark' ? 'light' : 'dark') + ' mode';
     $('palList').innerHTML = PALS.map(function (p) {
-      var v = p[m]; var sw = [v.paper, v.card, v.green, v.ink].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('');
+      var v = p[m]; var sw = (p.swatch || ['paper', 'card', 'green', 'ink']).map(function (k) { return '<i style="background:' + v[k] + '"></i>'; }).join('');
       return '<button class="pchip" data-pal="' + p.id + '" aria-pressed="' + (pal[m] === p.id) + '" title="' + p.name + '"><span class="pchip__sw" aria-hidden="true">' + sw + '</span>' + (p.short || p.name) + '</button>';
     }).join('');
   }

@@ -60,7 +60,7 @@
     pickup: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, z = zig([Pk.pdf, Pk.tab, Pk.app], lt);
       var ents = D.Docs({ x: Pk.pdf.x, y: Pk.pdf.y, highlight: lt >= f(0, .55) && lt < f(0, .8) }) + D.Table({ x: Pk.tab.x, y: Pk.tab.y, rows: 3, cols: 2, highlight: lt >= f(0, .8) }) + D.App({ x: Pk.app.x, y: Pk.app.y });
-      var over = name(Pk.pdf, 'A fee schedule PDF', 'file') + name(Pk.tab, 'A table inside', null, 'plain', -24) + name(Pk.app, 'The answer', 'user');
+      var over = name(Pk.pdf, 'A fee schedule PDF', 'file', null, -30) + name(Pk.tab, 'A table inside', null, 'plain', -24) + name(Pk.app, 'The answer', 'user');
       over += col(0, 'so far: a database, or text', 'plain', inA(lt, f(0, .25)));
       over += col(1, 'now: a table in a document', 'violet', inA(lt, f(0, .7)));
       return { links: z.links, ents: ents, packets: z.pk, over: over };
@@ -81,7 +81,7 @@
     shape: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, one = lt >= L[1], z = zig([Fl.pdf, Fl.tool, Fl.tab], lt);
       var ents = D.Docs({ x: Fl.pdf.x, y: Fl.pdf.y }) + D.Tool({ x: Fl.tool.x, y: Fl.tool.y, mat: 'green', highlight: !one && lt >= f(0, .5) }) + D.Table({ x: Fl.tab.x, y: Fl.tab.y, rows: 3, cols: 2, hl: one ? [0, 1, 2] : [], highlight: one || lt < f(0, .5) });
-      var over = name(Fl.pdf, 'The fee table', 'file') + name(Fl.tool, 'Docling', null, 'plain', -24) + name(Fl.tab, one ? 'One chunk, heading on top' : 'Markdown or HTML', 'check');
+      var over = name(Fl.pdf, 'The fee table', 'file') + name(Fl.tool, 'Docling', null, 'plain', -24) + P({ x: Fl.tab.x, y: Fl.tab.y - 46, text: one ? 'One chunk, heading on top' : 'Markdown or HTML', icon: 'check', tone: 'plain' });
       over += col(0, 'keep the shape', 'violet', inA(lt, f(0, .15)));
       over += col(1, 'extract: markdown or HTML', 'mint', inA(lt, f(0, .35)), 'check');
       over += col(2, 'Docling: open-source parser', 'plain', inA(lt, f(0, .65)), 'file');
@@ -131,7 +131,7 @@
     caption: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, z = zig([Cp.img, Cp.m, Cp.out], lt);
       var ents = D.Photo({ x: Cp.img.x, y: Cp.img.y, highlight: lt < L[1] }) + D.Model({ x: Cp.m.x, y: Cp.m.y, highlight: lt >= L[1] && lt < f(1, .5) }) + D.Docs({ x: Cp.out.x, y: Cp.out.y, count: 1, highlight: lt >= f(1, .5) });
-      var over = name(Cp.img, 'A chart, a scan', 'file') + name(Cp.m, 'A vision model', null, 'plain', -24) + name(Cp.out, 'A caption, embedded', 'file');
+      var over = name(Cp.img, 'A chart, a scan', 'file') + name(Cp.m, 'A vision model', null, 'plain', -24) + name(Cp.out, 'A caption, embedded', 'file', null, 30);
       over += col(0, 'charts, scans, screenshots', 'plain', inA(lt, f(0, .3)));
       over += col(1, 'text extraction misses them', 'danger', inA(lt, f(0, .6)));
       over += col(2, 'three ways to search them', 'violet', inA(lt, f(0, .9)));
@@ -145,7 +145,7 @@
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var a = D.Connect(Mu.img, Mu.emb, {}), b = D.Connect(Mu.q, Mu.emb, {}), c = D.Connect(Mu.emb, Mu.vdb, {});
       var ents = D.Photo({ x: Mu.img.x, y: Mu.img.y }) + D.Docs({ x: Mu.q.x, y: Mu.q.y, count: 1 }) + D.Embedder({ x: Mu.emb.x, y: Mu.emb.y, highlight: lt < L[1] }) + D.VectorDB({ x: Mu.vdb.x, y: Mu.vdb.y, highlight: lt >= f(0, .6) });
-      var over = name(Mu.img, 'An image', 'file') + name(Mu.q, 'A text question', 'user') + name(Mu.emb, 'Multimodal embedder', null, 'plain', -24) + name(Mu.vdb, 'One vector space', 'database');
+      var over = name(Mu.img, 'An image', 'file') + name(Mu.q, 'A text question', 'user') + name(Mu.emb, 'Multimodal embedder', null, 'plain', 24) + name(Mu.vdb, 'One vector space', 'database');
       over += col(0, '2. a multimodal embedder', 'violet', inA(lt, f(0, .2)));
       over += col(1, 'images and text, one space', 'plain', inA(lt, f(0, .55)));
       over += col(2, 'text finds an image', 'mint', inA(lt, f(0, .9)), 'check');
@@ -183,7 +183,7 @@
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, z = zig([Co.many, Co.gpu, Co.m], lt, 'mine', 'msg');
       var ents = D.Chunks({ x: Co.many.x, y: Co.many.y, cards: PATCH, over: .33, highlight: lt >= L[1] && lt < f(1, .35) }) + D.Gpu({ x: Co.gpu.x, y: Co.gpu.y, memory: [{ f: .7, mat: 'purple' }], highlight: lt >= f(1, .35) && lt < f(1, .7) }) +
         D.Model({ x: Co.m.x, y: Co.m.y, highlight: lt >= f(1, .7) });
-      var over = P({ x: Co.many.x - 56, y: G.under(Co.many) + 14, text: 'Many vectors a page', tone: 'plain' }) + name(Co.gpu, 'A GPU, or a paid API', null, 'plain', -24) + name(Co.m, 'Reads images: more tokens');
+      var over = P({ x: Co.many.x - 56, y: G.under(Co.many) + 14, text: 'Many vectors a page', tone: 'plain' }) + name(Co.gpu, 'A GPU, or a paid API', null, 'plain', -24) + name(Co.m, 'Reads images: more tokens', null, null, 30);
       over += col(0, 'ViDoRe V3: 26,000 pages', 'plain', inA(lt, f(0, .3)), 'file');
       over += col(1, 'visual retrievers win', 'mint', inA(lt, f(0, .65)), 'check');
       over += col(2, 'the costs are real', 'danger', inA(lt, f(0, .92)));
@@ -198,14 +198,14 @@
       var a = D.Connect(Mo.pdf, Mo.tab, {}), b = D.Connect(Mo.pdf, Mo.img, {}), c = D.Connect(Mo.tab, Mo.vdb, {}), d = D.Connect(Mo.img, Mo.vdb, {});
       var ents = D.Docs({ x: Mo.pdf.x, y: Mo.pdf.y }) + D.Table({ x: Mo.tab.x, y: Mo.tab.y, rows: 3, cols: 2, highlight: lt < f(0, .3) }) + D.Photo({ x: Mo.img.x, y: Mo.img.y, highlight: lt >= f(0, .3) && lt < L[1] }) +
         D.VectorDB({ x: Mo.vdb.x, y: Mo.vdb.y, highlight: lt >= L[1] });
-      var over = name(Mo.pdf, 'Your documents', 'file') + name(Mo.tab, 'Tables: whole') + name(Mo.img, 'Images: captions first') + name(Mo.vdb, 'Your index', 'database');
+      var over = name(Mo.pdf, 'Your documents', 'file', null, -24) + name(Mo.tab, 'Tables: whole') + name(Mo.img, 'Images: captions first') + name(Mo.vdb, 'Your index', 'database');
       over += col(0, 'tables: markdown or HTML', 'mint', inA(lt, f(0, .2)), 'check');
       over += col(1, 'caption images first', 'mint', inA(lt, f(0, .35)), 'check');
       over += col(2, 'page images: when evals say', 'violet', inA(lt, f(0, .85)));
       over += col(4, 'SQL counts every row', 'plain', inA(lt, f(1, .5)));
       over += col(5, 'four walls on each query', 'plain', inA(lt, f(1, .7)));
       over += col(6, 'tables, pictures: shape kept', 'plain', inA(lt, f(1, .9)));
-      over += col(8, 'next: Why gut feel fails', 'plain', inA(lt, f(2, .3)));
+      over += col(8, 'next: the Review lesson', 'plain', inA(lt, f(2, .3)));
       var pk = loop(a.pts, lt, .3, 99, 1.3, 'msg', false, 'rect') + loop(b.pts, lt, .3, 99, 1.3, 'msg', false, 'rect') + loop(c.pts, lt, 1, 99, 1.3, 'mine', false, 'rect') + loop(d.pts, lt, 1, 99, 1.3, 'mine', false, 'rect');
       return { links: a.svg + b.svg + c.svg + d.svg, ents: ents, packets: pk, over: over };
     }

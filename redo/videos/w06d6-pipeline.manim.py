@@ -192,5 +192,7 @@ class OneTurn(Scene):
         self.go(s, 2, Write(m2), rt=1.0)
         m3 = T("Keep the log. It tells you why a number moved.", 34, GREEN).next_to(m2, DOWN, buff=0.45)
         self.go(s, 3, FadeIn(m3, shift=UP * 0.2))
+        nx = T("Next: two numbers at the exit, and the log", 30, DIM).to_edge(DOWN, buff=0.5)
+        self.go(s, 4, FadeIn(nx))
         self.close(s)
         self.until(TL["duration"])

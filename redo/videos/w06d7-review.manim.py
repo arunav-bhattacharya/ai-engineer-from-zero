@@ -79,15 +79,15 @@ class ReviewMap(Scene):
         self.go(s, 0, FadeIn(q, shift=DOWN * 0.15))
         names = ["hybrid search", "rewrite", "reranker", "filter by user", "citation check", "log"]
         pcs = VGroup(*[node(n, BLUE, w=3.0, size=28) for n in names]).arrange_in_grid(rows=2, cols=3, buff=(0.7, 0.5)).shift(DOWN * 0.2)
-        wk = T("you built every piece this week", 28, DIM).next_to(pcs, DOWN, buff=0.35)
+        wk = T("you built every piece in Better RAG", 28, DIM).next_to(pcs, DOWN, buff=0.35)
         self.go(s, 1, LaggedStart(*[FadeIn(p, shift=UP * 0.1) for p in pcs], lag_ratio=0.2), FadeIn(wk), rt=1.4)
         qq = T("An answer goes wrong. Which piece do you fix?", 38).to_edge(DOWN, buff=0.7)
         self.go(s, 2, Write(qq))
         self.close(s)
 
         # 2 · The week in one breath
-        s = "pipeline"; self.title(2, "The week in one breath")
-        hd = T("The week, in one breath", 38).to_edge(UP, buff=1.1)
+        s = "pipeline"; self.title(2, "The pipeline in one breath")
+        hd = T("The pipeline, in one breath", 38).to_edge(UP, buff=1.1)
         self.go(s, 0, Write(hd))
         ms = node("measure first: 20 to 30 labeled questions", GOLD, w=7.4, size=30).next_to(hd, DOWN, buff=0.45)
         self.go(s, 1, FadeIn(ms, shift=DOWN * 0.1))
@@ -188,5 +188,7 @@ class ReviewMap(Scene):
         self.go(s, 1, FadeIn(m1, shift=UP * 0.2), rt=1.0)
         m2 = T("Fix that stage. Measure the change.", 40, GOLD).to_edge(DOWN, buff=1.2)
         self.go(s, 2, Write(m2), rt=1.0)
+        nx = T("Next: Why gut feel fails", 30, DIM).to_edge(DOWN, buff=0.5)
+        self.go(s, 3, FadeIn(nx))
         self.close(s)
         self.until(TL["duration"])

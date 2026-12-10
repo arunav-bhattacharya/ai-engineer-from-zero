@@ -153,6 +153,7 @@
       over += rail('Stable ids, and every sentence cites one.', 'mint', inA(lt, L[1]), 0);
       over += pill(-250, 90, 'chunk ids = the receipts', 'violet', inA(lt, L[2]));
       over += pill(-250, 124, 'code = finance: it checks them', 'violet', inA(lt, L[3]));
+      over += pill(-250, 158, 'next: two gates in code', 'plain', inA(lt, L[4]));
       var pk = loop(g.a.pts, lt, 0, 99, 1.3, 'heavy') + loop(g.b.pts, lt, .6, 99, 1.3, 'heavy') + loop(g.d.pts, lt, .3, 99, 1.3, 'back', true) +
         loop(g.c.pts, lt, 1, 99, 1.3, 'back', true);
       return { links: g.links, ents: g.ents, packets: pk, over: over };
