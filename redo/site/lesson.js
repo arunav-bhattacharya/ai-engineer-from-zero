@@ -49,10 +49,25 @@
     spyT = 0; var cut = 96, now = 0, last = 0;
     targets.forEach(function (t, i) { if (!shown(t)) return; last = i; if (t.getBoundingClientRect().top - cut <= 0) now = i; });
     if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) now = last;
-    links.forEach(function (a, i) { a.classList.toggle('is-now', i === now); if (i === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    // a part inside a shut fold of the list marks the fold's own link (the part with the video, or the group)
+    var cur = links[now];
+    for (var f = cur && cur.closest('.toc-fold.is-shut > ol'); f; f = cur.closest('.toc-fold.is-shut > ol')) cur = f.parentElement.querySelector(':scope > a');
+    links.forEach(function (a) { var on = a === cur; a.classList.toggle('is-now', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   }
   window.addEventListener('scroll', function () { if (!spyT) spyT = requestAnimationFrame(spy); }, { passive: true });
   spy();
+  // On this page: a chevron opens or shuts its fold; Expand all and Collapse all in the head do every fold
+  function setFold(li, open) {
+    var b = li.querySelector(':scope > .toc-tog'); li.classList.toggle('is-shut', !open);
+    b.setAttribute('aria-expanded', String(open)); b.title = (open ? 'Hide ' : 'Show ') + b.dataset.what;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.ido-toc .toc-tog'), all = e.target.closest('[data-tocall]');
+    if (b) setFold(b.parentElement, b.parentElement.classList.contains('is-shut'));
+    else if (all) [].forEach.call(document.querySelectorAll('.ido-toc .toc-fold'), function (li) { setFold(li, all.dataset.tocall === 'open'); });
+    else return;
+    spy();
+  });
   // A link to a part opens every closed fold around it first (Assessment, Recap and resources), so the jump lands on it.
   // A search hit does the same in search.js, and the browser's find opens a closed <details> on its own.
   document.addEventListener('click', function (e) {

@@ -43,6 +43,7 @@ a.brand { color: inherit; text-decoration: none; }
 .rail__body { min-height: 0; overflow: auto; scrollbar-width: thin; padding: 0 6px 12px 2px; }
 .rail__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; }
 .rail__head b { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.rail__btns { display: flex; gap: 2px; flex: none; }
 .ido-fold { flex: none; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
 .ido-fold:hover { color: var(--ink); background: var(--card-2); }
 .rail__tab { display: none; width: 100%; padding: 14px 0; border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
@@ -54,6 +55,21 @@ a.brand { color: inherit; text-decoration: none; }
 /* The course list and "On this page" follow the text size: 13px at Medium (1.1); their group names are 11px small capitals */
 .rail--toc .ido-toc a { font-size: calc(11.82px * var(--text-scale)); }
 .rail--toc .ido-toc .toc-group > a { font-size: calc(10px * var(--text-scale)); }
+/* On this page: a fold (Theory, Practice, Recap and resources, or a part with videos) has its chevron at the end of the row;
+   the link keeps the left edge, the tick and the number. The videos of a part line up with the part's words. */
+.ido-toc li.toc-fold { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.ido-toc li.toc-fold > ol { grid-column: 1 / -1; }
+.ido-toc li.toc-fold.is-shut > ol { display: none; }
+.toc-tog { width: 22px; height: 22px; margin: 1px 0 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+.ido-toc .toc-group > .toc-tog { margin-top: 8px; }
+.toc-tog:hover { color: var(--ink); background: var(--card-2); }
+.toc-tog:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+.toc-tog svg { display: block; width: 12px; height: 12px; transition: transform .15s ease; }
+.toc-fold.is-shut > .toc-tog svg { transform: rotate(-90deg); }
+.ido-toc ol.toc-vids { margin: 0 0 4px; border-left: 0; }
+.ido-toc .toc-vids a { padding-left: 35px; }
+.ido-toc .toc-vids .tn { min-width: 0; font-size: .8em; line-height: 1.75; }
+@media (prefers-reduced-motion: reduce) { .toc-tog svg { transition: none; } }
 
 /* Course contents on the left: section names in small capitals; lessons as plain numbers and titles. Lessons that are live are
    ink-2, the ones still to come are muted. The open lesson is ink, with its number in the accent and a 2px accent tick. */
@@ -74,9 +90,6 @@ a.brand { color: inherit; text-decoration: none; }
 .rail--nav a[aria-current="page"] .num { color: var(--accent-text); font-weight: 600; }
 .rail--nav a[data-old] { color: var(--muted); }
 .rail--nav a[data-old]:hover { color: var(--ink); }
-.nav__tools { display: flex; gap: 16px; margin: 0 0 12px; }
-.nav__tools button { font: inherit; font-size: 11.5px; font-weight: 500; padding: 2px 0; border: 0; background: none; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; cursor: pointer; }
-.nav__tools button:hover { color: var(--ink); text-decoration-color: currentColor; }
 
 /* Centre column: one reading measure, centred. The stage and the videos take the whole column; everything else keeps to
    the measure. With both rails open the measure is 640px at text scale 1. A folded rail gives its width to the text
@@ -370,6 +383,8 @@ ul.prose { padding-left: 1.3em; margin: 0; }
 .is-fs.is-pl .vid__cap { right: calc(min(380px, 92vw) + 3%); }
 .ido-pl__tools .ido-pl__x { display: grid; place-items: center; width: 26px; padding: 0; }
 .ido-pl__x svg { display: block; width: 12px; height: 12px; }
+.ido-pl__tools .ido-pl__ic { display: grid; place-items: center; width: 26px; padding: 0; }
+.ido-pl__ic svg { display: block; width: 13px; height: 13px; }
 /* A phone: the title takes its own line above the tools; the playlist takes the whole screen and has its own close button */
 @media (max-width: 640px) {
   .is-fs .theater__head { flex-wrap: wrap; gap: 8px; padding: 10px 12px 30px; }
@@ -433,13 +448,11 @@ ul.prose { padding-left: 1.3em; margin: 0; }
   .main > .stage { margin-top: var(--s5); }
 }
 
-/* Previous and next lesson. Top: two text buttons in the lesson head, beside Mark as done. End: two plain links under the end
+/* Previous and next lesson. Top: two arrow buttons in the lesson head (the lesson names are in their tooltips), beside Mark as done. End: two plain links under the end
    of the lesson, a muted small-capital label over the number and the title; the next one's number is in the accent. */
 .lnav { display: inline-flex; gap: 2px; margin-left: auto; border: 0; background: none; box-shadow: none; }
-.lnav__btn { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px; border-radius: 16px; font-size: 12.5px; font-weight: 500; color: var(--ink-2); text-decoration: none; }
-.lnav__btn--prev { padding-left: 6px; }
-.lnav__btn--next { padding-right: 6px; }
-.lnav__btn svg { display: block; width: 14px; height: 14px; flex: none; }
+.lnav__btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 16px; color: var(--ink-2); text-decoration: none; }
+.lnav__btn svg { display: block; width: 16px; height: 16px; flex: none; }
 a.lnav__btn:hover { background: var(--card-2); color: var(--ink); }
 a.lnav__btn:active { background: var(--accent-wash); }
 a.lnav__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
@@ -461,8 +474,7 @@ a.lnav__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
 .pager__card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
 @media (prefers-reduced-motion: reduce) { .pager__dir svg { transition: none; } }
 @media (max-width: 640px) {
-  .lnav__btn span { display: none; }                      /* the phone keeps two arrow buttons; the names stay in the labels */
-  .lnav__btn { width: 34px; padding: 0; justify-content: center; }
+  .lnav__btn { width: 34px; }
   .main > .pager { grid-template-columns: 1fr; }
   .pager__gap { display: none; }
   .pager__card--next { order: -1; text-align: left; justify-items: start; }   /* on a phone the next lesson comes first */

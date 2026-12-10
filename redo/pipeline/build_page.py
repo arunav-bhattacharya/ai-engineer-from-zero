@@ -199,18 +199,40 @@ src = "".join(f'<li><a href="{esc(s["url"])}" target="_blank" rel="noopener">{es
 card("deeper", "Go deeper and sources", f'<section class="extra ido-card" id="deeper"><details class="fold">{khead("deeper", "Go deeper", str(D["minutes"]) + " min", "summary")}<div class="prose">{lids(D["html"])}</div></details>'
      f'{ksub("sources", "Sources")}<ul class="prose">{src}</ul></section>')
 group_close()
-def toc_li(tid, mark, label): return f'<li><a href="#{tid}"><span class="tn">{mark}</span><span>{esc(label)}</span></a></li>'
+# On this page: Theory, Practice and Recap and resources are folds, open at first. A part with videos is a fold too: its videos
+# nest under it, shut at first, with the play mark in place of the word "Video" (the link's label keeps the word). The chevron
+# is a button at the end of the row, so the link still jumps; lesson.js opens and shuts the folds.
+TOC_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+def toc_a(tid, mark, label):
+    if mark == "▶":
+        return f'<a href="#{tid}" aria-label="{esc(label)}"><span class="tn" aria-hidden="true">{mark}</span><span>{esc(label.removeprefix("Video: "))}</span></a>'
+    return f'<a href="#{tid}"><span class="tn">{mark}</span><span>{esc(label)}</span></a>'
+def toc_tog(is_open, name, what):
+    return (f'<button class="toc-tog" aria-expanded="{str(is_open).lower()}" aria-label="{esc(name)}" data-what="{what}" '
+            f'title="{"Hide" if is_open else "Show"} {what}">{TOC_CHEV}</button>')
+def toc_kids(items):
+    out, j = [], 0
+    while j < len(items):
+        tid, mark, label = items[j][:3]; j += 1
+        vids = []
+        while j < len(items) and items[j][1] == "▶": vids.append(items[j]); j += 1
+        if not vids: out.append(f'<li>{toc_a(tid, mark, label)}</li>'); continue
+        what = "the video" if len(vids) == 1 else "the videos"
+        out.append(f'<li class="toc-fold toc-sub is-shut">{toc_a(tid, mark, label)}{toc_tog(False, "Videos of " + label, what)}'
+                   f'<ol class="toc-vids">{"".join("<li>" + toc_a(*v[:3]) + "</li>" for v in vids)}</ol></li>')
+    return out
 tocl, k = [], 0
 while k < len(toc):
     grp = toc[k][3]
-    if not grp: tocl.append(toc_li(*toc[k][:3])); k += 1; continue
+    if not grp: tocl.append(f'<li>{toc_a(*toc[k][:3])}</li>'); k += 1; continue
     kids = []
-    while k < len(toc) and toc[k][3] == grp: kids.append(toc_li(*toc[k][:3])); k += 1
-    tocl.append(f'<li class="toc-group {grp[2]}"><a href="#{grp[0]}"><span>{esc(grp[1])}</span></a><ol>{"".join(kids)}</ol></li>')
+    while k < len(toc) and toc[k][3] == grp: kids.append(toc[k]); k += 1
+    tocl.append(f'<li class="toc-fold toc-group {grp[2]}"><a href="#{grp[0]}"><span>{esc(grp[1])}</span></a>{toc_tog(True, grp[1], "the parts")}'
+                f'<ol>{"".join(toc_kids(kids))}</ol></li>')
 tocs = '<ol>' + "".join(tocl) + '</ol>'
 
 # Course contents
-navh = ['<div class="nav__tools"><button data-all="open">Expand all</button><button data-all="close">Collapse all</button></div>']
+navh = []  # Expand all and Collapse all are icon buttons in the list's head (shell.html)
 for w in CORE + ([w for w in APPX if X["id"] in w["lessons"]]):  # the appendix shows only on an appendix lesson
     items = []
     for lid in w["lessons"]:
@@ -329,12 +351,12 @@ def nav_href(lid, built):
     return f"../{lid}/" if built(lid) else f"../../#{lid}"
 
 def lnav_top(lid, built):
-    """Two small joined buttons at the top right of the lesson head, before Mark as done; the lesson names are in their tooltips."""
+    """Two small arrow buttons at the top right of the lesson head, before Mark as done; the lesson names are in their tooltips."""
     p, n = neighbours(lid); out = []
     for d, o, word, rel in (("prev", p, "Previous", "prev"), ("next", n, "Next", "next")):
-        inner = (CHEV_L + f"<span>{word}</span>") if d == "prev" else (f"<span>{word}</span>" + CHEV_R)
+        inner = CHEV_L if d == "prev" else CHEV_R
         if o is None:
-            out.append(f'<span class="lnav__btn lnav__btn--{d}" aria-disabled="true">{inner}</span>')
+            out.append(f'<span class="lnav__btn lnav__btn--{d}" aria-disabled="true" title="No {word.lower()} lesson">{inner}</span>')
         else:
             t = esc(f"{word} lesson: {NUM[o]} · {ltitle(o)}")
             out.append(f'<a class="lnav__btn lnav__btn--{d}" href="{nav_href(o, built)}" rel="{rel}" title="{t}" aria-label="{t}">{inner}</a>')
