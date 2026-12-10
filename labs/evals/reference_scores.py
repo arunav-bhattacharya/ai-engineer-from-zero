@@ -62,7 +62,7 @@ def cosine(u, v):
 if __name__ == "__main__":
     use_embed = "--embed" in sys.argv
     if use_embed:
-        from llm import embed   # the Week 3 helper; Ollama's nomic-embed-text by default
+        from llm import embed   # the embed helper of llm.py; Ollama's nomic-embed-text by default
         vectors = embed([REFERENCE] + [answer for _, answer, _ in CANDIDATES])
     print(f"reference: {REFERENCE}\n")
     print(f"{'candidate':13} right?  exact  rouge1  rougeL" + ("  cosine" if use_embed else ""))

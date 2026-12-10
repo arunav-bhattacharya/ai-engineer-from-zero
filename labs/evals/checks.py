@@ -58,7 +58,7 @@ def refuses(case, out):
 
 
 def json_has_keys(text, keys):
-    """For bots that must reply in JSON, like the Week 4 ticket classifier."""
+    """For bots that must reply in JSON, like the ticket classifier from Build: ticket classifier."""
     try:
         data = json.loads(text)
     except json.JSONDecodeError as e:

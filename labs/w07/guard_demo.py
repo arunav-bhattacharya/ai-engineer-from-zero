@@ -8,7 +8,7 @@ SAFE = "Sorry, I can't show that. For card details, open Settings > Security in 
 def guard(reply):
     ok, detail = no_card_number({}, {"answer": reply})
     if not ok:
-        print(f"  [guardrail fired: {detail}]")   # in Week 10 this line goes to a log
+        print(f"  [guardrail fired: {detail}]")   # in the Guardrails lesson, this line goes to a log
     return reply if ok else SAFE
 
 
