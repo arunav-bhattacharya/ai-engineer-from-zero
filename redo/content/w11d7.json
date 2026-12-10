@@ -2,7 +2,7 @@
  "id": "w11d7",
  "title": "Review",
  "minutes": 35,
- "goal": "By the end, you can rebuild the core math of this week from memory, match a symptom to its fix and size a KV cache. You can also connect open models and fine-tuning to Weeks 9 and 10.",
+ "goal": "By the end, you can rebuild the core math of this section from memory, match a symptom to its fix and size a KV cache. You can also connect open models and fine-tuning to durable agents and production.",
  "guess": {
   "q": "An interviewer asks if you fine-tune a model so that a support bot knows the fee schedule. Which first answer is strongest?",
   "options": [
@@ -30,8 +30,8 @@
  ],
  "sections": [
   {
-   "h": "The week in one path",
-   "body": "Picture an interview at the end of this week. The question: \"Do we run our own model, and do we fine-tune it?\" Each lesson of the week holds one part of the answer. In the order of the course:\n\n1. Open or closed (w11d1). Read the license, then decide with your own cases.\n2. Running locally (w11d2). Memory is the weights plus a KV cache that grows with the context, so size the context on purpose.\n3. Whether to fine-tune (w11d3). Evals and a prompted baseline come first. Fine-tune habits, such as labels and format, and use RAG for facts.\n4. LoRA (w11d4). Freeze the base, and train two thin matrices per layer. The result is a small adapter file.\n5. The data (w11d9). Scrub, dedupe, remove eval copies and split by customer. A learning curve tells you if more rows help.\n6. The build (w11d5). Train with mlx-lm on a Mac, score on held-out rows, then fuse and serve.\n7. Images and audio (w11d6). An image costs one token per 28 by 28 pixel patch, and speech becomes text first.\n8. Serving speed (w11d8). Prefill sets the time to the first token, and decode waits on memory.\n9. KV blocks and tiles (w11d10). Blocks limit the waste to one block per request. Tiles keep the score matrix out of GPU memory.\n10. Long context (w11d11). Full attention grows with the square of the length. Count the global layers to size the cache.\n\nIf you can say these ten lines from memory, with one reason each, you hold the core of the week. The [chapter summaries](https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md) of Chip Huyen for fine-tuning and dataset engineering make a good one-page check.",
+   "h": "The section in one path",
+   "body": "Picture an interview at the end of this section. The question: \"Do we run our own model, and do we fine-tune it?\" Each lesson of the section holds one part of the answer. In the order of the course:\n\n1. Open or closed (w11d1). Read the license, then decide with your own cases.\n2. Running locally (w11d2). Memory is the weights plus a KV cache that grows with the context, so size the context on purpose.\n3. Whether to fine-tune (w11d3). Evals and a prompted baseline come first. Fine-tune habits, such as labels and format, and use RAG for facts.\n4. LoRA (w11d4). Freeze the base, and train two thin matrices per layer. The result is a small adapter file.\n5. The data (w11d9). Scrub, dedupe, remove eval copies and split by customer. A learning curve tells you if more rows help.\n6. The build (w11d5). Train with mlx-lm on a Mac, score on held-out rows, then fuse and serve.\n7. Images and audio (w11d6). An image costs one token per 28 by 28 pixel patch, and speech becomes text first.\n8. Serving speed (w11d8). Prefill sets the time to the first token, and decode waits on memory.\n9. KV blocks and tiles (w11d10). Blocks limit the waste to one block per request. Tiles keep the score matrix out of GPU memory.\n10. Long context (w11d11). Full attention grows with the square of the length. Count the global layers to size the cache.\n\nIf you can say these ten lines from memory, with one reason each, you hold the core of the section. The [chapter summaries](https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md) of Chip Huyen for fine-tuning and dataset engineering make a good one-page check.",
    "refs": [
     {
      "title": "AI Engineering chapter summaries (Chip Huyen)",
@@ -83,7 +83,7 @@
   },
   {
    "h": "Serving, memory and long context",
-   "body": "The second half of the week answers one interview question: \"How do you serve and improve your own model?\" Practice the answer in four parts:\n\n- Clean the data first (w11d9). Scrub personal data, remove exact and near copies, remove copies of your eval sets, and split by customer. A learning curve at 25%, 50% and 100% of the rows tells you whether more data of the same kind helps.\n- Know where serving time goes (w11d8). Prefill reads the prompt in one pass and sets most of the time to the first token. Decode writes one token per pass and waits on memory. Measure TTFT, TPOT and goodput under a ramp of load.\n- Size the KV cache from the config (w11d10). KV bytes per token = 2 × layers × KV heads × head size × bytes. Blocks limit the waste to one block per request.\n- Count the cost of long context (w11d11). Full attention grows with the square of the tokens. A sliding window reads W keys per token. In a hybrid model, count only the global layers to size the cache.\n\nThe four parts connect. Clean data gives a small adapter that is worth serving. The serving numbers tell you the GPU memory that you need, and the KV cache sets how many users fit.",
+   "body": "The second half of the section answers one interview question: \"How do you serve and improve your own model?\" Practice the answer in four parts:\n\n- Clean the data first (w11d9). Scrub personal data, remove exact and near copies, remove copies of your eval sets, and split by customer. A learning curve at 25%, 50% and 100% of the rows tells you whether more data of the same kind helps.\n- Know where serving time goes (w11d8). Prefill reads the prompt in one pass and sets most of the time to the first token. Decode writes one token per pass and waits on memory. Measure TTFT, TPOT and goodput under a ramp of load.\n- Size the KV cache from the config (w11d10). KV bytes per token = 2 × layers × KV heads × head size × bytes. Blocks limit the waste to one block per request.\n- Count the cost of long context (w11d11). Full attention grows with the square of the tokens. A sliding window reads W keys per token. In a hybrid model, count only the global layers to size the cache.\n\nThe four parts connect. Clean data gives a small adapter that is worth serving. The serving numbers tell you the GPU memory that you need, and the KV cache sets how many users fit.",
    "refs": [
     {
      "title": "Splitwise: phase splitting for LLM inference (Patel et al.)",
@@ -114,7 +114,7 @@
   },
   {
    "h": "Numbers and dates worth remembering",
-   "body": "Numbers to have ready:\n\n- About 4 months: the average lag of open models behind closed ones ([Epoch AI](https://epoch.ai/data-insights/open-closed-eci-gap), May 2026).\n- 700 million monthly users: the threshold in the Llama 4 license.\n- 2 bytes per parameter in bf16, and about half a byte at 4 bits.\n- About 10 times: the learning rate of LoRA, compared with full fine-tuning.\n- About 0.4%: the share of a rank-8 patch in one 4,096 by 4,096 matrix.\n- About 0.9%: what rank 16 on every layer trains on Qwen3.5-2B. That is about 16.8 million numbers and 67 MB, because mlx-lm saves them as float32.\n- 8 of 32: the layers of `qwen3.5:4b` that keep a growing KV cache.\n- 28 by 28 pixels: one Claude image token.\n\nDates that change your code, from the [deprecations page of OpenAI](https://developers.openai.com/api/docs/deprecations):\n\n- May 2026: organizations that never fine-tuned can no longer create fine-tuning jobs.\n- December 2026: no customer can create new fine-tuning jobs.\n- January 2027: fine-tuned GPT-4.x models shut down.\n- February 2027: `whisper-1` and `gpt-4o-transcribe` shut down.\n\nThe habit behind the dates: before you use a model name, a price or an endpoint, check the deprecations page of the provider. Three tools of this week change within one year.",
+   "body": "Numbers to have ready:\n\n- About 4 months: the average lag of open models behind closed ones ([Epoch AI](https://epoch.ai/data-insights/open-closed-eci-gap), May 2026).\n- 700 million monthly users: the threshold in the Llama 4 license.\n- 2 bytes per parameter in bf16, and about half a byte at 4 bits.\n- About 10 times: the learning rate of LoRA, compared with full fine-tuning.\n- About 0.4%: the share of a rank-8 patch in one 4,096 by 4,096 matrix.\n- About 0.9%: what rank 16 on every layer trains on Qwen3.5-2B. That is about 16.8 million numbers and 67 MB, because mlx-lm saves them as float32.\n- 8 of 32: the layers of `qwen3.5:4b` that keep a growing KV cache.\n- 28 by 28 pixels: one Claude image token.\n\nDates that change your code, from the [deprecations page of OpenAI](https://developers.openai.com/api/docs/deprecations):\n\n- May 2026: organizations that never fine-tuned can no longer create fine-tuning jobs.\n- December 2026: no customer can create new fine-tuning jobs.\n- January 2027: fine-tuned GPT-4.x models shut down.\n- February 2027: `whisper-1` and `gpt-4o-transcribe` shut down.\n\nThe habit behind the dates: before you use a model name, a price or an endpoint, check the deprecations page of the provider. Three tools of this section change within one year.",
    "refs": [
     {
      "title": "Open models lag state-of-the-art closed models by 4 months (Epoch AI)",
@@ -135,12 +135,12 @@
      "Run `uv run python w11/check_rebuild.py`.",
      "If a line says WRONG, check that function by hand with one of the numbers above."
     ],
-    "expect": "5 of 7 ok, with only `image_tokens` and `mask_card` still todo. The checker uses the numbers of the week. It checks 4.29 GB for the 8B example at 32k and the MLP shapes of Qwen3.5-2B. It also checks 96 steps for two epochs of 192 rows at a batch of 4."
+    "expect": "5 of 7 ok, with only `image_tokens` and `mask_card` still todo. The checker uses the numbers of this section. It checks 4.29 GB for the 8B example at 32k and the MLP shapes of Qwen3.5-2B. It also checks 96 steps for two epochs of 192 rows at a batch of 4."
    }
   },
   {
-   "h": "How it builds on Weeks 9 and 10",
-   "body": "This week plugs into Weeks 9 and 10 in four places:\n\n- A fine-tuning run is a long job. Run it as a Temporal activity whose heartbeats carry the current step, as in w09d5. The [Temporal docs](https://docs.temporal.io/encyclopedia/detecting-activity-failures) explain how a retry can resume: the new attempt reads the last step from the final heartbeat. Your training code then restarts from its latest checkpoint. Promote an adapter only after its eval passes.\n- A self-hosted model is a server that you now own. The tracing of w10d1, the guardrails of w10d2 and the cost controls of w10d5 still apply. Add authentication on the port ([Cisco's study of exposed servers](https://blogs.cisco.com/security/detecting-exposed-llm-servers-shodan-case-study-on-ollama)).\n- Images and transcripts carry card data. The PII masking of w10d4 runs before any log or third party sees them.\n- An open model is one more route for the model router of w10d5. Cheap local labels go one way, and hard cases go to a frontier model.\n\n**Promote a new adapter only when its eval beats the version that runs now.**\n\nNext, w12d1 starts the capstone: you pick and scope a project of your own.",
+   "h": "How it builds on two earlier sections",
+   "body": "This section plugs into two earlier sections, Advanced agents and Production, in four places:\n\n- A fine-tuning run is a long job. Run it as a Temporal activity whose heartbeats carry the current step, as in w09d5. The [Temporal docs](https://docs.temporal.io/encyclopedia/detecting-activity-failures) explain how a retry can resume: the new attempt reads the last step from the final heartbeat. Your training code then restarts from its latest checkpoint. Promote an adapter only after its eval passes.\n- A self-hosted model is a server that you now own. The tracing of w10d1, the guardrails of w10d2 and the cost controls of w10d5 still apply. Add authentication on the port ([Cisco's study of exposed servers](https://blogs.cisco.com/security/detecting-exposed-llm-servers-shodan-case-study-on-ollama)).\n- Images and transcripts carry card data. The PII masking of w10d4 runs before any log or third party sees them.\n- An open model is one more route for the model router of w10d5. Cheap local labels go one way, and hard cases go to a frontier model.\n\n**Promote a new adapter only when its eval beats the version that runs now.**\n\nNext, w12d1 starts the capstone: you pick and scope a project of your own.",
    "refs": [
     {
      "title": "Detecting activity failures (Temporal docs)",
@@ -166,7 +166,7 @@
    }
   }
  ],
- "analogy": "This week is the build-or-buy question that your team asks about any component:\n\n- A closed API is what you buy.\n- Open weights are what you build.\n- Fine-tuning changes what you built.\n\nThe analogy breaks in one place. A bought model never becomes yours. The vendor can still change or retire it, as the fine-tuning wind-down of OpenAI shows.",
+ "analogy": "This section is the build-or-buy question that your team asks about any component:\n\n- A closed API is what you buy.\n- Open weights are what you build.\n- Fine-tuning changes what you built.\n\nThe analogy breaks in one place. A bought model never becomes yours. The vendor can still change or retire it, as the fine-tuning wind-down of OpenAI shows.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
@@ -196,7 +196,7 @@
   {
    "lang": "python",
    "title": "w11/rebuild.py",
-   "src": "# w11/rebuild.py\n# Rebuild Week 11 from memory. Replace each `raise NotImplementedError` with your code,\n# then run:  uv run python w11/check_rebuild.py\n# Try not to look back at the lessons until every check says ok.\nimport math  # noqa: F401  (you will need it)\nimport re  # noqa: F401\n\n\ndef break_even_messages(api_price_per_m, tokens_per_message, gpu_dollars_per_month):\n    \"\"\"w11d1: messages a month at which a rented GPU costs the same as the API.\"\"\"\n    raise NotImplementedError\n\n\ndef weights_gb(params_billion, bits_per_weight):\n    \"\"\"w11d2: GB for the weights alone (1 GB = 1e9 bytes).\"\"\"\n    raise NotImplementedError\n\n\ndef kv_cache_gb(cache_layers, kv_heads, head_dim, tokens, parallel=1, bytes_per_value=2):\n    \"\"\"w11d2: GB for the KV cache. One key and one value per token, per layer that keeps a cache.\"\"\"\n    raise NotImplementedError\n\n\ndef lora_params(rank, shapes):\n    \"\"\"w11d4: trainable numbers for LoRA on layers given as [(d_in, d_out), ...].\"\"\"\n    raise NotImplementedError\n\n\ndef iters_for(epochs, rows, batch_size):\n    \"\"\"w11d5: the --iters value for mlx_lm.lora that gives this many passes over the data.\"\"\"\n    raise NotImplementedError\n\n\ndef image_tokens(width, height):\n    \"\"\"w11d6: Claude tokens for an image already within its tier's limits (28 by 28 patches).\"\"\"\n    raise NotImplementedError\n\n\ndef mask_card(text):\n    \"\"\"w11d6: replace a 13 to 16 digit card number, spaces or dashes allowed, with **** and its last 4.\"\"\"\n    raise NotImplementedError\n",
+   "src": "# w11/rebuild.py\n# Rebuild this section from memory. Replace each `raise NotImplementedError` with your code,\n# then run:  uv run python w11/check_rebuild.py\n# Try not to look back at the lessons until every check says ok.\nimport math  # noqa: F401  (you will need it)\nimport re  # noqa: F401\n\n\ndef break_even_messages(api_price_per_m, tokens_per_message, gpu_dollars_per_month):\n    \"\"\"w11d1: messages a month at which a rented GPU costs the same as the API.\"\"\"\n    raise NotImplementedError\n\n\ndef weights_gb(params_billion, bits_per_weight):\n    \"\"\"w11d2: GB for the weights alone (1 GB = 1e9 bytes).\"\"\"\n    raise NotImplementedError\n\n\ndef kv_cache_gb(cache_layers, kv_heads, head_dim, tokens, parallel=1, bytes_per_value=2):\n    \"\"\"w11d2: GB for the KV cache. One key and one value per token, per layer that keeps a cache.\"\"\"\n    raise NotImplementedError\n\n\ndef lora_params(rank, shapes):\n    \"\"\"w11d4: trainable numbers for LoRA on layers given as [(d_in, d_out), ...].\"\"\"\n    raise NotImplementedError\n\n\ndef iters_for(epochs, rows, batch_size):\n    \"\"\"w11d5: the --iters value for mlx_lm.lora that gives this many passes over the data.\"\"\"\n    raise NotImplementedError\n\n\ndef image_tokens(width, height):\n    \"\"\"w11d6: Claude tokens for an image already within its tier's limits (28 by 28 patches).\"\"\"\n    raise NotImplementedError\n\n\ndef mask_card(text):\n    \"\"\"w11d6: replace a 13 to 16 digit card number, spaces or dashes allowed, with **** and its last 4.\"\"\"\n    raise NotImplementedError\n",
    "run": "uv run python w11/check_rebuild.py"
   },
   {
@@ -214,9 +214,9 @@
  ],
  "kotlin": "Each function is a few lines of plain Kotlin, so rebuild one there too. A JUnit test with the same numbers as `check_rebuild.py` makes a quick drill:\n\n```kotlin\nfun kvCacheGb(layers: Int, kvHeads: Int, headDim: Int, tokens: Int,\n              parallel: Int = 1, bytesPerValue: Int = 2): Double =\n    2.0 * layers * kvHeads * headDim * bytesPerValue * tokens * parallel / 1e9   // 2 = one K and one V\n\n@Test fun cache() = assertEquals(4.29, kvCacheGb(32, 8, 128, 32_768), 0.01)\n```",
  "mistake": "The usual mistake: you review by rereading. It feels productive, and it tests nothing. Instead:\n\n1. Close the notes, and say the ten-line path out loud.\n2. Answer the worked interview question from memory.\n3. Reread only the lessons behind what you missed.",
- "tie_in": "Every choice of this week has a twin in your payments work:\n\n- Open against closed is build against buy.\n- Memory math is pool sizing.\n- Adapters are versioned migrations.",
+ "tie_in": "Every choice of this section has a twin in your payments work:\n\n- Open against closed is build against buy.\n- Memory math is pool sizing.\n- Adapters are versioned migrations.",
  "task": {
-  "title": "Rebuild the week from memory",
+  "title": "Rebuild the section from memory",
   "steps": [
    "Finish the seven functions in `w11/rebuild.py` without looking back.",
    "Run `uv run python w11/check_rebuild.py` until it prints 7 of 7 ok.",
@@ -227,7 +227,7 @@
    "Print the weights plus the cache, and whether the total fits in about 21 GB.",
    "Print the `--iters` value for 3 epochs over 500 rows at a batch of 4.",
    "Print the LoRA numbers for rank 8 on the MLP shapes of Qwen3.5-2B.",
-   "Without notes, say the ten-line path of the week out loud in under three minutes.",
+   "Without notes, say the ten-line path of the section out loud in under three minutes.",
    "Answer the worked interview question out loud. Then write a one-page answer with your own numbers.",
    "Commit your work: `git add -A && git commit -m \"w11d7\"`."
   ],
@@ -252,7 +252,7 @@
  ],
  "check": [
   {
-   "q": "Week 9: your fine-tuning job runs as a Temporal activity for three hours, and the worker crashes at hour two. What lets the retry resume near where it stopped?",
+   "q": "Durable agents: your fine-tuning job runs as a Temporal activity for three hours, and the worker crashes at hour two. What lets the retry resume near where it stopped?",
    "options": [
     "A long Start-To-Close timeout alone",
     "Heartbeats that carry the current step, read back by the retry",
@@ -263,7 +263,7 @@
    "why": "A heartbeat can carry progress, and a retried activity can read it and continue."
   },
   {
-   "q": "Week 10: a self-hosted model reads customer emails and can call a payment tool. What limits the damage if an email carries a prompt injection?",
+   "q": "Production: a self-hosted model reads customer emails and can call a payment tool. What limits the damage if an email carries a prompt injection?",
    "options": [
     "A higher temperature",
     "A bigger context window",
@@ -287,7 +287,7 @@
  ],
  "deeper": {
   "minutes": 15,
-  "body": "A challenge across three weeks: design a durable fine-tuning pipeline that uses Weeks 9, 10 and 11 together. Sketch it on paper or in Kotlin interfaces. You do not need to run it.\n\nThe workflow has five activities:\n\n1. Build the dataset. Pull labeled messages, and mask card numbers with the PII code of w10d4. Split by template or by date, so that the test set stays held out. Write to a versioned folder, so that a retry is safe.\n2. Train. Run `mlx_lm.lora` on a Mac worker, or `w11/colab/train_lora.py` on a GPU worker. Send a heartbeat every few steps with the current step and the checkpoint path. Set a Start-To-Close timeout, a short heartbeat timeout and a cap on the total time with Schedule-To-Close.\n3. Evaluate. Run `w11/eval_adapter.py` and the prompted baseline on the same held-out rows. Record both numbers and the adapter version in a trace (w10d1).\n4. Wait for approval. Send a signal to a person with the two numbers and a few sample outputs, as in the approval step of w09d4.\n5. Promote. Point the serving alias at the new adapter, and keep the old one for rollback.\n\nQuestions to answer in your sketch:\n\n- What makes each activity idempotent? Hint: versioned output paths and a run ID.\n- What happens if the evaluation shows a regression? The workflow stops, keeps the old adapter and logs why.\n- Where can a secret leak? Model tokens and dataset paths must not land in the workflow history.\n- How do you serve 20 such adapters? Use one base model with multi-LoRA serving.\n\nFor listening on the way to work, [TWIML #694](https://twimlai.com/go/694) with Hamel Husain covers real fine-tuning projects and their evals. The [talk of Ilan Bigio](https://www.youtube.com/watch?v=JfaLQqfXqPA) walks through SFT, DPO and RFT with cases, among them an intent classifier for a bank."
+  "body": "A challenge across three sections: design a durable fine-tuning pipeline that uses durable agents, production and fine-tuning together. Sketch it on paper or in Kotlin interfaces. You do not need to run it.\n\nThe workflow has five activities:\n\n1. Build the dataset. Pull labeled messages, and mask card numbers with the PII code of w10d4. Split by template or by date, so that the test set stays held out. Write to a versioned folder, so that a retry is safe.\n2. Train. Run `mlx_lm.lora` on a Mac worker, or `w11/colab/train_lora.py` on a GPU worker. Send a heartbeat every few steps with the current step and the checkpoint path. Set a Start-To-Close timeout, a short heartbeat timeout and a cap on the total time with Schedule-To-Close.\n3. Evaluate. Run `w11/eval_adapter.py` and the prompted baseline on the same held-out rows. Record both numbers and the adapter version in a trace (w10d1).\n4. Wait for approval. Send a signal to a person with the two numbers and a few sample outputs, as in the approval step of w09d4.\n5. Promote. Point the serving alias at the new adapter, and keep the old one for rollback.\n\nQuestions to answer in your sketch:\n\n- What makes each activity idempotent? Hint: versioned output paths and a run ID.\n- What happens if the evaluation shows a regression? The workflow stops, keeps the old adapter and logs why.\n- Where can a secret leak? Model tokens and dataset paths must not land in the workflow history.\n- How do you serve 20 such adapters? Use one base model with multi-LoRA serving.\n\nFor listening on the way to work, [TWIML #694](https://twimlai.com/go/694) with Hamel Husain covers real fine-tuning projects and their evals. The [talk of Ilan Bigio](https://www.youtube.com/watch?v=JfaLQqfXqPA) walks through SFT, DPO and RFT with cases, among them an intent classifier for a bank."
  },
  "sources": [
   {
@@ -326,9 +326,9 @@
   }
  ],
  "iso": {
-  "intro": "Step through the week as one answer to an interview question. Then match symptoms to fixes, size a cache by hand, and connect the week to durable agents and production.",
+  "intro": "Step through the section as one answer to an interview question. Then match symptoms to fixes, size a cache by hand, and connect the section to durable agents and production.",
   "learn": [
-   "The week as one path, from choosing a model to serving it",
+   "The section as one path, from choosing a model to serving it",
    "Which symptom points to which fix in training",
    "Which symptom points to which lever in serving",
    "How to size a KV cache by hand",
@@ -337,13 +337,13 @@
   ],
   "steps": [
    {
-    "t": "The week in one path",
+    "t": "The section in one path",
     "sec": 0,
     "b": "Choose and run a model, change it with clean data and LoRA, then feed and serve it.",
     "c": [
      "insight",
      "Key idea",
-     "Each stop on the path is one lesson of this week."
+     "Each stop on the path is one lesson of this section."
     ]
    },
    {

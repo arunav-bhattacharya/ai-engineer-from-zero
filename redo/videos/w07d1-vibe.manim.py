@@ -98,7 +98,7 @@ class VibeCheck(Scene):
         hd = T("The answers read well.", 40, GREEN).to_edge(UP, buff=1.2)
         self.go(s, 0, Write(hd))
         items = [(1, "You tried only your own questions: your assumptions.", GOLD), (2, "You remember two good answers, and forget the odd third.", GOLD),
-                 (3, "Last week's questions never ran again: nobody saw what broke.", RED), (4, "Next month: better or worse? No data.", RED)]
+                 (3, "Your earlier questions never ran again: nobody saw what broke.", RED), (4, "Next month: better or worse? No data.", RED)]
         lst = VGroup(*[T(t, 32, c) for _, t, c in items]).arrange(DOWN, aligned_edge=LEFT, buff=0.5).shift(DOWN * 0.4)
         for k, (ln, _, _) in enumerate(items):
             self.go(s, ln, FadeIn(lst[k], shift=UP * 0.15), rt=0.6)

@@ -75,7 +75,7 @@
     if (s === 0) {
       over += say(-162, 'When does AutoPay run?', 'person', null, 0) + say(-128, 'How much is the late fee?', 'person', null, 0) + say(-94, 'Can I pay with my other credit card?', 'person', null, 0);
       if (at(1)) over += note(TOP, '3 answers look fine: ship it', 'mint', 1);
-      if (at(3)) over += note(LOW, 'last week: the old questions never ran again', 'danger', 3);
+      if (at(3)) over += note(LOW, 'the earlier questions never ran again', 'danger', 3);
       if (now(0)) go('yb', 'q', 'req');
       if (now(1)) go('yb', 'a', 'back', { back: true });
     }

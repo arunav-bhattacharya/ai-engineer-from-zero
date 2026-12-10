@@ -80,7 +80,7 @@
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); };
     var say = function (where, text, from, tail, k) { return S({ x: where.x, y: where.y, text: text, from: from, tail: tail, max: 240, enter: now(k) }); };
     if (s === 0) {
-      over += note(b, 0, ROW[0], 'Week 8: all state in memory', 'sand');
+      over += note(b, 0, ROW[0], 'Your loop: all state in memory', 'sand');
       if (now(0)) over += say(ASK, 'Pay $84.20 to City Power?', 'bot', 'bl', 0);
       if (at(1)) over += note(b, 1, ROW[1], 'A deploy restarts the process', 'danger');
       if (at(1)) over += note(b, 1, ROW[2], 'Gone: messages, the wait', 'danger');

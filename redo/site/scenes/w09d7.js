@@ -18,8 +18,8 @@
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var STEPS = [
     { t: 'One agent, from demo to production', short: 'The team', sec: 0 },
-    { t: 'From one agent to a team', short: 'Weeks 7 and 8', sec: 1 },
-    { t: 'Built on Weeks 7 and 8', short: 'Numbers', sec: 2 },
+    { t: 'From one agent to a team', short: 'Earlier sections', sec: 1 },
+    { t: 'Built on earlier sections', short: 'Numbers', sec: 2 },
     { t: 'Numbers worth remembering', short: 'Debates', sec: 3 },
     { t: 'Where the evidence disagrees', short: '', sec: 4 }
   ];
@@ -114,10 +114,10 @@
       D.Tool({ x: W.tool.x, y: W.tool.y, highlight: false }) + db(W.pay, now(1)) +
       (at(2) ? D.Gauge({ x: W.cap.x, y: W.cap.y, value: .8, highlight: now(2), enter: now(2) }) : '') +
       (at(3) ? D.Form({ x: W.check.x, y: W.check.y, title: 'end state', rows: rows, highlight: now(3), enter: now(3) }) : '');
-    var over = name(W.srv, 'Temporal: retries', now(0) ? 'mint' : 'plain') + name(W.key, 'Idempotency key: Week 8', now(0) ? 'mint' : 'sand') +
+    var over = name(W.srv, 'Temporal: retries', now(0) ? 'mint' : 'plain') + name(W.key, 'Idempotency key: Tools and agents', now(0) ? 'mint' : 'sand') +
       name(W.tool, 'Payment tool') + name(W.pay, at(1) ? 'Payments: 1 row' : 'Payments table', now(1) ? 'mint' : 'plain');
     if (at(2)) over += name(W.cap, 'Step cap: 8 model calls', now(2) ? 'mint' : 'sand');
-    if (at(3)) over += name(W.check, 'End-state check: Week 7', now(3) ? 'mint' : 'plain');
+    if (at(3)) over += name(W.check, 'End-state check: Evals', now(3) ? 'mint' : 'plain');
     over += note(b, 0, ROW[0], 'A retry sends the same key', 'sand');
     if (at(1)) over += note(b, 1, ROW[1], 'Same key: no second payment', 'mint');
     if (at(2)) over += note(b, 2, ROW[2], 'MAX_STEPS = 8, still in the workflow', 'ink');

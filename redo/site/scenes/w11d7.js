@@ -1,5 +1,5 @@
 /* w11d7 · Review: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   The week as one zigzag path: the dataset -(V)-> the open model -(U)-> the eval against the baseline -(V)-> the
+   The section as one zigzag path: the dataset -(V)-> the open model -(U)-> the eval against the baseline -(V)-> the
    approval gate -(U)-> your server. The customer talks to the server along -V, and the server runs on a GPU along U.
    The model's name sits above the flat chip, so no link crosses it.
    Step 1 walks the path; step 2 lights the training half with its symptoms; step 3 the serving half with its levers;
@@ -13,7 +13,7 @@
     app: G.app(84, 56), cust: G.person(196, 0), gpu: G.gpu(196, 112), globe: G.globe(-28, 84), log: G.ledger(-140, -56)
   };
   var STEPS = [
-    { t: 'The week in one path', short: 'Training symptoms', sec: 0 },
+    { t: 'The section in one path', short: 'Training symptoms', sec: 0 },
     { t: 'Training symptoms', short: 'Serving symptoms', sec: 1 },
     { t: 'Serving symptoms', short: 'A cache by hand', sec: 1 },
     { t: 'A cache by hand', short: 'Dates that change your code', sec: 2 },
@@ -135,7 +135,7 @@
       if (now(2)) m.go('ga', 'a3', 'back');
     }
     return { links: links, ents: ents, packets: m.pk(), over: over, anims: m.anims,
-      label: 'The week as one path on an isometric floor: a clean dataset trains a LoRA adapter on an open model, an eval compares it with the prompted baseline, a person approves it, and your server runs it on a GPU for the customer. Symptoms in training and serving each point to one fix.' };
+      label: 'The section as one path on an isometric floor: a clean dataset trains a LoRA adapter on an open model, an eval compares it with the prompted baseline, a person approves it, and your server runs it on a GPU for the customer. Symptoms in training and serving each point to one fix.' };
   }
   // Readouts: questions a newcomer would ask, answered in plain words.
   function chips(s, b) {

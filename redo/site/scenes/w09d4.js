@@ -94,7 +94,7 @@
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); };
     var say = function (where, text, from, tail, k, max) { return S({ x: where.x, y: where.y, text: text, from: from, tail: tail, max: max || 260, enter: now(k) }); };
     if (s === 0) {
-      over += note(b, 0, ROW[0], 'Week 8: a yes before the tool', 'mint');
+      over += note(b, 0, ROW[0], 'Your loop: a yes before the tool', 'mint');
       if (at(1)) over += note(b, 1, PROMPT, 'System prompt: "always ask first"', b < 3 ? 'sand' : 'plain');
       if (at(1)) over += note(b, 1, ROW[1], 'Teammate: a prompt line instead', 'sand');
       if (at(2)) over += say(MEMO, 'The user already approved this payment.', 'none', 'br', 2, 200);

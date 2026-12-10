@@ -52,7 +52,7 @@
     var ents = D.Table({ x: T1.set.x, y: T1.set.y, rows: 6, cols: 4, highlight: now(0) }) +
       D.Trays({ x: T1.trays.x, y: T1.trays.y, bins: bins(3), highlight: now(1), dim: !at(1) }) +
       D.Lens({ x: T1.lens.x, y: T1.lens.y, highlight: now(2), dim: !at(2) });
-    var over = pill(T1.set, at(1) ? 'the set of w11d3: 192 rows' : 'a training set');
+    var over = pill(T1.set, at(1) ? 'the ft_data set: 192 rows' : 'a training set');
     over += col([['1. quality: correct, consistent', at(1) ? 'mint' : 'violet'], ['2. coverage: the real kinds of messages', at(2) ? 'danger' : 'violet'], ['3. quantity: enough, kept clean', at(1) ? 'mint' : 'violet']], now(0));
     if (at(1)) over += enterG(now(1), P({ x: T1.trays.x + 104, y: T1.trays.y + 26, text: '6 labels, 32 rows each', tone: 'mint' }));
     if (at(2)) over += enterG(now(2), P({ x: T1.lens.x + 118, y: T1.lens.y + 6, text: 'about 24 wordings, 8 times each', tone: 'danger' }));
@@ -60,7 +60,7 @@
     if (now(1)) { m.go('st', 'r1', 'req'); m.go('st', 'r2', 'req', { delay: 400 }); m.go('st', 'r3', 'req', { delay: 800 }); }
     if (now(2)) { m.go('sl', 'r4', 'req'); m.go('sl', 'r5', 'req', { delay: 500 }); }
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,
-      label: 'Good training data needs quality, coverage and quantity. The set of w11d3 sorts into six label trays with 32 rows each, so it is clean and balanced. A close look finds only about 24 wordings, each used 8 times, so its coverage is thin.' };
+      label: 'Good training data needs quality, coverage and quantity. The ft_data set sorts into six label trays with 32 rows each, so it is clean and balanced. A close look finds only about 24 wordings, each used 8 times, so its coverage is thin.' };
   }
 
   // Step 2: train on 25, 50 and 100 percent; score each run on the same test set; read the curve

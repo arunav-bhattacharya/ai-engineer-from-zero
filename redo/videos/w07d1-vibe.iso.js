@@ -58,7 +58,7 @@
         fade(D.Table({ x: B.old.x, y: B.old.y, rows: 6, cols: 3, status: ['ok', 'ok', 'bad', 'ok', 'ok', 'ok'], highlight: lt >= L[3] && lt < L[4] }), inA(lt, L[3])) +
         bot(B.bot, lt < L[1]) + you(B.you, 'left', lt >= L[0] && lt < L[1]);
       var over = name(B.you, 'You', 'user') + name(B.bot, 'Bill-pay bot', 'zap') +
-        fade(name(B.set, 'Real questions', 'file'), inA(lt, L[1])) + fade(name(B.old, 'Last week: not run again', 'clock', 'danger'), inA(lt, L[3]));
+        fade(name(B.set, 'Real questions', 'file'), inA(lt, L[1])) + fade(name(B.old, 'Earlier set: not run again', 'clock', 'danger'), inA(lt, L[3]));
       over += fade(P({ x: 56, y: -66, text: 'the answers read well', tone: 'mint' }), span(lt, L[0], L[1]));
       over += fade(P({ x: -84, y: -150, text: 'you tried 3: your own assumptions', tone: 'violet' }), inA(lt, L[1]));
       var forget = lt >= L[2] + 2 ? .25 : 1;

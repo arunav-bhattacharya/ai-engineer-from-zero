@@ -68,12 +68,12 @@
       name(W.gate, last ? 'Approvals: your gate' : 'Approval pause', hi.gate ? 'mint' : 'plain');
     if (parts) over += name(W.rcpt, last ? 'Prompt log' : b === 3 ? 'Request log' : 'Tracing', hi.rcpt ? 'mint' : 'plain');
     if (!last && parts) over += name(W.state, 'State and memory', hi.state ? 'mint' : 'plain') + name(W.mate, 'Refunds agent', hi.mate ? 'mint' : 'plain');
-    if (last) over += name(W.srv, 'Durability: Temporal', hi.srv ? 'mint' : 'plain') + name(W.eval, 'Evals: Week 7', hi.eval ? 'mint' : 'plain');
+    if (last) over += name(W.srv, 'Durability: Temporal', hi.srv ? 'mint' : 'plain') + name(W.eval, 'Evals: your suite', hi.eval ? 'mint' : 'plain');
     var k = kit();
     if (!last) {
-      over += note(b, 0, ROW[0], 'Loop: w08d3', 'sand');
-      over += note(b, 0, ROW[1], 'Gate: w09d4', 'sand');
-      over += note(b, 0, ROW[2], 'Durable run: w09d5', 'sand');
+      over += note(b, 0, ROW[0], 'Loop: by hand', 'sand');
+      over += note(b, 0, ROW[1], 'Gate: a human says yes', 'sand');
+      over += note(b, 0, ROW[2], 'Durable run: Temporal', 'sand');
       if (at(1)) over += note(b, 1, ROW[3], 'One import: five parts', 'violet');
       if (at(2)) over += note(b, 2, ROW[4], 'A tool you never wrote', 'danger');
       if (at(3)) over += note(b, 3, ROW[5], 'The log shows it', 'mint');
@@ -86,8 +86,8 @@
       over += note(b, 0, ROW[0], 'Your own loop', 'sand');
       over += note(b, 0, ROW[1], 'LangGraph', 'sand');
       over += note(b, 0, ROW[2], 'An agent SDK', 'sand');
-      if (at(1)) over += note(b, 1, ROW[3], 'Approvals: w09d4', 'mint');
-      if (at(2)) over += note(b, 2, ROW[4], 'Durability: w09d5, evals', 'mint');
+      if (at(1)) over += note(b, 1, ROW[3], 'Approvals: a human says yes', 'mint');
+      if (at(2)) over += note(b, 2, ROW[4], 'Durability: Temporal, evals', 'mint');
       if (at(3)) over += note(b, 3, ROW[5], 'Every prompt: logged', 'mint');
       if (now(0)) { k.go('lb', 'q', 'req', { back: true }); k.go('lb', 'a', 'back', { delay: 1100 }); }
       if (now(1)) { k.go('bg', 't', 'poison', { duration: 900 }); }

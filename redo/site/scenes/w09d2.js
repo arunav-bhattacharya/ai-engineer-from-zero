@@ -1,6 +1,6 @@
 /* w09d2 · Build an MCP server: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   The MCP server (a power strip, as in w09d1) sits in the middle and wraps the Week 8 tools:
-   Server -(U, 10)-> Week 8 tools -(V, 8)-> billpay.db. Claude Desktop, the host, sits on the other side of the U line:
+   The MCP server (a power strip, as in w09d1) sits in the middle and wraps the bill-pay tools:
+   Server -(U, 10)-> bill-pay tools -(V, 8)-> billpay.db. Claude Desktop, the host, sits on the other side of the U line:
    Host -(U, 12)-> Server, with its model (Host -(V, 10)-> Model) and its user (User -(U, 10)-> Host).
    The host log hangs off the host along -V. Two spots on the V line through the server change per step:
    down-left, the 2025 tutorial (step 2) or the MCP Inspector (step 4); up-right, mcp_check.py (step 4) or the
@@ -19,7 +19,7 @@
   // the notes in a column on the right (x 230 to 430 is empty above the database)
   var ASK = { x: -128, y: -194 }, ANS = { x: 330, y: -186 },
     TOP = { x: 330, y: -140 }, MID = { x: 330, y: -106 }, NOTE_R = { x: 330, y: -72 }, NOTE_R2 = { x: 330, y: -38 };
-  var NAMES = { srv: 'billpay_mcp.py', tools: 'Week 8 tools', db: 'billpay.db', host: 'Claude Desktop (host)', llm: 'Model', user: 'User',
+  var NAMES = { srv: 'billpay_mcp.py', tools: 'Bill-pay tools', db: 'billpay.db', host: 'Claude Desktop (host)', llm: 'Model', user: 'User',
     log: 'Host log', tut: '2025 tutorial', insp: 'MCP Inspector', check: 'mcp_check.py', mate: 'Teammate (u-200)' };
   var STEPS = [
     { t: 'Three functions become three tools', short: 'v2 rename', sec: 0 },
@@ -88,11 +88,11 @@
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1200 }, o || {})]); };
     if (s === 0) {
-      over += note(TOP, 'Week 8: two halves, by hand', 'sand', 0);
+      over += note(TOP, 'Before MCP: two halves, by hand', 'sand', 0);
       if (at(1)) over += note(MID, '@mcp.tool() on each function', 'violet', 1);
       if (at(2)) over += note(NOTE_R, 'docstring → description', 'violet', 2);
       if (at(2)) over += note(NOTE_R2, 'type hints → input schema', 'violet', 2);
-      if (at(3)) over += note({ x: O.tools.x + 150, y: G.under(O.tools) + 26 }, 'the rules stay in Week 8 code', 'mint', 3);
+      if (at(3)) over += note({ x: O.tools.x + 150, y: G.under(O.tools) + 26 }, 'the rules stay in the tool code', 'mint', 3);
       if (now(0)) go('td', 'd', 'msg', { back: true });
       if (now(2)) go('hs', 'l', 'msg', { back: true });
       if (now(3)) { go('hs', 'c', 'mine'); go('st', 'c2', 'mine', { delay: 1200 }); }
@@ -147,13 +147,13 @@
       if (now(2)) { go('ms', 'b', 'mine', { duration: 1000 }); go('st', 'b2', 'mine', { delay: 1000, duration: 1000 }); go('st', 'b3', 'poison', { back: true, delay: 2000, duration: 1000 }); go('ms', 'b4', 'poison', { back: true, delay: 3000, duration: 1000 }); }
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
-      label: 'An MCP server on an isometric floor. The server, drawn as a power strip, wraps the Week 8 bill-pay tools and their database. Claude Desktop, the host, connects to it with its model and its user. Per step, a 2025 tutorial, a test script, the MCP Inspector, the host log or the agent of a teammate join the picture.' };
+      label: 'An MCP server on an isometric floor. The server, drawn as a power strip, wraps the bill-pay tools and their database. Claude Desktop, the host, connects to it with its model and its user. Per step, a 2025 tutorial, a test script, the MCP Inspector, the host log or the agent of a teammate join the picture.' };
   }
   // Readouts: questions a newcomer would ask, answered in plain words.
   function chips(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var schema = s === 0 && b < 1 ? ['You write it by hand', 'warn'] : ['The function itself', 'good'];
-    var user = s < 2 ? ['Your code, as in Week 8', 'good'] : s === 5 && b >= 2 ? ['Each caller: u-100 or u-200', 'good'] : ['The launcher: u-100', 'good'];
+    var user = s < 2 ? ['Your code, as before MCP', 'good'] : s === 5 && b >= 2 ? ['Each caller: u-100 or u-200', 'good'] : ['The launcher: u-100', 'good'];
     var third = [
       ['What does the model read?', b < 1 ? 'A schema that you wrote' : 'Your docstring, word for word', b < 1 ? 'warn' : 'good'],
       ['Does the tutorial run?', b < 1 ? 'No: ModuleNotFoundError' : 'Yes, with MCPServer', b < 1 ? 'bad' : 'good'],

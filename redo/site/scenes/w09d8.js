@@ -182,7 +182,7 @@
 
   // ---- Step 5: one request, four builds ----
   var B = [G.receipt(-252, 84), G.receipt(-140, 28), G.receipt(-28, -28), G.receipt(84, -84)];
-  var BN = ['Week 8 loop', 'LangGraph', 'CrewAI crew', 'Group chat'];
+  var BN = ['Your loop', 'LangGraph', 'CrewAI crew', 'Group chat'];
   function four(b) {
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var ents = '', over = '';
@@ -193,13 +193,13 @@
       over += name(B[i], BN[i] + ': 3 calls', h ? (b === 3 && i === 2 ? 'danger' : 'mint') : 'plain');
     }
     over += S({ x: -250, y: -150, text: 'Pay my power bill in full on its due date.', from: 'person', tail: 'none', enter: now(0) });
-    over += note(b, 0, ROW[0], 'Week 8 loop: every prompt is yours', 'mint');
+    over += note(b, 0, ROW[0], 'Your loop: every prompt is yours', 'mint');
     if (at(1)) over += note(b, 1, ROW[1], 'LangGraph: a pause for approval', 'violet');
     if (at(2)) over += note(b, 2, ROW[2], 'Crew: plus its task wording', 'sand');
     if (at(3)) over += note(b, 3, ROW[3], 'Crew: about 2x the prompt text', 'danger');
     if (at(3)) over += note(b, 3, ROW[4], 'Same calls: the team saved nothing', 'sand');
     return { links: '', ents: ents, over: over,
-      label: 'One request and four receipts on an isometric floor, one for each build: the Week 8 loop, LangGraph, a CrewAI crew and a group chat. Each shows about three model calls; the crew receipt is twice as long.' };
+      label: 'One request and four receipts on an isometric floor, one for each build: your own loop, LangGraph, a CrewAI crew and a group chat. Each shows about three model calls; the crew receipt is twice as long.' };
   }
 
   // ---- Step 6 (flat): team or one agent ----

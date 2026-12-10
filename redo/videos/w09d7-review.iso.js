@@ -1,6 +1,6 @@
 /* House 3D frames for "One path to production: the recap" (w09d7-review).
    draw(t) renders the frame at time t from window.TL alone. Every scene is iso:
-   - The question (ask): the interviewer asks you on U; the five pieces of the week appear on one U line, then join.
+   - The question (ask): the interviewer asks you on U; the five pieces of the section appear on one U line, then join.
    - The analogy (demo): your laptop service in the middle; MCP (V), the gate (U), Temporal (-U) and the agent (-V)
      join it one by one as the parts of production.
    - One pass (path): the customer asks one agent (U); the agent reaches its MCP tools (V) and the gate (U); the gate
