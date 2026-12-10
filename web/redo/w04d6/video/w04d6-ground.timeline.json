@@ -1,22 +1,22 @@
 {
  "slug": "w04d6-ground",
  "title": "Sources in, a safe way out, and checked quotes",
- "duration": 231.218,
+ "duration": 202.968,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 20.4,
+   "end": 18.7,
    "lines": [
     {
-     "start": 0.8,
-     "end": 7.059,
+     "start": 0.4,
+     "end": 6.659,
      "text": "A customer asks the bill-pay bot: if I pay at eleven at night, does it count as on time?"
     },
     {
-     "start": 8.459,
-     "end": 19.2,
+     "start": 7.359,
+     "end": 16.8,
      "text": "With no sources in the prompt, the bot says: yes, payments before midnight count. It sounds right. Is it true? Pause, and make a guess."
     }
    ]
@@ -24,22 +24,22 @@
   {
    "id": "witness",
    "beat": "ANALOGY + MAP",
-   "start": 20.4,
-   "end": 48.427,
+   "start": 18.7,
+   "end": 42.777,
    "lines": [
     {
-     "start": 21.2,
-     "end": 26.485,
+     "start": 19.1,
+     "end": 24.035,
      "text": "Not even the bot knows. The model filled a gap in the prompt with a likely rule."
     },
     {
-     "start": 27.435,
-     "end": 37.612,
+     "start": 24.435,
+     "end": 33.912,
      "text": "Think of a witness in a billing dispute. A good investigator says: answer only from these documents, and point to the line. And the witness can say: I do not know."
     },
     {
-     "start": 38.562,
-     "end": 47.227,
+     "start": 34.312,
+     "end": 42.177,
      "text": "Map it. The witness is the model, and the documents are the sources. The line is a quote, and the investigator is your code."
     }
    ]
@@ -47,27 +47,27 @@
   {
    "id": "ground",
    "beat": "NAME + SHOW",
-   "start": 48.427,
-   "end": 85.408,
+   "start": 42.777,
+   "end": 75.508,
    "lines": [
     {
-     "start": 49.227,
-     "end": 59.297,
+     "start": 43.177,
+     "end": 52.897,
      "text": "Grounding fixes this: you give the model the facts, and tell it to answer only from them. Retrieval-augmented generation, or RAG, builds on this idea."
     },
     {
-     "start": 60.247,
-     "end": 67.694,
+     "start": 53.297,
+     "end": 60.294,
      "text": "Put each source in a tagged block with an id. Then tell the model plainly to answer only from the sources above."
     },
     {
-     "start": 68.644,
-     "end": 77.206,
+     "start": 60.694,
+     "end": 68.906,
      "text": "Ask it to cite the source id for each claim. And say what to do when sources conflict, such as: prefer the newest policy."
     },
     {
-     "start": 78.356,
-     "end": 84.208,
+     "start": 69.406,
+     "end": 74.908,
      "text": "Now the answer follows the real rule. A payment after eight at night posts the next business day."
     }
    ]
@@ -75,22 +75,22 @@
   {
    "id": "out",
    "beat": "GUARDRAIL",
-   "start": 85.408,
-   "end": 114.752,
+   "start": 75.508,
+   "end": 101.702,
    "lines": [
     {
-     "start": 86.208,
-     "end": 94.647,
+     "start": 75.908,
+     "end": 83.997,
      "text": "Then give the model a safe way out. Anthropic says that permission to say I do not know can drastically reduce false information."
     },
     {
-     "start": 95.597,
-     "end": 104.352,
+     "start": 84.397,
+     "end": 92.802,
      "text": "Give an exact fallback phrase, such as: I do not have that information. Say when to use it, and say that the phrase is allowed."
     },
     {
-     "start": 105.302,
-     "end": 113.552,
+     "start": 93.202,
+     "end": 101.102,
      "text": "Spot the phrase in code, and send the user to a human. Log every fallback, because those questions tell you which docs to write next."
     }
    ]
@@ -98,22 +98,22 @@
   {
    "id": "quotes",
    "beat": "SHOW",
-   "start": 114.752,
-   "end": 145.761,
+   "start": 101.702,
+   "end": 128.761,
    "lines": [
     {
-     "start": 115.552,
-     "end": 125.434,
+     "start": 102.102,
+     "end": 111.284,
      "text": "The witness picture breaks at one point. A human witness usually knows when they guess. A model often does not, so the check lives in your code."
     },
     {
-     "start": 126.384,
-     "end": 137.541,
+     "start": 111.684,
+     "end": 122.041,
      "text": "For long documents, Anthropic suggests two steps. First, the model copies word-for-word quotes that bear on the question. Then it answers only from those quotes."
     },
     {
-     "start": 138.491,
-     "end": 144.561,
+     "start": 122.441,
+     "end": 128.161,
      "text": "The exact words now sit right before the answer, so the answer builds on them. And code can check them."
     }
    ]
@@ -121,22 +121,22 @@
   {
    "id": "check",
    "beat": "SHOW",
-   "start": 145.761,
-   "end": 175.247,
+   "start": 128.761,
+   "end": 154.647,
    "lines": [
     {
-     "start": 146.561,
-     "end": 153.874,
+     "start": 129.161,
+     "end": 136.024,
      "text": "Ask for the quotes in a JSON field, before the answer. Then check in code that each quote really appears in the sources."
     },
     {
-     "start": 154.824,
-     "end": 164.11,
+     "start": 136.424,
+     "end": 145.01,
      "text": "A quote not found in the sources is a red flag. Block the answer, and fall back. Ask for short quotes, because long quotes tend to get reworded."
     },
     {
-     "start": 165.06,
-     "end": 174.047,
+     "start": 145.41,
+     "end": 154.047,
      "text": "For the question about eleven at night, the quote is: later payments post the next business day. It matches the source, so the customer sees the answer."
     }
    ]
@@ -144,17 +144,17 @@
   {
    "id": "cite",
    "beat": "SHOW",
-   "start": 175.247,
-   "end": 194.333,
+   "start": 154.647,
+   "end": 171.383,
    "lines": [
     {
-     "start": 176.047,
-     "end": 184.883,
+     "start": 155.047,
+     "end": 163.533,
      "text": "Claude also has a built-in Citations feature. The reply carries the cited text and its location, and the cited text does not count as output tokens."
     },
     {
-     "start": 186.033,
-     "end": 193.133,
+     "start": 164.033,
+     "end": 170.783,
      "text": "But Citations cannot go with structured outputs in the same call. Such a call returns a four hundred error."
     }
    ]
@@ -162,17 +162,17 @@
   {
    "id": "holiday",
    "beat": "PREDICT + SHOW",
-   "start": 194.333,
-   "end": 208.973,
+   "start": 171.383,
+   "end": 183.973,
    "lines": [
     {
-     "start": 195.133,
-     "end": 200.357,
+     "start": 171.783,
+     "end": 177.007,
      "text": "Now ask a question that the source does not cover: does a payment on a public holiday count?"
     },
     {
-     "start": 201.757,
-     "end": 207.773,
+     "start": 177.707,
+     "end": 183.373,
      "text": "The grounded bot returns the fallback phrase. Your code spots it, and offers a human agent instead of a guess."
     }
    ]
@@ -180,22 +180,22 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 208.973,
-   "end": 231.218,
+   "start": 183.973,
+   "end": 202.968,
    "lines": [
     {
-     "start": 209.773,
-     "end": 215.821,
+     "start": 184.373,
+     "end": 190.071,
      "text": "So, back to eleven at night. The bot guessed, because it had no sources and no way out."
     },
     {
-     "start": 216.771,
-     "end": 224.884,
+     "start": 190.471,
+     "end": 197.784,
      "text": "Sources with ids in the prompt. A safe way out. And every quote checked in code, before anyone sees the answer."
     },
     {
-     "start": 225.834,
-     "end": 230.018,
+     "start": 198.184,
+     "end": 202.368,
      "text": "Next, we take exact values from your systems, and count the wrong answers."
     }
    ]

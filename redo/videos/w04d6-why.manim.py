@@ -89,7 +89,9 @@ class WhyModelsGuess(Scene):
         self.go(s, 0, FadeIn(ask), FadeIn(bot), GrowArrow(a), rt=0.9)
         self.travel(a, GOLD, 0.8)
         q = T("So why does it not just say so?", 48).to_edge(UP, buff=1.2)
-        self.go(s, 1, Write(q))
+        # drawn ahead of the short last line, so the scene is complete 1.6 s before it ends
+        self.until(self.line(s, 1) - 0.2)
+        self.play(Write(q), run_time=0.5)
         self.close(s)
 
         # 2 · A fee nobody wrote
