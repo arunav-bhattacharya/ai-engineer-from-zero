@@ -7,8 +7,8 @@ import json
 import sys
 
 CONFIGS = {   # fields copied from each model's config.json on Hugging Face
-    "Llama 3 8B": {"num_hidden_layers": 32, "num_attention_heads": 32, "num_key_value_heads": 8, "hidden_size": 4096},
-    "Llama 3 70B": {"num_hidden_layers": 80, "num_attention_heads": 64, "num_key_value_heads": 8, "hidden_size": 8192},
+    "Llama 3.1 8B": {"num_hidden_layers": 32, "num_attention_heads": 32, "num_key_value_heads": 8, "hidden_size": 4096},
+    "Llama 3.1 70B": {"num_hidden_layers": 80, "num_attention_heads": 64, "num_key_value_heads": 8, "hidden_size": 8192},
     "OPT 13B": {"num_hidden_layers": 40, "num_attention_heads": 40, "num_key_value_heads": 40, "hidden_size": 5120},
 }
 BYTES = 2                        # bf16 or fp16
@@ -28,8 +28,8 @@ def per_token(c):
 def show(name, c):
     kv, full = per_token(c)
     sizes = "  ".join(f"{n // 1024}k: {kv * n / 2**30:5.1f} GiB" for n in CONTEXTS)
-    print(f"{name:12} {kv / 1024:5.0f} KiB/token   one KV head per query head: {full / 1024:5.0f} KiB ({full // kv}x)")
-    print(f"{'':12} one request at {sizes}")
+    print(f"{name:13} {kv / 1024:5.0f} KiB/token   one KV head per query head: {full / 1024:5.0f} KiB ({full // kv}x)")
+    print(f"{'':13} one request at {sizes}")
 
 
 if len(sys.argv) > 1:
