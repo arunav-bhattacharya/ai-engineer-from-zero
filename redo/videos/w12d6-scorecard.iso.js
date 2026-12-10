@@ -53,10 +53,10 @@
     return { links: l1.svg + l2.svg, ents: r[0].ent + r[1].ent + r[2].ent, packets: pk, over: r[0].name + r[1].name + r[2].name };
   }
   // bars(lt, T, bars, cap): a source table at (-252, -14) -(U)-> an Odds chart at (-84, 70), caption pill below the chart.
-  function bars(lt, T, B, cap, hiT) {
-    var tab = G.table(-252, -14, T.rows || 3, 1), od = G.odds(-84, 70, Math.max(1, B.length), 4), a = D.Connect(tab, od, {});
-    var ents = D.Table({ x: tab.x, y: tab.y, rows: T.rows || 3, cols: 1, highlight: hiT }) + D.Odds({ x: od.x, y: od.y, gap: 4, max: 110, pct: T.pct !== false, bars: B });
-    var over = name(tab, T.n, T.icon, null, -44) + (cap ? P({ x: od.x + 70, y: od.y + 62, text: cap, tone: 'plain' }) : '');
+  function bars(lt, T, B, cap, hiT, ax) {
+    var tab = G.table(-252, -14, T.rows || 3, 1), od = G.odds(-84, 70, Math.max(1, B.length), 4, ax || 'V'), a = D.Connect(tab, od, {});
+    var ents = D.Table({ x: tab.x, y: tab.y, rows: T.rows || 3, cols: 1, highlight: hiT }) + D.Odds({ x: od.x, y: od.y, axis: ax || 'V', gap: 4, max: 110, pct: T.pct !== false, bars: B });
+    var over = name(tab, T.n, T.icon, null, -44) + (cap ? P({ x: ax === 'U' ? od.x - 28 : od.x + 70, y: od.y + 62, text: cap, tone: 'plain' }) : '');
     return { links: a.svg, ents: ents, packets: loop(a.pts, lt, .3, 99, 1.3, 'msg', false, 'rect'), over: over };
   }
   // mk(spec) turns one SPEC entry into a scene function. Times are [line, fraction of that line]; hi: a line index
@@ -75,7 +75,7 @@
       var r;
       if (sp.bars) {
         var B = sp.bars.B.map(function (b) { return !b.at || lt >= f(b.at) ? { label: b.label, p: b.p, t: b.t } : { label: b.label, p: .06, t: '?' }; });
-        r = bars(lt, sp.bars.T, B, sp.bars.cap || '', sp.bars.hiT);
+        r = bars(lt, sp.bars.T, B, sp.bars.cap || '', sp.bars.hiT, sp.bars.axis);
       } else r = trio(lt, pick(sp.a), pick(sp.b), pick(sp.c), { p1: sp.p1, p2: sp.p2 });
       (sp.cols || []).forEach(function (c) { r.over += col(c[0], c[1], c[2] || 'plain', inA(lt, f(c[3])), c[4]); });
       return r;
@@ -87,13 +87,13 @@
     "phones": {"a": {"k": "person", "n": "A new phone agent", "alt": {"n": "Your helper"}}, "b": {"k": "receipt", "n": "Right on 2 calls of 3", "alt": {"n": "Passes 2 trials of 3"}}, "c": {"k": "person", "n": "The support lead", "hi": true}, "cols": [[0, "does the lead sign off?", "sand", [0, 0.9]], [1, "a call = a trial", "violet", [1, 0.3]], [2, "wrong 1 time in 3", "danger", [1, 0.8]]], "swap": [1, 0.1]},
     "scores": {"a": {"k": "table", "n": "Trials", "o": {"rows": 3, "status": ["ok", "ok", "bad"]}}, "b": {"k": "scales", "n": "Two scores", "hi": true}, "c": {"k": "form", "n": "The scorecard", "o": {"rows": [{"label": "pass^3", "mark": "bad"}, {"label": "pass@3", "mark": "ok"}]}}, "cols": [[0, "pass^k: all k pass", "violet", [0, 0.45]], [1, "pass@k: at least one", "violet", [0, 0.85]], [2, "late-fee: pass@3 yes", "mint", [1, 0.3]], [3, "late-fee: pass^3 no", "danger", [1, 0.6]], [4, "late-fee: flaky", "danger", [1, 0.88]]]},
     "which": {"a": {"k": "form", "n": "Drafts to pick from"}, "b": {"k": "scales", "n": "Which score?"}, "c": {"k": "person", "n": "A customer", "hi": true}, "cols": [[0, "one success is enough: pass@k", "plain", [0, 0.5]], [1, "a customer: one try", "sand", [1, 0.2]], [2, "every trial must pass", "violet", [1, 0.4]], [3, "Anthropic: use pass^k", "mint", [1, 0.88]]]},
-    "predict": {"bars": {"T": {"n": "A task: 90%", "rows": 3}, "B": [{"label": "1 trial", "p": 0.9, "t": "90%"}, {"label": "2 in a row", "p": 0.81, "t": "81%", "at": [1, 0]}, {"label": "3 in a row", "p": 0.729, "t": "73%", "at": [1, 0]}], "cap": "all trials pass", "hiT": false}, "cols": [[0, "three in a row?", "sand", [0, 0.6]], [1, "0.9 × 0.9 × 0.9", "violet", [1, 0.5]]]},
+    "predict": {"bars": {"axis": "U", "T": {"n": "A task: 90%", "rows": 3}, "B": [{"label": "1 trial", "p": 0.9, "t": "90%"}, {"label": "2 in a row", "p": 0.81, "t": "81%", "at": [1, 0]}, {"label": "3 in a row", "p": 0.729, "t": "73%", "at": [1, 0]}], "cap": "all trials pass", "hiT": false}, "cols": [[0, "three in a row?", "sand", [0, 0.6]], [1, "0.9 × 0.9 × 0.9", "violet", [1, 0.5]]]},
     "read": {"a": {"k": "table", "n": "The scorecard", "dx": -30, "o": {"rows": 4, "status": ["ok", "bad", "bad", "ok"]}}, "b": {"k": "gate", "n": "Must-pass tasks", "hi": 1, "o": {"state": "open"}}, "c": {"k": "app", "n": "Ship it?"}, "cols": [[0, "a test run, fake models", "plain", [0, 0.55]], [1, "your numbers differ", "sand", [0, 0.9]], [2, "must-pass first", "violet", [1, 0.25]], [3, "must-pass failures: none", "mint", [1, 0.65], "check"], [4, "no payment without approval", "mint", [1, 0.9], "check"]]},
     "group": {"a": {"k": "table", "n": "The failures", "dx": -30, "o": {"rows": 3, "status": ["bad", "bad", "bad"]}}, "b": {"k": "lens", "n": "By cause", "hi": true}, "c": {"k": "signpost", "n": "The router", "alt": {"k": "model", "n": "The answer step"}}, "cols": [[0, "bitcoin: route, 0 of 3", "danger", [0, 0.45]], [1, "max-payment: route, 0 of 3", "danger", [0, 0.62]], [2, "2 of 3: the router", "sand", [0, 0.92]], [3, "late-fee: 1 in 3", "sand", [1, 0.3]], [4, "a made-up chunk ID", "danger", [1, 0.75]], [5, "pass@3 83%, pass^3 75%", "violet", [2, 0.55]]], "swap": [1, 0]},
     "one": {"a": {"k": "form", "n": "Two fixes", "o": {"rows": [{"label": "router"}, {"label": "late-fee"}]}, "tone": "danger", "alt": {"n": "One fix", "tone": "mint", "o": {"rows": [{"label": "router", "mark": "ok"}]}}}, "b": {"k": "app", "n": "The suite", "hi": true}, "c": {"k": "table", "n": "The score", "o": {"rows": 3}}, "cols": [[0, "two fixes, one change", "danger", [0, 0.4]], [1, "which fix explains it?", "sand", [0, 0.85]], [2, "one cause per change", "violet", [1, 0.3]], [3, "smallest first", "mint", [1, 0.45], "check"], [4, "fix: 2 router examples", "mint", [1, 0.75]], [5, "then run again", "plain", [1, 0.95]]], "swap": [1, 0.1]},
     "levels": {"a": {"k": "table", "n": "Assertions", "o": {"rows": 3, "status": ["ok", "ok", "ok"]}}, "b": {"k": "lens", "n": "Trace review", "hi": true}, "c": {"k": "person", "n": "A/B tests"}, "cols": [[0, "Hamel Husain: 3 levels", "plain", [0, 0.25]], [1, "level 1: every change", "plain", [0, 0.5]], [2, "level 2: on a schedule", "plain", [0, 0.7]], [3, "level 3: real users", "plain", [0, 0.9]], [4, "the capstone: level 2", "mint", [1, 0.35]], [5, "a surprise: a new task", "violet", [1, 0.85]]]},
     "cost": {"a": {"k": "table", "n": "12 tasks, 3 trials", "dx": -30, "o": {"rows": 3}}, "b": {"k": "signpost", "n": "36 helper turns"}, "c": {"k": "coins", "n": "About 2 cents", "hi": true, "o": {"stacks": [1, 2]}}, "cols": [[0, "only account turns cost", "sand", [0, 0.8]], [1, "Haiku 5.5: about 2 cents", "mint", [1, 0.45]], [2, "the local model: free", "mint", [1, 0.88]]]},
-    "moral": {"a": {"k": "table", "n": "pass^3", "o": {"rows": 3, "status": ["ok", "ok", "ok"]}}, "b": {"k": "gate", "n": "Must-pass first", "o": {"state": "open"}}, "c": {"k": "docs", "n": "README: the cost too", "hi": true}, "cols": [[0, "late-fee: not for a customer", "danger", [0, 0.3]], [1, "report pass^3", "mint", [0, 0.55], "check"], [2, "must-pass first", "mint", [0, 0.72], "check"], [3, "one cause per change", "mint", [0, 0.92], "check"], [4, "the cost next to the score", "violet", [1, 0.6]]]}
+    "moral": {"a": {"k": "table", "n": "pass^3", "o": {"rows": 3, "status": ["ok", "ok", "ok"]}}, "b": {"k": "gate", "n": "Must-pass first", "o": {"state": "open"}}, "c": {"k": "docs", "n": "README: the cost too", "hi": true}, "cols": [[0, "late-fee: not for a customer", "danger", [0, 0.3]], [1, "report pass^3", "mint", [0, 0.55], "check"], [2, "must-pass first", "mint", [0, 0.72], "check"], [3, "one cause per change", "mint", [0, 0.92], "check"], [4, "the cost next to the score", "violet", [1, 0.6]], [5, "next: the checkpoint", "plain", [2, 0.3]]]}
   };
   var S = {}; ORDER.forEach(function (id) { S[id] = mk(SPEC[id]); });
 

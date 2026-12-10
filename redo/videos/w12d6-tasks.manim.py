@@ -181,4 +181,6 @@ class FailuresToTasks(Scene):
         self.go(s, 2, GrowArrow(ar[0]), FadeIn(rd), GrowArrow(ar[1]), FadeIn(tk), rt=1.0)
         mo = T("Grade what happened, not the path.", 32, GOLD).to_edge(DOWN, buff=0.9)
         self.go(s, 3, GrowArrow(ar[2]), FadeIn(gr), FadeIn(mo, shift=UP * 0.2), rt=0.9)
+        nx = T("Next: each task, three times", 28, DIM).to_edge(DOWN, buff=0.4)
+        self.go(s, 4, mo.animate.shift(UP * 0.4), FadeIn(nx))
         self.close(s)

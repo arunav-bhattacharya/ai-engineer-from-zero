@@ -27,7 +27,7 @@
   var win = function (lt, t0, t1) { return inA(lt, t0) * (1 - inA(lt, t1)); };
   var COL = function (k) { return { x: 260, y: -110 + 34 * k }; };
   function col(k, text, tone, a, icon) { return pill(COL(k).x, COL(k).y, text, tone, a, icon); }
-  // Week 7: trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
+  // trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
   var POS = [[-252, -14], [-112, 56], [28, -14]];
   var OBJ = { form: [G.form, D.Form], model: [G.model, D.Model], tool: [G.tool, D.Tool], receipt: [G.receipt, D.Receipt], dice: [G.dice, D.Dice],
     person: [G.person, D.Person], gate: [G.gate, D.Gate], ledger: [G.ledger, D.Ledger], app: [G.app, D.App], lens: [G.lens, D.Lens],
@@ -136,7 +136,7 @@
 
     warn: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'docs', n: 'The Ollama example' }, { k: 'app', n: 'Your copy', hi: true }, { k: 'gate', n: 'A step limit', o: { state: 'closed' }, tone: 'mint' });
+      var r = trio(lt, { k: 'docs', n: 'The Ollama example', dx: -30 }, { k: 'app', n: 'Your copy', hi: true }, { k: 'gate', n: 'A step limit', o: { state: 'closed' }, tone: 'mint' });
       r.over += col(0, 'no step limit at all', 'danger', inA(lt, f(0, .4)));
       r.over += col(1, 'add one when you copy it', 'mint', inA(lt, f(0, .85)), 'check');
       return r;

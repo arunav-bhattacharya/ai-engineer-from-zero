@@ -90,7 +90,7 @@
       var fixed = lt >= L[1];
       var ents = D.Tool({ x: Nm.t1.x, y: Nm.t1.y, highlight: lt < L[1] }) + D.Tool({ x: Nm.t2.x, y: Nm.t2.y, highlight: lt < L[1] }) +
         D.Model({ x: Nm.bot.x, y: Nm.bot.y, mat: lt < L[1] ? 'orange' : 'blue', glow: lt >= L[3] });
-      var over = name(Nm.t1, fixed ? 'slack_send_message' : 'send_message', null, fixed ? 'mint' : 'danger') +
+      var over = P({ x: Nm.t1.x - 30, y: G.under(Nm.t1), text: fixed ? 'slack_send_message' : 'send_message', tone: fixed ? 'mint' : 'danger' }) +
         name(Nm.t2, fixed ? 'billpay_send_message' : 'send_message', null, fixed ? 'mint' : 'danger') + name(Nm.bot, 'The model', 'zap');
       over += fade(P({ x: Nm.t1.x - 130, y: Nm.t1.y, text: 'Slack', tone: 'sand' }), inA(lt, L[0])) +
         fade(P({ x: Nm.t2.x - 130, y: Nm.t2.y, text: 'Bill pay', tone: 'sand' }), inA(lt, L[0]));

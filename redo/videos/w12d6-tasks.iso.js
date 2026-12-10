@@ -150,6 +150,7 @@
       var over = name(M.log, 'Traces') + name(M.lens, 'Read first', null, 'mint') + above(M.task, 'Each failure: a task', 'sand', 64) + name(M.gr, 'Grade the outcome', null, 'mint');
       over += note('Not a blank file', 'danger', inA(lt, L[1] + .6), 0);
       over += rail('Read first. Grade what happened, not the path.', 'mint', inA(lt, L[3] + .3), 0);
+      over += rail('Next: run each task three times', 'sand', inA(lt, L[4]), 1);
       var pk = ride(Lk.ll.pts, lt, L[2] + .2, 1, 'req') + ride(Lk.lt.pts, lt, L[2] + 1.2, 1, 'write') + ride(Lk.tg.pts, lt, L[3] + .2, 1, 'req');
       return { links: joined(Lk), ents: ents, packets: pk, over: over };
     }

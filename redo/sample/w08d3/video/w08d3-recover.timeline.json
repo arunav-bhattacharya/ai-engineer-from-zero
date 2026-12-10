@@ -1,32 +1,32 @@
 {
  "slug": "w08d3-recover",
  "title": "Inside the loop: a run that recovers from a bad ID",
- "duration": 192.993,
+ "duration": 163.443,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 23.817,
+   "end": 19.167,
    "lines": [
     {
-     "start": 0.8,
-     "end": 5.35,
+     "start": 0.4,
+     "end": 4.95,
      "text": "One round trip answers: how much is bill one zero zero one?"
     },
     {
-     "start": 6.95,
-     "end": 10.278,
+     "start": 5.75,
+     "end": 9.078,
      "text": "Now a user asks: what happened to my payment forty-three?"
     },
     {
-     "start": 11.678,
-     "end": 16.829,
+     "start": 9.778,
+     "end": 13.929,
      "text": "How many tool calls does that need? One? Two? ..."
     },
     {
-     "start": 18.229,
-     "end": 22.617,
+     "start": 14.629,
+     "end": 18.567,
      "text": "Nobody knows in advance. It depends on what each call returns."
     }
    ]
@@ -34,27 +34,27 @@
   {
    "id": "retry",
    "beat": "FAMILIAR + ANALOGY",
-   "start": 23.817,
-   "end": 54.127,
+   "start": 19.167,
+   "end": 45.227,
    "lines": [
     {
-     "start": 24.617,
-     "end": 28.146,
+     "start": 19.567,
+     "end": 23.096,
      "text": "Start with something you already write: a retry loop."
     },
     {
-     "start": 29.096,
-     "end": 34.155,
+     "start": 23.496,
+     "end": 28.555,
      "text": "Call a service, check the result, and maybe go round again, up to a set number of attempts."
     },
     {
-     "start": 35.105,
-     "end": 42.697,
+     "start": 28.955,
+     "end": 36.097,
      "text": "An agent loop has the same shape. But here the model decides whether to go round again, and what to call next."
     },
     {
-     "start": 43.647,
-     "end": 52.927,
+     "start": 36.497,
+     "end": 44.627,
      "text": "Map it. Each model call is one attempt. The message list is the history. And the step cap is your maximum number of attempts."
     }
    ]
@@ -62,27 +62,27 @@
   {
    "id": "loop",
    "beat": "NAME + SHOW",
-   "start": 54.127,
-   "end": 77.343,
+   "start": 45.227,
+   "end": 64.892,
    "lines": [
     {
-     "start": 54.927,
-     "end": 57.692,
+     "start": 45.627,
+     "end": 48.392,
      "text": "Here is the loop, in about sixty lines of code."
     },
     {
-     "start": 58.642,
-     "end": 64.28,
+     "start": 48.792,
+     "end": 53.98,
      "text": "Before every model call, it checks the guards. Then it calls the model, with the tools."
     },
     {
-     "start": 65.23,
-     "end": 71.156,
+     "start": 54.38,
+     "end": 60.306,
      "text": "If the stop reason is tool use, it runs every tool, and it appends all the results in one user message."
     },
     {
-     "start": 72.306,
-     "end": 76.143,
+     "start": 60.806,
+     "end": 64.292,
      "text": "Then it goes round again. Any other stop reason ends the run."
     }
    ]
@@ -90,27 +90,27 @@
   {
    "id": "guess",
    "beat": "PREDICT + SHOW",
-   "start": 77.343,
-   "end": 111.762,
+   "start": 64.892,
+   "end": 94.112,
    "lines": [
     {
-     "start": 78.143,
-     "end": 80.804,
+     "start": 65.292,
+     "end": 67.954,
      "text": "The question has no ID in the right format."
     },
     {
-     "start": 81.754,
-     "end": 86.6,
+     "start": 68.354,
+     "end": 72.85,
      "text": "Pause, and make a guess. What does the model do with a bad ID? ..."
     },
     {
-     "start": 89.8,
-     "end": 100.911,
+     "start": 75.15,
+     "end": 85.111,
      "text": "It guesses. Step one asks for payment forty-three. The tool replies: no record forty-three. IDs look like pay zero zero four two."
     },
     {
-     "start": 101.861,
-     "end": 110.562,
+     "start": 85.511,
+     "end": 93.512,
      "text": "The error is instructive, so the model fixes its own call. Step two asks for pay zero zero four three. The payment failed."
     }
    ]
@@ -118,27 +118,27 @@
   {
    "id": "choose",
    "beat": "BREAK",
-   "start": 111.762,
-   "end": 139.273,
+   "start": 94.112,
+   "end": 117.823,
    "lines": [
     {
-     "start": 112.562,
-     "end": 116.543,
+     "start": 94.512,
+     "end": 98.043,
      "text": "Now notice step three. No code planned it."
     },
     {
-     "start": 117.493,
-     "end": 121.555,
+     "start": 98.443,
+     "end": 102.505,
      "text": "The model sees the failed payment, and it asks for the bill behind it."
     },
     {
-     "start": 122.505,
-     "end": 129.963,
+     "start": 102.905,
+     "end": 110.013,
      "text": "Step four ends with end turn. The bank account closed, and forty-one dollars and seventy-five cents is still due."
     },
     {
-     "start": 130.913,
-     "end": 138.073,
+     "start": 110.413,
+     "end": 117.223,
      "text": "Nothing in the code chose that path. The model chose it from the results, and that is what makes this an agent."
     }
    ]
@@ -146,27 +146,27 @@
   {
    "id": "memory",
    "beat": "GUARDRAIL",
-   "start": 139.273,
-   "end": 171.546,
+   "start": 117.823,
+   "end": 145.696,
    "lines": [
     {
-     "start": 140.073,
-     "end": 143.774,
+     "start": 118.223,
+     "end": 121.424,
      "text": "So what holds the memory? The message list."
     },
     {
-     "start": 144.724,
-     "end": 153.777,
+     "start": 121.824,
+     "end": 130.427,
      "text": "Every result stays in it, so the model still knows why the payment failed. But it also grows on every step, so each call costs more."
     },
     {
-     "start": 154.727,
-     "end": 160.012,
+     "start": 130.827,
+     "end": 135.762,
      "text": "This run used four model calls. With a cap of three, it stops before its answer."
     },
     {
-     "start": 160.962,
-     "end": 170.346,
+     "start": 136.162,
+     "end": 145.096,
      "text": "With no cap, a model that keeps sending forty-three never stops. So pick a cap above your normal runs, and log every time a run hits it."
     }
    ]
@@ -174,27 +174,27 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 171.546,
-   "end": 192.993,
+   "start": 145.696,
+   "end": 163.443,
    "lines": [
     {
-     "start": 172.346,
-     "end": 176.941,
+     "start": 146.096,
+     "end": 150.341,
      "text": "So, back to our question. How many calls does a question need?"
     },
     {
-     "start": 178.341,
-     "end": 184.762,
+     "start": 151.041,
+     "end": 156.912,
      "text": "Nobody knows in advance. So your code loops, and the model picks each next step."
     },
     {
-     "start": 185.712,
-     "end": 188.452,
+     "start": 157.312,
+     "end": 160.052,
      "text": "Your code owns the loop, the guards and the memory."
     },
     {
-     "start": 189.402,
-     "end": 191.793,
+     "start": 160.452,
+     "end": 162.843,
      "text": "Next, every way a loop can stop."
     }
    ]

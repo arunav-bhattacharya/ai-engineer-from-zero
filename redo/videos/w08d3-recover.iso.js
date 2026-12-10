@@ -95,7 +95,7 @@
     if (k === 'guess') {
       over += chat(Q, 'ask', 1);
       over += railL('no ID in the right format', 'sand', inA(lt, L[0]));
-      over += fade(P({ x: Sy.llm.x, y: Sy.llm.y - 56, text: '?', tone: 'ink' }), span(lt, L[1], L[2]));
+      over += fade(P({ x: Sy.llm.x + 52, y: Sy.llm.y - 26, text: '?', tone: 'ink' }), span(lt, L[1], L[2]));
       over += fade(P({ x: CALL.x, y: CALL.y - 34, text: 'step 1: get_payment_status(43)', tone: 'violet' }), inA(lt, L[2]));
       over += fade(P({ x: RES.x, y: RES.y, text: "No record '43'. IDs look like PAY-0042.", tone: 'danger' }), span(lt, L[2] + 2.2, L[3]));
       over += fade(P({ x: CALL.x, y: CALL.y, text: 'step 2: get_payment_status(PAY-0043)', tone: 'violet' }), inA(lt, L[3] + 2.4));
