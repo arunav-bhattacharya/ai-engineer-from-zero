@@ -11,6 +11,8 @@ Progress (track.js): the first button goes back to the last lesson the learner o
 check and each section a bar in the map. Under the hero, a "Your progress" panel shows the share of lessons done, the
 videos watched and the audio lessons listened to (of those on the live pages), and a strip with one segment per section
 that marks where the learner is. It shows for a signed-in learner, and for a visitor whose browser has progress.
+Each count is a link: the lessons go to the course map, the videos and the audio open their playlist on the last
+lesson the learner opened (app.js reads ?open=videos or ?open=audio).
 Old links such as /#w03d2 go on to /app#w03d2. Run it after live_index.py (golive.sh does).
 usage: python3 redo/pipeline/landing.py
 """
@@ -135,6 +137,9 @@ SECS = [{"n": str(i + 1), "t": w["title"], "l": w["lessons"], "a": 0, "wk": WEEK
        [{"n": "A", "t": w["title"], "l": w["lessons"], "a": 1, "wk": WEEKS.index(w)} for w in APPX]
 CK = ('<svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/>'
       '<path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+# the arrow after each count that is a link (the lessons go to the course map, the videos and the audio to their playlists)
+CHEV = ('<svg class="pp__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor"'
+        ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
 def strip_items():
@@ -241,6 +246,10 @@ PANEL_JS = r"""
     bar($('ppBar'), core[1], core[0]);
     $('ppV').textContent = v + ' of ' + M.v.length; bar($('ppVBar'), v, M.v.length); $('ppVRow').hidden = !M.v.length;
     $('ppA').textContent = au + ' of ' + M.a.length; bar($('ppABar'), au, M.a.length); $('ppARow').hidden = !M.a.length;
+    // the playlists live on the lesson pages: open them on the last lesson the learner opened, so that the first
+    // button still continues there (a lesson page that is opened becomes the last lesson); with none, on section 1
+    var x = last && (window.AFZ_LESSONS || {})[last.lid], pg = x && /^\/redo\/[a-z0-9]+\/$/.test(x[1]) ? x[1] : '/redo/w00s/';
+    $('ppVRow').href = pg + '?open=videos'; $('ppARow').href = pg + '?open=audio';
     var A = panel.querySelector('.pp__a'); if (A) A.hidden = !(appx[1] > 0 || (here >= 0 && S[here].a));
     $('ppHere').textContent = here < 0 ? '' : 'You are here: ' + (S[here].a ? 'the Python appendix' : 'section ' + S[here].n + ', ' + S[here].t);
     $('ppWhere').textContent = isIn ? 'Saved in your account' : 'Saved in this browser only';
@@ -358,6 +367,14 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 22px 64px; }
 .pp__row .pp__bar { grid-column: 1 / -1; }
 .pp__lbl { color: var(--ink-2); }
 .pp__val { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* each count is a link: the lessons to the course map, the videos and the audio to their playlists */
+.pp__go { color: inherit; text-decoration: none; border-radius: 6px; }
+.pp__pct .pp__go, .pp__nw { white-space: nowrap; }   /* the arrow stays with the last word */
+.pp__go:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.pp__chev { width: .95em; height: .95em; margin-left: 2px; vertical-align: -.12em; color: var(--ink-2); transition: transform .15s ease; }
+.pp__go:hover .pp__chev { transform: translateX(2px); color: var(--ink); }
+.pp__go:hover #ppLessons, .pp__go:hover .pp__lbl { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1.2px; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .pp__chev { transition: none; } .pp__go:hover .pp__chev { transform: none; } }
 .pp__sh { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 16px; margin: 20px 0 8px; }
 .pp__sh .ido-eyebrow { color: var(--ink-2); }
 .pp__here { display: flex; align-items: center; gap: 7px; font-size: calc(13px * var(--tz)); color: var(--ink); }
@@ -530,14 +547,14 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
     <div class="pp__head"><h2 id="pp-h">Your progress</h2><span class="pp__where" id="ppWhere"></span></div>
     <div class="pp__top">
       <div>
-        <div class="pp__pct"><b id="ppPct">0%</b><span id="ppLessons">0 of {n_lessons} lessons done</span></div>
+        <div class="pp__pct"><b id="ppPct">0%</b><a class="pp__go" href="#map"><span id="ppLessons">0 of {n_lessons} lessons done</span>{CHEV}<span class="vh">, open the course map</span></a></div>
         <div class="pp__bar pp__bar--big" role="progressbar" aria-label="Lessons done" aria-valuemin="0" aria-valuemax="{n_lessons}" aria-valuenow="0"><i id="ppBar"></i></div>
       </div>
       <div class="pp__more">
-        <div class="pp__row" id="ppVRow"><span class="pp__lbl">Videos watched</span><span class="pp__val" id="ppV">0 of {len(VIDEO_SLUGS)}</span>
-          <div class="pp__bar" role="progressbar" aria-label="Videos watched" aria-valuemin="0" aria-valuemax="{len(VIDEO_SLUGS)}" aria-valuenow="0"><i id="ppVBar"></i></div></div>
-        <div class="pp__row" id="ppARow"><span class="pp__lbl">Audio lessons listened to</span><span class="pp__val" id="ppA">0 of {len(AUDIO_LIDS)}</span>
-          <div class="pp__bar" role="progressbar" aria-label="Audio lessons listened to" aria-valuemin="0" aria-valuemax="{len(AUDIO_LIDS)}" aria-valuenow="0"><i id="ppABar"></i></div></div>
+        <a class="pp__row pp__go" id="ppVRow" href="/redo/w00s/?open=videos"><span class="pp__lbl">Videos <span class="pp__nw">watched{CHEV}</span></span> <span class="pp__val" id="ppV">0 of {len(VIDEO_SLUGS)}</span><span class="vh">, open the video playlist</span>
+          <div class="pp__bar" aria-hidden="true"><i id="ppVBar"></i></div></a>
+        <a class="pp__row pp__go" id="ppARow" href="/redo/w00s/?open=audio"><span class="pp__lbl">Audio lessons listened <span class="pp__nw">to{CHEV}</span></span> <span class="pp__val" id="ppA">0 of {len(AUDIO_LIDS)}</span><span class="vh">, open the audio playlist</span>
+          <div class="pp__bar" aria-hidden="true"><i id="ppABar"></i></div></a>
       </div>
     </div>
     <div class="pp__sh"><span class="ido-eyebrow">Sections</span><span class="pp__here" id="ppHere"></span></div>

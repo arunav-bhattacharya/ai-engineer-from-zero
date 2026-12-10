@@ -162,7 +162,6 @@
   // Each video is silent; the narration plays beside it in sync. One voice is left (Algieba, the male voice), so the menu
   // has no Voice row: vopt.voice is always 'algieba', and a voice saved by an older page (despina) is not read back.
   var VSTYLE = { iso: { label: 'House 3D', file: 'iso' }, manim: { label: '3Blue1Brown style (Manim)', file: 'manim' } };
-  var VNAME = { algieba: 'Male', despina: 'Female' };
   // The background score is a track of its own; the viewer turns it on or off and steps its level (Medium plays the file as made).
   var SLEVELS = [['Very soft', -8], ['Soft', -4], ['Medium', 0], ['Loud', 4], ['Very loud', 8]], SDUCK = 0.35, SBRIDGE = 1.6;  // 0.35: about 9 dB down under speech; gaps under 1.6 s stay down
   var VOPT_DEFAULT = { style: 'iso', voice: 'algieba', caps: 'on', score: 'on', slevel: 2 };
@@ -233,7 +232,7 @@
 
   // A player for one video box. item = {slug, base, cues, sent, vlen, title}
   function Player(box) {
-    var P = { box: box, v: box.querySelector('video'), a: box.querySelector('audio'), cap: box.querySelector('.vid__cap'), sub: box.querySelector('.vid__sub'), nodes: [], gain: null, src: '', anchor: null, mode: 'web', item: null, gen: 0, sc: null, scSrc: '', duck: null, lvl: null, scGen: 0, scNode: null, scAt: null, scPending: false };
+    var P = { box: box, v: box.querySelector('video'), a: box.querySelector('audio'), cap: box.querySelector('.vid__cap'), nodes: [], gain: null, src: '', anchor: null, mode: 'web', item: null, gen: 0, sc: null, scSrc: '', duck: null, lvl: null, scGen: 0, scNode: null, scAt: null, scPending: false };
     var v = P.v, a = P.a;
     function stopAll() { P.gen++; P.nodes.forEach(function (n) { try { n.stop(); } catch (e) {} }); P.nodes = []; P.anchor = null; if (P.mode === 'el') a.pause(); if (P.duck) { P.duck.gain.cancelScheduledValues(0); P.duck.gain.value = 1; } }
     // The score plays whole, in step with the video (unlike the voice, which plays sentence by sentence). At normal speed it
@@ -346,7 +345,6 @@
       var it = P.item; if (!it) return;
       var t = t0 != null ? t0 : (v.currentTime || 0), was = autoplay != null ? autoplay : !v.paused, vo = voiceFor(it), st = VSTYLE[styleOf(it)];
       var vs = it.base + 'video/' + it.slug + '-' + st.file + '.mp4' + vq(it.base), as = it.base + 'vvoice/' + vo + '/' + it.slug + '.mp3' + vq(it.base);
-      if (P.sub) P.sub.textContent = st.label + ' · ' + VNAME[vo] + ' voice' + (it.vlen ? ' · ' + it.vlen : '');
       if (v.getAttribute('src') !== vs) {
         seen(v, true); v.afzKey = 'videos:' + it.slug;   // count what played of the old source before it goes
         stopAll(); v.pause(); v.setAttribute('poster', it.base + 'video/' + it.slug + '-' + st.file + '.jpg' + vq(it.base)); v.setAttribute('src', vs);
@@ -780,5 +778,12 @@
   /* ---------------- Start ---------------- */
   voptUI(); refreshAll(); icons();
   show(st.s);
-  window.AFZ = { hush: hush, hushers: hushers, state: st, go: go, seen: seen, seenWatch: seenWatch };
+  // The home page's progress panel links here with ?open=videos or ?open=audio: open that playlist, then take the word
+  // out of the address, so a reload or a copied link shows the lesson itself.
+  try {
+    var q = new URLSearchParams(location.search), op = q.get('open');
+    if (op === 'videos' && !$('plBtn').hidden) thOpen(); else if (op === 'audio' && !$('aplBtn').hidden) apOpen();
+    if (op) { q.delete('open'); history.replaceState(history.state, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); }
+  } catch (e) {}
+  window.AFZ ={ hush: hush, hushers: hushers, state: st, go: go, seen: seen, seenWatch: seenWatch };
 })();
