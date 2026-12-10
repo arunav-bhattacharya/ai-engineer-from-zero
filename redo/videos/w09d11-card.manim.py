@@ -98,7 +98,7 @@ class AgentCard(Scene):
         self.go(s, 2, FadeIn(qs[0]))
         self.play(FadeIn(qs[1]), run_time=0.5)
         keep = T("We answer both at the end.", 26, DIM).next_to(qs, UP, buff=0.3)
-        self.go(s, 3, FadeIn(keep))
+        self.until(min(self.line(s, 3), SC[s]["end"] - 2.5)); self.play(FadeIn(keep), run_time=0.8)
         self.close(s)
 
         # 2 · A tool call
@@ -218,5 +218,5 @@ class AgentCard(Scene):
         self.go(s, 2, FadeIn(g[2], shift=UP * 0.2))
         self.go(s, 3, FadeIn(g[3], shift=UP * 0.2))
         nx = T("Next: the life of a task", 28, DIM).to_edge(DOWN, buff=0.5)
-        self.go(s, 4, FadeIn(nx))
+        self.until(min(self.line(s, 4), SC[s]["end"] - 2.5)); self.play(FadeIn(nx), run_time=0.8)
         self.close(s)

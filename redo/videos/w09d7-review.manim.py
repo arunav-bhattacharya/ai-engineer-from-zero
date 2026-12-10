@@ -92,7 +92,7 @@ class ReviewPath(Scene):
         joins = VGroup(*[Line(parts[i].get_right(), parts[i + 1].get_left(), color=DIM, stroke_width=3) for i in range(4)])
         self.go(s, 2, FadeIn(ask), Create(joins), rt=0.9)
         tr = T("Try it with me now.", 28, GREEN).to_edge(DOWN, buff=0.6)
-        self.go(s, 3, FadeIn(tr))
+        self.until(min(self.line(s, 3), SC[s]["end"] - 2.3)); self.play(FadeIn(tr), run_time=0.6)
         self.close(s)
 
         # 2 · From demo to production

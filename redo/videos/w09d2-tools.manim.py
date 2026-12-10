@@ -94,7 +94,7 @@ class McpTools(Scene):
         third = node("MCP server?", RED, w=3.2).next_to(VGroup(sch, fn), DOWN, buff=1.0)
         self.go(s, 2, FadeIn(third, shift=UP * 0.2))
         q = T("Do we write it all a third time?", 44).to_edge(DOWN, buff=0.8)
-        self.go(s, 3, Write(q))
+        self.until(min(self.line(s, 3), SC[s]["end"] - 2.5)); self.play(Write(q), run_time=0.8)
         self.close(s)
 
         # 2 · Two copies of one idea
