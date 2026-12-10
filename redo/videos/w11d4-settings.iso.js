@@ -34,12 +34,12 @@
   // K: the settings form -V-> the eval score (a gauge)
   var KL = { form: G.form(-70, 21), gauge: G.gauge(70, -49) };
   // T: bar charts; a stack of one block (MLP over attention); a gauge for the learning rate
-  var TL2 = { chart: G.odds(0, 28, 3, 4), gauge: G.gauge(140, 70), pair: G.odds(0, 28, 2, 5) };
+  var TL2 = { chart: G.odds(0, 28, 3, 4, 'U'), gauge: G.gauge(140, 70), pair: G.odds(0, 28, 2, 5) };
   var BS = { x: -168, y: -42 };
   // A: the card <-V- the note; a pile of new recipes
   var AL = { card: G.form(-140, 14), note: G.form(0, -56), pile: G.docs(154, 49) };
   // C: code and math data, and a bar chart
-  var CL = { docs: G.docs(-182, 35), chart: G.odds(56, -14, 2, 5) };
+  var CL = { docs: G.docs(-182, 35), chart: G.odds(56, -14, 2, 5, 'U') };
   // D: a table of three sources
   var DL = { table: G.table(-126, 35, 3, 3) };
   // F: the fair-start form; a bar chart of validation loss per pass
@@ -63,9 +63,9 @@
     study: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
       var bars = [{ label: 'small', p: .9, t: '= full' }, { label: 'medium', p: .9, t: '= full' }, { label: 'large',  p: on(1) && lt > L[1] + 3 ? .66 : .9, t: on(1) && lt > L[1] + 3 ? 'behind' : '' }];
-      var ents = fade(D.Odds({ x: TL2.chart.x, y: TL2.chart.y, gap: 4, max: 110, mat: 'green', bars: bars.slice(0, on(1) ? 3 : 2), pct: true, highlight: on(1) }), inA(lt, 3));
+      var ents = fade(D.Odds({ x: TL2.chart.x, y: TL2.chart.y, axis: 'U', gap: 4, max: 110, mat: 'green', bars: bars.slice(0, on(1) ? 3 : 2), pct: true, highlight: on(1) }), inA(lt, 3));
       var over = rail('Thinking Machines, with John Schulman: LoRA Without Regret', 'ink', inA(lt, .3));
-      over += pill(-200, -110, 'LoRA against full fine-tuning, by data size', 'plain', inA(lt, 3.2));
+      over += pill(-262, -110, 'LoRA against full fine-tuning, by data size', 'plain', inA(lt, 3.2));
       over += pill(200, 140, 'behind only when the data outgrew the adapter', 'sand', inA(lt, L[1] + 3.4));
       return { links: '', ents: ents, packets: '', over: over };
     },
@@ -105,7 +105,7 @@
     counter: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
       var ents = D.Docs({ x: CL.docs.x, y: CL.docs.y, count: 16, highlight: lt < L[1] }) +
-        fade(D.Odds({ x: CL.chart.x, y: CL.chart.y, gap: 5, max: 110, bars: [{ label: 'full fine-tune', p: .9, t: '' }, { label: 'LoRA', p: .62, t: '' }], pick: 0, highlight: on(1) && lt < L[1] + 4 }), inA(lt, L[1]));
+        fade(D.Odds({ x: CL.chart.x, y: CL.chart.y, axis: 'U', gap: 5, max: 110, bars: [{ label: 'full fine-tune', p: .9, t: '' }, { label: 'LoRA', p: .62, t: '' }], pick: 0, highlight: on(1) && lt < L[1] + 4 }), inA(lt, L[1]));
       var over = name(CL.docs, 'code and math: 100,000 pairs or billions of tokens', null, 'sand');
       over += rail('Biderman and colleagues', 'ink', inA(lt, .3));
       over += fade(P({ x: CL.chart.x + 120, y: G.under(CL.chart) - 20, text: 'quality on the new task', tone: 'plain' }), inA(lt, L[1] + .2));

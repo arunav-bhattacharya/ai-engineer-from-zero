@@ -47,11 +47,12 @@
     var pk = loop(l1.pts, lt, .3, 99, 1.3, opt.p1 || 'msg', false, 'rect') + loop(l2.pts, lt, 1, 99, 1.3, opt.p2 || 'mine', false, 'rect');
     return { links: l1.svg + l2.svg, ents: r[0].ent + r[1].ent + r[2].ent, packets: pk, over: r[0].name + r[1].name + r[2].name };
   }
-  // bars(lt, T, bars, cap): a source table at (-252, -14) -(U)-> an Odds chart at (-84, 70), caption pill below the chart.
-  function bars(lt, T, B, cap, hiT) {
-    var tab = G.table(-252, -14, T.rows || 3, 1), od = G.odds(-84, 70, Math.max(1, B.length), 4), a = D.Connect(tab, od, {});
-    var ents = D.Table({ x: tab.x, y: tab.y, rows: T.rows || 3, cols: 1, highlight: hiT }) + D.Odds({ x: od.x, y: od.y, gap: 4, max: 110, pct: T.pct !== false, bars: B });
-    var over = name(tab, T.n, T.icon, null, -44) + (cap ? P({ x: od.x + 70, y: od.y + 62, text: cap, tone: 'plain' }) : '');
+  // bars(lt, T, bars, cap, hiT, ax): a source table at (-252, -14) -(U)-> an Odds chart at (-84, 70), caption pill below the chart.
+  // ax 'U' runs the chart base down-right, for a falling series; the default 'V' runs it up-right.
+  function bars(lt, T, B, cap, hiT, ax) {
+    var tab = G.table(-252, -14, T.rows || 3, 1), od = G.odds(-84, 70, Math.max(1, B.length), 4, ax || 'V'), a = D.Connect(tab, od, {});
+    var ents = D.Table({ x: tab.x, y: tab.y, rows: T.rows || 3, cols: 1, highlight: hiT }) + D.Odds({ x: od.x, y: od.y, axis: ax || 'V', gap: 4, max: 110, pct: T.pct !== false, bars: B });
+    var over = name(tab, T.n, T.icon, null, -44) + (cap ? P({ x: ax === 'U' ? od.x - 28 : od.x + 70, y: od.y + 62, text: cap, tone: 'plain' }) : '');
     return { links: a.svg, ents: ents, packets: loop(a.pts, lt, .3, 99, 1.3, 'msg', false, 'rect'), over: over };
   }
 
@@ -162,7 +163,7 @@
     tau: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = lt < f(1, .3) ? 0 : (lt < f(1, .75) ? 1 : 2);
       var B = [{ label: 'one try', p: .48, t: '< 50%' }, { label: 'all 8 tries', p: .25, t: '~25%' }];
-      var r = bars(lt, { n: 'tau-bench: tasks passed', rows: 3 }, B.slice(0, n), n ? 'best GPT-4o agent' : '', false);
+      var r = bars(lt, { n: 'tau-bench: tasks passed', rows: 3 }, B.slice(0, n), n ? 'best GPT-4o agent' : '', false, 'U');
       r.over += col(0, 'about 4x the tokens of chat', 'sand', inA(lt, f(0, .25)));
       r.over += col(1, 'paths change per run', 'sand', inA(lt, f(0, .55)));
       return r;

@@ -38,7 +38,7 @@
   // P: a 65B model -V-> one 48 GB GPU
   var PL = { model: G.model(-210, 91), gpu: G.gpu(-70, 21) };
   // B: two bar charts: memory and time
-  var BL = { mem: G.odds(-154, 35, 2, 4), time: G.odds(126, 21, 2, 4) };
+  var BL = { mem: G.odds(-154, 35, 2, 4, 'U'), time: G.odds(126, 21, 2, 4) };
   // U: your Mac -V-> a 4-bit model
   var UL = { mac: G.device(-98, 21), model: G.model(42, -49) };
   // A: the note -V-> the card
@@ -101,7 +101,7 @@
     },
     break: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
-      var ents = fade(D.Odds({ x: BL.mem.x, y: BL.mem.y, gap: 4, max: 120, bars: [{ label: 'LoRA', p: .78, t: '21.33 GB' }, { label: 'QLoRA', p: .52, t: '14.18 GB' }], pct: true, pick: 1, highlight: on(1) && lt < L[1] + 3 }), inA(lt, L[1])) +
+      var ents = fade(D.Odds({ x: BL.mem.x, y: BL.mem.y, axis: 'U', gap: 4, max: 120, bars: [{ label: 'LoRA', p: .78, t: '21.33 GB' }, { label: 'QLoRA', p: .52, t: '14.18 GB' }], pct: true, pick: 1, highlight: on(1) && lt < L[1] + 3 }), inA(lt, L[1])) +
         fade(D.Odds({ x: BL.time.x, y: BL.time.y, gap: 4, max: 120, mat: 'orange', bars: [{ label: 'LoRA', p: .5, t: '1.85 h' }, { label: 'QLoRA', p: .75, t: '2.79 h' }], pct: true, highlight: lt > L[1] + 3 }), inA(lt, L[1] + 3));
       var over = rail('Always QLoRA? It saves memory, and it costs time.', 'ink', inA(lt, .3));
       over += pill(0, -140, 'Sebastian Raschka: one 7B model, both ways', 'plain', inA(lt, 3));

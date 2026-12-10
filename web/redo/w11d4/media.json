@@ -7,7 +7,7 @@
    "slug": "w11d4-memory",
    "title": "Why full fine-tuning is heavy",
    "after": 0,
-   "duration": 234.223
+   "duration": 201.623
   },
   {
    "slug": "w11d4-merge",
@@ -31,168 +31,168 @@
  "cues": {
   "w11d4-memory": [
    [
-    0.8,
-    7.936,
+    0.4,
+    7.186,
     "A teammate runs a two billion parameter model on a laptop with thirty two gigabytes. The model takes about four gigabytes."
    ],
    [
-    8.886,
-    14.691,
+    7.586,
+    13.041,
     "The plan: fine-tune it on the same laptop. The model fits, so the training fits too."
    ],
    [
-    15.641,
-    19.777,
+    13.441,
+    17.077,
     "Will it fit? Most people say yes, and most people are wrong."
    ],
    [
-    20.727,
-    23.593,
+    17.477,
+    20.343,
     "In about four minutes, we count where the memory goes."
    ],
    [
-    25.593,
-    29.679,
+    21.343,
+    25.429,
     "Start with what you already know from the lesson Running models locally."
    ],
    [
-    30.629,
-    36.973,
+    25.829,
+    31.823,
     "To serve a model, you hold the weights. In B F sixteen, each weight takes two bytes."
    ],
    [
-    37.923,
-    43.982,
+    32.223,
+    37.932,
     "Two billion weights times two bytes makes four gigabytes. Add a little for the cache, and the model runs."
    ],
    [
-    44.932,
-    49.575,
+    38.332,
+    42.625,
     "On this Mac, the G P U gets about twenty one gigabytes. Plenty of room."
    ],
    [
-    51.575,
-    56.775,
+    43.625,
+    48.825,
     "The obvious estimate: training holds the same weights, so it needs the same four gigabytes."
    ],
    [
-    57.725,
-    61.201,
+    49.225,
+    52.251,
     "Start the run. Out of memory, at the first step."
    ],
    [
-    62.151,
-    64.408,
+    52.651,
+    54.908,
     "Well, not the number we hoped for."
    ],
    [
-    65.358,
-    69.988,
+    55.308,
+    59.588,
     "Training keeps much more than the weights. The question is what, and how much."
    ],
    [
-    71.988,
-    77.759,
+    60.588,
+    65.909,
     "Think of two cooks. The first cook follows a recipe card, and needs only the card."
    ],
    [
-    78.709,
-    87.147,
+    66.309,
+    74.397,
     "The second cook improves the recipe. That cook needs the card, a note per line on what to change, and a tally of past notes per line."
    ],
    [
-    88.097,
-    93.639,
+    74.797,
+    80.339,
     "The second cook also keeps a tasting cup from every step of the batch, to know what went wrong where."
    ],
    [
-    94.589,
-    106.04,
+    80.739,
+    90.69,
     "Map it. The card is the weights. The note per line is the gradient. The tallies are the optimizer state. The tasting cups are the activations."
    ],
    [
-    106.99,
-    113.854,
+    91.09,
+    97.604,
     "Where it breaks: a cook changes one line at a time. Training changes every weight at every step."
    ],
    [
-    115.854,
-    121.472,
+    98.604,
+    103.872,
     "Shrink it to one weight. In full precision, the weight itself takes four bytes."
    ],
    [
-    122.422,
-    128.558,
+    104.272,
+    110.058,
     "The gradient takes four more. The Adam optimizer keeps two running averages, at four bytes each."
    ],
    [
-    129.508,
-    135.43,
+    110.458,
+    115.93,
     "Pause and guess. How many bytes per weight, and how many gigabytes for two billion weights?"
    ],
    [
-    136.83,
-    144.595,
+    116.63,
+    123.595,
     "Four, plus four, plus eight. Sixteen bytes per weight. Times two billion, about thirty two gigabytes."
    ],
    [
-    145.545,
-    151.044,
+    123.995,
+    129.144,
     "The tray holds twenty one. Eleven gigabytes spill over the edge, before a single activation."
    ],
    [
-    153.044,
-    158.545,
+    130.144,
+    135.645,
     "So the field has a napkin rule for this: full fine-tuning needs about sixteen bytes per parameter."
    ],
    [
-    159.495,
-    164.61,
+    136.045,
+    141.16,
     "Serving needs about two bytes in B F sixteen, or about half a byte at four bits."
    ],
    [
-    165.56,
-    170.013,
+    141.56,
+    146.013,
     "The gap is eight times or more, and it comes from the gradients and the optimizer state."
    ],
    [
-    172.013,
-    178.917,
+    147.013,
+    152.967,
     "So, is sixteen bytes the whole bill? Not quite. Three limits of the rule."
    ],
    [
-    179.867,
-    186.019,
+    153.367,
+    159.169,
     "First, the activations come on top. They grow with the batch size and with the length of each example."
    ],
    [
-    186.969,
-    194.427,
+    159.569,
+    167.027,
     "One public guide estimates about eighty five gigabytes to train a four billion parameter model at a batch of sixteen."
    ],
    [
-    195.377,
-    205.189,
+    167.427,
+    176.889,
     "Second, mixed precision moves the bytes around, and the total stays close. Third, each full fine-tune saves a full new copy of the model."
    ],
    [
-    207.189,
-    214.407,
+    177.889,
+    184.657,
     "Back to the laptop. The model runs in four gigabytes, and a full training run needs thirty two, plus activations."
    ],
    [
-    215.357,
-    222.005,
+    185.057,
+    191.355,
     "The moral: serving holds the recipe card. Training holds the card, the notes, the tallies and the tasting cups."
    ],
    [
-    223.155,
-    227.745,
+    191.855,
+    196.445,
     "So what if we freeze the card, and train only a tiny patch beside it?"
    ],
    [
-    229.145,
-    233.023,
+    197.145,
+    201.023,
     "The patch has a name, Lora, and the rest of this lesson shows how it works."
    ]
   ],
@@ -507,243 +507,243 @@
   "w11d4-memory": {
    "algieba": [
     [
-     0.8,
+     0.4,
      4.402
     ],
     [
-     5.902,
+     5.152,
      1.884
     ],
     [
-     8.886,
+     7.586,
      2.588
     ],
     [
-     12.174,
+     10.524,
      2.367
     ],
     [
-     15.641,
+     13.441,
      0.642
     ],
     [
-     17.383,
+     14.683,
      2.244
     ],
     [
-     20.727,
+     17.477,
      2.716
     ],
     [
-     25.593,
+     21.343,
      3.936
     ],
     [
-     30.629,
+     25.829,
      2.236
     ],
     [
-     33.565,
+     28.415,
      3.258
     ],
     [
-     37.923,
+     32.223,
      2.872
     ],
     [
-     41.495,
+     35.445,
      2.336
     ],
     [
-     44.932,
+     38.332,
      3.096
     ],
     [
-     48.728,
+     41.778,
      0.697
     ],
     [
-     51.575,
+     43.625,
      5.05
     ],
     [
-     57.725,
+     49.225,
      0.786
     ],
     [
-     59.411,
+     50.461,
      1.64
     ],
     [
-     62.151,
+     52.651,
      2.107
     ],
     [
-     65.358,
+     55.308,
      1.922
     ],
     [
-     67.98,
+     57.58,
      1.858
     ],
     [
-     71.988,
+     60.588,
      1.097
     ],
     [
-     73.984,
+     62.134,
      3.624
     ],
     [
-     78.709,
+     66.309,
      2.265
     ],
     [
-     81.674,
+     68.924,
      5.323
     ],
     [
-     88.097,
+     74.797,
      5.392
     ],
     [
-     94.589,
+     80.739,
      0.548
     ],
     [
-     96.038,
+     81.738,
      1.265
     ],
     [
-     98.003,
+     83.353,
      1.879
     ],
     [
-     100.581,
+     85.581,
      2.228
     ],
     [
-     103.509,
+     88.159,
      2.381
     ],
     [
-     106.99,
+     91.09,
      3.158
     ],
     [
-     110.848,
+     94.598,
      2.856
     ],
     [
-     115.854,
+     98.604,
      1.693
     ],
     [
-     118.247,
+     100.647,
      3.074
     ],
     [
-     122.422,
+     104.272,
      1.337
     ],
     [
-     124.459,
+     105.959,
      3.95
     ],
     [
-     129.508,
+     110.458,
      1.202
     ],
     [
-     131.611,
+     112.111,
      3.67
     ],
     [
-     136.83,
+     116.63,
      2.17
     ],
     [
-     139.7,
+     119.15,
      1.388
     ],
     [
-     141.988,
+     120.988,
      2.457
     ],
     [
-     145.545,
+     123.995,
      1.325
     ],
     [
-     147.57,
+     125.67,
      3.325
     ],
     [
-     153.044,
+     130.144,
      5.35
     ],
     [
-     159.495,
+     136.045,
      4.965
     ],
     [
-     165.56,
+     141.56,
      4.303
     ],
     [
-     172.013,
+     147.013,
      2.538
     ],
     [
-     175.65,
+     150.15,
      0.868
     ],
     [
-     177.419,
+     151.469,
      1.349
     ],
     [
-     179.867,
+     153.367,
      2.258
     ],
     [
-     182.825,
+     155.975,
      3.044
     ],
     [
-     186.969,
+     159.569,
      7.308
     ],
     [
-     195.377,
+     167.427,
      4.868
     ],
     [
-     200.945,
+     172.645,
      4.094
     ],
     [
-     207.189,
+     177.889,
      1.068
     ],
     [
-     209.157,
+     179.407,
      5.1
     ],
     [
-     215.357,
+     185.057,
      2.328
     ],
     [
-     218.385,
+     187.735,
      3.47
     ],
     [
-     223.155,
+     191.855,
      4.44
     ],
     [
-     229.145,
+     197.145,
      3.728
     ]
    ]
@@ -1322,7 +1322,7 @@
   }
  },
  "vlen": {
-  "w11d4-memory": "3:54",
+  "w11d4-memory": "3:21",
   "w11d4-merge": "3:10",
   "w11d4-qlora": "2:58",
   "w11d4-settings": "3:00"

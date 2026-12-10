@@ -1,32 +1,32 @@
 {
  "slug": "w11d4-memory",
  "title": "Why full fine-tuning is heavy",
- "duration": 234.223,
+ "duration": 201.623,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 24.793,
+   "end": 20.943,
    "lines": [
     {
-     "start": 0.8,
-     "end": 7.936,
+     "start": 0.4,
+     "end": 7.186,
      "text": "A teammate runs a two billion parameter model on a laptop with thirty two gigabytes. The model takes about four gigabytes."
     },
     {
-     "start": 8.886,
-     "end": 14.691,
+     "start": 7.586,
+     "end": 13.041,
      "text": "The plan: fine-tune it on the same laptop. The model fits, so the training fits too."
     },
     {
-     "start": 15.641,
-     "end": 19.777,
+     "start": 13.441,
+     "end": 17.077,
      "text": "Will it fit? Most people say yes, and most people are wrong."
     },
     {
-     "start": 20.727,
-     "end": 23.593,
+     "start": 17.477,
+     "end": 20.343,
      "text": "In about four minutes, we count where the memory goes."
     }
    ]
@@ -34,27 +34,27 @@
   {
    "id": "familiar",
    "beat": "FAMILIAR",
-   "start": 24.793,
-   "end": 50.775,
+   "start": 20.943,
+   "end": 43.225,
    "lines": [
     {
-     "start": 25.593,
-     "end": 29.679,
+     "start": 21.343,
+     "end": 25.429,
      "text": "Start with what you already know from the lesson Running models locally."
     },
     {
-     "start": 30.629,
-     "end": 36.973,
+     "start": 25.829,
+     "end": 31.823,
      "text": "To serve a model, you hold the weights. In B F sixteen, each weight takes two bytes."
     },
     {
-     "start": 37.923,
-     "end": 43.982,
+     "start": 32.223,
+     "end": 37.932,
      "text": "Two billion weights times two bytes makes four gigabytes. Add a little for the cache, and the model runs."
     },
     {
-     "start": 44.932,
-     "end": 49.575,
+     "start": 38.332,
+     "end": 42.625,
      "text": "On this Mac, the G P U gets about twenty one gigabytes. Plenty of room."
     }
    ]
@@ -62,27 +62,27 @@
   {
    "id": "break",
    "beat": "OBVIOUS FIX + BREAK",
-   "start": 50.775,
-   "end": 71.188,
+   "start": 43.225,
+   "end": 60.188,
    "lines": [
     {
-     "start": 51.575,
-     "end": 56.775,
+     "start": 43.625,
+     "end": 48.825,
      "text": "The obvious estimate: training holds the same weights, so it needs the same four gigabytes."
     },
     {
-     "start": 57.725,
-     "end": 61.201,
+     "start": 49.225,
+     "end": 52.251,
      "text": "Start the run. Out of memory, at the first step."
     },
     {
-     "start": 62.151,
-     "end": 64.408,
+     "start": 52.651,
+     "end": 54.908,
      "text": "Well, not the number we hoped for."
     },
     {
-     "start": 65.358,
-     "end": 69.988,
+     "start": 55.308,
+     "end": 59.588,
      "text": "Training keeps much more than the weights. The question is what, and how much."
     }
    ]
@@ -90,32 +90,32 @@
   {
    "id": "analogy",
    "beat": "ANALOGY + MAP",
-   "start": 71.188,
-   "end": 115.054,
+   "start": 60.188,
+   "end": 98.204,
    "lines": [
     {
-     "start": 71.988,
-     "end": 77.759,
+     "start": 60.588,
+     "end": 65.909,
      "text": "Think of two cooks. The first cook follows a recipe card, and needs only the card."
     },
     {
-     "start": 78.709,
-     "end": 87.147,
+     "start": 66.309,
+     "end": 74.397,
      "text": "The second cook improves the recipe. That cook needs the card, a note per line on what to change, and a tally of past notes per line."
     },
     {
-     "start": 88.097,
-     "end": 93.639,
+     "start": 74.797,
+     "end": 80.339,
      "text": "The second cook also keeps a tasting cup from every step of the batch, to know what went wrong where."
     },
     {
-     "start": 94.589,
-     "end": 106.04,
+     "start": 80.739,
+     "end": 90.69,
      "text": "Map it. The card is the weights. The note per line is the gradient. The tallies are the optimizer state. The tasting cups are the activations."
     },
     {
-     "start": 106.99,
-     "end": 113.854,
+     "start": 91.09,
+     "end": 97.604,
      "text": "Where it breaks: a cook changes one line at a time. Training changes every weight at every step."
     }
    ]
@@ -123,32 +123,32 @@
   {
    "id": "predict",
    "beat": "SHRINK + PREDICT + SHOW",
-   "start": 115.054,
-   "end": 152.244,
+   "start": 98.204,
+   "end": 129.744,
    "lines": [
     {
-     "start": 115.854,
-     "end": 121.472,
+     "start": 98.604,
+     "end": 103.872,
      "text": "Shrink it to one weight. In full precision, the weight itself takes four bytes."
     },
     {
-     "start": 122.422,
-     "end": 128.558,
+     "start": 104.272,
+     "end": 110.058,
      "text": "The gradient takes four more. The Adam optimizer keeps two running averages, at four bytes each."
     },
     {
-     "start": 129.508,
-     "end": 135.43,
+     "start": 110.458,
+     "end": 115.93,
      "text": "Pause and guess. How many bytes per weight, and how many gigabytes for two billion weights?"
     },
     {
-     "start": 136.83,
-     "end": 144.595,
+     "start": 116.63,
+     "end": 123.595,
      "text": "Four, plus four, plus eight. Sixteen bytes per weight. Times two billion, about thirty two gigabytes."
     },
     {
-     "start": 145.545,
-     "end": 151.044,
+     "start": 123.995,
+     "end": 129.144,
      "text": "The tray holds twenty one. Eleven gigabytes spill over the edge, before a single activation."
     }
    ]
@@ -156,22 +156,22 @@
   {
    "id": "name",
    "beat": "NAME",
-   "start": 152.244,
-   "end": 171.213,
+   "start": 129.744,
+   "end": 146.613,
    "lines": [
     {
-     "start": 153.044,
-     "end": 158.545,
+     "start": 130.144,
+     "end": 135.645,
      "text": "So the field has a napkin rule for this: full fine-tuning needs about sixteen bytes per parameter."
     },
     {
-     "start": 159.495,
-     "end": 164.61,
+     "start": 136.045,
+     "end": 141.16,
      "text": "Serving needs about two bytes in B F sixteen, or about half a byte at four bits."
     },
     {
-     "start": 165.56,
-     "end": 170.013,
+     "start": 141.56,
+     "end": 146.013,
      "text": "The gap is eight times or more, and it comes from the gradients and the optimizer state."
     }
    ]
@@ -179,27 +179,27 @@
   {
    "id": "guard",
    "beat": "GUARDRAIL",
-   "start": 171.213,
-   "end": 206.389,
+   "start": 146.613,
+   "end": 177.489,
    "lines": [
     {
-     "start": 172.013,
-     "end": 178.917,
+     "start": 147.013,
+     "end": 152.967,
      "text": "So, is sixteen bytes the whole bill? Not quite. Three limits of the rule."
     },
     {
-     "start": 179.867,
-     "end": 186.019,
+     "start": 153.367,
+     "end": 159.169,
      "text": "First, the activations come on top. They grow with the batch size and with the length of each example."
     },
     {
-     "start": 186.969,
-     "end": 194.427,
+     "start": 159.569,
+     "end": 167.027,
      "text": "One public guide estimates about eighty five gigabytes to train a four billion parameter model at a batch of sixteen."
     },
     {
-     "start": 195.377,
-     "end": 205.189,
+     "start": 167.427,
+     "end": 176.889,
      "text": "Second, mixed precision moves the bytes around, and the total stays close. Third, each full fine-tune saves a full new copy of the model."
     }
    ]
@@ -207,27 +207,27 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 206.389,
-   "end": 234.223,
+   "start": 177.489,
+   "end": 201.623,
    "lines": [
     {
-     "start": 207.189,
-     "end": 214.407,
+     "start": 177.889,
+     "end": 184.657,
      "text": "Back to the laptop. The model runs in four gigabytes, and a full training run needs thirty two, plus activations."
     },
     {
-     "start": 215.357,
-     "end": 222.005,
+     "start": 185.057,
+     "end": 191.355,
      "text": "The moral: serving holds the recipe card. Training holds the card, the notes, the tallies and the tasting cups."
     },
     {
-     "start": 223.155,
-     "end": 227.745,
+     "start": 191.855,
+     "end": 196.445,
      "text": "So what if we freeze the card, and train only a tiny patch beside it?"
     },
     {
-     "start": 229.145,
-     "end": 233.023,
+     "start": 197.145,
+     "end": 201.023,
      "text": "The patch has a name, Lora, and the rest of this lesson shows how it works."
     }
    ]
