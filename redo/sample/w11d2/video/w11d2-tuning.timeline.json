@@ -1,7 +1,7 @@
 {
  "slug": "w11d2-tuning",
  "title": "Tuning and locking down a local model",
- "duration": 194.377,
+ "duration": 195.977,
  "scenes": [
   {
    "id": "pickup",
@@ -38,7 +38,7 @@
    "id": "ps",
    "beat": "PREDICT + SHOW",
    "start": 22.521,
-   "end": 47.2,
+   "end": 48.8,
    "lines": [
     {
      "start": 22.921,
@@ -51,8 +51,8 @@
      "text": "Pause and guess. What does forty-eight percent C P U, fifty-two percent G P U mean?"
     },
     {
-     "start": 36.953,
-     "end": 46.6,
+     "start": 38.553,
+     "end": 48.2,
      "text": "Part of the model did not fit in the share of memory for the G P U. That part runs on the C P U, which is much slower. You want one hundred percent G P U."
     }
    ]
@@ -60,22 +60,22 @@
   {
    "id": "cache",
    "beat": "SHOW",
-   "start": 47.2,
-   "end": 76.037,
+   "start": 48.8,
+   "end": 77.637,
    "lines": [
     {
-     "start": 47.6,
-     "end": 56.341,
+     "start": 49.2,
+     "end": 57.941,
      "text": "Two settings shape the cache. The parallel setting sets how many requests one model serves at once, and each request gets its own cache."
     },
     {
-     "start": 56.741,
-     "end": 66.881,
+     "start": 58.341,
+     "end": 68.481,
      "text": "The cache type setting stores the cache in eight or four bits instead of sixteen, about half or a quarter of the size. It needs Flash Attention, a faster way to compute attention."
     },
     {
-     "start": 67.281,
-     "end": 75.437,
+     "start": 68.881,
+     "end": 77.037,
      "text": "Ollama reads these settings when it starts, so set one, then close Ollama and open it again. A restart of the Mac resets it."
     }
    ]
@@ -83,22 +83,22 @@
   {
    "id": "size",
    "beat": "SHOW",
-   "start": 76.037,
-   "end": 102.041,
+   "start": 77.637,
+   "end": 103.641,
    "lines": [
     {
-     "start": 76.437,
-     "end": 85.957,
+     "start": 78.037,
+     "end": 87.557,
      "text": "How big a model can a laptop run? The Thoughtworks podcast suggests models of seven B to fourteen B, on a G P U with ten to sixteen gigabytes."
     },
     {
-     "start": 86.357,
-     "end": 95.721,
+     "start": 87.957,
+     "end": 97.321,
      "text": "Picture a Mac: the same range fits in twenty-four to forty-eight gigabytes of unified memory. Simon Willison ran G P T O S S twenty B on a thirty-two gigabyte Mac."
     },
     {
-     "start": 96.121,
-     "end": 101.441,
+     "start": 97.721,
+     "end": 103.041,
      "text": "It used about twelve to thirteen gigabytes, and wrote about thirty-nine to fifty-five tokens per second."
     }
    ]
@@ -106,17 +106,17 @@
   {
    "id": "break",
    "beat": "OBVIOUS FIX + BREAK",
-   "start": 102.041,
-   "end": 122.937,
+   "start": 103.641,
+   "end": 124.537,
    "lines": [
     {
-     "start": 102.441,
-     "end": 112.184,
+     "start": 104.041,
+     "end": 113.784,
      "text": "Now a team wants to share the model on your laptop. The obvious fix: make Ollama listen on every network interface. Just one setting, and done."
     },
     {
-     "start": 112.584,
-     "end": 122.337,
+     "start": 114.184,
+     "end": 123.937,
      "text": "In September twenty twenty-five, Cisco found one thousand one hundred and thirty-nine Ollama servers open to the internet. Many of them accepted requests with no login at all."
     }
    ]
@@ -124,17 +124,17 @@
   {
    "id": "risks",
    "beat": "SHOW",
-   "start": 122.937,
-   "end": 138.633,
+   "start": 124.537,
+   "end": 140.233,
    "lines": [
     {
-     "start": 123.337,
-     "end": 131.881,
+     "start": 124.937,
+     "end": 133.481,
      "text": "Cisco lists the risks. Strangers use your models. Others burn your compute, which Cisco calls resource hijacking."
     },
     {
-     "start": 132.281,
-     "end": 138.033,
+     "start": 133.881,
+     "end": 139.633,
      "text": "Others copy the model. And someone can change a model, which Cisco calls poisoning."
     }
    ]
@@ -142,17 +142,17 @@
   {
    "id": "analogy",
    "beat": "ANALOGY + MAP",
-   "start": 138.633,
-   "end": 157.453,
+   "start": 140.233,
+   "end": 159.053,
    "lines": [
     {
-     "start": 139.033,
-     "end": 146.173,
+     "start": 140.633,
+     "end": 147.773,
      "text": "Back to the database. You never put a database on the open internet with no password. A model server is the same kind of thing."
     },
     {
-     "start": 146.573,
-     "end": 156.853,
+     "start": 148.173,
+     "end": 158.453,
      "text": "Map it. The open port is the open database port. The model and your compute are the data that strangers take. So treat it like any internal service that moves money."
     }
    ]
@@ -160,22 +160,22 @@
   {
    "id": "fix",
    "beat": "GUARDRAIL",
-   "start": 157.453,
-   "end": 179.052,
+   "start": 159.053,
+   "end": 180.652,
    "lines": [
     {
-     "start": 157.853,
-     "end": 164.27,
+     "start": 159.453,
+     "end": 165.87,
      "text": "By default, Ollama listens only on your own machine, on port one one four three four. Keep it there."
     },
     {
-     "start": 164.67,
-     "end": 174.729,
+     "start": 166.27,
+     "end": 176.329,
      "text": "If a team needs a shared server, apply the fixes from Cisco. Put it behind a reverse proxy that checks authentication, and allow traffic only through a firewall or a V P N."
     },
     {
-     "start": 175.129,
-     "end": 178.452,
+     "start": 176.729,
+     "end": 180.052,
      "text": "Add rate limits, and verify the hashes of the model files."
     }
    ]
@@ -183,17 +183,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 179.052,
-   "end": 194.377,
+   "start": 180.652,
+   "end": 195.977,
    "lines": [
     {
-     "start": 179.452,
-     "end": 189.035,
+     "start": 181.052,
+     "end": 190.635,
      "text": "So tune keep alive, watch ollama P S, and size the cache on purpose. Keep Ollama on your own machine, or put it behind authentication and a firewall."
     },
     {
-     "start": 189.435,
-     "end": 193.777,
+     "start": 191.035,
+     "end": 195.377,
      "text": "Next, in When fine-tuning is worth it, you ask whether to change the model at all."
     }
    ]

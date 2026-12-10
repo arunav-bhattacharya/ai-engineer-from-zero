@@ -7,19 +7,19 @@
    "slug": "w11d2-kvcache",
    "title": "Will it fit? Part two: the KV cache",
    "after": 2,
-   "duration": 186.298
+   "duration": 187.898
   },
   {
    "slug": "w11d2-tuning",
    "title": "Tuning and locking down a local model",
    "after": 4,
-   "duration": 194.377
+   "duration": 195.977
   },
   {
    "slug": "w11d2-weights",
    "title": "Will it fit? Part one: the weights",
    "after": 1,
-   "duration": 230.275
+   "duration": 231.875
   }
  ],
  "cues": {
@@ -85,48 +85,48 @@
     "Pause and guess. At about one hundred and thirty-one thousand tokens, how big is the cache?"
    ],
    [
-    108.147,
-    114.851,
+    109.747,
+    116.451,
     "About seventeen gigabytes. Far more than the five gigabytes of four bit weights. The guess broke."
    ],
    [
-    115.851,
-    124.306,
+    117.451,
+    125.906,
     "And here the database picture breaks. The memory of a connection stays fairly flat. A KV cache grows with every token that the request reads."
    ],
    [
-    124.706,
-    135.201,
+    126.306,
+    136.801,
     "Parallel requests multiply it, because each request keeps its own cache. The Ollama F A Q says that the memory you need scales with parallel requests times context length."
    ],
    [
-    136.201,
-    145.908,
+    137.801,
+    147.508,
     "Now the small default context of Ollama makes sense. On machines with under twenty-four gigabytes of G P U memory, the default window is about four thousand tokens."
    ],
    [
-    146.408,
-    154.917,
+    148.008,
+    156.517,
     "So the cache stays small. And Ollama cuts text beyond the window with no error. A long document can be half ignored, and nothing tells you."
    ],
    [
-    155.917,
-    162.15,
+    157.517,
+    163.75,
     "So when you need more context, raise it on purpose, in the Ollama settings or in the options of a request."
    ],
    [
-    162.55,
-    165.88,
+    164.15,
+    167.48,
     "And add the cache to the weights before you pick a model."
    ],
    [
-    166.88,
-    178.212,
+    168.48,
+    179.812,
     "So, what grew? The KV cache: one key and one value per token, per layer. It grows in a straight line with the context, and with each parallel request."
    ],
    [
-    178.612,
-    185.698,
+    180.212,
+    187.298,
     "Weights plus cache must fit. Next, a few settings decide how Ollama loads the model, and who else can reach it."
    ]
   ],
@@ -157,93 +157,93 @@
     "Pause and guess. What does forty-eight percent C P U, fifty-two percent G P U mean?"
    ],
    [
-    36.953,
-    46.6,
+    38.553,
+    48.2,
     "Part of the model did not fit in the share of memory for the G P U. That part runs on the C P U, which is much slower. You want one hundred percent G P U."
    ],
    [
-    47.6,
-    56.341,
+    49.2,
+    57.941,
     "Two settings shape the cache. The parallel setting sets how many requests one model serves at once, and each request gets its own cache."
    ],
    [
-    56.741,
-    66.881,
+    58.341,
+    68.481,
     "The cache type setting stores the cache in eight or four bits instead of sixteen, about half or a quarter of the size. It needs Flash Attention, a faster way to compute attention."
    ],
    [
-    67.281,
-    75.437,
+    68.881,
+    77.037,
     "Ollama reads these settings when it starts, so set one, then close Ollama and open it again. A restart of the Mac resets it."
    ],
    [
-    76.437,
-    85.957,
+    78.037,
+    87.557,
     "How big a model can a laptop run? The Thoughtworks podcast suggests models of seven B to fourteen B, on a G P U with ten to sixteen gigabytes."
    ],
    [
-    86.357,
-    95.721,
+    87.957,
+    97.321,
     "Picture a Mac: the same range fits in twenty-four to forty-eight gigabytes of unified memory. Simon Willison ran G P T O S S twenty B on a thirty-two gigabyte Mac."
    ],
    [
-    96.121,
-    101.441,
+    97.721,
+    103.041,
     "It used about twelve to thirteen gigabytes, and wrote about thirty-nine to fifty-five tokens per second."
    ],
    [
-    102.441,
-    112.184,
+    104.041,
+    113.784,
     "Now a team wants to share the model on your laptop. The obvious fix: make Ollama listen on every network interface. Just one setting, and done."
    ],
    [
-    112.584,
-    122.337,
+    114.184,
+    123.937,
     "In September twenty twenty-five, Cisco found one thousand one hundred and thirty-nine Ollama servers open to the internet. Many of them accepted requests with no login at all."
    ],
    [
-    123.337,
-    131.881,
+    124.937,
+    133.481,
     "Cisco lists the risks. Strangers use your models. Others burn your compute, which Cisco calls resource hijacking."
    ],
    [
-    132.281,
-    138.033,
+    133.881,
+    139.633,
     "Others copy the model. And someone can change a model, which Cisco calls poisoning."
    ],
    [
-    139.033,
-    146.173,
+    140.633,
+    147.773,
     "Back to the database. You never put a database on the open internet with no password. A model server is the same kind of thing."
    ],
    [
-    146.573,
-    156.853,
+    148.173,
+    158.453,
     "Map it. The open port is the open database port. The model and your compute are the data that strangers take. So treat it like any internal service that moves money."
    ],
    [
-    157.853,
-    164.27,
+    159.453,
+    165.87,
     "By default, Ollama listens only on your own machine, on port one one four three four. Keep it there."
    ],
    [
-    164.67,
-    174.729,
+    166.27,
+    176.329,
     "If a team needs a shared server, apply the fixes from Cisco. Put it behind a reverse proxy that checks authentication, and allow traffic only through a firewall or a V P N."
    ],
    [
-    175.129,
-    178.452,
+    176.729,
+    180.052,
     "Add rate limits, and verify the hashes of the model files."
    ],
    [
-    179.452,
-    189.035,
+    181.052,
+    190.635,
     "So tune keep alive, watch ollama P S, and size the cache on purpose. Keep Ollama on your own machine, or put it behind authentication and a firewall."
    ],
    [
-    189.435,
-    193.777,
+    191.035,
+    195.377,
     "Next, in When fine-tuning is worth it, you ask whether to change the model at all."
    ]
   ],
@@ -354,78 +354,78 @@
     "Pause and guess. When we multiply back, how close do we get to zero point one two?"
    ],
    [
-    127.18,
-    133.313,
+    128.78,
+    134.913,
     "Three times the scale gives about zero point one three. Close, and the small error is lost for good."
    ],
    [
-    134.313,
-    141.932,
+    135.913,
+    143.532,
     "This trick has a name: quantization. You store each weight in fewer bits, plus one scale for each block."
    ],
    [
-    142.432,
-    146.604,
+    144.032,
+    148.204,
     "So the rule for memory becomes: parameters times bytes per weight."
    ],
    [
-    147.004,
-    155.505,
+    148.604,
+    157.105,
     "Two bytes in B F sixteen, and about half a byte at four bits. The scales add a little, so about five gigabytes for our model."
    ],
    [
-    155.905,
-    164.372,
+    157.505,
+    165.972,
     "And a bonus from one llama C P P table. The four bit file ran at about seventy two tokens per second, and the sixteen bit file at twenty nine."
    ],
    [
-    164.772,
-    170.035,
+    166.372,
+    171.635,
     "To write each token, the model reads every weight once. Fewer bytes to read means more speed."
    ],
    [
-    171.035,
-    176.481,
+    172.635,
+    178.081,
     "So, always the smallest file? Not always. Three limits."
    ],
    [
-    176.881,
-    185.348,
+    178.481,
+    186.948,
     "First, quality. A large study found four bit weights close to eight bit. Still, your own cases decide, at the size that you ship."
    ],
    [
-    185.748,
-    194.964,
+    187.348,
+    196.564,
     "Second, the memory that the G P U can use. On a Mac, the G P U gets only part of the total memory, and your editor and browser need room too."
    ],
    [
-    195.364,
-    204.849,
+    196.964,
+    206.449,
     "Third, the weights are only part one. Each request adds a cache that grows with the context. The video Will it fit, part two, covers that cache."
    ],
    [
-    205.849,
-    210.463,
+    207.449,
+    212.062,
     "Back to the teammate. Eight billion weights at four bits need about five gigabytes."
    ],
    [
-    210.863,
-    215.568,
+    212.463,
+    217.168,
     "Put that on a sixteen gigabyte laptop, and the weights fit, with room left for the cache."
    ],
    [
-    215.968,
-    219.305,
+    217.568,
+    220.905,
     "The moral: memory is parameters times bytes per weight."
    ],
    [
-    219.705,
-    225.065,
+    221.305,
+    226.665,
     "Fewer bytes give more speed and lose a little detail, so test the file that you plan to ship."
    ],
    [
-    225.465,
-    229.675,
+    227.065,
+    231.275,
     "Next, we add the part that grows with every token of context: the KV cache."
    ]
   ]
@@ -558,83 +558,83 @@
      3.545
     ],
     [
-     108.147,
+     109.747,
      1.802
     ],
     [
-     110.4,
+     112.0,
      2.936
     ],
     [
-     113.685,
+     115.285,
      1.015
     ],
     [
-     115.851,
+     117.451,
      1.748
     ],
     [
-     117.949,
+     119.549,
      2.756
     ],
     [
-     121.055,
+     122.655,
      3.1
     ],
     [
-     124.706,
+     126.306,
      4.273
     ],
     [
-     129.328,
+     130.928,
      5.723
     ],
     [
-     136.201,
+     137.801,
      3.096
     ],
     [
-     139.647,
+     141.247,
      6.111
     ],
     [
-     146.408,
+     148.008,
      1.542
     ],
     [
-     148.3,
+     149.9,
      2.98
     ],
     [
-     151.63,
+     153.23,
      3.137
     ],
     [
-     155.917,
+     157.517,
      6.083
     ],
     [
-     162.55,
+     164.15,
      3.18
     ],
     [
-     166.88,
+     168.48,
      1.757
     ],
     [
-     169.237,
+     170.837,
      4.014
     ],
     [
-     173.601,
+     175.201,
      4.462
     ],
     [
-     178.612,
+     180.212,
      2.073
     ],
     [
-     181.035,
+     182.635,
      4.513
     ]
    ]
@@ -686,159 +686,159 @@
      5.079
     ],
     [
-     36.953,
+     38.553,
      3.595
     ],
     [
-     40.898,
+     42.498,
      3.212
     ],
     [
-     44.459,
+     46.059,
      1.99
     ],
     [
-     47.6,
+     49.2,
      1.354
     ],
     [
-     49.304,
+     50.904,
      6.888
     ],
     [
-     56.741,
+     58.341,
      6.22
     ],
     [
-     63.311,
+     64.911,
      3.419
     ],
     [
-     67.281,
+     68.881,
      5.726
     ],
     [
-     73.357,
+     74.957,
      1.93
     ],
     [
-     76.437,
+     78.037,
      2.134
     ],
     [
-     79.17,
+     80.77,
      6.637
     ],
     [
-     86.357,
+     87.957,
      4.578
     ],
     [
-     91.285,
+     92.885,
      4.285
     ],
     [
-     96.121,
+     97.721,
      5.17
     ],
     [
-     102.441,
+     104.041,
      2.836
     ],
     [
-     105.626,
+     107.226,
      4.156
     ],
     [
-     110.133,
+     111.733,
      1.902
     ],
     [
-     112.584,
+     114.184,
      6.398
     ],
     [
-     119.332,
+     120.932,
      2.854
     ],
     [
-     123.337,
+     124.937,
      1.68
     ],
     [
-     125.467,
+     127.067,
      1.657
     ],
     [
-     127.574,
+     129.174,
      4.157
     ],
     [
-     132.281,
+     133.881,
      1.372
     ],
     [
-     134.103,
+     135.703,
      3.781
     ],
     [
-     139.033,
+     140.633,
      1.052
     ],
     [
-     140.536,
+     142.136,
      3.075
     ],
     [
-     143.961,
+     145.561,
      2.062
     ],
     [
-     146.573,
+     148.173,
      0.551
     ],
     [
-     147.573,
+     149.173,
      2.687
     ],
     [
-     150.61,
+     152.21,
      3.083
     ],
     [
-     154.143,
+     155.743,
      2.56
     ],
     [
-     157.853,
+     159.453,
      5.188
     ],
     [
-     163.391,
+     164.991,
      0.729
     ],
     [
-     164.67,
+     166.27,
      3.423
     ],
     [
-     168.443,
+     170.043,
      6.136
     ],
     [
-     175.129,
+     176.729,
      3.173
     ],
     [
-     179.452,
+     181.052,
      4.956
     ],
     [
-     184.758,
+     186.358,
      4.127
     ],
     [
-     189.435,
+     191.035,
      4.192
     ]
    ]
@@ -994,124 +994,124 @@
      4.406
     ],
     [
-     127.18,
+     128.78,
      2.971
     ],
     [
-     130.501,
+     132.101,
      2.662
     ],
     [
-     134.313,
+     135.913,
      2.569
     ],
     [
-     137.232,
+     138.832,
      4.55
     ],
     [
-     142.432,
+     144.032,
      4.022
     ],
     [
-     147.004,
+     148.604,
      4.687
     ],
     [
-     152.041,
+     153.641,
      3.313
     ],
     [
-     155.905,
+     157.505,
      2.619
     ],
     [
-     158.873,
+     160.473,
      5.349
     ],
     [
-     164.772,
+     166.372,
      2.756
     ],
     [
-     167.878,
+     169.478,
      2.006
     ],
     [
-     171.035,
+     172.635,
      2.549
     ],
     [
-     174.183,
+     175.783,
      0.871
     ],
     [
-     175.504,
+     177.104,
      0.828
     ],
     [
-     176.881,
+     178.481,
      1.248
     ],
     [
-     178.58,
+     180.18,
      3.215
     ],
     [
-     182.145,
+     183.745,
      3.054
     ],
     [
-     185.748,
+     187.348,
      2.779
     ],
     [
-     188.878,
+     190.478,
      5.936
     ],
     [
-     195.364,
+     196.964,
      2.219
     ],
     [
-     197.932,
+     199.532,
      3.081
     ],
     [
-     201.363,
+     202.963,
      3.335
     ],
     [
-     205.849,
+     207.449,
      0.995
     ],
     [
-     207.294,
+     208.894,
      3.019
     ],
     [
-     210.863,
+     212.463,
      4.556
     ],
     [
-     215.968,
+     217.568,
      3.187
     ],
     [
-     219.705,
+     221.305,
      5.21
     ],
     [
-     225.465,
+     227.065,
      4.059
     ]
    ]
   }
  },
  "vlen": {
-  "w11d2-kvcache": "3:06",
-  "w11d2-tuning": "3:14",
-  "w11d2-weights": "3:50"
+  "w11d2-kvcache": "3:07",
+  "w11d2-tuning": "3:15",
+  "w11d2-weights": "3:51"
  },
  "listen": {
   "voices": {
