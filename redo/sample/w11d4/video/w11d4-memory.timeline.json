@@ -1,7 +1,7 @@
 {
  "slug": "w11d4-memory",
  "title": "Why full fine-tuning is heavy",
- "duration": 201.623,
+ "duration": 203.223,
  "scenes": [
   {
    "id": "ask",
@@ -124,7 +124,7 @@
    "id": "predict",
    "beat": "SHRINK + PREDICT + SHOW",
    "start": 98.204,
-   "end": 129.744,
+   "end": 131.344,
    "lines": [
     {
      "start": 98.604,
@@ -142,13 +142,13 @@
      "text": "Pause and guess. How many bytes per weight, and how many gigabytes for two billion weights?"
     },
     {
-     "start": 116.63,
-     "end": 123.595,
+     "start": 118.23,
+     "end": 125.195,
      "text": "Four, plus four, plus eight. Sixteen bytes per weight. Times two billion, about thirty two gigabytes."
     },
     {
-     "start": 123.995,
-     "end": 129.144,
+     "start": 125.595,
+     "end": 130.744,
      "text": "The tray holds twenty one. Eleven gigabytes spill over the edge, before a single activation."
     }
    ]
@@ -156,22 +156,22 @@
   {
    "id": "name",
    "beat": "NAME",
-   "start": 129.744,
-   "end": 146.613,
+   "start": 131.344,
+   "end": 148.213,
    "lines": [
     {
-     "start": 130.144,
-     "end": 135.645,
+     "start": 131.744,
+     "end": 137.245,
      "text": "So the field has a napkin rule for this: full fine-tuning needs about sixteen bytes per parameter."
     },
     {
-     "start": 136.045,
-     "end": 141.16,
+     "start": 137.645,
+     "end": 142.76,
      "text": "Serving needs about two bytes in B F sixteen, or about half a byte at four bits."
     },
     {
-     "start": 141.56,
-     "end": 146.013,
+     "start": 143.16,
+     "end": 147.613,
      "text": "The gap is eight times or more, and it comes from the gradients and the optimizer state."
     }
    ]
@@ -179,27 +179,27 @@
   {
    "id": "guard",
    "beat": "GUARDRAIL",
-   "start": 146.613,
-   "end": 177.489,
+   "start": 148.213,
+   "end": 179.089,
    "lines": [
     {
-     "start": 147.013,
-     "end": 152.967,
+     "start": 148.613,
+     "end": 154.567,
      "text": "So, is sixteen bytes the whole bill? Not quite. Three limits of the rule."
     },
     {
-     "start": 153.367,
-     "end": 159.169,
+     "start": 154.967,
+     "end": 160.769,
      "text": "First, the activations come on top. They grow with the batch size and with the length of each example."
     },
     {
-     "start": 159.569,
-     "end": 167.027,
+     "start": 161.169,
+     "end": 168.627,
      "text": "One public guide estimates about eighty five gigabytes to train a four billion parameter model at a batch of sixteen."
     },
     {
-     "start": 167.427,
-     "end": 176.889,
+     "start": 169.027,
+     "end": 178.489,
      "text": "Second, mixed precision moves the bytes around, and the total stays close. Third, each full fine-tune saves a full new copy of the model."
     }
    ]
@@ -207,27 +207,27 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 177.489,
-   "end": 201.623,
+   "start": 179.089,
+   "end": 203.223,
    "lines": [
     {
-     "start": 177.889,
-     "end": 184.657,
+     "start": 179.489,
+     "end": 186.257,
      "text": "Back to the laptop. The model runs in four gigabytes, and a full training run needs thirty two, plus activations."
     },
     {
-     "start": 185.057,
-     "end": 191.355,
+     "start": 186.657,
+     "end": 192.955,
      "text": "The moral: serving holds the recipe card. Training holds the card, the notes, the tallies and the tasting cups."
     },
     {
-     "start": 191.855,
-     "end": 196.445,
+     "start": 193.455,
+     "end": 198.045,
      "text": "So what if we freeze the card, and train only a tiny patch beside it?"
     },
     {
-     "start": 197.145,
-     "end": 201.023,
+     "start": 198.745,
+     "end": 202.623,
      "text": "The patch has a name, Lora, and the rest of this lesson shows how it works."
     }
    ]

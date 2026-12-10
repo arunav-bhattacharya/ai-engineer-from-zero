@@ -7,25 +7,25 @@
    "slug": "w11d4-memory",
    "title": "Why full fine-tuning is heavy",
    "after": 0,
-   "duration": 201.623
+   "duration": 203.223
   },
   {
    "slug": "w11d4-merge",
    "title": "The thin patch: merge it or keep it separate",
    "after": 2,
-   "duration": 190.926
+   "duration": 192.526
   },
   {
    "slug": "w11d4-qlora",
    "title": "QLoRA, and the cousins of LoRA",
    "after": 4,
-   "duration": 178.148
+   "duration": 179.748
   },
   {
    "slug": "w11d4-settings",
    "title": "LoRA settings that matter",
    "after": 5,
-   "duration": 180.918
+   "duration": 182.518
   }
  ],
  "cues": {
@@ -131,68 +131,68 @@
     "Pause and guess. How many bytes per weight, and how many gigabytes for two billion weights?"
    ],
    [
-    116.63,
-    123.595,
+    118.23,
+    125.195,
     "Four, plus four, plus eight. Sixteen bytes per weight. Times two billion, about thirty two gigabytes."
    ],
    [
-    123.995,
-    129.144,
+    125.595,
+    130.744,
     "The tray holds twenty one. Eleven gigabytes spill over the edge, before a single activation."
    ],
    [
-    130.144,
-    135.645,
+    131.744,
+    137.245,
     "So the field has a napkin rule for this: full fine-tuning needs about sixteen bytes per parameter."
    ],
    [
-    136.045,
-    141.16,
+    137.645,
+    142.76,
     "Serving needs about two bytes in B F sixteen, or about half a byte at four bits."
    ],
    [
-    141.56,
-    146.013,
+    143.16,
+    147.613,
     "The gap is eight times or more, and it comes from the gradients and the optimizer state."
    ],
    [
-    147.013,
-    152.967,
+    148.613,
+    154.567,
     "So, is sixteen bytes the whole bill? Not quite. Three limits of the rule."
    ],
    [
-    153.367,
-    159.169,
+    154.967,
+    160.769,
     "First, the activations come on top. They grow with the batch size and with the length of each example."
    ],
    [
-    159.569,
-    167.027,
+    161.169,
+    168.627,
     "One public guide estimates about eighty five gigabytes to train a four billion parameter model at a batch of sixteen."
    ],
    [
-    167.427,
-    176.889,
+    169.027,
+    178.489,
     "Second, mixed precision moves the bytes around, and the total stays close. Third, each full fine-tune saves a full new copy of the model."
    ],
    [
-    177.889,
-    184.657,
+    179.489,
+    186.257,
     "Back to the laptop. The model runs in four gigabytes, and a full training run needs thirty two, plus activations."
    ],
    [
-    185.057,
-    191.355,
+    186.657,
+    192.955,
     "The moral: serving holds the recipe card. Training holds the card, the notes, the tallies and the tasting cups."
    ],
    [
-    191.855,
-    196.445,
+    193.455,
+    198.045,
     "So what if we freeze the card, and train only a tiny patch beside it?"
    ],
    [
-    197.145,
-    201.023,
+    198.745,
+    202.623,
     "The patch has a name, Lora, and the rest of this lesson shows how it works."
    ]
   ],
@@ -223,78 +223,78 @@
     "Pick rank eight. Matrix A is eight by four thousand and ninety-six, and matrix B is four thousand and ninety-six by eight. Pause and guess. What share of the big matrix do they hold?"
    ],
    [
-    45.081,
-    48.708,
+    46.681,
+    50.308,
     "About sixty-five thousand numbers. Zero point four percent."
    ],
    [
-    49.708,
-    59.435,
+    51.308,
+    61.035,
     "Shrink it to see why. Take a four by four change at rank one. Matrix B is one column: one, two, zero, minus one. Matrix A is one row."
    ],
    [
-    59.835,
-    69.694,
+    61.435,
+    71.294,
     "Their product fills all sixteen cells. Row one is the row itself. Row two is twice the row. Row three is all zeros, and row four is the row times minus one."
    ],
    [
-    70.094,
-    75.03,
+    71.694,
+    76.63,
     "Eight stored numbers describe sixteen, because every row is one pattern at a different scale."
    ],
    [
-    76.03,
-    85.645,
+    77.63,
+    87.245,
     "So rank counts the independent patterns in a change. A rank eight patch mixes eight patterns. For a label set or a format, eight is often enough."
    ],
    [
-    86.045,
-    99.99,
+    87.645,
+    101.59,
     "Training moves only the two thin matrices. Matrix A starts random, and matrix B starts as all zeros. So the patch begins as no change at all, and training slowly grows it into a small, useful one."
    ],
    [
-    100.99,
-    108.818,
+    102.59,
+    110.418,
     "Back to the recipe card. Lora is a sticky note on the card. The card stays the same, and the note is small."
    ],
    [
-    109.218,
-    119.214,
+    110.818,
+    120.814,
     "After training, you have that note: an adapter file. Its size depends on the rank and the layers. Build: small fine-tune makes one of about sixty-seven megabytes."
    ],
    [
-    120.214,
-    127.919,
+    121.814,
+    129.519,
     "You can use it in two ways. Merge it: copy the note into the card one time. The result is a normal model, with no extra latency."
    ],
    [
-    128.319,
-    136.312,
+    129.919,
+    137.912,
     "Or keep it separate. One card stays in memory, and many notes sit beside it. The server picks a note for each request."
    ],
    [
-    136.712,
-    147.648,
+    138.312,
+    149.248,
     "Each layer then does one small extra multiply per token, so separate notes cost a little time. In return, fifty customers get fifty fine-tunes, without fifty copies of the model."
    ],
    [
-    148.648,
-    157.155,
+    150.248,
+    158.755,
     "Now a shortcut: train the note on one base, and serve it on another base of the same shape. The loader checks only the shapes."
    ],
    [
-    157.655,
-    171.757,
+    159.255,
+    173.357,
     "So it loads with no error, and its behavior is unpredictable. Here the analogy breaks. A note is exact and readable. An adapter is a learned blur of numbers, and it works only on its exact base."
    ],
    [
-    172.757,
-    179.969,
+    174.357,
+    181.569,
     "So train and serve an adapter on the exact same base. Merge it for one model, or keep it separate for many."
    ],
    [
-    180.369,
-    190.326,
+    181.969,
+    191.926,
     "The moral: a thin patch of two small matrices can change a big model, because the change that a task needs is simple. Next, Q Lora shrinks the frozen card too."
    ]
   ],
@@ -330,73 +330,73 @@
     "With these tricks, the paper reports a fine-tune of a sixty-five B model on one forty-eight gigabyte G P U. Pause and guess. What did it cost in quality?"
    ],
    [
-    50.95,
-    55.825,
+    52.55,
+    57.425,
     "The paper found no loss. It kept the task quality of sixteen bit fine-tuning."
    ],
    [
-    56.825,
-    65.479,
+    58.425,
+    67.079,
     "So, always Q Lora? It saves memory, and it costs time. Sebastian Raschka ran a seven B model both ways."
    ],
    [
-    65.879,
-    74.71,
+    67.479,
+    76.31,
     "Memory fell from twenty-one point three three to fourteen point one eight gigabytes. But training time rose from one point eight five to two point seven nine hours."
    ],
    [
-    75.71,
-    86.293,
+    77.31,
+    87.893,
     "On a thirty-two gigabyte Mac or a small free G P U, that trade is usually worth it. In M L X, Q Lora needs no extra flag. Point it at a four bit model."
    ],
    [
-    87.293,
-    95.481,
+    88.893,
+    97.081,
     "Back to the recipe card. Q Lora prints the card in tiny type, to save room on the desk. The sticky note stays in full size."
    ],
    [
-    95.881,
-    102.604,
+    97.481,
+    104.204,
     "Map it. The tiny type is the four bit base, and the full size note is the adapter, in higher precision."
    ],
    [
-    103.604,
-    113.766,
+    105.204,
+    115.366,
     "Two more terms come up. Post training quantization rounds a finished model to fewer bits. Your four bit model from Running models locally is one example."
    ],
    [
-    114.166,
-    126.603,
+    115.766,
+    128.203,
     "Quantization aware training fakes the rounding during training, so the weights learn to live with it. In tests from PyTorch on Llama three, it won back ninety-six percent of the accuracy that plain rounding lost, on one benchmark."
    ],
    [
-    127.003,
-    129.922,
+    128.603,
+    131.522,
     "Fine-tuning ran about thirty-four percent slower."
    ],
    [
-    130.922,
-    140.802,
+    132.522,
+    142.402,
     "Lora belongs to a family called P E F T, parameter efficient fine-tuning. Older members: adapter layers, small new layers inside each block."
    ],
    [
-    141.202,
-    148.072,
+    142.802,
+    149.672,
     "Prompt tuning trains a few virtual token vectors before the input. Prefix tuning adds such vectors at every layer."
    ],
    [
-    149.072,
-    155.743,
+    150.672,
+    157.343,
     "Why did Lora win? Adapter layers have a step between their two small layers that is more than plain multiplication."
    ],
    [
-    156.243,
-    166.514,
+    157.843,
+    168.114,
     "So they cannot fold into the weights, and they add work on every token. A Lora patch is plain multiplication. It merges into the weights one time, for zero extra cost."
    ],
    [
-    167.514,
-    177.548,
+    169.114,
+    179.148,
     "So Q Lora trades time for memory: a four bit base, and a full precision note on top. Up next, the settings that matter: rank, alpha and the learning rate."
    ]
   ],
@@ -432,73 +432,73 @@
     "So the obvious move: more rank, more quality. Pause and guess. On a small label set, does rank sixty-four beat rank sixteen?"
    ],
    [
-    56.921,
-    63.956,
+    58.521,
+    65.556,
     "Usually not by much. Treat rank as a capacity limit. Past what your data needs, more rank buys little."
    ],
    [
-    64.956,
-    73.688,
+    66.556,
+    75.288,
     "Back to the sticky note on the recipe card. The note has a fixed size. A short list of changes fits on it. A whole new cuisine does not."
    ],
    [
-    74.188,
-    80.233,
+    75.788,
+    81.833,
     "So, map it. The size of the note is the rank. A small label set is the short list."
    ],
    [
-    81.233,
-    90.812,
+    82.833,
+    92.412,
     "Now the whole new cuisine. Biderman and colleagues tested Lora on large code and math sets, with around one hundred thousand instruction pairs, or billions of tokens."
    ],
    [
-    91.212,
-    102.567,
+    92.812,
+    104.167,
     "Here, standard Lora did clearly worse than full fine-tuning. But it also forgot less of what the model knew before. So the two results fit: Lora works well until the data outgrows it."
    ],
    [
-    103.567,
-    112.259,
+    105.167,
+    113.859,
     "Defaults differ across docs, and that is normal. The T R L docs give a rank from eight to sixty-four, with alpha about twice the rank."
    ],
    [
-    112.659,
-    120.915,
+    114.259,
+    122.515,
     "Thinking Machines fixes alpha at thirty-two. The Hugging Face course gives a rank from four to thirty-two, some dropout, and all linear layers."
    ],
    [
-    121.915,
-    129.711,
+    123.515,
+    131.311,
     "A fair start: rank sixteen and alpha thirty-two, on all linear layers, with a learning rate near two times ten to the minus four."
    ],
    [
-    130.111,
-    138.331,
+    131.711,
+    139.931,
     "Train for one to three passes over the data. Stop when the validation loss starts to rise, because a rise means that the model starts to memorize."
    ],
    [
-    138.731,
-    147.111,
+    140.331,
+    148.711,
     "Keep an effective batch of four to eight. Gradient accumulation adds up several small batches before each update, so it acts like a bigger batch in less memory."
    ],
    [
-    148.111,
-    160.612,
+    149.711,
+    162.212,
     "One trap: M L X calls alpha over rank the scale, and its defaults differ. Rank eight, scale twenty, and a learning rate of one times ten to the minus five, on the last sixteen layers."
    ],
    [
-    161.012,
-    167.121,
+    162.612,
+    168.721,
     "Build: small fine-tune sets rank sixteen, scale two, and the higher rate, on every layer."
    ],
    [
-    168.121,
-    175.039,
+    169.721,
+    176.639,
     "So start from rank sixteen, alpha thirty-two, all layers and the higher rate. Then let your eval decide."
    ],
    [
-    175.439,
-    180.318,
+    177.039,
+    181.918,
     "Next, in Dataset engineering for fine-tuning, you build the examples that the adapter learns from."
    ]
   ]
@@ -659,91 +659,91 @@
      3.67
     ],
     [
-     116.63,
+     118.23,
      2.17
     ],
     [
-     119.15,
+     120.75,
      1.388
     ],
     [
-     120.988,
+     122.588,
      2.457
     ],
     [
-     123.995,
+     125.595,
      1.325
     ],
     [
-     125.67,
+     127.27,
      3.325
     ],
     [
-     130.144,
+     131.744,
      5.35
     ],
     [
-     136.045,
+     137.645,
      4.965
     ],
     [
-     141.56,
+     143.16,
      4.303
     ],
     [
-     147.013,
+     148.613,
      2.538
     ],
     [
-     150.15,
+     151.75,
      0.868
     ],
     [
-     151.469,
+     153.069,
      1.349
     ],
     [
-     153.367,
+     154.967,
      2.258
     ],
     [
-     155.975,
+     157.575,
      3.044
     ],
     [
-     159.569,
+     161.169,
      7.308
     ],
     [
-     167.427,
+     169.027,
      4.868
     ],
     [
-     172.645,
+     174.245,
      4.094
     ],
     [
-     177.889,
+     179.489,
      1.068
     ],
     [
-     179.407,
+     181.007,
      5.1
     ],
     [
-     185.057,
+     186.657,
      2.328
     ],
     [
-     187.735,
+     189.335,
      3.47
     ],
     [
-     191.855,
+     193.455,
      4.44
     ],
     [
-     197.145,
+     198.745,
      3.728
     ]
    ]
@@ -791,167 +791,167 @@
      1.939
     ],
     [
-     45.081,
+     46.681,
      1.81
     ],
     [
-     47.24,
+     48.84,
      1.318
     ],
     [
-     49.708,
+     51.308,
      1.446
     ],
     [
-     51.505,
+     53.105,
      1.752
     ],
     [
-     53.607,
+     55.207,
      3.414
     ],
     [
-     57.371,
+     58.971,
      1.914
     ],
     [
-     59.835,
+     61.435,
      2.337
     ],
     [
-     62.522,
+     64.122,
      1.71
     ],
     [
-     64.582,
+     66.182,
      1.307
     ],
     [
-     66.239,
+     67.839,
      3.305
     ],
     [
-     70.094,
+     71.694,
      4.786
     ],
     [
-     76.03,
+     77.63,
      2.589
     ],
     [
-     78.969,
+     80.569,
      3.03
     ],
     [
-     82.348,
+     83.948,
      3.147
     ],
     [
-     86.045,
+     87.645,
      2.972
     ],
     [
-     89.367,
+     90.967,
      4.33
     ],
     [
-     94.147,
+     95.747,
      5.693
     ],
     [
-     100.99,
+     102.59,
      1.418
     ],
     [
-     102.758,
+     104.358,
      2.103
     ],
     [
-     105.21,
+     106.81,
      3.458
     ],
     [
-     109.218,
+     110.818,
      3.013
     ],
     [
-     112.581,
+     114.181,
      2.514
     ],
     [
-     115.445,
+     117.045,
      3.618
     ],
     [
-     120.214,
+     121.814,
      1.293
     ],
     [
-     121.856,
+     123.456,
      2.788
     ],
     [
-     124.994,
+     126.594,
      2.775
     ],
     [
-     128.319,
+     129.919,
      1.184
     ],
     [
-     129.953,
+     131.553,
      3.586
     ],
     [
-     133.889,
+     135.489,
      2.272
     ],
     [
-     136.712,
+     138.312,
      5.888
     ],
     [
-     142.95,
+     144.55,
      4.548
     ],
     [
-     148.648,
+     150.248,
      5.899
     ],
     [
-     154.896,
+     156.496,
      2.108
     ],
     [
-     157.655,
+     159.255,
      3.907
     ],
     [
-     161.911,
+     163.512,
      1.648
     ],
     [
-     164.009,
+     165.609,
      2.165
     ],
     [
-     166.524,
+     168.124,
      5.083
     ],
     [
-     172.757,
+     174.357,
      3.763
     ],
     [
-     176.87,
+     178.47,
      2.949
     ],
     [
-     180.369,
+     181.969,
      6.955
     ],
     [
-     187.674,
+     189.274,
      2.501
     ]
    ]
@@ -1011,131 +1011,131 @@
      1.313
     ],
     [
-     50.95,
+     52.55,
      1.365
     ],
     [
-     52.665,
+     54.265,
      3.01
     ],
     [
-     56.825,
+     58.425,
      1.939
     ],
     [
-     59.364,
+     60.964,
      2.487
     ],
     [
-     62.201,
+     63.801,
      3.128
     ],
     [
-     65.879,
+     67.479,
      4.388
     ],
     [
-     70.718,
+     72.318,
      3.842
     ],
     [
-     75.71,
+     77.31,
      5.085
     ],
     [
-     81.144,
+     82.744,
      2.984
     ],
     [
-     84.478,
+     86.078,
      1.664
     ],
     [
-     87.293,
+     88.893,
      1.202
     ],
     [
-     88.845,
+     90.445,
      3.983
     ],
     [
-     93.177,
+     94.777,
      2.154
     ],
     [
-     95.881,
+     97.481,
      0.532
     ],
     [
-     96.863,
+     98.463,
      5.592
     ],
     [
-     103.604,
+     105.204,
      1.611
     ],
     [
-     105.566,
+     107.166,
      3.77
     ],
     [
-     109.686,
+     111.286,
      3.93
     ],
     [
-     114.166,
+     115.766,
      4.763
     ],
     [
-     119.279,
+     120.879,
      7.175
     ],
     [
-     127.003,
+     128.603,
      2.769
     ],
     [
-     130.922,
+     132.522,
      5.202
     ],
     [
-     136.474,
+     138.074,
      4.178
     ],
     [
-     141.202,
+     142.802,
      3.69
     ],
     [
-     145.242,
+     146.842,
      2.679
     ],
     [
-     149.072,
+     150.672,
      1.106
     ],
     [
-     150.778,
+     152.378,
      4.815
     ],
     [
-     156.243,
+     157.843,
      4.046
     ],
     [
-     160.639,
+     162.239,
      2.192
     ],
     [
-     163.18,
+     164.78,
      3.184
     ],
     [
-     167.514,
+     169.114,
      5.653
     ],
     [
-     173.517,
+     175.117,
      3.881
     ]
    ]
@@ -1199,133 +1199,133 @@
      3.285
     ],
     [
-     56.921,
+     58.521,
      1.459
     ],
     [
-     58.83,
+     60.43,
      1.93
     ],
     [
-     61.11,
+     62.71,
      2.696
     ],
     [
-     64.956,
+     66.556,
      2.231
     ],
     [
-     67.536,
+     69.136,
      1.922
     ],
     [
-     69.808,
+     71.408,
      1.872
     ],
     [
-     72.03,
+     73.63,
      1.509
     ],
     [
-     74.188,
+     75.788,
      0.742
     ],
     [
-     75.381,
+     76.981,
      1.937
     ],
     [
-     77.668,
+     79.268,
      2.415
     ],
     [
-     81.233,
+     82.833,
      1.545
     ],
     [
-     83.128,
+     84.728,
      7.534
     ],
     [
-     91.212,
+     92.812,
      3.233
     ],
     [
-     94.896,
+     96.496,
      2.929
     ],
     [
-     98.275,
+     99.875,
      4.142
     ],
     [
-     103.567,
+     105.167,
      3.01
     ],
     [
-     106.927,
+     108.527,
      5.182
     ],
     [
-     112.659,
+     114.259,
      2.452
     ],
     [
-     115.461,
+     117.061,
      5.304
     ],
     [
-     121.915,
+     123.515,
      7.646
     ],
     [
-     130.111,
+     131.711,
      2.303
     ],
     [
-     132.764,
+     134.364,
      5.417
     ],
     [
-     138.731,
+     140.331,
      1.994
     ],
     [
-     141.075,
+     142.675,
      5.885
     ],
     [
-     148.111,
+     149.711,
      5.623
     ],
     [
-     154.084,
+     155.684,
      6.378
     ],
     [
-     161.012,
+     162.612,
      5.958
     ],
     [
-     168.121,
+     169.721,
      4.535
     ],
     [
-     173.105,
+     174.705,
      1.783
     ],
     [
-     175.439,
+     177.039,
      4.73
     ]
    ]
   }
  },
  "vlen": {
-  "w11d4-memory": "3:21",
-  "w11d4-merge": "3:10",
-  "w11d4-qlora": "2:58",
-  "w11d4-settings": "3:00"
+  "w11d4-memory": "3:23",
+  "w11d4-merge": "3:12",
+  "w11d4-qlora": "2:59",
+  "w11d4-settings": "3:02"
  },
  "listen": {
   "voices": {

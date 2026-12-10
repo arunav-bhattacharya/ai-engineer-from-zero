@@ -1,7 +1,7 @@
 {
  "slug": "w11d4-settings",
  "title": "LoRA settings that matter",
- "duration": 180.918,
+ "duration": 182.518,
  "scenes": [
   {
    "id": "pickup",
@@ -56,7 +56,7 @@
    "id": "break",
    "beat": "OBVIOUS FIX + BREAK",
    "start": 46.895,
-   "end": 64.556,
+   "end": 66.156,
    "lines": [
     {
      "start": 47.295,
@@ -64,8 +64,8 @@
      "text": "So the obvious move: more rank, more quality. Pause and guess. On a small label set, does rank sixty-four beat rank sixteen?"
     },
     {
-     "start": 56.921,
-     "end": 63.956,
+     "start": 58.521,
+     "end": 65.556,
      "text": "Usually not by much. Treat rank as a capacity limit. Past what your data needs, more rank buys little."
     }
    ]
@@ -73,17 +73,17 @@
   {
    "id": "analogy",
    "beat": "ANALOGY + MAP",
-   "start": 64.556,
-   "end": 80.833,
+   "start": 66.156,
+   "end": 82.433,
    "lines": [
     {
-     "start": 64.956,
-     "end": 73.688,
+     "start": 66.556,
+     "end": 75.288,
      "text": "Back to the sticky note on the recipe card. The note has a fixed size. A short list of changes fits on it. A whole new cuisine does not."
     },
     {
-     "start": 74.188,
-     "end": 80.233,
+     "start": 75.788,
+     "end": 81.833,
      "text": "So, map it. The size of the note is the rank. A small label set is the short list."
     }
    ]
@@ -91,17 +91,17 @@
   {
    "id": "counter",
    "beat": "SHOW",
-   "start": 80.833,
-   "end": 103.167,
+   "start": 82.433,
+   "end": 104.767,
    "lines": [
     {
-     "start": 81.233,
-     "end": 90.812,
+     "start": 82.833,
+     "end": 92.412,
      "text": "Now the whole new cuisine. Biderman and colleagues tested Lora on large code and math sets, with around one hundred thousand instruction pairs, or billions of tokens."
     },
     {
-     "start": 91.212,
-     "end": 102.567,
+     "start": 92.812,
+     "end": 104.167,
      "text": "Here, standard Lora did clearly worse than full fine-tuning. But it also forgot less of what the model knew before. So the two results fit: Lora works well until the data outgrows it."
     }
    ]
@@ -109,17 +109,17 @@
   {
    "id": "defaults",
    "beat": "SHOW",
-   "start": 103.167,
-   "end": 121.515,
+   "start": 104.767,
+   "end": 123.115,
    "lines": [
     {
-     "start": 103.567,
-     "end": 112.259,
+     "start": 105.167,
+     "end": 113.859,
      "text": "Defaults differ across docs, and that is normal. The T R L docs give a rank from eight to sixty-four, with alpha about twice the rank."
     },
     {
-     "start": 112.659,
-     "end": 120.915,
+     "start": 114.259,
+     "end": 122.515,
      "text": "Thinking Machines fixes alpha at thirty-two. The Hugging Face course gives a rank from four to thirty-two, some dropout, and all linear layers."
     }
    ]
@@ -127,22 +127,22 @@
   {
    "id": "start",
    "beat": "NAME",
-   "start": 121.515,
-   "end": 147.711,
+   "start": 123.115,
+   "end": 149.311,
    "lines": [
     {
-     "start": 121.915,
-     "end": 129.711,
+     "start": 123.515,
+     "end": 131.311,
      "text": "A fair start: rank sixteen and alpha thirty-two, on all linear layers, with a learning rate near two times ten to the minus four."
     },
     {
-     "start": 130.111,
-     "end": 138.331,
+     "start": 131.711,
+     "end": 139.931,
      "text": "Train for one to three passes over the data. Stop when the validation loss starts to rise, because a rise means that the model starts to memorize."
     },
     {
-     "start": 138.731,
-     "end": 147.111,
+     "start": 140.331,
+     "end": 148.711,
      "text": "Keep an effective batch of four to eight. Gradient accumulation adds up several small batches before each update, so it acts like a bigger batch in less memory."
     }
    ]
@@ -150,17 +150,17 @@
   {
    "id": "mlx",
    "beat": "GUARDRAIL",
-   "start": 147.711,
-   "end": 167.721,
+   "start": 149.311,
+   "end": 169.321,
    "lines": [
     {
-     "start": 148.111,
-     "end": 160.612,
+     "start": 149.711,
+     "end": 162.212,
      "text": "One trap: M L X calls alpha over rank the scale, and its defaults differ. Rank eight, scale twenty, and a learning rate of one times ten to the minus five, on the last sixteen layers."
     },
     {
-     "start": 161.012,
-     "end": 167.121,
+     "start": 162.612,
+     "end": 168.721,
      "text": "Build: small fine-tune sets rank sixteen, scale two, and the higher rate, on every layer."
     }
    ]
@@ -168,17 +168,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 167.721,
-   "end": 180.918,
+   "start": 169.321,
+   "end": 182.518,
    "lines": [
     {
-     "start": 168.121,
-     "end": 175.039,
+     "start": 169.721,
+     "end": 176.639,
      "text": "So start from rank sixteen, alpha thirty-two, all layers and the higher rate. Then let your eval decide."
     },
     {
-     "start": 175.439,
-     "end": 180.318,
+     "start": 177.039,
+     "end": 181.918,
      "text": "Next, in Dataset engineering for fine-tuning, you build the examples that the adapter learns from."
     }
    ]

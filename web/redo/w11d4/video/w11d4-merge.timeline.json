@@ -1,7 +1,7 @@
 {
  "slug": "w11d4-merge",
  "title": "The thin patch: merge it or keep it separate",
- "duration": 190.926,
+ "duration": 192.526,
  "scenes": [
   {
    "id": "pickup",
@@ -38,7 +38,7 @@
    "id": "predict",
    "beat": "PREDICT + SHOW",
    "start": 25.058,
-   "end": 49.308,
+   "end": 50.908,
    "lines": [
     {
      "start": 25.458,
@@ -51,8 +51,8 @@
      "text": "Pick rank eight. Matrix A is eight by four thousand and ninety-six, and matrix B is four thousand and ninety-six by eight. Pause and guess. What share of the big matrix do they hold?"
     },
     {
-     "start": 45.081,
-     "end": 48.708,
+     "start": 46.681,
+     "end": 50.308,
      "text": "About sixty-five thousand numbers. Zero point four percent."
     }
    ]
@@ -60,22 +60,22 @@
   {
    "id": "shrink",
    "beat": "SHRINK + SHOW",
-   "start": 49.308,
-   "end": 75.63,
+   "start": 50.908,
+   "end": 77.23,
    "lines": [
     {
-     "start": 49.708,
-     "end": 59.435,
+     "start": 51.308,
+     "end": 61.035,
      "text": "Shrink it to see why. Take a four by four change at rank one. Matrix B is one column: one, two, zero, minus one. Matrix A is one row."
     },
     {
-     "start": 59.835,
-     "end": 69.694,
+     "start": 61.435,
+     "end": 71.294,
      "text": "Their product fills all sixteen cells. Row one is the row itself. Row two is twice the row. Row three is all zeros, and row four is the row times minus one."
     },
     {
-     "start": 70.094,
-     "end": 75.03,
+     "start": 71.694,
+     "end": 76.63,
      "text": "Eight stored numbers describe sixteen, because every row is one pattern at a different scale."
     }
    ]
@@ -83,17 +83,17 @@
   {
    "id": "rank",
    "beat": "NAME",
-   "start": 75.63,
-   "end": 100.59,
+   "start": 77.23,
+   "end": 102.19,
    "lines": [
     {
-     "start": 76.03,
-     "end": 85.645,
+     "start": 77.63,
+     "end": 87.245,
      "text": "So rank counts the independent patterns in a change. A rank eight patch mixes eight patterns. For a label set or a format, eight is often enough."
     },
     {
-     "start": 86.045,
-     "end": 99.99,
+     "start": 87.645,
+     "end": 101.59,
      "text": "Training moves only the two thin matrices. Matrix A starts random, and matrix B starts as all zeros. So the patch begins as no change at all, and training slowly grows it into a small, useful one."
     }
    ]
@@ -101,17 +101,17 @@
   {
    "id": "analogy",
    "beat": "ANALOGY + MAP",
-   "start": 100.59,
-   "end": 119.814,
+   "start": 102.19,
+   "end": 121.414,
    "lines": [
     {
-     "start": 100.99,
-     "end": 108.818,
+     "start": 102.59,
+     "end": 110.418,
      "text": "Back to the recipe card. Lora is a sticky note on the card. The card stays the same, and the note is small."
     },
     {
-     "start": 109.218,
-     "end": 119.214,
+     "start": 110.818,
+     "end": 120.814,
      "text": "After training, you have that note: an adapter file. Its size depends on the rank and the layers. Build: small fine-tune makes one of about sixty-seven megabytes."
     }
    ]
@@ -119,22 +119,22 @@
   {
    "id": "ways",
    "beat": "SHOW",
-   "start": 119.814,
-   "end": 148.248,
+   "start": 121.414,
+   "end": 149.848,
    "lines": [
     {
-     "start": 120.214,
-     "end": 127.919,
+     "start": 121.814,
+     "end": 129.519,
      "text": "You can use it in two ways. Merge it: copy the note into the card one time. The result is a normal model, with no extra latency."
     },
     {
-     "start": 128.319,
-     "end": 136.312,
+     "start": 129.919,
+     "end": 137.912,
      "text": "Or keep it separate. One card stays in memory, and many notes sit beside it. The server picks a note for each request."
     },
     {
-     "start": 136.712,
-     "end": 147.648,
+     "start": 138.312,
+     "end": 149.248,
      "text": "Each layer then does one small extra multiply per token, so separate notes cost a little time. In return, fifty customers get fifty fine-tunes, without fifty copies of the model."
     }
    ]
@@ -142,17 +142,17 @@
   {
    "id": "break",
    "beat": "OBVIOUS FIX + BREAK",
-   "start": 148.248,
-   "end": 172.357,
+   "start": 149.848,
+   "end": 173.957,
    "lines": [
     {
-     "start": 148.648,
-     "end": 157.155,
+     "start": 150.248,
+     "end": 158.755,
      "text": "Now a shortcut: train the note on one base, and serve it on another base of the same shape. The loader checks only the shapes."
     },
     {
-     "start": 157.655,
-     "end": 171.757,
+     "start": 159.255,
+     "end": 173.357,
      "text": "So it loads with no error, and its behavior is unpredictable. Here the analogy breaks. A note is exact and readable. An adapter is a learned blur of numbers, and it works only on its exact base."
     }
    ]
@@ -160,17 +160,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 172.357,
-   "end": 190.926,
+   "start": 173.957,
+   "end": 192.526,
    "lines": [
     {
-     "start": 172.757,
-     "end": 179.969,
+     "start": 174.357,
+     "end": 181.569,
      "text": "So train and serve an adapter on the exact same base. Merge it for one model, or keep it separate for many."
     },
     {
-     "start": 180.369,
-     "end": 190.326,
+     "start": 181.969,
+     "end": 191.926,
      "text": "The moral: a thin patch of two small matrices can change a big model, because the change that a task needs is simple. Next, Q Lora shrinks the frozen card too."
     }
    ]

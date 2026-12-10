@@ -1,7 +1,7 @@
 {
  "slug": "w11d4-qlora",
  "title": "QLoRA, and the cousins of LoRA",
- "duration": 178.148,
+ "duration": 179.748,
  "scenes": [
   {
    "id": "pickup",
@@ -56,7 +56,7 @@
    "id": "predict",
    "beat": "PREDICT + SHOW",
    "start": 40.186,
-   "end": 56.425,
+   "end": 58.025,
    "lines": [
     {
      "start": 40.586,
@@ -64,8 +64,8 @@
      "text": "With these tricks, the paper reports a fine-tune of a sixty-five B model on one forty-eight gigabyte G P U. Pause and guess. What did it cost in quality?"
     },
     {
-     "start": 50.95,
-     "end": 55.825,
+     "start": 52.55,
+     "end": 57.425,
      "text": "The paper found no loss. It kept the task quality of sixteen bit fine-tuning."
     }
    ]
@@ -73,17 +73,17 @@
   {
    "id": "break",
    "beat": "OBVIOUS FIX + BREAK",
-   "start": 56.425,
-   "end": 75.31,
+   "start": 58.025,
+   "end": 76.91,
    "lines": [
     {
-     "start": 56.825,
-     "end": 65.479,
+     "start": 58.425,
+     "end": 67.079,
      "text": "So, always Q Lora? It saves memory, and it costs time. Sebastian Raschka ran a seven B model both ways."
     },
     {
-     "start": 65.879,
-     "end": 74.71,
+     "start": 67.479,
+     "end": 76.31,
      "text": "Memory fell from twenty-one point three three to fourteen point one eight gigabytes. But training time rose from one point eight five to two point seven nine hours."
     }
    ]
@@ -91,12 +91,12 @@
   {
    "id": "guard",
    "beat": "GUARDRAIL",
-   "start": 75.31,
-   "end": 86.893,
+   "start": 76.91,
+   "end": 88.493,
    "lines": [
     {
-     "start": 75.71,
-     "end": 86.293,
+     "start": 77.31,
+     "end": 87.893,
      "text": "On a thirty-two gigabyte Mac or a small free G P U, that trade is usually worth it. In M L X, Q Lora needs no extra flag. Point it at a four bit model."
     }
    ]
@@ -104,17 +104,17 @@
   {
    "id": "analogy",
    "beat": "ANALOGY + MAP",
-   "start": 86.893,
-   "end": 103.204,
+   "start": 88.493,
+   "end": 104.804,
    "lines": [
     {
-     "start": 87.293,
-     "end": 95.481,
+     "start": 88.893,
+     "end": 97.081,
      "text": "Back to the recipe card. Q Lora prints the card in tiny type, to save room on the desk. The sticky note stays in full size."
     },
     {
-     "start": 95.881,
-     "end": 102.604,
+     "start": 97.481,
+     "end": 104.204,
      "text": "Map it. The tiny type is the four bit base, and the full size note is the adapter, in higher precision."
     }
    ]
@@ -122,22 +122,22 @@
   {
    "id": "terms",
    "beat": "SHOW",
-   "start": 103.204,
-   "end": 130.522,
+   "start": 104.804,
+   "end": 132.122,
    "lines": [
     {
-     "start": 103.604,
-     "end": 113.766,
+     "start": 105.204,
+     "end": 115.366,
      "text": "Two more terms come up. Post training quantization rounds a finished model to fewer bits. Your four bit model from Running models locally is one example."
     },
     {
-     "start": 114.166,
-     "end": 126.603,
+     "start": 115.766,
+     "end": 128.203,
      "text": "Quantization aware training fakes the rounding during training, so the weights learn to live with it. In tests from PyTorch on Llama three, it won back ninety-six percent of the accuracy that plain rounding lost, on one benchmark."
     },
     {
-     "start": 127.003,
-     "end": 129.922,
+     "start": 128.603,
+     "end": 131.522,
      "text": "Fine-tuning ran about thirty-four percent slower."
     }
    ]
@@ -145,17 +145,17 @@
   {
    "id": "cousins",
    "beat": "SHOW",
-   "start": 130.522,
-   "end": 148.672,
+   "start": 132.122,
+   "end": 150.272,
    "lines": [
     {
-     "start": 130.922,
-     "end": 140.802,
+     "start": 132.522,
+     "end": 142.402,
      "text": "Lora belongs to a family called P E F T, parameter efficient fine-tuning. Older members: adapter layers, small new layers inside each block."
     },
     {
-     "start": 141.202,
-     "end": 148.072,
+     "start": 142.802,
+     "end": 149.672,
      "text": "Prompt tuning trains a few virtual token vectors before the input. Prefix tuning adds such vectors at every layer."
     }
    ]
@@ -163,17 +163,17 @@
   {
    "id": "why",
    "beat": "NAME",
-   "start": 148.672,
-   "end": 167.114,
+   "start": 150.272,
+   "end": 168.714,
    "lines": [
     {
-     "start": 149.072,
-     "end": 155.743,
+     "start": 150.672,
+     "end": 157.343,
      "text": "Why did Lora win? Adapter layers have a step between their two small layers that is more than plain multiplication."
     },
     {
-     "start": 156.243,
-     "end": 166.514,
+     "start": 157.843,
+     "end": 168.114,
      "text": "So they cannot fold into the weights, and they add work on every token. A Lora patch is plain multiplication. It merges into the weights one time, for zero extra cost."
     }
    ]
@@ -181,12 +181,12 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 167.114,
-   "end": 178.148,
+   "start": 168.714,
+   "end": 179.748,
    "lines": [
     {
-     "start": 167.514,
-     "end": 177.548,
+     "start": 169.114,
+     "end": 179.148,
      "text": "So Q Lora trades time for memory: a four bit base, and a full precision note on top. Up next, the settings that matter: rank, alpha and the learning rate."
     }
    ]
