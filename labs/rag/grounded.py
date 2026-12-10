@@ -7,10 +7,10 @@ import sys
 
 from llm import chat
 from rag.hybrid import hybrid
-from rag.retrieve import MIN_SCORE   # the cosine threshold you tuned in Week 5
+from rag.retrieve import MIN_SCORE   # the cosine threshold from rag/retrieve.py
 
 TOP_K = 4
-REFUSAL = "I don't know based on the Acme BillPay docs."   # the same sentence as Week 5
+REFUSAL = "I don't know based on the Acme BillPay docs."   # the same refusal as the first RAG bot
 SYSTEM = f"""You answer customer questions about Acme BillPay, a bill-payment product.
 Rules:
 - Use ONLY the sources. Never use outside knowledge.

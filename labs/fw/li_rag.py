@@ -1,5 +1,5 @@
 # fw/li_rag.py
-"""Week 5's RAG bot rebuilt with LlamaIndex: load, chunk, embed, retrieve, answer with chunk ids.
+"""The first RAG bot rebuilt with LlamaIndex: load, chunk, embed, retrieve, answer with chunk ids.
 Lives in its own uv project, envs/llamaindex (llama-index-llms-openai needs openai<3, llm.py needs 3.x).
 Run from the repo root: uv run --project envs/llamaindex python -m fw.li_rag "When does AutoPay run?"
 Switch the chat model with LLM_PROVIDER=claude or LLM_PROVIDER=openai. Embeddings stay on Ollama.
@@ -56,7 +56,7 @@ nodes = [n for n in MarkdownNodeParser().get_nodes_from_documents(docs)
 count = {}
 for node in nodes:
     name = node.metadata["file_name"]
-    node.metadata["id"] = f"{name}#{count.setdefault(name, 0)}"   # same ids as Week 5
+    node.metadata["id"] = f"{name}#{count.setdefault(name, 0)}"   # same ids as rag/ingest.py
     count[name] += 1
     # Hide file_path, dates and sizes: by default they go into every prompt and every embedding.
     node.excluded_llm_metadata_keys = [k for k in node.metadata if k not in ("id", "header_path")]

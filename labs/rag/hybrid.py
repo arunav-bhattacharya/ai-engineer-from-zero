@@ -1,5 +1,5 @@
 # rag/hybrid.py
-"""Hybrid search: BM25 keyword search plus Week 5's vector search, merged with RRF.
+"""Hybrid search: BM25 keyword search plus the vector search of rag/retrieve.py, merged with RRF.
 Run from the repo root: uv run python -m rag.hybrid "What does return code R03 mean?"
 """
 import math
@@ -10,7 +10,7 @@ from collections import Counter
 import numpy as np
 
 from llm import embed
-from rag.retrieve import CHUNKS, PROVIDER, QUERY_PREFIX, VECTORS   # reuse Week 5's index
+from rag.retrieve import CHUNKS, PROVIDER, QUERY_PREFIX, VECTORS   # reuse the index from rag/ingest.py
 
 POOL = 20     # candidates taken from each search before fusing
 RRF_K = 60    # the constant from the RRF paper: "near-optimal, but not critical"
@@ -73,7 +73,7 @@ def rrf(rank_lists, k=RRF_K):
 
 def hybrid(question, k=4, keep=None, vector_text=None):
     """Top k chunks, each with 'rrf' (fused score) and 'cos' (similarity to the vector text).
-    keep: a filter applied before ranking (Lesson 5). vector_text: search vectors with other text (Lesson 3)."""
+    keep: a filter applied before ranking (Where RAG breaks). vector_text: search vectors with other text (Query rewriting)."""
     sims = vector_scores(vector_text or question)
     fused = rrf([keyword_ranks(question, keep), vector_ranks(sims, keep)])
     return [{**CHUNKS[i], "rrf": round(s, 4), "cos": float(sims[i])} for i, s in fused[:k]]

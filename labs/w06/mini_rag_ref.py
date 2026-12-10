@@ -1,5 +1,5 @@
 # w06/mini_rag_ref.py
-"""One possible answer to the Week 6 review. Open it only after your own mini_rag.py passes, then compare."""
+"""One possible answer to the Better RAG review. Open it only after your own mini_rag.py passes, then compare."""
 import math
 import re
 from collections import Counter

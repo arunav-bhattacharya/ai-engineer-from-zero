@@ -1,5 +1,5 @@
 # fw/lc_rag.py
-"""Week 5's RAG bot rebuilt with LangChain: load, chunk, embed, retrieve, answer with chunk ids.
+"""The first RAG bot rebuilt with LangChain: load, chunk, embed, retrieve, answer with chunk ids.
 Lives in its own uv project, envs/langchain (langchain-anthropic 1.7.6 needs anthropic<2, llm.py needs 2.x).
 Run from the repo root: uv run --project envs/langchain python -m fw.lc_rag "When does AutoPay run?"
 Switch the chat model with LLM_PROVIDER=claude or LLM_PROVIDER=openai. Embeddings stay on Ollama.
@@ -41,7 +41,7 @@ class NomicEmbeddings(OllamaEmbeddings):
 
 
 def load_chunks():
-    """One chunk per '## ' section, with the same ids and 'Title > Heading' prefix as Week 5."""
+    """One chunk per '## ' section, with the same ids and 'Title > Heading' prefix as rag/ingest.py."""
     splitter = MarkdownHeaderTextSplitter([("#", "title"), ("##", "heading")])
     chunks = []
     for path in sorted(DOCS_DIR.glob("*.md")):

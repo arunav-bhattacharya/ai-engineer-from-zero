@@ -1,5 +1,5 @@
 # w06/check_mini_rag.py
-"""Checks for the Week 6 review. Write w06/mini_rag.py from memory, with these six functions:
+"""Checks for the Better RAG review. Write w06/mini_rag.py from memory, with these six functions:
   tokenize(text) -> list of lowercase words and codes, no punctuation
   keyword_rank(question, chunks) -> chunk ids that share a word with the question, rare words weigh more
   rrf(rank_lists, k=60) -> [(id, score), ...] best first, score = sum of 1 / (k + rank)

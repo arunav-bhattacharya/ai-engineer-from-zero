@@ -1,5 +1,5 @@
 # rag/compare.py
-"""Did the upgrade help? Hit rate at 4 and MRR for Week 5's vector search versus Week 6's hybrid search.
+"""Did the upgrade help? Hit rate at 4 and MRR for the first vector search versus the new hybrid search.
 Run from the repo root: uv run python -m rag.compare   (add --rerank to score hybrid plus reranking too)
 """
 import sys
@@ -20,7 +20,7 @@ CASES = [
 ]
 
 SEARCHES = {
-    "v1 vector": lambda q: [h["source"] for h in retrieve(q, k=K, min_score=-1.0)],   # Week 5, no threshold
+    "v1 vector": lambda q: [h["source"] for h in retrieve(q, k=K, min_score=-1.0)],   # the first bot, no threshold
     "v2 hybrid": lambda q: [h["source"] for h in hybrid(q, k=K)],
 }
 if "--rerank" in sys.argv:

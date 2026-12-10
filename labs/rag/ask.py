@@ -1,8 +1,8 @@
 # rag/ask.py
-"""Week 6 bot: follow-up rewrite, permission filter, hybrid search, optional rerank,
+"""Upgraded bot: follow-up rewrite, permission filter, hybrid search, optional rerank,
 answers that cite chunk ids, two gates, and a JSONL log of every turn.
 Run from the repo root: uv run python -m rag.ask   (chat; empty line quits)   or   uv run python -m rag.ask "one question"
-Set RERANK=1 to rerank 20 chunks down to 4. Week 5's bot lives on as rag/ask_v1.py.
+Set RERANK=1 to rerank 20 chunks down to 4. The first RAG bot lives on as rag/ask_v1.py.
 """
 import json
 import os
@@ -21,7 +21,7 @@ LOG = Path(__file__).parent / "log.jsonl"
 
 
 def answer(question, history=None, user=CUSTOMER):
-    """Return (answer_text, hits): the same shape as Week 5, so smoke.py and Week 7 evals keep working.
+    """Return (answer_text, hits): the same shape as before, so smoke.py and later evals keep working.
     hits are the chunks the model saw (empty if gate 1 refused), each marked cited True or False."""
     start = time.perf_counter()
     search_q = standalone(history or [], question)                   # 1. resolve follow-ups

@@ -2,7 +2,7 @@
 """Compare your hand-built bot with the LangChain and LlamaIndex versions on the same questions.
 Each framework lives in its own uv project (envs/), so this script runs them as subprocesses and reads JSON.
 Run from the repo root: uv run python -m fw.compare
-Needs Week 5's saved index (uv run python -m rag.ingest), rag/ask_v1.py, and both envs from this lesson.
+Needs the saved index (uv run python -m rag.ingest), rag/ask_v1.py, and both envs from this lesson.
 """
 import json
 import os

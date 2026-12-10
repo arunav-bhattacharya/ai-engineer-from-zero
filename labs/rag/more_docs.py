@@ -1,6 +1,6 @@
 # rag/more_docs.py
-"""Add two more FAKE docs to rag/docs/ for Week 6, then rebuild the index.
-return-codes.md is full of exact codes (Lesson 1). staff-fee-waivers.md is staff-only (Lesson 5).
+"""Add two more FAKE docs to rag/docs/ for the Better RAG lessons, then rebuild the index.
+return-codes.md is full of exact codes (Hybrid search). staff-fee-waivers.md is staff-only (Where RAG breaks).
 Run from the repo root: uv run python -m rag.more_docs   then   uv run python -m rag.ingest
 """
 from pathlib import Path
