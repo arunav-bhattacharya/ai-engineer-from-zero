@@ -29,7 +29,7 @@
   var Fv = { docs: G.docs(-308, -28), db: G.vdb(-168, 42), form: G.form(-28, -28), llm: G.model(112, 42) };        // U, V, U
   var Gq = { cust: G.person(-280, 0), db: G.vdb(-140, 70), lens: G.lens(-140, -70), doc: G.docs(0, 0) };            // a diamond: meaning below, keywords above
   var Od = { lens: G.lens(-280, 0), sign: G.signpost(-140, 70), db: G.vdb(0, 0), form: G.form(0, 140) };          // print -U-> the check -V-> search, -U-> prompt
-  var Fx = { cards: G.chunks(-210, 35, 3), odds: G.odds(126, 7, 3, 4) };
+  var Fx = { cards: G.chunks(-210, 35, 3), odds: G.odds(140, 14, 3, 4, 'U') };   // the failures: a falling row, along U
 
   function shop(lt, L, o) {
     var a = D.Connect(A.cust, A.app, {}), b = D.Connect(A.app, A.llm, { heads: 'both' }), d = D.Connect(A.db, A.app, {});
@@ -151,7 +151,7 @@
       if (lt >= L[1] + 2) bars.push({ label: '+ context', p: .65, t: '−35%' });
       if (lt >= L[2] + .4) bars.push({ label: '+ keywords', p: .51, t: '−49%' });
       var ents = D.Chunks({ x: Fx.cards.x, y: Fx.cards.y, cards: cards, highlight: on(1) && !on(2) }) +
-        D.Odds({ x: Fx.odds.x, y: Fx.odds.y, gap: 4, max: 90, pct: true, bars: bars, highlight: on(1) && !on(3) });
+        D.Odds({ x: Fx.odds.x, y: Fx.odds.y, axis: 'U', gap: 4, max: 90, pct: true, bars: bars, highlight: on(1) && !on(3) });
       var over = name(Fx.cards, 'A short line of context on each chunk', 'file') + name(Fx.odds, 'Retrieval failures (Anthropic)');
       over += rail('The fixes are known, and measured', 'ink', inA(lt, L[0]));
       over += pill(-200, -130, 'context line: failures cut by 35%', 'mint', inA(lt, L[1] + 3));
