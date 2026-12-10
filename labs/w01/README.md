@@ -1,4 +1,4 @@
-# Week 1: Quick tour
+# Quick tour
 
 One-off scripts for the seven tour lessons. Run everything from the repo root (`~/code/ai-from-zero-labs`).
 The model scripts need the Ollama app running with `qwen3.5:4b` and `nomic-embed-text` pulled (`make models`).
