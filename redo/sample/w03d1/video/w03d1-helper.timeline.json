@@ -1,27 +1,27 @@
 {
  "slug": "w03d1-helper",
  "title": "llm.py: one function, three providers",
- "duration": 253.222,
+ "duration": 219.472,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION + PAIN",
    "start": 0.0,
-   "end": 23.983,
+   "end": 19.783,
    "lines": [
     {
-     "start": 0.8,
-     "end": 7.246,
+     "start": 0.4,
+     "end": 6.496,
      "text": "Picture a few weeks from now. Twenty scripts call models, and each script builds its own client."
     },
     {
-     "start": 8.396,
-     "end": 15.538,
+     "start": 6.996,
+     "end": 13.288,
      "text": "Then a model name changes. How many files do you edit? Pause, and make a guess."
     },
     {
-     "start": 18.738,
-     "end": 22.783,
+     "start": 15.588,
+     "end": 19.183,
      "text": "Twenty. One short helper file saves you that afternoon."
     }
    ]
@@ -29,32 +29,32 @@
   {
    "id": "adapter",
    "beat": "ANALOGY + MAP",
-   "start": 23.983,
-   "end": 64.09,
+   "start": 19.783,
+   "end": 54.14,
    "lines": [
     {
-     "start": 24.783,
-     "end": 30.277,
+     "start": 20.183,
+     "end": 25.328,
      "text": "Think of a payment gateway adapter. Your bill payment code calls one charge method."
     },
     {
-     "start": 31.227,
-     "end": 36.703,
+     "start": 25.728,
+     "end": 31.203,
      "text": "The adapter knows which processor it talks to, and the shape of request that each processor wants."
     },
     {
-     "start": 37.653,
-     "end": 41.095,
+     "start": 31.603,
+     "end": 35.045,
      "text": "Change the config of the adapter, and the business code stays the same."
     },
     {
-     "start": 42.045,
-     "end": 54.751,
+     "start": 35.445,
+     "end": 46.651,
      "text": "Map it. Your scripts are the business code. The chat function is charge. One environment variable is the config. And Ollama, Claude and Open A I are the processors."
     },
     {
-     "start": 55.701,
-     "end": 62.89,
+     "start": 47.051,
+     "end": 53.54,
      "text": "The picture breaks at one point. A processor gives the same answer to the same request. A model usually does not."
     }
    ]
@@ -62,22 +62,22 @@
   {
    "id": "switch",
    "beat": "SHOW",
-   "start": 64.09,
-   "end": 86.952,
+   "start": 54.14,
+   "end": 73.852,
    "lines": [
     {
-     "start": 64.89,
-     "end": 71.461,
+     "start": 54.54,
+     "end": 60.761,
      "text": "The variable is called L L M provider. Its default is Ollama, so practice stays free."
     },
     {
-     "start": 72.411,
-     "end": 78.168,
+     "start": 61.161,
+     "end": 66.568,
      "text": "Change that one variable, and every script switches provider. None of their code changes."
     },
     {
-     "start": 79.118,
-     "end": 85.752,
+     "start": 66.968,
+     "end": 73.252,
      "text": "A small table maps each provider to a cheap default model. Pass a model argument to override it for one call."
     }
    ]
@@ -85,27 +85,27 @@
   {
    "id": "chat",
    "beat": "SHOW",
-   "start": 86.952,
-   "end": 115.16,
+   "start": 73.852,
+   "end": 98.71,
    "lines": [
     {
-     "start": 87.752,
-     "end": 94.067,
+     "start": 74.252,
+     "end": 80.217,
      "text": "The main function, chat, takes a list of messages. Each message has a role and some content."
     },
     {
-     "start": 95.017,
-     "end": 101.451,
+     "start": 80.617,
+     "end": 86.701,
      "text": "The role says who wrote the message, such as user for you. And chat returns plain text."
     },
     {
-     "start": 102.401,
-     "end": 108.079,
+     "start": 87.101,
+     "end": 92.779,
      "text": "Inside, Claude gets its own branch, because its request and its reply have a different shape."
     },
     {
-     "start": 109.029,
-     "end": 113.96,
+     "start": 93.179,
+     "end": 98.11,
      "text": "Ollama and Open A I share the other branch, because both speak Chat Completions."
     }
    ]
@@ -113,27 +113,27 @@
   {
    "id": "lines",
    "beat": "NAME",
-   "start": 115.16,
-   "end": 144.951,
+   "start": 98.71,
+   "end": 125.151,
    "lines": [
     {
-     "start": 115.96,
-     "end": 118.4,
+     "start": 99.11,
+     "end": 101.55,
      "text": "Two lines in the helper matter most."
     },
     {
-     "start": 119.35,
-     "end": 127.897,
+     "start": 101.95,
+     "end": 110.148,
      "text": "First, the Claude branch keeps only blocks of type text. A reply can start with a thinking block whose text is empty, and the filter skips it."
     },
     {
-     "start": 128.847,
-     "end": 131.699,
+     "start": 110.548,
+     "end": 113.399,
      "text": "Pick content blocks by type, never by position."
     },
     {
-     "start": 132.649,
-     "end": 143.751,
+     "start": 113.799,
+     "end": 124.551,
      "text": "Second, on Claude, max tokens of one thousand twenty-four is one cap, for the thinking and the answer together. If a reply comes back empty, raise max tokens and try again."
     }
    ]
@@ -141,27 +141,27 @@
   {
    "id": "local",
    "beat": "SHOW",
-   "start": 144.951,
-   "end": 179.482,
+   "start": 125.151,
+   "end": 155.882,
    "lines": [
     {
-     "start": 145.751,
-     "end": 152.895,
+     "start": 125.551,
+     "end": 132.345,
      "text": "A few lines serve only the local model. Qwen three point five thinks before it answers, by default."
     },
     {
-     "start": 154.045,
-     "end": 162.671,
+     "start": 132.845,
+     "end": 141.121,
      "text": "So the helper sends a reasoning effort of none to Ollama, and local calls stay fast. Pass think equals true, to let it think."
     },
     {
-     "start": 163.621,
-     "end": 167.526,
+     "start": 141.521,
+     "end": 145.426,
      "text": "Temperature goes only to Ollama, because the hosted models reject it."
     },
     {
-     "start": 168.476,
-     "end": 178.282,
+     "start": 145.826,
+     "end": 155.282,
      "text": "The helper also holds a second function, embed, which returns vectors. Claude has no embedding model, so on Claude, embed falls back to Ollama."
     }
    ]
@@ -169,32 +169,32 @@
   {
    "id": "run",
    "beat": "PREDICT + BREAK",
-   "start": 179.482,
-   "end": 222.26,
+   "start": 155.882,
+   "end": 193.01,
    "lines": [
     {
-     "start": 180.282,
-     "end": 186.265,
+     "start": 156.282,
+     "end": 161.915,
      "text": "Now run the hello all script. It sends one question to all three providers through the helper."
     },
     {
-     "start": 187.415,
-     "end": 198.97,
+     "start": 162.415,
+     "end": 173.12,
      "text": "Then break it on purpose, in three ways: a wrong key, Ollama switched off, and a wrong model name. Which error comes back for each? Pause, and make a guess."
     },
     {
-     "start": 202.17,
-     "end": 208.411,
+     "start": 175.42,
+     "end": 181.311,
      "text": "A wrong key gives an authentication error. Ollama switched off gives an A P I connection error."
     },
     {
-     "start": 209.361,
-     "end": 217.049,
+     "start": 181.711,
+     "end": 189.049,
      "text": "A wrong model name gives a not found error. Claude Opus four point one retired in August twenty twenty-six, and calls to it now fail."
     },
     {
-     "start": 218.199,
-     "end": 221.06,
+     "start": 189.549,
+     "end": 192.41,
      "text": "So the class of the error tells you which layer broke."
     }
    ]
@@ -202,22 +202,22 @@
   {
    "id": "why",
    "beat": "GUARDRAIL",
-   "start": 222.26,
-   "end": 240.563,
+   "start": 193.01,
+   "end": 208.713,
    "lines": [
     {
-     "start": 223.06,
-     "end": 225.532,
+     "start": 193.41,
+     "end": 195.882,
      "text": "Perhaps you ask: why not a framework?"
     },
     {
-     "start": 226.932,
-     "end": 233.881,
+     "start": 196.582,
+     "end": 203.181,
      "text": "A short file that you can read shows you every request. When a call fails, you know exactly what went out."
     },
     {
-     "start": 234.831,
-     "end": 239.363,
+     "start": 203.581,
+     "end": 208.113,
      "text": "Every later lesson imports this helper, so copy it exactly."
     }
    ]
@@ -225,17 +225,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 240.563,
-   "end": 253.222,
+   "start": 208.713,
+   "end": 219.472,
    "lines": [
     {
-     "start": 241.363,
-     "end": 244.388,
+     "start": 209.113,
+     "end": 212.138,
      "text": "One function, one switch, three providers."
     },
     {
-     "start": 245.338,
-     "end": 252.022,
+     "start": 212.538,
+     "end": 218.872,
      "text": "Your scripts talk to the helper, and only the helper talks to the providers. Start every new script from it."
     }
    ]

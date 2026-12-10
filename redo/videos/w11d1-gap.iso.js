@@ -37,7 +37,7 @@
   var AL = { shop: G.cake(-196, -21), wait: G.hourglass(-28, 7), box: G.cake(140, 35) };
   // C: a podium (the leaderboard) and a bar chart of two scores
   var BARS = [{ label: 'Opus 5.5', p: .58, t: '58' }, { label: 'top open', p: .46, t: '46' }];
-  var CL = { pod: G.podium(-238, -14), chart: G.odds(14, 28, 2, 4) };
+  var CL = { pod: G.podium(-238, -14), chart: G.odds(14, 28, 2, 4, 'U') };
   // W: three weak spots -> the open model: docs -U-> model, the agent -V-> model, model -V-> a test form
   var WL = { model: G.model(84, 14), docs: G.docs(-28, -42), bot: G.person(-56, 84), test: G.form(196, -42) };
   // N: the open model, three narrow jobs, your own cases
@@ -89,7 +89,7 @@
       var on = function (i) { return lt >= L[i]; };
       var bars = [BARS[0], { label: 'top open', p: on(2) ? .46 : .02, t: on(2) ? '46' : '?' }];
       var ents = D.Podium({ x: CL.pod.x, y: CL.pod.y, highlight: lt < L[1] }) +
-        fade(D.Odds({ x: CL.chart.x, y: CL.chart.y, gap: 4, max: 150, bars: bars, pct: true, pick: on(2) ? 1 : null, highlight: on(1) }), inA(lt, L[0] + 2));
+        fade(D.Odds({ x: CL.chart.x, y: CL.chart.y, axis: 'U', gap: 4, max: 150, bars: bars, pct: true, pick: on(2) ? 1 : null, highlight: on(1) }), inA(lt, L[0] + 2));
       var over = name(CL.pod, 'Artificial Analysis', 'globe') + fade(P({ x: CL.chart.x - 40, y: G.under(CL.chart) + 8, text: 'Intelligence Index, October 2026' }), inA(lt, L[0] + 2.4));
       over += pill(-200, -150, 'many tests, one combined score', 'plain', inA(lt, L[0] + 3.2));
       over += rail('What score did the top open model reach? Pause and guess.', 'ink', span(lt, L[1] + 5, L[2]));
@@ -98,7 +98,7 @@
     },
     promise: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
-      var ents = D.Podium({ x: CL.pod.x, y: CL.pod.y }) + D.Odds({ x: CL.chart.x, y: CL.chart.y, gap: 4, max: 150, bars: BARS, pct: true, pick: 1 });
+      var ents = D.Podium({ x: CL.pod.x, y: CL.pod.y }) + D.Odds({ x: CL.chart.x, y: CL.chart.y, axis: 'U', gap: 4, max: 150, bars: BARS, pct: true, pick: 1 });
       var over = name(CL.pod, 'Artificial Analysis', 'globe') + P({ x: CL.chart.x - 40, y: G.under(CL.chart) + 8, text: 'Intelligence Index, October 2026' });
       over += rail('Promised: open weights for Kimi K3.1 Pro, November 2026', 'ink', inA(lt, .6));
       over += pill(230, -60, 'expected: a gap of 3 points', 'sand', inA(lt, L[1] + .4));

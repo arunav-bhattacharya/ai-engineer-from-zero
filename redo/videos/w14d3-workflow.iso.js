@@ -165,7 +165,7 @@
       var p = platform(lt, { hi: on(1) ? { router: true, fixed: true, agent: true } : {} });
       var over = rail('Do you start with one big agent?', 'violet', inA(lt, .3)) + p.over;
       over += rail('Workflow first, agent where it pays', 'ink', inA(lt, L[2] + .3), 1);
-      over += col([['Next: Concept drill', 'sand']], 230, 72, lt, L[3] + .3);
+      over += col([['Next: a restart in the middle of a payment', 'sand']], 230, 72, lt, L[3] + .3);
       var pk = loop(p.L.cr.pts, lt, .6, 99, 1, 'req', false, .3) + loop(p.L.rf.pts, lt, 1.2, 99, 1, 'req', false, .3) + loop(p.L.ra.pts, lt, 2.4, 99, 1, 'req', false, 2.2);
       return { links: p.links, ents: p.ents, packets: pk, over: over };
     }

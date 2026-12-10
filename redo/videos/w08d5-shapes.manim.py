@@ -63,6 +63,9 @@ class FiveShapes(Scene):
             self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.45)
         self.until(SC[sid]["end"])
 
+    def fit(self, sid, need, lead=1.7):  # k for a scene's last steps (need s at k = 1), so they end by the scene end - lead (rule: 1.6 s)
+        return max(0.3, min(1.0, (SC[sid]["end"] - lead - self.renderer.time) / need))
+
     def title(self, n, text):
         self.add(T(f"<b>{n}</b>    {text}", 28, DIM).to_corner(UL, buff=0.45))
 
@@ -87,8 +90,9 @@ class FiveShapes(Scene):
         self.wait(0.6); self.play(LaggedStart(*[FadeIn(q) for q in qs], lag_ratio=0.3), run_time=1.2)
         split = T("Split the work: one small job per call.", 34, GREEN).to_edge(DOWN, buff=1.4)
         how = T("How many ways to wire the calls?", 40, GOLD).to_edge(DOWN, buff=0.6)
-        self.go(s, 2); self.wait(2.0); self.play(FadeOut(qs), FadeIn(split, shift=UP * 0.1), run_time=0.6)
-        self.wait(2.2); self.play(Write(how), run_time=1.0)
+        self.go(s, 2); k = self.fit(s, 5.8)
+        self.wait(2.0 * k); self.play(FadeOut(qs), FadeIn(split, shift=UP * 0.1), run_time=0.6 * k)
+        self.wait(2.2 * k); self.play(Write(how), run_time=1.0 * k)
         self.close(s)
 
         # 2 · One cook, one kitchen
@@ -111,9 +115,10 @@ class FiveShapes(Scene):
                         [("a recipe", GREEN), ("a waiter", GREEN), ("several cooks", GREEN), ("a head chef", VIOLET), ("a taster", GOLD)]]).arrange(RIGHT, buff=0.2)
         five.to_edge(DOWN, buff=0.55)
         self.go(s, 2, FadeOut(block), rt=0.3)
-        self.wait(0.8); self.play(LaggedStart(*[FadeIn(f, shift=UP * 0.1) for f in five], lag_ratio=0.3), run_time=2.0)
+        k = self.fit(s, 4.2)
+        self.wait(0.8 * k); self.play(LaggedStart(*[FadeIn(f, shift=UP * 0.1) for f in five], lag_ratio=0.3), run_time=2.0 * k)
         same = T("Same cook, different wiring.", 32, GOLD).next_to(five, UP, buff=0.3)
-        self.wait(0.6); self.play(Write(same), run_time=0.8)
+        self.wait(0.6 * k); self.play(Write(same), run_time=0.8 * k)
         self.close(s)
 
         # 3 · One: a recipe

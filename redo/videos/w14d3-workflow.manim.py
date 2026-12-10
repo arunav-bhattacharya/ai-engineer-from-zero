@@ -186,6 +186,6 @@ class WorkflowFirst(Scene):
         self.go(s, 1, FadeIn(r), FadeIn(f), FadeIn(ag), Create(ar), rt=1.0)
         m = T("Workflow first, agent where it pays.", 40, GREEN).shift(DOWN * 1.6)
         self.go(s, 2, Write(m), rt=0.9)
-        n = T("Next: Concept drill", 28, GOLD).to_edge(DOWN, buff=0.5)
+        n = T("Next: a restart in the middle of a payment", 28, GOLD).to_edge(DOWN, buff=0.5)
         self.go(s, 3, FadeIn(n), rt=0.5)
         self.close(s)

@@ -63,6 +63,9 @@ class MemoryWindow(Scene):
             self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.45)
         self.until(SC[sid]["end"])
 
+    def fit(self, sid, need, lead=1.7):  # k for a scene's last steps (need s at k = 1), so they end by the scene end - lead (rule: 1.6 s)
+        return max(0.3, min(1.0, (SC[sid]["end"] - lead - self.renderer.time) / need))
+
     def title(self, n, text):
         self.add(T(f"<b>{n}</b>    {text}", 28, DIM).to_corner(UL, buff=0.45))
 
@@ -87,7 +90,8 @@ class MemoryWindow(Scene):
         no = T("No. Each call starts blank.", 38, RED).move_to(learn)
         where = T("So where does the memory live?", 40, GOLD).to_edge(DOWN, buff=0.6)
         self.go(s, 2, Transform(learn, no), rt=0.6)
-        self.wait(3.0); self.play(Write(where), run_time=1.0)
+        k = self.fit(s, 4.0)
+        self.wait(3.0 * k); self.play(Write(where), run_time=1.0 * k)
         self.close(s)
 
         # 2 · The doctor and the chart
@@ -110,8 +114,10 @@ class MemoryWindow(Scene):
             r[1].next_to(r[0], RIGHT, buff=0.35 + w - r[0].width); r[2].next_to(r[1], RIGHT, buff=0.35)
         table.arrange(DOWN, aligned_edge=LEFT, buff=0.18).to_edge(DOWN, buff=0.5)
         self.go(s, 2, FadeIn(maps[1]), rt=0.4)
-        for r in table:
-            self.play(FadeIn(r, shift=RIGHT * 0.15), run_time=0.45); self.wait(0.8)
+        k = self.fit(s, 1.25 * len(table) - 0.8)
+        for i, r in enumerate(table):  # no wait after the last row: a second still segment there shows as a late change
+            self.play(FadeIn(r, shift=RIGHT * 0.15), run_time=0.45 * k)
+            if i < len(table) - 1: self.wait(0.8 * k)
         self.close(s)
 
         # 3 · Make a guess

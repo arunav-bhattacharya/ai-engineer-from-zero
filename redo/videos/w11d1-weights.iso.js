@@ -187,8 +187,9 @@
       var over = k.over;
       over += fade(P({ x: -120, y: 178, text: 'open source? only with data information and code', tone: 'sand' }), inA(lt, 0.6));
       over += fade(P({ x: 210, y: 140, text: 'may you sell? the license decides', tone: 'violet' }), inA(lt, L[1] + .3));
-      over += rail('Whoever holds the weights can run the model.', 'ink', inA(lt, L[2]));
-      over += rail('The license says what you may do with it.', 'mint', inA(lt, L[2] + 1.8), 1);
+      over += rail('Whoever holds the weights can run the model.', 'ink', span(lt, L[2], L[4]));
+      over += rail('The license says what you may do with it.', 'mint', span(lt, L[2] + 1.8, L[4]), 1);
+      over += rail('Next: how far open models trail closed ones', 'sand', inA(lt, L[4]));
       over += fade(P({ x: 290, y: G.under(KL.cake), text: 'the download: the cake', tone: 'mint' }) + P({ x: 290, y: G.under(KL.cake) + 32, text: 'the label: what you may do', tone: 'violet' }), inA(lt, L[3] + .4));
       var pk = loop(k.L.hd.pts, lt, 0.3, 99, 1.6, 'write') + (k.L.dg ? loop(k.L.dg.pts, lt, L[1] + .4, 99, 1.2, 'write') + loop(k.L.gp.pts, lt, L[1] + 1.0, 99, 1.2, 'write') : (k.L.dp ? loop(k.L.dp.pts, lt, 0.6, 99, 1.4, 'write') : '')) +
         loop(k.L.pc.pts, lt, 1.2, 99, 1.2, 'slow');

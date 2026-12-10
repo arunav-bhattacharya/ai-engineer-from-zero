@@ -7,545 +7,545 @@
    "slug": "w03d1-call",
    "title": "What a model call is, and where the key lives",
    "after": 2,
-   "duration": 214.219
+   "duration": 178.969
   },
   {
    "slug": "w03d1-helper",
    "title": "llm.py: one function, three providers",
    "after": 4,
-   "duration": 253.222
+   "duration": 219.472
   },
   {
    "slug": "w03d1-trap",
    "title": "The copy-paste trap: three lines that broke",
    "after": 3,
-   "duration": 278.371
+   "duration": 239.071
   }
  ],
  "cues": {
   "w03d1-call": [
    [
-    0.8,
-    5.85,
+    0.4,
+    5.1,
     "Your team lead asks for a small proof. Call a model from your own code."
    ],
    [
-    6.8,
-    8.576,
+    5.5,
+    7.276,
     "It sounds like a big new skill."
    ],
    [
-    9.726,
-    12.671,
+    7.776,
+    10.722,
     "So what really happens when your code calls a model?"
    ],
    [
-    14.671,
-    19.711,
+    11.722,
+    16.411,
     "Start with what you already know. Your code calls web services every day."
    ],
    [
-    20.661,
-    23.994,
+    16.811,
+    20.144,
     "It sends a request, and a service sends an answer back."
    ],
    [
-    24.944,
-    30.692,
+    20.544,
+    25.942,
     "A model call is exactly that. One web request, with JSON inside."
    ],
    [
-    31.642,
-    35.492,
+    26.342,
+    30.192,
     "The body names the model, caps the reply, and carries your messages."
    ],
    [
-    36.442,
-    39.691,
+    30.592,
+    33.841,
     "JSON comes back, with the text in a list of content blocks."
    ],
    [
-    40.641,
-    46.038,
+    34.241,
+    39.288,
     "And every request carries a key. The provider bills whoever owns it."
    ],
    [
-    48.038,
-    55.386,
+    40.288,
+    46.736,
     "Now the bill. Make a guess. Do you pay for the question, the answer, or both?"
    ],
    [
-    58.586,
-    64.681,
+    49.036,
+    54.681,
     "Both. You pay for the tokens that you send, and for the tokens that the model writes."
    ],
    [
-    65.631,
-    69.264,
+    55.081,
+    58.714,
     "Our bill reminder took fifteen tokens in, and twelve tokens out."
    ],
    [
-    70.214,
-    73.622,
+    59.114,
+    61.972,
     "Tiny. But every call has a price."
    ],
    [
-    75.622,
-    77.916,
+    62.972,
+    65.266,
     "This course uses three providers."
    ],
    [
-    78.866,
-    83.666,
+    65.666,
+    70.116,
     "Ollama runs open models on your Mac. Free, private, and a bit slower."
    ],
    [
-    84.616,
-    93.728,
+    70.516,
+    79.278,
     "Claude and Open A I are paid services. Each one ships an S D K, a library that wraps its web service in Python functions."
    ],
    [
-    94.678,
-    101.314,
+    79.678,
+    85.864,
     "And Ollama speaks the Chat Completions format of Open A I. So one package talks to both."
    ],
    [
-    103.314,
-    107.455,
+    86.864,
+    90.555,
     "Now the key. The quick way is to paste it into your code."
    ],
    [
-    108.405,
-    111.995,
+    90.955,
+    94.095,
     "Watch what happens. You paste it in, and you commit."
    ],
    [
-    113.145,
-    115.196,
+    94.595,
+    96.646,
     "Then you notice, and you delete the line."
    ],
    [
-    116.146,
-    120.262,
+    97.046,
+    101.162,
     "The key is still there, in git history, for anyone with the repo."
    ],
    [
-    121.212,
-    124.399,
+    101.562,
+    104.299,
     "Well. That is not the quick win we wanted."
    ],
    [
-    126.399,
-    127.745,
+    105.299,
+    106.645,
     "Think of a company card."
    ],
    [
-    128.695,
-    132.816,
+    107.045,
+    110.816,
     "You keep it in a locked drawer. You never tape it to your screen."
    ],
    [
-    133.766,
-    137.966,
+    111.216,
+    115.416,
     "When a purchase starts, a clerk takes it out and hands it to the till."
    ],
    [
-    139.116,
-    143.446,
+    115.916,
+    119.796,
     "Now map it. The drawer is the Keychain on your Mac."
    ],
    [
-    144.396,
-    149.045,
+    120.196,
+    124.495,
     "The clerk is dir env. It reads the key when you enter the repo."
    ],
    [
-    149.995,
-    154.116,
+    124.895,
+    128.666,
     "The till is the S D K. It reads the key from the environment."
    ],
    [
-    155.066,
-    158.569,
+    129.066,
+    132.069,
     "And your code? It never touches the card at all."
    ],
    [
-    160.569,
-    164.989,
+    133.069,
+    137.139,
     "A company card also has a limit. Give your key one too."
    ],
    [
-    165.939,
-    169.782,
+    137.539,
+    141.382,
     "Set a monthly spend limit in each console, before the first paid call."
    ],
    [
-    170.732,
-    178.99,
+    141.782,
+    149.69,
     "Past the limit, Claude calls fail with error four hundred. Open A I calls fail with four twenty-nine, and that check is not instant."
    ],
    [
-    180.14,
-    183.705,
+    150.19,
+    153.755,
     "So a runaway loop ends as a failed call, instead of a big bill."
    ],
    [
-    184.655,
-    190.088,
+    154.155,
+    159.138,
     "And if a key leaks, revoke it in the console first. Then store the new one in the Keychain."
    ],
    [
-    192.088,
-    197.214,
+    160.138,
+    164.914,
     "So, back to our question. What happens when your code calls a model?"
    ],
    [
-    198.614,
-    201.102,
+    165.614,
+    168.102,
     "One web request, with JSON inside."
    ],
    [
-    202.052,
-    205.371,
+    168.502,
+    171.821,
     "One key, from the environment, never from the code."
    ],
    [
-    206.321,
-    208.343,
+    172.221,
+    174.243,
     "And one bill, counted in tokens."
    ],
    [
-    209.293,
-    213.019,
+    174.643,
+    178.369,
     "Next, three lines from old tutorials that break on the first run."
    ]
   ],
   "w03d1-helper": [
    [
-    0.8,
-    7.246,
+    0.4,
+    6.496,
     "Picture a few weeks from now. Twenty scripts call models, and each script builds its own client."
    ],
    [
-    8.396,
-    15.538,
+    6.996,
+    13.288,
     "Then a model name changes. How many files do you edit? Pause, and make a guess."
    ],
    [
-    18.738,
-    22.783,
+    15.588,
+    19.183,
     "Twenty. One short helper file saves you that afternoon."
    ],
    [
-    24.783,
-    30.277,
+    20.183,
+    25.328,
     "Think of a payment gateway adapter. Your bill payment code calls one charge method."
    ],
    [
-    31.227,
-    36.703,
+    25.728,
+    31.203,
     "The adapter knows which processor it talks to, and the shape of request that each processor wants."
    ],
    [
-    37.653,
-    41.095,
+    31.603,
+    35.045,
     "Change the config of the adapter, and the business code stays the same."
    ],
    [
-    42.045,
-    54.751,
+    35.445,
+    46.651,
     "Map it. Your scripts are the business code. The chat function is charge. One environment variable is the config. And Ollama, Claude and Open A I are the processors."
    ],
    [
-    55.701,
-    62.89,
+    47.051,
+    53.54,
     "The picture breaks at one point. A processor gives the same answer to the same request. A model usually does not."
    ],
    [
-    64.89,
-    71.461,
+    54.54,
+    60.761,
     "The variable is called L L M provider. Its default is Ollama, so practice stays free."
    ],
    [
-    72.411,
-    78.168,
+    61.161,
+    66.568,
     "Change that one variable, and every script switches provider. None of their code changes."
    ],
    [
-    79.118,
-    85.752,
+    66.968,
+    73.252,
     "A small table maps each provider to a cheap default model. Pass a model argument to override it for one call."
    ],
    [
-    87.752,
-    94.067,
+    74.252,
+    80.217,
     "The main function, chat, takes a list of messages. Each message has a role and some content."
    ],
    [
-    95.017,
-    101.451,
+    80.617,
+    86.701,
     "The role says who wrote the message, such as user for you. And chat returns plain text."
    ],
    [
-    102.401,
-    108.079,
+    87.101,
+    92.779,
     "Inside, Claude gets its own branch, because its request and its reply have a different shape."
    ],
    [
-    109.029,
-    113.96,
+    93.179,
+    98.11,
     "Ollama and Open A I share the other branch, because both speak Chat Completions."
    ],
    [
-    115.96,
-    118.4,
+    99.11,
+    101.55,
     "Two lines in the helper matter most."
    ],
    [
-    119.35,
-    127.897,
+    101.95,
+    110.148,
     "First, the Claude branch keeps only blocks of type text. A reply can start with a thinking block whose text is empty, and the filter skips it."
    ],
    [
-    128.847,
-    131.699,
+    110.548,
+    113.399,
     "Pick content blocks by type, never by position."
    ],
    [
-    132.649,
-    143.751,
+    113.799,
+    124.551,
     "Second, on Claude, max tokens of one thousand twenty-four is one cap, for the thinking and the answer together. If a reply comes back empty, raise max tokens and try again."
    ],
    [
-    145.751,
-    152.895,
+    125.551,
+    132.345,
     "A few lines serve only the local model. Qwen three point five thinks before it answers, by default."
    ],
    [
-    154.045,
-    162.671,
+    132.845,
+    141.121,
     "So the helper sends a reasoning effort of none to Ollama, and local calls stay fast. Pass think equals true, to let it think."
    ],
    [
-    163.621,
-    167.526,
+    141.521,
+    145.426,
     "Temperature goes only to Ollama, because the hosted models reject it."
    ],
    [
-    168.476,
-    178.282,
+    145.826,
+    155.282,
     "The helper also holds a second function, embed, which returns vectors. Claude has no embedding model, so on Claude, embed falls back to Ollama."
    ],
    [
-    180.282,
-    186.265,
+    156.282,
+    161.915,
     "Now run the hello all script. It sends one question to all three providers through the helper."
    ],
    [
-    187.415,
-    198.97,
+    162.415,
+    173.12,
     "Then break it on purpose, in three ways: a wrong key, Ollama switched off, and a wrong model name. Which error comes back for each? Pause, and make a guess."
    ],
    [
-    202.17,
-    208.411,
+    175.42,
+    181.311,
     "A wrong key gives an authentication error. Ollama switched off gives an A P I connection error."
    ],
    [
-    209.361,
-    217.049,
+    181.711,
+    189.049,
     "A wrong model name gives a not found error. Claude Opus four point one retired in August twenty twenty-six, and calls to it now fail."
    ],
    [
-    218.199,
-    221.06,
+    189.549,
+    192.41,
     "So the class of the error tells you which layer broke."
    ],
    [
-    223.06,
-    225.532,
+    193.41,
+    195.882,
     "Perhaps you ask: why not a framework?"
    ],
    [
-    226.932,
-    233.881,
+    196.582,
+    203.181,
     "A short file that you can read shows you every request. When a call fails, you know exactly what went out."
    ],
    [
-    234.831,
-    239.363,
+    203.581,
+    208.113,
     "Every later lesson imports this helper, so copy it exactly."
    ],
    [
-    241.363,
-    244.388,
+    209.113,
+    212.138,
     "One function, one switch, three providers."
    ],
    [
-    245.338,
-    252.022,
+    212.538,
+    218.872,
     "Your scripts talk to the helper, and only the helper talks to the providers. Start every new script from it."
    ]
   ],
   "w03d1-trap": [
    [
-    0.8,
-    7.511,
+    0.4,
+    6.761,
     "You find a clear Claude tutorial from twenty twenty-five. You copy its call into your project, and you run it today."
    ],
    [
-    8.461,
-    21.952,
+    7.161,
+    18.652,
     "Three of its lines cause trouble. One stops the run. One puts your money at risk. One crashes only on some calls. Which line does which? Pause, and make a guess."
    ],
    [
-    23.952,
-    28.92,
+    19.652,
+    24.27,
     "Think of an old guide book for a city. It was correct on the day that someone wrote it."
    ],
    [
-    30.07,
-    37.628,
+    24.77,
+    31.528,
     "Then the city changes a rule. Cars cannot enter the old town now. So your directions end at a closed road."
    ],
    [
-    38.578,
-    48.47,
+    31.928,
+    40.67,
     "Map it. The guide book is the tutorial. The new rule is a new A P I version. And the closed road is the error that you get."
    ],
    [
-    49.42,
-    57.114,
+    41.07,
+    48.064,
     "The picture breaks at one point. In a city, you find the closed road on the way. Here, the S D K stops you at your own door."
    ],
    [
-    59.114,
-    64.88,
+    49.064,
+    54.48,
     "Number one, the temperature line. The first run stops with a type error, and nothing leaves your Mac."
    ],
    [
-    65.83,
-    78.08,
+    54.88,
+    65.93,
     "Why? In October twenty twenty-six, Anthropic released a new A P I version. The version is a date string. The client sends it, so the server knows which rules to apply."
    ],
    [
-    79.03,
-    88.1,
+    66.33,
+    75.05,
     "The anthropic two point x S D K sends that version by default. Under it, temperature, top p and top k are gone."
    ],
    [
-    89.05,
-    96.611,
+    75.45,
+    82.661,
     "The S D K refuses them before it sends anything. The raw A P I returns a four hundred, even at their default values."
    ],
    [
-    97.561,
-    101.727,
+    83.061,
+    87.227,
     "And every request now samples at the default temperature, one point zero."
    ],
    [
-    103.727,
-    107.766,
+    88.227,
+    91.716,
     "So delete the line. Then how do you steer Claude?"
    ],
    [
-    109.166,
-    112.528,
+    92.416,
+    95.778,
     "Describe the tone and the length that you want, in the prompt."
    ],
    [
-    113.478,
-    120.838,
+    96.178,
+    103.188,
     "To set how hard the model thinks, current Claude models take an effort setting. The levels run from low up to max."
    ],
    [
-    121.788,
-    133.725,
+    103.588,
+    114.825,
     "Open A I has a similar rule. Its G P T six models reject temperature, unless the reasoning effort is none. Ollama still takes temperature, so the shared helper sends it only to the local model."
    ],
    [
-    135.725,
-    141.361,
+    115.825,
+    121.461,
     "Perhaps you think: fine, I only set temperature to zero, to get the same answer every time."
    ],
    [
-    142.311,
-    149.157,
+    121.861,
+    128.257,
     "Drop that myth too. Even before this change, temperature zero never made hosted models fully repeatable."
    ],
    [
-    150.107,
-    160.042,
+    128.657,
+    138.242,
     "The provider runs your request in a batch with requests from other people, and the math changes slightly. When two tokens almost tie, the winner can flip."
    ],
    [
-    162.042,
-    167.379,
+    139.242,
+    144.129,
     "Number two, the key. This line works, and the danger comes later."
    ],
    [
-    168.329,
-    175.951,
+    144.529,
+    151.801,
     "The key now lives in your file. After one commit, it lives in git history, where anyone with the repo can spend your money."
    ],
    [
-    176.901,
-    182.608,
+    152.201,
+    157.458,
     "Delete the argument. With no arguments, the client reads the key from an environment variable."
    ],
    [
-    184.608,
-    194.49,
+    158.458,
+    167.14,
     "Number three is the sneaky one. It works on some calls, and it crashes on others. Why only some? Pause, and make a guess."
    ],
    [
-    197.69,
-    205.942,
+    169.44,
+    177.242,
     "Current Claude models can think before they answer. Then the reply holds a thinking block first, and the text block after it."
    ],
    [
-    207.092,
-    212.299,
+    177.742,
+    182.599,
     "So item zero is the thinking block. And a thinking block has no text."
    ],
    [
-    213.249,
-    219.163,
+    182.999,
+    188.563,
     "Pick blocks by their type instead. Join the text of every block whose type is text."
    ],
    [
-    221.163,
-    226.909,
+    189.563,
+    194.959,
     "Last, check the result before you trust it. Print the stop reason and the token counts."
    ],
    [
-    227.859,
-    237.797,
+    195.359,
+    204.597,
     "End turn means that the model finished normally. You pay for the token counts. And the request I D is unique to this call, so quote it in any support ticket."
    ],
    [
-    238.747,
-    245.208,
+    204.997,
+    211.008,
     "One more check. On Claude, max tokens is one cap, for the hidden thinking and the visible answer together."
    ],
    [
-    246.158,
-    253.716,
+    211.408,
+    218.616,
     "If the stop reason is max tokens and the text is empty, thinking used the whole budget. Raise max tokens, and try again."
    ],
    [
-    255.716,
-    259.43,
+    219.616,
+    223.33,
     "So the tutorial was right once, and then the rules changed under it."
    ],
    [
-    260.38,
-    270.269,
+    223.73,
+    232.469,
     "No temperature. No key in the code. Text blocks picked by their type. The shared helper already does all three, so start every new script from it."
    ],
    [
-    271.219,
-    277.171,
+    232.869,
+    238.471,
     "The moral: a tutorial carries a date, even when it shows none. Find that date before you copy a line."
    ]
   ]
@@ -554,251 +554,251 @@
   "w03d1-call": {
    "algieba": [
     [
-     0.8,
+     0.4,
      2.275
     ],
     [
-     3.775,
+     3.025,
      1.924
     ],
     [
-     6.8,
+     5.5,
      1.626
     ],
     [
-     9.726,
+     7.776,
      2.796
     ],
     [
-     14.671,
+     11.722,
      1.934
     ],
     [
-     17.305,
+     14.005,
      2.256
     ],
     [
-     20.661,
+     16.811,
      3.183
     ],
     [
-     24.944,
+     20.544,
      2.035
     ],
     [
-     27.678,
+     22.928,
      2.864
     ],
     [
-     31.642,
+     26.342,
      3.7
     ],
     [
-     36.442,
+     30.592,
      3.099
     ],
     [
-     40.641,
+     34.241,
      2.357
     ],
     [
-     43.698,
+     36.948,
      2.19
     ],
     [
-     48.038,
+     40.288,
      0.84
     ],
     [
-     49.778,
+     41.578,
      0.838
     ],
     [
-     51.517,
+     42.867,
      3.719
     ],
     [
-     58.586,
+     49.036,
      0.748
     ],
     [
-     60.234,
+     50.234,
      4.297
     ],
     [
-     65.631,
+     55.081,
      3.483
     ],
     [
-     70.214,
+     59.114,
      0.694
     ],
     [
-     72.008,
+     60.358,
      1.464
     ],
     [
-     75.622,
+     62.972,
      2.144
     ],
     [
-     78.866,
+     65.666,
      2.165
     ],
     [
-     81.731,
+     68.181,
      1.785
     ],
     [
-     84.616,
+     70.516,
      2.851
     ],
     [
-     88.167,
+     73.717,
      5.411
     ],
     [
-     94.678,
+     79.678,
      3.942
     ],
     [
-     99.52,
+     84.07,
      1.644
     ],
     [
-     103.314,
+     86.864,
      0.895
     ],
     [
-     105.109,
+     88.209,
      2.196
     ],
     [
-     108.405,
+     90.955,
      0.942
     ],
     [
-     110.247,
+     92.347,
      1.598
     ],
     [
-     113.145,
+     94.595,
      1.901
     ],
     [
-     116.146,
+     97.046,
      3.966
     ],
     [
-     121.212,
+     101.562,
      0.445
     ],
     [
-     122.557,
+     102.457,
      1.693
     ],
     [
-     126.399,
+     105.299,
      1.196
     ],
     [
-     128.695,
+     107.045,
      1.727
     ],
     [
-     131.122,
+     109.122,
      1.544
     ],
     [
-     133.766,
+     111.216,
      4.05
     ],
     [
-     139.116,
+     115.916,
      0.966
     ],
     [
-     140.981,
+     117.331,
      2.314
     ],
     [
-     144.396,
+     120.196,
      1.819
     ],
     [
-     146.915,
+     122.365,
      1.98
     ],
     [
-     149.995,
+     124.895,
      1.637
     ],
     [
-     152.332,
+     126.882,
      1.634
     ],
     [
-     155.066,
+     129.066,
      0.755
     ],
     [
-     156.921,
+     130.421,
      1.497
     ],
     [
-     160.569,
+     133.069,
      2.219
     ],
     [
-     163.488,
+     135.638,
      1.351
     ],
     [
-     165.939,
+     137.539,
      3.693
     ],
     [
-     170.732,
+     141.782,
      3.219
     ],
     [
-     174.651,
+     145.351,
      4.19
     ],
     [
-     180.14,
+     150.19,
      3.414
     ],
     [
-     184.655,
+     154.155,
      2.63
     ],
     [
-     188.185,
+     157.235,
      1.753
     ],
     [
-     192.088,
+     160.138,
      1.577
     ],
     [
-     194.365,
+     162.065,
      2.699
     ],
     [
-     198.614,
+     165.614,
      2.339
     ],
     [
-     202.052,
+     168.502,
      3.169
     ],
     [
-     206.321,
+     172.221,
      1.871
     ],
     [
-     209.293,
+     174.643,
      3.577
     ]
    ]
@@ -806,247 +806,247 @@
   "w03d1-helper": {
    "algieba": [
     [
-     0.8,
+     0.4,
      1.446
     ],
     [
-     2.946,
+     2.196,
      4.151
     ],
     [
-     8.396,
+     6.996,
      2.037
     ],
     [
-     11.133,
+     9.383,
      1.399
     ],
     [
-     13.633,
+     11.383,
      1.755
     ],
     [
-     18.738,
+     15.588,
      0.504
     ],
     [
-     20.142,
+     16.542,
      2.491
     ],
     [
-     24.783,
+     20.183,
      1.972
     ],
     [
-     27.455,
+     22.505,
      2.672
     ],
     [
-     31.227,
+     25.728,
      5.325
     ],
     [
-     37.653,
+     31.603,
      3.292
     ],
     [
-     42.045,
+     35.445,
      0.491
     ],
     [
-     43.436,
+     36.386,
      1.825
     ],
     [
-     45.961,
+     38.561,
      1.796
     ],
     [
-     48.457,
+     40.707,
      2.17
     ],
     [
-     51.327,
+     43.227,
      3.274
     ],
     [
-     55.701,
+     47.051,
      1.494
     ],
     [
-     57.895,
+     48.895,
      2.904
     ],
     [
-     61.499,
+     52.149,
      1.241
     ],
     [
-     64.89,
+     54.54,
      2.454
     ],
     [
-     68.044,
+     57.344,
      3.267
     ],
     [
-     72.411,
+     61.161,
      3.455
     ],
     [
-     76.565,
+     64.966,
      1.452
     ],
     [
-     79.118,
+     66.968,
      3.224
     ],
     [
-     83.042,
+     70.542,
      2.561
     ],
     [
-     87.752,
+     74.252,
      2.929
     ],
     [
-     91.381,
+     77.531,
      2.537
     ],
     [
-     95.017,
+     80.617,
      3.573
     ],
     [
-     99.291,
+     84.541,
      2.011
     ],
     [
-     102.401,
+     87.101,
      5.528
     ],
     [
-     109.029,
+     93.179,
      4.781
     ],
     [
-     115.96,
+     99.11,
      2.289
     ],
     [
-     119.35,
+     101.95,
      3.553
     ],
     [
-     123.602,
+     105.852,
      4.145
     ],
     [
-     128.847,
+     110.548,
      2.702
     ],
     [
-     132.649,
+     113.799,
      6.68
     ],
     [
-     140.029,
+     120.829,
      3.572
     ],
     [
-     145.751,
+     125.551,
      2.614
     ],
     [
-     149.065,
+     128.515,
      3.68
     ],
     [
-     154.045,
+     132.845,
      5.254
     ],
     [
-     159.999,
+     138.449,
      2.522
     ],
     [
-     163.621,
+     141.521,
      3.755
     ],
     [
-     168.476,
+     145.826,
      4.285
     ],
     [
-     173.461,
+     150.461,
      4.671
     ],
     [
-     180.282,
+     156.282,
      2.021
     ],
     [
-     183.002,
+     158.652,
      3.113
     ],
     [
-     187.415,
+     162.415,
      6.286
     ],
     [
-     194.401,
+     169.051,
      1.818
     ],
     [
-     197.319,
+     171.469,
      1.5
     ],
     [
-     202.17,
+     175.42,
      2.326
     ],
     [
-     205.195,
+     178.095,
      3.066
     ],
     [
-     209.361,
+     181.711,
      2.441
     ],
     [
-     212.501,
+     184.501,
      4.397
     ],
     [
-     218.199,
+     189.549,
      2.711
     ],
     [
-     223.06,
+     193.41,
      2.322
     ],
     [
-     226.932,
+     196.582,
      3.229
     ],
     [
-     230.861,
+     200.161,
      2.87
     ],
     [
-     234.831,
+     203.581,
      4.382
     ],
     [
-     241.363,
+     209.113,
      2.875
     ],
     [
-     245.338,
+     212.538,
      4.089
     ],
     [
-     250.127,
+     216.977,
      1.745
     ]
    ]
@@ -1054,322 +1054,322 @@
   "w03d1-trap": {
    "algieba": [
     [
-     0.8,
+     0.4,
      3.217
     ],
     [
-     4.717,
+     3.967,
      2.645
     ],
     [
-     8.461,
+     7.161,
      1.478
     ],
     [
-     10.639,
+     8.989,
      1.374
     ],
     [
-     12.913,
+     10.813,
      1.674
     ],
     [
-     15.287,
+     12.837,
      2.141
     ],
     [
-     18.128,
+     15.328,
      0.955
     ],
     [
-     20.183,
+     16.883,
      1.619
     ],
     [
-     23.952,
+     19.652,
      2.224
     ],
     [
-     26.876,
+     22.226,
      1.894
     ],
     [
-     30.07,
+     24.77,
      1.476
     ],
     [
-     32.246,
+     26.596,
      2.003
     ],
     [
-     35.149,
+     29.049,
      2.329
     ],
     [
-     38.578,
+     31.928,
      0.567
     ],
     [
-     40.045,
+     32.945,
      1.481
     ],
     [
-     42.226,
+     34.776,
      2.85
     ],
     [
-     45.776,
+     37.976,
      2.545
     ],
     [
-     49.42,
+     41.07,
      1.441
     ],
     [
-     51.561,
+     42.861,
      2.356
     ],
     [
-     54.617,
+     45.567,
      2.347
     ],
     [
-     59.114,
+     49.064,
      1.503
     ],
     [
-     61.317,
+     50.917,
      3.413
     ],
     [
-     65.83,
+     54.88,
      0.476
     ],
     [
-     67.406,
+     55.956,
      4.333
     ],
     [
-     72.439,
+     60.639,
      1.525
     ],
     [
-     74.664,
+     62.514,
      3.266
     ],
     [
-     79.03,
+     66.33,
      4.531
     ],
     [
-     84.262,
+     71.212,
      3.689
     ],
     [
-     89.05,
+     75.45,
      2.661
     ],
     [
-     92.411,
+     78.462,
      4.05
     ],
     [
-     97.561,
+     83.061,
      4.016
     ],
     [
-     103.727,
+     88.227,
      1.056
     ],
     [
-     105.883,
+     89.833,
      1.733
     ],
     [
-     109.166,
+     92.416,
      3.211
     ],
     [
-     113.478,
+     96.178,
      4.559
     ],
     [
-     118.737,
+     101.087,
      1.951
     ],
     [
-     121.788,
+     103.588,
      1.664
     ],
     [
-     124.152,
+     105.602,
      4.453
     ],
     [
-     129.305,
+     110.405,
      4.27
     ],
     [
-     135.725,
+     115.825,
      5.486
     ],
     [
-     142.311,
+     121.861,
      1.243
     ],
     [
-     144.454,
+     123.554,
      4.553
     ],
     [
-     150.107,
+     128.657,
      5.631
     ],
     [
-     156.437,
+     134.637,
      3.454
     ],
     [
-     162.042,
+     139.242,
      1.362
     ],
     [
-     164.304,
+     141.054,
      2.925
     ],
     [
-     168.329,
+     144.529,
      1.746
     ],
     [
-     170.775,
+     146.625,
      5.026
     ],
     [
-     176.901,
+     152.201,
      1.02
     ],
     [
-     178.821,
+     153.671,
      3.637
     ],
     [
-     184.608,
+     158.458,
      1.731
     ],
     [
-     187.039,
+     160.539,
      2.543
     ],
     [
-     190.282,
+     163.432,
      1.422
     ],
     [
-     192.804,
+     165.454,
      1.536
     ],
     [
-     197.69,
+     169.44,
      2.899
     ],
     [
-     201.489,
+     172.789,
      4.303
     ],
     [
-     207.092,
+     177.742,
      2.386
     ],
     [
-     210.178,
+     180.478,
      1.97
     ],
     [
-     213.249,
+     182.999,
      1.967
     ],
     [
-     215.915,
+     185.315,
      3.097
     ],
     [
-     221.163,
+     189.563,
      2.401
     ],
     [
-     224.263,
+     192.313,
      2.495
     ],
     [
-     227.859,
+     195.359,
      2.635
     ],
     [
-     231.193,
+     198.343,
      1.415
     ],
     [
-     233.308,
+     200.108,
      4.339
     ],
     [
-     238.747,
+     204.997,
      0.785
     ],
     [
-     240.432,
+     206.232,
      4.626
     ],
     [
-     246.158,
+     211.408,
      4.66
     ],
     [
-     251.518,
+     216.418,
      2.048
     ],
     [
-     255.716,
+     219.616,
      3.565
     ],
     [
-     260.38,
+     223.73,
      0.803
     ],
     [
-     262.084,
+     224.984,
      1.031
     ],
     [
-     263.815,
+     226.365,
      1.827
     ],
     [
-     266.341,
+     228.541,
      3.778
     ],
     [
-     271.219,
+     232.869,
      3.261
     ],
     [
-     275.18,
+     236.48,
      1.841
     ]
    ]
   }
  },
  "vlen": {
-  "w03d1-call": "3:34",
-  "w03d1-helper": "4:13",
-  "w03d1-trap": "4:38"
+  "w03d1-call": "2:58",
+  "w03d1-helper": "3:39",
+  "w03d1-trap": "3:59"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w03d1.mp3",
-    "duration": 463.3,
+    "duration": 463.87,
     "chapters": [
      {
       "title": "A call that feels new",
@@ -1381,15 +1381,15 @@
      },
      {
       "title": "The key and the limit",
-      "t": 125.69
+      "t": 126.06
      },
      {
       "title": "A tutorial that breaks",
-      "t": 194.39
+      "t": 194.76
      },
      {
       "title": "One helper for all",
-      "t": 251.35
+      "t": 251.72
      },
      {
       "title": "A fix, by hand",
@@ -1397,7 +1397,7 @@
      },
      {
       "title": "Your turn",
-      "t": 391.15
+      "t": 391.14
      }
     ]
    }

@@ -25,7 +25,7 @@
   // layouts (top-face centres on grid nodes)
   var A = { cust: G.person(-252, -14), app: G.app(-112, 56), llm: G.model(28, -14) };                       // customer -U(10)-> bot -V(10)-> model
   var Ch = [G.tool(-308, -28), G.tool(-238, 7), G.tool(-168, -28), G.tool(-98, 7), G.tool(-28, -28)];       // five steps: U, V, U, V
-  var Od = G.odds(168, 28, 2, 4);
+  var Od = G.odds(182, 84, 2, 4, 'U');   // all steps right: a falling row, along U
   var Tr = { track: G.conveyor(-196, -42, 8, 'U'), driver: G.person(70, -21), post: G.signpost(140, 14) };   // driver -U(5)-> signpost
   var Rl = { cust: G.person(-308, -42), code: G.app(-210, 7), tool: G.tool(-112, -42), llm: G.model(-14, 7) }; // U, V, U
   var Gs = { wf: G.model(-252, 14), wfc: G.coins(-252, 112, 1), ag: G.model(70, -21), log: G.ledger(168, 28), agc: G.coins(70, 91, 3) }; // agent <-U(7)-> history
@@ -64,7 +64,7 @@
       var bars = [];
       if (lt >= L[1] + 1) bars.push({ label: '1 step', p: .9, t: '90%' });
       if (lt >= L[2] + .4) bars.push({ label: '5 steps', p: .59, t: '59%' });
-      ents += D.Odds({ x: Od.x, y: Od.y, gap: 4, max: 100, pct: true, bars: bars, highlight: on(2) && !on(3) });
+      ents += D.Odds({ x: Od.x, y: Od.y, axis: 'U', gap: 4, max: 100, pct: true, bars: bars, highlight: on(2) && !on(3) });
       var over = name(Ch[0], 'step 1', 'zap') + name(Ch[4], 'step 5', 'zap') + name(Od, 'All steps right');
       over += rail('A chain of calls: each step can fail', 'ink', inA(lt, L[0] + .4) * (on(3) ? 0 : 1));
       over += pill(-168, 120, 'each step: right 90% of the time', 'plain', inA(lt, L[1] + .3));

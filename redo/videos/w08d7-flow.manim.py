@@ -63,6 +63,9 @@ class BillPayFlow(Scene):
             self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.45)
         self.until(SC[sid]["end"])
 
+    def fit(self, sid, need, lead=1.7):  # k for a scene's last steps (need s at k = 1), so they end by the scene end - lead (rule: 1.6 s)
+        return max(0.3, min(1.0, (SC[sid]["end"] - lead - self.renderer.time) / need))
+
     def title(self, n, text):
         self.add(T(f"<b>{n}</b>    {text}", 28, DIM).to_corner(UL, buff=0.45))
 
@@ -204,6 +207,7 @@ class BillPayFlow(Scene):
         ck = T("Check the data, not the chat.", 34, GOLD).to_edge(DOWN, buff=1.0)
         nx = T("Next: the read side, up close", 28, DIM).to_edge(DOWN, buff=0.4)
         self.go(s, 2, Write(ck), rt=0.8)
-        self.wait(3.0); self.play(FadeIn(nx), run_time=0.5)
+        k = self.fit(s, 3.5)
+        self.wait(3.0 * k); self.play(FadeIn(nx), run_time=0.5 * k)
         self.close(s)
         self.until(TL["duration"])

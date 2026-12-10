@@ -169,6 +169,6 @@ class OneMinuteAnswer(Scene):
         self.go(s, 1, FadeIn(a), rt=0.5)
         m = T("define · why it matters · one number · trade-off · stop", 34, GREEN).shift(DOWN * 0.3)
         self.go(s, 2, Write(m), rt=1.0)
-        n = T("Next: Coding drill", 28, GOLD).to_edge(DOWN, buff=0.5)
+        n = T("Next: two internals answers, one minute each", 28, GOLD).to_edge(DOWN, buff=0.5)
         self.go(s, 3, FadeIn(n), rt=0.5)
         self.close(s)

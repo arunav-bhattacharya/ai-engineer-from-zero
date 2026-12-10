@@ -156,7 +156,7 @@
       over += rail('Why did the long answer fail?', 'violet', inA(lt, .3));
       over += rail('It had no shape', 'danger', span(lt, L[1] + .2, L[2] + .2), 1);
       over += rail('Define · why · one number · trade-off · stop', 'ink', inA(lt, L[2] + .3), 1);
-      over += col([['Next: Coding drill', 'sand']], 230, 72, lt, L[3] + .3);
+      over += col([['Next: two internals answers, one minute each', 'sand']], 230, 72, lt, L[3] + .3);
       var pk = loop(Lk.wy.pts, lt, .5, 99, 1.1, 'req', false, 1) + loop(Lk.yc.pts, lt, L[2] + .3, 99, 1, 'mine', false, .5);
       return { links: links(Lk), ents: ents, packets: pk, over: over };
     }
