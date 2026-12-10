@@ -9,12 +9,17 @@ The Listen track and the tour keep that pacing. Videos use a tighter one (video_
 with about a third of each track silent and a median pause of 1.2 s. Every clip already carries 30 ms of air before it and
 120 ms after it (assemble_lib.clip), and the timing voice adds 0.15 s of slack, so a video pause is about 0.3 s longer
 than the set gap: after a sentence 0.2 s (about 0.5 s heard), after a short one 0.3 s, after a question 0.45 s, plus 0.1 s
-before a pivot word. Between lines 0.4 s, 0.7 s after a question line, 2.3 s after "make a guess". Scene start 0.4 s,
+before a pivot word. Between lines 0.4 s, 0.7 s after a question line, 2.3 s after a guess prompt. Scene start 0.4 s,
 scene end 0.6 s (assemble.py). The faint score fills the pauses (music.py).
+A guess prompt is "make a guess" or "pause and guess" (GUESS). The viewer gets 2.3 s wherever the guess ends (guess_stop):
+between two lines; inside a line, when the answer follows in the same line; and at a scene end, where assemble.py makes
+the scene end 1.9 s, so that with the next scene's 0.4 s start the pause is 2.3 s too.
 """
 import re
 
 PIVOTS = ("So", "Now", "But", "Then", "Notice")
+GUESS = re.compile(r"\bmake a guess\b|\bpause,? and guess\b", re.I)
+VIDEO_GUESS_GAP = 2.3
 
 
 def sentences(text):
@@ -79,11 +84,37 @@ def video_gap_after_sentence(s, nxt=None):
     return g
 
 
+def is_question(s):
+    return s.rstrip().endswith(("?", "? ..."))
+
+
+def guess_stop(ss):
+    """Where the guess pause goes in a line (its sentences): the index of the sentence the pause follows, or None.
+    The viewer must hear the whole question first. So when the prompt comes before the question, the pause follows
+    the first question after the prompt, and any questions right after that one ("Pause, and make a guess. The new prompt
+    fails on ten notes. Which stage failed?"). Otherwise it follows the prompt ("How long? Pause, and make a guess.").
+    When the line goes on with the answer, the answer comes after the pause."""
+    for i, s in enumerate(ss):
+        if GUESS.search(s):
+            j = i
+            if not is_question(s):
+                j = next((k for k in range(i + 1, len(ss)) if is_question(ss[k])), i)
+            while j + 1 < len(ss) and is_question(ss[j + 1]):
+                j += 1
+            return j
+    return None
+
+
+def ends_on_guess(line):
+    """True when a line ends on its guess, so the guess pause goes after the line."""
+    ss = sentences(line)
+    return bool(ss) and guess_stop(ss) == len(ss) - 1
+
+
 def video_gap_after_line(line, nxt=None):
     """The video pause between two lines of a scene, plus 0.1 s before a pivot word."""
-    l = line.lower()
-    if "make a guess" in l:
-        g = 2.3
+    if ends_on_guess(line):
+        g = VIDEO_GUESS_GAP
     elif line.rstrip().endswith(("?", "...")):
         g = 0.7
     else:

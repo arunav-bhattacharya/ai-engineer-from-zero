@@ -8,7 +8,8 @@ The video timeline is set by the --timing voice (Algieba) plus a small slack per
 import json, os, pathlib, subprocess, sys, tempfile
 import numpy as np, soundfile as sf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from voice import sentences, gap_after_sentence, video_gap_after_sentence, video_gap_after_line, video_jobs, podcast_jobs
+from voice import (sentences, gap_after_sentence, video_gap_after_sentence, video_gap_after_line, video_jobs, podcast_jobs,
+                   guess_stop, ends_on_guess, VIDEO_GUESS_GAP)
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 opt = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
@@ -53,18 +54,20 @@ for vf in sorted(pathlib.Path(VDIR).glob(f"{LID}-*.json")):
     for si, sc in enumerate(V["scenes"]):
         s0 = t; t += SCENE_IN; lines = []
         for li, line in enumerate(sc["lines"]):
-            l0 = t; ss = sentences(line)
+            l0 = t; ss = sentences(line); gk = guess_stop(ss)
             for k, s in enumerate(ss):
                 cid = f"V_{slug}_{si:02d}_{li:02d}_{k}"
                 d = len(T[TIMING][cid]) / SR + SLACK
                 for v in VOICES: plan[v].append((t, cid))
                 t += d
-                if k < len(ss) - 1: t += video_gap_after_sentence(s, ss[k + 1])
+                if k < len(ss) - 1: t += VIDEO_GUESS_GAP if k == gk else video_gap_after_sentence(s, ss[k + 1])
             cues.append([round(l0, 3), round(t, 3), line.replace(" ...", "").replace("...", "")])
             lines.append({"start": round(l0, 3), "end": round(t, 3), "text": line})
             if li < len(sc["lines"]) - 1:
                 t += video_gap_after_line(line, sc["lines"][li + 1])
-        t += SCENE_OUT
+        # a scene that ends on a guess holds its last frame, so the reveal in the next scene still comes 2.3 s later
+        last_guess = si < len(V["scenes"]) - 1 and sc["lines"] and ends_on_guess(sc["lines"][-1])
+        t += max(SCENE_OUT, VIDEO_GUESS_GAP - SCENE_IN) if last_guess else SCENE_OUT
         scenes.append({"id": sc["id"], "beat": sc["beat"], "start": round(s0, 3), "end": round(t, 3), "lines": lines})
     total = round(t, 3)
     tl = {"slug": slug, "title": V["title"], "duration": total, "scenes": scenes}
