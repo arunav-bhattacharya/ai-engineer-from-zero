@@ -362,15 +362,15 @@ a.brand { color: inherit; text-decoration: none; }
 .rail--nav a[data-old] { color: var(--muted); }
 .rail--nav a[data-old]:hover { color: var(--ink); }
 
-/* Centre column: one reading measure, centred. The stage and the videos take the whole column; everything else keeps to
-   the measure. With both rails open the measure is 640px at text scale 1. A folded rail gives its width to the text
-   (200px more), and with both rails folded the text takes the whole column, the same width as the stage. */
-.main { --measure: calc(640px * var(--text-scale)); display: flex; flex-direction: column; min-width: 0; }
-.layout.nav-folded .main, .layout.toc-folded .main { --measure: calc(840px * var(--text-scale)); }
+/* Centre column: one measure, centred, shared by the text, the lesson diagram and the videos, so their left and right
+   edges line up in every rail state. With both rails open the measure is 760px at text scale 1 (the column fills the
+   centre on a laptop screen); a folded rail gives it 120px more; with both rails folded it takes the whole centre. */
+.main { --measure: calc(760px * var(--text-scale)); display: flex; flex-direction: column; min-width: 0; }
+.layout.nav-folded .main, .layout.toc-folded .main { --measure: calc(880px * var(--text-scale)); }
 .layout.nav-folded.toc-folded .main { --measure: 100%; }
 .main > *, .group > *, .group__body > * { width: 100%; max-width: var(--measure); margin-inline: auto; transition: max-width .25s ease; }
 @media (prefers-reduced-motion: reduce) { .main > *, .group > *, .group__body > * { transition: none; } }
-.main > .stage, .main > .group, .group > .group__body, .main .vidcard { max-width: none; }
+.main > .group, .group > .group__body { max-width: none; }
 .main > .ido-card, .main .group .ido-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
 .head { padding: 0; }
 .crumb { font-size: 12px; color: var(--muted); }
