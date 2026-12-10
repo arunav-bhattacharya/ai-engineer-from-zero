@@ -1,6 +1,6 @@
 # Week 3: Calling models from code
 
-Run everything from the repo root (`~/code/ai-from-zero-labs`). Lesson w03d1 creates `llm.py` at the root; every later week imports it with `from llm import chat, embed`. Start the Ollama app first. Setup (uv, Ollama, Keychain keys, direnv) is in lesson w00s.
+Run everything from the repo root (`~/code/ai-from-zero-labs`). Lesson w03d1 creates `llm.py` at the root; every later section imports it with `from llm import chat, embed`. Start the Ollama app first. Setup (uv, Ollama, Keychain keys, direnv) is in lesson w00s.
 
 | Lesson | Files | Main command |
 |---|---|---|
@@ -16,7 +16,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Lesson w03d1 cre
 
 - Free first: every script runs on Ollama unless its name or the lesson says Claude or OpenAI. Switch `llm.py` for one run with `LLM_PROVIDER=claude uv run python w03/roles_demo.py`.
 - Set a spend limit in the Claude Console and the OpenAI dashboard before the first paid call. Keys come from the Keychain through direnv; nothing in this folder holds a key.
-- Paid calls are tiny: Claude Haiku 5.5 and `gpt-6-luna` at $0.10 input and $0.50 output per million tokens (example prices, Oct 2026). One call with `max_tokens=1024` costs at most about $0.0005. The whole week costs a few cents at most.
+- Paid calls are tiny: Claude Haiku 5.5 and `gpt-6-luna` at $0.10 input and $0.50 output per million tokens (example prices, Oct 2026). One call with `max_tokens=1024` costs at most about $0.0005. The whole section costs a few cents at most.
 - `llm.py` sends `reasoning_effort="none"` to Ollama, because `qwen3.5:4b` thinks before it answers by default. Pass `think=True` to `chat()` to let it think. `w03/stop_local.py` leaves thinking on, on purpose.
 - Free failure drills: `fake_overload.py` is a fake Claude server on 127.0.0.1:8099 that breaks a stream after HTTP 200 (`ANTHROPIC_BASE_URL=http://127.0.0.1:8099 ANTHROPIC_API_KEY=fake uv run python w03/stream_claude.py`). `ANTHROPIC_BASE_URL=http://127.0.0.1:9` gives connection errors; `ANTHROPIC_API_KEY=bad` gives a 401. None of these reach a model.
 - `w03/test_stream.py` runs with `uv run pytest -q w03/test_stream.py` and needs Ollama.
