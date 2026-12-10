@@ -8,7 +8,7 @@ import json
 import sys
 
 CONFIGS = {   # fields copied from each model's config.json on Hugging Face
-    "Llama 3 8B": {"num_hidden_layers": 32, "num_key_value_heads": 8, "head_dim": 128},
+    "Llama 3.1 8B": {"num_hidden_layers": 32, "num_key_value_heads": 8, "head_dim": 128},
     "Mistral 7B v0.1": {"num_hidden_layers": 32, "num_key_value_heads": 8, "head_dim": 128, "sliding_window": 4096},
     "Gemma 3 4B": {"num_hidden_layers": 34, "num_key_value_heads": 4, "head_dim": 256,
                    "sliding_window": 1024, "sliding_window_pattern": 6},
