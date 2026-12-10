@@ -1,8 +1,8 @@
 # Week 5: RAG basics
 
 Run everything from the repo root (`~/code/ai-from-zero-labs`). You need the Ollama app running with
-`nomic-embed-text` and `qwen3.5:4b` (`make models`), `llm.py` from Week 3, and Postgres (`make up`).
-Lesson 4 also uses Oracle (`make oracle`). All data here is fake.
+`nomic-embed-text` and `qwen3.5:4b` (`make models`), `llm.py` from w03d1, and Postgres (`make up`).
+w05d4 also uses Oracle (`make oracle`). All data here is fake.
 
 | Lesson | Files | Commands |
 |---|---|---|
@@ -16,7 +16,7 @@ Lesson 4 also uses Oracle (`make oracle`). All data here is fake.
 | w05d8 Shrinking vectors | `w05/vector_sizes.py`, `w05/shrink_index.py`, `w05/pq_toy.py` | `uv run python w05/vector_sizes.py`<br>`uv run python w05/shrink_index.py --rows 50000 --oversample 10`<br>`uv run python w05/pq_toy.py` |
 | w05d9 Inside a vector database | `w05/segment_sim.py`, `w05/store_sizer.py` | `uv run python w05/segment_sim.py --delete 0.05 --update 0`<br>`uv run python w05/store_sizer.py --shards 4 --copies 2` |
 
-- The bot lives in `rag/` at the repo root. Weeks 6, 7 and the capstone build on it in place.
+- The bot lives in `rag/` at the repo root. The Better RAG and Evals sections, and the capstone, build on it in place.
 - `rag/docs/` and `rag/index/` are made by the scripts. Rebuild them any time with `make_docs` and `ingest`.
 - To switch the chat model: `LLM_PROVIDER=claude uv run python -m rag.ask "..."`. The embedding model stays
   the one recorded in `rag/index/meta.json`.

@@ -1,5 +1,5 @@
 # rag/ask_v1.py
-"""Week 5's bot, kept as v1 so Week 6 can compare it (cp rag/ask.py rag/ask_v1.py). Answer from the docs, with numbered sources.
+"""The first RAG bot, kept as v1 so that the upgraded bot can compare with it (cp rag/ask.py rag/ask_v1.py). Answer from the docs, with numbered sources.
 Run from the repo root: uv run python -m rag.ask_v1 "Can I pay with a credit card?"
 Switch the chat model with LLM_PROVIDER=claude (embeddings follow rag/index/meta.json).
 Raising TOP_K or the chunk size on Ollama? Raise its context length first (Ollama app Settings),
@@ -26,7 +26,7 @@ def build_prompt(question, hits):
 
 
 def answer(question):
-    """Return (answer_text, hits). Week 7 evals call this function directly."""
+    """Return (answer_text, hits). The eval scripts call this function directly."""
     hits = retrieve(question)
     if not hits:                      # nothing relevant: refuse without calling the model
         return REFUSAL, []

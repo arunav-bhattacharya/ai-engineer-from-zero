@@ -1,7 +1,7 @@
 # rag/smoke.py
 """Smoke test: for each question, did retrieval bring back the doc we expect?
 Run from the repo root: uv run python -m rag.smoke
-Week 7 grows this into a real eval suite.
+The lesson w07d7 grows this into a real eval suite.
 """
 from rag.ask import answer
 
