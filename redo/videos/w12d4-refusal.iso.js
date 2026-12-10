@@ -53,10 +53,10 @@
     return { links: l1.svg + l2.svg, ents: r[0].ent + r[1].ent + r[2].ent, packets: pk, over: r[0].name + r[1].name + r[2].name };
   }
   // bars(lt, T, bars, cap): a source table at (-252, -14) -(U)-> an Odds chart at (-84, 70), caption pill below the chart.
-  function bars(lt, T, B, cap, hiT) {
-    var tab = G.table(-252, -14, T.rows || 3, 1), od = G.odds(-84, 70, Math.max(1, B.length), 4), a = D.Connect(tab, od, {});
-    var ents = D.Table({ x: tab.x, y: tab.y, rows: T.rows || 3, cols: 1, highlight: hiT }) + D.Odds({ x: od.x, y: od.y, gap: 4, max: 110, pct: T.pct !== false, bars: B });
-    var over = name(tab, T.n, T.icon, null, -44) + (cap ? P({ x: od.x + 70, y: od.y + 62, text: cap, tone: 'plain' }) : '');
+  function bars(lt, T, B, cap, hiT, ax) {
+    var tab = G.table(-252, -14, T.rows || 3, 1), od = G.odds(-84, 70, Math.max(1, B.length), 4, ax || 'V'), a = D.Connect(tab, od, {});
+    var ents = D.Table({ x: tab.x, y: tab.y, rows: T.rows || 3, cols: 1, highlight: hiT }) + D.Odds({ x: od.x, y: od.y, axis: ax || 'V', gap: 4, max: 110, pct: T.pct !== false, bars: B });
+    var over = name(tab, T.n, T.icon, null, -44) + (cap ? P({ x: ax === 'U' ? od.x - 28 : od.x + 70, y: od.y + 62, text: cap, tone: 'plain' }) : '');
     return { links: a.svg, ents: ents, packets: loop(a.pts, lt, .3, 99, 1.3, 'msg', false, 'rect'), over: over };
   }
   // mk(spec) turns one SPEC entry into a scene function. Times are [line, fraction of that line]; hi: a line index
@@ -75,7 +75,7 @@
       var r;
       if (sp.bars) {
         var B = sp.bars.B.map(function (b) { return !b.at || lt >= f(b.at) ? { label: b.label, p: b.p, t: b.t } : { label: b.label, p: .06, t: '?' }; });
-        r = bars(lt, sp.bars.T, B, sp.bars.cap || '', sp.bars.hiT);
+        r = bars(lt, sp.bars.T, B, sp.bars.cap || '', sp.bars.hiT, sp.bars.axis);
       } else r = trio(lt, pick(sp.a), pick(sp.b), pick(sp.c), { p1: sp.p1, p2: sp.p2 });
       (sp.cols || []).forEach(function (c) { r.over += col(c[0], c[1], c[2] || 'plain', inA(lt, f(c[3])), c[4]); });
       return r;
@@ -85,7 +85,7 @@
   var SPEC = {
     "pickup": {"a": {"k": "person", "n": "A customer"}, "b": {"k": "app", "n": "The helper"}, "c": {"k": "receipt", "n": "I do not know", "hi": true, "tone": "danger"}, "cols": [[0, "make the policy path good", "plain", [0, 0.5]], [1, "an easy question", "plain", [1, 0.25]], [2, "the search at fault?", "sand", [1, 0.6]], [3, "the model at fault?", "sand", [1, 0.8]]]},
     "folder": {"a": {"k": "docs", "n": "A folder of invoices", "dx": -30, "alt": {"n": "Retrieved chunks"}}, "b": {"k": "person", "n": "The clerk", "alt": {"n": "The model"}}, "c": {"k": "receipt", "n": "A match", "hi": true, "alt": {"n": "The answer"}}, "cols": [[0, "the right invoice: missing", "danger", [0, 0.7]], [1, "no clerk can match it", "danger", [0, 0.9]], [2, "folder = the chunks", "violet", [1, 0.3]], [3, "a missed chunk: no save", "danger", [1, 0.8]]], "swap": [1, 0.1]},
-    "recall": {"bars": {"T": {"n": "Your test set", "rows": 4}, "B": [{"label": "needed", "p": 1, "t": "2"}, {"label": "in the top 4", "p": 0.5, "t": "1", "at": [1, 0.7]}], "cap": "recall@4 = 1 of 2", "hiT": false}, "cols": [[0, "retrieval on its own", "violet", [0, 0.3]], [1, "no chat call", "mint", [0, 0.85]], [2, "recall@k: needed, came back", "violet", [1, 0.25]], [3, "recall@4 = 50%", "mint", [2, 0.1]], [4, "hit@4, MRR, a sweep", "plain", [2, 0.6]]]},
+    "recall": {"bars": {"axis": "U", "T": {"n": "Your test set", "rows": 4}, "B": [{"label": "needed", "p": 1, "t": "2"}, {"label": "in the top 4", "p": 0.5, "t": "1", "at": [1, 0.7]}], "cap": "recall@4 = 1 of 2", "hiT": false}, "cols": [[0, "retrieval on its own", "violet", [0, 0.3]], [1, "no chat call", "mint", [0, 0.85]], [2, "recall@k: needed, came back", "violet", [1, 0.25]], [3, "recall@4 = 50%", "mint", [2, 0.1]], [4, "hit@4, MRR, a sweep", "plain", [2, 0.6]]]},
     "seam": {"a": {"k": "app", "n": "helper/main.py"}, "b": {"k": "socket", "n": "policy.answer()", "hi": true}, "c": {"k": "shelf", "n": "The RAG bot", "alt": {"n": "The RAG agent"}}, "cols": [[0, "a seam: swap one function", "violet", [0, 0.55]], [1, "fix 1: the title in front", "plain", [1, 0.25]], [2, "fix 2: MIN_SCORE, swept", "plain", [1, 0.42]], [3, "fix 3: the reranker", "plain", [1, 0.55]], [4, "fix 4: another bot", "plain", [1, 0.8]]], "swap": [1, 0.86]},
     "scale": {"bars": {"T": {"n": "Top-20 retrieval", "rows": 3}, "B": [{"label": "ctx emb", "p": 0.35, "t": "35%"}, {"label": "+ BM25", "p": 0.49, "t": "49%", "at": [1, 0]}, {"label": "+ rerank", "p": 0.67, "t": "67%", "at": [1, 0.55]}], "cap": "failures cut", "hiT": false}, "cols": [[0, "Anthropic: contextual retrieval", "plain", [0, 0.3]], [1, "contextual embeddings: 35%", "mint", [0, 0.8]], [2, "with BM25: 49%", "mint", [1, 0.3]], [3, "with reranking: 67%", "mint", [1, 0.8]]]},
     "wire": {"a": {"k": "signpost", "n": "The route table"}, "b": {"k": "socket", "n": "policy.answer()", "hi": true}, "c": {"k": "ledger", "n": "The trace line"}, "cols": [[0, "one line: policy.answer", "mint", [0, 0.6], "check"], [1, "retrieved: ids that came back", "plain", [1, 0.45]], [2, "sources: ids it cites", "plain", [1, 0.65]], [3, "note: why it refused", "violet", [1, 0.88]]]},

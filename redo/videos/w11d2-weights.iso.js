@@ -152,8 +152,9 @@
       var over = m.over;
       over += fade(P({ x: -230, y: -60, text: '8 billion × half a byte: about 5 GB', tone: 'violet' }), inA(lt, 0.6));
       over += fade(P({ x: 250, y: 110, text: 'it fits, with room to spare', tone: 'mint' }), inA(lt, L[1] + .3));
-      over += rail('memory = parameters × bytes per weight', 'ink', inA(lt, L[2]));
-      over += rail('Fewer bytes: more speed, a little less detail. Test it.', 'mint', inA(lt, L[3]), 1);
+      over += rail('memory = parameters × bytes per weight', 'ink', span(lt, L[2], L[4]));
+      over += rail('Fewer bytes: more speed, a little less detail. Test it.', 'mint', span(lt, L[3], L[4]), 1);
+      over += rail('Next: the KV cache, which grows with the context', 'sand', inA(lt, L[4]));
       var pk = loop(m.L.hm.pts, lt, 0.3, 99, 1.6, 'write') + loop(m.L.mt.pts, lt, 0.9, 99, 1.4, 'write');
       return { links: m.links, ents: m.ents, packets: pk, over: over };
     }

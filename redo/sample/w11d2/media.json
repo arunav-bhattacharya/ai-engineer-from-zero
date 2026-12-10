@@ -19,7 +19,7 @@
    "slug": "w11d2-weights",
    "title": "Will it fit? Part one: the weights",
    "after": 1,
-   "duration": 260.305
+   "duration": 230.275
   }
  ],
  "cues": {
@@ -249,179 +249,184 @@
   ],
   "w11d2-weights": [
    [
-    0.8,
-    6.451,
+    0.4,
+    6.051,
     "A teammate finds an eight billion parameter model, and their laptop has sixteen gigabytes of memory."
    ],
    [
-    7.601,
-    11.08,
+    6.551,
+    9.58,
     "So, the question. Will the model fit?"
    ],
    [
-    12.48,
-    15.682,
+    10.28,
+    13.482,
     "Most people look at one number: the size of the download."
    ],
    [
-    16.632,
-    19.744,
+    13.882,
+    16.994,
     "In about four minutes, we work out what sits behind that number."
    ],
    [
-    21.744,
-    27.845,
+    17.994,
+    23.745,
     "You already know file sizes. A photo takes a few megabytes, and a movie takes a few gigabytes."
    ],
    [
-    28.795,
-    37.133,
+    24.145,
+    31.783,
     "A model file works the same way. Inside sits a long list of numbers, the weights. Here, eight billion of them."
    ],
    [
-    38.283,
-    44.858,
+    32.283,
+    38.358,
     "But how many bytes does each number take? The download page shows a size, and no rule."
    ],
    [
-    45.808,
-    49.927,
+    38.758,
+    42.877,
     "We want a rule that you can do in your head, before a download of many gigabytes."
    ],
    [
-    51.927,
-    59.468,
+    43.877,
+    50.718,
     "The obvious rule: one byte per weight. Eight billion weights, so eight gigabytes. Easy."
    ],
    [
-    60.618,
-    66.71,
+    51.218,
+    56.96,
     "Now check it on a real model. The same model in B F sixteen takes about sixteen gigabytes."
    ],
    [
-    67.66,
-    70.592,
+    57.36,
+    60.292,
     "The four bit file of the same model takes about five."
    ],
    [
-    71.542,
-    77.145,
+    60.692,
+    65.945,
     "One model, two very different files. Our rule of one byte missed both of them."
    ],
    [
-    79.145,
-    83.465,
+    66.945,
+    71.265,
     "Think of an old thermometer with only fifteen marks, from minus seven to seven."
    ],
    [
-    84.415,
-    90.672,
+    71.665,
+    77.472,
     "You set the gap between the marks to fit the hottest reading. Then you write each reading as the nearest mark."
    ],
    [
-    91.622,
-    101.411,
+    77.872,
+    86.511,
     "Map it. The readings are the weights. The gap between the marks is the scale. The mark number is the small whole number that you store."
    ],
    [
-    102.561,
-    109.237,
+    87.011,
+    93.237,
     "Now the break. One very hot day stretches the gap, and then every mild day reads zero."
    ],
    [
-    110.387,
-    115.85,
+    93.737,
+    99.2,
     "So real formats keep small blocks of about thirty two weights, each block with its own scale."
    ],
    [
-    117.85,
-    126.03,
+    100.2,
+    108.38,
     "Shrink it to four weights: zero point one two, minus zero point three one, zero point zero five, and zero point two seven."
    ],
    [
-    126.98,
-    134.84,
+    108.78,
+    116.29,
     "The largest size is zero point three one. Divide it by seven, and the scale comes to about zero point zero four four."
    ],
    [
-    135.79,
-    139.086,
+    116.69,
+    119.986,
     "Each weight becomes a mark: three, minus seven, one and six."
    ],
    [
-    140.036,
-    146.58,
+    120.386,
+    126.48,
     "Pause and guess. When we multiply back, how close do we get to zero point one two?"
    ],
    [
-    147.98,
-    154.463,
+    127.18,
+    133.313,
     "Three times the scale gives about zero point one three. Close, and the small error is lost for good."
    ],
    [
-    156.463,
-    164.432,
+    134.313,
+    141.932,
     "This trick has a name: quantization. You store each weight in fewer bits, plus one scale for each block."
    ],
    [
-    165.582,
-    169.754,
+    142.432,
+    146.604,
     "So the rule for memory becomes: parameters times bytes per weight."
    ],
    [
-    170.704,
-    179.555,
+    147.004,
+    155.505,
     "Two bytes in B F sixteen, and about half a byte at four bits. The scales add a little, so about five gigabytes for our model."
    ],
    [
-    180.505,
-    189.322,
+    155.905,
+    164.372,
     "And a bonus from one llama C P P table. The four bit file ran at about seventy two tokens per second, and the sixteen bit file at twenty nine."
    ],
    [
-    190.272,
-    195.885,
+    164.772,
+    170.035,
     "To write each token, the model reads every weight once. Fewer bytes to read means more speed."
    ],
    [
-    197.885,
-    204.281,
+    171.035,
+    176.481,
     "So, always the smallest file? Not always. Three limits."
    ],
    [
-    205.231,
-    214.498,
+    176.881,
+    185.348,
     "First, quality. A large study found four bit weights close to eight bit. Still, your own cases decide, at the size that you ship."
    ],
    [
-    215.448,
-    225.014,
+    185.748,
+    194.964,
     "Second, the memory that the G P U can use. On a Mac, the G P U gets only part of the total memory, and your editor and browser need room too."
    ],
    [
-    225.964,
-    236.149,
+    195.364,
+    204.849,
     "Third, the weights are only part one. Each request adds a cache that grows with the context. The video Will it fit, part two, covers that cache."
    ],
    [
-    238.149,
-    244.051,
+    205.849,
+    210.463,
     "Back to the teammate. Eight billion weights at four bits need about five gigabytes."
    ],
    [
-    245.001,
-    248.531,
-    "On sixteen gigabytes, the weights fit, with room left for the cache."
+    210.863,
+    215.568,
+    "Put that on a sixteen gigabyte laptop, and the weights fit, with room left for the cache."
    ],
    [
-    249.481,
-    253.233,
+    215.968,
+    219.305,
     "The moral: memory is parameters times bytes per weight."
    ],
    [
-    254.183,
-    259.105,
+    219.705,
+    225.065,
     "Fewer bytes give more speed and lose a little detail, so test the file that you plan to ship."
+   ],
+   [
+    225.465,
+    229.675,
+    "Next, we add the part that grows with every token of context: the KV cache."
    ]
   ]
  },
@@ -841,260 +846,264 @@
   "w11d2-weights": {
    "algieba": [
     [
-     0.8,
+     0.4,
      5.501
     ],
     [
-     7.601,
+     6.551,
      1.201
     ],
     [
-     9.702,
+     8.202,
      1.228
     ],
     [
-     12.48,
+     10.28,
      3.052
     ],
     [
-     16.632,
+     13.882,
      2.963
     ],
     [
-     21.744,
+     17.994,
      1.69
     ],
     [
-     24.134,
+     20.034,
      3.561
     ],
     [
-     28.795,
+     24.145,
      1.723
     ],
     [
-     31.218,
+     26.218,
      3.287
     ],
     [
-     35.205,
+     29.855,
      1.778
     ],
     [
-     38.283,
+     32.283,
      2.065
     ],
     [
-     41.448,
+     34.948,
      3.26
     ],
     [
-     45.808,
+     38.758,
      3.969
     ],
     [
-     51.927,
+     43.877,
      2.682
     ],
     [
-     55.308,
+     46.908,
      2.825
     ],
     [
-     58.833,
+     50.083,
      0.485
     ],
     [
-     60.618,
+     51.218,
      1.588
     ],
     [
-     62.905,
+     53.155,
      3.654
     ],
     [
-     67.66,
+     57.36,
      2.783
     ],
     [
-     71.542,
+     60.692,
      2.549
     ],
     [
-     74.791,
+     63.591,
      2.204
     ],
     [
-     79.145,
+     66.945,
      4.17
     ],
     [
-     84.415,
+     71.665,
      3.08
     ],
     [
-     88.395,
+     75.195,
      2.127
     ],
     [
-     91.622,
+     77.872,
      0.655
     ],
     [
-     93.177,
+     78.977,
      1.245
     ],
     [
-     95.122,
+     80.572,
      2.399
     ],
     [
-     98.221,
+     83.321,
      3.04
     ],
     [
-     102.561,
+     87.011,
      0.734
     ],
     [
-     104.195,
+     88.195,
      4.892
     ],
     [
-     110.387,
+     93.737,
      5.313
     ],
     [
-     117.85,
+     100.2,
      8.03
     ],
     [
-     126.98,
+     108.78,
      2.566
     ],
     [
-     130.246,
+     111.696,
      4.444
     ],
     [
-     135.79,
+     116.69,
      3.147
     ],
     [
-     140.036,
+     120.386,
      1.087
     ],
     [
-     142.024,
+     121.924,
      4.406
     ],
     [
-     147.98,
+     127.18,
      2.971
     ],
     [
-     151.651,
+     130.501,
      2.662
     ],
     [
-     156.463,
+     134.313,
      2.569
     ],
     [
-     159.732,
+     137.232,
      4.55
     ],
     [
-     165.582,
+     142.432,
      4.022
     ],
     [
-     170.704,
+     147.004,
      4.687
     ],
     [
-     176.091,
+     152.041,
      3.313
     ],
     [
-     180.505,
+     155.905,
      2.619
     ],
     [
-     183.823,
+     158.873,
      5.349
     ],
     [
-     190.272,
+     164.772,
      2.756
     ],
     [
-     193.728,
+     167.878,
      2.006
     ],
     [
-     197.885,
+     171.035,
      2.549
     ],
     [
-     201.533,
+     174.183,
      0.871
     ],
     [
-     203.304,
+     175.504,
      0.828
     ],
     [
-     205.231,
+     176.881,
      1.248
     ],
     [
-     207.38,
+     178.58,
      3.215
     ],
     [
-     211.295,
+     182.145,
      3.054
     ],
     [
-     215.448,
+     185.748,
      2.779
     ],
     [
-     218.928,
+     188.878,
      5.936
     ],
     [
-     225.964,
+     195.364,
      2.219
     ],
     [
-     228.882,
+     197.932,
      3.081
     ],
     [
-     232.663,
+     201.363,
      3.335
     ],
     [
-     238.149,
-     1.039
+     205.849,
+     0.995
     ],
     [
-     240.088,
-     3.814
+     207.294,
+     3.019
     ],
     [
-     245.001,
-     3.38
+     210.863,
+     4.556
     ],
     [
-     249.481,
-     3.602
+     215.968,
+     3.187
     ],
     [
-     254.183,
-     4.773
+     219.705,
+     5.21
+    ],
+    [
+     225.465,
+     4.059
     ]
    ]
   }
@@ -1102,7 +1111,7 @@
  "vlen": {
   "w11d2-kvcache": "3:06",
   "w11d2-tuning": "3:14",
-  "w11d2-weights": "4:20"
+  "w11d2-weights": "3:50"
  },
  "listen": {
   "voices": {

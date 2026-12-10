@@ -47,7 +47,7 @@
   var R = { boss: G.person(-224, -56), readme: G.docs(-84, 14), evals: G.table(56, -56, 4, 3), watch: G.stopwatch(56, 84),
     log: G.ledger(-224, 84), coins: G.coins(168, 28, 2) };
   // ---- build more?
-  var Bg = { a1: G.person(-308, -56), a2: G.person(-252, -84), srv: srvAt(-196, -112), mic: G.mic(-140, -140), odds: G.odds(56, 42, 5, 3) };
+  var Bg = { a1: G.person(-308, -56), a2: G.person(-252, -84), srv: srvAt(-196, -112), mic: G.mic(-140, -140), odds: G.odds(56, 42, 5, 3, 'U') };
   // ---- the analogy
   var Rl = { dev: G.device(-196, -14), gate: G.gate(-28, 70), card: G.card(84, 14) };
   // ---- name it: the scope
@@ -114,7 +114,7 @@
         return { label: ' ' + [1, 3, 5, 8, 12][i], p: i < shown ? r[1] : .08, t: i < shown ? r[0] : '?' }; });
       var plan = inA(lt, L[0] + .4);
       var ents = fade(bot(Bg.a1, false) + bot(Bg.a2, false) + D.Server({ x: Bg.srv.x, y: Bg.srv.y, units: 2 }) + D.Mic({ x: Bg.mic.x, y: Bg.mic.y }), plan) +
-        fade(D.Odds({ x: Bg.odds.x, y: Bg.odds.y, gap: 3, max: 90, pct: true, bars: RATES, mat: lt >= L[3] ? 'orange' : 'blue', highlight: lt >= L[1] && lt < L[4] }), inA(lt, L[1]));
+        fade(D.Odds({ x: Bg.odds.x, y: Bg.odds.y, axis: 'U', gap: 3, max: 90, pct: true, bars: RATES, mat: lt >= L[3] ? 'orange' : 'blue', highlight: lt >= L[1] && lt < L[4] }), inA(lt, L[1]));
       var over = rail('Build more: 5 agents, a cluster, voice', 'sand', plan) +
         fade(P({ x: Bg.odds.x - 30, y: Bg.odds.y + 76, text: 'Turns that work, by steps', tone: 'plain' }), inA(lt, L[1]));
       over += note('Each step: 95%', 'sand', inA(lt, L[1] + .6), 0);

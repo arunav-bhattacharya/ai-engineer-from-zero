@@ -152,8 +152,9 @@
       over += fade(P({ x: 230, y: 110, text: 'labels: a habit, so fine-tune', tone: 'mint' }), inA(lt, 0.6));
       over += bub(180, 0, 'The late fee is $15.', 'bot', 'right', inA(lt, L[1] + .5), 'tl');
       over += fade(P({ x: 250, y: -100, text: 'the fee: a fact, so RAG', tone: 'sand' }), inA(lt, L[1] + .3));
-      over += rail('Training shapes how the model acts. Retrieval supplies what it knows.', 'ink', inA(lt, L[2]));
-      over += rail('Measure first, and train only for the gap that you found.', 'mint', inA(lt, L[3]), 1);
+      over += rail('Training shapes how the model acts. Retrieval supplies what it knows.', 'ink', span(lt, L[2], L[4]));
+      over += rail('Measure first, and train only for the gap that you found.', 'mint', span(lt, L[3], L[4]), 1);
+      over += rail('Next: when a gap is worth a fine-tune', 'sand', inA(lt, L[4]));
       var pk = loop(k.L.mt.pts, lt, 0.3, 99, 1.3, 'back') + (on(1) ? loop(k.L.mf.pts, lt, L[1] + .3, 99, 1.3, 'msg') : '');
       return { links: k.links, ents: k.ents, packets: pk, over: over };
     }

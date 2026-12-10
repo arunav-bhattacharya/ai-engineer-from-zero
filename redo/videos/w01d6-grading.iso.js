@@ -27,7 +27,7 @@
   var Bk = { belt: G.conveyor(-252, -42, 6, 'U'), scale: G.scales(-140, 14), taster: G.person(-42, -35), baker: G.person(56, 14) }; // belt -U-> scale -V-> taster -U-> head baker
   var Jg = { reply: G.docs(-266, -7), judge: G.scales(-168, 42), verdict: G.form(-70, -7), labels: G.table(28, 42, 4, 2) }; // reply -U-> judge -V-> verdict -U-> your labels
   var Ct = { llm: G.model(-266, -7), tab: G.table(-140, 56, 3, 2) };                                            // model -U(9)-> three trials
-  var Gs = { at: G.odds(-168, 28, 3, 4), hat: G.odds(140, 28, 3, 4) };
+  var Gs = { at: G.odds(-168, 28, 3, 4), hat: G.odds(154, 35, 3, 4, 'U') };   // pass@k rises (V); pass^k falls (U)
   var Dy = { belt: G.conveyor(-252, -42, 6, 'U'), win: G.podium(-140, 14), cust: G.person(-140, -98) };          // belt -U-> shop window, -V-> a regular customer
 
   function trials(o, hl) {                                  // the three trials of the late-fee task: pass, pass, fail
@@ -121,7 +121,7 @@
       var at = r ? [{ label: 'k=1', p: .75, t: '75%' }, { label: 'k=2', p: .94, t: '94%' }, { label: 'k=3', p: .98, t: '98%' }] : [];
       var hat = r ? [{ label: 'k=1', p: .75, t: '75%' }, { label: 'k=2', p: .56, t: '56%' }, { label: 'k=3', p: .42, t: '42%' }] : [];
       var ents = D.Odds({ x: Gs.at.x, y: Gs.at.y, gap: 4, max: 100, pct: true, bars: on(2) ? at : [], highlight: on(2) }) +
-        D.Odds({ x: Gs.hat.x, y: Gs.hat.y, gap: 4, max: 100, pct: true, bars: hat, highlight: r && !on(2) });
+        D.Odds({ x: Gs.hat.x, y: Gs.hat.y, axis: 'U', gap: 4, max: 100, pct: true, bars: hat, highlight: r && !on(2) });
       var over = name(Gs.at, 'pass@k: at least one') + name(Gs.hat, 'pass^k: all of them');
       over += rail('One trial passes 75% of the time. All three pass? Pause, and make a guess.', 'ink', inA(lt, L[0] + .4) * (r ? 0 : 1));
       over += rail('pass^3 = 0.75 × 0.75 × 0.75 ≈ 42%', 'ink', inA(lt, L[1] + .4) * (on(2) ? 0 : 1));

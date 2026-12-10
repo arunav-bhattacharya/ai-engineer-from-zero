@@ -25,9 +25,9 @@
   // layouts (top-face centres on grid nodes)
   var A = { you: G.person(-238, -21), grader: G.form(-98, 49), bot: G.app(42, -21) };                        // you -U(10)-> a grader <-V(10)- the bot
   var E = { bot: G.app(-182, 21), dash: G.gauge(-42, 91), cust: G.person(-42, -49) };                         // bot -U(10)-> dashboard; bot -V(10)-> a customer
-  var C = { vids: G.docs(-294, -21), coach: G.person(-182, 35), notes: G.ledger(-70, -21), groups: G.odds(70, 49, 3, 4) };  // videos -U(8)-> coach -V(8)-> notes -U(10)-> groups
+  var C = { vids: G.docs(-294, -21), coach: G.person(-182, 35), notes: G.ledger(-70, -21), groups: G.odds(112, 70, 3, 4, 'U') };  // videos -U(8)-> coach -V(8)-> notes -U(13)-> groups (a falling row, along U)
   var R = { log: G.ledger(-252, -14), lens: G.lens(-140, 42), notes: G.table(-28, -14, 5, 1) };              // bot logs -U(8)-> you read -V(8)-> five notes
-  var Q = { notes: G.table(-196, 14, 5, 1), odds: G.odds(84, 28, 2, 4) };
+  var Q = { notes: G.table(-196, 14, 5, 1), odds: G.odds(98, 42, 2, 4, 'U') };
   var T = { post: G.signpost(-196, 14), code: G.form(-98, -35), trace: G.ledger(-98, 63), file: G.docs(0, 14) };   // a diamond: type -V-> code check -U-> cases file; type -U-> trace -V-> cases file
   var B = { log: G.ledger(-252, -14), lens: G.lens(-154, 35) };                                              // new traces -U(7)-> read again
   var W = { src: G.docs(-252, -84), g1: G.gate(-154, -35), g2: G.gate(-56, 14), g3: G.gate(42, 63) };          // problems -U-> layer 1 -U-> layer 2 -U-> layer 3
@@ -79,7 +79,7 @@
       var ents = D.Docs({ x: C.vids.x, y: C.vids.y, count: 9, highlight: on(0) && !on(1) }) +
         D.Person({ x: C.coach.x, y: C.coach.y, role: 'person', shirt: 'green', face: 'right', highlight: on(1) && !on(2) }) +
         fade(D.Ledger({ x: C.notes.x, y: C.notes.y, rows: 9, highlight: on(1) && !on(2) }), inA(lt, L[1] + 2)) +
-        fade(D.Odds({ x: C.groups.x, y: C.groups.y, gap: 4, max: 100, pct: true, bars: bars, pick: g >= 1 ? 0 : null, highlight: on(2) && !on(3) }), inA(lt, L[2]));
+        fade(D.Odds({ x: C.groups.x, y: C.groups.y, axis: 'U', gap: 4, max: 100, pct: true, bars: bars, pick: g >= 1 ? 0 : null, highlight: on(2) && !on(3) }), inA(lt, L[2]));
       var over = name(C.vids, 'Videos of each goal', 'file') + name(C.coach, 'The coach', 'user');
       over += pill(C.notes.x, C.notes.y - 44, 'Why each goal happened', 'plain', inA(lt, L[1] + 2)) + fade(name(C.groups, 'Groups, counted'), inA(lt, L[2]));
       over += rail('A bad month: many goals against the team', 'ink', inA(lt, L[0]) * (on(1) ? 0 : 1));
@@ -113,7 +113,7 @@
       var bars = [{ label: 'wrong number', p: Math.max(.02, .75 * g), t: g >= 1 ? '3' : '' }, { label: 'wrong doc', p: Math.max(.02, .25 * g), t: g >= 1 ? '1' : '' }];
       var hl = on(0) && !on(1) ? (lt < L[0] + 4.4 ? [0, 1, 4] : [3]) : undefined;
       var ents = D.Table({ x: Q.notes.x, y: Q.notes.y, rows: 5, cols: 1, status: STAT, hl: hl, highlight: false }) +
-        fade(D.Odds({ x: Q.odds.x, y: Q.odds.y, gap: 4, max: 100, pct: true, bars: bars, pick: g >= 1 ? 0 : null, highlight: r }), inA(lt, L[2]));
+        fade(D.Odds({ x: Q.odds.x, y: Q.odds.y, axis: 'U', gap: 4, max: 100, pct: true, bars: bars, pick: g >= 1 ? 0 : null, highlight: r }), inA(lt, L[2]));
       var over = name(Q.notes, 'Five notes') + fade(name(Q.odds, 'Two failure types'), inA(lt, L[2]));
       over += rail('Group the notes', 'ink', inA(lt, L[0]) * (on(1) ? 0 : 1));
       over += pill(-196, -130, '1, 2, 5: a wrong number', 'sand', inA(lt, L[0] + 1.4));
