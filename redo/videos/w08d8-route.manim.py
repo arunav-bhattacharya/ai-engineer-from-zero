@@ -63,6 +63,9 @@ class RouteOrLoop(Scene):
             self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.45)
         self.until(SC[sid]["end"])
 
+    def fit(self, sid, need, lead=1.7):  # k for a scene's last steps (need s at k = 1), so they end by the scene end - lead (rule: 1.6 s)
+        return max(0.3, min(1.0, (SC[sid]["end"] - lead - self.renderer.time) / need))
+
     def title(self, n, text):
         self.add(T(f"<b>{n}</b>    {text}", 28, DIM).to_corner(UL, buff=0.45))
 
@@ -77,7 +80,7 @@ class RouteOrLoop(Scene):
         # 1 · The question
         s = "ask"; self.title(1, "The question")
         say = T("“PAY-0043 failed. Will you try it again?”", 36, GOLD).to_edge(UP, buff=1.0)
-        wk = T("The Week 6 bot: one fixed path", 28, DIM).next_to(say, DOWN, buff=0.35)
+        wk = T("Your RAG bot: one fixed path", 28, DIM).next_to(say, DOWN, buff=0.35)
         self.go(s, 0, Write(say), rt=0.9)
         self.wait(1.4); self.play(FadeIn(wk), run_time=0.5)
         chain = VGroup(node("rewrite", DIM, w=2.2), node("search once", GREEN, w=2.8), node("check the score", DIM, w=3.2),
@@ -90,7 +93,8 @@ class RouteOrLoop(Scene):
         never = T("PAY-0043: never looked up", 32, RED).next_to(found, DOWN, buff=0.35)
         q = T("When is one search not enough?", 36, GOLD).to_edge(DOWN, buff=0.6)
         self.go(s, 2, FadeIn(never), rt=0.5)
-        self.wait(2.2); self.play(Write(q), run_time=0.9)
+        k = self.fit(s, 3.1)
+        self.wait(2.2 * k); self.play(Write(q), run_time=0.9 * k)
         self.close(s)
 
         # 2 · The request slip
@@ -111,8 +115,9 @@ class RouteOrLoop(Scene):
         self.go(s, 2, FadeOut(sub), rt=0.4)
         self.play(FadeIn(lib), run_time=0.5)
         self.go(s, 3, FadeIn(table[1], shift=RIGHT * 0.15), rt=0.5)
-        self.wait(2.2); self.play(FadeIn(table[2], shift=RIGHT * 0.15), run_time=0.5)
-        self.wait(1.0); self.play(FadeIn(table[3], shift=RIGHT * 0.15), run_time=0.5)
+        k = self.fit(s, 4.2)
+        self.wait(2.2 * k); self.play(FadeIn(table[2], shift=RIGHT * 0.15), run_time=0.5 * k)
+        self.wait(1.0 * k); self.play(FadeIn(table[3], shift=RIGHT * 0.15), run_time=0.5 * k)
         self.close(s)
 
         # 3 · The router

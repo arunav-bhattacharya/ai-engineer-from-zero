@@ -27,7 +27,7 @@
   var win = function (lt, t0, t1) { return inA(lt, t0) * (1 - inA(lt, t1)); };
   var COL = function (k) { return { x: 260, y: -110 + 34 * k }; };
   function col(k, text, tone, a, icon) { return pill(COL(k).x, COL(k).y, text, tone, a, icon); }
-  // Week 7: trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
+  // trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
   var POS = [[-252, -14], [-112, 56], [28, -14]];
   var OBJ = { form: [G.form, D.Form], model: [G.model, D.Model], tool: [G.tool, D.Tool], receipt: [G.receipt, D.Receipt], dice: [G.dice, D.Dice],
     person: [G.person, D.Person], gate: [G.gate, D.Gate], ledger: [G.ledger, D.Ledger], app: [G.app, D.App], lens: [G.lens, D.Lens],
@@ -47,11 +47,12 @@
     var pk = loop(l1.pts, lt, .3, 99, 1.3, opt.p1 || 'msg', false, 'rect') + loop(l2.pts, lt, 1, 99, 1.3, opt.p2 || 'mine', false, 'rect');
     return { links: l1.svg + l2.svg, ents: r[0].ent + r[1].ent + r[2].ent, packets: pk, over: r[0].name + r[1].name + r[2].name };
   }
-  // bars(lt, T, bars, cap): a source table at (-252, -14) -(U)-> an Odds chart at (-84, 70), caption pill below the chart.
-  function bars(lt, T, B, cap, hiT) {
-    var tab = G.table(-252, -14, T.rows || 3, 1), od = G.odds(-84, 70, Math.max(1, B.length), 4), a = D.Connect(tab, od, {});
-    var ents = D.Table({ x: tab.x, y: tab.y, rows: T.rows || 3, cols: 1, highlight: hiT }) + D.Odds({ x: od.x, y: od.y, gap: 4, max: 110, pct: T.pct !== false, bars: B });
-    var over = name(tab, T.n, T.icon, null, -44) + (cap ? P({ x: od.x + 70, y: od.y + 62, text: cap, tone: 'plain' }) : '');
+  // bars(lt, T, bars, cap, hiT, ax): a source table at (-252, -14) -(U)-> an Odds chart at (-84, 70), caption pill below the chart.
+  // ax 'U' runs the chart base down-right, for a falling series; the default 'V' runs it up-right.
+  function bars(lt, T, B, cap, hiT, ax) {
+    var tab = G.table(-252, -14, T.rows || 3, 1), od = G.odds(-84, 70, Math.max(1, B.length), 4, ax || 'V'), a = D.Connect(tab, od, {});
+    var ents = D.Table({ x: tab.x, y: tab.y, rows: T.rows || 3, cols: 1, highlight: hiT }) + D.Odds({ x: od.x, y: od.y, axis: ax || 'V', gap: 4, max: 110, pct: T.pct !== false, bars: B });
+    var over = name(tab, T.n, T.icon, null, -44) + (cap ? P({ x: ax === 'U' ? od.x - 28 : od.x + 70, y: od.y + 62, text: cap, tone: 'plain' }) : '');
     return { links: a.svg, ents: ents, packets: loop(a.pts, lt, .3, 99, 1.3, 'msg', false, 'rect'), over: over };
   }
 
@@ -143,7 +144,7 @@
     ircot: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = lt < f(1, .3) ? 0 : (lt < f(1, .7) ? 1 : 2);
       var B = [{ label: 'retrieval', p: .84, t: 'up to +21' }, { label: 'answers', p: .6, t: 'up to +15' }];
-      var r = bars(lt, { n: 'IRCoT: 4 multi-hop sets', rows: 4 }, B.slice(0, n), n ? 'points gained' : '', lt < L[1]);
+      var r = bars(lt, { n: 'IRCoT: 4 multi-hop sets', rows: 4 }, B.slice(0, n), n ? 'points gained' : '', lt < L[1], 'U');
       r.over += col(0, 'one search: one half found', 'sand', inA(lt, f(0, .3)));
       r.over += col(1, 'search after each step', 'violet', inA(lt, f(0, .85)));
       return r;

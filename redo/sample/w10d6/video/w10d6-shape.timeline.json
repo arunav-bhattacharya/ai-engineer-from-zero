@@ -1,22 +1,22 @@
 {
  "slug": "w10d6-shape",
  "title": "A stream has no second status",
- "duration": 171.716,
+ "duration": 146.116,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION + FAMILIAR",
    "start": 0.0,
-   "end": 16.864,
+   "end": 14.414,
    "lines": [
     {
-     "start": 0.8,
-     "end": 8.221,
+     "start": 0.4,
+     "end": 7.471,
      "text": "Your payment A P I returns a five hundred when something breaks. The client reads the status, and it knows what happened."
     },
     {
-     "start": 9.371,
-     "end": 15.664,
+     "start": 7.971,
+     "end": 13.814,
      "text": "Now your bot streams its answer. So what status does the client get when the model fails halfway? ..."
     }
    ]
@@ -24,17 +24,17 @@
   {
    "id": "predict",
    "beat": "PREDICT",
-   "start": 16.864,
-   "end": 34.179,
+   "start": 14.414,
+   "end": 28.579,
    "lines": [
     {
-     "start": 17.664,
-     "end": 26.213,
+     "start": 14.814,
+     "end": 22.563,
      "text": "Make a guess. The model fails after ten words. Does the client get a five hundred, a two hundred, or no status at all?"
     },
     {
-     "start": 29.413,
-     "end": 32.979,
+     "start": 24.863,
+     "end": 27.979,
      "text": "Hold that guess. First, we watch one good stream."
     }
    ]
@@ -42,22 +42,22 @@
   {
    "id": "stream",
    "beat": "FAMILIAR + SHOW",
-   "start": 34.179,
-   "end": 56.596,
+   "start": 28.579,
+   "end": 47.996,
    "lines": [
     {
-     "start": 34.979,
-     "end": 41.847,
+     "start": 28.979,
+     "end": 35.397,
      "text": "The customer asks. The app sends a start event, and the two hundred status goes out with it, on the first byte."
     },
     {
-     "start": 42.997,
-     "end": 48.202,
+     "start": 35.897,
+     "end": 41.102,
      "text": "Then token events follow, each with one small piece of text: AutoPay, runs, on."
     },
     {
-     "start": 49.152,
-     "end": 55.396,
+     "start": 41.502,
+     "end": 47.396,
      "text": "Each event is a few lines of text on one open response. A good stream ends with a done event."
     }
    ]
@@ -65,22 +65,22 @@
   {
    "id": "radio",
    "beat": "ANALOGY",
-   "start": 56.596,
-   "end": 82.269,
+   "start": 47.996,
+   "end": 69.969,
    "lines": [
     {
-     "start": 57.396,
-     "end": 62.554,
+     "start": 48.396,
+     "end": 53.204,
      "text": "Think of live commentary of a match on the radio. You hear each moment as it happens."
     },
     {
-     "start": 63.704,
-     "end": 71.941,
+     "start": 53.704,
+     "end": 61.141,
      "text": "Now map it. The commentary is the token stream. The words that you already heard are the tokens already sent."
     },
     {
-     "start": 72.891,
-     "end": 81.069,
+     "start": 61.541,
+     "end": 69.369,
      "text": "If the broadcast cuts out, the station cannot take back those words. It can only come back on air and say that the signal was lost."
     }
    ]
@@ -88,22 +88,22 @@
   {
    "id": "late",
    "beat": "BREAK",
-   "start": 82.269,
-   "end": 105.688,
+   "start": 69.969,
+   "end": 89.788,
    "lines": [
     {
-     "start": 83.069,
-     "end": 91.214,
+     "start": 70.369,
+     "end": 77.814,
      "text": "So back to the stream. After ten words, the model sends an overloaded error. The team returns a five hundred, the usual way."
     },
     {
-     "start": 92.364,
-     "end": 98.389,
+     "start": 78.314,
+     "end": 83.989,
      "text": "But the status went out with the first byte. The client still holds a two hundred, and half an answer."
     },
     {
-     "start": 99.339,
-     "end": 104.488,
+     "start": 84.389,
+     "end": 89.188,
      "text": "And in the access log, this request looks like a success. The five hundred never arrives."
     }
    ]
@@ -111,22 +111,22 @@
   {
    "id": "events",
    "beat": "NAME + SHOW",
-   "start": 105.688,
-   "end": 131.493,
+   "start": 89.788,
+   "end": 111.643,
    "lines": [
     {
-     "start": 106.488,
-     "end": 114.916,
+     "start": 90.188,
+     "end": 98.266,
      "text": "So send the failure inside the stream, as an error event with the request id. People call this an in-band error."
     },
     {
-     "start": 115.866,
-     "end": 118.507,
+     "start": 98.666,
+     "end": 101.307,
      "text": "And end every good stream with a done event."
     },
     {
-     "start": 119.457,
-     "end": 130.293,
+     "start": 101.707,
+     "end": 111.043,
      "text": "Where does the radio picture break? A listener notices silence. A program does not. So a stream with neither done nor error counts as a failure."
     }
    ]
@@ -134,17 +134,17 @@
   {
    "id": "guard",
    "beat": "GUARDRAIL",
-   "start": 131.493,
-   "end": 149.91,
+   "start": 111.643,
+   "end": 127.71,
    "lines": [
     {
-     "start": 132.293,
-     "end": 140.06,
+     "start": 112.043,
+     "end": 119.46,
      "text": "Two rules come with this. A refusal must happen before the first event, so run your checks in a dependency that runs first."
     },
     {
-     "start": 141.01,
-     "end": 148.71,
+     "start": 119.86,
+     "end": 127.11,
      "text": "And on Quarkus, exception mappers do not run on a stream. So there too, recover inside the stream and send an error item."
     }
    ]
@@ -152,22 +152,22 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 149.91,
-   "end": 171.716,
+   "start": 127.71,
+   "end": 146.116,
    "lines": [
     {
-     "start": 150.71,
-     "end": 159.135,
+     "start": 128.11,
+     "end": 135.685,
      "text": "So, back to the question. What status does the client get when the model fails halfway? A two hundred, and nothing more."
     },
     {
-     "start": 160.285,
-     "end": 166.605,
+     "start": 136.185,
+     "end": 142.155,
      "text": "So errors after the two hundred travel as events. And a stream without a done event is a failure."
     },
     {
-     "start": 167.555,
-     "end": 170.516,
+     "start": 142.555,
+     "end": 145.516,
      "text": "Next: retries, and one owner for them."
     }
    ]

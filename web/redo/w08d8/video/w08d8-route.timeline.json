@@ -1,27 +1,27 @@
 {
  "slug": "w08d8-route",
  "title": "One fixed pass, or a loop that decides",
- "duration": 170.853,
+ "duration": 144.523,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION + FAMILIAR",
    "start": 0.0,
-   "end": 21.658,
+   "end": 17.877,
    "lines": [
     {
-     "start": 0.8,
-     "end": 7.398,
+     "start": 0.4,
+     "end": 6.127,
      "text": "A customer asks: my payment, pay zero zero four three, failed. Will you try it again?"
     },
     {
-     "start": 8.798,
-     "end": 14.766,
-     "text": "Your Week six bot searches the docs once. It finds the rule about retries, and it quotes it."
+     "start": 6.827,
+     "end": 13.114,
+     "text": "Your improved RAG bot searches the docs once. It finds the rule about retries, and it quotes it."
     },
     {
-     "start": 15.916,
-     "end": 20.458,
+     "start": 13.614,
+     "end": 17.277,
      "text": "But it never looks at the payment. So when is one search not enough? ..."
     }
    ]
@@ -29,27 +29,27 @@
   {
    "id": "slip",
    "beat": "ANALOGY",
-   "start": 21.658,
-   "end": 50.786,
+   "start": 17.877,
+   "end": 42.855,
    "lines": [
     {
-     "start": 22.458,
-     "end": 28.787,
+     "start": 18.277,
+     "end": 24.256,
      "text": "Think of a library help desk. You fill in a request slip, and a clerk fetches the four best matches."
     },
     {
-     "start": 29.737,
-     "end": 35.306,
+     "start": 24.656,
+     "end": 29.875,
      "text": "That slip is your pipeline. Your code fixes the path, the same way every time."
     },
     {
-     "start": 36.456,
-     "end": 43.028,
+     "start": 30.375,
+     "end": 36.597,
      "text": "Now picture a reference librarian. The librarian asks a question first, searches, and goes back for more."
     },
     {
-     "start": 43.978,
-     "end": 49.586,
+     "start": 36.997,
+     "end": 42.255,
      "text": "That librarian is the agent. Search becomes a tool, and the model decides how to use it."
     }
    ]
@@ -57,22 +57,22 @@
   {
    "id": "route",
    "beat": "NAME",
-   "start": 50.786,
-   "end": 72.907,
+   "start": 42.855,
+   "end": 61.826,
    "lines": [
     {
-     "start": 51.586,
-     "end": 56.195,
+     "start": 43.255,
+     "end": 47.514,
      "text": "Step one is a router. One cheap model call labels the message."
     },
     {
-     "start": 57.145,
-     "end": 63.861,
+     "start": 47.914,
+     "end": 54.281,
      "text": "Direct, for a thank-you: no search at all. Docs, for rules and fees: only the search tools."
     },
     {
-     "start": 64.811,
-     "end": 71.707,
+     "start": 54.681,
+     "end": 61.226,
      "text": "And account, for their own payments: the bill-pay tools join in. When it is unsure, the router picks docs."
     }
    ]
@@ -80,22 +80,22 @@
   {
    "id": "hops",
    "beat": "SHOW",
-   "start": 72.907,
-   "end": 94.845,
+   "start": 61.826,
+   "end": 80.514,
    "lines": [
     {
-     "start": 73.707,
-     "end": 79.522,
+     "start": 62.226,
+     "end": 67.691,
      "text": "Now the payment question, on the account path. The model first calls the status tool."
     },
     {
-     "start": 80.472,
-     "end": 86.763,
+     "start": 68.091,
+     "end": 73.932,
      "text": "The payment says failed. Only now does it know what to search for: the rules for a returned payment."
     },
     {
-     "start": 87.713,
-     "end": 93.645,
+     "start": 74.332,
+     "end": 79.914,
      "text": "That is a multi-hop question. One search with the whole sentence often finds only half of it."
     }
    ]
@@ -103,27 +103,27 @@
   {
    "id": "weak",
    "beat": "PREDICT + BREAK",
-   "start": 94.845,
-   "end": 125.729,
+   "start": 80.514,
+   "end": 105.648,
    "lines": [
     {
-     "start": 95.645,
-     "end": 101.055,
+     "start": 80.914,
+     "end": 85.824,
      "text": "Next: can I pay with a crypto wallet? The best chunk scores under the limit."
     },
     {
-     "start": 102.205,
-     "end": 108.761,
+     "start": 86.324,
+     "end": 91.88,
      "text": "So what does the tool hand back? The three closest chunks? Make a guess."
     },
     {
-     "start": 111.961,
-     "end": 117.941,
+     "start": 94.18,
+     "end": 99.36,
      "text": "Nothing. Just a note that says weak. Weak chunks only invite a guess."
     },
     {
-     "start": 118.891,
-     "end": 124.529,
+     "start": 99.76,
+     "end": 105.048,
      "text": "The model tries other words once. If that search is weak too, the agent refuses."
     }
    ]
@@ -131,22 +131,22 @@
   {
    "id": "guard",
    "beat": "GUARDRAIL",
-   "start": 125.729,
-   "end": 150.222,
+   "start": 105.648,
+   "end": 127.191,
    "lines": [
     {
-     "start": 126.529,
-     "end": 132.364,
+     "start": 106.048,
+     "end": 111.883,
      "text": "Before a reply leaves, a checker asks one question: is the evidence enough?"
     },
     {
-     "start": 133.764,
-     "end": 141.083,
+     "start": 112.583,
+     "end": 119.552,
      "text": "Gate two checks every cited id. And caps hold each run to six calls and four searches."
     },
     {
-     "start": 142.033,
-     "end": 149.022,
+     "start": 119.952,
+     "end": 126.591,
      "text": "The agent also costs more. One study found up to three point six times the cost of a tuned pipeline."
     }
    ]
@@ -154,22 +154,22 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 150.222,
-   "end": 170.853,
+   "start": 127.191,
+   "end": 144.523,
    "lines": [
     {
-     "start": 151.022,
-     "end": 157.746,
+     "start": 127.591,
+     "end": 133.815,
      "text": "So when is one search not enough? For questions in many parts, and for questions about the account."
     },
     {
-     "start": 158.696,
-     "end": 163.239,
+     "start": 134.215,
+     "end": 138.408,
      "text": "Send those to the agent. Send the simple ones down the fixed path."
     },
     {
-     "start": 164.189,
-     "end": 169.654,
+     "start": 138.808,
+     "end": 143.923,
      "text": "And let your own numbers decide. Next: the queries that the model writes."
     }
    ]

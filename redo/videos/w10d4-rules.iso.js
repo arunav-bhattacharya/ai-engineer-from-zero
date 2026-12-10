@@ -26,7 +26,7 @@
   var win = function (lt, t0, t1) { return inA(lt, t0) * (1 - inA(lt, t1)); };
   var COL = function (k) { return { x: 260, y: -110 + 34 * k }; };
   function col(k, text, tone, a, icon) { return pill(COL(k).x, COL(k).y, text, tone, a, icon); }
-  // Week 7: trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
+  // trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
   var POS = [[-252, -14], [-112, 56], [28, -14]];
   var OBJ = { form: [G.form, D.Form], model: [G.model, D.Model], tool: [G.tool, D.Tool], receipt: [G.receipt, D.Receipt], dice: [G.dice, D.Dice],
     person: [G.person, D.Person], gate: [G.gate, D.Gate], ledger: [G.ledger, D.Ledger], app: [G.app, D.App], lens: [G.lens, D.Lens],
@@ -34,7 +34,7 @@
     signpost: [G.signpost, D.Signpost], card: [function (x, y) { return G.card(x, y, true); }, D.Card], key: [function (x, y) { return G.key(x, y, true); }, D.Key], shelf: [G.shelf, D.Shelf], vdb: [G.vdb, D.VectorDB], socket: [function (x, y, o) { return G.socket(x, y, o.ports || 2); }, D.Socket], funnel: [G.funnel, D.Funnel], trays: [G.trays, D.Trays],
     table: [function (x, y, o) { return G.table(x, y, o.rows || 3, o.cols || 1); }, D.Table],
     coins: [function (x, y, o) { return G.coins(x, y, (o.stacks || [3, 6]).length); }, D.Coins],
-    // Week 10: backends, deploys, budgets and secrets.
+    // Production: backends, deploys, budgets and secrets.
     server: [function (x, y) { return G.server(x, y); }, D.Server], container: [G.container, D.Container], gauge: [G.gauge, D.Gauge],
     vault: [G.vault, D.Vault], bucket: [G.bucket, D.Bucket], globe: [G.globe, D.Globe], photo: [G.photo, D.Photo], hourglass: [G.hourglass, D.Hourglass] };
   function obj(s, i) {
@@ -85,7 +85,8 @@
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var r = trio(lt, { k: 'receipt', n: 'Your drawer' }, { k: 'person', n: 'You', o: { role: 'person', face: 'right' } }, { k: 'vault', n: lt >= L[1] ? 'Each provider' : 'The bank records', hi: true });
       r.over += col(0, 'your rules, their records', 'violet', inA(lt, f(0, .7)));
-      r.over += col(2, 'Make a guess', 'sand', win(lt, f(1, .1), f(1, .2)));
+      // The guess pill stays through the guess pause; it is gone when "No." starts, 5.4 s into the line
+      r.over += col(2, 'Make a guess', 'sand', win(lt, f(1, .1), L[1] + 5.0));
       r.over += col(2, 'OpenAI: its own fine print', 'plain', inA(lt, f(1, .45)));
       r.over += col(3, 'abuse logs: up to 30 days', 'sand', inA(lt, f(1, .75)));
       r.over += col(4, 'read it for every provider', 'mint', inA(lt, f(1, .95)), 'check');

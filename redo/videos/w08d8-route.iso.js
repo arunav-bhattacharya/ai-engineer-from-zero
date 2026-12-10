@@ -50,7 +50,7 @@
       D.App({ x: Sy.app.x, y: Sy.app.y, highlight: hi.app }) + D.Model({ x: Sy.llm.x, y: Sy.llm.y, highlight: hi.llm, glow: hi.llm }) +
       D.Person({ x: Sy.user.x, y: Sy.user.y, role: 'customer', face: 'right', highlight: hi.user });
     var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
-    var over = name(Sy.app, o.router ? 'Your agent loop' : 'Week 6 pipeline', 'server', tone('app')) +
+    var over = name(Sy.app, o.router ? 'Your agent loop' : 'RAG pipeline', 'server', tone('app')) +
       P({ x: USER_NAME.x, y: USER_NAME.y, text: 'Customer', icon: 'user', tone: tone('user') }) +
       name(Sy.llm, 'The model', 'zap', tone('llm')) + name(Sy.docs, '2 search tools: the docs', null, tone('docs')) +
       P({ x: TOOL_NAME.x, y: TOOL_NAME.y, text: '3 bill-pay tools', tone: tone('tool') }) + P({ x: DB_NAME.x, y: DB_NAME.y, text: 'billpay.db', icon: 'database', tone: tone('db') });

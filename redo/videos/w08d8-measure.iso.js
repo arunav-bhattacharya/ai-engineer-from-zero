@@ -27,7 +27,7 @@
   var win = function (lt, t0, t1) { return inA(lt, t0) * (1 - inA(lt, t1)); };
   var COL = function (k) { return { x: 260, y: -110 + 34 * k }; };
   function col(k, text, tone, a, icon) { return pill(COL(k).x, COL(k).y, text, tone, a, icon); }
-  // Week 7: trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
+  // trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
   var POS = [[-252, -14], [-112, 56], [28, -14]];
   var OBJ = { form: [G.form, D.Form], model: [G.model, D.Model], tool: [G.tool, D.Tool], receipt: [G.receipt, D.Receipt], dice: [G.dice, D.Dice],
     person: [G.person, D.Person], gate: [G.gate, D.Gate], ledger: [G.ledger, D.Ledger], app: [G.app, D.App], lens: [G.lens, D.Lens],
@@ -47,11 +47,12 @@
     var pk = loop(l1.pts, lt, .3, 99, 1.3, opt.p1 || 'msg', false, 'rect') + loop(l2.pts, lt, 1, 99, 1.3, opt.p2 || 'mine', false, 'rect');
     return { links: l1.svg + l2.svg, ents: r[0].ent + r[1].ent + r[2].ent, packets: pk, over: r[0].name + r[1].name + r[2].name };
   }
-  // bars(lt, T, bars, cap): a source table at (-252, -14) -(U)-> an Odds chart at (-84, 70), caption pill below the chart.
-  function bars(lt, T, B, cap, hiT) {
-    var tab = G.table(-252, -14, T.rows || 3, 1), od = G.odds(-84, 70, Math.max(1, B.length), 4), a = D.Connect(tab, od, {});
-    var ents = D.Table({ x: tab.x, y: tab.y, rows: T.rows || 3, cols: 1, highlight: hiT }) + D.Odds({ x: od.x, y: od.y, gap: 4, max: 110, pct: T.pct !== false, bars: B });
-    var over = name(tab, T.n, T.icon, null, -44) + (cap ? P({ x: od.x + 70, y: od.y + 62, text: cap, tone: 'plain' }) : '');
+  // bars(lt, T, bars, cap, hiT, ax): a source table at (-252, -14) -(U)-> an Odds chart at (-84, 70), caption pill below the chart.
+  // ax 'U' runs the chart base down-right, for a falling series; the default 'V' runs it up-right.
+  function bars(lt, T, B, cap, hiT, ax) {
+    var tab = G.table(-252, -14, T.rows || 3, 1), od = G.odds(-84, 70, Math.max(1, B.length), 4, ax || 'V'), a = D.Connect(tab, od, {});
+    var ents = D.Table({ x: tab.x, y: tab.y, rows: T.rows || 3, cols: 1, highlight: hiT }) + D.Odds({ x: od.x, y: od.y, axis: ax || 'V', gap: 4, max: 110, pct: T.pct !== false, bars: B });
+    var over = name(tab, T.n, T.icon, null, -44) + (cap ? P({ x: ax === 'U' ? od.x - 28 : od.x + 70, y: od.y + 62, text: cap, tone: 'plain' }) : '');
     return { links: a.svg, ents: ents, packets: loop(a.pts, lt, .3, 99, 1.3, 'msg', false, 'rect'), over: over };
   }
 
@@ -68,7 +69,7 @@
     study: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = lt < f(1, .5) ? 0 : 2;
       var B = [{ label: 'agent', p: .556, t: '55.6' }, { label: 'pipeline', p: .528, t: '52.8' }];
-      var r = bars(lt, { n: 'NDCG@10: the queries', rows: 4 }, B.slice(0, n), n ? 'a ranking score' : '', lt < L[1]);
+      var r = bars(lt, { n: 'NDCG@10: the queries', rows: 4 }, B.slice(0, n), n ? 'a ranking score' : '', lt < L[1], 'U');
       r.over += col(0, 'Ferrazzi and others', 'plain', inA(lt, f(0, .3)));
       r.over += col(1, 'GPT-4o agent vs tuned pipeline', 'plain', inA(lt, f(0, .65)));
       r.over += col(2, 'four public datasets', 'plain', inA(lt, f(0, .9)));
@@ -78,7 +79,7 @@
     rerank: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = lt < f(1, .35) ? 0 : (lt < f(1, .75) ? 1 : 2);
       var B = [{ label: 'cost', p: 1, t: 'up to 3.6x' }, { label: 'time', p: .42, t: 'about 1.5x' }];
-      var r = bars(lt, { n: 'Agent vs pipeline', rows: 3 }, B.slice(0, n), n ? 'the agent, per question' : '', false);
+      var r = bars(lt, { n: 'Agent vs pipeline', rows: 3 }, B.slice(0, n), n ? 'the agent, per question' : '', false, 'U');
       r.over += col(0, 'pipeline: better documents', 'mint', inA(lt, f(0, .35)));
       r.over += col(1, 'thanks to its reranker', 'plain', inA(lt, f(0, .75)));
       return r;
@@ -115,7 +116,7 @@
 
     compare: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'table', n: 'The same cases', o: { rows: 4 } }, { k: 'app', n: 'compare.py', hi: true }, { k: 'scales', n: 'Both bots' });
+      var r = trio(lt, { k: 'table', n: 'The same cases', o: { rows: 4 }, dx: -26 }, { k: 'app', n: 'compare.py', hi: true }, { k: 'scales', n: 'Both bots' });
       r.over += col(0, '1: your test set', 'violet', inA(lt, f(0, .6)));
       r.over += col(2, '2: compare + 3 multi-hop', 'violet', inA(lt, f(1, .3)));
       r.over += col(3, 'docs seen and cited', 'plain', inA(lt, f(1, .55)));

@@ -19,7 +19,7 @@
    "slug": "w10d6-shape",
    "title": "A stream has no second status",
    "after": 1,
-   "duration": 171.716
+   "duration": 146.116
   }
  ],
  "cues": {
@@ -209,108 +209,108 @@
   ],
   "w10d6-shape": [
    [
-    0.8,
-    8.221,
+    0.4,
+    7.471,
     "Your payment A P I returns a five hundred when something breaks. The client reads the status, and it knows what happened."
    ],
    [
-    9.371,
-    15.664,
+    7.971,
+    13.814,
     "Now your bot streams its answer. So what status does the client get when the model fails halfway?"
    ],
    [
-    17.664,
-    26.213,
+    14.814,
+    22.563,
     "Make a guess. The model fails after ten words. Does the client get a five hundred, a two hundred, or no status at all?"
    ],
    [
-    29.413,
-    32.979,
+    24.863,
+    27.979,
     "Hold that guess. First, we watch one good stream."
    ],
    [
-    34.979,
-    41.847,
+    28.979,
+    35.397,
     "The customer asks. The app sends a start event, and the two hundred status goes out with it, on the first byte."
    ],
    [
-    42.997,
-    48.202,
+    35.897,
+    41.102,
     "Then token events follow, each with one small piece of text: AutoPay, runs, on."
    ],
    [
-    49.152,
-    55.396,
+    41.502,
+    47.396,
     "Each event is a few lines of text on one open response. A good stream ends with a done event."
    ],
    [
-    57.396,
-    62.554,
+    48.396,
+    53.204,
     "Think of live commentary of a match on the radio. You hear each moment as it happens."
    ],
    [
-    63.704,
-    71.941,
+    53.704,
+    61.141,
     "Now map it. The commentary is the token stream. The words that you already heard are the tokens already sent."
    ],
    [
-    72.891,
-    81.069,
+    61.541,
+    69.369,
     "If the broadcast cuts out, the station cannot take back those words. It can only come back on air and say that the signal was lost."
    ],
    [
-    83.069,
-    91.214,
+    70.369,
+    77.814,
     "So back to the stream. After ten words, the model sends an overloaded error. The team returns a five hundred, the usual way."
    ],
    [
-    92.364,
-    98.389,
+    78.314,
+    83.989,
     "But the status went out with the first byte. The client still holds a two hundred, and half an answer."
    ],
    [
-    99.339,
-    104.488,
+    84.389,
+    89.188,
     "And in the access log, this request looks like a success. The five hundred never arrives."
    ],
    [
-    106.488,
-    114.916,
+    90.188,
+    98.266,
     "So send the failure inside the stream, as an error event with the request id. People call this an in-band error."
    ],
    [
-    115.866,
-    118.507,
+    98.666,
+    101.307,
     "And end every good stream with a done event."
    ],
    [
-    119.457,
-    130.293,
+    101.707,
+    111.043,
     "Where does the radio picture break? A listener notices silence. A program does not. So a stream with neither done nor error counts as a failure."
    ],
    [
-    132.293,
-    140.06,
+    112.043,
+    119.46,
     "Two rules come with this. A refusal must happen before the first event, so run your checks in a dependency that runs first."
    ],
    [
-    141.01,
-    148.71,
+    119.86,
+    127.11,
     "And on Quarkus, exception mappers do not run on a stream. So there too, recover inside the stream and send an error item."
    ],
    [
-    150.71,
-    159.135,
+    128.11,
+    135.685,
     "So, back to the question. What status does the client get when the model fails halfway? A two hundred, and nothing more."
    ],
    [
-    160.285,
-    166.605,
+    136.185,
+    142.155,
     "So errors after the two hundred travel as events. And a stream without a done event is a failure."
    ],
    [
-    167.555,
-    170.516,
+    142.555,
+    145.516,
     "Next: retries, and one owner for them."
    ]
   ]
@@ -675,183 +675,183 @@
   "w10d6-shape": {
    "algieba": [
     [
-     0.8,
+     0.4,
      3.596
     ],
     [
-     5.096,
+     4.346,
      2.975
     ],
     [
-     9.371,
+     7.971,
      1.752
     ],
     [
-     12.023,
+     10.173,
      3.491
     ],
     [
-     17.664,
+     14.814,
      0.761
     ],
     [
-     19.325,
+     16.025,
      2.069
     ],
     [
-     22.094,
+     18.444,
      3.969
     ],
     [
-     29.413,
+     24.863,
      0.777
     ],
     [
-     31.09,
+     26.09,
      1.739
     ],
     [
-     34.979,
+     28.979,
      1.108
     ],
     [
-     36.987,
+     30.537,
      4.71
     ],
     [
-     42.997,
+     35.897,
      5.054
     ],
     [
-     49.152,
+     41.502,
      3.31
     ],
     [
-     53.162,
+     45.162,
      2.084
     ],
     [
-     57.396,
+     48.396,
      2.429
     ],
     [
-     60.525,
+     51.175,
      1.879
     ],
     [
-     63.704,
+     53.704,
      1.188
     ],
     [
-     65.792,
+     55.342,
      2.069
     ],
     [
-     68.561,
+     57.761,
      3.23
     ],
     [
-     72.891,
+     61.541,
      3.838
     ],
     [
-     77.429,
+     65.729,
      3.489
     ],
     [
-     83.069,
+     70.369,
      1.06
     ],
     [
-     84.829,
+     71.779,
      3.11
     ],
     [
-     88.64,
+     75.24,
      2.424
     ],
     [
-     92.364,
+     78.314,
      2.165
     ],
     [
-     95.229,
+     80.829,
      3.01
     ],
     [
-     99.339,
+     84.389,
      2.851
     ],
     [
-     102.89,
+     87.59,
      1.448
     ],
     [
-     106.488,
+     90.188,
      5.333
     ],
     [
-     112.521,
+     95.871,
      2.245
     ],
     [
-     115.866,
+     98.666,
      2.491
     ],
     [
-     119.457,
+     101.707,
      1.642
     ],
     [
-     122.2,
+     103.95,
      1.61
     ],
     [
-     124.71,
+     106.01,
      1.122
     ],
     [
-     126.933,
+     107.683,
      3.21
     ],
     [
-     132.293,
+     112.043,
      1.328
     ],
     [
-     134.321,
+     113.721,
      5.589
     ],
     [
-     141.01,
+     119.86,
      3.452
     ],
     [
-     145.362,
+     123.762,
      3.198
     ],
     [
-     150.71,
+     128.11,
      1.193
     ],
     [
-     152.602,
+     129.652,
      3.471
     ],
     [
-     157.174,
+     133.724,
      1.811
     ],
     [
-     160.285,
+     136.185,
      3.003
     ],
     [
-     163.987,
+     139.537,
      2.468
     ],
     [
-     167.555,
+     142.555,
      2.811
     ]
    ]
@@ -860,7 +860,7 @@
  "vlen": {
   "w10d6-after200": "2:48",
   "w10d6-retries": "2:40",
-  "w10d6-shape": "2:51"
+  "w10d6-shape": "2:26"
  },
  "listen": {
   "voices": {

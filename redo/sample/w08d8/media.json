@@ -13,13 +13,13 @@
    "slug": "w08d8-measure",
    "title": "Does the agent beat the pipeline?",
    "after": 4,
-   "duration": 125.412
+   "duration": 125.679
   },
   {
    "slug": "w08d8-route",
    "title": "One fixed pass, or a loop that decides",
    "after": 1,
-   "duration": 170.853
+   "duration": 144.523
   },
   {
    "slug": "w08d8-trace",
@@ -139,184 +139,184 @@
    ],
    [
     23.184,
-    30.488,
+    31.107,
     "But the fixed pipeline picked better final documents, thanks to its reranker, a slower second model that scores the top results again."
    ],
    [
-    30.888,
-    36.917,
+    31.507,
+    37.185,
     "And the agent cost up to three point six times more, and took about one and a half times as long."
    ],
    [
-    37.917,
-    46.314,
+    38.185,
+    46.582,
     "Their summary: neither Enhanced nor Agentic RAG is universally superior. Enhanced RAG is their name for the tuned fixed pipeline."
    ],
    [
-    46.714,
-    52.212,
+    46.982,
+    52.48,
     "One study is not a rule, and its agent had only one tool. So read it as a reason to measure."
    ],
    [
-    53.212,
-    59.48,
+    53.48,
+    59.748,
     "Microsoft's Azure docs also warn that agentic retrieval adds latency, compared with a single-query pipeline."
    ],
    [
-    60.48,
-    71.629,
+    60.748,
+    71.896,
     "Back to the library. The request slip is fast and cheap. The reference librarian is slow and thorough. A good library sends each kind of question to the desk that answers it best."
    ],
    [
-    72.029,
-    79.221,
+    72.296,
+    79.488,
     "Map it. The slip is the pipeline, the librarian is the agent, and the person who sends each question is your router."
    ],
    [
-    80.221,
-    87.427,
+    80.488,
+    87.695,
     "Compare dot p y runs both bots on the same cases. One: your existing test set, through the same code checks."
    ],
    [
-    87.827,
-    98.399,
+    88.095,
+    98.667,
     "Two: the compare cases, plus three multi-hop ones, scored on which docs each bot saw and cited. Three: model calls and seconds per question, for both bots."
    ],
    [
-    99.399,
-    107.708,
+    99.667,
+    107.975,
     "Expect a split like the study's. If the pipeline matches the agent on single-doc questions, at one call each, keep the pipeline for those."
    ],
    [
-    108.108,
-    113.159,
+    108.375,
+    113.427,
     "Send multi-hop and account questions to the agent. The router is where that choice lives."
    ],
    [
-    114.159,
-    120.119,
+    114.427,
+    120.387,
     "So measure both bots on the same evals, and route each kind of question to the one that wins."
    ],
    [
-    120.519,
-    124.812,
+    120.787,
+    125.079,
     "Next, in the lesson LangGraph hands-on, the agent becomes a graph."
    ]
   ],
   "w08d8-route": [
    [
-    0.8,
-    7.398,
+    0.4,
+    6.127,
     "A customer asks: my payment, pay zero zero four three, failed. Will you try it again?"
    ],
    [
-    8.798,
-    14.766,
-    "Your Week six bot searches the docs once. It finds the rule about retries, and it quotes it."
+    6.827,
+    13.114,
+    "Your improved RAG bot searches the docs once. It finds the rule about retries, and it quotes it."
    ],
    [
-    15.916,
-    20.458,
+    13.614,
+    17.277,
     "But it never looks at the payment. So when is one search not enough?"
    ],
    [
-    22.458,
-    28.787,
+    18.277,
+    24.256,
     "Think of a library help desk. You fill in a request slip, and a clerk fetches the four best matches."
    ],
    [
-    29.737,
-    35.306,
+    24.656,
+    29.875,
     "That slip is your pipeline. Your code fixes the path, the same way every time."
    ],
    [
-    36.456,
-    43.028,
+    30.375,
+    36.597,
     "Now picture a reference librarian. The librarian asks a question first, searches, and goes back for more."
    ],
    [
-    43.978,
-    49.586,
+    36.997,
+    42.255,
     "That librarian is the agent. Search becomes a tool, and the model decides how to use it."
    ],
    [
-    51.586,
-    56.195,
+    43.255,
+    47.514,
     "Step one is a router. One cheap model call labels the message."
    ],
    [
-    57.145,
-    63.861,
+    47.914,
+    54.281,
     "Direct, for a thank-you: no search at all. Docs, for rules and fees: only the search tools."
    ],
    [
-    64.811,
-    71.707,
+    54.681,
+    61.226,
     "And account, for their own payments: the bill-pay tools join in. When it is unsure, the router picks docs."
    ],
    [
-    73.707,
-    79.522,
+    62.226,
+    67.691,
     "Now the payment question, on the account path. The model first calls the status tool."
    ],
    [
-    80.472,
-    86.763,
+    68.091,
+    73.932,
     "The payment says failed. Only now does it know what to search for: the rules for a returned payment."
    ],
    [
-    87.713,
-    93.645,
+    74.332,
+    79.914,
     "That is a multi-hop question. One search with the whole sentence often finds only half of it."
    ],
    [
-    95.645,
-    101.055,
+    80.914,
+    85.824,
     "Next: can I pay with a crypto wallet? The best chunk scores under the limit."
    ],
    [
-    102.205,
-    108.761,
+    86.324,
+    91.88,
     "So what does the tool hand back? The three closest chunks? Make a guess."
    ],
    [
-    111.961,
-    117.941,
+    94.18,
+    99.36,
     "Nothing. Just a note that says weak. Weak chunks only invite a guess."
    ],
    [
-    118.891,
-    124.529,
+    99.76,
+    105.048,
     "The model tries other words once. If that search is weak too, the agent refuses."
    ],
    [
-    126.529,
-    132.364,
+    106.048,
+    111.883,
     "Before a reply leaves, a checker asks one question: is the evidence enough?"
    ],
    [
-    133.764,
-    141.083,
+    112.583,
+    119.552,
     "Gate two checks every cited id. And caps hold each run to six calls and four searches."
    ],
    [
-    142.033,
-    149.022,
+    119.952,
+    126.591,
     "The agent also costs more. One study found up to three point six times the cost of a tuned pipeline."
    ],
    [
-    151.022,
-    157.746,
+    127.591,
+    133.815,
     "So when is one search not enough? For questions in many parts, and for questions about the account."
    ],
    [
-    158.696,
-    163.239,
+    134.215,
+    138.408,
     "Send those to the agent. Send the simple ones down the fixed path."
    ],
    [
-    164.189,
-    169.654,
+    138.808,
+    143.923,
     "And let your own numbers decide. Next: the queries that the model writes."
    ]
   ],
@@ -580,94 +580,94 @@
     ],
     [
      23.184,
-     7.154
+     7.773
     ],
     [
-     30.888,
-     5.879
+     31.507,
+     5.527
     ],
     [
-     37.917,
+     38.185,
      4.67
     ],
     [
-     42.937,
+     43.205,
      3.227
     ],
     [
-     46.714,
+     46.982,
      3.332
     ],
     [
-     50.496,
+     50.764,
      1.565
     ],
     [
-     53.212,
+     53.48,
      6.118
     ],
     [
-     60.48,
+     60.748,
      1.147
     ],
     [
-     62.078,
+     62.345,
      2.057
     ],
     [
-     64.485,
+     64.753,
      2.616
     ],
     [
-     67.451,
+     67.719,
      4.028
     ],
     [
-     72.029,
+     72.296,
      0.609
     ],
     [
-     73.088,
+     73.356,
      5.983
     ],
     [
-     80.221,
+     80.488,
      3.417
     ],
     [
-     83.988,
+     84.256,
      3.289
     ],
     [
-     87.827,
+     88.095,
      6.22
     ],
     [
-     94.397,
+     94.665,
      3.852
     ],
     [
-     99.399,
+     99.667,
      2.136
     ],
     [
-     101.885,
+     102.152,
      5.673
     ],
     [
-     108.108,
+     108.375,
      2.514
     ],
     [
-     110.971,
+     111.239,
      2.038
     ],
     [
-     114.159,
+     114.427,
      5.81
     ],
     [
-     120.519,
+     120.787,
      4.143
     ]
    ]
@@ -675,191 +675,191 @@
   "w08d8-route": {
    "algieba": [
     [
-     0.8,
-     4.561
+     0.4,
+     4.228
     ],
     [
-     6.061,
-     1.186
+     4.978,
+     0.999
     ],
     [
-     8.798,
-     2.686
+     6.827,
+     2.864
     ],
     [
-     12.183,
-     2.433
+     10.041,
+     2.923
     ],
     [
-     15.916,
-     1.341
+     13.614,
+     1.475
     ],
     [
-     18.157,
-     2.151
+     15.539,
+     1.589
     ],
     [
-     22.458,
+     18.277,
      1.52
     ],
     [
-     24.678,
+     20.147,
      3.959
     ],
     [
-     29.737,
+     24.656,
      1.537
     ],
     [
-     31.974,
+     26.543,
      3.182
     ],
     [
-     36.456,
+     30.375,
      1.972
     ],
     [
-     39.128,
+     32.698,
      3.749
     ],
     [
-     43.978,
+     36.997,
      1.651
     ],
     [
-     46.328,
+     38.998,
      3.107
     ],
     [
-     51.586,
+     43.255,
      1.505
     ],
     [
-     53.79,
+     45.11,
      2.255
     ],
     [
-     57.145,
+     47.914,
      2.626
     ],
     [
-     60.471,
+     50.89,
      3.241
     ],
     [
-     64.811,
+     54.681,
      3.77
     ],
     [
-     69.282,
+     58.801,
      2.275
     ],
     [
-     73.707,
+     62.226,
      2.792
     ],
     [
-     77.199,
+     65.368,
      2.173
     ],
     [
-     80.472,
+     68.091,
      1.204
     ],
     [
-     82.576,
+     69.745,
      4.037
     ],
     [
-     87.713,
+     74.332,
      1.822
     ],
     [
-     90.235,
+     76.504,
      3.26
     ],
     [
-     95.645,
+     80.914,
      2.281
     ],
     [
-     99.026,
+     83.795,
      1.879
     ],
     [
-     102.205,
+     86.324,
      2.019
     ],
     [
-     105.324,
+     88.943,
      1.285
     ],
     [
-     107.709,
+     90.828,
      0.902
     ],
     [
-     111.961,
+     94.18,
      0.58
     ],
     [
-     113.441,
+     95.21,
      1.579
     ],
     [
-     115.72,
+     97.139,
      2.071
     ],
     [
-     118.891,
+     99.76,
      1.865
     ],
     [
-     121.457,
+     101.976,
      2.922
     ],
     [
-     126.529,
+     106.048,
      5.685
     ],
     [
-     133.764,
+     112.583,
      3.048
     ],
     [
-     137.512,
+     115.981,
      3.421
     ],
     [
-     142.033,
+     119.952,
      1.852
     ],
     [
-     144.585,
+     122.154,
      4.287
     ],
     [
-     151.022,
+     127.591,
      1.77
     ],
     [
-     153.892,
+     129.961,
      3.704
     ],
     [
-     158.696,
+     134.215,
      1.611
     ],
     [
-     161.007,
+     136.176,
      2.082
     ],
     [
-     164.189,
+     138.808,
      2.052
     ],
     [
-     166.941,
+     141.21,
      2.563
     ]
    ]
@@ -1032,14 +1032,14 @@
  "vlen": {
   "w08d8-gates": "2:24",
   "w08d8-measure": "2:05",
-  "w08d8-route": "2:50",
+  "w08d8-route": "2:24",
   "w08d8-trace": "2:51"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w08d8.mp3",
-    "duration": 453.8,
+    "duration": 463.25,
     "chapters": [
      {
       "title": "One question, one search",
@@ -1047,31 +1047,31 @@
      },
      {
       "title": "The reference librarian",
-      "t": 62.57
+      "t": 64.05
      },
      {
       "title": "A router first",
-      "t": 122.51
+      "t": 124.07
      },
      {
       "title": "The model writes the queries",
-      "t": 177.49
+      "t": 179.51
      },
      {
       "title": "When a search comes back weak",
-      "t": 233.38
+      "t": 239.06
      },
      {
       "title": "Enough evidence",
-      "t": 280.07
+      "t": 286.49
      },
      {
       "title": "Does it win? Measure it",
-      "t": 340.1
+      "t": 349.46
      },
      {
       "title": "Your turn",
-      "t": 396.23
+      "t": 405.67
      }
     ]
    }

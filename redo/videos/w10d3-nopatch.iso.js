@@ -86,7 +86,7 @@
         D.Person({ x: Ks.emp.x, y: Ks.emp.y, role: 'agent', face: 'right', highlight: lt >= L[0] + 2.0 && lt < L[2] || lt >= L[3] }) +
         D.Person({ x: Ks.caller.x, y: Ks.caller.y, role: 'person', face: 'right', highlight: lt < L[0] + 3.0 });
       var over = name(Ks.caller, 'the scam caller', 'user', lt < L[0] + 3.0 ? 'danger' : 'plain') + name(Ks.emp, 'new employee', 'user', 'plain') +
-        name(Ks.cash, 'urgent transfer', null, 'plain') + name(Ks.gate, shut ? 'second sign-off: stop' : 'second sign-off', 'lock', shut ? 'mint' : 'plain', 34) +
+        name(Ks.cash, 'urgent transfer', null, 'plain') + P({ x: Ks.gate.x - 26, y: Ks.gate.y - 44, text: shut ? 'second sign-off: stop' : 'second sign-off', icon: 'lock', tone: shut ? 'mint' : 'plain' }) +
         fade(name(Ks.boss, 'manager', 'user'), limits);
       over += bubble(CALL_SAY, 'Head office here. Send the transfer now!', 'ask', span(lt, L[0] + 1.0, L[1]));
       over += pill(R(0), 'the new employee = the model', 'violet', inA(lt, L[1] + 1.4));

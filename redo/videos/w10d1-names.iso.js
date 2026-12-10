@@ -52,7 +52,7 @@
       P({ x: MODEL_NAME.x, y: MODEL_NAME.y, text: 'The model', tone: tone('model') }) +
       P({ x: Sy.led.x - ((o.led || 'spans').length > 8 ? 40 : 0), y: G.under(Sy.led), text: o.led || 'spans', tone: o.ledTone || tone('led') }) +  // long names sit left, clear of the Langfuse link name(Sy.phx, 'Phoenix', null, tone('phx'), 6) +
       fade(name(Sy.lfu, 'Langfuse', null, o.lfuTone || tone('lfu'), 6), team) +
-      (o.card ? fade(name(Sy.card, 'a card number', null, 'danger', -6), o.card) : '');
+      (o.card ? fade(P({ x: Sy.card.x + 20, y: G.under(Sy.card) - 6, text: 'a card number', tone: 'danger' }), o.card) : '');
     return { links: links, ents: ents, over: over, ua: ua, am: am, al: al, lp: lp, lf: lf };
   }
   function out(F, pk, over) { return { links: F.links, ents: F.ents, packets: pk || '', over: F.over + (over || '') }; }
@@ -82,7 +82,7 @@
         D.Form({ x: Pd.label.x, y: Pd.label.y, title: 'LABEL', rows: [{ label: 'from', mark: 'ok' }, { label: 'to', mark: 'ok' }, { label: 'weight', mark: 'ok' }],
           highlight: lt >= L[0] + 1.6 && lt < L[1] || lt >= L[2] && lt < L[2] + 2.6 }) +
         D.Person({ x: Pd.dA.x, y: Pd.dA.y, role: 'person', face: 'left', highlight: lt >= L[0] + 1.0 && lt < L[1] || any && lt < L[2] });
-      var over = name(Pd.belt, 'parcels from any sender') + name(Pd.label, 'one label layout', null, lt >= L[0] + 1.6 && lt < L[1] ? 'mint' : 'plain', -8) +
+      var over = P({ x: Pd.belt.x - 26, y: G.under(Pd.belt), text: 'parcels from any sender', tone: 'plain' }) + name(Pd.label, 'one label layout', null, lt >= L[0] + 1.6 && lt < L[1] ? 'mint' : 'plain', -8) +
         name(Pd.dA, 'Depot A', 'user', lt >= L[0] + 1.0 && lt < L[2] ? 'mint' : 'plain') + name(Pd.dB, 'Depot B', 'user', any && lt < L[2] ? 'mint' : 'plain');
       over += pill(TOP, 'a parcel depot: the same fields, in the same places', 'sand', inA(lt, L[0]));
       over += pill(R(0), 'label fields = span names', 'violet', inA(lt, L[2] + 1.2));
