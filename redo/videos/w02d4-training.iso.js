@@ -172,7 +172,7 @@
       var over = b.over;
       over += pill(COL(0).x, COL(0).y, 'token embedding: one vector per token', 'violet', inA(lt, L[0] + 1.2));
       over += pill(COL(1).x, COL(1).y, 'bank: the same start in both', 'sand', inA(lt, L[1] + 1.6));
-      over += pill(COL(2).x, COL(2).y, 'attention (w02d5) adjusts it', 'plain', inA(lt, L[2]));
+      over += pill(COL(2).x, COL(2).y, 'attention adjusts it', 'plain', inA(lt, L[2]));
       over += pill(COL(3).x, COL(3).y, 'embedding model: one vector per text', 'mint', inA(lt, L[3] + .6));
       var pk = ride(b.l0.pts, lt, L[3] + .2, 1.0, 'msg') + ride(b.l1.pts, lt, L[3] + 1.1, 1.2, 'mine');
       return { links: b.links, ents: ents, packets: pk, over: over };

@@ -1,32 +1,32 @@
 {
  "slug": "w02d4-training",
  "title": "Where embedding numbers come from",
- "duration": 230.909,
+ "duration": 199.408,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 23.304,
+   "end": 19.604,
    "lines": [
     {
-     "start": 0.8,
-     "end": 6.372,
+     "start": 0.4,
+     "end": 5.622,
      "text": "A customer types: my card got rejected. Your help page says: payment declined."
     },
     {
-     "start": 7.322,
-     "end": 11.295,
+     "start": 6.022,
+     "end": 9.995,
      "text": "The embedding model puts the two side by side, with no shared words."
     },
     {
-     "start": 12.445,
-     "end": 17.186,
+     "start": 10.495,
+     "end": 15.236,
      "text": "But nobody wrote a rule that says rejected cards and declined payments belong together."
     },
     {
-     "start": 18.336,
-     "end": 22.104,
+     "start": 15.736,
+     "end": 19.004,
      "text": "So where do the numbers come from? Let us find out."
     }
    ]
@@ -34,27 +34,27 @@
   {
    "id": "model",
    "beat": "FAMILIAR",
-   "start": 23.304,
-   "end": 47.581,
+   "start": 19.604,
+   "end": 40.531,
    "lines": [
     {
-     "start": 24.104,
-     "end": 29.868,
+     "start": 20.004,
+     "end": 25.418,
      "text": "Start with what you know. A chat model is a language model, and it predicts the next token."
     },
     {
-     "start": 30.818,
-     "end": 35.098,
+     "start": 25.818,
+     "end": 30.098,
      "text": "An embedding model is a language model too, trained for a different goal."
     },
     {
-     "start": 36.048,
-     "end": 41.154,
+     "start": 30.498,
+     "end": 35.254,
      "text": "It reads a text and returns a fixed list of numbers, a vector. It writes no text."
     },
     {
-     "start": 42.104,
-     "end": 46.381,
+     "start": 35.654,
+     "end": 39.931,
      "text": "The local model in this course returns seven hundred sixty-eight numbers for any input."
     }
    ]
@@ -62,27 +62,27 @@
   {
    "id": "labels",
    "beat": "OBVIOUS FIX + BREAK",
-   "start": 47.581,
-   "end": 76.998,
+   "start": 40.531,
+   "end": 65.798,
    "lines": [
     {
-     "start": 48.381,
-     "end": 55.615,
+     "start": 40.931,
+     "end": 47.815,
      "text": "So perhaps each number has a job. Number one means payment, number two means login, number three means food."
     },
     {
-     "start": 56.565,
-     "end": 62.14,
+     "start": 48.215,
+     "end": 53.79,
      "text": "The worked example pretends exactly that, with three numbers, so the math stays readable."
     },
     {
-     "start": 63.09,
-     "end": 68.321,
+     "start": 54.19,
+     "end": 59.071,
      "text": "Real models do not work that way. Nobody tells the model what each number means."
     },
     {
-     "start": 69.271,
-     "end": 75.798,
+     "start": 59.471,
+     "end": 65.198,
      "text": "One number alone means nothing to a person. Well. The labels exist only in our heads."
     }
    ]
@@ -90,32 +90,32 @@
   {
    "id": "cafeteria",
    "beat": "ANALOGY + MAP",
-   "start": 76.998,
-   "end": 106.94,
+   "start": 65.798,
+   "end": 90.94,
    "lines": [
     {
-     "start": 77.798,
-     "end": 80.636,
+     "start": 66.198,
+     "end": 69.036,
      "text": "Think of a school cafeteria with no seating plan."
     },
     {
-     "start": 81.586,
-     "end": 87.205,
+     "start": 69.436,
+     "end": 74.705,
      "text": "Each day, friends who walk in together sit a little closer. Kids who never talk drift apart."
     },
     {
-     "start": 88.155,
-     "end": 93.583,
+     "start": 75.105,
+     "end": 80.183,
      "text": "After a year, the room has a sports table and a chess table. Nobody wrote those names."
     },
     {
-     "start": 94.733,
-     "end": 99.4,
+     "start": 80.683,
+     "end": 84.9,
      "text": "Now map it. Each kid is a text, and each seat is a vector."
     },
     {
-     "start": 100.35,
-     "end": 105.74,
+     "start": 85.3,
+     "end": 90.34,
      "text": "Friends who walk in together are a matching pair. The tables are neighborhoods of meaning."
     }
    ]
@@ -123,88 +123,88 @@
   {
    "id": "train",
    "beat": "SHRINK + PREDICT + SHOW",
-   "start": 106.94,
-   "end": 146.67,
+   "start": 90.94,
+   "end": 125.254,
    "lines": [
     {
-     "start": 107.74,
-     "end": 115.476,
+     "start": 91.34,
+     "end": 98.626,
      "text": "Now the real loop. First, collect huge numbers of text pairs that belong together, such as a question and its answer."
     },
     {
-     "start": 116.426,
-     "end": 124.422,
+     "start": 99.026,
+     "end": 106.672,
      "text": "Second, pull the two vectors of each pair closer. Training nudges the weights a little, so the pair comes out closer next time."
     },
     {
-     "start": 125.372,
-     "end": 132.031,
+     "start": 107.072,
+     "end": 113.281,
      "text": "Third, push unrelated texts further apart. Then repeat over millions of pairs."
     },
     {
-     "start": 132.981,
-     "end": 137.339,
-     "text": "Pause and make a guess. Where does my card got rejected land now?"
+     "start": 113.681,
+     "end": 117.643,
+     "text": "Pause and make a guess. Where does my card got rejected land?"
     },
     {
-     "start": 140.539,
-     "end": 145.47,
-     "text": "Right next to payment declined. The layout comes only from those pairs."
+     "start": 120.043,
+     "end": 124.654,
+     "text": "Now, right next to payment declined. The layout comes only from those pairs."
     }
    ]
   },
   {
    "id": "token",
    "beat": "NAME",
-   "start": 146.67,
-   "end": 177.62,
+   "start": 125.254,
+   "end": 154.12,
    "lines": [
     {
-     "start": 147.47,
-     "end": 155.401,
+     "start": 125.654,
+     "end": 133.397,
      "text": "One point confuses many people. Inside every chat model, each token also starts as a vector, called a token embedding."
     },
     {
-     "start": 156.351,
-     "end": 163.777,
+     "start": 133.797,
+     "end": 141.208,
      "text": "That starting vector is the same wherever the token appears. So bank starts out identical in river bank and in bank account."
     },
     {
-     "start": 164.727,
-     "end": 168.62,
-     "text": "Attention, in the next lesson, then adjusts it with the words around it."
+     "start": 141.708,
+     "end": 146.334,
+     "text": "Then attention adjusts it with the words around it, as the lesson on attention shows."
     },
     {
-     "start": 169.57,
-     "end": 176.42,
-     "text": "The output of an embedding model is a different thing. It is one vector for a whole text, after all that adjustment."
+     "start": 146.734,
+     "end": 153.52,
+     "text": "The output of an embedding model is a different thing. The model gives one vector for a whole text, after all that adjustment."
     }
    ]
   },
   {
    "id": "limits",
    "beat": "GUARDRAIL",
-   "start": 177.62,
-   "end": 205.265,
+   "start": 154.12,
+   "end": 177.514,
    "lines": [
     {
-     "start": 178.42,
-     "end": 182.911,
+     "start": 154.52,
+     "end": 158.661,
      "text": "So similar really means used in similar ways. That has a cost."
     },
     {
-     "start": 183.861,
-     "end": 190.471,
+     "start": 159.061,
+     "end": 165.22,
      "text": "Payment went through, and payment did not go through, show up in the same places. So they can score very close."
     },
     {
-     "start": 191.421,
-     "end": 196.789,
+     "start": 165.62,
+     "end": 170.638,
      "text": "And you cannot compare vectors from two different models. Each model learns its own map."
     },
     {
-     "start": 197.739,
-     "end": 204.065,
+     "start": 171.038,
+     "end": 176.914,
      "text": "The good news: the same text through the same model gives the same vector. So compute it once and store it."
     }
    ]
@@ -212,22 +212,22 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 205.265,
-   "end": 230.909,
+   "start": 177.514,
+   "end": 199.408,
    "lines": [
     {
-     "start": 206.065,
-     "end": 215.282,
+     "start": 177.914,
+     "end": 186.181,
      "text": "So, who told the model that a rejected card and a declined payment belong together? Nobody did. Millions of pairs did."
     },
     {
-     "start": 216.232,
-     "end": 224.185,
+     "start": 186.581,
+     "end": 194.184,
      "text": "An embedding model is trained on pairs, so related texts land close together. And close means used in similar ways."
     },
     {
-     "start": 225.135,
-     "end": 229.709,
+     "start": 194.584,
+     "end": 198.808,
      "text": "Next: two arrows sit close. How do we put a number on close?"
     }
    ]

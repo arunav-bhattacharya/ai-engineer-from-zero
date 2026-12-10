@@ -1,22 +1,22 @@
 {
  "slug": "w02d5-cost",
  "title": "Order, layers, and why long prompts cost more",
- "duration": 262.683,
+ "duration": 230.733,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 12.562,
+   "end": 11.462,
    "lines": [
     {
-     "start": 0.8,
-     "end": 5.758,
+     "start": 0.4,
+     "end": 5.008,
      "text": "Your prompt grows from one thousand tokens to two thousand. Twice the tokens."
     },
     {
-     "start": 6.708,
-     "end": 11.362,
+     "start": 5.408,
+     "end": 9.562,
      "text": "Does the attention work double too? Pause, and make a guess."
     }
    ]
@@ -24,27 +24,27 @@
   {
    "id": "bag",
    "beat": "OBVIOUS FIX + BREAK",
-   "start": 12.562,
-   "end": 44.317,
+   "start": 11.462,
+   "end": 39.317,
    "lines": [
     {
-     "start": 13.362,
-     "end": 19.846,
+     "start": 11.862,
+     "end": 17.996,
      "text": "First, a gap in the soft lookup. Attention alone sees a bag of tokens, with no order."
     },
     {
-     "start": 20.996,
-     "end": 27.207,
+     "start": 18.496,
+     "end": 24.357,
      "text": "So card declined payment, and payment declined card, look the same. That is a problem."
     },
     {
-     "start": 28.357,
-     "end": 36.656,
+     "start": 24.857,
+     "end": 32.806,
      "text": "So models add position information to each token. It is a pattern of numbers, mixed into its vector, that marks where the token sits."
     },
     {
-     "start": 37.606,
-     "end": 43.117,
+     "start": 33.206,
+     "end": 38.717,
      "text": "Position is also why a new order for the same prompt can change the answer, even with the same words."
     }
    ]
@@ -52,17 +52,17 @@
   {
    "id": "mask",
    "beat": "SHOW",
-   "start": 44.317,
-   "end": 63.484,
+   "start": 39.317,
+   "end": 56.234,
    "lines": [
     {
-     "start": 45.117,
-     "end": 55.033,
+     "start": 39.717,
+     "end": 49.283,
      "text": "Next, a causal mask lets each token see only itself and earlier tokens. While the model writes token fifty, token fifty-one does not exist yet."
     },
     {
-     "start": 55.983,
-     "end": 62.284,
+     "start": 49.683,
+     "end": 55.634,
      "text": "Embedding models often let tokens look both ways. They read a whole text at once, and write nothing."
     }
    ]
@@ -70,27 +70,27 @@
   {
    "id": "stack",
    "beat": "NAME",
-   "start": 63.484,
-   "end": 103.581,
+   "start": 56.234,
+   "end": 91.231,
    "lines": [
     {
-     "start": 64.284,
-     "end": 73.106,
+     "start": 56.634,
+     "end": 64.756,
      "text": "One lookup is called a head. Models run many heads side by side. G P T three has ninety-six in each layer."
     },
     {
-     "start": 74.056,
-     "end": 84.437,
+     "start": 65.156,
+     "end": 74.837,
      "text": "A layer is attention, followed by a feed-forward network. That network reworks the vector of each token on its own. Models stack dozens of layers."
     },
     {
-     "start": 85.387,
-     "end": 92.785,
+     "start": 75.237,
+     "end": 82.285,
      "text": "After the last layer, the vector at the final position produces the next-token scores. This whole stack is the Transformer."
     },
     {
-     "start": 93.735,
-     "end": 102.381,
+     "start": 82.685,
+     "end": 90.631,
      "text": "Attention is a big part of it. In G P T three, about fifty-eight billion parameters sit in attention. That is roughly a third of the model."
     }
    ]
@@ -98,27 +98,27 @@
   {
    "id": "square",
    "beat": "PREDICT + SHOW",
-   "start": 103.581,
-   "end": 131.391,
+   "start": 91.231,
+   "end": 115.141,
    "lines": [
     {
-     "start": 104.381,
-     "end": 109.669,
+     "start": 91.631,
+     "end": 96.469,
      "text": "Now the cost. Every token compares itself with every earlier token."
     },
     {
-     "start": 110.619,
-     "end": 118.249,
+     "start": 96.869,
+     "end": 104.149,
      "text": "A prompt of one thousand tokens needs about five hundred thousand comparisons. Two thousand tokens need about two million."
     },
     {
-     "start": 119.399,
-     "end": 125.206,
+     "start": 104.649,
+     "end": 110.106,
      "text": "So double the prompt, and the comparisons roughly quadruple. They do not double."
     },
     {
-     "start": 126.156,
-     "end": 130.191,
+     "start": 110.506,
+     "end": 114.541,
      "text": "That square growth is a big reason why every model has a context limit."
     }
    ]
@@ -126,27 +126,27 @@
   {
    "id": "party",
    "beat": "ANALOGY + MAP",
-   "start": 131.391,
-   "end": 165.581,
+   "start": 115.141,
+   "end": 144.381,
    "lines": [
     {
-     "start": 132.191,
-     "end": 136.317,
+     "start": 115.541,
+     "end": 119.667,
      "text": "Think of a party where every new guest shakes hands with every guest who came earlier."
     },
     {
-     "start": 137.267,
-     "end": 144.85,
+     "start": 120.067,
+     "end": 126.95,
      "text": "Ten guests make forty-five handshakes. Twenty guests make one hundred ninety. Twice the guests, about four times the handshakes."
     },
     {
-     "start": 145.8,
-     "end": 155.934,
+     "start": 127.35,
+     "end": 136.684,
      "text": "Map it. A guest is a token, and a handshake is one comparison. The order of arrival is the causal mask: you greet only the guests who came before you."
     },
     {
-     "start": 156.884,
-     "end": 164.381,
+     "start": 137.084,
+     "end": 143.781,
      "text": "The picture breaks at memory. Guests forget old handshakes. A model keeps something from every earlier token."
     }
    ]
@@ -154,27 +154,27 @@
   {
    "id": "cache",
    "beat": "SHOW",
-   "start": 165.581,
-   "end": 198.205,
+   "start": 144.381,
+   "end": 173.105,
    "lines": [
     {
-     "start": 166.381,
-     "end": 175.144,
+     "start": 144.781,
+     "end": 153.094,
      "text": "While it writes, a model keeps the earlier keys and values in a K V cache. So each new token computes only its own."
     },
     {
-     "start": 176.094,
-     "end": 182.546,
+     "start": 153.494,
+     "end": 159.596,
      "text": "The causal mask makes this safe. A new token never changes the keys and values of earlier ones."
     },
     {
-     "start": 183.496,
-     "end": 188.756,
+     "start": 159.996,
+     "end": 164.806,
      "text": "The cache makes each step cheaper. But its memory grows with every token."
     },
     {
-     "start": 189.706,
-     "end": 197.005,
+     "start": 165.206,
+     "end": 172.505,
      "text": "Prompt caching on hosted A P Is builds on the same saved-work idea, for a prompt start that many calls share."
     }
    ]
@@ -182,27 +182,27 @@
   {
    "id": "thin",
    "beat": "GUARDRAIL",
-   "start": 198.205,
-   "end": 227.464,
+   "start": 173.105,
+   "end": 198.264,
    "lines": [
     {
-     "start": 199.005,
-     "end": 206.83,
+     "start": 173.505,
+     "end": 180.88,
      "text": "Then attention spreads thin. In a long, noisy prompt, a key rule in the middle can get very little weight."
     },
     {
-     "start": 207.78,
-     "end": 214.974,
+     "start": 181.28,
+     "end": 188.124,
      "text": "The common mistake is to assume that the model uses everything inside the prompt. It can act as if it never saw the rule."
     },
     {
-     "start": 216.124,
-     "end": 221.725,
+     "start": 188.624,
+     "end": 193.775,
      "text": "So keep prompts focused. Put critical rules near the start, or right before the question."
     },
     {
-     "start": 222.875,
-     "end": 226.264,
+     "start": 194.275,
+     "end": 197.664,
      "text": "Then remove a rule, and test whether the answer changes."
     }
    ]
@@ -210,17 +210,17 @@
   {
    "id": "weights",
    "beat": "GUARDRAIL",
-   "start": 227.464,
-   "end": 243.552,
+   "start": 198.264,
+   "end": 211.802,
    "lines": [
     {
-     "start": 228.264,
-     "end": 233.125,
+     "start": 198.664,
+     "end": 203.075,
      "text": "One warning. Many people read attention weights as what the model focused on."
     },
     {
-     "start": 234.275,
-     "end": 242.352,
+     "start": 203.575,
+     "end": 211.202,
      "text": "But the weights are learned weighted averages, and most heads are hard to interpret. So do not use them to explain why a model gave an answer."
     }
    ]
@@ -228,18 +228,23 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 243.552,
-   "end": 262.683,
+   "start": 211.802,
+   "end": 230.733,
    "lines": [
     {
-     "start": 244.352,
-     "end": 253.171,
+     "start": 212.202,
+     "end": 219.754,
      "text": "So does a prompt twice as long make twice the attention work? No. It makes about four times the work."
     },
     {
-     "start": 254.121,
-     "end": 261.483,
-     "text": "Every token looks back at every earlier token. That is the power of attention, and the reason why long prompts cost more."
+     "start": 220.154,
+     "end": 227.267,
+     "text": "Every token looks back at every earlier token. This is the power of attention, and the reason why long prompts cost more."
+    },
+    {
+     "start": 227.667,
+     "end": 230.133,
+     "text": "Next comes the lesson called Picking a model."
     }
    ]
   }

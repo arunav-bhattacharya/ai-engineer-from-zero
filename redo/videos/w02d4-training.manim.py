@@ -209,7 +209,7 @@ class EmbeddingTraining(Scene):
         same = T("the same start in both", 30, GOLD).next_to(e1, RIGHT, buff=0.4)
         self.go(s, 1, FadeIn(e1), FadeIn(e2), Indicate(r1[1], color=VIOLET), Indicate(r2[0], color=VIOLET), rt=1.0)
         self.play(FadeIn(same), run_time=0.5)
-        att = T("attention (w02d5) then adjusts it with the words around it", 30).next_to(r2, DOWN, buff=0.6).align_to(r2, LEFT)
+        att = T("attention then adjusts it with the words around it", 30).next_to(r2, DOWN, buff=0.6).align_to(r2, LEFT)
         self.go(s, 2, FadeIn(att))
         emb = node("Embedding model", GREEN, w=3.2).move_to(DOWN * 2.3 + LEFT * 1.2)
         text = T("“my card got rejected”", 28, GOLD).next_to(emb, LEFT, buff=0.5)
