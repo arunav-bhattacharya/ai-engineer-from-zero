@@ -158,22 +158,22 @@
   // After a style change the diagram is drawn again; Reset also resets the Audio and video choices (below).
   if (STY) STY.on(function (what) { if (what === 'reset') resetVideoOpts(); redraw(); });
 
-  /* ---------------- Videos: style, voice, captions ---------------- */
-  // Each video is silent; the chosen voice plays beside it in sync.
+  /* ---------------- Videos: style, captions, score ---------------- */
+  // Each video is silent; the narration plays beside it in sync. One voice is left (Algieba, the male voice), so the menu
+  // has no Voice row: vopt.voice is always 'algieba', and a voice saved by an older page (despina) is not read back.
   var VSTYLE = { iso: { label: 'House 3D', file: 'iso' }, manim: { label: '3Blue1Brown style (Manim)', file: 'manim' } };
-  var VNAME = { algieba: 'Male', despina: 'Female' }, VHAVE = MEDIA.voices || ['algieba'];
+  var VNAME = { algieba: 'Male', despina: 'Female' };
   // The background score is a track of its own; the viewer turns it on or off and steps its level (Medium plays the file as made).
   var SLEVELS = [['Very soft', -8], ['Soft', -4], ['Medium', 0], ['Loud', 4], ['Very loud', 8]], SDUCK = 0.35, SBRIDGE = 1.6;  // 0.35: about 9 dB down under speech; gaps under 1.6 s stay down
   var VOPT_DEFAULT = { style: 'iso', voice: 'algieba', caps: 'on', score: 'on', slevel: 2 };
-  var VOPT_ROWS = [['voice', 'Voice', [['algieba', 'Male'], ['despina', 'Female']]], ['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['caps', 'Captions', [['on', 'On'], ['off', 'Off']]], ['score', 'Score', [['on', 'On'], ['off', 'Off']]]];
+  var VOPT_ROWS = [['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['caps', 'Captions', [['on', 'On'], ['off', 'Off']]], ['score', 'Score', [['on', 'On'], ['off', 'Off']]]];
   var vopt = Object.assign({}, VOPT_DEFAULT), sv = store.get('afz-vopts', null);
-  var vok = function (k, v) { return k !== 'voice' || VHAVE.indexOf(v) >= 0; };
-  if (sv) VOPT_ROWS.forEach(function (r) { if (r[2].some(function (o) { return o[0] === sv[r[0]]; }) && vok(r[0], sv[r[0]])) vopt[r[0]] = sv[r[0]]; });
+  if (sv) VOPT_ROWS.forEach(function (r) { if (r[2].some(function (o) { return o[0] === sv[r[0]]; })) vopt[r[0]] = sv[r[0]]; });
   if (sv && sv.slevel >= 0 && sv.slevel < SLEVELS.length && sv.slevel % 1 === 0) vopt.slevel = sv.slevel;
   function voptUI() {
     var off = vopt.score !== 'on';
     $('vOpts').innerHTML = VOPT_ROWS.map(function (r) {
-      return '<div class="dopt"><span>' + r[1] + '</span><div class="seg" role="group" aria-label="' + r[1] + '">' + r[2].map(function (o) { return '<button data-vk="' + r[0] + '" data-v="' + o[0] + '" aria-pressed="' + (vopt[r[0]] === o[0]) + '"' + (vok(r[0], o[0]) ? '' : ' disabled title="' + o[1] + ' voice: coming soon"') + '>' + o[1] + '</button>'; }).join('') + '</div></div>';
+      return '<div class="dopt"><span>' + r[1] + '</span><div class="seg" role="group" aria-label="' + r[1] + '">' + r[2].map(function (o) { return '<button data-vk="' + r[0] + '" data-v="' + o[0] + '" aria-pressed="' + (vopt[r[0]] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
     }).join('') + '<div class="dopt"><span>Score level</span><div class="seg seg--step" role="group" aria-label="Score level">' +
       '<button data-sl="-1" aria-label="Softer score"' + (off || vopt.slevel === 0 ? ' disabled' : '') + '>&minus;</button>' +
       '<output aria-live="polite">' + SLEVELS[vopt.slevel][0] + '</output>' +
@@ -368,7 +368,6 @@
     var sl = e.target.closest('[data-sl]');
     if (sl) { vopt.slevel = Math.max(0, Math.min(SLEVELS.length - 1, vopt.slevel + +sl.dataset.sl)); store.set('afz-vopts', vopt); voptUI(); refreshAll(); return; }
     var b = e.target.closest('[data-vk]'); if (!b) return; vopt[b.dataset.vk] = b.dataset.v; store.set('afz-vopts', vopt); voptUI(); refreshAll();
-    if (b.dataset.vk === 'voice' && st.voice) { playAudio(st.s, st.t); }
   };
   function resetVideoOpts() { vopt = Object.assign({}, VOPT_DEFAULT); store.set('afz-vopts', vopt); voptUI(); refreshAll(); }
   // Speed buttons under each video. They show the video's speed, also after the browser's own menu or a new source changes it.
@@ -735,11 +734,6 @@
     var b = e.target.closest('[data-aplall]'); if (b) [].forEach.call($('aplList').querySelectorAll('details'), function (d) { d.open = b.dataset.aplall === 'open'; });
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('apl').hidden) apClose(); });
-  // the Style menu's Voice choice also switches the track's voice, at the same point
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-vk="voice"]'); if (!b || !apL || apI < 0 || !apL.voices[b.dataset.v] || apA.src.indexOf('/' + b.dataset.v + '/') >= 0) return;
-    var was = !apA.paused; apLoad(apI, apA.currentTime, was);
-  });
   if (!APL.some(function (it) { return it.has; })) $('aplBtn').hidden = true;
   apIcon();
 

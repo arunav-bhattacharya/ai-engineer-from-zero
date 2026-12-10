@@ -91,14 +91,14 @@
     [].forEach.call(box.querySelectorAll('[data-pane]'), function (x) { x.hidden = x.dataset.pane !== t.dataset.tab; });
   });
 
-  // Listen: the whole lesson as one narrated track, in the voice chosen in the Style menu.
+  // Listen: the whole lesson as one narrated track, in the male voice (Algieba).
   var Lt = M.listen; if (!Lt || !$('listen')) return;
   var a = new Audio(); a.preload = 'metadata';
   // Progress: the parts of this track that really play count toward its Listened mark (app.js counts them, track.js keeps it)
   var LID = (window.LESSON_META || {}).id, TR = window.afzTrack;
   if (AFZ.seenWatch && LID) AFZ.seenWatch(a);
-  var voices = Object.keys(Lt.voices), voice = voices[0], sv = store.get('afz-vopts', null);
-  if (sv && Lt.voices[sv.voice]) voice = sv.voice;
+  // one voice is left: Algieba (the male voice); a voice saved by an older page is not read
+  var voice = Lt.voices.algieba ? 'algieba' : Object.keys(Lt.voices)[0];
   var fmt = function (t) { t = Math.max(0, Math.round(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); };
   var NAMES = { algieba: 'Male voice', despina: 'Female voice' };
   function load() {
@@ -119,8 +119,6 @@
   });
   $('lsBar').oninput = function () { a.currentTime = (+this.value / 1000) * Lt.voices[voice].duration; };
   $('lsRate').onclick = function (e) { var b = e.target.closest('[data-rate]'); if (!b) return; a.playbackRate = +b.dataset.rate; [].forEach.call(this.querySelectorAll('[data-rate]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); };
-  // the Style menu's Voice choice also sets the Listen voice
-  document.addEventListener('click', function (e) { var b = e.target.closest('[data-vk="voice"]'); if (b && Lt.voices[b.dataset.v] && b.dataset.v !== voice) { voice = b.dataset.v; load(); } });
   function heard() { var e = TR && TR.item('audio', LID); if ($('lsDone')) $('lsDone').hidden = !(e && e.done); }
   if (TR) TR.on(heard);
   load(); icon(); heard();

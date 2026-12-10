@@ -28,7 +28,7 @@ Who does which weeks:
 - Week 8 session: w06, w08, w10, w13
 - Week 9 session: w09, w11, w12, w14
 
-Shared rules: renders only at 8 GB or more free; never push a week branch; never delete live files; mark nothing done in this file (the parent does that at go-live).
+Shared rules: renders only at 8 GB or more free; never push a week branch; never delete live files, except an old video file that a newer version of the same video replaces (section 6); mark nothing done in this file (the parent does that at go-live).
 
 ## 1. Diagram kinds
 
@@ -147,7 +147,7 @@ The owner found the Week 1 videos choppy, could not hear the score, and found th
 ## 6. Later phases (after this list)
 
 - The other videos of each lesson (this phase made the first one only), in House 3D.
-- Dropped by the owner (2026-12-09): "Drop the plan for more manim and female voice." Make no new Manim videos. The Manim videos that are live stay, and a retrofit that changes the timeline of one renders its Manim file again (step 5 of the brief), so it stays in sync with the voice. Videos with no Manim file play House 3D.
+- Dropped by the owner (2026-12-09): "Drop the plan for more manim and female voice." Make no new Manim videos. The Manim videos that are live stay, and a retrofit that changes the timeline of one renders its Manim file again (step 5 of the brief), so it stays in sync with the voice. Videos with no Manim file play House 3D. The owner added (same day): "Have the Manim video option still on the style, but don't create any new Manim videos for now", and "don't need to keep older versions of video once a newer version is available". So the Style menu keeps the Manim choice, and a video file goes only when a newer version of the same video replaces it; a video with no newer version stays.
 - Dropped by the owner (same message): the Female voice for the Listen tracks, tours and videos. Algieba stays the only voice.
 - Before public or paid use: check whether the voice-clone terms allow it.
 - Merge the week branches into main, only with the owner's OK.
@@ -156,10 +156,12 @@ The owner found the Week 1 videos choppy, could not hear the score, and found th
 
 The owner asked for these after the callout card redesign (e3a67376). The owner moved them forward on 2026-12-09: "You can update the plan to do the color themes now in a separate sub-agent." A sub-agent builds the group colours and the theme cut as a patch, and shows the new soft theme candidates to the owner first.
 
-- Theory, Practice, and Recap and resources cards (the stage groups in "On this page" and on the page): their background colours can follow the theme colours, but the three must stay distinct from each other in every theme, light and dark.
-- Bold themes: remove all of them except Midnight (remove Sepia, Ember, Notepad, Matcha, Lagoon, Dusk and Plum). Keep Midnight as one more theme in the list. Remove the Soft and Bold group labels from the menu.
-- Soft themes: try better variations and combinations of soft colours, such as red, yellow, blue, purple, pink and orange. Show the owner the candidates, light and dark, before they replace the current soft themes. Every new theme must keep WCAG AA contrast for text and for the callout cards.
-- A visitor whose saved theme is removed must fall back to Paper without an error (style.js already does this for an unknown id; check it).
+- Done (64c62b21): Theory, Practice, and Recap and resources cards (the stage groups in "On this page" and on the page): their background colours can follow the theme colours, but the three must stay distinct from each other in every theme, light and dark.
+- Done (64c62b21): Bold themes: remove all of them except Midnight (remove Sepia, Ember, Notepad, Matcha, Lagoon, Dusk and Plum). Keep Midnight as one more theme in the list. Remove the Soft and Bold group labels from the menu.
+- Done (with the Voice row cut, below): the owner said "Add all eight": Poppy, Lemon, Sky, Iris, Petal, Apricot, Harbor and Melon join the list (21 themes). Soft themes: try better variations and combinations of soft colours, such as red, yellow, blue, purple, pink and orange. Show the owner the candidates, light and dark, before they replace the current soft themes. Every new theme must keep WCAG AA contrast for text and for the callout cards.
+- Done (64c62b21, tested again with the eight): A visitor whose saved theme is removed must fall back to Paper without an error (style.js already does this for an unknown id; check it).
+- Done (with the eight themes): the Style menu has no Voice row now (the female voice is dropped), so the disabled "Female voice: coming soon" button is gone; a saved female voice plays the male voice.
+- Open (found by the theme check): the "On this page" numbers outside the trays use --muted-2 (ds.css), 3.0 to 3.4 to 1 on light themes, under the AA 4.5 for small text. The house style wants grey numbers; a grey at 4.5 to 1 still reads as grey. Ask the owner.
 
 ## How to take a diagram retrofit live
 
