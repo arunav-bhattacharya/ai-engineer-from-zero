@@ -147,14 +147,14 @@ The owner found the Week 1 videos choppy, could not hear the score, and found th
 ## 6. Later phases (after this list)
 
 - The other videos of each lesson (this phase made the first one only), in House 3D.
-- Manim versions of every video, after every lesson and every House 3D video is live. The owner: "Do the House 3D videos first, then once all the videos and lessons are done, you can focus on the Manim style videos." Videos made since then have no Manim file; the page plays House 3D for them until one exists.
-- The Female voice for every Listen track, tour and video.
+- Dropped by the owner (2026-12-09): "Drop the plan for more manim and female voice." Make no new Manim videos. The Manim videos that are live stay, and a retrofit that changes the timeline of one renders its Manim file again (step 5 of the brief), so it stays in sync with the voice. Videos with no Manim file play House 3D.
+- Dropped by the owner (same message): the Female voice for the Listen tracks, tours and videos. Algieba stays the only voice.
 - Before public or paid use: check whether the voice-clone terms allow it.
 - Merge the week branches into main, only with the owner's OK.
 
-## 7. Colour themes (owner's request, at the end of the list)
+## 7. Colour themes (owner's request, now in progress)
 
-The owner asked for these after the callout card redesign (e3a67376). They come after everything above.
+The owner asked for these after the callout card redesign (e3a67376). The owner moved them forward on 2026-12-09: "You can update the plan to do the color themes now in a separate sub-agent." A sub-agent builds the group colours and the theme cut as a patch, and shows the new soft theme candidates to the owner first.
 
 - Theory, Practice, and Recap and resources cards (the stage groups in "On this page" and on the page): their background colours can follow the theme colours, but the three must stay distinct from each other in every theme, light and dark.
 - Bold themes: remove all of them except Midnight (remove Sepia, Ember, Notepad, Matcha, Lagoon, Dusk and Plum). Keep Midnight as one more theme in the list. Remove the Soft and Bold group labels from the menu.
