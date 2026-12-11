@@ -190,8 +190,8 @@ Every lesson is live (45d10be4), so this last list is open. Use the same steps a
 3. Done (b21e7df1): w03d7 (Week 6): tour step 0 "This week ends with one small app" (T_w03d7_0). Say "This section ends ..." and voice it again.
 4. Done (b21e7df1): w01d8 (Week 6): V_w01d8-context_00_03_1, the live take, is fast (9 words in 1.6 s). Voice it again and render the video again.
 5. Done (5d2e5498): w02d7 (Week 5): Listen chapter 2, paragraph 2 says "come from lessons one and six". Name the lessons and voice it again. The two voiced "Here's" lines in the same Listen stay (section 4).
-6. w13d5 (Week 8): "Say why, not how." is heard as "Say, why not how?" (Listen P_w13d5_02_01, page, tour). Reword it, for example "Give the reason, not the steps.", and voice it again.
-7. w13d4 (Week 8, optional): Listen P_w13d4_06_01 and P_w13d4_07_01 say "follow Run it exactly"; the tour says "follow the Run it section exactly". Make them match.
+6. Done (382af08a): w13d5 (Week 8): "Say why, not how." is heard as "Say, why not how?" (Listen P_w13d5_02_01, page, tour). Reword it, for example "Give the reason, not the steps.", and voice it again.
+7. Done (live at 94d64d2f): w13d4 (Week 8, optional): Listen P_w13d4_06_01 and P_w13d4_07_01 say "follow Run it exactly"; the tour says "follow the Run it section exactly". Make them match.
 8. Lab files with course time (Week 9 for w12 and w14, Week 8 for labs/w10 if any): labs/helper/checkpoint.sh "# The Week 12 checkpoint" (and the w12d7 page), labs/helper/DESIGN.md and labs/helper/docs/adr/0001-workflow-first.md "the Week 6 bot" (and the w12d2 page), labs/w12/README.md, labs/w14/fillers.py "# the Week 11 model" (and the w14d6 page). Run `grep -rn -E "Week [0-9]+" labs/` for the rest.
 
 Owner's question still open: the "On this page" number contrast (section 7).
