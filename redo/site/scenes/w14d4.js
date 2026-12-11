@@ -37,7 +37,7 @@
     return enterG(on, out);
   }
   function left(items, on, from) { return list(-250, -160, items, on, from); }
-  function right(items, on, from) { return list(190, -160, items, on, from); }
+  function right(items, on, from) { return list(240, -160, items, on, from); }
   function mover() {
     var pk = '', anims = [];
     return {

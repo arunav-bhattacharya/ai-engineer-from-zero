@@ -3228,8 +3228,9 @@ window.afzCprog = function (n, N, show) {
 <script>/* w09d5 · Durable agents with Temporal: the lesson stage. Iso first, with one flat step:
    - Iso (steps 1 to 4 and 6), on the floor grid (x = 14i, y = 7j, i + j even). Four objects form a diamond:
      the agent loop or workflow (top), the payment tool (right, U), the Temporal server (left, -V) and its event
-     history (bottom, the server's U). The model hangs off the agent on -U, the user on V, billpay.db off the tool
-     on V, and the 24-hour timer stands on the server's -V. In step 3 a clock and a die stand there instead.
+     history (bottom, the server's U). The model hangs off the agent on -U and the user on V, 4 cells each, as a
+     mirror pair. billpay.db stands off the tool on V, and its mirror, the 24-hour timer, off the server on -U.
+     In step 3 a clock stands there instead, with a die beside it.
    - Sequence (step 5): the wait, the Query and the Update with its validator: 7 messages, more than iso can
      show clearly.
    Each step is a run of beats (content/w09d5.tour.json): scene(step, beat) draws the moment a beat is spoken. */
@@ -3237,11 +3238,11 @@ window.afzCprog = function (n, N, show) {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
     bot: G.person(0, -14), llm: G.model(-112, -70), tool: G.tool(112, 42), db: { x: 224, y: -14, a: 34, t: 30 },
-    user: G.person(140, -84), srv: { x: -112, y: 42, a: 40, t: 30 }, hist: G.ledger(0, 98), timer: G.hourglass(-196, 84),
-    clock: G.stopwatch(-196, 84), dice: G.dice(-280, 42)
+    user: G.person(112, -70), srv: { x: -112, y: 42, a: 40, t: 30 }, hist: G.ledger(0, 98), timer: G.hourglass(-224, -14),
+    clock: G.stopwatch(-224, -14), dice: G.dice(-280, 56)
   };
-  // notes in a column on the right (x 218 to 418 is free above the database); bubbles above the agent and the user
-  var ROW = [-200, -166, -132, -98, -64].map(function (y) { return { x: 318, y: y }; });
+  // a mirror about the agent: model and user, server and tools, timer and database. Notes: three on the left, two on the right
+  var ROW = [[-300, -200], [-300, -166], [-300, -132], [300, -200], [300, -166]].map(function (p) { return { x: p[0], y: p[1] }; });
   var ASK = { x: 40, y: -172 };
   var STEPS = [
     { t: 'A restart forgets the run', short: 'Activities', sec: 0 },
@@ -3356,7 +3357,7 @@ window.afzCprog = function (n, N, show) {
       if (at(1)) over += note(b, 1, ROW[2], 'The server holds the timer', 'mint');
       if (at(2)) over += note(b, 2, ROW[3], 'No new call_llm', 'mint');
       if (at(3)) over += note(b, 3, ROW[4], 'One new SCHEDULED row', 'mint');
-      if (now(3)) over += say({ x: 76, y: -146 }, 'Approve.', 'person', 'br', 3);
+      if (now(3)) over += say({ x: 48, y: -132 }, 'Approve.', 'person', 'br', 3);
       if (now(2)) { go('sh', 'r', 'back', { back: true, duration: 1000 }); go('bs', 'r2', 'back', { back: true, delay: 1000, duration: 1000 }); }
       if (now(3)) { go('bu', 'y', 'back', { back: true, duration: 1000 }); go('bt', 't', 'mine', { delay: 1100, duration: 900 }); go('td', 'w', 'write', { delay: 2000, duration: 800 }); }
     }

@@ -22,7 +22,8 @@
     { t: 'Least privilege for money', short: '', sec: 4 }
   ];
   var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
-  var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 318, y: y }; });
+  // notes stand in two columns at the same distance left and right of the stage centre line x = 0; an odd note out sits on the centre line (MID)
+  var LROW = [-200, -170].map(function (y) { return { x: -280, y: y }; }), RROW = [-200, -170].map(function (y) { return { x: 280, y: y }; }), MID = { x: 0, y: -200 };
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
   var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
   var bot = function (o, h, dim, en) { return D.Person({ x: o.x, y: o.y, role: 'bot', face: 'right', highlight: h, dim: dim, enter: en }); };
@@ -42,7 +43,7 @@
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
 
   // ---- Step 1: three tools ----
-  var A = { user: G.person(-168, -70), agent: G.person(-28, 0), tools: G.tool(112, -70), req: G.form(112, 70) };
+  var A = { user: G.person(-140, -70), agent: G.person(0, 0), tools: G.tool(140, -70), req: G.form(140, 70) };
   function tools(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { ua: D.Connect(A.user, A.agent, { id: 'ua' }) };
@@ -53,10 +54,10 @@
     var over = name(A.user, 'Customer') + name(A.agent, 'Agent');
     if (at(1)) over += name(A.tools, 'Read: bills, status', now(1) ? 'mint' : 'plain');
     if (at(2)) over += name(A.req, 'Request: no money moves', now(2) ? 'sand' : 'plain');
-    over += S({ x: -200, y: -170, text: 'Pay my City Power bill.', from: 'person', tail: 'bl', max: 200 });
-    if (at(3)) over += S({ x: 116, y: -184, text: 'Approve $235.07 to City Power, card ending 4242?', from: 'bot', tail: 'bl', max: 230 });
-    if (at(1)) over += note(b, 1, ROW[3], 'Reads change nothing', 'mint');
-    if (at(2)) over += note(b, 2, ROW[4], 'The third tool only asks', 'violet');
+    over += S({ x: -172, y: -170, text: 'Pay my City Power bill.', from: 'person', tail: 'bl', max: 200 });
+    if (at(3)) over += S({ x: 144, y: -184, text: 'Approve $235.07 to City Power, card ending 4242?', from: 'bot', tail: 'bl', max: 230 });
+    if (at(1)) over += note(b, 1, { x: -280, y: -110 }, 'Reads change nothing', 'mint');  // the bubbles hold the top rows
+    if (at(2)) over += note(b, 2, { x: 280, y: -110 }, 'The third tool only asks', 'violet');
     var k = kit();
     if (now(0)) k.go('ua', 'q', 'req', { duration: 1200 });
     if (now(1)) k.go('at', 't', 'req', { duration: 1100 });
@@ -66,7 +67,7 @@
   }
 
   // ---- Step 2: limits in code ----
-  var B = { agent: G.person(-168, -70), form: G.form(-28, 0), gate: G.gate(112, -70) };
+  var B = { agent: G.person(-140, -28), form: G.form(0, 42), gate: G.gate(140, -28) };
   function limits(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { af: D.Connect(B.agent, B.form, { id: 'af' }) };
@@ -76,10 +77,10 @@
       (at(2) ? D.Gate({ x: B.gate.x, y: B.gate.y, state: 'closed', highlight: now(2), enter: now(2) }) : '');
     var over = name(B.agent, 'Agent') + name(B.form, at(1) ? 'Shape: ok' : 'Strict schema', at(1) ? 'sand' : 'plain');
     if (at(2)) over += P({ x: B.gate.x, y: B.gate.y - 74, text: 'propose(): rules in code', tone: now(2) ? 'mint' : 'plain' });
-    over += S({ x: -190, y: -184, text: 'amount_usd: 12500 for BILL-1001', from: 'bot', tail: 'bl', max: 230 });
-    if (at(1)) over += note(b, 1, ROW[0], 'A number: the schema is happy', 'sand');
-    if (at(2)) over += note(b, 2, ROW[1], 'Owner, amount, date', 'mint');
-    if (at(3)) over += note(b, 3, ROW[2], 'Refused: 1.00 to 235.07', 'danger');
+    over += S({ x: -32, y: -150, text: 'amount_usd: 12500 for BILL-1001', from: 'bot', tail: 'bl', max: 230 });
+    if (at(1)) over += note(b, 1, LROW[0], 'A number: the schema is happy', 'sand');
+    if (at(2)) over += note(b, 2, MID, 'Owner, amount, date', 'mint');
+    if (at(3)) over += note(b, 3, RROW[0], 'Refused: 1.00 to 235.07', 'danger');
     var k = kit();
     if (now(0)) k.go('af', 'a', 'req', { duration: 1100 });
     if (now(2)) k.go('fg', 'f', 'req', { duration: 1100 });
@@ -89,15 +90,15 @@
   }
 
   // ---- Step 3: one key, one payment ----
-  var C = { req: G.form(-168, -70), key: G.key(-168, 70), exec: G.app(-28, 0), pay: dbAt(112, 70) };
+  var C = { req: G.form(-140, -70), key: G.key(-140, 70), exec: G.app(0, 0), pay: dbAt(140, 70) };
   function onekey(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { re: D.Connect(C.req, C.exec, { id: 're' }), ke: D.Connect(C.key, C.exec, { id: 'ke' }), ep: D.Connect(C.exec, C.pay, { id: 'ep', heads: 'both' }) };
     var ents = req(C.req, 'APPROVED', now(0)) + D.Key({ x: C.key.x, y: C.key.y, highlight: now(0) }) + D.App({ x: C.exec.x, y: C.exec.y, highlight: now(1) || now(2) }) + db(C.pay, now(1));
     var over = name(C.req, 'Approved request') + name(C.key, 'Key: BILL-1001:2027-02-20', 'violet') + name(C.exec, 'execute()') + name(C.pay, at(1) ? 'Payments: 1 row' : 'Payments', at(1) ? 'mint' : 'plain');
-    if (at(1)) over += note(b, 1, ROW[0], 'Look up the key first', 'mint');
-    if (at(2)) over += note(b, 2, ROW[1], 'Same values: the first payment', 'mint');
-    if (at(3)) over += note(b, 3, ROW[2], 'New amount, same key: error', 'danger');
+    if (at(1)) over += note(b, 1, LROW[0], 'Look up the key first', 'mint');
+    if (at(2)) over += note(b, 2, MID, 'Same values: the first payment', 'mint');
+    if (at(3)) over += note(b, 3, RROW[0], 'New amount, same key: error', 'danger');
     var k = kit();
     if (now(0)) k.go('ke', 'k', 'msg', { duration: 1100 });
     if (now(1)) k.go('ep', 'w', 'write', { duration: 1100 });
@@ -107,7 +108,7 @@
   }
 
   // ---- Step 4: a crash, then a retry ----
-  var F = { key: G.key(-168, 70), exec: G.app(-28, 0), pay: dbAt(112, 70), first: G.receipt(252, 0) };
+  var F = { key: G.key(-210, 63), exec: G.app(-70, -7), pay: dbAt(70, 63), first: G.receipt(210, -7) };
   function retry(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { ke: D.Connect(F.key, F.exec, { id: 'ke' }), ep: D.Connect(F.exec, F.pay, { id: 'ep' }) };
@@ -117,10 +118,10 @@
       (at(3) ? D.Receipt({ x: F.first.x, y: F.first.y, lines: 2, total: 'repeat', highlight: true, enter: true }) : '');
     var over = name(F.key, 'Same key') + name(F.exec, crashed ? 'Crashed' : 'Restarted', crashed ? 'danger' : 'mint') + name(F.pay, 'Payments: 1 row', 'mint');
     if (at(3)) over += name(F.first, 'The first payment', 'mint');
-    over += note(b, 0, ROW[0], 'The row is already saved', 'sand');
-    if (at(1)) over += note(b, 1, ROW[1], 'The app calls execute() again', 'ink');
-    if (at(2)) over += note(b, 2, ROW[2], 'The key finds the first row', 'mint');
-    if (at(3)) over += note(b, 3, ROW[3], 'One payment, not two', 'violet');
+    over += note(b, 0, LROW[0], 'The row is already saved', 'sand');
+    if (at(1)) over += note(b, 1, LROW[1], 'The app calls execute() again', 'ink');
+    if (at(2)) over += note(b, 2, RROW[0], 'The key finds the first row', 'mint');
+    if (at(3)) over += note(b, 3, RROW[1], 'One payment, not two', 'violet');
     var k = kit();
     if (now(1)) k.go('ke', 'k', 'msg', { duration: 1100 });
     if (now(2)) k.go('ep', 'w', 'req', { duration: 1100 });
@@ -130,7 +131,7 @@
   }
 
   // ---- Step 5: approval with a deadline ----
-  var T = { agent: G.person(-168, -70), req: G.form(-28, 0), owner: G.person(112, -70), other: G.person(252, 0), clock: G.stopwatch(112, 70) };
+  var T = { agent: G.person(-210, -63), req: G.form(-70, 7), owner: G.person(70, -63), other: G.person(210, 7), clock: G.stopwatch(70, 77) };
   function deadline(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { ar: D.Connect(T.agent, T.req, { id: 'ar' }), ro: D.Connect(T.req, T.owner, { id: 'ro', variant: at(3) ? 'cut' : 'solid', heads: 'both' }) };
@@ -143,8 +144,8 @@
     var over = name(T.agent, 'Maker: the model') + name(T.req, 'One request ID', now(1) ? 'violet' : 'plain') + name(T.owner, 'Checker: the holder', 'mint');
     if (at(2)) over += name(T.other, 'Not the holder', 'danger');
     if (at(3)) over += name(T.clock, '15 minutes: EXPIRED', 'danger');
-    if (at(1)) over += note(b, 1, ROW[0], 'Other IDs change nothing', 'violet');
-    if (at(3)) over += note(b, 3, ROW[1], 'Silence never approves', 'mint');
+    if (at(1)) over += note(b, 1, LROW[0], 'Other IDs change nothing', 'violet');
+    if (at(3)) over += note(b, 3, RROW[0], 'Silence never approves', 'mint');
     var k = kit();
     if (now(0)) k.go('ar', 'r', 'write', { duration: 1100 });
     if (now(1)) k.go('ro', 'q', 'req', { duration: 1100 });
@@ -153,7 +154,7 @@
   }
 
   // ---- Step 6: least privilege ----
-  var R = { agent: G.person(-168, -70), req: G.form(-28, 0), gate: G.gate(112, -70), pay: dbAt(252, 0) };
+  var R = { agent: G.person(-210, -21), req: G.form(-70, 49), gate: G.gate(70, -21), pay: dbAt(210, 49) };
   function least(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { ar: D.Connect(R.agent, R.req, { id: 'ar' }) };
@@ -162,10 +163,10 @@
       (at(2) ? D.Gate({ x: R.gate.x, y: R.gate.y, state: 'open', highlight: now(2), enter: now(2) }) + db(R.pay, now(3), now(2)) : '');
     var over = name(R.agent, 'Agent: request only', now(1) ? 'mint' : 'plain') + name(R.req, 'One bill, amount, date');
     if (at(2)) over += P({ x: R.gate.x, y: R.gate.y - 74, text: 'Approved only', tone: 'plain' }) + name(R.pay, 'Cap: $10,000 in code', now(3) ? 'mint' : 'plain');
-    over += S({ x: -200, y: -184, text: 'Prompt: never pay without approval.', from: 'none', tail: 'bl', max: 230 });
-    if (at(1)) over += note(b, 1, ROW[0], 'No tool approves or pays', 'mint');
-    if (at(1)) over += note(b, 1, ROW[1], 'A sentence is not a control', 'danger');
-    if (at(3)) over += note(b, 3, ROW[2], 'Scoped, timed, capped', 'violet');
+    over += S({ x: -122, y: -125, text: 'Prompt: never pay without approval.', from: 'none', tail: 'bl', max: 230 });
+    if (at(1)) over += note(b, 1, LROW[0], 'No tool approves or pays', 'mint');
+    if (at(1)) over += note(b, 1, LROW[1], 'A sentence is not a control', 'danger');
+    if (at(3)) over += note(b, 3, RROW[0], 'Scoped, timed, capped', 'violet');
     var k = kit();
     if (now(0)) k.go('ar', 'r', 'write', { duration: 1100 });
     if (now(2)) k.go('rg', 'g', 'req', { duration: 1100 });
@@ -198,7 +199,7 @@
   window.LESSON_STAGE = {
     id: 'w12d5', title: 'Add tools', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['message', '#efb041', 1], ['write', '#5d5466', 1]],
-    viewBox: [-390, -231, 880, 412],
+    viewBox: [-440, -231, 880, 412],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

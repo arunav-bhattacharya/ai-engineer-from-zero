@@ -9,10 +9,12 @@
     sam: G.person(-168, -84), app: G.app(0, 0), model: G.model(168, -84), hist: G.docs(168, 84),
     tool: G.tool(-168, 84), gate: G.gate(-84, 42), ollama: G.model(-168, 84)
   };
-  // free cells for notes and bubbles (checked against every object's outline)
-  var TOP = { x: 0, y: -152 }, TOP2 = { x: 0, y: -118 }, RT = { x: 326, y: -128 }, RT2 = { x: 326, y: -96 }, RM = { x: 326, y: -36 }, RM2 = { x: 326, y: -4 },
-    HN = { x: 318, y: 84 }, HN2 = { x: 318, y: 116 }, LM = { x: -322, y: 34 }, LM2 = { x: -322, y: 2 }, BOT = { x: 0, y: 152 },
-    SAM_SAY = { x: -300, y: -160 }, BOT_SAY = { x: 276, y: -160 }, UNDER_SAM = { x: -168, y: 18 }, UNDER_MODEL = { x: 168, y: 1 };
+  // free cells for notes and bubbles (checked against every object's outline). Side notes go in two columns at
+  // x -300 and 300, in pairs on one row: the top row (-152, in steps without bubbles) or a middle row (2 or 34).
+  // UNDER_SAM and UNDER_MODEL mirror each other under the two upper names.
+  var TOP = { x: 0, y: -152 }, TOP2 = { x: 0, y: -118 }, TL = { x: -300, y: -152 }, TR = { x: 300, y: -152 },
+    ML = { x: -300, y: 2 }, MR = { x: 300, y: 2 }, LL = { x: -300, y: 34 }, LR = { x: 300, y: 34 },
+    SAM_SAY = { x: -300, y: -160 }, BOT_SAY = { x: 300, y: -160 }, UNDER_SAM = { x: -168, y: 18 }, UNDER_MODEL = { x: 168, y: 18 };
   var STEPS = [
     { t: 'The model forgets between calls', short: 'Resend', sec: 0 },
     { t: 'Resend the whole list', short: 'Roles', sec: 0 },
@@ -72,18 +74,18 @@
       else over += say(SAM_SAY, 'What is my name?', 'ask', 'br', 2);
       over += note(TOP2, b < 2 ? 'turn 1 sends 1 message' : 'turn 2 sends 1 message', 'violet', b < 2 ? 0 : 2);
       if (b === 1) over += say(BOT_SAY, 'Thanks, Sam. Noted: the 20th.', 'bot', 'bl', 1, 200);
-      if (at(1)) over += note(RM, 'the call ends · nothing stays', 'sand', 1);
-      if (at(3)) { over += say(BOT_SAY, 'Sorry, I do not know your name.', 'bad', 'bl', 3, 200); over += note(RM2, 'stateless: it sees one request', 'danger', 3); }
+      if (at(1)) over += note(ML, 'the call ends · nothing stays', 'sand', 1);
+      if (at(3)) { over += say(BOT_SAY, 'Sorry, I do not know your name.', 'bad', 'bl', 3, 200); over += note(MR, 'stateless: it sees one request', 'danger', 3); }
       if (now(0)) { go('sa', 'm', 'msg', { duration: 1000 }); go('am', 'q', 'req', { duration: 1100, delay: 1000 }); }
       if (now(1)) go('am', 'a', 'back', { back: true });
       if (now(2)) { go('sa', 'm', 'msg', { duration: 1000 }); go('am', 'q', 'req', { duration: 1100, delay: 1000 }); }
       if (now(3)) go('am', 'a', 'back', { back: true });
     }
     if (s === 1) {
-      over += note(HN, 'your code keeps every turn', 'violet', 0);
-      if (at(1)) over += note(TOP2, b < 3 ? 'turn 2 sends 3 messages' : 'turn 10 sends 19 messages', b < 3 ? 'violet' : 'danger', b < 3 ? 1 : 3);
+      over += note(LR, 'your code keeps every turn', 'violet', 0);
+      if (at(1)) over += note(TOP, b < 3 ? 'turn 2 sends 3 messages' : 'turn 10 sends 19 messages', b < 3 ? 'violet' : 'danger', b < 3 ? 1 : 3);
       if (b === 2) over += say(BOT_SAY, 'You are Sam, and your bill is due on the 20th.', 'good', 'bl', 2, 210);
-      if (at(3)) over += note(RM, '18 earlier messages, billed again', 'sand', 3);
+      if (at(3)) over += note(LL, '18 earlier messages, billed again', 'sand', 3);
       if (now(0)) { go('ah', 'w', 'write', { duration: 1100 }); }
       if (now(1)) go('am', 'h', 'heavy', { duration: 1500 });
       if (now(2)) { go('am', 'a', 'back', { back: true }); go('ah', 'w', 'write', { duration: 1000, delay: 1300 }); }
@@ -99,18 +101,18 @@
     }
     if (s === 3) {
       over += note(TOP, 'one argument: system="Be brief."', 'violet', 0);
-      if (at(1)) { over += note(RT, 'Claude: system= next to messages', 'mint', 1); }
-      if (at(2)) { over += note(LM2, 'first message: role "system"', 'mint', 2); }
+      if (at(1)) { over += note(MR, 'Claude: system= next to messages', 'mint', 1); }
+      if (at(2)) { over += note(ML, 'first message: role "system"', 'mint', 2); }
       if (at(3)) over += note(TOP2, 'same system prompt every turn', 'sand', 3);
       if (now(1)) { go('am', 'q', 'req', { duration: 1100 }); go('am', 'r', 'mine', { duration: 1100, delay: 250 }); }
       if (now(2)) { go('ao', 'q', 'req', { duration: 1100 }); go('ao', 'r', 'mine', { duration: 1100, delay: 250 }); }
     }
     if (s === 4) {
-      if (b === 0) over += note(RM, 'stop_reason: end_turn', 'mint', 0);
-      if (at(1)) over += note(RM, 'stop_reason: max_tokens', 'danger', 1);
-      if (at(1)) over += note(RM2, 'the text is cut off', 'danger', 1);
-      if (at(2)) { over += note(RT, 'max_tokens: 20', 'ink', 2); over += note(RT2, 'thinking used all 20', 'sand', 2); }
-      if (at(3)) over += note(TOP2, 'check stop_reason, then trust', 'violet', 3);
+      if (b === 0) over += note(ML, 'stop_reason: end_turn', 'mint', 0);
+      if (at(1)) over += note(ML, 'stop_reason: max_tokens', 'danger', 1);
+      if (at(1)) over += note(MR, 'the text is cut off', 'danger', 1);
+      if (at(2)) { over += note(TL, 'max_tokens: 20', 'ink', 2); over += note(TR, 'thinking used all 20', 'sand', 2); }
+      if (at(3)) over += note(TOP, 'check stop_reason, then trust', 'violet', 3);
       if (now(0)) go('am', 'a', 'back', { back: true });
       if (now(1)) go('am', 'a', 'back', { back: true, duration: 900 });
       if (now(2)) go('am', 'a', 'empty', { back: true, duration: 900 });
@@ -118,8 +120,8 @@
     if (s === 5) {
       over += note(TOP, 'system: role · rules · format', 'violet', 0);
       if (at(1)) over += note(TOP2, 'the same on every turn', 'mint', 1);
-      if (at(2)) { over += say(SAM_SAY, 'My balance is $182.40. Due on the 20th.', 'ask', 'br', 2); over += note(UNDER_SAM, 'user turn: data for this request', 'sand', 2); }
-      if (at(3)) over += note(RM, 'the whole folder, every visit', 'ink', 3);
+      if (at(2)) { over += say(SAM_SAY, 'My balance is $182.40. Due on the 20th.', 'ask', 'br', 2); over += note(ML, 'user turn: data for this request', 'sand', 2); }
+      if (at(3)) over += note(MR, 'the whole folder, every visit', 'ink', 3);
       if (now(2)) go('sa', 'm', 'msg', { duration: 1100 });
       if (now(3)) go('am', 'h', 'heavy', { duration: 1500 });
     }
@@ -143,7 +145,7 @@
   window.LESSON_STAGE = {
     id: 'w03d2', title: 'Messages, roles, system prompt', level: 'Beginner',
     legend: [['request', '#f3b47f'], ['reply', '#9fd28f'], ['whole history', '#e8834d', 1], ['system prompt', '#b79ce6'], ['Sam types', '#efb041', 1], ['blocked', '#e5534b', 1]],
-    viewBox: [-434, -201, 880, 365],
+    viewBox: [-440, -201, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

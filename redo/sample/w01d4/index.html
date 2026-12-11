@@ -3115,9 +3115,12 @@ Question: I was charged twice. When do I get my money back?
     docs: G.docs(-336, -112), chunk: G.chunker(-224, -56), embed: G.embedder(-112, 0),
     vdb: G.vdb(0, 56), app: G.app(112, 0), llm: G.model(252, 70), cust: G.person(252, -70)
   };
-  // free cells for notes and bubbles (checked against every object's outline)
-  var NOTE_T = { x: -40, y: -96 }, NOTE_TL = { x: -190, y: -150 }, NOTE_B = { x: 100, y: 152 }, RULE = { x: -336, y: -168 },
-    CUST_SAY = { x: 340, y: -130 }, BOT_SAY = { x: 150, y: -110 }, SRC = { x: 150, y: -76 };
+  // free cells for notes and bubbles (checked against every object's outline). The stage centre is x -30, the middle
+  // of the chain; two notes face each other 150 px either side of it (170 on the bottom row, clear of the Vector DB name), and a lone note sits
+  // on the centre line or mirrors the customer's bubble (RULE).
+  var TOP_C = { x: -30, y: -150 }, TOP_L = { x: -180, y: -150 }, TOP_R = { x: 120, y: -150 }, MID_L = { x: -180, y: -92 },
+    LOW_L = { x: -200, y: 152 }, LOW_R = { x: 140, y: 152 }, RULE = { x: -328, y: -150 },
+    CUST_SAY = { x: 270, y: -130 }, BOT_SAY = { x: 98, y: -110 }, SRC = { x: 120, y: -92 };
   var NAMES = { docs: 'Policy docs', chunk: 'Chunker', embed: 'Embedding model', vdb: 'Vector DB', app: 'Your app', llm: 'LLM', cust: 'Customer' };
   var STEPS = [
     { t: 'The bare bot guesses the fee', short: 'Indexing', sec: 0 },
@@ -3158,7 +3161,7 @@ Question: I was charged twice. When do I get my money back?
       D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', face: 'left', highlight: hi.cust });
     var over = Object.keys(NAMES).map(function (k) {
       var o = O[k], tone = hi[k] ? 'mint' : 'plain';
-      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
+      return P({ x: o.x, y: G.under(o) + (k === 'vdb' ? 11 : 0), text: NAMES[k], tone: tone });  // the drawn cylinder ends 7 px below its outline
     }).join('');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var say = function (where, text, tone, tail, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: tail, enter: now(k) }); };
@@ -3174,32 +3177,32 @@ Question: I was charged twice. When do I get my money back?
     if (s === 1) {
       if (now(1)) { pk = K({ id: 'p1', kind: 'write', shape: 'rect' }); anims.push(['dc', 'p1', { duration: 1400 }]); }
       if (now(2)) { pk = K({ id: 'p2', kind: 'msg' }); anims.push(['ce', 'p2', { duration: 1400 }]); }
-      if (at(2)) over += note(NOTE_TL, 'a few hundred tokens each', 'sand', 2);
+      if (at(2)) over += note(TOP_C, 'a few hundred tokens each', 'sand', 2);
     }
     if (s === 2) {
-      over += note(NOTE_T, '[0.12, -0.48, …] · 768 numbers', 'violet', 0);
-      if (at(1)) over += note(NOTE_B, 'close numbers = close topics', 'sand', 1);
+      over += note(TOP_L, '[0.12, -0.48, …] · 768 numbers', 'violet', 0);
+      if (at(1)) over += note(TOP_R, 'close numbers = close topics', 'sand', 1);
       if (now(2)) { pk = K({ id: 'v1', kind: 'mine' }); anims.push(['ev', 'v1', { duration: 1500 }]); }
     }
     if (s === 3) {
       over += say(CUST_SAY, 'What is the late fee?', 'ask', 'bl', 0);
-      if (at(1)) over += note(NOTE_T, 'same model for the question', 'violet', 1);
-      if (at(2)) over += note(NOTE_B, 'top 2: late fee · refund', 'mint', 2);
+      if (at(1)) over += note(LOW_L, 'same model for the question', 'violet', 1);
+      if (at(2)) over += note(LOW_R, 'top 2: late fee · refund', 'mint', 2);
       if (now(0)) { pk = K({ id: 'q', kind: 'req' }); anims.push(['ca', 'q', { duration: 1200 }]); }
       if (now(2)) { pk = K({ id: 'h', kind: 'msg' }); anims.push(['av', 'h', { duration: 1400, back: true }]); }
     }
     if (s === 4) {
-      over += note(NOTE_B, 'prompt = 2 chunks + the question', 'sand', 0);
-      if (at(1)) over += say(BOT_SAY, 'The late fee is $25.', 'good', 'bl', 1);
+      over += note(MID_L, 'prompt = 2 chunks + the question', 'sand', 0);
+      if (at(1)) over += say({ x: SRC.x, y: BOT_SAY.y - 24 }, 'The late fee is $25.', 'good', 'bl', 1);  // no customer bubble here: one row higher, over its source
       if (at(2)) over += note(SRC, 'source: Late fee policy', 'mint', 2);
       if (now(0)) { pk = K({ id: 'pr', kind: 'msg' }); anims.push(['al', 'pr', { duration: 1300 }]); }
       if (now(1)) { pk = K({ id: 'an', kind: 'back' }) + K({ id: 'an2', kind: 'back' }); anims.push(['al', 'an', { duration: 1100, back: true }], ['ca', 'an2', { duration: 1100, back: true, delay: 1100 }]); }
     }
     if (s === 5) {
       over += say(CUST_SAY, 'I was charged twice.', 'ask', 'bl', 0);
-      if (at(1)) over += note(NOTE_B, 'refund ranked #3 · dropped', 'danger', 1);
+      if (at(1)) over += note(LOW_R, 'refund ranked #3 · dropped', 'danger', 1);
       if (at(2)) over += say(BOT_SAY, 'I do not know.', 'bot', 'bl', 2);
-      if (at(3)) over += note(NOTE_T, 'print(retrieved)', 'ink', 3);
+      if (at(3)) over += note(LOW_L, 'print(retrieved)', 'ink', 3);
       if (now(0)) { pk = K({ id: 'q', kind: 'req' }); anims.push(['ca', 'q', { duration: 1200 }]); }
       if (now(1)) { pk = K({ id: 'h', kind: 'empty' }); anims.push(['av', 'h', { duration: 1400, back: true }]); }
       if (now(2)) { pk = K({ id: 'a', kind: 'back' }) + K({ id: 'a2', kind: 'back' }); anims.push(['al', 'a', { duration: 1100, back: true }], ['ca', 'a2', { duration: 1100, back: true, delay: 1100 }]); }
@@ -3220,7 +3223,7 @@ Question: I was charged twice. When do I get my money back?
   window.LESSON_STAGE = {
     id: 'w01d4', title: 'RAG in one picture', level: 'Beginner',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['chunk', '#efb041', 1], ['vector', '#cbbae6']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-470, -190, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

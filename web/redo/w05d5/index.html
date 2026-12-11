@@ -3127,7 +3127,7 @@ window.afzCprog = function (n, N, show) {
    Each step is a run of beats (content/w05d5.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
-  var at0 = { P: [-350, 35], T: [-238, -21], F: [-126, 35], G: [-14, -21], D: [98, 35], X: [-126, -77], Q: [-224, 84], M: [-56, 0] };
+  var at0 = { P: [-350, 35], T: [-238, -21], F: [-126, 35], G: [-14, -21], D: [98, 35], X: [-126, -77], Q: [-280, 84], M: [-112, 0] };
   var STEPS = [
     { t: 'Search is a sort', short: 'Scores', sec: 0 },
     { t: 'On unit vectors, three scores agree', short: 'Sign', sec: 1 },
@@ -3155,10 +3155,10 @@ window.afzCprog = function (n, N, show) {
       if (now(3)) pts.push({ u: 70, v: -14, color: RED, label: 'B: long', tx: 30, hi: true });
       ents += D.Person({ x: you.x, y: you.y }) + D.MeaningMap({ x: map.x, y: map.y, s: 64, points: pts, arrows: pts.map(function (p, i) { return i; }), angle: now(0) ? [0, 1] : null });
       over_ += name(you, 'Question') + P({ x: map.x + 96, y: map.y + 84, text: 'Meaning map', tone: 'plain' });
-      over_ += note(-60, -150, 'cosine: only the angle · 1 = same direction', 'violet', 0);
-      if (at(1)) over_ += note(280, -110, 'unit vectors: dot product = cosine', 'mint', 1);
-      if (at(2)) over_ += note(280, -70, 'Euclidean: gap squared = 2 minus 2 cosine', 'sand', 2);
-      if (at(3)) over_ += note(280, -30, 'raw: B scores 3, A scores 0.9', 'danger', 3);
+      over_ += note(-60, -120, 'cosine: only the angle · 1 = same direction', 'violet', 0);
+      if (at(1)) over_ += note(220, -110, 'unit vectors: dot product = cosine', 'mint', 1);
+      if (at(2)) over_ += note(220, -70, 'Euclidean: gap squared = 2 minus 2 cosine', 'sand', 2);
+      if (at(3)) over_ += note(220, -30, 'raw: B scores 3, A scores 0.9', 'danger', 3);
       if (now(0)) go('q', 'p', 'req');
       return out(L, ents, over_);
     }
@@ -3177,7 +3177,7 @@ window.afzCprog = function (n, N, show) {
         D.Docs({ x: O.r.x, y: O.r.y, count: 5, highlight: now(2) });
       over_ += name(you, 'Question') + name(O.t, 'Chunk vectors') + name(O.f, 'HNSW index', now(1) ? 'mint' : 'plain') +
         P({ x: O.x.x - 96, y: O.x.y + 20, text: 'Exact search', tone: now(0) ? 'mint' : 'plain' }) + name(O.r, at(2) ? '4 of 5 match' : 'Top 5', at(2) ? 'sand' : 'plain');
-      over_ += note(-60, -150, 'exact search scores every vector: the truth', 'violet', 0);
+      over_ += note(-60, -120, 'exact search scores every vector: the truth', 'violet', 0);
       if (at(1)) over_ += note(280, -110, 'HNSW skips most vectors: fast, can miss', 'sand', 1);
       if (at(2)) over_ += note(280, -70, 'recall@5 = 4 / 5 = 80%', 'mint', 2);
       if (at(3)) over_ += note(280, -30, 'bigger hnsw.ef_search: better recall, slower', 'ink', 3);
@@ -3213,7 +3213,7 @@ window.afzCprog = function (n, N, show) {
       P({ x: O.g.x, y: O.g.y - 44, text: s === 4 && at(3) ? 'Threshold 0.55' : 'Threshold', tone: shut ? 'mint' : 'plain' }) +
       name(O.d, shut ? 'I do not know' : 'Prompt', shut ? 'mint' : s === 2 && now(3) || s === 4 && now(0) ? 'danger' : 'plain');
     if (s === 0) {
-      over_ += note(-60, -150, 'same model and prefix as the index', 'violet', 0);
+      over_ += note(-60, -120, 'same model and prefix as the index', 'violet', 0);
       if (at(1)) over_ += note(280, -110, 'matrix @ q: one score per row', 'mint', 1);
       if (at(2)) over_ += note(280, -70, 'sort best first, keep the top k', 'sand', 2);
       if (at(3)) over_ += note(280, -30, 'drop each score below the minimum', 'ink', 3);
@@ -3223,7 +3223,7 @@ window.afzCprog = function (n, N, show) {
       if (now(3)) { go('fg', 'r', 'mine', { duration: 900 }); go('gd', 'r2', 'back', { duration: 900, delay: 900 }); }
     }
     if (s === 2) {
-      over_ += note(-60, -150, 'similarity: 0.96 · 0.80 · 0.36 · high first', 'violet', 0);
+      over_ += note(-60, -120, 'similarity: 0.96 · 0.80 · 0.36 · high first', 'violet', 0);
       if (at(1)) over_ += note(280, -110, '<=> distance: 0.04 · 0.20 · 0.64 · low first', 'sand', 1);
       if (at(2)) over_ += note(280, -70, 'similarity above 0.5: A and B stay', 'mint', 2);
       if (at(3)) over_ += note(280, -30, 'distance above 0.5: only C, the worst', 'danger', 3);
@@ -3232,7 +3232,7 @@ window.afzCprog = function (n, N, show) {
       if (now(3)) { go('fg', 'r', 'poison', { duration: 900 }); go('gd', 'r2', 'poison', { duration: 900, delay: 900 }); }
     }
     if (s === 3) {
-      over_ += note(-60, -150, 'k = 1: one miss, and the answer is gone', 'danger', 0);
+      over_ += note(-60, -120, 'k = 1: one miss, and the answer is gone', 'danger', 0);
       if (at(1)) over_ += note(280, -110, 'k = 20: longer prompts, more cost, more noise', 'sand', 1);
       if (at(2)) over_ += note(280, -70, 'LangChain4j 3 · Spring AI 4 · Quarkus 5', 'ink', 2);
       if (at(3)) over_ += note(280, -30, 'start at 3 to 5, then measure', 'mint', 3);
@@ -3240,7 +3240,7 @@ window.afzCprog = function (n, N, show) {
       if (now(3)) { go('fg', 'r', 'mine', { duration: 900 }); go('gd', 'r2', 'back', { duration: 900, delay: 900 }); }
     }
     if (s === 4) {
-      over_ += note(-60, -150, 'no threshold: off-topic questions still get k chunks', 'danger', 0);
+      over_ += note(-60, -120, 'no threshold: off-topic questions still get k chunks', 'danger', 0);
       if (at(1)) over_ += note(280, -110, 'a threshold drops weak chunks', 'mint', 1);
       if (at(2)) over_ += note(280, -70, 'same words: ada-002 about 0.85 · v3 about 0.45', 'sand', 2);
       if (at(3)) over_ += note(280, -30, 'yours 0.62 to 0.81 · others 0.31 to 0.48', 'ink', 3);

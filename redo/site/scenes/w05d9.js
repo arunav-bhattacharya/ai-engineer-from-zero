@@ -24,7 +24,7 @@
     var pk = '', anims = [], ents = '', over_ = '', L = {};
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); };
-    var notes = function (list) { list.forEach(function (n, k) { if (at(k)) over_ += note(k ? 280 : -60, k ? -150 + 40 * k : -150, n[0], n[1], k); }); };
+    var notes = function (list) { list.forEach(function (n, k) { if (at(k)) over_ += note(k ? 280 : -60, k ? -150 + 40 * k : -120, n[0], n[1], k); }); };
 
     if (s === 0) {
       var A = G.app(-336, -28), W = G.ledger(-224, 28), Sg = G.table(-112, -28, 4, 3), Sl = G.vdb(0, 28);
@@ -92,7 +92,7 @@
     }
 
     if (s === 3) {
-      var Ap = G.app(-336, -28), S1 = G.vdb(-224, 28), S2 = G.vdb(-224, -84), F = G.funnel(-112, -28), Gt = G.gate(0, 28), Hd = G.docs(84, -14);
+      var Ap = G.app(-336, -14), S1 = G.vdb(-224, 42), S2 = G.vdb(-224, -70), F = G.funnel(-112, -14), Gt = G.gate(0, 42), Hd = G.docs(84, 0);
       var filt = at(2);
       L.a1 = D.Connect(Ap, S1, { id: 'a1', variant: 'solid' });
       L.a2 = D.Connect(Ap, S2, { id: 'a2', variant: 'solid' });

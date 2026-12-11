@@ -1,17 +1,20 @@
 /* w03d5 · Errors, retries, rate limits: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    Your code is the hub at (0, 0). The dispute notes lie 12 cells along -U (up-left) and Claude sits 12 cells along V (up-right).
    The lower-left spot (12 cells along -V) holds the on-call engineer, then the bucket of request slots, then Ollama.
-   The case system lies 12 cells along U in the idempotency step. An hourglass waits beside your code in the SDK step.
+   The case system lies 12 cells along U in the idempotency step. An hourglass waits under your code, on the centre line, in the SDK step.
    Each step is a run of beats (content/w03d5.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var O = {
     notes: G.docs(-168, -84), app: G.app(0, 0), model: G.model(168, -84), eng: G.person(-168, 84), bucket: G.bucket(-168, 84),
-    ollama: G.model(-168, 84), cases: G.dot(168, 84, 34), glass: G.hourglass(-112, 56)
+    ollama: G.model(-168, 84), cases: G.dot(168, 84, 34), glass: G.hourglass(0, 98)
   };
   // free cells for notes (checked against every object's outline)
   var TOP = { x: 0, y: -152 }, TOP2 = { x: 0, y: -118 }, RT = { x: 316, y: -128 }, RT2 = { x: 316, y: -96 }, RM = { x: 316, y: -36 }, RM2 = { x: 316, y: -4 },
-    RB = { x: 318, y: 150 }, LM = { x: -322, y: 34 }, LM2 = { x: -322, y: 2 }, LT = { x: -322, y: -30 }, LW = { x: -300, y: 34 }, BOT = { x: 0, y: 152 };
+    RB = { x: 318, y: 150 }, LM = { x: -322, y: 34 }, LM2 = { x: -322, y: 2 }, LT = { x: -322, y: -30 }, LW = { x: -300, y: 34 }, BOT = { x: 0, y: 152 },
+    LTOP = { x: -316, y: -128 }, RQ = { x: 250, y: 56 }, BL1 = { x: -250, y: 56 }, BL2 = { x: -250, y: 88 }, BL3 = { x: -250, y: 120 }, BR2 = { x: 250, y: 88 },
+    // mirror pairs: the same row, the same distance left and right of the centre
+    UL = { x: -300, y: -128 }, UR = { x: 300, y: -128 }, ML = { x: -300, y: 2 }, MR = { x: 300, y: 2 }, ML2 = { x: -300, y: 34 }, MR2 = { x: 300, y: 34 }, BOT2 = { x: 0, y: 188 };
   var STEPS = [
     { t: 'Who has to act?', short: 'The SDK', sec: 0 },
     { t: 'What the SDK already does', short: 'The bucket', sec: 1 },
@@ -60,6 +63,8 @@
     if (wait) names.glass = 'Backoff';
     var over = Object.keys(names).map(function (k) {
       var o = O[k], y = G.under(o), x = o.x, p;
+      if (k === 'cases') y += 7;  // clear of the drum
+      if (k === 'glass') y -= 4;  // room for the note under it
       p = P({ x: x, y: y, text: names[k], tone: hi[k] ? 'mint' : 'plain' });
       return ((k === 'eng' && dimEng) || (k === 'ollama' && dimOl)) ? '<g opacity=".35">' + p + '</g>' : p;
     }).join('');
@@ -69,58 +74,58 @@
     var tries = function (link, n, gap) { for (var i = 0; i < n; i++) { go(link, 'q' + i, 'req', { duration: 800, delay: i * gap }); go(link, 'x' + i, 'poison', { back: true, duration: 700, delay: i * gap + 800 }); } };
     if (s === 0) {
       over += note(TOP2, 'who has to act before a retry can work?', 'violet', 0);
-      if (at(1)) over += note(RT, '400: you fix the request', 'danger', 1);
-      if (at(2)) over += note(RT2, '529 overloaded: wait, then retry', 'sand', 2);
-      if (at(3)) over += note(RM, '429 spend cap: a human acts', 'violet', 3);
+      if (at(1)) over += note(UR, '400: you fix the request', 'danger', 1);
+      if (at(2)) over += note(UL, '529 overloaded: wait, then retry', 'sand', 2);
+      if (at(3)) over += note(RQ, '429 spend cap: a human acts', 'violet', 3);
       if (now(0)) { go('na', 'n', 'msg', { duration: 900 }); go('am', 'q', 'req', { duration: 1000, delay: 900 }); }
       if (b >= 1 && b <= 3) go('am', 'x', 'poison', { back: true, duration: 1000 });
       if (now(3)) go('ae', 'a', 'msg', { duration: 1000, delay: 1000 });
     }
     if (s === 1) {
       over += note(TOP2, 'the SDK retries twice by default', 'violet', 0);
-      if (at(1)) { over += note(RT, 'retry-after, if the server sends it', 'mint', 1); over += note(RT2, 'else 0.5 s, doubled, up to 8 s', 'sand', 1); }
-      if (at(2)) over += note(LM2, 'default timeout: 10 minutes', 'danger', 2);
-      if (at(2)) over += note(LW, 'Anthropic(timeout=20.0, max_retries=0)', 'ink', 2);
-      if (at(3)) over += note(BOT, 'OverloadedError: its own class, not an InternalServerError', 'danger', 3);
+      if (at(1)) { over += note(MR, 'retry-after, if the server sends it', 'mint', 1); over += note(MR2, 'else 0.5 s, doubled, up to 8 s', 'sand', 1); }
+      if (at(2)) over += note(ML, 'default timeout: 10 minutes', 'danger', 2);
+      if (at(2)) over += note(ML2, 'Anthropic(timeout=20.0, max_retries=0)', 'ink', 2);
+      if (at(3)) over += note(BOT2, 'OverloadedError: its own class, not an InternalServerError', 'danger', 3);
       if (now(0)) tries('am', 3, 1700);
       if (now(1)) tries('am', 2, 2000);
       if (now(3)) go('am', 'x', 'poison', { back: true, duration: 1000 });
     }
     if (s === 2) {
       var slots = b === 0 ? 5 : b === 1 ? 4 : b === 2 ? 0 : 5;
-      over += note(LM2, 'slots left: ' + slots + ' of 5', slots ? 'mint' : 'danger', b);
+      over += note(ML, 'slots left: ' + slots + ' of 5', slots ? 'mint' : 'danger', b);
       over += note(TOP2, 'refills about 1 slot per second', 'violet', 0);
-      if (at(1)) over += note(RT, 'steady: 1 a second, never empty', 'mint', 1);
-      if (at(2)) over += note(RT2, 'a burst of 30 in 2 s: 429', 'danger', 2);
-      if (at(3)) over += note(LM, '60 a minute can mean 1 a second', 'sand', 3);
+      if (at(1)) over += note(MR, 'steady: 1 a second, never empty', 'mint', 1);
+      if (at(2)) over += note(MR2, 'a burst of 30 in 2 s: 429', 'danger', 2);
+      if (at(3)) over += note(ML2, '60 a minute can mean 1 a second', 'sand', 3);
       if (now(1)) for (var i = 0; i < 3; i++) { go('ba', 's' + i, 'mine', { duration: 700, delay: i * 1400 }); go('am', 'q' + i, 'req', { duration: 700, delay: i * 1400 + 700 }); }
       if (now(2)) { for (var j = 0; j < 5; j++) go('ba', 's' + j, 'mine', { duration: 600, delay: j * 160 }); go('am', 'x', 'poison', { back: true, duration: 900, delay: 1300 }); }
     }
     if (s === 3) {
       over += note(TOP2, 'model call: no side effect, retry freely', 'mint', 0);
-      if (at(1)) over += note(RM2, 'timeout, but the case exists', 'danger', 1);
-      if (at(2)) over += note(RB, 'key: wf-8812:open_case', 'ink', 2);
+      if (at(1)) over += note(MR, 'timeout, but the case exists', 'danger', 1);
+      if (at(2)) over += note(ML2, 'key: wf-8812:open_case', 'ink', 2);
       if (at(2)) over += note(BOT, 'same key: the first case comes back', 'mint', 2);
-      if (at(3)) over += note(LM2, 'one label · one case · one bill', 'violet', 3);
+      if (at(3)) over += note(ML, 'one label · one case · one bill', 'violet', 3);
       if (now(0)) { go('am', 'q', 'req', { duration: 1000 }); go('am', 'r', 'back', { back: true, duration: 1000, delay: 1100 }); }
       if (now(1)) { go('ac', 'c', 'write', { duration: 1000 }); go('ac', 'x', 'poison', { back: true, duration: 900, delay: 1100 }); }
       if (now(2)) { go('ac', 'c', 'write', { duration: 1000 }); go('ac', 'r', 'back', { back: true, duration: 900, delay: 1100 }); }
     }
     if (s === 4) {
-      over += note(LT, 'SDK: 3 tries', 'violet', 0);
-      over += note(LM2, 'your loop: 3 tries', 'violet', 0);
-      over += note(LM, 'Temporal: 3 tries', 'violet', 0);
-      if (at(1)) over += note(RT, '1 user request: 27 calls', 'danger', 1);
+      over += note(BL1, 'SDK: 3 tries', 'violet', 0);
+      over += note(BL2, 'your loop: 3 tries', 'violet', 0);
+      over += note(BL3, 'Temporal: 3 tries', 'violet', 0);
+      if (at(1)) over += note(BR2, '1 user request: 27 calls', 'danger', 1);
       if (at(2)) over += note(TOP2, 'keep one layer: retry-after, or full jitter', 'mint', 2);
-      if (at(3)) over += note(RM2, 'cap tries and time · budget about 10%', 'sand', 3);
+      if (at(3)) over += note(BOT, 'cap tries and time · budget about 10%', 'sand', 3);
       if (b < 2) tries('am', b === 0 ? 3 : 6, b === 0 ? 1500 : 700);
       if (now(2)) tries('am', 2, 2200);
     }
     if (s === 5) {
       over += note(TOP2, 'MAX_TRIES = 4 · full jitter', 'violet', 0);
-      if (at(1)) over += note(RT, 'spend cap: stop at once', 'violet', 1);
-      if (at(2)) over += note(RT2, '400, 401: log request_id, fail fast', 'danger', 2);
-      if (at(3)) over += note(LM, 'fallback: llm.chat() on Ollama', 'mint', 3);
+      if (at(1)) over += note(MR, 'spend cap: stop at once', 'violet', 1);
+      if (at(2)) over += note(MR2, '400, 401: log request_id, fail fast', 'danger', 2);
+      if (at(3)) over += note(ML, 'fallback: llm.chat() on Ollama', 'mint', 3);
       if (now(0)) tries('am', 3, 1800);
       if (now(1) || now(2)) go('am', 'x', 'poison', { back: true, duration: 1000 });
       if (now(3)) { go('ao', 'q', 'req', { duration: 1000 }); go('ao', 'r', 'back', { back: true, duration: 1000, delay: 1100 }); }
@@ -148,7 +153,7 @@
   window.LESSON_STAGE = {
     id: 'w03d5', title: 'Errors, retries, rate limits', level: 'Beginner',
     legend: [['note or alert', '#efb041', 1], ['request', '#f3b47f'], ['reply', '#9fd28f'], ['error', '#e5534b', 1], ['slot', '#b79ce6'], ['case write', '#5d5466', 1]],
-    viewBox: [-433, -168, 880, 365],
+    viewBox: [-440, -158, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

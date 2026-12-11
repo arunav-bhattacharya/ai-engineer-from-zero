@@ -1,6 +1,6 @@
 /* w05d7 · Build: first RAG bot, part 2: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    Step 0: question P -(V)-> ask.py A, smoke.py S -(U)-> A; A -(V)-> index T (retrieve) and A -(U)-> answer R.
-   Step 1: rules S -(U)-> model M, and blocks C -(V)-> M (question P -(V)-> C); M -(V)-> answer R.
+   Step 1: rules S -(U)-> model M, and blocks C -(V)-> M (question P -(V)-> C); M -(U)-> answer R.
    Step 2 is flat (grid: false): a Flowchart, because the refusal has two checks in order (code, then the model) and
    three endings. Step 3: one zigzag chain, 8 cells a hop: question -(V)-> index -(U)-> hit list -(V)-> model -(U)->
    answer; the sources run from the hit list to the answer with one bend.
@@ -57,7 +57,7 @@
     var pk = '', anims = [], ents = '', over_ = '', L = {};
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); };
-    var notes = function (list) { list.forEach(function (n, k) { if (at(k)) over_ += note(k ? 280 : -60, k ? -150 + 40 * k : -150, n[0], n[1], k); }); };
+    var notes = function (list, nx) { list.forEach(function (n, k) { if (at(k)) over_ += note(k ? nx : -60, k ? -150 + 40 * k : -150, n[0], n[1], k); }); };  // nx: the note column of this step, so the step sits centred
 
     if (s === 0) {
       var Q = G.person(-350, 35), S = G.form(-350, -77), A = G.app(-238, -21), T = G.table(-126, -77, 4, 3), R = G.receipt(-126, 35);
@@ -71,7 +71,7 @@
       over_ += name(Q, 'Question') + P({ x: S.x, y: S.y - 30, text: 'smoke.py', tone: now(3) ? 'mint' : 'plain' }) + name(A, 'ask.py', now(0) ? 'violet' : 'plain') +
         P({ x: T.x, y: T.y - 34, text: 'retrieve(): hits', tone: now(2) ? 'mint' : 'plain' }) + name(R, '(text, hits)', now(1) ? 'mint' : 'plain');
       notes([['two files join rag/: ask.py and smoke.py', 'violet'], ['answer(question) returns (text, hits)', 'mint'],
-        ['a hit: one chunk from retrieve(), with its score', 'sand'], ['smoke.py: 8 questions, the expected doc?', 'ink']]);
+        ['a hit: one chunk from retrieve(), with its score', 'sand'], ['smoke.py: 8 questions, the expected doc?', 'ink']], 252);
       if (now(0)) go('qa', 'q', 'req');
       if (now(1)) go('ar', 'r', 'back');
       if (now(2)) { go('at', 'q', 'req', { duration: 800 }); go('at', 'r', 'back', { duration: 800, delay: 800, back: true }); }
@@ -80,7 +80,7 @@
     }
 
     if (s === 1) {
-      var Sy = G.form(-238, -77), C = G.chunks(-238, 35, 2), Q1 = G.person(-350, 91), M = G.model(-126, -21), R1 = G.receipt(-14, -77);
+      var Sy = G.form(-210, -91), C = G.chunks(-210, 21, 2), Q1 = G.person(-322, 77), M = G.model(-98, -35), R1 = G.receipt(14, 21);
       L.sm = D.Connect(Sy, M, { id: 'sm', variant: now(1) ? 'dashed' : 'solid' });
       L.qc = D.Connect(Q1, C, { id: 'qc', variant: at(1) ? 'solid' : 'dashed' });
       L.cm = D.Connect(C, M, { id: 'cm', variant: at(1) ? 'solid' : 'dashed' });
@@ -91,7 +91,7 @@
       over_ += P({ x: Sy.x - 70, y: Sy.y + 20, text: 'System prompt', tone: now(0) ? 'violet' : 'plain' }) + P({ x: C.x - 30, y: C.y + 56, text: 'User message: [1] [2]', tone: now(1) ? 'violet' : 'plain' }) +
         name(Q1, 'Can I pay with a credit card?') + name(M, 'Chat model', now(3) ? 'mint' : 'plain') + P({ x: R1.x + 70, y: R1.y + 20, text: 'Answer', tone: 'plain' });
       notes([['the rules: the same for every question', 'violet'], ['[1] (source > heading), then Question:', 'ink'],
-        ['only blocks · cite [n] · one refusal · under 80 words', 'sand'], ['temperature=0: the most likely token, best effort', 'mint']]);
+        ['only blocks · cite [n] · one refusal · under 80 words', 'sand'], ['temperature=0: the most likely token, best effort', 'mint']], 250);
       if (now(0)) go('sm', 'p', 'msg');
       if (now(1)) { go('qc', 'q', 'req', { duration: 800 }); go('cm', 'p', 'mine', { duration: 800, delay: 800 }); }
       if (now(2)) go('sm', 'p', 'msg');
@@ -117,7 +117,7 @@
         P({ x: R2.x + 76, y: R2.y + 20, text: cite3 ? 'cites [3]?' : 'Answer [1]', tone: cite3 ? 'danger' : 'plain' });
       if (at(3)) over_ += P({ x: 30, y: 128, text: '[1] payment-methods.md > Not accepted (score 0.74)', tone: 'mint' });
       notes([['you sent 2 blocks · the reply cites [1] and [3]', 'danger'], ['the model writes [n] like any other words', 'sand'],
-        ['print the sources from your own hit list', 'mint'], ['one line per hit: doc > heading (score)', 'ink']]);
+        ['print the sources from your own hit list', 'mint'], ['one line per hit: doc > heading (score)', 'ink']], 280);
       if (now(0)) go('mr', 'r', 'poison');
       if (now(2) || now(3)) go('hr', 'p', 'back');
       return out(L, ents, over_);
@@ -135,7 +135,7 @@
       over_ += P({ x: Q4.x + 30, y: G.under(Q4), text: 'How much is the late fee?', tone: 'plain' }) + P({ x: T4.x, y: T4.y - 34, text: 'nomic-embed-text (meta.json)', tone: now(1) ? 'mint' : 'plain' }) + name(A4, 'ask.py') +
         P({ x: Lo.x, y: G.under(Lo), text: full ? 'Ollama: prompt cut' : 'Ollama · 4096', tone: full ? 'danger' : now(2) ? 'sand' : 'plain' }) + P({ x: Cl.x + 70, y: Cl.y + 10, text: 'Claude', tone: now(0) ? 'violet' : 'plain' });
       notes([['LLM_PROVIDER picks the chat model', 'violet'], ['meta.json keeps the embeddings: same sources', 'mint'],
-        ['under 24 GB of GPU memory: about 4,000 tokens', 'sand'], ['20 chunks: about 4,000 tokens · cut, no warning', 'danger']]);
+        ['under 24 GB of GPU memory: about 4,000 tokens', 'sand'], ['20 chunks: about 4,000 tokens · cut, no warning', 'danger']], 266);
       if (now(0)) go('ac', 'p', 'req');
       if (now(1)) go('qt', 'q', 'req');
       if (now(2)) go('al', 'p', 'req');
@@ -144,7 +144,7 @@
     }
 
     // s === 5: the smoke test
-    var Sm = G.app(-336, -28), G5 = G.gate(-224, 28), Res = G.table(-112, -28, 8, 3);
+    var Sm = G.app(-364, 14), G5 = G.gate(-252, 70), Res = G.table(-140, 14, 8, 3);
     var stat = [['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'bad'], ['ok', 'bad', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok'], ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'bad'], ['bad', 'bad', 'bad', 'bad', 'bad', 'bad', 'bad', 'ok']][b];
     L.sg = D.Connect(Sm, G5, { id: 'sg', variant: 'solid' });
     L.gr = D.Connect(G5, Res, { id: 'gr', variant: 'solid' });
@@ -153,7 +153,7 @@
     over_ += name(Sm, 'smoke.py') + P({ x: G5.x, y: G5.y - 44, text: now(3) ? 'MIN_SCORE 0.9' : 'MIN_SCORE', tone: now(3) ? 'danger' : now(2) ? 'sand' : 'plain' }) +
       P({ x: Res.x + 100, y: Res.y + 30, text: now(3) ? '1/8 passed' : now(1) ? 'MISS: a real question' : now(2) ? 'MISS: off-topic' : '7/8 passed', tone: now(3) || now(1) || now(2) ? 'danger' : 'mint' });
     notes([['PASS: the expected doc is among the hits', 'mint'], ['MISS, real question: the right chunk scored too low', 'sand'],
-      ['MISS, off-topic question: MIN_SCORE is too low', 'sand'], ['MIN_SCORE 0.9: it looks like a broken bot', 'danger']]);
+      ['MISS, off-topic question: MIN_SCORE is too low', 'sand'], ['MIN_SCORE 0.9: it looks like a broken bot', 'danger']], 244);
     if (now(0)) { go('sg', 'q', 'req', { duration: 800 }); go('gr', 'r', 'back', { duration: 800, delay: 800 }); }
     if (now(3)) go('sg', 'q', 'poison');
     return out(L, ents, over_);

@@ -3336,6 +3336,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
    The runner is the hub. The test set feeds it along U: Set -(U, 8 cells)-> Runner. It calls the bot only through the
    adapter, on one V line: Runner -(V, 6)-> Adapter -(V, 6)-> Bot. It scores along U and gates along V:
    Runner -(U, 8)-> Scorecard -(V, 8)-> Gate. It saves each run down the -V line: Runner -(-V, 8)-> Results.
+   The bot line and the gate reach right of the runner, so the viewBox centres the whole composition (x = 56), not the runner.
    Step 5 is flat (grid: false): the reading order of the scorecard has six ordered parts, more than iso shows well.
    In the last step the runner is grid.py: the scorecard becomes a table of 24 rows, and the gate a podium.
    Each step is a run of beats (content/w07d7.tour.json): scene(step, beat) draws the moment a beat is spoken. */
@@ -3344,11 +3345,11 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
   var O = {
     set: G.table(-168, -28, 6, 3), run: G.app(-56, 28), ad: G.socket(28, -14, 2), bot: G.person(112, -56),
     form: G.form(56, 84), gate: G.gate(168, 28), log: G.ledger(-168, 84), dice: G.dice(238, -63),
-    grid: G.table(56, 84, 6, 4), pod: G.podium(168, 28), judge: G.scales(308, 70), watch: G.stopwatch(322, 49), coins: G.coins(322, 105, 2)
+    grid: G.table(56, 84, 6, 4), pod: G.podium(168, 28), judge: G.scales(308, 70), watch: G.stopwatch(322, 35), coins: G.coins(322, 91, 2)
   };
   // free cells for notes (checked against every object's outline and name pill)
-  var TOP = { x: 0, y: -164 }, TOP2 = { x: 0, y: -132 }, R1 = { x: 300, y: -160 }, R2 = { x: 300, y: -128 }, R3 = { x: 300, y: -96 },
-    LOW = { x: 270, y: 160 }, LEFT = { x: -300, y: -110 }, LEFT2 = { x: -300, y: -78 };
+  var TOP = { x: -30, y: -164 }, TOP2 = { x: -30, y: -132 }, R1 = { x: 270, y: -160 }, R2 = { x: 270, y: -128 }, R3 = { x: 270, y: -96 },
+    LOW = { x: 270, y: 160 }, LEFT = { x: -214, y: -110 }, LEFT2 = { x: -214, y: -78 };
   var STEPS = [
     { t: 'One command runs the whole suite', short: 'Adapter', sec: 0 },
     { t: 'Only the adapter knows your bot', short: 'Trials', sec: 1 },
@@ -3382,8 +3383,8 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
     var go = function (k, id, o) { pk += K({ id: id, kind: 'msg' }); anims.push(['t' + k, id, Object.assign({ duration: 900 }, o || {})]); };
     if (b === 1) { go(0, 'p0'); go(1, 'p1', { delay: 900 }); }
     if (b === 2) { go(2, 'p2'); go(3, 'p3', { delay: 900 }); go(4, 'p4', { delay: 1800 }); }
-    var ents = D.Tiles({ x: 0, y: -134, w: 172, h: 86, gap: 46, gapY: 56, cols: 3, idp: 't', steps: TILES, active: act, fade: b > 0 });
-    var over = note({ x: 0, y: 150 }, b === 0 ? 'the big number comes last' : b === 1 ? 'the lines that name cases come first' : 'last: the pass rate, with its margin', b === 0 ? 'sand' : 'mint', true);
+    var ents = D.Tiles({ x: 56, y: -134, w: 172, h: 86, gap: 46, gapY: 56, cols: 3, idp: 't', steps: TILES, active: act, fade: b > 0 });
+    var over = note({ x: 56, y: 150 }, b === 0 ? 'the big number comes last' : b === 1 ? 'the lines that name cases come first' : 'last: the pass rate, with its margin', b === 0 ? 'sand' : 'mint', true);
     return { links: '', ents: ents, packets: pk, over: over, anims: anims, grid: false,
       label: 'The scorecard of the suite, read from the top, as six numbered cards in two rows: FAIL lines, check rates, tag rates, FLIP lines, the judge line, and last the pass rate with its margin.' };
   }
@@ -3509,7 +3510,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
   window.LESSON_STAGE = {
     id: 'w07d7', title: 'Build: eval suite for your bot', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['test case', '#b79ce6'], ['score', '#efb041', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-384, -190, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

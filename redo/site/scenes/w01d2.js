@@ -2,7 +2,8 @@
    The chat hub has the shape of w01d5, 8 cells further left: Customer -(-V, 10 cells)-> App, App -(U, 10)-> LLM.
    The policy doc feeds the app along U (10 cells). Training runs along the bottom: Globe -(U, 12)-> Hourglass -(V, 6)-> LLM.
    The hosted server sits on the LLM's U line (8 cells). Each object shows only in the steps that need it.
-   Tokens and scores are pills: a token row at the top left, the scores in a column to the right of the LLM.
+   Tokens and scores are pills: a token row at the top left, the scores in a column that ends at y 132, right of the LLM
+   (left of the app in step 4, which has no token row).
    Each step is a run of beats (content/w01d2.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -11,7 +12,7 @@
     docs: G.docs(-224, -84), globe: G.globe(-196, 14), hour: G.hourglass(-28, 98), srv: G.server(168, 112, 40)
   };
   var CUST_SAY = { x: 188, y: -162 }, BOT_SAY = { x: 206, y: -114 }, BOT_SAY2 = { x: 206, y: -62 };
-  var ROW1 = -150, ROW2 = -116, COL = 250, SC = [2, 32, 62], NOTE_L = { x: -236, y: 150 };
+  var ROW1 = -140, ROW2 = -106, COL = 250, SC = [42, 72, 102, 132], NOTE_L = { x: -236, y: 150 };
   var NAMES = { app: 'Your app', cust: 'Customer', llm: 'LLM', docs: 'Fee policy', globe: 'Training text', hour: 'Training', srv: 'Hosted server' };
   var STEPS = [
     { t: 'The model never sees a word', short: 'The loop', sec: 0 },
@@ -62,8 +63,8 @@
     if (s === 0) {
       over += note(-84, -74, 'Your late fee is $25', 'plain', 0);
       if (at(1)) over += note(-300, ROW1 - 30, 'tokenizer: text → tokens', 'ink', 1) + row(TOKS, ROW1, 'sand', 1);
-      if (at(2)) over += row(IDS, ROW2, 'violet', 2) + note(COL, SC[0], 'the model sees: 7120 3389 11307 …', 'violet', 2);
-      if (at(3)) over += note(COL, SC[1], 'bill and limits: counted in tokens', 'sand', 3);
+      if (at(2)) over += row(IDS, ROW2, 'violet', 2) + note(COL, SC[2], 'the model sees: 7120 3389 11307 …', 'violet', 2);
+      if (at(3)) over += note(COL, SC[3], 'bill and limits: counted in tokens', 'sand', 3);
       if (now(2)) go('al', 'm', 'msg');
     }
     if (s === 1 || s === 2) {
@@ -72,13 +73,13 @@
       if (s === 1) {
         over += note(-300, ROW1 - 30, 'the text so far', 'ink', 0) + row(at(3) ? base.concat(['" on"']) : base, ROW1, 'sand', at(3) ? 3 : 0, at(3));
         if (at(1)) over += note(COL, SC[0], 'scores for all 100,000 tokens', 'violet', 1);
-        if (at(2)) over += note(COL, SC[1], '" on" · 50%   " tomorrow" · 30%', 'mint', 2) + note(COL, SC[2], '" banana" · 0.01%', 'danger', 2) + note(COL, 92, 'made-up chances', 'sand', 2);
+        if (at(2)) over += note(COL, SC[1], '" on" · 50%   " tomorrow" · 30%', 'mint', 2) + note(COL, SC[2], '" banana" · 0.01%', 'danger', 2) + note(COL, SC[3], 'made-up chances', 'sand', 2);
         if (now(0)) go('al', 'm', 'msg');
         if (now(3)) go('al', 'n', 'msg', { back: true });
       } else {
         over += note(-300, ROW1 - 30, 'the reply, one token per pass', 'ink', 0) + row(base.concat(['" on"', '" Friday"', '"."']), ROW1, 'sand', 0, true);
-        if (at(1)) over += note(COL, SC[0], '6 tokens out = 6 passes', 'violet', 1);
-        if (at(2)) over += note(COL, SC[1], 'stop: end token', 'mint', 2) + note(COL, SC[2], 'or stop: max_tokens cap', 'sand', 2);
+        if (at(1)) over += note(COL, SC[1], '6 tokens out = 6 passes', 'violet', 1);
+        if (at(2)) over += note(COL, SC[2], 'stop: end token', 'mint', 2) + note(COL, SC[3], 'or stop: max_tokens cap', 'sand', 2);
         if (at(2)) over += say(BOT_SAY, 'Your bill is due on Friday.', 'bot', 2);
         if (now(0)) { go('al', 'a', 'msg', { duration: 900, back: true }); go('ca', 'a2', 'msg', { duration: 900, back: true, delay: 900 }); }
         if (now(1)) go('al', 'm', 'msg', { duration: 1100, back: true });
@@ -87,17 +88,17 @@
     }
     if (s === 3) {
       over += say(CUST_SAY, 'When is my bill due?', 'ask', 0);
-      if (at(1)) over += note(COL, SC[0], 'same tokens, same scores', 'violet', 1) + note(COL, SC[1], '" on" · 60%   " tomorrow" · 30%', 'mint', 1);
+      if (at(1)) over += note(-280, SC[0], 'same tokens, same scores', 'violet', 1) + note(-280, SC[1], '" on" · 60%   " tomorrow" · 30%', 'mint', 1);
       if (at(2)) over += say(BOT_SAY, 'Your bill is due on Friday.', 'bot', 2, 'run 1') + say(BOT_SAY2, 'Your bill is due tomorrow.', 'bot', 2, 'run 2');
-      if (at(3)) over += note(COL, SC[2], 'low temperature: 95% · 5%', 'sand', 3) + note(COL, 92, 'high temperature: 45% · 35%', 'sand', 3);
+      if (at(3)) over += note(-280, SC[2], 'low temperature: 95% · 5%', 'sand', 3) + note(-280, SC[3], 'high temperature: 45% · 35%', 'sand', 3);
       if (now(0)) { go('ca', 'q', 'req', { duration: 1000 }); go('al', 'q2', 'req', { duration: 1000, delay: 1000 }); }
       if (now(2)) { go('al', 'a', 'back', { duration: 1000, back: true }); go('ca', 'a2', 'back', { duration: 1000, back: true, delay: 1000 }); }
     }
     if (s === 4) {
-      over += note(COL, SC[0] - 56, 'temperature 0: always the top token', 'violet', 0);
-      if (at(1)) over += note(COL, SC[0] - 28, 'one batch: many users', 'sand', 1);
-      if (at(2)) over += note(COL, SC[0], 'batch size shifts the math', 'danger', 2);
-      if (at(3)) over += note(NOTE_L.x + 30, NOTE_L.y - 40, '1,000 runs at temperature 0 → 80 replies', 'ink', 3);
+      over += note(COL - 20, -54, 'temperature 0: always the top token', 'violet', 0);
+      if (at(1)) over += note(COL - 20, -26, 'one batch: many users', 'sand', 1);
+      if (at(2)) over += note(COL - 20, 2, 'batch size shifts the math', 'danger', 2);
+      if (at(3)) over += note(NOTE_L.x, NOTE_L.y - 40, '1,000 runs at temperature 0 → 80 replies', 'ink', 3);
       over += say(CUST_SAY, 'When is my bill due?', 'ask', -1);
       if (now(0)) go('al', 'q', 'req');
       if (now(1)) { go('ls', 'b1', 'req', { duration: 1000 }); go('ls', 'b2', 'req', { duration: 1000, delay: 350 }); go('ls', 'b3', 'req', { duration: 1000, delay: 700 }); }
@@ -107,7 +108,7 @@
       if (now(0)) { go('gh', 'w', 'write', { duration: 1100 }); go('hl', 'w2', 'write', { duration: 900, delay: 1100 }); }
       if (at(1)) over += say(CUST_SAY, 'What is the late fee at PayRiver?', 'ask', 1);
       if (now(1)) over += say(BOT_SAY, 'The late fee is $15.', 'bad', 1);
-      if (at(1)) over += note(COL, SC[0], 'weights: frozen, blurry', 'sand', 1);
+      if (at(1)) over += note(COL, 2, 'weights: frozen, blurry', 'sand', 1);
       if (at(2)) over += note(-224, -142, 'in the prompt: $7 fee, 3-day grace period', 'mint', 2);
       if (at(3)) over += say(BOT_SAY, 'A $7 fee, after a 3-day grace period.', 'good', 3);
       if (now(1)) { go('ca', 'q', 'req', { duration: 1000 }); go('al', 'q2', 'req', { duration: 1000, delay: 1000 }); }

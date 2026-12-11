@@ -1,12 +1,13 @@
 /* w13d7 · Ship it (capstone): the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    You run the ship check (a checklist) 8 cells down the U line. In front, 8 cells further down U, sits the live service
    that the smoke test calls, or the key that leaked into git. Behind, 8 cells up the V line, stands the release v1.0.0;
-   the scorecard reaches it from 10 cells down its U line, and the pinned profile (a podium) waits 10 cells up its V line.
+   the scorecard reaches it from 8 cells down its U line, and the pinned profile (a podium) waits 8 cells up its V line,
+   a mirror pair about the release.
    Each step is a run of beats (content/w13d7.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var O = { you: G.person(-280, -70), list: G.form(-168, -14), live: G.container(-56, 42), key: G.key(-56, 42),
-    rel: G.container(-56, -70), card: G.table(84, 0, 6, 2), pin: G.podium(84, -140) };
+    rel: G.container(-56, -70), card: G.table(56, -14, 6, 2), pin: G.podium(56, -126) };
   var R = function (i) { return { x: 300, y: -74 + i * 34 }; };   // the right column of notes
   var STEPS = [
     { t: 'A ship check, run in order', short: 'A leaked key', sec: 0 },
@@ -54,7 +55,7 @@
       P({ x: O.list.x - 6, y: G.under(O.list) + 4, text: 'ship_check.py', tone: tone('list') });
     if (released) over += P({ x: O.rel.x - 92, y: O.rel.y - 12, text: 'the release', tone: tone('rel') });
     if (s >= 2) over += P({ x: O.card.x + 6, y: G.under(O.card) + 6, text: 'the scorecard', tone: tone('card') });
-    if (s === 0 && at(2)) over += P({ x: O.live.x + 6, y: G.under(O.live) + 4, text: 'the live service', tone: tone('live') });
+    if (s === 0 && at(2)) over += P({ x: O.live.x + 106, y: O.live.y + 14, text: 'the live service', tone: tone('live') });
     if (s === 1 && b < 3) over += P({ x: O.key.x + 6, y: G.under(O.key) + 8, text: at(2) ? 'a new key' : '.env.leak', tone: at(2) ? 'mint' : 'danger' });
     if (s === 5) over += P({ x: O.pin.x + 96, y: O.pin.y + 14, text: 'pinned first', tone: tone('pin') });
     var pk = '', anims = [];

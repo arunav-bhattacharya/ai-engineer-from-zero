@@ -3169,9 +3169,12 @@ direnv<span class="w"> </span>reload
     app: G.app(0, 0), claude: G.model(168, -84), openai: G.model(168, 84), ollama: G.model(-168, 84),
     key: G.dot(-168, -84, 34), gate: G.gate(84, -42)
   };
-  // free cells for notes and bubbles (checked against every object's outline)
-  var TOP = { x: 0, y: -152 }, TOP2 = { x: 0, y: -118 }, RT = { x: 326, y: -128 }, RT2 = { x: 326, y: -96 }, RM = { x: 326, y: -36 }, RM2 = { x: 326, y: -4 },
-    RB = { x: 326, y: 120 }, LM = { x: -322, y: 34 }, CLN = { x: 300, y: -84 }, OAN = { x: 300, y: 84 }, OLN = { x: -312, y: 84 }, LT = { x: -296, y: -152 }, BOT = { x: 0, y: 152 }, BOT_SAY = { x: 330, y: -150 };
+  // free cells for notes and bubbles (checked against every object's outline). Side notes go in two columns at
+  // x -300 and 300, in pairs on one row: the top row (-152, or -158 under the raised Claude name in the trap step)
+  // or the middle row (36, between the Keychain name and the two lower models).
+  var TOP = { x: 0, y: -152 }, TOP2 = { x: 0, y: -118 }, ASK = { x: 0, y: -160 }, BOT = { x: 0, y: 112 }, BOT_SAY = { x: 300, y: -150 },
+    TL = { x: -300, y: -152 }, TR = { x: 300, y: -152 }, TL4 = { x: -300, y: -158 }, TR4 = { x: 300, y: -158 }, ML = { x: -300, y: 36 }, MR = { x: 300, y: 36 },
+    CLN = { x: 300, y: -120 }, CLT = { x: 168, y: -128 };
   var NAMES = { app: 'Your code', claude: 'Claude (paid)', openai: 'OpenAI (paid)', ollama: 'Ollama (your Mac)', key: 'Keychain', gate: 'SDK check' };
   var STEPS = [
     { t: 'A model call is one web request', short: 'Providers', sec: 0 },
@@ -3223,6 +3226,7 @@ direnv<span class="w"> </span>reload
       var o = O[k], y = G.under(o), x = o.x;
       if (guard && k === 'claude') y = o.y - 44;
       if (k === 'gate') { x = 56; y = -80; }
+      if (k === 'key') y += 16;  // the vault is drawn taller than its round outline: the name clears its base
       var p = P({ x: x, y: y, text: names[k], tone: hi[k] ? 'mint' : 'plain' });
       return ((k === 'key' && dimKey) || (early && (k === 'openai' || k === 'ollama'))) ? '<g opacity=".35">' + p + '</g>' : p;
     }).join('');
@@ -3231,36 +3235,36 @@ direnv<span class="w"> </span>reload
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
-      over += say(TOP, 'Write a one-line bill reminder.', 'ask', 'bl', 0);
+      over += say(ASK, 'Write a one-line bill reminder.', 'ask', 'bl', 0);
       if (at(1)) over += note(TOP2, 'model · max_tokens: 1024 · messages', 'violet', 1);
       if (at(2)) over += say(BOT_SAY, 'Reminder: your bill is due on the 20th.', 'good', 'bl', 2, 200);
-      if (at(2)) over += note(RM, 'content · stop_reason · usage', 'mint', 2);
-      if (at(3)) over += note(RM2, '15 tokens in · 12 tokens out', 'sand', 3);
+      if (at(2)) over += note(ML, 'content · stop_reason · usage', 'mint', 2);
+      if (at(3)) over += note(MR, '15 tokens in · 12 tokens out', 'sand', 3);
       if (now(0)) go('ac', 'q', 'req');
       if (now(1)) go('ac', 'q', 'req', { duration: 1500 });
       if (now(2)) go('ac', 'a', 'back', { back: true });
     }
     if (s === 1) {
-      if (at(0)) over += note(OLN, 'free · private · a bit slower', 'mint', 0);
-      if (at(1)) { over += note(CLN, 'paid · SDK: anthropic', 'violet', 1); over += note(OAN, 'paid · SDK: openai', 'violet', 1); }
-      if (at(2)) over += note(BOT, 'the openai package talks to both', 'sand', 2);
+      if (at(0)) over += note(ML, 'free · private · a bit slower', 'mint', 0);
+      if (at(1)) { over += note(CLN, 'paid · SDK: anthropic', 'violet', 1); over += note(MR, 'paid · SDK: openai', 'violet', 1); }
+      if (at(2)) over += note(TOP, 'the openai package talks to both', 'sand', 2);
       if (now(0)) { go('ao', 'q', 'req', { duration: 1100 }); go('ao', 'a', 'back', { duration: 1100, back: true, delay: 1100 }); }
       if (now(1)) { go('ac', 'q', 'req', { duration: 1100 }); go('ap', 'q2', 'req', { duration: 1100 }); go('ac', 'a', 'back', { duration: 1100, back: true, delay: 1100 }); go('ap', 'a2', 'back', { duration: 1100, back: true, delay: 1100 }); }
       if (now(2)) { go('ap', 'm', 'msg', { duration: 1200 }); go('ao', 'm2', 'msg', { duration: 1200 }); }
     }
     if (s === 2) {
       over += note(TOP, 'API key: whoever holds it can spend', 'danger', 0);
-      if (at(1)) over += note(LT, 'direnv exports ANTHROPIC_API_KEY', 'violet', 1);
+      if (at(1)) over += note(TL, 'direnv exports ANTHROPIC_API_KEY', 'violet', 1);
       if (at(2)) over += note(TOP2, 'Anthropic() reads it · no key in code', 'mint', 2);
-      if (at(3)) over += note(RT, 'spend limit: past it, HTTP 400', 'danger', 3);
+      if (at(3)) over += note(TR, 'spend limit: past it, HTTP 400', 'danger', 3);
       if (now(1)) go('ka', 'k', 'mine', { duration: 1500 });
       if (now(2)) { go('ac', 'q', 'req', { duration: 1100 }); go('ac', 'a', 'back', { duration: 1100, back: true, delay: 1100 }); }
     }
     if (s === 3) {
       over += note(TOP, 'temperature=0.7', 'violet', 0);
-      if (at(1)) { over += note(RT, 'API version 2026-10-21', 'sand', 1); over += note(RT2, 'no temperature · top_p · top_k', 'danger', 1); }
+      if (at(1)) { over += note(TL4, 'API version 2026-10-21', 'sand', 1); over += note(TR4, 'no temperature · top_p · top_k', 'danger', 1); }
       if (at(2)) over += note(TOP2, 'TypeError: nothing left your Mac', 'danger', 2);
-      if (at(3)) { over += note(LM, 'Ollama: temperature still works', 'mint', 3); over += note(RM, 'Claude: use the prompt and effort', 'mint', 3); }
+      if (at(3)) { over += note(ML, 'Ollama: temperature still works', 'mint', 3); over += note(MR, 'Claude: use the prompt and effort', 'mint', 3); }
       if (now(0)) go('ag', 'q', 'req', { duration: 1000 });
       if (now(2)) go('ag', 'x', 'poison', { duration: 1100 });
       if (now(3)) { go('ao', 'q', 'req', { duration: 1100 }); go('ao', 'a', 'back', { duration: 1100, back: true, delay: 1100 }); }
@@ -3268,16 +3272,16 @@ direnv<span class="w"> </span>reload
     if (s === 4) {
       over += note(TOP, 'every script calls chat()', 'violet', 0);
       if (at(1)) over += note(TOP2, b >= 2 ? 'LLM_PROVIDER=claude' : 'LLM_PROVIDER=ollama (default)', 'ink', b >= 2 ? 2 : 1);
-      if (at(3)) { over += note(RT, 'Claude: its own branch', 'sand', 3); over += note(BOT, 'Ollama and OpenAI: one branch', 'sand', 3); }
+      if (at(3)) { over += note(CLT, 'Claude: its own branch', 'sand', 3); over += note(BOT, 'Ollama and OpenAI: one branch', 'sand', 3); }
       if (now(1)) { go('ao', 'q', 'req', { duration: 1100 }); go('ao', 'a', 'back', { duration: 1100, back: true, delay: 1100 }); }
       if (now(2)) { go('ac', 'q', 'req', { duration: 1100 }); go('ac', 'a', 'back', { duration: 1100, back: true, delay: 1100 }); }
     }
     if (s === 5) {
-      over += note(RT, 'block 1: thinking (no text)', 'sand', 0);
-      over += note(RT2, 'block 2: text', 'mint', 0);
+      over += note(TL, 'block 1: thinking (no text)', 'sand', 0);
+      over += note(TR, 'block 2: text', 'mint', 0);
       if (at(1)) { over += note(TOP, 'content[0].text breaks', 'danger', 1); over += note(TOP2, 'keep the blocks of type text', 'mint', 1); }
-      if (at(2)) over += note(RM, 'stop_reason: end_turn', 'mint', 2);
-      if (at(3)) over += note(RM2, 'request id: req_011CXa1b2c3', 'ink', 3);
+      if (at(2)) over += note(ML, 'stop_reason: end_turn', 'mint', 2);
+      if (at(3)) over += note(MR, 'request id: req_011CXa1b2c3', 'ink', 3);
       if (now(0)) { go('ac', 'r', 'back', { duration: 1100, back: true }); go('ac', 'r2', 'back', { duration: 1100, back: true, delay: 600 }); }
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,

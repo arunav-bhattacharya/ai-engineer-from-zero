@@ -1,15 +1,23 @@
 /* w10d2 · Guardrails: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    The customer and the bill-pay bot (an app) sit at the two side corners of a diamond with 8-cell edges. The request runs
    along the lower edges, through the input check; the reply runs back along the upper edges, through the output check.
-   The model is 8 cells along V from the bot; the tool check and the payment tool are 6 and 12 cells along U. The small topic
-   model (step 5) and the guard log (step 6) stand 7 cells down -V from the input check. Each step is a run of beats
-   (content/w10d2.tour.json). */
+   In step 1 (no checks yet) the request and the reply bend at those corners, where the checks stand from step 2.
+   The model is 8 cells along V from the bot; the tool check is 8 cells along U and the payment tool 6 cells past it, with
+   the approver (step 7) 6 cells along V from the tool. The small topic model (step 5) and the guard log (step 6) stand
+   7 cells down -V from the input check. Each step is a run of beats (content/w10d2.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { user: G.person(-308, 0), inG: G.gate(-196, 56), outG: G.gate(-196, -56), app: G.app(-84, 0), model: G.model(28, -56),
-    toolG: G.gate(0, 42), tool: G.tool(84, 84), side: G.model(-294, 105), log: G.ledger(-294, 105), set: G.form(-308, 0), boss: G.person(168, 42) };
-  var USER_SAY = { x: -410, y: -70 }, BOT_SAY = { x: -150, y: -104 };   // the two bubbles never show at once
-  var R = function (i) { return { x: 312, y: -74 + i * 34 }; };   // the right column of notes
+  // the bot (the hub) stands on the stage centre line (x 12; 0 on the grid)
+  var O0 = { user: G.person(-224, 14), inG: G.gate(-112, 70), outG: G.gate(-112, -42), app: G.app(0, 14), model: G.model(112, -42),
+    toolG: G.gate(112, 70), tool: G.tool(196, 112), side: G.model(-210, 119), log: G.ledger(-210, 119), set: G.form(-224, 14), boss: G.person(280, 70) };
+  var SAY0 = { user: { x: -236, y: -56 }, bot: { x: -66, y: -90 } };   // the two bubbles never show at once
+  // notes in two columns 300 px either side of the stage centre: the first NL[s] above the customer, the rest on the right.
+  // An odd note goes to the side with fewer objects (the right in steps 2 and 5; steps 1 and 3 are even, so it goes left).
+  var NL = [3, 2, 3, 2, 2, 3, 3];
+  // steps 1 and 2 have no tool check, so their drawing ends higher: they sit 3 rows and 1 row lower, notes included
+  var DY = [42, 14, 0, 0, 0, 0, 0];
+  var R = function (s, i) { var nl = NL[s], y = -140 + DY[s]; return i < nl ? { x: -288, y: y + 34 * i } : { x: 312, y: y + 34 * (i - nl) }; };
+  function shifted(T, dx, dy) { var o = {}; Object.keys(T).forEach(function (k) { o[k] = Object.assign({}, T[k], { x: T[k].x + dx, y: T[k].y + dy }); }); return o; }
   var STEPS = [
     { t: 'A prompt rule is only a request', short: 'A fast check', sec: 0 },
     { t: 'A guardrail is a fast check in your code', short: 'Three places', sec: 0 },
@@ -23,6 +31,7 @@
   var CARD = 'My card is 4111 1111 1111 1111.';
 
   function scene(s, b) {
+    var O = shifted(O0, 0, DY[s]), SAY = shifted(SAY0, 0, DY[s]), USER_SAY = SAY.user, BOT_SAY = SAY.bot;
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var hi = {}, hot = [], st = { inG: 'open', outG: 'open', toolG: 'open' }, pn = {};   // pn: pill text and tone per object
@@ -91,7 +100,7 @@
 
     var pk = '', anims = [];
     var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 170, enter: now(k) }); };
-    var note = function (i, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: R(i).x, y: R(i).y, text: text, tone: tone }) + '</g>'; };
+    var note = function (i, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: R(s, i).x, y: R(s, i).y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); };
     if (s === 0) {
       if (now(0)) over += say(USER_SAY, CARD, 'ask', 0);
@@ -182,7 +191,7 @@
   window.LESSON_STAGE = {
     id: 'w10d2', title: 'Guardrails', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['reply', '#9fd28f'], ['model call', '#efb041', 1], ['log entry', '#b79ce6'], ['blocked or sensitive', '#e5534b', 1]],
-    viewBox: [-440, -163, 880, 365],
+    viewBox: [-428, -163, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -81,12 +81,12 @@
       over += note(0, TY[0], '"Your bill is due on the" → 15th 30% · 1st 20% · last 8%', 'violet', 0);
       if (at(1)) over += note(RX, RY[0], 'pick one token, add it, go again', 'mint', 1);
       if (at(2)) over += note(BX, BY[0], 'temperature 0: 80 completions from 1,000 runs', 'danger', 2) + note(BX, BY[1], 'cause: batching on the server', 'sand', 2);
-      if (at(3)) over += note(-300, -98, 'weights: fixed after training', 'sand', 3);
+      if (at(3)) over += note(-260, -98, 'weights: fixed after training', 'sand', 3);
       if (now(1)) { go('al', 't1', 'back', { back: true, duration: 700 }); go('al', 't2', 'back', { back: true, duration: 700, delay: 700 }); go('al', 't3', 'back', { back: true, duration: 700, delay: 1400 }); }
     }
     if (s === 2) {
       over += note(0, TY[0], 'messages out as JSON · text and token counts back', 'violet', 0);
-      if (at(1)) over += note(RX, RY[0], 'call 2, no history: it cannot know', 'danger', 1) + note(RX, RY[1], 'call 3, history sent again: it knows', 'mint', 1);
+      if (at(1)) over += note(RX - 26, RY[0], 'call 2, no history: it cannot know', 'danger', 1) + note(RX - 26, RY[1], 'call 3, history sent again: it knows', 'mint', 1);
       if (at(2)) over += note(BX, BY[0], 'old tokens billed again on every turn', 'sand', 2);
       if (at(3)) over += note(BX, BY[1], 'output ≈ 5 × input · top model ≈ 100 × smallest', 'sand', 3);
       if (now(0)) { go('al', 'p', 'msg'); go('al', 'a', 'back', { delay: 1300, back: true }); }
@@ -103,9 +103,9 @@
     }
     if (s === 4) {
       over += note(0, TY[0], 'tools: the model asks your code to act', 'sand', 0);
-      if (at(1)) over += note(RX, RY[0], 'get_payment_status {"payment_id": "P-123"}', 'violet', 1);
-      if (at(2)) over += note(BX, BY[0], 'your code: permissions · inputs · logs', 'mint', 2);
-      if (at(3)) over += note(BX, BY[1], 'an agent: tools in a loop · a step limit, a cost cap', 'sand', 3);
+      if (at(1)) over += note(RX - 56, RY[0], 'get_payment_status {"payment_id": "P-123"}', 'violet', 1);
+      if (at(2)) over += note(BX - 20, BY[0], 'your code: permissions · inputs · logs', 'mint', 2);
+      if (at(3)) over += note(BX - 20, BY[1], 'an agent: tools in a loop · a step limit, a cost cap', 'sand', 3);
       if (now(1)) go('al', 'r', 'msg', { back: true });
       if (now(2)) { go('at', 'c', 'req'); go('at', 'v', 'back', { delay: 1300, back: true }); go('al', 'p', 'msg', { delay: 2600 }); }
     }
@@ -149,7 +149,7 @@
   window.LESSON_STAGE = {
     id: 'w00', title: 'The whole map, in one sitting', level: 'Beginner',
     legend: [['request', '#f3b47f'], ['answer', '#9fd28f'], ['prompt', '#efb041', 1], ['data', '#5d5466', 1]],
-    viewBox: [-411, -190, 880, 392],
+    viewBox: [-391, -190, 880, 392],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

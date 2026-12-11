@@ -3276,9 +3276,9 @@ faithfulness = 1/2 = 0.5
 })();
 </script>
 <script>/* w07d6 · Evaluating RAG: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   One zigzag chain: Customer -(U, 10 cells)-> Search (a vector store) -(V, 10)-> LLM -(U, 10)-> Answer (a form).
-   Each half gets its own score below it, on the U line: Search -(U, 7)-> the top 4 chunks (a table), and
-   Answer -(U, 7)-> a pair of scales (faithfulness). In step 4 a gate (MIN_SCORE) sits halfway along the V link.
+   One zigzag chain: Customer -(U, 10 cells)-> Search (a vector store) -(V, 14)-> LLM -(U, 10)-> Answer (a form).
+   Each half gets its own score below it, on the U line: Search -(U, 8)-> the top 4 chunks (a table), and
+   Answer -(U, 8)-> a pair of scales (faithfulness). In step 4 a gate (MIN_SCORE) sits halfway along the V link (7 cells a side).
    In step 5 an LLM that writes questions stands where the customer stood, fed by your chunks on the U line.
    Step 4 ("Read the two scores") is the one flat step: a Flowchart (grid: false). Two questions in a row give
    four outcomes (3 or more branches), which iso pills cannot show as clearly.
@@ -3287,11 +3287,11 @@ faithfulness = 1/2 = 0.5
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
-    cust: G.person(-308, -56), wr: G.model(-308, -56), docs: G.docs(-392, -98), vdb: G.vdb(-168, 14), gate: G.gate(-98, -21),
-    model: G.model(-28, -56), form: G.form(112, 14), tab: G.table(-70, 63, 4, 2), scal: G.scales(210, 63)
+    cust: G.person(-308, -56), wr: G.model(-308, -56), docs: G.docs(-392, -98), vdb: G.vdb(-168, 14), gate: G.gate(-70, -35),
+    model: G.model(28, -84), form: G.form(168, -14), tab: G.table(-56, 70, 4, 2), scal: G.scales(280, 42)
   };
   // free cells for notes and bubbles (checked against every object's outline)
-  var TOP = { x: 0, y: -158 }, TOP2 = { x: 40, y: -126 }, LOW = { x: -80, y: 160 }, COL = 330, BUB = { x: -262, y: -150 };
+  var TOP = { x: 0, y: -158 }, TOP2 = { x: 14, y: -126 }, LOW = { x: -80, y: 160 }, COL = 312, BUB = { x: -298, y: -150 };
   var STEPS = [
     { t: 'Two halves, two scores', short: 'Four numbers', sec: 0 },
     { t: 'Four retrieval numbers', short: 'Faithful', sec: 1 },
@@ -3329,7 +3329,7 @@ faithfulness = 1/2 = 0.5
   var FLOW_RUN = [[0, 1], [0, 2], [3, 4], [3, 5]];  // the edges a score packet runs in each beat
   function flow(b) {
     var o = Object.assign({ upto: FLOW_UPTO[b], hot: FLOW_HOT[b], dim: FLOW_DIM[b] }, FLOW);
-    var over = '<g class="' + (b === 0 ? 'ido-enter' : '') + '">' + P({ x: -290, y: -166, text: 'each case: a retrieval score and an answer score', tone: 'sand' }) + '</g>';
+    var over = '<g class="' + (b === 0 ? 'ido-enter' : '') + '">' + P({ x: -270, y: -166, text: 'each case: a retrieval score and an answer score', tone: 'sand' }) + '</g>';
     if (b === 3) over += '<g class="ido-enter">' + P({ x: 0, y: 160, text: 'unsure? start with retrieval: cheaper, often the real cause', tone: 'mint' }) + '</g>';
     var pk = '', anims = [];
     FLOW_RUN[b].forEach(function (e, i) { pk += K({ id: 'f' + i, kind: 'mine' }); anims.push(['fe' + e, 'f' + i, { duration: 1100, delay: i * 1100 }]); });
@@ -3381,7 +3381,7 @@ faithfulness = 1/2 = 0.5
       over += pill(O.tab, syn ? 'recall@4 on your set' : 'retrieval: top 4 chunks', 'tab');
       over += pill(O.scal, 'answer: faithfulness', 'scal');
     }
-    if (thr) over += P({ x: -150, y: -64, text: 'MIN_SCORE', tone: 'violet' });
+    if (thr) over += P({ x: -122, y: -78, text: 'MIN_SCORE', tone: 'violet' });
     var pk = '', anims = [];
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
     var col = function (items, k, from) {

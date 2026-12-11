@@ -65,7 +65,7 @@
   }
 
   // ---- Step 2: tasks that two experts agree on ----
-  var B = { log: G.ledger(-168, -70), task: G.form(-28, 0), tbl: G.table(112, -70, 5, 3), gate: G.gate(252, 0) };
+  var B = { log: G.ledger(-168, -28), task: G.form(-28, 42), tbl: G.table(112, -28, 5, 3), gate: G.gate(252, 42) };
   function tasks(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { lt: D.Connect(B.log, B.task, { id: 'lt' }), tt: D.Connect(B.task, B.tbl, { id: 'tt' }) };
@@ -111,7 +111,7 @@
   }
 
   // ---- Step 4: three trials, two scores ----
-  var T = { task: G.form(-168, -70), dice: G.dice(-28, 0), res: G.table(112, -70, 3, 2), gauge: G.gauge(252, 0) };
+  var T = { task: G.form(-168, -14), dice: G.dice(-28, 56), res: G.table(112, -14, 3, 2), gauge: G.gauge(252, 56) };
   function trials(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { td: D.Connect(T.task, T.dice, { id: 'td' }) };
@@ -136,7 +136,7 @@
   }
 
   // ---- Step 5: read the first scorecard ----
-  var R = { card: G.receipt(-168, -70), gate: G.gate(-28, 0), trays: G.trays(112, -70), fix: G.signpost(252, 0) };
+  var R = { card: G.receipt(-168, -28), gate: G.gate(-28, 42), trays: G.trays(112, -28), fix: G.signpost(252, 42) };
   function scorecard(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = {};

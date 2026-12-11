@@ -3115,6 +3115,7 @@ REGION=test
     var col = function (i, text, tone, k) { over += note(COL, SC[i], text, tone, k); };
     var left = function (i, text, tone, k) { over += note(LEFT, ROWS[i], text, tone, k); };
     var low = function (i, text, tone, k) { over += note(-250, 100 + i * 30, text, tone, k); };
+    var right = function (i, text, tone, k) { over += note(COL, ROWS[i], text, tone, k); };
     var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1200 }, o || {})]); };
     var app = function (text, hi, tone) { put(O.app, D.App({ x: O.app.x, y: O.app.y, highlight: hi })); name(O.app, text, hi ? (tone || 'mint') : 'plain'); };
     var venv = function (text, hi, tone, fade, enter) { put(O.seT, D.Tool({ x: O.seT.x, y: O.seT.y, highlight: hi, enter: enter }), fade); name(O.seT, text, tone || (hi ? 'mint' : 'plain')); };
@@ -3144,8 +3145,8 @@ REGION=test
       venv(at(3) ? '.venv: httpx installed' : '.venv', now(3), null, !at(3), now(3));
       if (at(1)) { put(O.nwD, D.Docs({ x: O.nwD.x, y: O.nwD.y, highlight: now(1), enter: now(1) })); name(O.nwD, 'pyproject.toml: the list', now(1) ? 'mint' : 'plain'); }
       if (at(2)) { put(O.swR, D.Receipt({ x: O.swR.x, y: O.swR.y, lines: 3, total: '0.28.1', highlight: now(2), enter: now(2) })); name(O.swR, 'uv.lock: the receipt', now(2) ? 'mint' : 'plain'); }
-      col(0, 'uv add httpx', 'violet', 0);
-      if (at(1)) col(1, 'dependencies = ["httpx>=0.28.1"]', 'plain', 1);
+      left(0, 'uv add httpx', 'violet', 0);
+      if (at(1)) left(1, 'dependencies = ["httpx>=0.28.1"]', 'plain', 1);
       if (at(2)) col(2, 'uv.lock: exact versions, httpx and all it needs', 'plain', 2);
       if (at(3)) col(3, '.venv: the toolbox of this project', 'mint', 3);
       if (now(0)) go('na', 'r', 'req', { back: true });
@@ -3180,7 +3181,7 @@ REGION=test
         put(O.up, D.Docs({ x: O.up.x, y: O.up.y, highlight: now(2) })); name(O.up, at(2) ? 'json.py · your notes' : 'the folder of the script', now(2) ? 'danger' : 'plain');
         venv('.venv: the libraries', now(1), null, at(2));
       }
-      left(0, 'from pya.billing.fees import late_fee', 'violet', 0); left(1, 'runs fees.py, top to bottom, once', 'sand', 0);
+      right(0, 'from pya.billing.fees import late_fee', 'violet', 0); right(1, 'runs fees.py, top to bottom, once', 'sand', 0);
       if (at(2)) { low(0, 'import json → your notes file', 'danger', 2); low(1, "no attribute 'loads'", 'danger', 2); }
       if (at(3)) low(2, "python3 use_fees.py → No module named 'pya'", 'danger', 3);
       if (now(0)) go('ma', 'w', 'write', { back: true, duration: 1400 });
@@ -3201,7 +3202,7 @@ REGION=test
       col(0, '__name__ == "pya.billing.fees"', now(0) ? 'violet' : 'plain', 0);
       if (at(1)) col(1, '__name__ == "__main__"', now(1) || now(2) ? 'violet' : 'plain', 1);
       if (at(2)) col(2, 'if __name__ == "__main__":', 'mint', 2);
-      if (at(3)) col(3, 'through an import: no quick check', 'mint', 3);
+      if (at(3)) low(0, 'through an import: no quick check', 'mint', 3);
       if (now(0) || now(3)) { go('ta', 'i', 'req'); go('ag', 'n', 'req', { delay: 1200, duration: 900 }); }
       if (direct) { go('ya', 'r', 'req'); go('ag', 'n', 'req', { delay: 1200, duration: 900 }); }
       if (open) go('gc', 'c', 'back', { delay: 2100, duration: 900 });
@@ -3217,8 +3218,8 @@ REGION=test
       if (at(3)) { put(O.swC, D.Card({ x: O.swC.x, y: O.swC.y, mask: true, last4: '7f3a', highlight: true, enter: now(3) })); name(O.swC, 'API keys: in the Keychain', 'mint'); }
       col(0, 'os.getenv("PAYMENTS_TIMEOUT", "5") → "5"', now(0) ? 'mint' : 'plain', 0);
       if (at(1)) col(1, 'os.environ["REGION"] → KeyError', now(1) ? 'danger' : 'plain', 1);
-      if (at(2)) col(2, 'uv run --env-file pya/demo.env …', 'violet', 2);
-      if (at(3)) col(3, '.env: only safe settings, never keys', 'mint', 3);
+      if (at(2)) left(0, 'uv run --env-file pya/demo.env …', 'violet', 2);
+      if (at(3)) left(1, '.env: only safe settings, never keys', 'mint', 3);
       if (now(1)) go('ae', 'x', 'poison');
       if (now(2)) { go('ea', 'w', 'write'); go('ae', 'v', 'back', { delay: 1200 }); }
       if (now(3)) go('ka', 'k', 'msg', { duration: 1400 });
@@ -3236,8 +3237,8 @@ REGION=test
         put(O.swR, D.Receipt({ x: O.swR.x, y: O.swR.y, lines: 2, total: '6 passed', highlight: true, enter: true })); name(O.swR, '6 passed, on any Mac', 'mint');
       }
       col(0, 'def test_fee_is_capped():', 'violet', 0); col(1, '    assert late_fee(10_000.0, 5) == 25.0', 'plain', 0);
-      if (at(1)) col(2, 'a failure shows both sides: 25.0 == 20.0', 'danger', 1);
-      if (at(2)) col(3, 'parametrize: one test per row · pytest.raises', 'violet', 2);
+      if (at(1)) over += note(LEFT + 30, ROWS[0], 'a failure shows both sides: 25.0 == 20.0', 'danger', 1);
+      if (at(2)) over += note(LEFT + 30, ROWS[1], 'parametrize: one test per row · pytest.raises', 'violet', 2);
       if (now(0)) go('at', 't', 'req', { back: true });
       if (now(1)) go('at', 'x', 'poison', { back: true });
       if (now(2)) go('at', 't', 'back', { back: true });

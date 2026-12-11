@@ -3154,8 +3154,9 @@ Later payments post the next business day.&lt;/source&gt;
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = { cust: G.person(-112, -70), app: G.app(28, 0), llm: G.model(168, 70), docs: G.docs(-112, 70), tool: G.tool(-112, 70),
     gate: G.gate(168, -70), human: G.person(308, 0) };
-  var CUST_SAY = { x: -190, y: -150 }, R1 = { x: 290, y: -156 }, NOTE_R = { x: 300, y: -96 }, NOTE_M = { x: 300, y: 150 };
-  var COLX = -300, ROW0 = -10, GAP = 26;
+  // the stage centres on your code; the left list and the right notes stand 300 px either side, and the bot's bubble mirrors the customer's
+  var CUST_SAY = { x: -190, y: -150 }, R1 = { x: 246, y: -156 }, NOTE_R = { x: 328, y: -96 }, NOTE_M = { x: 328, y: 150 }, NOTE_T = { x: 328, y: -150 };
+  var COLX = -272, ROW0 = -10, GAP = 26;
   var STEPS = [
     { t: 'Why models make things up', short: 'What it costs', sec: 0 },
     { t: 'It costs real money', short: 'Sources', sec: 1 },
@@ -3206,16 +3207,17 @@ Later payments post the next business day.&lt;/source&gt;
       return P({ x: o.x, y: G.under(o), text: r[1], tone: hi[r[0]] ? 'mint' : 'plain' });
     }).join('');
     var pill = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
-    var row = function (i, text, tone, k, dim) { var p = pill({ x: COLX, y: ROW0 + i * GAP }, text, tone, k); return dim ? '<g opacity=".4">' + p + '</g>' : p; };
+    var top = s === 4 || s === 5;  // the facts and count steps: the list stands above your code, centred, where the check stands in other steps
+    var row = function (i, text, tone, k, dim) { var p = pill(top ? { x: 28, y: -170 + i * GAP } : { x: COLX, y: ROW0 + i * GAP }, text, tone, k); return dim ? '<g opacity=".4">' + p + '</g>' : p; };
     var say = function (where, text, tone, k, o) { return S(Object.assign({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 260, enter: now(k) }, o || {})); };
     var pk = '', anims = [];
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1200 }, o || {})]); };
     if (s === 0) {
       over += say(CUST_SAY, 'What is your late fee?', 'ask', 0);
-      over += row(0, 'prompt: no fee policy', 'sand', 0);
+      over += pill({ x: O.app.x, y: -100 }, 'prompt: no fee policy', 'sand', 0);  // centred above the hub; the exam notes are a mirror pair
       if (at(1)) over += say(R1, 'The late fee is $29.', b >= 2 ? 'bad' : 'bot', 1);
-      if (b === 2) over += row(1, '$29: in no source', 'danger', 2);
-      if (b === 3) over += row(1, 'exam: a blank scores 0', 'violet', 3) + row(2, 'a guess scores more on average', 'violet', 3);
+      if (b === 2) over += pill({ x: NOTE_R.x, y: 16 }, '$29: in no source', 'danger', 2);
+      if (b === 3) { over += pill({ x: COLX, y: 16 }, 'exam: a blank scores 0', 'violet', 3); over += pill({ x: NOTE_R.x, y: 16 }, 'a guess scores more on average', 'violet', 3); }
       if (now(0)) go('ca', 'q', 'req', { duration: 1000 });
       if (now(1)) { go('al', 'q2', 'req', { duration: 1000 }); go('al', 'a', 'back', { duration: 1000, delay: 1000, back: true }); }
     }
@@ -3228,11 +3230,11 @@ Later payments post the next business day.&lt;/source&gt;
       if (now(3)) go('ca', 'a', 'back', { duration: 1100, back: true });
     }
     if (s === 2) {
-      over += row(0, 'source: late-fees ($30)', 'mint', 0) + row(1, 'source: autopay', 'mint', 0) + row(2, 'rule: answer only from them', 'sand', 0);
+      over += pill({ x: COLX, y: 100 }, 'source: late-fees ($30)', 'mint', 0) + pill({ x: COLX, y: 126 }, 'source: autopay', 'mint', 0) + pill({ x: NOTE_R.x, y: 100 }, 'rule: answer only from them', 'sand', 0);
       if (b === 1) over += say(R1, 'The late fee is $30.', 'good', 1);
       if (at(2)) over += say(CUST_SAY, 'Can I pay my bill in euros?', 'ask', 2);
       if (b === 2) over += say(R1, "I don't have that information.", 'bot', 2);
-      if (b === 3) { over += row(3, 'log: fallback on euros', 'ink', 3); }
+      if (b === 3) { over += pill({ x: NOTE_R.x, y: 126 }, 'log: fallback on euros', 'ink', 3); }
       if (now(0)) go('da', 'p', 'msg', { duration: 1100 });
       if (now(1) || now(2)) { go('al', 'q', 'req', { duration: 1000 }); go('al', 'a', 'back', { duration: 1000, delay: 1000, back: true }); }
       if (now(3)) { go('ag', 'f', 'back', { duration: 1000 }); go('gh', 'h', 'back', { duration: 1000, delay: 1000 }); }
@@ -3241,7 +3243,7 @@ Later payments post the next business day.&lt;/source&gt;
       over += row(0, '{"quotes": [...], "answer": ...}', 'violet', 0);
       if (at(1)) over += row(1, 'each quote in the sources?', 'sand', 1);
       if (b === 2) { over += row(2, 'real quote: verified', 'mint', 2); over += say(R1, 'The late fee is $30.', 'good', 2); }
-      if (b === 3) { over += row(2, 'reworded quote: blocked', 'danger', 3); over += pill(NOTE_M, 'fallback, then a human', 'ink', 3); }
+      if (b === 3) { over += row(2, 'reworded quote: blocked', 'danger', 3); over += pill(NOTE_T, 'fallback, then a human', 'ink', 3); }
       if (now(0)) { go('al', 'q', 'req', { duration: 1000 }); go('al', 'a', 'back', { duration: 1000, delay: 1000, back: true }); }
       if (now(1)) go('ag', 'c', 'msg', { duration: 1100 });
       if (now(2)) go('ca', 'a', 'back', { duration: 1100, back: true });
@@ -3260,7 +3262,7 @@ Later payments post the next business day.&lt;/source&gt;
       if (b === 0) over += row(0, 'answerable: the late fee?', 'mint', 0) + row(1, 'no source: euros?', 'sand', 0) + row(2, 'near miss: a $35 fee?', 'danger', 0);
       if (at(1)) over += row(0, 'correct: 4', 'mint', 1, b === 2) + row(1, 'abstained: 0', 'sand', 1, b === 2) + row(2, 'wrong: 1', 'danger', 1, b === 2);
       if (b === 2) { over += pill(NOTE_R, 'abstains 52%: 26% wrong', 'mint', 2); over += pill(NOTE_M, 'abstains 1%: 75% wrong', 'danger', 2); }
-      if (b === 3) over += pill(NOTE_M, 'drive wrong down, watch abstained', 'violet', 3);
+      if (b === 3) over += pill({ x: O.app.x, y: 156 }, 'drive wrong down, watch abstained', 'violet', 3);
       if (now(0)) go('da', 't', 'msg', { duration: 1100 });
       if (now(1)) { go('al', 'q', 'req', { duration: 1000 }); go('al', 'a', 'back', { duration: 1000, delay: 1000, back: true }); }
     }
@@ -3290,7 +3292,7 @@ Later payments post the next business day.&lt;/source&gt;
   window.LESSON_STAGE = {
     id: 'w04d6', title: 'Cutting hallucination', level: 'Beginner',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['source', '#efb041', 1], ['blocked', '#e5534b', 1]],
-    viewBox: [-429, -189, 880, 365],
+    viewBox: [-412, -189, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -6,15 +6,17 @@
    Step 5: the queue (a belt) -(U)-> the batch (a table) <-(V)-> the model <-(U)- GPU memory.
    Step 6: the load test (engineer) -(V)-> the pretend server -(U)-> p95 TTFT; the bar chart shows tokens per second
    and goodput per level of users (numbers from one real run of bench_stream.py against fake_server.py).
+   Each hub, mirror pair or chain is centred on the stage centre line x = 0; in step 6 the chain and the chart stand as a
+   pair at about x = ± 140. Notes stand in two columns at x = ± 280.
    All steps are iso. Notes are pills on free cells. Each step is a run of beats (content/w11d8.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var T1 = { prompt: G.docs(-252, -28), model: G.model(-140, 28), gpu: G.gpu(-252, 84), out: G.brick(-28, -28, 3) };
-  var T2 = { gpu: G.gpu(-252, 56), model: G.model(-140, 0), sw: G.stopwatch(-28, 56) };
-  var T3 = { cust: G.person(-252, -28), model: G.model(-140, 28), ttft: G.stopwatch(-28, -28), tpot: G.stopwatch(-28, 84), gp: G.gauge(84, 28) };
-  var T4 = { gpu: G.gpu(-252, 28), big: G.model(-140, -28), draft: G.model(-252, -84), chk: G.form(-28, 28) };
-  var T5 = { queue: G.conveyor(-280, -56, 6, 'U'), batch: G.table(-168, 0, 4, 5), model: G.model(-56, -56), gpu: G.gpu(56, 0) };
-  var T6 = { eng: G.person(-308, 0), srv: G.model(-196, -56), sw: G.stopwatch(-84, 0), chart: G.odds(84, 28, 6, 2) };
+  var T1 = { prompt: G.docs(-112, -42), model: G.model(0, 14), gpu: G.gpu(-112, 70), out: G.brick(112, -42, 3) };
+  var T2 = { gpu: G.gpu(-112, 70), model: G.model(0, 14), sw: G.stopwatch(112, 70) };
+  var T3 = { cust: G.person(-224, -28), model: G.model(-112, 28), ttft: G.stopwatch(0, -28), tpot: G.stopwatch(0, 84), gp: G.gauge(112, 28) };
+  var T4 = { gpu: G.gpu(-112, 70), big: G.model(0, 14), draft: G.model(-112, -42), chk: G.form(112, 70) };
+  var T5 = { queue: G.conveyor(-224, 0, 6, 'U'), batch: G.table(-112, 56, 4, 5), model: G.model(0, 0), gpu: G.gpu(112, 56) };
+  var T6 = { eng: G.person(-252, 14), srv: G.model(-140, -42), sw: G.stopwatch(-28, 14), chart: G.odds(140, 42, 6, 2) };
   var STEPS = [
     { t: 'Prefill, then decode', short: 'The ceiling', sec: 0 },
     { t: 'Memory sets the ceiling', short: 'Four numbers', sec: 0 },
@@ -34,7 +36,9 @@
     items.forEach(function (t, i) { out += P({ x: x, y: y0 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
-  function col(items, on, from) { return list(290, -150, items, on, from); }
+  var CX = 0;  // the stage centre line; notes stand in two columns at the same distance left and right of it
+  function lcol(items, on, from) { return list(CX - 280, -150, items, on, from); }
+  function rcol(items, on, from) { return list(CX + 280, -150, items, on, from); }
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
   function mover() {
     var pk = '', anims = [];
@@ -60,10 +64,10 @@
     var over = pill(T1.prompt, 'the prompt') + pill(T1.gpu, 'GPU memory: weights + KV cache') + pill(T1.model, 'the model');
     if (at(1)) over += enterG(now(1), P({ x: T1.out.x + 120, y: T1.out.y + 4, text: 'one token per pass', tone: 'mint' }));
     if (b < 2) {
-      over += col([['prefill: the whole prompt, one pass', 'violet'], ['it fills the KV cache', 'sand']], now(0));
-      if (now(1)) over += col([['decode: one token per pass', 'plain'], ['each pass reads every weight', 'danger']], true, 2);
+      over += lcol([['prefill: the whole prompt, one pass', 'violet'], ['it fills the KV cache', 'sand']], now(0));
+      if (now(1)) over += rcol([['decode: one token per pass', 'plain'], ['each pass reads every weight', 'danger']], true);
     } else {
-      over += col([['prefill: one read, thousands of tokens', 'mint'], ['decode: one read, one token', 'danger']], true);
+      over += lcol([['prefill: one read, thousands of tokens', 'mint']], true) + rcol([['decode: one read, one token', 'danger']], true);
     }
     var m = mover();
     if (now(0)) { m.go('pm', 'p1', 'req'); m.go('pm', 'p2', 'req', { delay: 150 }); m.go('pm', 'p3', 'req', { delay: 300 }); m.go('pm', 'p4', 'req', { delay: 450 }); }
@@ -87,9 +91,9 @@
       D.Stopwatch({ x: T2.sw.x, y: T2.sw.y, value: .3, highlight: now(2), dim: !at(2) });
     var over = pill(T2.gpu, at(1) ? '8B in bf16: 16 GB per token' : 'memory: 3.35 TB/s', at(1) ? 'sand' : 'plain');
     over += P({ x: T2.model.x + 128, y: T2.model.y - 18, text: now(1) ? 'math units: waiting' : 'math: 1,000 trillion ops/s', tone: now(1) ? 'danger' : 'plain' });
-    over += col([['the chip: about 300 operations per byte', 'violet']], now(0));
-    if (at(1)) over += col([['decode: about 1 operation per byte', 'danger']], now(1), 1);
-    if (at(2)) over += enterG(now(2), pill(T2.sw, 'one user: at most 210 tokens/s', 'mint') + col([['3.35 TB/s ÷ 16 GB ≈ 210', 'plain'], ['your Mac: the same rule', 'mint']], false, 2));
+    over += lcol([['the chip: about 300 operations per byte', 'violet']], now(0));
+    if (at(1)) over += lcol([['decode: about 1 operation per byte', 'danger']], now(1), 1);
+    if (at(2)) over += enterG(now(2), pill(T2.sw, 'one user: at most 210 tokens/s', 'mint') + rcol([['3.35 TB/s ÷ 16 GB ≈ 210', 'plain'], ['your Mac: the same rule', 'mint']], false));
     var m = mover();
     if (now(0)) { m.go('gm', 'w1', 'mine'); m.go('gm', 'w2', 'mine', { delay: 400 }); m.go('gm', 'w3', 'mine', { delay: 800 }); }
     if (now(2)) { m.go('gm', 'w4', 'mine'); m.go('ms', 't1', 'back', { delay: 1200 }); }
@@ -113,11 +117,11 @@
       D.Stopwatch({ x: T3.tpot.x, y: T3.tpot.y, value: .08, highlight: now(1), dim: !at(1) }) +
       D.Gauge({ x: T3.gp.x, y: T3.gp.y, value: .4, highlight: now(2), dim: !at(2) });
     var over = pill(T3.cust, 'customer') + pill(T3.model, 'the model');
-    over += S({ x: -330, y: -104, text: 'Why was I charged twice?', from: 'person', tail: 'br' });
+    over += S({ x: -302, y: -104, text: 'Why was I charged twice?', from: 'person', tail: 'br' });
     over += P({ x: T3.ttft.x, y: T3.ttft.y - 42, text: 'TTFT: queue + prefill', tone: now(0) ? 'violet' : 'plain' });
     if (at(1)) over += enterG(now(1), pill(T3.tpot, 'TPOT: the gap between tokens', now(1) ? 'violet' : 'plain'));
     if (at(2)) over += enterG(now(2), P({ x: T3.gp.x + 92, y: T3.gp.y + 52, text: 'goodput: met both targets', tone: 'mint' }) +
-      col([['a late answer is wasted work', 'danger'], ['cost: GPU price ÷ good tokens', 'plain']], false));
+      lcol([['a late answer is wasted work', 'danger']], false) + rcol([['cost: GPU price ÷ good tokens', 'plain']], false));
     var m = mover();
     if (now(0)) { m.go('cm', 'q1', 'req'); m.go('mf', 'f1', 'back', { delay: 1200 }); }
     if (now(1)) { m.go('mp', 'a1', 'back'); m.go('mp', 'a2', 'back', { delay: 600 }); m.go('mp', 'a3', 'back', { delay: 1200 }); }
@@ -140,11 +144,11 @@
       D.Model({ x: T4.big.x, y: T4.big.y, highlight: now(1) }) +
       D.Form({ x: T4.chk.x, y: T4.chk.y, title: 'check', rows: rows, highlight: now(2), dim: !at(1) });
     var over = pill(T4.gpu, '4-bit weights: about 4 GB', 'mint') + P({ x: T4.big.x + 108, y: T4.big.y - 20, text: 'the big model', tone: 'plain' });
-    over += col([['bf16: 16 GB read per token', 'danger'], ['4-bit: a quarter of the bytes', 'mint'], ['or distill, or prune', 'plain']], now(0));
+    over += lcol([['bf16: 16 GB read per token', 'danger'], ['4-bit: a quarter of the bytes', 'mint']], now(0)) + rcol([['or distill, or prune', 'plain']], now(0));
     if (at(1)) over += enterG(now(1), P({ x: T4.draft.x - 92, y: T4.draft.y + 6, text: 'cheap draft', tone: 'sand' }) +
-      S({ x: -196, y: -152, text: 'your bill is due Friday', from: 'none', tail: 'bl' }));
+      S({ x: -56, y: -110, text: 'your bill is due Friday', from: 'none', tail: 'bl' }));
     if (at(2)) over += enterG(now(2), P({ x: T4.chk.x + 104, y: T4.chk.y + 40, text: 'its own token: Monday', tone: 'mint' }) +
-      list(290, -60, [['one pass: 5 tokens', 'mint']], false));
+      rcol([['one pass: 5 tokens', 'mint']], false, 1));
     var m = mover();
     if (now(1)) { ['d1', 'd2', 'd3', 'd4', 'd5'].forEach(function (id, i) { m.go('db', id, 'msg', { delay: i * 220 }); }); }
     if (now(2)) { m.go('gb', 'w1', 'mine'); m.go('bc', 'c1', 'back', { delay: 1200 }); }
@@ -166,9 +170,9 @@
       D.Gpu({ x: T5.gpu.x, y: T5.gpu.y, memory: mem(.25, .45), highlight: now(2) });
     var over = P({ x: T5.queue.x - 28, y: T5.queue.y - 40, text: b === 0 ? 'waiting users' : 'joined at once', tone: b === 0 ? 'danger' : 'mint' }) + pill(T5.batch, 'the batch: 4 slots') +
       P({ x: T5.model.x + 96, y: T5.model.y - 22, text: 'the model', tone: 'plain' }) + pill(T5.gpu, 'weights: one read per step');
-    if (now(0)) over += col([['static: the group waits for the longest', 'danger'], ['3 finished slots sit idle', 'danger']], true);
-    if (now(1)) over += col([['continuous: leave and join every step', 'mint'], ['no slot sits idle', 'mint']], true);
-    if (now(2)) over += col([['one read of the weights', 'violet'], ['serves all 4 users in the step', 'mint'], ['tokens per second grows with the batch', 'mint']], true);
+    if (now(0)) over += lcol([['static: the group waits for the longest', 'danger']], true) + rcol([['3 finished slots sit idle', 'danger']], true);
+    if (now(1)) over += lcol([['continuous: leave and join every step', 'mint']], true) + rcol([['no slot sits idle', 'mint']], true);
+    if (now(2)) over += lcol([['one read of the weights', 'violet']], true) + rcol([['serves all 4 users in the step', 'mint'], ['tokens per second grows with the batch', 'mint']], true);
     var m = mover();
     if (now(1)) { m.go('qb', 'q1', 'req'); m.go('qb', 'q2', 'req', { delay: 500 }); }
     if (now(2)) { m.go('gm', 'w1', 'mine'); ['t1', 't2', 't3', 't4'].forEach(function (id, i) { m.go('bm', id, 'back', { delay: 1200 + i * 200, back: true }); }); }
@@ -194,8 +198,8 @@
     var over = pill(T6.eng, 'load test: 1 to 32 users') + P({ x: T6.srv.x + 120, y: T6.srv.y - 18, text: 'pretend server: 8 slots', tone: 'plain' });
     over += pill(T6.sw, at(1) ? 'p95 TTFT: 3.05 s' : 'p95 TTFT: 0.24 s', at(1) ? 'danger' : 'mint');
     over += P({ x: T6.chart.x + 6, y: T6.chart.y + 76, text: good ? 'goodput: good requests/s, by users' : 'tokens per second, by users', tone: good ? 'violet' : 'plain' });
-    if (at(1)) over += enterG(now(1), list(290, -150, [['the knee: 8 users, the 8 slots', 'mint']], false));
-    if (at(2)) over += col([['past the knee, users only wait', 'danger'], ['plan to run below the knee', 'mint']], true, 1);
+    if (at(1)) over += enterG(now(1), lcol([['the knee: 8 users, the 8 slots', 'mint']], false));
+    if (at(2)) over += rcol([['past the knee, users only wait', 'danger'], ['plan to run below the knee', 'mint']], true);
     var m = mover();
     if (now(0)) { m.go('es', 'u1', 'req'); m.go('es', 'u2', 'req', { delay: 400 }); m.go('sw', 'r1', 'back', { delay: 1200 }); }
     if (now(1)) { ['u3', 'u4', 'u5'].forEach(function (id, i) { m.go('es', id, 'req', { delay: i * 300 }); }); }

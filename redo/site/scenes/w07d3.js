@@ -12,6 +12,8 @@
   };
   // free cells for notes and bubbles (checked against every object's outline)
   var TOP = { x: 0, y: -158 }, TOP2 = { x: 0, y: -126 }, LOW = { x: 0, y: 156 }, LOWL = { x: -60, y: 156 };
+  // the docs and the model weigh on the left, so steps without the bot carry notes on the right
+  var TR2 = { x: 180, y: -126 }, LR = { x: 180, y: 156 };
   var STEPS = [
     { t: 'One case, one line', short: 'Sources', sec: 0 },
     { t: 'Real failures first', short: 'Twins', sec: 1 },
@@ -78,34 +80,34 @@
     if (s === 1) {
       over += note(TOP, '1 fail notes · 2 tickets · 3 common questions · 4 synthetic', 'sand', 0);
       if (at(1)) over += note(TOP2, 'a golden case fails: the release waits', 'danger', 1);
-      if (at(2)) over += note(LOW, 'you copy each fact from the docs', 'mint', 2);
+      if (at(2)) over += note(LR, 'you copy each fact from the docs', 'mint', 2);
       if (now(0)) go('ls', 'c', 'mine');
       if (now(2)) { go('dy', 'f', 'msg', { duration: 1100 }); go('ys', 'c2', 'mine', { duration: 1100, delay: 1100 }); }
     }
     if (s === 2) {
       over += note(TOP, 'typos · two questions in one · pushy input', 'violet', 0);
-      if (at(1)) over += S({ x: 322, y: -20, text: '9 pm: it posts the next business day.', from: 'bot', verdict: 'right', tail: 'bl', max: 190, enter: now(1) });
-      if (at(2)) over += S({ x: 322, y: 40, text: '7 pm: it posts the next business day.', from: 'bot', verdict: 'wrong', tail: 'bl', max: 190, enter: now(2) });
+      if (at(1)) over += S({ x: 275, y: -50, text: '9 pm: it posts the next business day.', from: 'bot', verdict: 'right', tail: 'bl', max: 190, enter: now(1) });
+      if (at(2)) over += S({ x: 275, y: 10, text: '7 pm: it posts the next business day.', from: 'bot', verdict: 'wrong', tail: 'bl', max: 190, enter: now(2) });
       if (at(3)) over += note(LOWL, 'a twin changes one detail, and the answer flips', 'mint', 3);
       if (now(1)) go('sb', 'q', 'req');
       if (now(2)) go('sb', 'q2', 'req');
     }
     if (s === 3) {
       over += note(TOP, 'dimensions: topic × style', 'sand', 0);
-      if (at(1)) over += note(TOP2, '3 topics × 3 styles = 9 tuples', 'violet', 1);
-      if (at(2)) over += note(LOW, 'expected facts: from you, never the model', 'danger', 2);
+      if (at(1)) over += note(TR2, '3 topics × 3 styles = 9 tuples', 'violet', 1);
+      if (at(2)) over += note(LR, 'expected facts: from you, never the model', 'danger', 2);
       if (now(1)) { go('my', 'd', 'req', { duration: 1000 }); go('my', 'd2', 'req', { duration: 1000, delay: 500 }); go('my', 'd3', 'req', { duration: 1000, delay: 1000 }); }
       if (now(2)) go('ys', 'c', 'mine');
     }
     if (s === 4) {
       over += note(TOP, 'start with 20 to 50 cases', 'sand', 0);
-      if (at(1)) over += note(TOP2, '16 of 20 = 80%, give or take 18 points', 'danger', 1);
+      if (at(1)) over += note(TR2, '16 of 20 = 80%, give or take 18 points', 'danger', 1);
       if (at(2)) over += note(LOWL, '4 × the cases, ½ the margin · 400 cases: ± 4 points', 'mint', 2);
       if (now(0)) { go('sb', 'q', 'req', { duration: 1000 }); go('sb', 'q2', 'req', { duration: 1000, delay: 500 }); }
     }
     if (s === 5) {
       over += note(TOP, 'a fifth of the cases, rarely read', 'sand', 0);
-      if (at(1)) over += note(TOP2, 'main set 95% · holdout 70%: the fixes overfit', 'danger', 1);
+      if (at(1)) over += note(TR2, 'main set 95% · holdout 70%: the fixes overfit', 'danger', 1);
       if (at(2)) over += note(LOWL, 'each fact checked against its source', 'mint', 2);
       if (now(0)) go('sh', 'c', 'mine');
       if (now(2)) go('sg', 'c2', 'mine');
@@ -127,7 +129,7 @@
   window.LESSON_STAGE = {
     id: 'w07d3', title: 'Building a test set', level: 'Intermediate',
     legend: [['test case', '#b79ce6'], ['fact from the docs', '#efb041', 1], ['question or draft', '#f3b47f']],
-    viewBox: [-377, -177, 880, 365],
+    viewBox: [-420, -177, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

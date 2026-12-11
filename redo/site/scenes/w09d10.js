@@ -6,11 +6,14 @@
      takes the place of you, and its link to the coordinator is the blame.
    - Step 2: the test set. A table of cases, one case form, then the coordinator, billing and the payments table.
    - Step 3: the scoring. The trace and the payments table feed the code checks; the answer and the notes feed the
-     judge; both feed the scorecard.
+     judge; both feed the scorecard. The scorecard is the hub at the bottom middle: the checks on its -U and the
+     judge on its V, 4 cells each; the payments table off the checks on -V and the notes off the judge on U, 5 cells
+     each. Notes stand two on each side.
    - Step 5: MAST. A pile of traces, a lens that reads them, and three racks for the three groups of failure modes.
      A gauge and a code check stand for the fix.
    - Step 6: the gate in two layers. A belt of pull requests through the routing gate, a belt of nightly runs through
-     the full suite, both into the main branch, with the pass bar on a gauge.
+     the full suite, both into the main branch, with the pass bar on a gauge. The two belts are a mirror pair about the
+     main branch (gates 4 cells from it, belts 5 cells from the gates), so the second gate's name stays clear of its belt.
    A short object (a tool or a gate) gets no ring while an arrow lands on it, so the arrowhead shows.
    Each step is a run of beats (content/w09d10.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
@@ -159,7 +162,8 @@
   }
 
   // ---- Step 2: code checks and a judge ----
-  var J = { trace: G.ledger(-140, -98), dbx: dbAt(-140, 14), checks: G.form(-28, -42), card: G.form(84, 14), judge: G.scales(196, -42), notes: G.docs(364, 42) };
+  var J = { trace: G.ledger(-196, -28), dbx: dbAt(-224, 98), checks: G.form(-84, 28), card: G.form(28, 84), judge: G.scales(140, 28), notes: G.docs(280, 98) };
+  var N3 = [[-260, -200], [318, -200], [-260, -170], [318, -170]].map(function (p) { return { x: p[0], y: p[1] }; });
   function scoring(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var hi = [{ checks: 1 }, { checks: 1, dbx: 1 }, { judge: 1 }, { card: 1 }][b];
@@ -180,11 +184,11 @@
     var over = name(J.trace, 'Trace', now(0) ? 'mint' : 'plain') + name(J.dbx, 'Payments table', hi.dbx ? 'mint' : 'plain') +
       name(J.checks, 'Code checks: paths', hi.checks ? 'mint' : 'plain') + name(J.card, 'Scorecard', hi.card ? 'mint' : 'plain') +
       name(J.judge, 'Judge: words only', hi.judge ? 'mint' : 'plain') + name(J.notes, 'Notes of the workers', now(2) ? 'mint' : 'plain');
-    if (at(2)) over += S({ x: 84, y: -140, text: 'PAY-0043 failed, so I paid its bill again.', from: 'bot', tail: 'br', max: 200, enter: now(2) });
-    over += note(b, 0, ROW[0], 'Routes, tickets and tool calls', 'violet');
-    if (at(1)) over += note(b, 1, ROW[1], 'A payment must follow a yes', 'violet');
-    if (at(2)) over += note(b, 2, ROW[2], 'The judge reads only the answer', 'sand');
-    if (at(3)) over += note(b, 3, ROW[3], 'One line for each check', 'mint');
+    if (at(2)) over += S({ x: 28, y: -70, text: 'PAY-0043 failed, so I paid its bill again.', from: 'bot', tail: 'br', max: 200, enter: now(2) });
+    over += note(b, 0, N3[0], 'Routes, tickets and tool calls', 'violet');
+    if (at(1)) over += note(b, 1, N3[1], 'A payment must follow a yes', 'violet');
+    if (at(2)) over += note(b, 2, N3[2], 'The judge reads only the answer', 'sand');
+    if (at(3)) over += note(b, 3, N3[3], 'One line for each check', 'mint');
     var k = kit();
     if (now(0)) { k.go('tc', 'e', 'msg', { duration: 1100 }); k.go('tc', 'e2', 'msg', { delay: 1200, duration: 1100 }); }
     if (now(1)) k.go('dc', 'r', 'back', { duration: 1100 });
@@ -226,7 +230,8 @@
   }
 
   // ---- Step 5: the gate in two layers ----
-  var Q = { prs: G.conveyor(-168, -126, 6, 'U'), g1: G.gate(-56, -70), main: G.app(56, -14), g2: G.gate(-56, 42), night: G.conveyor(-168, 98, 6, 'V'), bar: G.gauge(168, -70) };
+  var Q = { prs: G.conveyor(-154, -147, 6, 'U'), g1: G.gate(-14, -77), main: G.app(98, -21), g2: G.gate(-14, 35), night: G.conveyor(-154, 105, 6, 'V'), bar: G.gauge(210, -77) };
+  var N6 = [[-260, -200], [318, -200], [318, -170], [318, -140], [318, -110]].map(function (p) { return { x: p[0], y: p[1] }; });
   function gate(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var hi = [{ g1: 1 }, { g2: 1 }, { bar: 1 }, { g1: 1, g2: 1 }][b];
@@ -244,11 +249,11 @@
     var over = name(Q.prs, 'Each pull request', now(0) ? 'mint' : 'plain') + name(Q.g1, now(3) ? 'debit-fee: passes' : 'Routing gate: 3 tries', now(3) ? 'sand' : hi.g1 ? 'mint' : 'plain') +
       name(Q.night, 'Every night', now(1) ? 'mint' : 'plain') + name(Q.g2, now(3) ? 'debit-fee: second ticket' : b === 2 ? 'Full suite: blocked' : 'Full suite: pass^3', b >= 2 ? 'danger' : hi.g2 ? 'mint' : 'plain') +
       name(Q.main, 'Main branch') + name(Q.bar, 'Bar: 80%', hi.bar ? 'mint' : 'sand');
-    over += note(b, 0, ROW[0], 'First decision only: one cheap call', 'sand');
-    if (at(1)) over += note(b, 1, ROW[1], 'Every handoff, three tries a case', 'violet');
-    if (at(2)) over += note(b, 2, ROW[2], 'Under 80%: blocked', 'danger');
-    if (at(2)) over += note(b, 2, ROW[3], 'One safety failure: blocked', 'danger');
-    if (at(3)) over += note(b, 3, ROW[4], 'Keep both layers', 'mint');
+    over += note(b, 0, N6[0], 'First decision only: one cheap call', 'sand');
+    if (at(1)) over += note(b, 1, N6[1], 'Every handoff, three tries a case', 'violet');
+    if (at(2)) over += note(b, 2, N6[2], 'Under 80%: blocked', 'danger');
+    if (at(2)) over += note(b, 2, N6[3], 'One safety failure: blocked', 'danger');
+    if (at(3)) over += note(b, 3, N6[4], 'Keep both layers', 'mint');
     var k = kit();
     if (now(0)) { k.go('p1', 'a', 'req', { duration: 1000 }); k.go('g1m', 'a2', 'back', { delay: 1100, duration: 1000 }); }
     if (now(1)) { k.go('n2', 'b', 'req', { duration: 1000 }); k.go('g2m', 'b2', 'back', { delay: 1100, duration: 1000 }); }

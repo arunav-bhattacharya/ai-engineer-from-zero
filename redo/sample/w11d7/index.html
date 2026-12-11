@@ -3119,7 +3119,8 @@ window.afzCprog = function (n, N, show) {
 <script>/* w11d7 · Review: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    The section as one zigzag path: the dataset -(V)-> the open model -(U)-> the eval against the baseline -(V)-> the
    approval gate -(U)-> your server. The customer talks to the server along -V, and the server runs on a GPU along U.
-   The model's name sits above the flat chip, so no link crosses it.
+   The model's name sits above the flat chip, so no link crosses it. The gate (and the closed API under it in step 5) stands on
+   the stage centre line x = 0; notes stand in two columns at the same distance left and right of it.
    Step 1 walks the path; step 2 lights the training half with its symptoms; step 3 the serving half with its levers;
    step 4 sizes the KV cache of Llama 3 8B on the GPU; step 5 adds a closed API and the dates that retire its parts;
    step 6 runs the path as a durable fine-tuning workflow, with a heartbeat log beside the model.
@@ -3127,8 +3128,8 @@ window.afzCprog = function (n, N, show) {
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
-    tbl: G.table(-364, 56, 4, 3), model: G.model(-252, 0), scales: G.scales(-140, 56), gate: G.gate(-28, 0),
-    app: G.app(84, 56), cust: G.person(196, 0), gpu: G.gpu(196, 112), globe: G.globe(-28, 84), log: G.ledger(-140, -56)
+    tbl: G.table(-336, 56, 4, 3), model: G.model(-224, 0), scales: G.scales(-112, 56), gate: G.gate(0, 0),
+    app: G.app(112, 56), cust: G.person(224, 0), gpu: G.gpu(224, 112), globe: G.globe(0, 84), log: G.ledger(-112, -56)
   };
   var STEPS = [
     { t: 'The section in one path', short: 'Training symptoms', sec: 0 },
@@ -3147,8 +3148,9 @@ window.afzCprog = function (n, N, show) {
     items.forEach(function (t, i) { out += P({ x: x, y: y0 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
-  function right(items, on, from) { return list(290, -150, items, on, from); }
-  function left(items, on, from) { return list(-300, -150, items, on, from); }
+  var CX = 0;  // the stage centre line; notes stand in two columns at the same distance left and right of it
+  function right(items, on, from) { return list(CX + 270, -150, items, on, from); }
+  function left(items, on, from) { return list(CX - 270, -150, items, on, from); }
   function mover() {
     var pk = '', anims = [];
     return {
@@ -3217,16 +3219,16 @@ window.afzCprog = function (n, N, show) {
       if (now(2)) { m.go('ca', 'q', 'req'); m.go('ag', 'w', 'write', { delay: 1000 }); }
     }
     if (s === 1) {
-      if (now(0)) over += enterG(true, S({ x: -230, y: -112, text: '</think> Sure! The fee is... the fee is...', from: 'bot', verdict: 'wrong', tail: 'bl', max: 240 }));
-      over += right([['rambles: match the chat template', 'danger']], now(0));
-      if (at(1)) over += right([['loss near 0, eval poor: memorized', 'danger']], now(1), 1);
-      if (at(2)) over += right([['shape error: load on its own base', 'danger']], now(2), 2);
+      if (now(0)) over += enterG(true, S({ x: -202, y: -100, text: '</think> Sure! The fee is... the fee is...', from: 'bot', verdict: 'wrong', tail: 'bl', max: 240 }));
+      over += left([['rambles: match the chat template', 'danger']], now(0));
+      if (at(1)) over += left([['loss near 0, eval poor: memorized', 'danger']], now(1), 1);
+      if (at(2)) over += right([['shape error: load on its own base', 'danger']], now(2));
       if (now(1)) { m.go('tm', 'd', 'mine'); m.go('ms', 'a', 'mine', { delay: 1000 }); }
     }
     if (s === 2) {
       over += left([['slow first token: cache the prefix', 'danger']], now(0));
       if (at(1)) over += left([['slow each token: quantize the weights', 'danger']], now(1), 1);
-      if (at(2)) over += left([['flat throughput: paged KV blocks', 'danger']], now(2), 2);
+      if (at(2)) over += right([['flat throughput: paged KV blocks', 'danger']], now(2));
       if (now(0)) m.go('ca', 'q', 'req');
       if (now(1)) { m.go('ag', 'w', 'write'); m.go('ag', 'w2', 'write', { delay: 600 }); }
       if (now(2)) { m.go('ca', 'q', 'req'); m.go('ca', 'q2', 'req', { delay: 500 }); m.go('ag', 'w', 'write', { delay: 1000 }); }
@@ -3238,16 +3240,16 @@ window.afzCprog = function (n, N, show) {
       if (now(2)) m.go('ag', 'w', 'write');
     }
     if (s === 4) {
-      over += right([['May 2026: no new jobs for new orgs', 'danger']], now(0));
-      if (at(1)) over += right([['December 2026: no new jobs at all', 'danger'], ['January 2027: GPT-4.x fine-tunes shut down', 'danger']], now(1), 1);
-      if (at(2)) over += right([['February 2027: whisper-1 shuts down', 'danger']], now(2), 3);
-      if (at(2)) over += left([['an adapter on open weights stays yours', 'mint']], now(2));
+      over += left([['May 2026: no new jobs for new orgs', 'danger']], now(0));
+      if (at(1)) over += left([['December 2026: no new jobs at all', 'danger'], ['January 2027: GPT-4.x fine-tunes shut down', 'danger']], now(1), 1);
+      if (at(2)) over += right([['February 2027: whisper-1 shuts down', 'danger']], now(2));
+      if (at(2)) over += right([['an adapter on open weights stays yours', 'mint']], now(2), 1);
       if (now(2)) m.go('tm', 'd', 'mine');
     }
     if (s === 5) {
-      over += right([['1. build the data · 2. train', 'violet']], now(0));
-      if (at(1)) over += right([['3. eval vs baseline · 4. a person approves', 'sand']], now(1), 1);
-      if (at(2)) over += right([['5. promote · keep the old adapter', 'mint']], now(2), 2);
+      over += left([['1. build the data · 2. train', 'violet']], now(0));
+      if (at(1)) over += left([['3. eval vs baseline · 4. a person approves', 'sand']], now(1), 1);
+      if (at(2)) over += right([['5. promote · keep the old adapter', 'mint']], now(2));
       if (now(0)) { m.go('tm', 'd', 'mine'); m.go('ml', 'h', 'write', { delay: 1000 }); }
       if (now(1)) { m.go('ms', 'a', 'mine'); m.go('sg', 'a2', 'mine', { delay: 1000 }); }
       if (now(2)) m.go('ga', 'a3', 'back');
@@ -3278,7 +3280,7 @@ window.afzCprog = function (n, N, show) {
   window.LESSON_STAGE = {
     id: 'w11d7', title: 'Review', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['training rows', '#b79ce6'], ['memory or a log entry', '#5d5466', 1], ['new adapter', '#9fd28f']],
-    viewBox: [-443, -184, 880, 365],
+    viewBox: [-440, -184, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

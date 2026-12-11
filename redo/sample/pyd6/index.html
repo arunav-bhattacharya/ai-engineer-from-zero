@@ -3102,7 +3102,7 @@ window.afzCprog = function (n, N, show) {
     var put = function (o, svg, fade) { E.push([o.y, o.x, fade ? '<g opacity=".4">' + svg + '</g>' : svg]); };
     var name = function (o, text, tone) { over += P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
-    var col = function (i, text, tone, k) { over += note(COL, SC[i], text, tone, k); };
+    var col = function (i, text, tone, k) { over += note(COL - (s < 4 ? 15 : 0), SC[i], text, tone, k); };  // the drill steps: 15 px in, to balance the hub's left side
     var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1200 }, o || {})]); };
     var app = function (text, hi, tone) { put(O.app, D.App({ x: O.app.x, y: O.app.y, highlight: hi })); name(O.app, text, hi ? (tone || 'mint') : 'plain'); };
     var rec = function (o, total, text, hi, tone, lines, fade) { put(o, D.Receipt({ x: o.x, y: o.y, lines: lines || 2, total: total, highlight: hi }), fade); name(o, text, tone || (hi ? 'mint' : 'plain')); };

@@ -3233,12 +3233,12 @@ window.afzCprog = function (n, N, show) {
    All steps are iso. Notes are pills on free cells. Each step is a run of beats (content/w11d3.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
-  var T1 = { app: G.app(-168, 0), model: G.model(0, -84), docs: G.docs(-280, -56), tab: G.table(126, -21, 4, 2) };
+  var T1 = { app: G.app(-168, 42), model: G.model(0, -42), docs: G.docs(-280, -14), tab: G.table(126, 21, 4, 2) };
   var T2 = { tab: G.table(-196, 0, 4, 2), model: G.model(-56, -70), trays: G.trays(84, 0), docs: G.docs(-196, 98) };
-  var T3 = { model: G.model(56, 0), tab: G.table(-56, -56, 4, 2), scal: G.scales(-56, 56), form: G.form(168, 56) };
-  var T4 = { tab: G.table(-280, 28, 4, 2), app: G.app(-168, -28), vdb: G.vdb(-56, 28), model: G.model(56, -28), gauge: G.gauge(168, 28) };
-  var T5 = { base: G.model(0, 0), a: G.brick(-140, -70, 3), b: G.brick(-140, 70, 3), c: G.brick(140, -70, 3), merged: G.model(140, 70) };
-  var T6 = { tab: G.table(-224, 0, 4, 2), srv: G.server(-84, -70), dev: G.device(-84, 70), gpu: G.gpu(98, 63), lens: G.lens(154, -63), claim: G.form(238, -21) };
+  var T3 = { model: G.model(0, 0), tab: G.table(-112, -56, 4, 2), scal: G.scales(-112, 56), form: G.form(112, 56) };
+  var T4 = { tab: G.table(-280, 56, 4, 2), app: G.app(-168, 0), vdb: G.vdb(-56, 56), model: G.model(56, 0), gauge: G.gauge(168, 56) };
+  var T5 = { base: G.model(-56, 0), a: G.brick(-196, -70, 3), b: G.brick(-196, 70, 3), c: G.brick(84, -70, 3), merged: G.model(84, 70) };
+  var T6 = { tab: G.table(-168, 0, 4, 2), srv: G.server(-28, -70), dev: G.device(-28, 70), gpu: G.gpu(154, 63), lens: G.lens(210, -63), claim: G.form(294, -21) };
   var COL = 300;
   var STEPS = [
     { t: 'Three tools, three changes', short: 'Habits', sec: 0 },
@@ -3257,7 +3257,7 @@ window.afzCprog = function (n, N, show) {
     items.forEach(function (t, i) { out += P({ x: x, y: y0 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
-  function col(items, on, from) { return list(COL, -150, items, on, from); }
+  function col(items, on, from, d) { d = d || [0, 0]; return list(COL + d[0], -150 + d[1], items, on, from); }   // d: a step's own offset for its notes
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
   function mover() {
     var pk = '', anims = [];
@@ -3278,10 +3278,10 @@ window.afzCprog = function (n, N, show) {
       D.Table({ x: T1.tab.x, y: T1.tab.y, rows: 4, cols: 2, highlight: now(2), dim: !at(2) }) +
       D.Model({ x: T1.model.x, y: T1.model.y, mat: at(2) ? 'green' : 'blue', highlight: now(2) });
     var over = pill(T1.app, 'your app') + pill(T1.docs, 'your passages') + pill(T1.tab, 'your examples') +
-      P({ x: T1.model.x, y: -150, text: at(2) ? 'the model: new weights' : 'the model: the same weights', tone: at(2) ? 'mint' : 'plain' });
-    over += col([['prompting: changes what you send', now(0) ? 'mint' : 'plain']], true);
-    if (at(1)) over += col([['RAG: changes what the model reads', now(1) ? 'mint' : 'plain']], now(1), 1);
-    if (at(2)) over += col([['fine-tuning: changes the weights', 'mint']], now(2), 2);
+      P({ x: T1.model.x, y: -108, text: at(2) ? 'the model: new weights' : 'the model: the same weights', tone: at(2) ? 'mint' : 'plain' });
+    over += col([['prompting: changes what you send', now(0) ? 'mint' : 'plain']], true, 0, [0, 42]);
+    if (at(1)) over += col([['RAG: changes what the model reads', now(1) ? 'mint' : 'plain']], now(1), 1, [0, 42]);
+    if (at(2)) over += col([['fine-tuning: changes the weights', 'mint']], now(2), 2, [0, 42]);
     var m = mover();
     if (now(0)) { m.go('am', 'q', 'req'); m.go('am', 'a', 'back', { delay: 1200, back: true }); }
     if (now(1)) { m.go('da', 'p', 'msg'); m.go('am', 'q', 'req', { delay: 1200 }); m.go('am', 'a', 'back', { delay: 2400, back: true }); }
@@ -3324,9 +3324,9 @@ window.afzCprog = function (n, N, show) {
       D.Form({ x: T3.form.x, y: T3.form.y, title: 'grader', rows: [{ mark: 'ok' }, { mark: 'bad' }, { mark: 'ok' }], highlight: now(2), dim: !now(2) });
     var over = pill(T3.model, 'the model') + P({ x: T3.tab.x - 40, y: -112, text: 'SFT: inputs with outputs', tone: now(0) ? 'mint' : 'plain' }) +
       pill(T3.scal, 'DPO: better and worse pairs', now(1) ? 'mint' : 'plain') + pill(T3.form, 'RFT: a grader', now(2) ? 'mint' : 'plain');
-    if (now(0)) over += col([['copies examples', 'mint'], ['labels, extraction, a big model copied', 'plain']], true);
-    if (now(1)) over += col([['better: "Hi Sam, your $42.00 bill is due Friday."', 'mint'], ['worse: "PAY NOW!!"', 'danger'], ['use it for tone and style', 'plain']], true);
-    if (now(2)) over += col([['the model tries, the grader scores', 'mint'], ['needs a precise idea of success', 'sand'], ['and some right tries already', 'sand']], true);
+    if (now(0)) over += col([['copies examples', 'mint'], ['labels, extraction, a big model copied', 'plain']], true, 0, [-56, 0]);
+    if (now(1)) over += col([['better: "Hi Sam, your $42.00 bill is due Friday."', 'mint'], ['worse: "PAY NOW!!"', 'danger'], ['use it for tone and style', 'plain']], true, 0, [-56, 0]);
+    if (now(2)) over += col([['the model tries, the grader scores', 'mint'], ['needs a precise idea of success', 'sand'], ['and some right tries already', 'sand']], true, 0, [-56, 0]);
     var m = mover();
     if (now(0)) { m.go('tm', 'e1', 'mine'); m.go('tm', 'e2', 'mine', { delay: 600 }); }
     if (now(1)) { m.go('sm', 'p1', 'back'); m.go('sm', 'p2', 'req', { delay: 600 }); }
@@ -3350,10 +3350,10 @@ window.afzCprog = function (n, N, show) {
       D.Gauge({ x: T4.gauge.x, y: T4.gauge.y, value: at(3) ? .85 : .45, highlight: now(3), dim: !at(3) });
     var over = pill(T4.tab, '1. eval set', now(0) ? 'mint' : 'plain') + pill(T4.app, '2. prompting', now(1) ? 'mint' : 'plain') +
       pill(T4.vdb, '3. RAG for facts', now(2) ? 'mint' : 'plain') + pill(T4.model, '4. fine-tune', now(3) ? 'mint' : 'plain') + pill(T4.gauge, 'a measured gap', now(3) ? 'danger' : 'plain');
-    if (now(0)) over += col([['no evals: no way to tell if it helped', 'danger']], true);
-    if (now(1)) over += col([['push prompting as far as it goes', 'mint'], ['this step also tests your evals', 'plain']], true);
-    if (now(2)) over += col([['facts missing? add RAG', 'mint'], ['facts change; passages update', 'plain']], true);
-    if (now(3)) over += col([['only for a clear gap:', 'sand'], ['cost, speed or consistency', 'sand'], ['then retrain when the base changes', 'plain']], true);
+    if (now(0)) over += col([['no evals: no way to tell if it helped', 'danger']], true, 0, [0, 28]);
+    if (now(1)) over += col([['push prompting as far as it goes', 'mint'], ['this step also tests your evals', 'plain']], true, 0, [0, 28]);
+    if (now(2)) over += col([['facts missing? add RAG', 'mint'], ['facts change; passages update', 'plain']], true, 0, [0, 28]);
+    if (now(3)) over += col([['only for a clear gap:', 'sand'], ['cost, speed or consistency', 'sand'], ['then retrain when the base changes', 'plain']], true, 0, [0, 28]);
     var m = mover();
     if (now(0)) m.go('ta', 'c', 'mine');
     if (now(1)) m.go('ta', 'c', 'mine');
@@ -3407,9 +3407,9 @@ window.afzCprog = function (n, N, show) {
     var over = pill(T6.tab, 'your examples') + P({ x: T6.srv.x, y: -150, text: 'OpenAI: no new jobs from December 2026', tone: 'danger' }) +
       pill(T6.dev, at(1) ? 'your Mac: mlx-lm trains LoRA' : 'your Mac') + pill(T6.gpu, 'GPU: TRL and PEFT', at(1) ? 'mint' : 'plain') +
       pill(T6.lens, 'your check') + pill(T6.claim, 'a vendor claim', at(2) ? 'sand' : 'plain');
-    if (now(0)) over += P({ x: 160, y: 150, text: 'a capability that you rent can go away', tone: 'sand' });
-    if (now(1)) over += P({ x: 160, y: 150, text: 'the adapter that you trained stays yours', tone: 'mint' });
-    if (now(2)) over += P({ x: 160, y: 150, text: 'look for leaked test data and a judge model', tone: 'danger' });
+    if (now(0)) over += P({ x: 230, y: 150, text: 'a capability that you rent can go away', tone: 'sand' });
+    if (now(1)) over += P({ x: 230, y: 150, text: 'the adapter that you trained stays yours', tone: 'mint' });
+    if (now(2)) over += P({ x: 230, y: 150, text: 'look for leaked test data and a judge model', tone: 'danger' });
     var m = mover();
     if (now(0)) m.go('ts', 'x', 'empty');
     if (now(1)) { m.go('td', 'e1', 'mine'); m.go('td', 'e2', 'mine', { delay: 500 }); }

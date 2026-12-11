@@ -1,13 +1,14 @@
 /* w04d4 · Context engineering: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    Your code is the hub: Customer -(U, 10 cells)-> Your code, Policy docs -(V, 10)-> Your code, Your code -(U, 10)-> The model,
-   and in step 5 Your code -(V, 10)-> Notes. The left column shows the parts of the context in each beat.
+   and in step 5 Your code -(V, 10)-> Notes. The stage centres on your code. The hourglass of step 2 stands at the notes'
+   place, the mirror of the customer. The left column shows the parts of the context in each beat; the right notes sit at the same distance.
    Each step is a run of beats (content/w04d4.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { cust: G.person(-112, -70), app: G.app(28, 0), llm: G.model(168, 70), docs: G.docs(-112, 70), shelf: G.shelf(-112, 56),
-    notes: G.docs(168, -70), glass: G.hourglass(308, 56) };
-  var CUST_SAY = { x: -190, y: -150 }, R1 = { x: 320, y: -150 }, NOTE_R = { x: 320, y: -40 }, NOTE_M = { x: 300, y: 150 };
-  var COLX = -300, ROW0 = -40, GAP = 26;
+  var O = { cust: G.person(-112, -70), app: G.app(28, 0), llm: G.model(168, 70), docs: G.docs(-112, 70), shelf: G.shelf(-112, 70),
+    notes: G.docs(168, -70), glass: G.hourglass(168, -70) };
+  var CUST_SAY = { x: -190, y: -150 }, R1 = { x: 246, y: -150 }, NOTE_R = { x: 328, y: -40 }, NOTE_M = { x: 328, y: 150 }, NOTE_T = { x: 328, y: -150 };
+  var COLX = -272, ROW0 = -40, GAP = 26;
   var STEPS = [
     { t: 'The model knows what you send', short: 'More can hurt', sec: 0 },
     { t: 'More context can hurt', short: 'Order', sec: 1 },
@@ -109,7 +110,7 @@
       if (at(2)) over += row(1, 'notes: written outside the window', 'violet', 2, b === 3);
       if (b === 3) {
         over += row(2, 'sub-agents: clean windows', 'violet', 3) + row(3, 'just in time: pointers + a tool', 'violet', 3);
-        over += pill(NOTE_M, 'fewer than 30 tools per task', 'ink', 3);
+        over += pill(NOTE_T, 'fewer than 30 tools per task', 'ink', 3);
       }
       if (now(0)) go('al', 't', 'heavy', { duration: 1400 });
       if (now(1)) go('al', 's', 'back', { duration: 1100, back: true });
@@ -152,7 +153,7 @@
   window.LESSON_STAGE = {
     id: 'w04d4', title: 'Context engineering', level: 'Beginner',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['documents', '#efb041', 1], ['too much', '#e8834d', 1], ['notes', '#5d5466', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-412, -190, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -3566,7 +3566,7 @@ traces/
     brew: B(-280, 112), uv: B(-140, 42), code: G.app(0, -28), ollama: G.model(140, -98),
     key: B(-280, -28), direnv: G.gate(-140, -98), pg: { x: 140, y: 42, a: 34, t: 30 }, phx: B(280, 84), capp: B(280, -28)
   };
-  var CX = 40, CY = [134, 160, 186], TY = [-172, -144];
+  var CX = 0, CY = [134, 160, 186], TY = [-172, -144];
   var STEPS = [
     { t: 'Three layers on one Mac', short: 'Homebrew', sec: 0 },
     { t: 'Homebrew installs the other tools', short: 'uv and the repo', sec: 1 },
@@ -3628,22 +3628,22 @@ traces/
     }
     if (s === 1) {
       over += note(CX, CY[0], 'one command installs or updates a tool', 'sand', 0);
-      if (at(1)) over += note(-300, TY[0], 'Apple Silicon: /opt/homebrew', 'mint', 1);
+      if (at(1)) over += note(200, TY[0], 'Apple Silicon: /opt/homebrew', 'mint', 1);
       if (at(2)) over += note(CX, CY[1], 'git · uv · direnv · Temporal CLI · VS Code', 'violet', 2);
       if (at(3)) over += note(CX, CY[2], 'brew --prefix → /usr/local: Intel mode, emulated', 'danger', 3);
       if (now(2)) { go('bu', 't', 'write'); go('bu', 't2', 'write', { delay: 500 }); }
     }
     if (s === 2) {
-      over += note(-300, TY[0], 'Python 3.13 for the project', 'mint', 0);
+      over += note(0, TY[0], 'Python 3.13 for the project', 'mint', 0);
       if (at(1)) over += note(CX, CY[0], '.venv · exact versions in uv.lock', 'violet', 1);
       if (at(2)) over += note(CX, CY[1], 'uv sync · uv add · uv run python', 'violet', 2);
-      if (at(3)) over += note(CX, CY[2], 'envs/: frameworks that clash', 'sand', 3) + note(200, TY[1], 'never pip install', 'danger', 3);
+      if (at(3)) over += note(CX, CY[2], 'envs/: frameworks that clash', 'sand', 3) + note(220, TY[1], 'never pip install', 'danger', 3);
       if (now(1)) go('bu', 'p', 'write');
       if (now(2)) { go('uc', 'r', 'msg'); go('uc', 'r2', 'msg', { delay: 500 }); }
     }
     if (s === 3) {
-      over += note(300, TY[0], 'the Apple GPU, through Metal', 'mint', 0);
-      if (at(1)) over += note(300, TY[1], 'localhost:11434 · OpenAI format', 'violet', 1);
+      over += note(0, TY[0], 'the Apple GPU, through Metal', 'mint', 0);
+      if (at(1)) over += note(0, TY[1], 'localhost:11434 · OpenAI format', 'violet', 1);
       if (at(2)) over += note(CX, CY[0], '32 GB unified memory: one pool for CPU and GPU', 'sand', 2) + note(CX, CY[1], 'GPU share: about 21 GB by default', 'sand', 2);
       if (at(3)) over += note(CX, CY[2], 'default context: 4,096 tokens · longer input cut, no error', 'danger', 3);
       if (now(1)) { go('co', 'q', 'req'); go('co', 'a', 'back', { delay: 1300, back: true }); }
@@ -3685,7 +3685,7 @@ traces/
   window.LESSON_STAGE = {
     id: 'w00s', title: 'Set up your Mac', level: 'Beginner',
     legend: [['request', '#f3b47f'], ['answer', '#9fd28f'], ['install', '#5d5466', 1], ['key', '#efb041', 1]],
-    viewBox: [-449, -187, 880, 392],
+    viewBox: [-440, -187, 880, 392],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

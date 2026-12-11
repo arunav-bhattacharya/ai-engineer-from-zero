@@ -3116,14 +3116,19 @@ over 9, minus 9     3  2  7  7  9  6  7  4  9  9  7
 <script>/* w10d4 · PII and privacy: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    The customer and the bill-pay bot (an app) sit at the two side corners of a diamond with 8-cell edges. The message runs
    along the lower edges, through the input mask at the edge; the reply runs back along the upper edges, through the reply
-   mask. The model is 8 cells along V from the bot, the log 8 cells along U, and the provider's store 8 cells along U from
+   mask. In step 1 (no masks yet) the message and the reply bend at those corners, where the masks stand from step 2.
+   The model is 8 cells along V from the bot, the log 8 cells along U, and the provider's store 8 cells along U from
    the model. Each step is a run of beats (content/w10d4.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { user: G.person(-308, 0), inM: G.gate(-196, 56), outM: G.gate(-196, -56), app: G.app(-84, 0), model: G.model(28, -56),
-    log: G.ledger(28, 56), store: G.server(140, 0) };
-  var USER_SAY = { x: -300, y: -84 }, BOT_SAY = { x: -60, y: -128 };   // the two bubbles never show at once
-  var R = function (i) { return { x: 312, y: -74 + i * 34 }; };   // the right column of notes
+  // the bot (the hub) stands at the stage centre (x 21, so 28 on the grid)
+  var O = { user: G.person(-196, 0), inM: G.gate(-84, 56), outM: G.gate(-84, -56), app: G.app(28, 0), model: G.model(140, -56),
+    log: G.ledger(140, 56), store: G.server(252, 0) };
+  var USER_SAY = { x: -188, y: -84 }, BOT_SAY = { x: 52, y: -128 };   // the two bubbles never show at once
+  // notes in two columns 291 px either side of the stage centre (x 21): the first NL[s] above the customer, the rest on
+  // the right. An odd note goes to the side with fewer objects: the left in step 1 (no masks yet), else the right.
+  var NL = [3, 2, 2, 2, 2, 2, 2];
+  var R = function (s, i) { var nl = NL[s]; return i < nl ? { x: -270, y: -160 + 34 * i } : { x: 312, y: -160 + 34 * (i - nl) }; };
   var STEPS = [
     { t: 'One card number, many copies', short: 'Mask at the edge', sec: 0 },
     { t: 'Mask at the edge', short: 'Masking and truncation', sec: 0 },
@@ -3194,16 +3199,17 @@ over 9, minus 9     3  2  7  7  9  6  7  4  9  9  7
       D.Model({ x: O.model.x, y: O.model.y, highlight: hi.model, glow: hi.model }) +
       D.Person({ x: O.user.x, y: O.user.y, role: 'customer', face: 'right', highlight: hi.user });
     var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
+    var pw = function (t) { return (D.measure ? D.measure(t) : t.length * 6.3) + 18; };   // a pill's width (as D.Pill draws it)
     var name = function (k, text, dx) { var p = pn[k] || [text, tone(k)]; return P({ x: O[k].x + (dx || 0), y: G.under(O[k]), text: p[0], tone: p[1] }); };
     var over = P({ x: O.user.x - 64, y: O.user.y + 20, text: 'Customer', tone: tone('user') }) + name('app', 'Bill-pay bot') + name('log', 'log + trace', 30) +
-      (pn.model ? P({ x: O.model.x, y: O.model.y - 52, text: pn.model[0], tone: pn.model[1] }) : P({ x: O.model.x + 76, y: O.model.y - 4, text: 'The model', tone: tone('model') }));
+      (pn.model ? P({ x: O.model.x + 64 + pw(pn.model[0]) / 2, y: O.model.y - 4, text: pn.model[0], tone: pn.model[1] }) : P({ x: O.model.x + 76, y: O.model.y - 4, text: 'The model', tone: tone('model') }));
     if (inM) over += name('inM', 'input mask', 34);
     if (outM) over += name('outM', 'reply mask');
     if (store) over += name('store', 'provider store');
 
     var pk = '', anims = [];
     var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 170, enter: now(k) }); };
-    var note = function (i, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: R(i).x, y: R(i).y, text: text, tone: tone }) + '</g>'; };
+    var note = function (i, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: R(s, i).x, y: R(s, i).y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); };
     if (s === 0) {
       if (now(0)) over += say(USER_SAY, CARD, 'ask', 0);

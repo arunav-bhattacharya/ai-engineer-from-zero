@@ -3217,6 +3217,7 @@ P-9999: error ConnectError
     var col = function (i, text, tone, k) { over += note(COL, SC[i], text, tone, k); };
     var left = function (i, text, tone, k) { over += note(LEFT, ROWS[i], text, tone, k); };
     var low = function (i, text, tone, k) { over += note(-250, 100 + i * 30, text, tone, k); };
+    var hi = function (i, text, tone, k) { over += note(COL, SC[i] - 60, text, tone, k); };
     var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1200 }, o || {})]); };
     var app = function (text, hi, tone) { put(O.app, D.App({ x: O.app.x, y: O.app.y, highlight: hi })); name(O.app, text, hi ? (tone || 'mint') : 'plain'); };
     var docs = function (text, hi) { put(O.nwD, D.Docs({ x: O.nwD.x, y: O.nwD.y, highlight: hi })); name(O.nwD, text, hi ? 'mint' : 'plain'); };
@@ -3232,10 +3233,10 @@ P-9999: error ConnectError
       over += P({ x: O.or.x - 40, y: O.or.y + 64, text: 'try: float(text)', tone: now(1) ? 'mint' : 'plain' });
       rec(O.up, 'skip', "skip 'abc', skip ''", now(1), now(1) ? 'danger' : null, 2, !at(1));
       rec(O.dn, '144.19', at(3) ? 'total 144.19' : 'the total', now(2) || now(3), null, 3, !at(2));
-      col(0, '"84.20", "abc", "", "59.99"', 'sand', 0);
-      if (at(1)) col(1, "ValueError: could not convert 'abc'", 'danger', 1);
-      if (at(2)) col(2, 'else: total += amount', 'mint', 2);
-      if (at(3)) col(3, 'finally: checked, for every value', 'violet', 3);
+      over += note(-224, ROWS[0], '"84.20", "abc", "", "59.99"', 'sand', 0);
+      if (at(1)) over += note(COL, SC[0], "ValueError: could not convert 'abc'", 'danger', 1);
+      if (at(2)) over += note(COL, SC[1], 'else: total += amount', 'mint', 2);
+      if (at(3)) over += note(COL, SC[2], 'finally: checked, for every value', 'violet', 3);
       if (now(0)) go('fa', 'w', 'write', { duration: 1400 });
       if (now(1)) { go('ao', 'a', 'req', { duration: 800 }); go('ou', 'x', 'poison', { duration: 900, delay: 800 }); }
       if (now(2) || now(3)) { go('ao', 'a', 'req', { duration: 800 }); go('od', 'g', 'back', { duration: 900, delay: 800 }); }
@@ -3247,10 +3248,10 @@ P-9999: error ConnectError
       put(O.neF, D.Form({ x: O.neF.x, y: O.neF.y, title: 'errors', rows: [{ label: 'PaymentError' }, { label: 'InvalidAmount' }], highlight: now(0), enter: now(0) }));
       name(O.neF, 'your error classes', now(0) ? 'mint' : 'plain');
       if (at(1)) rec(O.swR, '2 errors', 'the traceback', now(2) || now(3), now(2) || now(3) ? 'violet' : null, 4, false, now(1));
-      col(0, 'class InvalidAmount(PaymentError):', 'violet', 0);
-      if (at(1)) col(1, "raise InvalidAmount(\"not a number: 'abc'\") from e", 'mint', 1);
-      if (at(2)) { col(2, "ValueError: could not convert … 'abc'", 'sand', 2); col(3, 'The above exception was the direct cause…', 'plain', 2); }
-      if (at(3)) col(4, "InvalidAmount: not a number: 'abc'   ← read first", 'danger', 3);
+      over += note(COL, ROWS[0], 'class InvalidAmount(PaymentError):', 'violet', 0);
+      if (at(1)) over += note(COL, SC[1] + 30, "raise InvalidAmount(\"not a number: 'abc'\") from e", 'mint', 1);
+      if (at(2)) over += note(COL, SC[2] + 30, "ValueError: could not convert … 'abc'", 'sand', 2) + note(COL, SC[3] + 30, 'The above exception was the direct cause…', 'plain', 2);
+      if (at(3)) over += note(COL, SC[4] + 30, "InvalidAmount: not a number: 'abc'   ← read first", 'danger', 3);
       if (now(1)) { go('fa', 'w', 'poison', { duration: 1000 }); go('at', 'e', 'poison', { delay: 1000 }); }
       if (now(0)) go('ca', 'c', 'write', { back: true });
     }
@@ -3263,7 +3264,7 @@ P-9999: error ConnectError
       over += P({ x: O.gate.x - 46, y: O.gate.y + 67, text: 'with timed("sleep"):', tone: now(0) ? 'mint' : 'plain' });
       rec(O.seR, fail ? '0 ms' : '200 ms', fail ? 'failing block took 0 ms' : at(1) ? 'sleep took 200 ms' : 'the report', at(1), null, 2, !at(1));
       if (at(3)) docs('a file: closed? True', true);
-      col(0, '@contextmanager', 'violet', 0); col(1, 'def timed(label): start … try: yield … finally: print', 'plain', 0);
+      over += note(COL, ROWS[0], '@contextmanager', 'violet', 0) + note(COL, ROWS[1], 'def timed(label): start … try: yield … finally: print', 'plain', 0);
       if (at(1)) col(2, 'time.sleep(0.2) → sleep took 200 ms', 'mint', 1);
       if (at(2)) col(3, 'the block raises → the timer still prints', 'danger', 2);
       if (at(3)) col(4, 'with open(path) · with httpx.Client()', 'violet', 3);
@@ -3275,7 +3276,7 @@ P-9999: error ConnectError
       app('http_demo.py', false);
       api('fake API · 127.0.0.1:8765', now(0) || now(3), now(3) ? 'danger' : null);
       if (at(1)) rec(O.neR, now(1) ? 'settled' : now(2) ? '404' : 'timeout', now(1) ? 'P-1001: settled' : now(2) ? 'HTTPStatusError: 404' : 'ReadTimeout', true, now(1) ? 'mint' : 'danger');
-      col(0, 'httpx.Client(base_url=…, timeout=2.0)', 'violet', 0);
+      over += note(-200, -130, 'httpx.Client(base_url=…, timeout=2.0)', 'violet', 0);
       if (at(1)) col(1, 'GET /status/P-1001 → 200', 'mint', 1);
       if (at(2)) col(2, 'GET /status/P-9999 → 404 · raise_for_status()', 'danger', 2);
       if (at(3)) col(3, 'GET /slow, timeout=1.0 → ReadTimeout', 'danger', 3);
@@ -3289,10 +3290,10 @@ P-9999: error ConnectError
       app('retry_http.py', false);
       api(bad ? 'the API: 422' : at(2) ? 'the API: 200' : 'the API: 503', true, bad || !at(2) ? 'danger' : 'mint');
       rec(O.swR, bad ? 'raised' : at(2) ? 'call 3' : 'attempt ' + (b + 1), bad ? 'raise at once' : at(2) ? 'success' : 'attempt ' + (b + 1) + ': HTTP 503', true, bad ? 'danger' : at(2) ? 'mint' : 'sand', 3);
-      col(0, 'attempt 1: HTTP 503 · wait 0.2 s', now(0) ? 'danger' : 'plain', 0);
-      if (at(1)) col(1, 'attempt 2: HTTP 503 · wait 0.4 s', now(1) ? 'danger' : 'plain', 1);
-      if (at(2)) col(2, "success: {'ok': True, 'call': 3}", 'mint', 2);
-      if (at(3)) col(3, '422: no retry · a bad request stays bad', 'danger', 3);
+      hi(0, 'attempt 1: HTTP 503 · wait 0.2 s', now(0) ? 'danger' : 'plain', 0);
+      if (at(1)) hi(1, 'attempt 2: HTTP 503 · wait 0.4 s', now(1) ? 'danger' : 'plain', 1);
+      if (at(2)) hi(2, "success: {'ok': True, 'call': 3}", 'mint', 2);
+      if (at(3)) hi(3, '422: no retry · a bad request stays bad', 'danger', 3);
       if (b < 3) { go('ap', 'q', 'req'); go('ap', 'a', at(2) ? 'back' : 'poison', { back: true, delay: 1200 }); go('al', 'r', 'write', { delay: 2400 }); }
       if (bad) { go('ap', 'q', 'req'); go('ap', 'a', 'poison', { back: true, delay: 1200 }); }
     }

@@ -3174,8 +3174,9 @@ ticket_summary v4 (a1c9e7f0): 8/12 runs passed (67%)
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = { file: G.docs(-112, -70), reg: { x: -112, y: -70, a: 40, t: 47 }, app: G.app(28, 0), llm: G.model(168, 70), gate: G.gate(168, -70), log: G.docs(-112, 70) };
-  var R1 = { x: 320, y: -150 }, NOTE_R = { x: 300, y: -100 }, NOTE_M = { x: 300, y: 150 }, EDIT = { x: -112, y: -132 };
-  var COLX = -300, ROW0 = -10, GAP = 26;
+  // the left list and the right notes stand 300 px either side of your code; the bubble mirrors the edit note
+  var R1 = { x: 168, y: -150 }, NOTE_R = { x: 328, y: -100 }, NOTE_T = { x: 328, y: -150 }, EDIT = { x: -112, y: -150 };
+  var COLX = -272, ROW0 = -10, GAP = 26;
   var STEPS = [
     { t: 'A prompt change is a code change', short: 'Builders', sec: 0 },
     { t: 'One builder per prompt', short: 'Template slots', sec: 1 },
@@ -3218,11 +3219,12 @@ ticket_summary v4 (a1c9e7f0): 8/12 runs passed (67%)
     if (gate) names.push(['gate', 'Golden set']);
     if (log) names.push(['log', 'Call log']);
     var over = names.map(function (r) {
-      var o = O[r[0]];
-      return P({ x: o.x, y: G.under(o), text: r[1], tone: hi[r[0]] ? 'mint' : 'plain' });
+      var o = O[r[0]];  // a long file name moves left, clear of the link
+      return P({ x: o.x - (r[1].length >= 15 && o === O.file ? 16 : 0), y: G.under(o), text: r[1], tone: hi[r[0]] ? 'mint' : 'plain' });
     }).join('');
     var pill = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
-    var row = function (i, text, tone, k, dim) { var p = pill({ x: COLX, y: ROW0 + i * GAP }, text, tone, k); return dim ? '<g opacity=".4">' + p + '</g>' : p; };
+    var top = s === 1 || s === 5;  // the builder and the registry steps: the list stands above your code, centred
+    var row = function (i, text, tone, k, dim) { var p = pill(top ? { x: 28, y: -170 + i * GAP } : { x: COLX, y: ROW0 + i * GAP }, text, tone, k); return dim ? '<g opacity=".4">' + p + '</g>' : p; };
     var say = function (where, text, tone, k, o) { return S(Object.assign({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 260, enter: now(k) }, o || {})); };
     var pk = '', anims = [];
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1200 }, o || {})]); };
@@ -3231,7 +3233,7 @@ ticket_summary v4 (a1c9e7f0): 8/12 runs passed (67%)
       F.forEach(function (f, i) { over += row(i, f, 'mint', 0, b >= 2); });
       if (at(1)) over += pill(EDIT, 'live edit: + "briefly"', 'danger', 1);
       if (at(2)) { over += say(R1, 'Electric: $142.50, never arrived.', 'bad', 2, { max: 200 }); over += pill(NOTE_R, 'parser: expected 4 lines', 'danger', 2); }
-      if (b === 3) over += pill(NOTE_M, 'v1/prompts closes end of Nov 2026', 'ink', 3);
+      if (b === 3) over += pill({ x: O.app.x, y: 156 }, 'v1/prompts closes end of Nov 2026', 'ink', 3);  // centred under the chain: the short slot list leaves the left light
       if (now(0)) { go('fa', 'p', 'msg', { duration: 1000 }); go('al', 'q', 'req', { duration: 1000, delay: 1000 }); }
       if (now(2)) go('al', 'a', 'back', { duration: 1100, back: true });
     }
@@ -3258,7 +3260,7 @@ ticket_summary v4 (a1c9e7f0): 8/12 runs passed (67%)
       else over += row(0, 'v3: kept for rollback', 'violet', 2) + row(1, 'v4: live', 'mint', 2);
       if (b === 1) over += pill(NOTE_R, 'golden set on v4 first', 'sand', 1);
       if (b === 2) over += pill(NOTE_R, 'config: ticket_summary = v4', 'mint', 2);
-      if (b === 3) { over += row(2, 'log: version, hash, model', 'ink', 3); over += pill(NOTE_M, 'pin the model and the effort too', 'ink', 3); }
+      if (b === 3) { over += row(2, 'log: version, hash, model', 'ink', 3); over += pill(NOTE_T, 'pin the model and the effort too', 'ink', 3); }
       if (now(1)) go('ag', 'g', 'msg', { duration: 1100 });
       if (now(3)) go('ao', 'l', 'write', { duration: 1100 });
     }
@@ -3268,7 +3270,7 @@ ticket_summary v4 (a1c9e7f0): 8/12 runs passed (67%)
       if (at(2)) over += row(2, 'v4: 8/12 runs passed (67%)', 'danger', 2, b === 3);
       if (b === 1) over += say(R1, 'Amount: $0.00', 'bad', 1);
       if (b === 2) over += pill(NOTE_R, 'exit 1: CI blocks the merge', 'danger', 2);
-      if (b === 3) { over += row(3, 'pass rate: 33 of 36 = about 92%', 'violet', 3); over += pill(NOTE_M, 'read the pass rate, never one run', 'ink', 3); }
+      if (b === 3) { over += row(3, 'pass rate: 33 of 36 = about 92%', 'violet', 3); over += pill(NOTE_T, 'read the pass rate, never one run', 'ink', 3); }
       if (now(0) || now(2)) go('ag', 'g', 'msg', { duration: 1100 });
       if (now(1)) go('al', 'a', 'back', { duration: 1100, back: true });
     }
@@ -3302,7 +3304,7 @@ ticket_summary v4 (a1c9e7f0): 8/12 runs passed (67%)
   window.LESSON_STAGE = {
     id: 'w04d5', title: 'Prompt templates and versions', level: 'Beginner',
     legend: [['ticket', '#f3b47f'], ['summary', '#9fd28f'], ['prompt', '#efb041', 1], ['bad input', '#e5534b', 1], ['log line', '#5d5466', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-412, -190, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

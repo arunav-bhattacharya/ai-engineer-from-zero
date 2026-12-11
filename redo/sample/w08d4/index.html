@@ -3192,7 +3192,8 @@ window.afzCprog = function (n, N, show) {
       if (now(3)) { go('ag', 'f', 'msg', { duration: 900 }); go('gp', 'f2', 'msg', { duration: 900, delay: 900 }); }
     }
     if (s === 5) {
-      over += col(COSTS, [0, 1, 2, 3]);
+      // no chat in this step: two notes stand left, two where the bubbles stand
+      for (var n = 0; n < 4; n++) if (b >= n) over += note(n < 2 ? { x: -232, y: -150 + n * 32 } : { x: 310, y: -150 + (n - 2) * 32 }, COSTS[n][0], COSTS[n][1], n);
       if (now(0)) { go('al', 'c', 'msg', { duration: 1000 }); go('al', 'c2', 'msg', { duration: 1000, delay: 1600 }); }
       if (now(1)) for (var j = 0; j < 4; j++) go('al', 'm' + j, 'mine', { duration: 800, back: j % 2 === 1, delay: j * 700 });
       if (now(2)) for (var k = 0; k < 3; k++) go('al', 't' + k, 'mine', { duration: 800, delay: k * 500 });
@@ -3217,7 +3218,7 @@ window.afzCprog = function (n, N, show) {
   window.LESSON_STAGE = {
     id: 'w08d4', title: 'Workflow or agent?', level: 'Intermediate',
     legend: [['email', '#f3b47f'], ['reply', '#9fd28f'], ['lookup', '#b79ce6'], ['label or result', '#efb041', 1], ['pushy email', '#e5534b', 1]],
-    viewBox: [-429, -194, 880, 365],
+    viewBox: [-409, -194, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

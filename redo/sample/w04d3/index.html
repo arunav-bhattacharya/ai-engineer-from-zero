@@ -3269,13 +3269,14 @@ effort medium  correct 19/20   avg output tokens   900   avg secs  4.6
 </script>
 <script>/* w04d3 · Reasoning and chain of thought: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    Your code is the hub: Customer -(U, 10 cells)-> Your code, Your code -(U, 10)-> The model, Your code -(V, 10)-> Code check.
-   The hourglass beside the model shows thinking time. The left column shows the steps or the thinking in each beat.
+   The chain is centred on the stage. The hourglass shows thinking time from the mirror of the customer (the code check's
+   place in the last step). The left column shows the steps or the thinking in each beat; the right notes sit at the same distance.
    Each step is a run of beats (content/w04d3.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { cust: G.person(-112, -70), app: G.app(28, 0), llm: G.model(168, 70), gate: G.gate(168, -70), glass: G.hourglass(308, 56) };
-  var CUST_SAY = { x: -190, y: -150 }, R1 = { x: 320, y: -150 }, R2 = { x: 320, y: -110 }, NOTE_R = { x: 320, y: -40 }, NOTE_M = { x: 300, y: 150 };
-  var COLX = -300, ROW0 = -50, GAP = 26;
+  var O = { cust: G.person(-112, -70), app: G.app(28, 0), llm: G.model(168, 70), gate: G.gate(168, -70), glass: G.hourglass(168, -70) };
+  var CUST_SAY = { x: -190, y: -150 }, R1 = { x: 246, y: -150 }, R2 = { x: 328, y: -110 }, NOTE_R = { x: 328, y: -40 }, NOTE_M = { x: 328, y: 150 };
+  var COLX = -272, ROW0 = -50, GAP = 26;
   var NAMES = { cust: 'Customer', app: 'Your code', llm: 'The model', gate: 'Code check' };
   var STEPS = [
     { t: 'A sum needs room to think', short: 'Reasoning models', sec: 0 },
@@ -3350,7 +3351,7 @@ effort medium  correct 19/20   avg output tokens   900   avg secs  4.6
       var LV = [['low: ticket labels', 'violet'], ['medium: balance questions', 'violet'], ['high: agent work', 'violet'], ['xhigh: tasks over 30 minutes', 'violet'], ['max: the deepest reasoning', 'violet']];
       LV.forEach(function (r, i) { over += row(i, r[0], b === 1 && i === 1 ? 'mint' : r[1], 0, b === 2); });
       if (b === 2) { over += pill(NOTE_R, 'budget_tokens: 400 error', 'danger', 2); over += pill({ x: NOTE_R.x, y: NOTE_R.y + 30 }, 'temperature: 400 error', 'danger', 2); }
-      if (b === 3) { over += pill(NOTE_R, 'effort: medium, the whole chat', 'mint', 3); over += pill(NOTE_M, 'a change of effort breaks the cache', 'ink', 3); }
+      if (b === 3) { over += pill(NOTE_R, 'effort: medium, the whole chat', 'mint', 3); over += pill(R2, 'a change of effort breaks the cache', 'ink', 3); }
       if (now(0) || now(1) || now(3)) go('al', 'q2', 'req', { duration: 1200 });
       if (now(2)) go('al', 'x', 'poison', { duration: 1200 });
     }
@@ -3358,7 +3359,7 @@ effort medium  correct 19/20   avg output tokens   900   avg secs  4.6
       if (b < 2) { over += row(0, 'steps: only $30 by the 20th → fee', 'violet', 0) + row(1, '<answer>790.00</answer>', 'mint', 0); }
       else { over += row(0, '<answer>760.00</answer>', 'danger', 2) + row(1, 'steps: … so 760 is right', 'sand', 2); }
       if (b === 1) { over += say(R1, 'Your balance is $790.00.', 'good', 1); over += pill(NOTE_R, 'code reads only <answer>', 'violet', 1); }
-      if (b === 2) over += pill(NOTE_R, 'answer first: the steps only defend it', 'danger', 2);
+      if (b === 2) over += pill(R2, 'answer first: the steps only defend it', 'danger', 2);
       if (now(0)) go('al', 'a', 'back', { duration: 1200, back: true });
       if (now(1)) go('ca', 'r', 'back', { duration: 1200, back: true });
       if (now(2)) go('al', 'a', 'back', { duration: 1200, back: true });
@@ -3368,7 +3369,7 @@ effort medium  correct 19/20   avg output tokens   900   avg secs  4.6
       var V = [['run 1: $25', 'violet'], ['run 2: $25', 'violet'], ['run 3: $35', 'danger'], ['run 4: $25', 'violet'], ['run 5: $25', 'violet']];
       if (at(1)) V.forEach(function (r, i) { over += row(i, r[0], r[1], 1); });
       if (at(2)) over += say(R1, 'Vote: $25 (4 of 5 agree)', 'good', 2);
-      if (b === 3) { over += pill(NOTE_R, '5 tries = 5 calls', 'sand', 3); over += pill(NOTE_M, 'only 3 of 5 agree? ask a person', 'ink', 3); }
+      if (b === 3) { over += pill(NOTE_R, '5 tries = 5 calls', 'sand', 3); over += pill({ x: O.app.x, y: 150 }, 'only 3 of 5 agree? ask a person', 'ink', 3); }  // centred under the chain: the narrow vote column leaves the left light
       if (now(0)) { for (var i = 0; i < 3; i++) go('al', 'q' + i, 'req', { duration: 900, delay: i * 450 }); }
       if (now(1)) { for (var j = 0; j < 3; j++) go('al', 'a' + j, 'back', { duration: 900, back: true, delay: j * 450 }); }
     }
@@ -3377,7 +3378,7 @@ effort medium  correct 19/20   avg output tokens   900   avg secs  4.6
       over += row(0, 'hint: the answer is 760.00', 'danger', 0);
       if (at(1)) { over += row(1, 'steps: 1240 − 30 − 450 …', 'sand', 1) + row(2, 'steps: … = 760.00', 'sand', 1); over += say(R1, 'ANSWER: 760.00', 'bad', 1); }
       if (b === 1) over += pill(NOTE_R, 'steps mention the hint: no', 'danger', 1);
-      if (at(2)) over += pill({ x: 300, y: -22 }, 'code: 790.00 ≠ 760.00', 'danger', 2);
+      if (at(2)) over += pill({ x: NOTE_R.x, y: -22 }, 'code: 790.00 ≠ 760.00', 'danger', 2);
       if (b === 3) over += pill(NOTE_M, 'log the inputs and the decision', 'ink', 3);
       if (now(0)) go('al', 'x', 'poison', { duration: 1200 });
       if (now(1)) go('al', 'a', 'back', { duration: 1200, back: true });
@@ -3404,7 +3405,7 @@ effort medium  correct 19/20   avg output tokens   900   avg secs  4.6
   window.LESSON_STAGE = {
     id: 'w04d3', title: 'Reasoning and chain of thought', level: 'Beginner',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['code check', '#efb041', 1], ['bad input', '#e5534b', 1]],
-    viewBox: [-422, -186, 880, 365],
+    viewBox: [-412, -186, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

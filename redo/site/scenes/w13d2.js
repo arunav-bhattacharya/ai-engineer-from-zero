@@ -5,10 +5,10 @@
    of beats (content/w13d2.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { user: G.person(-280, -70), gate: G.gate(-196, -28), app: G.app(-112, 14), model: G.model(0, -42),
-    scr: G.lens(0, 70), agent: G.model(112, 14), card: G.card(-322, 28), table: G.table(154, 119, 5, 3), gauge: G.gauge(280, 112) };
-  var USER_SAY = { x: -270, y: -132 };
-  var R = function (i) { return { x: 300, y: -74 + i * 34 }; };   // the right column of notes
+  var O = { user: G.person(-280, -84), gate: G.gate(-196, -42), app: G.app(-112, 0), model: G.model(0, -56),
+    scr: G.lens(0, 56), agent: G.model(112, 0), card: G.card(-322, 21), table: G.table(154, 105, 5, 3), gauge: G.gauge(280, 98) };
+  var USER_SAY = { x: -142, y: -132 };   // up and right of the customer, its tail down to them
+  var R = function (i) { return { x: 300, y: -88 + i * 34 }; };   // the right column of notes
   var STEPS = [
     { t: 'A public demo meets three risks', short: 'Free checks first', sec: 0 },
     { t: 'Free checks run first', short: 'Denial of wallet', sec: 0 },

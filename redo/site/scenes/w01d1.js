@@ -82,32 +82,32 @@
     if (s === 0) {
       over += note(-14, -160, '3 job ads · 4 titles that sound alike', 'sand', 0);
       if (at(1)) over += note(CX, CY[0], '1 · What does it start with?', 'violet', 1) + note(CX, CY[1], '2 · What does it ship?', 'violet', 1);
-      if (at(2)) over += note(BX + 20, -150, 'data scientist: data in, answers out', 'mint', 2);
+      if (at(2)) over += note(-14, -130, 'data scientist: data in, answers out', 'mint', 2);
       if (at(3)) over += note(CX, CY[2], 'ML engineer: training data in, a model out', 'mint', 3);
       if (now(2)) { go('bd', 'q', 'req'); go('da', 'a', 'back', { delay: 1100 }); }
       if (now(3)) { go('dm', 't', 'write'); go('dm', 't2', 'write', { delay: 500 }); }
     }
     if (s === 1) {
       over += note(CX, CY[0], 'a lab: months, millions of dollars', 'sand', 0);
-      if (at(1)) over += note(TX, TY[0] + 40, 'AI engineer: a model in, a product out', 'mint', 1);
+      if (at(1)) over += note(180, -160, 'AI engineer: a model in, a product out', 'mint', 1);
       if (at(2)) over += note(-130, -104, 'the API line', 'violet', 2) + note(CX, CY[1], 'below: ML engineers, researchers', 'violet', 2) +
-        note(TX, TY[1] + 40, 'above: AI engineers', 'violet', 2);
+        note(270, TY[1] + 40, 'above: AI engineers', 'violet', 2);
       if (at(3)) over += note(CX, CY[2], 'soft: fine-tuning, apps by researchers', 'sand', 3);
       if (now(0)) go('dm', 't', 'write');
       if (now(1)) { go('ma', 'm', 'msg'); go('ac', 'r', 'back', { delay: 1300 }); }
     }
     if (s === 2) {
       over += note(-252, -110, 'January 2026 · 5 cities', 'sand', 0);
-      if (at(1)) over += note(TX, 30, '~70% · apps on models', 'mint', 1) + note(TX, 60, '~28.5% · platform and backend', 'sand', 1);
+      if (at(1)) over += note(TX - 50, 30, '~70% · apps on models', 'mint', 1) + note(TX - 50, 60, '~28.5% · platform and backend', 'sand', 1);
       if (at(2)) over += note(CX, CY[1], 'under 2% · model training', 'danger', 2) + note(CX, CY[2], 'fine-tuning: 8.5% of ads', 'plain', 2);
-      if (at(3)) over += note(TX, 100, 'RAG 35.9% · prompts 29.1% · APIs 25.4%', 'violet', 3);
+      if (at(3)) over += note(TX - 50, 100, 'RAG 35.9% · prompts 29.1% · APIs 25.4%', 'violet', 3);
       if (now(1)) { go('ma', 'm', 'msg'); go('ac', 'r', 'back', { delay: 1300 }); }
     }
     if (s === 3) {
-      over += note(LX, LY[0], 'Monday · read 40 real chats', 'sand', 0) + note(LX, LY[1], 'Tuesday · group: the wrong document', 'sand', 0);
-      if (at(1)) over += note(LX, LY[2], 'Wednesday · fix the split, 10 cases, evals', 'violet', 1) + note(LX, LY[3], 'Thursday · a cheaper model, the same evals', 'violet', 1);
-      if (at(2)) over += note(LX, -30, 'Friday · ship behind a flag, watch traces', 'mint', 2);
-      if (at(3)) over += note(BX, BY[0], 'practice: 60 to 80% of the time on evals', 'mint', 3) + note(BX, BY[1], 'job ads: only 4.5% mention evals', 'danger', 3);
+      over += note(LX + 40, LY[0], 'Monday · read 40 real chats', 'sand', 0) + note(LX + 40, LY[1], 'Tuesday · group: the wrong document', 'sand', 0);
+      if (at(1)) over += note(LX + 40, LY[2], 'Wednesday · fix the split, 10 cases, evals', 'violet', 1) + note(LX + 40, LY[3], 'Thursday · a cheaper model, the same evals', 'violet', 1);
+      if (at(2)) over += note(LX + 40, -30, 'Friday · ship behind a flag, watch traces', 'mint', 2);
+      if (at(3)) over += note(BX - 30, BY[0] + 10, 'practice: 60 to 80% of the time on evals', 'mint', 3) + note(BX - 30, BY[1] + 10, 'job ads: only 4.5% mention evals', 'danger', 3);
       if (now(0)) { go('al', 'l', 'write'); go('al', 'l2', 'write', { delay: 500 }); }
       if (now(1)) { go('ag', 'e', 'msg'); go('ag', 'e2', 'msg', { delay: 500 }); }
       if (now(2)) go('ac', 'r', 'back');
@@ -116,7 +116,7 @@
       over += note(CX, CY[0], 'the model API: slow, costly, sometimes wrong', 'sand', 0);
       if (at(1)) over += note(LX, LY[0], 'retries · rate limits', 'mint', 1) + note(LX, LY[1], 'idempotency', 'mint', 1) +
         note(LX, LY[2], 'durable workflows', 'mint', 1) + note(LX, LY[3], 'traces → evals', 'mint', 1);
-      if (at(2)) over += say(320, -150, 'When is my bill due?', 'ask', 2) + say(330, -100, 'It is due on the 5th.', 'good', 2, 'run 1') + say(330, -50, 'Your payment is due March 5.', 'good', 2, 'run 2');
+      if (at(2)) over += say(310, -150, 'When is my bill due?', 'ask', 2) + say(320, -100, 'It is due on the 5th.', 'good', 2, 'run 1') + say(320, -50, 'Your payment is due March 5.', 'good', 2, 'run 2');
       if (at(3)) over += note(CX, CY[1], 'assertEquals: fails on one right answer', 'danger', 3) + note(CX, CY[2], 'eval: the 5th as the due date → pass', 'mint', 3);
       if (now(2)) { go('ac', 'r1', 'back', { duration: 900 }); go('ac', 'r2', 'back', { duration: 900, delay: 900 }); }
       if (now(3)) go('ag', 'e', 'msg');
@@ -125,7 +125,7 @@
       if (now(0)) over += note(CX, CY[0], 'the same every time · one mistake costs a lot', 'danger', 0);
       if (now(1)) over += say(-250, -10, 'my autopay didnt go thru??', 'ask', 1) + note(CX, CY[0], 'messy language: a model fits', 'mint', 1);
       if (at(2)) over += note(CX, CY[0], 'a demo: one weekend', 'sand', 2) + note(CX, CY[1], 'LinkedIn: 80% in month 1, 95% after 4 more', 'sand', 2);
-      if (at(3)) over += note(CX, CY[2], 'retired models: 60 days of notice at Anthropic', 'violet', 3) + note(TX, -40, 'keep your evals ready', 'mint', 3);
+      if (at(3)) over += note(CX, CY[2], 'retired models: 60 days of notice at Anthropic', 'violet', 3) + note(28, -150, 'keep your evals ready', 'mint', 3);
       if (now(0)) { go('if', 'i', 'msg'); go('fc', 'c', 'msg', { delay: 1300 }); }
       if (now(1)) { go('if', 'i', 'req'); go('fl', 'c', 'req', { delay: 1300 }); }
     }
@@ -149,7 +149,7 @@
   window.LESSON_STAGE = {
     id: 'w01d1', title: 'What an AI engineer does', level: 'Beginner',
     legend: [['request', '#f3b47f'], ['answer', '#9fd28f'], ['product work', '#efb041', 1], ['training data', '#5d5466', 1]],
-    viewBox: [-440, -183, 880, 392],
+    viewBox: [-420, -183, 880, 392],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

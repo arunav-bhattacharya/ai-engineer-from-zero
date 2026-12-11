@@ -12,7 +12,7 @@
   var O = {
     spec: G.docs(-336, -56), clock: G.stopwatch(-336, 56), you: G.person(-224, 0), tests: G.form(-112, -56),
     boss: G.person(-112, 56), code: G.app(0, 0),
-    ai: G.model(112, -56), review: G.gate(56, -28), guard: G.gate(84, 42), tool: G.tool(168, 84), log: G.ledger(112, 56)
+    ai: G.model(112, -56), asst: G.model(168, -84), review: G.gate(84, -42), guard: G.gate(98, 49), tool: G.tool(196, 98), log: G.ledger(112, 56)
   };
   var STEPS = [
     { t: 'Four formats', short: 'Read, test, build, verify', sec: 0 },
@@ -30,7 +30,7 @@
     return enterG(on, out);
   }
   function left(items, on, from) { return list(-250, -160, items, on, from); }
-  function right(items, on, from) { return list(250, -160, items, on, from); }
+  function right(items, on, from) { return list(220, -160, items, on, from); }
   function mover() {
     var pk = '', anims = [];
     return {
@@ -58,7 +58,7 @@
       L[id] = D.Connect(O[c[0]], O[c[1]], { id: id, variant: dim[c[0]] || dim[c[1]] ? 'dashed' : 'solid' });
     });
     if (s === 2) {
-      L.air = D.Connect(O.ai, O.review, { id: 'air' });
+      L.air = D.Connect(O.asst, O.review, { id: 'air' });
       L.rc = D.Connect(O.review, O.code, { id: 'rc', variant: b < 2 ? 'cut' : 'solid' });
     }
     if (s === 3) {
@@ -80,7 +80,7 @@
       D.Person({ x: O.boss.x, y: O.boss.y, role: 'person', face: 'left', highlight: hi.boss, dim: dim.boss }) +
       D.App({ x: O.code.x, y: O.code.y, highlight: hi.code, dim: dim.code });
     if (s === 2) ents += D.Gate({ x: O.review.x, y: O.review.y, state: b < 2 ? 'closed' : 'open', highlight: hi.review }) +
-      D.Model({ x: O.ai.x, y: O.ai.y, label: 'AI', mat: 'orange', highlight: hi.ai });
+      D.Model({ x: O.asst.x, y: O.asst.y, label: 'AI', mat: 'orange', highlight: hi.ai });
     if (s === 3) ents += D.Gate({ x: O.guard.x, y: O.guard.y, state: b < 2 ? 'open' : 'closed', highlight: hi.guard }) +
       D.Tool({ x: O.tool.x, y: O.tool.y, highlight: hi.tool }) + D.Model({ x: O.ai.x, y: O.ai.y, label: 'LLM', highlight: hi.ai });
     if (s === 4) ents += D.Ledger({ x: O.log.x, y: O.log.y, rows: at(2) ? 6 : 4, highlight: hi.log });
@@ -92,7 +92,7 @@
     }).join('');
     var nm = function (k, text, dy) { return P({ x: O[k].x, y: dy != null ? O[k].y + dy : G.under(O[k]), text: text, tone: hi[k] ? 'mint' : 'plain' }); };
     var side = function (k, text) { return P({ x: O[k].x + 84, y: O[k].y, text: text, tone: hi[k] ? 'mint' : 'plain' }); };
-    if (s === 2) over += side('ai', 'assistant') + P({ x: O.review.x + 74, y: O.review.y + 22, text: 'your review', tone: hi.review ? 'mint' : 'plain' });
+    if (s === 2) over += P({ x: O.asst.x + 84, y: O.asst.y, text: 'assistant', tone: hi.ai ? 'mint' : 'plain' }) + P({ x: O.review.x + 88, y: O.review.y + 26, text: 'your review', tone: hi.review ? 'mint' : 'plain' });
     if (s === 3) over += side('ai', 'the model') + nm('tool', 'get_status') +
       P({ x: O.guard.x, y: O.guard.y + 46, text: b === 2 ? 'call 3: STOPPED' : 'repeat guard', tone: b === 2 ? 'danger' : hi.guard ? 'mint' : 'plain' });
     if (s === 4) over += nm('log', 'drill log');
@@ -114,16 +114,16 @@
       if (now(2)) { m.go('testscode', 'r', 'back', { back: true }); m.go('youboss', 'v', 'mine'); }
     }
     if (s === 2) {
-      over += enterG(now(0), D.Say({ x: 250, y: -150, text: 'from mcp.server.fastmcp import FastMCP', from: 'bot', tail: 'bl', max: 230 }));
+      over += enterG(now(0), D.Say({ x: 60, y: -124, text: 'from mcp.server.fastmcp import FastMCP', from: 'bot', tail: 'br', max: 230 }));
       if (now(0)) m.go('air', 'c', 'mine');
-      if (at(1)) over += right([['mcp 2.x: FastMCP is now MCPServer', 'danger']], now(1), 2);
+      if (at(1)) over += right([['mcp 2.x: FastMCP is now MCPServer', 'danger']], now(1));
       if (at(2)) over += left([['read every line · check the version', 'mint']], now(2));
       if (now(2)) m.go('rc', 'c2', 'mine');
     }
     if (s === 3) {
-      over += enterG(now(0), D.Say({ x: 250, y: -150, text: 'get_status PAY-0042', from: 'bot', tail: 'bl', max: 200 }));
+      over += enterG(now(0), D.Say({ x: 220, y: -150, text: 'get_status PAY-0042', from: 'bot', tail: 'bl', max: 200 }));
       if (now(0)) { m.go('ca', 'q', 'req', { back: true }); m.go('cg', 'q2', 'req', { delay: 1100 }); m.go('gt', 'q3', 'req', { delay: 2000 }); }
-      over += P({ x: O.tool.x + 100, y: O.tool.y + 4, text: at(1) ? 'error: list the payments' : 'None, no error flag', tone: at(1) ? 'mint' : 'sand' });
+      over += P({ x: O.tool.x + 40, y: O.tool.y - 48, text: at(1) ? 'error: list the payments' : 'None, no error flag', tone: at(1) ? 'mint' : 'sand' });
       if (now(1)) m.go('gt', 'e', 'back', { back: true });
       if (at(2)) over += left([['step cap · repeat check · token budget', 'mint']], now(2));
     }

@@ -1,7 +1,9 @@
 /* w11d5 · Build: small fine-tune: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   Step 1: the data (docs) -(V)-> the train table, -(U)-> the validation table, -(-V)-> the test table.
+   Symmetric about the hub, which sits at the stage centre (28, 0) in steps 1, 3 and 4. Notes stand in two columns at the same distance
+   left and right of the centre line x = 28.
+   Step 1: the data (docs) -(V)-> the train table, -(U)-> the validation table, -(-V)-> the test table (a mirror pair below).
    Step 2: the adapter -(U)-> the model -(V)-> a memory tray (the share of memory that the GPU gets, one cell = 1 GB).
-   Step 3: the training run (model) -(V)-> a train loss gauge, -(U)-> a validation loss gauge.
+   Step 3: the training run (model) -(-U)-> a train loss gauge, -(V)-> a validation loss gauge (a mirror pair above).
    Step 4: a training row (form) -(U)-> the model <-(V)- an eval prompt (form); the reply is a bubble.
    Step 5: the test table -(V)-> the prompted baseline, -(U)-> the adapter, -(-U)-> the base alone; the baseline -(U)->
    the scales <-(V)- the adapter.
@@ -9,12 +11,12 @@
    All steps are iso. Notes are pills on free cells. Each step is a run of beats (content/w11d5.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var T1 = { docs: G.docs(-196, 0), train: G.table(-56, -70, 4, 3), valid: G.table(-56, 70, 2, 3), test: G.table(-336, 70, 2, 3) };
-  var T2 = { ad: G.brick(-308, 28, 4), model: G.model(-168, 98), tray: G.budget(70, -21, 21) };
-  var T3 = { model: G.model(-112, 0), tr: G.gauge(28, -70), va: G.gauge(28, 70) };
-  var T4 = { row: G.form(-252, -70), ev: G.form(-252, 70), model: G.model(-112, 0) };
-  var T5 = { tab: G.table(-140, 0, 4, 3), pb: G.model(0, -70), ad: G.model(0, 70), base: G.model(-280, -70), sc: G.scales(140, 0) };
-  var T6 = { base: G.model(-308, -56), ad: G.brick(-308, 84, 4), fused: G.model(-168, 14), srv: G.app(-28, -56), score: G.form(112, 14) };
+  var T1 = { docs: G.docs(28, 0), train: G.table(168, -70, 4, 3), valid: G.table(168, 70, 2, 3), test: G.table(-112, 70, 2, 3) };
+  var T2 = { ad: G.brick(-252, 0, 4), model: G.model(-112, 70), tray: G.budget(126, -49, 21) };
+  var T3 = { model: G.model(28, 0), tr: G.gauge(-140, -84), va: G.gauge(196, -84) };
+  var T4 = { row: G.form(-112, -70), ev: G.form(-112, 70), model: G.model(28, 0) };
+  var T5 = { tab: G.table(-112, -14, 4, 3), pb: G.model(28, -84), ad: G.model(28, 56), base: G.model(-252, -84), sc: G.scales(168, -14) };
+  var T6 = { base: G.model(-168, -70), ad: G.brick(-168, 70, 4), fused: G.model(-28, 0), srv: G.app(112, -70), score: G.form(252, 0) };
   var STEPS = [
     { t: 'Chats with a label', short: 'Train on the Mac', sec: 0 },
     { t: 'Train on the Mac', short: 'Two losses', sec: 1 },
@@ -32,8 +34,10 @@
     items.forEach(function (t, i) { out += P({ x: x, y: y0 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
-  function col(items, on, from) { return list(290, -150, items, on, from); }
-  function low(items, on, from) { return list(300, 60, items, on, from); }  // under the far end of the memory tray
+  var CX = 28;  // the stage centre line; notes stand in two columns at the same distance left and right of it
+  function lcol(items, on, y0) { return list(CX - 300, y0 == null ? -150 : y0, items, on); }
+  function rcol(items, on, y0) { return list(CX + 300, y0 == null ? -150 : y0, items, on); }
+  function mid(text, tone, y, on) { return enterG(on, P({ x: CX, y: y, text: text, tone: tone })); }
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
   function mover() {
     var pk = '', anims = [];
@@ -58,10 +62,10 @@
     var over = pill(T1.docs, 'ft_data: 288 rows', 'plain', 4);
     if (at(1)) over += enterG(now(1), pill(T1.train, 'train: 192 rows', 'violet') + pill(T1.valid, 'validation: 48 rows', 'plain'));
     if (at(2)) over += enterG(now(2), pill(T1.test, 'test: 48 rows', 'sand'));
-    over += enterG(now(0), P({ x: 210, y: -150, text: 'system: Label this bill-pay message.', tone: 'sand' }) +
-      S({ x: 196, y: -104, text: 'Turn off autopay for gas.', from: 'person', tail: 'bl' }) +
-      S({ x: 260, y: -58, text: 'autopay', from: 'bot', tail: 'br' }));
-    if (at(2)) over += list(210, 40, [['new wording: never in training', 'sand'], ['test: scored once, at the end', 'mint']], now(2));
+    over += enterG(now(0), P({ x: -250, y: -140, text: 'system: Label this bill-pay message.', tone: 'sand' }) +
+      S({ x: -264, y: -94, text: 'Turn off autopay for gas.', from: 'person', tail: 'bl' }) +
+      S({ x: -200, y: -48, text: 'autopay', from: 'bot', tail: 'br' }));
+    if (at(2)) over += lcol([['new wording: never in training', 'sand']], now(2), 150) + rcol([['test: scored once, at the end', 'mint']], now(2), 150);
     var m = mover();
     if (at(1)) { m.go('dt', 'r1', 'mine'); m.go('dv', 'r2', 'mine', { delay: 600 }); }
     if (at(2)) m.go('ds', 'r3', 'mine', { delay: 1200 });
@@ -77,11 +81,11 @@
     var ents = D.Brick({ x: T2.ad.x, y: T2.ad.y, n: 4, mat: 'green', label: 'r 16', highlight: now(1), dim: !at(1) }) +
       D.Model({ x: T2.model.x, y: T2.model.y, mat: 'blue', highlight: now(0) }) +
       D.Budget({ x: T2.tray.x, y: T2.tray.y, cap: 21, parts: parts, highlight: now(0) });
-    var over = pill(T2.model, 'Qwen3.5-2B, 4-bit, frozen') + P({ x: -14, y: -77, text: 'the GPU share: about 21 GB', tone: 'plain' });
+    var over = pill(T2.model, 'Qwen3.5-2B, 4-bit, frozen') + P({ x: 42, y: -105, text: 'the GPU share: about 21 GB', tone: 'plain' });
     if (at(1)) over += enterG(now(1), pill(T2.ad, 'adapter: trains', 'mint'));
-    if (now(0)) over += low([['the base: about 1.7 GB', 'mint'], ['QLoRA: LoRA on a 4-bit base', 'violet']], true);
-    if (now(1)) over += low([['trainable: 0.894%', 'mint'], ['16.8 million numbers, 67 MB', 'mint']], true);
-    if (at(2)) over += low([['1B to 4B: comfortable', 'mint'], ['7B to 9B: 4-bit, batch 1', 'sand'], ['above about 14B: a cloud GPU', 'violet']], true);
+    if (now(0)) over += lcol([['the base: about 1.7 GB', 'mint']], true, -110) + rcol([['QLoRA: LoRA on a 4-bit base', 'violet']], true, 110);
+    if (now(1)) over += lcol([['trainable: 0.894%', 'mint']], true, -110) + rcol([['16.8 million numbers, 67 MB', 'mint']], true, 110);
+    if (at(2)) over += lcol([['1B to 4B: comfortable', 'mint']], true, -110) + rcol([['7B to 9B: 4-bit, batch 1', 'sand'], ['above about 14B: a cloud GPU', 'violet']], true, 110);
     var m = mover();
     m.go('mt', 'w1', 'write');
     if (at(1)) { m.go('am', 'a1', 'mine'); m.go('mt', 'w2', 'write', { delay: 1200 }); }
@@ -99,9 +103,9 @@
       D.Gauge({ x: T3.va.x, y: T3.va.y, value: vv, highlight: at(1) });
     var over = pill(T3.model, 'the training run') + pill(T3.tr, 'train loss', at(1) ? 'mint' : 'plain') +
       pill(T3.va, 'validation loss', now(2) ? 'danger' : at(1) ? 'mint' : 'plain');
-    if (now(0)) over += col([['train loss: the rows it learns from', 'plain'], ['validation: every 25 steps', 'plain']], true);
-    if (now(1)) over += col([['both fall', 'mint'], ['near step 100: validation lowest', 'mint']], true);
-    if (at(2)) over += col([['step 600: train loss near 0.01', 'violet'], ['validation loss rises', 'danger'], ['overfitting: it memorizes', 'danger']], true);
+    if (now(0)) over += list(-172, 100, [['train loss: the rows it learns from', 'plain']], true) + list(228, 100, [['validation: every 25 steps', 'plain']], true);
+    if (now(1)) over += list(-172, 100, [['both fall', 'mint']], true) + list(228, 100, [['near step 100: validation lowest', 'mint']], true);
+    if (at(2)) over += list(-172, 100, [['step 600: train loss near 0.01', 'violet']], true) + list(228, 100, [['validation loss rises', 'danger']], true) + mid('overfitting: it memorizes', 'danger', -84, true);
     var m = mover();
     m.go('tr', 'l1', 'back'); m.go('va', 'l2', 'back', { delay: 600 });
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,
@@ -117,11 +121,11 @@
       D.Form({ x: T4.ev.x, y: T4.ev.y, title: 'eval', rows: [{ label: 'system', mark: 'ok' }, { label: 'message', mark: 'ok' }, { label: fixed ? 'think: closed' : 'think: open', mark: fixed ? 'ok' : 'bad' }], highlight: at(1), dim: !at(1) }) +
       D.Model({ x: T4.model.x, y: T4.model.y, mat: at(1) && !fixed ? 'orange' : 'blue', highlight: at(1) });
     var over = pill(T4.row, 'a training row') + pill(T4.ev, 'the eval prompt', fixed ? 'mint' : at(1) ? 'danger' : 'plain') + pill(T4.model, 'base + adapter');
-    if (now(0)) over += col([['every row: empty think block, then the label', 'violet']], true);
-    if (now(1)) over += col([['enable_thinking=True', 'danger']], true) +
-      enterG(true, S({ x: 60, y: -56, text: '</think> …', from: 'bot', verdict: 'wrong', tail: 'bl' }));
-    if (at(2)) over += col([['enable_thinking=False', 'mint'], ['the prompt matches training', 'mint']], true) +
-      enterG(true, S({ x: 60, y: -56, text: 'autopay', from: 'bot', verdict: 'right', tail: 'bl' }));
+    if (now(0)) over += mid('every row: empty think block, then the label', 'violet', -150, true);
+    if (now(1)) over += mid('enable_thinking=True', 'danger', -150, true) +
+      enterG(true, S({ x: 200, y: -56, text: '</think> …', from: 'bot', verdict: 'wrong', tail: 'bl' }));
+    if (at(2)) over += lcol([['enable_thinking=False', 'mint']], true) + rcol([['the prompt matches training', 'mint']], true) +
+      enterG(true, S({ x: 200, y: -56, text: 'autopay', from: 'bot', verdict: 'right', tail: 'bl' }));
     var m = mover();
     if (now(0)) m.go('rm', 't1', 'mine');
     else { m.go('em', 'q1', 'req'); }
@@ -148,7 +152,7 @@
       pill(T5.pb, now(0) ? 'prompted baseline' : 'baseline: 44 of 48', 'plain') +
       pill(T5.ad, now(0) ? 'base + adapter' : 'adapter: 46 of 48', now(1) ? 'mint' : 'plain');
     if (at(1)) over += enterG(now(1), P({ x: T5.sc.x, y: G.under(T5.sc), text: 'example numbers', tone: 'sand' }));
-    if (at(2)) over += list(320, 40, [['one row: about 2 points', 'sand'], ['2 rows: noise', 'danger'], ['too close to call', 'danger']], true);
+    if (at(2)) over += lcol([['one row: about 2 points', 'sand']], true, 56) + rcol([['2 rows: noise', 'danger'], ['too close to call', 'danger']], true, 56);
     var m = mover();
     if (now(0)) { m.go('tb', 'q1', 'req'); m.go('tp', 'q2', 'req', { delay: 400 }); m.go('ta', 'q3', 'req', { delay: 800 }); }
     else { m.go('ps', 's1', 'back'); m.go('as', 's2', 'back', { delay: 400 }); }
@@ -173,8 +177,8 @@
     var over = pill(T6.base, '4-bit base') + pill(T6.ad, 'adapter') + P({ x: T6.fused.x + 84, y: T6.fused.y + 52, text: 'fused: bf16, about 4 GB', tone: now(0) ? 'mint' : 'plain' });
     if (at(1)) over += enterG(now(1), pill(T6.srv, 'mlx_lm.server', 'plain'));
     if (at(2)) over += enterG(now(2), pill(T6.score, 'eval_served.py', 'mint'));
-    if (now(1)) over += col([['an OpenAI API on 127.0.0.1:8080', 'mint'], ['or Ollama: FROM the folder', 'violet'], ['Ollama 0.40: no ADAPTER lines', 'sand']], true);
-    if (at(2)) over += col([['same N as eval_adapter.py', 'mint'], ['lower? the template differs', 'danger']], true);
+    if (now(1)) over += lcol([['an OpenAI API on 127.0.0.1:8080', 'mint']], true) + rcol([['or Ollama: FROM the folder', 'violet'], ['Ollama 0.40: no ADAPTER lines', 'sand']], true);
+    if (at(2)) over += lcol([['same N as eval_adapter.py', 'mint']], true) + rcol([['lower? the template differs', 'danger']], true);
     var m = mover();
     if (now(0)) { m.go('bf', 'w1', 'write'); m.go('af', 'w2', 'write', { delay: 400 }); }
     if (now(1)) m.go('fs', 'w3', 'write');
@@ -207,7 +211,7 @@
   window.LESSON_STAGE = {
     id: 'w11d5', title: 'Build: small fine-tune', level: 'Intermediate',
     legend: [['training row', '#b79ce6'], ['eval prompt', '#f3b47f'], ['score', '#9fd28f'], ['weights written', '#5d5466', 1]],
-    viewBox: [-414, -180, 880, 365],
+    viewBox: [-412, -182, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -12,9 +12,9 @@
   var R = { app: G.app(-252, -84), sign: G.signpost(-112, -14), oll: G.server(28, -84), lms: G.server(28, 56), mlx: G.server(-252, 56) };
   var TR = G.budget(70, -21, 21), MO = G.model(-168, 98);
   var TU = { app: G.app(-308, 28), oll: G.server(-168, 98), watch: G.stopwatch(-364, -126) };
-  var QB = [[-196, 42], [-140, 14], [-84, -14], [-28, -42]];   // the 16-bit row along V; the 4-bit row is 6 cells along U
+  var QB = [[-224, 42], [-168, 14], [-112, -14], [-56, -42]];   // the 16-bit row along V; the 4-bit row is 6 cells along U
   var QV = ['0.12', '-0.31', '0.05', '0.27'], QI = ['3', '-7', '1', '6'];
-  var SF = { app: G.app(210, -49), oll: G.server(42, 35), gate: G.gate(-98, -35), web: G.globe(-224, -98), key: G.key(-140, 42) };
+  var SF = { app: G.app(182, -63), oll: G.server(14, 21), gate: G.gate(-126, -49), web: G.globe(-252, -112), key: G.key(-168, 28) };
   var COL = 300;
   var STEPS = [
     { t: 'Three runners on a Mac', short: 'Weights', sec: 0 },
@@ -33,7 +33,7 @@
     items.forEach(function (t, i) { out += P({ x: x, y: y0 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
-  function col(items, on, from) { return list(COL, -150, items, on, from); }
+  function col(items, on, from, dx) { return list(COL + (dx || 0), -150, items, on, from); }   // dx: a step that leans right moves its notes left
   function ul(items, on, from) { return list(-235, -160, items, on, from); }
   function lr(items, on, from) { return list(285, 60, items, on, from); }
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
@@ -63,9 +63,9 @@
     var over = pill(R.app, 'your app: llm.py') + pill(R.oll, 'Ollama: port 11434', now(0) ? 'mint' : 'plain') +
       pill(R.mlx, 'MLX, from Apple', now(1) ? 'mint' : 'plain') + pill(R.lms, 'LM Studio: port 1234', now(1) ? 'mint' : 'plain');
     over += P({ x: -112, y: -110, text: 'the base URL picks the runner', tone: 'sand' });
-    if (now(0)) over += col([['Ollama: the course default', 'mint'], ['one app, one pull, one API', 'plain']], true);
-    if (now(1)) over += col([['all three speak the OpenAI API', 'mint'], ['to switch: change only the base URL', 'sand']], true);
-    if (now(2)) over += col([['one pool of memory for CPU and GPU', 'mint'], ['32 GB Mac: about 21 GB for the GPU', 'sand'], ['a community figure', 'plain']], true);
+    if (now(0)) over += col([['Ollama: the course default', 'mint'], ['one app, one pull, one API', 'plain']], true, 0, -28);
+    if (now(1)) over += col([['all three speak the OpenAI API', 'mint'], ['to switch: change only the base URL', 'sand']], true, 0, -28);
+    if (now(2)) over += col([['one pool of memory for CPU and GPU', 'mint'], ['32 GB Mac: about 21 GB for the GPU', 'sand'], ['a community figure', 'plain']], true, 0, -28);
     var m = mover();
     if (now(0) || now(2)) { m.go('as', 'q', 'req'); m.go('so', 'q2', 'req', { delay: 1200 }); m.go('so', 'a', 'back', { delay: 2400, back: true }); }
     if (now(1)) { m.go('as', 'q', 'req'); m.go('sm', 'q2', 'req', { delay: 1200 }); m.go('sl', 'q3', 'req', { delay: 1200 }); }
@@ -103,13 +103,13 @@
     });
     QB.forEach(function (p, i) { ents += D.Brick({ x: p[0], y: p[1], n: 2, mat: 'blue', label: QV[i], highlight: now(2) && i === 0 }); });
     if (at(1)) lo.forEach(function (p, i) { ents += D.Brick({ x: p[0], y: p[1], n: 1, mat: 'purple', label: QI[i], enter: now(1), highlight: now(2) && i === 0 }); });
-    over += P({ x: -230, y: -30, text: '16-bit weights', tone: now(0) ? 'mint' : 'plain' });
-    over += enterG(now(0), P({ x: -160, y: -110, text: '4 bits: only 16 levels, -7 to 7 here', tone: 'sand' }));
+    over += P({ x: -258, y: -30, text: '16-bit weights', tone: now(0) ? 'mint' : 'plain' });
+    over += enterG(now(0), P({ x: -188, y: -110, text: '4 bits: only 16 levels, -7 to 7 here', tone: 'sand' }));
     if (at(1)) {
-      over += P({ x: 40, y: 120, text: '4-bit whole numbers', tone: now(1) ? 'mint' : 'plain' });
-      over += enterG(now(1), P({ x: 210, y: 70, text: 'one scale: 0.31 ÷ 7, about 0.044', tone: 'violet' }));
+      over += P({ x: 12, y: 120, text: '4-bit whole numbers', tone: now(1) ? 'mint' : 'plain' });
+      over += enterG(now(1), P({ x: 182, y: 70, text: 'one scale: 0.31 ÷ 7, about 0.044', tone: 'violet' }));
     }
-    if (now(2)) over += col([['multiply back: 3 × 0.044 ≈ 0.13', 'mint'], ['the rounding error is lost for good', 'danger'], ['a study: 4-bit close to 8-bit quality', 'sand'], ['test it on your own cases', 'mint']], true);
+    if (now(2)) over += col([['multiply back: 3 × 0.044 ≈ 0.13', 'mint'], ['the rounding error is lost for good', 'danger'], ['a study: 4-bit close to 8-bit quality', 'sand'], ['test it on your own cases', 'mint']], true, 0, -56);
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,
       label: 'Four blue bricks hold four 16-bit weights: 0.12, minus 0.31, 0.05 and 0.27. One scale for the block, 0.31 divided by 7, turns each into a small purple brick: 3, minus 7, 1 and 6. To use a weight, multiply back: 3 times 0.044 is about 0.13.' };
   }
@@ -178,10 +178,10 @@
       (now(2) ? D.Key({ x: SF.key.x, y: SF.key.y, enter: true }) : '') +
       D.App({ x: SF.app.x, y: SF.app.y, label: 'app' });
     var over = pill(SF.app, 'your app, on your Mac') + pill(SF.oll, 'Ollama: port 11434') + pill(SF.web, 'the internet') +
-      P({ x: -20, y: -110, text: open ? 'OLLAMA_HOST: every network' : 'bind address: 127.0.0.1', tone: open ? 'danger' : 'mint' });
+      P({ x: -48, y: -124, text: open ? 'OLLAMA_HOST: every network' : 'bind address: 127.0.0.1', tone: open ? 'danger' : 'mint' });
     if (now(2)) over += pill(SF.key, 'a login check', 'mint');
-    if (now(1)) over += lr([['Cisco, Sep 2025: 1,139 open servers', 'sand'], ['strangers use your models', 'danger'], ['others burn your compute', 'danger'], ['others copy or change a model', 'danger']], true);
-    if (now(2)) over += lr([['a proxy that checks a login', 'mint'], ['a firewall or a VPN', 'mint'], ['rate limits', 'mint'], ['check the hash of each model file', 'mint']], true);
+    if (now(1)) over += list(257, 46, [['Cisco, Sep 2025: 1,139 open servers', 'sand'], ['strangers use your models', 'danger'], ['others burn your compute', 'danger'], ['others copy or change a model', 'danger']], true);
+    if (now(2)) over += list(257, 46, [['a proxy that checks a login', 'mint'], ['a firewall or a VPN', 'mint'], ['rate limits', 'mint'], ['check the hash of each model file', 'mint']], true);
     var m = mover();
     m.go('ao', 'q', 'req'); m.go('ao', 'a', 'back', { delay: 1200, back: true });
     m.go('wg', 'x', 'poison', { duration: 1300 });

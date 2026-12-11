@@ -24,7 +24,8 @@
     { t: 'Shape, not rules', short: '', sec: 3 }
   ];
   var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
-  var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 318, y: y }; });
+  // notes stand in two columns at the same distance left and right of the stage centre line x = 0
+  var LROW = [-200, -170].map(function (y) { return { x: -280, y: y }; }), RROW = [-200, -170].map(function (y) { return { x: 280, y: y }; });
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
   var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
   var bot = function (o, h, face, dim, en) { return D.Person({ x: o.x, y: o.y, role: 'bot', face: face || 'right', highlight: h, dim: dim, enter: en }); };
@@ -42,7 +43,7 @@
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
 
   // ---- Step 1: a thin slice ----
-  var A = { user: G.person(-168, -42), route: G.signpost(-28, 28), stub: blkAt(112, -42), log: G.ledger(252, 28) };
+  var A = { user: G.person(-210, -21), route: G.signpost(-70, 49), stub: blkAt(70, -21), log: G.ledger(210, 49) };
   function slice(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { ur: D.Connect(A.user, A.route, { id: 'ur' }) };
@@ -54,9 +55,9 @@
     var over = name(A.user, 'User') + name(A.route, 'Router: one cheap call', now(1) ? 'mint' : 'plain');
     if (at(1)) over += name(A.stub, 'Stub: fixed text', now(2) ? 'sand' : 'plain');
     if (at(3)) over += name(A.log, 'Trace: one line per turn', 'mint');
-    over += S({ x: -218, y: -150, text: 'When does AutoPay run?', from: 'person', tail: 'bl', max: 200 });
-    if (at(2)) over += S({ x: 20, y: -170, text: 'Policy answers arrive later.', from: 'bot', tail: 'bl', max: 200 });
-    if (at(3)) over += note(b, 3, ROW[0], 'route, message, answer, ms', 'mint');
+    over += S({ x: -260, y: -157, text: 'When does AutoPay run?', from: 'person', tail: 'bl', max: 200 });
+    if (at(2)) over += S({ x: -22, y: -177, text: 'Policy answers arrive later.', from: 'bot', tail: 'bl', max: 200 });
+    if (at(3)) over += note(b, 3, RROW[0], 'route, message, answer, ms', 'mint');
     var k = kit();
     if (now(0)) k.go('ur', 'm', 'req', { duration: 1200 });
     if (now(1)) k.go('rs', 'r', 'req', { duration: 1100 });
@@ -66,7 +67,7 @@
   }
 
   // ---- Step 2: one stub at a time ----
-  var B = { route: G.signpost(-56, 28), pol: blkAt(84, -42), acc: blkAt(84, 98), oth: blkAt(-196, 98), tools: G.tool(224, 28) };
+  var B = { route: G.signpost(-70, 21), pol: blkAt(70, -49), acc: blkAt(70, 91), oth: blkAt(-210, 91), tools: G.tool(210, 21) };
   function stubs(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { rp: D.Connect(B.route, B.pol, { id: 'rp' }), ra: D.Connect(B.route, B.acc, { id: 'ra' }), ro: D.Connect(B.route, B.oth, { id: 'ro' }) };
@@ -78,10 +79,10 @@
     var over = name(B.route, 'Router') + name(B.pol, at(1) ? 'The RAG bot' : 'Policy stub', at(1) ? 'mint' : 'plain') +
       name(B.acc, at(2) ? 'A small agent' : 'Account stub', at(2) ? 'violet' : 'plain') + name(B.oth, 'Other: a handoff') +
       (at(2) ? name(B.tools, 'Read tools') : '');
-    over += note(b, 0, ROW[0], 'Three stubs, all working', 'sand');
-    if (at(1)) over += note(b, 1, ROW[1], 'Add RAG: the policy path', 'mint');
-    if (at(2)) over += note(b, 2, ROW[2], 'Add tools: the account path', 'violet');
-    if (at(3)) over += note(b, 3, ROW[3], 'Still runs end to end', 'mint');
+    over += note(b, 0, LROW[0], 'Three stubs, all working', 'sand');
+    if (at(1)) over += note(b, 1, LROW[1], 'Add RAG: the policy path', 'mint');
+    if (at(2)) over += note(b, 2, RROW[0], 'Add tools: the account path', 'violet');
+    if (at(3)) over += note(b, 3, RROW[1], 'Still runs end to end', 'mint');
     var k = kit();
     if (now(1)) k.go('rp', 'p', 'req', { duration: 1100 });
     if (now(2)) k.go('at', 'a', 'req', { duration: 1100 });
@@ -91,7 +92,7 @@
   }
 
   // ---- Step 3: same seed, same data ----
-  var C = { dice: G.dice(-196, -42), key: G.key(-196, 98), faker: G.app(-56, 28), db: dbAt(84, -42), evals: G.table(224, 28, 4, 2) };
+  var C = { dice: G.dice(-210, -49), key: G.key(-210, 91), faker: G.app(-70, 21), db: dbAt(70, -49), evals: G.table(210, 21, 4, 2) };
   function seed(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { fd: D.Connect(C.faker, C.db, { id: 'fd' }) };
@@ -106,9 +107,9 @@
     if (at(1)) over += name(C.dice, 'Seed: 4321', now(1) ? 'mint' : 'plain');
     if (at(2)) over += name(C.key, 'Pin: faker==40.43.0', now(2) ? 'mint' : 'plain');
     if (at(3)) over += name(C.evals, 'Eval: BILL-1004 is u-101', 'mint');
-    if (at(1)) over += note(b, 1, ROW[0], 'Same seed: same rows', 'mint');
-    if (at(2)) over += note(b, 2, ROW[1], 'Same version: same output', 'mint');
-    if (at(3)) over += note(b, 3, ROW[2], 'Passes next month too', 'violet');
+    if (at(1)) over += note(b, 1, LROW[0], 'Same seed: same rows', 'mint');
+    if (at(2)) over += note(b, 2, LROW[1], 'Same version: same output', 'mint');
+    if (at(3)) over += note(b, 3, RROW[0], 'Passes next month too', 'violet');
     var k = kit();
     if (now(0)) k.go('fd', 'w', 'write', { duration: 1100 });
     if (now(1)) k.go('df', 's', 'msg', { duration: 1000 });
@@ -118,7 +119,7 @@
   }
 
   // ---- Step 4: only the last 4 digits ----
-  var F = { vault: G.vault(-196, -42), card: G.card(-196, 98), db: dbAt(-56, 28), app: G.app(84, -42), log: G.ledger(224, 28) };
+  var F = { vault: G.vault(-210, -49), card: G.card(-210, 91), db: dbAt(-70, 21), app: G.app(70, -49), log: G.ledger(210, 21) };
   function cards(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { vd: D.Connect(F.vault, F.db, { id: 'vd', variant: 'cut' }) };
@@ -130,9 +131,9 @@
     var over = name(F.vault, 'Real card data', 'danger') + name(F.db, 'helper.db', now(2) ? 'mint' : 'plain');
     if (at(1)) over += name(F.card, 'Test card: last 4 only', 'mint');
     if (at(3)) over += name(F.app, 'Helper') + name(F.log, 'Trace: [CARD]', 'mint');
-    over += note(b, 0, ROW[0], 'No real card numbers', 'danger');
-    if (at(2)) over += note(b, 2, ROW[1], 'No full number stored', 'mint');
-    if (at(3)) over += note(b, 3, ROW[2], 'The trace masks card shapes', 'violet');
+    over += note(b, 0, LROW[0], 'No real card numbers', 'danger');
+    if (at(2)) over += note(b, 2, LROW[1], 'No full number stored', 'mint');
+    if (at(3)) over += note(b, 3, RROW[0], 'The trace masks card shapes', 'violet');
     var k = kit();
     if (now(1)) k.go('cd', 'c', 'write', { duration: 1100 });
     if (now(3)) k.go('al', 't', 'write', { duration: 1100 });
@@ -141,7 +142,7 @@
   }
 
   // ---- Step 5: a router that fails safe ----
-  var R = { llm: G.model(-196, -70), match: G.signpost(-56, 0), pol: G.shelf(84, -70), acc: G.person(84, 70), oth: G.person(-196, 70) };
+  var R = { llm: G.model(-140, -70), match: G.signpost(0, 0), pol: G.shelf(140, -70), acc: G.person(140, 70), oth: G.person(-140, 70) };
   function safe(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var safeNow = at(2);
@@ -153,12 +154,12 @@
       D.Person({ x: R.oth.x, y: R.oth.y, role: 'person', face: 'right', highlight: safeNow });
     var over = name(R.llm, 'Router model') + name(R.match, 'intent.py: match the label') + name(R.pol, 'Policy') +
       name(R.acc, 'Account', b === 0 ? 'mint' : 'plain') + name(R.oth, 'Other: no action', safeNow ? 'mint' : 'plain');
-    if (b === 0) over += S({ x: -250, y: -170, text: 'Account.', from: 'bot', tail: 'bl', max: 200 });
-    if (b >= 1) over += S({ x: -250, y: -170, text: 'This is about policy, or maybe account.', from: 'bot', tail: 'bl', max: 240 });
-    over += note(b, 0, ROW[0], 'Case does not matter', 'mint');
-    if (at(1)) over += note(b, 1, ROW[1], 'Two labels match', 'danger');
-    if (at(2)) over += note(b, 2, ROW[2], 'Unclear: other', 'mint');
-    if (at(3)) over += note(b, 3, ROW[3], 'No payment can start', 'violet');
+    if (b === 0) over += S({ x: -126, y: -125, text: 'Account.', from: 'bot', tail: 'bl', max: 200 });
+    if (b >= 1) over += S({ x: -45, y: -125, text: 'This is about policy, or maybe account.', from: 'bot', tail: 'bl', max: 240 });
+    over += note(b, 0, LROW[0], 'Case does not matter', 'mint');
+    if (at(1)) over += note(b, 1, LROW[1], 'Two labels match', 'danger');
+    if (at(2)) over += note(b, 2, RROW[0], 'Unclear: other', 'mint');
+    if (at(3)) over += note(b, 3, RROW[1], 'No payment can start', 'violet');
     var k = kit();
     if (now(0)) k.go('ma', 'a', 'req', { duration: 1100 });
     if (now(1)) k.go('lm', 'l', 'msg', { duration: 1100 });
@@ -168,7 +169,7 @@
   }
 
   // ---- Step 6: shape, not rules ----
-  var T = { llm: G.model(-168, -42), form: G.form(-28, 28), gate: G.gate(112, -42), pay: dbAt(252, 28) };
+  var T = { llm: G.model(-210, -21), form: G.form(-70, 49), gate: G.gate(70, -21), pay: dbAt(210, 49) };
   function shape(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { lf: D.Connect(T.llm, T.form, { id: 'lf' }), fg: D.Connect(T.form, T.gate, { id: 'fg' }), gp: D.Connect(T.gate, T.pay, { id: 'gp', variant: at(3) ? 'cut' : 'dashed' }) };
@@ -178,9 +179,9 @@
       D.Gate({ x: T.gate.x, y: T.gate.y, state: 'closed', highlight: now(3) }) + db(T.pay, false);
     var over = name(T.llm, 'Model') + name(T.form, at(1) ? 'Shape: ok' : 'Strict schema', at(1) ? 'mint' : 'plain') +
       name(T.gate, 'Rules, in code', now(3) ? 'mint' : 'plain') + name(T.pay, 'Payments');
-    over += S({ x: -230, y: -160, text: '{"amount_usd": 20000, "pay_date": "2020-01-01"}', from: 'bot', tail: 'bl', max: 260 });
-    if (at(2)) over += note(b, 2, ROW[0], 'No maximum, no minimum', 'danger');
-    if (at(3)) over += note(b, 3, ROW[1], 'Over $10,000: refused', 'mint') + note(b, 3, ROW[2], 'Date in the past: refused', 'mint');
+    over += S({ x: -100, y: -150, text: '{"amount_usd": 20000, "pay_date": "2020-01-01"}', from: 'bot', tail: 'bl', max: 260 });
+    if (at(2)) over += note(b, 2, LROW[0], 'No maximum, no minimum', 'danger');
+    if (at(3)) over += note(b, 3, RROW[0], 'Over $10,000: refused', 'mint') + note(b, 3, RROW[1], 'Date in the past: refused', 'mint');
     var k = kit();
     if (now(0)) k.go('lf', 'j', 'req', { duration: 1100 });
     if (now(1)) k.go('fg', 'f', 'req', { duration: 1100 });
@@ -212,7 +213,7 @@
   window.LESSON_STAGE = {
     id: 'w12d3', title: 'Build the core', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['message', '#efb041', 1], ['write', '#5d5466', 1]],
-    viewBox: [-423, -226, 880, 412],
+    viewBox: [-440, -226, 880, 412],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

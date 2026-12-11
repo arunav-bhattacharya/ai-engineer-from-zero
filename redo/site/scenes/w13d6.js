@@ -1,7 +1,8 @@
 /* w13d6 · Fix what evals found (capstone): the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    You run the eval suite (a results table) 8 cells down the U line. The compare script (a balance) sits 8 cells up the
    V line behind it and prices what fails (coins) or logs a fix (a ledger), 10 cells down its U line. In front, the suite
-   asks the model 8 cells down U; the router prompt feeds the model along V, and gate 2 checks its reply along V.
+   asks the model 8 cells down U; the router prompt feeds the model along V, and gate 2 checks its reply along V. The
+   router prompt's name sits at its left, so the steps with and without the front group both sit centred in the stage.
    Each step is a run of beats (content/w13d6.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
@@ -60,7 +61,7 @@
     if (s === 0 && at(2)) over += P({ x: O.cost.x, y: G.under(O.cost) + 6, text: 'fail rate × cost', tone: tone('cost') });
     if (s === 5) over += P({ x: O.log.x + 6, y: G.under(O.log) + 4, text: 'FAILURES.md', tone: tone('log') });
     if (front) over += P({ x: O.model.x + 70, y: O.model.y + 14, text: 'the helper', tone: tone('model') }) +
-      P({ x: O.prompt.x - 6, y: G.under(O.prompt) + 2, text: 'router prompt', tone: tone('prompt') });
+      P({ x: O.prompt.x - 82, y: O.prompt.y + 8, text: 'router prompt', tone: tone('prompt') });
     if (front && s < 4) over += P({ x: O.gate.x + 72, y: O.gate.y - 12, text: 'gate 2, in code', tone: tone('gate') });
     var pk = '', anims = [];
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
@@ -127,7 +128,7 @@
   window.LESSON_STAGE = {
     id: 'w13d6', title: 'Fix what evals found', level: 'Intermediate',
     legend: [['you', '#f3b47f'], ['suite', '#9fd28f'], ['request', '#efb041', 1], ['bad reply', '#e98b8b']],
-    viewBox: [-401, -147, 880, 365],
+    viewBox: [-401, -181, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

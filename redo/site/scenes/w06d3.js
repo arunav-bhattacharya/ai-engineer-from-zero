@@ -12,7 +12,8 @@
   };
   // free cells for notes and bubbles (checked against every object's outline)
   var CUST_SAY = { x: 316, y: -160 }, BOT_SAY = { x: 316, y: -112 }, VEC = { x: -126, y: -160 }, SIDE = { x: -300, y: 110 },
-    TOP = { x: 70, y: -128 }, LEFT_U = { x: -310, y: -80 }, LEFT_D = { x: -270, y: 34 }, LOW = { x: 40, y: 132 };
+    TOP = { x: 70, y: -128 }, LEFT_U = { x: -310, y: -80 }, LEFT_D = { x: -270, y: 34 }, LOW = { x: 40, y: 132 },
+    TR = { x: 250, y: -150 }, VEC_L = { x: -215, y: -160 }, LEFT_D2 = { x: -250, y: 34 };  // TR: top right; VEC_L: a wide note still over the search; LEFT_D2: a wide note clear of the edge
   var NAMES = { app: 'Your app', cust: 'Customer', llm: 'LLM', rw: 'Rewriter (LLM)', vdb: 'Hybrid search', plan: 'Search plan' };
   var STEPS = [
     { t: 'A follow-up gives search nothing to match', short: 'Standalone', sec: 0 },
@@ -66,7 +67,7 @@
     if (s === 0) {
       over += say(CUST_SAY, b < 2 ? 'What time do I pay by for same-day posting?' : 'And on weekends?', 'ask', b < 2 ? 0 : 2);
       if (at(1) && b < 3) over += say(BOT_SAY, 'Pay before the cutoff time.', 'good', 1);
-      if (at(2)) over += note(VEC, 'search gets: "and on weekends?"', 'danger', 2);
+      if (at(2)) over += note(LEFT_U, 'search gets: "and on weekends?"', 'danger', 2);
       if (at(3)) over += note(LOW, 'random weekend text: a confident wrong answer', 'danger', 3);
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) { go('av', 'q', 'req', { duration: 900 }); go('av', 'r', 'msg', { duration: 900, back: true, delay: 900 }); go('al', 'p', 'msg', { duration: 900, delay: 1800 }); }
@@ -98,15 +99,15 @@
     if (s === 3) {
       over += say(CUST_SAY, 'Fees?', 'ask', 0);
       if (at(1)) over += note(TOP, 'fake: "A returned payment fee of $15 applies..."', 'sand', 1);
-      if (at(2)) over += note(VEC, 'vectors: the fake answer · BM25: the real question', 'violet', 2);
+      if (at(2)) over += note(VEC_L, 'vectors: the fake answer · BM25: the real question', 'violet', 2);
       if (at(2)) over += note(LOW, 'never show the fake answer, never cite it', 'danger', 2);
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) go('ar', 'q2', 'req');
       if (now(2)) { go('rv', 'p1', 'write', { duration: 1100 }); go('rv', 'l1', 'msg', { duration: 1100, back: true, delay: 1100 }); }
     }
     if (s === 4) {
-      over += note(TOP, 'HyDE paper (2022): big gains, with a weak model', 'sand', 0);
-      if (at(1)) over += note(LEFT_D, '24 retrievers: the stronger, the smaller the gain', 'violet', 1);
+      over += note(TR, 'HyDE paper (2022): big gains, with a weak model', 'sand', 0);
+      if (at(1)) over += note(LEFT_D2, '24 retrievers: the stronger, the smaller the gain', 'violet', 1);
       if (at(2)) over += note(LOW, 'standalone: always · multi-query and HyDE: measure first', 'mint', 2);
     }
     if (s === 5) {

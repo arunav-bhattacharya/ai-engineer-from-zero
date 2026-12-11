@@ -3395,7 +3395,7 @@ FAIL  late-fee-feedback  0/1  includes_facts: missing ['$30']
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = { user: G.person(-336, 56), page: G.device(-196, -14), app: G.app(-56, 56), docs: G.shelf(84, -14), model: G.model(56, 112),
     log: G.ledger(-168, 112) };
-  var SAY = { x: -300, y: -120 };   // the bubbles on the page: the question, then what the page shows
+  var SAY = { x: -18, y: -102 };   // the bubbles on the page: the question, then what the page shows (up and right of it, clear of the screen)
   var R = function (i) { return { x: 312, y: -74 + i * 34 }; };   // the right column of notes
   var STEPS = [
     { t: 'Named events, in order', short: 'One thread', sec: 0 },
@@ -3443,7 +3443,7 @@ FAIL  late-fee-feedback  0/1  includes_facts: missing ['$30']
     var name = function (k, text, dx, dy) { return P({ x: O[k].x + (dx || 0), y: G.under(O[k]) + (dy || 0), text: text, tone: tone(k) }); };
     var client = s === 6 ? ['Streamlit page', 'plain HTML page', 'Gradio page', 'the old CLI client'][b] : 'Streamlit page';
     var over = name('user', 'Customer') + name('page', client) + name('app', 'FastAPI app') + name('docs', 'help docs') + name('log', 'logs, by trace id') +
-      P({ x: O.model.x + 70, y: O.model.y, text: 'the model', tone: tone('model') });
+      P({ x: O.model.x + 80, y: O.model.y, text: 'the model', tone: tone('model') });
 
     var pk = '', anims = [];
     var say = function (text, tn, k, w) { return S({ x: SAY.x, y: SAY.y, text: text, tone: tn, tail: 'bl', max: w || 150, enter: now(k) }); };
@@ -3534,7 +3534,7 @@ FAIL  late-fee-feedback  0/1  includes_facts: missing ['$30']
   window.LESSON_STAGE = {
     id: 'w10d8', title: 'A chat UI with sources and streaming', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['token event', '#9fd28f'], ['stop or error', '#e5534b'], ['vote or record', '#b79ce6']],
-    viewBox: [-411, -178, 880, 365],
+    viewBox: [-411, -157, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

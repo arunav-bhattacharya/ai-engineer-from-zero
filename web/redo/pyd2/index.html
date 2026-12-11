@@ -3238,7 +3238,7 @@ TypeError: unhashable type: 'list'
       over += col(0, 'bill = {"id": "B-101", "amount": 84.2, ...}', now(0) ? 'mint' : 'plain', 0) + col(1, 'a dict · like MutableMap', 'violet', 0);
       if (at(1)) over += col(2, 'bill["status"] → KeyError', 'danger', 1);
       if (at(2)) over += col(3, 'bill.get("status", "due") → "due"', 'mint', 2);
-      if (at(3)) over += left(2, 'set(billers) → 4 billers, no duplicates', 'violet', 3) + left(3, '(biller, amount): a tuple can be a key', 'violet', 3);
+      if (at(3)) over += note(LEFT, ROWS[2] - 30, 'set(billers) → 4 billers, no duplicates', 'violet', 3) + note(LEFT, ROWS[3] - 30, '(biller, amount): a tuple can be a key', 'violet', 3);
       if (now(0)) go('pf', 'r', 'req', { duration: 1100 });
       if (now(1)) { go('pf', 'q', 'req', { duration: 900 }); go('pf', 'e', 'poison', { duration: 900, back: true, delay: 1000 }); }
       if (now(2)) { go('pf', 'q', 'req', { duration: 900 }); go('pf', 'a', 'back', { duration: 900, back: true, delay: 1000 }); }
@@ -3255,7 +3255,7 @@ TypeError: unhashable type: 'list'
       if (now(3)) { go('bg', 'k', 'back', { duration: 900, back: true }); go('pb', 'l', 'back', { duration: 900, back: true, delay: 900 }); }
     }
     if (s === 3) {
-      over += left(0, 'Number the bills 1 to 6 for a call', 'sand', 0);
+      over += left(2, 'Number the bills 1 to 6 for a call', 'sand', 0);
       if (at(1)) over += col(0, 'for i, bill in enumerate(bills, start=1):', now(1) ? 'mint' : 'plain', 1) + col(1, '1 B-101 · 2 B-102 · 3 B-103 …', 'violet', 1);
       if (at(2)) over += col(2, 'dict(zip(ids, amounts))', 'plain', 2) + col(3, '6 ids, 5 amounts → 5 pairs, no error', 'danger', 2);
       if (at(3)) over += col(4, 'zip(ids, amounts, strict=True) → ValueError', 'mint', 3);
@@ -3276,7 +3276,7 @@ TypeError: unhashable type: 'list'
     if (s === 5) {
       over += col(0, 'json.loads(path.read_text())', now(0) ? 'mint' : 'plain', 0) + col(1, '→ a list of 6 dicts · null → None', 'violet', 0);
       if (at(1)) over += col(2, 'Bill(**row) · @dataclass(frozen=True)', now(1) ? 'mint' : 'plain', 1);
-      if (at(3)) over += col(3, 'Bill(..., amount="oops") → no error', 'danger', 3) + col(4, 'a dataclass does not check types', 'sand', 3);
+      if (at(3)) over += left(0, 'Bill(..., amount="oops") → no error', 'danger', 3) + left(1, 'a dataclass does not check types', 'sand', 3);
       if (now(0)) go('fp', 'f', 'write', { duration: 1400 });
       if (now(1)) go('pf', 'b', 'write', { duration: 1200 });
       if (now(2)) go('pr', 'r', 'write', { duration: 1200 });

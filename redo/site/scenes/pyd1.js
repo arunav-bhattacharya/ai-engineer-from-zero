@@ -74,6 +74,7 @@
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     var col = function (i, text, tone, k) { return note(COL, SC[i], text, tone, k); };
     var left = function (i, text, tone, k) { return note(LEFT, ROWS[i], text, tone, k); };
+    var right = function (i, text, tone, k) { return note(-LEFT, ROWS[i], text, tone, k); };
     if (s === 0) {
       var X0 = 140, R = [-62, -34, -6, 22, 50];
       over += codeLine(X0, R[0], 0, 'def late_fee(balance, days_late, ...):', at(1) ? 'violet' : 'plain', now(0));
@@ -88,7 +89,7 @@
     if (s === 1) {
       over += col(0, 'total = 120', now(0) ? 'mint' : 'plain', 0);
       if (at(0)) over += col(1, 'total = "paid"  · the same name, now text', 'plain', 0);
-      if (at(1)) over += left(0, '"1" + 1 → TypeError', 'danger', 1) + left(1, 'Python refuses to mix types', 'violet', 1);
+      if (at(1)) over += note(LEFT, ROWS[0] + 36, '"1" + 1 → TypeError', 'danger', 1) + note(LEFT, ROWS[1] + 36, 'Python refuses to mix types', 'violet', 1);
       if (at(2)) over += col(2, '7 / 2 → 3.5 · one slash: a float', 'violet', 2) + col(3, '7 // 2 → 3', 'plain', 2);
       if (at(3)) over += col(4, '-7 // 2 → -4 · Kotlin: -3', 'danger', 3);
       if (now(0) || now(2)) { go('yp', 'q', 'req', { duration: 900 }); go('yp', 'a', 'back', { duration: 900, back: true, delay: 1000 }); }
@@ -96,7 +97,7 @@
       if (now(3)) go('yp', 'q', 'req', { duration: 900 });
     }
     if (s === 2) {
-      over += left(0, 'def late_fee(balance, days_late,', 'plain', -1) + left(1, guard ? '*, rate=0.015, cap=25.0):' : 'rate=0.015, cap=25.0):', guard ? 'mint' : 'plain', guard ? 3 : -1);
+      over += note(LEFT, ROWS[0] + 22, 'def late_fee(balance, days_late,', 'plain', -1) + note(LEFT, ROWS[1] + 22, guard ? '*, rate=0.015, cap=25.0):' : 'rate=0.015, cap=25.0):', guard ? 'mint' : 'plain', guard ? 3 : -1);
       over += col(0, 'late_fee(400.0, 3) → 6.0', now(0) ? 'mint' : 'plain', 0);
       if (at(1)) over += col(1, 'late_fee(400.0, 3, rate=0.05) → 20.0', now(1) ? 'mint' : 'plain', 1);
       if (at(2)) over += col(2, 'late_fee(days_late=10, balance=2000.0) → 25.0', now(2) ? 'mint' : 'plain', 2) + col(3, 'the cap: 25.0', 'sand', 2);
@@ -115,7 +116,7 @@
     if (s === 4) {
       over += left(0, 'fee = 0  ·  a bill with no fee', 'sand', 0) + left(1, at(3) ? '25 if fee is None else fee' : 'fee or 25', at(3) ? 'mint' : 'violet', at(3) ? 3 : 0);
       if (at(1) && !at(3)) over += note(-200, 84, 'a real zero, lost: the fee is 25', 'danger', 1);
-      if (at(2)) over += left(2, 'falsy: None · False · 0 · 0.0', 'violet', 2) + left(3, 'and empty things: "" · [] · {} · set()', 'violet', 2);
+      if (at(2)) over += right(0, 'falsy: None · False · 0 · 0.0', 'violet', 2) + right(1, 'and empty things: "" · [] · {} · set()', 'violet', 2);
       if (now(0)) go('po', 'f', 'req', { duration: 1100 });
       if (now(1)) { go('po', 'f', 'req', { duration: 900 }); go('od', 'g', 'req', { duration: 900, delay: 900 }); }
       if (now(3)) { go('po', 'f', 'req', { duration: 900 }); go('ok', 'g', 'back', { duration: 900, delay: 900 }); }

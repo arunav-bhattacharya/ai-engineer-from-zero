@@ -1,14 +1,16 @@
 /* w10d5 · Cost control and model routing: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    The customer, 6 cells along U the bill-pay bot (an app), 6 along V the router post, then the cheap model 6 more along V
    and the strong model 6 along U from the post. The eval table (or the price coins, or the budget gauge) closes the
-   diamond. The trace log is 6 cells along U from the bot, the prompt cache 8 along -V. Each step is a run of beats
+   diamond. The trace log is 8 cells along U from the bot, the prompt cache 8 along -V. Each step is a run of beats
    (content/w10d5.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { user: G.person(-336, 0), app: G.app(-252, 42), post: G.signpost(-168, 0), small: G.model(-84, -42), large: G.model(-84, 42),
-    side: G.table(0, 0, 4, 3), coins: G.coins(0, 0, 3), gauge: G.gauge(0, 0), log: G.ledger(-168, 84), cache: { x: -364, y: 98, a: 34, t: 30 } };
-  var USER_SAY = { x: -300, y: -84 }, MODEL_SAY = { x: -20, y: -118 };
-  var R = function (i) { return { x: 312, y: -74 + i * 34 }; };   // the right column of notes
+  var O = { user: G.person(-308, 0), app: G.app(-224, 42), post: G.signpost(-140, 0), small: G.model(-56, -42), large: G.model(-56, 42),
+    side: G.table(28, 0, 4, 3), coins: G.coins(28, 0, 3), gauge: G.gauge(28, 0), log: G.ledger(-112, 98), cache: { x: -336, y: 98, a: 34, t: 30 } };
+  var USER_SAY = { x: -272, y: -84 }, MODEL_SAY = { x: 8, y: -118 };
+  // the right column of notes: x 280, so the widest notes end inside the stage, and from y -142, so the column clears the
+  // names of the budget gauge and the eval table and the drawing stands as far from the top as from the bottom
+  var R = function (s, i) { return { x: 280, y: -142 + i * 34 }; };
   var STEPS = [
     { t: 'Price every call', short: 'The whole trace', sec: 0 },
     { t: 'Price the whole trace', short: 'Pick the model', sec: 0 },
@@ -65,16 +67,16 @@
     var name = function (k, text, dx) { var p = pn[k] || [text, tone(k)]; return P({ x: O[k].x + (dx || 0), y: G.under(O[k]), text: p[0], tone: p[1] }); };
     var over = P({ x: O.user.x - 64, y: O.user.y + 20, text: 'Customer', tone: tone('user') }) + name('app', 'Bill-pay bot') +
       P({ x: O.log.x + 30, y: O.log.y + 46, text: s === 1 && at(1) ? 'trace: 5 calls' : s === 0 && at(2) ? 'trace: 1,500 in, 200 out' : 'trace', tone: tone('log') }) +
-      P({ x: O.small.x + 80, y: O.small.y - 4, text: routed ? 'small: Haiku 5.5' : big, tone: tone('small') });
+      P({ x: O.small.x + (routed ? 96 : 80), y: O.small.y - 4, text: routed ? 'small: Haiku 5.5' : big, tone: tone('small') });
     if (routed) over += P({ x: O.large.x + 44, y: O.large.y + 56, text: 'large: Sonnet 5.5', tone: tone('large') });
     if (cache) over += P({ x: O.cache.x, y: O.cache.y + 52, text: 'prompt cache', tone: tone('cache') });
     if (evals) over += P({ x: O.side.x + 70, y: O.side.y + 40, text: 'eval suite, per tier', tone: tone('side') });
-    if (gauge) over += P({ x: O.gauge.x + 60, y: O.gauge.y + 46, text: at(2) ? 'daily budget: 84%' : 'daily budget', tone: at(2) ? 'sand' : tone('gauge') });
+    if (gauge) over += P({ x: O.gauge.x + 86, y: O.gauge.y + 46, text: at(2) ? 'daily budget: 84%' : 'daily budget', tone: at(2) ? 'sand' : tone('gauge') });
     if (coins) over += P({ x: O.coins.x + 24, y: O.coins.y + 68, text: s === 2 ? 'price per question' : 'half a cent', tone: tone('coins') });
 
     var pk = '', anims = [];
     var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 170, enter: now(k) }); };
-    var note = function (i, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: R(i).x, y: R(i).y, text: text, tone: tone }) + '</g>'; };
+    var note = function (i, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: R(s, i).x, y: R(s, i).y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); };
     if (s === 0) {
       if (now(0)) over += say(USER_SAY, EASY, 'ask', 0);

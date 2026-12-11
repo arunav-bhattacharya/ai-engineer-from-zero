@@ -3164,9 +3164,9 @@ window.afzCprog = function (n, N, show) {
 </script>
 <script>/* w09d7 · Review: the lesson stage. All five steps are iso, on the floor grid (x = 14i, y = 7j, i + j even), with
    links only along U and V:
-   - Step 1: one agent, from demo to production. The customer asks the agent (U); the agent reaches its MCP tools (V),
-     the payment gate (U) and the Temporal server (far on its -V, two units high, clear of the customer's name); the gate pays into the payments table (V) and logs to a
-     ledger (U).
+   - Step 1: one agent, from demo to production. Two mirror pairs about the agent: the customer (-U) and the payment
+     gate (U) at 4 cells, the MCP tools (V) and the Temporal server (-V) at 5; the gate pays into the payments table
+     (V, 5 cells) and logs to a ledger (U).
    - Step 2: from one agent to a team. The coordinator routes to billing (U) and help (V); only billing reaches the
      gate (U), which pays into the table (V). A scorecard sits on the -V of the coordinator; a globe marks the
      other team behind A2A.
@@ -3175,7 +3175,8 @@ window.afzCprog = function (n, N, show) {
      end-state check reads the table (U).
    - Step 4: numbers. A lead and two workers in a diamond with a checker (scales); coins for the tokens, a
      stopwatch for the retry gaps and a tool for code execution.
-   - Step 5: three debates, three scales on one V line, and the interviewer.
+   - Step 5: three debates, three scales on one V line, and the interviewer, centred as one group; its notes stand
+     in two columns.
    A short object (a tool or a gate) gets no ring while an arrow lands on it, so the arrowhead shows.
    Each step is a run of beats (content/w09d7.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
@@ -3188,7 +3189,9 @@ window.afzCprog = function (n, N, show) {
     { t: 'Where the evidence disagrees', short: '', sec: 4 }
   ];
   var NB = [4, 4, 4, 4, 4];  // beats per step, as in the tour script
-  var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 318, y: y }; });
+  var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 300, y: y }; });
+  // two note columns at x -300 and 300, filled left then right (rule 1: the odd note goes on the side with fewer objects)
+  var CL = function (i, d) { return { x: -(d || 300), y: -200 + 34 * i }; }, CR = function (i, d) { return { x: d || 300, y: -200 + 34 * i }; };
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
   var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
   var bot = function (o, h, face) { return D.Person({ x: o.x, y: o.y, role: 'bot', face: face || 'right', highlight: h }); };
@@ -3206,8 +3209,8 @@ window.afzCprog = function (n, N, show) {
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
 
   // ---- Step 0: one agent, from demo to production ----
-  var A = { you: G.person(-336, -70), agent: G.person(-224, -14), tools: G.tool(-112, -70), gate: G.gate(-112, 42),
-    pay: dbAt(0, -14), srv: srvAt(-392, 70), log: G.ledger(0, 98) };
+  var A = { you: G.person(-224, -70), agent: G.person(-112, -14), tools: G.tool(28, -84), gate: G.gate(0, 42),
+    pay: dbAt(140, -28), srv: srvAt(-252, 56), log: G.ledger(112, 98) };
   function oneAgent(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { ya: D.Connect(A.you, A.agent, { id: 'ya', heads: 'both' }), at: D.Connect(A.agent, A.tools, { id: 'at', heads: 'both', variant: now(0) ? 'solid' : 'dashed' }) };
@@ -3221,14 +3224,14 @@ window.afzCprog = function (n, N, show) {
       name(A.tools, '3 bill-pay tools') + onLink(L.at, 'MCP', 'violet', -26);
     if (at(2)) over += name(A.gate, 'Approval gate: in code', now(2) ? 'mint' : 'plain') + name(A.pay, 'Payments table');
     if (at(3)) over += name(A.srv, 'Temporal', now(3) ? 'mint' : 'plain') + name(A.log, 'Audit log', now(3) ? 'mint' : 'plain');
-    if (now(0)) over += S({ x: -266, y: -164, text: 'Pay my power bill, please.', from: 'person', tail: 'bl', max: 200, enter: true });
-    if (now(2)) over += S({ x: -270, y: -164, text: 'Yes: BILL-1001, $84.20', from: 'person', tail: 'bl', max: 200, enter: true });
-    over += note(b, 0, ROW[0], 'MCP: one server, any host', 'violet');
-    if (at(1)) over += note(b, 1, ROW[1], 'One agent: each step needs the last', 'sand');
-    if (at(2)) over += note(b, 2, ROW[2], 'The yes: one request, exact arguments', 'mint');
-    if (at(2)) over += note(b, 2, ROW[3], 'Silence means no', 'danger');
-    if (at(3)) over += note(b, 3, ROW[4], 'Temporal: a crash loses nothing', 'mint');
-    if (at(3)) over += note(b, 3, ROW[5], 'Log: proposal, decision, payment', 'ink');
+    if (now(0)) over += S({ x: -56, y: -150, text: 'Pay my power bill, please.', from: 'person', tail: 'bl', max: 200, enter: true });
+    if (now(2)) over += S({ x: -56, y: -150, text: 'Yes: BILL-1001, $84.20', from: 'person', tail: 'bl', max: 200, enter: true });
+    over += note(b, 0, CL(0, 290), 'MCP: one server, any host', 'violet');
+    if (at(1)) over += note(b, 1, CL(1, 290), 'One agent: each step needs the last', 'sand');
+    if (at(2)) over += note(b, 2, CL(2, 290), 'The yes: one request, exact arguments', 'mint');
+    if (at(2)) over += note(b, 2, CR(0, 290), 'Silence means no', 'danger');
+    if (at(3)) over += note(b, 3, CR(1, 290), 'Temporal: a crash loses nothing', 'mint');
+    if (at(3)) over += note(b, 3, CR(2, 290), 'Log: proposal, decision, payment', 'ink');
     var k = kit();
     if (now(0)) { k.go('ya', 'q', 'req', { duration: 1000 }); k.go('at', 'c', 'req', { delay: 1100, duration: 900 }); k.go('at', 'r', 'back', { back: true, delay: 2100, duration: 900 }); }
     if (now(1)) { k.go('at', 'c', 'req', { duration: 900 }); k.go('at', 'r', 'back', { back: true, delay: 1000, duration: 900 }); }
@@ -3253,11 +3256,11 @@ window.afzCprog = function (n, N, show) {
       name(T.help, 'Help agent', now(3) ? 'mint' : 'plain') + name(T.gate, 'Approval gate') + name(T.pay, 'Payments table') +
       name(T.card, 'Scorecard', now(2) ? 'mint' : 'plain');
     if (at(3)) over += name(T.far, 'Another team', 'sand') + onLink(L.ch, 'A2A', 'ink', -30, -16);
-    over += note(b, 0, ROW[0], 'Coordinator: routes, never pays', 'violet');
-    if (at(1)) over += note(b, 1, ROW[1], 'Only billing reaches the gate', 'mint');
-    if (at(2)) over += note(b, 2, ROW[2], 'Score: route, handoff, agent, end state', 'sand');
-    if (at(2)) over += note(b, 2, ROW[3], 'First failing check: the agent to blame', 'sand');
-    if (at(3)) over += note(b, 3, ROW[4], 'A2A: your code checks every token', 'danger');
+    over += note(b, 0, CL(0, 290), 'Coordinator: routes, never pays', 'violet');
+    if (at(1)) over += note(b, 1, CL(1, 290), 'Only billing reaches the gate', 'mint');
+    if (at(2)) over += note(b, 2, CR(0, 290), 'Score: route, handoff, agent, end state', 'sand');
+    if (at(2)) over += note(b, 2, CR(1, 290), 'First failing check: the agent to blame', 'sand');
+    if (at(3)) over += note(b, 3, CR(2, 290), 'A2A: your code checks every token', 'danger');
     var k = kit();
     if (now(0)) { k.go('cb', 'q', 'req', { duration: 1000 }); k.go('ch', 'h', 'req', { delay: 1200, duration: 1000 }); }
     if (now(1)) { k.go('bg', 'p', 'req', { duration: 1000 }); k.go('gp', 'w', 'write', { delay: 1100, duration: 1000 }); }
@@ -3267,7 +3270,7 @@ window.afzCprog = function (n, N, show) {
   }
 
   // ---- Step 2: built on Weeks 7 and 8 ----
-  var W = { srv: srvAt(-280, -14), tool: G.tool(-168, 42), key: G.key(-280, 98), pay: dbAt(-56, -14), cap: G.gauge(56, -70), check: G.form(56, 42) };
+  var W = { srv: srvAt(-280, -14), tool: G.tool(-168, 42), key: G.key(-280, 98), pay: dbAt(-56, -14), cap: G.gauge(84, -84), check: G.form(84, 56) };
   function weeks(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { st: D.Connect(W.srv, W.tool, { id: 'st' }), kt: D.Connect(W.key, W.tool, { id: 'kt', heads: 'none', variant: 'dashed' }),
@@ -3282,11 +3285,11 @@ window.afzCprog = function (n, N, show) {
       name(W.tool, 'Payment tool') + name(W.pay, at(1) ? 'Payments: 1 row' : 'Payments table', now(1) ? 'mint' : 'plain');
     if (at(2)) over += name(W.cap, 'Step cap: 8 model calls', now(2) ? 'mint' : 'sand');
     if (at(3)) over += name(W.check, 'End-state check: Evals', now(3) ? 'mint' : 'plain');
-    over += note(b, 0, ROW[0], 'A retry sends the same key', 'sand');
-    if (at(1)) over += note(b, 1, ROW[1], 'Same key: no second payment', 'mint');
-    if (at(2)) over += note(b, 2, ROW[2], 'MAX_STEPS = 8, still in the workflow', 'ink');
-    if (at(3)) over += note(b, 3, ROW[3], 'Grade the table, not the reply', 'mint');
-    if (at(3)) over += note(b, 3, ROW[4], 'pass^k: every try must pass', 'violet');
+    over += note(b, 0, CL(0), 'A retry sends the same key', 'sand');
+    if (at(1)) over += note(b, 1, CL(1), 'Same key: no second payment', 'mint');
+    if (at(2)) over += note(b, 2, CR(0), 'MAX_STEPS = 8, still in the workflow', 'ink');
+    if (at(3)) over += note(b, 3, CR(1), 'Grade the table, not the reply', 'mint');
+    if (at(3)) over += note(b, 3, CR(2), 'pass^k: every try must pass', 'violet');
     var k = kit();
     if (now(0)) { k.go('st', 'a', 'req', { duration: 900 }); k.go('st', 'b', 'req', { delay: 1300, duration: 900 }); }
     if (now(1)) { k.go('tp', 'w', 'write', { duration: 1000 }); k.go('tp', 'd', 'req', { delay: 1300, duration: 1000 }); }
@@ -3309,11 +3312,11 @@ window.afzCprog = function (n, N, show) {
     var over = name(N.lead, 'Lead') + name(N.w1, 'Worker') + name(N.w2, 'Worker') + name(N.coins, 'About 15x the tokens', now(0) ? 'mint' : 'sand');
     if (at(2)) over += name(N.check, 'Checker: errors 4.4x', now(2) ? 'mint' : 'plain') + name(N.watch, 'Retry gaps: up to 100 s', now(2) ? 'mint' : 'sand');
     if (at(3)) over += name(N.code, 'Code execution with MCP', 'mint');
-    over += note(b, 0, ROW[0], 'Anthropic: +90.2%, 15x the tokens', 'sand');
-    if (at(1)) over += note(b, 1, ROW[1], 'No checker: errors up to 17.2x', 'danger');
-    if (at(2)) over += note(b, 2, ROW[2], 'With a checker: 4.4x', 'mint');
-    if (at(2)) over += note(b, 2, ROW[3], 'Retry: 1 s, 2 s, 4 s ... 100 s', 'violet');
-    if (at(3)) over += note(b, 3, ROW[4], '150,000 tokens down to 2,000', 'mint');
+    over += note(b, 0, CL(0), 'Anthropic: +90.2%, 15x the tokens', 'sand');
+    if (at(1)) over += note(b, 1, CL(1), 'No checker: errors up to 17.2x', 'danger');
+    if (at(2)) over += note(b, 2, CR(0), 'With a checker: 4.4x', 'mint');
+    if (at(2)) over += note(b, 2, CR(1), 'Retry: 1 s, 2 s, 4 s ... 100 s', 'violet');
+    if (at(3)) over += note(b, 3, CR(2), '150,000 tokens down to 2,000', 'mint');
     var k = kit();
     if (now(0)) { k.go('l1', 'a', 'req', { duration: 1000 }); k.go('l2', 'b', 'req', { duration: 1000 }); }
     if (now(1)) { k.go('l1', 'x', 'poison', { back: true, duration: 1100 }); k.go('l2', 'y', 'poison', { back: true, delay: 300, duration: 1100 }); }
@@ -3323,7 +3326,8 @@ window.afzCprog = function (n, N, show) {
   }
 
   // ---- Step 4: where the evidence disagrees ----
-  var E = { mcp: G.scales(-280, 42), many: G.scales(-168, -14), loop: G.scales(-56, -70), ask: G.person(84, 28) };
+  var E = { mcp: G.scales(-168, 42), many: G.scales(-56, -14), loop: G.scales(56, -70), ask: G.person(196, 28) };
+  var R5 = [[-300, -200], [-300, -170], [-300, -140], [300, -200], [300, -170]].map(function (p) { return { x: p[0], y: p[1] }; });
   function debates(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var ents = D.Scales({ x: E.mcp.x, y: E.mcp.y, highlight: now(0) }) + (at(1) ? D.Scales({ x: E.many.x, y: E.many.y, highlight: now(1), enter: now(1) }) : '') +
@@ -3332,12 +3336,12 @@ window.afzCprog = function (n, N, show) {
     var over = name(E.mcp, 'MCP or command lines', now(0) ? 'mint' : 'plain');
     if (at(1)) over += name(E.many, 'One agent or many', now(1) ? 'mint' : 'plain');
     if (at(2)) over += name(E.loop, 'Framework or own loop', now(2) ? 'mint' : 'plain');
-    if (at(3)) over += name(E.ask, 'Interviewer', 'mint') + S({ x: 142, y: -76, text: 'Which one, and why?', from: 'person', tail: 'bl', max: 180, enter: now(3) });
-    over += note(b, 0, ROW[0], 'Local tools: fewer tokens', 'sand');
-    over += note(b, 0, ROW[1], 'Shared tools with logins: MCP', 'sand');
-    if (at(1)) over += note(b, 1, ROW[2], 'The shape of the task decides', 'violet');
-    if (at(2)) over += note(b, 2, ROW[3], 'Decide per feature', 'mint');
-    if (at(3)) over += note(b, 3, ROW[4], 'One number, one failure story', 'ink');
+    if (at(3)) over += name(E.ask, 'Interviewer', 'mint') + S({ x: 254, y: -76, text: 'Which one, and why?', from: 'person', tail: 'bl', max: 180, enter: now(3) });
+    over += note(b, 0, R5[0], 'Local tools: fewer tokens', 'sand');
+    over += note(b, 0, R5[1], 'Shared tools with logins: MCP', 'sand');
+    if (at(1)) over += note(b, 1, R5[2], 'The shape of the task decides', 'violet');
+    if (at(2)) over += note(b, 2, R5[3], 'Decide per feature', 'mint');
+    if (at(3)) over += note(b, 3, R5[4], 'One number, one failure story', 'ink');
     return { links: '', ents: ents, over: over, packets: '', anims: [],
       label: 'An isometric floor with three pairs of scales on one line: MCP or command lines, one agent or many, and a framework or your own loop. Then an interviewer asks which one, and why.' };
   }

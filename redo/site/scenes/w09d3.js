@@ -20,8 +20,8 @@
     { t: 'Brief, check, count the cost', short: '', sec: 4 }
   ];
   var NB = [4, 4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
-  // notes in a column on the right (x 218 to 418 is free in every iso step)
-  var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 318, y: y }; });
+  // notes in two columns, three on each side of the stage, so every iso step balances about its centre
+  var ROW = [[-300, -200], [-300, -170], [-300, -140], [300, -200], [300, -170], [300, -140]].map(function (p) { return { x: p[0], y: p[1] }; });
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
   var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
   var fade = function (svg, on) { return on ? '<g opacity=".35">' + svg + '</g>' : svg; };
@@ -37,7 +37,7 @@
   // ---- Steps 0, 1 and 6: the fan ----
   var F = { lead: G.person(-112, -14), w1: G.person(0, -70), w2: G.person(0, 42), gate: G.gate(112, -14), sum: G.receipt(224, 42),
     src: G.docs(-224, -70), book: G.ledger(-224, -70), brief: G.form(-224, -70), d1: G.docs(112, -126), d2: G.docs(112, 98),
-    one: G.receipt(-336, 28), many: G.receipt(-224, 84) };
+    one: G.receipt(-336, 28), many: G.receipt(-224, 70) };
   function fan(s, b) {
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var split = s > 0 || at(1), checks = s > 0, cost = s === 6 && at(2);
@@ -142,7 +142,7 @@
       bot(A.s1, hi.s1) + bot(A.lead, hi.lead) + D.Globe({ x: A.web.x, y: A.web.y, highlight: b === 0 }) + bot(A.s2, hi.s2);
     var over = name(A.lead, 'Lead: Opus 4', hi.lead ? 'mint' : 'plain') + name(A.s1, 'Subagent: Sonnet 4', hi.s1 ? 'mint' : 'plain') +
       name(A.s2, 'Subagent: Sonnet 4', hi.s2 ? 'mint' : 'plain') + name(A.web, 'The web');
-    if (at(2)) over += name(A.coins, 'Chat, agent, team: 1x, 4x, 15x', 'sand');
+    if (at(2)) over += P({ x: A.coins.x - 28, y: G.under(A.coins), text: 'Chat, agent, team: 1x, 4x, 15x', tone: 'sand' });   // 28 px left: the pill is wider than the gap to the lead
     over += note(b, 0, ROW[0], 'Anthropic: research', 'ink');
     over += note(b, 0, ROW[1], 'Subagents search in parallel', 'violet');
     if (at(1)) over += note(b, 1, ROW[2], '+90.2% over one agent', 'mint');
@@ -159,7 +159,7 @@
   }
 
   // ---- Steps 3 and 4: the chain ----
-  var C = { bill: G.receipt(-364, 14), a1: G.person(-252, 70), gate: G.gate(-140, 14), a2: G.person(-28, -42), a3: G.person(84, 14), plan: G.form(168, -28) };
+  var C = { bill: G.receipt(-266, 7), a1: G.person(-154, 63), gate: G.gate(-42, 7), a2: G.person(70, -49), a3: G.person(182, 7), plan: G.form(266, -35) };   // the chain, centred on the stage
   function chain(s, b) {
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; }, chk = s === 4;
     var hi = chk ? [{ gate: 1 }, { gate: 1, a1: 1 }, { gate: 1 }, { gate: 1 }][b] : [{ a2: 1 }, { a1: 1 }, { a2: 1, a3: 1 }, { plan: 1 }][b];

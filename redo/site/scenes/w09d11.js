@@ -11,6 +11,7 @@
      on U; both reach the cases table, in a diamond.
    - Step 6: when the hop pays off. On the left, the coordinator and the agent of a partner, with the globe. On the
      right, the coordinator and billing in one process (on V), and a workflow log (on U).
+   Steps 1 to 4 stand in the middle of the stage, with their notes in two columns; steps 5 and 6 keep one column.
    A short object (a tool or a gate) gets no ring while an arrow lands on it, so the arrowhead shows.
    Each step is a run of beats (content/w09d11.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
@@ -25,6 +26,8 @@
   ];
   var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
   var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 318, y: y }; });
+  // steps 1 to 4: notes in two columns, 304 each side of the middle of the stage (x 14)
+  var TWO = [[-290, -200], [-290, -170], [-290, -140], [318, -200], [318, -170], [318, -140]].map(function (p) { return { x: p[0], y: p[1] }; });
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
   var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
   var bot = function (o, h, face) { return D.Person({ x: o.x, y: o.y, role: 'bot', face: face || 'right', highlight: h }); };
@@ -41,7 +44,7 @@
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
 
   // ---- Step 0: a tool and an agent ----
-  var A = { coord: G.person(-224, -14), tool: G.tool(-112, -70), help: G.person(-28, 84), docs: G.shelf(84, 28), slow: G.hourglass(-196, 98) };
+  var A = { coord: G.person(-140, -14), tool: G.tool(-28, -70), help: G.person(56, 84), docs: G.shelf(168, 28), slow: G.hourglass(-112, 98) };
   function toolAgent(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { ct: D.Connect(A.coord, A.tool, { id: 'ct', heads: 'both', variant: now(0) ? 'solid' : 'dashed' }) };
@@ -55,11 +58,11 @@
     if (at(1)) over += name(A.help, 'Help agent: docs team', now(1) ? 'mint' : 'plain') + name(A.docs, 'Help docs', now(2) ? 'mint' : 'plain') + onLink(L.hd, 'MCP', 'violet', -26);
     if (at(2)) over += name(A.slow, 'Minutes, not seconds', 'sand');
     if (at(3)) over += onLink(L.ch, 'A2A', 'ink', -30);
-    over += note(b, 0, ROW[0], 'A tool: one call, 1 to 2 s', 'sand');
-    if (at(1)) over += note(b, 1, ROW[1], 'Its own team, its own releases', 'violet');
-    if (at(2)) over += note(b, 2, ROW[2], 'Plans, searches, asks back', 'violet');
-    if (at(3)) over += note(b, 3, ROW[3], 'MCP: vertical, agent to tools', 'mint');
-    if (at(3)) over += note(b, 3, ROW[4], 'A2A: horizontal, agent to agent', 'mint');
+    over += note(b, 0, TWO[0], 'A tool: one call, 1 to 2 s', 'sand');
+    if (at(1)) over += note(b, 1, TWO[1], 'Its own team, its own releases', 'violet');
+    if (at(2)) over += note(b, 2, TWO[2], 'Plans, searches, asks back', 'violet');
+    if (at(3)) over += note(b, 3, TWO[3], 'MCP: vertical, agent to tools', 'mint');
+    if (at(3)) over += note(b, 3, TWO[4], 'A2A: horizontal, agent to agent', 'mint');
     var k = kit();
     if (now(0)) { k.go('ct', 'q', 'req', { duration: 900 }); k.go('ct', 'a', 'back', { back: true, delay: 1000, duration: 900 }); }
     if (now(2)) { k.go('hd', 'q', 'req', { duration: 1000 }); k.go('hd', 'a', 'back', { back: true, delay: 1100, duration: 1000 }); }
@@ -69,7 +72,7 @@
   }
 
   // ---- Step 1: the card ----
-  var C = { coord: G.person(-252, 0), card: G.form(-140, 56), help: G.person(84, -56), key: G.key(-252, 112) };
+  var C = { coord: G.person(-196, 0), card: G.form(-84, 56), help: G.person(140, -56), key: G.key(-196, 112) };
   function card(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { hc: D.Connect(C.help, C.card, { id: 'hc', variant: 'dashed' }), cc: D.Connect(C.card, C.coord, { id: 'cc' }) };
@@ -79,12 +82,12 @@
       (at(2) ? D.Key({ x: C.key.x, y: C.key.y, highlight: now(2), enter: now(2) }) : '');
     var over = name(C.coord, 'Coordinator', now(0) ? 'mint' : 'plain') + name(C.card, 'Agent Card', b > 0 ? 'mint' : 'plain') + name(C.help, 'Help agent') +
       onLink(L.hc, '/.well-known/agent-card.json', 'ink', -50, -28) + (at(2) ? name(C.key, 'Bearer token', now(2) ? 'mint' : 'sand') : '');
-    over += note(b, 0, ROW[0], 'Fetch the card before the first call', 'sand');
-    if (at(1)) over += note(b, 1, ROW[1], 'name: billpay-help', 'ink');
-    if (at(1)) over += note(b, 1, ROW[2], 'url: help.example.com/a2a', 'ink');
-    if (at(2)) over += note(b, 2, ROW[3], 'skill: bill-pay policy questions', 'ink');
-    if (at(3)) over += note(b, 3, ROW[4], 'version: 1.0.0 (the agent)', 'violet');
-    if (at(3)) over += note(b, 3, ROW[5], 'protocolVersion: 1.0 (the spec)', 'violet');
+    over += note(b, 0, TWO[0], 'Fetch the card before the first call', 'sand');
+    if (at(1)) over += note(b, 1, TWO[1], 'name: billpay-help', 'ink');
+    if (at(1)) over += note(b, 1, TWO[2], 'url: help.example.com/a2a', 'ink');
+    if (at(2)) over += note(b, 2, TWO[3], 'skill: bill-pay policy questions', 'ink');
+    if (at(3)) over += note(b, 3, TWO[4], 'version: 1.0.0 (the agent)', 'violet');
+    if (at(3)) over += note(b, 3, TWO[5], 'protocolVersion: 1.0 (the spec)', 'violet');
     var k = kit();
     if (now(0)) { k.go('hc', 'c', 'msg', { duration: 900 }); k.go('cc', 'c2', 'msg', { delay: 1000, duration: 900 }); }
     if (now(2)) k.go('kc', 't', 'mine', { duration: 1000 });
@@ -93,7 +96,7 @@
   }
 
   // ---- Step 2: a task ----
-  var T = { coord: G.person(-224, -28), task: G.form(-112, 28), help: G.person(0, -28) };
+  var T = { coord: G.person(-84, 0), task: G.form(28, 56), help: G.person(140, 0) };
   var STATE = ['Task t-81: SUBMITTED', 'Task t-81: WORKING', 'Task t-81: INPUT_REQUIRED', 'Task t-81: COMPLETED'];
   function task(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
@@ -102,14 +105,14 @@
     var ents = bot(T.coord, now(0) || now(2)) + D.Form({ x: T.task.x, y: T.task.y, title: 'task', rows: rows, highlight: now(1) || now(3) }) + bot(T.help, now(1), 'left');
     var over = name(T.coord, 'Coordinator', now(0) || now(2) ? 'mint' : 'plain') + name(T.help, 'Help agent', now(1) ? 'mint' : 'plain') +
       name(T.task, STATE[b], now(2) ? 'sand' : at(3) ? 'mint' : 'violet');
-    if (now(0)) over += S({ x: -196, y: -128, text: 'Is there a fee if I pay by debit card?', from: 'bot', tail: 'bl', max: 210, enter: true });
-    if (now(2)) over += S({ x: -28, y: -128, text: 'Which card network do you mean?', from: 'bot', tail: 'bl', max: 210, enter: true });
-    if (at(3)) over += S({ x: -196, y: -128, text: 'Debit card payments are free. [docs: fees.md]', from: 'bot', tail: 'bl', max: 230, verdict: 'right', enter: now(3) });
-    over += note(b, 0, ROW[0], 'A message: one text part', 'sand');
-    if (at(1)) over += note(b, 1, ROW[1], 'A task: an id, a state, a history', 'violet');
-    if (at(2)) over += note(b, 2, ROW[2], 'Pause: waits for your next message', 'sand');
-    if (at(3)) over += note(b, 3, ROW[3], 'Artifact: a text part and a data part', 'mint');
-    if (at(3)) over += note(b, 3, ROW[4], 'Wait, stream, or a webhook call', 'ink');
+    if (now(0)) over += S({ x: -56, y: -100, text: 'Is there a fee if I pay by debit card?', from: 'bot', tail: 'bl', max: 210, enter: true });
+    if (now(2)) over += S({ x: 112, y: -100, text: 'Which card network do you mean?', from: 'bot', tail: 'bl', max: 210, enter: true });
+    if (at(3)) over += S({ x: -56, y: -100, text: 'Debit card payments are free. [docs: fees.md]', from: 'bot', tail: 'bl', max: 230, verdict: 'right', enter: now(3) });
+    over += note(b, 0, TWO[0], 'A message: one text part', 'sand');
+    if (at(1)) over += note(b, 1, TWO[1], 'A task: an id, a state, a history', 'violet');
+    if (at(2)) over += note(b, 2, TWO[2], 'Pause: waits for your next message', 'sand');
+    if (at(3)) over += note(b, 3, TWO[3], 'Artifact: a text part and a data part', 'mint');
+    if (at(3)) over += note(b, 3, TWO[4], 'Wait, stream, or a webhook call', 'ink');
     var k = kit();
     if (now(0)) k.go('ct', 'm', 'req', { duration: 1100 });
     if (now(1)) { k.go('ht', 'w', 'msg', { back: true, duration: 1000 }); k.go('ct', 's', 'back', { back: true, delay: 1100, duration: 1000 }); }
@@ -120,7 +123,7 @@
   }
 
   // ---- Step 3: the server behind a token ----
-  var V = { coord: G.person(-280, -28), gate: G.gate(-168, 28), help: G.person(-56, -28), docs: G.shelf(56, 28), acct: G.tool(56, -84), key: G.key(-168, -84) };
+  var V = { coord: G.person(-154, -7), gate: G.gate(-42, 49), help: G.person(70, -7), docs: G.shelf(182, 49), acct: G.tool(182, -63), key: G.key(-42, -63) };
   function server(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { cg: D.Connect(V.coord, V.gate, { id: 'cg' }), gh: D.Connect(V.gate, V.help, { id: 'gh', variant: at(1) ? 'solid' : 'dashed' }),
@@ -131,10 +134,10 @@
     var over = name(V.key, 'Bearer token', now(0) ? 'mint' : 'sand') + name(V.coord, 'Coordinator') +
       name(V.gate, at(1) ? 'Your code: token OK' : 'Token check', now(1) ? 'mint' : 'plain') + name(V.help, 'Help agent', now(2) ? 'mint' : 'plain') +
       name(V.docs, 'Docs tools only', now(2) ? 'mint' : 'plain') + P({ x: V.acct.x, y: V.acct.y - 38, text: at(3) ? 'Account tools: out of reach' : 'Account tools', tone: at(3) ? 'danger' : 'plain' });
-    over += note(b, 0, ROW[0], 'One credential for each caller', 'sand');
-    if (at(1)) over += note(b, 1, ROW[1], 'The card only describes the login', 'danger');
-    if (at(2)) over += note(b, 2, ROW[2], 'The executor calls ask_agent', 'violet');
-    if (at(3)) over += note(b, 3, ROW[3], 'Send the question only', 'mint');
+    over += note(b, 0, TWO[0], 'One credential for each caller', 'sand');
+    if (at(1)) over += note(b, 1, TWO[1], 'The card only describes the login', 'danger');
+    if (at(2)) over += note(b, 2, TWO[3], 'The executor calls ask_agent', 'violet');
+    if (at(3)) over += note(b, 3, TWO[4], 'Send the question only', 'mint');
     var k = kit();
     if (now(0)) k.go('cg', 'q', 'req', { duration: 1100 });
     if (now(1)) k.go('gh', 'q', 'req', { duration: 1100 });

@@ -3349,7 +3349,7 @@ window.afzCprog = function (n, N, show) {
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1200 }, o || {})]); };
     if (s === 0) {
-      over_ += note(-60, -150, 'stack every chunk vector as one row', 'violet', 0);
+      over_ += note(-60, -120, 'stack every chunk vector as one row', 'violet', 0);
       if (at(1)) over_ += note(280, -110, 'one multiply: [0.82, 0.31, 0.47] · chunk 1 wins', 'mint', 1);
       if (at(2)) over_ += note(280, -70, 'exact: 32,254 vectors in about 1 ms', 'sand', 2);
       if (at(3)) over_ += note(280, -30, 'a database: filters, updates, backups, an index', 'ink', 3);
@@ -3357,7 +3357,7 @@ window.afzCprog = function (n, N, show) {
       if (now(3)) go('ab', 'v', 'mine');
     }
     if (s === 1) {
-      over_ += note(-60, -150, 'a vector(n) column: each chunk is a row', 'violet', 0);
+      over_ += note(-60, -120, 'a vector(n) column: each chunk is a row', 'violet', 0);
       if (at(1)) over_ += note(280, -110, '<=> cosine · <-> L2 · <#> negative dot · <+> L1', 'sand', 1);
       if (at(2)) over_ += note(280, -70, 'distance 0.031 · similarity 0.969', 'mint', 2);
       if (at(3)) over_ += note(280, -30, 'pgvector 0.8.7 or newer', 'danger', 3);
@@ -3365,7 +3365,7 @@ window.afzCprog = function (n, N, show) {
       if (now(2)) { go('pa', 'q', 'req', { duration: 900 }); go('ab', 'r', 'back', { duration: 900, delay: 900 }); }
     }
     if (s === 2) {
-      over_ += note(-60, -150, 'an index visits only the rows likely to be close', 'violet', 0);
+      over_ += note(-60, -120, 'an index visits only the rows likely to be close', 'violet', 0);
       if (at(1)) over_ += note(280, -110, 'ORDER BY <=> … LIMIT 5: Index Scan', 'mint', 1);
       if (at(2)) over_ += note(280, -70, 'ORDER BY <-> on a cosine index: Seq Scan', 'danger', 2);
       if (at(3)) over_ += note(280, -30, 'recall: the index found 4 of the exact 5', 'sand', 3);
@@ -3374,7 +3374,7 @@ window.afzCprog = function (n, N, show) {
       if (now(3)) { go('pa', 'q', 'req', { duration: 900 }); go('px', 'q2', 'req', { duration: 1300 }); }
     }
     if (s === 3) {
-      over_ += note(-60, -150, 'top 10, only for AutoPay', 'violet', 0);
+      over_ += note(-60, -120, 'top 10, only for AutoPay', 'violet', 0);
       if (at(1)) over_ += note(280, -110, 'hnsw.ef_search = 40 candidates first', 'sand', 1);
       if (at(2)) over_ += note(280, -70, '10% match: about 4 rows survive', 'danger', 2);
       if (at(3)) over_ += note(280, -30, 'hnsw.iterative_scan: keep going to 10', 'mint', 3);
@@ -3383,7 +3383,7 @@ window.afzCprog = function (n, N, show) {
       if (now(3)) { go('pa', 'q', 'req', { duration: 800 }); go('ab', 'c', 'msg', { duration: 800, delay: 800 }); go('bc', 'r', 'back', { duration: 800, delay: 1600 }); }
     }
     if (s === 4) {
-      over_ += note(-60, -150, 'VECTOR(768, FLOAT32): 4 bytes per number', 'violet', 0);
+      over_ += note(-60, -120, 'VECTOR(768, FLOAT32): 4 bytes per number', 'violet', 0);
       if (at(1)) over_ += note(280, -110, '4 numbers into VECTOR(768): ORA-51803', 'danger', 1);
       if (at(2)) over_ += note(280, -70, 'ORDER BY VECTOR_DISTANCE(…, COSINE)', 'mint', 2);
       if (at(3)) over_ += note(280, -30, "WHERE product = 'autopay' in the same statement", 'sand', 3);
@@ -3391,7 +3391,7 @@ window.afzCprog = function (n, N, show) {
       if (now(2) || now(3)) { go('pa', 'q', 'req', { duration: 900 }); go('ab', 'r', 'back', { duration: 900, delay: 900 }); }
     }
     if (s === 5) {
-      over_ += note(-60, -150, 'VECTOR_MEMORY_SIZE = 0: ORA-51962', 'danger', 0);
+      over_ += note(-60, -120, 'VECTOR_MEMORY_SIZE = 0: ORA-51962', 'danger', 0);
       if (at(1)) over_ += note(280, -110, 'a DBA sizes the pool: the index builds', 'mint', 1);
       if (at(2)) over_ += note(280, -70, 'EUCLIDEAN query, COSINE index: exact search', 'sand', 2);
       if (at(3)) over_ += note(280, -30, 'plan: VECTOR INDEX HNSW SCAN', 'ink', 3);

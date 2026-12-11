@@ -6,7 +6,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var O = { user: G.person(-280, -70), page: G.form(-112, 14), tool: G.tool(-28, -28), table: G.table(56, -70, 4, 3),
-    watch: G.stopwatch(-196, -126), clone: G.docs(-196, 56), sign: G.signpost(28, 56) };
+    watch: G.stopwatch(-196, -98), clone: G.docs(-196, 56), sign: G.signpost(28, 56) };
   var R = function (i) { return { x: 300, y: -74 + i * 34 }; };   // the right column of notes
   var STEPS = [
     { t: 'Most reviewers never run your code', short: 'Question order', sec: 0 },

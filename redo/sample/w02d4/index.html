@@ -3154,8 +3154,10 @@ dot = 0.964 + 0.027 = 0.991
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = { side: G.person(-280, -14), docs: G.docs(-266, 77), emb: G.embedder(-182, 35), map: G.meaningMap(0, -56, 80) };
-  var RIGHT = [{ x: 312, y: -96 }, { x: 312, y: -60 }, { x: 312, y: -24 }, { x: 312, y: 12 }];
-  var CUST_SAY = { x: -235, y: -102 }, BOT_SAY = { x: 300, y: -160 };
+  // the map is the centrepiece, at the stage centre. Notes go in a mirrored 2 x 2 grid beside it (x -280 and 280,
+  // rows -86 and -54): the left column first, then the right one. The two bubbles mirror each other above the grid.
+  var CELL = [{ x: -280, y: -86 }, { x: -280, y: -54 }, { x: 280, y: -86 }, { x: 280, y: -54 }];
+  var CUST_SAY = { x: -280, y: -132 }, BOT_SAY = { x: 280, y: -132 };
   var STEPS = [
     { t: 'Text becomes an arrow', short: 'The map', sec: 0 },
     { t: 'Similar meanings land close', short: 'Cosine', sec: 1 },
@@ -3220,8 +3222,8 @@ dot = 0.964 + 0.027 = 0.991
       D.Person({ x: O.side.x, y: O.side.y, role: 'customer', face: 'right', highlight: hi.side }) +
       D.Embedder({ x: O.emb.x, y: O.emb.y, highlight: hi.emb }) +
       D.MeaningMap({ x: O.map.x, y: O.map.y, s: 80, points: m.points, arrows: m.arrows, angle: m.angle, highlight: hi.map });
-    var nm = function (o, text, k, dx) { return P({ x: o.x + (dx || 0), y: G.under(o), text: text, tone: hi[k] ? 'mint' : 'plain' }); };
-    var over = nm(O.side, 'Customer', 'side') + nm(O.docs, 'Help pages', 'docs') + nm(O.emb, 'Embedding model', 'emb', 16) +
+    var nm = function (o, text, k, dx, dy) { return P({ x: o.x + (dx || 0), y: G.under(o) + (dy || 0), text: text, tone: hi[k] ? 'mint' : 'plain' }); };
+    var over = nm(O.side, 'Customer', 'side', 0, -6) + nm(O.docs, 'Help pages', 'docs') + nm(O.emb, 'Embedding model', 'emb', 16) +
       P({ x: O.map.x + 10, y: O.map.y + 102, text: 'Map of meaning (squashed to 2D)', tone: hi.map ? 'mint' : 'plain' });
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var say = function (where, text, from, k, o) { return S(Object.assign({ x: where.x, y: where.y, text: text, from: from, tail: 'bl', max: 240, enter: now(k) }, o || {})); };
@@ -3229,40 +3231,40 @@ dot = 0.964 + 0.027 = 0.991
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1200 }, o || {})]); };
     if (s === 0) {
       over += say(CUST_SAY, 'my card got rejected', 'person', 0);
-      over += pill(RIGHT[0], 'help page: payment declined', 'plain', 0);
-      if (at(1)) over += pill(RIGHT[1], 'keyword search: 0 matches', 'danger', 1);
-      if (at(2)) over += pill(RIGHT[2], '768 numbers: [0.12, -0.48, 0.03, ...]', 'violet', 2);
-      if (at(3)) over += pill(RIGHT[3], 'similar meaning, similar direction', 'mint', 3);
+      over += pill(CELL[0], 'help page: payment declined', 'plain', 0);
+      if (at(1)) over += pill(CELL[1], 'keyword search: 0 matches', 'danger', 1);
+      if (at(2)) over += pill(CELL[2], '768 numbers: [0.12, -0.48, 0.03, ...]', 'violet', 2);
+      if (at(3)) over += pill(CELL[3], 'similar meaning, similar direction', 'mint', 3);
       if (now(2)) { go('ce', 'm', 'msg', { duration: 1000 }); go('em', 'v', 'mine', { duration: 1100, delay: 1000 }); }
     }
     if (s === 1) {
       if (now(0)) { go('de', 'd', 'write', { duration: 1000 }); go('em', 'v', 'mine', { duration: 1100, delay: 1000 }); }
-      over += pill(RIGHT[0], 'help pages: one vector each', 'plain', 0);
-      if (at(1)) over += pill(RIGHT[1], 'payments · passwords · recipes', 'sand', 1);
-      if (at(2)) over += pill(RIGHT[2], 'no shared words, still close', 'mint', 2);
-      if (at(3)) over += pill(RIGHT[3], 'real vectors: 768 dimensions', 'violet', 3);
+      over += pill(CELL[0], 'help pages: one vector each', 'plain', 0);
+      if (at(1)) over += pill(CELL[1], 'payments · passwords · recipes', 'sand', 1);
+      if (at(2)) over += pill(CELL[2], 'no shared words, still close', 'mint', 2);
+      if (at(3)) over += pill(CELL[3], 'real vectors: 768 dimensions', 'violet', 3);
     }
     if (s === 2) {
-      over += pill(RIGHT[0], 'the angle between two arrows', 'plain', 0);
-      if (at(1)) over += pill(RIGHT[1], 'cosine = q · A / (|q| × |A|)', 'violet', 1);
-      if (at(2)) over += pill(RIGHT[2], 'A 0.991 · B 0.218 · C 0.012', 'sand', 2);
-      if (at(3)) over += pill(RIGHT[3], '1: same direction · 0: unrelated', 'mint', 3);
+      over += pill(CELL[0], 'the angle between two arrows', 'plain', 0);
+      if (at(1)) over += pill(CELL[1], 'cosine = q · A / (|q| × |A|)', 'violet', 1);
+      if (at(2)) over += pill(CELL[2], 'A 0.991 · B 0.218 · C 0.012', 'sand', 2);
+      if (at(3)) over += pill(CELL[3], '1: same direction · 0: unrelated', 'mint', 3);
     }
     if (s === 3) {
       if (now(0)) { go('de', 'd', 'write', { duration: 1000 }); go('em', 'v', 'mine', { duration: 1100, delay: 1000 }); }
       if (now(1)) { go('ce', 'm', 'msg', { duration: 1000 }); go('em', 'v', 'mine', { duration: 1100, delay: 1000 }); }
-      over += pill(RIGHT[0], 'embed the pages once, store them', 'plain', 0);
-      if (at(1)) over += pill(RIGHT[1], 'embed each question, same model', 'plain', 1);
+      over += pill(CELL[0], 'embed the pages once, store them', 'plain', 0);
+      if (at(1)) over += pill(CELL[1], 'embed each question, same model', 'plain', 1);
       if (at(1)) over += say(CUST_SAY, 'my card got rejected', 'person', 1);
       if (at(2)) over += say(BOT_SAY, 'Here is the help page: Payment declined.', 'bot', 2, { verdict: 'right', max: 200 });
-      if (at(2)) over += pill(RIGHT[2], 'the closest page comes back', 'mint', 2);
-      if (at(3)) over += pill(RIGHT[3], 'also: duplicates, topics, labels', 'sand', 3);
+      if (at(2)) over += pill(CELL[2], 'the closest page comes back', 'mint', 2);
+      if (at(3)) over += pill(CELL[3], 'also: duplicates, topics, labels', 'sand', 3);
     }
     if (s === 4) {
-      over += pill(RIGHT[0], 'good at topic and tone', 'mint', 0);
-      if (at(1)) over += pill(RIGHT[1], 'negation: scores very close', 'danger', 1);
-      if (at(2)) over += pill(RIGHT[2], 'exact amounts blur', 'danger', 2);
-      if (at(3)) over += pill(RIGHT[3], 'a high score is a ranking hint', 'violet', 3);
+      over += pill(CELL[0], 'good at topic and tone', 'mint', 0);
+      if (at(1)) over += pill(CELL[1], 'negation: scores very close', 'danger', 1);
+      if (at(2)) over += pill(CELL[2], 'exact amounts blur', 'danger', 2);
+      if (at(3)) over += pill(CELL[3], 'a high score is a ranking hint', 'violet', 3);
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
       label: 'An isometric map of meaning. An embedding model turns a customer question and the help pages into arrows on a floor tile. Similar meanings point the same way, and the angle between two arrows gives their cosine similarity.' };
@@ -3281,7 +3283,7 @@ dot = 0.964 + 0.027 = 0.991
   window.LESSON_STAGE = {
     id: 'w02d4', title: 'Embeddings', level: 'Beginner',
     legend: [['question', '#efb041', 1], ['help page', '#5d5466', 1], ['vector', '#b79ce6'], ['payments', '#f3b47f'], ['passwords', '#a9c5e8']],
-    viewBox: [-359, -196, 830, 345],
+    viewBox: [-415, -170, 830, 345],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

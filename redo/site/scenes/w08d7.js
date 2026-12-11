@@ -1,12 +1,15 @@
 /* w08d7 · Build: a 3-tool agent: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    An X of axis lines through your loop: you sit 8 cells up the -U line, the model 10 cells along V, the read tools
-   7 cells along -V, and the write path runs down the U line: the approval stop (6 cells), schedule_payment (12 cells)
-   and the payments table (18 cells). Each step is a run of beats (content/w08d7.tour.json). */
+   7 cells along -V, and the write path runs down the U line: the approval stop (7 cells), schedule_payment (13 cells)
+   and the payments table (20 cells). Your loop is the largest object, so its arrow to the stop gets the extra cell.
+   The table stands low on the stage, so its name stands beside it, as the names of the stop and the write tool do.
+   The chat steps put a bubble top left; the steps with no chat put one note there instead (LN0), so every step is even.
+   Each step is a run of beats (content/w08d7.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = { app: G.app(-112, -14), user: G.person(-224, -70), llm: G.model(28, -84), read: G.tool(-210, 35),
-    gate: G.gate(-28, 28), write: G.tool(56, 70), db: G.ledger(140, 112) };
-  var USER_SAY = { x: -250, y: -130 }, BOT_SAY = { x: -250, y: -122 }, GATE_NAME = { x: 54, y: 13 }, WRITE_NAME = { x: -30, y: 115 };   // the two bubbles never show at once
+    gate: G.gate(-14, 35), write: G.tool(70, 77), db: G.ledger(168, 126) };
+  var USER_SAY = { x: -250, y: -130 }, BOT_SAY = { x: -250, y: -122 }, GATE_NAME = { x: 68, y: 20 }, WRITE_NAME = { x: -16, y: 122 }, LN0 = { x: -230, y: -150 }, DB_NAME = { x: 276, y: 133 };   // the two bubbles never show at once
   var R = function (i) { return { x: 290, y: -40 + i * 34 }; };   // the right column of notes
   var STEPS = [
     { t: 'Three tools, two kinds', short: 'Reads', sec: 0 },
@@ -54,16 +57,16 @@
       P({ x: O.read.x, y: G.under(O.read), text: '2 read tools', tone: tone('read') }) +
       P({ x: GATE_NAME.x, y: GATE_NAME.y, text: 'Approval stop', tone: shut ? 'danger' : tone('gate') }) +
       P({ x: WRITE_NAME.x, y: WRITE_NAME.y, text: 'schedule_payment', tone: tone('write') }) +
-      P({ x: O.db.x, y: G.under(O.db), text: 'billpay.db: payments', tone: tone('db') });
+      P({ x: DB_NAME.x, y: DB_NAME.y, text: 'billpay.db: payments', tone: tone('db') });
     var pk = '', anims = [];
     var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 250, enter: now(k) }); };
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); };
     if (s === 0) {
-      if (at(0)) over += note(R(0), 'read: find_bills · get_payment_status', 'mint', 0);
-      if (at(1)) over += note(R(1), 'write: schedule_payment · money moves', 'sand', 1);
-      if (at(2)) over += note(R(2), 'only the write waits for a person', 'sand', 2);
-      if (at(3)) over += note(R(3), 'your loop runs every tool', 'mint', 3);
+      if (at(0)) over += note(LN0, 'read: find_bills · get_payment_status', 'mint', 0);
+      if (at(1)) over += note(R(0), 'write: schedule_payment · money moves', 'sand', 1);
+      if (at(2)) over += note(R(1), 'only the write waits for a person', 'sand', 2);
+      if (at(3)) over += note(R(2), 'your loop runs every tool', 'mint', 3);
       if (now(0)) { go('ar', 'r', 'msg'); go('ar', 'r2', 'back', { back: true, delay: 1000 }); }
       if (now(2)) go('ag', 'w', 'msg', { duration: 1200 });
       if (now(3)) { go('am', 'c', 'msg'); go('am', 'c2', 'back', { back: true, delay: 1000 }); }
@@ -91,8 +94,8 @@
       over += note(R(0), 'the same call, sent again', 'sand', 0);
       if (now(1)) over += say(USER_SAY, 'y', 'ask', 1);
       if (at(1)) over += note(R(1), 'key = hash(u-100, BILL-1001, 8420, date)', 'violet', 1);
-      if (at(2)) over += note(R(2), 'insert: nothing · PAY-7F3A21 · repeat: true', 'mint', 2);
-      if (at(3)) over += note(R(3), 'rows for BILL-1001: still 1', 'mint', 3);
+      if (at(2)) over += note(LN0, 'insert: nothing · PAY-7F3A21 · repeat: true', 'mint', 2);
+      if (at(3)) over += note(R(2), 'rows for BILL-1001: still 1', 'mint', 3);
       if (now(0)) { go('am', 'c', 'msg', { back: true }); go('ag', 'w', 'msg', { delay: 1000 }); }
       if (now(1)) { go('ua', 'y', 'req'); go('gw', 'w2', 'msg', { delay: 1000 }); }
       if (now(2)) { go('wl', 'k', 'mine'); go('wl', 'k2', 'back', { back: true, delay: 1100 }); }
@@ -110,10 +113,10 @@
       if (now(3)) { go('am', 'r', 'back', { back: true }); go('ua', 'r2', 'back', { back: true, delay: 1000 }); }
     }
     if (s === 5) {
-      over += note(R(0), 'reset billpay.db · a scripted request', 'sand', 0);
-      if (at(1)) over += note(R(1), 'approval: always yes, in the test', 'sand', 1);
-      if (at(2)) over += note(R(2), 'assert: 1 SCHEDULED row · 8420 cents', 'mint', 2);
-      if (at(3)) over += note(R(3), '5 runs · 5 passes · pass^5', 'mint', 3);
+      over += note(LN0, 'reset billpay.db · a scripted request', 'sand', 0);
+      if (at(1)) over += note(R(0), 'approval: always yes, in the test', 'sand', 1);
+      if (at(2)) over += note(R(1), 'assert: 1 SCHEDULED row · 8420 cents', 'mint', 2);
+      if (at(3)) over += note(R(2), '5 runs · 5 passes · pass^5', 'mint', 3);
       if (now(0)) { go('ua', 'q', 'req'); go('wl', 'z', 'poison', { back: true, delay: 600 }); }
       if (now(1)) { go('ag', 'w', 'msg'); go('gw', 'w2', 'msg', { delay: 1000 }); go('wl', 'w3', 'mine', { delay: 2000 }); }
       if (now(2)) go('wl', 'c', 'mine', { back: true, duration: 1200 });
@@ -137,7 +140,7 @@
   window.LESSON_STAGE = {
     id: 'w08d7', title: 'Build: 3-tool agent', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['tool call', '#efb041', 1], ['database row', '#b79ce6'], ['declined or error', '#e5534b', 1]],
-    viewBox: [-415, -176, 880, 365],
+    viewBox: [-415, -185, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -5,15 +5,17 @@
    Step 4: the LLM -(U)-> new rows -(V)-> the check (a gate) -(U)-> the filter (funnel) <-(V)- the real logs.
    Step 5: the tickets -(V)-> MinHash (chunker) -(U)-> the split (signpost) -(V)-> train, -(U)-> test.
    Step 6: the rows -(U)-> the eval check (gate) <-(V)- the frozen eval sets (vault); the gate -(V)-> train, -(U)-> review.
+   Each hub, mirror pair or chain is centred on the stage centre line x = 0 (step 2: the curve and the chart as a pair at
+   about x = ± 140); notes stand in two columns at x = ± 270.
    Counts come from one run of ft_data/pipeline.py; kappa from w11/kappa.py. All steps are iso. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var T1 = { set: G.table(-196, 0, 6, 4), trays: G.trays(-84, 56), lens: G.lens(-84, -56) };
-  var T2 = { set: G.table(-280, -28, 6, 4), model: G.model(-168, 28), test: G.table(-280, 84, 3, 4), chart: G.odds(0, 42, 3, 3) };
-  var T3 = { logs: G.docs(-336, 0), app: G.app(-224, -56), card: G.card(-224, -126), clean: G.docs(-112, 0), a: G.person(0, -56), b: G.person(0, 56), sc: G.scales(112, 0) };
-  var T4 = { llm: G.model(-308, -28), rows: G.docs(-196, 28), gate: G.gate(-84, -28), fun: G.funnel(28, 28), real: G.docs(-84, 84) };
-  var T5 = { tix: G.docs(-308, 28), mh: G.chunker(-196, -28), sign: G.signpost(-84, 28), train: G.table(28, -28, 4, 4), test: G.table(28, 84, 2, 4) };
-  var T6 = { rows: G.table(-280, -28, 6, 4), gate: G.gate(-168, 28), vault: G.vault(-280, 84), train: G.table(-56, -28, 6, 4), rev: G.person(-56, 84) };
+  var T1 = { set: G.table(-112, 28, 6, 4), trays: G.trays(0, 84), lens: G.lens(0, -28) };
+  var T2 = { set: G.table(-168, -42, 6, 4), model: G.model(-56, 14), test: G.table(-168, 70, 3, 4), chart: G.odds(140, 28, 3, 3) };
+  var T3 = { logs: G.docs(-224, 0), app: G.app(-112, -56), card: G.card(-112, -126), clean: G.docs(0, 0), a: G.person(112, -56), b: G.person(112, 56), sc: G.scales(224, 0) };
+  var T4 = { llm: G.model(-224, -28), rows: G.docs(-112, 28), gate: G.gate(0, -28), fun: G.funnel(112, 28), real: G.docs(0, 84) };
+  var T5 = { tix: G.docs(-224, 42), mh: G.chunker(-112, -14), sign: G.signpost(0, 42), train: G.table(112, -14, 4, 4), test: G.table(112, 98, 2, 4) };
+  var T6 = { rows: G.table(-112, -56, 6, 4), gate: G.gate(0, 0), vault: G.vault(-112, 56), train: G.table(112, -56, 6, 4), rev: G.person(112, 56) };
   var STEPS = [
     { t: 'Quality, coverage, quantity', short: 'The learning curve', sec: 0 },
     { t: 'Let a learning curve decide', short: 'Scrub and label', sec: 0 },
@@ -31,7 +33,10 @@
     items.forEach(function (t, i) { out += P({ x: x, y: y0 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
-  function col(items, on, from) { return list(290, -150, items, on, from); }
+  var CX = 0;  // the stage centre line; notes stand in two columns at the same distance left and right of it
+  function lcol(items, on, from) { return list(CX - 270, -150, items, on, from); }
+  function rcol(items, on, from) { return list(CX + 270, -150, items, on, from); }
+  function mid(items, on) { return list(CX, -150, items, on); }
   function links(L) { return Object.keys(L).map(function (k) { return L[k] ? L[k].svg : ''; }).join(''); }
   function mover() {
     var pk = '', anims = [];
@@ -53,7 +58,8 @@
       D.Trays({ x: T1.trays.x, y: T1.trays.y, bins: bins(3), highlight: now(1), dim: !at(1) }) +
       D.Lens({ x: T1.lens.x, y: T1.lens.y, highlight: now(2), dim: !at(2) });
     var over = pill(T1.set, at(1) ? 'the ft_data set: 192 rows' : 'a training set');
-    over += col([['1. quality: correct, consistent', at(1) ? 'mint' : 'violet'], ['2. coverage: the real kinds of messages', at(2) ? 'danger' : 'violet'], ['3. quantity: enough, kept clean', at(1) ? 'mint' : 'violet']], now(0));
+    over += lcol([['1. quality: correct, consistent', at(1) ? 'mint' : 'violet'], ['2. coverage: the real kinds of messages', at(2) ? 'danger' : 'violet']], now(0)) +
+      rcol([['3. quantity: enough, kept clean', at(1) ? 'mint' : 'violet']], now(0));
     if (at(1)) over += enterG(now(1), P({ x: T1.trays.x + 104, y: T1.trays.y + 26, text: '6 labels, 32 rows each', tone: 'mint' }));
     if (at(2)) over += enterG(now(2), P({ x: T1.lens.x + 118, y: T1.lens.y + 6, text: 'about 24 wordings, 8 times each', tone: 'danger' }));
     var m = mover();
@@ -77,8 +83,8 @@
       (at(1) ? D.Odds({ x: T2.chart.x, y: T2.chart.y, gap: 3, max: 90, bars: bars, pct: true, pick: 2, highlight: now(1), enter: now(1) }) : '');
     var over = P({ x: T2.set.x - 44, y: G.under(T2.set), text: 'three runs: 25%, 50%, 100%', tone: 'plain' }) + pill(T2.test, 'the same test set');
     if (at(1)) over += enterG(now(1), P({ x: T2.chart.x + 8, y: T2.chart.y + 62, text: 'rows in training (made-up scores)', tone: 'sand' }));
-    if (now(1)) over += col([['still climbs', 'mint']], true);
-    if (at(2)) over += col([['climbs: more rows can help', 'mint'], ['flat: fix coverage or labels', 'sand']], true);
+    if (now(1)) over += mid([['still climbs', 'mint']], true);
+    if (at(2)) over += lcol([['climbs: more rows can help', 'mint']], true) + rcol([['flat: fix coverage or labels', 'sand']], true);
     var m = mover();
     if (now(0)) { m.go('sm', 'a1', 'req'); m.go('sm', 'a2', 'req', { delay: 400 }); m.go('tm', 'a3', 'mine', { delay: 900 }); }
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,
@@ -104,8 +110,8 @@
       D.Person({ x: T3.b.x, y: T3.b.y, role: 'engineer', face: 'right', highlight: now(1), dim: !at(1) }) +
       D.Scales({ x: T3.sc.x, y: T3.sc.y, tilt: 0, left: 'purple', right: 'purple', highlight: now(2), dim: !at(2) });
     var over = pill(T3.logs, 'support logs') + pill(T3.app, 'scrub') + P({ x: T3.card.x + 106, y: T3.card.y - 2, text: 'card number → [CARD]', tone: 'mint' }) + pill(T3.clean, 'scrubbed tickets');
-    if (at(1)) over += enterG(now(1), pill(T3.a, 'labeler A') + pill(T3.b, 'labeler B') + col([['the same tickets, no talk', 'plain']], false));
-    if (at(2)) over += enterG(now(2), pill(T3.sc, 'kappa: 0.19, weak', 'danger') + col([['agree: 85%', 'plain'], ['chance alone: 81%', 'sand']], false, 1));
+    if (at(1)) over += enterG(now(1), pill(T3.a, 'labeler A') + pill(T3.b, 'labeler B') + lcol([['the same tickets, no talk', 'plain']], false));
+    if (at(2)) over += enterG(now(2), pill(T3.sc, 'kappa: 0.19, weak', 'danger') + rcol([['agree: 85%', 'plain'], ['chance alone: 81%', 'sand']], false));
     var m = mover();
     if (now(0)) { m.go('la', 'p1', 'poison', { delay: 0 }); m.go('ac', 'p2', 'back', { delay: 1200 }); }
     if (now(1)) { m.go('ca', 'q1', 'req'); m.go('cb', 'q2', 'req', { delay: 200 }); }
@@ -129,10 +135,10 @@
       D.Funnel({ x: T4.fun.x, y: T4.fun.y, in: 7, out: 3, highlight: now(1), dim: !at(1) }) +
       D.Docs({ x: T4.real.x, y: T4.real.y, count: 3, highlight: now(2), dim: !at(2) });
     var over = pill(T4.llm, 'an LLM writes rows') + pill(T4.rows, 'new rows');
-    over += S({ x: -150, y: -110, text: 'autopay brokn AGAIN!!', from: 'none', tail: 'bl' });
+    over += S({ x: -66, y: -110, text: 'autopay brokn AGAIN!!', from: 'none', tail: 'bl' });
     if (at(1)) over += enterG(now(1), pill(T4.gate, 'check each label') + P({ x: T4.fun.x + 104, y: T4.fun.y + 24, text: 'near copies out', tone: 'plain' }));
-    if (now(1)) over += col([['a rule: one of the six labels', 'plain'], ['an LLM judge', 'plain'], ['a person, on a sample', 'plain']], true);
-    if (at(2)) over += enterG(now(2), pill(T4.real, 'real logs: the core', 'mint') + col([['round after round: rare cases vanish', 'danger'], ['tag the synthetic rows', 'sand']], false));
+    if (now(1)) over += lcol([['a rule: one of the six labels', 'plain']], true) + rcol([['an LLM judge', 'plain'], ['a person, on a sample', 'plain']], true);
+    if (at(2)) over += enterG(now(2), pill(T4.real, 'real logs: the core', 'mint') + lcol([['round after round: rare cases vanish', 'danger']], false) + rcol([['tag the synthetic rows', 'sand']], false));
     var m = mover();
     if (now(0)) { m.go('lr', 's1', 'req'); m.go('lr', 's2', 'req', { delay: 400 }); m.go('lr', 's3', 'req', { delay: 800 }); }
     if (now(1)) { m.go('rg', 's4', 'req'); m.go('gf', 's5', 'back', { delay: 1200 }); }
@@ -156,11 +162,11 @@
       D.Table({ x: T5.train.x, y: T5.train.y, rows: 4, cols: 4, highlight: now(2), dim: !at(1) }) +
       D.Table({ x: T5.test.x, y: T5.test.y, rows: 2, cols: 4, highlight: now(2), dim: !at(1) });
     var over = pill(T5.tix, 'tickets, scrubbed') + P({ x: T5.mh.x - 30, y: T5.mh.y - 40, text: 'MinHash: 3-word runs → 64 numbers', tone: now(0) ? 'violet' : 'plain' });
-    if (now(0)) over += col([['269 exact copies out', 'plain'], ['305 near copies out', 'danger']], true);
+    if (now(0)) over += lcol([['269 exact copies out', 'plain']], true) + rcol([['305 near copies out', 'danger']], true);
     if (at(1)) over += enterG(now(1), P({ x: T5.sign.x - 28, y: T5.sign.y + 82, text: 'customer id → hash → 0 to 99', tone: 'violet' }) +
       P({ x: T5.train.x + 100, y: T5.train.y - 10, text: '0 to 79: train', tone: 'mint' }) + P({ x: T5.test.x + 96, y: T5.test.y + 2, text: '90 to 99: test', tone: 'plain' }));
-    if (now(1)) over += col([['80 to 89: validation', 'plain'], ['one customer, one side', 'mint']], true);
-    if (at(2)) over += col([['dedupe first, then split', 'mint'], ['else near copies sit on both sides', 'danger']], true);
+    if (now(1)) over += lcol([['80 to 89: validation', 'plain']], true) + rcol([['one customer, one side', 'mint']], true);
+    if (at(2)) over += lcol([['dedupe first, then split', 'mint']], true) + rcol([['else near copies sit on both sides', 'danger']], true);
     var m = mover();
     if (now(0)) { m.go('tm', 'd1', 'req'); m.go('tm', 'd2', 'req', { delay: 300 }); m.go('tm', 'd3', 'req', { delay: 600 }); }
     if (now(1)) { m.go('ms', 'h1', 'mine'); m.go('st', 'h2', 'back', { delay: 1200 }); }
@@ -183,10 +189,10 @@
       D.Gate({ x: T6.gate.x, y: T6.gate.y, state: at(1) ? 'open' : 'closed', highlight: now(0) }) +
       D.Table({ x: T6.train.x, y: T6.train.y, rows: 6, cols: 4, status: at(2) ? ['ok', 'ok', 'ok', 'ok', 'ok', 'ok'] : null, highlight: now(2), dim: !at(2) }) +
       D.Person({ x: T6.rev.x, y: T6.rev.y, role: 'person', face: 'left', highlight: now(1), dim: !at(1) });
-    var over = pill(T6.rows, 'rows after the dedupe') + pill(T6.vault, 'frozen eval sets') + col([['6 eval copies out', 'danger']], now(0));
+    var over = pill(T6.rows, 'rows after the dedupe') + pill(T6.vault, 'frozen eval sets') + lcol([['6 eval copies out', 'danger']], now(0));
     if (at(1)) over += enterG(now(1), pill(T6.rev, '76 unclear: a person labels', 'sand'));
     if (at(2)) over += enterG(now(2), P({ x: T6.train.x + 6, y: T6.train.y - 58, text: '419 clean rows, chat format', tone: 'mint' }) +
-      col([['1,200 raw tickets in', 'plain'], ['the same system line as inference', 'mint']], false, 1));
+      lcol([['1,200 raw tickets in', 'plain']], false, 1) + rcol([['the same system line as inference', 'mint']], false));
     var m = mover();
     if (now(0)) { m.go('rg', 'e1', 'req'); m.go('vg', 'e2', 'poison', { delay: 300 }); }
     if (now(1)) { m.go('gr', 'e3', 'req'); m.go('gr', 'e4', 'req', { delay: 500 }); }
@@ -223,7 +229,7 @@
   window.LESSON_STAGE = {
     id: 'w11d9', title: 'Dataset engineering for fine-tuning', level: 'Intermediate',
     legend: [['ticket or row', '#f3b47f'], ['clean row', '#9fd28f'], ['hash or label', '#b79ce6'], ['personal data or eval copy', '#e5534b', 1]],
-    viewBox: [-436, -179, 880, 365],
+    viewBox: [-440, -190, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

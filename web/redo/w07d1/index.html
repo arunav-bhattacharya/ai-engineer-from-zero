@@ -3148,10 +3148,12 @@ trial 4  No. A payment marked Processing cannot be changed [1].   right
   var SET = { x: -196, y: -84 }, SIDE = { x: 56, y: 42 };
   var O = {
     you: G.person(84, -84), bot: G.person(-56, -14), form: G.form(-168, 42), log: G.ledger(-168, 42),
-    judge: G.scales(-280, -14), lens: G.lens(-280, -14), dice: G.dice(SIDE.x, SIDE.y)
+    judge: G.scales(168, -14), lens: G.lens(-280, -14), dice: G.dice(SIDE.x, SIDE.y)
   };
   // free cells for notes and bubbles (checked against every object's outline)
-  var TOP = { x: -70, y: -152 }, TOP2 = { x: -40, y: -120 }, LOW = { x: -40, y: 152 }, CHAT = 300;
+  var TOP = { x: -70, y: -152 }, TOP2 = { x: -40, y: -120 }, LOW = { x: -40, y: 152 }, CHAT = 250;
+  // the chat steps carry their notes on the left, the other steps on the right, so every step balances about the bot
+  var TL = { x: -250, y: -152 }, LL0 = { x: -250, y: 120 }, LL = { x: -250, y: 152 }, TR = { x: 150, y: -152 }, LR = { x: 150, y: 152 };
   var STEPS = [
     { t: 'Three good answers prove only three answers', short: 'Trials', sec: 0 },
     { t: 'One question, four trials, two numbers', short: 'Test set', sec: 1 },
@@ -3213,8 +3215,8 @@ trial 4  No. A payment marked Processing cannot be changed [1].   right
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
       over += say(-162, 'When does AutoPay run?', 'person', null, 0) + say(-128, 'How much is the late fee?', 'person', null, 0) + say(-94, 'Can I pay with my other credit card?', 'person', null, 0);
-      if (at(1)) over += note(TOP, '3 answers look fine: ship it', 'mint', 1);
-      if (at(3)) over += note(LOW, 'the earlier questions never ran again', 'danger', 3);
+      if (at(1)) over += note(TL, '3 answers look fine: ship it', 'mint', 1);
+      if (at(3)) over += note(LL, 'the earlier questions never ran again', 'danger', 3);
       if (now(0)) go('yb', 'q', 'req');
       if (now(1)) go('yb', 'a', 'back', { back: true });
     }
@@ -3224,20 +3226,20 @@ trial 4  No. A payment marked Processing cannot be changed [1].   right
         over += say(-112, 'No. It cannot be changed.', 'bot', 'right', 1) + say(-80, 'No, Processing cannot change.', 'bot', 'right', 1) +
           say(-48, 'Yes. Cancel it in Activity.', 'bot', 'wrong', 1) + say(-16, 'No. It cannot be changed.', 'bot', 'right', 1);
       }
-      if (at(2)) over += note(TOP, 'pass@3: 98% (at least one right)', 'mint', 2);
-      if (at(3)) over += note(TOP2, 'pass^3: 42% (all three right)', 'danger', 3);
+      if (at(2)) over += note(LL0, 'pass@3: 98% (at least one right)', 'mint', 2);
+      if (at(3)) over += note(LL, 'pass^3: 42% (all three right)', 'danger', 3);
       if (now(0)) go('yb', 'q', 'req');
       if (now(1)) { go('yb', 'a', 'back', { back: true, duration: 900 }); go('yb', 'a2', 'back', { back: true, duration: 900, delay: 900 }); }
     }
     if (s === 2) {
-      if (at(2)) over += note(LOW, '7 of 10 cases pass (an example)', 'sand', 2);
-      if (at(3)) over += note(TOP, '70% can be normal: the eval tests something real', 'mint', 3);
+      if (at(2)) over += note(LR, '7 of 10 cases pass (an example)', 'sand', 2);
+      if (at(3)) over += note(TR, '70% can be normal: the eval tests something real', 'mint', 3);
       if (now(1)) { go('sb', 'c', 'mine', { duration: 1000 }); go('sb', 'c2', 'mine', { duration: 1000, delay: 1000 }); }
       if (now(2)) go('bf', 's', 'msg');
     }
     if (s === 3) {
-      if (at(0)) over += note(LOW, 'starts low on purpose: a hill to climb', 'sand', 0);
-      if (at(1)) over += note(TOP, 'stays near 100%: a drop is the bad news', 'mint', 1);
+      if (at(0)) over += note(LR, 'starts low on purpose: a hill to climb', 'sand', 0);
+      if (at(1)) over += note(TR, 'stays near 100%: a drop is the bad news', 'mint', 1);
       if (at(2)) over += note(TOP2, 'at 100%: it joins the regression suite', 'violet', 2);
       if (now(0)) go('cb', 'c', 'mine');
       if (now(1)) go('sb', 'r', 'mine');
@@ -3246,13 +3248,13 @@ trial 4  No. A payment marked Processing cannot be changed [1].   right
     if (s === 4) {
       over += note(TOP, 'a task: a real question + the expected outcome', 'violet', 0);
       if (at(1)) over += note(TOP2, 'it cites · it refuses · no card numbers', 'mint', 1);
-      if (at(2)) over += note(LOW, 'a judge only after error analysis (w07d2)', 'sand', 2);
+      if (at(2)) over += note(LOW, 'a judge only after error analysis', 'sand', 2);
       if (now(0)) go('sb', 'c', 'mine');
       if (now(1)) go('bf', 's', 'msg');
     }
     if (s === 5) {
-      if (at(1)) over += note(LOW, '30 outputs, one line each', 'sand', 1);
-      if (at(2)) over += note(TOP, 'read each answer next to its chunks', 'mint', 2);
+      if (at(1)) over += note(LR, '30 outputs, one line each', 'sand', 1);
+      if (at(2)) over += note(TR, 'read each answer next to its chunks', 'mint', 2);
       if (now(0)) { go('sb', 'c', 'mine', { duration: 1000 }); go('sb', 'c2', 'mine', { duration: 1000, delay: 1000 }); }
       if (now(1)) { go('bf', 'o', 'msg', { duration: 1000 }); go('bf', 'o2', 'msg', { duration: 1000, delay: 1000 }); }
       if (now(2)) go('ll', 'r', 'msg');
@@ -3274,7 +3276,7 @@ trial 4  No. A payment marked Processing cannot be changed [1].   right
   window.LESSON_STAGE = {
     id: 'w07d1', title: 'Why gut feel fails', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['test case', '#b79ce6'], ['score or output', '#efb041', 1]],
-    viewBox: [-398, -194, 880, 365],
+    viewBox: [-450, -194, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

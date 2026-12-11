@@ -5,8 +5,9 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = { tix: G.docs(-112, -70), pool: G.docs(-112, 70), app: G.app(28, 0), llm: G.model(168, 70), gate: G.gate(168, -70), human: G.person(308, 0) };
-  var TICKET = { x: -170, y: -150 }, R1 = { x: 290, y: -146 }, NOTE_R = { x: 300, y: -96 }, NOTE_M = { x: 300, y: 150 };
-  var COLX = -300, ROW0 = -10, GAP = 26;
+  // the left list and the right notes stand 300 px either side of classify.py; the model's bubble mirrors the ticket's
+  var TICKET = { x: -210, y: -150 }, RT = { x: 328, y: -150 }, R1 = { x: 266, y: -146 };
+  var COLX = -272, ROW0 = -10, GAP = 26;
   var STEPS = [
     { t: 'Seven labels and a priority', short: 'Three prompts', sec: 0 },
     { t: 'Three prompts, one change', short: 'Tricky tickets', sec: 0 },
@@ -53,7 +54,8 @@
       return P({ x: o.x, y: G.under(o), text: r[1], tone: hi[r[0]] ? 'mint' : 'plain' });
     }).join('');
     var pill = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
-    var row = function (i, text, tone, k, dim) { var p = pill({ x: COLX, y: ROW0 + i * GAP }, text, tone, k); return dim ? '<g opacity=".4">' + p + '</g>' : p; };
+    var top = s === 0;  // the labels step: the list stands above classify.py, centred
+    var row = function (i, text, tone, k, dim) { var p = pill(top ? { x: 28, y: -180 + i * GAP } : { x: COLX, y: ROW0 + i * GAP }, text, tone, k); return dim ? '<g opacity=".4">' + p + '</g>' : p; };
     var say = function (where, text, tone, k, o) { return S(Object.assign({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 260, enter: now(k) }, o || {})); };
     var pk = '', anims = [];
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1200 }, o || {})]); };
@@ -71,8 +73,8 @@
       over += row(0, 'zero-v1: rules only', 'mint', 0, b === 3);
       if (at(1)) over += row(1, 'fixed-v1: rules + 7 examples', 'sand', 1, b === 3);
       if (at(2)) over += row(2, 'retrieved-v1: the 4 nearest examples', 'violet', 2, b === 3);
-      if (b === 2) over += pill(NOTE_M, 'nearest by embeddings', 'ink', 2);
-      if (b === 3) { over += row(3, 'same 20 tickets, model, rules', 'ink', 3); over += pill(NOTE_M, 'only the examples change', 'mint', 3); }
+      if (b === 2) over += pill(RT, 'nearest by embeddings', 'ink', 2);
+      if (b === 3) { over += row(3, 'same 20 tickets, model, rules', 'ink', 3); over += pill(RT, 'only the examples change', 'mint', 3); }
       if (now(0)) go('al', 'q', 'req', { duration: 1100 });
       if (now(1) || now(2)) go('pa', 'e', 'msg', { duration: 1100 });
       if (now(3)) go('ta', 't', 'req', { duration: 1100 });
@@ -85,14 +87,14 @@
       over += row(0, '#7 → autopay / high: due today', 'mint', 0, b !== 0 && b !== 3);
       if (at(1)) over += row(1, '#19 → fees / medium: a doubled fee', 'mint', 1, b !== 1 && b !== 3);
       if (at(2)) over += row(2, '#20 → fraud / high: a scam email', 'danger', 2, b !== 2 && b !== 3);
-      if (b === 3) { over += row(3, 'tie-break: fraud wins', 'ink', 3); over += pill(NOTE_M, 'one category per ticket', 'ink', 3); }
+      if (b === 3) { over += row(3, 'tie-break: fraud wins', 'ink', 3); over += pill(RT, 'one category per ticket', 'ink', 3); }
       if (b < 3) go('ta', 't' + b, 'req', { duration: 1100 });
     }
     if (s === 3) {
       if (b === 0) { over += say(R1, '<think>…</think> {"category": "fees", "priority": "low"}', 'bot', 0, { max: 210 }); over += row(0, 'drop <think>, find the JSON', 'violet', 0); }
       if (b === 1) over += row(0, 'category "billing": not allowed', 'danger', 1) + row(1, 'prose, no JSON: wrong', 'danger', 1) + row(2, 'cut off: wrong', 'danger', 1);
       if (b === 2) over += row(0, 'category: 3 of 5', 'mint', 2) + row(1, 'priority: 4 of 5', 'mint', 2) + row(2, 'both labels: 2 of 5', 'sand', 2);
-      if (b === 3) { over += row(0, 'fraud caught: 1 of 2 = 50%', 'danger', 3); over += pill(NOTE_M, 'ticket 11 went to the login queue', 'danger', 3); }
+      if (b === 3) { over += row(0, 'fraud caught: 1 of 2 = 50%', 'danger', 3); over += pill(RT, 'ticket 11 went to the login queue', 'danger', 3); }
       if (now(0) || now(2) || now(3)) go('ag', 'r', 'back', { duration: 1100 });
       if (now(1)) go('ag', 'x', 'poison', { duration: 1100 });
     }
@@ -100,13 +102,13 @@
       if (b === 0) over += row(0, '#7 got autopay / low', 'danger', 0) + row(1, '#19 got duplicate_charge', 'danger', 0) + row(2, '#11 got account_access', 'danger', 0);
       if (b === 1) { over += row(0, '20 tickets: 1 ticket = 5 points', 'sand', 1) + row(1, '80% means about 62% to 98%', 'sand', 1); }
       if (b === 2) over += row(0, 'gold label wrong? fix it', 'violet', 2) + row(1, 'rule unclear? fix it', 'violet', 2);
-      if (b === 3) { over += row(0, 'simple prompt: 0.74', 'sand', 3) + row(1, 'retrieved examples: 0.94', 'mint', 3); over += pill(NOTE_M, '10 categories, 68 test tickets', 'ink', 3); }
+      if (b === 3) { over += row(0, 'simple prompt: 0.74', 'sand', 3) + row(1, 'retrieved examples: 0.94', 'mint', 3); over += pill(RT, '10 categories, 68 test tickets', 'ink', 3); }
     }
     if (s === 5) {
       if (b === 0) over += row(0, 'response_format: json_schema', 'violet', 0) + row(1, 'labels: an enum', 'violet', 0);
       if (b === 1) over += row(0, 'bad reply: 1 retry, then a human', 'sand', 1) + row(1, 'general: to a human', 'sand', 1);
       if (b === 2) over += row(0, 'accuracy per category', 'mint', 2) + row(1, 'a few hundred test tickets', 'mint', 2) + row(2, 'target: 95% over 100 tests', 'ink', 2);
-      if (b === 3) { over += say(R1, '#19: {"category": "duplicate_charge", "priority": "medium"}', 'bad', 3, { max: 210 }); over += pill(NOTE_M, 'right shape, wrong label', 'danger', 3); }
+      if (b === 3) { over += say(R1, '#19: {"category": "duplicate_charge", "priority": "medium"}', 'bad', 3, { max: 210 }); over += pill({ x: 2 * O.app.x - R1.x, y: R1.y }, 'right shape, wrong label', 'danger', 3); }
       if (now(0) || now(3)) { go('al', 'q', 'req', { duration: 1000 }); go('al', 'a', 'back', { duration: 1000, delay: 1000, back: true }); }
       if (now(1)) { go('ag', 'x', 'poison', { duration: 1000 }); go('gh', 'h', 'req', { duration: 1000, delay: 1000 }); }
     }
@@ -128,7 +130,7 @@
   window.LESSON_STAGE = {
     id: 'w04d7', title: 'Build: ticket classifier', level: 'Beginner',
     legend: [['ticket', '#f3b47f'], ['label', '#9fd28f'], ['example', '#efb041', 1], ['bad reply', '#e5534b', 1]],
-    viewBox: [-444, -197, 880, 365],
+    viewBox: [-412, -197, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

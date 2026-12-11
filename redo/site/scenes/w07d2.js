@@ -7,11 +7,13 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
-    log: G.ledger(-336, -84), lens: G.lens(-140, 14), you: G.person(-280, 84), tab: G.table(0, -56, 6, 3),
-    trays: G.trays(140, 14), card: G.card(280, 84), funnel: G.funnel(-238, -35)
+    log: G.ledger(-308, -84), lens: G.lens(-112, 14), you: G.person(-252, 84), tab: G.table(28, -56, 6, 3),
+    trays: G.trays(168, 14), card: G.card(308, 84), funnel: G.funnel(-210, -35)
   };
   // free cells for notes and bubbles (checked against every object's outline)
-  var TOP = { x: 0, y: -158 }, TOP2 = { x: 0, y: -126 }, LOW = { x: 0, y: 156 }, TALLY = 330;
+  var TOP = { x: 28, y: -158 }, TOP2 = { x: 28, y: -126 }, LOW = { x: 28, y: 156 }, TALLY = 330;
+  // the chain grows to the right step by step: until the groups and the tally fill the right, the notes stand there
+  var TR = { x: 260, y: -158 }, TR2 = { x: 260, y: -126 }, LR = { x: 260, y: 156 };
   var STEPS = [
     { t: 'Read before you measure', short: 'One note', sec: 0 },
     { t: 'One note per trace', short: 'Groups', sec: 1 },
@@ -72,14 +74,14 @@
       return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + out + '</g>';
     };
     if (s === 0) {
-      if (at(1)) over += note(TOP, 'helpfulness: 1 to 5?', 'sand', 1);
-      if (at(3)) over += note(LOW, 'one team: date questions failed 66%', 'danger', 3);
+      if (at(1)) over += note(TR, 'helpfulness: 1 to 5?', 'sand', 1);
+      if (at(3)) over += note(LR, 'one team: date questions failed 66%', 'danger', 3);
       if (now(2)) { go('ll', 't', 'msg', { duration: 1000 }); go('ly', 't2', 'msg', { duration: 1000, delay: 1000 }); }
     }
     if (s === 1) {
-      over += S({ x: -250, y: -152, text: 'AutoPay runs on your due date.', from: 'bot', verdict: 'wrong', tail: 'bl', max: 200, enter: now(0) });
-      if (at(2)) over += S({ x: -140, y: 142, text: 'said due date; the doc says 2 days before', from: 'person', tail: 'tl', max: 210, enter: now(2) });
-      if (at(3)) over += note(TOP, 'only the first failure', 'mint', 3);
+      over += S({ x: -222, y: -152, text: 'AutoPay runs on your due date.', from: 'bot', verdict: 'wrong', tail: 'bl', max: 200, enter: now(0) });
+      if (at(2)) over += S({ x: -112, y: 142, text: 'said due date; the doc says 2 days before', from: 'person', tail: 'tl', max: 210, enter: now(2) });
+      if (at(3)) over += note(TR, 'only the first failure', 'mint', 3);
       if (now(0)) { go('ll', 't', 'msg', { duration: 1000 }); go('ly', 't2', 'msg', { duration: 1000, delay: 1000 }); }
       if (now(1)) go('lt', 'f', 'mine');
       if (now(2)) go('lt', 'n', 'mine');
@@ -93,21 +95,21 @@
     if (s === 3) {
       over += tally(-1, at(1) ? 'leak' : true);
       over += note(TOP, 'top 2 groups: 9 of 13 fails (69%)', 'mint', 0);
-      if (at(2)) over += note(LOW, 'rare but harmful: a must-pass check (w07d4)', 'danger', 2);
+      if (at(2)) over += note(LOW, 'rare but harmful: a must-pass check', 'danger', 2);
       if (now(1)) go('gc', 'p', 'poison');
     }
     if (s === 4) {
       over += P({ x: O.funnel.x, y: G.under(O.funnel), text: 'Pick traces', tone: hi.funnel ? 'mint' : 'plain' });
-      over += note(TOP, 'at least 30 at random', 'sand', 0);
-      if (at(1)) over += note(TOP2, '+ the longest · + the slowest', 'violet', 1);
-      if (at(2)) over += note(LOW, 'no new failure types: saturation', 'mint', 2);
+      over += note(TR, 'at least 30 at random', 'sand', 0);
+      if (at(1)) over += note(TR2, '+ the longest · + the slowest', 'violet', 1);
+      if (at(2)) over += note(LR, 'no new failure types: saturation', 'mint', 2);
       if (now(0)) { go('lf', 'r', 'msg', { duration: 900 }); go('ll', 'r2', 'msg', { duration: 900, delay: 900 }); }
       if (now(1)) { go('lf', 'x', 'msg', { duration: 900 }); go('ll', 'x2', 'msg', { duration: 900, delay: 900 }); }
     }
     if (s === 5) {
-      over += note(TOP, 'the final call on each label: you', 'mint', 0);
-      if (at(1)) over += note(TOP2, 'p pass · f fail · c chunks · q quit · 12 of 30', 'violet', 1);
-      if (at(2)) over += note(LOW, 'never to a model: the first look · the taxonomy', 'danger', 2);
+      over += note(TR, 'the final call on each label: you', 'mint', 0);
+      if (at(1)) over += note(TR2, 'p pass · f fail · c chunks · q quit · 12 of 30', 'violet', 1);
+      if (at(2)) over += note(LR, 'never to a model: the first look · the taxonomy', 'danger', 2);
       if (now(0)) go('ly', 't', 'msg');
       if (now(1)) go('lt', 'l', 'mine');
     }

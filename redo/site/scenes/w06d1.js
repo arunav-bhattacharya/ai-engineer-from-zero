@@ -11,7 +11,7 @@
     rrf: G.podium(-14, -49), vdb: G.vdb(-126, -105), lens: G.lens(-126, 7)
   };
   // free cells for notes and bubbles (checked against every object's outline)
-  var CUST_SAY = { x: 316, y: -160 }, BOT_SAY = { x: 316, y: -112 }, ASIDE = { x: 324, y: -50 }, VEC = { x: -126, y: -160 }, KW = { x: -126, y: 90 },
+  var CUST_SAY = { x: 316, y: -160 }, BOT_SAY = { x: 316, y: -112 }, TR = { x: 290, y: -150 }, VEC = { x: -126, y: -160 }, KW = { x: -126, y: 90 },
     TOP = { x: 40, y: -125 }, LEFT_U = { x: -310, y: -80 }, LEFT_D = { x: -310, y: 30 }, FUSED = { x: 40, y: 132 };
   var NAMES = { app: 'Your app', cust: 'Customer', llm: 'LLM', rrf: 'RRF fusion', vdb: 'Vector search', lens: 'BM25 keyword search' };
   var PG = { rrf: 'RRF in SQL', vdb: 'pgvector', lens: 'Full-text search' };
@@ -90,7 +90,7 @@
       over += say(CUST_SAY, 'What does R03 mean?', 'ask', 0);
       if (at(1)) over += note(VEC, 'vector: 1 R01 · 2 R02 · 3 R03', 'violet', 1);
       if (at(2)) over += say(BOT_SAY, 'R01: your account did not have enough money.', 'bad', 2);
-      if (at(3)) over += note(ASIDE, 'R03 means: no account found', 'danger', 3);
+      if (at(3)) over += note(LEFT_D, 'R03 means: no account found', 'danger', 3);
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) { go('av', 'q', 'req', { duration: 1200 }); go('av', 'r', 'msg', { duration: 1200, back: true, delay: 1200 }); }
       if (now(2)) { go('al', 'p', 'msg', { duration: 1000 }); go('al', 'a', 'back', { duration: 1000, back: true, delay: 1000 }); go('ca', 'a2', 'back', { duration: 1000, back: true, delay: 2000 }); }
@@ -98,7 +98,7 @@
     if (s === 1) {
       over += note(LEFT_U, 'embedding = the gist of the chunk', 'sand', 0);
       if (at(1)) over += note(VEC, 'R03: one small piece of its chunk', 'violet', 1);
-      if (at(2)) over += note(TOP, 'R01 · R02 · R03 · R04: one tight group', 'danger', 2);
+      if (at(2)) over += note(TR, 'R01 · R02 · R03 · R04: one tight group', 'danger', 2);
     }
     if (s === 2) {
       over += say(CUST_SAY, 'What does R03 mean?', 'ask', -1);
@@ -110,7 +110,7 @@
     }
     if (s === 3) {
       over += say(CUST_SAY, 'My payment bounced.', 'ask', 0);
-      if (at(1)) over += note(KW, 'keyword: no shared word', 'danger', 1);
+      if (at(1)) over += note(LEFT_D, 'keyword: no shared word', 'danger', 1);
       if (at(2)) over += note(VEC, 'vector: 1 failed-payments.md', 'mint', 2);
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) { go('al2', 'q', 'req', { duration: 1200 }); go('al2', 'x', 'empty', { duration: 1200, back: true, delay: 1200 }); }
@@ -150,7 +150,7 @@
   window.LESSON_STAGE = {
     id: 'w06d1', title: 'Hybrid search', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['ranked list', '#efb041', 1], ['empty list', '#fbf6ef']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-440, -204, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

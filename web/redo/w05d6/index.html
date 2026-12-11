@@ -3270,17 +3270,17 @@ You can ask us to waive one late fee every 12 months. Go to Help &gt; Fees &gt; 
     var pk = '', anims = [], ents = '', over_ = '', L = {};
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); };
-    var notes = function (list) { list.forEach(function (n, k) { if (at(k)) over_ += note(k ? 280 : -60, k ? -150 + 40 * k : -150, n[0], n[1], k); }); };
+    var notes = function (list, nx) { list.forEach(function (n, k) { if (at(k)) over_ += note(k ? nx : -60, k ? -150 + 40 * k : -150, n[0], n[1], k); }); };  // nx: the note column of this step, so the step sits centred
 
     if (s === 0) {
-      var A = G.app(-308, -28), Dd = G.docs(-196, 28), Kc = G.form(-84, -28);
+      var A = G.app(-266, -7), Dd = G.docs(-154, 49), Kc = G.form(-42, -7);
       L.ad = D.Connect(A, Dd, { id: 'ad', variant: 'solid' });
       L.dk = D.Connect(Dd, Kc, { id: 'dk', variant: at(3) ? 'solid' : 'dashed' });
       ents += D.App({ x: A.x, y: A.y, highlight: now(0) || now(2) }) + D.Docs({ x: Dd.x, y: Dd.y, count: 7, highlight: now(1) }) +
         D.Form({ x: Kc.x, y: Kc.y, title: 'Checks', rows: [{ label: '7 docs', mark: at(3) ? 'ok' : '' }, { label: 'dupes', mark: at(3) ? 'ok' : '' }, { label: 'footers', mark: at(3) ? 'ok' : '' }], highlight: now(3), dim: !at(3) });
       over_ += name(A, now(2) ? 'uv run python -m rag.make_docs' : 'make_docs.py', now(2) ? 'violet' : 'plain') + name(Dd, at(1) ? 'rag/docs/' : 'Help docs') + name(Kc, 'corpus_stats.py', at(3) ? 'mint' : 'plain');
       notes([['7 short help docs for Acme BillPay, a fake product', 'violet'], ['rag/ sits at the repo root, next to llm.py', 'ink'],
-        ['python -m puts the repo root on the import path', 'sand'], ['7 docs of 63 to 89 words: a clean set', 'mint']]);
+        ['python -m puts the repo root on the import path', 'sand'], ['7 docs of 63 to 89 words: a clean set', 'mint']], 190);
       if (now(0)) go('ad', 'p', 'mine');
       if (now(3)) go('dk', 'p', 'req');
       return out(L, ents, over_);
@@ -3299,7 +3299,7 @@ You can ask us to waive one late fee every 12 months. Go to Help &gt; Fees &gt; 
       over_ += name(Dc, 'rag/docs/') + name(C, 'Chunk') + name(E, 'Embed', now(2) ? 'violet' : 'plain') +
         P({ x: T.x, y: T.y - 34, text: 'vectors.npy', tone: at(3) ? 'mint' : 'plain' }) + name(M, 'meta.json', at(3) ? 'mint' : 'plain') + P({ x: Ch.x + 20, y: Ch.y + 58, text: 'chunks.json', tone: at(3) ? 'mint' : 'plain' });
       notes([['cut at every ## heading · split over 800 characters', 'violet'], ['header "Doc title > Heading" + search_document:', 'ink'],
-        ['batches of 32 · every vector to length 1', 'sand'], ['row 5 of vectors.npy = item 5 of chunks.json', 'mint']]);
+        ['batches of 32 · every vector to length 1', 'sand'], ['row 5 of vectors.npy = item 5 of chunks.json', 'mint']], 250);
       if (now(0)) go('dc', 'p', 'mine');
       if (now(2)) go('ce', 'p', 'mine');
       if (now(3)) { go('et', 'p', 'back', { duration: 900 }); go('em', 'q', 'msg', { duration: 900, delay: 300 }); }
@@ -3307,7 +3307,7 @@ You can ask us to waive one late fee every 12 months. Go to Help &gt; Fees &gt; 
     }
 
     if (s === 3) {
-      var Q = G.person(-350, 35), T3 = G.table(-238, -21, 4, 3), F = G.funnel(-126, 35), Gt = G.gate(-14, -21), Hd = G.docs(98, 35);
+      var Q = G.person(-322, 35), T3 = G.table(-210, -21, 4, 3), F = G.funnel(-98, 35), Gt = G.gate(14, -21), Hd = G.docs(126, 35);
       var hot = [['qt'], ['qt'], ['qt', 'tf', 'fg'], ['qt', 'tf', 'fg', 'gh']][b];
       var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
       L.qt = D.Connect(Q, T3, { id: 'qt', variant: v('qt') });
@@ -3321,7 +3321,7 @@ You can ask us to waive one late fee every 12 months. Go to Help &gt; Fees &gt; 
       over_ += name(Q, 'Can you waive my late fee?', now(0) ? 'sand' : 'plain') + P({ x: T3.x, y: T3.y - 34, text: '27 scores', tone: now(1) ? 'mint' : 'plain' }) +
         name(F, 'Top 4') + P({ x: Gt.x, y: Gt.y - 44, text: 'MIN_SCORE 0.5', tone: now(2) ? 'sand' : 'plain' }) + name(Hd, 'Hits', now(3) ? 'mint' : 'plain');
       notes([['search_query: prefix · model from meta.json · normalize', 'violet'], ['VECTORS @ q: one dot product per row', 'mint'],
-        ['top 4, then drop each score below MIN_SCORE', 'sand'], ['one dict per hit: id, source, heading, text, score', 'ink']]);
+        ['top 4, then drop each score below MIN_SCORE', 'sand'], ['one dict per hit: id, source, heading, text, score', 'ink']], 250);
       if (now(0)) go('qt', 'q', 'req');
       if (now(1)) go('qt', 'q', 'req', { duration: 900 });
       if (now(2)) { go('tf', 'r', 'mine', { duration: 900 }); go('fg', 'r2', 'mine', { duration: 900, delay: 900 }); }
@@ -3340,7 +3340,7 @@ You can ask us to waive one late fee every 12 months. Go to Help &gt; Fees &gt; 
     over_ += name(Dk, now(2) ? 'late-fees.md: edited' : 'rag/docs/', now(2) ? 'sand' : 'plain') + P({ x: T4.x, y: T4.y - 34, text: now(0) ? '27 × 768 × 4 bytes' : 'vectors.npy', tone: now(0) ? 'mint' : 'plain' }) +
       name(R4, 'retrieve()', now(3) ? 'mint' : 'plain') + name(V, now(3) ? 'pgvector or Oracle, later' : 'No server', now(1) ? 'mint' : 'plain') + P({ x: Sw.x + 70, y: Sw.y + 4, text: 'a few µs', tone: now(1) ? 'mint' : 'plain' });
     notes([['27 × 768 numbers × 4 bytes: about 83 KB', 'mint'], ['exact search in microseconds, no server to run', 'mint'],
-      ['the index is a snapshot: run ingest after every doc edit', 'sand'], ['retrieve() hides the storage: a move changes one file', 'ink']]);
+      ['the index is a snapshot: run ingest after every doc edit', 'sand'], ['retrieve() hides the storage: a move changes one file', 'ink']], 240);
     if (now(0) || now(1)) go('tr', 'p', 'req', { duration: 700 });
     if (now(2)) go('dt', 'p', 'poison');
     if (now(3)) go('rv', 'p', 'req');

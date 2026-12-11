@@ -3289,16 +3289,17 @@ output: [[{"id": 12, "source": "late-fees-2025.md", "heading": "Fee amount",
 })();
 </script>
 <script>/* w10d1 · Tracing: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   The bill-pay bot (an app) sits where two axis lines cross. The customer is 12 cells up the -U line, the model 8 cells
-   along V, the docs shelf 9 cells along -V and the trace ledger 8 cells along U. From the ledger, the backends (step 3:
+   The bill-pay bot (an app) sits where two axis lines cross, with 4 spokes of 8 cells (of 14 px) in two mirror pairs:
+   the customer up the -U line and the model along V, the docs shelf along -V and the trace ledger along U. From the ledger, the backends (step 3:
    Phoenix 10 cells along V, the team backend 6 cells along U) and the dashboard gauge (step 6) sit on the ledger's own axis lines. Each step is a run of beats (content/w10d1.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { user: G.person(-252, -84), app: G.app(-84, 0), model: G.model(28, -56), docs: G.shelf(-210, 63), led: G.ledger(28, 56),
-    phx: G.server(168, -14), team: G.server(112, 98), gauge: G.gauge(140, 0), lens: G.lens(98, 21), card: G.card(-308, -14) };
-  var USER_SAY = { x: -250, y: -146 }, BOT_SAY = { x: -250, y: -138 };   // the two bubbles never show at once
+  var O = { user: G.person(-196, -56), app: G.app(-84, 0), model: G.model(28, -56), docs: G.shelf(-196, 56), led: G.ledger(28, 56),
+    phx: G.server(168, -14), team: G.server(112, 98), gauge: G.gauge(140, 0), lens: G.lens(98, 21), card: G.card(-308, 14) };
+  var USER_SAY = { x: -194, y: -118 }, BOT_SAY = { x: -194, y: -110 };   // the two bubbles never show at once
   var R = function (i) { return { x: 312, y: -74 + i * 34 }; };   // the right column of notes
   var R2 = function (i) { return { x: 336, y: -74 + i * 34 }; };  // step 3: the column moves right, clear of Phoenix
+  var R6 = function (i) { return { x: 312, y: -108 + i * 34 }; };  // step 6: the column starts a row higher, clear of the gauge's name
   var STEPS = [
     { t: 'A wrong answer looks like a success', short: 'Spans', sec: 0 },
     { t: 'A trace is a tree of spans', short: 'Shared names', sec: 0 },
@@ -3405,10 +3406,10 @@ output: [[{"id": 12, "source": "late-fees-2025.md", "heading": "Fee amount",
       if (now(3)) { go('ad', 'd', 'msg'); go('ad', 'd2', 'back', { back: true, delay: 1000 }); go('ua', 'r', 'back', { back: true, delay: 2000 }); }
     }
     if (s === 5) {
-      over += note(R(0), 'a trace: one request · a dashboard: all', 'violet', 0);
-      if (at(1)) { over += note(R(1), 'judge pass rate · refusals · errors', 'mint', 1); over += note(R(2), 'p95 latency · cost · feedback', 'mint', 1); }
-      if (at(2)) over += note(R(3), 'compare with a baseline week', 'sand', 2);
-      if (at(3)) over += note(R(4), 'day 8: judge -13 points · cost +82%', 'danger', 3);
+      over += note(R6(0), 'a trace: one request · a dashboard: all', 'violet', 0);
+      if (at(1)) { over += note(R6(1), 'judge pass rate · refusals · errors', 'mint', 1); over += note(R6(2), 'p95 latency · cost · feedback', 'mint', 1); }
+      if (at(2)) over += note(R6(3), 'compare with a baseline week', 'sand', 2);
+      if (at(3)) over += note(R6(4), 'day 8: judge -13 points · cost +82%', 'danger', 3);
       if (now(0) || now(3)) { go('lg', 'g', 'mine'); go('lg', 'g2', 'mine', { delay: 700 }); }
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
@@ -3430,7 +3431,7 @@ output: [[{"id": 12, "source": "late-fees-2025.md", "heading": "Fee amount",
   window.LESSON_STAGE = {
     id: 'w10d1', title: 'Tracing', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['model call', '#efb041', 1], ['span', '#b79ce6'], ['wrong or sensitive', '#e5534b', 1]],
-    viewBox: [-399, -184, 880, 365],
+    viewBox: [-371, -156, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

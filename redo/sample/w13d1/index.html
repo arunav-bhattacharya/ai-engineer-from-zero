@@ -3357,17 +3357,17 @@ invoke_agent bill-pay-helper   540.0 ms  ok  route=policy  note=gate 2: unknown 
 })();
 </script>
 <script>/* w13d1 · Tracing (capstone): the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   The helper (an app) sits where two axis lines cross. The customer is 12 cells up the -U line, the local model 8 cells
-   along V (it serves the router call and the answer call), the policy docs 9 cells along -V and the trace file
-   (a ledger) 8 cells along U. Step 3 adds a stack of open spans (the ContextVar); step 5 adds Phoenix and Langfuse on
-   the ledger's own axis lines. Each step is a run of beats (content/w13d1.tour.json). */
+   The helper (an app) sits where two axis lines cross, at the centre of an X of 8-cell spokes: the customer up the -U
+   line, the local model along V (it serves the router call and the answer call), the policy docs along -V and the trace
+   file (a ledger) along U. Step 3 adds a stack of open spans (the ContextVar); step 5 adds Phoenix and Langfuse on the
+   ledger's own axis lines, 8 cells each, a mirror pair. Each step is a run of beats (content/w13d1.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { user: G.person(-252, -84), app: G.app(-84, 0), model: G.model(28, -56), docs: G.shelf(-210, 63), led: G.ledger(28, 56),
-    phx: G.server(168, -14), team: G.server(112, 98), lens: G.lens(98, 21), card: G.card(-308, -14) };
-  var USER_SAY = { x: -250, y: -146 }, BOT_SAY = { x: -250, y: -138 };   // the two bubbles never show at once
-  var R = function (i) { return { x: 300, y: -74 + i * 34 }; };   // the right column of notes
-  var R2 = function (i) { return { x: 322, y: -74 + i * 34 }; };  // step 5: the column moves right, clear of Phoenix
+  var O = { user: G.person(-196, -98), app: G.app(-84, -42), model: G.model(28, -98), docs: G.shelf(-196, 14), led: G.ledger(28, 14),
+    phx: G.server(140, -42), team: G.server(140, 70), lens: G.lens(98, -21), card: G.card(-294, -21) };
+  var USER_SAY = { x: -194, y: -160 }, BOT_SAY = { x: -194, y: -152 };   // the two bubbles never show at once
+  var R = function (i) { return { x: 300, y: -88 + i * 34 }; };   // the right column of notes
+  var R2 = function (i) { return { x: 322, y: -88 + i * 34 }; };  // step 5: the column moves right, clear of Phoenix
   var STK = { x: 224, y: -126, hu: 34, hv: 34, t: 10, gap: 24 };   // step 3: the open spans, top first
   var LOW = { x: 262, y: 138 };
   var STEPS = [
@@ -3512,7 +3512,7 @@ invoke_agent bill-pay-helper   540.0 ms  ok  route=policy  note=gate 2: unknown 
   window.LESSON_STAGE = {
     id: 'w13d1', title: 'Tracing', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['model call', '#efb041', 1], ['span', '#b79ce6'], ['wrong or sensitive', '#e5534b', 1]],
-    viewBox: [-415, -188, 880, 365],
+    viewBox: [-380, -188, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

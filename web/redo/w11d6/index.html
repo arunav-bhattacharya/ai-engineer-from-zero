@@ -3179,17 +3179,20 @@ window.afzCprog = function (n, N, show) {
    Step 2: the phone photo -(U)-> a tall stack of coins; the photo -(V)-> a crop of the amount box -(U)-> a short stack.
    Step 3: the photo -(U)-> the model -(V)-> the JSON (form) -(U)-> the scales <-(V)- the record of the biller (table).
    Step 4: the voice note (mic) -(U)-> the encoder -(V)-> the decoder (model) -(U)-> the transcript (docs).
-   Step 5: the caller -(V)-> speech to text (mic) -(U)-> the model -(V)-> text to speech (bot); a stopwatch times the turn.
-   Step 6: the photo -(U)-> your code <-(V)- the call (mic); your code -(V)-> the provider, -(U)-> the log.
+   Step 5: the caller -(V)-> speech to text (mic) -(U)-> the model -(V)-> text to speech (bot); a stopwatch times the turn,
+   on the centre line under the chain.
+   Steps 1 to 5 are centred on the stage centre line x = 42; notes stand in two columns at the same distance left and right of it.
+   Step 6: the photo -(U)-> your code <-(V)- the call (mic); your code -(V)-> the provider, -(U)-> the log: an X of
+   8-cell spokes with your code at the stage centre (42, -7).
    All steps are iso. Notes are pills on free cells. Each step is a run of beats (content/w11d6.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var T1 = { photo: G.photo(-196, -28), enc: G.embedder(-84, 28), model: G.model(28, -28), cust: G.person(-84, -84) };
-  var T2 = { full: G.photo(-196, 0), big: G.coins(-84, 56, 2), crop: G.photo(-84, -56), small: G.coins(28, 0, 1) };
-  var T3 = { photo: G.photo(-252, -56), model: G.model(-140, 0), json: G.form(-28, -56), sc: G.scales(84, 0), rec: G.table(-28, 56, 2, 3) };
-  var T4 = { mic: G.mic(-252, -42), enc: G.embedder(-140, 14), dec: G.model(-28, -42), txt: G.docs(84, 14) };
-  var T5 = { caller: G.person(-280, 0), stt: G.mic(-168, -56), model: G.model(-56, 0), tts: G.person(56, -56), sw: G.stopwatch(168, 56) };
-  var T6 = { photo: G.photo(-252, -56), mic: G.mic(-252, 56), app: G.app(-140, 0), card: G.card(-140, -98), prov: G.model(-28, -56), log: G.ledger(-28, 56) };
+  var T1 = { photo: G.photo(-140, -28), enc: G.embedder(-28, 28), model: G.model(84, -28), cust: G.person(-28, -84) };
+  var T2 = { full: G.photo(-70, -7), big: G.coins(42, 49, 2), crop: G.photo(42, -63), small: G.coins(154, -7, 1) };
+  var T3 = { photo: G.photo(-182, -49), model: G.model(-70, 7), json: G.form(42, -49), sc: G.scales(154, 7), rec: G.table(42, 63, 2, 3) };
+  var T4 = { mic: G.mic(-126, -7), enc: G.embedder(-14, 49), dec: G.model(98, -7), txt: G.docs(210, 49) };
+  var T5 = { caller: G.person(-126, 7), stt: G.mic(-14, -49), model: G.model(98, 7), tts: G.person(210, -49), sw: G.stopwatch(42, 91) };
+  var T6 = { photo: G.photo(-70, -63), mic: G.mic(-70, 49), app: G.app(42, -7), card: G.card(42, -119), prov: G.model(154, -63), log: G.ledger(154, 49) };
   var STEPS = [
     { t: 'An image becomes patches', short: 'Price it', sec: 0 },
     { t: 'Price it before you send', short: 'Check it', sec: 2 },
@@ -3207,7 +3210,9 @@ window.afzCprog = function (n, N, show) {
     items.forEach(function (t, i) { out += P({ x: x, y: y0 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
-  function col(items, on, from) { return list(290, -150, items, on, from); }
+  var CX = 42;  // the stage centre line; notes stand in two columns at the same distance left and right of it
+  function lcol(items, on, y0, dx) { return list(CX - (dx || 300), y0 == null ? -150 : y0, items, on); }
+  function rcol(items, on, y0, dx) { return list(CX + (dx || 300), y0 == null ? -150 : y0, items, on); }
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
   function mover() {
     var pk = '', anims = [];
@@ -3230,9 +3235,9 @@ window.afzCprog = function (n, N, show) {
       D.Embedder({ x: T1.enc.x, y: T1.enc.y, highlight: now(1), dim: !at(1) }) +
       D.Model({ x: T1.model.x, y: T1.model.y, highlight: now(2) });
     var over = pill(T1.photo, 'bill photo') + pill(T1.cust, 'customer') + P({ x: T1.model.x + 124, y: T1.model.y + 24, text: 'the model: reads only tokens', tone: now(0) ? 'sand' : 'plain' });
-    over += S({ x: -234, y: -136, text: 'What is the amount due?', from: 'person', tail: 'br' });
-    if (at(1)) over += enterG(now(1), pill(T1.enc, 'vision encoder', 'plain') + col([['cut into 28×28 squares', 'violet'], ['each square: one vector', 'violet']], false));
-    if (at(2)) over += col([['one vector = one token', 'mint'], ['image tokens, then the question', 'plain']], now(2), 2);
+    over += S({ x: -178, y: -136, text: 'What is the amount due?', from: 'person', tail: 'br' });
+    if (at(1)) over += enterG(now(1), pill(T1.enc, 'vision encoder', 'plain') + lcol([['cut into 28×28 squares', 'violet'], ['each square: one vector', 'violet']], false, 100));
+    if (at(2)) over += rcol([['one vector = one token', 'mint'], ['image tokens, then the question', 'plain']], now(2), 100);
     var m = mover();
     if (now(1)) { m.go('pe', 'p1', 'mine'); m.go('pe', 'p2', 'mine', { delay: 450 }); m.go('pe', 'p3', 'mine', { delay: 900 }); }
     if (now(2)) { m.go('em', 'v1', 'mine'); m.go('em', 'v2', 'mine', { delay: 450 }); m.go('cm', 'q1', 'req', { delay: 900 }); }
@@ -3253,10 +3258,10 @@ window.afzCprog = function (n, N, show) {
       D.Photo({ x: T2.crop.x, y: T2.crop.y, highlight: now(2), dim: !at(2) }) +
       D.Coins({ x: T2.small.x, y: T2.small.y, stacks: [2], highlight: now(2), dim: !at(2) });
     var over = pill(T2.full, 'phone photo: 4032×3024');
-    over += col([['tokens = squares across × down', 'violet'], ['1000×1000: 36 × 36 = 1,296', 'plain']], now(0));
-    if (at(1)) over += enterG(now(1), pill(T2.big, 'about 4,740 tokens', 'danger') + list(290, -90, [['first shrunk to 2212×1659', 'sand']], false));
-    if (at(2)) over += enterG(now(2), P({ x: -194, y: -64, text: 'crop: the amount box', tone: 'plain' }) + pill(T2.small, '645 tokens: 86% less', 'mint') +
-      list(290, -60, [['the card number stays out', 'mint']], false));
+    over += lcol([['tokens = squares across × down', 'violet'], ['1000×1000: 36 × 36 = 1,296', 'plain']], now(0));
+    if (at(1)) over += enterG(now(1), pill(T2.big, 'about 4,740 tokens', 'danger') + rcol([['first shrunk to 2212×1659', 'sand']], false));
+    if (at(2)) over += enterG(now(2), P({ x: -68, y: -71, text: 'crop: the amount box', tone: 'plain' }) + pill(T2.small, '645 tokens: 86% less', 'mint') +
+      rcol([['the card number stays out', 'mint']], false, -120));
     var m = mover();
     if (now(1)) { m.go('fb', 'c1', 'mine'); m.go('fb', 'c2', 'mine', { delay: 450 }); m.go('fb', 'c3', 'mine', { delay: 900 }); }
     if (now(2)) { m.go('fc', 'c4', 'mine'); m.go('cs', 'c5', 'mine', { delay: 1200 }); }
@@ -3283,9 +3288,9 @@ window.afzCprog = function (n, N, show) {
       D.Scales({ x: T3.sc.x, y: T3.sc.y, tilt: 0, left: 'purple', right: 'purple', highlight: now(2), dim: !at(2) });
     var over = pill(T3.photo, b === 1 ? 'shrunk to 150 px' : 'bill photo', b === 1 ? 'danger' : 'plain') + pill(T3.model, 'the model');
     over += P({ x: T3.json.x + 96, y: T3.json.y - 6, text: 'biller, due date, amount', tone: now(0) ? 'mint' : 'plain' });
-    if (now(1)) over += col([['a field comes back empty', 'danger'], ['or a wrong amount in the right shape', 'danger']], true);
+    if (now(1)) over += lcol([['a field comes back empty', 'danger']], true) + rcol([['or a wrong amount in the right shape', 'danger']], true);
     if (at(2)) over += enterG(now(2), pill(T3.rec, 'record of the biller', 'plain') + P({ x: T3.sc.x + 110, y: T3.sc.y + 34, text: 'amount = record?', tone: 'mint' }) +
-      col([['empty field: a person checks', 'sand'], ['no match: no money moves', 'mint']], false));
+      lcol([['empty field: a person checks', 'sand']], false) + rcol([['no match: no money moves', 'mint']], false));
     var m = mover();
     if (now(0)) { m.go('pm', 'i1', 'mine'); m.go('mj', 'j1', 'back', { delay: 1200 }); }
     if (now(1)) m.go('mj', 'j2', 'back');
@@ -3307,10 +3312,10 @@ window.afzCprog = function (n, N, show) {
       D.Model({ x: T4.dec.x, y: T4.dec.y, highlight: now(1), dim: !at(1) }) +
       D.Docs({ x: T4.txt.x, y: T4.txt.y, count: 1, highlight: now(2), dim: !at(1) });
     var over = pill(T4.mic, 'voice note') + pill(T4.enc, 'encoder');
-    over += col([['spectrogram: pitch at each moment', 'violet']], now(0));
+    over += lcol([['spectrogram: pitch at each moment', 'violet']], now(0), -150, 270);
     if (at(1)) over += enterG(now(1), P({ x: T4.dec.x - 70, y: T4.dec.y - 34, text: 'decoder', tone: 'plain' }) + pill(T4.txt, 'transcript', 'plain') +
-      list(290, -120, [['writes one token at a time', 'plain']], false));
-    if (at(2)) over += list(290, -90, [['Whisper on your Mac: mlx-whisper', 'mint'], ['cloud: gpt-transcribe', 'violet'], ['whisper-1 shuts down in February 2027', 'danger']], now(2));
+      lcol([['writes one token at a time', 'plain']], false, -120, 270));
+    if (at(2)) over += rcol([['Whisper on your Mac: mlx-whisper', 'mint'], ['cloud: gpt-transcribe', 'violet'], ['whisper-1 shuts down in February 2027', 'danger']], now(2), -150, 270);
     var m = mover();
     if (now(0)) { m.go('me', 's1', 'req'); m.go('me', 's2', 'req', { delay: 500 }); }
     if (now(1)) { m.go('ed', 'v1', 'mine'); m.go('dt', 't1', 'back', { delay: 1200 }); }
@@ -3333,10 +3338,10 @@ window.afzCprog = function (n, N, show) {
       D.Person({ x: T5.tts.x, y: T5.tts.y, role: 'bot', face: 'left' }) +
       D.Stopwatch({ x: T5.sw.x, y: T5.sw.y, value: b === 0 ? .1 : b === 1 ? .8 : .22, highlight: at(1), dim: !at(1) });
     var over = pill(T5.caller, 'caller') + pill(T5.stt, '1. speech to text') + pill(T5.model, '2. the model') + pill(T5.tts, '3. text to speech');
-    over += S({ x: -40, y: -128, text: 'Autopay is off.', from: 'bot', tail: 'br' });
+    over += S({ x: 114, y: -121, text: 'Autopay is off.', from: 'bot', tail: 'br' });
     if (now(1)) over += enterG(true, pill(T5.sw, 'one after another: 2 to 4 s', 'danger'));
     if (at(2)) over += enterG(now(2), pill(T5.sw, 'streamed: under 1 s', 'mint') +
-      col([['each stage feeds the next', 'mint'], ['speech to speech: under 500 ms', 'violet']], false));
+      lcol([['each stage feeds the next', 'mint']], false) + rcol([['speech to speech: under 500 ms', 'violet']], false));
     var m = mover();
     if (now(0)) { m.go('cs', 'a1', 'req'); m.go('sm', 'a2', 'back', { delay: 1200 }); m.go('mt', 'a3', 'back', { delay: 2400 }); }
     if (now(1)) { m.go('cs', 'a4', 'req', { duration: 1600 }); m.go('sm', 'a5', 'back', { delay: 1600, duration: 1600 }); m.go('mt', 'a6', 'back', { delay: 3200, duration: 1600 }); }
@@ -3360,8 +3365,8 @@ window.afzCprog = function (n, N, show) {
       D.Model({ x: T6.prov.x, y: T6.prov.y, highlight: now(2), dim: !at(2) }) +
       D.Ledger({ x: T6.log.x, y: T6.log.y, rows: 5, highlight: now(2), dim: !at(2) });
     var over = pill(T6.photo, 'statement photo') + pill(T6.mic, 'support call') + pill(T6.app, 'your code');
-    over += P({ x: T6.card.x + 104, y: T6.card.y - 4, text: at(1) ? 'masked: last 4 only' : 'full card number', tone: at(1) ? 'mint' : 'danger' });
-    if (at(2)) over += enterG(now(2), P({ x: T6.prov.x + 116, y: T6.prov.y + 6, text: 'the provider: ****1111', tone: 'mint' }) + P({ x: T6.log.x + 104, y: T6.log.y + 14, text: 'the log: ****1111', tone: 'mint' }));
+    over += pill(T6.card, at(1) ? 'masked: last 4 only' : 'full card number', at(1) ? 'mint' : 'danger');
+    if (at(2)) over += enterG(now(2), pill(T6.prov, 'the provider: ****1111', 'mint') + pill(T6.log, 'the log: ****1111', 'mint'));
     var m = mover();
     if (now(0)) { m.go('pa', 'k1', 'poison'); m.go('ma', 'k2', 'poison', { delay: 400 }); }
     if (now(2)) { m.go('ap', 'k3', 'msg'); m.go('al', 'k4', 'msg', { delay: 400 }); }
@@ -3397,7 +3402,7 @@ window.afzCprog = function (n, N, show) {
   window.LESSON_STAGE = {
     id: 'w11d6', title: 'Images and audio as input', level: 'Intermediate',
     legend: [['patch or vector', '#b79ce6'], ['question or sound', '#f3b47f'], ['text back', '#9fd28f'], ['masked card number', '#efb041', 1]],
-    viewBox: [-400, -194, 880, 365],
+    viewBox: [-398, -190, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

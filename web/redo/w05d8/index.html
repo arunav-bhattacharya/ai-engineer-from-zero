@@ -3182,7 +3182,7 @@ window.afzCprog = function (n, N, show) {
    Step 1: int8. float32 brick -(U)-> calibration set -(V)-> int8 brick -(U)-> top 10.
    Step 2: binary and the rescore. Question -(V)-> bit codes -(U)-> candidates -(V)-> full vectors -(U)-> top 10.
    Step 3: PQ. Vector -(U)-> cut into pieces -(V)-> codebook -(U)-> PQ code.
-   Step 4: a shorter vector, 768 -(U)-> 256 (6 cells), then the trap apart: 50,000 rows -(V)-> oversample -(U)-> top 10.
+   Step 4: a shorter vector, 768 -(V)-> 256 (13 cells: a brick is long along V, so the arrow meets its end), then the trap apart: 50,000 rows -(V)-> oversample -(U)-> top 10.
    Each step is a run of beats (content/w05d8.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
@@ -3202,7 +3202,7 @@ window.afzCprog = function (n, N, show) {
     var pk = '', anims = [], ents = '', over_ = '', L = {};
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); };
-    var notes = function (list) { list.forEach(function (n, k) { if (at(k)) over_ += note(k ? 280 : -60, k ? -150 + 40 * k : -150, n[0], n[1], k); }); };
+    var notes = function (list) { list.forEach(function (n, k) { if (at(k)) over_ += note(k ? 280 : -60, k ? -150 + 40 * k : -120, n[0], n[1], k); }); };
 
     if (s === 0) {
       var Q = G.person(-350, 35), V = G.vdb(-238, -21), Gg = G.gauge(-126, 35), Br = G.brick(0, -14, 4);
@@ -3285,7 +3285,7 @@ window.afzCprog = function (n, N, show) {
     }
 
     // s === 4: a Matryoshka cut, then the trap: more rows need a longer short list
-    var M6 = G.brick(-322, -77, 6), M2 = G.brick(-238, -35, 2), Rw = G.table(-140, 84, 7, 3), Ov = G.funnel(-28, 28), Tk = G.podium(84, 84);
+    var M6 = G.brick(-350, 21, 6), M2 = G.brick(-168, -70, 2), Rw = G.table(-140, 84, 7, 3), Ov = G.funnel(-28, 28), Tk = G.podium(84, 84);
     var grow = at(2);
     L.mm = D.Connect(M6, M2, { id: 'mm', variant: 'solid' });
     L.ro = D.Connect(Rw, Ov, { id: 'ro', variant: grow ? 'solid' : 'off' });

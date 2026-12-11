@@ -3142,7 +3142,8 @@ window.afzCprog = function (n, N, show) {
   };
   // free cells for notes and bubbles (the same cells as w08d1, checked against every outline)
   var USER_SAY = { x: 300, y: -162 }, BOT_SAY = { x: 312, y: -114 }, TOOLS = { x: -236, y: -118 }, CALL = { x: 300, y: 28 },
-    RESULT = { x: -140, y: -8 }, MSGS = { x: 40, y: 150 }, TURN = { x: 316, y: -36 }, NOTE_T = { x: -236, y: -150 };
+    RESULT = { x: -140, y: -8 }, MSGS = { x: 40, y: 150 }, TURN = { x: 316, y: -36 }, NOTE_T = { x: -236, y: -150 },
+    TOPR = { x: 290, y: -150 };   // as in w08d1: a step with no chat puts its top note where the bubbles stand
   var NAMES = { app: 'Your app', user: 'User', llm: 'Model', gate: 'Repeat check', tool: 'get_payment_status, get_bill', db: 'Payments, bills' };
   var STEPS = [
     { t: 'One question needs an unknown number of calls', short: 'The loop', sec: 0 },
@@ -3205,7 +3206,7 @@ window.afzCprog = function (n, N, show) {
       if (now(2)) go('al', 'c', 'mine', { back: true });
     }
     if (s === 1) {
-      over += note(NOTE_T, 'guards: step 1 of 6 · tokens 0 of 20,000', 'sand', 0);
+      over += note(TOPR, 'guards: step 1 of 6 · tokens 0 of 20,000', 'sand', 0);
       if (at(1)) over += note(MSGS, at(3) ? 'messages: user · assistant · tool' : 'messages: user', 'sand', at(3) ? 3 : 1);
       if (at(2)) over += note(CALL, 'stop_reason: tool_use', 'violet', 2);
       if (at(3)) over += note(TURN, 'go round again', 'mint', 3);

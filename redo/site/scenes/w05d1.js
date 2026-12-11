@@ -15,8 +15,9 @@
   };
   var BUD = { x: -280, y: 56 }, CAP = 12;
   // free cells for notes and bubbles (checked against every object's outline)
-  var CUST_SAY = { x: 300, y: -162 }, BOT_SAY = { x: 318, y: -114 }, TOP = { x: 40, y: -150 }, FACT = { x: -300, y: -160 },
-    BOTM = { x: 40, y: 140 }, BUD_NOTE = { x: -280, y: 148 }, BUD_NAME = { x: -340, y: 14 }, RIGHT = { x: 330, y: -48 }, MID = { x: 0, y: -118 }, ING = { x: -296, y: -112 };
+  var CUST_SAY = { x: 300, y: -162 }, BOT_SAY = { x: 312, y: -114 }, TOP = { x: 0, y: -150 }, FACT = { x: -300, y: -160 },
+    BOTM = { x: 0, y: 140 }, BUD_NOTE = { x: -246, y: 148 }, BUD_NAME = { x: -340, y: 14 }, MID = { x: 0, y: -118 }, BOTR = { x: 246, y: 148 },  // BOTR mirrors BUD_NOTE about the stage centre
+    BL = { x: -246, y: 148 }, TR = { x: 246, y: -150 };
   var NAMES = { docs: 'Help center', vdb: 'Retriever', app: 'Your app', llm: 'LLM', cust: 'Customer', train: 'Training run', ex: 'Training examples' };
   var STEPS = [
     { t: 'The model guesses about your docs', short: 'RAG', sec: 0 },
@@ -88,7 +89,7 @@
     var over = Object.keys(NAMES).map(function (k) {
       if ((k === 'vdb' && !rag) || ((k === 'train' || k === 'ex') && !tune)) return '';
       var o = O[k], tone = hi[k] ? 'mint' : 'plain';
-      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
+      return P({ x: o.x, y: G.under(o) + (k === 'vdb' ? 8 : 0), text: NAMES[k], tone: tone });  // the retriever's name clears its drum
     }).join('') + P({ x: BUD_NAME.x, y: BUD_NAME.y, text: 'Context window', tone: parts ? 'plain' : 'plain' });
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var say = function (where, text, tone, tail, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: tail, max: 300, enter: now(k) }); };
@@ -97,7 +98,7 @@
     if (s === 0) {
       over += say(CUST_SAY, 'When does AutoPay run?', 'ask', 'bl', 0);
       if (at(2)) over += say(BOT_SAY, 'AutoPay runs on the due date.', 'bad', 'bl', 2);
-      if (at(3)) over += note(FACT, 'Help center: 2 days before', 'mint', 3);
+      if (at(3)) over += note(BOTM, 'Help center: 2 days before', 'mint', 3);
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) go('al', 'q', 'req');
       if (now(2)) { go('al', 'a', 'back', { duration: 1100, back: true }); go('ca', 'a2', 'back', { duration: 1100, back: true, delay: 1100 }); }
@@ -113,16 +114,16 @@
       if (now(3)) { go('al', 'a', 'back', { duration: 1100, back: true }); go('ca', 'a2', 'back', { duration: 1100, back: true, delay: 1100 }); }
     }
     if (s === 2) {
-      over += note(MID, 'every page, every call', 'sand', 0);
+      over += note(TOP, 'every page, every call', 'sand', 0);
       if (b === 1) over += note(BUD_NOTE, 'under 200,000 tokens: it fits', 'mint', 1);
       if (at(2)) over += note(BUD_NOTE, 'Ollama default: about 4,000 tokens', 'danger', 2);
-      if (at(3)) over += note(BOTM, 'cut with no warning: raise the limit', 'ink', 3);
+      if (at(3)) over += note(BOTR, 'cut with no warning: raise the limit', 'ink', 3);
       if (now(0)) { go('da', 'p1', 'msg', { duration: 1200 }); go('da', 'p2', 'msg', { duration: 1200, delay: 600 }); }
       if (now(1) || now(2)) go('al', 'p', 'msg');
     }
     if (s === 3) {
-      over += note(RIGHT, 'training changes the weights', 'sand', 0);
-      if (at(1)) over += note(BOTM, 'style: learned well · a new fact: poorly', 'violet', 1);
+      over += note(BOTR, 'training changes the weights', 'sand', 0);
+      if (at(1)) over += note(BL, 'style: learned well · a new fact: poorly', 'violet', 1);
       if (at(2)) over += note(TOP, 'a fee changes: new training run', 'danger', 2);
       if (at(2)) over += note(MID, 'with RAG: one re-index', 'mint', 2);
       if (now(0)) { go('et', 'e1', 'write', { duration: 1100 }); go('tl', 'e2', 'write', { duration: 1100, delay: 1100 }); }
@@ -130,15 +131,15 @@
     }
     if (s === 4) {
       over += note(BUD_NOTE, b === 0 ? 'FAQ: 48,000 tokens · it fits' : b === 1 ? 'dispute rules: 8 million tokens · 40 times the line' : 'RAG: only the top chunks go in', b === 1 ? 'danger' : 'mint', b);
-      if (at(2)) over += note(TOP, 'weekly changes + sources: RAG', 'mint', 2);
+      if (at(2)) over += note(TR, 'weekly changes + sources: RAG', 'mint', 2);  // the same distance as the tray's note, on the top row
       if (now(2)) { go('dv', 'i1', 'msg', { duration: 1100 }); go('av', 'c', 'msg', { duration: 1100, delay: 1100 }); }
     }
     if (s === 5) {
-      over += note(ING, 'ingest: offline', 'sand', 0);
+      over += note(BL, 'ingest: offline', 'sand', 0);
       if (at(1)) over += note(TOP, 'query: every question, same model', 'violet', 1);
       over += say(CUST_SAY, 'When does AutoPay run?', 'ask', 'bl', 1);
       if (at(2)) over += say(BOT_SAY, 'I do not know.', 'bot', 'bl', 2);
-      if (at(2)) over += note(BOTM, 'retrieved: the late fee chunk', 'danger', 2);
+      if (at(2)) over += note(BOTR, 'retrieved: the late fee chunk', 'danger', 2);
       if (at(3)) over += note(MID, 'look first at what the retriever found', 'ink', 3);
       if (now(0)) { go('dv', 'i1', 'write', { duration: 1100 }); go('dv', 'i2', 'write', { duration: 1100, delay: 700 }); }
       if (now(1)) { go('ca', 'q', 'req', { duration: 1100 }); go('av', 'q2', 'req', { duration: 1100, back: true, delay: 1100 }); }

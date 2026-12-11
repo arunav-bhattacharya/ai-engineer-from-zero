@@ -4,15 +4,18 @@
    Step 1 swaps the vector DB for a meaning map at the same spot, to show where each vector lands.
    Step 0 checks the folder first: Docs -(V, 6)-> Lens.
    Step 4 is flat (no floor): a Flowchart, because the heading rules have three endings (split, merge, one chunk).
+   The positions below are before each step's shift: every object of a step moves by DX[s] (whole cells) so that the
+   step's own chain is centred on the stage, and its notes stand in two columns at the same distance from the centre.
    Each step is a run of beats (content/w05d2.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var BLUE = '#a9c5e8', ORANGE = '#f3b47f', GREEN = '#b3d79f', VIOLET = '#cbbae6', GREY = '#cfc5b8';
-  var O = {
+  var O0 = {
     docs: G.docs(-378, -21), lens: G.lens(-294, -63), chunker: G.chunker(-280, 28),
     emb: G.embedder(28, -126), vdb: G.vdb(154, -63), map: G.meaningMap(154, -63, 56)
   };
-  var CH = { x: -126, y: -49 };
+  var CH0 = { x: -126, y: -49 };
+  var DX = [336, 56, 224, 0, 168, 112];  // per step: the chain's middle onto the stage centre
   var STEPS = [
     { t: 'Look at the folder before you cut', short: 'Blur', sec: 0 },
     { t: 'One vector per page is a blur', short: 'Fixed size', sec: 1 },
@@ -55,6 +58,8 @@
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     if (s === 3) return flowScene(b);
+    var O = {}, CH = { x: CH0.x + DX[s], y: CH0.y };
+    Object.keys(O0).forEach(function (k) { O[k] = Object.assign({}, O0[k], { x: O0[k].x + DX[s] }); });
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     // the chunks in this beat
     var cards, over = 0;
@@ -101,41 +106,44 @@
       (useVdb ? D.VectorDB({ x: O.vdb.x, y: O.vdb.y, highlight: now(2) }) : '') +
       (useEmb ? D.Embedder({ x: O.emb.x, y: O.emb.y, highlight: (s === 1 && (now(0) || now(2))) || (s === 4 && now(3)) || (s === 5 && now(2)) }) : '') +
       (cards ? D.Chunks({ x: CH.x, y: CH.y, cards: cards, over: over }) : '') +
-      (s === 5 && at(3) ? D.Lens({ x: -126, y: 37, highlight: true }) : '');
+      (s === 5 && at(3) ? D.Lens({ x: CH.x, y: 37, highlight: true }) : '');
     // name pills
     var docName = s === 0 || s === 5 ? 'Help docs' : s === 2 || s === 3 ? 'Disputes page' : 'Late fee page';
     var over_ = P({ x: O.docs.x, y: G.under(O.docs), text: docName, tone: hiDocs ? 'mint' : 'plain' });
-    if (s === 0) over_ += P({ x: O.lens.x + 8, y: O.lens.y + 70, text: 'corpus_stats.py', tone: b >= 1 ? 'mint' : 'plain' });
+    if (s === 0) over_ += P({ x: O.lens.x + 20, y: O.lens.y + 70, text: 'corpus_stats.py', tone: b >= 1 ? 'mint' : 'plain' });
     if (s > 0) over_ += P({ x: O.chunker.x, y: G.under(O.chunker), text: s === 2 ? 'Fixed size: 30 words' : s === 3 ? 'By headings' : 'Chunker', tone: 'plain' });
-    if (cards) over_ += P({ x: CH.x + 28, y: CH.y + 40, text: cards.length === 1 ? '1 chunk: the whole page' : cards.length + ' chunks', tone: 'plain' });
-    if (useEmb) over_ += P({ x: O.emb.x, y: G.under(O.emb), text: 'Embedder', tone: 'plain' });
+    if (cards) over_ += P({ x: CH.x + (cards.length === 1 ? 56 : 28), y: CH.y + 40,  // the long one-chunk name clears the link in
+      text: cards.length === 1 ? '1 chunk: the whole page' : cards.length + ' chunks', tone: 'plain' });
+    if (useEmb) over_ += P({ x: O.emb.x - (useMap ? 40 : 0), y: G.under(O.emb),  // left of the meaning map's corner
+      text: 'Embedder', tone: 'plain' });
     if (useMap) over_ += P({ x: O.map.x + 70, y: O.map.y + 76, text: 'Meaning map', tone: 'plain' });
-    if (useVdb) over_ += P({ x: O.vdb.x, y: G.under(O.vdb), text: 'Vector DB', tone: 'plain' });
+    if (useVdb) over_ += P({ x: O.vdb.x, y: G.under(O.vdb) + 8,  // clear of the drum
+      text: 'Vector DB', tone: 'plain' });
     var pk = '', anims = [];
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var say = function (x, y, text, tone, tail, k) { return S({ x: x, y: y, text: text, tone: tone, tail: tail, max: 300, enter: now(k) }); };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
-      over_ += note(-300, -150, 'a PDF needs a parser: read what it gives you', 'sand', 0);
-      if (at(2)) over_ += note(60, -110, '89%: autopay-faq.md ~ autopay.md', 'danger', 2);
-      if (at(2)) over_ += note(60, -70, '2 days or 3 days? Keep one copy.', 'ink', 2);
-      if (at(3)) over_ += note(60, -10, 'a footer in 4 docs: strip it', 'sand', 3) + note(60, 30, 'fees-2024.md: an old version', 'danger', 3) + note(60, 70, 'fees.md: a table, one line per row', 'sand', 3);
+      over_ += note(0, -150, 'a PDF needs a parser: read what it gives you', 'sand', 0);
+      if (at(2)) over_ += note(-250, -40, '89%: autopay-faq.md ~ autopay.md', 'danger', 2);
+      if (at(2)) over_ += note(-250, 0, '2 days or 3 days? Keep one copy.', 'ink', 2);
+      if (at(3)) over_ += note(250, -40, 'a footer in 4 docs: strip it', 'sand', 3) + note(250, 0, 'fees-2024.md: an old version', 'danger', 3) + note(0, 120, 'fees.md: a table, one line per row', 'sand', 3);
       if (now(1)) { go('dl', 'd1', 'msg', { duration: 1100 }); go('dl', 'd2', 'msg', { duration: 1100, delay: 500 }); }
     }
     if (s === 1) {
       if (b < 2) over_ += note(-290, -150, 'one vector: a blur of four topics', 'danger', 0);
-      if (at(1)) over_ += say(290, -160, 'Will one late payment hurt my credit report?', 'ask', 'bl', 1);
+      if (at(1)) over_ += say(290, -150, 'Will one late payment hurt my credit report?', 'ask', 'bl', 1);
       if (at(2)) over_ += note(-290, -150, 'four sections: four sharp vectors', 'mint', 2);
-      if (now(3)) over_ += note(154, 100, 'the question lands next to its section', 'mint', 3);
+      if (now(3)) over_ += note(0, 140, 'the question lands next to its section', 'mint', 3);
       if (now(0)) { go('ce', 'c1', 'msg', { duration: 1000 }); go('em', 'v1', 'mine', { duration: 1000, delay: 1000 }); }
       if (now(1)) go('em', 'q1', 'req', { duration: 1100 });
       if (now(2)) { go('dc', 'p', 'msg', { duration: 800 }); go('kc', 'p2', 'msg', { duration: 800, delay: 800 }); go('ce', 'c1', 'msg', { duration: 800, delay: 1600 }); go('em', 'v1', 'mine', { duration: 800, delay: 2400 }); }
     }
     if (s === 2) {
-      over_ += note(-30, -150, '74 words · starts at 0, 20, 40, 60', 'sand', 0);
-      if (at(1)) over_ += note(-170, 130, 'amber: 10 words repeated from the chunk before', 'sand', 1);
-      if (at(2)) over_ += note(40, -100, 'chunk 3: two sections in one vector', 'danger', 2);
-      if (at(3)) over_ += note(180, 30, '200 tokens, no overlap: precision 7.0%', 'mint', 3) + note(180, 70, '800 tokens, 400 overlap: precision 1.5%', 'danger', 3);
+      over_ += note(0, -150, '74 words · starts at 0, 20, 40, 60', 'sand', 0);
+      if (at(1)) over_ += note(-270, 120, 'amber: 10 words repeated from the chunk before', 'sand', 1);
+      if (at(2)) over_ += note(-270, 150, 'chunk 3: two sections in one vector', 'danger', 2);
+      if (at(3)) over_ += note(270, 120, '200 tokens, no overlap: precision 7.0%', 'mint', 3) + note(270, 150, '800 tokens, 400 overlap: precision 1.5%', 'danger', 3);
       if (now(0)) { go('dc', 'p', 'msg', { duration: 1000 }); go('kc', 'p2', 'msg', { duration: 1000, delay: 1000 }); }
     }
     if (s === 3) {
@@ -146,18 +154,18 @@
       if (now(0)) { go('dc', 'p', 'msg', { duration: 1000 }); go('kc', 'p2', 'msg', { duration: 1000, delay: 1000 }); }
     }
     if (s === 4) {
-      over_ += say(230, -150, 'It is waived once every 12 months.', 'bot', 'bl', 0);
-      if (now(0)) over_ += note(230, -100, 'what is it?', 'danger', 0);
-      if (at(1)) over_ += note(230, -100, 'header: Late fees > Courtesy waiver', 'violet', 1);
-      if (at(2)) over_ += note(180, 30, 'rich header: failed retrievals 5.7% → 3.7%', 'mint', 2);
-      if (at(3)) over_ += note(180, 70, 'embed the header with the chunk', 'ink', 3);
+      over_ += say(0, -160, 'It is waived once every 12 months.', 'bot', 'bl', 0);
+      if (now(0)) over_ += note(270, -30, 'what is it?', 'danger', 0);
+      if (at(1)) over_ += note(270, -30, 'header: Late fees > Courtesy waiver', 'violet', 1);
+      if (at(2)) over_ += note(270, 130, 'rich header: failed retrievals 5.7% → 3.7%', 'mint', 2);
+      if (at(3)) over_ += note(-270, 130, 'embed the header with the chunk', 'ink', 3);
       if (now(3)) { go('ce', 'c1', 'msg', { duration: 1100 }); }
     }
     if (s === 5) {
-      over_ += note(270, -160, 'headings: cut by heading · chat logs: fixed size', 'sand', 0);
-      if (at(1)) over_ += note(-290, -150, 'source + heading + id: late-fees.md#2', 'violet', 1);
-      if (at(2)) over_ += note(200, 90, 'new chunking: embed everything again', 'danger', 2);
-      if (at(3)) over_ += note(-60, 130, 'print twenty: does each make sense alone?', 'ink', 3);
+      over_ += note(270, -165, 'headings: cut by heading · chat logs: fixed size', 'sand', 0);
+      if (at(1)) over_ += note(-270, -165, 'source + heading + id: late-fees.md#2', 'violet', 1);
+      if (at(2)) over_ += note(270, 130, 'new chunking: embed everything again', 'danger', 2);
+      if (at(3)) over_ += note(-270, 130, 'print twenty: does each make sense alone?', 'ink', 3);
       if (now(2)) { go('ce', 'c1', 'msg', { duration: 900 }); go('ce', 'c2', 'msg', { duration: 900, delay: 450 }); go('ev', 'v1', 'mine', { duration: 900, delay: 900 }); go('ev', 'v2', 'mine', { duration: 900, delay: 1350 }); }
     }
     return { links: links, ents: ents, packets: pk, over: over_, anims: anims,

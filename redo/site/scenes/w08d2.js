@@ -11,7 +11,8 @@
   };
   // free cells for notes and bubbles (the same cells as w08d1, checked against every outline)
   var USER_SAY = { x: 300, y: -162 }, BOT_SAY = { x: 312, y: -114 }, TOOLS = { x: -236, y: -118 }, CALL = { x: 300, y: 28 },
-    FACT = { x: -280, y: -44 }, RESULT = { x: -150, y: 2 }, MSGS = { x: 40, y: 150 }, TURN = { x: 316, y: -36 }, NOTE_T = { x: -236, y: -150 };
+    FACT = { x: -240, y: -44 }, RESULT = { x: -150, y: 2 }, MSGS = { x: 40, y: 150 }, TURN = { x: 316, y: -36 }, NOTE_T = { x: -236, y: -150 },
+    TOPR = { x: 290, y: -150 };   // as in w08d1: a step with no chat puts its top note where the bubbles stand
   var TOOLNAME = ['list_bills, get_bill', 'billpay_find_bills', 'billpay_find_bills', 'billpay_find_bills', 'billpay_find_bills', 'billpay_schedule_payment'];
   var NAMES = { app: 'Your app', user: 'User', llm: 'Model', gate: 'Check', db: 'Bills' };
   var STEPS = [
@@ -85,7 +86,7 @@
       if (now(2)) { go('td', 'r', 'mine', { duration: 800 }); go('td', 'r2', 'msg', { duration: 800, back: true, delay: 800 }); go('at', 'r3', 'msg', { duration: 900, back: true, delay: 1600 }); go('al', 'a', 'back', { duration: 1000, back: true, delay: 2500 }); }
     }
     if (s === 2) {
-      over += note(TOOLS, b === 1 ? 'bills: "Gets bills."' : 'the model sees: name · description · schema', b === 1 ? 'danger' : 'violet', b);
+      over += note(TOPR, b === 1 ? 'bills: "Gets bills."' : 'the model sees: name · description · schema', b === 1 ? 'danger' : 'violet', b);
       if (b !== 1) over += note(FACT, 'your code: never sent', 'sand', 0);
       if (now(1)) over += note(CALL, 'bills(user: ?) · a guess', 'danger', 1);
       if (at(2)) over += note(MSGS, 'what · when · when not · params · limits', 'mint', 2);
@@ -147,7 +148,7 @@
   window.LESSON_STAGE = {
     id: 'w08d2', title: 'Writing good tools', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['tool call', '#b79ce6'], ['result', '#efb041', 1], ['error', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-401, -190, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -3191,7 +3191,8 @@ answer: BILL-1001 (City Power) is $84.20, due 2026-12-28. I could not find BILL-
   };
   // free cells for notes and bubbles (checked against every object's outline)
   var USER_SAY = { x: 300, y: -162 }, BOT_SAY = { x: 312, y: -114 }, TOOLS = { x: -236, y: -118 }, CALL = { x: 316, y: 28 },
-    FACT = { x: -280, y: -44 }, RESULT = { x: -150, y: 2 }, MSGS = { x: 40, y: 150 }, TURN = { x: 316, y: -36 }, NOTE_T = { x: -236, y: -150 };
+    FACT = { x: -280, y: -44 }, RESULT = { x: -150, y: 2 }, MSGS = { x: 40, y: 150 }, TURN = { x: 316, y: -36 }, NOTE_T = { x: -236, y: -150 },
+    TOPR = { x: 290, y: -150 };   // step 6 has no chat column: its notes stand where the bubbles stood
   var NAMES = { app: 'Your app', user: 'User', llm: 'Model', gate: 'Check', tool: 'get_bill', db: 'Bills' };
   var STEPS = [
     { t: 'A model with no tool can only guess', short: 'One tool', sec: 0 },
@@ -3297,11 +3298,11 @@ answer: BILL-1001 (City Power) is $84.20, due 2026-12-28. I could not find BILL-
       if (now(3)) go('ag', 'c2', 'mine', { duration: 1200 });
     }
     if (s === 5) {
-      over += note(TOOLS, 'same round trip · 3 wire formats', 'sand', 0);
+      over += note(TOPR, 'same round trip · 3 wire formats', 'sand', 0);
       var F = [null, ['tool_use → tool_result + tool_use_id', 'ID ties result to request', 'violet'],
         ['function_call → function_call_output', 'arguments: a JSON string', 'danger'],
         ['tool_calls → one role "tool" message each', 'arguments: an object', 'mint']];
-      if (at(1)) { over += note(MSGS, F[b][0], 'violet', b); over += note(RESULT, F[b][1], F[b][2], b); }
+      if (at(1)) { over += note(MSGS, F[b][0], 'violet', b); over += note(TURN, F[b][1], F[b][2], b); }
       if (now(0)) { go('al', 'q', 'msg', { duration: 1100 }); go('at', 'c', 'mine', { duration: 1100, delay: 1100 }); }
       if (at(1)) { go('al', 'c' + b, 'mine', { duration: 1200, back: true }); go('al', 'r' + b, 'msg', { duration: 1200, delay: 1300 }); }
     }

@@ -3201,18 +3201,22 @@ next step:    restart, or send "Your previous response was
 <script>/* w03d3 · Streaming: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    Your code is the hub at (0, 0). Sam stands 12 cells along -U (up-left) and Claude sits 12 cells along V (up-right).
    In the loops step, OpenAI sits 12 cells along U and Ollama 12 cells along -V. In the blocking step an hourglass waits
-   beside your code, and in the recovery step the history list lies 12 cells along U.
+   under your code, and in the recovery step the history list lies 12 cells along U.
    Each step is a run of beats (content/w03d3.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
     sam: G.person(-168, -84), app: G.app(0, 0), model: G.model(168, -84), openai: G.model(168, 84), ollama: G.model(-168, 84),
-    hist: G.docs(168, 84), glass: G.hourglass(-112, 56)
+    hist: G.docs(168, 84), glass: G.hourglass(0, 98)
   };
   // free cells for notes and bubbles (checked against every object's outline)
   var TOP = { x: 0, y: -152 }, TOP2 = { x: 0, y: -118 }, RT = { x: 326, y: -128 }, RT2 = { x: 326, y: -96 }, RM = { x: 326, y: -36 }, RM2 = { x: 326, y: -4 },
     RB = { x: 318, y: 120 }, LM = { x: -322, y: 34 }, LM2 = { x: -322, y: 2 }, CLN = { x: 300, y: -136 }, OAN = { x: 304, y: 84 }, OLN = { x: -312, y: 84 },
-    BOT = { x: 0, y: 152 }, GLN = { x: -240, y: 56 }, SAM_SAY = { x: -300, y: -160 }, BOT_SAY = { x: 276, y: -160 };
+    BOT = { x: 0, y: 152 }, BL = { x: -150, y: 120 }, BR = { x: 150, y: 120 }, BL2 = { x: -300, y: 120 }, BR2 = { x: 300, y: 120 },
+    LT = { x: -300, y: -128 }, LT2 = { x: -300, y: -96 }, RT3 = { x: 300, y: -128 }, RT4 = { x: 300, y: -96 }, LMID = { x: -326, y: -36 }, SAM_SAY = { x: -300, y: -160 }, BOT_SAY = { x: 276, y: -160 },
+    // mirror pairs: the same row, the same distance left and right of the centre
+    PL1 = { x: -150, y: 104 }, PR1 = { x: 150, y: 104 }, PL2 = { x: -150, y: 134 }, PR2 = { x: 150, y: 134 }, CL = { x: -300, y: -150 }, CR = { x: 300, y: -150 },
+    QL = { x: -300, y: 88 }, QR = { x: 300, y: 88 }, ML = { x: -280, y: 2 }, MR = { x: 280, y: 2 }, ML2 = { x: -280, y: 34 }, MR2 = { x: 280, y: 34 }, OL = { x: -308, y: 84 }, OR = { x: 308, y: 84 };
   var STEPS = [
     { t: 'A blank screen, then everything', short: 'Streaming', sec: 0 },
     { t: 'The first words in about a second', short: 'Events', sec: 0 },
@@ -3266,52 +3270,52 @@ next step:    restart, or send "Your previous response was
     var trickle = function (link, n, gap) { for (var i = 0; i < n; i++) go(link, 'p' + i, 'back', { back: true, duration: 900, delay: i * (gap || 420) }); };
     if (s === 0) {
       over += say(SAM_SAY, b === 3 ? 'Is it frozen?' : 'How do idempotency keys work?', 'ask', 'br', b === 3 ? 3 : 0);
-      over += note(TOP2, 'a blocking call: wait for all of it', 'violet', 0);
-      if (at(1)) { over += note(RM, '400 tokens at 50 a second', 'sand', 1); over += note(GLN, 'blank screen: about 8 s', 'danger', 1); }
-      if (at(2)) { over += say(BOT_SAY, ANSWER[2], 'bot', 'bl', 2, 230); over += note(RM2, 'all of it at once, at 8 s', 'sand', 2); }
+      over += note(PL1, 'a blocking call: wait for all of it', 'violet', 0);
+      if (at(1)) { over += note(PR1, '400 tokens at 50 a second', 'sand', 1); over += note(PL2, 'blank screen: about 8 s', 'danger', 1); }
+      if (at(2)) { over += say(BOT_SAY, ANSWER[2], 'bot', 'bl', 2, 230); over += note(PR2, 'all of it at once, at 8 s', 'sand', 2); }
       if (now(0)) { go('sa', 'm', 'msg', { duration: 1000 }); go('am', 'q', 'req', { duration: 1100, delay: 1000 }); }
       if (now(2)) go('am', 'h', 'heavy', { back: true, duration: 1200 });
     }
     if (s === 1) {
       over += say(BOT_SAY, ANSWER[Math.min(b, 2)], 'bot', 'bl', b < 3 ? b : -1, 230);
       over += note(TOP2, 'streaming: each piece as it is written', 'violet', 0);
-      if (at(1)) over += note(RM, 'first words: about 1 s', 'mint', 1);
-      if (at(2)) over += note(RM2, 'done: about 8 s, as before', 'sand', 2);
-      if (at(3)) { over += note(LM2, 'same tokens, same bill', 'violet', 3); over += note(LM, 'thinking first: a later first word', 'sand', 3); }
+      if (at(1)) over += note(LMID, 'first words: about 1 s', 'mint', 1);
+      if (at(2)) over += note(RM, 'done: about 8 s, as before', 'sand', 2);
+      if (at(3)) { over += note(BL, 'same tokens, same bill', 'violet', 3); over += note(BR, 'thinking first: a later first word', 'sand', 3); }
       if (b < 3) trickle('am', 4);
     }
     if (s === 2) {
       over += note(TOP2, 'one open HTTP response, many events', 'violet', 0);
-      if (at(1)) { over += note(RT, '1 · message_start', 'mint', 1); over += note(RT2, '2 · block: start, deltas, stop', 'mint', 1); }
-      if (at(2)) { over += note(RM, '3 · message_delta: stop_reason, usage', 'mint', 2); over += note(RM2, '4 · message_stop', 'mint', 2); }
-      if (at(3)) { over += note(LM2, 'ping or error: anywhere', 'sand', 3); over += note(LM, 'an unknown type? skip it', 'ink', 3); }
+      if (at(1)) { over += note(LT, '1 · message_start', 'mint', 1); over += note(LT2, '2 · block: start, deltas, stop', 'mint', 1); }
+      if (at(2)) { over += note(RT3, '3 · message_delta: stop_reason, usage', 'mint', 2); over += note(RT4, '4 · message_stop', 'mint', 2); }
+      if (at(3)) { over += note(BL, 'ping or error: anywhere', 'sand', 3); over += note(BR, 'an unknown type? skip it', 'ink', 3); }
       trickle('am', b === 3 ? 2 : 4);
       if (now(3)) go('am', 'g', 'ping', { back: true, duration: 900, delay: 300 });
     }
     if (s === 3) {
-      over += note(CLN, 'text_stream, then get_final_message()', 'violet', 0);
-      if (at(1)) over += note(OAN, 'branch on event.type', 'violet', 1);
-      if (at(2)) over += note(OLN, 'delta.content, usage last', 'violet', 2);
-      if (at(3)) over += note(TOP2, 'print(text, end="", flush=True)', 'ink', 3);
+      over += note(CR, 'text_stream, then get_final_message()', 'violet', 0);
+      if (at(1)) over += note(OR, 'branch on event.type', 'violet', 1);
+      if (at(2)) over += note(OL, 'delta.content, usage last', 'violet', 2);
+      if (at(3)) over += note(CL, 'print(text, end="", flush=True)', 'ink', 3);
       if (now(0)) trickle('am', 3);
       if (now(1)) trickle('ap', 3);
       if (now(2)) trickle('ao', 3);
     }
     if (s === 4) {
       over += say(BOT_SAY, b < 1 ? ANSWER[0] : ANSWER[1], 'bot', 'bl', b < 1 ? 0 : 1, 230);
-      over += note(TOP2, 'HTTP 200: the stream starts', 'mint', 0);
-      if (at(1)) over += note(RM, 'error event: overloaded_error', 'danger', 1);
-      if (at(2)) over += note(RM2, 'SDK retries never start', 'danger', 2);
-      if (at(3)) over += note(TOP, 'APIStatusError, status_code 200', 'ink', 3);
+      over += note(QL, 'HTTP 200: the stream starts', 'mint', 0);
+      if (at(1)) over += note(BL2, 'error event: overloaded_error', 'danger', 1);
+      if (at(2)) over += note(BR2, 'SDK retries never start', 'danger', 2);
+      if (at(3)) over += note(QR, 'APIStatusError, status_code 200', 'ink', 3);
       if (now(0)) trickle('am', 3);
       if (now(1)) { trickle('am', 2); go('am', 'x', 'poison', { back: true, duration: 1000, delay: 900 }); }
     }
     if (s === 5) {
       if (at(1)) over += say(BOT_SAY, ANSWER[1] + ' ... (cut off)', 'bot', 'bl', 1, 230);
-      over += note(LM2, 'nothing shown yet: retry', 'mint', 0);
-      if (at(1)) over += note(LM, 'text shown: mark it as cut off', 'sand', 1);
-      if (at(2)) over += note(TOP2, 'to continue: a new user message, no prefill', 'violet', 2);
-      if (at(3)) over += note(RB, 'saved after the final event', 'mint', 3);
+      over += note(ML, 'nothing shown yet: retry', 'mint', 0);
+      if (at(1)) over += note(ML2, 'text shown: mark it as cut off', 'sand', 1);
+      if (at(2)) over += note(MR, 'to continue: a new user message, no prefill', 'violet', 2);
+      if (at(3)) over += note(MR2, 'saved after the final event', 'mint', 3);
       if (now(0)) go('am', 'q', 'req', { duration: 1100 });
       if (now(2)) { go('am', 'q', 'req', { duration: 1100 }); trickle('am', 3); }
       if (now(3)) go('ah', 'w', 'write', { duration: 1100 });

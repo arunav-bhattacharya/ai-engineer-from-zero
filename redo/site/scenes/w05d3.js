@@ -3,17 +3,21 @@
    Docs -(U, 8 cells)-> Embedder <-(V, 8)- Person; the map is 14 cells along U, the gate 8 and the vector DB 14.
    The right side changes per step, always along U from the Embedder: a meaning map (steps 0, 1, 4),
    coins (step 2), a size gate and a vector DB (step 3), a test table (step 5). A config form reaches the
-   Embedder along V in step 5.
+   Embedder along V in step 5, 9 cells, the mirror of the test table. The positions below are before each step's shift:
+   every object of a step moves by DX[s] (whole cells) so that the step's chain is centred on the stage; the notes
+   stand in two columns at the same distance either side of the centre. The hourglass is on the centre line below the
+   Embedder, and the MTEB podium is the mirror of the docs.
    Each step is a run of beats (content/w05d3.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var BLUE = '#a9c5e8', ORANGE = '#f3b47f', GREEN = '#b3d79f', VIOLET = '#cbbae6', RED = '#f2a7a0', YEL = '#f6cd82';
-  var O = {
+  var O0 = {
     docs: G.docs(-210, -77), you: G.person(-210, 35), emb: G.embedder(-98, -21),
     map: G.meaningMap(98, 77, 60), coins: G.coins(14, 35, 1), gate: G.gate(14, 35), vdb: G.vdb(98, 77),
-    table: G.table(28, 42, 5, 3), form: G.form(0, -70), vault: G.vault(-322, -21), podium: G.podium(168, -56),
-    glass: G.hourglass(154, 49)
+    table: G.table(28, 42, 5, 3), form: G.form(28, -84), vault: G.vault(-294, -21), podium: G.podium(210, -77),
+    glass: G.hourglass(-98, 91)
   };
+  var DX = [0, 0, 84, 56, -28, 0];  // per step: the chain's middle onto the stage centre
   var STEPS = [
     { t: 'Text in, one vector out', short: 'Prefixes', sec: 0 },
     { t: 'Prefixes tell the model the job', short: 'Price', sec: 1 },
@@ -26,6 +30,8 @@
 
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var O = {};
+    Object.keys(O0).forEach(function (k) { O[k] = Object.assign({}, O0[k], { x: O0[k].x + DX[s] }); });
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var modelB = s === 0 && now(3);
     var useMap = s === 0 || s === 1 || s === 4, useCoins = s === 2, useGate = s === 3 && at(2), useVdb = s === 3;
@@ -96,7 +102,7 @@
     if (useMap) over_ += P({ x: O.map.x + 84, y: O.map.y + 78, text: s === 4 ? 'Lengths, not to scale' : 'Meaning map', tone: 'plain' });
     if (useCoins) over_ += P({ x: O.coins.x, y: O.coins.y + 50, text: 'about $0.16', tone: at(2) ? 'mint' : 'plain' });
     if (s === 2 && at(3)) over_ += P({ x: O.glass.x, y: G.under(O.glass), text: 'Re-embed it all', tone: 'sand' });
-    if (useVdb) over_ += P({ x: O.vdb.x, y: G.under(O.vdb), text: 'pgvector', tone: 'plain' });
+    if (useVdb) over_ += P({ x: O.vdb.x, y: G.under(O.vdb) + 8, text: 'pgvector', tone: 'plain' });
     if (useGate) over_ += P({ x: O.gate.x + 44, y: O.gate.y - 34, text: 'HNSW index', tone: at(3) ? 'mint' : 'danger' });
     if (useTable) over_ += P({ x: O.table.x, y: G.under(O.table), text: 'Your 20 to 50 questions', tone: 'plain' });
     if (useForm) over_ += P({ x: O.form.x + 62, y: O.form.y + 6, text: 'one config', tone: 'mint' });
@@ -108,50 +114,50 @@
     var say = function (x, y, text, tone, tail, k) { return S({ x: x, y: y, text: text, tone: tone, tail: tail, max: 300, enter: now(k) }); };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
-      over_ += note(-60, -150, 'any text in: 768 numbers out', 'violet', 0);
-      if (at(1)) over_ += note(300, -120, 'close meaning: a small angle', 'mint', 1);
-      if (at(2)) over_ += note(300, -80, 'other topic: far away', 'sand', 2);
-      if (modelB) over_ += note(300, -40, 'another model: another space · noise', 'danger', 3);
+      over_ += note(-290, -150, 'any text in: 768 numbers out', 'violet', 0);
+      if (at(1)) over_ += note(290, -150, 'close meaning: a small angle', 'mint', 1);
+      if (at(2)) over_ += note(-290, -116, 'other topic: far away', 'sand', 2);
+      if (modelB) over_ += note(290, -116, 'another model: another space · noise', 'danger', 3);
       if (now(0) || now(1) || now(2)) { go('qe', 'q', 'req', { duration: 900 }); go('em', 'v', 'mine', { duration: 900, delay: 900 }); }
       if (modelB) { go('qe', 'q', 'req', { duration: 900 }); go('em', 'v', 'poison', { duration: 900, delay: 900 }); }
     }
     if (s === 1) {
       over_ += P({ x: -118, y: -80, text: 'search_document: ', tone: 'violet' });
-      if (at(1)) over_ += P({ x: -300, y: 40, text: b < 2 ? 'search_query: ' : 'no prefix', tone: b < 2 ? 'violet' : 'danger' });
-      if (at(2)) over_ += note(300, -80, 'the question drifts away from its chunk', 'danger', 2);
-      if (at(3)) over_ += note(300, -40, 'no error · no warning · worse scores', 'ink', 3);
+      if (at(1)) over_ += P({ x: -280, y: 40, text: b < 2 ? 'search_query: ' : 'no prefix', tone: b < 2 ? 'violet' : 'danger' });
+      if (at(2)) over_ += note(-290, -150, 'the question drifts away from its chunk', 'danger', 2);
+      if (at(3)) over_ += note(290, -150, 'no error · no warning · worse scores', 'ink', 3);
       if (now(0)) { go('de', 'c', 'msg', { duration: 900 }); go('em', 'v', 'mine', { duration: 900, delay: 900 }); }
       if (now(1) || now(2)) { go('qe', 'q', 'req', { duration: 900 }); go('em', 'v', now(2) ? 'poison' : 'mine', { duration: 900, delay: 900 }); }
     }
     if (s === 2) {
-      over_ += note(-60, -150, 'over HTTPS · pay per token', 'violet', 0);
-      if (at(1)) over_ += note(300, -120, '10,000 pages × 800 tokens ≈ 8 million tokens', 'sand', 1);
-      if (at(2)) over_ += note(300, -80, '8 million × $0.02 per million ≈ $0.16', 'mint', 2);
-      if (at(3)) over_ += note(300, -40, 'a new model: embed every chunk again', 'danger', 3);
+      over_ += note(-280, -150, 'over HTTPS · pay per token', 'violet', 0);
+      if (at(1)) over_ += note(280, -150, '10,000 pages × 800 tokens ≈ 8 million tokens', 'sand', 1);
+      if (at(2)) over_ += note(-280, -116, '8 million × $0.02 per million ≈ $0.16', 'mint', 2);
+      if (at(3)) over_ += note(280, -116, 'a new model: embed every chunk again', 'danger', 3);
       if (now(0) || now(1)) go('de', 'c', 'msg', { duration: 1000 });
       if (now(2)) { go('de', 'c', 'msg', { duration: 900 }); go('ec', 'p', 'back', { duration: 900, delay: 900 }); }
     }
     if (s === 3) {
-      over_ += note(300, -120, '4 bytes × 768 + 8 = 3,080 bytes per row', 'violet', 0);
-      if (at(1)) over_ += note(300, -80, '1 million chunks ≈ 3.1 GB · at 1,536: 6.2 GB', 'sand', 1);
-      if (at(2)) over_ += note(300, -40, 'vector: index up to 2,000 · large gives 3,072', 'danger', 2);
-      if (at(3)) over_ += note(300, 0, 'halfvec: 2 bytes, index up to 4,000', 'mint', 3);
+      over_ += note(-280, -150, '4 bytes × 768 + 8 = 3,080 bytes per row', 'violet', 0);
+      if (at(1)) over_ += note(280, -150, '1 million chunks ≈ 3.1 GB · at 1,536: 6.2 GB', 'sand', 1);
+      if (at(2)) over_ += note(-280, -116, 'vector: index up to 2,000 · large gives 3,072', 'danger', 2);
+      if (at(3)) over_ += note(280, -116, 'halfvec: 2 bytes, index up to 4,000', 'mint', 3);
       if (now(0) || now(1)) go('ev', 'v', 'mine', { duration: 1100 });
       if (now(2)) go('eg', 'v', 'poison', { duration: 1100 });
       if (now(3)) { go('eg', 'v', 'mine', { duration: 900 }); go('gv', 'v2', 'mine', { duration: 900, delay: 900 }); }
     }
     if (s === 4) {
-      over_ += note(-60, -150, 'divide [3, 4] by its length 5: [0.6, 0.8]', 'violet', 0);
-      if (at(1)) over_ += note(300, -120, 'length 1: dot product = cosine', 'mint', 1);
-      if (at(2)) over_ += note(300, -80, 'cut short: length below 1', 'danger', 2);
-      if (at(3)) over_ += note(300, -40, 'normalize again: length 1', 'mint', 3);
+      over_ += note(-290, -150, 'divide [3, 4] by its length 5: [0.6, 0.8]', 'violet', 0);
+      if (at(1)) over_ += note(290, -150, 'length 1: dot product = cosine', 'mint', 1);
+      if (at(2)) over_ += note(-290, -116, 'cut short: length below 1', 'danger', 2);
+      if (at(3)) over_ += note(290, -116, 'normalize again: length 1', 'mint', 3);
       if (now(0) || now(2) || now(3)) go('em', 'v', now(2) ? 'poison' : 'mine', { duration: 1100 });
     }
     if (s === 5) {
-      over_ += note(-60, -150, 'data rules first: local, or an approved provider', 'violet', 0);
-      if (at(1)) over_ += note(300, -170, 'a hint, no final answer', 'sand', 1);
-      if (at(2)) over_ += note(250, 110, 'right chunk in the top 5?', 'mint', 2);
-      if (at(3)) over_ += note(300, -130, 'ingest and query: one model, one prefix', 'ink', 3);
+      over_ += note(-270, -150, 'data rules first: local, or an approved provider', 'violet', 0);
+      if (at(1)) over_ += note(270, -150, 'a hint, no final answer', 'sand', 1);
+      if (at(2)) over_ += note(-270, -116, 'right chunk in the top 5?', 'mint', 2);
+      if (at(3)) over_ += note(270, -116, 'ingest and query: one model, one prefix', 'ink', 3);
       if (now(2)) go('et', 't', 'msg', { duration: 1100 });
       if (now(3)) go('fe', 'f', 'msg', { duration: 1100 });
     }
@@ -175,7 +181,7 @@
   window.LESSON_STAGE = {
     id: 'w05d3', title: 'Embedding models', level: 'Beginner',
     legend: [['chunk', '#b3d79f'], ['question', '#f3b47f'], ['vector', '#b79ce6'], ['wrong match', '#f2a7a0']],
-    viewBox: [-399, -188, 880, 365],
+    viewBox: [-440, -188, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

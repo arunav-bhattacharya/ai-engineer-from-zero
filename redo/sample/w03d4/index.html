@@ -3213,7 +3213,11 @@ window.afzCprog = function (n, N, show) {
   // free cells for notes and bubbles (checked against every object's outline)
   var TOP = { x: 0, y: -152 }, TOP2 = { x: 0, y: -118 }, RT = { x: 326, y: -128 }, RT2 = { x: 326, y: -96 }, RM = { x: 326, y: -36 }, RM2 = { x: 326, y: -4 },
     RB = { x: 304, y: 120 }, RB2 = { x: 304, y: 88 }, LM = { x: -322, y: 34 }, LM2 = { x: -322, y: 2 }, CLN = { x: 300, y: -136 }, OAN = { x: 318, y: 118 }, VE = { x: -300, y: 2 }, OLN = { x: -312, y: 84 },
-    BOT = { x: 0, y: 152 }, SAM_SAY = { x: -300, y: -160 }, BOT_SAY = { x: 276, y: -160 };
+    BOT = { x: 0, y: 152 }, RQ1 = { x: 250, y: 56 }, RQ2 = { x: 250, y: 88 }, LT = { x: -300, y: -128 }, SAM_SAY = { x: -300, y: -150 }, BOT_SAY = { x: 290, y: -150 },
+    // mirror pairs: the same row, the same distance left and right of the centre
+    ML = { x: -300, y: -40 }, MR = { x: 300, y: -40 }, NL = { x: -290, y: 0 }, NR = { x: 290, y: 0 }, NL2 = { x: -272, y: 30 }, NR2 = { x: 272, y: 30 }, JL = { x: -300, y: 12 }, JR = { x: 300, y: 12 }, TOPC = { x: 0, y: -128 },
+    UL = { x: -240, y: -150 }, UR = { x: 240, y: -150 }, CL = { x: -300, y: -136 }, CR = { x: 300, y: -136 }, PL = { x: -300, y: 20 }, PR = { x: 300, y: 20 },
+    KL1 = { x: -288, y: -44 }, KR1 = { x: 288, y: -44 }, KL2 = { x: -288, y: -6 }, KR2 = { x: 288, y: -6 }, KL3 = { x: -268, y: 26 }, KR3 = { x: 268, y: 26 };
   var STEPS = [
     { t: 'JSON please, and hope', short: 'A schema', sec: 0 },
     { t: 'Send a schema', short: 'The mask', sec: 0 },
@@ -3266,6 +3270,8 @@ window.afzCprog = function (n, N, show) {
       var o = O[k], y = G.under(o), x = o.x;
       if (check && k === 'app') y = -52;
       if (k === 'gate') { x = -28; y = 100; }  // the gate arm lies under your code, so both names move: yours on top, the check's clear of the queue
+      if (k === 'jobs') y = 161;  // clear of the queue's drum
+      if (k === 'model' && local) x = 200;  // the long name stays clear of the link to your code
       return P({ x: x, y: y, text: names[k], tone: hi[k] ? 'mint' : 'plain' });
     }).join('');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
@@ -3275,38 +3281,38 @@ window.afzCprog = function (n, N, show) {
     if (s === 0) {
       over += say(SAM_SAY, 'Please pay 120.50 on 20 November.', 'ask', 'br', 0);
       over += note(TOP2, 'prompt: "reply in JSON"', 'violet', 0);
-      if (b === 1) { over += say(BOT_SAY, GOOD, 'bot', 'bl', 1, 230); over += note(LM2, 'most replies parse', 'mint', 1); }
+      if (b === 1) { over += say(BOT_SAY, GOOD, 'bot', 'bl', 1, 230); over += note(MR, 'most replies parse', 'mint', 1); }
       if (at(2)) over += say(BOT_SAY, 'Sure! Here it is: ' + GOOD, 'bot', 'bl', 2, 230);
-      if (at(3)) { over += note(LM2, 'json.loads: Expecting value', 'danger', 3); over += note(LM, '1 in 50 fails: many a day', 'sand', 3); }
+      if (at(3)) { over += note(MR, 'json.loads: Expecting value', 'danger', 3); over += note(ML, '1 in 50 fails: many a day', 'sand', 3); }
       if (now(0)) { go('sa', 'm', 'msg', { duration: 1000 }); go('am', 'q', 'req', { duration: 1100, delay: 1000 }); }
       if (now(1)) { go('am', 'r', 'back', { back: true, duration: 1000 }); go('ag', 'o', 'back', { duration: 900, delay: 1000 }); go('gj', 'j', 'write', { duration: 900, delay: 1900 }); }
       if (now(2)) go('am', 'r', 'back', { back: true, duration: 1100 });
       if (now(3)) go('ag', 'x', 'poison', { duration: 1000 });
     }
     if (s === 1) {
-      over += note(TOP2, 'schema: amount is a number, due_date is a string', 'violet', 0);
+      over += note(TOPC, 'schema: amount is a number, due_date is a string', 'violet', 0);
       if (at(1)) over += say(BOT_SAY, GOOD, 'bot', 'bl', 1, 230);
-      if (at(1)) over += note(RM, 'no sentence, no code fence', 'mint', 1);
-      if (at(2)) over += note(LM2, 'a typed PaymentRequest', 'mint', 2);
-      if (at(3)) over += note(LM, 'the same shape, every reply', 'mint', 3);
+      if (at(1)) over += note(NR, 'no sentence, no code fence', 'mint', 1);
+      if (at(2)) over += note(NL, 'a typed PaymentRequest', 'mint', 2);
+      if (at(3)) over += note(NR2, 'the same shape, every reply', 'mint', 3);
       if (now(0)) go('am', 'q', 'req', { duration: 1100 });
       if (now(1)) go('am', 'r', 'back', { back: true, duration: 1100 });
       if (now(2)) { go('ag', 'o', 'back', { duration: 900 }); go('gj', 'j', 'write', { duration: 900, delay: 900 }); }
     }
     if (s === 2) {
-      over += note(RT, 'so far: {"amount": ', 'ink', 0);
+      over += note(UL, 'so far: {"amount": ', 'ink', 0);
       over += note(TOP2, 'each step: score every next token', 'violet', 0);
-      if (at(1)) over += note(RM, '42: allowed', 'mint', 1);
-      if (at(2)) over += note(RM2, '"about": blocked, chance 0', 'danger', 2);
-      if (at(3)) over += note(TOP, 'first call: build the grammar · cached 24 h', 'sand', 3);
+      if (at(1)) over += note(ML, '42: allowed', 'mint', 1);
+      if (at(2)) over += note(MR, '"about": blocked, chance 0', 'danger', 2);
+      if (at(3)) over += note(UR, 'first call: build the grammar · cached 24 h', 'sand', 3);
       if (now(0)) go('am', 'q', 'req', { duration: 1100 });
       if (b === 1 || b === 2) go('am', 't', 'back', { back: true, duration: 1000 });
     }
     if (s === 3) {
-      over += note(TOP2, 'class PaymentRequest(BaseModel)', 'ink', 0);
-      if (at(1)) over += note(CLN, 'messages.parse, then parsed_output', 'violet', 1);
-      if (at(2)) over += note(OAN, 'responses.parse, then output_parsed', 'violet', 2);
-      if (at(3)) over += note(OLN, 'the schema goes in format', 'violet', 3);
+      over += note(CL, 'class PaymentRequest(BaseModel)', 'ink', 0);
+      if (at(1)) over += note(CR, 'messages.parse, then parsed_output', 'violet', 1);
+      if (at(2)) over += note(PR, 'responses.parse, then output_parsed', 'violet', 2);
+      if (at(3)) over += note(PL, 'the schema goes in format', 'violet', 3);
       if (now(1)) { go('am', 'q', 'req', { duration: 1000 }); go('am', 'r', 'back', { back: true, duration: 1000, delay: 1100 }); }
       if (now(2)) { go('ap', 'q', 'req', { duration: 1000 }); go('ap', 'r', 'back', { back: true, duration: 1000, delay: 1100 }); }
       if (now(3)) { go('ao', 'q', 'req', { duration: 1000 }); go('ao', 'r', 'back', { back: true, duration: 1000, delay: 1100 }); }
@@ -3315,19 +3321,19 @@ window.afzCprog = function (n, N, show) {
       over += note(TOP2, 'the schema in the system prompt · temperature 0', 'violet', 0);
       if (b < 2) over += say(BOT_SAY, '{"amount": 120.5}', 'bot', 'bl', 0, 230);
       else over += say(BOT_SAY, GOOD, 'bot', 'bl', 2, 230);
-      if (b === 1) over += note(VE, 'ValidationError: due_date required', 'danger', 1);
-      if (at(2)) over += note(LM2, 'try 2 passes', 'mint', 2);
-      if (at(3)) over += note(LM, 'MAX_TRIES = 3 · log every retry', 'sand', 3);
+      if (b === 1) over += note(JL, 'ValidationError: due_date required', 'danger', 1);
+      if (at(2)) over += note(TOP, 'try 2 passes', 'mint', 2);
+      if (at(3)) over += note(JL, 'MAX_TRIES = 3 · log every retry', 'sand', 3);
       if (now(0)) { go('am', 'q', 'req', { duration: 1000 }); go('am', 'r', 'back', { back: true, duration: 1000, delay: 1100 }); }
       if (now(1)) { go('ag', 'o', 'back', { duration: 900 }); go('am', 'x', 'poison', { duration: 1100, delay: 1000 }); }
       if (now(2)) { go('am', 'r', 'back', { back: true, duration: 1000 }); go('ag', 'o', 'back', { duration: 900, delay: 1000 }); go('gj', 'j', 'write', { duration: 900, delay: 1900 }); }
     }
     if (s === 5) {
       over += say(BOT_SAY, '{"amount": -120.5, "due_date": "2025-11-20"}', 'bot', 'bl', 0, 230);
-      over += note(RM, 'schema: ok', 'mint', 0);
-      if (at(1)) { over += note(RM2, 'refusal: HTTP 200, still billed', 'sand', 1); over += note(TOP, 'max_tokens: JSON cut off · Pay_Bill, not pay_bill', 'sand', 1); }
-      if (at(2)) { over += note(LM2, 'amount must be above zero', 'danger', 2); over += note(LM, 'pay_date is in the past', 'danger', 2); }
-      if (at(3)) over += note(BOT, 'log the raw text next to the object', 'ink', 3);
+      over += note(KR1, 'schema: ok', 'mint', 0);
+      if (at(1)) { over += note(KR2, 'refusal: HTTP 200, still billed', 'sand', 1); over += note(KR3, 'max_tokens: JSON cut off · Pay_Bill, not pay_bill', 'sand', 1); }
+      if (at(2)) { over += note(KL1, 'amount must be above zero', 'danger', 2); over += note(KL2, 'pay_date is in the past', 'danger', 2); }
+      if (at(3)) over += note(KL3, 'log the raw text next to the object', 'ink', 3);
       if (now(0)) go('am', 'r', 'back', { back: true, duration: 1100 });
       if (now(2)) go('ag', 'x', 'back', { duration: 1000 });
     }
@@ -3349,7 +3355,7 @@ window.afzCprog = function (n, N, show) {
   window.LESSON_STAGE = {
     id: 'w03d4', title: 'Structured JSON output', level: 'Beginner',
     legend: [['email', '#efb041', 1], ['request', '#f3b47f'], ['reply', '#9fd28f'], ['payment job', '#5d5466', 1], ['error', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-440, -186, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

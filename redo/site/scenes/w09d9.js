@@ -6,7 +6,8 @@
    - Step 2: the shared state. A form in the middle, one agent on each side, the private scratchpad of billing, and
      the config key that gives billing the user id.
    - Step 3: three handoff shapes side by side: a supervisor fan, a handoff chain and a swarm diamond.
-   - Step 5: the runner, the checkpoints on its V, the approve gate on its U and the payment tool past it.
+   - Step 5: the runner in the middle, you on its -U, the checkpoints on its -V, the approve gate on its U and the
+     payment tool past it. Notes stand in two columns, three on each side.
    A short object (a tool or the gate) sits where its arrow comes in from above, so its name pill never covers the
    arrowhead, and it gets no ring while an arrow lands on it.
    Each step is a run of beats (content/w09d9.tour.json): scene(step, beat) draws the moment a beat is spoken. */
@@ -22,7 +23,7 @@
   ];
   var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
   // notes in a column on the right (x 218 to 418 is free above y -40 in every step)
-  var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 318, y: y }; });
+  var ROW = [[-300, -200], [-300, -170], [-300, -140], [300, -200], [300, -170], [300, -140]].map(function (p) { return { x: p[0], y: p[1] }; });
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
   var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
   var fade = function (svg, on) { return on ? '<g opacity=".35">' + svg + '</g>' : svg; };
@@ -37,9 +38,9 @@
   function links(L, dim) { return Object.keys(L).map(function (k) { return fade(L[k].svg, dim && dim[k]); }).join(''); }
 
   // ---- Steps 0, 3 and 5: the team ----
-  var T = { you: G.person(-308, -84), coord: G.person(-196, -28), help: G.person(-84, -84), docs: G.shelf(28, -140),
-    bill: G.person(-56, 42), find: G.tool(56, -14), gate: G.gate(56, 98), pay: G.tool(168, 42), calls: G.gauge(-308, 28) };
-  var youSay = function (text, now) { return S({ x: -224, y: -170, text: text, from: 'person', tail: 'bl', max: 210, enter: now }); };
+  var T = { you: G.person(-224, -84), coord: G.person(-112, -28), help: G.person(0, -84), docs: G.shelf(112, -140),
+    bill: G.person(28, 42), find: G.tool(140, -14), gate: G.gate(140, 98), pay: G.tool(252, 42), calls: G.gauge(-224, 28) };
+  var youSay = function (text, now) { return S({ x: -140, y: -150, text: text, from: 'person', tail: 'bl', max: 210, enter: now }); };
   // o: act (solid links), hi (rings and mint pills), land (no ring: an arrow lands), dimHelp, open, names, gauge
   function team(o) {
     var act = o.act || {}, hi = o.hi || {}, land = o.land || {}, nm = o.names || {}, dh = o.dimHelp;
@@ -125,7 +126,7 @@
   function enough(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     if (b === 0) {
-      var O = { one: G.person(-84, -28), docs: G.shelf(56, -98), find: G.tool(56, 42), pay: G.tool(-224, 42) };
+      var O = { one: G.person(0, -14), docs: G.shelf(140, -84), find: G.tool(140, 56), pay: G.tool(-140, 56) };
       var L = { od: D.Connect(O.one, O.docs, { id: 'od', heads: 'both' }), of: D.Connect(O.one, O.find, { id: 'of', heads: 'both' }) };
       L.op = D.Connect(O.one, O.pay, { id: 'op', variant: 'dashed' });
       var k0 = kit(); k0.go('od', 'q', 'req', { duration: 900 }); k0.go('od', 'a', 'back', { back: true, delay: 1000, duration: 900 });
@@ -149,7 +150,7 @@
   }
 
   // ---- Step 1: the shared state ----
-  var M = { coord: G.person(-140, -84), state: G.form(0, -14), help: G.person(-140, 56), bill: G.person(140, 56), pad: G.ledger(28, 112), key: G.key(252, 112) };
+  var M = { coord: G.person(-140, -98), state: G.form(0, -28), help: G.person(-140, 42), bill: G.person(140, 42), pad: G.ledger(28, 98), key: G.key(252, 98) };
   function shared(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var hi = [{ state: 1 }, { coord: 1 }, { pad: 1, bill: 1 }, { key: 1 }][b];
@@ -226,7 +227,7 @@
   }
 
   // ---- Step 4: a pause that survives a crash ----
-  var R = { you: G.person(-280, -70), app: G.app(-168, -14), log: G.ledger(-280, 42), gate: G.gate(-56, 42), pay: G.tool(56, -14) };
+  var R = { you: G.person(-112, -42), app: G.app(0, 14), log: G.ledger(-112, 70), gate: G.gate(112, 70), pay: G.tool(224, 14) };
   function crash(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var down = b < 2;
@@ -244,7 +245,7 @@
     var over = name(R.you, 'You') + name(R.app, down ? 'Runner: stopped' : 'Runner: t-water', down ? 'danger' : 'mint') +
       name(R.log, 'Checkpoints: t-water', at(1) ? 'mint' : 'plain') + name(R.gate, at(3) ? 'Approve: yes' : 'Approve: waiting', b === 0 ? 'sand' : at(3) ? 'mint' : 'plain') +
       name(R.pay, 'Payment tool');
-    if (now(3)) over += S({ x: -196, y: -152, text: 'Yes.', from: 'person', tail: 'bl', enter: true });
+    if (now(3)) over += S({ x: -28, y: -124, text: 'Yes.', from: 'person', tail: 'bl', enter: true });
     over += note(b, 0, ROW[0], 'Waiting for a yes, then Ctrl+C', 'danger');
     if (at(1)) over += note(b, 1, ROW[1], 'Saved after every step', 'mint');
     if (at(2)) over += note(b, 2, ROW[2], 'Same thread id: the same pause', 'violet');
@@ -285,7 +286,7 @@
   window.LESSON_STAGE = {
     id: 'w09d9', title: 'Build a multi-agent system', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['docs or tool result', '#9fd28f'], ['ticket or note', '#b79ce6'], ['payment or save', '#5d5466', 1], ['error', '#e5534b', 1]],
-    viewBox: [-424, -223, 880, 412],
+    viewBox: [-440, -232, 880, 412],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

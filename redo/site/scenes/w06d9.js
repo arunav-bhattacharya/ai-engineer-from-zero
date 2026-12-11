@@ -1,22 +1,23 @@
 /* w06d9 · RAG beyond text: tables, SQL and images: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   Your app is the hub: Customer -(U, 8 cells)-> App, App -(V, 8)-> LLM.
-   The SQL path runs along U: App -(U, 5)-> Check (wall 1) -(U, 7)-> Read-only views. The vault with the card table
-   stands beside the views with no link: no view exposes it.
-   The vector index sits on -V from the app (8 cells). In steps 5 and 6 a fee table or a picture stands on U before it.
-   A gold set (step 4) and a stopwatch (step 3) stand on free cells.
+   Your app is the hub of an X, every link 8 cells: Customer -(U)-> App -(U)-> Check (wall 1) -(U)-> Read-only views
+   on one line, and LLM -(-V)-> App -(-V, 16)-> Vector index on the other. In steps 5 and 6 a fee table or a picture
+   stands on U before the index; the vault with the card table mirrors it beside the views (V, no link: no view exposes it).
+   The gold set (step 4) mirrors the vault, on the left (no link). Notes stand in two columns at x -280 and 280 on the
+   same rows; a note too wide for a column stands centred above your app (CTOP).
    Each step is a run of beats (content/w06d9.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
-    cust: G.person(-112, -56), app: G.app(0, 0), llm: G.model(112, -56),
-    gate: G.gate(70, 35), db: { x: 168, y: 84, a: 34, t: 30 }, vault: G.vault(266, 35),
-    vdb: G.vdb(-112, 56), fee: G.table(-224, 0, 3, 3), pic: G.photo(-224, 0),
-    gold: G.table(-266, -91, 3, 3), watch: G.stopwatch(308, 112)
+    cust: G.person(-112, -84), app: G.app(0, -28), llm: G.model(112, -84),
+    gate: G.gate(112, 28), db: { x: 224, y: 84, a: 34, t: 30 }, vault: G.vault(336, 28),
+    vdb: G.vdb(-224, 84), fee: G.table(-336, 28, 3, 3), pic: G.photo(-336, 28),
+    gold: G.table(-336, 28, 3, 3), watch: G.stopwatch(308, 112)
   };
   // free cells for notes and bubbles (checked against every object's outline)
-  var CUST_SAY = { x: -330, y: -150 }, TOP = { x: 40, y: -150 }, TOP2 = { x: 40, y: -118 },
-    RIGHT = { x: 280, y: -60 }, RIGHT2 = { x: 280, y: -28 }, LOW = { x: -190, y: 150 },
-    LEFT = { x: -300, y: -10 }, LEFT2 = { x: -300, y: 22 };
+  var CUST_SAY = { x: -300, y: -150 }, TOP = { x: 40, y: -150 }, TOP2 = { x: 40, y: -118 }, CTOP = { x: 0, y: -150 },
+    RIGHT = { x: 280, y: -60 }, RIGHT2 = { x: 280, y: -28 }, LOW = { x: 0, y: 150 },
+    LEFTUP = { x: -280, y: -60 }, LEFT = { x: -280, y: -10 }, LEFT2 = { x: -280, y: 22 };   // LEFTUP mirrors RIGHT
+  var CL = function (i) { return { x: -280, y: -150 + i * 32 }; }, CR = function (i) { return { x: 280, y: -150 + i * 32 }; };   // the two columns
   var NAMES = { cust: 'Customer', app: 'Your app', llm: 'LLM', gate: 'Check (wall 1)', db: 'Read-only views',
     vault: 'payment_methods', vdb: 'Vector index', fee: 'Fee table in a PDF', pic: 'Chart or scan', gold: 'gold.jsonl', watch: '2 s, 50 rows' };
   var STEPS = [
@@ -35,17 +36,17 @@
     [['llm'], ['db'], ['gold']], [['fee'], ['fee'], ['vdb']], [['pic'], ['llm'], ['vdb'], ['vdb']]];
 
   // Step 3 shows the four walls as a stack of layers (iso, on the floor): a query passes them top to bottom.
-  // The bottom slab sits on the grid node (-196, 56); 35 px between slabs. One wall lights up per beat.
+  // The bottom slab sits on the grid node (-224, 70); 35 px between slabs. One wall lights up per beat.
   function wallStack(b) {
     var W = [['Wall 1: sqlglot allows one SELECT on the three views, and adds a LIMIT', 'blue'],
       ['Wall 2: a read-only connection, mode=ro', 'purple'], ['Wall 3: an authorizer allows reads only', 'green'],
       ['Wall 4: the query stops after 2 seconds, at most 50 rows', 'yellow']];
-    var St = { x: -196, y: -49, t: 10, gap: 25, hot: b, side: 'right',
+    var St = { x: -224, y: -35, t: 10, gap: 25, hot: b, side: 'right',
       layers: W.map(function (w, i) { return { name: w[0], mat: w[1], tone: i < b ? 'mint' : 'plain' }; }) };
-    var x = St.x, y0 = -168, y1 = G.stackY(St, b) - 4, bad = b === 0;
+    var x = St.x, y0 = -154, y1 = G.stackY(St, b) - 4, bad = b === 0;
     var links = '<path id="drop" d="M' + x + ' ' + y0 + ' V' + y1 + '" fill="none" stroke="none"/>';
-    var over = P({ x: x, y: -178, text: bad ? 'DELETE FROM payments' : 'SELECT from the model', tone: bad ? 'danger' : 'plain' });
-    if (bad) over += '<g class="ido-enter">' + P({ x: x - 150, y: -112, text: 'stopped at wall 1', tone: 'danger' }) + '</g>';
+    var over = P({ x: x, y: -154, text: bad ? 'DELETE FROM payments' : 'SELECT from the model', tone: bad ? 'danger' : 'plain' });
+    if (bad) over += '<g class="ido-enter">' + P({ x: x - 120, y: -98, text: 'stopped at wall 1', tone: 'danger' }) + '</g>';
     return { links: links, ents: D.Stack(St), packets: K({ id: 'q', kind: bad ? 'poison' : 'req' }), over: over, anims: [['drop', 'q', { duration: 1100 }]],
       label: 'Four walls as a stack of layers. A query from the model passes them top to bottom. Wall 1: sqlglot allows one SELECT on the three views and adds a LIMIT; it stops a DELETE. Wall 2: a read-only connection. Wall 3: an authorizer allows reads only. Wall 4: the query stops after 2 seconds, and the code reads at most 50 rows.' };
   }
@@ -82,7 +83,8 @@
     var over = Object.keys(NAMES).map(function (k) {
       if ((k === 'fee' && !hasFee) || (k === 'pic' && !hasPic) || (k === 'gold' && !hasGold) || (k === 'watch' && !hasWatch)) return '';
       var o = O[k], tone = hi[k] ? 'mint' : k === 'vault' ? 'danger' : 'plain';
-      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
+      // the VectorDB drawing reaches about 10 px lower than geo.under allows for: its name goes 10 px lower, clear of it
+      return P({ x: o.x, y: G.under(o, k === 'vdb' ? 10 : 0), text: NAMES[k], tone: tone });
     }).join('');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 190, enter: now(k) }); };
@@ -92,18 +94,18 @@
       go(b2, 'r2', kind || 'back', { duration: 800, back: true, delay: 1600 }); go(a, 'r', kind || 'back', { duration: 800, back: true, delay: 2400 }); };
     if (s === 0) {
       over += say(CUST_SAY, 'How much did I pay last month?', 'ask', 0);
-      if (at(1)) over += note(LOW, 'top 3 rows of the 5 that match: a sample', 'violet', 1);
-      if (at(2)) over += note(TOP, 'the sum of 3 rows: a wrong total, said with confidence', 'danger', 2);
-      if (at(3)) over += note(TOP2, 'text-to-SQL: write, run, answer', 'mint', 3);
+      if (at(1)) over += note(LEFTUP, 'top 3 rows of the 5 that match: a sample', 'violet', 1);
+      if (at(2)) over += note(CTOP, 'the sum of 3 rows: a wrong total, said with confidence', 'danger', 2);
+      if (at(3)) over += note(RIGHT, 'text-to-SQL: write, run, answer', 'mint', 3);
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) { go('av', 'q', 'req', { duration: 900 }); go('av', 'h', 'heavy', { duration: 900, back: true, delay: 900 }); }
       if (now(3)) { go('al', 'p', 'msg', { duration: 900 }); go('al', 'r', 'back', { duration: 900, back: true, delay: 900 }); trip('ag', 'gd'); }
     }
     if (s === 1) {
-      over += note(TOP, 'v_payments · v_bills · v_accounts', 'sand', 0);
-      over += note(TOP2, 'one line per view, real sample values: POSTED', 'mint', 0);
-      if (at(1)) over += note(LOW, 'AutoPay question: only v_accounts', 'violet', 1);
-      if (at(2)) over += note(RIGHT, 'card digits: no view exposes them', 'danger', 2);
+      over += note(CL(0), 'v_payments · v_bills · v_accounts', 'sand', 0);
+      over += note(CR(0), 'one line per view, real sample values: POSTED', 'mint', 0);
+      if (at(1)) over += note(CL(1), 'AutoPay question: only v_accounts', 'violet', 1);
+      if (at(2)) over += note(CR(1), 'card digits: no view exposes them', 'danger', 2);
       if (now(0)) go('al', 'p', 'msg');
     }
     if (s === 2) {
@@ -116,24 +118,24 @@
       if (now(1) || now(2)) trip('ag', 'gd');
     }
     if (s === 3) {
-      over += note(TOP, 'try 1 failed: no such column: amount_due', 'danger', 0);
-      if (at(1)) over += note(TOP2, 'try 2 ran: City Power · stop after 3 tries', 'mint', 1);
-      if (at(2)) over += note(LEFT, 'runs, and wrong: no error comes back', 'danger', 2);
-      if (at(2)) over += note(LEFT2, 'compare the rows with the gold query', 'mint', 2);
+      over += note(CL(0), 'try 1 failed: no such column: amount_due', 'danger', 0);
+      if (at(1)) over += note(CR(0), 'try 2 ran: City Power · stop after 3 tries', 'mint', 1);
+      if (at(2)) over += note(CL(1), 'runs, and wrong: no error comes back', 'danger', 2);
+      if (at(2)) over += note(CR(1), 'compare the rows with the gold query', 'mint', 2);
       if (now(0)) { go('gd', 'e', 'poison', { back: true, duration: 900 }); go('al', 'p', 'msg', { duration: 900, delay: 900 }); }
       if (now(1)) trip('ag', 'gd');
     }
     if (s === 4) {
-      over += note(TOP, 'flat text: 2.9% no longer lines up with Debit card', 'danger', 0);
-      if (at(1)) over += note(LOW, 'markdown or HTML · the whole table in one chunk', 'mint', 1);
-      if (at(2)) over += note(TOP2, 'a one-line summary on top · data to add up goes to SQL', 'violet', 2);
+      over += note(CL(1), 'flat text: 2.9% no longer lines up with Debit card', 'danger', 0);
+      if (at(1)) over += note(CR(1), 'markdown or HTML · the whole table in one chunk', 'mint', 1);
+      if (at(2)) over += note(CTOP, 'a one-line summary on top · data to add up goes to SQL', 'violet', 2);
       if (now(1) || now(2)) go('sv', 'w', 'write');
     }
     if (s === 5) {
-      over += note(TOP, 'charts, scans and screenshots: no text to extract', 'sand', 0);
-      if (at(1)) over += note(LOW, 'caption: a vision model writes a description', 'mint', 1);
-      if (at(2)) over += note(TOP2, 'multimodal: images and text in one space · ColPali: a vector per patch', 'violet', 2);
-      if (at(3)) over += note(RIGHT, 'late interaction: best patch per word', 'mint', 3);
+      over += note(CL(1), 'charts, scans and screenshots: no text to extract', 'sand', 0);
+      if (at(1)) over += note(CR(1), 'caption: a vision model writes a description', 'mint', 1);
+      if (at(2)) over += note(CTOP, 'multimodal: images and text in one space · ColPali: a vector per patch', 'violet', 2);
+      if (at(3)) over += note(CL(2), 'late interaction: best patch per word', 'mint', 3);   // the extra note: the side with fewer objects
       if (now(1) || now(2)) go('sv', 'w', 'write');
       if (now(3)) { go('av', 'q', 'req', { duration: 900 }); go('av', 'h', 'heavy', { duration: 900, back: true, delay: 900 }); }
     }
@@ -154,7 +156,7 @@
   window.LESSON_STAGE = {
     id: 'w06d9', title: 'RAG beyond text: tables, SQL and images', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['prompt', '#efb041', 1], ['row sample', '#e8834d', 1], ['error', '#e5534b', 1], ['chunk', '#5d5466', 1]],
-    viewBox: [-453, -194, 880, 365],
+    viewBox: [-440, -186, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

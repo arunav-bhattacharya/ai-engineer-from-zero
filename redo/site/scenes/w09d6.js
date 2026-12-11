@@ -1,11 +1,12 @@
 /* w09d6 · Frameworks tour: the lesson stage. Iso first, with one flat step:
    - Iso (steps 1 to 5 and 7), on the floor grid (x = 14i, y = 7j, i + j even), links only along U and V.
-     Steps 1 and 7: the agent loop in the middle, the model on -U, a gate then the billpay tools on U, and on V and -V
-     the parts that a framework packages (step 1) or the parts that stay yours (step 7). A request log hangs off the
-     model on -V.
+     Steps 1 and 7: a mirror about the agent loop. The model on -U and, on V, the refunds agent (step 1) or evals
+     (step 7), 5 cells each; the state or Temporal on -V and the gate on U, 4 cells each. A request log hangs off the
+     model on -V, and its mirror, the billpay tools, off the gate on V.
      Steps 2 and 3: the LangGraph graph, three nodes on U (propose, approve, pay), the checkpointer on the -V of
      approve and the user (step 2) or pending.log (step 3) on its V.
      Step 4: two clusters, the OpenAI Agents SDK on the left and the Claude Agent SDK on the right, gates 6 cells out.
+     Notes stand in two columns, three on each side.
      Step 5: a Quarkus service with its model, its tools, Google ADK and, last, a Temporal server.
    - Flowchart (step 6): five questions, six stacks. Three or more branches, more than iso can show clearly.
    Each step is a run of beats (content/w09d6.tour.json): scene(step, beat) draws the moment a beat is spoken. */
@@ -22,7 +23,7 @@
   ];
   var NB = [4, 4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
   // notes in a column on the right (x 218 to 418 is free in every iso step but step 4)
-  var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 318, y: y }; });
+  var ROW = [[-300, -200], [-300, -170], [-300, -140], [300, -200], [300, -170], [300, -140]].map(function (p) { return { x: p[0], y: p[1] }; });
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
   var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
   function kit() {
@@ -35,8 +36,8 @@
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
 
   // ---- Steps 0 and 6: the loop in the middle ----
-  var W = { bot: G.person(0, -14), llm: G.model(-112, -70), gate: G.gate(84, 28), tool: G.tool(168, 70), rcpt: G.receipt(-224, -14),
-    state: G.ledger(-112, 42), mate: G.person(168, -98), srv: { x: -112, y: 42, a: 40, t: 30 }, eval: G.scales(168, -98) };
+  var W = { bot: G.person(0, -14), llm: G.model(-140, -84), gate: G.gate(112, 42), tool: G.tool(252, -28), rcpt: G.receipt(-252, -28),
+    state: G.ledger(-112, 42), mate: G.person(140, -84), srv: { x: -112, y: 42, a: 40, t: 30 }, eval: G.scales(140, -84) };
   function middle(s, b) {
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; }, last = s === 6;
     var parts = last || at(1);
@@ -156,7 +157,7 @@
   }
 
   // ---- Step 3: two vendor SDKs ----
-  var V = { user: G.person(-392, -112), guard: G.gate(-308, -70), tri: G.person(-224, -28), ref: G.person(-112, 28), tool: G.tool(-112, -84),
+  var V = { user: G.person(-364, -112), guard: G.gate(-280, -70), tri: G.person(-196, -28), ref: G.person(-84, 28), tool: G.tool(-84, -84),
     cl: G.person(112, 0), g1: G.gate(224, 56), files: G.docs(308, 98), g2: G.gate(224, -56), sh: G.app(308, -98) };
   function sdks(b) {
     var now = function (k) { return b === k; }, right = b >= 2;
@@ -185,13 +186,13 @@
       D.Person({ x: V.cl.x, y: V.cl.y, role: 'bot', face: 'right', highlight: hi.cl }) +
       D.Gate({ x: V.g1.x, y: V.g1.y, state: 'open', highlight: hi.g1 }) +
       D.Docs({ x: V.files.x, y: V.files.y, count: 3 }), dr);
-    var over = '<g opacity="' + (right ? .55 : 1) + '">' + P({ x: -252, y: -198, text: 'OpenAI Agents SDK', tone: 'ink' }) +
+    var over = '<g opacity="' + (right ? .55 : 1) + '">' + P({ x: -224, y: -198, text: 'OpenAI Agents SDK', tone: 'ink' }) +
       name(V.user, 'User') + name(V.guard, 'Guardrail', hi.guard ? 'mint' : 'plain') + name(V.tri, 'Triage agent', hi.tri ? 'mint' : 'plain') +
       name(V.ref, 'Refunds agent', hi.ref ? 'mint' : 'plain') + name(V.tool, 'needs_approval', hi.tool ? 'mint' : 'plain') + '</g>' +
       '<g opacity="' + (right ? 1 : .55) + '">' + P({ x: 150, y: -198, text: 'Claude Agent SDK', tone: 'ink' }) +
       name(V.cl, 'Claude Code loop', hi.cl ? 'mint' : 'plain') + name(V.g1, 'Permission', hi.g1 ? 'mint' : 'plain') +
       name(V.g2, 'Hook', hi.g2 ? 'mint' : 'plain') + name(V.files, 'Repo files') + name(V.sh, 'Shell') + '</g>';
-    var NL = [[-252, -164], [-252, -134]], NR = [[150, -164], [150, -134]];
+    var NL = [[-224, -164], [-224, -134]], NR = [[150, -164], [150, -134]];
     over += note(b, 0, { x: NL[0][0], y: NL[0][1] }, 'Handoff: a tool for the model', 'violet');
     if (b >= 1) over += note(b, 1, { x: NL[1][0], y: NL[1][1] }, 'Guardrails fail fast', 'violet');
     if (b >= 2) over += note(b, 2, { x: NR[0][0], y: NR[0][1] }, 'Reads, edits, shell commands', 'violet');

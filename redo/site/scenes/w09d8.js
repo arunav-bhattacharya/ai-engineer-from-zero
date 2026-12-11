@@ -4,7 +4,8 @@
      tool in a zigzag (U, U, V, V, U). A short object gets no ring while an arrow lands on it, so the arrowhead shows. In step 5 a gauge beside the clerk is its step cap.
      Step 2: a CrewAI crew. Task 1, the clerk, task 2, the planner and the proposal in a zigzag; the read tool on V.
      Step 3: a group chat. The shared chat in the middle, one agent on each side, the selection rule and the stop rule.
-     Step 6: one request, four builds: four receipts along V, one for each build.
+     Step 6: one request, four builds: four receipts along V about the centre, one for each build, the request above.
+     Notes stand in two columns, three on each side.
    - Flowchart (step 7): three questions, four answers. Three branches, more than iso can show clearly.
    Each step is a run of beats (content/w09d8.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
@@ -20,7 +21,7 @@
   ];
   var NB = [4, 4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
   // notes in a column on the right (x 218 to 418 is free in every iso step)
-  var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 318, y: y }; });
+  var ROW = [[-300, -200], [-300, -170], [-300, -140], [300, -200], [300, -170], [300, -140]].map(function (p) { return { x: p[0], y: p[1] }; });
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
   var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
   var bot = function (o, h, enter) { return D.Person({ x: o.x, y: o.y, role: 'bot', face: 'right', highlight: h, enter: enter }); };
@@ -113,7 +114,7 @@
   }
 
   // ---- Step 1: a CrewAI crew ----
-  var C = { t1: G.form(-280, -70), clerk: G.person(-168, -14), t2: G.form(-56, -70), plan: G.person(56, -14), out: G.receipt(168, -70), rt: G.tool(-280, 42) };
+  var C = { t1: G.form(-224, -42), clerk: G.person(-112, 14), t2: G.form(0, -42), plan: G.person(112, 14), out: G.receipt(224, -42), rt: G.tool(-224, 70) };
   function crew(b) {
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var hi = [{ clerk: 1, plan: 1 }, { t1: 1, clerk: 1 }, { t2: 1, plan: 1 }, { out: 1 }][b];
@@ -181,7 +182,7 @@
   }
 
   // ---- Step 5: one request, four builds ----
-  var B = [G.receipt(-252, 84), G.receipt(-140, 28), G.receipt(-28, -28), G.receipt(84, -84)];
+  var B = [G.receipt(-168, 70), G.receipt(-56, 14), G.receipt(56, -42), G.receipt(168, -98)];
   var BN = ['Your loop', 'LangGraph', 'CrewAI crew', 'Group chat'];
   function four(b) {
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
@@ -192,7 +193,7 @@
       ents += D.Receipt({ x: B[i].x, y: B[i].y, lines: i === 2 ? 6 : 3, total: '3 calls', highlight: h, enter: now(i) });
       over += name(B[i], BN[i] + ': 3 calls', h ? (b === 3 && i === 2 ? 'danger' : 'mint') : 'plain');
     }
-    over += S({ x: -250, y: -150, text: 'Pay my power bill in full on its due date.', from: 'person', tail: 'none', enter: now(0) });
+    over += S({ x: 0, y: -186, text: 'Pay my power bill in full on its due date.', from: 'person', tail: 'none', enter: now(0) });
     over += note(b, 0, ROW[0], 'Your loop: every prompt is yours', 'mint');
     if (at(1)) over += note(b, 1, ROW[1], 'LangGraph: a pause for approval', 'violet');
     if (at(2)) over += note(b, 2, ROW[2], 'Crew: plus its task wording', 'sand');

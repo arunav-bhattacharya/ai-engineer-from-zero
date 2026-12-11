@@ -3135,19 +3135,21 @@ window.afzCprog = function (n, N, show) {
    Your app is the hub: Customer -(-V, 8 cells)-> App, App -(U, 8)-> LLM.
    Retrieval is a diamond on the left: App -(-U, 7)-> Filter by user -(-V, 7)-> Hybrid search,
    and Hybrid search -(U, 7)-> Reranker -(V, 7)-> App, a path used only when RERANK=1.
-   The log book sits under the app with no link: the app writes one line per turn. A table (step 5) and a
-   stopwatch (step 6) stand on free cells.
+   The log book sits under the app with no link: the app writes one line per turn. The table (step 5) and the
+   stopwatch (step 6) stand on the centre line above the app. The viewBox centres the composition (x = 40); notes stand
+   in two rows over it at x -220, 40 and 300, and a pair of bottom corners mirrors about the centre.
    Each step is a run of beats (content/w06d6.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
     app: G.app(84, 0), cust: G.person(196, -56), llm: G.model(196, 56),
     gate: G.gate(-14, -49), vdb: G.vdb(-112, 0), rr: G.funnel(-14, 49),
-    log: G.ledger(84, 112), tbl: G.table(-266, -91, 3, 3), watch: G.stopwatch(308, 98)
+    log: G.ledger(84, 112), tbl: G.table(84, -98, 3, 3), watch: G.stopwatch(84, -84)
   };
   // free cells for notes and bubbles (checked against every object's outline)
-  var CUST_SAY = { x: 316, y: -150 }, BOT_SAY = { x: 316, y: -88 }, TOP = { x: 40, y: -150 }, TOP2 = { x: 40, y: -118 },
-    LEFT = { x: -310, y: 0 }, LEFT2 = { x: -310, y: 34 }, LEFT3 = { x: -310, y: 68 }, RIGHT = { x: 300, y: 150 }, POOL = { x: -170, y: 112 };
+  var CUST_SAY = { x: 316, y: -150 }, BOT_SAY = { x: 316, y: -88 };
+  var T = function (r, c) { return { x: 40 + 260 * c, y: -158 + 28 * r }; },   // two rows over the objects; c = -1, 0, 1
+    BL = { x: -260, y: 152 }, BR = { x: 340, y: 152 };                         // the bottom corners, a mirror pair
   var NAMES = { app: 'Your app', cust: 'Customer', llm: 'LLM', gate: 'Filter by user', vdb: 'Hybrid search', rr: 'Reranker',
     log: 'rag/log.jsonl', tbl: 'compare.py', watch: 'seconds' };
   var STEPS = [
@@ -3194,57 +3196,58 @@ window.afzCprog = function (n, N, show) {
     var over = Object.keys(NAMES).map(function (k) {
       if ((k === 'tbl' && !hasTbl) || (k === 'watch' && !(hasWatch && b >= 2))) return '';
       var o = O[k], tone = hi[k] ? 'mint' : 'plain';
-      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
+      // the VectorDB drawing reaches about 10 px lower than geo.under allows for: its name goes 10 px lower, clear of it
+      return P({ x: o.x, y: G.under(o, k === 'vdb' ? 10 : 0), text: NAMES[k], tone: tone });
     }).join('');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 190, enter: now(k) }); };
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
-      over += note(TOP, 'six pieces, each tested alone · one turn runs them all', 'sand', 0);
+      over += note(T(0, 0), 'six pieces, each tested alone · one turn runs them all', 'sand', 0);
       if (at(1)) over += say(CUST_SAY, 'and on weekends?', 'ask', 1);
-      if (at(2)) over += note(RIGHT, 'rewrite.py: a standalone question', 'violet', 2);
-      if (at(3)) over += note(TOP2, 'search: "Do payments made on weekends post the same day?"', 'mint', 3);
+      if (at(2)) over += note(T(0, -1), 'rewrite.py: a standalone question', 'violet', 2);
+      if (at(3)) over += note(T(1, 0), 'search: "Do payments made on weekends post the same day?"', 'mint', 3);
       if (now(1)) go('ca', 'q', 'req');
       if (now(2)) { go('al', 'p', 'msg', { duration: 900 }); go('al', 'r', 'back', { duration: 900, back: true, delay: 900 }); }
       if (now(3)) go('ag', 'q', 'req');
     }
     if (s === 1) {
-      over += note(TOP, 'user: cust-1001 (customer)', 'sand', 0);
-      if (at(1)) over += note(LEFT, 'BM25 + vectors, fused by RRF', 'violet', 1);
-      if (at(2)) over += note(TOP2, 'gate 1: best_cos 0.71, above MIN_SCORE', 'mint', 2);
-      if (at(2)) over += note(RIGHT, 'nothing close: refuse, no model call', 'danger', 2);
+      over += note(T(0, -1), 'user: cust-1001 (customer)', 'sand', 0);
+      if (at(1)) over += note(T(0, 1), 'BM25 + vectors, fused by RRF', 'violet', 1);
+      if (at(2)) over += note(T(1, -1), 'gate 1: best_cos 0.71, above MIN_SCORE', 'mint', 2);
+      if (at(2)) over += note(T(1, 1), 'nothing close: refuse, no model call', 'danger', 2);
       if (now(0)) go('ag', 'q', 'req');
       if (now(1)) { go('gv', 'q2', 'req', { duration: 900 }); go('gv', 'h', 'heavy', { duration: 900, back: true, delay: 900 }); }
     }
     if (s === 2) {
-      over += note(TOP, 'RERANK=1: a pool of 20', 'sand', 0);
-      if (at(1)) over += note(POOL, 'the best 4 of 20', 'mint', 1);
-      if (at(2)) over += note(RIGHT, 'no reranker: a pool of 4 only', 'violet', 2);
+      over += note(T(0, 0), 'RERANK=1: a pool of 20', 'sand', 0);
+      if (at(1)) over += note(BL, 'the best 4 of 20', 'mint', 1);
+      if (at(2)) over += note(BR, 'no reranker: a pool of 4 only', 'violet', 2);
       if (now(0)) go('vr', 'h', 'heavy');
       if (now(1)) go('ra', 'h4', 'heavy');
     }
     if (s === 3) {
-      over += note(RIGHT, 'cited: cutoff-times.md#1', 'mint', 0);
-      if (at(1)) over += note(TOP, 'gate 2: every cited id came from search', 'mint', 1);
-      if (at(1)) over += note(TOP2, 'no ids, or unknown ids: a refusal', 'danger', 1);
-      if (at(2)) over += note(LEFT, 'answer() returns (text, hits), as before', 'sand', 2);
+      over += note(T(0, 1), 'cited: cutoff-times.md#1', 'mint', 0);
+      if (at(1)) over += note(T(1, -1), 'gate 2: every cited id came from search', 'mint', 1);
+      if (at(1)) over += note(T(1, 1), 'no ids, or unknown ids: a refusal', 'danger', 1);
+      if (at(2)) over += note(T(0, -1), 'answer() returns (text, hits), as before', 'sand', 2);
       if (now(0)) { go('al', 'p', 'msg', { duration: 900 }); go('al', 'r', 'back', { duration: 900, back: true, delay: 900 }); }
       if (now(2)) go('ca', 'a', 'back', { back: true });
     }
     if (s === 4) {
-      over += note(TOP, 'v1 vector · v2 hybrid · v2 rerank, on the same questions', 'sand', 0);
-      if (at(1)) over += note(LEFT, 'first right chunk: rank 1, rank 2, none', 'violet', 1);
-      if (at(1)) over += note(LEFT2, 'hit@4 = 2 of 3, about 0.67', 'mint', 1);
-      if (at(2)) over += note(LEFT3, 'MRR = (1 + 0.5 + 0) / 3 = 0.5', 'mint', 2);
+      over += note(T(0, 0), 'v1 vector · v2 hybrid · v2 rerank, on the same questions', 'sand', 0);
+      if (at(1)) over += note(T(1, -1), 'first right chunk: rank 1, rank 2, none', 'violet', 1);
+      if (at(1)) over += note(BL, 'hit@4 = 2 of 3, about 0.67', 'mint', 1);
+      if (at(2)) over += note(BR, 'MRR = (1 + 0.5 + 0) / 3 = 0.5', 'mint', 2);
       if (now(0)) { go('gv', 'q', 'req', { duration: 900 }); go('gv', 'h', 'heavy', { duration: 900, back: true, delay: 900 }); }
     }
     if (s === 5) {
-      over += note(TOP, 'one JSON line per turn', 'sand', 0);
-      if (at(1)) over += note(LEFT, 'question and search: the rewrite', 'violet', 1);
-      if (at(1)) over += note(LEFT2, 'best_cos: the gate 1 threshold', 'violet', 1);
-      if (at(1)) over += note(LEFT3, 'cited and note: what the answer used', 'violet', 1);
-      if (at(2)) over += note(TOP2, 'seconds: the cost of each feature', 'mint', 2);
+      over += note(T(0, 1), 'one JSON line per turn', 'sand', 0);
+      if (at(1)) over += note(T(1, -1), 'question and search: the rewrite', 'violet', 1);
+      if (at(1)) over += note(T(1, 0), 'best_cos: the gate 1 threshold', 'violet', 1);
+      if (at(1)) over += note(T(1, 1), 'cited and note: what the answer used', 'violet', 1);
+      if (at(2)) over += note(T(0, -1), 'seconds: the cost of each feature', 'mint', 2);
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
       label: 'The upgraded bot, on an isometric floor. A customer asks your app. The app rewrites the question with the LLM, filters chunks by user, runs hybrid search and, with RERANK=1, a reranker. The LLM answers with chunk ids, and the app checks them. A log book under the app gets one line per turn.' };
@@ -3264,7 +3267,7 @@ window.afzCprog = function (n, N, show) {
   window.LESSON_STAGE = {
     id: 'w06d6', title: 'Build: improve your bot', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['prompt', '#efb041', 1], ['chunk list', '#e8834d', 1]],
-    viewBox: [-451, -182, 880, 365],
+    viewBox: [-400, -182, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

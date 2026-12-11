@@ -3211,13 +3211,16 @@ bot&amp;gt; Your payment is scheduled.
 <script>/* w08d9 · LangGraph hands-on: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    The agent node (the model) sits where two axis lines cross. The customer is 12 cells up the -U line, with route (a signpost)
    halfway, at 6 cells. Tools sit 7 cells along V, approve (a gate) 7 cells along U, and check (a funnel) 7 cells along -V.
-   approve reaches tools with one bend along the axes. The checkpointer (a ledger) stands below the graph: a row per save.
+   approve reaches tools with one bend along the axes, at (140, 0), so agent, tools, the bend and approve make a diamond.
+   No layout can drop that bend: agent, tools and approve link in a triangle, and three points cannot link pairwise
+   along only two axis directions. The checkpointer (a ledger) stands below the graph: a row per save.
+   A step that ends with no bubble puts its last note where the bubbles stand (LN0).
    Each step is a run of beats (content/w08d9.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = { user: G.person(-224, -84), route: G.signpost(-140, -42), agent: G.model(-56, 0), tools: G.tool(42, -49),
     approve: G.gate(42, 49), check: G.funnel(-154, 49), ck: G.ledger(-56, 112) };
-  var USER_SAY = { x: -200, y: -146 }, BOT_SAY = { x: -200, y: -138 }, ROUTE_NAME = { x: -212, y: -4 };   // the two bubbles never show at once
+  var USER_SAY = { x: -200, y: -146 }, BOT_SAY = { x: -200, y: -138 }, ROUTE_NAME = { x: -212, y: -4 }, LN0 = { x: -200, y: -152 };   // the two bubbles never show at once
   var R = function (i) { return { x: 300, y: -74 + i * 34 }; };   // the right column of notes
   var STEPS = [
     { t: 'State in a list dies with the process', short: 'The graph', sec: 0 },
@@ -3294,7 +3297,7 @@ bot&amp;gt; Your payment is scheduled.
       if (now(1)) over += say(USER_SAY, 'Is it ever waived?', 'ask', 1);
       if (at(1)) over += note(R(1), 'send only the new message', 'mint', 1);
       if (at(2)) over += note(R(2), 'in memory: gone · SQLite: kept', 'sand', 2);
-      if (at(3)) over += note(R(3), 'production: Postgres · delete old threads', 'sand', 3);
+      if (at(3)) over += note(LN0, 'production: Postgres · delete old threads', 'sand', 3);
       if (now(0)) { go('ra', 'q', 'req'); go('at', 'c', 'msg', { delay: 1000 }); go('at', 'c2', 'back', { back: true, delay: 2000 }); }
       if (now(1)) { go('ur', 'q', 'req'); go('ra', 'q2', 'req', { delay: 1000 }); }
     }
@@ -3322,7 +3325,7 @@ bot&amp;gt; Your payment is scheduled.
       over += note(R(0), 'gain: threads that survive a restart', 'mint', 0);
       if (at(1)) over += note(R(1), 'gain: a pause for days · a stream', 'mint', 1);
       if (at(2)) over += note(R(2), 'hidden: the request · the history grows', 'danger', 2);
-      if (at(3)) over += note(R(3), 'trace it: LangSmith or trace.jsonl', 'violet', 3);
+      if (at(3)) over += note(LN0, 'trace it: LangSmith or trace.jsonl', 'violet', 3);
       if (now(0)) go('ra', 'q', 'req');
       if (now(1)) go('ap', 'p', 'msg');
       if (now(2)) { go('at', 'c', 'msg'); go('at', 'c2', 'back', { back: true, delay: 1000 }); }

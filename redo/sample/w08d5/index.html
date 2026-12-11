@@ -3297,7 +3297,8 @@ window.afzCprog = function (n, N, show) {
     if (s === 0) {
       if (b < 2) over += note(CALL, b === 0 ? 'one call: label, look up, write, check' : 'it failed: which part?', b === 0 ? 'sand' : 'danger', b);
       if (at(2)) over += note(MSGS, 'memory: the message list', 'sand', 2);
-      over += col(SHAPES, [3, 3, 3, 3, 3]);
+      // the five shapes: 1 to 3 on the left, 4 and 5 where the bubbles stand in the chat steps
+      if (at(3)) for (var n = 0; n < 5; n++) over += note(n < 3 ? { x: -250, y: -150 + n * 32 } : { x: 300, y: -150 + (n - 3) * 32 }, SHAPES[n][0], SHAPES[n][1], 3);
       if (now(0)) { go('aA', 'q', 'msg'); go('aA', 'r', 'back', { back: true, delay: 1200 }); }
       if (now(1)) go('aA', 'r', 'poison', { back: true });
       if (now(2)) { go('aB', 'c', 'mine', { duration: 900 }); go('aC', 'c2', 'mine', { duration: 900, delay: 400 }); }

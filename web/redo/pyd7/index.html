@@ -3342,10 +3342,10 @@ E       AssertionError: assert 'skipped row 9: bad amount' in ''
       gate(now(0) || now(3), 'Idempotency-Key');
       tool(O.seT, 'the fake API', now(1) || now(2));
       rec(O.neR, 'S-0001', 'posted: S-0001', now(1) || now(2), dup ? 'sand' : null, 2, !at(1));
-      col(0, 'key = sha256(the bytes of the file)', 'violet', 0);
-      if (at(1)) col(1, 'posted: S-0001 (duplicate: False)', 'mint', 1);
-      if (at(2)) col(2, 'posted: S-0001 (duplicate: True)', 'sand', 2);
-      if (at(3)) col(3, 'a replayed file never counts twice', 'mint', 3);
+      over += note(COL, SC[0] + 80, 'key = sha256(the bytes of the file)', 'violet', 0);
+      if (at(1)) over += note(COL, SC[1] + 80, 'posted: S-0001 (duplicate: False)', 'mint', 1);
+      if (at(2)) over += note(COL, SC[2] + 80, 'posted: S-0001 (duplicate: True)', 'sand', 2);
+      if (at(3)) over += note(COL, SC[3] + 80, 'a replayed file never counts twice', 'mint', 3);
       if (now(0)) go('fa', 'w', 'write', { duration: 1400 });
       if (now(1) || now(2)) { go('ag', 'q', 'req', { duration: 800 }); go('gt', 'g', 'req', { duration: 800, delay: 800 }); go('ap', 'r', 'back', { delay: 1600 }); }
     }

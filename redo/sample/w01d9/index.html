@@ -3035,11 +3035,14 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
    Your code is the hub at (0, 0): Fee policy -(U, 12 cells)-> Your code -(V, 12)-> the model (open, on your Mac),
    Your code -(U, 12)-> a closed model behind an API, and Your code -(-V, 12)-> the eval (a Gate).
    In the memory step, the model -(U, 10)-> the GPU, whose memory fills with weights and the KV cache.
-   Notes are pills in a column on the left. Each step is a run of beats (content/w01d9.tour.json). */
+   Notes are pills in two columns at x -280 and 280, left and right of the diamond, on rows that pass between its
+   objects (a local note faces its API note on one row); a step's first claim can sit on the centre line, above or
+   below. In the memory step the notes sit on the two lowest rows, under the GPU.
+   Each step is a run of beats (content/w01d9.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = { app: G.app(0, 0), docs: G.docs(-168, -84), open: G.model(168, -84), closed: G.model(168, 84), gate: G.gate(-168, 84), gpu: G.gpu(308, -14) };
-  var LX = -318, LY = [6, 36, 66, 96, 126, 156], BOT_SAY = { x: 312, y: -150 };
+  var LX = -280, RX = 280, ROWS = [-2, 24, 50, 76, 102], TOP = [0, -150], LOW = [0, 110], BOT_SAY = { x: 312, y: -135 };
   var STEPS = [
     { t: 'Fix it in the cheapest place first', short: 'Three tools', sec: 0 },
     { t: 'Three tools change three things', short: 'Open weights', sec: 0 },
@@ -3083,51 +3086,52 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
       var o = O[k]; return P({ x: o.x, y: G.under(o), text: names[k], tone: hi[k] ? 'mint' : 'plain' });
     }).join('');
     var pk = '', anims = [];
-    var note = function (i, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: LX, y: LY[i], text: text, tone: tone }) + '</g>'; };
+    var note = function (p, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: p[0], y: p[1], text: text, tone: tone }) + '</g>'; };
+    var l = function (i) { return [LX, ROWS[i]]; }, r = function (i) { return [RX, ROWS[i]]; };
     var say = function (text, tone, k) { return S({ x: BOT_SAY.x, y: BOT_SAY.y, text: text, tone: tone, tail: 'bl', max: 200, enter: now(k) }); };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1200 }, o || {})]); };
     if (s === 0) {
-      over += note(0, 'refund tickets as late_fee: 1 in 5', 'danger', 0);
-      if (at(1)) over += note(1, '"Fine-tune a model!": slow, costly', 'sand', 1);
-      if (at(2)) over += note(2, 'first: an eval, a score per fix', 'mint', 2);
-      if (at(3)) over += note(3, '1. the prompt', 'violet', 3) + note(4, '2. RAG', 'violet', 3) + note(5, '3. fine-tuning', 'violet', 3);
+      over += note(TOP, 'refund tickets as late_fee: 1 in 5', 'danger', 0);
+      if (at(1)) over += note(l(0), '"Fine-tune a model!": slow, costly', 'sand', 1);
+      if (at(2)) over += note(l(1), 'first: an eval, a score per fix', 'mint', 2);
+      if (at(3)) over += note(r(0), '1. the prompt', 'violet', 3) + note(r(1), '2. RAG', 'violet', 3) + note(r(2), '3. fine-tuning', 'violet', 3);
       if (now(0)) { go('ao', 'q', 'req', { duration: 1000 }); go('ao', 'a', 'back', { duration: 1000, back: true, delay: 1000 }); }
       if (now(2)) go('ag', 'e', 'msg');
     }
     if (s === 1) {
-      over += note(0, 'a prompt: what you send', 'violet', 0);
-      if (at(1)) over += note(1, 'RAG: what the model can read', 'violet', 1);
-      if (at(2)) over += note(2, 'fine-tuning: the weights move', 'sand', 2);
-      if (at(3)) over += note(3, 'only fine-tuning changes the model', 'ink', 3);
+      over += note(l(0), 'a prompt: what you send', 'violet', 0);
+      if (at(1)) over += note(l(1), 'RAG: what the model can read', 'violet', 1);
+      if (at(2)) over += note(r(0), 'fine-tuning: the weights move', 'sand', 2);
+      if (at(3)) over += note(LOW, 'only fine-tuning changes the model', 'ink', 3);
       if (now(0)) go('ao', 'p', 'req');
       if (now(1)) { go('da', 'd', 'write', { duration: 1000 }); go('ao', 'p', 'req', { duration: 1000, delay: 1000 }); }
     }
     if (s === 2) {
-      over += note(0, 'qwen3.5:4b: a file on your disk', 'mint', 0);
-      if (at(1)) over += note(1, 'closed: the vendor runs it', 'violet', 1);
-      if (at(2)) over += note(2, 'open weights alone: not open source', 'sand', 2);
-      if (at(3)) over += note(3, 'Apache 2.0: a paid product is fine', 'mint', 3) + note(4, 'Llama 4: own license, 700M-user limit', 'danger', 3);
+      over += note(r(0), 'qwen3.5:4b: a file on your disk', 'mint', 0);
+      if (at(1)) over += note(r(1), 'closed: the vendor runs it', 'violet', 1);
+      if (at(2)) over += note(l(0), 'open weights alone: not open source', 'sand', 2);
+      if (at(3)) over += note(l(1), 'Apache 2.0: a paid product is fine', 'mint', 3) + note(l(2), 'Llama 4: own license, 700M-user limit', 'danger', 3);
       if (now(1)) go('ac', 'c', 'req');
     }
     if (s === 3) {
-      over += note(0, 'local: nothing leaves your Mac', 'mint', 0);
-      if (at(1)) over += note(1, 'API: the vendor sees your prompts', 'sand', 1);
-      if (at(2)) over += note(2, 'API: you pay per token', 'sand', 2) + note(3, 'local: hardware first, then cheap', 'violet', 2);
-      if (at(3)) over += note(4, 'a vendor can retire a model', 'danger', 3) + note(5, 'your weights stay yours', 'mint', 3);
+      over += note(l(0), 'local: nothing leaves your Mac', 'mint', 0);
+      if (at(1)) over += note(r(0), 'API: the vendor sees your prompts', 'sand', 1);
+      if (at(2)) over += note(r(1), 'API: you pay per token', 'sand', 2) + note(l(1), 'local: hardware first, then cheap', 'violet', 2);
+      if (at(3)) over += note(r(2), 'a vendor can retire a model', 'danger', 3) + note(l(2), 'your weights stay yours', 'mint', 3);
       if (now(0)) { go('ao', 'p', 'req', { duration: 1000 }); go('ao', 'a', 'back', { duration: 1000, back: true, delay: 1000 }); }
       if (now(1)) { go('ac', 'p', 'req', { duration: 1000 }); go('ac', 'a', 'back', { duration: 1000, back: true, delay: 1000 }); }
     }
     if (s === 4) {
-      over += note(0, '32 GB Mac: the GPU gets about 21 GB', 'ink', 0);
-      if (at(1)) over += note(1, '8B in bf16: about 16 GB', b === 1 ? 'sand' : 'plain', 1);
-      if (at(2)) over += note(2, '8B at 4-bit: about 4 GB', 'mint', 2);
-      if (at(3)) over += note(3, 'KV cache at 131,072 tokens: about 17 GB', 'danger', 3);
+      over += note(l(3), '32 GB Mac: the GPU gets about 21 GB', 'ink', 0);
+      if (at(1)) over += note(l(4), '8B in bf16: about 16 GB', b === 1 ? 'sand' : 'plain', 1);
+      if (at(2)) over += note(r(3), '8B at 4-bit: about 4 GB', 'mint', 2);
+      if (at(3)) over += note(r(4), 'KV cache at 131,072 tokens: about 17 GB', 'danger', 3);
     }
     if (s === 5) {
-      over += note(0, 'a fact: the late fee is now $25', 'sand', 0);
-      if (at(1)) over += note(1, 'RAG: edit one document', 'mint', 1) + say('The late fee is $25.', 'good', 1);
-      if (at(2)) over += note(2, 'a habit: the label set', 'violet', 2) + note(3, 'fine-tune it, if the eval shows a gap', 'violet', 2);
-      if (at(3)) over += note(4, 'RAG: what it knows', 'mint', 3) + note(5, 'fine-tuning: how it behaves', 'mint', 3);
+      over += note(l(0), 'a fact: the late fee is now $25', 'sand', 0);
+      if (at(1)) over += note(l(1), 'RAG: edit one document', 'mint', 1) + say('The late fee is $25.', 'good', 1);
+      if (at(2)) over += note(r(0), 'a habit: the label set', 'violet', 2) + note(r(1), 'fine-tune it, if the eval shows a gap', 'violet', 2);
+      if (at(3)) over += note(l(2), 'RAG: what it knows', 'mint', 3) + note(r(2), 'fine-tuning: how it behaves', 'mint', 3);
       if (now(1)) { go('da', 'd', 'write', { duration: 1000 }); go('ao', 'p', 'req', { duration: 1000, delay: 1000 }); }
       if (now(2)) go('ag', 'e', 'msg');
     }
@@ -3152,7 +3156,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
   window.LESSON_STAGE = {
     id: 'w01d9', title: 'Open models and fine-tuning in one picture', level: 'Beginner',
     legend: [['request', '#f3b47f'], ['answer', '#9fd28f'], ['document', '#5d5466', 1], ['weights', '#a9c5e8', 1], ['KV cache', '#f3b47f', 1]],
-    viewBox: [-463, -197, 880, 392],
+    viewBox: [-440, -182, 880, 392],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

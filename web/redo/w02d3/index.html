@@ -3093,8 +3093,10 @@ resp.usage.prompt_tokens -&gt; about 2,950 means it all fit
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = { side: G.person(-308, 0), docs: G.docs(-308, 0), app: G.app(-210, 49), win: G.budget(-28, -42, 16), llm: G.model(196, -154) };
-  var RIGHT = [{ x: 300, y: -46 }, { x: 300, y: -10 }, { x: 300, y: 26 }, { x: 300, y: 62 }];
-  var CUST_SAY = { x: -250, y: -150 }, BOT_SAY = { x: 330, y: -160 };
+  // notes in two columns 250 px either side of the stage centre (x -7, the middle of the chain): the left column in the
+  // free top-left corner, the right column in the free lower-right one
+  var CL = [{ x: -257, y: -150 }, { x: -257, y: -118 }], CL2 = { x: -257, y: -108 }, CR = [{ x: 243, y: -46 }, { x: 243, y: -10 }];
+  var CUST_SAY = { x: -250, y: -150 }, BOT_SAY = { x: -30, y: -158 };  // over the chain, clear of the red end wall
   var STEPS = [
     { t: 'Everything shares one window', short: 'History', sec: 0 },
     { t: 'The chat resends its history', short: 'Overflow', sec: 1 },
@@ -3139,7 +3141,7 @@ resp.usage.prompt_tokens -&gt; about 2,950 means it all fit
       D.Budget({ x: O.win.x, y: O.win.y, cap: 16, parts: PARTS[s][b], highlight: hi.win }) +
       D.Model({ x: O.llm.x, y: O.llm.y, highlight: hi.llm, glow: hi.llm });
     var nm = function (o, text, k) { return P({ x: o.x, y: G.under(o), text: text, tone: hi[k] ? 'mint' : 'plain' }); };
-    var over = nm(O.app, 'Your app', 'app') + nm(O.llm, LLM_NAME[s], 'llm') + P({ x: -170, y: -84, text: WIN_NAME[s], tone: hi.win ? 'mint' : 'plain' });
+    var over = nm(O.app, 'Your app', 'app') + nm(O.llm, LLM_NAME[s], 'llm') + P({ x: -200, y: -60, text: WIN_NAME[s], tone: hi.win ? 'mint' : 'plain' });
     if (chat) over += nm(O.side, 'Customer', 'side');
     if (notes) over += nm(O.docs, '12 case notes', 'docs');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
@@ -3147,44 +3149,44 @@ resp.usage.prompt_tokens -&gt; about 2,950 means it all fit
     var pill = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
-      if (at(1)) over += pill(RIGHT[0], 'system 600 · history 3,000 · question 80', 'violet', 1);
-      if (at(2)) over += pill(RIGHT[1], 'reply 500: in the same window', 'mint', 2);
-      if (at(3)) over += pill(RIGHT[2], '4,180 tokens: 84 over the window', 'danger', 3);
-      if (at(3)) over += pill(RIGHT[3], 'cached tokens still count', 'sand', 3);
+      if (at(1)) over += pill(CL[0], 'system 600 · history 3,000 · question 80', 'violet', 1);
+      if (at(2)) over += pill(CL[1], 'reply 500: in the same window', 'mint', 2);
+      if (at(3)) over += pill(CR[0], '4,180 tokens: 84 over the window', 'danger', 3);
+      if (at(3)) over += pill(CR[1], 'cached tokens still count', 'sand', 3);
       if (now(1)) go('aw', 'p', 'req');
       if (now(2)) go('wm', 'p', 'req');
     }
     if (s === 1) {
       over += say(CUST_SAY, ['Why was I charged twice?', 'And the fee from last week?', 'Can you check that again?', 'Can you check that again?'][b], 'person', b < 3 ? b : -1);
-      over += pill(RIGHT[0], ['turn 1: 560 tokens', 'turn 10: 3,350 tokens', 'turn 13: 4,280 tokens', 'turn 13: 4,280 tokens'][b], b === 2 || b === 3 ? 'danger' : 'sand', b < 3 ? b : -1);
-      if (at(3)) over += pill(RIGHT[1], '20 turns: 70,100 input tokens', 'danger', 3);
-      if (at(3)) over += pill(RIGHT[2], 'one message per turn: 11,200', 'plain', 3);
+      over += pill(CL2, ['turn 1: 560 tokens', 'turn 10: 3,350 tokens', 'turn 13: 4,280 tokens', 'turn 13: 4,280 tokens'][b], b === 2 || b === 3 ? 'danger' : 'sand', b < 3 ? b : -1);
+      if (at(3)) over += pill(CR[0], '20 turns: 70,100 input tokens', 'danger', 3);
+      if (at(3)) over += pill(CR[1], 'one message per turn: 11,200', 'plain', 3);
       if (now(0)) { go('ca', 'm', 'msg', { duration: 1000 }); go('aw', 'p', 'req', { duration: 1100, delay: 1000 }); }
       if (now(1) || now(2)) go('aw', 'p', 'req', { duration: 1100 });
     }
     if (s === 2) {
-      over += pill(RIGHT[0], 'about 6,080 prompt tokens planned', 'sand', 0);
-      if (at(1)) over += pill(RIGHT[1], 'cut: the middle of the prompt', 'danger', 1);
-      if (at(2)) over += pill(RIGHT[2], 'no error in your code', 'danger', 2);
+      over += pill(CL[0], 'about 6,080 prompt tokens planned', 'sand', 0);
+      if (at(1)) over += pill(CL[1], 'cut: the middle of the prompt', 'danger', 1);
+      if (at(2)) over += pill(CR[0], 'no error in your code', 'danger', 2);
       if (at(2)) over += say(BOT_SAY, 'Summary: the customer disputes a charge and asks for a review.', 'bot', 2, 160);
-      if (at(3)) over += pill(RIGHT[3], 'prompt_tokens: far below the estimate', 'violet', 3);
+      if (at(3)) over += pill(CR[1], 'prompt_tokens: far below the estimate', 'violet', 3);
       if (now(0)) { go('ca', 'd', 'write', { duration: 1000 }); go('aw', 'p', 'req', { duration: 1100, delay: 1000 }); }
       if (now(1)) go('wm', 'p', 'req');
       if (now(2)) go('wm', 'a', 'back', { back: true });
     }
     if (s === 3) {
-      over += pill(RIGHT[0], '113,000 of 1 million tokens: it fits', 'mint', 0);
-      if (at(1)) over += pill(RIGHT[1], 'distractors: 1 hurts, 4 hurt more', b === 1 ? 'danger' : 'plain', 1);
-      if (at(2)) over += pill(RIGHT[2], '300 focused tokens beat 113,000', 'mint', 2);
-      if (at(3)) over += pill(RIGHT[3], 'long prompt: more cost, a later first token', 'sand', 3);
+      over += pill(CL[0], '113,000 of 1 million tokens: it fits', 'mint', 0);
+      if (at(1)) over += pill(CL[1], 'distractors: 1 hurts, 4 hurt more', b === 1 ? 'danger' : 'plain', 1);
+      if (at(2)) over += pill(CR[0], '300 focused tokens beat 113,000', 'mint', 2);
+      if (at(3)) over += pill(CR[1], 'long prompt: more cost, a later first token', 'sand', 3);
       if (now(0)) go('aw', 'p', 'req');
       if (now(3)) go('wm', 'p', 'req', { duration: 1600 });
     }
     if (s === 4) {
-      over += pill(RIGHT[0], '1. reserve the reply: 500', 'mint', 0);
-      if (at(1)) over += pill(RIGHT[1], '2. system 600 + question 80', 'violet', 1);
-      if (at(2)) over += pill(RIGHT[2], '3. the best 5 of 12 notes, plus a margin', 'sand', 2);
-      if (at(3)) over += pill(RIGHT[3], 'prompt_tokens about 2,930: it all fit', 'mint', 3);
+      over += pill(CL[0], '1. reserve the reply: 500', 'mint', 0);
+      if (at(1)) over += pill(CL[1], '2. system 600 + question 80', 'violet', 1);
+      if (at(2)) over += pill(CR[0], '3. the best 5 of 12 notes, plus a margin', 'sand', 2);
+      if (at(3)) over += pill(CR[1], 'prompt_tokens about 2,930: it all fit', 'mint', 3);
       if (now(2)) { go('ca', 'd', 'write', { duration: 1000 }); go('aw', 'p', 'req', { duration: 1100, delay: 1000 }); }
       if (now(3)) { go('wm', 'p', 'req', { duration: 1100 }); go('wm', 'a', 'back', { duration: 1100, back: true, delay: 1100 }); }
     }
@@ -3212,7 +3214,7 @@ resp.usage.prompt_tokens -&gt; about 2,950 means it all fit
   window.LESSON_STAGE = {
     id: 'w02d3', title: 'Context window', level: 'Beginner',
     legend: [['system prompt', '#a9c5e8', 1], ['history and notes', '#cbbae6', 1], ['question', '#f6cd82', 1], ['reply', '#b3d79f', 1], ['overflow', '#e9a59b', 1]],
-    viewBox: [-376, -204, 830, 345],
+    viewBox: [-422, -204, 830, 345],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

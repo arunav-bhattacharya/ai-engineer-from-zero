@@ -97,7 +97,7 @@
       over += col(0, 'a type checker reads the hints · runs nothing', 'violet', 0);
       if (at(1)) over += col(1, 'uv run --with mypy mypy pya/hints_demo.py', now(1) ? 'mint' : 'plain', 1);
       if (at(2)) over += col(2, 'line 7: Argument 1 has type "str" [arg-type]', 'danger', 2) + col(3, 'Found 2 errors in 1 file', 'danger', 2);
-      if (at(3)) over += col(4, 'add_fee(100.0, 1.5) → 101.5 · no issues', 'mint', 3);
+      if (at(3)) over += note(O.lens.x, G.under(O.lens) + 30, 'add_fee(100.0, 1.5) → 101.5 · no issues', 'mint', 3);
       if (now(1) || now(2)) { go('lp', 'q', 'req', { duration: 1000 }); go('lp', 'a', at(2) ? 'poison' : 'back', { duration: 1000, back: true, delay: 1100 }); }
       if (now(3)) go('pf', 'c', 'req', { duration: 1100 });
     }
@@ -111,7 +111,7 @@
       if (now(3)) { go('po', 'a', 'req', { duration: 900 }); go('ou', 'b', 'back', { duration: 900, delay: 900 }); go('on', 'c', 'back', { duration: 900, delay: 900 }); }
     }
     if (s === 3) {
-      over += col(0, 'row = {"id": "B-107", "amount": "oops"}', 'sand', 0);
+      over += left(0, 'row = {"id": "B-107", "amount": "oops"}', 'sand', 0);
       if (at(1)) over += col(1, 'TypedDict: a plain dict at run time', 'plain', 1);
       if (at(2)) over += col(2, 'dataclass: checks no types', 'plain', 2);
       if (at(3)) over += col(3, 'Pydantic: Input should be a valid number', 'mint', 3);
@@ -121,7 +121,7 @@
       if (now(3)) { go('pg', 'r', 'poison', { duration: 900 }); go('pg', 'n', 'back', { duration: 900, back: true, delay: 1000 }); }
     }
     if (s === 4) {
-      over += left(0, 'the receiving desk', 'sand', 0) + left(1, 'each delivery, checked against the order form', 'sand', 0);
+      over += note(LEFT + 32, ROWS[0], 'the receiving desk', 'sand', 0) + note(LEFT + 32, ROWS[1], 'each delivery, checked against the order form', 'sand', 0);
       if (at(1)) over += col(0, 'Payment.model_validate_json(text)', now(1) ? 'mint' : 'plain', 1) + col(1, '"84.20" → Decimal(\'84.20\')', 'violet', 1);
       if (at(2)) over += col(2, 'payment_id: P- and four digits', 'plain', 2) + col(3, 'biller: min_length=1 · amount: gt=0', 'plain', 2);
       if (at(3)) over += col(4, 'p.model_dump_json() → JSON, Decimal as text', 'violet', 3);
@@ -130,7 +130,7 @@
       if (now(3)) { go('gm', 'j', 'back', { duration: 900, back: true }); go('pg', 'k', 'back', { duration: 900, back: true, delay: 900 }); }
     }
     if (s === 5) {
-      over += col(0, 'payment_id "1001" · biller "" · amount -5 · status "done"', 'sand', 0);
+      over += note(19, ROWS[0], 'payment_id "1001" · biller "" · amount -5 · status "done"', 'sand', 0);
       if (at(1)) over += col(1, 'loc · type · msg, for each field', 'violet', 1) + col(2, '(\'amount\',) greater_than', 'danger', 1);
       if (at(2)) over += col(3, 'a lost } → json_invalid', 'danger', 2);
       if (at(3)) over += col(4, 'send the msg lines back to the model', 'mint', 3);

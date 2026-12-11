@@ -4,7 +4,7 @@
      beside it stands for observability from the first day.
    - Step 2: workflow first. The user sends a message (U) to the router; the router sends policy questions (V) to the
      docs, bill questions (U) to a small agent with its tools (V), and the rest (-V) to a person.
-   - Step 3: where the money rules live. The prompt (dashed, -V) asks the agent; the agent proposes (U) to the
+   - Step 3 (point-symmetric about the stage centre): where the money rules live. The prompt (dashed, -V) asks the agent; the agent proposes (U) to the
      executor; the rules form (-U) feeds the executor; the executor asks the gate (V), a person approves (-V), and
      the gate writes the payment (U).
    - Step 4: least privilege. The agent holds a token (U); the token pays (V); scope, time and cap objects stand
@@ -25,7 +25,8 @@
     { t: 'Budget before you build', short: '', sec: 4 }
   ];
   var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
-  var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 318, y: y }; });
+  // notes stand in two columns at the same distance left and right of the stage centre line x = 0
+  var LROW = [-200, -170, -140].map(function (y) { return { x: -280, y: y }; }), RROW = [-200, -170, -140].map(function (y) { return { x: 280, y: y }; });
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
   var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
   var bot = function (o, h, face, dim, en) { return D.Person({ x: o.x, y: o.y, role: 'bot', face: face || 'right', highlight: h, dim: dim, enter: en }); };
@@ -42,7 +43,7 @@
 
   // ---- Step 1: build in layers ----
   var LAY = [{ name: 'Write actions', tone: 'danger' }, { name: 'A cache' }, { name: 'A router and a gateway' }, { name: 'Guardrails' }, { name: 'Model + context: retrieval', tone: 'mint' }];
-  var St = { x: -56, hu: 50, hv: 50, t: 10, gap: 22, base: 70 }, TR = G.ledger(-280, 70);
+  var St = { x: 0, hu: 50, hv: 50, t: 10, gap: 22, base: 98 }, TR = G.ledger(-280, 98);
   function layers(b) {
     var n = [1, 4, 5, 5][b], ls = LAY.slice(LAY.length - n);
     var y = St.base - (n - 1) * (St.t + St.gap);
@@ -50,16 +51,16 @@
       (b >= 3 ? D.Ledger({ x: TR.x, y: TR.y, rows: 5, highlight: true, enter: true }) : '');
     var over = '';
     if (b >= 3) over += name(TR, 'Trace: every layer', 'mint');
-    over += note(b, 0, ROW[0], 'Start simple, measure each layer', 'mint');
-    if (b >= 1) over += note(b, 1, ROW[1], 'One layer at a time', 'sand');
-    if (b >= 2) over += note(b, 2, ROW[2], 'Write actions: last', 'danger');
-    if (b >= 3) over += note(b, 3, ROW[3], 'Observability: from the first day', 'mint') + note(b, 3, ROW[4], 'A framework: later', 'plain');
+    over += note(b, 0, LROW[0], 'Start simple, measure each layer', 'mint');
+    if (b >= 1) over += note(b, 1, LROW[1], 'One layer at a time', 'sand');
+    if (b >= 2) over += note(b, 2, LROW[2], 'Write actions: last', 'danger');
+    if (b >= 3) over += note(b, 3, RROW[0], 'Observability: from the first day', 'mint') + note(b, 3, RROW[1], 'A framework: later', 'plain');
     return { links: '', ents: ents, over: over, packets: '', anims: [],
       label: 'An isometric stack of layers. The model with retrieval sits at the bottom; guardrails, a router and gateway, and a cache go on top of it; write actions go on top, last. A trace ledger beside the stack records every layer.' };
   }
 
   // ---- Step 2: workflow first ----
-  var B = { user: G.person(-224, -42), route: G.signpost(-84, 28), docs: G.shelf(56, -42), agent: G.person(56, 98), tools: G.tool(196, 28), hand: G.person(-196, 84) };
+  var B = { user: G.person(-168, -56), route: G.signpost(-28, 14), docs: G.shelf(112, -56), agent: G.person(112, 84), tools: G.tool(252, 14), hand: G.person(-168, 84) };
   function paths(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { ur: D.Connect(B.user, B.route, { id: 'ur' }) };
@@ -75,10 +76,10 @@
     if (at(1)) over += name(B.docs, 'Policy: a fixed workflow', now(1) ? 'mint' : 'plain');
     if (at(2)) over += name(B.agent, 'Account: a small agent', now(2) ? 'violet' : 'plain') + name(B.tools, 'Read tools');
     if (at(3)) over += name(B.hand, 'Other: a polite handoff', now(3) ? 'sand' : 'plain');
-    if (now(0)) over += S({ x: -208, y: -150, text: 'When is my water bill due?', from: 'person', tail: 'bl', max: 200 });
-    if (at(1)) over += note(b, 1, ROW[0], 'Retrieve, answer, check', 'mint');
-    if (at(2)) over += note(b, 2, ROW[1], 'Steps depend on the tools', 'violet');
-    if (at(3)) over += note(b, 3, ROW[2], 'No model call at all', 'sand');
+    if (now(0)) over += S({ x: -152, y: -164, text: 'When is my water bill due?', from: 'person', tail: 'bl', max: 200 });
+    if (at(1)) over += note(b, 1, LROW[0], 'Retrieve, answer, check', 'mint');
+    if (at(2)) over += note(b, 2, LROW[1], 'Steps depend on the tools', 'violet');
+    if (at(3)) over += note(b, 3, RROW[0], 'No model call at all', 'sand');
     var k = kit();
     if (now(0)) k.go('ur', 'm', 'req', { duration: 1200 });
     if (now(1)) k.go('rd', 'p', 'req', { duration: 1100 });
@@ -89,7 +90,7 @@
   }
 
   // ---- Step 3: where the money rules live ----
-  var C = { prompt: G.docs(-84, -112), agent: G.person(-224, -42), exec: G.app(-84, 28), rules: G.form(0, 70), gate: G.gate(56, -42), ok: G.person(196, -112), pay: dbAt(196, 28) };
+  var C = { prompt: G.docs(-56, -98), agent: G.person(-168, -42), exec: G.app(-56, 14), rules: G.form(56, 70), gate: G.gate(56, -42), ok: G.person(168, -98), pay: dbAt(168, 14) };
   function rules(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { pa: D.Connect(C.prompt, C.agent, { id: 'pa', variant: 'dashed' }), ae: D.Connect(C.agent, C.exec, { id: 'ae' }) };
@@ -105,11 +106,11 @@
     if (at(1)) over += name(C.rules, 'Money rules, in code', 'mint');
     if (at(2)) over += name(C.gate, 'Approval gate') + name(C.ok, 'A person says yes', now(2) ? 'mint' : 'plain');
     if (at(3)) over += name(C.pay, 'Payments: once', 'mint');
-    if (now(0)) over += S({ x: -218, y: -170, text: 'Pay $9,000 on the power bill', from: 'bot', tail: 'bl', max: 200 });
-    over += note(b, 0, ROW[0], 'The prompt says: max $10,000', 'sand');
-    if (at(1)) over += note(b, 1, ROW[1], 'A prompt can be ignored', 'danger');
-    if (at(1)) over += note(b, 1, ROW[2], 'Code checks every rule', 'mint');
-    if (at(3)) over += note(b, 3, ROW[3], 'Only the executor moves money', 'violet');
+    if (now(0)) over += S({ x: -162, y: -150, text: 'Pay $9,000 on the power bill', from: 'bot', tail: 'bl', max: 200 });
+    over += note(b, 0, LROW[0], 'The prompt says: max $10,000', 'sand');
+    if (at(1)) over += note(b, 1, LROW[1], 'A prompt can be ignored', 'danger');
+    if (at(1)) over += note(b, 1, RROW[0], 'Code checks every rule', 'mint');
+    if (at(3)) over += note(b, 3, RROW[1], 'Only the executor moves money', 'violet');
     var k = kit();
     if (now(0)) k.go('ae', 'p', 'req', { duration: 1200 });
     if (now(2)) k.go('og', 'y', 'msg', { duration: 1100 });
@@ -119,7 +120,7 @@
   }
 
   // ---- Step 4: least privilege ----
-  var T = { agent: G.person(-252, -42), key: G.key(-112, 28), pay: dbAt(28, -42), scope: G.form(-252, 70), watch: G.stopwatch(28, 84), coins: G.coins(168, 14, 2) };
+  var T = { agent: G.person(-140, -42), key: G.key(0, 28), pay: dbAt(140, -42), scope: G.form(-140, 70), watch: G.stopwatch(140, 70), coins: G.coins(0, -112, 2) };
   function token(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { ak: D.Connect(T.agent, T.key, { id: 'ak' }), kp: D.Connect(T.key, T.pay, { id: 'kp', variant: at(3) ? 'cut' : 'solid' }) };
@@ -131,8 +132,8 @@
     if (at(1)) over += name(T.scope, 'A scope', now(1) ? 'violet' : 'plain') + name(T.watch, 'A time limit', now(1) ? 'violet' : 'plain');
     if (at(2)) over += name(T.coins, 'An amount cap', now(2) ? 'violet' : 'plain');
     if (at(3)) over += P({ x: G.pathMid(L.kp.pts)[0], y: G.pathMid(L.kp.pts)[1] - 30, text: 'Revoked', tone: 'danger' });
-    over += note(b, 0, ROW[0], 'Four limits on one token', 'sand');
-    if (at(3)) over += note(b, 3, ROW[1], 'Only the access it needs', 'mint');
+    over += note(b, 0, LROW[0], 'Four limits on one token', 'sand');
+    if (at(3)) over += note(b, 3, RROW[0], 'Only the access it needs', 'mint');
     var k = kit();
     if (now(0)) k.go('kp', 'k', 'write', { duration: 1200 });
     return Object.assign({ links: links(L), ents: ents, over: over,
@@ -140,7 +141,7 @@
   }
 
   // ---- Step 5: a design doc and ADRs ----
-  var E = { chk: G.app(0, 14), design: G.docs(-112, -42), a1: G.form(112, -42), a2: G.form(-112, 70), a5: G.form(112, 70) };
+  var E = { chk: G.app(0, 14), design: G.docs(-112, -42), a1: G.form(112, -42), a2: G.form(-112, 70), a5: G.form(112, 70) };  // a diamond of 8-cell spokes
   var adr = function (o, t, h, en, dim) { return D.Form({ x: o.x, y: o.y, title: t, rows: [{ label: 'context' }, { label: 'decision' }, { label: 'good, bad', mark: 'ok' }], highlight: h, enter: en, dim: dim }); };
   function docs(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
@@ -153,10 +154,10 @@
     var over = name(E.design, 'DESIGN.md', now(0) ? 'mint' : 'plain') + name(E.chk, 'design_check.py', now(3) ? 'mint' : 'plain');
     if (at(1)) over += name(E.a1, 'Workflow first') + name(E.a2, at(2) ? 'Superseded by 5' : 'Model: Haiku', at(2) ? 'sand' : 'plain');
     if (at(2)) over += name(E.a5, 'Model: Sonnet', now(2) ? 'mint' : 'plain');
-    over += note(b, 0, ROW[0], 'Why, what and how', 'mint');
-    if (at(1)) over += note(b, 1, ROW[1], 'Every ADR lists a Bad line', 'sand');
-    if (at(2)) over += note(b, 2, ROW[2], 'Old ADRs stay, marked', 'violet');
-    if (at(3)) over += note(b, 3, ROW[3], '16/16 design checks pass', 'mint');
+    over += note(b, 0, LROW[0], 'Why, what and how', 'mint');
+    if (at(1)) over += note(b, 1, LROW[1], 'Every ADR lists a Bad line', 'sand');
+    if (at(2)) over += note(b, 2, RROW[0], 'Old ADRs stay, marked', 'violet');
+    if (at(3)) over += note(b, 3, RROW[1], '16/16 design checks pass', 'mint');
     var k = kit();
     if (now(0)) k.go('dc', 'd', 'msg', { duration: 1100 });
     if (now(3)) { k.go('a1', 'x1', 'back', { duration: 1000 }); k.go('a5', 'x5', 'back', { duration: 1000 }); }
@@ -165,7 +166,7 @@
   }
 
   // ---- Step 6: budget before you build ----
-  var F = { bud: G.app(-224, -42), hk: G.coins(-84, 28, 2), sn: G.coins(-84, -112, 2), rc: G.receipt(56, -42), rd: G.docs(196, 28) };
+  var F = { bud: G.app(-210, -7), hk: G.coins(-70, 63, 2), sn: G.coins(-70, -77, 2), rc: G.receipt(70, -7), rd: G.docs(210, 63) };
   function budget(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = {};
@@ -180,9 +181,9 @@
     if (at(1)) over += name(F.hk, 'Haiku 5.5: $0.001 a turn', now(1) ? 'mint' : 'plain');
     if (at(2)) over += name(F.sn, 'Sonnet 5.5: $0.0195 a turn', now(2) ? 'sand' : 'plain');
     if (at(3)) over += name(F.rc, 'One eval run on Haiku', 'mint') + name(F.rd, 'README');
-    over += note(b, 0, ROW[0], 'Prices: October 2026', 'plain');
-    if (at(2)) over += note(b, 2, ROW[1], 'About 20 times the cost', 'sand');
-    if (at(3)) over += note(b, 3, ROW[2], 'Then real counts from traces', 'violet');
+    over += note(b, 0, LROW[0], 'Prices: October 2026', 'plain');
+    if (at(2)) over += note(b, 2, RROW[0], 'About 20 times the cost', 'sand');
+    if (at(3)) over += note(b, 3, RROW[1], 'Then real counts from traces', 'violet');
     var k = kit();
     if (now(1)) k.go('bh', 'h', 'msg', { duration: 1100 });
     if (now(2)) k.go('bs', 's', 'msg', { duration: 1100 });
@@ -215,7 +216,7 @@
   window.LESSON_STAGE = {
     id: 'w12d2', title: 'Design', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['message', '#efb041', 1], ['write', '#5d5466', 1]],
-    viewBox: [-397, -220, 880, 412],
+    viewBox: [-440, -226, 880, 412],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

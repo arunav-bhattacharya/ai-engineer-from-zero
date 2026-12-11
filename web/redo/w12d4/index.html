@@ -3080,7 +3080,8 @@ A: The late fee is $30. [late-fees.md#1]
     { t: 'One seam, one line', short: 'The seam', sec: 4 }
   ];
   var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
-  var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 318, y: y }; });
+  // notes stand in two columns at the same distance left and right of the stage centre line x = 0; an odd note out sits on the centre line (MID)
+  var LROW = [-200, -170].map(function (y) { return { x: -280, y: y }; }), RROW = [-200, -170].map(function (y) { return { x: 280, y: y }; }), MID = { x: 0, y: -200 };
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
   var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
   var blkAt = function (x, y) { return { x: x, y: y, a: 30, t: 24 }; };
@@ -3095,7 +3096,7 @@ A: The late fee is $30. [late-fees.md#1]
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
 
   // ---- Step 1: cite or refuse ----
-  var A = { user: G.person(-168, -70), staff: G.docs(-168, 70), find: G.funnel(-28, 0), g1: G.gate(112, -70), llm: G.model(252, 0) };
+  var A = { user: G.person(-210, -63), staff: G.docs(-210, 77), find: G.funnel(-70, 7), g1: G.gate(70, -63), llm: G.model(210, 7) };
   function cite(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { uf: D.Connect(A.user, A.find, { id: 'uf' }) };
@@ -3111,10 +3112,10 @@ A: The late fee is $30. [late-fees.md#1]
     if (at(1)) over += name(A.staff, 'Staff docs', 'danger');
     if (at(2)) over += name(A.g1, 'Gate 1: close enough?', now(2) ? 'mint' : 'plain');
     if (at(3)) over += name(A.llm, 'Model: cites ids', 'mint');
-    over += S({ x: -166, y: -165, text: 'How much is the late fee?', from: 'person', tail: 'bl', max: 200 });
-    if (at(3)) over += S({ x: 120, y: -178, text: 'The late fee is $30. [late-fees.md#1]', from: 'bot', tail: 'bl', max: 230 });
-    if (at(1)) over += note(b, 1, ROW[3], 'Staff docs: never in the prompt', 'danger');
-    if (at(2)) over += note(b, 2, ROW[4], 'Nothing close: refuse at once', 'sand');
+    over += S({ x: -208, y: -158, text: 'How much is the late fee?', from: 'person', tail: 'bl', max: 200 });
+    if (at(3)) over += S({ x: 78, y: -171, text: 'The late fee is $30. [late-fees.md#1]', from: 'bot', tail: 'bl', max: 230 });
+    if (at(1)) over += note(b, 1, LROW[0], 'Staff docs: never in the prompt', 'danger');
+    if (at(2)) over += note(b, 2, RROW[0], 'Nothing close: refuse at once', 'sand');
     var k = kit();
     if (now(0)) k.go('uf', 'q', 'req', { duration: 1200 });
     if (now(2)) k.go('fg', 'c', 'mine', { duration: 1100 });
@@ -3124,7 +3125,7 @@ A: The late fee is $30. [late-fees.md#1]
   }
 
   // ---- Step 2: one feature per request ----
-  var B = { cites: G.docs(-168, -70), schema: G.form(-168, 70), req: G.app(-28, 0), llm: G.model(112, 70) };
+  var B = { cites: G.docs(-140, -70), schema: G.form(-140, 70), req: G.app(0, 0), llm: G.model(140, 70) };
   function onefeat(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { cr: D.Connect(B.cites, B.req, { id: 'cr' }) };
@@ -3136,8 +3137,8 @@ A: The late fee is $30. [late-fees.md#1]
     var over = name(B.cites, 'Citations: on', now(0) ? 'mint' : 'plain') + name(B.req, 'One request');
     if (at(1)) over += name(B.schema, 'Structured output: on', now(1) ? 'mint' : 'plain');
     if (at(2)) over += name(B.llm, 'Claude: 400 error', 'danger');
-    if (at(2)) over += note(b, 2, ROW[0], 'Incompatible in one request', 'danger');
-    if (at(3)) over += note(b, 3, ROW[1], 'Pick one design: ADR 0003', 'violet');
+    if (at(2)) over += note(b, 2, LROW[0], 'Incompatible in one request', 'danger');
+    if (at(3)) over += note(b, 3, RROW[0], 'Pick one design: ADR 0003', 'violet');
     var k = kit();
     if (now(0)) k.go('cr', 'a', 'msg', { duration: 1100 });
     if (now(1)) k.go('sr', 'b', 'msg', { duration: 1100 });
@@ -3147,7 +3148,7 @@ A: The late fee is $30. [late-fees.md#1]
   }
 
   // ---- Step 3: ids checked in code ----
-  var C = { llm: G.model(-168, -70), ans: G.receipt(-28, 0), chk: G.app(112, -70), judge: G.scales(252, 0) };
+  var C = { llm: G.model(-210, -35), ans: G.receipt(-70, 35), chk: G.app(70, -35), judge: G.scales(210, 35) };
   function design(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { la: D.Connect(C.llm, C.ans, { id: 'la' }) };
@@ -3159,9 +3160,9 @@ A: The late fee is $30. [late-fees.md#1]
     var over = name(C.llm, at(2) ? 'Any model, local too' : 'Model', now(2) ? 'mint' : 'plain') + name(C.ans, 'Answer + chunk ids');
     if (at(1)) over += name(C.chk, 'Code: check the ids', now(1) ? 'mint' : 'plain');
     if (at(3)) over += name(C.judge, 'Judge: support?', 'violet');
-    if (at(1)) over += note(b, 1, ROW[0], 'Claude, OpenAI or Ollama', 'mint');
-    if (at(2)) over += note(b, 2, ROW[1], 'Free on your Mac', 'mint');
-    if (at(3)) over += note(b, 3, ROW[2], 'Ids prove retrieval only', 'danger');
+    if (at(1)) over += note(b, 1, LROW[0], 'Claude, OpenAI or Ollama', 'mint');
+    if (at(2)) over += note(b, 2, LROW[1], 'Free on your Mac', 'mint');
+    if (at(3)) over += note(b, 3, RROW[0], 'Ids prove retrieval only', 'danger');
     var k = kit();
     if (now(0)) k.go('la', 'w', 'write', { duration: 1100 });
     if (now(1)) k.go('ac', 'i', 'req', { duration: 1100 });
@@ -3170,7 +3171,7 @@ A: The late fee is $30. [late-fees.md#1]
   }
 
   // ---- Step 4: was it retrieved? ----
-  var F = { got: G.docs(-168, -70), reply: G.receipt(-168, 70), g2: G.gate(-28, 0), user: G.person(112, -70), schema: G.form(112, 70) };
+  var F = { got: G.docs(-140, -70), reply: G.receipt(-140, 70), g2: G.gate(0, 0), user: G.person(140, -70), schema: G.form(140, 70) };
   function gate2(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { rg: D.Connect(F.reply, F.g2, { id: 'rg' }) };
@@ -3186,9 +3187,9 @@ A: The late fee is $30. [late-fees.md#1]
     if (at(1)) over += name(F.got, 'Retrieved: #0 to #3', now(1) ? 'mint' : 'plain');
     if (at(2)) over += name(F.user, 'Customer');
     if (at(3)) over += name(F.schema, 'Schema: shape ok', 'sand');
-    if (at(2)) over += S({ x: 96, y: -176, text: 'I do not know, based on the docs.', from: 'bot', tail: 'bl', max: 220 });
-    if (at(1)) over += note(b, 1, ROW[0], '#9 does not exist', 'danger');
-    if (at(3)) over += note(b, 3, ROW[1], 'Only code knows the ids', 'violet');
+    if (at(2)) over += S({ x: 90, y: -165, text: 'I do not know, based on the docs.', from: 'bot', tail: 'bl', max: 220 });
+    if (at(1)) over += note(b, 1, LROW[0], '#9 does not exist', 'danger');
+    if (at(3)) over += note(b, 3, RROW[0], 'Only code knows the ids', 'violet');
     var k = kit();
     if (now(0)) k.go('rg', 'r', 'poison', { duration: 1100 });
     if (now(1)) k.go('dg', 'd', 'mine', { duration: 1100 });
@@ -3197,7 +3198,7 @@ A: The late fee is $30. [late-fees.md#1]
   }
 
   // ---- Step 5: measure recall@k ----
-  var R = { set: G.table(-168, -70, 4, 2), find: G.funnel(-28, 0), gauge: G.gauge(112, -70) };
+  var R = { set: G.table(-140, -14, 4, 2), find: G.funnel(0, 56), gauge: G.gauge(140, -14) };
   function recall(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = {};
@@ -3207,10 +3208,10 @@ A: The late fee is $30. [late-fees.md#1]
       (at(1) ? D.Gauge({ x: R.gauge.x, y: R.gauge.y, value: at(2) ? .5 : .1, highlight: now(2), enter: now(1) }) : '');
     var over = name(R.find, now(0) ? 'Search: misses a chunk' : 'Search: top 4', now(0) ? 'danger' : 'plain');
     if (at(1)) over += name(R.set, 'Test set') + name(R.gauge, at(2) ? 'Recall@4: 50%' : 'Recall@4', at(2) ? 'sand' : 'plain');
-    over += note(b, 0, ROW[0], 'No prompt saves a missed chunk', 'danger');
-    if (at(1)) over += note(b, 1, ROW[1], 'No chat call: seconds', 'mint');
-    if (at(2)) over += note(b, 2, ROW[2], 'Needs 2, gets 1', 'sand');
-    if (at(3)) over += note(b, 3, ROW[3], 'Fix: threshold, chunk text', 'violet') + note(b, 3, ROW[4], 'Then a reranker', 'violet');
+    over += note(b, 0, LROW[0], 'No prompt saves a missed chunk', 'danger');
+    if (at(1)) over += note(b, 1, LROW[1], 'No chat call: seconds', 'mint');
+    if (at(2)) over += note(b, 2, MID, 'Needs 2, gets 1', 'sand');
+    if (at(3)) over += note(b, 3, RROW[0], 'Fix: threshold, chunk text', 'violet') + note(b, 3, RROW[1], 'Then a reranker', 'violet');
     var k = kit();
     if (now(1)) k.go('sf', 'q', 'req', { duration: 1100 });
     if (now(2)) k.go('fg', 'c', 'mine', { duration: 1100 });
@@ -3219,7 +3220,7 @@ A: The late fee is $30. [late-fees.md#1]
   }
 
   // ---- Step 6: one seam, one line ----
-  var T = { route: G.signpost(-112, 0), pol: blkAt(28, -70), acc: G.person(28, 70), log: G.ledger(168, 0) };
+  var T = { route: G.signpost(-140, 0), pol: blkAt(0, -70), acc: G.person(0, 70), log: G.ledger(140, 0) };
   function seam(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var real = at(1);
@@ -3231,9 +3232,9 @@ A: The late fee is $30. [late-fees.md#1]
       (at(2) ? D.Ledger({ x: T.log.x, y: T.log.y, rows: at(3) ? 3 : 1, highlight: at(3), enter: now(2) }) : '');
     var over = name(T.route, 'Route table') + name(T.pol, real ? 'policy.answer' : 'Policy stub', real ? 'mint' : 'plain') + name(T.acc, 'Account: a stub for now');
     if (at(2)) over += name(T.log, 'Trace line', at(3) ? 'mint' : 'plain');
-    if (at(1)) over += note(b, 1, ROW[0], 'One line changes', 'mint');
-    if (at(2)) over += note(b, 2, ROW[1], 'Same shape: text, meta', 'violet');
-    if (at(3)) over += note(b, 3, ROW[2], 'retrieved, sources, note', 'mint');
+    if (at(1)) over += note(b, 1, LROW[0], 'One line changes', 'mint');
+    if (at(2)) over += note(b, 2, MID, 'Same shape: text, meta', 'violet');
+    if (at(3)) over += note(b, 3, RROW[0], 'retrieved, sources, note', 'mint');
     var k = kit();
     if (now(1)) k.go('rp', 'p', 'req', { duration: 1100 });
     if (now(2)) k.go('pl', 'm', 'write', { duration: 1100 });
@@ -3264,7 +3265,7 @@ A: The late fee is $30. [late-fees.md#1]
   window.LESSON_STAGE = {
     id: 'w12d4', title: 'Add RAG', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['chunk', '#9fd28f'], ['message', '#efb041', 1], ['write', '#5d5466', 1]],
-    viewBox: [-365, -228, 880, 412],
+    viewBox: [-440, -228, 880, 412],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

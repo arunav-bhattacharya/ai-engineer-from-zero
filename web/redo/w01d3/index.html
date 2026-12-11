@@ -3197,10 +3197,10 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
     var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 300, enter: now(k) }); };
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
-    var col = function (i, text, tone, k) { return note(COL, SC[i], text, tone, k); };
+    var col = function (i, text, tone, k) { return note(COL - (s >= 4 ? 30 : 0), SC[i], text, tone, k); };  // steps 5 and 6: 30 px in
     var left = function (i, text, tone, k) { return note(LEFT, ROWS[i], text, tone, k); };
     if (s === 0) {
-      over += note(-84, -74, 'from openai import OpenAI', 'ink', 0);
+      over += left(0, 'from openai import OpenAI', 'ink', 0);
       if (at(1)) over += col(0, 'base_url = localhost:11434/v1', 'violet', 1);
       if (at(2)) over += col(1, 'the GPU of your Mac · $0 a call', 'mint', 2);
       if (at(3)) over += col(2, 'Later: a new address and model name', 'sand', 3) + col(3, 'the code stays the same', 'sand', 3);
@@ -3240,7 +3240,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
     }
     if (s === 4 || s === 5) {
       var lost = s === 4 && at(2);
-      over += note(-224, -142, lost ? 'Rule 0: BLUE-7 · dropped' : 'Rule 0: … BLUE-7', lost ? 'danger' : 'mint', s === 4 ? (lost ? 2 : 0) : -1);
+      over += note(-280, -142, lost ? 'Rule 0: BLUE-7 · dropped' : 'Rule 0: … BLUE-7', lost ? 'danger' : 'mint', s === 4 ? (lost ? 2 : 0) : -1);
       over += col(0, 'sent: about 7,000 tokens (rough)', 'sand', s === 4 ? 0 : -1);
       if (s === 4) {
         if (at(1)) over += col(1, 'default context: 4,096 tokens', 'violet', 1);

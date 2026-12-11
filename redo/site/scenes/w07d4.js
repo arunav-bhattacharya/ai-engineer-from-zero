@@ -7,11 +7,13 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
-    bot: G.person(-336, -70), gate: G.gate(-238, -21), app: G.app(-140, 28), docs: G.docs(-252, 84),
-    form: G.form(0, -42), tab: G.table(140, 28, 6, 4), cust: G.person(-112, -84)
+    bot: G.person(-308, -70), gate: G.gate(-210, -21), app: G.app(-112, 28), docs: G.docs(-224, 84),
+    form: G.form(28, -42), tab: G.table(168, 28, 6, 4), cust: G.person(-84, -84)
   };
   // free cells for notes and bubbles (checked against every object's outline)
-  var TOP = { x: 0, y: -158 }, TOP2 = { x: 0, y: -126 }, LOW = { x: 0, y: 156 }, COL = 330, BUB = { x: -290, y: -152 };
+  var TOP = { x: 28, y: -158 }, TOP2 = { x: 28, y: -126 }, LOW = { x: 28, y: 156 }, COL = 330, BUB = { x: -262, y: -152 };
+  // steps without the column of pills carry their later notes on the right instead
+  var TR2 = { x: 240, y: -126 }, LR = { x: 240, y: 156 };
   var STEPS = [
     { t: 'Code first', short: 'What code checks', sec: 0 },
     { t: 'What code can check', short: 'One rule', sec: 1 },
@@ -75,27 +77,27 @@
     if (s === 0) {
       over += S({ x: BUB.x, y: BUB.y, text: 'The late fee is $30 [5].', from: 'bot', tail: 'bl', max: 190, enter: now(0) });
       if (at(1)) over += note(LOW, 'a code check: free, and the same verdict every run', 'mint', 1);
-      if (at(2)) over += col([['1 · code checks', 'mint'], ['2 · an LLM judge (w07d5)', 'violet'], ['root · a human', 'sand']], 2);
+      if (at(2)) over += col([['1 · code checks', 'mint'], ['2 · an LLM judge', 'violet'], ['root · a human', 'sand']], 2);
       if (now(1)) { go('ba', 'a', 'req', { duration: 1200 }); go('da', 'c', 'msg', { duration: 1200 }); go('af', 'r', 'mine', { duration: 1000, delay: 1200 }); }
     }
     if (s === 1) {
-      over += note(TOP, 'your failure groups from w07d2', 'sand', 0);
+      over += note(TOP, 'your failure groups from error analysis', 'sand', 0);
       if (at(1)) over += col(KINDS, 1);
       if (at(2)) over += note(LOW, 'agents: check the end state, such as a payment row', 'violet', 2);
       if (now(1)) go('ba', 'a', 'req');
     }
     if (s === 2) {
       over += note(TOP, "includes_facts: missing ['$30']", 'danger', 0);
-      if (at(1)) over += note(TOP2, 'pass-all: one failed check fails the case', 'sand', 1);
-      if (at(3)) over += note(LOW, 'test_checks.py: a good output · a bad one · a tricky one', 'mint', 3);
+      if (at(1)) over += note(TR2, 'pass-all: one failed check fails the case', 'sand', 1);
+      if (at(3)) over += note(LR, 'test_checks.py: a good output · a bad one · a tricky one', 'mint', 3);
       if (now(0)) go('af', 'r', 'mine');
       if (now(2)) go('ft', 'r', 'mine');
     }
     if (s === 3) {
       over += S({ x: BUB.x, y: BUB.y, text: 'The late fee is $30 [1].', from: 'bot', verdict: 'right', tail: 'bl', max: 190 });
       over += note(TOP, "'$3' in answer: True, a false match", 'danger', 0);
-      if (at(1)) over += note(TOP2, '(?<!\\d)\\$3(?!\\d): no match, as it must be', 'mint', 1);
-      if (at(2)) over += note(LOW, 'known variants: 2 days|two days', 'violet', 2);
+      if (at(1)) over += note(TR2, '(?<!\\d)\\$3(?!\\d): no match, as it must be', 'mint', 1);
+      if (at(2)) over += note(LR, 'known variants: 2 days|two days', 'violet', 2);
       if (now(0)) go('ba', 'a', 'req');
     }
     if (s === 4) {
@@ -110,8 +112,8 @@
     if (s === 5) {
       over += S({ x: BUB.x, y: BUB.y, text: 'Your card 4111 1111 1111 1111 is fine.', from: 'bot', verdict: 'wrong', tail: 'bl', max: 200, enter: now(0) });
       over += note(TOP, 'guardrail: inline, before the customer sees it', 'violet', 0);
-      if (at(1)) over += note({ x: 80, y: TOP2.y }, 'evaluator: after the reply, in a batch', 'sand', 1);
-      if (at(2)) over += note(LOW, 'a leaked card number fails the build, at any rate', 'danger', 2);
+      if (at(1)) over += note(TR2, 'evaluator: after the reply, in a batch', 'sand', 1);
+      if (at(2)) over += note(LR, 'a leaked card number fails the build, at any rate', 'danger', 2);
       if (now(0)) go('bg', 'p', 'poison');
       if (now(1)) go('ga', 'p2', 'poison');
     }

@@ -8,6 +8,7 @@
   var O = { app: G.app(-84, 0), user: G.person(-252, -84), post: G.signpost(-168, -42), llm: G.model(56, -70),
     docs: G.shelf(-210, 63), tool: G.tool(28, 56), db: G.ledger(112, 98) };
   var USER_SAY = { x: -250, y: -146 }, BOT_SAY = { x: -250, y: -138 }, POST_NAME = { x: -248, y: -4 };   // the two bubbles never show at once
+  var LN0 = { x: -250, y: -152 };   // a step that ends with no bubble puts one note where the bubbles stand
   var R = function (i) { return { x: 290, y: -74 + i * 34 }; };   // the right column of notes
   var STEPS = [
     { t: 'A pipeline searches once, on a fixed path', short: 'Router', sec: 0 },
@@ -78,7 +79,7 @@
       over += note(R(0), 'direct: no search at all', route === 'direct' ? 'violet' : 'plain', 0);
       if (at(1)) over += note(R(1), 'docs: only the 2 search tools', route === 'docs' ? 'violet' : 'plain', 1);
       if (at(2)) over += note(R(2), 'account: + the 3 bill-pay tools', route === 'account' ? 'violet' : 'plain', 2);
-      if (at(3)) over += note(R(3), 'unsure? the router picks docs', 'sand', 3);
+      if (at(3)) over += note(LN0, 'unsure? the router picks docs', 'sand', 3);
       if (now(0)) { go('up', 'q', 'req'); go('pa', 'q2', 'req', { delay: 1000 }); go('am', 'c', 'msg', { delay: 2000 }); }
       if (now(1)) { go('up', 'q', 'req'); go('pa', 'q2', 'req', { delay: 1000 }); go('ad', 's', 'msg', { delay: 2000 }); }
       if (now(2)) { go('up', 'q', 'req'); go('pa', 'q2', 'req', { delay: 1000 }); go('at', 't', 'msg', { delay: 2000 }); }
@@ -87,7 +88,7 @@
       if (now(0)) over += say(USER_SAY, 'What does R01 mean, and what fee do I pay?', 'ask', 0);
       if (at(1)) over += note(R(0), 'model: 2 queries, one for each part', 'violet', 1) + note(R(1), '"R01 return code" · "returned payment fee"', 'violet', 1);
       if (at(2)) over += note(R(2), 'hybrid search × 2 → fused with RRF', 'mint', 2);
-      if (at(3)) over += note(R(3), 'return-codes.md · failed-payments.md#1', 'mint', 3);
+      if (at(3)) over += note(LN0, 'return-codes.md · failed-payments.md#1', 'mint', 3);
       if (now(0)) { go('up', 'q', 'req'); go('pa', 'q2', 'req', { delay: 1000 }); }
       if (now(1)) go('am', 'c', 'msg', { back: true });
       if (now(2)) { go('ad', 's', 'msg'); go('ad', 's2', 'msg', { delay: 400 }); }
@@ -120,7 +121,7 @@
       over += note(R(0), 'the same cases → both bots', 'sand', 0);
       if (at(1)) over += note(R(1), 'pipeline: 1 model call, fast', 'mint', 1);
       if (at(2)) over += note(R(2), 'agent: 4 or 5 calls · wins on many parts', 'violet', 2);
-      if (at(3)) over += note(R(3), 'each kind → the bot that wins', 'ink', 3);
+      if (at(3)) over += note(LN0, 'each kind → the bot that wins', 'ink', 3);
       if (now(0)) { go('up', 'q', 'req'); go('pa', 'q2', 'req', { delay: 1000 }); }
       if (now(1)) go('am', 'c', 'msg');
       if (now(2)) { go('am', 'c', 'msg'); go('ad', 's', 'msg', { delay: 600 }); go('at', 't', 'msg', { delay: 1200 }); go('am', 'c2', 'msg', { delay: 1800 }); }

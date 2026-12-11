@@ -3,19 +3,19 @@
    your laptop (open weights), and the model hub (a globe) -(-V, 10)-> your laptop (the download). In step 5, coins
    sit on the U line from the server (the API bill) and on the V line from the laptop, where the hub stood (the GPU bill).
    Step 2 is a Stack (iso): data information, code and weights, the three parts of an open source AI release.
-   Step 3 is a zigzag: open model -(U)-> license gate -(V)-> your paid product -(U)-> coins, with the license form
-   -(V)-> the gate. Step 4: a podium (a leaderboard) -(U)-> your eval (a table), and an hourglass for the lag.
+   Step 3 is one V line, 3.5 cells a link: the license form -(V)-> license gate -(V)-> your paid product -(V)-> coins,
+   with the open model -(U)-> the gate. Step 4: a podium (a leaderboard) -(U)-> your eval (a table), and an hourglass for the lag.
    Step 6 is a diamond: your cases -(V)-> the open model and -(U)-> the closed model, both -> scales -(U)-> a note.
    All steps are iso. Notes are pills on free cells; the column on the right lists numbers and rules.
    Each step is a run of beats (content/w11d1.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var A = { app: G.app(-196, 0), srv: G.server(-56, -70), dev: G.device(-28, 84), hub: G.globe(112, 14),
-    coA: G.coins(28, -28, 3), coB: G.coins(112, 14, 3) };
-  var L3 = { model: G.model(-210, -35), gate: G.gate(-112, 14), prod: G.app(-14, -35), coins: G.coins(84, 14, 2), lic: G.form(-210, 63) };
-  var GP = { pod: G.podium(-140, -14), tab: G.table(-42, 35, 4, 2), hour: G.hourglass(98, -63) };
-  var CH = { tab: G.table(-196, 0, 4, 2), mo: G.model(-98, -49), mc: G.model(-98, 49), scal: G.scales(0, 0), form: G.form(98, 49) };
-  var COL = 300, LOW = { x: -250, y: 125 };
+    coA: G.coins(56, -14, 3), coB: G.coins(112, 14, 3) };
+  var L3 = { model: G.model(-266, -35), gate: G.gate(-168, 14), prod: G.app(-70, -35), coins: G.coins(28, -84, 2), lic: G.form(-266, 63) };
+  var GP = { pod: G.podium(-168, -14), tab: G.table(-70, 35, 4, 2), hour: G.hourglass(70, -63) };
+  var CH = { tab: G.table(-252, 0, 4, 2), mo: G.model(-140, -56), mc: G.model(-140, 56), scal: G.scales(-28, 0), form: G.form(84, 56) };
+  var COL = 300, LOW = { x: -236, y: 140 };
   var STEPS = [
     { t: 'Two ways to get a model', short: 'Open source', sec: 0 },
     { t: 'Open weights and open source', short: 'License', sec: 1 },
@@ -28,9 +28,9 @@
 
   function enterG(on, svg) { return '<g class="' + (on ? 'ido-enter' : '') + '">' + svg + '</g>'; }
   function pill(o, text, tone, extra) { return P({ x: o.x, y: G.under(o, extra), text: text, tone: tone || 'plain' }); }
-  function col(items, on, from) {
+  function col(items, on, from, dx) {   // dx: a step whose notes are wide moves its column left
     var out = '';
-    items.forEach(function (t, i) { out += P({ x: COL, y: -150 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
+    items.forEach(function (t, i) { out += P({ x: COL + (dx || 0), y: -150 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
@@ -60,7 +60,7 @@
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
       over += enterG(now(0), P({ x: -56, y: -150, text: 'you never see the model itself', tone: 'sand' }));
-      if (at(1)) over += enterG(now(1), P({ x: 260, y: 40, text: 'a file of numbers: about 4 billion', tone: 'violet' }));
+      if (at(1)) over += enterG(now(1), P({ x: 274, y: 40, text: 'a file of numbers: about 4 billion', tone: 'violet' }));
       if (at(2)) over += enterG(now(2), P({ x: LOW.x, y: LOW.y, text: 'whoever holds the weights can run the model', tone: 'mint' }));
       if (now(0)) { go('as', 'q', 'req'); go('as', 'a', 'back', { delay: 1300, back: true }); }
       if (now(1)) { go('hd', 'w', 'write', { duration: 1500 }); go('ad', 'q', 'req', { delay: 1500 }); go('ad', 'a', 'back', { delay: 2800, back: true }); }
@@ -136,12 +136,12 @@
     var ents = D.Podium({ x: GP.pod.x, y: GP.pod.y, highlight: now(1) }) + D.Hourglass({ x: GP.hour.x, y: GP.hour.y, highlight: now(0) }) +
       (at(2) ? D.Table({ x: GP.tab.x, y: GP.tab.y, rows: 4, cols: 2, status: ['ok', 'ok', 'bad', 'ok'], highlight: true, enter: now(2) }) : '');
     var over = pill(GP.pod, 'leaderboard', now(1) ? 'mint' : 'plain') + pill(GP.hour, 'about 4 months behind', now(0) ? 'mint' : 'plain');
-    over += enterG(now(0), P({ x: 98, y: -110, text: 'Epoch AI, May 2026: open trails closed', tone: 'sand' }));
-    if (at(1)) over += enterG(now(1), P({ x: -140, y: -52, text: 'top closed: 58', tone: 'violet' }) + P({ x: -262, y: 0, text: 'top open: 46', tone: 'sand' }) + P({ x: -160, y: -100, text: 'Intelligence Index, October 2026', tone: 'plain' }));
+    over += enterG(now(0), P({ x: 70, y: -140, text: 'Epoch AI, May 2026: open trails closed', tone: 'sand' }));
+    if (at(1)) over += enterG(now(1), P({ x: -168, y: -52, text: 'top closed: 58', tone: 'violet' }) + P({ x: -290, y: 0, text: 'top open: 46', tone: 'sand' }) + P({ x: -188, y: -100, text: 'Intelligence Index, October 2026', tone: 'plain' }));
     if (at(2)) {
       over += pill(GP.tab, 'your eval decides', 'mint');
-      over += col([['weak spot: long context', 'danger'], ['weak spot: context inside agents', 'danger'], ['weak spot: tests unlike the training data', 'danger']], now(2), 2);
-      over += enterG(now(2), P({ x: 160, y: 150, text: 'narrow jobs: the gap often does not matter', tone: 'mint' }));
+      over += col([['weak spot: long context', 'danger'], ['weak spot: context inside agents', 'danger'], ['weak spot: tests unlike the training data', 'danger']], now(2), 2, -28);
+      over += enterG(now(2), P({ x: 132, y: 150, text: 'narrow jobs: the gap often does not matter', tone: 'mint' }));
     }
     var pk = '', anims = [];
     if (now(2)) { pk += K({ id: 'h', kind: 'mine' }); anims.push(['pt', 'h', { duration: 1300 }]); }
@@ -164,7 +164,7 @@
       (at(2) ? D.Form({ x: CH.form.x, y: CH.form.y, title: 'decision', rows: [{ label: 'data' }, { label: 'license' }, { label: 'cost' }], highlight: true, enter: now(2) }) : '');
     var over = P({ x: CH.tab.x, y: -46, text: '20 to 50 real cases', tone: now(0) ? 'mint' : 'plain' }) + pill(CH.mo, 'open model, local', 'plain', 4) + pill(CH.mc, 'closed model, API', 'plain', 4) +
       pill(CH.scal, 'compare', now(1) ? 'mint' : 'plain');
-    if (at(1)) over += col([['accuracy on your cases', 'mint'], ['seconds per request', 'mint'], ['cost per 1,000 requests', 'mint'], ['then: hosting, on-call time, license review', 'sand']], now(1));
+    if (at(1)) over += col([['accuracy on your cases', 'mint'], ['seconds per request', 'mint'], ['cost per 1,000 requests', 'mint'], ['then: hosting, on-call time, license review', 'sand']], now(1), 0, -28);
     if (at(2)) {
       over += pill(CH.form, 'decision note');
       over += enterG(now(2), P({ x: -150, y: -150, text: 'example prices: they meet at about 3 million messages a month', tone: 'sand' }) + P({ x: 230, y: 158, text: 'many teams use both, behind llm.py', tone: 'mint' }));

@@ -3132,12 +3132,13 @@ window.afzCprog = function (n, N, show) {
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var N8 = 8, C8 = 11;
-  var T1 = { doc: G.docs(-336, -28), model: G.model(-224, 28), grid: G.pairGrid(-84, -42, N8, C8) };
-  var BUF = [{ x: 112, y: 42 }, { x: 42, y: 77 }, { x: -28, y: 112 }];
-  var Q3 = { a: G.pairGrid(-336, 0, N8, 9), b: G.pairGrid(-168, -84, N8, 9), c: G.pairGrid(-168, 84, N8, 9), d: G.pairGrid(0, 0, N8, 9) };
+  var T1 = { doc: G.docs(-336, -42), model: G.model(-196, 28), grid: G.pairGrid(-28, -56, N8, C8) };
+  var T1A = shifted(T1, 0, 42);   // step 1 alone: the same chain 42 px lower, as its notes are
+  var BUF = [{ x: 140, y: 28 }, { x: 70, y: 63 }, { x: 0, y: 98 }];
+  var Q3 = { a: G.pairGrid(-322, -7, N8, 9), b: G.pairGrid(-154, -91, N8, 9), c: G.pairGrid(-154, 77, N8, 9), d: G.pairGrid(14, -7, N8, 9) };
   var T4 = { cfg: G.form(-336, -14), app: G.app(-224, 42), chart: { x: -28, y: -56 } };
-  var T5 = { user: G.person(-336, -28), model: G.model(-224, 28), grid: G.pairGrid(-84, -42, N8, C8) };
-  var T6 = { doc: G.docs(-364, -14), app: G.app(-252, 42), model: G.model(-112, -28) };
+  var T5 = { user: G.person(-336, -42), model: G.model(-196, 28), grid: G.pairGrid(-28, -56, N8, C8) };
+  var T6 = { doc: G.docs(-350, -7), app: G.app(-238, 49), model: G.model(-98, -21) };
   var STEPS = [
     { t: 'Count the pairs', short: 'A sliding window', sec: 0 },
     { t: 'A sliding window', short: 'Other sparse shapes', sec: 1 },
@@ -3155,7 +3156,8 @@ window.afzCprog = function (n, N, show) {
     items.forEach(function (t, i) { out += P({ x: x, y: y0 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
-  function col(items, on, from) { return list(290, -150, items, on, from); }
+  function col(items, on, from, d) { d = d || [0, 0]; return list(290 + d[0], -150 + d[1], items, on, from); }   // d: a step's own offset for its notes
+  function shifted(T, dx, dy) { var o = {}; Object.keys(T).forEach(function (k) { o[k] = Object.assign({}, T[k], { x: T[k].x + dx, y: T[k].y + dy }); }); return o; }
   function links(L) { return Object.keys(L).map(function (k) { return L[k] ? L[k].svg : ''; }).join(''); }
   function mover() {
     var pk = '', anims = [];
@@ -3180,19 +3182,19 @@ window.afzCprog = function (n, N, show) {
   function pairs(b) {
     var now = function (k) { return b === k; }, at1 = function (k) { return b >= k; };
     var L = {
-      dm: D.Connect(T1.doc, T1.model, { id: 'dm', variant: 'solid' }),
-      mg: D.Connect(T1.model, T1.grid, { id: 'mg', variant: at1(1) ? 'solid' : 'dashed' })
+      dm: D.Connect(T1A.doc, T1A.model, { id: 'dm', variant: 'solid' }),
+      mg: D.Connect(T1A.model, T1A.grid, { id: 'mg', variant: at1(1) ? 'solid' : 'dashed' })
     };
     var big = at1(2), n = big ? 16 : 8, c = big ? 5.5 : C8;
-    var ents = D.Docs({ x: T1.doc.x, y: T1.doc.y, highlight: now(0) }) +
-      D.Model({ x: T1.model.x, y: T1.model.y, highlight: now(0) }) +
-      grid(T1.grid, n, c, FULL(n), { highlight: now(1) || now(2), enter: now(2) });
-    var over = pill(T1.doc, 'a 30,000-token contract') + P({ x: T1.model.x, y: T1.model.y - 40, text: 'card: 32k context', tone: 'plain' });
-    over += pill(T1.grid, big ? '16 tokens: 136 pairs' : '8 tokens: 36 pairs', big ? 'danger' : 'violet', 8);
-    if (now(0)) over += enterG(true, S({ x: -110, y: 110, text: 'Page 2 has no late-fee clause.', from: 'bot', verdict: 'wrong', tail: 'tl', max: 260 }));
-    over += col([['the answer misses page 2', 'danger']], now(0));
-    if (at1(1)) over += col([['each token reads itself and all before', 'plain'], ['N × (N + 1) / 2 pairs', 'violet']], now(1), 1);
-    if (at1(2)) over += col([['twice the tokens: about 4 times the pairs', 'danger'], ['131,072 tokens: 8.6 billion pairs', 'danger']], now(2), 3);
+    var ents = D.Docs({ x: T1A.doc.x, y: T1A.doc.y, highlight: now(0) }) +
+      D.Model({ x: T1A.model.x, y: T1A.model.y, highlight: now(0) }) +
+      grid(T1A.grid, n, c, FULL(n), { highlight: now(1) || now(2), enter: now(2) });
+    var over = pill(T1A.doc, 'a 30,000-token contract') + P({ x: T1A.model.x, y: T1A.model.y - 40, text: 'card: 32k context', tone: 'plain' });
+    over += pill(T1A.grid, big ? '16 tokens: 136 pairs' : '8 tokens: 36 pairs', big ? 'danger' : 'violet', 8);
+    if (now(0)) over += enterG(true, S({ x: -82, y: 138, text: 'Page 2 has no late-fee clause.', from: 'bot', verdict: 'wrong', tail: 'tl', max: 260 }));
+    over += col([['the answer misses page 2', 'danger']], now(0), 0, [0, 42]);
+    if (at1(1)) over += col([['each token reads itself and all before', 'plain'], ['N × (N + 1) / 2 pairs', 'violet']], now(1), 1, [0, 42]);
+    if (at1(2)) over += col([['twice the tokens: about 4 times the pairs', 'danger'], ['131,072 tokens: 8.6 billion pairs', 'danger']], now(2), 3, [0, 42]);
     var m = mover();
     if (now(0)) { m.go('dm', 'p1', 'req'); m.go('dm', 'p2', 'req', { delay: 450 }); }
     if (now(1)) { m.go('mg', 'p3', 'mine'); m.go('mg', 'p4', 'mine', { delay: 450 }); }
@@ -3214,7 +3216,7 @@ window.afzCprog = function (n, N, show) {
     if (at1(2)) {
       var lab = ['6', '7', '8'];
       [0, 1, 2].forEach(function (k) { var o = BUF[k]; ents += D.Brick({ x: o.x, y: o.y, n: 2, mat: k === 2 ? 'orange' : 'yellow', label: 't' + lab[k], highlight: k === 2, enter: now(2) && k === 2 }); });
-      over += enterG(now(2), P({ x: 14, y: 150, text: 'rolling buffer: 3 slots', tone: 'plain' })) +
+      over += enterG(now(2), P({ x: 42, y: 150, text: 'rolling buffer: 3 slots', tone: 'plain' })) +
         col([['token 8 → slot 8 mod 3 = 2', 'sand'], ['token 5, the oldest, leaves', 'plain']], now(2), 4);
     }
     var m = mover();
@@ -3229,7 +3231,7 @@ window.afzCprog = function (n, N, show) {
     var over = pill(Q3.a, 'dilated: 18 pairs', 'violet', 8);
     if (at1(1)) {
       ents = grid(Q3.b, N8, 9, GLOB, { highlight: now(1), enter: now(1) }) + ents + grid(Q3.c, N8, 9, RAND, { highlight: now(1), enter: now(1) });
-      over += enterG(now(1), P({ x: Q3.b.x, y: Q3.b.y - 60, text: 'a global token (Longformer)', tone: 'mint' }) + pill(Q3.c, 'random keys (BigBird)', 'mint', 8));
+      over += enterG(now(1), P({ x: Q3.b.x, y: Q3.b.y - 60, text: 'a global token (Longformer)', tone: 'mint' }) + pill(Q3.c, 'random keys (BigBird)', 'mint'));
     }
     if (at1(2)) { ents += grid(Q3.d, N8, 9, LEARN, { highlight: now(2), enter: now(2) }); over += enterG(now(2), pill(Q3.d, 'learned picks', 'sand', 8)); }
     over += col([['skip every other key', 'violet'], ['last token reads back to 3, not 5', 'mint']], now(0));
@@ -3278,8 +3280,8 @@ window.afzCprog = function (n, N, show) {
       grid(T5.grid, N8, C8, pat, { w: w, highlight: at1(1), enter: now(2) });
     var over = pill(T5.user, 'a chat, hours long') +
       pill(T5.grid, now(0) ? 'window only: first tokens dropped' : now(1) ? 'large scores on token 0' : 'window + 2 sinks: 30 pairs', now(2) ? 'mint' : now(0) ? 'danger' : 'sand', 8);
-    over += enterG(now(0) || now(2), now(2) ? S({ x: -110, y: 120, text: 'Your autopay runs on the 15th.', from: 'bot', tail: 'tl', max: 260 })
-      : now(0) ? S({ x: -110, y: 120, text: 'the the bill of of the', from: 'bot', verdict: 'wrong', tail: 'tl', max: 260 }) : '');
+    over += enterG(now(0) || now(2), now(2) ? S({ x: -82, y: 120, text: 'Your autopay runs on the 15th.', from: 'bot', tail: 'tl', max: 260 })
+      : now(0) ? S({ x: -82, y: 120, text: 'the the bill of of the', from: 'bot', verdict: 'wrong', tail: 'tl', max: 260 }) : '');
     over += col([['drop the oldest tokens', 'plain'], ['past the cache size: noise', 'danger']], now(0));
     if (at1(1)) over += col([['the first tokens: attention sinks', 'sand'], ['softmax weight with no place to go', 'danger']], now(1), 2);
     if (at1(2)) over += col([['keep 4 sinks + a recent window', 'mint'], ['stable up to 4 million tokens', 'mint']], now(2), 4);
@@ -3303,12 +3305,12 @@ window.afzCprog = function (n, N, show) {
       P({ x: T6.model.x, y: T6.model.y - 42, text: 'config: window 4,096 in all layers', tone: 'sand' });
     if (at1(1)) over += enterG(now(1), pill(T6.doc, 'one fact at 3 depths') + pill(T6.app, 'your recall test'));
     if (at1(2)) over += enterG(now(2),
-      S({ x: 60, y: -110, text: '95%: 23 dollars', from: 'bot', verdict: 'right', tail: 'bl' }) +
-      S({ x: 60, y: -50, text: '50%: 23 dollars', from: 'bot', verdict: 'right', tail: 'bl' }) +
-      S({ x: 60, y: 10, text: '5%: no late fee found', from: 'bot', verdict: 'wrong', tail: 'bl' }));
-    over += col([['the card: what the model accepts', 'plain'], ['the config: what each layer reads', 'violet']], now(0));
-    if (at1(1)) over += col([['a fact at 5%, 50% and 95%', 'sand']], now(1), 2);
-    if (at1(2)) over += col([['test at the length you plan to use', 'mint']], now(2), 3);
+      S({ x: 102, y: -110, text: '95%: 23 dollars', from: 'bot', verdict: 'right', tail: 'bl' }) +
+      S({ x: 102, y: -50, text: '50%: 23 dollars', from: 'bot', verdict: 'right', tail: 'bl' }) +
+      S({ x: 102, y: 10, text: '5%: no late fee found', from: 'bot', verdict: 'wrong', tail: 'bl' }));
+    over += col([['the card: what the model accepts', 'plain'], ['the config: what each layer reads', 'violet']], now(0), 0, [14, 0]);
+    if (at1(1)) over += col([['a fact at 5%, 50% and 95%', 'sand']], now(1), 2, [14, 0]);
+    if (at1(2)) over += col([['test at the length you plan to use', 'mint']], now(2), 3, [14, 0]);
     var m = mover();
     if (now(1)) { m.go('da', 'r1', 'req'); m.go('am', 'r2', 'req', { delay: 700 }); }
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,
