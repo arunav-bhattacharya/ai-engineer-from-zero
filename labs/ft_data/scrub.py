@@ -1,7 +1,7 @@
 # ft_data/scrub.py
 # Replace personal data with fixed placeholders before any row is kept.
 # Try it: uv run python ft_data/scrub.py
-# Week 10, Lesson 4 masked card numbers with a Luhn check. For training data we are stricter:
+# w10d4 masked card numbers with a Luhn check. For training data we are stricter:
 # every long digit run is masked, because a masked order number costs nothing and a leaked card costs a lot.
 import re
 

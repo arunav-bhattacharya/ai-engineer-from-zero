@@ -1,1501 +1,1501 @@
 [
  {
   "id": "w00-01",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "What does an LLM compute at each step?",
   "back": "A probability for every possible next token, given the text so far. It picks one, adds it, and repeats."
  },
  {
   "id": "w00-02",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "Token",
   "back": "A chunk of text, often part of a word. In English, 100 tokens is about 75 words. You pay per token."
  },
  {
   "id": "w00-03",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "Does the model remember your previous API call?",
   "back": "No. Each call starts from zero. Chat apps resend the whole history, and you pay for it again every turn."
  },
  {
   "id": "w00-04",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "Is temperature 0 fully repeatable on a hosted model?",
   "back": "No. Server batching changes the math slightly, so a token can flip and the text can differ."
  },
  {
   "id": "w00-05",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "Context window",
   "back": "Everything the model can see on one call: instructions, history, documents and its own reply. Its only working memory."
  },
  {
   "id": "w00-06",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "Is a bigger context window always better?",
   "back": "No. Accuracy tends to drop as input grows (context rot). Send the smallest set of useful tokens."
  },
  {
   "id": "w00-07",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "Why does a model hallucinate?",
   "back": "It rebuilds likely text from a blurry memory of its training data, and it has no built-in fact checker."
  },
  {
   "id": "w00-08",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "Embedding",
   "back": "A list of numbers for a text. Texts used in similar ways get similar numbers, which makes search by meaning possible."
  },
  {
   "id": "w00-09",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "RAG, in one line",
   "back": "Search your docs for the passages that match the question, paste them into the prompt, then answer from them."
  },
  {
   "id": "w00-10",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "First thing to check when a RAG answer is wrong",
   "back": "What was retrieved. If the right chunk was never found, no prompt can fix it."
  },
  {
   "id": "w00-11",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "Error analysis",
   "back": "Reading real traces, noting each failure, and grouping failures into types before you write any graders."
  },
  {
   "id": "w00-12",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "pass@k versus pass^k",
   "back": "pass@k: at least one of k tries succeeds. pass^k: all k succeed. At 75% per try, pass^3 is about 42%."
  },
  {
   "id": "w00-13",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "Who runs a tool when the model calls it?",
   "back": "Your code. The model only sends a structured request. Your code runs it and sends back the result."
  },
  {
   "id": "w00-14",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "Workflow versus agent",
   "back": "A workflow follows code paths you wrote. An agent lets the model choose its next step and tool, in a loop."
  },
  {
   "id": "w00-15",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "The lethal trifecta",
   "back": "Private data, untrusted content and a way to send data out, all in one agent. Together they let an attacker steal data."
  },
  {
   "id": "w00-16",
-  "week": "Week 0",
+  "lesson": "w00",
   "front": "When is fine-tuning worth trying?",
   "back": "When prompts and examples cannot hold a style or format, or to make a small model good at one narrow task. Build evals first."
  },
  {
   "id": "w01-01",
-  "week": "Week 1",
+  "lesson": "w01d1",
   "front": "AI engineer vs ML engineer",
   "back": "An ML engineer turns data into a model. An AI engineer turns a model someone else trained into a reliable product."
  },
  {
   "id": "w01-02",
-  "week": "Week 1",
+  "lesson": "w01d1",
   "front": "What share of January 2026 AI engineer ads were classic model training?",
   "back": "Under 2%. About 70% built apps on models, and about 28.5% were platform support."
  },
  {
   "id": "w01-03",
-  "week": "Week 1",
+  "lesson": "w01d2",
   "front": "Token",
   "back": "A chunk of text the model reads and writes. In English, 100 tokens is about 75 words."
  },
  {
   "id": "w01-04",
-  "week": "Week 1",
+  "lesson": "w01d2",
   "front": "What happens on each pass of the next-token loop?",
   "back": "Score every possible next token, pick one, append it, and repeat until an end token or max_tokens."
  },
  {
   "id": "w01-05",
-  "week": "Week 1",
+  "lesson": "w01d2",
   "front": "Is temperature 0 fully repeatable on a hosted model?",
   "back": "No. Server batching changes the math slightly, so replies can still differ."
  },
  {
   "id": "w01-06",
-  "week": "Week 1",
+  "lesson": "w01d2",
   "front": "Where does a model's knowledge live?",
   "back": "In its frozen weights, which stop at a cutoff date. Text in the context window is the only sharp source."
  },
  {
   "id": "w01-07",
-  "week": "Week 1",
+  "lesson": "w01d3",
   "front": "Point the openai client at Ollama",
   "back": "base_url http://localhost:11434/v1, a dummy api_key such as \"ollama\", and the model name. Add reasoning_effort=\"none\" to skip qwen3.5's thinking."
  },
  {
   "id": "w01-08",
-  "week": "Week 1",
+  "lesson": "w01d3",
   "front": "Ollama's default context on your 32 GB Mac",
   "back": "4k tokens, because the GPU gets under 24 GiB. Raise it with the app's slider or launchctl setenv OLLAMA_CONTEXT_LENGTH 32768."
  },
  {
   "id": "w01-09",
-  "week": "Week 1",
+  "lesson": "w01d3",
   "front": "Why do chat apps resend the history?",
   "back": "Each call is stateless, so every request must carry the earlier turns, billed as input again."
  },
  {
   "id": "w01-10",
-  "week": "Week 1",
+  "lesson": "w01d4",
   "front": "The two halves of RAG",
   "back": "Indexing ahead of time (chunk, embed, store) and answering each time (embed, search, prompt, answer)."
  },
  {
   "id": "w01-11",
-  "week": "Week 1",
+  "lesson": "w01d5",
   "front": "Who runs a tool when the model \"calls\" it?",
   "back": "Your code. The model only writes a structured request."
  },
  {
   "id": "w01-12",
-  "week": "Week 1",
+  "lesson": "w01d5",
   "front": "Workflow vs agent",
   "back": "A workflow follows steps you wrote. An agent picks its own steps. Use a workflow when the steps are known."
  },
  {
   "id": "w01-13",
-  "week": "Week 1",
+  "lesson": "w01d6",
   "front": "pass@k vs pass^k",
   "back": "pass@k: at least one of k trials passed. pass^k: all k passed. At 75% per trial, pass^3 is about 42%."
  },
  {
   "id": "w01-14",
-  "week": "Week 1",
+  "lesson": "w01d6",
   "front": "Error analysis",
   "back": "Reading real outputs, noting each failure in plain words, grouping them into types, and fixing the biggest type first."
  },
  {
   "id": "w01-15",
-  "week": "Week 1",
+  "lesson": "w01d7",
   "front": "The lethal trifecta",
   "back": "Private data, untrusted content and a way to send data out, in one system. Cut at least one."
  },
  {
   "id": "w01-16",
-  "week": "Week 1",
+  "lesson": "w01d7",
   "front": "Cost of one call",
   "back": "Input tokens x input price + output tokens x output price. Output costs about 5x input."
  },
  {
   "id": "w02-01",
-  "week": "Week 2",
+  "lesson": "w02d1",
   "front": "Token",
   "back": "A chunk of text with an ID number. Models read, write and bill in tokens."
  },
  {
   "id": "w02-02",
-  "week": "Week 2",
+  "lesson": "w02d1",
   "front": "Rough size of an English token",
   "back": "About 4 characters, or three quarters of a word. Many other languages need more."
  },
  {
   "id": "w02-03",
-  "week": "Week 2",
+  "lesson": "w02d1",
   "front": "Byte pair encoding (BPE)",
   "back": "Start from single bytes and keep merging the most frequent neighbor pair."
  },
  {
   "id": "w02-04",
-  "week": "Week 2",
+  "lesson": "w02d1",
   "front": "How do you count Claude tokens before sending?",
   "back": "Call the free count_tokens endpoint with the model you will use."
  },
  {
   "id": "w02-05",
-  "week": "Week 2",
+  "lesson": "w02d1",
   "front": "Payment tokenization versus LLM tokens",
   "back": "Unrelated. Payment tokens replace card numbers in a vault. LLM tokens are plain text pieces."
  },
  {
   "id": "w02-06",
-  "week": "Week 2",
+  "lesson": "w02d2",
   "front": "Softmax",
   "back": "Turns raw scores (logits) into probabilities that add up to 1."
  },
  {
   "id": "w02-07",
-  "week": "Week 2",
+  "lesson": "w02d2",
   "front": "Temperature",
   "back": "Divides the logits before softmax. Low sharpens the odds, high flattens them."
  },
  {
   "id": "w02-08",
-  "week": "Week 2",
+  "lesson": "w02d2",
   "front": "Top-p",
   "back": "Sample only from the smallest set of top tokens whose probabilities reach p."
  },
  {
   "id": "w02-09",
-  "week": "Week 2",
+  "lesson": "w02d2",
   "front": "Is temperature 0 repeatable on a hosted model?",
   "back": "Not fully. Batching with other requests can shift the math and flip a near tie."
  },
  {
   "id": "w02-10",
-  "week": "Week 2",
+  "lesson": "w02d2",
   "front": "What replaced temperature on current Claude models?",
   "back": "The effort setting in output_config. Sending temperature gets a 400 error."
  },
  {
   "id": "w02-11",
-  "week": "Week 2",
+  "lesson": "w02d3",
   "front": "Context window",
   "back": "The token budget for one call: system prompt, history, documents, tool results and the reply."
  },
  {
   "id": "w02-12",
-  "week": "Week 2",
+  "lesson": "w02d3",
   "front": "Ollama's default context on most laptops",
   "back": "About 4,000 tokens. Raise it with OLLAMA_CONTEXT_LENGTH and check with ollama ps."
  },
  {
   "id": "w02-13",
-  "week": "Week 2",
+  "lesson": "w02d3",
   "front": "Context rot",
   "back": "Answers get worse as the prompt grows, even when it fits. Focused prompts win."
  },
  {
   "id": "w02-14",
-  "week": "Week 2",
+  "lesson": "w02d4",
   "front": "Cosine similarity",
   "back": "Dot product divided by the two lengths. On normalized vectors, just the dot product."
  },
  {
   "id": "w02-15",
-  "week": "Week 2",
+  "lesson": "w02d5",
   "front": "Query, key, value",
   "back": "What a token looks for, what it offers, and what it passes on."
  },
  {
   "id": "w02-16",
-  "week": "Week 2",
+  "lesson": "w02d5",
   "front": "KV cache",
   "back": "Saved keys and values of earlier tokens. It saves compute, but its memory grows with length."
  },
  {
   "id": "w02-17",
-  "week": "Week 2",
+  "lesson": "w02d8",
   "front": "How is a chat model trained, in order?",
   "back": "Pre-training on a big data mix, then supervised fine-tuning, then preference tuning (RLHF or DPO), and often RL with checker-based rewards."
  },
  {
   "id": "w03-01",
-  "week": "Week 3",
+  "lesson": "w03d1",
   "front": "What does `LLM_PROVIDER` do in `llm.py`?",
   "back": "It picks ollama, claude or openai for every `chat()` call. The default is ollama."
  },
  {
   "id": "w03-02",
-  "week": "Week 3",
+  "lesson": "w03d1",
   "front": "Why does `temperature=0.7` fail on Claude now?",
   "back": "API version 2026-10-21 removed sampling settings. The SDK raises a TypeError, and a raw call gets a 400."
  },
  {
   "id": "w03-03",
-  "week": "Week 3",
+  "lesson": "w03d1",
   "front": "What replaced sampling settings on Claude?",
   "back": "The prompt, plus `output_config={\"effort\": ...}` for how hard the model thinks."
  },
  {
   "id": "w03-04",
-  "week": "Week 3",
+  "lesson": "w03d1",
   "front": "Why pick content blocks by type?",
   "back": "A Claude reply can start with a thinking block, which has no `.text`."
  },
  {
   "id": "w03-05",
-  "week": "Week 3",
+  "lesson": "w03d2",
   "front": "What does Claude's `max_tokens` cover?",
   "back": "Hidden thinking plus the visible answer. A small cap can run out before any text appears."
  },
  {
   "id": "w03-06",
-  "week": "Week 3",
+  "lesson": "w03d2",
   "front": "Where does the system prompt go on Claude, Chat Completions and Responses?",
   "back": "Claude: top-level `system=`. Chat Completions: the first message. Responses: `instructions=`, sent on every call."
  },
  {
   "id": "w03-07",
-  "week": "Week 3",
+  "lesson": "w03d2",
   "front": "Why does a chat seem to remember?",
   "back": "Your code resends the full history on every call. The model itself is stateless."
  },
  {
   "id": "w03-08",
-  "week": "Week 3",
+  "lesson": "w03d3",
   "front": "Time to first token (TTFT)",
   "back": "How long until the first piece of text arrives. Streaming makes this wait short."
  },
  {
   "id": "w03-09",
-  "week": "Week 3",
+  "lesson": "w03d3",
   "front": "A Claude stream errors after HTTP 200. How does the Python SDK report it?",
   "back": "As an `APIStatusError` with `status_code` 200. The real type, such as `overloaded_error`, is inside `e.body`."
  },
  {
   "id": "w03-10",
-  "week": "Week 3",
+  "lesson": "w03d4",
   "front": "Claude typed JSON in Python",
   "back": "`client.messages.parse(..., output_format=Model)`, then `resp.parsed_output`. Catch `ValidationError` around the call."
  },
  {
   "id": "w03-11",
-  "week": "Week 3",
+  "lesson": "w03d4",
   "front": "JSON mode versus structured outputs",
   "back": "JSON mode promises valid JSON only. Structured outputs enforce your schema."
  },
  {
   "id": "w03-12",
-  "week": "Week 3",
+  "lesson": "w03d5",
   "front": "Errors you should not retry",
   "back": "400, 401, 403, 404 and 413, plus spend-cap and billing errors. Fix the request, or alert a human."
  },
  {
   "id": "w03-13",
-  "week": "Week 3",
+  "lesson": "w03d5",
   "front": "Errors you should retry",
   "back": "429 (honor `retry-after`), 500, 504, 529, 408, 409, timeouts and connection errors, with jittered backoff."
  },
  {
   "id": "w03-14",
-  "week": "Week 3",
+  "lesson": "w03d5",
   "front": "Why keep retries in one layer?",
   "back": "Layers multiply. Three layers of 3 tries can turn one outage into 27 calls."
  },
  {
   "id": "w03-15",
-  "week": "Week 3",
+  "lesson": "w03d6",
   "front": "Cost formula",
   "back": "(input tokens × input price + output tokens × output price) / 1,000,000"
  },
  {
   "id": "w03-16",
-  "week": "Week 3",
+  "lesson": "w03d6",
   "front": "Claude prompt caching prices",
   "back": "A 5-minute write costs 1.25 times input. A read costs 0.1 times input, or 0.05 on Opus and Sonnet 5.5. Minimum 512 tokens."
  },
  {
   "id": "w04-01",
-  "week": "Week 4",
+  "lesson": "w04d1",
   "front": "Prefill",
   "back": "Writing the start of the model's reply yourself. Claude 4.6 and later reject a prefilled last turn with a 400 error."
  },
  {
   "id": "w04-02",
-  "week": "Week 4",
+  "lesson": "w04d1",
   "front": "Where does the question go in a prompt with long documents?",
   "back": "At the end, after the documents. Anthropic measured gains of up to 30 percent."
  },
  {
   "id": "w04-03",
-  "week": "Week 4",
+  "lesson": "w04d1",
   "front": "Do expert personas raise accuracy?",
   "back": "Not reliably. A Wharton study found no consistent gain. Use a role for tone and focus."
  },
  {
   "id": "w04-04",
-  "week": "Week 4",
+  "lesson": "w04d2",
   "front": "Zero-shot vs few-shot",
   "back": "Zero-shot: instructions only. Few-shot: instructions plus a few solved examples."
  },
  {
   "id": "w04-05",
-  "week": "Week 4",
+  "lesson": "w04d2",
   "front": "Majority-label bias",
   "back": "The model leaning toward the label that appears most often in your examples."
  },
  {
   "id": "w04-06",
-  "week": "Week 4",
+  "lesson": "w04d2",
   "front": "How do you decide whether to add examples?",
   "back": "Score zero-shot and few-shot on the same test set. Keep the examples only if they fix real misses."
  },
  {
   "id": "w04-07",
-  "week": "Week 4",
+  "lesson": "w04d2",
   "front": "Dynamic few-shot",
   "back": "Retrieving the most similar labeled examples for each input, using embeddings."
  },
  {
   "id": "w04-08",
-  "week": "Week 4",
+  "lesson": "w04d3",
   "front": "Effort",
   "back": "The setting that controls how hard a reasoning model works, from low to max. On Claude it replaces temperature and thinking budgets."
  },
  {
   "id": "w04-09",
-  "week": "Week 4",
+  "lesson": "w04d3",
   "front": "Are hidden thinking tokens free?",
   "back": "No. You pay for all thinking tokens, and they count toward max_tokens."
  },
  {
   "id": "w04-10",
-  "week": "Week 4",
+  "lesson": "w04d3",
   "front": "Is a model's written reasoning a faithful explanation?",
   "back": "Often not. In Anthropic's tests, models mentioned a hint they used only 25 to 39 percent of the time."
  },
  {
   "id": "w04-11",
-  "week": "Week 4",
+  "lesson": "w04d4",
   "front": "Context engineering",
   "back": "Choosing the smallest set of relevant tokens for each call, and putting them in a good order."
  },
  {
   "id": "w04-12",
-  "week": "Week 4",
+  "lesson": "w04d4",
   "front": "Four ways a context goes wrong (Breunig)",
   "back": "Poisoning, distraction, confusion and clash."
  },
  {
   "id": "w04-13",
-  "week": "Week 4",
+  "lesson": "w04d4",
   "front": "The Ollama context trap",
   "back": "The default context is about 4,000 tokens on smaller machines, and longer input is cut without an error. Set OLLAMA_CONTEXT_LENGTH."
  },
  {
   "id": "w04-14",
-  "week": "Week 4",
+  "lesson": "w04d5",
   "front": "What happens to OpenAI's stored prompt objects?",
   "back": "The v1/prompts endpoint shuts down on November 30, 2026. OpenAI now says to keep prompts in code."
  },
  {
   "id": "w04-15",
-  "week": "Week 4",
+  "lesson": "w04d5",
   "front": "Golden set",
   "back": "Saved inputs with expected outputs, run a few times on every prompt or model change."
  },
  {
   "id": "w04-16",
-  "week": "Week 4",
+  "lesson": "w04d6",
   "front": "Does temperature 0 stop hallucination?",
   "back": "No. A wrong answer just repeats, and current Claude models reject temperature. Ground and verify instead."
  },
  {
   "id": "w05-01",
-  "week": "Week 5",
+  "lesson": "w05d1",
   "front": "What does RAG stand for, and what are its three steps?",
   "back": "Retrieval-augmented generation: retrieve the closest chunks, add them to the prompt, generate an answer from them."
  },
  {
   "id": "w05-02",
-  "week": "Week 5",
+  "lesson": "w05d1",
   "front": "When can you skip RAG and paste everything into the prompt?",
   "back": "When the knowledge base is under about 200,000 tokens (roughly 500 pages), ideally with prompt caching."
  },
  {
   "id": "w05-03",
-  "week": "Week 5",
+  "lesson": "w05d1",
   "front": "Why is fine-tuning a poor way to add facts?",
   "back": "Models learn new facts poorly this way, every change needs retraining, and you cannot cite a source."
  },
  {
   "id": "w05-04",
-  "week": "Week 5",
+  "lesson": "w05d2",
   "front": "What does overlap fix in fixed-size chunking?",
   "back": "Sentences cut at a chunk boundary. They appear whole in at least one chunk."
  },
  {
   "id": "w05-05",
-  "week": "Week 5",
+  "lesson": "w05d2",
   "front": "What is a contextual chunk header?",
   "back": "A short line at the top of a chunk saying where it comes from, such as \"Late fees > Courtesy waiver\"."
  },
  {
   "id": "w05-06",
-  "week": "Week 5",
+  "lesson": "w05d3",
   "front": "Which prefixes does nomic-embed-text need?",
   "back": "`search_document: ` on chunks and `search_query: ` on questions."
  },
  {
   "id": "w05-07",
-  "week": "Week 5",
+  "lesson": "w05d8",
   "front": "You cut a unit vector to 256 numbers. What must you do next?",
   "back": "Normalize it again, because the shorter vector has a length below 1."
  },
  {
   "id": "w05-08",
-  "week": "Week 5",
+  "lesson": "w05d4",
   "front": "Highest vector size pgvector can index as a plain `vector` column?",
   "back": "2,000 dimensions. `halfvec` can be indexed up to 4,000."
  },
  {
   "id": "w05-09",
-  "week": "Week 5",
+  "lesson": "w05d5",
   "front": "pgvector `<=>` returns what?",
   "back": "Cosine distance, which is 1 minus cosine similarity. Smaller is closer."
  },
  {
   "id": "w05-10",
-  "week": "Week 5",
+  "lesson": "w05d4",
   "front": "When does a pgvector query use the vector index?",
   "back": "When it has ORDER BY a matching distance operator, ascending, plus a LIMIT."
  },
  {
   "id": "w05-11",
-  "week": "Week 5",
+  "lesson": "w05d4",
   "front": "Why can a filtered pgvector top-10 return only 4 rows?",
   "back": "The WHERE filter runs after the approximate scan of about 40 candidates. Iterative scans (0.8.0+) fix it."
  },
  {
   "id": "w05-12",
-  "week": "Week 5",
+  "lesson": "w05d4",
   "front": "Oracle 26ai column type for a 768-number embedding?",
   "back": "`VECTOR(768, FLOAT32)`. A vector of any other length raises an error."
  },
  {
   "id": "w05-13",
-  "week": "Week 5",
+  "lesson": "w05d4",
   "front": "Two Oracle HNSW traps?",
   "back": "`VECTOR_MEMORY_SIZE` defaults to 0, and a query metric that differs from the index metric silently runs exact."
  },
  {
   "id": "w05-14",
-  "week": "Week 5",
+  "lesson": "w05d5",
   "front": "Why can't you copy a similarity threshold from a blog?",
   "back": "Each embedding model spreads scores differently. Pick the cut from your own labeled questions."
  },
  {
   "id": "w05-15",
-  "week": "Week 5",
+  "lesson": "w05d5",
   "front": "What is recall@k?",
   "back": "The share of the right chunks that appear in the top k results."
  },
  {
   "id": "w05-16",
-  "week": "Week 5",
+  "lesson": "w05d7",
   "front": "Where should a RAG bot take its printed sources from?",
   "back": "From its own hit list, never from citations in the model's text."
  },
  {
   "id": "w06-01",
-  "week": "Week 6",
+  "lesson": "w06d1",
   "front": "BM25",
   "back": "A keyword ranking formula. Rare words count more, repeats count less and less, long chunks are scaled down."
  },
  {
   "id": "w06-02",
-  "week": "Week 6",
+  "lesson": "w06d1",
   "front": "Why vector search misses \"R03\"",
   "back": "One short code barely changes a whole chunk's vector, and similar chunks sit close together."
  },
  {
   "id": "w06-03",
-  "week": "Week 6",
+  "lesson": "w06d1",
   "front": "Reciprocal rank fusion (RRF)",
   "back": "Merge ranked lists by summing 1/(k + rank) per item, with k usually 60. Only positions count."
  },
  {
   "id": "w06-04",
-  "week": "Week 6",
+  "lesson": "w06d1",
   "front": "Is Postgres ts_rank BM25?",
   "back": "No. It uses no cross-document statistics, so there is no IDF. Use an extension like pg_textsearch for BM25."
  },
  {
   "id": "w06-05",
-  "week": "Week 6",
+  "lesson": "w06d2",
   "front": "Bi-encoder vs cross-encoder",
   "back": "Bi-encoder: separate vectors, precomputed, fast. Cross-encoder: reads question and chunk together, slower, more accurate."
  },
  {
   "id": "w06-06",
-  "week": "Week 6",
+  "lesson": "w06d2",
   "front": "The limit of any reranker",
   "back": "It can only reorder the pool it is given. A chunk the first stage missed stays missed."
  },
  {
   "id": "w06-07",
-  "week": "Week 6",
+  "lesson": "w06d2",
   "front": "What does a rerank score of 0.8 mean?",
   "back": "Only that it ranks above lower scores for this query. It is not a probability. Calibrate cutoffs on borderline pairs."
  },
  {
   "id": "w06-08",
-  "week": "Week 6",
+  "lesson": "w06d3",
   "front": "Standalone rewrite",
   "back": "An LLM rewrites a follow-up using chat history so it makes sense alone. Skip it when there is no history."
  },
  {
   "id": "w06-09",
-  "week": "Week 6",
+  "lesson": "w06d3",
   "front": "HyDE",
   "back": "Search vectors with a made-up answer. Keep BM25 on the real question, and never show or cite the fake answer."
  },
  {
   "id": "w06-10",
-  "week": "Week 6",
+  "lesson": "w06d3",
   "front": "Query expansion evidence",
   "back": "Helps weak retrievers, can hurt strong ones, and degrades on topics the LLM does not know. Measure it."
  },
  {
   "id": "w06-11",
-  "week": "Week 6",
+  "lesson": "w06d4",
   "front": "Gate 1 and gate 2",
   "back": "Gate 1: refuse before the LLM if the best similarity is too low. Gate 2: refuse if citations are missing or unknown."
  },
  {
   "id": "w06-12",
-  "week": "Week 6",
+  "lesson": "w06d4",
   "front": "Citation laundering",
   "back": "Citations that point to real chunks that do not support the claim. Valid ids do not prove support."
  },
  {
   "id": "w06-13",
-  "week": "Week 6",
+  "lesson": "w06d4",
   "front": "Claude search_result blocks",
   "back": "Send chunks with source = chunk id; citations come back with that source and the quoted text. No structured output in the same call."
  },
  {
   "id": "w06-14",
-  "week": "Week 6",
+  "lesson": "w06d3",
   "front": "Self-query (metadata filters from the question)",
   "back": "The model turns \"bills from last March over $200\" into search words plus filters. Give it today's date, use a fixed schema, check values in code, and filter before ranking."
  },
  {
   "id": "w06-15",
-  "week": "Week 6",
+  "lesson": "w06d5",
   "front": "Permission-aware retrieval",
   "back": "Store who may read each chunk, filter by user before ranking, and deny by default. A prompt rule is not a control."
  },
  {
   "id": "w06-16",
-  "week": "Week 6",
+  "lesson": "w06d6",
   "front": "Hit rate at K and MRR",
   "back": "Hit rate: share of questions with a right chunk in the top K. MRR: average of 1 / rank of the first right chunk."
  },
  {
   "id": "w06-17",
-  "week": "Week 6",
+  "lesson": "w06d8",
   "front": "Why do LangChain and LlamaIndex get their own uv projects in envs/?",
   "back": "The integration versions tested here pin older SDKs (anthropic<2, openai<3) than llm.py needs. Newer langchain-anthropic releases dropped the anthropic cap. In the main project, uv either refuses or quietly picks an old release."
  },
  {
   "id": "w06-18",
-  "week": "Week 6",
+  "lesson": "w06d9",
   "front": "Execution accuracy (text-to-SQL)",
   "back": "Run the model's SQL and a correct gold query on the same data. It counts as right when the rows match, even if the SQL text differs."
  },
  {
   "id": "w07-01",
-  "week": "Week 7",
+  "lesson": "w07d1",
   "front": "Eval",
   "back": "A repeatable test for an AI feature. It runs fixed inputs, scores each output and gives a pass rate you track."
  },
  {
   "id": "w07-02",
-  "week": "Week 7",
+  "lesson": "w07d1",
   "front": "pass@k versus pass^k",
   "back": "pass@k: at least one of k trials succeeds. pass^k: all k succeed. At 75% per trial, pass^3 is about 42%."
  },
  {
   "id": "w07-03",
-  "week": "Week 7",
+  "lesson": "w07d1",
   "front": "Capability eval versus regression eval",
   "back": "A capability eval starts low and shows progress. A regression eval stays near 100% and guards what already works."
  },
  {
   "id": "w07-04",
-  "week": "Week 7",
+  "lesson": "w07d2",
   "front": "Open coding",
   "back": "A short free-text note on each trace about the first thing that went wrong."
  },
  {
   "id": "w07-05",
-  "week": "Week 7",
+  "lesson": "w07d2",
   "front": "Axial coding",
   "back": "Grouping the open-coding notes into named failure types, then counting them."
  },
  {
   "id": "w07-06",
-  "week": "Week 7",
+  "lesson": "w07d2",
   "front": "Theoretical saturation",
   "back": "The point where new traces stop showing new kinds of failure."
  },
  {
   "id": "w07-07",
-  "week": "Week 7",
+  "lesson": "w07d3",
   "front": "Golden question",
   "back": "A common, must-work case, stored with the facts a right answer must contain."
  },
  {
   "id": "w07-08",
-  "week": "Week 7",
+  "lesson": "w07d3",
   "front": "Should-not twin",
   "back": "A copy of a case with one detail changed, so the right answer flips."
  },
  {
   "id": "w07-09",
-  "week": "Week 7",
+  "lesson": "w07d4",
   "front": "Why wrap a number in (?<!\\d) and (?!\\d)?",
   "back": "So `$3` cannot match inside `$30`."
  },
  {
   "id": "w07-10",
-  "week": "Week 7",
+  "lesson": "w07d4",
   "front": "Guardrail versus evaluator",
   "back": "A guardrail runs inline and can block a reply. An evaluator scores outputs after the fact."
  },
  {
   "id": "w07-11",
-  "week": "Week 7",
+  "lesson": "w07d5",
   "front": "TPR and TNR for a judge",
   "back": "TPR: the share of your fails the judge also failed. TNR: the share of your passes it also passed."
  },
  {
   "id": "w07-12",
-  "week": "Week 7",
+  "lesson": "w07d5",
   "front": "Corrected fail rate",
   "back": "(observed fail rate + TNR - 1) / (TPR + TNR - 1). It needs TPR + TNR above 1."
  },
  {
   "id": "w07-13",
-  "week": "Week 7",
+  "lesson": "w07d5",
   "front": "Why pass or fail instead of 1 to 5?",
   "back": "Scale points have uneven gaps, need bigger samples, and invite hedging in the middle."
  },
  {
   "id": "w07-14",
-  "week": "Week 7",
+  "lesson": "w07d6",
   "front": "Recall@k",
   "back": "Of the chunks a question needs, the share that came back in the top k results."
  },
  {
   "id": "w07-15",
-  "week": "Week 7",
+  "lesson": "w07d6",
   "front": "Faithfulness",
   "back": "Every claim in the answer is supported by the retrieved chunks."
  },
  {
   "id": "w07-16",
-  "week": "Week 7",
+  "lesson": "w07d3",
   "front": "Margin of error for 20 cases at 80%",
   "back": "About 18 points either way, so 80% and 90% on 20 cases look the same."
  },
  {
   "id": "w08-01",
-  "week": "Week 8",
+  "lesson": "w08d1",
   "front": "In tool calling, who runs the tool?",
   "back": "Your code. The model only sends a structured request with a tool name and arguments."
  },
  {
   "id": "w08-02",
-  "week": "Week 8",
+  "lesson": "w08d1",
   "front": "Where do Claude tool_result blocks go?",
   "back": "In the very next user message, before any text, one for each tool_use id."
  },
  {
   "id": "w08-03",
-  "week": "Week 8",
+  "lesson": "w08d1",
   "front": "What does tool_choice any or tool do on Claude Opus 5.5 or Sonnet 5.5?",
   "back": "It returns a 400 error. Use auto plus strict tools, and steer with the prompt."
  },
  {
   "id": "w08-04",
-  "week": "Week 8",
+  "lesson": "w08d1",
   "front": "How do you return results from parallel tool calls on Claude?",
   "back": "All in one user message. Separate messages teach Claude to stop calling tools in parallel."
  },
  {
   "id": "w08-05",
-  "week": "Week 8",
+  "lesson": "w08d1",
   "front": "What type is a tool call's arguments field on OpenAI, and on Ollama's native API?",
   "back": "OpenAI: a JSON string you must parse. Ollama: an object."
  },
  {
   "id": "w08-06",
-  "week": "Week 8",
+  "lesson": "w08d1",
   "front": "What does strict mode guarantee?",
   "back": "That the arguments match the schema's shape. Not that they are true or in range."
  },
  {
   "id": "w08-07",
-  "week": "Week 8",
+  "lesson": "w08d2",
   "front": "What change helps tool use the most, per Anthropic's docs?",
   "back": "A detailed description: what the tool does, when to use it, when not to, its parameters and limits."
  },
  {
   "id": "w08-08",
-  "week": "Week 8",
+  "lesson": "w08d2",
   "front": "Out-of-band value",
   "back": "A value such as the user ID that your code hands to the tool. The model never sees or fills it in."
  },
  {
   "id": "w08-09",
-  "week": "Week 8",
+  "lesson": "w08d2",
   "front": "Rough tool-count limits by provider?",
   "back": "OpenAI: under 20. Claude: degrades past 30 to 50. Small local models: 3 to 5."
  },
  {
   "id": "w08-10",
-  "week": "Week 8",
+  "lesson": "w08d3",
   "front": "Why is max_tokens not a run budget?",
   "back": "It caps one reply. A loop can make many calls, so the run needs a step cap and a budget."
  },
  {
   "id": "w08-11",
-  "week": "Week 8",
+  "lesson": "w08d3",
   "front": "Default loop caps: OpenAI Agents SDK, Quarkus LangChain4j, LangChain4j core?",
   "back": "10 turns, 10 round trips and 100 round trips. Set your own."
  },
  {
   "id": "w08-12",
-  "week": "Week 8",
+  "lesson": "w08d4",
   "front": "Workflow versus agent?",
   "back": "In a workflow, code fixes the steps. In an agent, the model picks each step while it runs."
  },
  {
   "id": "w08-13",
-  "week": "Week 8",
+  "lesson": "w08d5",
   "front": "Evaluator-optimizer",
   "back": "A writer and a judge loop until the draft passes a clear rubric, with a cap on rounds."
  },
  {
   "id": "w08-14",
-  "week": "Week 8",
+  "lesson": "w08d6",
   "front": "Memory poisoning",
   "back": "Planting false notes in an agent's memory so later runs act on them. OWASP lists it as ASI06."
  },
  {
   "id": "w08-15",
-  "week": "Week 8",
+  "lesson": "w08d7",
   "front": "How does billpay_schedule_payment avoid paying twice?",
   "back": "It hashes user, bill, amount and date into a key stored in a unique column, so a repeat finds the first payment."
  },
  {
   "id": "w08-16",
-  "week": "Week 8",
+  "lesson": "w08d8",
   "front": "Agentic RAG versus a RAG pipeline?",
   "back": "A pipeline always searches once, then answers. An agent decides when, where and how often to search, and checks its evidence before it answers."
  },
  {
   "id": "w08-17",
-  "week": "Week 8",
+  "lesson": "w08d9",
   "front": "LangGraph's default recursion limit, and what to do about it?",
   "back": "10,007 steps since langgraph 1.1.4 (it was 25 before 1.0.6). Set your own recursion_limit on every run, and use remaining_steps to stop politely."
  },
  {
   "id": "w09-01",
-  "week": "Week 9",
+  "lesson": "w09d1",
   "front": "MCP host, client and server",
   "back": "Host: the AI app. Client: its connector, one per server. Server: offers tools, resources and prompts."
  },
  {
   "id": "w09-02",
-  "week": "Week 9",
+  "lesson": "w09d1",
   "front": "Who controls tools, resources and prompts?",
   "back": "Tools: the model. Resources: the app. Prompts: the user."
  },
  {
   "id": "w09-03",
-  "week": "Week 9",
+  "lesson": "w09d1",
   "front": "What changed in MCP spec 2026-07-28?",
   "back": "No `initialize` handshake or session id. Version and capabilities travel in `_meta`, and servers implement `server/discover`."
  },
  {
   "id": "w09-04",
-  "week": "Week 9",
+  "lesson": "w09d2",
   "front": "FastMCP in Python SDK v2",
   "back": "Renamed `MCPServer`. `from mcp.server.fastmcp import FastMCP` fails on a default install."
  },
  {
   "id": "w09-05",
-  "week": "Week 9",
+  "lesson": "w09d2",
   "front": "Why never `print()` in a stdio server?",
   "back": "stdout carries the JSON-RPC messages, so stray text corrupts them. Log to stderr."
  },
  {
   "id": "w09-06",
-  "week": "Week 9",
+  "lesson": "w09d2",
   "front": "ToolError",
   "back": "Raise it with a message the model can act on. Other exceptions reach the client only as \"Error executing tool\"."
  },
  {
   "id": "w09-07",
-  "week": "Week 9",
+  "lesson": "w09d1",
   "front": "Lethal trifecta",
   "back": "Private data, untrusted content and a way to send data out, all in one agent."
  },
  {
   "id": "w09-08",
-  "week": "Week 9",
+  "lesson": "w09d1",
   "front": "Rug pull",
   "back": "A server changes its tool descriptions after you approved it. Pin versions or tool lists."
  },
  {
   "id": "w09-09",
-  "week": "Week 9",
+  "lesson": "w09d3",
   "front": "When does a multi-agent setup help?",
   "back": "Parallel, separable work that overflows one context, with a checker. Expect about 15 times the tokens of a chat."
  },
  {
   "id": "w09-10",
-  "week": "Week 9",
+  "lesson": "w09d3",
   "front": "Error amplification in Google's study",
   "back": "Up to 17.2 times with independent agents, and 4.4 times with a central checker."
  },
  {
   "id": "w09-11",
-  "week": "Week 9",
+  "lesson": "w09d4",
   "front": "What does an approval bind to?",
   "back": "One request id, a digest of the exact arguments, one approver and a deadline."
  },
  {
   "id": "w09-12",
-  "week": "Week 9",
+  "lesson": "w09d6",
   "front": "LangGraph `interrupt()` trap",
   "back": "On resume the whole node runs again from the top, so writes before `interrupt()` must be idempotent."
  },
  {
   "id": "w09-13",
-  "week": "Week 9",
+  "lesson": "w09d5",
   "front": "Why `max_retries=0` in a Temporal LLM activity?",
   "back": "So retries happen in one layer, Temporal's, instead of multiplying."
  },
  {
   "id": "w09-14",
-  "week": "Week 9",
+  "lesson": "w09d5",
   "front": "Which LLM errors are non-retryable?",
   "back": "400, 401, 403, 404 and 422. 429 and 5xx errors are retried."
  },
  {
   "id": "w09-15",
-  "week": "Week 9",
+  "lesson": "w09d5",
   "front": "Temporal Signal versus Update",
   "back": "A Signal is fire and forget. An Update returns a value, and its validator can reject it before anything is recorded."
  },
  {
   "id": "w09-16",
-  "week": "Week 9",
+  "lesson": "w09d4",
   "front": "`canUseTool` trap in the Claude Agent SDK",
   "back": "Already-approved tools never reach it. Checks that must always run go in a `PreToolUse` hook."
  },
  {
   "id": "w09-17",
-  "week": "Week 9",
+  "lesson": "w09d8",
   "front": "What happened to AutoGen, and what should a new project use?",
   "back": "AutoGen is in maintenance mode. Its successor, Microsoft Agent Framework, reached 1.0 for Python and .NET in April 2026."
  },
  {
   "id": "w09-18",
-  "week": "Week 9",
+  "lesson": "w09d8",
   "front": "What does a CrewAI agent do when it hits max_iter?",
   "back": "CrewAI asks the model for a final answer with no tools. No error is raised, so check the result in code."
  },
  {
   "id": "w10-01",
-  "week": "Week 10",
+  "lesson": "w10d1",
   "front": "Trace versus span?",
   "back": "A trace is one whole request. A span is one timed step inside it, linked to a parent."
  },
  {
   "id": "w10-02",
-  "week": "Week 10",
+  "lesson": "w10d1",
   "front": "What status do the OpenTelemetry gen_ai.* names have?",
   "back": "Development. They can change between releases, so link the repo, not a version."
  },
  {
   "id": "w10-03",
-  "week": "Week 10",
+  "lesson": "w10d1",
   "front": "How does Langfuse accept OTLP?",
   "back": "Over HTTP only, not gRPC, with Basic auth and the ingestion version header."
  },
  {
   "id": "w10-04",
-  "week": "Week 10",
+  "lesson": "w10d2",
   "front": "Guardrail versus evaluator?",
   "back": "A guardrail is a fast inline check for clear failures. An evaluator judges quality later, often offline."
  },
  {
   "id": "w10-05",
-  "week": "Week 10",
+  "lesson": "w10d2",
   "front": "OpenAI Agents SDK: default for input guardrails?",
   "back": "They run in parallel with the agent, so tools can run first. Use run_in_parallel=False for side effects."
  },
  {
   "id": "w10-06",
-  "week": "Week 10",
+  "lesson": "w10d9",
   "front": "You build the bot's image on your M2 Mac with a plain docker build. Will Cloud Run run it?",
   "back": "No. It is linux/arm64, and Cloud Run needs linux/amd64. Use docker buildx build --platform linux/amd64."
  },
  {
   "id": "w10-07",
-  "week": "Week 10",
+  "lesson": "w10d3",
   "front": "Why is prompt injection unlike SQL injection?",
   "back": "Instructions and data share one token stream, so there is no prepared-statement fix."
  },
  {
   "id": "w10-08",
-  "week": "Week 10",
+  "lesson": "w10d3",
   "front": "The Rule of Two",
   "back": "One agent session holds at most two of: untrusted input, private data, and changing state or sending data out."
  },
  {
   "id": "w10-09",
-  "week": "Week 10",
+  "lesson": "w10d4",
   "front": "What does passing the Luhn check prove?",
   "back": "Only that the digits look like a card number. It catches typos and is not security."
  },
  {
   "id": "w10-10",
-  "week": "Week 10",
+  "lesson": "w10d4",
   "front": "Masking versus truncation?",
   "back": "Masking hides digits when a number is shown. Truncation removes digits from the stored copy."
  },
  {
   "id": "w10-11",
-  "week": "Week 10",
+  "lesson": "w10d4",
   "front": "A tokenized card number plus a detokenize tool?",
   "back": "Counts as access to readable card data, per the PCI SSC AI guidance as reported."
  },
  {
   "id": "w10-12",
-  "week": "Week 10",
+  "lesson": "w10d5",
   "front": "Opus 5.5 versus Haiku 5.5, per token?",
   "back": "Opus costs about 40 times more, at October 2026 list prices."
  },
  {
   "id": "w10-13",
-  "week": "Week 10",
+  "lesson": "w10d4",
   "front": "From when must a chatbot used in the EU tell people it is an AI?",
   "back": "From 2 August 2026, under Article 50 of the EU AI Act, unless it is already obvious."
  },
  {
   "id": "w10-14",
-  "week": "Week 10",
+  "lesson": "w10d6",
   "front": "A streamed reply fails after HTTP 200. What do you send?",
   "back": "An error event inside the stream. Good streams end with a done event."
  },
  {
   "id": "w10-15",
-  "week": "Week 10",
+  "lesson": "w10d6",
   "front": "Who retries a model call inside a Temporal activity?",
   "back": "One owner only. A sensible choice: SDK max_retries set to 0, and Temporal owns retries."
  },
  {
   "id": "w10-16",
-  "week": "Week 10",
+  "lesson": "w10d10",
   "front": "A user rephrases their question in turn 3. Which trace gets the signal?",
   "back": "Turn 2's trace. The next message is feedback on the answer before it."
  },
  {
   "id": "w10-17",
-  "week": "Week 10",
+  "lesson": "w10d8",
   "front": "In a streamed chat answer, what links a thumbs down to the full record of that request?",
   "back": "The trace id from the start event. w10/app.py logs it in w10/feedback.jsonl next to the score, and the span in traces.jsonl has the same id."
  },
  {
   "id": "w10-18",
-  "week": "Week 10",
+  "lesson": "w10d9",
   "front": "Why deploy a new Cloud Run revision with no traffic first?",
   "back": "So w10/smoke.py can test it on its own tagged URL. If it fails, users never saw it, and traffic stays on the old revision."
  },
  {
   "id": "w11-01",
-  "week": "Week 11",
+  "lesson": "w11d1",
   "front": "Open weights versus open source?",
   "back": "Open weights: you can download and run the trained numbers. OSI's open source definition also needs data information and code under approved terms."
  },
  {
   "id": "w11-02",
-  "week": "Week 11",
+  "lesson": "w11d1",
   "front": "What is the catch in the Llama 4 license?",
   "back": "Above 700 million monthly active users you need a separate Meta license. You must show \"Built with Llama\", and derived model names start with \"Llama\"."
  },
  {
   "id": "w11-03",
-  "week": "Week 11",
+  "lesson": "w11d1",
   "front": "How far behind the best closed models are the best open ones?",
   "back": "About 4 months on average, per a May 2026 analysis."
  },
  {
   "id": "w11-04",
-  "week": "Week 11",
+  "lesson": "w11d2",
   "front": "Memory for a model's weights?",
   "back": "Parameters times bytes per weight: about 2 bytes in bf16, about 0.5 at 4-bit."
  },
  {
   "id": "w11-05",
-  "week": "Week 11",
+  "lesson": "w11d2",
   "front": "What makes the KV cache grow?",
   "back": "Longer context, and more parallel requests, since each gets its own cache."
  },
  {
   "id": "w11-06",
-  "week": "Week 11",
+  "lesson": "w11d2",
   "front": "Ollama's default network address?",
   "back": "127.0.0.1 on port 11434. OLLAMA_HOST changes it, so change it with care."
  },
  {
   "id": "w11-07",
-  "week": "Week 11",
+  "lesson": "w11d3",
   "front": "Fine-tuning versus RAG, in one line?",
   "back": "Fine-tuning teaches habits such as labels, format and tone. RAG supplies facts."
  },
  {
   "id": "w11-08",
-  "week": "Week 11",
+  "lesson": "w11d3",
   "front": "What must exist before you fine-tune?",
   "back": "An eval set and a prompted baseline that the fine-tune must beat."
  },
  {
   "id": "w11-09",
-  "week": "Week 11",
+  "lesson": "w11d3",
   "front": "OpenAI fine-tuning dates?",
   "back": "New orgs blocked since 7 May 2026. No new jobs after 6 January 2027. GPT-4.x fine-tunes end 14 January 2027."
  },
  {
   "id": "w11-10",
-  "week": "Week 11",
+  "lesson": "w11d3",
   "front": "SFT, DPO, RFT?",
   "back": "SFT copies examples. DPO learns from better-or-worse pairs. RFT learns from a grader's scores."
  },
  {
   "id": "w11-11",
-  "week": "Week 11",
+  "lesson": "w11d4",
   "front": "Why does a new LoRA adapter change nothing at first?",
   "back": "B starts at zero, so B × A is zero."
  },
  {
   "id": "w11-12",
-  "week": "Week 11",
+  "lesson": "w11d4",
   "front": "LoRA learning rate rule of thumb?",
   "back": "About 10 times the full fine-tuning rate, for example 2e-4 instead of 2e-5."
  },
  {
   "id": "w11-13",
-  "week": "Week 11",
+  "lesson": "w11d4",
   "front": "QLoRA?",
   "back": "LoRA trained on a frozen base stored in 4-bit. Much less memory, often slower."
  },
  {
   "id": "w11-14",
-  "week": "Week 11",
+  "lesson": "w11d6",
   "front": "Claude image token formula?",
   "back": "⌈width/28⌉ × ⌈height/28⌉, after shrinking to the tier's limit (4,784 tokens max on current models)."
  },
  {
   "id": "w11-15",
-  "week": "Week 11",
+  "lesson": "w11d6",
   "front": "What replaces whisper-1?",
   "back": "gpt-transcribe, or open-weights Whisper run locally, such as mlx-whisper on a Mac. whisper-1 shuts down on 26 February 2027."
  },
  {
   "id": "w11-16",
-  "week": "Week 11",
+  "lesson": "w11d8",
   "front": "Prefill versus decode: what limits each?",
   "back": "Prefill reads the whole prompt in one pass and is limited by math. Decode writes one token per pass, rereads the weights each time, and is limited by memory bandwidth."
  },
  {
   "id": "w11-17",
-  "week": "Week 11",
+  "lesson": "w11d9",
   "front": "Why dedupe before you split train and test?",
   "back": "Near copies on both sides make the test measure memory. Dedupe first, then split by customer or time."
  },
  {
   "id": "w11-18",
-  "week": "Week 11",
+  "lesson": "w11d5",
   "front": "What does mlx-lm call LoRA's alpha / r?",
   "back": "`scale`. Rank 16 with alpha 32 is `rank: 16, scale: 2.0` in its YAML config."
  },
  {
   "id": "w12-01",
-  "week": "Week 12",
+  "lesson": "w12d1",
   "front": "What do practitioner posts say makes an AI capstone stand out?",
   "back": "Eval numbers with a baseline, failure handling, cost and p95 latency, and a README that carries the project."
  },
  {
   "id": "w12-02",
-  "week": "Week 12",
+  "lesson": "w12d1",
   "front": "Thin wrapper",
   "back": "An app whose AI part is one model call with nothing around it. It counts against you."
  },
  {
   "id": "w12-03",
-  "week": "Week 12",
+  "lesson": "w12d1",
   "front": "The two hard scope limits for the capstone?",
   "back": "At most three jobs, and exactly one write action."
  },
  {
   "id": "w12-04",
-  "week": "Week 12",
+  "lesson": "w12d3",
   "front": "Why seed Faker and also pin its version?",
   "back": "The seed repeats runs. The pin repeats versions, because Faker's output can change between patch versions."
  },
  {
   "id": "w12-05",
-  "week": "Week 12",
+  "lesson": "w12d3",
   "front": "Which card data does the capstone's fake database store?",
   "back": "Only the last 4 digits of a Stripe test card, such as 4242."
  },
  {
   "id": "w12-06",
-  "week": "Week 12",
+  "lesson": "w12d2",
   "front": "Chip Huyen's order for adding layers?",
   "back": "Context, guardrails, router and gateway, cache, then complex logic and write actions last. Observability from day one."
  },
  {
   "id": "w12-07",
-  "week": "Week 12",
+  "lesson": "w12d2",
   "front": "Workflow or agent: how do you decide?",
   "back": "If you can map the decision tree, use a workflow. Use an agent only where the steps depend on what it finds."
  },
  {
   "id": "w12-08",
-  "week": "Week 12",
+  "lesson": "w12d2",
   "front": "What goes in an ADR?",
   "back": "A title, a status, the context, the decision and its consequences, bad ones included. Old ADRs are superseded, never deleted."
  },
  {
   "id": "w12-09",
-  "week": "Week 12",
+  "lesson": "w12d2",
   "front": "Claude prices per million tokens, as read on 24 Oct 2026?",
   "back": "Haiku 5.5 $0.10 in and $0.50 out. Sonnet 5.5 $2 and $10. Opus 5.5 $4 and $20. The Batch API is 50% off."
  },
  {
   "id": "w12-10",
-  "week": "Week 12",
+  "lesson": "w12d4",
   "front": "Citations plus structured outputs in one Claude request?",
   "back": "A 400 error. Use one feature per request, or chunk ids checked in code."
  },
  {
   "id": "w12-11",
-  "week": "Week 12",
+  "lesson": "w12d5",
   "front": "Can a Claude strict schema enforce an amount of at most 10,000?",
   "back": "No. minimum, maximum and multipleOf are not supported, so the limit lives in code."
  },
  {
   "id": "w12-12",
-  "week": "Week 12",
+  "lesson": "w12d5",
   "front": "Temporal's suggested idempotency key for an Activity?",
   "back": "The Workflow Run ID plus the Activity ID. It stays the same across retries of that Activity."
  },
  {
   "id": "w12-13",
-  "week": "Week 12",
+  "lesson": "w12d5",
   "front": "Stripe: the same idempotency key with different parameters?",
   "back": "An error. Show it to the user; never swallow it."
  },
  {
   "id": "w12-14",
-  "week": "Week 12",
+  "lesson": "w12d5",
   "front": "What keeps the capstone's approval safe?",
   "back": "It is bound to one request ID and the account holder, and it expires after 15 minutes, so silence never approves."
  },
  {
   "id": "w12-15",
-  "week": "Week 12",
+  "lesson": "w12d6",
   "front": "pass^k versus pass@k?",
   "back": "pass^k: all k trials pass. pass@k: at least one passes. Customer-facing work uses pass^k."
  },
  {
   "id": "w12-16",
-  "week": "Week 12",
+  "lesson": "w12d6",
   "front": "How big should a first agent eval suite be?",
   "back": "20 to 50 simple tasks drawn from real failures, per Anthropic's agent evals guide."
  },
  {
   "id": "w13-01",
-  "week": "Week 13",
+  "lesson": "w13d1",
   "front": "What does a trace hold that a log line per turn does not?",
   "back": "A span for every step (router, retrieval, each model call, each tool), linked to one root."
  },
  {
   "id": "w13-02",
-  "week": "Week 13",
+  "lesson": "w13d1",
   "front": "What does OTel GenAI instrumentation record by default?",
   "back": "Metadata only: model names, token counts and durations. Prompt text is opt-in."
  },
  {
   "id": "w13-03",
-  "week": "Week 13",
+  "lesson": "w13d1",
   "front": "Why must clean() never run over trace ids?",
   "back": "A 32-character hex id can hold 13 digits in a row, and the rough card regex would mask it."
  },
  {
   "id": "w13-04",
-  "week": "Week 13",
+  "lesson": "w13d1",
   "front": "Langfuse Cloud Hobby limits",
   "back": "Free, 50k units a month, 30 days of data, 2 users. A unit is any tracing data point."
  },
  {
   "id": "w13-05",
-  "week": "Week 13",
+  "lesson": "w13d2",
   "front": "The Haiku screen returns stop_reason refusal. What now?",
   "back": "Treat it as a harmful verdict and block, as Claude's docs advise."
  },
  {
   "id": "w13-06",
-  "week": "Week 13",
+  "lesson": "w13d2",
   "front": "Why run the screen only on account turns?",
   "back": "That is where tools can act. Policy turns only read your own docs."
  },
  {
   "id": "w13-07",
-  "week": "Week 13",
+  "lesson": "w13d2",
   "front": "Denial of wallet",
   "back": "Running up a pay-per-use bill with many or huge requests. Input caps, rate limits and spend limits defend against it."
  },
  {
   "id": "w13-08",
-  "week": "Week 13",
+  "lesson": "w13d2",
   "front": "Llama Guard 4's reported false-positive rate on English",
   "back": "11%, in Meta's own tests. Measure any guard on your own eval set."
  },
  {
   "id": "w13-09",
-  "week": "Week 13",
+  "lesson": "w13d3",
   "front": "Is a key in a Dockerfile ENV line safe if the image is private?",
   "back": "No. ARG and ENV values persist in the image. Use the host's secret store, and rotate any leaked key."
  },
  {
   "id": "w13-10",
-  "week": "Week 13",
+  "lesson": "w13d3",
   "front": "Render's free tier, October 2026",
   "back": "512 MB, sleeps after 15 minutes idle, about a minute to wake, and free Postgres expires after 30 days."
  },
  {
   "id": "w13-11",
-  "week": "Week 13",
+  "lesson": "w13d3",
   "front": "Why build the image with --platform linux/amd64 on an M2 Mac?",
   "back": "Cloud Run runs only linux/amd64 images, and the M2 builds arm64 by default."
  },
  {
   "id": "w13-12",
-  "week": "Week 13",
+  "lesson": "w13d3",
   "front": "Why does the deployed helper set LLM_PROVIDER=openai?",
   "back": "Inside a container, localhost is the container, so there is no Ollama. The image builds its index with OpenAI embeddings, and questions must be embedded by the same model."
  },
  {
   "id": "w13-13",
-  "week": "Week 13",
+  "lesson": "w13d4",
   "front": "Generated section",
   "back": "A part of the README that a script writes from the eval results, so it cannot drift."
  },
  {
   "id": "w13-14",
-  "week": "Week 13",
+  "lesson": "w13d5",
   "front": "GitHub size limit for a README GIF or a free-plan video",
   "back": "10 MB."
  },
  {
   "id": "w13-15",
-  "week": "Week 13",
+  "lesson": "w13d6",
   "front": "Spec gap versus generalization failure",
   "back": "A spec gap is a rule you never wrote: fix the prompt. A generalization failure breaks a written rule: it may need code."
  },
  {
   "id": "w13-16",
-  "week": "Week 13",
+  "lesson": "w13d7",
   "front": "Bock's resume formula",
   "back": "Accomplished X as measured by Y by doing Z."
  },
  {
   "id": "w14-01",
-  "week": "Week 14",
+  "lesson": "w14d1",
   "front": "What do you ask the recruiter before each round?",
   "back": "Is AI allowed, and which tools? Which languages? What is the setup? Ask per round, in writing."
  },
  {
   "id": "w14-02",
-  "week": "Week 14",
+  "lesson": "w14d1",
   "front": "Anthropic's rule on AI in live interviews",
   "back": "No AI unless they say so. Claude is encouraged for prep."
  },
  {
   "id": "w14-03",
-  "week": "Week 14",
+  "lesson": "w14d5",
   "front": "What does Meta's AI-enabled coding round grade?",
   "back": "Problem solving, code quality, verification and communication."
  },
  {
   "id": "w14-04",
-  "week": "Week 14",
+  "lesson": "w14d2",
   "front": "Where does the permission check go in a RAG design?",
   "back": "Inside the retrieval query, before any text reaches the model."
  },
  {
   "id": "w14-05",
-  "week": "Week 14",
+  "lesson": "w14d2",
   "front": "When can you skip RAG?",
   "back": "When the knowledge fits under about 200K tokens. Put it in a cached prompt."
  },
  {
   "id": "w14-06",
-  "week": "Week 14",
+  "lesson": "w14d2",
   "front": "Why is a semantic cache risky?",
   "back": "A bad match returns a wrong answer. Chip Huyen calls it the least reliable cache."
  },
  {
   "id": "w14-07",
-  "week": "Week 14",
+  "lesson": "w14d2",
   "front": "DoorDash's two-tier guardrail",
   "back": "A cheap similarity check on every answer, and an LLM judge only when that check flags."
  },
  {
   "id": "w14-08",
-  "week": "Week 14",
+  "lesson": "w14d3",
   "front": "How do you stop a double charge after an agent restarts?",
   "back": "A durable run (Temporal), plus an idempotency key from the Run ID and the Activity ID."
  },
  {
   "id": "w14-09",
-  "week": "Week 14",
+  "lesson": "w14d3",
   "front": "The Agents Rule of Two",
   "back": "One session may combine at most two of: untrusted input, sensitive systems, the power to act."
  },
  {
   "id": "w14-10",
-  "week": "Week 14",
+  "lesson": "w14d3",
   "front": "Token use of agents and multi-agent systems",
   "back": "About 4x and 15x the tokens of chat (Anthropic, 2025)."
  },
  {
   "id": "w14-11",
-  "week": "Week 14",
+  "lesson": "w14d4",
   "front": "How do you make Claude's output repeatable in 2026?",
   "back": "Not with temperature, which API 2026-10-21 rejects. Use structured outputs, validation and evals."
  },
  {
   "id": "w14-12",
-  "week": "Week 14",
+  "lesson": "w14d5",
   "front": "The two fixes for a looping agent",
   "back": "A structured tool error with a hint, plus guards in code: a step cap, a repeat check, a budget."
  },
  {
   "id": "w14-13",
-  "week": "Week 14",
+  "lesson": "w14d6",
   "front": "The order of a project story",
   "back": "Problem, user, what you built, one decision, what broke, numbers, what comes next."
  },
  {
   "id": "w14-14",
-  "week": "Week 14",
+  "lesson": "w14d6",
   "front": "STAR",
   "back": "Situation, task, action, result. Use 'I' statements and give a number."
  },
  {
   "id": "w14-15",
-  "week": "Week 14",
+  "lesson": "w14d7",
   "front": "Why run several mocks?",
   "back": "Only about 20% of people perform consistently across interviews, so one result is noisy."
  },
  {
   "id": "w14-16",
-  "week": "Week 14",
+  "lesson": "w14d6",
   "front": "Why can a Whisper transcript undercount your \"um\"s?",
   "back": "Whisper often leaves out um and uh. A prompt full of fillers keeps some, so treat the count as a floor and listen back."
  }

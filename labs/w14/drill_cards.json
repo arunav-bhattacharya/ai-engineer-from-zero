@@ -1,7 +1,7 @@
 [
  {
   "id": "generate",
-  "from": "Week 2",
+  "from": "w02d2",
   "q": "How does an LLM write text?",
   "core": [
    "It predicts a probability for every possible next token, picks one, adds it, and repeats.",
@@ -12,7 +12,7 @@
  },
  {
   "id": "tokens",
-  "from": "Week 2",
+  "from": "w02d1",
   "q": "What is a token, and why does it matter for cost?",
   "core": [
    "A token is a piece of a word, from a tokenizer such as BPE.",
@@ -22,7 +22,7 @@
  },
  {
   "id": "context",
-  "from": "Weeks 2 and 4",
+  "from": "w02d3, w04d4",
   "q": "Why is the context window limited, and what is context rot?",
   "core": [
    "Attention compares every token with every other, so cost grows with the square of length.",
@@ -33,7 +33,7 @@
  },
  {
   "id": "kvcache",
-  "from": "Weeks 2 and 11",
+  "from": "w02d9, w11d10",
   "q": "What is the KV cache? What are prefill and decode?",
   "core": [
    "It stores the keys and values of earlier tokens so each new token does not redo them.",
@@ -43,7 +43,7 @@
  },
  {
   "id": "embeddings",
-  "from": "Weeks 2 and 5",
+  "from": "w02d4, w05d3",
   "q": "What is an embedding? Cosine or dot product?",
   "core": [
    "A list of numbers that stands for meaning; close vectors mean similar text.",
@@ -53,7 +53,7 @@
  },
  {
   "id": "rag-ft",
-  "from": "Weeks 5 and 11",
+  "from": "w05d1, w11d3",
   "q": "RAG, fine-tuning or long context: how do you choose?",
   "core": [
    "Under about 200K tokens of knowledge: put it all in a cached prompt.",
@@ -63,7 +63,7 @@
  },
  {
   "id": "retrieval",
-  "from": "Weeks 5 and 6",
+  "from": "w06d1, w06d2",
   "q": "How do you improve retrieval quality?",
   "core": [
    "Measure first: labeled questions and recall@k.",
@@ -74,7 +74,7 @@
  },
  {
   "id": "hallucination",
-  "from": "Weeks 4 and 6",
+  "from": "w04d6, w06d4",
   "q": "How do you reduce hallucination in a support bot?",
   "core": [
    "Ground answers in retrieved text, with citations checked in code.",
@@ -84,7 +84,7 @@
  },
  {
   "id": "evals",
-  "from": "Week 7",
+  "from": "w07d2, w07d4",
   "q": "How do you evaluate an LLM app?",
   "core": [
    "Start with error analysis on real traces, and group the failures.",
@@ -94,7 +94,7 @@
  },
  {
   "id": "judge-bias",
-  "from": "Week 7",
+  "from": "w07d5",
   "q": "What biases does an LLM judge have?",
   "core": [
    "Position, length and self-preference.",
@@ -104,7 +104,7 @@
  },
  {
   "id": "workflow-agent",
-  "from": "Weeks 8 and 9",
+  "from": "w08d4, w09d3",
   "q": "Workflow or agent? When multi-agent?",
   "core": [
    "A workflow follows code paths you wrote; an agent picks its own next step.",
@@ -114,7 +114,7 @@
  },
  {
   "id": "agent-parts",
-  "from": "Week 8",
+  "from": "w08d3",
   "q": "What does an agent need beyond the model?",
   "core": [
    "Tools with strict schemas, and a loop with clear stop conditions.",
@@ -124,7 +124,7 @@
  },
  {
   "id": "mcp",
-  "from": "Week 9",
+  "from": "w09d1",
   "q": "What is MCP, and what changed in 2026?",
   "core": [
    "A protocol for connecting tools and data to AI apps: hosts, clients and servers over JSON-RPC.",
@@ -135,7 +135,7 @@
  },
  {
   "id": "injection",
-  "from": "Week 10",
+  "from": "w10d3",
   "q": "What is prompt injection, and how do you defend against it?",
   "core": [
    "Untrusted text (a web page, a document, a tool result) that the model follows as instructions.",
@@ -145,7 +145,7 @@
  },
  {
   "id": "caching",
-  "from": "Weeks 3 and 10",
+  "from": "w03d6, w10d5",
   "q": "Prompt caching or semantic caching?",
   "core": [
    "Prompt caching reuses an exact processed prefix; the answer is still generated fresh.",
@@ -155,7 +155,7 @@
  },
  {
   "id": "cost-latency",
-  "from": "Weeks 3 and 10",
+  "from": "w03d6, w10d5",
   "q": "Costs tripled. What do you check and change?",
   "core": [
    "Measure tokens per feature, history growth, cache hit rate and retry storms.",
@@ -165,7 +165,7 @@
  },
  {
   "id": "structured",
-  "from": "Week 3",
+  "from": "w03d4",
   "q": "Why use structured output instead of 'please return JSON'?",
   "core": [
    "Schema-constrained output guarantees the shape, so parsing does not fail.",
@@ -175,7 +175,7 @@
  },
  {
   "id": "reliable-call",
-  "from": "Week 3",
+  "from": "w03d5",
   "q": "How do you make an LLM call reliable inside a payment flow?",
   "core": [
    "A timeout, and retries in one layer only, with jittered backoff that honors retry-after.",
@@ -185,7 +185,7 @@
  },
  {
   "id": "durable",
-  "from": "Weeks 9 and 12",
+  "from": "w09d5, w12d5",
   "q": "How does an agent survive a crash or a deploy?",
   "core": [
    "Each LLM call and tool call is a Temporal Activity with retries and timeouts.",
@@ -195,7 +195,7 @@
  },
  {
   "id": "tracing",
-  "from": "Weeks 10 and 13",
+  "from": "w10d1, w13d1",
   "q": "How do you observe an LLM app in production?",
   "core": [
    "One trace per request, with spans for each model call and tool call (OTel GenAI names).",
@@ -205,7 +205,7 @@
  },
  {
   "id": "pan",
-  "from": "Week 10",
+  "from": "w10d4",
   "q": "How do you handle card numbers in an AI feature?",
   "core": [
    "Never send a full card number or CVV to the model.",
@@ -215,7 +215,7 @@
  },
  {
   "id": "lora",
-  "from": "Week 11",
+  "from": "w11d4",
   "q": "Explain quantization and LoRA in a minute.",
   "core": [
    "Quantization stores weights in fewer bits: bf16 is 2 bytes per parameter, 4-bit is about 0.5.",
@@ -225,7 +225,7 @@
  },
  {
   "id": "open-closed",
-  "from": "Week 11",
+  "from": "w11d1",
   "q": "Open-weight model or closed API for a payments assistant?",
   "core": [
    "Compare quality on your own tasks first.",
@@ -235,7 +235,7 @@
  },
  {
   "id": "context-eng",
-  "from": "Week 4",
+  "from": "w04d4",
   "q": "Prompt engineering or context engineering?",
   "core": [
    "Prompt engineering is the wording of the instructions.",
