@@ -8,7 +8,7 @@ import random
 from pathlib import Path
 
 HERE = Path(__file__).parent
-SYSTEM = "Label this bill-pay message."     # the same line as Lesson 6
+SYSTEM = "Label this bill-pay message."     # the same line as w11d5
 
 random.seed(11)
 FIRST = ["Priya", "Dan", "Mei", "Sam", "Ana", "Joe", "Lena", "Omar", "Rosa", "Ken"]

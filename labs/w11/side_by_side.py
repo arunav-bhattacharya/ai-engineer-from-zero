@@ -14,7 +14,7 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL")          # None means llm.py's default,
 SYSTEM = ("You label messages for a bill-payment service. Reply with exactly one label: "
           "payment_status, schedule_payment, cancel_payment, autopay, late_fee or card_update.")
 CASES = [  # FAKE support tickets, each with the label a person gave it
-    ("Did my electric bill payment go through yesterday?", "payment_status"),
+    ("Did my electric bill payment go through?", "payment_status"),
     ("Please pay the water bill on the 15th.", "schedule_payment"),
     ("Stop the payment I set up for Friday.", "cancel_payment"),
     ("Why was I charged a late fee when I paid on time?", "late_fee"),

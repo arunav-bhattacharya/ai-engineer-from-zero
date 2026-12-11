@@ -1,5 +1,5 @@
 # w11/lora_count.py
-# Count the numbers LoRA trains on Qwen3.5-2B, the model Lesson 6 fine-tunes.
+# Count the numbers LoRA trains on Qwen3.5-2B, the model w11d5 fine-tunes.
 # Each adapted layer that maps d_in to d_out gets rank * (d_in + d_out) new numbers.
 # Shapes come from the model's config.json (hidden 2048, MLP 6144, 24 layers: 18 linear-attention, 6 full).
 import os

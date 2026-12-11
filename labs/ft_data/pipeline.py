@@ -1,6 +1,6 @@
 # ft_data/pipeline.py
 # Raw support logs -> scrubbed, deduplicated, filtered, leak-free chat JSONL in ft_data/clean/.
-# The output is the folder mlx-lm reads, so Lesson 6's commands work on it unchanged:
+# The output is the folder mlx-lm reads, so the commands of w11d5 work on it unchanged:
 #   uv run mlx_lm.lora -c w11/intent_lora.yaml --train --data ft_data/clean --adapter-path adapters/intent-clean
 # Run: uv run python ft_data/make_logs.py && uv run python ft_data/pipeline.py
 import hashlib
@@ -14,7 +14,7 @@ from ft_data.scrub import scrub, still_has_pii
 HERE = Path(__file__).parent
 RAW, OUT = HERE / "raw_logs.jsonl", HERE / "clean"
 EVAL_FILES = ["frozen_eval.jsonl", "valid.jsonl", "test.jsonl"]   # held-out sets that must never leak in
-SYSTEM = "Label this bill-pay message."     # must match Lesson 6 exactly
+SYSTEM = "Label this bill-pay message."     # must match w11d5 exactly
 LABELS = {"payment_status", "schedule_payment", "cancel_payment", "autopay", "late_fee", "card_update"}
 MIN_WORDS, MAX_WORDS = 3, 60
 NEAR = 0.7                                  # estimated Jaccard at or above this counts as "the same text"

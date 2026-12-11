@@ -1,6 +1,6 @@
 # w11/colab/train_lora.py
 # FALLBACK for a Colab notebook or a rented NVIDIA GPU: the same intent fine-tune with TRL and PEFT.
-# On your Mac, use mlx-lm instead (Lesson 5). Upload ft_data/train.jsonl and ft_data/test.jsonl first.
+# On your Mac, use mlx-lm instead (w11d5). Upload ft_data/train.jsonl and ft_data/test.jsonl first.
 #   pip install trl peft datasets transformers torch        (written against TRL 1.16; check its docs)
 #   python train_lora.py            DRY_RUN=1 python train_lora.py checks the data and config only
 import json
