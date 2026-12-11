@@ -17,7 +17,7 @@ const pptr = require(process.env.PPTR), fs = require('fs'), SITE = process.env.S
     await p.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
     if (process.env.NEW) {   // the sources on disk, not the ones built into the page
       const src = ['bundle.js', 'library.js', 'scenes/' + l + '.js'].map(f => fs.readFileSync(SITE + f, 'utf8')).join('\n;\n');
-      await p.evaluate(src => { window.LESSON_STAGE = null; (0, eval)(src); }, src);
+      await p.evaluate(src => { const keep = window.IsoDiagram && window.IsoDiagram.measure; window.LESSON_STAGE = null; (0, eval)(src); if (keep) window.IsoDiagram.measure = keep; }, src);   // keep the page's font measure: the fresh bundle resets it
     }
     const r = await p.evaluate(() => {
       const D = window.IsoDiagram, G = D.geo, L = window.LESSON_STAGE, out = [];
