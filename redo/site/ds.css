@@ -29,7 +29,7 @@ html[data-tfont]:not([data-tfont="Comfortaa"]) { --w-head: 500; --w-label: 500; 
 html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-obj, html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-count { font-weight: calc(600 + var(--diagram-bold, 0)); }
 html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-pill, html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-say, html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-who { font-weight: calc(500 + var(--diagram-bold, 0)); }
 /* new bubbles, notes and objects pop in on the beat that names them */
-.ido-enter { animation: ido-pop .5s cubic-bezier(.2, 1.35, .4, 1) both; transform-box: fill-box; transform-origin: 50% 100%; }
+.ido-enter { animation: ido-pop calc(.5s / var(--pace, 1)) cubic-bezier(.2, 1.35, .4, 1) both; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes ido-pop { from { opacity: 0; transform: translateY(8px) scale(.8); } }
 
 .ido-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
@@ -49,6 +49,9 @@ html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-pill, html[data-dfont]:not
 .ido-ctl:active { transform: translate(.5px, 1px); box-shadow: none; }
 .ido-ctl:disabled { opacity: .38; cursor: default; transform: none; }
 .ido-ctl:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* Narration pace (app.js): minus, the pace, plus, beside the tour buttons */
+.ido-pace { display: flex; align-items: center; gap: 2px; }
+.ido-pace output { min-width: 38px; text-align: center; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .ido-stage__hud { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px 0 18px; }
 .ido-stage__canvas { position: relative; aspect-ratio: 16 / 7; max-height: 64vh; margin: 4px 10px 6px; }
 .ido-stage__cap { padding: 0 18px; min-height: 46px; font-size: 13px; line-height: 1.62; color: var(--muted); }

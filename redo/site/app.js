@@ -31,6 +31,26 @@
   var st = { s: 0, b: -1, t: 0, playing: false, voice: false, done: false, vis: false, started: false };
   try { var h = location.hash.slice(1).split('-'); if (h[0] === L.id && +h[1] >= 0) st.s = Math.min(+h[1], N - 1); } catch (e) {}
   var aud = new Audio(); aud.preload = 'auto';
+  /* Narration pace: one choice moves the voice and the diagram together. The voice plays at the pace (pitch kept) and the
+     tour clock reads the voice, so the steps and beats follow it; without the voice the clock runs at the pace. Packets on
+     the links and the pop of new objects run at the pace too. Kept in this browser (afz-pace). The Listen track and the
+     videos keep their own speed buttons. */
+  var PACES = [0.75, 1, 1.25, 1.5, 1.75], pace = store.get('afz-pace', 1);
+  if (PACES.indexOf(pace) < 0) pace = 1;
+  aud.preservesPitch = aud.mozPreservesPitch = aud.webkitPreservesPitch = true;
+  function paceUI() {
+    var i = PACES.indexOf(pace);
+    aud.defaultPlaybackRate = aud.playbackRate = pace;
+    $('stage').style.setProperty('--pace', String(pace));
+    if (!$('paceNow')) return;
+    $('paceNow').textContent = pace + '\u00d7';
+    $('paceDown').disabled = i === 0; $('paceUp').disabled = i === PACES.length - 1;
+  }
+  function setPace(d) {
+    var i = Math.max(0, Math.min(PACES.length - 1, PACES.indexOf(pace) + d));
+    if (PACES[i] === pace) return;
+    pace = PACES[i]; store.set('afz-pace', pace); paceUI();
+  }
   var stops = [], lastChips = {}, raf = 0, last = 0;
   var IC = {
     play: '<path d="M8.2 4.8 19.6 12 8.2 19.2z" fill="currentColor"/>',
@@ -51,7 +71,8 @@
     var sc = L.scene(s, b); sc.viewBox = L.viewBox; sc.grid = sc.grid !== false && L.grid !== false;   // a flat step (grid: false) draws no floor
     stopAnims(); D.Stage($('canvas'), sc);
     (sc.anims || []).forEach(function (a) {
-      var o = Object.assign({}, a[2] || {}), delay = o.delay || 0; delete o.delay;
+      var o = Object.assign({}, a[2] || {}), delay = (o.delay || 0) / pace; delete o.delay;
+      o.duration = (o.duration || 1300) / pace; o.pause = (o.pause == null ? 450 : o.pause) / pace;   // bundle.js defaults, at the pace
       if (!moving || reduceMo) { stops.push(D.animate($('canvas'), a[0], a[1], { loop: false, duration: 1 })); return; }
       var tm = setTimeout(function () { stops.push(D.animate($('canvas'), a[0], a[1], o)); }, delay);
       stops.push(function () { clearTimeout(tm); });
@@ -80,6 +101,7 @@
   function playAudio(s, at) {
     var src = 'tour/' + tourVoice() + '/' + L.id + '-' + s + '.mp3' + vq('');
     if (aud.getAttribute('src') !== src) aud.setAttribute('src', src);
+    aud.playbackRate = pace;
     try { aud.currentTime = at || 0; } catch (e) {}
     var p = aud.play(); if (p && p.catch) p.catch(function () { st.voice = false; icons(); });
   }
@@ -92,8 +114,8 @@
     raf = 0; if (!st.playing) return;
     var dt = last ? Math.min(1, (ts - last) / 1000) : 0, T = tl(st.s); last = ts;  // capped, so a long stall does not skip beats
     if (st.voice && !aud.paused && aud.readyState > 1) st.t = aud.currentTime;
-    else if (st.voice && aud.ended) st.t += dt;
-    else if (!st.voice && st.vis) st.t += dt;
+    else if (st.voice && aud.ended) st.t += dt * pace;
+    else if (!st.voice && st.vis) st.t += dt * pace;
     var b = 0; T.beats.forEach(function (x, i) { if (st.t >= x.t - 0.08) b = i; });
     if (b !== st.b) draw(st.s, b, true);
     prog(st.t / T.dur);
@@ -126,6 +148,8 @@
   $('next').onclick = function () { go(st.s + 1); };
   $('replay').onclick = replay;
   $('voice').onclick = function () { setVoice(!st.voice); };
+  if ($('paceDown')) { $('paceDown').onclick = function () { setPace(-1); }; $('paceUp').onclick = function () { setPace(1); }; }
+  paceUI();
   $('dots').onclick = function (e) { var b = e.target.closest('[data-s]'); if (b) go(+b.dataset.s); };
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey || !$('theater').hidden || !$('apl').hidden) return;
@@ -135,6 +159,8 @@
     else if (k === 'ArrowLeft') go(st.s - 1);
     else if (k === 'r' || k === 'R') replay();
     else if (k === 'v' || k === 'V') setVoice(!st.voice);
+    else if (k === '-' || k === '_') setPace(-1);
+    else if (k === '+' || k === '=') setPace(1);
     // Space on a focused button presses that button; anywhere else on the stage (or the page body) it plays or pauses
     else if (k === ' ' && !e.target.closest('button,a,summary') && (e.target === document.body || e.target.closest('#stage'))) { e.preventDefault(); if (st.playing) pause(); else play(); }
   });
