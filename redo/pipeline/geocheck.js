@@ -47,7 +47,7 @@ const pptr = require(process.env.PPTR), fs = require('fs'), SITE = process.env.S
             if (Math.abs(dx) > 2 && Math.abs(Math.abs(dy / dx) - 0.5) > 0.03) add(s, 'HANDLINK', h.from.map(Math.round) + '->' + h.to.map(Math.round));
           });
           // arrow tips against the drawn objects
-          const shapes = [...svg.querySelectorAll('.layer-ents path, .layer-ents polygon, .layer-ents rect, .layer-ents ellipse, .layer-ents circle')].filter(e => { const f = getComputedStyle(e).fill; return f && f !== 'none' && getComputedStyle(e).fillOpacity !== '0'; });
+          const shapes = [...svg.querySelectorAll('.layer-ents path, .layer-ents polygon, .layer-ents rect, .layer-ents ellipse, .layer-ents circle')].filter(e => { const f = getComputedStyle(e).fill; if (!f || f === 'none' || getComputedStyle(e).fillOpacity === '0') return false; if (e.closest('[filter]')) return false; const op = e.getAttribute('opacity'); return !(op != null && +op < 0.5); });
           const S = svg.getScreenCTM();
           const inside = (x, y) => { const q = new DOMPoint(x, y).matrixTransform(S); return shapes.some(e => { const m = e.getScreenCTM(); if (!m) return false; const lp = new DOMPoint(q.x, q.y).matrixTransform(m.inverse()); try { return e.isPointInFill(lp); } catch (er) { return false; } }); };
           rec.forEach(R => {
