@@ -1,0 +1,106 @@
+{
+  "slug": "w14d3-budgets",
+  "title": "Budgets, traces and three real systems",
+  "after": 5,
+  "scenes": [
+    {
+      "id": "ask",
+      "beat": "QUESTION",
+      "lines": [
+        "The agent now holds only the keys that it needs. So the interviewer asks the next question: what stops a run that never ends?",
+        "Your first answer: the model knows when the task is done, so it stops by itself.",
+        "Is that enough? Keep that question in mind."
+      ]
+    },
+    {
+      "id": "familiar",
+      "beat": "FAMILIAR",
+      "lines": [
+        "Start with something that you know well: a velocity limit on a payments platform.",
+        "It caps how many payments can go through in a time window.",
+        "The platform checks the limit in code, before each payment. Nobody asks the customer to stop."
+      ]
+    },
+    {
+      "id": "break",
+      "beat": "OBVIOUS FIX + BREAK",
+      "lines": [
+        "So try the obvious plan. Let the model decide when the run is done, and read the bill at the end of the month.",
+        "Now a loop starts. A usual sign: the same tool, called four times with the same arguments.",
+        "The model keeps no memory between calls. So every step sends the whole history again, and each step costs more than the step before it.",
+        "In the lesson script, a forty step run costs about four dollars and twenty two cents. One run can cost cents, or tens of dollars.",
+        "Well. A bill at the end of the month comes too late to stop it."
+      ]
+    },
+    {
+      "id": "analogy",
+      "beat": "ANALOGY + MAP",
+      "lines": [
+        "Think of a prepaid card on a city train.",
+        "The gate reads the balance before each trip. When the balance cannot pay for the trip, the gate stays shut.",
+        "The rider cannot talk the gate into a free trip. The rule lives in the gate.",
+        "Now map it. The balance is the spend cap of one run. The gate is your code, and it checks before every model call.",
+        "Where the picture breaks: each train trip costs the same. Each agent step costs more than the step before it, so the balance drops faster and faster."
+      ]
+    },
+    {
+      "id": "name",
+      "beat": "NAME",
+      "lines": [
+        "This idea has a name: a budget, checked in code. It must not depend on the model.",
+        "Four budgets. A maximum number of steps. A maximum spend per run, in dollars. A time limit on the wall clock.",
+        "And a kill switch that works even when the model misbehaves.",
+        "Two more habits help. Send tool errors back as structured data, so that the model can recover.",
+        "And summarize old steps, because forty tool calls can pass one hundred thousand tokens of history."
+      ]
+    },
+    {
+      "id": "predict",
+      "beat": "SHRINK + PREDICT + SHOW",
+      "lines": [
+        "Shrink it to the lesson script: one run of forty steps, with a cap of fifty cents.",
+        "The script checks the cap before each call. It stops the run after step thirteen, at forty nine cents.",
+        "Now change one thing. Cut the cap in half, to twenty five cents.",
+        "Make a guess. After which step does the run stop?",
+        "Step eight, at twenty cents. The early steps are cheap, and the late steps cost the most.",
+        "And with a summary of old steps, the full forty step run costs one dollar and thirty five cents."
+      ]
+    },
+    {
+      "id": "guard",
+      "beat": "GUARDRAIL",
+      "lines": [
+        "Two more points for the design round: traces and evals.",
+        "First, emit one span per model call and per tool call. A span is one timed step in the trace of a run.",
+        "Use the OpenTelemetry names for generative AI, the shared names that most monitoring tools read.",
+        "The traces give you a replay of any run, and alerts on loops and budgets. Keep them private, because they hold user data.",
+        "Second, score each step of a run, and its final answer too.",
+        "On flows that move money, run each eval several times, and every try must pass. Output changes from run to run, so one pass can be luck."
+      ]
+    },
+    {
+      "id": "cases",
+      "beat": "SHOW",
+      "lines": [
+        "Three published systems show these ideas at work. Cite one when you explain a design choice.",
+        "At Anthropic, a lead agent saves its plan to memory, then starts three to five subagents that search in parallel.",
+        "So parallel agents pay for broad research, and the plan lives outside the context window.",
+        "Honk, the background coding agent of Spotify, runs in a container with limited permissions. More than fifteen hundred of its pull requests were merged.",
+        "Code runs the build checks and the tests, and an LLM judge vetoes about a quarter of the sessions, before a person reviews the work.",
+        "Sidekick, the assistant of Shopify, grew past fifty tools, and its system prompt became a tangle of rules.",
+        "The fix: each tool returns its own guidance with its result. And its LLM judges were tuned against human experts, until they agreed almost as well as people do."
+      ]
+    },
+    {
+      "id": "moral",
+      "beat": "MORAL + RECAP",
+      "lines": [
+        "So, back to the question. What stops a run that never ends?",
+        "Code does. It checks steps, dollars and time before every model call, and a kill switch stands behind it.",
+        "Traces replay each run, and evals score every step.",
+        "The moral: a cap is the only thing between a loop and the bill.",
+        "Next, the lesson called Concept drill rehearses two internals answers."
+      ]
+    }
+  ]
+}

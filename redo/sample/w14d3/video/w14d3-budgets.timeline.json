@@ -1,0 +1,304 @@
+{
+ "slug": "w14d3-budgets",
+ "title": "Budgets, traces and three real systems",
+ "duration": 280.076,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 17.399,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 8.144,
+     "text": "The agent now holds only the keys that it needs. So the interviewer asks the next question: what stops a run that never ends?"
+    },
+    {
+     "start": 8.844,
+     "end": 13.707,
+     "text": "Your first answer: the model knows when the task is done, so it stops by itself."
+    },
+    {
+     "start": 14.107,
+     "end": 16.799,
+     "text": "Is that enough? Keep that question in mind."
+    }
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR",
+   "start": 17.399,
+   "end": 32.375,
+   "lines": [
+    {
+     "start": 17.799,
+     "end": 22.085,
+     "text": "Start with something that you know well: a velocity limit on a payments platform."
+    },
+    {
+     "start": 22.485,
+     "end": 25.587,
+     "text": "It caps how many payments can go through in a time window."
+    },
+    {
+     "start": 25.987,
+     "end": 31.775,
+     "text": "The platform checks the limit in code, before each payment. Nobody asks the customer to stop."
+    }
+   ]
+  },
+  {
+   "id": "break",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 32.375,
+   "end": 67.144,
+   "lines": [
+    {
+     "start": 32.775,
+     "end": 39.481,
+     "text": "So try the obvious plan. Let the model decide when the run is done, and read the bill at the end of the month."
+    },
+    {
+     "start": 39.981,
+     "end": 46.134,
+     "text": "Now a loop starts. A usual sign: the same tool, called four times with the same arguments."
+    },
+    {
+     "start": 46.534,
+     "end": 54.507,
+     "text": "The model keeps no memory between calls. So every step sends the whole history again, and each step costs more than the step before it."
+    },
+    {
+     "start": 54.907,
+     "end": 62.456,
+     "text": "In the lesson script, a forty step run costs about four dollars and twenty two cents. One run can cost cents, or tens of dollars."
+    },
+    {
+     "start": 62.856,
+     "end": 66.544,
+     "text": "Well. A bill at the end of the month comes too late to stop it."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "beat": "ANALOGY + MAP",
+   "start": 67.144,
+   "end": 100.986,
+   "lines": [
+    {
+     "start": 67.544,
+     "end": 70.167,
+     "text": "Think of a prepaid card on a city train."
+    },
+    {
+     "start": 70.567,
+     "end": 76.859,
+     "text": "The gate reads the balance before each trip. When the balance cannot pay for the trip, the gate stays shut."
+    },
+    {
+     "start": 77.259,
+     "end": 82.66,
+     "text": "The rider cannot talk the gate into a free trip. The rule lives in the gate."
+    },
+    {
+     "start": 83.16,
+     "end": 91.224,
+     "text": "Now map it. The balance is the spend cap of one run. The gate is your code, and it checks before every model call."
+    },
+    {
+     "start": 91.624,
+     "end": 100.386,
+     "text": "Where the picture breaks: each train trip costs the same. Each agent step costs more than the step before it, so the balance drops faster and faster."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 100.986,
+   "end": 132.332,
+   "lines": [
+    {
+     "start": 101.386,
+     "end": 107.255,
+     "text": "This idea has a name: a budget, checked in code. It must not depend on the model."
+    },
+    {
+     "start": 107.655,
+     "end": 115.837,
+     "text": "Four budgets. A maximum number of steps. A maximum spend per run, in dollars. A time limit on the wall clock."
+    },
+    {
+     "start": 116.237,
+     "end": 119.586,
+     "text": "And a kill switch that works even when the model misbehaves."
+    },
+    {
+     "start": 119.986,
+     "end": 126.025,
+     "text": "Two more habits help. Send tool errors back as structured data, so that the model can recover."
+    },
+    {
+     "start": 126.425,
+     "end": 131.732,
+     "text": "And summarize old steps, because forty tool calls can pass one hundred thousand tokens of history."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "beat": "SHRINK + PREDICT + SHOW",
+   "start": 132.332,
+   "end": 166.408,
+   "lines": [
+    {
+     "start": 132.732,
+     "end": 137.456,
+     "text": "Shrink it to the lesson script: one run of forty steps, with a cap of fifty cents."
+    },
+    {
+     "start": 137.856,
+     "end": 144.358,
+     "text": "The script checks the cap before each call. It stops the run after step thirteen, at forty nine cents."
+    },
+    {
+     "start": 144.858,
+     "end": 148.917,
+     "text": "Now change one thing. Cut the cap in half, to twenty five cents."
+    },
+    {
+     "start": 149.317,
+     "end": 152.323,
+     "text": "Make a guess. After which step does the run stop?"
+    },
+    {
+     "start": 154.623,
+     "end": 159.742,
+     "text": "Step eight, at twenty cents. The early steps are cheap, and the late steps cost the most."
+    },
+    {
+     "start": 160.142,
+     "end": 165.808,
+     "text": "And with a summary of old steps, the full forty step run costs one dollar and thirty five cents."
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "start": 166.408,
+   "end": 204.478,
+   "lines": [
+    {
+     "start": 166.808,
+     "end": 170.45,
+     "text": "Two more points for the design round: traces and evals."
+    },
+    {
+     "start": 170.85,
+     "end": 177.924,
+     "text": "First, emit one span per model call and per tool call. A span is one timed step in the trace of a run."
+    },
+    {
+     "start": 178.324,
+     "end": 184.323,
+     "text": "Use the OpenTelemetry names for generative AI, the shared names that most monitoring tools read."
+    },
+    {
+     "start": 184.723,
+     "end": 191.251,
+     "text": "The traces give you a replay of any run, and alerts on loops and budgets. Keep them private, because they hold user data."
+    },
+    {
+     "start": 191.651,
+     "end": 194.778,
+     "text": "Second, score each step of a run, and its final answer too."
+    },
+    {
+     "start": 195.178,
+     "end": 203.878,
+     "text": "On flows that move money, run each eval several times, and every try must pass. Output changes from run to run, so one pass can be luck."
+    }
+   ]
+  },
+  {
+   "id": "cases",
+   "beat": "SHOW",
+   "start": 204.478,
+   "end": 256.455,
+   "lines": [
+    {
+     "start": 204.878,
+     "end": 210.129,
+     "text": "Three published systems show these ideas at work. Cite one when you explain a design choice."
+    },
+    {
+     "start": 210.529,
+     "end": 217.183,
+     "text": "At Anthropic, a lead agent saves its plan to memory, then starts three to five subagents that search in parallel."
+    },
+    {
+     "start": 217.683,
+     "end": 223.051,
+     "text": "So parallel agents pay for broad research, and the plan lives outside the context window."
+    },
+    {
+     "start": 223.451,
+     "end": 231.303,
+     "text": "Honk, the background coding agent of Spotify, runs in a container with limited permissions. More than fifteen hundred of its pull requests were merged."
+    },
+    {
+     "start": 231.703,
+     "end": 239.466,
+     "text": "Code runs the build checks and the tests, and an LLM judge vetoes about a quarter of the sessions, before a person reviews the work."
+    },
+    {
+     "start": 239.866,
+     "end": 246.126,
+     "text": "Sidekick, the assistant of Shopify, grew past fifty tools, and its system prompt became a tangle of rules."
+    },
+    {
+     "start": 246.526,
+     "end": 255.855,
+     "text": "The fix: each tool returns its own guidance with its result. And its LLM judges were tuned against human experts, until they agreed almost as well as people do."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 256.455,
+   "end": 280.076,
+   "lines": [
+    {
+     "start": 256.855,
+     "end": 260.438,
+     "text": "So, back to the question. What stops a run that never ends?"
+    },
+    {
+     "start": 261.138,
+     "end": 267.632,
+     "text": "Code does. It checks steps, dollars and time before every model call, and a kill switch stands behind it."
+    },
+    {
+     "start": 268.032,
+     "end": 271.062,
+     "text": "Traces replay each run, and evals score every step."
+    },
+    {
+     "start": 271.462,
+     "end": 274.869,
+     "text": "The moral: a cap is the only thing between a loop and the bill."
+    },
+    {
+     "start": 275.269,
+     "end": 279.476,
+     "text": "Next, the lesson called Concept drill rehearses two internals answers."
+    }
+   ]
+  }
+ ]
+}
