@@ -3,8 +3,8 @@
 A course that takes a backend engineer to AI engineer: 121 lessons in 15 sections, plus a Python appendix (7 lessons).
 Each lesson has a written page, a guided tour of an isometric diagram, a Listen track and narrated videos.
 
-The live site: https://ai-engineer-from-zero.ai-arunav.workers.dev (free: the landing page, the first section and the
-Python appendix; the other lessons need an invited Google account).
+The live site: https://ai-engineer-from-zero.ai-arunav.workers.dev (free and public: every lesson, with no sign-in).
+A learner's progress and highlights stay in their own browser.
 
 **The `main` branch is the live site.** Every go-live commits to `main` and deploys from it. There are no other
 long-lived branches.
@@ -24,8 +24,8 @@ long-lived branches.
 | `redo/course.json` | The course plan: sections, lesson order, titles, minutes | JSON |
 | `redo/pipeline/` | The scripts that voice, render, build and publish | Python, Bash, JS |
 | `redo/sample/LID/` | A built lesson: `index.html`, audio, videos, captions, timelines | built |
-| `web/` | What the worker serves: `web/redo/LID/` (copies of `redo/sample`), `web/home/`, `web/login/` | built |
-| `worker/index.js` | The Cloudflare worker: sign-in, free and locked pages, progress | JavaScript |
+| `web/` | What the worker serves: `web/redo/LID/` (copies of `redo/sample`), `web/home/` | built |
+| `worker/index.js` | The Cloudflare worker: the landing page, media Range requests, redirects for old links | JavaScript |
 | `labs/` | The starter repo that the lessons build | Python |
 | `research_notes/` | The research behind each section | Markdown |
 | `redo/PLAN.md`, `ROLLOUT.md`, `RETROFIT.md` | The redo plan, the brief for a lesson session, the list of fixes | Markdown |
@@ -45,16 +45,16 @@ Markdown.
 ```
 browser ──> Cloudflare worker (worker/index.js) ──> static files in web/
               │
-              ├─ /                  landing page (web/home), free
-              ├─ /login             Google sign-in (web/login), free
-              ├─ /redo/LID/         a lesson page: free if LID is in web/redo/free.json, else signed in
-              ├─ /api/track         the learner's progress (KV store PROGRESS), signed in
-              ├─ /api/highlights    the learner's highlights, signed in
+              ├─ /                  landing page (web/home)
+              ├─ /redo/LID/         a lesson page, with its media (the worker answers Range requests)
+              ├─ /redo/search.json  the site search index
+              ├─ /login?next=PATH   old link to the retired sign-in: sent on to PATH
               └─ /app, /index.html  old links: sent to /, which sends /#LID on to /redo/LID/
 ```
 
-`wrangler.jsonc` sets the worker, the asset folder (`web/`), the KV store and the list of invited accounts
-(`ALLOWED_EMAILS`). Keep that list private.
+Every page is public. There is no sign-in and no account: progress (`redo/site/track.js`) and highlights
+(`redo/site/highlight.js`) are kept in the learner's browser (localStorage). `wrangler.jsonc` sets the worker and the
+asset folder (`web/`).
 
 ## Tools you need
 
@@ -122,9 +122,8 @@ deploy). `npx wrangler deploy` alone uploads `web/` as it is.
 | Script | Job |
 |---|---|
 | `landing.py` | The landing page and course map (`web/home/`) |
-| `login_page.py` | The sign-in page (`web/login/`) |
-| `live_index.py` | `web/redo/live.json` and `free.json`: which lesson pages are live and which are free |
-| `search_index.py` | The site search (`web/redo/search.json`, `search-free.json`) |
+| `live_index.py` | `web/redo/live.json`: which lesson pages are live |
+| `search_index.py` | The site search (`web/redo/search.json`) |
 | `textcheck.js`, `bounds.js`, `phonecheck.js` | The page checks that the go-live wrappers run |
 | `weekwords.py` | Finds "Week N" and "Day N" in text that learners see |
 | `coursetime.py` | Reading and watching time per lesson |

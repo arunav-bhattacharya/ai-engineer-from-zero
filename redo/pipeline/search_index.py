@@ -6,10 +6,8 @@ example, the code, the common mistake, the task, explain it back, the assessment
 Diagrams (svg), scripts and styles are left out. Each lesson carries its number and section label as the landing page
 course map shows them; a learner never sees a week, a day or a lesson id.
 
-Writes two files:
-  web/redo/search.json       every live lesson; the worker serves it only to signed-in learners
-  web/redo/search-free.json  only the free lessons (web/redo/free.json); public, like those pages
-redo/site/search.js loads the first and falls back to the second. golive.sh runs this after landing.py.
+Writes web/redo/search.json: every live lesson (all of them are public). redo/site/search.js loads it.
+golive.sh runs this after landing.py.
 usage: python3 redo/pipeline/search_index.py
 """
 import html.parser, json, pathlib, re
@@ -131,8 +129,6 @@ def order_key(lid):
 
 live = sorted((p.name for p in (WEB / "redo").iterdir() if (p / "index.html").exists()), key=order_key)
 idx = [lesson(l) for l in live]
-free = set(json.loads((WEB / "redo/free.json").read_text())) if (WEB / "redo/free.json").exists() else set()
-for name, rows in (("search.json", idx), ("search-free.json", [r for r in idx if r["id"] in free])):
-    out = WEB / "redo" / name
-    out.write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
-    print(f"search: {out.relative_to(REPO)} ({len(rows)} lessons, {sum(len(r['p']) for r in rows)} parts, {out.stat().st_size // 1024} KB)")
+out = WEB / "redo/search.json"
+out.write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")))
+print(f"search: {out.relative_to(REPO)} ({len(idx)} lessons, {sum(len(r['p']) for r in idx)} parts, {out.stat().st_size // 1024} KB)")

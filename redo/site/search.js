@@ -1,7 +1,6 @@
 /* Course search: the lesson pages and the landing page share this file (build_page.py and landing.py inline it).
    The index is web/redo/search.json, written by redo/pipeline/search_index.py from the live pages: per lesson its id,
-   number, title, section label and parts (anchor, heading, text). The worker serves it only to signed-in learners; a visitor who is
-   not signed in gets search-free.json (the free lessons) and a line that offers sign-in.
+   number, title, section label and parts (anchor, heading, text). It covers every live lesson; all of them are public.
    Open: the search button (#srchBtn), "/" or Ctrl/Cmd+K. Each word of the query must start a word in the part.
    A result links to /redo/LID/?q=QUERY&at=ANCHOR#ANCHOR; on arrival this file opens a folded part, scrolls to it and marks the words. */
 (function () {
@@ -16,8 +15,6 @@
     '.srch__in{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;padding:4px 0}',
     '.srch__in::placeholder{color:var(--muted-2)}',
     '.srch__esc{flex:none;font:600 11px var(--font-mono,monospace);color:var(--muted);border:1px solid var(--line-strong);border-radius:5px;padding:2px 6px;background:var(--next-tile);cursor:pointer}',
-    '.srch__note{padding:8px 16px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line-soft)}',
-    '.srch__note a{color:var(--ink)}',
     '.srch__list{overflow-y:auto;padding:6px 8px 10px;overscroll-behavior:contain}',
     '.srch__les{margin:8px 0 2px;padding:6px 8px 4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;text-decoration:none;color:var(--ink);border-radius:8px}',
     '.srch__les code{font:600 12px var(--font-mono,monospace);padding:1px 6px;border:1px solid var(--line-strong);border-radius:5px;background:var(--next-tile)}',
@@ -37,7 +34,7 @@
 
   var ICON = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>';
   var MAX_LES = 40, MAX_HITS = 3;
-  var idx = null, loading = null, note = '', sel = -1, rows = [];
+  var idx = null, loading = null, sel = -1, rows = [];
 
   // the dialog
   var box = document.createElement('div');
@@ -46,9 +43,9 @@
   box.innerHTML = '<div class="srch__panel"><div class="srch__bar">' + ICON.replace('19', '20').replace('19', '20') +
     '<input class="srch__in" type="search" placeholder="Search every lesson: a word, a tool, an idea" aria-label="Search the lessons" autocomplete="off" spellcheck="false">' +
     '<button class="srch__esc" type="button" aria-label="Close search">Esc</button></div>' +
-    '<div class="srch__note" hidden></div><div class="srch__list" role="listbox" aria-label="Results"></div></div>';
+    '<div class="srch__list" role="listbox" aria-label="Results"></div></div>';
   document.body.appendChild(box);
-  var input = box.querySelector('.srch__in'), list = box.querySelector('.srch__list'), noteEl = box.querySelector('.srch__note');
+  var input = box.querySelector('.srch__in'), list = box.querySelector('.srch__list');
 
   // the header button: the page puts #srchBtn in its header; make one if a page does not
   var btn = document.getElementById('srchBtn');
@@ -70,10 +67,7 @@
     if (idx) return Promise.resolve(idx);
     if (loading) return loading;
     var get = function (u) { return fetch(u, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); };
-    loading = get('/redo/search.json').catch(function () {
-      note = 'Showing the free lessons only. <a href="/login?next=' + encodeURIComponent(location.pathname) + '">Sign in</a> to search every lesson.';
-      return get('/redo/search-free.json');
-    }).then(function (rows) {
+    loading = get('/redo/search.json').then(function (rows) {
       rows.forEach(function (L, i) {
         L.o = i; L.n = norm(L.id + ' ' + (L.num ? 'lesson ' + L.num + ' ' : '') + L.t);
         L.p.forEach(function (p) { p.nh = norm(p.h); p.n = norm(p.h + ' ' + p.x); });
@@ -121,7 +115,6 @@
 
   function render() {
     var q = input.value, ts = terms(q);
-    noteEl.hidden = !note; noteEl.innerHTML = note;
     rows = []; sel = -1;
     if (!idx) { list.innerHTML = '<div class="srch__empty">Loading the lessons…</div>'; return; }
     if (!ts.length) { list.innerHTML = '<div class="srch__empty">Type a word to find every lesson that mentions it, for example <b>pgvector</b>, <b>chunk size</b> or <b>retry</b>. ' + idx.length + ' lessons are searchable.</div>'; return; }

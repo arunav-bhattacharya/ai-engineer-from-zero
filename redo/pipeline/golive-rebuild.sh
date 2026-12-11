@@ -66,10 +66,9 @@ sleep 20
 
 echo "== live checks"
 U=https://ai-engineer-from-zero.ai-arunav.workers.dev
-for u in / /login /redo/w00s/ /api/track $(for L in "${NEW[@]}"; do echo /redo/$L/; done); do
+for u in / /redo/w00s/ /redo/w01d1/ /redo/search.json $(for L in "${NEW[@]}"; do echo /redo/$L/; done); do
   printf '%-16s %s\n' "$u" "$(curl -s -o /dev/null -w '%{http_code}' "$U$u")"; done
 curl -s "$U/" | grep -o 'Start with section 1' | head -1
-curl -s "$U/login" | grep -o 'For invited learners' | head -1
 
 echo "== Mac 2"
 ssh mac2 'cd ~/workspace/claude-code/ai-engineer-from-zero 2>/dev/null || cd ~/ai-engineer-from-zero; git fetch -q origin && git merge --ff-only -q origin/main && git log --oneline -1' 2>&1 | grep -v 'Updating files' | sed -E 's/[0-9]{1,3}(\.[0-9]{1,3}){3}/<ip>/g; s/[A-Za-z0-9-]+\.local/<host>/g'

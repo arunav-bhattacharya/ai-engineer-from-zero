@@ -834,7 +834,7 @@ a.lnav__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
 <script>
 /* Course progress in the header: the share of the course lessons marked done fills the line under the header and the bar
    in the chip. This reads the copy of the progress in this browser before the first paint, so nothing jumps; app.js then
-   keeps it up to date (afzTrack.on) and also shows the chip to a signed-in learner. The appendix lessons do not count. */
+   keeps it up to date (afzTrack.on). The appendix lessons do not count. */
 window.afzCprog = function (n, N, show) {
   var c = document.getElementById('cprog'), pc = Math.round(100 * n / N);
   document.getElementById('top').style.setProperty('--cp', String(Math.min(1, n / N)));
@@ -3305,32 +3305,30 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
    - audio:   the same for the audio lessons (one Listen track per lesson).
    It also keeps the last lesson page the learner opened, so the landing page can send them back to it.
 
-   A signed-in learner's progress is kept in the account (GET and POST /api/track, by Google account), so it follows
-   them to every device. A visitor who is not signed in (free lessons) keeps it in this browser only; it moves to the
-   account at the next signed-in visit. This browser always keeps a copy, so the marks show at once on the next page.
+   The progress is kept in this browser (localStorage): the site has no accounts. Tabs of the same browser share it.
 
-   Shape (the worker keeps the same shape and merges with the same rules):
+   Shape:
      { v: 1,
        lessons: { LID:  { done: true|false, at } },
        videos:  { SLUG: { p, done, at } },
        audio:   { LID:  { p, done, at } },
        last:    { lid, at } | null }
    at: ms since 1970. p: the share of the track played, 0 to 1 (the most played so far).
-   Merge (two copies of the progress, any order, any number of times, gives the same result):
+   Merge (two copies of the progress, from two tabs, any order, any number of times, gives the same result):
      lessons: per lesson, the entry with the later at wins (so "not done" on one device can undo "done" on another).
      videos, audio: per item, p is the larger p, done is done on either side, at is the later at.
      last: the later at wins.
 
    Use: afzTrack.ready (a Promise), state(), lessonDone(lid), setLesson(lid, done), item(kind, id), played(kind, id, p),
-        visit(lid), last(), count(kind, ids), on(fn), signedIn().   kind is 'videos' or 'audio'. */
+        visit(lid), last(), count(kind, ids), on(fn).   kind is 'videos' or 'audio'. */
 (function () {
   if (window.afzTrack) return;
-  var KEY = 'afz-track', DONE_AT = 0.9, API = '/api/track';
+  var KEY = 'afz-track', DONE_AT = 0.9;
   var LID_RE = /^(w\d{2}(d\d{1,2}|s)?|pyd\d{1,2})$/, SLUG_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
   function empty() { return { v: 1, lessons: {}, videos: {}, audio: {}, last: null }; }
   var num = function (x) { return typeof x === 'number' && isFinite(x) ? x : 0; };
-  // Keep only well-formed entries, so a damaged copy in this browser cannot break the page or the account.
+  // Keep only well-formed entries, so a damaged copy in this browser cannot break the page.
   function clean(s) {
     var o = empty(); if (!s || typeof s !== 'object') return o;
     Object.keys(s.lessons || {}).forEach(function (k) { var e = s.lessons[k]; if (LID_RE.test(k) && e && typeof e === 'object') o.lessons[k] = { done: !!e.done, at: num(e.at) }; });
@@ -3363,49 +3361,19 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
   function readLocal() { try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return empty(); } }
   function writeLocal() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
-  var S = readLocal(), server = false, fns = [], timer = 0, sentAs = null, gone = false;
+  var S = readLocal(), fns = [];
   function emit() { var c = state(); fns.forEach(function (f) { try { f(c); } catch (e) {} }); }
   function state() { return JSON.parse(JSON.stringify(S)); }
-
-  // Send the whole progress (small: a few tens of KB at most); the worker merges it with what it has and answers with
-  // the result. Sending all of it each time means a lost write (two tabs at once) heals at the next send.
-  function send(keepalive) {
-    clearTimeout(timer); timer = 0;
-    if (!server || same(S, sentAs)) return;
-    var body = JSON.stringify(S); sentAs = state();
-    fetch(API, { method: 'POST', credentials: 'same-origin', keepalive: !!keepalive, headers: { 'content-type': 'application/json' }, body: body })
-      .then(function (r) { if (r.status === 401) { server = false; return null; } return r.ok ? r.json() : null; })
-      .then(function (m) { if (gone) return; if (!m) { sentAs = null; return; } var n = merge(S, m); if (!same(n, S)) { S = n; writeLocal(); emit(); } sentAs = state(); })
-      .catch(function () { sentAs = null; });   // offline: this browser keeps it; the next change or visit sends it
-  }
-  // Every change is kept in this browser at once. The account gets it soon only when it matters (a lesson marked, a
-  // track done, a quarter more of a track played, a new lesson opened); smaller steps wait for the next of those, or
-  // for the page to close. Each send is one write in the worker's store, and a playing video changes every second.
-  function changed(soon) { writeLocal(); emit(); if (soon && server && !timer) timer = setTimeout(send, 2000); }
-
-  var ready = fetch(API, { credentials: 'same-origin', cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (m) {
-      if (!m) return;
-      server = true; var n = merge(m, S); sentAs = clean(m);
-      if (!same(n, S)) { S = n; writeLocal(); emit(); }
-      send();   // sends only if this browser had something the account did not
-    })
-    .catch(function () {})
-    .then(function () { return state(); });
+  function changed() { writeLocal(); emit(); }   // every change is kept in this browser at once
 
   // another tab changed it: take its marks too
   window.addEventListener('storage', function (e) { if (e.key !== KEY) return; var n = merge(S, readLocal()); if (!same(n, S)) { S = n; emit(); } });
-  // leaving the page: send what is still waiting
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') send(true); });
-  window.addEventListener('pagehide', function () { send(true); });
 
   window.afzTrack = {
-    ready: ready,
+    ready: Promise.resolve().then(state),   // the progress is here from the start; callers may still wait on it
     state: state,
-    signedIn: function () { return server; },
     lessonDone: function (lid) { var e = S.lessons[lid]; return !!(e && e.done); },
-    setLesson: function (lid, done) { if (!LID_RE.test(lid)) return; S.lessons[lid] = { done: !!done, at: Date.now() }; changed(true); },
+    setLesson: function (lid, done) { if (!LID_RE.test(lid)) return; S.lessons[lid] = { done: !!done, at: Date.now() }; changed(); },
     item: function (kind, id) { var e = (S[kind] || {})[id]; return e ? { p: e.p, done: e.done } : null; },
     // p: the share of the track played so far (0 to 1). Returns true when this call marked it done.
     played: function (kind, id, p) {
@@ -3415,27 +3383,15 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
       var e = S[kind][id] || { p: 0, done: false, at: 0 }, was = e.done;
       if (p <= e.p + 0.005 && (was || p < DONE_AT)) return false;   // nothing new worth saving
       var n = S[kind][id] = { p: Math.max(e.p, p), done: was || p >= DONE_AT, at: Date.now() };
-      changed((n.done && !was) || Math.floor(n.p * 4) > Math.floor(e.p * 4)); return !was && n.done;
+      changed(); return !was && n.done;
     },
-    // the same lesson opened again within half an hour stays in this browser until the next send
-    visit: function (lid) {
-      if (!LID_RE.test(lid)) return; var l = S.last, now = Date.now();
-      S.last = { lid: lid, at: now }; changed(!l || l.lid !== lid || now - l.at > 1800e3);
-    },
+    visit: function (lid) { if (!LID_RE.test(lid)) return; S.last = { lid: lid, at: Date.now() }; changed(); },
     last: function () { return S.last ? { lid: S.last.lid, at: S.last.at } : null; },
     count: function (kind, ids) {
       var m = S[kind] || {};
       return (ids || Object.keys(m)).filter(function (k) { var e = m[k]; return e && e.done; }).length;
     },
     on: function (fn) { fns.push(fn); },
-    // Sign out: the account keeps the progress, so drop this browser's copy (and the played parts of each track), or
-    // the next person on a shared computer sees it. Call it before /api/logout.
-    forget: function () {
-      send(true); gone = true;   // what is still waiting goes to the account first
-      clearTimeout(timer); timer = 0; server = false; sentAs = null; S = empty();
-      try { localStorage.removeItem(KEY); localStorage.removeItem('afz-seen'); } catch (e) {}
-      emit();
-    },
     DONE_AT: DONE_AT,
     merge: merge
   };
@@ -4687,17 +4643,16 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
       if (d && !sr) a.insertAdjacentHTML('beforeend', '<span class="sr nav__done">, done</span>'); else if (!d && sr) sr.remove();
     });
     if ($('navCount')) $('navCount').textContent = n + ' of ' + navLinks.length + ' lessons done';
-    // the header line and chip (shell.html): the chip once a lesson is done, or for a signed-in learner
-    if (window.afzCprog && navLinks.length) { window.afzCprog(n, navLinks.length, n > 0 || TR.signedIn()); cpFit(); }
+    // the header line and chip (shell.html): the chip once a lesson is done
+    if (window.afzCprog && navLinks.length) { window.afzCprog(n, navLinks.length, n > 0); cpFit(); }
     players.forEach(function (P) { var t = P.box.closest('.vidcard').querySelector('.vidcard__done'); if (t) t.hidden = !doneOf('videos', P.item.slug); });
     plProgress(); apProgress();
   }
   if (TR) {
     [].forEach.call(document.querySelectorAll('[data-done]'), function (b) { b.onclick = function () { TR.setLesson(META.id, !TR.lessonDone(META.id)); }; });
-    TR.on(progressUI);   // also when another tab, or the account at sign-in, changes the marks
+    TR.on(progressUI);   // also when another tab changes the marks
     TR.visit(META.id);   // the landing page sends the learner back to the last lesson opened
     progressUI();
-    TR.ready.then(progressUI);   // a signed-in learner sees the chip before the first lesson is done
     // the line and the bar in the chip move smoothly from now on; the first draw had no motion
     requestAnimationFrame(function () { requestAnimationFrame(function () { $('top').classList.add('cp-ready'); }); });
   } else [].forEach.call(document.querySelectorAll('[data-done], .endcard'), function (b) { b.hidden = true; });
@@ -4858,8 +4813,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
 </script>
 <script>/* Course search: the lesson pages and the landing page share this file (build_page.py and landing.py inline it).
    The index is web/redo/search.json, written by redo/pipeline/search_index.py from the live pages: per lesson its id,
-   number, title, section label and parts (anchor, heading, text). The worker serves it only to signed-in learners; a visitor who is
-   not signed in gets search-free.json (the free lessons) and a line that offers sign-in.
+   number, title, section label and parts (anchor, heading, text). It covers every live lesson; all of them are public.
    Open: the search button (#srchBtn), "/" or Ctrl/Cmd+K. Each word of the query must start a word in the part.
    A result links to /redo/LID/?q=QUERY&at=ANCHOR#ANCHOR; on arrival this file opens a folded part, scrolls to it and marks the words. */
 (function () {
@@ -4874,8 +4828,6 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
     '.srch__in{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;padding:4px 0}',
     '.srch__in::placeholder{color:var(--muted-2)}',
     '.srch__esc{flex:none;font:600 11px var(--font-mono,monospace);color:var(--muted);border:1px solid var(--line-strong);border-radius:5px;padding:2px 6px;background:var(--next-tile);cursor:pointer}',
-    '.srch__note{padding:8px 16px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line-soft)}',
-    '.srch__note a{color:var(--ink)}',
     '.srch__list{overflow-y:auto;padding:6px 8px 10px;overscroll-behavior:contain}',
     '.srch__les{margin:8px 0 2px;padding:6px 8px 4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;text-decoration:none;color:var(--ink);border-radius:8px}',
     '.srch__les code{font:600 12px var(--font-mono,monospace);padding:1px 6px;border:1px solid var(--line-strong);border-radius:5px;background:var(--next-tile)}',
@@ -4895,7 +4847,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
 
   var ICON = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>';
   var MAX_LES = 40, MAX_HITS = 3;
-  var idx = null, loading = null, note = '', sel = -1, rows = [];
+  var idx = null, loading = null, sel = -1, rows = [];
 
   // the dialog
   var box = document.createElement('div');
@@ -4904,9 +4856,9 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
   box.innerHTML = '<div class="srch__panel"><div class="srch__bar">' + ICON.replace('19', '20').replace('19', '20') +
     '<input class="srch__in" type="search" placeholder="Search every lesson: a word, a tool, an idea" aria-label="Search the lessons" autocomplete="off" spellcheck="false">' +
     '<button class="srch__esc" type="button" aria-label="Close search">Esc</button></div>' +
-    '<div class="srch__note" hidden></div><div class="srch__list" role="listbox" aria-label="Results"></div></div>';
+    '<div class="srch__list" role="listbox" aria-label="Results"></div></div>';
   document.body.appendChild(box);
-  var input = box.querySelector('.srch__in'), list = box.querySelector('.srch__list'), noteEl = box.querySelector('.srch__note');
+  var input = box.querySelector('.srch__in'), list = box.querySelector('.srch__list');
 
   // the header button: the page puts #srchBtn in its header; make one if a page does not
   var btn = document.getElementById('srchBtn');
@@ -4928,10 +4880,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
     if (idx) return Promise.resolve(idx);
     if (loading) return loading;
     var get = function (u) { return fetch(u, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); };
-    loading = get('/redo/search.json').catch(function () {
-      note = 'Showing the free lessons only. <a href="/login?next=' + encodeURIComponent(location.pathname) + '">Sign in</a> to search every lesson.';
-      return get('/redo/search-free.json');
-    }).then(function (rows) {
+    loading = get('/redo/search.json').then(function (rows) {
       rows.forEach(function (L, i) {
         L.o = i; L.n = norm(L.id + ' ' + (L.num ? 'lesson ' + L.num + ' ' : '') + L.t);
         L.p.forEach(function (p) { p.nh = norm(p.h); p.n = norm(p.h + ' ' + p.x); });
@@ -4979,7 +4928,6 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
 
   function render() {
     var q = input.value, ts = terms(q);
-    noteEl.hidden = !note; noteEl.innerHTML = note;
     rows = []; sel = -1;
     if (!idx) { list.innerHTML = '<div class="srch__empty">Loading the lessons…</div>'; return; }
     if (!ts.length) { list.innerHTML = '<div class="srch__empty">Type a word to find every lesson that mentions it, for example <b>pgvector</b>, <b>chunk size</b> or <b>retry</b>. ' + idx.length + ' lessons are searchable.</div>'; return; }
@@ -5066,16 +5014,14 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
 <script>/* Highlights in the Theory section of a lesson page (build_page.py inlines this file).
    Select text in a Theory part (#sec-N or #picture inside #theory) and press "Highlight". To remove one, click it, or select
    text inside it (a highlight that is all link opens the link on a click).
-   A signed-in learner's highlights are kept per Google account and lesson by the worker (GET/PUT /api/highlights?lid=LID),
-   so they come back on any device. A visitor who is not signed in (free lessons) keeps them in this browser only;
-   they move to the account at the next signed-in visit.
+   The highlights are kept in this browser (localStorage, one key per lesson): the site has no accounts.
    A highlight is stored as its text plus 40 characters on each side, not as positions, so it finds its place again
    after small edits to the lesson. One that no longer fits anywhere is kept, not shown. */
 (function () {
   var theory = document.getElementById('theory'), LID = (location.pathname.match(/\/redo\/([a-z0-9]+)\//) || [])[1];
   if (!theory || !LID) return;
   var PART = /^(sec-\d+|picture)$/, SKIP = 'script,style,svg,video,audio,canvas,button,input,textarea,select,.eyebrow-row,.ido-eyebrow,.refs,.vid';
-  var CTX = 40, items = [], server = null, lkey = 'afz-hl:' + LID;
+  var CTX = 40, items = [], lkey = 'afz-hl:' + LID;
 
   var css = document.createElement('style');
   css.textContent = [
@@ -5086,9 +5032,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
     '.uhl-pop[hidden]{display:none}',
     '.uhl-pop button{font:inherit;height:30px;padding:0 12px;border-radius:7px;border:1.2px solid var(--ink-2,#555);background:var(--next-tile,#fff);color:var(--ink,#222);cursor:pointer;white-space:nowrap}',
     '.uhl-pop button:focus-visible{outline:2px solid var(--ink,#222);outline-offset:2px}',
-    '.uhl-pop .uhl-sw{width:12px;height:12px;border-radius:3px;background:#ffe27a;display:inline-block;margin-right:6px;vertical-align:-1px}',
-    '.uhl-pop small{font-weight:500;color:var(--ink-2,#555);padding:0 6px;max-width:220px;line-height:1.3}',
-    '.uhl-pop small a{color:inherit}'
+    '.uhl-pop .uhl-sw{width:12px;height:12px;border-radius:3px;background:#ffe27a;display:inline-block;margin-right:6px;vertical-align:-1px}'
   ].join('');
   document.head.appendChild(css);
 
@@ -5148,28 +5092,12 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
     items.forEach(function (h) { var at = place(h); if (at) wrap(at.part, at.s, at.e, h.id); });
   }
 
-  // ---- storage: the account when signed in, else this browser ----
+  // ---- storage: this browser ----
   function local(v) {
     try { if (v === undefined) return JSON.parse(localStorage.getItem(lkey) || '[]'); if (v.length) localStorage.setItem(lkey, JSON.stringify(v)); else localStorage.removeItem(lkey); } catch (e) { return []; }
   }
-  function save() {
-    if (!server) { local(items); return; }
-    fetch('/api/highlights?lid=' + LID, { method: 'PUT', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: items }) })
-      .then(function (r) { if (!r.ok) throw r.status; local([]); })
-      .catch(function () { local(items); });   // offline or signed out since: keep a copy here; the next visit sends it
-  }
-  function load() {
-    fetch('/api/highlights?lid=' + LID, { credentials: 'same-origin', cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
-      .then(function (d) {
-        server = true; items = (d && d.items) || [];
-        var mine = local(), ids = {}; items.forEach(function (h) { ids[h.id] = 1; });
-        var add = mine.filter(function (h) { return !ids[h.id]; });
-        if (add.length) { items = items.concat(add); save(); } else if (mine.length) local([]);
-      })
-      .catch(function () { server = false; items = local(); })
-      .then(drawAll);
-  }
+  function save() { local(items); }
+  function load() { items = local(); if (!Array.isArray(items)) items = []; drawAll(); }
 
   // ---- the small menu by the selection ----
   var pop = document.createElement('div'); pop.className = 'uhl-pop'; pop.hidden = true; pop.setAttribute('role', 'toolbar');
@@ -5187,7 +5115,6 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
     pop.hidden = true; pending = null;
     if (onMark) { [].slice.call(theory.querySelectorAll('mark.uhl.is-on')).forEach(function (m) { m.classList.remove('is-on'); }); onMark = null; }
   }
-  var NOTE = '<small>Kept in this browser. <a href="/login?next=' + encodeURIComponent(location.pathname) + '">Sign in</a> to keep them on every device.</small>';
 
   function check() {
     var sel = getSelection();
@@ -5207,7 +5134,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
       return;
     }
     pending = { part: part, s: s, e: e }; onMark = null;
-    show(r.getBoundingClientRect(), '<button type="button" data-a="add"><span class="uhl-sw"></span>Highlight</button>' + (server === false ? NOTE : ''), touch);
+    show(r.getBoundingClientRect(), '<button type="button" data-a="add"><span class="uhl-sw"></span>Highlight</button>', touch);
   }
   function add() {
     var p = pending; if (!p) return;
@@ -5244,7 +5171,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w04d6-count",
   addEventListener('scroll', function () { if (onMark) hide(); }, { passive: true });
 
   if (document.readyState === 'complete') load(); else addEventListener('load', load);
-  window.afzHighlights = { list: function () { return items.slice(); }, signedIn: function () { return server; } };
+  window.afzHighlights = { list: function () { return items.slice(); } };
 })();
 </script>
 </body>

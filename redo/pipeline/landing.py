@@ -10,7 +10,7 @@ with lessons A1 to A7 (it is not part of the daily order). Each section shows it
 Progress (track.js): the first button goes back to the last lesson the learner opened, each lesson marked done gets a
 check and each section a bar in the map. Under the hero, a "Your progress" panel shows the share of lessons done, the
 videos watched and the audio lessons listened to (of those on the live pages), and a strip with one segment per section
-that marks where the learner is. It shows for a signed-in learner, and for a visitor whose browser has progress.
+that marks where the learner is. It shows once this browser has progress (the site has no accounts).
 Each count is a link: the lessons go to the course map, the videos and the audio open their playlist on the last
 lesson the learner opened (app.js reads ?open=videos or ?open=audio).
 Old links such as /#w03d2 go on to /redo/w03d2/. Run it after live_index.py (golive.sh does).
@@ -22,7 +22,6 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 WEB, SITE = REPO / "web", REPO / "redo/site"
 C = json.loads((REPO / "redo/course.json").read_text())
 LIVE = {p.name for p in (WEB / "redo").iterdir() if (p / "index.html").exists()}
-FREE = {"w00", "w00s"} | {k for k in C["lessons"] if k.startswith("pyd")}
 
 # stages of the course: a colour each (diagram material colours, the same in both themes, with ink text)
 STAGES = [
@@ -117,10 +116,9 @@ def week_rows():
         items = []
         for lid in lids:
             L = C["lessons"].get(lid, {})
-            free = '<span class="li-free">free</span>' if lid in FREE else ""
             link = f'href="{href(lid)}"' if lid in LIVE else 'aria-disabled="true" class="li-soon"'
             items.append(f'<li data-lid="{lid}"><a {link}><span class="li-no">{NUM[lid]}</span>'
-                         f'<span class="li-t">{e(L.get("title", lid))}<span class="vh li-sr"></span></span>{free}'
+                         f'<span class="li-t">{e(L.get("title", lid))}<span class="vh li-sr"></span></span>'
                          f'<span class="li-min">{f"{MIN[lid]} min" if lid in LIVE else "coming soon"}</span></a></li>')
         mins = sum(MIN[l] for l in lids)
         rows.append(f'''<details class="wk" style="--stg:{col}" data-part="{"appendix" if appx else "core"}">
@@ -197,7 +195,7 @@ TILES_JS = r"""
 })();
 """
 
-# The first button: "Continue: <title>" when this browser knows the last lesson opened, else the first free lesson.
+# The first button: "Continue: <title>" when this browser knows the last lesson opened, else the first lesson.
 # It runs right after the button (track.js is in <head>), so the right words show from the first paint.
 RESUME_JS = r"""
 (function () {
@@ -212,11 +210,10 @@ RESUME_JS = r"""
 """
 
 # The progress panel. It paints right after its markup from this browser's copy of the progress (track.js is in <head>),
-# so a learner with progress sees it from the first paint; PAGE_JS paints it again after ready, after /api/me and on
-# each change.
+# so a learner with progress sees it from the first paint; PAGE_JS paints it again after ready and on each change.
 PANEL_JS = r"""
 (function () {
-  var S = window.AFZ_SECTIONS, M = window.AFZ_MEDIA, T = window.afzTrack, signed = false;
+  var S = window.AFZ_SECTIONS, M = window.AFZ_MEDIA, T = window.afzTrack;
   var $ = function (id) { return document.getElementById(id); }, panel = $('progress'), segs = panel.querySelectorAll('.pp__seg');
   var share = function (d, n) { if (!n) return 0; var p = Math.round(100 * d / n); return d && !p ? 1 : (d < n && p === 100 ? 99 : p); };
   function bar(el, d, n) {
@@ -240,8 +237,7 @@ PANEL_JS = r"""
       else a.removeAttribute('aria-current');
     });
     var v = T.count('videos', M.v), au = T.count('audio', M.a), done = core[1] + appx[1];
-    var has = done > 0 || v > 0 || au > 0 || here >= 0, isIn = signed || T.signedIn();
-    panel.hidden = !(has || isIn);
+    panel.hidden = !(done > 0 || v > 0 || au > 0 || here >= 0);
     if (panel.hidden) return;
     $('ppPct').textContent = share(core[1], core[0]) + '%';
     $('ppLessons').textContent = core[1] + ' of ' + core[0] + ' lessons done';
@@ -254,7 +250,7 @@ PANEL_JS = r"""
     $('ppVRow').href = pg + '?open=videos'; $('ppARow').href = pg + '?open=audio';
     var A = panel.querySelector('.pp__a'); if (A) A.hidden = !(appx[1] > 0 || (here >= 0 && S[here].a));
     $('ppHere').textContent = here < 0 ? '' : 'You are here: ' + (S[here].a ? 'the Python appendix' : 'section ' + S[here].n + ', ' + S[here].t);
-    $('ppWhere').textContent = isIn ? 'Saved in your account' : 'Saved in this browser only';
+    $('ppWhere').textContent = 'Saved in this browser only';
     $('ppNote').hidden = done > 0;
   }
   // a segment opens its section in the course map
@@ -266,7 +262,7 @@ PANEL_JS = r"""
     try { history.replaceState(null, '', '#map'); } catch (x) {}
     var s = wk.querySelector('summary'); if (s) s.focus({ preventScroll: true });
   });
-  window.afzPanel = { paint: paint, signedIn: function (v) { signed = !!v; paint(); } };
+  window.afzPanel = { paint: paint };
   paint();
 })();
 """
@@ -294,21 +290,6 @@ PAGE_JS = r"""
     window.afzResume();
   }
   paint(); T.on(paint); T.ready.then(paint);
-
-  // Signed in: the Sign in button becomes Sign out
-  fetch('/api/me', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
-    if (!me) return;
-    var a = $('signin'), b = document.createElement('button');
-    b.type = 'button'; b.id = 'signin'; b.className = a.className; b.textContent = 'Sign out';
-    b.onclick = function () {
-      b.disabled = true;
-      if (window.afzTrack && afzTrack.signedIn()) afzTrack.forget();   // the account keeps it; a shared computer must not
-      fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(function () {}).then(function () { location.reload(); });
-    };
-    a.replaceWith(b);
-    var note = $('signinNote'); if (note) note.hidden = true;
-    window.afzPanel.signedIn(true);   // a signed-in learner sees the panel, even with no progress yet
-  }).catch(function () {});
 
   // The pictures: drawn once the fonts are in, and again after each change in the Style menu
   var drawn = false;
@@ -346,7 +327,6 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 22px 64px; }
 .cta .ido-btn.is-resume { height: auto; min-height: 42px; max-width: 100%; padding-top: 8px; padding-bottom: 8px; line-height: 1.35; text-align: left; justify-content: flex-start; }
 .fine { font-size: calc(12.5px * var(--tz)); color: var(--muted); margin: 0; }
 .fine a { color: var(--ink-2); }
-.fine span[hidden] { display: none; }
 .stagecard { padding: 14px 14px 8px; }
 .stagecard svg { width: 100%; height: auto; display: block; overflow: visible; }
 .stagecard p { margin: 4px 6px 6px; font-size: calc(12.5px * var(--tz)); color: var(--muted); text-align: center; }
@@ -439,10 +419,8 @@ h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.2px; font-weight: calc(
 .li-t { flex: 1; min-width: 0; }
 a.li-soon { cursor: default; opacity: .6; }
 a.li-soon:hover { background: none; }
-.li-free { font-size: 10.5px; font-weight: 700; padding: 0 7px; border-radius: 9px; border: 1px solid #34302b; color: #1d1b18; background: #f6e6c9; }
 .li-min { font-size: calc(12px * var(--tz)); color: var(--muted); min-width: 56px; text-align: right; white-space: nowrap; }
 .map-total { margin: 14px 0 0; font-size: calc(13px * var(--tz)); color: var(--ink-2); }
-.free { margin-top: 6px; }
 footer { border-top: 1px solid var(--line); padding: 22px; text-align: center; font-size: 12.5px; color: var(--muted); }
 footer a { color: var(--ink-2); }
 @media (max-width: 900px) {
@@ -473,7 +451,7 @@ footer a { color: var(--ink-2); }
 }
 @media (max-width: 420px) {
   /* phone: the search, Style and theme buttons share the bar, so the name may take two lines */
-  .top { padding: 0 10px; gap: 8px; } .nav { gap: 7px; } .nav .style-wrap { gap: 6px; } #signin { padding: 0 10px; }
+  .top { padding: 0 10px; gap: 8px; } .nav { gap: 7px; } .nav .style-wrap { gap: 6px; }
   .brand { gap: 7px; min-width: 0; white-space: normal; line-height: 1.15; } .brand mark { white-space: nowrap; }
 }
 """
@@ -517,7 +495,6 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
   <nav class="nav" aria-label="Main">
     <a class="hide-s" href="#how">How a lesson works</a>
     <a class="hide-s" href="#map">Course map</a>
-    <a class="ido-btn ido-btn--ghost" id="signin" href="/login?next=/">Sign in</a>
     <div class="style-wrap">
     {SEARCH_BTN}
 {STYLEPOP}
@@ -539,7 +516,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
         <a class="ido-btn ido-btn--ghost" href="#map">See the course map</a>
       </div>
 <script>{RESUME_JS}</script>
-      <p class="fine">Section 1 is free to all.<span id="signinNote"> To open the other lessons, <a href="/login?next=/">sign in</a> with an invited Google account.</span></p>
+      <p class="fine">Every lesson is free to all. You do not need an account.</p>
     </div>
     <figure class="ido-card stagecard" style="margin:0">
       <div id="hero" role="img" aria-label="A user asks your code. Your code gets facts from your data, asks the LLM, and sends the answer back."></div>
@@ -591,7 +568,6 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
 {week_rows()}
     </div>
     <p class="map-total">In all: about {hours} hours over {days_txt(n_lessons)}. The Python appendix adds {hours_txt(appx_min)}.</p>
-    <p class="fine free">Free to all: the first section (set up your Mac, then the whole map) and the Python appendix. The other lessons need an invited Google account.</p>
   </section>
 </main>
 <footer>

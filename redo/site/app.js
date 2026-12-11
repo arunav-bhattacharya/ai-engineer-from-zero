@@ -806,17 +806,16 @@
       if (d && !sr) a.insertAdjacentHTML('beforeend', '<span class="sr nav__done">, done</span>'); else if (!d && sr) sr.remove();
     });
     if ($('navCount')) $('navCount').textContent = n + ' of ' + navLinks.length + ' lessons done';
-    // the header line and chip (shell.html): the chip once a lesson is done, or for a signed-in learner
-    if (window.afzCprog && navLinks.length) { window.afzCprog(n, navLinks.length, n > 0 || TR.signedIn()); cpFit(); }
+    // the header line and chip (shell.html): the chip once a lesson is done
+    if (window.afzCprog && navLinks.length) { window.afzCprog(n, navLinks.length, n > 0); cpFit(); }
     players.forEach(function (P) { var t = P.box.closest('.vidcard').querySelector('.vidcard__done'); if (t) t.hidden = !doneOf('videos', P.item.slug); });
     plProgress(); apProgress();
   }
   if (TR) {
     [].forEach.call(document.querySelectorAll('[data-done]'), function (b) { b.onclick = function () { TR.setLesson(META.id, !TR.lessonDone(META.id)); }; });
-    TR.on(progressUI);   // also when another tab, or the account at sign-in, changes the marks
+    TR.on(progressUI);   // also when another tab changes the marks
     TR.visit(META.id);   // the landing page sends the learner back to the last lesson opened
     progressUI();
-    TR.ready.then(progressUI);   // a signed-in learner sees the chip before the first lesson is done
     // the line and the bar in the chip move smoothly from now on; the first draw had no motion
     requestAnimationFrame(function () { requestAnimationFrame(function () { $('top').classList.add('cp-ready'); }); });
   } else [].forEach.call(document.querySelectorAll('[data-done], .endcard'), function (b) { b.hidden = true; });

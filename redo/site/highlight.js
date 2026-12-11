@@ -1,16 +1,14 @@
 /* Highlights in the Theory section of a lesson page (build_page.py inlines this file).
    Select text in a Theory part (#sec-N or #picture inside #theory) and press "Highlight". To remove one, click it, or select
    text inside it (a highlight that is all link opens the link on a click).
-   A signed-in learner's highlights are kept per Google account and lesson by the worker (GET/PUT /api/highlights?lid=LID),
-   so they come back on any device. A visitor who is not signed in (free lessons) keeps them in this browser only;
-   they move to the account at the next signed-in visit.
+   The highlights are kept in this browser (localStorage, one key per lesson): the site has no accounts.
    A highlight is stored as its text plus 40 characters on each side, not as positions, so it finds its place again
    after small edits to the lesson. One that no longer fits anywhere is kept, not shown. */
 (function () {
   var theory = document.getElementById('theory'), LID = (location.pathname.match(/\/redo\/([a-z0-9]+)\//) || [])[1];
   if (!theory || !LID) return;
   var PART = /^(sec-\d+|picture)$/, SKIP = 'script,style,svg,video,audio,canvas,button,input,textarea,select,.eyebrow-row,.ido-eyebrow,.refs,.vid';
-  var CTX = 40, items = [], server = null, lkey = 'afz-hl:' + LID;
+  var CTX = 40, items = [], lkey = 'afz-hl:' + LID;
 
   var css = document.createElement('style');
   css.textContent = [
@@ -21,9 +19,7 @@
     '.uhl-pop[hidden]{display:none}',
     '.uhl-pop button{font:inherit;height:30px;padding:0 12px;border-radius:7px;border:1.2px solid var(--ink-2,#555);background:var(--next-tile,#fff);color:var(--ink,#222);cursor:pointer;white-space:nowrap}',
     '.uhl-pop button:focus-visible{outline:2px solid var(--ink,#222);outline-offset:2px}',
-    '.uhl-pop .uhl-sw{width:12px;height:12px;border-radius:3px;background:#ffe27a;display:inline-block;margin-right:6px;vertical-align:-1px}',
-    '.uhl-pop small{font-weight:500;color:var(--ink-2,#555);padding:0 6px;max-width:220px;line-height:1.3}',
-    '.uhl-pop small a{color:inherit}'
+    '.uhl-pop .uhl-sw{width:12px;height:12px;border-radius:3px;background:#ffe27a;display:inline-block;margin-right:6px;vertical-align:-1px}'
   ].join('');
   document.head.appendChild(css);
 
@@ -83,28 +79,12 @@
     items.forEach(function (h) { var at = place(h); if (at) wrap(at.part, at.s, at.e, h.id); });
   }
 
-  // ---- storage: the account when signed in, else this browser ----
+  // ---- storage: this browser ----
   function local(v) {
     try { if (v === undefined) return JSON.parse(localStorage.getItem(lkey) || '[]'); if (v.length) localStorage.setItem(lkey, JSON.stringify(v)); else localStorage.removeItem(lkey); } catch (e) { return []; }
   }
-  function save() {
-    if (!server) { local(items); return; }
-    fetch('/api/highlights?lid=' + LID, { method: 'PUT', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: items }) })
-      .then(function (r) { if (!r.ok) throw r.status; local([]); })
-      .catch(function () { local(items); });   // offline or signed out since: keep a copy here; the next visit sends it
-  }
-  function load() {
-    fetch('/api/highlights?lid=' + LID, { credentials: 'same-origin', cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
-      .then(function (d) {
-        server = true; items = (d && d.items) || [];
-        var mine = local(), ids = {}; items.forEach(function (h) { ids[h.id] = 1; });
-        var add = mine.filter(function (h) { return !ids[h.id]; });
-        if (add.length) { items = items.concat(add); save(); } else if (mine.length) local([]);
-      })
-      .catch(function () { server = false; items = local(); })
-      .then(drawAll);
-  }
+  function save() { local(items); }
+  function load() { items = local(); if (!Array.isArray(items)) items = []; drawAll(); }
 
   // ---- the small menu by the selection ----
   var pop = document.createElement('div'); pop.className = 'uhl-pop'; pop.hidden = true; pop.setAttribute('role', 'toolbar');
@@ -122,7 +102,6 @@
     pop.hidden = true; pending = null;
     if (onMark) { [].slice.call(theory.querySelectorAll('mark.uhl.is-on')).forEach(function (m) { m.classList.remove('is-on'); }); onMark = null; }
   }
-  var NOTE = '<small>Kept in this browser. <a href="/login?next=' + encodeURIComponent(location.pathname) + '">Sign in</a> to keep them on every device.</small>';
 
   function check() {
     var sel = getSelection();
@@ -142,7 +121,7 @@
       return;
     }
     pending = { part: part, s: s, e: e }; onMark = null;
-    show(r.getBoundingClientRect(), '<button type="button" data-a="add"><span class="uhl-sw"></span>Highlight</button>' + (server === false ? NOTE : ''), touch);
+    show(r.getBoundingClientRect(), '<button type="button" data-a="add"><span class="uhl-sw"></span>Highlight</button>', touch);
   }
   function add() {
     var p = pending; if (!p) return;
@@ -179,5 +158,5 @@
   addEventListener('scroll', function () { if (onMark) hide(); }, { passive: true });
 
   if (document.readyState === 'complete') load(); else addEventListener('load', load);
-  window.afzHighlights = { list: function () { return items.slice(); }, signedIn: function () { return server; } };
+  window.afzHighlights = { list: function () { return items.slice(); } };
 })();
