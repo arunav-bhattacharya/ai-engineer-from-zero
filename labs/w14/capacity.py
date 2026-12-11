@@ -2,7 +2,7 @@
 #   uv run python w14/capacity.py
 #   uv run python w14/capacity.py --conversations 20000 --turns 6 --kb-tokens 150000 --solved 0.7
 # Every input is an ASSUMPTION you say out loud. Prices are example prices in dollars per million
-# tokens (input, output), from the Claude pricing page as read on 24 Oct 2026. Check before you trust them.
+# tokens (input, output), from the Claude pricing page. Check the page before you trust them.
 import argparse
 
 ap = argparse.ArgumentParser()

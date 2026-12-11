@@ -1,6 +1,6 @@
 # w14/timebox.py: a talking timer for design sketches and mock rounds. Ctrl+C ends a phase early.
-#   uv run python w14/timebox.py sketch-rag       10 minutes on Lesson 2's chatbot prompt
-#   uv run python w14/timebox.py sketch-agent     10 minutes on Lesson 3's agent platform prompt
+#   uv run python w14/timebox.py sketch-rag       10 minutes on the chatbot prompt of w14d2
+#   uv run python w14/timebox.py sketch-agent     10 minutes on the agent platform prompt of w14d3
 #   uv run python w14/timebox.py design --prompt "Design an internal search assistant ..."   45 minutes
 #   Add --name agent-design to write w14/designs/agent-design.md instead of design.md.
 # Add --speed 60 to preview a plan (one minute passes in one second) and --quiet to mute the voice.
@@ -13,7 +13,7 @@ from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).parent
-PLANS = {  # name -> (prompt, [(minutes, label, what to do)]). The sketches squeeze Lesson 2's 50-minute plan.
+PLANS = {  # name -> (prompt, [(minutes, label, what to do)]). The sketches squeeze the 50-minute plan of w14d2.
     "sketch-rag": ("Design a support chatbot for a card bill-pay product, at 1M conversations a day.", [
         (1.5, "Clarify", "three questions, and the answers you will assume"),
         (1.5, "Numbers", "calls per second, tokens per call, dollars per day"),

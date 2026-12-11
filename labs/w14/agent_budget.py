@@ -1,6 +1,6 @@
 # w14/agent_budget.py: why agent runs need caps. The whole history is sent again on every step,
 # so the input grows with each tool call. All inputs are ASSUMPTIONS. Prices are example prices
-# in dollars per million tokens (input, output), from the Claude pricing page, read 24 Oct 2026.
+# in dollars per million tokens (input, output), from the Claude pricing page. Check the page before you trust them.
 #   uv run python w14/agent_budget.py
 #   uv run python w14/agent_budget.py --cap 0.25
 import argparse
