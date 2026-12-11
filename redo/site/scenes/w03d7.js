@@ -66,9 +66,9 @@
     var fail = function (d0) { go('pm', 'x1', 'poison', { back: true, duration: 700, delay: d0 || 0 }); go('ap', 'x2', 'poison', { back: true, duration: 700, delay: (d0 || 0) + 700 }); };
     if (s === 0) {
       over += note(TOP2, 'one small app for the whole section', 'violet', 0);
-      if (at(1)) { over += note(LT, 'history (w03d2)', 'sand', 1); over += note(R3, 'streamed replies (w03d3)', 'mint', 1); }
+      if (at(1)) { over += note(LT, 'history', 'sand', 1); over += note(R3, 'streamed replies', 'mint', 1); }
       if (at(2)) over += note(BOT, '[47 in, 0 cached, 63 out, $0.00000]', 'ink', 2);
-      if (at(3)) { over += note(RT, 'survives errors (w03d5)', 'sand', 3); over += note(RT2, '/reset  /cost  /quit', 'ink', 3); }
+      if (at(3)) { over += note(RT, 'survives errors', 'sand', 3); over += note(RT2, '/reset  /cost  /quit', 'ink', 3); }
       if (now(0)) go('ya', 'm', 'msg', { duration: 900 });
       if (now(1)) { call(); pieces(3, 1600); }
     }
