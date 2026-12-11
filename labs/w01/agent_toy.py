@@ -1,6 +1,6 @@
 # w01/agent_toy.py
 # A tiny agent loop with one fake tool. Small local models sometimes skip the
-# tool; Week 8 runs agents on a paid model for that reason.
+# tool; the Tools and agents section runs agents on a paid model for that reason.
 import json
 
 from openai import OpenAI
