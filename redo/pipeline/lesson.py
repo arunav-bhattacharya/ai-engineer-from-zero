@@ -5,6 +5,7 @@ usage: python3 redo/pipeline/lesson.py LID STAGE [STAGE ...] [--voices=algieba] 
   --only=SLUG,...  stills, estills and render touch only these videos (the full slug, or the part after "LID-"),
                    so a lesson that gets a new video does not render its live videos again
   --styles=iso     render House 3D only, no Manim (default: iso,manim)
+  --styles=manim   render Manim only; the House 3D video and poster stay as they are
 
 Sources (written by hand, per the isometric-lesson-diagrams skill):
   redo/content/LID.json             the lesson (content/v2 schema plus an "iso" block)
@@ -115,7 +116,7 @@ if opt.get("only"):
     if bad: sys.exit(f"--only: {LID} has no video {', '.join(sorted(bad))} (it has: {', '.join(v.stem for v in videos())})")
     print(f"  only: {', '.join(sorted(ONLY))}", flush=True)
 STYLES = set(opt.get("styles", "iso,manim").split(","))
-if STYLES - {"iso", "manim"} or "iso" not in STYLES: sys.exit("--styles: iso or iso,manim")
+if STYLES - {"iso", "manim"} or not STYLES: sys.exit("--styles: iso, manim or iso,manim")
 
 
 def run(cmd, **kw):
@@ -216,8 +217,10 @@ def render():
         slug = v.stem; tl = OUT / f"video/{slug}.timeline.json"
         # House 3D: parts render in .work, the joined file and its poster go to the page
         part = WORK / f"{slug}-iso.mp4"
-        run(["node", HERE / "render_iso.js", REPO / f"redo/videos/{slug}.iso.js", tl, part, f"--jobs={opt.get('jobs', 4)}"], env=env)
-        shutil.copy(part, OUT / f"video/{slug}-iso.mp4"); shutil.copy(part.with_suffix(".jpg"), OUT / f"video/{slug}-iso.jpg")
+        if "iso" in STYLES:
+            run(["node", HERE / "render_iso.js", REPO / f"redo/videos/{slug}.iso.js", tl, part, f"--jobs={opt.get('jobs', 4)}"], env=env)
+            shutil.copy(part, OUT / f"video/{slug}-iso.mp4"); shutil.copy(part.with_suffix(".jpg"), OUT / f"video/{slug}-iso.jpg")
+        else: print(f"  {slug}: --styles=manim, the House 3D video stays as it is")
         # Manim: 2560 x 1440, 30 fps, scenes wait for their lines by start time. Optional: House 3D first, Manim later.
         py = REPO / f"redo/videos/{slug}.manim.py"
         if not py.exists(): print(f"  {slug}: no Manim source yet, House 3D only"); continue

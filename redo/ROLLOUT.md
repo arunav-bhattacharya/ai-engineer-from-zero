@@ -26,7 +26,19 @@ For each lesson in your week, make:
 
 Male voice (algieba) only. The Female voice and the other videos come later. Do not ask about this.
 
-House 3D first, Manim last. The owner: "Do the House 3D videos first, then once all the videos and lessons are done, you can focus on the Manim style videos." So a new video gets no `SLUG.manim.py`; `lesson.py` then renders House 3D only, and the page plays House 3D when a reader picks Manim. A Manim file that is already written may stay, but do not start new ones. Manim versions of every video are on the redo/RETROFIT.md list.
+House 3D first, Manim last. Every lesson and House 3D video is now live, and the Manim phase has started: the owner asked "Can you start doing the Manim videos with background score for all the videos. Do it across both the Macs, and try to finish it faster." See "Manim twins" below.
+
+## Manim twins
+
+Every video gets `redo/videos/SLUG.manim.py`: the 3Blue1Brown-style twin of `SLUG.iso.js`, on the same timeline (`redo/sample/LID/video/SLUG.timeline.json`), so the voice, captions and background score fit both styles with no change. Do not change the script, the voice or the House 3D video.
+
+1. Read the video's script (`redo/content/videos/SLUG.json`), its House 3D source and its timeline. Start from a recent twin (for example `redo/videos/w14d3-workflow.manim.py`): copy its head (TIMELINE, colours, `tex()`, `T()`, `until`, `go`, the scene padding) unchanged, and keep one Scene class per file.
+2. Show the same ideas as the House 3D scenes, in Manim's own look: dark background, LaTeX text, shapes, arrows, equations and charts. Each scene waits for its lines by start time and ends at its exact length. Every line is fully drawn by the scene end minus 1.6 s.
+3. On-screen text follows the rules above: no week or day numbers, no dashes, STE, made-up companies only.
+4. Test at low quality with the real timeline: `TIMELINE=$PWD/redo/sample/LID/video/SLUG.timeline.json /Users/arunav/workspace/claude-code/ai-engineer-from-zero/.tools/mvenv/bin/python -m manim -ql --media_dir .work/LID/mq --disable_caching -v WARNING redo/videos/SLUG.manim.py CLASS`. Grab the busiest frame of each scene with ffmpeg and look at it: nothing clipped, overlapping or off the frame.
+5. Render Manim only: `bash redo/pipeline/anyrender.sh LID --only=SLUG,... --styles=manim`. The House 3D files stay as they are. Several lessons may render at once: the dispatcher picks a free slot on either Mac.
+6. Check: `ffprobe` shows the Manim video within 0.1 s of the House 3D video, and `~/.cache/afz-redo/asr-venv/bin/python redo/pipeline/latelines.py redo/sample/LID/video/SLUG-manim.mp4` prints no LATE.
+7. Commit `redo/videos/SLUG.manim.py` and `redo/sample/LID/video/SLUG-manim.{mp4,jpg}`, then send the parent "LID ready: <sha>". Group a lesson's videos in one commit.
 
 ## Where the facts come from
 
