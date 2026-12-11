@@ -1,0 +1,155 @@
+{
+ "lesson": "pyd7",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/pyd7.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "payments.json goes in: 10 rows of fake bill payments.",
+     "say": "A file of ten fake bill payments goes in."
+    },
+    {
+     "text": "models.py holds the shapes: Payment and Summary.",
+     "say": "The models file holds the shapes."
+    },
+    {
+     "text": "summary.py checks the rows, and computes the totals.",
+     "say": "The summary file checks the rows, and adds up the totals."
+    },
+    {
+     "text": "client.py posts the summary. cli.py reads the arguments, and prints.",
+     "say": "The client file posts the summary. The C L I file reads the arguments, and prints."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Move on only when the checkpoint passes."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "uv init --python 3.13 --no-workspace pya/billsum",
+     "say": "u v init makes a separate project, outside the workspace."
+    },
+    {
+     "text": "uv add pydantic httpx · uv add --dev pytest",
+     "say": "u v add records the two libraries, and pie test as a dev tool."
+    },
+    {
+     "text": "[project.scripts]: billsum = \"billsum:main\"",
+     "say": "The project scripts table names the bill sum command."
+    },
+    {
+     "text": "uv run billsum → Hello from billsum!",
+     "say": "Run the tool through u v, and it prints the greeting."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Checkpoint",
+    "uv run billsum prints Hello from billsum!"
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "load_payments makes one Payment for each row.",
+     "say": "The loader makes one payment for each row."
+    },
+    {
+     "text": "skipped row 9: bad amount",
+     "say": "Row nine has a bad amount, and gets skipped."
+    },
+    {
+     "text": "skipped row 10: bad account, payment_id, status",
+     "say": "Row ten has three bad fields, and gets skipped too."
+    },
+    {
+     "text": "payments: 8 valid, 2 skipped · settled total: $1,777.45",
+     "say": "Eight rows remain, and the settled total comes out exact."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Checkpoint",
+    "3 passed for the summary tests."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "post_summary(client, url, summary, key, sleep=...)",
+     "say": "The post function gets its client and its sleep as parameters."
+    },
+    {
+     "text": "The MockTransport answers 503. Wait 0.2 seconds.",
+     "say": "The mock answers five oh three. Wait a fifth of a second."
+    },
+    {
+     "text": "The MockTransport answers 201. The Idempotency-Key stays the same.",
+     "say": "Then it answers two oh one, and the key stays the same."
+    },
+    {
+     "text": "4 passed, with no network.",
+     "say": "Four tests pass, with no network at all."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Pass the client in, and the tests never touch the network."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "print(msg, file=sys.stderr) for each skipped row",
+     "say": "Each skipped row goes to standard error."
+    },
+    {
+     "text": "print(report) goes to standard output.",
+     "say": "The report goes to standard output."
+    },
+    {
+     "text": "--json | python3 -m json.tool reads only stdout.",
+     "say": "With the J S O N flag, another tool reads only standard output."
+    },
+    {
+     "text": "So the JSON stays valid.",
+     "say": "So the J S O N stays valid."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Print problems with file=sys.stderr."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "key = sha256(the bytes of the file)",
+     "say": "The key is a hash of the bytes of the file."
+    },
+    {
+     "text": "posted: S-0001 (duplicate: False)",
+     "say": "The first post creates summary one."
+    },
+    {
+     "text": "posted: S-0001 (duplicate: True)",
+     "say": "The second post returns the same id, marked as a duplicate."
+    },
+    {
+     "text": "A replayed file never counts twice."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A small batch job on a payments platform, with the network at the edge."
+   ]
+  }
+ ]
+}

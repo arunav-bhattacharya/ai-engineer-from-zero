@@ -1,0 +1,144 @@
+/* pyd6 · Drills day: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   The hub: your drills.py (an App). You (a Person), or the bills data (Docs), sit 10 cells up U. The runner, drill.py
+   (a Tool), or the Payment model (a Form), sits 10 cells up V. The test (a Gate) sits 5 cells down U, and the result
+   (a Receipt) 5 cells more. The log (a Receipt) sits 10 cells down -V. The log step puts a Signpost 6 cells down U, with
+   routes of 8 cells to an on-target drill (V) and a slow drill (U). The repeat step puts three Receipts on three spokes.
+   Each step is a run of beats (content/pyd6.tour.json): scene(step, beat) draws the moment a beat is spoken. */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
+  var O = {
+    app: G.app(-84, -14), nwP: G.person(-224, -84), nwD: G.docs(-224, -84),
+    neT: G.tool(56, -84), neF: G.form(56, -84), neR: G.receipt(56, -84),
+    gate: G.gate(-14, 21), seR: G.receipt(56, 56), swR: G.receipt(-224, 56),
+    or: G.signpost(0, 28), up: G.receipt(112, -28), dn: G.receipt(112, 84)
+  };
+  var COL = 262, SC = [-40, -10, 20, 50, 80];
+  var STEPS = [
+    { t: 'One drill, on the clock', short: 'Warm-up', sec: 0 },
+    { t: 'Warm-up: ten one-minute drills', short: 'Core', sec: 1 },
+    { t: 'Core: twelve drills on data', short: 'Stretch', sec: 2 },
+    { t: 'Stretch: eight drills, up to async', short: 'The log', sec: 3 },
+    { t: 'A slow pass goes on the list', short: 'Repeats', sec: 4 },
+    { t: 'Repeat after a gap', short: '', sec: 4 }
+  ];
+  var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    var L = {}, E = [], over = '', pk = '', anims = [];
+    var link = function (id, a, c, o) { L[id] = D.Connect(a, c, Object.assign({ id: id }, o || {})); };
+    var put = function (o, svg, fade) { E.push([o.y, o.x, fade ? '<g opacity=".4">' + svg + '</g>' : svg]); };
+    var name = function (o, text, tone) { over += P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
+    var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
+    var col = function (i, text, tone, k) { over += note(COL, SC[i], text, tone, k); };
+    var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1200 }, o || {})]); };
+    var app = function (text, hi, tone) { put(O.app, D.App({ x: O.app.x, y: O.app.y, highlight: hi })); name(O.app, text, hi ? (tone || 'mint') : 'plain'); };
+    var rec = function (o, total, text, hi, tone, lines, fade) { put(o, D.Receipt({ x: o.x, y: o.y, lines: lines || 2, total: total, highlight: hi }), fade); name(o, text, tone || (hi ? 'mint' : 'plain')); };
+    var test = function (hi, text) {
+      put(O.gate, D.Gate({ x: O.gate.x, y: O.gate.y, state: 'open', highlight: hi }));
+      over += P({ x: O.gate.x - 46, y: O.gate.y + 67, text: text || 'the test', tone: hi ? 'mint' : 'plain' });
+    };
+    // the drill loop: a source up U, a helper up V, the test, the result, and the log down -V
+    function loop(o) {
+      link('sa', o.src, O.app, {}); link('ha', o.help, O.app, { variant: 'dashed' });
+      link('ag', O.app, O.gate, {}); link('gr', O.gate, O.seR, {}); link('al', O.app, O.swR, { variant: o.log ? 'solid' : 'off' });
+    }
+
+    if (s === 0) {  // one drill on the clock
+      loop({ src: O.nwP, help: O.neT, log: at(3) });
+      put(O.nwP, D.Person({ x: O.nwP.x, y: O.nwP.y, role: 'engineer', face: 'right', highlight: now(1) })); name(O.nwP, 'you, typing', now(1) ? 'mint' : 'plain');
+      put(O.neT, D.Tool({ x: O.neT.x, y: O.neT.y, highlight: now(0) })); name(O.neT, 'drill.py 7', now(0) ? 'mint' : 'plain');
+      app('drills.py: d07', now(1));
+      test(now(2), 'test_d07');
+      rec(O.seR, at(3) ? 'PASS' : '?', at(3) ? 'd07: PASS in 0:38' : 'PASS or FAIL', at(3), null, 2, !at(2));
+      rec(O.swR, '0:38', 'drill_log.jsonl', now(3), null, 3, !at(3));
+      col(0, 'd07: swap((1, 2)) returns (2, 1)', 'sand', 0); col(1, '(target: 1 min)', 'violet', 0);
+      if (at(1)) col(2, 'the clock runs: 0:12 … 0:38', 'plain', 1);
+      if (at(2)) col(3, 'Return → pytest -k test_d07', 'mint', 2);
+      if (now(0)) go('ha', 'd', 'msg', { duration: 1400 });
+      if (now(1)) go('sa', 'w', 'write', { duration: 1400 });
+      if (now(2)) { go('ag', 'q', 'req', { duration: 900 }); go('gr', 'r', 'back', { duration: 900, delay: 1000 }); }
+      if (now(3)) go('al', 'l', 'write', { duration: 1200 });
+    }
+    if (s === 1 || s === 2 || s === 3) {  // the three tiers
+      var tier = [null, ['warm-up', '1 min', 'd01 to d10'], ['core', '2 min', 'd11 to d22'], ['stretch', '3 min', 'd23 to d30']][s];
+      var src = s === 2 ? O.nwD : O.nwP, help = s === 3 ? O.neF : O.neT;
+      loop({ src: src, help: help, log: now(3) });
+      if (s === 2) { put(O.nwD, D.Docs({ x: O.nwD.x, y: O.nwD.y, highlight: now(0) || now(1) })); name(O.nwD, 'BILLS · bills.json', now(0) || now(1) ? 'mint' : 'plain'); }
+      else { put(O.nwP, D.Person({ x: O.nwP.x, y: O.nwP.y, role: 'engineer', face: 'right' })); name(O.nwP, 'you, typing'); }
+      if (s === 3) { put(O.neF, D.Form({ x: O.neF.x, y: O.neF.y, title: 'Payment', rows: [{ label: 'id: P-1001', mark: 'ok' }, { label: 'amount > 0', mark: 'ok' }, { label: 'status', mark: 'ok' }], highlight: now(0) })); name(O.neF, 'd23: Payment', now(0) ? 'mint' : 'plain'); }
+      else { put(O.neT, D.Tool({ x: O.neT.x, y: O.neT.y })); name(O.neT, 'drill.py ' + tier[0].replace('-', '')); }
+      app('drills.py: ' + tier[2], !now(3));
+      test(!now(3), 'the tests');
+      rec(O.seR, 'PASS', now(3) ? tier[2] + ': all PASS' : 'PASS', true, null, 2);
+      rec(O.swR, tier[1], 'the log', now(3), null, 3, !now(3));
+      var notes = s === 1 ? [['d01 money(1234.5) → "$1,234.50"', 'sand'], ['d02 is_blank: True for None, "" and "   "', 'sand'], ['d04 mask(…) → "************1234"', 'sand']]
+        : s === 2 ? [['d11 totals_by_biller(BILLS) → a dict', 'sand'], ['d12 sort_ids: amount, largest first, ties by id', 'sand'], ['d16 a frozen dataclass Bill · mark_paid', 'sand']]
+        : [['d23 Payment: a Pydantic model, three rules', 'violet'], ['d27 log_block: "end pay", even on an error', 'violet'], ['d29 retry: waits 0.1 and 0.2 s, a fake sleep', 'violet'], ['d30 double_all with gather → [2, 4, 6]', 'violet']];
+      notes.forEach(function (n, i) { if (at(i)) col(i, n[0], now(i) ? n[1] : 'plain', i); });
+      if (s < 3 && at(3)) col(3, ['', 'ten drills · one minute each', 'twelve drills · two minutes each'][s], 'mint', 3);
+      if (b < 3 || s === 3) { go('sa', 'w', 'write', { duration: 1000 }); go('ag', 'q', 'req', { duration: 900, delay: 1100 }); go('gr', 'r', 'back', { duration: 900, delay: 2100 }); }
+      if (now(3) && s < 3) go('al', 'l', 'write', { duration: 1200 });
+    }
+    if (s === 4) {  // the log picks the slow drills
+      link('fa', O.nwD, O.app, {}); link('ao', O.app, O.or, {});
+      link('ou', O.or, O.up, { variant: at(1) ? 'solid' : 'off' }); link('od', O.or, O.dn, { variant: at(2) ? 'solid' : 'off' });
+      put(O.nwD, D.Docs({ x: O.nwD.x, y: O.nwD.y, highlight: now(0) })); name(O.nwD, 'drill_log.jsonl', now(0) ? 'mint' : 'plain');
+      app('drill.py --log', now(0));
+      put(O.or, D.Signpost({ x: O.or.x, y: O.or.y, arms: [{ dir: 'V', label: 'on target', on: at(1) }, { dir: 'U', label: 'slow', on: at(2) }], highlight: now(1) || now(2) }));
+      over += P({ x: O.or.x - 40, y: O.or.y + 64, text: 'best time vs target', tone: now(1) || now(2) ? 'mint' : 'plain' });
+      rec(O.up, '38 s', 'd07: 38 s · target 60 s', now(1), null, 2, !at(1));
+      rec(O.dn, '240 s', at(3) ? 'd12: on the list for tomorrow' : 'd12: 240 s · target 120 s', now(2) || now(3), now(2) || now(3) ? 'danger' : null, 2, !at(2));
+      if (at(1)) col(0, 'd07  best 38 s  (target 60 s)', 'mint', 1);
+      if (at(2)) col(1, 'd12  best 240 s  (target 120 s)', 'danger', 2);
+      if (at(3)) col(2, 'a slow pass: not automatic yet', 'violet', 3);
+      if (now(0)) go('fa', 'w', 'write', { duration: 1400 });
+      if (now(1)) { go('ao', 'a', 'req', { duration: 800 }); go('ou', 'x', 'back', { duration: 900, delay: 800 }); }
+      if (now(2) || now(3)) { go('ao', 'a', 'req', { duration: 800 }); go('od', 'g', 'poison', { duration: 900, delay: 800 }); }
+    }
+    if (s === 5) {  // repeat after a gap
+      var R3 = [[O.neR, 'after one day', 'the slow drills'], [O.seR, 'after three days', 'the list, plus five'], [O.swR, 'after a week', 'stretch, and the slow']];
+      app('the list for tomorrow', now(3), 'violet');
+      R3.forEach(function (r, i) {
+        link('r' + i, O.app, r[0], { variant: at(i) ? 'solid' : 'off' });
+        rec(r[0], ['1 day', '3 days', '7 days'][i], at(i) ? r[1] + ': ' + r[2] : r[1], now(i) || now(3), null, 2, !at(i));
+        if (now(i)) go('r' + i, 'p' + i, 'write', { duration: 1200 });
+      });
+      col(3, 'd12 · d19 · d26', 'sand', 0);
+      if (at(3)) col(4, 'each gap: a harder recall, a longer memory', 'mint', 3);
+      if (now(3)) R3.forEach(function (r, i) { go('r' + i, 'p' + i, 'write', { duration: 1200, delay: i * 500 }); });
+    }
+    E.sort(function (a, c) { return a[0] - c[0] || a[1] - c[1]; });
+    var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
+    return { links: links, ents: E.map(function (e) { return e[2]; }).join(''), packets: pk, over: over, anims: anims,
+      label: 'A drills file on an isometric floor. You type into it while a runner shows the task and starts a clock, a gate stands for the test, a receipt shows pass or fail and the time, a log keeps every run, a signpost splits drills on target from slow ones, and three receipts show repeats after one day, three days and a week.' };
+  }
+  // Readouts: questions a newcomer would ask, answered in plain words.
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var ask = [['The task', 'You type', 'Return', 'The result'],
+      ['d01', 'd02', 'd04', 'The tier'],
+      ['d11', 'd12', 'd16', 'The tier'],
+      ['d23', 'd27', 'd29', 'd30'],
+      ['The log', 'd07', 'd12', 'The list'],
+      ['One day', 'Three days', 'A week', 'Each gap']][s][b];
+    var tr = s === 0 ? [['Reading the task', 'warn'], ['Recall, by hand', 'good'], ['The test decides', 'good'], ['A time to beat', 'good']][b]
+      : s === 1 ? [['f-strings', 'good'], ['Truthiness', 'good'], ['Slicing', 'good'], ['The basics', 'good']][b]
+      : s === 2 ? [['Dicts, loops', 'good'], ['sorted with a key', 'good'], ['Dataclasses', 'good'], ['Data work', 'good']][b]
+      : s === 3 ? [['Pydantic', 'good'], ['Context managers', 'good'], ['Retries', 'good'], ['async, gather', 'good']][b]
+      : s === 4 ? [['Best times', 'good'], ['Fast recall', 'good'], ['Slow recall', 'warn'], ['What to repeat', 'good']][b]
+      : [['A first repeat', 'good'], ['A harder recall', 'good'], ['A lasting memory', 'good'], ['Effort that sticks', 'good']][b];
+    var ok = s === 0 ? (b < 3 ? ['Not yet', 'warn'] : ['Yes: in 0:38', 'good'])
+      : s < 4 ? (b < 3 ? ['When it passes', 'warn'] : ['When all pass', 'good'])
+      : s === 4 ? (b === 1 ? ['Yes: on target', 'good'] : b >= 2 ? ['No: repeat it', 'bad'] : ['Check the log', 'warn'])
+      : (b < 2 ? ['Not yet', 'warn'] : ['Yes: easy three times', 'good']);
+    return [['What happens?', ask, 'warn'], ['What does it train?', tr[0], tr[1]], ['Is the drill done?', ok[0], ok[1]]];
+  }
+  window.LESSON_STAGE = {
+    id: 'pyd6', title: 'Drills day', level: 'Beginner',
+    legend: [['your code', '#efb041', 1], ['a test run', '#f3b47f'], ['a pass', '#9fd28f'], ['a slow drill', '#e5534b', 1]],
+    viewBox: [-440, -190, 880, 372],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
+  };
+})();

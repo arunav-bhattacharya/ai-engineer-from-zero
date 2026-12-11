@@ -1,0 +1,814 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "videos": [
+  {
+   "slug": "pyd4-imports",
+   "title": "Modules, imports and the __main__ guard",
+   "after": 3,
+   "duration": 154.6
+  },
+  {
+   "slug": "pyd4-uv",
+   "title": "uv: the list, the lock, the toolbox and uv run",
+   "after": 1,
+   "duration": 163.094
+  }
+ ],
+ "cues": {
+  "pyd4-imports": [
+   [
+    0.4,
+    4.241,
+    "You write a test for the fee module. The test only imports it."
+   ],
+   [
+    4.641,
+    9.142,
+    "Yet the test run prints a quick check, and waits on a network call."
+   ],
+   [
+    9.542,
+    12.21,
+    "You called nothing. So who started that code?"
+   ],
+   [
+    13.21,
+    18.108,
+    "In Kotlin, an import only tells the compiler about names. Nothing runs."
+   ],
+   [
+    18.608,
+    23.547,
+    "So you expect the same from Python. Import a module, and get its names."
+   ],
+   [
+    23.947,
+    26.713,
+    "And then a test hangs, on a line that you never called."
+   ],
+   [
+    27.713,
+    29.622,
+    "Watch the import of the fee module."
+   ],
+   [
+    30.022,
+    34.112,
+    "Pause, and make a guess. What runs, the first time?"
+   ],
+   [
+    36.412,
+    42.476,
+    "The whole file, from top to bottom. Each def is a statement, and so is each print."
+   ],
+   [
+    42.876,
+    47.159,
+    "Later imports reuse the loaded module, so the file runs once."
+   ],
+   [
+    48.159,
+    50.614,
+    "Think of a courier with a list of addresses, in order."
+   ],
+   [
+    51.014,
+    55.019,
+    "The courier tries each address, and delivers to the first door with the right name."
+   ],
+   [
+    55.419,
+    59.184,
+    "Map it, part by part. The list of addresses is sys path."
+   ],
+   [
+    59.584,
+    63.958,
+    "The first address is the folder of your script. The next one is the environment."
+   ],
+   [
+    64.358,
+    71.442,
+    "And a neighbour with the same name gets the parcel. A notes file called J S O N dot pie hides the real module."
+   ],
+   [
+    72.442,
+    74.071,
+    "These parts have names."
+   ],
+   [
+    74.471,
+    80.735,
+    "A module is one file. A package is a folder of modules, marked by an init file."
+   ],
+   [
+    81.135,
+    86.365,
+    "Dunder name: a built-in name for each module. Through an import, it holds the dotted name."
+   ],
+   [
+    86.765,
+    92.603,
+    "On a direct run, it holds dunder main. So the main guard asks: did someone start me directly?"
+   ],
+   [
+    93.603,
+    95.619,
+    "Now put the quick check under the guard."
+   ],
+   [
+    96.019,
+    101.198,
+    "Pause, and make a guess. The test imports the module. Does the check run?"
+   ],
+   [
+    103.498,
+    109.515,
+    "No. Through an import, the name holds the dotted name, and the guard skips the check."
+   ],
+   [
+    109.915,
+    113.022,
+    "Run the file directly, and the check runs."
+   ],
+   [
+    114.022,
+    115.435,
+    "Now, where does the picture break?"
+   ],
+   [
+    116.135,
+    121.927,
+    "The guard protects only the code under it. A slow line at the top level still runs on every import."
+   ],
+   [
+    122.327,
+    127.123,
+    "And a bare python three never finds the package. It has no repo root on its path."
+   ],
+   [
+    127.623,
+    131.065,
+    "So keep top-level code small, and run with u v run."
+   ],
+   [
+    132.065,
+    135.302,
+    "So, back to our question. Who started that code?"
+   ],
+   [
+    136.002,
+    140.501,
+    "The import did. Python runs the whole file on the first import."
+   ],
+   [
+    140.901,
+    146.119,
+    "The main guard keeps the script part out of every import. It plays the role of fun main."
+   ],
+   [
+    146.519,
+    149.914,
+    "And never give a file the name of a library that you use."
+   ],
+   [
+    150.314,
+    154.0,
+    "Next, settings from the environment, and tests with pie test."
+   ]
+  ],
+  "pyd4-uv": [
+   [
+    0.4,
+    4.951,
+    "You push a script that calls a payments A P I with H T T P X."
+   ],
+   [
+    5.351,
+    10.977,
+    "On your Mac, it runs. Then a teammate clones the repo, and runs the same script."
+   ],
+   [
+    11.377,
+    15.2,
+    "Their run stops on the first import, with the error module not found."
+   ],
+   [
+    15.7,
+    19.588,
+    "So why does the same code run on one Mac, and fail on the other?"
+   ],
+   [
+    20.588,
+    27.056,
+    "On the J V M, Gradle handles this for you. One line in the dependencies block, and every machine gets the library."
+   ],
+   [
+    27.456,
+    34.654,
+    "Older Python setups split the job. Pip installs, venv makes an environment, and a requirements file lists the libraries."
+   ],
+   [
+    35.054,
+    39.211,
+    "You ran pip install once, on your own Mac. No file recorded it."
+   ],
+   [
+    40.211,
+    45.22,
+    "Now add H T T P X to the project, with the command u v add."
+   ],
+   [
+    45.62,
+    48.754,
+    "Pause, and make a guess. How many places change?"
+   ],
+   [
+    51.054,
+    58.537,
+    "Three. The project file gets a line. The lock file gets exact versions. And the library lands in the environment folder."
+   ],
+   [
+    58.937,
+    60.737,
+    "Only the first two go into git."
+   ],
+   [
+    61.737,
+    63.569,
+    "Think of a well-run workshop."
+   ],
+   [
+    63.969,
+    71.551,
+    "A list says which tools the job needs. A receipt holds the exact model numbers. A toolbox on the bench holds the tools."
+   ],
+   [
+    71.951,
+    77.432,
+    "Map it, part by part. The list is the project file. The receipt is the lock file."
+   ],
+   [
+    77.832,
+    81.09,
+    "The toolbox is the environment folder, filled from the receipt."
+   ],
+   [
+    81.49,
+    84.21,
+    "And u v run means: use the toolbox on this bench."
+   ],
+   [
+    85.21,
+    86.705,
+    "These parts have names."
+   ],
+   [
+    87.105,
+    92.483,
+    "A virtual environment: the folder of one project, with its own Python and its own libraries."
+   ],
+   [
+    92.883,
+    98.706,
+    "A lock file: the exact version of every library, so every machine installs the same set."
+   ],
+   [
+    99.106,
+    103.588,
+    "And u v sync: it makes the environment match the lock file, after every pull."
+   ],
+   [
+    104.588,
+    108.494,
+    "Now your teammate pulls the list and the receipt, and runs u v sync."
+   ],
+   [
+    108.894,
+    112.359,
+    "Pause, and make a guess. Which versions do they get?"
+   ],
+   [
+    114.659,
+    118.016,
+    "Exactly yours. The toolbox fills from the receipt."
+   ],
+   [
+    118.416,
+    120.412,
+    "And the script runs on their Mac too."
+   ],
+   [
+    121.412,
+    123.407,
+    "Now, where does the picture break?"
+   ],
+   [
+    124.107,
+    130.668,
+    "This toolbox also holds its own copy of Python. No real toolbox comes with a workbench."
+   ],
+   [
+    131.068,
+    137.813,
+    "And a bare python three skips the toolbox. It runs the Python of the Mac, with none of your libraries."
+   ],
+   [
+    138.313,
+    141.103,
+    "So start every command with u v run."
+   ],
+   [
+    142.103,
+    146.106,
+    "So, back to our question. Why did the script fail on the other Mac?"
+   ],
+   [
+    146.806,
+    150.448,
+    "Pip install changed one machine, and no file recorded it."
+   ],
+   [
+    150.848,
+    156.489,
+    "U v add writes the list and the receipt. U v sync fills the same toolbox everywhere."
+   ],
+   [
+    156.889,
+    159.778,
+    "Commit the list and the receipt, never the toolbox."
+   ],
+   [
+    160.178,
+    162.494,
+    "Next, how an import finds your own files."
+   ]
+  ]
+ },
+ "sent": {
+  "pyd4-imports": {
+   "algieba": [
+    [
+     0.4,
+     1.825
+    ],
+    [
+     2.575,
+     1.516
+    ],
+    [
+     4.641,
+     4.351
+    ],
+    [
+     9.542,
+     0.865
+    ],
+    [
+     10.957,
+     1.103
+    ],
+    [
+     13.21,
+     3.54
+    ],
+    [
+     17.1,
+     0.858
+    ],
+    [
+     18.608,
+     2.122
+    ],
+    [
+     21.08,
+     2.317
+    ],
+    [
+     23.947,
+     2.616
+    ],
+    [
+     27.713,
+     1.759
+    ],
+    [
+     30.022,
+     2.017
+    ],
+    [
+     32.389,
+     1.574
+    ],
+    [
+     36.412,
+     2.357
+    ],
+    [
+     39.119,
+     3.206
+    ],
+    [
+     42.876,
+     4.133
+    ],
+    [
+     48.159,
+     2.305
+    ],
+    [
+     51.014,
+     3.855
+    ],
+    [
+     55.419,
+     1.452
+    ],
+    [
+     57.221,
+     1.814
+    ],
+    [
+     59.584,
+     2.236
+    ],
+    [
+     62.17,
+     1.638
+    ],
+    [
+     64.358,
+     2.254
+    ],
+    [
+     66.962,
+     4.33
+    ],
+    [
+     72.442,
+     1.479
+    ],
+    [
+     74.471,
+     1.781
+    ],
+    [
+     76.602,
+     3.983
+    ],
+    [
+     81.135,
+     2.491
+    ],
+    [
+     83.975,
+     2.24
+    ],
+    [
+     86.765,
+     2.094
+    ],
+    [
+     89.309,
+     3.144
+    ],
+    [
+     93.603,
+     1.866
+    ],
+    [
+     96.019,
+     1.41
+    ],
+    [
+     97.779,
+     1.975
+    ],
+    [
+     100.104,
+     0.944
+    ],
+    [
+     103.498,
+     0.416
+    ],
+    [
+     104.363,
+     5.002
+    ],
+    [
+     109.915,
+     2.957
+    ],
+    [
+     114.022,
+     1.264
+    ],
+    [
+     116.135,
+     2.237
+    ],
+    [
+     118.723,
+     3.054
+    ],
+    [
+     122.327,
+     2.558
+    ],
+    [
+     125.234,
+     1.739
+    ],
+    [
+     127.623,
+     3.292
+    ],
+    [
+     132.065,
+     1.391
+    ],
+    [
+     133.806,
+     1.346
+    ],
+    [
+     136.002,
+     1.016
+    ],
+    [
+     137.467,
+     2.883
+    ],
+    [
+     140.901,
+     2.838
+    ],
+    [
+     144.089,
+     1.88
+    ],
+    [
+     146.519,
+     3.246
+    ],
+    [
+     150.314,
+     3.536
+    ]
+   ]
+  },
+  "pyd4-uv": {
+   "algieba": [
+    [
+     0.4,
+     4.401
+    ],
+    [
+     5.351,
+     1.729
+    ],
+    [
+     7.53,
+     3.297
+    ],
+    [
+     11.377,
+     3.673
+    ],
+    [
+     15.7,
+     3.738
+    ],
+    [
+     20.588,
+     2.666
+    ],
+    [
+     23.604,
+     3.302
+    ],
+    [
+     27.456,
+     2.1
+    ],
+    [
+     29.906,
+     4.598
+    ],
+    [
+     35.054,
+     2.394
+    ],
+    [
+     37.797,
+     1.264
+    ],
+    [
+     40.211,
+     4.859
+    ],
+    [
+     45.62,
+     1.506
+    ],
+    [
+     47.475,
+     1.128
+    ],
+    [
+     51.054,
+     0.381
+    ],
+    [
+     51.885,
+     1.479
+    ],
+    [
+     53.714,
+     2.177
+    ],
+    [
+     56.241,
+     2.146
+    ],
+    [
+     58.937,
+     1.65
+    ],
+    [
+     61.737,
+     1.682
+    ],
+    [
+     63.969,
+     2.405
+    ],
+    [
+     66.724,
+     2.275
+    ],
+    [
+     69.348,
+     2.052
+    ],
+    [
+     71.951,
+     1.545
+    ],
+    [
+     73.845,
+     1.566
+    ],
+    [
+     75.761,
+     1.52
+    ],
+    [
+     77.832,
+     3.108
+    ],
+    [
+     81.49,
+     2.57
+    ],
+    [
+     85.21,
+     1.345
+    ],
+    [
+     87.105,
+     5.228
+    ],
+    [
+     92.883,
+     5.673
+    ],
+    [
+     99.106,
+     4.332
+    ],
+    [
+     104.588,
+     3.756
+    ],
+    [
+     108.894,
+     1.704
+    ],
+    [
+     110.948,
+     1.262
+    ],
+    [
+     114.659,
+     1.02
+    ],
+    [
+     116.129,
+     1.737
+    ],
+    [
+     118.416,
+     1.846
+    ],
+    [
+     121.412,
+     1.845
+    ],
+    [
+     124.107,
+     3.479
+    ],
+    [
+     127.936,
+     2.583
+    ],
+    [
+     131.068,
+     2.964
+    ],
+    [
+     134.383,
+     3.28
+    ],
+    [
+     138.313,
+     2.64
+    ],
+    [
+     142.103,
+     1.34
+    ],
+    [
+     143.793,
+     2.163
+    ],
+    [
+     146.806,
+     3.493
+    ],
+    [
+     150.848,
+     2.321
+    ],
+    [
+     153.519,
+     2.82
+    ],
+    [
+     156.889,
+     2.739
+    ],
+    [
+     160.178,
+     2.166
+    ]
+   ]
+  }
+ },
+ "vlen": {
+  "pyd4-imports": "2:34",
+  "pyd4-uv": "2:43"
+ },
+ "listen": {
+  "voices": {
+   "algieba": {
+    "src": "audio/algieba/pyd4.mp3",
+    "duration": 406.73,
+    "chapters": [
+     {
+      "title": "It runs on my Mac",
+      "t": 0.0
+     },
+     {
+      "title": "One tool for the whole job",
+      "t": 51.0
+     },
+     {
+      "title": "The list, the receipt and the toolbox",
+      "t": 116.32
+     },
+     {
+      "title": "How an import finds a file",
+      "t": 176.15
+     },
+     {
+      "title": "Who started me?",
+      "t": 237.0
+     },
+     {
+      "title": "Settings and secrets",
+      "t": 281.59
+     },
+     {
+      "title": "Your turn",
+      "t": 337.82
+     }
+    ]
+   }
+  }
+ }
+}

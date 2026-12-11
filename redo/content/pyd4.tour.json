@@ -1,0 +1,180 @@
+{
+ "lesson": "pyd4",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/pyd4.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "Your script calls a payments API with httpx. On your Mac, it runs.",
+     "say": "Your script calls a payments A P I with H T T P X. On your Mac, it runs."
+    },
+    {
+     "text": "Then a teammate clones the repo, and runs the same script."
+    },
+    {
+     "text": "Their run stops: ModuleNotFoundError: No module named 'httpx'.",
+     "say": "Their run stops with a module not found error, for H T T P X."
+    },
+    {
+     "text": "You ran pip install httpx once. No file recorded it.",
+     "say": "You ran pip install once, on your own Mac. No file recorded it."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "pip install on one machine records nothing for the next one."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "uv add httpx asks uv for the library.",
+     "say": "Run u v add, with the name H T T P X."
+    },
+    {
+     "text": "pyproject.toml gets one line: httpx>=0.28.1.",
+     "say": "The project file gets one line, with a lower bound for the version."
+    },
+    {
+     "text": "uv.lock gets the exact version of httpx, and of every library that it needs.",
+     "say": "The lock file gets the exact version of the library, and of every library that it needs."
+    },
+    {
+     "text": "The library lands in .venv, the toolbox of this project.",
+     "say": "And the library lands in the environment folder of this project, its own toolbox."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "The list of tools, the receipt with model numbers, and the toolbox on the bench."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Commit pyproject.toml and uv.lock. Never commit .venv.",
+     "say": "Commit the project file and the lock file. Never commit the environment folder."
+    },
+    {
+     "text": "Your teammate pulls, and runs uv sync.",
+     "say": "Your teammate pulls, and runs u v sync."
+    },
+    {
+     "text": "Their .venv fills from the lock file, with exactly your versions.",
+     "say": "Their environment fills from the lock file, with exactly your versions."
+    },
+    {
+     "text": "uv run python app.py now runs on their Mac too.",
+     "say": "Now u v run starts the script on their Mac too."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Commit pyproject.toml and uv.lock. Never commit .venv."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "from pya.billing.fees import late_fee runs fees.py, from top to bottom, the first time.",
+     "say": "An import runs the module file, from top to bottom, the first time."
+    },
+    {
+     "text": "Python tries the folders of sys.path in order: the folder of the script, then .venv.",
+     "say": "Python tries the folders of sys path in order. The folder of the script comes first, then the environment."
+    },
+    {
+     "text": "A notes file called json.py, next to the script, hides the real json module.",
+     "say": "A notes file called J S O N dot pie, next to the script, hides the real module."
+    },
+    {
+     "text": "A bare python3 has no .venv and no repo root on its path: No module named 'pya'.",
+     "say": "A bare python three has neither the environment nor the repo root on its path, so the import fails."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Never give a file the name of a library that you use."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Every module has a name, __name__. Through an import, it holds pya.billing.fees.",
+     "say": "Every module has a name, dunder name. Through an import, it holds the dotted name of the module."
+    },
+    {
+     "text": "Run the file directly, and __name__ holds \"__main__\".",
+     "say": "Run the file directly, and the name holds dunder main."
+    },
+    {
+     "text": "if __name__ == \"__main__\": runs the quick check only on a direct run.",
+     "say": "So the main guard runs the quick check only on a direct run."
+    },
+    {
+     "text": "Import fees from a test, and the check stays silent.",
+     "say": "Import the module from a test, and the check stays silent."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Kotlin twin",
+    "if __name__ == \"__main__\": plays the role of fun main()."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "os.getenv(\"PAYMENTS_TIMEOUT\", \"5\") returns a default when nobody sets the variable.",
+     "say": "Get env returns a default when nobody sets the variable."
+    },
+    {
+     "text": "os.environ[\"REGION\"] raises KeyError when nobody sets REGION. A required setting fails at start.",
+     "say": "The environ dict raises a key error when nobody sets the region. A required setting fails at start."
+    },
+    {
+     "text": "uv run --env-file pya/demo.env loads a .env file for one command.",
+     "say": "U v run, with the env file option, loads a dot env file for one command."
+    },
+    {
+     "text": "API keys stay in the Keychain. A .env file holds only safe settings.",
+     "say": "A P I keys stay in the Keychain. A dot env file holds only safe settings, such as a timeout."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "API keys stay in the Keychain, never in a .env file."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A test is a plain function whose name starts with test_.",
+     "say": "A test is a plain function whose name starts with test."
+    },
+    {
+     "text": "assert late_fee(400.0, 3) == 6.0. A failure shows both sides.",
+     "say": "A plain assert checks the late fee. When it fails, pie test shows both sides."
+    },
+    {
+     "text": "parametrize runs one test for each row. pytest.raises expects an error.",
+     "say": "Parametrize runs one test for each row, and raises expects an error."
+    },
+    {
+     "text": "uv run pytest -q: 6 passed, on any Mac with the same lock file.",
+     "say": "U v run pie test prints six passed, on any Mac with the same lock file."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Keep tests fast and offline. Pass a fake client in."
+   ]
+  }
+ ]
+}

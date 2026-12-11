@@ -1,0 +1,87 @@
+{
+ "slug": "pyd7-billsum",
+ "title": "The billsum build plan: four files, four checkpoints",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A file of fake bill payments arrives, and two rows in it are broken.",
+    "You need a summary, posted to a payments A P I that fails now and then.",
+    "And the same file must never count twice.",
+    "So how do you build that tool, and know that each piece works? ..."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "On the J V M, you reach for a Quarkus command app, with Picocli.",
+    "In a hurry, one big main function does it all.",
+    "It works, until a test needs a server, and a network hiccup fails the build."
+   ]
+  },
+  {
+   "id": "files",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "So split the tool into four files, with one job each.",
+    "Models hold the shapes. Summary holds the logic. Client makes the call. And the C L I reads the arguments, and prints.",
+    "Pause, and make a guess. Which file touches the network?",
+    "Only the client. So every other file gets its tests with no network at all."
+   ]
+  },
+  {
+   "id": "batch",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a small batch job on a payments platform.",
+    "It reads, checks, adds up, and reports, in separate steps.",
+    "Map it, part by part. The read and the check are the models and the loader.",
+    "The adding up is the summary.",
+    "And the network call sits at the edge, behind a retry policy. That edge is the client."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "These parts have names.",
+    "The entry point: the bill sum command, in the project scripts table.",
+    "A checkpoint: a test run that must pass before the next step.",
+    "And the idempotency key: one id on every try, so a repeat counts once."
+   ]
+  },
+  {
+   "id": "checkpoints",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now the four checkpoints. In step one, u v run bill sum prints a greeting.",
+    "In step two, three tests pass. In step three, four more.",
+    "Pause, and make a guess. After step four, how many tests pass in all?",
+    "Nine. Three, plus four, plus two for the command line."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does the picture break?",
+    "A real batch job needs a scheduler, monitoring, and restarts.",
+    "A command line tool leaves all of that to the person who runs it."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. How do you build the tool, and know that each piece works?",
+    "Give each file one job, and keep the network in the client.",
+    "Pass a checkpoint after each step, so a bug stays small.",
+    "And make the key from the file itself, so a replay never counts twice.",
+    "Now build it, one checkpoint at a time."
+   ]
+  }
+ ]
+}

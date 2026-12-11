@@ -1,0 +1,182 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 23.767,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.963,
+     "text": "Your script calls a payments API with httpx. On your Mac, it runs."
+    },
+    {
+     "t": 8.213,
+     "d": 3.93,
+     "text": "Then a teammate clones the repo, and runs the same script."
+    },
+    {
+     "t": 12.894,
+     "d": 4.517,
+     "text": "Their run stops: ModuleNotFoundError: No module named 'httpx'."
+    },
+    {
+     "t": 18.161,
+     "d": 4.306,
+     "text": "You ran pip install httpx once. No file recorded it."
+    }
+   ]
+  },
+  {
+   "dur": 20.143,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.826,
+     "text": "uv add httpx asks uv for the library."
+    },
+    {
+     "t": 5.076,
+     "d": 3.356,
+     "text": "pyproject.toml gets one line: httpx>=0.28.1."
+    },
+    {
+     "t": 9.182,
+     "d": 4.754,
+     "text": "uv.lock gets the exact version of httpx, and of every library that it needs."
+    },
+    {
+     "t": 14.686,
+     "d": 4.157,
+     "text": "The library lands in .venv, the toolbox of this project."
+    }
+   ]
+  },
+  {
+   "dur": 18.859,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.124,
+     "text": "Commit pyproject.toml and uv.lock. Never commit .venv."
+    },
+    {
+     "t": 6.374,
+     "d": 2.649,
+     "text": "Your teammate pulls, and runs uv sync."
+    },
+    {
+     "t": 9.773,
+     "d": 4.007,
+     "text": "Their .venv fills from the lock file, with exactly your versions."
+    },
+    {
+     "t": 14.53,
+     "d": 3.029,
+     "text": "uv run python app.py now runs on their Mac too."
+    }
+   ]
+  },
+  {
+   "dur": 26.555,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.139,
+     "text": "from pya.billing.fees import late_fee runs fees.py, from top to bottom, the first time."
+    },
+    {
+     "t": 5.389,
+     "d": 6.716,
+     "text": "Python tries the folders of sys.path in order: the folder of the script, then .venv."
+    },
+    {
+     "t": 12.854,
+     "d": 5.655,
+     "text": "A notes file called json.py, next to the script, hides the real json module."
+    },
+    {
+     "t": 19.259,
+     "d": 5.995,
+     "text": "A bare python3 has no .venv and no repo root on its path: No module named 'pya'."
+    }
+   ]
+  },
+  {
+   "dur": 20.41,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.987,
+     "text": "Every module has a name, __name__. Through an import, it holds pya.billing.fees."
+    },
+    {
+     "t": 7.237,
+     "d": 3.778,
+     "text": "Run the file directly, and __name__ holds \"__main__\"."
+    },
+    {
+     "t": 11.765,
+     "d": 2.981,
+     "text": "if __name__ == \"__main__\": runs the quick check only on a direct run."
+    },
+    {
+     "t": 15.496,
+     "d": 3.614,
+     "text": "Import fees from a test, and the check stays silent."
+    }
+   ]
+  },
+  {
+   "dur": 29.002,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.302,
+     "text": "os.getenv(\"PAYMENTS_TIMEOUT\", \"5\") returns a default when nobody sets the variable."
+    },
+    {
+     "t": 4.552,
+     "d": 7.036,
+     "text": "os.environ[\"REGION\"] raises KeyError when nobody sets REGION. A required setting fails at start."
+    },
+    {
+     "t": 12.337,
+     "d": 8.042,
+     "text": "uv run --env-file pya/demo.env loads a .env file for one command."
+    },
+    {
+     "t": 21.13,
+     "d": 6.572,
+     "text": "API keys stay in the Keychain. A .env file holds only safe settings."
+    }
+   ]
+  },
+  {
+   "dur": 23.475,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.664,
+     "text": "A test is a plain function whose name starts with test_."
+    },
+    {
+     "t": 4.914,
+     "d": 6.304,
+     "text": "assert late_fee(400.0, 3) == 6.0. A failure shows both sides."
+    },
+    {
+     "t": 11.968,
+     "d": 4.104,
+     "text": "parametrize runs one test for each row. pytest.raises expects an error."
+    },
+    {
+     "t": 16.823,
+     "d": 5.353,
+     "text": "uv run pytest -q: 6 passed, on any Mac with the same lock file."
+    }
+   ]
+  }
+ ]
+}

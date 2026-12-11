@@ -1,0 +1,354 @@
+{
+ "id": "pyd6",
+ "title": "Drills day",
+ "minutes": 45,
+ "goal": "By the end, you can write 30 everyday Python snippets from memory, each in one to three minutes, and you know which ones to repeat.",
+ "guess": {
+  "q": "You want Python to feel automatic in two weeks. Which practice works best?",
+  "options": [
+   "Read the first five Python lessons twice more",
+   "Paste the model answers into the drill file",
+   "Watch a long Python course at double speed",
+   "Type short drills from memory against a clock, and repeat the misses on a later day"
+  ],
+  "answer": 3,
+  "why": "Recall from memory, spread over several days, builds skill much better than a second read. You must type the answer yourself. A paste skips the part that trains you."
+ },
+ "terms": [
+  {
+   "term": "Drill",
+   "plain": "A tiny task with one right answer. You write it from memory in one to three minutes."
+  },
+  {
+   "term": "Retrieval practice",
+   "plain": "An answer that you pull out of memory, with no second read first. This effort makes things stick."
+  },
+  {
+   "term": "Spaced repetition",
+   "plain": "A repeat of a drill after a gap of a day or more, with longer gaps once it is easy."
+  }
+ ],
+ "sections": [
+  {
+   "h": "How the drills work",
+   "body": "Today brings no new ideas. You write 30 small functions from the first five Python lessons, and each one has a test. Speed matters less than recall without a search. Why? Code that you read and understand feels familiar. In a lab, you must write it. An answer that you pull out of memory builds that skill. Its name is retrieval practice.\n\nEach drill is a stub in `pya/drills/drills.py`. A stub has a name, the parameters and a docstring, the text in triple quotes. Its body only says `raise NotImplementedError`, like `TODO()` in Kotlin, and you replace it. The docstring gives the task and the expected result. The runner shows a drill, starts a clock, and runs its test when you press Return:\n\n1. Run `uv run python pya/drills/drill.py 7` for one drill. Use `warmup`, `core` or `stretch` for a tier.\n2. Type the body in VS Code, save, and press Return in Terminal.\n3. Read PASS or FAIL and your time. On FAIL, fix the code, and run that drill again.\n\nThree rules make the practice work:\n\n- **Type every drill, and open a solution only after a pass or a real timeout.**\n- Use the REPL to check one line, as you do at work.\n- Write down each drill that took longer than its target. Those drills come back tomorrow.\n\nThe targets are one minute for warm-up, two for core and three for stretch. On the first day, most people miss some targets. That is normal.",
+   "refs": [
+    {
+     "title": "How to invoke pytest (pytest docs)",
+     "url": "https://docs.pytest.org/en/stable/how-to/usage.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Your first timed drill",
+    "minutes": 3,
+    "steps": [
+     "From the repo root, run `uv run python pya/drills/drill.py 1`.",
+     "Write `money` in `pya/drills/drills.py`, save, and press Return.",
+     "Run `uv run pytest pya/drills -q -k d01`. It runs the same check without the clock."
+    ],
+    "expect": "The runner prints the d01 docstring and `(target: 1 min)`. After Return, you see `d01: PASS in 0:42` (your own time), or FAIL with the test output. The plain pytest run prints `1 passed, 29 deselected`."
+   }
+  },
+  {
+   "h": "Warm-up: drills 1 to 10",
+   "body": "These drills come from pyd1 and pyd2. Each one takes about one minute. `BILLS` means the list in `pya/data/bills.json`.\n\n- `d01` `money(1234.5)` returns `\"$1,234.50\"`.\n- `d02` `is_blank` is True for `None`, `\"\"` and `\"   \"`, and False for `\"x\"`.\n- `d03` `evens_below(7)` returns `[0, 2, 4, 6]`, with a step in `range`.\n- `d04` `mask(\"4000123412341234\")` keeps `1234`, and turns the other 12 digits into stars.\n- `d05` `greet(\"Asha\")` returns `\"Hi, Asha!\"`, with `greeting=` as a default parameter.\n- `d06` `word_counts(\"Pay now pay\")` returns `{\"pay\": 2, \"now\": 1}`.\n- `d07` `swap((1, 2))` returns `(2, 1)`, by unpacking.\n- `d08` `numbered([\"rent\", \"power\"])` returns `[\"1. rent\", \"2. power\"]`, with `enumerate`.\n- `d09` `big_ids(BILLS, 80)` returns `[\"B-101\", \"B-103\", \"B-105\"]`, as a comprehension.\n- `d10` `backoff(3, 0.5)` returns `[0.5, 1.0, 2.0]`.",
+   "refs": [
+    {
+     "title": "More control flow tools (Python tutorial)",
+     "url": "https://docs.python.org/3/tutorial/controlflow.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Data structures (Python tutorial)",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run the warm-up tier",
+    "minutes": 12,
+    "steps": [
+     "Run `uv run python pya/drills/drill.py warmup`. It walks through drills 1 to 10 in order.",
+     "After the tier, run `uv run pytest pya/drills -q -k \"d01 or d02 or d03 or d04 or d05 or d06 or d07 or d08 or d09 or d10\"`."
+    ],
+    "expect": "Ten PASS or FAIL lines, with times. When every warm-up drill works, the last pytest line reads `10 passed, 20 deselected`."
+   }
+  },
+  {
+   "h": "Core: drills 11 to 22",
+   "body": "These drills come from pyd2 to pyd4. Each one takes about two minutes.\n\n- `d11` `totals_by_biller(BILLS)` returns `{\"Power Co\": 175.3, \"Water Co\": 41.75, \"Net Co\": 119.98, \"Card Co\": 1250.0}`.\n- `d12` `sort_ids(BILLS)` returns ids by amount, largest first, with ties by id: `B-105` first and `B-102` last.\n- `d13` `merge({\"timeout\": 5.0, \"retries\": 3}, {\"timeout\": 2.0})` returns `{\"timeout\": 2.0, \"retries\": 3}`.\n- `d14` `to_json({\"b\": 1, \"a\": 2})` returns `'{\"a\": 2, \"b\": 1}'`, with `json.dumps` and `sort_keys=True`.\n- `d15` `from_json(\"{oops\")` returns `{}`. It catches `json.JSONDecodeError`.\n- `d16` a frozen dataclass `Bill`, and `mark_paid`, which returns a copy with `status=\"paid\"`.\n- `d17` `pair_up([\"a\", \"b\"], [1, 2])` returns `{\"a\": 1, \"b\": 2}`, and raises an error on unequal lengths.\n- `d18` `unique_billers(BILLS)` returns the four billers, sorted.\n- `d19` `next_due(BILLS)` returns `\"B-101\"`, the earliest bill with the status due.\n- `d20` `env_int({\"RETRIES\": \"4\"}, \"RETRIES\", 3)` returns `4`, and the default when the dict has no such key.\n- `d21` `chunks([1, 2, 3, 4, 5], 2)` returns `[[1, 2], [3, 4], [5]]`.\n- `d22` `safe_div(1, 0)` returns `None`, with the hint `-> float | None`.",
+   "refs": [
+    {
+     "title": "Sorting techniques (Python HOWTO)",
+     "url": "https://docs.python.org/3/howto/sorting.html",
+     "kind": "docs"
+    },
+    {
+     "title": "dataclasses (Python docs)",
+     "url": "https://docs.python.org/3/library/dataclasses.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run the core tier",
+    "minutes": 15,
+    "steps": [
+     "Run `uv run python pya/drills/drill.py core`.",
+     "Pick your two slowest core drills. Run each one again, with `drill.py 11` and so on."
+    ],
+    "expect": "Twelve result lines. The second run of a slow drill is usually faster. That gain is the aim of the practice."
+   }
+  },
+  {
+   "h": "Stretch: drills 23 to 30",
+   "body": "These drills come from pyd3 to pyd5. Each one takes about three minutes. Add the imports that you need at the top of the file.\n\n- `d23` make `Payment` a Pydantic model: an id like `P-1001`, a Decimal amount above 0, and three allowed statuses.\n- `d24` `parse_payment(text)` returns a `Payment`, or `None` on a `ValidationError`.\n- `d25` `error_types` for `{\"id\": \"P-1001\", \"amount\": -1, \"status\": \"done\"}` returns `[\"greater_than\", \"literal_error\"]`.\n- `d26` `class AmountError(ValueError)`, and `to_cents(\"84.20\")` returns `8420`. On bad text, it raises `AmountError` with `from e`.\n- `d27` the context manager `log_block(log, \"pay\")` appends `\"start pay\"` and `\"end pay\"`, even when the block raises.\n- `d28` `get_json(client, path)` does a GET, raises for 4xx and 5xx, and returns the JSON.\n- `d29` `retry(fn, attempts=3, sleep=...)` retries `ConnectionError`, with waits of 0.1 and 0.2 seconds.\n- `d30` `double_all([1, 2, 3])` runs an async `double` for each number with `gather`, and returns `[2, 4, 6]`.",
+   "refs": [
+    {
+     "title": "Models (Pydantic docs)",
+     "url": "https://pydantic.dev/docs/validation/latest/concepts/models/",
+     "kind": "docs"
+    },
+    {
+     "title": "contextlib (Python docs)",
+     "url": "https://docs.python.org/3/library/contextlib.html",
+     "kind": "docs"
+    },
+    {
+     "title": "asyncio (Python docs)",
+     "url": "https://docs.python.org/3/library/asyncio.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run the stretch tier",
+    "minutes": 15,
+    "steps": [
+     "Run `uv run python pya/drills/drill.py stretch`.",
+     "For a stretch drill that failed, read its test in `pya/drills/test_pya_drills.py` before you look at the solution.",
+     "Last, run all 30: `uv run pytest pya/drills -q`."
+    ],
+    "expect": "Eight result lines. When every drill works, the full run prints `30 passed`. When one fails, pytest shows the failing assert with both sides."
+   }
+  },
+  {
+   "h": "Self-check",
+   "body": "When the tests pass, test yourself without them. You are ready for the labs when you can do each of these from memory:\n\n- Write a function with a default and a keyword-only argument, and call it by name.\n- Format money with `:,.2f`, and say why `Decimal(\"0.10\")` beats `0.1`.\n- Tell a falsy zero from a missing value, with `is None`.\n- Load a JSON file, filter it with a comprehension, and sort it with `key=`.\n- Write a frozen dataclass, and copy it with `replace`.\n- Write a Pydantic model with two rules, and read `loc`, `type` and `msg` from its errors.\n- Start a project with `uv init`, `uv add` and `uv run`, and write a pytest test.\n- Make an httpx call with a timeout, and retry only what can clear.\n- Run three calls at once with `asyncio.gather`.\n\nFor each line that you cannot do quickly, find the matching drills.\n\n**Repeat each slow drill after one day, after three days, and after a week.** This schedule is spaced repetition. Each gap lets you forget a little, so the next recall takes effort. Recall with effort lasts longer. `drill.py --log` shows your best time for each drill.",
+   "refs": [
+    {
+     "title": "The Python tutorial",
+     "url": "https://docs.python.org/3/tutorial/index.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Plan your repeats",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python pya/drills/drill.py --log`.",
+     "In a note for tomorrow, write the numbers of the drills above their target.",
+     "Commit: `git add -A && git commit -m \"pyd6\"`. Git ignores the log file."
+    ],
+    "expect": "One line for each drill that passed, such as `d07  best 38 s  (target 60 s)`. Each drill with a best time above its target goes on the list for tomorrow."
+   }
+  }
+ ],
+ "analogy": "Drills are scales for a musician. Nobody plays scales on stage. Still, scales let the fingers find the notes without thought, so the mind stays free for the music. Here, the music is the AI code in the later labs. The scales are comprehensions, dict reads and retry loops. The picture breaks in one place. A musician repeats the same scale for years, and you can drop a drill after three easy runs in a row.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "One drill, done well: d19",
+  "steps": [
+   {
+    "say": "Read the docstring, and say the plan in one sentence: keep the due bills, then take the one with the earliest date. Note the edge case that it names too. With no due bills, return `None`.",
+    "code": "def next_due(bills):\n    \"\"\"d19: ... or None if no bill is due.\"\"\"",
+    "lang": "python"
+   },
+   {
+    "say": "Write the filter as a comprehension, and guard the empty case. Then use `min` with a key. ISO dates compare correctly as text, so you need no date parsing.",
+    "code": "    due = [b for b in bills if b[\"status\"] == \"due\"]\n    if not due:\n        return None\n    return min(due, key=lambda b: b[\"due\"])[\"id\"]",
+    "lang": "python"
+   },
+   {
+    "say": "When you are unsure about a line, check it in the REPL before you press Return. Then let the test decide. On a fail, read the assert line. It shows your result and the expected one.",
+    "code": "d19: PASS in 1:12",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "pya/drills/drill.py",
+   "src": "# pya/drills/drill.py: show a drill, time it, then run its test (pyd6).\n#   uv run python pya/drills/drill.py 7           one drill\n#   uv run python pya/drills/drill.py warmup      drills 1 to 10 (also: core = 11 to 22, stretch = 23 to 30)\n#   uv run python pya/drills/drill.py --log       your times so far\n# Edit pya/drills/drills.py while the clock runs, then press Return.\nimport ast\nimport json\nimport os\nimport subprocess\nimport sys\nimport time\nfrom datetime import date\nfrom pathlib import Path\n\nHERE = Path(__file__).parent\nLOG = HERE / \"drill_log.jsonl\"\nTIERS = {\"warmup\": range(1, 11), \"core\": range(11, 23), \"stretch\": range(23, 31)}\n\n\ndef target_minutes(n: int) -> int:\n    return 1 if n <= 10 else 2 if n <= 22 else 3\n\n\ndef prompts() -> dict[int, str]:\n    \"\"\"Read each 'dNN: ...' docstring from drills.py.\"\"\"\n    tree = ast.parse((HERE / \"drills.py\").read_text())\n    found = {}\n    for node in tree.body:\n        doc = ast.get_docstring(node) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) else None\n        if doc and doc[:1] == \"d\" and doc[1:3].isdigit():\n            found[int(doc[1:3])] = doc\n    return found\n\n\ndef run(n: int, text: str) -> None:\n    print(f\"\\n{text}\\n(target: {target_minutes(n)} min)\")\n    start = time.monotonic()\n    input(\"Write it in pya/drills/drills.py, save, then press Return to check... \")\n    seconds = round(time.monotonic() - start)\n    result = subprocess.run([sys.executable, \"-m\", \"pytest\", \"-q\", \"--no-header\", \"-k\", f\"test_d{n:02d}\",\n                             str(HERE / \"test_pya_drills.py\")], capture_output=True, text=True)\n    passed = result.returncode == 0\n    print(f\"d{n:02d}: {'PASS' if passed else 'FAIL'} in {seconds // 60}:{seconds % 60:02d}\")\n    if not passed:\n        print(result.stdout[-1500:])\n    if os.getenv(\"PYA\") != \"solutions\":\n        with LOG.open(\"a\") as f:\n            f.write(json.dumps({\"day\": date.today().isoformat(), \"drill\": n, \"seconds\": seconds,\n                                \"passed\": passed}) + \"\\n\")\n\n\ndef show_log() -> None:\n    if not LOG.exists():\n        print(\"no drills logged yet\")\n        return\n    best = {}\n    for line in LOG.read_text().splitlines():\n        row = json.loads(line)\n        if row[\"passed\"]:\n            best[row[\"drill\"]] = min(best.get(row[\"drill\"], 10**6), row[\"seconds\"])\n    for n in sorted(best):\n        print(f\"d{n:02d}  best {best[n]} s  (target {target_minutes(n) * 60} s)\")\n\n\nif __name__ == \"__main__\":\n    arg = sys.argv[1] if len(sys.argv) > 1 else \"warmup\"\n    if arg == \"--log\":\n        show_log()\n        sys.exit()\n    texts = prompts()\n    numbers = TIERS[arg] if arg in TIERS else [int(arg)]\n    for n in numbers:\n        run(n, texts[n])\n",
+   "run": "uv run python pya/drills/drill.py warmup"
+  }
+ ],
+ "kotlin": "For a mirror exercise later, do five of these drills in Kotlin, in IntelliJ: `money`, `word_counts`, `sort_ids`, `chunks` and `retry`. Kotlin has direct twins for most of them: `\"%,.2f\".format`, `groupingBy { it }.eachCount()`, `sortedWith(compareByDescending { ... }.thenBy { ... })` and `chunked(2)`. The same task in both languages makes the differences stick. Python gives no null safety from the compiler, and it uses comprehensions in place of lambdas.",
+ "mistake": "The usual mistake: a look at the model answer as soon as a drill feels hard. It feels like progress. In fact, it trains your reading, and the labs need your writing. Struggle for the full target time. Use the REPL and the test output. Open the solution only after a pass or a real timeout. Then type that drill again from memory the next day.",
+ "tie_in": "Payments teams practice incidents against a clock, so the real fix comes fast during an outage. Drills do the same for Python syntax. In an interview, say how you practice: short recall, a clock, and repeats after a gap.",
+ "task": {
+  "title": "All 30 drills, then the repeats",
+  "steps": [
+   "Run the warm-up tier: `uv run python pya/drills/drill.py warmup`.",
+   "Run the core tier: `uv run python pya/drills/drill.py core`.",
+   "Run the stretch tier: `uv run python pya/drills/drill.py stretch`.",
+   "Run `uv run pytest pya/drills -q` until it prints `30 passed`.",
+   "Go through the self-check list out loud. Mark the lines that you cannot do quickly.",
+   "Tomorrow, clear the bodies of the marked drills. Replace each body with `raise NotImplementedError`, and run those drills again."
+  ],
+  "hints": [],
+  "done_when": "All 30 drill tests pass with code that you typed, and you have a short list of drills to repeat tomorrow."
+ },
+ "explain_back": {
+  "prompt": "Tell a teammate, in 3 or 4 sentences, why you practice Python with short timed drills in place of a second read of the lessons. Mention typing, the clock and repeats.",
+  "answer": "An answer from memory trains the skill that I need at work. A second read only makes the text feel familiar. I type every drill, so my fingers learn syntax such as comprehensions and f-strings, and a paste skips that. The clock shows which drills are still slow, so I know what to repeat. I repeat those after a day, then after a few days, and they stick far longer than after one long session."
+ },
+ "recap": [
+  "Thirty drills cover the first five Python lessons, in three tiers: warm-up, core and stretch.",
+  "`drill.py N` shows a drill, times you, and runs its test. `--log` shows your best times.",
+  "Type every drill. Read a solution only after a pass or a real timeout.",
+  "Repeat slow drills after one day, three days and a week.",
+  "The self-check list is the bar for the start of the labs."
+ ],
+ "check": [
+  {
+   "q": "Drill d12 passes, but it took 4 minutes against a 2-minute target. What do you do?",
+   "options": [
+    "Nothing, because it passed",
+    "Put it on the list for tomorrow, and type it again from memory",
+    "Copy the solution into a notes file",
+    "Skip ahead to the stretch tier"
+   ],
+   "answer": 1,
+   "why": "A slow pass shows that the recall is not automatic yet. A repeat after a gap fixes that."
+  },
+  {
+   "q": "The test for `d29` fails, and your retry loop calls `time.sleep` directly. What is wrong?",
+   "options": [
+    "Nothing, because the two are the same",
+    "The test passes a fake `sleep` to record the waits, so the function must call that parameter",
+    "Tests forbid `time.sleep`",
+    "The drill wants async code"
+   ],
+   "answer": 1,
+   "why": "The test injects `sleep`, so it can check the waits with no real wait. The function must use the `sleep` that it gets."
+  },
+  {
+   "q": "You cannot explain why `fee or 25` is risky. Which drill do you repeat?",
+   "options": [
+    "d02, `is_blank`, which practices truthiness",
+    "d14, `to_json`",
+    "d21, `chunks`",
+    "d30, `double_all`"
+   ],
+   "answer": 0,
+   "why": "`is_blank` drills how `None`, empty text and other falsy values behave in conditions."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Why do drills work? Two well-studied effects play a part. Retrieval practice means an answer from memory: each recall makes the next recall easier. Spacing means a little forgetting before the next practice, and that makes the memory last longer. A second read of your notes feels productive, and does little for either.\n\nA simple schedule for the next two weeks:\n\n1. Today: all 30 drills.\n2. The next day: only the drills that were slow or failed.\n3. Two days later: the same list, plus five random drills.\n4. Four days after that: all stretch drills, and any that are still slow.\n\nMake your own drills from the labs. When a later lesson shows a pattern that you had to look up, add a stub and a test to `pya/drills/` in the same shape. Good candidates come up soon. One is the message list for an LLM call. Others are a code fence to strip before you parse JSON, and a timer around a call with `perf_counter`.\n\nThe interview angle: live coding rounds reward fluency in exactly these basics. Dict grouping, a sort with a key, a retry loop with backoff and a Pydantic model come up often in AI engineering screens. Real LLM code is mostly glue of this kind."
+ },
+ "sources": [
+  {
+   "title": "The Python tutorial",
+   "url": "https://docs.python.org/3/tutorial/index.html"
+  },
+  {
+   "title": "How to invoke pytest (pytest docs)",
+   "url": "https://docs.pytest.org/en/stable/how-to/usage.html"
+  }
+ ],
+ "before": [
+  {
+   "id": "pyd1",
+   "idea": "The REPL is the `>>>` prompt that `uv run python` starts. Type one line, and see its result at once."
+  },
+  {
+   "id": "pyd2",
+   "idea": "A comprehension such as `[b[\"id\"] for b in bills if b[\"status\"] == \"due\"]` is a Kotlin `filter` and `map` in one expression."
+  },
+  {
+   "id": "pyd3",
+   "idea": "A Pydantic model checks and converts data when you create it. It raises one `ValidationError` that lists every bad field."
+  },
+  {
+   "id": "pyd5",
+   "idea": "Retry only what can clear with time: timeouts, connection errors, 429 and 5xx. Wait longer after each try."
+  }
+ ],
+ "iso": {
+  "intro": "One drill on the clock, then the three tiers, then the log of slow drills, and the repeats that make them stick.",
+  "learn": [
+   "How the runner times one drill",
+   "What the warm-up tier covers",
+   "What the core tier covers",
+   "What the stretch tier covers",
+   "How the log picks the drills for tomorrow",
+   "Why a repeat after a gap works"
+  ],
+  "steps": [
+   {
+    "t": "One drill, on the clock",
+    "sec": 0,
+    "b": "<code>drill.py 7</code> shows the docstring, and starts the clock. You type the body, save, and press Return. The test decides.",
+    "c": [
+     "next",
+     "Rule",
+     "Type every drill. Never paste."
+    ]
+   },
+   {
+    "t": "Warm-up: ten one-minute drills",
+    "sec": 1,
+    "b": "<code>money</code>, <code>is_blank</code>, <code>mask</code> and <code>word_counts</code>: the basics from the first two Python lessons, one minute each.",
+    "c": [
+     "tip",
+     "Target",
+     "One minute for each drill."
+    ]
+   },
+   {
+    "t": "Core: twelve drills on data",
+    "sec": 2,
+    "b": "Totals by biller, a sort with a key, JSON, a frozen dataclass and a setting from the environment, two minutes each.",
+    "c": [
+     "tip",
+     "Target",
+     "Two minutes for each drill."
+    ]
+   },
+   {
+    "t": "Stretch: eight drills, up to async",
+    "sec": 3,
+    "b": "A Pydantic model, your own error, a context manager, an HTTP call, a retry loop and <code>gather</code>, three minutes each.",
+    "c": [
+     "warn",
+     "Rule",
+     "Read the test before the solution."
+    ]
+   },
+   {
+    "t": "A slow pass goes on the list",
+    "sec": 4,
+    "b": "<code>drill.py --log</code> shows your best time for each drill. A drill above its target goes on the list for tomorrow.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A slow pass means that the recall is not automatic yet."
+    ]
+   },
+   {
+    "t": "Repeat after a gap",
+    "sec": 4,
+    "b": "Repeat the slow drills after one day, three days and a week. Each gap makes the next recall harder, and the memory longer.",
+    "c": [
+     "tip",
+     "Analogy",
+     "Scales for a musician: practice that frees the mind for the music."
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "slug": "pyd4-imports",
+ "title": "Modules, imports and the __main__ guard",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "You write a test for the fee module. The test only imports it.",
+    "Yet the test run prints a quick check, and waits on a network call.",
+    "You called nothing. So who started that code? ..."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "In Kotlin, an import only tells the compiler about names. Nothing runs.",
+    "So you expect the same from Python. Import a module, and get its names.",
+    "And then a test hangs, on a line that you never called."
+   ]
+  },
+  {
+   "id": "runs",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Watch the import of the fee module.",
+    "Pause, and make a guess. What runs, the first time?",
+    "The whole file, from top to bottom. Each def is a statement, and so is each print.",
+    "Later imports reuse the loaded module, so the file runs once."
+   ]
+  },
+  {
+   "id": "courier",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a courier with a list of addresses, in order.",
+    "The courier tries each address, and delivers to the first door with the right name.",
+    "Map it, part by part. The list of addresses is sys path.",
+    "The first address is the folder of your script. The next one is the environment.",
+    "And a neighbour with the same name gets the parcel. A notes file called J S O N dot pie hides the real module."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "These parts have names.",
+    "A module is one file. A package is a folder of modules, marked by an init file.",
+    "Dunder name: a built-in name for each module. Through an import, it holds the dotted name.",
+    "On a direct run, it holds dunder main. So the main guard asks: did someone start me directly?"
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now put the quick check under the guard.",
+    "Pause, and make a guess. The test imports the module. Does the check run?",
+    "No. Through an import, the name holds the dotted name, and the guard skips the check.",
+    "Run the file directly, and the check runs."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does the picture break?",
+    "The guard protects only the code under it. A slow line at the top level still runs on every import.",
+    "And a bare python three never finds the package. It has no repo root on its path.",
+    "So keep top-level code small, and run with u v run."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. Who started that code?",
+    "The import did. Python runs the whole file on the first import.",
+    "The main guard keeps the script part out of every import. It plays the role of fun main.",
+    "And never give a file the name of a library that you use.",
+    "Next, settings from the environment, and tests with pie test."
+   ]
+  }
+ ]
+}

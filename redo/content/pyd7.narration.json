@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "A tool from an empty folder",
+   "text": "Picture a Monday. An operations team gets a file of fake bill payments, and two rows in it are broken. They want a summary of the file. And they want that summary posted to a payments A P I, which fails now and then.\n\nOne more rule. The same file must never count twice, even after a retry.\n\nSo how do you build a small tool that skips bad rows, survives a flaky network, and never counts a file twice? ...\n\nKeep that question in mind. We come back to it at the end.\n\nToday you build that tool, from an empty folder. Its name is bill sum. It uses every piece of the last five lessons."
+  },
+  {
+   "title": "Four files, one job each",
+   "text": "Bill sum has four files, and each file has one job.\n\nThe models file holds the shapes: a payment, and a summary. The summary file checks the rows, and adds up the totals. The client file posts the summary over H T T P. And the C L I file reads the arguments, and prints.\n\nWhy split it this way? Only the client touches the network. So you can test every other file with no network at all.\n\nThe build has four steps, and each step ends with a checkpoint: a test run that must pass. Move on only when the checkpoint passes. Then a bug stays small, and close to the code that caused it."
+  },
+  {
+   "title": "Start with u v",
+   "text": "Step one starts the project. Run u v init, with no workspace. Without that flag, u v joins the new project to the course project, and edits the root file.\n\nThen u v add records Pydantic and H T T P X. Pie test goes in as a dev tool.\n\nU v init also wrote an entry point: the bill sum command, in the project scripts table. Run the tool through u v, and it prints a greeting. That greeting is your first checkpoint."
+  },
+  {
+   "title": "Bad rows, good totals",
+   "text": "Step two writes the models and the summary.\n\nEach payment field gets its rule, as in the lesson on types and validation. The id has a pattern. The amount is a Decimal above zero. And the status allows three values.\n\nThe loader makes one payment for each row, and catches a validation error for each row on its own. Row nine has a bad amount. Row ten has three bad fields. Both get skipped, with a clear message, and the other eight rows load.\n\nThe summary needs four small pieces: a comprehension, a dict of totals, a counter for the statuses, and max with a default. Start every sum at a Decimal zero, so money never turns into a float. Three tests pass."
+  },
+  {
+   "title": "A post that you can test",
+   "text": "Step three writes the client. Here comes the most useful trick of the build.\n\nThe post function gets its H T T P client as a parameter, and never makes its own. In a test, that client sits on a mock transport, which answers with a plain function. The test runs in milliseconds, and never touches the network.\n\nThe retry rules come from the lesson on errors, H T T P and async. Retry timeouts, connection errors, four twenty nine and the five hundreds. Wait a little longer each time. And send the same idempotency key on every try.\n\nThe sleep comes in as a parameter too, so the test records each wait with no real wait. Four tests pass."
+  },
+  {
+   "title": "Two streams, one key",
+   "text": "Step four writes the command line. Problems go to standard error. The report goes to standard output. Why? With the J S O N flag, other tools read standard output, and a stray skip line breaks their J S O N.\n\nFor the idempotency key, hash the bytes of the file. The same file always gives the same key. So post it twice, and the server returns the same id, marked as a duplicate.\n\nNine tests pass. Then run it for real, against the fake A P I."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task is the whole build: four steps, four checkpoints, then a test of your own, for a file with only bad rows.\n\nSo, back to our question. How do you build a tool that skips bad rows, survives a flaky network, and never counts a file twice? ... Give each file one job, and keep the network in the client. Check each row on its own. Pass the client in, and retry only what can clear. And make the key from the file itself.\n\nThe picture to keep: a small batch job on a payments platform. It reads, checks, adds up and reports. The network call sits at the edge, behind a retry policy.\n\nThank you. With this build, the Python lessons end. The course labs use these same pieces again and again."
+  }
+ ]
+}

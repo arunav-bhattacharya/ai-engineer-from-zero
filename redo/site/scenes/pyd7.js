@@ -1,0 +1,177 @@
+/* pyd7 · Build: a bill-summary CLI: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   The hub: cli.py (an App). The payments file (Docs), or uv (a Tool), sits 10 cells up U. models.py (a Form), or an
+   output (a Receipt), sits 10 cells up V. summary.py, or another output (a Receipt), sits 10 cells down -V. client.py
+   (a Gate) sits 5 cells down U, and the fake API (a Tool) 5 cells more. The rows step puts a Signpost 6 cells down U, with
+   routes of 8 cells to the skipped rows (V) and the valid rows (U), as Receipts.
+   Each step is a run of beats (content/pyd7.tour.json): scene(step, beat) draws the moment a beat is spoken. */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
+  var O = {
+    app: G.app(-84, -14), nwD: G.docs(-224, -84), nwT: G.tool(-224, -84),
+    neF: G.form(56, -84), neR: G.receipt(56, -84), swR: G.receipt(-224, 56),
+    gate: G.gate(-14, 21), seT: G.tool(56, 56), seR: G.receipt(56, 56),
+    or: G.signpost(0, 28), up: G.receipt(112, -28), dn: G.receipt(112, 84)
+  };
+  var COL = 262, SC = [-40, -10, 20, 50, 80];
+  var STEPS = [
+    { t: 'Four files, one job each', short: 'uv', sec: 0 },
+    { t: 'uv init, add, run', short: 'Rows', sec: 1 },
+    { t: 'Two bad rows skipped, eight summed', short: 'The post', sec: 2 },
+    { t: 'A post with retries, through a mock', short: 'Streams', sec: 3 },
+    { t: 'Problems to stderr, the report to stdout', short: 'The key', sec: 4 },
+    { t: 'The same file, the same key', short: '', sec: 4 }
+  ];
+  var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
+
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    var L = {}, E = [], over = '', pk = '', anims = [];
+    var link = function (id, a, c, o) { L[id] = D.Connect(a, c, Object.assign({ id: id }, o || {})); };
+    var put = function (o, svg, fade) { E.push([o.y, o.x, fade ? '<g opacity=".4">' + svg + '</g>' : svg]); };
+    var name = function (o, text, tone) { over += P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
+    var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
+    var col = function (i, text, tone, k) { over += note(COL, SC[i], text, tone, k); };
+    var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1200 }, o || {})]); };
+    var app = function (text, hi, tone) { put(O.app, D.App({ x: O.app.x, y: O.app.y, highlight: hi })); name(O.app, text, hi ? (tone || 'mint') : 'plain'); };
+    var docs = function (text, hi) { put(O.nwD, D.Docs({ x: O.nwD.x, y: O.nwD.y, highlight: hi })); name(O.nwD, text, hi ? 'mint' : 'plain'); };
+    var tool = function (o, text, hi, tone) { put(o, D.Tool({ x: o.x, y: o.y, highlight: hi })); name(o, text, tone || (hi ? 'mint' : 'plain')); };
+    var rec = function (o, total, text, hi, tone, lines, fade) { put(o, D.Receipt({ x: o.x, y: o.y, lines: lines || 2, total: total, highlight: hi }), fade); name(o, text, tone || (hi ? 'mint' : 'plain')); };
+    var gate = function (hi, text, state) {
+      put(O.gate, D.Gate({ x: O.gate.x, y: O.gate.y, state: state || 'open', highlight: hi }));
+      over += P({ x: O.gate.x - 46, y: O.gate.y + 67, text: text, tone: hi ? 'mint' : 'plain' });
+    };
+
+    if (s === 0) {  // four files
+      link('da', O.nwD, O.app, {}); link('ma', O.neF, O.app, { variant: 'dashed' }); link('as', O.app, O.swR, {});
+      link('ag', O.app, O.gate, {}); link('gt', O.gate, O.seT, {});
+      docs('payments.json', now(0));
+      put(O.neF, D.Form({ x: O.neF.x, y: O.neF.y, title: 'models', rows: [{ label: 'Payment' }, { label: 'Summary' }], highlight: now(1) }));
+      name(O.neF, 'models.py', now(1) ? 'mint' : 'plain');
+      app('cli.py', now(3));
+      rec(O.swR, '$1,777.45', 'summary.py', now(2), null, 3);
+      gate(now(3), 'client.py');
+      tool(O.seT, 'the fake API', now(3));
+      col(0, '10 rows of fake bill payments', 'sand', 0);
+      if (at(1)) col(1, 'the shapes: Payment, Summary', 'violet', 1);
+      if (at(2)) col(2, 'the logic: check rows, add totals', 'violet', 2);
+      if (at(3)) col(3, 'only client.py touches the network', 'mint', 3);
+      if (now(0)) go('da', 'w', 'write', { duration: 1400 });
+      if (now(1)) go('ma', 'm', 'msg', { back: true });
+      if (now(2)) go('as', 's', 'write');
+      if (now(3)) { go('ag', 'q', 'req', { duration: 900 }); go('gt', 'r', 'req', { duration: 900, delay: 1000 }); }
+    }
+    if (s === 1) {  // uv init, add, run
+      link('ta', O.nwT, O.app, {}); link('ap', O.app, O.neR, { variant: at(1) ? 'solid' : 'off' });
+      link('al', O.app, O.swR, { variant: at(1) ? 'solid' : 'off' }); link('ar', O.app, O.seR, { variant: at(3) ? 'solid' : 'off' });
+      tool(O.nwT, 'uv', now(0) || now(1));
+      app('pya/billsum', now(0));
+      rec(O.neR, 'deps', 'pyproject.toml', now(1) || now(2), null, 3, !at(1));
+      rec(O.swR, 'lock', 'uv.lock', now(1), null, 3, !at(1));
+      rec(O.seR, 'Hello', at(3) ? 'Hello from billsum!' : 'the greeting', now(3), null, 2, !at(3));
+      col(0, 'uv init --python 3.13 --no-workspace', 'violet', 0);
+      if (at(1)) col(1, 'uv add pydantic httpx · uv add --dev pytest', 'violet', 1);
+      if (at(2)) col(2, '[project.scripts] billsum = "billsum:main"', 'sand', 2);
+      if (at(3)) col(3, 'uv run billsum', 'mint', 3);
+      if (now(0)) go('ta', 'i', 'write', { duration: 1400 });
+      if (now(1)) { go('ap', 'p', 'write'); go('al', 'l', 'write', { delay: 300 }); }
+      if (now(3)) go('ar', 'h', 'back', { duration: 1400 });
+    }
+    if (s === 2) {  // bad rows skipped, good rows summed
+      link('fa', O.nwD, O.app, {}); link('ao', O.app, O.or, {});
+      link('ou', O.or, O.up, { variant: at(1) ? 'solid' : 'off' }); link('od', O.or, O.dn, { variant: at(3) ? 'solid' : 'off' });
+      docs('payments.json', now(0));
+      app('load_payments', now(0));
+      put(O.or, D.Signpost({ x: O.or.x, y: O.or.y, arms: [{ dir: 'V', label: 'skip', on: at(1) }, { dir: 'U', label: 'valid', on: at(3) }], highlight: now(1) || now(2) || now(3) }));
+      over += P({ x: O.or.x - 40, y: O.or.y + 64, text: 'model_validate(row)', tone: b > 0 ? 'mint' : 'plain' });
+      rec(O.up, now(1) ? 'row 9' : '2 rows', now(1) ? 'row 9' : 'rows 9 and 10', now(1) || now(2), now(1) || now(2) ? 'danger' : null, 2, !at(1));
+      rec(O.dn, '$1,777.45', '8 valid', now(3), null, 3, !at(3));
+      col(0, 'enumerate(rows, start=1)', 'violet', 0);
+      if (at(1)) col(1, 'row 9: bad amount', 'danger', 1);
+      if (at(2)) col(2, 'row 10: three bad fields', 'danger', 2);
+      if (at(3)) { col(3, '8 valid, 2 skipped', 'mint', 3); col(4, 'settled total: $1,777.45', 'mint', 3); }
+      if (now(0)) go('fa', 'w', 'write', { duration: 1400 });
+      if (now(1) || now(2)) { go('ao', 'a', 'req', { duration: 800 }); go('ou', 'x', 'poison', { duration: 900, delay: 800 }); }
+      if (now(3)) { go('ao', 'a', 'req', { duration: 800 }); go('od', 'g', 'back', { duration: 900, delay: 800 }); }
+    }
+    if (s === 3) {  // a post with retries, through a mock
+      var ok = at(2);
+      link('ag', O.app, O.gate, {}); link('gt', O.gate, O.seT, {});
+      link('aw', O.app, O.swR, { variant: at(1) ? 'solid' : 'off' }); link('ap', O.app, O.neR, { variant: at(3) ? 'solid' : 'off' });
+      app('a test', now(3));
+      gate(now(0) || now(1) || now(2), 'post_summary');
+      tool(O.seT, now(1) ? 'MockTransport: 503' : ok ? 'MockTransport: 201' : 'MockTransport', b > 0, now(1) ? 'danger' : null);
+      rec(O.swR, '[0.2]', 'the fake sleep: waits [0.2]', now(1), null, 2, !at(1));
+      rec(O.neR, '4 passed', '4 passed', now(3), null, 2, !at(3));
+      col(0, 'post_summary(client, url, summary, key, sleep=…)', 'violet', 0);
+      if (at(1)) col(1, '503 → wait 0.2 s, no real wait', now(1) ? 'danger' : 'plain', 1);
+      if (at(2)) col(2, '201 · the same Idempotency-Key', 'mint', 2);
+      if (at(3)) col(3, 'no network at all', 'mint', 3);
+      if (now(0)) go('ag', 'q', 'req');
+      if (now(1)) { go('ag', 'q', 'req', { duration: 800 }); go('gt', 'g', 'req', { duration: 800, delay: 800 }); go('gt', 'e', 'poison', { back: true, duration: 800, delay: 1600 }); go('aw', 'w', 'write', { delay: 2400 }); }
+      if (now(2)) { go('ag', 'q', 'req', { duration: 800 }); go('gt', 'g', 'req', { duration: 800, delay: 800 }); go('gt', 'o', 'back', { back: true, duration: 800, delay: 1600 }); }
+      if (now(3)) go('ap', 'p', 'back');
+    }
+    if (s === 4) {  // two streams
+      link('ae', O.app, O.swR, {}); link('ao', O.app, O.neR, { variant: at(1) ? 'solid' : 'off' });
+      app('cli.py: main()', now(0) || now(1));
+      rec(O.swR, 'row 9', 'stderr: the skipped rows', now(0), now(0) ? 'danger' : null, 2);
+      rec(O.neR, '{ }', 'stdout: the report', now(1) || now(2) || now(3), null, 3, !at(1));
+      col(0, 'print(msg, file=sys.stderr)', 'danger', 0);
+      if (at(1)) col(1, 'print(report)', 'mint', 1);
+      if (at(2)) col(2, '--json | python3 -m json.tool', 'violet', 2);
+      if (at(3)) col(3, 'only stdout: valid JSON', 'mint', 3);
+      if (now(0)) go('ae', 'e', 'poison');
+      if (now(1) || now(2) || now(3)) go('ao', 'o', 'back');
+    }
+    if (s === 5) {  // the same file, the same key
+      var dup = at(2);
+      link('fa', O.nwD, O.app, {}); link('ag', O.app, O.gate, {}); link('gt', O.gate, O.seT, {});
+      link('ap', O.app, O.neR, { variant: at(1) ? 'solid' : 'off' });
+      docs('payments.json', now(0));
+      app('cli.py', now(0));
+      gate(now(0) || now(3), 'Idempotency-Key');
+      tool(O.seT, 'the fake API', now(1) || now(2));
+      rec(O.neR, 'S-0001', 'posted: S-0001', now(1) || now(2), dup ? 'sand' : null, 2, !at(1));
+      col(0, 'key = sha256(the bytes of the file)', 'violet', 0);
+      if (at(1)) col(1, 'posted: S-0001 (duplicate: False)', 'mint', 1);
+      if (at(2)) col(2, 'posted: S-0001 (duplicate: True)', 'sand', 2);
+      if (at(3)) col(3, 'a replayed file never counts twice', 'mint', 3);
+      if (now(0)) go('fa', 'w', 'write', { duration: 1400 });
+      if (now(1) || now(2)) { go('ag', 'q', 'req', { duration: 800 }); go('gt', 'g', 'req', { duration: 800, delay: 800 }); go('ap', 'r', 'back', { delay: 1600 }); }
+    }
+    E.sort(function (a, c) { return a[0] - c[0] || a[1] - c[1]; });
+    var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
+    return { links: links, ents: E.map(function (e) { return e[2]; }).join(''), packets: pk, over: over, anims: anims,
+      label: 'A command-line tool on an isometric floor. A payments file feeds cli.py, a form holds the models, a receipt holds the summary, a gate stands for the client at the edge before a fake API, a signpost splits bad rows from valid ones, two receipts split standard error from standard output, and one key makes a second post a duplicate.' };
+  }
+  // Readouts: questions a newcomer would ask, answered in plain words.
+  function chips(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var ask = [['A file comes in', 'The shapes', 'The logic', 'The call'],
+      ['uv init', 'uv add', 'The entry point', 'uv run'],
+      ['The loader', 'Row 9', 'Row 10', 'The rest'],
+      ['The post', 'A 503', 'A 201', 'The tests'],
+      ['A bad row', 'The report', 'A pipe', 'The result'],
+      ['The key', 'Post 1', 'Post 2', 'A replay']][s][b];
+    var file = s === 0 ? [['payments.json', 'good'], ['models.py', 'good'], ['summary.py', 'good'], ['client.py, cli.py', 'good']][b]
+      : s === 1 ? [['A new project', 'good'], ['pyproject.toml', 'good'], ['[project.scripts]', 'good'], ['billsum:main', 'good']][b]
+      : s === 2 ? [['summary.py', 'good'], ['models.py rejects it', 'bad'], ['models.py rejects it', 'bad'], ['summary.py', 'good']][b]
+      : s === 3 ? [['client.py', 'good'], ['client.py waits', 'warn'], ['client.py', 'good'], ['test_client.py', 'good']][b]
+      : s === 4 ? [['stderr', 'warn'], ['stdout', 'good'], ['stdout only', 'good'], ['cli.py', 'good']][b]
+      : [['cli.py', 'good'], ['client.py', 'good'], ['client.py', 'good'], ['The server', 'good']][b];
+    var ok = s === 0 ? (b < 3 ? ['Not yet', 'warn'] : ['One job each', 'good'])
+      : s === 1 ? (b < 3 ? ['Not yet', 'warn'] : ['Yes: a greeting', 'good'])
+      : s === 2 ? (b < 3 ? ['Skipped, with a message', 'warn'] : ['Yes: 3 passed', 'good'])
+      : s === 3 ? (b === 1 ? ['A retry', 'warn'] : b < 2 ? ['Not yet', 'warn'] : ['Yes: 4 passed', 'good'])
+      : s === 4 ? (b < 3 ? ['Two streams', 'good'] : ['Yes: valid JSON', 'good'])
+      : (b === 2 ? ['Yes: the same id', 'good'] : b === 3 ? ['Yes: 9 passed', 'good'] : ['Not yet', 'warn']);
+    return [['What happens?', ask, 'warn'], ['Which file?', file[0], file[1]], ['Does it pass?', ok[0], ok[1]]];
+  }
+  window.LESSON_STAGE = {
+    id: 'pyd7', title: 'Build: a bill-summary CLI', level: 'Beginner',
+    legend: [['data in', '#efb041', 1], ['a request', '#f3b47f'], ['a good answer', '#9fd28f'], ['an error', '#e5534b', 1]],
+    viewBox: [-440, -190, 880, 372],
+    steps: STEPS, beats: NB, chips: chips, scene: scene
+  };
+})();

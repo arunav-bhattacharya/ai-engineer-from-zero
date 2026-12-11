@@ -1,0 +1,407 @@
+{
+ "id": "pyd7",
+ "title": "Build: a bill-summary CLI",
+ "minutes": 45,
+ "goal": "By the end, you have a small command-line tool, built with uv from an empty folder. It checks fake payments, prints a summary, posts it, and passes its tests.",
+ "guess": {
+  "q": "Your CLI posts a summary. The request times out, and your retry sends it again. In fact, the server saved the first one. What stops a duplicate?",
+  "options": [
+   "A shorter timeout",
+   "Fewer retries",
+   "The same Idempotency-Key header on every try, which the server checks",
+   "A switch from httpx to async"
+  ],
+  "answer": 2,
+  "why": "A timeout does not tell you whether the server did the work. A stable idempotency key lets the server spot the repeat, and return the first result, as in any payment API."
+ },
+ "terms": [
+  {
+   "term": "CLI",
+   "plain": "A command-line tool: a program that you run in Terminal with arguments, such as `billsum data/payments.json --json`."
+  },
+  {
+   "term": "Entry point",
+   "plain": "A command name in `[project.scripts]` that runs one Python function. So `uv run billsum` calls `billsum:main`."
+  },
+  {
+   "term": "Idempotency key",
+   "plain": "A value sent with a write request. The server treats repeats of the same request as one."
+  }
+ ],
+ "sections": [
+  {
+   "h": "What you build",
+   "body": "`billsum` reads a JSON file of fake bill payments, and does four things:\n\n1. It checks every row with a Pydantic model. It skips each bad row with a clear message.\n2. It computes a summary: counts by status, the settled total, totals by biller and the largest payment.\n3. It prints the summary as text, or as JSON with `--json`.\n4. With `--post URL`, it sends the summary to the fake payments API of the course, `pya/fake_api.py` from pyd5. The call has a timeout, retries and an idempotency key: one id on every try, so the server can spot a repeat.\n\n`billsum` is its own uv project in `pya/billsum`, with tests that run offline. Each file has one job:\n\n- `models.py` holds the shapes.\n- `summary.py` holds the logic.\n- `client.py` makes the HTTP call.\n- `cli.py` reads the arguments, and prints.\n\nStarter files in `pya/project/starter/` give you the signatures and the tests. You type the bodies. The model answer is in `pya/solutions/billsum/`.\n\nThe build has four steps, each with a checkpoint. **Move on only when the checkpoint passes.**",
+   "refs": [
+    {
+     "title": "argparse (Python docs)",
+     "url": "https://docs.python.org/3/library/argparse.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "See the target first",
+    "minutes": 3,
+    "steps": [
+     "Open `pya/project/payments.json`. Predict which rows fail the checks, and why.",
+     "Run the model answer: `cd pya/solutions/billsum && uv run billsum data/payments.json`. Then run `cd -` to go back."
+    ],
+    "expect": "Two rows are skipped: `skipped row 9: bad amount` and `skipped row 10: bad account, payment_id, status`. Then come `payments: 8 valid, 2 skipped`, `settled total: $1,777.45` and `by status: failed 1, pending 2, settled 5`. Three billers follow, led by `Card Co     1,560.40`, and last `largest: P-1003`."
+   }
+  },
+  {
+   "h": "Step 1: start the project",
+   "body": "Create the project from the repo root, with `--no-workspace`. A uv workspace is a group of projects that share one lock file. Without that flag, uv adds `pya/billsum` to the workspace of the course project, and edits the root `pyproject.toml`.\n\nThen add the two libraries, and add pytest as a dev-only tool with `uv add --dev pytest`. Last, run the entry point that `uv init` wrote: the `billsum` command in `[project.scripts]`.\n\nInside the course repo, uv sees the git repository, so it creates no second one. The new project gets its own `.venv`, and the `.gitignore` of the repo already ignores it.\n\nCheckpoint: `uv run billsum` prints the greeting. `pyproject.toml` lists pydantic and httpx under `dependencies`, and pytest under `dev`.",
+   "refs": [
+    {
+     "title": "Creating projects (uv docs)",
+     "url": "https://docs.astral.sh/uv/concepts/projects/init/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "uv init, add, run",
+    "minutes": 5,
+    "steps": [
+     "Type the commands below, and run them one at a time.",
+     "Open `pyproject.toml`, and find `[project.scripts]`.",
+     "Run `git status` in the repo root. Check that the root `pyproject.toml` shows no change."
+    ],
+    "code": {
+     "lang": "bash",
+     "title": "Terminal: step 1",
+     "src": "# From the repo root (~/code/ai-from-zero-labs)\nuv init --python 3.13 --no-workspace pya/billsum   # its own project; the root pyproject.toml is untouched\ncd pya/billsum\nuv add pydantic httpx\nuv add --dev pytest\nuv run billsum                                     # the entry point uv init wrote\nmkdir -p data tests\ncp ../project/payments.json data/\n",
+     "run": ""
+    },
+    "expect": "The entry point prints `Hello from billsum!`. `[project.scripts]` holds `billsum = \"billsum:main\"`. `git status` shows only the new `pya/billsum/` folder."
+   }
+  },
+  {
+   "h": "Step 2: models and the summary",
+   "body": "Copy the starters for `models.py` and `summary.py` into `src/billsum/`, and the summary tests into `tests/`. Then type the bodies.\n\nIn `models.py`, give each `Payment` field its rule, as in pyd3:\n\n- `pattern=` for the payment id.\n- `min_length=1` for the account and the biller.\n- `gt=0` with `decimal_places=2` for the amount.\n- A `Literal` with the three statuses.\n\nThen fill in the six `Summary` fields.\n\nIn `summary.py`, `load_payments` loops with `enumerate(rows, start=1)`, and catches `ValidationError` for each row. So one bad row becomes a message such as `skipped row 9: bad amount`, and the rest still load. `summarize` needs four small pieces:\n\n- A comprehension for the settled payments.\n- A dict for the biller totals.\n- `Counter` from `collections` for the statuses. A `Counter` is a dict that counts: `Counter([\"paid\", \"due\", \"paid\"])` holds `paid: 2` and `due: 1`.\n- `max(..., default=None)` for the largest payment. Then an empty list gives `None`, and no `ValueError`.\n\nStart each sum at `Decimal(\"0.00\")`, so money never becomes a float.\n\nCheckpoint: `uv run pytest tests/test_summary.py -q` prints `3 passed`.",
+   "refs": [
+    {
+     "title": "Models (Pydantic docs)",
+     "url": "https://pydantic.dev/docs/validation/latest/concepts/models/",
+     "kind": "docs"
+    },
+    {
+     "title": "collections: Counter and friends (Python docs)",
+     "url": "https://docs.python.org/3/library/collections.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Make the summary tests pass",
+    "minutes": 12,
+    "steps": [
+     "Run the copy commands below. Then run the tests, and see them fail.",
+     "Type the rules in `models.py`, and run the tests again.",
+     "Type `load_payments` and `summarize`. Run the tests after each one."
+    ],
+    "code": {
+     "lang": "bash",
+     "title": "Terminal: step 2",
+     "src": "# In pya/billsum: copy the starters, then type the bodies by hand\ncp ../project/starter/models.py ../project/starter/summary.py src/billsum/\ncp ../project/starter/tests/test_summary.py tests/\nuv run pytest tests/test_summary.py -q\n",
+     "run": ""
+    },
+    "expect": "First a few failures, then `3 passed`. When the list of problems does not match, print `e.errors()` for row 10 in the REPL. It has three entries."
+   }
+  },
+  {
+   "h": "Step 3: the HTTP client",
+   "body": "`post_summary` takes the `httpx.Client` as a parameter. This injection makes the tests easy. They pass a client built on `httpx.MockTransport`, which answers with a function, and never touches the network. A Quarkus test that injects a mock REST client uses the same trick.\n\n**Pass the client in as a parameter, and your tests never touch the network.**\n\nThe retry rules come from pyd5:\n\n- Retry `httpx.TransportError`, `429` and `5xx`. Wait 0.2 seconds, then 0.4 seconds.\n- Call `raise_for_status()` for every other answer, so a `400` fails at once.\n- Send the same `Idempotency-Key` header on every try.\n- Call the `sleep` parameter, and never `time.sleep`, so the tests do not wait.\n\n`summary.model_dump(mode=\"json\")` turns Decimal values into text, ready for the request body.\n\nCheckpoint: `uv run pytest tests/test_client.py -q` prints `4 passed`.",
+   "refs": [
+    {
+     "title": "Transports, including MockTransport (HTTPX docs)",
+     "url": "https://www.python-httpx.org/advanced/transports",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Make the client tests pass",
+    "minutes": 10,
+    "steps": [
+     "Copy the client starter and its tests with the commands below.",
+     "Type `post_summary`. Run the tests until all four pass.",
+     "Read `test_retries_then_succeeds_with_the_same_key`. It checks the waits, and that every try sent the same key."
+    ],
+    "code": {
+     "lang": "bash",
+     "title": "Terminal: step 3",
+     "src": "cp ../project/starter/client.py src/billsum/\ncp ../project/starter/tests/test_client.py tests/\nuv run pytest tests/test_client.py -q\n",
+     "run": ""
+    },
+    "expect": "`4 passed`. When the retry test fails and shows `waits` as `[]`, the code called `time.sleep` in place of the `sleep` parameter."
+   }
+  },
+  {
+   "h": "Step 4: the command line and a real run",
+   "body": "`cli.py` uses `argparse`, the parser for command-line arguments in the standard library. It takes one positional `file`, a `--json` flag, `--post URL` and `--timeout`. `main(argv)` returns an exit code. Because it takes `argv` as a parameter, tests can call `main([...])` directly.\n\nPrint problems to standard error with `print(msg, file=sys.stderr)`. Print the report to standard output with a plain `print`. Then the `--json` output stays clean for other tools.\n\nFor the key, hash the bytes of the file with `hashlib.sha256`. It turns any bytes into a fixed fingerprint of 64 characters. The same file always gives the same key, so two posts of it cannot create two summaries.\n\nCheckpoint: `uv run pytest -q` prints `9 passed`. With the fake API on, the first post prints `duplicate: False`, and the second prints `duplicate: True`, with the same id.",
+   "refs": [
+    {
+     "title": "argparse (Python docs)",
+     "url": "https://docs.python.org/3/library/argparse.html",
+     "kind": "docs"
+    },
+    {
+     "title": "http.server (Python docs)",
+     "url": "https://docs.python.org/3/library/http.server.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run it for real",
+    "minutes": 10,
+    "steps": [
+     "Start the fake API in a second tab: `cd ~/code/ai-from-zero-labs && uv run python pya/fake_api.py`.",
+     "In `pya/billsum`, run the commands below. Run the `--post` line twice.",
+     "Stop the fake API, and post once more. Then commit: `git add -A && git commit -m \"pyd7\"`."
+    ],
+    "code": {
+     "lang": "bash",
+     "title": "Terminal: step 4",
+     "src": "cp ../project/starter/cli.py src/billsum/\ncp ../project/starter/tests/test_cli.py tests/\nprintf 'from billsum.cli import main\\n\\n__all__ = [\"main\"]\\n' > src/billsum/__init__.py\nuv run pytest -q\nuv run billsum data/payments.json\nuv run billsum data/payments.json --json\nuv run billsum data/payments.json --post http://127.0.0.1:8765/summaries   # fake API running in tab 2\n",
+     "run": ""
+    },
+    "expect": "`9 passed`, the text report, then the JSON with `\"settled_total\": \"1777.45\"`. The first post prints `posted: S-0001 (duplicate: False)`, and the second `posted: S-0001 (duplicate: True)`. With the API stopped: `post failed: gave up after 3 attempts (ConnectError)`."
+   }
+  }
+ ],
+ "analogy": "Building `billsum` is like adding a small batch job to a payments platform. Read, check, add up and report are separate steps. The network call sits at the edge, behind a retry policy. You can test every step on its own, without the network. The picture breaks on scale. A real batch job also needs a scheduler, monitoring and restarts. A CLI leaves those to the person who runs it.",
+ "diagram": "<svg viewBox=\"0 0 520 180\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"cli.py reads payments.json through summary.py and models.py, prints the report, and posts it through client.py to the fake API\"><rect class=\"bx\" x=\"10\" y=\"20\" width=\"120\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"70\" y=\"45\" font-size=\"13\" text-anchor=\"middle\">payments.json</text><rect class=\"bxg\" x=\"160\" y=\"20\" width=\"110\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"215\" y=\"45\" font-size=\"13\" text-anchor=\"middle\">summary.py</text><rect class=\"bxt\" x=\"160\" y=\"100\" width=\"110\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"215\" y=\"125\" font-size=\"13\" text-anchor=\"middle\">models.py</text><rect class=\"bxo\" x=\"300\" y=\"20\" width=\"90\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"345\" y=\"45\" font-size=\"13\" text-anchor=\"middle\">cli.py</text><rect class=\"bxp\" x=\"300\" y=\"100\" width=\"90\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"345\" y=\"125\" font-size=\"13\" text-anchor=\"middle\">client.py</text><rect class=\"bx\" x=\"420\" y=\"100\" width=\"90\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"465\" y=\"125\" font-size=\"13\" text-anchor=\"middle\">fake API</text><line class=\"ln\" x1=\"132\" y1=\"40\" x2=\"156\" y2=\"40\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"215\" y1=\"62\" x2=\"215\" y2=\"96\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"272\" y1=\"40\" x2=\"296\" y2=\"40\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"345\" y1=\"62\" x2=\"345\" y2=\"96\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"392\" y1=\"120\" x2=\"416\" y2=\"120\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"455\" y=\"45\" font-size=\"11\" text-anchor=\"middle\">report</text><text class=\"ts\" x=\"465\" y=\"162\" font-size=\"11\" text-anchor=\"middle\">POST /summaries</text><text class=\"ts\" x=\"215\" y=\"162\" font-size=\"11\" text-anchor=\"middle\">validate rows</text></svg>",
+ "diagram_caption": "Each file has one job, and only `client.py` touches the network.",
+ "worked": {
+  "title": "Debug a CLI test that reads the wrong stream",
+  "steps": [
+   {
+    "say": "A teammate writes `main` and prints problems with a plain `print`. The tool looks right in Terminal, but `test_report` fails. pytest gives this report.",
+    "code": ">       assert \"skipped row 9: bad amount\" in err\nE       AssertionError: assert 'skipped row 9: bad amount' in ''",
+    "lang": "text"
+   },
+   {
+    "say": "Read both sides. The text exists, and the captured `err` is empty. The `capsys` fixture of pytest keeps stdout and stderr apart, and the test expects the problems on stderr.",
+    "code": "out, err = capsys.readouterr()   # two streams, captured separately",
+    "lang": "python"
+   },
+   {
+    "say": "The fix is one argument. Problems go to stderr, and the report stays on stdout.",
+    "code": "print(\"skipped\", message, file=sys.stderr)",
+    "lang": "python"
+   },
+   {
+    "say": "Why does it matter outside tests? With `--json`, other tools read stdout. Before the fix, a pipe into the JSON tool of Python failed with `Expecting value: line 1 column 1`, because the skip lines came first. Now it works.",
+    "code": "uv run billsum data/payments.json --json | python3 -m json.tool",
+    "lang": "bash"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "pya/billsum/src/billsum/models.py",
+   "src": "# src/billsum/models.py: the shapes of the data, checked by Pydantic\nfrom datetime import date\nfrom decimal import Decimal\nfrom typing import Literal\n\nfrom pydantic import BaseModel, Field\n\n\nclass Payment(BaseModel):\n    payment_id: str = Field(pattern=r\"^P-\\d{4}$\")\n    account: str = Field(min_length=1)\n    biller: str = Field(min_length=1)\n    amount: Decimal = Field(gt=0, decimal_places=2)      # money is Decimal, never float\n    status: Literal[\"settled\", \"pending\", \"failed\"]\n    paid_on: date | None = None\n\n\nclass Summary(BaseModel):\n    valid: int\n    invalid: int\n    settled_total: Decimal\n    by_status: dict[str, int]\n    by_biller: dict[str, Decimal]                         # settled payments only\n    largest: str | None                                  # payment_id of the biggest valid payment\n",
+   "run": ""
+  },
+  {
+   "lang": "python",
+   "title": "pya/billsum/src/billsum/summary.py",
+   "src": "# src/billsum/summary.py: load and validate the file, then compute the summary (no I/O beyond the file)\nimport json\nfrom collections import Counter\nfrom decimal import Decimal\nfrom pathlib import Path\n\nfrom pydantic import ValidationError\n\nfrom billsum.models import Payment, Summary\n\n\ndef load_payments(path: Path) -> tuple[list[Payment], list[str]]:\n    \"\"\"Return the valid payments, and one message for each row that failed validation.\"\"\"\n    rows = json.loads(path.read_text())\n    payments, problems = [], []\n    for number, row in enumerate(rows, start=1):\n        try:\n            payments.append(Payment.model_validate(row))\n        except ValidationError as e:\n            fields = sorted({str(err[\"loc\"][0]) if err[\"loc\"] else \"row\" for err in e.errors()})\n            problems.append(f\"row {number}: bad {', '.join(fields)}\")\n    return payments, problems\n\n\ndef summarize(payments: list[Payment], invalid: int = 0) -> Summary:\n    settled = [p for p in payments if p.status == \"settled\"]\n    by_biller: dict[str, Decimal] = {}\n    for p in settled:\n        by_biller[p.biller] = by_biller.get(p.biller, Decimal(\"0\")) + p.amount\n    largest = max(payments, key=lambda p: p.amount, default=None)\n    return Summary(\n        valid=len(payments),\n        invalid=invalid,\n        settled_total=sum((p.amount for p in settled), Decimal(\"0.00\")),\n        by_status=dict(sorted(Counter(p.status for p in payments).items())),\n        by_biller=dict(sorted(by_biller.items(), key=lambda kv: kv[1], reverse=True)),\n        largest=largest.payment_id if largest else None,\n    )\n",
+   "run": ""
+  },
+  {
+   "lang": "python",
+   "title": "pya/billsum/src/billsum/client.py",
+   "src": "# src/billsum/client.py: send the summary over HTTP, with a timeout, retries and an idempotency key\nimport time\n\nimport httpx\n\nfrom billsum.models import Summary\n\nRETRY_STATUS = {429, 500, 502, 503, 504}\n\n\ndef post_summary(client: httpx.Client, url: str, summary: Summary, key: str,\n                 attempts: int = 3, sleep=time.sleep) -> dict:\n    \"\"\"POST the summary and return the reply JSON. Retry timeouts, connection errors and 5xx.\n    Never retry another 4xx. Every try sends the same Idempotency-Key, so the server can drop duplicates.\"\"\"\n    body = summary.model_dump(mode=\"json\")               # Decimal becomes text, ready for JSON\n    last = \"no attempt\"\n    for attempt in range(1, attempts + 1):\n        try:\n            resp = client.post(url, json=body, headers={\"Idempotency-Key\": key})\n        except httpx.TransportError as e:\n            last = type(e).__name__\n        else:\n            if resp.status_code not in RETRY_STATUS:\n                resp.raise_for_status()                  # a 400 or 404 raises here, with no retry\n                return resp.json()\n            last = f\"HTTP {resp.status_code}\"\n        if attempt < attempts:\n            sleep(0.2 * 2 ** (attempt - 1))              # 0.2 s, then 0.4 s\n    raise RuntimeError(f\"gave up after {attempts} attempts ({last})\")\n",
+   "run": ""
+  },
+  {
+   "lang": "python",
+   "title": "pya/billsum/src/billsum/cli.py",
+   "src": "# src/billsum/cli.py: the command line: parse arguments, print the report, optionally POST it\nimport argparse\nimport hashlib\nimport sys\nfrom pathlib import Path\n\nimport httpx\n\nfrom billsum.client import post_summary\nfrom billsum.summary import load_payments, summarize\n\n\ndef build_parser() -> argparse.ArgumentParser:\n    parser = argparse.ArgumentParser(prog=\"billsum\", description=\"Summarize a JSON file of fake bill payments.\")\n    parser.add_argument(\"file\", type=Path, help=\"JSON file with a list of payments\")\n    parser.add_argument(\"--json\", action=\"store_true\", help=\"print the summary as JSON\")\n    parser.add_argument(\"--post\", metavar=\"URL\", help=\"also POST the summary to this URL\")\n    parser.add_argument(\"--timeout\", type=float, default=2.0, help=\"HTTP timeout in seconds (default: 2.0)\")\n    return parser\n\n\ndef main(argv: list[str] | None = None) -> int:\n    args = build_parser().parse_args(argv)\n    payments, problems = load_payments(args.file)\n    for message in problems:\n        print(\"skipped\", message, file=sys.stderr)       # problems go to stderr, the report to stdout\n    summary = summarize(payments, invalid=len(problems))\n\n    if args.json:\n        print(summary.model_dump_json(indent=2))\n    else:\n        print(f\"payments: {summary.valid} valid, {summary.invalid} skipped\")\n        print(f\"settled total: ${summary.settled_total:,.2f}\")\n        print(\"by status:\", \", \".join(f\"{s} {n}\" for s, n in summary.by_status.items()))\n        for biller, total in summary.by_biller.items():\n            print(f\"  {biller:<10}{total:>10,.2f}\")\n        print(f\"largest: {summary.largest}\")\n\n    if args.post:\n        key = hashlib.sha256(args.file.read_bytes()).hexdigest()[:16]   # same file, same key\n        try:\n            with httpx.Client(timeout=args.timeout) as client:\n                reply = post_summary(client, args.post, summary, key)\n        except (httpx.HTTPError, RuntimeError) as e:\n            print(f\"post failed: {e}\", file=sys.stderr)\n            return 1\n        print(f\"posted: {reply['id']} (duplicate: {reply['duplicate']})\")\n    return 0\n",
+   "run": "cd pya/billsum && uv run billsum data/payments.json"
+  },
+  {
+   "lang": "python",
+   "title": "pya/billsum/tests/test_client.py",
+   "src": "# tests/test_client.py: the HTTP client, against httpx.MockTransport (no server, no network)\nfrom decimal import Decimal\n\nimport httpx\nimport pytest\n\nfrom billsum.client import post_summary\nfrom billsum.models import Summary\n\nSUMMARY = Summary(valid=1, invalid=0, settled_total=Decimal(\"10.00\"), by_status={\"settled\": 1},\n                  by_biller={\"Power Co\": Decimal(\"10.00\")}, largest=\"P-0001\")\n\n\ndef fake_server(codes):\n    \"\"\"Answer with each code in turn (\"drop\" means a connection error) and record every request.\"\"\"\n    seen = []\n\n    def handler(request: httpx.Request) -> httpx.Response:\n        code = codes[min(len(seen), len(codes) - 1)]\n        seen.append(request)\n        if code == \"drop\":\n            raise httpx.ConnectError(\"connection refused\", request=request)\n        return httpx.Response(code, json={\"id\": \"S-0001\", \"duplicate\": False})\n    return httpx.Client(transport=httpx.MockTransport(handler)), seen\n\n\ndef test_posts_json_with_key():\n    client, seen = fake_server([201])\n    assert post_summary(client, \"http://fake/summaries\", SUMMARY, key=\"k1\") == {\"id\": \"S-0001\", \"duplicate\": False}\n    assert seen[0].headers[\"Idempotency-Key\"] == \"k1\"\n    assert b'\"settled_total\":\"10.00\"' in seen[0].content\n\n\ndef test_retries_then_succeeds_with_the_same_key():\n    client, seen = fake_server([\"drop\", 503, 201])\n    waits = []\n    post_summary(client, \"http://fake/summaries\", SUMMARY, key=\"k1\", sleep=waits.append)\n    assert len(seen) == 3 and waits == [0.2, 0.4]\n    assert {r.headers[\"Idempotency-Key\"] for r in seen} == {\"k1\"}\n\n\ndef test_never_retries_a_400():\n    client, seen = fake_server([400])\n    with pytest.raises(httpx.HTTPStatusError):\n        post_summary(client, \"http://fake/summaries\", SUMMARY, key=\"k1\", sleep=lambda s: None)\n    assert len(seen) == 1\n\n\ndef test_gives_up():\n    client, seen = fake_server([503])\n    with pytest.raises(RuntimeError, match=\"gave up after 3 attempts\"):\n        post_summary(client, \"http://fake/summaries\", SUMMARY, key=\"k1\", sleep=lambda s: None)\n    assert len(seen) == 3\n",
+   "run": "cd pya/billsum && uv run pytest -q"
+  }
+ ],
+ "kotlin": "On the JVM, the same tool is a Quarkus command-mode app with Picocli (`quarkus-picocli`). A `@Command` class has `@Parameters` for the file, and `@Option` for `--json` and `--post`. The model is a data class that Jackson reads and Bean Validation checks. The HTTP call is a REST client interface with `@Retry` and `@Timeout` from MicroProfile Fault Tolerance. The split into model, logic, client and command stays the same. Python needs fewer files and no annotation processing, and it gives up the checks at compile time in return.",
+ "mistake": "The usual mistake: `post_summary` creates its own client with `httpx.Client()`. Then no test runs without a real server, and the tests start to depend on the network. Pass the client in. Build the real client in `cli.py`, and give the tests a `MockTransport` client.",
+ "tie_in": "The file-hash idempotency key is the same idea as the idempotency keys on payment requests in your platform. A replayed file must never count twice.",
+ "task": {
+  "title": "Build billsum from an empty folder",
+  "steps": [
+   "Step 1: create `pya/billsum` with `uv init --python 3.13 --no-workspace`. Add pydantic and httpx, add pytest as dev, copy the data, and run `uv run billsum`.",
+   "Step 2: copy the model and summary starters and their tests. Type the bodies, and reach `3 passed`.",
+   "Step 3: copy the client starter and its tests. Type `post_summary`, and reach `4 passed`.",
+   "Step 4: copy the CLI starter and its tests, and replace `__init__.py`. Type `main`, and reach `9 passed`.",
+   "Run the tool three ways: the text report, `--json`, and `--post` against the fake API, twice.",
+   "Add one test of your own to `tests/test_summary.py`: for a file with only bad rows, `valid == 0` and `largest is None`.",
+   "Stretch: add a `--status settled` option that filters payments before the summary, with a test.",
+   "Compare your files with `pya/solutions/billsum/`, then commit."
+  ],
+  "hints": [
+   "When `uv run billsum` still prints the greeting after step 4, you did not replace `src/billsum/__init__.py`.",
+   "When `--post` hangs, check the timeout. `cli.py` builds the client with `httpx.Client(timeout=args.timeout)`."
+  ],
+  "done_when": "In `pya/billsum`, `uv run pytest -q` prints at least `10 passed`, and two posts of the same file return the same summary id."
+ },
+ "explain_back": {
+  "prompt": "Tell a teammate, in 3 or 4 sentences, how billsum splits into files, and why `post_summary` takes the HTTP client as a parameter. Mention the idempotency key.",
+  "answer": "billsum has one job per file. `models.py` holds the Pydantic shapes, `summary.py` checks rows and computes totals, `client.py` sends the summary, and `cli.py` reads arguments and prints. `post_summary` gets the `httpx.Client` as a parameter, so tests can pass a `MockTransport` client, and check retries without a server. It retries only timeouts, connection errors, 429 and 5xx. On every try, it sends the same idempotency key, a hash of the input file, so a retry or a second post never creates a second summary."
+ },
+ "recap": [
+  "`uv init --python 3.13 --no-workspace` makes a separate project inside the course repo.",
+  "One job per file: models, logic, HTTP client and command line.",
+  "Check each row with Pydantic, and report bad rows with no crash.",
+  "Inject the HTTP client and the sleep function, so the tests run offline and fast.",
+  "Problems go to stderr, and results to stdout. A file hash makes a stable idempotency key."
+ ],
+ "check": [
+  {
+   "q": "Your report prints the Power Co total as `175.30000000000001`. What went wrong?",
+   "options": [
+    "Somewhere, the code added the amounts as floats",
+    "Pydantic rounds Decimal values",
+    "`Counter` changed the type",
+    "`max` with `default=None` broke the sum"
+   ],
+   "answer": 0,
+   "why": "Decimal sums stay exact. Stray digits mean that a float slipped in, for example a sum that started at `0.0`, or an amount read as a float."
+  },
+  {
+   "q": "You want a test for \"a 503 gets a retry\" that runs in milliseconds. What do you need?",
+   "options": [
+    "A real server that fails on purpose",
+    "A `MockTransport` handler that answers 503 then 201, and a fake `sleep`",
+    "A longer timeout",
+    "`asyncio.gather` around the call"
+   ],
+   "answer": 1,
+   "why": "The mock answers with no network, and the injected sleep records the waits with no real wait."
+  },
+  {
+   "q": "`uv run billsum data/payments.json --json > out.json` gives a file that `json.load` cannot read. What is the likely cause?",
+   "options": [
+    "The JSON has trailing commas",
+    "The problem messages went to stdout, mixed into the JSON",
+    "Decimal values cannot become JSON",
+    "The file is too large"
+   ],
+   "answer": 1,
+   "why": "Only the report belongs on stdout. Skip messages go to stderr, so the redirected output stays valid JSON."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Ideas to take billsum further. Each one is a pattern that comes back later in the course.\n\nAsync posts. Say the tool posts one summary for each account. Then `httpx.AsyncClient` and `asyncio.gather`, with a `Semaphore`, send them at the same time, at a capped rate. Keep the same retry rules for each request.\n\nConfiguration. Read the default `--post` URL and the timeout from environment variables with `os.getenv`, as in pyd4. Then the same tool runs against different environments. Command-line flags still win.\n\nExit codes. `main` returns 1 when the post fails. Shell scripts and CI read that code. A stricter mode can also return 2 when any row is bad, so a pipeline stops on bad input.\n\nPackaging. Because `uv init` made a real package, `uv build` produces a wheel. `uv tool install .` puts `billsum` on your PATH, outside the project. Teams share small internal tools this way.\n\nWhere the LLM fits later. Swap the JSON file for free-text payment notes, and ask a model to extract each row in the shape of `Payment`. Keep everything else. The checks, the summary and the HTTP client stay exactly as they are. Most real AI features have this shape: a model call in the middle, with plain checked code around it."
+ },
+ "sources": [
+  {
+   "title": "argparse (Python docs)",
+   "url": "https://docs.python.org/3/library/argparse.html"
+  },
+  {
+   "title": "Creating projects (uv docs)",
+   "url": "https://docs.astral.sh/uv/concepts/projects/init/"
+  },
+  {
+   "title": "Transports, including MockTransport (HTTPX docs)",
+   "url": "https://www.python-httpx.org/advanced/transports"
+  }
+ ],
+ "before": [
+  {
+   "id": "pyd3",
+   "idea": "A Pydantic model checks every field when you create it, with rules such as `Field(gt=0)`. It raises one `ValidationError` that lists each bad field."
+  },
+  {
+   "id": "pyd4",
+   "idea": "`uv init` makes a project, `uv add` records a library in `pyproject.toml` and `uv.lock`, and `uv run` runs a command with the Python of the project."
+  },
+  {
+   "id": "pyd4",
+   "idea": "pytest fills in the arguments of a test by name. So a parameter called `capsys` or `tmp_path` gets that fixture."
+  },
+  {
+   "id": "pyd5",
+   "idea": "Retry only timeouts, connection errors, 429 and 5xx, with growing waits. `httpx.MockTransport` lets tests answer requests with a plain function, and no server."
+  }
+ ],
+ "iso": {
+  "intro": "A payments file goes in. Step through the four files, the two skipped rows, a post with retries, the two output streams, and the key that stops a duplicate.",
+  "learn": [
+   "Which file does which job",
+   "How uv starts a separate project",
+   "How bad rows get skipped, and good rows summed",
+   "How an injected client makes the post testable",
+   "Why problems go to stderr",
+   "How a file hash stops a duplicate"
+  ],
+  "steps": [
+   {
+    "t": "Four files, one job each",
+    "sec": 0,
+    "b": "<code>models.py</code> holds the shapes, <code>summary.py</code> the logic, <code>client.py</code> the HTTP call, and <code>cli.py</code> the arguments and the output.",
+    "c": [
+     "next",
+     "Rule",
+     "Move on only when the checkpoint passes."
+    ]
+   },
+   {
+    "t": "uv init, add, run",
+    "sec": 1,
+    "b": "<code>uv init --no-workspace</code> makes a separate project. <code>uv add</code> records pydantic and httpx, and <code>uv run billsum</code> prints the greeting.",
+    "c": [
+     "tip",
+     "Checkpoint",
+     "uv run billsum prints Hello from billsum!"
+    ]
+   },
+   {
+    "t": "Two bad rows skipped, eight summed",
+    "sec": 2,
+    "b": "Pydantic rejects rows 9 and 10. The other eight give a settled total of $1,777.45.",
+    "c": [
+     "tip",
+     "Checkpoint",
+     "3 passed for the summary tests."
+    ]
+   },
+   {
+    "t": "A post with retries, through a mock",
+    "sec": 3,
+    "b": "<code>post_summary</code> gets its client as a parameter. A <code>MockTransport</code> answers 503, then 201, and the key stays the same.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Pass the client in, and the tests never touch the network."
+    ]
+   },
+   {
+    "t": "Problems to stderr, the report to stdout",
+    "sec": 4,
+    "b": "The skip lines go to standard error. The report goes to standard output, so <code>--json</code> stays valid JSON.",
+    "c": [
+     "warn",
+     "Rule",
+     "Print problems with file=sys.stderr."
+    ]
+   },
+   {
+    "t": "The same file, the same key",
+    "sec": 4,
+    "b": "<code>hashlib.sha256</code> of the file bytes is the key. The second post gets <code>duplicate: True</code>, with the same id.",
+    "c": [
+     "tip",
+     "Analogy",
+     "A small batch job on a payments platform, with the network at the edge."
+    ]
+   }
+  ]
+ }
+}

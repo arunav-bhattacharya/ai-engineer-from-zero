@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "It runs on my Mac",
+   "text": "Picture a Friday afternoon. You push a small script that calls a payments A P I with H T T P X, an H T T P client library. A teammate clones the repo, and runs the script.\n\nThe run stops on the first import, with the error module not found for H T T P X. On your Mac, the same script runs. So what differs on theirs? ...\n\nKeep that question in mind. We come back to it at the end.\n\nThe plan for today. First, u v, the one tool that manages a Python project. Then the environment and the lock file. Then how an import finds a module. Then a guard that keeps a script quiet on import. Then settings from the environment. And last, tests with pie test."
+  },
+  {
+   "title": "One tool for the whole job",
+   "text": "On the J V M, Gradle does three jobs for you. It downloads the libraries, picks the J D K, and runs your code.\n\nOlder Python setups split that work across several tools. Pip installs a library. Venv makes an environment, and you activate it in every shell. And a requirements file lists the libraries. Forget one step, and a teammate gets a different set. In our story, you ran pip install once, on your own Mac. No file recorded it.\n\nIn this course, one tool does all three jobs: u v. Five commands cover almost everything. U v init creates a project. U v add adds a library. U v run runs a command inside the environment of the project. U v sync makes the environment match the lock file. And u v tree shows what depends on what.\n\nTwo habits follow. You never activate an environment, and you never run pip install. U v run finds the right environment by itself, every time."
+  },
+  {
+   "title": "The list, the receipt and the toolbox",
+   "text": "Think of a well-run workshop. The project file is the list of tools that the job needs. The lock file is the receipt, with exact model numbers. And the environment folder is the toolbox on the bench, filled from that receipt. U v run means: use the toolbox on this bench.\n\nNow run u v add, with the name H T T P X. Three things happen. The project file gets one line, with a lower bound for the version. The lock file gets the exact version of the library, and of every library that it needs. And the library lands in the toolbox.\n\nSo which files go into git? The list and the receipt. Never the toolbox. Lose the toolbox, and u v sync fills a new one from the receipt in seconds.\n\nThe picture breaks in one place. This toolbox also holds its own copy of Python. No real toolbox comes with its own workbench."
+  },
+  {
+   "title": "How an import finds a file",
+   "text": "Every Python file is a module. A folder of modules is a package, and an init file inside marks it as one. A Python file has no package line, as a Kotlin file has. Its folder path is its package name.\n\nPython looks for a module in a list of folders, called sys path, in order. Think of a classpath. The folder of the script comes first. Then come the libraries in the environment.\n\nThat order sets a trap. Someone saves notes in a file called J S O N dot pie, next to a script. The script imports J S O N, and gets the notes. Python three point thirteen even names the file in the error. So never give a file the name of a library that you use.\n\nAnd one more surprise for a Kotlin developer. A Kotlin import only tells the compiler about names. A Python import runs the file of the module, from top to bottom, the first time."
+  },
+  {
+   "title": "Who started me?",
+   "text": "That last fact causes real pain. Every top-level line in a module runs on import. A print, a network call or a slow setup then fires in every test that imports the module.\n\nThe fix uses a built-in name, dunder name. Through an import, it holds the dotted name of the module. When you run the file itself, it holds the text dunder main. So one line asks a simple question: did someone start me directly?\n\nPut a quick check under that guard. A direct run shows the check. An import keeps it silent. So one file serves as a library and as a small script. The guard plays the role of fun main in Kotlin."
+  },
+  {
+   "title": "Settings and secrets",
+   "text": "Settings that change from machine to machine come from environment variables, as in a twelve factor Quarkus service. The environ dict of the O S module holds them, and every value is text.\n\nTwo reads cover most needs. Get env returns a default when nobody sets the variable. Use it for an optional setting, such as a timeout. Square brackets on environ raise a key error instead. Use them for a required setting. A service that starts with a guessed value fails later, far from the cause. A key error at start-up names the variable.\n\nA dot env file lists names and values, and something must load it. In this course, a small shell tool called direnv loads it. And one rule never bends. A P I keys stay in the Mac Keychain. A dot env file holds only settings that you can read aloud."
+  },
+  {
+   "title": "Your turn",
+   "text": "Last, tests. Pie test plays the role of J unit, with less ceremony. A test is a plain function whose name starts with test. You check with a plain assert, and a failure shows both sides of the comparison. Parametrize runs one test for each row of a table. And raises passes only when the code raises the right error.\n\nYour task builds a small settings loader. Write three helpers that read text, numbers, and true or false. Then load all the settings at once, and write three tests of your own. Twelve tests guide you.\n\nSo, back to our question. Why did the script stop on the Mac of your teammate? ... Because pip install changed one machine, and no file recorded it. U v add writes the list and the receipt. U v sync fills the same toolbox on every machine. And u v run, with pie test, proves that the code works there.\n\nThank you. Next comes the lesson called Errors, H T T P and async. It makes that H T T P call safe, with errors, retries and async code."
+  }
+ ]
+}
