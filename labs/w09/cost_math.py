@@ -1,4 +1,4 @@
-# w09/cost_math.py: one agent or many? The cost math from Lesson 6, with example prices.
+# w09/cost_math.py: one agent or many? The cost math of this lesson, with example prices.
 # Run: uv run python w09/cost_math.py
 PRICE_IN, PRICE_OUT = 3.00, 15.00   # example prices: dollars per million tokens
 

@@ -19,7 +19,7 @@ MODEL = LiteLlm(
     reasoning_effort="none",   # qwen3.5 thinks by default; llm.py turns it off the same way
 )
 
-FEE_USD = 25.0   # the same fake rule as the Lesson 1 MCP server
+FEE_USD = 25.0   # the same fake rule as the w09d1 MCP server
 GRACE_DAYS = 2
 
 
