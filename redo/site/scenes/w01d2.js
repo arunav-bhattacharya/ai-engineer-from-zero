@@ -134,7 +134,7 @@
   window.LESSON_STAGE = {
     id: 'w01d2', title: 'How an LLM writes text', level: 'Beginner',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['token', '#efb041', 1], ['training text', '#5d5466', 1]],
-    viewBox: [-440, -190, 880, 372],
+    viewBox: [-465, -190, 880, 372],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

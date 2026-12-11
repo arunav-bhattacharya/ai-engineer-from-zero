@@ -130,7 +130,7 @@
   window.LESSON_STAGE = {
     id: 'w00s', title: 'Set up your Mac', level: 'Beginner',
     legend: [['request', '#f3b47f'], ['answer', '#9fd28f'], ['install', '#5d5466', 1], ['key', '#efb041', 1]],
-    viewBox: [-440, -190, 880, 392],
+    viewBox: [-449, -187, 880, 392],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

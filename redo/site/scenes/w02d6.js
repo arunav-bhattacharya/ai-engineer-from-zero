@@ -108,7 +108,7 @@
   window.LESSON_STAGE = {
     id: 'w02d6', title: 'Picking a model', level: 'Beginner',
     legend: [['request', '#f3b47f'], ['test example', '#5d5466', 1], ['candidate model', '#a9c5e8', 1]],
-    viewBox: [-400, -200, 830, 345],
+    viewBox: [-351, -185, 830, 345],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

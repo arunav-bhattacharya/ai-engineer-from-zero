@@ -159,7 +159,7 @@
   window.LESSON_STAGE = {
     id: 'pyd5', title: 'Errors, HTTP and async', level: 'Beginner',
     legend: [['a call', '#f3b47f'], ['a good answer', '#9fd28f'], ['an error', '#e5534b', 1], ['data in', '#efb041', 1]],
-    viewBox: [-440, -190, 880, 372],
+    viewBox: [-383, -181, 880, 372],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

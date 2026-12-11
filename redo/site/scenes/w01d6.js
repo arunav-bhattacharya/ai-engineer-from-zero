@@ -135,7 +135,7 @@
   window.LESSON_STAGE = {
     id: 'w01d6', title: 'Evals in one picture', level: 'Beginner',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['output', '#efb041', 1], ['task', '#5d5466', 1]],
-    viewBox: [-440, -190, 880, 392],
+    viewBox: [-478, -190, 880, 392],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

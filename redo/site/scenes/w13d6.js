@@ -127,7 +127,7 @@
   window.LESSON_STAGE = {
     id: 'w13d6', title: 'Fix what evals found', level: 'Intermediate',
     legend: [['you', '#f3b47f'], ['suite', '#9fd28f'], ['request', '#efb041', 1], ['bad reply', '#e98b8b']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-401, -147, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -133,7 +133,7 @@
   window.LESSON_STAGE = {
     id: 'w07d4', title: 'Code checks', level: 'Intermediate',
     legend: [['answer', '#f3b47f'], ['chunk', '#efb041', 1], ['check result', '#b79ce6'], ['leak', '#e8584a', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-421, -188, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

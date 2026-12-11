@@ -190,7 +190,7 @@
   window.LESSON_STAGE = {
     id: 'w10d3', title: 'Prompt injection', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['reply', '#9fd28f'], ['model call', '#efb041', 1], ['test case', '#b79ce6'], ['attack text', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-425, -184, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

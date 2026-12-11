@@ -171,7 +171,7 @@
   window.LESSON_STAGE = {
     id: 'pyd7', title: 'Build: a bill-summary CLI', level: 'Beginner',
     legend: [['data in', '#efb041', 1], ['a request', '#f3b47f'], ['a good answer', '#9fd28f'], ['an error', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 372],
+    viewBox: [-388, -145, 880, 372],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

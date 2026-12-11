@@ -285,7 +285,7 @@
   window.LESSON_STAGE = {
     id: 'w09d9', title: 'Build a multi-agent system', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['docs or tool result', '#9fd28f'], ['ticket or note', '#b79ce6'], ['payment or save', '#5d5466', 1], ['error', '#e5534b', 1]],
-    viewBox: [-440, -232, 880, 412],
+    viewBox: [-424, -223, 880, 412],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

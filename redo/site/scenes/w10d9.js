@@ -143,7 +143,7 @@
   window.LESSON_STAGE = {
     id: 'w10d9', title: 'CI/CD: eval gates and deploy', level: 'Intermediate',
     legend: [['change or request', '#f3b47f'], ['result', '#9fd28f'], ['blocked', '#e5534b'], ['release', '#b79ce6']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-440, -177, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

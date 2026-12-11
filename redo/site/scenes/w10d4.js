@@ -176,7 +176,7 @@
   window.LESSON_STAGE = {
     id: 'w10d4', title: 'PII and privacy', level: 'Intermediate',
     legend: [['masked message', '#f3b47f'], ['reply', '#9fd28f'], ['model call', '#efb041', 1], ['stored copy', '#b79ce6'], ['full card number', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-419, -195, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

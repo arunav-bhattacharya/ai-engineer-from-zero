@@ -119,7 +119,7 @@
   window.LESSON_STAGE = {
     id: 'w01d9', title: 'Open models and fine-tuning in one picture', level: 'Beginner',
     legend: [['request', '#f3b47f'], ['answer', '#9fd28f'], ['document', '#5d5466', 1], ['weights', '#a9c5e8', 1], ['KV cache', '#f3b47f', 1]],
-    viewBox: [-440, -190, 880, 392],
+    viewBox: [-463, -197, 880, 392],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

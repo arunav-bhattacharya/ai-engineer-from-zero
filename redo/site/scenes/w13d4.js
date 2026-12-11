@@ -118,7 +118,7 @@
   window.LESSON_STAGE = {
     id: 'w13d4', title: 'Write the README', level: 'Intermediate',
     legend: [['reader', '#f3b47f'], ['numbers', '#9fd28f'], ['check', '#efb041', 1], ['broken', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-417, -176, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

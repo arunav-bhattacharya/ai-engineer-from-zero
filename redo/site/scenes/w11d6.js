@@ -221,7 +221,7 @@
   window.LESSON_STAGE = {
     id: 'w11d6', title: 'Images and audio as input', level: 'Intermediate',
     legend: [['patch or vector', '#b79ce6'], ['question or sound', '#f3b47f'], ['text back', '#9fd28f'], ['masked card number', '#efb041', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-400, -194, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

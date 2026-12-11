@@ -121,7 +121,7 @@
   window.LESSON_STAGE = {
     id: 'w13d3', title: 'Deploy', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['model call', '#efb041', 1], ['key', '#b79ce6'], ['blocked', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-415, -163, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

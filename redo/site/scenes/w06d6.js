@@ -131,7 +131,7 @@
   window.LESSON_STAGE = {
     id: 'w06d6', title: 'Build: improve your bot', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['prompt', '#efb041', 1], ['chunk list', '#e8834d', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-451, -182, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

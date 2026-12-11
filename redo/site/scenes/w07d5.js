@@ -138,7 +138,7 @@
   window.LESSON_STAGE = {
     id: 'w07d5', title: 'LLM as judge', level: 'Intermediate',
     legend: [['answer', '#f3b47f'], ['chunk', '#efb041', 1], ['verdict', '#b79ce6'], ['your label', '#9fd28f']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-419, -188, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -148,7 +148,7 @@
   window.LESSON_STAGE = {
     id: 'w03d5', title: 'Errors, retries, rate limits', level: 'Beginner',
     legend: [['note or alert', '#efb041', 1], ['request', '#f3b47f'], ['reply', '#9fd28f'], ['error', '#e5534b', 1], ['slot', '#b79ce6'], ['case write', '#5d5466', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-433, -168, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

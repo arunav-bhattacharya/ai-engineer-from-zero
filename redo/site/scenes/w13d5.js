@@ -120,7 +120,7 @@
   window.LESSON_STAGE = {
     id: 'w13d5', title: 'Demo notes', level: 'Intermediate',
     legend: [['viewer', '#f3b47f'], ['script', '#9fd28f'], ['recording', '#efb041', 1], ['key', '#b79ce6']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-420, -176, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

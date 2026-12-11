@@ -200,7 +200,7 @@
   window.LESSON_STAGE = {
     id: 'w11d4', title: 'LoRA (intuition)', level: 'Intermediate',
     legend: [['input', '#f3b47f'], ['output', '#9fd28f'], ['training example', '#b79ce6'], ['weights written', '#5d5466', 1], ['wrong base', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-422, -190, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

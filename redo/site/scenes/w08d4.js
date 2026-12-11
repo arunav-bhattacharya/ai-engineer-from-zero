@@ -141,7 +141,7 @@
   window.LESSON_STAGE = {
     id: 'w08d4', title: 'Workflow or agent?', level: 'Intermediate',
     legend: [['email', '#f3b47f'], ['reply', '#9fd28f'], ['lookup', '#b79ce6'], ['label or result', '#efb041', 1], ['pushy email', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-429, -194, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

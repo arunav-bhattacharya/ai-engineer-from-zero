@@ -175,7 +175,7 @@
   window.LESSON_STAGE = {
     id: 'w05d3', title: 'Embedding models', level: 'Beginner',
     legend: [['chunk', '#b3d79f'], ['question', '#f3b47f'], ['vector', '#b79ce6'], ['wrong match', '#f2a7a0']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-399, -188, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -137,7 +137,7 @@
   window.LESSON_STAGE = {
     id: 'w03d3', title: 'Streaming', level: 'Beginner',
     legend: [['question', '#f3b47f'], ['reply piece', '#9fd28f'], ['whole reply', '#e8834d', 1], ['error event', '#e5534b', 1], ['history write', '#5d5466', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-440, -205, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

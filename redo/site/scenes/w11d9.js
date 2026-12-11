@@ -223,7 +223,7 @@
   window.LESSON_STAGE = {
     id: 'w11d9', title: 'Dataset engineering for fine-tuning', level: 'Intermediate',
     legend: [['ticket or row', '#f3b47f'], ['clean row', '#9fd28f'], ['hash or label', '#b79ce6'], ['personal data or eval copy', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-436, -179, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

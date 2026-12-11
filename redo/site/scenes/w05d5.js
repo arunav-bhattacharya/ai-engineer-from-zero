@@ -146,7 +146,7 @@
   window.LESSON_STAGE = {
     id: 'w05d5', title: 'Similarity search', level: 'Beginner',
     legend: [['question', '#f3b47f'], ['scores', '#b79ce6'], ['chunks back', '#a9c5e8'], ['wrong chunk', '#f2a7a0']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-429, -179, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -143,7 +143,7 @@
   window.LESSON_STAGE = {
     id: 'w03d2', title: 'Messages, roles, system prompt', level: 'Beginner',
     legend: [['request', '#f3b47f'], ['reply', '#9fd28f'], ['whole history', '#e8834d', 1], ['system prompt', '#b79ce6'], ['Sam types', '#efb041', 1], ['blocked', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-434, -201, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

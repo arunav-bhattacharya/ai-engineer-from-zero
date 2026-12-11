@@ -140,7 +140,7 @@
   window.LESSON_STAGE = {
     id: 'w06d4', title: 'Citations and grounding', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['prompt', '#efb041', 1], ['chunk list', '#e8834d', 1], ['bad id', '#e5534b']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-431, -201, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

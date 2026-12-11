@@ -162,7 +162,7 @@
   window.LESSON_STAGE = {
     id: 'w05d9', title: 'Inside a vector database', level: 'Intermediate',
     legend: [['write', '#f3b47f'], ['data', '#b79ce6'], ['results', '#a9c5e8'], ['dead rows', '#f2a7a0']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-430, -183, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -149,7 +149,7 @@
   window.LESSON_STAGE = {
     id: 'w01d1', title: 'What an AI engineer does', level: 'Beginner',
     legend: [['request', '#f3b47f'], ['answer', '#9fd28f'], ['product work', '#efb041', 1], ['training data', '#5d5466', 1]],
-    viewBox: [-440, -190, 880, 392],
+    viewBox: [-440, -183, 880, 392],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

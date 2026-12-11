@@ -125,7 +125,7 @@
   window.LESSON_STAGE = {
     id: 'w02d3', title: 'Context window', level: 'Beginner',
     legend: [['system prompt', '#a9c5e8', 1], ['history and notes', '#cbbae6', 1], ['question', '#f6cd82', 1], ['reply', '#b3d79f', 1], ['overflow', '#e9a59b', 1]],
-    viewBox: [-400, -200, 830, 345],
+    viewBox: [-376, -204, 830, 345],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

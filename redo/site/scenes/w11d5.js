@@ -207,7 +207,7 @@
   window.LESSON_STAGE = {
     id: 'w11d5', title: 'Build: small fine-tune', level: 'Intermediate',
     legend: [['training row', '#b79ce6'], ['eval prompt', '#f3b47f'], ['score', '#9fd28f'], ['weights written', '#5d5466', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-414, -180, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

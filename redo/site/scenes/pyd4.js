@@ -199,7 +199,7 @@
   window.LESSON_STAGE = {
     id: 'pyd4', title: 'Projects and tooling', level: 'Beginner',
     legend: [['a command', '#f3b47f'], ['a good result', '#9fd28f'], ['an error', '#e5534b', 1], ['a file', '#efb041', 1]],
-    viewBox: [-440, -190, 880, 372],
+    viewBox: [-427, -184, 880, 372],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

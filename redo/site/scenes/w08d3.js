@@ -143,7 +143,7 @@
   window.LESSON_STAGE = {
     id: 'w08d3', title: 'The agent loop', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['tool call', '#b79ce6'], ['result', '#efb041', 1], ['error', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-406, -192, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

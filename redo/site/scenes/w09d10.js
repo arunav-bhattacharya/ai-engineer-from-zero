@@ -283,7 +283,7 @@
   window.LESSON_STAGE = {
     id: 'w09d10', title: 'Evaluating and debugging multi-agent systems', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['ticket or event', '#b79ce6'], ['payment or save', '#5d5466', 1], ['error', '#e5534b', 1]],
-    viewBox: [-440, -232, 880, 412],
+    viewBox: [-411, -227, 880, 412],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -130,7 +130,7 @@
   window.LESSON_STAGE = {
     id: 'w14d7', title: 'Final mock', level: 'Intermediate',
     legend: [['a question', '#f3b47f'], ['your scores', '#b79ce6'], ['a handoff', '#9fd28f']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-434, -180, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

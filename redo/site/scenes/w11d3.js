@@ -218,7 +218,7 @@
   window.LESSON_STAGE = {
     id: 'w11d3', title: 'When fine-tuning is worth it', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['reply', '#9fd28f'], ['passage', '#efb041', 1], ['training example', '#b79ce6'], ['cost', '#efb041']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-373, -181, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

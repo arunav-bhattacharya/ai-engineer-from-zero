@@ -134,7 +134,7 @@
   window.LESSON_STAGE = {
     id: 'w02d4', title: 'Embeddings', level: 'Beginner',
     legend: [['question', '#efb041', 1], ['help page', '#5d5466', 1], ['vector', '#b79ce6'], ['payments', '#f3b47f'], ['passwords', '#a9c5e8']],
-    viewBox: [-400, -200, 830, 345],
+    viewBox: [-359, -196, 830, 345],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

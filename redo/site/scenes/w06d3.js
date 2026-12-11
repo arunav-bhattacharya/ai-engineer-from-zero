@@ -141,7 +141,7 @@
   window.LESSON_STAGE = {
     id: 'w06d3', title: 'Query rewriting', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['prompt', '#efb041', 1], ['chunk list', '#e8834d', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-444, -204, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

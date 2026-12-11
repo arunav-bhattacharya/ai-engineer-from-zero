@@ -135,7 +135,7 @@
   window.LESSON_STAGE = {
     id: 'w01d3', title: 'Calling a model from code', level: 'Beginner',
     legend: [['request', '#f3b47f'], ['reply', '#9fd28f'], ['messages', '#efb041', 1], ['document text', '#5d5466', 1]],
-    viewBox: [-440, -190, 880, 372],
+    viewBox: [-440, -216, 880, 372],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

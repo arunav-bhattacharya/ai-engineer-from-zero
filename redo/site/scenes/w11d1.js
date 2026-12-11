@@ -205,7 +205,7 @@
   window.LESSON_STAGE = {
     id: 'w11d1', title: 'Open vs closed models', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['reply', '#9fd28f'], ['weights file', '#5d5466', 1], ['test case', '#b79ce6'], ['cost', '#efb041']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-415, -175, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

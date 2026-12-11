@@ -165,7 +165,7 @@
   window.LESSON_STAGE = {
     id: 'pyd2', title: 'Data every day', level: 'Beginner',
     legend: [['a line you run', '#f3b47f'], ['a result', '#9fd28f'], ['an error', '#e5534b', 1], ['data in', '#efb041', 1]],
-    viewBox: [-440, -190, 880, 372],
+    viewBox: [-438, -177, 880, 372],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

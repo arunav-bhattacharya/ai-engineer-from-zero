@@ -138,7 +138,7 @@
   window.LESSON_STAGE = {
     id: 'pyd6', title: 'Drills day', level: 'Beginner',
     legend: [['your code', '#efb041', 1], ['a test run', '#f3b47f'], ['a pass', '#9fd28f'], ['a slow drill', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 372],
+    viewBox: [-402, -149, 880, 372],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

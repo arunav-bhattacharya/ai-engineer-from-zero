@@ -149,7 +149,7 @@
   window.LESSON_STAGE = {
     id: 'w05d8', title: 'Shrinking vectors', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['small codes', '#b79ce6'], ['full-vector results', '#a9c5e8'], ['lost matches', '#f2a7a0']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-457, -181, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

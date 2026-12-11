@@ -118,7 +118,7 @@
   window.LESSON_STAGE = {
     id: 'w02d5', title: 'Attention (intuition only)', level: 'Beginner',
     legend: [['token', '#cbbae6'], ['the token "it"', '#f3b47f'], ['attention weight', '#9c7fd6'], ['blend of values', '#b79ce6', 1]],
-    viewBox: [-400, -200, 830, 345],
+    viewBox: [-392, -199, 830, 345],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -148,7 +148,7 @@
   window.LESSON_STAGE = {
     id: 'w14d4', title: 'Concept drill', level: 'Intermediate',
     legend: [['a card', '#f3b47f'], ['your answer', '#b79ce6'], ['a result', '#9fd28f']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-464, -193, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

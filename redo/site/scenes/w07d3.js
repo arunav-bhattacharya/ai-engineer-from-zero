@@ -127,7 +127,7 @@
   window.LESSON_STAGE = {
     id: 'w07d3', title: 'Building a test set', level: 'Intermediate',
     legend: [['test case', '#b79ce6'], ['fact from the docs', '#efb041', 1], ['question or draft', '#f3b47f']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-377, -177, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

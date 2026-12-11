@@ -135,7 +135,7 @@
   window.LESSON_STAGE = {
     id: 'w07d1', title: 'Why gut feel fails', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['test case', '#b79ce6'], ['score or output', '#efb041', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-398, -194, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -136,7 +136,7 @@
   window.LESSON_STAGE = {
     id: 'w08d9', title: 'LangGraph hands-on', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['tool call', '#efb041', 1], ['state update', '#b79ce6'], ['refused or lost', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-385, -180, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

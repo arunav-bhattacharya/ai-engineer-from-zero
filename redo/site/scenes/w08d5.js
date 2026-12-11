@@ -160,7 +160,7 @@
   window.LESSON_STAGE = {
     id: 'w08d5', title: 'Agent patterns', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['plan or tool call', '#b79ce6'], ['prompt or result', '#efb041', 1], ['wrong or rejected', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-413, -192, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

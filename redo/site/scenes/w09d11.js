@@ -225,7 +225,7 @@
   window.LESSON_STAGE = {
     id: 'w09d11', title: 'A2A: agents talking to agents (with Google ADK)', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['message or card', '#b79ce6'], ['token or input', '#5d5466', 1], ['error', '#e5534b', 1]],
-    viewBox: [-440, -232, 880, 412],
+    viewBox: [-426, -221, 880, 412],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

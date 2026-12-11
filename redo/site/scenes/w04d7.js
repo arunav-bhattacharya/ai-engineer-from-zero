@@ -128,7 +128,7 @@
   window.LESSON_STAGE = {
     id: 'w04d7', title: 'Build: ticket classifier', level: 'Beginner',
     legend: [['ticket', '#f3b47f'], ['label', '#9fd28f'], ['example', '#efb041', 1], ['bad reply', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-444, -197, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -200,7 +200,7 @@
   window.LESSON_STAGE = {
     id: 'w09d7', title: 'Review', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['message', '#efb041', 1], ['payment or log', '#5d5466', 1], ['error', '#e5534b', 1]],
-    viewBox: [-440, -232, 880, 412],
+    viewBox: [-440, -221, 880, 412],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

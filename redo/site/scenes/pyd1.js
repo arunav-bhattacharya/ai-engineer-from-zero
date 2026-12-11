@@ -156,7 +156,7 @@
   window.LESSON_STAGE = {
     id: 'pyd1', title: 'Reading Python as a Kotlin developer', level: 'Beginner',
     legend: [['a line you run', '#f3b47f'], ['a result', '#9fd28f'], ['an error', '#e5534b', 1], ['text out', '#efb041', 1]],
-    viewBox: [-440, -190, 880, 372],
+    viewBox: [-429, -188, 880, 372],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

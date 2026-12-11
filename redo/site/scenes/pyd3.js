@@ -167,7 +167,7 @@
   window.LESSON_STAGE = {
     id: 'pyd3', title: 'Types and validation', level: 'Beginner',
     legend: [['a call', '#f3b47f'], ['a checked result', '#9fd28f'], ['bad data or an error', '#e5534b', 1], ['data in', '#efb041', 1]],
-    viewBox: [-440, -190, 880, 372],
+    viewBox: [-421, -181, 880, 372],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

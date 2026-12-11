@@ -137,7 +137,7 @@
   window.LESSON_STAGE = {
     id: 'w03d7', title: 'Build: CLI chat app', level: 'Beginner',
     legend: [['question', '#efb041', 1], ['whole history', '#e8834d', 1], ['reply piece', '#9fd28f'], ['history write', '#5d5466', 1], ['error', '#e5534b', 1], ['dropped', '#fbf6ef']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-440, -179, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

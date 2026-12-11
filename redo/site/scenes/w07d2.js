@@ -128,7 +128,7 @@
   window.LESSON_STAGE = {
     id: 'w07d2', title: 'Error analysis', level: 'Intermediate',
     legend: [['trace', '#efb041', 1], ['label or note', '#b79ce6'], ['leak', '#e8584a', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-432, -188, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -138,7 +138,7 @@
   window.LESSON_STAGE = {
     id: 'w02d1', title: 'Tokens', level: 'Beginner',
     legend: [['text', '#f3b47f'], ['token IDs', '#b79ce6'], ['answer', '#9fd28f'], ['training text', '#5d5466', 1], ['card number', '#e5534b', 1]],
-    viewBox: [-390, -180, 820, 310],
+    viewBox: [-382, -178, 820, 310],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -157,7 +157,7 @@
   window.LESSON_STAGE = {
     id: 'w10d5', title: 'Cost control and model routing', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['model call', '#efb041', 1], ['trace record', '#b79ce6'], ['escalation', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-440, -170, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -221,7 +221,7 @@
   window.LESSON_STAGE = {
     id: 'w11d2', title: 'Running models locally', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['reply', '#9fd28f'], ['weights file', '#5d5466', 1], ['weight value', '#b79ce6'], ['stranger', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-418, -185, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

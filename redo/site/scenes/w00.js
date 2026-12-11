@@ -149,7 +149,7 @@
   window.LESSON_STAGE = {
     id: 'w00', title: 'The whole map, in one sitting', level: 'Beginner',
     legend: [['request', '#f3b47f'], ['answer', '#9fd28f'], ['prompt', '#efb041', 1], ['data', '#5d5466', 1]],
-    viewBox: [-440, -190, 880, 392],
+    viewBox: [-411, -190, 880, 392],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

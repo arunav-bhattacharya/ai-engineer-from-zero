@@ -150,7 +150,7 @@
   window.LESSON_STAGE = {
     id: 'w14d3', title: 'System design: agent platform', level: 'Intermediate',
     legend: [['a request', '#f3b47f'], ['a tool call', '#b79ce6'], ['a result', '#9fd28f']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-470, -182, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

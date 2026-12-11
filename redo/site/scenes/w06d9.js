@@ -154,7 +154,7 @@
   window.LESSON_STAGE = {
     id: 'w06d9', title: 'RAG beyond text: tables, SQL and images', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['prompt', '#efb041', 1], ['row sample', '#e8834d', 1], ['error', '#e5534b', 1], ['chunk', '#5d5466', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-453, -194, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -140,7 +140,7 @@
   window.LESSON_STAGE = {
     id: 'w10d10', title: 'User feedback: signals, design and traps', level: 'Intermediate',
     legend: [['question or click', '#f3b47f'], ['answer', '#9fd28f'], ['bad sign', '#e5534b'], ['to review', '#b79ce6']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-432, -163, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

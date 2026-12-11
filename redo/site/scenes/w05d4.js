@@ -151,7 +151,7 @@
   window.LESSON_STAGE = {
     id: 'w05d4', title: 'Vector databases (pgvector, Oracle)', level: 'Beginner',
     legend: [['question', '#f3b47f'], ['vector', '#b79ce6'], ['rows back', '#a9c5e8'], ['wrong road', '#f2a7a0']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-415, -176, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

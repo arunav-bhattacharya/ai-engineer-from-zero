@@ -151,7 +151,7 @@
   window.LESSON_STAGE = {
     id: 'w03d6', title: 'Cost, latency, caching', level: 'Beginner',
     legend: [['question', '#efb041', 1], ['input tokens', '#e8834d', 1], ['output tokens', '#9fd28f'], ['cached prefix', '#b79ce6'], ['batch job', '#5d5466', 1], ['cache miss', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-425, -167, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

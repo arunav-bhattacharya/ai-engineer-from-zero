@@ -150,7 +150,7 @@
   window.LESSON_STAGE = {
     id: 'w01d8', title: 'Prompts and context in one picture', level: 'Beginner',
     legend: [['system prompt', '#a9c5e8', 1], ['documents and history', '#cbbae6', 1], ['question', '#f6cd82', 1], ['schema and reply', '#b3d79f', 1], ['clash', '#f3b47f', 1]],
-    viewBox: [-400, -200, 830, 345],
+    viewBox: [-388, -193, 830, 345],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

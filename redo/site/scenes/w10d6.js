@@ -151,7 +151,7 @@
   window.LESSON_STAGE = {
     id: 'w10d6', title: 'Serving behind an API (FastAPI, Quarkus)', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['token event', '#9fd28f'], ['error event', '#e5534b'], ['log record', '#b79ce6']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-415, -181, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

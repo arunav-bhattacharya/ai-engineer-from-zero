@@ -117,7 +117,7 @@
   window.LESSON_STAGE = {
     id: 'w13d7', title: 'Ship it', level: 'Intermediate',
     legend: [['you', '#f3b47f'], ['check', '#9fd28f'], ['request', '#efb041', 1], ['leaked key', '#e98b8b']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-392, -195, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

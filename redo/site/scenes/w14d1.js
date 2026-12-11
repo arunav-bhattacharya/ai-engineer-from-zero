@@ -147,7 +147,7 @@
   window.LESSON_STAGE = {
     id: 'w14d1', title: 'How AI interviews run', level: 'Intermediate',
     legend: [['the candidate', '#f3b47f'], ['a vote', '#b79ce6'], ['a reply', '#9fd28f']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-504, -198, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

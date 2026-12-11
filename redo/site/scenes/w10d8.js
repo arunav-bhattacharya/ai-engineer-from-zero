@@ -146,7 +146,7 @@
   window.LESSON_STAGE = {
     id: 'w10d8', title: 'A chat UI with sources and streaming', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['token event', '#9fd28f'], ['stop or error', '#e5534b'], ['vote or record', '#b79ce6']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-411, -178, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

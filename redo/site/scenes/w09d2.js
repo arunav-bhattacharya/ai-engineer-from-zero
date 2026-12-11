@@ -167,7 +167,7 @@
   window.LESSON_STAGE = {
     id: 'w09d2', title: 'Build an MCP server', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['request', '#b79ce6'], ['result', '#efb041', 1], ['error', '#e5534b', 1]],
-    viewBox: [-440, -220, 880, 388],
+    viewBox: [-389, -220, 880, 388],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

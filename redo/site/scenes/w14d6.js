@@ -140,7 +140,7 @@
   window.LESSON_STAGE = {
     id: 'w14d6', title: 'Talking about your project', level: 'Intermediate',
     legend: [['the problem', '#f3b47f'], ['your story', '#b79ce6'], ['a pattern', '#9fd28f']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-394, -184, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

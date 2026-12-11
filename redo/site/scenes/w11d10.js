@@ -204,7 +204,7 @@
   window.LESSON_STAGE = {
     id: 'w11d10', title: 'KV cache blocks and FlashAttention by hand', level: 'Intermediate',
     legend: [['config or score', '#f3b47f'], ['keys and values', '#b79ce6'], ['one colour: one request', '#9fd28f']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-441, -179, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

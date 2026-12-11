@@ -135,7 +135,7 @@
   window.LESSON_STAGE = {
     id: 'w04d3', title: 'Reasoning and chain of thought', level: 'Beginner',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['code check', '#efb041', 1], ['bad input', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-422, -186, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

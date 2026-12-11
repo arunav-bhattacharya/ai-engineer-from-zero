@@ -198,7 +198,7 @@
   window.LESSON_STAGE = {
     id: 'w12d5', title: 'Add tools', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['message', '#efb041', 1], ['write', '#5d5466', 1]],
-    viewBox: [-440, -232, 880, 412],
+    viewBox: [-390, -231, 880, 412],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

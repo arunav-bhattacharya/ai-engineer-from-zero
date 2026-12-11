@@ -155,7 +155,7 @@
   window.LESSON_STAGE = {
     id: 'w14d2', title: 'System design: RAG chatbot at scale', level: 'Intermediate',
     legend: [['a message', '#f3b47f'], ['a chunk', '#b79ce6'], ['an answer', '#9fd28f']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-469, -190, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

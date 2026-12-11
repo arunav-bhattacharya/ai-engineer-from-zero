@@ -138,7 +138,7 @@
   window.LESSON_STAGE = {
     id: 'w13d2', title: 'Guardrails', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['model call', '#efb041', 1], ['blocked or harmful', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-420, -176, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

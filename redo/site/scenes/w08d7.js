@@ -137,7 +137,7 @@
   window.LESSON_STAGE = {
     id: 'w08d7', title: 'Build: 3-tool agent', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['tool call', '#efb041', 1], ['database row', '#b79ce6'], ['declined or error', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-415, -176, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

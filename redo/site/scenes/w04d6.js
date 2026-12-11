@@ -142,7 +142,7 @@
   window.LESSON_STAGE = {
     id: 'w04d6', title: 'Cutting hallucination', level: 'Beginner',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['source', '#efb041', 1], ['blocked', '#e5534b', 1]],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-429, -189, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

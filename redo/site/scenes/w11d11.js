@@ -223,7 +223,7 @@
   window.LESSON_STAGE = {
     id: 'w11d11', title: 'Long context without quadratic cost', level: 'Intermediate',
     legend: [['prompt or query', '#f3b47f'], ['a pair that is read', '#b79ce6'], ['a sink, global or random key', '#9fd28f']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-444, -183, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();
