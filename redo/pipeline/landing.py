@@ -13,7 +13,7 @@ videos watched and the audio lessons listened to (of those on the live pages), a
 that marks where the learner is. It shows for a signed-in learner, and for a visitor whose browser has progress.
 Each count is a link: the lessons go to the course map, the videos and the audio open their playlist on the last
 lesson the learner opened (app.js reads ?open=videos or ?open=audio).
-Old links such as /#w03d2 go on to /app#w03d2. Run it after live_index.py (golive.sh does).
+Old links such as /#w03d2 go on to /redo/w03d2/; Python appendix links (/#pyd1) go on to /app#pyd1. Run it after live_index.py (golive.sh does).
 usage: python3 redo/pipeline/landing.py
 """
 import html, json, pathlib
@@ -491,7 +491,7 @@ page = f"""<!doctype html>
 <html lang="en" data-theme="light" data-dfont="Comfortaa" data-tfont="Instrument Sans">
 <head>
 <meta charset="utf-8">
-<script>(function(){{var h=location.hash.slice(1);if(h&&!/^(map|how|top|progress)$/.test(h))location.replace('/app'+location.hash);
+<script>(function(){{var h=location.hash.slice(1),i=h.split(/[^a-z0-9]/)[0];if(/^(w\\d{{2}}d\\d{{1,2}}|w00s?)$/.test(i))location.replace('/redo/'+i+'/');else if(/^pyd\\d+$/.test(i))location.replace('/app#'+i);
 try{{if(localStorage.getItem('afz-theme')==='dark')document.documentElement.dataset.theme='dark'}}catch(e){{}}}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Engineer, from zero</title>

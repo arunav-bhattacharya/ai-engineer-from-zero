@@ -16,11 +16,11 @@ live = sorted(p.name for p in (WEB / "redo").iterdir() if (p / "index.html").exi
 # free.json is public: the worker serves these lessons' pages to anyone, and the main page uses it when live.json needs a sign-in
 (WEB / "redo/free.json").write_text(json.dumps([l for l in live if FREE.match(l)]) + "\n")
 
-JS = ('<script id="redo-live">(function(){var L;function go(){var i=location.hash.slice(1).split(/[^a-z0-9]/)[0];'
-      'if(L&&i&&L.indexOf(i)>=0)location.replace("redo/"+i+"/")}addEventListener("hashchange",go);'
-      'function get(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw r;return r.json()})}'
-      'get("redo/live.json").catch(function(){return get("redo/free.json")})'
-      '.then(function(a){L=a;go()},function(){})})();</script>')
+# The old course app (/app) now shows only the Python appendix (pyd*), which has no new pages yet. Any other link to it
+# goes to the new pages: a lesson id to /redo/LID/, anything else to the landing page at /.
+JS = (r'<script id="redo-live">(function(){function go(){var i=location.hash.slice(1).split(/[^a-z0-9]/)[0];'
+      r'if(/^pyd\d+$/.test(i))return;location.replace(/^(w\d{2}d\d{1,2}|w00s?)$/.test(i)?"/redo/"+i+"/":"/")}'
+      r'addEventListener("hashchange",go);go()})();</script>')
 page = (WEB / "index.html").read_text()
 page, n = re.subn(r'<script id="redo-live">.*?</script>', lambda m: JS, page, count=1, flags=re.S)
 if not n:
