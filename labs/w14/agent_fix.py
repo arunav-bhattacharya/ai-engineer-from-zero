@@ -1,5 +1,5 @@
 # w14/agent_fix.py: a tool loop with guards that do not depend on the model.
-# Run: uv run python w14/agent_fix.py   (Claude Haiku; one run costs well under a cent at example prices)
+# Run: uv run python w14/agent_fix.py   (Claude Haiku 5.5; one run costs well under a cent)
 # The fixes from the drill: a structured tool error, a step cap, repeated-call detection and a token budget.
 import json
 
@@ -9,6 +9,7 @@ MODEL = "claude-haiku-5-5"
 MAX_STEPS = 8                # model calls per run
 MAX_REPEATS = 3              # the same tool with the same input this many times means a loop
 MAX_INPUT_TOKENS = 40_000    # budget for the whole run, checked before each new call
+MAX_TOKENS = 4096            # Haiku 5.5 thinks by default, and thinking counts toward max_tokens
 SYSTEM = "You help Acme BillPay users with their payments. Use the tools. Be brief."
 
 PAYMENTS = {"PAY-0007": {"payee": "City Power", "amount_usd": 84.50, "status": "SETTLED"}}   # fake data
@@ -41,7 +42,7 @@ def agent(question):
     for step in range(1, MAX_STEPS + 1):
         if used > MAX_INPUT_TOKENS:
             return f"Stopped: budget used ({used:,} input tokens). Handing over to a person."
-        resp = client.messages.create(model=MODEL, max_tokens=1024, system=SYSTEM,
+        resp = client.messages.create(model=MODEL, max_tokens=MAX_TOKENS, system=SYSTEM,
                                       tools=TOOLS, messages=messages)
         used += resp.usage.input_tokens
         if resp.stop_reason != "tool_use":       # end_turn, max_tokens, refusal...

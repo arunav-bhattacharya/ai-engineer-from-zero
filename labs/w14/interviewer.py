@@ -22,6 +22,7 @@ if NEW:
     PROMPTS[ROUND] = NEW
 AXES = ["problem solving", "trade-offs", "reliability", "evals", "security", "communication"]
 MAX_PROBES = 6
+MAX_TOKENS = 4096   # Claude Haiku 5.5 thinks by default, and thinking counts toward max_tokens
 LOG = Path(__file__).parent / "mock_log.jsonl"   # shared with mock.py; these rows say "by": "model"
 ASK = (f"You are a senior interviewer running a {ROUND} round for an AI engineer. The question was: "
        f"{PROMPTS[ROUND]} Ask ONE short follow-up question at a time. Probe what is missing: numbers, "
@@ -50,14 +51,14 @@ for _ in range(MAX_PROBES):
     if answer.lower() == "done":
         break
     messages.append({"role": "user", "content": answer})
-    probe = chat(messages, system=ASK)
+    probe = chat(messages, system=ASK, max_tokens=MAX_TOKENS)
     messages.append({"role": "assistant", "content": probe})
     print(f"\nInterviewer: {probe}\n")
 if not messages:
     sys.exit("No answers, so nothing to score.")
 
 transcript = "\n".join(f"{m['role']}: {m['content']}" for m in messages)
-raw = chat([{"role": "user", "content": f"Question: {PROMPTS[ROUND]}\n\n{transcript}"}], system=GRADE)
+raw = chat([{"role": "user", "content": f"Question: {PROMPTS[ROUND]}\n\n{transcript}"}], system=GRADE, max_tokens=MAX_TOKENS)
 raw = raw.strip().removeprefix("```json").removesuffix("```").strip()
 try:
     result = json.loads(raw)
