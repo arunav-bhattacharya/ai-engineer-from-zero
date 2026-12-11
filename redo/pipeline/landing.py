@@ -495,7 +495,7 @@ page = f"""<!doctype html>
 <html lang="en" data-theme="light" data-dfont="Comfortaa" data-tfont="Instrument Sans">
 <head>
 <meta charset="utf-8">
-<script>(function(){{var h=location.hash.slice(1),i=h.split(/[^a-z0-9]/)[0];if(/^(w\\d{{2}}d\\d{{1,2}}|w00s?)$/.test(i))location.replace('/redo/'+i+'/');
+<script>(function(){{var h=location.hash.slice(1),i=h.split(/[^a-z0-9]/)[0];if(/^(w\\d{{2}}d\\d{{1,2}}|w00s?)$/.test(i)||{json.dumps(sorted(l for l in LIVE if l.startswith('pyd')))}.indexOf(i)>=0)location.replace('/redo/'+i+'/');
 try{{if(localStorage.getItem('afz-theme')==='dark')document.documentElement.dataset.theme='dark'}}catch(e){{}}}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Engineer, from zero</title>
