@@ -1,0 +1,236 @@
+{
+ "slug": "pyd5-errors",
+ "title": "try, else, finally, raise, and with",
+ "duration": 171.015,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 18.78,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 4.137,
+     "text": "A file of amounts arrives, and one of them says a b c."
+    },
+    {
+     "start": 4.537,
+     "end": 8.383,
+     "text": "You wrap the whole loop in one try, and catch every exception."
+    },
+    {
+     "start": 8.783,
+     "end": 13.576,
+     "text": "The bad row goes away. So does a typo in your own code, without a sound."
+    },
+    {
+     "start": 14.076,
+     "end": 18.18,
+     "text": "So how do you skip the bad row, and still see your own bugs? ..."
+    }
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR + PAIN",
+   "start": 18.78,
+   "end": 29.798,
+   "lines": [
+    {
+     "start": 19.18,
+     "end": 23.461,
+     "text": "In Kotlin, try and catch handle this, and the compiler checks nothing either."
+    },
+    {
+     "start": 23.961,
+     "end": 26.387,
+     "text": "So you reach for one big catch around everything."
+    },
+    {
+     "start": 26.787,
+     "end": 29.198,
+     "text": "And a real bug hides inside it for weeks."
+    }
+   ]
+  },
+  {
+   "id": "branches",
+   "beat": "PREDICT + SHOW",
+   "start": 29.798,
+   "end": 59.139,
+   "lines": [
+    {
+     "start": 30.198,
+     "end": 34.115,
+     "text": "Python gives try one extra branch, called else."
+    },
+    {
+     "start": 34.515,
+     "end": 43.528,
+     "text": "Try holds only the risky line. Except catches one narrow error. Else does the follow-up work. Finally runs every time."
+    },
+    {
+     "start": 43.928,
+     "end": 50.418,
+     "text": "Pause, and make a guess. A bug sits inside the follow-up work. Does the except block swallow it?"
+    },
+    {
+     "start": 52.718,
+     "end": 58.539,
+     "text": "No. The bug sits in else, outside the try. So it raises, and you see it."
+    }
+   ]
+  },
+  {
+   "id": "rental",
+   "beat": "ANALOGY + MAP",
+   "start": 59.139,
+   "end": 81.917,
+   "lines": [
+    {
+     "start": 59.539,
+     "end": 61.101,
+     "text": "Think of a rental car desk."
+    },
+    {
+     "start": 61.501,
+     "end": 67.954,
+     "text": "The desk hands you the keys. You drive. And whatever happens on the road, the car goes back to the desk."
+    },
+    {
+     "start": 68.354,
+     "end": 73.413,
+     "text": "Map it, part by part. The keys are the set-up, the code before the yield."
+    },
+    {
+     "start": 73.813,
+     "end": 75.578,
+     "text": "The drive is the with block."
+    },
+    {
+     "start": 75.978,
+     "end": 81.317,
+     "text": "And the return of the car is the finally after the yield. It runs even after a crash."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 81.917,
+   "end": 103.446,
+   "lines": [
+    {
+     "start": 82.317,
+     "end": 83.817,
+     "text": "These parts have names."
+    },
+    {
+     "start": 84.217,
+     "end": 90.671,
+     "text": "Raise throws an error, like throw in Kotlin. Your own error class takes its parent in parentheses."
+    },
+    {
+     "start": 91.071,
+     "end": 95.431,
+     "text": "Raise from chains the cause, so the traceback shows both errors."
+    },
+    {
+     "start": 95.831,
+     "end": 102.846,
+     "text": "And a context manager: an object that you use with the word with. One decorator turns a single function into one."
+    }
+   ]
+  },
+  {
+   "id": "chain",
+   "beat": "PREDICT + SHOW",
+   "start": 103.446,
+   "end": 126.043,
+   "lines": [
+    {
+     "start": 103.846,
+     "end": 107.313,
+     "text": "Now the a b c row raises your own invalid amount error."
+    },
+    {
+     "start": 107.713,
+     "end": 113.072,
+     "text": "Pause, and make a guess. Without from, what does the traceback say between the two errors?"
+    },
+    {
+     "start": 115.372,
+     "end": 120.438,
+     "text": "During the handling of the first error, another error occurred. That reads like a second bug."
+    },
+    {
+     "start": 120.838,
+     "end": 125.443,
+     "text": "With from, it says: the direct cause. Now the story reads right."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 126.043,
+   "end": 146.99,
+   "lines": [
+    {
+     "start": 126.443,
+     "end": 128.185,
+     "text": "Now, where does the picture break?"
+    },
+    {
+     "start": 128.885,
+     "end": 135.601,
+     "text": "A with block cleans up only what its own manager opened. A file that you open by hand stays open."
+    },
+    {
+     "start": 136.001,
+     "end": 141.831,
+     "text": "And else runs only when try raised nothing. Code in else has no except to protect it."
+    },
+    {
+     "start": 142.331,
+     "end": 146.39,
+     "text": "So keep each try small, and give every resource its own with."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 146.99,
+   "end": 171.015,
+   "lines": [
+    {
+     "start": 147.39,
+     "end": 152.379,
+     "text": "So, back to our question. How do you skip the bad row, and still see your bugs?"
+    },
+    {
+     "start": 153.079,
+     "end": 157.12,
+     "text": "Put only the risky line in try, and catch the narrowest error."
+    },
+    {
+     "start": 157.52,
+     "end": 161.748,
+     "text": "Raise your own error from the cause, so the traceback tells the whole story."
+    },
+    {
+     "start": 162.148,
+     "end": 164.71,
+     "text": "And let with do the clean-up, every time."
+    },
+    {
+     "start": 165.11,
+     "end": 170.415,
+     "text": "Next, the same care for the network: timeouts, retries, and calls that run together."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,156 @@
+{
+ "lesson": "pyd5",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/pyd5.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "raw_amounts holds \"84.20\", \"abc\", \"\" and \"59.99\".",
+     "say": "The file holds four amounts, and one of them says a b c."
+    },
+    {
+     "text": "try: amount = float(text). For \"abc\", float raises ValueError.",
+     "say": "The try block turns each text into a float. For a b c, float raises a value error."
+    },
+    {
+     "text": "except ValueError skips the row. else adds the good ones.",
+     "say": "The except block skips that row. The else block adds the good ones."
+    },
+    {
+     "text": "finally runs every time. The total is 144.19.",
+     "say": "And finally runs every time, error or not. The total comes out right."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Keep the try block small. Catch the narrowest error."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "class PaymentError(Exception), and class InvalidAmount(PaymentError).",
+     "say": "Define a payment error for your service, and an invalid amount error under it."
+    },
+    {
+     "text": "raise InvalidAmount(\"not a number: 'abc'\") from e",
+     "say": "Raise the invalid amount error from the value error."
+    },
+    {
+     "text": "The traceback shows both errors: the direct cause, then yours.",
+     "say": "The traceback now shows both errors, the cause and then yours."
+    },
+    {
+     "text": "Read it from the bottom up: the type and the message, then the line that raised it.",
+     "say": "Read it from the bottom up. The type and the message come first, then the line that raised it."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Kotlin twin",
+    "raise is throw, and from e is the cause argument."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "with timed(\"sleep\"): starts a timer, then runs the block.",
+     "say": "A with block starts a timer, and then runs your block."
+    },
+    {
+     "text": "The block sleeps 0.2 seconds. The clean-up prints: sleep took 200 ms.",
+     "say": "The block sleeps for a fifth of a second. The clean-up prints the time."
+    },
+    {
+     "text": "A block that raises still gets its clean-up, from the finally after yield.",
+     "say": "A block that raises still gets its clean-up, from the finally after the yield."
+    },
+    {
+     "text": "with open(path) and with httpx.Client() close in the same way.",
+     "say": "Files and H T T P clients close in the same way."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Kotlin twin",
+    "with works like use { } in Kotlin."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The fake API runs on 127.0.0.1:8765.",
+     "say": "The fake payments A P I runs on your own Mac."
+    },
+    {
+     "text": "GET /status/P-1001 → 200 {'status': 'settled'}",
+     "say": "Ask for the status of payment one thousand and one. The answer: settled."
+    },
+    {
+     "text": "GET /status/P-9999 → 404. raise_for_status() turns it into HTTPStatusError.",
+     "say": "Ask about an unknown payment, and get a four oh four. Raise for status turns it into an error."
+    },
+    {
+     "text": "A slow endpoint, with timeout=1.0 → ReadTimeout.",
+     "say": "A slow endpoint meets a timeout of one second, and you get a read timeout."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Set the timeout yourself on every client."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "attempt 1: HTTP 503. Wait 0.2 seconds.",
+     "say": "Attempt one gets a five oh three. Wait a fifth of a second."
+    },
+    {
+     "text": "attempt 2: HTTP 503. Wait 0.4 seconds.",
+     "say": "Attempt two gets another five oh three. Wait twice as long."
+    },
+    {
+     "text": "attempt 3: success: {'ok': True, 'call': 3}",
+     "say": "Attempt three succeeds."
+    },
+    {
+     "text": "A 422 answer raises at once. A bad request stays bad.",
+     "say": "A four twenty two raises at once. A bad request stays bad."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Retry only timeouts, connection errors, 429 and 5xx, with backoff and a limit."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "One by one, three calls of one second take 3.0 seconds.",
+     "say": "One by one, three calls of one second take three seconds."
+    },
+    {
+     "text": "async def fetch(...) and await client.get(...) mark the waits.",
+     "say": "An async function marks the places where it waits, with await."
+    },
+    {
+     "text": "asyncio.gather(...) starts all three. The event loop runs another call while one waits.",
+     "say": "Gather starts all three. While one call waits, the event loop runs another."
+    },
+    {
+     "text": "gather: 1.0 s, results [1.0, 1.0, 1.0]",
+     "say": "All three finish in about one second."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A cashier who serves the next customer while the first one searches for a card."
+   ]
+  }
+ ]
+}

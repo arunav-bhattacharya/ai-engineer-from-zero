@@ -1,0 +1,88 @@
+{
+ "slug": "pyd5-errors",
+ "title": "try, else, finally, raise, and with",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A file of amounts arrives, and one of them says a b c.",
+    "You wrap the whole loop in one try, and catch every exception.",
+    "The bad row goes away. So does a typo in your own code, without a sound.",
+    "So how do you skip the bad row, and still see your own bugs? ..."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "In Kotlin, try and catch handle this, and the compiler checks nothing either.",
+    "So you reach for one big catch around everything.",
+    "And a real bug hides inside it for weeks."
+   ]
+  },
+  {
+   "id": "branches",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Python gives try one extra branch, called else.",
+    "Try holds only the risky line. Except catches one narrow error. Else does the follow-up work. Finally runs every time.",
+    "Pause, and make a guess. A bug sits inside the follow-up work. Does the except block swallow it?",
+    "No. The bug sits in else, outside the try. So it raises, and you see it."
+   ]
+  },
+  {
+   "id": "rental",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a rental car desk.",
+    "The desk hands you the keys. You drive. And whatever happens on the road, the car goes back to the desk.",
+    "Map it, part by part. The keys are the set-up, the code before the yield.",
+    "The drive is the with block.",
+    "And the return of the car is the finally after the yield. It runs even after a crash."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "These parts have names.",
+    "Raise throws an error, like throw in Kotlin. Your own error class takes its parent in parentheses.",
+    "Raise from chains the cause, so the traceback shows both errors.",
+    "And a context manager: an object that you use with the word with. One decorator turns a single function into one."
+   ]
+  },
+  {
+   "id": "chain",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now the a b c row raises your own invalid amount error.",
+    "Pause, and make a guess. Without from, what does the traceback say between the two errors?",
+    "During the handling of the first error, another error occurred. That reads like a second bug.",
+    "With from, it says: the direct cause. Now the story reads right."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does the picture break?",
+    "A with block cleans up only what its own manager opened. A file that you open by hand stays open.",
+    "And else runs only when try raised nothing. Code in else has no except to protect it.",
+    "So keep each try small, and give every resource its own with."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. How do you skip the bad row, and still see your bugs?",
+    "Put only the risky line in try, and catch the narrowest error.",
+    "Raise your own error from the cause, so the traceback tells the whole story.",
+    "And let with do the clean-up, every time.",
+    "Next, the same care for the network: timeouts, retries, and calls that run together."
+   ]
+  }
+ ]
+}

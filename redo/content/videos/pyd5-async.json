@@ -1,0 +1,88 @@
+{
+ "slug": "pyd5-async",
+ "title": "Retries, then async and await on a timeline",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A support screen asks a partner A P I about three payments.",
+    "Each call takes about a second, and on a busy day the A P I answers five oh three.",
+    "The screen must answer in about a second.",
+    "So how do you get three answers in one second, and survive the failures? ..."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "In Kotlin, you reach for coroutines, and for a retry annotation in Quarkus.",
+    "In Python, three calls in a plain loop take three seconds.",
+    "And one five oh three fails the whole screen."
+   ]
+  },
+  {
+   "id": "retry",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "First, the retries. Attempt one gets a five oh three. Wait a fifth of a second.",
+    "Attempt two gets another five oh three. Wait twice as long. Attempt three succeeds.",
+    "Pause, and make a guess. A four twenty two comes back. Do you retry it?",
+    "No. A bad request stays bad. Retry only timeouts, connection errors, four twenty nine, and server errors in the five hundreds."
+   ]
+  },
+  {
+   "id": "cashier",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Now the speed. Think of a cashier at a busy shop.",
+    "A sync cashier waits while one customer searches for a card. An async cashier serves the next customer meanwhile.",
+    "Map it, part by part. The cashier is the event loop, on one thread.",
+    "Each customer is a coroutine. The search for a card is a network wait.",
+    "And the moment the cashier turns to the next customer is an await."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "These parts have names.",
+    "Async def: a function that can pause, like a suspend fun.",
+    "Await: a pause point, where the loop can run something else.",
+    "And gather: start several calls, and wait for all of them, like await all in Kotlin."
+   ]
+  },
+  {
+   "id": "gather",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now three calls of one second each, on a timeline.",
+    "One by one, they take three seconds.",
+    "Pause, and make a guess. With gather, how long do they take?",
+    "About one second. The three waits overlap."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does the picture break?",
+    "The cashier never serves two customers at the same instant. Only one coroutine runs at a time.",
+    "A blocking sleep freezes the whole shop, every coroutine at once.",
+    "And a call without await runs nothing. Python only warns you."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. Three answers in one second, through the failures?",
+    "Set a timeout, and retry only the errors that can clear, with backoff and a limit.",
+    "Then gather the three calls. The waits overlap, and the screen answers in about a second.",
+    "With return exceptions, one bad call comes back as a value, and the others survive.",
+    "Next, practice: short, timed drills."
+   ]
+  }
+ ]
+}

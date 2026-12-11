@@ -1,0 +1,236 @@
+{
+ "slug": "pyd5-async",
+ "title": "Retries, then async and await on a timeline",
+ "duration": 164.914,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 17.375,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 3.927,
+     "text": "A support screen asks a partner A P I about three payments."
+    },
+    {
+     "start": 4.327,
+     "end": 10.071,
+     "text": "Each call takes about a second, and on a busy day the A P I answers five oh three."
+    },
+    {
+     "start": 10.471,
+     "end": 12.628,
+     "text": "The screen must answer in about a second."
+    },
+    {
+     "start": 13.128,
+     "end": 16.775,
+     "text": "So how do you get three answers in one second, and survive the failures? ..."
+    }
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR + PAIN",
+   "start": 17.375,
+   "end": 31.52,
+   "lines": [
+    {
+     "start": 17.775,
+     "end": 22.931,
+     "text": "In Kotlin, you reach for coroutines, and for a retry annotation in Quarkus."
+    },
+    {
+     "start": 23.331,
+     "end": 27.729,
+     "text": "In Python, three calls in a plain loop take three seconds."
+    },
+    {
+     "start": 28.129,
+     "end": 30.92,
+     "text": "And one five oh three fails the whole screen."
+    }
+   ]
+  },
+  {
+   "id": "retry",
+   "beat": "PREDICT + SHOW",
+   "start": 31.52,
+   "end": 61.561,
+   "lines": [
+    {
+     "start": 31.92,
+     "end": 37.657,
+     "text": "First, the retries. Attempt one gets a five oh three. Wait a fifth of a second."
+    },
+    {
+     "start": 38.057,
+     "end": 44.522,
+     "text": "Attempt two gets another five oh three. Wait twice as long. Attempt three succeeds."
+    },
+    {
+     "start": 44.922,
+     "end": 49.904,
+     "text": "Pause, and make a guess. A four twenty two comes back. Do you retry it?"
+    },
+    {
+     "start": 52.204,
+     "end": 60.961,
+     "text": "No. A bad request stays bad. Retry only timeouts, connection errors, four twenty nine, and server errors in the five hundreds."
+    }
+   ]
+  },
+  {
+   "id": "cashier",
+   "beat": "ANALOGY + MAP",
+   "start": 61.561,
+   "end": 86.951,
+   "lines": [
+    {
+     "start": 61.961,
+     "end": 64.968,
+     "text": "Now the speed. Think of a cashier at a busy shop."
+    },
+    {
+     "start": 65.368,
+     "end": 72.498,
+     "text": "A sync cashier waits while one customer searches for a card. An async cashier serves the next customer meanwhile."
+    },
+    {
+     "start": 72.898,
+     "end": 77.619,
+     "text": "Map it, part by part. The cashier is the event loop, on one thread."
+    },
+    {
+     "start": 78.019,
+     "end": 82.761,
+     "text": "Each customer is a coroutine. The search for a card is a network wait."
+    },
+    {
+     "start": 83.161,
+     "end": 86.351,
+     "text": "And the moment the cashier turns to the next customer is an await."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "start": 86.951,
+   "end": 103.834,
+   "lines": [
+    {
+     "start": 87.351,
+     "end": 88.921,
+     "text": "These parts have names."
+    },
+    {
+     "start": 89.321,
+     "end": 93.36,
+     "text": "Async def: a function that can pause, like a suspend fun."
+    },
+    {
+     "start": 93.76,
+     "end": 97.483,
+     "text": "Await: a pause point, where the loop can run something else."
+    },
+    {
+     "start": 97.883,
+     "end": 103.234,
+     "text": "And gather: start several calls, and wait for all of them, like await all in Kotlin."
+    }
+   ]
+  },
+  {
+   "id": "gather",
+   "beat": "PREDICT + SHOW",
+   "start": 103.834,
+   "end": 120.649,
+   "lines": [
+    {
+     "start": 104.234,
+     "end": 107.69,
+     "text": "Now three calls of one second each, on a timeline."
+    },
+    {
+     "start": 108.09,
+     "end": 110.183,
+     "text": "One by one, they take three seconds."
+    },
+    {
+     "start": 110.583,
+     "end": 114.66,
+     "text": "Pause, and make a guess. With gather, how long do they take?"
+    },
+    {
+     "start": 116.96,
+     "end": 120.049,
+     "text": "About one second. The three waits overlap."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 120.649,
+   "end": 138.218,
+   "lines": [
+    {
+     "start": 121.049,
+     "end": 122.682,
+     "text": "Now, where does the picture break?"
+    },
+    {
+     "start": 123.382,
+     "end": 129.1,
+     "text": "The cashier never serves two customers at the same instant. Only one coroutine runs at a time."
+    },
+    {
+     "start": 129.5,
+     "end": 133.087,
+     "text": "A blocking sleep freezes the whole shop, every coroutine at once."
+    },
+    {
+     "start": 133.487,
+     "end": 137.618,
+     "text": "And a call without await runs nothing. Python only warns you."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 138.218,
+   "end": 164.914,
+   "lines": [
+    {
+     "start": 138.618,
+     "end": 143.285,
+     "text": "So, back to our question. Three answers in one second, through the failures?"
+    },
+    {
+     "start": 143.985,
+     "end": 149.588,
+     "text": "Set a timeout, and retry only the errors that can clear, with backoff and a limit."
+    },
+    {
+     "start": 150.088,
+     "end": 155.556,
+     "text": "Then gather the three calls. The waits overlap, and the screen answers in about a second."
+    },
+    {
+     "start": 155.956,
+     "end": 160.998,
+     "text": "With return exceptions, one bad call comes back as a value, and the others survive."
+    },
+    {
+     "start": 161.398,
+     "end": 164.314,
+     "text": "Next, practice: short, timed drills."
+    }
+   ]
+  }
+ ]
+}
