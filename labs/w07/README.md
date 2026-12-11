@@ -1,6 +1,6 @@
 # Week 7: Evals
 
-Run everything from the repo root (`~/code/ai-from-zero-labs`). The eval kit lives in `evals/` at the root, and it tests the Week 6 bot in `rag/` through one adapter, `evals/bot.py`. The one-off try-it scripts for this week live here in `w07/`. Open the Ollama app first, with `qwen3.5:4b` and `nomic-embed-text` pulled (`make models`, lesson w00s).
+Run everything from the repo root (`~/code/ai-from-zero-labs`). The eval kit lives in `evals/` at the root, and it tests the upgraded RAG bot in `rag/` through one adapter, `evals/bot.py`. The one-off try-it scripts for this section live here in `w07/`. Open the Ollama app first, with `qwen3.5:4b` and `nomic-embed-text` pulled (`make models`, lesson w00s).
 
 | Lesson | Files | Main command |
 |---|---|---|
@@ -14,13 +14,13 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). The eval kit liv
 
 ## Notes
 
-- `evals/bot.py` needs the Week 6 modules in `rag/` (`ask.py`, `hybrid.py`, `acl.py`, `grounded.py`, `rerank.py`, `rewrite.py`) and a built index (`uv run python rag/ingest.py`).
+- `evals/bot.py` needs the upgraded bot's modules in `rag/` (`ask.py`, `hybrid.py`, `acl.py`, `grounded.py`, `rerank.py`, `rewrite.py`) and a built index (`uv run python rag/ingest.py`).
 - The judge is local and free by default: `ollama pull gemma4:26b` (16 to 19 GB, fits in 32 GB). If memory is short, use `qwen3.5:9b` with `JUDGE_MODEL=qwen3.5:9b` in front of the command.
 - Paid judge, optional: `JUDGE_PROVIDER=claude uv run python evals/judge.py` uses Claude Sonnet 5.5. At October 2026 list prices ($2 per million input tokens, $10 per million output) a call usually costs about a quarter of a cent: 30 calibration rows cost under 10 cents. The key comes from the Keychain through direnv (lesson w00s).
 - `uv run python evals/run_evals.py --judge` judges after every case is answered, so Ollama does not swap the bot and the judge on each case.
 - CI: run `zsh evals/ci_local.sh` on your Mac first. It runs the pull-request steps of `.github/workflows/evals.yml` in the same order and stops at the first failure. The nightly CI run uses the Claude judge, because a standard GitHub runner has no GPU.
-- `evals/grid.py` rerank rows need `sentence-transformers` (Week 6, Lesson 2).
+- `evals/grid.py` rerank rows need `sentence-transformers` (lesson w06d2).
 - Generated files: `evals/outputs.jsonl`, `evals/labels.csv`, `evals/judge_*.jsonl`, `evals/judge_calibration.json`, `evals/synthetic_candidates.jsonl`, `evals/retrieval_synth.jsonl` and `evals/results/`. They hold fake data only.
 - Commit at the end of each lesson: `git add -A && git commit -m "w07d1"`.
 
-- This repo holds the final state. Week 10's `ci.yml` replaces `evals.yml`, so the Week 7 file is kept at `w07/evals.yml`. In Week 7, copy it to `.github/workflows/evals.yml`.
+- This repo holds the final state. The `ci.yml` from w10d9 replaces `evals.yml`, so the w07d7 file is kept at `w07/evals.yml`. In w07d7, copy it to `.github/workflows/evals.yml`.

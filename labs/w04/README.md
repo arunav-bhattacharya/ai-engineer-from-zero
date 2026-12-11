@@ -1,6 +1,6 @@
 # Week 4: Prompts and context
 
-Run everything from the repo root (`~/code/ai-from-zero-labs`). Every script uses `llm.py` from Week 3 and the local Ollama model `qwen3.5:4b` unless it says otherwise. Start the Ollama app first. Setup is in lesson w00s.
+Run everything from the repo root (`~/code/ai-from-zero-labs`). Every script uses `llm.py` from lesson w03d1 and the local Ollama model `qwen3.5:4b` unless it says otherwise. Start the Ollama app first. Setup is in lesson w00s.
 
 | Lesson | Files | Main command |
 |---|---|---|
@@ -15,7 +15,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Every script use
 ## Notes
 
 - Switch provider for one run: `LLM_PROVIDER=claude uv run python w04/classifier/classify.py`. Keys come from the Keychain through direnv (w00s).
-- Paid calls in this week are optional and tiny: a few Claude Haiku 5.5 calls, a few cents at most at example prices.
+- Paid calls in this section are optional and tiny: a few Claude Haiku 5.5 calls, a few cents at most at example prices.
 - `w04/ctx_cut.py` shows Ollama's 4,096-token default cutting a long prompt. If it is not cut, you already raised the context length in the Ollama app.
 - `w04/think_dial.py` sets `reasoning_effort` (`none`, `low`, `high`) on Ollama's OpenAI endpoint. `none` turns thinking off.
 - Logs (`w04/calls.jsonl`, `w04/classifier/results_*.jsonl`, `w04/notes.md`) are written next to the scripts. They hold fake data only.
