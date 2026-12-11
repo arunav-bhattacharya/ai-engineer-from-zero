@@ -190,7 +190,7 @@
       var over = c.over + rail('Do you give the agent the key of every tool?', 'violet', span(lt, .3, L[2]));
       over += col([['no raw credentials in the agent', 'mint'], ['one front door checks every call', 'mint']], 250, -64, lt, L[1] + .3, 2.2);
       over += rail('Give each agent the smallest key that does the job', 'ink', inA(lt, L[2] + .3));
-      over += fade(P({ x: 0, y: 182, text: 'next: Concept drill', tone: 'sand' }), inA(lt, L[3] + .3));
+      over += fade(P({ x: 0, y: 182, text: 'next: budgets and traces', tone: 'sand' }), inA(lt, L[3] + .3));
       var pk = loop(c.L.bg.pts, lt, .6, 99, 1.1, 'req', false, .7) + loop(c.L.gr.pts, lt, 1.4, 99, 1.1, 'req', false, .9);
       return { links: c.links, ents: c.ents, packets: pk, over: over };
     }

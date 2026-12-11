@@ -62,14 +62,15 @@ class Pgvector(Scene):
         return SC[sid]["lines"][k]["start"]
 
     def go(self, sid, k, *anims, rt=0.8):
-        # Late-lines rule: everything is drawn by the scene end minus 1.6 s. A draw due later starts early enough,
+        # Late-lines rule: everything is drawn by the scene end minus 2.0 s (latelines needs 1.6 s; frame rounding takes the rest). A draw due later starts early enough,
         # and runs no longer than the room left (at least 0.3 s).
-        last = SC[sid]["end"] - 1.65
+        last = SC[sid]["end"] - 2.0
         self.until(min(self.line(sid, k), last - rt))
         if anims:
             self.play(*anims, run_time=max(0.3, min(rt, last - self.renderer.time)))
 
     def close(self, sid):
+        self.until(SC[sid]["end"] - 2.0)
         self.until(SC[sid]["end"] - 0.55)
         if self.mobjects:
             self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.45)
@@ -145,7 +146,7 @@ class Pgvector(Scene):
         self.go(s, 3, Create(clock), FadeIn(qm), FadeIn(pz))
         sweep = Line(clock.get_center(), clock.get_top(), color=GOLD, stroke_width=4)
         self.add(sweep)
-        left = SC[s]["end"] - 0.6 - self.renderer.time
+        left = SC[s]["end"] - 2.0 - self.renderer.time
         if left > 0.3:
             self.play(Rotate(sweep, -TAU, about_point=clock.get_center()), run_time=left, rate_func=linear)
         self.close(s)
