@@ -1,0 +1,153 @@
+{
+ "lesson": "pyd2",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/pyd2.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A teammate sends bills.json: six fake bills from four billers. Which bills are open, and what is the total?",
+     "say": "A teammate sends a file of six fake bills from four billers. Which bills are open, and how much do they add up to?"
+    },
+    {
+     "text": "A list keeps values in order. items[-1] is the last item, with no size sums.",
+     "say": "A list keeps values in order. An index of minus one gives the last item, with no size sums."
+    },
+    {
+     "text": "A slice takes a piece and leaves out the stop index. card[-4:] gives the last four digits.",
+     "say": "A slice takes a piece, and leaves out the stop index. From minus four to the end gives the last four digits."
+    },
+    {
+     "text": "The data tools are a kitchen drawer: lists are spoons, dicts are jars with labels, tuples are sealed packets."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A kitchen drawer: spoons, jars, sealed packets and a bowl."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Python reads each JSON object as a dict, like MutableMap in Kotlin.",
+     "say": "Python reads each J S O N object as a dict, like a mutable map in Kotlin."
+    },
+    {
+     "text": "One bill has no status key. bill[\"status\"] raises a KeyError.",
+     "say": "One bill has no status key. Square brackets raise a key error."
+    },
+    {
+     "text": "bill.get(\"status\", \"due\") gives the default. Use it when the key is optional.",
+     "say": "The get method with a default gives the default. Use it when the key is optional."
+    },
+    {
+     "text": "A set drops duplicates. A tuple is sealed, so it can be a dict key."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "d[key] when a missing key is a bug, d.get(key, default) when it is optional."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Kotlin writes filter, then map. Python writes one comprehension."
+    },
+    {
+     "text": "Read it from the middle: for b in bills is the loop.",
+     "say": "Read it from the middle. For b in bills is the loop."
+    },
+    {
+     "text": "if b[\"status\"] == \"due\" is the filter. b[\"id\"] at the front is what each bill becomes.",
+     "say": "The if part is the filter. The part at the front is what each bill becomes."
+    },
+    {
+     "text": "Inside sum(), with no brackets, a generator adds the amounts and builds no list.",
+     "say": "Inside sum, with no brackets, a generator adds the amounts and builds no list."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Read a comprehension from the middle out."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The teammate wants the bills numbered 1 to 6 for a call with a customer.",
+     "say": "The teammate wants the bills numbered one to six, for a call with a customer."
+    },
+    {
+     "text": "enumerate(bills, start=1) gives each number with its bill. You keep no counter.",
+     "say": "Enumerate, with a start of one, gives each number with its bill. You keep no counter."
+    },
+    {
+     "text": "zip pairs two lists. A plain zip stops in silence at the shorter list.",
+     "say": "Zip pairs two lists. A plain zip stops in silence at the shorter list."
+    },
+    {
+     "text": "With strict=True, zip raises a ValueError when the lengths differ.",
+     "say": "With strict set to true, zip raises a value error when the lengths differ."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A plain zip stops in silence at the shorter list."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Largest first, please. You write bills = bills.sort().",
+     "say": "Largest first, please. You give the result of sort back to the name bills."
+    },
+    {
+     "text": "sort() changes the list in place and returns None. The list is gone.",
+     "say": "Sort changes the list in place, and returns None. Your list is gone."
+    },
+    {
+     "text": "sorted(bills, key=lambda b: b[\"amount\"], reverse=True) returns a new list.",
+     "say": "Sorted, with a key and reverse set to true, returns a new list, the largest first."
+    },
+    {
+     "text": "B-105, the Card Co bill of 1,250.00, comes first. min and max take the same key=.",
+     "say": "The card bill of twelve hundred and fifty comes first. Min and max take the same key."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "In-place methods return None. Never assign their result."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "json.loads turns the text of the file into a list of dicts.",
+     "say": "J S O N loads turns the text of the file into a list of dicts."
+    },
+    {
+     "text": "Bill(**row) unpacks each dict into a frozen dataclass.",
+     "say": "Two stars unpack each dict into a frozen dataclass called Bill."
+    },
+    {
+     "text": "The report: 5 open bills, and a total of $1,545.28.",
+     "say": "The report shows five open bills, and a total of fifteen hundred and forty-five dollars and twenty-eight cents."
+    },
+    {
+     "text": "But Bill(amount=\"oops\") goes in without a word. A dataclass does not check types.",
+     "say": "But a bill with the word oops as its amount goes in without a word. A dataclass does not check types."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A dataclass does not check its types. Pydantic does."
+   ]
+  }
+ ]
+}

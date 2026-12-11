@@ -1,0 +1,87 @@
+{
+ "slug": "pyd2-json",
+ "title": "From JSON to dicts to dataclasses, and back",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your script reads the file of bills, and the report works.",
+    "Then a teammate renames one key, from amount to total.",
+    "Your code reads the amount with get, and a default of zero.",
+    "The report now says the open bills add up to zero dollars. No error anywhere.",
+    "So how do you make the shape of a bill fail loudly? ..."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "In Kotlin, you parse J S O N into a data class. A renamed field fails at the parse, on the first line.",
+    "In Python, J S O N loads gives you plain dicts. No class, and no list of fields.",
+    "A dict takes any key. So a wrong key travels far before it hurts."
+   ]
+  },
+  {
+   "id": "load",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Start with the load. A path, read text, then J S O N loads.",
+    "Objects become dicts. Arrays become lists. Null becomes None.",
+    "Pause, and make a guess. What type does the due date get?",
+    "Plain text. J S O N has no date type. And text dates in this form still sort in the right order."
+   ]
+  },
+  {
+   "id": "form",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of sticky notes, next to a printed form.",
+    "A sticky note takes any words at all. A printed form has one box for each field, with a label.",
+    "Map it, part by part. The sticky notes are dicts. The printed form is a dataclass. Each box is a field.",
+    "Hand the form a box it does not have, and it refuses at once."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "This form has a name: a dataclass, the data class of Python.",
+    "A decorator on the line above the class writes the constructor, the string form and the equals check for you.",
+    "Frozen makes the fields read only, like val.",
+    "Two stars inside the call unpack each dict into the fields. Now the key called total raises a type error, with its name in the message."
+   ]
+  },
+  {
+   "id": "back",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "And back again. As dict turns a bill into a dict, and J S O N dumps turns that into text.",
+    "Replace gives you a copy with one field changed, like copy in Kotlin.",
+    "Pause, and make a guess. You set the status of a frozen bill directly. What happens?",
+    "A frozen instance error. The bill stays as it was."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does the form break?",
+    "The form checks the names of the boxes. It never checks what you write in them.",
+    "A bill with the word oops as its amount goes in without a word.",
+    "So keep the dataclass for data that you trust, and check the edges."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. How does the shape of a bill fail loudly?",
+    "Load the J S O N into dicts. Then unpack each dict into a frozen dataclass.",
+    "A renamed key now fails on the first line, with its name in the error.",
+    "Next, the lesson called Types and validation checks the values too."
+   ]
+  }
+ ]
+}

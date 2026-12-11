@@ -1,0 +1,432 @@
+{
+ "id": "pyd2",
+ "title": "Data every day",
+ "minutes": 42,
+ "goal": "By the end, you can load a JSON file of bills, then slice, filter, group, sort and reshape it with lists, dicts and a dataclass.",
+ "guess": {
+  "q": "`bills` is a list. You write `bills = bills.sort()`, and then you print `bills`. What do you see?",
+  "options": [
+   "The list, sorted",
+   "The list, unchanged",
+   "None",
+   "A TypeError"
+  ],
+  "answer": 2,
+  "why": "`.sort()` sorts the list in place and returns `None`, so the name now points at `None`. Use `sorted(bills)` when you want a new sorted list back."
+ },
+ "terms": [
+  {
+   "term": "List",
+   "plain": "An ordered collection that can change: `[84.2, 41.75]`. It is the same idea as `MutableList` in Kotlin."
+  },
+  {
+   "term": "Dict",
+   "plain": "Pairs of key and value: `{\"id\": \"B-101\"}`. It is like `MutableMap`, and it keeps the order in which you add keys."
+  },
+  {
+   "term": "Tuple",
+   "plain": "A fixed group of values that cannot change: `(84.2, \"USD\")`. It is like a small `Pair` or `Triple`."
+  },
+  {
+   "term": "Slice",
+   "plain": "A piece of a list or a string, written `items[start:stop]`. The slice leaves out the stop index."
+  },
+  {
+   "term": "Comprehension",
+   "plain": "One expression that builds a list, a dict or a set from a loop: `[b[\"id\"] for b in bills]`."
+  },
+  {
+   "term": "Dataclass",
+   "plain": "A class for which Python writes the boilerplate of the fields, like a `data class` in Kotlin."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Lists and slices",
+   "body": "Picture a Friday afternoon. A support teammate sends you `bills.json`, six fake bills from four billers, and asks two things. Which bills are still open, and how much do they add up to? In Kotlin, you reach for `filter`, `map` and `sumOf` without a thought. In Python, the same answer takes a few lines, once you know the tools.\n\nThose tools look familiar, and that is the trap. They have the shapes that you know, with small differences that bite. In pyd1, we read Python one swap at a time. In this lesson, we work with real data: we load that file, then we slice, filter, group, sort and reshape it.\n\nStart with the list, the everyday collection of Python. It is the same idea as `MutableList` in Kotlin. You write it with square brackets, such as `amounts = [84.2, 41.75]`, and it can grow and shrink:\n\n- `items.append(x)` adds one item.\n- `len(items)` gives the size.\n- `x in items` checks if an item is in the list.\n\nIndexes start at 0, as in Kotlin. Python adds negative indexes that count from the end, so `items[-1]` is the last item. You never write `items[items.size - 1]` again.\n\nA slice takes a piece: `items[start:stop]`. It leaves out the stop index, as `range` does. Either side can be empty, and an optional third number is the step. With `card = \"4000123412341234\"`:\n\n- `card[:4]` is `\"4000\"`, the first four characters.\n- `card[-4:]` is `\"1234\"`, the last four.\n- `items[1:3]` is items 1 and 2.\n- `items[::-1]` walks with a step of -1, so it gives a reversed copy.\n\nSlices work on strings too, and they always return a new list or string. A slice never raises an index error: `\"abc\"[:10]` is just `\"abc\"`. So a card mask fits on one line: `\"*\" * 12 + card[-4:]`. A string times a number repeats the string, as `\"*\".repeat(12)` does in Kotlin. You see this in guardrail code later in the course: the checks that keep card numbers out of prompts and logs.\n\nA list holds values in order. Next, we give each value a name, with the collection that every JSON object becomes.",
+   "refs": [
+    {
+     "title": "Data structures (Python tutorial)",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Mask a card number",
+    "minutes": 4,
+    "steps": [
+     "From the repo root, start the REPL with `uv run python`.",
+     "Type the session below by hand. The card number is a fake test number.",
+     "Now write one line yourself that shows only the first 4 and the last 4 digits, with 8 stars between them."
+    ],
+    "code": {
+     "lang": "text",
+     "title": "Python REPL: type each line by hand",
+     "src": ">>> card = \"4000123412341234\"\n>>> card[:4]\n'4000'\n>>> card[-4:]\n'1234'\n>>> \"*\" * 12 + card[-4:]\n'************1234'\n>>> amounts = [84.2, 41.75, 91.1]\n>>> amounts.append(59.99)\n>>> amounts[1:3]\n[41.75, 91.1]\n>>> amounts[::-1]\n[59.99, 91.1, 41.75, 84.2]\n>>> len(amounts), amounts[-1]\n(4, 59.99)\n",
+     "run": "uv run python"
+    },
+    "expect": "`'4000'`, `'1234'`, `'************1234'`, then `[41.75, 91.1]`, `[59.99, 91.1, 41.75, 84.2]` and `(4, 59.99)`. Your own line is `card[:4] + \"*\" * 8 + card[-4:]`, and it gives `'4000********1234'`."
+   }
+  },
+  {
+   "h": "Dicts, sets and tuples",
+   "body": "Each bill in the file is a JSON object, and Python reads each one as a dict. A dict maps keys to values, as `MutableMap` does in Kotlin: `bill = {\"id\": \"B-101\", \"biller\": \"Power Co\", \"amount\": 84.2}`. You read and write dicts in every lab. A dict keeps the order in which you add keys, as `mutableMapOf()` does.\n\nNow a bill has no `status` key. In Kotlin, `map[\"status\"]` gives null. In Python, `bill[\"status\"]` raises (throws) an error. So Python gives you two ways to read a key, and the choice matters:\n\n- `bill[\"status\"]` raises `KeyError` for a missing key, as `getValue()` does in Kotlin. Use it when a missing key is a bug.\n- `bill.get(\"status\", \"due\")` returns the default, as `getOrDefault()` does. Without a default, it returns `None`. Use it when the key is optional.\n\n**Read a key with `d[key]` when a missing key is a bug, and with `d.get(key, default)` when the key is optional.**\n\n`for key, value in bill.items():` walks over the pairs, as `for ((key, value) in bill)` does in Kotlin. `\"id\" in bill` checks the keys.\n\nA set holds unique values in no order: `{\"Power Co\", \"Net Co\"}`. `set(billers)` drops the duplicates. Empty braces `{}` make an empty dict, so an empty set is `set()`. Do not trust the order in which a set prints. Wrap it in `sorted()` when the order matters.\n\nA tuple is a fixed group of values in parentheses, such as `(84.2, \"USD\")`. You cannot change it, so a tuple can be a dict key, and a list cannot. Why? A dict finds a key by its hash, as a `HashMap` does in Kotlin. A key whose contents change gets lost. Functions often return a tuple to give back two values, and the caller unpacks them: `amount, currency = money`. One trap: a tuple with one item needs a comma, `(\"B-101\",)`.\n\nNow you can read one bill. Next, we answer the question of the teammate for all six bills at once, in one line.",
+   "refs": [
+    {
+     "title": "Dictionaries (Python tutorial)",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html#dictionaries",
+     "kind": "docs"
+    },
+    {
+     "title": "Data structures (Python tutorial)",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Read keys two ways",
+    "minutes": 4,
+    "steps": [
+     "Start the REPL from the repo root, and type the session below by hand.",
+     "Read the full `KeyError` traceback in the REPL. The last line names the missing key.",
+     "Add a key yourself with `bill[\"status\"] = \"paid\"`. Then print `bill`."
+    ],
+    "code": {
+     "lang": "text",
+     "title": "Python REPL: type each line by hand",
+     "src": ">>> bill = {\"id\": \"B-101\", \"biller\": \"Power Co\", \"amount\": 84.2}\n>>> bill[\"amount\"]\n84.2\n>>> bill.get(\"status\", \"due\")\n'due'\n>>> bill[\"status\"]\nTraceback (most recent call last):\n  ...\nKeyError: 'status'\n>>> \"id\" in bill\nTrue\n>>> billers = [\"Power Co\", \"Net Co\", \"Power Co\"]\n>>> len(set(billers)), sorted(set(billers))\n(2, ['Net Co', 'Power Co'])\n>>> money = (84.2, \"USD\")\n>>> amount, currency = money\n>>> currency\n'USD'\n",
+     "run": "uv run python"
+    },
+    "expect": "`84.2`, `'due'`, then a traceback that ends in `KeyError: 'status'`, then `True`, `(2, ['Net Co', 'Power Co'])` and `'USD'`. After you add the key, `bill` prints with `'status': 'paid'` at the end, because a dict keeps the order of its keys."
+   }
+  },
+  {
+   "h": "Comprehensions: filter and map in one line",
+   "body": "The teammate wants the ids of the bills that are due. In Kotlin, you write `bills.filter { it.status == \"due\" }.map { it.id }`. Python has no `filter` chain in lab code. It has a comprehension: one expression that builds a new collection from a loop. Lab code uses it all the time.\n\nRead it from the middle out:\n\n1. `for b in bills` is the loop.\n2. `if b[\"status\"] == \"due\"` is the filter. It is optional.\n3. `b[\"id\"]` at the front is what each item turns into.\n\nSo `[b[\"id\"] for b in bills if b[\"status\"] == \"due\"]` is `bills.filter { it.status == \"due\" }.map { it.id }`.\n\nThe brackets pick the type of the result:\n\n- `[...]` builds a list.\n- `{k: v for ...}` builds a dict.\n- `{x for ...}` builds a set.\n\nWithout brackets, inside a call such as `sum(b[\"amount\"] for b in bills)`, you get a generator. It makes the values one at a time and builds no list, as a `Sequence` does in Kotlin. Use it with `sum`, `max`, `min`, `any` and `all`. That is the second answer for the teammate: the total of the open bills, in one line.\n\nPerhaps you think, \"Then I write everything as a comprehension.\" Keep them short. When one needs two loops and two conditions, a plain `for` loop is easier to read.\n\nThe comprehension walks the items. Next, we get the index and a second list into the same walk.",
+   "refs": [
+    {
+     "title": "List comprehensions (Python tutorial)",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Filter and reshape the bills",
+    "minutes": 5,
+    "steps": [
+     "From the repo root, start the REPL, and type the session below by hand.",
+     "Write one more yourself: a list of the billers of all late bills.",
+     "Then write a dict comprehension from id to biller for the bills due in December (`b[\"due\"].startswith(\"2026-12\")`)."
+    ],
+    "code": {
+     "lang": "text",
+     "title": "Python REPL: type each line by hand",
+     "src": ">>> import json\n>>> from pathlib import Path\n>>> bills = json.loads(Path(\"pya/data/bills.json\").read_text())\n>>> [b[\"id\"] for b in bills if b[\"status\"] == \"due\"]\n['B-101', 'B-103', 'B-105', 'B-106']\n>>> {b[\"id\"]: b[\"amount\"] for b in bills if b[\"amount\"] > 80}\n{'B-101': 84.2, 'B-103': 91.1, 'B-105': 1250.0}\n>>> sorted({b[\"biller\"] for b in bills})\n['Card Co', 'Net Co', 'Power Co', 'Water Co']\n>>> round(sum(b[\"amount\"] for b in bills), 2)\n1587.03\n",
+     "run": "uv run python"
+    },
+    "expect": "`['B-101', 'B-103', 'B-105', 'B-106']`, then `{'B-101': 84.2, 'B-103': 91.1, 'B-105': 1250.0}`, the four billers in order, and `1587.03`. Your two answers give `['Net Co']` and `{'B-103': 'Power Co', 'B-106': 'Net Co'}`."
+   }
+  },
+  {
+   "h": "Unpacking, enumerate and zip",
+   "body": "Now the teammate wants a numbered list of the bills, 1 to 6, for a call with a customer. The Kotlin reflex is a counter beside the loop. Python hands you the number.\n\nFirst, unpacking. It assigns several names at once from a tuple or a list. You saw `amount, currency = money`. It has a few more forms:\n\n- `a, b = b, a` swaps two values with no temporary name.\n- `first, *rest = ids` takes the head, and the rest goes into a list.\n- `for key, value in bill.items():` unpacks each pair inside a loop.\n\nWhen you need an index, do not write `for i in range(len(items))`. Use `enumerate`. It gives you the index and the item together: `for i, bill in enumerate(bills, start=1):`. It is the `forEachIndexed` of Python.\n\n`zip` walks two lists side by side and gives pairs, as `zip` does in Kotlin. `dict(zip(ids, amounts))` builds a dict from two lists. As in Kotlin, a plain `zip` stops in silence at the shorter list, and that can hide a bug. Pass `strict=True` (Python 3.10 and later), and lists of different lengths raise a `ValueError`.\n\nInside a call, two stars unpack a dict into keyword arguments (arguments passed by name). `Bill(**row)` turns `{\"id\": \"B-101\", ...}` into `Bill(id=\"B-101\", ...)`. You use it in the last section of this lesson.\n\nThe bills have numbers now. Next, the teammate asks for the largest first, and the most common Python bug waits there.",
+   "refs": [
+    {
+     "title": "Looping techniques (Python tutorial)",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html#looping-techniques",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Unpack, number and pair",
+    "minutes": 4,
+    "steps": [
+     "In the REPL, type the session below by hand. After the `print` line, press Return on the empty `...` line to finish the loop.",
+     "Read the last error. Then change `[1, 2]` to `[1, 2, 3]`, and run that line again."
+    ],
+    "code": {
+     "lang": "text",
+     "title": "Python REPL: type each line by hand",
+     "src": ">>> ids = [\"B-101\", \"B-102\", \"B-103\"]\n>>> amounts = [84.2, 41.75, 91.1]\n>>> for i, bill_id in enumerate(ids, start=1):\n...     print(i, bill_id)\n...\n1 B-101\n2 B-102\n3 B-103\n>>> dict(zip(ids, amounts))\n{'B-101': 84.2, 'B-102': 41.75, 'B-103': 91.1}\n>>> first, *rest = ids\n>>> first, rest\n('B-101', ['B-102', 'B-103'])\n>>> a, b = 1, 2\n>>> a, b = b, a\n>>> a, b\n(2, 1)\n>>> list(zip(ids, [1, 2], strict=True))\nTraceback (most recent call last):\n  ...\nValueError: zip() argument 2 is shorter than argument 1\n",
+     "run": "uv run python"
+    },
+    "expect": "The loop prints `1 B-101`, `2 B-102` and `3 B-103`. Then the dict, `('B-101', ['B-102', 'B-103'])` and `(2, 1)`. The strict zip ends in `ValueError: zip() argument 2 is shorter than argument 1`. With three numbers, it returns three pairs."
+   }
+  },
+  {
+   "h": "Sorting with a key",
+   "body": "\"Largest first, please.\" You write `bills = bills.sort()`, and the next line fails with an odd error about `None`. Most people fall into this at least once, because Python has two ways to sort:\n\n- `sorted(items)` returns a new sorted list, and it leaves the input alone.\n- `items.sort()` sorts the list in place, and it returns `None`.\n\nSo `bills = bills.sort()` throws your list away. Python follows a habit here, and it helps to know it.\n\n**Methods that change a list in place return `None`. Never assign their result.**\n\nTo sort by a field, pass `key=`, a function that turns each item into the value to compare. A `lambda` is a one-line function with no name, as `{ it.amount }` is in Kotlin:\n\n- `sorted(bills, key=lambda b: b[\"amount\"])` sorts by amount, the smallest first.\n- Add `reverse=True` for the largest first, as with `sortedByDescending`.\n- Return a tuple to sort by several fields: `key=lambda b: (b[\"status\"], b[\"due\"])`.\n\nTuples compare item by item, so the second field breaks ties in the first. `min` and `max` take the same `key=`, and often that is all you need. ISO dates such as `2026-11-05` sort correctly as plain text.\n\nThe answers are right now, but they live in memory as loose dicts. Next, we read the file properly, and we give each bill a shape of its own.",
+   "refs": [
+    {
+     "title": "Sorting techniques (Python HOWTO)",
+     "url": "https://docs.python.org/3/howto/sorting.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Sort the bills three ways",
+    "minutes": 4,
+    "steps": [
+     "In the REPL, from the repo root, type the session below by hand.",
+     "Write one sort yourself: the ids sorted by biller name, then by amount with the largest first. Hint: negate the amount inside the tuple."
+    ],
+    "code": {
+     "lang": "text",
+     "title": "Python REPL: type each line by hand",
+     "src": ">>> import json\n>>> from pathlib import Path\n>>> bills = json.loads(Path(\"pya/data/bills.json\").read_text())\n>>> [b[\"id\"] for b in sorted(bills, key=lambda b: b[\"amount\"], reverse=True)][:3]\n['B-105', 'B-103', 'B-101']\n>>> [b[\"id\"] for b in sorted(bills, key=lambda b: (b[\"status\"], b[\"due\"]))]\n['B-101', 'B-105', 'B-106', 'B-103', 'B-104', 'B-102']\n>>> max(bills, key=lambda b: b[\"amount\"])[\"biller\"]\n'Card Co'\n>>> amounts = [91.1, 41.75, 84.2]\n>>> result = amounts.sort()\n>>> print(result)\nNone\n>>> amounts\n[41.75, 84.2, 91.1]\n",
+     "run": "uv run python"
+    },
+    "expect": "`['B-105', 'B-103', 'B-101']`, then `['B-101', 'B-105', 'B-106', 'B-103', 'B-104', 'B-102']`, then `'Card Co'`, `None` and the sorted amounts. Your answer, `key=lambda b: (b[\"biller\"], -b[\"amount\"])`, gives `['B-105', 'B-104', 'B-106', 'B-103', 'B-101', 'B-102']`."
+   }
+  },
+  {
+   "h": "JSON files and dataclasses",
+   "body": "So far, the bills sat in the REPL. Now the script reads them from the file, and the shape of a bill starts to travel through your code. Loose dicts get risky here.\n\nThe `json` module turns text into Python data and back. A module is a file of code that you load by name, here with `import json` (pyd4 covers imports). JSON objects become dicts, arrays become lists, and `null` becomes `None`. You need four functions:\n\n- `json.loads(text)` and `json.dumps(obj)` work on strings.\n- `json.load(f)` and `json.dump(obj, f)` work on open files, the objects that `open()` gives you.\n\n`pathlib` is the standard module for file paths. Its `Path` works like `java.nio.file.Path` in Java. With it, `json.loads(path.read_text())` reads a whole file in one line. `__file__` holds the path of the file in which it is written, so `Path(__file__).parent` is the folder of that file. Find data files from there, and the script works from any folder. `json.dumps(obj, indent=2)` prints the JSON with indents.\n\nDicts are fine for a quick script. When the same shape travels through your code, give it a class. A dataclass is the `data class` of Python. You put `@dataclass` on the line above `class Bill:`, and you list one field per line with its type, such as `amount: float`.\n\nThe `@` line is a decorator: a function that takes the class and adds code to it. It looks like a Kotlin annotation, and it runs. Python then writes `__init__`, `__repr__` and `__eq__` for you: the constructor, `toString` and `equals`. Three habits go with it:\n\n- `@dataclass(frozen=True)` makes the fields read-only, like `val`.\n- `dataclasses.replace(bill, status=\"paid\")` is the `copy(status = \"paid\")` of Kotlin.\n- `dataclasses.asdict(bill)` turns it back into a dict for `json.dumps`.\n\nNow the limit. A dataclass does not check its types. `Bill(amount=\"oops\")` goes in without a word. pyd3 fixes that with Pydantic.\n\nThe teammate has the answer: the open bills, their total, and a clean list of `Bill` objects. The task below asks you to write these functions yourself. Next, in pyd3, we make the shape of a bill check itself.",
+   "refs": [
+    {
+     "title": "json: JSON encoder and decoder (Python docs)",
+     "url": "https://docs.python.org/3/library/json.html",
+     "kind": "docs"
+    },
+    {
+     "title": "dataclasses (Python docs)",
+     "url": "https://docs.python.org/3/library/dataclasses.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "From JSON to a report and to objects",
+    "minutes": 5,
+    "steps": [
+     "Run `uv run python pya/bills_report.py`. Match each line to the code that printed it.",
+     "Run `uv run python pya/bill.py`.",
+     "In `pya/bill.py`, try to change a frozen field: add `first.status = \"late\"` at the end, and run it again. Read the error, then delete the line.",
+     "Open `pya/data/bills.json`, add a seventh fake bill for `Water Co`, and run the report again."
+    ],
+    "expect": "The report prints `6 bills loaded`, `open: 5, total $1,545.28`, four billers with `Card Co     1,250.00` first, and `latest due: B-103 2026-12-05`. `bill.py` prints the first Bill, `False paid due` and its JSON. The frozen field raises `dataclasses.FrozenInstanceError: cannot assign to field 'status'`."
+   }
+  }
+ ],
+ "analogy": "The data tools of Python are a well-kept kitchen drawer. Map it part by part. Lists are the everyday spoons. Dicts are jars with labels. Tuples are sealed packets that you cannot refill. Sets are the bowl into which you tip things to remove duplicates. Comprehensions are the habit to grab exactly what you need in one move. The picture breaks at one point. A drawer does not care what goes in each jar, and neither does a dict. So Python finds a typo in a key only when that line runs.",
+ "diagram": "<svg viewBox=\"0 0 520 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"JSON text is loaded into a list of dicts, filtered by a comprehension, sorted, and turned into dataclass objects\"><rect class=\"bx\" x=\"10\" y=\"50\" width=\"100\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"60\" y=\"77\" font-size=\"13\" text-anchor=\"middle\">bills.json</text><rect class=\"bxt\" x=\"140\" y=\"50\" width=\"104\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"192\" y=\"77\" font-size=\"13\" text-anchor=\"middle\">list of dicts</text><rect class=\"bxg\" x=\"274\" y=\"50\" width=\"108\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"328\" y=\"77\" font-size=\"13\" text-anchor=\"middle\">comprehension</text><rect class=\"bxo\" x=\"412\" y=\"50\" width=\"98\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"461\" y=\"77\" font-size=\"13\" text-anchor=\"middle\">sorted(key=)</text><line class=\"ln\" x1=\"112\" y1=\"72\" x2=\"136\" y2=\"72\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"246\" y1=\"72\" x2=\"270\" y2=\"72\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"384\" y1=\"72\" x2=\"408\" y2=\"72\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"60\" y=\"114\" font-size=\"11\" text-anchor=\"middle\">json.loads</text><text class=\"ts\" x=\"192\" y=\"114\" font-size=\"11\" text-anchor=\"middle\">get, items</text><text class=\"ts\" x=\"328\" y=\"114\" font-size=\"11\" text-anchor=\"middle\">filter and map</text><text class=\"ts\" x=\"461\" y=\"114\" font-size=\"11\" text-anchor=\"middle\">order by fields</text><rect class=\"bxp\" x=\"140\" y=\"126\" width=\"104\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"192\" y=\"149\" font-size=\"13\" text-anchor=\"middle\">Bill(**row)</text><line class=\"lnd\" x1=\"192\" y1=\"96\" x2=\"192\" y2=\"122\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"320\" y=\"149\" font-size=\"11\" text-anchor=\"middle\">typed objects</text><text class=\"t\" x=\"260\" y=\"28\" font-size=\"13\" text-anchor=\"middle\">One file, four steps</text></svg>",
+ "diagram_caption": "Most lab code loads JSON into lists and dicts, reshapes it with a comprehension, and sorts it.",
+ "worked": {
+  "title": "Find possible duplicate payments",
+  "steps": [
+   {
+    "say": "A support teammate asks: do some bills have the same biller and the same amount? Those can be duplicate charges. You want each group of matching ids. Start with a load of the bills, as before.",
+    "code": "import json\nfrom pathlib import Path\nbills = json.loads(Path(\"pya/data/bills.json\").read_text())",
+    "lang": "python"
+   },
+   {
+    "say": "Pick the key. Two fields together name a group, so the key is a tuple `(biller, amount)`. A tuple can be a dict key, because it cannot change. A list cannot, and Python says so.",
+    "code": ">>> {[\"Net Co\", 59.99]: 1}\nTraceback (most recent call last):\n  ...\nTypeError: unhashable type: 'list'",
+    "lang": "text"
+   },
+   {
+    "say": "Group the ids. `setdefault` returns the list for a key, and it makes an empty one the first time. It is the `getOrPut` of Kotlin. One pass over the bills fills every group.",
+    "code": "groups = {}\nfor b in bills:\n    key = (b[\"biller\"], b[\"amount\"])\n    groups.setdefault(key, []).append(b[\"id\"])",
+    "lang": "python"
+   },
+   {
+    "say": "Keep only the groups with more than one id, with a dict comprehension. Then unpack the tuple key in the `for` line, and print each group.",
+    "code": "dupes = {k: ids for k, ids in groups.items() if len(ids) > 1}\nfor (biller, amount), ids in dupes.items():\n    print(f\"{biller} {amount:.2f}: {', '.join(ids)}\")\n# Net Co 59.99: B-104, B-106",
+    "lang": "python"
+   },
+   {
+    "say": "Read the result like an engineer. B-104 and B-106 have different due dates, so they are monthly bills and not duplicates. The code finds candidates, and a rule or a person decides. Add the due month to the key, and this false alarm goes away."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "pya/bills_report.py",
+   "src": "# pya/bills_report.py: load bills from JSON, group them, sort them, print a report (pyd2)\nimport json\nfrom pathlib import Path\n\nDATA = Path(__file__).parent / \"data\" / \"bills.json\"\n\nbills = json.loads(DATA.read_text())           # a list of dicts\nprint(f\"{len(bills)} bills loaded\")\n\nopen_bills = [b for b in bills if b[\"status\"] != \"paid\"]\ntotal_open = sum(b[\"amount\"] for b in open_bills)\nprint(f\"open: {len(open_bills)}, total ${total_open:,.2f}\")\n\nby_biller = {}\nfor b in bills:\n    by_biller[b[\"biller\"]] = by_biller.get(b[\"biller\"], 0) + b[\"amount\"]\n\nfor biller, total in sorted(by_biller.items(), key=lambda kv: kv[1], reverse=True):\n    print(f\"{biller:<10}{total:>10,.2f}\")\n\nlatest = max(bills, key=lambda b: b[\"due\"])    # ISO dates sort correctly as text\nprint(\"latest due:\", latest[\"id\"], latest[\"due\"])\n",
+   "run": "uv run python pya/bills_report.py"
+  },
+  {
+   "lang": "python",
+   "title": "pya/bill.py",
+   "src": "# pya/bill.py: the same bills as dataclass objects (pyd2)\nimport json\nfrom dataclasses import asdict, dataclass, replace\nfrom pathlib import Path\n\n\n@dataclass(frozen=True)            # frozen: like a Kotlin data class with only val fields\nclass Bill:\n    id: str\n    biller: str\n    amount: float\n    due: str\n    status: str = \"due\"            # a default value, as in Kotlin\n\n\ndef load_bills(path):\n    rows = json.loads(Path(path).read_text())\n    return [Bill(**row) for row in rows]       # ** spreads a dict into keyword arguments\n\n\nbills = load_bills(Path(__file__).parent / \"data\" / \"bills.json\")\nfirst = bills[0]\nprint(first)\n\npaid = replace(first, status=\"paid\")           # like Kotlin's copy(status = \"paid\")\nprint(paid == first, paid.status, first.status)\nprint(json.dumps(asdict(paid)))\n",
+   "run": "uv run python pya/bill.py"
+  }
+ ],
+ "kotlin": "Most of this lesson maps to the Kotlin collection functions that you already use:\n\n```kotlin\nval open = bills.filter { it.status != \"paid\" }      // [b for b in bills if b[\"status\"] != \"paid\"]\nval ids = open.map { it.id }                         // [b[\"id\"] for b in open]\nval total = open.sumOf { it.amount }                 // sum(b[\"amount\"] for b in open)\nval byId = bills.associateBy { it.id }               // {b[\"id\"]: b for b in bills}\nval byBiller = bills.groupBy { it.biller }           // a loop with setdefault, or itertools\nval top = bills.sortedByDescending { it.amount }     // sorted(bills, key=..., reverse=True)\nbills.forEachIndexed { i, b -> println(\"$i ${b.id}\") }  // for i, b in enumerate(bills)\nval paid = bill.copy(status = \"paid\")               // replace(bill, status=\"paid\")\nval (amount, currency) = 84.2 to \"USD\"              // amount, currency = (84.2, \"USD\")\n```\n\nKotlin reads data with kotlinx.serialization or Jackson into data classes, and a missing field fails when the parse runs. `json.loads` in Python gives dicts with no types, so a missing field fails later, at the line that reads it. pyd3 closes that gap.",
+ "mistake": "The usual mistake: you write `bills = bills.sort()` or `total = items.append(x)`. Methods that change a list in place return `None`. So the name now holds `None`, and the next line fails far from the real bug. To avoid it:\n\n1. Use `sorted(bills)` when you want a new list.\n2. Call `bills.sort()` on a line of its own.\n3. When a name is `None` by surprise, look for an in-place method above it.",
+ "tie_in": "A group by `(biller, amount)` is the same idea as a composite key in `GROUP BY biller, amount` in Oracle. When the data lives in a database, do the grouping in SQL. Use Python for the small reshaping after it.",
+ "task": {
+  "title": "Exercise set 2: work with the bills",
+  "steps": [
+   "Open `pya/exercises/ex2.py`, and read the docstrings. The tests use the bills from `pya/data/bills.json`.",
+   "Run `uv run pytest pya/exercises/test_ex2.py -q`, and see 7 tests fail.",
+   "Type `mask` and `count_by_status` by hand. Run the tests after each one.",
+   "Write `total_open` and `index_by_id`, each as a single expression: a generator in `sum()` and a dict comprehension.",
+   "Write `top` with `sorted(key=...)`. Ties must go to the smaller id, so think about the key tuple.",
+   "Write `pairs` with `zip`. Make lists of different lengths raise `ValueError`.",
+   "Write `load` so that it returns a list of `Bill` objects. Use `Path.read_text`, `json.loads` and `**row`.",
+   "Compare with `pya/solutions/ex2.py`. Then commit: `git add -A && git commit -m \"pyd2\"`."
+  ],
+  "hints": [
+   "For the largest first with ties by id, negate the number inside the tuple: `key=lambda b: (-b[\"amount\"], b[\"id\"])`.",
+   "`load` gets a `Path` object, so `path.read_text()` works directly."
+  ],
+  "done_when": "All 7 tests in `test_ex2.py` pass, and `total_open` and `index_by_id` are one line each."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate how you load a JSON file of bills and list the open bill ids, the largest first.",
+  "answer": "`json.loads(path.read_text())` turns the file into a list of dicts. A list comprehension with a filter, `[b for b in bills if b[\"status\"] != \"paid\"]`, keeps the open ones. `sorted(open_bills, key=lambda b: b[\"amount\"], reverse=True)` orders them by amount, the largest first, and returns a new list. A last comprehension picks out the ids. If the shape travels further, I turn each row into a dataclass with `Bill(**row)`."
+ },
+ "recap": [
+  "A slice `items[start:stop]` leaves out the stop index. `card[-4:]` is the last four characters.",
+  "Use `d[key]` when a missing key is a bug, and `d.get(key, default)` when the key is optional.",
+  "Comprehensions replace `filter` and `map`. A generator inside `sum()` builds no list.",
+  "`enumerate` gives the index and the item. `zip(..., strict=True)` pairs lists and catches length bugs.",
+  "`sorted(items, key=...)` returns a new list. `.sort()` returns `None`.",
+  "`json.loads` gives dicts with no types. A frozen dataclass with `replace()` is the data class of Kotlin with `copy()`."
+ ],
+ "check": [
+  {
+   "q": "`ids = [\"B-1\", \"B-2\", \"B-3\", \"B-4\", \"B-5\"]`. What is `ids[1:-1]`?",
+   "options": [
+    "`[\"B-1\", \"B-2\", \"B-3\", \"B-4\"]`",
+    "`[\"B-2\", \"B-3\", \"B-4\"]`",
+    "`[\"B-2\", \"B-3\", \"B-4\", \"B-5\"]`",
+    "An IndexError"
+   ],
+   "answer": 1,
+   "why": "The slice starts at index 1 and stops before the last item, so it drops the first item and the last item."
+  },
+  {
+   "q": "You need the three oldest unpaid bills by due date. Which line does it?",
+   "options": [
+    "`sorted(b for b in bills if b[\"status\"] != \"paid\")[:3]`",
+    "`bills.sort(key=lambda b: b[\"due\"])[:3]`",
+    "`sorted([b for b in bills if b[\"status\"] != \"paid\"], key=lambda b: b[\"due\"])[:3]`",
+    "`max(bills, key=lambda b: b[\"due\"])[:3]`"
+   ],
+   "answer": 2,
+   "why": "Filter first, sort with a key on the due date, then slice. `.sort()` returns None, and Python cannot sort dicts without a key."
+  },
+  {
+   "q": "A config dict can have no `\"timeout\"` key, and then 5 seconds is right. Which read fits?",
+   "options": [
+    "`config[\"timeout\"] or 5`",
+    "`config.get(\"timeout\", 5)`",
+    "`config[\"timeout\"]` inside a bare `except:`",
+    "`5 if config else config[\"timeout\"]`"
+   ],
+   "answer": 1,
+   "why": "`get` with a default handles the optional key with no exception, and it does not treat a real 0 as missing."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Three helpers of the standard library save a lot of loops. All of them are in [the collections module](https://docs.python.org/3/library/collections.html):\n\n- `Counter(b[\"status\"] for b in bills)` counts values in one line. `.most_common(1)` gives `[('due', 4)]`.\n- `defaultdict(list)` makes the value of a missing key for you. So a group is `groups[key].append(x)`, with no `setdefault`.\n- `itertools.groupby` groups runs of equal keys, but only after you sort by the same key. A forgotten sort is a classic bug.\n\nCopies are shallow. `items[:]`, `list(items)` and `dict(d)` copy the outer collection only. If the items are dicts, both copies share them, so a change to `copy[0][\"status\"]` changes the original too. Use `copy.deepcopy` when you need a full copy. This matters when you reuse fixture data across tests.\n\nThe sort is stable: equal items keep their order. So you can sort in two passes, first by the minor key and then by the major key, and the minor order stays. The [sorting HOWTO](https://docs.python.org/3/howto/sorting.html) shows this. It also shows `operator.itemgetter` as a faster `key` than a lambda.\n\nJSON has one trap for money. `json.dumps` cannot handle `Decimal`, and it raises `TypeError: Object of type Decimal is not JSON serializable`. Pass `default=str` to write it as text, or let Pydantic do it, as pyd3 shows. Also, `json.loads` reads `84.20` as the float `84.2`. If exact decimals matter, pass `parse_float=Decimal`.\n\nFor interviews, know the cost of a lookup. `x in some_list` scans the whole list, and `x in some_set` or `x in some_dict` is a hash lookup. When you check membership inside a loop over thousands of rows, build a set first. It is the same reason that you add an index in Oracle."
+ },
+ "sources": [
+  {
+   "title": "Data structures (Python tutorial)",
+   "url": "https://docs.python.org/3/tutorial/datastructures.html"
+  },
+  {
+   "title": "Sorting techniques (Python HOWTO)",
+   "url": "https://docs.python.org/3/howto/sorting.html"
+  },
+  {
+   "title": "json: JSON encoder and decoder (Python docs)",
+   "url": "https://docs.python.org/3/library/json.html"
+  },
+  {
+   "title": "dataclasses (Python docs)",
+   "url": "https://docs.python.org/3/library/dataclasses.html"
+  }
+ ],
+ "before": [
+  {
+   "id": "pyd1",
+   "idea": "Python ranges leave out the stop value: `range(1, 4)` gives 1, 2, 3, as `1 until 4` does in Kotlin."
+  },
+  {
+   "id": "pyd1",
+   "idea": "A keyword argument passes a value by name, such as `rate=0.05`, like a named argument in Kotlin."
+  },
+  {
+   "id": "pyd1",
+   "idea": "`None` is the `null` of Python, and \"raise\" is the Python word for throw: `\"1\" + 1` raises a `TypeError`."
+  }
+ ],
+ "iso": {
+  "intro": "Six fake bills in one JSON file. Step through slices, the two ways to read a key, a comprehension, numbered pairs, the sort that returns None, and a dataclass.",
+  "learn": [
+   "How a slice masks a card",
+   "When to use d[key] and when d.get()",
+   "How a comprehension filters and maps",
+   "How enumerate and zip pair things up",
+   "Why sort() returns None",
+   "How JSON becomes a dataclass"
+  ],
+  "steps": [
+   {
+    "t": "A slice takes a piece and never fails",
+    "sec": 0,
+    "b": "<code>card[-4:]</code> gives the last four digits. Stars and a slice mask a card in one line.",
+    "c": [
+     "tip",
+     "Analogy",
+     "A kitchen drawer: spoons, jars, sealed packets and a bowl."
+    ]
+   },
+   {
+    "t": "A missing key: a bug or a default",
+    "sec": 1,
+    "b": "<code>bill[\"status\"]</code> raises <code>KeyError</code>. <code>bill.get(\"status\", \"due\")</code> gives the default.",
+    "c": [
+     "next",
+     "Rule",
+     "d[key] when a missing key is a bug, d.get(key, default) when it is optional."
+    ]
+   },
+   {
+    "t": "One line filters and maps",
+    "sec": 2,
+    "b": "<code>[b[\"id\"] for b in bills if b[\"status\"] == \"due\"]</code>: the loop, the filter, and what each item becomes.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Read a comprehension from the middle out."
+    ]
+   },
+   {
+    "t": "enumerate numbers, zip pairs",
+    "sec": 3,
+    "b": "<code>enumerate(bills, start=1)</code> gives 1 to 6. <code>zip(strict=True)</code> refuses lists of different lengths.",
+    "c": [
+     "warn",
+     "The trap",
+     "A plain zip stops in silence at the shorter list."
+    ]
+   },
+   {
+    "t": "sort() returns None",
+    "sec": 4,
+    "b": "<code>sorted(bills, key=...)</code> gives a new list. <code>bills = bills.sort()</code> throws the list away.",
+    "c": [
+     "next",
+     "Rule",
+     "Methods that change a list in place return None. Never assign their result."
+    ]
+   },
+   {
+    "t": "JSON in, a dataclass out",
+    "sec": 5,
+    "b": "<code>json.loads</code> gives dicts. <code>Bill(**row)</code> turns each one into a frozen dataclass.",
+    "c": [
+     "warn",
+     "The trap",
+     "A dataclass does not check its types. Pydantic does."
+    ]
+   }
+  ]
+ }
+}
