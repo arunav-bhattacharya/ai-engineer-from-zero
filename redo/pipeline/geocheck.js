@@ -5,7 +5,7 @@
 // about its hub). Reads the built pages on localhost:8767, like bounds.js. NEW=1 uses redo/site (bundle.js, library.js
 // and scenes/LID.js) from this checkout instead of the built copies, to check an edit before the build.
 // usage: PPTR=.tools/node_modules/puppeteer-core [NEW=1] node redo/pipeline/geocheck.js LID [LID...]
-const pptr = require(process.env.PPTR), fs = require('fs'), SITE = require('path').join(__dirname, '../site/');
+const pptr = require(process.env.PPTR), fs = require('fs'), SITE = process.env.SITE ? require('path').join(process.env.SITE, '/') : require('path').join(__dirname, '../site/');
 (async () => {
   const b = await pptr.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
   const p = await b.newPage(); await p.setViewport({ width: 1400, height: 900 });
@@ -26,7 +26,7 @@ const pptr = require(process.env.PPTR), fs = require('fs'), SITE = require('path
       D.Link = function (o) { if (!inC && o && o.from && o.to) hand.push(o); return K0.apply(this, arguments); };
       const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-4000px;top:0;width:1000px;height:600px'; document.body.appendChild(box);
       const N = L.steps.length, seen = new Set();
-      const add = (s, kind, msg) => { const k = kind + msg; if (seen.has(k)) return; seen.add(k); out.push(`s${s + 1} ${kind} ${msg}`); };
+      const add = (s, kind, msg) => { const k = s + kind + msg; if (seen.has(k)) return; seen.add(k); out.push(`s${s + 1} ${kind} ${msg}`); };
       const SIG = {}; Object.keys(G).forEach(k => { if (typeof G[k] !== 'function' || /^(box|dot|onGrid|snap|move|route|hull|pathAt|pathMid|under)$/.test(k)) return; try { const o = G[k](0, 0); if (o && typeof o === 'object' && o.x === 0) SIG[[o.a, o.t, o.r, o.hu, o.hv].join('|')] = SIG[[o.a, o.t, o.r, o.hu, o.hv].join('|')] || k; } catch (e) {} });
       const kind = o => SIG[[o.a, o.t, o.r, o.hu, o.hv].join('|')] || ('a' + o.a + 't' + o.t + (o.r != null ? 'r' + o.r : ''));
       const nm = o => kind(o) + '(' + Math.round(o.x) + ',' + Math.round(o.y) + ')';
