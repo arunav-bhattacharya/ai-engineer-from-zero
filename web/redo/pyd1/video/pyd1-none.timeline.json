@@ -1,0 +1,241 @@
+{
+ "slug": "pyd1-none",
+ "title": "None, truthiness, and a Kotlin function translated",
+ "duration": 161.115,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 16.757,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 4.404,
+     "text": "A bill comes in with no late fee. The fee is zero."
+    },
+    {
+     "start": 4.804,
+     "end": 7.313,
+     "text": "The code says: fee or twenty-five."
+    },
+    {
+     "start": 7.713,
+     "end": 12.892,
+     "text": "The customer pays a fee of twenty-five. Nobody typed that number for this bill."
+    },
+    {
+     "start": 13.392,
+     "end": 16.157,
+     "text": "So where did the twenty-five come from? ..."
+    }
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR + PAIN",
+   "start": 16.757,
+   "end": 31.923,
+   "lines": [
+    {
+     "start": 17.157,
+     "end": 23.936,
+     "text": "In Kotlin, you write fee, Elvis, twenty-five. The default comes in only when the fee is null."
+    },
+    {
+     "start": 24.436,
+     "end": 27.643,
+     "text": "So you read fee or twenty-five the same way."
+    },
+    {
+     "start": 28.043,
+     "end": 31.323,
+     "text": "And a real zero fee turns into twenty-five."
+    }
+   ]
+  },
+  {
+   "id": "falsy",
+   "beat": "PREDICT + SHOW",
+   "start": 31.923,
+   "end": 53.526,
+   "lines": [
+    {
+     "start": 32.323,
+     "end": 36.04,
+     "text": "In a Python condition, every value counts as true or false."
+    },
+    {
+     "start": 36.44,
+     "end": 40.757,
+     "text": "Pause, and make a guess. Does an empty list count as true, or false?"
+    },
+    {
+     "start": 43.057,
+     "end": 47.368,
+     "text": "False. None, zero and every empty thing count as false."
+    },
+    {
+     "start": 47.768,
+     "end": 52.926,
+     "text": "And or gives back one of its two values. A false left side gives you the right side."
+    }
+   ]
+  },
+  {
+   "id": "form",
+   "beat": "ANALOGY + MAP",
+   "start": 53.526,
+   "end": 79.434,
+   "lines": [
+    {
+     "start": 53.926,
+     "end": 56.267,
+     "text": "Think of a paper form with a line for the fee."
+    },
+    {
+     "start": 56.667,
+     "end": 63.257,
+     "text": "A blank line means that nobody filled it in. A zero on the line means no fee, on purpose."
+    },
+    {
+     "start": 63.657,
+     "end": 69.907,
+     "text": "Map it, part by part. The blank line is None. The written zero is a real zero."
+    },
+    {
+     "start": 70.307,
+     "end": 76.926,
+     "text": "Fee or twenty-five asks one question: does the line hold something? A blank and a zero both say no."
+    },
+    {
+     "start": 77.426,
+     "end": 78.834,
+     "text": "So both get the default."
+    }
+   ]
+  },
+  {
+   "id": "fix",
+   "beat": "NAME",
+   "start": 79.434,
+   "end": 98.671,
+   "lines": [
+    {
+     "start": 79.834,
+     "end": 82.72,
+     "text": "The fix asks the real question: is the line blank?"
+    },
+    {
+     "start": 83.42,
+     "end": 86.212,
+     "text": "In Python, that question is: fee is None."
+    },
+    {
+     "start": 86.612,
+     "end": 89.615,
+     "text": "Twenty-five if the fee is None, and otherwise the fee."
+    },
+    {
+     "start": 90.115,
+     "end": 93.931,
+     "text": "Now a blank line gets the default, and a written zero stays zero."
+    },
+    {
+     "start": 94.331,
+     "end": 98.071,
+     "text": "Check None with the word is. Only one None exists."
+    }
+   ]
+  },
+  {
+   "id": "translate",
+   "beat": "PREDICT + SHOW",
+   "start": 98.671,
+   "end": 122.683,
+   "lines": [
+    {
+     "start": 99.071,
+     "end": 103.042,
+     "text": "Now translate a whole Kotlin function: a status line for a bill."
+    },
+    {
+     "start": 103.442,
+     "end": 108.432,
+     "text": "It takes a nullable amount, a default, the Elvis operator and a when."
+    },
+    {
+     "start": 108.832,
+     "end": 113.256,
+     "text": "The types go. The default stays. The names switch to snake case."
+    },
+    {
+     "start": 113.656,
+     "end": 118.217,
+     "text": "The Elvis operator turns into a conditional expression, with is not None."
+    },
+    {
+     "start": 118.617,
+     "end": 122.083,
+     "text": "The when turns into a few if lines, each with an early return."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 122.683,
+   "end": 143.043,
+   "lines": [
+    {
+     "start": 123.083,
+     "end": 126.702,
+     "text": "Now, where does truthiness help, and where does it hurt?"
+    },
+    {
+     "start": 127.402,
+     "end": 132.434,
+     "text": "On a list, it reads well. If bills asks: does the list hold anything?"
+    },
+    {
+     "start": 133.134,
+     "end": 137.286,
+     "text": "On a number, it hides a real zero. A balance of zero gets skipped."
+    },
+    {
+     "start": 137.686,
+     "end": 142.444,
+     "text": "And nothing stops a caller from passing None. So test the None case first."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 143.043,
+   "end": 161.115,
+   "lines": [
+    {
+     "start": 143.444,
+     "end": 147.104,
+     "text": "So, back to our question. Where did the twenty-five come from?"
+    },
+    {
+     "start": 147.804,
+     "end": 151.172,
+     "text": "Zero counts as false, and or picked the right side."
+    },
+    {
+     "start": 151.572,
+     "end": 154.076,
+     "text": "When zero is a real value, check is None."
+    },
+    {
+     "start": 154.476,
+     "end": 160.515,
+     "text": "Next, the same checks run over many bills, with loops, and a scratchpad stays open beside them."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "slug": "pyd1-none",
+ "title": "None, truthiness, and a Kotlin function translated",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A bill comes in with no late fee. The fee is zero.",
+    "The code says: fee or twenty-five.",
+    "The customer pays a fee of twenty-five. Nobody typed that number for this bill.",
+    "So where did the twenty-five come from? ..."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "In Kotlin, you write fee, Elvis, twenty-five. The default comes in only when the fee is null.",
+    "So you read fee or twenty-five the same way.",
+    "And a real zero fee turns into twenty-five."
+   ]
+  },
+  {
+   "id": "falsy",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "In a Python condition, every value counts as true or false.",
+    "Pause, and make a guess. Does an empty list count as true, or false?",
+    "False. None, zero and every empty thing count as false.",
+    "And or gives back one of its two values. A false left side gives you the right side."
+   ]
+  },
+  {
+   "id": "form",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a paper form with a line for the fee.",
+    "A blank line means that nobody filled it in. A zero on the line means no fee, on purpose.",
+    "Map it, part by part. The blank line is None. The written zero is a real zero.",
+    "Fee or twenty-five asks one question: does the line hold something? A blank and a zero both say no.",
+    "So both get the default."
+   ]
+  },
+  {
+   "id": "fix",
+   "beat": "NAME",
+   "lines": [
+    "The fix asks the real question: is the line blank?",
+    "In Python, that question is: fee is None.",
+    "Twenty-five if the fee is None, and otherwise the fee.",
+    "Now a blank line gets the default, and a written zero stays zero.",
+    "Check None with the word is. Only one None exists."
+   ]
+  },
+  {
+   "id": "translate",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now translate a whole Kotlin function: a status line for a bill.",
+    "It takes a nullable amount, a default, the Elvis operator and a when.",
+    "The types go. The default stays. The names switch to snake case.",
+    "The Elvis operator turns into a conditional expression, with is not None.",
+    "The when turns into a few if lines, each with an early return."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does truthiness help, and where does it hurt?",
+    "On a list, it reads well. If bills asks: does the list hold anything?",
+    "On a number, it hides a real zero. A balance of zero gets skipped.",
+    "And nothing stops a caller from passing None. So test the None case first."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. Where did the twenty-five come from?",
+    "Zero counts as false, and or picked the right side.",
+    "When zero is a real value, check is None.",
+    "Next, the same checks run over many bills, with loops, and a scratchpad stays open beside them."
+   ]
+  }
+ ]
+}
