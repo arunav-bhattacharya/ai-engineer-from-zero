@@ -90,7 +90,7 @@ class Page(html.parser.HTMLParser):
 # Section and lesson numbers, the same as the landing page course map (landing.py, NUM and week_rows) and the lesson
 # pages (build_page.py): from the course plan; a lesson that no section lists joins its own week's section; sections 1 to
 # 15 in course order and the Python appendix "A"; lessons 1 to 121 in that order and the appendix lessons A1 to A7.
-CF = json.loads((WEB / "data/course-full.json").read_text())
+CF = json.loads((REPO / "redo/course.json").read_text())
 SECS = [dict(w, lessons=list(w["lessons"])) for w in CF["weeks"]]
 _listed = {l for w in SECS for l in w["lessons"]}
 for _lid in sorted(set(CF["lessons"]) - _listed, key=lambda l: CF["lessons"][l].get("k", 0)):

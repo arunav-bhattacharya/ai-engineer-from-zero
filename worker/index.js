@@ -1,19 +1,18 @@
-// Course site worker. Free to all: the landing page (/, from web/home/), the course app (/app, the old main page),
-// the setup lesson, the whole map and the Python appendix
-// (their media, and their new pages under /redo/ as listed in /redo/free.json).
-// Everything else (the full course file, other videos and audio) only for Google accounts on ALLOWED_EMAILS.
+// Course site worker. Free to all: the landing page (/, from web/home/), and the free lessons' pages under /redo/
+// (the setup lesson, the whole map and the Python appendix, as listed in /redo/free.json), with their media.
+// Everything else only for Google accounts on ALLOWED_EMAILS. Old links to the retired course app (/app, /index.html,
+// /#LID) go to / ; the landing page sends a lesson id in the hash on to /redo/LID/.
 //   /login                      sign-in page (web/login/, the Google button)  public
 //   GET  /api/config            { clientId }                           public
 //   POST /api/session           body { credential: <Google ID token> } -> sets the session cookie if the email is allowed
 //   POST /api/logout            clears the session cookie
 //   GET  /api/me                { name, email, picture }               signed in
-//   GET/PUT /api/progress       the learner's saved progress (the old course app at /app)  signed in
 //   GET/PUT /api/highlights?lid=LID  the learner's highlights in one lesson's Theory  signed in
 //   GET/POST /api/track         the learner's progress on the lesson pages (redo/site/track.js): POST merges  signed in
 const JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const ISSUERS = ["https://accounts.google.com", "accounts.google.com"];
 const COOKIE = "aiez_s", DAYS = 30, MAX_BYTES = 256 * 1024;
-let jwksCache = { at: 0, keys: [] }, hmacKey = null, publicMedia = null, publicRedo = null;
+let jwksCache = { at: 0, keys: [] }, hmacKey = null, publicRedo = null;
 const withCache = (res, cc) => { const out = new Response(res.body, res); out.headers.set("cache-control", cc); return out; };
 // Static assets answer a Range request with the whole file (200), so an <audio> or <video> element cannot seek inside a
 // file: each resync stalls and restarts it (the score stuttered under clean narration, which is fetched whole). This answers
@@ -132,8 +131,6 @@ export default {
       return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
     if (path === "/login/" || path === "/login/index.html") return Response.redirect(url.origin + "/login" + url.search, 301);
-    // the picture on the course app's front page (web/index.html, free at /app)
-    if (path === "/art/orbits-dark.webp" || path === "/art/orbits-light.webp") return env.ASSETS.fetch(request);
     if (path === "/api/config") return json({ clientId, gated: true });
     if (path === "/api/session" && request.method === "POST") {
       let who;
@@ -145,21 +142,14 @@ export default {
     }
     if (path === "/api/logout") return json({ ok: true }, 200, { "set-cookie": `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax` });
 
-    // free: the page itself (it carries only the free lessons) and the free lessons' media
-    // the landing page lives in web/home/ and answers at /; its script sends old links such as /#w03d2 on to /app#w03d2
+    // the landing page lives in web/home/ and answers at /; its script sends old links such as /#w03d2 on to /redo/w03d2/
     if (path === "/") {
       const res = await env.ASSETS.fetch(new Request(url.origin + "/home/", request)), out = new Response(res.body, res);
       out.headers.set("cache-control", "no-cache"); return out;
     }
     if (path === "/home" || path === "/home/" || path === "/home/index.html") return Response.redirect(url.origin + "/", 301);
-    // the course app (web/index.html): no trailing slash, so its relative links (api/, data/, redo/) stay at the root
-    if (path === "/app/") return Response.redirect(url.origin + "/app" + url.search, 301);
-    if (path === "/app" || path === "/index.html") {
-      const res = await env.ASSETS.fetch(new Request(url.origin + "/", request)), out = new Response(res.body, res);
-      out.headers.set("cache-control", "no-cache"); return out;
-    }
-    if (!publicMedia) publicMedia = new Set((await (await env.ASSETS.fetch(new Request(url.origin + "/public-media.json"))).json()).map((x) => "/" + x));
-    if (publicMedia.has(path)) return asset(env, request);
+    // the retired course app: the browser keeps the hash over the redirect, so /app#w03d2 still reaches /redo/w03d2/
+    if (path === "/app" || path === "/app/" || path === "/index.html") return Response.redirect(url.origin + "/", 301);
     // free lessons' new pages (redo/free.json, written by redo/pipeline/live_index.py), with their media
     if (path === "/redo/free.json") return withCache(await env.ASSETS.fetch(request), "no-cache");
     // the search index of the free lessons only (redo/pipeline/search_index.py); /redo/search.json stays signed-in
@@ -177,19 +167,6 @@ export default {
       return new Response("Sign in required", { status: 401, headers: { "cache-control": "no-store" } });
     }
     if (path === "/api/me") return json({ name: s.name, email: s.email, picture: s.picture });
-    if (path === "/api/progress") {
-      const k = "u:" + s.sub;
-      if (request.method === "GET") return json((await env.PROGRESS.get(k, "json")) || {});
-      if (request.method === "PUT") {
-        const text = await request.text();
-        if (text.length > MAX_BYTES) return json({ error: "too large" }, 413);
-        let data; try { data = JSON.parse(text); } catch { return json({ error: "bad json" }, 400); }
-        if (typeof data !== "object" || data === null || Array.isArray(data)) return json({ error: "bad shape" }, 400);
-        await env.PROGRESS.put(k, JSON.stringify({ ...data, savedAt: new Date().toISOString() }));
-        return json({ ok: true });
-      }
-      return json({ error: "method not allowed" }, 405);
-    }
     if (path === "/api/highlights") {
       // one KV value per learner and lesson: { items: [{ id, p, q, pre, suf, t }] } (redo/site/highlight.js)
       const lid = url.searchParams.get("lid") || "";

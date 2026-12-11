@@ -2,7 +2,7 @@
 """Build one lesson page in the Isometric Lesson Diagrams layout.
 usage: build_page.py LESSON.json OLD_COMPILED.json MEDIA.json OUT_DIR [--tour=TOUR_MEDIA.json]
 LESSON.json is a lesson in the content/v2 schema plus an "iso" block; the stage scenes live in redo/site/scenes/<id>.js.
-OLD_COMPILED.json is the lesson from web/data/course-full.json (id, k, week, day, date, dow).
+OLD_COMPILED.json is the lesson from redo/course.json (id, k, week, day, date, dow).
 MEDIA.json comes from assemble.py: video cues and sentence timings, Listen tracks.
 TOUR_MEDIA.json comes from tour.py: the guided tour's beat timings (the rules come from content/<id>.tour.json)."""
 import hashlib, html, json, pathlib, re, sys
@@ -21,10 +21,10 @@ X = C.lesson(L, R, OLD["week"], OLD["day"], {})
 esc = html.escape
 
 # Section and lesson numbers, the same as the landing page course map (landing.py, NUM and week_rows): read from the course
-# plan (web/data/course-full.json); a lesson that no section lists joins its own week's section; the sections are numbered
+# plan (redo/course.json); a lesson that no section lists joins its own week's section; the sections are numbered
 # 1 to 15 in course order and the Python appendix is "A"; the lessons are numbered 1 to 121 in that order and the appendix
 # lessons A1 to A7. A learner never sees a week, a day or a lesson id; ids stay in URLs, anchors and data attributes.
-CF0 = json.load(open(REPO / "web/data/course-full.json"))
+CF0 = json.load(open(REPO / "redo/course.json"))
 SECS = [dict(w, lessons=list(w["lessons"])) for w in CF0["weeks"]]
 _listed = {l for w in SECS for l in w["lessons"]}
 for _lid in sorted(set(CF0["lessons"]) - _listed, key=lambda l: CF0["lessons"][l].get("k", 0)):
@@ -36,14 +36,10 @@ NUM = ({lid: str(i + 1) for i, lid in enumerate(l for w in CORE for l in w["less
        | {lid: f"A{i + 1}" for i, lid in enumerate(l for w in APPX for l in w["lessons"])})
 SEC_OF = {lid: w["week"] for w in SECS for lid in w["lessons"]}
 def sec_name(week): return "Python appendix" if SEC.get(week) == "A" else f"Section {SEC.get(week, week)}"
-def ltitle(lid): return CF0["lessons"].get(lid, {}).get("title") or (TITLES[lid][2] if lid in TITLES else lid)
+def ltitle(lid): return CF0["lessons"].get(lid, {}).get("title") or lid
 
 # A lesson id in the text (w01d2, w00s) becomes a small link that reads "Lesson N: title". The whole body passes through
 # lids() once more as the page is put together, so ids in tasks, tries, quizzes and recaps are caught too.
-TITLES = {}
-for line in (REPO / "brief/schedule.txt").read_text().splitlines():
-    p = line.split(None, 3)
-    if len(p) == 4: TITLES[p[1]] = (p[0], p[2], p[3])
 def built(lid):  # a lesson page exists next to this one (redo/sample/<lid>/index.html)
     return (OUT.parent / lid / "index.html").exists()
 def lid_chip(m):
@@ -283,7 +279,7 @@ def vlen_of(slug, base):  # a made video's length, from this page or from the ot
     return secs(json.load(open(f))["vlen"]) if f.exists() else None
 def lesson_videos(lid, base):
     """The old plan's videos, plus any made video that the plan does not list (w01d8 and w01d9 had no plan), with its script's title."""
-    # a made video keeps its script title; the old plan (course-full.json) keeps planned names, some with Week N
+    # a made video keeps its script title; the old plan (redo/course.json) keeps planned names, some with Week N
     vs = [dict(v, title=json.load(open(sf))["title"]) if (sf := REPO / f"redo/content/videos/{v['slug']}.json").exists()
           else dict(v) for v in CF["lessons"][lid].get("videos", [])]
     have = {v["slug"] for v in vs}; vd = OUT / base / "video"

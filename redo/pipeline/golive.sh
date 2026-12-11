@@ -54,13 +54,13 @@ for L in $live; do
   $PY redo/pipeline/lesson.py "$L" build >/dev/null && $PY redo/pipeline/lesson.py "$L" publish >/dev/null && echo "built and published $L"
 done
 
-python3 redo/pipeline/live_index.py   # the main page sends live lessons to their redo page
+python3 redo/pipeline/live_index.py   # live.json and free.json: which lesson pages are live
 python3 redo/pipeline/landing.py      # the landing page at /: its course map marks the live lessons
 python3 redo/pipeline/login_page.py   # the sign-in page at /login, in the same style (the worker serves it)
 python3 redo/pipeline/search_index.py # the site search: web/redo/search.json (signed in) and search-free.json (public)
 
 [ $DRY = 1 ] && { echo "dry run: nothing committed"; exit 0; }
-git add redo/content redo/videos redo/site redo/sample web/redo web/index.html web/home web/login
+git add redo/content redo/videos redo/site redo/sample web/redo web/home web/login
 MSG="Go live: ${LIDS[*]+${LIDS[*]}}"; [ $REBUILD = 1 ] && MSG="Rebuild every live page: $WHY"
 git commit -q -m "$MSG
 

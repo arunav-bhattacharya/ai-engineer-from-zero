@@ -1,6 +1,6 @@
-"""Build the landing page: web/home/index.html, served at / by the worker (the old course app moves to /app).
+"""Build the landing page: web/home/index.html, served at / by the worker.
 
-It reads the course plan (web/data/course-full.json: sections, lesson titles and minutes) and the lessons that have a
+It reads the course plan (redo/course.json: sections, lesson titles and minutes) and the lessons that have a
 page in web/redo (their time and their videos). Public page: titles only, never lesson content. Same look as the
 lesson pages: ds.css tokens, Instrument Sans (Comfortaa in the diagrams), ink outlines, the object library, and the shared Style menu (style.js), so a
 learner's fonts, colours and text size show here too.
@@ -13,14 +13,14 @@ videos watched and the audio lessons listened to (of those on the live pages), a
 that marks where the learner is. It shows for a signed-in learner, and for a visitor whose browser has progress.
 Each count is a link: the lessons go to the course map, the videos and the audio open their playlist on the last
 lesson the learner opened (app.js reads ?open=videos or ?open=audio).
-Old links such as /#w03d2 go on to /redo/w03d2/; Python appendix links (/#pyd1) go on to /app#pyd1. Run it after live_index.py (golive.sh does).
+Old links such as /#w03d2 go on to /redo/w03d2/. Run it after live_index.py (golive.sh does).
 usage: python3 redo/pipeline/landing.py
 """
 import html, json, pathlib
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WEB, SITE = REPO / "web", REPO / "redo/site"
-C = json.loads((WEB / "data/course-full.json").read_text())
+C = json.loads((REPO / "redo/course.json").read_text())
 LIVE = {p.name for p in (WEB / "redo").iterdir() if (p / "index.html").exists()}
 FREE = {"w00", "w00s"} | {k for k in C["lessons"] if k.startswith("pyd")}
 
@@ -42,8 +42,8 @@ for lid in sorted(set(C["lessons"]) - set(_listed), key=lambda l: C["lessons"][l
     print(f"landing: {lid} was in no section; added to section {C['lessons'][lid]['week']}")
 
 
-def href(lid):
-    return f"/redo/{lid}/" if lid in LIVE else f"/app#{lid}"
+def href(lid):  # every lesson has a new page; one not built yet shows in the map without a link (see below)
+    return f"/redo/{lid}/"
 
 
 def page_meta(lid):
@@ -118,8 +118,10 @@ def week_rows():
         for lid in lids:
             L = C["lessons"].get(lid, {})
             free = '<span class="li-free">free</span>' if lid in FREE else ""
-            items.append(f'<li data-lid="{lid}"><a href="{href(lid)}"><span class="li-no">{NUM[lid]}</span>'
-                         f'<span class="li-t">{e(L.get("title", lid))}<span class="vh li-sr"></span></span>{free}<span class="li-min">{MIN[lid]} min</span></a></li>')
+            link = f'href="{href(lid)}"' if lid in LIVE else 'aria-disabled="true" class="li-soon"'
+            items.append(f'<li data-lid="{lid}"><a {link}><span class="li-no">{NUM[lid]}</span>'
+                         f'<span class="li-t">{e(L.get("title", lid))}<span class="vh li-sr"></span></span>{free}'
+                         f'<span class="li-min">{f"{MIN[lid]} min" if lid in LIVE else "coming soon"}</span></a></li>')
         mins = sum(MIN[l] for l in lids)
         rows.append(f'''<details class="wk" style="--stg:{col}" data-part="{"appendix" if appx else "core"}">
   <summary><span class="wk-stage">{e(stage)}</span><span class="wk-t"><span class="wk-no">{"A" if appx else sec}</span>{e(w["title"])}</span>
@@ -435,6 +437,8 @@ h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.2px; font-weight: calc(
 .is-done .li-no { font-size: 0; background: var(--green); border-color: var(--ink); }
 .is-done .li-no::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid var(--ink); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
 .li-t { flex: 1; min-width: 0; }
+a.li-soon { cursor: default; opacity: .6; }
+a.li-soon:hover { background: none; }
 .li-free { font-size: 10.5px; font-weight: 700; padding: 0 7px; border-radius: 9px; border: 1px solid #34302b; color: #1d1b18; background: #f6e6c9; }
 .li-min { font-size: calc(12px * var(--tz)); color: var(--muted); min-width: 56px; text-align: right; white-space: nowrap; }
 .map-total { margin: 14px 0 0; font-size: calc(13px * var(--tz)); color: var(--ink-2); }
@@ -491,7 +495,7 @@ page = f"""<!doctype html>
 <html lang="en" data-theme="light" data-dfont="Comfortaa" data-tfont="Instrument Sans">
 <head>
 <meta charset="utf-8">
-<script>(function(){{var h=location.hash.slice(1),i=h.split(/[^a-z0-9]/)[0];if(/^(w\\d{{2}}d\\d{{1,2}}|w00s?)$/.test(i))location.replace('/redo/'+i+'/');else if(/^pyd\\d+$/.test(i))location.replace('/app#'+i);
+<script>(function(){{var h=location.hash.slice(1),i=h.split(/[^a-z0-9]/)[0];if(/^(w\\d{{2}}d\\d{{1,2}}|w00s?)$/.test(i))location.replace('/redo/'+i+'/');
 try{{if(localStorage.getItem('afz-theme')==='dark')document.documentElement.dataset.theme='dark'}}catch(e){{}}}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Engineer, from zero</title>

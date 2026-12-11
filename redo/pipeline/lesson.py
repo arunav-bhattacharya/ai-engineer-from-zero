@@ -126,7 +126,7 @@ def run(cmd, **kw):
 def old_meta():
     """The lesson's schedule entry from the course file (id, k, week, day, date, dow, title)."""
     WORK.mkdir(parents=True, exist_ok=True)
-    CF = json.load(open(REPO / "web/data/course-full.json"))
+    CF = json.load(open(REPO / "redo/course.json"))
     L = CF["lessons"][LID]
     meta = {k: L[k] for k in ("id", "k", "week", "day", "title", "date", "dow")}
     p = WORK / "old.json"; json.dump(meta, open(p, "w"), indent=1)
@@ -139,7 +139,7 @@ def check():
         if not p.exists(): print(f"  MISSING {k}: {p.relative_to(REPO)}"); ok = False
         elif p.suffix == ".json": json.load(open(p))
     vs = videos()
-    planned = json.load(open(REPO / "web/data/course-full.json"))["lessons"][LID].get("videos", [])
+    planned = json.load(open(REPO / "redo/course.json"))["lessons"][LID].get("videos", [])
     if planned: print("  first video (phase 1): " + planned[0]["slug"] + ": " + planned[0]["title"])
     if not vs and planned: print("  MISSING video script: redo/content/videos/" + planned[0]["slug"] + ".json"); ok = False
     for v in vs:

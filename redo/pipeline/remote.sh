@@ -29,10 +29,10 @@ SSH=(ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 -o Serv
 cd "$R"
 # two runners from one worktree can start together: make the tools link only if it is not there, and let a loser of
 # that race go on when the link now exists
-"${SSH[@]}" "$H" "mkdir -p '$M/.work/$L' '$M/redo/sample/$L' '$M/web/data' && { [ -L '$M/.tools' ] || ln -s ~/$MAIN/.tools '$M/.tools' 2>/dev/null || [ -L '$M/.tools' ]; }"
+"${SSH[@]}" "$H" "mkdir -p '$M/.work/$L' '$M/redo/sample/$L' && { [ -L '$M/.tools' ] || ln -s ~/$MAIN/.tools '$M/.tools' 2>/dev/null || [ -L '$M/.tools' ]; }"
 # up: whole source folders (so renamed or deleted files follow), the course file, and this lesson's work and page
 rsync -a --delete -e "${SSH[*]}" redo/pipeline redo/content redo/videos redo/site "$H:$M/redo/"
-rsync -a -e "${SSH[*]}" web/data/course-full.json "$H:$M/web/data/"
+rsync -a -e "${SSH[*]}" redo/course.json "$H:$M/redo/"
 mkdir -p ".work/$L"
 rsync -a --delete -e "${SSH[*]}" ".work/$L/" "$H:$M/.work/$L/"
 [ -d "redo/sample/$L" ] && rsync -a --delete -e "${SSH[*]}" "redo/sample/$L/" "$H:$M/redo/sample/$L/"
