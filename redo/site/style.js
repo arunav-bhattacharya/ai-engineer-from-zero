@@ -1,11 +1,11 @@
-/* The Style menu: light or dark theme, fonts, text size and colour themes. The lesson pages and the landing page share
-   this file, so a choice made on one page shows on every page. The choices are kept in this browser: afz-theme,
-   afz-font2, afz-tsize and afz-palette.
+/* The Style menu: light or dark theme, fonts, text size, boldness and colour themes. The lesson pages and the landing page
+   share this file, so a choice made on one page shows on every page. The choices are kept in this browser: afz-theme,
+   afz-font2, afz-tsize, afz-bold and afz-palette.
    A page needs: style.css after ds.css; the markup of stylepop.html in its header, inside an element with class
    style-wrap (the popover opens below it); and this file, then afzStyle.init(), before the page draws a diagram.
-   init() puts the saved choices on the page, sets IsoDiagram.measure (labels are measured in the chosen diagram font)
-   and starts the menu. on(fn) calls fn(what) after each change, what being 'theme', 'palette', 'font', 'size' or
-   'reset', so the page can draw its diagrams again (and, on 'reset', reset its own choices). It takes no lesson data. */
+   init() puts the saved choices on the page, sets IsoDiagram.measure (labels are measured in the chosen diagram font and
+   weight) and starts the menu. on(fn) calls fn(what) after each change, what being 'theme', 'palette', 'font', 'size',
+   'bold' or 'reset', so the page can draw its diagrams again (and, on 'reset', reset its own choices). It takes no lesson data. */
 (function () {
   if (window.afzStyle) return;
   var $ = function (id) { return document.getElementById(id); };
@@ -66,18 +66,23 @@
   var info = function (name) { return FONTS.filter(function (f) { return f[0] === name; })[0]; };
   var stack = function (name) { var f = info(name); return f[3] || '"' + name + '", ' + FALLBACK[f[1]]; };
   var addLink = function (href) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); return l; };
+  // the weights in use (weights() in Boldness), loaded before a diagram is measured; axisOf() asks for the face's full weight range
   function loadFont(name) {
     if (info(name)[3]) return Promise.resolve();  // a local face (Apple or Anthropic): nothing to fetch
-    if (loaded[name]) return document.fonts ? Promise.all([document.fonts.load('500 13px "' + name + '"'), document.fonts.load('600 13px "' + name + '"'), document.fonts.load('700 13px "' + name + '"')]).then(null, function () {}) : Promise.resolve();
-    loaded[name] = true; var f = info(name);
+    var faces = function () { return document.fonts ? Promise.all(weights(name).map(function (w) { return document.fonts.load(w + ' 13px "' + name + '"'); })) : Promise.resolve(); };
+    if (loaded[name]) return faces().then(null, function () {});
+    loaded[name] = true; var f = info(name), a = axisOf(f);
+    var href = function (x) { return 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + (x ? ':' + x : '') + '&display=swap'; };
     return new Promise(function (res) {
-      var l = addLink('https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + (f[2] ? ':' + f[2] : '') + '&display=swap');
-      l.onload = function () { if (!document.fonts) return res(); Promise.all([document.fonts.load('400 13px "' + name + '"'), document.fonts.load('500 13px "' + name + '"'), document.fonts.load('600 13px "' + name + '"'), document.fonts.load('700 13px "' + name + '"')]).then(res, res); };
-      l.onerror = res;
+      var done = function () { faces().then(res, res); }, l = addLink(href(a));
+      l.onload = done;
+      // the wider weight range was refused: ask again for the range the font list gives
+      l.onerror = function () { if (a === f[2]) return res(); var m = addLink(href(f[2])); m.onload = done; m.onerror = res; };
     });
   }
   var mctx = document.createElement('canvas').getContext('2d');
-  function measure(t) { mctx.font = (fs.diagram === 'Comfortaa' ? '700' : '500') + ' 10.5px ' + stack(fs.diagram); return mctx.measureText(t).width; }
+  // the pill weight (as ds.css sets it) moved by the diagram boldness
+  function measure(t) { mctx.font = Math.max(100, Math.min(900, (fs.diagram === 'Comfortaa' ? 700 : 500) + 100 * bold.diagram)) + ' 10.5px ' + stack(fs.diagram); return mctx.measureText(t).width; }
   function fontUI() {
     if (!ui) return;
     $('fontTabs').innerHTML = CATS.map(function (c) { return '<button role="tab" aria-selected="' + (c === fs.cat) + '" data-cat="' + c + '">' + c + '</button>'; }).join('');
@@ -99,6 +104,104 @@
   function tsUI() {
     if (ui) $('textSize').innerHTML = TS.map(function (o) { return '<button data-ts="' + o[0] + '" aria-pressed="' + (tsz === o[0]) + '" aria-label="' + o[3] + '" title="' + o[3] + '">' + o[1] + '</button>'; }).join('');
     html.style.setProperty('--text-scale', TS.filter(function (o) { return o[0] === tsz; })[0][2]);
+  }
+
+  /* ---------------- Boldness ----------------
+     Two steppers, Text and Diagram, with five levels each: 2 steps lighter to 2 steps bolder, Normal in the middle. One step
+     adds 100 to every font weight, so each element keeps its weight relative to the others (a heading stays bolder than
+     the body text). The levels are --text-bold and --diagram-bold on <html> (-200 to 200), and data-tbold and data-dbold
+     when they are not Normal.
+       Text     boldSheets() adds var(--text-bold) to each font-weight in the page's style sheets, also the ones that a
+                script adds later. style.css gives the base weights (the page, headings, b and strong).
+       Diagram  ds.css adds var(--diagram-bold) to the weights of the SVG text, and measure() measures the pills at the
+                moved weight, so a bolder pill gets wider and its text stays inside it.
+     A face shows the nearest weight that it has: a face without a lighter weight stays at its lightest (no faux light). */
+  var BOLD = ['Lightest', 'Lighter', 'Normal', 'Bolder', 'Boldest'];
+  var bold = { text: 0, diagram: 0 }, sbd = store.get('afz-bold', null);
+  if (sbd) ['text', 'diagram'].forEach(function (k) { if ([-2, -1, 0, 1, 2].indexOf(sbd[k]) >= 0) bold[k] = sbd[k]; });
+  // The weight range of each Google font (fonts.google.com metadata, kept to 100..900): axisOf() asks for it in place of the
+  // range in FONTS, so the lighter and bolder levels have faces to show. A font that is not here keeps its range from FONTS.
+  var WGHT = { 'JetBrains Mono': '100..800', 'IBM Plex Mono': '100;200;300;400;500;600;700', 'DM Mono': '300;400;500', 'Geist Mono': '100..900',
+    'Fira Code': '300..700', 'Red Hat Mono': '300..700', 'Source Code Pro': '200..900', 'Martian Mono': '100..800', 'Azeret Mono': '100..900',
+    'Spline Sans Mono': '300..700', 'Victor Mono': '100..700', 'Inter': '100..900', 'Space Grotesk': '300..700', 'Outfit': '100..900',
+    'Manrope': '200..800', 'Plus Jakarta Sans': '200..800', 'Archivo': '100..900', 'Atkinson Hyperlegible Next': '200..800', 'Source Sans 3': '200..900',
+    'IBM Plex Sans': '100..700', 'Public Sans': '100..900', 'Nunito Sans': '200..900', 'Lato': '100;300;400;700;900', 'Open Sans': '300..800',
+    'Readex Pro': '160..700', 'Hanken Grotesk': '100..900', 'Libre Franklin': '100..900', 'Noto Sans': '100..900', 'DM Sans': '100..900',
+    'Sora': '100..800', 'Lexend': '100..900', 'Figtree': '300..900', 'Work Sans': '100..900', 'Rubik': '300..900', 'Google Sans Flex': '100..900',
+    'Roboto': '100..900', 'Fira Sans': '100;200;300;400;500;600;700;800;900', 'Commissioner': '100..900', 'Livvic': '100;200;300;400;500;600;700;900',
+    'Comfortaa': '300..700', 'Nunito': '200..900', 'Quicksand': '300..700', 'Fredoka': '300..700', 'M PLUS Rounded 1c': '100;300;400;500;700;800;900',
+    'Manjari': '100;400;700', 'Newsreader': '200..800', 'Fraunces': '100..900', 'Source Serif 4': '200..900', 'IBM Plex Serif': '100;200;300;400;500;600;700',
+    'Merriweather': '300..900', 'Roboto Slab': '100..900', 'Zilla Slab': '300;400;500;600;700', 'Bitter': '100..900', 'Literata': '200..900',
+    'Crimson Pro': '200..900', 'Libre Baskerville': '400..700', 'Spectral': '200;300;400;500;600;700;800', 'Alegreya': '400..900', 'Vollkorn': '400..900',
+    'Noto Serif': '100..900', 'Kalam': '300;400;700', 'Shantell Sans': '300..800', 'Gaegu': '300;400;700', 'Playpen Sans': '100..800',
+    'Mali': '200;300;400;500;600;700', 'Chakra Petch': '300;400;500;600;700', 'Orbitron': '400..900', 'Exo 2': '100..900', 'Oxanium': '200..800' };
+  // the Google axis string of a font with its full weight range: 'wght@400..800' becomes 'wght@100..900', and in
+  // 'opsz,wght@6..72,400..800' only the weight part changes
+  function axisOf(f) {
+    var a = f[2] || '', w = WGHT[f[0]];
+    if (!w) return a;
+    if (!a) return 'wght@' + w;
+    var p = a.split('@'), tags = p[0].split(','), k = tags.indexOf('wght');
+    if (k < 0 || p.length !== 2) return a;
+    if (tags.length === 1) return 'wght@' + w;
+    if (w.indexOf(';') >= 0 || p[1].indexOf(';') >= 0) return a;   // a list of faces with more axes: keep it
+    var v = p[1].split(','); v[k] = w; return p[0] + '@' + v.join(',');
+  }
+  // the weights to load for a font: 400 to 800, moved by the boldness of each role (text, diagram) that uses the font
+  function weights(name) {
+    var o = [], w = {};
+    if (fs.text === name) o.push(bold.text);
+    if (fs.diagram === name) o.push(bold.diagram);
+    if (!o.length) o.push(0);
+    o.forEach(function (d) { [400, 500, 600, 700, 800].forEach(function (x) { w[Math.max(100, Math.min(900, x + 100 * d))] = 1; }); });
+    return Object.keys(w);
+  }
+  function setBoldVars() {
+    var r = html.style;
+    r.setProperty('--text-bold', String(100 * bold.text)); r.setProperty('--diagram-bold', String(100 * bold.diagram));
+    if (bold.text) html.setAttribute('data-tbold', bold.text); else html.removeAttribute('data-tbold');
+    if (bold.diagram) html.setAttribute('data-dbold', bold.diagram); else html.removeAttribute('data-dbold');
+  }
+  function boldUI() {
+    if (!ui) return;
+    [['text', 'boldText'], ['diagram', 'boldDiagram']].forEach(function (k) {
+      var el = $(k[1]); if (!el) return;
+      var v = bold[k[0]], b = el.querySelectorAll('button');
+      el.querySelector('output').textContent = BOLD[v + 2];
+      b[0].disabled = v <= -2; b[1].disabled = v >= 2;
+    });
+  }
+  function setBold(k, v) {
+    v = Math.max(-2, Math.min(2, v)); if (v === bold[k]) return;
+    bold[k] = v; store.set('afz-bold', bold); setBoldVars(); boldUI(); emit('bold');
+    var name = fs[k]; loadFont(name).then(function () { if (bold[k] === v && fs[k] === name) emit('bold'); });
+  }
+  // Text: each font-weight in a style sheet becomes calc(weight + var(--text-bold, 0)). The diagram text has its own rules
+  // in ds.css (selectors with ido-stage-svg or ido-t-), so those are left as they are. A font shorthand that has var() in
+  // it keeps its weight in the shorthand until the page computes it, so the weight is changed there.
+  var NAMED = { normal: '400', bold: '700' };
+  function boldStyle(s) {
+    var w = s.getPropertyValue('font-weight'), f;
+    if (w) {
+      w = NAMED[w] || w;
+      if (w.indexOf('-bold') < 0 && /^(\d+(\.\d+)?|calc\(.*\)|var\(.*\))$/.test(w)) s.setProperty('font-weight', 'calc(' + w + ' + var(--text-bold, 0))', s.getPropertyPriority('font-weight'));
+      return;
+    }
+    f = s.getPropertyValue('font');
+    if (!f || f.indexOf('-bold') >= 0) return;
+    var g = f.replace(/^(\s*(?:(?:italic|oblique|small-caps)\s+)*)(\d{3}|bold)(?=\s)/, function (m, pre, x) { return pre + 'calc(' + (NAMED[x] || x) + ' + var(--text-bold, 0))'; });
+    if (g !== f) s.setProperty('font', g, s.getPropertyPriority('font'));
+  }
+  function boldRules(list) {
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (window.CSSKeyframesRule && r instanceof CSSKeyframesRule) continue;
+      if (r.style && r.selectorText != null && !/ido-stage-svg|ido-t-/.test(r.selectorText)) boldStyle(r.style);
+      if (r.cssRules) boldRules(r.cssRules);
+    }
+  }
+  function boldSheets() {
+    [].forEach.call(document.styleSheets, function (sh) { var rs; try { rs = sh.cssRules; } catch (e) { return; } if (rs) boldRules(rs); });  // a font sheet from Google is closed to scripts
   }
 
   /* ---------------- Colours: one template for every theme ----------------
@@ -248,7 +351,9 @@
     started = true; D = window.IsoDiagram || null; ui = !!$('stylePop');
     if (D) D.measure = measure;
     var dark = html.dataset.theme === 'dark'; try { var saved = localStorage.getItem('afz-theme'); if (saved) dark = saved === 'dark'; } catch (e) {}
-    setTheme(dark, false); setFontVars(); tsUI(); fontUI();
+    setTheme(dark, false); setFontVars(); tsUI(); fontUI(); setBoldVars(); boldUI(); boldSheets();
+    // a style sheet that a script adds later (search.js, highlight.js) gets the text boldness too
+    if (window.MutationObserver) new MutationObserver(boldSheets).observe(document.head, { childList: true });
     if ($('theme')) $('theme').onclick = function () { setTheme(curMode() !== 'dark', true); emit('theme'); };
     if (ui) {
       // one small request draws every font's name in its own face
@@ -257,13 +362,17 @@
       $('fontTabs').onclick = function (e) { var b = e.target.closest('[data-cat]'); if (b) { fs.cat = b.dataset.cat; fontUI(); $('fontList').scrollTop = 0; } };
       $('fontList').onclick = function (e) { var b = e.target.closest('[data-font]'); if (b) pick(b.dataset.font); };
       $('fontTarget').onclick = function (e) { var b = e.target.closest('[data-target]'); if (b) { fs.target = b.dataset.target; fontUI(); } };
+      [['text', 'boldText'], ['diagram', 'boldDiagram']].forEach(function (k) {
+        if ($(k[1])) $(k[1]).onclick = function (e) { var b = e.target.closest('[data-bd]'); if (b && !b.disabled) setBold(k[0], bold[k[0]] + Number(b.dataset.bd)); };
+      });
       $('textSize').onclick = function (e) { var b = e.target.closest('[data-ts]'); if (!b) return; tsz = b.dataset.ts; store.set('afz-tsize', tsz); tsUI(); emit('size'); };
       $('palList').onclick = function (e) { var b = e.target.closest('[data-pal]'); if (!b) return; pal[curMode()] = b.dataset.pal; store.set('afz-palette', pal); palCSS(); palUI(); emit('palette'); };
       $('palSwap').onclick = function () { $('theme').click(); };
       $('styleReset').onclick = function () {
         fs.diagram = 'Comfortaa'; fs.text = 'Instrument Sans'; fs.cat = 'All'; pal = { light: 'clean', dark: 'clean' }; tsz = 'm';
-        store.set('afz-palette', pal); store.set('afz-tsize', tsz);
-        tsUI(); palCSS(); palUI(); applyFont(); emit('reset');
+        bold = { text: 0, diagram: 0 };
+        store.set('afz-palette', pal); store.set('afz-tsize', tsz); store.set('afz-bold', bold);
+        tsUI(); setBoldVars(); boldUI(); palCSS(); palUI(); applyFont(); emit('reset');
       };
       // Open and close: the button; a click outside or Esc closes it
       var pop = $('stylePop'), sbtn = $('styleBtn');

@@ -35,9 +35,9 @@
 .fontbar__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-height: 158px; overflow-y: auto; padding: 2px 4px 4px 2px; scrollbar-width: thin; }
 .fchip { position: relative; min-width: 0; height: 34px; padding: 0 8px; display: flex; align-items: center; gap: 5px; text-align: left; border: 1px solid var(--line-strong); border-radius: 8px; background: transparent; box-shadow: none; color: var(--ink); cursor: pointer; }
 .fchip b { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fchip > i { position: absolute; top: -6px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; font: 700 8.5px/1 var(--font-mono); font-style: normal; background: var(--ink); color: var(--paper); box-shadow: 0 0 0 2px var(--card); }
+.fchip > i { position: absolute; top: -6px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; font: 8.5px/1 var(--font-mono); font-weight: 700; font-style: normal; background: var(--ink); color: var(--paper); box-shadow: 0 0 0 2px var(--card); }
 .fchip > i:last-of-type { right: -5px; } .fchip > i:nth-last-of-type(2) { right: 13px; }
-.fontbar__now i { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-right: 4px; border-radius: 50%; font: 700 8px/1 var(--font-mono); font-style: normal; background: var(--ink); color: var(--paper); vertical-align: -2px; }
+.fontbar__now i { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-right: 4px; border-radius: 50%; font: 8px/1 var(--font-mono); font-weight: 700; font-style: normal; background: var(--ink); color: var(--paper); vertical-align: -2px; }
 /* colours: the nine themes in a 3-column grid of swatch tiles (paper, accent, ink) */
 .palbar__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 2px; }
 /* the diagram floor grid takes the theme's tint (bundle.js draws it in the house tan, which a presentation attribute sets, so CSS wins) */
@@ -65,3 +65,13 @@ pattern#ido-iso-grid path { stroke: var(--grid-line); }
 .sp-opts { display: grid; gap: 6px; }
 .dopt { display: flex; align-items: center; gap: 10px; font-size: 12px; min-height: 26px; }
 .dopt > span { flex: 1; color: var(--ink-2); }
+/* boldness: the minus and plus icons of the Text and Diagram steppers */
+.seg--bold button { display: grid; place-items: center; }
+.seg--bold svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+
+/* Boldness (style.js): the base weights that the text boldness moves. style.js adds var(--text-bold) to each font-weight in
+   the style sheets; these give the weights that the browser gives without a rule (the page 400, headings 700). b and strong
+   are "bolder" than the text around them in the browser; they move only when the level is not Normal, so Normal stays as it is. */
+html { font-weight: calc(400 + var(--text-bold, 0)); }
+:where(h1, h2, h3, h4, h5, h6, th) { font-weight: calc(700 + var(--text-bold, 0)); }
+:where(html[data-tbold] b, html[data-tbold] strong) { font-weight: calc(700 + var(--text-bold, 0)); }

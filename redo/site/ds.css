@@ -16,8 +16,18 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Weights follow the face. Comfortaa, the house face, is thin, so it keeps the original weights (the var fallbacks and the
    SVG attributes). Any other face, named on <html> as data-tfont / data-dfont, takes the lighter set below. */
 html[data-tfont]:not([data-tfont="Comfortaa"]) { --w-head: 500; --w-label: 500; --w-callout: 600; }
-html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-obj, html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-count { font-weight: 600; }
-html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-pill, html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-say, html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-who { font-weight: 500; }
+/* Diagram boldness (style.js sets --diagram-bold, -200 to 200): each weight of the diagram text moves by it. CSS wins over
+   the font-weight attributes on the SVG text, so each weight that the library writes has a rule here. */
+.ido-stage-svg { font-weight: calc(400 + var(--diagram-bold, 0)); }
+.ido-stage-svg text[font-weight="300"] { font-weight: calc(300 + var(--diagram-bold, 0)); }
+.ido-stage-svg text[font-weight="400"], .ido-stage-svg text[font-weight="normal"] { font-weight: calc(400 + var(--diagram-bold, 0)); }
+.ido-stage-svg text[font-weight="500"] { font-weight: calc(500 + var(--diagram-bold, 0)); }
+.ido-stage-svg text[font-weight="600"] { font-weight: calc(600 + var(--diagram-bold, 0)); }
+.ido-stage-svg text[font-weight="700"], .ido-stage-svg text[font-weight="bold"] { font-weight: calc(700 + var(--diagram-bold, 0)); }
+.ido-stage-svg text[font-weight="800"] { font-weight: calc(800 + var(--diagram-bold, 0)); }
+.ido-stage-svg text[font-weight="900"] { font-weight: calc(900 + var(--diagram-bold, 0)); }
+html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-obj, html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-count { font-weight: calc(600 + var(--diagram-bold, 0)); }
+html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-pill, html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-say, html[data-dfont]:not([data-dfont="Comfortaa"]) .ido-t-who { font-weight: calc(500 + var(--diagram-bold, 0)); }
 /* new bubbles, notes and objects pop in on the beat that names them */
 .ido-enter { animation: ido-pop .5s cubic-bezier(.2, 1.35, .4, 1) both; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes ido-pop { from { opacity: 0; transform: translateY(8px) scale(.8); } }
