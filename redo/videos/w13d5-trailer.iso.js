@@ -91,7 +91,7 @@
       var over = pill(R(0), 'one line per screen, with a time', 'violet', inA(lt, L[0] + 2.4));
       over += pill(R(1), 'seven shots: 0:00 to 1:55', 'mint', inA(lt, L[1] + .4));
       over += pill(R(2), 'talk track: 1 or 2 sentences a shot', 'mint', inA(lt, L[2] + .4));
-      over += pill(R(3), 'say why, not how', 'sand', inA(lt, L[2] + 3.0));
+      over += pill(R(3), 'why it matters, not how it works', 'sand', inA(lt, L[2] + 3.0));
       return out(F, '', over);
     },
     predict: function (lt, L) {

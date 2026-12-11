@@ -135,7 +135,7 @@
     return [['What does it cost?', cost[0], cost[1]], ['How long is the wait?', wait[0], wait[1]], ['Is it safe and traced?', safe[0], safe[1]]];
   }
   window.LESSON_STAGE = {
-    id: 'w01d7', title: 'Production, plus week quiz', level: 'Beginner',
+    id: 'w01d7', title: 'Production, plus section quiz', level: 'Beginner',
     legend: [['request', '#f3b47f'], ['reply', '#9fd28f'], ['trace line', '#5d5466', 1], ['injection', '#e5534b', 1]],
     viewBox: [-440, -190, 880, 392],
     steps: STEPS, beats: NB, chips: chips, scene: scene

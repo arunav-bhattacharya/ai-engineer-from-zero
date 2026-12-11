@@ -121,7 +121,7 @@ class DemoTrailer(Scene):
         self.go(s, 1, rt=0)
         for i in range(7):
             self.play(FadeIn(rows[i], shift=RIGHT * 0.12), run_time=0.35); self.wait(0.75)
-        talk = T("Talk track: one or two sentences per shot. Say why, not how.", 30, VIOLET).to_edge(DOWN, buff=0.6)
+        talk = T("Talk track: one or two sentences per shot. Why it matters, not how it works.", 30, VIOLET).to_edge(DOWN, buff=0.6)
         self.go(s, 2, Write(talk), rt=0.9)
         self.close(s)
 
