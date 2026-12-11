@@ -3,7 +3,7 @@
 #     --secret id=openai,env=OPENAI_API_KEY -t bill-pay-helper:amd64 --load .
 # Lint it first: hadolint helper/Dockerfile. Base images are pinned to a patch version, because tags move.
 
-# Stage 1 builds Week 5's search index with OpenAI embeddings, because the service has no Ollama.
+# Stage 1 builds the search index from w05d6 with OpenAI embeddings, because the service has no Ollama.
 # The key is mounted for this one RUN step only, so it never lands in a layer.
 FROM python:3.13.17-slim AS index
 COPY --from=ghcr.io/astral-sh/uv:0.13.5 /uv /bin/

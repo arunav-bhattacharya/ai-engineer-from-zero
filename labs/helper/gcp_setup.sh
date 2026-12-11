@@ -1,7 +1,7 @@
 # helper/gcp_setup.sh: one-time Google Cloud setup for the helper on Cloud Run.
 # Run from the repo root: zsh helper/gcp_setup.sh
 # First: brew install --cask gcloud-cli, then gcloud init (pick a project that has billing turned on).
-# If you did the optional Google Cloud steps in Week 10 Lesson 8, the "already there" lines are expected.
+# If you did the optional Google Cloud steps in w10d9, the "already there" lines are expected.
 set -uo pipefail
 PROJECT=$(gcloud config get-value project)
 REGION=us-central1

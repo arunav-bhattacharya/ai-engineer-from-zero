@@ -1,6 +1,6 @@
 # helper/main.py
 """The entry point, with all three paths and the human approval step.
-Week 13: a root span per turn (Lesson 1) and the guardrails, cheapest first (Lesson 2).
+w13d1 and w13d2: a root span per turn, and the guardrails, cheapest first.
 Run from the repo root: uv run python -m helper.main "Pay my City Power bill in full on its due date"
 or chat: uv run python -m helper.main   (empty line quits)
 """

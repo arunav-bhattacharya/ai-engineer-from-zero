@@ -1,6 +1,6 @@
 # helper/policy.py
-"""The policy path: your RAG bot from rag/, behind one seam. It cites chunk ids, or it refuses.
-Capstone, part 2: it runs the RAG steps itself, so retrieval and the answer each get a span (w13d1),
+"""The policy path: your bot from rag/ (w06d4), behind one seam. It cites chunk ids, or it refuses.
+Now it runs the rag/ steps itself, so retrieval and the answer each get a span (w13d1),
 reads its threshold from HELPER_MIN_SCORE (w13d3), and makes one repair attempt when the reply
 cites an id it was never given (w13d6). The rag/ code itself is unchanged.
 Run from the repo root: uv run python -m helper.policy "how much is the late fee" "Can I pay with Bitcoin?"
@@ -14,7 +14,7 @@ from helper import trace
 from rag.acl import allowed_for
 from rag.rewrite import standalone
 
-week6.MIN_SCORE = float(os.getenv("HELPER_MIN_SCORE", week6.MIN_SCORE))   # the 0.5 of rag/ was tuned for nomic
+week6.MIN_SCORE = float(os.getenv("HELPER_MIN_SCORE", week6.MIN_SCORE))   # the 0.5 from w05d6 was tuned for nomic
 REPAIRS = int(os.getenv("HELPER_REPAIRS", "1"))   # retries when the reply cites unknown ids; 0 turns it off
 
 

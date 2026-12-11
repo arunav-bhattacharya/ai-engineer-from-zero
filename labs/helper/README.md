@@ -69,7 +69,7 @@ Guardrails lower the risk. They do not stop prompt injection. The approval step 
 - Answer quality depends on the models; the numbers above are for the providers listed.
 - The demo has one shared fake user and no real login.
 
-## What I would do next
+## Next steps
 
 - Error analysis on real (consented) conversations, not only my own test messages.
 - A held-out set of eval tasks that I never look at while tuning prompts.

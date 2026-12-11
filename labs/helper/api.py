@@ -1,7 +1,7 @@
 # helper/api.py
 """The helper over HTTP, for the deployed demo. Fake data only.
 Run from the repo root: HELPER_DEMO_KEY=letmein uv run uvicorn helper.api:app --host 127.0.0.1 --port 8080
-(once first: uv add fastapi uvicorn, if Week 10 did not already add them)
+(once first: uv add fastapi uvicorn, if w10d6 did not already add them)
 """
 import os
 import secrets
@@ -10,7 +10,7 @@ from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from helper import fakedata, guard, main, payments, trace
-from rag.retrieve import CHUNKS, META                # the Week 6 index the policy path searches
+from rag.retrieve import CHUNKS, META                # the index that the policy path searches
 
 DEMO_USER = os.getenv("HELPER_DEMO_USER", "u-100")   # a real app takes this from login, never from the request
 DEMO_KEY = os.getenv("HELPER_DEMO_KEY", "")          # a shared passcode, so strangers cannot spend your budget

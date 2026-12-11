@@ -1,6 +1,6 @@
 # helper/deploy.sh: build the image on your Mac for Cloud Run, push it, deploy it, then smoke test it.
 # Run from the repo root: zsh helper/deploy.sh      (once before: zsh helper/gcp_setup.sh)
-# Week 10 Lesson 8's deploy.yml automates these same steps in CI.
+# The deploy.yml from w10d9 automates these same steps in CI.
 set -euo pipefail
 PROJECT=$(gcloud config get-value project)
 REGION=us-central1

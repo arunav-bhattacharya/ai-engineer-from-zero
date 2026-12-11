@@ -1,7 +1,7 @@
 # helper/agent.py
 """The account path: a small tool loop over helper/tools.py. It can only REQUEST a payment;
 paying needs a person (see helper/main.py). Imported by helper/main.py.
-Week 13: one "chat" span per model call and one "execute_tool" span per tool call.
+w13d1: one "chat" span per model call and one "execute_tool" span per tool call.
 Claude Haiku by default (about a tenth of a cent a turn at example prices).
 HELPER_AGENT=ollama runs it free on your Mac with qwen3.5:9b (ollama pull qwen3.5:9b once).
 """

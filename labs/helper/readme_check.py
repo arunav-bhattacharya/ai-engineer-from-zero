@@ -11,7 +11,7 @@ from pathlib import Path
 
 README = Path(__file__).parent / "README.md"
 RESULTS = Path(__file__).parent.parent / "evals" / "helper_results"
-NEED = ["## Results", "## How it works", "## Run it", "## Guardrails", "## Known limitations", "## What I would do next"]
+NEED = ["## Results", "## How it works", "## Run it", "## Guardrails", "## Known limitations", "## Next steps"]
 KEY = re.compile(r"sk-ant-[\w-]{10,}|sk-[\w-]{20,}|AKIA[0-9A-Z]{16}")
 
 

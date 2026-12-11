@@ -9,7 +9,7 @@
 ## max-payment: the router rule fixed the route, not the answer
 - Symptom: "What is the most I can pay in one payment?" now routes to policy and cites scheduled-payments.md, but says nothing about $10,000.
 - Cause: retrieval kept four chunks without the Limits chunk. Vector search ranked it first, keyword search 17th, so fusion put it 8th.
-- Fix: open. Next: try more candidates plus Week 6's reranker, and measure recall on the policy questions.
+- Fix: open. Next: try more candidates plus the reranker from w06d2, and measure recall on the policy questions.
 - Guard: `max-payment` stays in the suite.
 
 ## cutoff-9pm: the right chunk was kept, the answer used the wrong one
