@@ -50,7 +50,7 @@
     var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
     var over = P({ x: O.user.x - 64, y: O.user.y + 20, text: 'Customer', tone: tone('user') }) +
       P({ x: ROUTE_NAME.x, y: ROUTE_NAME.y, text: 'route', tone: hi.route ? 'violet' : 'plain' }) +
-      P({ x: O.agent.x, y: G.under(O.agent), text: old ? 'Your Week 8 loop' : 'agent', tone: tone('agent') }) +
+      P({ x: O.agent.x, y: G.under(O.agent), text: old ? 'Your agent loop' : 'agent', tone: tone('agent') }) +
       P({ x: O.tools.x, y: G.under(O.tools), text: 'tools', tone: tone('tools') }) +
       P({ x: O.approve.x, y: G.under(O.approve), text: 'approve', tone: hi.approve ? (open ? 'mint' : 'danger') : 'plain' }) +
       P({ x: O.check.x, y: G.under(O.check), text: 'check', tone: tone('check') });
@@ -74,7 +74,7 @@
       over += note(R(0), 'state: messages, route, approved', 'violet', 0);
       if (at(1)) over += note(R(1), 'a node returns only its changes', 'mint', 1);
       if (at(2)) over += note(R(2), 'after agent: tools, approve or check', 'violet', 2);
-      if (at(3)) over += note(R(3), 'the nodes: your w08d8 code', 'mint', 3);
+      if (at(3)) over += note(R(3), 'the nodes: your agentic RAG code', 'mint', 3);
       if (now(0)) { go('ur', 'q', 'mine'); go('ra', 'q2', 'mine', { delay: 1000 }); }
       if (now(1)) { go('at', 'c', 'msg'); go('at', 'c2', 'mine', { back: true, delay: 1000 }); }
       if (now(2)) { go('at', 'a', 'msg'); go('ap', 'b', 'msg', { delay: 600 }); go('ac', 'c', 'msg', { delay: 1200 }); }

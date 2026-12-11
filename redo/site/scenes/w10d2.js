@@ -80,7 +80,7 @@
         : D.Person({ x: O.user.x, y: O.user.y, role: 'customer', face: 'right', highlight: hi.user }));
     var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
     var name = function (k, text, dx) { var p = pn[k] || [text, tone(k)]; return P({ x: O[k].x + (dx || 0), y: G.under(O[k]), text: p[0], tone: p[1] }); };
-    var over = (set ? name('set', 'Week 7 test set') : P({ x: O.user.x - 64, y: O.user.y + 20, text: 'Customer', tone: tone('user') })) +
+    var over = (set ? name('set', 'eval test set') : P({ x: O.user.x - 64, y: O.user.y + 20, text: 'Customer', tone: tone('user') })) +
       name('app', 'Bill-pay bot') + P({ x: O.model.x + 76, y: O.model.y - 4, text: 'The model', tone: tone('model') });
     if (gin) over += name('inG', 'input check', 34);
     if (gout) over += name('outG', 'output check');
@@ -146,8 +146,8 @@
       if (now(0)) over += say(USER_SAY, 'Order 1234-5678-9012-3456 is late.', 'ask', 0);
       over += note(0, 'a 16-digit order number', 'sand', 0);
       if (at(1)) over += note(1, 'a fair request, blocked', 'danger', 1);
-      if (at(2)) { over += note(2, 'Week 7 test set: fair questions', 'violet', 2); over += note(3, 'count refusals per rule', 'mint', 2); }
-      if (at(3)) { over += note(4, 'log: rule, version, never the text', 'violet', 3); over += note(5, 'w10d4: a Luhn check', 'sand', 3); }
+      if (at(2)) { over += note(2, 'eval test set: fair questions', 'violet', 2); over += note(3, 'count refusals per rule', 'mint', 2); }
+      if (at(3)) { over += note(4, 'log: rule, version, never the text', 'violet', 3); over += note(5, 'the PII lesson: a Luhn check', 'sand', 3); }
       if (now(0)) go('ci', 'q', 'req');
       if (now(2)) { go('fi', 'a', 'req'); go('fi', 'b', 'req', { delay: 700 }); go('fi', 'c', 'req', { delay: 1400 }); go('fi', 'd', 'req', { delay: 2100 }); }
       if (now(3)) go('fl', 'l', 'mine');

@@ -112,7 +112,7 @@
       over += note(TOP, 'ask(question) is the only door to the bot', 'sand', now(0));
       over += note(R1, 'bot.py: the adapter', 'violet', now(0));
       if (at(1)) over += note(R2, 'question · answer · chunks · cited', 'violet', now(1));
-      if (at(2)) over += note(R3, 'Week 5 bot plugged in: the same dict', 'mint', now(2));
+      if (at(2)) over += note(R3, 'first RAG bot plugged in: the same dict', 'mint', now(2));
       if (at(2)) over += note(TOP2, 'checks, judge and runner: unchanged', 'mint', now(2));
       if (now(0)) go('ra', 'q', 'req');
       if (now(1)) { go('ab', 'q', 'req', { duration: 900 }); go('ab', 'a', 'back', { duration: 900, back: true, delay: 900 }); go('ra', 'd', 'back', { duration: 900, back: true, delay: 1800 }); }

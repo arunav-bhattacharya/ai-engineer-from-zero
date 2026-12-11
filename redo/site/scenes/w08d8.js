@@ -49,7 +49,7 @@
       D.Model({ x: O.llm.x, y: O.llm.y, highlight: hi.llm, glow: hi.llm }) +
       D.Person({ x: O.user.x, y: O.user.y, role: s === 5 ? 'bot' : 'customer', face: 'right', highlight: hi.user });
     var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
-    var over = P({ x: O.app.x, y: G.under(O.app), text: pipe ? 'Week 6 pipeline' : s === 5 ? 'Both bots' : 'Your agent loop', tone: tone('app') }) +
+    var over = P({ x: O.app.x, y: G.under(O.app), text: pipe ? 'RAG pipeline' : s === 5 ? 'Both bots' : 'Your agent loop', tone: tone('app') }) +
       P({ x: O.user.x - 64, y: O.user.y + 20, text: s === 5 ? 'compare.py' : 'Customer', tone: tone('user') }) +
       P({ x: O.llm.x, y: G.under(O.llm), text: 'The model', tone: tone('llm') }) +
       P({ x: O.docs.x, y: G.under(O.docs), text: '2 search tools: the docs', tone: tone('docs') }) +
@@ -126,7 +126,7 @@
       if (now(2)) { go('am', 'c', 'msg'); go('ad', 's', 'msg', { delay: 600 }); go('at', 't', 'msg', { delay: 1200 }); go('am', 'c2', 'msg', { delay: 1800 }); }
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
-      label: 'An agentic RAG bot on an isometric floor. The customer talks through a router to your agent loop. The loop talks to the model, to two search tools over the docs, and to three bill-pay tools over billpay.db. In the first step the Week 6 pipeline has no router and searches once.' };
+      label: 'An agentic RAG bot on an isometric floor. The customer talks through a router to your agent loop. The loop talks to the model, to two search tools over the docs, and to three bill-pay tools over billpay.db. In the first step the RAG pipeline has no router and searches once.' };
   }
   // Readouts: questions a newcomer would ask, answered in plain words.
   function chips(s, b) {

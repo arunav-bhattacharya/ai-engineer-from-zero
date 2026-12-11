@@ -95,7 +95,7 @@
       over += note(RIGHT, 'cited: cutoff-times.md#1', 'mint', 0);
       if (at(1)) over += note(TOP, 'gate 2: every cited id came from search', 'mint', 1);
       if (at(1)) over += note(TOP2, 'no ids, or unknown ids: a refusal', 'danger', 1);
-      if (at(2)) over += note(LEFT, 'answer() returns (text, hits), as in Week 5', 'sand', 2);
+      if (at(2)) over += note(LEFT, 'answer() returns (text, hits), as before', 'sand', 2);
       if (now(0)) { go('al', 'p', 'msg', { duration: 900 }); go('al', 'r', 'back', { duration: 900, back: true, delay: 900 }); }
       if (now(2)) go('ca', 'a', 'back', { back: true });
     }

@@ -103,7 +103,7 @@
       if (now(0)) over += note(LOW, 'reply: Debit card payments are free [fees.md#1]', 'sand', 0);
       if (at(1)) over += say(BOT_SAY, 'Debit card payments are free [fees.md#1].', 'bot', 1);
       if (at(2)) over += note(LEFT_D, 'fees.md#1 lists a $3 debit card fee', 'danger', 2);
-      if (at(2)) over += note(SIDE, 'only a support check catches it: Week 7', 'violet', 2);
+      if (at(2)) over += note(SIDE, 'only a support check catches it: Evals', 'violet', 2);
       if (now(0)) go('2l', 'r', 'back', { back: true });
       if (now(1)) { go('a2', 'r2', 'back', { duration: 900, back: true }); go('ca', 'a', 'back', { duration: 900, back: true, delay: 900 }); }
     }

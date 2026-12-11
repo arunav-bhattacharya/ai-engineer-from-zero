@@ -86,7 +86,7 @@
     var name = function (k, text, dx) { var p = pn[k] || [text, tone(k)]; return P({ x: O[k].x + (dx || 0), y: G.under(O[k]), text: p[0], tone: p[1] }); };
     var over = name('app', 'Bill-pay bot') + P({ x: O.model.x + 76, y: O.model.y - 4, text: 'The model', tone: tone('model') });
     if (mail) over += name('mail', 'biller email');
-    if (set) over += name('set', 'Week 7 test set');
+    if (set) over += name('set', 'eval test set');
     if (filt) over += P({ x: -128, y: -112, text: 'filter: known attacks', tone: tone('filt') });
     if (vault) over += name('vault', 'statements');
     if (tool) over += name('tool', 'payment tool');

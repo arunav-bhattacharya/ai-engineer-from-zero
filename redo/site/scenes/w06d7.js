@@ -20,7 +20,7 @@
     { t: 'Seven steps, in one breath', short: 'Search symptoms', sec: 0 },
     { t: 'Search symptoms point to search fixes', short: 'Before search', sec: 1 },
     { t: 'Some failures happen before search', short: 'Disputes', sec: 1 },
-    { t: 'Name both sides, then measure', short: 'Weeks 4 and 5', sec: 2 },
+    { t: 'Name both sides, then measure', short: 'Old ideas', sec: 2 },
     { t: 'Old ideas carry the new fixes', short: 'Two directions', sec: 3 },
     { t: 'Two more directions', short: '', sec: 4 }
   ];
@@ -101,28 +101,28 @@
       if (at(2)) over += note(TL, 'measure: with and without the reranker', 'mint', 2);
     }
     if (s === 4) {
-      over += note(TOP, 'Week 4: sources first, ids, one exact refusal', 'sand', 0);
-      if (at(1)) over += note(TOP2, 'Week 5: chunk ids, MIN_SCORE, the WHERE trap', 'sand', 1);
-      if (at(2)) over += note(TL, 'Week 7: cases and log become a test set', 'mint', 2);
+      over += note(TOP, 'Prompts and context: sources first, ids, one exact refusal', 'sand', 0);
+      if (at(1)) over += note(TOP2, 'RAG basics: chunk ids, MIN_SCORE, the WHERE trap', 'sand', 1);
+      if (at(2)) over += note(TL, 'Evals: cases and log become a test set', 'mint', 2);
       if (now(0)) go('al', 'p', 'msg');
       if (now(1)) go('gv', 'h', 'heavy', { back: true });
     }
     if (s === 5) {
-      over += note(TL, 'w06d8: half the lines, hidden defaults', 'sand', 0);
-      if (at(1)) over += note(TL2, 'w06d9: totals and counts need guarded SQL', 'violet', 1);
+      over += note(TL, 'Frameworks: half the lines, hidden defaults', 'sand', 0);
+      if (at(1)) over += note(TL2, 'Beyond text: counts need guarded SQL', 'violet', 1);
       if (at(2)) over += note(TOP, 'score SQL by execution accuracy · keep tables whole', 'mint', 2);
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
-      label: 'The whole bot of this week, on an isometric floor. A customer asks your app. The app rewrites the question with the LLM, filters by user, runs hybrid search over the docs, and reranks. The LLM answers with chunk ids, and a log book records each turn. A compare table measures every change.' };
+      label: 'The whole bot of this section, on an isometric floor. A customer asks your app. The app rewrites the question with the LLM, filters by user, runs hybrid search over the docs, and reranks. The LLM answers with chunk ids, and a log book records each turn. A compare table measures every change.' };
   }
   // Readouts: questions a newcomer would ask, answered in plain words.
   function chips(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var stage = s === 0 ? ['All seven steps', 'good'] : s === 1 ? ['Retrieval and answer', 'good'] : s === 2 ? ['Ingest, before search', 'warn']
-      : s === 3 ? ['Any step', 'good'] : s === 4 ? ['Weeks 4 and 5', 'good'] : ['Frameworks and SQL', 'good'];
+      : s === 3 ? ['Any step', 'good'] : s === 4 ? ['Earlier sections', 'good'] : ['Frameworks and SQL', 'good'];
     var proof = s === 3 ? (b < 2 ? ['Two studies disagree', 'warn'] : ['Your own numbers', 'good']) : s === 2 ? ['Refusal logs', 'good']
       : ['compare.py', 'good'];
-    var next = s < 4 ? ['Fix one stage', 'good'] : s === 4 ? (b < 2 ? ['Reuse old ideas', 'good'] : ['Week 7 evals', 'good']) : ['w06d8 and w06d9', 'good'];
+    var next = s < 4 ? ['Fix one stage', 'good'] : s === 4 ? (b < 2 ? ['Reuse old ideas', 'good'] : ['The Evals section', 'good']) : ['The Evals section', 'good'];
     return [['Which stage?', stage[0], stage[1]], ['What is the evidence?', proof[0], proof[1]], ['What comes next?', next[0], next[1]]];
   }
   window.LESSON_STAGE = {

@@ -57,7 +57,7 @@
   },
   {
    "h": "Symptom to fix",
-   "body": "A mechanic learns which noise points to which part. This week gave you the same map for RAG. Most failures map to one fix, so use this list as a lookup table when an answer goes wrong. Search problems come first:\n\n- It misses exact codes or names: add BM25, and fuse with RRF.\n- The right chunk sits at rank 8: retrieve wider, and rerank.\n- Follow-ups fail: a standalone rewrite with chat history.\n- The words of users differ from the docs: try multi-query or HyDE, and measure.\n- It answers off-topic questions: a similarity gate and an exact refusal.\n- It invents sources: a citation check in code.\n\nSome failures happen before search runs, so a better search does not fix them:\n\n- The answer sits across two chunks: fix the chunking, and keep heading prefixes.\n- No doc covers it: write the doc. The refusal logs tell you which doc.\n- Old and new facts both show up: rebuild the index, and delete old chunks.\n- The answer needs two facts that share no words: split the question into sub-questions, and retrieve for each.\n- Users see docs that they must not see: filter by permissions inside retrieval.\n\nThe table gives one fix per symptom. Good sources do not always agree on which fixes work, and that is the next topic.",
+   "body": "A mechanic learns which noise points to which part. This section gave you the same map for RAG. Most failures map to one fix, so use this list as a lookup table when an answer goes wrong. Search problems come first:\n\n- It misses exact codes or names: add BM25, and fuse with RRF.\n- The right chunk sits at rank 8: retrieve wider, and rerank.\n- Follow-ups fail: a standalone rewrite with chat history.\n- The words of users differ from the docs: try multi-query or HyDE, and measure.\n- It answers off-topic questions: a similarity gate and an exact refusal.\n- It invents sources: a citation check in code.\n\nSome failures happen before search runs, so a better search does not fix them:\n\n- The answer sits across two chunks: fix the chunking, and keep heading prefixes.\n- No doc covers it: write the doc. The refusal logs tell you which doc.\n- Old and new facts both show up: rebuild the index, and delete old chunks.\n- The answer needs two facts that share no words: split the question into sub-questions, and retrieve for each.\n- Users see docs that they must not see: filter by permissions inside retrieval.\n\nThe table gives one fix per symptom. Good sources do not always agree on which fixes work, and that is the next topic.",
    "refs": [
     {
      "title": "Analytics Vidhya: RAG interview questions and answers (2026)",
@@ -78,7 +78,7 @@
   },
   {
    "h": "Where the evidence disagrees",
-   "body": "This week had four places where good sources disagree. Interviewers listen for whether you know both sides:\n\n- Query expansion. HyDE showed big gains with a weak retriever. [A 2024 study](https://arxiv.org/abs/2309.08541) found that expansion hurts strong retrievers. Measure on your data.\n- Reranking. [The Anthropic study](https://www.anthropic.com/engineering/contextual-retrieval) saw it cut failures. [FinRAG-QA](https://arxiv.org/abs/2609.03654) saw it hurt a strong first stage.\n- Vendor rerankers. Voyage and Cohere each claim to beat the other. Both claims are self-reported.\n- Agents versus RAG. [Claude Code chose grep](https://officechai.com/ai/claude-researcher-explains-how-agentic-search-performed-better-than-rag-for-code-generation/) on \"vibes\". [Cursor measured](https://cursor.com/en-US/blog/semsearch) a 12.5 percent gain from semantic search.\n\nThe safe answer is the same in every case:\n\n- Name both results.\n- Say what differs between them.\n- Say how you measure it.\n\nEach dispute ends in a measurement on your own data. The tools for that measurement came from earlier weeks, and that comes next.",
+   "body": "This section had four places where good sources disagree. Interviewers listen for whether you know both sides:\n\n- Query expansion. HyDE showed big gains with a weak retriever. [A 2024 study](https://arxiv.org/abs/2309.08541) found that expansion hurts strong retrievers. Measure on your data.\n- Reranking. [The Anthropic study](https://www.anthropic.com/engineering/contextual-retrieval) saw it cut failures. [FinRAG-QA](https://arxiv.org/abs/2609.03654) saw it hurt a strong first stage.\n- Vendor rerankers. Voyage and Cohere each claim to beat the other. Both claims are self-reported.\n- Agents versus RAG. [Claude Code chose grep](https://officechai.com/ai/claude-researcher-explains-how-agentic-search-performed-better-than-rag-for-code-generation/) on \"vibes\". [Cursor measured](https://cursor.com/en-US/blog/semsearch) a 12.5 percent gain from semantic search.\n\nThe safe answer is the same in every case:\n\n- Name both results.\n- Say what differs between them.\n- Say how you measure it.\n\nEach dispute ends in a measurement on your own data. The tools for that measurement came from earlier weeks, and that comes next.",
    "refs": [
     {
      "title": "Weller et al.: when query and document expansions fail (arXiv 2309.08541)",
@@ -166,7 +166,7 @@
    }
   }
  ],
- "analogy": "A mechanic learns which noise points to which part: a squeal means brakes, and a clunk means suspension. This week gave you the same map for RAG. Each symptom points to one stage, and each stage has its own fix. The analogy breaks because the parts of a car rarely change. Your docs, users and models change every month.",
+ "analogy": "A mechanic learns which noise points to which part: a squeal means brakes, and a clunk means suspension. This section gave you the same map for RAG. Each symptom points to one stage, and each stage has its own fix. The analogy breaks because the parts of a car rarely change. Your docs, users and models change every month.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
@@ -211,14 +211,14 @@
    "Only now, open `w06/mini_rag_ref.py`, and compare it with yours.",
    "Say the seven-step pipeline out loud in under two minutes, without notes.",
    "Run `uv run python -m rag.compare` once more, and copy the numbers into your notes.",
-   "Take the week quiz. Read the lesson again for any question that you miss.",
+   "Take the quiz on the Better RAG section page. Read the lesson again for any question that you miss.",
    "Add 5 more questions with expected docs to `compare.py`. w07d3 starts from them.",
    "Commit: `git add -A && git commit -m \"w06d7\"`."
   ],
   "hints": [
    "If an `rrf` check is off by a little, check that rank starts at 1, and not at 0."
   ],
-  "done_when": "You are done when all 9 checks pass on your own file, and you can explain the pipeline without notes. You also need at least 6 of 8 on the week quiz."
+  "done_when": "You are done when all 9 checks pass on your own file, and you can explain the pipeline without notes. You also need at least 6 of 8 on the Better RAG quiz."
  },
  "explain_back": {
   "prompt": "Explain to a teammate in 3 or 4 sentences how you decide if the bot needs reranking. Mention the evidence on both sides.",
@@ -304,7 +304,7 @@
   }
  ],
  "iso": {
-  "intro": "The whole week on one floor: the pipeline, the symptom table, the disputes in the research, and the two directions after this review.",
+  "intro": "The whole section on one floor: the pipeline, the symptom table, the disputes in the research, and the two directions after this review.",
   "learn": [
    "The seven-step pipeline, in order",
    "Which stage each symptom points to",
