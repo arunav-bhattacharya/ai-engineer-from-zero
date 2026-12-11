@@ -134,7 +134,8 @@
     'Merriweather': '300..900', 'Roboto Slab': '100..900', 'Zilla Slab': '300;400;500;600;700', 'Bitter': '100..900', 'Literata': '200..900',
     'Crimson Pro': '200..900', 'Libre Baskerville': '400..700', 'Spectral': '200;300;400;500;600;700;800', 'Alegreya': '400..900', 'Vollkorn': '400..900',
     'Noto Serif': '100..900', 'Kalam': '300;400;700', 'Shantell Sans': '300..800', 'Gaegu': '300;400;700', 'Playpen Sans': '100..800',
-    'Mali': '200;300;400;500;600;700', 'Chakra Petch': '300;400;500;600;700', 'Orbitron': '400..900', 'Exo 2': '100..900', 'Oxanium': '200..800' };
+    'Mali': '200;300;400;500;600;700',
+    'Zen Maru Gothic': '300;400;500;700;900', 'Cause': '100..900', 'Lunasima': '400;700' };
   // the Google axis string of a font with its full weight range: 'wght@400..800' becomes 'wght@100..900', and in
   // 'opsz,wght@6..72,400..800' only the weight part changes
   function axisOf(f) {
