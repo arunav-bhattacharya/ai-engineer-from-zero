@@ -29,7 +29,7 @@ def tex(s):
 
 
 def T(s, size=36, color=INK):
-    m = Tex(tex(s), font_size=size, color=color)
+    m = Tex(r"\mbox{" + tex(s) + "}", font_size=size, color=color)  # one line: LaTeX never wraps it
     if m.width > MAXW:
         m.scale_to_fit_width(MAXW)
     return m
@@ -86,17 +86,20 @@ class StepsOrTries(Scene):
     def line(self, sid, k):
         return SC[sid]["lines"][k]["start"]
 
-    def go(self, sid, k, *anims, rt=0.8, tail=0.0):  # at the start of line k; this play and `tail` seconds of plays after it end by the scene end minus 1.7 s
-        self.until(min(self.line(sid, k), SC[sid]["end"] - 1.7 - (rt if anims else 0) - tail))
+    def go(self, sid, k, *anims, rt=0.8, tail=0.0):  # at the start of line k; this play and `tail` seconds of plays after it end by the scene end minus 2 s
+        self.until(min(self.line(sid, k), SC[sid]["end"] - 2.0 - (rt if anims else 0) - tail))
         if anims:
             self.play(*anims, run_time=rt)
 
     def mid(self, sid, k, frac, *anims, rt=0.5):  # an animation part way through line k
         ln = SC[sid]["lines"][k]
-        self.until(min(ln["start"] + frac * (ln["end"] - ln["start"]), SC[sid]["end"] - 1.7 - rt))
+        self.until(min(ln["start"] + frac * (ln["end"] - ln["start"]), SC[sid]["end"] - 2.0 - rt))
         self.play(*anims, run_time=rt)
 
     def close(self, sid):
+        # Split the last wait at end - 2 s: x264 puts a keyframe every 250 frames inside one long still wait,
+        # and a keyframe inside the last 1.6 s reads as a late change to latelines.py. The split moves it earlier.
+        self.until(SC[sid]["end"] - 2.0)
         self.until(SC[sid]["end"] - 0.55)
         if self.mobjects:
             self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.45)
