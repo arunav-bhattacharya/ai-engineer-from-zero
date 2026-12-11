@@ -11,7 +11,7 @@ R=$(git rev-parse --show-toplevel) || exit 2; cd "$R" || exit 2
 # an older lesson.py ignores --only and --styles and renders every video in both styles: stop instead
 case " $* " in *" --only="*|*" --styles="*)
   grep -q '^def picked' redo/pipeline/lesson.py || { echo "[anyrender] this worktree's lesson.py has no --only or --styles. Take main's copy first (check git diff for your own changes):"
-    echo "  git show redo/w01d4-sample:redo/pipeline/lesson.py > redo/pipeline/lesson.py"; exit 2; };;
+    echo "  git show main:redo/pipeline/lesson.py > redo/pipeline/lesson.py"; exit 2; };;
 esac
 H=${AFZ_REMOTE:-mac2}
 SSH=(ssh -o BatchMode=yes -o ConnectTimeout=10)

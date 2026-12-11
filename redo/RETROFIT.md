@@ -10,7 +10,7 @@ The owner: "Anything that needs to be redone keep a track of it. Can be done onc
 
 Every lesson is live, so this list is now open. Each lesson gets every item that touches it in one pass: one round of takes and one render per video. When a lesson is done and checked, send "LID retrofit ready: SHA" to the parent; there is no hold now, so each one goes live after its precheck.
 
-Start each lesson from the current main tip (`refs/heads/redo/w01d4-sample`): take its lesson files and the pipeline from there (the pipeline fixes below are in main), and the live `vvoice/music.json` and `vvoice/score/` files too.
+Start each lesson from the current main tip (`refs/heads/main`): take its lesson files and the pipeline from there (the pipeline fixes below are in main), and the live `vvoice/music.json` and `vvoice/score/` files too.
 
 For each lesson, in this order:
 1. Read every line of this file that names the lesson, its week, or "all live lessons", and run `python3 redo/pipeline/coursetime.py LID` and `python3 redo/pipeline/lint.py LID` (lint now also scans the on-screen strings in the video files).
