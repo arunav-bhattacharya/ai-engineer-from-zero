@@ -189,21 +189,28 @@
   // has no Voice row: vopt.voice is always 'algieba', and a voice saved before this change (despina) is not read back.
   var VSTYLE = { iso: { label: 'House 3D', file: 'iso' }, manim: { label: '3Blue1Brown style (Manim)', file: 'manim' } };
   // The background score is a track of its own; the viewer turns it on or off and steps its level (Medium plays the file as made).
-  var SLEVELS = [['Very soft', -8], ['Soft', -4], ['Medium', 0], ['Loud', 4], ['Very loud', 8]], SDUCK = 0.35, SBRIDGE = 1.6;  // 0.35: about 9 dB down under speech; gaps under 1.6 s stay down
-  var VOPT_DEFAULT = { style: 'iso', voice: 'algieba', caps: 'on', score: 'on', slevel: 2 };
+  // The level is a slider in dB, from 12 dB softer to 12 dB louder than the file as made; a level saved by the old five steps
+  // (slevel 0 to 4) is read as its dB.
+  var SDB = { min: -12, max: 12, step: 1 }, SLEVELS_OLD = [-8, -4, 0, 4, 8], SDUCK = 0.35, SBRIDGE = 1.6;  // 0.35: about 9 dB down under speech; gaps under 1.6 s stay down
+  var VOPT_DEFAULT = { style: 'iso', voice: 'algieba', caps: 'on', score: 'on', sdb: 0 };
   var VOPT_ROWS = [['style', 'Video style', [['iso', 'House 3D'], ['manim', 'Manim']]], ['score', 'Background score', [['on', 'On'], ['off', 'Off']]]];
   var vopt = Object.assign({}, VOPT_DEFAULT), sv = store.get('afz-vopts', null);
   if (sv) VOPT_ROWS.forEach(function (r) { if (r[2].some(function (o) { return o[0] === sv[r[0]]; })) vopt[r[0]] = sv[r[0]]; });
-  if (sv && sv.slevel >= 0 && sv.slevel < SLEVELS.length && sv.slevel % 1 === 0) vopt.slevel = sv.slevel;
+  if (sv && typeof sv.sdb === 'number' && sv.sdb >= SDB.min && sv.sdb <= SDB.max && sv.sdb % 1 === 0) vopt.sdb = sv.sdb;
+  else if (sv && SLEVELS_OLD[sv.slevel] != null) vopt.sdb = SLEVELS_OLD[sv.slevel];
+  delete vopt.slevel;
+  var sdbName = function (d) { return d === 0 ? 'As mixed' : Math.abs(d) + ' dB ' + (d < 0 ? 'softer' : 'louder'); };
+  var SPK = '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>', SPK_LO = SPK + '<path d="M15.5 10a3 3 0 0 1 0 4"/></svg>',
+    SPK_HI = SPK + '<path d="M15.5 10a3 3 0 0 1 0 4M18.5 7.5a7 7 0 0 1 0 9"/></svg>';
   if (sv && (sv.caps === 'on' || sv.caps === 'off')) vopt.caps = sv.caps;
   function voptUI() {
     var off = vopt.score !== 'on';
     $('vOpts').innerHTML = VOPT_ROWS.map(function (r) {
       return '<div class="dopt"><span>' + r[1] + '</span><div class="seg" role="group" aria-label="' + r[1] + '">' + r[2].map(function (o) { return '<button data-vk="' + r[0] + '" data-v="' + o[0] + '" aria-pressed="' + (vopt[r[0]] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
-    }).join('') + '<div class="dopt"><span>Background score level</span><div class="seg seg--step" role="group" aria-label="Background score level">' +
-      '<button data-sl="-1" aria-label="Softer score"' + (off || vopt.slevel === 0 ? ' disabled' : '') + '>&minus;</button>' +
-      '<output aria-live="polite">' + SLEVELS[vopt.slevel][0] + '</output>' +
-      '<button data-sl="1" aria-label="Louder score"' + (off || vopt.slevel === SLEVELS.length - 1 ? ' disabled' : '') + '>+</button></div></div>';
+    }).join('') + '<div class="dopt"><span>Background score level</span><div class="sld sld--score">' +
+      '<span class="sld__end" aria-hidden="true">' + SPK_LO + '</span>' +
+      '<input type="range" data-sdb min="' + SDB.min + '" max="' + SDB.max + '" step="' + SDB.step + '" value="' + vopt.sdb + '" aria-label="Background score level" aria-valuetext="' + sdbName(vopt.sdb) + '"' + (off ? ' disabled' : '') + '>' +
+      '<span class="sld__end" aria-hidden="true">' + SPK_HI + '</span><output aria-live="polite">' + sdbName(vopt.sdb) + '</output></div></div>';
   }
   // Narration plays sentence by sentence through Web Audio, never time-stretched: each sentence starts when the
   // video reaches it (later if the one before is still speaking), so a faster video only shortens the pauses.
@@ -273,7 +280,7 @@
       if (!P.duck) { P.duck = ctx.createGain(); P.lvl = ctx.createGain(); P.duck.connect(P.lvl); P.lvl.connect(ctx.destination); }
       return ctx;
     }
-    function scLevel() { var g = (v.muted ? 0 : v.volume) * Math.pow(10, SLEVELS[vopt.slevel][1] / 20); if (P.lvl) P.lvl.gain.value = g; if (P.sc && !P.scEl) P.sc.volume = Math.min(1, g); }
+    function scLevel() { var g = (v.muted ? 0 : v.volume) * Math.pow(10, vopt.sdb / 20); if (P.lvl) P.lvl.gain.value = g; if (P.sc && !P.scEl) P.sc.volume = Math.min(1, g); }
     function scHalt() { P.scGen++; P.scPending = false; P.scAt = null; if (P.scNode) { try { P.scNode.stop(); } catch (e) {} P.scNode = null; } }
     function scStop() { scHalt(); if (P.sc) P.sc.pause(); }
     // The decoded score of the one video this player shows, at 22.05 kHz: the score has nothing above 7 kHz, and it halves the memory.
@@ -390,10 +397,15 @@
   });
   function refreshAll() { players.forEach(function (P) { P.refresh(); }); if (thP && thP.item) thP.refresh(); }
   $('vOpts').onclick = function (e) {
-    var sl = e.target.closest('[data-sl]');
-    if (sl) { vopt.slevel = Math.max(0, Math.min(SLEVELS.length - 1, vopt.slevel + +sl.dataset.sl)); store.set('afz-vopts', vopt); voptUI(); refreshAll(); return; }
     var b = e.target.closest('[data-vk]'); if (!b) return; vopt[b.dataset.vk] = b.dataset.v; store.set('afz-vopts', vopt); voptUI(); refreshAll();
   };
+  // the score slider: the level follows the drag (the row is not drawn again, so the drag goes on), and is saved when let go
+  $('vOpts').oninput = function (e) {
+    var r = e.target.closest('[data-sdb]'); if (!r) return;
+    vopt.sdb = Math.round(Number(r.value)); var w = sdbName(vopt.sdb);
+    r.setAttribute('aria-valuetext', w); r.parentNode.querySelector('output').textContent = w; refreshAll();
+  };
+  $('vOpts').onchange = function (e) { if (e.target.closest('[data-sdb]')) store.set('afz-vopts', vopt); };
   function resetVideoOpts() { vopt = Object.assign({}, VOPT_DEFAULT, { caps: vopt.caps }); store.set('afz-vopts', vopt); voptUI(); refreshAll(); }
   // Captions: one choice for every video, set with the CC button under each video (and in the full-screen bar) or the C key
   var ccBtns = [].slice.call(document.querySelectorAll('[data-cc]'));

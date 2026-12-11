@@ -94,20 +94,30 @@
     [].forEach.call($('fontTarget').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.target === fs.target)); });
   }
   function setFontVars() { var r = html.style; r.setProperty('--diagram-font', stack(fs.diagram)); r.setProperty('--text-font', stack(fs.text)); html.setAttribute('data-dfont', fs.diagram); html.setAttribute('data-tfont', fs.text); }
-  function applyFont() { setFontVars(); store.set('afz-font2', { diagram: fs.diagram, text: fs.text }); fontUI(); }
+  function applyFont() { setFontVars(); setBoldVars(); store.set('afz-font2', { diagram: fs.diagram, text: fs.text }); fontUI(); }
   function pick(name) { var t = fs.target; fs[t] = name; applyFont(); emit('font'); loadFont(name).then(function () { if (fs[t] === name) emit('font'); }); }
 
-  /* ---------------- Text size ---------------- */
-  // Five steps of about 10% each. Medium is the old Large: reading text 16px, code 13.5px.
-  var TS = [['xs', 'XS', 0.92, 'Extra small'], ['s', 'S', 1, 'Small'], ['m', 'M', 1.1, 'Medium'], ['l', 'L', 1.21, 'Large'], ['xl', 'XL', 1.33, 'Extra large']];
-  var tsz = store.get('afz-tsize', 'm'); if (!TS.some(function (o) { return o[0] === tsz; })) tsz = 'm';
+  /* ---------------- Text size ----------------
+     A slider from small to large in steps of 5%. 1.1 is the default (reading text 16px, code 13.5px), shown as 100%. A size saved
+     by the old five buttons (xs to xl) is read as the scale it had. */
+  var TS = { min: 0.85, max: 1.45, step: 0.05, def: 1.1 }, TS_OLD = { xs: 0.92, s: 1, m: 1.1, l: 1.21, xl: 1.33 };
+  var tsOk = function (v) { v = Number(v); return isFinite(v) ? Math.round(Math.max(TS.min, Math.min(TS.max, v)) * 1000) / 1000 : TS.def; };
+  var tsz = store.get('afz-tsize', TS.def); tsz = tsOk(TS_OLD[tsz] || tsz);
+  var tsName = function (v) { return Math.round(v / TS.def * 100) + '%'; };
   function tsUI() {
-    if (ui) $('textSize').innerHTML = TS.map(function (o) { return '<button data-ts="' + o[0] + '" aria-pressed="' + (tsz === o[0]) + '" aria-label="' + o[3] + '" title="' + o[3] + '">' + o[1] + '</button>'; }).join('');
-    html.style.setProperty('--text-scale', TS.filter(function (o) { return o[0] === tsz; })[0][2]);
+    if (ui) sliderUI($('textSize'), TS.min, TS.max, TS.step, tsz, tsName(tsz));
+    html.style.setProperty('--text-scale', tsz);
+  }
+  // one slider row: its range, value and the words in its output
+  function sliderUI(el, min, max, step, v, words) {
+    if (!el) return;
+    var r = el.querySelector('input'), o = el.querySelector('output');
+    r.min = min; r.max = max; r.step = step; if (Number(r.value) !== v) r.value = v;
+    r.setAttribute('aria-valuetext', words); o.textContent = words;
   }
 
   /* ---------------- Boldness ----------------
-     Two steppers, Text and Diagram, with five levels each: 2 steps lighter to 2 steps bolder, Normal in the middle. One step
+     Two sliders, Text and Diagram, from 2 steps lighter to 2 steps bolder in half steps, Normal in the middle. One step
      adds 100 to every font weight, so each element keeps its weight relative to the others (a heading stays bolder than
      the body text). The levels are --text-bold and --diagram-bold on <html> (-200 to 200), and data-tbold and data-dbold
      when they are not Normal.
@@ -115,10 +125,36 @@
                 script adds later. style.css gives the base weights (the page, headings, b and strong).
        Diagram  ds.css adds var(--diagram-bold) to the weights of the SVG text, and measure() measures the pills at the
                 moved weight, so a bolder pill gets wider and its text stays inside it.
-     A face shows the nearest weight that it has: a face without a lighter weight stays at its lightest (no faux light). */
-  var BOLD = ['Lightest', 'Lighter', 'Normal', 'Bolder', 'Boldest'];
+     A face shows the nearest weight that it has. A face whose lightest weight is above the one asked for cannot get lighter,
+     so the steps it lacks become a lighter ink (--text-faint, --diagram-faint; style.css), and the slider still has an effect. */
+  var bName = function (v) { return v === 0 ? 'Normal' : (v < 0 ? 'Lighter ' : 'Bolder ') + Math.abs(v); };
+  var bOk = function (v) { v = Number(v); return isFinite(v) && Math.abs(v) <= 2 && v * 2 % 1 === 0; };
   var bold = { text: 0, diagram: 0 }, sbd = store.get('afz-bold', null);
-  if (sbd) ['text', 'diagram'].forEach(function (k) { if ([-2, -1, 0, 1, 2].indexOf(sbd[k]) >= 0) bold[k] = sbd[k]; });
+  if (sbd) ['text', 'diagram'].forEach(function (k) { if (bOk(sbd[k])) bold[k] = Number(sbd[k]); });
+  // The lightest weight of each font that has none at 100 (fonts.google.com metadata; the local faces by their installed
+  // weights). A font that is not here goes down to 100.
+  var MINW = {}, MINW_BY = {
+    160: ['Readex Pro'],
+    200: ['Source Code Pro', 'Manrope', 'Plus Jakarta Sans', 'Atkinson Hyperlegible Next', 'Source Sans 3', 'Nunito Sans', 'Nunito', 'Newsreader',
+      'Source Serif 4', 'Literata', 'Crimson Pro', 'Spectral', 'Mali'],
+    300: ['Google Sans Code', 'DM Mono', 'Fira Code', 'Red Hat Mono', 'Spline Sans Mono', 'Space Grotesk', 'Open Sans', 'Figtree', 'Rubik', 'Comfortaa',
+      'Quicksand', 'Fredoka', 'Zen Maru Gothic', 'Merriweather', 'Zilla Slab', 'Kalam', 'Shantell Sans', 'Gaegu', 'SF Mono'],
+    400: ['Space Mono', 'Ubuntu Mono', 'Instrument Sans', 'PT Sans', 'Andika', 'Kanchenjunga', 'Imprima', 'Lunasima', 'Pavanam', 'Varela Round', 'Baloo 2',
+      'Gowun Dodum', 'Young Serif', 'Lora', 'Charis SIL', 'EB Garamond', 'Libre Baskerville', 'Alegreya', 'PT Serif', 'Vollkorn', 'Gelasio', 'Caveat',
+      'Patrick Hand', 'Architects Daughter', 'Gochi Hand', 'Indie Flower', 'Klee One', 'Delius', 'Iansui', 'New York', 'Iowan Old Style', 'Palatino'] };
+  Object.keys(MINW_BY).forEach(function (w) { MINW_BY[w].forEach(function (n) { MINW[n] = Number(w); }); });
+  // The heaviest weight of the fonts that stop under 900 at or below the base weights (a one-weight font draws its Normal at 400).
+  var MAXW = { 'DM Mono': 500, 'Klee One': 600 };
+  ['Imprima', 'Pavanam', 'Varela Round', 'Gowun Dodum', 'Young Serif', 'Patrick Hand', 'Architects Daughter', 'Gochi Hand', 'Indie Flower', 'Delius', 'Iansui']
+    .forEach(function (n) { MAXW[n] = 400; });
+  // The lighter steps (0 to 2) that the face cannot draw: the level asks for 100 per step under the base weight (the body text
+  // 400, the diagram pills 500, Comfortaa 700); the face draws the weight nearest to it in its range; what is left is faint.
+  function faint(k) {
+    var name = fs[k], L = bold[k], base = k === 'text' ? 400 : (name === 'Comfortaa' ? 700 : 500);
+    if (L >= 0) return 0;
+    var lo = MINW[name] || 100, hi = MAXW[name] || 900, e = function (w) { return Math.max(lo, Math.min(hi, w)); };
+    return Math.max(0, Math.min(2, (-100 * L - (e(base) - e(base + 100 * L))) / 100));
+  }
   // The weight range of each Google font (fonts.google.com metadata, kept to 100..900): axisOf() asks for it in place of the
   // range in FONTS, so the lighter and bolder levels have faces to show. A font that is not here keeps its range from FONTS.
   var WGHT = { 'JetBrains Mono': '100..800', 'IBM Plex Mono': '100;200;300;400;500;600;700', 'DM Mono': '300;400;500', 'Geist Mono': '100..900',
@@ -162,18 +198,18 @@
     r.setProperty('--text-bold', String(100 * bold.text)); r.setProperty('--diagram-bold', String(100 * bold.diagram));
     if (bold.text) html.setAttribute('data-tbold', bold.text); else html.removeAttribute('data-tbold');
     if (bold.diagram) html.setAttribute('data-dbold', bold.diagram); else html.removeAttribute('data-dbold');
+    [['text', 'tfaint'], ['diagram', 'dfaint']].forEach(function (k) {
+      var f = faint(k[0]);
+      r.setProperty('--' + k[0] + '-faint', String(f));
+      if (f > 0) html.setAttribute('data-' + k[1], f); else html.removeAttribute('data-' + k[1]);
+    });
   }
   function boldUI() {
     if (!ui) return;
-    [['text', 'boldText'], ['diagram', 'boldDiagram']].forEach(function (k) {
-      var el = $(k[1]); if (!el) return;
-      var v = bold[k[0]], b = el.querySelectorAll('button');
-      el.querySelector('output').textContent = BOLD[v + 2];
-      b[0].disabled = v <= -2; b[1].disabled = v >= 2;
-    });
+    [['text', 'boldText'], ['diagram', 'boldDiagram']].forEach(function (k) { sliderUI($(k[1]), -2, 2, 0.5, bold[k[0]], bName(bold[k[0]])); });
   }
   function setBold(k, v) {
-    v = Math.max(-2, Math.min(2, v)); if (v === bold[k]) return;
+    v = Math.round(Math.max(-2, Math.min(2, Number(v))) * 2) / 2; if (v === bold[k]) return;
     bold[k] = v; store.set('afz-bold', bold); setBoldVars(); boldUI(); emit('bold');
     var name = fs[k]; loadFont(name).then(function () { if (bold[k] === v && fs[k] === name) emit('bold'); });
   }
@@ -363,14 +399,17 @@
       $('fontTabs').onclick = function (e) { var b = e.target.closest('[data-cat]'); if (b) { fs.cat = b.dataset.cat; fontUI(); $('fontList').scrollTop = 0; } };
       $('fontList').onclick = function (e) { var b = e.target.closest('[data-font]'); if (b) pick(b.dataset.font); };
       $('fontTarget').onclick = function (e) { var b = e.target.closest('[data-target]'); if (b) { fs.target = b.dataset.target; fontUI(); } };
+      // a slider moves the page while it is dragged (input) and saves the value when it is let go (change)
       [['text', 'boldText'], ['diagram', 'boldDiagram']].forEach(function (k) {
-        if ($(k[1])) $(k[1]).onclick = function (e) { var b = e.target.closest('[data-bd]'); if (b && !b.disabled) setBold(k[0], bold[k[0]] + Number(b.dataset.bd)); };
+        var r = $(k[1]) && $(k[1]).querySelector('input'); if (r) r.oninput = function () { setBold(k[0], r.value); };
       });
-      $('textSize').onclick = function (e) { var b = e.target.closest('[data-ts]'); if (!b) return; tsz = b.dataset.ts; store.set('afz-tsize', tsz); tsUI(); emit('size'); };
+      var tr = $('textSize').querySelector('input');
+      tr.oninput = function () { tsz = tsOk(tr.value); tsUI(); emit('size'); };
+      tr.onchange = function () { store.set('afz-tsize', tsz); };
       $('palList').onclick = function (e) { var b = e.target.closest('[data-pal]'); if (!b) return; pal[curMode()] = b.dataset.pal; store.set('afz-palette', pal); palCSS(); palUI(); emit('palette'); };
       $('palSwap').onclick = function () { $('theme').click(); };
       $('styleReset').onclick = function () {
-        fs.diagram = 'Comfortaa'; fs.text = 'Instrument Sans'; fs.cat = 'All'; pal = { light: 'clean', dark: 'clean' }; tsz = 'm';
+        fs.diagram = 'Comfortaa'; fs.text = 'Instrument Sans'; fs.cat = 'All'; pal = { light: 'clean', dark: 'clean' }; tsz = TS.def;
         bold = { text: 0, diagram: 0 };
         store.set('afz-palette', pal); store.set('afz-tsize', tsz); store.set('afz-bold', bold);
         tsUI(); setBoldVars(); boldUI(); palCSS(); palUI(); applyFont(); emit('reset');

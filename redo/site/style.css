@@ -65,9 +65,27 @@ pattern#ido-iso-grid path { stroke: var(--grid-line); }
 .sp-opts { display: grid; gap: 6px; }
 .dopt { display: flex; align-items: center; gap: 10px; font-size: 12px; min-height: 26px; }
 .dopt > span { flex: 1; color: var(--ink-2); }
-/* boldness: the minus and plus icons of the Text and Diagram steppers */
-.seg--bold button { display: grid; place-items: center; }
-.seg--bold svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+/* A slider, low on the left and high on the right: text size, text and diagram boldness, the score level. The two end marks
+   show what the ends mean (a small and a large A, a light and a bold A, a quiet and a loud speaker); the output names the value. */
+.sld { display: flex; align-items: center; gap: 6px; min-height: 26px; }
+.sld input[type="range"] { flex: 1 1 auto; min-width: 96px; margin: 0; accent-color: var(--accent-text); cursor: pointer; }
+.sld input[type="range"]:disabled { cursor: not-allowed; opacity: .45; }
+.sld input[type="range"]:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+.sld output { min-width: 64px; font-size: 11.5px; font-weight: 600; color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+.sld__end { display: grid; place-items: center; width: 16px; color: var(--muted); line-height: 1; -webkit-text-fill-color: currentColor; }
+.sld--size .sld__end--lo { font-size: 10px; font-weight: 600; }
+.sld--size .sld__end--hi { font-size: 16px; font-weight: 600; }
+.sld--bold .sld__end { font-size: 14px; }
+.sld--bold .sld__end--lo { font-weight: 300; }
+.sld--bold .sld__end--hi { font-weight: 800; }
+.sld__end svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dopt .sld { flex: 0 1 230px; }
+/* Lighter than the font can go: a face whose lightest weight is above the weight asked for (Instrument Sans has none under 400)
+   cannot show the lighter levels, so its text gets a lighter ink in their place. style.js sets --text-faint and
+   --diagram-faint (0 to 2, the steps that the face lacks); each step takes 12% off the ink, so the text keeps its own colour
+   on every ground. The diagram text has its colours in fill attributes, so its fill gets less opacity. */
+html[data-tfaint] body, html[data-tfaint] body *:not(svg):not(svg *) { -webkit-text-fill-color: color-mix(in srgb, currentColor calc(100% - var(--text-faint, 0) * 12%), transparent); }
+html[data-dfaint] .ido-stage-svg text { fill-opacity: calc(1 - var(--diagram-faint, 0) * .12); }
 
 /* Boldness (style.js): the base weights that the text boldness moves. style.js adds var(--text-bold) to each font-weight in
    the style sheets; these give the weights that the browser gives without a rule (the page 400, headings 700). b and strong
