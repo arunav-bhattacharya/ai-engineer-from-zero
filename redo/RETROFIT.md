@@ -187,8 +187,8 @@ Every lesson is live (45d10be4), so this last list is open. Use the same steps a
    - Page only, the most hits: w10d7 (27), w11d7 (21), w10d9 (19), w10d10 (18), w12d1 (13), w10d2 (10), w10d3 (9).
    - w00s: the course map names its weeks on purpose. Keep the map labels; fix only the course time in its sentences.
 2. The `coursetime.py` hits that remain (23 lessons): run `python3 redo/pipeline/coursetime.py LID` and read each hit. "tomorrow" and "yesterday" inside a story or example data stay; "last week", "the last lesson", "lesson 4" and "lesson one" as course references become lesson names.
-3. w03d7 (Week 6): tour step 0 "This week ends with one small app" (T_w03d7_0). Say "This section ends ..." and voice it again.
-4. w01d8 (Week 6): V_w01d8-context_00_03_1, the live take, is fast (9 words in 1.6 s). Voice it again and render the video again.
+3. Done (b21e7df1): w03d7 (Week 6): tour step 0 "This week ends with one small app" (T_w03d7_0). Say "This section ends ..." and voice it again.
+4. Done (b21e7df1): w01d8 (Week 6): V_w01d8-context_00_03_1, the live take, is fast (9 words in 1.6 s). Voice it again and render the video again.
 5. Done (5d2e5498): w02d7 (Week 5): Listen chapter 2, paragraph 2 says "come from lessons one and six". Name the lessons and voice it again. The two voiced "Here's" lines in the same Listen stay (section 4).
 6. w13d5 (Week 8): "Say why, not how." is heard as "Say, why not how?" (Listen P_w13d5_02_01, page, tour). Reword it, for example "Give the reason, not the steps.", and voice it again.
 7. w13d4 (Week 8, optional): Listen P_w13d4_06_01 and P_w13d4_07_01 say "follow Run it exactly"; the tour says "follow the Run it section exactly". Make them match.
