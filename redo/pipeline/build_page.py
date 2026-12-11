@@ -54,7 +54,7 @@ def lid_chip(m):
     return f'<a class="lid" href="../{lid}/" data-lid="{lid}">{txt}</a>' if built(lid) else f'<a class="lid" href="../../#{lid}" data-lid="{lid}" data-old="1">{txt}</a>'
 def lid_plain(s):  # tour captions follow the voice: an id there becomes the plain "Lesson N: title", with no link
     if not isinstance(s, str): return s
-    return re.sub(r"\b(w\d\d(?:d\d+|s)?)\b", lambda m: f"Lesson {NUM[m.group(1)]}: {esc(ltitle(m.group(1)))}" if m.group(1) in NUM else m.group(0), s)
+    return re.sub(r"\b(w\d\d(?:d\d+|s)?|pyd\d+)\b", lambda m: f"Lesson {NUM[m.group(1)]}: {esc(ltitle(m.group(1)))}" if m.group(1) in NUM else m.group(0), s)
 def lids(h):
     parts = re.split(r"(<[^>]+>)", h); out, in_code = [], 0
     for s in parts:
@@ -63,7 +63,7 @@ def lids(h):
             elif re.match(r"</(code|pre|a|button|summary)>", s): in_code = max(0, in_code - 1)
             out.append(s); continue
         if not in_code:
-            s = re.sub(r"\b(w\d\d(?:d\d+|s)?)\b", lid_chip, s)
+            s = re.sub(r"\b(w\d\d(?:d\d+|s)?|pyd\d+)\b", lid_chip, s)
         out.append(s)
     return "".join(out)
 
