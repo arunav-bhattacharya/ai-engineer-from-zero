@@ -1,0 +1,88 @@
+{
+ "slug": "pyd3-hints",
+ "title": "Type hints, str | None, and three kinds of record",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A partner sends payments as J S O N, and your code adds a fee to each one.",
+    "Every function carries types. The tests pass.",
+    "Then a report shows a total of one thousand and one point five, for a payment of one hundred dollars.",
+    "So where did the extra nine hundred come from? ..."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "In Kotlin, a type on a parameter is a promise. The compiler refuses a call that breaks it.",
+    "So you read the Python hints the same way. A float in, and a float out.",
+    "And you trust them."
+   ]
+  },
+  {
+   "id": "ignore",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now the call. The fee function gets the text one hundred, and the text one point five.",
+    "Pause, and make a guess. Does Python stop the call?",
+    "No. Python ignores hints when the code runs. So plus joins the two strings.",
+    "The result is the text one thousand and one point five."
+   ]
+  },
+  {
+   "id": "labels",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of labels on the boxes in a warehouse.",
+    "Workers who read the labels pack the right things. Nobody checks a label at the door.",
+    "Map it, part by part. The labels are your type hints.",
+    "The careful worker who reads every label is a type checker, such as my pie.",
+    "And the door with no guard is the moment your code runs."
+   ]
+  },
+  {
+   "id": "name",
+   "beat": "NAME",
+   "lines": [
+    "These parts have names.",
+    "A type hint: a note on a name, such as amount, colon, float.",
+    "A type checker: my pie, or your editor. Run my pie on the file, and it reports both bad arguments before a run.",
+    "A union: str, a bar, None. The question mark of Kotlin, in Python. Check for None first, and the rest is safe."
+   ]
+  },
+  {
+   "id": "records",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now one bad row comes in, with the word oops as the amount.",
+    "Three records wait for it: a typed dict, a dataclass, and a Pydantic model.",
+    "Pause, and make a guess. How many of them complain?",
+    "One. Only the Pydantic model refuses the row, at the moment it arrives."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does the picture break?",
+    "A type checker reads only your own code. It never sees the J S O N that arrives at run time.",
+    "A typed dict and a dataclass let that J S O N in, with no check.",
+    "So check outside data once, at the boundary, with a model that checks."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. Where did the extra nine hundred come from?",
+    "Two strings, joined by plus, because Python ignored the hints.",
+    "A type checker catches that in your own code.",
+    "And at the door, a Pydantic model checks what comes from outside.",
+    "Next, we build that model, and we read its errors."
+   ]
+  }
+ ]
+}

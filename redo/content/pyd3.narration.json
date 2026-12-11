@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "A strange total",
+   "text": "Picture a Monday morning. A partner sends payments to your service as J S O N. Your Python code adds a fee to each one. Every function carries types, so the code feels safe.\n\nThen a report shows a total of one thousand and one point five, for a payment of one hundred dollars. The fee was one point five. So where did the extra nine hundred come from? ...\n\nKeep that question in mind. We come back to it at the end.\n\nThe plan for today. First, type hints, and the tool that reads them. Then the hint for null. Then three ways to describe a record. Then a class that checks data at the door. And last, how to read its errors."
+  },
+  {
+   "title": "Labels on boxes",
+   "text": "Python lets you write types on parameters, on return values and on names. They look like Kotlin types, after a colon. An arrow before the last colon gives the return type.\n\nNow the surprise. Python ignores these hints when the code runs. Nothing checks them at a call. So a caller passes the text one hundred and the text one point five. Plus joins two strings. And out comes our strange total, as text.\n\nThink of a warehouse. Type hints are labels on the boxes. Workers who read them pack the right things. But nobody stops a box with a wrong label at the door.\n\nSo who reads the labels? A type checker. My pie runs from the command line, and in C I. Your editor reads them too, and underlines a mistake as you type. Run my pie on the fee file, and it reports both bad arguments before anything runs.\n\nThen why write hints at all? They document the code. They power autocomplete. They catch real bugs before a run. And a few libraries read them while the program runs. The main one in this course is Pydantic. Remember that name."
+  },
+  {
+   "title": "The question mark of Python",
+   "text": "In Kotlin, a question mark after a type means the value can be null, and the compiler makes you handle it. The Python hint for the same idea reads str, a bar, None. A union of two types.\n\nA type checker then asks for the same care. A payment arrives with no biller, and your code calls upper on it. Python raises an attribute error, because None has no upper. My pie finds the same bug without a run.\n\nThe fix has a name: narrowing. Check if the biller is None, and return a default. After that check, the tool knows the type is a plain string, and the rest of the function is safe.\n\nOne limit stays. My pie proves that your own code handles the None. It knows nothing about the J S O N that arrives while the program runs. For that, we need something else."
+  },
+  {
+   "title": "Three records, one bad row",
+   "text": "Back to the partner payments. Each one needs a shape, and Python offers three ways to describe a record.\n\nA typed dict adds hints to a plain dict. A dataclass makes a real class, like a Kotlin data class. And a Pydantic model makes a real class that checks every field when you create it.\n\nNow give all three the same bad row, with the word oops as the amount. Pause, and make a guess. How many of the three complain? ... One. The typed dict and the dataclass take the row without a word. Only the Pydantic model refuses it, at the moment it arrives.\n\nSo the boundary decides. Data from outside your code needs a check. That means J S O N files, H T T P bodies and settings. Above all, it means replies from a language model, which can send back any text. Check that data once, at the door, with Pydantic. Then pass checked objects inward. Inside, a dataclass serves you well."
+  },
+  {
+   "title": "The receiving desk",
+   "text": "Think of a Pydantic model as the receiving desk of the warehouse. The desk opens every delivery from outside, and checks it against the order form. A bad delivery goes back, with a list of every fault.\n\nThe order form is the class. You list the fields with their types, and you add rules with Field. A payment id needs P, a dash and four digits. A biller needs at least one character. An amount must stay above zero, with two decimals at most. And the status allows only three words.\n\nThe desk also repacks a few things for you. The text eighty-four point two zero becomes a real Decimal, and a date in text becomes a date. Text with no number in it fails.\n\nFour methods cover most days. Model validate checks a dict. Model validate J S O N parses and checks text in one step. Model dump gives a dict back, and model dump J S O N gives text back.\n\nLater in the course, you hand this same class to a language model. The reply comes back as a checked object."
+  },
+  {
+   "title": "One error, every problem",
+   "text": "So what happens when a payment breaks the rules? ... Pydantic raises one validation error, and it lists every problem at once. You catch it, and the errors method gives a list. Each entry holds the place of the fault, a stable type code, and a message for people.\n\nBroken J S O N comes through the same door. A lost brace, or a reply wrapped in a code fence, gives an invalid J S O N error. So one catch covers bad syntax and bad values.\n\nThis matters a lot in this course. A model sometimes returns J S O N that fails the check. You send the messages back, and ask it to fix them. Models fix a reply well, once they see the exact complaint."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task builds a refund model. Write a safe upper with a None check, and run my pie on it. Add three field rules. Then parse a refund, list the bad fields, strip a code fence, and parse a whole list. Ten tests guide you.\n\nSo, back to our question. Where did the extra nine hundred come from? ... From two strings, joined by plus, because Python ignored the hints. A type checker catches that in your own code. And at the door, a Pydantic model turns the text one hundred into a real Decimal, or refuses it with a clear message.\n\nThe pictures to keep. Labels on warehouse boxes: useful, and nobody checks them at the door. And the receiving desk: check outside data once, at the boundary.\n\nThank you. Next comes the lesson called Projects and tooling. It sets up a real project, with its imports, its settings and its tests."
+  }
+ ]
+}

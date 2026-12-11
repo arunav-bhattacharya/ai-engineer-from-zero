@@ -1,0 +1,402 @@
+{
+ "id": "pyd3",
+ "title": "Types and validation",
+ "minutes": 42,
+ "goal": "By the end, you can add type hints, handle `X | None`, pick a record type, and turn JSON into a checked object with clear errors.",
+ "guess": {
+  "q": "You define `def add_fee(amount: float) -> float` and call `add_fee(\"100\")`. What happens when the script runs?",
+  "options": [
+   "Python refuses to start, and points at the bad call",
+   "Python converts `\"100\"` to `100.0` before the call",
+   "The call runs. The hint is only a note for tools",
+   "A `TypeError` comes at the call, before the body runs"
+  ],
+  "answer": 2,
+  "why": "Python ignores type hints when the code runs. A separate tool, such as mypy or your editor, reads them and reports the mistake before you run anything."
+ },
+ "terms": [
+  {
+   "term": "Type hint",
+   "plain": "A note on a name, such as `amount: float`. Tools read it, and Python ignores it at run time."
+  },
+  {
+   "term": "Type checker",
+   "plain": "A tool, such as mypy or the VS Code Python extension, that reads hints and reports mismatches."
+  },
+  {
+   "term": "Union",
+   "plain": "A type that allows several types, such as `str | None`: a string, or nothing."
+  },
+  {
+   "term": "Pydantic model",
+   "plain": "A class from the Pydantic library that checks and converts data when you create it."
+  },
+  {
+   "term": "Validation error",
+   "plain": "The exception that Pydantic raises. It lists every field that broke a rule, with its place and a message."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Type hints are notes for tools",
+   "body": "Picture a Monday morning. A partner sends payments to your service as JSON, and your Python code adds a fee to each one. Every function has types, so the code feels safe. Then a report shows a total of `1001.5` for a payment of 100 dollars. Where did that number come from?\n\nPython lets you write types on parameters, return values and names. They look like Kotlin types, after a colon, and `-> float` gives the return type:\n\n- `def add_fee(amount: float, fee: float = 1.5) -> float:`\n- `ids: list[str] = []`\n- `totals: dict[str, float] = {}`\n\nNow the surprise for a Kotlin developer. Python ignores these hints when the code runs. Nothing checks them at a call. So `add_fee(\"100\", \"1.5\")` runs in silence and returns `\"1001.5\"`, because `+` joins two strings. That is our strange total.\n\n**Python ignores type hints when the code runs. A type checker reads them before you run anything.**\n\nTwo type checkers are common:\n\n- mypy, a command-line tool that also runs in CI (continuous integration, the checks that run on every push).\n- Your editor. The VS Code Python extension underlines mistakes as you type.\n\nSo why write hints at all? They document the code for the next reader. They power autocomplete. They catch real bugs before a run. And some libraries read them while the program runs, and act on them. Pydantic, a library that checks data, is the main one in this course. FastAPI, a web framework, is another.\n\nHow does a library read hints that Python ignores? Python stores them on each function and class as plain data, and it checks nothing. A library reads that data, much like Kotlin reflection.\n\nEvery lab in this course has hints on its functions. Read them as the contract, as you read a Kotlin signature. Next, the hint that matters most to a Kotlin developer: the one for null.",
+   "refs": [
+    {
+     "title": "typing: support for type hints (Python docs)",
+     "url": "https://docs.python.org/3/library/typing.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Type hints cheat sheet (mypy docs)",
+     "url": "https://mypy.readthedocs.io/en/latest/cheat_sheet_py3.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "A bug that runs, and the tool that catches it",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python pya/hints_demo.py`. Look closely at the second number.",
+     "Run the type checker on it: `uv run --with mypy mypy pya/hints_demo.py`. `--with` adds mypy for this one command, and it leaves `pyproject.toml` alone.",
+     "Change the bad call to `add_fee(100.0, 1.5)`, and run mypy again."
+    ],
+    "expect": "`101.5`, then `1001.5`. Python joined two strings, so the result looks like a number and is wrong. mypy reports two `[arg-type]` errors on line 7. One says `Argument 1 to \"add_fee\" has incompatible type \"str\"; expected \"float\"`. Then it says `Found 2 errors in 1 file`. After the fix: `Success: no issues found in 1 source file`."
+   }
+  },
+  {
+   "h": "Optional values: X | None",
+   "body": "In Kotlin, `String?` means a string or null, and the compiler makes you handle the null. The Python hint for the same idea is `str | None`, a union of two types. Older code writes `Optional[str]`, and it means the same thing.\n\nA type checker then asks for the same care as Kotlin. Call `.upper()` on a `str | None`, and mypy complains that None has no `.upper()`. You fix it with narrowing: you check for None first. After the check, the tool knows that the type is `str`:\n\n1. `if biller is None:`\n2. `    return \"UNKNOWN\"`\n3. `return biller.upper()`\n\nUse `str | None = None` for a parameter that a caller can leave out. Two more hints show up in lab code:\n\n- `Literal[\"settled\", \"pending\", \"failed\"]` allows only those exact values, like a small enum.\n- `list[Payment]` and `dict[str, Decimal]` describe collections, like `List<Payment>`.\n\nThe `X | None` form needs Python 3.10 or later. The course uses 3.13, so write it everywhere.\n\nNow remember the limit from the last section. mypy proves that your own code handles the None. It knows nothing about the JSON that arrives when the program runs. Next, three ways to describe a record, and the one that checks that data.",
+   "refs": [
+    {
+     "title": "typing: support for type hints (Python docs)",
+     "url": "https://docs.python.org/3/library/typing.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Type hints cheat sheet (mypy docs)",
+     "url": "https://mypy.readthedocs.io/en/latest/cheat_sheet_py3.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Narrow a None",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python pya/narrow_demo.py`, and read the last line of the error.",
+     "Run `uv run --with mypy mypy pya/narrow_demo.py`. The checker finds the same bug, and it runs nothing.",
+     "Add the None check by hand: `if biller is None:` and `return \"UNKNOWN\"` before the return. Run the file and mypy again."
+    ],
+    "expect": "First `POWER CO`, then `AttributeError: 'NoneType' object has no attribute 'upper'`. mypy says `error: Item \"None\" of \"str | None\" has no attribute \"upper\"  [union-attr]`. After your fix, the file prints `POWER CO` and `UNKNOWN`, and mypy finds no issues."
+   }
+  },
+  {
+   "h": "Three ways to describe a record",
+   "body": "Back to the partner payments. Each one needs a shape. Python gives you three ways to describe a record. They look alike on the page, and they behave very differently when bad data arrives:\n\n- A `TypedDict` adds hints to a plain dict. When the code runs, it is just a dict, and nothing checks it.\n- A `dataclass` makes a real class with fields, `__eq__` and a readable print. It does not check types either.\n- A Pydantic `BaseModel` makes a real class that checks every field when you create it. It converts what it safely can, and it raises an error for the rest.\n\nGive all three the same bad row, with `\"oops\"` as the amount. The first two accept it without a word. Only the Pydantic model raises an error, at the moment the row arrives.\n\nSo which one do you use? Let the boundary decide. Data from outside your code needs a check, and Pydantic is the tool for it. Outside data includes:\n\n- JSON files and HTTP bodies.\n- Environment settings.\n- Above all, replies from an AI model (a large language model, or LLM). It can send back any text.\n\n**Check outside data once, at the boundary, with Pydantic. Then pass checked objects inward.**\n\nUse a dataclass for values that your own code builds and passes around. Use a TypedDict when an API hands you dicts, and you only want help from the editor.\n\nBy default, Pydantic converts in \"lax\" mode. The text `\"84.20\"` becomes the value of a `Decimal` field, and `\"2026-11-03\"` becomes a `date`. Text that is not a number fails. You want exactly that for JSON from a network.\n\nNext, we write the Pydantic model for a payment, with its rules.",
+   "refs": [
+    {
+     "title": "Models (Pydantic docs)",
+     "url": "https://pydantic.dev/docs/validation/latest/concepts/models/",
+     "kind": "docs"
+    },
+    {
+     "title": "dataclasses (Python docs)",
+     "url": "https://docs.python.org/3/library/dataclasses.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "One bad row, three reactions",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python pya/three_records.py`.",
+     "Change `\"oops\"` in `row` to `\"84.20\"`, and run it again. Compare the three lines.",
+     "Put `\"oops\"` back. Commit nothing yet. The next try uses a different file."
+    ],
+    "expect": "With `\"oops\"`, the TypedDict and the dataclass both print the bad value without a word. Pydantic prints `Pydantic refused: Input should be a valid number, unable to parse string as a number`. With `\"84.20\"`, the first two keep the text `'84.20'`, and Pydantic prints `id='B-107' amount=84.2`, converted to a float."
+   }
+  },
+  {
+   "h": "Pydantic models in practice",
+   "body": "A Pydantic model is a class with typed fields. You write `class Payment(BaseModel):`, the Python way to say `class Payment : BaseModel()`. The parent class goes in parentheses. `Field(...)` adds rules to one field, as in `amount: Decimal = Field(gt=0)`. The model applies them every time it makes an object. Open `pya/models.py`, and read the rules:\n\n- `Field(pattern=r\"^P-\\d{4}$\")` asks for P- and four digits. The `r` before the quotes makes a raw string, so the backslash stays as you typed it.\n- `Field(min_length=1)` rejects empty text.\n- `Field(gt=0, decimal_places=2)` means above zero, with two decimals at most.\n- `Literal[...]` allows only the listed values.\n- `date | None = None` makes the field optional.\n\nFour methods cover most needs:\n\n- `Payment.model_validate(data)` checks a dict.\n- `Payment.model_validate_json(text)` parses and checks JSON text in one step.\n- `p.model_dump()` gives a dict back.\n- `p.model_dump_json()` gives JSON text, with Decimal and date written as strings.\n\nA JSON array gives a list of payments, so wrap the type: `TypeAdapter(list[Payment]).validate_json(text)`. By default, the model ignores fields that it does not know. Set `model_config = ConfigDict(extra=\"forbid\")` when they must be errors.\n\nYou hand this same class to an LLM API later in the course. The API turns the class into a JSON schema: a JSON description of the fields and types that it expects. The reply comes back as a checked object.\n\nNext, the part that you read most often: the error, when a payment breaks the rules.",
+   "refs": [
+    {
+     "title": "Models (Pydantic docs)",
+     "url": "https://pydantic.dev/docs/validation/latest/concepts/models/",
+     "kind": "docs"
+    },
+    {
+     "title": "JSON Schema (Pydantic docs)",
+     "url": "https://pydantic.dev/docs/validation/latest/concepts/json_schema/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "JSON in, object out, JSON back",
+    "minutes": 5,
+    "steps": [
+     "Run `uv run python pya/payment_demo.py`, and match each printed line to the code.",
+     "Start the REPL from the repo root, and type the session below by hand.",
+     "Still in the REPL, try `Payment(payment_id=\"P-1007\", biller=\"Card Co\", amount=\"310.405\", status=\"settled\")`, and read the error type."
+    ],
+    "code": {
+     "lang": "text",
+     "title": "Python REPL: type each line by hand",
+     "src": ">>> from pya.models import Payment\n>>> p = Payment(payment_id=\"P-1005\", biller=\"Power Co\", amount=\"91.10\", status=\"settled\")\n>>> p.amount\nDecimal('91.10')\n>>> p.paid_on is None\nTrue\n>>> p.model_dump_json()\n'{\"payment_id\":\"P-1005\",\"biller\":\"Power Co\",\"amount\":\"91.10\",\"status\":\"settled\",\"paid_on\":null}'\n>>> Payment.model_validate({\"payment_id\": \"P-1006\", \"biller\": \"Net Co\", \"amount\": 59.99, \"status\": \"failed\", \"note\": \"x\"}).status\n'failed'\n",
+     "run": "uv run python"
+    },
+    "expect": "The script prints the `Payment(...)` repr with `amount=Decimal('84.20')`, then `85.20 2026`, a dict, the JSON text, and a pending payment with `paid_on=None`. The REPL shows `Decimal('91.10')`, `True`, the JSON with `\"paid_on\":null`, and `'failed'`: the model ignored the extra `note`. The last call fails with `decimal_max_places`: no more than 2 decimal places."
+   }
+  },
+  {
+   "h": "Reading validation errors",
+   "body": "When data breaks a rule, Pydantic raises one `ValidationError`, and it lists every problem at once. Printed, it shows the field, the message and the type of each error. In code, you catch it with `except ValidationError as e:`. `except` is the `catch` of Python (pyd5 covers it), and `e` is the error. Then `e.errors()` gives a list of dicts with these keys:\n\n- `loc`: where the error is, as a tuple such as `('amount',)`. Nested fields give longer tuples.\n- `type`: a stable code such as `missing`, `greater_than` or `literal_error`. Match on this in code.\n- `msg`: a sentence for people, such as `Input should be greater than 0`.\n- `input`: the value that failed.\n\n`e.error_count()` gives the number of problems.\n\nBroken JSON comes through the same door, with the type `json_invalid`. That covers a lost brace, and a reply wrapped in a code fence. So one `except ValidationError` catches bad syntax and bad values.\n\nWhy does this matter so much in this course? A model sometimes returns JSON that fails the check. You then send the `msg` lines back to the model, and ask it to fix them. Models fix a reply well once they see the exact complaint. You build that retry loop later in the course.\n\nThe partner payments now arrive through one checked door. The total of `1001.5` cannot happen again. At the edge, `\"100\"` becomes a real `Decimal`, or it fails there with a clear message.",
+   "refs": [
+    {
+     "title": "Error handling (Pydantic docs)",
+     "url": "https://pydantic.dev/docs/validation/latest/errors/errors/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Break a payment four ways",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python pya/read_errors.py`.",
+     "In the file, change `bad` so that only the amount is wrong (`-5`), and run it again.",
+     "Now delete the closing `}` from `bad`, and run it. Then put the brace back, and remove the `\"biller\": \"\",` pair."
+    ],
+    "expect": "`4 errors`, then one line per field: `('payment_id',) string_pattern_mismatch`, `('biller',) string_too_short`, `('amount',) greater_than` and `('status',) literal_error`, each with its message. With only the amount wrong, you get `1 errors`. A lost brace gives `json_invalid` with `Invalid JSON: EOF while parsing an object`, and a removed biller gives `('biller',) missing | Field required`."
+   }
+  }
+ ],
+ "analogy": "Type hints are labels on the boxes in a warehouse. Workers who read them pack the right things, and nobody stops a box with a wrong label at the door. A Pydantic model is the receiving desk. The desk opens every delivery from outside, and checks it against the order form. A bad delivery goes back with a list of what is wrong. The picture breaks a little: the desk also repacks some items for you, such as the text \"84.20\" into a real decimal.",
+ "diagram": "<svg viewBox=\"0 0 520 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"JSON text goes into model_validate_json, which returns a Payment object or raises a ValidationError with a list of field errors\"><rect class=\"bx\" x=\"10\" y=\"70\" width=\"110\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"65\" y=\"97\" font-size=\"13\" text-anchor=\"middle\">JSON text</text><rect class=\"bxg\" x=\"150\" y=\"70\" width=\"170\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"235\" y=\"97\" font-size=\"13\" text-anchor=\"middle\">model_validate_json</text><rect class=\"bxt\" x=\"370\" y=\"20\" width=\"140\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"440\" y=\"47\" font-size=\"13\" text-anchor=\"middle\">Payment object</text><rect class=\"bxo\" x=\"370\" y=\"120\" width=\"140\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"440\" y=\"147\" font-size=\"13\" text-anchor=\"middle\">ValidationError</text><line class=\"ln\" x1=\"122\" y1=\"92\" x2=\"146\" y2=\"92\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"322\" y1=\"84\" x2=\"366\" y2=\"48\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"322\" y1=\"100\" x2=\"366\" y2=\"136\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"440\" y=\"80\" font-size=\"11\" text-anchor=\"middle\">rules pass</text><text class=\"ts\" x=\"440\" y=\"182\" font-size=\"11\" text-anchor=\"middle\">loc, type, msg per field</text><text class=\"ts\" x=\"235\" y=\"134\" font-size=\"11\" text-anchor=\"middle\">parse, convert, check</text></svg>",
+ "diagram_caption": "Data from outside goes through one call. It returns a checked object, or a list of every problem.",
+ "worked": {
+  "title": "Check the JSON reply of a model",
+  "steps": [
+   {
+    "say": "Later in the course, a model returns JSON, and your code trusts nothing until it passes a check. Below is a typical fake reply. It wraps the JSON in a code fence, and it capitalises one value.",
+    "code": "reply = '```json\\n{\"payment_id\": \"P-1004\", \"biller\": \"Net Co\", \"amount\": \"59.99\", \"status\": \"Pending\"}\\n```'",
+    "lang": "python"
+   },
+   {
+    "say": "Validate it as it is. The fence is not JSON, so Pydantic reports `json_invalid` at the very first character. Problems of syntax arrive through the same exception as problems of value.",
+    "code": "try:\n    Payment.model_validate_json(reply)\nexcept ValidationError as e:\n    print(e.errors()[0][\"type\"], \"|\", e.errors()[0][\"msg\"])\n# json_invalid | Invalid JSON: expected value at line 1 column 1",
+    "lang": "python"
+   },
+   {
+    "say": "Strip the fence with plain string methods, and validate again. Now the JSON parses, and the real problem shows: `Pending` is not one of the allowed values.",
+    "code": "text = reply.strip().removeprefix(\"```json\").removesuffix(\"```\").strip()\nPayment.model_validate_json(text)\n# 1 validation error for Payment\n# status\n#   Input should be 'settled', 'pending' or 'failed' [type=literal_error, input_value='Pending', input_type=str]",
+    "lang": "python"
+   },
+   {
+    "say": "Turn the errors into one short line to send back to the model. Use `loc` and `msg`, and leave out the rest of the printout. The model needs the field and the rule.",
+    "code": "feedback = \"; \".join(f'{err[\"loc\"][0]}: {err[\"msg\"]}' for err in e.errors())\n# status: Input should be 'settled', 'pending' or 'failed'",
+    "lang": "python"
+   },
+   {
+    "say": "Now the model replies again, with `pending`. The same call returns a checked object, with the amount as a real `Decimal`. Only now does the rest of your code use it.",
+    "code": "Payment(payment_id='P-1004', biller='Net Co', amount=Decimal('59.99'), status='pending', paid_on=None)",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "pya/models.py",
+   "src": "# pya/models.py: a Pydantic model with rules. Other files import it (pyd3)\nfrom datetime import date\nfrom decimal import Decimal\nfrom typing import Literal\n\nfrom pydantic import BaseModel, Field\n\n\nclass Payment(BaseModel):\n    payment_id: str = Field(pattern=r\"^P-\\d{4}$\")          # P- and four digits\n    biller: str = Field(min_length=1)\n    amount: Decimal = Field(gt=0, decimal_places=2)         # money: Decimal, above zero\n    status: Literal[\"settled\", \"pending\", \"failed\"]         # only these three values\n    paid_on: date | None = None                             # may be missing or null\n",
+   "run": ""
+  },
+  {
+   "lang": "python",
+   "title": "pya/payment_demo.py",
+   "src": "# pya/payment_demo.py: validate JSON text into a Payment, and back (pyd3)\nfrom decimal import Decimal\n\nfrom pya.models import Payment\n\ntext = '{\"payment_id\": \"P-1001\", \"biller\": \"Power Co\", \"amount\": \"84.20\", \"status\": \"settled\", \"paid_on\": \"2026-11-03\"}'\n\np = Payment.model_validate_json(text)           # JSON text -> checked object\nprint(repr(p))\nprint(p.amount + Decimal(\"1.00\"), p.paid_on.year)\nprint(p.model_dump())                            # object -> dict\nprint(p.model_dump_json())                       # object -> JSON text\n\nrow = {\"payment_id\": \"P-1002\", \"biller\": \"Net Co\", \"amount\": 59.99, \"status\": \"pending\"}\nprint(Payment.model_validate(row))               # dict -> checked object\n",
+   "run": "uv run python pya/payment_demo.py"
+  },
+  {
+   "lang": "python",
+   "title": "pya/read_errors.py",
+   "src": "# pya/read_errors.py: read a ValidationError field by field (pyd3)\nfrom pydantic import ValidationError\n\nfrom pya.models import Payment\n\nbad = '{\"payment_id\": \"1001\", \"biller\": \"\", \"amount\": -5, \"status\": \"done\"}'\n\ntry:\n    Payment.model_validate_json(bad)\nexcept ValidationError as e:\n    print(e.error_count(), \"errors\")\n    for err in e.errors():\n        print(\" \", err[\"loc\"], err[\"type\"], \"|\", err[\"msg\"])\n",
+   "run": "uv run python pya/read_errors.py"
+  }
+ ],
+ "kotlin": "On the JVM, two tools share this job. Jackson (or kotlinx.serialization) parses, and Bean Validation checks. Pydantic does both in one class.\n\n```kotlin\ndata class Payment(\n    @field:Pattern(regexp = \"^P-\\\\d{4}$\") val paymentId: String,\n    @field:NotBlank val biller: String,\n    @field:DecimalMin(value = \"0\", inclusive = false) @field:Digits(integer = 10, fraction = 2)\n    val amount: BigDecimal,\n    val status: Status,                 // enum class Status { SETTLED, PENDING, FAILED }\n    val paidOn: LocalDate? = null,\n)\nval p = mapper.readValue<Payment>(json)            // like model_validate_json, without the rules\nval problems = validator.validate(p)               // like the list in ValidationError.errors()\n```\n\nIn Quarkus, you get the same with `@Valid` on a REST parameter (quarkus-hibernate-validator). Quarkus LangChain4j maps the return type of an AI service to a data class for you. One difference matters. The Kotlin compiler checks `String?` on every build. In Python, only a type checker that you choose to run checks `str | None`.",
+ "mistake": "The usual mistake: you trust a dataclass or a TypedDict with outside data. `Bill(**json_row)` accepts `\"oops\"` as an amount, and the error appears three functions later, far from the cause. To avoid it:\n\n1. Check outside data once, at the boundary, with a Pydantic model.\n2. Pass the checked object inward.\n3. Keep dataclasses for values that your own code builds.",
+ "tie_in": "This is the validation that you already do on the REST layer of a payments service, at the same place: where data enters. The new part: the reply of a model is one more input that you cannot trust, like the API of a partner.",
+ "task": {
+  "title": "Exercise set 3: a Refund model",
+  "steps": [
+   "Open `pya/exercises/ex3.py`, and read the TODOs in the `Refund` class and the docstrings.",
+   "Run `uv run pytest pya/exercises/test_ex3.py -q`, and note which tests fail.",
+   "Write `safe_upper` with a None check. Run `uv run --with mypy mypy pya/exercises/ex3.py`, and see it pass the type checker.",
+   "Add the three `Field` rules to `Refund`, and make the parametrized `test_rules` cases pass.",
+   "Write `parse_refund` and `bad_fields`. First print one `e.errors()` in the REPL, to see the shape that you read.",
+   "Write `strip_fence` with string methods, so that a fenced reply parses.",
+   "Write `parse_many` with `TypeAdapter`.",
+   "Compare with `pya/solutions/ex3.py`. Then commit: `git add -A && git commit -m \"pyd3\"`."
+  ],
+  "hints": [
+   "`bad_fields` needs `try`, `except ValidationError as e`, and `sorted(str(err[\"loc\"][0]) for err in e.errors())`.",
+   "In `strip_fence`, `text.splitlines()` and a slice `[1:-1]` drop the first line and the last line."
+  ],
+  "done_when": "All 10 tests in `test_ex3.py` pass, and mypy reports no issues in your file."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate why a type hint missed a bad value, and what you use at the edge.",
+  "answer": "Python ignores type hints when the code runs, so `add_fee(\"100\")` joins two strings in silence. A type checker such as mypy reads the hints before a run, and it reports the mismatch. I run it in the editor and in CI. Hints cannot check data that arrives at run time, such as JSON from a file, an API or a model. For that, I use a Pydantic model and `model_validate_json`. It converts what it safely can, and it raises one `ValidationError` with every bad field."
+ },
+ "recap": [
+  "Type hints are notes. Python ignores them at run time, and mypy or the editor checks them.",
+  "`str | None` is the `String?` of Kotlin. Narrow it with `if x is None:` before use.",
+  "TypedDict and dataclass do not check data. A Pydantic `BaseModel` checks and converts it.",
+  "`model_validate_json`, `model_validate`, `model_dump` and `model_dump_json` cover most needs.",
+  "`ValidationError.errors()` gives `loc`, `type` and `msg` for every bad field, and for broken JSON too.",
+  "Check outside data once, at the boundary, and pass checked objects inward."
+ ],
+ "check": [
+  {
+   "q": "An HTTP handler receives `{\"amount\": \"12.5\", \"currency\": \"USD\"}` from a partner. Which tool turns it into an object?",
+   "options": [
+    "A TypedDict, because it has hints",
+    "A frozen dataclass with `Bill(**body)`",
+    "A Pydantic model with `model_validate`",
+    "A plain dict, which mypy checks later"
+   ],
+   "answer": 2,
+   "why": "Outside data needs a check when it arrives, and only Pydantic checks while the program runs. mypy never sees data at run time."
+  },
+  {
+   "q": "mypy says `Item \"None\" of \"str | None\" has no attribute \"strip\"`. What is the best fix?",
+   "options": [
+    "Change the hint to `str`, and keep the code",
+    "Check `if note is None:`, and handle it before you call `.strip()`",
+    "Add `# type: ignore` to the line",
+    "Wrap the call in `try` and `except AttributeError`"
+   ],
+   "answer": 1,
+   "why": "A None check fixes the real bug, and the checker can then prove that the rest is safe."
+  },
+  {
+   "q": "A reply fails with two errors whose `type` values are `missing` and `greater_than`. What do they tell you?",
+   "options": [
+    "A required field is absent, and a number is not above its minimum",
+    "The JSON text is broken",
+    "The model refused to answer",
+    "Two fields have the wrong names, and their values are good"
+   ],
+   "answer": 0,
+   "why": "`missing` means that the reply has no value for a required field, and `greater_than` means that a `gt=` rule failed. Broken syntax gives `json_invalid`."
+  }
+ ],
+ "deeper": {
+  "minutes": 13,
+  "body": "A few more Pydantic tools that you meet later in the course.\n\nCustom checks. When a rule does not fit `Field(...)`, write a validator method. `@field_validator(\"status\", mode=\"before\")` runs before the type check. A later lab uses it to lowercase values that a model capitalised. `@model_validator(mode=\"after\")` sees the whole object, so it suits rules across fields: \"a settled payment must have a `paid_on` date\".\n\nStrict mode. Lax conversion is right for JSON, and sometimes you want no conversion at all. `model_config = ConfigDict(strict=True)` makes `\"84.20\"` an error for a Decimal field. You can also set `strict=True` on one `Field`.\n\nJSON schema. `Payment.model_json_schema()` returns the JSON schema of the class: field names, types, patterns and required fields. LLM providers take exactly this schema for structured output. Notice one detail: the `Decimal` field appears as \"a number or a string\", because Pydantic accepts both. The [JSON Schema page](https://pydantic.dev/docs/validation/latest/concepts/json_schema/) shows how to tune it.\n\nSettings. A companion package, pydantic-settings, reads environment variables into a model with types and defaults. It is a typed version of what pyd4 does by hand with `os.getenv`.\n\nSpeed. The core of Pydantic v2 is in Rust (`pydantic-core`), so a check is fast enough for every request. Still, check once at the edge, and pass the object inward. Do not check the same data in every layer.\n\nInterview angle: a common question is \"how do you make LLM output reliable?\". A good answer has three layers:\n\n1. Structured output from the provider fixes the shape.\n2. A Pydantic model checks types and rules, and its errors drive a retry.\n3. Business rules in your own code check that the values make sense."
+ },
+ "sources": [
+  {
+   "title": "Models (Pydantic docs)",
+   "url": "https://pydantic.dev/docs/validation/latest/concepts/models/"
+  },
+  {
+   "title": "Error handling (Pydantic docs)",
+   "url": "https://pydantic.dev/docs/validation/latest/errors/errors/"
+  },
+  {
+   "title": "typing: support for type hints (Python docs)",
+   "url": "https://docs.python.org/3/library/typing.html"
+  },
+  {
+   "title": "Type hints cheat sheet (mypy docs)",
+   "url": "https://mypy.readthedocs.io/en/latest/cheat_sheet_py3.html"
+  }
+ ],
+ "before": [
+  {
+   "id": "pyd1",
+   "idea": "`None` is the `null` of Python, and you test for it with `x is None`."
+  },
+  {
+   "id": "pyd1",
+   "idea": "Python keeps money in a `Decimal` built from text, such as `Decimal(\"84.20\")`, the cousin of `BigDecimal` in Kotlin."
+  },
+  {
+   "id": "pyd2",
+   "idea": "A dataclass is the `data class` of Python. It never checks its types, so `Bill(**row)` accepts any value."
+  }
+ ],
+ "iso": {
+  "intro": "Payments from a partner arrive as JSON. Step through a hint that Python ignores, the checker that reads it, a None to narrow, three records, a Pydantic model and its errors.",
+  "learn": [
+   "Why Python ignores type hints",
+   "How a type checker finds the bug",
+   "How to narrow str | None",
+   "Which record checks its data",
+   "How a Pydantic model converts and checks",
+   "How to read a ValidationError"
+  ],
+  "steps": [
+   {
+    "t": "Python ignores the hint",
+    "sec": 0,
+    "b": "<code>add_fee(\"100\", \"1.5\")</code> runs and returns <code>\"1001.5\"</code>. The hint stops nothing.",
+    "c": [
+     "tip",
+     "Analogy",
+     "Labels on warehouse boxes: useful, and nobody checks them at the door."
+    ]
+   },
+   {
+    "t": "mypy reads the hints before a run",
+    "sec": 0,
+    "b": "<code>mypy</code> reports two <code>[arg-type]</code> errors on the bad call, and runs nothing.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Python ignores type hints when the code runs. A type checker reads them before."
+    ]
+   },
+   {
+    "t": "Narrow a str | None",
+    "sec": 1,
+    "b": "<code>biller.upper()</code> on a None fails. Check <code>if biller is None:</code> first, and the rest is safe.",
+    "c": [
+     "next",
+     "Rule",
+     "Check is None before you use a str | None."
+    ]
+   },
+   {
+    "t": "Three records, one bad row",
+    "sec": 2,
+    "b": "A TypedDict and a dataclass take <code>\"oops\"</code>. Only the Pydantic model refuses it.",
+    "c": [
+     "warn",
+     "The trap",
+     "A dataclass or a TypedDict lets bad outside data in."
+    ]
+   },
+   {
+    "t": "The receiving desk converts and checks",
+    "sec": 3,
+    "b": "<code>model_validate_json</code> turns <code>\"84.20\"</code> into a <code>Decimal</code>, and applies every <code>Field</code> rule.",
+    "c": [
+     "tip",
+     "Analogy",
+     "The receiving desk opens each delivery and checks it against the order form."
+    ]
+   },
+   {
+    "t": "One error lists every problem",
+    "sec": 4,
+    "b": "<code>e.errors()</code> gives <code>loc</code>, <code>type</code> and <code>msg</code> for each bad field, and for broken JSON too.",
+    "c": [
+     "next",
+     "Rule",
+     "Check outside data once, at the boundary, and pass checked objects inward."
+    ]
+   }
+  ]
+ }
+}

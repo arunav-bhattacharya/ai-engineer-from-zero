@@ -1,0 +1,89 @@
+{
+ "slug": "pyd3-pydantic",
+ "title": "Pydantic at the boundary, and reading its errors",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Later in this course, a language model answers in J S O N.",
+    "One reply wraps the J S O N in a code fence. Another writes Pending with a capital P.",
+    "Your code must trust nothing until it passes a check.",
+    "So how do you learn exactly what went wrong, field by field? ..."
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "On the J V M, two tools share this job. Jackson parses the text. Bean Validation checks the object.",
+    "In Python, a plain J S O N load gives dicts, and checks nothing.",
+    "So a bad value slips in, and fails three functions later, far from the cause."
+   ]
+  },
+  {
+   "id": "desk",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of the receiving desk of a warehouse.",
+    "The desk opens every delivery, and checks it against the order form.",
+    "A bad delivery goes back with a list of every fault.",
+    "Map it, part by part. The desk is a Pydantic model. The order form holds its fields and rules. The list of faults is one validation error.",
+    "The desk also repacks a few items. The text eighty-four point two zero becomes a real Decimal."
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "NAME",
+   "lines": [
+    "The order form has names for its parts.",
+    "Field adds a rule to one field: a pattern for the id, a minimum length for the biller, and above zero for the amount.",
+    "Literal allows only a few exact words for the status.",
+    "Model validate J S O N parses and checks in one call. Model dump J S O N writes the text back."
+   ]
+  },
+  {
+   "id": "errors",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now a payment breaks four rules at once: the id, the biller, the amount and the status.",
+    "Pause, and make a guess. How many errors come back, one, or four?",
+    "Four, in one validation error.",
+    "Each one holds the place of the fault, a stable type code, and a message for people."
+   ]
+  },
+  {
+   "id": "fence",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now the fenced reply from the model.",
+    "The fence comes first, so Pydantic reports invalid J S O N at the very first character.",
+    "Strip the fence with plain string methods, and check again.",
+    "Now the real fault shows. The capital P in Pending breaks the list of allowed words.",
+    "Send that one message back to the model, and the next reply passes."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Now, where does the desk stop?",
+    "The desk checks types and rules. It never knows if a payment really happened.",
+    "A business rule, such as a limit for one customer, stays in your own code.",
+    "And check once, at the edge. A second check in every layer only costs time."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, back to our question. How do you learn exactly what went wrong?",
+    "One validation error lists every fault, with its place, its type and its message.",
+    "Broken J S O N comes through the same door.",
+    "Check outside data once, at the boundary, and pass checked objects inward.",
+    "Next, the lesson called Projects and tooling builds a real project around this code."
+   ]
+  }
+ ]
+}

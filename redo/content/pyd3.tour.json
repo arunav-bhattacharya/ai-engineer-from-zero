@@ -1,0 +1,151 @@
+{
+ "lesson": "pyd3",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/pyd3.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A partner sends payments as JSON. Your code adds a fee to each one.",
+     "say": "A partner sends payments as J S O N. Your code adds a fee to each one."
+    },
+    {
+     "text": "add_fee has hints: amount: float, fee: float, and -> float.",
+     "say": "The fee function has hints: a float in, a float in, and a float out."
+    },
+    {
+     "text": "A caller passes \"100\" and \"1.5\". The call runs, and returns \"1001.5\".",
+     "say": "A caller passes the text one hundred and the text one point five. The call runs, and joins them into one string."
+    },
+    {
+     "text": "Type hints are labels on warehouse boxes. Nobody checks them at the door."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "Labels on warehouse boxes: useful, and nobody checks them at the door."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A type checker reads the same hints, and runs nothing."
+    },
+    {
+     "text": "uv run --with mypy mypy pya/hints_demo.py",
+     "say": "Run my pie on the demo file, through uv."
+    },
+    {
+     "text": "mypy reports two [arg-type] errors on line 7.",
+     "say": "My pie reports two errors on the bad call, one for each argument."
+    },
+    {
+     "text": "Fix the call to add_fee(100.0, 1.5). mypy finds no issues, and the total is 101.5.",
+     "say": "Fix the call with two real numbers. My pie finds no issues, and the total is one hundred and one point five."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Python ignores type hints when the code runs. A type checker reads them before."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "In Kotlin, String? means a string or null. In Python, the hint is str | None.",
+     "say": "In Kotlin, a question mark after the type means a string or null. In Python, the hint says str, or None."
+    },
+    {
+     "text": "A payment arrives with no biller. biller.upper() raises an AttributeError.",
+     "say": "A payment arrives with no biller. Upper on a None raises an attribute error."
+    },
+    {
+     "text": "mypy finds the same bug before a run: [union-attr].",
+     "say": "My pie finds the same bug before a run."
+    },
+    {
+     "text": "Check if biller is None first. After the check, the type is str.",
+     "say": "Check if the biller is None first. After the check, the type is a plain string."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Check is None before you use a str | None."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "One bad row arrives: the amount is \"oops\".",
+     "say": "One bad row arrives, with the word oops as the amount."
+    },
+    {
+     "text": "A TypedDict takes it. At run time, a TypedDict stays a plain dict.",
+     "say": "A typed dict takes it. At run time, a typed dict stays a plain dict."
+    },
+    {
+     "text": "A dataclass takes it too. A dataclass checks no types."
+    },
+    {
+     "text": "Only the Pydantic model refuses the row, at the moment it arrives."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A dataclass or a TypedDict lets bad outside data in."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A Pydantic model is the receiving desk. It opens each delivery and checks it against the order form."
+    },
+    {
+     "text": "model_validate_json turns \"84.20\" into Decimal('84.20').",
+     "say": "Model validate J S O N turns the text eighty-four point two zero into a real Decimal."
+    },
+    {
+     "text": "Field rules: P- and four digits, a biller with one character or more, an amount above zero.",
+     "say": "The field rules ask for P, a dash and four digits, a biller with at least one character, and an amount above zero."
+    },
+    {
+     "text": "model_dump_json gives the JSON back, with the Decimal as a string.",
+     "say": "Model dump J S O N gives the J S O N back, with the Decimal as a string."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "The receiving desk opens each delivery and checks it against the order form."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A payment breaks four rules. Pydantic raises one ValidationError: 4 errors.",
+     "say": "A payment breaks four rules. Pydantic raises one validation error, with all four inside."
+    },
+    {
+     "text": "e.errors() gives loc, type and msg for each one.",
+     "say": "The errors method gives the place, the type and the message for each one."
+    },
+    {
+     "text": "A lost brace gives json_invalid, through the same door.",
+     "say": "A lost brace gives an invalid J S O N error, through the same door."
+    },
+    {
+     "text": "Later, you send the msg lines back to a model, and it fixes its reply.",
+     "say": "Later in the course, you send the messages back to a model, and it fixes its reply."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Check outside data once, at the boundary, and pass checked objects inward."
+   ]
+  }
+ ]
+}

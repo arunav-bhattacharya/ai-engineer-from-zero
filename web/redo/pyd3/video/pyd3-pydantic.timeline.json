@@ -1,0 +1,241 @@
+{
+ "slug": "pyd3-pydantic",
+ "title": "Pydantic at the boundary, and reading its errors",
+ "duration": 178.711,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 19.662,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 4.581,
+     "text": "Later in this course, a language model answers in J S O N."
+    },
+    {
+     "start": 4.981,
+     "end": 10.985,
+     "text": "One reply wraps the J S O N in a code fence. Another writes Pending with a capital P."
+    },
+    {
+     "start": 11.385,
+     "end": 14.902,
+     "text": "Your code must trust nothing until it passes a check."
+    },
+    {
+     "start": 15.402,
+     "end": 19.062,
+     "text": "So how do you learn exactly what went wrong, field by field? ..."
+    }
+   ]
+  },
+  {
+   "id": "familiar",
+   "beat": "FAMILIAR + PAIN",
+   "start": 19.662,
+   "end": 38.986,
+   "lines": [
+    {
+     "start": 20.062,
+     "end": 27.756,
+     "text": "On the J V M, two tools share this job. Jackson parses the text. Bean Validation checks the object."
+    },
+    {
+     "start": 28.156,
+     "end": 33.089,
+     "text": "In Python, a plain J S O N load gives dicts, and checks nothing."
+    },
+    {
+     "start": 33.589,
+     "end": 38.386,
+     "text": "So a bad value slips in, and fails three functions later, far from the cause."
+    }
+   ]
+  },
+  {
+   "id": "desk",
+   "beat": "ANALOGY + MAP",
+   "start": 38.986,
+   "end": 66.872,
+   "lines": [
+    {
+     "start": 39.386,
+     "end": 41.565,
+     "text": "Think of the receiving desk of a warehouse."
+    },
+    {
+     "start": 41.965,
+     "end": 46.141,
+     "text": "The desk opens every delivery, and checks it against the order form."
+    },
+    {
+     "start": 46.541,
+     "end": 49.705,
+     "text": "A bad delivery goes back with a list of every fault."
+    },
+    {
+     "start": 50.105,
+     "end": 59.944,
+     "text": "Map it, part by part. The desk is a Pydantic model. The order form holds its fields and rules. The list of faults is one validation error."
+    },
+    {
+     "start": 60.344,
+     "end": 66.272,
+     "text": "The desk also repacks a few items. The text eighty-four point two zero becomes a real Decimal."
+    }
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "NAME",
+   "start": 66.872,
+   "end": 89.164,
+   "lines": [
+    {
+     "start": 67.272,
+     "end": 69.958,
+     "text": "The order form has names for its parts."
+    },
+    {
+     "start": 70.358,
+     "end": 77.457,
+     "text": "Field adds a rule to one field: a pattern for the id, a minimum length for the biller, and above zero for the amount."
+    },
+    {
+     "start": 77.857,
+     "end": 81.587,
+     "text": "Literal allows only a few exact words for the status."
+    },
+    {
+     "start": 81.987,
+     "end": 88.564,
+     "text": "Model validate J S O N parses and checks in one call. Model dump J S O N writes the text back."
+    }
+   ]
+  },
+  {
+   "id": "errors",
+   "beat": "PREDICT + SHOW",
+   "start": 89.164,
+   "end": 111.742,
+   "lines": [
+    {
+     "start": 89.564,
+     "end": 96.335,
+     "text": "Now a payment breaks four rules at once: the id, the biller, the amount and the status."
+    },
+    {
+     "start": 96.735,
+     "end": 101.642,
+     "text": "Pause, and make a guess. How many errors come back, one, or four?"
+    },
+    {
+     "start": 103.942,
+     "end": 106.003,
+     "text": "Four, in one validation error."
+    },
+    {
+     "start": 106.403,
+     "end": 111.142,
+     "text": "Each one holds the place of the fault, a stable type code, and a message for people."
+    }
+   ]
+  },
+  {
+   "id": "fence",
+   "beat": "PREDICT + SHOW",
+   "start": 111.742,
+   "end": 136.117,
+   "lines": [
+    {
+     "start": 112.142,
+     "end": 114.327,
+     "text": "Now the fenced reply from the model."
+    },
+    {
+     "start": 114.727,
+     "end": 121.502,
+     "text": "The fence comes first, so Pydantic reports invalid J S O N at the very first character."
+    },
+    {
+     "start": 121.902,
+     "end": 125.62,
+     "text": "Strip the fence with plain string methods, and check again."
+    },
+    {
+     "start": 126.12,
+     "end": 131.453,
+     "text": "Now the real fault shows. The capital P in Pending breaks the list of allowed words."
+    },
+    {
+     "start": 131.853,
+     "end": 135.517,
+     "text": "Send that one message back to the model, and the next reply passes."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "start": 136.117,
+   "end": 153.875,
+   "lines": [
+    {
+     "start": 136.517,
+     "end": 138.476,
+     "text": "Now, where does the desk stop?"
+    },
+    {
+     "start": 139.176,
+     "end": 143.882,
+     "text": "The desk checks types and rules. It never knows if a payment really happened."
+    },
+    {
+     "start": 144.282,
+     "end": 148.075,
+     "text": "A business rule, such as a limit for one customer, stays in your own code."
+    },
+    {
+     "start": 148.475,
+     "end": 153.275,
+     "text": "And check once, at the edge. A second check in every layer only costs time."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 153.875,
+   "end": 178.711,
+   "lines": [
+    {
+     "start": 154.275,
+     "end": 158.379,
+     "text": "So, back to our question. How do you learn exactly what went wrong?"
+    },
+    {
+     "start": 159.079,
+     "end": 164.252,
+     "text": "One validation error lists every fault, with its place, its type and its message."
+    },
+    {
+     "start": 164.652,
+     "end": 167.594,
+     "text": "Broken J S O N comes through the same door."
+    },
+    {
+     "start": 167.994,
+     "end": 172.497,
+     "text": "Check outside data once, at the boundary, and pass checked objects inward."
+    },
+    {
+     "start": 172.897,
+     "end": 178.111,
+     "text": "Next, the lesson called Projects and tooling builds a real project around this code."
+    }
+   ]
+  }
+ ]
+}

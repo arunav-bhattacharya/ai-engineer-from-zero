@@ -1,0 +1,157 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 24.063,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.806,
+     "text": "A partner sends payments as JSON. Your code adds a fee to each one."
+    },
+    {
+     "t": 6.056,
+     "d": 3.87,
+     "text": "add_fee has hints: amount: float, fee: float, and -> float."
+    },
+    {
+     "t": 10.676,
+     "d": 6.731,
+     "text": "A caller passes \"100\" and \"1.5\". The call runs, and returns \"1001.5\"."
+    },
+    {
+     "t": 18.157,
+     "d": 4.606,
+     "text": "Type hints are labels on warehouse boxes. Nobody checks them at the door."
+    }
+   ]
+  },
+  {
+   "dur": 20.866,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.481,
+     "text": "A type checker reads the same hints, and runs nothing."
+    },
+    {
+     "t": 4.731,
+     "d": 2.875,
+     "text": "uv run --with mypy mypy pya/hints_demo.py"
+    },
+    {
+     "t": 8.356,
+     "d": 4.089,
+     "text": "mypy reports two [arg-type] errors on line 7."
+    },
+    {
+     "t": 13.194,
+     "d": 6.372,
+     "text": "Fix the call to add_fee(100.0, 1.5). mypy finds no issues, and the total is 101.5."
+    }
+   ]
+  },
+  {
+   "dur": 24.93,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 8.657,
+     "text": "In Kotlin, String? means a string or null. In Python, the hint is str | None."
+    },
+    {
+     "t": 9.907,
+     "d": 5.267,
+     "text": "A payment arrives with no biller. biller.upper() raises an AttributeError."
+    },
+    {
+     "t": 15.924,
+     "d": 2.436,
+     "text": "mypy finds the same bug before a run: [union-attr]."
+    },
+    {
+     "t": 19.11,
+     "d": 4.52,
+     "text": "Check if biller is None first. After the check, the type is str."
+    }
+   ]
+  },
+  {
+   "dur": 21.719,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.697,
+     "text": "One bad row arrives: the amount is \"oops\"."
+    },
+    {
+     "t": 4.947,
+     "d": 5.45,
+     "text": "A TypedDict takes it. At run time, a TypedDict stays a plain dict."
+    },
+    {
+     "t": 11.146,
+     "d": 4.584,
+     "text": "A dataclass takes it too. A dataclass checks no types."
+    },
+    {
+     "t": 16.48,
+     "d": 3.938,
+     "text": "Only the Pydantic model refuses the row, at the moment it arrives."
+    }
+   ]
+  },
+  {
+   "dur": 28.065,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.194,
+     "text": "A Pydantic model is the receiving desk. It opens each delivery and checks it against the order form."
+    },
+    {
+     "t": 7.444,
+     "d": 5.885,
+     "text": "model_validate_json turns \"84.20\" into Decimal('84.20')."
+    },
+    {
+     "t": 14.079,
+     "d": 6.743,
+     "text": "Field rules: P- and four digits, a biller with one character or more, an amount above zero."
+    },
+    {
+     "t": 21.572,
+     "d": 5.193,
+     "text": "model_dump_json gives the JSON back, with the Decimal as a string."
+    }
+   ]
+  },
+  {
+   "dur": 23.552,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 5.879,
+     "text": "A payment breaks four rules. Pydantic raises one ValidationError: 4 errors."
+    },
+    {
+     "t": 7.129,
+     "d": 4.247,
+     "text": "e.errors() gives loc, type and msg for each one."
+    },
+    {
+     "t": 12.126,
+     "d": 4.84,
+     "text": "A lost brace gives json_invalid, through the same door."
+    },
+    {
+     "t": 17.716,
+     "d": 4.536,
+     "text": "Later, you send the msg lines back to a model, and it fixes its reply."
+    }
+   ]
+  }
+ ]
+}
