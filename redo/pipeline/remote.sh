@@ -34,6 +34,20 @@ cd "$R"
 rsync -a --delete -e "${SSH[*]}" redo/pipeline redo/content redo/videos redo/site "$H:$M/redo/"
 rsync -a -e "${SSH[*]}" redo/course.json "$H:$M/redo/"
 mkdir -p ".work/$L"
+# guard: the next upload deletes on the second Mac what this worktree lacks. A fresh worktree has an empty .work/LID,
+# so a plain upload wipes the takes there (hours of voicing). Count the takes it would delete first; stop if this
+# worktree has no takes or more than 20 would go. AFZ_SYNC_FORCE=1 deletes them anyway.
+if [ -z "${AFZ_SYNC_FORCE:-}" ]; then
+  gone=$(rsync -a --delete --dry-run -i -e "${SSH[*]}" ".work/$L/" "$H:$M/.work/$L/" | grep -cE '^\*deleting +clips/.*\.wav$' || true)
+  have=$(find ".work/$L/clips" -name '*.wav' 2>/dev/null | wc -l | tr -d ' ')
+  if [ "${gone:-0}" -gt 0 ] && { [ "$have" = 0 ] || [ "$gone" -gt 20 ]; }; then
+    echo "remote.sh: the upload would delete $gone takes of $L on the second Mac ($have takes here). Stopped."
+    echo "  copy them down first:  rsync -a \"$H:$M/.work/$L/clips/\" \".work/$L/clips/\""
+    echo "  (a take from another worktree's mirror is under afz-mirror/OTHER/.work/$L/clips/)"
+    echo "  or run again with AFZ_SYNC_FORCE=1 to delete them"
+    exit 3
+  fi
+fi
 rsync -a --delete -e "${SSH[*]}" ".work/$L/" "$H:$M/.work/$L/"
 [ -d "redo/sample/$L" ] && rsync -a --delete -e "${SSH[*]}" "redo/sample/$L/" "$H:$M/redo/sample/$L/"
 echo "[remote $H] lesson.py $L ${args[*]}"
