@@ -297,7 +297,8 @@ pattern#ido-iso-grid path { stroke: var(--grid-line); }
 .sld--bold .sld__end--lo { font-weight: 300; }
 .sld--bold .sld__end--hi { font-weight: 800; }
 .sld__end svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.dopt .sld { flex: 0 1 230px; }
+/* every slider, in the Style menu and in the video options, takes one width at the right edge of its row, so the tracks line up */
+.sp-row > .sld, .dopt .sld { flex: 0 0 236px; margin-left: auto; }
 /* Lighter than the font can go: a face whose lightest weight is above the weight asked for (Instrument Sans has none under 400)
    cannot show the lighter levels, so its text gets a lighter ink in their place. style.js sets --text-faint and
    --diagram-faint (0 to 2, the steps that the face lacks); each step takes 12% off the ink, so the text keeps its own colour
@@ -904,7 +905,7 @@ window.AFZ_MEDIA = {"v": ["pyd1-blocks", "pyd1-none", "pyd2-comp", "pyd2-json", 
       defs() + (scene.grid === false ? '' : grid(cx, cy, Math.max(vb[2], vb[3]) * 0.56)) +
       '<g class="layer-floor">' + (scene.floor || '') + '</g><g class="layer-links">' + (scene.links || '') + '</g>' +
       '<g class="layer-ents">' + (scene.ents || '') + '</g><g class="layer-packets">' + (scene.packets || '') + '</g><g class="layer-over">' + (scene.over || '') + '</g></svg>';
-    if (el) el.innerHTML = svg;
+    if (el) { el.innerHTML = svg; var root = el.querySelector('svg'); if (root) { ringsDown(root); if (scene.snap !== false) snapEnds(root); } }
     return svg;
   }
 
@@ -995,9 +996,12 @@ window.AFZ_MEDIA = {"v": ["pyd1-blocks", "pyd1-none", "pyd2-comp", "pyd2-json", 
   // Connect(from, to, opts): a grid-routed link between two outlines. Returns { svg, pts }.
   // opts: heads 'end' (default) | 'both' | 'none'; variant; busy (green moving dots on top); prefer 'U' | 'V'; g1 = 4, g2 = 9 (gaps in px);
   // id: gives the whole route one path id for IsoDiagram.animate.
+  var cn = 0;
   function Connect(o1, o2, o) {
     o = o || {}; var h = o.heads || 'end';
-    var p = trim(route(o1, o2, o.prefer), o.g1 == null ? 4 : o.g1, o.g2 == null ? 9 : o.g2), s = '';
+    // a head at the start (heads 'both') keeps the same gap as the end, so neither head touches its object
+    var g1 = o.g1 == null ? (h === 'both' ? 9 : 4) : o.g1, g2 = o.g2 == null ? 9 : o.g2;
+    var p = trim(route(o1, o2, o.prefer), g1, g2), s = '';
     for (var i = 1; i < p.length; i++) {
       var first = i === 1, last = i === p.length - 1;
       var hh = h === 'none' ? 'none' : h === 'both' ? (first && last ? 'both' : last ? 'end' : 'none') : (last ? 'end' : 'none');
@@ -1007,9 +1011,81 @@ window.AFZ_MEDIA = {"v": ["pyd1-blocks", "pyd1-none", "pyd2-comp", "pyd2-json", 
     }
     // an invisible full-length path carrying the id, so IsoDiagram.animate(root, id, packetId) follows the whole route
     if (o.id) s += '<path id="' + o.id + '" d="M' + p.map(function (q) { return P(q[0], q[1]); }).join(' L') + '" fill="none" stroke="none"/>';
+    // tag every path of this link for snapEnds(): the centres it aims at and the gaps, so Stage can move each headed end
+    // to the object as it is really drawn
+    var tag = ' data-cn="' + (++cn) + '" data-h="' + h + '" data-g="' + g1 + ',' + g2 + '" data-t="' + P(o2.x, o2.y + LH) + '" data-s="' + P(o1.x, o1.y + LH) + '"';
+    s = s.replace(/<path (class="ido-link"|id=")/g, function (m, a) { return '<path' + tag + ' ' + a; });
     return { svg: s, pts: p };
   }
-  g.route = route; g.hull = hull; g.pathAt = pathAt;
+  // snapEnds(svg): an outline is only an estimate of the drawing. After Stage has drawn a scene, move each headed end of
+  // a Connect link along its own line (so it stays on its axis) until it is its gap away from the first painted shape
+  // of the objects: forward when it stops in the air, back when the head is under the object. Shadows, highlight
+  // rings and faint shapes do not count. Without layout (no screen matrix) the links stay as Connect made them.
+  // ringsDown(svg): a highlight ring is a mark on the floor, so it goes under the links (the floor layer): an arrow then
+  // lands on its object over the ring, not under it. A ring inside a moved or scaled group stays where it is.
+  function ringsDown(svg) {
+    var ents = svg.querySelector('.layer-ents'), floor = svg.querySelector('.layer-floor'); if (!ents || !floor) return;
+    ents.querySelectorAll('[stroke="#9fca7f"][fill-opacity=".85"]').forEach(function (e) {
+      for (var a = e.parentNode; a && a !== ents; a = a.parentNode) if (a.getAttribute('transform')) return;
+      floor.appendChild(e);
+    });
+  }
+  function snapEnds(svg) {
+    var paths = svg.querySelectorAll('[data-cn]'), ents = svg.querySelector('.layer-ents');
+    if (!paths.length || !ents || !svg.getScreenCTM || !svg.getScreenCTM()) return;
+    // measure the objects at rest: the pop-in animation scales them, so hold it off while measuring (the same frame)
+    var pop = svg.querySelectorAll('.ido-enter'); pop.forEach(function (e) { e.style.animation = 'none'; });
+    var toSvg = svg.getScreenCTM().inverse(), shapes = [];
+    ents.querySelectorAll('path,polygon,rect,ellipse,circle').forEach(function (e) {
+      var f = e.getAttribute('fill'); if (f === 'none' || e.getAttribute('fill-opacity') === '0') return;
+      if (e.getAttribute('stroke') === '#9fca7f' && e.getAttribute('fill-opacity') === '.85') return;   // a highlight ring
+      for (var a = e; a && a !== ents; a = a.parentNode) { if (a.getAttribute('filter')) return; var op = a.getAttribute('opacity'); if (op != null && +op < 0.5 && a === e) return; }
+      var m = e.getScreenCTM(); if (!m) return; m = toSvg.multiply(m);
+      var bb; try { bb = e.getBBox(); } catch (x) { return; } if (!bb.width && !bb.height) return;
+      var c = [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]].map(function (q) { return new DOMPoint(q[0], q[1]).matrixTransform(m); });
+      shapes.push({ e: e, inv: m.inverse(), x0: Math.min.apply(0, c.map(function (q) { return q.x; })), x1: Math.max.apply(0, c.map(function (q) { return q.x; })), y0: Math.min.apply(0, c.map(function (q) { return q.y; })), y1: Math.max.apply(0, c.map(function (q) { return q.y; })) });
+    });
+    pop.forEach(function (e) { e.style.animation = ''; });
+    var inside = function (x, y) {
+      for (var i = 0; i < shapes.length; i++) {
+        var S = shapes[i]; if (x < S.x0 || x > S.x1 || y < S.y0 || y > S.y1) continue;
+        try { if (S.e.isPointInFill(new DOMPoint(x, y).matrixTransform(S.inv))) return true; } catch (er) {}
+      }
+      return false;
+    };
+    var pts = function (d) { var v = (d.match(/-?[\d.]+/g) || []).map(Number), r = []; for (var i = 0; i + 1 < v.length; i += 2) r.push([v[i], v[i + 1]]); return r; };
+    var same = function (a, b) { return Math.abs(a[0] - b[0]) < 0.05 && Math.abs(a[1] - b[1]) < 0.05; };
+    // the new position of the head at end T, coming from B, aiming at the centre C, gap G
+    var place = function (T, B, C, G) {
+      var len = Math.hypot(T[0] - B[0], T[1] - B[1]); if (len < 1) return T;
+      var ux = (T[0] - B[0]) / len, uy = (T[1] - B[1]) / len, k;
+      var at = function (k) { return [T[0] + ux * k, T[1] + uy * k]; };
+      if (inside(T[0] - ux, T[1] - uy)) {                          // the head is under the object: step back out of it
+        for (k = 1; k < Math.min(len / 2, 80) && inside(T[0] - ux * k, T[1] - uy * k); k++);
+        return at(-(k + G));
+      }
+      var far = Math.min(Math.max(0, (C[0] - T[0]) * ux + (C[1] - T[1]) * uy), 120);
+      for (k = 1; k <= far; k++) if (inside(T[0] + ux * k, T[1] + uy * k)) return k > G ? at(k - G) : T;
+      return T;
+    };
+    var groups = {};
+    paths.forEach(function (e) { (groups[e.getAttribute('data-cn')] = groups[e.getAttribute('data-cn')] || []).push(e); });
+    Object.keys(groups).forEach(function (k) {
+      var es = groups[k], e0 = es[0], h = e0.getAttribute('data-h'); if (h === 'none') return;
+      var G = e0.getAttribute('data-g').split(',').map(Number), tc = e0.getAttribute('data-t').split(',').map(Number), sc = e0.getAttribute('data-s').split(',').map(Number);
+      var full = es.filter(function (e) { return e.id; })[0], route = full ? pts(full.getAttribute('d')) : null;
+      if (!route) { route = []; es.forEach(function (e) { if (e.getAttribute('marker-end') || e.getAttribute('marker-start')) { var q = pts(e.getAttribute('d')); if (!route.length) route = q; else if (same(route[route.length - 1], q[0])) route = route.concat(q.slice(1)); } }); }
+      if (route.length < 2) return;
+      var n = route.length, moves = [[route[n - 1], place(route[n - 1], route[n - 2], tc, G[1])]];
+      if (h === 'both') moves.push([route[0], place(route[0], route[1], sc, G[0])]);
+      es.forEach(function (e) {
+        var q = pts(e.getAttribute('d')), changed = false;
+        q = q.map(function (p) { for (var i = 0; i < moves.length; i++) if (same(p, moves[i][0])) { changed = true; return moves[i][1]; } return p; });
+        if (changed) e.setAttribute('d', 'M' + q.map(function (p) { return P(p[0], p[1]); }).join(' L'));
+      });
+    });
+  }
+  g.route = route; g.hull = hull; g.pathAt = pathAt; g.snapEnds = snapEnds;
   g.pathMid = function (p) { return pathAt(p, .5); };
   g.under = function (o, extra) { return (o.r != null ? o.y + LH + o.r + 18 : o.y + o.a / 2 + o.t + 20) + (extra || 0); };  // y of a label pill under an object
 
