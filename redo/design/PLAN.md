@@ -32,8 +32,8 @@ Idea: **one sheet, two views.** An architect draws a flat plan and an angled vie
 
 - **Colour:** Prussian ink (`#17233F`) on white paper with a little warmth (`#FDFCF9`). One accent that means "look here": marigold (`#F5B400`) by default, five other options. Six pale tints, one role each.
 - **Paper:** warm white or pure white. Plain by default. Seven textures as options: grain, fibre, speckle, linen, laid, grid, iso.
-- **Type:** three choices. Text (with titles), diagrams, code. The default is Mali titles with Atkinson Hyperlegible Next text, Atkinson in diagrams and JetBrains Mono for code. Small labels use the text font. Text size and text weight are sliders.
-- **Reading:** about 78 characters per line, 18 px text, 1.62 line height. The list "On this page" can be hidden; then a line holds about 90.
+- **Type:** three choices. Text (with titles), diagrams, code. The default is Mali titles with Atkinson Hyperlegible Next text, Atkinson in diagrams and JetBrains Mono for code. Small labels use the text font. Text size and text weight are sliders. One column: text, code and figures share one right edge.
+- **Reading:** one column of 700 px with about 86 characters per line, 18 px text, 1.62 line height. The list "On this page" can be hidden; then a line holds about 90.
 - **Code:** the IntelliJ Islands theme, light and dark.
 - **Clean page:** no borders, no rules, no frames. One Style button holds every option. Style, Copy and "On this page" are icon buttons. The top bar moves away on a scroll down and comes back on a scroll up.
 - **Diagrams:** one 1.5 px outline, four kinds of line, one step mark, one tag. Every object has a flat drawing and an isometric drawing.

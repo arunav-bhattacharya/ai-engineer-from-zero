@@ -15,7 +15,7 @@ Load order:
 ## A figure on the page
 
 ```html
-<figure class="o-fig o-wide">
+<figure class="o-fig">
   <span class="o-fig__n">Fig. 1</span>
   <h3 class="o-fig__t">Your app adds the prompt, then calls the model</h3>
   <div class="o-sheet" id="fig-1"></div>
@@ -26,8 +26,8 @@ Load order:
 ```js
 var O = window.Origin;
 function fig1(phone) {                       // phone is true when the sheet is under 560 px wide
-  var W = phone ? 340 : 640, H = phone ? 176 : 190, y = 84, NOW = 2;
-  var xs = phone ? [50, 170, 292] : [92, 320, 548];
+  var W = phone ? 340 : 700, H = phone ? 176 : 190, y = 84, NOW = 2;   // 700 is the width of the text column
+  var xs = phone ? [50, 170, 290] : [100, 350, 600];   // a mirror image about the centre line
   var words = ['ticket', 'prompt + ticket'];
   var kids = [
     O.character(xs[0], y + 38, 'customer', 1.15, { flat: true }),
@@ -35,10 +35,10 @@ function fig1(phone) {                       // phone is true when the sheet is 
     O.fChip(xs[2], y),
     O.tag(xs[0], y + 62, 'Customer'), O.tag(xs[1], y + 62, 'Your app'), O.tag(xs[2], y + 62, 'LLM')
   ];
-  var links = phone ? [[[78, y], [126, y]], [[212, y], [260, y]]]
-                    : [[[130, y], [268, y]], [[372, y], [514, y]]];
+  var links = phone ? [[[78, y], [126, y]], [[214, y], [262, y]]]
+                    : [[[140, y], [298, y]], [[402, y], [560, y]]];
   links.forEach(function (seg, i) {
-    var n = i + 1, on = n === NOW, m = O.mid(seg, 0.42);
+    var n = i + 1, on = n === NOW, m = O.mid(seg, 0.5);
     kids.push(O.link(seg, 'call', !on), O.step(m[0], m[1], n, !on));
     if (!phone) kids.push(O.note(m[0], m[1] - 18, words[i], { anchor: 'middle', strong: on }));
   });
@@ -52,7 +52,23 @@ O.mount(document.getElementById('fig-1'), fig1);
 
 `mount` draws the figure, adds the legend under the sheet, and draws again when the sheet crosses 560 px. Call `O.redraw()` after a font change, because tags are measured in the diagram font. With the page controls: `OriginStyle.init({ button: styleButton, tocButton: tocButton })`, then `OriginStyle.ready.then(...)` before the first `mount`, and `OriginStyle.on(function (what) { if (what === 'font' || what === 'reset') O.redraw(); })`.
 
-Units are SVG user units. The wide drawing is usually 640 to 780 wide. The phone drawing is 340 to 360 wide, so one unit is about one CSS pixel on a phone.
+Units are SVG user units. The wide drawing is 700 wide: the width of the text column, so one unit is one CSS pixel and the figure ends where the text ends. The phone drawing is 340 to 360 wide.
+
+## Symmetry
+
+Make every drawing a mirror image about its vertical centre line, as far as the idea allows.
+
+1. Name the centre first: `var C = W / 2`. Put the main object on `C`, or put a pair at `C - d` and `C + d`.
+2. Write the second half from the first half: `B = W - A`. Do not type two numbers that must agree.
+3. Give things with the same role the same size, the same height on the sheet, and the same gap.
+4. Put a word that belongs to the whole drawing on `C` with `{ anchor: 'middle' }`.
+5. When there is text on one side only, give the other side the same room, or move the text to the centre under the drawing.
+6. In an isometric scene, put the centre object on `C` and use arms of the same length (`O.node(ox, oy, n, 0)`, `(-n, 0)`, `(0, n)`, `(0, -n)`).
+7. Put step marks at mirror places: the middle of an arm, or one third from each end.
+
+`O.balance(svg)` gives the free space on each side: `{ left, right, top, bottom }`. `O.mount` writes a warning to the browser console when left and right differ by more than 16. Fix every warning.
+
+The accent is not a part of the symmetry. It still marks one thing only.
 
 ## Page and helpers
 

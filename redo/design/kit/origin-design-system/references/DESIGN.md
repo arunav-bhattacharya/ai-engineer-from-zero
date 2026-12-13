@@ -5,7 +5,7 @@ description: >
   The design system for "AI Engineer, from zero": lesson pages, diagrams, video frames and text.
   One sheet, two views. Prussian ink on white paper with a little warmth, one accent (marigold),
   and a diagram language in which every object has a flat drawing and an isometric drawing that
-  look like the same thing. Draft 0.5, December 2026. Not yet applied to the live site.
+  look like the same thing. Draft 0.6, December 2026. Not yet applied to the live site.
 colors:
   primary: "#17233F"          # Prussian ink: text, outlines, primary buttons
   accent: "#F5B400"           # marigold: the one place to look. A fill only. Always touches ink.
@@ -108,8 +108,7 @@ spacing:
   xl: 32px
   xxl: 48px
   section: 72px
-  measure: 55ch       # the reading column: about 78 characters in a line (63ch, about 90, when "On this page" is hidden)
-  wide: 820px         # figures and code blocks
+  measure: 700px      # the one column: text, blocks, code, figures and captions. About 86 characters in a line (740px, about 90, when "On this page" is hidden)
 motion:
   state-change: { duration: 200ms, timingFunction: ease-out }
   step-change: { duration: 320ms, timingFunction: "cubic-bezier(.2,.7,.2,1)" }
@@ -152,7 +151,7 @@ The page is white paper with a little warmth, and Prussian ink. It is calm, beca
 
 Key characteristics:
 
-- **Reading first.** About 78 characters in a line, 18 px text, generous line height. Figures sit next to the words that explain them.
+- **Reading first.** About 86 characters in a line, 18 px text, generous line height. Figures sit next to the words that explain them.
 - **One pen.** One ink colour and one 1.5 px outline for every object, in every kind of diagram.
 - **One accent.** It means "look here now" and appears once per view. Marigold is the default.
 - **No frames.** A figure, a code block and a note are areas of tone, not boxes with borders.
@@ -188,7 +187,7 @@ Three jobs, three choices.
 
 The Style menu offers the full font list of the main site (106 faces) for text and diagrams, and the 15 mono faces for code. `@options.html` shows six good picks for each job. When the title face changes, four small numbers change with it (`--dw` weight, `--dt` tracking, `--dlh` line height, `--ds` size), so every face sits well. `OriginStyle.fit` holds them.
 
-**Text size** is a slider from 85% to 130%, in steps of 5%. It sets `--fs` on `<html>` (1 is 18 px). Everything in the reading column follows: titles, text, labels, captions and code. Drawings, the top bar and the Style menu do not change. The column is measured in `ch`, so a larger size gives a wider column with the same number of characters in a line.
+**Text size** is a slider from 85% to 130%, in steps of 5%. It sets `--fs` on `<html>` (1 is 18 px). Everything in the reading column follows: titles, text, labels, captions and code. Drawings, the top bar and the Style menu do not change. The column stays 700 px wide, so a larger size gives fewer characters in a line. With a size under 100% the column gets narrower with the text, and the figures get smaller with it.
 
 **Text weight** is a slider from 200 to 600, in steps of 10. It sets `--tw` on `<html>` (400 is the default). It changes running text only. Bold words are 300 heavier than the text. A font with a weight axis shows every step. A font with fixed weights shows its nearest one, and many fonts have nothing under 400.
 
@@ -196,7 +195,8 @@ Rules:
 
 - Mali is a hand-written face. Use it only at 19 px and up, and never for body text, labels or code. It has no tight tracking, and it needs more line height than a normal title face.
 - Body is 18 px with 1.62 line height. Never go under 17 px for running text, or under 12 px for anything.
-- A line holds about 78 characters (`--measure: 55ch`; one `ch` is the width of "0", which is wider than an average letter, so 55ch is not 55 characters). With "On this page" hidden, a line holds about 90. Never more. Headings use `text-wrap: balance`, paragraphs use `text-wrap: pretty`.
+- **One column, one right edge.** Text, titles, blocks, code, figures and captions all have the same width (`--measure`, 700 px). So they start at one left edge and end at one right edge. Nothing in the lesson is wider or narrower than the column. This is true on a phone too.
+- A line holds about 86 characters at the normal text size. With "On this page" hidden the column is 740 px and a line holds about 90. Never more. With a smaller text size the column gets narrower, so the line does not get longer. Headings use `text-wrap: balance`, paragraphs use `text-wrap: pretty`.
 - The lead under the lesson title ("By the end, you can …") is muted grey, so the title stays the darkest thing in the head.
 - **One font in a figure.** Every word in a figure uses the diagram font: names, link words, notes, and also quoted prompts and code. Never mix in the mono font. Regular and semibold only. Sentence case. Tabular figures. A reader may pick another diagram face in the Style menu; an author should not set a display face as the default.
 - Titles state a claim ("Same prompt, two runs, two different replies"), not a topic ("Prompt runs").
@@ -205,7 +205,7 @@ Rules:
 
 ## Layout
 
-- **Three columns on wide screens:** course list (248 px, can fold), lesson, "on this page" (216 px). The lesson column holds a 55ch text measure. Figures and code may grow to 820 px. "On this page" can be hidden with a button: then the text measure is 63ch and figures may grow to 960 px.
+- **Three columns on wide screens:** course list (248 px, can fold), lesson, "on this page" (216 px). The lesson column is 700 px for everything. "On this page" can be hidden with a button: then the column is 740 px and sits in the middle of the page.
 - **Spacing scale:** 4, 8, 12, 16, 24, 32, 48, 72. Sections are 72 px apart. A figure has 32 px above and below.
 - **A figure sits inside the section that explains it,** directly after the paragraph that introduces it. No figure is more than one screen away from its words.
 - **Section rhythm:** a question or a small story, the figure, the explanation, one key idea, then a "try it". Not every section needs every part, and the order does not change.
@@ -283,7 +283,9 @@ Do:
 
 Don't:
 
-- Don't set running text wider than 75 characters or smaller than 17 px.
+- Don't set running text wider than 90 characters or smaller than 17 px.
+- Don't make a figure or a code block wider or narrower than the text column.
+- Don't draw a figure that leans to one side. Centre it, and mirror the pairs.
 - Don't use a rounded display face (for example Comfortaa) for labels or body text.
 - Don't draw an isometric scene when nothing in the idea has a place.
 - Don't use colour alone to carry a meaning.
@@ -342,7 +344,24 @@ The simple figure (a body and a head, one tint) stays in the kit as a fallback f
 - Links run only along the two floor axes: U (down-right) and V (up-right). One bend along the axes is allowed.
 - A link aims at the object's centre and stops where it meets the drawn outline, with a 7–8 px gap.
 - A vertical link is only for objects stacked directly above each other.
-- Objects are large enough to read: a service block is about 110 px wide in a 780-unit view. Leave 14 to 16 nodes between linked objects.
+- Objects are large enough to read: a service block is about 110 px wide in a 700-unit view. Leave about 14 nodes between linked objects.
+
+### Symmetry
+
+A drawing is a mirror image about its vertical centre line, as far as the idea allows. A reader sees balance before any word.
+
+- **One centre line.** The main object sits on it. If there is no main object, the middle of the group sits on it.
+- **Mirror pairs.** Two things with the same role sit at the same distance from the centre line, at the same height, with the same size.
+- **Equal gaps.** Things in a row or a column have the same space between them. Use steps of 8.
+- **Equal margins.** The free space on the left and on the right is the same. Top and bottom are close to equal.
+- **Balanced side text.** When notes sit on one side, the other side gets the same room. If nothing belongs there, put the note on the centre line under the drawing.
+- **Words on the centre line are centred.** A label for the whole drawing, or for a pair, sits on the centre line.
+- **Isometric scenes:** the centre object on the centre line, arms of the same length, every object on a node, tags in mirror pairs.
+- **Marks in mirror places:** the middle of a link, or one third from each end.
+- **The accent is the exception.** It marks one thing only, so it is not mirrored.
+- **The wide drawing is 700 wide**, the width of the column. So the figure ends where the text ends, and one unit is one pixel.
+
+`Origin.mount` checks the left and right margins and writes a warning to the console when they differ by more than 16. `Origin.balance(svg)` gives the numbers.
 
 ### Lines
 
@@ -386,7 +405,7 @@ Above: `FIG. n`, then a claim title. Below: a caption that starts with a bold in
 - **Every figure has two drawings: wide and phone.** The page shows the phone drawing when the sheet is narrower than 560 px (`OriginFigures.PHONE`). A figure never pans sideways and never shrinks to fit.
 - **In the phone drawing, objects keep their size and the space between them shrinks.** Characters stay about 70 px tall. Links are shorter. Flat figures stack top to bottom.
 - **Words leave the drawing.** Name tags stay. Link words move to the legend under the drawing. No label is under 12 px.
-- **Figures and code blocks use the full width of the phone screen** (no side margin, no round corners).
+- **Figures and code blocks keep the side margin of the text on a phone**, so the right edge is the same for everything.
 - A phone drawing shows the same step, the same objects and the same accent as the wide drawing. Only the layout differs.
 - Tap targets are at least 44 px.
 - Code scrolls inside its block. On a phone the run command sits under the file name.
@@ -403,7 +422,7 @@ Above: `FIG. n`, then a claim title. Below: a caption that starts with a bold in
 
 ## Known Gaps
 
-- Draft 0.5. Only three figure kinds are drawn so far (sequence, anatomy, system). Compare, flow, chart and map follow the same parts and are not drawn yet.
+- Draft 0.6. Only three figure kinds are drawn so far (sequence, anatomy, system). Compare, flow, chart and map follow the same parts and are not drawn yet.
 - A phone drawing is made by hand for each figure. There is no automatic layout yet.
 - The comment colour of the light code theme (#8C8C8C) has 3.4:1 on white. It is the colour of the theme. A comment that the reader must read belongs in the prose.
 - The Light text weight needs a font that has a 300 weight. Many fonts in the list start at 400.

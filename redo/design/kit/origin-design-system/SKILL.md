@@ -7,7 +7,7 @@ description: The user's default design system for anything on the web. Use it by
 
 Origin is a design system for lessons: pages, text and diagrams. The idea is **one sheet, two views**. A diagram can be flat or isometric, and both look as if the same pen drew them.
 
-The look in one paragraph: Prussian ink (`#17233F`) on white paper with a little warmth (`#FDFCF9`). One accent colour that means "look here" (marigold `#F5B400` by default). Six pale tints, one role each. One 1.5 px outline. No borders, no rules, no shadows on the page. A reading column of about 78 characters with 18 px text. Code blocks look like the IntelliJ Islands theme.
+The look in one paragraph: Prussian ink (`#17233F`) on white paper with a little warmth (`#FDFCF9`). One accent colour that means "look here" (marigold `#F5B400` by default). Six pale tints, one role each. One 1.5 px outline. No borders, no rules, no shadows on the page. One column, 700 px wide, for text, code and figures, with 18 px text. Code blocks look like the IntelliJ Islands theme.
 
 ## This is the default
 
@@ -51,7 +51,7 @@ If the project uses a framework (React, Vue, Svelte, Astro), keep `origin.css` a
 Origin started with lessons, but the same parts make any page: a landing page, a docs page, a blog post, a dashboard, a small tool.
 
 1. Load `origin.css` and keep the tokens: the paper, the ink, the three surfaces, the one accent, the radii and the spacing steps.
-2. Keep the reading rules for every block of text: about 78 characters in a line, 18 px text, titles in the title font.
+2. Keep the reading rules for every block of text: one column of 700 px (about 86 characters in a line), 18 px text, titles in the title font.
 3. Use the parts that exist before you make a new one: the top bar, `o-block`, `o-code`, `o-fig`, `o-btn`, the Style menu.
 4. When you need a new part (a card, a form field, a table, a hero), build it from the same pieces: a surface tone and no border, `--r-2` or `--r-3` corners, ink text, the accent only for the one thing to look at. Start its class name with `o-`.
 5. A picture that explains something is a figure. Draw it with the diagram kit. Do not use stock art, gradients or shadows.
@@ -70,8 +70,10 @@ Read `references/existing-site.md`. The short form:
 
 - **One accent.** It marks the current step, the one thing that changed, one sentence in a section, and the key idea. Nothing else. It is a fill that always touches ink, never a text colour.
 - **One hue, one role.** Sky is your code. Mint is a worker or the good path. Peach is input. Lilac is stored text and data. Butter is cache and memory. Stone is ground.
+- **One column, one right edge.** Text, titles, blocks, code, figures and captions all have the same width (`--measure`, 700 px). Never make a figure or a code block wider or narrower than the text. Draw the wide form of a figure 700 units wide.
+- **Symmetry.** Every drawing is a mirror image about its vertical centre line, as far as the idea allows: the main object on the centre line, pairs at the same distance from it, equal gaps, equal left and right margins, side text balanced. See "Symmetry" in `references/diagram-kit.md`.
 - **No borders.** No line around or under a figure, a code block or a note. Use tone and space.
-- **No text under 12 px** at the size the reader sees it. Body text is never under 17 px. A line of text holds about 78 characters, never more than 90.
+- **No text under 12 px** at the size the reader sees it. Body text is never under 17 px. A line of text holds about 86 characters, never more than 90.
 - **One font in a figure.** Every word in a figure uses `--font-diagram`, also quoted code. The mono font is only for code blocks and inline code.
 - **Icons for small actions.** Style, Copy and "On this page" are icon buttons with an `aria-label`. Copy the SVG from `assets/starter.html`.
 - **Every figure has a phone drawing.** Under 560 px: the same objects at the same size, shorter links, link words in a numbered legend. A figure never pans and never shrinks to fit.
@@ -106,5 +108,7 @@ Without `origin-style.js`, set the attributes and the CSS variables by hand, and
 
 - Screenshot at 1280 px and 390 px, light and dark. Look at each one.
 - No label is cut, no arrow goes through a tag, no page scrolls sideways.
+- The right edge of the text, the code and the figures is one line. Measure it: `getBoundingClientRect().right` is the same for a paragraph, a `.o-sheet` and a `.o-code`.
+- Every figure is balanced. The browser console has no "off centre" warning from `Origin.mount`. Then look: is the main object on the centre line, and are pairs mirrored?
 - The accent appears once in each figure.
 - Every SVG has an `aria-label` that tells the story in words (`Origin.svg` adds it from the title you give).

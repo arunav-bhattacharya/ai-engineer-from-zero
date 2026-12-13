@@ -34,7 +34,7 @@ Keep the site's own class names. Origin classes all start with `o-`, so the two 
 
 This step helps every page at once. It is CSS only.
 
-- Text column: `max-width: 55ch` in the Origin text font, which is about 78 characters in a line. With another font, count the characters of a real line and aim at 70 to 80. Figures and code may be 820 px.
+- One column: `max-width: 700px` for text, code and figures, so they share one right edge. In the Origin text font at 18 px this is about 86 characters in a line. With another font, count the characters of a real line and stay under 90. Do not make figures or code wider than the text.
 - Body text 18 px, line height 1.62. On a phone 17 px.
 - Headings in `--font-display`, text and small labels in `--font-text`, code in `--font-mono`.
 - `text-wrap: balance` on headings, `text-wrap: pretty` on paragraphs.

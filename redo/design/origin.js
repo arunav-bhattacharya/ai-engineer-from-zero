@@ -38,7 +38,7 @@
       el('stop', { offset: '1', 'stop-color': '#fff', 'stop-opacity': 0 })
     ]);
     var mask = el('mask', { id: id + 'm' }, [el('rect', { width: w, height: h, fill: 'url(#' + id + 'f)' })]);
-    return g({}, [el('defs', {}, [pat, fade, mask]), el('rect', { width: w, height: h, fill: 'url(#' + id + ')', mask: 'url(#' + id + 'm)' })]);
+    return g({ 'data-ground': '' }, [el('defs', {}, [pat, fade, mask]), el('rect', { width: w, height: h, fill: 'url(#' + id + ')', mask: 'url(#' + id + 'm)' })]);
   }
 
   /* ---------- axon (isometric) objects. (cx, cy) is the centre of the footprint on the floor ---------- */
@@ -275,6 +275,8 @@
     var host = item.host, phone = host.clientWidth > 0 && host.clientWidth < PHONE, r = item.draw(phone);
     item.phone = phone;
     host.textContent = ''; host.appendChild(r.svg || r);
+    var b = balance(r.svg || r);
+    if (b && Math.abs(b.left - b.right) > 16 && root.console) console.warn('Origin: the figure "' + String((r.svg || r).getAttribute('aria-label')).slice(0, 40) + '…" is off centre. Left margin ' + b.left + ', right margin ' + b.right + '. Move it ' + Math.round(Math.abs(b.left - b.right) / 2) + ' px to the ' + (b.left > b.right ? 'left' : 'right') + '.');
     var next = host.nextElementSibling, old = next && next.classList.contains('o-legend') ? next : null;
     if (old) old.parentNode.removeChild(old);
     if (r.legend) {
@@ -287,6 +289,25 @@
       host.parentNode.insertBefore(ol, host.nextSibling);
     }
   }
+  /* balance(svg): the free space on each side of the drawing, in drawing units: { left, right, top, bottom }.
+     The floor grid does not count. A drawing is centred when left and right are equal. The svg must be on the page.
+     mount() writes a warning to the console when left and right differ by more than 16. */
+  function balance(svg) {
+    if (!svg || !svg.viewBox || !svg.getBoundingClientRect) return null;
+    var vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
+    if (!vb || !vb.width || !r.width) return null;
+    var k = vb.width / r.width, x1 = Infinity, x2 = -Infinity, y1 = Infinity, y2 = -Infinity;
+    Array.prototype.forEach.call(svg.children, function (c) {
+      var t = c.tagName.toLowerCase();
+      if (t === 'title' || t === 'defs' || c.hasAttribute('data-ground')) return;
+      var q = c.getBoundingClientRect();
+      if (!q.width && !q.height) return;
+      x1 = Math.min(x1, (q.left - r.left) * k); x2 = Math.max(x2, (q.right - r.left) * k);
+      y1 = Math.min(y1, (q.top - r.top) * k); y2 = Math.max(y2, (q.bottom - r.top) * k);
+    });
+    if (x1 > x2) return null;
+    return { left: Math.round(x1), right: Math.round(vb.width - x2), top: Math.round(y1), bottom: Math.round(vb.height - y2) };
+  }
   function mount(host, draw) {
     var item = { host: host, draw: draw, phone: null };
     mounted.push(item); drawItem(item);
@@ -294,6 +315,6 @@
   }
   function redraw() { mounted.forEach(drawItem); }   // call it after a font change
 
-  root.Origin = { mount: mount, redraw: redraw, PHONE: PHONE, el: el, g: g, svg: svg, node: node, floor: floor, box: box, cyl: cyl, person: person, doc: doc, chip: chip,
+  root.Origin = { mount: mount, redraw: redraw, balance: balance, PHONE: PHONE, el: el, g: g, svg: svg, node: node, floor: floor, box: box, cyl: cyl, person: person, doc: doc, chip: chip,
     character: character, badge: badge, fBox: fBox, fCyl: fCyl, fPerson: fPerson, fDoc: fDoc, fChip: fChip, glyphs: glyphs, tag: tag, note: note, step: step, link: link, trim: trim, shift: shift, mid: mid, textW: textW, mat: mat, cssVar: cssVar, INK: INK, SW: SW };
 })(window);
