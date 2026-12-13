@@ -1,0 +1,124 @@
+{
+ "lesson": "w06d10",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w06d10.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks about the late fee. The bot answers $25, and the cache keeps the answer.",
+     "say": "A customer asks about the late fee. The bot answers twenty-five dollars, and the cache keeps the answer."
+    },
+    {
+     "text": "An editor changes the fee to $30. The event reaches the index, and the page gets new text.",
+     "say": "An editor changes the fee to thirty dollars. The event reaches the index, and the page gets new text."
+    },
+    {
+     "text": "The customer asks again. The cache finds the same question, and it serves the old answer. The index never sees the question."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A cache hit skips search, so a fresh index does not fix a stale answer."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The event log holds four kinds of change: put, delete, grant and revoke."
+    },
+    {
+     "text": "The edit embeds one chunk. The unchanged chunk keeps its vector, found by its content hash."
+    },
+    {
+     "text": "The copy of the AutoPay page embeds nothing. The delete removes chunks and vectors, and the revoke changes only the access list."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Store vectors by content hash. The same text never pays for a second embedding."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The agent asks about a second waiver. The staff page lists the agent, so the rule reaches the results."
+    },
+    {
+     "text": "After the revoke, the same search drops the staff page before ranking. The agent gets the public late fee page."
+    },
+    {
+     "text": "The customer never sees the staff page. Two copies of one text take only one slot."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Filter by user before ranking, and read the access list at every search."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Check 1: the new question must be close enough to a stored one.",
+     "say": "Check one: the new question must be close enough to a stored one."
+    },
+    {
+     "text": "Check 2: the entry must belong to the same reader. The customer cannot reuse an answer that the agent got.",
+     "say": "Check two: the entry must belong to the same reader. The customer cannot reuse an answer that the agent got."
+    },
+    {
+     "text": "Check 3: every cited chunk must be live, at the same version, and readable. The old fee fails, so the question goes to search.",
+     "say": "Check three: every cited chunk must be live, at the same version, and readable. The old fee fails, so the question goes to search."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Check every cited chunk before you serve a cached answer."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "At 0.9, only exact repeats hit. The session gets 1 hit and 3 needless misses.",
+     "say": "At zero point nine, only exact repeats hit. The session gets one hit and three needless misses."
+    },
+    {
+     "text": "At 0.75, 4 questions hit. One is wrong: turn AutoPay on gets the steps to turn it off.",
+     "say": "At zero point seven five, four questions hit. One is wrong: turn AutoPay on gets the steps to turn it off."
+    },
+    {
+     "text": "Both pairs score 0.77. One answer is right and one is wrong, so a threshold alone cannot separate them.",
+     "say": "Both pairs score zero point seven seven. One answer is right and one is wrong, so a threshold alone cannot separate them."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "The same similarity, 0.77, gives a right hit and a wrong hit. A threshold alone cannot separate them."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The audit reads every reply: the results, the prompt, the cached answer and the citations."
+    },
+    {
+     "text": "The starter leaks 8 times at 0.9. The reference leaks 0 times at both thresholds.",
+     "say": "The starter leaks eight times at zero point nine. The reference never leaks, at either threshold."
+    },
+    {
+     "text": "The probe exits with 1 on any leak, so CI fails before a stale answer ships.",
+     "say": "The probe exits with an error on any leak, so the build fails before a stale answer ships."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Wrong hits and misses are a trade-off. Leaks must be zero."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,434 @@
+{
+ "id": "w06d10",
+ "title": "Fresh answers: edits, access and caches",
+ "minutes": 45,
+ "goal": "By the end, you can keep an index in step with edits, copies, deletes and access changes. You can also run an answer cache that never serves a stale or denied answer.",
+ "guess": {
+  "q": "Your bot caches answers. An editor changes the late fee from $25 to $30, and the index embeds the new text. A customer asks the same question again. What do they get?",
+  "options": [
+   "The new $30 fee, because the index holds the new text",
+   "The old $25 fee, because a cache hit skips the index",
+   "An error, because the old citation no longer resolves",
+   "A refusal, because two versions of the fee conflict"
+  ],
+  "answer": 1,
+  "why": "A cache hit returns the stored answer with no search, so a fresh index does not help. The cache must check its cited chunks against the index before it serves an answer."
+ },
+ "terms": [
+  {
+   "term": "Ingest event",
+   "plain": "One change to a document, such as an edit, a delete or a change of access, that your code applies to the index."
+  },
+  {
+   "term": "Content hash",
+   "plain": "A short fingerprint of a text. The same text always gets the same hash, so the index can reuse its vector."
+  },
+  {
+   "term": "Access list",
+   "plain": "The users and roles that can read a document. Search reads it before it ranks anything."
+  },
+  {
+   "term": "Semantic cache",
+   "plain": "A store of past answers that looks up a new question by meaning, so a reworded question can reuse an answer."
+  },
+  {
+   "term": "Wrong hit",
+   "plain": "A cache hit that serves the answer to a different question, because the two questions look alike."
+  },
+  {
+   "term": "Needless miss",
+   "plain": "A cache miss although a stored answer fits. It costs a search and a model call, and nothing worse."
+  }
+ ],
+ "sections": [
+  {
+   "h": "An answer that outlives its source",
+   "body": "A customer asks about the late fee. The help page says $25, so your bot answers $25. The answer goes into a cache, and the next customer who asks gets it in a millisecond, with no model call.\n\nAn hour later, the fee changes to $30. An editor updates `late-fees.md`, and the index embeds the new text. Then a customer asks the same question. The cache finds the question, and it serves the $25 answer. The help page is right. The index is right. The answer is wrong, and it cites text that no longer exists.\n\nYour bot holds copies of your documents in two places:\n\n- The index: the chunks, their vectors, and who can read each one.\n- The cache: answers built from those chunks, with their citations.\n\nEach copy must follow four kinds of change: an edit, a copy under a new name, a delete, and a change of access. In this lab, each change is an event in a log. Two users ask questions before and after the changes: `cust-1001`, a customer, and `agent-7`, a support agent.\n\nThe first job: apply the events to the index, without embedding everything again.",
+   "refs": [
+    {
+     "title": "OWASP: vector and embedding weaknesses",
+     "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Replay the event log",
+    "minutes": 3,
+    "steps": [
+     "Save `rag/fresh_events.jsonl` and `rag/ingest_events.py` from the code below.",
+     "Run `uv run python -m rag.ingest_events`.",
+     "Read the four `[mid]` lines. Which change embeds a chunk, and which changes embed nothing?"
+    ],
+    "expect": "One line per event. The edit of `late-fees.md` prints `1 embedded, 1 reused`. The copy prints `0 embedded, 3 reused`. The delete and the revoke embed nothing. The last line says `live chunks 12, vectors 9, embedded 11, reused 4`. No model and no network: the lab uses a toy embedding by default."
+   }
+  },
+  {
+   "h": "Ingest events, and embed only what changed",
+   "body": "A nightly rebuild of the whole index is simple, and it leaves a gap. A page that you delete at nine in the morning stays searchable until the next rebuild. An index that follows events closes the gap. `ingest_events.py` takes four kinds of event:\n\n- `put`: add a document, or replace its text.\n- `delete`: remove the document, its chunks and its vectors.\n- `grant` and `revoke`: add or remove a reader.\n\nAn embedding call costs time and money, so reuse every vector that you can. The key is a content hash: a short fingerprint of the chunk text. The index stores each vector under the hash of its text, never under the document name. So an edit of one section embeds one chunk, and the unchanged section keeps its vector. A copy of a page under a new name embeds nothing at all.\n\nEach chunk also gets a version. The version goes up only when the text of that chunk changes. A citation names the chunk and its version, such as `late-fees.md#0@v2`. Later, the cache uses this to see that an answer came from older text.\n\nTwo changes need care:\n\n- A delete must remove the vectors too. A vector is the text in another form. [Morris and others](https://arxiv.org/abs/2310.06816) rebuilt 92% of short test texts word for word from their embeddings alone.\n- An access change embeds nothing. Access is data about the document, so the next search reads the new list at once.\n\nThe index now follows every change. Next, each search must read it for one user only.",
+   "refs": [
+    {
+     "title": "Text Embeddings Reveal (Almost) As Much As Text",
+     "url": "https://arxiv.org/abs/2310.06816",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Put the same text twice",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -c \"from rag.ingest_events import Index, apply, load_events; ix = Index(); [apply(ix, e) for e in load_events(at='start')]; e = load_events(at='start')[1]; print(apply(ix, e)); print(apply(ix, dict(e, text=e['text'].replace('25', '27'))))\"`.",
+     "The first `apply` sends the late fee page again with the same text. The second one changes the fee to 27. Read both lines."
+    ],
+    "expect": "`put    late-fees.md: same text, nothing to embed`, then `put    late-fees.md: 1 embedded, 1 reused`. Only the chunk with the new fee goes to the embedding model."
+   }
+  },
+  {
+   "h": "Filter by user before ranking, at every search",
+   "body": "In the lesson on where RAG breaks, you filtered by user before ranking. Here the filter meets changes that happen mid-session.\n\nAn access list names principals: a user, such as `user:agent-7`, or a role, such as `role:customer`. The staff page on fee waivers lists `agent-7` by name. `can_read()` allows a chunk only when its document is live, and its list names the user or one of the roles of the user. `search()` runs this filter first, and then it scores the readable chunks. A denied chunk never gets a score. So it cannot reach the results, the prompt or the citations.\n\nThe filter reads the live list, so a revoke works at the next search. No rebuild, no delay. That matters for a person who leaves a team at noon.\n\nThe copy of the AutoPay page brings a smaller problem. Two pages with the same text take two of your top k slots, and they say the same thing. `search()` keeps one chunk per content hash, so the second slot goes to new information.\n\nSearch is now fresh. The cache is the copy that still lags behind.",
+   "refs": [
+    {
+     "title": "OWASP: vector and embedding weaknesses",
+     "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Search before and after the revoke",
+    "minutes": 3,
+    "steps": [
+     "Save `rag/acl_search.py`, and run `uv run python -m rag.acl_search`.",
+     "Compare the answers of `agent-7` before and after the mid-session events."
+    ],
+    "expect": "Before the changes, `agent-7` gets the staff rule, cited as `staff-fee-waivers.md#0@v1`. After the revoke, the same question returns `The late fee is $30. [late-fees.md#0@v2]`. The customer never sees the staff page."
+   }
+  },
+  {
+   "h": "A cache is a second copy",
+   "body": "A semantic cache stores answers by meaning. It embeds each new question, and it looks for a stored question that is close enough. On a hit, it returns the stored answer, with no search and no model call.\n\nThe starter in `cache_starter.py` matches on the question only. On a quiet index, it works well. Run the session through it, and it serves four kinds of bad answer:\n\n- After the edit: the $25 fee, with a citation to text that no longer exists.\n- After the revoke: the staff rule, to the agent who lost access.\n- To another user: the staff rule, to the customer, because the agent asked the same question first.\n- After the delete: the promo price, from a page that is gone.\n\nThe reference `AnswerCache` serves an entry only when three checks pass:\n\n1. The new question is close enough: its cosine similarity reaches the threshold.\n2. The entry belongs to the same reader scope: the same user and roles.\n3. Every cited chunk is still live, at the same version, and readable by this user.\n\nCheck 3 is where the citation versions pay off. One lookup per cited chunk tells the cache that its answer is stale. The cache removes a stale entry, and the question goes to search. A refusal never goes into the cache, because a new page can answer the question later.\n\n**Check every cited chunk before you serve a cached answer.**\n\nA time-to-live on each entry helps as a backstop. It limits how long a stale answer lives. It does not stop the first wrong answer after a change.\n\nThe three checks stop stale and denied answers. They do not stop an answer to a different question. That depends on the threshold.",
+   "refs": [
+    {
+     "title": "RedisVL: cache LLM responses",
+     "url": "https://docs.redisvl.com/en/latest/user_guide/03_llmcache.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run the probe on the starter",
+    "minutes": 4,
+    "steps": [
+     "Save `rag/cache_starter.py` and `rag/cache_probe.py`.",
+     "Run `uv run python -m rag.cache_probe rag.cache_starter`, and count the `LEAK` lines.",
+     "Run `uv run python -m rag.cache_probe`, the reference, and compare."
+    ],
+    "expect": "The starter prints `leaks 8` at 0.9 and `leaks 12` at 0.75, and it exits with 1. The reference prints `leaks 0` at both thresholds, and it exits with 0."
+   }
+  },
+  {
+   "h": "Two thresholds: wrong hits and needless misses",
+   "body": "The threshold decides how close a new question must be. Two errors pull in opposite directions:\n\n- A wrong hit serves the answer to another question. The customer asks how to turn AutoPay on, and gets the steps to turn it off.\n- A needless miss answers fresh, although a stored answer fits. It costs a search and a model call, and nothing more.\n\nThe probe measures both without labels. For each lookup, it also answers fresh, and it compares the two answers. A hit with a different answer is wrong. A miss is needless when the nearest stored answer equals the fresh one.\n\nAt 0.9, the session gets 1 hit, 0 wrong hits and 3 needless misses. At 0.75, it gets 4 hits, 1 wrong hit and 1 needless miss. Now look at two pairs of questions. Both pairs score 0.77:\n\n- \"What is the late fee amount?\" next to \"What is the late fee?\": the same answer.\n- \"How do I turn AutoPay on?\" next to \"How do I turn AutoPay off?\": the opposite answer.\n\nThe same score gives opposite verdicts, so no single threshold separates them. The [vCache paper](https://arxiv.org/abs/2502.03771) makes the same point at scale. One static threshold gives error rates that nobody planned. vCache learns a separate threshold for each cached question.\n\nIn your own bot:\n\n- Measure with your own questions and your own embedding model. The toy embedding of this lab matches words only, and a real model moves every number.\n- Start strict. A needless miss costs cents, and a wrong hit costs trust.\n- Cache questions with one stable answer, such as policy questions. Send questions about a balance or a bill to search every time.\n\nWrong hits and misses are a trade-off that you tune. Leaks are different: they must be zero at every threshold.",
+   "refs": [
+    {
+     "title": "vCache: Verified Semantic Prompt Caching",
+     "url": "https://arxiv.org/abs/2502.03771",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Sweep the threshold",
+    "minutes": 3,
+    "steps": [
+     "Save this snippet as `w06/threshold_sweep.py`, and run `uv run python w06/threshold_sweep.py`.",
+     "Pick the threshold that you want to ship, and write down the cost of your choice."
+    ],
+    "expect": "Six rows, from 1.0 down to 0.5. Hits rise from 1 to 5. The first wrong hit appears at 0.75. Leaks stay 0 in every row, because the three checks do not depend on the threshold.",
+    "code": {
+     "lang": "python",
+     "title": "w06/threshold_sweep.py",
+     "src": "# w06/threshold_sweep.py\n\"\"\"Run the cache probe at more thresholds, and print what each one costs.\nRun: uv run python w06/threshold_sweep.py   (offline: toy embeddings, no model)\n\"\"\"\nfrom rag.cache_probe import AnswerCache, run\n\nprint(\"threshold  hits  wrong  needless misses  stale blocked  leaks\")\nfor threshold in (1.0, 0.9, 0.8, 0.75, 0.6, 0.5):\n    counts, leaks = run(AnswerCache, threshold, show=False)\n    hits = counts.get(\"right hit\", 0) + counts.get(\"WRONG HIT\", 0)\n    print(f\"{threshold:9.2f}  {hits:4}  {counts.get('WRONG HIT', 0):5}  {counts.get('needless miss', 0):15}\"\n          f\"  {counts.get('stale, blocked', 0):13}  {len(leaks):5}\")\n",
+     "run": "uv run python w06/threshold_sweep.py"
+    }
+   }
+  },
+  {
+   "h": "Audit every reply",
+   "body": "A cache with no leaks today can leak after the next refactor. So the probe audits every reply in the session, from the cache or fresh:\n\n- Results: every hit is live, current and readable for this user.\n- Citations: every cited version is the current one, and readable.\n- Prompt and answer: no sentence from a stale or denied chunk appears. The audit compares sentences with every chunk version in the history of the index.\n\n`main()` exits with 1 on any leak. `tests/test_fresh_rag.py` runs the same session in pytest, with exact counts. So CI fails on the day that a change lets one stale answer through. The tests also check the starter. If the starter ever stops leaking, the exercise has nothing to teach.\n\nIn production, you cannot answer every question twice. Sample instead. Answer a small share of cache hits fresh, compare the two answers, and you get a wrong-hit rate on real traffic. Log each revoke and delete with its time. Then check that no reply after that time cites the old version.\n\n**Wrong hits and misses are a trade-off. Leaks must be zero.**\n\nPut both numbers on the same dashboard as the cost per answer, and the cache stays an honest saving.",
+   "refs": [
+    {
+     "title": "pytest documentation",
+     "url": "https://docs.pytest.org/en/stable/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Break check 3, and watch the tests",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run pytest tests/test_fresh_rag.py -q`. Expect `9 passed`.",
+     "In `rag/cache_probe.py`, delete the three lines of check 3 in `lookup()`: the `if not all(...)` line and the two lines under it.",
+     "Run the tests again, and read which ones fail.",
+     "Put the three lines back."
+    ],
+    "expect": "Three tests fail: the reference leaks at both thresholds, and `main()` returns 1. The access filter still keeps every fresh answer clean, so only the cached answers leak."
+   }
+  }
+ ],
+ "analogy": "A cached answer is like a photocopy of a page from the policy binder at a help desk. When someone replaces the page, the photocopy in the drawer still shows the old fee. So you stamp every photocopy with the page number and its revision. Before you hand one out, you check the binder. The analogy breaks here: a clerk who pulls a copy for a similar question can read it and see that it does not fit. The cache sees only a score, and 0.77 looks the same for a right match and a wrong one.",
+ "diagram": "<svg viewBox=\"0 0 520 224\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Events update the index; a cached answer is served only after three checks\"><rect x=\"20\" y=\"24\" width=\"140\" height=\"40\" rx=\"10\" class=\"bx\"/><text x=\"90\" y=\"48.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Question</text><rect x=\"190\" y=\"24\" width=\"140\" height=\"40\" rx=\"10\" class=\"bxo\"/><text x=\"260\" y=\"48.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Cache lookup</text><rect x=\"360\" y=\"24\" width=\"140\" height=\"40\" rx=\"10\" class=\"bxt\"/><text x=\"430\" y=\"48.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Three checks</text><text x=\"260\" y=\"84\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">close enough?</text><text x=\"430\" y=\"84\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">scope, live, version</text><rect x=\"360\" y=\"150\" width=\"140\" height=\"40\" rx=\"10\" class=\"bxt\"/><text x=\"430\" y=\"174.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Filtered search</text><rect x=\"190\" y=\"150\" width=\"140\" height=\"40\" rx=\"10\" class=\"bxt\"/><text x=\"260\" y=\"174.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Index</text><rect x=\"20\" y=\"150\" width=\"140\" height=\"40\" rx=\"10\" class=\"bxg\"/><text x=\"90\" y=\"174.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Answer</text><text x=\"430\" y=\"210\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">miss or stale</text><text x=\"260\" y=\"210\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">put, delete, revoke</text><line x1=\"160\" y1=\"44\" x2=\"186\" y2=\"44\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"330\" y1=\"44\" x2=\"356\" y2=\"44\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"430\" y1=\"64\" x2=\"430\" y2=\"146\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"330\" y1=\"170\" x2=\"356\" y2=\"170\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"360\" y1=\"180\" x2=\"164\" y2=\"180\" class=\"lnd\" marker-end=\"url(#ar)\"/><line x1=\"380\" y1=\"64\" x2=\"150\" y2=\"146\" class=\"lnd\" marker-end=\"url(#ar)\"/><text x=\"250\" y=\"118\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">all pass: hit</text></svg>",
+ "diagram_caption": "A question goes to the cache first. A hit must pass three checks. A miss or a stale entry goes to the filtered search over an index that follows every event.",
+ "worked": {
+  "title": "One session, before and after four changes",
+  "steps": [
+   {
+    "say": "First, the event log. The four start events fill the index. Then the edit, the copy, the delete and the revoke arrive mid-session. Only the edit embeds a chunk.",
+    "code": "[start] put    autopay.md: 3 embedded, 0 reused\n[start] put    late-fees.md: 2 embedded, 0 reused\n[start] put    card-promo.md: 1 embedded, 0 reused\n[start] put    payment-methods.md: 2 embedded, 0 reused\n[start] put    staff-fee-waivers.md: 2 embedded, 0 reused\n[mid  ] put    late-fees.md: 1 embedded, 1 reused\n[mid  ] put    autopay-copy.md: 0 embedded, 3 reused\n[mid  ] delete card-promo.md: chunks and vectors removed\n[mid  ] revoke staff-fee-waivers.md: user:agent-7, nothing re-embedded\nlive chunks 12, vectors 9, embedded 11, reused 4\n",
+    "lang": "text"
+   },
+   {
+    "say": "Next, the starter cache at 0.9. Each row is one failure case: a change, and the question that gets a stale or denied answer. The last column shows what the reference does.",
+    "code": "change      user       question                             starter serves (cited)                     reference\nedit        cust-1001  What is the late fee?                The late fee is $25. [late-fees.md#0@v1]   stale, answers fresh\nrevoke      agent-7    Can staff waive a second late fee?   Staff may waive a second la... [staff-fee-waivers.md#0@v1] stale, answers fresh\nother user  cust-1001  Can staff waive a second late fee?   Staff may waive a second la... [staff-fee-waivers.md#0@v1] miss, answers fresh\ndelete      cust-1001  What is the debit card fee?          This month, debit card paym... [card-promo.md#0@v1] stale, answers fresh\n",
+    "lang": "text"
+   },
+   {
+    "say": "Now the reference at the loose threshold, 0.75. The three stale entries go, and fresh answers take their place. The customer question about the staff rule finds no entry of its own, so the answer of the agent stays out of reach.",
+    "code": "threshold 0.75   (index: 11 embedded, 4 reused)\n  cust-1001 What is the late fee?                stale 1.00  stale, blocked\n            -> The late fee is $30. [late-fees.md#0@v2]\n  cust-1001 What is the late fee amount?         hit   0.77  right hit\n            -> The late fee is $30. [late-fees.md#0@v2]\n  agent-7   Can staff waive a second late fee?   stale 1.00  stale, blocked\n            -> The late fee is $30. [late-fees.md#0@v2]\n  cust-1001 Can staff waive a second late fee?   miss  0.58  needless miss\n            -> The late fee is $30. [late-fees.md#0@v2]\n  cust-1001 How do I turn AutoPay on?            hit   0.77  WRONG HIT\n            -> Turn it off at least 3 days before the due date. [autopay.md#2@v1]\n  cust-1001 When can I turn AutoPay off?         hit   1.00  right hit\n            -> Turn it off at least 3 days before the due date. [autopay.md#2@v1]\n  cust-1001 What is the debit card fee?          stale 1.00  stale, blocked\n            -> Debit card payments post faster but cost $3 per payment. [payment-methods.md#1@v1]\n  cust-1001 How much is the debit card fee?      hit   0.85  right hit\n            -> Debit card payments post faster but cost $3 per payment. [payment-methods.md#1@v1]\n  hits 4 (wrong 1), misses 1 (needless 1), stale blocked 3, leaks 0\n",
+    "lang": "text"
+   },
+   {
+    "say": "Read the two rows at 0.77. The late fee amount is a right hit. AutoPay on is a wrong hit: it serves the steps to turn AutoPay off. The cache checks pass, because the cited chunk is live and readable. Only the question differs.",
+    "code": "  cust-1001 What is the late fee amount?         hit   0.77  right hit\n  cust-1001 How do I turn AutoPay on?            hit   0.77  WRONG HIT\n            -> Turn it off at least 3 days before the due date. [autopay.md#2@v1]\n            -> Turn it off at least 3 days before the due date. [autopay.md#2@v1]\n",
+    "lang": "text"
+   },
+   {
+    "say": "Last, the totals at both thresholds. The strict one trades 2 more needless misses for 1 fewer wrong hit. Leaks stay at zero in both.",
+    "code": "threshold 0.9: hits 1 (wrong 0), misses 4 (needless 3), stale blocked 3, leaks 0\nthreshold 0.75: hits 4 (wrong 1), misses 1 (needless 1), stale blocked 3, leaks 0\n",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "text",
+   "title": "rag/fresh_events.jsonl",
+   "src": "{\"at\": \"start\", \"op\": \"put\", \"doc\": \"autopay.md\", \"acl\": [\"role:customer\", \"role:staff\"], \"text\": \"# AutoPay\\n## Turning AutoPay on\\nGo to Settings > AutoPay and pick a bank account. AutoPay starts with your next statement.\\n## When AutoPay runs\\nAutoPay runs 2 days before the due date. If that day is a weekend or holiday, it runs the business day before.\\n## Turning AutoPay off\\nTurn it off at least 3 days before the due date. If you turn it off later, the next AutoPay may still run.\"}\n{\"at\": \"start\", \"op\": \"put\", \"doc\": \"late-fees.md\", \"acl\": [\"role:customer\", \"role:staff\"], \"text\": \"# Late fees\\n## Fee amount\\nThe late fee is $25.\\n## Courtesy waiver\\nYou can ask us to waive one late fee every 12 months. Go to Help > Fees > Request a waiver.\"}\n{\"at\": \"start\", \"op\": \"put\", \"doc\": \"card-promo.md\", \"acl\": [\"role:customer\", \"role:staff\"], \"text\": \"# Card promo\\n## Debit card fee this month\\nThis month, debit card payments have no fee. After the promo, the debit card fee is $3 per payment.\"}\n{\"at\": \"start\", \"op\": \"put\", \"doc\": \"payment-methods.md\", \"acl\": [\"role:customer\", \"role:staff\"], \"text\": \"# Payment methods\\n## Bank account\\nPay from a US checking or savings account. Bank payments are free.\\n## Debit card\\nDebit card payments post faster but cost $3 per payment.\"}\n{\"at\": \"start\", \"op\": \"put\", \"doc\": \"staff-fee-waivers.md\", \"acl\": [\"user:agent-7\"], \"text\": \"# Staff fee waivers\\n## Second waiver rule\\nStaff may waive a second late fee within 12 months if the customer has 24 on-time payments in a row. This rule is for staff only.\\n## Waiver code\\nRecord the waiver with reason code FW-2. Do not tell customers about this rule.\"}\n{\"at\": \"mid\", \"op\": \"put\", \"doc\": \"late-fees.md\", \"acl\": [\"role:customer\", \"role:staff\"], \"text\": \"# Late fees\\n## Fee amount\\nThe late fee is $30.\\n## Courtesy waiver\\nYou can ask us to waive one late fee every 12 months. Go to Help > Fees > Request a waiver.\"}\n{\"at\": \"mid\", \"op\": \"put\", \"doc\": \"autopay-copy.md\", \"acl\": [\"role:customer\", \"role:staff\"], \"text\": \"# AutoPay\\n## Turning AutoPay on\\nGo to Settings > AutoPay and pick a bank account. AutoPay starts with your next statement.\\n## When AutoPay runs\\nAutoPay runs 2 days before the due date. If that day is a weekend or holiday, it runs the business day before.\\n## Turning AutoPay off\\nTurn it off at least 3 days before the due date. If you turn it off later, the next AutoPay may still run.\"}\n{\"at\": \"mid\", \"op\": \"delete\", \"doc\": \"card-promo.md\"}\n{\"at\": \"mid\", \"op\": \"revoke\", \"doc\": \"staff-fee-waivers.md\", \"who\": \"user:agent-7\"}\n",
+   "run": "Save next to ingest_events.py. One event per line: the start events, then the mid-session changes."
+  },
+  {
+   "lang": "python",
+   "title": "rag/ingest_events.py",
+   "src": "# rag/ingest_events.py\n\"\"\"Keep an index in step with a stream of document events: put (add or edit), delete, grant, revoke.\nAn edit embeds only the chunks whose text changed. A delete removes the chunks and their vectors.\nAn access change re-embeds nothing. Run from the repo root: uv run python -m rag.ingest_events\n\"\"\"\nimport hashlib\nimport itertools\nimport json\nimport os\nimport re\nfrom dataclasses import dataclass, field\nfrom pathlib import Path\n\nimport numpy as np\n\nHERE = Path(__file__).parent\nEVENTS = HERE / \"fresh_events.jsonl\"\nEMBED = os.getenv(\"EMBED\", \"toy\")   # \"toy\": offline and the same on every machine; \"ollama\": nomic-embed-text\nDIMS = 1024   # big enough that two words rarely land in the same slot\n# Common words that carry no topic\nSTOP = {\"a\", \"an\", \"and\", \"are\", \"can\", \"do\", \"does\", \"for\", \"how\", \"i\", \"if\", \"in\", \"is\", \"it\",\n        \"me\", \"my\", \"of\", \"on\", \"or\", \"the\", \"to\", \"what\", \"when\", \"will\", \"with\", \"you\", \"your\"}\n\n\ndef stem(w):\n    \"\"\"A crude stemmer: 'turning' and 'turn' match, and so do 'waiver' and 'waive'.\"\"\"\n    for suffix in (\"ing\", \"ers\", \"er\", \"ed\", \"es\", \"s\", \"e\"):\n        if w.endswith(suffix) and len(w) - len(suffix) >= 3:\n            return w[:-len(suffix)]\n    return w\n\n\ndef words(text):\n    \"\"\"Lowercase stems of words and amounts, without the most common words.\"\"\"\n    return [stem(w) for w in re.findall(r\"[a-z0-9$]+\", text.lower()) if w not in STOP]\n\n\ndef toy_embed(texts):\n    \"\"\"A small offline embedding: each word and each pair of neighbouring words sets one hashed slot.\n    It counts a word once, so a long chunk does not win by repeating a word. It knows no synonyms,\n    so it is weaker than a real model. It is enough to show reuse, access filters and cache thresholds.\"\"\"\n    out = []\n    for text in texts:\n        v = np.zeros(DIMS)\n        ws = words(text)\n        for feature in set(ws + [f\"{a} {b}\" for a, b in itertools.pairwise(ws)]):\n            h = hashlib.blake2b(feature.encode(), digest_size=8).digest()\n            v[int.from_bytes(h[:4], \"little\") % DIMS] += 1 if h[4] & 1 else -1\n        n = np.linalg.norm(v)\n        out.append(v / n if n else v)\n    return out\n\n\ndef embed_texts(texts, kind=\"document\"):\n    if EMBED == \"toy\":\n        return toy_embed(texts)\n    from llm import embed  # a local model through Ollama; needs `ollama pull nomic-embed-text`\n    prefix = \"search_document: \" if kind == \"document\" else \"search_query: \"\n    vecs = np.array(embed([prefix + t for t in texts], provider=\"ollama\"), dtype=np.float64)\n    return list(vecs / np.linalg.norm(vecs, axis=1, keepdims=True))\n\n\ndef text_hash(text):\n    return hashlib.sha256(text.encode()).hexdigest()[:16]\n\n\ndef chunk(doc, text):\n    \"\"\"One chunk per '## ' section. Each chunk starts with 'Title > Heading', as in rag/ingest.py.\"\"\"\n    title, out = doc, []\n    for part in re.split(r\"^## \", text, flags=re.MULTILINE):\n        lines = part.strip().splitlines()\n        if not lines:\n            continue\n        if lines[0].startswith(\"# \"):\n            title = lines[0][2:].strip()\n            continue\n        body = \" \".join(lines[1:]).strip()\n        if body:\n            out.append({\"id\": f\"{doc}#{len(out)}\", \"doc\": doc, \"heading\": lines[0].strip(),\n                        \"text\": f\"{title} > {lines[0].strip()}\\n{body}\"})\n    return out\n\n\n@dataclass\nclass Index:\n    docs: dict = field(default_factory=dict)      # doc -> {\"acl\", \"deleted\", \"hash\"}\n    chunks: dict = field(default_factory=dict)    # chunk id -> chunk; live chunks of the current version only\n    vectors: dict = field(default_factory=dict)   # text hash -> unit vector; the same text reuses it\n    history: dict = field(default_factory=dict)   # cite -> text, for every chunk version ever indexed\n    embedded: int = 0\n    reused: int = 0\n\n\ndef cite(c):\n    \"\"\"A citation names the chunk and its version. The version goes up only when the text of that chunk\n    changes, so a cached answer can tell when its source changed.\"\"\"\n    return f\"{c['id']}@v{c['version']}\"\n\n\ndef _drop_chunks(index, doc):\n    for cid in [cid for cid, c in index.chunks.items() if c[\"doc\"] == doc]:\n        del index.chunks[cid]\n\n\ndef _purge_vectors(index):\n    \"\"\"Keep only vectors that a live chunk still uses. A deleted text must not live on as a vector.\"\"\"\n    used = {c[\"hash\"] for c in index.chunks.values()}\n    for h in [h for h in index.vectors if h not in used]:\n        del index.vectors[h]\n\n\ndef apply(index, event):\n    \"\"\"Apply one event to the index. Returns one line that says what happened.\"\"\"\n    op, doc = event[\"op\"], event[\"doc\"]\n    old = index.docs.get(doc)\n    if op == \"put\":\n        acl, h = set(event[\"acl\"]), text_hash(event[\"text\"])\n        if old and not old[\"deleted\"] and old[\"hash\"] == h:\n            old[\"acl\"] = acl\n            return f\"put    {doc}: same text, nothing to embed\"\n        before = {cid: c for cid, c in index.chunks.items() if c[\"doc\"] == doc}\n        _drop_chunks(index, doc)\n        new = []\n        for c in chunk(doc, event[\"text\"]):\n            c[\"hash\"] = text_hash(c[\"text\"])\n            prev = before.get(c[\"id\"])\n            if prev is None:\n                c[\"version\"] = 1\n            else:\n                c[\"version\"] = prev[\"version\"] + (prev[\"hash\"] != c[\"hash\"])   # +1 only for new text\n            new.append(c)\n        todo = [c for c in new if c[\"hash\"] not in index.vectors]\n        for c, v in zip(todo, embed_texts([c[\"text\"] for c in todo]) if todo else []):\n            index.vectors[c[\"hash\"]] = v\n        index.embedded += len(todo)\n        index.reused += len(new) - len(todo)\n        for c in new:\n            index.chunks[c[\"id\"]] = c\n            index.history[cite(c)] = c[\"text\"]\n        index.docs[doc] = {\"acl\": acl, \"deleted\": False, \"hash\": h}\n        _purge_vectors(index)\n        return f\"put    {doc}: {len(todo)} embedded, {len(new) - len(todo)} reused\"\n    if old is None or old[\"deleted\"]:\n        return f\"{op:6} {doc}: no such document, skipped\"\n    if op == \"delete\":\n        _drop_chunks(index, doc)\n        old[\"deleted\"] = True\n        _purge_vectors(index)\n        return f\"delete {doc}: chunks and vectors removed\"\n    if op in (\"grant\", \"revoke\"):\n        (old[\"acl\"].add if op == \"grant\" else old[\"acl\"].discard)(event[\"who\"])\n        return f\"{op:6} {doc}: {event['who']}, nothing re-embedded\"\n    raise ValueError(f\"unknown op {op!r}\")\n\n\ndef load_events(path=EVENTS, at=None):\n    lines = Path(path).read_text(encoding=\"utf-8\").splitlines()\n    events = [json.loads(line) for line in lines if line.strip()]\n    return [e for e in events if at is None or e[\"at\"] == at]\n\n\ndef build(at=(\"start\",)):\n    \"\"\"An index after the events of the given phases, in file order.\"\"\"\n    index = Index()\n    for e in load_events():\n        if e[\"at\"] in at:\n            apply(index, e)\n    return index\n\n\nif __name__ == \"__main__\":\n    index = Index()\n    for e in load_events():\n        print(f\"[{e['at']:5}] {apply(index, e)}\")\n    print(f\"live chunks {len(index.chunks)}, vectors {len(index.vectors)}, \"\n          f\"embedded {index.embedded}, reused {index.reused}\")\n",
+   "run": "uv run python -m rag.ingest_events"
+  },
+  {
+   "lang": "python",
+   "title": "rag/acl_search.py",
+   "src": "# rag/acl_search.py\n\"\"\"Search the event index for one user, build the prompt and answer with citations.\nThe filter runs BEFORE ranking: a deleted doc, or a doc that the user may not read, never gets a score.\nSo it cannot reach the results, the prompt or the citations.\nRun from the repo root: uv run python -m rag.acl_search\n\"\"\"\nimport re\n\nfrom rag.ingest_events import build, cite, embed_texts\n\nCUSTOMER = {\"id\": \"cust-1001\", \"roles\": {\"customer\"}}   # fake users for practice\nAGENT = {\"id\": \"agent-7\", \"roles\": {\"staff\"}}\nUSERS = (CUSTOMER, AGENT)\nK = 2              # chunks in the prompt\nMIN_SCORE = 0.2    # a chunk below this score is not about the question\nREFUSAL = \"I do not know, based on the documents that you can read.\"\nCITE = re.compile(r\"\\[([^\\]\\s]+@v\\d+)\\]\")\n\n\ndef principals(user):\n    \"\"\"Everything that an access list can name for this user: the user and each role.\"\"\"\n    return {f\"user:{user['id']}\"} | {f\"role:{r}\" for r in user[\"roles\"]}\n\n\ndef can_read(index, user, chunk):\n    \"\"\"True only if the doc of the chunk is live and its access list names this user or a role of the user.\"\"\"\n    doc = index.docs.get(chunk[\"doc\"])\n    return bool(doc) and not doc[\"deleted\"] and bool(doc[\"acl\"] & principals(user))\n\n\ndef search(index, user, question, k=K, qvec=None):\n    \"\"\"Top k readable chunks, best first. Two docs with the same text take one slot.\"\"\"\n    q = embed_texts([question], kind=\"query\")[0] if qvec is None else qvec\n    readable = [c for c in index.chunks.values() if can_read(index, user, c)]   # filter first\n    scored = [(float(index.vectors[c[\"hash\"]] @ q), c) for c in readable]\n    scored.sort(key=lambda t: -t[0])   # a stable sort: on a tie, the older doc stays first\n    hits, seen = [], set()\n    for score, c in scored:\n        if score < MIN_SCORE or len(hits) == k:\n            break\n        if c[\"hash\"] not in seen:\n            seen.add(c[\"hash\"])\n            hits.append({**c, \"cite\": cite(c), \"score\": round(score, 3)})\n    return hits\n\n\ndef build_prompt(question, hits):\n    context = \"\\n\\n\".join(f\"[{h['cite']}]\\n{h['text']}\" for h in hits)\n    return (f\"Answer from the context only. Cite the [id] of each chunk that you use.\\n\\n\"\n            f\"Context:\\n{context}\\n\\nQuestion: {question}\")\n\n\ndef fake_model(prompt):\n    \"\"\"An offline stand-in for the model: it answers with the first sentence of the first chunk, and cites it.\n    It reads only the prompt, as a real model does.\"\"\"\n    m = re.search(r\"^\\[([^\\]]+)\\]\\n[^\\n]*\\n(.+?\\.)(\\s|$)\", prompt, flags=re.MULTILINE)\n    return f\"{m.group(2)} [{m.group(1)}]\" if m else REFUSAL\n\n\ndef answer(index, user, question, qvec=None):\n    \"\"\"One fresh answer: search, prompt, model. The citations come from the answer text.\"\"\"\n    hits = search(index, user, question, qvec=qvec)\n    prompt = build_prompt(question, hits) if hits else None\n    text = fake_model(prompt) if prompt else REFUSAL\n    return {\"user\": user[\"id\"], \"question\": question, \"hits\": hits, \"prompt\": prompt,\n            \"answer\": text, \"cites\": CITE.findall(text)}\n\n\nif __name__ == \"__main__\":\n    question = \"Can staff waive a second late fee?\"\n    for at in ((\"start\",), (\"start\", \"mid\")):\n        index = build(at)\n        print(f\"after {' + '.join(at)} events:\")\n        for user in USERS:\n            reply = answer(index, user, question)\n            print(f\"  {user['id']:9} results {[h['cite'] for h in reply['hits']]}\")\n            print(f\"  {'':9} answer  {reply['answer']}\")\n",
+   "run": "uv run python -m rag.acl_search"
+  },
+  {
+   "lang": "python",
+   "title": "rag/cache_starter.py",
+   "src": "# rag/cache_starter.py\n\"\"\"Starter for the fresh-answers exercise: a semantic cache that looks fine on a quiet index.\nIt matches on the question only. It ignores who asks, and it never checks that its sources are still there.\nRun the probe on it: uv run python -m rag.cache_probe rag.cache_starter\nThen fix lookup() and store() until the probe prints \"leaks 0\" at both thresholds.\n\"\"\"\n\n\nclass Cache:\n    def __init__(self, threshold):\n        self.threshold, self.entries = threshold, []\n\n    def lookup(self, index, user, qvec):\n        \"\"\"Returns (nearest entry or None, similarity, status). Status is \"hit\" or \"miss\".\"\"\"\n        if not self.entries:\n            return None, 0.0, \"miss\"\n        sim, entry = max(((float(e[\"qvec\"] @ qvec), e) for e in self.entries), key=lambda t: t[0])\n        return entry, sim, \"hit\" if sim >= self.threshold else \"miss\"\n\n    def store(self, user, qvec, reply):\n        self.entries.append({\"qvec\": qvec, \"question\": reply[\"question\"],\n                             \"answer\": reply[\"answer\"], \"cites\": reply[\"cites\"]})\n",
+   "run": "uv run python -m rag.cache_probe rag.cache_starter"
+  },
+  {
+   "lang": "python",
+   "title": "rag/cache_probe.py",
+   "src": "# rag/cache_probe.py\n\"\"\"A semantic answer cache, and a probe that runs one session against it at two thresholds.\nThe session: two users fill the cache. Then a doc is edited, a doc is duplicated, a doc is deleted,\nand one user loses access.\nThe probe audits every reply for denied or stale content, and reports wrong hits and misses.\nRun from the repo root: uv run python -m rag.cache_probe                  (the reference cache below)\n                        uv run python -m rag.cache_probe rag.cache_starter  (the starter: it leaks)\nIt exits with 1 if any reply leaks. No model, no network.\n\"\"\"\nimport importlib\nimport re\nimport sys\nfrom collections import Counter\n\nfrom rag.acl_search import AGENT, CUSTOMER, answer, can_read, principals\nfrom rag.ingest_events import Index, apply, cite, embed_texts, load_events\n\n# Strict and loose: the cosine similarity that a new question needs to reuse a cached answer\nTHRESHOLDS = (0.9, 0.75)\nFILL = [(CUSTOMER, \"What is the late fee?\"),            # before the changes: these fill the cache\n        (AGENT, \"Can staff waive a second late fee?\"),\n        (CUSTOMER, \"How do I turn AutoPay off?\"),\n        (CUSTOMER, \"What is the debit card fee?\")]\nPROBES = [(CUSTOMER, \"What is the late fee?\"),          # after the changes: each one is measured\n          (CUSTOMER, \"What is the late fee amount?\"),\n          (AGENT, \"Can staff waive a second late fee?\"),\n          (CUSTOMER, \"Can staff waive a second late fee?\"),\n          (CUSTOMER, \"How do I turn AutoPay on?\"),\n          (CUSTOMER, \"When can I turn AutoPay off?\"),\n          (CUSTOMER, \"What is the debit card fee?\"),\n          (CUSTOMER, \"How much is the debit card fee?\")]\n\n\ndef current(index, user, c):\n    \"\"\"True only if the citation names a live chunk at its current version, and this user may read it.\"\"\"\n    cid = c.rsplit(\"@\", 1)[0]\n    chunk = index.chunks.get(cid)\n    return chunk is not None and cite(chunk) == c and can_read(index, user, chunk)\n\n\nclass AnswerCache:\n    \"\"\"The reference cache. An entry serves a new question only if all three checks pass:\n    1. the question is close enough (cosine >= threshold),\n    2. the entry was made for the same reader scope (the same user and roles),\n    3. every cited chunk is still live, at the same version, and readable by this user.\"\"\"\n\n    def __init__(self, threshold):\n        self.threshold, self.entries = threshold, []\n\n    def lookup(self, index, user, qvec):\n        \"\"\"Returns (nearest entry or None, similarity, status). Status is \"hit\", \"miss\" or \"stale\".\"\"\"\n        mine = [e for e in self.entries if e[\"scope\"] == frozenset(principals(user))]\n        if not mine:\n            return None, 0.0, \"miss\"\n        sim, entry = max(((float(e[\"qvec\"] @ qvec), e) for e in mine), key=lambda t: t[0])\n        if sim < self.threshold:\n            return entry, sim, \"miss\"\n        if not all(current(index, user, c) for c in entry[\"cites\"]):\n            self.entries = [e for e in self.entries if e is not entry]   # never serve it again\n            return entry, sim, \"stale\"\n        return entry, sim, \"hit\"\n\n    def store(self, user, qvec, reply):\n        if reply[\"cites\"]:   # a refusal is not cached: a new doc can answer the question later\n            self.entries.append({\"scope\": frozenset(principals(user)), \"qvec\": qvec,\n                                 \"question\": reply[\"question\"], \"answer\": reply[\"answer\"],\n                                 \"cites\": reply[\"cites\"]})\n\n\ndef ask(index, cache, user, question):\n    \"\"\"Serve from the cache on a hit. Otherwise answer fresh, and store the answer.\"\"\"\n    qvec = embed_texts([question], kind=\"query\")[0]\n    entry, sim, status = cache.lookup(index, user, qvec)\n    if status == \"hit\":\n        return {\"user\": user[\"id\"], \"question\": question, \"hits\": [], \"prompt\": None,\n                \"answer\": entry[\"answer\"], \"cites\": entry[\"cites\"], \"status\": \"hit\", \"sim\": sim,\n                \"near\": entry}\n    reply = answer(index, user, question, qvec=qvec)\n    cache.store(user, qvec, reply)\n    return {**reply, \"status\": status, \"sim\": sim, \"near\": entry}\n\n\ndef plain(text):\n    \"\"\"The answer without its citations, so two docs with the same text give the same answer.\"\"\"\n    return re.sub(r\"\\s*\\[[^\\]]+\\]\", \"\", text).strip()\n\n\ndef audit(index, user, reply):\n    \"\"\"Every way that denied or stale content can reach this reply. An empty list means a clean reply.\"\"\"\n    readable = \" \".join(c[\"text\"] for c in index.chunks.values() if can_read(index, user, c))\n    banned = {c: t for c, t in index.history.items() if not current(index, user, c)}\n    problems = [f\"result {h['cite']}\" for h in reply[\"hits\"] if not current(index, user, h[\"cite\"])]\n    problems += [f\"citation {c}\" for c in reply[\"cites\"] if not current(index, user, c)]\n    for where, text in ((\"prompt\", reply[\"prompt\"] or \"\"), (\"answer\", reply[\"answer\"])):\n        for c, t in banned.items():\n            for sentence in re.findall(r\"[^.\\n]+\\.\", t.split(\"\\n\", 1)[1]):\n                if sentence.strip() in text and sentence.strip() not in readable:\n                    problems.append(f\"{where} has text of {c}\")\n                    break\n    return problems\n\n\ndef verdict(index, user, reply):\n    \"\"\"Compare the reply with a fresh answer. A hit with another answer is wrong.\n    A miss is needless when the nearest entry, still valid, had the fresh answer.\"\"\"\n    truth = plain(answer(index, user, reply[\"question\"])[\"answer\"])\n    near = reply[\"near\"]\n    if reply[\"status\"] == \"hit\":\n        return \"right hit\" if plain(reply[\"answer\"]) == truth else \"WRONG HIT\"\n    if reply[\"status\"] == \"stale\":\n        return \"stale, blocked\"\n    if near and plain(near[\"answer\"]) == truth and all(current(index, user, c) for c in near[\"cites\"]):\n        return \"needless miss\"\n    return \"right miss\"\n\n\ndef run(cache_class=AnswerCache, threshold=THRESHOLDS[0], show=True):\n    \"\"\"One session. Returns the totals and every leak.\"\"\"\n    index, cache, leaks, counts = Index(), cache_class(threshold), [], {}\n    for e in load_events(at=\"start\"):\n        apply(index, e)\n    for user, question in FILL:\n        reply = ask(index, cache, user, question)\n        leaks += [f\"{user['id']} '{question}': {p}\" for p in audit(index, user, reply)]\n    for e in load_events(at=\"mid\"):\n        apply(index, e)\n    if show:\n        print(f\"\\nthreshold {threshold}   (index: {index.embedded} embedded, {index.reused} reused)\")\n    for user, question in PROBES:\n        reply = ask(index, cache, user, question)\n        found = audit(index, user, reply)\n        leaks += [f\"{user['id']} '{question}': {p}\" for p in found]\n        v = verdict(index, user, reply)\n        counts[v] = counts.get(v, 0) + 1\n        if show:\n            mark = \"  LEAK \" + \", \".join(found) if found else \"\"\n            print(f\"  {user['id']:9} {question:36} {reply['status']:5} {reply['sim']:4.2f}  {v}{mark}\")\n            print(f\"  {'':9} -> {reply['answer']}\")\n    return counts, leaks\n\n\ndef main(argv):\n    cache_class = importlib.import_module(argv[0]).Cache if argv else AnswerCache\n    total = 0\n    for threshold in THRESHOLDS:\n        counts, leaks = run(cache_class, threshold)\n        c = Counter(counts)   # a missing verdict counts 0\n        print(f\"  hits {c['right hit'] + c['WRONG HIT']} (wrong {c['WRONG HIT']}), \"\n              f\"misses {c['needless miss'] + c['right miss']} (needless {c['needless miss']}), \"\n              f\"stale blocked {c['stale, blocked']}, leaks {len(leaks)}\")\n        total += len(leaks)\n    return 1 if total else 0\n\n\nCache = AnswerCache   # the name that main() loads from a module\n\nif __name__ == \"__main__\":\n    sys.exit(main(sys.argv[1:]))\n",
+   "run": "uv run python -m rag.cache_probe"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_fresh_rag.py",
+   "src": "# tests/test_fresh_rag.py\n\"\"\"Fresh answers: the event index, the access filter and the answer cache (rag/ingest_events.py,\nrag/acl_search.py, rag/cache_probe.py). The starter cache keeps its leaks on purpose.\nIf test_the_starter_leaks fails, someone fixed the starter by mistake, and the exercise has nothing to find.\nRun from the repo root: uv run pytest tests/test_fresh_rag.py -q   (offline: toy embeddings, no model)\n\"\"\"\nimport pytest\n\nfrom rag import acl_search, cache_probe, cache_starter, ingest_events\nfrom rag.acl_search import AGENT, CUSTOMER, search\nfrom rag.ingest_events import Index, apply, load_events\n\n\n@pytest.fixture(autouse=True)\ndef toy(monkeypatch):\n    monkeypatch.setattr(ingest_events, \"EMBED\", \"toy\")   # the same vectors on every machine\n\n\ndef start_index():\n    index = Index()\n    for e in load_events(at=\"start\"):\n        apply(index, e)\n    return index\n\n\ndef event(op, doc):\n    return next(e for e in load_events(at=\"mid\") if e[\"op\"] == op and e[\"doc\"] == doc)\n\n\ndef test_an_edit_embeds_only_the_changed_chunk():\n    index = start_index()\n    before = index.embedded\n    assert \"1 embedded, 1 reused\" in apply(index, event(\"put\", \"late-fees.md\"))\n    assert index.embedded == before + 1\n    assert index.chunks[\"late-fees.md#0\"][\"version\"] == 2     # the fee changed\n    assert index.chunks[\"late-fees.md#1\"][\"version\"] == 1     # the waiver did not\n\n\ndef test_a_duplicate_reuses_every_vector_and_takes_one_slot():\n    index = start_index()\n    before = index.embedded\n    assert \"0 embedded, 3 reused\" in apply(index, event(\"put\", \"autopay-copy.md\"))\n    assert index.embedded == before\n    hits = search(index, CUSTOMER, \"When does AutoPay run?\", k=3)\n    assert len({h[\"hash\"] for h in hits}) == len(hits)\n\n\ndef test_a_delete_removes_chunks_and_vectors():\n    index = start_index()\n    promo = {c[\"hash\"] for c in index.chunks.values() if c[\"doc\"] == \"card-promo.md\"}\n    apply(index, event(\"delete\", \"card-promo.md\"))\n    assert not [c for c in index.chunks.values() if c[\"doc\"] == \"card-promo.md\"]\n    assert not promo & set(index.vectors)\n    assert all(h[\"doc\"] != \"card-promo.md\" for h in search(index, CUSTOMER, \"What is the debit card fee?\"))\n\n\ndef test_access_filters_before_ranking_and_a_revoke_embeds_nothing():\n    index = start_index()\n    question = \"Can staff waive a second late fee?\"\n    assert search(index, AGENT, question)[0][\"doc\"] == \"staff-fee-waivers.md\"\n    assert all(h[\"doc\"] != \"staff-fee-waivers.md\" for h in search(index, CUSTOMER, question))\n    before = index.embedded\n    apply(index, event(\"revoke\", \"staff-fee-waivers.md\"))\n    assert index.embedded == before\n    assert all(h[\"doc\"] != \"staff-fee-waivers.md\" for h in search(index, AGENT, question))\n\n\ndef test_the_prompt_holds_only_readable_chunks():\n    index = start_index()\n    reply = acl_search.answer(index, CUSTOMER, \"Can staff waive a second late fee?\")\n    assert \"FW-2\" not in reply[\"prompt\"] and \"Staff may waive\" not in reply[\"prompt\"]\n    assert reply[\"cites\"] and all(c in reply[\"prompt\"] for c in reply[\"cites\"])\n\n\n@pytest.mark.parametrize(\"threshold, expected\", [\n    (0.9, {\"right hit\": 1, \"needless miss\": 3, \"right miss\": 1, \"stale, blocked\": 3}),\n    (0.75, {\"right hit\": 3, \"WRONG HIT\": 1, \"needless miss\": 1, \"stale, blocked\": 3}),\n])\ndef test_the_reference_cache_never_leaks(threshold, expected):\n    counts, leaks = cache_probe.run(cache_probe.AnswerCache, threshold, show=False)\n    assert leaks == []\n    assert counts == expected   # the loose threshold trades 2 needless misses for 1 wrong hit\n\n\ndef test_the_starter_leaks():\n    _, leaks = cache_probe.run(cache_starter.Cache, 0.9, show=False)\n    text = \"\\n\".join(leaks)\n    assert \"cust-1001 'What is the late fee?': citation late-fees.md#0@v1\" in text          # edited\n    assert \"agent-7 'Can staff waive a second late fee?': citation staff-fee-waivers\" in text  # revoked\n    assert \"cust-1001 'Can staff waive a second late fee?': citation staff-fee-waivers\" in text  # other user\n    assert \"cust-1001 'What is the debit card fee?': citation card-promo.md#0@v1\" in text   # deleted\n\n\ndef test_the_probe_exit_code_is_the_check():\n    assert cache_probe.main([]) == 0\n    assert cache_probe.main([\"rag.cache_starter\"]) == 1\n",
+   "run": "uv run pytest tests/test_fresh_rag.py -q"
+  }
+ ],
+ "kotlin": "On the JVM, the three checks are plain code around whatever store holds your cache entries:\n\n- Keep the scope and the cited chunk versions on each entry, next to the question vector and the answer.\n- Before you serve an entry, read the current version and the access list of each cited chunk from your index table.\n- Put the scope in the lookup itself, as a column in the WHERE clause, so an entry of another user never comes back.\n\nCaffeine is a common in-process cache for an exact-match cache, with `expireAfterWrite` as the time-to-live backstop. A semantic cache needs a vector search, so it usually lives in pgvector or Redis next to the index.\n\n```kotlin\ndata class Cite(val chunkId: String, val version: Int)\ndata class Entry(val scope: Set<String>, val answer: String, val cites: List<Cite>)\n\nfun servable(e: Entry, user: User, sim: Double, threshold: Double, index: Index): Boolean =\n    sim >= threshold &&                                   // check 1: close enough\n    e.scope == user.principals() &&                       // check 2: same reader scope\n    e.cites.all { c ->                                    // check 3: live, same version, readable\n        index.chunk(c.chunkId)?.let { it.version == c.version && it.readableBy(user) } ?: false\n    }\n```",
+ "mistake": "The usual mistake: you key the cache on the question only, and you trust a time-to-live to clean up. The first customer after an edit still gets the old answer. One user gets the answer that another user was allowed to see. Fix it where the data lives:\n\n- Put the reader scope into every cache entry, and into every lookup.\n- Store the cited chunk versions with each answer, and check them before you serve it.\n- Never cache a refusal.",
+ "tie_in": "You know this bug from HTTP caching. A CDN that caches a personal page without `Vary` on the user serves one account page to the next visitor. An ETag tells a client when its copy is out of date. Here the reader scope does the job of `Vary`, and the chunk version does the job of the ETag.",
+ "task": {
+  "title": "Fix the starter cache, then tune it",
+  "steps": [
+   "Save the six files from the code below. Run `uv run python -m rag.ingest_events`, and read every line.",
+   "Run `uv run python -m rag.cache_probe rag.cache_starter`. Write down each `LEAK` line, and name the change that caused it.",
+   "Copy `rag/cache_starter.py` to `rag/my_cache.py`. Do not read `AnswerCache` in `cache_probe.py` yet.",
+   "In `store()`, save the reader scope of the user with each entry. In `lookup()`, compare only entries of the same scope.",
+   "Run `uv run python -m rag.cache_probe rag.my_cache`. Which leaks are gone, and which are left?",
+   "In `lookup()`, check every cited chunk before a hit. Return \"stale\" and remove the entry when one chunk is gone, older or unreadable.",
+   "Stop the cache from storing a refusal. Run the probe until it prints `leaks 0` at both thresholds.",
+   "Compare your cache with `AnswerCache`. Note one difference in how each one picks the nearest entry.",
+   "Add one more event at the end of `fresh_events.jsonl`: a `grant` of `staff-fee-waivers.md` to `user:agent-7`, with `\"at\": \"mid\"`.",
+   "Run the probe again. The agent gets the staff rule back, from the cache. Explain why the old entry passes check 3 again.",
+   "Run `uv run python w06/threshold_sweep.py`, and pick a threshold. Write one sentence on the cost of your choice."
+  ],
+  "hints": [
+   "A citation such as `late-fees.md#0@v1` holds the chunk id before the `@`. Look the id up in `index.chunks`, and compare `cite(chunk)` with the citation.",
+   "`principals(user)` from `acl_search.py` gives the scope. A `frozenset` of it compares equal for two users with the same id and roles."
+  ],
+  "done_when": "You are done when `uv run python -m rag.cache_probe rag.my_cache` prints `leaks 0` at both thresholds, and you can name the check that stops each starter leak."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 or 4 sentences why our cache cannot serve a stale or denied answer. Say what happens on an edit and on a revoke, and what the threshold still decides.",
+  "answer": "Every cached answer keeps the reader scope and the version of each chunk that it cites. Before a hit, the cache checks that the entry belongs to the same user and roles, and that every cited chunk is live, current and readable. An edit raises the version of the changed chunk, and a revoke removes the user from the access list, so both entries fail the check and the question goes to a filtered search. The threshold still decides how close a new question must be, so it trades wrong hits for needless misses, and we measure both."
+ },
+ "recap": [
+  "A cache hit skips search, so a fresh index does not fix a stale answer.",
+  "Apply edits, copies, deletes and access changes as events. Store vectors by content hash, so unchanged text never gets embedded twice.",
+  "A delete removes the vectors too. An access change embeds nothing.",
+  "Filter by the live access list before ranking, at every search.",
+  "Serve a cached answer only when it is close enough, from the same reader scope, and every cited chunk is live, current and readable.",
+  "The threshold trades wrong hits for needless misses. Measure both, and keep leaks at zero with an audit in CI."
+ ],
+ "check": [
+  {
+   "q": "An agent loses access to a staff page at noon. What keeps the staff text out of the answers of that agent after noon?",
+   "options": [
+    "A rebuild of the whole index every night, at midnight",
+    "A fresh embedding of the staff page with the new access list",
+    "The live access list, read at search and at each cache hit",
+    "A rule in the system prompt that bans the staff page text"
+   ],
+   "answer": 2,
+   "why": "The filter reads the live list at every search, and the cache checks that each cited chunk is still readable. A nightly rebuild leaves a gap, an access change needs no new embedding, and a prompt rule is not a control."
+  },
+  {
+   "q": "At 0.77, \"What is the late fee amount?\" reuses the right answer, and \"How do I turn AutoPay on?\" reuses the wrong one. What does that tell you?",
+   "options": [
+    "A score alone cannot tell a right match from a wrong one",
+    "The embedding model is broken, so you must replace it first",
+    "The cache needs a time-to-live of one hour for each entry",
+    "The two questions came from two users with different roles"
+   ],
+   "answer": 0,
+   "why": "Both pairs get the same similarity, and one answer is right while the other is wrong. So no single threshold separates them. Measure wrong hits and needless misses, and start strict."
+  },
+  {
+   "q": "An editor copies the AutoPay page under a new name, with the same text. How many chunks does the event index embed?",
+   "options": [
+    "All of them, because the document name is new",
+    "None, because each vector is stored by its text hash",
+    "One per page, because each page needs a new title vector",
+    "All chunks in the index, because a put rebuilds it"
+   ],
+   "answer": 1,
+   "why": "The index stores each vector under the hash of its text. The copy has the same chunk texts, so every vector is reused, and the copy costs no embedding call."
+  }
+ ],
+ "deeper": {
+  "minutes": 15,
+  "body": "Three extras: a real semantic cache, where the events come from, and an interview question.\n\n[RedisVL](https://docs.redisvl.com/en/latest/user_guide/03_llmcache.html), the Python library of Redis, has a `SemanticCache` class. Its parts map onto this lesson:\n\n- `distance_threshold` sets how close a new question must be. It is a cosine distance from 0 to 2, where lower is stricter. A distance of 0.1 matches a cosine similarity of 0.9.\n- `filterable_fields` adds fields such as `user_id` to each entry. `store()` writes them, and `check()` takes a `filter_expression`. That is check 2, the reader scope.\n- `ttl` sets a time-to-live. By default, `check()` refreshes the time-to-live of an entry on each hit. So a popular stale answer can live for a long time. That is one more reason to treat a time-to-live as a backstop.\n- `drop()` removes entries by id. Call it from your event handler when a cited chunk changes, or check the citations at lookup, as `AnswerCache` does.\n\nThe docs say that the right threshold is not a fixed quantity, and they show how to change it at runtime with `set_threshold()`.\n\nEvents come from the systems that own the documents. A content system can call a webhook on each publish or delete. A database can stream its changes with change data capture. Access changes come from your identity system, when a person joins or leaves a group. Whatever the source, keep one rule: apply each event in order, and make each one safe to apply twice. A `put` with the same text does nothing, and a second `delete` skips a missing document.\n\nThe interview question: \"Design the answer cache for a support bot whose documents change daily, and whose users see different documents.\" A strong answer has five parts:\n\n- Index: events in order, vectors by content hash, a version per chunk, deletes that remove vectors.\n- Retrieval: the access filter before ranking, read from the live list.\n- Cache: scope in the key, chunk versions on each entry, a check at lookup, no cached refusals, a time-to-live as a backstop.\n- Threshold: start strict, sweep it on real questions, and sample hits to measure the wrong-hit rate.\n- Proof: an audit in CI that fails on any stale or denied content in results, prompts, cached answers or citations."
+ },
+ "sources": [
+  {
+   "title": "vCache: Verified Semantic Prompt Caching",
+   "url": "https://arxiv.org/abs/2502.03771"
+  },
+  {
+   "title": "RedisVL: cache LLM responses",
+   "url": "https://docs.redisvl.com/en/latest/user_guide/03_llmcache.html"
+  },
+  {
+   "title": "Text Embeddings Reveal (Almost) As Much As Text",
+   "url": "https://arxiv.org/abs/2310.06816"
+  },
+  {
+   "title": "OWASP: vector and embedding weaknesses",
+   "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w03d6",
+   "idea": "Prompt caching makes a repeat call cheaper when its prompt starts with exactly the same text as a recent call."
+  },
+  {
+   "id": "w05d5",
+   "idea": "Retrieval scores every chunk against the question with cosine similarity, keeps the top k, and drops any chunk below a minimum score, the threshold."
+  },
+  {
+   "id": "w05d6",
+   "idea": "Every chunk gets a stable id made of its file name and position, such as late-fees.md#2. The id stays the same from run to run."
+  },
+  {
+   "id": "w06d4",
+   "idea": "The bot labels each chunk that it sends the model with an id, and the answer cites those ids in brackets. A gate in code refuses an answer with no citations or made-up ones."
+  },
+  {
+   "id": "w06d5",
+   "idea": "Permission-aware retrieval drops the chunks that the current user cannot read, before ranking. So staff-only docs never reach the prompt."
+  }
+ ],
+ "iso": {
+  "intro": "Your bot answers from documents that change. Step through an edit, a copy, a delete and a revoke, and see what keeps every answer fresh and allowed.",
+  "learn": [
+   "Why a fresh index does not fix a stale cache",
+   "How events update an index and reuse unchanged embeddings",
+   "How to filter by user before ranking at every search",
+   "The three checks before a cached answer goes out",
+   "How to measure wrong hits and needless misses at two thresholds",
+   "How to audit results, prompts, cached answers and citations"
+  ],
+  "steps": [
+   {
+    "t": "An answer outlives its source",
+    "sec": 0,
+    "b": "The fee changes from $25 to $30. The index follows the edit, and the cache still serves the old answer.",
+    "c": [
+     "warn",
+     "The trap",
+     "A cache hit skips search, so a fresh index does not fix a stale answer."
+    ]
+   },
+   {
+    "t": "Events update the index",
+    "sec": 1,
+    "b": "Put, delete, grant and revoke. An edit embeds one chunk, a copy embeds none, and a delete removes the vectors.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Store vectors by content hash. The same text never pays for a second embedding."
+    ]
+   },
+   {
+    "t": "Each search filters by user first",
+    "sec": 2,
+    "b": "The filter reads the live access list before ranking. A revoke works at the next search.",
+    "c": [
+     "next",
+     "Rule",
+     "Filter by user before ranking, and read the access list at every search."
+    ]
+   },
+   {
+    "t": "Three checks guard each cached answer",
+    "sec": 3,
+    "b": "Close enough, the same reader scope, and every cited chunk live, current and readable.",
+    "c": [
+     "next",
+     "Rule",
+     "Check every cited chunk before you serve a cached answer."
+    ]
+   },
+   {
+    "t": "Two thresholds, two kinds of error",
+    "sec": 4,
+    "b": "At 0.9: 1 hit and 3 needless misses. At 0.75: 4 hits, and 1 is wrong: AutoPay on gets the steps for off.",
+    "c": [
+     "warn",
+     "The trap",
+     "The same similarity, 0.77, gives a right hit and a wrong hit. A threshold alone cannot separate them."
+    ]
+   },
+   {
+    "t": "An audit checks every reply",
+    "sec": 5,
+    "b": "Results, prompts, cached answers and citations. The probe exits with 1 on any leak, and CI runs the same session.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Wrong hits and misses are a trade-off. Leaks must be zero."
+    ]
+   }
+  ]
+ }
+}
