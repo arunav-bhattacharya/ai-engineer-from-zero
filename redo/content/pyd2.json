@@ -300,10 +300,10 @@
   {
    "q": "You need the three oldest unpaid bills by due date. Which line does it?",
    "options": [
-    "`sorted(b for b in bills if b[\"status\"] != \"paid\")[:3]`",
-    "`bills.sort(key=lambda b: b[\"due\"])[:3]`",
+    "`sorted(bills, key=lambda b: b[\"due\"])[:3]`",
+    "`[b for b in bills if b[\"status\"] != \"paid\"].sort(key=lambda b: b[\"due\"])[:3]`",
     "`sorted([b for b in bills if b[\"status\"] != \"paid\"], key=lambda b: b[\"due\"])[:3]`",
-    "`max(bills, key=lambda b: b[\"due\"])[:3]`"
+    "`sorted([b for b in bills if b[\"status\"] != \"paid\"], key=lambda b: b[\"due\"])[-3:]`"
    ],
    "answer": 2,
    "why": "Filter first, sort with a key on the due date, then slice. `.sort()` returns None, and Python cannot sort dicts without a key."
