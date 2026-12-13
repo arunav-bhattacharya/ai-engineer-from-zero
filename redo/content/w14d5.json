@@ -6,10 +6,10 @@
  "guess": {
   "q": "In the AI-enabled coding round of Meta, what does the interviewer grade?",
   "options": [
-   "How clever your prompts to the AI are",
-   "How fast the AI writes the code",
+   "How clever and detailed your prompts to the AI assistant are",
+   "How fast the AI writes the code, and how few keystrokes you need",
    "Problem solving, code quality, verification and communication",
-   "Only whether every test passes at the end"
+   "Only whether every test passes at the end, whoever wrote the code"
   ],
   "answer": 2,
   "why": "Meta grades how you solve the problem and how you verify the code. Too much trust in the AI can cost points. Prompt skill alone is not the focus."
@@ -316,10 +316,10 @@
   {
    "q": "Your agent calls search_docs with the same query five times in a row. Which change fixes the cause?",
    "options": [
-    "Raise the step cap to 20",
-    "Add \"do not repeat yourself\" to the system prompt",
-    "Make search_docs return a clear \"no results\" error with a hint, and add a check for repeated calls as a guard",
-    "Use a bigger model"
+    "Raise the step cap to 20, so that the agent has enough room to finish its search",
+    "Add \"do not repeat yourself\" to the system prompt, and tell the model to stop after one search",
+    "Make search_docs return a clear \"no results\" error with a hint, and guard against repeated calls",
+    "Use a bigger model, because a smarter model notices the repeated query and changes the query by itself"
    ],
    "answer": 2,
    "why": "The model repeats because the tool result gives it nothing to act on. Fix the result first, then add a guard in code."
@@ -328,9 +328,9 @@
    "q": "In the middle of the round, the AI assistant writes `from mcp.server.fastmcp import FastMCP`. What do you do?",
    "options": [
     "Check the installed SDK version: in version 2 of the MCP Python SDK, the class is MCPServer",
-    "Run it and hope that it works",
-    "Remove MCP from the design",
-    "Ask the assistant if it is sure"
+    "Run it and hope that it works: the assistant knows the current SDK better than your memory does",
+    "Remove MCP from the design, and call the tools as plain functions to save time in the round",
+    "Ask the assistant if it is sure, and accept the import if it says yes a second time"
    ],
    "answer": 0,
    "why": "Version 2 of the SDK renamed FastMCP to MCPServer in July 2026. The interviewer grades this check of versions."
@@ -338,9 +338,9 @@
   {
    "q": "A level of a progressive spec says that two clients can pay the same bill at the same moment. What must your answer include?",
    "options": [
-    "Nothing new, because the code already works for one client",
-    "A short sleep between payments",
-    "A retry loop around pay()",
+    "Nothing new, because the code already works for one client, so two clients also work",
+    "A short sleep between the two payments, so that the second one sees the first in the database",
+    "A retry loop around pay(), so that a payment that fails because of the other client runs again later",
     "A test that runs payments at the same time, plus a lock or a unique key constraint, with the reason"
    ],
    "answer": 3,
