@@ -6,10 +6,10 @@
  "guess": {
   "q": "An interviewer asks: \"How do you stop an agent with write access from a destructive action?\" Which answer is strongest?",
   "options": [
-   "Tell it in the system prompt to be careful",
-   "Use the biggest model that you can get",
+   "Tell it in the system prompt to be careful, and to ask the user before any action that it cannot undo",
+   "Use the biggest model that you can get, because it makes fewer destructive mistakes",
    "Enforce approval in code for actions that you cannot undo, scope its permissions and log every step",
-   "Let it run only at night"
+   "Let it run only at night, when a mistake affects fewer users and is easier to undo"
   ],
   "answer": 2,
   "why": "Interview guides list a human yes for actions that you cannot undo, scoped permissions, dry runs and audit logs. Code outside the model enforces each one."
@@ -286,9 +286,9 @@
   {
    "q": "Which setup has all three parts of the lethal trifecta?",
    "options": [
-    "A read-only docs server with no network access",
-    "A local stdio server that formats dates",
-    "An approval-gated payment tool with an audit log",
+    "A read-only docs server with no network access, used by one internal agent",
+    "A local stdio server that formats dates for an agent that reads customer emails",
+    "An approval-gated payment tool with an audit log, called by an agent that can read private account data",
     "An agent that reads customer emails, can query private account data and can send messages out"
    ],
    "answer": 3,
@@ -330,7 +330,7 @@
   {
    "q": "Your coordinator calls the help agent of another team over A2A. Your wait times out, and your client retries. What can happen?",
    "options": [
-    "The first task stops when your wait ends",
+    "The first task stops on the server when your wait ends",
     "The server merges the two calls into one task",
     "Both tasks run to the end, so the work happens twice",
     "The Agent Card blocks the second call"
