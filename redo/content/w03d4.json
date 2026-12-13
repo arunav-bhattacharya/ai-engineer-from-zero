@@ -6,10 +6,10 @@
  "guess": {
   "q": "You turn on the JSON mode of OpenAI, and leave structured outputs off. You ask for an object with `amount` and `due_date`. What is guaranteed?",
   "options": [
-   "Valid JSON that always has both fields",
+   "Valid JSON that always holds both of the fields you asked for",
    "Valid JSON, but a field can still be absent or renamed",
-   "Correct values in both fields",
-   "Nothing more than with plain text"
+   "Valid JSON with both fields, and dates in ISO format",
+   "Correct values, because JSON mode checks the types"
   ],
   "answer": 1,
   "why": "JSON mode only promises text that parses as JSON. Structured outputs go further and enforce your schema. Neither one checks that the values are true."
@@ -279,10 +279,10 @@
   {
    "q": "A Claude `messages.create` call with `output_config` returns HTTP 200 and `stop_reason: \"refusal\"`. What is the right next step?",
    "options": [
-    "Parse the text anyway, since the schema is enforced",
-    "Retry in a loop until the model agrees",
-    "Treat it as no answer: log it, skip the parse, and take a fallback path",
-    "Ignore it, because refusals are free"
+    "Parse the text anyway, because the schema is enforced",
+    "Retry the same call in a loop until the model gives an answer back",
+    "Treat it as no answer: log it, skip the parse, use a fallback",
+    "Ignore it, because a refusal costs nothing to send back"
    ],
    "answer": 2,
    "why": "You pay for a refusal, and it can miss the schema, so it needs its own branch."
@@ -290,10 +290,10 @@
   {
    "q": "You add `Field(ge=0)` to `amount`. The raw Claude API rejects `minimum` with a 400. Why does `messages.parse` still work?",
    "options": [
-    "The SDK moves the limit into the field description, and checks it after the reply arrives",
-    "Claude supports `minimum` after all",
-    "The SDK drops the limit and never checks it",
-    "`parse` sends the request to a different model"
+    "The SDK moves the limit to the description, then checks it",
+    "Claude supports `minimum` after all, but only in `parse`",
+    "The SDK drops the limit, and nothing ever checks the value",
+    "`parse` sends the request to a model that accepts `minimum`"
    ],
    "answer": 0,
    "why": "The helper strips unsupported limits from the schema that it sends, then validates against your original class."
@@ -301,9 +301,9 @@
   {
    "q": "A parsed payment object says `amount: 5000.0` for a message that said \"$50\". The schema passed. What catches this?",
    "options": [
-    "A stricter JSON schema",
-    "JSON mode",
-    "A request to the model to be careful",
+    "A stricter JSON schema with a type for each field",
+    "JSON mode on top of the structured output",
+    "A line in the prompt that asks the model to be careful",
     "A business-rule check or a human review in your code"
    ],
    "answer": 3,
