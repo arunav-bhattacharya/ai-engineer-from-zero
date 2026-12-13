@@ -6,10 +6,10 @@
  "guess": {
   "q": "Your bot prints its sources from the `[n]` citations in the reply of the model. What can go wrong?",
   "options": [
-   "Nothing, because models cite only what they got",
-   "Citations make the reply too slow",
-   "The model can cite a block that it never got, such as `[3]` when there were only two",
-   "The model refuses to cite in markdown"
+   "Nothing, because models only cite blocks that appear in the prompt",
+   "Citations make the reply slow, so users wait longer",
+   "The model can cite a block that it never got, such as `[3]`",
+   "The model writes citations in a format that markdown hides"
   ],
   "answer": 2,
   "why": "A model writes citations the way it writes any text, so it can invent one. Print the sources from your own hit list, which holds exactly what went into the prompt."
@@ -277,10 +277,10 @@
   {
    "q": "You raise `TOP_K` to 12, and you make the chunks much longer. The answers of the local model start to ignore the question at the end of the prompt. What is the likely cause?",
    "options": [
-    "The embedding model changed",
-    "The refusal sentence is too long",
-    "Temperature 0 is too low",
-    "The default context of Ollama, about 4,000 tokens, cuts the prompt"
+    "The embedding model changed when the chunks got longer",
+    "The refusal sentence is so long that it drowns out the question",
+    "Temperature 0 makes the model repeat the first chunk",
+    "The 4,000-token default context of Ollama cuts the prompt"
    ],
    "answer": 3,
    "why": "Ollama cuts long prompts at the default context size, with no warning. Raise the context length in the Ollama app, or pass `num_ctx`."
@@ -288,10 +288,10 @@
   {
    "q": "Why print the sources from the hit list, and not from the citations of the model?",
    "options": [
-    "The hit list is what the model actually saw, and the model can cite blocks that do not exist",
-    "Text is slow to parse",
-    "Models never write citations",
-    "The hit list is shorter"
+    "The hit list is what the model saw, and citations can be invented",
+    "Parsing citations out of text is slow for long replies",
+    "Models never write citations unless the prompt asks for them each time",
+    "The hit list is shorter, so the output stays readable"
    ],
    "answer": 0,
    "why": "Your own hit list is the truth about what went into the prompt."
@@ -299,9 +299,9 @@
   {
    "q": "You run `LLM_PROVIDER=claude uv run python -m rag.ask ...` on an index that Ollama built. Which model embeds the question?",
    "options": [
-    "Claude",
+    "Claude, because `LLM_PROVIDER` names it for every step",
     "`nomic-embed-text`, because `meta.json` says ollama",
-    "`text-embedding-3-small` of OpenAI",
+    "`text-embedding-3-small`, because Claude has no embeddings",
     "None, because it falls back to keyword search"
    ],
    "answer": 1,
