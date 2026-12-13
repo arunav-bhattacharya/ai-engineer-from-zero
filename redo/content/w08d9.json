@@ -298,10 +298,10 @@
   {
    "q": "Thread t1 already holds four messages. You send {\"messages\": [(\"user\", \"Is there a fee for that?\")]} on t1. What does the agent node send to Claude?",
    "options": [
-    "Only the new question",
+    "Only the new question, because the thread keeps the rest on disk",
     "The system prompt, the four saved messages and the new question",
-    "The four saved messages, without the new question",
-    "Nothing, until you pass the history yourself"
+    "The four saved messages, without the new question, until the next turn",
+    "Nothing, until you pass the saved history yourself in the input"
    ],
    "answer": 1,
    "why": "The checkpointer loads the thread's state, add_messages appends the new message, and the agent node adds the system prompt."
@@ -309,10 +309,10 @@
   {
    "q": "Your runner streams with stream_mode=[\"updates\", \"messages\"] and version=\"v2\". How do you tell a token event from a node update?",
    "options": [
-    "By the length of each tuple",
-    "Tokens always arrive before updates",
+    "By the length of each tuple that the stream yields",
+    "Tokens always arrive before updates, so order tells them apart",
     "By the event's type key, which is \"messages\" or \"updates\"",
-    "You cannot, so you open two separate streams"
+    "You cannot, so you open two separate streams, one for each mode"
    ],
    "answer": 2,
    "why": "With version v2, every event is a dict with type, ns and data, so one loop can branch on type."
