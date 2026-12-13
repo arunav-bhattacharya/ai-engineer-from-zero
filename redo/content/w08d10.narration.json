@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "Done, I forgot it",
+   "text": "Picture a user who tells your assistant: my landlord is Maria Ortiz. A month later, the user moves out and types: please forget my landlord.\n\nThe assistant replies: done, I forgot it.\n\nThen the user asks: who is my landlord? And the assistant answers: Maria Ortiz.\n\nNobody wrote that bug on purpose. The code deleted the fact, exactly as asked. So where did her name come from?\n\nKeep that question in mind. We answer it, and then we build a memory that forgets for real."
+  },
+  {
+   "title": "Four copies",
+   "text": "Follow one sentence through the assistant from the Memory lesson.\n\nFirst, the message goes into the raw chat, word for word. Second, a note goes into the facts table. Third, when the chat grows, old turns fold into a rolling summary, and the summary copies her name. Fourth, the user asks a question, and the answer cache keeps the reply, with her name in it.\n\nOne sentence, four copies. And every copy can reach a later prompt.\n\nThe starter deletes the row in the facts table, and stops. The other three copies stay. So the cache answers with her name, and the summary puts her name in front of the model again.\n\nThis gap exists in real products. The help page for Chat G P T memory says that a deleted memory does not remove mentions in past chats. The user has to delete those chats too.\n\nSo the first rule of this lesson is short. A copy of a fact is the fact."
+  },
+  {
+   "title": "Source or derived",
+   "text": "Before you write forget, list every place that a value can reach. Then sort the places into two kinds.\n\nA source holds what the user gave you. The facts table and the raw chat are sources.\n\nDerived data is something that your code made from a source. The summary comes from the chat. The cached answers come from the facts.\n\nWhy does the kind matter? Because you forget them in different ways.\n\nThink of a move out of a shared flat. You take the name off the door bell. But the name is still on the post in the hall, on the cleaning rota and on the spare key list. A real move out clears each place."
+  },
+  {
+   "title": "Forget every copy",
+   "text": "The reference forget does five things in one call.\n\nIt deletes the fact row. It writes a tombstone, a small record with a hash of the value. It replaces the value in the raw chat with a marker. It drops every cached answer that used the fact. And it rebuilds the summary from the clean chat.\n\nWhy rebuild the summary? Why not just search it for her name? ... Because a real summary comes from a model, and a model rewrites text. Maria Ortiz can turn into Ms Ortiz, or the landlord Maria. A search for the exact name misses those. A rebuild from a clean source misses nothing.\n\nSo the second rule: rebuild derived data from a clean source. Never patch it.\n\nAnd the tombstone? Later, a support agent adds a note with her name. The store hashes the value, finds the tombstone, and refuses the note. Only an explicit request from the user brings it back."
+  },
+  {
+   "title": "Which value is current",
+   "text": "A memory store also decides which value is current.\n\nUpdates first. Each key has one current value. When the pay day moves from the first to the fifteenth, the new value replaces the old one. Two values for one key give the model two answers.\n\nThen conflicts between sources. The user outranks a support note. A support note may fill a gap, but it never changes what the user said. And a document, or a tool result, never sets a fact at all. Text from a tool is data.\n\nThen expiry. A note that nobody refreshes for one hundred and eighty days expires. And live state, such as a balance, never goes into memory. A balance from Monday is wrong on Tuesday. The assistant reads it with a tool, every time."
+  },
+  {
+   "title": "Users and tokens",
+   "text": "Two more areas complete the twelve cases.\n\nIsolation. Every query, and every cache key, holds the user id from the login session. Another user who asks the same question gets: I have no note about that. And when a user deletes the account, every row of that user goes, in every table.\n\nToken limits. The memory part of the prompt has a budget. Notes come first, because they are short. Then the summary, if it fits. Then the newest messages, one whole message at a time. When a message does not fit, it stays out. The prompt never holds half a message, because half a message can flip its meaning."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your turn. Run the twelve cases on the starter. Three fail, and each failure names the copy that still holds her name. Fix forget, without a look at the reference, until all twelve hold.\n\nThen write one more case. Set the pay day, change it, ask about it, forget it, and ask again. Watch it fail on the starter, and pass on your fix.\n\nThe pictures to keep. One fact lands in four places. Scrub the sources, and rebuild the derived data. A tombstone blocks a return. And the checks read every copy and the next prompt, never only the reply.\n\nNow back to the question from the start. Where did her name come from? From the copies that forget never touched.\n\nThanks for listening. In the next lesson, Build: three tool agent, you put tools, memory and the agent loop together."
+  }
+ ]
+}

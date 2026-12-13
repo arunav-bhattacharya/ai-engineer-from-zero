@@ -1,0 +1,136 @@
+{
+ "lesson": "w08d10",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w08d10.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "The user says: My landlord is Maria Ortiz."
+    },
+    {
+     "text": "The assistant saves the message in the raw chat, and a note in the facts table."
+    },
+    {
+     "text": "Later, the oldest chat folds into the rolling summary. The summary copies her name."
+    },
+    {
+     "text": "The user asks: Who is my landlord? The answer cache keeps the reply, with her name in it."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "One fact from the user lands in four places."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The user says: Please forget my landlord."
+    },
+    {
+     "text": "The starter deletes the row in the facts table, and it reports forgotten."
+    },
+    {
+     "text": "The next prompt still holds the summary, so the model still reads her name."
+    },
+    {
+     "text": "Ask again, and the cache answers with her name. ChatGPT warns its users about the same gap.",
+     "say": "Ask again, and the cache answers with her name. Chat G P T warns its users about the same gap."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A copy of a fact is the fact. Delete one row, and three copies stay."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The facts table is the source: one row for each note of each user."
+    },
+    {
+     "text": "The raw chat holds what the user typed, word for word."
+    },
+    {
+     "text": "The summary comes from the chat. It copies whatever the chat said."
+    },
+    {
+     "text": "The cache comes from the facts. Four copies need one forget function."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "List every place that a value can reach, then write forget."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "First, forget replaces the value in the raw chat with a marker."
+    },
+    {
+     "text": "Then it rebuilds the summary from the clean chat. The rest of the summary stays."
+    },
+    {
+     "text": "It drops every cached answer that used the fact or names the value."
+    },
+    {
+     "text": "Last, it writes a tombstone with a hash of the value. A later support note cannot bring her back."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Rebuild derived data from a clean source. Never patch it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The user moves the pay day from the 1st to the 15th. The new value replaces the old one.",
+     "say": "The user moves the pay day from the first to the fifteenth. The new value replaces the old one."
+    },
+    {
+     "text": "A document says that the user pays on the 28th. Text from a document is data, so it never sets a fact.",
+     "say": "A document says that the user pays on the twenty eighth. Text from a document is data, so it never sets a fact."
+    },
+    {
+     "text": "A support note cannot change what the user said. It can only fill a gap."
+    },
+    {
+     "text": "A note that nobody refreshes for 180 days expires. A balance is never saved, because it goes stale in a day.",
+     "say": "A note that nobody refreshes for one hundred and eighty days expires. A balance is never saved, because it goes stale in a day."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Each key has one current value, and the user outranks every other source."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Every query and every cache key holds the user id from the login session."
+    },
+    {
+     "text": "Another user asks the same question, and the answer is: I have no note about that."
+    },
+    {
+     "text": "The memory part of the prompt has a token budget. Notes come first, then the summary, then the newest messages."
+    },
+    {
+     "text": "When the budget runs out, whole old messages drop. The prompt never holds half a message."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Check what the store and the prompt hold, never only the reply."
+   ]
+  }
+ ]
+}
