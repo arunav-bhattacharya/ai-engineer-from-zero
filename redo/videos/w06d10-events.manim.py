@@ -127,7 +127,7 @@ class FreshIndex(Scene):
         VGroup(bd, hd, pc).arrange(RIGHT, buff=1.0).shift(UP * 1.2)
         self.go(s, 0, FadeIn(bd), FadeIn(hd), GrowArrow(link(bd, hd)), rt=0.8)
         self.at(s, 0, 1.6, GrowArrow(link(hd, pc)), FadeIn(pc))
-        mp = table([("binder", "your index"), ("photocopy", "a cached answer")], 30).shift(DOWN * 0.4)
+        mp = table([("binder", "your index"), ("photocopy", "a cached answer")], 30).shift(DOWN * 1.2)
         self.go(s, 1, FadeIn(mp[0]))
         self.at(s, 1, 1.6, FadeIn(mp[1]))
         rp = T("page replaced: $30", 26, GREEN).next_to(bd, DOWN, buff=0.3)
