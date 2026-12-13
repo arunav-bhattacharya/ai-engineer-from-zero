@@ -5,7 +5,7 @@
    the stage centre line x = 0; notes stand in two columns at the same distance left and right of it.
    Step 1 walks the path; step 2 lights the training half with its symptoms; step 3 the serving half with its levers;
    step 4 sizes the KV cache of Llama 3 8B on the GPU; step 5 adds a closed API and the dates that retire its parts;
-   step 6 runs the path as a durable fine-tuning workflow, with a heartbeat log beside the model.
+   step 6 runs the path as a durable fine-tuning workflow, with a checkpoint and heartbeat log beside the model.
    Numbers: 2 × 32 × 8 × 128 × 2 = 131,072 bytes per token; × 131,072 tokens = 16 GiB (w11/kv_calc.py). All steps are iso. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -90,7 +90,7 @@
       return k === 'gpu' ? P({ x: O.gpu.x + 112, y: O.gpu.y + 14, text: text, tone: tone }) : pill(O[k], text, tone);
     }).join('');
     if (showGlobe) over += pill(O.globe, 'a closed API', hi.globe ? 'mint' : 'plain');
-    if (showLog) over += P({ x: O.log.x, y: O.log.y - 32, text: 'heartbeats: step ' + [20, 40, 60][b], tone: 'sand' });
+    if (showLog) over += P({ x: O.log.x, y: O.log.y - 32, text: ['checkpoint 40 · heartbeat 45', 'heartbeat: step 60, done', 'heartbeat: step 60, done'][b], tone: 'sand' });
     var m = mover();
     if (s === 0) {
       over += left([['choose: read the license, test your cases', 'sand'], ['size it: the weights + the KV cache', 'sand']], now(0));
@@ -156,7 +156,7 @@
       : s === 2 ? [['Prefix caching', 'good'], ['Quantized weights', 'good'], ['Paged KV blocks', 'good']][b]
       : s === 3 ? (b < 2 ? ['Nothing yet: count first', 'good'] : ['The context or the users', 'warn'])
       : s === 4 ? (b < 2 ? ['Check the vendor page', 'warn'] : ['Open weights you keep', 'good'])
-      : [['Resume from the last step', 'good'], ['Wait for a yes', 'warn'], ['Keep the old for rollback', 'good']][b];
+      : [['Resume from the saved step', 'good'], ['Wait for a yes', 'warn'], ['Keep the old for rollback', 'good']][b];
     return [['Which stage?', stage[0], stage[1]], ['What do you see?', see[0], see[1]], ['What do you change?', fix[0], fix[1]]];
   }
   window.LESSON_STAGE = {
