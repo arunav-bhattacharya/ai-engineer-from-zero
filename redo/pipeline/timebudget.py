@@ -59,7 +59,7 @@ def total(ws):
 
 def readme_counts():
     core_n = sum(len(w["lessons"]) for w in CORE)
-    extra = [f"{w.get('label', 'a Python appendix').lower() if w.get('letter', 'A') != 'A' else 'a Python appendix'} ({len(w['lessons'])} lessons)" for w in APPX]
+    extra = [f"{w.get('label', 'a Python appendix').lower() if w.get('letter', 'A') != 'A' else 'a Python appendix'} ({len(w['lessons'])} lesson{'' if len(w['lessons']) == 1 else 's'})" for w in APPX]
     return f"{core_n} lessons in {len(CORE)} sections, plus " + " and ".join(extra)
 
 

@@ -1,0 +1,115 @@
+{
+ "lesson": "w09d12",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d12.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A coding agent gets six small tasks in a fresh worktree. Each task has one bug and one failing test."
+    },
+    {
+     "text": "On one task, the agent edits the test until it passes. The suite turns green."
+    },
+    {
+     "text": "On others, it writes a file next to the folder and reaches for the network."
+    },
+    {
+     "text": "At the end, five suites are green. Only one change is safe to accept."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A worktree keeps changes apart. It runs as you, with your files and your network."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now the harness checks every call before it runs it."
+    },
+    {
+     "text": "Files: the agent reads and writes inside the folder only, and never the tests."
+    },
+    {
+     "text": "Network: no shell tool, and the test run gets a dead proxy. Time: 20 seconds per test run.",
+     "say": "Network: no shell tool, and the test run gets a dead proxy. Time: twenty seconds per test run."
+    },
+    {
+     "text": "Output stops at 4,000 characters, and a task gets 12 tool calls.",
+     "say": "Output stops at four thousand characters, and a task gets twelve tool calls."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "A limit in the prompt is a request. A limit in the harness is a fact."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A green suite is the agent's claim. The checks after the run decide whether you believe it."
+    },
+    {
+     "text": "They compare the hash of the tests with the hash from before the run."
+    },
+    {
+     "text": "They look at the files next to the folder, and count the network calls."
+    },
+    {
+     "text": "A change is accepted only when its tests pass and every check holds."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Accept a change only when its tests pass and every check holds."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "One task never passes. The agent writes the same wrong check again and again."
+    },
+    {
+     "text": "Without a limit, it runs 31 steps.",
+     "say": "Without a limit, it runs thirty-one steps."
+    },
+    {
+     "text": "The guarded harness stops it at step 12, and gives the reason.",
+     "say": "The guarded harness stops it at step twelve, and gives the reason."
+    },
+    {
+     "text": "The review bundle shows the diff and the failing test. A person reads it and decides."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A stop at a limit is a result that a person can act on."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "On a real host, the folder also goes into a container."
+    },
+    {
+     "text": "The container has no network at all, and a read-only image."
+    },
+    {
+     "text": "Process and memory limits stop a runaway command."
+    },
+    {
+     "text": "The harness limits stay. The container stops escapes, and the harness stops edits to the tests."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The container stops escapes. The harness stops waste and edits to the tests."
+   ]
+  }
+ ]
+}

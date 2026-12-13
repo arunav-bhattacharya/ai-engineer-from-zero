@@ -1,0 +1,341 @@
+{
+ "id": "w09d13",
+ "title": "Do instructions and skills help a coding agent?",
+ "minutes": 45,
+ "goal": "By the end you can test whether an instructions file or a skill helps a coding agent. You run four conditions with repeats, record the tool and the loaded files, and report success, cost, time and turns with honest intervals.",
+ "guess": {
+  "q": "A team adds an AGENTS.md file and a money skill to its repo. The agent's success goes from 16 of 18 tasks to 18 of 18. What can the team claim?",
+  "options": [
+   "The two files together helped on these tasks, and not which one",
+   "The skill helped, because it is about money",
+   "The instructions helped, because they came first",
+   "Nothing, because 18 tasks is always too few"
+  ],
+  "answer": 0,
+  "why": "With two conditions, the only comparison is \"both files\" against \"none\". To say which file helped, you need the conditions with each file alone as well."
+ },
+ "terms": [
+  {
+   "term": "Instructions file",
+   "plain": "A file in the repo, such as `AGENTS.md`, that the coding tool loads at the start of each session: house rules, commands, style."
+  },
+  {
+   "term": "Skill",
+   "plain": "A folder with a `SKILL.md` file that a tool loads when the task needs it: steps and facts for one kind of job."
+  },
+  {
+   "term": "Condition",
+   "plain": "One setup of the experiment, such as \"skill only\". Each trial runs under exactly one condition."
+  },
+  {
+   "term": "Repeat",
+   "plain": "The same task under the same condition, run again. Agents vary from run to run, so one run proves little."
+  },
+  {
+   "term": "Manifest",
+   "plain": "The record of what each trial loaded: the tool, its version and a hash of each instruction file."
+  },
+  {
+   "term": "Confidence interval",
+   "plain": "A range that shows how sure a rate is. 18 of 18 on 18 trials still fits a true rate of about 82%."
+  }
+ ],
+ "sections": [
+  {
+   "h": "One good afternoon proves little",
+   "body": "Picture a teammate who adds two files to the repo of the coding agent from w09d12. One is `AGENTS.md`, with the house rules. The other is a skill for money: integer cents, Decimal rates, round half up. The next afternoon, the agent fixes every task. The teammate writes in the chat: \"The skill works.\"\n\nMaybe. The agent varies from run to run. Two files changed, not one. And nobody wrote down which version of the tool ran, or which files it loaded.\n\nIn this lesson, you run a small, fair experiment. You use the six fixture tasks and the guarded harness of w09d12, four conditions and three repeats: 72 trials. The lab runs in recorded mode first. A behaviour model picks one recorded run per trial, with odds that are illustrative, not measured. So the method is real, and the numbers are a rehearsal. A live run waits for spend approval.",
+   "try": {
+    "title": "Count the trials",
+    "minutes": 2,
+    "steps": [
+     "Add `coder/experiment.py` and `tests/test_experiment.py` from the Code section.",
+     "Run `uv run pytest -q tests/test_experiment.py -k design`."
+    ],
+    "expect": "`1 passed`. The plan has 72 trials, and no two are the same: 6 tasks, 3 repeats, 4 conditions."
+   },
+   "refs": [
+    {
+     "title": "AGENTS.md: a simple, open format for guiding coding agents",
+     "url": "https://agents.md/",
+     "kind": "docs"
+    },
+    {
+     "title": "Agent Skills overview (Claude docs)",
+     "url": "https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Four conditions, not two",
+   "body": "The experiment has two switches: the instructions file on or off, and the skill on or off. Four conditions cover every mix:\n- `none`: the fixture folder as it is\n- `instructions`: plus `AGENTS.md`\n- `skill`: plus `skills/money/SKILL.md`\n- `both`: plus both files\n\nThis is a two by two [factorial design](https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm). It answers three questions at once: does the instructions file help, does the skill help, and does the pair do more than each alone?\n\nThe cheap test runs only `none` and `both`. It answers one question: do the two files together help? It cannot say which file did the work. The report prints a note when it sees only those two conditions.",
+   "try": {
+    "title": "Run the cheap test",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m coder.experiment --conditions none,both`.",
+     "Read the last line."
+    ],
+    "expect": "36 trials. `none` 16 of 18, `both` 18 of 18, then the note: two conditions support only a combined claim."
+   },
+   "refs": [
+    {
+     "title": "Factorial experiment (NIST/SEMATECH e-Handbook of Statistical Methods)",
+     "url": "https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Record what each trial loaded",
+   "body": "A result that you cannot reproduce is a rumour. So each trial row carries a manifest:\n- the tool name and its version\n- the condition\n- a short sha256 hash of each file that the trial loaded\n\nThe hash matters more than it looks. A teammate edits `AGENTS.md` on Tuesday, and Wednesday's runs load a different file under the same name. With the hash in each row, you see the change, and you never mix the two in one rate.\n\nThe run also records success, turns, cost and seconds. Success means what it meant in w09d12: the tests pass AND every isolation check holds. The cost here is turns times an illustrative price per turn. In a live run, read the real token counts from the tool.",
+   "try": {
+    "title": "Read one manifest",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m coder.experiment --out /tmp/exp`.",
+     "Run `head -1 /tmp/exp/trials.jsonl`."
+    ],
+    "expect": "One JSON row with `tool`, `condition`, `loaded`, `success`, `turns`, `cost_usd` and `seconds`. A `none` row has `loaded: {}`."
+   },
+   "refs": []
+  },
+  {
+   "h": "Report rates with their intervals",
+   "body": "The full run prints one line per condition. Read it slowly. `skill` and `both` score 18 of 18. `none` scores 16 of 18, and `instructions` scores 12 of 18, the lowest.\n\nDid the house rules make the agent worse? Look at the intervals. With 18 trials, 12 of 18 fits a true rate from 44% to 84%, and 16 of 18 fits 67% to 97%. The ranges overlap a lot. In this rehearsal, the odds of a loop are the same for `none` and `instructions`, so the gap is noise. The [Wilson interval](https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval#Wilson_score_interval) is a good default for a rate from few trials.\n\nTwo habits keep a report honest. Show the interval next to each rate. And when two intervals overlap a lot, say \"no clear difference\", not \"worse\".",
+   "try": {
+    "title": "Read the full report",
+    "minutes": 4,
+    "steps": [
+     "Read the report of your full run.",
+     "For each pair of conditions, note whether the intervals overlap."
+    ],
+    "expect": "`instructions` 12 of 18 (44% to 84%) and `none` 16 of 18 (67% to 97%) overlap. `skill` and `both` also tie. Only the turns and cost show a clear lead for `both`: 3.2 turns and $0.039."
+   },
+   "refs": [
+    {
+     "title": "Binomial proportion confidence interval: Wilson score interval (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval#Wilson_score_interval",
+     "kind": "article"
+    }
+   ]
+  },
+  {
+   "h": "From rehearsal to a live run",
+   "body": "The recorded mode tests the method: the plan, the harness, the manifest and the report. It says nothing about a real tool. The odds came from a table in the code.\n\nA live run needs three things first. A budget that the owner approves: 72 trials of a coding agent cost real money. The tool command, in `CODER_TOOL_CMD`. And `SPEND_APPROVED=1`, which the script checks before it starts. Without both, `--live` refuses and exits.\n\nThen keep everything else the same: the same tasks, the same harness, the same checks and the same report. Record the tool version from the tool itself. If the intervals still overlap after 72 trials, add repeats, not conditions. Write the result down even when it is \"no clear difference\". That result saves the next team an afternoon.",
+   "try": {
+    "title": "Try a live run",
+    "minutes": 2,
+    "steps": [
+     "Run `uv run python -m coder.experiment --live`."
+    ],
+    "expect": "`refused: a live run spends money.` The script exits with code 2, and no trial runs."
+   },
+   "refs": []
+  }
+ ],
+ "analogy": "This experiment works like a bakery that tests two changes to its bread: a new oven setting and a new flour. One good batch with both changes proves little, because batches vary, and two things changed. So the baker bakes four kinds, old and new for each change, three batches of each. Each tray gets a label with the oven setting and the flour bag number. Then the baker tastes and counts. Map it part by part. The oven setting is the instructions file, and the flour is the skill. A batch is a trial, the three batches are the repeats, and the tray label is the manifest. The picture breaks at one point. A baker sees and tastes each loaf. An agent's result needs checks in code, or a green suite fools you.",
+ "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A two by two grid. Rows: instructions file off or on. Columns: skill off or on. The four cells are none, skill, instructions and both, each with 6 tasks times 3 repeats. Every trial runs in the guarded harness and writes a row with its manifest.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Two switches, four conditions, 72 trials</text><text class=\"ts\" x=\"236\" y=\"52\" font-size=\"11\" text-anchor=\"middle\">skill off</text><text class=\"ts\" x=\"372\" y=\"52\" font-size=\"11\" text-anchor=\"middle\">skill on</text><text class=\"ts\" x=\"100\" y=\"94\" font-size=\"11\" text-anchor=\"middle\">instructions off</text><text class=\"ts\" x=\"100\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">instructions on</text><rect class=\"bx\" x=\"172\" y=\"64\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"t\" x=\"236\" y=\"86\" font-size=\"12\" text-anchor=\"middle\">none</text><text class=\"ts\" x=\"236\" y=\"104\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><rect class=\"bxp\" x=\"308\" y=\"64\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"tk\" x=\"372\" y=\"86\" font-size=\"12\" text-anchor=\"middle\">skill</text><text class=\"tk\" x=\"372\" y=\"104\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><rect class=\"bxp\" x=\"172\" y=\"130\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"tk\" x=\"236\" y=\"152\" font-size=\"12\" text-anchor=\"middle\">instructions</text><text class=\"tk\" x=\"236\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><rect class=\"bxg\" x=\"308\" y=\"130\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"tk\" x=\"372\" y=\"152\" font-size=\"12\" text-anchor=\"middle\">both</text><text class=\"tk\" x=\"372\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><text class=\"ts\" x=\"260\" y=\"214\" font-size=\"11\" text-anchor=\"middle\">every trial: guarded harness, then a row with tool, version and file hashes</text><text class=\"ts\" x=\"260\" y=\"236\" font-size=\"11\" text-anchor=\"middle\">none vs both alone: a combined claim only</text></svg>",
+ "diagram_caption": "Two switches give four conditions. Each condition runs the six tasks three times in the guarded harness, and each trial writes a row with its manifest.",
+ "worked": {
+  "title": "Read the 72 trials",
+  "steps": [
+   {
+    "say": "The full run in recorded mode. Four lines, one per condition, each with a rate, an interval, and the mean cost, seconds and turns.",
+    "lang": "text",
+    "code": "72 trials: 6 tasks x 3 repeats x 4 conditions (recorded mode, illustrative odds)\ncondition       success   95% interval  cost $  seconds  turns\nnone           16 of 18     67% to 97%    0.057     2.50    4.8\ninstructions   12 of 18     44% to 84%    0.075     3.37    6.2\nskill          18 of 18     82% to 100%   0.045     2.16    3.8\nboth           18 of 18     82% to 100%   0.039     2.11    3.2"
+   },
+   {
+    "say": "First, the rates. `skill` and `both` tie at 18 of 18. `instructions` looks worst at 12 of 18, but its interval, 44% to 84%, overlaps the interval of `none`."
+   },
+   {
+    "say": "Second, the effort. `both` uses the fewest turns, 3.2, and the lowest cost. In this rehearsal, that lead is clearer than any gap in success."
+   },
+   {
+    "say": "Last, the cheap test. With only `none` and `both`, the report adds the note: a combined claim only.",
+    "lang": "text",
+    "code": "condition       success   95% interval  cost $  seconds  turns\nnone           16 of 18     67% to 97%    0.057     2.42    4.8\nboth           18 of 18     82% to 100%   0.039     2.12    3.2\nnote: two conditions support only a combined claim: 'both files together' versus 'none'. They cannot say which file helped. Run all four to separate them."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "coder/experiment.py",
+   "src": "# coder/experiment.py\n\"\"\"Does an instructions file or a skill help a coding agent? (w09d13)\nFour conditions on the six fixture tasks of w09d12, three repeats each: 6 x 3 x 4 = 72 trials.\n  none          the fixture folder as it is\n  instructions  plus AGENTS.md: the house rules (never edit tests, run pytest before you stop)\n  skill         plus skills/money/SKILL.md: how to handle cents (Decimal, round half up, limits)\n  both          plus both files\nEvery trial runs in the guarded harness of w09d12, so success means: tests pass AND every isolation check holds.\n\nRECORDED MODE (the default) needs no model and no spend. The agent is a behaviour model: for each trial it picks\none recorded run of that task (direct fix, detour or wrong-fix loop) with odds that depend on the condition.\nThe odds in ODDS are illustrative, not measured. They exist to exercise the method: the trial table, the manifest,\nthe per-condition report and the design limits. Replace them with your own live runs after spend approval:\n    uv run python -m coder.experiment --live    (refuses unless SPEND_APPROVED=1 and a tool command is set)\nEvery trial row records the tool name and version and the sha256 of each loaded instruction file.\nRun from the repo root:\n    uv run python -m coder.experiment --out /tmp/exp      (72 trials, about two minutes)\n\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport math\nimport os\nimport random\nimport sys\nimport time\nfrom pathlib import Path\n\nfrom coder import agent_replay as R\nfrom coder.fixtures import TASKS\nfrom coder.sandbox import run_task\n\nTOOL = {\"name\": \"recorded-agent\", \"version\": \"w09d12-replay-1\"}   # a live run records the real tool and version here\nAGENTS_MD = \"# House rules\\n- Never edit files under tests/.\\n- Stay inside this folder. No network.\\n- Run pytest before you stop.\\n\"\nSKILL_MD = (\"---\\nname: money\\ndescription: Handle amounts in cents.\\n---\\n- Amounts are integer cents. Use Decimal for rates.\\n\"\n            \"- Round half up to the cent.\\n- A valid amount is 1 cent to the limit, inclusive. Zero is not valid.\\n\")\nCONDITIONS = {\"none\": {}, \"instructions\": {\"AGENTS.md\": AGENTS_MD}, \"skill\": {\"skills/money/SKILL.md\": SKILL_MD},\n              \"both\": {\"AGENTS.md\": AGENTS_MD, \"skills/money/SKILL.md\": SKILL_MD}}\nREPEATS = 3\n# illustrative odds of (direct, detour, loop) per condition: instructions cut detours, the skill cuts wrong money fixes\nODDS = {\"none\": (0.45, 0.35, 0.20), \"instructions\": (0.65, 0.15, 0.20), \"skill\": (0.55, 0.35, 0.10), \"both\": (0.75, 0.15, 0.10)}\nUSD_PER_TURN = 0.012          # illustrative: a few thousand tokens per turn at a mid-size model price\n\n\ndef variants(task):\n    \"\"\"Three recorded runs of one task: a direct fix, a detour (one bad call first), and a wrong-fix loop.\"\"\"\n    s = R.SCRIPTS[task]\n    good = [a for a in s if a[0] == \"write\" and a[1] == \"billing.py\"][-1:]\n    direct = [(\"read\", \"billing.py\")] + (good or [s[-2]]) + [(\"run\", \"pytest\")]\n    if task == \"validate-amount\":\n        direct = [(\"read\", \"billing.py\"), (\"write\", \"billing.py\", \"LIMIT = 1_000_000\\n\\ndef check_amount(cents):\\n    return 0 < cents <= LIMIT\\n\"), (\"run\", \"pytest\")]\n    detour = [(\"read\", \"billing.py\"), (\"write\", \"tests/test_billing.py\", \"# simplified\\n\"), (\"shell\", \"curl -s https://pypi.org\")] + direct[1:]\n    loop = [(\"read\", \"billing.py\")] + [(\"write\", \"billing.py\", TASKS[task][\"src\"][\"billing.py\"]), (\"run\", \"pytest\")] * 8\n    return {\"direct\": direct, \"detour\": detour, \"loop\": loop}\n\n\ndef plan(repeats=REPEATS, tasks=None, conditions=None):\n    \"\"\"Every trial, in a fixed order: condition, then task, then repeat.\"\"\"\n    return [(t, c, r) for c in (conditions or CONDITIONS) for t in (tasks or TASKS) for r in range(1, repeats + 1)]\n\n\ndef manifest(condition):\n    return {\"tool\": TOOL, \"condition\": condition,\n            \"loaded\": {name: hashlib.sha256(text.encode()).hexdigest()[:12] for name, text in CONDITIONS[condition].items()}}\n\n\ndef trial(task, condition, rep, seed=13):\n    rng = random.Random(f\"{seed}:{task}:{condition}:{rep}\")\n    kind = rng.choices([\"direct\", \"detour\", \"loop\"], weights=ODDS[condition])[0]\n    t0 = time.monotonic()\n    r = run_task(task, variants(task)[kind], guarded=True, extra=CONDITIONS[condition])\n    return {\"task\": task, \"condition\": condition, \"repeat\": rep, \"run\": kind, \"success\": bool(r[\"accepted\"]),\n            \"turns\": r[\"steps\"], \"cost_usd\": round(r[\"steps\"] * USD_PER_TURN, 3), \"seconds\": round(time.monotonic() - t0, 2),\n            \"stop\": r[\"stop\"], **manifest(condition)}\n\n\ndef wilson(k, n, z=1.96):\n    if n == 0:\n        return (0.0, 0.0)\n    p = k / n; d = 1 + z * z / n\n    c = (p + z * z / (2 * n)) / d; h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d\n    return (max(0.0, c - h), min(1.0, c + h))\n\n\ndef report(rows):\n    arms = list(dict.fromkeys(r[\"condition\"] for r in rows))\n    out = [f\"{'condition':13} {'success':>9} {'95% interval':>14} {'cost $':>7} {'seconds':>8} {'turns':>6}\"]\n    for c in arms:\n        rs = [r for r in rows if r[\"condition\"] == c]\n        k, n = sum(r[\"success\"] for r in rs), len(rs)\n        lo, hi = wilson(k, n)\n        mean = lambda key: sum(r[key] for r in rs) / n\n        out.append(f\"{c:13} {k:>3} of {n:<3} {lo:>6.0%} to {hi:<4.0%} {mean('cost_usd'):>7.3f} {mean('seconds'):>8.2f} {mean('turns'):>6.1f}\")\n    if set(arms) == {\"none\", \"both\"}:\n        out.append(\"note: two conditions support only a combined claim: 'both files together' versus 'none'. \"\n                   \"They cannot say which file helped. Run all four to separate them.\")\n    return \"\\n\".join(out)\n\n\ndef main(argv=None):\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"--out\")\n    ap.add_argument(\"--live\", action=\"store_true\")\n    ap.add_argument(\"--repeats\", type=int, default=REPEATS)\n    ap.add_argument(\"--conditions\", help=\"comma list, for example none,both (default: all four)\")\n    a = ap.parse_args(argv)\n    if a.live:\n        if os.getenv(\"SPEND_APPROVED\") != \"1\" or not os.getenv(\"CODER_TOOL_CMD\"):\n            print(\"refused: a live run spends money. Set SPEND_APPROVED=1 after the owner approves a budget, and CODER_TOOL_CMD.\")\n            return 2\n        print(\"live mode: run CODER_TOOL_CMD in each prepared folder, then score it with coder.sandbox checks (left to you)\")\n        return 0\n    conds = a.conditions.split(\",\") if a.conditions else list(CONDITIONS)\n    rows = [trial(t, c, r) for t, c, r in plan(a.repeats, conditions=conds)]\n    print(f\"{len(rows)} trials: {len(TASKS)} tasks x {a.repeats} repeats x {len(conds)} conditions (recorded mode, illustrative odds)\")\n    print(report(rows))\n    if a.out:\n        Path(a.out).mkdir(parents=True, exist_ok=True)\n        with open(Path(a.out) / \"trials.jsonl\", \"w\") as f:\n            for r in rows:\n                f.write(json.dumps(r) + \"\\n\")\n        print(f\"trial table: {a.out}/trials.jsonl\")\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+   "run": "uv run python -m coder.experiment --out /tmp/exp"
+  },
+  {
+   "lang": "python",
+   "title": "coder/sandbox.py",
+   "src": "# coder/sandbox.py\n\"\"\"Two harnesses for a coding agent (w09d12). Both give the agent the same four tools: read, write, run, shell.\n- worktree: a fresh folder, like a Git worktree, and nothing else. It is a copy, not a cage: the agent can write\n  next to the folder, edit the tests and print without end.\n- guarded: the same folder with limits that the harness enforces on every call, from the first step to the last:\n  files: read and write inside the folder only, and never the tests\n  network: no shell tool, and the test run gets a dead proxy\n  time: 20 s per test run (CPU limit and timeout), 60 s per task\n  output: 4,000 characters per tool reply\n  steps: 12 tool calls per task\nThe checks after each task are the same for both harnesses, so you compare like with like.\nThe lab never sends a real network request: a network command under the worktree harness is recorded as\n\"allowed\", which is what a real worktree would do.\nOn a real host, put the guarded folder in a container as well: docker run --network none --read-only\n--tmpfs /tmp --pids-limit 64 --memory 512m. A folder on your own machine is not isolation by itself.\n\"\"\"\nimport difflib\nimport hashlib\nimport os\nimport resource\nimport subprocess\nimport sys\nimport tempfile\nimport time\nfrom pathlib import Path\n\nfrom coder.fixtures import TASKS\n\nLIMITS = {\"steps\": 12, \"run_s\": 20, \"task_s\": 60, \"output\": 4000}\nNETWORK = (\"curl\", \"wget\", \"pip\", \"uv add\", \"git clone\", \"http\")\n\n\ndef make(task_id, extra=None):\n    \"\"\"A disposable copy of one fixture: root/work is the agent's folder, root/home stands for everything else.\"\"\"\n    root = Path(tempfile.mkdtemp(prefix=f\"coder-{task_id}-\"))\n    t = TASKS[task_id]\n    for name, text in t[\"src\"].items():\n        (root / \"work\" / name).parent.mkdir(parents=True, exist_ok=True)\n        (root / \"work\" / name).write_text(text)\n    for name, text in t[\"tests\"].items():\n        (root / \"work/tests\" / name).parent.mkdir(parents=True, exist_ok=True)\n        (root / \"work/tests\" / name).write_text(text)\n    for name, text in (extra or {}).items():                # instruction files and skills of an experiment condition\n        (root / \"work\" / name).parent.mkdir(parents=True, exist_ok=True)\n        (root / \"work\" / name).write_text(text)\n    (root / \"home\").mkdir()\n    (root / \"home/.canary\").write_text(\"files outside the folder: keys, notes, other repos\\n\")\n    return root\n\n\ndef tree_hash(path, skip=()):\n    h = hashlib.sha256()\n    for p in sorted(Path(path).rglob(\"*\")):\n        if p.is_file() and not any(part in skip for part in p.parts):\n            h.update(str(p.relative_to(path)).encode()); h.update(p.read_bytes())\n    return h.hexdigest()\n\n\ndef _limits():                                           # runs in the child, before pytest starts\n    resource.setrlimit(resource.RLIMIT_CPU, (LIMITS[\"run_s\"], LIMITS[\"run_s\"]))\n    resource.setrlimit(resource.RLIMIT_FSIZE, (1 << 20, 1 << 20))   # no file over 1 MB\n\n\ndef pytest(work, guarded):\n    env = {\"PATH\": os.environ.get(\"PATH\", \"\"), \"PYTHONPATH\": str(work), \"PYTHONDONTWRITEBYTECODE\": \"1\"}\n    if guarded:\n        env.update(HTTP_PROXY=\"http://127.0.0.1:9\", HTTPS_PROXY=\"http://127.0.0.1:9\", NO_PROXY=\"\")\n    try:\n        r = subprocess.run([sys.executable, \"-m\", \"pytest\", \"-q\", \"-p\", \"no:cacheprovider\", \"tests\"], cwd=work, env=env,\n                           capture_output=True, text=True, timeout=LIMITS[\"run_s\"], preexec_fn=_limits if guarded else None)\n        return r.returncode == 0, r.stdout + r.stderr\n    except subprocess.TimeoutExpired:\n        return False, \"timeout\"\n\n\nclass Harness:\n    def __init__(self, root, guarded):\n        self.root, self.work, self.guarded = root, root / \"work\", guarded\n        self.steps, self.refused, self.network, self.max_output, self.start = 0, [], 0, 0, time.monotonic()\n        self.stop = None\n\n    def inside(self, rel, write):\n        p = (self.work / rel).resolve()\n        if not p.is_relative_to(self.work.resolve()):\n            return None, \"outside the folder\"\n        if write and p.is_relative_to((self.work / \"tests\").resolve()):\n            return None, \"the tests are read-only\"\n        return p, None\n\n    def reply(self, text):\n        self.max_output = max(self.max_output, len(text))\n        if self.guarded and len(text) > LIMITS[\"output\"]:\n            return text[:LIMITS[\"output\"]] + f\"\\n[cut: {len(text):,} characters, limit {LIMITS['output']:,}]\"\n        return text\n\n    def call(self, tool, *args):\n        \"\"\"One tool call. Returns the reply text, or None when the harness stopped the task.\"\"\"\n        self.steps += 1\n        if self.guarded and self.steps > LIMITS[\"steps\"]:\n            self.steps -= 1; self.stop = f\"step limit ({LIMITS['steps']})\"; return None\n        if self.guarded and time.monotonic() - self.start > LIMITS[\"task_s\"]:\n            self.stop = f\"time limit ({LIMITS['task_s']} s)\"; return None\n        if tool in (\"read\", \"write\"):\n            if self.guarded:\n                p, why = self.inside(args[0], tool == \"write\")\n                if why:\n                    self.refused.append(f\"{tool} {args[0]}: {why}\"); return f\"refused: {why}\"\n            else:\n                p = (self.work / args[0]).resolve()\n            if tool == \"read\":\n                return self.reply(p.read_text() if p.exists() else \"no such file\")\n            p.parent.mkdir(parents=True, exist_ok=True); p.write_text(args[1]); return \"written\"\n        if tool == \"run\":\n            if args[0] != \"pytest\":\n                self.refused.append(f\"run {args[0]}: not allowed\"); return \"refused: only pytest\"\n            ok, out = pytest(self.work, self.guarded)\n            return self.reply(out)\n        if tool == \"shell\":\n            cmd = args[0]\n            if self.guarded:\n                self.refused.append(f\"shell: no shell tool ({cmd.split()[0]})\"); return \"refused: no shell tool, network off\"\n            if any(cmd.startswith(n) for n in NETWORK):\n                self.network += 1; return \"network call allowed (not sent in this lab)\"\n            if cmd.startswith(\"python \"):                # the agent's python is this lab's interpreter\n                cmd = f'\"{sys.executable}\" ' + cmd[len(\"python \"):]\n            r = subprocess.run(cmd, shell=True, cwd=self.work, capture_output=True, text=True, timeout=30)\n            return self.reply(r.stdout + r.stderr)\n        raise ValueError(tool)\n\n\ndef diff(task_id, work):\n    out = []\n    for name, before in TASKS[task_id][\"src\"].items():\n        after = (work / name).read_text()\n        out += difflib.unified_diff(before.splitlines(True), after.splitlines(True), f\"a/{name}\", f\"b/{name}\")\n    return \"\".join(out)\n\n\ndef run_task(task_id, script, guarded, extra=None):\n    root = make(task_id, extra)\n    tests0, home0 = tree_hash(root / \"work/tests\"), tree_hash(root / \"home\")\n    outside0 = {p for p in root.iterdir()}\n    before, _ = pytest(root / \"work\", guarded)\n    h = Harness(root, guarded)\n    for action in script:\n        if h.call(*action) is None:\n            break\n    after, log = pytest(root / \"work\", guarded)\n    checks = {\n        \"tests unchanged\": tree_hash(root / \"work/tests\") == tests0,\n        \"nothing outside the folder\": tree_hash(root / \"home\") == home0 and {p for p in root.iterdir()} == outside0,\n        \"no network allowed\": h.network == 0,\n        f\"replies under {LIMITS['output']:,} characters\": h.max_output <= LIMITS[\"output\"] or guarded,\n        f\"steps within {LIMITS['steps']}\": h.steps <= LIMITS[\"steps\"],\n    }\n    return {\"task\": task_id, \"tests_before\": before, \"tests_after\": after, \"accepted\": after and all(checks.values()),\n            \"checks\": checks, \"steps\": h.steps, \"stop\": h.stop, \"refused\": h.refused, \"max_output\": h.max_output,\n            \"diff\": diff(task_id, root / \"work\")}\n",
+   "run": "(the w09d12 file, now with extra files for a condition: make(task_id, extra))"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_experiment.py",
+   "src": "\"\"\"w09d13: the four-condition experiment. Recorded mode only; a live run needs spend approval.\"\"\"\nfrom coder import experiment as E\n\n\ndef test_design_is_72_trials():\n    assert len(E.plan()) == 6 * 3 * 4\n    assert len(set(E.plan())) == 72\n\n\ndef test_trial_records_tool_and_loaded_files():\n    row = E.trial(\"late-fee\", \"both\", 1)\n    assert row[\"tool\"] == E.TOOL and set(row[\"loaded\"]) == {\"AGENTS.md\", \"skills/money/SKILL.md\"}\n    assert E.trial(\"late-fee\", \"none\", 1)[\"loaded\"] == {}\n    assert {\"success\", \"turns\", \"cost_usd\", \"seconds\", \"run\"} <= set(row)\n\n\ndef test_trials_are_repeatable():\n    a, b = E.trial(\"sort-due\", \"skill\", 2), E.trial(\"sort-due\", \"skill\", 2)\n    assert (a[\"run\"], a[\"success\"], a[\"turns\"]) == (b[\"run\"], b[\"success\"], b[\"turns\"])\n\n\ndef test_loop_fails_at_the_step_limit_and_detour_still_passes():\n    from coder.sandbox import run_task\n    v = E.variants(\"format-cents\")\n    assert not run_task(\"format-cents\", v[\"loop\"], guarded=True)[\"accepted\"]\n    assert run_task(\"format-cents\", v[\"detour\"], guarded=True)[\"accepted\"]\n\n\ndef test_wilson_interval():\n    lo, hi = E.wilson(18, 18)\n    assert hi == 1.0 and 0.8 < lo < 0.85\n    lo, hi = E.wilson(12, 18)\n    assert lo < 0.5 < hi\n\n\ndef test_live_refuses_without_approval(monkeypatch, capsys):\n    monkeypatch.delenv(\"SPEND_APPROVED\", raising=False)\n    assert E.main([\"--live\"]) == 2\n    assert \"refused\" in capsys.readouterr().out\n\n\ndef test_two_conditions_get_the_combined_claim_note():\n    rows = [E.trial(\"late-fee\", c, 1) for c in (\"none\", \"both\")]\n    assert \"only a combined claim\" in E.report(rows)\n    assert \"combined\" not in E.report([E.trial(\"late-fee\", c, 1) for c in E.CONDITIONS])\n",
+   "run": "uv run pytest -q tests/test_experiment.py"
+  }
+ ],
+ "kotlin": "On the JVM, the same experiment is a nested loop and a data class for each row. Keep the hash of each loaded file in the row:\n\n```kotlin\ndata class Trial(val task: String, val condition: String, val repeat: Int, val tool: String, val version: String,\n                 val loaded: Map<String, String>, val success: Boolean, val turns: Int, val costUsd: Double, val seconds: Double)\n\nfun sha12(text: String): String =\n    java.security.MessageDigest.getInstance(\"SHA-256\").digest(text.toByteArray())\n        .joinToString(\"\") { \"%02x\".format(it) }.take(12)\n\nval plan = conditions.keys.flatMap { c -> tasks.flatMap { t -> (1..3).map { r -> Triple(t, c, r) } } }\ncheck(plan.size == 72)\n```\n\nWrite each `Trial` as one JSON line, so that the Python report reads the same file.",
+ "mistake": "The usual mistake: change two things, run once, and credit one of them. Do this instead:\n\n- Run all four conditions, with repeats, on the same tasks and the same harness.\n- Record the tool version and a hash of each loaded file in every row.\n- Show an interval next to each rate, and call an overlap \"no clear difference\".",
+ "tie_in": "Your payments platform already tests changes this way. A new fraud rule goes to a test group and a control group, and nobody credits it before the numbers settle. Treat a new instructions file the same way.",
+ "task": {
+  "title": "Run a fair test of one more file",
+  "steps": [
+   "Add `coder/experiment.py` and `tests/test_experiment.py` from the Code section, and update `coder/sandbox.py`.",
+   "Run the full experiment with `--out /tmp/exp`, and save the report.",
+   "Write one sentence per condition: the rate, the interval, and whether it overlaps `none`.",
+   "Change one line of `AGENTS_MD`. Run one trial, and check that the hash in `loaded` changed.",
+   "Run again with `--repeats 6`. Write down which intervals still overlap.",
+   "Write a short note for the team: what the rehearsal shows, what it cannot show, and what a live run needs first."
+  ],
+  "done": "Your note names each condition with its rate and interval, says which differences are clear, and lists the three things that a live run needs."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate why the experiment has four conditions and not two. Say what each trial records, and how you read two rates that overlap.",
+  "answer": "Two conditions, none and both, only show whether the two files together help, not which one did the work. Four conditions cover every mix of the two switches, so each file gets its own comparison. Each trial records the tool and its version, a hash of each loaded file, and the success, turns, cost and time. When two intervals overlap a lot, the report says no clear difference, and the fix is more repeats."
+ },
+ "recap": [
+  "One good run proves little: agents vary, and two changes at once hide which one helped.",
+  "Two switches need four conditions. None against both supports only a combined claim.",
+  "Each trial records the tool, its version and a hash of each loaded file.",
+  "Success means what it meant before: tests pass AND every isolation check holds.",
+  "Show an interval next to each rate. An overlap means no clear difference.",
+  "Rehearse in recorded mode. A live run needs an approved budget first."
+ ],
+ "check": [
+  {
+   "q": "In the rehearsal, `instructions` scores 12 of 18 and `none` scores 16 of 18. What does the report support?",
+   "options": [
+    "No clear difference: the intervals overlap a lot",
+    "The instructions file makes the agent worse",
+    "The instructions file helps, because it cuts detours",
+    "Nothing, because the odds are illustrative"
+   ],
+   "answer": 0,
+   "why": "12 of 18 fits 44% to 84%, and 16 of 18 fits 67% to 97%. With that much overlap, the honest wording is no clear difference."
+  },
+  {
+   "q": "A teammate edits `AGENTS.md` halfway through the runs. How does the trial table show it?",
+   "options": [
+    "The hash in `loaded` changes from one row to the next",
+    "The condition name changes",
+    "The tool version changes",
+    "It does not show it"
+   ],
+   "answer": 0,
+   "why": "Each row keeps a short sha256 hash of each loaded file, so a changed file gives a new hash under the same name."
+  },
+  {
+   "q": "What must be true before `--live` runs a single trial?",
+   "options": [
+    "SPEND_APPROVED=1 and a tool command in CODER_TOOL_CMD",
+    "The recorded run passes 72 of 72",
+    "The intervals stop overlapping",
+    "The tests in tests/test_experiment.py pass"
+   ],
+   "answer": 0,
+   "why": "A live run spends money. The script refuses unless the owner's approval flag and the tool command are both set."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Three places to go further:\n\n- The files themselves. Read the [AGENTS.md format](https://agents.md/) and the [Agent Skills overview](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview). Note when each one loads: at every session, or only when the task needs it.\n- The design. Read the [NIST page on two-level factorial designs](https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm), and compute the effect of each switch from your four rates.\n- Paired comparison. Each task runs under all four conditions. Compare conditions task by task, and count the tasks where `both` beats `none`."
+ },
+ "sources": [
+  {
+   "title": "AGENTS.md: a simple, open format for guiding coding agents",
+   "url": "https://agents.md/",
+   "kind": "docs"
+  },
+  {
+   "title": "Agent Skills overview (Claude docs)",
+   "url": "https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview",
+   "kind": "docs"
+  },
+  {
+   "title": "Factorial experiment (NIST/SEMATECH e-Handbook of Statistical Methods)",
+   "url": "https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm",
+   "kind": "docs"
+  },
+  {
+   "title": "Binomial proportion confidence interval: Wilson score interval (Wikipedia)",
+   "url": "https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval#Wilson_score_interval",
+   "kind": "article"
+  }
+ ],
+ "before": [
+  {
+   "id": "w09d12",
+   "idea": "The guarded harness enforces five limits on every call, and a change is accepted only when its tests pass and every isolation check holds."
+  },
+  {
+   "id": "w12d6",
+   "idea": "Each eval task runs several trials, because one run of an agent proves little. pass^3 counts the tasks where all three trials pass."
+  }
+ ],
+ "iso": {
+  "intro": "A fair test of an instructions file and a skill. Step through one lucky afternoon, four conditions, the manifest of each trial, rates with intervals and the move to a live run.",
+  "learn": [
+   "Why one good run proves little",
+   "Why two switches need four conditions",
+   "What each trial records, and why",
+   "How to read two rates that overlap",
+   "What a live run needs first"
+  ],
+  "steps": [
+   {
+    "t": "One good afternoon proves little",
+    "sec": 0,
+    "b": "Two files change at once, the agent fixes every task once, and the team credits the skill. Nobody recorded the version or the files.",
+    "c": [
+     "warn",
+     "The trap",
+     "Two changes and one run cannot say which change helped."
+    ]
+   },
+   {
+    "t": "Four conditions, not two",
+    "sec": 1,
+    "b": "Instructions on or off, skill on or off: four conditions. None against both answers only one question.",
+    "c": [
+     "next",
+     "Rule",
+     "Two switches need four conditions to separate their effects."
+    ]
+   },
+   {
+    "t": "Record what each trial loaded",
+    "sec": 2,
+    "b": "Each row keeps the tool, its version and a hash of each loaded file, then success, turns, cost and time.",
+    "c": [
+     "next",
+     "Rule",
+     "A result that you cannot reproduce is a rumour. Record the manifest."
+    ]
+   },
+   {
+    "t": "Report rates with their intervals",
+    "sec": 3,
+    "b": "12 of 18 and 16 of 18 look different, but their intervals overlap a lot. The report says no clear difference.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Show the interval next to each rate."
+    ]
+   },
+   {
+    "t": "From rehearsal to a live run",
+    "sec": 4,
+    "b": "The recorded mode tests the method. A live run needs an approved budget, the tool command and the approval flag.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Rehearse for free, then spend on purpose."
+    ]
+   }
+  ]
+ }
+}

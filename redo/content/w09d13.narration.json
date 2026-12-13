@@ -1,0 +1,24 @@
+{
+ "chapters": [
+  {
+   "title": "One good afternoon",
+   "text": "Keep this question in mind for the whole lesson. Your coding agent does better after a change. How do you know the change did it? ...\n\nPicture a teammate who adds two files to the repo. One holds the house rules. The other is a skill for money: integer cents, Decimal rates, round half up. The next afternoon, the agent fixes every task. And the teammate writes in the chat: the skill works.\n\nMaybe. But three things nag at me. The agent varies from run to run, so one good afternoon can be luck. Two files changed, not one, so which one helped? And nobody wrote down which version of the tool ran, or which files it actually loaded.\n\nSo in this lesson, we run a small, fair experiment. Same six tasks, same guarded harness, four conditions and three repeats. Seventy-two trials. We start in recorded mode. A behaviour model picks one recorded run for each trial, with odds from a table in the code. So the method is real, and the numbers are a rehearsal."
+  },
+  {
+   "title": "Four conditions, not two",
+   "text": "The experiment has two switches. The instructions file, on or off. And the skill, on or off.\n\nTwo switches give four mixes. None. Instructions only. Skill only. And both. Each mix is a condition, and each condition runs the six tasks three times.\n\nWhy four and not two? The cheap test runs only none and both. It answers exactly one question: do the two files help together? It cannot tell you which file did the work. Maybe the skill carried everything, and the rules did nothing. Maybe the reverse. With only two conditions, you cannot know.\n\nFour conditions answer three questions at once. Does the instructions file help? Does the skill help? And does the pair do more than each alone? Statisticians call this a factorial design. I call it the smallest honest experiment for two changes."
+  },
+  {
+   "title": "Record what each trial loaded",
+   "text": "A result that you cannot reproduce is a rumour. So each trial writes one row, with a small manifest.\n\nThe tool name, and its version. The condition. And a short hash of each file that the trial loaded.\n\nThe hash matters more than it looks. Suppose a teammate edits the house rules on Tuesday. Wednesday's runs load a different file, under the same name. Without the hash, you mix two experiments into one rate, and nobody notices. With the hash in each row, the change jumps out.\n\nThen the row adds the result. Success, turns, cost and seconds. And success means what it meant before: the tests pass, and every isolation check holds. A green suite alone still proves nothing."
+  },
+  {
+   "title": "Rates with their intervals",
+   "text": "Now the report. The skill and both score eighteen of eighteen. None scores sixteen of eighteen. And instructions scores twelve, the lowest.\n\nSo, did the house rules make the agent worse? Slow down. Look at the intervals.\n\nWith eighteen trials, twelve of eighteen fits a true rate anywhere from about forty-four to eighty-four percent. Sixteen of eighteen fits sixty-seven to ninety-seven. Those ranges overlap a lot. And in this rehearsal, the odds of a loop are the same for none and instructions. The gap is pure noise.\n\nSo two habits. Show the interval next to every rate. And when two intervals overlap a lot, say no clear difference, not worse. In this run, the clearest lead is somewhere else: both uses the fewest turns, and costs the least."
+  },
+  {
+   "title": "From rehearsal to a live run",
+   "text": "The recorded mode tests the method: the plan, the harness, the manifest and the report. It says nothing about a real tool. The odds came from a table that we wrote.\n\nA live run needs three things first. A budget that the owner approves, because seventy-two runs of a coding agent cost real money. The tool command. And the approval flag, which the script checks before it starts. Without them, live mode refuses, and no trial runs.\n\nThen keep everything else the same. Same tasks, same harness, same checks, same report. Record the version from the tool itself. And if the intervals still overlap, add repeats, not conditions.\n\nThe moral of the story: change one thing at a time, or test every mix. Record what ran. Put an interval next to every rate. And write down a result even when it says no clear difference. That result saves the next team an afternoon."
+  }
+ ]
+}

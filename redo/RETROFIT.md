@@ -257,4 +257,7 @@ The plan is redo/UPGRADE_PLAN.md (owner decisions D1 to D7). Task ids (1.1, 2.4,
     - 6.7 redo/PILOT.md: script and timing sheet, PENDING until the owner names learners.
     - Found and fixed: no lesson shipped evals/runcheck.py (imported from w07d7 on) or helper/spend.py (from w13d1 on), so a learner who copied the code got an import error. redo/pipeline/importcheck.py now checks every local import in every code box.
     - Known: some code boxes are lesson-stage versions that later lessons extend (w13d1 main.py, w13d7 ship_check.py, w14d7 interviewer.py); importcheck checks imports, not equality.
-15. Next: Phase 7 optional lessons (D5), when the owner selects them. The pilot and the media wave stay open.
+15. Phase 7 started (owner, 2026-12-13: "Yes, start Phase 7"). Optional lessons go in a new appendix-like section, Optional extras (week 16, letter E, lessons E1 to E9), outside the core count and time. build_page, landing, sitepages, timebudget and importcheck read a section's `letter` and `label`.
+    - 7.1 w13d9 Protect the hosted helper: labs helper/identity.py (test identity provider, verify), protected.py (RULES, owner and fresh sign-in checks, audit, SQLite state), protected_starter.py, protected_check.py (10 cases: reference 10, starter 3), HOSTING.md (untested hosted behaviour), tests/test_protected.py (14). Lesson, tour, Listen and stage on main; diagcheck clean. Video pending (D3).
+    - Next: 7.2 w09d12 coding agent, then 7.3 to 7.9 in plan order. 7.10 Kotlin and 7.11 maintenance after the lessons.
+    - Also 2026-12-13 (owner): titles always use the text font (Inter default, Mali no longer preloaded); "from zero" is a light Great Vibes signature with an accent swash. Live at the --rebuild after 41f73016.
