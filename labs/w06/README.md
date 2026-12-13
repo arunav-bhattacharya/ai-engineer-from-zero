@@ -15,6 +15,7 @@ Before you start: the bot from the RAG basics section works (`uv run python -m r
 | w06d7 Review | `w06/check_mini_rag.py`, `w06/mini_rag_ref.py` (write your own `w06/mini_rag.py`) | `uv run python w06/check_mini_rag.py` |
 | w06d8 Frameworks | `fw/setup_envs.sh`, `fw/lc_rag.py`, `fw/li_rag.py`, `fw/compare.py`, `w06/li_defaults.py` | `zsh fw/setup_envs.sh` (once: creates `envs/langchain` and `envs/llamaindex`)<br>`uv run --project envs/langchain python -m fw.lc_rag "When does AutoPay run?"`<br>`uv run --project envs/llamaindex python -m fw.li_rag "When does AutoPay run?"`<br>`uv run python -m fw.compare` |
 | w06d9 RAG beyond text | `rag_sql/make_db.py`, `rag_sql/guard.py`, `rag_sql/ask_sql.py`, `rag_sql/gold.jsonl`, `rag_sql/eval_sql.py`, `w06/topk_total.py`, `w06/wall_test.py`, `w06/table_chunks.py`, `w06/caption.py` | `uv add sqlglot` (once)<br>`uv run python -m rag_sql.make_db`<br>`uv run python -m rag_sql.eval_sql`<br>`uv run python w06/wall_test.py` |
+| w06d10 Fresh answers | `rag/fresh_events.jsonl`, `rag/ingest_events.py`, `rag/acl_search.py`, `rag/cache_starter.py`, `rag/cache_probe.py`, `w06/threshold_sweep.py` | `uv run python -m rag.ingest_events`<br>`uv run python -m rag.cache_probe rag.cache_starter` (the starter leaks)<br>`uv run python -m rag.cache_probe`<br>`uv run python w06/threshold_sweep.py`<br>No model and no network: toy embeddings by default |
 
 Notes:
 
