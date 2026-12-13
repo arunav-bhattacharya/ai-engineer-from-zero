@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "A release that goes wrong",
+   "text": "A question to keep in mind for this whole lesson. Your new version does something wrong with money. What is the first thing you do? ...\n\nPicture the bill-pay helper on Cloud Run. It runs version one point oh. Now version one point one goes out, with a new billing client, to a quarter of the traffic.\n\nThe new client has one bad line. It reads the bill in cents as if it were dollars. So a bill of eighty-four dollars and twenty cents becomes eight thousand four hundred and twenty dollars.\n\nWhy only a quarter? That is a canary. If the new version is bad, a quarter of the users see it, and not all of them. The name comes from the old coal mines, where a small bird warned the miners of bad air before it reached them.\n\nAnd here is the nasty part. That amount is under the ten-thousand-dollar limit. So the money rules let it through, and a payment request goes into the list. Only a check of the result itself sees it. At its next look, ten seconds after the release, that check raises an alert.\n\nIn this lesson, we practise the response on a drill. It runs on your Mac, offline, on a fixed clock, with requests that arrive while you work."
+  },
+  {
+   "title": "Stop the harm first",
+   "text": "Most people say, roll back. And they move the traffic back to the old version. Fine. But that change takes thirty seconds to reach every instance. And the requests do not wait for you.\n\nIn the drill, the starter does exactly that. In those thirty seconds, a quarter of the requests still reach the new version. Three more wrong payment requests arrive.\n\nSo the runbook starts somewhere else. It starts with the kill switch. That is one setting, and every version reads it on each request. When it is on, the helper proposes no payment. It still answers questions, so nobody sees an error page. One second later, the harm stops.\n\nWhere does the switch live? In a settings store. Not in an environment variable. On Cloud Run, a change to the configuration makes a new revision. That is a deploy, and a deploy is the slow step that you wanted to avoid."
+  },
+  {
+   "title": "Go back to the last good version",
+   "text": "Now the restore. On Cloud Run, each deploy makes a revision, and a revision never changes after that. So the old version is still there, exactly as it was. You send all the traffic to it.\n\nKeep the bad revision. It gets no traffic, so it does no harm. And tomorrow, you can debug it from the same image.\n\nOne detail catches teams here. Your rollback pins the traffic to the old revision. Later deploys follow that split, until you send traffic to the latest revision again. So after the fix, the next release needs that step on purpose."
+  },
+  {
+   "title": "Clean up and repair",
+   "text": "The traffic is back. Are we done? ... Not yet. The release added more than a revision. It added a tag called canary, and a scheduled job that calls the new code. Both still point at the bad revision. So they go.\n\nThen the data. The bad revision proposed one payment before the alert. It waits for approval, like every payment request in this helper. So no money moved, and you cancel it. Leave the good requests alone.\n\nAnd how do you know that you got everything? You compare inventories. Save one before every release: revisions, traffic, tags, settings and jobs. After the recovery, compare the two. Every difference needs a reason. Here, exactly one has a reason: the bad revision, kept with no traffic. On Cloud Run, one command writes the whole service out as a file before the release. Keep that file next to the release notes, and the comparison takes a minute."
+  },
+  {
+   "title": "Test, resume, record",
+   "text": "Now test the restored version, with the same two cases as every deploy. They are test calls, so they write nothing, and they work while the switch is on.\n\nIf a test fails, stop. Payments stay paused while you find out why. If both pass, turn the switch off, and payments start again.\n\nThen write the number down. The recovery time runs from the alert to the resume. In this drill, it is forty-one seconds. Where do they go? One second for the switch. Thirty for the traffic change. Four for the tag and the job, one to cancel the bad request, four for the tests, and one to resume. So the traffic change is most of it, and that is the step the kill switch protects you from. A recovery that starts with the traffic change looks just as fast on paper. But in those thirty seconds, the harm goes on. After a few drills, you know what normal looks like, and a slow step stands out."
+  },
+  {
+   "title": "Your turn",
+   "text": "Now you finish the recovery. Copy the starter, and do the steps in order. The kill switch first. Then the traffic, the tag and the job, the bad request, and the tests. Resume last, and return the record.\n\nRun the drill after each piece, and watch the count go up. You are done at seven of seven. Then save the inventories, run the cleanup check, and add your line to the drill log."
+  },
+  {
+   "title": "Wrap up",
+   "text": "So, back to the question from the start. Your new version does something wrong with money. What is the first thing you do? ... Stop new actions. The kill switch works in a second, and everything else takes longer.\n\nThe pictures to keep: the switch first, then the old revision with all the traffic. Clean up what the release added, and cancel what it wrote. Test, then resume, then write the time down.\n\nThanks for your time on this one. Next, we write the README, and this runbook becomes part of the evidence."
+  }
+ ]
+}

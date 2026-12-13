@@ -1,0 +1,113 @@
+{
+ "lesson": "w13d10",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w13d10.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "The helper runs version 1.0.0. Now version 1.1.0 goes out with a new billing client, to a quarter of the traffic."
+    },
+    {
+     "text": "The new client reads the bill in cents as dollars. So a bill of $84.20 becomes $8,420.00.",
+     "say": "The new client reads the bill in cents as dollars. So a bill of eighty-four dollars twenty becomes eight thousand four hundred and twenty dollars."
+    },
+    {
+     "text": "That amount is under the $10,000 limit, so the money rules let it through. A payment request goes into the list.",
+     "say": "That amount is under the ten-thousand-dollar limit, so the money rules let it through. A payment request goes into the list."
+    },
+    {
+     "text": "At the next check, ten seconds after the release, the result check sees the wrong amount. It raises an alert, and the recovery clock starts."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A wrong result can pass every limit. Only a check of the result itself catches it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Moving the traffic back takes thirty seconds. New requests arrive, and a quarter of them still reach the new version."
+    },
+    {
+     "text": "The starter moves the traffic first. In those thirty seconds, three more wrong payment requests arrive."
+    },
+    {
+     "text": "So the runbook starts with the kill switch. It is one setting, and every version reads it."
+    },
+    {
+     "text": "One second later, no version proposes a payment. Questions still get answers."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Stop new actions first. Moving the traffic takes time, and the harm goes on until it is done."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Each deploy made a revision, and a revision never changes. So the old version is still there, exactly as it was."
+    },
+    {
+     "text": "The router now sends all traffic to the old revision. The change reaches every instance after thirty seconds."
+    },
+    {
+     "text": "The new revision stays, with no traffic, so the team can debug it later."
+    },
+    {
+     "text": "Watch one detail. The traffic is now pinned to the old revision, so the next release needs an extra step."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Restore the last good revision. Keep the bad one with no traffic, so that you can debug it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The release added two things: a tag called canary, and a scheduled job. Both point at the bad revision."
+    },
+    {
+     "text": "The runbook removes the tag and deletes the job. The bad revision keeps no way in."
+    },
+    {
+     "text": "Then it cancels the payment request that the bad revision made. It leaves the good requests alone."
+    },
+    {
+     "text": "Last, it compares the inventory with the one saved before the release. Only the kept revision differs."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Save the inventory before each release. After the recovery, every difference needs a reason."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now the tests run again, on the restored version. They are test calls, so they write nothing."
+    },
+    {
+     "text": "Both tests pass. Only then does the kill switch go off, and payments start again."
+    },
+    {
+     "text": "The recovery time runs from the alert to the resume. In this drill, it is forty-one seconds."
+    },
+    {
+     "text": "The drill writes one line in the runbook log. Next time, you know what normal looks like."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Resume only after the tests pass, and write the recovery time down."
+   ]
+  }
+ ]
+}

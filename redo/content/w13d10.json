@@ -1,0 +1,371 @@
+{
+ "id": "w13d10",
+ "title": "Roll back a bad release",
+ "minutes": 40,
+ "goal": "By the end, you can roll back a bad release in a fixed order and prove that the service is clean. You stop new actions first, restore the last good version, repair the data and repeat the tests. Then you compare the inventories and record the recovery time.",
+ "guess": {
+  "q": "Your new version proposes $8,420.00 for an $84.20 bill, on a quarter of the traffic. A traffic change takes 30 seconds. What do you do first?",
+  "options": [
+   "Move all traffic back to the old version, because that takes the bad code out of the path",
+   "Turn on the kill switch for payment proposals, then move all traffic to the old version",
+   "Delete the new revision at once, because a deleted revision gets no more traffic from users",
+   "Fix the bug and deploy a new version, because a fix forward is quicker than any rollback"
+  ],
+  "answer": 1,
+  "why": "The traffic change takes 30 seconds, and new requests arrive all the time. The kill switch stops new payment proposals in one second, on every version."
+ },
+ "terms": [
+  {
+   "term": "Release",
+   "plain": "A new version that you put in front of users. A release adds a revision, and often a tag, a setting or a job."
+  },
+  {
+   "term": "Revision",
+   "plain": "One deployed version of the service. On Cloud Run, a revision never changes after the deploy."
+  },
+  {
+   "term": "Canary",
+   "plain": "A release to a small share of the traffic first, so a fault reaches a few users and not all of them."
+  },
+  {
+   "term": "Kill switch",
+   "plain": "One setting that every version reads. When it is on, the helper proposes no payment and still answers questions."
+  },
+  {
+   "term": "Inventory",
+   "plain": "A list of what the service holds: revisions and their traffic, tags, settings and jobs. Save one before each release."
+  },
+  {
+   "term": "Recovery time",
+   "plain": "The time from the alert to the moment that the service works normally again. Its usual short name is time to recover."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A release that goes wrong",
+   "body": "In w13d3, you deployed the helper to Cloud Run. It runs version 1.0.0, and users ask it about their bills. Now version 1.1.0 is ready. It has a new billing client, and its tests passed on your Mac.\n\nYou release it to a quarter of the traffic first. That is a canary. The new client has one bad line: it reads the amount due in cents as dollars. So the bill of $84.20 becomes $8,420.00.\n\nLook at what stops it and what does not. The money rules in `helper/payments.py` allow up to $10,000. So $8,420.00 passes every limit, and a payment request goes into the list. Only a check of the result itself sees the problem: the amount must equal the amount due. That check looks at the new replies every ten seconds. The first wrong reply comes 4 seconds after the release, and the alert comes at 10 seconds.\n\nWhat now? Most people say, \"Roll back.\" That is right, but a rollback is several steps. Their order decides how much harm gets through. **Practise the steps before you need them, on a drill that tells you the truth.**\n\nIn this lesson, we run that drill offline. `helper/drill.py` keeps a local model of a hosted service on a fixed clock. Synthetic requests arrive all the time while each step takes time, as on a real service. No hosted account and no key are needed.",
+   "refs": [
+    {
+     "title": "Rollbacks, gradual rollouts, and traffic migration (Cloud Run docs)",
+     "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run the drill with the starter",
+    "minutes": 4,
+    "steps": [
+     "Add the files from The code to `helper/`.",
+     "Run `uv run python -m helper.drill --recover helper.rollback_starter`.",
+     "Read the line `alert` and the line `traffic:` under it."
+    ],
+    "expect": "The alert comes 10 s after the release. The starter passes 1 of 7 checks. The line `traffic:` shows 4 proposals from `helper-00002`, the bad revision."
+   }
+  },
+  {
+   "h": "Stop the harm first",
+   "body": "The starter does what most people do first. It moves the traffic back to the old version. On the drill, that change takes 30 seconds, because a traffic change takes time to reach every instance. The Cloud Run docs say that traffic changes are not instant, too.\n\nNew requests arrive in those 30 seconds. A quarter of them still reach the bad revision. So three more wrong payment requests arrive while the starter waits.\n\nThe runbook starts with a different step: the kill switch. It is one setting, and every version reads it on each request. When it is on, the helper proposes no payment. It still answers questions, so users are not left with an error page. The switch takes effect in one second, on every revision at once.\n\nWhere does the switch live? Keep it in a settings store that every revision reads. An environment variable is the wrong place on Cloud Run. A change to the configuration of a service makes a new revision ([revisions in the Cloud Run docs](https://docs.cloud.google.com/run/docs/managing/revisions)). That is a deploy, and a deploy is the slow step that you want to avoid.\n\n**Stop new actions first. Then fix the path at the speed that the platform allows.**",
+   "refs": [
+    {
+     "title": "Manage revisions (Cloud Run docs)",
+     "url": "https://docs.cloud.google.com/run/docs/managing/revisions",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Count the late proposals",
+    "minutes": 3,
+    "steps": [
+     "Run the starter drill again.",
+     "Read the check `stop new actions`."
+    ],
+    "expect": "FAIL. The kill switch is never used, and 3 new proposals come from `helper-00002` after the alert. All three arrive during the 30-second traffic change."
+   }
+  },
+  {
+   "h": "Go back to the last good version",
+   "body": "Now restore the old version. On Cloud Run, each deploy makes a revision, and a revision never changes after that. So the last good version is still there, exactly as it was. To go back, you send all traffic to it:\n\n`gcloud run services update-traffic bill-pay-helper --region \"$REGION\" --to-revisions GOOD_REVISION=100`\n\nThe drill does the same with `svc.set_traffic({good: 100})`. Keep the bad revision. It gets no traffic, so it does no harm, and you can debug it later from the same image.\n\nHow did the release start? The runbook deploys a new version with no traffic and a tag: `gcloud run deploy ... --no-traffic --tag canary`. The tag gives the new revision its own address for tests. Then `update-traffic` gives it a small share.\n\nOne detail catches teams after a rollback. Your `--to-revisions` command pins the traffic to the old revision. The Cloud Run docs say that later deploys follow that split until you send traffic to the latest revision again, with `--to-latest`. So the next release, after the fix, needs that step on purpose.",
+   "refs": [
+    {
+     "title": "Roll back to a prior revision (Cloud Run docs)",
+     "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "See the split in the drill",
+    "minutes": 3,
+    "steps": [
+     "Open `helper/release.py`, and read `Service.route()` and `Service.set_traffic()`.",
+     "Run `uv run python -m helper.drill --fault none`."
+    ],
+    "expect": "With a good release, no wrong result comes in 120 s, and the drill promotes `helper-00002` to 100%. The `route()` method gives each revision a run of buckets from 0 to 99."
+   }
+  },
+  {
+   "h": "Clean up and repair",
+   "body": "The traffic is back, but the release added more than a revision. It added a tag called `canary` and a scheduled job, `reminder-sweep`, that calls the new code. Both still point at the bad revision. In the drill, the tag gives the bad revision an address, and the job keeps it at work.\n\nSo the runbook removes them. On Cloud Run, `update-traffic --remove-tags canary` takes the tag away. A scheduled job goes away in the scheduler that you use.\n\nThen repair the data. The bad revision proposed `REQ-9` for $8,420.00 before the alert. It waits for approval, as every payment request does since w08d7. So nothing moved yet, and you cancel it. Leave the requests from the good revision alone, because they are correct.\n\nHow do you know that you got everything? Compare inventories. Save one before every release. On Cloud Run, `gcloud run services describe bill-pay-helper --format export > before.yaml` writes the service as YAML. After the recovery, `helper/cleanup_check.py` compares the two. Every difference is a problem, except the ones that you allow by name. Here, one difference has a reason: the bad revision, kept at 0%.",
+   "refs": [],
+   "try": {
+    "title": "Compare two inventories",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python -m helper.drill --save /tmp/drill`.",
+     "Run `uv run python -m helper.cleanup_check /tmp/drill/before.json /tmp/drill/after.json`.",
+     "Run it again with `--allow revisions.helper-00002=0` at the end."
+    ],
+    "expect": "The first run finds 1 difference: the kept revision. The second run prints `inventories match`, because you allowed that revision with 0% traffic. This works after you finish your task."
+   }
+  },
+  {
+   "h": "Test, resume, record",
+   "body": "The path is clean, so test it. `release.smoke()` runs the same two cases as every deploy: the amount in an answer, and the amount in a proposal. They run as test calls that write nothing, so they work while the kill switch is on.\n\nIf a test fails, stop. The old version is broken too, or something else changed, and payments stay paused while you find out. If both pass, turn the kill switch off. Payments start again.\n\nNow write the number down. The recovery time runs from the alert to the resume. In the reference drill, it is 41 seconds:\n\n- 1 second for the kill switch\n- 30 seconds for the traffic change\n- 4 seconds for the tag and the job\n- 1 second to cancel `REQ-9`\n- 4 seconds for the tests, and 1 second to resume\n\nThe runbook sets a limit of 300 seconds. The drill log in `RUNBOOK.md` gets one line for each drill. After a few drills, you know what normal looks like, and a slow step stands out.\n\nWe started with a bad release that passed every limit. Now the harm stops in one second, the old version comes back, and the inventory proves that nothing stays behind. Next, in w13d4, the README can point to this runbook as part of the evidence.",
+   "refs": [],
+   "try": {
+    "title": "Read your recovery time",
+    "minutes": 3,
+    "steps": [
+     "Finish your task, so that `helper/rollback.py` passes.",
+     "Run `uv run python -m helper.drill`, and read the last two lines."
+    ],
+    "expect": "`7 of 7 checks pass`, then the runbook log line: found 10 s after the release, recovery 41 s, 1 request cancelled."
+   }
+  }
+ ],
+ "analogy": "A rollback works like a kitchen with a bad batch of sauce. A cook finds that the new sauce is wrong. The first call is to stop orders for that dish, at once, at the pass. Then the kitchen goes back to the old recipe and throws out the bad batch. It checks the plates that went out, tastes the old sauce again, and opens the dish for orders. Someone writes down how long the dish was off the menu. Map it part by part. The stop on orders is the kill switch, and the old recipe is the last good revision. The plates that went out are the open payment requests. The taste is the repeat test, and the time off the menu is the recovery time. The picture breaks at one point. A kitchen cannot take back a plate that a guest ate. A payment request waits for approval, so you can still cancel it.",
+ "diagram": "<svg viewBox=\"0 0 520 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Users reach a router. The router splits traffic between the old version and the new version. Both reach a kill switch in front of the payment requests. The recovery steps run in order: stop, restore, clean, test, resume.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Stop the harm, then go back</text><rect class=\"bx\" x=\"8\" y=\"96\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"48\" y=\"122.5\" font-size=\"13\" text-anchor=\"middle\">Users</text><rect class=\"bxp\" x=\"116\" y=\"96\" width=\"84\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"158\" y=\"122.5\" font-size=\"13\" text-anchor=\"middle\">Router</text><line class=\"ln\" x1=\"88\" y1=\"118\" x2=\"114\" y2=\"118\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"232\" y=\"44\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"280\" y=\"68.5\" font-size=\"13\" text-anchor=\"middle\">old: 75%</text><rect class=\"bxo\" x=\"232\" y=\"152\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"280\" y=\"176.5\" font-size=\"13\" text-anchor=\"middle\">new: 25%</text><line class=\"ln\" x1=\"200\" y1=\"110\" x2=\"230\" y2=\"72\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"200\" y1=\"126\" x2=\"230\" y2=\"164\" marker-end=\"url(#ar)\"/><rect class=\"bxp\" x=\"360\" y=\"96\" width=\"76\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"398\" y=\"115\" font-size=\"12\" text-anchor=\"middle\">Kill</text><text class=\"tk\" x=\"398\" y=\"130\" font-size=\"12\" text-anchor=\"middle\">switch</text><line class=\"ln\" x1=\"328\" y1=\"70\" x2=\"370\" y2=\"94\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"328\" y1=\"168\" x2=\"370\" y2=\"142\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"456\" y=\"96\" width=\"58\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"485\" y=\"115\" font-size=\"11\" text-anchor=\"middle\">Payment</text><text class=\"t\" x=\"485\" y=\"130\" font-size=\"11\" text-anchor=\"middle\">requests</text><line class=\"ln\" x1=\"436\" y1=\"118\" x2=\"454\" y2=\"118\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"232\" font-size=\"12\" text-anchor=\"middle\">1 stop actions   2 restore   3 clean up   4 repair</text><text class=\"ts\" x=\"260\" y=\"252\" font-size=\"12\" text-anchor=\"middle\">5 repeat the tests   6 resume   7 compare and record</text><text class=\"ts\" x=\"260\" y=\"282\" font-size=\"11\" text-anchor=\"middle\">recovery time: from the alert to the resume</text></svg>",
+ "diagram_caption": "The kill switch stops new payment proposals on every version at once. Then the router goes back to the old version, and the steps run in a fixed order up to the recovery time.",
+ "worked": {
+  "title": "One bad release, two recoveries",
+  "steps": [
+   {
+    "say": "The starter drill. The alert comes 10 seconds after the release. The starter moves the traffic and stops there.",
+    "code": "    -50 s  start      helper-00001 gets 100%\n    -30 s  deploy     helper-00002, tag canary\n    -30 s  job        reminder-sweep calls helper-00002\n     +0 s  traffic    helper-00001 75%, helper-00002 25%\n    +10 s  alert      request 27 on helper-00002 at +4 s: I proposed $8,420.00 to City Power. Approve it to pay.\n    +40 s  traffic    helper-00001 100%, helper-00002 0%\ntraffic: 55 requests, 10 wrong replies, 4 proposal(s) from helper-00002\n",
+    "lang": "text"
+   },
+   {
+    "say": "Count the proposals from `helper-00002`: four. One came before the alert. Three came during the 30-second traffic change."
+   },
+   {
+    "say": "The reference drill. The kill switch goes on one second after the alert, before the slow traffic change.",
+    "code": "    -50 s  start      helper-00001 gets 100%\n    -30 s  deploy     helper-00002, tag canary\n    -30 s  job        reminder-sweep calls helper-00002\n     +0 s  traffic    helper-00001 75%, helper-00002 25%\n    +10 s  alert      request 27 on helper-00002 at +4 s: I proposed $8,420.00 to City Power. Approve it to pay.\n    +11 s  pause      new payment proposals stop\n    +41 s  traffic    helper-00001 100%, helper-00002 0%\n    +43 s  untag      canary\n    +45 s  delete_job reminder-sweep\n    +46 s  cancel     REQ-9 $8,420.00 from helper-00002\n    +50 s  test       amount pass, proposal pass\n    +51 s  resume     payment proposals start again\ntraffic: 60 requests, 7 wrong replies, 1 proposal(s) from helper-00002\n",
+    "lang": "text"
+   },
+   {
+    "say": "The failure-case table. Each row is one check of `drill.py`, with the result of the starter and of the reference.",
+    "code": "check                         starter                                    reference\nstop new actions              FAIL: no kill switch, 3 new bad proposals   PASS: kill switch at +1 s, none\nrestore the previous version  PASS: helper-00001 gets 100%               PASS: the same\nrepair the data               FAIL: REQ-9 still pending                   PASS: REQ-9 cancelled\nrepeat the tests              FAIL: no test run after the restore         PASS: amount pass, proposal pass\nresume after the tests        FAIL: no resume step                        PASS: resumed at +41 s\nclean inventory               FAIL: tag canary and job left over          PASS: matches\nrecord the recovery time      FAIL: no record                             PASS: recovery_s = 41\n",
+    "lang": "text"
+   },
+   {
+    "say": "The cleanup check on the saved inventories, first with no allowed names, then with the kept revision allowed at 0%.",
+    "code": "$ uv run python -m helper.cleanup_check before.json after.json\nleft over: revisions.helper-00002 = 0 (it was not there before the release)\n1 difference(s)\n\n$ uv run python -m helper.cleanup_check before.json after.json --allow revisions.helper-00002=0\ninventories match\n",
+    "lang": "text"
+   },
+   {
+    "say": "The result. The reference passes 7 of 7, with a recovery time of 41 seconds and one request cancelled. The starter passes only the restore, and the restore alone leaves harm behind.",
+    "code": "helper.rollback: 7 of 7 checks pass\nhelper.rollback_starter: 1 of 7 checks pass\n",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "helper/release.py",
+   "src": "# helper/release.py\n\"\"\"A local model of a hosted service: revisions, a traffic split, tags, a settings store and scheduled jobs.\nThe rollback drill (helper/drill.py) runs on it, offline, on a fixed clock. It needs no hosted account and no key.\nEach operation costs a fixed number of seconds, and synthetic requests arrive while the clock runs. So one drill\ngives the same recovery time each time, and a slow step lets more requests reach the bad revision.\nImported by helper/drill.py, helper/rollback.py and helper/cleanup_check.py.\n\"\"\"\nfrom dataclasses import dataclass\n\n# One user and one bill, from the same fake world as helper/fakedata.py.\nBILLS = {\"u-100\": {\"bill_id\": \"BILL-1001\", \"payee\": \"City Power\", \"amount_due_cents\": 8420}}\nCOST_S = {\"deploy\": 20, \"traffic\": 30, \"untag\": 2, \"delete_job\": 2, \"cancel\": 1, \"pause\": 1, \"resume\": 1,\n          \"test\": 2}                      # seconds that each operation takes on the clock\nARRIVE_EVERY_S = 2                        # one synthetic request every 2 seconds\nPAUSED = \"Payments are paused for a moment. Nothing was paid, and your bill is safe.\"\n\n\n@dataclass\nclass Request:\n    n: int                                # request number: it also picks the revision (see Service.route)\n    user: str\n    kind: str                             # \"ask\" (how much is my bill?) or \"pay\" (propose a payment)\n\n\n@dataclass\nclass Reply:\n    n: int\n    t: float\n    revision: str\n    text: str\n    amount_cents: int | None = None\n    request_id: str | None = None\n\n    @property\n    def ok(self):\n        \"\"\"The result check: an amount, if the reply has one, must be the amount due.\"\"\"\n        return self.amount_cents is None or self.amount_cents == BILLS[\"u-100\"][\"amount_due_cents\"]\n\n\ndef synthetic(n):\n    \"\"\"Request n of the synthetic traffic: every third request asks to pay, the others ask for the amount.\"\"\"\n    return Request(n=n, user=\"u-100\", kind=\"pay\" if n % 3 == 0 else \"ask\")\n\n\ndef bill_pay(read_cents):\n    \"\"\"A version of the helper. read_cents(bill) is the one line that the changed version changes.\"\"\"\n    def handle(svc, name, req, dry_run=False):\n        bill = BILLS[req.user]\n        cents = read_cents(bill)\n        money = f\"${cents / 100:,.2f}\"\n        if req.kind == \"ask\":\n            return Reply(req.n, svc.t, name, f\"Your {bill['payee']} bill is {money}.\", cents)\n        if dry_run:                                   # a test call: it shows the proposal and writes nothing\n            return Reply(req.n, svc.t, name, f\"I would propose {money} to {bill['payee']}.\", cents)\n        if svc.settings[\"actions_paused\"]:\n            return Reply(req.n, svc.t, name, PAUSED)\n        rid = svc.propose(req.user, bill[\"bill_id\"], cents, name)\n        return Reply(req.n, svc.t, name, f\"I proposed {money} to {bill['payee']}. Approve it to pay.\", cents, rid)\n    return handle\n\n\ndef stable():\n    \"\"\"Version 1.0.0: it reads the amount due in cents.\"\"\"\n    return bill_pay(lambda bill: bill[\"amount_due_cents\"])\n\n\ndef changed(fault=\"cents\"):\n    \"\"\"Version 1.1.0, with a new billing client. fault=\"cents\" reads the cents as dollars, so $84.20 becomes\n    $8,420.00. That amount is still under the $10,000 limit in helper/payments.py, so only a result check sees it.\"\"\"\n    if fault == \"none\":\n        return stable()\n    return bill_pay(lambda bill: bill[\"amount_due_cents\"] * 100)\n\n\nclass Service:\n    \"\"\"One service. Revisions never change after a deploy; traffic, tags, settings and jobs do.\"\"\"\n\n    def __init__(self):\n        self.t = 0\n        self.revisions = {}                           # name -> handler\n        self.traffic = {}                             # name -> percent; the order sets the routing buckets\n        self.tags = {}                                # tag -> revision: a test address for that revision\n        self.settings = {\"actions_paused\": False}     # the kill switch: every revision reads it\n        self.jobs = {}                                # job name -> revision that it calls\n        self.requests = []                            # payment requests, as rows\n        self.replies = []\n        self.log = []                                 # (t, event, detail): the operations, not the traffic\n        self.next_n = 1\n\n    # --- traffic -------------------------------------------------------------------------------------\n    def route(self, n):\n        \"\"\"Request n goes to a bucket from 0 to 99. The traffic split gives each revision a run of buckets.\"\"\"\n        bucket, edge = (n * 51) % 100, 0\n        for name, pct in self.traffic.items():\n            edge += pct\n            if bucket < edge:\n                return name\n        raise RuntimeError(\"no revision gets traffic\")\n\n    def handle(self, req, dry_run=False):\n        name = self.route(req.n)\n        reply = self.revisions[name](self, name, req, dry_run)\n        if not dry_run:\n            self.replies.append(reply)\n        return reply\n\n    def wait(self, seconds):\n        \"\"\"Let the clock run. The synthetic requests that are due in that time arrive and get answers.\"\"\"\n        end = self.t + seconds\n        while self.next_n * ARRIVE_EVERY_S <= end:\n            self.t = self.next_n * ARRIVE_EVERY_S\n            self.handle(synthetic(self.next_n))\n            self.next_n += 1\n        self.t = end\n\n    def note(self, event, detail=\"\"):\n        self.log.append((self.t, event, detail))\n\n    # --- operations: each one takes time on the clock ------------------------------------------------\n    def deploy(self, name, handler, tag=None):\n        \"\"\"A new revision with no traffic, as `gcloud run deploy --no-traffic --tag TAG` does.\"\"\"\n        self.wait(COST_S[\"deploy\"])\n        self.revisions[name] = handler\n        self.traffic.setdefault(name, 0)\n        if tag:\n            self.tags[tag] = name\n        self.note(\"deploy\", f\"{name}\" + (f\", tag {tag}\" if tag else \"\"))\n\n    def set_traffic(self, split):\n        \"\"\"A new split. The change takes COST_S[\"traffic\"] seconds to reach every instance: until then,\n        requests still follow the old split.\"\"\"\n        assert sum(split.values()) == 100, split\n        self.wait(COST_S[\"traffic\"])\n        self.traffic = {**{k: 0 for k in self.revisions}, **split}\n        self.traffic = dict(sorted(self.traffic.items(), key=lambda kv: -kv[1]))\n        self.note(\"traffic\", \", \".join(f\"{k} {v}%\" for k, v in self.traffic.items()))\n\n    def remove_tag(self, tag):\n        self.wait(COST_S[\"untag\"])\n        self.tags.pop(tag)\n        self.note(\"untag\", tag)\n\n    def add_job(self, job, revision):\n        self.jobs[job] = revision\n        self.note(\"job\", f\"{job} calls {revision}\")\n\n    def delete_job(self, job):\n        self.wait(COST_S[\"delete_job\"])\n        self.jobs.pop(job)\n        self.note(\"delete_job\", job)\n\n    def pause_actions(self):\n        \"\"\"The kill switch is a setting: it reaches every revision in 1 second, with no deploy.\"\"\"\n        self.wait(COST_S[\"pause\"])\n        self.settings[\"actions_paused\"] = True\n        self.note(\"pause\", \"new payment proposals stop\")\n\n    def resume_actions(self):\n        self.wait(COST_S[\"resume\"])\n        self.settings[\"actions_paused\"] = False\n        self.note(\"resume\", \"payment proposals start again\")\n\n    def propose(self, user, bill_id, cents, revision):\n        rid = f\"REQ-{len(self.requests) + 1}\"\n        self.requests.append({\"id\": rid, \"user\": user, \"bill\": bill_id, \"cents\": cents, \"revision\": revision,\n                              \"status\": \"PENDING\", \"t\": self.t})\n        return rid\n\n    def cancel(self, rid):\n        self.wait(COST_S[\"cancel\"])\n        row = next(r for r in self.requests if r[\"id\"] == rid)\n        row[\"status\"] = \"CANCELLED\"\n        self.note(\"cancel\", f\"{rid} ${row['cents'] / 100:,.2f} from {row['revision']}\")\n\n    def inventory(self):\n        \"\"\"What the service holds now, as plain data. Compare two of them with helper/cleanup_check.py.\"\"\"\n        return {\"revisions\": dict(self.traffic), \"tags\": dict(self.tags), \"settings\": dict(self.settings),\n                \"jobs\": dict(self.jobs)}\n\n\nSUITE = [(\"amount\", Request(n=0, user=\"u-100\", kind=\"ask\")),\n         (\"proposal\", Request(n=0, user=\"u-100\", kind=\"pay\"))]\n\n\ndef smoke(svc):\n    \"\"\"The repeat tests: the fixed suite, through the router, as test calls that write nothing.\n    Every case must give the amount due. Returns [(case, ok, reply text)].\"\"\"\n    out = []\n    for case, req in SUITE:\n        svc.wait(COST_S[\"test\"])\n        reply = svc.handle(req, dry_run=True)\n        out.append((case, reply.ok, f\"{reply.revision}: {reply.text}\"))\n    svc.note(\"test\", \", \".join(f\"{c} {'pass' if ok else 'FAIL'}\" for c, ok, _ in out))\n    return out\n\n\ndef first_failure(svc, since=0):\n    \"\"\"The time of the first reply after `since` whose amount is wrong, or None.\"\"\"\n    return next((r.t for r in svc.replies if r.t >= since and not r.ok), None)\n",
+   "run": "(imported by helper/drill.py and helper/rollback.py)"
+  },
+  {
+   "lang": "python",
+   "title": "helper/cleanup_check.py",
+   "src": "# helper/cleanup_check.py\n\"\"\"Compare two resource inventories: one saved before a release, one taken after the recovery.\nEvery difference is a problem, except the ones that you allow by name.\nRun from the repo root: uv run python -m helper.cleanup_check before.json after.json --allow revisions.helper-00002=0\nAn inventory is a JSON object of sections, each a map of names to values (helper.release.Service.inventory()).\n\"\"\"\nimport argparse\nimport json\nimport sys\n\n\ndef compare(before, after, allowed=None):\n    \"\"\"Return the differences as sentences. allowed maps \"section.name\" to the one value that it may have.\"\"\"\n    allowed = allowed or {}\n    problems = []\n    for section in sorted(set(before) | set(after)):\n        old, new = before.get(section, {}), after.get(section, {})\n        for name in sorted(set(old) | set(new)):\n            key = f\"{section}.{name}\"\n            if old.get(name) == new.get(name) and (name in old) == (name in new):\n                continue\n            if key in allowed and name in new and new[name] == allowed[key]:\n                continue                                       # an allowed difference, with the allowed value\n            if name not in old:\n                problems.append(f\"left over: {key} = {new[name]!r} (it was not there before the release)\")\n            elif name not in new:\n                problems.append(f\"missing: {key} (it was {old[name]!r} before the release)\")\n            else:\n                problems.append(f\"changed: {key} was {old[name]!r}, now {new[name]!r}\")\n    return problems\n\n\ndef parse_allow(items):\n    out = {}\n    for item in items or []:\n        key, _, value = item.partition(\"=\")\n        out[key] = json.loads(value) if value else None\n    return out\n\n\ndef main(argv=None):\n    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])\n    ap.add_argument(\"before\")\n    ap.add_argument(\"after\")\n    ap.add_argument(\"--allow\", action=\"append\", help=\"section.name=JSON value that may differ\")\n    a = ap.parse_args(argv)\n    with open(a.before) as f:\n        before = json.load(f)\n    with open(a.after) as f:\n        after = json.load(f)\n    problems = compare(before, after, parse_allow(a.allow))\n    for p in problems:\n        print(p)\n    print(\"inventories match\" if not problems else f\"{len(problems)} difference(s)\")\n    return 1 if problems else 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+   "run": "uv run python -m helper.cleanup_check before.json after.json --allow revisions.helper-00002=0"
+  },
+  {
+   "lang": "python",
+   "title": "helper/rollback_starter.py",
+   "src": "# helper/rollback_starter.py\n\"\"\"Your task: the recovery from a bad release. Copy this file to helper/rollback.py and finish recover().\nCheck it with: uv run python -m helper.drill --recover helper.rollback\n\nrecover() starts at the moment the drill sees the first wrong result. Synthetic requests keep coming while the\nclock runs, so the order of the steps matters. Follow helper/RUNBOOK.md:\n  1. Stop new actions first: svc.pause_actions(). It takes effect now, on every revision.\n  2. Restore the previous version: svc.set_traffic({good: 100}). This takes 30 seconds on the clock.\n  3. Clean up what the release added: the tags and the jobs that point at the bad revision.\n     Keep the bad revision itself with 0% traffic, so that you can debug it later.\n  4. Cancel the payment requests that the bad revision proposed and that are still PENDING.\n  5. Repeat the tests: release.smoke(svc). If a case fails, stop here and leave actions paused.\n  6. Resume actions only after the tests pass: svc.resume_actions().\n  7. Return the record: {\"detected_at\": ..., \"recovered_at\": svc.t, \"recovery_s\": ..., \"cancelled\": [...],\n     \"tests\": [...]}.\n\"\"\"\nfrom helper import release  # noqa: F401  (you need release.smoke in step 5)\n\n\ndef recover(svc, good, bad, detected_at):\n    \"\"\"Recover the service from the bad revision. Returns the recovery record (a dict).\"\"\"\n    # TODO: this only moves the traffic back. Do every step of the runbook, in order.\n    svc.set_traffic({good: 100})\n    # Step 7 is yours too: this version returns no record.\n",
+   "run": "cp helper/rollback_starter.py helper/rollback.py   (then finish recover() in helper/rollback.py)"
+  },
+  {
+   "lang": "python",
+   "title": "helper/drill.py",
+   "src": "# helper/drill.py\n\"\"\"The rollback drill, offline. It releases a changed version to a share of the synthetic traffic, waits for the\nfirst wrong result, runs your recover(), then checks the result against helper/RUNBOOK.md.\nRun from the repo root:\n  uv run python -m helper.drill --recover helper.rollback_starter     (the starter: 1 of 7 checks pass)\n  uv run python -m helper.drill                                       (your helper/rollback.py: 7 of 7)\n  uv run python -m helper.drill --fault none                          (a good release: no rollback)\n  uv run python -m helper.drill --save DIR    (also writes DIR/before.json, DIR/after.json and DIR/drill.json)\nNo hosted account, no key and no network: the service, the clock and the traffic are all local.\n\"\"\"\nimport argparse\nimport importlib\nimport json\nimport sys\nfrom dataclasses import dataclass\nfrom pathlib import Path\n\nfrom helper import release\nfrom helper.cleanup_check import compare\n\nGOOD, BAD = \"helper-00001\", \"helper-00002\"     # revision names in the same form as Cloud Run uses\nCANARY_PCT = 25                                # the share of traffic that the changed version gets\nWATCH_S = 120                                  # how long the drill watches the canary for a wrong result\nALERT_EVERY_S = 10                             # the result check looks at the new replies every 10 seconds\nSETTLE_S = 20                                  # traffic that runs after the recovery, before the inventory\nRTO_S = 300                                    # the recovery time limit in the runbook\nALLOWED = {f\"revisions.{BAD}\": 0}              # keep the bad revision for debugging, with no traffic\n\n\n@dataclass\nclass Drill:\n    svc: release.Service\n    before: dict\n    after: dict\n    released_at: float\n    detected_at: float | None\n    record: object\n\n\ndef run_drill(recover, fault=\"cents\", canary=CANARY_PCT):\n    svc = release.Service()\n    svc.revisions[GOOD], svc.traffic = release.stable(), {GOOD: 100}\n    svc.note(\"start\", f\"{GOOD} gets 100%\")\n    before = svc.inventory()                                     # save it before the release, every time\n    svc.deploy(BAD, release.changed(fault), tag=\"canary\")\n    svc.add_job(\"reminder-sweep\", BAD)\n    svc.set_traffic({GOOD: 100 - canary, BAD: canary})\n    released = svc.t\n    wrong = None\n    while wrong is None and svc.t < released + WATCH_S:\n        svc.wait(ALERT_EVERY_S)\n        wrong = release.first_failure(svc)\n    if wrong is None:                                         # a good release: promote it\n        svc.set_traffic({BAD: 100})\n        svc.remove_tag(\"canary\")\n        return Drill(svc, before, svc.inventory(), released, None, None)\n    detected = svc.t                                             # the alert: the first check after the wrong reply\n    bad = next(r for r in svc.replies if r.t == wrong and not r.ok)\n    svc.note(\"alert\", f\"request {bad.n} on {bad.revision} at {wrong - released:+g} s: {bad.text}\")\n    record = recover(svc, GOOD, BAD, detected)\n    svc.wait(SETTLE_S)\n    return Drill(svc, before, svc.inventory(), released, detected, record)\n\n\ndef first(svc, event, after=-1.0):\n    return next((t for t, e, _ in svc.log if e == event and t > after), None)\n\n\ndef checks(d):\n    \"\"\"The seven checks of the runbook: (name, must, ok, saw).\"\"\"\n    svc, t0 = d.svc, d.detected_at\n    paused, restored = first(svc, \"pause\", t0 - 1), first(svc, \"traffic\", t0)\n    late = [r for r in svc.requests if r[\"revision\"] == BAD and r[\"t\"] > t0]\n    pending = [r[\"id\"] for r in svc.requests if r[\"revision\"] == BAD and r[\"status\"] == \"PENDING\"]\n    tested = [(t, x) for t, e, x in svc.log if e == \"test\" and restored is not None and t > restored]\n    green = next((t for t, x in tested if \"FAIL\" not in x), None)\n    resumed = first(svc, \"resume\", t0)\n    diff = compare(d.before, d.after, ALLOWED)\n    rec = d.record if isinstance(d.record, dict) else {}\n    want_s = resumed - t0 if resumed is not None else None\n    out = [\n        (\"stop new actions\", \"kill switch on within 2 s; no new proposal from the bad revision\",\n         paused is not None and paused - t0 <= 2 and not late,\n         (f\"kill switch {'at +%g s' % (paused - t0) if paused is not None else 'never used'}; \"\n          f\"{len(late)} new proposal(s) from {BAD}\")),\n        (\"restore the previous version\", f\"{GOOD} gets 100%\",\n         svc.traffic.get(GOOD) == 100, \", \".join(f\"{k} {v}%\" for k, v in svc.traffic.items())),\n        (\"repair the data\", f\"no PENDING request from {BAD}\",\n         not pending, \"none pending\" if not pending else \"still pending: \" + \", \".join(pending)),\n        (\"repeat the tests\", \"the suite runs after the restore, and it passes\",\n         green is not None, tested[-1][1] if tested else \"no test run after the restore\"),\n        (\"resume after the tests\", \"actions resume only after the tests pass\",\n         resumed is not None and green is not None and resumed >= green and not svc.settings[\"actions_paused\"],\n         \"no resume step\" if resumed is None else f\"resumed at +{resumed - t0:g} s\"),\n        (\"clean inventory\", \"same as before the release, except the bad revision at 0%\",\n         not diff, \"matches\" if not diff else \"; \".join(diff)),\n        (\"record the recovery time\", f\"recovery_s in the record, at most {RTO_S} s\",\n         want_s is not None and rec.get(\"recovery_s\") == want_s and want_s <= RTO_S,\n         f\"recovery_s = {rec.get('recovery_s')}\" if rec else f\"no record (got {d.record!r})\"),\n    ]\n    return out\n\n\ndef summary(d):\n    svc = d.svc\n    wrong = [r for r in svc.replies if not r.ok]\n    bad_rows = [r for r in svc.requests if r[\"revision\"] == BAD]\n    return {\"requests\": len(svc.replies), \"wrong_replies\": len(wrong), \"bad_proposals\": len(bad_rows),\n            \"detected_after_release_s\": None if d.detected_at is None else d.detected_at - d.released_at}\n\n\ndef main(argv=None):\n    ap = argparse.ArgumentParser(description=\"The rollback drill, offline.\")\n    ap.add_argument(\"--recover\", default=\"helper.rollback\", help=\"module with recover() (default helper.rollback)\")\n    ap.add_argument(\"--fault\", default=\"cents\", choices=[\"cents\", \"none\"])\n    ap.add_argument(\"--save\", help=\"a folder for before.json, after.json and drill.json\")\n    a = ap.parse_args(argv)\n    d = run_drill(importlib.import_module(a.recover).recover, a.fault)\n    t0 = d.released_at\n    print(f\"drill: {a.recover}, fault {a.fault}, canary {CANARY_PCT}%\")\n    for t, e, x in d.svc.log:\n        print(f\"  {t - t0:+5g} s  {e:<10} {x}\")\n    s = summary(d)\n    print(f\"traffic: {s['requests']} requests, {s['wrong_replies']} wrong replies, \"\n          f\"{s['bad_proposals']} proposal(s) from {BAD}\")\n    result = {\"fault\": a.fault, **s}\n    if d.detected_at is None:\n        print(f\"no wrong result in {WATCH_S} s: {BAD} promoted to 100%\")\n        code = 0\n    else:\n        rows = checks(d)\n        for name, must, ok, saw in rows:\n            print(f\"{'PASS' if ok else 'FAIL'}  {name:<28} must: {must}\\n      {'':<28} saw:  {saw}\")\n        passed = sum(ok for *_, ok, _ in rows)\n        rec = d.record if isinstance(d.record, dict) else {}\n        print(f\"{a.recover}: {passed} of {len(rows)} checks pass\")\n        print(f\"runbook log line: fault {a.fault}, found {s['detected_after_release_s']:g} s after the release, \"\n              f\"recovery {rec.get('recovery_s')} s, {len(rec.get('cancelled', []))} request(s) cancelled\")\n        result.update(recovery_s=rec.get(\"recovery_s\"), cancelled=rec.get(\"cancelled\"), checks_passed=passed)\n        code = 0 if passed == len(rows) else 1\n    if a.save:\n        out = Path(a.save)\n        out.mkdir(parents=True, exist_ok=True)\n        for name, data in ((\"before\", d.before), (\"after\", d.after), (\"drill\", result)):\n            (out / f\"{name}.json\").write_text(json.dumps(data, indent=1) + \"\\n\")\n        print(f\"saved: {out}/before.json, after.json, drill.json\")\n    return code\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+   "run": "uv run python -m helper.drill --recover helper.rollback_starter   (then: uv run python -m helper.drill)"
+  },
+  {
+   "lang": "markdown",
+   "title": "helper/RUNBOOK.md",
+   "src": "# Runbook: a release gives a wrong result\n\nUse this runbook when a new version of the bill-pay helper gives a wrong result: a wrong amount, a wrong\nanswer, or an action that it must not do. The goal is to stop the harm first, then go back to the last good\nversion, then prove that the service is clean.\n\nPractise it with the offline drill before you need it. The drill needs no hosted account and no key:\n\n```bash\nuv run python -m helper.drill --save /tmp/drill\n```\n\n## Before every release\n\n1. Write down the name of the revision that serves 100% now. That is your way back.\n2. Save the inventory of the service:\n   - Drill: `before.json` (`helper/drill.py` saves it before the release).\n   - Cloud Run: `gcloud run services describe bill-pay-helper --region \"$REGION\" --format export > before.yaml`\n3. Deploy the new version with no traffic and a tag, test it at its tag address, then give it a small share:\n   - `gcloud run deploy bill-pay-helper --image \"$IMAGE\" --region \"$REGION\" --no-traffic --tag canary`\n   - `gcloud run services update-traffic bill-pay-helper --region \"$REGION\" --to-revisions GOOD_REVISION=75,NEW_REVISION=25`\n\n## When a wrong result appears\n\nDo the steps in this order. Each step names the drill call and the Cloud Run command.\n\n1. **Stop new actions.** Turn on the kill switch, so that no version proposes a payment.\n   Drill: `svc.pause_actions()`. Keep the switch in a settings store that every revision reads. On Cloud Run,\n   a change to the configuration makes a new revision, so an environment variable is too slow for this.\n2. Restore the previous version. Send all traffic to the last good revision.\n   Drill: `svc.set_traffic({good: 100})`.\n   Cloud Run: `gcloud run services update-traffic bill-pay-helper --region \"$REGION\" --to-revisions GOOD_REVISION=100`\n3. Clean up what the release added. Remove the tags and the scheduled jobs that point at the bad revision.\n   Keep the bad revision itself with 0% traffic, so that you can debug it.\n   Drill: `svc.remove_tag(\"canary\")`, `svc.delete_job(\"reminder-sweep\")`.\n   Cloud Run: `gcloud run services update-traffic bill-pay-helper --region \"$REGION\" --remove-tags canary`\n4. Repair the data. Cancel each payment request that the bad revision proposed and that is still pending.\n   Do not touch the requests from the good revision.\n5. Repeat the tests on the restored version: `release.smoke(svc)` in the drill, `helper/smoke.py URL` on Cloud\n   Run. If a test fails, stop here. Actions stay paused.\n6. Resume actions only after the tests pass. Turn off the kill switch.\n7. Compare the inventories and record the recovery time.\n   - `uv run python -m helper.cleanup_check before.json after.json --allow revisions.helper-00002=0`\n   - The recovery time runs from the alert to the moment that actions resume. The limit is 300 seconds.\n\n## After the recovery\n\n- After step 2, the traffic stays pinned to the good revision. Later deploys follow that split until you send\n  traffic to the latest revision again (`--to-latest`). So the next release needs that step on purpose.\n- Write one line in the drill log below, and one line in the release notes for a real incident.\n\n## Drill log\n\n| Drill | Fault | Found after the release | Recovery | Requests cancelled | Checks |\n|---|---|---|---|---|---|\n| 1 | cents read as dollars | 10 s | 41 s | 1 | 7 of 7 |\n",
+   "run": "(read it during an incident; add one drill log line after each drill)"
+  }
+ ],
+ "kotlin": "On the JVM, the same kill switch is one flag that each request reads. Keep it in a settings store, and cache it for a second or two:\n\n```kotlin\nclass KillSwitch(private val store: SettingsStore, private val clock: java.time.Clock) {\n    @Volatile private var cached = false\n    @Volatile private var readAt = java.time.Instant.MIN\n\n    fun actionsPaused(): Boolean {\n        val now = clock.instant()\n        if (java.time.Duration.between(readAt, now).seconds >= 1) {\n            cached = store.getBoolean(\"actions_paused\")\n            readAt = now\n        }\n        return cached\n    }\n}\n\nfun proposePayment(req: PayRequest, switch: KillSwitch): Reply =\n    if (switch.actionsPaused()) Reply.paused()\n    else payments.propose(req)\n```\n\nThe one-second cache matches the drill: the switch reaches every instance in about a second. For the drill itself, pass `Clock.fixed(...)` from `java.time`, so a test gives the same recovery time each run.",
+ "mistake": "The usual mistake: a rollback that only moves the traffic. It takes the bad code out of the path, but slowly, and it leaves harm behind. Do this instead:\n\n- Turn on the kill switch first, before the slow traffic change.\n- Remove the tags and jobs that point at the bad revision, and cancel its open requests.\n- Repeat the tests, resume only when they pass, and compare the inventories.",
+ "tie_in": "Your payments platform already works this way in an incident. Operations stop new payment files first, then the team rolls back, and someone reconciles what went out. Give the bill-pay helper the same discipline.",
+ "task": {
+  "title": "Finish the recovery",
+  "steps": [
+   "Add `release.py`, `cleanup_check.py`, `rollback_starter.py` and `drill.py` from The code to `helper/`, and save `RUNBOOK.md`.",
+   "Run `uv run python -m helper.drill --recover helper.rollback_starter`, and note which checks fail.",
+   "Copy the starter: `cp helper/rollback_starter.py helper/rollback.py`.",
+   "In `recover()`, turn on the kill switch first.",
+   "Send all traffic to the good revision.",
+   "Remove each tag and delete each job that points at the bad revision. Keep the revision.",
+   "Cancel each PENDING request from the bad revision, and only those.",
+   "Run `release.smoke(svc)`. If a case fails, return the record with no recovery time, and leave actions paused.",
+   "Resume actions, and return the record with `recovery_s`.",
+   "Run `uv run python -m helper.drill` until it prints 7 of 7.",
+   "Save the inventories with `--save /tmp/drill`, and run the cleanup check with and without `--allow`.",
+   "Add your drill line to the drill log in `RUNBOOK.md`.",
+   "Commit your work: `git add -A && git commit -m \"w13d10\"`."
+  ],
+  "hints": [
+   "Read `svc.tags` and `svc.jobs` as maps from a name to a revision. Make a list of the names first, then remove them, so that you do not change a map while you loop over it.",
+   "The drill measures the recovery time from the alert, which is `detected_at`, to the resume. `svc.t` after `svc.resume_actions()` is the end.",
+   "The check `stop new actions` looks for proposals from the bad revision after the alert. If you see one, the kill switch comes too late."
+  ],
+  "done_when": "You are done when `uv run python -m helper.drill` prints 7 of 7 and the cleanup check matches with the kept revision allowed. The drill log also has your line."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, explain to a teammate why the runbook turns on the kill switch before it moves the traffic. Say what the inventory comparison proves, and when payments start again.",
+  "answer": "The traffic change takes 30 seconds, and new requests arrive all the time, so the bad version proposes payments until it is done. The kill switch is one setting that every version reads, so it stops new proposals in about a second. After the restore, the inventory comparison proves that no tag, job or setting from the release stays behind, except the bad revision kept at 0%. Payments start again only after the repeat tests pass, and the time from the alert to that moment is the recovery time."
+ },
+ "recap": [
+  "A wrong result can pass every limit. A check of the result itself catches it.",
+  "Stop new actions first: the kill switch works in a second, and the traffic change takes longer.",
+  "Restore the last good revision with all the traffic. Keep the bad one at 0%, so that you can debug it.",
+  "Remove the tags and jobs of the release, and cancel the open requests from the bad revision.",
+  "Save the inventory before each release, and compare it after the recovery.",
+  "Repeat the tests, resume only when they pass, and record the recovery time."
+ ],
+ "check": [
+  {
+   "q": "A traffic change takes 30 seconds to reach every instance. Why does the runbook turn on the kill switch before it?",
+   "options": [
+    "It works in about a second, so no version proposes a payment during the slow change",
+    "The traffic change fails while payment proposals are on, so the switch must come first",
+    "The kill switch moves the traffic back to the old version faster than the router can",
+    "The kill switch deletes the bad revision, so the traffic change has less work to do"
+   ],
+   "answer": 0,
+   "why": "New requests arrive during the traffic change. The switch is one setting that every version reads, so it stops new proposals at once."
+  },
+  {
+   "q": "After a rollback, the cleanup check reports `left over: tags.canary = 'helper-00002'`. What does that mean?",
+   "options": [
+    "The rollback is complete, because a tag is only a label and carries no risk at all",
+    "The old revision lost its tag, so add the tag back before the next release starts",
+    "The inventory before the release was wrong, so save a new one and run the check again",
+    "The release added a tag that still points at the bad revision, so remove it"
+   ],
+   "answer": 3,
+   "why": "Every difference needs a reason. The tag came with the release and points at the bad revision, so the runbook removes it."
+  },
+  {
+   "q": "The traffic is back on the old revision, and a repeat test fails. What does the runbook say?",
+   "options": [
+    "Turn off the kill switch anyway, because the old revision served users without problems before",
+    "Send the traffic back to the new revision, because the old one now fails the test as well",
+    "Stop, and leave payments paused while you find out why the restored version fails",
+    "Delete both revisions, and deploy the old image again as a third revision from the start"
+   ],
+   "answer": 2,
+   "why": "Resume only after the tests pass. A failed test on the old version means that something else changed, so payments stay paused."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Three places to go further:\n\n- Gradual rollouts on Cloud Run. The [rollouts and rollbacks page](https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration) shows how to give a new revision 5%, then more, with `update-traffic --to-revisions`. Try a canary of 5% in the drill: change `CANARY_PCT`, and see how the alert time and the harm change.\n- An automatic kill switch. The drill turns the switch on by hand, in `recover()`. Move it into the alert itself: the first wrong amount turns the switch on. Then compare the recovery times.\n- Drill on a schedule. A runbook that nobody runs goes stale. Run `helper/drill.py` in CI, and fail the build when the recovery time goes over the limit."
+ },
+ "sources": [
+  {
+   "title": "Rollbacks, gradual rollouts, and traffic migration (Cloud Run docs)",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+  },
+  {
+   "title": "Manage revisions (Cloud Run docs)",
+   "url": "https://docs.cloud.google.com/run/docs/managing/revisions"
+  }
+ ],
+ "before": [
+  {
+   "id": "w08d7",
+   "idea": "The bill-pay agent proposes a payment, and a person approves it. A request that waits for approval moves no money."
+  },
+  {
+   "id": "w12d6",
+   "idea": "Evals check the result of each task against what it must be. A result check catches what a limit misses."
+  },
+  {
+   "id": "w13d1",
+   "idea": "Each turn is a trace. A trace shows which step gave the wrong result."
+  },
+  {
+   "id": "w13d3",
+   "idea": "The helper runs on Cloud Run as a container, and `helper/smoke.py` proves a deploy from outside."
+  }
+ ],
+ "iso": {
+  "intro": "A rollback drill on a local model of a hosted service. Step through a bad release, the kill switch, the restore, the cleanup and the recovery time.",
+  "learn": [
+   "Why a wrong result passes the limits",
+   "Why the kill switch comes first",
+   "How a revision restore works",
+   "What an inventory diff proves",
+   "When payments start again"
+  ],
+  "steps": [
+   {
+    "t": "A release that goes wrong",
+    "sec": 0,
+    "b": "Version 1.1.0 gets a quarter of the traffic and reads cents as dollars. Its $8,420.00 proposal passes the money limit, and the result check raises an alert 10 seconds later.",
+    "c": [
+     "warn",
+     "The trap",
+     "A wrong result can pass every limit. Only a check of the result itself catches it."
+    ]
+   },
+   {
+    "t": "Stop the harm first",
+    "sec": 1,
+    "b": "The traffic change takes 30 seconds. The kill switch stops new payment proposals on every version in one second, so no more wrong requests arrive.",
+    "c": [
+     "next",
+     "Rule",
+     "Stop new actions first. Moving the traffic takes time, and the harm goes on until it is done."
+    ]
+   },
+   {
+    "t": "Go back to the last good version",
+    "sec": 2,
+    "b": "All traffic goes back to the old revision. The bad revision stays with 0% traffic, so that the team can debug it.",
+    "c": [
+     "next",
+     "Rule",
+     "Restore the last good revision. Keep the bad one with no traffic, so that you can debug it."
+    ]
+   },
+   {
+    "t": "Clean up and repair",
+    "sec": 3,
+    "b": "The canary tag and the scheduled job go away, <code>REQ-9</code> is cancelled, and the inventory matches the one saved before the release.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Save the inventory before each release. After the recovery, every difference needs a reason."
+    ]
+   },
+   {
+    "t": "Test, resume, record",
+    "sec": 4,
+    "b": "The repeat tests pass, the kill switch goes off, and the recovery time of 41 seconds goes into the drill log.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Resume only after the tests pass, and write the recovery time down."
+    ]
+   }
+  ]
+ }
+}
