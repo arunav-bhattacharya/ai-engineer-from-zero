@@ -2,9 +2,7 @@
 // leaves the stage. usage: PPTR=.tools/node_modules/puppeteer-core node redo/pipeline/bounds.js LID [LID...]  (golive-checked.sh runs it)
 const pptr = require(process.env.PPTR);
 (async () => {
-  const b = await pptr.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
-  const p = await b.newPage(); await p.setViewport({ width: 1400, height: 900 });
-  for (const l of process.argv.slice(2)) {
+  await require('./pagepool')(pptr, process.argv.slice(2), p => p.setViewport({ width: 1400, height: 900 }), async (p, l) => {
     await p.goto(`${process.env.CHECK_BASE || "http://localhost:8767"}/redo/${l}/?t=${Date.now()}`, { waitUntil: 'networkidle2' });
     const r = await p.evaluate(async () => {
       const sleep = ms => new Promise(r => setTimeout(r, ms)), out = {};
@@ -24,7 +22,6 @@ const pptr = require(process.env.PPTR);
       }
       return out;
     });
-    console.log(l, Object.keys(r).length ? JSON.stringify(r) : 'all inside');
-  }
-  await b.close();
+    return l + ' ' + (Object.keys(r).length ? JSON.stringify(r) : 'all inside');
+  });
 })();
