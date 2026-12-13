@@ -357,10 +357,10 @@
   {
    "q": "Someone moves the paid judge into the pull request step. A pull request arrives from a fork. What happens to the judge call?",
    "options": [
-    "It works, because GitHub hides the key in logs",
-    "It fails, because secrets are not passed to workflows triggered from a fork",
-    "It runs with the fork owner's own key",
-    "It is skipped quietly, and the gate passes"
+    "It works, because GitHub masks the secret in every log line",
+    "It fails, because a fork run gets no repository secrets",
+    "It runs, and it bills the API key of the fork owner instead",
+    "It is skipped quietly, and the gate passes with no judge score"
    ],
    "answer": 1,
    "why": "GitHub does not give secrets to workflows triggered from forks, which keeps the key safe but means paid evals belong in trusted runs."
