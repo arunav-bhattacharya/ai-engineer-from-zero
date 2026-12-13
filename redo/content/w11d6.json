@@ -6,10 +6,10 @@
  "guess": {
   "q": "A customer uploads a 4032×3024 phone photo of a bill. How does a current Claude model price the image?",
   "options": [
-   "By its file size in MB",
+   "By its file size in MB, after Claude compresses the upload",
    "By 28×28-pixel patches, after Claude shrinks the image to fit a limit",
-   "A flat fee per image",
-   "By the number of words in the image"
+   "A flat fee per image, whatever its size or its number of pixels",
+   "By the number of words that Claude reads in the image, like text tokens"
   ],
   "answer": 1,
   "why": "Each 28×28 patch is a token. Claude shrinks big images first, so the cost stops at 4,784 tokens on current models."
@@ -293,10 +293,10 @@
   {
    "q": "Your old code calls `whisper-1`. What happens, and what do you do?",
    "options": [
-    "Nothing changes",
+    "Nothing changes: OpenAI keeps old model names alive for old code",
     "It shuts down in February 2027, so move to gpt-transcribe or run Whisper locally",
-    "It becomes free",
-    "OpenAI renames it automatically"
+    "It becomes free, because OpenAI moves it to a legacy tier with no charge",
+    "OpenAI renames it automatically, and sends your calls to the newest transcription model"
    ],
    "answer": 1,
    "why": "OpenAI deprecated it in August 2026, and gpt-transcribe is the recommended replacement."
@@ -304,9 +304,9 @@
   {
    "q": "A vision model returns an amount_due of 842.00 for a bill that shows $84.20. What must your system do?",
    "options": [
-    "Pay it, because the model is usually right",
-    "Ask the model again until two answers agree",
-    "Raise max_tokens",
+    "Pay it, because the model is usually right, and a vision model reads numbers well",
+    "Ask the model again until two answers agree, and then schedule the payment for the amount that they give",
+    "Raise max_tokens, so that the model has room to read the decimal point correctly",
     "Treat it as unverified, and flag it or check it against the record of the biller before any payment"
    ],
    "answer": 3,
