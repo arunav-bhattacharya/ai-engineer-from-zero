@@ -242,10 +242,10 @@
   {
    "q": "Retrieval returns autopay.md#1 to #4. The reply of the model cites autopay.md#3 and late-fees.md#2. What does answer() return?",
    "options": [
-    "The answer with both ids",
-    "The answer with only autopay.md#3",
+    "The answer with both ids, since the model cited them itself",
+    "The answer with only autopay.md#3, and the other id dropped",
     "The refusal, because the search did not retrieve late-fees.md#2",
-    "The answer, because both ids exist in the docs"
+    "The answer, because both ids exist in the docs, so neither one is made up"
    ],
    "answer": 2,
    "why": "Any cited id outside the retrieved set means a refusal, even if the id exists somewhere."
@@ -253,10 +253,10 @@
   {
    "q": "`evals/retrieval_eval.py` shows a question whose right doc is not in the top 4 at all. What do you try first?",
    "options": [
-    "Move the answer step to a stronger model",
+    "Move the answer step to a stronger and more expensive model",
     "Improve retrieval: chunk text, hybrid search or a reranker",
-    "Raise MIN_SCORE",
-    "Add \"cite your sources\" to the prompt"
+    "Raise MIN_SCORE, so that only the best chunks come back",
+    "Add \"cite your sources\" to the answer prompt"
    ],
    "answer": 1,
    "why": "The answer step never sees the right chunk, so only a fix to retrieval can help."
@@ -265,9 +265,9 @@
    "q": "You need exact quoted spans from the docs, and strict tool calls for payments. Which design fits?",
    "options": [
     "Design A: citations on the answer turn, strict tools on the action turns",
-    "Citations and structured output in one request",
-    "No citations, and trust the words of the model",
-    "Structured output with no sources field"
+    "Citations and structured output together in one request on each turn",
+    "No citations, and trust the words of the model on every turn",
+    "Strict tools on every turn, with a JSON answer schema that has no sources field"
    ],
    "answer": 0,
    "why": "Separate requests let each one use a single feature, so no request returns a 400."
