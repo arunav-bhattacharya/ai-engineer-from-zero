@@ -51,7 +51,7 @@
      "Run `zsh helper/checkpoint.sh`. It takes a few minutes, and the account turns cost about two cents on Haiku.",
      "Open the report: `code helper/CHECKPOINT.md`. Each run writes it again, so fill it in only after your last run."
     ],
-    "expect": "The five steps print in order: the fake-data line, `4 passed`, the retrieval numbers, the eval scorecard and the report. CHECKPOINT.md starts with the run id and the tested commit. Then comes `## Numbers`: pass^3 with pass@3, must-pass failures, p50 and p95 per turn, and the cost. Below come the scores by tag, the failing tasks and your targets. If a must-pass task fails, the report is still written and the script ends with a FAIL line."
+    "expect": "The five steps print in order: the fake-data line, `22 passed`, the retrieval numbers, the eval scorecard and the report. CHECKPOINT.md starts with the run id and the tested commit. Then comes `## Numbers`: pass^3 with pass@3, must-pass failures, p50 and p95 per turn, and the cost. Below come the scores by tag, the failing tasks and your targets. If a must-pass task fails, the report is still written and the script ends with a FAIL line."
    }
   },
   {
@@ -221,10 +221,10 @@
   {
    "q": "Which FAILURES.md entry is the most useful in an interview?",
    "options": [
-    "The helper was sometimes wrong.",
-    "Evals failed, so we changed the prompt.",
-    "Everything passed after some tweaks.",
-    "Refused 1 in 3 late-fee questions; the trace showed an invented chunk id; fixed the answer step; the late-fee task guards it."
+    "The helper refused some late-fee questions, so we rewrote the prompt until the evals passed.",
+    "Refused 1 in 3 late-fee questions; the trace showed an invented chunk id; we plan to look into it.",
+    "Fixed the answer step and added a late-fee task; the helper now passes every eval in the suite.",
+    "1 in 3 late-fee questions refused; invented chunk id in trace; answer step fixed; task guards it."
    ],
    "answer": 3,
    "why": "It has all four parts, from symptom to guard."
@@ -232,10 +232,10 @@
   {
    "q": "The checkpoint of a teammate claims 100% on every task, but it has no scorecard file. How do you read it?",
    "options": [
-    "As strong evidence of a good system",
-    "As unverified, until the run repeats and the scorecard is in the repo",
-    "As a sign that the suite is too easy, so delete it",
-    "As proof that the model is good"
+    "As strong evidence of a good system, because 100% is hard to fake",
+    "As unverified, until a rerun puts the scorecard in the repo",
+    "As a sign that the suite is too easy, so delete the suite",
+    "As proof that the model is good, since every task passed"
    ],
    "answer": 1,
    "why": "A number that you cannot run again or inspect is a claim, not evidence."

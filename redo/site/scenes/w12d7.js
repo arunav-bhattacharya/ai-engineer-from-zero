@@ -52,7 +52,7 @@
         D.Table({ x: A.suite.x, y: A.suite.y, rows: 4, cols: 3, highlight: now(2), enter: now(2) }) : '') +
       (at(3) ? D.Receipt({ x: A.rep.x, y: A.rep.y, lines: 3, total: '87%', highlight: true, enter: true }) : '');
     var over = name(A.data, 'Clean fake data', now(0) ? 'mint' : 'plain');
-    if (at(1)) over += name(A.tests, 'Money tests: 4 passed', 'mint');
+    if (at(1)) over += name(A.tests, 'Money tests: 22 passed', 'mint');
     if (at(2)) over += above(A.recall, 'recall@4', 'plain', 56) + above(A.suite, 'Evals: 3 trials each', 'plain', 52);
     if (at(3)) over += name(A.rep, 'CHECKPOINT.md', 'sand');
     over += note(b, 0, LROW[0], '1. Clean data', 'plain');
@@ -206,7 +206,7 @@
   function chips(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     return [
-      [['Data?', 'Clean, fake, the same each run', 'good'], ['Money tests?', b < 1 ? 'Not run yet' : '4 passed', b < 1 ? 'warn' : 'good'],
+      [['Data?', 'Clean, fake, the same each run', 'good'], ['Money tests?', b < 1 ? 'Not run yet' : '22 passed', b < 1 ? 'warn' : 'good'],
         ['Report?', b < 3 ? 'Not written yet' : 'CHECKPOINT.md', b < 3 ? 'warn' : 'good']],
       [['Scores?', 'pass^3 87%, pass@3 91%', 'warn'], ['Must-pass?', b < 1 ? 'Not read yet' : 'None failed', b < 1 ? 'warn' : 'good'],
         ['Latency and cost?', b < 2 ? 'Not read yet' : (b < 3 ? 'p50 and p95 per turn' : 'Per turn, and per run'), b < 2 ? 'warn' : 'good']],
