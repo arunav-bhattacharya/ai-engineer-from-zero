@@ -6,10 +6,10 @@
  "guess": {
   "q": "You put ENV ANTHROPIC_API_KEY=sk-... in a Dockerfile for a private image, then delete the line in the next commit. Is the key still exposed?",
   "options": [
-   "No. The next build drops the line, so the key is gone",
-   "Only if the image was pushed to a public registry",
+   "No. The next build drops the line, so the key is gone from every image",
+   "Only if the image was pushed to a public registry, where others can pull it",
    "Yes. Images built from it keep the value, and git history keeps the line",
-   "No. Docker encrypts ENV values inside the image"
+   "No. Docker encrypts ENV values inside the image, so nobody can read them"
   ],
   "answer": 2,
   "why": "Docker's docs say build arguments and ENV values persist in the image. Old images and the git history still hold the key, so rotate it."
