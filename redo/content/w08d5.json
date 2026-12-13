@@ -319,9 +319,9 @@
    "q": "A plan calls `get_payment_status` with `paymentId`, then `propose_payment` for $900. The tool takes `payment_id`, and the limit is $500. What happens next in a safe design?",
    "options": [
     "Code rejects the plan before it runs, and both problems go back to the planner",
-    "Run step 1, and let the model fix step 2 when it gets there",
-    "Run both steps, because the tools raise errors anyway",
-    "Ask the model whether its own plan looks right"
+    "Run step 1, and let the model fix step 2 when it gets there and sees the tool error",
+    "Run both steps, because the tools raise errors anyway on a bad name or amount",
+    "Ask the model whether its own plan looks right, and run it if the model says yes"
    ],
    "answer": 0,
    "why": "Plan checks are cheap and exact, and they stop a bad step before anything runs. The model is a weak checker of its own plan."
