@@ -7,9 +7,9 @@
   "q": "For a team that starts to build agents, the advice of Anthropic on frameworks is closest to which of these?",
   "options": [
    "Start with direct calls to the LLM APIs, because frameworks can hide the prompts and the responses",
-   "Pick the most popular framework first",
-   "Never use a framework",
-   "Use a different framework for each agent"
+   "Pick the most popular framework first, so that the team can hire for it later",
+   "Never use a framework at all, because every framework hides the prompts and the responses from your team",
+   "Use a different framework for each agent, so that each one gets the best fit"
   ],
   "answer": 0,
   "why": "\"Building effective agents\" says to start with the API, so you understand what goes out and what comes back. Add a framework only where it earns its place."
@@ -265,9 +265,9 @@
    "q": "A team needs an agent that edits files in a repo, runs the tests and asks before risky shell commands. Which fits best?",
    "options": [
     "The Claude Agent SDK, which brings the loop, tools and permissions of Claude Code",
-    "A LangGraph graph with no tools",
-    "The OpenAI Responses API with no SDK",
-    "A Temporal workflow with no model"
+    "A LangGraph graph with no tools, with each file edit as one node",
+    "The OpenAI Responses API with no SDK, and a shell tool that runs every command without a prompt",
+    "A Temporal workflow with no model, with each shell command as an activity"
    ],
    "answer": 0,
    "why": "File work and shell work with permission checks is what the Claude Agent SDK is built for."
@@ -275,10 +275,10 @@
   {
    "q": "Your LangGraph app uses `InMemorySaver`. A deploy restarts the server while three runs wait at an interrupt. What happens?",
    "options": [
-    "They resume as usual",
+    "They resume as usual, because LangGraph writes every interrupt to the thread before the pause",
     "The paused runs are lost, because in-memory checkpoints do not survive a restart",
-    "LangGraph replays them from Temporal",
-    "LangGraph approves them on its own"
+    "LangGraph replays them from Temporal, which keeps a copy of every run",
+    "LangGraph approves them on its own when the server comes back up"
    ],
    "answer": 1,
    "why": "In-memory state dies with the process. Production needs a database checkpointer."
@@ -286,10 +286,10 @@
   {
    "q": "Your Quarkus team wants agent steps that run in sequence and in parallel, inside the service that you run now. What is the most natural start?",
    "options": [
-    "Rewrite the service in Python for LangGraph",
-    "Google ADK in Go",
+    "Rewrite the service in Python, so that the team can use LangGraph and its large set of agent tools",
+    "Google ADK in Go, as a second service next to the Quarkus one",
     "Quarkus LangChain4j with the agentic module, with the knowledge that it is experimental",
-    "A separate Node.js service"
+    "A separate Node.js service with an agent framework, called over HTTP from Quarkus"
    ],
    "answer": 2,
    "why": "It fits the stack that you already run, and its agentic module has builders for sequence and parallel steps."
