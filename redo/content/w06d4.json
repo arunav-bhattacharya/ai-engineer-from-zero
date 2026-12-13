@@ -6,10 +6,10 @@
  "guess": {
   "q": "The answer of your bot cites `[autopay.md#2]`, and that chunk really was in the prompt. What do you know now?",
   "options": [
-   "The answer is correct",
-   "The chunk supports every sentence",
-   "The model used no outside knowledge",
-   "The chunk exists, and you do not yet know if it supports the claim of the sentence"
+   "The answer is correct, because the cited chunk is real",
+   "The chunk supports every sentence that comes before the citation",
+   "The model used no outside knowledge for the answer",
+   "The chunk exists, but not yet that it supports the sentence"
   ],
   "answer": 3,
   "why": "A valid id proves only that the pointer is real. A separate check must show that the chunk supports the claim. w07d6 adds that check."
@@ -271,10 +271,10 @@
   {
    "q": "A user asks your bill-pay bot \"Who won the 1998 World Cup?\", and hybrid search returns 4 chunks. What stops a confident answer?",
    "options": [
-    "BM25 returns nothing, so the bot refuses",
+    "BM25 returns nothing for sports words, so the bot refuses",
     "A low best similarity triggers gate 1, and the bot refuses",
-    "The model always refuses questions off the topic",
-    "Gate 2 removes all 4 chunks"
+    "The model always refuses questions that are off the topic",
+    "Gate 2 removes all 4 chunks, because none of them has a citation id"
    ],
    "answer": 1,
    "why": "Search always returns something. So a similarity threshold is what detects that nothing is relevant."
@@ -282,10 +282,10 @@
   {
    "q": "You want citations from Claude and a JSON schema for the reply, in the same call. What happens?",
    "options": [
-    "The request fails with a 400, so use two calls, or citations only",
-    "Citations appear inside the JSON",
-    "Claude ignores the schema",
-    "It works only with claude-opus-5-5"
+    "The request fails with a 400, so use two calls",
+    "The citations appear as extra fields inside the JSON",
+    "Claude ignores the schema and returns cited text",
+    "It works, but only on claude-opus-5-5"
    ],
    "answer": 0,
    "why": "The Claude docs say that you cannot combine citations with structured output. The API returns a 400."
@@ -293,10 +293,10 @@
   {
    "q": "Why use `autopay.md#2` as the citation id, and not `[1]`, `[2]` and `[3]`?",
    "options": [
-    "Models refuse to cite numbers",
-    "Numbers cost more tokens",
-    "A stable id means the same chunk in every log and every query, so you can trace and audit it",
-    "Claude requires file names"
+    "Models refuse to cite plain numbers in square brackets",
+    "Numbers cost more tokens than a short file name and anchor",
+    "A stable id names the same chunk in every log and query",
+    "Claude requires a file name in each citation"
    ],
    "answer": 2,
    "why": "Position numbers change with each question. A chunk id always points to the same text."
