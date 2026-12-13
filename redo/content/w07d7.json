@@ -6,10 +6,10 @@
  "guess": {
   "q": "Your suite runs each case 3 times. One case passes 2 of the 3 trials. How does the runner count it?",
   "options": [
-   "As a pass, because most trials passed",
+   "As a pass, because the majority of the trials passed",
    "As a fail for pass^3, and you look at why it flips",
-   "As noise, so you ignore it",
-   "As 67%, rounded up to a pass"
+   "As noise, so the runner drops it from the score",
+   "As 67%, which rounds up to a pass at the 50% bar"
   ],
   "answer": 1,
   "why": "A customer gets one answer, and no majority vote. When a case passes only if every trial passes, the flaky cases show up, and you can fix them."
@@ -334,9 +334,9 @@
    "q": "You change your bot so that `answer()` returns `(text, cited_ids)`. What do you change?",
    "options": [
     "Only `ask()` in `evals/bot.py`",
-    "Every check in `checks.py`",
-    "The test set",
-    "The judge prompt"
+    "Every check in `evals/checks.py`",
+    "The cases in the test set",
+    "The judge prompt and its rubric"
    ],
    "answer": 0,
    "why": "The adapter is the one place that knows the shape of the bot, so the rest of the suite stays the same."
@@ -355,10 +355,10 @@
   {
    "q": "A teammate wants to lower `MIN_PASS` from 0.80 to 0.70, because the build is red. What is the better response?",
    "options": [
-    "Agree, because evals are noisy",
-    "Delete the failing cases",
-    "Rerun until it passes once",
-    "Read the failing cases. Then fix the bot, or fix a wrong case with proof from the docs."
+    "Agree, because evals are noisy, and 0.70 is still a high bar",
+    "Delete the failing cases, so the build turns green",
+    "Rerun the suite until it passes once, then merge",
+    "Read the failing cases, then fix the bot or a wrong case"
    ],
    "answer": 3,
    "why": "The gate means something only if you fix the cause. Move the line, and it means nothing."
@@ -366,10 +366,10 @@
   {
    "q": "After a change, the pass rate moves from 86% to 81% on 21 cases. What do you conclude?",
    "options": [
-    "The change made the bot worse",
-    "It is inside the margin of error, so read the FLIP lines and rerun before you decide",
-    "The test set is broken",
-    "The gate must go up"
+    "The change made the bot worse, so revert it before the next merge",
+    "It is inside the margin, so read the FLIP lines and rerun",
+    "The test set is broken, because the rate moved",
+    "The gate must go up to 86%, to keep the old level"
    ],
    "answer": 1,
    "why": "One case is about 5 points on 21 cases, well inside a margin of about 15 to 17 points. So the flips tell you more than the rate."
