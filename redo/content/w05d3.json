@@ -6,10 +6,10 @@
  "guess": {
   "q": "With `nomic-embed-text`, you embed chunks with the `search_document: ` prefix, and questions with no prefix at all. What happens?",
   "options": [
-   "Ollama returns an error",
-   "Nothing changes, because prefixes are only decoration",
-   "Ollama adds the missing prefix for you",
-   "Search still runs, but results can get worse, and nothing warns you"
+   "Ollama returns an error that names the missing prefix",
+   "Nothing changes, because the model ignores prefixes on short text",
+   "Ollama adds the missing prefix for you, based on the input",
+   "Search runs, but results can get worse, and nothing warns you"
   ],
   "answer": 3,
   "why": "The model card says that you must include a task prefix. Nothing crashes when you forget it, so the only sign is matches that are quietly worse."
@@ -313,10 +313,10 @@
   {
    "q": "You switch from `nomic-embed-text` to `text-embedding-3-small`. What must you do?",
    "options": [
-    "Nothing, because vectors work across models",
+    "Nothing, because cosine works across any two models",
     "Embed every chunk again, and resize the vector column",
-    "Embed only the docs that changed",
-    "Lower the top-k"
+    "Embed only the docs that changed since the last run",
+    "Pad the old 768-number vectors with zeros to the new size"
    ],
    "answer": 1,
    "why": "Each model has its own space and size, so the old vectors mean nothing to the new model."
@@ -324,9 +324,9 @@
   {
    "q": "To save storage, you keep only the first 256 numbers of each 768-number vector. Scores now look off. What did you most likely skip?",
    "options": [
-    "A new chunk size",
-    "Overlap",
-    "A switch to Euclidean distance",
+    "A smaller chunk size for the shorter vectors",
+    "More overlap between the chunks, to keep context",
+    "A switch to Euclidean distance for short vectors",
     "Another normalize step on the shortened vectors"
    ],
    "answer": 3,
@@ -336,9 +336,9 @@
    "q": "You want an HNSW index in pgvector on `text-embedding-3-large` vectors (3,072 numbers). What works?",
    "options": [
     "Ask for 2,000 or fewer dimensions, or index a `halfvec` copy",
-    "Use the default `vector(3072)` column with HNSW",
-    "Store the vectors as JSON",
-    "Split each vector into two rows"
+    "Use the default `vector(3072)` column, and build HNSW on it as is",
+    "Use an IVFFlat index, which has no dimension limit",
+    "Store the vectors as JSON, and index the JSON column"
    ],
    "answer": 0,
    "why": "Plain `vector` columns can be indexed only up to 2,000 dimensions, and `halfvec` allows up to 4,000."
