@@ -6,10 +6,10 @@
  "guess": {
   "q": "You build an AI system one layer at a time. Which layer comes last?",
   "options": [
-   "Observability: logs and traces",
+   "Observability, with logs and traces of each step",
    "Write actions, such as a scheduled payment",
-   "Retrieval, to give the model context",
-   "Guardrails on input and output"
+   "Retrieval, to give the model its context",
+   "Guardrails on the input and the output"
   ],
   "answer": 1,
   "why": "Chip Huyen's order adds context first and write actions last, because a write action carries the most risk. Observability is not a late layer at all. It goes in from the first day."
@@ -269,9 +269,9 @@
    "q": "A teammate wants version 1 to schedule payments, and to add retrieval later. What does the layer order say?",
    "options": [
     "Add retrieval and the read paths first, and the write action last, behind checks",
-    "Fine: payments are the core feature, so they go first",
-    "Add a semantic cache first to keep costs down",
-    "Add an orchestration framework first so the layers fit together"
+    "Fine: payments are the core feature, so they go first, and retrieval can wait",
+    "Add a semantic cache first, to keep the cost of later layers down",
+    "Add an orchestration framework first, so that every later layer plugs into the same structure"
    ],
    "answer": 0,
    "why": "Write actions are the riskiest layer. So they come after the read paths work and have numbers."
@@ -279,9 +279,9 @@
   {
    "q": "Which part of the Bill-pay helper is an agent, not a workflow?",
    "options": [
-    "The policy path, because the docs change",
-    "The handoff for off-topic messages",
-    "The router, because it has to think hard",
+    "The policy path, because the docs change and the answers must change with them",
+    "The handoff for off-topic messages, because it decides where each message goes",
+    "The router, because it has to think hard about each message before it picks one of the paths",
     "The account path, because its steps depend on the request and on what the tools return"
    ],
    "answer": 3,
@@ -290,10 +290,10 @@
   {
    "q": "Later, you move the agent from Haiku to Sonnet. What happens to ADR 0002?",
    "options": [
-    "Edit it to say Sonnet, so the repo stays current",
+    "Edit it to say Sonnet, so that the repo always describes the current design",
     "Keep it, mark it superseded, and write a new ADR that links to it",
-    "Delete it, because it is now wrong",
-    "Move it to a separate archive branch"
+    "Delete it, because it is now wrong and can confuse new readers",
+    "Move it to a separate archive branch, away from the main docs"
    ],
    "answer": 1,
    "why": "ADRs keep the history of a choice. A new record supersedes the old one."
