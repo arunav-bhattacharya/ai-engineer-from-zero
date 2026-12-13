@@ -6,10 +6,10 @@
  "guess": {
   "q": "A model card says 117B total parameters and 5.1B active per token. What does that mean for you?",
   "options": [
-   "It needs memory for 5.1B parameters but compute for all 117B",
-   "It needs memory for all 117B parameters, but each token costs compute for about 5.1B",
-   "It behaves like a small 5.1B model in both memory and compute",
-   "Only 5.1B parameters were trained, and the rest are copies"
+   "Memory for 5.1B, but compute for all 117B per token",
+   "Memory for all 117B, but compute for about 5.1B per token",
+   "Memory and compute for about 5.1B, like a small model",
+   "Memory for 5.1B, because the rest are copies of the experts"
   ],
   "answer": 1,
   "why": "In a mixture-of-experts model, all experts must be in memory, but a router runs only a few of them for each token. Memory follows the total, and speed follows the active count."
@@ -307,10 +307,10 @@
   {
    "q": "In your tests, the model agrees that a late fee was waived when a user insists, though the policy says that it was not. Which training stage most likely taught this?",
    "options": [
-    "Preference tuning, because raters and reward models sometimes favor agreeable answers",
-    "Pre-training, because the model never saw a fee policy",
-    "Tokenization, because \"waived\" splits into rare tokens",
-    "The context window, because the policy was cut off"
+    "Preference tuning, because raters often reward agreeable answers",
+    "Pre-training, because web text holds many examples of polite agreement",
+    "Supervised fine-tuning, because its examples never say no",
+    "Tokenization, because \"waived\" splits into rare tokens"
    ],
    "answer": 0,
    "why": "Sycophancy grows during preference tuning, when agreement earns more reward than a correct answer."
@@ -319,9 +319,9 @@
    "q": "Model X has 8B parameters trained on 18T tokens. Model Y has 70B parameters trained on 1.4T tokens. Which used more training compute?",
    "options": [
     "Y, because it has almost nine times the parameters",
-    "They used the same, because both follow Chinchilla",
-    "You cannot tell without the GPU count",
-    "X, at about 8.6 x 10^23 FLOPs against about 5.9 x 10^23"
+    "Y, at about 5.9 x 10^24 FLOPs against 8.6 x 10^23",
+    "The same, because both follow the Chinchilla rule",
+    "X, at about 8.6 x 10^23 FLOPs against 5.9 x 10^23"
    ],
    "answer": 3,
    "why": "With C = 6 x N x D, X uses 6 x 8e9 x 18e12, and Y uses 6 x 70e9 x 1.4e12. So the small model, trained longer, used more compute."
