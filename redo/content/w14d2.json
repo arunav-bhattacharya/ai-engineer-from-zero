@@ -7,7 +7,7 @@
   "q": "A support chatbot serves many customers. Where must the check \"may this user see this document?\" happen?",
   "options": [
    "In the system prompt: tell the model to ignore the data of other users",
-   "After generation: scan the answer for the data of other users",
+   "After generation: scan the answer for the data of other users, and block any match",
    "In the reranker: push private chunks down the list",
    "Inside the retrieval query, as a filter, before any text reaches the model"
   ],
@@ -341,10 +341,10 @@
   {
    "q": "A legal FAQ bot answers from 150,000 tokens of policy. The policy changes once a month, and the bot gets 2,000 questions a day. What is a strong first design?",
    "options": [
-    "A vector database with hybrid search and a reranker",
-    "Fine-tune a model on the policy text",
+    "A vector database with hybrid search and a reranker, so that each question reads only a few chunks",
+    "Fine-tune a model on the policy text, and retrain it each month when the policy changes",
     "Put the whole policy in a cached prompt, and measure before you add retrieval",
-    "A multi-agent system that splits the policy by chapter"
+    "A multi-agent system that splits the policy by chapter, with one agent for each chapter"
    ],
    "answer": 2,
    "why": "Under about 200K tokens, Anthropic suggests the whole text in a cached prompt. Add retrieval only if measurement shows a need."
@@ -353,9 +353,9 @@
    "q": "Your guardrail model adds 600 ms to every answer. What does the design of DoorDash suggest?",
    "options": [
     "A cheap similarity check on every answer, and the LLM judge only when it flags",
-    "Remove the guardrails and rely on the system prompt",
-    "Run the heavy judge after the answer goes out",
-    "Use a bigger guardrail model to cut false alarms"
+    "Remove the guardrails, and rely on clear rules in the system prompt to keep answers safe",
+    "Run the heavy judge after the answer goes out, and correct the bad answers later",
+    "Use a bigger and more accurate guardrail model, to cut the false alarms that slow it"
    ],
    "answer": 0,
    "why": "The check of DoorDash runs the cheap test always and the expensive one only on flagged answers, like fraud scoring that runs rules first."
@@ -363,10 +363,10 @@
   {
    "q": "The interviewer suggests a cache of answers to similar questions, to save money. What is the best reply?",
    "options": [
-    "Agree, because a semantic cache is free speed",
-    "Refuse all caching, because every cache is unsafe",
-    "Cache whole conversations by user id",
-    "Use it only for generic FAQs with a strict match threshold, never for account answers. Use prompt caching for the shared prefix."
+    "Agree, because a semantic cache is free speed: similar questions get the same answer, so the risk is low",
+    "Refuse all caching: every cache is unsafe for model answers, and even prompt caching leaks the data of one user to another",
+    "Cache whole conversations by user id, so that each user gets fast answers to the questions they asked before",
+    "Only for generic FAQs, with a strict match threshold, never for account answers; use prompt caching for the shared prefix"
    ],
    "answer": 3,
    "why": "A semantic cache is the least reliable kind, because a bad match returns a wrong answer. Prompt caching is exact, and the model still writes a fresh answer."
