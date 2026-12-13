@@ -66,8 +66,8 @@
       if (b === 1) angle = [0, 1];
     }
     if (s === 1) {
-      pts.push({ u: -42, v: -8, color: GREEN, label: 'late fee chunk', tx: 34, hi: now(0) });   // to the right: the arrow from the embedder comes in on the left
-      if (at(1)) pts.push(b < 2 ? { u: -25, v: 18, color: ORANGE, label: 'question', tx: 30, hi: now(1) }
+      pts.push({ u: -42, v: -8, color: GREEN, label: 'late fee chunk', tx: -12, ty: -12, hi: now(0) });   // up and left: clear of the arrow from the embedder and of the question pin
+      if (at(1)) pts.push(b < 2 ? { u: -25, v: 18, color: ORANGE, label: 'question', tx: 52, hi: now(1) }
         : { u: 50, v: -32, color: RED, label: 'question, no prefix', tx: 10, hi: true });
       arrows = at(1) ? [0, 1] : [0];
     }

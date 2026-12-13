@@ -615,9 +615,10 @@
     s += prism(x, y, hu, hv, h, o.mat || WOOD, { shadow: false, sw: 1.4 });
     var g = '<rect x="' + n(-hu + 2.5) + '" y="5" width="' + n(2 * hu - 5) + '" height="' + n(h - 8) + '" rx="1" fill="' + PAPER.top + '" stroke="' + INK + '" stroke-width=".9"' + NS + '/>';
     var ry = 11.5;
-    // a full form (4 rows under a title, or 5 rows) steps closer, so its last box stays on the paper (it ends at y 39)
-    var step = rows.length > (o.title ? 3 : 4) ? (o.title ? 6.0 : 6.2) : 6.6;
-    if (o.title) { g += txt(0, ry + 1.8, o.title, 6.2, { weight: 800, max: 2 * hu - 9 }); ry += 7.4; }
+    // a full form (4 rows under a title, or 5 rows) steps closer, so its last row stays on the paper
+    // (the paper ends at y 37: the last label's baseline must stay above 36.4, also in a wide font such as Inter)
+    var full = rows.length > (o.title ? 3 : 4), step = full ? (o.title ? 5.5 : 5.8) : 6.6;
+    if (o.title) { g += txt(0, ry + 1.8, o.title, 6.2, { weight: 800, max: 2 * hu - 9 }); ry += full ? 6.6 : 7.4; }
     rows.forEach(function (r) {
       var bx = -hu + 5.5;
       g += '<rect x="' + n(bx) + '" y="' + n(ry - 2.6) + '" width="4.4" height="4.4" rx=".7" fill="#fff" stroke="' + INK + '" stroke-width=".8"' + NS + '/>';
