@@ -6,10 +6,10 @@
  "guess": {
   "q": "Google researchers tested 180 agent setups. On tasks where each step needs the result of the step before, how did multi-agent setups compare with one agent?",
   "options": [
-   "About 80% better",
-   "About the same",
+   "About 80% better, because the agents check each other",
+   "About the same, because the steps still run in the same order",
    "Worse in every multi-agent variant, by about 39% to 70%",
-   "Better, but only with the largest models"
+   "Better, but only with the largest models as the agents"
   ],
   "answer": 2,
   "why": "Each hand-off in sequential work loses context and passes errors on. The big gains came only on work that splits into parallel parts."
@@ -256,9 +256,9 @@
    "q": "You must compare 30 supplier contracts against a policy and list the gaps in each. One context cannot hold them all. Which setup fits best?",
    "options": [
     "A lead agent, one worker for each contract, and a checker on each result",
-    "One agent that reads all 30 in a row",
-    "Thirty independent agents with no lead",
-    "One prompt with all 30 contracts pasted in"
+    "One agent that reads all 30 contracts in a row and keeps notes",
+    "Thirty independent agents with no lead, and each one writes its own report",
+    "One prompt with all 30 contracts pasted in, on the largest context window"
    ],
    "answer": 0,
    "why": "The parts are independent and overflow one context, so fan-out pays. The checker stops errors before they spread."
@@ -266,9 +266,9 @@
   {
    "q": "A teammate wants a planner agent, a payer agent and a notifier agent for one bill payment. What is the strongest objection?",
    "options": [
-    "Three agents need three API keys",
-    "Payments cannot use tools",
-    "Agents cannot call other agents",
+    "Three agents need three API keys, which triples the security risk",
+    "Payments cannot use tools, so the payer agent has nothing to do",
+    "Agents cannot call other agents, so the planner has no way to pass the bill to the payer agent",
     "Each step depends on the last, so the hand-offs add errors and cost with no parallel gain"
    ],
    "answer": 3,
@@ -277,10 +277,10 @@
   {
    "q": "In `supervisor.py`, the note of a worker says $51.75 for a $41.75 bill. What happens?",
    "options": [
-    "The lead notices it and fixes it",
+    "The lead notices the wrong amount and fixes it before the summary",
     "The checker rejects the note, so the wrong number never reaches the summary",
-    "The worker tries again until it is correct",
-    "The summary shows both amounts"
+    "The worker tries again on its own, again and again, until the number matches the bill",
+    "The summary shows both amounts, and the user picks the right one"
    ],
    "answer": 1,
    "why": "The checker compares every amount with the database. A note that fails gets a replacement before the lead sees it."
