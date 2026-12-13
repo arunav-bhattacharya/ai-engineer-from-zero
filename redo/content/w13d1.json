@@ -6,10 +6,10 @@
  "guess": {
   "q": "By default, what does the OpenTelemetry GenAI instrumentation record about each model call?",
   "options": [
-   "The full prompt and reply text, so you can debug",
+   "The full prompt and reply text of each call, so that you can debug",
    "Only metadata, such as model names, token counts and durations",
-   "Nothing at all until you install a trace backend",
-   "The prompt, but never the reply"
+   "Nothing at all until you install and start a trace backend",
+   "The prompt text, but never the reply, for privacy"
   ],
   "answer": 1,
   "why": "Content capture is opt-in. By default, the instrumentation records only metadata, such as the model name and the token counts, because the text is large and holds user data."
@@ -276,10 +276,10 @@
   {
    "q": "A policy question refuses. Its trace shows a retrieval span with nothing in `kept`, and no answer span. Where do you look first?",
    "options": [
-    "The answer prompt and its JSON shape",
+    "The answer prompt and the JSON shape that it asks for",
     "The retrieval scores and the MIN_SCORE threshold",
-    "The router's instructions",
-    "The Claude model choice for the agent"
+    "The instructions of the router and its labels",
+    "The Claude model choice for the agent step"
    ],
    "answer": 1,
    "why": "Nothing passed the threshold, so the answer step never ran. The problem is in retrieval or in the threshold."
