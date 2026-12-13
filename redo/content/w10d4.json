@@ -289,10 +289,10 @@
   {
    "q": "Your support tool shows agents the first 8 and the last 4 digits of every card. What is the better default for support screens?",
    "options": [
-    "The full number, for senior agents only",
-    "The first 6 and the last 4 digits",
-    "The brand and the last 4 digits, with an internal id for lookups",
-    "No card details at all"
+    "The full number, but only for senior agents who need it",
+    "The first 6 and the last 4 digits, as many receipts show",
+    "The brand and the last 4 digits, plus an internal id",
+    "No card details at all, so that agents never see a card"
    ],
    "answer": 2,
    "why": "Support work needs only enough to recognize the card, so brand plus last four, with an id to look up the rest, exposes the least."
@@ -301,9 +301,9 @@
    "q": "A 16-digit order number in a message fails the Luhn check. What does `pii.py` do with it?",
    "options": [
     "Leaves it as it is, because it is probably not a card",
-    "Masks it anyway, to be safe",
-    "Blocks the whole message",
-    "Sends the message to the local model only"
+    "Masks it anyway, because any 16-digit number can be a card",
+    "Blocks the whole message and asks the user to retype it",
+    "Sends the message to the local model only, to be safe"
    ],
    "answer": 0,
    "why": "Luhn exists in the masker to tell card numbers from other long numbers, so a failing run is left alone."
