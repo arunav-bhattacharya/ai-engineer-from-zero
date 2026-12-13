@@ -7,9 +7,9 @@
   "q": "You turn on prompt caching for a support bot. What does the provider cache?",
   "options": [
    "The answers of the model, so repeat questions become free",
-   "The processed start of your prompt, so repeat calls read it cheaply",
+   "The processed start of the prompt, so repeats read it cheaply",
    "Your whole conversation, so you no longer need to send it again",
-   "The output tokens, so replies come back faster"
+   "The output tokens, so the next replies come back faster"
   ],
   "answer": 1,
   "why": "Only the start of the prompt is cached. The model still writes a fresh answer, and you pay full price for the output."
@@ -311,10 +311,10 @@
   {
    "q": "You cache a 6,000-token system prompt, but `cache_read_input_tokens` is always 0. The prompt starts with \"Current time: 14:03:22\". Why?",
    "options": [
-    "The replies are too long",
-    "Caching works only with streaming",
-    "Caching needs the batch API",
-    "The prompt starts with text that changes on every call, so the prefix never matches"
+    "The prompt is below the minimum length that prompt caching will accept",
+    "Caching works only when the call streams its reply",
+    "Caching needs the batch API, and these are normal calls",
+    "The first line changes on every call, so the prefix never matches"
    ],
    "answer": 3,
    "why": "A cache hit needs an identical prefix, and a first line that changes breaks it every time."
@@ -323,9 +323,9 @@
    "q": "A nightly job labels 50,000 dispute notes with the same instructions. Nobody waits for it. What is the cheapest sensible setup?",
    "options": [
     "The batch API, with the shared instructions cached",
-    "A stream for each call",
-    "The largest model with a high `max_tokens`",
-    "All notes sent in parallel, as fast as possible"
+    "A stream for each call, so the job finishes sooner",
+    "The largest model, so that no note needs a second pass",
+    "All notes in parallel calls, as fast as the limits allow"
    ],
    "answer": 0,
    "why": "Batch halves the price for work that can wait, and a cache for the shared prefix stacks on top."
