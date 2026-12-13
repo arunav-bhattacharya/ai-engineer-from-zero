@@ -6,10 +6,10 @@
  "guess": {
   "q": "The answers of your RAG bot got worse after a change, and you measure only the final answers. What can you tell?",
   "options": [
-   "That the prompt broke",
-   "That the model broke",
-   "That something broke, but not whether search or the model caused it",
-   "That the embeddings need a rebuild"
+   "That the prompt broke, because the answers come from the prompt",
+   "That the model broke, because search did not change",
+   "That something broke, but not if search or the model did it",
+   "That the embeddings need a rebuild after the change"
   ],
   "answer": 2,
   "why": "A RAG bot fails in search or in generation, and one end score mixes them. A separate score for retrieval tells you which half moved."
@@ -298,10 +298,10 @@
   {
    "q": "Recall@4 is 95%, and faithfulness is 60%. What is the best next step?",
    "options": [
-    "Raise TOP_K to 10",
-    "Rebuild the embeddings",
+    "Raise TOP_K to 10, so more chunks get in",
+    "Rebuild the embeddings with a new model",
     "Work on the prompt or the chat model",
-    "Add more docs"
+    "Add more docs to the index"
    ],
    "answer": 2,
    "why": "Search finds the right chunks, so the weak half is how the model uses them."
@@ -320,10 +320,10 @@
   {
    "q": "The answer is correct, but none of the retrieved chunks contain the fact. Why is this a problem?",
    "options": [
-    "It is fine, because a correct answer is all that matters",
-    "It means that the judge is broken",
-    "It means that recall@k is 100%",
-    "The model answered from memory, which goes stale when the policy changes"
+    "It is fine, because a correct answer is all that matters to users",
+    "It means that the judge marked the answer wrongly",
+    "It means that recall@k is 100% for this question",
+    "It came from memory, which goes stale when the policy changes"
    ],
    "answer": 3,
    "why": "A correct but unfaithful answer is luck. When the docs change, the memory of the model does not."
