@@ -323,10 +323,10 @@
   {
    "q": "An agent reads vendor invoices from email and can see the company's bank balances. It has no tools, and its replies are plain text shown only to staff. Under the Rule of Two, what is true?",
    "options": [
-    "It holds two of the three powers, so it is lower risk, but any new output channel can add the third",
-    "It holds all three powers and needs approval for every reply",
-    "It holds none of the three powers",
-    "It is fully safe, so no other controls are needed"
+    "It holds two of three powers, so it is lower risk, but a new output channel can add the third",
+    "It holds all three powers, so it needs a human approval for every reply that it sends to staff",
+    "It holds none of the three powers, because it has no tools and no outside output",
+    "It is fully safe, so no other controls are needed for the invoices or the balances"
    ],
    "answer": 0,
    "why": "Untrusted input plus private data is two powers. A tool, a link or an image that sends data out makes it three."
@@ -334,10 +334,10 @@
   {
    "q": "Your bot's replies are rendered as Markdown. Which output rule best stops data leaking through an injected image?",
    "options": [
-    "Limit every reply to 200 words",
-    "Remove the word \"image\" from replies",
+    "Limit every reply to 200 words, so that a long image link does not fit",
+    "Remove the word \"image\" from replies before you render the Markdown",
     "Allow only links and images on your own domain, including ones that start with //",
-    "Ask the model not to include images"
+    "Tell the model, in its instructions, never to put images or links in any of its replies"
    ],
    "answer": 2,
    "why": "An image URL loads without a click, so only an allowlist enforced in code reliably stops it."
