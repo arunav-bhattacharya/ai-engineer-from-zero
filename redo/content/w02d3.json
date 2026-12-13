@@ -265,10 +265,10 @@
   {
    "q": "A chat app has run for 30 turns, and each reply gets slower and more expensive. Why?",
    "options": [
-    "The model gets tired after many turns",
-    "Each turn resends the full history, so input tokens keep growing",
-    "Temperature rises on its own in long chats",
-    "The provider slows down long conversations"
+    "The model slows down as its memory of the chat fills",
+    "Each turn resends the whole history as input tokens",
+    "The provider gives long chats a lower priority",
+    "The cache of the chat expires after many turns"
    ],
    "answer": 1,
    "why": "The model is stateless, so every turn pays again for all earlier turns as input tokens."
@@ -276,10 +276,10 @@
   {
    "q": "You turn on prompt caching for a 200,000-token document that every request includes. What changes?",
    "options": [
-    "You pay less for the cached tokens, but they still fill the window",
-    "The document stops counting toward the context window",
-    "Nothing changes, because caching applies only to output tokens",
-    "The model ignores the document unless you ask about it"
+    "Cached tokens cost less, but they still fill the window",
+    "The document stops counting toward the context window limit",
+    "Nothing, because caching applies only to output tokens",
+    "Requests get faster, but cached tokens cost the same"
    ],
    "answer": 0,
    "why": "Caching changes what you pay for repeated tokens. They still count toward the window."
