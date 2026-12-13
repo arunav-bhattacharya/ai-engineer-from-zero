@@ -6,10 +6,10 @@
  "guess": {
   "q": "You run a local model with Ollama on your 32 GB Mac, and you paste a 30-page document into one prompt. What happens on the default settings?",
   "options": [
-   "Ollama shows an error that the text is too long",
-   "Ollama splits the text into several calls",
-   "The model reads all 30 pages",
-   "Only about 4,000 tokens fit, and Ollama drops the rest with no error"
+   "Ollama stops with an error that says the text is too long",
+   "Ollama splits the text into several calls and joins the answers",
+   "The model reads all 30 pages, because 32 GB is plenty",
+   "Only about 4,000 tokens fit, and Ollama drops the rest quietly"
   ],
   "answer": 3,
   "why": "Below 24 GiB of GPU memory, the default context of Ollama is 4k tokens, and macOS gives the GPU only part of your 32 GB. Ollama cuts longer text in silence, so you raise the limit yourself."
@@ -263,10 +263,10 @@
   {
    "q": "Your script fails with \"model not found\", and `ollama ps` runs fine. What do you check?",
    "options": [
-    "Whether the API key is correct",
+    "Whether the API key in your environment is still valid",
     "Whether the model name matches `ollama ls` exactly",
-    "Whether the temperature is too high",
-    "Whether the context length is too small"
+    "Whether the Ollama server listens on port 11434",
+    "Whether the model fits in the memory of your Mac"
    ],
    "answer": 1,
    "why": "The server is up, so the name in your code must match a pulled model exactly."
@@ -286,9 +286,9 @@
    "q": "You paste a 9,000-token contract into a local model on the default settings. It answers a question about page 1 wrongly, with confidence. What do you try first?",
    "options": [
     "Raise the context length and run it again",
-    "Lower the temperature",
-    "Ask the question more politely",
-    "Switch to a smaller model"
+    "Lower the temperature to 0 and run it again",
+    "Ask it to quote page 1 before it answers",
+    "Switch to a smaller model, which runs faster"
    ],
    "answer": 0,
    "why": "The default 4k context probably dropped part of the contract, so the model never saw the answer."
