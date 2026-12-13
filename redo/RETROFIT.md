@@ -176,6 +176,8 @@ The owner asked to redo the site style with the origin-design-system skill: ever
 - Done (885c934d, live with the full go-live): SVG labels use proportional digits, because the canvas measure cannot apply the tabular digits that lesson.css sets on the body.
 - Done (live at b9bab5c6): the text, bounds and phone checks on every page with the new fonts, the merge to main and a full go-live.
 - Done (live at 38e1d72e): the 16 House 3D videos of the media wave are rendered with `--theme=origin` (14 lessons).
+- Done (live at b419d222 to 8e79c818): the diagram check. `diagcheck.js` checks arrowheads, lines and label spacing on every beat; labels are flat outlined cards placed by `placeLabels`, gate arms turn away from links (`armsOffLinks`). One sweep: 133 of 133 lessons clean. From now on only created or changed diagrams are checked, on the site and in House 3D videos (`render_iso.js` stops a render on a problem). All 21 re-rendered House 3D videos (5 new lessons, 16 symmetry) are live on the new engine.
+- Done (cc4cb356): `golive-checked.sh` deploys first, then runs every check and reports (owner, 2026-12-13); fixes go out in a later go-live. `CHECK_FIRST=1` is the old order.
 - Open: existing lesson diagrams still use the IsoDiagram library, restyled by the Origin tokens. Redraw one with the Origin kit only when it is changed for another reason; every new diagram uses the kit.
 
 ## How to take a diagram retrofit live
