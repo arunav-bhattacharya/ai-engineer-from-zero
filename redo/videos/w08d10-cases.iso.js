@@ -147,9 +147,9 @@
         D.Hourglass({ x: O.clock.x, y: O.clock.y, fill: .9 * (1 - drain) + .02, highlight: lt < L[1] }) +
         fade(D.Tool({ x: O.tool.x, y: O.tool.y, highlight: tool }), inA(lt, L[3] + .3)) + fade(D.Coins({ x: O.bal.x, y: O.bal.y, stacks: [2, 3], highlight: tool }), inA(lt, L[3] + .3));
       var over = pill(UL[0], -72, 'User') + pill(UR[0], -72, 'Model') + pill(0, 14, 'The assistant') +
-        pill(LR[0], 54, gone ? 'facts: row purged' : 'facts: pay day', gone ? 'mint' : (lt >= L[1] - .4 ? 'danger' : 'plain')) +
+        pill(LR[0] - 22, 64, gone ? 'facts: row purged' : 'facts: pay day', gone ? 'mint' : (lt >= L[1] - .4 ? 'danger' : 'plain')) +
         pill(252, 134, lt >= L[1] - .4 ? '180 days: expired' : 'no refresh for 180 days', lt >= L[1] - .4 ? 'danger' : 'sand') +
-        fade(pill(LL[0], 54, 'a tool'), inA(lt, L[3] + .3)) + fade(pill(-252, 134, 'balance: read fresh', 'mint'), inA(lt, L[3] + .3));
+        fade(pill(LL[0] + 22, 64, 'a tool'), inA(lt, L[3] + .3)) + fade(pill(-252, 134, 'balance: read fresh', 'mint'), inA(lt, L[3] + .3));
       over += say('Remember my balance: 82 dollars.', 'person', span(lt, L[2] + .1, L[3]));
       over += note(-1, 0, 'recall leaves it out', 'mint', inA(lt, L[1] + .6));
       over += note(1, 0, 'purge() deletes the row', 'mint', inA(lt, tPurge + .8));
@@ -190,7 +190,7 @@
       if (lt >= L[2] + .3) parts.push({ n: 3, label: 'newest', mat: 'purple' });
       if (lt >= tM2 + .3) parts.push({ n: 4, label: 'older', mat: 'purple' });
       var ents = D.Budget({ x: B.x, y: B.y, cap: 16, parts: parts, highlight: lt < L[1] });
-      var over = pill(0, 62, 'the memory part of the prompt: 16 cells', 'plain');
+      var over = pill(0, 80, 'the memory part of the prompt: 16 cells', 'plain');
       over += note(-1, 0, 'memory competes with the chat', 'sand', inA(lt, W(0, 'Memory') + .3));
       over += note(1, 0, 'notes first: short and stable', 'mint', inA(lt, L[1] + .6));
       over += note(-1, 1, 'next message: it does not fit', 'danger', inA(lt, tOut + .3));
@@ -210,7 +210,7 @@
         fade(D.App({ x: O.st.x, y: O.st.y, mat: 'orange', highlight: lt >= L[2] && lt < L[3] }), inA(lt, L[2]) * (lt >= L[3] ? .4 : 1)) +
         fade(D.App({ x: O.fix.x, y: O.fix.y, highlight: lt >= L[3] }), inA(lt, L[3]));
       var over = pill(0, 18, '12 cases', 'plain') + fade(pill(UL[0], -58, 'the store'), inA(lt, L[1])) + fade(pill(UR[0], -58, 'the next prompt'), inA(lt, W(1, 'and the next'))) +
-        fade(pill(LL[0], 64, 'the starter', 'sand'), inA(lt, L[2])) + fade(pill(LR[0], 64, 'your fix', 'mint'), inA(lt, L[3]));
+        fade(pill(LL[0], 84, 'the starter', 'sand'), inA(lt, L[2])) + fade(pill(LR[0], 84, 'your fix', 'mint'), inA(lt, L[3]));
       over += note(-1, 0, 'updates, conflicts, expiry', 'plain', inA(lt, W(0, 'Twelve') + .4));
       over += note(1, 0, 'deletion, users, tokens', 'plain', inA(lt, W(0, 'Twelve') + 1.2));
       over += note(-1, 1, '3 fail, all about deletion', 'danger', inA(lt, W(2, 'Three') + .4));

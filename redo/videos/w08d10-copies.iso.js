@@ -183,8 +183,8 @@
       var ents = D.Ledger({ x: R.chat.x, y: R.chat.y, rows: 6, highlight: lt < L[1] || (lt >= L[3] && !rebuilt) }) +
         D.Model({ x: R.model.x, y: R.model.y, mat: lt >= L[1] && lt < L[3] ? 'orange' : undefined, highlight: lt >= L[1] && lt < L[2] }) +
         D.Receipt({ x: R.sum.x, y: R.sum.y, lines: 4, mat: lt >= tMs && !rebuilt ? 'orange' : undefined, highlight: lt >= tMs && lt < L[3] || rebuilt });
-      var over = pill(-112, -112, rebuilt ? 'raw chat: clean' : 'raw chat', rebuilt ? 'mint' : 'plain') + pill(0, 8, 'Model', 'plain') +
-        pill(112, 84, rebuilt ? 'summary: built again' : 'summary', rebuilt ? 'mint' : (lt >= tMs ? 'danger' : 'plain'));
+      var over = pill(-112, -126, rebuilt ? 'raw chat: clean' : 'raw chat', rebuilt ? 'mint' : 'plain') + pill(0, 8, 'Model', 'plain') +
+        pill(112, 96, rebuilt ? 'summary: built again' : 'summary', rebuilt ? 'mint' : (lt >= tMs ? 'danger' : 'plain'));
       over += note(-1, 0, 'search: "Maria Ortiz"', 'sand', span(lt, L[0] + .8, L[3]));
       over += note(1, 0, 'summary: "Ms Ortiz"', 'danger', span(lt, tMs + .9, L[3]));
       over += note(1, 1, 'summary: "the landlord Maria"', 'danger', span(lt, tMs + 2.2, L[3]));
