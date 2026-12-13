@@ -307,10 +307,10 @@
   {
    "q": "Your LangChain4j AI service has no @MemoryId parameter, and two users chat with it at the same time. What happens?",
    "options": [
-    "Each user gets a separate memory automatically",
+    "Each user gets a separate memory automatically, keyed by the HTTP session of the user",
     "Both share the memory ID \"default\", so the chat of one user can leak to the other",
-    "The service refuses to start",
-    "Memory is turned off"
+    "The service refuses to start, because a chat memory needs a memory ID",
+    "Memory is turned off, so each message starts a new chat with no history"
    ],
    "answer": 1,
    "why": "Without a @MemoryId, the ID is \"default\", so every caller shares one memory."
@@ -319,9 +319,9 @@
    "q": "Your file-based memory handler gets the path /memories/../../app/.env from the model. What must it do?",
    "options": [
     "Refuse it: resolve the path, and check that it stays inside the memory folder of this user",
-    "Open it, because it starts with /memories",
-    "Remove the dots and open the rest",
-    "Ask the model to confirm the path"
+    "Open it, because it starts with /memories, and the model only ever asks for the files of its user",
+    "Remove the dots, and then open the rest of the path inside the memory folder",
+    "Ask the model to confirm the path, and open it if the model says yes"
    ],
    "answer": 0,
    "why": "Resolve first. Then check that the result is still inside the allowed folder, or refuse."
