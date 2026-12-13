@@ -6,10 +6,10 @@
  "guess": {
   "q": "A customer asks \"How much did I pay in September?\" Your bot has every payment row embedded as a text chunk. What usually goes wrong?",
   "options": [
-   "Nothing, because embeddings capture numbers and dates well",
-   "Search returns a few similar rows, so the model adds up a sample and the total is wrong",
-   "The vector index refuses to store numbers",
-   "The model refuses, because payment data is private"
+   "Nothing, because embeddings capture both numbers and dates well",
+   "Search returns a few similar rows, so the model sums a sample",
+   "The vector index refuses to store rows that hold numbers",
+   "The model refuses, because payment data counts as private"
   ],
   "answer": 1,
   "why": "Similarity search returns the top k rows that look alike. A total needs every matching row, and a SQL query returns exactly those rows."
@@ -350,10 +350,10 @@
   {
    "q": "On Postgres, injected text makes the model write `WITH x AS (DELETE FROM payments RETURNING *) SELECT * FROM x`. What stops it?",
    "options": [
-    "Nothing, because the statement ends in a SELECT",
-    "A check that rejects write nodes anywhere in the parsed tree, backed by a role that can only SELECT",
-    "The LIMIT that the check adds",
-    "The answer prompt, which only reads rows"
+    "Nothing stops it, because a query that ends in SELECT is allowed",
+    "A parse-tree check for writes, and a role that can only SELECT",
+    "The LIMIT that the check adds to every query",
+    "A check that the SQL text starts with SELECT or WITH"
    ],
    "answer": 1,
    "why": "Postgres allows a DELETE inside a WITH clause. So you check the whole tree, and the grants of the role stop it even if the check misses."
@@ -361,10 +361,10 @@
   {
    "q": "A 300-page equipment manual is mostly diagrams and scanned forms. Your eval shows that text retrieval misses them. What is a sensible next step?",
    "options": [
-    "Try page-image retrieval, such as a ColPali-style model, and compare on the same eval",
-    "Raise top k to 50",
-    "Load the manual into SQL tables",
-    "Lower the similarity threshold to 0"
+    "Try page-image retrieval, such as ColPali, on the same eval",
+    "Raise top k to 50, so the missed pages get in",
+    "Load the manual into SQL tables, one row per page",
+    "Lower the similarity threshold to 0, so that every page passes"
    ],
    "answer": 0,
    "why": "Page-image retrieval helps with visual content that text extraction loses. The same eval tells you if it paid off."
