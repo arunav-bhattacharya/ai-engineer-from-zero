@@ -1,0 +1,112 @@
+{
+ "slug": "w06d10-events",
+ "title": "Keep the index in step: events, fingerprints and a live filter",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A customer asks your bot about the late fee. The help page says twenty-five dollars, so the bot answers twenty-five dollars, and the answer goes into a cache.",
+    "An hour later, an editor changes the fee to thirty dollars, and the index embeds the new text.",
+    "Then the next customer asks the same question. Pause, and make a guess. Which fee do they get?"
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "BREAK",
+   "lines": [
+    "They get twenty-five dollars. The cache finds the question, and it serves the stored answer.",
+    "A cache hit skips the search, so the fresh index never gets a chance.",
+    "The page is right. The index is right. And the answer is wrong, with a citation to text that no longer exists."
+   ]
+  },
+  {
+   "id": "binder",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Picture a help desk with a policy binder, and a drawer full of photocopies of its pages.",
+    "The binder is your index. Each photocopy is a cached answer.",
+    "When someone replaces a page in the binder, the photocopy in the drawer still shows the old fee.",
+    "So two copies must follow every change. This video keeps the binder fresh, and the next video takes care of the drawer."
+   ]
+  },
+  {
+   "id": "rebuild",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "The obvious fix for the binder: rebuild the whole index every night.",
+    "Simple, yes. But it leaves a gap. A page that you delete at nine in the morning stays searchable until the next night.",
+    "A nightly delete is less a delete and more a polite request.",
+    "So the index follows events instead. Each change arrives as one small record in a log."
+   ]
+  },
+  {
+   "id": "events",
+   "beat": "NAME",
+   "lines": [
+    "Four kinds of event cover every change.",
+    "Put adds a page, or replaces its text. Delete removes the page, its chunks and its vectors.",
+    "Grant and revoke add or remove a reader.",
+    "One script applies the events in order, as they arrive."
+   ]
+  },
+  {
+   "id": "hash",
+   "beat": "SHRINK + PREDICT",
+   "lines": [
+    "But an embedding call costs time and money, so we reuse every vector that we can.",
+    "The trick is a fingerprint of the chunk text, called a content hash. The same text always gives the same fingerprint.",
+    "The index stores each vector under its fingerprint, never under the page name.",
+    "Now predict the cost. The editor changes one section of the late fee page. One chunk gets a new embedding, and the other chunk keeps its vector.",
+    "Then someone copies the AutoPay page under a new name. Three chunks, and zero embedding calls."
+   ]
+  },
+  {
+   "id": "version",
+   "beat": "SHOW",
+   "lines": [
+    "Each chunk also gets a version. The version goes up only when the text of that chunk changes.",
+    "A citation names the chunk and its version, such as late fees, chunk zero, version two.",
+    "Hold on to that version. The drawer needs it later."
+   ]
+  },
+  {
+   "id": "care",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Two changes need care.",
+    "A delete must remove the vectors too, because a vector is the text in another form. Researchers rebuilt ninety-two percent of short test texts, word for word, from their embeddings alone.",
+    "And an access change embeds nothing at all. Access is data about the page, so the next search reads the new list."
+   ]
+  },
+  {
+   "id": "filter",
+   "beat": "SHOW",
+   "lines": [
+    "Now the search. You met this rule in the lesson on where RAG breaks: filter by user before ranking.",
+    "The access list of each page names users and roles. The staff page on fee waivers names agent seven.",
+    "The filter drops every chunk that this user cannot read, before any chunk gets a score. So a denied chunk never reaches the results, the prompt or the citations.",
+    "And the filter reads the live list. Revoke the agent at noon, and the next search leaves the staff page out. No rebuild, and no delay."
+   ]
+  },
+  {
+   "id": "dupes",
+   "beat": "SHOW",
+   "lines": [
+    "One small extra. The copy of the AutoPay page has the same text as the original.",
+    "Two equal chunks would take two of the top slots and say the same thing twice.",
+    "So the search keeps one chunk per content hash, and the free slot goes to new information."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, which fee did that customer get? The old one, because the drawer never looked at the binder.",
+    "The binder now follows every change: events in a log, vectors stored by fingerprint, a version on every chunk, and a filter that reads the live list.",
+    "The drawer still lags behind. In the next video, every photocopy gets a check against the binder before it goes out."
+   ]
+  }
+ ]
+}

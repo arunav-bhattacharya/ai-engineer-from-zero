@@ -6,7 +6,7 @@ usage: python3 redo/pipeline/lesson.py LID STAGE [STAGE ...] [--voices=algieba] 
                    so a lesson that gets a new video does not render its live videos again
   --styles=iso     render House 3D only, no Manim (default: iso,manim)
   --styles=manim   render Manim only; the House 3D video and poster stay as they are
-  --theme=origin   stills and render pass it to render_iso.js (origin, clean or house; default: the scene's font decides)
+  --theme=origin   estills, stills and render pass it to render_iso.js (origin, clean or house; default: the scene's font decides)
 
 Sources (written by hand, per the isometric-lesson-diagrams skill):
   redo/content/LID.json             the lesson (content/v2 schema plus an "iso" block)

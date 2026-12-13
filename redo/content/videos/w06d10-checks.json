@@ -1,0 +1,110 @@
+{
+ "slug": "w06d10-checks",
+ "title": "Three checks before a cached answer goes out",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "The index is fresh now. Every edit, delete and revoke reaches it at once.",
+    "So the cache must be safe too. Right? Make a guess before we look."
+   ]
+  },
+  {
+   "id": "starter",
+   "beat": "BREAK",
+   "lines": [
+    "Take the starter cache. It matches on the question only, and on a quiet index it works well.",
+    "Run the session through it, and it serves four kinds of bad answer.",
+    "After the edit, the old fee. After the revoke, the staff rule, to the agent who lost access.",
+    "To the customer, the staff rule, because the agent asked the same question first. And after the delete, the promo price from a page that is gone."
+   ]
+  },
+  {
+   "id": "ttl",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "The obvious fix: give every entry a time to live, say one hour.",
+    "A time to live limits how long a stale answer lives. It does not stop the first wrong answer after a change.",
+    "The customer who asks one minute after the edit still gets the old fee. A time to live is a smoke alarm that rings an hour after the fire.",
+    "So keep it as a backstop, and check the facts."
+   ]
+  },
+  {
+   "id": "stamp",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the help desk. Each photocopy in the drawer now gets a stamp: the page number and its revision.",
+    "Before the clerk hands one out, the clerk checks the binder. A newer revision sends the copy to the bin.",
+    "The stamp is the citation, with its chunk version. The binder is the index."
+   ]
+  },
+  {
+   "id": "checks",
+   "beat": "NAME",
+   "lines": [
+    "So the reference cache serves an entry only when three checks pass.",
+    "One: the new question is close enough. Its similarity reaches the threshold.",
+    "Two: the entry belongs to the same reader scope, the same user and the same roles.",
+    "Three: every cited chunk is still live, at the same version, and readable by this user."
+   ]
+  },
+  {
+   "id": "stale",
+   "beat": "SHOW",
+   "lines": [
+    "Watch check three on the late fee. The entry cites late fees, chunk zero, version one. The index now holds version two.",
+    "One lookup per cited chunk finds the gap. The cache removes the entry, and the question goes to search, which gives thirty dollars.",
+    "And one more rule: never cache a refusal. A new page can answer that question later."
+   ]
+  },
+  {
+   "id": "threshold",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "The checks stop stale and denied answers. They do not stop an answer to a different question. The threshold decides that part.",
+    "At zero point nine, the session gets one hit, no wrong hits, and three needless misses.",
+    "At zero point seven five, it gets four hits, and one of them is wrong. A customer asks how to turn AutoPay on, and gets the steps to turn it off."
+   ]
+  },
+  {
+   "id": "tie",
+   "beat": "BREAK",
+   "lines": [
+    "Now look at two pairs of questions. What is the late fee amount, next to, what is the late fee. The same answer.",
+    "How do I turn AutoPay on, next to, how do I turn AutoPay off. The opposite answer.",
+    "Both pairs score zero point seven seven. The same score gives opposite verdicts, so no single threshold can separate them.",
+    "And the help desk picture breaks right here. A clerk reads the copy and sees that it does not fit. The cache sees only a score."
+   ]
+  },
+  {
+   "id": "guard",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "So start strict. A needless miss costs a search and a model call. A wrong hit costs trust.",
+    "Measure with your own questions and your own embedding model. The toy embedding in this lab matches words only, so a real model moves every number.",
+    "And cache only questions with one stable answer, such as policy questions. A question about a balance goes to search every time."
+   ]
+  },
+  {
+   "id": "audit",
+   "beat": "SHOW",
+   "lines": [
+    "Wrong hits and misses are a trade-off that you tune. Leaks are different. They must be zero.",
+    "So the probe audits every reply: the results, the citations, the prompt and the answer. No sentence from a stale or denied chunk may appear.",
+    "The starter leaks eight times at the strict threshold, and twelve times at the loose one. The reference cache leaks zero times at both.",
+    "On any leak, the probe exits with one. The tests run the same session, so the build fails on the day that one stale answer slips through."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, is the cache safe once the index is fresh? No. A cache hit skips the index, so the cache must check the index itself.",
+    "Stamp every answer with its reader and its chunk versions. Check all three things before it goes out.",
+    "Start strict, measure both kinds of error, and keep leaks at zero. A photocopy is only as good as its last look at the binder."
+   ]
+  }
+ ]
+}
