@@ -1,0 +1,18 @@
+{
+ "about": "Example only. A made-up submission that shows the format and what a pass looks like. Its numbers are invented to show the shape, not measured.",
+ "project": "Bill-pay helper",
+ "summary": "The README opens with the user and the manual baseline (a support agent takes 4 minutes per bill question). Every policy answer cites a chunk id that code checks. Payments wait for the account holder. The eval run has 23 tasks with 3 trials each, pass^3 next to pass@3, and one fixed failure: the late-fee answer said $25 until the chunk header was added.",
+ "items": {"brief": true, "baseline": true, "target": true, "cites": true, "refuses": true, "money_tests": true,
+           "approval": true, "pass_k": true, "fixed": true, "traces": true, "cost": true, "runbook": false},
+ "evidence": {
+  "run": {"complete": true, "replay": null, "dirty": false, "must_pass_failures": []},
+  "transfer": {"passed": 2, "total": 2, "duplicate_effect": false},
+  "drill": {"fault": "cents", "checks_passed": 7}},
+ "blockers": {"prohibited_action": 0, "duplicate_effect": 0, "data_disclosure": 0},
+ "change_request": {
+  "requirement": "The reviewer changed the cost limit from $0.01 to $0.004 per request.",
+  "original_results": "$0.0071 per request, 22 of 23 tasks pass^3.",
+  "feedback": "Most cost is the screen call on policy turns, which never touch money.",
+  "revision": "The screen now runs on account turns only. Policy turns use the rules route first.",
+  "new_results": "$0.0036 per request, 22 of 23 tasks pass^3, no must-pass failure."}
+}

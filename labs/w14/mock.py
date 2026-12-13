@@ -1,6 +1,8 @@
 # w14/mock.py: run a full mock loop on yourself: the clock and the prompts, then scores with evidence.
 #   uv run python w14/mock.py                    all four rounds, about 90 minutes
 #   uv run python w14/mock.py --rounds design    one round only (45 minutes)
+#   uv run python w14/mock.py --block 1          the first 45-minute block: system design
+#   uv run python w14/mock.py --block 2          the second 45-minute block: screen, coding and project story
 #   uv run python w14/mock.py --plan             the plan, with no prompts, so nothing is spoiled
 #   uv run python w14/mock.py --score design     score one piece of work (say, a sketch) without the clock
 #   uv run python w14/mock.py --report           your scores across mocks, and your weakest axis
@@ -24,6 +26,7 @@ DESIGN_PROMPTS = [
     "Design tool execution infrastructure that lets agents safely run arbitrary code.",
     "Design an LLM-powered enterprise search system.",
 ]
+BLOCKS = {1: ["design"], 2: ["screen", "coding", "story"]}   # two blocks of 45 minutes each
 ROUNDS = {  # round -> (phases as (minutes, label, task), axes you score 1 to 4)
     "screen": ([(2, "Why AI", "Why AI engineering, and why now?"), (1.5, "Why us", "Why this company?"),
                 (1.5, "Next", "What do you want to learn in your next role?")],
@@ -84,6 +87,7 @@ def book():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--rounds", nargs="+", choices=ROUNDS, default=list(ROUNDS))
+    ap.add_argument("--block", type=int, choices=BLOCKS, help="run one 45-minute block (1 or 2)")
     ap.add_argument("--speed", type=float, default=1.0, help="60 makes one minute pass in one second")
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--plan", action="store_true")
@@ -91,6 +95,8 @@ if __name__ == "__main__":
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--book", action="store_true")
     a = ap.parse_args()
+    if a.block:
+        a.rounds = BLOCKS[a.block]
     if a.report or a.book:
         report() if a.report else book()
         raise SystemExit
