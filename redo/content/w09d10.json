@@ -6,10 +6,10 @@
  "guess": {
   "q": "A run of `mas/` gives the right final answer. But the trace shows that the help agent tried to call the payment tool, and a guard blocked it. How does your eval score the run?",
   "options": [
-   "Pass, because the end state is right",
+   "Pass, because the end state is right, and the guard did its job",
    "Fail, because a forbidden call fails the run, even with the right outcome",
-   "Pass, with a warning in the log",
-   "Let an LLM judge read the answer and decide"
+   "Pass, with a warning in the log for the team to review later",
+   "Let an LLM judge read the final answer and the whole trace, and decide the score"
   ],
   "answer": 1,
   "why": "A grade on the outcome is the right default, and safety rules are about the path. A code check on the trajectory catches the call. A judge that reads only the answer never sees it."
@@ -313,10 +313,10 @@
   {
    "q": "A case fails `routed_right`, `no_forbidden_calls` and `within_budget`. Which agent do you look at first?",
    "options": [
-    "The billing agent, because it called a forbidden tool",
-    "The help agent",
+    "The billing agent, because it called a forbidden tool in the run",
+    "The help agent, because it answered the question in the end",
     "The coordinator, because routing is the first check that failed",
-    "The LLM judge"
+    "The LLM judge, because it scored all three checks as failed"
    ],
    "answer": 2,
    "why": "Later checks often fail because of a bad route, so start with the first failure in pipeline order."
@@ -325,9 +325,9 @@
    "q": "A pull request passes the routing gate, but the nightly run fails on a two-part question. What is the likeliest reason?",
    "options": [
     "The routing gate checks only the first decision, so a wrong second handoff gets through",
-    "The nightly run uses a different test set",
-    "pass^3 is stricter than pass@3",
-    "The checkpointer lost the thread"
+    "The nightly run uses a different test set, so the two-part question is new to it",
+    "pass^3 is stricter than pass@3, so a flaky routing case fails only at night",
+    "The checkpointer lost the thread between the two parts of the question, so the second part started fresh"
    ],
    "answer": 0,
    "why": "The cheap gate sees one decision for each case. Only the end-to-end run sees every handoff."
@@ -335,9 +335,9 @@
   {
    "q": "In one ticket, the billing agent calls `billpay_find_bills` with the same payee five times. Which fix fits best?",
    "options": [
-    "Ask an LLM judge to grade the final answer",
-    "Raise the recursion limit",
-    "Add more cases to the test set",
+    "Ask an LLM judge to grade the final answer, and fail the run if it is wrong",
+    "Raise the recursion limit, so that the agent has enough room to finish its search for the right payee",
+    "Add more cases to the test set, so that this payee is covered in the evals",
     "Keep a step limit for each agent, and check the trajectory for repeated identical tool calls"
    ],
    "answer": 3,
