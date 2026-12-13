@@ -31,6 +31,8 @@ jobs:
             worker
             .github
       - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.13.15"             # the same uv as labs/pyproject.toml required-version and uv.lock
       - name: Source JSON parses
         run: .github/ci/checks.sh json
       - name: Lesson order, content files and prerequisites agree
