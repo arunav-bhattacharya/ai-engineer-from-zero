@@ -234,10 +234,10 @@
   {
    "q": "In production, your support bot promises refunds that PayRiver does not give. What do you fix first?",
    "options": [
-    "Switch to a bigger model",
+    "Switch to a bigger model that knows refund rules better",
     "Add the rule to the system prompt, with its reason",
-    "Raise the temperature",
-    "Send the chat history twice"
+    "Lower the temperature, so the bot invents less",
+    "Fine-tune the model on old support chats"
    ],
    "answer": 1,
    "why": "The model guesses what you did not brief. A rule with its reason covers this case and the cases like it."
@@ -245,10 +245,10 @@
   {
    "q": "A call holds 2,700 tokens of rules, documents and history, plus a 10-token question. Where does the question go?",
    "options": [
-    "At the very start",
-    "In the middle of the documents",
+    "At the very start, before the rules",
+    "In the middle, next to the best document",
     "At the very end, after the documents",
-    "In a second call"
+    "Inside the system prompt, with the rules"
    ],
    "answer": 2,
    "why": "Stable parts go first and the question goes last. A question after long documents can improve answers by up to 30%."
@@ -256,10 +256,10 @@
   {
    "q": "A reply passes your schema check with `bill_id` set to `B-9999`. No such bill exists. What went wrong?",
    "options": [
-    "Nothing, because the schema check proves the value",
-    "The schema checks only the shape, and your code did not check the value",
-    "The temperature was too high",
-    "The context window was too small"
+    "Nothing, because a schema check also proves the value",
+    "The schema checks the shape; no code checked the value",
+    "The model ran out of tokens and made up the last field",
+    "The temperature was too high, so the model made up an ID"
    ],
    "answer": 1,
    "why": "A schema guarantees the field names and types. Each value that your code acts on needs its own check."
