@@ -6,10 +6,10 @@
  "guess": {
   "q": "An interviewer asks: \"How do you make the output of Claude repeatable?\" Which answer is current for the Claude API?",
   "options": [
-   "No sampling setting can do it: API version 2026-10-21 rejects temperature, so you rely on structured output, validation and evals",
-   "Set temperature to 0",
-   "Set top_k to 1",
-   "Pass a fixed random seed"
+   "No setting can: the API rejects temperature, so use structured output, validation and evals",
+   "Set temperature to 0, so that the model always picks the most likely next token",
+   "Set top_k to 1, so that only one candidate token remains at each step of the reply",
+   "Pass a fixed random seed in the request metadata, so that the same prompt always gives the same reply"
   ],
   "answer": 0,
   "why": "Older prep sites still say \"temperature 0\". The current Claude API returns a 400 error for it. Also, temperature 0 was never fully repeatable on hosted models."
@@ -286,10 +286,10 @@
   {
    "q": "An interviewer says: \"Our chatbot has a 1M-token window. Why bother with RAG?\" Which answer is strongest?",
    "options": [
-    "You are right: RAG is obsolete once windows reach 1M tokens",
-    "Quality drops as input grows, and every call costs more. Under about 200K tokens, a cached prompt is fine. Above that, or for citations, retrieve",
-    "RAG is always cheaper, whatever the size of the knowledge base",
-    "Fine-tune the model on the documents instead"
+    "You are right: RAG is obsolete once windows reach 1M tokens, because the model reads every document in each call at the same high quality",
+    "Long input lowers quality and costs more per call. Under about 200K tokens, cache the prompt; above that, or for citations, retrieve",
+    "RAG is always cheaper, whatever the size of the knowledge base, so use it even for a few pages of policy",
+    "Fine-tune the model on the documents instead, so that it knows them without a long prompt or a retrieval step"
    ],
    "answer": 1,
    "why": "Context rot and the cost per call make long prompts a trade-off. The 200K rule decides, and citations favor retrieval."
@@ -311,7 +311,7 @@
     "It turns queries and keys by position",
     "It adds the result of each part to its input",
     "It keeps the numbers in range",
-    "It stores keys and values for later tokens"
+    "It stores the keys and values of earlier tokens for reuse"
    ],
    "answer": 1,
    "why": "The residual adds the result of each part to its input, so each block makes a small update. RoPE handles position, the norm keeps numbers in range, and the KV cache stores keys and values."
