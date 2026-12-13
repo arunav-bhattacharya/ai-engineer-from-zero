@@ -253,3 +253,93 @@ def test_a_decision_needs_the_owner_and_a_live_request(conn, monkeypatch):
     assert payments.decide(conn, request_id, "u-100", True) == "EXPIRED"
     with pytest.raises(payments.Refused, match="no pending request"):
         payments.decide(conn, request_id, "u-100", True)   # a late tap cannot bring it back
+
+
+# The retry key is bound to the payment it first made (task 2.3).
+
+class WorkerStopped(Exception):
+    """The process died: the reply never reached the caller."""
+
+
+class StopsAtCommit:
+    """A connection whose worker stops at commit time, after the write lands or before it does."""
+
+    def __init__(self, conn, after_write):
+        self._conn, self._after = conn, after_write
+
+    def commit(self):
+        if self._after:
+            self._conn.commit()
+        raise WorkerStopped
+
+    def __getattr__(self, name):
+        return getattr(self._conn, name)
+
+
+def payments_for(conn, bill_id):
+    return [tuple(r) for r in conn.execute("SELECT amount_cents, idem_key FROM payments WHERE bill_id = ?",
+                                           (bill_id,))]
+
+
+def test_a_key_conflict_is_compared_with_the_winner(conn):
+    ids = [approve(conn, "BILL-1001", amount, TOMORROW) for amount in (10.0, 12.0)]
+    key = f"BILL-1001:{TOMORROW}"
+
+    def winner_lands_first():                         # a $10 payment the first lookup did not see
+        conn.execute("INSERT INTO payments VALUES ('PAY-WIN', ?, 'u-100', 'BILL-1001', 1000, ?, 'SCHEDULED', ?)",
+                     (ids[0], TOMORROW, key))
+    with pytest.raises(payments.Refused, match="different amount"):
+        payments.execute(Paused(conn, "INSERT INTO payments", winner_lands_first), ids[1])
+    status = conn.execute("SELECT status FROM payment_requests WHERE request_id = ?", (ids[1],)).fetchone()[0]
+    assert status == "APPROVED"                        # the $12 request did not complete
+    assert payments_for(conn, "BILL-1001") == []       # and the refusal rolled the whole write back
+
+
+def test_identical_retries_return_one_payment(db, conn):
+    first = approve(conn, "BILL-1001", 10.0, TOMORROW)
+    start = threading.Barrier(2)
+    out = race(db, *[lambda c: (start.wait(timeout=10), payments.execute(c, first))[1]] * 2)   # a double click
+    assert out[0]["payment_id"] == out[1]["payment_id"], out
+    assert sorted(r["repeat"] for r in out) == [False, True]
+    second = approve(conn, "BILL-1001", 10.0, TOMORROW)    # the same $10 again, as a new request
+    assert payments.execute(conn, second)["payment_id"] == out[0]["payment_id"]
+    assert payments_for(conn, "BILL-1001") == [(1000, f"BILL-1001:{TOMORROW}")]
+
+
+def test_10_racing_12_on_one_key_lets_one_payload_complete(db, conn):
+    ids = [approve(conn, "BILL-1001", amount, TOMORROW) for amount in (10.0, 12.0)]
+    start = threading.Barrier(2)
+
+    def run(request_id):
+        def job(c):
+            start.wait(timeout=10)
+            return payments.execute(c, request_id)
+        return job
+    out = race(db, run(ids[0]), run(ids[1]))
+    won = [i for i, r in enumerate(out) if isinstance(r, dict)]
+    assert len(won) == 1, out
+    assert isinstance(out[1 - won[0]], payments.Refused) and "different amount" in str(out[1 - won[0]])
+    assert payments_for(conn, "BILL-1001") == [((1000, 1200)[won[0]], f"BILL-1001:{TOMORROW}")]
+    statuses = [conn.execute("SELECT status FROM payment_requests WHERE request_id = ?", (i,)).fetchone()[0]
+                for i in ids]
+    assert statuses[won[0]] == "EXECUTED" and statuses[1 - won[0]] == "APPROVED"
+
+
+@pytest.mark.parametrize("after_write", [True, False], ids=["stops after the write", "stops before the write"])
+def test_a_worker_that_stops_leaves_one_payment_after_the_retry(db, conn, after_write):
+    request_id = approve(conn, "BILL-1001", 10.0, TOMORROW)
+    worker = fakedata.connect(db)
+    with pytest.raises(WorkerStopped):
+        payments.execute(StopsAtCommit(worker, after_write), request_id)
+    worker.close()                                    # the process is gone; an open write rolls back
+    retry = payments.execute(fakedata.connect(db), request_id)
+    assert retry["repeat"] is after_write             # after the write: the first payment comes back
+    assert payments_for(conn, "BILL-1001") == [(1000, f"BILL-1001:{TOMORROW}")]
+
+
+def test_an_executed_request_pays_nothing_new_under_another_key(conn):
+    request_id = approve(conn, "BILL-1001", 10.0, TOMORROW)
+    first = payments.execute(conn, request_id)
+    again = payments.execute(conn, request_id, key="run-2:activity-1")   # a new run of the workflow
+    assert again == {**first, "repeat": True}
+    assert len(payments_for(conn, "BILL-1001")) == 1

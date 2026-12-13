@@ -118,8 +118,14 @@ def decide(conn, request_id, approver_id, approve):
     return "EXPIRED"
 
 
+def same_payment(pay, want):
+    return (pay["user_id"], pay["bill_id"], pay["amount_cents"], pay["pay_date"]) == want
+
+
 def execute(conn, request_id, key=None):
-    """Schedule an approved payment once. Safe to call again after a crash, a retry or a double click."""
+    """Schedule an approved payment once. Safe to call again after a crash, a retry or a double click.
+    A key belongs to the first payment written under it: the same user, bill, amount and date. A retry
+    with that payment gets the first result back. Any other payment under the key is refused."""
     with transaction(conn):
         row = conn.execute("SELECT * FROM payment_requests WHERE request_id = ?", (request_id,)).fetchone()
         if row is None or row["status"] not in ("APPROVED", "EXECUTED"):
@@ -127,17 +133,20 @@ def execute(conn, request_id, key=None):
         key = key or f"{row['bill_id']}:{row['pay_date']}"    # business identity: one payment per bill per day
         want = (row["user_id"], row["bill_id"], row["amount_cents"], row["pay_date"])
         old = conn.execute("SELECT * FROM payments WHERE idem_key = ?", (key,)).fetchone()
-        if old and (old["user_id"], old["bill_id"], old["amount_cents"], old["pay_date"]) != want:
+        if old is None and row["status"] == "EXECUTED":       # already paid, now asked under a new key
+            old = conn.execute("SELECT * FROM payments WHERE request_id = ?", (request_id,)).fetchone()
+        if old is None:
+            bill = open_bill(conn, row["bill_id"], row["user_id"])   # check again: the bill can change
+            if held_cents(conn, row["bill_id"]) > bill["amount_due_cents"]:
+                raise Refused(f"bill {row['bill_id']} now has less due than its approved payments; ask the user again")
+            payment_id = "PAY-" + uuid.uuid4().hex[:6].upper()
+            wrote = conn.execute("INSERT INTO payments VALUES (?, ?, ?, ?, ?, ?, 'SCHEDULED', ?) "
+                                 "ON CONFLICT (idem_key) DO NOTHING", (payment_id, request_id, *want, key)).rowcount
+            if not wrote:                                     # another writer got the key first: read its row
+                old = conn.execute("SELECT * FROM payments WHERE idem_key = ?", (key,)).fetchone()
+        if old is not None and not same_payment(old, want):
             raise Refused(f"key {key} already paid a different amount; show both to the user")
-        if old:                                           # a retry, a crash or a double click: no new payment
-            conn.execute("UPDATE payment_requests SET status = 'EXECUTED' WHERE request_id = ?", (request_id,))
-            return {"payment_id": old["payment_id"], "status": old["status"], "repeat": True}
-        bill = open_bill(conn, row["bill_id"], row["user_id"])    # check again: the bill can change after approval
-        if held_cents(conn, row["bill_id"]) > bill["amount_due_cents"]:
-            raise Refused(f"bill {row['bill_id']} now has less due than its approved payments; ask the user again")
-        payment_id = "PAY-" + uuid.uuid4().hex[:6].upper()
-        conn.execute("INSERT INTO payments VALUES (?, ?, ?, ?, ?, ?, 'SCHEDULED', ?) "
-                     "ON CONFLICT (idem_key) DO NOTHING", (payment_id, request_id, *want, key))
         conn.execute("UPDATE payment_requests SET status = 'EXECUTED' WHERE request_id = ?", (request_id,))
-        got = conn.execute("SELECT payment_id, status FROM payments WHERE idem_key = ?", (key,)).fetchone()
-    return {"payment_id": got[0], "status": got[1], "repeat": got[0] != payment_id}
+    if old is not None:                                       # a retry, a crash or a double click
+        return {"payment_id": old["payment_id"], "status": old["status"], "repeat": True}
+    return {"payment_id": payment_id, "status": "SCHEDULED", "repeat": False}
