@@ -7,9 +7,9 @@
   "q": "You add \"think step by step\" to hard science questions for a reasoning model. What did a 2025 study find?",
   "options": [
    "About 3 points at best, for 20 to 80 percent more time",
-   "Accuracy rose by 20 to 40 points",
-   "The model refused to answer",
-   "Answers came back faster"
+   "A gain of 20 to 40 points, for little extra time",
+   "No gain, and the model refused some of the questions",
+   "Faster answers, because the model planned its steps first"
   ],
   "answer": 0,
   "why": "Wharton researchers found that reasoning models gained about 3 percent or less, and one lost 3.3 percent. Calls took 20 to 80 percent longer. These models already think before they answer."
@@ -332,10 +332,10 @@
   {
    "q": "You label 2 million short tickets a day on Claude Haiku 5.5. A teammate wants 5 runs per ticket with a majority vote. What is the best place to start?",
    "options": [
-    "Five runs at max effort, for the best accuracy",
+    "Five runs at max effort, because accuracy matters most for labels",
     "A thinking budget of 500 tokens on each of the five runs",
-    "One run at low effort, measured on labeled tickets, with votes only for cases that it gets wrong",
-    "Temperature 0 on one run, so votes are not necessary"
+    "One run at low effort, and votes only for the cases it misses",
+    "Temperature 0 on one run, so that votes are not necessary"
    ],
    "answer": 2,
    "why": "Five votes multiply a huge daily bill by five. Start cheap, and add extra tries only where your labeled cases show misses. Also, `budget_tokens` and temperature get a rejection anyway."
@@ -343,9 +343,9 @@
   {
    "q": "A Claude reply stops with stop_reason \"max_tokens\" and has no visible text. What is the most likely cause?",
    "options": [
-    "The API had an outage",
-    "The prompt was too short",
-    "Streaming was off",
+    "The API had a short outage mid-reply",
+    "The prompt was too short to answer",
+    "A safety filter removed the visible text",
     "Hidden thinking used up the whole limit"
    ],
    "answer": 3,
@@ -355,9 +355,9 @@
    "q": "The reasoning of a model says that it checked the due date before it added a late fee. What can you safely conclude?",
    "options": [
     "Nothing for certain, so check the result with code",
-    "The due date check drove the answer",
-    "The answer is correct",
-    "The model called a tool"
+    "The due date check drove the answer, as it says",
+    "The answer is correct, because the steps are written out",
+    "The model called a date tool before it answered"
    ],
    "answer": 0,
    "why": "Written reasoning often leaves out what really drove the answer, so it proves nothing on its own."
