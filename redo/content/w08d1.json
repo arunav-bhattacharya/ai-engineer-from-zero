@@ -6,10 +6,10 @@
  "guess": {
   "q": "You give Claude a tool called `get_bill`, and a user asks about a bill. What runs the `get_bill` function?",
   "options": [
-   "Claude runs it on the servers of Anthropic",
-   "The SDK runs it inside the model call",
+   "Claude runs it on the servers of Anthropic, and then it returns the result",
+   "The SDK runs it inside the model call, before the reply comes back",
    "Your code runs it, after the model asks for it in a structured message",
-   "Nothing runs it. The model guesses the result from the description"
+   "Nothing runs it. The model guesses the result from the description of the tool"
   ],
   "answer": 2,
   "why": "The model only writes a request: a tool name and its arguments. Your code decides if the tool runs, runs it and sends the result back."
@@ -298,10 +298,10 @@
   {
    "q": "Claude returns three `tool_use` blocks. One of the tools times out. What do you send back?",
    "options": [
-    "Only the two results that worked",
-    "Three separate user messages, one for each result",
-    "A text message that says that a tool timed out",
-    "One user message with three `tool_result` blocks, and the failed one marked `is_error` with a clear reason"
+    "Only the two results that worked, because the model can ask again for the third one later",
+    "Three separate user messages, one for each result, in the same order as the tool_use blocks",
+    "A text message that says that a tool timed out, and no tool_result blocks, so the model can try again",
+    "One user message with three `tool_result` blocks, the failed one marked `is_error` with a reason"
    ],
    "answer": 3,
    "why": "Every `tool_use` needs a matching `tool_result` in the next message. You report a failure with `is_error`."
@@ -310,9 +310,9 @@
    "q": "Your OpenAI code reads `call.arguments[\"bill_id\"]` and stops with a `TypeError`. Why?",
    "options": [
     "`arguments` is a JSON string, so you must parse it with `json.loads` first",
-    "OpenAI calls the field `input`, not `arguments`",
-    "Calls from the Responses API never include arguments",
-    "The model forgot to send `bill_id`"
+    "OpenAI calls the field `input`, not `arguments`, in the Responses API",
+    "Calls from the Responses API never include arguments, only the name of the tool",
+    "The model forgot to send `bill_id`, so the dict has no such key"
    ],
    "answer": 0,
    "why": "OpenAI sends the arguments as a JSON string. The native API of Ollama sends an object."
