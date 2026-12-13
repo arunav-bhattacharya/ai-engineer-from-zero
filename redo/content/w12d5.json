@@ -287,10 +287,10 @@
   {
    "q": "The model asks billpay_request_payment for $12,500 on a $300 bill. What happens?",
    "options": [
-    "The schema rejects it, because amount_usd has a maximum",
-    "propose() refuses it and returns the reason to the model as an error",
-    "The code stores it as PENDING, and the user must spot the mistake",
-    "The executor pays $300 instead, with no message"
+    "The schema rejects it, because amount_usd has a maximum of $10,000",
+    "propose() refuses it and sends the reason back to the model",
+    "The code stores it as PENDING, and the user must catch the mistake",
+    "The executor pays the $300 that is due and ignores the rest"
    ],
    "answer": 1,
    "why": "The schema knows only that amount_usd is a number. The cap lives in propose()."
@@ -298,10 +298,10 @@
   {
    "q": "A user approves, the app crashes after the commit of the payment row, and the app retries execute(). With the key bill_id:pay_date, what happens?",
    "options": [
-    "The executor creates a second payment",
-    "The retry fails because the request is EXECUTED",
-    "The user must approve again",
-    "execute() finds the key and returns the first payment, marked repeat"
+    "The executor creates a second payment, because the request is new",
+    "The retry fails with an error, because the request is EXECUTED",
+    "The user must approve again, because the crash cleared the approval",
+    "execute() finds the key and returns the first payment as a repeat"
    ],
    "answer": 3,
    "why": "The key stays the same across the crash, so the repeat finds the first payment."
@@ -310,9 +310,9 @@
    "q": "A Temporal approval workflow that waits on PRQ-A receives an approval_decision Signal for PRQ-B. What does it do?",
    "options": [
     "It ignores the Signal, because the request ID does not match",
-    "It approves PRQ-A, because an approval arrived",
-    "It fails the workflow with an error",
-    "It starts a payment for PRQ-B"
+    "It approves PRQ-A, because an approval decision arrived",
+    "It fails the workflow, because the Signal is for another request",
+    "It starts a payment for PRQ-B, because that request is approved"
    ],
    "answer": 0,
    "why": "A decision is bound to one request. Any other ID changes nothing."
