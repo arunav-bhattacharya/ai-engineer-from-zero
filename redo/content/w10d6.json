@@ -7,9 +7,9 @@
   "q": "Your streaming endpoint has already sent HTTP 200 and the first few words. Can the answer still fail?",
   "options": [
    "Yes, an error can arrive in the middle of the stream",
-   "No, a 200 means the request succeeded",
-   "Only if the client disconnects",
-   "Only when you use a local model"
+   "No, a 200 means the request succeeded, so the rest arrives",
+   "Only if the client disconnects before the end",
+   "Only when you use a local model through Ollama"
   ],
   "answer": 0,
   "why": "Once streaming starts, the status line is already sent. Claude, for example, can send an overloaded error event mid-stream, so the error has to travel as an event the client understands."
@@ -279,10 +279,10 @@
   {
    "q": "You add a check that raises `HTTPException(400)` inside your FastAPI streaming generator, before the first `yield`. A bad request arrives. What happens?",
    "options": [
-    "The client gets a clean 400",
+    "The client gets a clean 400, because nothing was sent before the check",
     "The response has already started, so the client cannot get a clean 400",
-    "FastAPI retries the request",
-    "The check is skipped for SSE routes"
+    "FastAPI retries the request once, and then it returns a 500",
+    "The check is skipped for SSE routes, so the bad request streams as normal"
    ],
    "answer": 1,
    "why": "A streaming response begins before the generator runs, so the check belongs in a dependency that runs first."
@@ -290,9 +290,9 @@
   {
    "q": "On Quarkus REST, your `ExceptionMapper` turns errors into tidy JSON. A model call fails halfway through a `Multi` stream. What does the client receive?",
    "options": [
-    "The mapper's tidy JSON error",
-    "An automatic retry of the stream",
-    "A 500 status code",
+    "The tidy JSON error of the mapper, sent as the last event of the stream",
+    "An automatic retry of the stream from the point where the model stopped",
+    "A 500 status code, sent when the stream breaks in the middle",
     "Only what your Multi itself emits, since mappers do not run on streams"
    ],
    "answer": 3,
@@ -301,10 +301,10 @@
   {
    "q": "A Temporal activity calls Claude through the SDK with default settings, and the activity uses Temporal's default retry policy. The model is overloaded for a while. What is the risk?",
    "options": [
-    "Retries multiply, because the SDK retries inside every activity attempt and Temporal has no attempt limit",
-    "Nothing, because Temporal disables SDK retries",
-    "The workflow fails on the first error",
-    "The SDK stops retrying after Temporal starts"
+    "Retries multiply: the SDK retries inside each activity attempt, and Temporal has no attempt limit",
+    "Nothing, because Temporal turns off the retries of the SDK inside an activity",
+    "The workflow fails on the first overload error, because Temporal activities do not retry by default",
+    "The SDK stops retrying after Temporal starts its own retry of the activity"
    ],
    "answer": 0,
    "why": "Two retry layers stack, so pick one owner, for example SDK retries set to 0 inside activities."
