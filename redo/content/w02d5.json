@@ -6,10 +6,10 @@
  "guess": {
   "q": "In `The card was declined because it had expired`, the model must work out what `it` means. How does it do that?",
   "options": [
-   "It looks `it` up in a table of grammar rules",
-   "It always links `it` to the nearest noun",
+   "It looks `it` up in a table of grammar rules that experts wrote",
+   "It always links `it` to the nearest noun before it",
    "The tokenizer replaces `it` with `card` before the model runs",
-   "Each token scores every earlier token and blends in meaning from the best matches"
+   "Each token scores earlier tokens and mixes in the best matches"
   ],
   "answer": 3,
   "why": "Attention lets every token compare itself with every earlier token, and mix in information from the ones that match best. Nobody writes rules for it. The model learns the matching during training."
@@ -244,10 +244,10 @@
   {
    "q": "In attention, what does the dot product between a query and a key measure?",
    "options": [
-    "How many characters the two tokens have",
-    "How well what one token looks for matches what another token offers",
-    "The probability of the next token",
-    "The position of the token in the prompt"
+    "How close the two tokens are to each other in the prompt",
+    "How well what one token seeks matches what another offers",
+    "The probability that the key token is the next token in the text",
+    "How often the two tokens appeared together in training"
    ],
    "answer": 1,
    "why": "A high query-key dot product means a good match, so the value of that token gets more weight."
@@ -255,10 +255,10 @@
   {
    "q": "Why does a prompt of twice the length make attention work grow by about four times?",
    "options": [
-    "Each token goes through the model four times",
-    "The model switches to a bigger set of weights",
-    "The number of output tokens doubles too",
-    "Each token compares with every earlier token, so the pairs grow with the square of the length"
+    "Each token goes through the model four times as the prompt grows",
+    "The model loads a bigger set of weights for a longer prompt",
+    "The output doubles too, and each output token reads the prompt twice",
+    "The pairs of tokens to compare grow with the square of the length"
    ],
    "answer": 3,
    "why": "Twice the tokens, each with twice as many others to compare, gives about four times the comparisons."
@@ -266,10 +266,10 @@
   {
    "q": "A 40-page prompt includes the rule 'never show full card numbers' on page 20, and the model ignores it. What is the best first fix?",
    "options": [
-    "Move the rule near the start or right before the question, and cut text that the task does not need",
-    "Raise the temperature",
-    "Add more pages so the rule has more context",
-    "Switch to an embedding model"
+    "Move the rule to the start or end, and cut text you do not need",
+    "Add more pages that explain the rule, so that it gets more context",
+    "Raise the temperature, so the model explores the whole prompt",
+    "Write the rule in capitals on page 20, so that it stands out"
    ],
    "answer": 0,
    "why": "In a long, noisy prompt, a buried rule gets little attention. So move it to a strong spot, and shrink the noise."
