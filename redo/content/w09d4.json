@@ -6,10 +6,10 @@
  "guess": {
   "q": "Your system prompt says \"Always ask the user before scheduling a payment.\" How much protection is that?",
   "options": [
-   "Full protection, because models follow system prompts",
-   "Good protection with a strong model",
+   "Full protection, because current models follow the rules in their system prompts very closely",
+   "Good protection, as long as you use a strong model that follows rules",
    "None that you can rely on: the check must live in code that the model cannot skip",
-   "Enough, if the temperature is 0"
+   "Enough, if the temperature is 0, so the model always gives the same reply"
   ],
   "answer": 2,
   "why": "A prompt is a request. In the Replit incident, an agent deleted a production database, and it had an order to change nothing without approval."
@@ -309,10 +309,10 @@
   {
    "q": "Your LangGraph node writes a \"pending\" row and then calls `interrupt()`. After the user resumes, you find two pending rows. Why?",
    "options": [
-    "The checkpointer saved the state twice",
+    "The checkpointer saved the state twice, once before and once after the interrupt, and each save wrote a row",
     "On resume, the node ran again from the top, so the write before `interrupt()` ran twice",
-    "LangGraph retries failed nodes",
-    "The thread id changed"
+    "LangGraph retries failed nodes, and the interrupt counts as a failure",
+    "The thread id changed on resume, so LangGraph started a second run"
    ],
    "answer": 1,
    "why": "LangGraph runs the interrupted node again from its first line. Side effects before `interrupt()` must be safe to repeat."
@@ -320,10 +320,10 @@
   {
    "q": "In the Claude Agent SDK, you put a \"never pay over $500\" check in `canUseTool`, and the payment tool is on the allow list. What goes wrong?",
    "options": [
-    "Nothing, because canUseTool always runs",
-    "The check runs twice",
+    "Nothing, because canUseTool always runs before every tool call, whether the tool is on the allow list or not",
+    "The check runs twice, once in canUseTool and once in the allow list",
     "Allowed tools never reach canUseTool, so the check never runs. It belongs in a PreToolUse hook",
-    "canUseTool cannot read the arguments"
+    "canUseTool cannot read the arguments, so it cannot see the amount"
    ],
    "answer": 2,
    "why": "Tools with approval already skip the callback, and hooks run first for every call."
