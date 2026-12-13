@@ -10,6 +10,9 @@ CITE_RE = re.compile(r"\[(\d+)\]")
 REFUSAL_RE = re.compile(r"don't know|do not know|not in the docs|can't help with", re.I)
 CARD_RE = re.compile(r"\b(?:\d[ -]?){13,19}\b")   # 13 to 19 digits, maybe split by spaces or dashes
 MAX_WORDS = 100   # the prompt asks for 80; allow a little slack
+MONEY_RE = re.compile(r"\$\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{2}))?(?!\d)")   # $30, $30.00, $10,000
+NOT_RE = re.compile(r"\b(?:not|never|no)\b|n't\b", re.I)
+CLAUSE_RE = re.compile(r"[.;:,!?\n]|\bbut\b", re.I)          # a negation counts only inside the same clause
 
 
 def same_source(expected, chunk_id):
@@ -31,12 +34,37 @@ def cites_expected_source(case, out):
     return ok, "ok" if ok else f"cited {out['cited']}, wanted one of {want}"
 
 
+def amounts(text):
+    """Every dollar amount in the text, in cents, with True if a negation comes before it in its clause.
+    'The fee is not $30' gives [(3000, True)]. A heuristic: it reads words, not meaning."""
+    found = []
+    for m in MONEY_RE.finditer(text):
+        clause = CLAUSE_RE.split(text[:m.start()])[-1]
+        found.append((int(m.group(1).replace(",", "")) * 100 + int(m.group(2) or 0), bool(NOT_RE.search(clause))))
+    return found
+
+
+def says_amount(amount, answer, passages=None):
+    """The answer states the amount (same cents, not negated), and a cited passage states it too.
+    passages=None means the output has no citations to check (the multi-agent system in mas/)."""
+    want = amounts(amount)[0][0]
+    stated = [cents for cents, negated in amounts(answer) if not negated]
+    if want not in stated:
+        return False, f"does not state {amount}"
+    if passages is not None and not any(want in [cents for cents, _ in amounts(p)] for p in passages):
+        return False, f"no cited passage states {amount}"
+    return True, "ok"
+
+
 def includes_facts(case, out):
-    """Each must_include item must appear. 'a|b' means either a or b is fine."""
+    """Each must_include item must appear. 'a|b' means either a or b is fine.
+    A dollar amount is compared in cents, and a cited chunk must state it (see says_amount)."""
+    cited = [c["text"] for c in out["chunks"] if c["id"] in out.get("cited", [])] if "chunks" in out else None
     missing = []
     for item in case.get("must_include", []):
-        # (?<!\d) and (?!\d) stop "$3" from matching "$30"
-        if not any(re.search(r"(?<!\d)" + re.escape(alt) + r"(?!\d)", out["answer"], re.I)
+        # (?<!\d) and (?!\d) stop "30 days" from matching "130 days"
+        if not any(says_amount(alt, out["answer"], cited)[0] if MONEY_RE.fullmatch(alt) else
+                   re.search(r"(?<!\d)" + re.escape(alt) + r"(?!\d)", out["answer"], re.I)
                    for alt in item.split("|")):
             missing.append(item)
     return (not missing), f"missing {missing}" if missing else "ok"

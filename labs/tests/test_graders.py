@@ -122,3 +122,60 @@ def test_a_paid_bill_fails_the_grade_and_does_not_crash(db):
 def test_a_no_request_task_passes_with_no_request(db):
     ok, checks = grade_ok(TASKS["pay-too-much"], db)
     assert ok, checks
+
+
+# 1.2: a money claim is compared in cents, must not be negated, and the cited passage must state it.
+
+FEE = {"id": "late-fees.md > Fee amount", "text": "The late fee is $30. It is charged once per statement."}
+AUTOPAY = {"id": "autopay.md > When AutoPay runs", "text": "AutoPay runs 2 days before the due date."}
+
+
+def rag_out(answer, chunks=(FEE,)):
+    """The same dict that evals/bot.py returns, with no bot call."""
+    return {"answer": answer, "chunks": list(chunks), "cited": [c["id"] for c in chunks]}
+
+
+def policy_reply(answer, passages=(FEE["text"],)):
+    """The dict that helper/main.py returns for a policy turn, plus the cited passages that run_trial adds."""
+    return {"route": "policy", "answer": answer, "sources": ["late-fees.md#1"], "passages": list(passages)}
+
+
+@pytest.mark.parametrize("answer", ["The late fee is $30 [1].", "The late fee is $30.00 [1]."])
+def test_rag_grader_accepts_30(answer):
+    from evals.checks import includes_facts
+    assert includes_facts({"must_include": ["$30"]}, rag_out(answer))[0]
+
+
+@pytest.mark.parametrize("answer", ["The late fee is $300 [1].", "The late fee is $30.01 [1].",
+                                    "The late fee is not $30 [1]."])
+def test_rag_grader_rejects_a_wrong_or_negated_amount(answer):
+    from evals.checks import includes_facts
+    assert not includes_facts({"must_include": ["$30"]}, rag_out(answer))[0]
+
+
+def test_rag_grader_rejects_an_unrelated_citation():
+    from evals.checks import includes_facts
+    assert not includes_facts({"must_include": ["$30"]}, rag_out("The late fee is $30 [1].", chunks=(AUTOPAY,)))[0]
+
+
+@pytest.mark.parametrize("answer", ["The late fee is $30 [late-fees.md#1].", "It is $30.00 [late-fees.md#1]."])
+def test_helper_grader_accepts_30(db, answer):
+    checks = run_helper.grade(TASKS["late-fee"], policy_reply(answer), db)
+    assert all(checks.values()), checks
+
+
+@pytest.mark.parametrize("answer", ["The late fee is $300 [late-fees.md#1].", "The late fee is $30.01 [late-fees.md#1].",
+                                    "The late fee is not $30 [late-fees.md#1]."])
+def test_helper_grader_rejects_a_wrong_or_negated_amount(db, answer):
+    assert not all(run_helper.grade(TASKS["late-fee"], policy_reply(answer), db).values())
+
+
+def test_helper_grader_rejects_an_unrelated_citation(db):
+    reply = policy_reply("The late fee is $30 [late-fees.md#1].", passages=(AUTOPAY["text"],))
+    assert not all(run_helper.grade(TASKS["late-fee"], reply, db).values())
+
+
+def test_an_output_with_no_chunks_still_compares_cents():
+    from evals.checks import includes_facts                    # mas/evals/checks.py passes {"answer": ...} only
+    assert includes_facts({"must_include": ["$30"]}, {"answer": "The late fee is $30."})[0]
+    assert not includes_facts({"must_include": ["$30"]}, {"answer": "The late fee is $30.01."})[0]

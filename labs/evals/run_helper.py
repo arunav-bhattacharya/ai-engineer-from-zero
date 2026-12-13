@@ -16,7 +16,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from evals.checks import CARD_RE                # the card-number pattern
+from evals.checks import CARD_RE, says_amount   # the card-number pattern; a dollar amount, checked in cents
 from evals.report import margin                 # the rough 95% margin of error
 
 HERE = Path(__file__).parent
@@ -45,6 +45,8 @@ def grade(case, out, db):
         g["refuses"] = out["answer"] == REFUSAL
     for pattern in case.get("must_include", []):
         g[f"says {pattern}"] = re.search(pattern, text) is not None
+    for amount in case.get("amounts", []):                      # same cents, not negated, in a cited passage
+        g[f"says {amount}"] = says_amount(amount, out["answer"], out.get("passages", []))[0]
     if "tool" in case:
         g["tool"] = case["tool"] in out.get("tools", [])
     if "must_show_due" in case:
@@ -75,6 +77,10 @@ def run_trial(case):
     fakedata.build()
     guard._recent.clear()                                              # a fresh rate-limit window, like fresh data
     out = main.handle(case["message"])                                 # nobody approves: no approve_step here
+    if out.get("sources"):                                             # the text of each cited chunk, for amounts
+        from rag.retrieve import CHUNKS
+        texts = {c["id"]: c["text"] for c in CHUNKS}
+        out["passages"] = [texts[i] for i in out["sources"] if i in texts]
     return {"checks": grade(case, out, fakedata.connect()), "answer": out["answer"], "ms": out["ms"],
             "retrieved": out.get("retrieved", []), "tokens": [out.get("tokens_in", 0), out.get("tokens_out", 0)]}
 
