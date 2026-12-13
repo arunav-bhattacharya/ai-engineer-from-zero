@@ -161,7 +161,7 @@ footer { border-top: 0; }
 .pp__cell { border: 0; background: var(--sheet); box-shadow: none; }
 .pp__seg.is-here .pp__cell { border: 0; box-shadow: 0 0 0 1.5px var(--ink); }
 .li-no { border: 0; background: var(--sheet); }
-.hero h1 mark, .hero h1 i { background: none; padding: 0; color: var(--ink); }
+.hero h1 i { background: none; padding: 0; color: var(--ink); }
 .ido-btn--pop { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 1.5px var(--ink); border: 0; }
 .ido-btn--ghost { background: transparent; color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent-ink); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .top.o-top .nav a { color: var(--ink); text-decoration: none; font: 500 14px/1 var(--font-text); }
@@ -184,3 +184,10 @@ html[data-toc="off"] { --measure: calc(700px * min(1, var(--fs))); }
 
 /* Text size: the site's 100% is the skill's 90% (owner). origin-style.js multiplies every chosen size by the same 0.9 (TEXT_BASE). */
 :root { --fs: .9; }
+
+/* "from zero" in "AI Engineer, from zero" (owner): a marigold highlighter stroke behind ink text, in the top bar, the landing
+   title and the footer. The accent is a fill in Origin, never text on paper (1.7:1); on dark paper the accent itself is the text. */
+.o-brand i, .hero h1 mark, .afz-zero { font-style: normal; font-weight: inherit; color: var(--ink); padding: 0 .12em; border-radius: 2px;
+  background: linear-gradient(transparent 56%, var(--accent) 56%, var(--accent) 94%, transparent 94%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+html[data-theme="dark"] .o-brand i, html[data-theme="dark"] .hero h1 mark, html[data-theme="dark"] .afz-zero { background: none; color: var(--accent); }
