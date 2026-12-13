@@ -6,10 +6,10 @@
  "guess": {
   "q": "Your ticket bot puts 1 refund ticket in 5 under the wrong label. Which fix do you try first?",
   "options": [
-   "Fine-tune a model on your tickets",
-   "A clearer prompt, with a rule and an example for each label",
-   "An open model in place of a closed one",
-   "A bigger GPU"
+   "Fine-tune a small model on a few hundred of your tickets",
+   "A clearer prompt, with a rule and an example per label",
+   "An open model in place of the closed one you use now",
+   "A bigger model with a longer context window"
   ],
   "answer": 1,
   "why": "Start with the cheapest fix that can work. A prompt edit takes minutes, and your eval shows whether it helped. Fine-tune only for a gap that remains."
@@ -241,10 +241,10 @@
   {
    "q": "About how much memory do the weights of an 8B model need at 4-bit?",
    "options": [
-    "About 1 GB",
+    "About 1 to 2 GB",
     "About 4 to 5 GB",
-    "About 16 GB",
-    "About 32 GB"
+    "About 8 to 9 GB",
+    "About 16 to 17 GB"
    ],
    "answer": 1,
    "why": "8 billion weights at about half a byte each is about 4 GB. Real 4-bit files are a little bigger, and the KV cache comes on top."
@@ -252,10 +252,10 @@
   {
    "q": "Your bot must reply in your brand style, and a long prompt has not fixed it. The eval shows the gap. What fits next?",
    "options": [
-    "RAG with the brand guide",
+    "RAG over the brand guide, scored by the same eval",
     "A small fine-tune, scored by the same eval",
-    "A bigger context window",
-    "A higher temperature"
+    "A bigger model with a longer system prompt",
+    "A higher temperature, so replies sound less stiff"
    ],
    "answer": 1,
    "why": "A style is a habit, and habits are what fine-tuning changes. The eval shows whether the fine-tune really helped."
