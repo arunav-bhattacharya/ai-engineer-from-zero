@@ -177,7 +177,7 @@ class EffortDial(Scene):
         self.go(s, 1, LaggedStart(*[FadeIn(r) for r in rws[2:]], lag_ratio=0.4), rt=1.0)
         df = T("default: high on most Claude models; medium on Opus 5.5 and Haiku 5.5", 26, GOLD).to_edge(DOWN, buff=1.0)
         self.go(s, 2, FadeIn(df))
-        oa = T("OpenAI GPT-6.1 Sol: low to max, medium by default", 26, DIM).to_edge(DOWN, buff=0.45)
+        oa = T("OpenAI GPT-6.1 Terra: none to max, medium by default", 26, DIM).to_edge(DOWN, buff=0.45)
         self.go(s, 3, FadeIn(oa))
         self.close(s)
 

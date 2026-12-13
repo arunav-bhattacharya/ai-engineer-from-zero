@@ -5,7 +5,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
-  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
+  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { ask: 'Tokens you never see', think: 'Models that think on their own', pay: 'What it costs', analyst: 'An analyst', levels: 'Five levels',
     signal: 'A signal, not a budget', jobs: 'Three jobs', test: 'Test before you settle', cache: 'One effort per job', moral: 'The moral' };
@@ -120,7 +120,7 @@
         over += pill(COL(i).x, COL(i).y, t, 'violet', inA(lt, at[i]));
       });
       over += pill(COL(6).x, COL(6).y, 'default: high, or medium', 'sand', inA(lt, L[2] + .3));
-      over += pill(COL(7).x, COL(7).y, 'GPT-6.1 Sol: low to max', 'plain', inA(lt, L[3] + .3), 'file');
+      over += pill(COL(7).x, COL(7).y, 'GPT-6.1 Terra: none to max', 'plain', inA(lt, L[3] + .3), 'file');
       var pk = loop(p.pts, lt, .3, 99, 1.3, 'mine');
       return { links: p.svg, ents: ents, packets: pk, over: over };
     },
