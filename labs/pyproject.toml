@@ -17,6 +17,8 @@ dependencies = [
     "psycopg[binary]>=3.3",    # Postgres driver
     "pgvector>=0.5",           # pgvector types for psycopg
     "faker==40.43.0",          # fake users and bills (helper/fakedata.py); pinned: output changes between versions
+    "fastapi>=0.135.0",        # the bot's API (w10/app.py, helper/api.py); 0.135 adds fastapi.sse
+    "uvicorn>=0.54.0",         # serves the API; w10/requirements.txt pins both for the container
 ]
 
 [dependency-groups]
@@ -25,6 +27,12 @@ dev = [
     "pytest>=9.0",
     "ruff>=0.17",
 ]
+ui = [
+    "streamlit>=1.68.0",       # the chat page (ui/app.py); not in the container image
+]
+
+[tool.uv]
+default-groups = ["dev", "ui"]  # uv sync installs both; the image uses w10/requirements.txt, not these groups
 
 # Build setup: installs the repo root on the import path of .venv, so
 # `from llm import chat` works from every section folder once w03d1 creates llm.py.
