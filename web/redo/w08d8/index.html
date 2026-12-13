@@ -3318,17 +3318,20 @@ bot&amp;gt; Your payment PAY-0043 failed. We do not retry a returned payment, so
 })();
 </script>
 <script>/* w08d8 · Agentic RAG: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   Your loop sits where two axis lines cross. The customer is 12 cells up the -U line, with the router (a signpost)
-   halfway, at 6 cells. The model is 10 cells along V, the search tools 9 cells along -V, and the bill-pay tools and
-   their table run down the U line (8 and 14 cells). In step 1 the pipeline has no router and no bill-pay tools.
+   Your loop sits where two axis lines cross, with two mirror pairs of spokes. The customer is 10 cells up the -U line,
+   with the router (a signpost) halfway, at 5 cells, and the model is 10 cells along V; the search tools are 8 cells
+   along -V and the bill-pay tools 8 cells along U, with their table further down that line (14 cells). In step 1 the
+   pipeline has no router and no bill-pay tools. Bubbles stand in a column top left (x 28 - 272) and notes in its
+   mirror top right (x 28 + 272); a step that ends with no bubble puts one note top left.
    Each step is a run of beats (content/w08d8.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { app: G.app(-84, 0), user: G.person(-252, -84), post: G.signpost(-168, -42), llm: G.model(56, -70),
-    docs: G.shelf(-210, 63), tool: G.tool(28, 56), db: G.ledger(112, 98) };
-  var USER_SAY = { x: -250, y: -146 }, BOT_SAY = { x: -250, y: -138 }, POST_NAME = { x: -248, y: -4 };   // the two bubbles never show at once
-  var LN0 = { x: -250, y: -152 };   // a step that ends with no bubble puts one note where the bubbles stand
-  var R = function (i) { return { x: 290, y: -74 + i * 34 }; };   // the right column of notes
+  var O = { app: G.app(-84, 0), user: G.person(-224, -70), post: G.signpost(-154, -35), llm: G.model(56, -70),
+    docs: G.shelf(-196, 56), tool: G.tool(28, 56), db: G.ledger(112, 98) };
+  var C = 28, LX = C - 272, RX = C + 272;
+  var USER_SAY = { x: LX, y: -146 }, BOT_SAY = { x: LX, y: -138 }, POST_NAME = { x: -234, y: 3 };   // the two bubbles never show at once
+  var LN0 = { x: LX, y: -150 };   // a step that ends with no bubble puts one note where the bubbles stand
+  var R = function (i) { return { x: RX, y: -150 + i * 28 }; };   // the right column of notes, the mirror of the bubbles
   var STEPS = [
     { t: 'A pipeline searches once, on a fixed path', short: 'Router', sec: 0 },
     { t: 'A router picks the path first', short: 'Queries', sec: 1 },
@@ -3464,7 +3467,7 @@ bot&amp;gt; Your payment PAY-0043 failed. We do not retry a returned payment, so
   window.LESSON_STAGE = {
     id: 'w08d8', title: 'Agentic RAG', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['tool call', '#efb041', 1], ['database row', '#b79ce6'], ['weak or refused', '#e5534b', 1]],
-    viewBox: [-417, -188, 880, 365],
+    viewBox: [-412, -188, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

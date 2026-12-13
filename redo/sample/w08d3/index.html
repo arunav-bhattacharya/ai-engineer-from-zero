@@ -3130,20 +3130,23 @@ window.afzCprog = function (n, N, show) {
 })();
 </script>
 <script>/* w08d3 · The agent loop: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   The same floor as w08d1: User -(-V)-> Your app -(U)-> Model, and the tool chain down one V line:
-   App -(-V)-> (Repeat check) -(-V)-> tools, then tools -(-U)-> Data.
+   The same floor as w08d1: the app is the hub on the stage centre line (x = 28): User -(-V, 10)-> Your app -(U, 10)-> Model,
+   and the tool chain down one V line, the mirror of the model: App -(-V, 5)-> (Repeat check) -(-V, 5)-> tools, then
+   tools -(-U, 10)-> Data (10 cells: the two long names stay apart). Notes stand in the chat column's mirror top left (x 28 - 272), as a pair in the bottom row
+   (x 28 ± 272), and in steps with no chat as a pair in the top row; the lists of steps 5 and 6 fill the top left column.
    The check gate stands only on the last beat (the repeat check); before that App -> tools is one straight link.
    Each step is a run of beats (content/w08d3.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
     app: G.app(28, -14), user: G.person(168, -84), llm: G.model(168, 56),
-    gate: G.gate(-84, 42), tool: G.tool(-168, 84), db: G.dot(-280, 28, 34)
+    gate: G.gate(-42, 21), tool: G.tool(-112, 56), db: G.dot(-252, -14, 34)
   };
   // free cells for notes and bubbles (the same cells as w08d1, checked against every outline)
-  var USER_SAY = { x: 300, y: -162 }, BOT_SAY = { x: 312, y: -114 }, TOOLS = { x: -236, y: -118 }, CALL = { x: 300, y: 28 },
-    RESULT = { x: -140, y: -8 }, MSGS = { x: 40, y: 150 }, TURN = { x: 316, y: -36 }, NOTE_T = { x: -236, y: -150 },
-    TOPR = { x: 290, y: -150 };   // as in w08d1: a step with no chat puts its top note where the bubbles stand
+  var C = 28, LX = C - 272, RX = C + 272;
+  var USER_SAY = { x: RX, y: -162 }, BOT_SAY = { x: 312, y: -114 };
+  var TL = function (r) { return { x: LX, y: -150 + 28 * r }; }, TR = { x: RX, y: -150 };
+  var BL = { x: LX, y: 150 }, BR = { x: RX, y: 150 }, BC = { x: C, y: 150 };
   var NAMES = { app: 'Your app', user: 'User', llm: 'Model', gate: 'Repeat check', tool: 'get_payment_status, get_bill', db: 'Payments, bills' };
   var STEPS = [
     { t: 'One question needs an unknown number of calls', short: 'The loop', sec: 0 },
@@ -3188,48 +3191,50 @@ window.afzCprog = function (n, N, show) {
     var over = Object.keys(NAMES).map(function (k) {
       if (k === 'gate' && !guard) return '';
       var o = O[k], tone = hi[k] ? 'mint' : 'plain';
-      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
+      // the cylinder on a dot outline reaches about 18 px lower than geo.under allows for: the data name goes 18 px lower
+      // the Repeat check name stands 14 px right of the gate, clear of the tools box
+      return P({ x: o.x + (k === 'gate' ? 14 : 0), y: G.under(o, k === 'db' ? 18 : 0), text: NAMES[k], tone: tone });
     }).join('');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 300, enter: now(k) }); };
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
-    var col = function (items) { var out = ''; for (var i = 0; i <= b; i++) out += note({ x: -260, y: -150 + i * 32 }, items[i][0], items[i][1], i); return out; };
+    var col = function (items) { var out = ''; for (var i = 0; i <= b; i++) out += note(TL(i), items[i][0], items[i][1], i); return out; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
       over += say(USER_SAY, 'What happened to my payment 43?', 'ask', 0);
-      if (at(1)) over += note(TOOLS, 'tools: get_payment_status · get_bill', 'violet', 1);
-      if (at(1)) over += note(CALL, 'get_payment_status(...)', 'violet', 1);
-      if (at(2)) over += note(MSGS, 'the next call depends on this result', 'sand', 2);
-      if (at(2)) over += note(NOTE_T, 'calls needed: unknown in advance', 'sand', 2);
+      if (at(1)) over += note(TL(0), 'tools: get_payment_status · get_bill', 'violet', 1);
+      if (at(1)) over += note(BR, 'get_payment_status(...)', 'violet', 1);
+      if (at(2)) over += note(BL, 'the next call depends on this result', 'sand', 2);
+      if (at(2)) over += note(TL(1), 'calls needed: unknown in advance', 'sand', 2);
       if (now(0)) go('ua', 'q', 'req');
       if (now(1)) { go('al', 'q', 'msg', { duration: 1100 }); go('al', 'c', 'mine', { duration: 1100, back: true, delay: 1100 }); }
       if (now(2)) go('al', 'c', 'mine', { back: true });
     }
     if (s === 1) {
-      over += note(TOPR, 'guards: step 1 of 6 · tokens 0 of 20,000', 'sand', 0);
-      if (at(1)) over += note(MSGS, at(3) ? 'messages: user · assistant · tool' : 'messages: user', 'sand', at(3) ? 3 : 1);
-      if (at(2)) over += note(CALL, 'stop_reason: tool_use', 'violet', 2);
-      if (at(3)) over += note(TURN, 'go round again', 'mint', 3);
+      over += note(TR, 'guards: step 1 of 6 · tokens 0 of 20,000', 'sand', 0);
+      if (at(1)) over += note(BL, at(3) ? 'messages: user · assistant · tool' : 'messages: user', 'sand', at(3) ? 3 : 1);
+      if (at(2)) over += note(BR, 'stop_reason: tool_use', 'violet', 2);
+      if (at(3)) over += note(TL(0), 'go round again', 'mint', 3);
       if (now(1)) go('al', 'q', 'msg');
       if (now(2)) { go('at', 'c', 'mine', { duration: 900 }); go('td', 'c2', 'mine', { duration: 800, delay: 900 }); go('td', 'r', 'msg', { duration: 800, back: true, delay: 1700 }); }
       if (now(3)) { go('at', 'r', 'msg', { duration: 900, back: true }); go('al', 'r2', 'msg', { duration: 1100, delay: 900 }); }
     }
     if (s === 2) {
       over += say(USER_SAY, 'What happened to my payment 43?', 'ask', -1);
-      over += note(CALL, at(2) ? 'get_payment_status(PAY-0043)' : 'get_payment_status(43)', 'violet', at(2) ? 2 : 0);
-      if (now(1)) over += note(RESULT, "No record '43'. IDs look like PAY-0042.", 'danger', 1);
-      if (at(2)) over += note(RESULT, 'PAY-0043 · FAILED · account closed', 'sand', 2);
+      over += note(BR, at(2) ? 'get_payment_status(PAY-0043)' : 'get_payment_status(43)', 'violet', at(2) ? 2 : 0);
+      if (now(1)) over += note(BL, "No record '43'. IDs look like PAY-0042.", 'danger', 1);
+      if (at(2)) over += note(BL, 'PAY-0043 · FAILED · account closed', 'sand', 2);
       if (now(0)) { go('al', 'c', 'mine', { duration: 1100, back: true }); go('at', 'c2', 'mine', { duration: 900, delay: 1100 }); }
       if (now(1)) { go('at', 'e', 'poison', { duration: 900, back: true }); go('al', 'e2', 'poison', { duration: 1100, delay: 900 }); }
       if (now(2)) { go('al', 'c', 'mine', { duration: 1000, back: true }); go('at', 'c2', 'mine', { duration: 900, delay: 1000 }); go('td', 'c3', 'mine', { duration: 800, delay: 1900 }); go('td', 'r', 'msg', { duration: 800, back: true, delay: 2700 }); }
     }
     if (s === 3) {
       over += say(USER_SAY, 'What happened to my payment 43?', 'ask', -1);
-      over += note(CALL, 'get_bill(BILL-1002)', 'violet', 0);
-      over += note(NOTE_T, 'no code planned this step', 'violet', 0);
-      if (at(1)) over += note(RESULT, 'BILL-1002 · Metro Water · $41.75', 'mint', 1);
-      if (at(1)) over += note(MSGS, 'messages: every result kept, 7 so far', 'sand', 1);
-      if (at(2)) over += note(TURN, 'stop_reason: end_turn', 'mint', 2);
+      over += note(BR, 'get_bill(BILL-1002)', 'violet', 0);
+      over += note(TL(0), 'no code planned this step', 'violet', 0);
+      if (at(1)) over += note(BL, 'BILL-1002 · Metro Water · $41.75', 'mint', 1);
+      if (at(1)) over += note(BC, 'messages: every result kept, 7 so far', 'sand', 1);
+      if (at(2)) over += note(TL(1), 'stop_reason: end_turn', 'mint', 2);
       if (at(2)) over += say(BOT_SAY, 'Account closed. $41.75 is due.', 'good', 2);
       if (now(0)) { go('al', 'c', 'mine', { duration: 1000, back: true }); go('at', 'c2', 'mine', { duration: 900, delay: 1000 }); go('td', 'c3', 'mine', { duration: 800, delay: 1900 }); }
       if (now(1)) { go('td', 'r', 'msg', { duration: 800, back: true }); go('at', 'r2', 'msg', { duration: 900, back: true, delay: 800 }); go('al', 'r3', 'msg', { duration: 1000, delay: 1700 }); }
@@ -3238,8 +3243,8 @@ window.afzCprog = function (n, N, show) {
     if (s === 4) {
       over += col(STOPS);
       if (now(0)) over += say(BOT_SAY, 'Account closed. $41.75 is due.', 'good', 0);
-      if (now(2)) over += note(CALL, 'reply stopped in the middle', 'danger', 2);
-      if (now(3)) over += note(CALL, 'reply: I cannot help with that.', 'danger', 3);
+      if (now(2)) over += note(TR, 'reply stopped in the middle', 'danger', 2);
+      if (now(3)) over += note(TR, 'reply: I cannot help with that.', 'danger', 3);
       if (now(0)) { go('al', 'a', 'back', { duration: 1100, back: true }); go('ua', 'a2', 'back', { duration: 1100, back: true, delay: 1100 }); }
       if (now(1)) { go('al', 'c', 'mine', { duration: 1100, back: true }); go('at', 'c2', 'mine', { duration: 900, delay: 1100 }); }
       if (now(2)) go('al', 'x', 'poison', { back: true });
@@ -3247,10 +3252,10 @@ window.afzCprog = function (n, N, show) {
     }
     if (s === 5) {
       over += col(GUARDS);
-      if (now(0)) over += note(MSGS, '50 calls × 1,024 tokens = 51,200', 'danger', 0);
-      if (now(1)) over += note(TURN, 'step 6 of 6: stop', 'danger', 1);
-      if (now(2)) over += note(TURN, 'tokens 20,100 of 20,000: stop', 'danger', 2);
-      if (now(3)) over += note(CALL, 'same call again: not run', 'danger', 3);
+      if (now(0)) over += note(TR, '50 calls × 1,024 tokens = 51,200', 'danger', 0);
+      if (now(1)) over += note(TR, 'step 6 of 6: stop', 'danger', 1);
+      if (now(2)) over += note(TR, 'tokens 20,100 of 20,000: stop', 'danger', 2);
+      if (now(3)) over += note(TR, 'same call again: not run', 'danger', 3);
       if (now(0)) for (var i = 0; i < 3; i++) go('al', 'c' + i, 'mine', { duration: 900, back: true, delay: i * 800 });
       if (now(2)) go('al', 'q', 'msg', { duration: 1000 });
       if (now(3)) go('ag', 'c', 'mine', { duration: 1000 });
@@ -3275,7 +3280,7 @@ window.afzCprog = function (n, N, show) {
   window.LESSON_STAGE = {
     id: 'w08d3', title: 'The agent loop', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['tool call', '#b79ce6'], ['result', '#efb041', 1], ['error', '#e5534b', 1]],
-    viewBox: [-406, -192, 880, 365],
+    viewBox: [-412, -192, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

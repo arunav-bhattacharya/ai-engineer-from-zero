@@ -3352,8 +3352,8 @@ Cases that passed every trial (3 per case): 10/12 = 83%  (margin about +/- 21%)
     { t: 'A gate in two layers', short: '', sec: 5 }
   ];
   var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
-  // notes in a column on the right (x 218 to 418 is free above y -40 in every step)
-  var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 318, y: y }; });
+  // notes in two columns 289 px either side of the stage centre (x 29), from y -200: the first nl on the left
+  var noteRows = function (nl) { return [0, 1, 2, 3, 4, 5].map(function (i) { return i < nl ? { x: -260, y: -200 + 30 * i } : { x: 318, y: -200 + 30 * (i - nl) }; }); };
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
   var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
   var fade = function (svg, on) { return on ? '<g opacity=".35">' + svg + '</g>' : svg; };
@@ -3402,13 +3402,14 @@ Cases that passed every trial (3 per case): 10/12 = 83%  (margin about +/- 21%)
   }
 
   function measure(b) {
+    var N = noteRows(3), ROW = [N[0], N[3], N[1], N[4], N[2], N[5]];   // 3 and 3, alternate sides: beat 0's two notes sit one a side, clear of the bubble
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var w = team({ open: true, gauge: at(3) ? .4 : null,
       act: [{ uc: 1, cb: 1, bf: 1, bg: 1, gp: 1, pd: 1 }, { cb: 1 }, { bf: 1, bg: 1, gp: 1 }, { pd: 1 }][b],
       hi: [{ db: 1 }, { coord: 1 }, { find: 1, gate: 1, pay: 1 }, { db: 1, calls: 1 }][b], land: { find: b === 2, gate: b === 2, pay: b === 2 },
       nm: { db: 'Payments: BILL-1001', dbTone: 'danger' } });
     var over = w.over;
-    if (now(0)) over += S({ x: -252, y: -176, text: 'Did PAY-0043 go through? If not, pay that bill again in full.', from: 'person', tail: 'bl', max: 230, enter: true });
+    if (now(0)) over += S({ x: -252, y: -162, text: 'Did PAY-0043 go through? If not, pay that bill again in full.', from: 'person', tail: 'bl', max: 230, enter: true });
     over += note(b, 0, ROW[0], 'The answer says: done', 'sand');
     over += note(b, 0, ROW[1], 'The table: the wrong bill', 'danger');
     if (at(1)) over += note(b, 1, ROW[2], 'Routing: the right workers?', 'violet');
@@ -3427,6 +3428,7 @@ Cases that passed every trial (3 per case): 10/12 = 83%  (margin about +/- 21%)
   }
 
   function blameStep(b) {
+    var ROW = noteRows(3);   // 3 and 3
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var rows = at(2) ? [{ label: 'ticket', mark: 'bad' }, { label: 'tools', mark: 'bad' }, { label: 'end', mark: 'bad' }] : [{ label: 'ticket' }, { label: 'tools' }, { label: 'end' }];
     var w = team({ open: at(1), checks: rows,
@@ -3453,6 +3455,7 @@ Cases that passed every trial (3 per case): 10/12 = 83%  (margin about +/- 21%)
   // ---- Step 1: the test set ----
   var C = { set: G.table(-280, -28, 6, 4), kase: G.form(-140, -98), coord: G.person(0, -28), help: G.person(112, -84), bill: G.person(112, 28), db: dbAt(224, 84) };
   function cases(b) {
+    var ROW = noteRows(3);   // 3 and 3
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var hi = [{ set: 1 }, { kase: 1, coord: 1 }, { bill: 1, db: 1 }, { set: 1 }][b];
     var act = [{ sk: 1 }, { kc: 1, cb: 1 }, { cb: 1, bd: 1 }, { sk: 1 }][b];
@@ -3527,6 +3530,7 @@ Cases that passed every trial (3 per case): 10/12 = 83%  (margin about +/- 21%)
   var M = { pile: G.ledger(-280, -84), lens: G.lens(-168, -28), t1: G.trays(-56, -84), t2: G.trays(-28, 42), t3: G.trays(-280, 28),
     meter: G.gauge(252, 56), fix: G.gate(140, 0) };
   function mast(b) {
+    var ROW = noteRows(2);   // 2 left, 3 right: the left side has more objects
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { pl: D.Connect(M.pile, M.lens, { id: 'pl', variant: now(0) ? 'solid' : 'dashed' }) };
     if (at(1)) { L.l1 = D.Connect(M.lens, M.t1, { id: 'l1' }); L.l2 = D.Connect(M.lens, M.t2, { id: 'l2' }); L.l3 = D.Connect(M.lens, M.t3, { id: 'l3' }); }
@@ -3555,8 +3559,8 @@ Cases that passed every trial (3 per case): 10/12 = 83%  (margin about +/- 21%)
   }
 
   // ---- Step 5: the gate in two layers ----
-  var Q = { prs: G.conveyor(-154, -147, 6, 'U'), g1: G.gate(-14, -77), main: G.app(98, -21), g2: G.gate(-14, 35), night: G.conveyor(-154, 105, 6, 'V'), bar: G.gauge(210, -77) };
-  var N6 = [[-260, -200], [318, -200], [318, -170], [318, -140], [318, -110]].map(function (p) { return { x: p[0], y: p[1] }; });
+  var Q = { prs: G.conveyor(-126, -147, 6, 'U'), g1: G.gate(14, -77), main: G.app(126, -21), g2: G.gate(14, 35), night: G.conveyor(-126, 105, 6, 'V'), bar: G.gauge(238, -77) };
+  var N6 = [[-260, -200], [318, -200], [-260, -170], [318, -170], [318, -140]].map(function (p) { return { x: p[0], y: p[1] }; });
   function gate(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var hi = [{ g1: 1 }, { g2: 1 }, { bar: 1 }, { g1: 1, g2: 1 }][b];

@@ -3205,10 +3205,15 @@ httpx
    another service calls the JSON endpoint from 8 cells along U. Each step is a run of beats (content/w10d6.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { user: G.person(-308, 14), gate: G.gate(-196, 70), app: G.app(-84, 14), log: G.ledger(-196, -42), svc: G.server(28, 70, 40),
-    model: G.model(112, -84), tmp: G.server(14, -35, 40) };
-  var USER_SAY = { x: -280, y: -92 };
-  var R = function (i) { return { x: 312, y: -74 + i * 34 }; };   // the right column of notes
+  // the drawing 3 cells right of where it was: as far right as the model can go and stay clear of the right notes
+  var O = { user: G.person(-224, 14), gate: G.gate(-112, 70), app: G.app(0, 14), log: G.ledger(-112, -42), svc: G.server(112, 70, 40),
+    model: G.model(196, -84), tmp: G.server(98, -35, 40) };
+  var USER_SAY = { x: -196, y: -92 };
+  // notes in two columns 300 px either side of the stage centre (x 50), from y -142: left, right, right, left, right. A
+  // bubble shows on beat 0 or 2 only, when the left column holds one note, so the bubble stays clear of the second.
+  // Steps 5 and 7 put their widest note on the left, clear of the model.
+  var MAP = [[0, 0], [1, 0], [1, 1], [0, 1], [1, 2]], MAPS = { 4: [[1, 0], [0, 0], [1, 1], [0, 1], [1, 2]], 6: [[0, 0], [1, 0], [0, 1], [1, 1]] };
+  var R = function (s, i) { var m = (MAPS[s] || MAP)[i]; return { x: m[0] ? 350 : -250, y: -142 + 34 * m[1] }; };
   var STEPS = [
     { t: 'Two endpoints: JSON and a stream', short: 'Validate first', sec: 0 },
     { t: 'Validate before the response starts', short: 'Named events', sec: 0 },
@@ -3260,7 +3265,7 @@ httpx
 
     var pk = '', anims = [];
     var say = function (text, tone, k) { return S({ x: USER_SAY.x, y: USER_SAY.y, text: text, tone: tone, tail: 'bl', max: 150, enter: now(k) }); };
-    var note = function (i, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: R(i).x, y: R(i).y, text: text, tone: tone }) + '</g>'; };
+    var note = function (i, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: R(s, i).x, y: R(s, i).y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 900 }, o || {})]); };
     var ask = function (kind, d) { go('ug', 'q' + (d || 0), kind || 'req', { delay: d || 0 }); go('ga', 'r' + (d || 0), kind || 'req', { delay: (d || 0) + 900 }); };
     var tokens = function (n, d0, kind) { for (var k = 0; k < n; k++) { go('ga', 'g' + k, kind || 'back', { back: true, delay: d0 + k * 500, duration: 600 }); go('ug', 'u' + k, kind || 'back', { back: true, delay: d0 + 600 + k * 500, duration: 600 }); } };

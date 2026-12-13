@@ -3289,8 +3289,7 @@ Task f7170bc6: TASK_STATE_COMPLETED
     { t: 'When the hop pays off', short: '', sec: 5 }
   ];
   var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
-  var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 318, y: y }; });
-  // steps 1 to 4: notes in two columns, 304 each side of the middle of the stage (x 14)
+  // notes in two columns, 304 each side of the middle of the stage (x 14)
   var TWO = [[-290, -200], [-290, -170], [-290, -140], [318, -200], [318, -170], [318, -140]].map(function (p) { return { x: p[0], y: p[1] }; });
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
   var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
@@ -3425,11 +3424,11 @@ Task f7170bc6: TASK_STATE_COMPLETED
     var over = name(Q.watch, 'Timeout: 0.5 s', 'sand') + name(Q.coord, at(1) ? 'Coordinator: gave up' : 'Coordinator', at(1) ? 'danger' : 'plain') +
       name(Q.help, 'Help agent') + name(Q.t1, at(3) ? 'Task 1: done' : 'Task 1: goes on', now(1) ? 'mint' : 'plain') +
       (at(2) ? name(Q.t2, 'Task 2: the retry', 'danger') : '') + (at(3) ? name(Q.cases, 'Cases filed: 2', 'danger') : '');
-    over += note(b, 0, ROW[0], 'The caller waits 0.5 s', 'sand');
-    if (at(1)) over += note(b, 1, ROW[1], 'The server never hears it', 'violet');
-    if (at(2)) over += note(b, 2, ROW[2], 'Same question, a new task', 'danger');
-    if (at(3)) over += note(b, 3, ROW[3], 'Retry only when a repeat is safe', 'mint');
-    if (at(3)) over += note(b, 3, ROW[4], 'Or ask GetTask first', 'mint');
+    over += note(b, 0, TWO[0], 'The caller waits 0.5 s', 'sand');
+    if (at(1)) over += note(b, 1, TWO[1], 'The server never hears it', 'violet');
+    if (at(2)) over += note(b, 2, TWO[2], 'Same question, a new task', 'danger');
+    if (at(3)) over += note(b, 3, TWO[3], 'Retry only when a repeat is safe', 'mint');
+    if (at(3)) over += note(b, 3, TWO[4], 'Or ask GetTask first', 'mint');
     var k = kit();
     if (now(0)) k.go('ch', 'q', 'req', { duration: 1200 });
     if (now(1)) k.go('h1', 'w', 'msg', { duration: 1200 });
@@ -3456,10 +3455,10 @@ Task f7170bc6: TASK_STATE_COMPLETED
     if (at(1)) over += name(W.slow, 'Long work, questions back', now(1) ? 'mint' : 'sand');
     if (at(2)) over += name(W.c2, 'Coordinator') + name(W.bill, 'Billing agent', now(2) ? 'mint' : 'plain') + onLink(L.cb, 'a function call', 'violet', -30, -20);
     if (at(3)) over += name(W.flow, 'Temporal workflow', now(3) ? 'mint' : 'plain');
-    over += note(b, 0, ROW[0], 'Another team or language: A2A', 'mint');
-    if (at(1)) over += note(b, 1, ROW[1], 'Long work, follow-ups: A2A', 'mint');
-    if (at(2)) over += note(b, 2, ROW[2], 'One process: a function call', 'violet');
-    if (at(3)) over += note(b, 3, ROW[3], 'Must survive a restart: a workflow', 'violet');
+    over += note(b, 0, TWO[0], 'Another team or language: A2A', 'mint');
+    if (at(1)) over += note(b, 1, TWO[1], 'Long work, follow-ups: A2A', 'mint');
+    if (at(2)) over += note(b, 2, TWO[3], 'One process: a function call', 'violet');
+    if (at(3)) over += note(b, 3, TWO[4], 'Must survive a restart: a workflow', 'violet');
     var k = kit();
     if (now(0)) { k.go('cp', 'm', 'msg', { duration: 1200 }); k.go('cp', 'r', 'back', { back: true, delay: 1300, duration: 1200 }); }
     if (now(2)) { k.go('cb', 'm', 'req', { duration: 800 }); k.go('cb', 'r', 'back', { back: true, delay: 900, duration: 800 }); }

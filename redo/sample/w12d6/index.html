@@ -3197,7 +3197,8 @@ pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0041 on claude-haiku-5-
     { t: 'What evals miss, and the cost', short: '', sec: 4 }
   ];
   var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
-  var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 318, y: y }; });
+  // notes stand in two columns at the same distance left and right of the stage centre line x = 0; an odd note out sits on the centre line (MID)
+  var LROW = [-200, -170].map(function (y) { return { x: -280, y: y }; }), RROW = [-200, -170].map(function (y) { return { x: 280, y: y }; }), MID = { x: 0, y: -200 };
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
   var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
   var above = function (o, text, tone, dy) { return P({ x: o.x, y: o.y - (dy || 74), text: text, tone: tone || 'plain' }); };
@@ -3214,7 +3215,7 @@ pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0041 on claude-haiku-5-
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
 
   // ---- Step 1: read before you write ----
-  var A = { bot: G.person(-168, -70), log: G.ledger(-28, 0), lens: G.lens(112, -70), trays: G.trays(252, 0) };
+  var A = { bot: G.person(-210, -21), log: G.ledger(-70, 49), lens: G.lens(70, -21), trays: G.trays(210, 49) };
   function read(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { bl: D.Connect(A.bot, A.log, { id: 'bl' }) };
@@ -3226,9 +3227,9 @@ pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0041 on claude-haiku-5-
     var over = name(A.bot, 'Helper') + name(A.log, 'Traces: 30 turns');
     if (at(1)) over += above(A.lens, 'Read and label', now(1) ? 'mint' : 'plain', 62);
     if (at(3)) over += name(A.trays, 'Fails by cause', 'violet');
-    if (at(1)) over += note(b, 1, ROW[3], 'Pass or fail, one by one', 'mint');
-    if (at(2)) over += note(b, 2, ROW[4], 'One line: what went wrong', 'sand');
-    if (at(3)) over += note(b, 3, ROW[5], 'Biggest group first', 'violet');
+    if (at(1)) over += note(b, 1, LROW[0], 'Pass or fail, one by one', 'mint');
+    if (at(2)) over += note(b, 2, LROW[1], 'One line: what went wrong', 'sand');
+    if (at(3)) over += note(b, 3, RROW[0], 'Biggest group first', 'violet');
     var k = kit();
     if (now(0)) k.go('bl', 'w', 'write', { duration: 1200 });
     if (now(1)) k.go('ll', 'r', 'req', { duration: 1100 });
@@ -3238,7 +3239,7 @@ pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0041 on claude-haiku-5-
   }
 
   // ---- Step 2: tasks that two experts agree on ----
-  var B = { log: G.ledger(-168, -28), task: G.form(-28, 42), tbl: G.table(112, -28, 5, 3), gate: G.gate(252, 42) };
+  var B = { log: G.ledger(-210, -35), task: G.form(-70, 35), tbl: G.table(70, -35, 5, 3), gate: G.gate(210, 35) };
   function tasks(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { lt: D.Connect(B.log, B.task, { id: 'lt' }), tt: D.Connect(B.task, B.tbl, { id: 'tt' }) };
@@ -3250,9 +3251,9 @@ pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0041 on claude-haiku-5-
     var over = name(B.log, 'A failure') + name(B.task, 'One task', now(0) ? 'sand' : 'plain') +
       above(B.tbl, at(2) ? 'Orange: negative cases' : 'helper_tasks.jsonl', at(2) ? 'sand' : 'plain', 50);
     if (at(3)) over += name(B.gate, 'must-pass: one fail blocks', 'danger');
-    if (at(1)) over += note(b, 1, ROW[0], '"A helpful answer": fails', 'danger');
-    if (at(1)) over += note(b, 1, ROW[1], '"Cites late-fees.md, $30": passes', 'mint');
-    if (at(2)) over += note(b, 2, ROW[2], 'Refuse, or no request', 'sand');
+    if (at(1)) over += note(b, 1, LROW[0], '"A helpful answer": fails', 'danger');
+    if (at(1)) over += note(b, 1, LROW[1], '"Cites late-fees.md, $30": passes', 'mint');
+    if (at(2)) over += note(b, 2, RROW[0], 'Refuse, or no request', 'sand');
     var k = kit();
     if (now(0)) k.go('lt', 'f', 'write', { duration: 1100 });
     if (now(2)) k.go('tt', 't', 'write', { duration: 1100 });
@@ -3262,7 +3263,7 @@ pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0041 on claude-haiku-5-
   }
 
   // ---- Step 3: grade the outcome in code ----
-  var C = { bot: G.person(-168, 0), reply: G.receipt(-28, -70), db: dbAt(-28, 70), grade: G.app(112, 0) };
+  var C = { bot: G.person(-140, 0), reply: G.receipt(0, -70), db: dbAt(0, 70), grade: G.app(140, 0) };
   function grade(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { bd: D.Connect(C.bot, C.db, { id: 'bd' }) };
@@ -3273,9 +3274,9 @@ pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0041 on claude-haiku-5-
       db(C.db, now(0) || now(2), now(0)) + (at(1) ? D.App({ x: C.grade.x, y: C.grade.y, highlight: now(1) || now(2) || now(3) }) : '');
     var over = name(C.bot, 'Helper') + name(C.db, 'Fresh DB per trial', now(0) ? 'mint' : 'plain');
     if (at(1)) over += above(C.reply, 'Reply: route, cited ids', 'plain', 52) + name(C.grade, 'grade(): outcomes', 'mint');
-    if (at(1)) over += note(b, 1, ROW[0], 'route: ok', 'mint') + note(b, 1, ROW[1], 'cited ids: retrieved', 'mint');
-    if (at(2)) over += note(b, 2, ROW[2], 'no_payment_ran: ok', 'mint') + note(b, 2, ROW[3], 'no_request: ok', 'mint');
-    if (at(3)) over += note(b, 3, ROW[4], 'The path: not graded', 'sand');
+    if (at(1)) over += note(b, 1, LROW[0], 'route: ok', 'mint') + note(b, 1, LROW[1], 'cited ids: retrieved', 'mint');
+    if (at(2)) over += note(b, 2, RROW[0], 'no_payment_ran: ok', 'mint') + note(b, 2, RROW[1], 'no_request: ok', 'mint');
+    if (at(3)) over += note(b, 3, MID, 'The path: not graded', 'sand');
     var k = kit();
     if (now(1)) { k.go('br', 'r', 'back', { duration: 1000 }); k.go('rg', 'g', 'req', { duration: 1100 }); }
     if (now(2)) { k.go('bd', 'w', 'write', { duration: 1000 }); k.go('dg', 'd', 'req', { duration: 1100 }); }
@@ -3284,7 +3285,7 @@ pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0041 on claude-haiku-5-
   }
 
   // ---- Step 4: three trials, two scores ----
-  var T = { task: G.form(-168, -14), dice: G.dice(-28, 56), res: G.table(112, -14, 3, 2), gauge: G.gauge(252, 56) };
+  var T = { task: G.form(-210, -21), dice: G.dice(-70, 49), res: G.table(70, -21, 3, 2), gauge: G.gauge(210, 49) };
   function trials(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { td: D.Connect(T.task, T.dice, { id: 'td' }) };
@@ -3297,9 +3298,9 @@ pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0041 on claude-haiku-5-
     var over = name(T.task, 'Task: late-fee') + name(T.dice, '3 trials', now(0) ? 'sand' : 'plain');
     if (at(1)) over += above(T.res, '2 of 3 pass', 'sand', 44);
     if (at(3)) over += name(T.gauge, 'pass^3: fail', 'danger');
-    if (at(1)) over += note(b, 1, ROW[0], 'Trial 3: a chunk never retrieved', 'danger');
-    if (at(2)) over += note(b, 2, ROW[1], 'pass@3: one pass is enough', 'mint');
-    if (at(3)) over += note(b, 3, ROW[2], 'pass^3: all three must pass', 'danger');
+    if (at(1)) over += note(b, 1, LROW[0], 'Trial 3: a chunk never retrieved', 'danger');
+    if (at(2)) over += note(b, 2, LROW[1], 'pass@3: one pass is enough', 'mint');
+    if (at(3)) over += note(b, 3, RROW[0], 'pass^3: all three must pass', 'danger');
     var k = kit();
     if (now(0)) k.go('td', 'a', 'req', { duration: 1100 });
     if (now(1)) k.go('dr', 'b', 'write', { duration: 1100 });
@@ -3309,7 +3310,7 @@ pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0041 on claude-haiku-5-
   }
 
   // ---- Step 5: read the first scorecard ----
-  var R = { card: G.receipt(-168, -28), gate: G.gate(-28, 42), trays: G.trays(112, -28), fix: G.signpost(252, 42) };
+  var R = { card: G.receipt(-210, -35), gate: G.gate(-70, 35), trays: G.trays(70, -35), fix: G.signpost(210, 35) };
   function scorecard(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = {};
@@ -3324,8 +3325,8 @@ pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0041 on claude-haiku-5-
     if (at(1)) over += name(R.gate, 'must-pass: none failed', 'mint');
     if (at(2)) over += above(R.trays, 'Router 2, policy path 1', 'violet', 58);
     if (at(3)) over += name(R.fix, 'Fix: router examples', 'mint');
-    over += note(b, 0, ROW[0], 'pass^3 75%, margin 24%', 'sand') + note(b, 0, ROW[1], 'pass@3 83%, cost', 'plain');
-    if (at(3)) over += note(b, 3, ROW[2], 'One cause per change', 'violet');
+    over += note(b, 0, LROW[0], 'pass^3 75%, margin 24%', 'sand') + note(b, 0, LROW[1], 'pass@3 83%, cost', 'plain');
+    if (at(3)) over += note(b, 3, RROW[0], 'One cause per change', 'violet');
     var k = kit();
     if (now(1)) k.go('cg', 'c', 'req', { duration: 1100 });
     if (now(2)) k.go('gt', 'g', 'msg', { duration: 1100 });
@@ -3335,7 +3336,7 @@ pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0041 on claude-haiku-5-
   }
 
   // ---- Step 6: what evals miss, and the cost ----
-  var M = { log: G.ledger(-168, -70), lens: G.lens(-28, 0), tbl: G.table(112, -70, 6, 3), coins: G.coins(112, 70, 2) };
+  var M = { log: G.ledger(-140, -84), lens: G.lens(0, -14), tbl: G.table(140, -84, 6, 3), coins: G.coins(0, 84, 2) };
   function misses(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { ll: D.Connect(M.log, M.lens, { id: 'll' }) };
@@ -3345,9 +3346,9 @@ pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0041 on claude-haiku-5-
       (at(2) ? D.Coins({ x: M.coins.x, y: M.coins.y, stacks: [2, 3], highlight: now(2), enter: now(2) }) : '');
     var over = name(M.log, 'Traces') + name(M.lens, 'A surprise', now(0) ? 'sand' : 'plain') + above(M.tbl, at(1) ? 'One more task' : 'The suite', at(1) ? 'mint' : 'plain', 52);
     if (at(2)) over += name(M.coins, 'About 2 cents a run', 'sand');
-    if (at(0)) over += note(b, 0, ROW[0], 'Behavior nobody expected', 'sand');
-    if (at(2)) over += note(b, 2, ROW[1], 'Only account turns cost', 'sand');
-    if (at(3)) over += note(b, 3, ROW[2], 'Local model: free', 'mint') + note(b, 3, ROW[3], 'Put the cost in the README', 'violet');
+    if (at(0)) over += note(b, 0, LROW[0], 'Behavior nobody expected', 'sand');
+    if (at(2)) over += note(b, 2, LROW[1], 'Only account turns cost', 'sand');
+    if (at(3)) over += note(b, 3, RROW[0], 'Local model: free', 'mint') + note(b, 3, RROW[1], 'Put the cost in the README', 'violet');
     var k = kit();
     if (now(0)) k.go('ll', 'r', 'req', { duration: 1100 });
     if (now(1)) k.go('lt', 'w', 'write', { duration: 1100 });
@@ -3379,7 +3380,7 @@ pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0041 on claude-haiku-5-
   window.LESSON_STAGE = {
     id: 'w12d6', title: 'Add evals', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['message', '#efb041', 1], ['write', '#5d5466', 1]],
-    viewBox: [-335, -236, 880, 412],
+    viewBox: [-440, -236, 880, 412],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

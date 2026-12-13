@@ -3294,12 +3294,14 @@ output: [[{"id": 12, "source": "late-fees-2025.md", "heading": "Fee amount",
    Phoenix 10 cells along V, the team backend 6 cells along U) and the dashboard gauge (step 6) sit on the ledger's own axis lines. Each step is a run of beats (content/w10d1.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { user: G.person(-196, -56), app: G.app(-84, 0), model: G.model(28, -56), docs: G.shelf(-196, 56), led: G.ledger(28, 56),
-    phx: G.server(168, -14), team: G.server(112, 98), gauge: G.gauge(140, 0), lens: G.lens(98, 21), card: G.card(-308, 14) };
-  var USER_SAY = { x: -194, y: -118 }, BOT_SAY = { x: -194, y: -110 };   // the two bubbles never show at once
-  var R = function (i) { return { x: 312, y: -74 + i * 34 }; };   // the right column of notes
-  var R2 = function (i) { return { x: 336, y: -74 + i * 34 }; };  // step 3: the column moves right, clear of Phoenix
-  var R6 = function (i) { return { x: 312, y: -108 + i * 34 }; };  // step 6: the column starts a row higher, clear of the gauge's name
+  // the bot (the hub) stands on the stage centre line (x 69; 70 on the grid)
+  var O = { user: G.person(-42, -35), app: G.app(70, 21), model: G.model(182, -35), docs: G.shelf(-42, 77), led: G.ledger(182, 77),
+    phx: G.server(322, 7), team: G.server(266, 119), gauge: G.gauge(294, 21), lens: G.lens(252, 42), card: G.card(-154, 35) };
+  var USER_SAY = { x: -40, y: -97 }, BOT_SAY = { x: -40, y: -89 };   // the two bubbles never show at once
+  // notes in two columns 290 px either side of the stage centre, from y -138: the first NL[s] on the left. An odd note goes
+  // to the side with fewer objects (the left in steps 3 and 6, the right in step 4, where the card stands on the left).
+  var NL = [2, 3, 3, 2, 2, 3];
+  var R = function (s, i) { var nl = NL[s]; return i < nl ? { x: -221, y: -138 + 34 * i } : { x: 359, y: -138 + 34 * (i - nl) }; };
   var STEPS = [
     { t: 'A wrong answer looks like a success', short: 'Spans', sec: 0 },
     { t: 'A trace is a tree of spans', short: 'Shared names', sec: 0 },
@@ -3361,55 +3363,55 @@ output: [[{"id": 12, "source": "late-fees-2025.md", "heading": "Fee amount",
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); };
     if (s === 0) {
       if (now(0)) over += say(USER_SAY, 'How much is the late fee now?', 'ask', 0);
-      over += note(R(0), 'the docs: the late fee is $30', 'mint', 0);
-      if (at(1)) { over += note(R(1), 'the bot: the late fee is $25', 'danger', 1); if (b < 3) over += say(BOT_SAY, 'The late fee is $25.', 'bad', 1); }
-      if (at(2)) over += note(R(2), 'so the answer is wrong', 'danger', 2);
-      if (at(3)) over += note(R(3), 'the log: 200 OK in 2.0 s', 'sand', 3);
+      over += note(R(s, 0), 'the docs: the late fee is $30', 'mint', 0);
+      if (at(1)) { over += note(R(s, 1), 'the bot: the late fee is $25', 'danger', 1); if (b < 3) over += say(BOT_SAY, 'The late fee is $25.', 'bad', 1); }
+      if (at(2)) over += note(R(s, 2), 'so the answer is wrong', 'danger', 2);
+      if (at(3)) over += note(R(s, 3), 'the log: 200 OK in 2.0 s', 'sand', 3);
       if (now(0)) go('ua', 'q', 'req');
       if (now(1)) { go('ad', 'd', 'msg'); go('ad', 'd2', 'back', { back: true, delay: 1000 }); go('am', 'm', 'msg', { delay: 2000 }); go('am', 'm2', 'back', { back: true, delay: 3000 }); go('ua', 'r', 'back', { back: true, delay: 4000 }); }
       if (now(3)) go('al', 'l', 'mine');
     }
     if (s === 1) {
-      over += note(R(0), 'answer · 2.1 s · the parent', 'violet', 0);
-      if (at(1)) { over += note(R(1), '  rewrite · 0.3 s · a model call', 'mint', 1); over += note(R(2), '  search · 0.1 s · the chunks', 'mint', 1); over += note(R(3), '  chat qwen3.5:4b · 1.7 s', 'mint', 1); }
-      if (at(2)) over += note(R(4), 'name · parent · start · duration · status', 'sand', 2);
-      if (at(3)) over += note(R(5), 'one trace id for all four', 'violet', 3);
+      over += note(R(s, 0), 'answer · 2.1 s · the parent', 'violet', 0);
+      if (at(1)) { over += note(R(s, 1), '  rewrite · 0.3 s · a model call', 'mint', 1); over += note(R(s, 2), '  search · 0.1 s · the chunks', 'mint', 1); over += note(R(s, 3), '  chat qwen3.5:4b · 1.7 s', 'mint', 1); }
+      if (at(2)) over += note(R(s, 4), 'name · parent · start · duration · status', 'sand', 2);
+      if (at(3)) over += note(R(s, 5), 'one trace id for all four', 'violet', 3);
       if (now(0)) go('al', 'l', 'mine');
       if (now(1)) { go('am', 'm', 'msg'); go('am', 'm2', 'back', { back: true, delay: 1000 }); go('ad', 'd', 'msg', { delay: 2000 }); go('ad', 'd2', 'back', { back: true, delay: 3000 }); go('am', 'm3', 'msg', { delay: 4000 }); }
       if (now(3)) { go('al', 'l', 'mine'); go('al', 'l2', 'mine', { delay: 500 }); go('al', 'l3', 'mine', { delay: 1000 }); go('al', 'l4', 'mine', { delay: 1500 }); }
     }
     if (s === 2) {
-      over += note(R2(0), 'chat qwen3.5:4b · execute_tool', 'violet', 0);
-      if (at(1)) { over += note(R2(1), 'must: operation · provider', 'mint', 1); over += note(R2(2), 'gen_ai.*: Development status', 'danger', 1); }
-      if (at(2)) over += note(R2(3), 'OTLP: one format, 3 backends', 'violet', 2);
-      if (at(3)) over += note(R2(4), 'Langfuse: HTTP only, no gRPC', 'danger', 3);
+      over += note(R(s, 0), 'chat qwen3.5:4b · execute_tool', 'violet', 0);
+      if (at(1)) { over += note(R(s, 1), 'must: operation · provider', 'mint', 1); over += note(R(s, 2), 'gen_ai.*: Development status', 'danger', 1); }
+      if (at(2)) over += note(R(s, 3), 'OTLP: one format, 3 backends', 'violet', 2);
+      if (at(3)) over += note(R(s, 4), 'Langfuse: HTTP only, no gRPC', 'danger', 3);
       if (now(0)) { go('am', 'm', 'msg'); go('am', 'm2', 'back', { back: true, delay: 1000 }); }
       if (now(2)) { go('lp', 'p', 'mine'); go('lt', 't', 'mine', { delay: 600 }); }
       if (now(3)) go('lt', 't', 'poison');
     }
     if (s === 3) {
       if (now(0)) over += say(USER_SAY, 'Was card 4111 1111 1111 1111 charged twice?', 'ask', 0);
-      over += note(R(0), 'capture on: prompts and replies kept', 'sand', 0);
-      if (at(1)) over += note(R(1), 'the card number: in 2 spans', 'danger', 1);
-      if (at(2)) { over += note(R(2), 'Spring AI: capture off', 'mint', 2); over += note(R(3), 'Quarkus Langfuse: capture on', 'danger', 2); }
-      if (at(3)) over += note(R(4), 'always: token counts and ids · text: masked', 'mint', 3);
+      over += note(R(s, 0), 'capture on: prompts and replies kept', 'sand', 0);
+      if (at(1)) over += note(R(s, 1), 'the card number: in 2 spans', 'danger', 1);
+      if (at(2)) { over += note(R(s, 2), 'Spring AI: capture off', 'mint', 2); over += note(R(s, 3), 'Quarkus Langfuse: capture on', 'danger', 2); }
+      if (at(3)) over += note(R(s, 4), 'always: token counts and ids · text: masked', 'mint', 3);
       if (now(0)) go('ua', 'q', 'poison');
       if (now(1)) { go('am', 'm', 'poison'); go('al', 'l', 'poison', { delay: 1000 }); }
     }
     if (s === 4) {
-      over += note(R(0), 'answer · rewrite · retrieval · chat: all ok', 'mint', 0);
-      if (at(1)) over += note(R(1), 'read top-down: retrieval first', 'violet', 1);
-      if (at(2)) over += note(R(2), 'top chunk: late-fees-2025.md', 'danger', 2);
-      if (at(3)) { over += note(R(3), 'archive the old file · add a test case', 'mint', 3); over += say(BOT_SAY, 'The late fee is $30.', 'good', 3); }
+      over += note(R(s, 0), 'answer · rewrite · retrieval · chat: all ok', 'mint', 0);
+      if (at(1)) over += note(R(s, 1), 'read top-down: retrieval first', 'violet', 1);
+      if (at(2)) over += note(R(s, 2), 'top chunk: late-fees-2025.md', 'danger', 2);
+      if (at(3)) { over += note(R(s, 3), 'archive the old file · add a test case', 'mint', 3); over += say(BOT_SAY, 'The late fee is $30.', 'good', 3); }
       if (now(0)) go('al', 'l', 'mine');
       if (now(2)) { go('ad', 'd', 'msg'); go('ad', 'd2', 'poison', { back: true, delay: 1000 }); }
       if (now(3)) { go('ad', 'd', 'msg'); go('ad', 'd2', 'back', { back: true, delay: 1000 }); go('ua', 'r', 'back', { back: true, delay: 2000 }); }
     }
     if (s === 5) {
-      over += note(R6(0), 'a trace: one request · a dashboard: all', 'violet', 0);
-      if (at(1)) { over += note(R6(1), 'judge pass rate · refusals · errors', 'mint', 1); over += note(R6(2), 'p95 latency · cost · feedback', 'mint', 1); }
-      if (at(2)) over += note(R6(3), 'compare with a baseline week', 'sand', 2);
-      if (at(3)) over += note(R6(4), 'day 8: judge -13 points · cost +82%', 'danger', 3);
+      over += note(R(s, 0), 'a trace: one request · a dashboard: all', 'violet', 0);
+      if (at(1)) { over += note(R(s, 1), 'judge pass rate · refusals · errors', 'mint', 1); over += note(R(s, 2), 'p95 latency · cost · feedback', 'mint', 1); }
+      if (at(2)) over += note(R(s, 3), 'compare with a baseline week', 'sand', 2);
+      if (at(3)) over += note(R(s, 4), 'day 8: judge -13 points · cost +82%', 'danger', 3);
       if (now(0) || now(3)) { go('lg', 'g', 'mine'); go('lg', 'g2', 'mine', { delay: 700 }); }
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,

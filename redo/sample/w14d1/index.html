@@ -3106,7 +3106,8 @@ Thanks, Sam
 <script>/* w14d1 · How AI interviews run: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    One loop as a zigzag path: the candidate -(V)-> the recruiter screen -(U)-> the take-home -(V)-> live coding -(U)->
    system design -(V)-> the deep dive -(U)-> the values round -(-V)-> the debrief. Names of the rounds in the top row
-   sit above them; the rounds in the bottom row carry their names below.
+   sit above them; the rounds in the bottom row carry their names below. The chain is centred on the stage (live coding,
+   x = -28, on the centre line); notes stand in two columns at x = -28 ± 220, and step 1's middle note on the centre line.
    Step 1 walks the loop; step 2 tags each round with its AI rule; step 3 shows where algorithms are still asked;
    step 4 lights what each round tests; step 5 sends the votes to the debrief; step 6 sends one email per loop.
    Numbers: 62% of 400 leaders (Karat, vendor data); LeetCode Discuss: Google 7 of 9, Stripe 10 of 10. All steps are iso. */
@@ -3133,8 +3134,9 @@ Thanks, Sam
     items.forEach(function (t, i) { out += P({ x: x, y: y0 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
-  function left(items, on, from) { return list(-250, -160, items, on, from); }
-  function right(items, on, from) { return list(190, -160, items, on, from); }
+  function left(items, on, from) { return list(-248, -160, items, on, from); }
+  function right(items, on, from) { return list(192, -160, items, on, from); }
+  function mid(items, on) { return list(-28, -130, items, on); }   // on the centre line, one row below the columns
   // the y of the k-th pill of a round: above a top-row round, below a bottom-row round
   function py(k, n) { var o = O[k]; return UP[k] ? o.y - 40 - 26 * n : G.under(o) + 26 * n; }
   function tag(k, text, tone, on) { return enterG(on, P({ x: O[k].x, y: py(k, 1), text: text, tone: tone })); }
@@ -3185,8 +3187,8 @@ Thanks, Sam
     var m = mover();
     if (s === 0) {
       over += left([['1. screen · 2. take-home · 3. live coding', 'sand']], now(0));
-      if (at(1)) over += left([['4. system design: numbers, no code', 'violet']], now(1), 1);
-      if (at(2)) over += left([['5. deep dive · 6. values · then the debrief', 'sand']], now(2), 2);
+      if (at(1)) over += mid([['4. system design: numbers, no code', 'violet']], now(1));
+      if (at(2)) over += right([['5. deep dive · 6. values · then the debrief', 'sand']], now(2));
       if (now(0)) { m.go('candscreen', 'c', 'req'); m.go('screentake', 'c2', 'req', { delay: 1100 }); m.go('takecode', 'c3', 'req', { delay: 2200 }); }
       if (now(1)) m.go('codedesign', 'c', 'req');
       if (now(2)) { m.go('designdeep', 'c', 'req'); m.go('deepvalues', 'c2', 'req', { delay: 1100 }); m.go('valuesdebrief', 'v', 'mine', { delay: 2200 }); }
@@ -3207,7 +3209,7 @@ Thanks, Sam
     if (s === 3) {
       over += tag('screen', 'why this company?', 'sand', now(0)) + tag('code', 'tested, checked code', 'sand', now(0));
       if (at(1)) over += tag('design', 'numbers, failures, evals', 'sand', now(1)) + tag('deep', 'decisions, what broke', 'sand', now(1));
-      if (at(2)) over += right([['bring up idempotency', 'mint'], ['retries and durable runs', 'mint']], now(2));
+      if (at(2)) over += left([['bring up idempotency', 'mint']], now(2)) + right([['retries and durable runs', 'mint']], now(2));
     }
     if (s === 4) {
       over += left([['each vote is written alone, first', 'violet']], now(0));
@@ -3219,9 +3221,9 @@ Thanks, Sam
     if (s === 5) {
       if (now(0)) over += enterG(true, S({ x: -330, y: -112, text: 'For each round: the AI rule? the language? the setup?', from: 'person', tail: 'bl', max: 230 }));
       if (now(1)) over += enterG(true, S({ x: -330, y: -112, text: 'How long does it run? Who runs it? What is strong?', from: 'person', tail: 'bl', max: 230 }));
-      if (at(2)) over += enterG(now(2), S({ x: -200, y: -150, text: 'Live coding: no AI, Python only, an online editor.', from: 'person', tail: 'bl', max: 230 }));
+      if (at(2)) over += enterG(now(2), S({ x: -230, y: -112, text: 'Live coding: no AI, Python only, an online editor.', from: 'person', tail: 'bl', max: 230 }));
       if (at(2)) over += tag('code', 'AI: no · Python', 'mint', now(2));
-      over += right([['one email per loop', 'sand'], ['answers kept in writing', 'sand']], now(0));
+      over += left([['one email per loop', 'sand']], now(0)) + right([['answers kept in writing', 'sand']], now(0));
       if (now(0) || now(1)) m.go('candscreen', 'q', 'req');
       if (now(2)) m.go('candscreen', 'a', 'back', { back: true });
     }
@@ -3252,7 +3254,7 @@ Thanks, Sam
   window.LESSON_STAGE = {
     id: 'w14d1', title: 'How AI interviews run', level: 'Intermediate',
     legend: [['the candidate', '#f3b47f'], ['a vote', '#b79ce6'], ['a reply', '#9fd28f']],
-    viewBox: [-473, -198, 880, 365],
+    viewBox: [-468, -198, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

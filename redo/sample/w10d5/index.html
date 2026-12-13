@@ -3138,12 +3138,18 @@ mix:    0.8 x $0.000142 + 0.2 x $0.00272               = $0.000658
    (content/w10d5.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { user: G.person(-308, 0), app: G.app(-224, 42), post: G.signpost(-140, 0), small: G.model(-56, -42), large: G.model(-56, 42),
-    side: G.table(28, 0, 4, 3), coins: G.coins(28, 0, 3), gauge: G.gauge(28, 0), log: G.ledger(-112, 98), cache: { x: -336, y: 98, a: 34, t: 30 } };
-  var USER_SAY = { x: -272, y: -84 }, MODEL_SAY = { x: 8, y: -118 };
-  // the right column of notes: x 280, so the widest notes end inside the stage, and from y -142, so the column clears the
-  // names of the budget gauge and the eval table and the drawing stands as far from the top as from the bottom
-  var R = function (s, i) { return { x: 280, y: -142 + i * 34 }; };
+  // the drawing, centred on the stage (rule 4: a chain into the routing diamond)
+  var O = { user: G.person(-196, 0), app: G.app(-112, 42), post: G.signpost(-28, 0), small: G.model(56, -42), large: G.model(56, 42),
+    side: G.table(140, 0, 4, 3), coins: G.coins(140, 0, 3), gauge: G.gauge(140, 0), log: G.ledger(0, 98), cache: { x: -224, y: 98, a: 34, t: 30 } };
+  var USER_SAY = { x: -160, y: -84 }, MODEL_SAY = { x: 120, y: -118 };
+  // notes in two columns 290 px either side of the stage centre, from y -142: the first NL[s] on the left. An odd note goes
+  // to the side with fewer objects (the right in steps 2 and 6; with equal sides, the left). Step 4 alternates sides, so
+  // its second note sits right while the customer's second question shows on the left.
+  var NL = [3, 2, 3, 2, 3, 2, 3];
+  var R = function (s, i) {
+    var left = s === 3 ? i % 2 === 0 : i < NL[s], row = s === 3 ? i >> 1 : left ? i : i - NL[s];
+    return { x: left ? -290 : 290, y: -142 + 34 * row };
+  };
   var STEPS = [
     { t: 'Price every call', short: 'The whole trace', sec: 0 },
     { t: 'Price the whole trace', short: 'Pick the model', sec: 0 },
@@ -3203,7 +3209,7 @@ mix:    0.8 x $0.000142 + 0.2 x $0.00272               = $0.000658
       P({ x: O.small.x + (routed ? 96 : 80), y: O.small.y - 4, text: routed ? 'small: Haiku 5.5' : big, tone: tone('small') });
     if (routed) over += P({ x: O.large.x + 44, y: O.large.y + 56, text: 'large: Sonnet 5.5', tone: tone('large') });
     if (cache) over += P({ x: O.cache.x, y: O.cache.y + 52, text: 'prompt cache', tone: tone('cache') });
-    if (evals) over += P({ x: O.side.x + 70, y: O.side.y + 40, text: 'eval suite, per tier', tone: tone('side') });
+    if (evals) over += P({ x: O.side.x + 84, y: O.side.y + 54, text: 'eval suite, per tier', tone: tone('side') });
     if (gauge) over += P({ x: O.gauge.x + 86, y: O.gauge.y + 46, text: at(2) ? 'daily budget: 84%' : 'daily budget', tone: at(2) ? 'sand' : tone('gauge') });
     if (coins) over += P({ x: O.coins.x + 24, y: O.coins.y + 68, text: s === 2 ? 'price per question' : 'half a cent', tone: tone('coins') });
 

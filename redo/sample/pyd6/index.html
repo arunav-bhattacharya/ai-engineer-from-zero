@@ -3071,19 +3071,23 @@ window.afzCprog = function (n, N, show) {
 </script>
 <script>/* pyd6 · Drills day: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    The hub: your drills.py (an App). You (a Person), or the bills data (Docs), sit 10 cells up U. The runner, drill.py
-   (a Tool), or the Payment model (a Form), sits 10 cells up V. The test (a Gate) sits 5 cells down U, and the result
-   (a Receipt) 5 cells more. The log (a Receipt) sits 10 cells down -V. The log step puts a Signpost 6 cells down U, with
-   routes of 8 cells to an on-target drill (V) and a slow drill (U). The repeat step puts three Receipts on three spokes.
+   (a Tool), or the Payment model (a Form), sits 10 cells up V. The test (a Gate) sits 7 cells down U, clear of the
+   code's name, and the result (a Receipt) 5 cells more; the log (a Receipt) faces it 12 cells down -V. The log step puts
+   a Signpost 6 cells down U, with routes of 8 cells to an on-target drill (V) and a slow drill (U). The repeat step puts
+   three Receipts on three spokes, 12 cells each.
+   The stage centre is the hub (x -84): the drill loop is a diamond round it. Notes stand on the top band in two columns
+   280 px either side of the hub; the repeat step's list and its moral stand on the centre line, over and under the stage.
    Each step is a run of beats (content/pyd6.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var O = {
     app: G.app(-84, -14), nwP: G.person(-224, -84), nwD: G.docs(-224, -84),
-    neT: G.tool(56, -84), neF: G.form(56, -84), neR: G.receipt(56, -84),
-    gate: G.gate(-14, 21), seR: G.receipt(56, 56), swR: G.receipt(-224, 56),
+    neT: G.tool(56, -84), neF: G.form(56, -84), neR: G.receipt(84, -98),
+    gate: G.gate(14, 35), seR: G.receipt(84, 70), swR: G.receipt(-252, 70),
     or: G.signpost(0, 28), up: G.receipt(112, -28), dn: G.receipt(112, 84)
   };
-  var COL = 262, SC = [-40, -10, 20, 50, 80];
+  var CX = -84, LX = CX - 280, RX = CX + 280, TOP = [-150, -122];
+  var SLOT = [[LX, TOP[0]], [LX, TOP[1]], [RX, TOP[0]], [RX, TOP[1]]];  // left column, then right column
   var STEPS = [
     { t: 'One drill, on the clock', short: 'Warm-up', sec: 0 },
     { t: 'Warm-up: ten one-minute drills', short: 'Core', sec: 1 },
@@ -3102,7 +3106,7 @@ window.afzCprog = function (n, N, show) {
     var put = function (o, svg, fade) { E.push([o.y, o.x, fade ? '<g opacity=".4">' + svg + '</g>' : svg]); };
     var name = function (o, text, tone) { over += P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
-    var col = function (i, text, tone, k) { over += note(COL - (s < 4 ? 15 : 0), SC[i], text, tone, k); };  // the drill steps: 15 px in, to balance the hub's left side
+    var slot = function (i, text, tone, k) { over += note(SLOT[i][0], SLOT[i][1], text, tone, k); };
     var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1200 }, o || {})]); };
     var app = function (text, hi, tone) { put(O.app, D.App({ x: O.app.x, y: O.app.y, highlight: hi })); name(O.app, text, hi ? (tone || 'mint') : 'plain'); };
     var rec = function (o, total, text, hi, tone, lines, fade) { put(o, D.Receipt({ x: o.x, y: o.y, lines: lines || 2, total: total, highlight: hi }), fade); name(o, text, tone || (hi ? 'mint' : 'plain')); };
@@ -3124,9 +3128,9 @@ window.afzCprog = function (n, N, show) {
       test(now(2), 'test_d07');
       rec(O.seR, at(3) ? 'PASS' : '?', at(3) ? 'd07: PASS in 0:38' : 'PASS or FAIL', at(3), null, 2, !at(2));
       rec(O.swR, '0:38', 'drill_log.jsonl', now(3), null, 3, !at(3));
-      col(0, 'd07: swap((1, 2)) returns (2, 1)', 'sand', 0); col(1, '(target: 1 min)', 'violet', 0);
-      if (at(1)) col(2, 'the clock runs: 0:12 … 0:38', 'plain', 1);
-      if (at(2)) col(3, 'Return → pytest -k test_d07', 'mint', 2);
+      slot(0, 'd07: swap((1, 2)) returns (2, 1)', 'sand', 0); slot(1, '(target: 1 min)', 'violet', 0);
+      if (at(1)) slot(2, 'the clock runs: 0:12 … 0:38', 'plain', 1);
+      if (at(2)) slot(3, 'Return → pytest -k test_d07', 'mint', 2);
       if (now(0)) go('ha', 'd', 'msg', { duration: 1400 });
       if (now(1)) go('sa', 'w', 'write', { duration: 1400 });
       if (now(2)) { go('ag', 'q', 'req', { duration: 900 }); go('gr', 'r', 'back', { duration: 900, delay: 1000 }); }
@@ -3147,8 +3151,8 @@ window.afzCprog = function (n, N, show) {
       var notes = s === 1 ? [['d01 money(1234.5) → "$1,234.50"', 'sand'], ['d02 is_blank: True for None, "" and "   "', 'sand'], ['d04 mask(…) → "************1234"', 'sand']]
         : s === 2 ? [['d11 totals_by_biller(BILLS) → a dict', 'sand'], ['d12 sort_ids: amount, largest first, ties by id', 'sand'], ['d16 a frozen dataclass Bill · mark_paid', 'sand']]
         : [['d23 Payment: a Pydantic model, three rules', 'violet'], ['d27 log_block: "end pay", even on an error', 'violet'], ['d29 retry: waits 0.1 and 0.2 s, a fake sleep', 'violet'], ['d30 double_all with gather → [2, 4, 6]', 'violet']];
-      notes.forEach(function (n, i) { if (at(i)) col(i, n[0], now(i) ? n[1] : 'plain', i); });
-      if (s < 3 && at(3)) col(3, ['', 'ten drills · one minute each', 'twelve drills · two minutes each'][s], 'mint', 3);
+      notes.forEach(function (n, i) { if (at(i)) slot(i, n[0], now(i) ? n[1] : 'plain', i); });
+      if (s < 3 && at(3)) slot(3, ['', 'ten drills · one minute each', 'twelve drills · two minutes each'][s], 'mint', 3);
       if (b < 3 || s === 3) { go('sa', 'w', 'write', { duration: 1000 }); go('ag', 'q', 'req', { duration: 900, delay: 1100 }); go('gr', 'r', 'back', { duration: 900, delay: 2100 }); }
       if (now(3) && s < 3) go('al', 'l', 'write', { duration: 1200 });
     }
@@ -3158,12 +3162,13 @@ window.afzCprog = function (n, N, show) {
       put(O.nwD, D.Docs({ x: O.nwD.x, y: O.nwD.y, highlight: now(0) })); name(O.nwD, 'drill_log.jsonl', now(0) ? 'mint' : 'plain');
       app('drill.py --log', now(0));
       put(O.or, D.Signpost({ x: O.or.x, y: O.or.y, arms: [{ dir: 'V', label: 'on target', on: at(1) }, { dir: 'U', label: 'slow', on: at(2) }], highlight: now(1) || now(2) }));
-      over += P({ x: O.or.x - 40, y: O.or.y + 64, text: 'best time vs target', tone: now(1) || now(2) ? 'mint' : 'plain' });
+      over += P({ x: O.or.x - 40, y: O.or.y + 70, text: 'best time vs target', tone: now(1) || now(2) ? 'mint' : 'plain' });  // clear of the signpost's base
       rec(O.up, '38 s', 'd07: 38 s · target 60 s', now(1), null, 2, !at(1));
       rec(O.dn, '240 s', at(3) ? 'd12: on the list for tomorrow' : 'd12: 240 s · target 120 s', now(2) || now(3), now(2) || now(3) ? 'danger' : null, 2, !at(2));
-      if (at(1)) col(0, 'd07  best 38 s  (target 60 s)', 'mint', 1);
-      if (at(2)) col(1, 'd12  best 240 s  (target 120 s)', 'danger', 2);
-      if (at(3)) col(2, 'a slow pass: not automatic yet', 'violet', 3);
+      // the drill on target faces the slow one; the moral goes on the side with fewer objects
+      if (at(1)) slot(0, 'd07  best 38 s  (target 60 s)', 'mint', 1);
+      if (at(2)) slot(2, 'd12  best 240 s  (target 120 s)', 'danger', 2);
+      if (at(3)) slot(1, 'a slow pass: not automatic yet', 'violet', 3);
       if (now(0)) go('fa', 'w', 'write', { duration: 1400 });
       if (now(1)) { go('ao', 'a', 'req', { duration: 800 }); go('ou', 'x', 'back', { duration: 900, delay: 800 }); }
       if (now(2) || now(3)) { go('ao', 'a', 'req', { duration: 800 }); go('od', 'g', 'poison', { duration: 900, delay: 800 }); }
@@ -3176,8 +3181,8 @@ window.afzCprog = function (n, N, show) {
         rec(r[0], ['1 day', '3 days', '7 days'][i], at(i) ? r[1] + ': ' + r[2] : r[1], now(i) || now(3), null, 2, !at(i));
         if (now(i)) go('r' + i, 'p' + i, 'write', { duration: 1200 });
       });
-      col(3, 'd12 · d19 · d26', 'sand', 0);
-      if (at(3)) col(4, 'each gap: a harder recall, a longer memory', 'mint', 3);
+      over += note(CX, TOP[0], 'd12 · d19 · d26', 'sand', 0);
+      if (at(3)) over += note(CX, 180, 'each gap: a harder recall, a longer memory', 'mint', 3);
       if (now(3)) R3.forEach(function (r, i) { go('r' + i, 'p' + i, 'write', { duration: 1200, delay: i * 500 }); });
     }
     E.sort(function (a, c) { return a[0] - c[0] || a[1] - c[1]; });
@@ -3209,7 +3214,7 @@ window.afzCprog = function (n, N, show) {
   window.LESSON_STAGE = {
     id: 'pyd6', title: 'Drills day', level: 'Beginner',
     legend: [['your code', '#efb041', 1], ['a test run', '#f3b47f'], ['a pass', '#9fd28f'], ['a slow drill', '#e5534b', 1]],
-    viewBox: [-402, -149, 880, 372],
+    viewBox: [-524, -168, 880, 372],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

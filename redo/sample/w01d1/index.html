@@ -3176,6 +3176,8 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>w01/ads/llm_gateway.txt<s
    The ML engineer reaches the model along U (10 cells), and the AI engineer reaches the product along -U (10 cells).
    The API line is a dashed rule along U, halfway between the model and the product: below it, training; above it, products.
    Step 0 adds the data scientist on the right: Business data -U(10)-> Data scientist -(-V)(10)-> Answers.
+   Notes sit in two columns 250 px either side of the stage centre (x 20): x -230 and 270, as mirror pairs where two notes
+   answer each other. A lone or odd note sits on the centre line, above the objects or below them.
    Each step is a run of beats (content/w01d1.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -3184,7 +3186,7 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>w01/ads/llm_gateway.txt<s
     ai: G.person(168, 28), biz: { x: 168, y: -112, a: 34, t: 30 }, ds: G.person(308, -42), ans: G.docs(168, 28),
     ads: G.docs(-252, -42), gate: G.gate(168, 28)
   };
-  var BX = 300, BY = [110, 140, 170], CX = 20, CY = [124, 154, 184], LX = -300, LY = [-150, -120, -90, -60], TX = 300, TY = [-170, -140];
+  var CX = 20, LX = -230, RX = 270;
   var STEPS = [
     { t: 'Sort a role by its start and its ship', short: 'The API line', sec: 0 },
     { t: 'The AI engineer starts where the ML engineer stops', short: 'The job ads', sec: 0 },
@@ -3253,52 +3255,58 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>w01/ads/llm_gateway.txt<s
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, opt) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, opt || {})]); };
     if (s === 0) {
-      over += note(-14, -160, '3 job ads · 4 titles that sound alike', 'sand', 0);
-      if (at(1)) over += note(CX, CY[0], '1 · What does it start with?', 'violet', 1) + note(CX, CY[1], '2 · What does it ship?', 'violet', 1);
-      if (at(2)) over += note(-14, -130, 'data scientist: data in, answers out', 'mint', 2);
-      if (at(3)) over += note(CX, CY[2], 'ML engineer: training data in, a model out', 'mint', 3);
+      over += note(CX, -160, '3 job ads · 4 titles that sound alike', 'sand', 0);
+      // the two questions face each other under the model, the two roles under their own groups
+      if (at(1)) over += note(CX - 80, 154, '1 · What does it start with?', 'violet', 1) + note(CX + 80, 154, '2 · What does it ship?', 'violet', 1);
+      if (at(2)) over += note(CX + 200, 184, 'data scientist: data in, answers out', 'mint', 2);
+      if (at(3)) over += note(CX - 200, 184, 'ML engineer: training data in, a model out', 'mint', 3);
       if (now(2)) { go('bd', 'q', 'req'); go('da', 'a', 'back', { delay: 1100 }); }
       if (now(3)) { go('dm', 't', 'write'); go('dm', 't2', 'write', { delay: 500 }); }
     }
     if (s === 1) {
-      over += note(CX, CY[0], 'a lab: months, millions of dollars', 'sand', 0);
-      if (at(1)) over += note(180, -160, 'AI engineer: a model in, a product out', 'mint', 1);
-      if (at(2)) over += note(-130, -104, 'the API line', 'violet', 2) + note(CX, CY[1], 'below: ML engineers, researchers', 'violet', 2) +
-        note(270, TY[1] + 40, 'above: AI engineers', 'violet', 2);
-      if (at(3)) over += note(CX, CY[2], 'soft: fine-tuning, apps by researchers', 'sand', 3);
+      over += note(LX, -160, 'a lab: months, millions of dollars', 'sand', 0);
+      if (at(1)) over += note(RX, -160, 'AI engineer: a model in, a product out', 'mint', 1);
+      // below the line at the bottom left, above it at the top right: the same distance from the centre
+      if (at(2)) over += note(-130, -104, 'the API line', 'violet', 2) + note(LX, 184, 'below: ML engineers, researchers', 'violet', 2) +
+        note(RX, -130, 'above: AI engineers', 'violet', 2);
+      if (at(3)) over += note(CX, 184, 'soft: fine-tuning, apps by researchers', 'sand', 3);
       if (now(0)) go('dm', 't', 'write');
       if (now(1)) { go('ma', 'm', 'msg'); go('ac', 'r', 'back', { delay: 1300 }); }
     }
     if (s === 2) {
-      over += note(-252, -110, 'January 2026 · 5 cities', 'sand', 0);
-      if (at(1)) over += note(TX - 50, 30, '~70% · apps on models', 'mint', 1) + note(TX - 50, 60, '~28.5% · platform and backend', 'sand', 1);
-      if (at(2)) over += note(CX, CY[1], 'under 2% · model training', 'danger', 2) + note(CX, CY[2], 'fine-tuning: 8.5% of ads', 'plain', 2);
-      if (at(3)) over += note(TX - 50, 100, 'RAG 35.9% · prompts 29.1% · APIs 25.4%', 'violet', 3);
+      // the model side on the left (over the ads), the app side on the right (under the app): the two blocks mirror
+      // each other through the stage centre
+      over += note(LX, -140, 'January 2026 · 5 cities', 'sand', 0);
+      if (at(1)) over += note(RX, 110, '~70% · apps on models', 'mint', 1) + note(RX, 140, '~28.5% · platform and backend', 'sand', 1);
+      if (at(2)) over += note(LX, -110, 'under 2% · model training', 'danger', 2) + note(LX, -80, 'fine-tuning: 8.5% of ads', 'plain', 2);
+      if (at(3)) over += note(RX, 170, 'RAG 35.9% · prompts 29.1% · APIs 25.4%', 'violet', 3);
       if (now(1)) { go('ma', 'm', 'msg'); go('ac', 'r', 'back', { delay: 1300 }); }
     }
     if (s === 3) {
-      over += note(LX + 40, LY[0], 'Monday · read 40 real chats', 'sand', 0) + note(LX + 40, LY[1], 'Tuesday · group: the wrong document', 'sand', 0);
-      if (at(1)) over += note(LX + 40, LY[2], 'Wednesday · fix the split, 10 cases, evals', 'violet', 1) + note(LX + 40, LY[3], 'Thursday · a cheaper model, the same evals', 'violet', 1);
-      if (at(2)) over += note(LX + 40, -30, 'Friday · ship behind a flag, watch traces', 'mint', 2);
-      if (at(3)) over += note(BX - 30, BY[0] + 10, 'practice: 60 to 80% of the time on evals', 'mint', 3) + note(BX - 30, BY[1] + 10, 'job ads: only 4.5% mention evals', 'danger', 3);
+      // Monday to Thursday on the left; Friday and the two eval notes on the right, under the gate
+      over += note(LX, -150, 'Monday · read 40 real chats', 'sand', 0) + note(LX, -120, 'Tuesday · group: the wrong document', 'sand', 0);
+      if (at(1)) over += note(LX, -90, 'Wednesday · fix the split, 10 cases, evals', 'violet', 1) + note(LX, -60, 'Thursday · a cheaper model, the same evals', 'violet', 1);
+      if (at(2)) over += note(RX, 120, 'Friday · ship behind a flag, watch traces', 'mint', 2);
+      if (at(3)) over += note(RX, 150, 'practice: 60 to 80% of the time on evals', 'mint', 3) + note(RX, 180, 'job ads: only 4.5% mention evals', 'danger', 3);
       if (now(0)) { go('al', 'l', 'write'); go('al', 'l2', 'write', { delay: 500 }); }
       if (now(1)) { go('ag', 'e', 'msg'); go('ag', 'e2', 'msg', { delay: 500 }); }
       if (now(2)) go('ac', 'r', 'back');
     }
     if (s === 4) {
-      over += note(CX, CY[0], 'the model API: slow, costly, sometimes wrong', 'sand', 0);
-      if (at(1)) over += note(LX, LY[0], 'retries · rate limits', 'mint', 1) + note(LX, LY[1], 'idempotency', 'mint', 1) +
-        note(LX, LY[2], 'durable workflows', 'mint', 1) + note(LX, LY[3], 'traces → evals', 'mint', 1);
-      if (at(2)) over += say(310, -150, 'When is my bill due?', 'ask', 2) + say(320, -100, 'It is due on the 5th.', 'good', 2, 'run 1') + say(320, -50, 'Your payment is due March 5.', 'good', 2, 'run 2');
-      if (at(3)) over += note(CX, CY[1], 'assertEquals: fails on one right answer', 'danger', 3) + note(CX, CY[2], 'eval: the 5th as the due date → pass', 'mint', 3);
+      over += note(CX, -160, 'the model API: slow, costly, sometimes wrong', 'sand', 0);
+      if (at(1)) over += note(LX, 10, 'retries · rate limits', 'mint', 1) + note(LX, 40, 'idempotency', 'mint', 1) +
+        note(RX, 10, 'durable workflows', 'mint', 1) + note(RX, 40, 'traces → evals', 'mint', 1);
+      // the run labels make the replies taller: spaced so the three bubbles and the Customers name do not touch
+      if (at(2)) over += say(310, -150, 'When is my bill due?', 'ask', 2) + say(322, -96, 'It is due on the 5th.', 'good', 2, 'run 1') + say(326, -42, 'Your payment is due March 5.', 'good', 2, 'run 2');
+      if (at(3)) over += note(LX, 154, 'assertEquals: fails on one right answer', 'danger', 3) + note(RX, 154, 'eval: the 5th as the due date → pass', 'mint', 3);
       if (now(2)) { go('ac', 'r1', 'back', { duration: 900 }); go('ac', 'r2', 'back', { duration: 900, delay: 900 }); }
       if (now(3)) go('ag', 'e', 'msg');
     }
     if (s === 5) {
-      if (now(0)) over += note(CX, CY[0], 'the same every time · one mistake costs a lot', 'danger', 0);
-      if (now(1)) over += say(-250, -10, 'my autopay didnt go thru??', 'ask', 1) + note(CX, CY[0], 'messy language: a model fits', 'mint', 1);
-      if (at(2)) over += note(CX, CY[0], 'a demo: one weekend', 'sand', 2) + note(CX, CY[1], 'LinkedIn: 80% in month 1, 95% after 4 more', 'sand', 2);
-      if (at(3)) over += note(CX, CY[2], 'retired models: 60 days of notice at Anthropic', 'violet', 3) + note(28, -150, 'keep your evals ready', 'mint', 3);
+      if (now(0)) over += note(CX, 124, 'the same every time · one mistake costs a lot', 'danger', 0);
+      if (now(1)) over += say(-250, -10, 'my autopay didnt go thru??', 'ask', 1) + note(CX, 124, 'messy language: a model fits', 'mint', 1);
+      if (at(2)) over += note(LX, 154, 'a demo: one weekend', 'sand', 2) + note(RX, 154, 'LinkedIn: 80% in month 1, 95% after 4 more', 'sand', 2);
+      if (at(3)) over += note(LX, -160, 'retired models: 60 days of notice at Anthropic', 'violet', 3) + note(RX, -160, 'keep your evals ready', 'mint', 3);
       if (now(0)) { go('if', 'i', 'msg'); go('fc', 'c', 'msg', { delay: 1300 }); }
       if (now(1)) { go('if', 'i', 'req'); go('fl', 'c', 'req', { delay: 1300 }); }
     }

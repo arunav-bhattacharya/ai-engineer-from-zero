@@ -3194,14 +3194,18 @@ A     only staff-written notes go in                  loses the main feature
    customer's place and the test set takes the email's. Each step is a run of beats (content/w10d3.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { mail: G.form(-252, -84), filt: G.gate(-196, -56), app: G.app(-84, 0), model: G.model(28, -56), vault: G.vault(-196, 56),
-    toolG: G.gate(28, 56), tool: G.tool(112, 98), boss: G.person(196, 56), user: G.person(-252, 84), outG: G.gate(-182, 49),
-    evil: G.server(-336, 42), set: G.form(-252, -84) };
-  var MAIL_SAY = { x: -252, y: -150 }, BOT_SAY = { x: -110, y: -118 }, MODEL_SAY = { x: 118, y: -128 }, USER_SAY = { x: -300, y: 20 };
-  // the right column of notes: x and the first row. Steps 3 to 7 start higher (their vault, customer, tool and approver
-  // stand low); steps 2 and 6 sit 1 cell left (wide notes).
-  var COL = { 1: [284, -74], 2: [312, -142], 3: [312, -142], 4: [312, -142], 5: [284, -142], 6: [312, -142] };
-  var R = function (s, i) { var c = COL[s] || [312, -74]; return { x: c[0], y: c[1] + i * 34 }; };
+  // the bot (the hub) stands near the stage centre line (x 40; 56 on the grid)
+  var O0 = { mail: G.form(-112, -84), filt: G.gate(-56, -56), app: G.app(56, 0), model: G.model(168, -56), vault: G.vault(-56, 56),
+    toolG: G.gate(168, 56), tool: G.tool(252, 98), boss: G.person(336, 56), user: G.person(-112, 84), outG: G.gate(-42, 49),
+    evil: G.server(-196, 42), set: G.form(-112, -84) };
+  var SAY0 = { mail: { x: -112, y: -150 }, bot: { x: 30, y: -118 }, model: { x: 258, y: -128 }, user: { x: -160, y: 20 } };
+  // notes in two columns 300 px either side of the stage centre (x 40), from y -150: the first NL[s] on the left. An odd
+  // note goes to the side with fewer objects (the left in steps 1, 4 and 7, the right in step 5).
+  var NL = [3, 3, 3, 3, 2, 3, 3];
+  var R = function (s, i) { var nl = NL[s]; return i < nl ? { x: -260, y: -150 + 34 * i } : { x: 340, y: -150 + 34 * (i - nl) }; };
+  // steps 1 and 2 have nothing below the bot, so their drawing sits 3 rows lower (the notes stay)
+  var DY = [42, 42, 0, 0, 0, 0, 0];
+  function shifted(T, dx, dy) { var o = {}; Object.keys(T).forEach(function (k) { o[k] = Object.assign({}, T[k], { x: T[k].x + dx, y: T[k].y + dy }); }); return o; }
   var STEPS = [
     { t: 'Instructions and data share one stream', short: 'Filters break', sec: 0 },
     { t: 'Every filter keeps breaking', short: 'Rule of Two', sec: 0 },
@@ -3214,6 +3218,7 @@ A     only staff-written notes go in                  loses the main feature
   var NB = [4, 4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
 
   function scene(s, b) {
+    var O = shifted(O0, 0, DY[s]), SAY = shifted(SAY0, 0, DY[s]), MAIL_SAY = SAY.mail, BOT_SAY = SAY.bot, MODEL_SAY = SAY.model, USER_SAY = SAY.user;
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var hi = {}, hot = [], st = { filt: 'open', toolG: 'open', outG: 'open' }, pn = {};   // pn: pill text and tone per object
@@ -3275,10 +3280,10 @@ A     only staff-written notes go in                  loses the main feature
       (user ? D.Person({ x: O.user.x, y: O.user.y, role: s === 6 ? 'engineer' : 'customer', face: 'right', highlight: hi.user }) : '');
     var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
     var name = function (k, text, dx, dy) { var p = pn[k] || [text, tone(k)]; return P({ x: O[k].x + (dx || 0), y: G.under(O[k]) + (dy || 0), text: p[0], tone: p[1] }); };
-    var over = name('app', 'Bill-pay bot') + P({ x: O.model.x + 76, y: O.model.y - 4, text: 'The model', tone: tone('model') });
+    var over = name('app', 'Bill-pay bot') + P({ x: O.model.x + 76, y: O.model.y + 6, text: 'The model', tone: tone('model') });
     if (mail) over += name('mail', 'biller email');
     if (set) over += name('set', 'eval test set');
-    if (filt) over += P({ x: -128, y: -112, text: 'filter: known attacks', tone: tone('filt') });
+    if (filt) over += P({ x: O.filt.x + 68, y: O.filt.y - 56, text: 'filter: known attacks', tone: tone('filt') });
     if (vault) over += name('vault', 'statements');
     if (tool) over += name('tool', 'payment tool');
     if (gate) over += name('toolG', 'tool gate', s === 3 && (now(1) || now(2)) ? -60 : 0);

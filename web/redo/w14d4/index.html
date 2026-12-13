@@ -3355,6 +3355,8 @@ it only for generic FAQs with a strict threshold.
    -(-V)-> back to the deck. The stopwatch -(V)-> you times each answer.
    On the right, one topic pair on one U line shows what the answer is about: the transformer (a model chip) -(U)-> the
    KV cache (a GPU), the temperature gate -(U)-> the Claude API, a lens on weak answers, and your code -(U)-> a payments API.
+   The two groups mirror each other about the stage centre line x = -28: the diamond is centred on (-168, -28), each
+   topic pair on (112, -28), where the lone lens stands. Notes stand in two columns at x = -28 ± 245.
    Numbers: Llama 3 8B needs 128 KiB of KV cache per token (2 x 32 layers x 8 KV heads x 128 x 2 bytes), so one request
    of 128k tokens needs 16 GiB. API version 2026-10-21 of Claude returns a 400 error for temperature.
    All steps are iso. */
@@ -3363,13 +3365,13 @@ it only for generic FAQs with a strict threshold.
   var O = {
     deck: G.docs(-280, -28), you: G.person(-168, 28), check: G.form(-56, -28), log: G.ledger(-168, -84),
     clock: G.stopwatch(-280, 84),
-    a: { x: 112, y: -28 }, b: { x: 224, y: 28 }
+    a: { x: 56, y: -56 }, b: { x: 168, y: 0 }
   };
   var TOPIC = {
-    2: { a: G.model(112, -28), b: G.gpu(224, 28), an: 'transformer: 32 blocks', bn: 'KV cache' },
-    3: { a: G.gate(112, -28), b: G.model(224, 28), an: 'temperature', bn: 'Claude API' },
+    2: { a: G.model(56, -56), b: G.gpu(168, 0), an: 'transformer: 32 blocks', bn: 'KV cache' },
+    3: { a: G.gate(56, -56), b: G.model(168, 0), an: 'temperature', bn: 'Claude API' },
     4: { a: G.lens(112, -28), an: 'your answer, read closely' },
-    5: { a: G.app(112, -28), b: G.server(224, 28), an: 'your retry code', bn: 'payments API' }
+    5: { a: G.app(56, -56), b: G.server(168, 0), an: 'your retry code', bn: 'payments API' }
   };
   var STEPS = [
     { t: 'Recall first, then check', short: 'Four moves in a minute', sec: 0 },
@@ -3388,8 +3390,8 @@ it only for generic FAQs with a strict threshold.
     items.forEach(function (t, i) { out += P({ x: x, y: y0 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
-  function left(items, on, from) { return list(-250, -160, items, on, from); }
-  function right(items, on, from) { return list(240, -160, items, on, from); }
+  function left(items, on, from) { return list(-273, -160, items, on, from); }
+  function right(items, on, from) { return list(217, -160, items, on, from); }
   function mover() {
     var pk = '', anims = [];
     return {
@@ -3447,7 +3449,7 @@ it only for generic FAQs with a strict threshold.
       if (now(0)) m.go('deckyou', 'c', 'req');
       if (at(1)) over += enterG(now(1), D.Say({ x: -300, y: 132, text: 'A token is a piece of a word…', from: 'person', tail: 'tr', max: 220 }));
       if (now(1)) m.go('youcheck', 'y', 'mine');
-      if (at(2)) over += right([['a miss comes back first', 'sand'], ['learn the core of each answer', 'violet']], now(2));
+      if (at(2)) over += left([['a miss comes back first', 'sand']], now(2)) + right([['learn the core of each answer', 'violet']], now(2));
       if (now(2)) { m.go('checklog', 'r', 'back'); m.go('logdeck', 'r2', 'back', { delay: 1100 }); }
     }
     if (s === 1) {
@@ -3500,7 +3502,7 @@ it only for generic FAQs with a strict threshold.
   window.LESSON_STAGE = {
     id: 'w14d4', title: 'Concept drill', level: 'Intermediate',
     legend: [['a card', '#f3b47f'], ['your answer', '#b79ce6'], ['a result', '#9fd28f']],
-    viewBox: [-464, -193, 880, 365],
+    viewBox: [-468, -193, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

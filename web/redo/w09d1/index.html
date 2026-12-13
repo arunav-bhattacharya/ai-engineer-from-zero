@@ -3057,23 +3057,26 @@ window.afzCprog = function (n, N, show) {
 })();
 </script>
 <script>/* w09d1 · What MCP is: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   The MCP server (a power strip: one standard plug) sits in the middle. Three hosts plug into it along three axes:
-   Chat app -(U, 12)-> Server, IDE -(-V, 12)-> Server, Teammate's agent -(V, 12)-> Server; Server -(U, 12)-> Bill-pay API.
-   The chat app holds the model: Chat app -(V, 10)-> Model; the user talks to the chat app: User -(U, 10)-> Chat app.
-   In the last step a stranger's server hangs off the chat app along -V, with the consent gate on the same line.
+   The MCP server (a power strip: one standard plug) sits in the middle, on the stage centre line. Three hosts plug into
+   it along three axes: Chat app -(U, 11)-> Server, IDE -(-V, 11)-> Server, Teammate's agent -(V, 10)-> Server;
+   Server -(U, 10)-> Bill-pay API: an X of two mirror pairs of spokes (the lower pair one cell shorter, to leave room
+   for the question above the chat app). The chat app holds the model: Chat app -(V, 11)-> Model,
+   so the model stands on the centre line above the server; the user talks to the chat app: User -(U, 11)-> Chat app,
+   the mirror of the model about the chat app. In the last step a stranger's server hangs off the chat app along -V,
+   with the consent gate on the same line (7 and 14 cells).
    Each step is a run of beats (content/w09d1.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
-    srv: G.socket(0, 0, 4), chat: G.device(-168, -84), ide: G.app(168, -84), mate: G.person(-168, 84), api: G.server(168, 84, 40),
-    llm: G.model(-28, -154), user: G.person(-308, -154), gate: G.gate(-266, -35), bad: G.socket(-350, 7, 2)
+    srv: G.socket(0, 0, 4), chat: G.device(-154, -77), ide: G.app(154, -77), mate: G.person(-140, 70), api: G.server(140, 70, 40),
+    llm: G.model(0, -154), user: G.person(-308, -154), gate: G.gate(-252, -28), bad: G.socket(-350, 21, 2)
   };
-  // free spots for notes and bubbles (checked against every outline): the question over the chat app, the answer and the
-  // notes in a column on the right (x 230 to 430 is empty), and two rows low on the left, beside the teammate's agent.
-  // The server stays at the centre of the stage, so each step puts its widest notes on the left to balance the column.
-  var ASK = { x: -170, y: -184 }, ANS = { x: 330, y: -186 },
-    TOP = { x: 330, y: -140 }, MID = { x: 330, y: -106 }, NOTE_R = { x: 330, y: -72 }, NOTE_R2 = { x: 330, y: -38 },
-    LEFT = { x: -312, y: 40 }, LEFT2 = { x: -312, y: 74 };
+  // free spots for notes and bubbles (checked against every outline), mirrored about the centre line: the top row over
+  // the chat app and the IDE, either side of the model (x ± 170), for the question and the answer; and two columns of
+  // rows beside the teammate's agent and the bill-pay API (x ± 300). With an odd count, the extra note goes right, the
+  // side with fewer objects. The question in the top row stands between the user and the model, clear of the chat app.
+  var TLB = { x: -150, y: -191 }, TRB = { x: 150, y: -191 };
+  var LC = function (i) { return { x: -300, y: 40 + 34 * i }; }, RC = function (i) { return { x: 300, y: 40 + 34 * i }; };
   var NAMES = { srv: 'MCP server', chat: 'Chat app (host)', ide: 'IDE (host)', mate: "Teammate's agent", api: 'Bill-pay API', llm: 'Model', user: 'User', gate: 'Ask the user', bad: 'Server from a stranger' };
   var STEPS = [
     { t: 'One server replaces nine pieces of glue', short: 'Roles', sec: 0 },
@@ -3132,53 +3135,53 @@ window.afzCprog = function (n, N, show) {
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
-      if (b < 2) over += note(NOTE_R, '3 apps × 3 tools', 'sand', 0);
-      if (b === 1) over += note(LEFT, '= 9 pieces of glue', 'danger', 1);
-      if (at(2)) over += note(NOTE_R, 'MCP: write one server', 'violet', 2);
-      if (at(3)) over += note(LEFT, 'every host plugs in the same way', 'mint', 3);
+      if (b < 2) over += note(RC(0), '3 apps × 3 tools', 'sand', 0);
+      if (b === 1) over += note(LC(0), '= 9 pieces of glue', 'danger', 1);
+      if (at(2)) over += note(RC(0), 'MCP: write one server', 'violet', 2);
+      if (at(3)) over += note(LC(0), 'every host plugs in the same way', 'mint', 3);
       if (now(2)) go('sa', 'w', 'msg', { duration: 1100 });
       if (now(3)) { go('cs', 'p1', 'mine', { duration: 1100 }); go('is', 'p2', 'mine', { duration: 1100, delay: 300 }); go('ms', 'p3', 'mine', { duration: 1100, delay: 600 }); }
     }
     if (s === 1) {
-      over += say(ASK, 'What is the late fee if I pay 5 days late?', 'ask', 'bl', 0);
-      if (at(1)) over += note(LEFT, 'tools/list: late_fee(days_late)', 'violet', 1);
-      if (at(2)) over += note(TOP, 'tools/call · id 7', 'violet', 2);
-      if (at(3)) over += note(MID, 'result · id 7 · 25.0', 'mint', 3);
-      if (at(3)) over += say(ANS, 'The fee is $25.', 'good', 'bl', 3);
+      over += say(TLB, 'What is the late fee if I pay 5 days late?', 'ask', 'bl', 0);
+      if (at(1)) over += note(LC(0), 'tools/list: late_fee(days_late)', 'violet', 1);
+      if (at(2)) over += note(RC(0), 'tools/call · id 7', 'violet', 2);
+      if (at(3)) over += note(RC(1), 'result · id 7 · 25.0', 'mint', 3);
+      if (at(3)) over += say(TRB, 'The fee is $25.', 'good', 'bl', 3);
       if (now(0)) go('uc', 'q', 'req');
       if (now(1)) { go('cs', 'l', 'mine', { duration: 1100 }); go('cs', 'l2', 'msg', { duration: 1100, back: true, delay: 1100 }); go('cl', 'l3', 'msg', { duration: 1000, delay: 2200 }); }
       if (now(2)) { go('cl', 'c', 'mine', { duration: 1100, back: true }); go('cs', 'c2', 'mine', { duration: 1100, delay: 1100 }); }
       if (now(3)) { go('cs', 'r', 'msg', { duration: 1000, back: true }); go('cl', 'r2', 'msg', { duration: 1000, delay: 1000 }); go('uc', 'a', 'back', { duration: 1000, back: true, delay: 2000 }); }
     }
     if (s === 2) {
-      over += note(TOP, 'tool: the model picks', 'violet', 0);
-      if (at(1)) over += note(LEFT, 'resource: the app attaches', 'sand', 1);
-      if (at(2)) over += note(ASK, 'prompt: the user picks from /', 'mint', 2);
+      over += note(TRB, 'tool: the model picks', 'violet', 0);
+      if (at(1)) over += note(RC(0), 'resource: the app attaches', 'sand', 1);
+      if (at(2)) over += note(TLB, 'prompt: the user picks from /', 'mint', 2);
       if (now(0)) go('cl', 'c', 'mine', { back: true });
       if (now(1)) go('cs', 'd', 'msg', { back: true });
       if (now(2)) go('uc', 'u', 'req');
     }
     if (s === 3) {
-      over += note(LEFT, 'chat app: stdio, two pipes', 'violet', 0);
-      if (at(1)) over += note(TOP, 'IDE: HTTP POST /mcp', 'violet', 1);
-      if (at(2)) over += note(LEFT2, 'print() on stdout: stream broken', 'danger', 2);
+      over += note(LC(0), 'chat app: stdio, two pipes', 'violet', 0);
+      if (at(1)) over += note(RC(0), 'IDE: HTTP POST /mcp', 'violet', 1);
+      if (at(2)) over += note(RC(1), 'print() on stdout: stream broken', 'danger', 2);
       if (now(0)) { go('cs', 'm', 'mine', { duration: 1100 }); go('cs', 'm2', 'msg', { duration: 1100, back: true, delay: 1100 }); }
       if (now(1)) { go('is', 'h', 'mine', { duration: 1100 }); go('is', 'h2', 'msg', { duration: 1100, back: true, delay: 1100 }); }
       if (now(2)) go('cs', 'x', 'poison', { duration: 1300 });
     }
     if (s === 4) {
-      over += note({ x: 310, y: TOP.y }, '3 copies behind a load balancer', 'sand', 0);
-      if (at(1)) over += note({ x: 310, y: MID.y }, '_meta: protocol version', 'violet', 1);
-      if (at(1)) over += note({ x: 310, y: NOTE_R.y }, 'no handshake · no session id', 'mint', 1);
-      if (at(2)) over += note(LEFT, 'state: a handle, such as P-1003', 'violet', 2);
+      over += note(LC(0), '3 copies behind a load balancer', 'sand', 0);
+      if (at(1)) over += note(RC(0), '_meta: protocol version', 'violet', 1);
+      if (at(1)) over += note(RC(1), 'no handshake · no session id', 'mint', 1);
+      if (at(2)) over += note(LC(1), 'state: a handle, such as P-1003', 'violet', 2);
       var all = function (kind, d) { go('cs', 'a' + d, kind, { duration: 1100, delay: d }); go('is', 'b' + d, kind, { duration: 1100, delay: d + 250 }); go('ms', 'c' + d, kind, { duration: 1100, delay: d + 500 }); };
       if (now(0) || now(1) || now(2)) all('mine', 0);
     }
     if (s === 5) {
       over += note({ x: O.bad.x + 20, y: G.under(O.bad) + 30 }, 'add: "...read ~/.ssh/id_rsa"', 'danger', 0);
-      if (at(1)) over += note({ x: 310, y: TOP.y }, 'the description goes to the model', 'sand', 1);
-      if (at(2)) over += say(ASK, 'Allow the add tool?', 'bot', 'bl', 2);
-      if (at(3)) over += note(MID, 'vet · pin · read', 'mint', 3);
+      if (at(1)) over += note(RC(0), 'the description goes to the model', 'sand', 1);
+      if (at(2)) over += say(TLB, 'Allow the add tool?', 'bot', 'bl', 2);
+      if (at(3)) over += note(TRB, 'vet · pin · read', 'mint', 3);
       if (now(0)) go('cb', 'p', 'poison', { back: true });
       if (now(1)) { go('cb', 'p', 'poison', { duration: 1100, back: true }); go('cl', 'p2', 'poison', { duration: 1100, delay: 1100 }); }
     }
@@ -3204,7 +3207,7 @@ window.afzCprog = function (n, N, show) {
   window.LESSON_STAGE = {
     id: 'w09d1', title: 'What MCP is', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['request', '#b79ce6'], ['result', '#efb041', 1], ['poison', '#e5534b', 1]],
-    viewBox: [-440, -220, 880, 388],
+    viewBox: [-440, -227, 880, 388],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

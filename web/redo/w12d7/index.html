@@ -3099,7 +3099,8 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
     { t: 'Pick at most three fixes', short: '', sec: 3 }
   ];
   var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
-  var ROW = [-200, -170, -140, -110, -80, -50].map(function (y) { return { x: 318, y: y }; });
+  // notes stand in two columns at the same distance left and right of the stage centre line x = 0; an odd note out goes on the side with fewer objects
+  var LROW = [-200, -170, -140].map(function (y) { return { x: -280, y: y }; }), RROW = [-200, -170].map(function (y) { return { x: 280, y: y }; });
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
   var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
   var above = function (o, text, tone, dy) { return P({ x: o.x, y: o.y - (dy || 74), text: text, tone: tone || 'plain' }); };
@@ -3115,7 +3116,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
 
   // ---- Step 1: run it all from clean data ----
-  var A = { data: dbAt(-168, -70), tests: G.form(-28, 0), recall: G.funnel(112, -70), suite: G.table(252, 0, 4, 3), rep: G.receipt(112, 70) };
+  var A = { data: dbAt(-210, -77), tests: G.form(-70, -7), recall: G.funnel(70, -77), suite: G.table(210, -7, 4, 3), rep: G.receipt(70, 63) };
   function run(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = {};
@@ -3131,10 +3132,10 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
     if (at(1)) over += name(A.tests, 'Money tests: 4 passed', 'mint');
     if (at(2)) over += above(A.recall, 'recall@4', 'plain', 56) + above(A.suite, 'Evals: 3 trials each', 'plain', 52);
     if (at(3)) over += name(A.rep, 'CHECKPOINT.md', 'sand');
-    over += note(b, 0, ROW[0], '1. Clean data', 'plain');
-    if (at(1)) over += note(b, 1, ROW[1], '2. Money tests must pass', 'mint');
-    if (at(2)) over += note(b, 2, ROW[2], '3. Recall  4. Evals', 'plain');
-    if (at(3)) over += note(b, 3, ROW[3], '5. The report', 'sand') + note(b, 3, ROW[4], 'Stops at the first failure', 'danger');
+    over += note(b, 0, LROW[0], '1. Clean data', 'plain');
+    if (at(1)) over += note(b, 1, LROW[1], '2. Money tests must pass', 'mint');
+    if (at(2)) over += note(b, 2, LROW[2], '3. Recall  4. Evals', 'plain');
+    if (at(3)) over += note(b, 3, RROW[0], '5. The report', 'sand') + note(b, 3, RROW[1], 'Stops at the first failure', 'danger');
     var k = kit();
     if (now(1)) k.go('dt', 'd', 'req', { duration: 1100 });
     if (now(2)) { k.go('tr', 't', 'req', { duration: 1000 }); k.go('rs', 'r', 'req', { duration: 1100, delay: 900 }); }
@@ -3144,7 +3145,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
   }
 
   // ---- Step 2: the numbers you defend ----
-  var B = { rep: G.receipt(-28, 0), score: G.gauge(-168, -70), gate: G.gate(-168, 70), time: G.stopwatch(112, -70), cost: G.coins(112, 70, 2) };
+  var B = { rep: G.receipt(0, 0), score: G.gauge(-140, -70), gate: G.gate(-140, 70), time: G.stopwatch(140, -70), cost: G.coins(140, 70, 2) };
   function numbers(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { rs: D.Connect(B.rep, B.score, { id: 'rs' }) };
@@ -3160,8 +3161,8 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
     if (at(1)) over += name(B.gate, 'Must-pass: none failed', 'mint');
     if (at(2)) over += above(B.time, 'p50 and p95 per turn', now(2) ? 'sand' : 'plain', 60);
     if (at(3)) over += name(B.cost, 'Cost of the run', 'sand');
-    if (at(2)) over += note(b, 2, ROW[0], 'p95: the slow turns', 'violet');
-    if (at(3)) over += note(b, 3, ROW[1], 'Every failing task, with its checks', 'danger');
+    if (at(2)) over += note(b, 2, LROW[0], 'p95: the slow turns', 'violet');
+    if (at(3)) over += note(b, 3, RROW[0], 'Every failing task, with its checks', 'danger');
     var k = kit();
     if (now(0)) k.go('rs', 's', 'back', { duration: 1100 });
     if (now(1)) k.go('rg', 'g', 'back', { duration: 1100 });
@@ -3172,7 +3173,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
   }
 
   // ---- Step 3: keep a failure log ----
-  var C = { user: G.person(-168, -14), lens: G.lens(-28, 56), fix: G.app(112, -14), guard: G.table(252, 56, 5, 3) };
+  var C = { user: G.person(-210, 7), lens: G.lens(-70, 77), fix: G.app(70, 7), guard: G.table(210, 77, 5, 3) };
   function failures(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = {};
@@ -3187,9 +3188,9 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
     if (at(1)) over += name(C.lens, 'Cause: a chunk never returned', now(1) ? 'sand' : 'plain');
     if (at(2)) over += above(C.fix, 'Fix: the answer step', now(2) ? 'mint' : 'plain', 60);
     if (at(3)) over += name(C.guard, 'Guard: the late-fee task', 'mint');
-    over += note(b, 0, ROW[0], 'FAILURES.md: four parts', 'violet');
-    if (at(2)) over += note(b, 2, ROW[1], 'Why this fix, not another', 'sand');
-    if (at(3)) over += note(b, 3, ROW[2], 'The failure cannot come back unseen', 'mint');
+    over += note(b, 0, LROW[0], 'FAILURES.md: four parts', 'violet');
+    if (at(2)) over += note(b, 2, LROW[1], 'Why this fix, not another', 'sand');
+    if (at(3)) over += note(b, 3, RROW[0], 'The failure cannot come back unseen', 'mint');
     var k = kit();
     if (now(1)) k.go('ul', 'u', 'req', { duration: 1100 });
     if (now(2)) k.go('lf', 'l', 'msg', { duration: 1100 });
@@ -3199,7 +3200,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
   }
 
   // ---- Step 4: write about it as you go ----
-  var E = { rec: G.photo(-168, -70), card: G.receipt(-168, 70), notes: G.ledger(112, -70), readme: G.docs(-28, 0) };
+  var E = { rec: G.photo(-140, -70), card: G.receipt(-140, 70), notes: G.ledger(140, -70), readme: G.docs(0, 0) };
   function evidence(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = {};
@@ -3216,9 +3217,9 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
     if (at(1)) over += name(E.card, 'Scorecard, in the repo', now(1) ? 'mint' : 'plain');
     if (at(2)) over += above(E.notes, 'AI session notes', now(2) ? 'violet' : 'plain', 50);
     if (at(3)) over += name(E.readme, 'README, later', 'mint');
-    over += note(b, 0, ROW[0], 'One payment through approval', 'sand');
-    if (at(2)) over += note(b, 2, ROW[3], 'Asked, kept, threw away', 'violet');
-    if (at(3)) over += note(b, 3, ROW[4], 'Problem, metric, failure modes', 'mint');
+    over += note(b, 0, LROW[0], 'One payment through approval', 'sand');
+    if (at(2)) over += note(b, 2, RROW[0], 'Asked, kept, threw away', 'violet');
+    if (at(3)) over += note(b, 3, RROW[1], 'Problem, metric, failure modes', 'mint');
     var k = kit();
     if (now(3)) { k.go('r', 'a', 'write', { duration: 1100 }); k.go('c', 'b', 'write', { duration: 1100, delay: 300 }); k.go('n', 'e', 'write', { duration: 1100, delay: 600 }); }
     return Object.assign({ links: links(L), ents: ents, over: over,
@@ -3226,7 +3227,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
   }
 
   // ---- Step 5: check it against the scope ----
-  var F = { scope: G.form(-168, -70), gap: G.table(-28, 0, 4, 2), safe: G.gate(112, -70), policy: G.gauge(112, 70) };
+  var F = { scope: G.form(-140, -70), gap: G.table(0, 0, 4, 2), safe: G.gate(140, -70), policy: G.gauge(140, 70) };
   function scope(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { sg: D.Connect(F.scope, F.gap, { id: 'sg' }) };
@@ -3239,7 +3240,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
     var over = name(F.scope, 'SCOPE.md: targets') + name(F.gap, 'Now and next', now(0) ? 'sand' : 'plain');
     if (at(1)) over += above(F.safe, 'Payment safety: met', 'mint', 74);
     if (at(2)) over += name(F.policy, 'Policy: 1 of 4, target 90%', 'danger');
-    if (at(3)) over += note(b, 3, ROW[0], 'Every gap has a known cause', 'mint') + note(b, 3, ROW[1], 'An honest gap, with a plan', 'violet');
+    if (at(3)) over += note(b, 3, LROW[0], 'Every gap has a known cause', 'mint') + note(b, 3, RROW[0], 'An honest gap, with a plan', 'violet');
     var k = kit();
     if (now(0)) k.go('sg', 's', 'write', { duration: 1100 });
     if (now(1)) k.go('gs', 'g', 'req', { duration: 1100 });
@@ -3249,7 +3250,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
   }
 
   // ---- Step 6: pick at most three fixes ----
-  var N = { causes: G.trays(-168, -70), next: G.form(-28, 0), fix: G.signpost(112, -70), move: G.gauge(252, 0), slow: G.stopwatch(112, 70) };
+  var N = { causes: G.trays(-210, -49), next: G.form(-70, 21), fix: G.signpost(70, -49), move: G.gauge(210, 21), slow: G.stopwatch(70, 91) };
   function fixes(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = {};
@@ -3264,9 +3265,9 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
     if (at(1)) over += name(N.next, 'At most three fixes', now(1) ? 'sand' : 'plain');
     if (at(2)) over += above(N.fix, 'Fix 1: router examples', 'mint', 70) + name(N.move, 'Moves 2 tasks', 'mint');
     if (at(3)) over += name(N.slow, 'p95 over target: the slow route', 'sand');
-    if (at(1)) over += note(b, 1, ROW[0], 'Leave room for the next lessons', 'plain');
-    if (at(2)) over += note(b, 2, ROW[1], 'Each fix, the number it moves', 'mint');
-    if (at(3)) over += note(b, 3, ROW[2], 'Account turns: look there first', 'sand');
+    if (at(1)) over += note(b, 1, LROW[0], 'Leave room for the next lessons', 'plain');
+    if (at(2)) over += note(b, 2, LROW[1], 'Each fix, the number it moves', 'mint');
+    if (at(3)) over += note(b, 3, RROW[0], 'Account turns: look there first', 'sand');
     var k = kit();
     if (now(1)) k.go('cn', 'c', 'write', { duration: 1100 });
     if (now(2)) { k.go('nf', 'n', 'req', { duration: 1000 }); k.go('fm', 'm', 'back', { duration: 1100, delay: 900 }); }
@@ -3299,7 +3300,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
   window.LESSON_STAGE = {
     id: 'w12d7', title: 'Checkpoint', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['message', '#efb041', 1], ['write', '#5d5466', 1]],
-    viewBox: [-346, -228, 880, 412],
+    viewBox: [-440, -228, 880, 412],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

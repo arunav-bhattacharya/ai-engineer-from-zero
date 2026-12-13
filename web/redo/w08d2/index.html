@@ -3144,20 +3144,25 @@ window.afzCprog = function (n, N, show) {
 })();
 </script>
 <script>/* w08d2 · Writing good tools: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   The same floor as w08d1: User -(-V)-> Your app -(U)-> Model, and the tool chain down one V line:
-   App -(-V)-> (Check) -(-V)-> tool, then tool -(-U)-> Bills.
+   The same floor as w08d1: the app is the hub on the stage centre line (x = 28): User -(-V, 10)-> Your app -(U, 10)-> Model,
+   and the tool chain down one V line, the mirror of the model: App -(-V, 5)-> (Check) -(-V, 5)-> tool, then tool -(-U, 8)-> Bills.
+   Notes stand in the chat column's mirror top left (x 28 - 272) and under the user's bubble (x 28 + 272), as a pair in the
+   bottom row (x 28 ± 272), and in steps with no chat as a pair in the top row.
    The check gate stands only in step 4 (tight inputs), from its second beat; before that App -> tool is one straight link.
    Each step is a run of beats (content/w08d2.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
     app: G.app(28, -14), user: G.person(168, -84), llm: G.model(168, 56),
-    gate: G.gate(-84, 42), tool: G.tool(-168, 84), db: G.dot(-280, 28, 34)
+    gate: G.gate(-42, 21), tool: G.tool(-112, 56), db: G.dot(-224, 0, 34)
   };
   // free cells for notes and bubbles (the same cells as w08d1, checked against every outline)
-  var USER_SAY = { x: 300, y: -162 }, BOT_SAY = { x: 312, y: -114 }, TOOLS = { x: -236, y: -118 }, CALL = { x: 300, y: 28 },
-    FACT = { x: -240, y: -44 }, RESULT = { x: -150, y: 2 }, MSGS = { x: 40, y: 150 }, TURN = { x: 316, y: -36 }, NOTE_T = { x: -236, y: -150 },
-    TOPR = { x: 290, y: -150 };   // as in w08d1: a step with no chat puts its top note where the bubbles stand
+  var C = 28, LX = C - 272, RX = C + 272;
+  var USER_SAY = { x: RX, y: -162 }, BOT_SAY = { x: 312, y: -114 };
+  var TL = function (r) { return { x: LX, y: -150 + 28 * r }; }, TR = { x: RX, y: -150 }, TR1 = { x: RX, y: -122 };
+  var BL = { x: LX, y: 150 }, BR = { x: RX, y: 150 }, BC = { x: C, y: 150 };
+  // step 3's pair is very unequal in width: it stands closer in (x 28 ± 200), one row higher, clear of the user
+  var PL = { x: C - 200, y: -158 }, PR = { x: C + 200, y: -158 };
   var TOOLNAME = ['list_bills, get_bill', 'billpay_find_bills', 'billpay_find_bills', 'billpay_find_bills', 'billpay_find_bills', 'billpay_schedule_payment'];
   var NAMES = { app: 'Your app', user: 'User', llm: 'Model', gate: 'Check', db: 'Bills' };
   var STEPS = [
@@ -3202,7 +3207,8 @@ window.afzCprog = function (n, N, show) {
     var over = Object.keys(names).map(function (k) {
       if (k === 'gate' && !guard) return '';
       var o = O[k], tone = hi[k] ? 'mint' : 'plain';
-      return P({ x: o.x, y: G.under(o), text: names[k], tone: tone });
+      // the cylinder on a dot outline reaches about 18 px lower than geo.under allows for: the Bills name goes 18 px lower
+      return P({ x: o.x, y: G.under(o, k === 'db' ? 18 : 0), text: names[k], tone: tone });
     }).join('');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 300, enter: now(k) }); };
@@ -3210,11 +3216,11 @@ window.afzCprog = function (n, N, show) {
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
       over += say(USER_SAY, 'What do I owe on my power bill?', 'ask', 0);
-      if (at(1)) over += note(TOOLS, 'tools: list_bills · get_bill', 'violet', 1);
-      if (at(2)) over += note(CALL, 'list_bills()', 'violet', 2);
-      if (at(2)) over += note(RESULT, 'every row · long IDs · internal columns', 'danger', 2);
-      if (at(3)) over += note(MSGS, 'then get_bill × 3, and a filter in its head', 'danger', 3);
-      if (at(3)) over += note(TURN, 'prompt: long', 'danger', 3);
+      if (at(1)) over += note(TL(0), 'tools: list_bills · get_bill', 'violet', 1);
+      if (at(2)) over += note(BR, 'list_bills()', 'violet', 2);
+      if (at(2)) over += note(TL(1), 'every row · long IDs · internal columns', 'danger', 2);
+      if (at(3)) over += note(BL, 'then get_bill × 3, and a filter in its head', 'danger', 3);
+      if (at(3)) over += note(TR1, 'prompt: long', 'danger', 3);
       if (now(0)) go('ua', 'q', 'req');
       if (now(1)) go('al', 'q', 'msg');
       if (now(2)) { go('al', 'c', 'mine', { duration: 1100, back: true }); go('at', 'c2', 'mine', { duration: 1000, delay: 1100 }); go('at', 'r', 'msg', { duration: 1000, back: true, delay: 2200 }); }
@@ -3222,30 +3228,30 @@ window.afzCprog = function (n, N, show) {
     }
     if (s === 1) {
       over += say(USER_SAY, 'What do I owe on my power bill?', 'ask', -1);
-      over += note(TOOLS, 'tools: billpay_find_bills(payee, status)', 'mint', 0);
-      if (at(1)) over += note(CALL, 'find_bills(power, UNPAID)', 'violet', 1);
-      if (at(2)) over += note(RESULT, 'BILL-1001 · City Power · $84.20', 'mint', 2);
+      over += note(TL(0), 'tools: billpay_find_bills(payee, status)', 'mint', 0);
+      if (at(1)) over += note(BR, 'find_bills(power, UNPAID)', 'violet', 1);
+      if (at(2)) over += note(BL, 'BILL-1001 · City Power · $84.20', 'mint', 2);
       if (at(2)) over += say(BOT_SAY, 'Your power bill is $84.20.', 'good', 2);
       if (now(0)) go('al', 'q', 'msg');
       if (now(1)) { go('al', 'c', 'mine', { duration: 1100, back: true }); go('at', 'c2', 'mine', { duration: 1000, delay: 1100 }); }
       if (now(2)) { go('td', 'r', 'mine', { duration: 800 }); go('td', 'r2', 'msg', { duration: 800, back: true, delay: 800 }); go('at', 'r3', 'msg', { duration: 900, back: true, delay: 1600 }); go('al', 'a', 'back', { duration: 1000, back: true, delay: 2500 }); }
     }
     if (s === 2) {
-      over += note(TOPR, b === 1 ? 'bills: "Gets bills."' : 'the model sees: name · description · schema', b === 1 ? 'danger' : 'violet', b);
-      if (b !== 1) over += note(FACT, 'your code: never sent', 'sand', 0);
-      if (now(1)) over += note(CALL, 'bills(user: ?) · a guess', 'danger', 1);
-      if (at(2)) over += note(MSGS, 'what · when · when not · params · limits', 'mint', 2);
+      over += note(PR, b === 1 ? 'bills: "Gets bills."' : 'the model sees: name · description · schema', b === 1 ? 'danger' : 'violet', b);
+      if (b !== 1) over += note(PL, 'your code: never sent', 'sand', 0);
+      if (now(1)) over += note(PL, 'bills(user: ?) · a guess', 'danger', 1);
+      if (at(2)) over += note(BC, 'what · when · when not · params · limits', 'mint', 2);
       if (now(0)) go('al', 'q', 'msg');
       if (now(1)) { go('al', 'q', 'msg', { duration: 1000 }); go('al', 'c', 'poison', { duration: 1100, back: true, delay: 1100 }); }
       if (now(2)) go('al', 'q', 'msg');
     }
     if (s === 3) {
-      over += note(TOOLS, 'status: UNPAID | PAID | ANY · strict: true', 'mint', 0);
-      if (now(1)) over += note(CALL, 'find_bills(limit: 500): valid shape', 'violet', 1);
-      if (now(1)) over += note(RESULT, 'range check: limit 1 to 10', 'danger', 1);
-      if (at(2)) over += note(TURN, 'login: user u-100', 'mint', 2);
-      if (at(2)) over += note(FACT, 'user_id: from login, never from the model', 'mint', 2);
-      if (at(3)) over += note(CALL, 'find_bills(u-100, power, UNPAID, 5)', 'violet', 3);
+      over += note(TL(0), 'status: UNPAID | PAID | ANY · strict: true', 'mint', 0);
+      if (now(1)) over += note(BR, 'find_bills(limit: 500): valid shape', 'violet', 1);
+      if (now(1)) over += note(BL, 'range check: limit 1 to 10', 'danger', 1);
+      if (at(2)) over += note(TR, 'login: user u-100', 'mint', 2);
+      if (at(2)) over += note(BL, 'user_id: from login, never from the model', 'mint', 2);
+      if (at(3)) over += note(BR, 'find_bills(u-100, power, UNPAID, 5)', 'violet', 3);
       if (now(0)) go('al', 'q', 'msg');
       if (now(1)) { go('al', 'c', 'mine', { duration: 1100, back: true }); go('ag', 'c2', 'mine', { duration: 1000, delay: 1100 }); }
       if (now(2)) go('ua', 'l', 'req');
@@ -3253,9 +3259,9 @@ window.afzCprog = function (n, N, show) {
     }
     if (s === 4) {
       over += say(USER_SAY, 'What do I owe for water?', 'ask', 0);
-      over += note(CALL, at(2) ? 'find_bills(water, UNPAID, limit: 5)' : 'find_bills(water, UNPAID, limit: 50)', 'violet', at(2) ? 2 : 0);
-      if (now(1) || now(2)) over += note(RESULT, 'limit must be 1 to 10, got 50. Try 5.', 'danger', 1);
-      if (at(3)) over += note(RESULT, 'BILL-1002 · Metro Water · $41.75', 'mint', 3);
+      over += note(BR, at(2) ? 'find_bills(water, UNPAID, limit: 5)' : 'find_bills(water, UNPAID, limit: 50)', 'violet', at(2) ? 2 : 0);
+      if (now(1) || now(2)) over += note(BL, 'limit must be 1 to 10, got 50. Try 5.', 'danger', 1);
+      if (at(3)) over += note(BL, 'BILL-1002 · Metro Water · $41.75', 'mint', 3);
       if (at(3)) over += say(BOT_SAY, 'BILL-1002 is $41.75, unpaid.', 'good', 3);
       if (now(0)) { go('ua', 'q', 'req', { duration: 1000 }); go('al', 'c', 'mine', { duration: 1100, back: true, delay: 1000 }); }
       if (now(1)) { go('at', 'c', 'mine', { duration: 900 }); go('at', 'e', 'poison', { duration: 900, back: true, delay: 900 }); go('al', 'e2', 'poison', { duration: 1000, delay: 1800 }); }
@@ -3263,12 +3269,12 @@ window.afzCprog = function (n, N, show) {
       if (now(3)) { go('td', 'r', 'msg', { duration: 800, back: true }); go('al', 'a', 'back', { duration: 1000, back: true, delay: 800 }); go('ua', 'a2', 'back', { duration: 1000, back: true, delay: 1800 }); }
     }
     if (s === 5) {
-      over += note(TOOLS, 'Claude: worse past 30 to 50 tools', 'sand', 0);
-      over += note(NOTE_T, 'small local models: 3 to 5 tools', 'sand', 0);
-      if (at(1)) over += note(CALL, 'schedule_payment · key: pay-7f3', 'violet', 1);
-      if (at(2)) over += note(RESULT, 'same key twice: one payment', 'mint', 2);
+      over += note(TL(1), 'Claude: worse past 30 to 50 tools', 'sand', 0);
+      over += note(TL(0), 'small local models: 3 to 5 tools', 'sand', 0);
+      if (at(1)) over += note(BR, 'schedule_payment · key: pay-7f3', 'violet', 1);
+      if (at(2)) over += note(BL, 'same key twice: one payment', 'mint', 2);
       if (at(3)) over += say(USER_SAY, 'Pay $84.20 to City Power?', 'bot', 3);
-      if (at(3)) over += note(TURN, 'a person approves', 'mint', 3);
+      if (at(3)) over += note(TR1, 'a person approves', 'mint', 3);
       if (now(0)) go('al', 'q', 'msg');
       if (now(1)) go('al', 'c', 'mine', { back: true });
       if (now(2)) { go('at', 'c', 'mine', { duration: 900 }); go('at', 'c2', 'mine', { duration: 900, delay: 1000 }); go('td', 'w', 'mine', { duration: 800, delay: 900 }); }
@@ -3293,7 +3299,7 @@ window.afzCprog = function (n, N, show) {
   window.LESSON_STAGE = {
     id: 'w08d2', title: 'Writing good tools', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['tool call', '#b79ce6'], ['result', '#efb041', 1], ['error', '#e5534b', 1]],
-    viewBox: [-401, -190, 880, 365],
+    viewBox: [-412, -190, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

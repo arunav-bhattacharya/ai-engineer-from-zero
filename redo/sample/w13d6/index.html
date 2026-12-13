@@ -3153,16 +3153,20 @@ Still failing, by expected cost per turn of that kind (fail rate x example cost)
 </script>
 <script>/* w13d6 · Fix what evals found (capstone): the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    You run the eval suite (a results table) 8 cells down the U line. The compare script (a balance) sits 8 cells up the
-   V line behind it and prices what fails (coins) or logs a fix (a ledger), 10 cells down its U line. In front, the suite
-   asks the model 8 cells down U; the router prompt feeds the model along V, and gate 2 checks its reply along V. The
-   router prompt's name sits at its left, so the steps with and without the front group both sit centred in the stage.
+   V line behind it and prices what fails (coins) or logs a fix (a ledger), 8 cells down its U line. In front, the suite
+   asks the model 8 cells down U; the router prompt feeds the model along V, and gate 2 checks its reply 8 cells down U.
+   The stage centre line is x = -112: the chain of you, the suite, compare.py and the coins (or the ledger) is point-
+   symmetric about (-112, -42), and with the front group you, the suite, compare.py, the model, the prompt and gate 2 are
+   point-symmetric about (-112, 14). Notes stand in two columns at x = -112 ± 290: above the front group, below the chain.
    Each step is a run of beats (content/w13d6.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
-  var O = { you: G.person(-280, -70), cmp: G.scales(-56, -70), cost: G.coins(84, 0, 3), log: G.ledger(84, 0),
-    model: G.model(-56, 42), prompt: G.docs(-168, 98), gate: G.gate(56, -14) };
+  var O = { you: G.person(-280, -70), cmp: G.scales(-56, -70), cost: G.coins(56, -14, 3), log: G.ledger(56, -14),
+    model: G.model(-56, 42), prompt: G.docs(-168, 98), gate: G.gate(56, 98) };
   var suite = function (rows) { return G.table(-168, -14, rows, 3); };
-  var R = function (i) { return { x: 300, y: -74 + i * 34 }; };   // the right column of notes
+  var CX = -112, TOPS = [-150, -124], LOWS = [90, 116];   // the stage centre line; the note rows above the front group and below the chain
+  var LT = function (i) { return { x: CX - 290, y: TOPS[i] }; }, RT = function (i) { return { x: CX + 290, y: TOPS[i] }; };
+  var LB = function (i) { return { x: CX - 290, y: LOWS[i] }; }, RB = function (i) { return { x: CX + 290, y: LOWS[i] }; };
   var STEPS = [
     { t: 'Price the failures first', short: 'Name the kind', sec: 0 },
     { t: 'A missing rule or a broken rule', short: 'The cheapest fix', sec: 1 },
@@ -3220,50 +3224,50 @@ Still failing, by expected cost per turn of that kind (fail rate x example cost)
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); };
     if (s === 0) {
-      over += note(R(0), 'three open failures', 'violet', 0);
-      if (at(1)) over += note(R(1), NAME[0] + ': fails 1 time in 3', 'danger', 1);
-      if (at(2)) over += note(R(2), 'rank: fail rate × example cost', 'mint', 2);
-      if (at(3)) over += note(R(3), 'price it before you fix it', 'sand', 3);
+      over += note(LB(0), 'three open failures', 'violet', 0);
+      if (at(1)) over += note(LB(1), NAME[0] + ': fails 1 time in 3', 'danger', 1);
+      if (at(2)) over += note(RB(0), 'rank: fail rate × example cost', 'mint', 2);
+      if (at(3)) over += note(RB(1), 'price it before you fix it', 'sand', 3);
       if (now(0)) go('ys', 'r', 'req');
       if (now(2)) { go('tc', 'd', 'msg'); go('ck', 'c', 'msg', { delay: 1000 }); }
     }
     if (s === 1) {
-      over += note(R(0), 'spec gap: a rule never written', 'violet', 0);
-      if (at(1)) over += note(R(1), '"Can I ...?" had no rule', 'sand', 1);
-      if (at(2)) over += note(R(2), 'invented id: a written rule, broken', 'danger', 2);
-      if (at(3)) over += note(R(3), 'generalization failure: can need code', 'mint', 3);
+      over += note(LT(0), 'spec gap: a rule never written', 'violet', 0);
+      if (at(1)) over += note(LT(1), '"Can I ...?" had no rule', 'sand', 1);
+      if (at(2)) over += note(RT(0), 'invented id: a written rule, broken', 'danger', 2);
+      if (at(3)) over += note(RT(1), 'generalization failure: can need code', 'mint', 3);
       if (now(1)) { go('sm', 'q', 'req'); go('pm', 'p', 'msg'); }
       if (now(2)) go('mg', 'x', 'poison');
     }
     if (s === 2) {
-      over += note(R(0), 'assertions · code checks · judges', 'violet', 0);
-      if (at(1)) over += note(R(1), 'a judge: 100 labels, weekly upkeep', 'danger', 1);
-      if (at(2)) over += note(R(2), 'gate 2 already catches the bad id', 'mint', 2);
-      if (at(3)) over += note(R(3), 'one repair: one extra local call', 'sand', 3);
+      over += note(LT(0), 'assertions · code checks · judges', 'violet', 0);
+      if (at(1)) over += note(LT(1), 'a judge: 100 labels, weekly upkeep', 'danger', 1);
+      if (at(2)) over += note(RT(0), 'gate 2 already catches the bad id', 'mint', 2);
+      if (at(3)) over += note(RT(1), 'one repair: one extra local call', 'sand', 3);
       if (now(2)) go('mg', 'x', 'poison');
       if (now(3)) { go('mg', 'b', 'back', { back: true }); go('mg', 'o', 'msg', { delay: 1100 }); }
     }
     if (s === 3) {
-      over += note(R(0), 'one change per run, vs a baseline', 'violet', 0);
-      if (at(1)) over += note(R(1), '80% → 87% can hide a break', 'sand', 1);
-      if (at(2)) over += note(R(2), 'FIXED · BROKE, task by task', 'mint', 2);
-      if (at(3)) over += note(R(3), 'read the flips before the score', 'mint', 3);
+      over += note(LB(0), 'one change per run, vs a baseline', 'violet', 0);
+      if (at(1)) over += note(LB(1), '80% → 87% can hide a break', 'sand', 1);
+      if (at(2)) over += note(RB(0), 'FIXED · BROKE, task by task', 'mint', 2);
+      if (at(3)) over += note(RB(1), 'read the flips before the score', 'mint', 3);
       if (now(0)) { go('ys', 'r', 'req'); go('tc', 'd', 'msg', { delay: 1000 }); }
       if (now(2)) go('tc', 'd', 'msg');
     }
     if (s === 4) {
-      over += note(R(0), 'a fixed failure stays as a task', 'violet', 0);
-      if (at(1)) over += note(R(1), '8 new tasks from real traces', 'mint', 1);
-      if (at(2)) over += note(R(2), 'cutoff-9pm fails at once', 'danger', 2);
-      if (at(3)) over += note(R(3), 'no eval messages in the prompt', 'sand', 3);
+      over += note(LT(0), 'a fixed failure stays as a task', 'violet', 0);
+      if (at(1)) over += note(LT(1), '8 new tasks from real traces', 'mint', 1);
+      if (at(2)) over += note(RT(0), 'cutoff-9pm fails at once', 'danger', 2);
+      if (at(3)) over += note(RT(1), 'no eval messages in the prompt', 'sand', 3);
       if (now(0) || now(1)) go('ys', 'r', 'req');
       if (now(2)) go('sm', 'q', 'req');
     }
     if (s === 5) {
-      over += note(R(0), 'symptom · cause · fix · guard', 'violet', 0);
-      if (at(1)) over += note(R(1), 'guard: late-fee, 3 trials', 'mint', 1);
-      if (at(2)) over += note(R(2), '80% on 15 → 91% on 23', 'sand', 2);
-      if (at(3)) over += note(R(3), 'say both task counts', 'mint', 3);
+      over += note(LB(0), 'symptom · cause · fix · guard', 'violet', 0);
+      if (at(1)) over += note(LB(1), 'guard: late-fee, 3 trials', 'mint', 1);
+      if (at(2)) over += note(RB(0), '80% on 15 → 91% on 23', 'sand', 2);
+      if (at(3)) over += note(RB(1), 'say both task counts', 'mint', 3);
       if (now(0)) { go('tc', 'd', 'msg'); go('cl', 'e', 'msg', { delay: 1000 }); }
       if (now(1) || now(2)) go('cl', 'e', 'msg');
     }
@@ -3281,7 +3285,7 @@ Still failing, by expected cost per turn of that kind (fail rate x example cost)
   window.LESSON_STAGE = {
     id: 'w13d6', title: 'Fix what evals found', level: 'Intermediate',
     legend: [['you', '#f3b47f'], ['suite', '#9fd28f'], ['request', '#efb041', 1], ['bad reply', '#e98b8b']],
-    viewBox: [-401, -181, 880, 365],
+    viewBox: [-552, -180, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

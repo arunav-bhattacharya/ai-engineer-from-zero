@@ -3151,12 +3151,16 @@ Guardrails lower the risk. They do not stop prompt injection. The approval step 
    The README (a clipboard form) sits where two axis lines cross. The reviewer is 12 cells up the -U line. Along the V line
    behind it run readme_check.py and the eval results file, so the numbers flow from the file to the page; the clean clone
    sits 6 cells down the same line in front. A stopwatch marks the one minute; a signpost shows the router limitation.
+   The README stands on the stage centre line (the viewBox is centred on it); the reviewer and the eval results file are
+   a mirror pair about it, the stopwatch stands on the centre line above it, the signpost mirrors readme_check.py, and
+   the notes stand in two columns at the README's x ± 280, above the reviewer and the table.
    Each step is a run of beats (content/w13d4.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
-  var O = { user: G.person(-280, -70), page: G.form(-112, 14), tool: G.tool(-28, -28), table: G.table(56, -70, 4, 3),
-    watch: G.stopwatch(-196, -98), clone: G.docs(-196, 56), sign: G.signpost(28, 56) };
-  var R = function (i) { return { x: 300, y: -74 + i * 34 }; };   // the right column of notes
+  var O = { user: G.person(-280, -56), page: G.form(-112, 28), tool: G.tool(-28, -14), table: G.table(56, -56, 4, 3),
+    watch: G.stopwatch(-112, -70), clone: G.docs(-196, 70), sign: G.signpost(-28, 70) };
+  var CX = -112, ROWS = [-152, -126, -100];   // the README's x (the stage centre line); the note rows, above the reviewer and the table (step 2 uses all three, the others the lower two)
+  var LN = function (i) { return { x: CX - 280, y: ROWS[i] }; }, RN = function (i) { return { x: CX + 280, y: ROWS[i] }; };   // the two columns of notes
   var STEPS = [
     { t: 'Most reviewers never run your code', short: 'Question order', sec: 0 },
     { t: 'Sections follow the questions of a reviewer', short: 'Count and baseline', sec: 1 },
@@ -3199,52 +3203,52 @@ Guardrails lower the risk. They do not stop prompt injection. The approval step 
       P({ x: O.page.x + 8, y: G.under(O.page) + 2, text: 'README.md', tone: tone('page') }) +
       P({ x: O.table.x + 72, y: O.table.y + 30, text: 'eval results file', tone: tone('table') });
     if (s >= 3) over += P({ x: O.tool.x + 80, y: O.tool.y + 36, text: 'readme_check.py', tone: tone('tool') });
-    if (s === 0) over += P({ x: O.watch.x + 74, y: O.watch.y + 14, text: 'one minute', tone: tone('watch') });
+    if (s === 0) over += P({ x: O.watch.x - 74, y: O.watch.y + 14, text: 'one minute', tone: tone('watch') });
     if (s === 4) over += P({ x: O.sign.x + 4, y: G.under(O.sign) + 2, text: 'the router: one label', tone: tone('sign') });
     if (s === 5) over += P({ x: O.clone.x - 4, y: G.under(O.clone) + 4, text: 'a clean clone', tone: tone('clone') });
     var pk = '', anims = [];
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); };
     if (s === 0) {
-      over += note(R(0), 'one minute, then a decision', 'sand', 0);
-      if (at(1)) over += note(R(1), 'the README is the project', 'violet', 1);
-      if (at(2)) over += note(R(2), 'GitHub: .github/, then root, then docs/', 'mint', 2);
-      if (at(3)) over += note(R(3), 'the test: judge it in 60 seconds', 'sand', 3);
+      over += note(LN(1), 'one minute, then a decision', 'sand', 0);
+      if (at(1)) over += note(LN(2), 'the README is the project', 'violet', 1);
+      if (at(2)) over += note(RN(1), 'GitHub: .github/, then root, then docs/', 'mint', 2);
+      if (at(3)) over += note(RN(2), 'the test: judge it in 60 seconds', 'sand', 3);
       if (now(1)) go('uc', 'r', 'req');
     }
     if (s === 1) {
-      over += note(R(0), 'nine parts, in question order', 'violet', 0);
-      if (at(1)) { over += note(R(1), 'what does it do? does it work?', 'ink', 1); over += note(R(2), 'how good? how does it work?', 'ink', 1); over += note(R(3), 'can I run it? where does it fail?', 'ink', 1); }
-      if (at(2)) over += note(R(4), 'Results before How it works', 'mint', 2);
-      if (at(3)) over += note(R(5), 'first screen: summary, fake data, GIF', 'sand', 3);
+      over += note(RN(0), 'nine parts, in question order', 'violet', 0);
+      if (at(1)) { over += note(LN(0), 'what does it do? does it work?', 'ink', 1); over += note(LN(1), 'how good? how does it work?', 'ink', 1); over += note(LN(2), 'can I run it? where does it fail?', 'ink', 1); }
+      if (at(2)) over += note(RN(1), 'Results before How it works', 'mint', 2);
+      if (at(3)) over += note(RN(2), 'first screen: summary, fake data, GIF', 'sand', 3);
       if (now(1) || now(3)) go('uc', 'r', 'req');
     }
     if (s === 2) {
-      over += note(R(0), '"Accuracy 92%" alone', 'danger', 0);
-      if (at(1)) over += note(R(1), 'count · trials · baseline · commit', 'mint', 1);
-      if (at(2)) over += note(R(2), '1 task of 15: almost 7 points', 'sand', 2);
-      if (at(3)) over += note(R(3), '42/50 vs 46/50: the ranges overlap', 'violet', 3);
+      over += note(LN(1), '"Accuracy 92%" alone', 'danger', 0);
+      if (at(1)) over += note(LN(2), 'count · trials · baseline · commit', 'mint', 1);
+      if (at(2)) over += note(RN(1), '1 task of 15: almost 7 points', 'sand', 2);
+      if (at(3)) over += note(RN(2), '42/50 vs 46/50: the ranges overlap', 'violet', 3);
     }
     if (s === 3) {
-      over += note(R(0), 'reads the newest eval file', 'violet', 0);
-      if (at(1)) over += note(R(1), 'rewrites the block between markers', 'mint', 1);
-      if (at(2)) over += note(R(2), 'checks sections, links, TODOs, keys', 'mint', 2);
-      if (at(3)) over += note(R(3), 'commit the README with its scorecard', 'sand', 3);
+      over += note(LN(1), 'reads the newest eval file', 'violet', 0);
+      if (at(1)) over += note(LN(2), 'rewrites the block between markers', 'mint', 1);
+      if (at(2)) over += note(RN(1), 'checks sections, links, TODOs, keys', 'mint', 2);
+      if (at(3)) over += note(RN(2), 'commit the README with its scorecard', 'sand', 3);
       if (now(0) || now(3)) go('tt', 'f', 'msg');
       if (now(1) || now(3)) go('tp', 'n', 'msg', { delay: now(3) ? 1000 : 0 });
       if (now(2)) go('tp', 'n', 'back', { back: true });
     }
     if (s === 4) {
-      over += note(R(0), 'model card: use, limits, results', 'violet', 0);
-      if (at(1)) over += note(R(1), 'asks and acts at once: one path only', 'danger', 1);
-      if (at(2)) over += note(R(2), '"May have bugs": says nothing', 'danger', 2);
-      if (at(3)) over += note(R(3), 'a chatbot answer can bind the company', 'sand', 3);
+      over += note(LN(1), 'model card: use, limits, results', 'violet', 0);
+      if (at(1)) over += note(LN(2), 'asks and acts at once: one path only', 'danger', 1);
+      if (at(2)) over += note(RN(1), '"May have bugs": says nothing', 'danger', 2);
+      if (at(3)) over += note(RN(2), 'a chatbot answer can bind the company', 'sand', 3);
     }
     if (s === 5) {
-      over += note(R(0), 'a hand install never reaches the page', 'danger', 0);
-      if (at(1)) over += note(R(1), 'a new folder: follow Run it exactly', 'mint', 1);
-      if (at(2)) over += note(R(2), 'no keys until .envrc exists', 'sand', 2);
-      if (at(3)) over += note(R(3), 'a fresh AI chat explains it back', 'violet', 3);
+      over += note(LN(1), 'a hand install never reaches the page', 'danger', 0);
+      if (at(1)) over += note(LN(2), 'a new folder: follow Run it exactly', 'mint', 1);
+      if (at(2)) over += note(RN(1), 'no keys until .envrc exists', 'sand', 2);
+      if (at(3)) over += note(RN(2), 'a fresh AI chat explains it back', 'violet', 3);
       if (now(1) || now(2)) go('pc', 'c', 'req');
       if (now(3)) go('uc', 'r', 'req');
     }
@@ -3267,7 +3271,7 @@ Guardrails lower the risk. They do not stop prompt injection. The approval step 
   window.LESSON_STAGE = {
     id: 'w13d4', title: 'Write the README', level: 'Intermediate',
     legend: [['reader', '#f3b47f'], ['numbers', '#9fd28f'], ['check', '#efb041', 1], ['broken', '#e5534b', 1]],
-    viewBox: [-417, -176, 880, 365],
+    viewBox: [-552, -186, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

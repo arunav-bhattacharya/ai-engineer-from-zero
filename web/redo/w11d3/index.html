@@ -3233,11 +3233,11 @@ window.afzCprog = function (n, N, show) {
    All steps are iso. Notes are pills on free cells. Each step is a run of beats (content/w11d3.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
-  var T1 = { app: G.app(-168, 42), model: G.model(0, -42), docs: G.docs(-280, -14), tab: G.table(126, 21, 4, 2) };
-  var T2 = { tab: G.table(-196, 0, 4, 2), model: G.model(-56, -70), trays: G.trays(84, 0), docs: G.docs(-196, 98) };
-  var T3 = { model: G.model(0, 0), tab: G.table(-112, -56, 4, 2), scal: G.scales(-112, 56), form: G.form(112, 56) };
-  var T4 = { tab: G.table(-280, 56, 4, 2), app: G.app(-168, 0), vdb: G.vdb(-56, 56), model: G.model(56, 0), gauge: G.gauge(168, 56) };
-  var T5 = { base: G.model(-56, 0), a: G.brick(-196, -70, 3), b: G.brick(-196, 70, 3), c: G.brick(84, -70, 3), merged: G.model(84, 70) };
+  var T1 = { app: G.app(-28, 42), model: G.model(140, -42), docs: G.docs(-140, -14), tab: G.table(266, 21, 4, 2) };   // centred on the stage (x 67)
+  var T2 = { tab: G.table(-84, 0, 4, 2), model: G.model(56, -70), trays: G.trays(196, 0), docs: G.docs(-84, 98) };
+  var T3 = { model: G.model(56, 0), tab: G.table(-56, -56, 4, 2), scal: G.scales(-56, 56), form: G.form(168, 56) };
+  var T4 = { tab: G.table(-168, 56, 4, 2), app: G.app(-56, 0), vdb: G.vdb(56, 56), model: G.model(168, 0), gauge: G.gauge(280, 56) };
+  var T5 = { base: G.model(56, 0), a: G.brick(-84, -70, 3), b: G.brick(-84, 70, 3), c: G.brick(196, -70, 3), merged: G.model(196, 70) };
   var T6 = { tab: G.table(-168, 0, 4, 2), srv: G.server(-28, -70), dev: G.device(-28, 70), gpu: G.gpu(154, 63), lens: G.lens(210, -63), claim: G.form(294, -21) };
   var COL = 300;
   var STEPS = [
@@ -3257,7 +3257,8 @@ window.afzCprog = function (n, N, show) {
     items.forEach(function (t, i) { out += P({ x: x, y: y0 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
-  function col(items, on, from, d) { d = d || [0, 0]; return list(COL + d[0], -150 + d[1], items, on, from); }   // d: a step's own offset for its notes
+  // notes in two columns at the same distance either side of the stage centre (x 67): left ('L') or right, from row `from`
+  function side(items, on, s, from, y0) { return list(s === 'L' ? 134 - COL : COL, y0 === undefined ? -150 : y0, items, on, from); }
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
   function mover() {
     var pk = '', anims = [];
@@ -3279,9 +3280,9 @@ window.afzCprog = function (n, N, show) {
       D.Model({ x: T1.model.x, y: T1.model.y, mat: at(2) ? 'green' : 'blue', highlight: now(2) });
     var over = pill(T1.app, 'your app') + pill(T1.docs, 'your passages') + pill(T1.tab, 'your examples') +
       P({ x: T1.model.x, y: -108, text: at(2) ? 'the model: new weights' : 'the model: the same weights', tone: at(2) ? 'mint' : 'plain' });
-    over += col([['prompting: changes what you send', now(0) ? 'mint' : 'plain']], true, 0, [0, 42]);
-    if (at(1)) over += col([['RAG: changes what the model reads', now(1) ? 'mint' : 'plain']], now(1), 1, [0, 42]);
-    if (at(2)) over += col([['fine-tuning: changes the weights', 'mint']], now(2), 2, [0, 42]);
+    over += side([['prompting: changes what you send', now(0) ? 'mint' : 'plain']], true, 'L', 0, -136);
+    if (at(1)) over += side([['RAG: changes what the model reads', now(1) ? 'mint' : 'plain']], now(1), 'L', 1, -136);
+    if (at(2)) over += side([['fine-tuning: changes the weights', 'mint']], now(2), 'R', 0, -136);
     var m = mover();
     if (now(0)) { m.go('am', 'q', 'req'); m.go('am', 'a', 'back', { delay: 1200, back: true }); }
     if (now(1)) { m.go('da', 'p', 'msg'); m.go('am', 'q', 'req', { delay: 1200 }); m.go('am', 'a', 'back', { delay: 2400, back: true }); }
@@ -3301,9 +3302,9 @@ window.afzCprog = function (n, N, show) {
       D.Trays({ x: T2.trays.x, y: T2.trays.y, bins: [{ n: 2 }, { n: 3, hit: now(1) }, { n: 1 }, { n: 2 }, { n: 1 }, { n: 2 }], highlight: now(1) }) +
       D.Docs({ x: T2.docs.x, y: T2.docs.y, dim: now(2), highlight: now(2) });
     var over = pill(T2.tab, 'training examples') + pill(T2.model, 'the model', 'plain') + pill(T2.trays, 'six labels') + pill(T2.docs, 'a fee table', now(2) ? 'danger' : 'plain');
-    if (now(0)) over += col([['each example: a tiny push on every weight', 'sand'], ['hundreds or thousands of examples', 'plain']], true);
-    if (now(1)) over += col([['a label set in every example', 'mint'], ['the same push again and again: it stays', 'mint']], true);
-    if (now(2)) over += col([['a fee in only a few examples', 'danger'], ['a weak push: it blurs', 'danger'], ['no source to cite', 'danger']], true);
+    if (now(0)) over += side([['each example: a tiny push on every weight', 'sand']], true, 'L') + side([['hundreds or thousands of examples', 'plain']], true, 'R');
+    if (now(1)) over += side([['a label set in every example', 'mint']], true, 'L') + side([['the same push again and again: it stays', 'mint']], true, 'R');
+    if (now(2)) over += side([['a fee in only a few examples', 'danger']], true, 'L') + side([['a weak push: it blurs', 'danger'], ['no source to cite', 'danger']], true, 'R');
     var m = mover();
     m.go('tm', 'e1', 'mine', { duration: 1000 }); m.go('tm', 'e2', 'mine', { duration: 1000, delay: 450 }); m.go('tm', 'e3', 'mine', { duration: 1000, delay: 900 });
     if (now(1)) m.go('mt', 'l', 'back', { delay: 1400 });
@@ -3324,9 +3325,9 @@ window.afzCprog = function (n, N, show) {
       D.Form({ x: T3.form.x, y: T3.form.y, title: 'grader', rows: [{ mark: 'ok' }, { mark: 'bad' }, { mark: 'ok' }], highlight: now(2), dim: !now(2) });
     var over = pill(T3.model, 'the model') + P({ x: T3.tab.x - 40, y: -112, text: 'SFT: inputs with outputs', tone: now(0) ? 'mint' : 'plain' }) +
       pill(T3.scal, 'DPO: better and worse pairs', now(1) ? 'mint' : 'plain') + pill(T3.form, 'RFT: a grader', now(2) ? 'mint' : 'plain');
-    if (now(0)) over += col([['copies examples', 'mint'], ['labels, extraction, a big model copied', 'plain']], true, 0, [-56, 0]);
-    if (now(1)) over += col([['better: "Hi Sam, your $42.00 bill is due Friday."', 'mint'], ['worse: "PAY NOW!!"', 'danger'], ['use it for tone and style', 'plain']], true, 0, [-56, 0]);
-    if (now(2)) over += col([['the model tries, the grader scores', 'mint'], ['needs a precise idea of success', 'sand'], ['and some right tries already', 'sand']], true, 0, [-56, 0]);
+    if (now(0)) over += side([['copies examples', 'mint']], true, 'L') + side([['labels, extraction, a big model copied', 'plain']], true, 'R');
+    if (now(1)) over += side([['better: "Hi Sam, your $42.00 bill is due Friday."', 'mint']], true, 'L') + side([['worse: "PAY NOW!!"', 'danger'], ['use it for tone and style', 'plain']], true, 'R');
+    if (now(2)) over += side([['the model tries, the grader scores', 'mint']], true, 'L') + side([['needs a precise idea of success', 'sand'], ['and some right tries already', 'sand']], true, 'R');
     var m = mover();
     if (now(0)) { m.go('tm', 'e1', 'mine'); m.go('tm', 'e2', 'mine', { delay: 600 }); }
     if (now(1)) { m.go('sm', 'p1', 'back'); m.go('sm', 'p2', 'req', { delay: 600 }); }
@@ -3350,10 +3351,10 @@ window.afzCprog = function (n, N, show) {
       D.Gauge({ x: T4.gauge.x, y: T4.gauge.y, value: at(3) ? .85 : .45, highlight: now(3), dim: !at(3) });
     var over = pill(T4.tab, '1. eval set', now(0) ? 'mint' : 'plain') + pill(T4.app, '2. prompting', now(1) ? 'mint' : 'plain') +
       pill(T4.vdb, '3. RAG for facts', now(2) ? 'mint' : 'plain') + pill(T4.model, '4. fine-tune', now(3) ? 'mint' : 'plain') + pill(T4.gauge, 'a measured gap', now(3) ? 'danger' : 'plain');
-    if (now(0)) over += col([['no evals: no way to tell if it helped', 'danger']], true, 0, [0, 28]);
-    if (now(1)) over += col([['push prompting as far as it goes', 'mint'], ['this step also tests your evals', 'plain']], true, 0, [0, 28]);
-    if (now(2)) over += col([['facts missing? add RAG', 'mint'], ['facts change; passages update', 'plain']], true, 0, [0, 28]);
-    if (now(3)) over += col([['only for a clear gap:', 'sand'], ['cost, speed or consistency', 'sand'], ['then retrain when the base changes', 'plain']], true, 0, [0, 28]);
+    if (now(0)) over += list(67, -122, [['no evals: no way to tell if it helped', 'danger']], true);   // one note: centred above the chain
+    if (now(1)) over += side([['push prompting as far as it goes', 'mint']], true, 'L', 0, -122) + side([['this step also tests your evals', 'plain']], true, 'R', 0, -122);
+    if (now(2)) over += side([['facts missing? add RAG', 'mint']], true, 'L', 0, -122) + side([['facts change; passages update', 'plain']], true, 'R', 0, -122);
+    if (now(3)) over += side([['only for a clear gap:', 'sand'], ['cost, speed or consistency', 'sand']], true, 'L', 0, -122) + side([['then retrain when the base changes', 'plain']], true, 'R', 0, -122);
     var m = mover();
     if (now(0)) m.go('ta', 'c', 'mine');
     if (now(1)) m.go('ta', 'c', 'mine');
@@ -3377,11 +3378,11 @@ window.afzCprog = function (n, N, show) {
       D.Brick({ x: T5.b.x, y: T5.b.y, n: 3, mat: 'purple', label: 'receipts' }) +
       (at(2) ? D.Model({ x: T5.merged.x, y: T5.merged.y, mat: 'purple', highlight: true, enter: true }) : '');
     var over = pill(T5.base, 'one base model, frozen', 'plain', 14) + pill(T5.a, 'adapter: intents', pick ? 'mint' : 'plain') + pill(T5.b, 'adapter: receipts') + pill(T5.c, 'adapter: tone');
-    if (now(0)) over += col([['an adapter: a small file of trained numbers', 'mint'], ['each one ships and rolls back alone', 'plain']], true);
-    if (now(1)) over += col([['each request names its task', 'mint'], ['the server picks that adapter', 'mint']], true);
+    if (now(0)) over += side([['an adapter: a small file of trained numbers', 'mint']], true, 'L') + side([['each one ships and rolls back alone', 'plain']], true, 'R');
+    if (now(1)) over += side([['each request names its task', 'mint']], true, 'L') + side([['the server picks that adapter', 'mint']], true, 'R');
     if (at(2)) {
       over += pill(T5.merged, 'merged model', 'violet');
-      over += col([['base 0.50, A +0.03, B -0.02', 'sand'], ['the merge stores 0.51', 'violet'], ['score every task on its own eval', 'danger']], true);
+      over += side([['base 0.50, A +0.03, B -0.02', 'sand'], ['the merge stores 0.51', 'violet']], true, 'L') + side([['score every task on its own eval', 'danger']], true, 'R');
     }
     var m = mover();
     if (now(0)) { m.go('a', 'w1', 'mine'); m.go('b', 'w2', 'mine', { delay: 400 }); m.go('c', 'w3', 'mine', { delay: 800 }); }

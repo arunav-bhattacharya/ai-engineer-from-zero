@@ -3579,13 +3579,16 @@ Why a fix and guards?
    Step 4: your code <-(V)-> the model, and your code -(U)-> the repeat guard (a gate) -(U)-> the status tool. The tool
    returns None with no error flag, so the model asks again; the fix is a structured error, then guards in code.
    Step 5: your code -(U)-> the drill log. Four drills: retry 8 min, retriever 10, tool loop 12, eval check 8.
+   The picture is a mirror about the stage centre line x = -112 (the test and the interviewer): you mirror your code, the
+   task mirrors the model and the review gate, the time box mirrors the repeat guard and the drill log, all 8 cells from
+   their hubs; the assistant and the status tool stand 6 cells further out. Notes stand in two columns at x = -112 ± 295.
    All steps are iso. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var O = {
     spec: G.docs(-336, -56), clock: G.stopwatch(-336, 56), you: G.person(-224, 0), tests: G.form(-112, -56),
     boss: G.person(-112, 56), code: G.app(0, 0),
-    ai: G.model(112, -56), asst: G.model(168, -84), review: G.gate(84, -42), guard: G.gate(98, 49), tool: G.tool(196, 98), log: G.ledger(112, 56)
+    ai: G.model(112, -56), asst: G.model(196, -98), review: G.gate(112, -56), guard: G.gate(112, 56), tool: G.tool(196, 98), log: G.ledger(112, 56)
   };
   var STEPS = [
     { t: 'Four formats', short: 'Read, test, build, verify', sec: 0 },
@@ -3602,8 +3605,8 @@ Why a fix and guards?
     items.forEach(function (t, i) { out += P({ x: x, y: y0 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
-  function left(items, on, from) { return list(-250, -160, items, on, from); }
-  function right(items, on, from) { return list(220, -160, items, on, from); }
+  function left(items, on, from) { return list(-407, -160, items, on, from); }
+  function right(items, on, from) { return list(183, -160, items, on, from); }
   function mover() {
     var pk = '', anims = [];
     return {
@@ -3665,29 +3668,29 @@ Why a fix and guards?
     }).join('');
     var nm = function (k, text, dy) { return P({ x: O[k].x, y: dy != null ? O[k].y + dy : G.under(O[k]), text: text, tone: hi[k] ? 'mint' : 'plain' }); };
     var side = function (k, text) { return P({ x: O[k].x + 84, y: O[k].y, text: text, tone: hi[k] ? 'mint' : 'plain' }); };
-    if (s === 2) over += P({ x: O.asst.x + 84, y: O.asst.y, text: 'assistant', tone: hi.ai ? 'mint' : 'plain' }) + P({ x: O.review.x + 88, y: O.review.y + 26, text: 'your review', tone: hi.review ? 'mint' : 'plain' });
-    if (s === 3) over += side('ai', 'the model') + nm('tool', 'get_status') +
-      P({ x: O.guard.x, y: O.guard.y + 46, text: b === 2 ? 'call 3: STOPPED' : 'repeat guard', tone: b === 2 ? 'danger' : hi.guard ? 'mint' : 'plain' });
+    if (s === 2) over += P({ x: O.asst.x + 74, y: O.asst.y + 14, text: 'assistant', tone: hi.ai ? 'mint' : 'plain' }) + P({ x: O.review.x + 88, y: O.review.y + 26, text: 'your review', tone: hi.review ? 'mint' : 'plain' });
+    if (s === 3) over += side('ai', 'the model') + P({ x: O.tool.x + 70, y: O.tool.y + 16, text: 'get_status', tone: hi.tool ? 'mint' : 'plain' }) +
+      P({ x: O.guard.x - 14, y: O.guard.y + 46, text: b === 2 ? 'call 3: STOPPED' : 'repeat guard', tone: b === 2 ? 'danger' : hi.guard ? 'mint' : 'plain' });
     if (s === 4) over += nm('log', 'drill log');
 
     var m = mover();
     if (s === 0) {
-      over += right([['multi-file, with an assistant', 'violet']], now(0));
+      over += left([['multi-file, with an assistant', 'violet']], now(0));
       if (now(0)) m.go('specyou', 't', 'req');
-      if (at(1)) over += right([['progressive spec: 4 levels', 'violet']], now(1), 1);
-      if (at(2)) over += right([['applied AI: an agent that loops', 'violet'], ['practical: parse input, apply rules', 'violet']], now(2), 2);
+      if (at(1)) over += left([['progressive spec: 4 levels', 'violet']], now(1), 1);
+      if (at(2)) over += right([['applied AI: an agent that loops', 'violet'], ['practical: parse input, apply rules', 'violet']], now(2));
     }
     if (s === 1) {
-      over += right([['1. read the task · 2. say it back', 'violet']], now(0));
+      over += left([['1. read the task · 2. say it back', 'violet']], now(0));
       if (now(0)) m.go('specyou', 't', 'req');
-      if (at(1)) over += right([['3. one test · 4. build small', 'violet']], now(1), 1);
+      if (at(1)) over += right([['3. one test · 4. build small', 'violet']], now(1));
       if (now(1)) { m.go('youtests', 'y', 'mine'); m.go('testscode', 'y2', 'mine', { delay: 1100 }); }
-      if (at(2)) over += right([['5. verify · 6. talk out loud', 'violet']], now(2), 2) +
+      if (at(2)) over += right([['5. verify · 6. talk out loud', 'violet']], now(2), 1) +
         enterG(now(2), D.Say({ x: -330, y: 132, text: 'First I test one retry.', from: 'person', tail: 'tr', max: 200 }));
       if (now(2)) { m.go('testscode', 'r', 'back', { back: true }); m.go('youboss', 'v', 'mine'); }
     }
     if (s === 2) {
-      over += enterG(now(0), D.Say({ x: 60, y: -124, text: 'from mcp.server.fastmcp import FastMCP', from: 'bot', tail: 'br', max: 230 }));
+      over += enterG(now(0), D.Say({ x: -55, y: -143, text: 'from mcp.server.fastmcp import FastMCP', from: 'bot', tail: 'br', max: 230 }));
       if (now(0)) m.go('air', 'c', 'mine');
       if (at(1)) over += right([['mcp 2.x: FastMCP is now MCPServer', 'danger']], now(1));
       if (at(2)) over += left([['read every line · check the version', 'mint']], now(2));
@@ -3696,14 +3699,14 @@ Why a fix and guards?
     if (s === 3) {
       over += enterG(now(0), D.Say({ x: 220, y: -150, text: 'get_status PAY-0042', from: 'bot', tail: 'bl', max: 200 }));
       if (now(0)) { m.go('ca', 'q', 'req', { back: true }); m.go('cg', 'q2', 'req', { delay: 1100 }); m.go('gt', 'q3', 'req', { delay: 2000 }); }
-      over += P({ x: O.tool.x + 40, y: O.tool.y - 48, text: at(1) ? 'error: list the payments' : 'None, no error flag', tone: at(1) ? 'mint' : 'sand' });
+      over += P({ x: O.tool.x + 4, y: O.tool.y - 98, text: at(1) ? 'error: list the payments' : 'None, no error flag', tone: at(1) ? 'mint' : 'sand' });
       if (now(1)) m.go('gt', 'e', 'back', { back: true });
       if (at(2)) over += left([['step cap · repeat check · token budget', 'mint']], now(2));
     }
     if (s === 4) {
-      over += right([['retry wrapper · 8 min', 'violet'], ['tiny retriever · 10 min', 'violet'], ['tool loop · 12 min', 'violet'], ['eval check · 8 min', 'violet']], now(0));
+      over += left([['retry wrapper · 8 min', 'violet'], ['tiny retriever · 10 min', 'violet']], now(0)) + right([['tool loop · 12 min', 'violet'], ['eval check · 8 min', 'violet']], now(0));
       if (now(1)) m.go('testscode', 'r', 'back', { back: true });
-      if (at(2)) over += left([['then read the model answer', 'mint']], now(2));
+      if (at(2)) over += right([['then read the model answer', 'mint']], now(2), 2);
       if (now(2)) m.go('cl', 'w', 'mine');
     }
     return { links: links, ents: ents, packets: m.pk(), over: over, anims: m.anims,
@@ -3723,7 +3726,7 @@ Why a fix and guards?
   window.LESSON_STAGE = {
     id: 'w14d5', title: 'Coding drill', level: 'Intermediate',
     legend: [['a request', '#f3b47f'], ['your code', '#b79ce6'], ['a result', '#9fd28f']],
-    viewBox: [-470, -196, 880, 365],
+    viewBox: [-552, -200, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

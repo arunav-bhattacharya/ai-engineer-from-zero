@@ -3209,19 +3209,22 @@ bot&amp;gt; Your payment is scheduled.
 })();
 </script>
 <script>/* w08d9 · LangGraph hands-on: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   The agent node (the model) sits where two axis lines cross. The customer is 12 cells up the -U line, with route (a signpost)
-   halfway, at 6 cells. Tools sit 7 cells along V, approve (a gate) 7 cells along U, and check (a funnel) 7 cells along -V.
+   The agent node (the model) sits where two axis lines cross. The customer is 10 cells up the -U line, with route (a signpost)
+   halfway, at 5 cells (the shortest run that keeps both arrows visible, nearest to the 7 cells of tools, its mirror).
+   Tools sit 7 cells along V, approve (a gate) 7 cells along U, and check (a funnel) 7 cells along -V, the mirror of approve.
    approve reaches tools with one bend along the axes, at (140, 0), so agent, tools, the bend and approve make a diamond.
    No layout can drop that bend: agent, tools and approve link in a triangle, and three points cannot link pairwise
    along only two axis directions. The checkpointer (a ledger) stands below the graph: a row per save.
-   A step that ends with no bubble puts its last note where the bubbles stand (LN0).
+   Bubbles stand in a column top left (x 56 - 256) and notes in its mirror top right (x 56 + 256), from the bubble's row;
+   a step that ends with no bubble puts its last note where the bubbles stand (LN0).
    Each step is a run of beats (content/w08d9.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { user: G.person(-224, -84), route: G.signpost(-140, -42), agent: G.model(-56, 0), tools: G.tool(42, -49),
+  var O = { user: G.person(-196, -70), route: G.signpost(-126, -35), agent: G.model(-56, 0), tools: G.tool(42, -49),
     approve: G.gate(42, 49), check: G.funnel(-154, 49), ck: G.ledger(-56, 112) };
-  var USER_SAY = { x: -200, y: -146 }, BOT_SAY = { x: -200, y: -138 }, ROUTE_NAME = { x: -212, y: -4 }, LN0 = { x: -200, y: -152 };   // the two bubbles never show at once
-  var R = function (i) { return { x: 300, y: -74 + i * 34 }; };   // the right column of notes
+  var C = 56, LX = C - 256, RX = C + 256;
+  var USER_SAY = { x: LX, y: -146 }, BOT_SAY = { x: LX, y: -138 }, ROUTE_NAME = { x: -198, y: 3 }, LN0 = { x: LX, y: -150 };   // the two bubbles never show at once
+  var R = function (i) { return { x: RX, y: -150 + i * 28 }; };   // the right column of notes, the mirror of the bubbles
   var STEPS = [
     { t: 'State in a list dies with the process', short: 'The graph', sec: 0 },
     { t: 'A graph is state, nodes and edges', short: 'Threads', sec: 1 },
@@ -3349,7 +3352,7 @@ bot&amp;gt; Your payment is scheduled.
   window.LESSON_STAGE = {
     id: 'w08d9', title: 'LangGraph hands-on', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['tool call', '#efb041', 1], ['state update', '#b79ce6'], ['refused or lost', '#e5534b', 1]],
-    viewBox: [-385, -180, 880, 365],
+    viewBox: [-384, -180, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -3088,10 +3088,10 @@ window.afzCprog = function (n, N, show) {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var A = { app: G.app(-196, 0), srv: G.server(-56, -70), dev: G.device(-28, 84), hub: G.globe(112, 14),
     coA: G.coins(56, -14, 3), coB: G.coins(112, 14, 3) };
-  var L3 = { model: G.model(-266, -35), gate: G.gate(-168, 14), prod: G.app(-70, -35), coins: G.coins(28, -84, 2), lic: G.form(-266, 63) };
-  var GP = { pod: G.podium(-168, -14), tab: G.table(-70, 35, 4, 2), hour: G.hourglass(70, -63) };
-  var CH = { tab: G.table(-252, 0, 4, 2), mo: G.model(-140, -56), mc: G.model(-140, 56), scal: G.scales(-28, 0), form: G.form(84, 56) };
-  var COL = 300, LOW = { x: -236, y: 140 };
+  var L3 = { model: G.model(-140, -28), gate: G.gate(-42, 21), prod: G.app(56, -28), coins: G.coins(154, -77, 2), lic: G.form(-140, 70) };   // the chain, centred
+  var GP = { pod: G.podium(-56, 42), tab: G.table(42, 91, 4, 2), hour: G.hourglass(182, -7) };   // centred, under the notes
+  var CH = { tab: G.table(-112, 14, 4, 2), mo: G.model(0, -42), mc: G.model(0, 70), scal: G.scales(112, 14), form: G.form(224, 70) };   // centred, under the notes
+  var COL = 300, LCOL = -250;   // the two note columns, 275 px either side of the stage centre (x 25)
   var STEPS = [
     { t: 'Two ways to get a model', short: 'Open source', sec: 0 },
     { t: 'Open weights and open source', short: 'License', sec: 1 },
@@ -3104,11 +3104,12 @@ window.afzCprog = function (n, N, show) {
 
   function enterG(on, svg) { return '<g class="' + (on ? 'ido-enter' : '') + '">' + svg + '</g>'; }
   function pill(o, text, tone, extra) { return P({ x: o.x, y: G.under(o, extra), text: text, tone: tone || 'plain' }); }
-  function col(items, on, from, dx) {   // dx: a step whose notes are wide moves its column left
-    var out = '';
-    items.forEach(function (t, i) { out += P({ x: COL + (dx || 0), y: -150 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
+  function side(items, on, s, from, y0) {   // notes in the left ('L') or right column, 30 px apart from row `from`
+    var out = '', x = s === 'L' ? LCOL : COL;
+    items.forEach(function (t, i) { out += P({ x: x, y: (y0 === undefined ? -150 : y0) + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
+
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
 
   // Steps 1 and 5: your app, the vendor's server and your laptop
@@ -3135,16 +3136,16 @@ window.afzCprog = function (n, N, show) {
     var pk = '', anims = [];
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
-      over += enterG(now(0), P({ x: -56, y: -150, text: 'you never see the model itself', tone: 'sand' }));
-      if (at(1)) over += enterG(now(1), P({ x: 274, y: 40, text: 'a file of numbers: about 4 billion', tone: 'violet' }));
-      if (at(2)) over += enterG(now(2), P({ x: LOW.x, y: LOW.y, text: 'whoever holds the weights can run the model', tone: 'mint' }));
+      over += side([['you never see the model itself', 'sand']], now(0), 'L');
+      if (at(1)) over += side([['a file of numbers: about 4 billion', 'violet']], now(1), 'R');
+      if (at(2)) over += side([['whoever holds the weights can run the model', 'mint']], now(2), 'R', 1);
       if (now(0)) { go('as', 'q', 'req'); go('as', 'a', 'back', { delay: 1300, back: true }); }
       if (now(1)) { go('hd', 'w', 'write', { duration: 1500 }); go('ad', 'q', 'req', { delay: 1500 }); go('ad', 'a', 'back', { delay: 2800, back: true }); }
       if (now(2)) { go('ad', 'q', 'req'); go('as', 'q2', 'req'); }
     } else {
-      if (at(0)) over += enterG(now(0), P({ x: LOW.x, y: LOW.y, text: 'nothing leaves your machine', tone: 'mint' }) + P({ x: -250, y: -100, text: 'vendor logs: up to 30 days', tone: 'sand' }));
-      if (at(1)) over += col([['API: the bill grows with every token', 'sand'], ['GPU: the same each month', 'mint'], ['plus the work to keep it healthy', 'danger']], now(1));
-      if (at(2)) over += enterG(now(2), P({ x: -40, y: -150, text: 'fine-tuned GPT-4.x: shut down in January 2027', tone: 'danger' }) + P({ x: 230, y: 158, text: 'weights that you hold stay', tone: 'mint' }));
+      if (at(0)) over += side([['vendor logs: up to 30 days', 'sand'], ['nothing leaves your machine', 'mint']], now(0), 'L');
+      if (at(1)) over += side([['API: the bill grows with every token', 'sand'], ['GPU: the same each month', 'mint'], ['plus the work to keep it healthy', 'danger']], now(1), 'R');
+      if (at(2)) over += side([['fine-tuned GPT-4.x: shut down in January 2027', 'danger']], now(2), 'L', 2) + side([['weights that you hold stay', 'mint']], now(2), 'R', 3);
       if (now(0)) { go('ad', 'q', 'req'); go('as', 'q2', 'req'); }
       if (now(1)) { go('sc', 'c1', 'slow', { duration: 1100 }); go('sc', 'c2', 'slow', { duration: 1100, delay: 900 }); go('dc', 'c3', 'slow', { duration: 1100 }); }
       if (now(2)) go('ad', 'q', 'req');
@@ -3164,12 +3165,12 @@ window.afzCprog = function (n, N, show) {
       { name: gone ? 'data information: not shipped' : 'data information', mat: gone ? 'slab' : 'purple', tone: gone ? 'danger' : 'plain' }
     ];
     var ents = D.Form({ x: 126, y: -63, title: 'OSI 1.0', rows: [{ mark: 'ok' }, { mark: 'ok' }, { mark: 'ok' }, { mark: 'ok' }], highlight: now(0), enter: now(0) });
-    if (at(1)) ents = D.Stack({ x: -230, y: -110, hu: 40, hv: 40, t: 10, gap: 24, layers: layers, hot: gone ? 0 : null, side: 'right', enter: now(1) }) + ents;
+    if (at(1)) ents = D.Stack({ x: -230, y: 40, hu: 40, hv: 40, t: 10, gap: 24, layers: layers, hot: gone ? 0 : null, side: 'right', enter: now(1) }) + ents;
     var over = '';
     over += P({ x: 126, y: G.under(G.form(126, -63)), text: 'Open Source AI Definition 1.0', tone: now(0) ? 'mint' : 'plain' });
-    over += col([['use it for any purpose', 'mint'], ['study how it works', 'mint'], ['change it', 'mint'], ['share it', 'mint']], now(0));
-    if (at(1)) over += enterG(now(1), P({ x: -180, y: 120, text: 'open source AI: all three parts, under approved terms', tone: 'sand' }));
-    if (at(2)) over += enterG(now(2), P({ x: 120, y: 150, text: 'like a compiled program with no source', tone: 'mint' }));
+    over += side([['use it for any purpose', 'mint'], ['study how it works', 'mint']], now(0), 'L', 0, -110) + side([['change it', 'mint'], ['share it', 'mint']], now(0), 'R', 0, -110);
+    if (at(1)) over += side([['open source AI: all three parts, under approved terms', 'sand']], now(1), 'L', 2, -110);
+    if (at(2)) over += side([['like a compiled program with no source', 'mint']], now(2), 'R', 2, -110);
     return { links: '', ents: ents, packets: '', over: over, anims: [],
       label: 'A stack of three slabs: data information at the bottom, code in the middle, and the weights on top. Beside it, a form lists the four freedoms of the Open Source AI Definition: use, study, change and share. An open-weights model ships only the top slab, the weights.' };
   }
@@ -3191,11 +3192,11 @@ window.afzCprog = function (n, N, show) {
       D.Gate({ x: L3.gate.x, y: L3.gate.y, state: closed ? 'closed' : 'open', highlight: closed }) +
       D.App({ x: L3.prod.x, y: L3.prod.y, label: 'product', dim: closed }) +
       D.Coins({ x: L3.coins.x, y: L3.coins.y, stacks: [4, 7], dim: closed });
-    var over = pill(L3.model, 'open-weights model') + pill(L3.gate, 'license check', closed ? 'danger' : 'plain') + P({ x: L3.prod.x, y: -96, text: 'your paid product' }) +
+    var over = pill(L3.model, 'open-weights model') + pill(L3.gate, 'license check', closed ? 'danger' : 'plain') + P({ x: L3.prod.x, y: L3.prod.y - 61, text: 'your paid product' }) +
       pill(L3.coins, 'revenue') + pill(L3.lic, b === 0 ? 'Apache 2.0 or MIT' : b === 1 ? 'Llama 4 Community License' : 'non-commercial', b === 2 ? 'danger' : 'violet');
-    if (now(0)) over += col([['permissive: use, change and sell', 'mint'], ['keep the license and copyright notices', 'sand']], true);
-    if (now(1)) over += col([['above 700 million monthly users: ask Meta', 'sand'], ['show "Built with Llama"', 'sand'], ['model names start with "Llama"', 'sand']], true);
-    if (now(2)) over += col([['the download worked', 'mint'], ['a paid product: not allowed', 'danger']], true);
+    if (now(0)) over += side([['permissive: use, change and sell', 'mint']], true, 'L') + side([['keep the license and copyright notices', 'sand']], true, 'R');
+    if (now(1)) over += side([['above 700 million monthly users: ask Meta', 'sand']], true, 'L') + side([['show "Built with Llama"', 'sand'], ['model names start with "Llama"', 'sand']], true, 'R');
+    if (now(2)) over += side([['the download worked', 'mint']], true, 'L') + side([['a paid product: not allowed', 'danger']], true, 'R');
     var pk = '', anims = [];
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1200 }, o || {})]); };
     go('mg', 'w', 'write');
@@ -3212,12 +3213,12 @@ window.afzCprog = function (n, N, show) {
     var ents = D.Podium({ x: GP.pod.x, y: GP.pod.y, highlight: now(1) }) + D.Hourglass({ x: GP.hour.x, y: GP.hour.y, highlight: now(0) }) +
       (at(2) ? D.Table({ x: GP.tab.x, y: GP.tab.y, rows: 4, cols: 2, status: ['ok', 'ok', 'bad', 'ok'], highlight: true, enter: now(2) }) : '');
     var over = pill(GP.pod, 'leaderboard', now(1) ? 'mint' : 'plain') + pill(GP.hour, 'about 4 months behind', now(0) ? 'mint' : 'plain');
-    over += enterG(now(0), P({ x: 70, y: -140, text: 'Epoch AI, May 2026: open trails closed', tone: 'sand' }));
-    if (at(1)) over += enterG(now(1), P({ x: -168, y: -52, text: 'top closed: 58', tone: 'violet' }) + P({ x: -290, y: 0, text: 'top open: 46', tone: 'sand' }) + P({ x: -188, y: -100, text: 'Intelligence Index, October 2026', tone: 'plain' }));
+    over += side([['Epoch AI, May 2026: open trails closed', 'sand']], now(0), 'L');
+    if (at(1)) over += enterG(now(1), P({ x: GP.pod.x, y: GP.pod.y - 38, text: 'top closed: 58', tone: 'violet' }) + P({ x: GP.pod.x - 122, y: GP.pod.y + 14, text: 'top open: 46', tone: 'sand' }) + P({ x: GP.pod.x - 20, y: GP.pod.y - 86, text: 'Intelligence Index, October 2026', tone: 'plain' }));
     if (at(2)) {
       over += pill(GP.tab, 'your eval decides', 'mint');
-      over += col([['weak spot: long context', 'danger'], ['weak spot: context inside agents', 'danger'], ['weak spot: tests unlike the training data', 'danger']], now(2), 2, -28);
-      over += enterG(now(2), P({ x: 132, y: 150, text: 'narrow jobs: the gap often does not matter', tone: 'mint' }));
+      over += side([['weak spot: long context', 'danger'], ['weak spot: context inside agents', 'danger'], ['weak spot: tests unlike the training data', 'danger']], now(2), 'R');
+      over += side([['narrow jobs: the gap often does not matter', 'mint']], now(2), 'L', 1);
     }
     var pk = '', anims = [];
     if (now(2)) { pk += K({ id: 'h', kind: 'mine' }); anims.push(['pt', 'h', { duration: 1300 }]); }
@@ -3238,12 +3239,12 @@ window.afzCprog = function (n, N, show) {
       D.Model({ x: CH.mo.x, y: CH.mo.y, mat: 'green' }) + D.Model({ x: CH.mc.x, y: CH.mc.y, mat: 'blue' }) +
       D.Scales({ x: CH.scal.x, y: CH.scal.y, tilt: 0, left: 'green', right: 'blue', highlight: now(1) }) +
       (at(2) ? D.Form({ x: CH.form.x, y: CH.form.y, title: 'decision', rows: [{ label: 'data' }, { label: 'license' }, { label: 'cost' }], highlight: true, enter: now(2) }) : '');
-    var over = P({ x: CH.tab.x, y: -46, text: '20 to 50 real cases', tone: now(0) ? 'mint' : 'plain' }) + pill(CH.mo, 'open model, local', 'plain', 4) + pill(CH.mc, 'closed model, API', 'plain', 4) +
+    var over = P({ x: CH.tab.x, y: CH.tab.y - 46, text: '20 to 50 real cases', tone: now(0) ? 'mint' : 'plain' }) + pill(CH.mo, 'open model, local', 'plain', 4) + pill(CH.mc, 'closed model, API', 'plain', 4) +
       pill(CH.scal, 'compare', now(1) ? 'mint' : 'plain');
-    if (at(1)) over += col([['accuracy on your cases', 'mint'], ['seconds per request', 'mint'], ['cost per 1,000 requests', 'mint'], ['then: hosting, on-call time, license review', 'sand']], now(1), 0, -28);
+    if (at(1)) over += side([['accuracy on your cases', 'mint'], ['seconds per request', 'mint']], now(1), 'L', 1) + side([['cost per 1,000 requests', 'mint'], ['then: hosting, on-call time, license review', 'sand']], now(1), 'R', 1);
     if (at(2)) {
       over += pill(CH.form, 'decision note');
-      over += enterG(now(2), P({ x: -150, y: -150, text: 'example prices: they meet at about 3 million messages a month', tone: 'sand' }) + P({ x: 230, y: 158, text: 'many teams use both, behind llm.py', tone: 'mint' }));
+      over += enterG(now(2), P({ x: 25, y: -150, text: 'example prices: they meet at about 3 million messages a month', tone: 'sand' })) + side([['many teams use both, behind llm.py', 'mint']], now(2), 'R', 3);   // the wide note: centred above the hub
     }
     var pk = '', anims = [];
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1200 }, o || {})]); };

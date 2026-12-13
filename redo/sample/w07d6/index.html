@@ -3282,7 +3282,9 @@ faithfulness = 1/2 = 0.5
    In step 5 an LLM that writes questions stands where the customer stood, fed by your chunks on the U line.
    Step 4 ("Read the two scores") is the one flat step: a Flowchart (grid: false). Two questions in a row give
    four outcomes (3 or more branches), which iso pills cannot show as clearly.
-   Notes are pills on free cells; the column on the right lists numbers and rules.
+   The search and the answer mirror each other about x = 0. The column on the right lists numbers and rules (x 300), and
+   the customer's bubble mirrors it top left (x -300); the notes stand on the centre line, one over the chain, one below.
+   The viewBox sits 4 px left of that line, so the name of your chunks (step 6) stays 6 px inside the stage.
    Each step is a run of beats (content/w07d6.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -3291,7 +3293,7 @@ faithfulness = 1/2 = 0.5
     model: G.model(28, -84), form: G.form(168, -14), tab: G.table(-56, 70, 4, 2), scal: G.scales(280, 42)
   };
   // free cells for notes and bubbles (checked against every object's outline)
-  var TOP = { x: 0, y: -158 }, TOP2 = { x: 14, y: -126 }, LOW = { x: -80, y: 160 }, COL = 312, BUB = { x: -298, y: -150 };
+  var TOP2 = { x: 0, y: -126 }, LOW = { x: 0, y: 155 }, COL = 300, BUB = { x: -COL, y: -150 };
   var STEPS = [
     { t: 'Two halves, two scores', short: 'Four numbers', sec: 0 },
     { t: 'Four retrieval numbers', short: 'Faithful', sec: 1 },
@@ -3311,13 +3313,13 @@ faithfulness = 1/2 = 0.5
   var FLOW = {
     idp: 'fe',
     nodes: [
-      { id: 'r', kind: 'ask', x: 0, y: -122, text: 'Retrieval good?' },
-      { id: 'a1', kind: 'ask', x: -220, y: -14, text: 'Answer good?' },
-      { id: 'a2', kind: 'ask', x: 220, y: -14, text: 'Answer good?' },
-      { id: 'k', kind: 'end', x: -336, y: 104, text: 'Keep it as a regression guard', mat: 'green', maxW: 130 },
-      { id: 'p', kind: 'end', x: -104, y: 104, text: 'Fix the prompt\nor the model', mat: 'purple', maxW: 130 },
-      { id: 'h', kind: 'end', x: 104, y: 104, text: 'Hidden failure:\nfrom memory', mat: 'red', maxW: 130 },
-      { id: 's', kind: 'end', x: 336, y: 104, text: 'Fix search first', mat: 'red', maxW: 130 }
+      { id: 'r', kind: 'ask', x: -4, y: -122, text: 'Retrieval good?' },
+      { id: 'a1', kind: 'ask', x: -224, y: -14, text: 'Answer good?' },
+      { id: 'a2', kind: 'ask', x: 216, y: -14, text: 'Answer good?' },
+      { id: 'k', kind: 'end', x: -340, y: 104, text: 'Keep it as a regression guard', mat: 'green', maxW: 130 },
+      { id: 'p', kind: 'end', x: -108, y: 104, text: 'Fix the prompt\nor the model', mat: 'purple', maxW: 130 },
+      { id: 'h', kind: 'end', x: 100, y: 104, text: 'Hidden failure:\nfrom memory', mat: 'red', maxW: 130 },
+      { id: 's', kind: 'end', x: 332, y: 104, text: 'Fix search first', mat: 'red', maxW: 130 }
     ],
     edges: [
       { from: 'r', to: 'a1', label: 'yes' }, { from: 'a1', to: 'k', label: 'yes' }, { from: 'a1', to: 'p', label: 'no' },
@@ -3329,8 +3331,8 @@ faithfulness = 1/2 = 0.5
   var FLOW_RUN = [[0, 1], [0, 2], [3, 4], [3, 5]];  // the edges a score packet runs in each beat
   function flow(b) {
     var o = Object.assign({ upto: FLOW_UPTO[b], hot: FLOW_HOT[b], dim: FLOW_DIM[b] }, FLOW);
-    var over = '<g class="' + (b === 0 ? 'ido-enter' : '') + '">' + P({ x: -270, y: -166, text: 'each case: a retrieval score and an answer score', tone: 'sand' }) + '</g>';
-    if (b === 3) over += '<g class="ido-enter">' + P({ x: 0, y: 160, text: 'unsure? start with retrieval: cheaper, often the real cause', tone: 'mint' }) + '</g>';
+    var over = '<g class="' + (b === 0 ? 'ido-enter' : '') + '">' + P({ x: -274, y: -166, text: 'each case: a retrieval score and an answer score', tone: 'sand' }) + '</g>';
+    if (b === 3) over += '<g class="ido-enter">' + P({ x: -4, y: 160, text: 'unsure? start with retrieval: cheaper, often the real cause', tone: 'mint' }) + '</g>';
     var pk = '', anims = [];
     FLOW_RUN[b].forEach(function (e, i) { pk += K({ id: 'f' + i, kind: 'mine' }); anims.push(['fe' + e, 'f' + i, { duration: 1100, delay: i * 1100 }]); });
     return { grid: false, links: '', ents: D.Flowchart(o), packets: pk, over: over, anims: anims,
@@ -3376,7 +3378,8 @@ faithfulness = 1/2 = 0.5
     // name pills
     var pill = function (o, text, key, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || (hi[key] ? 'mint' : 'plain') }); };
     var over = (syn ? P({ x: O.wr.x + 88, y: O.wr.y - 36, text: 'LLM: writes questions', tone: 'violet' }) + pill(O.docs, 'your chunks', 'docs') : pill(O.cust, 'Customer', 'cust')) +
-      pill(O.vdb, 'search', 'vdb') + pill(O.model, dimAns ? 'not needed here' : 'LLM', 'model', dimAns ? 'plain' : null) + pill(O.form, claims ? 'claims in the answer' : 'answer', 'form');
+      // the VectorDB drawing reaches about 10 px lower than geo.under allows for: its name goes 10 px lower
+      P({ x: O.vdb.x, y: G.under(O.vdb, 10), text: 'search', tone: hi.vdb ? 'mint' : 'plain' }) + pill(O.model, dimAns ? 'not needed here' : 'LLM', 'model', dimAns ? 'plain' : null) + pill(O.form, claims ? 'claims in the answer' : 'answer', 'form');
     if (hasScores) {
       over += pill(O.tab, syn ? 'recall@4 on your set' : 'retrieval: top 4 chunks', 'tab');
       over += pill(O.scal, 'answer: faithfulness', 'scal');
@@ -3456,7 +3459,7 @@ faithfulness = 1/2 = 0.5
   window.LESSON_STAGE = {
     id: 'w07d6', title: 'Evaluating RAG', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['chunk', '#efb041', 1], ['answer', '#9fd28f'], ['score', '#b79ce6']],
-    viewBox: [-440, -190, 880, 365],
+    viewBox: [-444, -190, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();
