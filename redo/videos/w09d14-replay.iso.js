@@ -59,7 +59,7 @@
   function floorNames(o) {
     var t = o.text || {}, tn = o.tone || {};
     var s = o.inputs ? name(F.inp, t.inp || 'Plan inputs', tn.inp) : name(F.gate, t.gate || 'Runner', tn.gate);
-    s += above(F.find, t.find || 'find', tn.find, 30) + above(F.reqs, t.reqs || 'Payment requests', tn.reqs, 30) +
+    s += above(F.find, t.find || 'find', tn.find, 48) + above(F.reqs, t.reqs || 'Payment requests', tn.reqs, 30) +
       name(F.prop, t.prop || 'propose', tn.prop) + name(F.bal, t.bal || 'balance', tn.bal) + name(F.note, t.note || 'notify', tn.note) +
       name(F.user, t.user || 'User', tn.user);
     return s;
@@ -161,7 +161,7 @@
       var SW = G.stopwatch(CLK.x, CLK.y);
       var ents = floorEnts(fl({ hi: { bal: lt >= L[1] && lt < f(1, .5), prop: lt >= L[0] && lt < L[1], reqs: lt >= f(1, .5) && lt < L[3] }, dim: { prop: lt >= L[1], note: true, user: false } })) +
         D.Stopwatch({ x: SW.x, y: SW.y, value: .999 });
-      var over = floorNames({ text: { gate: 'Checker: passed', bal: 'balance: cancelled', prop: 'propose: after balance', reqs: lt >= f(1, .5) ? 'Payment requests: none' : 'Payment requests', note: 'notify: not run' },
+      var over = floorNames({ text: { gate: 'Checker: passed', bal: 'balance: cancelled', prop: 'propose', reqs: lt >= f(1, .5) ? 'Payment requests: none' : 'Payment requests', note: 'notify: not run' },
         tone: { gate: 'mint', bal: 'danger', reqs: lt >= f(1, .5) ? 'mint' : null } });
       over += name(SW, 'Limit: 0.5 s', 'mint');
       over += note('The order: balance, then propose', 'violet', inA(lt, f(0, .3)), -1);
