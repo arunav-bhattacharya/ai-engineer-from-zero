@@ -1,0 +1,96 @@
+{
+ "slug": "w09d14-replay",
+ "title": "A clock on each handover, and a plan you can replay",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A plan passes every check. The run starts, and then nothing happens.",
+    "No error. No answer. Only a spinner on the screen of the user.",
+    "Where is the run stuck, and what must your code do about it? Make a guess before we look."
+   ]
+  },
+  {
+   "id": "stall",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Picture the balance service on a bad day.",
+    "Find answers in time. Then the runner hands the user to balance, and waits.",
+    "No answer comes. The user sees a spinner.",
+    "And your logs show nothing, because nothing failed."
+   ]
+  },
+  {
+   "id": "obvious",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "So the obvious fix is one time limit around the whole run. Say, sixty seconds.",
+    "The run stops after a minute. Good. But the error says only that the run was too slow.",
+    "Which worker stalled? Find, balance, propose, or notify? The error does not say.",
+    "So you read the logs for an hour. One good error gives you the answer in a second."
+   ]
+  },
+  {
+   "id": "sector",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Back to the flight. In the air, each sector hands the flight to the next sector.",
+    "When a handover gets no answer, a fixed procedure starts, and everyone knows which sector lost contact.",
+    "Map it. The sector handover is the moment that your runner gives a step its inputs, and waits for the worker.",
+    "We call that moment a handover. And each handover gets its own clock."
+   ]
+  },
+  {
+   "id": "clock",
+   "beat": "SHOW",
+   "lines": [
+    "In the lab, the limit is half a second for each handover.",
+    "Find answers in time. Balance does not.",
+    "At half a second, the runner cancels the call, and raises a handover timeout.",
+    "The error names balance as the step that stalled, and it lists the steps that did not run: propose and notify."
+   ]
+  },
+  {
+   "id": "clean",
+   "beat": "NAME",
+   "lines": [
+    "Notice what the order gives you here.",
+    "Balance stalls before propose runs. So no payment request exists.",
+    "The run stops in a clean state, with nothing to undo.",
+    "How long a limit? GitHub Actions gives a job six hours by default. A user in a chat waits for seconds, so pick seconds."
+   ]
+  },
+  {
+   "id": "save",
+   "beat": "SHOW",
+   "lines": [
+    "Last, a plan is data, so you can keep it.",
+    "The runner saves a plan only after the plan passes the checker.",
+    "The next time, the same question loads the file, and the model gets no call.",
+    "You get the same plan, no planning cost, no planning wait, and a file that a reviewer can read."
+   ]
+  },
+  {
+   "id": "recheck",
+   "beat": "PREDICT + GUARDRAIL",
+   "lines": [
+    "But a week later, the balance worker changes. It returns cents now, and no dollars.",
+    "The saved plan still reads dollars from balance. What happens on the replay? Make a guess.",
+    "The checker rejects the plan before any worker runs. Every run calls the checker first, for a new plan and for a saved one too.",
+    "So check a saved plan again, each time that it runs."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, where is the run stuck? A clock on each handover tells you: at balance.",
+    "Each handover gets its own limit, and the error names the stalled step.",
+    "A plan that passes is saved, and it replays with no model call, after one more check.",
+    "Next, in the frameworks tour, look for this check in each framework."
+   ]
+  }
+ ]
+}

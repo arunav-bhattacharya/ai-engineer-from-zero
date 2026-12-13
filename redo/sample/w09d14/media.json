@@ -2,10 +2,932 @@
  "voices": [
   "algieba"
  ],
- "videos": [],
- "cues": {},
- "sent": {},
- "vlen": {},
+ "videos": [
+  {
+   "slug": "w09d14-check",
+   "title": "Check the whole plan before the first step runs",
+   "after": 2,
+   "duration": 244.462
+  },
+  {
+   "slug": "w09d14-replay",
+   "title": "A clock on each handover, and a plan you can replay",
+   "after": 4,
+   "duration": 185.569
+  }
+ ],
+ "cues": {
+  "w09d14-check": [
+   [
+    0.4,
+    5.745,
+    "A planner model writes a plan with four steps. Your runner takes it, and starts."
+   ],
+   [
+    6.245,
+    7.735,
+    "But the fourth step is wrong."
+   ],
+   [
+    8.135,
+    14.751,
+    "When do you want to find out? At step four, or before step one? Make a guess before we look."
+   ],
+   [
+    17.051,
+    22.654,
+    "Picture the bill-pay helper on a busy morning. A user asks it to pay the City Power bill."
+   ],
+   [
+    23.054,
+    29.972,
+    "The planner writes four steps. Find the bill. Read the balance. Propose the payment. Tell the user."
+   ],
+   [
+    30.372,
+    36.394,
+    "The runner starts at the top. Find runs, balance runs, and propose writes a payment request."
+   ],
+   [
+    36.894,
+    42.732,
+    "Then the notify step reads a request number from a step called approve. The plan has no such step."
+   ],
+   [
+    43.232,
+    48.766,
+    "So the run fails at the last step. The payment request stays behind, and the user hears nothing."
+   ],
+   [
+    49.766,
+    54.585,
+    "So the obvious fix is a check for each step, just before that step runs."
+   ],
+   [
+    54.985,
+    62.85,
+    "In the lesson on agent patterns, each step got that check: a real tool, the right arguments, and an amount under the limit."
+   ],
+   [
+    63.25,
+    69.561,
+    "That check catches the bad step. But it catches it at step four, after step three changed data."
+   ],
+   [
+    69.961,
+    77.851,
+    "This problem lives between the steps, in what one step hands to the next. So check the whole plan, before the first step."
+   ],
+   [
+    78.851,
+    83.019,
+    "Think of a flight plan. The pilot files it before takeoff."
+   ],
+   [
+    83.419,
+    91.587,
+    "On the ground, the controller checks it. Does each waypoint exist? Does the route loop? Does the fuel cover the trip?"
+   ],
+   [
+    92.287,
+    101.014,
+    "Nobody checks the fuel over the ocean. Map it: the flight plan is your plan, the waypoints are steps, and the fuel is your budget."
+   ],
+   [
+    101.414,
+    110.195,
+    "The picture breaks at one point. A trained pilot writes a flight plan. A model writes yours, and it can name a step that does not exist, with full confidence."
+   ],
+   [
+    111.195,
+    115.867,
+    "So how does code check a plan? Look at the arguments of each step."
+   ],
+   [
+    116.267,
+    121.828,
+    "Some arguments are plain values. Others are references to a value from somewhere else."
+   ],
+   [
+    122.228,
+    129.752,
+    "Find and balance read the user from the plan inputs. Propose reads the bill from find, and the balance from balance."
+   ],
+   [
+    130.152,
+    136.641,
+    "Notify reads the request number from propose. Each reference is an arrow, and together, the arrows make a graph."
+   ],
+   [
+    137.641,
+    143.653,
+    "Now a twist. The model wrote notify at the top of the file, before the step that it reads from."
+   ],
+   [
+    144.053,
+    147.954,
+    "Is that plan broken? Pause, and make a guess."
+   ],
+   [
+    150.254,
+    157.816,
+    "No. A step can read from a step that comes later in the file. That is a forward dependency, and it is valid."
+   ],
+   [
+    158.216,
+    166.727,
+    "The checker takes the first step whose sources are all done, adds it to the order, and repeats. Find, balance, propose, and then notify."
+   ],
+   [
+    167.127,
+    175.177,
+    "Its formal name is a topological sort. GitHub Actions orders its jobs the same way, from the jobs that each job needs."
+   ],
+   [
+    176.177,
+    182.248,
+    "Some plans have no good order at all, and some must never start. The checker stops four kinds."
+   ],
+   [
+    182.648,
+    190.041,
+    "First, a cycle, where balance waits for notify, notify waits for propose, and propose waits for balance."
+   ],
+   [
+    190.441,
+    197.338,
+    "Second, an unknown step or worker. Third, an unbound input, such as a phone number that the plan never gives."
+   ],
+   [
+    197.738,
+    203.865,
+    "And fourth, excess cost. The top costs of the workers add up to six cents, and the budget is five."
+   ],
+   [
+    204.865,
+    210.648,
+    "The checker does not stop at the first problem. It collects every problem into one rejection."
+   ],
+   [
+    211.048,
+    215.2,
+    "The cycle message names the whole circle, so the planner knows what to fix."
+   ],
+   [
+    215.6,
+    220.011,
+    "The planner gets the full list, and it can fix all of it in one try."
+   ],
+   [
+    220.411,
+    225.042,
+    "And the list of workers that ran is empty. That empty list is the point of the check."
+   ],
+   [
+    226.042,
+    231.076,
+    "So, when do you want to find out that step four is wrong? Before step one runs."
+   ],
+   [
+    231.476,
+    236.849,
+    "References make the plan a graph, and the graph sets the order. The written order does not count."
+   ],
+   [
+    237.249,
+    240.382,
+    "Reject the whole plan at once, before any worker runs."
+   ],
+   [
+    240.782,
+    243.862,
+    "Next, a plan that passes every check, and still hangs."
+   ]
+  ],
+  "w09d14-replay": [
+   [
+    0.4,
+    5.141,
+    "A plan passes every check. The run starts, and then nothing happens."
+   ],
+   [
+    5.541,
+    9.968,
+    "No error. No answer. Only a spinner on the screen of the user."
+   ],
+   [
+    10.368,
+    15.528,
+    "Where is the run stuck, and what must your code do about it? Make a guess before we look."
+   ],
+   [
+    17.828,
+    20.151,
+    "Picture the balance service on a bad day."
+   ],
+   [
+    20.551,
+    25.192,
+    "Find answers in time. Then the runner hands the user to balance, and waits."
+   ],
+   [
+    25.592,
+    28.528,
+    "No answer comes. The user sees a spinner."
+   ],
+   [
+    28.928,
+    32.001,
+    "And your logs show nothing, because nothing failed."
+   ],
+   [
+    33.001,
+    38.069,
+    "So the obvious fix is one time limit around the whole run. Say, sixty seconds."
+   ],
+   [
+    38.469,
+    44.372,
+    "The run stops after a minute. Good. But the error says only that the run was too slow."
+   ],
+   [
+    44.772,
+    51.434,
+    "Which worker stalled? Find, balance, propose, or notify? The error does not say."
+   ],
+   [
+    51.934,
+    56.215,
+    "So you read the logs for an hour. One good error gives you the answer in a second."
+   ],
+   [
+    57.215,
+    61.953,
+    "Back to the flight. In the air, each sector hands the flight to the next sector."
+   ],
+   [
+    62.353,
+    68.08,
+    "When a handover gets no answer, a fixed procedure starts, and everyone knows which sector lost contact."
+   ],
+   [
+    68.48,
+    74.953,
+    "Map it. The sector handover is the moment that your runner gives a step its inputs, and waits for the worker."
+   ],
+   [
+    75.353,
+    79.463,
+    "We call that moment a handover. And each handover gets its own clock."
+   ],
+   [
+    80.463,
+    83.577,
+    "In the lab, the limit is half a second for each handover."
+   ],
+   [
+    83.977,
+    87.116,
+    "Find answers in time. Balance does not."
+   ],
+   [
+    87.516,
+    91.554,
+    "At half a second, the runner cancels the call, and raises a handover timeout."
+   ],
+   [
+    91.954,
+    97.755,
+    "The error names balance as the step that stalled, and it lists the steps that did not run: propose and notify."
+   ],
+   [
+    98.755,
+    100.555,
+    "Notice what the order gives you here."
+   ],
+   [
+    100.955,
+    105.817,
+    "Balance stalls before propose runs. So no payment request exists."
+   ],
+   [
+    106.217,
+    109.463,
+    "The run stops in a clean state, with nothing to undo."
+   ],
+   [
+    109.863,
+    118.197,
+    "How long a limit? GitHub Actions gives a job six hours by default. A user in a chat waits for seconds, so pick seconds."
+   ],
+   [
+    119.197,
+    122.05,
+    "Last, a plan is data, so you can keep it."
+   ],
+   [
+    122.45,
+    126.55,
+    "The runner saves a plan only after the plan passes the checker."
+   ],
+   [
+    126.95,
+    131.222,
+    "The next time, the same question loads the file, and the model gets no call."
+   ],
+   [
+    131.622,
+    137.578,
+    "You get the same plan, no planning cost, no planning wait, and a file that a reviewer can read."
+   ],
+   [
+    138.578,
+    144.186,
+    "But a week later, the balance worker changes. It returns cents now, and no dollars."
+   ],
+   [
+    144.586,
+    150.673,
+    "The saved plan still reads dollars from balance. What happens on the replay? Make a guess."
+   ],
+   [
+    152.973,
+    160.959,
+    "The checker rejects the plan before any worker runs. Every run calls the checker first, for a new plan and for a saved one too."
+   ],
+   [
+    161.459,
+    164.646,
+    "So check a saved plan again, each time that it runs."
+   ],
+   [
+    165.646,
+    170.755,
+    "So, where is the run stuck? A clock on each handover tells you: at balance."
+   ],
+   [
+    171.155,
+    175.274,
+    "Each handover gets its own limit, and the error names the stalled step."
+   ],
+   [
+    175.674,
+    180.813,
+    "A plan that passes is saved, and it replays with no model call, after one more check."
+   ],
+   [
+    181.213,
+    184.969,
+    "Next, in the frameworks tour, look for this check in each framework."
+   ]
+  ]
+ },
+ "sent": {
+  "w09d14-check": {
+   "algieba": [
+    [
+     0.4,
+     2.866
+    ],
+    [
+     3.616,
+     1.98
+    ],
+    [
+     6.245,
+     1.34
+    ],
+    [
+     8.135,
+     1.385
+    ],
+    [
+     10.12,
+     2.231
+    ],
+    [
+     12.951,
+     1.65
+    ],
+    [
+     17.051,
+     2.649
+    ],
+    [
+     20.05,
+     2.454
+    ],
+    [
+     23.054,
+     1.515
+    ],
+    [
+     24.919,
+     0.779
+    ],
+    [
+     26.148,
+     0.849
+    ],
+    [
+     27.447,
+     1.128
+    ],
+    [
+     29.025,
+     0.797
+    ],
+    [
+     30.372,
+     1.437
+    ],
+    [
+     32.159,
+     4.085
+    ],
+    [
+     36.894,
+     3.803
+    ],
+    [
+     41.047,
+     1.535
+    ],
+    [
+     43.232,
+     2.0
+    ],
+    [
+     45.582,
+     3.034
+    ],
+    [
+     49.766,
+     4.67
+    ],
+    [
+     54.985,
+     7.714
+    ],
+    [
+     63.25,
+     2.086
+    ],
+    [
+     65.785,
+     3.626
+    ],
+    [
+     69.961,
+     4.31
+    ],
+    [
+     74.721,
+     2.98
+    ],
+    [
+     78.851,
+     1.314
+    ],
+    [
+     80.515,
+     2.354
+    ],
+    [
+     83.419,
+     2.059
+    ],
+    [
+     85.828,
+     1.681
+    ],
+    [
+     88.11,
+     1.218
+    ],
+    [
+     89.927,
+     1.51
+    ],
+    [
+     92.287,
+     1.941
+    ],
+    [
+     94.579,
+     6.285
+    ],
+    [
+     101.414,
+     1.302
+    ],
+    [
+     103.066,
+     2.021
+    ],
+    [
+     105.436,
+     4.609
+    ],
+    [
+     111.195,
+     2.171
+    ],
+    [
+     113.966,
+     1.751
+    ],
+    [
+     116.267,
+     2.384
+    ],
+    [
+     119.001,
+     2.677
+    ],
+    [
+     122.228,
+     3.308
+    ],
+    [
+     125.885,
+     3.717
+    ],
+    [
+     130.152,
+     2.286
+    ],
+    [
+     132.788,
+     3.703
+    ],
+    [
+     137.641,
+     1.018
+    ],
+    [
+     139.108,
+     4.394
+    ],
+    [
+     144.053,
+     1.266
+    ],
+    [
+     145.919,
+     1.885
+    ],
+    [
+     150.254,
+     0.55
+    ],
+    [
+     151.254,
+     2.913
+    ],
+    [
+     154.517,
+     3.149
+    ],
+    [
+     158.216,
+     5.098
+    ],
+    [
+     163.664,
+     2.913
+    ],
+    [
+     167.127,
+     2.394
+    ],
+    [
+     169.871,
+     5.156
+    ],
+    [
+     176.177,
+     3.795
+    ],
+    [
+     180.321,
+     1.777
+    ],
+    [
+     182.648,
+     7.243
+    ],
+    [
+     190.441,
+     2.233
+    ],
+    [
+     193.024,
+     4.164
+    ],
+    [
+     197.738,
+     1.802
+    ],
+    [
+     199.99,
+     3.725
+    ],
+    [
+     204.865,
+     2.614
+    ],
+    [
+     207.83,
+     2.669
+    ],
+    [
+     211.048,
+     4.001
+    ],
+    [
+     215.6,
+     4.262
+    ],
+    [
+     220.411,
+     2.16
+    ],
+    [
+     222.922,
+     1.971
+    ],
+    [
+     226.042,
+     2.844
+    ],
+    [
+     229.487,
+     1.439
+    ],
+    [
+     231.476,
+     3.367
+    ],
+    [
+     235.192,
+     1.507
+    ],
+    [
+     237.249,
+     2.982
+    ],
+    [
+     240.782,
+     2.93
+    ]
+   ]
+  },
+  "w09d14-replay": {
+   "algieba": [
+    [
+     0.4,
+     1.788
+    ],
+    [
+     2.538,
+     2.453
+    ],
+    [
+     5.541,
+     0.682
+    ],
+    [
+     6.674,
+     0.798
+    ],
+    [
+     7.922,
+     1.896
+    ],
+    [
+     10.368,
+     3.056
+    ],
+    [
+     14.024,
+     1.354
+    ],
+    [
+     17.828,
+     2.173
+    ],
+    [
+     20.551,
+     1.216
+    ],
+    [
+     22.317,
+     2.725
+    ],
+    [
+     25.592,
+     1.036
+    ],
+    [
+     27.079,
+     1.3
+    ],
+    [
+     28.928,
+     2.923
+    ],
+    [
+     33.001,
+     3.133
+    ],
+    [
+     36.484,
+     1.435
+    ],
+    [
+     38.469,
+     1.496
+    ],
+    [
+     40.315,
+     0.496
+    ],
+    [
+     41.361,
+     2.861
+    ],
+    [
+     44.772,
+     1.306
+    ],
+    [
+     46.677,
+     2.65
+    ],
+    [
+     49.927,
+     1.357
+    ],
+    [
+     51.934,
+     1.629
+    ],
+    [
+     53.913,
+     2.152
+    ],
+    [
+     57.215,
+     1.16
+    ],
+    [
+     58.825,
+     2.978
+    ],
+    [
+     62.353,
+     5.577
+    ],
+    [
+     68.48,
+     0.704
+    ],
+    [
+     69.634,
+     5.169
+    ],
+    [
+     75.353,
+     1.881
+    ],
+    [
+     77.584,
+     1.729
+    ],
+    [
+     80.463,
+     2.964
+    ],
+    [
+     83.977,
+     1.291
+    ],
+    [
+     85.719,
+     1.247
+    ],
+    [
+     87.516,
+     3.888
+    ],
+    [
+     91.954,
+     5.651
+    ],
+    [
+     98.755,
+     1.65
+    ],
+    [
+     100.955,
+     2.353
+    ],
+    [
+     103.759,
+     1.909
+    ],
+    [
+     106.217,
+     3.096
+    ],
+    [
+     109.863,
+     1.05
+    ],
+    [
+     111.513,
+     3.017
+    ],
+    [
+     114.88,
+     3.168
+    ],
+    [
+     119.197,
+     2.703
+    ],
+    [
+     122.45,
+     3.95
+    ],
+    [
+     126.95,
+     4.122
+    ],
+    [
+     131.622,
+     5.805
+    ],
+    [
+     138.578,
+     2.649
+    ],
+    [
+     141.577,
+     2.459
+    ],
+    [
+     144.586,
+     2.815
+    ],
+    [
+     147.751,
+     1.324
+    ],
+    [
+     149.675,
+     0.848
+    ],
+    [
+     152.973,
+     2.697
+    ],
+    [
+     156.021,
+     4.788
+    ],
+    [
+     161.459,
+     3.037
+    ],
+    [
+     165.646,
+     1.724
+    ],
+    [
+     167.97,
+     2.635
+    ],
+    [
+     171.155,
+     3.969
+    ],
+    [
+     175.674,
+     4.989
+    ],
+    [
+     181.213,
+     3.606
+    ]
+   ]
+  }
+ },
+ "vlen": {
+  "w09d14-check": "4:04",
+  "w09d14-replay": "3:05"
+ },
  "listen": {
   "voices": {
    "algieba": {
