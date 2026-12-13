@@ -295,10 +295,10 @@
   {
    "q": "Your teammate ranks Postgres chunks with `ts_rank`, and calls it BM25. What is the most accurate reply?",
    "options": [
-    "Correct, ts_rank is BM25 with other names",
-    "Close, but ts_rank uses no statistics across documents, so rare words get no extra weight",
-    "Wrong, Postgres cannot do keyword search at all",
-    "Fine, if the query uses to_tsquery"
+    "Correct, because ts_rank is BM25 with the parameters k1 and b fixed",
+    "Close, but ts_rank has no IDF, so rare words get no extra weight",
+    "Wrong, because Postgres cannot do keyword search at all",
+    "Fine, as long as the query goes through to_tsquery first"
    ],
    "answer": 1,
    "why": "The Postgres docs say that the ranking functions use no global information, so there is no IDF."
