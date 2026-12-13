@@ -76,7 +76,7 @@ Shared projects live at the root under these names; one-off scripts go in `wNN/`
 - `rag/` (RAG basics onward)
 - `evals/` (Evals)
 - `fw/` (Better RAG, frameworks) and `rag_sql/` (Better RAG, RAG beyond text)
-- `rag_agent/` and `lg/` (Tools and agents)
+- `rag_agent/`, `lg/` and `memory/` (Tools and agents)
 - `mas/` (Advanced agents)
 - `ui/` and `feedback/` (Production)
 - `ft_data/` (Open models and fine-tuning)

@@ -10,6 +10,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Start the Ollama
 | w08d4 Workflow or agent? | `w08/fixed_workflow.py`; tries: `test_waiver_rule.py`, `count_calls.py` | `uv run pytest -q w08/test_waiver_rule.py` |
 | w08d5 Agent patterns | `w08/patterns.py`, `evaluator_optimizer.py`, `plan_check.py`; tries: `parallel_time.py`, `orchestrator.py`, `check_by_hand.py` | `uv run python w08/plan_check.py` |
 | w08d6 Memory | `w08/memory.py`, `memory_paths.py`, `threads.py`; tries: `no_memory.py`, `filter_test.py` | `uv run python w08/threads.py T-1001 "When does AutoPay run?"` |
+| w08d10 Forget for real | `memory/store.py`, `memory/cases.py`, `evals/memory_cases.jsonl`; starter: `w08/memory_starter.py`; test: `tests/test_memory_store.py` (no key) | `uv run python -m memory.cases --store w08.memory_starter` |
 | w08d7 Build: 3-tool agent | `w08/billpay_db.py`, `billpay_tools.py`, `billpay_agent.py` (Claude), `billpay_agent_local.py` (Ollama) | `uv run python w08/billpay_db.py && uv run python w08/billpay_agent_local.py` |
 | w08d8 Agentic RAG | `rag_agent/tools.py`, `agent.py`, `compare.py`; tries: `w08/router_check.py`, `w08/gate_check.py` | `RAG_AGENT_MODEL=claude-haiku-5-5 uv run python -m rag_agent.agent "My payment PAY-0043 failed. Will you retry it?"` |
 | w08d9 LangGraph hands-on | `lg/graph.py`, `lg/run.py`; try: `w08/stream_state.py` | `uv run python -m lg.run --sqlite --thread t1` |
