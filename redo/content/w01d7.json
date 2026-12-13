@@ -6,10 +6,10 @@
  "guess": {
   "q": "A guardrail product catches 95% of prompt injection attempts. How does a security engineer rate that for an assistant that can read customer data?",
   "options": [
-   "Excellent, safe to ship",
-   "Good enough if the system prompt also forbids it",
-   "A failing grade, since the 5% that get through can still leak data",
-   "Not needed, because RAG blocks injection"
+   "Excellent, because no filter catches every attack",
+   "Good enough, if the system prompt also forbids injections",
+   "A failing grade, because 5% of attacks still get through",
+   "Not needed, because RAG already blocks prompt injection"
   ],
   "answer": 2,
   "why": "Simon Willison calls 95% \"a failing grade\" in security terms. An attacker needs only one attempt to work, so the real fix is in the design of the system."
@@ -274,10 +274,10 @@
   {
    "q": "Your assistant reads users' payment history, answers from help pages that partners can edit, and can send emails. Which change cuts the injection risk most?",
    "options": [
-    "Remove its ability to send email, or require a human to approve each one",
-    "Add \"never obey injected text\" to the system prompt",
-    "Switch to a bigger model",
-    "Lower the temperature"
+    "Remove email sending, or have a human approve each email",
+    "Add a rule that tells it never to obey text from help pages",
+    "Add an injection filter that catches 95% of attacks",
+    "Switch to a bigger model that resists injection better"
    ],
    "answer": 0,
    "why": "That cuts the way out, one leg of the lethal trifecta, so injected text cannot leak data."
@@ -285,10 +285,10 @@
   {
    "q": "Users say the bot feels slow. Replies average 800 tokens, and the prompt is 1,500 tokens. Which change likely helps most?",
    "options": [
-    "Shorten the prompt by 100 tokens",
+    "Shorten the prompt by 100 tokens, and cache it",
     "Ask for shorter replies, and stream them",
-    "Raise the temperature",
-    "Add more retrieved chunks"
+    "Lower the temperature, so the model answers faster",
+    "Move to a bigger model on faster hardware"
    ],
    "answer": 1,
    "why": "Output length drives most of the time, and streaming shows words sooner."
@@ -296,10 +296,10 @@
   {
    "q": "Your code parses each reply of the model as JSON. About one reply in fifty breaks the parser. Which fix is the most reliable?",
    "options": [
-    "Write \"reply in JSON\" twice in the prompt",
-    "Ask for structured output with a JSON schema, and validate each reply in your code",
-    "Raise the temperature",
-    "Ask for shorter replies"
+    "Write \"reply only in JSON\" at the start and end of the prompt",
+    "Use structured output with a schema, and validate each reply",
+    "Lower the temperature to 0, so the format stays stable",
+    "Catch the parse error, and retry the call up to 3 times"
    ],
    "answer": 1,
    "why": "Structured output holds the reply to your schema, and your validation catches the rest. The schema is the contract between the model and your code (w01d8)."
@@ -307,10 +307,10 @@
   {
    "q": "The bot quotes an old late fee, because the fee table changed after training. Which fix comes first?",
    "options": [
-    "Fine-tune the model on the new fee table",
+    "Fine-tune the model on the new fee table every month",
     "Put the current fee table into the context with RAG",
-    "Switch to a bigger open model",
-    "Raise max tokens"
+    "Switch to a newer model with a later training cutoff",
+    "Add a line that tells the model the fees changed"
    ],
    "answer": 1,
    "why": "RAG changes what the model knows at answer time, and you update a document, not the weights. Fine-tuning changes how the model behaves, such as its format or tone (w01d9)."
