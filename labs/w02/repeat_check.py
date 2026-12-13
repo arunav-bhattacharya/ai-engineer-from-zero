@@ -10,7 +10,7 @@ PROMPT = "In about 150 words, explain how a credit card grace period works."
 RUNS = 10
 
 if PROVIDER == "openai":
-    # GPT-6 models accept temperature only when reasoning effort is "none".
+    # GPT-6 Luna accepts reasoning effort "none". Check its model page before you rely on temperature.
     client, model, extra = OpenAI(), "gpt-6-luna", {"reasoning_effort": "none"}
 else:
     client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")

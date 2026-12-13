@@ -32,7 +32,7 @@ def takes_temperature(provider, model):
     if provider == "claude":
         # API version 2026-10-21 (the anthropic 2.x SDK) removed temperature, top_p and top_k.
         return _client("claude").default_headers.get("anthropic-version", "") < "2026-10-21"
-    # Hosted GPT-6 and other reasoning models reject temperature. Older chat models take it.
+    # The GPT-6 model pages do not mention temperature, so send it only to older chat models.
     return model.startswith(("gpt-4", "gpt-3.5"))
 
 # 4096, not 1024: hidden thinking and the answer share max_tokens (Haiku 5.5 thinks by default).

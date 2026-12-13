@@ -113,7 +113,7 @@ def test_older_claude_api_version_gets_temperature(fakes):
 
 
 def test_openai_temperature_depends_on_the_model(fakes):
-    llm.chat(ASK, provider="openai", temperature=0)                  # GPT-6 reasons: no temperature
+    llm.chat(ASK, provider="openai", temperature=0)                  # GPT-6: llm.py sends no temperature
     assert "temperature" not in fakes.made[0][1].log[-1]
     llm.chat(ASK, provider="openai", model="gpt-4.1-mini", temperature=0)
     assert fakes.made[0][1].log[-1]["temperature"] == 0
