@@ -219,6 +219,11 @@
     ],
     "expect": "The open-book answer says `I don't know`, or it guesses. Either way, the right fact never reached the prompt, so no prompt wording can bring it back. That is a retrieval bug, and it is the first place to look."
    }
+  },
+  {
+   "h": "Words or meaning: two ways to find a passage",
+   "refs": [],
+   "body": "The second half of RAG is a search, and a search can match two different things.\n\nKeyword search matches the words of the question. It is exact: it finds reason code FW-2 at once. It also misses a question that uses other words. Ask \"How much do you charge for an overdue bill?\", and it finds nothing in a doc that says \"The late fee is $25.\"\n\nMeaning search matches what the question is about. It finds the overdue bill, because \"charge\" and \"fee\" mean nearly the same thing. It can blur an exact code, because R02 and R03 look alike to it.\n\nMost bots use both, and that is called hybrid search. You build it in w06d1. Then in w06d6 you run both searches on the same nine questions. You count what each one finds, what it misses and what it costs."
   }
  ],
  "analogy": "RAG is an open-book exam with a fast librarian. The model is the student, and the retriever is the librarian who brings five pages for each question. If the librarian brings the wrong pages, even a brilliant student fails, so you fix retrieval first. Long context carries the whole library into the exam room, which works for a thin book. Fine-tuning is a month of extra classes: good for style, blurry for facts. The picture breaks in one place. A real student also uses memory, and so does the model. Your prompt must tell it to answer only from the pages, and to say \"I do not know\" otherwise.",
