@@ -276,10 +276,10 @@
   {
    "q": "A config value `retries` can be 0, which means \"do not retry\". Which line gives 3 only when nobody set the value?",
    "options": [
-    "`n = retries or 3`",
+    "`n = 3 if not retries else retries`",
     "`n = 3 if retries is None else retries`",
     "`n = retries if retries else 3`",
-    "`n = retries and 3`"
+    "`n = retries if retries is not 0 else 3`"
    ],
    "answer": 1,
    "why": "Only the `is None` check keeps a real 0. The other forms treat 0 as missing."
@@ -287,9 +287,9 @@
   {
    "q": "`def pay(amount, *, idempotency_key, retries=2)`. Which call works?",
    "options": [
-    "`pay(50, \"k-1\")`",
-    "`pay(50, \"k-1\", 3)`",
-    "`pay(amount=50)`",
+    "`pay(50, \"k-1\", retries=3)`",
+    "`pay(amount=50, retries=3)`",
+    "`pay(amount=50, \"k-1\", retries=1)`",
     "`pay(50, idempotency_key=\"k-1\")`"
    ],
    "answer": 3,
