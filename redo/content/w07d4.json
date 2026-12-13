@@ -6,10 +6,10 @@
  "guess": {
   "q": "Which of these failures is best caught by a few lines of plain code, without an LLM?",
   "options": [
-   "The answer sounds cold to an upset customer",
+   "The answer sounds cold and short to a customer who is upset",
    "The answer cites block [5] when only 4 chunks were sent",
-   "The answer misreads what a policy means",
-   "The answer is less helpful than last week"
+   "The answer misreads what a policy clause means",
+   "The answer is less helpful than it was last week"
   ],
   "answer": 1,
   "why": "A citation number past the end of the chunk list is a plain rule. A regex and a length check settle it for free, every time."
@@ -326,10 +326,10 @@
   {
    "q": "Your eval scores answers with ROUGE-1 against a reference. \"The late fee is $300.\" scores 0.80, close to the right answer. What is the best fix?",
    "options": [
-    "Guard the amount with a code check, and judge meaning with an LLM",
-    "Raise the passing ROUGE-1 score to 0.9",
+    "Check the amount in code, and judge meaning with an LLM",
+    "Raise the passing ROUGE-1 score from 0.8 to 0.9",
     "Switch to embedding cosine, because it reads meaning",
-    "Use exact match on the whole answer"
+    "Use exact match on the whole answer against the reference"
    ],
    "answer": 0,
    "why": "Overlap rewards shared words, and embeddings often miss small flips. So the fact needs a code check, and the meaning needs a judge."
@@ -337,10 +337,10 @@
   {
    "q": "`includes_facts` fails an answer that says \"two business days\" when the fact is `2 business days`. What do you do?",
    "options": [
-    "Delete the check",
-    "Ask an LLM judge instead",
-    "Add the variant `2 business days|two business days`, and add this answer as a test",
-    "Lowercase the expected fact"
+    "Delete the check, because it fails right answers",
+    "Replace the check with an LLM judge, so wording never matters again",
+    "Add the variant `two business days`, and keep the case as a test",
+    "Lowercase the expected fact, and run the suite again"
    ],
    "answer": 2,
    "why": "The answer is right, so the check is wrong. Fix it, and keep the case as a test, so that it stays fixed."
