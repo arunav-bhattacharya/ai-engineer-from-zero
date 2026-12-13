@@ -7,9 +7,9 @@
   "q": "`fetch` is an `async def` function. Inside another async function, you write `fetch(client, 1)`, and you forget `await`. What happens?",
   "options": [
    "The call runs as usual, only a little slower",
-   "Nothing runs. Python makes a coroutine object, and warns that nobody awaited it",
+   "Nothing runs. You get a coroutine object and a warning",
    "Python refuses to start, as Kotlin does for a suspend call",
-   "The call runs in a background thread"
+   "The call runs in a background thread, and returns later"
   ],
   "answer": 1,
   "why": "A call to an async function only creates a coroutine object. Its body runs when something awaits it. Without `await`, the request never goes out, and you get a `RuntimeWarning`."
@@ -285,10 +285,10 @@
   {
    "q": "A partner API answers `422 Unprocessable Entity` to your payment request. What does your retry loop do?",
    "options": [
-    "Retry with backoff, up to the limit",
-    "Retry once, with no wait",
+    "Retry with backoff, up to the limit of five tries",
+    "Retry once with no wait, in case the partner was busy",
     "Raise at once, because the request itself is wrong",
-    "Switch to async, and try again"
+    "Switch to async, and send the request again"
    ],
    "answer": 2,
    "why": "Any 4xx other than 429 means a bad request. The same request gets the same answer again."
@@ -296,10 +296,10 @@
   {
    "q": "Inside an `async def`, a helper calls `time.sleep(2)` before each request, and ten requests run under `gather`. About how long does the run take?",
    "options": [
-    "About 2 seconds, because the calls overlap",
-    "About 20 seconds, because `time.sleep` blocks the event loop",
+    "About 2 seconds, because `gather` overlaps the calls",
+    "About 20 seconds, because `time.sleep` blocks the loop",
     "It fails, because async code forbids `time.sleep`",
-    "About 0 seconds, because the sleep is skipped"
+    "About 0 seconds, because the event loop skips the sleep"
    ],
    "answer": 1,
    "why": "`time.sleep` blocks the only thread, so no coroutine runs while it sleeps. `await asyncio.sleep(2)` lets the waits overlap."
