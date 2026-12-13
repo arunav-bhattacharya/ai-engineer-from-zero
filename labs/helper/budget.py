@@ -26,15 +26,20 @@ def cost(model, tokens_in, tokens_out, batch=False):
     return dollars * (1 - BATCH_DISCOUNT) if batch else dollars
 
 
-turn_in, turn_out = CALLS_PER_TURN * TOKENS_IN_PER_CALL, CALLS_PER_TURN * TOKENS_OUT_PER_CALL
-runs = EVAL_CASES * EVAL_TRIALS
-print(f"one turn = {turn_in:,} tokens in, {turn_out:,} out;  one eval run = {runs} turns\n")
-print(f"{'model':<20}{'per turn':>10}{'per month':>12}{'eval run':>11}{'eval, batch':>13}")
-for model in PRICES:
-    turn = cost(model, turn_in, turn_out)
-    print(f"{model:<20}{turn:>10.4f}{turn * TURNS_PER_DAY * 30:>12.2f}"
-          f"{turn * runs:>11.2f}{cost(model, turn_in * runs, turn_out * runs, batch=True):>13.2f}")
+def report():
+    turn_in, turn_out = CALLS_PER_TURN * TOKENS_IN_PER_CALL, CALLS_PER_TURN * TOKENS_OUT_PER_CALL
+    runs = EVAL_CASES * EVAL_TRIALS
+    print(f"one turn = {turn_in:,} tokens in, {turn_out:,} out;  one eval run = {runs} turns\n")
+    print(f"{'model':<20}{'per turn':>10}{'per month':>12}{'eval run':>11}{'eval, batch':>13}")
+    for model in PRICES:
+        turn = cost(model, turn_in, turn_out)
+        print(f"{model:<20}{turn:>10.4f}{turn * TURNS_PER_DAY * 30:>12.2f}"
+              f"{turn * runs:>11.2f}{cost(model, turn_in * runs, turn_out * runs, batch=True):>13.2f}")
 
-# Sanity check against a worked example: 200 cases at about 6k tokens in and 500 out each.
-print(f"\n200-case check: Sonnet ${cost('claude-sonnet-5-5', 1_200_000, 100_000):.2f}, "
-      f"Haiku ${cost('claude-haiku-5-5', 1_200_000, 100_000):.2f}")
+    # Sanity check against a worked example: 200 cases at about 6k tokens in and 500 out each.
+    print(f"\n200-case check: Sonnet ${cost('claude-sonnet-5-5', 1_200_000, 100_000):.2f}, "
+          f"Haiku ${cost('claude-haiku-5-5', 1_200_000, 100_000):.2f}")
+
+
+if __name__ == "__main__":   # helper/spend.py imports PRICES, so the table prints only when you run this file
+    report()

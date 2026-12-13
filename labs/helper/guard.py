@@ -17,6 +17,8 @@ RULES_VERSION = "screen-v2"        # bump on every rule change, so trigger rates
 MAX_CHARS = 1000                   # OWASP LLM10: cap input size
 RATE = (10, 60)                    # at most 10 turns per 60 seconds per user
 SCREEN_MODEL = os.getenv("HELPER_SCREEN_MODEL", "claude-haiku-5-5")
+RETRIES = 1                        # one more try after a dropped call; each try is its own span, so it is priced
+RETRYABLE = (anthropic.APIConnectionError, anthropic.RateLimitError, anthropic.InternalServerError)
 CANDIDATE = re.compile(r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)")
 MESSAGES = {
     "empty": "Please type a question.",
@@ -56,6 +58,15 @@ def mask_cards(text):
     return CANDIDATE.sub(repl, text), count
 
 
+def redact(text):
+    """Cards, email addresses and phone numbers out, before any model, log or trace sees the text.
+    Returns (text, counts). Order numbers that fail Luhn stay, and so do digits that touch a hyphen run."""
+    text, cards = mask_cards(text)
+    text, emails = trace.EMAIL.subn("[EMAIL]", text)
+    text, phones = trace.PHONE.subn("[PHONE]", text)
+    return text, {"cards": cards, "emails": emails, "phones": phones}
+
+
 def check_input(message, user_id, now=None):
     """Free checks, no model. Returns a reason to stop, or None."""
     now = now or time.time()
@@ -73,22 +84,27 @@ def check_input(message, user_id, now=None):
 
 
 def screen(message):
-    """One Haiku call with a one-field JSON verdict. A refusal counts as harmful; an error fails closed."""
-    with trace.span(f"chat {SCREEN_MODEL}", step="screen", rules=RULES_VERSION,
-                    **{"gen_ai.request.model": SCREEN_MODEL}) as a:
-        try:
-            resp = anthropic.Anthropic().messages.create(
-                model=SCREEN_MODEL, max_tokens=64, system=SCREEN_SYSTEM,
-                messages=[{"role": "user", "content": json.dumps({"message": message})}],   # JSON-encode untrusted text
-                output_config={"format": {"type": "json_schema", "schema": SCHEMA}})
-        except anthropic.APIError as e:
-            a["verdict"] = f"error {type(e).__name__}"
-            return "screen down"
-        a.update({"gen_ai.usage.input_tokens": resp.usage.input_tokens,
-                  "gen_ai.usage.output_tokens": resp.usage.output_tokens})
-        if resp.stop_reason == "refusal":
-            a["verdict"] = "refusal"
-            return "blocked"
-        flagged = json.loads(resp.content[0].text)["injection_suspected"]
-        a["verdict"] = "flagged" if flagged else "clean"
-        return "blocked" if flagged else None
+    """One Haiku call with a one-field JSON verdict. A refusal counts as harmful; an error fails closed.
+    The SDK's own retries are off, so every try shows up in the trace and in the cost report."""
+    client = anthropic.Anthropic(max_retries=0)
+    for attempt in range(1, RETRIES + 2):
+        with trace.span(f"chat {SCREEN_MODEL}", step="screen", rules=RULES_VERSION, attempt=attempt,
+                        **{"gen_ai.request.model": SCREEN_MODEL}) as a:
+            try:
+                resp = client.messages.create(
+                    model=SCREEN_MODEL, max_tokens=64, system=SCREEN_SYSTEM,
+                    messages=[{"role": "user", "content": json.dumps({"message": message})}],   # JSON-encode untrusted text
+                    output_config={"format": {"type": "json_schema", "schema": SCHEMA}})
+            except anthropic.APIError as e:
+                a.update({"verdict": f"error {type(e).__name__}", "error.type": type(e).__name__})
+                if isinstance(e, RETRYABLE) and attempt <= RETRIES:
+                    continue
+                return "screen down"
+            a.update({"gen_ai.usage.input_tokens": resp.usage.input_tokens,
+                      "gen_ai.usage.output_tokens": resp.usage.output_tokens})
+            if resp.stop_reason == "refusal":
+                a["verdict"] = "refusal"
+                return "blocked"
+            flagged = json.loads(resp.content[0].text)["injection_suspected"]
+            a["verdict"] = "flagged" if flagged else "clean"
+            return "blocked" if flagged else None

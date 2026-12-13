@@ -1,6 +1,10 @@
 # helper/deploy.sh: build the image on your Mac for Cloud Run, push it, deploy it, then smoke test it.
 # Run from the repo root: zsh helper/deploy.sh      (once before: zsh helper/gcp_setup.sh)
 # The deploy.yml from w10d9 automates these same steps in CI.
+# What you deploy is a demo, and the labels must say so:
+#   - HELPER_DEMO_KEY is one shared passcode, not a login. Everyone who has it acts as the same fake user (u-100)
+#     and sees the same bills, requests and payments. Change the secret when it spreads.
+#   - The database is disposable: fake data, rebuilt at every instance start, gone when the instance stops.
 set -euo pipefail
 PROJECT=$(gcloud config get-value project)
 REGION=us-central1
@@ -18,6 +22,6 @@ gcloud run deploy bill-pay-helper --image "$IMAGE" --region "$REGION" \
   --set-secrets ANTHROPIC_API_KEY=anthropic-api-key:latest,OPENAI_API_KEY=openai-api-key:latest,HELPER_DEMO_KEY=helper-demo-key:latest
 
 URL=$(gcloud run services describe bill-pay-helper --region "$REGION" --format='value(status.url)')
-echo "Live at $URL"
+echo "Live at $URL  (shared-passcode demo: one fake user, fake data that resets at every start)"
 HELPER_DEMO_KEY=$(security find-generic-password -a "$USER" -s helper-demo-key -w) \
   uv run python helper/smoke.py "$URL"

@@ -19,8 +19,11 @@ CAPTURE = os.getenv("HELPER_TRACE_CONTENT", "0") == "1"   # prompt and reply tex
 OTLP = os.getenv("HELPER_OTLP")                           # where to export spans over OTLP/HTTP, if anywhere
 MAX_TEXT = 300                                            # keep lines small
 CARD = re.compile(r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)")   # rough on purpose: in a log, over-masking is cheap
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+PHONE = re.compile(r"(?<![\d-])(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}(?![\d-])")
 IDS = ("trace_id", "span_id", "parent_id", "turn_id")     # hex ids can hold 13 digits in a row: never mask them
 _current = ContextVar("current_span", default=None)       # the span we are inside right now
+_calls = ContextVar("turn_calls", default=None)           # every model call of this turn, for the cost report
 _otel = None
 if OTLP:                                                  # needs: uv add opentelemetry-sdk opentelemetry-exporter-otlp-proto-http
     import atexit
@@ -43,6 +46,7 @@ def clean(value):
     if not isinstance(value, str):
         return value
     value = CARD.sub("[CARD]", value)                     # never write a card number to a log
+    value = PHONE.sub("[PHONE]", EMAIL.sub("[EMAIL]", value))   # nor an email address or a phone number
     return value if len(value) <= MAX_TEXT else value[:MAX_TEXT] + "..."
 
 
@@ -71,6 +75,7 @@ def span(name, **attrs):
              "parent_id": parent["span_id"] if parent else None,
              "name": name, "start": round(time.time(), 3), "status": "ok", "attrs": dict(attrs)}
         token = _current.set(s)
+        calls = _calls.set([]) if parent is None else None    # a root span starts a new list of calls
         t0 = time.perf_counter()
         try:
             yield s["attrs"]
@@ -81,6 +86,14 @@ def span(name, **attrs):
         finally:
             s["ms"] = round((time.perf_counter() - t0) * 1000, 1)
             _current.reset(token)
+            if op == "chat" and _calls.get() is not None:   # the screen, each retry and each repair count
+                a = s["attrs"]
+                _calls.get().append({"model": a.get("gen_ai.request.model"), "step": a.get("step"),
+                                     "failed": s["status"] == "error" or "error.type" in a,
+                                     "tokens_in": a.get("gen_ai.usage.input_tokens"),
+                                     "tokens_out": a.get("gen_ai.usage.output_tokens")})
+            if calls is not None:
+                _calls.reset(calls)
             row = _append(s)
             if ot:                                        # the same masked facts go to the backend
                 ot.set_attributes({k: v for k, v in row["attrs"].items() if v not in (None, [], "")})
@@ -90,6 +103,11 @@ def content(attrs, key, text):
     """Record prompt, reply or tool-argument text only when capture is on."""
     if CAPTURE:
         attrs[key] = text
+
+
+def calls():
+    """The model calls of the current turn so far. helper/spend.py prices them."""
+    return list(_calls.get() or [])
 
 
 def trace_id():

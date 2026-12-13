@@ -4,20 +4,25 @@ paying needs a person (see helper/main.py). Imported by helper/main.py.
 w13d1: one "chat" span per model call and one "execute_tool" span per tool call.
 Claude Haiku by default (about a tenth of a cent a turn at example prices).
 HELPER_AGENT=ollama runs it free on your Mac with qwen3.5:9b (ollama pull qwen3.5:9b once).
+HELPER_OFFLINE=1 (or HELPER_AGENT=fake) plays recorded replies instead: no model, no network, no cost.
 """
 import json
 import os
 from datetime import date
 
 import anthropic
+import openai
 from openai import OpenAI
 
 from helper import trace
 from helper.tools import TOOLS, run_tool
 
-PROVIDER = os.getenv("HELPER_AGENT", "claude")              # "claude" or "ollama"
-MODEL = os.getenv("HELPER_MODEL") or {"claude": "claude-haiku-5-5", "ollama": "qwen3.5:9b"}[PROVIDER]
+PROVIDER = os.getenv("HELPER_AGENT") or ("fake" if os.getenv("HELPER_OFFLINE") == "1" else "claude")
+MODEL = os.getenv("HELPER_MODEL") or {"claude": "claude-haiku-5-5", "ollama": "qwen3.5:9b", "fake": "recorded"}[PROVIDER]
 MAX_STEPS = 6                                               # model calls per user message
+RETRIES = 1                                                 # one more try after a dropped call, in its own span
+RETRYABLE = (anthropic.APIConnectionError, anthropic.RateLimitError, anthropic.InternalServerError,
+             openai.APIConnectionError, openai.RateLimitError, openai.InternalServerError)
 SORRY = "Sorry, I could not finish that. Please contact support."
 LOCAL_TOOLS = [{"type": "function", "function": {"name": t["name"], "description": t["description"],
                                                  "parameters": t["input_schema"]}} for t in TOOLS]
@@ -32,8 +37,9 @@ def system_prompt():
 def claude_step(messages):
     """One Claude call. Returns (text, [(call id, tool name, args)], tokens in, tokens out)."""
     # 4096, not 1024: hidden thinking and the answer share max_tokens (Haiku 5.5 thinks by default).
-    resp = anthropic.Anthropic().messages.create(model=MODEL, max_tokens=4096, system=system_prompt(),
-                                                 tools=TOOLS, messages=messages)
+    # max_retries=0: the loop in answer() retries, so each try is a span that the cost report can see.
+    resp = anthropic.Anthropic(max_retries=0).messages.create(model=MODEL, max_tokens=4096,
+                                                              system=system_prompt(), tools=TOOLS, messages=messages)
     messages.append({"role": "assistant", "content": resp.content})
     calls = [(b.id, b.name, b.input) for b in resp.content if b.type == "tool_use"]
     text = "".join(b.text for b in resp.content if b.type == "text")
@@ -42,7 +48,7 @@ def claude_step(messages):
 
 def ollama_step(messages):
     """The same step on the local model, through Ollama's OpenAI-compatible endpoint."""
-    client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+    client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama", max_retries=0)
     resp = client.chat.completions.create(model=MODEL, tools=LOCAL_TOOLS, reasoning_effort="none",
                                           messages=[{"role": "system", "content": system_prompt()}] + messages)
     msg = resp.choices[0].message
@@ -52,25 +58,57 @@ def ollama_step(messages):
     return msg.content or "", calls, resp.usage.prompt_tokens, resp.usage.completion_tokens
 
 
+class FakeProvider:
+    """A recording stand-in for the model. It plays recorded replies in order and keeps a copy of every
+    request it gets, so a test can read exactly what a model would have seen. No network, no cost.
+    A reply is (text, [(call id, tool name, args)]). The last reply repeats when the script runs out."""
+
+    def __init__(self, replies=None):
+        self.replies = list(replies or [(OFFLINE_REPLY, [])])
+        self.requests = []
+
+    def step(self, messages):
+        self.requests.append(json.loads(json.dumps(messages, default=str)))
+        text, calls = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
+        messages.append({"role": "assistant", "content": [{"type": "text", "text": text}] + [
+            {"type": "tool_use", "id": i, "name": name, "input": args} for i, name, args in calls]})
+        return text, calls, 0, 0
+
+
+OFFLINE_REPLY = "Offline mode: no model ran, so I cannot read your request. The money rules and approvals still work."
+FAKE = FakeProvider()
+
+
 def add_results(messages, results):
     """Send every tool result back, in the shape each API expects."""
-    if PROVIDER == "claude":
+    if PROVIDER in ("claude", "fake"):
         messages.append({"role": "user", "content": [{"type": "tool_result", "tool_use_id": i, "content": text,
                                                       "is_error": err} for i, text, err in results]})
     else:
         messages += [{"role": "tool", "tool_call_id": i, "content": text} for i, text, _ in results]
 
 
+def model_call(step, messages, n):
+    """One model step. A dropped call is tried once more; every try is its own "chat" span."""
+    for attempt in range(1, RETRIES + 2):
+        try:
+            with trace.span(f"chat {MODEL}", step=f"agent {n}", attempt=attempt) as a:
+                text, calls, tokens_in, tokens_out = step(messages)
+                a.update({"gen_ai.usage.input_tokens": tokens_in, "gen_ai.usage.output_tokens": tokens_out,
+                          "gen_ai.response.finish_reasons": ["tool_use" if calls else "end_turn"]})
+                return text, calls, tokens_in, tokens_out
+        except RETRYABLE:
+            if attempt > RETRIES:
+                raise
+
+
 def answer(message, user_id):
     """Same shape as every path: (text, meta). meta lists tools, payment requests and tokens for the trace."""
-    step = claude_step if PROVIDER == "claude" else ollama_step
+    step = {"claude": claude_step, "ollama": ollama_step, "fake": FAKE.step}[PROVIDER]
     messages = [{"role": "user", "content": message}]
     meta = {"tools": [], "requests": [], "tokens_in": 0, "tokens_out": 0, "model": MODEL}
     for n in range(1, MAX_STEPS + 1):
-        with trace.span(f"chat {MODEL}", step=f"agent {n}") as a:
-            text, calls, tokens_in, tokens_out = step(messages)
-            a.update({"gen_ai.usage.input_tokens": tokens_in, "gen_ai.usage.output_tokens": tokens_out,
-                      "gen_ai.response.finish_reasons": ["tool_use" if calls else "end_turn"]})
+        text, calls, tokens_in, tokens_out = model_call(step, messages, n)
         meta["tokens_in"] += tokens_in
         meta["tokens_out"] += tokens_out
         if not calls:
