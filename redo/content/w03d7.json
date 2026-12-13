@@ -6,10 +6,10 @@
  "guess": {
   "q": "Your chat app trims the history to the last 20 messages. A user gives a due date in turn 1, and asks about it in turn 15. What happens?",
   "options": [
-   "The model no longer sees the date, so it guesses or asks again",
-   "The model still knows, because it saw the date earlier",
-   "The provider restores the old turns from its cache",
-   "The request fails with a context error"
+   "The model no longer sees the date, so it guesses or asks",
+   "The model still knows, because it saw the date in turn 1",
+   "The provider restores the old turns from its prompt cache",
+   "The request fails with an error about missing context"
   ],
   "answer": 0,
   "why": "A trimmed message is gone from the request. Trimming caps the cost, and it also forgets. So real apps summarize old turns, or pin key facts."
@@ -261,10 +261,10 @@
   {
    "q": "Why does the app trim the history by deleting two messages at a time?",
    "options": [
-    "Providers bill per pair of messages",
-    "Python lists shrink faster that way",
-    "It makes streaming faster",
-    "So the list still starts with a user message, and each question stays with its answer"
+    "Providers bill per pair of messages, so single deletes cost extra",
+    "Python lists shrink faster when you remove two items at once",
+    "It keeps the token count even, which the tokenizer needs",
+    "So each question leaves with its answer, and a user turn leads"
    ],
    "answer": 3,
    "why": "A user message and its answer leave together, so the turn order stays valid."
@@ -273,8 +273,8 @@
    "q": "A Claude stream breaks after two sentences were shown. What does the app do, and why?",
    "options": [
     "It saves the partial reply, because the user already saw it",
-    "It retries at once, and prints a second answer below the first",
-    "It drops the turn and asks the user to try again, so a partial reply never looks complete",
+    "It retries at once, and prints a second answer below",
+    "It drops the turn, so a partial reply never looks complete",
     "It switches to Ollama for the rest of the session"
    ],
    "answer": 2,
@@ -283,10 +283,10 @@
   {
    "q": "On Claude, why does the `cached` count stay at 0 for the first few turns, then start to grow?",
    "options": [
-    "Automatic caching starts after a fixed number of turns",
-    "The conversation is under 512 tokens at first, and shorter prompts are not cached",
+    "Automatic caching starts only after a fixed number of turns",
+    "Early prompts are under the 512-token minimum for caching",
     "Caching starts only after the first `/cost` command",
-    "The SDK turns caching off for streams"
+    "The SDK turns caching off for the first few streams"
    ],
    "answer": 1,
    "why": "Claude skips caching without a warning for prompts under the minimum length."
