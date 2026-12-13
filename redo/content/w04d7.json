@@ -288,10 +288,10 @@
   {
    "q": "All three prompts run on the same tickets with the same model and rules. Why does that matter?",
    "options": [
-    "It makes the run faster",
-    "Only the examples differ, so a score gap points to the examples",
-    "The API requires identical rules",
-    "It removes all randomness from the model"
+    "It makes the run faster, because the cache serves every call",
+    "Only the examples differ, so a gap points to the examples",
+    "The API needs identical rules to compare prompts",
+    "It removes all randomness, so each score is exact"
    ],
    "answer": 1,
    "why": "When you hold everything else still, you can trace a difference in scores to the one thing that you changed."
@@ -299,10 +299,10 @@
   {
    "q": "Fixed few-shot scores 17 of 20, and zero-shot scores 16 of 20. What is the fair conclusion?",
    "options": [
-    "Few-shot is clearly better, so ship it",
-    "Zero-shot is broken",
-    "The model makes things up",
-    "A one-ticket gap can be noise, so read the misses and test on more tickets"
+    "Few-shot is clearly better, so ship it to production",
+    "Zero-shot is broken, because it lost one ticket to few-shot",
+    "The model makes things up on the four tickets it missed",
+    "One ticket can be noise, so read the misses and test more"
    ],
    "answer": 3,
    "why": "One ticket is 5 points here, so a single flip is too small a signal to decide on."
@@ -310,10 +310,10 @@
   {
    "q": "A reply is valid JSON, but its category is \"billing\". What does your code do?",
    "options": [
-    "Treat it as invalid, then retry or send the ticket to a human",
-    "Accept it, because the JSON is valid",
-    "Map it to general without a log line",
-    "Retry until the label changes"
+    "Treat it as invalid, then retry or send it to a human",
+    "Accept it, because valid JSON means the reply passed",
+    "Map it to general quietly, so the queue keeps moving",
+    "Retry the same call until the label changes to a valid one"
    ],
    "answer": 0,
    "why": "Valid JSON is not enough, because a label outside your set breaks the routing downstream."
