@@ -6,9 +6,9 @@
  "guess": {
   "q": "You seed Faker with 4321, and your tests check exact fake names. A teammate upgrades Faker by one patch version. What can happen?",
   "options": [
-   "Nothing: a seed fixes the output forever",
-   "Faker refuses to run with an old seed",
-   "Each run now gives different names, even with the seed",
+   "Nothing: a seed fixes the output forever, whatever the Faker version",
+   "Faker refuses to run with a seed from an older version",
+   "Each run now gives different names, even with the same seed",
    "The tests can fail, because the output can change between versions"
   ],
   "answer": 3,
@@ -248,9 +248,9 @@
    "q": "The router replies \"This is about policy, or maybe account.\" What does intent.py return?",
    "options": [
     "other, because the reply matches two labels",
-    "policy, the first match",
-    "account, the last match",
-    "It raises an error"
+    "policy, because it is the first label that matches",
+    "account, because it is the last label that matches",
+    "It raises an error, because the reply is not one word"
    ],
    "answer": 0,
    "why": "Two matches mean that the label is unclear, and an unclear label goes to the path that takes no action."
@@ -258,9 +258,9 @@
   {
    "q": "You want the helper to refuse amounts over $10,000. What works with a Claude strict schema?",
    "options": [
-    "Add maximum: 10000 to the amount field",
-    "Add a regex pattern to the amount field",
-    "Ask for it in the system prompt and trust the schema",
+    "Add maximum: 10000 to the amount field, so that the schema rejects larger amounts",
+    "Add a regex pattern to the amount field that allows at most five digits",
+    "Ask for it in the system prompt, and trust the strict schema to enforce it",
     "Check the amount in the executor, and return an error that the model can read"
    ],
    "answer": 3,
