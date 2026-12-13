@@ -388,19 +388,20 @@
     var pop = svg.querySelectorAll('.ido-enter'); pop.forEach(function (e) { e.style.animation = 'none'; });
     var toSvg = svg.getScreenCTM().inverse(), shapes = [];
     ents.querySelectorAll('path,polygon,rect,ellipse,circle').forEach(function (e) {
-      var f = e.getAttribute('fill'); if (f === 'none' || e.getAttribute('fill-opacity') === '0') return;
+      var f = e.getAttribute('fill'), sk = e.getAttribute('stroke'), nofill = f === 'none' || e.getAttribute('fill-opacity') === '0';
+      if (nofill && (!sk || sk === 'none')) return;   // an outline with no fill still counts: a head must not cross it
       if (e.getAttribute('stroke') === '#9fca7f' && e.getAttribute('fill-opacity') === '.85') return;   // a highlight ring
       for (var a = e; a && a !== ents; a = a.parentNode) { if (a.getAttribute('filter')) return; var op = a.getAttribute('opacity'); if (op != null && +op < 0.5 && a === e) return; }
       var m = e.getScreenCTM(); if (!m) return; m = toSvg.multiply(m);
       var bb; try { bb = e.getBBox(); } catch (x) { return; } if (!bb.width && !bb.height) return;
       var c = [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]].map(function (q) { return new DOMPoint(q[0], q[1]).matrixTransform(m); });
-      shapes.push({ e: e, inv: m.inverse(), x0: Math.min.apply(0, c.map(function (q) { return q.x; })), x1: Math.max.apply(0, c.map(function (q) { return q.x; })), y0: Math.min.apply(0, c.map(function (q) { return q.y; })), y1: Math.max.apply(0, c.map(function (q) { return q.y; })) });
+      shapes.push({ e: e, fill: !nofill, stroke: !!sk && sk !== 'none', inv: m.inverse(), x0: Math.min.apply(0, c.map(function (q) { return q.x; })), x1: Math.max.apply(0, c.map(function (q) { return q.x; })), y0: Math.min.apply(0, c.map(function (q) { return q.y; })), y1: Math.max.apply(0, c.map(function (q) { return q.y; })) });
     });
     pop.forEach(function (e) { e.style.animation = ''; });
     var inside = function (x, y) {
       for (var i = 0; i < shapes.length; i++) {
         var S = shapes[i]; if (x < S.x0 || x > S.x1 || y < S.y0 || y > S.y1) continue;
-        try { if (S.e.isPointInFill(new DOMPoint(x, y).matrixTransform(S.inv))) return true; } catch (er) {}
+        try { var q = new DOMPoint(x, y).matrixTransform(S.inv); if ((S.fill && S.e.isPointInFill(q)) || (S.stroke && S.e.isPointInStroke(q))) return true; } catch (er) {}
       }
       return false;
     };
@@ -411,13 +412,21 @@
       var len = Math.hypot(T[0] - B[0], T[1] - B[1]); if (len < 1) return T;
       var ux = (T[0] - B[0]) / len, uy = (T[1] - B[1]) / len, k;
       var at = function (k) { return [T[0] + ux * k, T[1] + uy * k]; };
-      if (inside(T[0] - ux, T[1] - uy)) {                          // the head is under the object: step back out of it
-        for (k = 1; k < Math.min(len / 2, 80) && inside(T[0] - ux * k, T[1] - uy * k); k++);
+      // the arrowhead is about 9 px long and 8 px wide: test its tip, its two back corners and its middle, against the
+      // fill and the outline of every object, so a head that only grazes an edge or a corner also counts as under it
+      // (a grid over the triangle: a link that runs along an object's edge has its tip on that edge, half the head under it)
+      var head = function (k) { var x = T[0] + ux * k, y = T[1] + uy * k;
+        for (var d = 0.6; d <= 9; d += 2.1) for (var j = -1; j <= 1; j++) { var w = j * 4 * d / 9;
+          if (inside(x - ux * d - uy * w, y - uy * d + ux * w)) return true; }
+        return false; };
+      if (head(0)) {                                                 // the head is under the object: step back out of it
+        for (k = 1; k < Math.min(len / 2, 80) && head(-k); k++);
         return at(-(k + G));
       }
-      var far = Math.min(Math.max(0, (C[0] - T[0]) * ux + (C[1] - T[1]) * uy), 120);
-      for (k = 1; k <= far; k++) if (inside(T[0] + ux * k, T[1] + uy * k)) return k > G ? at(k - G) : T;
-      return T;
+      var far = Math.min(Math.max(0, (C[0] - T[0]) * ux + (C[1] - T[1]) * uy), 120), to = 0;
+      for (k = 1; k <= far; k++) if (inside(T[0] + ux * k, T[1] + uy * k)) { to = k > G ? k - G : 0; break; }
+      while (to > 0 && head(to)) to--;                               // a head that would graze an edge stops short of it
+      return to ? at(to) : T;
     };
     var groups = {};
     paths.forEach(function (e) { (groups[e.getAttribute('data-cn')] = groups[e.getAttribute('data-cn')] || []).push(e); });

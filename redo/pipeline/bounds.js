@@ -9,7 +9,7 @@ const pptr = require(process.env.PPTR);
       const steps = [...document.querySelectorAll('button[aria-label^="Step "]')];
       for (let i = 0; i < steps.length; i++) {
         steps[i].click(); await sleep(6500);
-        const svg = document.querySelector('.ido-stage svg'); if (!svg) continue;
+        const svg = document.querySelector('svg.ido-stage-svg'); if (!svg) continue;
         const vb = svg.viewBox.baseVal, bad = [];
         svg.querySelectorAll('g[class*=ido-]').forEach(g => {
           if (g.parentElement.closest('g[class*=ido-]')) return;

@@ -15,7 +15,7 @@
   var html = document.documentElement, fns = [], started = false, D = null;
   var O = window.OriginStyle;
   function emit(what) { fns.forEach(function (f) { try { f(what); } catch (e) { if (window.console) console.error(e); } }); }
-  var cur = function () { return O ? O.get() : { diagram: 'Atkinson Hyperlegible Next', dweight: 400 }; };
+  var cur = function () { return O ? O.get() : { diagram: 'Inter', dweight: 400 }; };
   var stack = function (name) { return O ? O.stack(name) : '"' + name + '", system-ui, sans-serif'; };
 
   // The weight of a stage pill: 500 (ds.css), moved by the diagram weight. --diagram-bold carries the same move to the SVG text.
