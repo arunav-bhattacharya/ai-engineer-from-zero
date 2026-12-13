@@ -57,7 +57,7 @@ STORE = InMemoryVectorStore(NomicEmbeddings(model="nomic-embed-text", base_url=O
 STORE.add_documents(load_chunks())   # embeds every chunk now, on each start (no saved index)
 name, provider = MODELS[PROVIDER]
 extra = {"temperature": 0, "base_url": OLLAMA_URL} if provider == "ollama" else {"max_tokens": 1024}
-MODEL = init_chat_model(name, model_provider=provider, **extra)   # no temperature for Claude or GPT-6
+MODEL = init_chat_model(name, model_provider=provider, **extra)   # temperature only for the local model
 
 
 def answer(question):

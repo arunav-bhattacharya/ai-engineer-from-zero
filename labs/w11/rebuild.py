@@ -1,6 +1,6 @@
 # w11/rebuild.py
 # Rebuild this section from memory. Replace each `raise NotImplementedError` with your code,
-# then run:  uv run python w11/check_rebuild.py
+# then run:  uv run python w11/check_rebuild.py   (add --strict to fail until all seven pass)
 # Try not to look back at the lessons until every check says ok.
 import math  # noqa: F401  (you will need it)
 import re  # noqa: F401
@@ -32,10 +32,12 @@ def iters_for(epochs, rows, batch_size):
 
 
 def image_tokens(width, height):
-    """w11d6: Claude tokens for an image already within its tier's limits (28 by 28 patches)."""
+    """w11d6: Claude 5.5 tokens (high-resolution tier) for an image already resized to fit
+    2,576 px on the long edge and 4,784 tokens. One token per 28 by 28 patch."""
     raise NotImplementedError
 
 
 def mask_card(text):
-    """w11d6: replace a 13 to 16 digit card number, spaces or dashes allowed, with **** and its last 4."""
+    """w11d6: replace a 13 to 16 digit card number, spaces or dashes allowed, with **** and its last 4.
+    Leave shorter numbers, such as a 4 digit payment ID or a 12 digit reference, unchanged."""
     raise NotImplementedError

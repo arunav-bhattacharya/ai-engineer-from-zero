@@ -5,7 +5,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
-  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
+  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { pickup: 'Swap the model', trap: 'The version trap', case1: 'Case one: a downgrade', case2: 'Case two: an old release', case3: 'Case three: a temperature', fix: 'Pin and separate', when: 'When a framework pays off', plain: 'When plain code wins', voices: 'Two sides', moral: 'The moral' };
   var BLUE = '#a9c5e8', GREEN = '#b3d79f', ORANGE = '#f3b47f', VIOLET = '#cbbae6', RED = '#f2a7a0';
@@ -122,9 +122,9 @@
       var over = name(Tc.app, 'Your code', 'user') + name(Tc.old, 'OpenAI class, older') + name(Tc.neu, 'OpenAIResponses') + name(Tc.gpt, 'gpt-6-luna');
       over += col(0, 'older class: a temperature', 'danger', inA(lt, f(0, .3)));
       over += col(1, 'OpenAIResponses: none sent', 'mint', inA(lt, f(0, .8)), 'check');
-      over += col(3, 'GPT-6: no temperature', 'sand', inA(lt, f(1, .2)));
-      over += col(4, 'unless reasoning effort: none', 'plain', inA(lt, f(1, .45)));
-      over += col(5, 'a real call: error 400', 'danger', inA(lt, f(1, .85)));
+      over += col(3, 'GPT-6 pages: no temperature', 'sand', inA(lt, f(1, .2)));
+      over += col(4, 'older class: sends it anyway', 'plain', inA(lt, f(1, .45)));
+      over += col(5, 'a setting with no docs', 'danger', inA(lt, f(1, .85)));
       var pk = loop(a.pts, lt, .3, 99, 1.3, 'msg', false, 'rect') + loop(b.pts, lt, .3, 99, 1.3, 'msg', false, 'rect') + loop(c.pts, lt, 1, 99, 1.3, 'poison', false, 'rect') + loop(d.pts, lt, 1, 99, 1.3, 'mine', false, 'rect');
       return { links: a.svg + b.svg + c.svg + d.svg, ents: ents, packets: pk, over: over };
     },

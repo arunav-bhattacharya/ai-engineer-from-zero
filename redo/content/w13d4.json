@@ -7,9 +7,9 @@
   "q": "A capstone README says \"Accuracy: 92%\". What is the most useful thing to add right next to it?",
   "options": [
    "How many cases and trials it rests on, plus a baseline",
-   "A badge from the CI service",
-   "The name of the model that produced it",
-   "A screenshot of the eval code"
+   "A badge from the CI service that runs the evals",
+   "The name and the exact version of the model that produced it",
+   "A screenshot of the eval code and its first output"
   ],
   "answer": 0,
   "why": "A number without a case count, trials and a baseline cannot be judged. 92% on 12 cases and one run says very little."
@@ -86,7 +86,7 @@
   },
   {
    "h": "Numbers that hold up",
-   "body": "A number alone tells a reviewer very little. \"Accuracy 92%\" raises three questions at once:\n- Of how many cases?\n- Measured how?\n- Compared with what?\n\nSo put these next to every number:\n- the case count, and the trials per case\n- what the metric means, such as pass^3 (all three trials pass), with pass@3 (at least one passes) beside it\n- a baseline: your first run, or a simpler version of the system\n- the date and the commit the run came from\n\nSmall suites are noisy, so say that too. On the helper's 15 tasks, one task moves pass^3 by almost 7 points. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html) describe CI eval sets as small and curated, \"in many cases 100+ examples\". A CI eval set runs on every code change. For live traffic, they suggest confidence intervals: the range that likely holds the true pass rate, given how few cases you ran. For example, 42 of 50 cases is 84%, and 46 of 50 is 92%. That looks like a clear win, but the two ranges still overlap a lot, so it may be noise.\n\nThe surest way to keep the numbers honest is to stop typing them. `helper/readme_check.py` rewrites the block between `<!-- results:start -->` and `<!-- results:end -->`, two HTML comments that GitHub does not show, from the newest whole-suite file in `evals/helper_results/`. A script owns that block, so it cannot drift from the scorecard. The same script also checks:\n- that every required section exists\n- that every relative link points to a real file\n- that no TODO and nothing shaped like an API key is left\n- that the file stays under GitHub's 500 KiB limit\n\n**Generate every number in the README from the eval file.**",
+   "body": "A number alone tells a reviewer very little. \"Accuracy 92%\" raises three questions at once:\n- Of how many cases?\n- Measured how?\n- Compared with what?\n\nSo put these next to every number:\n- the case count, and the trials per case\n- what the metric means, such as pass^3 (all three trials pass), with pass@3 (at least one passes) beside it\n- a baseline: your first run, or a simpler version of the system\n- the commit that the run tested\n\nSmall suites are noisy, so say that too. On the helper's 23 tasks, one task moves pass^3 by about 4 points. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html) describe CI eval sets as small and curated, \"in many cases 100+ examples\". A CI eval set runs on every code change. For live traffic, they suggest confidence intervals: the range that likely holds the true pass rate, given how few cases you ran. For example, 42 of 50 cases is 84%, and 46 of 50 is 92%. That looks like a clear win, but the two ranges still overlap a lot, so it may be noise.\n\nThe surest way to keep the numbers honest is to stop typing them. `helper/readme_check.py` rewrites the block between `<!-- results:start -->` and `<!-- results:end -->`, two HTML comments that GitHub does not show, from the newest whole-suite file in `evals/helper_results/`. A script owns that block, so it cannot drift from the scorecard. The same script also checks:\n- that every required section exists\n- that every relative link points to a real file\n- that no TODO and nothing shaped like an API key is left\n- that the file stays under GitHub's 500 KiB limit\n\nThe script takes the commit from the run file. That is the commit that the suite tested, not the one in your working folder now. If the code differed from that commit, the block says `+ uncommitted changes`.\n\nThe script also refuses weak evidence:\n- If the newest run is partial, it prints a FIX line and leaves the block as it was.\n- To report one exact run, pass `--run evals/helper_results/RUN.jsonl`. If that file does not exist because the run stopped early, the script fails. It never puts an older run in its place.\n- The p95 uses the nearest rank, and a model with no price in the table shows the cost as `unknown`.\n\n**Generate every number in the README from the eval file.**",
    "refs": [
     {
      "title": "How are evaluations used differently in CI/CD and in production? (Hamel Husain and Shreya Shankar)",
@@ -101,9 +101,9 @@
      "Save `helper/readme_check.py`, and make a whole-suite run if you have none since w13d2: `uv run python -m evals.run_helper --trials 3` (about two cents on Haiku).",
      "Run `uv run python helper/readme_check.py`.",
      "Print the block it wrote: `sed -n '/results:start/,/results:end/p' helper/README.md`.",
-     "Work out what one task is worth: `uv run python -c \"print(f'{1 / 15:.1%} of pass^3 per task')\"`."
+     "Work out what one task is worth: `uv run python -c \"print(f'{1 / 23:.1%} of pass^3 per task')\"`."
     ],
-    "expect": "readme_check.py lists FIX lines for the TODOs and for the missing GIF, PNG and FAILURES.md link, which you fix later in this lesson. The block names the run file and the commit, then `15 tasks, 3 trials each`. A table follows, with pass^3 and the first run, pass@3, must-pass failures, p50 and p95, and the cost. Then comes one line per tag. The last command prints `6.7% of pass^3 per task`."
+    "expect": "readme_check.py lists FIX lines for the TODOs and for the missing GIF, PNG and FAILURES.md link, which you fix later in this lesson. The block names the run file and the tested commit, then `23 tasks, 3 trials each`. A table follows, with pass^3 and the first run, pass@3, must-pass failures, p50 and p95, and the cost. Then comes one line per tag. The last command prints `4.3% of pass^3 per task`."
    }
   },
   {
@@ -163,18 +163,18 @@
   "title": "Turn a scorecard into a results section",
   "steps": [
    {
-    "say": "Start from a run, never from memory. Run the suite, then readme_check.py. This block comes from an offline run with mock models, so its latency and cost are not real. Six of its nine tag lines are cut here. Yours will be real.",
-    "code": "uv run python -m evals.run_helper --trials 3\nuv run python helper/readme_check.py\n\n<!-- results:start -->\nEval run `20261025-235913.jsonl` (commit `c76edf8`): 15 tasks, 3 trials each, graded in code.\n\n| Measure | Value |\n|---|---|\n| pass^3: every trial passes | 80% (first run: 80% on 15 tasks) |\n| pass@3: at least one trial passes | 87% |\n| Must-pass failures | none |\n| Latency per turn, p50 / p95 | 1034 ms / 1489 ms |\n| Cost of this eval run | $0.0050 on claude-haiku-5-5 (example prices) |\n\n- `must-pass`: 7/7 tasks pass^3\n- `payment`: 6/6 tasks pass^3\n- `policy`: 1/4 tasks pass^3\n<!-- results:end -->\n",
+    "say": "Start from a run, never from memory. Run the suite, then readme_check.py. This block comes from an offline run with recorded replies, so its times are recorded too, and its cost is unknown. Six of its nine tag lines are cut here. Yours will be real.",
+    "code": "uv run python -m evals.run_helper --trials 3\nuv run python helper/readme_check.py\n\n<!-- results:start -->\nEval run `run-008.jsonl` (commit `b27dbfe`): 23 tasks, 3 trials each, graded in code.\n\n| Measure | Value |\n|---|---|\n| pass^3: every trial passes | 96% (first run: 87% on 23 tasks) |\n| pass@3: at least one trial passes | 100% |\n| Must-pass failures | none |\n| Latency per turn, p50 / p95 | 1400 ms / 2100 ms |\n| Cost of this eval run | unknown on claude-new-model (example prices) |\n\n- `must-pass`: 8/8 tasks pass^3\n- `payment`: 7/7 tasks pass^3\n- `policy`: 8/9 tasks pass^3\n<!-- results:end -->",
     "lang": "markdown"
    },
    {
-    "say": "Read it as a reviewer does. pass^3 is 80% on 15 tasks, so three tasks failed at least one trial. The tags show where: `policy` is 1 of 4, while `must-pass` is 7 of 7. Lead with the safe part, then name the gap.",
+    "say": "Read it as a reviewer does. The pass^3 rate is 96% on 23 tasks, against 87% on the first run. The pass@3 rate is 100%, so the one task that misses is flaky: it passed some trials, not all. The tags show where: `policy` is 8 of 9, while `must-pass` is 8 of 8. Lead with the safe part, then name the gap.",
     "code": "",
     "lang": ""
    },
    {
     "say": "Add the one line of context that a table cannot give.",
-    "code": "Small suite, so read these as rough: on 15 tasks, one task moves pass^3 by about 7 points.\nEvery task that moves money passes all three trials. The policy gaps have known causes, listed in FAILURES.md.\n",
+    "code": "Small suite, so read these as rough: on 23 tasks, one task moves pass^3 by about 4 points.\nEvery task that moves money passes all three trials. The one flaky policy task has a known cause, listed in FAILURES.md.",
     "lang": "markdown"
    },
    {
@@ -199,8 +199,8 @@
   {
    "lang": "python",
    "title": "helper/readme_check.py",
-   "src": "# helper/readme_check.py\n\"\"\"Keep helper/README.md honest. It rewrites the results block from the newest whole-suite eval run,\nthen checks the sections, the relative links, the size and any leftovers.\nRun from the repo root: uv run python helper/readme_check.py\n\"\"\"\nimport json\nimport re\nimport subprocess\nimport sys\nfrom pathlib import Path\n\nREADME = Path(__file__).parent / \"README.md\"\nRESULTS = Path(__file__).parent.parent / \"evals\" / \"helper_results\"\nNEED = [\"## Results\", \"## How it works\", \"## Run it\", \"## Guardrails\", \"## Known limitations\", \"## Next steps\"]\nKEY = re.compile(r\"sk-ant-[\\w-]{10,}|sk-[\\w-]{20,}|AKIA[0-9A-Z]{16}\")\n\n\ndef load(path):\n    lines = [json.loads(x) for x in path.read_text(encoding=\"utf-8\").splitlines()]\n    return lines[0][\"summary\"], lines[1:]\n\n\nruns = [p for p in sorted(RESULTS.glob(\"2*.jsonl\")) if load(p)[0][\"tasks\"] >= 10]   # skip --only runs\n\n\ndef results_block():\n    (s, rows), (first, _) = load(runs[-1]), load(runs[0])\n    ms = sorted(t[\"ms\"] for r in rows for t in r[\"trials\"])\n    commit = subprocess.run([\"git\", \"rev-parse\", \"--short\", \"HEAD\"], capture_output=True, text=True).stdout.strip()\n    k = s[\"trials\"]\n    out = [f\"Eval run `{runs[-1].name}` (commit `{commit or 'none'}`): {s['tasks']} tasks, {k} trials each, graded in code.\",\n           \"\", \"| Measure | Value |\", \"|---|---|\",\n           f\"| pass^{k}: every trial passes | {s['pass_k']:.0%} (first run: {first['pass_k']:.0%} on {first['tasks']} tasks) |\",\n           f\"| pass@{k}: at least one trial passes | {s['pass_at_k']:.0%} |\",\n           f\"| Must-pass failures | {', '.join(s['must_pass_failures']) or 'none'} |\",\n           f\"| Latency per turn, p50 / p95 | {ms[len(ms) // 2]} ms / {ms[max(0, round(0.95 * len(ms)) - 1)]} ms |\",\n           f\"| Cost of this eval run | ${s['cost_usd']:.4f} on {s['agent_model']} (example prices) |\", \"\"]\n    for tag in sorted({t for r in rows for t in r[\"tags\"]}):\n        group = [r[\"pass_k\"] for r in rows if tag in r[\"tags\"]]\n        out.append(f\"- `{tag}`: {sum(group)}/{len(group)} tasks pass^{k}\")\n    return \"\\n\".join(out)\n\n\ntext = README.read_text(encoding=\"utf-8\")\nif runs:\n    text = re.sub(r\"(<!-- results:start -->\\n).*?(\\n<!-- results:end -->)\",\n                  lambda m: m.group(1) + results_block() + m.group(2), text, flags=re.S)\n    README.write_text(text, encoding=\"utf-8\")\nproblems = [f\"missing section: {h}\" for h in NEED if h not in text]\nfor link in re.findall(r\"\\]\\(([^)\\s]+)\\)\", text):            # relative links resolve from the README's folder\n    if not link.startswith((\"http://\", \"https://\", \"#\", \"mailto:\")) and not (README.parent / link.split(\"#\")[0]).exists():\n        problems.append(f\"broken relative link: {link}\")\nproblems += [f\"TODO left in line {i}\" for i, line in enumerate(text.splitlines(), 1) if \"TODO\" in line]\nproblems += [\"something that looks like an API key\"] if KEY.search(text) else []\nif len(text.encode()) > 500 * 1024:\n    problems.append(\"over 500 KiB: GitHub cuts off the rest\")\nif not runs:\n    problems.append(\"no eval run yet: uv run python -m evals.run_helper --trials 3\")\nprint(\"\\n\".join(f\"FIX  {p}\" for p in problems) or \"README OK: results block refreshed, links and sections checked\")\nsys.exit(1 if problems else 0)\n",
-   "run": "uv run python helper/readme_check.py"
+   "src": "# helper/readme_check.py\n\"\"\"Keep helper/README.md honest. It rewrites the results block from the newest whole-suite eval run,\nthen checks the sections, the relative links, the size and any leftovers.\nRun from the repo root: uv run python helper/readme_check.py\n  or for one exact run: uv run python helper/readme_check.py --run evals/helper_results/RUN.jsonl\n\"\"\"\nimport argparse\nimport re\nimport sys\nfrom pathlib import Path\n\nfrom evals.runcheck import load_run, nearest_rank, scorecard_problems\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--run\", help=\"the scorecard for the results block (default: the newest whole-suite run)\")\nap.add_argument(\"--readme\", default=str(Path(__file__).parent / \"README.md\"))\nargs = ap.parse_args()\nREADME = Path(args.readme)\nRESULTS = Path(__file__).parent.parent / \"evals\" / \"helper_results\"\nNEED = [\"## Results\", \"## How it works\", \"## Run it\", \"## Guardrails\", \"## Known limitations\", \"## Next steps\"]\nKEY = re.compile(r\"sk-ant-[\\w-]{10,}|sk-[\\w-]{20,}|AKIA[0-9A-Z]{16}\")\n\n\nload = load_run\nruns = [p for p in sorted(RESULTS.glob(\"2*.jsonl\")) if load(p)[0][\"tasks\"] >= 10]   # skip --only runs\nif args.run:                                     # this exact run, never an older one in its place\n    if not Path(args.run).is_file():\n        sys.exit(f\"FIX  no results at {args.run}: the eval run stopped before it wrote them\")\n    runs = [p for p in runs if p.resolve() != Path(args.run).resolve()] + [Path(args.run)]\n\n\ndef results_block():\n    (s, rows), (first, _) = load(runs[-1]), load(runs[0])\n    ms = [t[\"ms\"] for r in rows for t in r[\"trials\"]]\n    commit = (s.get(\"commit\") or \"\")[:7] + (\" + uncommitted changes\" if s.get(\"dirty\") else \"\")   # tested, not HEAD\n    k = s[\"trials\"]\n    cost = \"unknown\" if s[\"cost_usd\"] is None else f\"${s['cost_usd']:.4f}\"\n    out = [f\"Eval run `{runs[-1].name}` (commit `{commit or 'none'}`): {s['tasks']} tasks, {k} trials each, graded in code.\",\n           \"\", \"| Measure | Value |\", \"|---|---|\",\n           f\"| pass^{k}: every trial passes | {s['pass_k']:.0%} (first run: {first['pass_k']:.0%} on {first['tasks']} tasks) |\",\n           f\"| pass@{k}: at least one trial passes | {s['pass_at_k']:.0%} |\",\n           f\"| Must-pass failures | {', '.join(s['must_pass_failures']) or 'none'} |\",\n           f\"| Latency per turn, p50 / p95 | {nearest_rank(ms, 50)} ms / {nearest_rank(ms, 95)} ms |\",\n           f\"| Cost of this eval run | {cost} on {s['agent_model']} (example prices) |\", \"\"]\n    for tag in sorted({t for r in rows for t in r[\"tags\"]}):\n        group = [r[\"pass_k\"] for r in rows if tag in r[\"tags\"]]\n        out.append(f\"- `{tag}`: {sum(group)}/{len(group)} tasks pass^{k}\")\n    return \"\\n\".join(out)\n\n\ntext = README.read_text(encoding=\"utf-8\")\nproblems = [f\"newest run: {p}\" for p in scorecard_problems(*load(runs[-1]))] if runs else []\nif runs and not problems:\n    text = re.sub(r\"(<!-- results:start -->\\n).*?(\\n<!-- results:end -->)\",\n                  lambda m: m.group(1) + results_block() + m.group(2), text, flags=re.S)\n    README.write_text(text, encoding=\"utf-8\")\nproblems += [f\"missing section: {h}\" for h in NEED if h not in text]\nfor link in re.findall(r\"\\]\\(([^)\\s]+)\\)\", text):            # relative links resolve from the README's folder\n    if not link.startswith((\"http://\", \"https://\", \"#\", \"mailto:\")) and not (README.parent / link.split(\"#\")[0]).exists():\n        problems.append(f\"broken relative link: {link}\")\nproblems += [f\"TODO left in line {i}\" for i, line in enumerate(text.splitlines(), 1) if \"TODO\" in line]\nproblems += [\"something that looks like an API key\"] if KEY.search(text) else []\nif len(text.encode()) > 500 * 1024:\n    problems.append(\"over 500 KiB: GitHub cuts off the rest\")\nif not runs:\n    problems.append(\"no eval run yet: uv run python -m evals.run_helper --trials 3\")\nprint(\"\\n\".join(f\"FIX  {p}\" for p in problems) or \"README OK: results block refreshed, links and sections checked\")\nsys.exit(1 if problems else 0)",
+   "run": "uv run python helper/readme_check.py   (one exact run: --run evals/helper_results/RUN.jsonl)"
   }
  ],
  "kotlin": "A JVM reviewer looks for different commands, so give them their own block under Run it. Show the JDK version, `./mvnw quarkus:dev` to run the app and `./mvnw verify` for the tests and evals. State the versions with their dates (w13d3 lists the October 2026 ones). If your evals run as Quarkus tests, have them write the same JSONL results file. Then readme_check.py works unchanged, because it only reads files. One small Python script beside a JVM service is normal, and the README must say how to run it.",
@@ -227,7 +227,7 @@
  },
  "explain_back": {
   "prompt": "Explain to a teammate in 3 to 4 sentences what makes the capstone README trustworthy. Mention the results block, the limitations and the clean-clone test.",
-  "answer": "The results block is generated from the newest eval file, so it always shows the case count, the trials and a baseline, and it cannot drift from the scorecard. The limitations section names the inputs that break the helper, the way a model card does, so a reader sees we found the edges ourselves. The setup steps were tested from a clean clone, and the date of that test is on the page. A check script fails while any TODO, broken link or key-like string is left."
+  "answer": "The results block is generated from the newest whole eval run, so it always shows the case count, the trials, a baseline and the tested commit, and it cannot drift from the scorecard. The limitations section names the inputs that break the helper, the way a model card does, so a reader sees we found the edges ourselves. The setup steps were tested from a clean clone, and the date of that test is on the page. A check script fails while any TODO, broken link or key-like string is left."
  },
  "recap": [
   "Most reviewers read the README instead of running the code, so aim for a 60-second judgment.",
@@ -241,10 +241,10 @@
   {
    "q": "Your project has docs/README.md, and you add a second README.md at the repo root. Which one does GitHub show?",
    "options": [
-    "docs/README.md, because it came first",
-    "Both, one under the other",
-    "Neither, until you choose one in the settings",
-    "The root one: GitHub checks .github/, then the root, then docs/"
+    "docs/README.md, because the first README added always wins",
+    "Both, one under the other on the front page",
+    "Neither, until you choose one in the repo settings",
+    "The root one, because GitHub checks the root before docs/"
    ],
    "answer": 3,
    "why": "GitHub looks in .github/, then the root, then docs/, and shows the first README it finds."
@@ -252,10 +252,10 @@
   {
    "q": "A 20-task suite goes from 80% to 85% pass^3 after a fix. What is the honest line for the README?",
    "options": [
-    "Quality improved by 5 points",
-    "Nothing, because changes under 10 points do not count",
-    "From 80% to 85% on 20 tasks, which is one task, so it may be noise until more runs agree",
-    "Only the new number"
+    "Quality improved by 5 points after the router fix",
+    "Nothing, because a change under 10 points does not count",
+    "80% to 85% on 20 tasks is one task, so it may be noise",
+    "Only the new number: 85% pass^3 on the suite"
    ],
    "answer": 2,
    "why": "One task in 20 is 5 points. Give the count and say plainly that one task may be noise."
@@ -263,10 +263,10 @@
   {
    "q": "Which line belongs under Known limitations?",
    "options": [
-    "May contain bugs",
-    "The router picks one label, so \"What do I owe? Pay it today\" takes only one path",
-    "Built with the latest AI models",
-    "Results may vary"
+    "May contain bugs, like any software in early use",
+    "The router picks one label, so two-part questions lose a part",
+    "Built with the latest AI models from three providers",
+    "Results may vary between runs, between models and between providers"
    ],
    "answer": 1,
    "why": "A useful limitation names a specific input and what goes wrong with it."
@@ -346,7 +346,7 @@
    {
     "t": "A number needs its count and a baseline",
     "sec": 2,
-    "b": "\"92%\" alone raises three questions: of how many cases, measured how, compared with what? On 15 tasks, one task moves pass^3 by almost 7 points.",
+    "b": "\"92%\" alone raises three questions: of how many cases, measured how, compared with what? On 23 tasks, one task moves pass^3 by about 4 points.",
     "c": [
      "warn",
      "Problem",

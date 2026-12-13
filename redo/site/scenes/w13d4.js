@@ -77,7 +77,7 @@
     if (s === 2) {
       over += note(LN(1), '"Accuracy 92%" alone', 'danger', 0);
       if (at(1)) over += note(LN(2), 'count · trials · baseline · commit', 'mint', 1);
-      if (at(2)) over += note(RN(1), '1 task of 15: almost 7 points', 'sand', 2);
+      if (at(2)) over += note(RN(1), '1 task of 23: about 4 points', 'sand', 2);
       if (at(3)) over += note(RN(2), '42/50 vs 46/50: the ranges overlap', 'violet', 3);
     }
     if (s === 3) {

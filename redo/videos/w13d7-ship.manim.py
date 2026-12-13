@@ -132,7 +132,7 @@ class ShipIt(Scene):
             self.play(FadeIn(VGroup(nums[i], what[i], who[i])), run_time=0.3); self.wait(0.9)
         self.go(s, 1, FadeIn(VGroup(nums[5], what[5], who[5])), rt=0.4)
         self.wait(3.2); self.play(FadeIn(VGroup(nums[6:], what[6:], who[6:])), run_time=0.5)
-        cmd = T("all pass: it prints the release commands", 30, GREEN).to_edge(DOWN, buff=0.5)
+        cmd = T("release check: a live, clean, full run; then the release commands", 28, GREEN).to_edge(DOWN, buff=0.5)
         self.go(s, 2, FadeIn(cmd), rt=0.5)
         self.close(s)
 
@@ -183,7 +183,8 @@ class ShipIt(Scene):
         self.wait(1.0); self.play(FadeIn(tl), Indicate(tag, color=GOLD), run_time=0.6)
         steps = VGroup(*[node(t, c, w=2.2, h=0.7, size=26) for t, c in [("commit", INK), ("tag", GOLD), ("push", BLUE), ("release", GREEN)]]).arrange(RIGHT, buff=0.55).shift(DOWN * 1.4)
         ar = VGroup(*[ch(steps[i], steps[i + 1]) for i in range(3)])
-        self.go(s, 1, FadeIn(steps[0]), rt=0.3)
+        mf = T("one commit: README, scorecard and its manifest", 26, INK).next_to(steps, DOWN, buff=0.35)
+        self.go(s, 1, FadeIn(steps[0]), FadeIn(mf), rt=0.3)
         for i in range(3):
             self.wait(0.6); self.play(GrowArrow(ar[i]), FadeIn(steps[i + 1]), run_time=0.4)
         att = T("+ the scorecard attached: every README number has its evidence", 28, GREEN).to_edge(DOWN, buff=0.4)

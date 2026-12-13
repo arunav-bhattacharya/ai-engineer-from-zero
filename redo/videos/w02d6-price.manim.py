@@ -2,8 +2,8 @@
 Each scene waits for its narration lines by their start times in the timeline, and is padded to its exact length.
 Numbers: 10,000 replies a month x (2,000 in, 300 out) = 20M in, 3M out. List prices per million (October 2026):
 Haiku $0.10/$0.50, Sonnet $2/$10, Opus $4/$20: $3.50, $70, $140 a month. Output: 13% of tokens, 43% of the bill.
-Sonnet thinking 500 tokens a reply: +5M out, +$50: $70 to $120. Opus 5.5 (Artificial Analysis): medium 51, $1.34, ~10 s;
-max 58, $5.98, ~589 s. Haiku saves about $66 vs Sonnet, $136 vs Opus.
+Sonnet thinking 500 tokens a reply: +5M out, +$50: $70 to $120. Opus 5.5 (Artificial Analysis, December 2026): medium 48, first
+answer token ~13 s; max 59, $10.04 per task, ~332 s. Haiku saves about $66 vs Sonnet, $136 vs Opus.
 render: TIMELINE=.../w02d6-price.timeline.json manim -r 2560,1440 --fps 30 w02d6-price.manim.py PriceThenDecide"""
 import json, os
 from manim import *
@@ -187,13 +187,13 @@ class PriceThenDecide(Scene):
         s = "effort"; self.title(6, "Effort, the second dial")
         h = T("Claude Opus 5.5, measured by Artificial Analysis", 30, INK).shift(UP * 2.4)
         self.go(s, 0, Write(h), rt=0.8)
-        m = card("medium effort: score 51", ["$1.34 per task, first output about 10 s"], GREEN, w=5.6, size=24)
-        x = card("max effort: score 58", ["$5.98 per task, first output about 589 s"], RED, w=5.6, size=24)
+        m = card("medium effort: score 48", ["first answer token after about 13 s"], GREEN, w=5.6, size=24)
+        x = card("max effort: score 59", ["$10.04 per task, first answer token about 332 s"], RED, w=5.6, size=24)
         VGroup(m, x).arrange(RIGHT, buff=0.4).shift(UP * 0.6)
         self.go(s, 1, FadeIn(m, shift=UP * 0.2), rt=0.6)
         self.go(s, 2, FadeIn(x, shift=UP * 0.2), rt=0.6)
-        r = T("about 4.5 times the cost at max, and a far slower start", 28, GOLD).shift(DOWN * 1.2)
-        rl = T("treat the times as relative: they can include thinking", 24, DIM).next_to(r, DOWN, buff=0.2)
+        r = T("11 more points at max, and the first token about 25 times later", 28, GOLD).shift(DOWN * 1.2)
+        rl = T("the times include the thinking before the answer", 24, DIM).next_to(r, DOWN, buff=0.2)
         self.go(s, 3, FadeIn(r), rt=0.5)
         self.mid(s, 3, 0.55, FadeIn(rl), rt=0.4)
         self.close(s)

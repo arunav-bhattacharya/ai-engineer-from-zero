@@ -6,7 +6,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
-  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
+  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { ask: 'The question', scores: 'Scores are no odds', divide: 'The obvious fix', die: 'A loaded die', hand: 'Make a guess', name: 'Name it', limits: 'Where it stops', moral: 'The moral' };
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
@@ -132,7 +132,7 @@
       over += pill(150, -36, 'temperature 0: no promise here', 'sand', inA(lt, L[2]));
       over += pill(150, -2, '400 error: temperature rejected', 'danger', inA(lt, L[3]));
       over += pill(150, 130, 'all the dials work here', 'mint', inA(lt, L[4]));
-      over += pill(150, 32, 'steer with the prompt and effort', 'mint', inA(lt, L[4] + 1));
+      over += pill(150, 32, 'hosted: the tone goes in the prompt', 'mint', inA(lt, L[4] + 1));
       var pk = ride(l2.pts, lt, L[3] - .2, 1.1, 'req') + ride(l2.pts, lt, L[3] + .9, 1.1, 'poison', true) + loop(l1.pts, lt, L[4], L[4] + 6, 1.2, 'req');
       return { links: l1.svg + l2.svg, ents: ents, packets: pk, over: over };
     },

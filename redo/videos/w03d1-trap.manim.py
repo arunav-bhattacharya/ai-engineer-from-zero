@@ -1,7 +1,7 @@
 """3Blue1Brown-style twin of "The copy-paste trap: three lines that broke" (w03d1-trap), Manim CE with LaTeX.
 Each scene waits for its narration lines by their start times in the timeline, and is padded to its exact length.
 Facts: API version 2026-10-21; the anthropic 2.x SDK sends it by default; temperature, top_p and top_k are gone (TypeError in
-the SDK, 400 from the raw API); requests sample at temperature 1.0. GPT-6 rejects temperature unless reasoning effort is none.
+the SDK, 400 from the raw API); requests sample at temperature 1.0. OpenAI steers GPT-6 with reasoning effort.
 The near-tie token odds in "myth" are illustrative, as in the House 3D video.
 render: TIMELINE=.../w03d1-trap.timeline.json manim -r 2560,1440 --fps 30 w03d1-trap.manim.py CopyPasteTrap"""
 import json, os
@@ -189,7 +189,7 @@ class CopyPasteTrap(Scene):
         VGroup(a, b).arrange(RIGHT, buff=0.6).shift(UP * 0.7)
         self.go(s, 1, FadeIn(a), rt=0.5)
         self.go(s, 2, FadeIn(b), rt=0.5)
-        o = VGroup(T("OpenAI GPT-6: temperature only with reasoning effort none", 24, GOLD),
+        o = VGroup(T("OpenAI GPT-6: steered by reasoning effort; check the model page", 24, GOLD),
                    T("Ollama: still takes temperature; the helper sends it only there", 24, VIOLET)).arrange(DOWN, buff=0.2).shift(DOWN * 1.4)
         self.go(s, 3, FadeIn(o[0]), rt=0.5)
         self.mid(s, 3, 0.55, FadeIn(o[1]), rt=0.4)

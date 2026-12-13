@@ -104,7 +104,7 @@
       over += note(TOP, 'temperature=0.7', 'violet', 0);
       if (at(1)) { over += note(TL4, 'API version 2026-10-21', 'sand', 1); over += note(TR4, 'no temperature · top_p · top_k', 'danger', 1); }
       if (at(2)) over += note(TOP2, 'TypeError: nothing left your Mac', 'danger', 2);
-      if (at(3)) { over += note(ML, 'Ollama: temperature still works', 'mint', 3); over += note(MR, 'Claude: use the prompt and effort', 'mint', 3); }
+      if (at(3)) { over += note(ML, 'Ollama: temperature still works', 'mint', 3); over += note(MR, 'Claude: the tone goes in the prompt', 'mint', 3); }
       if (now(0)) go('ag', 'q', 'req', { duration: 1000 });
       if (now(2)) go('ag', 'x', 'poison', { duration: 1100 });
       if (now(3)) { go('ao', 'q', 'req', { duration: 1100 }); go('ao', 'a', 'back', { duration: 1100, back: true, delay: 1100 }); }

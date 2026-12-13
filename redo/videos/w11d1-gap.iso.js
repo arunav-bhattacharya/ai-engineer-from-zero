@@ -4,9 +4,9 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
-  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
+  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { pickup: 'The next question', months: 'Four months behind', analogy: 'The cake in a box', predict: 'Make a guess', promise: 'A promise', break: 'An open model for every job?', narrow: 'Where the gap matters little', moral: 'The moral' };
+  var BEAT = { pickup: 'The next question', months: 'Four months behind', analogy: 'The cake in a box', predict: 'Make a guess', promise: 'Open models move fast', break: 'An open model for every job?', narrow: 'Where the gap matters little', moral: 'The moral' };
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
   function fade(svg, a) { return a <= 0 ? '' : (a >= 1 ? svg : '<g opacity="' + a.toFixed(3) + '">' + svg + '</g>'); }
@@ -36,7 +36,7 @@
   // A: the cake in the shop, an hourglass, the cake in a box (no links: an analogy)
   var AL = { shop: G.cake(-196, -21), wait: G.hourglass(-28, 7), box: G.cake(140, 35) };
   // C: a podium (the leaderboard) and a bar chart of two scores
-  var BARS = [{ label: 'Opus 5.5', p: .58, t: '58' }, { label: 'top open', p: .46, t: '46' }];
+  var BARS = [{ label: 'Fable 5.2', p: .65, t: '65' }, { label: 'top open', p: .47, t: '47' }];
   var CL = { pod: G.podium(-238, -14), chart: G.odds(14, 28, 2, 4, 'U') };
   // W: three weak spots -> the open model: docs -U-> model, the agent -V-> model, model -V-> a test form
   var WL = { model: G.model(84, 14), docs: G.docs(-28, -42), bot: G.person(-56, 84), test: G.form(196, -42) };
@@ -87,22 +87,22 @@
     },
     predict: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
-      var bars = [BARS[0], { label: 'top open', p: on(2) ? .46 : .02, t: on(2) ? '46' : '?' }];
+      var bars = [BARS[0], { label: 'top open', p: on(2) ? .47 : .02, t: on(2) ? '47' : '?' }];
       var ents = D.Podium({ x: CL.pod.x, y: CL.pod.y, highlight: lt < L[1] }) +
         fade(D.Odds({ x: CL.chart.x, y: CL.chart.y, axis: 'U', gap: 4, max: 150, bars: bars, pct: true, pick: on(2) ? 1 : null, highlight: on(1) }), inA(lt, L[0] + 2));
-      var over = name(CL.pod, 'Artificial Analysis', 'globe') + fade(P({ x: CL.chart.x - 40, y: G.under(CL.chart) + 8, text: 'Intelligence Index, October 2026' }), inA(lt, L[0] + 2.4));
+      var over = name(CL.pod, 'Artificial Analysis', 'globe') + fade(P({ x: CL.chart.x - 40, y: G.under(CL.chart) + 8, text: 'Intelligence Index, December 2026' }), inA(lt, L[0] + 2.4));
       over += pill(-200, -150, 'many tests, one combined score', 'plain', inA(lt, L[0] + 3.2));
       over += rail('What score did the top open model reach? Pause and guess.', 'ink', span(lt, L[1] + 5, L[2]));
-      over += pill(230, -40, '12 points behind, on one combined score', 'sand', inA(lt, L[2] + .8));
+      over += pill(230, -40, '18 points behind, on one combined score', 'sand', inA(lt, L[2] + .8));
       return { links: '', ents: ents, packets: '', over: over };
     },
     promise: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
       var ents = D.Podium({ x: CL.pod.x, y: CL.pod.y }) + D.Odds({ x: CL.chart.x, y: CL.chart.y, axis: 'U', gap: 4, max: 150, bars: BARS, pct: true, pick: 1 });
-      var over = name(CL.pod, 'Artificial Analysis', 'globe') + P({ x: CL.chart.x - 40, y: G.under(CL.chart) + 8, text: 'Intelligence Index, October 2026' });
-      over += rail('Promised: open weights for Kimi K3.1 Pro, November 2026', 'ink', inA(lt, .6));
-      over += pill(230, -60, 'expected: a gap of 3 points', 'sand', inA(lt, L[1] + .4));
-      over += pill(230, -26, 'a promise is not a result: check it', 'danger', inA(lt, L[1] + 3.6));
+      var over = name(CL.pod, 'Artificial Analysis', 'globe') + P({ x: CL.chart.x - 40, y: G.under(CL.chart) + 8, text: 'Intelligence Index, December 2026' });
+      over += rail('Kimi K3.1 Pro: open weights, the top open model', 'ink', inA(lt, .6));
+      over += pill(230, -60, 'the tests change between versions', 'sand', inA(lt, L[1] + .4));
+      over += pill(230, -26, 'compare within one version only', 'mint', inA(lt, L[1] + 3.6));
       return { links: '', ents: ents, packets: '', over: over };
     },
     break: function (lt, L) {
@@ -140,7 +140,7 @@
       var on = function (i) { return lt >= L[i]; };
       var k = track(lt, { hiW: lt < L[1] });
       var over = k.over;
-      over += pill(-180, 126, '12 points on one leaderboard, October 2026', 'plain', inA(lt, L[0] + 3));
+      over += pill(-180, 126, '18 points on one leaderboard, December 2026', 'plain', inA(lt, L[0] + 3));
       over += pill(200, 66, 'long context and agents: check with care', 'danger', inA(lt, L[1] + 1.2));
       over += pill(200, 100, 'narrow jobs: often fine', 'mint', inA(lt, L[1] + 3.2));
       over += rail('Your own eval decides.', 'ink', inA(lt, L[1] + 4.6));

@@ -1,5 +1,6 @@
 # w02/claude_no_temperature.py
-# Shows that current Claude models refuse temperature, and how to steer with effort instead.
+# Shows that the current Claude API refuses temperature. The tone goes in the prompt, and effort
+# sets only how hard the model works. No setting changes randomness.
 # Needs ANTHROPIC_API_KEY. Four short calls cost well under one cent.
 import anthropic
 
@@ -21,7 +22,7 @@ try:
 except anthropic.BadRequestError as e:
     print(f"API refused with {e.status_code}: {str(e)[:120]}\n")
 
-# 3. Leave sampling alone. The effort setting says how hard the model should think.
+# 3. Send no sampling setting. The prompt sets the tone, and effort sets how hard the model works.
 for run in range(3):
     resp = client.messages.create(
         model=MODEL,

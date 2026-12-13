@@ -115,7 +115,7 @@
       if (now(2)) go('lt', 'o', 'mine', { duration: 1100 });
     }
     if (s === 5) {
-      over += note(RIGHT[0], b < 2 ? 'request: temperature 0.7' : 'request: output_config effort "low"', b < 2 ? 'sand' : 'mint', b < 2 ? 0 : 2);
+      over += note(RIGHT[0], b < 2 ? 'request: temperature 0.7' : 'request: no temperature, the tone in the prompt', b < 2 ? 'sand' : 'mint', b < 2 ? 0 : 2);
       if (at(1)) over += note(RIGHT[1], b < 3 ? '400 error: temperature is rejected' : '200: the reply is back', b < 3 ? 'danger' : 'mint', b < 3 ? 1 : 3);
       if (at(3)) over += say(BOT_SAY, 'Reminder: your card bill is due on Friday.', 'bot', 3, 220);
       if (now(0)) go('al', 'q', 'req');
@@ -133,7 +133,7 @@
       : s === 2 ? (b < 1 ? ['Not asked yet', 'warn'] : ['The label "fraud"', 'good'])
       : s === 3 ? (b < 1 ? ['Nearly always " due"', 'good'] : b < 2 ? ['" due" 71 times in 100', 'good'] : b < 3 ? ['Odd words more often', 'bad'] : ['One of the top 3 only', 'good'])
       : s === 4 ? (b < 2 ? ['One prompt, 1,000 runs', 'warn'] : b < 3 ? ['A near tie at token 103', 'warn'] : ['Queens 992, New 8', 'bad'])
-      : (b < 1 ? ['Request sent', 'warn'] : b < 3 ? ['No reply: a 400 error', 'bad'] : ['A reminder, steered by effort', 'good']);
+      : (b < 1 ? ['Request sent', 'warn'] : b < 3 ? ['No reply: a 400 error', 'bad'] : ['A reminder, tone set in the prompt', 'good']);
     var sure = s === 0 ? ['Not shown yet', 'warn']
       : s === 1 ? (b < 1 ? ['Not scored yet', 'warn'] : ['" due" at 70.9%', 'good'])
       : s === 2 ? (b < 1 ? ['Not asked yet', 'warn'] : b < 2 ? ['Logprob -0.69', 'warn'] : ['About 50%, under 80%', 'bad'])

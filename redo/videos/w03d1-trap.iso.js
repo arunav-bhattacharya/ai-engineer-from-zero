@@ -6,7 +6,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
-  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
+  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { ask: 'Three lines from an old tutorial', guide: 'An old guide book', one: 'Number one: temperature', steer: 'How to steer Claude now', myth: 'The temperature 0 myth',
     two: 'Number two: the key', three: 'Number three: content[0]', check: 'Check the result', moral: 'The moral' };
@@ -124,8 +124,8 @@
       if (three) {
         links += fade(o.svg + l.svg, inA(lt, L[3]));
         over += fade(name(H.oa, 'OpenAI') + name(H.ol, 'Ollama (local)'), inA(lt, L[3]));
-        over += rail('A similar rule at OpenAI', 'ink', inA(lt, L[3] + .2));
-        over += pill(H.oa.x + 30, H.oa.y + 82, 'GPT-6: temperature only with effort none', 'sand', inA(lt, f(3, .3)));
+        over += rail('OpenAI: check the model page', 'ink', inA(lt, L[3] + .2));
+        over += pill(H.oa.x + 30, H.oa.y + 82, 'GPT-6: steered by reasoning effort', 'sand', inA(lt, f(3, .3)));
         over += pill(H.ol.x - 20, H.ol.y + 82, 'temperature: local model only', 'mint', inA(lt, f(3, .7)), 'check');
       }
       var pk = loop(c.pts, lt, L[1] + .3, L[2], 1.3, 'msg', false, 'rect') + loop(g.pts, lt, L[2] + .6, L[3], 1.2, 'mine') +

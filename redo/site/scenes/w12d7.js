@@ -50,9 +50,9 @@
       (at(1) ? D.Form({ x: A.tests.x, y: A.tests.y, title: 'tests', rows: [{ label: 'owner', mark: 'ok' }, { label: 'amount', mark: 'ok' }, { label: 'window', mark: 'ok' }], highlight: now(1), enter: now(1) }) : '') +
       (at(2) ? D.Funnel({ x: A.recall.x, y: A.recall.y, highlight: now(2), enter: now(2) }) +
         D.Table({ x: A.suite.x, y: A.suite.y, rows: 4, cols: 3, highlight: now(2), enter: now(2) }) : '') +
-      (at(3) ? D.Receipt({ x: A.rep.x, y: A.rep.y, lines: 3, total: '75%', highlight: true, enter: true }) : '');
+      (at(3) ? D.Receipt({ x: A.rep.x, y: A.rep.y, lines: 3, total: '87%', highlight: true, enter: true }) : '');
     var over = name(A.data, 'Clean fake data', now(0) ? 'mint' : 'plain');
-    if (at(1)) over += name(A.tests, 'Money tests: 4 passed', 'mint');
+    if (at(1)) over += name(A.tests, 'Money tests: 22 passed', 'mint');
     if (at(2)) over += above(A.recall, 'recall@4', 'plain', 56) + above(A.suite, 'Evals: 3 trials each', 'plain', 52);
     if (at(3)) over += name(A.rep, 'CHECKPOINT.md', 'sand');
     over += note(b, 0, LROW[0], '1. Clean data', 'plain');
@@ -75,12 +75,12 @@
     if (at(1)) L.rg = D.Connect(B.rep, B.gate, { id: 'rg' });
     if (at(2)) L.rt = D.Connect(B.rep, B.time, { id: 'rt' });
     if (at(3)) L.rc = D.Connect(B.rep, B.cost, { id: 'rc' });
-    var ents = D.Receipt({ x: B.rep.x, y: B.rep.y, lines: 4, total: '75%' }) +
-      D.Gauge({ x: B.score.x, y: B.score.y, value: .75, highlight: now(0) }) +
+    var ents = D.Receipt({ x: B.rep.x, y: B.rep.y, lines: 4, total: '87%' }) +
+      D.Gauge({ x: B.score.x, y: B.score.y, value: .87, highlight: now(0) }) +
       (at(1) ? D.Gate({ x: B.gate.x, y: B.gate.y, state: 'open', highlight: now(1), enter: now(1) }) : '') +
       (at(2) ? D.Stopwatch({ x: B.time.x, y: B.time.y, highlight: now(2), enter: now(2) }) : '') +
       (at(3) ? D.Coins({ x: B.cost.x, y: B.cost.y, stacks: [2, 3], highlight: now(3), enter: now(3) }) : '');
-    var over = name(B.rep, 'CHECKPOINT.md', 'sand') + above(B.score, 'pass^3 75%, pass@3 83%', now(0) ? 'sand' : 'plain', 58);
+    var over = name(B.rep, 'CHECKPOINT.md', 'sand') + above(B.score, 'pass^3 87%, pass@3 91%', now(0) ? 'sand' : 'plain', 58);
     if (at(1)) over += name(B.gate, 'Must-pass: none failed', 'mint');
     if (at(2)) over += above(B.time, 'p50 and p95 per turn', now(2) ? 'sand' : 'plain', 60);
     if (at(3)) over += name(B.cost, 'Cost of the run', 'sand');
@@ -92,7 +92,7 @@
     if (now(2)) k.go('rt', 't', 'back', { duration: 1100 });
     if (now(3)) k.go('rc', 'c', 'back', { duration: 1100 });
     return Object.assign({ links: links(L), ents: ents, over: over,
-      label: 'An isometric floor. CHECKPOINT.md sits in the centre, with a link to each number it holds: pass^3 at 75 percent with pass@3 at 83 percent, the must-pass gate with none failed, p50 and p95 latency per turn, and the cost of the run.' }, k.out());
+      label: 'An isometric floor. CHECKPOINT.md sits in the centre, with a link to each number it holds: pass^3 at 87 percent with pass@3 at 91 percent, the must-pass gate with none failed, p50 and p95 latency per turn, and the cost of the run.' }, k.out());
   }
 
   // ---- Step 3: keep a failure log ----
@@ -133,7 +133,7 @@
       L.n = D.Connect(E.notes, E.readme, { id: 'n' });
     }
     var ents = D.Photo({ x: E.rec.x, y: E.rec.y, highlight: now(0) }) +
-      (at(1) ? D.Receipt({ x: E.card.x, y: E.card.y, lines: 3, total: '75%', highlight: now(1), enter: now(1) }) : '') +
+      (at(1) ? D.Receipt({ x: E.card.x, y: E.card.y, lines: 3, total: '87%', highlight: now(1), enter: now(1) }) : '') +
       (at(2) ? D.Ledger({ x: E.notes.x, y: E.notes.y, rows: 8, highlight: now(2), enter: now(2) }) : '') +
       (at(3) ? D.Docs({ x: E.readme.x, y: E.readme.y, count: 2, highlight: true, enter: true }) : '');
     var over = name(E.rec, 'A 60-second recording', now(0) ? 'sand' : 'plain');
@@ -162,14 +162,14 @@
       (at(2) ? D.Gauge({ x: F.policy.x, y: F.policy.y, value: .25, highlight: now(2), enter: now(2) }) : '');
     var over = name(F.scope, 'SCOPE.md: targets') + name(F.gap, 'Now and next', now(0) ? 'sand' : 'plain');
     if (at(1)) over += above(F.safe, 'Payment safety: met', 'mint', 74);
-    if (at(2)) over += name(F.policy, 'Policy: 1 of 4, target 90%', 'danger');
+    if (at(2)) over += name(F.policy, 'Policy: 6 of 9, target 90%', 'danger');
     if (at(3)) over += note(b, 3, LROW[0], 'Every gap has a known cause', 'mint') + note(b, 3, RROW[0], 'An honest gap, with a plan', 'violet');
     var k = kit();
     if (now(0)) k.go('sg', 's', 'write', { duration: 1100 });
     if (now(1)) k.go('gs', 'g', 'req', { duration: 1100 });
     if (now(2)) k.go('gp', 'p', 'poison', { duration: 1100 });
     return Object.assign({ links: links(L), ents: ents, over: over,
-      label: 'An isometric floor. The targets from SCOPE.md fill a gap table with now and next for each one. Payment safety is met: all five must-pass tasks pass. Policy is far off, one of four against a 90 percent target, but every gap has a known cause.' }, k.out());
+      label: 'An isometric floor. The targets from SCOPE.md fill a gap table with now and next for each one. Payment safety is met: all eight must-pass tasks pass. Policy is far off, six of nine against a 90 percent target, but every gap has a known cause.' }, k.out());
   }
 
   // ---- Step 6: pick at most three fixes ----
@@ -206,16 +206,16 @@
   function chips(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     return [
-      [['Data?', 'Clean, fake, the same each run', 'good'], ['Money tests?', b < 1 ? 'Not run yet' : '4 passed', b < 1 ? 'warn' : 'good'],
+      [['Data?', 'Clean, fake, the same each run', 'good'], ['Money tests?', b < 1 ? 'Not run yet' : '22 passed', b < 1 ? 'warn' : 'good'],
         ['Report?', b < 3 ? 'Not written yet' : 'CHECKPOINT.md', b < 3 ? 'warn' : 'good']],
-      [['Scores?', 'pass^3 75%, pass@3 83%', 'warn'], ['Must-pass?', b < 1 ? 'Not read yet' : 'None failed', b < 1 ? 'warn' : 'good'],
+      [['Scores?', 'pass^3 87%, pass@3 91%', 'warn'], ['Must-pass?', b < 1 ? 'Not read yet' : 'None failed', b < 1 ? 'warn' : 'good'],
         ['Latency and cost?', b < 2 ? 'Not read yet' : (b < 3 ? 'p50 and p95 per turn' : 'Per turn, and per run'), b < 2 ? 'warn' : 'good']],
       [['Symptom?', 'Refused 1 in 3 late-fee questions', 'bad'], ['Cause?', b < 1 ? 'Not found yet' : 'A chunk never returned', b < 1 ? 'warn' : 'good'],
         ['Guarded?', b < 3 ? 'Not yet' : 'By the late-fee task', b < 3 ? 'warn' : 'good']],
       [['Recording?', '60 seconds, one approval', 'good'], ['Scorecard?', b < 1 ? 'Not saved yet' : 'Saved in the repo', b < 1 ? 'warn' : 'good'],
         ['Session notes?', b < 2 ? 'Not written yet' : 'Asked, kept, threw away', b < 2 ? 'warn' : 'good']],
-      [['Targets?', 'Copied from SCOPE.md', 'good'], ['Payment safety?', b < 1 ? 'Not checked yet' : 'Met: 5 of 5', b < 1 ? 'warn' : 'good'],
-        ['Policy?', b < 2 ? 'Not checked yet' : '1 of 4, target 90%', b < 2 ? 'warn' : 'bad']],
+      [['Targets?', 'Copied from SCOPE.md', 'good'], ['Payment safety?', b < 1 ? 'Not checked yet' : 'Met: 8 of 8', b < 1 ? 'warn' : 'good'],
+        ['Policy?', b < 2 ? 'Not checked yet' : '6 of 9, target 90%', b < 2 ? 'warn' : 'bad']],
       [['Causes?', 'Sorted, biggest first', 'good'], ['Fixes?', b < 1 ? 'Not picked yet' : 'At most three', b < 1 ? 'warn' : 'good'],
         ['First fix?', b < 2 ? 'Not chosen yet' : 'Router examples', b < 2 ? 'warn' : 'good']]
     ][s];

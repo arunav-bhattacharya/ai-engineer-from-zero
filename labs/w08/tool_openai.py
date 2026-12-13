@@ -5,7 +5,7 @@ import sys
 from openai import OpenAI
 from bills import NAME, DESCRIPTION, PARAMETERS, QUESTION, get_bill
 
-MODEL = "gpt-6-luna"   # check the models page; GPT-6 tool calls need the Responses API
+MODEL = "gpt-6-luna"   # check the model page; Luna takes tools on Chat Completions only at effort "none"
 client = OpenAI()      # reads OPENAI_API_KEY
 question = " ".join(sys.argv[1:]) or QUESTION
 

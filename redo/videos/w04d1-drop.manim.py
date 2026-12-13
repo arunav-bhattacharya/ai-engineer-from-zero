@@ -148,7 +148,7 @@ class DropTricks(Scene):
         self.go(s, 1, GrowArrow(a), FadeIn(api), rt=0.6)
         self.play(Write(e1), FadeIn(fix1), run_time=0.7)
         t0 = node("temperature = 0", GOLD, w=4.0, h=0.7, size=26).shift(LEFT * 3.4 + DOWN * 1.2)
-        r = VGroup(T("current Claude models: rejected", 28, RED), T("GPT-6: rejected unless reasoning is off", 28, RED)).arrange(DOWN, aligned_edge=LEFT, buff=0.15).next_to(t0, RIGHT, buff=0.8)
+        r = VGroup(T("current Claude models: rejected", 28, RED), T("GPT-6 docs: effort, not temperature", 28, GOLD)).arrange(DOWN, aligned_edge=LEFT, buff=0.15).next_to(t0, RIGHT, buff=0.8)
         self.go(s, 2, FadeIn(t0), FadeIn(r[0]), rt=0.6)
         self.play(FadeIn(r[1]), run_time=0.5)
         st = T("For steadier output, close the gaps in your prompt.", 32, GREEN).to_edge(DOWN, buff=0.45)

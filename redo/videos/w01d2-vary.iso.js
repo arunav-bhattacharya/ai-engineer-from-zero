@@ -7,7 +7,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
-  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
+  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { ask: 'Two answers', fixed: 'Fixed math', wheel: 'A prize wheel', temp: 'Temperature', steer: 'Make a guess', zero: 'The easy fix', batch: 'Why it drifts', moral: 'The moral' };
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
@@ -201,7 +201,7 @@
       over += pill(140, 66, 'almost tied', 'sand', inA(lt, L[2] + .4));
       over += pill(140, 98, 'a tiny shift flips the pick', 'danger', inA(lt, L[2] + 2.4));
       over += pill(250, -160, 'current Claude: no temperature setting', 'plain', inA(lt, L[3] + .4));
-      over += pill(250, -128, 'GPT-6: only with reasoning off', 'plain', inA(lt, L[3] + 2.6));
+      over += pill(250, -128, 'GPT-6: effort, not temperature', 'plain', inA(lt, L[3] + 2.6));
       over += pill(-150, 170, 'Temperature 0 is no promise. Never test for an exact string.', 'danger', inA(lt, L[4] + .6));
       var pk = loop(a.pts, lt, L[0] + .2, 99, 1.2, 'req') + loop(b.pts, lt, L[0] + 1, 99, 1.2, 'msg') + loop(c.pts, lt, L[2] - .6, 99, 1.2, 'msg');
       return { links: a.svg + b.svg + c.svg, ents: ents, packets: pk, over: over };

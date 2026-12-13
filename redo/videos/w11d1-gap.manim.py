@@ -1,7 +1,7 @@
 """3Blue1Brown-style twin of "How far open models trail closed ones" (w11d1-gap), Manim CE with LaTeX.
 Each scene waits for its narration lines by their start times in the timeline, and is padded to its exact length.
 Numbers from the lesson: Epoch AI, about 4 months behind since January 2026 (about 3 in October 2025);
-Artificial Analysis Intelligence Index, October 2026: closed 58, open 46 (12 points); Kimi K3.1 Pro expected to cut it to 3.
+Artificial Analysis Intelligence Index, December 2026: closed 65 (Fable 5.2), open 47 (Kimi K3.1 Pro), 18 points.
 render: TIMELINE=.../w11d1-gap.timeline.json manim -r 2560,1440 --fps 30 w11d1-gap.manim.py OpenGap"""
 import json, os
 from manim import *
@@ -159,28 +159,27 @@ class OpenGap(Scene):
 
         # 4 · Make a guess
         s = "predict"; self.title(4, "Make a guess")
-        h = VGroup(T("Artificial Analysis", 32, INK), T("Intelligence Index, October 2026", 26, DIM), T("many tests, one combined score", 26, DIM)).arrange(DOWN, buff=0.15).to_corner(UR, buff=0.7).shift(DOWN * 0.4)
-        bs, ls = self.bars2(58, 46)
+        h = VGroup(T("Artificial Analysis", 32, INK), T("Intelligence Index, December 2026", 26, DIM), T("many tests, one combined score", 26, DIM)).arrange(DOWN, buff=0.15).to_corner(UR, buff=0.7).shift(DOWN * 0.4)
+        bs, ls = self.bars2(65, 47)
         VGroup(bs, ls).shift(LEFT * 2.6 + DOWN * 0.4)
         self.go(s, 0, FadeIn(h), rt=0.7)
         self.go(s, 1, GrowFromEdge(bs[0], DOWN), FadeIn(ls[0]), rt=0.8)
         qm = T("?", 72, GREEN).move_to(bs[1].get_bottom() + UP * 1.4)
         g = T("What score did the top open model reach? Pause and guess.", 28, VIOLET).to_edge(DOWN, buff=0.35)
         self.mid(s, 1, 0.55, FadeIn(qm), Write(g), rt=0.8)
-        d = T("12 points behind, on one combined score", 30, GOLD).next_to(h, DOWN, buff=0.6).to_edge(RIGHT, buff=0.5)
+        d = T("18 points behind, on one combined score", 30, GOLD).next_to(h, DOWN, buff=0.6).to_edge(RIGHT, buff=0.5)
         self.go(s, 2, FadeOut(qm), FadeOut(g), GrowFromEdge(bs[1], DOWN), FadeIn(ls[1]), FadeIn(d), rt=0.8)
         self.close(s)
 
-        # 5 · A promise
-        s = "promise"; self.title(5, "A promise")
-        bs, ls = self.bars2(58, 46)
+        # 5 · Open models move fast
+        s = "promise"; self.title(5, "Open models move fast")
+        bs, ls = self.bars2(65, 47)
         VGroup(bs, ls).shift(LEFT * 2.6 + DOWN * 0.4)
-        p = T("Promised: open weights for Kimi K3.1 Pro, November 2026", 28, VIOLET).to_edge(UP, buff=1.0)
+        p = T("Kimi K3.1 Pro: open weights, the top open model", 28, VIOLET).to_edge(UP, buff=1.0)
         self.go(s, 0, FadeIn(bs), FadeIn(ls), Write(p), rt=0.9)
-        ghost = DashedVMobject(Rectangle(width=1.6, height=55 * 0.07, color=VIOLET), num_dashes=30).move_to(bs[1], aligned_edge=DOWN)
-        e = T("expected: a gap of 3 points", 30, VIOLET).shift(RIGHT * 3.4 + UP * 0.6)
-        c = T("a promise is not a result: check it", 30, RED).next_to(e, DOWN, buff=0.5)
-        self.go(s, 1, Create(ghost), FadeIn(e), rt=0.8)
+        e = T("the tests change between versions", 30, VIOLET).shift(RIGHT * 3.4 + UP * 0.6)
+        c = T("compare within one version only", 30, GREEN).next_to(e, DOWN, buff=0.5)
+        self.go(s, 1, FadeIn(e), rt=0.8)
         self.mid(s, 1, 0.55, FadeIn(c), rt=0.5)
         self.close(s)
 
@@ -217,7 +216,7 @@ class OpenGap(Scene):
 
         # 8 · The moral
         s = "moral"; self.title(8, "The moral")
-        a = rows([("about 4 months behind, on average", GOLD), ("12 points on one leaderboard, October 2026", GOLD)], 30, 0.25).shift(UP * 1.8)
+        a = rows([("about 4 months behind, on average", GOLD), ("18 points on one leaderboard, December 2026", GOLD)], 30, 0.25).shift(UP * 1.8)
         self.go(s, 0, LaggedStart(*[FadeIn(r) for r in a], lag_ratio=0.6), rt=1.2)
         b = rows([("long context and agents: check with care", RED), ("narrow jobs: often fine", GREEN)], 30, 0.25).next_to(a, DOWN, buff=0.5, aligned_edge=LEFT)
         y = T("Your own eval decides.", 36, VIOLET).next_to(b, DOWN, buff=0.45)

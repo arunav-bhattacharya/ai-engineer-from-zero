@@ -4,7 +4,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var VB = [-400, -214, 800, 450];
-  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
+  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { ask: 'The question', pilot: 'A pilot', checks: 'The ship check', predict: 'Make a guess',
     break: 'A key in git', tag: 'A tag with evidence', guard: 'The limits', moral: 'The moral' };
@@ -98,7 +98,8 @@
       var over = pill(R(0), 'five checks that code can run', 'violet', inA(lt, L[0] + 2.4));
       over += pill(R(1), 'HELPER_URL: the smoke test too', 'sand', inA(lt, L[1] + .6));
       over += pill(R(2), 'links · release · pin: by hand', 'violet', inA(lt, L[1] + 5.0));
-      over += pill(R(3), 'all pass: the release commands', 'mint', inA(lt, L[2] + .4));
+      over += pill(R(3), 'release check: live, clean, full run', 'sand', inA(lt, L[2] + .4));
+      over += pill(R(4), 'all pass: the release commands', 'mint', inA(lt, L[2] + 3.6));
       var pk = ride(F.yl.pts, lt, L[0] + .4, 1.0, 'req') + ride(F.lv.pts, lt, L[1] + 1.4, 1.0, 'req');
       return out(F, pk, over);
     },
@@ -128,8 +129,9 @@
       var F = floor(lt, { rel: true, card: true, hi: { rel: lt < L[1], lr: lt < L[2], cr: lt >= L[1], card: lt >= L[2] } });
       var over = pill(R(0), 'a tag names one commit', 'violet', inA(lt, L[0] + 1.4));
       over += pill(R(1), 'v1.0.0 = the code you tested', 'mint', inA(lt, L[0] + 4.4));
-      over += pill(R(2), 'commit · tag · push · release', 'sand', inA(lt, L[1] + .4));
-      over += pill(R(3), 'every number has its evidence', 'mint', inA(lt, L[2] + .4));
+      over += pill(R(2), 'commit README, scorecard, manifest', 'sand', inA(lt, L[1] + .4));
+      over += pill(R(3), 'then tag · push · release', 'sand', inA(lt, L[1] + 3.4));
+      over += pill(R(4), 'every number has its evidence', 'mint', inA(lt, L[2] + .4));
       var pk = ride(F.lr.pts, lt, L[0] + 1.4, 1.0, 'msg') + ride(F.cr.pts, lt, L[1] + 3.4, 1.0, 'msg') + ride(F.lr.pts, lt, L[1] + 4.6, 1.0, 'msg');
       return out(F, pk, over);
     },

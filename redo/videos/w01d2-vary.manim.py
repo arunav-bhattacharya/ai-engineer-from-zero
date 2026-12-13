@@ -238,7 +238,7 @@ class Vary(Scene):
         labs2, bars2, vals2 = self.chart([("on", .49, BLUE, ""), ("tomorrow", .5, GREEN, "")], 6.0, x0=-0.4, top=-0.7, step=0.7, size=30)
         flip = T("a tiny shift flips the pick", 28, RED).next_to(tie, DOWN, buff=0.2).align_to(tie, LEFT)
         self.wait(1.2); self.play(Transform(bars, bars2), FadeIn(flip), run_time=0.9)
-        api = T("current Claude: no temperature setting   ·   GPT-6: only with reasoning off", 28, DIM).to_edge(DOWN, buff=1.3)
+        api = T("current Claude: no temperature setting   ·   GPT-6: effort, not temperature", 28, DIM).to_edge(DOWN, buff=1.3)
         self.go(s, 3, FadeIn(api))
         rule = T("Temperature 0 is no promise. Never test a model for an exact string.", 32, RED).to_edge(DOWN, buff=0.55)
         self.go(s, 4, Write(rule))

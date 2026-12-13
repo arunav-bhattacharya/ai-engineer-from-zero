@@ -163,7 +163,7 @@ class ReadmeOutline(Scene):
         self.wait(1.4); self.play(GrowArrow(a1), run_time=0.4); self.travel([a1], GOLD, 0.6)
         mk = T("<tt><!-- results:start --></tt> ... <tt><!-- results:end --></tt>", 28, DIM).next_to(page, DOWN, buff=0.4).set_x(0)
         self.wait(1.4); self.play(GrowArrow(a2), FadeIn(mk), run_time=0.5); self.travel([a2], GOLD, 0.6)
-        blk = VGroup(T("run file · commit · 15 tasks · 3 trials", 30, GREEN), T("and a baseline: the first run", 30, GREEN)).arrange(DOWN, buff=0.25).next_to(mk, DOWN, buff=0.5)
+        blk = VGroup(T("run file · commit · 23 tasks · 3 trials", 30, GREEN), T("and a baseline: the first run", 30, GREEN)).arrange(DOWN, buff=0.25).next_to(mk, DOWN, buff=0.5)
         self.go(s, 1, FadeIn(blk[0]), rt=0.4)
         self.wait(2.4); self.play(FadeIn(blk[1]), run_time=0.4)
         fail = T("fails on a TODO, a broken link, or a key", 30, RED).to_edge(DOWN, buff=0.7)
@@ -173,7 +173,7 @@ class ReadmeOutline(Scene):
         # 7 · The limits
         s = "guard"; self.title(7, "The limits")
         hd = T("Two limits", 34, GOLD).to_edge(UP, buff=1.0)
-        l1 = VGroup(Tex(r"small suite: on 15 tasks, one task moves pass$^3$ by almost 7 points", font_size=30, color=INK), T("so say that on the page", 30, GREEN)).arrange(DOWN, buff=0.25).next_to(hd, DOWN, buff=0.6)
+        l1 = VGroup(Tex(r"small suite: on 23 tasks, one task moves pass$^3$ by about 4 points", font_size=30, color=INK), T("so say that on the page", 30, GREEN)).arrange(DOWN, buff=0.25).next_to(hd, DOWN, buff=0.6)
         self.go(s, 0, Write(hd), rt=0.6)
         self.wait(1.6); self.play(FadeIn(l1[0]), run_time=0.4)
         self.wait(4.2); self.play(FadeIn(l1[1]), run_time=0.4)

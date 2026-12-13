@@ -5,7 +5,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
-  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
+  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { pickup: 'Three providers, one idea', banks: 'One transfer, three banks', claude: 'Claude', openai: 'OpenAI', ollama: 'Ollama', string: 'Detail one: a string', details: 'Details two to four', local: 'Local models miss calls', fails: 'Three common failures', guard: 'Keep small models small', moral: 'The moral' };
   var BLUE = '#a9c5e8', GREEN = '#b3d79f', ORANGE = '#f3b47f', VIOLET = '#cbbae6', RED = '#f2a7a0';
@@ -122,7 +122,7 @@
     details: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var r = trio(lt, { k: 'app', n: 'Your code' }, { k: 'form', n: 'Outputs + reasoning', o: { lines: 3 }, hi: true }, { k: 'model', n: 'OpenAI' });
-      r.over += col(0, 'GPT-6: the Responses API', 'plain', inA(lt, f(0, .3)));
+      r.over += col(0, 'GPT-6.1 Terra: the Responses API', 'plain', inA(lt, f(0, .3)));
       r.over += col(1, 'reasoning items: send back', 'violet', inA(lt, f(0, .8)));
       r.over += col(3, 'items += resp.output', 'plain', inA(lt, f(1, .2)));
       r.over += col(4, 'Ollama: one message each', 'violet', inA(lt, f(1, .6)));

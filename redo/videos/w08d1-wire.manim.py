@@ -181,7 +181,7 @@ class WireFormats(Scene):
         # 7 · Details two to four
         s = "details"; self.title(7, "Details two to four")
         d = VGroup(
-            VGroup(T("<b>2</b>", 32, GOLD), T("GPT-6 Astra, GPT-6.1 Sol: tool calls need the Responses API", 28, INK)).arrange(RIGHT, buff=0.4),
+            VGroup(T("<b>2</b>", 32, GOLD), T("GPT-6.1 Terra: tool calls need the Responses API", 28, INK)).arrange(RIGHT, buff=0.4),
             VGroup(T("<b>3</b>", 32, GOLD), T("reasoning models return reasoning items: send them back", 28, INK)).arrange(RIGHT, buff=0.4),
             VGroup(T("<b>4</b>", 32, GOLD), T("Ollama: one tool message per result, tool name set", 28, INK)).arrange(RIGHT, buff=0.4)
         ).arrange(DOWN, buff=0.6, aligned_edge=LEFT)
