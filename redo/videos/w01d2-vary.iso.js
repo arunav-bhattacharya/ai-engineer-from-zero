@@ -72,9 +72,11 @@
     s += '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (R > 40 ? 7 : 4) + '" ry="' + (R > 40 ? 3.5 : 2) + '" fill="#3b3631"/>';
     var py = y - ry, ps = R > 40 ? 1 : .62;   // the pointer: a red flag that points down at the far rim
     s += '<path d="M' + x + ',' + (py + 3 * ps) + ' L' + (x - 8 * ps) + ',' + (py - 13 * ps) + ' L' + (x + 8 * ps) + ',' + (py - 13 * ps) + ' Z" fill="#e0574a" stroke="' + INK + '" stroke-width="1.4" stroke-linejoin="round"/>';
+    // slice names are printed on the slices, level on screen, with a thin paper outline so they read over a slice edge
+    // (label cards on the disc would cover the wheel); a thin slice puts its name further out
     if (labels) labels.forEach(function (lb, i) {
-      if (!lb) return; var m = mids[i] * Math.PI / 180, k = lb.out ? 1.3 : .6, u = R * k * Math.cos(m), v = R * k * Math.sin(m);
-      s += P({ x: x + u + v, y: y + u / 2 - v / 2, text: lb.text, tone: lb.tone || 'plain' });
+      if (!lb) return; var m = mids[i] * Math.PI / 180, k = lb.out ? .78 : .58, u = R * k * Math.cos(m), v = R * k * Math.sin(m);
+      s += '<text x="' + (x + u + v).toFixed(1) + '" y="' + (y + u / 2 - v / 2 + 3.5).toFixed(1) + '" class="ido-t-obj" text-anchor="middle" font-size="' + (R > 40 ? 10.5 : 7) + '" font-weight="700" fill="' + (lb.tone === 'danger' ? '#8f2a22' : INK) + '" stroke="#FAF5EA" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke">' + lb.text + '</text>';
     });
     return s;
   }
@@ -189,7 +191,7 @@
       var a = D.Connect(Z.knob, Z.llm, {}), b = D.Connect(Z.llm, Z.out, {});
       var ents = D.Gauge({ x: Z.knob.x, y: Z.knob.y, value: .02, highlight: on(0) && !on(1) }) + D.Model({ x: Z.llm.x, y: Z.llm.y, glow: on(2) && !on(3) }) +
         fade(D.Docs({ x: Z.out.x, y: Z.out.y, count: on(3) ? 80 : 1000, highlight: on(3) }), on(2) ? 1 : .3);
-      var over = name(Z.knob, 'Temperature 0') + name(Z.llm, 'A large open model', 'zap') + fade(P({ x: Z.out.x, y: G.under(Z.out), text: on(3) ? 'Different replies: 80' : 'Runs: 1,000', icon: 'file', tone: on(3) ? 'danger' : 'plain' }), on(2) ? 1 : .3);
+      var over = name(Z.knob, 'Temperature 0') + name(Z.llm, 'A large open model', 'zap') + fade(P({ x: Z.out.x, y: Z.out.y - 44, text: on(3) ? 'Different replies: 80' : 'Runs: 1,000', icon: 'file', tone: on(3) ? 'danger' : 'plain' }), on(2) ? 1 : .3);
       over += col(0, 'always the biggest slice', 'mint', inA(lt, L[0] + .4));
       over += col(1, 'the same reply every time?', 'ink', inA(lt, L[0] + 2.4));
       over += col(2, 'Anthropic glossary: not fully repeatable', 'sand', inA(lt, L[1] + .4), 'file');
