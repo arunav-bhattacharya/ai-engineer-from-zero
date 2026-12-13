@@ -4,6 +4,17 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var VB = [-400, -214, 800, 450];
+  // Symmetry (owner): the frame centre sits on CEN[scene] (world units, the middle of the drawing, fitted with
+  // symfit.js), so the drawing is centred. The notes R(i) of a scene form two columns at the same distance NL[scene][0]
+  // from the centre line, under the drawing from y = NL[scene][1]: SLOT[scene][i] = [side, row] puts note i in the left
+  // (-1) or right (1) column, or on the centre line (0); the columns split at a line. TOP sits on the centre line just
+  // above the drawing (NL[scene][2]), LOW just under the notes (NL[scene][3]).
+  // CENX: the README hub between the reviewer and the eval results file stays on the centre line (symfit fits only y).
+  window.CENX = { ask: -112, order: -112, predict: -112, break: -112, script: -112, guard: -112, moral: -112 };
+  window.CEN = { ask: [-112, 51], notes: [-149, 2], order: [-112, 65], predict: [-112, 86], break: [-112, 32], script: [-112, 48], guard: [-112, 48], moral: [-112, 32] };
+  var CX = 0, CY = 11, NS = '';
+  var NL = { ask: [190, 147, -154, 213], notes: [190, 97, -154, 193], order: [190, 146, -114, 242], predict: [190, 147, -115, 243], break: [190, 147, -152, 213], script: [190, 146, -153, 242], guard: [190, 146, -153, 242], moral: [190, 147, -152, 213] };
+  var SLOT = { ask: { 0: [-1, 0], 1: [-1, 1], 2: [1, 0] }, notes: { 0: [-1, 0], 1: [-1, 1], 2: [-1, 2], 3: [1, 0], 4: [1, 1] }, order: { 0: [-1, 0], 1: [-1, 1], 2: [-1, 2], 3: [1, 0], 4: [1, 1], 5: [1, 2] }, predict: { 0: [-1, 0], 1: [-1, 1], 2: [-1, 2], 4: [1, 0] }, break: { 0: [-1, 0], 1: [-1, 1], 2: [1, 0] }, script: { 0: [-1, 0], 1: [-1, 1], 2: [1, 0], 3: [1, 1], 4: [1, 2] }, guard: { 0: [-1, 0], 1: [-1, 1], 2: [-1, 2], 3: [1, 0], 4: [1, 1] }, moral: { 0: [-1, 0], 1: [-1, 1], 2: [1, 0], 3: [1, 1] } };
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { ask: 'The question', notes: 'Release notes', order: 'Question order', predict: 'Make a guess',
@@ -24,8 +35,10 @@
   // the analogy: a user reads the release note; the runbook and the known-issues list stand on the same U line
   var An = { user: G.person(-336, -84), note: G.docs(-252, -42), book: G.form(-168, 0), issues: G.ledger(-84, 42),
     stranger: G.person(-28, -70), watch: G.stopwatch(56, -112) };
-  var TOP = { x: 40, y: -188 }, RX = 272, RY = -92, LOW = { x: 40, y: 214 };
-  var R = function (i) { return { x: RX, y: RY + i * 32 }; };
+  var TOP = function () { var m = NL[NS] || []; return { x: CX, y: m[2] != null ? m[2] : -188 }; };
+  var LOW = function () { var m = NL[NS] || []; return { x: CX, y: m[3] != null ? m[3] : 214 }; };
+  var R = function (i) { var q = (SLOT[NS] || {})[i] || [1, i], m = NL[NS] || [190, 150]; return { x: CX + q[0] * m[0], y: m[1] + 30 * q[1] }; };
+  function npill(at, text, tone, a) { return fade('<g class="sym-note">' + P({ x: at.x, y: at.y, text: text, tone: tone }) + '</g>', a); }
 
   // the floor; o: hi {...}, tool (readme_check.py runs), marks (the README rows), status (the eval table), watch (0 to 1)
   function floor(lt, o) {
@@ -41,10 +54,10 @@
     ents += D.Form({ x: Sy.page.x, y: Sy.page.y, highlight: hi.page,
       rows: [{ label: 'results', mark: m[0] }, { label: 'how', mark: m[1] }, { label: 'run', mark: m[2] }, { label: 'limits', mark: m[3] }] });
     var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
-    var over = P({ x: Sy.user.x - 66, y: Sy.user.y + 20, text: 'a reviewer', tone: tone('user') }) +
+    var over = P({ x: Sy.user.x, y: G.under(Sy.user), text: 'a reviewer', tone: tone('user') }) +
       P({ x: Sy.page.x + 8, y: G.under(Sy.page) + 2, text: 'README.md', tone: tone('page') });
     if (o.table) over += P({ x: Sy.table.x + 6, y: Sy.table.y - 56, text: 'eval results file', tone: tone('table') });
-    if (o.tool) over += P({ x: Sy.tool.x + 80, y: Sy.tool.y + 36, text: 'readme_check.py', tone: tone('tool') });
+    if (o.tool) over += P({ x: Sy.tool.x + 88, y: Sy.tool.y + 36, text: 'readme_check.py', tone: tone('tool') });
     if (o.watch != null) over += P({ x: Sy.watch.x + 74, y: Sy.watch.y + 14, text: 'one minute', tone: tone('watch') });
     return { links: links, ents: ents, over: over, uc: uc, tt: tt, tp: tp };
   }
@@ -53,10 +66,10 @@
   var S = {
     ask: function (lt, L) {
       var F = floor(lt, { watch: cl(lt / (L[2] + 2)), hi: { user: lt < L[1], uc: lt >= L[1], page: lt >= L[1], watch: lt >= L[2] } });
-      var over = pill(R(0), 'one minute to spare', 'sand', inA(lt, L[0] + 2.0));
-      over += pill(R(1), 'no clone, no run', 'danger', inA(lt, L[0] + 4.4));
-      over += pill(R(2), 'the README is the project', 'violet', inA(lt, L[1] + 2.6));
-      over += pill(LOW, 'what does a stranger need on one page?', 'ink', inA(lt, L[2] + .8));
+      var over = npill(R(0), 'one minute to spare', 'sand', inA(lt, L[0] + 2.0));
+      over += npill(R(1), 'no clone, no run', 'danger', inA(lt, L[0] + 4.4));
+      over += npill(R(2), 'the README is the project', 'violet', inA(lt, L[1] + 2.6));
+      over += npill(LOW(), 'what does a stranger need on one page?', 'ink', inA(lt, L[2] + .8));
       var pk = ride(F.uc.pts, lt, L[1] + .4, 1.0, 'req');
       return out(F, pk, over);
     },
@@ -76,12 +89,12 @@
           D.Stopwatch({ x: An.watch.x, y: An.watch.y, value: cl((lt - L[2] - 3) / 5) }), inA(lt, L[2] + 3));
         over += pill({ x: An.stranger.x - 6, y: An.stranger.y + 60 }, 'a stranger', 'sand', inA(lt, L[2] + 3));
       }
-      over += pill(TOP, 'you know release notes', 'sand', inA(lt, L[0] + .4));
-      over += pill(R(0), 'release note = the summary', 'violet', inA(lt, L[1] + 1.2));
-      over += pill(R(1), 'runbook = Run it', 'violet', inA(lt, L[1] + 3.6));
-      over += pill(R(2), 'known issues = Known limitations', 'violet', inA(lt, L[1] + 5.6));
-      over += pill(R(3), 'breaks: users read on', 'danger', inA(lt, L[2] + 1.2));
-      over += pill(R(4), 'a stranger leaves after a minute', 'danger', inA(lt, L[2] + 5.0));
+      over += npill(TOP(), 'you know release notes', 'sand', inA(lt, L[0] + .4));
+      over += npill(R(0), 'release note = the summary', 'violet', inA(lt, L[1] + 1.2));
+      over += npill(R(1), 'runbook = Run it', 'violet', inA(lt, L[1] + 3.6));
+      over += npill(R(2), 'known issues = Known limitations', 'violet', inA(lt, L[1] + 5.6));
+      over += npill(R(3), 'breaks: users read on', 'danger', inA(lt, L[2] + 1.2));
+      over += npill(R(4), 'a stranger leaves after a minute', 'danger', inA(lt, L[2] + 5.0));
       var pk = ride(un.pts, lt, L[0] + 1.6, .9, 'msg');
       return { links: un.svg, ents: ents, packets: pk, over: over };
     },
@@ -89,9 +102,9 @@
       var F = floor(lt, { hi: { page: true, uc: lt >= L[2] } });
       var Q = [['what does it do?', L[0] + 3.4], ['does it work?', L[0] + 4.6], ['how good are the results?', L[0] + 5.6],
         ['how does it work?', L[1] + .2], ['can I run it?', L[1] + 1.4], ['where does it fail?', L[1] + 2.4]];
-      var over = pill(TOP, 'order the sections by the questions', 'sand', inA(lt, L[0] + .4));
-      Q.forEach(function (q, i) { over += pill(R(i), (i + 1) + '. ' + q[0], i === 2 ? 'mint' : 'ink', inA(lt, q[1])); });
-      over += pill(LOW, 'first screen: summary, fake data, demo GIF', 'mint', inA(lt, L[2] + 2.0));
+      var over = npill(TOP(), 'order the sections by the questions', 'sand', inA(lt, L[0] + .4));
+      Q.forEach(function (q, i) { over += npill(R(i), (i + 1) + '. ' + q[0], i === 2 ? 'mint' : 'ink', inA(lt, q[1])); });
+      over += npill(LOW(), 'first screen: summary, fake data, demo GIF', 'mint', inA(lt, L[2] + 2.0));
       var pk = ride(F.uc.pts, lt, L[2] + 2.0, 1.0, 'req');
       return out(F, pk, over);
     },
@@ -99,11 +112,11 @@
       var reveal = lt >= L[1];
       var F = floor(lt, { hi: { page: !reveal, user: reveal } });
       var acc = fade(P({ x: Sy.page.x - 4, y: Sy.page.y - 52, text: 'Accuracy: 92%', tone: reveal ? 'danger' : 'sand' }), inA(lt, L[0] + .4));
-      var over = acc + pill(LOW, 'is 92% good? make a guess', 'ink', span(lt, L[0] + 2.6, L[1]));
-      over += pill(R(0), 'of how many cases?', 'danger', inA(lt, L[1] + .8));
-      over += pill(R(1), 'measured how?', 'danger', inA(lt, L[1] + 2.0));
-      over += pill(R(2), 'compared with what?', 'danger', inA(lt, L[1] + 3.0));
-      over += pill(R(4), '12 cases, 1 run: almost nothing', 'sand', inA(lt, L[2] + 1.4));
+      var over = acc + npill(LOW(), 'is 92% good? make a guess', 'ink', span(lt, L[0] + 2.6, L[1]));
+      over += npill(R(0), 'of how many cases?', 'danger', inA(lt, L[1] + .8));
+      over += npill(R(1), 'measured how?', 'danger', inA(lt, L[1] + 2.0));
+      over += npill(R(2), 'compared with what?', 'danger', inA(lt, L[1] + 3.0));
+      over += npill(R(4), '12 cases, 1 run: almost nothing', 'sand', inA(lt, L[2] + 1.4));
       return out(F, '', over);
     },
     break: function (lt, L) {
@@ -111,42 +124,42 @@
       var F = floor(lt, { table: lt >= L[1], status: moved ? ['ok', 'bad', 'bad', 'ok'] : ['ok', 'ok', 'bad', 'ok'],
         marks: [lt >= L[2] ? 'bad' : '', '', '', ''], hi: { page: lt < L[1] || lt >= L[2], table: lt >= L[1] && lt < L[2] } });
       var typed = fade(P({ x: Sy.page.x - 4, y: Sy.page.y - 52, text: '92% on 12 cases, typed', tone: lt >= L[2] ? 'danger' : 'sand' }), inA(lt, L[0] + 1.0));
-      var over = typed + pill(TOP, 'type the count by hand?', 'sand', inA(lt, L[0] + .4));
-      over += pill(R(0), 'the next eval run', 'violet', inA(lt, L[1] + .6));
-      over += pill(R(1), 'the suite changes, the number moves', 'violet', inA(lt, L[1] + 2.4));
-      over += pill(R(2), 'the README still shows the old one', 'danger', inA(lt, L[1] + 4.8));
-      over += pill(LOW, 'a typed number drifts: the page lies', 'danger', inA(lt, L[2] + .6));
+      var over = typed + npill(TOP(), 'type the count by hand?', 'sand', inA(lt, L[0] + .4));
+      over += npill(R(0), 'the next eval run', 'violet', inA(lt, L[1] + .6));
+      over += npill(R(1), 'the suite changes, the number moves', 'violet', inA(lt, L[1] + 2.4));
+      over += npill(R(2), 'the README still shows the old one', 'danger', inA(lt, L[1] + 4.8));
+      over += npill(LOW(), 'a typed number drifts: the page lies', 'danger', inA(lt, L[2] + .6));
       return out(F, '', over);
     },
     script: function (lt, L) {
       var F = floor(lt, { table: true, tool: true, marks: [lt >= L[1] ? 'ok' : '', '', '', lt >= L[2] + 2 ? 'bad' : ''],
         hi: { tool: lt < L[1] || lt >= L[2], page: lt >= L[1] && lt < L[2], table: lt < L[0] + 4 } });
-      var over = pill(R(0), 'reads the newest eval file', 'violet', inA(lt, L[0] + 2.4));
-      over += pill(R(1), 'rewrites one block between markers', 'mint', inA(lt, L[0] + 5.0));
-      over += pill(R(2), 'run file · commit · tasks · trials', 'mint', inA(lt, L[1] + .6));
-      over += pill(R(3), 'and a baseline', 'mint', inA(lt, L[1] + 3.2));
-      over += pill(R(4), 'fails on a TODO, a broken link, a key', 'danger', inA(lt, L[2] + 1.0));
+      var over = npill(R(0), 'reads the newest eval file', 'violet', inA(lt, L[0] + 2.4));
+      over += npill(R(1), 'rewrites one block between markers', 'mint', inA(lt, L[0] + 5.0));
+      over += npill(R(2), 'run file · commit · tasks · trials', 'mint', inA(lt, L[1] + .6));
+      over += npill(R(3), 'and a baseline', 'mint', inA(lt, L[1] + 3.2));
+      over += npill(R(4), 'fails on a TODO, a broken link, a key', 'danger', inA(lt, L[2] + 1.0));
       var pk = ride(F.tt.pts, lt, L[0] + 2.4, .9, 'msg') + ride(F.tp.pts, lt, L[0] + 5.0, .9, 'msg') + ride(F.tp.pts, lt, L[1] + .6, .9, 'msg') +
         ride(F.tp.pts, lt, L[2] + 1.0, .9, 'poison', true);
       return out(F, pk, over);
     },
     guard: function (lt, L) {
       var F = floor(lt, { table: true, tool: true, marks: ['ok', 'ok', '', lt >= L[1] + 3 ? 'ok' : ''], hi: { table: lt < L[1], page: lt >= L[1] } });
-      var over = pill(R(0), 'small suite: 23 tasks', 'sand', inA(lt, L[0] + 1.0));
-      over += pill(R(1), '1 task: about 4 points of pass^3', 'sand', inA(lt, L[0] + 3.4));
-      over += pill(R(2), 'say so on the page', 'mint', inA(lt, L[0] + 7.0));
-      over += pill(R(3), 'evals measure only what they test', 'violet', inA(lt, L[1] + .6));
-      over += pill(R(4), 'name each limit by an input', 'mint', inA(lt, L[1] + 3.6));
+      var over = npill(R(0), 'small suite: 23 tasks', 'sand', inA(lt, L[0] + 1.0));
+      over += npill(R(1), '1 task: about 4 points of pass^3', 'sand', inA(lt, L[0] + 3.4));
+      over += npill(R(2), 'say so on the page', 'mint', inA(lt, L[0] + 7.0));
+      over += npill(R(3), 'evals measure only what they test', 'violet', inA(lt, L[1] + .6));
+      over += npill(R(4), 'name each limit by an input', 'mint', inA(lt, L[1] + 3.6));
       return out(F, '', over);
     },
     moral: function (lt, L) {
       var F = floor(lt, { table: true, tool: true, marks: ['ok', 'ok', 'ok', 'ok'], hi: { page: lt < L[1], uc: lt < L[1], tool: lt >= L[1] && lt < L[2] } });
-      var over = pill(TOP, 'what does a stranger need on one page?', 'ink', inA(lt, L[0] + .4));
-      over += pill(R(0), 'answers in question order', 'mint', inA(lt, L[0] + 2.6));
-      over += pill(R(1), 'the best ones on the first screen', 'mint', inA(lt, L[0] + 4.6));
-      over += pill(R(2), 'numbers from the eval file', 'violet', inA(lt, L[1] + .4));
-      over += pill(R(3), 'every limit names an input', 'violet', inA(lt, L[1] + 3.6));
-      over += pill(LOW, 'Next: honest limits, and a clean clone', 'sand', inA(lt, L[2]));
+      var over = npill(TOP(), 'what does a stranger need on one page?', 'ink', inA(lt, L[0] + .4));
+      over += npill(R(0), 'answers in question order', 'mint', inA(lt, L[0] + 2.6));
+      over += npill(R(1), 'the best ones on the first screen', 'mint', inA(lt, L[0] + 4.6));
+      over += npill(R(2), 'numbers from the eval file', 'violet', inA(lt, L[1] + .4));
+      over += npill(R(3), 'every limit names an input', 'violet', inA(lt, L[1] + 3.6));
+      over += npill(LOW(), 'Next: honest limits, and a clean clone', 'sand', inA(lt, L[2]));
       var pk = ride(F.uc.pts, lt, L[0] + 2.6, 1.0, 'req') + ride(F.tp.pts, lt, L[1] + .4, .9, 'msg');
       return out(F, pk, over);
     }
@@ -155,9 +168,10 @@
   function sceneAt(t) { var s = TL.scenes[0]; TL.scenes.forEach(function (x) { if (t >= x.start) s = x; }); return s; }
   window.draw = function (t) {
     var s = sceneAt(t), lt = t - s.start, L = s.lines.map(function (l) { return l.start - s.start; });
+    var c = window.CEN[s.id] || [0, 11]; CX = c[0]; CY = c[1]; NS = s.id;
     var spec = S[s.id](lt, L);
     var a = cl(lt / .5) * cl((s.end - t) / .45);  // fade between scenes
-    spec.viewBox = VB; spec.grid = true; spec.label = BEAT[s.id];
+    spec.viewBox = [CX - 400, CY - 225, 800, 450]; spec.grid = true; spec.label = BEAT[s.id];
     D.Stage(document.getElementById('c'), spec);
     document.getElementById('c').style.opacity = (0.15 + 0.85 * a).toFixed(3);
     document.getElementById('beat').innerHTML = '<i>' + (s.i + 1) + '</i>' + BEAT[s.id];

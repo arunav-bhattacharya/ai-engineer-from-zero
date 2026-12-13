@@ -4,6 +4,15 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var VB = [-400, -214, 800, 450];
+  // Symmetry (owner): the frame centre sits on CEN[scene] (world units, the middle of the drawing, fitted with
+  // symfit.js), so the drawing is centred. The notes R(i) of a scene form two columns at the same distance NL[scene][0]
+  // from the centre line, under the drawing from y = NL[scene][1]: SLOT[scene][i] = [side, row] puts note i in the left
+  // (-1) or right (1) column, or on the centre line (0); the columns split at a line. TOP sits on the centre line just
+  // above the drawing (NL[scene][2]), LOW just under the notes (NL[scene][3]).
+  window.CEN = { ask: [-103, 60], pilot: [-116, 23], checks: [-175, 79], predict: [-103, 60], break: [-182, 38], tag: [-103, 57], guard: [-103, 13], moral: [-103, 11] };
+  var CX = 0, CY = 11, NS = '';
+  var NL = { ask: [190, 121, -109, 187], pilot: [190, 107, -123, 203], checks: [190, 165, -109, 261], predict: [190, 121, -109, 187], break: [190, 154, -109, 220], tag: [190, 121, -109, 217], guard: [190, 121, -167, 187], moral: [190, 121, -167, 187] };
+  var SLOT = { ask: { 0: [-1, 0], 1: [-1, 1], 2: [1, 0] }, pilot: { 0: [-1, 0], 1: [-1, 1], 2: [1, 0], 3: [1, 1], 4: [1, 2] }, checks: { 0: [-1, 0], 1: [-1, 1], 2: [-1, 2], 3: [1, 0], 4: [1, 1] }, predict: { 0: [-1, 0], 1: [-1, 1], 2: [1, 0], 3: [1, 1] }, break: { 0: [-1, 0], 1: [-1, 1], 2: [1, 0], 3: [1, 1] }, tag: { 0: [-1, 0], 1: [-1, 1], 2: [1, 0], 3: [1, 1], 4: [1, 2] }, guard: { 0: [-1, 0], 1: [-1, 1], 2: [1, 0], 3: [1, 1] }, moral: { 0: [-1, 0], 1: [-1, 1], 2: [1, 0] } };
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { ask: 'The question', pilot: 'A pilot', checks: 'The ship check', predict: 'Make a guess',
@@ -25,8 +34,10 @@
     rel: G.container(-56, -56), card: G.table(84, 14, 6, 2), pin: G.podium(84, -126) };
   // the analogy: a pilot, the checklist 8 cells down U, the logbook 8 cells up V from it, a passenger further along U
   var An = { pilot: G.person(-280, -70), list: G.form(-168, -14), log: G.ledger(-56, -70), pax: G.person(84, -14) };
-  var TOP = { x: 40, y: -188 }, RX = 272, RY = -92, LOW = { x: 40, y: 214 };
-  var R = function (i) { return { x: RX, y: RY + i * 32 }; };
+  var TOP = function () { var m = NL[NS] || []; return { x: CX, y: m[2] != null ? m[2] : -188 }; };
+  var LOW = function () { var m = NL[NS] || []; return { x: CX, y: m[3] != null ? m[3] : 214 }; };
+  var R = function (i) { var q = (SLOT[NS] || {})[i] || [1, i], m = NL[NS] || [190, 150]; return { x: CX + q[0] * m[0], y: m[1] + 30 * q[1] }; };
+  function npill(at, text, tone, a) { return fade('<g class="sym-note">' + P({ x: at.x, y: at.y, text: text, tone: tone }) + '</g>', a); }
   var CHECKS = ['money rules', 'evals', 'README', 'git', 'Dockerfile'];
 
   // the floor; o: hi {...}, k (checks ticked, 0 to 5), bad (index of a failing check), live, key ('gold' | 'green'),
@@ -63,10 +74,10 @@
   var S = {
     ask: function (lt, L) {
       var F = floor(lt, { rel: lt >= L[1], relA: .35, card: true, hi: { card: lt < L[1], yl: lt < L[1] } });
-      var over = pill(R(0), 'the evals pass', 'mint', inA(lt, L[0] + .6));
-      over += pill(R(1), 'the demo is recorded', 'mint', inA(lt, L[0] + 2.4));
-      over += pill(R(2), 'almost done, forever?', 'sand', inA(lt, L[1] + .4));
-      over += pill(LOW, 'what does shipped mean?', 'ink', inA(lt, L[2] + 1.4));
+      var over = npill(R(0), 'the evals pass', 'mint', inA(lt, L[0] + .6));
+      over += npill(R(1), 'the demo is recorded', 'mint', inA(lt, L[0] + 2.4));
+      over += npill(R(2), 'almost done, forever?', 'sand', inA(lt, L[1] + .4));
+      over += npill(LOW(), 'what does shipped mean?', 'ink', inA(lt, L[2] + 1.4));
       var pk = ride(F.yl.pts, lt, L[0] + .4, 1.0, 'req');
       return out(F, pk, over);
     },
@@ -83,73 +94,73 @@
         P({ x: An.list.x - 6, y: G.under(An.list) + 4, text: 'the checklist', tone: 'plain' }) +
         pill({ x: An.log.x + 6, y: G.under(An.log) + 6 }, 'the logbook', 'plain', inA(lt, L[1] + 4)) +
         pill({ x: An.pax.x + 6, y: G.under(An.pax) + 8 }, 'a passenger', 'plain', inA(lt, L[2] + .4));
-      over += pill(TOP, 'the same checklist, every flight', 'sand', inA(lt, L[0] + .4));
-      over += pill(R(0), 'each item = one check', 'violet', inA(lt, L[1] + 1.0));
-      over += pill(R(1), 'the logbook = the release', 'violet', inA(lt, L[1] + 5.2));
-      over += pill(R(2), 'breaks: passengers trust the airline', 'danger', inA(lt, L[2] + 1.4));
-      over += pill(R(3), 'a stranger trusts what they see', 'sand', inA(lt, L[2] + 4.6));
-      over += pill(R(4), 'so the evidence ships with it', 'mint', inA(lt, L[3] + .4));
+      over += npill(TOP(), 'the same checklist, every flight', 'sand', inA(lt, L[0] + .4));
+      over += npill(R(0), 'each item = one check', 'violet', inA(lt, L[1] + 1.0));
+      over += npill(R(1), 'the logbook = the release', 'violet', inA(lt, L[1] + 5.2));
+      over += npill(R(2), 'breaks: passengers trust the airline', 'danger', inA(lt, L[2] + 1.4));
+      over += npill(R(3), 'a stranger trusts what they see', 'sand', inA(lt, L[2] + 4.6));
+      over += npill(R(4), 'so the evidence ships with it', 'mint', inA(lt, L[3] + .4));
       var pk = ride(fl.pts, lt, L[1] + 4.4, 1.0, 'msg');
       return { links: pl.svg + fl.svg, ents: ents, packets: pk, over: over };
     },
     checks: function (lt, L) {
       var k = Math.max(0, Math.min(5, Math.floor((lt - L[0] - 3.0) / 1.1) + 1));
       var F = floor(lt, { k: k, live: lt >= L[1], hi: { list: lt < L[1] || lt >= L[2], live: lt >= L[1] && lt < L[2], lv: lt >= L[1] && lt < L[2], yl: lt < 2 } });
-      var over = pill(R(0), 'five checks that code can run', 'violet', inA(lt, L[0] + 2.4));
-      over += pill(R(1), 'HELPER_URL: the smoke test too', 'sand', inA(lt, L[1] + .6));
-      over += pill(R(2), 'links · release · pin: by hand', 'violet', inA(lt, L[1] + 5.0));
-      over += pill(R(3), 'release check: live, clean, full run', 'sand', inA(lt, L[2] + .4));
-      over += pill(R(4), 'all pass: the release commands', 'mint', inA(lt, L[2] + 3.6));
+      var over = npill(R(0), 'five checks that code can run', 'violet', inA(lt, L[0] + 2.4));
+      over += npill(R(1), 'HELPER_URL: the smoke test too', 'sand', inA(lt, L[1] + .6));
+      over += npill(R(2), 'links · release · pin: by hand', 'violet', inA(lt, L[1] + 5.0));
+      over += npill(R(3), 'release check: live, clean, full run', 'sand', inA(lt, L[2] + .4));
+      over += npill(R(4), 'all pass: the release commands', 'mint', inA(lt, L[2] + 3.6));
       var pk = ride(F.yl.pts, lt, L[0] + .4, 1.0, 'req') + ride(F.lv.pts, lt, L[1] + 1.4, 1.0, 'req');
       return out(F, pk, over);
     },
     predict: function (lt, L) {
       var ship = lt >= L[1];
       var F = floor(lt, { card: true, rel: ship, relA: inA(lt, L[1] + .2), hi: { card: !ship || lt >= L[2], rel: ship && lt < L[2], lr: ship } });
-      var over = pill(R(0), 'pass^3 91% on 23 tasks', 'sand', inA(lt, L[0] + 1.0));
-      over += pill(R(1), 'two tasks still fail', 'danger', inA(lt, L[0] + 3.4));
-      over += pill(LOW, 'ship, or hold the release?', 'ink', span(lt, L[0] + 5.6, L[1]));
-      over += pill(R(2), 'no must-pass failure: ship', 'mint', inA(lt, L[1] + .6));
-      over += pill(R(3), 'known limits go in the README', 'violet', inA(lt, L[2] + 2.0));
+      var over = npill(R(0), 'pass^3 91% on 23 tasks', 'sand', inA(lt, L[0] + 1.0));
+      over += npill(R(1), 'two tasks still fail', 'danger', inA(lt, L[0] + 3.4));
+      over += npill(LOW(), 'ship, or hold the release?', 'ink', span(lt, L[0] + 5.6, L[1]));
+      over += npill(R(2), 'no must-pass failure: ship', 'mint', inA(lt, L[1] + .6));
+      over += npill(R(3), 'known limits go in the README', 'violet', inA(lt, L[2] + 2.0));
       var pk = ride(F.lr.pts, lt, L[1] + .6, 1.0, 'msg');
       return out(F, pk, over);
     },
     break: function (lt, L) {
       var rotated = lt >= L[2] + 1.2, gone = lt >= L[2] + 5.0;
       var F = floor(lt, { key: gone ? null : (rotated ? 'green' : 'gold'), bad: gone ? null : 3, hi: { key: !gone, lv: lt < L[1] + 2, list: gone, yl: gone } });
-      var over = pill(TOP, 'delete the file and commit?', 'sand', inA(lt, L[0] + 2.0));
-      over += pill(R(0), 'git history keeps every version', 'danger', inA(lt, L[1] + .4));
-      over += pill(R(1), 'the key still sits in the repo', 'danger', inA(lt, L[1] + 3.0));
-      over += pill(R(2), '1. rotate the key', 'sand', inA(lt, L[2] + 1.2));
-      over += pill(R(3), '2. remove the file · 3. check again', 'mint', inA(lt, L[2] + 5.0));
+      var over = npill(TOP(), 'delete the file and commit?', 'sand', inA(lt, L[0] + 2.0));
+      over += npill(R(0), 'git history keeps every version', 'danger', inA(lt, L[1] + .4));
+      over += npill(R(1), 'the key still sits in the repo', 'danger', inA(lt, L[1] + 3.0));
+      over += npill(R(2), '1. rotate the key', 'sand', inA(lt, L[2] + 1.2));
+      over += npill(R(3), '2. remove the file · 3. check again', 'mint', inA(lt, L[2] + 5.0));
       var pk = ride(F.lv.pts, lt, L[0] + .6, 1.0, 'poison') + ride(F.yl.pts, lt, L[2] + 5.4, 1.0, 'req');
       return out(F, pk, over);
     },
     tag: function (lt, L) {
       var F = floor(lt, { rel: true, card: true, hi: { rel: lt < L[1], lr: lt < L[2], cr: lt >= L[1], card: lt >= L[2] } });
-      var over = pill(R(0), 'a tag names one commit', 'violet', inA(lt, L[0] + 1.4));
-      over += pill(R(1), 'v1.0.0 = the code you tested', 'mint', inA(lt, L[0] + 4.4));
-      over += pill(R(2), 'commit README, scorecard, manifest', 'sand', inA(lt, L[1] + .4));
-      over += pill(R(3), 'then tag · push · release', 'sand', inA(lt, L[1] + 3.4));
-      over += pill(R(4), 'every number has its evidence', 'mint', inA(lt, L[2] + .4));
+      var over = npill(R(0), 'a tag names one commit', 'violet', inA(lt, L[0] + 1.4));
+      over += npill(R(1), 'v1.0.0 = the code you tested', 'mint', inA(lt, L[0] + 4.4));
+      over += npill(R(2), 'commit README, scorecard, manifest', 'sand', inA(lt, L[1] + .4));
+      over += npill(R(3), 'then tag · push · release', 'sand', inA(lt, L[1] + 3.4));
+      over += npill(R(4), 'every number has its evidence', 'mint', inA(lt, L[2] + .4));
       var pk = ride(F.lr.pts, lt, L[0] + 1.4, 1.0, 'msg') + ride(F.cr.pts, lt, L[1] + 3.4, 1.0, 'msg') + ride(F.lr.pts, lt, L[1] + 4.6, 1.0, 'msg');
       return out(F, pk, over);
     },
     guard: function (lt, L) {
       var F = floor(lt, { rel: true, card: true, pin: true, hi: { list: lt < L[1], pin: lt >= L[0] + 3.2 && lt < L[1], card: lt >= L[1] } });
-      var over = pill(R(0), 'code checks only what code can check', 'violet', inA(lt, L[0] + 1.4));
-      over += pill(R(1), 'links · pin · post: by hand', 'sand', inA(lt, L[0] + 3.2));
-      over += pill(R(2), 'only numbers from your own runs', 'mint', inA(lt, L[1] + .6));
-      over += pill(R(3), 'both task counts when they differ', 'mint', inA(lt, L[1] + 4.0));
+      var over = npill(R(0), 'code checks only what code can check', 'violet', inA(lt, L[0] + 1.4));
+      over += npill(R(1), 'links · pin · post: by hand', 'sand', inA(lt, L[0] + 3.2));
+      over += npill(R(2), 'only numbers from your own runs', 'mint', inA(lt, L[1] + .6));
+      over += npill(R(3), 'both task counts when they differ', 'mint', inA(lt, L[1] + 4.0));
       return out(F, '', over);
     },
     moral: function (lt, L) {
       var F = floor(lt, { rel: true, card: true, pin: lt >= L[2], hi: { list: lt < L[0] + 4, rel: lt >= L[0] + 4 && lt < L[1], card: lt >= L[1] && lt < L[2], pin: lt >= L[2], rp: lt >= L[2] } });
-      var over = pill(TOP, 'what does shipped mean?', 'ink', inA(lt, L[0] + .4));
-      over += pill(R(0), 'the check passes', 'mint', inA(lt, L[0] + 2.6));
-      over += pill(R(1), 'the tag carries its evidence', 'mint', inA(lt, L[0] + 4.0));
-      over += pill(R(2), 'known failures, listed', 'violet', inA(lt, L[1] + .4));
-      over += pill(LOW, 'Next: pin it, and post one number and one failure', 'sand', inA(lt, L[2]));
+      var over = npill(TOP(), 'what does shipped mean?', 'ink', inA(lt, L[0] + .4));
+      over += npill(R(0), 'the check passes', 'mint', inA(lt, L[0] + 2.6));
+      over += npill(R(1), 'the tag carries its evidence', 'mint', inA(lt, L[0] + 4.0));
+      over += npill(R(2), 'known failures, listed', 'violet', inA(lt, L[1] + .4));
+      over += npill(LOW(), 'Next: pin it, and post one number and one failure', 'sand', inA(lt, L[2]));
       var pk = ride(F.rp.pts, lt, L[2] + .4, 1.0, 'msg');
       return out(F, pk, over);
     }
@@ -158,9 +169,10 @@
   function sceneAt(t) { var s = TL.scenes[0]; TL.scenes.forEach(function (x) { if (t >= x.start) s = x; }); return s; }
   window.draw = function (t) {
     var s = sceneAt(t), lt = t - s.start, L = s.lines.map(function (l) { return l.start - s.start; });
+    var c = window.CEN[s.id] || [0, 11]; CX = c[0]; CY = c[1]; NS = s.id;
     var spec = S[s.id](lt, L);
     var a = cl(lt / .5) * cl((s.end - t) / .45);  // fade between scenes
-    spec.viewBox = VB; spec.grid = true; spec.label = BEAT[s.id];
+    spec.viewBox = [CX - 400, CY - 225, 800, 450]; spec.grid = true; spec.label = BEAT[s.id];
     D.Stage(document.getElementById('c'), spec);
     document.getElementById('c').style.opacity = (0.15 + 0.85 * a).toFixed(3);
     document.getElementById('beat').innerHTML = '<i>' + (s.i + 1) + '</i>' + BEAT[s.id];

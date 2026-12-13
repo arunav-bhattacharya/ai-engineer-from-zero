@@ -19,7 +19,15 @@
     log: 'The failure log', evidence: 'The evidence', scope: 'Check the scope', moral: 'The moral' };
   var above = function (o, text, tone, dy) { return P({ x: o.x, y: o.y - (dy || 60), text: text, tone: tone || 'plain' }); };
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
-  var VB = [-390, -226, 800, 450];
+  // Symmetry (owner): the frame centre sits on CEN[scene] (world units, the middle of everything drawn in the scene,
+  // fitted with symfit.js), so the drawing is centred. Rails sit on that centre line. Notes take mirror places about
+  // it: NL[scene] = [mode, distance, first row y]; 'two' puts note r in the left (r even) or right (r odd) column at
+  // the same distance from the centre, 'one' puts the notes in one column on the centre line.
+  // CENX: scenes with a hub between a mirror pair keep the hub on the centre line (symfit fits only y there).
+  window.CENX = { ask: -140, close: -140, numbers: -140, evidence: -140, moral: -140 };
+  window.CEN = { ask: [-140, 4], close: [-140, -13], run: [-66, 5], numbers: [-140, 17], log: [-71, -62], evidence: [-140, 20], scope: [-70, -1], moral: [-140, -59] };
+  var CX = 0, CY = 0;
+  var NL = { ask: ['one', 0, 160], close: ['two', 292, -130], run: ['one', 0, -160], numbers: ['two', 292, -10], evidence: ['two', 292, -130], scope: ['two', 292, -150], moral: ['two', 292, -130] }, NS = 'ask';
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var FLAT = {};
@@ -33,9 +41,11 @@
   function name(o, text, icon, tone) { return P({ x: o.x, y: G.under(o), text: text, icon: icon, tone: tone || 'plain' }); }
   var inA = function (lt, t) { return cl((lt - t) / .4); };
   var span = function (lt, t0, t1) { return inA(lt, t0) * (t1 == null || lt < t1 ? 1 : 0); };
-  function rail(text, tone, a, row) { return fade(P({ x: 10, y: row ? -166 : -196, text: text, tone: tone }), a); }
-  var X = 290, ROW = [-130, -100, -70, -40, -10];                                        // notes on the right
-  function note(text, tone, a, r, x) { return fade(P({ x: x || X, y: ROW[r], text: text, tone: tone }), a); }
+  function rail(text, tone, a, row) { return fade('<g class="sym-note">' + P({ x: CX, y: row ? -166 : -196, text: text, tone: tone }) + '</g>', a); }
+  function note(text, tone, a, r) {
+    var m = NL[NS], two = m[0] === 'two';
+    return fade('<g class="sym-note">' + P({ x: CX + (two ? (r % 2 ? m[1] : -m[1]) : 0), y: m[2] + 30 * (two ? Math.floor(r / 2) : r), text: text, tone: tone }) + '</g>', a);
+  }
   var bot = function (o, h, dim) { return D.Person({ x: o.x, y: o.y, role: 'bot', face: 'right', highlight: h, dim: dim }); };
   var dbAt = function (x, y) { return { x: x, y: y, a: 34, t: 30 }; };
   var db = function (o, h) { return D.Cylinder({ x: o.x, y: o.y, rx: 34, h: 30, icon: 'database', highlight: h }); };
@@ -169,9 +179,10 @@
   function sceneAt(t) { var s = TL.scenes[0]; TL.scenes.forEach(function (x) { if (t >= x.start) s = x; }); return s; }
   window.draw = function (t) {
     var s = sceneAt(t), lt = t - s.start, L = s.lines.map(function (l) { return l.start - s.start; });
+    var c = window.CEN[s.id] || [10, -1]; CX = c[0]; CY = c[1]; NS = s.id;
     var spec = S[s.id](lt, L);
     var a = cl(lt / .5) * cl((s.end - t) / .45);
-    spec.viewBox = VB; spec.grid = !FLAT[s.id]; spec.label = BEAT[s.id];
+    spec.viewBox = [CX - 400, CY - 225, 800, 450]; spec.grid = !FLAT[s.id]; spec.label = BEAT[s.id];
     D.Stage(document.getElementById('c'), spec);
     document.getElementById('c').style.opacity = (0.15 + 0.85 * a).toFixed(3);
     document.getElementById('beat').innerHTML = '<i>' + (s.i + 1) + '</i>' + BEAT[s.id];

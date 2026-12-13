@@ -10,6 +10,16 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var VB = [-400, -214, 800, 450];
+  // Symmetry (owner): the frame centre sits on CEN[scene] (world units, the middle of the drawing, fitted with
+  // symfit.js), so the drawing is centred; rails sit on that centre line. The notes of a scene form two columns at the
+  // same distance NL[scene][0] from the centre line, under the drawing from y = NL[scene][1]: col(k) goes left for
+  // k < SPL[scene] (the first line of the scene), right for the rest.
+  // CENX: scenes with a hub between a mirror pair keep the hub on the centre line (symfit fits only y there).
+  window.CENX = { pickup: -112, read: -112, setup: -112, car: -112, card: -112, limits: -112, clone: -112, moral: -112 };
+  window.CEN = { pickup: [-112, 75], read: [-112, 92], setup: [-112, 96], car: [-112, 107], card: [-112, 106], limits: [-112, 127], clone: [-112, 102], moral: [-112, 105] };
+  var CX = 0, CY = 11, NS = '';
+  var NL = { pickup: [190, 145], read: [190, 144], setup: [190, 182], car: [190, 178], card: [190, 172], limits: [190, 174], clone: [190, 165], moral: [190, 145] };
+  var SPL = {pickup: 2,  read: 3,  setup: 2,  car: 2,  card: 3,  limits: 2,  clone: 3,  moral: 4};
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = {"pickup": "A list of weak spots", "read": "Read the block", "setup": "Which setup?", "car": "A car ad", "card": "The model card", "limits": "Name the input", "clone": "A clean clone", "moral": "The moral"};
@@ -26,8 +36,8 @@
   function name(o, text, icon, tone, dx) { return P({ x: o.x + (dx || 0), y: G.under(o), text: text, icon: icon, tone: tone || 'plain' }); }
   function pill(x, y, text, tone, a, icon) { return fade(P({ x: x, y: y, text: text, tone: tone || 'plain', icon: icon }), a); }
   var inA = function (lt, t) { return cl((lt - t) / .4); };
-  var COL = function (k) { return { x: 260, y: -110 + 34 * k }; };
-  function col(k, text, tone, a, icon) { return pill(COL(k).x, COL(k).y, text, tone, a, icon); }
+  var COL = function (k) { var sp = SPL[NS] || 0, m = NL[NS] || [190, 150], R = k >= sp; return { x: CX + (R ? m[0] : -m[0]), y: m[1] + 30 * (R ? k - sp : k) }; };
+  function col(k, text, tone, a, icon) { return fade('<g class="sym-note">' + P({ x: COL(k).x, y: COL(k).y, text: text, tone: tone || 'plain', icon: icon }) + '</g>', a); }
   // trio(lt, A, B, C) puts three objects on the usual nodes, A -(U)-> B -(V)-> C. Each is { k: kind, n: name, o: opts, hi, icon, tone, dx, at }.
   var POS = [[-252, -14], [-112, 56], [28, -14]];
   var OBJ = { form: [G.form, D.Form], model: [G.model, D.Model], tool: [G.tool, D.Tool], receipt: [G.receipt, D.Receipt], dice: [G.dice, D.Dice],
@@ -97,9 +107,10 @@
   function sceneAt(t) { var s = TL.scenes[0]; TL.scenes.forEach(function (x) { if (t >= x.start) s = x; }); return s; }
   window.draw = function (t) {
     var s = sceneAt(t), lt = t - s.start, L = s.lines.map(function (l) { return l.start - s.start; }), E = s.lines.map(function (l) { return l.end - s.start; });
+    var c = window.CEN[s.id] || [0, 11]; CX = c[0]; CY = c[1]; NS = s.id;
     var spec = S[s.id](lt, L, E);
     var a = cl(lt / .5) * cl((s.end - t) / .45);
-    spec.viewBox = VB; spec.grid = true; spec.label = BEAT[s.id];
+    spec.viewBox = [CX - 400, CY - 225, 800, 450]; spec.grid = true; spec.label = BEAT[s.id];
     D.Stage(document.getElementById('c'), spec);
     document.getElementById('c').style.opacity = (0.15 + 0.85 * a).toFixed(3);
     document.getElementById('beat').innerHTML = '<i>' + (s.i + 1) + '</i>' + BEAT[s.id];

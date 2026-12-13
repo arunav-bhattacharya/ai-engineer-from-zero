@@ -7,6 +7,16 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var VB = [-400, -214, 800, 450];
+  // Symmetry (owner): the frame centre sits on CEN[scene] (world units, the middle of the drawing, fitted with
+  // symfit.js), so the drawing is centred; CENX keeps a hub between a mirror pair on the centre line. Rails sit on
+  // the centre line just above the drawing (NL[scene][2]). The notes col(k) of a scene form two columns at the same
+  // distance NL[scene][0] from the centre line, under the drawing from y = NL[scene][1]: SLOT[scene][k] = [side, row]
+  // puts note k in the left (-1) or right (1) column, or on the centre line (0); the columns split at a line.
+  window.CENX = { ask: -140, bill: -98 };
+  window.CEN = { ask: [-140, 50], job: [-152, 69], bill: [-98, 61], split: [-73, 5], think: [-108, 74], effort: [-92, 61], decide: [-168, 103], steps: [0, -12], trap: [-9, 103], moral: [-73, 52] };
+  var CX = 0, CY = 11, NS = '';
+  var NL = { ask: [190, 220, -49], job: [190, 189, -49], bill: [190, 179, -86], split: [190, 137, -125], think: [190, 217, -98], effort: [190, 199, -75], decide: [190, 222, -14], steps: [190, 199, -151], trap: [190, 210, -2], moral: [190, 137, -90] };
+  var SLOT = { ask: {}, job: { 0: [-1, 0], 1: [-1, 1], 3: [1, 0], 4: [1, 1] }, bill: { 0: [-1, 0], 1: [-1, 1], 2: [-1, 2], 4: [1, 0], 5: [1, 1] }, split: { 1: [-1, 0], 2: [-1, 1], 4: [1, 0], 5: [1, 1] }, think: { 0: [-1, 0], 2: [-1, 1], 3: [-1, 2], 5: [1, 0], 6: [1, 1] }, effort: { 5: [-1, 0], 6: [-1, 1], 7: [1, 0] }, decide: { 0: [-1, 0], 1: [-1, 1], 3: [1, 0], 5: [1, 1] }, steps: {}, trap: { 0: [-1, 0], 1: [-1, 1], 2: [1, 0], 3: [1, 1] }, moral: { 0: [-1, 0], 1: [-1, 1], 3: [-1, 2], 4: [-1, 3], 5: [1, 0], 7: [1, 1], 8: [1, 2] } };
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { ask: 'Long prompts, short answers', job: 'The job', bill: 'Three bills', split: 'The split', think: 'Hidden thinking',
@@ -22,14 +32,12 @@
     if (lt < t0 || lt > t1) return ''; var k = (lt - t0) % (dur + 0.5); return k > dur ? '' : ride(pts, k, 0, dur, kind, back);
   }
   function name(o, text, icon, tone) { return P({ x: o.x, y: G.under(o), text: text, icon: icon, tone: tone || 'plain' }); }
-  function rail(text, tone, a, row) { return fade(P({ x: 0, y: row ? -150 : -184, text: text, tone: tone }), a); }
+  var RY = function () { var m = NL[NS]; return m && m[2] != null ? m[2] : -150; };   // rails: just above the drawing (NL[scene][2])
+  function rail(text, tone, a, row) { return fade('<g class="sym-note">' + P({ x: CX, y: RY() - (row ? 0 : 34), text: text, tone: tone }) + '</g>', a); }
+  var COL = function (k) { var q = (SLOT[NS] || {})[k] || [1, k], m = NL[NS] || [190, 150]; return { x: CX + q[0] * m[0], y: m[1] + 30 * q[1] }; };
+  function col(k, text, tone, a, icon) { return fade('<g class="sym-note">' + P({ x: COL(k).x, y: COL(k).y, text: text, tone: tone || 'plain', icon: icon }) + '</g>', a); }
   function pill(x, y, text, tone, a, icon) { return fade(P({ x: x, y: y, text: text, tone: tone || 'plain', icon: icon }), a); }
   var inA = function (lt, t) { return cl((lt - t) / .4); };
-  // a pill in the right column: left edge at x 170, or moved left so that its right edge stays at 388
-  function cp(k, text, tone, a, icon, dy) {
-    var w = (D.measure ? D.measure(text) : text.length * 6.3) + 18 + (icon ? 16 : 0), x = Math.min(170 + w / 2, 388 - w / 2);
-    return pill(x, -100 + 34 * k + (dy || 0), text, tone, a, icon);
-  }
   // the token split and the bill split, as two trays of 10 cells (one cell = 10%): input purple, output orange
   var T1 = G.budget(-84, 0, 10), T2 = G.budget(28, 56, 10);
   function splits(hiOut) {
@@ -45,10 +53,10 @@
       var DC = G.docs(-280, 70), MD = G.model(-140, 0), FM = G.form(0, 70);
       var a1 = D.Connect(DC, MD, { heads: 'end' }), a2 = D.Connect(MD, FM, { heads: 'end' });
       var ents = D.Docs({ x: DC.x, y: DC.y, count: 9 }) + D.Model({ x: MD.x, y: MD.y, highlight: lt < L[1] }) + D.Form({ x: FM.x, y: FM.y, title: 'reply', rows: [{}, { short: true }] });
-      ents += fade(D.Coins({ x: 154, y: 49, stacks: [5, 5] }), inA(lt, L[1] + .2));
+      ents += fade(D.Coins({ x: -140, y: 126, stacks: [5, 5] }), inA(lt, L[1] + .2));   // on the centre line, under the model
       var over = name(DC, 'A long prompt') + name(MD, 'Support bot', 'zap') + name(FM, 'A short answer');
       over += rail('10,000 replies a month', 'ink', inA(lt, L[0] + .3));
-      over += fade(P({ x: 154, y: 104, text: 'which part is bigger?', tone: 'sand' }), inA(lt, f(1, .3)));
+      over += fade(P({ x: -140, y: 181, text: 'which part is bigger?', tone: 'sand' }), inA(lt, f(1, .3)));
       over += rail('Pause, and make a guess.', 'violet', inA(lt, f(1, .6)), 1);
       var pk = loop(a1.pts, lt, .5, 99, 1.2, 'req') + loop(a2.pts, lt, 1.2, 99, 1.2, 'back');
       return { links: a1.svg + a2.svg, ents: ents, packets: pk, over: over };
@@ -59,11 +67,11 @@
       var tot = lt >= L[2];
       var ents = D.Brick({ x: -140, y: 28, n: 6, label: tot ? '20M in' : 'input', mat: 'purple', highlight: tot }) + D.Brick({ x: -154, y: 91, n: 1, label: tot ? '3M' : 'out', mat: 'orange', highlight: tot });
       var over = rail('A fake PayRiver support bot', 'ink', inA(lt, L[0] + .3));
-      over += cp(0, '10,000 replies a month', 'plain', inA(lt, f(0, .5)));
-      over += cp(1, 'per reply: 2,000 in, 300 out', 'plain', inA(lt, L[1] + .3));
+      over += col(0, '10,000 replies a month', 'plain', inA(lt, f(0, .5)));
+      over += col(1, 'per reply: 2,000 in, 300 out', 'plain', inA(lt, L[1] + .3));
       over += rail('Prices are per million tokens: total those first', 'violet', inA(lt, L[2] + .2), 1);
-      over += cp(3, '10,000 × 2,000 = 20M in', 'mint', inA(lt, f(2, .55)));
-      over += cp(4, '10,000 × 300 = 3M out', 'sand', inA(lt, f(2, .8)));
+      over += col(3, '10,000 × 2,000 = 20M in', 'mint', inA(lt, f(2, .55)));
+      over += col(4, '10,000 × 300 = 3M out', 'sand', inA(lt, f(2, .8)));
       over += pill(-196, 150, 'one month of tokens', 'plain', 1);
       return { links: '', ents: ents, packets: '', over: over };
     },
@@ -78,11 +86,11 @@
         over += fade(P({ x: c.x, y: c.y + 56, text: c.t + ' a month', tone: i === 0 ? 'mint' : 'plain' }), on);
       });
       over += rail('List prices per million tokens, as of October 2026', 'ink', inA(lt, L[0] + .3));
-      over += cp(0, 'Haiku: $0.10 in, $0.50 out', 'plain', inA(lt, f(0, .4)));
-      over += cp(1, 'Sonnet: $2 in, $10 out', 'plain', inA(lt, f(0, .6)));
-      over += cp(2, 'Opus: $4 in, $20 out', 'plain', inA(lt, f(0, .8)));
-      over += cp(4, '20 × input price', 'violet', inA(lt, L[1] + .3));
-      over += cp(5, '+ 3 × output price', 'violet', inA(lt, f(1, .5)));
+      over += col(0, 'Haiku: $0.10 in, $0.50 out', 'plain', inA(lt, f(0, .4)));
+      over += col(1, 'Sonnet: $2 in, $10 out', 'plain', inA(lt, f(0, .6)));
+      over += col(2, 'Opus: $4 in, $20 out', 'plain', inA(lt, f(0, .8)));
+      over += col(4, '20 × input price', 'violet', inA(lt, L[1] + .3));
+      over += col(5, '+ 3 × output price', 'violet', inA(lt, f(1, .5)));
       return { links: '', ents: ents, packets: '', over: over };
     },
 
@@ -90,10 +98,10 @@
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var sp = splits(lt >= f(0, .5));
       var over = sp.over + pill(-14, -84, 'one cell = 10%', 'plain', 1);
-      over += cp(1, 'output: 13% of the tokens', 'plain', inA(lt, f(0, .25)));
-      over += cp(2, 'output: about 43% of the bill', 'danger', inA(lt, f(0, .6)));
-      over += cp(4, 'the same on every model', 'plain', inA(lt, L[1] + .3));
-      over += cp(5, 'output costs 5 times input', 'sand', inA(lt, f(1, .6)));
+      over += col(1, 'output: 13% of the tokens', 'plain', inA(lt, f(0, .25)));
+      over += col(2, 'output: about 43% of the bill', 'danger', inA(lt, f(0, .6)));
+      over += col(4, 'the same on every model', 'plain', inA(lt, L[1] + .3));
+      over += col(5, 'output costs 5 times input', 'sand', inA(lt, f(1, .6)));
       over += rail('Token for token, replies cost more than prompts', 'ink', inA(lt, L[2] + .3));
       return { links: '', ents: sp.ents, packets: '', over: over };
     },
@@ -107,11 +115,11 @@
       var ents = D.Model({ x: MD.x, y: MD.y, highlight: true }) + D.Budget({ x: T.x, y: T.y, cap: 12, parts: parts, highlight: th });
       var over = name(MD, 'Sonnet 5.5, thinking', 'zap') + P({ x: -84, y: 84, text: 'one cell = $10 a month', tone: 'plain' });
       over += rail('What the list price hides', 'ink', inA(lt, L[0] + .3));
-      over += cp(0, 'thinking tokens: billed as output', 'danger', inA(lt, f(0, .6)));
-      over += cp(2, '500 per reply: +5M output tokens', 'plain', inA(lt, L[1] + .3));
-      over += cp(3, '+$50 a month', 'danger', inA(lt, f(1, .7)));
-      over += cp(5, 'Sonnet: $70 → $120', 'sand', inA(lt, L[2] + .3));
-      over += cp(6, 'the user never sees them', 'plain', inA(lt, f(2, .6)));
+      over += col(0, 'thinking tokens: billed as output', 'danger', inA(lt, f(0, .6)));
+      over += col(2, '500 per reply: +5M output tokens', 'plain', inA(lt, L[1] + .3));
+      over += col(3, '+$50 a month', 'danger', inA(lt, f(1, .7)));
+      over += col(5, 'Sonnet: $70 → $120', 'sand', inA(lt, L[2] + .3));
+      over += col(6, 'the user never sees them', 'plain', inA(lt, f(2, .6)));
       var pk = loop(a.pts, lt, .5, 99, 1.3, 'mine');
       return { links: a.svg, ents: ents, packets: pk, over: over };
     },
@@ -125,9 +133,9 @@
       over += rail('Claude Opus 5.5, measured by Artificial Analysis', 'violet', inA(lt, f(0, .5)), 1);
       over += fade(P({ x: -217, y: 128, text: 'medium effort: score 48', tone: 'mint' }) + P({ x: -217, y: 160, text: 'first answer token: ~13 s', tone: 'plain' }), mOn);
       over += fade(P({ x: 7, y: 58, text: 'max effort: score 59', tone: 'mint' }) + P({ x: 7, y: 90, text: '$10.04 per task, first token ~332 s', tone: 'danger' }), xOn);
-      over += cp(5, 'max effort: 11 more points', 'mint', inA(lt, L[3] + .3));
-      over += cp(6, 'first token: about 25 times later', 'danger', inA(lt, f(3, .3)));
-      over += cp(7, 'the times include thinking', 'plain', inA(lt, f(3, .7)));
+      over += col(5, 'max effort: 11 more points', 'mint', inA(lt, L[3] + .3));
+      over += col(6, 'first token: about 25 times later', 'danger', inA(lt, f(3, .3)));
+      over += col(7, 'the times include thinking', 'plain', inA(lt, f(3, .7)));
       return { links: '', ents: ents, packets: '', over: over };
     },
 
@@ -139,10 +147,10 @@
       var ents = D.Model({ x: MD.x, y: MD.y, highlight: !done }) + D.Form({ x: FM.x, y: FM.y, title: '30 tests', rows: rows, highlight: done });
       var over = name(MD, 'Haiku 5.5', 'zap') + name(FM, 'Your test set');
       over += rail('Quality first, then price', 'ink', inA(lt, L[0] + .3));
-      over += cp(0, 'passes: about $66 a month saved, vs Sonnet', 'mint', inA(lt, L[1] + .3), 'check');
-      over += cp(1, 'about $136 saved, vs Opus', 'mint', inA(lt, f(1, .6)));
-      over += cp(3, 'fails: Sonnet is the next step up', 'sand', inA(lt, L[2] + .3));
-      over += cp(5, 'the price gap matters only after a pass', 'violet', inA(lt, f(2, .6)));
+      over += col(0, 'passes: about $66 a month saved, vs Sonnet', 'mint', inA(lt, L[1] + .3), 'check');
+      over += col(1, 'about $136 saved, vs Opus', 'mint', inA(lt, f(1, .6)));
+      over += col(3, 'fails: Sonnet is the next step up', 'sand', inA(lt, L[2] + .3));
+      over += col(5, 'the price gap matters only after a pass', 'violet', inA(lt, f(2, .6)));
       var pk = loop(a.pts, lt, .5, f(0, .7), 1.2, 'req');
       return { links: a.svg, ents: ents, packets: pk, over: over };
     },
@@ -166,10 +174,10 @@
       ents += fade(D.Form({ x: FM.x, y: FM.y, title: 'refund', rows: [{ label: 'rule', mark: 'bad' }, {}, {}], highlight: air }), inA(lt, L[3] + .2));
       var over = name(SL, 'Cost against quality');
       over += rail('Cost alone is a trap too', 'ink', inA(lt, L[0] + .3));
-      over += cp(0, 'a large payments company, 2024', 'plain', inA(lt, f(0, .3)));
-      over += cp(1, 'an assistant on much of its chat', 'plain', inA(lt, f(0, .7)));
-      over += cp(2, 'May 2025: the push went too far', 'danger', inA(lt, L[1] + .3));
-      over += cp(3, 'cost weighed too much, quality dropped', 'sand', inA(lt, f(1, .6)));
+      over += col(0, 'a large payments company, 2024', 'plain', inA(lt, f(0, .3)));
+      over += col(1, 'an assistant on much of its chat', 'plain', inA(lt, f(0, .7)));
+      over += col(2, 'May 2025: the push went too far', 'danger', inA(lt, L[1] + .3));
+      over += col(3, 'cost weighed too much, quality dropped', 'sand', inA(lt, f(1, .6)));
       if (hire) over += pill(-42, 172, 'human agents, hired again', 'mint', inA(lt, L[2] + .2));
       over += fade(name(FM, 'Air Canada: a made-up refund rule', null, 'danger'), inA(lt, L[3] + .3));
       over += rail('A tribunal held the airline liable', 'danger', inA(lt, f(3, .5)), 1);
@@ -182,13 +190,13 @@
       var sp = splits(lt < L[1]);
       var over = sp.over;
       over += rail('Which part of the bill is bigger?', 'ink', inA(lt, L[0] + .3));
-      over += cp(0, 'the short answers come close', 'sand', inA(lt, f(0, .5)));
-      over += cp(1, 'output costs 5 times input', 'plain', inA(lt, f(0, .75)));
-      over += cp(3, 'price each model', 'plain', inA(lt, L[1] + .3));
-      over += cp(4, 'your own test decides', 'mint', inA(lt, f(1, .4)), 'check');
-      over += cp(5, 'keep the cheapest that passes', 'mint', inA(lt, f(1, .75)));
-      over += cp(7, 'a decision with an expiry date', 'violet', inA(lt, L[2] + .3));
-      over += cp(8, 'write the date next to every price', 'violet', inA(lt, f(2, .7)));
+      over += col(0, 'the short answers come close', 'sand', inA(lt, f(0, .5)));
+      over += col(1, 'output costs 5 times input', 'plain', inA(lt, f(0, .75)));
+      over += col(3, 'price each model', 'plain', inA(lt, L[1] + .3));
+      over += col(4, 'your own test decides', 'mint', inA(lt, f(1, .4)), 'check');
+      over += col(5, 'keep the cheapest that passes', 'mint', inA(lt, f(1, .75)));
+      over += col(7, 'a decision with an expiry date', 'violet', inA(lt, L[2] + .3));
+      over += col(8, 'write the date next to every price', 'violet', inA(lt, f(2, .7)));
       return { links: '', ents: sp.ents, packets: '', over: over };
     }
   };
@@ -197,9 +205,10 @@
   function sceneAt(t) { var s = TL.scenes[0]; TL.scenes.forEach(function (x) { if (t >= x.start) s = x; }); return s; }
   window.draw = function (t) {
     var s = sceneAt(t), lt = t - s.start, L = s.lines.map(function (l) { return l.start - s.start; }), E = s.lines.map(function (l) { return l.end - s.start; });
+    var c = window.CEN[s.id] || [0, 11]; CX = c[0]; CY = c[1]; NS = s.id;
     var spec = S[s.id](lt, L, E);
     var a = cl(lt / .5) * cl((s.end - t) / .45);
-    spec.viewBox = VB; spec.grid = true; spec.label = BEAT[s.id];
+    spec.viewBox = [CX - 400, CY - 225, 800, 450]; spec.grid = true; spec.label = BEAT[s.id];
     D.Stage(document.getElementById('c'), spec);
     document.getElementById('c').style.opacity = (0.15 + 0.85 * a).toFixed(3);
     document.getElementById('beat').innerHTML = '<i>' + (s.i + 1) + '</i>' + BEAT[s.id];

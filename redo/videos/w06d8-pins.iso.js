@@ -5,6 +5,16 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
+  // Symmetry (owner): the frame centre sits on CEN[scene] (world units, the middle of the drawing, fitted with
+  // symfit.js), so the drawing is centred; rails sit on that centre line. The notes of a scene form two columns at the
+  // same distance NL[scene][0] from the centre line, under the drawing from y = NL[scene][1]: col(k) goes left for
+  // k < SPL[scene] (the first line of the scene), right for the rest.
+  // CENX: scenes with a hub between a mirror pair keep the hub on the centre line (symfit fits only y there).
+  window.CENX = { trap: -112, case1: -112, case2: -112, case3: -112, fix: -112, when: -112, plain: -112, voices: -112, moral: -112 };
+  window.CEN = { pickup: [-176, 143], trap: [-112, 98], case1: [-112, 98], case2: [-112, 98], case3: [-112, 112], fix: [-112, 148], when: [-112, 149], plain: [-112, 149], voices: [-112, 145], moral: [-112, 149] };
+  var CX = 0, CY = 11, NS = '';
+  var NL = { pickup: [190, 218, -63], trap: [190, 161, -65], case1: [190, 161, -65], case2: [190, 161, -65], case3: [190, 218, -63], fix: [190, 231, -65], when: [190, 235, -67], plain: [190, 235, -67], voices: [190, 182, -53], moral: [190, 235, -67] };
+  var SPL = {pickup: 5,  trap: 4,  case1: 4,  case2: 4,  case3: 3,  fix: 4,  when: 5,  plain: 5,  voices: 6,  moral: 5};
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { pickup: 'Swap the model', trap: 'The version trap', case1: 'Case one: a downgrade', case2: 'Case two: an old release', case3: 'Case three: a temperature', fix: 'Pin and separate', when: 'When a framework pays off', plain: 'When plain code wins', voices: 'Two sides', moral: 'The moral' };
@@ -20,13 +30,14 @@
     if (lt < t0 || lt > t1) return ''; var k = (lt - t0) % (dur + 0.5); return k > dur ? '' : ride(pts, k, 0, dur, kind, back, shape);
   }
   function name(o, text, icon, tone, dx) { return P({ x: o.x + (dx || 0), y: G.under(o), text: text, icon: icon, tone: tone || 'plain' }); }
-  function rail(text, tone, a, row) { return fade(P({ x: 0, y: row ? -150 : -184, text: text, tone: tone }), a); }
+  var RY = function () { var m = NL[NS]; return m && m[2] != null ? m[2] : -150; };   // rails: just above the drawing (NL[scene][2])
+  function rail(text, tone, a, row) { return fade('<g class="sym-note">' + P({ x: CX, y: RY() - (row ? 0 : 34), text: text, tone: tone }) + '</g>', a); }
   function pill(x, y, text, tone, a, icon) { return fade(P({ x: x, y: y, text: text, tone: tone || 'plain', icon: icon }), a); }
   function say(x, y, text, a, tone, tail) { return fade(Say({ x: x, y: y, text: text, tone: tone || 'ask', tail: tail || 'bl', max: 300 }), a); }
   var inA = function (lt, t) { return cl((lt - t) / .4); };
   var win = function (lt, t0, t1) { return inA(lt, t0) * (1 - inA(lt, t1)); };
-  var COL = function (k) { return { x: 260, y: -110 + 34 * k }; };
-  function col(k, text, tone, a, icon) { return pill(COL(k).x, COL(k).y, text, tone, a, icon); }
+  var COL = function (k) { var sp = SPL[NS] || 0, m = NL[NS] || [190, 150], R = k >= sp; return { x: CX + (R ? m[0] : -m[0]), y: m[1] + 30 * (R ? k - sp : k) }; };
+  function col(k, text, tone, a, icon) { return fade('<g class="sym-note">' + P({ x: COL(k).x, y: COL(k).y, text: text, tone: tone || 'plain', icon: icon }) + '</g>', a); }
 
 
   // the provider setting -(V)-> init_chat_model, -(U)-> one class per provider
@@ -119,7 +130,7 @@
       var a = D.Connect(Tc.app, Tc.old, {}), b = D.Connect(Tc.app, Tc.neu, {}), c = D.Connect(Tc.old, Tc.gpt, {}), d = D.Connect(Tc.neu, Tc.gpt, {});
       var ents = D.App({ x: Tc.app.x, y: Tc.app.y }) + D.Model({ x: Tc.old.x, y: Tc.old.y, highlight: lt < f(0, .5) }) + D.Model({ x: Tc.neu.x, y: Tc.neu.y, highlight: lt >= f(0, .5) && lt < L[1] }) +
         D.Model({ x: Tc.gpt.x, y: Tc.gpt.y, highlight: lt >= L[1] });
-      var over = name(Tc.app, 'Your code', 'user') + name(Tc.old, 'OpenAI class, older') + name(Tc.neu, 'OpenAIResponses') + name(Tc.gpt, 'gpt-6-luna');
+      var over = name(Tc.app, 'Your code', 'user') + P({ x: Tc.old.x, y: Tc.old.y - 40, text: 'OpenAI class, older', tone: 'plain' }) + name(Tc.neu, 'OpenAIResponses') + name(Tc.gpt, 'gpt-6-luna');
       over += col(0, 'older class: a temperature', 'danger', inA(lt, f(0, .3)));
       over += col(1, 'OpenAIResponses: none sent', 'mint', inA(lt, f(0, .8)), 'check');
       over += col(3, 'GPT-6 pages: no temperature', 'sand', inA(lt, f(1, .2)));
@@ -205,9 +216,10 @@
   function sceneAt(t) { var s = TL.scenes[0]; TL.scenes.forEach(function (x) { if (t >= x.start) s = x; }); return s; }
   window.draw = function (t) {
     var s = sceneAt(t), lt = t - s.start, L = s.lines.map(function (l) { return l.start - s.start; }), E = s.lines.map(function (l) { return l.end - s.start; });
+    var c = window.CEN[s.id] || [0, 11]; CX = c[0]; CY = c[1]; NS = s.id;
     var spec = S[s.id](lt, L, E);
     var a = cl(lt / .5) * cl((s.end - t) / .45);
-    spec.viewBox = VB; spec.grid = true; spec.label = BEAT[s.id];
+    spec.viewBox = [CX - 400, CY - 225, 800, 450]; spec.grid = true; spec.label = BEAT[s.id];
     D.Stage(document.getElementById('c'), spec);
     document.getElementById('c').style.opacity = (0.15 + 0.85 * a).toFixed(3);
     document.getElementById('beat').innerHTML = '<i>' + (s.i + 1) + '</i>' + BEAT[s.id];

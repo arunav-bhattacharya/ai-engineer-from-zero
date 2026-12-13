@@ -6,6 +6,16 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
+  // Symmetry (owner): the frame centre sits on CEN[scene] (world units, the middle of the drawing, fitted with
+  // symfit.js), so the drawing is centred; CENX keeps a hub between a mirror pair on the centre line. Rails sit on
+  // the centre line just above the drawing (NL[scene][2]). The notes col(k) of a scene form two columns at the same
+  // distance NL[scene][0] from the centre line, under the drawing from y = NL[scene][1]: SLOT[scene][k] = [side, row]
+  // puts note k in the left (-1) or right (1) column, or on the centre line (0); the columns split at a line.
+  window.CENX = { steer: 0 };
+  window.CEN = { ask: [-119, 74], guide: [-57, 106], one: [-58, 47], steer: [0, 34], myth: [-63, 42], two: [-71, -21], three: [-108, 25], check: [-37, 120], moral: [-114, 59] };
+  var CX = 0, CY = 11, NS = '';
+  var NL = { ask: [190, 175, -55], guide: [190, 252, -67], one: [190, 178, -112], steer: [190, 218, -119], myth: [190, 256, -102], two: [190, 180, -152], three: [190, 148, -127], check: [190, 258, -47], moral: [190, 175, -55] };
+  var SLOT = { ask: { 0: [-1, 0], 1: [-1, 1], 2: [-1, 2], 4: [1, 0], 5: [1, 1], 6: [1, 2] }, guide: { 0: [0, 0], 1: [0, 1], 2: [0, 2] }, one: { 0: [-1, 0], 1: [-1, 1], 2: [-1, 2], 3: [1, 0], 4: [1, 1], 5: [1, 2] }, steer: { 0: [0, 0] }, myth: {}, two: {}, three: { 0: [-1, 0], 1: [-1, 1], 2: [-1, 2], 4: [1, 0], 5: [1, 1] }, check: { 0: [-1, 0], 1: [-1, 1], 2: [-1, 2], 4: [1, 0], 5: [1, 1], 6: [1, 2] }, moral: { 0: [-1, 0], 1: [-1, 1], 2: [1, 0], 4: [1, 1] } };
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { ask: 'Three lines from an old tutorial', guide: 'An old guide book', one: 'Number one: temperature', steer: 'How to steer Claude now', myth: 'The temperature 0 myth',
@@ -22,10 +32,12 @@
     if (lt < t0 || lt > t1) return ''; var k = (lt - t0) % (dur + 0.5); return k > dur ? '' : ride(pts, k, 0, dur, kind, back, shape, stop);
   }
   function name(o, text, icon, tone) { return P({ x: o.x, y: G.under(o), text: text, icon: icon, tone: tone || 'plain' }); }
-  function rail(text, tone, a, row) { return fade(P({ x: 0, y: row ? -150 : -184, text: text, tone: tone }), a); }
+  var RY = function () { var m = NL[NS]; return m && m[2] != null ? m[2] : -150; };   // rails: just above the drawing (NL[scene][2])
+  function rail(text, tone, a, row) { return fade('<g class="sym-note">' + P({ x: CX, y: RY() - (row ? 0 : 34), text: text, tone: tone }) + '</g>', a); }
+  var COL = function (k) { var q = (SLOT[NS] || {})[k] || [1, k], m = NL[NS] || [190, 150]; return { x: CX + q[0] * m[0], y: m[1] + 30 * q[1] }; };
+  function col(k, text, tone, a, icon) { return fade('<g class="sym-note">' + P({ x: COL(k).x, y: COL(k).y, text: text, tone: tone || 'plain', icon: icon }) + '</g>', a); }
   function pill(x, y, text, tone, a, icon) { return fade(P({ x: x, y: y, text: text, tone: tone || 'plain', icon: icon }), a); }
   var inA = function (lt, t) { return cl((lt - t) / .4); };
-  var COL = function (k) { return { x: 282, y: -110 + 34 * k }; };
   var LINES = ['temperature=0.7', 'api_key="sk-ant-..."', 'resp.content[0].text'];
 
   // the old call: tutorial -(V, 11)-> your code -(U, 13)-> Claude (ask, moral)
@@ -56,8 +68,8 @@
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var b = chain(lt, { hiTut: lt < L[1], glow: lt >= f(0, .6) });
       var over = b.over + rail('Copy a clear Claude call, and run it today', 'ink', inA(lt, L[0] + .3));
-      LINES.forEach(function (t, i) { over += pill(COL(i).x, COL(i).y, t, 'sand', inA(lt, f(0, .35 + .15 * i))); });
-      ['stops the run?', 'puts money at risk?', 'crashes on some calls?'].forEach(function (t, i) { over += pill(COL(4 + i).x - 10, COL(4 + i).y - 10, t, 'violet', inA(lt, f(1, .2 + .15 * i))); });
+      LINES.forEach(function (t, i) { over += col(i, t, 'sand', inA(lt, f(0, .35 + .15 * i))); });
+      ['stops the run?', 'puts money at risk?', 'crashes on some calls?'].forEach(function (t, i) { over += col(4 + i, t, 'violet', inA(lt, f(1, .2 + .15 * i))); });
       over += rail('Which line does which? Pause, and make a guess.', 'violet', inA(lt, f(1, .75)), 1);
       var pk = loop(b.a.pts, lt, f(0, .3), L[1], 1.2, 'write', false, 'rect') + loop(b.b.pts, lt, f(0, .6), 99, 1.3, 'req');
       return { links: b.links, ents: b.ents, packets: pk, over: over };
@@ -76,7 +88,7 @@
       over += rail('The city changes a rule: no cars in the old town', 'sand', inA(lt, L[1] + .2) * (lt < L[2] ? 1 : 0));
       over += rail('Map it, part by part', 'ink', inA(lt, L[2]) * (brk ? 0 : 1));
       var MAP = [['guide book = the tutorial', f(2, .2)], ['new rule = a new API version', f(2, .45)], ['closed road = the error you get', f(2, .75)]];
-      MAP.forEach(function (m, i) { over += pill(COL(i).x, COL(i).y, m[0], 'violet', inA(lt, m[1])); });
+      MAP.forEach(function (m, i) { over += col(i, m[0], 'violet', inA(lt, m[1])); });
       if (brk) {
         var c = D.Connect(GB.app, GB.door, { variant: 'off' });
         ents += fade(D.App({ x: GB.app.x, y: GB.app.y, highlight: true }) + D.Gate({ x: GB.door.x, y: GB.door.y, state: 'closed', highlight: true }), inA(lt, L[3]));
@@ -97,12 +109,12 @@
       over += pill(R.app.x, R.app.y - 64, 'temperature=0.7', 'sand', 1);
       over += pill(R.gate.x + 10, R.gate.y - 66, 'TypeError: nothing sent', 'danger', inA(lt, f(0, .4)));
       over += rail('A new API version: 2026-10-21', 'ink', inA(lt, L[1] + .2));
-      over += pill(COL(0).x, COL(0).y, 'a date string the client sends', 'plain', inA(lt, f(1, .45)));
-      over += pill(COL(1).x, COL(1).y, 'the server picks the rules', 'plain', inA(lt, f(1, .75)));
-      over += pill(COL(2).x, COL(2).y, 'the 2.x SDK: sent by default', 'violet', inA(lt, L[2] + .2));
-      ['temperature: gone', 'top_p: gone', 'top_k: gone'].forEach(function (t, i) { over += pill(COL(3 + i).x, COL(3 + i).y + 8, t, 'danger', inA(lt, f(2, .45 + .12 * i))); });
+      over += col(0, 'a date string the client sends', 'plain', inA(lt, f(1, .45)));
+      over += col(1, 'the server picks the rules', 'plain', inA(lt, f(1, .75)));
+      over += col(2, 'the 2.x SDK: sent by default', 'violet', inA(lt, L[2] + .2));
+      ['temperature: gone', 'top_p: gone', 'top_k: gone'].forEach(function (t, i) { over += col(3 + i, t, 'danger', inA(lt, f(2, .45 + .12 * i))); });
       over += pill(R.cl.x + 6, R.cl.y + 96, 'raw API: error 400', 'danger', inA(lt, f(3, .55)));
-      over += pill(-28, 196, 'every request: temperature 1.0', 'sand', inA(lt, L[4] + .2));
+      over += rail('every request: temperature 1.0', 'sand', inA(lt, L[4] + .2), 1);
       var pk = loop(a.pts, lt, L[0] + .3, L[1], 1.3, 'req', false, null, .9) + loop(a.pts, lt, L[3] + .2, L[4], 1.3, 'req', false, null, .9);
       return { links: a.svg + b.svg, ents: ents, packets: pk, over: over };
     },
@@ -119,7 +131,7 @@
       var over = name(H.app, 'Your code') + name(H.cl, 'Claude') + fade(name(H.dial, 'effort: low ... max'), lt >= L[2] ? 1 : .35);
       over += rail('Delete the line. Then how do you steer?', 'ink', inA(lt, L[0] + .3) * (lt < L[1] ? 1 : 0));
       over += rail('Tone and length: say them in the prompt', 'mint', inA(lt, L[1] + .2) * (three ? 0 : 1));
-      over += pill(COL(0).x, COL(0).y + 30, 'effort: how hard it thinks', 'violet', inA(lt, f(2, .3)) * (three ? 0 : 1));
+      over += col(0, 'effort: how hard it thinks', 'violet', inA(lt, f(2, .3)) * (three ? 0 : 1));
       var links = c.svg + fade(g.svg, lt >= L[2] ? 1 : .35);
       if (three) {
         links += fade(o.svg + l.svg, inA(lt, L[3]));
@@ -142,7 +154,7 @@
       var bars = [{ label: 'Friday', p: .41 }, { label: 'Monday', p: .40 }];
       ents += fade(D.Odds({ x: M.odds.x, y: M.odds.y, bars: bars, pick: flip ? 1 : 0, pct: true }), inA(lt, f(2, .45)));
       var over = name(M.you, 'You') + name(M.model, 'A hosted model');
-      over += fade(Say({ x: -150, y: -112, text: 'Temperature 0: the same answer every time.', tone: 'ask', tail: 'bl', max: 240 }), inA(lt, L[0] + .3) * (lt < L[1] + .4 ? 1 : 0));
+      over += fade(Say({ x: -140, y: -44, text: 'Temperature 0: the same answer every time.', tone: 'ask', tail: 'bl', max: 240 }), inA(lt, L[0] + .3) * (lt < L[1] + .4 ? 1 : 0));
       over += rail('Never fully repeatable on hosted models', 'ink', inA(lt, L[1] + .2));
       if (batch) over += fade(name(M.p2, 'Other people'), inA(lt, L[2]));
       over += pill(M.model.x + 20, M.model.y - 76, 'one batch: the math changes slightly', 'sand', inA(lt, f(2, .2)));
@@ -181,15 +193,15 @@
       var st = Object.assign({}, RB.st, { layers: layers, hot: k === 2 ? 0 : (k === 3 ? layers.length - 1 : null), side: 'right' });
       var ents = D.Model({ x: RB.model.x, y: RB.model.y, glow: lt >= L[1] }) + D.Stack(st);
       var over = name(RB.model, 'Claude');
-      over += pill(COL(0).x, COL(0).y, LINES[2], 'sand', 1);
+      over += col(0, LINES[2], 'sand', 1);
       over += rail('Works on some calls, crashes on others. Why?', 'ink', inA(lt, L[0] + .3) * (lt < L[1] ? 1 : 0));
       over += rail('Pause, and make a guess.', 'violet', inA(lt, f(0, .75)) * (lt < L[1] ? 1 : 0), 1);
       over += rail('A model that thinks puts a thinking block first', 'ink', inA(lt, L[1] + .2) * (k === 1 ? 1 : 0));
-      over += pill(COL(1).x, COL(1).y + 10, 'content[0] = the thinking block', 'danger', inA(lt, L[2] + .2));
-      over += pill(COL(2).x, COL(2).y + 10, 'no text: the call crashes', 'danger', inA(lt, f(2, .55)));
+      over += col(1, 'content[0] = the thinking block', 'danger', inA(lt, L[2] + .2));
+      over += col(2, 'no text: the call crashes', 'danger', inA(lt, f(2, .55)));
       over += rail('Pick content blocks by type, never by position', 'mint', inA(lt, L[3] + .2));
-      over += pill(COL(4).x, COL(4).y + 10, 'keep blocks of type "text"', 'mint', inA(lt, f(3, .35)), 'check');
-      over += pill(COL(5).x, COL(5).y + 10, 'then join their text', 'mint', inA(lt, f(3, .65)));
+      over += col(4, 'keep blocks of type "text"', 'mint', inA(lt, f(3, .35)), 'check');
+      over += col(5, 'then join their text', 'mint', inA(lt, f(3, .65)));
       return { links: '', ents: ents, packets: '', over: over };
     },
 
@@ -203,17 +215,17 @@
       }
       var over = name(CK.form, 'Print it first');
       over += rail('Check the result before you trust it', 'ink', inA(lt, L[0] + .3) * (bud ? 0 : 1));
-      over += pill(COL(0).x, COL(0).y, 'stop_reason: end_turn', 'mint', inA(lt, L[1] + .2));
-      over += pill(COL(1).x, COL(1).y, 'tokens in, tokens out: the bill', 'plain', inA(lt, f(1, .35)));
-      over += pill(COL(2).x, COL(2).y, 'request id: quote it in a ticket', 'plain', inA(lt, f(1, .65)));
+      over += col(0, 'stop_reason: end_turn', 'mint', inA(lt, L[1] + .2));
+      over += col(1, 'tokens in, tokens out: the bill', 'plain', inA(lt, f(1, .35)));
+      over += col(2, 'request id: quote it in a ticket', 'plain', inA(lt, f(1, .65)));
       if (bud) {
         over += rail('max_tokens: one cap for thinking and answer', 'ink', inA(lt, L[2] + .2));
         over += fade(P({ x: CK.bud.x, y: CK.bud.y + 86, text: 'max_tokens', tone: 'violet' }), inA(lt, f(2, .3)));
       }
       if (full) {
-        over += pill(COL(4).x, COL(4).y + 10, 'stop_reason: max_tokens', 'danger', inA(lt, L[3] + .2));
-        over += pill(COL(5).x, COL(5).y + 10, 'and the text is empty', 'danger', inA(lt, f(3, .3)));
-        over += pill(COL(6).x, COL(6).y + 10, 'raise max_tokens, try again', 'mint', inA(lt, f(3, .7)), 'check');
+        over += col(4, 'stop_reason: max_tokens', 'danger', inA(lt, L[3] + .2));
+        over += col(5, 'and the text is empty', 'danger', inA(lt, f(3, .3)));
+        over += col(6, 'raise max_tokens, try again', 'mint', inA(lt, f(3, .7)), 'check');
       }
       return { links: '', ents: ents, packets: '', over: over };
     },
@@ -223,8 +235,8 @@
       var b = chain(lt, { glow: true, tutName: 'Right once' });
       var over = b.over + rail('Right once. Then the rules changed under it.', 'ink', inA(lt, L[0] + .3) * (lt < L[2] ? 1 : 0));
       var FIX = ['no temperature', 'no key in the code', 'text blocks by type'];
-      FIX.forEach(function (t, i) { over += pill(COL(i).x, COL(i).y, t, 'mint', inA(lt, f(1, .1 + .15 * i)), 'check'); });
-      over += pill(COL(4).x, COL(4).y, 'the shared helper: llm.py', 'violet', inA(lt, f(1, .65)));
+      FIX.forEach(function (t, i) { over += col(i, t, 'mint', inA(lt, f(1, .1 + .15 * i)), 'check'); });
+      over += col(4, 'the shared helper: llm.py', 'violet', inA(lt, f(1, .65)));
       over += rail('A tutorial carries a date, even when it shows none', 'violet', inA(lt, L[2] + .2), 1);
       var pk = loop(b.b.pts, lt, L[0] + .4, 99, 1.3, 'req') + loop(b.b.pts, lt, L[0] + 1.1, 99, 1.3, 'back', true);
       return { links: b.links, ents: b.ents, packets: pk, over: over };
@@ -234,9 +246,10 @@
   function sceneAt(t) { var s = TL.scenes[0]; TL.scenes.forEach(function (x) { if (t >= x.start) s = x; }); return s; }
   window.draw = function (t) {
     var s = sceneAt(t), lt = t - s.start, L = s.lines.map(function (l) { return l.start - s.start; }), E = s.lines.map(function (l) { return l.end - s.start; });
+    var c = window.CEN[s.id] || [0, 11]; CX = c[0]; CY = c[1]; NS = s.id;
     var spec = S[s.id](lt, L, E);
     var a = cl(lt / .5) * cl((s.end - t) / .45);
-    spec.viewBox = VB; spec.grid = true; spec.label = BEAT[s.id];
+    spec.viewBox = [CX - 400, CY - 225, 800, 450]; spec.grid = true; spec.label = BEAT[s.id];
     D.Stage(document.getElementById('c'), spec);
     document.getElementById('c').style.opacity = (0.15 + 0.85 * a).toFixed(3);
     document.getElementById('beat').innerHTML = '<i>' + (s.i + 1) + '</i>' + BEAT[s.id];
