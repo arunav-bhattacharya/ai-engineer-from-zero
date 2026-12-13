@@ -70,10 +70,10 @@ Read `references/existing-site.md`. The short form:
 
 - **One accent.** It marks the current step, the one thing that changed, one sentence in a section, and the key idea. Nothing else. It is a fill that always touches ink, never a text colour.
 - **One hue, one role.** Sky is your code. Mint is a worker or the good path. Peach is input. Lilac is stored text and data. Butter is cache and memory. Stone is ground.
-- **One column, one right edge.** Text, titles, blocks, code, figures and captions all have the same width (`--measure`, 700 px). Never make a figure or a code block wider or narrower than the text. Draw the wide form of a figure 700 units wide.
+- **One column, one right edge.** Text, titles, blocks, code, figures and captions all have the same width (`--measure`, 700 px). Never make a figure or a code block wider or narrower than the text. Draw the wide form of a figure 700 units wide. When the reader hides a side column (`data-toc="off"`), the column grows to 840 px and sits in the middle: it uses about half of the free space and leaves the rest empty. Text, code and figures grow together.
 - **Symmetry.** Every drawing is a mirror image about its vertical centre line, as far as the idea allows: the main object on the centre line, pairs at the same distance from it, equal gaps, equal left and right margins, side text balanced. See "Symmetry" in `references/diagram-kit.md`.
 - **No borders.** No line around or under a figure, a code block or a note. Use tone and space.
-- **No text under 12 px** at the size the reader sees it. Body text is never under 17 px. A line of text holds about 86 characters, never more than 90.
+- **No text under 12 px** at the size the reader sees it. Body text is never under 17 px. A line of text holds about 86 characters, never more than 90 (about 100 when the reader hides the side columns).
 - **One font in a figure.** Every word in a figure uses `--font-diagram`, also quoted code. The mono font is only for code blocks and inline code.
 - **Icons for small actions.** Style, Copy and "On this page" are icon buttons with an `aria-label`. Copy the SVG from `assets/starter.html`.
 - **Every figure has a phone drawing.** Under 560 px: the same objects at the same size, shorter links, link words in a numbered legend. A figure never pans and never shrinks to fit.

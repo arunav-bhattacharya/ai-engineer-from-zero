@@ -108,7 +108,7 @@ spacing:
   xl: 32px
   xxl: 48px
   section: 72px
-  measure: 700px      # the one column: text, blocks, code, figures and captions. About 86 characters in a line (740px, about 90, when "On this page" is hidden)
+  measure: 700px      # the one column: text, blocks, code, figures and captions. About 86 characters in a line (840px, about 100, when "On this page" is hidden)
 motion:
   state-change: { duration: 200ms, timingFunction: ease-out }
   step-change: { duration: 320ms, timingFunction: "cubic-bezier(.2,.7,.2,1)" }
@@ -196,7 +196,7 @@ Rules:
 - Mali is a hand-written face. Use it only at 19 px and up, and never for body text, labels or code. It has no tight tracking, and it needs more line height than a normal title face.
 - Body is 18 px with 1.62 line height. Never go under 17 px for running text, or under 12 px for anything.
 - **One column, one right edge.** Text, titles, blocks, code, figures and captions all have the same width (`--measure`, 700 px). So they start at one left edge and end at one right edge. Nothing in the lesson is wider or narrower than the column. This is true on a phone too.
-- A line holds about 86 characters at the normal text size. With "On this page" hidden the column is 740 px and a line holds about 90. Never more. With a smaller text size the column gets narrower, so the line does not get longer. Headings use `text-wrap: balance`, paragraphs use `text-wrap: pretty`.
+- A line holds about 86 characters at the normal text size. Never more than 90 while the side columns show. With a smaller text size the column gets narrower, so the line does not get longer. Headings use `text-wrap: balance`, paragraphs use `text-wrap: pretty`.
 - The lead under the lesson title ("By the end, you can …") is muted grey, so the title stays the darkest thing in the head.
 - **One font in a figure.** Every word in a figure uses the diagram font: names, link words, notes, and also quoted prompts and code. Never mix in the mono font. Regular and semibold only. Sentence case. Tabular figures. A reader may pick another diagram face in the Style menu; an author should not set a display face as the default.
 - Titles state a claim ("Same prompt, two runs, two different replies"), not a topic ("Prompt runs").
@@ -205,7 +205,8 @@ Rules:
 
 ## Layout
 
-- **Three columns on wide screens:** course list (248 px, can fold), lesson, "on this page" (216 px). The lesson column is 700 px for everything. "On this page" can be hidden with a button: then the column is 740 px and sits in the middle of the page.
+- **Three columns on wide screens:** course list (248 px, can fold), lesson, "on this page" (216 px). The lesson column is 700 px for everything. "On this page" can be hidden with a button.
+- **When a side column is hidden, the lesson uses a part of the free space, not all of it.** The column grows from 700 px to 840 px (about half of the freed width) and sits in the middle of the page, with empty space on both sides. Text, code and figures grow together, so the right edge stays one line. A figure is drawn larger; it is not drawn again. A line then holds about 100 characters: the reader asked for the room. Never let the lesson run from one edge of the window to the other.
 - **Spacing scale:** 4, 8, 12, 16, 24, 32, 48, 72. Sections are 72 px apart. A figure has 32 px above and below.
 - **A figure sits inside the section that explains it,** directly after the paragraph that introduces it. No figure is more than one screen away from its words.
 - **Section rhythm:** a question or a small story, the figure, the explanation, one key idea, then a "try it". Not every section needs every part, and the order does not change.
@@ -283,7 +284,7 @@ Do:
 
 Don't:
 
-- Don't set running text wider than 90 characters or smaller than 17 px.
+- Don't set running text wider than 90 characters (about 100 when the reader hides the side columns) or smaller than 17 px.
 - Don't make a figure or a code block wider or narrower than the text column.
 - Don't draw a figure that leans to one side. Centre it, and mirror the pairs.
 - Don't use a rounded display face (for example Comfortaa) for labels or body text.
