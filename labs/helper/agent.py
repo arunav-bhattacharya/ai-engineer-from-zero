@@ -14,7 +14,7 @@ import anthropic
 import openai
 from openai import OpenAI
 
-from helper import trace
+from helper import spend, trace
 from helper.tools import TOOLS, run_tool
 
 PROVIDER = os.getenv("HELPER_AGENT") or ("fake" if os.getenv("HELPER_OFFLINE") == "1" else "claude")
@@ -38,8 +38,11 @@ def claude_step(messages):
     """One Claude call. Returns (text, [(call id, tool name, args)], tokens in, tokens out)."""
     # 4096, not 1024: hidden thinking and the answer share max_tokens (Haiku 5.5 thinks by default).
     # max_retries=0: the loop in answer() retries, so each try is a span that the cost report can see.
-    resp = anthropic.Anthropic(max_retries=0).messages.create(model=MODEL, max_tokens=4096,
-                                                              system=system_prompt(), tools=TOOLS, messages=messages)
+    chars = len(system_prompt()) + len(json.dumps(TOOLS)) + len(json.dumps(messages, default=str))
+    with spend.paid_call(MODEL, chars, 4096) as bill:            # no room left in the app cap: no call
+        resp = anthropic.Anthropic(max_retries=0).messages.create(model=MODEL, max_tokens=4096,
+                                                                  system=system_prompt(), tools=TOOLS, messages=messages)
+        bill(resp.usage.input_tokens, resp.usage.output_tokens)
     messages.append({"role": "assistant", "content": resp.content})
     calls = [(b.id, b.name, b.input) for b in resp.content if b.type == "tool_use"]
     text = "".join(b.text for b in resp.content if b.type == "text")
@@ -108,7 +111,10 @@ def answer(message, user_id):
     messages = [{"role": "user", "content": message}]
     meta = {"tools": [], "requests": [], "tokens_in": 0, "tokens_out": 0, "model": MODEL}
     for n in range(1, MAX_STEPS + 1):
-        text, calls, tokens_in, tokens_out = model_call(step, messages, n)
+        try:
+            text, calls, tokens_in, tokens_out = model_call(step, messages, n)
+        except spend.OverBudget:
+            return spend.MESSAGE, {**meta, "note": "over budget"}
         meta["tokens_in"] += tokens_in
         meta["tokens_out"] += tokens_out
         if not calls:

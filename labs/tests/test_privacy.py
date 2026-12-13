@@ -11,7 +11,7 @@ import httpx
 import pytest
 
 import llm
-from helper import agent, fakedata, guard, intent, main, trace
+from helper import agent, fakedata, guard, intent, main, spend, trace
 
 # Synthetic private values. None of them is real; the tests check that none of them leaks.
 EMAIL, PHONE, CARD = "pat.lane@example.test", "415-555-0142", "4242 4242 4242 4242"
@@ -61,6 +61,7 @@ def sink(tmp_path, monkeypatch):
     monkeypatch.setattr(trace, "CAPTURE", True)
     db = str(tmp_path / "helper.db")
     monkeypatch.setattr(fakedata, "DB_PATH", db)
+    monkeypatch.setattr(spend, "BUDGET_DB", str(tmp_path / "budget.db"))     # the app cap, in a temp file
     fakedata.build(db)
     guard._recent.clear()
     FakeAnthropic.requests, FakeAnthropic.script = [], []

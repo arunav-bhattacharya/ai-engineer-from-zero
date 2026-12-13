@@ -40,6 +40,16 @@ OFFLINE_PATHS = {"policy": lambda message, user_id: (OFFLINE_POLICY, {"note": "o
                  "account": agent.answer, "other": handoff}     # agent.answer plays recorded replies offline
 
 
+def notify_budget():
+    """Budget alerts are their own path. The cap in helper/spend.py blocks paid calls; an alert only reports,
+    and a broken alert channel never stops a turn."""
+    try:
+        for level in spend.shared().alerts():
+            trace.write(route="budget_alert", level=level, cap_usd=spend.CAP_USD)
+    except Exception as e:                                    # report it, then carry on
+        trace.write(route="budget_alert", error=type(e).__name__)
+
+
 def handle(message, user_id=USER_ID):
     start = time.perf_counter()
     with trace.span("invoke_agent bill-pay-helper", user_id=user_id, offline=OFFLINE) as root:
@@ -63,8 +73,10 @@ def handle(message, user_id=USER_ID):
                     **spend.report(trace.calls()))            # 6. every call priced: screen, retries, repairs
         trace.content(root, "input", message)
         trace.content(root, "output", text)
-        return {"route": route, "answer": text, "ms": ms, "guard": stop, "cards_masked": masked["cards"],
-                "masked": masked, "trace_id": trace.trace_id(), **meta}
+        root_id = trace.trace_id()
+    notify_budget()                                           # 7. alerts: after the turn, never in its way
+    return {"route": route, "answer": text, "ms": ms, "guard": stop, "cards_masked": masked["cards"],
+            "masked": masked, "trace_id": root_id, **meta}
 
 
 def ask(prompt):
