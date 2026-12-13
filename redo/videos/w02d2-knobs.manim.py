@@ -1,7 +1,7 @@
 """3Blue1Brown-style twin of "Where temperature went in 2026" (w02d2-knobs), Manim CE with LaTeX.
 Each scene waits for its narration lines by their start times in the timeline, and is padded to its exact length.
-Facts (as of October 2026): API version 2026-10-21 rejects temperature, top_p, top_k with a 400; no setting replaces them (tone in the prompt; effort sets only how hard the model works); GPT-6 rejects temperature
-and top_p unless reasoning effort is none; the newest Gemini ignores sampling values (its thinking level is a separate setting). anthropic SDK 2.x has no
+Facts (as of October 2026): API version 2026-10-21 rejects temperature, top_p, top_k with a 400; no setting replaces them (tone in the prompt; effort sets only how hard the model works);
+OpenAI steers GPT-6 with reasoning effort; Gemini 4 and 3.6 or newer ignore sampling values (Google: remove them from requests). anthropic SDK 2.x has no
 temperature argument. April 2026: Cursor sent temperature to Claude Opus 4.7 on Amazon Bedrock, 400, fixed the same day.
 render: TIMELINE=.../w02d2-knobs.timeline.json manim -r 2560,1440 --fps 30 w02d2-knobs.manim.py TemperatureKnobs"""
 import json, os
@@ -135,8 +135,8 @@ class TemperatureKnobs(Scene):
         self.go(s, 0, Write(h), rt=1.0)
         asof = T("As of October 2026", 24, DIM).next_to(h, DOWN, buff=0.2)
         c1 = card("Claude 5.5", ["temperature, top_p, top_k: 400", "no setting changes randomness"], GOLD, w=4.1, size=24)
-        c2 = card("GPT-6", ["temperature, top_p: 400", "unless reasoning effort is none", "only some models allow none"], GREEN, w=4.1, size=24)
-        c3 = card("Newest Gemini", ["sampling values: ignored", "thinking level: a separate setting"], BLUE, w=4.1, size=24)
+        c2 = card("GPT-6", ["steered by reasoning effort", "check the model page first"], GREEN, w=4.1, size=24)
+        c3 = card("Gemini 3.6 or newer", ["sampling values: ignored", "Google: remove them from requests"], BLUE, w=4.1, size=24)
         cs = VGroup(c1, c2, c3).arrange(RIGHT, buff=0.25, aligned_edge=UP).shift(DOWN * 0.6)
         self.go(s, 1, FadeIn(asof), FadeIn(c1, shift=UP * 0.2), rt=0.7)
         self.go(s, 2, FadeIn(c2, shift=UP * 0.2), rt=0.7)

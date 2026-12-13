@@ -6,7 +6,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
-  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
+  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { ask: 'One client, two models', three: 'The big three', sdk: 'The client library', cursor: 'A real failure', remote: 'A universal remote', mistake: 'The common mistake', moral: 'The moral' };
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
@@ -52,17 +52,16 @@
       var a = D.Connect(T3.app, T3.cl, {}), b = D.Connect(T3.app, T3.gpt, {}), c = D.Connect(T3.app, T3.gem, {});
       var ents = D.App({ x: T3.app.x, y: T3.app.y }) + fade(D.Model({ x: T3.cl.x, y: T3.cl.y, highlight: on(1) && !on(2) }), inA(lt, L[1])) +
         fade(D.Model({ x: T3.gpt.x, y: T3.gpt.y, highlight: on(2) && !on(3) }), inA(lt, L[2])) + fade(D.Model({ x: T3.gem.x, y: T3.gem.y, highlight: on(3) }), inA(lt, L[3]));
-      var over = name(T3.app, 'Your client', 'server') + fade(name(T3.cl, 'Claude 5.5', 'zap'), inA(lt, L[1])) + fade(name(T3.gpt, 'GPT-6', 'zap'), inA(lt, L[2])) + fade(name(T3.gem, 'Newest Gemini', 'zap'), inA(lt, L[3]));
+      var over = name(T3.app, 'Your client', 'server') + fade(name(T3.cl, 'Claude 5.5', 'zap'), inA(lt, L[1])) + fade(name(T3.gpt, 'GPT-6', 'zap'), inA(lt, L[2])) + fade(name(T3.gem, 'Gemini 3.6 or newer', 'zap'), inA(lt, L[3]));
       over += rail('The vendors fixed sampling. On Claude, nothing takes its place', 'ink', inA(lt, L[0] + .4));
       over += rail('As of October 2026', 'plain', inA(lt, L[1]), 1);
       over += pill(-250, -120, 'temperature, top_p, top_k: 400', 'danger', inA(lt, L[1] + 3), 'x');
       over += pill(-250, 30, 'no setting changes randomness', 'mint', inA(lt, L[1] + 7));
-      over += pill(240, -120, 'temperature, top_p: 400', 'danger', inA(lt, L[2] + 2), 'x');
-      over += pill(240, -86, 'unless reasoning effort is none', 'sand', inA(lt, L[2] + 3.6));
-      over += pill(240, -52, 'only some models allow none', 'plain', inA(lt, L[2] + 6));
+      over += pill(240, -120, 'steered by reasoning effort', 'sand', inA(lt, L[2] + 2));
+      over += pill(240, -86, 'check the model page first', 'plain', inA(lt, L[2] + 4.6));
       over += pill(240, 150, 'sampling values: ignored', 'sand', inA(lt, L[3] + 1.6));
-      over += pill(240, 184, 'thinking level: a separate setting', 'mint', inA(lt, L[3] + 3.4));
-      var pk = (on(1) ? bounce(a.pts, lt, L[1] + 2) : '') + (on(2) ? bounce(b.pts, lt, L[2] + 1) : '') + (on(3) ? ride(c.pts, lt, L[3] + .6, 1, 'req') : '');
+      over += pill(240, 184, 'Google: remove them from requests', 'mint', inA(lt, L[3] + 3.4));
+      var pk = (on(1) ? bounce(a.pts, lt, L[1] + 2) : '') + (on(2) ? ride(b.pts, lt, L[2] + .6, 1, 'req') : '') + (on(3) ? ride(c.pts, lt, L[3] + .6, 1, 'req') : '');
       return { links: (on(1) ? a.svg : '') + (on(2) ? b.svg : '') + (on(3) ? c.svg : ''), ents: ents, packets: pk, over: over };
     },
 
