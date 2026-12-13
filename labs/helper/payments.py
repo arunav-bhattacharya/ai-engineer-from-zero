@@ -34,11 +34,13 @@ class Refused(ValueError):
 
 
 @contextmanager
-def transaction(conn):
-    """All of the block commits, or none of it does. A refusal leaves no half-written rows."""
+def transaction(conn, begin="BEGIN IMMEDIATE"):
+    """All of the block commits, or none of it does. A refusal leaves no half-written rows.
+    BEGIN IMMEDIATE takes the write lock before the first read, so no other writer can change what this
+    block read until it commits. Two workers that check the same balance then run one after the other."""
     if conn.in_transaction:
         conn.commit()                     # finish the caller's open work first
-    conn.execute("BEGIN")
+    conn.execute(begin)
     try:
         yield
         conn.commit()
@@ -96,17 +98,24 @@ def propose(conn, user_id, bill_id, amount_usd, pay_date):
 
 
 def decide(conn, request_id, approver_id, approve):
-    """Called by the app when a person taps Approve or Deny. Every check fails closed."""
-    row = conn.execute("SELECT * FROM payment_requests WHERE request_id = ?", (request_id,)).fetchone()
-    if row is None or row["status"] != "PENDING":
-        raise Refused(f"no pending request {request_id}")
-    if approver_id != row["user_id"]:
-        raise Refused("only the account holder can approve this payment")
-    status = "EXPIRED" if now() > row["expires_at"] else ("APPROVED" if approve else "DENIED")
-    conn.execute("UPDATE payment_requests SET status = ?, decided_by = ? WHERE request_id = ?",
-                 (status, approver_id, request_id))
-    conn.commit()
-    return status
+    """Called by the app when a person taps Approve or Deny. Every check fails closed.
+    One UPDATE changes the request only while it is still PENDING, unexpired and owned by the approver.
+    If a second tap comes in at the same moment, its UPDATE matches no row, so it cannot overwrite the first."""
+    status = "APPROVED" if approve else "DENIED"
+    with transaction(conn, "BEGIN"):      # the first statement writes, so it waits for the lock by itself
+        changed = conn.execute("UPDATE payment_requests SET status = ?, decided_by = ? WHERE request_id = ? AND "
+                               "user_id = ? AND status = 'PENDING' AND expires_at >= ?",
+                               (status, approver_id, request_id, approver_id, now())).rowcount
+        if changed == 1:
+            return status
+        row = conn.execute("SELECT * FROM payment_requests WHERE request_id = ?", (request_id,)).fetchone()
+        if row is None or row["status"] != "PENDING":
+            raise Refused(f"no pending request {request_id}")
+        if approver_id != row["user_id"]:
+            raise Refused("only the account holder can approve this payment")
+        conn.execute("UPDATE payment_requests SET status = 'EXPIRED' WHERE request_id = ? AND status = 'PENDING'",
+                     (request_id,))       # silence never approves
+    return "EXPIRED"
 
 
 def execute(conn, request_id, key=None):
