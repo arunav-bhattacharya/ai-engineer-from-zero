@@ -6,9 +6,9 @@
  "guess": {
   "q": "You copy a 2025 tutorial that starts with `from mcp.server.fastmcp import FastMCP`, and you run `uv add mcp` today. What happens?",
   "options": [
-   "It works, because the decorator API did not change",
-   "It installs the separate fastmcp package instead",
-   "It works and prints a warning",
+   "It works, because the decorator API and the import path did not change",
+   "It installs the separate fastmcp package instead, so the old import still works as before",
+   "It works and prints a deprecation warning about the old import path",
    "It fails with ModuleNotFoundError, because SDK v2 renamed FastMCP to MCPServer"
   ],
   "answer": 3,
@@ -318,9 +318,9 @@
    "q": "Your server passes `mcp_check.py`, but Claude Desktop shows no tools. The config says `\"args\": [\"server.py\"]`. What is the most likely cause?",
    "options": [
     "The relative path, because the host starts the server in its own folder",
-    "Claude Desktop cannot run Python servers",
-    "The docstrings are too long",
-    "Claude Desktop needs Streamable HTTP"
+    "Claude Desktop cannot run Python servers, only Node.js ones",
+    "The docstrings are too long, so the host drops the tools",
+    "Claude Desktop needs Streamable HTTP, and it does not start stdio servers at all"
    ],
    "answer": 0,
    "why": "Hosts start servers from their own folder, so relative paths fail. Use absolute paths."
@@ -328,10 +328,10 @@
   {
    "q": "A tool raises `KeyError('bill')` deep in your code. What does the model see with SDK 2.3?",
    "options": [
-    "The full Python traceback",
+    "The full Python traceback, with the file names, the line numbers and the absent key",
     "Only \"Error executing tool\" and the tool name, so it cannot tell what to fix",
-    "Nothing, because the call hangs",
-    "A ToolError that names the key"
+    "Nothing, because the call hangs until the host times it out",
+    "A ToolError that names the key that is not there, so it can fix the input"
    ],
    "answer": 1,
    "why": "Since v2.1.0, the SDK hides unexpected exceptions behind a general message. Raise `ToolError` with useful text instead."
@@ -339,10 +339,10 @@
   {
    "q": "The agent of a teammate must use your bill-pay server from their laptop, against a shared test database. Which setup fits?",
    "options": [
-    "stdio, with the user id as a tool argument",
+    "stdio on their laptop, with the user id passed as a tool argument that the agent fills in",
     "Streamable HTTP with no login, because it is only a test database",
     "Streamable HTTP with OAuth, and the user from a token issued for this server",
-    "The old HTTP plus SSE transport"
+    "The old HTTP plus SSE transport, with an API key in the URL"
    ],
    "answer": 2,
    "why": "Shared servers belong on HTTP with real auth. Identity must come from the token, and never from the model."
