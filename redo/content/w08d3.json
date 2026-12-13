@@ -6,10 +6,10 @@
  "guess": {
   "q": "You set max_tokens=1024 on every model call in your agent. Does that cap what one run can cost?",
   "options": [
-   "Yes, a run can never use more than 1,024 tokens",
-   "Yes, as long as the model uses tools",
-   "No. It caps each reply, and a loop can make many calls, so you also need a step cap and a run budget",
-   "No, max_tokens applies only when you stream"
+   "Yes, a run can never use more than 1,024 tokens, because the cap covers the whole conversation and its tool calls",
+   "Yes, as long as the model uses tools, because tool calls count against the same cap",
+   "No. It caps each reply, and a loop can make many calls, so you need a step cap and a run budget",
+   "No, max_tokens applies only when you stream, so you must turn on the stream option to cap the run"
   ],
   "answer": 2,
   "why": "max_tokens bounds one response. A loop can make dozens of calls, so the run needs its own limits."
@@ -263,9 +263,9 @@
   {
    "q": "Two services hit the same model bug that calls a tool forever. One uses Quarkus LangChain4j defaults, the other plain LangChain4j defaults. What happens?",
    "options": [
-    "Both stop after 10 round trips",
-    "Both run until the provider rate-limits them",
-    "Neither stops, because neither has a default cap",
+    "Both stop after 10 round trips, because the two share one default",
+    "Both run until the provider rate-limits them, and then both fail with a 429 error",
+    "Neither stops, because neither library has a default cap on round trips",
     "Quarkus stops after 10 round trips, and plain LangChain4j goes on to 100"
    ],
    "answer": 3,
@@ -274,10 +274,10 @@
   {
    "q": "Halfway through a run, a Claude reply comes back with stop_reason max_tokens. What must the loop do?",
    "options": [
-    "Treat it as a cut-off failure. Do not use it as the answer, and retry once with a larger max_tokens, or report it",
-    "Return the text as the final answer",
-    "Run any tool calls in it, then continue",
-    "Ignore it and call the model again with the same messages"
+    "Treat it as a cut-off failure: do not use it as the answer; retry once with more max_tokens, or report it",
+    "Return the text as the final answer, because the model stopped on its own and the reply already has content",
+    "Run any tool calls in it, then continue the loop as normal, because the calls are complete",
+    "Ignore it and call the model again with the same messages, until a reply ends with end_turn"
    ],
    "answer": 0,
    "why": "max_tokens means that the reply got cut off, possibly in the middle of a tool call. So it is not a finished answer and not a safe request."
@@ -285,10 +285,10 @@
   {
    "q": "The model calls get_payment_status with the same ID four times in a row, and each call succeeds. Which guard catches this earliest?",
    "options": [
-    "The step cap",
+    "The step cap on the whole run, when it hits its limit",
     "The repeat check on tool name plus arguments",
-    "max_tokens",
-    "The wall-clock timeout"
+    "max_tokens, set on each of the model calls",
+    "The wall-clock timeout for the whole run"
    ],
    "answer": 1,
    "why": "The repeat check fires on the second identical call, before the cap or the clock."
