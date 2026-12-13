@@ -228,10 +228,10 @@
   {
    "q": "You ask a model to count the letter \"r\" in a long product name, and it gets the count wrong. What is the best fix?",
    "options": [
-    "Raise the temperature",
+    "Lower the temperature to 0, so the count is stable",
     "Ask it to write and run code that counts the letters",
-    "Ask the same question three times",
-    "Use a longer system prompt"
+    "Ask three times, and take the count that comes up most",
+    "Use a bigger model, which saw the name more often"
    ],
    "answer": 1,
    "why": "The model sees tokens and never sees the letters. So exact counts work better in code."
@@ -239,10 +239,10 @@
   {
    "q": "The replies of a support bot have about 600 tokens on average, and users say that it feels slow. Which change cuts the wait the most?",
    "options": [
-    "Ask for shorter replies, about 150 tokens",
-    "Raise the temperature",
-    "Send the question twice",
-    "Add more examples to the prompt"
+    "Ask for shorter replies, about 150 tokens each",
+    "Shorten the system prompt by a few hundred tokens",
+    "Move to a bigger model with more GPUs behind it",
+    "Lower the temperature, so sampling takes less time"
    ],
    "answer": 0,
    "why": "Each output token is one more pass through the model, so fewer output tokens means less time."
@@ -250,10 +250,10 @@
   {
    "q": "A model trained on data up to early 2026 gets a question about a fee rule that your company added last week. It answers with confidence. What is most likely true?",
    "options": [
-    "It looked the rule up online",
-    "It learned the rule from earlier chats",
-    "It guessed, and wrote likely text without the real rule",
-    "It found the rule in its weights"
+    "It looked the rule up on the web before it answered",
+    "It learned the rule from chats with other users",
+    "It guessed, and wrote likely text without the rule",
+    "It worked the rule out from older fee rules it saw"
    ],
    "answer": 2,
    "why": "The rule is newer than its training data and is not in the prompt. So the confident answer is a guess that sounds likely."
