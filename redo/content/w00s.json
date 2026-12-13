@@ -156,14 +156,14 @@
     "title": "Create the repo",
     "minutes": 12,
     "steps": [
-     "Get the starter files in one of two ways. If the course gave you the starter folder or its archive, copy or unzip its files into `~/code/ai-from-zero-labs` first. It holds the seven files of the Code section, plus `uv.lock`, a README, sample data and a first test. If you have no starter, you create the seven files in step 2.",
+     "Get the starter files in one of two ways. The quick way is the [course starter](https://github.com/arunav-bhattacharya/ai-from-zero-labs) on GitHub. Select \"Use this template\" and clone your copy into `~/code/ai-from-zero-labs`. Or download it as a ZIP file and unzip it there. It holds the seven files of the Code section, plus `uv.lock`, a README, sample data and a first test. If you have no starter, you create the seven files in step 2.",
      "Run the block down to `code .`. It makes the folders, sets your git name, and opens the folder in VS Code. The `[ -f ... ]` tests keep the files of the starter. With no starter, now create the seven files from the Code section: `pyproject.toml`, `compose.yaml`, `Makefile`, `.env.example`, `.envrc.example`, `.gitignore` and `doctor.py`. For each one, use Copy, and paste into a new file with that exact name.",
      "Run the last three lines: install, check the two SDKs, and make your first commit. With the starter, also run `uv run pytest tests -q`. Its five tests need no network and no key."
     ],
     "code": {
      "lang": "bash",
      "title": "create the course repo",
-     "src": "mkdir -p ~/code/ai-from-zero-labs && cd ~/code/ai-from-zero-labs\n# starter folder or archive: copy or unzip its files here first\nmkdir -p envs w{01..14} && touch envs/.gitkeep w{01..14}/.gitkeep\n[ -f .python-version ] || echo \"3.13\" > .python-version\n[ -f README.md ] || echo \"# ai-from-zero-labs\" > README.md   # pyproject.toml names this file\ngit init -b main\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"\ncode .\n# no starter: create the seven files now. Then:\nuv sync\nuv run python -c \"import anthropic, openai; print(anthropic.__version__, openai.__version__)\"\ngit add -A && git commit -m \"w00s: starter repo\"\n",
+     "src": "mkdir -p ~/code/ai-from-zero-labs && cd ~/code/ai-from-zero-labs\n# with the starter: clone your copy of the template, or unzip it, here first\nmkdir -p envs w{01..14} && touch envs/.gitkeep w{01..14}/.gitkeep\n[ -f .python-version ] || echo \"3.13\" > .python-version\n[ -f README.md ] || echo \"# ai-from-zero-labs\" > README.md   # pyproject.toml names this file\ngit init -b main\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"\ncode .\n# no starter: create the seven files now. Then:\nuv sync\nuv run python -c \"import anthropic, openai; print(anthropic.__version__, openai.__version__)\"\ngit add -A && git commit -m \"w00s: starter repo\"\n",
      "run": ""
     },
     "expect": "`uv sync` creates `.venv`. With the starter, it installs the exact versions in its `uv.lock`. With no starter, it writes a new `uv.lock`. The check prints two versions that start with `2.` and `3.`. The commit lists your starter files."
