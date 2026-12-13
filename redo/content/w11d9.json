@@ -6,10 +6,10 @@
  "guess": {
   "q": "For a narrow labeling task, which training set usually helps a fine-tune most?",
   "options": [
-   "10,000 rows straight from the logs, as they are",
-   "10,000 rows, half of them written by an LLM with no checks",
+   "10,000 rows straight from the logs, as they are, because volume beats cleanup",
+   "10,000 rows, half of them written by an LLM with no checks, so that the set has more variety",
    "1,000 rows that are deduplicated, correctly labeled and cover the real kinds of messages",
-   "The same 1,000 rows, repeated 10 times"
+   "The same 1,000 rows, repeated 10 times, so that the model sees each one often"
   ],
   "answer": 2,
   "why": "Noise, repeats and unchecked synthetic rows teach the model mistakes and copies. LIMA tuned a 65B model on only 1,000 curated examples, so quality and coverage come first."
@@ -142,7 +142,7 @@
     "code": {
      "lang": "python",
      "title": "w11/synth_rows.py",
-     "src": "# w11/synth_rows.py\n# Ask the local model for new messages for one label, then check each one before it may join training:\n# a rule check on the text, and a near-duplicate check against the rows you already have.\n#   LABEL=payment_status N=5 uv run python w11/synth_rows.py\nimport json\nimport os\nfrom pathlib import Path\n\nfrom ft_data.near_dupes import minhash, similarity\nfrom llm import chat\n\nLABEL = os.getenv(\"LABEL\", \"payment_status\")\nN = int(os.getenv(\"N\", \"5\"))\nTRAIN = Path(__file__).resolve().parent.parent / \"ft_data\" / \"train.jsonl\"\nASK = (f\"Write {N} different short messages a customer of a bill-payment app might send, all meaning \"\n       f\"'{LABEL}'. Vary the style: angry, rushed, polite, with typos. One per line, no numbering, no quotes.\")\n\nhave = [minhash(json.loads(line)[\"messages\"][1][\"content\"]) for line in TRAIN.open()]\nlines = [s.strip(\" -\u2022\\\"\") for s in chat([{\"role\": \"user\", \"content\": ASK}], temperature=0.9).splitlines()]\nfor text in [s for s in lines if s][:N]:\n    closest = max(similarity(minhash(text), h) for h in have)\n    verdict = \"too close to an existing row\" if closest >= 0.7 else (\"too short\" if len(text.split()) < 3 else \"keep, after a person checks the label\")\n    print(f\"{closest:.2f}  {text[:70]:70}  {verdict}\")\n",
+     "src": "# w11/synth_rows.py\n# Ask the local model for new messages for one label, then check each one before it may join training:\n# a rule check on the text, and a near-duplicate check against the rows you already have.\n#   LABEL=payment_status N=5 uv run python w11/synth_rows.py\nimport json\nimport os\nfrom pathlib import Path\n\nfrom ft_data.near_dupes import minhash, similarity\nfrom llm import chat\n\nLABEL = os.getenv(\"LABEL\", \"payment_status\")\nN = int(os.getenv(\"N\", \"5\"))\nTRAIN = Path(__file__).resolve().parent.parent / \"ft_data\" / \"train.jsonl\"\nASK = (f\"Write {N} different short messages a customer of a bill-payment app might send, all meaning \"\n       f\"'{LABEL}'. Vary the style: angry, rushed, polite, with typos. One per line, no numbering, no quotes.\")\n\nhave = [minhash(json.loads(line)[\"messages\"][1][\"content\"]) for line in TRAIN.open()]\nlines = [s.strip(\" -•\\\"\") for s in chat([{\"role\": \"user\", \"content\": ASK}], temperature=0.9).splitlines()]\nfor text in [s for s in lines if s][:N]:\n    closest = max(similarity(minhash(text), h) for h in have)\n    verdict = \"too close to an existing row\" if closest >= 0.7 else (\"too short\" if len(text.split()) < 3 else \"keep, after a person checks the label\")\n    print(f\"{closest:.2f}  {text[:70]:70}  {verdict}\")\n",
      "run": "LABEL=payment_status uv run python w11/synth_rows.py"
     }
    }
@@ -314,10 +314,10 @@
   {
    "q": "Your test split scores 98%, but a frozen set with new wording scores 40%. The learning curve is flat from 50% to 100%. What do you do next?",
    "options": [
-    "Collect ten times more logs of the same kind",
+    "Collect ten times more logs of the same kind, and train on all of them",
     "Add examples with the new kinds of wording, labeled and checked, then test again",
-    "Raise the LoRA rank to 128",
-    "Train for five more epochs"
+    "Raise the LoRA rank to 128, so that the adapter can learn the new phrases",
+    "Train for five more epochs, so that the model fits the training data more closely"
    ],
    "answer": 1,
    "why": "A flat curve says that more of the same data does not help. The gap on new wording is a problem of coverage."
@@ -325,10 +325,10 @@
   {
    "q": "Two labelers agree on 90% of tickets, but 85% of all tickets are payment_status. Kappa comes out at 0.3. What does that tell you?",
    "options": [
-    "The labels are reliable, since 90% is high",
-    "Kappa does not work when one label is common",
+    "The labels are reliable, since 90% agreement is high for any task of this kind",
+    "Kappa does not work when one label is this common, so ignore the 0.3",
     "Chance can explain much of the agreement, so the guideline needs work on the rarer labels",
-    "From now on, use only one labeler"
+    "From now on, use only one labeler, so that the labels are consistent and agreement is not a problem"
    ],
    "answer": 2,
    "why": "When one label dominates, two people often agree by luck. Kappa removes that, and 0.3 is weak."
