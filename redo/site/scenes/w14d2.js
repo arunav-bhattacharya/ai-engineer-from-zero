@@ -33,7 +33,7 @@
   }
   function left(items, on, from) { return list(-250, -160, items, on, from); }
   function right(items, on, from) { return list(190, -160, items, on, from); }
-  function py(k, n) { var o = O[k]; return UP[k] ? o.y - 40 - 26 * n : G.under(o) + (k === 'vdb' ? 8 : 0) + 26 * n; }   // clear of the store's lower rim
+  function py(k, n) { var o = O[k]; return UP[k] ? o.y - 40 - 26 * n : G.under(o) + (k === 'vdb' ? 5 : 0) + 26 * n; }   // clear of the store's lower rim
   function tag(k, text, tone, on) { return enterG(on, P({ x: O[k].x, y: py(k, 1), text: text, tone: tone })); }
   function mover() {
     var pk = '', anims = [];

@@ -52,7 +52,7 @@
     var hi = { ids: s === 0 && b === 0, emb: s === 0 && b === 1, blk: (s === 0 && b === 2) || (s === 1) || (s === 2 && b < 2) || (s === 4 && b === 1),
       head: s === 0 && b === 3, odds: (s === 0 && b === 3) || (s === 3 && b >= 1) };
     var bars = BARS;
-    ents += D.Odds({ x: OD.x, y: OD.y, gap: 3, max: 60, pct: true, bars: bars, pick: s === 3 && b === 3 ? 0 : null, highlight: hi.odds });
+    ents += D.Odds({ x: OD.x, y: OD.y, gap: 3, max: 56, pct: true, bars: bars, pick: s === 3 && b === 3 ? 0 : null, highlight: hi.odds });
     if (s === 4 && at(1)) {
       var lr = D.Connect(O.rope, O.blk, { id: 'rp', variant: 'solid' });
       links += lr.svg;

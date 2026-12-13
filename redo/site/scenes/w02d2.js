@@ -1,14 +1,14 @@
 /* w02d2 · Next-token prediction and temperature: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    The loop runs along U: Your app -(U, 14 cells)-> LLM. The odds chart stands 16 cells along V from the LLM, and its
    link reaches the front end of the chart (Odds outlines take links along V only).
-   Layout (top-face centres): customer (-378, 7), app (-308, -28), LLM (-112, 70), check (-224, -70), agent (-140, -112).
+   Layout (top-face centres): customer (-364, 0), app (-308, -28), LLM (-112, 70), check (-224, -70), agent (-140, -112).
    Step 3 (logprobs) adds a customer -(V, 5)-> app, and app -(V, 6)-> 80% check -(V, 6)-> support agent; the chart hides then.
    Each step is a run of beats (content/w02d2.tour.json): scene(step, beat) draws the moment a beat is spoken.
    Notes sit top left while the chart shows, and in a right column otherwise. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
-    cust: G.person(-378, 7), app: G.app(-308, -28), llm: G.model(-112, 70),
+    cust: G.person(-364, 0), app: G.app(-308, -28), llm: G.model(-112, 70),
     gate: G.gate(-224, -70), agent: G.person(-140, -112), odds: G.odds(112, -42, 5, 4), tie: G.odds(28, 0, 2, 4)
   };
   var LEFT = [{ x: -236, y: -172 }, { x: -236, y: -136 }, { x: -236, y: -100 }];

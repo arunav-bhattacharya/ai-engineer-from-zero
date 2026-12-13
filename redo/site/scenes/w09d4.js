@@ -187,7 +187,7 @@
         { from: 'srv', to: 'host', text: 'Scheduled (fake)', reply: true }
       ],
       upto: [1, 2, 6, 6][b], hot: [1, 2, 5, null][b], hiActors: [['host'], ['srv'], ['user'], ['host']][b] };
-    var R = [-200, -166, -132, -98].map(function (y) { return { x: 330, y: y }; }), over = '';
+    var R = [-200, -166, -132, -98].map(function (y) { return { x: 322, y: y }; }), over = '';
     over += note(b, 0, R[0], 'Always allow: the server never knows', 'danger');
     if (b >= 1) over += note(b, 1, R[1], 'The question comes from code', 'violet');
     if (b >= 2) over += note(b, 2, R[2], 'The tool body runs after the yes', 'mint');
