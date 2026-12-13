@@ -73,7 +73,7 @@
       if (now(2)) go('lv', 's', 'req');
     }
     if (s === 1) {
-      over += note(LB(0), 'a fake key in git: two FAIL lines', 'danger', 0);
+      over += note(LB(0), 'a fake key in git: three FAIL lines', 'danger', 0);
       if (at(1)) over += note(LB(1), 'git history keeps the old file', 'danger', 1);
       if (at(2)) over += note(RB(0), '1. rotate: a new key, the old one cancelled', 'sand', 2);
       if (at(3)) over += note(RB(1), '2. remove the file · 3. check again', 'mint', 3);
@@ -97,7 +97,7 @@
     if (s === 4) {
       over += note(LB(0), 'X, as measured by Y, by doing Z', 'violet', 0);
       if (at(1)) over += note(LB(1), 'from your first and newest runs', 'mint', 1);
-      if (at(2)) over += note(RB(0), '80% on 15 → 91% on 23', 'sand', 2);
+      if (at(2)) over += note(RB(0), '87% → 91% on 23 tasks', 'sand', 2);
       if (at(3)) over += note(RB(1), 'only numbers from your own runs', 'mint', 3);
     }
     if (s === 5) {
@@ -108,7 +108,7 @@
       if (now(0)) go('rp', 'p', 'msg');
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
-      label: 'Shipping the capstone on an isometric floor. You run the ship check, a checklist of five code checks. In front sits the live service for the smoke test, or a leaked key that must be rotated. Behind, the release v1.0.0 receives the scorecard, and a podium stands for the pinned repo.' };
+      label: 'Shipping the capstone on an isometric floor. You run the ship check, a checklist of code checks, the last one for the release. In front sits the live service for the smoke test, or a leaked key that must be rotated. Behind, the release v1.0.0 receives the scorecard, and a podium stands for the pinned repo.' };
   }
   // Readouts: questions a newcomer would ask, answered in plain words.
   function chips(s, b) {

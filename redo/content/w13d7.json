@@ -6,10 +6,10 @@
  "guess": {
   "q": "Which resume line will a hiring manager trust most?",
   "options": [
-   "Raised pass^3 on a 15-task eval from 80% to 93% by adding a router rule and a citation repair",
-   "Built an AI chatbot with RAG and agents",
-   "Passionate about LLMs and responsible AI",
-   "Used Claude, GPT-6 and Ollama in one project"
+   "Raised pass^3 on a 23-task suite from 87% to 91% with a router rule",
+   "Built an AI chatbot with RAG, agents, guardrails and a full eval suite",
+   "Passionate about LLMs, evals and responsible AI in production",
+   "Used Claude, GPT-6 and Ollama together in one capstone project"
   ],
   "answer": 0,
   "why": "It follows Bock's formula: what you achieved, how it was measured and what you did. The others name tools or feelings."
@@ -35,7 +35,7 @@
  "sections": [
   {
    "h": "The ship checklist",
-   "body": "Shipping is a short list of checks, run in order. Each one guards against a mistake that this course already showed, such as a leaked key or a stale number in the README. `helper/ship_check.py` runs the ones code can check, and you do the rest by hand:\n1. The money rules pass: `uv run pytest tests/test_payments.py -q` (pytest is Python's test runner).\n2. The eval suite passes with three trials and no failures in must-pass tasks (the ones that block a release if even one trial fails).\n3. The README results block is fresh, every link works and no TODO is left.\n4. Git tracks no `.env`, no data file and nothing shaped like a key.\n5. The Dockerfile keeps secrets out of `ARG` and `ENV`.\n6. The live URL passes `helper/smoke.py`, with a passcode and a spend limit in place.\n7. The README links the GIF, the video and the live demo.\n8. The repo is tagged, released and pinned.\n\n`helper/ship_check.py` covers the first five, and the sixth too when you set `HELPER_URL`. It prints the release commands once they pass.\n\nThe script gives the eval run one id and one results file. The README gate reports on that exact file, and the release commands name it. So the scorecard that you attach comes from the run that these gates just checked, never from an older one. If the eval run stops before it writes its results, the README gate fails too.\n\nIf the script finds a key, deleting the file is not enough, because git history keeps every old version of the file.\n\n**Rotate a leaked key first (make a new one and cancel the old one), then remove the file.**",
+   "body": "Shipping is a short list of checks, run in order. Each one guards against a mistake that this course already showed, such as a leaked key or a stale number in the README. `helper/ship_check.py` runs the ones code can check, and you do the rest by hand:\n1. The money rules pass: `uv run pytest tests/test_payments.py -q` (pytest is Python's test runner).\n2. The eval suite passes with three trials and no failures in must-pass tasks (the ones that block a release if even one trial fails).\n3. The README results block is fresh, every link works and no TODO is left.\n4. Git tracks no `.env`, no data file and nothing shaped like a key.\n5. The Dockerfile keeps secrets out of `ARG` and `ENV`.\n6. The live URL passes `helper/smoke.py`, with a passcode and a spend limit in place.\n7. The README links the GIF, the video and the live demo.\n8. The repo is tagged, released and pinned.\n\n`helper/ship_check.py` covers the first five, and the sixth too when you set `HELPER_URL`. Set `HELPER_DEMO_KEY` to the passcode of the service as well, because `smoke.py` stops at once without it, and the smoke gate fails. It prints the release commands once they pass.\n\nThe script gives the eval run one id and one results file. The README gate reports on that exact file, and the release commands name it. So the scorecard that you attach comes from the run that these gates just checked, never from an older one. If the eval run stops before it writes its results, the README gate fails too.\n\nLast, a release check asks if this run can stand behind a release. It fails for any of these:\n- the run is not the whole release suite, with three trials\n- the commit, a prompt or the fake data is not the one that you are about to tag\n- some changes are not in a commit\n- the run used recorded replies in place of the models\n- a must-pass task failed\n\nSo only a live, clean, full run prints Ready. Then the script writes `RUN.release.json` next to the scorecard. This manifest holds the run id, the hash of the run file and the commit. It also holds the suite and its hash, the task and trial counts and the model. It can also hold the image digest, if you set `HELPER_IMAGE_DIGEST`.\n\nIf the script finds a key, deleting the file is not enough, because git history keeps every old version of the file.\n\n**Rotate a leaked key first (make a new one and cancel the old one), then remove the file.**",
    "refs": [
     {
      "title": "About releases (GitHub docs)",
@@ -52,12 +52,12 @@
      "Run the check again, and read the two FAIL lines.",
      "Clean up: `git rm --cached .env.leak && rm .env.leak`. For a real key, rotate it first."
     ],
-    "expect": "Seven PASS lines, such as `PASS  money rules  4 passed` and `PASS  evals, must-pass gate  pass^3 91% ...`, then the release commands. With the planted file: `FAIL  no .env or data tracked  .env.leak`, `FAIL  no key-like strings  .env.leak (remove it, then ROTATE the key)` and a `Not ready` line. A pass^3 of 91% still passes the gate, because only must-pass failures block it."
+    "expect": "Eight PASS lines on a live, clean run, such as `PASS  money rules  22 passed` and `PASS  evals, must-pass gate  pass^3 91% ...`, ending with `PASS  release check`. Then the manifest line and the release commands. With the planted file: `FAIL  no .env or data tracked  .env.leak`, `FAIL  no key-like strings  .env.leak (remove it, then ROTATE the key)`, and `FAIL  release check  uncommitted changes: commit them, then run the suite again`. A `Not ready` line follows. A pass^3 of 91% still passes the eval gate, because only must-pass failures block it."
    }
   },
   {
    "h": "Tag a release with its evidence",
-   "body": "[GitHub releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) are built on git tags. A tag names one commit and never moves, unlike a branch, which moves with every new commit. So `v1.0.0` can name exactly the code that you tested, if you keep two rules:\n- Run the ship check on a clean tree. The README block names the commit that the run tested, and it adds `+ uncommitted changes` if the code differed from that commit. If you see that note, commit and run the check again.\n- The release commit adds only the README and the scorecard to the tested commit.\n\nGitHub can write the release notes from your commits, and it adds the source code as zip and tarball (`.tar.gz`) files on its own. A release can also carry up to 1,000 files of your own, each under 2 GiB.\n\nAttach the scorecard from the run that the ship check just made, the file that its release commands name. Then every number in the README points at evidence that ships with that version. The order matters:\n1. Commit the refreshed README and the scorecard together.\n2. Create the tag `v1.0.0` and push it.\n3. Run `gh release create v1.0.0 --generate-notes`, with the scorecard file attached. `gh` is GitHub's command-line tool.\n\n**Commit before you tag, so the tag points at the README and the scorecard that match.**",
+   "body": "[GitHub releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) are built on git tags. A tag names one commit and never moves, unlike a branch, which moves with every new commit. So `v1.0.0` can name exactly the code that you tested, if you keep two rules:\n- Run the ship check on a clean tree. The README block names the commit that the run tested, and it adds `+ uncommitted changes` if the code differed from that commit. If you see that note, commit and run the check again.\n- The release commit adds only three files to the tested commit: the README, the scorecard and its `.release.json` manifest.\n\nGitHub can write the release notes from your commits, and it adds the source code as zip and tarball (`.tar.gz`) files on its own. A release can also carry up to 1,000 files of your own, each under 2 GiB.\n\nAttach the scorecard from the run that the ship check just made, the file that its release commands name. Then every number in the README points at evidence that ships with that version. The order matters:\n1. Commit the refreshed README, the scorecard and its manifest together.\n2. Create the tag `v1.0.0` and push it.\n3. Run `gh release create v1.0.0 --generate-notes`, with the scorecard file attached. `gh` is GitHub's command-line tool.\n\n**Commit before you tag, so the tag points at the README and the scorecard that match.**",
    "refs": [
     {
      "title": "About releases (GitHub docs)",
@@ -72,14 +72,14 @@
      "Once: install the GitHub CLI with `brew install gh`, then run `gh auth login` and follow the prompts.",
      "Run the four commands that `helper/ship_check.py` printed, in order: commit, tag, push, release.",
      "Check the tag: `git show v1.0.0 --stat`. Check the release: `gh release view v1.0.0`, then `gh release view v1.0.0 --web` to open it in the browser.",
-     "Check that the release holds only tested code: `git diff --stat TESTED v1.0.0`, with the commit from the README block in place of TESTED."
+     "Check that the release holds only tested code: `git diff --stat TESTED v1.0.0`, with the commit from the release check line in place of TESTED."
     ],
-    "expect": "`git show` names the tagger, your message and the exact commit. `gh release view` shows `v1.0.0`, the generated notes and one asset, your scorecard file, named with the id of its run. `git diff --stat` lists only `helper/README.md` and the scorecard. Any other file means that the release holds code that the run did not test. The course ran the tag steps in a local repo. The GitHub steps need your account, so they were not run."
+    "expect": "`git show` names the tagger, your message and the exact commit. `gh release view` shows `v1.0.0`, the generated notes and one asset, your scorecard file, named with the id of its run. `git diff --stat` lists only three files: `helper/README.md`, the scorecard and its `.release.json` manifest. Any other file means that the release holds code that the run did not test. The course ran the tag steps in a local repo. The GitHub steps need your account, so they were not run."
    }
   },
   {
    "h": "Tell people about it",
-   "body": "A project nobody sees does not help your job search, so finish with three small steps:\n- Pin it. GitHub lets you [pin up to six repositories](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile) to your profile. Put the capstone first.\n- Write the resume line. [Laszlo Bock's formula](https://www.businessinsider.in/google-hr-boss-says-this-is-the-key-to-a-perfect-resume/articleshow/43924179.cms) (2014, background), from Google's former head of people, is \"Accomplished X as measured by Y by doing Z\". For example: \"Raised pass^3 on a 15-task eval from 80% to 93% by writing a missing router rule and a citation repair step.\" Use only numbers from your own runs.\n- Post about it, with one number and one failure in the post.\n\nFor the post, this course suggests five parts. It is a suggestion, not a platform rule:\n- the problem, in one line\n- a 30-second GIF of the approval scene\n- one number, with its size\n- one failure, and how you fixed it\n- a link to the README\n\n[swyx's \"Learn in public\"](https://www.swyx.io/learn-in-public) (2018, background) explains why posting matters: you build a body of work that others can find. Lead with what broke. [The AI Journal](https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/) names \"Walk me through a production AI system that broke\" as a standard interview probe. Your post answers it before anyone asks.",
+   "body": "A project nobody sees does not help your job search, so finish with three small steps:\n- Pin it. GitHub lets you [pin up to six repositories](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile) to your profile. Put the capstone first.\n- Write the resume line. [Laszlo Bock's formula](https://www.businessinsider.in/google-hr-boss-says-this-is-the-key-to-a-perfect-resume/articleshow/43924179.cms) (2014, background), from Google's former head of people, is \"Accomplished X as measured by Y by doing Z\". For example: \"Raised pass^3 on a 23-task eval suite from 87% to 91% by writing a missing router rule and a citation repair step.\" Use only numbers from your own runs.\n- Post about it, with one number and one failure in the post.\n\nFor the post, this course suggests five parts. It is a suggestion, not a platform rule:\n- the problem, in one line\n- a 30-second GIF of the approval scene\n- one number, with its size\n- one failure, and how you fixed it\n- a link to the README\n\n[swyx's \"Learn in public\"](https://www.swyx.io/learn-in-public) (2018, background) explains why posting matters: you build a body of work that others can find. Lead with what broke. [The AI Journal](https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/) names \"Walk me through a production AI system that broke\" as a standard interview probe. Your post answers it before anyone asks.",
    "refs": [
     {
      "title": "Pinning items to your profile (GitHub docs)",
@@ -105,11 +105,11 @@
      "Run it and copy the line to the clipboard: `uv run python w13/resume_line.py | pbcopy`.",
      "Paste it into your notes with Command-V, and cut any word that is not true for your runs."
     ],
-    "expect": "One line built from your first and newest whole-suite runs. In the course's offline run: `Raised pass^3 from 80% on a 15-task eval suite to 91% on a 23-task suite by writing a missing router rule and a citation repair step.` When the two runs have different task counts, the script names both, so the line cannot overstate the change.",
+    "expect": "One line built from your first and newest whole-suite runs. In the course's offline run: `Raised pass^3 on a 23-task eval suite from 87% to 91% by writing a missing router rule and a citation repair step.` On 23 tasks, that gain is one task, so give its size when you talk about it. When the two runs have different task counts, the script names both, so the line cannot overstate the change. A run that stopped part way gives no line.",
     "code": {
      "lang": "python",
      "title": "w13/resume_line.py",
-     "src": "# w13/resume_line.py\n\"\"\"Draft a resume line from your own eval runs, with Laszlo Bock's formula:\naccomplished X, as measured by Y, by doing Z. Every number comes from evals/helper_results/.\nRun from the repo root: uv run python w13/resume_line.py | pbcopy     (then paste it and edit the wording)\n\"\"\"\nimport json\nfrom pathlib import Path\n\nRESULTS = Path(__file__).parent.parent / \"evals\" / \"helper_results\"\nHOW = \"writing a missing router rule and a citation repair step\"     # Z: change this to what you did\n\nruns = []\nfor path in sorted(RESULTS.glob(\"2*.jsonl\")):\n    summary = json.loads(path.open(encoding=\"utf-8\").readline())[\"summary\"]\n    if summary[\"tasks\"] >= 10:                    # whole-suite runs only, not --only runs\n        runs.append(summary)\nfirst, last = runs[0], runs[-1]\nif last[\"must_pass_failures\"]:\n    raise SystemExit(f\"Fix the must-pass failures first: {last['must_pass_failures']}\")\nk = last[\"trials\"]\nif first[\"tasks\"] == last[\"tasks\"]:\n    print(f\"Raised pass^{k} on a {last['tasks']}-task eval suite from {first['pass_k']:.0%} to {last['pass_k']:.0%} \"\n          f\"by {HOW}.\")\nelse:                                             # different suites: say so, or the comparison misleads\n    print(f\"Raised pass^{k} from {first['pass_k']:.0%} on a {first['tasks']}-task eval suite to {last['pass_k']:.0%} \"\n          f\"on a {last['tasks']}-task suite by {HOW}.\")\n",
+     "src": "# w13/resume_line.py\n\"\"\"Draft a resume line from your own eval runs, with Laszlo Bock's formula:\naccomplished X, as measured by Y, by doing Z. Every number comes from evals/helper_results/.\nRun from the repo root: uv run python w13/resume_line.py | pbcopy     (then paste it and edit the wording)\n\"\"\"\nfrom pathlib import Path\n\nfrom evals.runcheck import load_run, scorecard_problems\n\nRESULTS = Path(__file__).parent.parent / \"evals\" / \"helper_results\"\nHOW = \"writing a missing router rule and a citation repair step\"     # Z: change this to what you did\n\nruns, newest = [], None\nfor path in sorted(RESULTS.glob(\"2*.jsonl\")):\n    summary, rows = load_run(path)\n    if summary.get(\"only\") or summary.get(\"tasks\", 0) < 10:   # whole-suite runs only, not --only runs\n        continue\n    newest = (path, scorecard_problems(summary, rows))\n    if not newest[1]:                             # a run that stopped part way proves nothing: skip it\n        runs.append(summary)\nif newest and newest[1]:                          # never fall back to an older run for the newest number\n    raise SystemExit(f\"{newest[0].name} is not a whole run ({newest[1][0]}). Run the suite again.\")\nif not runs:\n    raise SystemExit(\"No whole-suite run yet: uv run python -m evals.run_helper --trials 3\")\nfirst, last = runs[0], runs[-1]\nif last[\"must_pass_failures\"]:\n    raise SystemExit(f\"Fix the must-pass failures first: {last['must_pass_failures']}\")\nk = last[\"trials\"]\nif first[\"tasks\"] == last[\"tasks\"]:\n    print(f\"Raised pass^{k} on a {last['tasks']}-task eval suite from {first['pass_k']:.0%} to {last['pass_k']:.0%} \"\n          f\"by {HOW}.\")\nelse:                                             # different suites: say so, or the comparison misleads\n    print(f\"Raised pass^{k} from {first['pass_k']:.0%} on a {first['tasks']}-task eval suite to {last['pass_k']:.0%} \"\n          f\"on a {last['tasks']}-task suite by {HOW}.\")\n",
      "run": "uv run python w13/resume_line.py | pbcopy"
     }
    }
@@ -143,18 +143,18 @@
   "title": "Run the ship check",
   "steps": [
    {
-    "say": "Run it from the repo root. This run comes from the offline test, on the full 23-task suite, with recorded replies in place of the models. A recorded run tests the gates, not the model, so make the release from a live run.",
-    "code": "uv run python helper/ship_check.py\nPASS  inside a git repo          643 tracked files\nPASS  no .env or data tracked\nPASS  no key-like strings\nPASS  no secrets in ARG or ENV\nPASS  money rules                4 passed in 0.07s\nPASS  evals, must-pass gate      pass^3 91% (margin about +/- 12%)   pass@3 91%   cost unknown on claude-\nPASS  README results and links   README OK: results block refreshed, links and sections checked\n",
+    "say": "Run it from the repo root. This run comes from the offline test, on the full 23-task suite, with recorded replies in place of the models. So the release check fails, as it must offline: recorded replies test the gates, not the model. Only a live, clean, full run prints Ready.",
+    "code": "uv run python helper/ship_check.py\nPASS  inside a git repo          657 tracked files\nPASS  no .env or data tracked\nPASS  no key-like strings\nPASS  no secrets in ARG or ENV\nPASS  money rules                22 passed in 0.21s\nPASS  evals, must-pass gate      pass^3 91% (margin about +/- 12%)   pass@3 91%   cost unknown on claude-\nPASS  README results and links   README OK: results block refreshed, links and sections checked\nFAIL  release check              recorded replies (replies_ship.json): a replayed run proves the graders, not the model\n\nNot ready: fix release check, then run again.\n",
     "lang": "text"
    },
    {
-    "say": "Notice that 91% is not 100%, and that is fine to ship. The two failing tasks, max-payment and cutoff-9pm, are known and logged, and no must-pass task failed. Say so in the README rather than holding the release.",
+    "say": "Notice that 91% is not 100%, and the eval gate still passes. The two failing tasks, max-payment and cutoff-9pm, are known and logged, and no must-pass task failed. Say so in the README rather than holding the release.",
     "code": "",
     "lang": ""
    },
    {
-    "say": "Now see it catch a mistake. In this run a file with a fake key, `.env.leak`, was added to git by force.",
-    "code": "FAIL  no .env or data tracked    .env.leak\nFAIL  no key-like strings        .env.leak (remove it, then ROTATE the key)\n\nNot ready: fix no .env or data tracked, no key-like strings, then run again.\n",
+    "say": "Now see it catch a mistake. In this run a file with a fake key, `.env.leak`, was added to git by force. The release check fails too, because a change is not in a commit.",
+    "code": "FAIL  no .env or data tracked    .env.leak\nFAIL  no key-like strings        .env.leak (remove it, then ROTATE the key)\nFAIL  release check              uncommitted changes: commit them, then run the suite again; recorded replies (replies_ship.json): a replayed run proves the graders, not the model\n\nNot ready: fix no .env or data tracked, no key-like strings, release check, then run again.\n",
     "lang": "text"
    },
    {
@@ -168,7 +168,7 @@
   {
    "lang": "python",
    "title": "helper/ship_check.py",
-   "src": "# helper/ship_check.py\n\"\"\"The last gate before you tag a release. Every line must say PASS.\nRun from the repo root: uv run python helper/ship_check.py\nSet HELPER_URL (and HELPER_DEMO_KEY) to smoke test the live service too.\nFor the offline tests: HELPER_RESULTS and HELPER_README move the outputs, and HELPER_EVAL_REPLAY=FILE runs the\nsuite on recorded replies (evals/replay.py). A replayed run never counts as a release.\n\"\"\"\nimport os\nimport re\nimport subprocess\nimport sys\nimport time\nfrom pathlib import Path\n\nROOT = Path(__file__).parent.parent\nKEY = re.compile(r\"sk-ant-[\\w-]{10,}|sk-[\\w-]{20,}|AKIA[0-9A-Z]{16}\")\nRUN_ID = time.strftime(\"%Y%m%d-%H%M%S\")\nRUN = Path(os.getenv(\"HELPER_RESULTS\", ROOT / \"evals\" / \"helper_results\")) / f\"{RUN_ID}.jsonl\"   # this run only\nSUITE = ([sys.executable, \"-m\", \"evals.replay\", \"helper\", os.environ[\"HELPER_EVAL_REPLAY\"]]\n         if os.getenv(\"HELPER_EVAL_REPLAY\") else [sys.executable, \"-m\", \"evals.run_helper\"])\nGATES = [(\"money rules\", [sys.executable, \"-m\", \"pytest\", \"tests/test_payments.py\", \"-q\"]),\n         (\"evals, must-pass gate\", [*SUITE, \"--trials\", \"3\", \"--run-id\", RUN_ID, \"--out\", str(RUN)]),\n         (\"README results and links\", [sys.executable, \"helper/readme_check.py\", \"--run\", str(RUN),\n                                       \"--readme\", os.getenv(\"HELPER_README\", str(ROOT / \"helper\" / \"README.md\"))])]\nif os.getenv(\"HELPER_URL\"):\n    GATES.append((\"live smoke test\", [sys.executable, \"helper/smoke.py\", os.environ[\"HELPER_URL\"]]))\nfailed = []\n\n\ndef report(name, ok, detail=\"\"):\n    if not ok:\n        failed.append(name)\n    print(f\"{'PASS' if ok else 'FAIL'}  {name:<26} {detail}\")\n\n\ntracked = subprocess.run([\"git\", \"ls-files\"], capture_output=True, text=True, cwd=ROOT).stdout.split()\nreport(\"inside a git repo\", bool(tracked), f\"{len(tracked)} tracked files\")\nprivate = [f for f in tracked if (Path(f).name.startswith(\".env\") and not f.endswith(\".example\"))\n           or f.startswith(\"helper/data/\") or f.endswith(\".db\")]\nreport(\"no .env or data tracked\", not private, \", \".join(private))\nleaks = [f for f in tracked if (ROOT / f).is_file() and KEY.search((ROOT / f).read_text(errors=\"ignore\"))]\nreport(\"no key-like strings\", not leaks, \", \".join(leaks) + (\" (remove it, then ROTATE the key)\" if leaks else \"\"))\ndocker = (ROOT / \"helper\" / \"Dockerfile\").read_text(encoding=\"utf-8\")\nreport(\"no secrets in ARG or ENV\", not re.search(r\"^(ARG|ENV)\\b.*(KEY|SECRET|TOKEN|PASSWORD)\", docker, re.M | re.I))\nfor name, cmd in GATES:\n    r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)\n    lines = [x for x in r.stdout.strip().splitlines() if x and not x.startswith(\"Saved\")] or [\"(no output)\"]\n    report(name, r.returncode == 0, lines[-1][:72])\n\nif failed:\n    sys.exit(f\"\\nNot ready: fix {', '.join(failed)}, then run again.\")\nnewest = RUN.relative_to(ROOT) if RUN.is_relative_to(ROOT) else RUN       # the run these gates just checked\nprint(\"\\nReady. Commit the refreshed README with its scorecard, then tag and cut a release:\")\nprint(f'  git add helper/README.md {newest} && git commit -m \"Results for v1.0.0\"')\nprint('  git tag -a v1.0.0 -m \"Bill-pay helper v1.0.0\"')\nprint(\"  git push origin main v1.0.0\")\nprint(f\"  gh release create v1.0.0 --generate-notes {newest}     # the scorecard rides along as a file\")",
+   "src": "# helper/ship_check.py\n\"\"\"The last gate before you tag a release. Every line must say PASS.\nRun from the repo root: uv run python helper/ship_check.py\nSet HELPER_URL (and HELPER_DEMO_KEY) to smoke test the live service too.\nFor the offline tests: HELPER_RESULTS and HELPER_README move the outputs, and HELPER_EVAL_REPLAY=FILE runs the\nsuite on recorded replies (evals/replay.py). A replayed run never counts as a release.\n\"\"\"\nimport json\nimport os\nimport re\nimport subprocess\nimport sys\nimport time\nfrom pathlib import Path\n\nfrom evals.runcheck import load_run, release_expectations, release_manifest, release_problems\n\nROOT = Path(__file__).parent.parent\nEXPECT = release_expectations(ROOT)              # read before the suite runs: the revision you are about to tag\nKEY = re.compile(r\"sk-ant-[\\w-]{10,}|sk-[\\w-]{20,}|AKIA[0-9A-Z]{16}\")\nRUN_ID = time.strftime(\"%Y%m%d-%H%M%S\")\nRUN = Path(os.getenv(\"HELPER_RESULTS\", ROOT / \"evals\" / \"helper_results\")) / f\"{RUN_ID}.jsonl\"   # this run only\nSUITE = ([sys.executable, \"-m\", \"evals.replay\", \"helper\", os.environ[\"HELPER_EVAL_REPLAY\"]]\n         if os.getenv(\"HELPER_EVAL_REPLAY\") else [sys.executable, \"-m\", \"evals.run_helper\"])\nGATES = [(\"money rules\", [sys.executable, \"-m\", \"pytest\", \"tests/test_payments.py\", \"-q\"]),\n         (\"evals, must-pass gate\", [*SUITE, \"--trials\", \"3\", \"--run-id\", RUN_ID, \"--out\", str(RUN)]),\n         (\"README results and links\", [sys.executable, \"helper/readme_check.py\", \"--run\", str(RUN),\n                                       \"--readme\", os.getenv(\"HELPER_README\", str(ROOT / \"helper\" / \"README.md\"))])]\nif os.getenv(\"HELPER_URL\"):\n    GATES.append((\"live smoke test\", [sys.executable, \"helper/smoke.py\", os.environ[\"HELPER_URL\"]]))\nfailed = []\n\n\ndef report(name, ok, detail=\"\"):\n    if not ok:\n        failed.append(name)\n    print(f\"{'PASS' if ok else 'FAIL'}  {name:<26} {detail}\")\n\n\ntracked = subprocess.run([\"git\", \"ls-files\"], capture_output=True, text=True, cwd=ROOT).stdout.split()\nreport(\"inside a git repo\", bool(tracked), f\"{len(tracked)} tracked files\")\nprivate = [f for f in tracked if (Path(f).name.startswith(\".env\") and not f.endswith(\".example\"))\n           or f.startswith(\"helper/data/\") or f.endswith(\".db\")]\nreport(\"no .env or data tracked\", not private, \", \".join(private))\nleaks = [f for f in tracked if (ROOT / f).is_file() and KEY.search((ROOT / f).read_text(errors=\"ignore\"))]\nreport(\"no key-like strings\", not leaks, \", \".join(leaks) + (\" (remove it, then ROTATE the key)\" if leaks else \"\"))\ndocker = (ROOT / \"helper\" / \"Dockerfile\").read_text(encoding=\"utf-8\")\nreport(\"no secrets in ARG or ENV\", not re.search(r\"^(ARG|ENV)\\b.*(KEY|SECRET|TOKEN|PASSWORD)\", docker, re.M | re.I))\nfor name, cmd in GATES:\n    r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)\n    lines = [x for x in r.stdout.strip().splitlines() if x and not x.startswith(\"Saved\")] or [\"(no output)\"]\n    report(name, r.returncode == 0, lines[-1][:72])\nwhy = release_problems(*load_run(RUN), EXPECT) if RUN.is_file() else [\"no results from this run\"]\nreport(\"release check\", not why, \"; \".join(why)[:300] or f\"run {RUN_ID}, {EXPECT['suite']}, commit {EXPECT['commit'][:7]}\")\n\nif failed:\n    sys.exit(f\"\\nNot ready: fix {', '.join(failed)}, then run again.\")\nnewest = RUN.relative_to(ROOT) if RUN.is_relative_to(ROOT) else RUN       # the run these gates just checked\nmanifest = RUN.with_suffix(\".release.json\")      # links the tag to this run and, once built, to the image digest\nmanifest.write_text(json.dumps(release_manifest(RUN, load_run(RUN)[0], os.getenv(\"HELPER_IMAGE_DIGEST\")), indent=1) + \"\\n\")\nprint(f\"Wrote {manifest.name}. Set HELPER_IMAGE_DIGEST to the built image digest to link the artifact.\")\nprint(\"\\nReady. Commit the refreshed README with its scorecard, then tag and cut a release:\")\nprint(f'  git add helper/README.md {newest} {newest.with_suffix(\".release.json\")} && git commit -m \"Results for v1.0.0\"')\nprint('  git tag -a v1.0.0 -m \"Bill-pay helper v1.0.0\"')\nprint(\"  git push origin main v1.0.0\")\nprint(f\"  gh release create v1.0.0 --generate-notes {newest}     # the scorecard rides along as a file\")",
    "run": "uv run python helper/ship_check.py"
   }
  ],
@@ -179,8 +179,8 @@
   "title": "Ship v1.0.0",
   "steps": [
    "Run `uv run python helper/ship_check.py`, and fix every FAIL line.",
-   "Run `helper/smoke.py` against the live URL one more time, or rerun the check with `HELPER_URL` set.",
-   "Commit the refreshed README and the scorecard together.",
+   "Run `helper/smoke.py` against the live URL one more time, or rerun the check with `HELPER_URL` and `HELPER_DEMO_KEY` set.",
+   "Commit the refreshed README, the scorecard and its manifest together.",
    "Tag v1.0.0, push the tag, and create the release with generated notes and the scorecard attached.",
    "Pin the repo first on your GitHub profile.",
    "Write your resume line with Bock's formula, using only numbers from your runs.",
@@ -193,7 +193,7 @@
  },
  "explain_back": {
   "prompt": "Explain to a teammate in 3 to 4 sentences what \"shipped\" means for the capstone. Mention the ship check, the release and the number you lead with.",
-  "answer": "Shipped means `helper/ship_check.py` passes: the money rules, the eval gate with no must-pass failures, a fresh README and no secrets in the repo. Then the code is tagged v1.0.0, and the release carries the scorecard, so the README numbers have evidence attached. The live demo passes its smoke test, with a passcode and a spend limit. I lead with one sized number, such as pass^3 from 80% to 93% on 15 tasks, and I name the known failures that are still open."
+  "answer": "Shipped means `helper/ship_check.py` passes: the money rules, the eval gate with no must-pass failures, a fresh README and no secrets in the repo. Then the code is tagged v1.0.0, and the release carries the scorecard, so the README numbers have evidence attached. The live demo passes its smoke test, with a passcode and a spend limit. I lead with one sized number, such as pass^3 from 87% to 91% on 23 tasks, and I name the known failures that are still open."
  },
  "recap": [
   "Ship when the must-pass tasks pass, and list the rest as known limitations.",
@@ -207,9 +207,9 @@
    "q": "A teammate wants to fine-tune the router so that it \"knows\" the late-fee policy. What do you say?",
    "options": [
     "Good idea, since fine-tuning is the best way to add facts",
-    "Only with LoRA at rank 64",
-    "Use QLoRA, because it learns facts faster",
-    "Fine-tuning is a poor way to add facts. Keep facts in the docs with RAG, and fix routing with a rule"
+    "Only with LoRA at rank 64, so that the adapter can hold the policy",
+    "Use QLoRA, because it learns facts faster on a small GPU",
+    "Keep facts in the docs with RAG, and fix the routing with a rule"
    ],
    "answer": 3,
    "why": "As w11d3 shows, fine-tuning does not reliably add facts. The docs hold the facts, and the router needed a written rule."
@@ -217,10 +217,10 @@
   {
    "q": "Why can no prompt make the helper skip approval?",
    "options": [
-    "The model can only propose; code runs a payment only after a person approves",
-    "The system prompt forbids it",
-    "The Haiku screen catches every attempt",
-    "pass^3 is 100% on the must-pass tasks"
+    "The model only proposes; code pays only after a person approves",
+    "The system prompt forbids it, and the model always follows that rule",
+    "The Haiku screen catches every injection attempt first",
+    "pass^3 is 100% on the must-pass tasks, so it never happens"
    ],
    "answer": 0,
    "why": "The design from w12d5 keeps execution out of the model's reach. The screen helps, but it is not the guarantee."
@@ -228,10 +228,10 @@
   {
    "q": "Before tagging, ship_check.py finds sk-ant-... in a tracked notebook. What is the full fix?",
    "options": [
-    "Delete the file and commit",
-    "Add the notebook to .gitignore",
-    "Rotate the key, remove it from the repo, then run the check again",
-    "Make the repo private"
+    "Delete the notebook in a new commit, and run the check again",
+    "Add the notebook to .gitignore, and run the check again",
+    "Rotate the key, remove it from the repo, then check again",
+    "Make the repo private, so nobody can read the key"
    ],
    "answer": 2,
    "why": "Git history keeps the key, and old keys keep working for years, so rotation comes first."
@@ -291,7 +291,7 @@
    {
     "t": "A ship check, run in order",
     "sec": 0,
-    "b": "Eight checks, from the money rules to the pinned repo. The script <code>ship_check.py</code> runs the first five, and the live smoke test when you set <code>HELPER_URL</code>.",
+    "b": "Eight checks, from the money rules to the pinned repo. The script <code>ship_check.py</code> runs the first five, and the live smoke test when you set <code>HELPER_URL</code> and <code>HELPER_DEMO_KEY</code>.",
     "c": [
      "insight",
      "Key idea",
