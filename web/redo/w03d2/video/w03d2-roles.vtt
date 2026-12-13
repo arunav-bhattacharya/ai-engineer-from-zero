@@ -1,0 +1,110 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.065
+Your code sends the model a list of messages. The model sees no faces and no names. So how does it know who said what?
+
+2
+00:00:08.765 --> 00:00:16.281
+Every message carries a role. Which role carries the rules that the model weighs most? Pause, and make a guess.
+
+3
+00:00:18.581 --> 00:00:22.376
+Think of a support agent at PayRiver, on the phone all day.
+
+4
+00:00:22.776 --> 00:00:32.989
+A rule card hangs over the desk: be polite, and never promise a refund. A caller asks the questions. And the agent keeps notes of every earlier answer.
+
+5
+00:00:33.389 --> 00:00:41.079
+Map it. The rule card is the system role. The caller is the user role. And the notes of earlier answers are the assistant role.
+
+6
+00:00:41.479 --> 00:00:46.366
+You add those assistant turns back yourself, so the model sees its own past replies.
+
+7
+00:00:47.366 --> 00:00:58.931
+So the chat with Sam goes out like this. A user turn: my bill is due on the twentieth. An assistant turn: got it, the twentieth. Then a user turn: can I move it to the twenty-fifth?
+
+8
+00:00:59.631 --> 00:01:05.673
+The system role holds the standing rules for the whole chat, such as who the assistant is and what it must not say.
+
+9
+00:01:06.073 --> 00:01:14.430
+Open A I has a newer endpoint, the Responses A P I. It calls its app-level role developer, and that role outranks user.
+
+10
+00:01:14.830 --> 00:01:21.742
+Their docs give a neat picture. A developer message is like a function definition, and user messages are like the arguments to it.
+
+11
+00:01:22.742 --> 00:01:29.726
+Models learn in training to give system rules more weight than user text. So a rule there is a strong hint.
+
+12
+00:01:30.126 --> 00:01:33.559
+Perhaps you think: then I write the rule in capital letters.
+
+13
+00:01:33.959 --> 00:01:41.838
+A louder hint is still a hint. A determined user can sometimes talk the model out of a rule, just as a clever caller talks past the card.
+
+14
+00:01:42.338 --> 00:01:47.188
+So anything that must never happen, such as a move of money, needs a check in your code.
+
+15
+00:01:48.188 --> 00:01:54.532
+Now, where does the system prompt go? Each A P I puts it in a slightly different place.
+
+16
+00:01:54.932 --> 00:02:00.008
+Start from one history that belongs to no provider, and a separate system string.
+
+17
+00:02:00.408 --> 00:02:07.490
+Claude wants the system prompt beside the list, as its own top-level parameter. The list goes in unchanged.
+
+18
+00:02:07.890 --> 00:02:19.222
+Chat Completions, which Open A I and Ollama both speak, wants it as the first message, with the role system. So you copy the list and add one item at the front.
+
+19
+00:02:19.622 --> 00:02:28.766
+The Responses A P I takes the rules as instructions, and the turns as input. The shared helper takes one system argument, and moves it to the right spot for you.
+
+20
+00:02:29.766 --> 00:02:35.253
+Careful with the Responses A P I. Instructions apply only to the request that carries them.
+
+21
+00:02:35.653 --> 00:02:41.218
+If you chain calls with a previous response I D, Open A I does not carry the earlier instructions over.
+
+22
+00:02:41.618 --> 00:02:47.816
+Forget them once, and the bot quietly loses its rules on turn two. So send them on every call.
+
+23
+00:02:48.816 --> 00:02:56.046
+A good system prompt reads like a short job description. The role, the rules, the format, and background that rarely changes.
+
+24
+00:02:56.446 --> 00:03:00.867
+Data for one request, such as the balance of a user, goes in the user turn instead.
+
+25
+00:03:01.267 --> 00:03:08.796
+And keep the system prompt identical from turn to turn. The provider can cache a stable start of the prompt, so repeat calls get cheaper and faster.
+
+26
+00:03:09.796 --> 00:03:17.227
+Standing rules go in the system prompt. Turns go in the list. And each A P I wants the system prompt in its own place.
+
+27
+00:03:17.627 --> 00:03:22.753
+The moral: a rule in a prompt is a strong hint. A rule in your code is a guarantee.
+

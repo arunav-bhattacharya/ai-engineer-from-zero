@@ -1,0 +1,134 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.496
+Picture a few weeks from now. Twenty scripts call models, and each script builds its own client.
+
+2
+00:00:06.996 --> 00:00:13.288
+Then a model name changes. How many files do you edit? Pause, and make a guess.
+
+3
+00:00:15.588 --> 00:00:19.183
+Twenty. One short helper file saves you that afternoon.
+
+4
+00:00:20.183 --> 00:00:25.328
+Think of a payment gateway adapter. Your bill payment code calls one charge method.
+
+5
+00:00:25.728 --> 00:00:31.203
+The adapter knows which processor it talks to, and the shape of request that each processor wants.
+
+6
+00:00:31.603 --> 00:00:35.045
+Change the config of the adapter, and the business code stays the same.
+
+7
+00:00:35.445 --> 00:00:46.651
+Map it. Your scripts are the business code. The chat function is charge. One environment variable is the config. And Ollama, Claude and Open A I are the processors.
+
+8
+00:00:47.051 --> 00:00:53.540
+The picture breaks at one point. A processor gives the same answer to the same request. A model usually does not.
+
+9
+00:00:54.540 --> 00:01:00.761
+The variable is called L L M provider. Its default is Ollama, so practice stays free.
+
+10
+00:01:01.161 --> 00:01:06.568
+Change that one variable, and every script switches provider. None of their code changes.
+
+11
+00:01:06.968 --> 00:01:13.252
+A small table maps each provider to a cheap default model. Pass a model argument to override it for one call.
+
+12
+00:01:14.252 --> 00:01:20.217
+The main function, chat, takes a list of messages. Each message has a role and some content.
+
+13
+00:01:20.617 --> 00:01:26.701
+The role says who wrote the message, such as user for you. And chat returns plain text.
+
+14
+00:01:27.101 --> 00:01:32.779
+Inside, Claude gets its own branch, because its request and its reply have a different shape.
+
+15
+00:01:33.179 --> 00:01:38.110
+Ollama and Open A I share the other branch, because both speak Chat Completions.
+
+16
+00:01:39.110 --> 00:01:41.550
+Two lines in the helper matter most.
+
+17
+00:01:41.950 --> 00:01:50.148
+First, the Claude branch keeps only blocks of type text. A reply can start with a thinking block whose text is empty, and the filter skips it.
+
+18
+00:01:50.548 --> 00:01:53.399
+Pick content blocks by type, never by position.
+
+19
+00:01:53.799 --> 00:02:04.551
+Second, on Claude, max tokens of one thousand twenty-four is one cap, for the thinking and the answer together. If a reply comes back empty, raise max tokens and try again.
+
+20
+00:02:05.551 --> 00:02:12.345
+A few lines serve only the local model. Qwen three point five thinks before it answers, by default.
+
+21
+00:02:12.845 --> 00:02:21.121
+So the helper sends a reasoning effort of none to Ollama, and local calls stay fast. Pass think equals true, to let it think.
+
+22
+00:02:21.521 --> 00:02:25.426
+Temperature goes only to Ollama, because the hosted models reject it.
+
+23
+00:02:25.826 --> 00:02:35.282
+The helper also holds a second function, embed, which returns vectors. Claude has no embedding model, so on Claude, embed falls back to Ollama.
+
+24
+00:02:36.282 --> 00:02:41.915
+Now run the hello all script. It sends one question to all three providers through the helper.
+
+25
+00:02:42.415 --> 00:02:53.120
+Then break it on purpose, in three ways: a wrong key, Ollama switched off, and a wrong model name. Which error comes back for each? Pause, and make a guess.
+
+26
+00:02:55.420 --> 00:03:01.311
+A wrong key gives an authentication error. Ollama switched off gives an A P I connection error.
+
+27
+00:03:01.711 --> 00:03:09.049
+A wrong model name gives a not found error. Claude Opus four point one retired in August twenty twenty-six, and calls to it now fail.
+
+28
+00:03:09.549 --> 00:03:12.410
+So the class of the error tells you which layer broke.
+
+29
+00:03:13.410 --> 00:03:15.882
+Perhaps you ask: why not a framework?
+
+30
+00:03:16.582 --> 00:03:23.181
+A short file that you can read shows you every request. When a call fails, you know exactly what went out.
+
+31
+00:03:23.581 --> 00:03:28.113
+Every later lesson imports this helper, so copy it exactly.
+
+32
+00:03:29.113 --> 00:03:32.138
+One function, one switch, three providers.
+
+33
+00:03:32.538 --> 00:03:38.872
+Your scripts talk to the helper, and only the helper talks to the providers. Start every new script from it.
+

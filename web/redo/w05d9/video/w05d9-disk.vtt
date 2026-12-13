@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.876
+Compaction gave the ticket store its memory back. In the lesson on shrinking vectors, small codes went into RAM, and the full vectors went to disk.
+
+2
+00:00:09.376 --> 00:00:17.792
+But the graph links still stayed in RAM, about two hundred fifty-six gigabytes for a billion vectors. So now we move the whole graph to the SSD.
+
+3
+00:00:18.792 --> 00:00:28.077
+H N S W is fast because each hop reads a neighbor list and a vector from RAM. A search makes many hops, and each hop goes to a random place.
+
+4
+00:00:28.477 --> 00:00:35.980
+On an SSD, each random read is much slower. So a plain H N S W graph on disk is slow.
+
+5
+00:00:36.980 --> 00:00:43.882
+Think of a treasure hunt where each clue sits in a different town. You read one clue, and then you drive to the next town for the next clue.
+
+6
+00:00:44.382 --> 00:00:50.549
+Now map it, part by part. Each clue is a node of the graph, and each drive is a random read from the disk.
+
+7
+00:00:50.949 --> 00:00:56.871
+A better hunt puts the list of next towns and the answer in the same envelope. Then every drive pays off twice.
+
+8
+00:00:57.871 --> 00:01:07.625
+The DiskANN paper moves the graph to the SSD. It keeps only P Q codes in RAM. The codes guide the search, and they choose which nodes to read from disk.
+
+9
+00:01:08.025 --> 00:01:13.286
+Each node stores its neighbor list and its full vector in the same four kilobyte disk sector.
+
+10
+00:01:13.786 --> 00:01:19.222
+So one read gives the next hops and an exact distance. The rescore needs no extra reads.
+
+11
+00:01:20.222 --> 00:01:26.228
+In database terms, this is a good row layout. All that one step needs sits in one page.
+
+12
+00:01:27.228 --> 00:01:34.968
+The paper reports a strong result for one billion vectors on one workstation, with sixty-four gigabytes of RAM and an SSD.
+
+13
+00:01:35.368 --> 00:01:44.616
+On sixteen cores, it served more than five thousand queries per second. The mean latency stayed under three milliseconds, at ninety-five percent recall for the top match.
+
+14
+00:01:45.616 --> 00:01:51.461
+Now size one hundred million vectors of seven hundred sixty-eight numbers, with thirty-two links each.
+
+15
+00:01:51.861 --> 00:02:03.314
+Float thirty-two with H N S W needs three hundred thirty-two point eight gigabytes of RAM. Int eight needs one hundred two point four, and binary needs thirty-five point two.
+
+16
+00:02:03.714 --> 00:02:13.583
+The on-disk graph needs only nine point six gigabytes of RAM. Each hop now reads the SSD, so measure the ninety-fifth percentile latency before you choose it.
+
+17
+00:02:14.583 --> 00:02:18.830
+Qdrant also offers a middle way, with vectors in memory-mapped files.
+
+18
+00:02:19.230 --> 00:02:26.893
+The operating system then keeps the hot pages in RAM, and it reads the rest from disk on demand. One node still has a limit, though.
+
+19
+00:02:27.893 --> 00:02:36.452
+So, back to the two hundred fifty-six gigabytes of links. An on-disk graph moves them to the SSD, and it keeps only the small codes in RAM.
+
+20
+00:02:36.852 --> 00:02:43.939
+It trades RAM for a few disk reads per query. Next, we split the ticket store across nodes, and we pick a store from the workload.
+

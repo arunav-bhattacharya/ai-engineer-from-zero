@@ -1,0 +1,106 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.926
+The request path has six steps, and any of them can fail. Say that the model provider times out at peak.
+
+2
+00:00:07.326 --> 00:00:12.020
+What does the user see? And when the clock runs down, how do you close the interview?
+
+3
+00:00:13.020 --> 00:00:17.914
+Backend work already gave you the first answers. Set a timeout on every hop.
+
+4
+00:00:18.414 --> 00:00:27.505
+Then retry with bounds and jitter. Bounded means a few tries at most. Jittered means a random wait, so the clients do not all retry at once.
+
+5
+00:00:28.505 --> 00:00:34.086
+Put a circuit breaker on each model provider. It stops the calls to a failing provider for a while.
+
+6
+00:00:34.586 --> 00:00:44.221
+Then fail over to a second model or a second provider. If both fail, a degraded mode serves search results only, or answers from a cache.
+
+7
+00:00:44.621 --> 00:00:46.910
+And keep a human handoff that always works.
+
+8
+00:00:47.910 --> 00:00:53.770
+Picture a restaurant on a busy night when the main oven fails. Still, the kitchen does not close.
+
+9
+00:00:54.170 --> 00:01:01.888
+Cooks move the dishes to the second oven. If that one fails too, the kitchen serves the cold menu. And a manager comes out to talk to any guest.
+
+10
+00:01:02.288 --> 00:01:13.218
+Map it. The oven is the model provider. The second oven is failover. The cold menu is the degraded mode. The manager is the human handoff.
+
+11
+00:01:13.618 --> 00:01:21.471
+Where the picture breaks: a guest sees a cold dish at once. But a user cannot always see a wrong answer. So the answers need checks.
+
+12
+00:01:22.471 --> 00:01:30.564
+One obvious check: an L L M judge grades every answer before it goes out. A judge is a second model call that grades the answer.
+
+13
+00:01:31.064 --> 00:01:36.627
+But at forty-six calls each second, that doubles the model calls, and it adds latency to every reply.
+
+14
+00:01:37.627 --> 00:01:47.648
+In September twenty twenty-four, DoorDash wrote up a cheaper design for its support bot. Pause and guess. How do you check every answer, with no judge on every answer?
+
+15
+00:01:49.948 --> 00:01:57.688
+Two tiers. A cheap check compares every answer with the source chunks. A judge runs only when that first check flags an answer.
+
+16
+00:01:58.088 --> 00:02:07.336
+DoorDash reported that hallucinations fell ninety percent, and severe compliance issues fell ninety-nine percent. Answers that still failed went to human agents.
+
+17
+00:02:08.336 --> 00:02:18.007
+So the human path is a requirement. In May twenty twenty-five, after complaints about generic answers, a large payments company turned back to human reps.
+
+18
+00:02:18.407 --> 00:02:24.295
+During the same month, its C E O said that customers always need the option to speak with a human.
+
+19
+00:02:25.295 --> 00:02:31.081
+Then name the eval plan. Offline evals run on a frozen test set before a release.
+
+20
+00:02:31.481 --> 00:02:39.535
+Measure recall at k on labeled questions. Next, a judge scores faithfulness, and you check that judge against human labels.
+
+21
+00:02:39.935 --> 00:02:47.783
+By contrast, online evals run on live traffic. Watch the handoff rate, the refusal rate, and the cost per successful answer.
+
+22
+00:02:48.783 --> 00:02:57.648
+Then close in three lines. First, what you optimized for, with a number: about fifteen and a half thousand dollars a day, down from sixty thousand.
+
+23
+00:02:58.048 --> 00:03:08.515
+Second, the main risk: a wrong answer that sounds sure. Third, the main trade off: the judge adds latency, but only to the answers that the first check flags.
+
+24
+00:03:09.515 --> 00:03:18.053
+So what does the user see when the provider times out? A second model, then search results, then a person. Never a dead end.
+
+25
+00:03:18.453 --> 00:03:23.631
+And you end the round in three lines: the goal with a number, the risk, and the trade off.
+
+26
+00:03:24.031 --> 00:03:29.746
+Next, the lesson called System design: agent platform runs the same kind of round for an agent.
+

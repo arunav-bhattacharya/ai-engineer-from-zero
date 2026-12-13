@@ -1,0 +1,90 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.324
+Your bot feels slow. You can cut the input in half, or cut the output in half.
+
+2
+00:00:05.724 --> 00:00:10.593
+Which cut makes the answer arrive sooner? Pause, and make a guess.
+
+3
+00:00:12.893 --> 00:00:19.712
+Latency has two parts. First, the provider reads your input and starts to write. That sets the time to first token.
+
+4
+00:00:20.212 --> 00:00:25.540
+Then it writes the output tokens, one after another. That part usually takes most of the time.
+
+5
+00:00:26.540 --> 00:00:35.384
+Back to the translation agency. It reads your document quickly, all at once. Then it writes the translation, one word after another.
+
+6
+00:00:35.784 --> 00:00:40.948
+A shorter document saves a little reading. A shorter translation saves most of the wait.
+
+7
+00:00:41.348 --> 00:00:48.635
+Map it. The reading is the time to first token. The writing is the output, and the output sets the wait.
+
+8
+00:00:49.635 --> 00:00:52.703
+The latency guide of Open A I puts numbers on it.
+
+9
+00:00:53.103 --> 00:00:57.239
+Cut the output tokens in half, and latency drops by about half.
+
+10
+00:00:57.639 --> 00:01:00.844
+Cut the input in half, and you gain only one to five percent.
+
+11
+00:01:01.844 --> 00:01:11.769
+So the levers work roughly in this order. First, ask for shorter output. Ask for a number of sentences, not a number of words, because models count tokens.
+
+12
+00:01:12.169 --> 00:01:18.283
+Second, use a faster model for easy work, such as Haiku five point five, with effort set to low.
+
+13
+00:01:18.683 --> 00:01:22.555
+Third, stream, so the user reads while the model writes the rest.
+
+14
+00:01:22.955 --> 00:01:27.436
+Fourth, run independent calls in parallel, and make fewer calls overall.
+
+15
+00:01:27.836 --> 00:01:34.281
+And fifth, ask whether the step needs a model at all. A regex or a S Q L query is faster.
+
+16
+00:01:35.281 --> 00:01:41.577
+Now a tempting shortcut. Set max tokens low, and the answer gets short. Right?
+
+17
+00:01:42.277 --> 00:01:46.717
+Max tokens is a blunt cap. It cuts the text in the middle of a word.
+
+18
+00:01:47.117 --> 00:01:51.828
+Use it as a guard against runaway output. Set the length that you want in the prompt.
+
+19
+00:01:52.828 --> 00:01:57.765
+This course found no time to first token numbers for each model, from either provider.
+
+20
+00:01:58.265 --> 00:02:04.594
+So measure with your own prompts. And log both numbers: the time to first token, and the total time.
+
+21
+00:02:05.594 --> 00:02:09.694
+Back to the slow bot. Half the output, and about half the wait.
+
+22
+00:02:10.094 --> 00:02:15.162
+Output drives the wait. Cut the output first, then reach for the other levers.
+

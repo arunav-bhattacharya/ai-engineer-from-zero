@@ -1,0 +1,130 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.969
+One word changes in a prompt. No code changes at all.
+
+2
+00:00:04.469 --> 00:00:06.004
+So is that a code change?
+
+3
+00:00:07.004 --> 00:00:13.473
+Here is a familiar prompt. It asks for four labeled lines: issue, amount, account and next step.
+
+4
+00:00:13.873 --> 00:00:17.322
+Your code reads those four lines, and the pager shows them.
+
+5
+00:00:17.722 --> 00:00:20.960
+A teammate adds one word to the live prompt: briefly.
+
+6
+00:00:21.360 --> 00:00:27.333
+Some replies now come back as one line. The parser fails, and nobody knows which prompt ran.
+
+7
+00:00:27.733 --> 00:00:31.601
+Here is the wish. Change a prompt as safely as you change code.
+
+8
+00:00:32.601 --> 00:00:38.369
+Perhaps you think: easy. Keep the prompt on the server of the vendor, and call it by I D.
+
+9
+00:00:38.869 --> 00:00:40.287
+Now watch what happens.
+
+10
+00:00:40.687 --> 00:00:45.471
+OpenAI shuts down its stored prompt objects at the end of November twenty twenty-six.
+
+11
+00:00:45.871 --> 00:00:50.589
+Well. A store owned by one vendor can close, and your prompts close with it.
+
+12
+00:00:51.589 --> 00:00:55.045
+Think of an S Q L statement with bind variables.
+
+13
+00:00:55.445 --> 00:01:00.988
+The statement is fixed and reviewed. The values arrive at runtime, through named slots.
+
+14
+00:01:01.388 --> 00:01:05.115
+Map it. The statement is the fixed text of the prompt.
+
+15
+00:01:05.515 --> 00:01:09.026
+The bind variables are the typed arguments, such as the ticket.
+
+16
+00:01:09.426 --> 00:01:13.502
+And a migration is a new version, never an edit in place.
+
+17
+00:01:14.502 --> 00:01:21.211
+Start small. One builder function: build ticket summary. It takes the ticket as a typed argument.
+
+18
+00:01:21.611 --> 00:01:25.784
+It returns the fixed rules first, and the ticket last, inside ticket tags.
+
+19
+00:01:26.184 --> 00:01:29.948
+Pause, and make a guess. What happens with an empty ticket?
+
+20
+00:01:32.248 --> 00:01:37.175
+A value error, at once. No model call, and no strange reply.
+
+21
+00:01:37.575 --> 00:01:42.590
+And the builder exposes version three, with a short hash, for every log line.
+
+22
+00:01:43.590 --> 00:01:48.238
+This is a prompt builder: one named function per prompt, in a prompts module.
+
+23
+00:01:48.638 --> 00:01:55.156
+The OpenAI migration guide gives this pattern: typed arguments, light tests, and versions in git.
+
+24
+00:01:55.556 --> 00:01:59.335
+It also warns against prompts scattered inline across the codebase.
+
+25
+00:02:00.335 --> 00:02:02.196
+Now, where does the picture break?
+
+26
+00:02:02.896 --> 00:02:07.130
+An S Q L statement gives the same result every time for the same values.
+
+27
+00:02:07.530 --> 00:02:13.366
+A prompt can give a different answer on the next run. So you test it with a pass rate, never one run.
+
+28
+00:02:13.766 --> 00:02:22.286
+And two Python traps wait. String format reads J S O N braces as slots. Template reads a dollar sign as a slot.
+
+29
+00:02:23.286 --> 00:02:27.337
+So, back to the question. Is one changed word a code change?
+
+30
+00:02:28.037 --> 00:02:31.621
+Yes. It can break behavior as surely as a code change.
+
+31
+00:02:32.121 --> 00:02:37.129
+So give each prompt a builder, a version and a hash, and review it like code.
+
+32
+00:02:37.529 --> 00:02:41.041
+Next, we look at template files, and how to fill their slots safely.
+

@@ -1,0 +1,86 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.634
+Controls that hold, and the image that leaks data. No single control stops injection, so you stack several.
+
+2
+00:00:08.134 --> 00:00:10.807
+But which of them still hold when the model is fooled?
+
+3
+00:00:11.807 --> 00:00:23.025
+The O WASP list for model apps gives seven mitigations. Constrain the model in the system prompt. Check output formats with plain code. Filter inputs and outputs.
+
+4
+00:00:23.425 --> 00:00:34.212
+Give each part least privilege: only the access it needs. Require human approval for risky actions. Separate and label untrusted content. And test with adversarial attacks.
+
+5
+00:00:35.212 --> 00:00:40.592
+They are not equal. Which ones still hold when the model is fooled? Make a guess.
+
+6
+00:00:42.892 --> 00:00:54.717
+Only the ones that plain code enforces: format checks, least privilege, and human approval. The prompt, the filters and the labels make attacks harder. A clever attack still gets through.
+
+7
+00:00:55.717 --> 00:01:05.018
+Back to the bank. A training course makes a scam call harder. But a limit on transfers and a second sign-off hold even when the new employee believes the caller.
+
+8
+00:01:05.518 --> 00:01:11.774
+Now map it. The course is the system prompt. The limit and the sign-off are rules in code.
+
+9
+00:01:12.774 --> 00:01:21.230
+The tool gate script builds on that second group. Each route gets only the tools it needs. The F A Q route cannot schedule payments at all.
+
+10
+00:01:21.630 --> 00:01:34.799
+A payment must name a payee of the user, and stay under a limit. A person approves every payment, in code the model cannot skip. And links and images in replies must point to your own help domain.
+
+11
+00:01:35.799 --> 00:01:48.426
+Real products show why. Public web forms brought hidden instructions into agents from Copilot Studio and Agentforce, and data got out. So label every form field and email as untrusted input.
+
+12
+00:01:48.826 --> 00:01:58.752
+A hidden line in one email made the A I in Superhuman, an email app, send other emails to an attacker. So allow only your own domains for links and images.
+
+13
+00:01:59.152 --> 00:02:09.174
+Forcepoint, a security company, found real attack text that tries to force a payment of five thousand dollars. So put a human approval on every payment, in code.
+
+14
+00:02:10.174 --> 00:02:20.237
+The image trick is the classic way data gets out. First, the model writes a Markdown image, and its address carries stolen data, such as the last four digits of a card.
+
+15
+00:02:20.637 --> 00:02:28.332
+Second, the chat app of the user loads the image. Third, the server of the attacker logs the address. Nobody clicks anything.
+
+16
+00:02:29.332 --> 00:02:35.058
+You allow images from only one outside domain. Is that safe now? Make a guess.
+
+17
+00:02:37.358 --> 00:02:48.703
+Not always. In the Superhuman case, the domain on the list was Google Forms. Anyone can make a form there, and collect what arrives. So the list holds only domains that you control.
+
+18
+00:02:49.703 --> 00:02:55.985
+The output filter removes any address outside your help domain, even one that starts with two slashes.
+
+19
+00:02:56.385 --> 00:03:07.033
+A browser adds the scheme by itself, so two slashes and a host make a full address. A real leak, in a note from the Cloud Security Alliance, used exactly that form.
+
+20
+00:03:08.033 --> 00:03:17.203
+So stack the layers, but trust the ones in code: least privilege, limits, and human approval. And allow only your own domains for links and images.
+
+21
+00:03:17.603 --> 00:03:20.670
+Next: jailbreaks, prompt leaks, and red teaming.
+

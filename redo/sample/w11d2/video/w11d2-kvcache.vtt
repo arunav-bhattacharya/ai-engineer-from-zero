@@ -1,0 +1,86 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:10.043
+The weights fit, with room left for the cache. Now the part that catches most people. A five gigabyte model runs fine on a sixteen gigabyte laptop.
+
+2
+00:00:10.443 --> 00:00:18.129
+You raise the context for a long contract, and everything slows to a crawl. The weights did not grow. So what grew?
+
+3
+00:00:19.129 --> 00:00:26.945
+You know this from databases. The data files sit on disk. Each open connection holds some memory while it works on a query.
+
+4
+00:00:27.345 --> 00:00:37.911
+A big data file can fit, and too many busy connections can still run you out of memory. Map it. The weights are the data files. The KV cache is the memory of a connection.
+
+5
+00:00:38.911 --> 00:00:46.570
+A model is a stack of layers. In each layer, every token looks back at the tokens before it. This look back is attention.
+
+6
+00:00:46.970 --> 00:00:56.489
+To do this, the layer turns every token into two lists of numbers, a key and a value. They never change, so the model saves them. This store is the KV cache.
+
+7
+00:00:56.889 --> 00:01:05.345
+Without it, token one thousand and one means work through the first thousand tokens again. With it, the model makes only the new key and value, and looks up the rest.
+
+8
+00:01:06.345 --> 00:01:14.273
+The obvious guess: a few numbers per token, so the cache stays small next to the weights. Check the guess with the formula from Hugging Face.
+
+9
+00:01:14.673 --> 00:01:21.868
+Two, times tokens, times layers, times heads, times head size. The two is one key plus one value.
+
+10
+00:01:22.268 --> 00:01:30.244
+Take an example eight B shape in sixteen bits: thirty-two layers, eight key value heads, and a head size of one hundred and twenty-eight.
+
+11
+00:01:31.244 --> 00:01:41.371
+Per token, about one hundred and thirty-one kilobytes. At about four thousand tokens, half a gigabyte. At about thirty-three thousand tokens, four point three gigabytes.
+
+12
+00:01:41.771 --> 00:01:47.447
+Pause and guess. At about one hundred and thirty-one thousand tokens, how big is the cache?
+
+13
+00:01:49.747 --> 00:01:56.451
+About seventeen gigabytes. Far more than the five gigabytes of four bit weights. The guess broke.
+
+14
+00:01:57.451 --> 00:02:05.906
+And here the database picture breaks. The memory of a connection stays fairly flat. A KV cache grows with every token that the request reads.
+
+15
+00:02:06.306 --> 00:02:16.801
+Parallel requests multiply it, because each request keeps its own cache. The Ollama F A Q says that the memory you need scales with parallel requests times context length.
+
+16
+00:02:17.801 --> 00:02:27.508
+Now the small default context of Ollama makes sense. On machines with under twenty-four gigabytes of G P U memory, the default window is about four thousand tokens.
+
+17
+00:02:28.008 --> 00:02:36.517
+So the cache stays small. And Ollama cuts text beyond the window with no error. A long document can be half ignored, and nothing tells you.
+
+18
+00:02:37.517 --> 00:02:43.750
+So when you need more context, raise it on purpose, in the Ollama settings or in the options of a request.
+
+19
+00:02:44.150 --> 00:02:47.480
+And add the cache to the weights before you pick a model.
+
+20
+00:02:48.480 --> 00:02:59.812
+So, what grew? The KV cache: one key and one value per token, per layer. It grows in a straight line with the context, and with each parallel request.
+
+21
+00:03:00.212 --> 00:03:07.298
+Weights plus cache must fit. Next, a few settings decide how Ollama loads the model, and who else can reach it.
+

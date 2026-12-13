@@ -1,0 +1,130 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.760
+A customer asks your bot: I was late once. Can you waive the fee?
+
+2
+00:00:05.460 --> 00:00:11.179
+Your fee policy says yes, once a year, with autopay. The bot says no, with full confidence.
+
+3
+00:00:11.579 --> 00:00:17.454
+The policy sits in your docs folder. So why did the model not read it? Pause, and make a guess.
+
+4
+00:00:19.754 --> 00:00:24.812
+Many people think that the model looks things up on its own. By default, it does not.
+
+5
+00:00:25.212 --> 00:00:30.913
+It learned from public text, up to a knowledge cutoff. Your fee policy was never part of that text.
+
+6
+00:00:31.413 --> 00:00:35.235
+So it rebuilds a likely answer from the blurry memory in its weights.
+
+7
+00:00:35.635 --> 00:00:38.509
+The model can only read what your app puts in the request.
+
+8
+00:00:39.509 --> 00:00:45.487
+Back to our brilliant new hire with no memory. They read a huge library, but never your fee policy.
+
+9
+00:00:45.887 --> 00:00:50.200
+Ask them about the late fee, and they guess from a general sense of how fees work.
+
+10
+00:00:50.700 --> 00:00:55.634
+So you hand them the right binder, open at the right page. Now they answer from the rule.
+
+11
+00:00:56.034 --> 00:01:02.996
+Map it. The binder is the text in the context window. The new hire stays the same. Only what they read changes.
+
+12
+00:01:03.996 --> 00:01:08.703
+This idea has a name: RAG, short for retrieval augmented generation.
+
+13
+00:01:09.103 --> 00:01:12.746
+Retrieval: search your documents for the passages that match the question.
+
+14
+00:01:13.146 --> 00:01:18.732
+Augmented: add those passages to the prompt. Generation: the model writes the answer from them.
+
+15
+00:01:19.132 --> 00:01:23.835
+Karpathy puts it well: knowledge in the weights is fuzzy, and text in the context is sharp.
+
+16
+00:01:24.835 --> 00:01:29.670
+So how does your app find the right page? Ahead of time, it builds an index.
+
+17
+00:01:30.070 --> 00:01:33.394
+It splits your documents into chunks of a few hundred tokens.
+
+18
+00:01:33.794 --> 00:01:40.383
+It turns each chunk into an embedding, a list of numbers for its meaning, and stores both in a vector database.
+
+19
+00:01:40.783 --> 00:01:46.047
+Why split into chunks? One embedding for a whole document blurs all its topics together.
+
+20
+00:01:47.047 --> 00:01:52.147
+Now the question arrives. The app turns it into an embedding with the same model.
+
+21
+00:01:52.547 --> 00:01:59.878
+The database finds the closest chunks. The question never says waiver policy, and yet its meaning lands near the waiver chunk.
+
+22
+00:02:00.278 --> 00:02:06.619
+The app puts the top few chunks into the prompt, with a rule: answer only from these, and cite the chunk.
+
+23
+00:02:07.119 --> 00:02:10.163
+Now the bot says yes, and it cites the waiver chunk.
+
+24
+00:02:11.163 --> 00:02:13.872
+But simple RAG breaks in known ways.
+
+25
+00:02:14.272 --> 00:02:19.507
+If the search never finds the right chunk, the model answers from nothing, and guesses.
+
+26
+00:02:19.907 --> 00:02:25.679
+Exact strings, like error codes, match poorly by meaning. Keyword search catches them.
+
+27
+00:02:26.179 --> 00:02:30.821
+So when a RAG answer is wrong, look at what the search found before you touch the prompt.
+
+28
+00:02:31.221 --> 00:02:36.824
+And retrieved text is untrusted input. A document can hide instructions for the model.
+
+29
+00:02:37.824 --> 00:02:44.911
+So, back to the late fee. The model never looked anything up. Your app found the rule, and put it in front of the model.
+
+30
+00:02:45.311 --> 00:02:50.745
+When the policy changes, update the doc, and index it again. No retraining.
+
+31
+00:02:51.145 --> 00:02:53.465
+Look it up first. Then answer.
+
+32
+00:02:53.865 --> 00:02:57.133
+Next comes evals: how you know that the bot really works.
+

@@ -1,0 +1,90 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.505
+The owner of the first check that fails is the agent to fix. Now we look closer.
+
+2
+00:00:05.905 --> 00:00:10.994
+How does a trace show that first bad event, and which failures do teams of agents meet most often?
+
+3
+00:00:11.994 --> 00:00:20.588
+Every event in the trace names its agent and its kind, such as a route or a tool call. So a run that fails reads like a timeline.
+
+4
+00:00:20.988 --> 00:00:31.303
+Take the retry case. Event one: the coordinator routes a ticket to billing, to check the last payment and pay the bill again. The payment I D is gone.
+
+5
+00:00:31.703 --> 00:00:38.776
+Event two: billing finds every bill. Event three: after a yes, billing pays the next bill due.
+
+6
+00:00:39.776 --> 00:00:48.415
+Events two and three look wrong too. But each one only acted on the event before it. Fix the first bad event, and the rest follow.
+
+7
+00:00:49.415 --> 00:01:00.691
+Back to the flight review. A late warning, a wrong turn, a hard landing: the reviewers do not blame the landing. They find the first wrong call, because the rest only came after it.
+
+8
+00:01:01.091 --> 00:01:07.987
+Map it. The calls are the events of the trace, and the first wrong call names the crew member, as blame names an agent.
+
+9
+00:01:08.987 --> 00:01:19.687
+The blame function walks the checks in pipeline order. If routing or a handoff failed, look at the coordinator. If a tool path or the end state failed, look at billing.
+
+10
+00:01:20.087 --> 00:01:27.122
+If a fact is in no note, look at the workers. If the fact is in a note but not in the answer, look at the coordinator again.
+
+11
+00:01:28.122 --> 00:01:35.737
+Why not ask a model to find the owner? The Who and When study did that, on failure logs from one hundred twenty-seven teams of agents.
+
+12
+00:01:36.137 --> 00:01:40.774
+Pause, and make a guess. How often did the best method name the right agent?
+
+13
+00:01:43.074 --> 00:01:53.268
+Fifty-three point five percent of the time. And it found the exact step only fourteen point two percent of the time. A trace with structure makes blame cheap, for code and for you.
+
+14
+00:01:54.268 --> 00:02:04.681
+Now the failures themselves. The best-known study is MAST. Its authors read over sixteen hundred traces from seven frameworks, and they found fourteen failure modes in three groups.
+
+15
+00:02:05.081 --> 00:02:17.310
+System design issues, such as step repetition, the most common mode. Misalignment between agents, such as an agent that says one thing and does another. And task verification, such as no checks or weak checks.
+
+16
+00:02:18.310 --> 00:02:26.561
+The course team meets four of them. A ticket that drops the payment I D is information withholding. The same ticket twice is step repetition.
+
+17
+00:02:26.961 --> 00:02:34.804
+Work that goes back and forth with no end ignores the stop conditions. And a fee question that goes to billing disobeys the task.
+
+18
+00:02:35.204 --> 00:02:41.905
+One more failure has no MAST mode: a conflict between two writes to the state. LangGraph raises an error for it.
+
+19
+00:02:42.905 --> 00:02:51.105
+One result helps you choose fixes. Better prompts and an extra verification step gave at most fifteen point six percent more success.
+
+20
+00:02:51.605 --> 00:02:56.085
+So pair each prompt fix with a check in code, and keep that case in your test set.
+
+21
+00:02:57.085 --> 00:03:08.594
+So read the trace from the start, fix the first bad event, and let code walk the checks to name the owner. Know the common failures by name, and guard each one with code.
+
+22
+00:03:08.994 --> 00:03:14.144
+Next, the loop that turns a failure into a fix, and the gate that keeps it fixed.
+

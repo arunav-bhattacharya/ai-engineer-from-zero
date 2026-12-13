@@ -1,0 +1,146 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.764
+A support bot tells a customer, with full confidence, about a late fee rule that does not exist.
+
+2
+00:00:06.164 --> 00:00:10.608
+Later, a teammate pushes back on a correct answer, and the bot agrees with the teammate.
+
+3
+00:00:11.008 --> 00:00:15.239
+Where do habits like these come from? Nobody wrote them into the code.
+
+4
+00:00:15.639 --> 00:00:19.260
+They come from training. So let us see how a model gets trained.
+
+5
+00:00:20.260 --> 00:00:23.355
+Picture a student with a library and a small card.
+
+6
+00:00:23.755 --> 00:00:29.993
+The student covers the next word of a sentence with the card, guesses it, then lifts the card and checks.
+
+7
+00:00:30.393 --> 00:00:34.239
+Nobody grades the work. The book itself is the answer key.
+
+8
+00:00:34.739 --> 00:00:40.218
+Now map it. The library is the training text. The guess is the next-token odds.
+
+9
+00:00:40.618 --> 00:00:45.537
+The check is one training step. And whatever sticks in the head of the student is the weights.
+
+10
+00:00:46.537 --> 00:00:50.097
+Take one line of training text: your payment is due on the fifth.
+
+11
+00:00:50.497 --> 00:00:54.375
+Show the model the words your payment is, and ask for the next token.
+
+12
+00:00:54.775 --> 00:00:58.319
+It scores every token, and maybe gives the word due only ten percent.
+
+13
+00:00:58.719 --> 00:01:01.657
+Pause and guess. Who labeled the right answer?
+
+14
+00:01:03.957 --> 00:01:07.049
+Nobody. The right answer is right there in the text.
+
+15
+00:01:07.449 --> 00:01:12.179
+For every weight, training finds the tiny change that raises that ten percent, and makes it.
+
+16
+00:01:13.179 --> 00:01:19.241
+One step teaches almost nothing. So training repeats it at every position of trillions of tokens.
+
+17
+00:01:19.641 --> 00:01:23.039
+Slowly, the weights fill with grammar, facts and habits.
+
+18
+00:01:23.439 --> 00:01:26.564
+This is pre-training, the long and costly phase.
+
+19
+00:01:26.964 --> 00:01:33.928
+After it come shorter stages, called post-training. They turn the text predictor into an assistant that follows instructions.
+
+20
+00:01:34.928 --> 00:01:38.853
+This is the catch. Pre-training learns only what is in the data.
+
+21
+00:01:39.353 --> 00:01:45.400
+So the data mix decides what the model is good at: which kinds of text go in, and in what share.
+
+22
+00:01:45.800 --> 00:01:50.255
+Meta published its mix for Llama three. About half is general knowledge.
+
+23
+00:01:50.655 --> 00:01:55.125
+About a quarter is math and reasoning. About seventeen percent is code.
+
+24
+00:01:55.525 --> 00:01:58.523
+And about eight percent is text in other languages.
+
+25
+00:01:59.523 --> 00:02:01.722
+Three things follow from a mix like that.
+
+26
+00:02:02.122 --> 00:02:09.120
+First, a language with little data gets weaker answers. It also costs more tokens, as you saw in the tokens lesson.
+
+27
+00:02:09.520 --> 00:02:15.836
+Second, domain models, such as code or medical models, get far more text from their domain.
+
+28
+00:02:16.236 --> 00:02:21.752
+Third, the model knows nothing after its data cutoff, the date where its training text ends.
+
+29
+00:02:22.752 --> 00:02:26.455
+So a customer asks about a fee rule that your team wrote last month.
+
+30
+00:02:26.855 --> 00:02:31.446
+The easy fix is a bigger model. Surely a bigger model knows more?
+
+31
+00:02:32.146 --> 00:02:38.633
+It does not help. The rule was never in the library, and the model never saw your private documents either.
+
+32
+00:02:39.033 --> 00:02:43.827
+The model still predicts the next token, so it still writes a fluent answer.
+
+33
+00:02:44.227 --> 00:02:53.800
+That gap is why retrieval exists. Retrieval finds the right page of your documents and adds it to the prompt. We build it in the lesson called Why RAG.
+
+34
+00:02:54.800 --> 00:03:01.703
+So, the moral of the story. A model is a student that read a huge library, one covered word at a time.
+
+35
+00:03:02.103 --> 00:03:04.442
+The data decides what a model knows.
+
+36
+00:03:04.842 --> 00:03:09.297
+Next, we look at the architecture, which decides what the model costs to run.
+

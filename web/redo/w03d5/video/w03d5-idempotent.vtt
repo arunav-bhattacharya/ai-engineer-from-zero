@@ -1,0 +1,118 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.796
+A plain model call only turns text into text. A retry of it costs tokens, and nothing else.
+
+2
+00:00:07.296 --> 00:00:12.371
+So when can a retry of a model step cost you twice? Pause, and make a guess.
+
+3
+00:00:14.671 --> 00:00:19.792
+When the call sits inside a step with a side effect. A card charge. An email.
+
+4
+00:00:20.192 --> 00:00:26.068
+You already know the fix from payments. A retry is safe only if a second run of the action is harmless.
+
+5
+00:00:26.568 --> 00:00:31.882
+So you send a unique id with the action, an idempotency key. The receiver stores it.
+
+6
+00:00:32.282 --> 00:00:37.555
+If the same key arrives again, the receiver returns the first result. It does not act twice.
+
+7
+00:00:38.555 --> 00:00:44.282
+Back to the busy helpline. You call to cancel an order, and the line drops. Did the cancel go through?
+
+8
+00:00:44.982 --> 00:00:50.383
+You call again, and you give the order number. The agent finds it, and says: already done.
+
+9
+00:00:50.783 --> 00:00:58.774
+Map it. The order number is the idempotency key. The agent who checks the number is the receiver. And the second call is the retry.
+
+10
+00:00:59.774 --> 00:01:05.380
+The picture breaks in one place. The agent gives the same answer twice. A model does not.
+
+11
+00:01:05.780 --> 00:01:13.125
+Two tries give two different answers. So once you accept a reply, store it. Never generate it again when the step runs again.
+
+12
+00:01:13.525 --> 00:01:20.192
+And a timeout does not mean that the request failed. The model can finish anyway, and you still get the bill.
+
+13
+00:01:20.592 --> 00:01:28.719
+This course found no idempotency key header in the docs, for Claude Messages or Open A I Responses. So the key belongs on your own side effect.
+
+14
+00:01:29.719 --> 00:01:39.132
+Now a real shape. A nightly workflow reads each new dispute note, with fake data. A model labels the note, and then the workflow opens a case.
+
+15
+00:01:39.532 --> 00:01:47.377
+The first version does both in one Temporal Activity. Temporal saves the result of each Activity, and retries a failed one for you.
+
+16
+00:01:47.777 --> 00:01:56.109
+Say the case call times out. Temporal retries the whole Activity, so the model runs again. Another bill, and maybe a different label.
+
+17
+00:01:57.109 --> 00:02:03.131
+Split the step into two Activities. The model call changes nothing, so a retry of it is safe.
+
+18
+00:02:03.531 --> 00:02:11.632
+The case call is the only step that changes the world. The workflow records each result once, so a replay never calls the model again.
+
+19
+00:02:12.032 --> 00:02:19.655
+Give the case call a key that stays the same across retries. The workflow id plus the step name works, because it is fixed for this run.
+
+20
+00:02:20.655 --> 00:02:27.993
+Inside the model Activity, set the max retries of the S D K to zero. Temporal owns the retries now.
+
+21
+00:02:28.493 --> 00:02:38.103
+Then sort the errors. A four hundred, four oh one, four oh three, or a spend-cap four twenty-nine never recovers. Mark them as non-retryable.
+
+22
+00:02:38.503 --> 00:02:44.026
+This matters more than it looks. The default retry policy of Temporal retries with no limit.
+
+23
+00:02:44.426 --> 00:02:49.736
+A spend-cap four twenty-nine inside it retries until access resumes, at the start of next month.
+
+24
+00:02:50.736 --> 00:02:55.835
+Now walk a bad night through it. The model answers, and the workflow records the label.
+
+25
+00:02:56.335 --> 00:03:03.554
+Then the case call times out, after the case system created the case anyway. How many cases do you get? Make a guess.
+
+26
+00:03:05.854 --> 00:03:13.243
+One. Temporal retries only the case call, with the same key. The case system returns the case that it already made.
+
+27
+00:03:13.643 --> 00:03:16.952
+One label. One case. One model bill.
+
+28
+00:03:17.952 --> 00:03:19.698
+Retry the model call freely.
+
+29
+00:03:20.098 --> 00:03:22.929
+Give every side effect a key, so it happens once.
+

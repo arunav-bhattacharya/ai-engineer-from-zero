@@ -1,0 +1,90 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:10.642
+Say that you have three narrow tasks: intent labels, fields from receipts, and replies in the house tone. One model for all three, or three?
+
+2
+00:00:11.642 --> 00:00:22.242
+You have three ways. Multi task fine-tuning trains one model on all three tasks. But the tasks can pull against each other, and a change to one means a new run for all three.
+
+3
+00:00:22.642 --> 00:00:32.923
+Or train one adapter per task, on a shared base. An adapter is a small file of extra numbers on a frozen model. Each one trains, ships and rolls back on its own.
+
+4
+00:00:33.323 --> 00:00:36.763
+Or train separately, then merge the results into one model.
+
+5
+00:00:37.763 --> 00:00:46.858
+Back to the support agents. Every agent gets the same basic training. Then each queue, such as refunds or disputes, gets its own short practice on top.
+
+6
+00:00:47.258 --> 00:00:54.617
+Map it. The training that everyone shares is the frozen base. Each short practice is an adapter, and the base stays the same.
+
+7
+00:00:55.617 --> 00:01:05.489
+A merge needs no extra training. Task arithmetic adds up the change that each task made. Take one weight. The base has zero point five zero.
+
+8
+00:01:05.889 --> 00:01:15.351
+With the first task, it went up by zero point zero three. With the second, it went down by zero point zero two. Pause and guess. What does the merge store?
+
+9
+00:01:17.651 --> 00:01:26.166
+Zero point five one. Methods such as ties and dare first drop small or conflicting changes, so the tasks clash less.
+
+10
+00:01:27.166 --> 00:01:34.985
+A merge is cheap to try, but it can do worse at each task than the models it came from. So score every task on its own eval.
+
+11
+00:01:35.385 --> 00:01:43.423
+On a payments team, separate adapters are often the easiest to run. Each one has a version, its own eval and its own rollback.
+
+12
+00:01:44.423 --> 00:01:53.945
+Now, where do you train? The obvious answer: the platform that you rent. But in May twenty twenty-six, OpenAI began to close its self serve fine-tuning.
+
+13
+00:01:54.345 --> 00:01:58.715
+From December twenty twenty-six, no customer can create new jobs.
+
+14
+00:01:59.715 --> 00:02:08.221
+So hands-on fine-tuning mostly means open models. A full fine-tune of a seven B model needs over one hundred gigabytes of memory.
+
+15
+00:02:08.621 --> 00:02:15.735
+On a laptop, you train only a small adapter, with Lora. Q Lora also stores the frozen model in four bits.
+
+16
+00:02:16.135 --> 00:02:21.775
+You train with M L X on your Mac, or with the Hugging Face libraries on a rented G P U.
+
+17
+00:02:22.775 --> 00:02:34.802
+Last, vendor claims. Take Oumi, a company that sells fine-tuning. It wrote about a small Qwen model. Its training set: public banking questions with seventy-seven intents to pick from.
+
+18
+00:02:35.202 --> 00:02:45.246
+It claims eighty-eight point eight percent accuracy, above two large hosted models, at about one cent per thousand queries. Pause and guess. What do you check first?
+
+19
+00:02:47.546 --> 00:02:58.459
+The fine print. A second model graded the answers. And one prompt in the post says to fine-tune on the test set. So it is not clear that the test data was kept out of training.
+
+20
+00:02:58.859 --> 00:03:03.709
+The cost gap is believable. The accuracy gap needs your own held out check.
+
+21
+00:03:04.709 --> 00:03:14.089
+So: separate adapters, each with its own eval. Train on things that stay yours, because a vendor can withdraw what you rent. And check how each claim was scored.
+
+22
+00:03:14.489 --> 00:03:18.880
+Next, in Lora intuition, you see how a small adapter can change a big model.
+

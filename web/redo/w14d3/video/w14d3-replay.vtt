@@ -1,0 +1,134 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.340
+Your design now has a router, fixed flows, and one agent for the hard requests.
+
+2
+00:00:05.840 --> 00:00:12.692
+So the interviewer pushes on the agent path. The agent pays a bill, and the server restarts in the middle of the run.
+
+3
+00:00:13.092 --> 00:00:16.503
+How do you stop a second charge? Keep that question in mind.
+
+4
+00:00:17.503 --> 00:00:21.369
+Start with something that you know well: a retry in a payments API.
+
+5
+00:00:21.769 --> 00:00:27.832
+A client sends a payment, and the network drops the reply. So the client sends the same request again.
+
+6
+00:00:28.232 --> 00:00:35.622
+Both requests carry the same idempotency key. The API finds the first result and returns it. The customer pays once.
+
+7
+00:00:36.622 --> 00:00:43.927
+So try the obvious plan for the agent. Keep the state of the run in memory. After a restart, start the run again from the top.
+
+8
+00:00:44.327 --> 00:00:49.817
+The agent plans again, and reads the bill again. Then it calls the payment tool again.
+
+9
+00:00:50.217 --> 00:00:55.351
+Well. The first payment went through before the crash. Now the customer pays twice.
+
+10
+00:00:55.751 --> 00:00:59.881
+Memory goes away with the process. The run needs a record that stays.
+
+11
+00:01:00.881 --> 00:01:03.778
+Think of the hospital again, at a change of shift.
+
+12
+00:01:04.178 --> 00:01:08.256
+Each dose goes on the chart of the patient, with the time, as soon as the nurse gives it.
+
+13
+00:01:08.656 --> 00:01:13.597
+The next nurse reads the chart first, and skips every dose that the chart shows.
+
+14
+00:01:14.097 --> 00:01:23.334
+Now map it. The chart is the event history, the record of each finished step. The next nurse is the worker after the restart.
+
+15
+00:01:23.734 --> 00:01:33.208
+Where the picture breaks: a nurse can see the patient. A workflow cannot see if the payment in flight went through. So that step needs a key.
+
+16
+00:01:34.208 --> 00:01:39.017
+Shrink it to one step: schedule one payment, crash, then retry.
+
+17
+00:01:39.417 --> 00:01:47.746
+The lesson code builds the key from the Run ID and the Activity ID. The retry gets the same payment number, and one payment is stored.
+
+18
+00:01:48.246 --> 00:01:52.571
+Now change one thing. Add the attempt number to the key, to make each key unique.
+
+19
+00:01:52.971 --> 00:01:56.749
+Make a guess. After the retry, how many payments are stored?
+
+20
+00:01:59.049 --> 00:02:06.657
+Two. Temporal raises the attempt number on every retry, so the key changes. The payments API sees a new payment.
+
+21
+00:02:07.157 --> 00:02:09.701
+So a key must never include the attempt number.
+
+22
+00:02:10.701 --> 00:02:17.553
+This idea has a name: durable execution. The engine saves the progress of a run, step by step.
+
+23
+00:02:17.953 --> 00:02:26.060
+Temporal is an open source engine that does this. Each model call and each tool call is an Activity, with retries and timeouts.
+
+24
+00:02:26.460 --> 00:02:33.893
+After a restart, the workflow replays. It runs its code again, and reads the result of each finished step from the history.
+
+25
+00:02:34.293 --> 00:02:39.066
+Finished steps do not run again. The step in flight retries with the same key.
+
+26
+00:02:40.066 --> 00:02:41.393
+Three limits come with it.
+
+27
+00:02:41.793 --> 00:02:48.027
+First, the key protects you only if the payments API stores it and returns the first result. Check that.
+
+28
+00:02:48.427 --> 00:02:59.199
+Second, an approval step waits on a Signal: a message that you send into a workflow while it runs. The wait has a timeout, and silence ends in a timeout, never in an approval.
+
+29
+00:02:59.599 --> 00:03:07.049
+Third, an update must not break the runs in flight. Anthropic runs old and new versions side by side, and calls this a rainbow deployment.
+
+30
+00:03:08.049 --> 00:03:12.567
+So, back to the question. How do you stop a second charge after a restart?
+
+31
+00:03:13.267 --> 00:03:18.265
+The history skips each finished step, and the key turns the retry into the first result.
+
+32
+00:03:18.665 --> 00:03:22.592
+The moral: save every step, and key every write.
+
+33
+00:03:22.992 --> 00:03:27.814
+Next in this lesson: what the agent can touch, and the gateway in front of its tools.
+

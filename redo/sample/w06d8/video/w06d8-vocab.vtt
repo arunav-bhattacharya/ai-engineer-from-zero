@@ -1,0 +1,74 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.405
+Before you read the recipe of each kit, learn the words on its box. Each framework gives your five stages its own names.
+
+2
+00:00:08.405 --> 00:00:18.184
+LangChain got a rewrite for version one point zero, and version one point four point seven is current. The release notes call create agent the new standard for building agents.
+
+3
+00:00:18.584 --> 00:00:29.497
+An agent is a model that calls tools in a loop until a task is done, and a later lesson builds one. The notes call middleware the defining feature: hooks that run around each model call or tool call.
+
+4
+00:00:30.497 --> 00:00:39.010
+The code now lives in several packages. The langchain package holds create agent and the chat models, and langchain core holds the base types.
+
+5
+00:00:39.410 --> 00:00:47.590
+The text splitters have their own package, and each provider has an integration package. The old chains and retrievers moved out to langchain classic.
+
+6
+00:00:48.590 --> 00:00:58.326
+Many older tutorials join steps with a pipe, like prompt, pipe, model. That style is called L C E L, and it still ships in langchain core.
+
+7
+00:00:58.726 --> 00:01:04.949
+The version one docs build around create agent. So treat tutorials full of pipes as older.
+
+8
+00:01:05.949 --> 00:01:16.299
+Two sibling products share the name. LangGraph is the low-level orchestration framework, and create agent runs on it. LangSmith is the hosted platform for tracing and evals.
+
+9
+00:01:16.699 --> 00:01:29.099
+For RAG, the docs call your design two-step RAG, because retrieval always comes before generation. Agentic RAG, where an agent decides when to search, builds on the agents of that later lesson.
+
+10
+00:01:30.099 --> 00:01:41.062
+LlamaIndex puts its focus on getting your data into an LLM app. Its core package is at version zero point fourteen point twenty-five, so it is still before one point zero.
+
+11
+00:01:41.462 --> 00:01:52.000
+A Document is a container around any data source, here one markdown file. A Node is a chunk of a Document, and the guide calls it the atomic unit of data in LlamaIndex.
+
+12
+00:01:53.000 --> 00:02:03.710
+VectorStoreIndex embeds the nodes and stores the vectors. A retriever finds the closest nodes for a question, and a response synthesizer builds the prompt from the nodes and calls the model.
+
+13
+00:02:04.110 --> 00:02:09.330
+A query engine is a retriever plus a synthesizer, one flow from the question to the answer.
+
+14
+00:02:10.330 --> 00:02:24.233
+In meal kit words, a Document is the grocery bag, and a Node is one chopped ingredient. The index is the fridge where the ingredients wait, and the query engine is the recipe card that turns them into dinner.
+
+15
+00:02:25.233 --> 00:02:35.992
+A global Settings object holds the defaults, such as the model and the embedding model that every part uses. Workflows give you steps that react to events, marked with the step decorator.
+
+16
+00:02:36.392 --> 00:02:43.701
+The company also runs a hosted service, LlamaParse, which parses documents like PDFs. You do not need it for markdown files.
+
+17
+00:02:44.701 --> 00:02:56.190
+So LangChain one centers on create agent and middleware, with the old chains in langchain classic. LlamaIndex turns Documents into Nodes, indexes them, and answers through a query engine.
+
+18
+00:02:56.590 --> 00:03:00.423
+Next, we rebuild the bot in both, and we look at what the defaults hide.
+

@@ -1,0 +1,90 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:10.546
+How many cases do you need? Start small, and grow. Anthropic suggests twenty to fifty tasks to start, because early changes have big effects.
+
+2
+00:00:10.946 --> 00:00:17.135
+The set that runs in C I, the automatic test run on every change, often grows to a hundred cases or more.
+
+3
+00:00:18.135 --> 00:00:29.686
+Small sets have wide error bars. A confidence interval is the range where the true rate probably lies. A ninety-five percent interval holds the true rate about ninety-five times in a hundred.
+
+4
+00:00:30.086 --> 00:00:35.164
+The margin of error is half its width: how far the truth can sit on either side of what you measured.
+
+5
+00:00:36.164 --> 00:00:44.888
+Eugene Yan gives a worked case. Two hundred samples with a three percent defect rate give an interval of about zero point six to five point four percent.
+
+6
+00:00:45.288 --> 00:00:51.372
+That range crosses five percent. So you cannot claim that you are under a five percent target.
+
+7
+00:00:52.372 --> 00:01:00.318
+A quick formula shows why. The margin is about two times the square root of the rate, times one minus the rate, over the number of cases.
+
+8
+00:01:00.718 --> 00:01:05.619
+The cases sit under a square root. So four times the cases only halves the margin.
+
+9
+00:01:06.619 --> 00:01:13.796
+Now try a small suite. Twenty cases, and sixteen pass. The margin comes out at about zero point one eight.
+
+10
+00:01:14.296 --> 00:01:20.779
+So the truth can sit eighteen points either way. On twenty cases, you cannot tell eighty percent apart from ninety.
+
+11
+00:01:21.779 --> 00:01:29.548
+Error bars show noise. They do not show a set that you tuned by accident. Say that you tweak the prompt until every case passes.
+
+12
+00:01:30.048 --> 00:01:36.925
+Then the prompt can fit those cases only, like a student who memorizes the practice exam. A holdout set catches this.
+
+13
+00:01:37.925 --> 00:01:46.613
+Put about a fifth of your cases in a holdout file, and rarely look at them. Run the holdout before a release, and compare its pass rate with the main set.
+
+14
+00:01:47.013 --> 00:01:50.563
+A big gap means that your fixes help only the cases that you studied.
+
+15
+00:01:51.563 --> 00:01:59.465
+The QA team keeps its test accounts current. A new bug adds an account, and a changed rule updates the accounts in the same release.
+
+16
+00:01:59.965 --> 00:02:06.645
+So every bug that a user reports becomes a new case. When a doc changes, update its cases in the same pull request.
+
+17
+00:02:07.645 --> 00:02:16.845
+Test the test set too. Anthropic tells a story about CORE bench, a public test for AI agents. A model scored forty-two percent.
+
+18
+00:02:17.345 --> 00:02:23.808
+Then the team fixed bugs in the grader, and gave the model a less strict setup. The score went to ninety-five percent.
+
+19
+00:02:24.808 --> 00:02:34.604
+The file lint test set dot py catches the simple version before the bot runs. A linter is a script that checks files for simple mistakes.
+
+20
+00:02:35.004 --> 00:02:39.420
+This one finds a missing heading, or a fact that is not in its source.
+
+21
+00:02:40.420 --> 00:02:48.136
+So start with twenty to fifty cases, read the error bars, and keep a holdout. Then keep the set current, and test it too.
+
+22
+00:02:48.536 --> 00:02:53.048
+Next, in the Code checks lesson, code scores every answer against these cases.
+

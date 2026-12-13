@@ -1,0 +1,78 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.391
+The model chose to make two calls. Now, the setting that controls what it may choose. Its name is tool choice.
+
+2
+00:00:08.791 --> 00:00:10.936
+On Claude, tool choice has four options.
+
+3
+00:00:11.936 --> 00:00:19.485
+Auto: the model decides. This is the default when you pass tools. Any: the model must call some tool.
+
+4
+00:00:19.885 --> 00:00:26.071
+Tool: the model must call the one tool that you name. None: the model may not call tools.
+
+5
+00:00:27.071 --> 00:00:35.490
+Picture a teammate who copies a tool example from a popular tutorial. The code sets tool choice to any, so the model must call a tool.
+
+6
+00:00:35.890 --> 00:00:43.644
+It runs well for months. Then the team moves to Sonnet five point five, and every request fails with a four hundred.
+
+7
+00:00:44.644 --> 00:00:50.450
+The define tools page lists the models that return a four hundred error for any and for tool.
+
+8
+00:00:50.850 --> 00:00:57.680
+Opus five point five, Sonnet five point five, and every Fable and Mythos model since five point one.
+
+9
+00:00:58.680 --> 00:01:07.933
+Think of an old flag in a payment A P I. A new version of the A P I refuses that flag, so every old client that sends it gets a four hundred.
+
+10
+00:01:08.333 --> 00:01:16.326
+Map it. The flag is the forced call, and the new version is the newest models. The old clients are code from older tutorials.
+
+11
+00:01:17.326 --> 00:01:26.151
+Haiku five point five and Opus five still accept a forced call. But then the model skips its thinking, the hidden reasoning that it writes before it answers.
+
+12
+00:01:27.151 --> 00:01:34.993
+So use auto, and steer with the prompt. The docs suggest lines such as: always call a tool first before responding.
+
+13
+00:01:35.393 --> 00:01:42.750
+They also warn that with auto, the model can answer without the tool. So your code must handle a reply with no tool call.
+
+14
+00:01:43.750 --> 00:01:51.161
+Strict mode, set with strict true on the tool, makes the arguments always match your schema. It uses grammar constrained sampling.
+
+15
+00:01:51.561 --> 00:02:00.151
+The model writes one token at a time. At each step, strict mode removes every token that breaks the schema. So you get the number two, never the word.
+
+16
+00:02:01.151 --> 00:02:07.218
+Think of a bank form with boxes for digits. You cannot write the word two in the amount box.
+
+17
+00:02:07.718 --> 00:02:15.805
+But the box cannot tell you if the account is the right one. In the same way, a valid bill I D can still be the wrong bill.
+
+18
+00:02:16.805 --> 00:02:25.444
+Strict mode fixes the shape of the arguments. Your code still checks their meaning. So use auto, steer with the prompt, and turn on strict.
+
+19
+00:02:25.844 --> 00:02:30.205
+Next: the same round trip on OpenAI and on a local model.
+

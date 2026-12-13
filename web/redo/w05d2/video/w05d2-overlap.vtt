@@ -1,0 +1,150 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.056
+The folder of help docs is clean now, so we pick up the cutter. Take a twenty-page policy from the folder, about many things at once.
+
+2
+00:00:08.456 --> 00:00:16.001
+One vector for the whole policy looks simpler, because one search finds all of it. So first we see why the policy needs a cut.
+
+3
+00:00:17.001 --> 00:00:22.845
+The vector has the same length for one line or for twenty pages, such as seven hundred sixty-eight numbers.
+
+4
+00:00:23.245 --> 00:00:30.877
+Pack many topics into it, and each topic leaves only a faint trace. One vector for the whole policy is a blurry average.
+
+5
+00:00:31.377 --> 00:00:35.410
+So a question about one fee matches the whole policy weakly, or not at all.
+
+6
+00:00:35.809 --> 00:00:42.809
+Cut the policy into pieces, and each piece gets a sharp vector of its own. Now the fee question lands right next to the fee chunk.
+
+7
+00:00:43.809 --> 00:00:47.313
+Think of a recipe book, cut into index cards.
+
+8
+00:00:47.713 --> 00:00:53.756
+Cut every three hundred words, and one card holds the end of one recipe and the start of the next.
+
+9
+00:00:54.156 --> 00:01:00.878
+A card that is too small loses its subject. A card that says only bake for twenty minutes helps nobody.
+
+10
+00:01:01.378 --> 00:01:10.649
+Now map it, part by part. The book is the doc, and each card is a chunk. A cut every three hundred words is fixed-size chunking.
+
+11
+00:01:11.049 --> 00:01:17.689
+The picture breaks at one point. A cook can turn to the next card. The retriever and the model see each chunk alone.
+
+12
+00:01:18.689 --> 00:01:28.649
+So size pulls in two directions. Small chunks give sharp vectors that match narrow questions. They also keep the prompt short, so each answer costs less.
+
+13
+00:01:29.149 --> 00:01:34.936
+But a chunk that is too small loses its subject. It costs three dollars. What costs three dollars?
+
+14
+00:01:35.636 --> 00:01:41.847
+A chunk that is too large blurs several topics into one vector, and the prompt fills with text that nobody asked for.
+
+15
+00:01:42.347 --> 00:01:46.313
+So aim for the smallest piece that still answers one question on its own.
+
+16
+00:01:46.713 --> 00:02:00.281
+Embedding models also have an input limit. The Ollama page lists nomic-embed-text with a context of two thousand tokens. The model card on Hugging Face says eight thousand one hundred ninety-two tokens.
+
+17
+00:02:00.681 --> 00:02:07.356
+The two sources disagree, so keep chunks well under two thousand tokens. Text past the limit can be cut off.
+
+18
+00:02:08.356 --> 00:02:16.639
+The simplest cutter counts. It cuts every N words, or every N tokens. It works on any text, and it needs no structure.
+
+19
+00:02:17.139 --> 00:02:20.944
+But the cutter is blind. It has no idea where one topic ends.
+
+20
+00:02:21.344 --> 00:02:26.479
+Overlap patches the blind cuts. Each chunk repeats the last few words of the chunk before it.
+
+21
+00:02:26.879 --> 00:02:34.078
+Take a short disputes page, seventy-four words in two sections. Cut it into chunks of thirty words, with ten words of overlap.
+
+22
+00:02:34.478 --> 00:02:42.931
+Each new chunk starts twenty words after the last one, size minus overlap. The starts are zero, twenty, forty and sixty, so you get four chunks.
+
+23
+00:02:43.931 --> 00:02:49.485
+Overlap saves a sentence cut at a boundary. The sentence appears whole in at least one chunk.
+
+24
+00:02:49.985 --> 00:02:55.798
+Now read chunk three. It starts in the middle of the first section, and it runs into the second.
+
+25
+00:02:56.198 --> 00:03:03.597
+Its vector is a blend of two topics, so it matches neither question well. Overlap does not stop a blind cut from mixing topics.
+
+26
+00:03:04.597 --> 00:03:10.468
+How much does overlap help? A study by Chroma measured these settings, with a strong embedding model.
+
+27
+00:03:10.868 --> 00:03:17.550
+Recall is the share of the needed text that retrieval found. Precision is the share of the retrieved text that you needed.
+
+28
+00:03:17.950 --> 00:03:23.820
+Two hundred tokens with no overlap gave a recall of eighty-eight point one percent, and a precision of seven percent.
+
+29
+00:03:24.220 --> 00:03:33.630
+Eight hundred tokens with four hundred of overlap was an old Open A I default. It gave a recall of eighty-five point four percent, and a precision of one point five percent.
+
+30
+00:03:34.030 --> 00:03:39.842
+The big chunks with overlap found slightly less, and they carried far more text that nobody needed.
+
+31
+00:03:40.242 --> 00:03:46.375
+Overlap still has a use, because with a small embedding model, the same study needed overlap to reach high recall.
+
+32
+00:03:47.375 --> 00:03:56.044
+So where do you start? For question answering, try about two hundred fifty-six to five hundred twelve tokens, with about fifty tokens of overlap.
+
+33
+00:03:56.444 --> 00:04:06.071
+Quarkus Easy RAG uses three hundred tokens with thirty of overlap. The pg vector example of LangChain4j uses three hundred with fifty of overlap.
+
+34
+00:04:06.471 --> 00:04:10.509
+Treat these as first guesses. Then tune them with test questions.
+
+35
+00:04:11.509 --> 00:04:18.100
+So, back to the twenty-page policy. One vector for all of it is a blur, so you cut it into pieces.
+
+36
+00:04:18.500 --> 00:04:23.943
+Cut so that each vector is about one thing. And overlap saves sentences cut at the edges.
+
+37
+00:04:24.443 --> 00:04:30.955
+But a blind cut still mixes topics. Next, we cut at the headings of the document, and we give each chunk a header.
+

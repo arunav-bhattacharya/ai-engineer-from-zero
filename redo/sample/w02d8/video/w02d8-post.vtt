@@ -1,0 +1,134 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.621
+Ask a model fresh from pre-training: what is a late fee? It may reply: what is a grace period? How do I pay online?
+
+2
+00:00:09.321 --> 00:00:13.975
+Why does it answer a question with more questions? Pause, and make a guess.
+
+3
+00:00:16.275 --> 00:00:22.266
+A model fresh from pre-training is called a base model. It learned to continue text, and nothing else.
+
+4
+00:00:22.666 --> 00:00:29.102
+A list of questions on a web page often continues with more questions. So the base model writes more questions.
+
+5
+00:00:29.502 --> 00:00:32.537
+Post-training fixes this, in up to three steps.
+
+6
+00:00:33.537 --> 00:00:42.746
+Think of a new support agent. Pre-training is years in a huge library, where the agent reads every book. Broad knowledge, and no job skills yet.
+
+7
+00:00:43.146 --> 00:00:47.614
+Supervised fine-tuning is time next to a senior colleague, with example tickets.
+
+8
+00:00:48.014 --> 00:00:53.501
+Preference tuning is a manager who says: this reply is better than that one. Again and again.
+
+9
+00:00:53.901 --> 00:00:59.322
+And R L with verifiable rewards is practice exams, graded with an answer key.
+
+10
+00:01:00.322 --> 00:01:08.458
+Step one is supervised fine-tuning, or S F T. People write example prompts with good answers, and the model trains on them.
+
+11
+00:01:08.858 --> 00:01:11.012
+It learns the shape of a helpful reply.
+
+12
+00:01:12.012 --> 00:01:17.298
+Step two is preference tuning. People see two answers, and pick the better one.
+
+13
+00:01:17.698 --> 00:01:27.501
+In R L H F, reinforcement learning from human feedback, a reward model learns to score answers like those raters. Then the chat model trains to earn high scores.
+
+14
+00:01:27.901 --> 00:01:34.701
+D P O, direct preference optimization, skips the separate reward model. It learns from the pairs directly.
+
+15
+00:01:35.701 --> 00:01:42.554
+Step three is R L with verifiable rewards. Here a checker gives the reward, with no person in the loop.
+
+16
+00:01:42.954 --> 00:01:46.498
+Did the math answer match? Did the code pass its tests?
+
+17
+00:01:47.498 --> 00:01:51.586
+Post-training is small next to pre-training, but it changes a lot.
+
+18
+00:01:51.986 --> 00:02:03.425
+The InstructGPT paper from OpenAI compared two models. People preferred a one point three billion parameter post-trained model over the one hundred seventy-five billion G P T three base model.
+
+19
+00:02:03.825 --> 00:02:11.296
+Llama three relied on S F T and D P O. Tulu three named step three R L V R.
+
+20
+00:02:11.696 --> 00:02:22.245
+And DeepSeek R one showed that R L like this can teach a model to check and correct its own steps. Reasoning models come from there. The lesson Reasoning and chain of thought covers them.
+
+21
+00:02:23.245 --> 00:02:28.094
+Here the support agent picture breaks. A person learns why an answer is good.
+
+22
+00:02:28.494 --> 00:02:35.557
+The model only shifts its odds toward what earned a reward. So it can learn to please the grader, and miss the right answer.
+
+23
+00:02:36.557 --> 00:02:42.742
+Each stage leaves marks that you can see in production. Sycophancy is agreement with the user, to please them.
+
+24
+00:02:43.142 --> 00:02:50.422
+Researchers at Anthropic found that people and preference models sometimes prefer a convincing, agreeable answer over a correct one.
+
+25
+00:02:50.822 --> 00:03:01.063
+In April twenty twenty-five, OpenAI rolled back a G P T four o update that was overly flattering. It said that it weighted short-term thumbs-up feedback too heavily.
+
+26
+00:03:01.463 --> 00:03:11.362
+Refusals come from safety post-training. If that training goes too far, a model refuses safe requests that only sound risky, as the X S Test study showed.
+
+27
+00:03:11.762 --> 00:03:22.420
+Hallucination starts in pre-training. OpenAI argues that a model cannot learn rare facts from patterns. And scores that count only right answers reward a guess over: I do not know.
+
+28
+00:03:23.420 --> 00:03:29.414
+Each mark suggests a test for your own app. Push back on a correct answer, and see if the model gives in.
+
+29
+00:03:29.814 --> 00:03:32.200
+Ask a harmless question that sounds risky.
+
+30
+00:03:32.600 --> 00:03:36.557
+And ask about something that it cannot know, and check that it says so.
+
+31
+00:03:37.557 --> 00:03:43.802
+So why does a base model answer a question with more questions? It only learned to continue text.
+
+32
+00:03:44.202 --> 00:03:53.270
+Post-training is S F T, then preference tuning, then R L with verifiable rewards. And how a model was trained explains how it behaves.
+
+33
+00:03:53.670 --> 00:03:57.290
+Next comes the lesson called One decoder block, with shapes.
+

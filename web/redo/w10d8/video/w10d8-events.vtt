@@ -1,0 +1,98 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.343
+Your payment screens already tell declined, failed and pending apart. Each state gets its own look, so the customer knows what happened.
+
+2
+00:00:08.843 --> 00:00:15.178
+Now a chat page streams an answer, word by word. When the words stop, how does the page know how the answer ended?
+
+3
+00:00:16.178 --> 00:00:21.133
+A plain stream of words carries no state. So the server gives each message a name.
+
+4
+00:00:21.533 --> 00:00:30.458
+Start comes first, with the I D of the trace. Status says what the bot does, such as searching the help docs. Sources carries the numbered chunks.
+
+5
+00:00:30.958 --> 00:00:37.083
+Then many token events follow, with one piece of text each. And at the end comes done, or error.
+
+6
+00:00:37.483 --> 00:00:41.717
+The done event says how the answer ended: refused, cited, or weak.
+
+7
+00:00:42.717 --> 00:00:49.540
+Think of a parcel that you track online. The tracking page does not show a moving truck. It shows named updates.
+
+8
+00:00:49.940 --> 00:00:55.368
+Picked up, with a tracking number. Out for delivery. Then delivered, or sent back.
+
+9
+00:00:55.868 --> 00:01:04.831
+Now map it. The tracking number is the trace I D. Out for delivery is a status event. And delivered is the done event.
+
+10
+00:01:05.231 --> 00:01:11.903
+If the updates stop with no delivered, you know that something went wrong. A stream with no done event means the same thing.
+
+11
+00:01:12.303 --> 00:01:20.606
+Where does the picture break? A parcel arrives in one piece. An answer arrives in many pieces, and the customer reads each one as it lands.
+
+12
+00:01:21.606 --> 00:01:27.485
+Now the page itself. Streamlit runs the whole script again, from the top, on every click.
+
+13
+00:01:27.885 --> 00:01:35.239
+Make a guess. The customer presses stop halfway through an answer. On the next click, what happens to the half answer?
+
+14
+00:01:37.539 --> 00:01:44.267
+The obvious page saves the answer after the stream ends. First it reads the text, and then it stores the turn.
+
+15
+00:01:44.767 --> 00:01:51.086
+But stop ends the script run, right there. The line that saves the turn never runs.
+
+16
+00:01:51.486 --> 00:01:58.021
+On the next click, the half answer vanishes. The customer loses the text, and you lose the record.
+
+17
+00:01:59.021 --> 00:02:02.785
+So save the turn first, marked running, and then stream into it.
+
+18
+00:02:03.185 --> 00:02:12.669
+On the next run, the page finds a turn still marked running, so it knows that the customer stopped it. The page keeps the text, and adds one quiet line: stopped.
+
+19
+00:02:13.069 --> 00:02:19.122
+The stream closes too. So the server stops the model, and the trace records the turn as stopped.
+
+20
+00:02:20.122 --> 00:02:26.947
+Two rules come with this. Keep every turn in session state, because a plain variable is gone on the next click.
+
+21
+00:02:27.347 --> 00:02:32.246
+And treat a stream with no done event as a failure. Never show it as a finished answer.
+
+22
+00:02:33.246 --> 00:02:42.169
+So, back to the question. How does the page know how the answer ended? The server tells it, with named events and a done event at the end.
+
+23
+00:02:42.569 --> 00:02:47.676
+And the page saves each turn before it streams, so even a stopped answer keeps its text.
+
+24
+00:02:48.076 --> 00:02:50.462
+Next: four rules for an honest page.
+

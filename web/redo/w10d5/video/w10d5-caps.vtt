@@ -1,0 +1,70 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:10.719
+Budgets and caps, and how each one fails. One morning, the bill for last night is ten times the normal amount. Nobody touches the code. So where does the money go?
+
+2
+00:00:11.719 --> 00:00:23.527
+Costs run away in a few known ways. An agent gets stuck in a loop. A client retries on every error. Or one heavy user sends thousands of requests, or a script that pretends to be one.
+
+3
+00:00:23.927 --> 00:00:33.266
+O W A S P keeps a top ten list of risks for L L M apps. Number ten covers this, under the name unbounded consumption.
+
+4
+00:00:34.266 --> 00:00:44.665
+Back to the courier. A business account comes with limits. Each parcel has a weight limit. Each route has a limit on stops. And the account has a monthly spend limit.
+
+5
+00:00:45.165 --> 00:00:56.580
+Now map it. The weight limit is max tokens, per call. The limit on stops is a limit on agent turns and tool calls. The spend limit is your budget, per user and per account.
+
+6
+00:00:57.580 --> 00:01:03.715
+So put a cap at each level. Per call: max tokens, a cut-off and not a target.
+
+7
+00:01:04.115 --> 00:01:14.988
+Per agent run: a limit on loop turns and tool calls. Per user or key, per day: a budget, at a gateway or in your code. And per account: a spend limit at the provider.
+
+8
+00:01:15.988 --> 00:01:26.770
+Now check how each cap fails. The Lite L L M proxy sets a budget per key, per user or per team. Does that budget always hold? Make a guess.
+
+9
+00:01:29.070 --> 00:01:36.714
+Not always. Those budgets need a Postgres database. Without one, they fail open, and no limit applies at all.
+
+10
+00:01:37.714 --> 00:01:43.501
+On Claude, two caps fail in two ways. A spend limit that you set returns a four hundred.
+
+11
+00:01:43.901 --> 00:01:52.582
+The monthly spend cap of your usage tier returns a four twenty-nine. It has no retry-after header, and it keeps failing until access resumes.
+
+12
+00:01:53.582 --> 00:02:04.225
+So picture a client that retries every four twenty-nine. For a rate limit, a short wait helps. For a spend cap, every retry fails, and the loop runs until access resumes.
+
+13
+00:02:04.725 --> 00:02:09.416
+So never retry a spend cap in a loop. Read the error, stop, and tell a person.
+
+14
+00:02:10.416 --> 00:02:16.473
+Better still, alert before you hit the wall. The router script warns at eighty percent of the daily budget.
+
+15
+00:02:16.973 --> 00:02:25.281
+Then a person can decide: raise the limit, or find the leak. A loop, a retry storm or one heavy user shows up in the trace.
+
+16
+00:02:26.281 --> 00:02:36.740
+So, back to the bill. Cap tokens per call, turns per run, and spend per user and per account. Know how each cap fails, and alert at eighty percent.
+
+17
+00:02:37.140 --> 00:02:43.015
+Next, in Serving behind an A P I: what the client sees when a stream fails halfway.
+

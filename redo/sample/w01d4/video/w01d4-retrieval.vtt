@@ -1,0 +1,142 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.777
+In the open-book exam, a librarian finds the right pages. Now look inside the librarian.
+
+2
+00:00:06.177 --> 00:00:10.699
+A customer types: I was charged twice. When do I get my money back?
+
+3
+00:00:11.399 --> 00:00:16.904
+Your refund doc never says charged twice. It says: a duplicate payment is refunded.
+
+4
+00:00:17.404 --> 00:00:19.060
+So how does a search find that doc?
+
+5
+00:00:20.060 --> 00:00:22.424
+Start with the search that you know: keywords.
+
+6
+00:00:22.824 --> 00:00:28.148
+Search the docs for charged twice. The refund doc has none of those words, so it does not match.
+
+7
+00:00:28.548 --> 00:00:32.851
+Customers rarely use your words. So the wish is a search that matches what the words mean.
+
+8
+00:00:33.851 --> 00:00:37.082
+Think of a music app, and its list of songs like this one.
+
+9
+00:00:37.482 --> 00:00:46.365
+The app gives every song a few scores, such as energy, mood and tempo. Two songs with similar scores feel alike, even with different titles.
+
+10
+00:00:46.765 --> 00:00:54.992
+Map it. Each song is a chunk of your docs. Its scores are its embedding. The list of songs like this one holds the closest chunks.
+
+11
+00:00:55.392 --> 00:01:01.100
+A real embedding has seven hundred and sixty-eight scores. A model such as nomic embed text makes them.
+
+12
+00:01:02.100 --> 00:01:04.745
+The preparation happens before anyone asks.
+
+13
+00:01:05.145 --> 00:01:10.854
+Load the docs, and split each doc into chunks of a few hundred tokens, about one idea each.
+
+14
+00:01:11.254 --> 00:01:19.089
+Turn each chunk into an embedding. Store the chunk and its embedding in a vector database, such as Postgres with p g vector.
+
+15
+00:01:19.489 --> 00:01:24.756
+Why split? One set of scores for a thirty-page doc blurs all of its topics.
+
+16
+00:01:25.756 --> 00:01:31.673
+Now the question arrives. Embed it with the same model. It becomes one more list of scores.
+
+17
+00:01:32.073 --> 00:01:38.346
+Picture each list as an arrow. Closeness is usually cosine similarity, which compares the direction of two arrows.
+
+18
+00:01:38.746 --> 00:01:46.777
+Try it with two numbers per arrow. The question and the refund chunk point almost the same way. They score about zero point nine nine.
+
+19
+00:01:47.177 --> 00:01:51.511
+A fee chunk points another way. It scores about zero point two two.
+
+20
+00:01:52.511 --> 00:01:55.355
+Score every chunk against the question, and sort.
+
+21
+00:01:55.755 --> 00:02:03.000
+The refund doc never says charged twice. Does it still win? Pause, and make a guess.
+
+22
+00:02:05.300 --> 00:02:10.867
+It does. In the worked example, it scores zero point seven one, and comes first.
+
+23
+00:02:11.267 --> 00:02:13.143
+That is search by meaning.
+
+24
+00:02:14.143 --> 00:02:19.711
+Keep the top few. This number is called top K, and three to five is a common start.
+
+25
+00:02:20.111 --> 00:02:24.841
+Put those chunks and the question into one prompt, below your instructions.
+
+26
+00:02:25.341 --> 00:02:31.054
+Then tell the model to answer only from the chunks, or to say: I do not know.
+
+27
+00:02:32.054 --> 00:02:39.608
+Where does the song picture break? Embeddings capture how people use words. That is close to meaning, and still a different thing.
+
+28
+00:02:40.008 --> 00:02:44.648
+Good and bad appear in similar sentences, so their arrows can sit close together.
+
+29
+00:02:45.048 --> 00:02:53.682
+Chunk size is a trade-off. A big chunk brings noise, and costs tokens. A small chunk can lose the sentence that explains its rule.
+
+30
+00:02:54.082 --> 00:03:00.410
+Two small rules save hours. Never mix embedding models, because their vectors do not line up.
+
+31
+00:03:00.810 --> 00:03:09.210
+And remember the four K default from the lesson Calling a model from code. Five long chunks can overflow it, and Ollama cuts the overflow without a warning.
+
+32
+00:03:10.210 --> 00:03:14.481
+So how does the search find a refund doc that never says charged twice?
+
+33
+00:03:15.181 --> 00:03:20.212
+It compares directions. Embed the question, score every chunk, and keep the top few.
+
+34
+00:03:20.612 --> 00:03:24.669
+The librarian is a sort by closeness, with a cut after top K.
+
+35
+00:03:25.069 --> 00:03:27.963
+Next: what happens when the right page never arrives.
+

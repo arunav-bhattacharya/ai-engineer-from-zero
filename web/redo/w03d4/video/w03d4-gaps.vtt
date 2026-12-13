@@ -1,0 +1,94 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:09.165
+A support team for bill pay gets free-text dispute notes. These notes are fake. You want each note as a typed object, so code can route it.
+
+2
+00:00:09.565 --> 00:00:17.960
+You define the shape once, and messages dot parse returns a real object. Is the object right now? Pause, and make a guess.
+
+3
+00:00:20.260 --> 00:00:26.963
+The S D K sends the schema, and adds additional properties false for you. The shape is guaranteed.
+
+4
+00:00:27.463 --> 00:00:33.331
+But a schema fixes the shape, and only the shape. Four cases still reach your code.
+
+5
+00:00:34.331 --> 00:00:41.557
+One, a refusal. Claude returns H T T P two hundred, with the stop reason refusal.
+
+6
+00:00:41.957 --> 00:00:44.517
+You pay for it, and the text can miss the schema.
+
+7
+00:00:45.517 --> 00:00:51.446
+Two, truncation. Set max tokens to forty, and the JSON is cut off in the middle of a string.
+
+8
+00:00:51.846 --> 00:01:00.199
+Parse validates the reply the moment that it arrives. So it raises a validation error from the call itself, before you can look at the stop reason.
+
+9
+00:01:00.599 --> 00:01:04.773
+Catch it. The fix is a bigger budget, because the hidden thinking shares it.
+
+10
+00:01:05.773 --> 00:01:12.382
+Three, casing drift. Say the reply holds Fraud with a capital F, instead of fraud.
+
+11
+00:01:12.782 --> 00:01:18.772
+The Literal check rejects it. So a small validator lowercases the value before the check runs.
+
+12
+00:01:19.772 --> 00:01:25.310
+Four, a wrong value that passes the schema. The note says: my card was stolen and used.
+
+13
+00:01:25.810 --> 00:01:30.695
+But the model returns urgent: false. The shape is perfect, and the value is wrong.
+
+14
+00:01:31.095 --> 00:01:35.916
+No schema can catch that. A plain code rule can, and the rule wins over the model.
+
+15
+00:01:36.916 --> 00:01:41.164
+Think of a form filled in neatly, with a confident guess in one box.
+
+16
+00:01:41.564 --> 00:01:47.413
+The clerk checks that every box holds the right kind of thing. The clerk cannot know whether the amount is true.
+
+17
+00:01:47.813 --> 00:01:55.893
+Map it. The neat form is a valid object. The clerk is the schema. And the truth of each value is your job, in code.
+
+18
+00:01:56.893 --> 00:02:03.285
+So treat the parsed object like any other untrusted input. Check business rules in your own code.
+
+19
+00:02:03.685 --> 00:02:09.306
+The amount is above zero. The date is not in the past. The account exists.
+
+20
+00:02:09.706 --> 00:02:14.972
+Log the raw text next to the parsed object, so you can debug bad extractions later.
+
+21
+00:02:15.372 --> 00:02:19.805
+And never let a parsed amount move money without a rule or a human check.
+
+22
+00:02:20.805 --> 00:02:23.963
+A schema checks the shape. It never checks the truth.
+
+23
+00:02:24.363 --> 00:02:25.869
+Your code checks the values.
+

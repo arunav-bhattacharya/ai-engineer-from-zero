@@ -1,0 +1,142 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.227
+A teammate stops at your desk with one question. What happens between the moment I send a prompt and the moment its reply comes back?
+
+2
+00:00:08.927 --> 00:00:13.227
+You know every piece from this section: the tokens, the window, attention and the odds.
+
+3
+00:00:13.727 --> 00:00:18.816
+But can you tell it as one story, in order, with no notes? We try it now.
+
+4
+00:00:19.816 --> 00:00:23.902
+Start from something you already know: one request through a web service.
+
+5
+00:00:24.302 --> 00:00:33.286
+A parser reads the request. A size limit stops anything too big. A join pulls related data together. Then the service builds the response.
+
+6
+00:00:33.786 --> 00:00:39.838
+Now map it. The tokenizer is the parser. The context window is the size limit.
+
+7
+00:00:40.238 --> 00:00:45.083
+Attention is the join. And sampling builds the reply, one piece at a time.
+
+8
+00:00:45.483 --> 00:00:49.980
+Hold on to that picture. It breaks in one place, and the break is the interesting part.
+
+9
+00:00:50.980 --> 00:00:54.575
+Here is one pass with a fake question: when is my bill due?
+
+10
+00:00:55.275 --> 00:00:59.390
+The tokenizer splits it into about six tokens, each with an I D number.
+
+11
+00:00:59.790 --> 00:01:04.409
+Six tokens fit easily in a four thousand token window, with room for the reply.
+
+12
+00:01:04.809 --> 00:01:09.679
+Inside the model, attention links the word due back to the word bill, layer after layer.
+
+13
+00:01:10.079 --> 00:01:15.824
+At the last position, the model scores every possible next token. The word your gets the top score.
+
+14
+00:01:16.224 --> 00:01:19.944
+Sampling picks it. The model appends it, and goes around again.
+
+15
+00:01:20.944 --> 00:01:26.153
+Pause and guess. For a reply of twenty tokens, how many trips around the loop?
+
+16
+00:01:28.453 --> 00:01:34.982
+Twenty. One trip for every token. So replies stream onto the screen, piece by piece.
+
+17
+00:01:35.382 --> 00:01:40.541
+And here the analogy breaks. Your service returns the same response for the same request.
+
+18
+00:01:40.941 --> 00:01:47.516
+Sampling picks at random, weighted by the odds. So the same prompt can come back with a different reply.
+
+19
+00:01:48.516 --> 00:01:50.893
+Three more pieces sit beside the path.
+
+20
+00:01:51.293 --> 00:01:59.578
+Embeddings take a side path. A separate model turns text into vectors, so you can compare meaning instead of writing text.
+
+21
+00:01:59.978 --> 00:02:05.654
+And the model pick sets the numbers along the whole path, from the tokenizer to the price.
+
+22
+00:02:06.054 --> 00:02:14.221
+And behind it all, training set the weights. Pre-training on a data mix comes first, then post-training turns the model into an assistant.
+
+23
+00:02:15.221 --> 00:02:22.741
+Now let us use the whole path on one problem. A fake bill-pay help bot pastes all forty of its help pages into every call.
+
+24
+00:02:23.141 --> 00:02:30.981
+It moves to a newer Claude model at the same list price. The bill goes up by about thirty percent, and answers about late fees get worse.
+
+25
+00:02:31.381 --> 00:02:35.322
+The easy guess: the new model is worse. Check the tokens first.
+
+26
+00:02:35.722 --> 00:02:44.749
+The newer tokenizer makes about thirty percent more tokens for the same text. The same price per token, and more tokens. That explains the bill.
+
+27
+00:02:45.149 --> 00:02:52.639
+And with forty pages for one late-fee question, the right paragraph hides among dozens of wrong ones. Attention weight spreads thin.
+
+28
+00:02:53.039 --> 00:03:01.461
+The fix: split the pages into chunks, embed them once, and send only the three closest chunks. The tokens drop, and so does the noise.
+
+29
+00:03:02.461 --> 00:03:08.316
+Look at how that bug showed up. No error. The call succeeded, and the answer just got worse.
+
+30
+00:03:08.716 --> 00:03:17.400
+Several traps of this section fail that quietly. Ollama cuts a long prompt with no error. A long prompt thins the attention on a rule.
+
+31
+00:03:17.900 --> 00:03:24.684
+So here is the guardrail. When an answer looks wrong, measure the tokens first, and log the prompt tokens on every call.
+
+32
+00:03:25.684 --> 00:03:34.624
+So, the moral of the story. Text becomes tokens, tokens fill a window, attention mixes them, and the model samples the next token.
+
+33
+00:03:35.024 --> 00:03:38.951
+Every stop is one lesson, and every price and limit counts in tokens.
+
+34
+00:03:39.351 --> 00:03:45.994
+Behind the path, training set every weight, and each block keeps the shape of its numbers, so the blocks stack.
+
+35
+00:03:46.394 --> 00:03:51.967
+Next, in the lesson called Setup and first A P I call, you call a model from your own code.
+

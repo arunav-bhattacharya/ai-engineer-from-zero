@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:09.563
+So what if we freeze the recipe card, and train only a tiny patch beside it? How tiny can the patch be, and still change a big model?
+
+2
+00:00:10.563 --> 00:00:15.152
+Lora, short for low rank adaptation, keeps each weight matrix frozen.
+
+3
+00:00:15.552 --> 00:00:24.458
+Beside it, Lora adds two thin matrices: A and B. Their product has the same shape as the frozen matrix, and Lora adds it on top.
+
+4
+00:00:25.458 --> 00:00:32.626
+Take one matrix of four thousand and ninety-six by four thousand and ninety-six: about sixteen point eight million numbers.
+
+5
+00:00:33.026 --> 00:00:44.381
+Pick rank eight. Matrix A is eight by four thousand and ninety-six, and matrix B is four thousand and ninety-six by eight. Pause and guess. What share of the big matrix do they hold?
+
+6
+00:00:46.681 --> 00:00:50.308
+About sixty-five thousand numbers. Zero point four percent.
+
+7
+00:00:51.308 --> 00:01:01.035
+Shrink it to see why. Take a four by four change at rank one. Matrix B is one column: one, two, zero, minus one. Matrix A is one row.
+
+8
+00:01:01.435 --> 00:01:11.294
+Their product fills all sixteen cells. Row one is the row itself. Row two is twice the row. Row three is all zeros, and row four is the row times minus one.
+
+9
+00:01:11.694 --> 00:01:16.630
+Eight stored numbers describe sixteen, because every row is one pattern at a different scale.
+
+10
+00:01:17.630 --> 00:01:27.245
+So rank counts the independent patterns in a change. A rank eight patch mixes eight patterns. For a label set or a format, eight is often enough.
+
+11
+00:01:27.645 --> 00:01:41.590
+Training moves only the two thin matrices. Matrix A starts random, and matrix B starts as all zeros. So the patch begins as no change at all, and training slowly grows it into a small, useful one.
+
+12
+00:01:42.590 --> 00:01:50.418
+Back to the recipe card. Lora is a sticky note on the card. The card stays the same, and the note is small.
+
+13
+00:01:50.818 --> 00:02:00.814
+After training, you have that note: an adapter file. Its size depends on the rank and the layers. Build: small fine-tune makes one of about sixty-seven megabytes.
+
+14
+00:02:01.814 --> 00:02:09.519
+You can use it in two ways. Merge it: copy the note into the card one time. The result is a normal model, with no extra latency.
+
+15
+00:02:09.919 --> 00:02:17.912
+Or keep it separate. One card stays in memory, and many notes sit beside it. The server picks a note for each request.
+
+16
+00:02:18.312 --> 00:02:29.248
+Each layer then does one small extra multiply per token, so separate notes cost a little time. In return, fifty customers get fifty fine-tunes, without fifty copies of the model.
+
+17
+00:02:30.248 --> 00:02:38.755
+Now a shortcut: train the note on one base, and serve it on another base of the same shape. The loader checks only the shapes.
+
+18
+00:02:39.255 --> 00:02:53.357
+So it loads with no error, and its behavior is unpredictable. Here the analogy breaks. A note is exact and readable. An adapter is a learned blur of numbers, and it works only on its exact base.
+
+19
+00:02:54.357 --> 00:03:01.569
+So train and serve an adapter on the exact same base. Merge it for one model, or keep it separate for many.
+
+20
+00:03:01.969 --> 00:03:11.926
+The moral: a thin patch of two small matrices can change a big model, because the change that a task needs is simple. Next, Q Lora shrinks the frozen card too.
+

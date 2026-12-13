@@ -1,0 +1,122 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.712
+Two support notes. One says: payment went through. The other says: payment did not go through.
+
+2
+00:00:07.112 --> 00:00:13.450
+Opposite facts. Does an embedding model put them far apart? Pause, and make a guess.
+
+3
+00:00:15.750 --> 00:00:23.078
+First, the good news. Embeddings turn fuzzy questions about meaning into plain math, and you can run that math at scale.
+
+4
+00:00:23.478 --> 00:00:27.953
+Each use asks one question: which stored vectors are closest to this one?
+
+5
+00:00:28.953 --> 00:00:40.984
+Search by meaning. Embed your docs once, embed each question, and return the closest docs. That search is the heart of R A G, short for retrieval-augmented generation.
+
+6
+00:00:41.384 --> 00:00:46.746
+Duplicate tickets. Find support tickets that describe the same problem in different words.
+
+7
+00:00:47.146 --> 00:00:52.464
+Topics. Group customer feedback into topics, with no rules that you write by hand.
+
+8
+00:00:52.864 --> 00:00:59.629
+Labels. Label new text by its nearest labeled examples. That is a simple kind of classification.
+
+9
+00:01:00.029 --> 00:01:04.517
+And the odd one out. A text far from everything else can be a new kind of problem.
+
+10
+00:01:05.517 --> 00:01:13.039
+Now the answer to the guess. No. The two notes can score very close. Negation is the classic trap.
+
+11
+00:01:13.439 --> 00:01:18.644
+Embeddings capture topic and tone well. They are weaker at logic and exact details.
+
+12
+00:01:19.044 --> 00:01:24.033
+Opposites, such as good and bad, can sit close too, because they appear in similar places.
+
+13
+00:01:24.433 --> 00:01:31.809
+Exact values blur. Notes about a fifty dollar refund and a five thousand dollar refund can look almost the same.
+
+14
+00:01:32.209 --> 00:01:37.907
+And a long text gets one vector for everything. So one detail inside it carries little weight.
+
+15
+00:01:38.907 --> 00:01:47.942
+Think of a library that shelves books by topic. A book on how to pass an exam and a book on why people fail exams sit on the same shelf.
+
+16
+00:01:48.342 --> 00:01:52.699
+The shelf knows the topic. It does not know the answer inside the book.
+
+17
+00:01:53.099 --> 00:02:03.935
+Map it. Each book is a text. The shelf is the neighborhood of its vector. The topic is what the embedding captures. And pass or fail is the logic that it misses.
+
+18
+00:02:04.335 --> 00:02:14.732
+The picture breaks at the labels. A librarian wrote the labels on the shelves. Nobody labels the neighborhoods of an embedding model. Close means only used in similar ways.
+
+19
+00:02:15.732 --> 00:02:19.316
+So treat a high score as a ranking hint, and not as proof.
+
+20
+00:02:19.716 --> 00:02:29.009
+One paper from twenty twenty-four even showed that cosine scores on some learned embeddings can be arbitrary. Its authors caution against cosine as a blind default.
+
+21
+00:02:30.009 --> 00:02:35.360
+Three habits keep you safe. First, embed questions and documents the way the model expects.
+
+22
+00:02:35.760 --> 00:02:45.601
+Nomic uses a search query prefix and a search document prefix. Voyage keeps a separate input type for each. A short question and a long answer are different kinds of text.
+
+23
+00:02:46.001 --> 00:02:53.601
+Second, use one model and version for all your vectors. A change of model means that you embed everything again, like a data migration.
+
+24
+00:02:54.001 --> 00:02:59.282
+Third, store the model name next to each vector. Then you always know which space it came from.
+
+25
+00:03:00.282 --> 00:03:05.461
+The common mistake is a fixed threshold, such as zero point eight, that came from a blog post.
+
+26
+00:03:05.861 --> 00:03:13.541
+Each embedding model spreads its scores in its own way. So the same cut-off can match everything with one model, and nothing with another.
+
+27
+00:03:13.941 --> 00:03:20.069
+Rank by score. And set any threshold with a test on twenty or thirty labeled pairs of your own.
+
+28
+00:03:21.069 --> 00:03:29.493
+So, payment went through, and payment did not go through. Far apart? No. They can score very close.
+
+29
+00:03:29.893 --> 00:03:38.870
+Embeddings rank each text by meaning, and close means used in similar ways. Treat a high score as a hint, and test your own cut-off.
+
+30
+00:03:39.270 --> 00:03:41.569
+Next comes the lesson on attention.
+

@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.294
+The coordinator reads the Agent Card first. Now the call itself. What comes back, and how do you follow a job that takes minutes?
+
+2
+00:00:09.294 --> 00:00:17.205
+Take one call, from start to end. The coordinator sends a message with one text part: is there a fee if I pay by debit card?
+
+3
+00:00:17.905 --> 00:00:28.610
+The help agent replies with a task, in the state working. At the end, the task is completed. It holds one artifact, with the answer as a text part, and its sources as a data part.
+
+4
+00:00:29.610 --> 00:00:41.787
+That call shows the four nouns of A two A. A message is one turn, with a role, an I D and a list of parts. A task is the unit of work, with an I D, a state and a history.
+
+5
+00:00:42.187 --> 00:00:50.926
+A part is one piece of content: text, raw bytes, a file link, or JSON data. And an artifact is an output of a task, made of parts.
+
+6
+00:00:51.926 --> 00:01:02.130
+Back to the contractor. You hand over a note: fix the leak under the sink. The contractor gives you a job number, and at the end you get the work, with a receipt and some photos.
+
+7
+00:01:02.530 --> 00:01:10.767
+Map it. The note is a message, and the job number is the task. The receipt and the photos are parts, and the work at the end is the artifact.
+
+8
+00:01:11.767 --> 00:01:23.278
+A task moves through states. Submitted, then working. Input required, when the agent needs more from you. Auth required, when it needs a credential or the approval of a person.
+
+9
+00:01:23.678 --> 00:01:27.323
+And four end states: failed, completed, rejected, and canceled.
+
+10
+00:01:28.323 --> 00:01:36.042
+Now the agent asks back: which card network do you mean? Pause, and make a guess. Which state is the task in?
+
+11
+00:01:38.342 --> 00:01:43.091
+Input required. The task waits for your next message, on the same task I D.
+
+12
+00:01:44.091 --> 00:01:54.327
+You get results in one of three ways. Wait: send message returns when the task ends or needs input. Stream: the connection stays open, and server-sent events deliver each change.
+
+13
+00:01:54.727 --> 00:02:02.287
+Or get a call: the agent posts a push notification to your webhook when the task changes. You can also poll with get task at any time.
+
+14
+00:02:03.287 --> 00:02:18.301
+Now the code. Google A D K has A two A built in. One helper turns an A D K agent into a web app that serves its card and its tasks. Another helper lets an A D K agent use a remote agent as a sub-agent.
+
+15
+00:02:19.301 --> 00:02:28.501
+Your help agent is plain Python, so you wrap it with the A two A Python S D K. An executor class receives each request, and it calls the agent.
+
+16
+00:02:28.901 --> 00:02:38.878
+A task updater then reports three things in order: the work started, here is the artifact, and the task is complete. The coordinator changes one import line, and nothing else.
+
+17
+00:02:39.878 --> 00:02:47.243
+The offline runs found three surprises. The server must send the task before any status update, or the client gets an error.
+
+18
+00:02:47.643 --> 00:02:58.969
+The default reply of A D K put the internal tool call of the agent in the task history. And a number inside a data part comes back as a float, so four arrives as four point oh.
+
+19
+00:02:59.969 --> 00:03:08.400
+So a message carries one turn, and a task carries the job and its state. Parts carry the content, and an artifact holds the result.
+
+20
+00:03:08.800 --> 00:03:11.789
+Next, what changes when the call crosses a network.
+

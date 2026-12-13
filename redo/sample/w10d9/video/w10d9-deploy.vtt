@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.768
+Deploy with no traffic, prove it, and roll back. A merge to main releases the bot. How do you know the new version works before users see it?
+
+2
+00:00:09.768 --> 00:00:19.252
+Back to the car. A dealer drives a new car on a private track before the customer gets the keys. And the old car waits in the garage, just in case.
+
+3
+00:00:19.752 --> 00:00:28.573
+Now map it. The private track is a revision with no traffic. The test drive is the smoke script. And the old car is the old revision.
+
+4
+00:00:29.573 --> 00:00:39.090
+On a merge, the deploy workflow builds the search index with OpenAI embeddings. The service has no Ollama, and the index must match the model it searches with.
+
+5
+00:00:39.590 --> 00:00:45.107
+Then it builds the image once, tags it with the commit I D, and pushes it to two registries.
+
+6
+00:00:46.107 --> 00:00:55.400
+Next, it deploys a new revision with no traffic, and the tag candidate. The candidate gets its own U R L, while users still see the old revision.
+
+7
+00:00:55.800 --> 00:01:05.910
+The smoke script asks it real questions, such as a known fact and an off-topic one. When it passes, all traffic moves, and the script runs again on the live U R L.
+
+8
+00:01:06.310 --> 00:01:09.454
+If that check fails, traffic goes back to the old revision.
+
+9
+00:01:10.454 --> 00:01:13.901
+Does a rollback run the health checks again? Make a guess.
+
+10
+00:01:16.201 --> 00:01:27.217
+No. A rollback moves traffic at once, without new health checks. And after a split, later deploys keep the split, until you send all traffic to the latest revision.
+
+11
+00:01:27.717 --> 00:01:32.812
+So create the service by hand first, to give the first rollback an old revision.
+
+12
+00:01:33.812 --> 00:01:44.890
+One Mac trap. Cloud Run runs only images for Linux on A M D sixty-four. A plain docker build on your M two Mac makes an A R M image, and Cloud Run rejects it.
+
+13
+00:01:45.390 --> 00:01:50.788
+So the workflow sets the platform, and by hand you pass the same platform to docker buildx.
+
+14
+00:01:51.788 --> 00:02:06.423
+A pipeline protects you only if what you test is what you ship. So pin every layer. The lock file pins every package. The image tag is the commit I D, and Cloud Run turns it into a digest, a fingerprint of the exact image.
+
+15
+00:02:06.823 --> 00:02:20.714
+And the code pins each model I D. From the four point six generation on, a Claude model I D names one snapshot that never changes. Even so, a model can drift a little after infrastructure updates, and the nightly run is how you notice.
+
+16
+00:02:21.714 --> 00:02:29.619
+A new model or a big prompt change deserves a slow rollout. Offline first: run the full suite and the holdout set.
+
+17
+00:02:30.119 --> 00:02:40.950
+Then shadow: the new version answers a copy of real questions, and users see only the old answers. Then canary: the new revision gets a small share of traffic, such as ten percent.
+
+18
+00:02:41.350 --> 00:02:47.400
+Watch the thumbs and stops, and the errors and cost. Then send it all traffic, or roll back.
+
+19
+00:02:48.400 --> 00:02:58.606
+So deploy with no traffic, prove it, then move the traffic, and keep the old revision for a rollback. Pin every layer, and roll out new models slowly.
+
+20
+00:02:59.006 --> 00:03:03.423
+Next, in User feedback: what users tell you, and what they do.
+

@@ -1,0 +1,78 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.225
+The first step for the chef is the shopping, and the first stage of RAG is ingest. Chunking decides what search can find.
+
+2
+00:00:07.625 --> 00:00:12.739
+If the answer is cut in half, or buried in a huge chunk, no search method ranks it well.
+
+3
+00:00:13.739 --> 00:00:23.771
+One chunk ends with: AutoPay runs two days before the due date. The next chunk starts with: or the business day before. The thought is split in two.
+
+4
+00:00:24.171 --> 00:00:34.830
+Another chunk says: turn it off three days before. That chunk never names AutoPay. A third chunk covers five topics, so its vector matches none of them strongly.
+
+5
+00:00:35.830 --> 00:00:44.880
+The chunker from the lesson on loading and chunking docs avoids most of this. It splits on headings, and it puts the title and the heading in front of every chunk.
+
+6
+00:00:45.280 --> 00:00:51.448
+Still, read twenty random chunks on their own. If one makes no sense alone, the model struggles with it too.
+
+7
+00:00:52.448 --> 00:01:03.814
+Fees and cutoff times often live in tables. Split a table by rows, and each row loses its header. Debit card, three, same day, alone does not say that three is a fee in dollars.
+
+8
+00:01:04.214 --> 00:01:14.478
+Three fixes help. Keep small tables whole, or repeat the headers in every piece. Or turn each row into a sentence: payment method, debit card, fee, three dollars.
+
+9
+00:01:15.478 --> 00:01:27.095
+PDFs add more trouble, because they mix text, tables and images. A scanned PDF has no text at all until you run O C R, software that reads the letters in an image.
+
+10
+00:01:27.595 --> 00:01:30.235
+So look at what your loader extracted before you blame search.
+
+11
+00:01:31.235 --> 00:01:41.332
+The bot only knows what is in the index, as of the last rebuild. A missing doc needs a refusal, but sometimes the bot stitches an answer from nearby chunks instead.
+
+12
+00:01:41.732 --> 00:01:48.262
+Gate one catches some of these. Log every refusal, because those questions are your list of docs to write.
+
+13
+00:01:49.262 --> 00:01:59.397
+Stale data is worse. Say the cutoff moved from eight P M to six P M, and both versions are now in the index. Two versions of one fact give random answers.
+
+14
+00:01:59.797 --> 00:02:12.439
+In the kitchen, two copies of one recipe sit on the shelf, and one copy has the old oven time. The copy that the cook grabs first decides dinner. In the index, the chunk that ranks higher that day wins.
+
+15
+00:02:13.439 --> 00:02:24.562
+A benchmark of messy company knowledge, EnterpriseRAG-Bench, tests this directly. Its question types include near-duplicate docs, conflicting information, and questions whose answer is absent.
+
+16
+00:02:25.562 --> 00:02:38.439
+The fixes are ordinary data hygiene. Rebuild or update the index whenever a doc changes, and delete the chunks of removed docs. Keep one source per fact, so retire the old page, and do not add a new one beside it.
+
+17
+00:02:38.839 --> 00:02:49.371
+Store a version or an effective date on each chunk, and filter on it. Get facts that change by the minute, like a balance, from a live system. A later lesson does this with tools.
+
+18
+00:02:50.371 --> 00:03:00.527
+So read your chunks, and keep tables whole. Missing docs need refusals. And keep one fresh source for each fact, because stale duplicates give random answers.
+
+19
+00:03:00.927 --> 00:03:03.920
+Next, we look at questions that need two chunks at once.
+

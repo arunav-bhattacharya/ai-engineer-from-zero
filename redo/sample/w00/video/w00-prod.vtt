@@ -1,0 +1,114 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:02.602
+Your demo works, and the team loves it.
+
+2
+00:00:03.102 --> 00:00:07.374
+Then the feature goes live, and a hundred thousand calls a day arrive.
+
+3
+00:00:07.774 --> 00:00:11.126
+What changes? Pause, and make a guess.
+
+4
+00:00:13.426 --> 00:00:19.995
+Start with what you know. You already run services in production, and this part looks most like your current job.
+
+5
+00:00:20.395 --> 00:00:24.780
+Think of it as five dials: cost, speed, tracing, guardrails, and security.
+
+6
+00:00:25.780 --> 00:00:30.816
+Cost comes from tokens, in and out. Take one busy feature, with example prices.
+
+7
+00:00:31.216 --> 00:00:36.286
+A hundred thousand calls a day, each with two thousand tokens in and three hundred out.
+
+8
+00:00:36.686 --> 00:00:42.172
+At two dollars per million tokens in and ten dollars out, that comes to seven hundred dollars a day.
+
+9
+00:00:42.572 --> 00:00:51.291
+A cheap model at ten cents and fifty cents costs thirty-five dollars. Model routing uses that gap: easy requests go to the cheap model.
+
+10
+00:00:52.291 --> 00:00:57.419
+Speed has two parts: the wait for the first token, then the time to write the rest.
+
+11
+00:00:57.819 --> 00:01:02.851
+Streaming makes the wait feel shorter. Shorter output and smaller models are faster.
+
+12
+00:01:03.851 --> 00:01:12.789
+Next, tracing. A trace records each step of one request: the prompt, the chunks that search found, the tool calls, and the reply.
+
+13
+00:01:13.189 --> 00:01:20.291
+When a user says the bot was wrong, the trace shows you why. One jason line per step, in a file, is enough to start.
+
+14
+00:01:21.291 --> 00:01:24.671
+Picture our new hire, now with real customers.
+
+15
+00:01:25.071 --> 00:01:30.188
+They get a badge that opens only some doors, a budget, and an audit log of every request.
+
+16
+00:01:30.588 --> 00:01:40.427
+Map it. The badge is least privilege: each tool gets only the power that it needs. The budget is your cost cap. The audit log is your traces.
+
+17
+00:01:41.427 --> 00:01:45.302
+Guardrails are checks in your own code, before and after the model.
+
+18
+00:01:45.702 --> 00:01:52.616
+Input checks block off-topic or oversized requests before they cost money. Output checks confirm the format.
+
+19
+00:01:53.016 --> 00:01:57.543
+And your code masks names and card numbers before any model or log sees them.
+
+20
+00:01:58.543 --> 00:02:04.487
+Now the big new risk: prompt injection. Text that the model reads tries to override your rules.
+
+21
+00:02:04.887 --> 00:02:10.585
+Your backend instinct says: parameters fixed SQL injection, so fix this the same way.
+
+22
+00:02:11.085 --> 00:02:16.968
+But a model has no such wall. Instructions and data arrive as one stream of tokens.
+
+23
+00:02:17.368 --> 00:02:21.759
+And a filter that catches ninety-five percent of attacks is a failing grade in security.
+
+24
+00:02:22.159 --> 00:02:30.152
+The reliable fix is in the design. Private data, untrusted content, and a way to send data out: never give one agent all three.
+
+25
+00:02:31.152 --> 00:02:38.564
+An airline chatbot once invented a refund rule, and a tribunal made the airline pay. You own what your bot says.
+
+26
+00:02:39.064 --> 00:02:45.778
+So, back to our question. Real users bring five dials: cost, speed, tracing, guardrails, and security.
+
+27
+00:02:46.178 --> 00:02:49.715
+A demo works in a day. Production is the rest of the work.
+
+28
+00:02:50.115 --> 00:02:53.425
+Next comes fine-tuning: why it is the last thing to try.
+

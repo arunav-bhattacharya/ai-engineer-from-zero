@@ -1,0 +1,162 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.937
+Your chunks are vectors now. Seven hundred sixty-eight numbers each.
+
+2
+00:00:05.337 --> 00:00:09.444
+And somebody asks the big question. Which vector database do we buy?
+
+3
+00:00:10.144 --> 00:00:12.954
+Before you go shopping, look at what you already have.
+
+4
+00:00:13.354 --> 00:00:14.596
+Python and numpy.
+
+5
+00:00:15.596 --> 00:00:19.161
+Stack the vector of every chunk as one row of a matrix.
+
+6
+00:00:19.661 --> 00:00:22.425
+Now multiply the matrix by the vector of the question.
+
+7
+00:00:22.825 --> 00:00:29.178
+You get one score per row. Here, zero point eight two, zero point three one, zero point four seven.
+
+8
+00:00:29.578 --> 00:00:32.098
+The highest score wins. Chunk one.
+
+9
+00:00:32.498 --> 00:00:35.266
+Every chunk got a score, so nothing was missed.
+
+10
+00:00:35.666 --> 00:00:36.992
+That is exact search.
+
+11
+00:00:37.992 --> 00:00:42.310
+Max Woolf put about thirty-two thousand vectors in one array like this.
+
+12
+00:00:42.710 --> 00:00:46.020
+Seven hundred sixty-eight numbers each, on a laptop.
+
+13
+00:00:46.420 --> 00:00:48.025
+How long does one search take?
+
+14
+00:00:48.725 --> 00:00:49.608
+Make a guess.
+
+15
+00:00:51.908 --> 00:00:53.352
+About one millisecond.
+
+16
+00:00:53.752 --> 00:00:58.902
+Ten times the rows takes about ten times as long. Still fast.
+
+17
+00:00:59.402 --> 00:01:05.620
+So the point of Max Woolf is simple. If your data is not too large, you do not need a vector database.
+
+18
+00:01:06.120 --> 00:01:09.504
+So far so good. So why does anybody use one?
+
+19
+00:01:10.504 --> 00:01:12.145
+Picture the bot a month later.
+
+20
+00:01:12.545 --> 00:01:17.146
+It must search only the AutoPay docs, and only the docs that this user can see.
+
+21
+00:01:17.546 --> 00:01:20.787
+One doc changes, while ten copies of the app keep reading.
+
+22
+00:01:21.187 --> 00:01:25.568
+The doc set grows to millions of rows. And someone asks about backups.
+
+23
+00:01:25.968 --> 00:01:30.123
+The array does none of that. It just sits in memory, and multiplies.
+
+24
+00:01:30.523 --> 00:01:34.394
+What you want is simple. You want the vectors next to the rest of your data.
+
+25
+00:01:35.394 --> 00:01:39.767
+That is pg vector. It is an add-on for Postgres.
+
+26
+00:01:40.167 --> 00:01:44.359
+It adds a vector column, so each chunk becomes a normal row.
+
+27
+00:01:44.759 --> 00:01:47.136
+Joins and filters work as usual.
+
+28
+00:01:47.536 --> 00:01:51.140
+Its operators return distances, and smaller means closer.
+
+29
+00:01:51.540 --> 00:01:59.499
+Cosine distance is one minus the cosine similarity. So zero point nine seven similar is zero point zero three away.
+
+30
+00:01:59.899 --> 00:02:06.574
+One operator flips the sign of the dot product, because Postgres reads its index only in rising order.
+
+31
+00:02:07.574 --> 00:02:08.664
+Now the limits.
+
+32
+00:02:09.064 --> 00:02:14.108
+A vector column holds up to sixteen thousand numbers, but an index covers only two thousand.
+
+33
+00:02:14.508 --> 00:02:17.765
+The half-size type indexes up to four thousand.
+
+34
+00:02:18.165 --> 00:02:22.996
+Also, check the version. Run pg vector zero point eight point seven or newer.
+
+35
+00:02:23.396 --> 00:02:28.056
+It fixes a memory bug, one that lets a database user run their own code on the server.
+
+36
+00:02:29.056 --> 00:02:31.917
+So, which vector database do we buy?
+
+37
+00:02:32.617 --> 00:02:37.722
+Maybe none yet. A small set fits in a numpy array, and the search is exact.
+
+38
+00:02:38.122 --> 00:02:42.006
+For filters, shared updates and scale, use a database.
+
+39
+00:02:42.406 --> 00:02:44.245
+Often, the one that you already run.
+
+40
+00:02:44.645 --> 00:02:50.237
+Next, we see how an index makes the search fast, and how to prove that the database uses it.
+

@@ -1,0 +1,86 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.522
+Your classifier scores well on twenty tickets. A payments support team wants it on the live queue on Monday.
+
+2
+00:00:06.922 --> 00:00:11.360
+Which pieces does it still need? Pause, and make a guess.
+
+3
+00:00:13.660 --> 00:00:22.051
+First, let the A P I enforce the label set. Structured output sends a schema with the allowed labels, so the output must fit it.
+
+4
+00:00:22.451 --> 00:00:33.002
+Ollama can do this too. Its Open A I compatible endpoint takes a JSON schema in the response format field. It puts that schema into the format field of its chat endpoint.
+
+5
+00:00:33.402 --> 00:00:39.030
+A schema guarantees the shape and the label set. The label can still be wrong, so you still score it.
+
+6
+00:00:40.030 --> 00:00:47.752
+On Claude, the guide of Anthropic recommends Haiku five point five at low effort for this job. Low effort keeps its thinking short.
+
+7
+00:00:48.152 --> 00:00:53.951
+Your shared helper keeps the defaults. So call the S D K directly to set the effort.
+
+8
+00:00:54.951 --> 00:00:59.032
+Now the rest of the service. Think of a sorting room at a post office.
+
+9
+00:00:59.432 --> 00:01:09.176
+The machine puts each letter into one bin from a fixed set. It never makes a new bin. A letter with an address that nobody can read goes to a desk, where a person reads it.
+
+10
+00:01:09.576 --> 00:01:15.674
+Map it. The machine is the classifier, and the bins are the label set. The desk is the human queue.
+
+11
+00:01:16.674 --> 00:01:23.599
+So retry once on bad output. Then send the ticket to a human queue, along with any ticket labeled general.
+
+12
+00:01:23.999 --> 00:01:35.322
+In a real payments support queue, the classifier runs as a Temporal activity, with a retry policy for timeouts. A reply that fails to parse sends the ticket to a human, instead of a guess.
+
+13
+00:01:36.322 --> 00:01:46.975
+A big post office sorts by country first, then by city. Do the same with twenty or more categories: a broad group first, then a second classifier inside it.
+
+14
+00:01:47.375 --> 00:01:57.242
+The picture breaks at one point. An address is exact, and a ticket can fit two bins. So the rules need a tie-break, such as: fraud wins.
+
+15
+00:01:58.242 --> 00:02:05.978
+Then grow the test set to a few hundred tickets. The sample target of Anthropic is ninety-five percent accuracy over one hundred tests.
+
+16
+00:02:06.378 --> 00:02:12.397
+And track accuracy per category, so one weak category cannot hide inside a good total.
+
+17
+00:02:13.397 --> 00:02:20.487
+A support classifier at UiPath gives a real example. Ticket fields were all correct at creation less than half the time.
+
+18
+00:02:20.887 --> 00:02:27.767
+Its final design retrieved solved tickets as examples. And it limited the output to valid combinations of labels.
+
+19
+00:02:28.767 --> 00:02:36.866
+So, back to the live queue on Monday. The classifier still needs a schema, a retry, a human queue, and a bigger test set.
+
+20
+00:02:37.266 --> 00:02:43.040
+Enforce the labels. Send doubt to a human. And measure each category on its own.
+
+21
+00:02:43.440 --> 00:02:48.719
+Next, we see why RAG exists, and when long context or fine-tuning fits better.
+

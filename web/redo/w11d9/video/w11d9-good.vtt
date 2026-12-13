@@ -1,0 +1,158 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.254
+A support lead sends you a year of chat logs, and one question. How many rows do we need to train a label model?
+
+2
+00:00:07.954 --> 00:00:12.135
+Ten thousand? A million? Everyone wants a number.
+
+3
+00:00:12.535 --> 00:00:16.962
+The better question: what makes training data good, and when is it enough?
+
+4
+00:00:17.662 --> 00:00:20.722
+In about three minutes, you get one test that answers both.
+
+5
+00:00:21.722 --> 00:00:25.571
+Start with the set from the lesson When fine-tuning is worth it.
+
+6
+00:00:25.971 --> 00:00:31.348
+A script filled fixed sentence patterns, and wrote one hundred ninety two rows.
+
+7
+00:00:31.748 --> 00:00:37.412
+Six labels, thirty two rows each. Every label is right, and the classes are balanced.
+
+8
+00:00:37.912 --> 00:00:40.536
+So far so good. The set looks clean.
+
+9
+00:00:41.536 --> 00:00:48.341
+The obvious fix for a weak model: more rows. Run the script ten times, and get almost two thousand.
+
+10
+00:00:48.841 --> 00:00:53.008
+Now look closer. The script knows only about twenty four wordings.
+
+11
+00:00:53.408 --> 00:00:57.390
+Ten times the rows means each wording appears eighty times, instead of eight.
+
+12
+00:00:57.890 --> 00:01:05.386
+Then a real customer types: the app ate my payment again. No pattern looks like that, and the model picks the wrong label.
+
+13
+00:01:05.786 --> 00:01:09.994
+Well, two thousand copies of twenty four sentences teach the same twenty four sentences.
+
+14
+00:01:10.994 --> 00:01:15.938
+Picture a student who prepares for an exam with a stack of about one thousand practice questions.
+
+15
+00:01:16.338 --> 00:01:21.915
+The stack hides a secret. It holds only twenty four questions, each one copied forty times.
+
+16
+00:01:22.315 --> 00:01:28.093
+The student learns every answer by heart. On exam day, the questions use new words, and the student freezes.
+
+17
+00:01:28.493 --> 00:01:34.420
+Worse, the answer key has three wrong answers. The student learns those wrong, with full confidence.
+
+18
+00:01:34.820 --> 00:01:40.285
+Map it. Each practice sheet is a training row. The answer key holds the labels.
+
+19
+00:01:40.685 --> 00:01:46.821
+The twenty four questions are your coverage. The height of the stack is your quantity. The exam is real traffic.
+
+20
+00:01:47.221 --> 00:01:55.017
+Where it breaks: a student can ask the teacher why. A model cannot. It copies every wrong answer, every time.
+
+21
+00:01:56.017 --> 00:02:00.378
+So how do you know when more rows help? Shrink it to one test.
+
+22
+00:02:00.778 --> 00:02:06.998
+Train on a quarter of the set, then on half, then on all of it. Score each run on the same test set.
+
+23
+00:02:07.398 --> 00:02:11.546
+Pause and guess. Does the score climb, or does it go flat?
+
+24
+00:02:13.846 --> 00:02:21.988
+Made-up numbers: forty eight rows score seventy one percent, ninety six score eighty, and one hundred ninety two score eighty six.
+
+25
+00:02:22.388 --> 00:02:29.104
+The curve still climbs, so more rows of this kind can help. A flat curve says that more of the same is waste.
+
+26
+00:02:30.104 --> 00:02:35.443
+The name for this test: a learning curve. The three things it checks have names too.
+
+27
+00:02:35.843 --> 00:02:40.712
+Quality: each row is correct, consistent, and in the format of real calls.
+
+28
+00:02:41.112 --> 00:02:46.198
+Coverage: the rows span what real users send, the rare and awkward messages too.
+
+29
+00:02:46.598 --> 00:02:50.835
+Quantity: enough rows for the goal, and no more than you can keep clean.
+
+30
+00:02:51.235 --> 00:02:59.014
+Quality comes first. The LIMA study tuned a big model on only one thousand chosen examples, and got a strong chat assistant.
+
+31
+00:03:00.014 --> 00:03:04.673
+So, is more data always the answer? No. Three points.
+
+32
+00:03:05.073 --> 00:03:11.966
+First, fix the labels before you add rows. If your best labelers cannot agree on a label, the model cannot learn it either.
+
+33
+00:03:12.366 --> 00:03:18.902
+Second, a flat curve asks for new kinds of messages. Add the rare and awkward ones, and skip more copies.
+
+34
+00:03:19.302 --> 00:03:24.180
+Third, when fifty good rows change nothing at all, look at the task or the prompt first.
+
+35
+00:03:25.180 --> 00:03:27.790
+Back to the support lead and the year of logs.
+
+36
+00:03:28.190 --> 00:03:32.310
+The honest answer to how many rows: draw the curve, and let it decide.
+
+37
+00:03:32.710 --> 00:03:36.342
+The moral: quality first, then coverage, then quantity.
+
+38
+00:03:36.742 --> 00:03:39.939
+Count the wordings and the right labels before you count the rows.
+
+39
+00:03:40.339 --> 00:03:44.865
+Good rows come next: where to find them in your logs, and how to check the labels.
+

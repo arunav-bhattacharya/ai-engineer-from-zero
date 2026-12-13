@@ -1,0 +1,106 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.911
+A payment request arrives as free text. You want an object with three fields: an intent, an amount and a due date.
+
+2
+00:00:07.311 --> 00:00:14.055
+Three providers, three response shapes. Do you write the shape three times? Pause, and make a guess.
+
+3
+00:00:16.355 --> 00:00:27.780
+Once. Pydantic turns a Python class into a JSON schema, and checks data against it. Think of the Python cousin of a Kotlin data class, with Jackson and Bean Validation.
+
+4
+00:00:28.180 --> 00:00:34.332
+Literal gives a fixed set of values, like an enum. Float or None marks a field that can be empty.
+
+5
+00:00:34.732 --> 00:00:41.775
+Tell the model to use null when a value is unknown. And the description of each field goes into the schema, where the model reads it.
+
+6
+00:00:42.175 --> 00:00:51.489
+Model JSON schema shows the schema. Model validate JSON parses a string and checks it. You get a real object back, or a validation error.
+
+7
+00:00:52.489 --> 00:00:54.724
+Each provider then has its own helper.
+
+8
+00:00:55.124 --> 00:01:01.121
+On Claude, call messages dot parse with your class as the output format, and read parsed output.
+
+9
+00:01:01.521 --> 00:01:07.551
+On Open A I, call responses dot parse with your class as the text format, and read output parsed.
+
+10
+00:01:07.951 --> 00:01:15.253
+Ollama takes the schema in format on its own endpoint, and in response format on its Open A I compatible endpoint.
+
+11
+00:01:16.253 --> 00:01:24.736
+One trap waits in old tutorials. On Claude, a raw top-level output format request field is deprecated, and it fails without a beta header.
+
+12
+00:01:25.136 --> 00:01:30.751
+Use output config for raw calls. The output format argument of the parse helper is fine.
+
+13
+00:01:31.751 --> 00:01:38.292
+The shared helper has no schema option, though. And small local models still return odd output now and then.
+
+14
+00:01:38.792 --> 00:01:44.419
+So the course teaches a portable fallback. It works with any provider, because it needs only chat.
+
+15
+00:01:44.819 --> 00:01:52.087
+Put the schema in the system prompt, and say: reply with JSON only. Strip any code fences, then validate.
+
+16
+00:01:52.487 --> 00:01:58.391
+On a validation error, add the bad reply and the error text to the chat, and ask for a fix.
+
+17
+00:01:59.391 --> 00:02:01.212
+Think back to the paper form and the clerk.
+
+18
+00:02:01.612 --> 00:02:06.337
+A clerk who finds an empty box sends the form back, with a sticky note on that box.
+
+19
+00:02:06.737 --> 00:02:16.740
+Map it. The sticky note is the error text, and the person who fixes the box is the model. Models often fix a missing field once they see the exact complaint.
+
+20
+00:02:17.140 --> 00:02:24.846
+The picture breaks on cost. The clerk sends a form back for free. Each retry is another full call, billed and timed like the first.
+
+21
+00:02:25.846 --> 00:02:30.734
+So stop after a few tries, and raise an error. Never loop forever.
+
+22
+00:02:31.134 --> 00:02:41.198
+Keep max tries small, and log every retry. If one prompt often needs retries, fix the prompt, or move the task to a stronger model.
+
+23
+00:02:41.598 --> 00:02:48.858
+The Ollama docs add two tips: put the schema in the prompt, and set temperature to zero. The local script follows both.
+
+24
+00:02:49.258 --> 00:02:58.439
+A stronger local model is one step away. Qwen three point five, nine b, is about seven gigabytes, and it runs well in thirty-two gigabytes of memory.
+
+25
+00:02:59.439 --> 00:03:03.694
+Write one class. Use the parse helper of each provider.
+
+26
+00:03:04.094 --> 00:03:08.354
+On local models, validate, and retry with the error text.
+

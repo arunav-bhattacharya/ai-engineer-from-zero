@@ -1,0 +1,150 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.268
+The bot says: AutoPay runs the business day before. The doc says: Friday.
+
+2
+00:00:05.668 --> 00:00:10.722
+Your code check looks for the word Friday. It finds no match, so it fails the answer.
+
+3
+00:00:11.222 --> 00:00:16.884
+But the answer is right. So this is the real question. When is a rule too hard for code?
+
+4
+00:00:17.584 --> 00:00:21.524
+And who grades it then? We answer that in about two minutes.
+
+5
+00:00:22.524 --> 00:00:28.121
+You already know code checks. They cost nothing, run fast, and give the same result every time.
+
+6
+00:00:28.621 --> 00:00:35.635
+So the first idea is more code. Add Friday. Add the day before. Add every way to say it.
+
+7
+00:00:36.135 --> 00:00:40.624
+Then a customer asks about a holiday week, and the list grows again.
+
+8
+00:00:41.024 --> 00:00:46.104
+Soon the check is a pile of special cases, and the next new phrase still slips through.
+
+9
+00:00:46.504 --> 00:00:51.448
+What you want is a reader. Something that reads the answer and the chunks, and says if they agree.
+
+10
+00:00:52.448 --> 00:00:56.769
+So ask a model. One judge, one prompt: is this answer good?
+
+11
+00:00:57.469 --> 00:01:03.077
+It says pass, with a nice paragraph. Then it says pass to an answer that invents a fee.
+
+12
+00:01:03.477 --> 00:01:09.131
+Good is five rules at once: facts, grounding, the question, the conditions and the tone.
+
+13
+00:01:09.531 --> 00:01:15.872
+When the verdict is fail, you cannot tell which rule broke. When the verdict is pass, you cannot tell which rules it checked.
+
+14
+00:01:16.872 --> 00:01:23.092
+Think of the maker-checker step in payments. One person enters a payment. A second person approves it.
+
+15
+00:01:23.492 --> 00:01:29.333
+The checker does not judge the whole company. The checker checks one thing: this payment, against its rules.
+
+16
+00:01:29.733 --> 00:01:36.734
+Map it. The maker is the bot. The checker is the judge. The payment rules are the one rule in the judge prompt.
+
+17
+00:01:37.134 --> 00:01:43.710
+And a bank audits its checkers. It gives them known cases, and it counts how often they make the right call.
+
+18
+00:01:44.110 --> 00:01:51.209
+Where the picture breaks: a person learns from a caught mistake. A judge repeats the same blind spot until you change its prompt.
+
+19
+00:01:52.209 --> 00:01:57.464
+Now shrink it. One rule: every fact in the answer must be in the chunks.
+
+20
+00:01:57.864 --> 00:02:05.415
+Two answers. One: the late fee is thirty dollars, block one. Two: the same, plus it doubles after sixty days.
+
+21
+00:02:05.815 --> 00:02:09.709
+Pause and guess. Which one passes, and what does the judge write?
+
+22
+00:02:12.009 --> 00:02:18.259
+The first passes. The second fails, and the critique names the claim: no chunk says that the fee doubles.
+
+23
+00:02:18.659 --> 00:02:23.937
+One rule, one critique, one verdict. Now a fail names the exact problem.
+
+24
+00:02:24.937 --> 00:02:30.320
+This is an L L M judge: a second model call that grades one output against one written rule.
+
+25
+00:02:30.720 --> 00:02:34.719
+The critique is its short written reason, and it comes before the verdict.
+
+26
+00:02:35.119 --> 00:02:41.190
+The verdict is binary: pass or fail. No scale from one to five, where everyone hedges in the middle.
+
+27
+00:02:41.590 --> 00:02:47.179
+And one judge per failure type. Grounding is one judge. Did it answer the question is another.
+
+28
+00:02:48.179 --> 00:02:54.432
+Now the limits. A judge is slower than code, and it costs money on every run.
+
+29
+00:02:54.932 --> 00:02:59.169
+So code goes first. A judge takes only the rules that need a reader.
+
+30
+00:02:59.569 --> 00:03:03.881
+Give the judge only what it needs. Extra context makes it worse.
+
+31
+00:03:04.281 --> 00:03:09.475
+Use a different and stronger model than the bot, because a model can like its own style.
+
+32
+00:03:09.875 --> 00:03:15.096
+And trust a judge only after you measure it against your own labels. That comes later in this lesson.
+
+33
+00:03:16.096 --> 00:03:20.218
+So, back to the question. When is a rule too hard for code?
+
+34
+00:03:20.918 --> 00:03:26.281
+When it needs a reader. The business day before can be Friday, and only meaning tells you so.
+
+35
+00:03:26.781 --> 00:03:31.665
+Then a judge grades it. One rule, a critique first, then pass or fail.
+
+36
+00:03:32.065 --> 00:03:36.702
+Code takes the rules. A judge takes the meaning. And you check the judge.
+
+37
+00:03:37.102 --> 00:03:40.335
+Next, you learn to measure the judge against your own labels.
+

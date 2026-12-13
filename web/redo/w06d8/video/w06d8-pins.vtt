@@ -1,0 +1,86 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:10.821
+Swapping the chat model is short in both frameworks. In LangChain, init chat model takes the provider name. In LlamaIndex, each provider is its own class, from its own package.
+
+2
+00:00:11.221 --> 00:00:14.996
+Both files read the provider setting, just like your own model file.
+
+3
+00:00:15.996 --> 00:00:24.217
+The trap is versions. Integration packages trail the provider SDKs, and installing one can change the SDK under your other code.
+
+4
+00:00:24.617 --> 00:00:33.667
+Picture a meal kit that quietly swaps the oil in your own pantry for an older bottle. The pantry is your project, and the oil is the SDK that your other code uses.
+
+5
+00:00:34.667 --> 00:00:50.177
+The tests of this lesson found three real cases. The LangChain package for Anthropic, version one point seven point six, requires the anthropic SDK below two point zero. Plain pip then replaced the Claude S D K with an older version.
+
+6
+00:00:50.577 --> 00:01:01.856
+In the course project, uv add fails with no solution found, because the project asks for anthropic two point three or newer. Version one point seven point seven dropped that cap.
+
+7
+00:01:02.856 --> 00:01:10.432
+Version zero point eight point three of the LlamaIndex package for OpenAI requires openai below three. Here uv does not fail.
+
+8
+00:01:10.832 --> 00:01:17.882
+With no version given, it quietly picks zero point one point twenty-six, an old release, because that is the newest one that fits.
+
+9
+00:01:18.882 --> 00:01:26.719
+The older OpenAI class of LlamaIndex sent a temperature to G P T six luna, and the newer OpenAI responses class did not.
+
+10
+00:01:27.119 --> 00:01:33.703
+No G P T six model page mentions temperature, so that call sends a setting that Open A I does not document.
+
+11
+00:01:34.703 --> 00:01:44.915
+The fix is plain, and it works. Give each framework its own uv project in its own folder, as the setup lesson showed, and a setup script creates both.
+
+12
+00:01:45.315 --> 00:01:57.146
+Pin the versions that you tested, and let each lock file record the rest. Give a new library a lower bound, so uv fails loudly and never picks an old release. And check the current docs before you upgrade.
+
+13
+00:01:58.146 --> 00:02:10.334
+A framework pays off when it saves real work. You need many loaders or stores fast, such as PDFs, a wiki and a ticket system. Or a team wants one shared shape that new people already know.
+
+14
+00:02:10.734 --> 00:02:17.522
+It also pays off when you want ready agent features or hosted tracing, or when you prototype and check the defaults before you ship.
+
+15
+00:02:18.522 --> 00:02:28.420
+Plain SDK code wins when the flow is small and fixed, like your two-step RAG. It also wins when someone must review every prompt, as in payments or audits.
+
+16
+00:02:28.820 --> 00:02:37.808
+Pick plain code when you need exact control of retries, timeouts and idempotency. Pick it too when pins fight the SDKs of your other code.
+
+17
+00:02:38.808 --> 00:02:51.585
+The advice differs. A post from Anthropic on agents suggests that you start by using LLM APIs directly. It adds: if you do use a framework, ensure you understand the underlying code.
+
+18
+00:02:51.985 --> 00:02:59.640
+Octomind removed LangChain for that reason, and Thoughtworks put it on Hold. Both moves came before version one point zero.
+
+19
+00:03:00.040 --> 00:03:13.125
+On the other side, LangChain reports ninety million monthly downloads for langchain and langgraph together, a figure from the company itself. A middle path also works: use one part, such as a splitter, inside your own code.
+
+20
+00:03:14.125 --> 00:03:24.190
+So give each framework its own uv project, with pinned versions. Use a framework for many integrations or a team standard, and plain code for small, reviewed flows.
+
+21
+00:03:24.590 --> 00:03:30.850
+Next, in the lesson on RAG beyond text, the answer lives in a database table, and not in a document.
+

@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.436
+So far, we spoke only to Claude. Your team wants a free local model for tests, and OpenAI as a backup.
+
+2
+00:00:07.836 --> 00:00:15.822
+The idea is the same on all three providers. The wire format is different: the exact J S O N shape that goes over the network.
+
+3
+00:00:16.822 --> 00:00:25.567
+Think of one transfer that you send through three banks. Each bank wants the same facts: the amount, the account and a reference. But each form puts them in different boxes.
+
+4
+00:00:25.967 --> 00:00:32.091
+Map it. The facts are the schema, the call and the result. The three forms are the three wire formats.
+
+5
+00:00:33.091 --> 00:00:42.488
+Claude puts the schema in input schema, and the call in a tool use block. The result goes back in a tool result, with its tool use I D.
+
+6
+00:00:43.488 --> 00:00:49.967
+OpenAI uses its Responses A P I. The schema goes in parameters, and the call in a function call item.
+
+7
+00:00:50.367 --> 00:00:54.255
+The result goes back in a function call output, with its call I D.
+
+8
+00:00:55.255 --> 00:01:03.793
+Ollama has its own native A P I. The schema goes under function dot parameters, and the calls come in message dot tool calls.
+
+9
+00:01:04.193 --> 00:01:07.351
+Each result goes back as a message with the role tool.
+
+10
+00:01:08.351 --> 00:01:17.255
+Four details catch people. First, OpenAI sends the arguments as a J S O N string, so you must parse them with J S O N loads.
+
+11
+00:01:17.655 --> 00:01:21.460
+In the native A P I of Ollama, the arguments are already an object.
+
+12
+00:01:22.460 --> 00:01:33.013
+Second, G P T six point one Terra needs the Responses A P I for tool calls. Third, OpenAI reasoning models return reasoning items with their calls.
+
+13
+00:01:33.413 --> 00:01:41.561
+Send those items back with your outputs. Fourth, Ollama wants one message with the role tool for each result, with the tool name set.
+
+14
+00:01:42.561 --> 00:01:50.488
+Local models are less reliable at tool calls. First, run ollama show, and check that tools appears under Capabilities.
+
+15
+00:01:50.888 --> 00:02:00.820
+One practitioner ran twenty requests per model on a sixteen gigabyte laptop. The better seven to eight billion parameter models made a valid call about eighty to ninety percent of the time.
+
+16
+00:02:01.220 --> 00:02:06.384
+One model managed only about thirty percent. The author calls these numbers approximate.
+
+17
+00:02:07.384 --> 00:02:19.130
+Three failures were common. Some models wrote J S O N inside the text instead of a real call. Others gave the keys new names, or sent wrong values, such as the wrong city.
+
+18
+00:02:20.130 --> 00:02:24.453
+So keep small models to three to five tools, and always check what comes back.
+
+19
+00:02:25.453 --> 00:02:34.275
+The round trip is the same everywhere. Only the shape on the wire changes: OpenAI sends a string, and Ollama sends each result back with the role tool.
+
+20
+00:02:34.675 --> 00:02:38.616
+Next, in the Writing good tools lesson, we design tools that a model gets right.
+

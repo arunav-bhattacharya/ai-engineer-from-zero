@@ -1,0 +1,102 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.659
+A customer asks the bill-pay bot: if I pay at eleven at night, does it count as on time?
+
+2
+00:00:07.359 --> 00:00:16.800
+With no sources in the prompt, the bot says: yes, payments before midnight count. It sounds right. Is it true? Pause, and make a guess.
+
+3
+00:00:19.100 --> 00:00:24.035
+Not even the bot knows. The model filled a gap in the prompt with a likely rule.
+
+4
+00:00:24.435 --> 00:00:33.912
+Think of a witness in a billing dispute. A good investigator says: answer only from these documents, and point to the line. And the witness can say: I do not know.
+
+5
+00:00:34.312 --> 00:00:42.177
+Map it. The witness is the model, and the documents are the sources. The line is a quote, and the investigator is your code.
+
+6
+00:00:43.177 --> 00:00:52.897
+Grounding fixes this: you give the model the facts, and tell it to answer only from them. Retrieval-augmented generation, or RAG, builds on this idea.
+
+7
+00:00:53.297 --> 00:01:00.294
+Put each source in a tagged block with an id. Then tell the model plainly to answer only from the sources above.
+
+8
+00:01:00.694 --> 00:01:08.906
+Ask it to cite the source id for each claim. And say what to do when sources conflict, such as: prefer the newest policy.
+
+9
+00:01:09.406 --> 00:01:14.908
+Now the answer follows the real rule. A payment after eight at night posts the next business day.
+
+10
+00:01:15.908 --> 00:01:23.997
+Then give the model a safe way out. Anthropic says that permission to say I do not know can drastically reduce false information.
+
+11
+00:01:24.397 --> 00:01:32.802
+Give an exact fallback phrase, such as: I do not have that information. Say when to use it, and say that the phrase is allowed.
+
+12
+00:01:33.202 --> 00:01:41.102
+Spot the phrase in code, and send the user to a human. Log every fallback, because those questions tell you which docs to write next.
+
+13
+00:01:42.102 --> 00:01:51.284
+The witness picture breaks at one point. A human witness usually knows when they guess. A model often does not, so the check lives in your code.
+
+14
+00:01:51.684 --> 00:02:02.041
+For long documents, Anthropic suggests two steps. First, the model copies word-for-word quotes that bear on the question. Then it answers only from those quotes.
+
+15
+00:02:02.441 --> 00:02:08.161
+The exact words now sit right before the answer, so the answer builds on them. And code can check them.
+
+16
+00:02:09.161 --> 00:02:16.024
+Ask for the quotes in a JSON field, before the answer. Then check in code that each quote really appears in the sources.
+
+17
+00:02:16.424 --> 00:02:25.010
+A quote not found in the sources is a red flag. Block the answer, and fall back. Ask for short quotes, because long quotes tend to get reworded.
+
+18
+00:02:25.410 --> 00:02:34.047
+For the question about eleven at night, the quote is: later payments post the next business day. It matches the source, so the customer sees the answer.
+
+19
+00:02:35.047 --> 00:02:43.533
+Claude also has a built-in Citations feature. The reply carries the cited text and its location, and the cited text does not count as output tokens.
+
+20
+00:02:44.033 --> 00:02:50.783
+But Citations cannot go with structured outputs in the same call. Such a call returns a four hundred error.
+
+21
+00:02:51.783 --> 00:02:57.007
+Now ask a question that the source does not cover: does a payment on a public holiday count?
+
+22
+00:02:57.707 --> 00:03:03.373
+The grounded bot returns the fallback phrase. Your code spots it, and offers a human agent instead of a guess.
+
+23
+00:03:04.373 --> 00:03:10.071
+So, back to eleven at night. The bot guessed, because it had no sources and no way out.
+
+24
+00:03:10.471 --> 00:03:17.784
+Sources with ids in the prompt. A safe way out. And every quote checked in code, before anyone sees the answer.
+
+25
+00:03:18.184 --> 00:03:22.368
+Next, we take exact values from your systems, and count the wrong answers.
+

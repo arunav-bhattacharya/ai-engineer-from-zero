@@ -1,0 +1,114 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.560
+So you paste the thirty-page PayRiver fee schedule into the prompt, and ask about a fee on page one.
+
+2
+00:00:06.960 --> 00:00:11.481
+The model answers at once. It sounds sure. And the answer is wrong.
+
+3
+00:00:11.981 --> 00:00:13.546
+So where did page one go?
+
+4
+00:00:14.546 --> 00:00:21.626
+Start with the context window: all the text that one call can hold. Its size is the context length, counted in tokens.
+
+5
+00:00:22.026 --> 00:00:29.676
+Below twenty-four gigabytes of G P U memory, the default context length of Ollama is only four K tokens. About four thousand.
+
+6
+00:00:30.076 --> 00:00:35.949
+Your thirty-two gigabyte Mac is below that line, because mac O S gives the G P U only part of the shared memory.
+
+7
+00:00:36.349 --> 00:00:38.999
+And thirty pages do not fit in four thousand tokens.
+
+8
+00:00:39.999 --> 00:00:46.727
+Think of a meeting room with a small whiteboard. When the board is full, someone wipes the oldest notes to make room.
+
+9
+00:00:47.127 --> 00:00:51.242
+Nobody says a word. The meeting goes on, from what is left on the board.
+
+10
+00:00:51.642 --> 00:01:00.458
+Map it. The board is the context window. The oldest notes are page one. The silent wipe is the cut that Ollama makes.
+
+11
+00:01:00.958 --> 00:01:04.459
+So the model answers from what is left, and it sounds just as sure.
+
+12
+00:01:05.459 --> 00:01:11.836
+Now a test. Hide one fact at the very top of a long document, and ask for it at the end.
+
+13
+00:01:12.236 --> 00:01:18.463
+On the default four K, what does the model say? Pause, and make a guess.
+
+14
+00:01:20.763 --> 00:01:24.877
+It cannot find the fact. The top was cut, with no error.
+
+15
+00:01:25.277 --> 00:01:31.860
+The context check script shows the cut. It prints the tokens that you sent, next to the tokens that the model read.
+
+16
+00:01:32.860 --> 00:01:34.651
+Raise the limit, best first.
+
+17
+00:01:35.051 --> 00:01:39.056
+In the Ollama app, open Settings, and move the context length slider.
+
+18
+00:01:39.456 --> 00:01:45.198
+Or set the Ollama context length variable, then quit and open Ollama again.
+
+19
+00:01:45.598 --> 00:01:54.158
+Or send num c t x with each request, on the own A P I of Ollama. The Open A I style A P I has no such field.
+
+20
+00:01:54.658 --> 00:01:58.883
+Then run the test again. With the bigger window, the fact comes back.
+
+21
+00:01:59.883 --> 00:02:07.971
+So why not set it huge? A bigger context uses more memory, because the model keeps working data for every token in the window.
+
+22
+00:02:08.371 --> 00:02:14.234
+Thirty-two K suits this course. Ollama suggests at least sixty-four K for agents and coding tools.
+
+23
+00:02:14.634 --> 00:02:18.003
+Read the result in the context column of ollama p s.
+
+24
+00:02:18.403 --> 00:02:22.961
+And the rule: check the context size before you trust an answer about long text.
+
+25
+00:02:23.961 --> 00:02:30.236
+So, where did page one go? Ollama cut it, in silence, to fit four K tokens.
+
+26
+00:02:30.636 --> 00:02:35.359
+Check the context column of ollama p s, and raise the limit before you send long text.
+
+27
+00:02:35.759 --> 00:02:39.655
+In your own scripts, print the input tokens next to the context size.
+
+28
+00:02:40.055 --> 00:02:45.882
+Next comes Prompts and context in one picture. It looks at everything that fills the context window.
+

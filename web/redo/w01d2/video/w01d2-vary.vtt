@@ -1,0 +1,138 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.222
+So you ask the support assistant one question twice. When is my bill due?
+
+2
+00:00:05.922 --> 00:00:12.102
+The first reply says: your bill is due on the fifth. The second reply says: your bill is due tomorrow.
+
+3
+00:00:12.502 --> 00:00:15.714
+Same question, two answers. Is the model broken?
+
+4
+00:00:16.714 --> 00:00:27.412
+Start with how a reply gets written. The model reads the tokens so far, and it gives a score to every possible next token. It picks one, adds it, and runs again.
+
+5
+00:00:27.812 --> 00:00:33.237
+That part is fixed math. Give it the same tokens, and it gives the same scores, every time.
+
+6
+00:00:33.737 --> 00:00:37.755
+So the randomness comes in somewhere else. It comes in at the pick.
+
+7
+00:00:38.755 --> 00:00:44.089
+Picture a prize wheel at a fair. Each slice of the wheel is one possible next token.
+
+8
+00:00:44.489 --> 00:00:50.095
+A token with a big chance gets a big slice. A token with a tiny chance gets a thin slice.
+
+9
+00:00:50.495 --> 00:00:53.209
+Spin the wheel, and the pointer stops on one slice.
+
+10
+00:00:53.709 --> 00:01:01.171
+Now map it. The slices are the chances. The spin is the pick. The slice under the pointer is the next token.
+
+11
+00:01:01.571 --> 00:01:07.163
+Most apps spin. A reply that always takes the biggest slice tends to sound flat and repetitive.
+
+12
+00:01:08.163 --> 00:01:11.673
+Temperature is the setting that controls how random the pick is.
+
+13
+00:01:12.073 --> 00:01:21.251
+Say the text so far is: your bill is due. The token on has a sixty percent chance, and tomorrow has thirty percent. These numbers are made up.
+
+14
+00:01:21.651 --> 00:01:28.219
+At a low temperature, the big slice grows. On gets about ninety-five percent, and tomorrow about five.
+
+15
+00:01:28.619 --> 00:01:34.683
+At a high temperature, the slices even out. On gets about forty-five percent, and tomorrow about thirty-five.
+
+16
+00:01:35.183 --> 00:01:40.693
+So use a low temperature for labels and extraction, and a higher one for brainstorming.
+
+17
+00:01:41.693 --> 00:01:47.714
+Now, how much of the reply does one spin change? Pause, and make a guess.
+
+18
+00:01:50.014 --> 00:01:59.777
+Everything after it. Say the first spin stops on the token on. The model scores again with that token in place, and the reply ends: on the fifth.
+
+19
+00:02:00.177 --> 00:02:05.880
+Spin again, and the pointer stops on tomorrow. Every later token now builds on tomorrow.
+
+20
+00:02:06.280 --> 00:02:08.614
+One early pick steers the rest of the reply.
+
+21
+00:02:09.614 --> 00:02:14.473
+So the fix looks easy. Set the temperature to zero, and always take the biggest slice.
+
+22
+00:02:14.873 --> 00:02:20.758
+On a hosted model, that is still not fully repeatable. Anthropic says so in its own glossary.
+
+23
+00:02:21.158 --> 00:02:28.454
+In September twenty twenty-five, Thinking Machines ran a large open model one thousand times at temperature zero, with one prompt.
+
+24
+00:02:28.854 --> 00:02:35.382
+They got eighty different replies. All of them matched for the first one hundred and two tokens. Then they split.
+
+25
+00:02:35.782 --> 00:02:38.286
+Well. So much for the easy fix.
+
+26
+00:02:39.286 --> 00:02:43.860
+Why? A server groups the requests of many users into one batch.
+
+27
+00:02:44.260 --> 00:02:48.398
+The batch size depends on the load, and it shifts the math very slightly.
+
+28
+00:02:48.798 --> 00:02:54.635
+When two tokens are almost tied, that tiny shift can flip the pick. From there, the reply goes a different way.
+
+29
+00:02:55.035 --> 00:03:07.089
+Hosted A P Is also have their own rules on temperature. Current Claude models reject a temperature setting. For G P T six models, Open A I documents reasoning effort, and not temperature.
+
+30
+00:03:07.589 --> 00:03:13.219
+So the rule: temperature zero is no promise. Never test a model for an exact string.
+
+31
+00:03:14.219 --> 00:03:17.789
+So, is the model broken? No.
+
+32
+00:03:18.189 --> 00:03:24.507
+The same tokens give the same scores. The pick adds the randomness, and temperature sets how much.
+
+33
+00:03:24.907 --> 00:03:30.425
+One early pick steers the rest. And even temperature zero can drift on a busy server.
+
+34
+00:03:30.825 --> 00:03:36.361
+Next, the third surprise: the assistant quotes a late fee that PayRiver never published.
+

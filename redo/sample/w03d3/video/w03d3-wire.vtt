@@ -1,0 +1,130 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.970
+You turn on streaming, and the words appear one by one.
+
+2
+00:00:04.470 --> 00:00:12.562
+So what actually comes over the wire? One long text, or many small messages? Pause, and make a guess.
+
+3
+00:00:14.862 --> 00:00:20.664
+Many small messages. Both providers stream with server-sent events, or S S E.
+
+4
+00:00:21.064 --> 00:00:26.537
+The server keeps one H T T P response open, and sends many small JSON events down it.
+
+5
+00:00:26.937 --> 00:00:32.271
+On the wire, each event is two short lines of text: the name of the event, and then its data.
+
+6
+00:00:32.671 --> 00:00:36.648
+If you built an S S E endpoint in Quarkus, this is the same protocol.
+
+7
+00:00:37.648 --> 00:00:41.040
+Think of a freight train that passes your station, car by car.
+
+8
+00:00:41.440 --> 00:00:55.560
+The engine comes first, with an empty list of cargo. Each group of cars opens with a sign car, carries its cargo in pieces, and closes with a sign car. Near the end, one car carries the totals. Then the last car passes.
+
+9
+00:00:55.960 --> 00:01:09.723
+Map it. The engine is message start. The sign cars are content block start and stop. The pieces of cargo are the deltas. The totals car is message delta. And the last car is message stop.
+
+10
+00:01:10.123 --> 00:01:16.986
+The picture breaks at one point. No train sends an empty car only to say that the track is alive. A stream does.
+
+11
+00:01:17.986 --> 00:01:20.706
+Now one short reply, as the real events.
+
+12
+00:01:21.106 --> 00:01:24.343
+Message start opens a message with empty content.
+
+13
+00:01:24.743 --> 00:01:31.376
+A thinking block comes first. It sends a start, its deltas and a stop, and it shows no text at all.
+
+14
+00:01:31.876 --> 00:01:35.038
+Then the text block arrives, in three pieces.
+
+15
+00:01:35.438 --> 00:01:42.881
+Near the end, message delta carries the stop reason and the token usage. Then message stop closes the stream.
+
+16
+00:01:43.381 --> 00:01:50.985
+Notice the thinking block. It shows nothing, but it takes time. So the time to the first token includes the thinking.
+
+17
+00:01:51.985 --> 00:01:56.374
+Each delta carries one small piece of new content, and the delta has a type.
+
+18
+00:01:56.774 --> 00:02:00.709
+A text delta holds a piece of the visible answer.
+
+19
+00:02:01.109 --> 00:02:09.156
+An input JSON delta holds a piece of the input of a tool call. Join the pieces, and parse them only at content block stop.
+
+20
+00:02:09.556 --> 00:02:16.106
+Thinking deltas and signature deltas belong to thinking blocks. With the signature, Claude can check that nobody changed the thinking.
+
+21
+00:02:17.106 --> 00:02:24.014
+Two more event types can show up anywhere. A ping keeps the connection alive, and an error reports a failure.
+
+22
+00:02:24.414 --> 00:02:30.733
+New types can appear over time. So skip the types that you do not know, and never crash on them.
+
+23
+00:02:31.133 --> 00:02:35.919
+And each message delta carries the total usage so far. So keep the last one.
+
+24
+00:02:36.919 --> 00:02:39.588
+In Python, you rarely touch the raw events.
+
+25
+00:02:39.988 --> 00:02:47.854
+On Claude, open the stream in a with block, and loop over the text stream. It yields plain strings, and it skips the pings and the thinking.
+
+26
+00:02:48.254 --> 00:02:53.797
+After the loop, get final message returns the full message, with the usage and the stop reason.
+
+27
+00:02:54.197 --> 00:03:05.313
+On Open A I Responses, pass stream equals true, and print the delta of each output text event. On Ollama, a chunk can carry an empty delta, and the counts arrive in a last chunk.
+
+28
+00:03:06.313 --> 00:03:12.021
+One small detail can undo the whole effect. Print each piece with flush equals true.
+
+29
+00:03:12.421 --> 00:03:17.286
+Without it, Python holds the text in a buffer, and the user sees a blank screen again.
+
+30
+00:03:17.686 --> 00:03:23.545
+Every layer between the model and the screen must pass each piece on at once. One forgotten flush is enough.
+
+31
+00:03:24.545 --> 00:03:26.449
+Events arrive in order.
+
+32
+00:03:26.849 --> 00:03:32.131
+Print the text as it comes, skip the types that you do not know, and read the usage at the end.
+

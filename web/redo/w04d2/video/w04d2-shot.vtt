@@ -1,0 +1,142 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.423
+You can write a rule ten times. Or you can show one solved case.
+
+2
+00:00:04.823 --> 00:00:06.679
+Which one does the model follow better?
+
+3
+00:00:07.679 --> 00:00:12.201
+Here is a familiar job. A bank line comes in as a short code for a gas bill.
+
+4
+00:00:12.601 --> 00:00:16.693
+You want one clean line back. The biller name, a bar, and the type.
+
+5
+00:00:17.093 --> 00:00:19.240
+Run one. The right shape.
+
+6
+00:00:19.640 --> 00:00:23.389
+Run two. The type first, and the name in brackets.
+
+7
+00:00:23.789 --> 00:00:26.893
+Here is the wish. The same shape, on every run.
+
+8
+00:00:27.893 --> 00:00:32.726
+Perhaps you think: easy. Write the format again, in capital letters.
+
+9
+00:00:33.226 --> 00:00:34.677
+Now watch what happens.
+
+10
+00:00:35.077 --> 00:00:39.776
+On a small model, the shape still drifts. A little less, but it drifts.
+
+11
+00:00:40.176 --> 00:00:43.680
+Well. A louder rule is still a rule in words.
+
+12
+00:00:44.680 --> 00:00:47.177
+Now think of a new support agent on the first day.
+
+13
+00:00:47.577 --> 00:00:53.633
+You can hand the agent a ten-page policy. Or the agent can watch a senior agent handle five tickets.
+
+14
+00:00:54.033 --> 00:00:56.616
+The five tickets win, almost every time.
+
+15
+00:00:57.016 --> 00:00:58.463
+Map it, part by part.
+
+16
+00:00:58.863 --> 00:01:02.513
+The new agent is the model. The policy is your rules.
+
+17
+00:01:02.913 --> 00:01:07.814
+The five watched tickets are the examples. Each one is an input with its ideal output.
+
+18
+00:01:08.814 --> 00:01:12.584
+So add four solved lines. There are two ways to send them.
+
+19
+00:01:12.984 --> 00:01:19.130
+Way one is inline. An examples block in the system prompt, with one example tag per case.
+
+20
+00:01:19.530 --> 00:01:25.872
+Way two is message pairs. A past user turn with the input, then a past assistant turn with the answer.
+
+21
+00:01:26.272 --> 00:01:30.113
+Pause, and make a guess. Run it twice. Do the shapes match?
+
+22
+00:01:32.413 --> 00:01:37.283
+Both runs give the same clean line. Oakridge Gas, a bar, and gas, every time.
+
+23
+00:01:38.283 --> 00:01:43.194
+This is few-shot prompting. A few solved examples, before the real input.
+
+24
+00:01:43.594 --> 00:01:47.907
+Zero-shot means instructions only. One-shot means one example.
+
+25
+00:01:48.307 --> 00:01:52.988
+Anthropic calls examples one of the most reliable ways to steer what the model writes.
+
+26
+00:01:53.988 --> 00:01:55.598
+Now, where does the picture break?
+
+27
+00:01:56.298 --> 00:02:01.487
+A new agent still remembers the next day. The model forgets the examples when the call ends.
+
+28
+00:02:01.987 --> 00:02:06.109
+So you send them on every call, and you pay for those tokens every time.
+
+29
+00:02:06.509 --> 00:02:10.210
+With message pairs, the list must end with the real user input.
+
+30
+00:02:10.610 --> 00:02:16.555
+A fake assistant turn at the end is prefill. Current Claude models reject it with a four hundred error.
+
+31
+00:02:16.955 --> 00:02:21.433
+And the model copies your slips. Use the exact same format in every example.
+
+32
+00:02:22.433 --> 00:02:27.079
+So, back to the question. A rule ten times, or one solved case?
+
+33
+00:02:27.779 --> 00:02:30.139
+Show the pattern, and the model copies it.
+
+34
+00:02:30.539 --> 00:02:35.607
+Pick one style, end with the real input, and keep every example the same shape.
+
+35
+00:02:36.007 --> 00:02:40.180
+Next, we see what examples really teach. It is less than you think.
+

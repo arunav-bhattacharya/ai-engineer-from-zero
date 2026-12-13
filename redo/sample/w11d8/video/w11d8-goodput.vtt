@@ -1,0 +1,74 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.288
+Before you buy more math, count the bytes. But how do you measure speed? And what does a token really cost on your own G P U?
+
+2
+00:00:09.288 --> 00:00:17.557
+Picture one request. It waits in a queue, runs prefill, and then writes tokens one by one. Four numbers describe its speed.
+
+3
+00:00:17.957 --> 00:00:29.165
+Time to first token runs from the request to the first token: the queue plus prefill. Time per output token is the gap between later tokens, the speed that one user feels.
+
+4
+00:00:29.565 --> 00:00:38.243
+Total latency adds them up. Throughput counts output tokens per second across all users, the number that the owner of the G P U watches.
+
+5
+00:00:39.243 --> 00:00:44.498
+So the obvious goal for the owner: more throughput. Put more users on the server.
+
+6
+00:00:44.898 --> 00:00:55.312
+Throughput rises a little. But each user waits much longer, and some replies arrive too late to use. Well, a busy chip and a happy user are two different things.
+
+7
+00:00:56.312 --> 00:01:03.294
+Back to the cook and the trolley. One trolley trip can feed many plates, so the owner packs the kitchen with orders.
+
+8
+00:01:03.694 --> 00:01:11.905
+Map it. Each plate is a request. A plate that arrives cold counts for nothing. Only the plates that arrive hot, on time, count.
+
+9
+00:01:12.905 --> 00:01:23.413
+That count has a name: goodput. The requests per second that meet your targets for both time to first token and time per output token. The DistServe paper defines it this way.
+
+10
+00:01:24.413 --> 00:01:34.977
+Two more numbers say how much of the chip you use. M F U divides the math done per second by the peak math. Prefill can run high, near seventy-six percent in one study.
+
+11
+00:01:35.377 --> 00:01:45.902
+M B U divides the bytes read per second by the peak bandwidth. In one Databricks example, a seven billion parameter model moves about one terabyte per second, half of the peak.
+
+12
+00:01:46.902 --> 00:01:55.290
+Now price it. Cost per million tokens is the G P U price per hour, divided by the millions of good output tokens per hour.
+
+13
+00:01:55.690 --> 00:02:04.343
+Take a G P U at three dollars an hour that makes nine million good tokens an hour. Pause and guess. What does one million tokens cost?
+
+14
+00:02:06.643 --> 00:02:10.906
+Three dollars over nine million tokens: about thirty-three cents per million.
+
+15
+00:02:11.906 --> 00:02:20.985
+So, is a full G P U always cheaper? Only while it stays full. You pay for the G P U every hour, busy or idle.
+
+16
+00:02:21.385 --> 00:02:29.026
+And count only good tokens. A late answer is wasted work, so price with goodput, never with raw throughput.
+
+17
+00:02:30.026 --> 00:02:36.103
+So measure the four numbers, count goodput against your targets, and divide the price per hour by the good tokens.
+
+18
+00:02:36.503 --> 00:02:39.040
+Next: two ways to make each token cheaper.
+

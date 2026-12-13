@@ -1,0 +1,94 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.521
+Your bill-pay bot has a rule in its prompt: never repeat a card number. A customer pastes one anyway.
+
+2
+00:00:06.921 --> 00:00:14.059
+The model obeys almost every time. Almost. And one card number in a reply is a real incident.
+
+3
+00:00:14.559 --> 00:00:18.132
+So where does a real check belong, and how much may it cost?
+
+4
+00:00:19.132 --> 00:00:25.641
+Think of a smoke detector in a kitchen. The detector costs little, never switches off, and reacts in a moment to smoke.
+
+5
+00:00:26.141 --> 00:00:33.742
+Now map it. The detector is a guardrail. Smoke is a clear, costly failure, like a card number in a reply.
+
+6
+00:00:34.142 --> 00:00:41.719
+The detector never judges the taste of the food. A taste review comes later, at the table. That review is an evaluator.
+
+7
+00:00:42.119 --> 00:00:48.635
+Where does the picture break? A smoke detector never falls for clever words. A guardrail that uses a model can.
+
+8
+00:00:49.635 --> 00:00:55.490
+A guardrail is a check inside the request. The customer waits for it, so it must be cheap.
+
+9
+00:00:55.890 --> 00:01:01.454
+A regular expression for sixteen digits in a row finds the card number in microseconds.
+
+10
+00:01:01.854 --> 00:01:11.046
+One test sorts the jobs. If two people can argue about the result, use an evaluator. If anyone agrees in one second, use a guardrail.
+
+11
+00:01:12.046 --> 00:01:19.013
+Some teams add a small model as a yes or no check. So time two checks: a code check, and a small model check.
+
+12
+00:01:19.413 --> 00:01:22.876
+How much slower is the model check? Make a guess.
+
+13
+00:01:25.176 --> 00:01:31.614
+About a hundred thousand times slower, or more. Well under a microsecond, against hundreds of milliseconds.
+
+14
+00:01:32.114 --> 00:01:37.011
+So put the model check after the cheap code checks. Most bad requests never reach it.
+
+15
+00:01:38.011 --> 00:01:43.153
+Guardrails sit at three places. The input check sees the message before the model does.
+
+16
+00:01:43.553 --> 00:01:47.465
+The output check sees the reply before the customer does.
+
+17
+00:01:47.865 --> 00:01:52.966
+And the tool check sees the arguments before a tool runs, and the result after it runs.
+
+18
+00:01:53.966 --> 00:02:01.864
+Now for a trap in the Open A I Agents S D K. A failed check sets off a tripwire, which halts the run.
+
+19
+00:02:02.364 --> 00:02:09.520
+But by default, input guardrails run at the same time as the agent. So the payment tool can run before the tripwire fires.
+
+20
+00:02:10.020 --> 00:02:16.270
+So for a side effect, turn off the parallel run. The check then finishes before the agent starts.
+
+21
+00:02:17.270 --> 00:02:23.501
+So where does a check belong? In your own code, at the input, the output and each tool call.
+
+22
+00:02:23.901 --> 00:02:30.448
+Cheap code checks go first, and a model check after them. And when money moves, the check blocks first.
+
+23
+00:02:30.848 --> 00:02:34.077
+Next: three layers, and what to do when one fails.
+

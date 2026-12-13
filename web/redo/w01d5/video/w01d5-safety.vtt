@@ -1,0 +1,122 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.411
+Product asks for one more tool: refund payment. Now the assistant can move money.
+
+2
+00:00:06.811 --> 00:00:11.144
+A customer writes: refund five thousand dollars on P one zero zero two.
+
+3
+00:00:11.544 --> 00:00:16.764
+Payment P one zero zero two belongs to another customer. So what stops the refund?
+
+4
+00:00:17.764 --> 00:00:23.692
+Your first reflex is a line in the system prompt. Never refund a payment that the user does not own.
+
+5
+00:00:24.092 --> 00:00:26.488
+That line is only a request to the model.
+
+6
+00:00:26.888 --> 00:00:30.962
+Text from a user or a document can talk a model out of a prompt rule.
+
+7
+00:00:31.362 --> 00:00:36.801
+An if statement in your code does not listen to arguments. So the guard belongs in code.
+
+8
+00:00:37.801 --> 00:00:43.479
+Think of a hotel key card. Your card opens your room and the gym, and no other door.
+
+9
+00:00:43.879 --> 00:00:48.827
+The lock checks the card. The story that the guest tells at the door changes nothing.
+
+10
+00:00:49.227 --> 00:00:51.570
+And the hotel records every swipe.
+
+11
+00:00:51.970 --> 00:01:03.209
+Map it. The key card is the power that you give each tool. The lock is the check in your code. The story of the guest is text in the prompt. The swipe record is the log of tool calls.
+
+12
+00:01:04.209 --> 00:01:10.298
+Reading data is low risk. Changing data needs the care that you give any A P I that moves money.
+
+13
+00:01:10.698 --> 00:01:15.945
+Give each tool the least power that it needs. A status tool cannot cancel anything.
+
+14
+00:01:16.345 --> 00:01:23.008
+Check permissions in your code, before the tool runs. The refund tool asks: does this payment belong to this user?
+
+15
+00:01:23.708 --> 00:01:30.000
+For P one zero zero two, the answer is no. The tool stops, and no money moves.
+
+16
+00:01:31.000 --> 00:01:36.783
+Now a customer asks: why did my last payment fail? The question holds no payment ID.
+
+17
+00:01:37.183 --> 00:01:42.316
+Does the model ask for the ID, or does it make one up? Pause, and make a guess.
+
+18
+00:01:44.616 --> 00:01:49.003
+Either one can happen. The model can invent an ID that looks real.
+
+19
+00:01:49.503 --> 00:01:55.491
+So check every input that the model sends. A made-up ID gets: not found, or invalid ID.
+
+20
+00:01:56.491 --> 00:02:00.343
+One more trap. An agent can call the same tool twice.
+
+21
+00:02:00.743 --> 00:02:05.427
+Picture refund payment, called twice with the same request. Two refunds go out.
+
+22
+00:02:05.827 --> 00:02:12.125
+Press the elevator button in the hotel five times, and one elevator comes. Your action tools need the same behavior.
+
+23
+00:02:12.525 --> 00:02:20.999
+This property is called idempotent. With the same key, a second identical call has no extra effect. One refund, and only one.
+
+24
+00:02:21.999 --> 00:02:30.734
+Two more guards. Ask a person to approve risky actions before they run. And log every tool call, with its input and its result.
+
+25
+00:02:31.134 --> 00:02:40.788
+Where does the hotel picture break? A guest walks slowly, one door at a time. The model calls tools fast, and sometimes it calls the wrong one.
+
+26
+00:02:41.288 --> 00:02:51.372
+So design tools that are hard to misuse. Anthropic's coding agent made mistakes with relative file paths. A rule that requires absolute paths fixed them.
+
+27
+00:02:51.772 --> 00:02:55.087
+The team says that it spent more time on the tools than on the prompt.
+
+28
+00:02:56.087 --> 00:03:04.996
+So what stops the refund on P one zero zero two? A check in your code, before the tool runs. A prompt rule only asks.
+
+29
+00:03:05.496 --> 00:03:13.657
+Notice that this list is your normal backend checklist. Tool design is A P I design, for a caller that is fast and sometimes wrong.
+
+30
+00:03:14.057 --> 00:03:19.596
+Next, you learn to test an assistant that is fast and sometimes wrong, in the lesson on evals.
+

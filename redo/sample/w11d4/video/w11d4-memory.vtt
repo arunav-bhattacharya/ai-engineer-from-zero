@@ -1,0 +1,134 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.186
+A teammate runs a two billion parameter model on a laptop with thirty two gigabytes. The model takes about four gigabytes.
+
+2
+00:00:07.586 --> 00:00:13.041
+The plan: fine-tune it on the same laptop. The model fits, so the training fits too.
+
+3
+00:00:13.441 --> 00:00:17.077
+Will it fit? Most people say yes, and most people are wrong.
+
+4
+00:00:17.477 --> 00:00:20.343
+In about four minutes, we count where the memory goes.
+
+5
+00:00:21.343 --> 00:00:25.429
+Start with what you already know from the lesson Running models locally.
+
+6
+00:00:25.829 --> 00:00:31.823
+To serve a model, you hold the weights. In B F sixteen, each weight takes two bytes.
+
+7
+00:00:32.223 --> 00:00:37.932
+Two billion weights times two bytes makes four gigabytes. Add a little for the cache, and the model runs.
+
+8
+00:00:38.332 --> 00:00:42.625
+On this Mac, the G P U gets about twenty one gigabytes. Plenty of room.
+
+9
+00:00:43.625 --> 00:00:48.825
+The obvious estimate: training holds the same weights, so it needs the same four gigabytes.
+
+10
+00:00:49.225 --> 00:00:52.251
+Start the run. Out of memory, at the first step.
+
+11
+00:00:52.651 --> 00:00:54.908
+Well, not the number we hoped for.
+
+12
+00:00:55.308 --> 00:00:59.588
+Training keeps much more than the weights. The question is what, and how much.
+
+13
+00:01:00.588 --> 00:01:05.909
+Think of two cooks. The first cook follows a recipe card, and needs only the card.
+
+14
+00:01:06.309 --> 00:01:14.397
+The second cook improves the recipe. That cook needs the card, a note per line on what to change, and a tally of past notes per line.
+
+15
+00:01:14.797 --> 00:01:20.339
+The second cook also keeps a tasting cup from every step of the batch, to know what went wrong where.
+
+16
+00:01:20.739 --> 00:01:30.690
+Map it. The card is the weights. The note per line is the gradient. The tallies are the optimizer state. The tasting cups are the activations.
+
+17
+00:01:31.090 --> 00:01:37.604
+Where it breaks: a cook changes one line at a time. Training changes every weight at every step.
+
+18
+00:01:38.604 --> 00:01:43.872
+Shrink it to one weight. In full precision, the weight itself takes four bytes.
+
+19
+00:01:44.272 --> 00:01:50.058
+The gradient takes four more. The Adam optimizer keeps two running averages, at four bytes each.
+
+20
+00:01:50.458 --> 00:01:55.930
+Pause and guess. How many bytes per weight, and how many gigabytes for two billion weights?
+
+21
+00:01:58.230 --> 00:02:05.195
+Four, plus four, plus eight. Sixteen bytes per weight. Times two billion, about thirty two gigabytes.
+
+22
+00:02:05.595 --> 00:02:10.744
+The tray holds twenty one. Eleven gigabytes spill over the edge, before a single activation.
+
+23
+00:02:11.744 --> 00:02:17.245
+So the field has a napkin rule for this: full fine-tuning needs about sixteen bytes per parameter.
+
+24
+00:02:17.645 --> 00:02:22.760
+Serving needs about two bytes in B F sixteen, or about half a byte at four bits.
+
+25
+00:02:23.160 --> 00:02:27.613
+The gap is eight times or more, and it comes from the gradients and the optimizer state.
+
+26
+00:02:28.613 --> 00:02:34.567
+So, is sixteen bytes the whole bill? Not quite. Three limits of the rule.
+
+27
+00:02:34.967 --> 00:02:40.769
+First, the activations come on top. They grow with the batch size and with the length of each example.
+
+28
+00:02:41.169 --> 00:02:48.627
+One public guide estimates about eighty five gigabytes to train a four billion parameter model at a batch of sixteen.
+
+29
+00:02:49.027 --> 00:02:58.489
+Second, mixed precision moves the bytes around, and the total stays close. Third, each full fine-tune saves a full new copy of the model.
+
+30
+00:02:59.489 --> 00:03:06.257
+Back to the laptop. The model runs in four gigabytes, and a full training run needs thirty two, plus activations.
+
+31
+00:03:06.657 --> 00:03:12.955
+The moral: serving holds the recipe card. Training holds the card, the notes, the tallies and the tasting cups.
+
+32
+00:03:13.455 --> 00:03:18.045
+So what if we freeze the card, and train only a tiny patch beside it?
+
+33
+00:03:18.745 --> 00:03:22.623
+The patch has a name, Lora, and the rest of this lesson shows how it works.
+

@@ -1,0 +1,110 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.419
+Picture a teammate who writes attention from scratch for a team talk. The code runs, and every shape looks right.
+
+2
+00:00:06.819 --> 00:00:15.224
+Training starts, and the loss never falls. It is easy to trust code that does not crash, because in most code a wrong shape does crash.
+
+3
+00:00:15.724 --> 00:00:20.841
+So how can every shape be right, and the model learn nothing? Pause, and make a guess.
+
+4
+00:00:23.141 --> 00:00:29.929
+Take a tiny model. It has three tokens, vectors of eight numbers, two heads and a vocabulary of ten tokens.
+
+5
+00:00:30.329 --> 00:00:40.581
+A shape is the size of each axis of an array. The tokenizer gives three token I Ds, and a lookup in the embedding table gives a three by eight array.
+
+6
+00:00:40.981 --> 00:00:44.288
+Each block takes three by eight, and it returns three by eight.
+
+7
+00:00:44.688 --> 00:00:53.031
+After the last block, a norm and the output head give ten scores for each token. A softmax on the last row gives the next-token odds.
+
+8
+00:00:54.031 --> 00:01:02.307
+Think of train cars with the same coupler. Any car hooks onto any other car, so a train can be as long as you like.
+
+9
+00:01:02.807 --> 00:01:09.072
+Now map it, part by part. Each car is a block, and the coupler is the shape three by eight.
+
+10
+00:01:09.472 --> 00:01:15.095
+Llama three eight b hooks thirty-two blocks together, with vectors of four thousand ninety-six numbers.
+
+11
+00:01:15.495 --> 00:01:21.959
+The picture breaks at one point. A car carries its freight unchanged, but each block adds a small change to the numbers.
+
+12
+00:01:22.959 --> 00:01:27.059
+Now open the attention half of one block. It does five things.
+
+13
+00:01:27.459 --> 00:01:34.412
+Step one multiplies the vectors by three learned matrices. That gives q, k and v, each three by eight.
+
+14
+00:01:34.812 --> 00:01:44.036
+Step two splits them into heads. Reshape to three by two by four, then swap the first two axes. Each head now holds four numbers for each token.
+
+15
+00:01:44.436 --> 00:01:54.132
+Step three multiplies q by the transpose of k in each head, and it divides by the square root of four. Each head gets a three by three table of scores.
+
+16
+00:01:54.532 --> 00:02:05.057
+Step four masks the later tokens, and a softmax turns each row into weights. Step five mixes v with the weights, and it joins the heads back to three by eight.
+
+17
+00:02:06.057 --> 00:02:15.994
+Now look at the code of the teammate. It reshapes q straight to two by three by four, with no swap. Is that the same array? Pause, and make a guess.
+
+18
+00:02:18.294 --> 00:02:23.528
+The shape is the same, and nothing crashes. But a reshape reads the numbers in their stored order.
+
+19
+00:02:24.028 --> 00:02:29.725
+So each head now holds numbers from two tokens. Well, that is a quiet way to learn nothing.
+
+20
+00:02:30.725 --> 00:02:39.913
+The fix is the order of step two. First reshape to three by two by four, so the numbers of each token stay together. Then swap the axes.
+
+21
+00:02:40.313 --> 00:02:44.740
+A right shape does not prove right data. So test the values too.
+
+22
+00:02:45.140 --> 00:02:50.350
+A good test takes one row of one head, and it checks that row against the token that it comes from.
+
+23
+00:02:51.350 --> 00:02:59.001
+Real models add one change to the heads. Llama three eight b has thirty-two query heads, and only eight key and value heads.
+
+24
+00:02:59.401 --> 00:03:05.804
+Each group of four query heads shares one key head and one value head. So the K V cache is four times smaller.
+
+25
+00:03:06.804 --> 00:03:12.095
+So, back to the teammate. Every shape was right, and the data in each head was wrong.
+
+26
+00:03:12.495 --> 00:03:18.305
+In the next attention code that you read, find the split into heads, and check the order of the reshape and the swap.
+
+27
+00:03:18.705 --> 00:03:22.561
+Next, we look at the other half of the block, and we count where its numbers live.
+

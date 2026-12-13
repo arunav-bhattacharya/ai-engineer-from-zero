@@ -1,0 +1,134 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.639
+In one call, you tell a model your name: Sam.
+
+2
+00:00:04.039 --> 00:00:07.718
+In the next call, you send only one question. What is my name?
+
+3
+00:00:08.418 --> 00:00:11.390
+Pause, and make a guess. Does the model know?
+
+4
+00:00:13.690 --> 00:00:18.459
+Start with what you know: from your code, a model call is an H T T P call.
+
+5
+00:00:18.859 --> 00:00:22.647
+Your code sends a system prompt and a list of messages, as jason.
+
+6
+00:00:23.047 --> 00:00:26.577
+Text comes back, with a stop reason and token counts.
+
+7
+00:00:27.077 --> 00:00:31.212
+So far, so good. A call to any outside service looks the same.
+
+8
+00:00:32.212 --> 00:00:36.024
+Now look inside the call. The model is a fixed math function.
+
+9
+00:00:36.424 --> 00:00:43.771
+Feed it, your bill is due on the. It gives fifteenth thirty percent, first twenty percent, and last eight percent.
+
+10
+00:00:44.171 --> 00:00:47.943
+It picks one token, adds it to the text, and goes around again.
+
+11
+00:00:48.343 --> 00:00:51.901
+This loop is why a chat app shows the reply word by word.
+
+12
+00:00:52.901 --> 00:00:57.655
+So where does your name go? Many people expect it to go into the model.
+
+13
+00:00:58.055 --> 00:01:02.996
+The knowledge of the model lives in its weights, billions of numbers set in training.
+
+14
+00:01:03.396 --> 00:01:08.065
+After training, the weights stay fixed. A chat with the model does not change them.
+
+15
+00:01:08.565 --> 00:01:10.611
+So your name never goes into the model.
+
+16
+00:01:11.611 --> 00:01:17.657
+Now run the two calls, and watch the context window: everything that the model can see in one call.
+
+17
+00:01:18.057 --> 00:01:21.303
+Call one carries your name, and the model uses it.
+
+18
+00:01:21.703 --> 00:01:26.758
+Call two carries only the question. The model has nothing to read, so it cannot know.
+
+19
+00:01:27.158 --> 00:01:28.787
+Each call starts from zero.
+
+20
+00:01:29.787 --> 00:01:34.513
+Picture a brilliant new hire with no memory. Every morning, they forget the day before.
+
+21
+00:01:35.013 --> 00:01:38.633
+So each morning, you hand them a note with everything so far.
+
+22
+00:01:39.033 --> 00:01:44.502
+The new hire is the model. The note is the context window, the only memory that the model has.
+
+23
+00:01:44.902 --> 00:01:50.070
+A chat app seems to remember, because it sends the whole conversation again on every call.
+
+24
+00:01:51.070 --> 00:01:52.846
+But that memory has a price.
+
+25
+00:01:53.246 --> 00:01:57.662
+Every turn sends the old messages again, and the provider bills them as input again.
+
+26
+00:01:58.162 --> 00:02:00.888
+So a long chat costs more with each message.
+
+27
+00:02:01.288 --> 00:02:05.982
+And a bigger window is not always better. Accuracy drops as the input grows.
+
+28
+00:02:06.482 --> 00:02:09.579
+So treat the window as a budget, and send only what helps.
+
+29
+00:02:10.579 --> 00:02:16.879
+So, back to our question. Call two cannot know your name, unless your code sends call one again.
+
+30
+00:02:17.279 --> 00:02:21.208
+The model is a fixed function, and it forgets you after every call.
+
+31
+00:02:21.608 --> 00:02:25.133
+Your app holds the memory, and your app pays for it in tokens.
+
+32
+00:02:25.533 --> 00:02:28.777
+The model writes. Your code remembers.
+
+33
+00:02:29.177 --> 00:02:33.500
+Next comes RAG: how your app looks up the facts before the model answers.
+

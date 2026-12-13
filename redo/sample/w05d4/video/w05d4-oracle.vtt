@@ -1,0 +1,118 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:11.076
+The same search also runs in Oracle, and many payments teams already run Oracle. Oracle A I Database twenty-six A I keeps vectors inside Oracle, next to your relational data.
+
+2
+00:00:11.476 --> 00:00:16.394
+For a team that runs Oracle, that means one database to back up, and one to secure.
+
+3
+00:00:16.894 --> 00:00:22.483
+Now a vector from the wrong model arrives, with the wrong length, and we follow what Oracle does with it.
+
+4
+00:00:23.483 --> 00:00:32.843
+Oracle refuses it at insert. The column type is vector, with a dimension count and a format, such as seven hundred sixty-eight numbers as thirty-two-bit floats.
+
+5
+00:00:33.243 --> 00:00:40.058
+If you set a dimension count, a vector of a different length raises an error. A mix-up of embedding models stops at the door.
+
+6
+00:00:40.458 --> 00:00:46.018
+The relational columns sit right beside the vector, such as the source, the product and the content.
+
+7
+00:00:46.418 --> 00:00:56.127
+Float thirty-two stores each number in four bytes. Smaller formats exist too, such as int eight with one byte per number, and binary with one bit.
+
+8
+00:00:57.127 --> 00:01:03.840
+A vector column has rules of its own. It cannot be any kind of key, and it cannot have a B-tree index.
+
+9
+00:01:04.240 --> 00:01:09.975
+The raw column cannot appear in order by or group by, in join conditions, or in comparisons.
+
+10
+00:01:10.375 --> 00:01:14.972
+Order by the vector distance of the column is fine. That is how you search.
+
+11
+00:01:15.972 --> 00:01:21.944
+Write the exact search first. It is the source of truth, and it is fast enough for a few thousand rows.
+
+12
+00:01:22.344 --> 00:01:31.038
+The filter and the vector search share one statement. The where clause picks the product, and the order by ranks the rows by vector distance.
+
+13
+00:01:31.438 --> 00:01:37.405
+Vector distance returns a distance, so smaller is closer. Cosine is the default metric.
+
+14
+00:01:37.805 --> 00:01:45.570
+Dot returns the negative dot product, like the operator of pg vector. And if either input is null, the result is null too.
+
+15
+00:01:46.570 --> 00:01:52.017
+Remember the road map for H N S W. You need a desk to unfold a map on.
+
+16
+00:01:52.417 --> 00:01:57.618
+In Oracle, the desk starts with no room at all, so the map has nowhere to go.
+
+17
+00:01:58.118 --> 00:02:05.396
+Now map it. The road map is the H N S W index, and the desk is the vector pool in memory.
+
+18
+00:02:06.396 --> 00:02:15.418
+Before any H N S W index, size the vector pool. The vector memory size setting starts at zero, so the index has no place to live.
+
+19
+00:02:15.818 --> 00:02:20.585
+Ask the memory advisor for a size, and have your D B A set it.
+
+20
+00:02:21.085 --> 00:02:25.482
+Then create the H N S W index with the same metric that the queries use.
+
+21
+00:02:25.882 --> 00:02:34.708
+With a mismatch, Oracle skips the index, and runs an exact search. It still returns rows, only slower. And it does not tell you.
+
+22
+00:02:35.708 --> 00:02:42.551
+Switch the query to approximate with fetch approx, and check the plan for a vector index H N S W scan.
+
+23
+00:02:42.951 --> 00:02:49.051
+A filtered approximate query can return fewer than five rows, so your code must handle a short list.
+
+24
+00:02:49.451 --> 00:02:58.372
+Accuracy means overlap with the exact answer. If the approximate top five shares four rows with the exact top five, the accuracy is eighty percent.
+
+25
+00:02:58.772 --> 00:03:10.266
+The default target accuracy is unclear. The Oracle blog shows ninety for the memory advisor, and the Spring A I docs say ninety-five for the index. So set it yourself.
+
+26
+00:03:10.666 --> 00:03:18.862
+One more quiet trap. Parallel D M L on a table with an H N S W index quietly runs one worker at a time.
+
+27
+00:03:19.862 --> 00:03:26.937
+So, back to the vector of the wrong length. Oracle stops it at insert, and that check is a gift.
+
+28
+00:03:27.337 --> 00:03:34.409
+Exact search first. Size the pool. Match the metric. Then read the plan, and compare.
+
+29
+00:03:34.809 --> 00:03:42.167
+Next, in the lesson on similarity search, we read the scores that these queries return, and which way each one points.
+

@@ -1,0 +1,74 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.932
+Multi-query and HyDE change the words of a question. Some questions hide something else, a filter.
+
+2
+00:00:07.332 --> 00:00:11.205
+Take this request from the customer: bills from last March, over two hundred dollars.
+
+3
+00:00:12.205 --> 00:00:20.059
+That request holds a date range and an amount, and embeddings are weak at both. So vector search can return a March bill from the wrong year.
+
+4
+00:00:21.059 --> 00:00:27.024
+Self-query fixes this. The model turns the request into search words plus metadata filters.
+
+5
+00:00:27.424 --> 00:00:35.183
+For that request, the query is just bills. The dates run from the first to the thirty-first of last March, and the minimum amount is two hundred.
+
+6
+00:00:36.183 --> 00:00:41.996
+Then your code applies the filters before ranking. Only the bills that pass the filters get ranked at all.
+
+7
+00:00:42.996 --> 00:00:51.343
+Think of a shoe store website. You type running shoes in the search box, and you tick two boxes on the side: size ten, and under a hundred dollars.
+
+8
+00:00:51.843 --> 00:01:04.670
+Now map it. The search box holds the query words, the boxes are the metadata filters, and the model ticks the boxes for the customer. A shopper can only tick the boxes on the page. A model can invent a box.
+
+9
+00:01:05.670 --> 00:01:12.342
+So four rules keep it safe. Give the model the date of today, because last March means nothing without it.
+
+10
+00:01:12.742 --> 00:01:18.982
+Use a fixed schema. Pydantic with extra set to forbid rejects any key that you did not plan for.
+
+11
+00:01:19.982 --> 00:01:27.706
+Check the values in code, so a payee must come from your own list. A plan that fails to parse means no filters, and never no search.
+
+12
+00:01:28.106 --> 00:01:36.744
+And never let the model choose whose data it reads. That check stays in code, as a permission filter. You build it in the lesson on where RAG breaks.
+
+13
+00:01:37.744 --> 00:01:46.279
+The big frameworks ship the same idea. LangChain keeps a self-query retriever in its classic package, and LlamaIndex calls it auto-retrieval.
+
+14
+00:01:46.679 --> 00:01:54.967
+In LangChain4j, a filter builder asks the model for a SQL where clause, and it applies no filter if the parse fails.
+
+15
+00:01:55.967 --> 00:02:10.595
+Treat every filter as untrusted input. A security advisory showed that the pgvector and MariaDB stores of LangChain4j built filter SQL without enough escaping. With a crafted filter key, an attacker was able to inject SQL.
+
+16
+00:02:10.995 --> 00:02:18.467
+And when you need an exact total, and not a few matching documents, use SQL instead. The lesson on RAG beyond text covers that.
+
+17
+00:02:19.467 --> 00:02:25.619
+So let the model turn dates and amounts into filters. Then check them in code, and filter before ranking.
+
+18
+00:02:26.019 --> 00:02:31.476
+Next, in the lesson on citations and grounding, the customer asks where the bot found its answer.
+

@@ -1,0 +1,174 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.638
+Back at PayRiver, you work on the support assistant again.
+
+2
+00:00:04.038 --> 00:00:09.346
+You change one line in its prompt. You try two questions, and both answers look fine.
+
+3
+00:00:09.746 --> 00:00:12.406
+Is the assistant better now, or only different?
+
+4
+00:00:13.106 --> 00:00:13.825
+How do you know?
+
+5
+00:00:14.825 --> 00:00:18.326
+Start with what you already know: a unit test with an assert.
+
+6
+00:00:18.726 --> 00:00:21.262
+Ask the assistant for the late fee, twice.
+
+7
+00:00:21.662 --> 00:00:28.779
+The first reply says, the late fee is twenty-five dollars. The second says, you will pay twenty-five dollars if you are late.
+
+8
+00:00:29.179 --> 00:00:32.438
+Both are right. And the assert fails on one of them.
+
+9
+00:00:32.938 --> 00:00:38.132
+So you make a wish. A test that accepts every right answer, and catches the wrong ones.
+
+10
+00:00:39.132 --> 00:00:43.179
+Perhaps you think: run the question once more, and check that it passes.
+
+11
+00:00:43.679 --> 00:00:45.247
+Now watch what happens.
+
+12
+00:00:45.647 --> 00:00:50.466
+Even at temperature zero, a hosted model can reply differently on the next run.
+
+13
+00:00:50.966 --> 00:00:55.104
+So one pass proves little. And one failure can be bad luck.
+
+14
+00:00:55.504 --> 00:00:59.111
+Well. One question and one run do not make a test.
+
+15
+00:01:00.111 --> 00:01:02.074
+Think of a teacher who grades essays.
+
+16
+00:01:02.474 --> 00:01:08.544
+The teacher cannot demand one exact essay. So the teacher uses a rubric, a short list of the key points.
+
+17
+00:01:09.044 --> 00:01:10.723
+Now map it, part by part.
+
+18
+00:01:11.123 --> 00:01:13.131
+The essay question is the task.
+
+19
+00:01:13.531 --> 00:01:15.307
+One essay is one trial.
+
+20
+00:01:15.707 --> 00:01:17.789
+The rubric is the grader.
+
+21
+00:01:18.189 --> 00:01:24.693
+And the picture breaks at one point. A model writes a slightly different essay every time. So you grade several attempts.
+
+22
+00:01:25.693 --> 00:01:28.055
+Now take one small eval.
+
+23
+00:01:28.455 --> 00:01:33.243
+Ask for the late fee, run it three times, and check each reply for twenty-five.
+
+24
+00:01:33.643 --> 00:01:37.098
+Pause, and make a guess. Do all three runs pass?
+
+25
+00:01:39.398 --> 00:01:43.757
+Two runs pass. The third says thirty-five dollars, and fails.
+
+26
+00:01:44.257 --> 00:01:51.928
+Now run twenty cases the same way. This prompt passes eighteen of twenty, up from fifteen. A feeling became a number.
+
+27
+00:01:52.928 --> 00:01:54.282
+These parts have names.
+
+28
+00:01:54.682 --> 00:02:00.408
+The question is the task, or test case. One input, with a clear idea of success.
+
+29
+00:02:00.808 --> 00:02:02.161
+Each run is a trial.
+
+30
+00:02:02.561 --> 00:02:04.458
+The check for twenty-five is the grader.
+
+31
+00:02:04.858 --> 00:02:09.233
+The full record of one trial, with every tool call, is the transcript, or trace.
+
+32
+00:02:09.633 --> 00:02:11.374
+And the real end state is the outcome.
+
+33
+00:02:12.374 --> 00:02:15.048
+Now, where does an eval go wrong?
+
+34
+00:02:15.748 --> 00:02:21.187
+Say an agent replies, your payment is scheduled. That reply is only a claim.
+
+35
+00:02:21.587 --> 00:02:24.839
+Grade the outcome. Check the database for the payment.
+
+36
+00:02:25.239 --> 00:02:32.204
+For a RAG assistant, grade the retrieval and the answer separately. Then a failing case tells you which half broke.
+
+37
+00:02:32.604 --> 00:02:39.809
+And build the task set with care. Start with twenty to fifty tasks from real failures, plus a few odd ones.
+
+38
+00:02:40.209 --> 00:02:45.094
+Keep them in git, and use the same set on every run, so that the scores compare fairly.
+
+39
+00:02:46.094 --> 00:02:49.605
+So, back to our question. Is the assistant better?
+
+40
+00:02:50.305 --> 00:02:55.585
+Run the same tasks before and after the change, several trials each, and read the score.
+
+41
+00:02:55.985 --> 00:02:58.797
+Task, trial, grader, transcript, outcome.
+
+42
+00:02:59.197 --> 00:03:02.455
+Learn those five words once, and every eval tool makes sense.
+
+43
+00:03:02.855 --> 00:03:06.867
+Next, we pick the cheapest grader that works, and we count the trials with care.
+

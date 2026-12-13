@@ -1,0 +1,122 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.535
+The sort now puts the best chunks first, so the retriever keeps the top four. Then a customer asks the help bot about the weather in Paris.
+
+2
+00:00:08.935 --> 00:00:13.180
+Your help center is about bill payments. Now we see what comes back.
+
+3
+00:00:14.180 --> 00:00:18.604
+Start with the first knob. Top-k means that you keep the k best chunks.
+
+4
+00:00:19.004 --> 00:00:23.879
+It trades the risk that you miss the answer, against the risk that you drown the model in noise.
+
+5
+00:00:24.279 --> 00:00:32.257
+With k set to one, one retrieval miss and the answer is gone. And some answers need two chunks from different docs, such as a fee and a cutoff time.
+
+6
+00:00:32.657 --> 00:00:40.372
+With k set to twenty, prompts get longer, so each reply costs more and takes longer. The model can also pick a wrong chunk that sounds right.
+
+7
+00:00:41.372 --> 00:00:50.384
+Each framework picks its own default. LangChain4j keeps three chunks, Spring A I keeps four, and Quarkus Easy RAG keeps five.
+
+8
+00:00:50.784 --> 00:01:00.089
+Research does not agree either. Anthropic found that the top twenty did better than the top five in their setup, after a rerank of one hundred fifty candidates.
+
+9
+00:01:00.489 --> 00:01:05.880
+A study on bank reports found that one top-ranked chunk often did better than larger contexts.
+
+10
+00:01:06.380 --> 00:01:10.715
+So start with three to five for short chunks, and measure on your own questions.
+
+11
+00:01:11.715 --> 00:01:17.864
+Now back to Paris. Top-k always returns k chunks, even when none of them is any good.
+
+12
+00:01:18.264 --> 00:01:23.664
+Without a threshold, the weather question still gets four chunks, and the model can answer from them.
+
+13
+00:01:24.064 --> 00:01:34.395
+Many frameworks work this way by default. The minimum score of LangChain4j is zero, and the threshold of Spring A I is zero point zero. Both mean accept everything.
+
+14
+00:01:34.795 --> 00:01:44.118
+A threshold is the second knob. It drops each chunk whose score is too low, even inside the top k. With it, your bot learns to say I do not know.
+
+15
+00:01:45.118 --> 00:01:49.423
+But where do you set it? Think of two teachers who grade the same essays.
+
+16
+00:01:49.823 --> 00:01:55.423
+One teacher gives most essays eighty or more. The other gives most essays around forty-five.
+
+17
+00:01:55.823 --> 00:02:00.808
+A pass mark of eighty fits the first teacher, and fails almost every essay from the second.
+
+18
+00:02:01.308 --> 00:02:09.345
+Now map it, part by part. The teacher is the embedding model, the grade is the similarity score, and the pass mark is the threshold.
+
+19
+00:02:09.745 --> 00:02:19.268
+The picture breaks at one point. A teacher can explain a grade. An embedding score has no fixed meaning, so zero point four five does not mean forty-five percent relevant.
+
+20
+00:02:20.268 --> 00:02:28.986
+Each model spreads its scores over its own range. In one test, related words scored about zero point four five with the version three models of Open A I.
+
+21
+00:02:29.386 --> 00:02:38.493
+Unrelated words scored about zero point two zero. The older ada zero zero two model averaged about zero point eight five on the same words.
+
+22
+00:02:38.993 --> 00:02:43.957
+So a cut at zero point eight that suited the older model drops almost everything on the version three models.
+
+23
+00:02:44.957 --> 00:02:53.215
+So pick each threshold from your own labeled questions. Write twenty to fifty questions that your docs answer, and ten that they do not.
+
+24
+00:02:53.615 --> 00:02:57.905
+Record the best score for each question, and set the cut between the two groups.
+
+25
+00:02:58.305 --> 00:03:11.954
+Say that the answerable questions score zero point six two to zero point eight one at best. The others score zero point three one to zero point four eight. A cut near zero point five five separates them.
+
+26
+00:03:12.354 --> 00:03:15.303
+Do it again whenever you change the embedding model.
+
+27
+00:03:15.703 --> 00:03:23.360
+If the groups overlap, no cut is clean. Then rely on top-k, plus a firm rule in the prompt to say I do not know.
+
+28
+00:03:24.360 --> 00:03:29.201
+So, back to the weather in Paris. Without a threshold, the bot gets four chunks anyway.
+
+29
+00:03:29.601 --> 00:03:36.431
+k decides how many. The threshold decides how weak is too weak. Set both from your own questions.
+
+30
+00:03:36.831 --> 00:03:41.018
+Next, we start to build the first RAG bot, and we trace one doc through ingest.
+

@@ -1,0 +1,126 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.360
+A customer tells your agent: pay my power bill.
+
+2
+00:00:03.760 --> 00:00:09.077
+The agent has a payment tool. What stops it from paying twelve thousand five hundred dollars?
+
+3
+00:00:09.777 --> 00:00:11.128
+Make a guess before we look.
+
+4
+00:00:13.428 --> 00:00:16.216
+Most first agents get a tool that pays at once.
+
+5
+00:00:16.616 --> 00:00:20.609
+The model fills in the bill, the amount and the date, and the money moves.
+
+6
+00:00:21.009 --> 00:00:23.051
+One wrong number, and the money is gone.
+
+7
+00:00:23.451 --> 00:00:26.864
+The prompt says: be careful. A wish is not a check.
+
+8
+00:00:27.864 --> 00:00:32.490
+So change what the third tool does. It does not pay. It asks.
+
+9
+00:00:32.890 --> 00:00:37.971
+Two read tools look up the bills and the status of a payment. They change nothing.
+
+10
+00:00:38.371 --> 00:00:42.032
+The third tool stores a request as pending, and no money moves.
+
+11
+00:00:42.532 --> 00:00:46.154
+Then the person sees a summary, with the card ending four two four two.
+
+12
+00:00:47.154 --> 00:00:49.509
+Remember the bank branch from the lesson Design?
+
+13
+00:00:50.209 --> 00:00:54.883
+The account desk fills in a payment form for you. That desk is the agent.
+
+14
+00:00:55.283 --> 00:00:58.730
+The form is the request. Your signature is the approval.
+
+15
+00:00:59.130 --> 00:01:03.789
+And only the back office moves money. The back office is the executor.
+
+16
+00:01:04.789 --> 00:01:09.198
+Now, the obvious fix for the big amount: a maximum in the tool schema.
+
+17
+00:01:09.598 --> 00:01:14.732
+Try it. The structured outputs docs list minimum and maximum as unsupported.
+
+18
+00:01:15.132 --> 00:01:18.373
+A strict schema checks only that the amount is a number.
+
+19
+00:01:18.773 --> 00:01:21.401
+And twelve thousand five hundred is a fine number.
+
+20
+00:01:22.401 --> 00:01:26.864
+So the rules live in plain code, in one function: propose.
+
+21
+00:01:27.264 --> 00:01:34.124
+Propose checks three things. The bill belongs to this user. The amount fits. The date fits.
+
+22
+00:01:34.524 --> 00:01:39.298
+Twelve thousand five hundred dollars, on a bill of two hundred thirty-five, fails.
+
+23
+00:01:39.698 --> 00:01:44.787
+The error goes back to the model with the allowed range, so the model can ask a better question.
+
+24
+00:01:45.787 --> 00:01:48.705
+One warning. Where does the user id come from?
+
+25
+00:01:49.405 --> 00:01:51.986
+From the login, never from the model.
+
+26
+00:01:52.386 --> 00:01:56.419
+If the model picks the user, one clever prompt can act for another account.
+
+27
+00:01:57.419 --> 00:02:01.747
+So, back to the question. What stops twelve thousand five hundred dollars?
+
+28
+00:02:02.447 --> 00:02:04.697
+Not the prompt, and not the schema.
+
+29
+00:02:05.097 --> 00:02:10.027
+The propose function stops it. After that, a person must say yes.
+
+30
+00:02:10.427 --> 00:02:14.555
+The model can only ask. Code decides, and code pays.
+
+31
+00:02:14.955 --> 00:02:20.061
+Next, a payment goes through, the reply times out, and the app tries again.
+

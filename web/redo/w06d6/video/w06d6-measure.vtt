@@ -1,0 +1,86 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.796
+The counter at the exit of the line gives two numbers, and the log tells you why they moved. Start with the numbers.
+
+2
+00:00:07.196 --> 00:00:11.106
+A feeling that the bot got better does not survive the first bad answer.
+
+3
+00:00:12.106 --> 00:00:20.672
+The compare script scores three versions of retrieval on the same questions. Version one is the vector search from your first RAG bot, with no threshold.
+
+4
+00:00:21.072 --> 00:00:27.467
+Version two is hybrid search. Version three is hybrid search plus the cross-encoder, when you pass the rerank flag.
+
+5
+00:00:28.467 --> 00:00:35.781
+It prints two numbers per version. Hit rate at four is the share of questions with a chunk from the right doc in the top four.
+
+6
+00:00:36.181 --> 00:00:46.397
+M R R, the mean reciprocal rank, averages one divided by the position of the first right chunk. So rank one counts one, and rank two counts a half.
+
+7
+00:00:47.397 --> 00:00:54.227
+Take three made-up questions. Their first right chunks sit at rank one, at rank two, and nowhere in the list.
+
+8
+00:00:54.627 --> 00:01:04.719
+Hit rate at four is two out of three, about zero point six seven. M R R is one, plus a half, plus zero, divided by three. That gives zero point five.
+
+9
+00:01:05.719 --> 00:01:14.785
+Think of your keys and four drawers. Hit rate asks if the keys are in any of the four drawers. M R R asks how many drawers you open before you find them.
+
+10
+00:01:15.285 --> 00:01:26.185
+Now map it. The drawers are the top four ranks, and the keys are the right chunk. Hit rate tells you if search found the answer at all, and M R R also tells you how high search put it.
+
+11
+00:01:27.185 --> 00:01:34.870
+Add one feature at a time, and measure after each. Keep only the steps that improve the numbers, and put the numbers in your commit messages.
+
+12
+00:01:35.270 --> 00:01:45.699
+Read every miss too. Six questions are a smoke test, so a difference of one question can be noise. The lessons on evals turn this into a real eval suite.
+
+13
+00:01:46.699 --> 00:01:53.292
+Now the log. Every turn appends one line, and each field answers one question that you ask when you debug.
+
+14
+00:01:53.692 --> 00:02:03.791
+Take one turn, shortened. After a question about the cutoff, the customer typed: and on weekends? The search field says: do payments made on weekends post the same day?
+
+15
+00:02:04.791 --> 00:02:17.544
+Check the rewrite first. The search kept the topic, and it added the missing subject, so the rewrite did its job. A best cosine of zero point seven one tells you if the minimum score is too high for questions that must work.
+
+16
+00:02:18.044 --> 00:02:31.047
+Then check retrieval and citations. The cited chunk is the cutoff chunk about weekends, and the note is ok, so both gates passed. If the cited id points at an AutoPay chunk, look at retrieval next.
+
+17
+00:02:32.047 --> 00:02:43.020
+Last, check the cost. Most of the two point four seconds go to the two model calls, one rewrite and one answer. Turn on rerank, and compare this field to see what reranking adds.
+
+18
+00:02:43.421 --> 00:02:50.158
+Keep this file. The lessons on evals build tests from its real questions, and a later lesson grows it into tracing.
+
+19
+00:02:51.158 --> 00:03:01.281
+We started with six pieces that passed their own tests, and nobody ran them together. Now one bot runs them in order, a number says if it helped, and a log line explains each turn.
+
+20
+00:03:01.781 --> 00:03:09.369
+So measure hit rate and M R R, add one feature at a time, and keep only what moves the numbers. Then read the log.
+
+21
+00:03:09.769 --> 00:03:14.635
+Next, in the lesson on LangChain and LlamaIndex, we see what a framework replaces in this bot.
+

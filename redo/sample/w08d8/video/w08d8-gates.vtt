@@ -1,0 +1,74 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.257
+Enough evidence. An agent stops searching when it thinks it is done, and that can be too early.
+
+2
+00:00:06.757 --> 00:00:16.669
+So before a reply leaves, a checker asks one question: does the evidence hold everything needed to answer? Researchers call this sufficient context.
+
+3
+00:00:17.669 --> 00:00:24.472
+Google Research found that models rarely admit that they do not know when the context falls short. They guess instead.
+
+4
+00:00:24.872 --> 00:00:33.023
+For one model, wrong answers rose from ten point two percent with no context, to sixty-six point one percent with insufficient context.
+
+5
+00:00:34.023 --> 00:00:43.538
+Back to the library. Before the librarian hands over an answer, a colleague reads the question and the open books, and asks: do these books answer all of it?
+
+6
+00:00:44.238 --> 00:00:48.742
+Map it. The colleague is the checker, and the open books are the evidence.
+
+7
+00:00:49.742 --> 00:00:56.222
+Your checker replies YES, or NO plus what the evidence lacks. On YES, the reply leaves.
+
+8
+00:00:56.622 --> 00:01:02.172
+On the first NO, the agent gets one more round. On a second NO, it refuses.
+
+9
+00:01:03.172 --> 00:01:09.446
+The checker is a model too, so it can be wrong. Keep it to one retry, and count its calls in your cost.
+
+10
+00:01:10.446 --> 00:01:19.539
+Three limits keep each run bounded. Max steps: six Claude calls per question. Max searches: four doc searches, the search budget.
+
+11
+00:01:19.939 --> 00:01:27.872
+And max run tokens: thirty thousand tokens per question. When a limit is hit, the agent says sorry, and points to a person.
+
+12
+00:01:28.872 --> 00:01:40.174
+Citations keep working, because every search result carries its chunk I D, such as failed payments dot m d, number one. The agent keeps every chunk that it saw.
+
+13
+00:01:40.674 --> 00:01:47.132
+Then the finish step runs the citation gate: each cited I D must be one that the agent saw.
+
+14
+00:01:48.132 --> 00:01:59.041
+Suppose that a draft cites late fees dot m d, number nine, a chunk that the agent never saw. The gate turns it into the refusal sentence, with no checker call.
+
+15
+00:01:59.441 --> 00:02:03.589
+A reply with no citation and no account lookup gets the same refusal.
+
+16
+00:02:04.589 --> 00:02:12.348
+Ask agent returns the text, the hits and the steps. The hits keep the same shape as before, so your existing evals still work.
+
+17
+00:02:13.348 --> 00:02:21.426
+So check for enough evidence before a reply leaves, bound every run with three limits, and accept only citations that the agent saw.
+
+18
+00:02:21.826 --> 00:02:24.199
+Next: does the agent beat the pipeline?
+

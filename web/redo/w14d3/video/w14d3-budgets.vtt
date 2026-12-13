@@ -1,0 +1,182 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.144
+The agent now holds only the keys that it needs. So the interviewer asks the next question: what stops a run that never ends?
+
+2
+00:00:08.844 --> 00:00:13.707
+Your first answer: the model knows when the task is done, so it stops by itself.
+
+3
+00:00:14.107 --> 00:00:16.799
+Is that enough? Keep that question in mind.
+
+4
+00:00:17.799 --> 00:00:22.085
+Start with something that you know well: a velocity limit on a payments platform.
+
+5
+00:00:22.485 --> 00:00:25.587
+It caps how many payments can go through in a time window.
+
+6
+00:00:25.987 --> 00:00:31.775
+The platform checks the limit in code, before each payment. Nobody asks the customer to stop.
+
+7
+00:00:32.775 --> 00:00:39.481
+So try the obvious plan. Let the model decide when the run is done, and read the bill at the end of the month.
+
+8
+00:00:39.981 --> 00:00:46.134
+Now a loop starts. A usual sign: the same tool, called four times with the same arguments.
+
+9
+00:00:46.534 --> 00:00:54.507
+The model keeps no memory between calls. So every step sends the whole history again, and each step costs more than the step before it.
+
+10
+00:00:54.907 --> 00:01:02.456
+In the lesson script, a forty step run costs about four dollars and twenty two cents. One run can cost cents, or tens of dollars.
+
+11
+00:01:02.856 --> 00:01:06.544
+Well. A bill at the end of the month comes too late to stop it.
+
+12
+00:01:07.544 --> 00:01:10.167
+Think of a prepaid card on a city train.
+
+13
+00:01:10.567 --> 00:01:16.859
+The gate reads the balance before each trip. When the balance cannot pay for the trip, the gate stays shut.
+
+14
+00:01:17.259 --> 00:01:22.660
+The rider cannot talk the gate into a free trip. The rule lives in the gate.
+
+15
+00:01:23.160 --> 00:01:31.224
+Now map it. The balance is the spend cap of one run. The gate is your code, and it checks before every model call.
+
+16
+00:01:31.624 --> 00:01:40.386
+Where the picture breaks: each train trip costs the same. Each agent step costs more than the step before it, so the balance drops faster and faster.
+
+17
+00:01:41.386 --> 00:01:47.255
+This idea has a name: a budget, checked in code. It must not depend on the model.
+
+18
+00:01:47.655 --> 00:01:55.837
+Four budgets. A maximum number of steps. A maximum spend per run, in dollars. A time limit on the wall clock.
+
+19
+00:01:56.237 --> 00:01:59.586
+And a kill switch that works even when the model misbehaves.
+
+20
+00:01:59.986 --> 00:02:06.025
+Two more habits help. Send tool errors back as structured data, so that the model can recover.
+
+21
+00:02:06.425 --> 00:02:11.732
+And summarize old steps, because forty tool calls can pass one hundred thousand tokens of history.
+
+22
+00:02:12.732 --> 00:02:17.456
+Shrink it to the lesson script: one run of forty steps, with a cap of fifty cents.
+
+23
+00:02:17.856 --> 00:02:24.358
+The script checks the cap before each call. It stops the run after step thirteen, at forty nine cents.
+
+24
+00:02:24.858 --> 00:02:28.917
+Now change one thing. Cut the cap in half, to twenty five cents.
+
+25
+00:02:29.317 --> 00:02:32.323
+Make a guess. After which step does the run stop?
+
+26
+00:02:34.623 --> 00:02:39.742
+Step eight, at twenty cents. The early steps are cheap, and the late steps cost the most.
+
+27
+00:02:40.142 --> 00:02:45.808
+And with a summary of old steps, the full forty step run costs one dollar and thirty five cents.
+
+28
+00:02:46.808 --> 00:02:50.450
+Two more points for the design round: traces and evals.
+
+29
+00:02:50.850 --> 00:02:57.924
+First, emit one span per model call and per tool call. A span is one timed step in the trace of a run.
+
+30
+00:02:58.324 --> 00:03:04.323
+Use the OpenTelemetry names for generative AI, the shared names that most monitoring tools read.
+
+31
+00:03:04.723 --> 00:03:11.251
+The traces give you a replay of any run, and alerts on loops and budgets. Keep them private, because they hold user data.
+
+32
+00:03:11.651 --> 00:03:14.778
+Second, score each step of a run, and its final answer too.
+
+33
+00:03:15.178 --> 00:03:23.878
+On flows that move money, run each eval several times, and every try must pass. Output changes from run to run, so one pass can be luck.
+
+34
+00:03:24.878 --> 00:03:30.129
+Three published systems show these ideas at work. Cite one when you explain a design choice.
+
+35
+00:03:30.529 --> 00:03:37.183
+At Anthropic, a lead agent saves its plan to memory, then starts three to five subagents that search in parallel.
+
+36
+00:03:37.683 --> 00:03:43.051
+So parallel agents pay for broad research, and the plan lives outside the context window.
+
+37
+00:03:43.451 --> 00:03:51.303
+Honk, the background coding agent of Spotify, runs in a container with limited permissions. More than fifteen hundred of its pull requests were merged.
+
+38
+00:03:51.703 --> 00:03:59.466
+Code runs the build checks and the tests, and an LLM judge vetoes about a quarter of the sessions, before a person reviews the work.
+
+39
+00:03:59.866 --> 00:04:06.126
+Sidekick, the assistant of Shopify, grew past fifty tools, and its system prompt became a tangle of rules.
+
+40
+00:04:06.526 --> 00:04:15.855
+The fix: each tool returns its own guidance with its result. And its LLM judges were tuned against human experts, until they agreed almost as well as people do.
+
+41
+00:04:16.855 --> 00:04:20.438
+So, back to the question. What stops a run that never ends?
+
+42
+00:04:21.138 --> 00:04:27.632
+Code does. It checks steps, dollars and time before every model call, and a kill switch stands behind it.
+
+43
+00:04:28.032 --> 00:04:31.062
+Traces replay each run, and evals score every step.
+
+44
+00:04:31.462 --> 00:04:34.869
+The moral: a cap is the only thing between a loop and the bill.
+
+45
+00:04:35.269 --> 00:04:39.476
+Next, the lesson called Concept drill rehearses two internals answers.
+

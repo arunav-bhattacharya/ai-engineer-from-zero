@@ -1,0 +1,102 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.294
+Your bill-pay bot writes a span for each step. On your laptop, you read them in Phoenix.
+
+2
+00:00:06.794 --> 00:00:10.026
+Then your team moves to Lang fuse, a shared backend.
+
+3
+00:00:10.426 --> 00:00:15.961
+Two questions come up. Can Lang fuse read your spans? And what text do your spans keep?
+
+4
+00:00:16.961 --> 00:00:22.882
+Think of a parcel depot. Every parcel carries a label with the same fields, in the same places.
+
+5
+00:00:23.382 --> 00:00:26.901
+So any depot can read any parcel, from any sender.
+
+6
+00:00:27.401 --> 00:00:35.545
+Now map it. The label fields are the span names. The shared layout is the conventions. And each depot is a backend.
+
+7
+00:00:35.945 --> 00:00:41.971
+Where does the picture break? A label layout stays the same for years. These names can still change.
+
+8
+00:00:42.971 --> 00:00:49.294
+Open Telemetry gives A I spans shared names. They are called the Gen A I semantic conventions.
+
+9
+00:00:49.694 --> 00:00:56.739
+A model call reads chat, then the model name. For a tool call, the name reads execute tool, then the tool name.
+
+10
+00:00:57.139 --> 00:01:02.253
+A model span must carry two fields: the operation name and the provider name.
+
+11
+00:01:02.653 --> 00:01:07.225
+The conventions also recommend the model, and the token counts in and out.
+
+12
+00:01:08.225 --> 00:01:15.655
+Now the catch. Every Gen A I name is still at Development status. So a name can change between releases.
+
+13
+00:01:16.055 --> 00:01:22.657
+In June, twenty twenty-six, the names also moved into their own repo. That repo has no tagged release yet.
+
+14
+00:01:23.157 --> 00:01:26.556
+So link the repo in your docs, and do not pin a version.
+
+15
+00:01:26.956 --> 00:01:30.525
+And check what your backend reads. Tools lag behind the spec.
+
+16
+00:01:31.525 --> 00:01:37.224
+Now the second question: the text. The conventions keep prompt capture off until you turn it on.
+
+17
+00:01:37.724 --> 00:01:47.640
+But each framework picks its own default. Spring A I, or the Quarkus Lang fuse extension. Which one records the prompt for you? Make a guess.
+
+18
+00:01:49.940 --> 00:01:55.996
+The Quarkus Lang fuse extension. It turns on capture of the prompt, the reply and the tool arguments.
+
+19
+00:01:56.396 --> 00:02:01.211
+Spring A I keeps prompt logging off, and its docs warn about sensitive data.
+
+20
+00:02:02.211 --> 00:02:08.087
+So a customer types a card number, with capture on. The number lands in two spans of your trace store.
+
+21
+00:02:08.587 --> 00:02:12.960
+So decide on purpose. Always record token counts and I Ds.
+
+22
+00:02:13.360 --> 00:02:19.573
+Record the text only after you mask it. The P I I and privacy lesson builds that masking.
+
+23
+00:02:20.573 --> 00:02:28.870
+So, back to the two questions. Can Lang fuse read your spans? Yes, through the shared names. But expect the names to change.
+
+24
+00:02:29.270 --> 00:02:33.760
+And what text do your spans keep? Only text that you mask first.
+
+25
+00:02:34.160 --> 00:02:36.090
+Next: where the spans go.
+

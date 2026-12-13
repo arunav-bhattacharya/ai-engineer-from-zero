@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:10.420
+The queries that the model writes. Before, your code made a standalone rewrite of the query. Now the model writes the queries, as tool arguments.
+
+2
+00:00:10.820 --> 00:00:19.068
+The model sees the whole conversation. So a follow-up, such as: and on weekends, becomes a full query, with no separate rewrite call.
+
+3
+00:00:20.068 --> 00:00:27.847
+The search policies tool takes a list of one to three queries. The model sends one query per part of the question, in help-doc words.
+
+4
+00:00:28.247 --> 00:00:36.360
+The tool runs hybrid search for each query, and it fuses the lists with R R F. Chunks that rank high in several lists rise to the top.
+
+5
+00:00:37.360 --> 00:00:47.781
+Before, the bot refused when the best similarity was under a fixed threshold. Now the tool returns a WEAK note with no chunks, because weak chunks invite the model to guess.
+
+6
+00:00:48.181 --> 00:00:56.712
+The system prompt allows one retry with other words. If the second search is weak too, the agent gives the exact refusal sentence.
+
+7
+00:00:57.712 --> 00:01:05.904
+Back to the reference librarian. The librarian reads the first book, sees the words returned payment, and goes back to the shelf for the fee schedule.
+
+8
+00:01:06.304 --> 00:01:12.142
+Map it. Each trip to the shelf is a search, and what the first book says decides the next trip.
+
+9
+00:01:13.142 --> 00:01:22.471
+A multi-hop question needs one result before you know what to search next. Take this one: my payment, pay zero zero four three, failed. Will you try it again?
+
+10
+00:01:23.171 --> 00:01:29.283
+The router reads it. The question names the user's own payment, so the label is account, and the loop gets all five tools.
+
+11
+00:01:30.283 --> 00:01:40.127
+Claude cannot know the state of this payment, so its first call is the status tool. The user I D comes from login, so the tool sees only the payments of this user.
+
+12
+00:01:40.527 --> 00:01:46.520
+The status says failed. Only then does the agent know to search for returned payments.
+
+13
+00:01:47.520 --> 00:01:56.087
+Next, the agent sends two queries in one call, one per part of the problem. Claude drafts a reply that cites two chunk I Ds.
+
+14
+00:01:56.487 --> 00:02:06.872
+The finish step confirms both I Ds, and the checker says yes. The reply says that returned payments get no retry, and that each one costs twenty-five dollars.
+
+15
+00:02:07.872 --> 00:02:14.558
+Now compare the old bot. It runs one search with the raw question, and it never looks up the payment.
+
+16
+00:02:14.958 --> 00:02:21.703
+It can quote the retry rule, but it cannot tell this user that this payment failed. The agent pays its extra calls for that gap.
+
+17
+00:02:22.703 --> 00:02:32.001
+One search with the whole question often finds only one half. The I R C o T paper showed that such questions gain from a new search after each reasoning step.
+
+18
+00:02:32.401 --> 00:02:38.699
+On four multi-hop datasets, it improved retrieval by up to twenty-one points, and answers by up to fifteen.
+
+19
+00:02:39.699 --> 00:02:47.263
+So the model writes the queries, one per part. A weak result gets one retry, and a second hop can depend on the first.
+
+20
+00:02:47.663 --> 00:02:51.160
+Next: enough evidence, hard limits, and citations that work.
+

@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.893
+Sometimes each case has a reference answer, a known good answer that someone writes in advance. Then you can score how close the bot comes to it.
+
+2
+00:00:09.893 --> 00:00:18.837
+Four families, from strict to loose. Exact match: the answer equals the reference after cleanup. It suits labels, I Ds and amounts.
+
+3
+00:00:19.237 --> 00:00:22.882
+Lexical similarity counts the words that the two answers share.
+
+4
+00:00:23.282 --> 00:00:32.550
+Semantic similarity measures closeness in meaning, with embeddings. Functional correctness runs the output and tests it, as pass at k does for code.
+
+5
+00:00:33.550 --> 00:00:41.371
+Now the trap. In reference scores dot py, a right answer in new words gets a Rouge one score of zero point one two.
+
+6
+00:00:41.771 --> 00:00:48.691
+The wrong answer, three hundred dollars, gets zero point eight. It copies the reference, and it changes only the number.
+
+7
+00:00:49.691 --> 00:00:59.912
+Each family misleads in its own way. Word overlap rewards copies. Embeddings handle new words, but they often miss small flips, such as a negation.
+
+8
+00:01:00.312 --> 00:01:08.437
+Exact match fails every rewording. A run of the output is the strongest test, but only outputs like code or SQL can run.
+
+9
+00:01:09.437 --> 00:01:13.729
+So treat these scores as cheap signals. They are not verdicts.
+
+10
+00:01:14.129 --> 00:01:19.546
+When a fact matters, guard it with a code check. When meaning matters, use a judge.
+
+11
+00:01:20.546 --> 00:01:28.961
+One function can play two roles. A guardrail runs inline, before the user sees the answer, with a tiny time budget. It can block the reply.
+
+12
+00:01:29.361 --> 00:01:36.151
+An evaluator runs after the response, often in a batch. It can be heavier, such as a model judge, and it feeds reports.
+
+13
+00:01:37.151 --> 00:01:45.390
+Back to the database. A constraint stops a bad row at write time. A nightly reconciliation report finds bad rows after the fact.
+
+14
+00:01:45.790 --> 00:01:53.388
+Map it. The constraint is the guardrail. The nightly report is the evaluator. And one rule can live in both places.
+
+15
+00:01:54.388 --> 00:02:01.351
+The no card number check plays both roles. In the suite, it scores answers. Later, it becomes a live guardrail.
+
+16
+00:02:01.751 --> 00:02:08.834
+Guardrail false alarms are production bugs. So keep the rules under version control, and log every time that one fires.
+
+17
+00:02:09.834 --> 00:02:18.189
+In the suite, some checks are hard gates, and one failure stops the build. A leaked card number fails the build, at any rate.
+
+18
+00:02:18.589 --> 00:02:26.251
+Other checks report a rate that you watch over time. Hamel calls the target pass rate a product decision, not a fixed one hundred percent.
+
+19
+00:02:27.251 --> 00:02:35.352
+So treat reference scores as signals, and guard the facts with code. One rule can serve as a guardrail and as an evaluator.
+
+20
+00:02:35.752 --> 00:02:40.617
+Next, in the L L M as judge lesson, a model takes the rules that need judgment.
+

@@ -1,0 +1,182 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.405
+Your bot sends the words pay your bill to a model.
+
+2
+00:00:03.805 --> 00:00:06.834
+The model sees three pieces, and three numbers.
+
+3
+00:00:07.234 --> 00:00:11.725
+The word bill is one piece. The word idempotency is three.
+
+4
+00:00:12.225 --> 00:00:15.205
+So who decided that? And why those pieces?
+
+5
+00:00:16.205 --> 00:00:21.376
+Start with a choice that you already know from data design. How big is one unit?
+
+6
+00:00:22.076 --> 00:00:25.363
+Make it one letter, and the list of units is tiny.
+
+7
+00:00:25.863 --> 00:00:32.374
+But every text gets very long. The model writes one unit at a time, so long text is slow and expensive.
+
+8
+00:00:32.774 --> 00:00:36.981
+Here is the wish. Short text, and a short list. Can we have both?
+
+9
+00:00:37.981 --> 00:00:42.486
+Perhaps you think: easy. Make every whole word one unit.
+
+10
+00:00:42.986 --> 00:00:44.325
+Now watch what happens.
+
+11
+00:00:44.725 --> 00:00:49.302
+The list gets huge, and the model must score every entry at every step.
+
+12
+00:00:49.702 --> 00:00:52.437
+Rare words show up too seldom to learn well.
+
+13
+00:00:52.837 --> 00:00:55.421
+And a new product name has no entry at all.
+
+14
+00:00:55.821 --> 00:01:00.681
+Well. A dictionary that cannot spell a new word is not much of a dictionary.
+
+15
+00:01:01.681 --> 00:01:03.502
+Think of a box of toy bricks.
+
+16
+00:01:03.902 --> 00:01:07.266
+The designers studied thousands of finished models first.
+
+17
+00:01:07.666 --> 00:01:11.687
+Shapes that show up together all the time get molded as one big brick.
+
+18
+00:01:12.087 --> 00:01:15.025
+Rare shapes are built from small basic bricks.
+
+19
+00:01:15.525 --> 00:01:17.528
+Now map it, part by part.
+
+20
+00:01:17.928 --> 00:01:20.270
+The finished models are the training text.
+
+21
+00:01:20.670 --> 00:01:24.261
+The small basic bricks are the two hundred fifty-six byte values.
+
+22
+00:01:24.661 --> 00:01:27.138
+A big molded brick is a merged token.
+
+23
+00:01:27.538 --> 00:01:30.011
+And the whole box is the vocabulary.
+
+24
+00:01:31.011 --> 00:01:35.061
+Let us train one by hand, on a toy string of eleven letters.
+
+25
+00:01:35.461 --> 00:01:38.717
+Each letter is one byte, so we start with eleven tokens.
+
+26
+00:01:39.117 --> 00:01:43.222
+Pause, and make a guess. Which pair of neighbors shows up most often?
+
+27
+00:01:45.522 --> 00:01:50.917
+The pair a, a. Four times. It becomes the new token two hundred fifty-six.
+
+28
+00:01:51.317 --> 00:01:57.195
+Count again. Now a, a, plus a wins, and becomes token two hundred fifty-seven.
+
+29
+00:01:57.595 --> 00:02:02.762
+One more round, and a, a, a, b becomes token two hundred fifty-eight.
+
+30
+00:02:03.162 --> 00:02:08.176
+Eleven bytes are now five tokens. And when we decode, we get the exact string back.
+
+31
+00:02:09.176 --> 00:02:12.822
+This method has a name. Byte pair encoding.
+
+32
+00:02:13.222 --> 00:02:16.292
+Start from the bytes, so no text is ever unknown.
+
+33
+00:02:16.692 --> 00:02:20.710
+Count every pair of neighbors, and merge the most common one.
+
+34
+00:02:21.110 --> 00:02:23.424
+Repeat, tens of thousands of times.
+
+35
+00:02:23.824 --> 00:02:31.393
+G P T two ended with about fifty thousand tokens. Common words became one token, and rare words stay in pieces.
+
+36
+00:02:32.393 --> 00:02:35.073
+Now, where does the box of bricks break?
+
+37
+00:02:35.773 --> 00:02:41.876
+Each model family molds its own box. So the same sentence gets a different count on each family.
+
+38
+00:02:42.276 --> 00:02:47.543
+The box is fixed before the model trains. You cannot add your own word to a hosted model.
+
+39
+00:02:47.943 --> 00:02:55.141
+Real tokenizers also split the text by a pattern first, so a merge never crosses from a word into the space after it.
+
+40
+00:02:55.541 --> 00:03:01.993
+And the bricks came from mostly English text. So other languages pay for more, smaller pieces.
+
+41
+00:03:02.993 --> 00:03:07.463
+So, back to our question. Who decided that bill is one piece?
+
+42
+00:03:08.163 --> 00:03:12.000
+Nobody did. A counter did, on a big pile of text.
+
+43
+00:03:12.400 --> 00:03:17.173
+The common pair joins first. Then the next. Then the next.
+
+44
+00:03:17.573 --> 00:03:22.463
+Common things become one piece. Rare things stay in parts.
+
+45
+00:03:22.863 --> 00:03:26.133
+Next, we see what those pieces cost, in each language.
+

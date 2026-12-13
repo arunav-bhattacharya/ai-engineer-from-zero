@@ -1,0 +1,90 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.828
+The front door works. Next, the box that ships it.
+
+2
+00:00:04.228 --> 00:00:12.415
+A teammate puts the Anthropic key in one E N V line, just for the demo, and removes the line in the next commit. Is the key safe now?
+
+3
+00:00:13.415 --> 00:00:22.780
+A container image works like a JAR with a signature, which ships with the exact J D K that it runs on. One artifact, which behaves the same everywhere.
+
+4
+00:00:23.180 --> 00:00:29.860
+The JAR is your code, the J D K is the base image, and the signature is the exact version that you pin.
+
+5
+00:00:30.260 --> 00:00:39.969
+The picture breaks at secrets. Nobody expects a JAR to carry the production keys. But an image keeps every A R G and E N V value inside it.
+
+6
+00:00:40.969 --> 00:00:50.709
+So treat the image as public, and build it small. The Dockerfile of the helper has two stages. The first builds the search index, and the second runs the app.
+
+7
+00:00:51.109 --> 00:00:56.020
+Build tools never ship. The base image is pinned, because tags such as latest move.
+
+8
+00:00:56.420 --> 00:01:05.565
+An ignore file lets in only four paths, so dot E N V and dot git never reach the build. And the app runs as a user without root rights.
+
+9
+00:01:06.565 --> 00:01:12.888
+A build step that truly needs a key gets a secret mount. The mount shows the key to that one instruction only.
+
+10
+00:01:13.288 --> 00:01:20.447
+The index step works that way. Your Open A I key embeds the docs, and the final image holds no key.
+
+11
+00:01:20.847 --> 00:01:25.739
+At run time, the keys arrive as environment variables, from the secret store of the host.
+
+12
+00:01:26.739 --> 00:01:30.731
+How long does a key stay dangerous after a leak? Make a guess.
+
+13
+00:01:33.031 --> 00:01:44.978
+A GitGuardian study counts about twenty-nine million new secrets on public GitHub in twenty twenty-five. And sixty-four percent of the keys that were valid in twenty twenty-two still work four years later.
+
+14
+00:01:45.478 --> 00:01:51.178
+So a key from a leak stays dangerous until you rotate it: make a new key, and cancel the old one.
+
+15
+00:01:52.178 --> 00:02:01.926
+Now the Dockerfile of the teammate. Hadolint gives five warnings, one for each line. The real problem sits on line four: the E N V line with the key.
+
+16
+00:02:02.326 --> 00:02:13.348
+That key sits inside every image from this file, and inside the git history. The next commit removes the line, but that undoes neither. So rotate the key first, then fix the file.
+
+17
+00:02:13.748 --> 00:02:23.743
+And notice what the linter misses. It flags line four by the name of the variable. A key in a config file passes the lint, so the ship check scans every file that git tracks.
+
+18
+00:02:24.743 --> 00:02:31.873
+One Mac trap. Cloud Run runs only linux amd sixty-four images, and your M two builds arm sixty-four by default.
+
+19
+00:02:32.373 --> 00:02:35.329
+So build with buildx and the platform flag.
+
+20
+00:02:36.329 --> 00:02:45.363
+So, is the key safe after the commit that removes it? No. Old images and the git history still hold it, so rotate it.
+
+21
+00:02:45.763 --> 00:02:54.952
+Ship one small linux amd sixty-four image, with a base that you pin and a user without root rights. Keep every key out of A R G and E N V.
+
+22
+00:02:55.352 --> 00:02:59.838
+Next: the hosts and their free tiers, then deploy, and prove it from outside.
+

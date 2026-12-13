@@ -1,0 +1,170 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.901
+Back at PayRiver, the support assistant goes live.
+
+2
+00:00:04.301 --> 00:00:07.136
+One call to a model costs less than a cent.
+
+3
+00:00:07.636 --> 00:00:09.659
+So why does finance call you about the bill?
+
+4
+00:00:10.659 --> 00:00:14.489
+Start with what you already know: a bill per request.
+
+5
+00:00:14.889 --> 00:00:27.151
+A model bills per token, in and out. Take example prices from the Claude Sonnet five point five list: two dollars per million tokens in, and ten dollars per million out.
+
+6
+00:00:27.551 --> 00:00:33.017
+One call sends two thousand tokens and gets three hundred back. It costs zero point seven cents.
+
+7
+00:00:33.517 --> 00:00:38.166
+Now multiply. One hundred thousand calls a day cost seven hundred dollars a day.
+
+8
+00:00:38.666 --> 00:00:42.781
+So you make a wish. A bill that you can predict, and cut.
+
+9
+00:00:43.781 --> 00:00:47.816
+The prompt has two thousand tokens. The reply has only three hundred.
+
+10
+00:00:48.216 --> 00:00:52.017
+Pause, and make a guess. Which part costs more?
+
+11
+00:00:54.317 --> 00:01:00.451
+The prompt costs zero point four cents. The reply costs zero point three cents. Almost even.
+
+12
+00:01:00.851 --> 00:01:03.403
+Well. A token is not just a token.
+
+13
+00:01:03.803 --> 00:01:10.643
+Each output token costs about five times as much as an input token. So a long reply hurts more than a long prompt.
+
+14
+00:01:11.643 --> 00:01:14.271
+Think of a print shop that charges by the page.
+
+15
+00:01:14.671 --> 00:01:21.332
+You hand over pages to read. Then the shop prints pages back for you, and printing costs five times more.
+
+16
+00:01:21.832 --> 00:01:24.079
+Now map it, part by part.
+
+17
+00:01:24.479 --> 00:01:27.062
+The pages that you hand over are the input tokens.
+
+18
+00:01:27.462 --> 00:01:29.925
+The printed pages are the output tokens.
+
+19
+00:01:30.326 --> 00:01:41.241
+And the picture breaks at one point. A print shop keeps your order. A model forgets it, so your code sends the whole chat history again on every call, and you pay again every time.
+
+20
+00:01:41.641 --> 00:01:48.127
+Prompt caching helps. When the next prompt starts with exactly the same tokens, the provider charges less for that part.
+
+21
+00:01:49.127 --> 00:01:51.854
+Now the second bill, in seconds.
+
+22
+00:01:52.254 --> 00:01:56.906
+First, the model reads the whole prompt. Then it writes one token per pass.
+
+23
+00:01:57.306 --> 00:02:02.480
+Say that the first token arrives after half a second, and the model writes fifty tokens a second.
+
+24
+00:02:02.880 --> 00:02:07.728
+Three hundred tokens take six seconds. So the reply takes about six and a half seconds.
+
+25
+00:02:08.128 --> 00:02:12.591
+Pause, and make a guess. Cut the reply in half. How long now?
+
+26
+00:02:14.891 --> 00:02:21.132
+About three and a half seconds. These numbers are made up, but the shape is real. The output length drives the wait.
+
+27
+00:02:22.132 --> 00:02:25.152
+Now picture two customers who ask the same question.
+
+28
+00:02:25.552 --> 00:02:30.726
+The first sees nothing for six and a half seconds. Then the whole reply appears.
+
+29
+00:02:31.126 --> 00:02:35.139
+The second sees words after half a second, and reads along as they arrive.
+
+30
+00:02:35.539 --> 00:02:39.714
+Both replies finish at the same time. Only one of them felt slow.
+
+31
+00:02:40.114 --> 00:02:47.641
+These have names. The wait before the first word is the time to first token. And streaming sends each token as the model writes it.
+
+32
+00:02:48.041 --> 00:02:51.955
+In backend terms, think time to first byte, and a chunked response.
+
+33
+00:02:52.955 --> 00:02:55.306
+So, how do you cut both bills?
+
+34
+00:02:56.006 --> 00:03:01.747
+Use a smaller model. The cheapest tiers cost about twenty times less, and they write tokens faster.
+
+35
+00:03:02.147 --> 00:03:05.318
+Ask for fewer output tokens, and make fewer calls.
+
+36
+00:03:05.718 --> 00:03:13.025
+And put the stable parts of the prompt first. One changed token near the start breaks the cache for everything after it.
+
+37
+00:03:13.425 --> 00:03:19.695
+Remember one limit. Streaming does not make the reply finish sooner. It only makes the wait feel shorter.
+
+38
+00:03:20.695 --> 00:03:24.312
+So, back to our question. Why does finance call?
+
+39
+00:03:25.012 --> 00:03:29.218
+Because a small number, times one hundred thousand, is a big number.
+
+40
+00:03:29.618 --> 00:03:36.067
+Cost is tokens times price, and output costs more. Latency is the first token, then the rest.
+
+41
+00:03:36.467 --> 00:03:39.255
+Count the tokens, and you can predict both bills.
+
+42
+00:03:39.655 --> 00:03:43.471
+Next, a hidden line in a document tries to give the assistant orders.
+

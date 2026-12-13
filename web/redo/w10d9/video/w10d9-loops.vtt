@@ -1,0 +1,86 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.071
+Your payment service already has a pipeline. Every pull request runs the tests, and every merge goes out in stages.
+
+2
+00:00:07.571 --> 00:00:14.701
+Now a teammate changes one sentence in the system prompt. Every unit test passes. Is the change safe to merge?
+
+3
+00:00:15.701 --> 00:00:24.046
+The unit tests fake the model, so they never see the change. A real eval sees it, but it takes minutes, and the judge costs money.
+
+4
+00:00:24.446 --> 00:00:33.454
+Run the real eval on every push, and you pay for every typo fix. So the wish is simple: run the slow check only when it can change the outcome.
+
+5
+00:00:34.454 --> 00:00:40.820
+So the pipeline runs three loops. Every pull request gets fast checks, with a fake model and no key.
+
+6
+00:00:41.220 --> 00:00:46.147
+If an A I file changed, a small smoke eval runs too, on a local model.
+
+7
+00:00:46.547 --> 00:00:53.210
+Every merge builds, deploys and tests the image. And every night, the full suite runs with the paid judge.
+
+8
+00:00:54.210 --> 00:01:06.128
+Think of the checks on a car. Before each trip, you glance at the fuel and the lights. After new tyres, a mechanic checks the alignment. And once a year, the car gets a full inspection.
+
+9
+00:01:06.628 --> 00:01:18.998
+Now map it. The glance is the fast checks on every pull request. The alignment check is the smoke eval after an A I change. And the yearly inspection is the nightly run.
+
+10
+00:01:19.398 --> 00:01:32.289
+Where does the picture break? A parked car does not change. A hosted model can drift a little while its name stays the same. So the nightly run happens even when nobody touched the code.
+
+11
+00:01:33.289 --> 00:01:41.275
+Now, how does the pipeline know that an A I file changed? The obvious answer is a path filter on the whole workflow.
+
+12
+00:01:41.675 --> 00:01:49.491
+Make a guess. Main requires this check before a merge. A pull request edits only the read me file. What happens?
+
+13
+00:01:51.791 --> 00:01:54.934
+The workflow never starts, so it never reports.
+
+14
+00:01:55.434 --> 00:02:02.520
+But GitHub still waits for the required check. The check stays pending, and the merge stays blocked, for a read me edit.
+
+15
+00:02:03.520 --> 00:02:10.681
+So filter the job, never the workflow. A small step lists the changed files, and sets a flag.
+
+16
+00:02:11.081 --> 00:02:18.634
+The eval job reads the flag. When the flag skips the job, GitHub counts the skip as a success, and the merge goes through.
+
+17
+00:02:19.634 --> 00:02:24.888
+Two rules come with this. Fake the model in every unit test, so the fast loop stays free.
+
+18
+00:02:25.288 --> 00:02:31.297
+And count the lock file as an A I file, because a new S D K version can change how the bot behaves.
+
+19
+00:02:32.297 --> 00:02:40.142
+So, back to the question. Is a one-line prompt change safe to merge? Only after a smoke eval says so.
+
+20
+00:02:40.542 --> 00:02:46.210
+Cheap checks run often, and paid checks run rarely. And the filter goes on the job.
+
+21
+00:02:46.610 --> 00:02:50.245
+Next: the eval gate, which compares a pull request with main.
+

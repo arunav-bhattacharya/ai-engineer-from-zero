@@ -1,0 +1,94 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:09.010
+The experts disagree about when to write evals. Your team starts a new feature on Monday: the bot will explain returned payments.
+
+2
+00:00:09.410 --> 00:00:12.141
+Do you write the evals before the feature exists?
+
+3
+00:00:13.141 --> 00:00:19.802
+One camp says yes. The name is eval-driven development, much like test-driven development for normal code.
+
+4
+00:00:20.201 --> 00:00:30.742
+Anthropic, OpenAI and Eugene Yan support it. Define success before you build. Then test every change against a baseline, the score of the version that you have now.
+
+5
+00:00:31.742 --> 00:00:39.143
+Hamel and Shreya call it generally not recommended. Write evaluators only for errors that you find in real outputs.
+
+6
+00:00:39.543 --> 00:00:45.232
+Their exception is an explicit rule. For example, the bot must never name a competitor.
+
+7
+00:00:46.232 --> 00:00:51.218
+Much of the gap is about what you write early. A practical rule fits both camps.
+
+8
+00:00:51.618 --> 00:01:01.041
+Write tasks early: real inputs, plus the outcome that you expect. Anthropic suggests twenty to fifty tasks to start, drawn from real failures.
+
+9
+00:01:01.441 --> 00:01:10.432
+Write checks early for the rules that the bot promises. It cites its sources. It refuses when the docs are silent. It never repeats a card number.
+
+10
+00:01:10.832 --> 00:01:16.990
+And write L L M judges only after error analysis shows a real failure that code cannot catch.
+
+11
+00:01:17.990 --> 00:01:23.404
+Both camps agree on the first step. Before you score anything, read what the bot says.
+
+12
+00:01:23.804 --> 00:01:35.952
+Reading costs the least of any eval, and it finds failures that you never think to test. The F A Q from Hamel and Shreya suggests about thirty minutes with twenty to fifty outputs after every big change.
+
+13
+00:01:36.952 --> 00:01:46.829
+Think of a new teller on the first morning. The supervisor does not write a scorecard first. The supervisor watches twenty transactions, and notes what goes wrong.
+
+14
+00:01:47.229 --> 00:01:55.332
+Map it. The transactions are the outputs of the bot. The notes are your first evals. The scorecard comes last.
+
+15
+00:01:56.332 --> 00:02:07.171
+The code for this lesson has two files. The file bot dot py holds the adapter function, ask. An adapter is a thin layer between your bot and the eval code.
+
+16
+00:02:07.571 --> 00:02:15.404
+The adapter is the only code that knows the shape of your bot: the answer text, plus the hits, the chunks that search found.
+
+17
+00:02:15.804 --> 00:02:26.186
+It names each hit by file and heading, it turns each chunk id citation into a number, and it maps each number to a name. Change your bot, and you change only this file.
+
+18
+00:02:27.186 --> 00:02:36.550
+The second file, collect dot py, runs ten questions three times each through ask. It saves every output to one file, with one JSON record per line.
+
+19
+00:02:36.950 --> 00:02:40.564
+Three trials for each question show you the answers that change between runs.
+
+20
+00:02:41.564 --> 00:02:50.219
+Real users send messy questions, so include some. Typos and lowercase. Two questions in one message. Questions that your docs never cover.
+
+21
+00:02:50.619 --> 00:02:53.623
+A file of outputs and your eyes are enough tools for now.
+
+22
+00:02:54.623 --> 00:03:02.112
+So write tasks and rule checks early, and write judges after error analysis. And before any score, read the outputs.
+
+23
+00:03:02.512 --> 00:03:09.141
+Next, in the Error analysis lesson, you read those outputs with a plan, and you count what goes wrong.
+

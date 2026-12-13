@@ -1,0 +1,110 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.733
+A customer asks the helper about the late fee, and the helper refuses.
+
+2
+00:00:05.133 --> 00:00:13.383
+The trace file from Build the core holds one line for that turn: the policy route, the time, and a note that the turn refused.
+
+3
+00:00:13.883 --> 00:00:20.873
+So the turn refused. But which step made it refuse? The router, retrieval or the answer call?
+
+4
+00:00:21.873 --> 00:00:28.630
+Think of the itemized statement for one card payment request. Each line is one step, with its cost and its time.
+
+5
+00:00:29.130 --> 00:00:38.431
+Now map it. The statement is a trace. Each line is a span. The total at the top is the root span, and the cost on a line is its tokens.
+
+6
+00:00:38.831 --> 00:00:45.473
+Where does the picture break? On trust. A card statement is the complete record of money.
+
+7
+00:00:45.873 --> 00:00:53.692
+A trace is a debug record. A trace can be cut short, or sampled. So the payments table stays the record of money.
+
+8
+00:00:54.692 --> 00:01:00.382
+So each turn becomes a tree of spans. The Open Telemetry blog shows the usual agent shape.
+
+9
+00:01:00.782 --> 00:01:08.012
+An invoke agent span on top. A chat span for each model call. And an execute tool span for each tool call.
+
+10
+00:01:08.412 --> 00:01:14.553
+For the helper, the root is invoke agent, bill pay helper. Under it sits a chat span for the router.
+
+11
+00:01:14.953 --> 00:01:23.922
+On the policy path, a retrieval span follows, then a chat span for the answer. On the account path, each step gets a chat span and an execute tool span.
+
+12
+00:01:24.922 --> 00:01:35.361
+Now a policy turn of two point one seconds. The router, retrieval and the answer call sit inside it. Which child takes most of the time? Make a guess.
+
+13
+00:01:37.661 --> 00:01:43.746
+The answer call. One point seven seconds, against point three for the router and point one for retrieval.
+
+14
+00:01:44.146 --> 00:01:48.386
+One look at the tree shows which child took the time, or which child failed.
+
+15
+00:01:49.386 --> 00:01:54.500
+So why not trace only the model call? That span holds most of the time anyway.
+
+16
+00:01:54.900 --> 00:02:02.467
+Picture the late fee refusal with one chat span. Did retrieval find nothing? Or did the model ignore good chunks?
+
+17
+00:02:03.167 --> 00:02:10.675
+A trace with only the model call cannot tell a retrieval failure from a reasoning failure. So retrieval and every tool get their own span.
+
+18
+00:02:11.675 --> 00:02:18.016
+So how does a span work? In the helper, a span is a Python with block, with three moments.
+
+19
+00:02:18.416 --> 00:02:30.273
+It opens, gets an I D, and remembers its parent. Your code adds facts as it learns them. Then it closes, records its time and status, and writes one J S O N line.
+
+20
+00:02:30.673 --> 00:02:38.749
+The parent link comes from a context var. It holds the span that you are inside, so a new span finds its parent by itself.
+
+21
+00:02:39.149 --> 00:02:44.815
+It plays the same role as the M D C in your JVM logging. And it also works with async code.
+
+22
+00:02:45.815 --> 00:02:53.973
+Two limits. The shared helper for local model calls returns text only. So local spans have a time, but no token counts.
+
+23
+00:02:54.373 --> 00:03:00.118
+Local tokens cost nothing, so the gap does no harm. The Claude spans carry real token counts.
+
+24
+00:03:00.518 --> 00:03:07.114
+And if the code inside a span raises, the span gets status error and the exception type. The exception still continues.
+
+25
+00:03:08.114 --> 00:03:17.523
+So, back to the question. Which step made the turn refuse? Read its tree from the root down, and stop at the first step that looks wrong.
+
+26
+00:03:17.923 --> 00:03:25.548
+A trace is the full record of one turn. Each step is a span, linked to its parent, so the turn becomes a tree.
+
+27
+00:03:25.948 --> 00:03:29.733
+Next: numbers by default, and text by choice.
+

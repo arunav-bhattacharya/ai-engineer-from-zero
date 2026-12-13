@@ -1,0 +1,106 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.934
+Ingest built the index once, with twenty-seven chunks in three files. Then a customer asks the help bot, can you waive my late fee?
+
+2
+00:00:09.734 --> 00:00:13.417
+Now we follow the work that the bot does to find the right chunk.
+
+3
+00:00:14.417 --> 00:00:21.009
+Retrieve loads the index once, when Python imports it. The vectors, the chunks, and the meta file.
+
+4
+00:00:21.409 --> 00:00:27.212
+For each question, it takes the query prefix and the model from the meta file, never from your environment.
+
+5
+00:00:27.712 --> 00:00:34.331
+Then the model of the index embeds the question, and retrieve checks that the question vector has the same size as the index.
+
+6
+00:00:34.731 --> 00:00:42.171
+If the size does not match, retrieve stops with a clear error that says to rebuild. Then it normalizes the question vector.
+
+7
+00:00:43.171 --> 00:00:49.028
+Remember the index at the back of a book. Ingest wrote it once, slowly and carefully.
+
+8
+00:00:49.428 --> 00:00:54.146
+Retrieve is the reader, who looks up a word and turns straight to the right pages.
+
+9
+00:00:54.646 --> 00:01:01.107
+Now map it, part by part. The lookup is one dot product per chunk, and the pages are the top four hits.
+
+10
+00:01:01.507 --> 00:01:10.540
+The picture breaks at one point. A book index matches exact words. Retrieval matches meaning, so it can also bring back a page that only sounds related.
+
+11
+00:01:11.540 --> 00:01:16.727
+Now score every chunk with one line, the vectors matrix times the question.
+
+12
+00:01:17.127 --> 00:01:22.092
+Seven docs make twenty-seven chunks, so you get twenty-seven scores, one per row.
+
+13
+00:01:22.492 --> 00:01:25.337
+Sort them, best first, and keep the top four.
+
+14
+00:01:25.737 --> 00:01:31.189
+The courtesy waiver in row fourteen comes back near the top. We traced that chunk through ingest.
+
+15
+00:01:32.189 --> 00:01:39.810
+Then drop each hit below the minimum score. It starts at zero point five, which is only a guess for Nomic embed text.
+
+16
+00:01:40.210 --> 00:01:48.021
+You tune it in this lesson. Ask on-topic and off-topic questions, note the best score of each one, and set the cut between the two groups.
+
+17
+00:01:48.421 --> 00:01:56.909
+Retrieve returns one plain dictionary per hit, with the id, the source, the heading, the text and the score. The prompt step needs nothing more.
+
+18
+00:01:57.909 --> 00:02:04.767
+So how much work was it? One search over every chunk takes a few microseconds, about two microseconds on our test machine.
+
+19
+00:02:05.167 --> 00:02:11.095
+Twenty-seven chunks times seven hundred sixty-eight numbers times four bytes comes to about eighty-three kilobytes.
+
+20
+00:02:11.495 --> 00:02:19.335
+A numpy matrix searches them exactly and instantly, and you have no server to run. Max Woolf makes the same case for small sets of embeddings.
+
+21
+00:02:19.735 --> 00:02:23.995
+A rebuild is cheap. Delete the index folder, and run ingest again.
+
+22
+00:02:24.995 --> 00:02:33.083
+The index is a snapshot of the docs, and retrieve never reads the docs themselves. So run ingest again after every doc edit.
+
+23
+00:02:33.483 --> 00:02:40.936
+The retrieve function also hides the storage. A move to pg vector or Oracle later changes that one file, and nothing that calls it.
+
+24
+00:02:41.936 --> 00:02:50.175
+So, back to the late fee question. The steps are prefix, embed, check the size, normalize, one dot product, the top four, and a threshold.
+
+25
+00:02:50.575 --> 00:02:54.023
+Search is one line of math, over a small file.
+
+26
+00:02:54.423 --> 00:03:01.950
+The bot can find the page now, and that ends part one of the build. Next, in part two, it reads the chunks, and it writes a cited answer.
+

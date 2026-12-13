@@ -1,0 +1,90 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.764
+A guardrail that never misses a bad request sounds perfect. But what if it also blocks good ones?
+
+2
+00:00:07.464 --> 00:00:17.796
+That guardrail is broken. The F A Q from Hamel Husain treats a false positive as a production bug. A false positive is a fair request that the guardrail blocks.
+
+3
+00:00:18.796 --> 00:00:24.992
+You meet one in this lesson. The rough card regex also matches a sixteen-digit order number.
+
+4
+00:00:25.492 --> 00:00:30.454
+So every customer who pastes an order I D gets a request to remove their card number.
+
+5
+00:00:30.854 --> 00:00:39.062
+The lesson P I I and privacy fixes this with a Luhn check: a checksum that real card numbers pass, and most random numbers fail.
+
+6
+00:00:40.062 --> 00:00:47.989
+Back to the kitchen. A smoke detector beeps at every slice of toast. It never misses a fire, and it is still broken.
+
+7
+00:00:48.489 --> 00:00:53.973
+Now map it. The toast is a fair request. The beep is a false positive.
+
+8
+00:00:54.973 --> 00:01:00.559
+So keep three habits. First, version your rules, so you know which rule set made each decision.
+
+9
+00:01:00.959 --> 00:01:11.485
+Second, log every trigger with the rule and its version, but never the raw text. Third, watch trigger rates. A jump after a release means a rule or the traffic changed.
+
+10
+00:01:11.885 --> 00:01:15.805
+The guards script does the first two, with a rules version and a guard log.
+
+11
+00:01:16.805 --> 00:01:23.318
+So measure false positives. Run the guardrail over your test set from the lesson Building a test set.
+
+12
+00:01:23.718 --> 00:01:31.546
+Its answer-type questions are all fair: the bot must answer them. Count the refusals on those. Each one is a false positive.
+
+13
+00:01:32.546 --> 00:01:37.769
+Say the total rate comes out at one percent. Is that safe? Make a guess.
+
+14
+00:01:40.069 --> 00:01:50.730
+Not always. A total of one percent can hide a new rule that blocks a third of all AutoPay questions. So track the rate per rule, not only one total.
+
+15
+00:01:51.730 --> 00:01:57.530
+Guardrails catch clear, known patterns. They are weak against an attacker who keeps rephrasing.
+
+16
+00:01:57.930 --> 00:02:08.234
+Simon Willison points out that a filter that catches ninety-five percent of attacks is a failing grade in security. In Prompt injection, adaptive attacks beat most defences that researchers publish.
+
+17
+00:02:08.634 --> 00:02:16.405
+And here the kitchen picture breaks. Nobody can talk a smoke detector out of a beep. An attacker can talk a model check out of a block.
+
+18
+00:02:17.405 --> 00:02:27.093
+So treat guardrails as one layer. Put the hard limits where the model cannot argue. Permissions: which tools each route may call at all.
+
+19
+00:02:27.493 --> 00:02:33.425
+Limits in code: amounts, payees and rates. And human approval for anything that moves money.
+
+20
+00:02:33.825 --> 00:02:45.249
+Researchers at Gray Swan, an A I security company, suggest a better question for agents. Do not only ask: did I spot an injection? Ask: does this action break policy?
+
+21
+00:02:46.249 --> 00:02:55.468
+So a false positive is a production bug. You version your rules, log every trigger, and measure the rate per rule. And keep the hard limits in code.
+
+22
+00:02:55.868 --> 00:03:00.902
+Next, in Prompt injection: attacks that hide inside the text that your bot reads.
+

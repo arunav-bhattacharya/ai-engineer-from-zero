@@ -1,0 +1,78 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.717
+To fix the half that broke, each half needs its own score. Search already has four numbers, so try them on the nine p m question.
+
+2
+00:00:09.117 --> 00:00:16.581
+It needs two chunks: After the cutoff, and On-time rule. The top four hold only On-time rule, at rank two.
+
+3
+00:00:17.581 --> 00:00:23.977
+Hit at four is one. Recall at four is zero point five. Precision at four is zero point two five.
+
+4
+00:00:24.377 --> 00:00:28.927
+And the reciprocal rank is one half, because the right chunk came second.
+
+5
+00:00:29.927 --> 00:00:37.633
+Now the answer half. Jason Liu describes RAG quality as relationships between the question, the chunks and the answer.
+
+6
+00:00:38.033 --> 00:00:40.426
+Three relationships do most of the work.
+
+7
+00:00:41.426 --> 00:00:48.448
+Context relevance: do the chunks fit the question? Faithfulness: do the chunks support every claim in the answer?
+
+8
+00:00:49.148 --> 00:00:52.238
+Answer relevance: does the answer address the question?
+
+9
+00:00:53.238 --> 00:00:59.675
+Think of an expense report. Finance asks about one trip. You attach each receipt, and you write the report.
+
+10
+00:01:00.075 --> 00:01:08.888
+Map it. The question from finance is the question, the receipts are the chunks, and the report is the answer. A line with no receipt fails faithfulness.
+
+11
+00:01:09.888 --> 00:01:19.255
+Faithfulness catches made-up facts. The Ragas library scores it in two steps. It splits the answer into claims, and it checks each claim against the chunks.
+
+12
+00:01:19.655 --> 00:01:27.089
+The score is the supported claims, divided by all claims. Your judge checks the same rule with one verdict: pass or fail.
+
+13
+00:01:28.089 --> 00:01:34.487
+Correctness is a separate question. The includes facts code check looks for each expected fact in the answer.
+
+14
+00:01:34.987 --> 00:01:37.405
+So it covers correctness with no model call.
+
+15
+00:01:38.405 --> 00:01:46.897
+Domain errors need their own checks. The F A Q gives two examples: an adult dose for a child in medicine, and the wrong jurisdiction in law.
+
+16
+00:01:47.297 --> 00:01:53.464
+In bill pay, the twin is the twenty-five dollar fee for a returned payment, quoted for the thirty dollar late fee.
+
+17
+00:01:53.864 --> 00:01:57.333
+Both numbers are in the docs, so faithfulness passes it.
+
+18
+00:01:58.333 --> 00:02:07.061
+So score the answer half with three relationships, and lean on faithfulness. Add a code check for correctness, and a check for each domain error.
+
+19
+00:02:07.461 --> 00:02:09.373
+Next, you read the two halves together.
+

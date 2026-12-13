@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:10.528
+Before the RAG bot replaces the policy stub, look closer at the router. It makes one cheap call that puts a label on each message: policy, account or other.
+
+2
+00:00:11.028 --> 00:00:15.965
+Then code matches the label. So what happens when the reply is not one clean label?
+
+3
+00:00:16.965 --> 00:00:26.157
+Three details matter. First, case does not matter. Account with a capital and a full stop still counts, because models do not always follow case.
+
+4
+00:00:26.557 --> 00:00:35.682
+Second, anything unclear becomes other, the path that takes no action. Third, the router runs on the local model with temperature zero, for steadier labels.
+
+5
+00:00:36.682 --> 00:00:43.531
+Make a guess. Temperature zero, the same message, three runs. Do you always get the same label?
+
+6
+00:00:45.831 --> 00:00:55.967
+Not always. Temperature zero is the least random setting, but the output can still change, above all on hosted models, where server batching changes the math.
+
+7
+00:00:56.367 --> 00:01:04.895
+And never send temperature to Claude. As of October twenty twenty-six, the Claude five point five models reject it with a four hundred error.
+
+8
+00:01:05.895 --> 00:01:14.666
+Now the shape of a reply. Think of the payment form on the fake back end. Before you can press pay, the form checks that the amount box holds a number.
+
+9
+00:01:15.066 --> 00:01:23.031
+Only the back end knows your limit. The form check is a strict J S O N schema, and the back end check is your own code.
+
+10
+00:01:24.031 --> 00:01:35.665
+On Claude, structured outputs force a reply into J S O N. You pass output config with a J S O N schema format. Strict tools do the same for tool arguments.
+
+11
+00:01:36.065 --> 00:01:42.120
+A strict schema is one that the A P I enforces exactly: every required field, and no others.
+
+12
+00:01:43.120 --> 00:01:50.924
+Now make a guess. The schema says the amount is a number. The model sends twenty thousand dollars. Does the schema stop it?
+
+13
+00:01:53.224 --> 00:02:02.931
+No. Twenty thousand is a fine number, and the schema checks only shape. Structured outputs support no minimum, no maximum and no limit on string length.
+
+14
+00:02:03.931 --> 00:02:11.043
+Know the other limits too. A refusal, or a stop at max tokens, can still give output that breaks the schema.
+
+15
+00:02:11.443 --> 00:02:21.832
+The case of an enum value has no guarantee, so compare labels without case. And structured outputs cannot share a request with citations. That pair returns a four hundred error.
+
+16
+00:02:22.832 --> 00:02:28.749
+Now one message through the skeleton. It asks what I owe, and it holds a full card number.
+
+17
+00:02:29.149 --> 00:02:40.261
+The router labels it account, and the account stub answers from the fake database with S Q L. The trace line shows card in brackets, because the trace code masks anything that looks like a card.
+
+18
+00:02:40.761 --> 00:02:49.366
+But the router call sent the full number to the model. On the local model, it stays on your Mac. The Guardrails lesson masks it before any model sees it.
+
+19
+00:02:50.366 --> 00:03:00.180
+So, the router fails safe to other, and compares labels without case. A schema checks the shape of a reply, and code checks every number rule.
+
+20
+00:03:00.580 --> 00:03:09.231
+In the Add tools lesson, the payment limits go into that code. First, in the Add RAG lesson, the RAG bot replaces the policy stub.
+

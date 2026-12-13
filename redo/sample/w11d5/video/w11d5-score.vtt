@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.123
+After training comes the honest score. But which number is honest, and how do you know that the served copy matches?
+
+2
+00:00:08.123 --> 00:00:16.360
+Score the run in two ways. The test flag prints the test loss and the perplexity, a smooth signal that moves with every small gain.
+
+3
+00:00:16.760 --> 00:00:24.300
+Perplexity is the loss as a count of choices. One means sure of every token. Four means as torn as a pick among four.
+
+4
+00:00:24.800 --> 00:00:30.240
+Then the eval script labels each test row, and prints the accuracy. You report this number.
+
+5
+00:00:31.240 --> 00:00:38.091
+The eval script protects the result in three ways. First, it uses the same chat template and system line as training.
+
+6
+00:00:38.491 --> 00:00:47.315
+Second, it decodes greedily: it always picks the most likely next token, so the runs repeat. Third, it scores only test rows, never training rows.
+
+7
+00:00:48.315 --> 00:00:55.791
+The obvious eval call: a plain apply chat template, as in any tutorial. But Qwen three point five can think.
+
+8
+00:00:56.191 --> 00:01:05.132
+It writes hidden reasoning inside think tags before its answer, and M L X turns thinking on by default. So the prompt ends with an open think tag.
+
+9
+00:01:06.132 --> 00:01:16.101
+Back to the mail room clerk. Every practice letter came with its envelope shut. Then the test pile arrives, every envelope open, a shape that the clerk never saw.
+
+10
+00:01:16.501 --> 00:01:25.487
+Map it. The envelope is the chat template. The shut envelope is the empty think block before each label. Pause and guess. What does the clerk do?
+
+11
+00:01:27.787 --> 00:01:33.729
+The clerk starts to write notes, and sorts nothing. The model writes reasoning instead of a label.
+
+12
+00:01:34.129 --> 00:01:45.193
+Becker and Husain name the usual signs of a template mismatch: the model rambles, or it goes off topic. So the script turns thinking off, and the prompt matches training.
+
+13
+00:01:46.193 --> 00:01:54.755
+Now compare three numbers on the same forty-eight rows: the base model alone, your prompted baseline, and the base plus the adapter.
+
+14
+00:01:55.255 --> 00:02:03.870
+But the test set is small and built from templates. One row is about two points of accuracy, so a gap of one or two rows is noise.
+
+15
+00:02:04.870 --> 00:02:14.944
+Next, fuse. An adapter on its own needs M L X to run. The fuse command adds the patch of the adapter, B times A, into the base weights.
+
+16
+00:02:15.344 --> 00:02:25.568
+With the dequantize flag, it saves plain sixteen-bit weights, about four gigabytes here. Then serve the folder with the M L X server, or register it with Ollama.
+
+17
+00:02:26.568 --> 00:02:36.433
+So, does the served copy still score the same? Run the eval script against the server. If the Ollama copy scores lower, its prompt format differs from training.
+
+18
+00:02:36.933 --> 00:02:44.995
+Then serve with the M L X server, and write down the gap. Keep that server on your own machine, because its docs do not recommend it for production.
+
+19
+00:02:45.995 --> 00:02:55.932
+So score held-out rows only, with the same system line and template as training. Then fuse the adapter, and check that the served copy scores the same.
+
+20
+00:02:56.332 --> 00:03:00.913
+Next, in Images and audio as input, you send a model more than text.
+

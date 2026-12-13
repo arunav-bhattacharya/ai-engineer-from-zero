@@ -1,0 +1,182 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.614
+Picture the bill-pay helper on Cloud Run. Version one point oh serves all the users.
+
+2
+00:00:06.114 --> 00:00:10.390
+Now version one point one goes out, with a new billing client, to a quarter of the traffic.
+
+3
+00:00:10.790 --> 00:00:15.997
+Ten seconds later, an alert comes in. The new version proposes a payment with the wrong amount.
+
+4
+00:00:16.497 --> 00:00:19.790
+So what do you do first? Make a guess before we look.
+
+5
+00:00:22.090 --> 00:00:27.471
+First, look at the fault. The new client reads the bill in cents as if it were dollars.
+
+6
+00:00:27.971 --> 00:00:32.400
+So a bill of eighty-four dollars and twenty cents becomes eight thousand four hundred and twenty dollars.
+
+7
+00:00:32.800 --> 00:00:39.001
+The money rules allow up to ten thousand dollars. So the wrong amount passes every limit.
+
+8
+00:00:39.401 --> 00:00:44.201
+Only a check of the result itself sees it. The amount must equal the amount due.
+
+9
+00:00:44.601 --> 00:00:51.761
+And why only a quarter of the traffic? That is a canary. A fault reaches a few users, and not all of them.
+
+10
+00:00:52.761 --> 00:00:55.846
+Think of a kitchen with a bad batch of sauce.
+
+11
+00:00:56.246 --> 00:00:59.194
+The cook stops the orders for that dish at once.
+
+12
+00:00:59.694 --> 00:01:04.058
+Then the kitchen goes back to the old recipe, and checks the plates that went out.
+
+13
+00:01:04.458 --> 00:01:08.034
+It tastes the old sauce again, and opens the dish for orders.
+
+14
+00:01:08.434 --> 00:01:15.476
+The picture breaks at one point. A guest eats a plate. But a payment request waits for approval, so you can still cancel it.
+
+15
+00:01:16.476 --> 00:01:20.766
+Most people say: roll back. Move all the traffic to the old version.
+
+16
+00:01:21.166 --> 00:01:26.190
+That is correct, but slow. The traffic change takes thirty seconds to reach every instance.
+
+17
+00:01:26.590 --> 00:01:31.537
+And the requests do not wait for you. A quarter of them still reach the bad version.
+
+18
+00:01:31.937 --> 00:01:36.205
+In the drill, three more wrong payment requests arrive in those thirty seconds.
+
+19
+00:01:37.205 --> 00:01:39.609
+So the runbook starts with the kill switch.
+
+20
+00:01:40.009 --> 00:01:43.519
+It is one setting, and every version reads it on each request.
+
+21
+00:01:43.919 --> 00:01:50.145
+When it is on, the helper proposes no payment. It still answers questions, so nobody sees an error page.
+
+22
+00:01:50.545 --> 00:01:54.666
+One second later, the harm stops, on every version at once.
+
+23
+00:01:55.666 --> 00:02:00.697
+Where does the switch live? In a settings store that every revision reads.
+
+24
+00:02:01.097 --> 00:02:07.355
+Not in an environment variable. On Cloud Run, a change to the configuration makes a new revision.
+
+25
+00:02:07.755 --> 00:02:12.374
+That is a deploy, and a deploy is the slow step that you wanted to avoid.
+
+26
+00:02:13.374 --> 00:02:19.452
+Now restore the last good version. Each deploy makes a revision, and a revision never changes after that.
+
+27
+00:02:19.952 --> 00:02:25.279
+So that version is still there, exactly as it was. Send all the traffic to it.
+
+28
+00:02:25.679 --> 00:02:30.810
+Keep the bad revision with no traffic. It does no harm, and you can debug it tomorrow.
+
+29
+00:02:31.210 --> 00:02:37.686
+One detail catches teams here. The traffic stays pinned to the old revision, so the next release must move it on purpose.
+
+30
+00:02:38.686 --> 00:02:42.195
+The traffic is back. Are we done? Not yet.
+
+31
+00:02:42.595 --> 00:02:49.385
+The release also added a tag called canary, and a scheduled job that calls the new code. Both of them go.
+
+32
+00:02:49.885 --> 00:02:54.344
+Then the data. The bad version proposed one payment before the alert.
+
+33
+00:02:54.744 --> 00:03:00.229
+It waits for approval, so no money moved. Cancel it, and leave the good requests alone.
+
+34
+00:03:01.229 --> 00:03:04.879
+How do you know that you got everything? Compare inventories.
+
+35
+00:03:05.279 --> 00:03:11.180
+Before every release, save a list of the revisions, the traffic, the tags, the settings and the jobs.
+
+36
+00:03:11.580 --> 00:03:15.672
+After the recovery, compare the two lists. Every difference needs a reason.
+
+37
+00:03:16.072 --> 00:03:21.385
+Here, exactly one difference has a reason: the bad revision, kept with no traffic.
+
+38
+00:03:22.385 --> 00:03:28.979
+Now test the restored version, with the same two cases as every deploy. They write nothing, so they work while the switch is on.
+
+39
+00:03:29.379 --> 00:03:35.891
+If a test fails, stop, and payments stay paused. If both tests pass, turn the switch off.
+
+40
+00:03:36.391 --> 00:03:41.209
+Then write the number down. From the alert to the resume, the drill takes forty-one seconds.
+
+41
+00:03:41.609 --> 00:03:46.722
+Thirty of them are the traffic change. That is the slow step that the kill switch protects you from.
+
+42
+00:03:47.722 --> 00:03:49.815
+So, what do you do first?
+
+43
+00:03:50.515 --> 00:03:56.432
+Not the traffic change. The kill switch, because it works in one second, and everything else takes longer.
+
+44
+00:03:56.932 --> 00:04:03.020
+Then restore the old revision, clean up, cancel the bad request, test, resume, and write the time down.
+
+45
+00:04:03.420 --> 00:04:07.507
+Stop the harm first. Then go back at the speed that the platform allows.
+

@@ -1,0 +1,154 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.393
+Back at PayRiver, the support assistant also labels tickets.
+
+2
+00:00:04.793 --> 00:00:08.218
+It gives one of every five refund tickets the wrong label.
+
+3
+00:00:08.618 --> 00:00:14.097
+You can change the prompt, add RAG, or fine-tune the model. Which fix do you try first?
+
+4
+00:00:14.797 --> 00:00:18.366
+Make a guess. The biggest fix? The cheapest?
+
+5
+00:00:20.666 --> 00:00:24.211
+Start with something that you know: a bug in your own code.
+
+6
+00:00:24.611 --> 00:00:29.841
+You do not rewrite the whole service for one wrong branch. You fix the smallest thing that can work.
+
+7
+00:00:30.241 --> 00:00:32.498
+And a test tells you whether the fix worked.
+
+8
+00:00:32.898 --> 00:00:39.597
+With a model, the urge is different. Fine-tuning sounds like real machine learning, and a prompt edit sounds too simple.
+
+9
+00:00:40.597 --> 00:00:44.463
+So you try the obvious fix. Fine-tune a model on your tickets.
+
+10
+00:00:44.863 --> 00:00:50.646
+You collect a thousand labeled tickets, and you pay for a training run. A week later, the new model is ready.
+
+11
+00:00:51.046 --> 00:00:55.305
+Is it better? Nobody knows. No eval gives it a score.
+
+12
+00:00:55.705 --> 00:01:01.748
+And next month, the late fee changes from thirty-five dollars to twenty-five. The tuned model still says thirty-five.
+
+13
+00:01:02.148 --> 00:01:04.767
+Well. That is a lot of work for a guess.
+
+14
+00:01:05.767 --> 00:01:08.267
+Think of a new colleague who does a job the wrong way.
+
+15
+00:01:08.667 --> 00:01:14.586
+First, you give a clearer briefing. If that is not enough, you hand over the current handbook.
+
+16
+00:01:14.986 --> 00:01:17.141
+Only then do you pay for a training course.
+
+17
+00:01:17.541 --> 00:01:23.175
+Map it part by part. The briefing is the prompt. The handbook is the context that RAG fills.
+
+18
+00:01:23.575 --> 00:01:26.962
+The course is fine-tuning, because it changes the colleague.
+
+19
+00:01:27.362 --> 00:01:33.645
+The picture breaks at one point. A course does not teach next month's fee. So facts stay in the handbook.
+
+20
+00:01:34.645 --> 00:01:40.202
+Back to our question. Try the cheap fix first, and score it. The numbers here are an example.
+
+21
+00:01:40.602 --> 00:01:45.158
+The eval runs one hundred refund tickets. Twenty get the wrong label.
+
+22
+00:01:45.658 --> 00:01:50.949
+Now give the prompt one rule per label, with its reason, and two solved examples.
+
+23
+00:01:51.349 --> 00:01:53.457
+Pause, and guess the new score.
+
+24
+00:01:55.757 --> 00:01:59.527
+Five wrong in one hundred. The fix took minutes, and the eval proved it.
+
+25
+00:02:00.527 --> 00:02:03.890
+So the order is simple: fix it in the cheapest place first.
+
+26
+00:02:04.290 --> 00:02:08.698
+The prompt changes what you send. RAG changes what the model can read.
+
+27
+00:02:09.098 --> 00:02:11.664
+Fine-tuning changes the weights of the model itself.
+
+28
+00:02:12.064 --> 00:02:18.033
+And the rule of thumb. RAG changes what the model knows. Fine-tuning changes how it behaves.
+
+29
+00:02:19.033 --> 00:02:22.643
+Now the limits. Fine-tuning still has a place.
+
+30
+00:02:23.043 --> 00:02:29.724
+Say that the team needs one wrong label in one hundred, and the prompt stops at five. That is a measured gap.
+
+31
+00:02:30.124 --> 00:02:36.723
+A long list of rules repeats in every call. A small tuned model can learn that habit, and each call costs less.
+
+32
+00:02:37.223 --> 00:02:39.828
+But every new base model means that you train again.
+
+33
+00:02:40.328 --> 00:02:47.266
+So run the same eval on both models. Ship the tuned one only if it wins, and keep the prompted one as the fallback.
+
+34
+00:02:48.266 --> 00:02:50.189
+So, the moral of the story.
+
+35
+00:02:50.589 --> 00:02:53.331
+Every fix gets a score from the same eval.
+
+36
+00:02:53.731 --> 00:02:56.573
+Try the prompt, then RAG, then fine-tuning.
+
+37
+00:02:56.973 --> 00:02:59.634
+RAG for facts. Fine-tuning for habits.
+
+38
+00:03:00.034 --> 00:03:06.763
+The most powerful fix is rarely the first one to try. Next, the Production lesson shows what changes when real customers arrive.
+

@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.764
+You can train a Lora adapter, and you can shrink the base. Now the knobs. Which settings matter, and which defaults can you trust?
+
+2
+00:00:09.764 --> 00:00:16.569
+Thinking Machines tested Lora with care, in a study with John Schulman called Lora Without Regret.
+
+3
+00:00:16.969 --> 00:00:25.710
+Lora matched full fine-tuning on small and medium datasets. It fell behind only when the data held more than the adapter had room for.
+
+4
+00:00:26.710 --> 00:00:37.453
+Apply Lora to all layers, especially the M L P layers, the feed forward part of each block. Lora on attention only did worse, even with the same number of trainable numbers.
+
+5
+00:00:37.853 --> 00:00:46.295
+Give it about ten times the learning rate of full fine-tuning. The best rate barely changed with the rank. And Lora handled very large batches less well.
+
+6
+00:00:47.295 --> 00:00:56.221
+So the obvious move: more rank, more quality. Pause and guess. On a small label set, does rank sixty-four beat rank sixteen?
+
+7
+00:00:58.521 --> 00:01:05.556
+Usually not by much. Treat rank as a capacity limit. Past what your data needs, more rank buys little.
+
+8
+00:01:06.556 --> 00:01:15.288
+Back to the sticky note on the recipe card. The note has a fixed size. A short list of changes fits on it. A whole new cuisine does not.
+
+9
+00:01:15.788 --> 00:01:21.833
+So, map it. The size of the note is the rank. A small label set is the short list.
+
+10
+00:01:22.833 --> 00:01:32.412
+Now the whole new cuisine. Biderman and colleagues tested Lora on large code and math sets, with around one hundred thousand instruction pairs, or billions of tokens.
+
+11
+00:01:32.812 --> 00:01:44.167
+Here, standard Lora did clearly worse than full fine-tuning. But it also forgot less of what the model knew before. So the two results fit: Lora works well until the data outgrows it.
+
+12
+00:01:45.167 --> 00:01:53.859
+Defaults differ across docs, and that is normal. The T R L docs give a rank from eight to sixty-four, with alpha about twice the rank.
+
+13
+00:01:54.259 --> 00:02:02.515
+Thinking Machines fixes alpha at thirty-two. The Hugging Face course gives a rank from four to thirty-two, some dropout, and all linear layers.
+
+14
+00:02:03.515 --> 00:02:11.311
+A fair start: rank sixteen and alpha thirty-two, on all linear layers, with a learning rate near two times ten to the minus four.
+
+15
+00:02:11.711 --> 00:02:19.931
+Train for one to three passes over the data. Stop when the validation loss starts to rise, because a rise means that the model starts to memorize.
+
+16
+00:02:20.331 --> 00:02:28.711
+Keep an effective batch of four to eight. Gradient accumulation adds up several small batches before each update, so it acts like a bigger batch in less memory.
+
+17
+00:02:29.711 --> 00:02:42.212
+One trap: M L X calls alpha over rank the scale, and its defaults differ. Rank eight, scale twenty, and a learning rate of one times ten to the minus five, on the last sixteen layers.
+
+18
+00:02:42.612 --> 00:02:48.721
+Build: small fine-tune sets rank sixteen, scale two, and the higher rate, on every layer.
+
+19
+00:02:49.721 --> 00:02:56.639
+So start from rank sixteen, alpha thirty-two, all layers and the higher rate. Then let your eval decide.
+
+20
+00:02:57.039 --> 00:03:01.918
+Next, in Dataset engineering for fine-tuning, you build the examples that the adapter learns from.
+

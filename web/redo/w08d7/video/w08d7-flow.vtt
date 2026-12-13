@@ -1,0 +1,98 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.337
+You give a model three tools. Two of them look things up. One of them moves money.
+
+2
+00:00:05.837 --> 00:00:10.832
+So what stops it from paying twice? Or from paying with nobody's yes?
+
+3
+00:00:11.532 --> 00:00:14.871
+In this lesson, we build that agent, and we find out.
+
+4
+00:00:15.871 --> 00:00:21.122
+Picture a new cashier at the returns desk of a big store. The cashier is the model.
+
+5
+00:00:21.522 --> 00:00:27.951
+The till shows only the receipts on the card that the customer taps. That card is the user ID from login.
+
+6
+00:00:28.351 --> 00:00:33.248
+The refund drawer opens only when the manager turns a key. That key is the approval stop.
+
+7
+00:00:33.648 --> 00:00:38.656
+And each refunded receipt gets a stamp. That stamp is the idempotency key.
+
+8
+00:00:39.656 --> 00:00:44.446
+Now the agent. You type: pay my power bill in full on its due date.
+
+9
+00:00:44.846 --> 00:00:50.132
+The model asks for find bills, with power. A read tool runs at once, with no approval.
+
+10
+00:00:50.532 --> 00:00:57.436
+It returns bill ten oh one: City Power, eighty-four twenty. The query filters on the user from login.
+
+11
+00:00:57.836 --> 00:01:02.615
+A bill of another user never shows up. The model never even sees a user ID.
+
+12
+00:01:03.615 --> 00:01:08.470
+Next, the model asks to schedule the payment, with the exact bill, amount and date.
+
+13
+00:01:08.870 --> 00:01:14.547
+Your loop sees a write tool, and it stops. It prints the request, and it asks you.
+
+14
+00:01:14.947 --> 00:01:20.278
+You type y. Only then does the tool run, and one row goes into the table.
+
+15
+00:01:21.278 --> 00:01:27.920
+Now say the model is unsure that the call worked. It sends the same call again, and you approve it by mistake.
+
+16
+00:01:28.320 --> 00:01:30.947
+How many payments do we get? Make a guess.
+
+17
+00:01:33.247 --> 00:01:38.267
+One. Your code builds a key from the user, the bill, the amount and the date.
+
+18
+00:01:38.667 --> 00:01:45.209
+The key column is unique, so the second insert does nothing. The tool returns the first payment, with repeat true.
+
+19
+00:01:46.209 --> 00:01:51.580
+So why not just write it in the system prompt? Always ask before you pay.
+
+20
+00:01:51.980 --> 00:01:58.194
+The model follows that most of the time. For money, one miss is one payment that nobody approved.
+
+21
+00:01:58.594 --> 00:02:05.573
+The model never runs a tool. Your loop does. So put the approval in code, before the write tool runs.
+
+22
+00:02:06.573 --> 00:02:13.097
+So what stops the agent from paying twice, or with nobody's yes? Your code, not the model.
+
+23
+00:02:13.497 --> 00:02:19.396
+Two read tools run freely. The write tool waits at a stop, and a key makes a repeat harmless.
+
+24
+00:02:19.796 --> 00:02:24.910
+And to test it, check the data, not the chat. Next: the read side, up close.
+

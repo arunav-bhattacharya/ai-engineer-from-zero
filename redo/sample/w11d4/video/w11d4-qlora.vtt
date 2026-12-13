@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.431
+Lora cuts what you train. But the frozen base still sits in memory, at sixteen bits per weight. Can the base shrink too?
+
+2
+00:00:09.431 --> 00:00:17.795
+Q Lora stores the frozen base in four bits, and trains Lora adapters on top in higher precision. It adds three tricks.
+
+3
+00:00:18.795 --> 00:00:27.447
+First, N F four, a four bit format with sixteen values. Most weights sit near zero, so N F four puts more of its values there.
+
+4
+00:00:27.847 --> 00:00:34.627
+Second, double quantization. Each block of weights keeps a scale, and the scales get rounded to fewer bits too.
+
+5
+00:00:35.027 --> 00:00:39.586
+Third, the optimizer state moves out of G P U memory during spikes, page by page.
+
+6
+00:00:40.586 --> 00:00:50.250
+With these tricks, the paper reports a fine-tune of a sixty-five B model on one forty-eight gigabyte G P U. Pause and guess. What did it cost in quality?
+
+7
+00:00:52.550 --> 00:00:57.425
+The paper found no loss. It kept the task quality of sixteen bit fine-tuning.
+
+8
+00:00:58.425 --> 00:01:07.079
+So, always Q Lora? It saves memory, and it costs time. Sebastian Raschka ran a seven B model both ways.
+
+9
+00:01:07.479 --> 00:01:16.310
+Memory fell from twenty-one point three three to fourteen point one eight gigabytes. But training time rose from one point eight five to two point seven nine hours.
+
+10
+00:01:17.310 --> 00:01:27.893
+On a thirty-two gigabyte Mac or a small free G P U, that trade is usually worth it. In M L X, Q Lora needs no extra flag. Point it at a four bit model.
+
+11
+00:01:28.893 --> 00:01:37.081
+Back to the recipe card. Q Lora prints the card in tiny type, to save room on the desk. The sticky note stays in full size.
+
+12
+00:01:37.481 --> 00:01:44.204
+Map it. The tiny type is the four bit base, and the full size note is the adapter, in higher precision.
+
+13
+00:01:45.204 --> 00:01:55.366
+Two more terms come up. Post training quantization rounds a finished model to fewer bits. Your four bit model from Running models locally is one example.
+
+14
+00:01:55.766 --> 00:02:08.203
+Quantization aware training fakes the rounding during training, so the weights learn to live with it. In tests from PyTorch on Llama three, it won back ninety-six percent of the accuracy that plain rounding lost, on one benchmark.
+
+15
+00:02:08.603 --> 00:02:11.522
+Fine-tuning ran about thirty-four percent slower.
+
+16
+00:02:12.522 --> 00:02:22.402
+Lora belongs to a family called P E F T, parameter efficient fine-tuning. Older members: adapter layers, small new layers inside each block.
+
+17
+00:02:22.802 --> 00:02:29.672
+Prompt tuning trains a few virtual token vectors before the input. Prefix tuning adds such vectors at every layer.
+
+18
+00:02:30.672 --> 00:02:37.343
+Why did Lora win? Adapter layers have a step between their two small layers that is more than plain multiplication.
+
+19
+00:02:37.843 --> 00:02:48.114
+So they cannot fold into the weights, and they add work on every token. A Lora patch is plain multiplication. It merges into the weights one time, for zero extra cost.
+
+20
+00:02:49.114 --> 00:02:59.148
+So Q Lora trades time for memory: a four bit base, and a full precision note on top. Up next, the settings that matter: rank, alpha and the learning rate.
+

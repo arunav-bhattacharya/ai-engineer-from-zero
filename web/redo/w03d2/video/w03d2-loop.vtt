@@ -1,0 +1,114 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.354
+A conversation is a Python list that you append to. Your code owns the list, so it decides exactly what the model sees.
+
+2
+00:00:08.854 --> 00:00:18.017
+But a reply can come back cut off in the middle of a word, and still look fine at a glance. How does your code know? Pause, and make a guess.
+
+3
+00:00:20.317 --> 00:00:24.451
+First, the list. Each turn runs the same three steps.
+
+4
+00:00:24.851 --> 00:00:33.339
+Append the text of the user, as a user message. Call the model with the whole list. And append the reply, as an assistant message.
+
+5
+00:00:33.739 --> 00:00:38.922
+Append, call, append. Turn after turn, the list grows by two.
+
+6
+00:00:39.922 --> 00:00:46.624
+A few rules keep the list valid on every provider. Start with a user turn, then alternate user and assistant.
+
+7
+00:00:47.024 --> 00:00:51.807
+And end with a user turn when you call, because the model writes the next assistant turn.
+
+8
+00:00:52.207 --> 00:00:58.352
+Old tutorials break that rule on purpose. They write the start of the reply themselves, a trick called prefill.
+
+9
+00:00:58.752 --> 00:01:03.735
+Claude four point six and later reject a list that ends with an assistant turn, with a four hundred error.
+
+10
+00:01:04.736 --> 00:01:10.475
+Now say a call fails. You just added a user message. What goes wrong if you keep it?
+
+11
+00:01:11.175 --> 00:01:15.260
+The next call carries a question that never got an answer. So remove it.
+
+12
+00:01:15.660 --> 00:01:21.201
+Keep the history append only. If you edit earlier turns, Claude can reject the next call.
+
+13
+00:01:21.601 --> 00:01:28.793
+The shared helper stores only the text of each reply, and drops thinking blocks. So the same list works on every provider.
+
+14
+00:01:29.793 --> 00:01:34.931
+Now the check on every reply. Think of a parcel that arrives with a short note from the driver.
+
+15
+00:01:35.331 --> 00:01:44.825
+Delivered in full. The truck was full, so part of the order stayed behind. Stopped at the address you named. Waiting for your signature. Or refused at the door.
+
+16
+00:01:45.225 --> 00:01:58.070
+Map it. The note is the stop reason. Delivered in full is end turn. A full truck is max tokens. Your address is a stop sequence. The signature is tool use. And refused is refusal.
+
+17
+00:01:58.470 --> 00:02:05.774
+The picture breaks on cost. A refused parcel costs you nothing. A refusal from the model still costs you the call.
+
+18
+00:02:06.774 --> 00:02:12.153
+Every Claude response carries a stop reason, a field that says why the model stopped writing.
+
+19
+00:02:12.553 --> 00:02:16.263
+End turn: the model finished normally. This is the one that you want.
+
+20
+00:02:16.663 --> 00:02:22.019
+Max tokens: it hit your cap. The text is cut off, maybe in the middle of a word.
+
+21
+00:02:22.419 --> 00:02:28.639
+Stop sequence: it wrote one of the stop strings that you passed. Tool use: it wants your code to run a tool.
+
+22
+00:02:29.039 --> 00:02:32.101
+Refusal: the model declined, and you still pay for the call.
+
+23
+00:02:33.101 --> 00:02:40.001
+Max tokens needs care on models that think. The cap covers the hidden thinking plus the visible text.
+
+24
+00:02:40.401 --> 00:02:47.395
+Thinking counts as billed output, even though you never see it. So a small cap can run out before the answer starts.
+
+25
+00:02:47.795 --> 00:03:00.847
+Open A I has the same trap under other names. A reply that hits max output tokens comes back with the status incomplete, sometimes before any visible text. You pay, and get no answer.
+
+26
+00:03:01.247 --> 00:03:11.186
+Open A I suggests that you reserve at least twenty-five thousand tokens while you experiment with reasoning models. And read the text with output text, never by position.
+
+27
+00:03:12.186 --> 00:03:13.941
+Append, call, append.
+
+28
+00:03:14.441 --> 00:03:17.941
+Then read the stop reason, before you trust the text.
+

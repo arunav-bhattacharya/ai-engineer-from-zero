@@ -1,0 +1,94 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:09.415
+The teammate fixed the split, and the tiny block now learns. But attention is only one half of each block, and the feed-forward network is the other half.
+
+2
+00:00:09.815 --> 00:00:19.019
+Attention has the famous name, and it gets most of the talks. So we count where the numbers sit, in the tiny block and in Llama three eight b.
+
+3
+00:00:20.019 --> 00:00:27.673
+Each half of a block follows the same pattern. It normalizes its input, does its work, and adds the result back to the input.
+
+4
+00:00:28.073 --> 00:00:31.978
+Two ideas hide in that pattern: the add, and the norm.
+
+5
+00:00:32.978 --> 00:00:41.425
+Think of a shared document that thirty-two reviewers edit in turn. Each reviewer adds a few changes, and nobody deletes the text to start again.
+
+6
+00:00:41.925 --> 00:00:50.655
+Now map it, part by part. Each reviewer is a layer, and each edit is the change that the layer adds. This add is the residual connection.
+
+7
+00:00:51.155 --> 00:00:59.548
+So the original signal passes through all thirty-two layers. During training, the gradient also flows back through these adds, and a deep stack stays trainable.
+
+8
+00:00:59.948 --> 00:01:07.307
+The picture breaks at one point. A reviewer reads the whole document, but in attention each token reads only the tokens before it.
+
+9
+00:01:08.307 --> 00:01:13.342
+The second idea is the norm. A norm keeps the numbers in a stable range.
+
+10
+00:01:13.742 --> 00:01:20.988
+Llama uses R M S norm. It divides each vector by its root mean square, and then it multiplies by a learned scale.
+
+11
+00:01:21.388 --> 00:01:30.051
+The original Transformer put the norm after the add step. Most models now put it before each half, and this pre-norm order trains more stably.
+
+12
+00:01:31.051 --> 00:01:38.150
+Now the feed-forward network. It works on each token alone, and Llama uses a design called SwiGLU.
+
+13
+00:01:38.550 --> 00:01:48.308
+Two matrices widen each vector from four thousand ninety-six numbers to fourteen thousand three hundred thirty-six. One is a gate, and one is an up projection.
+
+14
+00:01:48.708 --> 00:01:57.529
+The gate goes through a smooth on and off function, and it multiplies the up projection. A third matrix brings the result back to four thousand ninety-six numbers.
+
+15
+00:01:58.529 --> 00:02:07.684
+Now count. Those three matrices hold about one hundred seventy-six million parameters per layer. Attention holds about forty-two million.
+
+16
+00:02:08.184 --> 00:02:15.198
+So the part with the famous name holds only about a fifth of the numbers in a layer. Well, fame and size are two different things.
+
+17
+00:02:15.598 --> 00:02:21.039
+The two norms hold only eight thousand one hundred ninety-two numbers, and RoPE has no parameters at all.
+
+18
+00:02:22.039 --> 00:02:30.560
+The tiny block of the teammate shows the same shape, with two hundred fifty-six attention parameters and three hundred eighty-four feed-forward parameters.
+
+19
+00:02:30.960 --> 00:02:33.884
+As in Llama, the feed-forward network is the larger part.
+
+20
+00:02:34.884 --> 00:02:40.745
+Now add up the whole model. Thirty-two layers give about six point nine eight billion parameters.
+
+21
+00:02:41.145 --> 00:02:49.635
+The embedding table and the separate output head add about one point oh five billion. The total is eight point oh three billion, the eight b in the name.
+
+22
+00:02:50.635 --> 00:02:57.277
+So, back to the tiny block of the teammate. Attention mixes the tokens, but the feed-forward network holds most of the numbers.
+
+23
+00:02:57.677 --> 00:03:05.902
+Each layer adds a small change, and the input stays. Next, we look at two softmaxes that people mix up, and at how order gets into attention.
+

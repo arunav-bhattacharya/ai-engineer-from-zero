@@ -1,0 +1,94 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.003
+The prompt asks the model to cite, and small models still break the rules. So the checks live in code, like finance.
+
+2
+00:00:08.403 --> 00:00:14.411
+A gate is a check that can stop an answer. Gate one runs before the model, and gate two runs after it.
+
+3
+00:00:15.411 --> 00:00:24.662
+Search always returns something. Ask the bot for the capital of France, and hybrid search still hands back four chunks, because something is always closest.
+
+4
+00:00:25.062 --> 00:00:34.866
+The model then gets four unrelated chunks, and it can answer from its own knowledge. That is the worst case: a fluent answer with nothing behind it.
+
+5
+00:00:35.866 --> 00:00:47.578
+The fix is gate one. Before the model call, take the best cosine similarity among the chunks that search found. Below a threshold, refuse at once, and you also save a model call.
+
+6
+00:00:47.978 --> 00:00:55.113
+Gate one reuses the minimum score from the retrieve file of your first RAG bot. You set that threshold with your own questions.
+
+7
+00:00:56.113 --> 00:01:05.294
+To tune it, print the best cosine for ten questions that the docs cover, and ten that they do not. Then pick a value in the gap between the two groups.
+
+8
+00:01:05.694 --> 00:01:11.086
+Too high, and the bot refuses real questions. Too low, and junk gets through.
+
+9
+00:01:12.086 --> 00:01:22.941
+Each framework has its own default, so check yours. In LangChain4j, the embedding store content retriever has a minimum score of zero by default, so it always returns chunks.
+
+10
+00:01:23.341 --> 00:01:32.287
+In Spring A I, the contextual query augmenter tells the model not to answer when search finds nothing. Once you add a reranker, its calibrated score can be the gate instead.
+
+11
+00:01:33.287 --> 00:01:44.069
+Now gate two, on one reply. The customer asks: can I turn AutoPay off the day before it runs? Search sent three chunks, so only those three ids are allowed.
+
+12
+00:01:44.469 --> 00:01:52.534
+The model replies with three sentences, and each one ends with an id. A function pulls the ids out of the brackets, and it splits them on commas.
+
+13
+00:01:52.934 --> 00:02:01.053
+The third id is autopay dot m d, chunk four. That chunk was never in the prompt, and it does not even exist in the index.
+
+14
+00:02:02.053 --> 00:02:08.272
+So gate two returns the refusal, with a short note. The generate function applies three rules.
+
+15
+00:02:08.672 --> 00:02:22.895
+If the reply contains the refusal sentence, return the refusal. If the reply has no citations at all, refuse, because nothing supports it. If it cites an id that you never sent, the model invented a source, so refuse.
+
+16
+00:02:23.295 --> 00:02:29.804
+Log the raw reply before you replace it with the refusal. Without that log, you never see what went wrong.
+
+17
+00:02:30.804 --> 00:02:41.620
+Now the catch that trips up most people. Imagine that the third sentence cites autopay dot m d, chunk three. That chunk is real, so gate two passes it.
+
+18
+00:02:42.120 --> 00:02:53.716
+But that chunk says to turn AutoPay off at least three days ahead, and never at any time. Interviewers call that gap citation laundering: real citations that do not back up the sentence.
+
+19
+00:02:54.116 --> 00:03:02.574
+In the expense report, the receipt is real, and the amount is wrong. Only a support check catches it, and the lessons on evals build that check.
+
+20
+00:03:03.574 --> 00:03:13.057
+Show citations with care. List only the chunks that the answer cites, and not every chunk from the search. On a refusal, show no sources at all.
+
+21
+00:03:13.457 --> 00:03:20.002
+And count the refusals per day. A sudden jump can mean that a doc went missing, or that the index is stale.
+
+22
+00:03:21.002 --> 00:03:31.493
+So gate one refuses before the model, when nothing is similar enough. Gate two checks every chunk id after the model. And a valid pointer is not proof that the claim is true.
+
+23
+00:03:31.893 --> 00:03:36.730
+Next, we let Claude do the citing, and we see which checks the API does for us.
+

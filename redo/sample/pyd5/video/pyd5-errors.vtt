@@ -1,0 +1,134 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.137
+A file of amounts arrives, and one of them says a b c.
+
+2
+00:00:04.537 --> 00:00:08.383
+You wrap the whole loop in one try, and catch every exception.
+
+3
+00:00:08.783 --> 00:00:13.576
+The bad row goes away. So does a typo in your own code, without a sound.
+
+4
+00:00:14.076 --> 00:00:18.180
+So how do you skip the bad row, and still see your own bugs?
+
+5
+00:00:19.180 --> 00:00:23.461
+In Kotlin, try and catch handle this, and the compiler checks nothing either.
+
+6
+00:00:23.961 --> 00:00:26.387
+So you reach for one big catch around everything.
+
+7
+00:00:26.787 --> 00:00:29.198
+And a real bug hides inside it for weeks.
+
+8
+00:00:30.198 --> 00:00:34.115
+Python gives try one extra branch, called else.
+
+9
+00:00:34.515 --> 00:00:43.528
+Try holds only the risky line. Except catches one narrow error. Else does the follow-up work. Finally runs every time.
+
+10
+00:00:43.928 --> 00:00:50.418
+Pause, and make a guess. A bug sits inside the follow-up work. Does the except block swallow it?
+
+11
+00:00:52.718 --> 00:00:58.539
+No. The bug sits in else, outside the try. So it raises, and you see it.
+
+12
+00:00:59.539 --> 00:01:01.101
+Think of a rental car desk.
+
+13
+00:01:01.501 --> 00:01:07.954
+The desk hands you the keys. You drive. And whatever happens on the road, the car goes back to the desk.
+
+14
+00:01:08.354 --> 00:01:13.413
+Map it, part by part. The keys are the set-up, the code before the yield.
+
+15
+00:01:13.813 --> 00:01:15.578
+The drive is the with block.
+
+16
+00:01:15.978 --> 00:01:21.317
+And the return of the car is the finally after the yield. It runs even after a crash.
+
+17
+00:01:22.317 --> 00:01:23.817
+These parts have names.
+
+18
+00:01:24.217 --> 00:01:30.671
+Raise throws an error, like throw in Kotlin. Your own error class takes its parent in parentheses.
+
+19
+00:01:31.071 --> 00:01:35.431
+Raise from chains the cause, so the traceback shows both errors.
+
+20
+00:01:35.831 --> 00:01:42.846
+And a context manager: an object that you use with the word with. One decorator turns a single function into one.
+
+21
+00:01:43.846 --> 00:01:47.313
+Now the a b c row raises your own invalid amount error.
+
+22
+00:01:47.713 --> 00:01:53.072
+Pause, and make a guess. Without from, what does the traceback say between the two errors?
+
+23
+00:01:55.372 --> 00:02:00.438
+During the handling of the first error, another error occurred. That reads like a second bug.
+
+24
+00:02:00.838 --> 00:02:05.443
+With from, it says: the direct cause. Now the story reads right.
+
+25
+00:02:06.443 --> 00:02:08.185
+Now, where does the picture break?
+
+26
+00:02:08.885 --> 00:02:15.601
+A with block cleans up only what its own manager opened. A file that you open by hand stays open.
+
+27
+00:02:16.001 --> 00:02:21.831
+And else runs only when try raised nothing. Code in else has no except to protect it.
+
+28
+00:02:22.331 --> 00:02:26.390
+So keep each try small, and give every resource its own with.
+
+29
+00:02:27.390 --> 00:02:32.379
+So, back to our question. How do you skip the bad row, and still see your bugs?
+
+30
+00:02:33.079 --> 00:02:37.120
+Put only the risky line in try, and catch the narrowest error.
+
+31
+00:02:37.520 --> 00:02:41.748
+Raise your own error from the cause, so the traceback tells the whole story.
+
+32
+00:02:42.148 --> 00:02:44.710
+And let with do the clean-up, every time.
+
+33
+00:02:45.110 --> 00:02:50.415
+Next, the same care for the network: timeouts, retries, and calls that run together.
+

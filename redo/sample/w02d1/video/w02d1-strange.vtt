@@ -1,0 +1,106 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.593
+A customer asks your PayRiver bot a simple question. How many times does the letter e appear in idempotency?
+
+2
+00:00:08.293 --> 00:00:13.547
+The bot writes a confident number. Sometimes it is right, and sometimes it is wrong.
+
+3
+00:00:13.947 --> 00:00:19.818
+A model that writes whole paragraphs about late fees misses a question for a child. Why?
+
+4
+00:00:20.818 --> 00:00:25.570
+Start with the box of bricks. The model sees pieces, never single letters.
+
+5
+00:00:25.970 --> 00:00:29.326
+You see eleven letters. The model sees three pieces.
+
+6
+00:00:29.726 --> 00:00:37.871
+The letters that it needs sit inside the pieces, out of sight. One line of Python counts two, every time. The model can only guess.
+
+7
+00:00:38.871 --> 00:00:44.493
+Think of how you remember a phone number. You do not keep ten digits. You keep three chunks.
+
+8
+00:00:44.993 --> 00:00:51.099
+Now someone asks for the seventh digit. You slow down. You unpack the chunks, and count along.
+
+9
+00:00:51.499 --> 00:00:57.494
+Map it. The chunks are tokens. The digit in the middle is the letter inside a token.
+
+10
+00:00:57.894 --> 00:01:05.369
+And here the picture breaks. You can unpack your chunks. The model cannot open a token. It only learned what usually goes with it.
+
+11
+00:01:06.369 --> 00:01:16.484
+So which of these tasks go wrong for the same reason? Count the letters in a word. Reverse a string. Spell a word backward. Pause, and make a guess.
+
+12
+00:01:18.784 --> 00:01:23.251
+All three. Each one needs single letters, and the model never sees them.
+
+13
+00:01:24.251 --> 00:01:30.098
+Numbers split unevenly too. In G P T two, one hundred twenty-seven was one token.
+
+14
+00:01:30.598 --> 00:01:36.519
+But six hundred seventy-seven became two tokens. A space and a six, then seventy-seven.
+
+15
+00:01:37.019 --> 00:01:43.221
+So digit math and checksums, such as the check digit of a card number, belong in code. Never in the model.
+
+16
+00:01:43.621 --> 00:01:51.065
+Odd spacing or casing changes the tokens too. A capital letter or a missing space gives a different piece, and that can nudge the answer.
+
+17
+00:01:52.065 --> 00:01:55.659
+One word has two meanings in your world: tokenization.
+
+18
+00:01:56.059 --> 00:02:03.135
+In payments, tokenization swaps a card number for a stand-in value. A secure vault keeps the real number.
+
+19
+00:02:03.535 --> 00:02:10.136
+In L L Ms, tokenization just splits text into pieces. The two ideas are unrelated.
+
+20
+00:02:11.136 --> 00:02:18.088
+So an L L M token gives no protection at all. Split into pieces, a card number is still a card number.
+
+21
+00:02:18.488 --> 00:02:26.001
+It reaches the provider as it is. Open A I, for example, keeps A P I abuse-monitoring logs for up to thirty days.
+
+22
+00:02:26.501 --> 00:02:31.482
+So the card number sits in the logs of someone else. Mask card numbers before any model call.
+
+23
+00:02:32.482 --> 00:02:39.015
+So why does a model that writes essays miss a question for a child? It sees pieces, not letters.
+
+24
+00:02:39.415 --> 00:02:43.208
+Keep exact work in code: letter counts, digits, and checksums.
+
+25
+00:02:43.608 --> 00:02:48.242
+And mask card numbers before you send anything. An L L M token protects nothing.
+
+26
+00:02:48.642 --> 00:02:52.074
+Next comes the lesson called Next-token prediction and temperature.
+

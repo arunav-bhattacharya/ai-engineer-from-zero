@@ -1,0 +1,98 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.255
+The interviewer hands you a bill-pay agent with one bug. A user asks: did my payment forty-two go through?
+
+2
+00:00:07.955 --> 00:00:15.720
+The trace shows the same tool call eight times, and then the step cap ends the run. Why does the model ask again and again?
+
+3
+00:00:16.720 --> 00:00:20.958
+First, the shape of the tool loop, because you write it from memory in the round.
+
+4
+00:00:21.358 --> 00:00:28.889
+You send the messages with a list of tools. When the stop reason says tool use, you run each tool that the model asks for.
+
+5
+00:00:29.389 --> 00:00:37.809
+Then you send back one tool result for each call, with the I D of its call. You repeat until another stop reason comes back, such as end turn.
+
+6
+00:00:38.809 --> 00:00:47.471
+Now read the tool before you touch the prompt. Payment forty-two does not exist, so the status tool returns the text None, with no error flag.
+
+7
+00:00:47.871 --> 00:00:53.538
+To the model, that looks like a success that says nothing. So it asks again, with the same input.
+
+8
+00:00:54.538 --> 00:01:02.301
+So try the obvious fix. Raise the step cap from eight to twenty, and add one line to the prompt: never repeat a call.
+
+9
+00:01:02.701 --> 00:01:09.454
+The run now costs more, and the loop comes back with the next odd tool result. The cause still sits in the tool.
+
+10
+00:01:10.454 --> 00:01:17.013
+Back to the driving test with the navigator. A barrier blocks the road ahead, and the barrier has no sign.
+
+11
+00:01:17.413 --> 00:01:23.841
+The navigator says: turn left. You drive round the block, meet the same barrier, and the navigator says it again.
+
+12
+00:01:24.341 --> 00:01:32.724
+Now map it. The barrier is the tool, and no sign is a result with no error flag. Each lap is one more model call.
+
+13
+00:01:33.724 --> 00:01:42.979
+So fix the cause, and put up a sign. The tool sets the error flag and says: no payment forty-two for this user, so call the list tool.
+
+14
+00:01:43.379 --> 00:01:47.455
+Pause and guess. How many steps does the run take now?
+
+15
+00:01:48.155 --> 00:01:55.367
+Two. The model reads the error, lists the payments, and answers: payment seven, to City Power, is settled.
+
+16
+00:01:56.367 --> 00:02:00.648
+The fix handles this bug. Guards in code handle the next one.
+
+17
+00:02:01.048 --> 00:02:08.265
+A step cap ends any run after eight model calls. A repeat check stops the third identical call, before the tool runs.
+
+18
+00:02:08.665 --> 00:02:15.591
+A token budget ends a run that costs too much, and code checks it before each call. Every stop hands the user to a person.
+
+19
+00:02:16.591 --> 00:02:25.224
+The interviewer asks: why three repeats? Two identical calls can be a fair retry. Three identical calls are a loop.
+
+20
+00:02:25.624 --> 00:02:32.761
+A step cap alone is a weak answer. A strong answer adds the other guards and a way out, such as a handoff to a person.
+
+21
+00:02:33.161 --> 00:02:40.079
+You know this pattern from payments. A looping agent is a retry storm with a model as the client, and you fix it the same way.
+
+22
+00:02:41.079 --> 00:02:49.138
+So, the moral of the story: a barrier with no sign sends the navigator round the block. Put up the sign, and count the laps.
+
+23
+00:02:49.538 --> 00:02:56.043
+Fix the tool first, with a clear error and a next step. Then add the guards in code, as a second layer.
+
+24
+00:02:56.443 --> 00:03:00.897
+Next, in Talking about your project: your two-minute story, problem first.
+

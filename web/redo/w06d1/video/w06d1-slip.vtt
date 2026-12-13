@@ -1,0 +1,174 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.221
+A customer asks your help bot a short question.
+
+2
+00:00:03.621 --> 00:00:05.515
+What does R zero three mean?
+
+3
+00:00:06.215 --> 00:00:11.202
+The bot explains R zero one instead. Not enough money in the account.
+
+4
+00:00:11.702 --> 00:00:15.233
+But R zero three means that the bank found no account at all.
+
+5
+00:00:15.733 --> 00:00:18.701
+So how can a search that understands meaning get this wrong?
+
+6
+00:00:19.701 --> 00:00:21.296
+Start with what you already know.
+
+7
+00:00:21.696 --> 00:00:25.967
+An embedding takes a whole chunk of text, and squeezes it into one list of numbers.
+
+8
+00:00:26.367 --> 00:00:28.183
+Think of it as the gist of the chunk.
+
+9
+00:00:28.583 --> 00:00:33.090
+In the chunk about R zero three, most words are about a bank that found no account.
+
+10
+00:00:33.490 --> 00:00:37.216
+The code itself is one small piece. So it barely moves the vector.
+
+11
+00:00:37.616 --> 00:00:42.316
+Change R zero three to R zero one, and the gist stays almost the same.
+
+12
+00:00:43.316 --> 00:00:47.004
+Now picture every chunk as a point on a map, placed by its meaning.
+
+13
+00:00:47.404 --> 00:00:52.593
+Late fees land here. AutoPay sits over there. Refunds sit down here.
+
+14
+00:00:53.093 --> 00:00:59.610
+Then the return codes. R zero one, R zero two, R zero three and R zero four.
+
+15
+00:01:00.010 --> 00:01:03.215
+They all mean the same thing. Your bank sent the payment back.
+
+16
+00:01:03.615 --> 00:01:07.515
+Pause, and make a guess. Where does the question land?
+
+17
+00:01:09.815 --> 00:01:14.320
+Right in the middle of the group. The closest point is close to a coin toss.
+
+18
+00:01:14.820 --> 00:01:20.186
+So vector search ranks R zero one first. It is a little nearer, only by chance.
+
+19
+00:01:21.186 --> 00:01:23.406
+Think of two clerks in a filing room.
+
+20
+00:01:23.806 --> 00:01:28.575
+The first clerk reads labels letter by letter, and never misses an exact code.
+
+21
+00:01:29.075 --> 00:01:32.277
+But that clerk has no idea that money back means refund.
+
+22
+00:01:32.677 --> 00:01:36.487
+The second clerk understands what you mean, and is fuzzy on codes.
+
+23
+00:01:36.987 --> 00:01:39.762
+So far, your bot has only the second clerk.
+
+24
+00:01:40.762 --> 00:01:45.436
+Now give the bot the first clerk. Try a plain word match.
+
+25
+00:01:45.836 --> 00:01:49.744
+Look for the exact word R zero three in each chunk.
+
+26
+00:01:50.144 --> 00:01:52.103
+Only one chunk contains it.
+
+27
+00:01:52.503 --> 00:01:57.424
+A word match finds R zero three, and never confuses it with R zero one.
+
+28
+00:01:57.824 --> 00:02:04.308
+This is keyword search. Its classic formula is called B M twenty-five, and it gives rare words more weight.
+
+29
+00:02:05.308 --> 00:02:09.156
+In a bill-payment help center, the blur hurts in many places.
+
+30
+00:02:09.556 --> 00:02:12.736
+Bank return codes, whose chunks mean almost the same thing.
+
+31
+00:02:13.136 --> 00:02:16.867
+Card decline codes, like zero five, do not honor.
+
+32
+00:02:17.267 --> 00:02:20.259
+Plan names, fee names and rule ids.
+
+33
+00:02:20.659 --> 00:02:25.566
+And numbers, like twenty-five dollars, or eight in the evening. They carry little meaning on their own.
+
+34
+00:02:26.566 --> 00:02:28.879
+So do you drop vector search now?
+
+35
+00:02:29.579 --> 00:02:33.705
+Not so fast. A customer writes: my payment bounced.
+
+36
+00:02:34.105 --> 00:02:37.567
+Your docs never say bounced. They say returned.
+
+37
+00:02:37.967 --> 00:02:41.296
+The word match finds no shared word, so it finds nothing.
+
+38
+00:02:41.696 --> 00:02:44.668
+Vector search still finds the chunk about failed payments.
+
+39
+00:02:45.668 --> 00:02:50.973
+So, back to our question. How can a search that understands meaning get a code wrong?
+
+40
+00:02:51.673 --> 00:02:56.298
+Because it keeps the gist, and one short code barely changes the gist.
+
+41
+00:02:56.698 --> 00:03:00.268
+A word match keeps the exact words, and it misses the meaning.
+
+42
+00:03:00.668 --> 00:03:03.388
+Each search fails where the other one works.
+
+43
+00:03:03.788 --> 00:03:09.682
+Next, a closer look at the first clerk: keyword search, and its formula, B M twenty-five.
+

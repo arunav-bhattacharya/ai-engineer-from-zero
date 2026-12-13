@@ -1,0 +1,146 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.051
+A teammate finds an eight billion parameter model, and their laptop has sixteen gigabytes of memory.
+
+2
+00:00:06.551 --> 00:00:09.580
+So, the question. Will the model fit?
+
+3
+00:00:10.280 --> 00:00:13.482
+Most people look at one number: the size of the download.
+
+4
+00:00:13.882 --> 00:00:16.994
+In about four minutes, we work out what sits behind that number.
+
+5
+00:00:17.994 --> 00:00:23.745
+You already know file sizes. A photo takes a few megabytes, and a movie takes a few gigabytes.
+
+6
+00:00:24.145 --> 00:00:31.783
+A model file works the same way. Inside sits a long list of numbers, the weights. Here, eight billion of them.
+
+7
+00:00:32.283 --> 00:00:38.358
+But how many bytes does each number take? The download page shows a size, and no rule.
+
+8
+00:00:38.758 --> 00:00:42.877
+We want a rule that you can do in your head, before a download of many gigabytes.
+
+9
+00:00:43.877 --> 00:00:50.718
+The obvious rule: one byte per weight. Eight billion weights, so eight gigabytes. Easy.
+
+10
+00:00:51.218 --> 00:00:56.960
+Now check it on a real model. The same model in B F sixteen takes about sixteen gigabytes.
+
+11
+00:00:57.360 --> 00:01:00.292
+The four bit file of the same model takes about five.
+
+12
+00:01:00.692 --> 00:01:05.945
+One model, two very different files. Our rule of one byte missed both of them.
+
+13
+00:01:06.945 --> 00:01:11.265
+Think of an old thermometer with only fifteen marks, from minus seven to seven.
+
+14
+00:01:11.665 --> 00:01:17.472
+You set the gap between the marks to fit the hottest reading. Then you write each reading as the nearest mark.
+
+15
+00:01:17.872 --> 00:01:26.511
+Map it. The readings are the weights. The gap between the marks is the scale. The mark number is the small whole number that you store.
+
+16
+00:01:27.011 --> 00:01:33.237
+Now the break. One very hot day stretches the gap, and then every mild day reads zero.
+
+17
+00:01:33.737 --> 00:01:39.200
+So real formats keep small blocks of about thirty two weights, each block with its own scale.
+
+18
+00:01:40.200 --> 00:01:48.380
+Shrink it to four weights: zero point one two, minus zero point three one, zero point zero five, and zero point two seven.
+
+19
+00:01:48.780 --> 00:01:56.290
+The largest size is zero point three one. Divide it by seven, and the scale comes to about zero point zero four four.
+
+20
+00:01:56.690 --> 00:01:59.986
+Each weight becomes a mark: three, minus seven, one and six.
+
+21
+00:02:00.386 --> 00:02:06.480
+Pause and guess. When we multiply back, how close do we get to zero point one two?
+
+22
+00:02:08.780 --> 00:02:14.913
+Three times the scale gives about zero point one three. Close, and the small error is lost for good.
+
+23
+00:02:15.913 --> 00:02:23.532
+This trick has a name: quantization. You store each weight in fewer bits, plus one scale for each block.
+
+24
+00:02:24.032 --> 00:02:28.204
+So the rule for memory becomes: parameters times bytes per weight.
+
+25
+00:02:28.604 --> 00:02:37.105
+Two bytes in B F sixteen, and about half a byte at four bits. The scales add a little, so about five gigabytes for our model.
+
+26
+00:02:37.505 --> 00:02:45.972
+And a bonus from one llama C P P table. The four bit file ran at about seventy two tokens per second, and the sixteen bit file at twenty nine.
+
+27
+00:02:46.372 --> 00:02:51.635
+To write each token, the model reads every weight once. Fewer bytes to read means more speed.
+
+28
+00:02:52.635 --> 00:02:58.081
+So, always the smallest file? Not always. Three limits.
+
+29
+00:02:58.481 --> 00:03:06.948
+First, quality. A large study found four bit weights close to eight bit. Still, your own cases decide, at the size that you ship.
+
+30
+00:03:07.348 --> 00:03:16.564
+Second, the memory that the G P U can use. On a Mac, the G P U gets only part of the total memory, and your editor and browser need room too.
+
+31
+00:03:16.964 --> 00:03:26.449
+Third, the weights are only part one. Each request adds a cache that grows with the context. The video Will it fit, part two, covers that cache.
+
+32
+00:03:27.449 --> 00:03:32.062
+Back to the teammate. Eight billion weights at four bits need about five gigabytes.
+
+33
+00:03:32.463 --> 00:03:37.168
+Put that on a sixteen gigabyte laptop, and the weights fit, with room left for the cache.
+
+34
+00:03:37.568 --> 00:03:40.905
+The moral: memory is parameters times bytes per weight.
+
+35
+00:03:41.305 --> 00:03:46.665
+Fewer bytes give more speed and lose a little detail, so test the file that you plan to ship.
+
+36
+00:03:47.065 --> 00:03:51.275
+Next, we add the part that grows with every token of context: the KV cache.
+

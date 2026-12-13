@@ -1,0 +1,86 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.608
+Jailbreaks, prompt leaks, and red teaming. Two other attacks get mixed up with injection, and they need different defences.
+
+2
+00:00:08.608 --> 00:00:19.302
+Simon Willison draws the line like this. Jailbreaking: a user attacks the safety training of the model, to get output that its training forbids. The harm is mostly bad content.
+
+3
+00:00:19.702 --> 00:00:26.864
+Prompt injection: text from an attacker attacks your app, to misuse its data and tools. The harm is a security breach.
+
+4
+00:00:27.864 --> 00:00:36.861
+Back to the bank. One customer talks the new employee into rude words at the counter. A scam caller talks the same employee into a transfer.
+
+5
+00:00:37.361 --> 00:00:45.942
+Now map it. The rude words are a jailbreak: bad content. The transfer is an injection: an attack on your data and tools.
+
+6
+00:00:46.942 --> 00:00:50.980
+So a filter that learns from jailbreaks can still let an injection through.
+
+7
+00:00:51.380 --> 00:00:59.540
+Against jailbreaks, the Claude docs suggest two steps. Screen inputs with a small model, and slow down users who keep trying.
+
+8
+00:01:00.540 --> 00:01:07.978
+Prompt extraction means that a user asks the model to repeat its instructions. Will that work on your bot? Make a guess.
+
+9
+00:01:10.278 --> 00:01:20.925
+Assume it will. The O WASP list says a system prompt is neither a secret nor a security control. So keep keys, internal addresses and permission rules out of it, and enforce them in code.
+
+10
+00:01:21.925 --> 00:01:26.671
+The leak guard script puts a canary in the prompt: a random marker found nowhere else.
+
+11
+00:01:27.071 --> 00:01:32.329
+It flags any reply that holds the canary, or copies a long run of prompt words.
+
+12
+00:01:33.329 --> 00:01:42.120
+Models can also repeat their training data. Researchers got names, phone numbers and emails out of G P T two, an older Open A I model.
+
+13
+00:01:42.520 --> 00:01:51.395
+You cannot clean the training data of a vendor. But you can keep customer data out of anything that you fine-tune, and mask personal data in replies.
+
+14
+00:01:52.395 --> 00:02:01.752
+Red teaming means that you attack your own system on purpose, before real attackers do. A planning guide from Microsoft suggests four steps.
+
+15
+00:02:02.152 --> 00:02:11.273
+Pick a mix of testers: security people for jailbreaks and leaks, and ordinary users for everyday harms. List the harms to probe, such as a transfer of money.
+
+16
+00:02:11.673 --> 00:02:20.618
+Test the real app through its interface, before and after each fix. And record every try: the input, the reply, and an I D to replay it.
+
+17
+00:02:21.618 --> 00:02:28.791
+Open-source tools such as promptfoo can generate many attacks for you. They change fast, so check their current docs.
+
+18
+00:02:29.291 --> 00:02:42.759
+Then turn every real finding into an eval case. The leak guard script writes each one as a refuse case, with the tag adversarial. Your eval runner treats that tag as a hard gate: one failure blocks the change.
+
+19
+00:02:43.159 --> 00:02:50.726
+The guide adds a warning. Red teaming finds problems, but it does not measure how common they are. Your eval suite does that.
+
+20
+00:02:51.726 --> 00:02:59.659
+So a jailbreak attacks the model, and an injection attacks your app. Assume the prompt leaks, and turn every finding into a test.
+
+21
+00:03:00.059 --> 00:03:05.600
+Next, in P I I and privacy: mask card numbers at the edge, before the first copy.
+

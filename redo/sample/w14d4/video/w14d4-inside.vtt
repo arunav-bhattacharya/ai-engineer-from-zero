@@ -1,0 +1,142 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.446
+The four moves fit a short question. Now the interviewer asks a deep one: walk me through a transformer.
+
+2
+00:00:06.846 --> 00:00:11.804
+The follow up comes at once: how big is the KV cache, and how does serving manage it?
+
+3
+00:00:12.504 --> 00:00:17.353
+Can the same four moves carry an internals answer? Keep that question in mind.
+
+4
+00:00:18.353 --> 00:00:22.659
+Start with something that you know well: you explain a service to a new engineer.
+
+5
+00:00:23.059 --> 00:00:27.391
+You follow one request from the edge to the database and back. One path, in order.
+
+6
+00:00:27.891 --> 00:00:31.455
+Then you give one number from production, and the part that hurts at scale.
+
+7
+00:00:32.455 --> 00:00:40.040
+So try the obvious answer. You draw the diagram from the original paper: an encoder, a decoder, and arrows between them.
+
+8
+00:00:40.440 --> 00:00:43.628
+Two minutes later, you named ten boxes and not one number.
+
+9
+00:00:44.028 --> 00:00:49.649
+Well. Llama three eight b, the model in this lesson, has no encoder at all.
+
+10
+00:00:50.049 --> 00:00:54.835
+The interviewer hears the history of the paper. They wanted the model that you actually run.
+
+11
+00:00:55.835 --> 00:00:58.043
+Think of a long meeting with a notes file.
+
+12
+00:00:58.443 --> 00:01:04.175
+Before each person speaks, they read the notes of everyone before them. Then they add one line.
+
+13
+00:01:04.575 --> 00:01:11.169
+Nobody writes an old line again. But the file grows with every speaker, and every meeting keeps its own file.
+
+14
+00:01:11.669 --> 00:01:18.944
+Now map it. Each speaker is a token. Reading the earlier notes is attention. The notes file is the KV cache.
+
+15
+00:01:19.344 --> 00:01:26.071
+Where the picture breaks: a model keeps one file for every layer, not one for the meeting. So the cache grows fast.
+
+16
+00:01:27.071 --> 00:01:29.850
+Now the transformer answer, in the four moves.
+
+17
+00:01:30.250 --> 00:01:38.152
+Define it: each token becomes a vector. A stack of the same block updates every vector, and the last vector picks the next token.
+
+18
+00:01:38.552 --> 00:01:46.018
+The parts: in each block, attention lets each token read the earlier tokens. Then the MLP works on each token alone.
+
+19
+00:01:46.418 --> 00:01:57.065
+A residual connection adds each result to its input. RMSNorm keeps the numbers in range. RoPE turns each query and key by an angle, so attention knows the order.
+
+20
+00:01:57.465 --> 00:02:03.913
+One number: Llama three eight b has thirty two blocks, and each keeps the vector at four thousand ninety six numbers.
+
+21
+00:02:04.313 --> 00:02:10.172
+The cost: attention compares each token with every earlier token, so its work grows with the square of the context.
+
+22
+00:02:11.172 --> 00:02:17.488
+That cost is why the KV cache exists. So shrink the second answer to one formula.
+
+23
+00:02:17.888 --> 00:02:24.401
+Bytes per token: two, times the layers, times the KV heads, times the head size, times the bytes per number.
+
+24
+00:02:24.801 --> 00:02:29.453
+For Llama three eight b, that comes to one hundred twenty eight kibibytes for each token.
+
+25
+00:02:29.853 --> 00:02:40.029
+Make a guess. Llama three point one eight b has the same shape, and it reads up to one hundred twenty eight thousand tokens. How much memory does one full request need?
+
+26
+00:02:42.329 --> 00:02:48.408
+Sixteen gibibytes, for one request. So the cache sets how many requests fit next to the weights.
+
+27
+00:02:49.408 --> 00:02:51.693
+Serving cuts that cost in three ways.
+
+28
+00:02:52.093 --> 00:02:58.032
+PagedAttention stores the cache in small blocks, so a request wastes at most one block.
+
+29
+00:02:58.432 --> 00:03:04.149
+A sliding window keeps only the last tokens in most layers, so the size of the cache stays flat.
+
+30
+00:03:04.549 --> 00:03:10.640
+FlashAttention computes attention in tiles, so the big score matrix never goes to GPU memory.
+
+31
+00:03:11.040 --> 00:03:16.408
+One trap: FlashAttention cuts memory traffic. It does not make the cache smaller.
+
+32
+00:03:17.408 --> 00:03:22.649
+So, back to the question. Can the four moves carry an internals answer?
+
+33
+00:03:23.349 --> 00:03:30.381
+Yes. Define it, walk one path through the parts, give one number, and end on the cost.
+
+34
+00:03:30.781 --> 00:03:34.457
+The moral: one path, one number, one cost.
+
+35
+00:03:34.857 --> 00:03:38.991
+Next, the lesson called Coding drill prepares you for the coding rounds.
+

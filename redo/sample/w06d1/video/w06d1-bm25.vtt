@@ -1,0 +1,86 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.794
+Before we merge the two lists, we look closer at the first clerk, the one who reads every label letter by letter. That clerk is keyword search.
+
+2
+00:00:09.194 --> 00:00:18.434
+Keyword search matches the actual words of the question against the words in each chunk. Most search engines still rank their results with a formula called B M twenty-five.
+
+3
+00:00:19.434 --> 00:00:28.548
+The code first splits the question into words, and it drops the common ones. From what does R zero three mean, only R zero three and mean are left.
+
+4
+00:00:29.048 --> 00:00:38.191
+Then it checks each chunk for those words. Only one chunk contains R zero three, so only that chunk gets a score for it. The other chunks get nothing.
+
+5
+00:00:39.191 --> 00:00:50.079
+Think of a phone book. A caller asks for Smith, and hundreds of entries match. A caller asks for a rare surname, and one entry matches. That one match tells you almost everything.
+
+6
+00:00:50.579 --> 00:01:00.262
+Now map it, part by part. The phone book is your chunks, and each name is a word of the question. A rare name gets a high weight, and a common name gets a low one.
+
+7
+00:01:01.262 --> 00:01:07.936
+This weight is called I D F, inverse document frequency. It is high for a word that appears in few chunks.
+
+8
+00:01:08.336 --> 00:01:20.309
+Payment appears in almost every chunk of the help center docs, so its weight is zero point six nine. Returned is rarer, at two point three, and R zero three gets three point one five.
+
+9
+00:01:21.309 --> 00:01:28.986
+The second adjustment is about repeats. Each mention adds to the score, but each new mention adds less than the one before.
+
+10
+00:01:29.386 --> 00:01:41.411
+The first few mentions add a lot, and later ones add little. So ten mentions score only a little higher than three. A knob called k one sets how fast repeats stop to help.
+
+11
+00:01:42.411 --> 00:01:54.574
+The third adjustment is about length. Picture one mention of AutoPay on a postcard, and one mention in a thick manual. The postcard is about AutoPay, and the manual only passes by.
+
+12
+00:01:55.074 --> 00:02:06.799
+So B M twenty-five scales the score of a long chunk down, and a big chunk cannot win only because it has more words. A second knob, called b, sets how much length matters.
+
+13
+00:02:07.199 --> 00:02:13.814
+The common defaults are k one at one point two, and b at zero point seven five. Leave them alone at first.
+
+14
+00:02:14.814 --> 00:02:28.566
+One detail decides whether a word matches at all. Lowercase every word, and strip the punctuation, or AutoPay with a capital and a comma never matches autopay. Use the same function for chunks and for questions.
+
+15
+00:02:28.966 --> 00:02:38.117
+B M twenty-five needs no model, no G P U and no training, because it only counts and adds. The course code builds it in about twenty lines of Python.
+
+16
+00:02:38.517 --> 00:02:50.548
+For a real corpus, use a library. B M twenty-five S is a current, fast one, built on numpy. The older rank B M twenty-five package still works, but the benchmarks show that it is far slower.
+
+17
+00:02:51.548 --> 00:03:01.635
+The two searches make opposite mistakes. For what does R zero three mean, B M twenty-five finds the one chunk with the code, and vector search ranks that chunk third.
+
+18
+00:03:02.035 --> 00:03:14.378
+For my payment bounced, the docs say returned, so B M twenty-five finds no shared word. Vector search still matches the meaning. A typo breaks B M twenty-five too, and vectors often survive it.
+
+19
+00:03:14.778 --> 00:03:21.933
+Both searches cost very little next to the chat model call. So run both, and each one covers the blind spot of the other.
+
+20
+00:03:22.933 --> 00:03:32.046
+So B M twenty-five matches exact words, and it weighs rare words heavily. Repeats help less and less, and a long chunk counts for less.
+
+21
+00:03:32.446 --> 00:03:37.742
+Next, we merge the two ranked lists by hand, and we see why the raw scores never mix.
+

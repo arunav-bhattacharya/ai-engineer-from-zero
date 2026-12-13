@@ -1,0 +1,118 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.115
+Picture a Friday cleanup on the support ticket store. Your team deletes the tickets of retired products, thirty percent of the store, to free memory.
+
+2
+00:00:08.515 --> 00:00:16.659
+The memory graph on Monday looks the same as before. It is easy to blame the dashboard, because in your head a delete removes a row.
+
+3
+00:00:17.059 --> 00:00:22.544
+Is the dashboard wrong, or did the delete free nothing? Pause, and make a guess.
+
+4
+00:00:24.844 --> 00:00:32.934
+In the lesson on vector databases, pg vector did this work out of sight. Now we open the box, and we follow one vector from insert to delete.
+
+5
+00:00:33.334 --> 00:00:38.087
+A toy collection of ten thousand points stands in for the ticket store, and it shows each step.
+
+6
+00:00:39.087 --> 00:00:49.373
+Every write starts in the write-ahead log, or W A L. The storage docs of Qdrant say that the W A L orders all operations, with a sequence number for each.
+
+7
+00:00:49.773 --> 00:00:57.554
+After a change is in the W A L, a power loss does not lose it. Postgres uses the same idea for every table that you own.
+
+8
+00:00:58.554 --> 00:01:08.153
+Next, the change goes into a segment. A segment is a small, self-contained part of a collection, with its own vectors, payload, indexes and I D map.
+
+9
+00:01:08.553 --> 00:01:16.277
+Qdrant puts new points in an appendable segment with no vector index. A full scan of a small segment is fast enough.
+
+10
+00:01:16.677 --> 00:01:29.287
+When the segment grows past the indexing threshold, Qdrant builds an H N S W index for it. A new appendable segment then takes the new points. Milvus calls the two states growing and sealed.
+
+11
+00:01:30.287 --> 00:01:36.524
+Think of a library. A new book goes into the logbook at the front desk first, and then onto an open cart.
+
+12
+00:01:36.924 --> 00:01:45.500
+When the cart is full, the staff shelve it as a new section with its own catalog. A lost book gets a slip, and it stays on the shelf until a weekend cleanup.
+
+13
+00:01:46.000 --> 00:01:58.227
+Now map it, part by part. The logbook is the W A L, and the cart is the appendable segment. A full section is a sealed segment, and the slip is a deleted mark.
+
+14
+00:01:58.627 --> 00:02:05.450
+The picture breaks at one point. A reader checks one section, but a query must search every cart and every section.
+
+15
+00:02:06.450 --> 00:02:14.344
+Insert our ten thousand points. The W A L has ten thousand entries, and the store has ten segments of one thousand rows.
+
+16
+00:02:14.744 --> 00:02:22.179
+A search must cover every segment. Each segment returns its best matches, and the database merges them into one top k.
+
+17
+00:02:22.679 --> 00:02:28.494
+So many small segments make each query slower. Now run the Friday delete on the toy collection.
+
+18
+00:02:29.494 --> 00:02:38.140
+Delete thirty percent of the points, and update another ten percent. How many rows does the store hold now? Pause, and make a guess.
+
+19
+00:02:40.440 --> 00:02:48.988
+I expected about seven thousand. The store holds eleven thousand, more than before the delete. Well, that is not much of a cleanup.
+
+20
+00:02:49.988 --> 00:02:57.946
+A delete does not remove a vector at once. Qdrant marks the point as deleted, so that queries do not wait for slow disk work.
+
+21
+00:02:58.346 --> 00:03:03.950
+The mark is a tombstone. The dead row stays in memory, and every search must step over it.
+
+22
+00:03:04.350 --> 00:03:13.225
+An update works the same way. The new version becomes a new row, and the old row becomes a tombstone. A sealed segment never changes a row in place.
+
+23
+00:03:13.725 --> 00:03:21.507
+So four thousand rows are now dead, thirty-six percent of the store. Postgres also keeps old row versions until vacuum removes them.
+
+24
+00:03:22.507 --> 00:03:32.766
+Tombstones build up, so a background job cleans them. This job is compaction. It rebuilds a segment with live rows only, and it builds a new index.
+
+25
+00:03:33.166 --> 00:03:42.512
+In Qdrant, the vacuum optimizer rebuilds a segment when more than twenty percent of its points have a deleted mark. The merge optimizer joins the smallest segments.
+
+26
+00:03:42.912 --> 00:03:50.709
+Run compaction on the toy collection. It rebuilds ten segments, and it leaves seven thousand live rows in seven segments.
+
+27
+00:03:51.109 --> 00:03:59.280
+Compaction has a cost. It uses C P U and disk while it runs, and the new segment exists next to the old one until the swap.
+
+28
+00:04:00.280 --> 00:04:07.254
+So, back to the Friday cleanup. The delete left tombstones, and memory comes back only after compaction.
+
+29
+00:04:07.654 --> 00:04:17.564
+Plan for it, and watch query latency and memory during a large delete. Next, we see why the graph inside each segment wants RAM, and how it can live on disk.
+

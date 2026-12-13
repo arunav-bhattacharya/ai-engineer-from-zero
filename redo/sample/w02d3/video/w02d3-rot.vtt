@@ -1,0 +1,90 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.436
+Say you raise the window, and all twelve case notes fit. Nothing is cut.
+
+2
+00:00:05.836 --> 00:00:09.264
+Does the answer get better? Pause, and make a guess.
+
+3
+00:00:11.564 --> 00:00:21.360
+Not always. More context can make answers worse. The docs of Anthropic call this context rot: more context is not automatically better.
+
+4
+00:00:21.760 --> 00:00:30.608
+Chroma, a company that makes a vector database, tested eighteen models in twenty twenty-five. Accuracy dropped as the input grew, even on simple tasks.
+
+5
+00:00:31.008 --> 00:00:38.196
+A related but wrong passage is called a distractor. One distractor hurt the answers. Four distractors hurt more.
+
+6
+00:00:38.596 --> 00:00:46.754
+And on a memory test, focused input of about three hundred tokens beat full input of about one hundred thirteen thousand tokens. For every model.
+
+7
+00:00:47.754 --> 00:00:52.868
+Why? Each time the model writes a token, it weighs every token in the window.
+
+8
+00:00:53.268 --> 00:00:56.722
+More look-alike text gives it more chances to lean on the wrong part.
+
+9
+00:00:57.722 --> 00:01:03.566
+Think of a desk. Everything for one task must fit on it, the page that you write on included.
+
+10
+00:01:03.966 --> 00:01:11.773
+A bigger desk lets you spread out more. But a desk full of papers that look relevant, and are not, is worse than a small, clean desk.
+
+11
+00:01:12.173 --> 00:01:20.343
+Map it. The desk is the context window. The papers are the tokens that you send. The papers that only look relevant are the distractors.
+
+12
+00:01:20.743 --> 00:01:28.252
+And the picture breaks at the filing cabinet. A person can walk to one. The model has nothing beyond the desk, unless your code puts it there.
+
+13
+00:01:29.252 --> 00:01:38.950
+Does position matter? An older study from twenty twenty-three, called Lost in the Middle, found that models used facts at the start and the end best.
+
+14
+00:01:39.350 --> 00:01:47.274
+Chroma saw little effect from position in its own tests. The studies disagree on position, so treat long context as unreliable in general.
+
+15
+00:01:47.674 --> 00:01:59.111
+Vendors also report long-context scores for their own models. On one test at one million tokens, those scores ran from about eighty-four percent down to about twenty-seven percent.
+
+16
+00:01:59.611 --> 00:02:05.181
+So a window of one million tokens is no promise of one million tokens of careful reading.
+
+17
+00:02:06.181 --> 00:02:11.033
+Then cost and speed. You pay for the input tokens again on every call.
+
+18
+00:02:11.433 --> 00:02:15.749
+And the first token arrives later, because the model reads everything first.
+
+19
+00:02:16.149 --> 00:02:27.347
+Claude models from four point six on charge nothing extra for long prompts, with one exception. Haiku five point five costs five times as much per token for prompts above one hundred thousand tokens.
+
+20
+00:02:28.347 --> 00:02:35.737
+So everything fits. Does the answer get better? Not by itself. Fitting is not the same as using.
+
+21
+00:02:36.137 --> 00:02:40.993
+Keep the desk small and clean. Send what matters, not everything that fits.
+
+22
+00:02:41.393 --> 00:02:44.140
+Next, we plan a context budget by hand.
+

@@ -1,0 +1,90 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.964
+So where do the spans go? Your bill-pay bot writes one span for each step, and each span needs a place to land.
+
+2
+00:00:09.364 --> 00:00:13.358
+On your laptop, two places are easy. In a team, you need a third.
+
+3
+00:00:14.358 --> 00:00:22.387
+First, a file. The tracer script in this lesson writes each span as one J S O N record, one record per line.
+
+4
+00:00:22.787 --> 00:00:30.973
+Second, Phoenix. The Phoenix container in your compose file gives you a trace page on your laptop, at port six zero zero six.
+
+5
+00:00:31.373 --> 00:00:33.752
+One command, make up, starts it.
+
+6
+00:00:34.752 --> 00:00:41.763
+Think of the parcel scans again. A driver can note each scan in a notebook. The depot can show its scans on a screen.
+
+7
+00:00:42.163 --> 00:00:45.938
+Or every depot can send its scans to one tracking site for the whole company.
+
+8
+00:00:46.438 --> 00:00:54.249
+Now map it. The notebook is the file. The depot screen is Phoenix on your laptop. The tracking site is a shared backend.
+
+9
+00:00:55.249 --> 00:01:02.999
+Spans travel to a shared backend in one wire format. Its name is O T L P, the Open Telemetry protocol.
+
+10
+00:01:03.399 --> 00:01:09.918
+Three common backends accept it. First, Arize Phoenix: open source, and already in your compose file.
+
+11
+00:01:10.318 --> 00:01:22.080
+Second, Lang fuse, also open source. The course uses Lang fuse Cloud, because a self-hosted Lang fuse needs six services. Third, Lang Smith, from the Lang Chain team.
+
+12
+00:01:23.080 --> 00:01:31.303
+Phoenix takes O T L P over H T T P. It files your spans under the project that one resource attribute names.
+
+13
+00:01:31.703 --> 00:01:40.617
+Newer versions of Phoenix also convert the Gen A I names as spans arrive. So Phoenix shows the model and the token counts, with no extra code.
+
+14
+00:01:41.617 --> 00:01:53.981
+Now a test. Your exporter, the part of the S D K that sends spans out, speaks g R P C. You point it at Lang fuse. What arrives? Make a guess.
+
+15
+00:01:56.281 --> 00:02:06.435
+Nothing. Lang fuse reads O T L P over H T T P only. A g R P C exporter sends nothing that Lang fuse can read.
+
+16
+00:02:07.435 --> 00:02:14.321
+Lang fuse has more sharp edges. Its endpoint uses Basic auth, built from your public key and your secret key.
+
+17
+00:02:14.721 --> 00:02:20.163
+Send its ingestion version header, set to four. Without it, traces can arrive up to ten minutes late.
+
+18
+00:02:20.563 --> 00:02:26.358
+And Lang fuse has no Java S D K, so a J V M app sends plain O T L P.
+
+19
+00:02:27.358 --> 00:02:35.102
+Lang Smith is simpler to point at. Set the exporter endpoint variable to its address, and send your A P I key in one header.
+
+20
+00:02:35.502 --> 00:02:46.838
+Your Open Telemetry script uses the real S D K. By default, it sends spans to your local Phoenix. Set three Lang fuse variables, and the same spans go to Lang fuse instead.
+
+21
+00:02:47.838 --> 00:02:58.629
+So, where do the spans go? On a laptop, to a file or to Phoenix. In a team, over O T L P to a shared backend, where you read them in its own page.
+
+22
+00:02:59.029 --> 00:03:03.294
+Next: how to read one trace, and find the cause of a wrong late fee.
+

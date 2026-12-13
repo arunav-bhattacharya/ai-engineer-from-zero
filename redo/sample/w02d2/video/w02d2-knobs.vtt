@@ -1,0 +1,94 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.316
+Your PayRiver client works well with Ollama. Every request sets temperature to zero point two.
+
+2
+00:00:06.816 --> 00:00:13.406
+Now you point the same client at the newest hosted model. What happens? Pause, and make a guess.
+
+3
+00:00:15.706 --> 00:00:24.985
+On the newest hosted models, you mostly cannot set temperature at all. The vendors fixed the sampling settings. On Claude, no other dial takes their place.
+
+4
+00:00:25.385 --> 00:00:35.899
+As of October twenty twenty-six, current Claude five point five models reject temperature, top p and top k, with a four hundred error. No other setting changes randomness.
+
+5
+00:00:36.299 --> 00:00:43.795
+Open A I steers its G P T six models with reasoning effort. So check the model page, before you send a sampling setting.
+
+6
+00:00:44.195 --> 00:00:52.056
+Gemini four, and Gemini three point six or newer, ignore custom sampling values. Google says to remove them from your requests.
+
+7
+00:00:53.056 --> 00:01:02.896
+The client library goes further. The anthropic Python S D K, version two, has no temperature argument at all. So old code fails before it sends anything.
+
+8
+00:01:03.296 --> 00:01:09.256
+Effort is a separate setting. It sets how hard the model works, with levels from low up to max.
+
+9
+00:01:09.656 --> 00:01:16.770
+And the migration guide of Anthropic adds a note. Temperature zero never guaranteed identical outputs, on older models either.
+
+10
+00:01:17.770 --> 00:01:27.325
+Real code hits this wall. In April twenty twenty-six, the Cursor code editor sent temperature to Claude Opus four point seven, on Amazon Bedrock.
+
+11
+00:01:27.725 --> 00:01:33.596
+Every request failed, with a four hundred error. The message said that temperature was deprecated for this model.
+
+12
+00:01:33.996 --> 00:01:38.061
+Cursor fixed it the same day. It removed the parameter from the request.
+
+13
+00:01:39.061 --> 00:01:43.732
+Think of a universal remote that always sends one extra code: set the volume.
+
+14
+00:01:44.132 --> 00:01:51.898
+Old televisions accept it. A new television has no volume code, so it rejects the whole command. Nothing changes the channel.
+
+15
+00:01:52.298 --> 00:02:01.991
+Map it. The remote is your shared client. The extra code is temperature. The new television is the newest hosted model. And the rejected command is the four hundred error.
+
+16
+00:02:02.991 --> 00:02:09.886
+The common mistake is a shared client, or a request object, that always includes temperature, even as a default.
+
+17
+00:02:10.286 --> 00:02:16.151
+It works on Ollama for months. Then a model upgrade turns every call into a four hundred.
+
+18
+00:02:16.651 --> 00:02:22.564
+So build the request for each provider. Send sampling dials only to local models.
+
+19
+00:02:22.964 --> 00:02:29.253
+Steer hosted models with the prompt. A dial in the S D K is no proof that the model accepts it.
+
+20
+00:02:30.253 --> 00:02:37.919
+So what happens to the old client on the newest model? Every call fails, until you remove temperature from the request.
+
+21
+00:02:38.319 --> 00:02:47.155
+Think of temperature in two ways. As an idea, temperature explains why answers vary. As a dial, temperature works on local and open-weight models.
+
+22
+00:02:47.555 --> 00:02:53.770
+For reliable output on hosted models, use clear prompts and structured output, and check the result in code.
+
+23
+00:02:54.170 --> 00:02:56.481
+Next comes the lesson called Context window.
+

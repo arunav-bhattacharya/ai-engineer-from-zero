@@ -1,0 +1,90 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:09.640
+The help agent now answers over A two A. A remote agent is a remote service with a model inside. So which of your service rules need extra care?
+
+2
+00:00:10.640 --> 00:00:16.585
+Auth and trust come first. The spec says that a server must check credentials on every request.
+
+3
+00:00:16.985 --> 00:00:23.944
+Yet the A D K helper only writes the security schemes onto the card. Nothing checks a token unless your code does.
+
+4
+00:00:24.944 --> 00:00:32.769
+So give each calling agent its own credential. Prefer O Auth client credentials or mutual T L S to one common secret.
+
+5
+00:00:33.169 --> 00:00:42.265
+In the client credentials flow, each caller trades its own I D and secret for tokens that expire soon. And require H T T P S, as the spec does.
+
+6
+00:00:43.265 --> 00:00:54.577
+Now timeouts. The client waits a few seconds for a slow task, gives up, and retries. Pause, and make a guess. How many times does the server do the work?
+
+7
+00:00:56.877 --> 00:01:02.707
+Twice. The first task ran to the end after the client left, and the retry ran it again.
+
+8
+00:01:03.707 --> 00:01:10.685
+A timeout ends only your wait. The spec only says that agents may use the message I D to spot repeats.
+
+9
+00:01:11.185 --> 00:01:16.024
+So retry a remote agent only when a repeat is safe, or check with get task first.
+
+10
+00:01:17.024 --> 00:01:29.062
+Back to the contractor. You call about the job, and the line drops. If you book a second visit, you can get two plumbers and two bills. So you call back, and you ask about your job number first.
+
+11
+00:01:29.462 --> 00:01:35.997
+Map it. The second visit is a blind retry, and the question about the job number is get task.
+
+12
+00:01:36.997 --> 00:01:44.430
+Three more rules are quick. Raise the card version when skills or outputs change, because callers check the major number.
+
+13
+00:01:44.830 --> 00:01:53.372
+Send a trace parent header, and log its trace I D on both sides. And send the question only, then return the answer and its sources.
+
+14
+00:01:54.372 --> 00:02:04.634
+One cost trap remains. The model calls of the remote agent never show up in the step budget of your coordinator. After the swap, the help step reports zero model calls.
+
+15
+00:02:05.134 --> 00:02:09.674
+So ask the owner team for usage numbers, or put them in the task metadata.
+
+16
+00:02:10.674 --> 00:02:19.588
+So when is all of this worth it? A two A pays off when another team or company owns the agent, or when the agent uses another language or framework.
+
+17
+00:02:19.988 --> 00:02:25.192
+It also pays off when the work runs long or asks back, or when you want to find agents through cards.
+
+18
+00:02:26.192 --> 00:02:38.035
+Inside one team and one codebase, simpler tools win. Use a plain function call when the agents share a process. Use a queue or a Temporal workflow when the work must survive restarts.
+
+19
+00:02:39.035 --> 00:02:45.479
+In the lab, a direct call and the A two A call take about as long, because the model calls take most of the time.
+
+20
+00:02:45.879 --> 00:02:51.866
+The real cost is the extra parts to run: a server, a token, a card, and two logs to read when something fails.
+
+21
+00:02:52.866 --> 00:03:03.213
+So check every token in your own code, and treat a timeout as the end of your wait only. Count the cost of the remote model, and use A two A where another team owns the agent.
+
+22
+00:03:03.613 --> 00:03:07.613
+Next, in the Review lesson, you see all the parts in one path.
+

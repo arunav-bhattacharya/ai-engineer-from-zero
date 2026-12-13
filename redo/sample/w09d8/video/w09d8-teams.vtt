@@ -1,0 +1,150 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.743
+In the lesson Multi-agent setups, the numbers said one agent for a bill payment.
+
+2
+00:00:05.143 --> 00:00:11.273
+Still, team frameworks are everywhere. CrewAI and AutoGen are the two names that you hear most.
+
+3
+00:00:11.773 --> 00:00:16.904
+So what does a team framework give you that your own loop does not? And what does it hide?
+
+4
+00:00:17.604 --> 00:00:20.454
+Keep both questions. We answer them at the end.
+
+5
+00:00:21.454 --> 00:00:25.146
+Start with what you know. You can wire two agents by hand.
+
+6
+00:00:25.546 --> 00:00:33.046
+Call the clerk. Paste its answer into the prompt of the planner. Then decide who goes next, and when to stop.
+
+7
+00:00:33.446 --> 00:00:40.266
+With two agents, this works. With five agents, you write a lot of glue code, and every stop rule is yours to get right.
+
+8
+00:00:40.766 --> 00:00:44.422
+So the wish is this: ready parts for roles, turns and a stop.
+
+9
+00:00:45.422 --> 00:00:47.529
+Think of work that runs through a meeting.
+
+10
+00:00:47.928 --> 00:00:55.308
+A CrewAI crew is a project plan. Each person has a role and a ticket, and the tickets go in order.
+
+11
+00:00:55.708 --> 00:01:00.799
+A group chat is a meeting with a chair who picks the next speaker, and a timer that ends it.
+
+12
+00:01:01.199 --> 00:01:09.796
+Map it. The people are the agents, and the tickets are the tasks. The chair is the speaker selection, and the timer is the stop rule.
+
+13
+00:01:10.196 --> 00:01:18.113
+The picture breaks at one point. An agent remembers nothing. It reads the whole transcript again each time it speaks, and you pay for every read.
+
+14
+00:01:19.113 --> 00:01:24.976
+Now our helper, as a CrewAI crew. Two agents, each with a role, a goal and a backstory.
+
+15
+00:01:25.376 --> 00:01:30.666
+CrewAI turns those three into the system prompt, the instructions that go with every model call.
+
+16
+00:01:31.066 --> 00:01:38.976
+Task one tells the clerk to find the power bill. Task two tells the planner to propose one payment, with task one in its context.
+
+17
+00:01:39.376 --> 00:01:46.517
+The sequential process runs the tasks in list order, and the crew returns one proposal. That takes about three model calls.
+
+18
+00:01:47.517 --> 00:01:56.739
+Now AutoGen. Check its status first. AutoGen is in maintenance mode, and its own page sends new users to Microsoft Agent Framework.
+
+19
+00:01:57.139 --> 00:02:05.821
+The idea carries over. Agents take turns in one shared chat. On its turn, an agent reads the whole chat and adds one message.
+
+20
+00:02:06.221 --> 00:02:12.396
+A selection rule picks the next speaker. Round robin is the simplest: clerk, planner, clerk.
+
+21
+00:02:12.796 --> 00:02:18.177
+And a termination condition ends the chat, such as six messages. Give every chat a hard stop.
+
+22
+00:02:19.177 --> 00:02:27.217
+Now make a guess. The clerk keeps calling its tool, and never answers. The step cap is four. What happens at the cap?
+
+23
+00:02:29.517 --> 00:02:34.776
+No error. The framework asks the model for its best answer so far, with no tools.
+
+24
+00:02:35.176 --> 00:02:41.795
+In our test, the planner then proposed a bill called NONE. Well. This is a very confident answer about nothing.
+
+25
+00:02:42.195 --> 00:02:44.468
+The checker in your code blocked it before you saw it.
+
+26
+00:02:45.468 --> 00:02:48.046
+So, two rules for any team framework.
+
+27
+00:02:48.446 --> 00:02:57.135
+One. Keep the approval outside the framework, on the exact arguments that run. The review in CrewAI reads the answer text but not the call.
+
+28
+00:02:57.535 --> 00:03:02.276
+Two. A step cap forces an answer, so check every result after the run.
+
+29
+00:03:02.676 --> 00:03:12.772
+And the cost? Four builds of this helper all made about three model calls. The crew sent about twice the prompt text of the chat. For this job, the team saved nothing.
+
+30
+00:03:13.772 --> 00:03:17.819
+So when does a team framework help? Ask three questions.
+
+31
+00:03:18.219 --> 00:03:23.675
+Do the steps depend on each other, as in a payment? Then use one agent with tools.
+
+32
+00:03:24.075 --> 00:03:29.354
+Can a checker verify parallel parts? If not, one agent is still simpler.
+
+33
+00:03:29.754 --> 00:03:38.066
+If yes, do you need roles and tasks? Then a crew fits. For turns in a shared chat, use an Agent Framework group chat.
+
+34
+00:03:39.066 --> 00:03:45.409
+Back to the questions. What does a team framework give you? Ready parts for roles, turns and stops.
+
+35
+00:03:45.809 --> 00:03:51.648
+What does it hide? Its own prompts, and a cap that gives an answer where you expect an error.
+
+36
+00:03:52.148 --> 00:03:55.387
+So the approval and the checks stay in your code, whatever you pick.
+
+37
+00:03:55.787 --> 00:04:00.268
+Next, one request goes through four builds, and we see when one agent is better.
+

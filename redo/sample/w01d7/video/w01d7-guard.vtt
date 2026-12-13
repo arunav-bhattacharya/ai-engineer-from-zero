@@ -1,0 +1,130 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:09.242
+Now picture the PayRiver support assistant with three powers. It reads the payments of a user, it reads retrieved documents, and it can send an email.
+
+2
+00:00:09.642 --> 00:00:12.822
+One retrieved document carries a hidden line of instructions.
+
+3
+00:00:13.222 --> 00:00:16.929
+Can that hidden line give the assistant orders? And what stops it?
+
+4
+00:00:17.929 --> 00:00:24.882
+Start with what you already know: checks in your own code, before and after the model. These checks are called guardrails.
+
+5
+00:00:25.282 --> 00:00:35.171
+Input checks block off-topic or oversized requests, before they cost anything. Masking removes card and account numbers before they reach the model, or a log.
+
+6
+00:00:35.571 --> 00:00:44.937
+Output checks confirm the format of the reply, and allow links only to allowed sites. When a check fails, send a safe reply, or hand off to a person.
+
+7
+00:00:45.337 --> 00:00:54.731
+An action that moves money gets a permission check, and the approval of a person. Each check is plain code, so ordinary unit tests cover it.
+
+8
+00:00:55.731 --> 00:01:01.557
+Now the hidden line. Backend engineers know S Q L injection, and its clean fix.
+
+9
+00:01:01.957 --> 00:01:08.974
+A parameterized query sends the code and the data on separate lanes. So the data can never act as code.
+
+10
+00:01:09.374 --> 00:01:15.340
+A model has no such split. Your instructions and the text of an attacker arrive as one stream of tokens.
+
+11
+00:01:15.740 --> 00:01:21.979
+And the model follows instructions, wherever they appear. In the message of a user, or hidden in a document or an email.
+
+12
+00:01:22.979 --> 00:01:25.745
+Think of a house sitter, while you travel.
+
+13
+00:01:26.145 --> 00:01:32.144
+The sitter has the keys to your home. The sitter opens your mail. And the sitter can post a parcel to anyone.
+
+14
+00:01:32.544 --> 00:01:40.589
+One letter says: put the jewelry in a box, and post it to this address. A sitter who follows every written order does exactly that.
+
+15
+00:01:40.989 --> 00:01:48.993
+Map it. The keys are access to private data. The mail is untrusted content. The parcel is a way to send data out.
+
+16
+00:01:49.993 --> 00:01:56.421
+Simon Willison calls this mix the lethal trifecta. A system can leak data when it has all three.
+
+17
+00:01:56.821 --> 00:02:00.837
+One. Access to private data, such as the payments of a user.
+
+18
+00:02:01.237 --> 00:02:05.980
+Two. Exposure to untrusted content, such as retrieved documents or emails.
+
+19
+00:02:06.380 --> 00:02:10.150
+Three. A way to send data out, such as links or emails.
+
+20
+00:02:11.150 --> 00:02:18.467
+Say a filter catches ninety-five percent of these attacks. Is the system safe now? Pause, and make a guess.
+
+21
+00:02:20.767 --> 00:02:27.356
+No. Willison calls ninety-five percent a failing grade. An attacker needs only one try that works.
+
+22
+00:02:27.756 --> 00:02:35.750
+Where does the sitter picture break? You can warn a sitter about strange letters. A model has no reliable split between your orders and the text that it reads.
+
+23
+00:02:36.250 --> 00:02:39.768
+So the fix is in the design. Never give one system all three.
+
+24
+00:02:40.768 --> 00:02:53.014
+A real attack of this kind: EchoLeak. In June twenty twenty-five, Aim Security reported a flaw in Microsoft three sixty-five Copilot. Its severity score is nine point three out of ten.
+
+25
+00:02:53.414 --> 00:02:58.568
+Leg one, private data. Copilot can read the mail and the files of the user.
+
+26
+00:02:58.968 --> 00:03:07.189
+Leg two, untrusted content. The attacker sends an ordinary email with hidden instructions. The user does not even open it.
+
+27
+00:03:07.589 --> 00:03:14.769
+Later, the user asks Copilot a normal question. Retrieval pulls that email into the context, next to sensitive data.
+
+28
+00:03:15.169 --> 00:03:21.063
+Leg three, a way out. The hidden instructions told the model to send the data out. And it did.
+
+29
+00:03:21.463 --> 00:03:25.825
+Microsoft fixed the flaw on its servers, and found no sign that anyone used it.
+
+30
+00:03:26.825 --> 00:03:32.776
+So, can a hidden line give the assistant orders? Yes. A filter alone does not stop it.
+
+31
+00:03:33.176 --> 00:03:40.699
+Check input and output in your own code, and mask before you log. Treat every retrieved document as untrusted input.
+
+32
+00:03:41.099 --> 00:03:52.523
+And cut at least one leg of the trifecta, usually the way out. A sitter who cannot post a parcel cannot send your jewelry away. Next, the recap draws the basics in eight pictures.
+

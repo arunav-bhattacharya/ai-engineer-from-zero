@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:11.415
+The two clerks now hand back two ranked lists for what does R zero three mean. The keyword list has one entry, the chunk with R zero three, with a B M twenty-five score of three point zero one.
+
+2
+00:00:11.815 --> 00:00:19.979
+The vector list ranks R zero one first, then R zero two, then R zero three, then the late fee chunk. These vector ranks are made up for the example.
+
+3
+00:00:20.979 --> 00:00:24.606
+You need one list. So why not add the two scores?
+
+4
+00:00:25.306 --> 00:00:35.832
+A cosine similarity always sits between minus one and one. A B M twenty-five score has no fixed range, and here R zero three got three point zero one.
+
+5
+00:00:36.232 --> 00:00:41.895
+Add the two, and B M twenty-five decides everything. The vector scores barely change the order.
+
+6
+00:00:42.895 --> 00:00:53.061
+Think of a talent show with two judges. One judge scores out of ten, and the other scores out of a hundred. Add the points, and the second judge decides alone.
+
+7
+00:00:53.561 --> 00:01:03.661
+So the show compares places, not points. Now map it, part by part. Each judge is one search, the points are the raw scores, and the places are the ranks.
+
+8
+00:01:04.661 --> 00:01:16.700
+Reciprocal rank fusion, or R R F, ignores the scores, and it uses the places only. A chunk at rank r in a list gets one over sixty plus r. Rank starts at one.
+
+9
+00:01:17.100 --> 00:01:24.057
+The fused score of a chunk is the sum over every list that contains it. Then you sort by that score, highest first.
+
+10
+00:01:25.057 --> 00:01:33.971
+The constant sixty comes from the paper that introduced R R F. Its authors set it in a pilot study, and they found it near the best, but not critical.
+
+11
+00:01:34.371 --> 00:01:46.280
+Sixty flattens the curve. Rank one gets zero point zero one six four, and rank two gets zero point zero one six one. They differ by less than two percent, so one list cannot dominate.
+
+12
+00:01:47.280 --> 00:02:00.399
+Now score each chunk. R zero three is first in the keyword list and third in the vector list, so it collects two shares. One over sixty-one plus one over sixty-three makes zero point zero three two three.
+
+13
+00:02:00.799 --> 00:02:15.509
+R zero one appears in the vector list only, at rank one, so it gets zero point zero one six four. R zero two gets zero point zero one six one, and the late fee chunk gets zero point zero one five six.
+
+14
+00:02:15.909 --> 00:02:21.089
+Sort by the fused score. R zero three wins clearly, though the vectors put it third.
+
+15
+00:02:22.089 --> 00:02:37.204
+The same rule holds in general. A chunk that is third in both lists scores two over sixty-three, about zero point zero three one seven. A chunk that is first in one list only scores about zero point zero one six four.
+
+16
+00:02:37.704 --> 00:02:48.511
+So a good place in both lists beats a great place in one. And the raw score of three point zero one no longer matters, because a first place in either list is worth the same.
+
+17
+00:02:49.511 --> 00:02:59.550
+R R F needs no tuning, and it merges any number of lists. The lesson on query rewriting uses it again, to fuse the results of several versions of one question.
+
+18
+00:02:59.950 --> 00:03:04.397
+The course file runs this exact case in Postgres, and it prints the same numbers.
+
+19
+00:03:05.397 --> 00:03:12.778
+So never add raw scores from two searches. Sum one over sixty plus the rank across the lists, and agreement wins.
+
+20
+00:03:13.178 --> 00:03:16.786
+Next, we move the whole fusion inside Postgres, into one query.
+

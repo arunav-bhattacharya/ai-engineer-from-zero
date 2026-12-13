@@ -1,0 +1,106 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:09.455
+The bill-pay bot started to get late fee answers wrong. Someone began to send the whole sixty-page policy manual, and the full chat history, on every call.
+
+2
+00:00:09.855 --> 00:00:13.375
+Where do you start? Pause, and make a guess.
+
+3
+00:00:15.675 --> 00:00:21.403
+Start where you always start with a bad answer: read the exact context that the model got.
+
+4
+00:00:21.803 --> 00:00:29.621
+Count the tokens per part. The rules take one hundred eighty. The manual takes forty-one thousand, and the history six thousand two hundred.
+
+5
+00:00:30.021 --> 00:00:34.441
+The question takes twenty-five tokens, out of more than forty-seven thousand.
+
+6
+00:00:35.441 --> 00:00:40.771
+Now read it from top to bottom. The current fee rule sits deep in the middle of the manual.
+
+7
+00:00:41.171 --> 00:00:46.403
+The manual also still holds the fee table of last year. So two fee rules clash.
+
+8
+00:00:46.803 --> 00:00:50.758
+Remember the judge with the box of four hundred pages. This bot got the box.
+
+9
+00:00:51.758 --> 00:00:59.728
+In development, the local model did even worse. The small default context of Ollama cut most of the input, with no error.
+
+10
+00:01:00.128 --> 00:01:09.943
+On machines with less than twenty-four gigabytes of G P U memory, that default is only about four thousand tokens. Your thirty-two gigabyte Mac is below that line.
+
+11
+00:01:10.443 --> 00:01:22.886
+So raise the context length in the settings of the Ollama app, or pass the option num C T X in the request. Then run ollama P S, and read the context that the loaded model really has.
+
+12
+00:01:23.886 --> 00:01:32.142
+Now fix it in three moves. First, select: retrieve the three policy sections that match the question, instead of the whole manual.
+
+13
+00:01:32.642 --> 00:01:39.784
+Then delete the outdated fee table from the source. A clash in the documents is a documents bug, so fix it there.
+
+14
+00:01:40.784 --> 00:01:50.123
+Second, trim and compact. Keep the last four turns word for word, and summarize the older twenty-seven turns into four bullets.
+
+15
+00:01:50.523 --> 00:01:54.524
+Tell the summarizer to keep the amounts and the reference number exactly.
+
+16
+00:01:55.524 --> 00:02:01.813
+Third, order and measure. Use the order from this lesson, with the question last, and count again.
+
+17
+00:02:02.213 --> 00:02:12.757
+The rules take one hundred eighty tokens, and the documents take four hundred twenty. The summary takes ninety tokens, and the recent turns take one hundred sixty tokens. The question takes twenty-five.
+
+18
+00:02:13.157 --> 00:02:17.892
+That makes eight hundred seventy-five tokens in total. The input is now about fifty times smaller.
+
+19
+00:02:18.892 --> 00:02:27.161
+You cannot manage a budget that you do not measure. One token is about four characters of English, and the counter of the provider gives exact numbers.
+
+20
+00:02:27.561 --> 00:02:32.193
+Give each part its own budget, so a long chat cannot push out the documents.
+
+21
+00:02:32.593 --> 00:02:37.535
+Also, alert when a call gets close to the limit of the model, the way you alert on disk usage.
+
+22
+00:02:38.535 --> 00:02:44.052
+Last, run the ten saved fee questions again, and check which section each answer used.
+
+23
+00:02:44.452 --> 00:02:49.852
+With a token alert per part, the next small change shows up in your logs before customers notice it.
+
+24
+00:02:50.852 --> 00:02:57.080
+So, back to the question. Where do you start? With the exact context that the model got.
+
+25
+00:02:57.480 --> 00:03:01.081
+Read it. Then select, trim, order, and measure.
+
+26
+00:03:01.481 --> 00:03:05.293
+Next, we treat prompts as code, with templates and versions.
+

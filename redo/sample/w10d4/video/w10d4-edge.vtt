@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.940
+A customer types a full card number into your bill-pay bot, and asks about a double charge.
+
+2
+00:00:06.340 --> 00:00:11.983
+You already keep card numbers in a vault, and pass tokens around. So where does this number end up?
+
+3
+00:00:12.983 --> 00:00:16.933
+Make a guess. How many copies of the number does one message make?
+
+4
+00:00:19.233 --> 00:00:26.753
+Follow it. The prompt goes to the model provider. Your app logs the turn. The tracer stores the text.
+
+5
+00:00:27.153 --> 00:00:32.792
+And the model echoes the number in its reply. That makes four copies, and each one can leak.
+
+6
+00:00:33.792 --> 00:00:38.188
+Think of the receipt from a shop. It shows only the last four digits of your card.
+
+7
+00:00:38.688 --> 00:00:46.321
+Now map it. The receipt is the masked text. The thief who finds the receipt in the bin is anyone who reads your logs.
+
+8
+00:00:46.721 --> 00:00:54.052
+Where does the picture break? A shop prints one receipt, and you can see it. Your app makes copies that nobody prints.
+
+9
+00:00:55.052 --> 00:01:01.489
+So a team masks the prompt, just before the model call. The provider now sees only the last four digits.
+
+10
+00:01:01.989 --> 00:01:08.619
+But the app wrote the log line first, and the tracer stored the raw text. Two copies still hold the full number.
+
+11
+00:01:09.019 --> 00:01:11.577
+A late mask protects only the copies after it.
+
+12
+00:01:12.577 --> 00:01:16.983
+So move the mask to the edge, the point where the text first enters your code.
+
+13
+00:01:17.383 --> 00:01:21.910
+The mask swaps the number for a short tag: card ending one one one one.
+
+14
+00:01:22.410 --> 00:01:29.639
+Now the model, the log and the trace see only the tag. And a reply mask catches a number that the model echoes.
+
+15
+00:01:30.639 --> 00:01:36.415
+Two more places need care. Some tools turn trace capture on by default, so check that setting.
+
+16
+00:01:36.815 --> 00:01:44.659
+And a detokenize tool gives the real number back. As reported, new P C I guidance puts an agent with that tool in scope.
+
+17
+00:01:45.059 --> 00:01:50.193
+As a second layer, a turn with a card number stays on the local model, on your own machine.
+
+18
+00:01:51.193 --> 00:01:57.349
+So, back to the question. Where does one card number end up? In every store before your mask.
+
+19
+00:01:57.849 --> 00:02:05.053
+So mask once, at the edge, and mask the reply. Then every copy holds only the last four digits.
+
+20
+00:02:05.453 --> 00:02:08.758
+Next: masking versus truncation, and the Luhn check.
+

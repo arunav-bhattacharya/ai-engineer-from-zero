@@ -1,0 +1,134 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.008
+Your prompt grows from one thousand tokens to two thousand. Twice the tokens.
+
+2
+00:00:05.408 --> 00:00:09.562
+Does the attention work double too? Pause, and make a guess.
+
+3
+00:00:11.862 --> 00:00:17.996
+First, a gap in the soft lookup. Attention alone sees a bag of tokens, with no order.
+
+4
+00:00:18.496 --> 00:00:24.357
+So card declined payment, and payment declined card, look the same. That is a problem.
+
+5
+00:00:24.857 --> 00:00:32.806
+So models add position information to each token. It is a pattern of numbers, mixed into its vector, that marks where the token sits.
+
+6
+00:00:33.206 --> 00:00:38.717
+Position is also why a new order for the same prompt can change the answer, even with the same words.
+
+7
+00:00:39.717 --> 00:00:49.283
+Next, a causal mask lets each token see only itself and earlier tokens. While the model writes token fifty, token fifty-one does not exist yet.
+
+8
+00:00:49.683 --> 00:00:55.634
+Embedding models often let tokens look both ways. They read a whole text at once, and write nothing.
+
+9
+00:00:56.634 --> 00:01:04.756
+One lookup is called a head. Models run many heads side by side. G P T three has ninety-six in each layer.
+
+10
+00:01:05.156 --> 00:01:14.837
+A layer is attention, followed by a feed-forward network. That network reworks the vector of each token on its own. Models stack dozens of layers.
+
+11
+00:01:15.237 --> 00:01:22.285
+After the last layer, the vector at the final position produces the next-token scores. This whole stack is the Transformer.
+
+12
+00:01:22.685 --> 00:01:30.631
+Attention is a big part of it. In G P T three, about fifty-eight billion parameters sit in attention. That is roughly a third of the model.
+
+13
+00:01:31.631 --> 00:01:36.469
+Now the cost. Every token compares itself with every earlier token.
+
+14
+00:01:36.869 --> 00:01:44.149
+A prompt of one thousand tokens needs about five hundred thousand comparisons. Two thousand tokens need about two million.
+
+15
+00:01:44.649 --> 00:01:50.106
+So double the prompt, and the comparisons roughly quadruple. They do not double.
+
+16
+00:01:50.506 --> 00:01:54.541
+That square growth is a big reason why every model has a context limit.
+
+17
+00:01:55.541 --> 00:01:59.667
+Think of a party where every new guest shakes hands with every guest who came earlier.
+
+18
+00:02:00.067 --> 00:02:06.950
+Ten guests make forty-five handshakes. Twenty guests make one hundred ninety. Twice the guests, about four times the handshakes.
+
+19
+00:02:07.350 --> 00:02:16.684
+Map it. A guest is a token, and a handshake is one comparison. The order of arrival is the causal mask: you greet only the guests who came before you.
+
+20
+00:02:17.084 --> 00:02:23.781
+The picture breaks at memory. Guests forget old handshakes. A model keeps something from every earlier token.
+
+21
+00:02:24.781 --> 00:02:33.094
+While it writes, a model keeps the earlier keys and values in a K V cache. So each new token computes only its own.
+
+22
+00:02:33.494 --> 00:02:39.596
+The causal mask makes this safe. A new token never changes the keys and values of earlier ones.
+
+23
+00:02:39.996 --> 00:02:44.806
+The cache makes each step cheaper. But its memory grows with every token.
+
+24
+00:02:45.206 --> 00:02:52.505
+Prompt caching on hosted A P Is builds on the same saved-work idea, for a prompt start that many calls share.
+
+25
+00:02:53.505 --> 00:03:00.880
+Then attention spreads thin. In a long, noisy prompt, a key rule in the middle can get very little weight.
+
+26
+00:03:01.280 --> 00:03:08.124
+The common mistake is to assume that the model uses everything inside the prompt. It can act as if it never saw the rule.
+
+27
+00:03:08.624 --> 00:03:13.775
+So keep prompts focused. Put critical rules near the start, or right before the question.
+
+28
+00:03:14.275 --> 00:03:17.664
+Then remove a rule, and test whether the answer changes.
+
+29
+00:03:18.664 --> 00:03:23.075
+One warning. Many people read attention weights as what the model focused on.
+
+30
+00:03:23.575 --> 00:03:31.202
+But the weights are learned weighted averages, and most heads are hard to interpret. So do not use them to explain why a model gave an answer.
+
+31
+00:03:32.202 --> 00:03:39.754
+So does a prompt twice as long make twice the attention work? No. It makes about four times the work.
+
+32
+00:03:40.154 --> 00:03:47.267
+Every token looks back at every earlier token. This is the power of attention, and the reason why long prompts cost more.
+
+33
+00:03:47.667 --> 00:03:50.133
+Next comes the lesson called Picking a model.
+

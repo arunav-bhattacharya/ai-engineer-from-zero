@@ -1,0 +1,94 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:10.740
+The index is in use now, so add a filter. A customer asks about AutoPay, and your code asks for the ten closest chunks, only for the AutoPay product.
+
+2
+00:00:11.140 --> 00:00:15.716
+One chunk in ten belongs to AutoPay. Now we count the rows that come back.
+
+3
+00:00:16.716 --> 00:00:21.174
+About four rows come back. Nobody notices, because nothing failed.
+
+4
+00:00:21.574 --> 00:00:26.391
+With an approximate index, Postgres applies the where clause after the index scan.
+
+5
+00:00:26.791 --> 00:00:33.151
+The scan returns about ef search candidates, forty by default. Then the filter throws most of them away.
+
+6
+00:00:33.651 --> 00:00:38.532
+So if ten percent of rows match, you get about four rows on average, even with a limit of ten.
+
+7
+00:00:39.532 --> 00:00:46.516
+Think of a fishing boat with a net that holds forty fish. You want ten salmon, and one fish in ten is a salmon.
+
+8
+00:00:46.916 --> 00:00:51.907
+You haul in the net once, throw back everything else, and land about four salmon.
+
+9
+00:00:52.407 --> 00:01:01.991
+Now map it, part by part. The net is ef search. One haul is one index scan. The salmon are the rows that pass the filter.
+
+10
+00:01:02.391 --> 00:01:08.948
+The picture breaks at one point. A fisher sees a short catch at once. Your code gets four rows, and no warning.
+
+11
+00:01:09.948 --> 00:01:17.040
+The filter demo for this lesson shows it. On our test Postgres, the search with the index returned two to eight rows.
+
+12
+00:01:17.440 --> 00:01:22.596
+The exact search returned ten rows. The vectors are random, so the first count moves on every run.
+
+13
+00:01:22.996 --> 00:01:25.512
+You get fewer results, and you can lose the good ones.
+
+14
+00:01:26.012 --> 00:01:29.027
+So check the row count of every filtered vector search.
+
+15
+00:01:30.027 --> 00:01:37.858
+The pg vector readme gives four fixes. The first fix is iterative scans, in version zero point eight point zero and later.
+
+16
+00:01:38.258 --> 00:01:47.160
+Set the iterative scan to strict order, or relaxed order. The scan keeps going until enough rows pass, up to twenty thousand rows by default.
+
+17
+00:01:47.560 --> 00:01:51.802
+Back on the boat, the crew hauls the net again, until ten salmon are on deck.
+
+18
+00:01:52.802 --> 00:02:00.899
+The other three fixes narrow the search first. A partial index covers a few common filter values, such as only the AutoPay product.
+
+19
+00:02:01.299 --> 00:02:07.956
+Partitions help with many filter values, such as one partition per tenant, one customer company in a shared system.
+
+20
+00:02:08.356 --> 00:02:16.368
+And a plain B-tree index on the filter column helps when the filter matches few rows. Postgres can then search those rows exactly.
+
+21
+00:02:17.368 --> 00:02:25.431
+So, why did a top ten return four rows? The filter ran after the scan, and threw most candidates away.
+
+22
+00:02:25.831 --> 00:02:30.454
+Keep scanning, or narrow the search first. And check the row count.
+
+23
+00:02:30.854 --> 00:02:33.084
+Next, we run the same search in Oracle.
+

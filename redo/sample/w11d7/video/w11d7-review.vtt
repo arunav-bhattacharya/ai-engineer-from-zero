@@ -1,0 +1,126 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.532
+Picture an interview. The question: do we fine-tune a model, so that our support bot knows our fees?
+
+2
+00:00:07.232 --> 00:00:11.456
+Many people say yes at once. Training sounds like the serious answer.
+
+3
+00:00:11.956 --> 00:00:16.337
+So what is the better first answer? In about three minutes, we find out.
+
+4
+00:00:17.337 --> 00:00:19.627
+Start with what you already know: a prompt.
+
+5
+00:00:20.027 --> 00:00:24.592
+You write instructions, you add a few examples, and you score the bot on held-out cases.
+
+6
+00:00:24.992 --> 00:00:29.833
+That score is the baseline. Every later change must beat it, on the same cases.
+
+7
+00:00:30.833 --> 00:00:34.118
+The obvious fix: train the fees into the weights of the model.
+
+8
+00:00:34.518 --> 00:00:39.100
+The first run looks great. Then the fees change at the end of the quarter.
+
+9
+00:00:39.600 --> 00:00:45.603
+Now you need new rows, a new training run and a new eval. And the old fee still sits in the weights.
+
+10
+00:00:46.003 --> 00:00:50.046
+Well, the model learned our fees. And now we own a retrain every quarter.
+
+11
+00:00:51.046 --> 00:00:58.622
+Picture a new hire at your support desk. You train the hire on habits: how to greet, how to label a ticket, how to format a reply.
+
+12
+00:00:59.122 --> 00:01:06.274
+But nobody makes the hire memorize the fee list. The fee handbook sits on the shelf, and the hire looks up each fee.
+
+13
+00:01:06.674 --> 00:01:13.835
+Map it. The hire is the model, and the habit training is a LoRA adapter. The handbook on the shelf is RAG.
+
+14
+00:01:14.235 --> 00:01:20.377
+A contractor from an agency is a closed API. The agency decides where the contractor works next year.
+
+15
+00:01:20.777 --> 00:01:27.918
+And training fits one person. A different hire starts again from zero, as an adapter fits only its base model.
+
+16
+00:01:28.318 --> 00:01:35.513
+Where it breaks: a hire serves one customer at a time. A model serves many at once, and each one needs room in memory.
+
+17
+00:01:36.513 --> 00:01:43.503
+Shrink it to real numbers. Take Llama three point one, with eight billion parameters and sixteen gigabytes of weights.
+
+18
+00:01:43.903 --> 00:01:48.924
+Each token of context needs about one hundred thirty one thousand bytes of K V cache.
+
+19
+00:01:49.324 --> 00:01:54.413
+Pause and guess. One user at one hundred twenty eight thousand tokens: how much cache?
+
+20
+00:01:56.713 --> 00:02:02.870
+About sixteen gigabytes, as much as the weights. A second user at that length adds sixteen more.
+
+21
+00:02:03.870 --> 00:02:07.882
+The rule has a short form: facts on the shelf, habits in the weights.
+
+22
+00:02:08.282 --> 00:02:14.133
+Facts go to RAG, because facts change. Habits go to a LoRA adapter, after the baseline.
+
+23
+00:02:14.533 --> 00:02:18.752
+And before you serve it, add up the weights and the cache, for every user at once.
+
+24
+00:02:19.752 --> 00:02:24.464
+So, do we always fine-tune the habits? No. Three limits.
+
+25
+00:02:24.864 --> 00:02:30.822
+First, the adapter must beat the baseline on held-out rows. Clean the data, and split it by customer.
+
+26
+00:02:31.222 --> 00:02:37.057
+Second, platforms change. OpenAI stops all new fine-tuning jobs in December twenty twenty six.
+
+27
+00:02:37.457 --> 00:02:41.890
+Third, the adapter fits one base model. When the base changes, you train again.
+
+28
+00:02:42.890 --> 00:02:47.150
+Back to the interview. Do we fine-tune a model so that the bot knows our fees?
+
+29
+00:02:47.850 --> 00:02:51.681
+No. Fees are facts, so they go on the shelf, with RAG.
+
+30
+00:02:52.081 --> 00:02:57.291
+Fine-tune a habit, and only when it beats the baseline. Then size the memory before you serve.
+
+31
+00:02:57.691 --> 00:03:00.481
+The moral: measure first, and keep facts on the shelf.
+

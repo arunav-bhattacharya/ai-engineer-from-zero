@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:11.294
+The same agent, on three providers. Billpay agent dot p y runs on Claude, because large hosted models make tool calls more reliably than small local ones.
+
+2
+00:00:11.694 --> 00:00:16.857
+It uses Sonnet five point five with strict tools, and tool choice left at auto.
+
+3
+00:00:17.857 --> 00:00:27.950
+Billpay agent local dot p y runs the same tools on Ollama. The arguments arrive as an object, and each result goes back as its own message with the role tool.
+
+4
+00:00:28.350 --> 00:00:35.762
+The file uses qwen three point five, nine B, which needs about seven gigabytes. Keep the step cap low, at six.
+
+5
+00:00:36.762 --> 00:00:43.259
+Expect the local agent to stumble more. It can invent a bill I D, call the same tool twice, or write the call as text.
+
+6
+00:00:43.659 --> 00:00:52.511
+Here the guards do their job. An invented I D gets an instructive error, a second write finds the first payment, and a call written as text runs nothing.
+
+7
+00:00:53.511 --> 00:01:04.351
+The OpenAI port is your task. Use the Responses A P I, and parse the arguments with J S O N loads. Return function call output items with their call I D.
+
+8
+00:01:05.351 --> 00:01:11.136
+Now, the test. A chat that ends with: done, your payment is scheduled, proves little.
+
+9
+00:01:11.536 --> 00:01:15.824
+The model can say that after a failed call, or after two calls.
+
+10
+00:01:16.824 --> 00:01:24.275
+Back to the store. At closing time, the manager does not ask the cashier how sales went. The manager counts the drawer.
+
+11
+00:01:24.675 --> 00:01:30.885
+Map it. The drawer is the payments table, and the cashier's report is the chat. Count the drawer.
+
+12
+00:01:31.885 --> 00:01:37.857
+Sierra's tau bench grades agents this way. It compares the final state of the database with the expected state.
+
+13
+00:01:38.257 --> 00:01:47.798
+On retail tasks, the best G P T four oh agent succeeded on all eight tries of a task about twenty-five percent of the time. So one run proves little.
+
+14
+00:01:48.798 --> 00:01:57.287
+So a good test does three things. One: reset the database, and run a scripted request, with approval set to always yes.
+
+15
+00:01:57.687 --> 00:02:05.103
+Two: assert on the payments table. Expect exactly one scheduled row for bill one zero zero one, for the full amount.
+
+16
+00:02:05.503 --> 00:02:12.017
+Three: repeat it five times, and report pass to the k: the share of requests where every try passes.
+
+17
+00:02:13.017 --> 00:02:23.672
+Two public incidents show what these guards prevent. A coding agent deleted the production database of a startup, with one A P I call and no confirmation.
+
+18
+00:02:24.072 --> 00:02:33.902
+And the Operator agent of OpenAI got a request to find cheap eggs, and it bought them without asking. Your approval stop and your queries for one user fix both.
+
+19
+00:02:34.902 --> 00:02:42.960
+So check the data, not the chat, over several runs. A confident reply can sit on top of a wrong table.
+
+20
+00:02:43.360 --> 00:02:47.882
+Next, in the Agentic RAG lesson, your RAG bot becomes an agent.
+

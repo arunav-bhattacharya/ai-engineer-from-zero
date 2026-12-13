@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.490
+Picture the first full run. Forty lines scroll past, and your eye goes straight to the big number at the bottom.
+
+2
+00:00:06.890 --> 00:00:13.746
+Break that habit. The big number tells you that something moved. The lines above it tell you what moved, and why.
+
+3
+00:00:14.746 --> 00:00:23.955
+Read from the top. FAIL lines name each failing case, with the reason from every failing check. The rate for each check shows which kind of failure grows.
+
+4
+00:00:24.355 --> 00:00:31.657
+The rate for each tag shows weak spots, such as multi chunk. FLIP lines list the cases that changed since the last saved run.
+
+5
+00:00:32.657 --> 00:00:38.893
+With the judge flag, a judge line shows its raw fail rate, and the corrected rate after calibration.
+
+6
+00:00:39.293 --> 00:00:43.957
+The last lines give the pass rate with its margin, then any blocked reason.
+
+7
+00:00:44.957 --> 00:00:49.998
+Your first run shows failures that come from the test set, such as a fact typed differently from the doc.
+
+8
+00:00:50.398 --> 00:00:58.426
+Fix those first, with the docs open, and commit them alone. Then fix the bot in a separate commit, so each change has its own before and after.
+
+9
+00:00:59.426 --> 00:01:08.781
+The judge stays advisory. The scorecard shows it, but it never fails the build, until its T P R and T N R both pass ninety percent.
+
+10
+00:01:09.781 --> 00:01:19.163
+Now the suite goes into C I, next to your backend tests, layer by layer. Unit tests test the checks, with no model. A lint catches broken cases.
+
+11
+00:01:19.563 --> 00:01:26.436
+Integration runs the real bot on a local model. And regression lives in the test set, where must pass tags block the merge.
+
+12
+00:01:27.436 --> 00:01:38.792
+Run the same steps on your Mac before you push. Do that with the script ci local dot sh. It runs them in the same order, and it stops at the first failure, as C I does.
+
+13
+00:01:39.192 --> 00:01:45.276
+Your Mac runs faster here. Ollama uses its G P U, and a standard GitHub runner has none.
+
+14
+00:01:46.276 --> 00:01:52.978
+Every pull request runs the free parts. A nightly run adds three trials and the judge on Claude.
+
+15
+00:01:53.378 --> 00:01:58.057
+Per night, that makes eighteen judge calls, usually under five cents at list prices.
+
+16
+00:01:59.057 --> 00:02:07.756
+Back to the regression pack. When a release fails, nobody edits the pass mark. The team fixes the payment code, or proves that a test was wrong.
+
+17
+00:02:08.156 --> 00:02:17.716
+Map it. The pass mark is min pass. A red build late in the day tempts you to set it to zero point seven. Never lower the gate to get a green build.
+
+18
+00:02:18.716 --> 00:02:25.569
+Raise min pass as the bot gets better. And add a case for every new bug, in the same pull request as the fix.
+
+19
+00:02:26.569 --> 00:02:34.941
+So read the scorecard from the top, and keep test-set fixes apart from bot fixes. Run the same steps on your Mac and in C I.
+
+20
+00:02:35.341 --> 00:02:37.447
+Next, a grid picks the settings.
+

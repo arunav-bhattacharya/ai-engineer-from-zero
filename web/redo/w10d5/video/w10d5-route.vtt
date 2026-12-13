@@ -1,0 +1,78 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.285
+Routing, which sends each question to the right model. Most questions are easy. So why pay the strong model for all of them?
+
+2
+00:00:09.285 --> 00:00:22.779
+Back to the courier. A dispatcher sends a letter by bike, and a heavy crate by truck. Now map it. The dispatcher is the router. The bike is the cheap model, and the truck is the strong one.
+
+3
+00:00:23.179 --> 00:00:36.619
+Where does the picture break? A dispatcher can weigh a parcel before it leaves. A router cannot weigh how hard a question is. And a cheap model often answers a hard question with confidence, and gets it wrong.
+
+4
+00:00:37.619 --> 00:00:45.289
+The router script uses three cheap ideas. First, a rule: long, multi-part or why questions go straight to the strong model.
+
+5
+00:00:45.689 --> 00:00:54.458
+Second, escalation. The cheap model may reply not sure, and then the strong model gets one try. A question that escalates pays for both calls.
+
+6
+00:00:54.858 --> 00:00:59.528
+Third, a daily budget. Once it runs out, everything stays on the cheap model.
+
+7
+00:01:00.528 --> 00:01:08.116
+The catch: a router changes quality quietly. A question that goes to the cheap model gets a worse answer, and nothing errors.
+
+8
+00:01:08.516 --> 00:01:20.352
+A gateway can hide it too. One proxy falls back to another model on a rate limit, and still returns a two hundred. So run your eval suite with the router on, and compare pass rates per tier.
+
+9
+00:01:21.352 --> 00:01:31.420
+After the model choice, two discounts do most of the work. Prompt caching reuses the start of a prompt that stays the same, such as the system prompt and policy docs.
+
+10
+00:01:31.820 --> 00:01:40.000
+A cache write costs a quarter more than normal input. A cache read costs a tenth, and only a twentieth on Sonnet and Opus.
+
+11
+00:01:40.400 --> 00:01:48.944
+The cache matches only an exact start. So put the stable text first, and the question last. A timestamp near the top breaks every hit.
+
+12
+00:01:49.944 --> 00:02:01.178
+The Batch A P I takes requests that can wait, at half price. Nightly eval runs fit, and so do statement summaries that nobody reads until morning. Live chat does not.
+
+13
+00:02:01.578 --> 00:02:06.658
+And remember from P I I and privacy: Batch is not eligible for zero data retention.
+
+14
+00:02:07.658 --> 00:02:21.434
+Now price the mix. Say your evals show that Haiku passes the easy eighty percent, and the hard twenty percent need Sonnet. All Sonnet costs fifteen hundred dollars a month. What does the mix cost? Make a guess.
+
+15
+00:02:23.734 --> 00:02:30.402
+Close to one tenth of a cent a question. Twelve dollars a day, or three hundred sixty a month: seventy-six percent less.
+
+16
+00:02:31.402 --> 00:02:41.594
+Then add the cache. Twelve hundred of the fifteen hundred input tokens never change: the system prompt and the docs. Only the three hundred new tokens pay full price.
+
+17
+00:02:41.994 --> 00:02:48.189
+Work it through, and the mix comes to about six dollars and sixty cents a day. That makes about one hundred ninety-seven dollars a month.
+
+18
+00:02:49.189 --> 00:02:59.116
+Two caveats. Cache writes cost extra, so check the usage fields for real hits. And the eighty twenty split holds only if your evals say so.
+
+19
+00:02:59.616 --> 00:03:10.416
+So route easy questions to a cheap model, escalate when unsure, cache the stable start, and batch what can wait. Next: budgets and caps, and how each one fails.
+

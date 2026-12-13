@@ -1,0 +1,86 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:09.889
+One question needs several trials, because the answer moves. With normal code, the same input gives the same output, and one assertion settles it.
+
+2
+00:00:10.289 --> 00:00:13.130
+A large language model breaks both halves of that rule.
+
+3
+00:00:14.130 --> 00:00:20.526
+First, the output moves between runs. Even at temperature zero, a hosted model is not fully repeatable.
+
+4
+00:00:20.926 --> 00:00:28.036
+The server runs your request in a batch with requests from other people. Tiny rounding steps shift, and a close pick can flip.
+
+5
+00:00:28.436 --> 00:00:34.175
+Providers also update hosted models. So the same code can act differently next month.
+
+6
+00:00:35.175 --> 00:00:42.897
+Second, many answers can be right. Two days before the due date, and two days ahead of your due date, say the same thing.
+
+7
+00:00:43.297 --> 00:00:51.718
+An exact string assert fails one of them. And a fix for one question can quietly break another. Only a fixed set of questions shows it.
+
+8
+00:00:52.718 --> 00:00:58.537
+So you ask each question several times, and each run is a trial. Two numbers then matter.
+
+9
+00:00:58.937 --> 00:01:06.433
+Pass at K is the chance that at least one of K trials succeeds. Pass to the K is the chance that all K trials succeed.
+
+10
+00:01:07.433 --> 00:01:13.827
+Work one out. An answer is right seventy-five percent of the time, and you ask three times.
+
+11
+00:01:14.227 --> 00:01:24.605
+All three fail only a quarter of a quarter of a quarter of the time. The result: about one point six percent. So pass at K is about ninety-eight percent.
+
+12
+00:01:25.005 --> 00:01:34.413
+Pass to the K is zero point seven five, three times over. About forty-two percent. Same bot, same answers, two very different numbers.
+
+13
+00:01:35.413 --> 00:01:39.633
+Think of the new payment route again. A customer pays three bills through it.
+
+14
+00:01:40.033 --> 00:01:47.998
+Map it. One payment of three went through? Pass at K calls that a success. The customer calls it a failure.
+
+15
+00:01:48.398 --> 00:01:54.063
+All three went through? Pass to the K counts only that case, and so does the customer.
+
+16
+00:01:55.063 --> 00:02:05.289
+The eval guide from Anthropic uses these numbers. It adds a warning. By ten trials, pass at K nears one hundred percent, and pass to the K nears zero.
+
+17
+00:02:05.689 --> 00:02:09.996
+A money answer must be right every time. So watch pass to the K.
+
+18
+00:02:10.996 --> 00:02:19.621
+A public benchmark of customer service agents, tau bench, showed the same gap. An agent is a model that takes actions, such as a change to an order.
+
+19
+00:02:20.021 --> 00:02:28.958
+The model G P T four o solved under half of the tasks. In the retail tasks, it passed all eight trials of a task less than a quarter of the time.
+
+20
+00:02:29.958 --> 00:02:37.895
+So one run of a question proves little. Run several trials, and track pass to the K for every answer that moves money.
+
+21
+00:02:38.295 --> 00:02:41.975
+Next, these trials sit next to the tests that you already write.
+

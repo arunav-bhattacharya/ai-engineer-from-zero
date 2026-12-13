@@ -1,0 +1,110 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.418
+Now you want an eval for the PayRiver support assistant. So you open an editor, and start a grader.
+
+2
+00:00:06.918 --> 00:00:12.156
+But what does the grader check? Wrong numbers? Tone? Format?
+
+3
+00:00:12.856 --> 00:00:16.322
+You cannot measure everything. So what do you measure first?
+
+4
+00:00:17.322 --> 00:00:24.860
+The usual reflex is to measure what is easy. Reply length. Valid JSON. A score from one to five.
+
+5
+00:00:25.260 --> 00:00:27.865
+Those graders pass, and the dashboard looks green.
+
+6
+00:00:28.265 --> 00:00:36.057
+Meanwhile the assistant fails customers in ways that no grader checks. Without a look at real outputs, you measure only what is easy.
+
+7
+00:00:37.057 --> 00:00:42.208
+Think of a football coach after a bad month. Other teams scored many goals against the team.
+
+8
+00:00:42.608 --> 00:00:51.721
+Before the coach plans any new practice, the coach watches the video of each goal, and writes why it happened. A lost ball. A missed header.
+
+9
+00:00:52.121 --> 00:00:59.817
+The coach puts the notes into groups, one group per reason, and counts each group. The biggest group gets the first practice.
+
+10
+00:01:00.217 --> 00:01:09.616
+Map it. A goal against the team is a failed output. The note is a failure note. A group is a failure type. And the count tells you what to fix first.
+
+11
+00:01:10.616 --> 00:01:17.419
+Now do it with the assistant. Read at least thirty real outputs, and note each failure in one plain sentence.
+
+12
+00:01:17.819 --> 00:01:21.687
+Take five replies from the logs of the assistant. One note on each.
+
+13
+00:01:22.087 --> 00:01:24.178
+No scores yet. Only notes.
+
+14
+00:01:25.178 --> 00:01:32.386
+Group the notes. Replies one, two and five state a wrong number. Reply four used the wrong document.
+
+15
+00:01:32.786 --> 00:01:38.270
+How many failure types do you have, and which one gets fixed first? Pause, and make a guess.
+
+16
+00:01:40.570 --> 00:01:45.508
+Two types. The wrong number appears in three of the five replies, so it gets fixed first.
+
+17
+00:01:46.508 --> 00:01:50.526
+This process is called error analysis. It tells you what to measure.
+
+18
+00:01:51.026 --> 00:01:57.814
+Now pick a grader for each type. A wrong fee is easy to catch in code: the reply must contain twenty-five.
+
+19
+00:01:58.214 --> 00:02:03.480
+A wrong document needs a look at what the search retrieved. Your trace already records that.
+
+20
+00:02:03.980 --> 00:02:12.082
+Then write each case as one line of JSON, in a file in git, next to the code. Now this failure cannot come back unseen.
+
+21
+00:02:13.082 --> 00:02:20.767
+Where does the coach picture break? A team repeats a few known mistakes. A model can fail in new ways after each change.
+
+22
+00:02:21.267 --> 00:02:25.725
+So read new traces again and again, until no new failure types appear.
+
+23
+00:02:26.125 --> 00:02:29.561
+Anthropic's advice fits in three words: read the transcripts.
+
+24
+00:02:29.961 --> 00:02:38.134
+It also says that no single eval catches everything. Think of Swiss cheese. Each layer has holes, and several layers together catch most problems.
+
+25
+00:02:39.134 --> 00:02:43.782
+So what do you measure first? The failures that you found when you read the outputs.
+
+26
+00:02:44.182 --> 00:02:49.190
+Read, group, count, fix the biggest type, and turn it into a test.
+
+27
+00:02:49.590 --> 00:03:01.818
+In your own work, find one AI feature that you test by hand, and write down five real inputs for it. Next, Open models and fine-tuning in one picture asks when to change the model itself.
+

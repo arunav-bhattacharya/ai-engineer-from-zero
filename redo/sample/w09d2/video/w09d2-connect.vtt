@@ -1,0 +1,94 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.899
+The server works in your editor. Now you connect it to Claude Desktop, and the chat shows that the connection failed, with no details.
+
+2
+00:00:08.299 --> 00:00:12.258
+You guess, restart and guess again. So where do you look first?
+
+3
+00:00:13.258 --> 00:00:18.550
+A chat app is a slow place to find a bug. So test the server alone first.
+
+4
+00:00:18.950 --> 00:00:26.786
+A small check script starts the server over standard I O, the same way as a host. It lists the tools, and it calls one.
+
+5
+00:00:27.786 --> 00:00:32.884
+Then open the M C P Inspector in your browser, and list and call the tools by hand.
+
+6
+00:00:33.284 --> 00:00:39.359
+Keep the Inspector up to date. An old version had a critical flaw that let a web page run commands on your machine.
+
+7
+00:00:40.359 --> 00:00:51.650
+Now the real host. You paste the start command into the config of Claude Desktop, and that command works in your terminal. Pause, and make a guess. Does it work in the app?
+
+8
+00:00:53.950 --> 00:01:03.303
+Often, no. Claude Desktop starts servers from the Finder, and your shell plays no part. So the app knows neither your path list nor your repo folder.
+
+9
+00:01:04.303 --> 00:01:12.377
+Think of a taxi. You get in and say: take me home. The driver does not know where home is. So you give the full street address.
+
+10
+00:01:12.777 --> 00:01:20.978
+Map it. The driver is Claude Desktop, and home is the folder that your shell knows. The full street address is an absolute path.
+
+11
+00:01:21.378 --> 00:01:27.274
+The picture breaks at one point. A driver asks you. The app only fails, with no details.
+
+12
+00:01:28.274 --> 00:01:38.044
+So give the app absolute paths: the full path of u v, and the folder of the repo. Then quit the app fully, and open it again, because it reads the config only at launch.
+
+13
+00:01:39.044 --> 00:01:46.703
+Claude Code takes the same start command through claude M C P add. Everything after the two dashes is that command.
+
+14
+00:01:47.103 --> 00:01:56.314
+A scope option chooses where the entry goes: local, project or user. Local is the default, and project writes a file that the whole repo shares.
+
+15
+00:01:57.314 --> 00:02:07.494
+Most first failures come from a short list. One: a relative path, or a bare python with no M C P package. Two: a print to standard output.
+
+16
+00:02:07.894 --> 00:02:16.542
+Three: a crash at start, so run the exact command in a terminal first. Four: no restart. After the restart, read the log file of the server.
+
+17
+00:02:17.542 --> 00:02:26.655
+Now a teammate wants your tools on their own laptop. A standard I O server lives on one machine, so a server for the team needs H T T P.
+
+18
+00:02:27.055 --> 00:02:35.352
+One option in the run command switches the transport. The server then listens at one U R L that ends in slash M C P.
+
+19
+00:02:36.352 --> 00:02:44.544
+The spec is stateless, so state travels in handles, such as a payment I D. Perhaps you think: the handle proves who you are. It does not.
+
+20
+00:02:44.944 --> 00:02:53.411
+The security guidance says that servers must not treat a state handle as authentication. So the status tool also filters on the user I D.
+
+21
+00:02:53.811 --> 00:02:59.536
+The handle says which payment. The user I D says who asks. The tool checks both.
+
+22
+00:03:00.536 --> 00:03:10.573
+So test the server alone, connect it with absolute paths, restart, and read the log. Share it over H T T P, and check the user on every handle.
+
+23
+00:03:10.973 --> 00:03:16.695
+Next, in the Human approval steps lesson, a person approves every tool that moves money.
+

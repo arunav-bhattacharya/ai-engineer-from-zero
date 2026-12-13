@@ -1,0 +1,118 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.092
+So you send your first request to the local model from code. One question goes out, and one answer comes back.
+
+2
+00:00:07.592 --> 00:00:12.990
+Then you type a follow-up: make it shorter. The model replies: shorter than what?
+
+3
+00:00:13.690 --> 00:00:16.018
+Is the model rude, or does it forget you?
+
+4
+00:00:17.018 --> 00:00:19.982
+Start with something that you know: a web request.
+
+5
+00:00:20.382 --> 00:00:27.009
+Under the client library, the first call is an H T T P post with a jay-son body. Nothing else is hidden.
+
+6
+00:00:27.409 --> 00:00:32.017
+The script sends one request, and prints the reply, the token counts and the time.
+
+7
+00:00:33.017 --> 00:00:36.681
+Read the request from the top. Each line has one job.
+
+8
+00:00:37.081 --> 00:00:42.754
+The base U R L points the client at Ollama, and not at the servers of Open A I.
+
+9
+00:00:43.154 --> 00:00:49.273
+The A P I key, ollama, is a dummy. The client needs a value, and Ollama ignores it.
+
+10
+00:00:49.673 --> 00:00:56.069
+Messages is a list of turns. The system message sets standing rules. The user message holds the question.
+
+11
+00:00:57.069 --> 00:00:59.389
+The response comes back as jay-son too.
+
+12
+00:00:59.789 --> 00:01:10.694
+The reply text sits in choices, index zero, message, content. Choices is a list, because one request can ask for several replies. You get one by default.
+
+13
+00:01:11.094 --> 00:01:16.710
+Usage holds the token counts. Prompt tokens are the input. Completion tokens are the output.
+
+14
+00:01:17.110 --> 00:01:19.682
+Watch these two numbers in every lesson from now on.
+
+15
+00:01:20.682 --> 00:01:26.631
+Now the follow-up. Think of a help line where a new agent answers every call, and nobody keeps notes.
+
+16
+00:01:27.031 --> 00:01:33.714
+Call back with: make it shorter, and the new agent has no idea what you mean. You must tell the whole story again.
+
+17
+00:01:34.114 --> 00:01:40.842
+Map it. Each agent is one call to the model. The story that you tell again is the history that your code sends.
+
+18
+00:01:41.242 --> 00:01:47.945
+This has a name. The model is stateless. Each call starts fresh, and the server keeps nothing from earlier calls.
+
+19
+00:01:48.945 --> 00:01:53.594
+So what must the second request carry? Pause, and make a guess.
+
+20
+00:01:55.894 --> 00:02:03.323
+Four messages. The system rules, the first question, the first answer that your code saved, and then: make it shorter.
+
+21
+00:02:03.723 --> 00:02:09.229
+With the history, make it shorter works. Without it, the model sees three words, and nothing else.
+
+22
+00:02:10.229 --> 00:02:13.294
+Sending the history again has two costs.
+
+23
+00:02:13.694 --> 00:02:21.165
+First, every turn that you send again is billed as input again. So long chats get slower, and cost more.
+
+24
+00:02:21.565 --> 00:02:32.264
+Second, the history can grow past the context window. Then Ollama drops the oldest turns, and keeps the system message and the newest message. It gives no warning.
+
+25
+00:02:32.764 --> 00:02:37.851
+So the rule: the model remembers nothing. Your code keeps the history, and sends it every time.
+
+26
+00:02:38.851 --> 00:02:43.633
+So, is the model rude? No. It is stateless.
+
+27
+00:02:44.033 --> 00:02:49.425
+Read the reply from choices zero, message, content, and the token counts from usage.
+
+28
+00:02:49.825 --> 00:02:55.075
+The memory of a chat app is a list that your code keeps, and sends again on every call.
+
+29
+00:02:55.475 --> 00:03:01.028
+Next, that list meets a size limit. On your Mac, the limit is smaller than you expect.
+

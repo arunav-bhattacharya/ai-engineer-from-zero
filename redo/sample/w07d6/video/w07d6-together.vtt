@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.728
+Put the retrieval result of a case next to its answer result. The pair tells you where to look.
+
+2
+00:00:06.128 --> 00:00:08.780
+And the pair stops a fix in the wrong half.
+
+3
+00:00:09.780 --> 00:00:16.872
+Retrieval good, answer bad: the problem sits in the prompt or the model. Fix the instructions, or try a stronger model.
+
+4
+00:00:17.872 --> 00:00:24.254
+Retrieval bad, answer bad: fix search first. No prompt can use a chunk that the model never saw.
+
+5
+00:00:25.254 --> 00:00:31.077
+Retrieval bad, answer good. A win? No. The model answered from memory.
+
+6
+00:00:31.477 --> 00:00:36.040
+Treat it as a hidden failure, because memory goes stale when the policy changes.
+
+7
+00:00:37.040 --> 00:00:42.099
+Retrieval good, answer good: keep it as a regression case, so that it stays good.
+
+8
+00:00:42.499 --> 00:00:49.088
+When you are unsure, start with retrieval. Retrieval costs less to measure, and it often holds the real cause.
+
+9
+00:00:50.088 --> 00:00:57.658
+Back to the slow payment. When the gateway is fast and the query is slow, you tune the query. Nobody rewrites the gateway.
+
+10
+00:00:58.058 --> 00:01:03.693
+Map it. The two scores are the two hop timings. Together, they point at the hop to fix.
+
+11
+00:01:04.693 --> 00:01:11.821
+One setting decides whether the bot gets any chunks at all. The bot refuses without a model call when no chunk clears min score.
+
+12
+00:01:12.221 --> 00:01:16.405
+Min score is the lowest similarity score that a chunk can have, and still count.
+
+13
+00:01:17.405 --> 00:01:25.502
+This one number trades two failures against each other. Set it too high, and real questions get no chunks, so the bot refuses them.
+
+14
+00:01:25.903 --> 00:01:31.092
+Set it too low, and off-topic questions get weak chunks, so the model can answer anyway.
+
+15
+00:01:32.092 --> 00:01:43.513
+So track two numbers together: answer cases with a right chunk, and off-topic cases with no chunks. The file retrieval eval dot py prints both, for a sweep of thresholds.
+
+16
+00:01:43.913 --> 00:01:50.155
+It searches once per case, and then it tries each threshold on the saved scores. So the sweep is fast.
+
+17
+00:01:51.155 --> 00:01:56.381
+Pick the value where both numbers are acceptable, and keep these cases in the set to hold it there.
+
+18
+00:01:56.781 --> 00:02:02.546
+A new embedding model or a reranker shifts the scores. So run the sweep again after each one.
+
+19
+00:02:03.546 --> 00:02:12.270
+So read the two scores as a pair, and fix the half that the pair points at. Sweep the threshold, and sweep again after each retrieval change.
+
+20
+00:02:12.670 --> 00:02:15.914
+Next, you grow a bigger retrieval set from your own chunks.
+

@@ -1,0 +1,98 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:09.734
+In a test from Open A I, two models take the same fact quiz. The first gets twenty-two percent right, and the second gets twenty-four percent.
+
+2
+00:00:10.134 --> 00:00:14.430
+Which one do you ship to your customers? Pause, and make a guess.
+
+3
+00:00:16.730 --> 00:00:24.102
+Look at what else they did. The first model said I do not know fifty-two percent of the time, and got twenty-six percent wrong.
+
+4
+00:00:24.502 --> 00:00:29.205
+The second model almost never abstained. It got seventy-five percent wrong.
+
+5
+00:00:29.705 --> 00:00:36.024
+So a score for accuracy alone ranks the second model higher. And the second model makes far more errors.
+
+6
+00:00:37.024 --> 00:00:44.531
+So count three outcomes separately. A correct answer is the right answer, or an honest I do not know when the sources are silent.
+
+7
+00:00:44.931 --> 00:00:52.476
+An abstained answer says I do not know, on a question that the sources do answer. That answer is safe, but unhelpful.
+
+8
+00:00:52.876 --> 00:00:58.620
+A wrong answer says something that the sources do not support. This is the number that costs money.
+
+9
+00:00:59.020 --> 00:01:06.468
+Drive the wrong count down, and watch the abstain count too. A bot that refuses everything is safe, and useless.
+
+10
+00:01:07.468 --> 00:01:15.356
+A few good chats tell you nothing about how often the bot makes things up. So build a small test set where you know the right answers.
+
+11
+00:01:15.756 --> 00:01:24.343
+Mix answerable questions with ones that the sources do not cover. Add near misses too, such as a thirty-five dollar fee when the sources say thirty.
+
+12
+00:01:24.743 --> 00:01:28.993
+Run the set again whenever the prompt, the model or the sources change.
+
+13
+00:01:29.993 --> 00:01:36.194
+Some wrong answers are exact values, such as an amount or a date. Think of a cashier at a till.
+
+14
+00:01:36.594 --> 00:01:42.473
+A good cashier never guesses a price from memory. They scan the barcode, and the register looks up the price.
+
+15
+00:01:42.873 --> 00:01:50.345
+Map it. The cashier is the model, and the price is an exact value. The scanner and the register are a tool and your code.
+
+16
+00:01:51.345 --> 00:01:59.823
+So exact values come from your systems, never from the model. Fetch amounts and dates with a tool, or compute them in code.
+
+17
+00:02:00.223 --> 00:02:05.083
+Constrain outputs with enums and schemas, so an invented label fails validation.
+
+18
+00:02:05.483 --> 00:02:13.712
+For agents, tell the model to look before it speaks. A sample from Anthropic says: never speculate about code you have not opened.
+
+19
+00:02:14.712 --> 00:02:24.895
+Two more checks help. Ask the same question several times. If the answers disagree, the model is unsure. Anthropic calls this a best-of-N consistency check.
+
+20
+00:02:25.295 --> 00:02:31.619
+Or add a second call that compares the answer with the sources, and replies supported, or not supported.
+
+21
+00:02:32.019 --> 00:02:39.351
+And a bigger model is not automatically safer. Open A I says that small models can know their limits better than large ones.
+
+22
+00:02:40.351 --> 00:02:46.736
+So, back to the quiz. Ship the model with fewer wrong answers, and check that it does not refuse everything.
+
+23
+00:02:47.136 --> 00:02:53.319
+Exact values from your systems. Three separate counts. And a test set that you run on every change.
+
+24
+00:02:53.719 --> 00:02:56.118
+Next, we build a ticket classifier, and score it.
+

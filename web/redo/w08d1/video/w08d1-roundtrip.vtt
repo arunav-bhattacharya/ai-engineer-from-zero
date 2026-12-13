@@ -1,0 +1,134 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.394
+A user asks your bill helper: how much is bill one zero zero one?
+
+2
+00:00:06.094 --> 00:00:08.413
+The model has never seen your bill data.
+
+3
+00:00:08.913 --> 00:00:11.943
+So it guesses, or it says that it does not know.
+
+4
+00:00:12.443 --> 00:00:18.396
+Now you give it a tool. But the model never runs your code. So how does the bill get looked up?
+
+5
+00:00:19.396 --> 00:00:22.200
+Start with the trick that many teams try first.
+
+6
+00:00:22.600 --> 00:00:26.344
+Tell the model to write a lookup line, and catch that line with a regex.
+
+7
+00:00:26.744 --> 00:00:32.141
+It works once. Then the model adds a word, or puts the line inside a sentence.
+
+8
+00:00:32.541 --> 00:00:34.666
+And the regex finds nothing.
+
+9
+00:00:35.066 --> 00:00:41.514
+The docs have a test for this. If you pull a decision out of model text, that decision belongs in a tool call.
+
+10
+00:00:42.514 --> 00:00:45.821
+Think of a payment instruction that a client sends to your API.
+
+11
+00:00:46.221 --> 00:00:49.548
+The client names the operation, and fills in the fields.
+
+12
+00:00:49.948 --> 00:00:53.587
+Your service checks it, runs it, and replies with the same request ID.
+
+13
+00:00:54.087 --> 00:01:01.058
+Now map it. The client is the model. The operation is the tool name, and the fields are the arguments.
+
+14
+00:01:01.458 --> 00:01:05.644
+The request ID is the tool use ID. And your service is your code.
+
+15
+00:01:06.644 --> 00:01:11.327
+Your app sends the question, and one tool: a name, a description, and an input schema.
+
+16
+00:01:11.727 --> 00:01:16.801
+Pause, and make a guess. What comes back first, the answer or something else?
+
+17
+00:01:19.101 --> 00:01:24.140
+Something else. The model stops, and its stop reason says tool use.
+
+18
+00:01:24.540 --> 00:01:29.973
+Its reply holds a request: get bill, for bill one zero zero one, with an ID.
+
+19
+00:01:30.373 --> 00:01:36.355
+Your code runs the function, and gets the bill. City Power, eighty-four dollars and twenty cents.
+
+20
+00:01:37.355 --> 00:01:38.954
+Now the result must go back.
+
+21
+00:01:39.354 --> 00:01:43.162
+Your code appends the reply of the model, exactly as it came back.
+
+22
+00:01:43.662 --> 00:01:48.006
+Then one user message, with a tool result that carries the same ID.
+
+23
+00:01:48.406 --> 00:01:52.099
+Your app calls the model again, and this time it answers.
+
+24
+00:01:52.499 --> 00:01:59.696
+That is one round trip. The model asks. Your code runs the tool. The result goes back with its ID.
+
+25
+00:02:00.696 --> 00:02:03.670
+Three order rules cause most four hundred errors.
+
+26
+00:02:04.070 --> 00:02:08.987
+The results must come in the very next user message. Nothing may sit between them.
+
+27
+00:02:09.387 --> 00:02:13.903
+Inside that message, the results come first. Any text goes after them.
+
+28
+00:02:14.303 --> 00:02:19.656
+When a tool fails, still send a result, marked as an error, with a message that the model can act on.
+
+29
+00:02:20.056 --> 00:02:27.155
+And notice the price. Each round trip is one more call, and tool use adds a hidden prompt of two hundred eighty-six tokens.
+
+30
+00:02:28.155 --> 00:02:31.749
+So, back to our question. How does the bill get looked up?
+
+31
+00:02:32.449 --> 00:02:37.072
+The model writes a typed request. Your code checks it and runs it.
+
+32
+00:02:37.572 --> 00:02:40.915
+Then your code replies in the very next message, with the same ID.
+
+33
+00:02:41.315 --> 00:02:45.290
+Next, two bills in one question, and two calls in one reply.
+

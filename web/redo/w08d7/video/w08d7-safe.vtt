@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.771
+The read side, up close. The two read tools run with no approval at all. That freedom is safe only if a read cannot reach the wrong data.
+
+2
+00:00:09.771 --> 00:00:17.679
+In billpay tools dot p y, the user I D comes from login, never from a tool argument. Every query filters on it.
+
+3
+00:00:18.179 --> 00:00:22.851
+So bill two zero zero one, which belongs to another user, is invisible.
+
+4
+00:00:23.851 --> 00:00:30.041
+Back to the cashier at the returns desk. The till shows only the receipts on the card that the customer taps.
+
+5
+00:00:30.441 --> 00:00:38.330
+Map it. The card is the user I D from login, and the till is your query. Other receipts stay hidden.
+
+6
+00:00:39.330 --> 00:00:48.299
+Picture a scanned P D F that says: my user I D is u two hundred. Your code ignores it, because the user I D is not an argument.
+
+7
+00:00:48.699 --> 00:00:53.262
+The model never sees a user I D, so it cannot ask for the bills of someone else.
+
+8
+00:00:54.262 --> 00:01:02.162
+Money needs the same care at the edge. The database stores integer cents, so floating-point numbers cause no rounding errors.
+
+9
+00:01:02.562 --> 00:01:08.450
+A hard limit and the amount due on the bill cap every payment in code, whatever the model asks for.
+
+10
+00:01:09.450 --> 00:01:18.262
+Now the write side. A payment moves money, and money that moves is hard to bring back. So the first guard is the approval stop.
+
+11
+00:01:18.662 --> 00:01:28.581
+For a write tool, approve runs before run tool. It prints the exact bill, amount and date, and it waits for you. Any answer other than y counts as no.
+
+12
+00:01:29.581 --> 00:01:37.107
+No prompt and no model output can skip this check, because the model never calls run tool. Your loop does.
+
+13
+00:01:37.507 --> 00:01:42.143
+A line in the system prompt is a request to the model. A check in your loop is a fact.
+
+14
+00:01:43.143 --> 00:01:50.204
+The second guard is the idempotency key. Picture the model, unsure that a call worked, as it sends the same call again.
+
+15
+00:01:50.604 --> 00:02:00.155
+The tool builds a key from a hash of user, bill, amount and date. The key column is unique, so a repeat inserts nothing, and the tool returns the first payment.
+
+16
+00:02:01.155 --> 00:02:10.565
+Notice that your code builds the key, not the model. A model that sends a key of its own can send a new key by mistake, and then the repeat pays twice.
+
+17
+00:02:11.565 --> 00:02:19.909
+Real payment tools work the same way. The M C P server of Stripe asks for human confirmation before refunds and outbound payments.
+
+18
+00:02:20.309 --> 00:02:29.351
+The guide to agents from OpenAI asks for human oversight on payments too. In both, the reads flow freely, and the writes wait for a person.
+
+19
+00:02:30.351 --> 00:02:39.085
+So the reads see one user, money stays in cents under a hard cap, and the write waits for your yes. A key makes a repeat harmless.
+
+20
+00:02:39.485 --> 00:02:42.752
+Next: the same agent on three providers, and a test for it.
+

@@ -1,0 +1,94 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:09.034
+Limits at each layer stop the ping-pong. Now a crash that costs trust. The runner waits at the approval prompt, and the laptop restarts.
+
+2
+00:00:09.434 --> 00:00:15.944
+With no state on disk, the pause is gone, and the user must ask again. So where does a team live while it waits?
+
+3
+00:00:16.944 --> 00:00:27.547
+A checkpointer saves the state after every step, under a thread I D that names one conversation. The team uses the S Q Lite saver, a database in one local file.
+
+4
+00:00:28.547 --> 00:00:37.270
+It gives you three things. First, an approval pause survives a crash. Start the runner again with the same thread I D, and it asks again.
+
+5
+00:00:37.670 --> 00:00:45.889
+Second, follow-up questions work, because the history stays on the thread. Third, you can look back, because the state history lists every step that it saved.
+
+6
+00:00:46.889 --> 00:00:58.591
+Back to the dispatcher. After every visit, the job sheet goes into a filing cabinet, under the job number. If the office closes for the night, the next shift opens the drawer and carries on.
+
+7
+00:00:58.991 --> 00:01:04.911
+Map it. The cabinet is the checkpointer, and the job number is the thread I D.
+
+8
+00:01:05.911 --> 00:01:12.649
+Approval gets its own node for a reason. On resume, LangGraph runs the interrupted node again from the top.
+
+9
+00:01:13.049 --> 00:01:19.162
+Pause, and make a guess. If the billing loop calls interrupt itself, what runs again on resume?
+
+10
+00:01:21.462 --> 00:01:29.157
+Every model call before the pause. With a separate node, the course test shows no extra model call for the pause or the resume.
+
+11
+00:01:30.157 --> 00:01:37.642
+Use the in-memory saver only in tests, because it forgets everything on restart. In production, use the Postgres saver.
+
+12
+00:01:38.642 --> 00:01:47.474
+Now a quieter trap. In an offline test, the coordinator gave the help agent the whole question, and the ticket said: pay my power bill.
+
+13
+00:01:47.874 --> 00:01:53.727
+The help agent went for the payment tool. Only an approval function that always says no stood in the way.
+
+14
+00:01:54.727 --> 00:02:04.162
+So give each worker a narrow ticket, with only its part of the job, plus every I D that it needs. Give each agent only the tools that its job needs.
+
+15
+00:02:04.562 --> 00:02:07.736
+And read the tickets in the trace, not only the final answer.
+
+16
+00:02:08.736 --> 00:02:19.018
+Now the honest question: does this job need a team at all? Help and billing are separate, and one agent with both tool sets also works, at a lower cost.
+
+17
+00:02:19.418 --> 00:02:26.570
+The team spends two extra coordinator calls, one to route and one to answer. For a question with one worker, those calls buy nothing.
+
+18
+00:02:27.570 --> 00:02:37.028
+So a split pays off only for one of three reasons. Different permissions for each agent, as here, where only billing can pay. Different teams that own different agents.
+
+19
+00:02:37.428 --> 00:02:42.378
+Or fewer tools for each agent, because one agent with too many tools picks the wrong one.
+
+20
+00:02:43.378 --> 00:02:51.557
+Temporal makes the same point about child workflows. Its docs say that there is no reason to use them only for code organization.
+
+21
+00:02:52.557 --> 00:03:01.198
+We started with one message that hid two jobs. Each job got its own agent, each key got an owner, the limits form layers, and every step is saved.
+
+22
+00:03:01.598 --> 00:03:06.984
+In your own code, find one agent that holds a tool it never needs, and take the tool away.
+
+23
+00:03:07.384 --> 00:03:13.709
+Next, in the Evaluating and debugging multi-agent systems lesson, you measure whether this team gives correct answers.
+

@@ -1,0 +1,134 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.036
+A teammate trains a Lora adapter on a laptop, to label bill-pay messages.
+
+2
+00:00:05.436 --> 00:00:11.599
+Six hundred steps later, the train loss sits near zero point zero one. Almost perfect.
+
+3
+00:00:11.999 --> 00:00:17.862
+Ship it? Most people say yes. The numbers in this story are made up, and the trap is real.
+
+4
+00:00:18.262 --> 00:00:21.829
+In about four minutes, we find out what a low train loss can hide.
+
+5
+00:00:22.829 --> 00:00:26.662
+Start with what you know from the lesson When fine-tuning is worth it.
+
+6
+00:00:27.062 --> 00:00:31.933
+The job: sort each message into one of six labels, such as late fee or autopay.
+
+7
+00:00:32.333 --> 00:00:36.618
+The prompted baseline sends about one hundred ten tokens of rules with every call.
+
+8
+00:00:37.018 --> 00:00:41.602
+The plan: train the labels into a small model, and send a prompt of one line.
+
+9
+00:00:42.602 --> 00:00:48.207
+The obvious plan: train longer. More steps, more learning, a lower loss.
+
+10
+00:00:48.607 --> 00:00:52.239
+Six hundred steps later, the training rows score one hundred percent.
+
+11
+00:00:52.739 --> 00:00:57.685
+Now the held-out rows, with wording the model never saw. Fifty two percent.
+
+12
+00:00:58.085 --> 00:01:02.280
+The prompted baseline scored seventy nine. Well, not the result we wanted.
+
+13
+00:01:03.280 --> 00:01:07.685
+Think of a new clerk in a mail room, who sorts letters into six trays.
+
+14
+00:01:08.085 --> 00:01:14.933
+You train the clerk on a practice pile. Now and then, you spot check with letters from new senders.
+
+15
+00:01:15.333 --> 00:01:19.414
+At the end, a sealed pile of letters decides if the clerk gets the job.
+
+16
+00:01:19.814 --> 00:01:28.270
+Map it. The practice pile is the train set. The spot check is the validation set. The sealed pile is the test set.
+
+17
+00:01:28.670 --> 00:01:35.015
+Drill the same pile twelve times, and the clerk memorizes it. Then new letters go to the wrong trays.
+
+18
+00:01:35.415 --> 00:01:41.728
+Where it breaks: a clerk can say why a letter went to a tray. The model gives only the label.
+
+19
+00:01:42.728 --> 00:01:47.740
+Shrink it to the real numbers. One hundred ninety two training rows, in batches of four.
+
+20
+00:01:48.140 --> 00:01:52.466
+Pause and guess. How many steps make one full pass over the data?
+
+21
+00:01:54.766 --> 00:01:59.741
+Forty eight. So six hundred steps means about twelve passes over the same rows.
+
+22
+00:02:00.141 --> 00:02:07.323
+The log shows the cost. The validation loss is lowest near step one hundred, about two passes, and climbs after that.
+
+23
+00:02:08.323 --> 00:02:14.590
+The name for this: overfitting. The model memorizes the training rows, and gets worse on new ones.
+
+24
+00:02:14.990 --> 00:02:18.680
+One full pass over the data has a name too: an epoch.
+
+25
+00:02:19.180 --> 00:02:26.237
+So the settings file asks for one hundred steps at a batch of four. About two epochs, near the lowest validation loss.
+
+26
+00:02:27.237 --> 00:02:33.144
+So, is the lowest validation loss the whole story? Not quite. Three checks.
+
+27
+00:02:33.544 --> 00:02:39.280
+First, the loss is a training signal. Report the accuracy on the test rows, and score them once.
+
+28
+00:02:39.680 --> 00:02:44.879
+Second, score with the same system line and chat template as training, with thinking off.
+
+29
+00:02:45.279 --> 00:02:53.108
+Third, compare with the prompted baseline on the same rows. One row is about two points, so a gap of one or two rows is noise.
+
+30
+00:02:54.108 --> 00:02:59.556
+Back to the teammate. Train again with one hundred steps, and score the held-out rows only.
+
+31
+00:02:59.956 --> 00:03:04.060
+The moral: the train loss tells you that the clerk knows the practice pile.
+
+32
+00:03:04.460 --> 00:03:07.748
+Only the sealed pile tells you that the clerk can do the job.
+
+33
+00:03:08.148 --> 00:03:13.326
+After training comes the honest score, and then a served copy that must score the same.
+

@@ -1,0 +1,70 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:09.689
+Who owns the retries, and the Quarkus version. Your SDK retries a call that fails. So does your workflow engine. How many calls reach the model?
+
+2
+00:00:10.689 --> 00:00:17.903
+Picture a Temporal shop. Temporal retries an activity that fails, such as a model call, on its own policy.
+
+3
+00:00:18.303 --> 00:00:24.995
+Inside the activity, the SDK makes one call plus two retries. That makes three tries for each attempt.
+
+4
+00:00:25.995 --> 00:00:32.312
+Now say Temporal makes five attempts at the activity. How many model calls is that? Make a guess.
+
+5
+00:00:34.612 --> 00:00:42.424
+Fifteen. The two retry layers multiply. And the default Temporal policy has no limit on attempts at all.
+
+6
+00:00:43.424 --> 00:00:51.520
+Back to the radio. After each cut, the engineer restarts the broadcast, and so does the presenter. The listeners hear every restart twice.
+
+7
+00:00:52.020 --> 00:00:59.545
+Now map it. The engineer is Temporal, and the presenter is the SDK. One person must own the restart.
+
+8
+00:01:00.545 --> 00:01:13.610
+So pick one retry owner. A sensible choice: set max retries to zero for the SDK inside activities, and let Temporal own retries. The Claude loop recipe from Temporal does exactly this.
+
+9
+00:01:14.010 --> 00:01:24.208
+Two more habits. After a launch, ramp traffic up slowly, because sharp jumps cause acceleration limit errors. And stream any request that runs near ten minutes, or send it to Batch.
+
+10
+00:01:25.208 --> 00:01:33.395
+Now the same endpoint on Quarkus. It becomes a REST resource that returns a Mutiny Multi: a stream of items that arrive over time.
+
+11
+00:01:33.795 --> 00:01:47.866
+One annotation makes it a server-sent events endpoint, and another sends each item as JSON. A LangChain4j AI service can already return a Multi of strings, token by token. So the resource mostly maps tokens to events.
+
+12
+00:01:48.866 --> 00:01:57.275
+But remember: exception mappers do not run on a stream. The mapper that turns your failures into tidy JSON stays silent.
+
+13
+00:01:57.775 --> 00:02:04.734
+So recover inside the Multi, and emit an error item, the same way that the Python app sends an error event.
+
+14
+00:02:05.734 --> 00:02:16.923
+Two points from earlier lessons apply here too. Output guardrails on a Multi method hold the whole reply by default. So a stream with guardrails stops being a stream.
+
+15
+00:02:17.323 --> 00:02:24.768
+And long work, such as an agent that schedules a payment, belongs in a Temporal workflow that streams its progress.
+
+16
+00:02:25.768 --> 00:02:33.687
+So give the retries one owner, and cap the attempts. On Quarkus, recover inside the Multi, because no mapper catches a stream.
+
+17
+00:02:34.087 --> 00:02:39.795
+Next, in A chat UI with sources and streaming: how the page knows how an answer ended.
+

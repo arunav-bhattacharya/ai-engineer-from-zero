@@ -1,0 +1,122 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:11.144
+Storage follows dimensions, so the team cuts the help center vectors short. Your model returns vectors of length one, and you keep only the first two hundred fifty-six numbers of each.
+
+2
+00:00:11.644 --> 00:00:14.931
+Now we see what that cut does to the length of each vector.
+
+3
+00:00:15.931 --> 00:00:23.795
+Start with a small vector of two numbers, one point two and one point six. Its length is the square root of the sum of the squares.
+
+4
+00:00:24.195 --> 00:00:32.087
+One point two squared is one point four four. One point six squared is two point five six. They add up to four, and the square root is two.
+
+5
+00:00:32.487 --> 00:00:37.937
+To normalize the vector, divide each number by that length. You get zero point six and zero point eight.
+
+6
+00:00:38.337 --> 00:00:41.407
+The direction stays the same, and the length is now exactly one.
+
+7
+00:00:42.407 --> 00:00:47.084
+Why bother? The dot product multiplies matching numbers, and adds them up.
+
+8
+00:00:47.484 --> 00:00:54.638
+Cosine similarity is the dot product divided by both lengths. On vectors of length one, that division does nothing.
+
+9
+00:00:55.138 --> 00:00:59.480
+So the dot product equals cosine similarity, and it costs less to compute.
+
+10
+00:00:59.880 --> 00:01:07.147
+Ollama returns vectors of length one from its embed endpoint, and the vectors from Open A I are normalized too.
+
+11
+00:01:08.147 --> 00:01:16.631
+Think of recipes, each one written for one serving. You compare two dishes by their lists, because the serving size is the same for both.
+
+12
+00:01:17.131 --> 00:01:24.313
+Now cross out one ingredient. The rest no longer makes one full serving, so you scale the list back up.
+
+13
+00:01:24.813 --> 00:01:31.350
+Now map it, part by part. The recipe is the vector, and one serving is length one.
+
+14
+00:01:31.750 --> 00:01:36.927
+Crossing out an ingredient is the cut. Scaling back up is a second normalize.
+
+15
+00:01:37.327 --> 00:01:44.772
+The picture breaks at one point. A serving adds the amounts. The length of a vector adds the squares, and then takes a square root.
+
+16
+00:01:45.772 --> 00:01:53.386
+Now the cut, in numbers. Take a unit vector with three numbers, zero point four eight, zero point three six, and zero point eight.
+
+17
+00:01:53.786 --> 00:01:57.865
+Their squares add up to one. Keep only the first two numbers.
+
+18
+00:01:58.265 --> 00:02:06.211
+The squares now add up to zero point three six, and the square root is zero point six. A cut piece of a unit vector is shorter than one.
+
+19
+00:02:06.611 --> 00:02:10.315
+The vector is no longer a unit vector, and the scores drift.
+
+20
+00:02:10.815 --> 00:02:18.757
+So normalize again. Divide by zero point six, and you get zero point eight and zero point six. The vector is back on the circle.
+
+21
+00:02:19.757 --> 00:02:27.502
+Nomic gives the full recipe to shorten a vector. The order is layer norm, then the cut, then normalize.
+
+22
+00:02:27.902 --> 00:02:33.494
+Layer norm shifts and scales the numbers, so that their average is zero and their spread is one.
+
+23
+00:02:33.894 --> 00:02:39.158
+The Ollama page for EmbeddingGemma two also says that cut vectors must be normalized again.
+
+24
+00:02:39.558 --> 00:02:48.509
+In numpy, the normalize step takes one line, v divided by the norm of v. For a matrix, add axis one, with keepdims set to true.
+
+25
+00:02:49.509 --> 00:02:56.723
+Your code normalizes every vector anyway, at ingest and for each question. The step costs almost nothing.
+
+26
+00:02:57.123 --> 00:03:00.441
+And it protects you when you switch models, or shorten vectors.
+
+27
+00:03:00.841 --> 00:03:09.020
+Normalizing never changes which texts are similar. Two vectors keep the same angle between them. Normalizing only makes the scores comparable.
+
+28
+00:03:10.020 --> 00:03:15.971
+So, back to the cut. The shorter vectors no longer have length one, so you normalize them again.
+
+29
+00:03:16.371 --> 00:03:19.793
+Divide by the length. And after any cut, divide again.
+
+30
+00:03:20.193 --> 00:03:27.429
+The help center vectors are ready to store now. Next, in the lesson on vector databases, we store them, first in a numpy array.
+

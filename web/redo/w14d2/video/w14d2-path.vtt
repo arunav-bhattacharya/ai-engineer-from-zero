@@ -1,0 +1,106 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.327
+The math gave this design its size: about forty-six calls each second, and about fifteen and a half thousand dollars a day.
+
+2
+00:00:07.827 --> 00:00:15.485
+Now you can draw. But what does one message pass through, on its way to a reply? And what runs while no user waits?
+
+3
+00:00:16.485 --> 00:00:24.588
+You know a path like this from payments. A card authorization goes through the gateway, then the fraud checks, then the issuer, and back.
+
+4
+00:00:24.988 --> 00:00:31.506
+Each hop gets a slice of the latency budget. A chat message gets the same kind of path. Only the hops change.
+
+5
+00:00:32.506 --> 00:00:39.499
+So draw the request path in six steps. One, the A P I gateway, with sign in and the permission checks.
+
+6
+00:00:39.899 --> 00:00:47.341
+Two, a conversation service loads recent history. Three, a router picks a path for the message, with a small model or a classifier.
+
+7
+00:00:47.741 --> 00:00:56.102
+Four, retrieval. Five, a reranker, then the model writes an answer with citations. Six, output checks, and the reply streams back to the user.
+
+8
+00:00:57.102 --> 00:01:03.912
+Say that the bot of Acme BillPay, the fake product of this course, serves many businesses. Each business is a tenant.
+
+9
+00:01:04.312 --> 00:01:08.812
+A tenant is a customer whose data must stay apart from the data of other customers.
+
+10
+00:01:09.312 --> 00:01:17.345
+So the obvious shortcut: retrieve the closest chunks from every tenant, and add one prompt line: ignore the data of other users.
+
+11
+00:01:17.745 --> 00:01:25.762
+Sadly, that line is only a request, and the model can ignore it. A chunk from another tenant sits in the context, so it can leak into the answer.
+
+12
+00:01:26.762 --> 00:01:30.426
+So where does the check belong? Pause and guess.
+
+13
+00:01:32.726 --> 00:01:41.523
+Put it inside the retrieval query. PracHub puts authorization before retrieval. Text that the model never sees cannot leak into an answer.
+
+14
+00:01:42.023 --> 00:01:46.591
+So step four runs with the tenant filter and the permission filters inside the query.
+
+15
+00:01:47.591 --> 00:01:54.008
+Think of the mail room of an office tower with many companies. A clerk sorts the letters by company before they go upstairs.
+
+16
+00:01:54.408 --> 00:01:58.832
+Nobody sends the whole sack up with a note that says: open only your own letters.
+
+17
+00:01:59.232 --> 00:02:06.622
+Map it. The companies are tenants. Sorting in the mail room is the filter in the query. The note is the prompt line.
+
+18
+00:02:07.022 --> 00:02:13.742
+Where the picture breaks: a letter carries a name on the envelope. A chunk carries a tenant only if ingestion wrote it there.
+
+19
+00:02:14.742 --> 00:02:24.140
+So draw the paths offline below the request path. Ingestion chunks, embeds and indexes each doc, and tags each chunk with the tenant that owns it.
+
+20
+00:02:24.540 --> 00:02:33.216
+When a doc changes, ingestion indexes it again. When a doc goes away, ingestion deletes its chunks, so the old page never answers again.
+
+21
+00:02:33.616 --> 00:02:40.083
+The eval path replays labeled questions on every change. A labeled question has a known right answer.
+
+22
+00:02:41.083 --> 00:02:47.265
+A guide from DataTalks Club adds two habits. Log the chunk ids and the scores behind every answer.
+
+23
+00:02:47.665 --> 00:02:52.570
+And plan how to roll out, and how to roll back, each change to a prompt or to the index.
+
+24
+00:02:53.570 --> 00:03:00.209
+So what does one message pass through? Six steps, with the permission filter inside the retrieval query.
+
+25
+00:03:00.609 --> 00:03:09.121
+Below them, ingestion keeps the index fresh, and the eval path scores every change. Put simply, filter the chunks before the model reads them.
+
+26
+00:03:09.521 --> 00:03:12.854
+Next: failure handling, evals, and how to close the round.
+

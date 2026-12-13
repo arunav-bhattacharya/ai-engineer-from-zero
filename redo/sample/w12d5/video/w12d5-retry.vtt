@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.409
+Code pays. Now picture a payment that goes through, and then the reply times out.
+
+2
+00:00:05.809 --> 00:00:10.198
+The app tries again with the same request. How many payments does the customer get?
+
+3
+00:00:11.198 --> 00:00:16.343
+If nothing links the two calls, the customer gets two. The second call looks like a new payment.
+
+4
+00:00:16.743 --> 00:00:25.601
+And retries do happen. Temporal retries an Activity on failure, and its default retry policy has no limit on attempts.
+
+5
+00:00:26.601 --> 00:00:35.165
+Think of the back office of the bank branch. Every cheque carries a number, and the bank never clears the same cheque twice, however many times it arrives.
+
+6
+00:00:35.565 --> 00:00:42.345
+The cheque number is an idempotency key: a stable label on a write, so that a repeat cannot create a second result.
+
+7
+00:00:43.345 --> 00:00:56.975
+The idempotency docs of Stripe give rules that most payment systems follow. A key can have up to two hundred fifty-five characters. Use a version four U U I D, or another string with high entropy.
+
+8
+00:00:57.375 --> 00:01:05.179
+Keep sensitive data, such as emails, out of keys. Stripe saves the first response and replays it for repeats, even a five hundred error.
+
+9
+00:01:05.579 --> 00:01:08.959
+And a key that comes back with different parameters is an error.
+
+10
+00:01:09.959 --> 00:01:19.794
+So the obvious fix: make a new U U I D inside the tool, on every call. Make a guess. Does a retry now find the first payment?
+
+11
+00:01:22.094 --> 00:01:29.110
+No. Every retry carries a new key, so every retry is a new payment. The tool only looks idempotent.
+
+12
+00:01:29.510 --> 00:01:35.573
+The picture breaks here. The bank prints the cheque numbers for you. You choose your own key, so make it once.
+
+13
+00:01:36.573 --> 00:01:43.465
+So execute uses the business identity as its key: the bill and the pay date. That allows one payment per bill per day.
+
+14
+00:01:43.865 --> 00:01:52.913
+A repeat with the same values returns the first payment, with a repeat flag. A repeat with a different amount raises an error, and the app shows it to the user.
+
+15
+00:01:53.913 --> 00:02:05.174
+Now the crash. The user approves, and execute writes the payment under the key of bill ten oh one and its pay date. Then the process stops before the app hears back.
+
+16
+00:02:05.574 --> 00:02:17.084
+On restart, the app calls execute again. The lookup finds the key, and the values match. So it returns the first payment, with a repeat flag. One payment, not two.
+
+17
+00:02:18.084 --> 00:02:26.545
+In Temporal, the same execute runs inside an Activity. The Activity docs of Temporal say to always make business Activities idempotent.
+
+18
+00:02:26.945 --> 00:02:38.873
+Their example is a worker that finishes a payment and then crashes before it reports back. As the key, Temporal suggests the workflow run I D plus the Activity I D, because that pair stays the same on every retry.
+
+19
+00:02:39.873 --> 00:02:47.503
+So, how many payments does the customer get? One. Make the key once, from what makes the payment unique.
+
+20
+00:02:47.903 --> 00:02:54.576
+The bill and the date, or the run I D plus the Activity I D. Then every retry finds the first payment.
+

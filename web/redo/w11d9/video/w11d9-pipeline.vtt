@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.096
+Raw tickets go in, and clean training rows come out. In what order? And why does the order matter?
+
+2
+00:00:08.096 --> 00:00:20.050
+The pipeline script runs seven steps. One, inspect: count labels, lengths and odd values before you change anything. Two, scrub personal data, so no later file ever holds it.
+
+3
+00:00:20.450 --> 00:00:30.016
+Three, remove exact duplicates, after you lowercase the text and strip the punctuation. Four, drop rows that are too short, too long, or carry unknown tags.
+
+4
+00:00:30.416 --> 00:00:39.896
+Five, remove near duplicates. Six, remove anything close to a frozen eval set. Seven, split by customer, check for leaks, and write chat format rows.
+
+5
+00:00:40.896 --> 00:00:47.127
+Step five hides a problem. A near duplicate differs only a little, such as a typo or an extra thanks.
+
+6
+00:00:47.627 --> 00:00:53.958
+But the obvious check compares every pair, and at scale, the number of pairs grows far too fast.
+
+7
+00:00:54.958 --> 00:01:02.468
+So shrink each text to runs of three words. I want to cancel my payment gives four runs. Add thanks, and you get five.
+
+8
+00:01:02.868 --> 00:01:11.840
+Both texts share four of five runs, so they overlap eighty percent. Now hash every run in sixty-four ways, and keep the smallest hash for each way.
+
+9
+00:01:12.240 --> 00:01:21.448
+Pause and guess. Of the sixty-four numbers, how many match? About fifty-one, which is eighty percent of sixty-four.
+
+10
+00:01:22.448 --> 00:01:30.024
+This trick is MinHash. For each way, two texts share the smallest hash with a chance equal to their overlap.
+
+11
+00:01:30.524 --> 00:01:41.301
+Then L S H puts texts with matching runs of these numbers into one bucket, so only likely pairs get a full check. For duplicates in meaning, compare embeddings instead.
+
+12
+00:01:42.301 --> 00:01:49.497
+Back to the study deck. You never copy questions from the final exam into the deck, or the practice score means nothing.
+
+13
+00:01:49.897 --> 00:01:59.218
+Map it. The final exam is your frozen eval set. An exam question in the deck is contamination: eval data that leaks into training.
+
+14
+00:02:00.218 --> 00:02:08.453
+It happens more than you expect. Lee and colleagues found overlap between train and test in over four percent of the validation sets of standard datasets.
+
+15
+00:02:09.453 --> 00:02:19.163
+Two rules prevent it. First, dedupe before you split. Then split by customer or by time, so the wording of one person never sits on both sides.
+
+16
+00:02:19.564 --> 00:02:31.392
+Because the script hashes each customer I D to a number from zero to ninety-nine, a customer always lands on the same side. Second, check every training row against every frozen eval set.
+
+17
+00:02:32.392 --> 00:02:41.852
+Last, the format. Each base model expects its own chat template, with special tokens that mark each turn. The wrong tokens give much worse results.
+
+18
+00:02:42.352 --> 00:02:49.581
+So store messages with role tags, and let the tokenizer apply the template. Keep the system line the same in training and in real use.
+
+19
+00:02:50.581 --> 00:02:58.298
+So scrub first, dedupe before you split, split by customer, and drop every row close to a frozen eval set.
+
+20
+00:02:58.698 --> 00:03:03.221
+Next, in Build: small fine-tune, you train an adapter on these rows.
+

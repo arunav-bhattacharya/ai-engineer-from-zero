@@ -1,0 +1,138 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.260
+A teammate has a plan for the bill-pay agent: a team of agents. A planner, a payer and a notifier.
+
+2
+00:00:08.660 --> 00:00:11.825
+It sounds tidy, like a real team with clear roles.
+
+3
+00:00:12.325 --> 00:00:15.078
+So when do several agents beat one agent?
+
+4
+00:00:15.778 --> 00:00:18.985
+Keep that question. We answer it with numbers at the end.
+
+5
+00:00:19.985 --> 00:00:23.847
+Start with what you know: one agent, the loop that you already wrote.
+
+6
+00:00:24.347 --> 00:00:28.502
+Now give it forty contracts to compare, at eight thousand tokens each.
+
+7
+00:00:28.902 --> 00:00:34.083
+Together, they make three hundred and twenty thousand tokens, more than many models can read in one call.
+
+8
+00:00:34.583 --> 00:00:40.913
+So, the wish: a lead splits the job, and workers read the parts in parallel, each with a small, clean context.
+
+9
+00:00:41.913 --> 00:00:43.946
+Think of friends who cook one dinner together.
+
+10
+00:00:44.346 --> 00:00:48.674
+A head cook splits the jobs, and each friend works at a board of their own.
+
+11
+00:00:49.074 --> 00:00:55.699
+Map it. The head cook is the lead, the friends are the workers, and each board is one context.
+
+12
+00:00:56.099 --> 00:01:01.154
+The vegetables split well. Five friends cut five vegetables at the same time.
+
+13
+00:01:01.554 --> 00:01:08.172
+A sauce does not split. Each step needs the pot from the step before. And nobody knows if the salt went in.
+
+14
+00:01:09.172 --> 00:01:16.245
+Now the evidence. Anthropic built a research system. A lead agent starts subagents that search the web in parallel.
+
+15
+00:01:16.645 --> 00:01:20.540
+It beat a single agent by ninety point two percent on their research eval.
+
+16
+00:01:20.940 --> 00:01:24.871
+Pause, and make a guess. Where did most of that gain come from?
+
+17
+00:01:27.171 --> 00:01:33.610
+Tokens. Token use alone explained eighty percent of the difference, at about fifteen times the tokens of a chat.
+
+18
+00:01:34.010 --> 00:01:39.620
+A Google study found a gain too: eighty-one percent on finance tasks whose parts run in parallel.
+
+19
+00:01:40.620 --> 00:01:43.383
+Now the other side, from the same Google study.
+
+20
+00:01:43.783 --> 00:01:51.492
+On a planning task where each step needs the last, every multi-agent variant lost. By thirty-nine to seventy percent.
+
+21
+00:01:51.892 --> 00:01:58.259
+Watch one slip. A worker reads a bill of forty-eight dollars and twenty cents as four hundred and eighty-two dollars.
+
+22
+00:01:58.659 --> 00:02:02.308
+The lead adds it into a total, and a planner builds a budget on it.
+
+23
+00:02:02.708 --> 00:02:06.386
+Well. That is one expensive typo, in three places.
+
+24
+00:02:07.386 --> 00:02:13.289
+This has a name: error amplification. A mistake grows as agents pass work along.
+
+25
+00:02:13.689 --> 00:02:19.126
+Independent agents with no checker amplified errors up to seventeen point two times.
+
+26
+00:02:19.526 --> 00:02:24.462
+A central checker that compares each note with the bills cut that to four point four times.
+
+27
+00:02:24.862 --> 00:02:33.078
+And the cause? Every action carries choices that nobody wrote down. One worker writes cents, and the next writes dollars.
+
+28
+00:02:34.078 --> 00:02:37.874
+So, do you split? Ask three questions first.
+
+29
+00:02:38.274 --> 00:02:41.906
+Do the parts depend on each other? Then use one agent.
+
+30
+00:02:42.306 --> 00:02:47.759
+Is the job too big or too slow for one agent? If not, one agent is simpler.
+
+31
+00:02:48.159 --> 00:02:55.226
+Is the gain worth about fifteen times the tokens? Measure it on your eval set. Only then, split, with a checker.
+
+32
+00:02:56.226 --> 00:03:05.875
+Back to the teammate. Planner, payer, notifier: each step needs the last. That is the sauce. So, one agent.
+
+33
+00:03:06.275 --> 00:03:11.496
+The rule: split only work whose parts do not depend on each other, and check every result in code.
+
+34
+00:03:11.896 --> 00:03:15.713
+Next, the rule in practice: briefs, checkers and the cost math.
+

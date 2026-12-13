@@ -1,0 +1,114 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.105
+A chat about a late fee runs to thirty-one turns. Most of the chat is small talk, and the model reads all of it on every call.
+
+2
+00:00:08.505 --> 00:00:14.876
+Something must go. Who decides what to forget: your code, or the model? Pause, and make a guess.
+
+3
+00:00:17.176 --> 00:00:24.798
+Your code decides. A trim drops what this call does not need. Do it in code, with clear rules, before the call.
+
+4
+00:00:25.198 --> 00:00:29.495
+A trim rule that you can unit test is safer than a model that decides what to forget.
+
+5
+00:00:30.495 --> 00:00:34.798
+First, keep the last few turns, or as many as fit a token budget.
+
+6
+00:00:35.198 --> 00:00:44.609
+Replace a big tool output with a one-line result after its first use, such as status settled. Anthropic calls this the lightest form of compaction.
+
+7
+00:00:45.009 --> 00:00:54.380
+Send the top few retrieved chunks, never the top fifty. Cut fields that the model never needs, such as internal I D numbers and raw H T M L.
+
+8
+00:00:54.780 --> 00:00:57.847
+And never trim the system rules, or the current question.
+
+9
+00:00:58.847 --> 00:01:02.665
+But some older turns still matter. Think of the minutes of a long meeting.
+
+10
+00:01:03.065 --> 00:01:08.564
+The chatter is gone. The decisions, the amounts and the reference numbers stay, word for word.
+
+11
+00:01:08.964 --> 00:01:15.847
+Map it. The meeting is the older chat, and the minutes are a short summary. This step is called compaction.
+
+12
+00:01:16.847 --> 00:01:24.312
+So twenty-seven turns about a late fee become four short lines. Autopay failed, and a twenty-five dollar late fee posted.
+
+13
+00:01:24.712 --> 00:01:31.640
+The customer asked for a waiver under reference B P four eight two one three, and we said that billing decides.
+
+14
+00:01:32.040 --> 00:01:37.390
+Tell the summarizer to keep exact facts, such as amounts and reference numbers, word for word.
+
+15
+00:01:38.390 --> 00:01:45.582
+The minutes have a limit. Anthropic warns that compaction is a poor fit when you need precise recall of early details.
+
+16
+00:01:45.982 --> 00:01:53.089
+For those, keep the full history in your database. Fetch the exact turn when you need it, the way you play back the recording of a meeting.
+
+17
+00:01:54.089 --> 00:02:01.466
+Some tasks outgrow any window, even with a trim. Picture an agent that works through a queue of failed payments for an hour.
+
+18
+00:02:01.866 --> 00:02:10.993
+Anthropic names three ways to cope. Compaction: summarize the conversation near the limit, then carry on from the summary. It suits long chats.
+
+19
+00:02:11.393 --> 00:02:19.740
+Structured notes: the model writes notes outside the window, such as a notes file, and reads them back later. They suit work with clear milestones.
+
+20
+00:02:20.140 --> 00:02:29.752
+Sub-agents are helper calls with clean windows. Each one does one job, and returns a summary of one to two thousand tokens. They suit research that can run in parallel.
+
+21
+00:02:30.752 --> 00:02:40.962
+A fourth idea is just-in-time retrieval. Keep light pointers in the context, such as file paths or links. Load the data with a tool only when the task needs it.
+
+22
+00:02:41.362 --> 00:02:45.855
+Claude Code works this way: it reads part of a file, instead of the whole file.
+
+23
+00:02:46.255 --> 00:02:54.214
+Anthropic says that some upfront context plus exploration often works best. Its advice is short: do the simplest thing that works.
+
+24
+00:02:55.214 --> 00:03:05.360
+Tools need the same care. A pick of fewer than thirty relevant tools per task gave up to three times better tool selection, in the tests that Drew Breunig reports.
+
+25
+00:03:05.860 --> 00:03:09.230
+So give each task only the tools that it needs.
+
+26
+00:03:10.230 --> 00:03:16.959
+So, back to the question. Who decides what to forget? Your code, with rules that you can test.
+
+27
+00:03:17.359 --> 00:03:23.844
+Trim in code. Compact with care, and keep exact facts exact. And fetch the rest just in time.
+
+28
+00:03:24.244 --> 00:03:27.764
+Next, we fix a bot that got worse after a small change.
+

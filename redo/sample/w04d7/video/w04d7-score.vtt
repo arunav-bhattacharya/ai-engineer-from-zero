@@ -1,0 +1,118 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.050
+The classifier returns a reply in valid JSON. Its category says billing, and billing is not one of the seven labels.
+
+2
+00:00:08.450 --> 00:00:12.451
+Does the reply count as right? Pause, and make a guess.
+
+3
+00:00:14.751 --> 00:00:21.339
+No. The script parses each reply defensively, and a label outside the set counts as wrong.
+
+4
+00:00:21.739 --> 00:00:29.971
+First, it drops any think block, where some local models write their thinking. Then it finds the JSON, and checks that both labels are allowed.
+
+5
+00:00:30.371 --> 00:00:37.695
+A reply that the script cannot parse also counts as wrong. In production, that reply goes to a retry, or to a human queue.
+
+6
+00:00:38.695 --> 00:00:45.018
+Before you run sixty calls, score five replies by hand. Then you know what the numbers in the output mean.
+
+7
+00:00:45.418 --> 00:00:54.371
+Count the matches for each label. The category matches on three of five tickets, and the priority on four of five. Both labels match on only two of five.
+
+8
+00:00:54.771 --> 00:01:00.831
+The script scores each label on its own, and both together. A routing queue depends on the number for both.
+
+9
+00:01:01.831 --> 00:01:07.663
+But one overall score can hide the costly miss. Think of a weather forecaster who says sunny every day.
+
+10
+00:01:08.063 --> 00:01:12.663
+Most days are sunny, so the forecaster is right most of the time, and misses every storm.
+
+11
+00:01:13.063 --> 00:01:20.165
+Map it. The forecast is the label, and the storm is a fraud ticket. The share of storms that the forecaster calls is recall.
+
+12
+00:01:20.565 --> 00:01:27.398
+The picture breaks at one point. Real storms are rare, but this test holds three fraud tickets out of twenty, on purpose.
+
+13
+00:01:28.398 --> 00:01:35.883
+So the script counts fraud on its own. This number is recall for fraud: of all the real fraud tickets, the share that it caught.
+
+14
+00:01:36.283 --> 00:01:44.000
+In the five replies, two tickets are fraud, and only ticket twenty was caught. So recall for fraud is one of two, or fifty percent.
+
+15
+00:01:44.400 --> 00:01:52.119
+Ticket eleven went to the login queue. Someone else changed the email of that customer, and the customer now waits behind password resets.
+
+16
+00:01:52.519 --> 00:01:59.969
+That one miss matters more than the other two. A missed fraud ticket costs far more than a wrong label on a how-to question.
+
+17
+00:02:00.969 --> 00:02:07.452
+Next, read each miss for a cause. On ticket seven, the model ignored the rule about a bill due today.
+
+18
+00:02:07.852 --> 00:02:14.242
+On ticket nineteen, a keyword beat the rule. On ticket eleven, the fraud tie-break did not land.
+
+19
+00:02:14.642 --> 00:02:19.786
+Each cause points at a fix: an example for seven and nineteen, and a clearer tie-break for eleven.
+
+20
+00:02:20.786 --> 00:02:25.395
+Now read your own results. Read the misses before you read the score.
+
+21
+00:02:25.795 --> 00:02:31.981
+If few-shot wins, look at which tickets flipped. They usually sit on a boundary that an example covers.
+
+22
+00:02:32.381 --> 00:02:40.361
+If the scores tie, the rules are perhaps clear enough already. Zero-shot costs less, so a tie is a fine result.
+
+23
+00:02:40.761 --> 00:02:50.812
+If you disagree with a gold label, fix the label or the rule, because labels have bugs too. And fix bad JSON first, because a format failure costs less to fix.
+
+24
+00:02:51.812 --> 00:03:04.675
+For a sense of scale, the classification guide of Anthropic had ten categories and sixty-eight test tickets. A simple prompt scored zero point seven four, and retrieved examples raised it to zero point nine four.
+
+25
+00:03:05.075 --> 00:03:11.125
+Your own test set is smaller. With five tickets, each one is twenty points, so never ship on five.
+
+26
+00:03:11.525 --> 00:03:21.632
+At eighty percent right, twenty tickets give a rough range of sixty-two to ninety-eight percent. One hundred tickets narrow it to seventy-two to eighty-eight, and four hundred to seventy-six to eighty-four.
+
+27
+00:03:22.632 --> 00:03:32.022
+So, back to billing. Valid JSON is not enough. A label outside the set counts as wrong, and the ticket goes to a retry or a human.
+
+28
+00:03:32.422 --> 00:03:37.943
+Parse with care. Count fraud on its own. And read the misses before the score.
+
+29
+00:03:38.343 --> 00:03:41.272
+Next, we turn the experiment into a service.
+

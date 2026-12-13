@@ -1,0 +1,138 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.772
+A teammate asks: why write our own agent loop, when a framework does all of it in one import?
+
+2
+00:00:07.472 --> 00:00:08.767
+It is a fair question.
+
+3
+00:00:09.267 --> 00:00:11.196
+So what do you give up when you import one?
+
+4
+00:00:11.896 --> 00:00:14.613
+Keep that question. We answer it at the end.
+
+5
+00:00:15.613 --> 00:00:17.244
+Start with what you already own.
+
+6
+00:00:17.644 --> 00:00:24.419
+Your own agent loop, about fifty lines. It asks the model, runs a tool, and asks again.
+
+7
+00:00:24.819 --> 00:00:31.130
+The approval gate, about a hundred lines. And the durable run on Temporal, about a hundred more.
+
+8
+00:00:31.530 --> 00:00:34.941
+You know what each request sends to the model, because you wrote it.
+
+9
+00:00:35.941 --> 00:00:42.211
+Still, that is a lot of code to own. So here is the wish: one import, and all of it works.
+
+10
+00:00:42.711 --> 00:00:47.887
+So you import a framework, and you add a second agent for refunds, with a handoff.
+
+11
+00:00:48.387 --> 00:00:54.354
+Then a strange thing happens. For a plain question about a bill, the model hands the chat to the refunds agent.
+
+12
+00:00:54.754 --> 00:01:03.216
+Why? You log the request, and there it is. An extra tool, transfer to refunds agent, with a description that you never wrote.
+
+13
+00:01:03.616 --> 00:01:07.964
+Well. The model read that text on every call. You never did.
+
+14
+00:01:08.964 --> 00:01:10.292
+Think of a furnished flat.
+
+15
+00:01:10.692 --> 00:01:16.619
+You move in fast. Someone already chose the bed, the lamps, and where the wires run.
+
+16
+00:01:17.119 --> 00:01:26.164
+Now map it. The furniture is the loop, the state, the approvals and the tracing. The wires are the prompts and retries that the framework adds.
+
+17
+00:01:26.564 --> 00:01:31.336
+When a lamp flickers, you need to know where its wire goes. Or you guess.
+
+18
+00:01:31.736 --> 00:01:39.913
+The picture breaks at one point. Wires in a flat stay the same. Hidden prompts reach the model on every call, and they change what it does.
+
+19
+00:01:40.913 --> 00:01:48.149
+Now shrink it to a graph that you already know. Three nodes: propose, approve and pay. No model at all.
+
+20
+00:01:48.549 --> 00:01:54.877
+The approve node prints a line, then calls interrupt. The run stops, and the checkpointer saves the state.
+
+21
+00:01:55.377 --> 00:02:01.363
+Then we resume with a yes. Pause, and make a guess. How many times does the approve node print its line?
+
+22
+00:02:03.663 --> 00:02:09.746
+It prints the line twice. On resume, LangGraph runs the interrupted node again, from the top.
+
+23
+00:02:10.246 --> 00:02:15.851
+So a write above the interrupt happens twice. Two pending requests, from one click.
+
+24
+00:02:16.851 --> 00:02:18.417
+So let us name the parts.
+
+25
+00:02:18.817 --> 00:02:22.389
+The part that saves the state after each step is the checkpointer.
+
+26
+00:02:22.789 --> 00:02:25.731
+The name of one saved run is the thread I D.
+
+27
+00:02:26.131 --> 00:02:31.662
+The pause is an interrupt. A command with a resume value continues the run on the same thread.
+
+28
+00:02:32.662 --> 00:02:34.197
+This power has rules, though.
+
+29
+00:02:34.597 --> 00:02:37.859
+Put each write below the interrupt, or give it a key.
+
+30
+00:02:38.259 --> 00:02:46.006
+Never wrap the interrupt in a bare try and except. The pause is an exception, and a bare except swallows it.
+
+31
+00:02:46.406 --> 00:02:51.741
+And the in-memory saver dies with the process. Production needs a database checkpointer.
+
+32
+00:02:52.741 --> 00:02:59.348
+So, what do you give up when you import a framework? The view of what it sends, unless you log it.
+
+33
+00:02:59.748 --> 00:03:05.207
+A framework packages parts that you already understand. Know what it does before you depend on it.
+
+34
+00:03:05.607 --> 00:03:10.321
+Next, the agent S D Ks from the model vendors, and how to choose.
+

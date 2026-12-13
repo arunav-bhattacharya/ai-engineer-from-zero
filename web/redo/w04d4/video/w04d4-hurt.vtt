@@ -1,0 +1,130 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:02.740
+Your model can read a million tokens.
+
+2
+00:00:03.240 --> 00:00:04.772
+So why not send it everything?
+
+3
+00:00:05.772 --> 00:00:11.454
+Here is a familiar call. A customer asks the bill-pay bot: why was I charged a late fee?
+
+4
+00:00:12.154 --> 00:00:17.804
+Your code sends the rules, three policy sections, a short summary and the last four turns.
+
+5
+00:00:18.204 --> 00:00:22.740
+About two thousand seven hundred tokens. The question is only about ten of them.
+
+6
+00:00:23.240 --> 00:00:27.698
+But you hold a sixty-page manual, and the window holds a million tokens.
+
+7
+00:00:28.098 --> 00:00:31.696
+Here is the wish. Send it all, and never miss a fact.
+
+8
+00:00:32.696 --> 00:00:37.691
+Perhaps you think: easy. Send the whole manual, and the full chat history.
+
+9
+00:00:38.191 --> 00:00:39.425
+Now watch what happens.
+
+10
+00:00:39.825 --> 00:00:46.352
+Forty-seven thousand tokens go out. The bot says thirty-five dollars, from the fee table of last year.
+
+11
+00:00:46.752 --> 00:00:50.532
+Well. More facts gave a worse answer, and a bigger bill.
+
+12
+00:00:51.532 --> 00:00:53.224
+Think of a judge before a hearing.
+
+13
+00:00:53.624 --> 00:00:56.958
+A thin packet with the right three documents gets a fair ruling.
+
+14
+00:00:57.358 --> 00:01:02.466
+A box of four hundred pages, with the key page deep in the middle, gets a tired judge.
+
+15
+00:01:02.866 --> 00:01:06.889
+Map it. The judge is the model. The packet is the context.
+
+16
+00:01:07.289 --> 00:01:12.145
+The attention of the judge is the attention budget. Every token spends a little of it.
+
+17
+00:01:12.545 --> 00:01:17.353
+And the key page is the one line with the fee rule. It competes with everything else.
+
+18
+00:01:18.353 --> 00:01:25.081
+Try it small. Ask for one fee, with only the right document. About twenty-four tokens of docs.
+
+19
+00:01:25.581 --> 00:01:32.615
+Now hide that document among forty similar ones. Pause, and make a guess. Does the answer change?
+
+20
+00:01:34.915 --> 00:01:39.962
+The padded call sends about eight hundred sixty-five tokens, roughly thirty-five times more.
+
+21
+00:01:40.362 --> 00:01:46.248
+A small model may answer thirty-five or thirty-nine dollars, from a near miss. Every call costs more.
+
+22
+00:01:47.248 --> 00:01:53.513
+This is context rot. Answers get worse as the context grows, even well inside the limit.
+
+23
+00:01:53.913 --> 00:02:01.206
+Chroma tested it. Focused prompts of about three hundred tokens beat full prompts of about one hundred thirteen thousand, on every model.
+
+24
+00:02:01.606 --> 00:02:07.901
+And the choice of what goes in has a name: context engineering. Its rule: the smallest set of high signal tokens.
+
+25
+00:02:08.901 --> 00:02:10.823
+Now, where does the picture break?
+
+26
+00:02:11.523 --> 00:02:17.389
+A judge can ask for a document that is not in the packet. A model can fetch one only with a tool.
+
+27
+00:02:17.789 --> 00:02:25.302
+And less is not always better. UiPath cut a ticket classifier down to the subject and the description, and accuracy fell.
+
+28
+00:02:25.702 --> 00:02:31.553
+Drew Breunig sums it up: context is not free. It costs money, time and accuracy.
+
+29
+00:02:32.553 --> 00:02:36.526
+So, back to the question. Why not send the model everything?
+
+30
+00:02:37.226 --> 00:02:41.955
+Because every token spends attention, and the one fact that matters gets a thinner slice.
+
+31
+00:02:42.355 --> 00:02:44.914
+Send the smallest set of relevant tokens.
+
+32
+00:02:45.314 --> 00:02:47.485
+Next, we put those tokens in the right order.
+

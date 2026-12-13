@@ -1,0 +1,146 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.235
+A user asks the team: did payment forty-three go through? If not, pay that bill again.
+
+2
+00:00:06.635 --> 00:00:10.370
+The final answer reads well. It says the payment is done.
+
+3
+00:00:10.870 --> 00:00:16.620
+Then you open the payments table. Billing paid a bill. The wrong bill.
+
+4
+00:00:17.120 --> 00:00:22.253
+So how do you score a team of agents? And when a run fails, which agent do you fix?
+
+5
+00:00:22.953 --> 00:00:25.802
+Keep both questions. We answer them at the end.
+
+6
+00:00:26.802 --> 00:00:33.496
+So far, you scored one bot on its final answer. A judge read the reply and gave a grade.
+
+7
+00:00:33.896 --> 00:00:39.140
+Try that here. The judge reads: the payment is done. It gives a pass.
+
+8
+00:00:39.540 --> 00:00:45.745
+The judge never sees the ticket, the tools or the table. Well. This is a pass for a wrong payment.
+
+9
+00:00:46.145 --> 00:00:51.138
+What we want is a view of every step, in order, and a check on each one.
+
+10
+00:00:52.138 --> 00:00:55.396
+For a picture, think of the review after a flight with a problem.
+
+11
+00:00:55.796 --> 00:01:00.383
+First, the reviewers check that the plane landed safely. This is the end state.
+
+12
+00:01:00.883 --> 00:01:09.261
+Then they read the flight recorder, in order. This is the trace. A checklist catches the skipped steps: those are the code checks.
+
+13
+00:01:09.661 --> 00:01:16.335
+A reviewer judges how clear the radio calls were. This is the judge, and it scores only the words.
+
+14
+00:01:16.735 --> 00:01:23.317
+And the first wrong call names the crew member to talk to. In our code, a function called blame does the same.
+
+15
+00:01:24.317 --> 00:01:26.965
+So check each place where a team can fail.
+
+16
+00:01:27.365 --> 00:01:33.716
+Routing: did the coordinator pick the right workers? Handoffs: did each ticket carry every ID?
+
+17
+00:01:34.416 --> 00:01:42.330
+Each agent: given its ticket, did the worker do its part? The trajectory: the right tools, in order, with no forbidden call?
+
+18
+00:01:43.030 --> 00:01:49.019
+The whole run: did it pass on all three tries? And the cost: model calls, dollars and seconds.
+
+19
+00:01:49.419 --> 00:01:54.449
+One place is the anchor: the end state. Here, the end state is the payments table.
+
+20
+00:01:55.449 --> 00:02:03.576
+Each test case says what a good run must show. The route, the IDs in the ticket, the tools, and the bills that get a payment.
+
+21
+00:02:03.976 --> 00:02:10.101
+Seven small checks in code read the trace and the table. Code checks a path the same way every time.
+
+22
+00:02:10.501 --> 00:02:14.194
+The judge reads only the answer, and checks it against the notes of the workers.
+
+23
+00:02:14.694 --> 00:02:19.996
+So the rule: check paths and end states in code, and let a judge score only the wording.
+
+24
+00:02:20.996 --> 00:02:29.325
+Now make a guess. The retry case fails three checks: the ticket, the tool order and the end state. Which agent do you fix?
+
+25
+00:02:31.625 --> 00:02:34.902
+Billing paid the wrong bill, so billing looks guilty.
+
+26
+00:02:35.402 --> 00:02:41.642
+Now read the trace in order. The coordinator wrote the ticket first, and the payment ID is gone.
+
+27
+00:02:42.042 --> 00:02:47.158
+Billing did a reasonable thing with a vague ticket. It paid the next bill due.
+
+28
+00:02:48.158 --> 00:02:54.338
+So fix the coordinator. Look for the first bad event, because the later ones often only follow it.
+
+29
+00:02:54.738 --> 00:03:00.314
+The blame function walks the checks in pipeline order. The first check that fails names the owner.
+
+30
+00:03:00.714 --> 00:03:09.038
+A study called MAST read over sixteen hundred traces of agent teams. Better prompts raised success by at most fifteen point six percent.
+
+31
+00:03:09.538 --> 00:03:15.598
+So pair each prompt fix with a check in code. A prompt is a request. A check in code is a rule.
+
+32
+00:03:16.598 --> 00:03:23.489
+Back to our questions. How do you score a team? Check each place, with the end state as the anchor.
+
+33
+00:03:23.889 --> 00:03:28.118
+Code checks the paths and the table. A judge scores only the words.
+
+34
+00:03:28.518 --> 00:03:32.976
+And which agent do you fix? The owner of the first check that fails.
+
+35
+00:03:33.476 --> 00:03:40.779
+Then guard it. On each pull request, a cheap gate checks the routing. Every night, the full suite runs three times.
+
+36
+00:03:41.179 --> 00:03:45.582
+Next, we find the first bad event in a trace, and learn the common failures by name.
+

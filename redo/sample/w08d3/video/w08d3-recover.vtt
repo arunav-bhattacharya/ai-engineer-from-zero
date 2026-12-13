@@ -1,0 +1,114 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.950
+One round trip answers: how much is bill one zero zero one?
+
+2
+00:00:05.750 --> 00:00:09.078
+Now a user asks: what happened to my payment forty-three?
+
+3
+00:00:09.778 --> 00:00:13.929
+How many tool calls does that need? One? Two?
+
+4
+00:00:14.629 --> 00:00:18.567
+Nobody knows in advance. It depends on what each call returns.
+
+5
+00:00:19.567 --> 00:00:23.096
+Start with something you already write: a retry loop.
+
+6
+00:00:23.496 --> 00:00:28.555
+Call a service, check the result, and maybe go round again, up to a set number of attempts.
+
+7
+00:00:28.955 --> 00:00:36.097
+An agent loop has the same shape. But here the model decides whether to go round again, and what to call next.
+
+8
+00:00:36.497 --> 00:00:44.627
+Map it. Each model call is one attempt. The message list is the history. And the step cap is your maximum number of attempts.
+
+9
+00:00:45.627 --> 00:00:48.392
+Here is the loop, in about sixty lines of code.
+
+10
+00:00:48.792 --> 00:00:53.980
+Before every model call, it checks the guards. Then it calls the model, with the tools.
+
+11
+00:00:54.380 --> 00:01:00.306
+If the stop reason is tool use, it runs every tool, and it appends all the results in one user message.
+
+12
+00:01:00.806 --> 00:01:04.292
+Then it goes round again. Any other stop reason ends the run.
+
+13
+00:01:05.292 --> 00:01:08.169
+The question has no ID in the right format.
+
+14
+00:01:08.569 --> 00:01:12.949
+Pause, and make a guess. What does the model do with a bad ID?
+
+15
+00:01:15.249 --> 00:01:25.794
+It guesses. Step one asks for payment forty-three. The tool replies: no record forty-three. IDs look like pay zero zero four two.
+
+16
+00:01:26.194 --> 00:01:34.272
+The error is instructive, so the model fixes its own call. Step two asks for pay zero zero four three. The payment failed.
+
+17
+00:01:35.272 --> 00:01:38.803
+Now notice step three. No code planned it.
+
+18
+00:01:39.203 --> 00:01:43.266
+The model sees the failed payment, and it asks for the bill behind it.
+
+19
+00:01:43.666 --> 00:01:50.773
+Step four ends with end turn. The bank account closed, and forty-one dollars and seventy-five cents is still due.
+
+20
+00:01:51.173 --> 00:01:57.984
+Nothing in the code chose that path. The model chose it from the results, and that is what makes this an agent.
+
+21
+00:01:58.984 --> 00:02:02.185
+So what holds the memory? The message list.
+
+22
+00:02:02.585 --> 00:02:11.187
+Every result stays in it, so the model still knows why the payment failed. But it also grows on every step, so each call costs more.
+
+23
+00:02:11.587 --> 00:02:16.522
+This run used four model calls. With a cap of three, it stops before its answer.
+
+24
+00:02:16.922 --> 00:02:25.856
+With no cap, a model that keeps sending forty-three never stops. So pick a cap above your normal runs, and log every time a run hits it.
+
+25
+00:02:26.856 --> 00:02:31.102
+So, back to our question. How many calls does a question need?
+
+26
+00:02:31.802 --> 00:02:37.672
+Nobody knows in advance. So your code loops, and the model picks each next step.
+
+27
+00:02:38.072 --> 00:02:40.813
+Your code owns the loop, the guards and the memory.
+
+28
+00:02:41.213 --> 00:02:43.604
+Next, every way a loop can stop.
+

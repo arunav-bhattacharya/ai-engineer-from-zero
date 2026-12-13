@@ -1,0 +1,90 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.686
+A loop that the model controls needs guards that the model cannot talk its way past.
+
+2
+00:00:06.086 --> 00:00:12.068
+The file agent loop dot p y has three guards, and all three run before every model call.
+
+3
+00:00:13.068 --> 00:00:21.178
+One: a step cap of six model calls for one question. Two: a run budget of twenty thousand tokens, checked before each call.
+
+4
+00:00:21.578 --> 00:00:29.095
+Three: a repeat check. Your code skips an exact repeat of an earlier call, with the same tool and the same arguments.
+
+5
+00:00:30.095 --> 00:00:39.129
+Why is max tokens not enough? It bounds one response, not the run. A loop can make fifty calls that each stay under the limit.
+
+6
+00:00:39.629 --> 00:00:46.383
+So cap the run in your code. Add a wall-clock timeout too, and a kill switch that does not depend on the model.
+
+7
+00:00:47.383 --> 00:00:56.951
+Think of a company card. A limit per purchase stops one big charge. It does not stop fifty small charges in one night, so the card needs a daily limit too.
+
+8
+00:00:57.351 --> 00:01:02.492
+Map it. The limit per purchase is max tokens, and the daily limit is your run budget.
+
+9
+00:01:03.492 --> 00:01:09.585
+Agent frameworks run this loop for you, and they all have a step cap. The defaults are very different.
+
+10
+00:01:09.985 --> 00:01:24.698
+The OpenAI Agents S D K allows ten turns, and Quarkus LangChain4j allows ten round trips. LangChain4j core allows one hundred, and Spring A I allows one hundred fifty calls in total.
+
+11
+00:01:25.098 --> 00:01:30.521
+The tool runner of the Claude S D K has a max iterations setting, and the docs state no default.
+
+12
+00:01:31.521 --> 00:01:39.610
+So set the cap yourself. Otherwise, a Quarkus service and a plain LangChain4j service can run away to very different limits.
+
+13
+00:01:40.610 --> 00:01:47.051
+You can meet a story about a forty-seven thousand dollar agent loop, in which two agents spoke to each other for eleven days.
+
+14
+00:01:47.451 --> 00:01:56.296
+The story comes from a vendor, with no named company, so treat it as an anecdote. But its lesson holds: logs record a runaway loop, and they do not stop it.
+
+15
+00:01:57.296 --> 00:02:09.093
+Long loops also cost more than chat. First, tokens. Anthropic says that agents use about four times the tokens of chat, and multi-agent systems about fifteen times.
+
+16
+00:02:09.493 --> 00:02:15.563
+Second, time. Every tool call adds at least one model round trip, and the context grows each time.
+
+17
+00:02:16.563 --> 00:02:27.674
+Third, errors stack up. Suppose that each step is right ninety-five percent of the time. Then ten steps in a row are all right only about sixty percent of the time.
+
+18
+00:02:28.074 --> 00:02:35.351
+That number comes from arithmetic, not from a measured rate. But it explains why short loops are easier to trust.
+
+19
+00:02:36.351 --> 00:02:42.162
+Parallel calls help with time: three independent reads cost one round trip instead of three.
+
+20
+00:02:42.562 --> 00:02:49.192
+And small local models need tighter caps, such as five steps, because they can call the same tool again and again.
+
+21
+00:02:50.192 --> 00:02:57.701
+So cap the run in your code: steps, tokens, repeats and time. Keep loops short, because errors and tokens both stack up.
+
+22
+00:02:58.101 --> 00:03:02.099
+Next, in the lesson Workflow or agent, we ask when plain code beats a loop.
+

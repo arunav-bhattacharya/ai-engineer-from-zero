@@ -1,0 +1,122 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.873
+The helper answers a customer: the late fee is thirty dollars. And it names a source, chunk nine of the late fees doc.
+
+2
+00:00:08.273 --> 00:00:10.143
+Is that answer safe to show?
+
+3
+00:00:10.843 --> 00:00:12.321
+Make a guess before we look.
+
+4
+00:00:14.621 --> 00:00:19.983
+Most of us trust a citation on sight. A source in brackets looks like proof.
+
+5
+00:00:20.483 --> 00:00:24.355
+But the model writes that source word by word, like any other text.
+
+6
+00:00:24.755 --> 00:00:27.380
+It can copy a real id from the prompt.
+
+7
+00:00:27.780 --> 00:00:30.644
+It can also invent an id that looks just right.
+
+8
+00:00:31.644 --> 00:00:36.751
+So the obvious fix: force the reply into a strict schema, with a sources field.
+
+9
+00:00:37.151 --> 00:00:42.827
+And to be extra safe, turn on the citations of Claude in the same request. What comes back?
+
+10
+00:00:43.527 --> 00:00:47.111
+A four hundred error. The two features cannot share one request.
+
+11
+00:00:47.511 --> 00:00:52.962
+And even alone, a schema checks only the shape. It cannot know which chunks you retrieved.
+
+12
+00:00:53.962 --> 00:01:00.340
+Think of accounts payable. The team pays a bill only if its invoice number matches a real invoice in the system.
+
+13
+00:01:00.740 --> 00:01:04.280
+The bill is the answer. The invoice number is the chunk id.
+
+14
+00:01:04.680 --> 00:01:11.080
+And the system is the list of chunks that the search returned. A made-up number gets rejected at once.
+
+15
+00:01:11.480 --> 00:01:19.393
+The analogy breaks in one place. A real chunk id proves only that the search returned the chunk, not that it supports the answer.
+
+16
+00:01:20.393 --> 00:01:24.262
+Watch it run. The search returned chunks zero to three.
+
+17
+00:01:24.662 --> 00:01:26.840
+The reply cites chunk nine.
+
+18
+00:01:27.240 --> 00:01:31.534
+Gate two compares the two lists in code. Chunk nine is not on the list.
+
+19
+00:01:32.034 --> 00:01:36.846
+So the helper refuses, and the customer reads: I do not know, based on the docs.
+
+20
+00:01:37.846 --> 00:01:40.530
+This rule has a name: cite or refuse.
+
+21
+00:01:40.930 --> 00:01:46.118
+Every answer names chunks that the search returned, or the helper says that it does not know.
+
+22
+00:01:46.518 --> 00:01:49.337
+The model writes the ids, and code checks them.
+
+23
+00:01:49.837 --> 00:01:54.328
+So the same check works on Claude, on OpenAI and on your local model.
+
+24
+00:01:55.328 --> 00:01:58.943
+So is a checked id the whole story? No.
+
+25
+00:01:59.343 --> 00:02:04.727
+It proves retrieval, not support. A judge in the evals checks support.
+
+26
+00:02:05.127 --> 00:02:10.410
+And a refusal on an easy question is a failure too. Count it, and fix it.
+
+27
+00:02:11.410 --> 00:02:15.260
+So, is the answer with chunk nine safe to show? No.
+
+28
+00:02:15.660 --> 00:02:17.617
+A citation is a claim, not a proof.
+
+29
+00:02:18.017 --> 00:02:22.047
+The model writes the ids. Code checks them against what the search returned.
+
+30
+00:02:22.447 --> 00:02:25.930
+Next, a small agent with read tools takes over the account questions.
+

@@ -1,0 +1,90 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.730
+Plan first, check the plan, then run. The agent loop decides one step at a time. Plan-then-execute splits that in two.
+
+2
+00:00:09.130 --> 00:00:15.224
+A planner call writes the whole plan first, as a list of tool calls. Then plain code runs the steps.
+
+3
+00:00:16.224 --> 00:00:25.754
+The write-up from LangChain lists the gains: fewer calls to the big model, cheaper executors, and better plans, because the model thinks through every step.
+
+4
+00:00:26.154 --> 00:00:30.411
+An executor is the code or the small model that runs each step.
+
+5
+00:00:31.411 --> 00:00:37.251
+Think of a flight plan. The pilot files the whole route, and the tower checks it before take-off.
+
+6
+00:00:37.651 --> 00:00:44.348
+Map it. The route is the plan, and the tower is your checker. Take-off is the first tool call.
+
+7
+00:00:45.348 --> 00:00:55.461
+A written plan has a bonus: you can check it before anything runs. Kambhampati and colleagues argue that L L Ms cannot plan, or check their own plans, alone.
+
+8
+00:00:55.861 --> 00:01:03.504
+They must work with outside checkers. Check plan, in plan check dot p y, is that checker, in plain code.
+
+9
+00:01:04.504 --> 00:01:11.244
+Every tool name exists. Every step has exactly the arguments that its tool needs, with the right types.
+
+10
+00:01:11.644 --> 00:01:17.427
+Amounts stay under the limit, and the plan stays under the step limit. And no step repeats.
+
+11
+00:01:18.427 --> 00:01:26.942
+Suppose that the planner proposes a payment of nine hundred dollars. Check plan returns: step two, amount nine hundred is over the five hundred limit.
+
+12
+00:01:27.342 --> 00:01:28.352
+Nothing runs.
+
+13
+00:01:29.352 --> 00:01:36.106
+Sometimes a step fails anyway. Then the agent reflects: it looks at what went wrong, and it changes course.
+
+14
+00:01:36.506 --> 00:01:42.171
+In Reflexion, an agent writes a short note about its failure, and it uses the note on the next try.
+
+15
+00:01:42.571 --> 00:01:51.480
+The run function does a small version. It sends the error and the results back to the planner, and it checks the new plan too. After three plans, a person takes over.
+
+16
+00:01:52.480 --> 00:02:02.071
+Agents fail in a few repeated ways, and each way needs its own check. A bad plan. A wrong tool. Bad arguments, such as the wrong account.
+
+17
+00:02:02.471 --> 00:02:09.859
+Wasted steps, such as the same call twice. And no stop: the agent never ends, or it says done when the task is not done.
+
+18
+00:02:10.859 --> 00:02:20.326
+More tools mean more wrong-tool failures. So merge tools that overlap, give related tools a shared prefix, and use tool search when you have dozens.
+
+19
+00:02:21.326 --> 00:02:26.566
+To evaluate one agent, run a set of tasks several times each, and score three things.
+
+20
+00:02:26.966 --> 00:02:38.675
+The outcome: is the end state right? The errors: the share of plans that check plan rejects, and the tool calls that fail. And the cost: steps, tokens and time for each task.
+
+21
+00:02:39.675 --> 00:02:48.551
+So plan first, check the plan in code, and run it with plain code. When a step fails, plan again, and stop after three plans.
+
+22
+00:02:48.951 --> 00:02:51.901
+Next, in the Memory lesson, a model that remembers nothing.
+

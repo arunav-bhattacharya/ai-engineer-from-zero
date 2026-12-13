@@ -1,0 +1,70 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.660
+One read of the weights can serve many users at once. How do you group them? And how many users does your server really hold?
+
+2
+00:00:08.660 --> 00:00:18.330
+That group is a batch, in one of three styles. Static: take a fixed group, and run it until the longest reply ends. Short replies wait for long ones.
+
+3
+00:00:18.730 --> 00:00:27.436
+Dynamic: wait for a full batch or a time limit, then run it. Continuous: after every step, finished requests leave, and waiting requests join.
+
+4
+00:00:27.836 --> 00:00:34.316
+Careful: some posts use dynamic batching to mean continuous batching. Check which one a writer means.
+
+5
+00:00:35.316 --> 00:00:46.393
+Back to the kitchen. With a static batch, a table of quick salads waits for one slow roast. With a continuous batch, each plate leaves the moment it is ready, and a new order takes its spot.
+
+6
+00:00:46.793 --> 00:00:52.090
+Map it. The table is the batch. The slow roast is the longest reply.
+
+7
+00:00:53.090 --> 00:01:05.537
+More levers. Split prefill and decode onto different machines, so a long prompt never stalls other users. The vLLM docs say this helps tail latency, but not throughput.
+
+8
+00:01:05.937 --> 00:01:18.952
+Or spread the work over more G P Us. Replicas add users at the same speed. Tensor parallelism splits each layer inside one machine. Pipeline parallelism puts layers on different machines.
+
+9
+00:01:19.952 --> 00:01:30.407
+Now, how many users fit? The obvious test: send one request, and time it. But one request tells you nothing about capacity. It never meets a queue.
+
+10
+00:01:31.407 --> 00:01:40.891
+So ramp the users: one, then two, four, eight, sixteen and thirty-two users. Record the p ninety-five latencies, tokens per second and errors at each level.
+
+11
+00:01:41.291 --> 00:01:54.860
+Pause and guess. What happens as the users grow? Tokens per second climb, then flatten. At that knee, the p ninety-five time to first token jumps. Plan to run below it.
+
+12
+00:01:55.860 --> 00:02:05.490
+Against a provider, you hit rate limits before you hit the G P U. Over the limit, you get an H T T P four twenty-nine, often with a retry after header.
+
+13
+00:02:05.990 --> 00:02:13.939
+So run load tests in a separate project with its own key, and a test never starves real traffic. Count every four twenty-nine as an error.
+
+14
+00:02:14.939 --> 00:02:26.710
+When you host a model yourself, an engine does all of this. vLLM and SGLang batch, cache and draft for you. Ollama and llama dot cpp suit one machine and few users.
+
+15
+00:02:27.110 --> 00:02:31.302
+Because they all speak the OpenAI API, your client code stays the same.
+
+16
+00:02:32.302 --> 00:02:38.376
+So batch continuously, ramp the users to find the knee, and count goodput, never one request.
+
+17
+00:02:38.776 --> 00:02:43.611
+Next, in KV cache blocks and FlashAttention by hand, you build two of these tricks yourself.
+

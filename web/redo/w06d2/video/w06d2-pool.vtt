@@ -1,0 +1,66 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:10.222
+Every reranker needs two numbers from you. The pool is how many chunks go in, and top k is how many come out. Start with twenty in and four out, and then measure.
+
+2
+00:00:11.222 --> 00:00:17.707
+A pool of four that outputs four only shuffles the same chunks. You pay, and you gain little.
+
+3
+00:00:18.107 --> 00:00:27.107
+A bigger pool raises the chance that the answer is in it, but each extra pair costs time. A top k that is too small can drop a second chunk that the answer needs.
+
+4
+00:00:28.107 --> 00:00:37.488
+In the hiring story, the pool is the shortlist for interviews. Too short, and the best person never gets a call. Too long, and the interviews take all your time.
+
+5
+00:00:37.888 --> 00:00:44.403
+The reranker can also fail, or time out. Then fall back to the hybrid order, and never fail the whole answer.
+
+6
+00:00:45.403 --> 00:01:00.193
+Reranking does not always help. FinRAG Q A, a study on bank reports, found that cross-encoder reranking hurt when the first stage was already strong. A Redis survey adds that a real share of queries see no benefit at all.
+
+7
+00:01:00.593 --> 00:01:08.376
+A study from Anthropic points the other way. Its reranking step cut top twenty failures from two point nine to one point nine percent.
+
+8
+00:01:08.776 --> 00:01:17.899
+Results depend on the data, so run both versions on your own questions. In the build lesson that improves your bot, a compare script runs exactly this test.
+
+9
+00:01:18.899 --> 00:01:28.325
+Now the price, with example prices only. Each question reranks forty chunks of about four hundred tokens each, and the question itself is about thirty tokens.
+
+10
+00:01:28.725 --> 00:01:42.485
+Voyage bills the question tokens times the number of chunks, plus all the chunk tokens. That makes seventeen thousand two hundred tokens per question, so eighty-six cents per thousand questions. The lite model comes to thirty-four cents.
+
+11
+00:01:43.485 --> 00:01:54.040
+Rerank four Pro from Cohere bills per search, and one search is one question with up to a hundred documents. A secondary source lists it at two dollars fifty per thousand searches.
+
+12
+00:01:54.440 --> 00:02:04.000
+Intercom reports about eight thousand input tokens for forty shorter passages. With Claude Haiku five point five, that comes to about ninety cents per thousand questions.
+
+13
+00:02:05.000 --> 00:02:13.657
+Every option costs a few dollars or less per thousand questions, which is small next to the cost of the answers. So the real budget is latency.
+
+14
+00:02:14.057 --> 00:02:21.315
+The small cross-encoder handles twenty chunks in a small part of a second. A call to a chat model adds around a second.
+
+15
+00:02:22.315 --> 00:02:28.896
+So start with twenty in and four out. Reranking does not always help, so measure it, and watch the latency.
+
+16
+00:02:29.296 --> 00:02:34.809
+Next, in the lesson on query rewriting, we fix a short follow-up question that breaks a good bot.
+

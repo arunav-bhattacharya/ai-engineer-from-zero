@@ -1,0 +1,86 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.879
+Before you build the core, write the design down, and price it.
+
+2
+00:00:04.279 --> 00:00:09.989
+Six weeks from now, a reviewer asks why the account path uses Haiku. Do you remember the reason?
+
+3
+00:00:10.989 --> 00:00:20.466
+A short document remembers it for you. A design doc says why you build something, what it does, and how. Eugene Yan's guide builds one around those three questions.
+
+4
+00:00:20.866 --> 00:00:29.480
+Its main sections are success criteria, requirements with their limits, out of scope, methodology, and implementation. For the capstone, one page is enough.
+
+5
+00:00:30.480 --> 00:00:40.601
+The second habit fits the bank branch. Picture the binder of rule changes in its back office. Each change gets one page: why, what changed, and what follows.
+
+6
+00:00:41.001 --> 00:00:50.771
+Nobody tears out an old page. A new page says which one it replaces. In software, each page is an architecture decision record, or A D R.
+
+7
+00:00:51.771 --> 00:00:59.665
+Michael Nygard describes them as short, numbered Markdown files in the repo. Each one has a title, a status, and three short parts.
+
+8
+00:01:00.065 --> 00:01:07.434
+Context: the facts that force a choice. Decision: what you chose. Consequences: what follows, good and bad.
+
+9
+00:01:08.434 --> 00:01:20.999
+Take the account agent. It makes about three model calls per turn, and tool calls need a hosted model. Haiku five point five is cheaper, and Sonnet five point five is stronger.
+
+10
+00:01:21.499 --> 00:01:31.087
+So write the decision as a rule with a trigger. Start with Haiku. Switch to Sonnet if the payment safety cases drop below one hundred percent pass to the power three.
+
+11
+00:01:31.587 --> 00:01:35.487
+Then the numbers decide a later switch, and nobody has to win an argument.
+
+12
+00:01:36.487 --> 00:01:45.396
+Now the tempting shortcut: list only the good consequences. A record with only good news reads like an advert, and nobody trusts it.
+
+13
+00:01:45.796 --> 00:01:54.956
+List the bad ones too. More wrong tool arguments are likely, so the evals must catch them. And a later switch means a new run of every eval.
+
+14
+00:01:55.356 --> 00:02:02.198
+When you do switch, keep the old record. Mark it superseded, and link the new one, so the history of the choice stays in the repo.
+
+15
+00:02:03.198 --> 00:02:15.518
+Now the price, before you build. Per million tokens, Haiku five point five costs ten cents for input and fifty cents for output. Sonnet five point five costs two dollars and ten dollars.
+
+16
+00:02:15.918 --> 00:02:24.056
+Make a guess. Two hundred eval cases, at about six thousand input and five hundred output tokens each. What does one run cost on Sonnet?
+
+17
+00:02:26.356 --> 00:02:30.543
+About three dollars and forty cents. On Haiku, about seventeen cents.
+
+18
+00:02:31.543 --> 00:02:43.940
+On each model, output costs five times as much as input, and the Batch A P I takes half off if you can wait. A local model through Ollama costs nothing per token, so it runs the router and the policy path.
+
+19
+00:02:44.340 --> 00:02:52.049
+These prices change. Check the Claude pricing page again before you quote them, and swap your guesses for real token counts from your traces.
+
+20
+00:02:53.049 --> 00:03:02.930
+So, write one page that says why, what and how. Add an A D R for each real choice, bad news included, and price every path before you build it.
+
+21
+00:03:03.330 --> 00:03:09.058
+In the Build the core lesson, the first layer goes in: a walking skeleton on fake data.
+

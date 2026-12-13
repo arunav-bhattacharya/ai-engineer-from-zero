@@ -1,0 +1,130 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.204
+The interviewer says: design a platform where many teams run AI agents at scale.
+
+2
+00:00:05.604 --> 00:00:08.794
+Your first idea is one big agent for every request.
+
+3
+00:00:09.194 --> 00:00:12.404
+Is that the right start? In about three minutes, we find out.
+
+4
+00:00:13.404 --> 00:00:15.463
+You already run something close to this.
+
+5
+00:00:15.864 --> 00:00:20.896
+A payment orchestration engine takes each payment through fixed steps: check, authorize, settle.
+
+6
+00:00:21.296 --> 00:00:24.096
+Each step has a timeout, a retry and a limit.
+
+7
+00:00:24.496 --> 00:00:27.521
+Most payments follow the same path, so the path lives in code.
+
+8
+00:00:28.521 --> 00:00:34.626
+So try the obvious plan. Send every request to one capable agent, and let it pick the steps.
+
+9
+00:00:35.026 --> 00:00:37.837
+A customer asks to pay the power bill on the due date.
+
+10
+00:00:38.237 --> 00:00:43.944
+The agent plans, calls tools and checks its work, for a task that one fixed flow does in one call.
+
+11
+00:00:44.344 --> 00:00:47.531
+Multiply that by every request, and the bill grows fast.
+
+12
+00:00:48.531 --> 00:00:49.813
+Think of a hospital.
+
+13
+00:00:50.213 --> 00:00:55.683
+Most patients find the right clinic from a sign at the door. Broken arm, turn left.
+
+14
+00:00:56.083 --> 00:01:01.971
+Only the unclear cases see the triage doctor, who decides the next steps one by one.
+
+15
+00:01:02.371 --> 00:01:08.588
+Map it. The sign is the router, the clinics are fixed flows, and the triage doctor is the agent.
+
+16
+00:01:08.988 --> 00:01:17.448
+Where the picture breaks: a doctor follows protocols, while an agent can pick any step that its tools allow. So the platform sets the limits.
+
+17
+00:01:18.448 --> 00:01:22.381
+Now the numbers, from the multi agent research post of Anthropic.
+
+18
+00:01:22.781 --> 00:01:27.048
+Pause and guess. How many times the tokens of a chat does one agent use?
+
+19
+00:01:29.348 --> 00:01:33.857
+About four times. A system of many agents uses about fifteen times.
+
+20
+00:01:34.257 --> 00:01:38.951
+In the lesson script, every request on the agent costs two thousand four hundred dollars a day.
+
+21
+00:01:39.351 --> 00:01:44.030
+Route one request in five to the agent, and the bill falls to nine hundred sixty dollars.
+
+22
+00:01:45.030 --> 00:01:48.994
+This idea has a name: workflow first, agent where it pays.
+
+23
+00:01:49.394 --> 00:01:53.206
+In a workflow, the model works inside code paths that you wrote.
+
+24
+00:01:53.606 --> 00:01:59.965
+In an agent, the model directs its own steps. Save that for hard, valuable tasks where nobody can map the path.
+
+25
+00:02:00.965 --> 00:02:02.496
+Three limits come with it.
+
+26
+00:02:02.896 --> 00:02:11.104
+First, even the agent path needs a platform: tool calls, state, sandboxing, billing, observability and isolation between tenants.
+
+27
+00:02:11.504 --> 00:02:17.630
+Second, the agent still needs caps on steps, dollars and time, and code checks them before every call.
+
+28
+00:02:18.030 --> 00:02:25.898
+Third, many agents pay only for broad research in parallel. A payment flow is sequential, so one agent is enough, and often none.
+
+29
+00:02:26.898 --> 00:02:31.137
+So, back to the first question. Do you start with one big agent?
+
+30
+00:02:31.837 --> 00:02:38.156
+No. You start with a router and fixed flows, and you keep the agent for the requests that truly need one.
+
+31
+00:02:38.556 --> 00:02:41.431
+The rule: workflow first, agent where it pays.
+
+32
+00:02:41.831 --> 00:02:47.019
+Next, the server restarts in the middle of a payment, and we make sure the customer pays once.
+

@@ -1,0 +1,94 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.649
+The helper runs only in your terminal. A reviewer needs a link, and a link needs a front door.
+
+2
+00:00:06.049 --> 00:00:12.061
+Serving behind an A P I gave you the pieces. Fast A P I turns plain functions into endpoints.
+
+3
+00:00:12.561 --> 00:00:15.196
+So what does the helper need before it can live in a container?
+
+4
+00:00:16.196 --> 00:00:20.530
+Think of a restaurant at opening time. The lights are on, but the kitchen still preps.
+
+5
+00:00:20.930 --> 00:00:25.194
+The host seats nobody yet. And nobody calls an electrician either.
+
+6
+00:00:25.694 --> 00:00:37.720
+Now map it. The lights are the health check: is the process alive? The kitchen is the ready check: can it serve yet? The platform restarts a dead process, and waits for one that still loads.
+
+7
+00:00:38.720 --> 00:00:46.631
+The front door has four endpoints. A post to chat runs one turn, and the reply carries the answer and a trace I D.
+
+8
+00:00:47.031 --> 00:00:52.675
+A post to approve records a tap on Approve or Deny. No model runs on that path.
+
+9
+00:00:53.075 --> 00:01:00.022
+Health and ready answer the platform. And a demo key, a shared passcode in a header, keeps strangers from spending your budget.
+
+10
+00:01:01.022 --> 00:01:10.859
+Now the helper runs in a container on Cloud Run. It calls Ollama at localhost, port one one four three four. What does it reach? Make a guess.
+
+11
+00:01:13.159 --> 00:01:17.624
+Nothing. Inside a container, localhost points back at the container itself.
+
+12
+00:01:18.124 --> 00:01:26.508
+So the deployed build uses hosted models. G P T six Luna runs the router and the answers, and Claude Haiku runs the agent and the screen.
+
+13
+00:01:27.508 --> 00:01:33.664
+So keep the old threshold of point five for retrieval? The scores are all cosine scores, after all.
+
+14
+00:01:34.064 --> 00:01:43.184
+Picture a made up case. On the new embedding model, good chunks score near point four five. Every fair question falls below the line, and the helper refuses them all.
+
+15
+00:01:43.584 --> 00:01:48.264
+Each embedding model has its own score scale. So the old threshold does not carry over.
+
+16
+00:01:49.264 --> 00:01:57.915
+The policy path must search with the model that built the index. So the image builds its own index with text embedding three small.
+
+17
+00:01:58.315 --> 00:02:02.514
+The policy code reads the threshold from the environment, as helper min score.
+
+18
+00:02:02.914 --> 00:02:08.769
+Before you deploy, run the eval suite with the hosted setup, and set the threshold from what you see.
+
+19
+00:02:09.769 --> 00:02:17.907
+Two limits. A real app takes the user from login. The demo fixes one fake user, and never reads the user from the request body.
+
+20
+00:02:18.307 --> 00:02:24.452
+And the passcode is shared. So treat it as a speed bump, and keep a spend limit with each model provider.
+
+21
+00:02:25.452 --> 00:02:32.082
+So, back to the question. The helper needs one front door, with health, readiness and a passcode.
+
+22
+00:02:32.482 --> 00:02:40.868
+Inside a container, localhost is the container. So the deployed build uses hosted models, and you evaluate that exact setup.
+
+23
+00:02:41.268 --> 00:02:43.793
+Next: a small image with no secrets in it.
+

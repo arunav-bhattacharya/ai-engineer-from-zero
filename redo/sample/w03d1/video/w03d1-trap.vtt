@@ -1,0 +1,130 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.761
+You find a clear Claude tutorial from twenty twenty-five. You copy its call into your project, and you run it today.
+
+2
+00:00:07.161 --> 00:00:18.652
+Three of its lines cause trouble. One stops the run. One puts your money at risk. One crashes only on some calls. Which line does which? Pause, and make a guess.
+
+3
+00:00:20.952 --> 00:00:25.570
+Think of an old guide book for a city. It was correct on the day that someone wrote it.
+
+4
+00:00:26.070 --> 00:00:32.828
+Then the city changes a rule. Cars cannot enter the old town now. So your directions end at a closed road.
+
+5
+00:00:33.228 --> 00:00:41.970
+Map it. The guide book is the tutorial. The new rule is a new A P I version. And the closed road is the error that you get.
+
+6
+00:00:42.370 --> 00:00:49.364
+The picture breaks at one point. In a city, you find the closed road on the way. Here, the S D K stops you at your own door.
+
+7
+00:00:50.364 --> 00:00:55.780
+Number one, the temperature line. The first run stops with a type error, and nothing leaves your Mac.
+
+8
+00:00:56.180 --> 00:01:07.230
+Why? In October twenty twenty-six, Anthropic released a new A P I version. The version is a date string. The client sends it, so the server knows which rules to apply.
+
+9
+00:01:07.630 --> 00:01:16.350
+The anthropic two point x S D K sends that version by default. Under it, temperature, top p and top k are gone.
+
+10
+00:01:16.750 --> 00:01:23.961
+The S D K refuses them before it sends anything. The raw A P I returns a four hundred, even at their default values.
+
+11
+00:01:24.361 --> 00:01:28.527
+And every request now samples at the default temperature, one point zero.
+
+12
+00:01:29.527 --> 00:01:33.653
+So delete the line. Then how do you steer Claude?
+
+13
+00:01:34.353 --> 00:01:37.480
+Describe the tone and the length that you want, in the prompt.
+
+14
+00:01:37.880 --> 00:01:45.407
+To set how hard the model thinks, current Claude models take an effort setting. The levels run from low up to max.
+
+15
+00:01:45.807 --> 00:01:57.647
+Open A I steers its G P T six models with reasoning effort, so check the model page before you send temperature. Ollama still takes temperature, so the shared helper sends it only to the local model.
+
+16
+00:01:58.647 --> 00:02:04.283
+Perhaps you think: fine, I only set temperature to zero, to get the same answer every time.
+
+17
+00:02:04.683 --> 00:02:11.079
+Drop that myth too. Even before this change, temperature zero never made hosted models fully repeatable.
+
+18
+00:02:11.479 --> 00:02:21.064
+The provider runs your request in a batch with requests from other people, and the math changes slightly. When two tokens almost tie, the winner can flip.
+
+19
+00:02:22.064 --> 00:02:26.952
+Number two, the key. This line works, and the danger comes later.
+
+20
+00:02:27.352 --> 00:02:34.623
+The key now lives in your file. After one commit, it lives in git history, where anyone with the repo can spend your money.
+
+21
+00:02:35.023 --> 00:02:40.281
+Delete the argument. With no arguments, the client reads the key from an environment variable.
+
+22
+00:02:41.281 --> 00:02:49.962
+Number three is the sneaky one. It works on some calls, and it crashes on others. Why only some? Pause, and make a guess.
+
+23
+00:02:52.262 --> 00:03:00.064
+Current Claude models can think before they answer. Then the reply holds a thinking block first, and the text block after it.
+
+24
+00:03:00.564 --> 00:03:05.421
+So item zero is the thinking block. And a thinking block has no text.
+
+25
+00:03:05.821 --> 00:03:11.385
+Pick blocks by their type instead. Join the text of every block whose type is text.
+
+26
+00:03:12.385 --> 00:03:17.781
+Last, check the result before you trust it. Print the stop reason and the token counts.
+
+27
+00:03:18.181 --> 00:03:27.419
+End turn means that the model finished normally. You pay for the token counts. And the request I D is unique to this call, so quote it in any support ticket.
+
+28
+00:03:27.819 --> 00:03:33.830
+One more check. On Claude, max tokens is one cap, for the hidden thinking and the visible answer together.
+
+29
+00:03:34.230 --> 00:03:41.438
+If the stop reason is max tokens and the text is empty, thinking used the whole budget. Raise max tokens, and try again.
+
+30
+00:03:42.438 --> 00:03:46.153
+So the tutorial was right once, and then the rules changed under it.
+
+31
+00:03:46.553 --> 00:03:55.291
+No temperature. No key in the code. Text blocks picked by their type. The shared helper already does all three, so start every new script from it.
+
+32
+00:03:55.691 --> 00:04:01.294
+The moral: a tutorial carries a date, even when it shows none. Find that date before you copy a line.
+
