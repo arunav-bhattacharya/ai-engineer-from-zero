@@ -1,5 +1,7 @@
 # tests/test_starter.py: starter/export.sh copies only the listed files and refuses the rest.
 # The full clean-copy run (uv sync --locked, then the first test) is in the root CI.
+# The export reads commits, so these tests skip in a copy of labs that is not a git checkout.
+import functools
 import os
 import subprocess
 from pathlib import Path
@@ -8,12 +10,21 @@ import pytest
 
 LABS = Path(__file__).resolve().parent.parent
 EXPORT = LABS / "starter" / "export.sh"
-ROOT = Path(subprocess.run(["git", "-C", str(LABS), "rev-parse", "--show-toplevel"],
-                           capture_output=True, text=True, check=True).stdout.strip())
+
+
+@functools.cache
+def repo_root():
+    """The top folder of the git checkout that holds labs, or None if there is no checkout."""
+    try:
+        r = subprocess.run(["git", "-C", str(LABS), "rev-parse", "--show-toplevel"],
+                           capture_output=True, text=True)
+    except FileNotFoundError:                               # no git program
+        return None
+    return Path(r.stdout.strip()) if r.returncode == 0 else None
 
 
 def git(*args, env=None, stdin=None):
-    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True,
+    return subprocess.run(["git", "-C", str(repo_root()), *args], capture_output=True, text=True,
                           check=True, env=env, input=stdin).stdout.strip()
 
 
@@ -45,7 +56,10 @@ def commit_with_files_list(text, tmp_path):
 
 @pytest.fixture(autouse=True)
 def committed():
-    if subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", "HEAD:labs/starter/FILES"]).returncode:
+    if repo_root() is None:
+        pytest.skip("labs is not in a git checkout (zip or git archive copy); the export reads commits")
+    if subprocess.run(["git", "-C", str(repo_root()), "cat-file", "-e", "HEAD:labs/starter/FILES"],
+                      capture_output=True).returncode:
         pytest.skip("starter/FILES is not committed yet")
 
 
