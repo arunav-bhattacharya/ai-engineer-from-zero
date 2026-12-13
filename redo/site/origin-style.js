@@ -51,7 +51,7 @@
     ['Cause', 'Hand', 'wght@400..800'], ['Delius', 'Hand', ''], ['Iansui', 'Hand', '']
   ];
   FONTS.push(['Grandstander', 'Rounded', 'wght@400..800'], ['Bricolage Grotesque', 'Sans', 'opsz,wght@12..96,400..800']);
-  var FALLBACK = { Mono: 'ui-monospace, monospace', Sans: 'system-ui, sans-serif', Rounded: 'system-ui, sans-serif', Serif: 'Georgia, serif', Hand: '"Atkinson Hyperlegible Next", system-ui, sans-serif' };
+  var FALLBACK = { Mono: 'ui-monospace, monospace', Sans: 'system-ui, sans-serif', Rounded: 'system-ui, sans-serif', Serif: 'Georgia, serif', Hand: '"Inter", system-ui, sans-serif' };
   var info = function (name) { for (var i = 0; i < FONTS.length; i++) if (FONTS[i][0] === name) return FONTS[i]; return null; };
   var stack = function (name) { var f = info(name); return f[3] || '"' + name + '", ' + FALLBACK[f[1]]; };
 
@@ -75,7 +75,7 @@
   var LIMITS = { size: SIZE, weight: WEIGHT, dsize: DSIZE, dweight: WEIGHT };
   var WEIGHT_NAMES = { light: 300, regular: 400, medium: 500, bold: 600 };   // the names of draft 0.4 still work
   // which font groups each job offers, best first
-  // "Text" is one choice for titles and running text. The default is a pair: Mali titles with Atkinson text.
+  // "Text" is one choice for titles and running text. The default is a pair: Mali titles with Inter text (owner: Inter for text and diagrams).
   var ALL = ['Sans', 'Serif', 'Rounded', 'Hand', 'Mono'];
   var JOBS = [
     ['text', 'Text', ALL, 'size', 'weight'],
@@ -85,7 +85,7 @@
   var VARS = { title: '--font-display', text: '--font-text', diagram: '--font-diagram', code: '--font-mono' };
   // BASE is what origin.css gives with no attribute. DEF is the default of this course:
   // BASE, or what the page sets in window.OriginDefaults before this script loads.
-  var BASE = { theme: 'light', accent: 'marigold', tone: 'warm', paper: 'plain', size: 100, weight: 400, dsize: 100, dweight: 400, codetheme: 'page', toc: 'on', title: 'Mali', text: 'Atkinson Hyperlegible Next', diagram: 'Atkinson Hyperlegible Next', code: 'JetBrains Mono' };
+  var BASE = { theme: 'light', accent: 'marigold', tone: 'warm', paper: 'plain', size: 100, weight: 400, dsize: 100, dweight: 400, codetheme: 'page', toc: 'on', title: 'Mali', text: 'Inter', diagram: 'Inter', code: 'JetBrains Mono' };
   var DEF = {};
 
   /* ---------- state ---------- */
@@ -94,7 +94,9 @@
   var own = root.OriginDefaults || {};
   for (k in BASE) if (valid(k, own[k])) DEF[k] = clean(k, own[k]);
   for (k in DEF) st[k] = DEF[k];
-  try { var saved = JSON.parse(localStorage.getItem(KEY)) || {}; for (k in DEF) if (valid(k, saved[k])) st[k] = clean(k, saved[k]); } catch (e) { /* storage is optional */ }
+  try { var saved = JSON.parse(localStorage.getItem(KEY)) || {};
+    // Inter became the default (owner): a saved Atkinson from before was the old default, not a choice, so drop it once
+    if (!localStorage.getItem('origin-font-2')) { ['text', 'diagram'].forEach(function (j) { if (saved[j] === 'Atkinson Hyperlegible Next') delete saved[j]; }); localStorage.setItem('origin-font-2', '1'); } for (k in DEF) if (valid(k, saved[k])) st[k] = clean(k, saved[k]); } catch (e) { /* storage is optional */ }
   location.search.replace(/[?&]([a-z]+)=([^&]+)/g, function (_, key, v) { v = decodeURIComponent(v.replace(/\+/g, ' ')); if (valid(key, v)) st[key] = clean(key, v); });
   function valid(key, v) {
     if (v == null || !(key in BASE)) return false;
@@ -113,7 +115,7 @@
   function emit(what) { fns.forEach(function (f) { try { f(what); } catch (e) { if (root.console) console.error(e); } }); }
 
   /* ---------- font loading ---------- */
-  var loaded = { 'Mali': 1, 'Atkinson Hyperlegible Next': 1, 'JetBrains Mono': 1 };   // the page links these three itself
+  var loaded = { 'Mali': 1, 'Inter': 1, 'JetBrains Mono': 1 };   // the page links these three itself
   function loadFont(name) {
     var f = info(name);
     if (!f || f[3] || !document.fonts) return Promise.resolve();
@@ -144,7 +146,7 @@
     if (st.toc === BASE.toc) html.removeAttribute('data-toc'); else html.setAttribute('data-toc', st.toc);
     for (var job in VARS) {
       if (st[job] === BASE[job]) html.style.removeProperty(VARS[job]);
-      else html.style.setProperty(VARS[job], stack(st[job]) + (job === 'title' ? ', "Atkinson Hyperlegible Next", system-ui, sans-serif' : ''));
+      else html.style.setProperty(VARS[job], stack(st[job]) + (job === 'title' ? ', "Inter", system-ui, sans-serif' : ''));
     }
     var ft = fit(st.title);
     ['--dw', '--dt', '--dlh', '--ds'].forEach(function (v, i) { if (st.title === BASE.title) html.style.removeProperty(v); else html.style.setProperty(v, ft[i]); });

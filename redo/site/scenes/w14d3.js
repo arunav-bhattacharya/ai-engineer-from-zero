@@ -35,7 +35,7 @@
   }
   function left(items, on, from) { return list(-250, -160, items, on, from); }
   function right(items, on, from) { return list(190, -160, items, on, from); }
-  function py(k, n) { var o = O[k]; return UP[k] ? o.y - 40 - 26 * n : G.under(o) + 26 * n; }
+  function py(k, n) { var o = O[k]; return UP[k] ? o.y - (k === 'pay' ? 56 : 40) - 26 * n : G.under(o) + 26 * n; }   // the server stack is tall
   function tag(k, text, tone, on) { return enterG(on, P({ x: O[k].x, y: py(k, 1), text: text, tone: tone })); }
   function mover() {
     var pk = '', anims = [];

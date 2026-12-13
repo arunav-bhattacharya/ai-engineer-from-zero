@@ -26,7 +26,7 @@
     empty: { fill: '#fbf6ef', stroke: INK, w: 1.5 }
   };
   var TONES = {
-    plain: { fill: '#fbf6ef', text: INK },
+    plain: { fill: '#fffdf9', text: INK },
     violet: { fill: '#e7ddf5', text: INK },
     danger: { fill: '#f8d5cf', text: '#8f2a22' },
     sand: { fill: '#f6e6c9', text: INK },
@@ -183,12 +183,15 @@
   // A label pill centred at (x, y).
   function Pill(o) {
     o = o || {}; var tone = TONES[o.tone || 'plain'] || TONES.plain;
-    var txt = String(o.text || ''); var tw = window.IsoDiagram && window.IsoDiagram.measure ? window.IsoDiagram.measure(txt) : txt.length * 6.3; var iw = o.icon ? 15 : 0;
-    var w = n(tw + iw + 18), h = 21, x0 = n(o.x - w / 2), y0 = n(o.y - h / 2);
-    var s = '<rect x="' + x0 + '" y="' + n(y0 + 2) + '" width="' + w + '" height="' + h + '" rx="10.5" fill="#1c1a17"/>' +
-      '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" rx="10.5" fill="' + tone.fill + '" stroke="' + INK + '" stroke-width="1.3"/>';
-    if (o.icon) s += icon(o.icon, x0 + 9, y0 + 4.5, 12, tone.text, 2.2);
-    s += '<text x="' + n(x0 + 9 + iw + tw / 2) + '" y="' + n(y0 + 14.3) + '" class="ido-t-pill" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + tone.text + '">' + esc(txt) + '</text>';
+    // the owner's reference (2026-12-13): a flat card, text 11.5 px semi-bold, height about 1.85 x the text, side padding
+    // about 0.7 x the text, small corners, a thin ink outline and no drop edge. measure() works at 10.5 px, so scale it.
+    var FS = 11.5, txt = String(o.text || ''); var tw = (window.IsoDiagram && window.IsoDiagram.measure ? window.IsoDiagram.measure(txt) : txt.length * 6.3) * FS / 10.5; var iw = o.icon ? 15 : 0;
+    var w = n(tw + iw + 16), h = 21, x0 = n(o.x - w / 2), y0 = n(o.y - h / 2), base = n(y0 + h / 2 + FS * 0.36);
+    // a link caption (bare: true) is plain muted text with no box, like a note written beside the line
+    if (o.bare) return '<g class="ido-pill ido-cap"><text x="' + n(o.x) + '" y="' + base + '" class="ido-t-pill" text-anchor="middle" font-size="' + FS + '" font-weight="600" fill="' + (o.tone && o.tone !== 'plain' ? tone.text : '#6f665c') + '">' + esc(txt) + '</text></g>';
+    var s = '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" rx="4.5" fill="' + tone.fill + '" stroke="' + INK + '" stroke-width="1.3"/>';
+    if (o.icon) s += icon(o.icon, x0 + 8, y0 + 4.5, 12, tone.text, 2.2);
+    s += '<text x="' + n(x0 + 8 + iw + tw / 2) + '" y="' + base + '" class="ido-t-pill" text-anchor="middle" font-size="' + FS + '" font-weight="600" fill="' + tone.text + '">' + esc(txt) + '</text>';
     return '<g class="ido-pill">' + s + '</g>';
   }
 
@@ -256,14 +259,15 @@
       defs() + (scene.grid === false ? '' : grid(cx, cy, Math.max(vb[2], vb[3]) * 0.56)) +
       '<g class="layer-floor">' + (scene.floor || '') + '</g><g class="layer-links">' + (scene.links || '') + '</g>' +
       '<g class="layer-ents">' + (scene.ents || '') + '</g><g class="layer-packets">' + (scene.packets || '') + '</g><g class="layer-over">' + (scene.over || '') + '</g></svg>';
-    if (el) { el.innerHTML = svg; var root = el.querySelector('svg'); if (root) { ringsDown(root); if (scene.snap !== false) snapEnds(root); } }
+    if (el) { el.innerHTML = svg; var root = el.querySelector('svg'); if (root) { ringsDown(root); armsOffLinks(root); if (scene.snap !== false) snapEnds(root); if (scene.place !== false) placeLabels(root, (scene.links || '') + (scene.ents || '') + (scene.over || '')); } }
     return svg;
   }
 
   // Move a packet along a link path. Returns stop(). opts: { duration, back, loop, pause, onArrive }
   function animate(root, linkId, pktId, opts) {
     opts = opts || {};
-    var path = root.querySelector('#' + linkId), pkt = root.querySelector('#' + pktId);
+    var esc = function (id) { return '#' + (window.CSS && CSS.escape ? CSS.escape(id) : id); };   // ids such as 1v start with a digit
+    var path = root.querySelector(esc(linkId)), pkt = root.querySelector(esc(pktId));
     if (!path || !pkt || !path.getTotalLength) return function () {};
     var len = path.getTotalLength(), dur = opts.duration || 1300, pause = opts.pause == null ? 450 : opts.pause;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -388,19 +392,21 @@
     var pop = svg.querySelectorAll('.ido-enter'); pop.forEach(function (e) { e.style.animation = 'none'; });
     var toSvg = svg.getScreenCTM().inverse(), shapes = [];
     ents.querySelectorAll('path,polygon,rect,ellipse,circle').forEach(function (e) {
-      var f = e.getAttribute('fill'); if (f === 'none' || e.getAttribute('fill-opacity') === '0') return;
+      var f = e.getAttribute('fill'), sk = e.getAttribute('stroke'), nofill = f === 'none' || e.getAttribute('fill-opacity') === '0';
+      if (nofill && (!sk || sk === 'none')) return;   // an outline with no fill still counts: a head must not cross it
+      if (e.hasAttribute('data-cn') || e.getAttribute('marker-end') || e.getAttribute('marker-start') || e.closest('.ido-link')) return;   // a link drawn in this layer is not an object
       if (e.getAttribute('stroke') === '#9fca7f' && e.getAttribute('fill-opacity') === '.85') return;   // a highlight ring
       for (var a = e; a && a !== ents; a = a.parentNode) { if (a.getAttribute('filter')) return; var op = a.getAttribute('opacity'); if (op != null && +op < 0.5 && a === e) return; }
       var m = e.getScreenCTM(); if (!m) return; m = toSvg.multiply(m);
       var bb; try { bb = e.getBBox(); } catch (x) { return; } if (!bb.width && !bb.height) return;
       var c = [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]].map(function (q) { return new DOMPoint(q[0], q[1]).matrixTransform(m); });
-      shapes.push({ e: e, inv: m.inverse(), x0: Math.min.apply(0, c.map(function (q) { return q.x; })), x1: Math.max.apply(0, c.map(function (q) { return q.x; })), y0: Math.min.apply(0, c.map(function (q) { return q.y; })), y1: Math.max.apply(0, c.map(function (q) { return q.y; })) });
+      shapes.push({ e: e, fill: !nofill, stroke: !!sk && sk !== 'none', inv: m.inverse(), x0: Math.min.apply(0, c.map(function (q) { return q.x; })), x1: Math.max.apply(0, c.map(function (q) { return q.x; })), y0: Math.min.apply(0, c.map(function (q) { return q.y; })), y1: Math.max.apply(0, c.map(function (q) { return q.y; })) });
     });
     pop.forEach(function (e) { e.style.animation = ''; });
     var inside = function (x, y) {
       for (var i = 0; i < shapes.length; i++) {
         var S = shapes[i]; if (x < S.x0 || x > S.x1 || y < S.y0 || y > S.y1) continue;
-        try { if (S.e.isPointInFill(new DOMPoint(x, y).matrixTransform(S.inv))) return true; } catch (er) {}
+        try { var q = new DOMPoint(x, y).matrixTransform(S.inv); if ((S.fill && S.e.isPointInFill(q)) || (S.stroke && S.e.isPointInStroke(q))) return true; } catch (er) {}
       }
       return false;
     };
@@ -411,13 +417,21 @@
       var len = Math.hypot(T[0] - B[0], T[1] - B[1]); if (len < 1) return T;
       var ux = (T[0] - B[0]) / len, uy = (T[1] - B[1]) / len, k;
       var at = function (k) { return [T[0] + ux * k, T[1] + uy * k]; };
-      if (inside(T[0] - ux, T[1] - uy)) {                          // the head is under the object: step back out of it
-        for (k = 1; k < Math.min(len / 2, 80) && inside(T[0] - ux * k, T[1] - uy * k); k++);
+      // the arrowhead is about 9 px long and 8 px wide: test its tip, its two back corners and its middle, against the
+      // fill and the outline of every object, so a head that only grazes an edge or a corner also counts as under it
+      // (a grid over the triangle: a link that runs along an object's edge has its tip on that edge, half the head under it)
+      var head = function (k) { var x = T[0] + ux * k, y = T[1] + uy * k;
+        for (var d = 0.6; d <= 9; d += 2.1) for (var j = -1; j <= 1; j++) { var w = j * 4 * d / 9;
+          if (inside(x - ux * d - uy * w, y - uy * d + ux * w)) return true; }
+        return false; };
+      if (head(0)) {                                                 // the head is under the object: step back out of it
+        for (k = 1; k < Math.min(len / 2, 80) && head(-k); k++);
         return at(-(k + G));
       }
-      var far = Math.min(Math.max(0, (C[0] - T[0]) * ux + (C[1] - T[1]) * uy), 120);
-      for (k = 1; k <= far; k++) if (inside(T[0] + ux * k, T[1] + uy * k)) return k > G ? at(k - G) : T;
-      return T;
+      var far = Math.min(Math.max(0, (C[0] - T[0]) * ux + (C[1] - T[1]) * uy), 120), to = 0;
+      for (k = 1; k <= far; k++) if (inside(T[0] + ux * k, T[1] + uy * k)) { to = k > G ? k - G : 0; break; }
+      while (to > 0 && head(to)) to--;                               // a head that would graze an edge stops short of it
+      return to ? at(to) : T;
     };
     var groups = {};
     paths.forEach(function (e) { (groups[e.getAttribute('data-cn')] = groups[e.getAttribute('data-cn')] || []).push(e); });
@@ -436,7 +450,106 @@
       });
     });
   }
-  g.route = route; g.hull = hull; g.pathAt = pathAt; g.snapEnds = snapEnds;
+  // A closed gate's arm must lie across the road, never along a link (it would hide the link's arrowhead). A gate that
+  // does not name its axis gets the first of U, -V, V, -U whose arm stays 8 units clear of every link.
+  function armsOffLinks(svg) {
+    var arms = svg.querySelectorAll('path.ido-arm[data-gx]'); if (!arms.length) return;
+    var segs = [];
+    svg.querySelectorAll('.layer-links path, path[data-cn], path.ido-link').forEach(function (p) {
+      if (p.closest('.ido-seq') || !p.getTotalLength) return; var L = p.getTotalLength();
+      for (var l = 0; l <= L; l += 3) { var a = p.getPointAtLength(l); segs.push([a.x, a.y]); }
+    });
+    var byGate = {};
+    arms.forEach(function (e) { var k = e.getAttribute('data-gx') + ',' + e.getAttribute('data-gy'); (byGate[k] = byGate[k] || []).push(e); });
+    Object.keys(byGate).forEach(function (k) {
+      var x = +k.split(',')[0], y = +k.split(',')[1];
+      var dirs = [[1, .5], [-1, .5], [1, -.5], [-1, -.5]], pick = null;
+      for (var i = 0; i < dirs.length && !pick; i++) {
+        var dx = dirs[i][0], dy = dirs[i][1], clear = true;
+        for (var t = 8; t <= 46 && clear; t += 4) { var px = x + dx * t, py = y + dy * t;
+          for (var j = 0; j < segs.length; j++) if (Math.abs(segs[j][0] - px) < 8 && Math.abs(segs[j][1] - py) < 8) { clear = false; break; } }
+        if (clear) pick = dirs[i];
+      }
+      if (!pick || pick === dirs[0]) return;
+      var d = 'M' + n(x + pick[0] * 6) + ' ' + n(y + pick[1] * 6) + ' L' + n(x + pick[0] * 46) + ' ' + n(y + pick[1] * 46);
+      byGate[k].forEach(function (e) { e.setAttribute('d', d); });
+    });
+  }
+  // Label cards keep clear of 3D objects, of lines and of each other (owner rule): a card that touches one moves up or
+  // down by the least step that clears it (at most 40 units), checked against the drawing at rest. The result is kept
+  // per drawing, so a video that draws the same scene 30 times a second measures it once.
+  var placed = {};
+  function placeLabels(svg, key) {
+    var over = svg.querySelector('.layer-over'), ents = svg.querySelector('.layer-ents'); if (!over || !svg.getScreenCTM || !svg.getScreenCTM()) return;
+    var pills = [].slice.call(over.querySelectorAll('.ido-pill:not(.ido-cap)')); if (!pills.length) return;
+    var h = 0; for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) | 0; h = key.length + ':' + h;
+    var apply = function (m) { pills.forEach(function (p, i) { if (m[0][i] || m[1][i]) p.setAttribute('transform', 'translate(' + n(m[0][i]) + ' ' + n(m[1][i]) + ')'); }); };
+    if (placed[h]) return apply(placed[h]);
+    var pop = svg.querySelectorAll('.ido-enter'); pop.forEach(function (e) { e.style.animation = 'none'; });
+    var toSvg = svg.getScreenCTM().inverse(), vb = svg.viewBox.baseVal;
+    var faded = function (e, top) { for (var a = e; a && a !== top; a = a.parentNode) { var o = a.getAttribute && a.getAttribute('opacity'); if (o != null && +o < 0.5) return true; } return false; };
+    var shapes = [];
+    if (ents) ents.querySelectorAll('path,polygon,rect,ellipse,circle').forEach(function (e) {
+      var f = e.getAttribute('fill'), arm = e.classList.contains('ido-arm'); if (!arm && (!f || f === 'none' || e.getAttribute('fill-opacity') === '0')) return;
+      if (e.hasAttribute('data-cn') || e.getAttribute('marker-end') || e.closest('.ido-link') || e.closest('.ido-seq')) return;
+      if (e.getAttribute('stroke') === '#9fca7f' && e.getAttribute('fill-opacity') === '.85') return;
+      for (var a = e; a && a !== ents; a = a.parentNode) if (a.getAttribute('filter')) return;
+      if (faded(e, ents)) return;
+      var m = e.getScreenCTM(); if (!m) return; m = toSvg.multiply(m); var bb; try { bb = e.getBBox(); } catch (x) { return; }
+      var c = [[bb.x, bb.y], [bb.x + bb.width, bb.y + bb.height], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y]].map(function (q) { return new DOMPoint(q[0], q[1]).matrixTransform(m); });
+      shapes.push({ e: e, arm: arm, inv: m.inverse(), x0: Math.min.apply(0, c.map(function (q) { return q.x; })), x1: Math.max.apply(0, c.map(function (q) { return q.x; })), y0: Math.min.apply(0, c.map(function (q) { return q.y; })), y1: Math.max.apply(0, c.map(function (q) { return q.y; })) });
+    });
+    var pts = [];
+    svg.querySelectorAll('path.ido-link, path[data-cn], path[marker-end], path[marker-start]').forEach(function (p) {
+      if (p.getAttribute('stroke') === 'none' || faded(p, svg) || !p.getTotalLength) return;
+      if (p.closest('.ido-seq') && !p.getAttribute('marker-end') && !p.getAttribute('marker-start')) return;   // a lifeline: labels may cross it
+      var m = p.getScreenCTM(); if (!m) return; m = toSvg.multiply(m); var L = p.getTotalLength();
+      for (var l = 0; l <= L; l += 3) { var a = p.getPointAtLength(l); pts.push(new DOMPoint(a.x, a.y).matrixTransform(m)); }
+    });
+    var boxes = pills.map(function (p) {
+      var r = p.querySelector('rect'); if (!r || faded(p, svg)) return null; var m = toSvg.multiply(r.getScreenCTM()), bb = r.getBBox();
+      var a = new DOMPoint(bb.x, bb.y).matrixTransform(m), b = new DOMPoint(bb.x + bb.width, bb.y + bb.height).matrixTransform(m);
+      return { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) };
+    });
+    var GAP = 6, dxs = pills.map(function () { return 0; }), dys = pills.map(function () { return 0; });
+    // a list of cards (aligned on one edge or the centre, a step apart) opens up to the gap, about its middle
+    var spread = function (ax) {
+      var lo = ax ? 'x0' : 'y0', hi = ax ? 'x1' : 'y1', clo = ax ? 'y0' : 'x0', chi = ax ? 'y1' : 'x1', D = ax ? dxs : dys, used = {};
+      var same = function (a, b) { return ax ? Math.abs((a.y0 + a.y1) - (b.y0 + b.y1)) < 3 : (Math.abs(a.x0 - b.x0) < 2 || Math.abs(a.x1 - b.x1) < 2 || Math.abs((a.x0 + a.x1) - (b.x0 + b.x1)) < 3); };
+      boxes.forEach(function (B, i) {
+        if (!B || used[i]) return; var run = [i]; used[i] = 1;
+        for (var grew = true; grew;) { grew = false;
+          boxes.forEach(function (C, k) { if (!C || used[k]) return;
+            for (var r = 0; r < run.length; r++) { var A = boxes[run[r]], g = C[lo] > A[lo] ? C[lo] - A[hi] : A[lo] - C[hi];
+              if (same(A, C) && g > -3 && g < GAP && A[clo] < C[chi] && C[clo] < A[chi]) { run.push(k); used[k] = 1; grew = true; return; } } });
+        }
+        if (run.length < 2) return; run.sort(function (a, b) { return boxes[a][lo] - boxes[b][lo]; });
+        var sh = [0]; for (var r = 1; r < run.length; r++) { var g = boxes[run[r]][lo] - boxes[run[r - 1]][hi]; sh.push(sh[r - 1] + Math.max(0, GAP + .5 - g)); }
+        var mid = sh[sh.length - 1] / 2; run.forEach(function (k, r) { D[k] += sh[r] - mid; });
+      });
+    };
+    spread(0); spread(1);
+    var clash = function (i, dx, dy) {
+      var B = boxes[i], x0 = B.x0 + dx + 2, x1 = B.x1 + dx - 2, y0 = B.y0 + dy + 2, y1 = B.y1 + dy - 2, k, x, y, G2 = GAP - .25;
+      if (vb && vb.height && (B.y0 + dy < vb.y || B.y1 + dy > vb.y + vb.height || B.x0 + dx < vb.x || B.x1 + dx > vb.x + vb.width)) return true;
+      for (k = 0; k < boxes.length; k++) { var o = boxes[k]; if (k === i || !o) continue; var ox = dxs[k], oy = dys[k];
+        if (B.x0 + dx < o.x1 + ox + G2 && o.x0 + ox < B.x1 + dx + G2 && B.y0 + dy < o.y1 + oy + G2 && o.y0 + oy < B.y1 + dy + G2) return true; }
+      for (k = 0; k < pts.length; k++) { var q = pts[k]; if (q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1) return true; }
+      for (k = 0; k < shapes.length; k++) { var S = shapes[k]; if (S.x1 < x0 || S.x0 > x1 || S.y1 < y0 || S.y0 > y1) continue;
+        for (x = x0; x <= x1; x += 4) for (y = y0; y <= y1; y += 4) { try { var q2 = new DOMPoint(x, y).matrixTransform(S.inv); if (S.arm ? S.e.isPointInStroke(q2) : S.e.isPointInFill(q2)) return true; } catch (er) {} } }
+      return false;
+    };
+    boxes.forEach(function (B, i) {
+      if (!B) return; var bx = dxs[i], by = dys[i]; if (!clash(i, bx, by)) return;
+      for (var d = 2; d <= 40; d += 2) {
+        if (!clash(i, bx, by + d)) { dys[i] = by + d; return; } if (!clash(i, bx, by - d)) { dys[i] = by - d; return; }
+        if (!clash(i, bx + d, by)) { dxs[i] = bx + d; return; } if (!clash(i, bx - d, by)) { dxs[i] = bx - d; return; }
+      }
+    });
+    pop.forEach(function (e) { e.style.animation = ''; });
+    placed[h] = [dxs, dys]; apply(placed[h]);
+  }
+  g.route = route; g.hull = hull; g.pathAt = pathAt; g.snapEnds = snapEnds; g.placeLabels = placeLabels;
   g.pathMid = function (p) { return pathAt(p, .5); };
   g.under = function (o, extra) { return (o.r != null ? o.y + LH + o.r + 18 : o.y + o.a / 2 + o.t + 20) + (extra || 0); };  // y of a label pill under an object
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Render a House 3D video: headless Chrome draws each frame from time alone, ffmpeg encodes it.
-   usage: node render_iso.js SCENE_JS TIMELINE_JSON OUT_MP4 [--scenes=a,b] [--stills=DIR] [--jobs=4] [--theme=origin|clean|house]
+   usage: node render_iso.js SCENE_JS TIMELINE_JSON OUT_MP4 [--scenes=a,b] [--stills=DIR] [--jobs=4] [--theme=origin|clean|house] [--nocheck]
    1280 x 720 viewport at deviceScaleFactor 2 = 2560 x 1440, 30 fps, JPEG q92 frames, H.264 CRF 20 veryfast yuv420p +faststart.
    One file per scene, rendered in parallel, then joined with the concat demuxer (-c copy). */
 const fs = require('fs'), path = require('path'), os = require('os'), { spawn, execFileSync } = require('child_process');
@@ -47,7 +47,8 @@ html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:var(--pa
 .beat i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.6px solid var(--ink);background:${ORIGIN ? 'var(--accent)' : 'var(--green)'};font-size:13px}
 .big{position:absolute;left:0;right:0;text-align:center;font-weight:700;color:var(--ink);letter-spacing:-.3px}
 .brand{position:absolute;right:30px;bottom:22px;font-size:12px;font-weight:700;color:var(--muted)}
-</style></head><body><div id="f"><div id="c"></div><div class="beat" id="beat"></div><div id="big"></div><div class="brand">AI Engineer, from zero</div></div>
+.brand .z{font-style:normal;color:var(--ink);padding:0 2px;background:linear-gradient(transparent 56%,color-mix(in srgb,var(--accent,#F5B400) 45%,var(--paper)) 56%,color-mix(in srgb,var(--accent,#F5B400) 45%,var(--paper)) 94%,transparent 94%)}
+</style></head><body><div id="f"><div id="c"></div><div class="beat" id="beat"></div><div id="big"></div><div class="brand">AI Engineer, <i class="z">from zero</i></div></div>
 <script>${fs.readFileSync(path.join(SITE, 'bundle.js'), 'utf8')}</script>
 <script>${fs.readFileSync(path.join(SITE, 'library.js'), 'utf8')}</script>
 ${THEME === 'clean' ? `<script>IsoDiagram.materialStops.slab = ${JSON.stringify(CLEAN_SLAB)};</script>` : ''}
@@ -77,8 +78,32 @@ async function renderScene(browser, html, sc, idx, file) {
   process.stdout.write(`  scene ${idx + 1} ${sc.id}: ${n} frames\n`);
 }
 
+// The diagram check (owner rule, as for lesson stages): arrowheads clear of objects, no line under an object, label cards
+// spaced and clear. It draws each scene 1.2 s after every narration line starts, and at its busiest moment.
+async function checkDiagrams(browser) {
+  const page = await browser.newPage(); await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1 });
+  const html = path.join(os.tmpdir(), `iso-check-${process.pid}.html`); fs.writeFileSync(html, framePage());
+  await page.goto('file://' + html, { waitUntil: 'networkidle0' });
+  await page.evaluate(async (F) => { for (const w of [400, 500, 600, 700]) await document.fonts.load(w + ' 16px "' + F + '"'); window.setupMeasure(); }, FONT);
+  await page.evaluate(require('./diagcheck-lib'));
+  const bad = [];
+  for (const sc of TL.scenes) {
+    const ts = [...new Set([...(sc.lines || []).map(l => +(l.start + 1.2).toFixed(2)).filter(t => t < sc.end), await page.evaluate((id) => window.busiest(id), sc.id)])];
+    for (const t of ts) {
+      const r = await page.evaluate((t) => { window.draw(t); return window.diagCheck(document.querySelector('#c svg.ido-stage-svg') || document.querySelector('#c svg')); }, t);
+      r.forEach(x => bad.push(`${sc.id} @${t.toFixed(1)}s: ${x}`));
+    }
+  }
+  await page.close(); fs.unlinkSync(html);
+  const uniq = [...new Set(bad)];
+  console.log(uniq.length ? `diagram check: ${uniq.length} problems\n  ` + uniq.join('\n  ') : 'diagram check: clean');
+  return uniq.length === 0;
+}
+
 (async () => {
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--hide-scrollbars', '--font-render-hinting=none'] });
+  const ok = opt.nocheck != null || await checkDiagrams(browser);   // --nocheck skips it (never for a video that ships)
+  if (!ok && !opt.stills) { await browser.close(); console.error('STOP: fix the diagram problems before the render'); process.exit(1); }
   if (opt.stills) {  // check before the full render: the busiest moment of each scene, full size
     fs.mkdirSync(opt.stills, { recursive: true });
     const page = await browser.newPage(); await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 2 });
@@ -90,7 +115,7 @@ async function renderScene(browser, html, sc, idx, file) {
       await page.evaluate((t) => window.draw(t), t);
       await page.screenshot({ path: path.join(opt.stills, `${String(i + 1).padStart(2, '0')}-${sc.id}.jpg`), type: 'jpeg', quality: 88 });
     }
-    await browser.close(); console.log('stills ->', opt.stills); return;
+    await browser.close(); console.log('stills ->', opt.stills); if (!ok) process.exit(1); return;
   }
   const want = opt.scenes ? opt.scenes.split(',') : TL.scenes.map(s => s.id);
   const work = TL.scenes.map((s, i) => [s, i]).filter(([s]) => want.includes(s.id));

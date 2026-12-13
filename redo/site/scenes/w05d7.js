@@ -32,10 +32,10 @@
       nodes: [{ id: 'q', kind: 'end', x: -290, y: -150, text: b < 2 ? 'Who won the 1998 World Cup?' : 'Does Acme BillPay accept Bitcoin?', mat: 'orange', maxW: 220 },
         { id: 'pass', kind: 'ask', x: -290, y: -60, text: 'A chunk above MIN_SCORE?' },
         { id: 'code', kind: 'end', x: -290, y: 60, text: 'Code refuses: no model call', mat: 'green', maxW: 200 },
-        { id: 'read', kind: 'step', x: -60, y: -60, text: 'The model reads the blocks', mat: 'blue' },
-        { id: 'ans', kind: 'ask', x: 135, y: -60, text: 'Answer in the blocks?' },
-        { id: 'same', kind: 'end', x: 135, y: 60, text: 'The model: the same refusal sentence', mat: 'green' },
-        { id: 'reply', kind: 'end', x: 345, y: -60, text: 'A reply that cites [n]', mat: 'blue', maxW: 200 }],
+        { id: 'read', kind: 'step', x: -70, y: -60, text: 'The model reads the blocks', mat: 'blue', maxW: 130 },
+        { id: 'ans', kind: 'ask', x: 150, y: -60, text: 'Answer in the blocks?' },
+        { id: 'same', kind: 'end', x: 150, y: 60, text: 'The model: the same refusal sentence', mat: 'green' },
+        { id: 'reply', kind: 'end', x: 370, y: -60, text: 'A reply that cites [n]', mat: 'blue', maxW: 170 }],
       edges: [{ from: 'q', to: 'pass' }, { from: 'pass', to: 'code', label: 'no' }, { from: 'pass', to: 'read', label: 'yes' },
         { from: 'read', to: 'ans' }, { from: 'ans', to: 'same', label: 'no' }, { from: 'ans', to: 'reply', label: 'yes' }],
       upto: [0, 1, 2, 5][b], hot: [['pass'], ['code'], ['read'], ['ans', 'same']][b],
@@ -44,7 +44,7 @@
     if (b < 2) over += flatNote(b, 0, -20, -150, 'all scores below 0.5', 'danger');
     if (b === 1) over += flatNote(b, 1, -290, 120, 'cheap and certain', 'mint');
     if (b >= 2) over += flatNote(b, 2, -20, -150, 'a near miss: some chunks pass', 'sand');
-    if (b === 3) over += flatNote(b, 3, 135, 125, 'the same sentence as the code refusal', 'mint');
+    if (b === 3) over += flatNote(b, 3, 150, 125, 'the same sentence as the code refusal', 'mint');
     if (b === 0) flatGo(pk, anims, 'fc0', 'q0', 'req');
     if (b === 1) { flatGo(pk, anims, 'fc0', 'q0', 'req', { duration: 700 }); flatGo(pk, anims, 'fc1', 'q1', 'req', { delay: 700 }); }
     if (b === 2) { flatGo(pk, anims, 'fc0', 'q0', 'req', { duration: 700 }); flatGo(pk, anims, 'fc2', 'c2', 'mine', { delay: 700 }); }

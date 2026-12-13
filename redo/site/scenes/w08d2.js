@@ -9,7 +9,7 @@
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
     app: G.app(28, -14), user: G.person(168, -84), llm: G.model(168, 56),
-    gate: G.gate(-42, 21), tool: G.tool(-112, 56), db: G.dot(-224, 0, 34)
+    gate: G.gate(-70, 35), tool: G.tool(-140, 70), db: G.dot(-252, 14, 34)
   };
   // free cells for notes and bubbles (the same cells as w08d1, checked against every outline)
   var C = 28, LX = C - 272, RX = C + 272;

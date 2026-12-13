@@ -217,7 +217,7 @@
   // Their size and weight are two numbers of the page too: --dfs (1 is 100%) and --dtw (the weight of a note; a name tag is 200 more).
   function cssNum(n, d) { var v = parseFloat(cssVar(n, '')); return v === v ? v : d; }
   function labelScale() { return cssNum('--dfs', 1); }
-  function labelFont() { return Math.min(900, cssNum('--dtw', 400) + 200) + ' ' + (12.5 * labelScale()) + 'px ' + cssVar('--font-diagram', '"Atkinson Hyperlegible Next", system-ui, sans-serif'); }
+  function labelFont() { return Math.min(900, cssNum('--dtw', 400) + 200) + ' ' + (12.5 * labelScale()) + 'px ' + cssVar('--font-diagram', '"Inter", system-ui, sans-serif'); }
 
   // Every text in a figure uses one font: --font-diagram. Also quoted code and prompts.
   // A name tag: paper fill, ink hairline, square-ish corners. tone: plain | accent | quiet | bad | good

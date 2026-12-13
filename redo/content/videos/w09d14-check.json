@@ -1,0 +1,98 @@
+{
+ "slug": "w09d14-check",
+ "title": "Check the whole plan before the first step runs",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A planner model writes a plan with four steps. Your runner takes it, and starts.",
+    "But the fourth step is wrong.",
+    "When do you want to find out? At step four, or before step one? Make a guess before we look."
+   ]
+  },
+  {
+   "id": "late",
+   "beat": "FAMILIAR + PAIN",
+   "lines": [
+    "Picture the bill-pay helper on a busy morning. A user asks it to pay the City Power bill.",
+    "The planner writes four steps. Find the bill. Read the balance. Propose the payment. Tell the user.",
+    "The runner starts at the top. Find runs, balance runs, and propose writes a payment request.",
+    "Then the notify step reads a request number from a step called approve. The plan has no such step.",
+    "So the run fails at the last step. The payment request stays behind, and the user hears nothing."
+   ]
+  },
+  {
+   "id": "obvious",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "So the obvious fix is a check for each step, just before that step runs.",
+    "In the lesson on agent patterns, each step got that check: a real tool, the right arguments, and an amount under the limit.",
+    "That check catches the bad step. But it catches it at step four, after step three changed data.",
+    "This problem lives between the steps, in what one step hands to the next. So check the whole plan, before the first step."
+   ]
+  },
+  {
+   "id": "flight",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a flight plan. The pilot files it before takeoff.",
+    "On the ground, the controller checks it. Does each waypoint exist? Does the route loop? Does the fuel cover the trip?",
+    "Nobody checks the fuel over the ocean. Map it: the flight plan is your plan, the waypoints are steps, and the fuel is your budget.",
+    "The picture breaks at one point. A trained pilot writes a flight plan. A model writes yours, and it can name a step that does not exist, with full confidence."
+   ]
+  },
+  {
+   "id": "graph",
+   "beat": "SHOW",
+   "lines": [
+    "So how does code check a plan? Look at the arguments of each step.",
+    "Some arguments are plain values. Others are references to a value from somewhere else.",
+    "Find and balance read the user from the plan inputs. Propose reads the bill from find, and the balance from balance.",
+    "Notify reads the request number from propose. Each reference is an arrow, and together, the arrows make a graph."
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "PREDICT + SHOW",
+   "lines": [
+    "Now a twist. The model wrote notify at the top of the file, before the step that it reads from.",
+    "Is that plan broken? Pause, and make a guess.",
+    "No. A step can read from a step that comes later in the file. That is a forward dependency, and it is valid.",
+    "The checker takes the first step whose sources are all done, adds it to the order, and repeats. Find, balance, propose, and then notify.",
+    "Its formal name is a topological sort. GitHub Actions orders its jobs the same way, from the jobs that each job needs."
+   ]
+  },
+  {
+   "id": "four",
+   "beat": "NAME",
+   "lines": [
+    "Some plans have no good order at all, and some must never start. The checker stops four kinds.",
+    "First, a cycle, where balance waits for notify, notify waits for propose, and propose waits for balance.",
+    "Second, an unknown step or worker. Third, an unbound input, such as a phone number that the plan never gives.",
+    "And fourth, excess cost. The top costs of the workers add up to six cents, and the budget is five."
+   ]
+  },
+  {
+   "id": "reject",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The checker does not stop at the first problem. It collects every problem into one rejection.",
+    "The cycle message names the whole circle, so the planner knows what to fix.",
+    "The planner gets the full list, and it can fix all of it in one try.",
+    "And the list of workers that ran is empty. That empty list is the point of the check."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, when do you want to find out that step four is wrong? Before step one runs.",
+    "References make the plan a graph, and the graph sets the order. The written order does not count.",
+    "Reject the whole plan at once, before any worker runs.",
+    "Next, a plan that passes every check, and still hangs."
+   ]
+  }
+ ]
+}

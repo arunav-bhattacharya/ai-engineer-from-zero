@@ -19,12 +19,26 @@ bash redo/pipeline/golive.sh --dry "${ARGS[@]}" 2>&1 | grep -v '@\|ALLOWED' | gr
 LIVE=$(ls web/redo | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$')
 echo "live pages: $(echo "$LIVE" | wc -l | tr -d ' ')"
 
-echo "== text check (new lessons and a sample)"
-T=$(node redo/pipeline/textcheck.js "${NEW[@]}" 2>&1 | tail -n 400); echo "$T"
-[ "$(echo "$T" | grep -c 'all text inside$')" = ${#NEW[@]} ] || stop "text check"
+# Check only what can have changed since the last go-live (FULL=1 checks every given lesson):
+# - the diagram engine (bundle.js, library.js, style.js measure) changed: every given lesson's diagrams
+# - otherwise: the lessons whose own content, scene or video changed, plus a spread of samples. A CSS or font change
+#   moves every lesson the same way, so the samples catch it; the phone check below still opens every page then.
+LASTGL=$(git log -1 --format=%H --grep='^Go live' --grep='^Rebuild every live page' HEAD)  # a rebuild phone-checks every page too
+if [ "${FULL:-0}" = 1 ] || [ -z "$LASTGL" ] || ! git diff --quiet "$LASTGL" HEAD -- redo/site/bundle.js redo/site/library.js redo/site/style.js; then
+  CHK=("${NEW[@]}"); echo "== diagram checks: every given lesson (${#CHK[@]})"
+else
+  CHK=(); for L in "${NEW[@]}"; do
+    git diff --quiet "$LASTGL" HEAD -- "redo/content/$L.json" "redo/content/$L.tour.json" "redo/content/$L.narration.json" "redo/site/scenes/$L.js" $(ls redo/content/videos/$L-*.json redo/videos/$L-* 2>/dev/null) || CHK+=("$L")
+  done
+  for L in w00 w00s w03d1 w07d1 w11d1 w14d7; do [[ " ${NEW[*]} " == *" $L "* && " ${CHK[*]} " != *" $L "* ]] && CHK+=("$L"); done
+  echo "== diagram checks: ${#CHK[@]} lessons (changed since ${LASTGL:0:8}, plus samples): ${CHK[*]}"
+fi
+
+echo "== text check"
+T=$(node redo/pipeline/textcheck.js "${CHK[@]}" 2>&1 | tail -n 400); echo "$T"
+[ "$(echo "$T" | grep -c 'all text inside$')" = ${#CHK[@]} ] || stop "text check"
 
 # every live page only when the frame or the page builder changed since the last go-live (or FULL=1)
-LASTGL=$(git log -1 --format=%H --grep='^Go live' --grep='^Rebuild every live page' HEAD)  # a rebuild phone-checks every page too
 if [ "${FULL:-0}" = 1 ] || [ -z "$LASTGL" ] || ! git diff --quiet "$LASTGL" HEAD -- redo/site redo/pipeline/golive.sh redo/pipeline/lesson.py redo/pipeline/landing.py; then
   PC=$LIVE; echo "== phone check (every live page: the frame or builder changed)"
 else
@@ -34,9 +48,21 @@ P=$(node redo/pipeline/phonecheck.js $PC 2>&1); echo "$P" | grep -v ' fits ' | h
 echo "fits: $(echo "$P" | grep -c ' fits ')"
 echo "$P" | grep -q OVERFLOW && stop "phone overflow"
 
-echo "== bounds (new lessons)"
-B=$(node redo/pipeline/bounds.js "${NEW[@]}" 2>&1 | tail -n 400); echo "$B"
-[ "$(echo "$B" | grep -c ' all inside$')" = ${#NEW[@]} ] || stop "bounds"
+echo "== bounds"
+B=$(node redo/pipeline/bounds.js "${CHK[@]}" 2>&1 | tail -n 400); echo "$B"
+[ "$(echo "$B" | grep -c ' all inside$')" = ${#CHK[@]} ] || stop "bounds"
+# The diagram check (owner rule): only diagrams that were created or changed. A lesson's diagram changed when its scene
+# or its tour (the beats the scene draws) changed, or it was never live; when the drawing code (bundle.js, library.js)
+# changed, every diagram changed with it.
+if [ -z "$LASTGL" ] || ! git diff --quiet "$LASTGL" HEAD -- redo/site/bundle.js redo/site/library.js; then DCHK=("${NEW[@]}")
+else DCHK=(); for L in "${NEW[@]}"; do
+  if ! git cat-file -e "HEAD:web/redo/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/site/scenes/$L.js" "redo/content/$L.tour.json"; then DCHK+=("$L"); fi
+done; fi
+if [ ${#DCHK[@]} -gt 0 ]; then
+  echo "== diagrams created or changed (${#DCHK[@]}): arrowheads, lines, label spacing on every beat"
+  H=$(node redo/pipeline/diagcheck.js "${DCHK[@]}" 2>&1 | tail -n 400); echo "$H"
+  [ "$(echo "$H" | grep -c ' diagrams clean$')" = ${#DCHK[@]} ] || stop "diagram check"
+else echo "== no diagram was created or changed: diagram check skipped"; fi
 
 echo "== dashes in the new lessons' text"
 # count real en and em dashes (U+2013, U+2014); a byte grep in this locale also matches other characters that start with byte e2

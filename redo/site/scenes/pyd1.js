@@ -11,8 +11,8 @@
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var O = {
     py: G.app(-84, -14), you: G.person(56, -84), file: G.docs(-224, -84),
-    fn: G.tool(84, 70), bill: G.receipt(56, 56), or: G.signpost(28, 42), keep: G.receipt(140, -14), dflt: G.coins(140, 98, 1),
-    loop: G.conveyor(56, 56, 6, 'U'), gate: G.gate(14, 35)
+    fn: G.tool(112, 84), bill: G.receipt(56, 56), or: G.signpost(28, 42), keep: G.receipt(140, -14), dflt: G.coins(140, 98, 1),
+    loop: G.conveyor(56, 56, 6, 'U'), gate: G.gate(28, 42)
   };
   var CX = -20, LX = CX - 270, RX = CX + 270, MID = [-40, -10, 20], HIGH = [-140, -112, -84], ROWS = [-160, -132, 112, 140];
   var NAMES = { py: 'Your code (Python)', you: 'You', file: 'late_fee.py', fn: 'late_fee()', bill: 'Asha’s bill', or: 'fee or 25',
@@ -58,7 +58,7 @@
     var ents = (show.file ? D.Docs({ x: O.file.x, y: O.file.y, highlight: hi.file }) : '') +
       D.App({ x: O.py.x, y: O.py.y, highlight: hi.py }) +
       (show.you ? D.Person({ x: O.you.x, y: O.you.y, role: 'engineer', face: 'left', highlight: hi.you }) : '') +
-      (guard ? D.Gate({ x: O.gate.x, y: O.gate.y, state: 'closed', highlight: true }) : '') +
+      (guard ? D.Gate({ x: O.gate.x, y: O.gate.y, arm: '-V', state: 'closed', highlight: true }) : '') +
       (show.fn ? D.Tool({ x: O.fn.x, y: O.fn.y, highlight: hi.fn }) : '') +
       (show.bill ? D.Receipt({ x: O.bill.x, y: O.bill.y, lines: 3, total: at(3) ? '$0.30' : '$84.20', highlight: hi.bill }) : '') +
       (show.keep ? D.Receipt({ x: O.keep.x, y: O.keep.y, lines: 2, total: '$0.00', highlight: hi.keep }) : '') +

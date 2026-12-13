@@ -15,7 +15,7 @@
   var html = document.documentElement, fns = [], started = false, D = null;
   var O = window.OriginStyle;
   function emit(what) { fns.forEach(function (f) { try { f(what); } catch (e) { if (window.console) console.error(e); } }); }
-  var cur = function () { return O ? O.get() : { diagram: 'Atkinson Hyperlegible Next', dweight: 400 }; };
+  var cur = function () { return O ? O.get() : { diagram: 'Inter', dweight: 400 }; };
   var stack = function (name) { return O ? O.stack(name) : '"' + name + '", system-ui, sans-serif'; };
 
   // The weight of a stage pill: 500 (ds.css), moved by the diagram weight. --diagram-bold carries the same move to the SVG text.
@@ -26,7 +26,7 @@
   }
   var mctx = document.createElement('canvas').getContext('2d');
   function measure(t) {
-    var c = cur(); mctx.font = Math.max(100, Math.min(900, 500 + (c.dweight - 400))) + ' 10.5px ' + stack(c.diagram);
+    var c = cur(); mctx.font = Math.max(100, Math.min(900, 600 + (c.dweight - 400))) + ' 10.5px ' + stack(c.diagram);   // labels draw at 600 (ds.css)
     return mctx.measureText(t).width;
   }
   // The plain slab of the stage objects: Origin's stone (ground, neutral), lightest first

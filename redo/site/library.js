@@ -295,10 +295,14 @@
     if (o.highlight) s += ring(x, y + 34, 22, 22);
     s += prism(x, y + 26, 12, 12, 4, 'slab', { sdy: 3 });                     // the base, on the floor
     s += prism(x, y, 5, 5, 26, o.mat || 'blue', { shadow: false, sw: 1.4 });  // the post
-    var p0 = Q(x, y + 7, 6, 0), p1 = open ? [p0[0] + 9, p0[1] - 36] : Q(x, y + 7, 46, 0);
-    var arm = 'M' + P(p0) + ' L' + P(p1);
-    s += '<path d="' + arm + '" stroke="' + INK + '" stroke-width="6.4" stroke-linecap="round"/><path d="' + arm + '" stroke="#fffdf8" stroke-width="4" stroke-linecap="round"/>' +
-      '<path d="' + arm + '" stroke="#e5534b" stroke-width="4" stroke-dasharray="5 5" stroke-dashoffset="2"/>';
+    // arm: the axis the closed arm lies on ('U' down-right, '-V' down-left, toward the reader). Lay it across the road,
+    // never along a link to or from the gate, or the arm hides that link's arrowhead.
+    var ax = o.arm || 'U', sg = ax.charAt(0) === '-' ? -1 : 1, onV = ax.slice(-1) === 'V';
+    var off = function (d) { return onV ? Q(x, y + 7, 0, sg * d) : Q(x, y + 7, sg * d, 0); };
+    var p0 = off(6), p1 = open ? [p0[0] + 9, p0[1] - 36] : off(46);
+    var arm = 'M' + P(p0) + ' L' + P(p1), ac = open ? '' : ' class="ido-arm"' + (o.arm ? '' : ' data-gx="' + n(x) + '" data-gy="' + n(y + 7) + '"');   // Stage turns an unset arm off a link
+    s += '<path' + ac + ' d="' + arm + '" stroke="' + INK + '" stroke-width="6.4" stroke-linecap="round"/><path' + ac + ' d="' + arm + '" stroke="#fffdf8" stroke-width="4" stroke-linecap="round"/>' +
+      '<path' + ac + ' d="' + arm + '" stroke="#e5534b" stroke-width="4" stroke-dasharray="5 5" stroke-dashoffset="2"/>';
     s += '<circle cx="' + n(x) + '" cy="' + n(y - 4) + '" r="3.6" fill="' + (open ? '#7fc278' : '#e5534b') + '" stroke="' + INK + '" stroke-width="1.2"/>' +
       '<circle cx="' + n(x - 1) + '" cy="' + n(y - 5.2) + '" r="1" fill="#fff" opacity=".8"/>';
     return wrapG('ido-gate' + (open ? ' ido-gate--open' : ''), s, o);
@@ -1275,11 +1279,10 @@
   }
   function badge(cx, cy, k, o) {
     o = o || {}; var r = o.r || 8.5;
-    return '<circle cx="' + n(cx) + '" cy="' + n(cy + 1.8) + '" r="' + r + '" fill="#1c1a17"/>' +
-      '<circle cx="' + n(cx) + '" cy="' + n(cy) + '" r="' + r + '" fill="' + (o.fill || '#fbf6ef') + '" stroke="' + INK + '" stroke-width="1.3"/>' +
+    return '<circle cx="' + n(cx) + '" cy="' + n(cy) + '" r="' + r + '" fill="' + (o.fill || '#fbf6ef') + '" stroke="' + INK + '" stroke-width="1.3"/>' +
       '<text x="' + n(cx) + '" y="' + n(cy + r * 0.4) + '" class="ido-t-count" text-anchor="middle" font-size="' + n(r * 1.12) + '" font-weight="700" fill="' + (o.ink || INK) + '">' + esc(k) + '</text>';
   }
-  var pillW = function (t) { return textW(t) + 18; };
+  var pillW = function (t) { return textW(t) * 11.5 / 10.5 + 16; };   // as Pill: 11.5 px text, 8 px each side
 
   // ---- Sequence: who says what, and when ----
   // o = { x (centre), y (top), w, row, actors: [{ id, name, mat }], msgs: [{ from, to, text, reply }],

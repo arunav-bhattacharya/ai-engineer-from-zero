@@ -6,7 +6,7 @@ usage: python3 redo/pipeline/lesson.py LID STAGE [STAGE ...] [--voices=algieba] 
                    so a lesson that gets a new video does not render its live videos again
   --styles=iso     render House 3D only, no Manim (default: iso,manim)
   --styles=manim   render Manim only; the House 3D video and poster stay as they are
-  --theme=origin   stills and render pass it to render_iso.js (origin, clean or house; default: the scene's font decides)
+  --theme=origin   estills, stills and render pass it to render_iso.js (origin, clean or house; default: the scene's font decides)
 
 Sources (written by hand, per the isometric-lesson-diagrams skill):
   redo/content/LID.json             the lesson (content/v2 schema plus an "iso" block)
@@ -266,7 +266,7 @@ def estills():
             t += 1.2; sc.append({"id": scn["id"], "beat": scn.get("beat", ""), "start": round(st, 2), "end": round(t, 2), "lines": L})
         tl = WORK / f"{v.stem}.est.timeline.json"
         json.dump({"slug": V["slug"], "title": V["title"], "duration": round(t, 2), "scenes": sc}, open(tl, "w"), indent=1)
-        run(["node", HERE / "render_iso.js", REPO / f"redo/videos/{v.stem}.iso.js", tl, WORK / "est.mp4", f"--stills={WORK / 'est-stills' / v.stem}"], env=env)
+        run(["node", HERE / "render_iso.js", REPO / f"redo/videos/{v.stem}.iso.js", tl, WORK / "est.mp4", f"--stills={WORK / 'est-stills' / v.stem}", *THEME], env=env)
 
 
 def publish():
