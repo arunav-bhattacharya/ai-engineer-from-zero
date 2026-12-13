@@ -20,6 +20,7 @@ import html, json, pathlib
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WEB, SITE = REPO / "web", REPO / "redo/site"
+SPJ = json.load(open(SITE / "sitepages.json"))   # the footer links and the site-wide "Facts checked" month (sitepages.py)
 C = json.loads((REPO / "redo/course.json").read_text())
 LIVE = {p.name for p in (WEB / "redo").iterdir() if (p / "index.html").exists()}
 
@@ -592,7 +593,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
   </section>
 </main>
 <footer>
-  <a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · built with the Isometric Lesson Diagrams design system
+  <a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · <a href="{SPJ["ask"]}">Ask a question</a> · Facts checked: {e(SPJ["facts_checked"])}
 </footer>
 <script>{HERO_JS}</script>
 <script>{(SITE / "search.js").read_text()}</script>

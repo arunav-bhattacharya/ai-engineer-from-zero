@@ -122,13 +122,28 @@ FS_BTN = ('<button class="ido-ctl vid__fs" aria-label="Full screen" title="Full 
           'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>')
 # captions on or off, for every video at once (app.js keeps every CC button in step with the choice)
 CC_BTN = '<button class="ido-ctl vid__cc" data-cc aria-pressed="true" aria-label="Captions" title="Captions (C)">CC</button>'
+def vtt_time(t):
+    ms = int(round(t * 1000)); h, ms = divmod(ms, 3600000); m, ms = divmod(ms, 60000); sec, ms = divmod(ms, 1000)
+    return f"{h:02d}:{m:02d}:{sec:02d}.{ms:03d}"
+def vtt(cues):
+    """WebVTT captions from a video's cues ([start, end, text]); the page's own captions use the same cues (task 4.8)."""
+    return "WEBVTT\n\n" + "".join(f"{i}\n{vtt_time(a)} --> {vtt_time(b)}\n{esc(t, quote=False)}\n\n" for i, (a, b, t) in enumerate(cues, 1))
+def transcript(cues):
+    """The video's words as text under it, one paragraph per narration line (a pause of 0.9 s or more starts a new one)."""
+    paras, last = [], None
+    for a, b, t in cues:
+        if last is None or a - last >= 0.9: paras.append([])
+        paras[-1].append(t); last = b
+    body = "".join(f"<p>{esc(' '.join(p))}</p>" for p in paras)
+    return f'<details class="vidcard__tx"><summary>Transcript</summary><div class="vidcard__txb">{body}</div></details>' if paras else ""
 def video_block(v):
     sid = "vid-" + v["slug"]
     rate = "".join(f'<button data-rate="{r}" aria-pressed="{str(r == 1).lower()}">{n}</button>' for r, n in ((0.85, "Slow"), (1, "Medium"), (1.2, "Fast")))
     return (f'<section class="vidcard ido-card" id="v-{v["slug"]}"><div class="vidcard__head"><b>{esc(v["title"])}</b><div class="vidcard__tags">'
             f'<span class="ido-tag ido-tag--mint vidcard__done" hidden>{CHECK}Watched</span><span class="ido-tag ido-tag--violet">Video · {MEDIA["vlen"][v["slug"]]}</span></div></div>'
             f'<div class="vid" data-topic="{v["slug"]}"><div class="vid__frame"><video id="{sid}" controls preload="metadata" playsinline></video><div class="vid__cap" aria-live="off"></div></div><audio preload="auto"></audio>'
-            f'<div class="vid__meta"><div></div><div class="vid__tools">{CC_BTN}<div class="vid__rate" data-for="{sid}"><div class="seg" role="group" aria-label="Playback speed">{rate}</div></div>{FS_BTN}</div></div></div></section>')
+            f'<div class="vid__meta"><div></div><div class="vid__tools">{CC_BTN}<div class="vid__rate" data-for="{sid}"><div class="seg" role="group" aria-label="Playback speed">{rate}</div></div>{FS_BTN}</div></div></div>'
+            f'{transcript(MEDIA.get("cues", {}).get(v["slug"], []))}</section>')
 
 n = len(X["sections"])
 body, toc = [], [("stage", "•", "Lesson diagram", None)]
@@ -378,6 +393,19 @@ def lnav_end(lid, built):
                    f'<span class="pager__title"><span class="pager__num">{NUM[o]}</span><span>{esc(ltitle(o))}</span></span></a>')
     return f'<nav class="pager" aria-label="Previous and next lesson">{"".join(out)}</nav>'
 
+# The end of the lesson (decisions D4, D6): when its facts were last checked (month and year only, never in the lesson text),
+# a link to the problem form on the public labs repository with this lesson filled in, and the question forum. Under the
+# page: About and the corrections log. The words and links come from redo/site/sitepages.json (also used by sitepages.py).
+SP = json.load(open(SITE / "sitepages.json"))
+def end_meta(lid):
+    from urllib.parse import quote
+    name = f"Lesson {NUM[lid]}: {ltitle(lid)}"
+    rep = SP["report"] + "&title=" + quote(name) + "&lesson=" + quote(f"{name} ({SP['site']}/redo/{lid}/)")
+    return (f'<p class="endcard__meta">Facts checked: {esc(SP["lessons_checked"].get(lid, SP["facts_checked"]))}'
+            f' · <a href="{esc(rep)}" rel="noopener">Report a problem</a> · <a href="{esc(SP["ask"])}" rel="noopener">Ask a question</a></p>')
+LFOOT = ('<footer class="lfoot"><a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · '
+         '<a href="/">AI Engineer, <span class="afz-zero">from zero</span></a></footer>')
+
 ex = (SITE.parent.parent / "redo/site/shell.html").read_text()
 # The Style menu's markup is shared with the landing page (stylepop.html); a lesson page adds its Audio and video section.
 STYLE_AV = '  <div class="o-av" id="styleAV" hidden><div id="vOpts"></div></div>'
@@ -394,7 +422,7 @@ page = (ex.replace("</head>", RELS + "</head>", 1).replace("{{TITLE}}", esc(X["t
           .replace("{{STYLEPOP}}", (SITE / "stylepop.html").read_text().rstrip("\n").replace("{{STYLE_AV}}", STYLE_AV))
           .replace("{{CSS}}", "\n".join((SITE / f).read_text() for f in ("ds.css", "style.css", "lesson.css", "origin.css", "origin-site.css")))
           .replace("{{ORIGIN_STYLE}}", ORIGIN_BOOT + (SITE / "origin-style.js").read_text()).replace("{{LESSON_OF}}", LESSON_OF)
-          .replace("{{NAV}}", "".join(navh)).replace("{{LNAV_TOP}}", lnav_top(X["id"], built)).replace("{{LNAV_END}}", lnav_end(X["id"], built)).replace("{{BODY}}", lids("\n".join(body))).replace("{{LISTEN}}", listen).replace("{{TOC}}", tocs)
+          .replace("{{NAV}}", "".join(navh)).replace("{{LNAV_TOP}}", lnav_top(X["id"], built)).replace("{{LNAV_END}}", lnav_end(X["id"], built)).replace("{{ENDMETA}}", end_meta(X["id"])).replace("{{LFOOT}}", LFOOT).replace("{{BODY}}", lids("\n".join(body))).replace("{{LISTEN}}", listen).replace("{{TOC}}", tocs)
           .replace("{{BUNDLE}}", (SITE / "bundle.js").read_text() + "\n" + (SITE / "library.js").read_text())
           .replace("{{SCENE}}", (SITE / f"scenes/{X['id']}.js").read_text())
           .replace("{{DATA}}", "window.LESSON_META = " + json.dumps(META, ensure_ascii=False) + ";\nwindow.LESSON_MEDIA = " + json.dumps(MEDIA, ensure_ascii=False).replace("</", "<\\/") + ";")
@@ -404,4 +432,6 @@ page = (ex.replace("</head>", RELS + "</head>", 1).replace("{{TITLE}}", esc(X["t
           .replace("{{HIGHLIGHT}}", (SITE / "highlight.js").read_text()))
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / "index.html").write_text(page)
+for _slug, _cues in (MEDIA.get("cues") or {}).items():   # native caption tracks, next to the videos
+    if _cues and (OUT / "video").is_dir(): (OUT / "video" / f"{_slug}.vtt").write_text(vtt(_cues))
 print("wrote", OUT / "index.html", len(page) // 1024, "KB")

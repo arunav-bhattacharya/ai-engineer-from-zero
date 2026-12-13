@@ -4,6 +4,8 @@
 // Old links still work: the retired course app (/app, /index.html, /#LID) and /home go to / (the landing page sends a
 // lesson id in the hash on to /redo/LID/), and the old sign-in page (/login?next=PATH) goes on to PATH.
 // The worker runs first for every request (wrangler.jsonc), so that it can answer Range requests for the media.
+// A missing address gets web/404.html with the status 404 (wrangler.jsonc not_found_handling "404-page"); the site pages
+// /about/ and /corrections/ are plain assets, built by redo/pipeline/sitepages.py.
 const withCache = (res, cc) => { const out = new Response(res.body, res); out.headers.set("cache-control", cc); return out; };
 // Static assets answer a Range request with the whole file (200), so an <audio> or <video> element cannot seek inside a
 // file: each resync stalls and restarts it (the score stuttered under clean narration, which is fetched whole). This answers

@@ -362,9 +362,19 @@
     function drift() { if (P.mode !== 'web' || !P.anchor || v.paused || !AC) return; var exp = P.anchor.vt + (AC.currentTime - P.anchor.wall) * P.anchor.r; if (Math.abs(v.currentTime - exp) > 0.35) schedule(); }
     function showCap() {
       var t = v.currentTime, c = '';
-      if (vopt.caps === 'on' && P.item) (P.item.cues || []).some(function (q) { if (t >= q[0] && t < q[1]) { c = q[2]; return true; } return q[0] > t; });
+      if (vopt.caps === 'on' && P.item && !nativeShowing()) (P.item.cues || []).some(function (q) { if (t >= q[0] && t < q[1]) { c = q[2]; return true; } return q[0] > t; });
       if (P.capText !== c) { P.capText = c; P.cap.innerHTML = c ? '<span>' + c + '</span>' : ''; }
     }
+    // Native captions (task 4.8): each video has a WebVTT track (video/SLUG.vtt, written by build_page.py from the same cues).
+    // The page draws its own captions over the video; the native track shows only in the browser's own full screen (where
+    // the page captions cannot show), or when the reader picks it in the browser's captions menu. The page captions step
+    // aside while a native track shows, so a line never shows twice.
+    function nativeShowing() { return [].some.call(v.textTracks || [], function (t) { return t.mode === 'showing'; }); }
+    function nativeFs() { return document.fullscreenElement === v || document.webkitFullscreenElement === v || !!v.webkitDisplayingFullscreen; }
+    function nativeCaps() { var tr = v.querySelector('track'); if (tr && tr.track) tr.track.mode = nativeFs() && vopt.caps === 'on' ? 'showing' : 'hidden'; showCap(); }
+    P.nativeCaps = nativeCaps;
+    ['webkitbeginfullscreen', 'webkitendfullscreen'].forEach(function (ev) { v.addEventListener(ev, nativeCaps); });
+    if (v.textTracks && v.textTracks.addEventListener) v.textTracks.addEventListener('change', showCap);
     function tick() { showCap(); if (!v.paused && !v.ended) requestAnimationFrame(tick); }
     seenWatch(v);   // progress: added first, so it sees the end of a video before the playlist moves on
     v.addEventListener('play', function () { hush('video', v); schedule(); scSync(true); tick(); });
@@ -386,6 +396,9 @@
         stopAll(); v.pause(); v.setAttribute('poster', it.base + 'video/' + it.slug + '-' + st.file + '.jpg' + vq(it.base)); v.setAttribute('src', vs);
         v.addEventListener('loadedmetadata', function f() { v.removeEventListener('loadedmetadata', f); if (t > 0) v.currentTime = Math.min(t, (v.duration || t + 1) - 0.5); if (was) v.play(); });
       } else if (t0 != null) { v.currentTime = t0; if (was) v.play(); }
+      var ts = it.base + 'video/' + it.slug + '.vtt' + vq(it.base), tr = v.querySelector('track');
+      if (!tr) { tr = document.createElement('track'); tr.kind = 'captions'; tr.srclang = 'en'; tr.label = 'English'; v.appendChild(tr); }
+      if (tr.getAttribute('src') !== ts) { tr.setAttribute('src', ts); nativeCaps(); }
       if (P.src !== as) { P.src = as; if (P.mode === 'el') { a.setAttribute('src', as); a.load(); } if (!v.paused) schedule(); }
       scSync(false); showCap();
     };
@@ -412,7 +425,9 @@
   // Captions: one choice for every video, set with the CC button under each video (and in the full-screen bar) or the C key
   var ccBtns = [].slice.call(document.querySelectorAll('[data-cc]'));
   function capsUI() { ccBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(vopt.caps === 'on')); }); }
-  function setCaps(on) { vopt.caps = on ? 'on' : 'off'; store.set('afz-vopts', vopt); capsUI(); refreshAll(); }
+  function setCaps(on) { vopt.caps = on ? 'on' : 'off'; store.set('afz-vopts', vopt); capsUI(); refreshAll(); allPlayers().forEach(function (P) { P.nativeCaps(); }); }
+  function allPlayers() { return players.concat(thP ? [thP] : []); }
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) { document.addEventListener(ev, function () { allPlayers().forEach(function (P) { P.nativeCaps(); }); }); });
   ccBtns.forEach(function (b) { b.onclick = function () { setCaps(vopt.caps !== 'on'); }; });
   // Speed buttons under each video. They show the video's speed, also after the browser's own menu or a new source changes it.
   function setRate(v, r) { v.defaultPlaybackRate = r; v.playbackRate = r; }
@@ -790,7 +805,8 @@
   function cpFit() {
     var c = $('cprog'), t = $('top'); if (!c || c.hidden) return;
     c.classList.remove('is-tight');
-    if (t.scrollWidth > t.clientWidth + 1 || t.querySelector('.brand').offsetHeight > 30) c.classList.add('is-tight');
+    var br = t.querySelector('.o-brand, .brand');   // the Origin top bar calls it o-brand; a missing one must not stop the page
+    if (t.scrollWidth > t.clientWidth + 1 || (br && br.offsetHeight > 30)) c.classList.add('is-tight');
   }
   var cpT = 0;
   window.addEventListener('resize', function () { if (!cpT) cpT = requestAnimationFrame(function () { cpT = 0; cpFit(); }); });
