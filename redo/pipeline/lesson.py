@@ -266,7 +266,7 @@ def estills():
             t += 1.2; sc.append({"id": scn["id"], "beat": scn.get("beat", ""), "start": round(st, 2), "end": round(t, 2), "lines": L})
         tl = WORK / f"{v.stem}.est.timeline.json"
         json.dump({"slug": V["slug"], "title": V["title"], "duration": round(t, 2), "scenes": sc}, open(tl, "w"), indent=1)
-        run(["node", HERE / "render_iso.js", REPO / f"redo/videos/{v.stem}.iso.js", tl, WORK / "est.mp4", f"--stills={WORK / 'est-stills' / v.stem}"], env=env)
+        run(["node", HERE / "render_iso.js", REPO / f"redo/videos/{v.stem}.iso.js", tl, WORK / "est.mp4", f"--stills={WORK / 'est-stills' / v.stem}", *THEME], env=env)
 
 
 def publish():

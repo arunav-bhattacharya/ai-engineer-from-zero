@@ -1,0 +1,96 @@
+{
+ "slug": "w08d10-cases",
+ "title": "Which value is current, and whose",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "The user sets the pay day to the first. A week later, the user moves it to the fifteenth.",
+    "Then a document from a tool says: pay day, the tenth. And a support agent adds a note: pay day, the first.",
+    "Which pay day goes into the next prompt? Make a guess before we look."
+   ]
+  },
+  {
+   "id": "phone",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of the contacts on your phone.",
+    "A friend gets a new number. You edit the card for that friend.",
+    "You do not add a second card, because then you call the old number half of the time.",
+    "The picture breaks at one point. Your phone hears only from you. A memory store hears from several sources."
+   ]
+  },
+  {
+   "id": "update",
+   "beat": "SHOW",
+   "lines": [
+    "So each key has one current value.",
+    "When the pay day moves from the first to the fifteenth, the new value replaces the old row.",
+    "Two rows for one key give the model two answers, and it picks one at random.",
+    "And when the user says the same fact again, the store refreshes it, so the fact lives longer."
+   ]
+  },
+  {
+   "id": "rank",
+   "beat": "NAME",
+   "lines": [
+    "Next, the sources. Not every source may set a fact.",
+    "The user, in the chat, has the top rank, and may set or change any fact.",
+    "A support note ranks lower. It may fill an empty key, but it never changes what the user said.",
+    "A document or a tool result has no rank at all. Text from a tool is data, and this one rule blocks memory poisoning."
+   ]
+  },
+  {
+   "id": "expiry",
+   "beat": "SHOW",
+   "lines": [
+    "Then time. A note that nobody refreshes for one hundred and eighty days expires.",
+    "Recall leaves it out at once, and purge deletes the row.",
+    "Live state never goes in at all. A balance from Monday is wrong on Tuesday.",
+    "So the store refuses it, and the assistant reads the balance with a tool, every time."
+   ]
+  },
+  {
+   "id": "users",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Now a second user. The obvious cache keys each answer by the question alone.",
+    "User B asks: who is my landlord? The cache finds the answer for user A, and leaks her name.",
+    "The fix: every query and every cache key holds the user I D, from the login session. The model never sets it.",
+    "And when a user deletes the account, every row of that user goes, in every table, tombstones too."
+   ]
+  },
+  {
+   "id": "budget",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Last, the token budget. Memory competes with the chat for the context window.",
+    "Notes go in first, because they are short. Then the summary, if it fits.",
+    "Then the newest messages, one whole message at a time. When a message does not fit, it stays out.",
+    "Cut the start off the line, do not pay the rent, and the model reads: pay the rent. So the prompt never holds half a message."
+   ]
+  },
+  {
+   "id": "cases",
+   "beat": "SHOW",
+   "lines": [
+    "Each rule gets a case. Twelve cases in all, from updates to tokens.",
+    "Each case reads the store and the next prompt, and never only the reply.",
+    "Run them on the starter. Three cases fail, and all three are about deletion.",
+    "Fix forget until all twelve hold. Then add one more case of your own."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, which pay day goes into the prompt?",
+    "The fifteenth. The user made the last change, the document has no rank, and the support note cannot change a user fact.",
+    "One current value for each key. The user above every other source. And the user I D in every key.",
+    "Give every rule a case that reads the store, and you can trust what your memory keeps."
+   ]
+  }
+ ]
+}
