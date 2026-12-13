@@ -240,4 +240,12 @@ The plan is redo/UPGRADE_PLAN.md (owner decisions D1 to D7). Task ids (1.1, 2.4,
     - The 5.3 and 5.4 models are scripted, and times are examples. The files and the text say so. Tests pin every table.
     - 5.10 /route/: 29 core lessons in six blocks, four setup checkpoints, a Python check that points to pyd1 to pyd7. Linked from the footers only.
     - Open for 5.10: time the route with a real learner before it is advertised on the home page. The Retrieval start (rag.ingest) needs Ollama and was not run here; make_docs, billpay_db and billpay_tools were run from a clean labs copy.
-13. Next: the Phase 0 baseline, Phase 6 release candidate, Phase 7 optional lessons (D5).
+13. Done: Phase 0 baseline (0.1 to 0.4), in redo/BASELINE.md, made by `python3 redo/pipeline/baseline.py` (run it again before Phase 6 and compare). At f7e388f8:
+    - 126 core and 7 appendix lessons; order, records, live list and pages agree; 483 prerequisite links, none unknown, late or in a cycle; 480 internal links, none broken.
+    - 5,332 core and 303 appendix minutes (the plan's 5,124 + 303 was before the five new lessons and 5.1). 411 closing questions and 133 predictions (the plan's 396 and 128 used another item set). Quiz keys that are the only longest choice: 0 (baseline saved).
+    - 375 videos, each with House 3D, Manim and captions; Algieba Listen audio for all 133 lessons; no old audio left in web/.
+    - 231 lab tests pass; quizcheck and its tests pass.
+    - Fixed by the first run: course.json minutes (7 missing, 2 old; the route page read them) and golive.sh now git-adds web/route.
+    - Known and accepted: lint finds 2 errors in the w06d10-events video script (a "would" and a 27-word line). They are voiced and rendered, so they stay until that video is re-rendered.
+    - Not run, with the reason in the file: live model evals, rag.ingest (Ollama not running here), the Temporal agent, and the audio and video length match (done on Mac 2).
+14. Next: Phase 6 release candidate (6.1 to 6.6), then Phase 7 optional lessons (D5) when the owner selects them.
