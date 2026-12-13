@@ -167,14 +167,15 @@ The owner asked for these after the callout card redesign (e3a67376). The owner 
 - Done (with the eight themes): the Style menu has no Voice row now (the female voice is dropped), so the disabled "Female voice: coming soon" button is gone; a saved female voice plays the male voice.
 - Done (checked in every theme, light and dark): the "On this page" numbers and links. `tokens()` in style.js now fits `--muted` to 4.6 to 1 or more, so the lowest is 4.90 to 1 (Nord light); the 3.0 to 3.4 reading was from before the theme rework. The owner said "Yes, darken them"; no colour change was needed.
 
-## 11. Origin design system (owner's request, in progress)
+## 11. Origin design system (owner's request, live)
 
 The owner asked to redo the site style with the origin-design-system skill: every page follows the skill's sample page (top bar, Style icon, font list), and only the old Audio and video block moves into the Origin Style card.
 
 - Done (branch claude/origin): origin.css, origin.js, characters.js and origin-style.js from the skill; style.js is now an adapter over OriginStyle; the top bar, the Style card (Audio and video sits above Reset), and origin-site.css, which maps the old tokens to Origin and removes frames, shadows and the old colour themes.
 - Done: the landing page uses the same shell; its hero is redrawn with the Origin kit (a system view, iso, mirror image) and the five lesson parts are a numbered list, not a drawing.
 - Done (885c934d, live with the full go-live): SVG labels use proportional digits, because the canvas measure cannot apply the tabular digits that lesson.css sets on the body.
-- Open: the text, bounds and phone checks on every page with the new fonts, then the merge to main and a full go-live.
+- Done (live at b9bab5c6): the text, bounds and phone checks on every page with the new fonts, the merge to main and a full go-live.
+- Done (live at 38e1d72e): the 16 House 3D videos of the media wave are rendered with `--theme=origin` (14 lessons).
 - Open: existing lesson diagrams still use the IsoDiagram library, restyled by the Origin tokens. Redraw one with the Origin kit only when it is changed for another reason; every new diagram uses the kit.
 
 ## How to take a diagram retrofit live
