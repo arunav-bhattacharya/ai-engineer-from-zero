@@ -84,7 +84,7 @@
 
   /* ---------- Fig. 3: axon (isometric view), shown at step 3 of 5 ---------- */
   function axon(id) {
-    var W = 780, H = 408, ox = 390, oy = 196, kids = [];
+    var W = 780, H = 416, ox = 390, oy = 206, kids = [];
     var app = O.node(ox, oy, 0, 0), cust = O.node(ox, oy, 0, 16), llm = O.node(ox, oy, 16, 0), eng = O.node(ox, oy, -16, 0), doc = O.node(ox, oy, 0, -16);
     kids.push(O.floor(W, H, ox, oy));
     // Links first, so objects sit on top of them. Every link runs along a floor axis.
@@ -93,12 +93,12 @@
     kids.push(O.link(s1, 'call', true), O.link(s2, 'call', true), O.link(s4, 'reply', true), O.link(s5, 'call', true));
     kids.push(O.link(s3, 'call'));
     // Objects, back to front.
-    kids.push(O.person(eng[0], eng[1], 'mint', 1.3), O.person(cust[0], cust[1], 'peach', 1.3));
+    kids.push(O.character(eng[0], eng[1], 'engineer', 1.25), O.character(cust[0], cust[1], 'customer', 1.25, { face: 'left' }));
     kids.push(O.box(app[0], app[1], 4, 42, 'sky', O.glyphs.code));
     kids.push(O.doc(doc[0], doc[1], 'lilac', 3, 2.7), O.chip(llm[0], llm[1], 3.3));
     // Name tags sit under each object.
     // A tag never sits on a link: the two people have links below them, so their tags move to the free side.
-    kids.push(O.tag(eng[0] - 31, eng[1] - 12, 'On-call engineer', { anchor: 'end' }), O.tag(cust[0] + 31, cust[1] - 12, 'Customer', { anchor: 'start' }), O.tag(app[0], app[1] + 50, 'Your app'), O.tag(doc[0], doc[1] + 41, 'System prompt'), O.tag(llm[0], llm[1] + 46, 'LLM'));
+    kids.push(O.tag(eng[0] - 30, eng[1] - 22, 'On-call engineer', { anchor: 'end' }), O.tag(cust[0] + 30, cust[1] - 22, 'Customer', { anchor: 'start' }), O.tag(app[0], app[1] + 50, 'Your app'), O.tag(doc[0], doc[1] + 41, 'System prompt'), O.tag(llm[0], llm[1] + 46, 'LLM'));
     // Step marks: only the current one is marigold.
     function mark(seg, n, f, text, dx, dy, anchor, on) {
       var p = O.mid(seg, f);

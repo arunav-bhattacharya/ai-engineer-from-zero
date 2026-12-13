@@ -30,8 +30,8 @@ What already works well: simple writing, a story at the start of each part, "try
 
 Idea: **one sheet, two views.** An architect draws a flat plan and an angled view of the same building, and they belong together because the pen is the same. So a lesson diagram can be flat or isometric, and the style stays the same.
 
-- **Colour:** Prussian ink (`#17233F`) on warm paper (`#FBF9F4`). One marigold accent (`#F5B400`) that means "look here". Six pale tints, one role each.
-- **Type:** Bricolage Grotesque for titles. Atkinson Hyperlegible Next for text and every diagram label. JetBrains Mono for code.
+- **Colour:** Prussian ink (`#17233F`) on white paper with a little warmth (`#FDFCF9`). One marigold accent (`#F5B400`) that means "look here". Six pale tints, one role each.
+- **Type:** Mali for titles. Atkinson Hyperlegible Next for text and every diagram label. JetBrains Mono for code.
 - **Reading:** 66 characters per line, 18 px text, 1.62 line height.
 - **Diagrams:** one 1.5 px outline, four kinds of line, one step mark, one tag. Every object has a flat drawing and an isometric drawing.
 - **Mark:** three isometric axes that meet in a marigold dot. Every drawing starts at zero.
@@ -85,7 +85,12 @@ The geometry rules (grid nodes, axis-only links, Connect, geocheck) stay. They a
 
 ## 5. Open choices for you
 
-- **Accent:** marigold, or another colour? Marigold is easy to tell from blue for colour-blind readers and looks like no other AI brand.
-- **Title face:** Bricolage Grotesque (friendly, engineer) or a soft serif such as Fraunces (book feel)?
-- **People:** simple pawns as in the sample, or keep your current detailed characters, re-inked?
-- **Paper:** warm off-white as in the sample, or pure white as on the live site?
+Decided in draft 0.2:
+
+- **Title face:** Mali. Other options are in `options.html` and can be tried live in the sample.
+- **People:** the detailed characters, re-inked. Limits: at most three per figure, never under 40 px tall.
+- **Paper:** white with a little warmth (`#FDFCF9`).
+
+Still open:
+
+- **Accent:** the one bright colour that means "look here". Marigold is the working choice. Six options are in `options.html` (`samples/options-accent.png`).

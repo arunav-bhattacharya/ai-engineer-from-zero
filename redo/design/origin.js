@@ -159,6 +159,31 @@
     return g({ class: 'o-obj' }, kids);
   }
 
+  /* ---------- characters: the detailed people of the lesson library, re-inked for Origin ----------
+     Needs the site's bundle.js and library.js (IsoDiagram.Person). Without them it falls back to the simple figure.
+     role: customer | engineer | agent | student | librarian | teacher | bot | person. (cx, cy) is the floor point under the feet.
+     opts.flat = plan view: the same character without the floor disc. */
+  var TINT = { blue: 'sky', orange: 'peach', purple: 'lilac', green: 'mint', yellow: 'butter', slab: 'stone' };
+  function character(cx, cy, role, k, opts) {
+    var D = root.IsoDiagram; opts = opts || {}; k = k || 1;
+    if (!D || !D.Person) return opts.flat ? fPerson(cx, cy - 16, 'peach') : person(cx, cy, 'peach', k);
+    var s = D.Person({ x: cx, y: cy - 40, role: role, face: opts.face });
+    s = s.replace(/<ellipse[^>]*filter="url\(#ido-blur-md\)"[^>]*\/>/, '');                 // the blurred shadow goes
+    if (opts.flat) s = s.replace(D.cyl(cx, cy - 4, 16, 4, 'slab', { sw: 1.3 }), '');          // plan view: no floor disc
+    s = s.replace(/url\(#ido-([a-z]+)-(top|side|round)\)/g, function (_, m, f) {             // gradients become flat tones
+      return 'var(--m-' + (TINT[m] || 'stone') + '-' + (f === 'top' ? 1 : f === 'round' ? 2 : 3) + ')';
+    });
+    s = s.replace(/url\(#ido-skin-(light|mid|deep)\)/g, function (_, t) {                    // skin: three flat tones, same in both themes
+      return { light: '#FBE5D3', mid: '#EBC29E', deep: '#B07E58' }[t];
+    });
+    s = s.replace(/#211e1b/gi, 'var(--d-ink)');                                               // one ink
+    var inner = g({});
+    inner.innerHTML = s;
+    inner.querySelectorAll('[stroke-width]').forEach(function (n) { n.setAttribute('stroke-width', parseFloat(n.getAttribute('stroke-width')) / k); });   // line weight does not scale
+    inner.setAttribute('transform', 'translate(' + cx + ' ' + cy + ') scale(' + k + ') translate(' + (-cx) + ' ' + (-cy) + ')');
+    return g({ class: 'o-obj' }, [opts.flat ? null : contact(cx, cy + 3, 19 * k), inner]);
+  }
+
   /* ---------- glyphs: drawn once, used on a top face (axon) or a front face (plan) ---------- */
   var glyphs = {
     code: function () { return [el('path', { d: 'M-0.32 -0.34 L-0.7 0 L-0.32 0.34 M0.32 -0.34 L0.7 0 L0.32 0.34 M0.12 -0.5 L-0.12 0.5' })]; },
@@ -220,5 +245,5 @@
   }
 
   root.Origin = { el: el, g: g, svg: svg, node: node, floor: floor, box: box, cyl: cyl, person: person, doc: doc, chip: chip,
-    fBox: fBox, fCyl: fCyl, fPerson: fPerson, fDoc: fDoc, fChip: fChip, glyphs: glyphs, tag: tag, note: note, step: step, link: link, trim: trim, shift: shift, mid: mid, textW: textW, mat: mat, INK: INK, SW: SW };
+    character: character, fBox: fBox, fCyl: fCyl, fPerson: fPerson, fDoc: fDoc, fChip: fChip, glyphs: glyphs, tag: tag, note: note, step: step, link: link, trim: trim, shift: shift, mid: mid, textW: textW, mat: mat, INK: INK, SW: SW };
 })(window);

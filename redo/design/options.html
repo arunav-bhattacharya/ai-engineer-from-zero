@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Origin: options to choose from</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Mali:wght@500;600;700&family=Playpen+Sans:wght@500..800&family=Shantell+Sans:wght@500..800&family=Grandstander:wght@500..800&family=Baloo+2:wght@500..800&family=Fredoka:wght@500..700&family=Nunito:wght@600..900&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Fraunces:opsz,wght@9..144,500..800&family=JetBrains+Mono:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="origin.css">
+<style>
+  body { width: 1240px; padding: 0; }
+  .opt { width: 1240px; padding: 44px 48px 48px; background: var(--paper); }
+  .opt + .opt { border-top: 1px solid var(--hair); }
+  .opt > h1 { margin: 6px 0 8px; font-size: 34px; }
+  .opt > p.sub { margin: 0 0 28px; max-width: 78ch; font-size: 18px; color: var(--ink-2); }
+  .grid { display: grid; gap: 18px; }
+  .card { border: 1px solid var(--hair-2); border-radius: 10px; background: var(--raised); padding: 18px 20px 20px; }
+  .card h3 { margin: 0; font: 700 17px/1.2 var(--font-text); color: var(--ink); display: flex; align-items: baseline; gap: 10px; }
+  .card h3 small { font: 500 12px/1 var(--font-mono); color: var(--muted); }
+  .card h3 em { margin-left: auto; font: 600 12px/1 var(--font-mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; padding: 4px 7px; border-radius: 4px; background: var(--ink); color: var(--paper); }
+
+  /* accent */
+  .uses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0 0 26px; padding: 0; list-style: none; counter-reset: u; }
+  .uses li { counter-increment: u; display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.4; color: var(--ink-2); }
+  .uses li::before { content: counter(u); flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font: 700 13px/1 var(--font-text); color: var(--ink); }
+  .acc { grid-template-columns: repeat(3, 1fr); }
+  .acc .demo { margin-top: 14px; display: grid; gap: 12px; }
+  .acc .row { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+  .acc .row > b { flex: none; width: 18px; font: 700 12px/1 var(--font-mono); color: var(--muted); }
+  .acc svg { display: block; }
+  .acc p { margin: 0; font-size: 15.5px; line-height: 1.5; }
+  .acc .key { border-radius: 8px; background: var(--accent-wash); padding: 10px 12px; font: 600 16px/1.35 var(--font-display); color: var(--ink); width: 100%; }
+  .acc .key span { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font: 600 12px/1 var(--font-mono); letter-spacing: .09em; color: var(--accent-ink); }
+  .acc .key span i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 1.5px solid var(--ink); }
+
+  /* fonts */
+  .faces { grid-template-columns: 1fr 1fr 1fr; }
+  .faces .t1 { margin: 16px 0 0; font-size: 31px; line-height: 1.16; color: var(--ink); }
+  .faces .t2 { margin: 12px 0 0; font-size: 19px; line-height: 1.3; color: var(--ink); }
+  .faces .note { margin: 12px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+
+  /* characters */
+  .chars { grid-template-columns: 1fr 1fr; }
+  .chars .o-sheet { margin-top: 14px; }
+  .chars ul { margin: 14px 0 0; padding-left: 1.2em; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+  .chars li { margin-bottom: 4px; }
+  .chars .o-svg { min-width: 0; }
+</style>
+</head>
+<body>
+
+<section class="opt" id="accent">
+  <div class="o-eyebrow">Choice 1</div>
+  <h1>The accent colour</h1>
+  <p class="sub">Almost everything on a page is dark blue ink on white. The <b>accent</b> is the one bright colour. It has one job: it tells the reader <b>“look here”</b>. It appears in only four places:</p>
+  <ol class="uses">
+    <li><span>The <b>current step</b> in a diagram</span></li>
+    <li><span>The <b>one thing that changed</b> in a diagram</span></li>
+    <li><span>The <b>one sentence</b> to remember in a paragraph</span></li>
+    <li><span>The <b>key idea</b> box</span></li>
+  </ol>
+  <div class="grid acc" id="accGrid"></div>
+</section>
+
+<section class="opt" id="fonts">
+  <div class="o-eyebrow">Choice 2</div>
+  <h1>The title font</h1>
+  <p class="sub">This font is for titles only: the lesson title, section titles, figure titles and the key idea. Body text and diagram labels stay in Atkinson Hyperlegible, because a hand-written font is hard to read at small sizes.</p>
+  <div class="grid faces" id="faceGrid"></div>
+</section>
+
+<section class="opt" id="chars">
+  <div class="o-eyebrow">Choice 3</div>
+  <h1>The characters</h1>
+  <p class="sub">Both use the same ink line and the same flat colours, so both fit the system. The second row in each picture shows them at phone size.</p>
+  <div class="grid chars">
+    <div class="card">
+      <h3>Detailed characters <em>your choice</em></h3>
+      <div class="o-sheet" id="charA"></div>
+      <ul>
+        <li>Warm and easy to remember. A reader sees who is who without reading the label.</li>
+        <li>Each role already exists: customer, engineer, agent, student, librarian, teacher, bot.</li>
+        <li>Cost: fine details (face, phone, laptop) blur at phone size.</li>
+        <li>Cost: a new role or a new pose needs real drawing work.</li>
+        <li>Cost: they pull the eye, so use at most two or three per diagram.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Simple figures</h3>
+      <div class="o-sheet" id="charB"></div>
+      <ul>
+        <li>Clear at any size. Nothing to blur.</li>
+        <li>A new role is only a new colour, so it costs nothing.</li>
+        <li>Calm: they never pull the eye away from the idea.</li>
+        <li>Cost: cold. All people look the same without labels.</li>
+        <li>Cost: less of the charm that your diagrams have today.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script src="lib/bundle.js"></script>
+<script src="lib/library.js"></script>
+<script src="origin.js"></script>
+<script src="try.js"></script>
+<script>
+var loads = [];
+OriginTry.FACES.forEach(function (f) {
+  loads.push(document.fonts.load(f[1] + ' 30px "' + f[0] + '"'));
+  loads.push(document.fonts.load('600 19px "' + f[0] + '"'));
+});
+Promise.all(loads).catch(function () {}).then(function () { return document.fonts.ready; }).then(function () {
+  var O = Origin, el = O.el, T = OriginTry;
+
+  /* ---- accent cards ---- */
+  var why = {
+    Marigold: 'Warm and friendly. Easy to tell from blue for colour-blind readers. No other AI brand uses it.',
+    Coral: 'Warm and lively. A little close to the red that marks mistakes.',
+    Teal: 'Fresh and calm. A little close to the green that marks “correct”.',
+    Cobalt: 'Classic tech blue. Close to the blue of “your code” blocks in diagrams.',
+    Violet: 'Soft and modern. Many AI products already use purple.',
+    Pink: 'Playful and bold. Stands apart from every diagram colour.'
+  };
+  T.ACCENTS.forEach(function (a, i) {
+    var c = document.createElement('div'); c.className = 'card';
+    c.style.cssText = '--accent:' + a[1] + ';--accent-ink:' + a[2] + ';--accent-wash:' + a[3];
+    c.innerHTML = '<h3>' + a[0] + ' <small>' + a[1] + '</small>' + (i === 0 ? '<em>in the samples</em>' : '') + '</h3>' +
+      '<div class="demo">' +
+      '<div class="row"><b>1</b><span class="s1"></span></div>' +
+      '<div class="row"><b>2</b><span class="s2"></span></div>' +
+      '<div class="row"><b>3</b><p>So the model fills each gap with <mark>a likely guess</mark>.</p></div>' +
+      '<div class="row"><b>4</b><div class="key"><span><i></i>KEY IDEA</span>Every gap is a guess.</div></div>' +
+      '</div><p class="note" style="margin-top:12px;font-size:14px;color:var(--muted)">' + why[a[0]] + '</p>';
+    document.getElementById('accGrid').appendChild(c);
+    // 1: step marks on a link
+    var q = function (x, n) { var s = O.step(x, 14, n); s.setAttribute('class', 'o-step o-step--quiet'); return s; };
+    var s1 = O.svg(250, 28, 'Step marks', [O.link([[26, 14], [72, 14]], 'call', true), O.link([[104, 14], [150, 14]], 'call'), O.link([[182, 14], [228, 14]], 'call', true), q(12, 2), O.step(88, 14, 3), q(166, 4), q(242 - 4, 5)]);
+    s1.setAttribute('width', 250); s1.setAttribute('height', 28); s1.setAttribute('class', '');
+    c.querySelector('.s1').appendChild(s1);
+    // 2: the changed reply
+    var s2 = O.svg(250, 26, 'Changed tag', [O.tag(0, 13, 'Three bullets', { anchor: 'start' }), O.link([[104, 13], [126, 13]], 'call', true), O.tag(134, 13, 'A paragraph', { anchor: 'start', tone: 'accent' })]);
+    s2.setAttribute('width', 250); s2.setAttribute('height', 26); s2.setAttribute('class', '');
+    c.querySelector('.s2').appendChild(s2);
+  });
+
+  /* ---- title faces ---- */
+  var notes = {
+    'Mali': 'Hand-written and warm. Reads like a teacher at a whiteboard.',
+    'Playpen Sans': 'Hand-written, a little neater than Mali. Very even letters.',
+    'Shantell Sans': 'Marker-pen feel. Looser and more playful.',
+    'Grandstander': 'Round and bouncy. Friendly, a bit like a picture book.',
+    'Baloo 2': 'Thick and soft. Strong titles, very friendly.',
+    'Fredoka': 'Round and simple. Clean, popular in learning apps.',
+    'Nunito': 'Rounded but calm. The safest and most neutral choice.',
+    'Bricolage Grotesque': 'Sharp and modern. Feels like an engineering blog.',
+    'Fraunces': 'Soft serif. Feels like a well-made book.'
+  };
+  T.FACES.forEach(function (f, i) {
+    var c = document.createElement('div'); c.className = 'card';
+    var fam = "'" + f[0] + "',sans-serif";
+    c.innerHTML = '<h3>' + f[0] + (i === 0 ? '<em>default</em>' : '') + '</h3>' +
+      '<p class="t1" style="font-family:' + fam + ';font-weight:' + f[1] + ';letter-spacing:' + (-0.02 * f[2]) + 'em;font-size:' + (31 * f[4]) + 'px">Anatomy of a good prompt</p>' +
+      '<p class="t2" style="font-family:' + fam + ';font-weight:600;font-size:' + (19 * f[4]) + 'px">Every gap in a prompt is a guess that the model makes for you.</p>' +
+      '<p class="note">' + notes[f[0]] + '</p>';
+    document.getElementById('faceGrid').appendChild(c);
+  });
+
+  /* ---- characters ---- */
+  function scene(id, detailed) {
+    var W = 540, H = 250, K = [O.floor(W, H, 270, 110)];
+    var xs = [70, 170, 270, 370, 470], roles = ['customer', 'engineer', 'agent', 'librarian', 'bot'], tints = ['peach', 'lilac', 'butter', 'mint', 'stone'], names = ['Customer', 'Engineer', 'Agent', 'Librarian', 'Bot'];
+    xs.forEach(function (x, i) {
+      K.push(detailed ? O.character(x, 118, roles[i], 1.45) : O.person(x, 118, tints[i], 1.45));
+      K.push(O.tag(x, 146, names[i]));
+      // phone size: half scale
+      K.push(detailed ? O.character(x, 228, roles[i], 0.62) : O.person(x, 228, tints[i], 0.62));
+    });
+    K.push(O.note(12, 176, 'at phone size'));
+    var s = O.svg(W, H, detailed ? 'Detailed characters' : 'Simple figures', K);
+    document.getElementById(id).appendChild(s);
+  }
+  scene('charA', true); scene('charB', false);
+});
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@ description: >
   The design system for "AI Engineer, from zero": lesson pages, diagrams, video frames and text.
   One sheet, two views. Prussian ink on warm paper, one marigold accent, and a diagram language
   in which every object has a flat drawing and an isometric drawing that look like the same thing.
-  Draft 0.1, December 2026. Not yet applied to the live site.
+  Draft 0.2, December 2026. Not yet applied to the live site.
 colors:
   primary: "#17233F"          # Prussian ink: text, outlines, primary buttons
   accent: "#F5B400"           # marigold: the one place to look. A fill only. Always touches ink.
@@ -19,8 +19,8 @@ colors:
   error-wash: "#FAE3DE"
   on-tint: "#17233F"          # text on a material tint, the same in both themes
   light:
-    surface: "#FBF9F4"        # paper: the page
-    surface-sheet: "#F3EFE5"  # a drawing sheet: figures, code blocks
+    surface: "#FDFCF9"        # paper: white with a little warmth
+    surface-sheet: "#F5F3EE"  # a drawing sheet: figures, code blocks
     surface-raised: "#FFFFFF" # a card on the page
     on-surface: "#17233F"     # headings (14.8:1)
     on-surface-body: "#2B3654"  # body text (11.4:1)
@@ -49,10 +49,10 @@ colors:
     butter: ["#FCF2CF", "#F3E0A1", "#E6CC7B"]  # cache, memory
     stone: ["#F1EDE3", "#DDD7C9", "#C9C2B1"]   # ground, neutral
 typography:
-  headline-display: { fontFamily: "Bricolage Grotesque", fontSize: 46px, fontWeight: 700, lineHeight: 1.04, letterSpacing: -0.028em }
-  headline-lg: { fontFamily: "Bricolage Grotesque", fontSize: 30px, fontWeight: 700, lineHeight: 1.14, letterSpacing: -0.02em }
-  headline-md: { fontFamily: "Bricolage Grotesque", fontSize: 20px, fontWeight: 700, lineHeight: 1.25, letterSpacing: -0.01em }
-  headline-key: { fontFamily: "Bricolage Grotesque", fontSize: 22px, fontWeight: 600, lineHeight: 1.34, letterSpacing: -0.01em }
+  headline-display: { fontFamily: "Mali", fontSize: 43px, fontWeight: 700, lineHeight: 1.2, letterSpacing: 0 }
+  headline-lg: { fontFamily: "Mali", fontSize: 28px, fontWeight: 700, lineHeight: 1.3, letterSpacing: 0 }
+  headline-md: { fontFamily: "Mali", fontSize: 19px, fontWeight: 700, lineHeight: 1.4, letterSpacing: 0 }
+  headline-key: { fontFamily: "Mali", fontSize: 21px, fontWeight: 600, lineHeight: 1.5, letterSpacing: 0 }
   body-lead: { fontFamily: "Atkinson Hyperlegible Next", fontSize: 21px, fontWeight: 400, lineHeight: 1.5 }
   body-lg: { fontFamily: "Atkinson Hyperlegible Next", fontSize: 18px, fontWeight: 400, lineHeight: 1.62 }
   body-md: { fontFamily: "Atkinson Hyperlegible Next", fontSize: 17px, fontWeight: 400, lineHeight: 1.55 }
@@ -130,12 +130,13 @@ Three faces, three jobs.
 
 | Job | Face | Where |
 |---|---|---|
-| Titles | Bricolage Grotesque 600–700 | lesson title, section heads, figure titles, the key idea |
+| Titles | Mali 600–700 | lesson title, section heads, figure titles, the key idea |
 | Text and labels | Atkinson Hyperlegible Next 400, 600, 700 | body, lists, captions, every diagram label, UI |
 | Code | JetBrains Mono 400–600, no ligatures | code, file names, commands, eyebrows |
 
 Rules:
 
+- Mali is a hand-written face. Use it only at 19 px and up, and never for body text, labels or code. It has no tight tracking, and it needs more line height than a normal title face.
 - Body is 18 px with 1.62 line height. Never go under 17 px for running text, or under 12 px for anything.
 - The measure is 66ch. Headings use `text-wrap: balance`, paragraphs use `text-wrap: pretty`.
 - Diagram labels use the text face, never a display face. Regular and semibold only. Sentence case. Tabular figures.
@@ -246,7 +247,7 @@ Every object has a plan drawing and an axon drawing with the same outline weight
 
 | Object | Plan | Axon | Material |
 |---|---|---|---|
-| Person | body and head | the same on a small disc | role tint on the body |
+| Person | the detailed character, standing | the same character on a small floor disc | role tint on the body |
 | Service | rounded box with a glyph | block with the glyph on the left face | sky |
 | Worker | rounded box with a gear | block | mint |
 | Store | flat cylinder | cylinder | lilac |
@@ -256,7 +257,14 @@ Every object has a plan drawing and an axon drawing with the same outline weight
 | Model | dark chip with pins | dark low tile with contacts | ink |
 | Ground, layer | line | slab | stone |
 
-The existing character sprites can stay as the detailed form of Person. Re-ink them in `diagram-ink` and tint only the body.
+People are the detailed characters from the lesson library (customer, engineer, agent, student, librarian, teacher, bot). They follow four rules:
+
+- **Re-ink.** The outline is `diagram-ink`. Gradients become the flat tones of the role tint. Skin has three flat tones. No blurred shadow.
+- **At most three per figure.** A character pulls the eye. More than three, and the idea loses.
+- **Never smaller than 40 px tall.** Below that the face and the prop blur. On a phone, the figure pans sideways before a character shrinks.
+- **A new role needs a drawing.** If a lesson needs a role that does not exist, use the nearest one and name it with the tag. Add a new character only when the role comes back in many lessons.
+
+The simple figure (a body and a head, one tint) stays in the kit as a fallback for crowds and very small sizes.
 
 ### Grid and geometry (axon)
 
@@ -317,7 +325,7 @@ Above: `FIG. n`, a claim title, the kind on the right. Below: a caption that sta
 
 ## Known Gaps
 
-- Draft 0.1. Only three figure kinds are drawn so far (sequence, anatomy, system). Compare, flow, chart and map follow the same parts and are not drawn yet.
+- Draft 0.2. The accent colour is not final (marigold is the working choice). Only three figure kinds are drawn so far (sequence, anatomy, system). Compare, flow, chart and map follow the same parts and are not drawn yet.
 - The phone drawing for figures is not designed. The sample pans sideways.
 - The step-through stage (controls, caption, narration highlight) is not redrawn yet.
 - Chart colours for more than six series are not defined.
