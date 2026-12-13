@@ -143,8 +143,8 @@ if __name__ == "__main__":
     for case in cases:
         trials = [{"trial": i, **run_trial(case)} for i in range(args.trials)]
         passed = [all(t["checks"].values()) for t in trials]
-        rows.append({"id": case["id"], "tags": case["tags"], "pass_k": all(passed), "pass_at_k": any(passed),
-                     "trials": trials})
+        rows.append({"id": case["id"], "tags": case["tags"], "case_sha": runcheck.case_hash(case),
+                     "pass_k": runcheck.pass_hat_k(passed), "pass_at_k": runcheck.pass_at_k(passed), "trials": trials})
         failed = sorted({k for t in trials for k, ok in t["checks"].items() if not ok})
         print(f"{'PASS' if all(passed) else 'FAIL'}  {case['id']:<22}{sum(passed)}/{args.trials}  {', '.join(failed)}")
     problems = runcheck.completeness_problems(rows, [c["id"] for c in cases], args.trials)
@@ -154,13 +154,15 @@ if __name__ == "__main__":
         add_judge(rows, cases)
     n, k = len(rows), args.trials
     tok_in, tok_out = (sum(t["tokens"][i] for r in rows for t in r["trials"]) for i in (0, 1))
-    price_in, price_out = PRICES.get(agent.MODEL, (0.0, 0.0))         # a local model costs nothing per token
-    summary = {"tasks": n, "trials": k, "pass_k": sum(r["pass_k"] for r in rows) / n,
+    price = (0.0, 0.0) if agent.PROVIDER == "ollama" else PRICES.get(agent.MODEL)   # a local model costs nothing
+    summary = {"runner": "helper", "suite": Path(args.tasks).name, "suite_sha256": runcheck.file_hash(args.tasks),
+               "only": args.only, "tasks": n, "trials": k, "pass_k": sum(r["pass_k"] for r in rows) / n,
                "pass_at_k": sum(r["pass_at_k"] for r in rows) / n, "agent_model": agent.MODEL,
                "must_pass_failures": [r["id"] for r in rows if "must-pass" in r["tags"] and not r["pass_k"]],
-               "cost_usd": round((tok_in * price_in + tok_out * price_out) / 1e6, 4)}
+               "cost_usd": round((tok_in * price[0] + tok_out * price[1]) / 1e6, 4) if price else None}   # None: unknown
+    cost = "unknown" if summary["cost_usd"] is None else f"${summary['cost_usd']}"
     print(f"\npass^{k} {summary['pass_k']:.0%} (margin about +/- {margin(summary['pass_k'], n):.0%})   "
-          f"pass@{k} {summary['pass_at_k']:.0%}   cost ${summary['cost_usd']} on {agent.MODEL}   "
+          f"pass@{k} {summary['pass_at_k']:.0%}   cost {cost} on {agent.MODEL}   "
           f"must-pass failures: {summary['must_pass_failures'] or 'none'}")
     path.write_text(json.dumps({"summary": summary}) + "\n" + "".join(json.dumps(r) + "\n" for r in rows),
                     encoding="utf-8")

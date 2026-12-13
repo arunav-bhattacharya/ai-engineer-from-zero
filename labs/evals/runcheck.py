@@ -3,6 +3,11 @@
 run_helper.py and run_evals.py call these before they start and before they write a scorecard.
 Every function returns a list of problems. An empty list means valid.
 """
+import hashlib
+import json
+import math
+from pathlib import Path
+
 HELPER_ROUTES = ("policy", "account", "other")          # the keys of PATHS in helper/main.py
 HELPER_FIELDS = {"id", "message", "route", "tags"}
 HELPER_ASSERTS = {"cite", "refuse", "must_include", "amounts", "tool", "must_show_due", "expect", "request"}
@@ -77,3 +82,69 @@ def completeness_problems(rows, case_ids, trials):
     if not problems and len(seen) != len(want):
         problems.append(f"{len(seen)} trials, expected {len(want)}")
     return problems
+
+
+def nearest_rank(values, p):
+    """The nearest-rank percentile: the smallest value with at least p% of the values at or below it.
+    For 1 to 36, p95 is 35 (rank ceil(0.95 x 36) = 35) and p50 is 18."""
+    ordered = sorted(values)
+    if not ordered:
+        raise ValueError("no values")
+    return ordered[max(1, math.ceil(p / 100 * len(ordered))) - 1]
+
+
+def pass_at_k(passed):
+    """pass@k: at least one of the k trials passed."""
+    return any(passed)
+
+
+def pass_hat_k(passed):
+    """pass^k: every one of the k trials passed. No trials is not a pass."""
+    return bool(passed) and all(passed)
+
+
+def case_hash(case):
+    """A short fingerprint of one task, so two runs can tell if a task with the same id changed."""
+    return hashlib.sha256(json.dumps(case, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def file_hash(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_run(path):
+    """(summary, rows) from a scorecard. The summary is the first line; an old file without one gives {}."""
+    lines = [json.loads(x) for x in Path(path).read_text(encoding="utf-8").splitlines() if x.strip()]
+    if lines and "summary" in lines[0]:
+        return lines[0]["summary"], lines[1:]
+    return {}, lines
+
+
+def row_passed(row):
+    return row["pass_k"] if "pass_k" in row else row["passed"]
+
+
+def compare(old, new, mandatory, check_suite=True):
+    """Compare two runs task by task, on the ids they share. old and new are (summary, rows).
+    check_suite=False skips the suite details, for a caller that picks like with like itself (mas/evals).
+    problems: why the two runs cannot be compared (then the lists mean nothing).
+    mandatory_losses: shared tasks with a mandatory tag that passed before and fail now."""
+    (s_old, r_old), (s_new, r_new) = old, new
+    problems = []
+    for name, s in (("old", s_old), ("new", s_new)) if check_suite else ():
+        if not s.get("suite"):
+            problems.append(f"the {name} run has no suite details (an older file format)")
+    if check_suite and not problems:
+        for key in ("runner", "suite", "trials"):
+            if s_old.get(key) != s_new.get(key):
+                problems.append(f"different {key}: {s_old.get(key)} and {s_new.get(key)}")
+    old_rows, new_rows = {r["id"]: r for r in r_old}, {r["id"]: r for r in r_new}
+    shared = sorted(old_rows.keys() & new_rows.keys())
+    problems += [f"task {i} changed between the runs" for i in shared
+                 if old_rows[i].get("case_sha") != new_rows[i].get("case_sha")]
+    gains = [i for i in shared if row_passed(new_rows[i]) and not row_passed(old_rows[i])]
+    losses = [i for i in shared if row_passed(old_rows[i]) and not row_passed(new_rows[i])]
+    return {"problems": problems, "shared": shared, "gains": gains, "regressions": losses,
+            "mandatory_losses": [i for i in losses if mandatory & set(new_rows[i].get("tags", []))],
+            "added": sorted(new_rows.keys() - old_rows.keys()), "removed": sorted(old_rows.keys() - new_rows.keys()),
+            "before": sum(row_passed(old_rows[i]) for i in shared), "after": sum(row_passed(new_rows[i]) for i in shared)}

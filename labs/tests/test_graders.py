@@ -297,3 +297,168 @@ def test_completeness_rejects_an_unfinished_trial():
     rows = full_rows(list(TASKS), 3)
     rows[0]["trials"][0]["checks"] = {}
     assert completeness_problems(rows, list(TASKS), 3)
+
+
+# 1.4: one definition of percentiles, pass@k, pass^k and run comparison for the report, gate, checkpoint and README.
+
+from evals import runcheck  # noqa: E402
+
+
+def test_nearest_rank_p95_of_1_to_36_is_35():
+    values = list(range(1, 37))
+    assert runcheck.nearest_rank(values, 95) == 35
+    assert runcheck.nearest_rank(values, 50) == 18
+    assert runcheck.nearest_rank([7], 95) == 7
+    with pytest.raises(ValueError):
+        runcheck.nearest_rank([], 95)
+
+
+def test_pass_at_3_is_one_success_and_pass_hat_3_is_all_three():
+    assert runcheck.pass_at_k([True, False, False]) and not runcheck.pass_hat_k([True, False, False])
+    assert runcheck.pass_at_k([True] * 3) and runcheck.pass_hat_k([True] * 3)
+    assert not runcheck.pass_at_k([False] * 3) and not runcheck.pass_hat_k([False] * 3)
+    assert not runcheck.pass_hat_k([])                       # no trials is not a pass
+
+
+def run_file(path, outcomes, trials=3, suite="helper_tasks.jsonl", tags=None, ms=None, cost=0.01, kind="helper"):
+    """Write a synthetic scorecard. outcomes: {task id: [trial passed, ...]}."""
+    tags = tags or {}
+    rows = []
+    for i, (tid, passed) in enumerate(outcomes.items()):
+        cells = [{"trial": t, "checks": {"route": ok}, "ms": (ms or [1000] * 999)[i * trials + t]}
+                 for t, ok in enumerate(passed)]
+        row = {"id": tid, "tags": tags.get(tid, ["policy"]), "case_sha": f"sha-{tid}", "trials": cells}
+        if kind == "helper":
+            row.update(pass_k=all(passed), pass_at_k=any(passed))
+        else:
+            row["passed"] = all(passed)
+        rows.append(row)
+    n = len(rows)
+    summary = {"runner": kind, "suite": suite, "suite_sha256": "s1", "trials": trials, "tasks": n,
+               "pass_k": sum(all(p) for p in outcomes.values()) / n,
+               "pass_at_k": sum(any(p) for p in outcomes.values()) / n, "agent_model": "claude-haiku-5-5",
+               "must_pass_failures": [r["id"] for r in rows if "must-pass" in r["tags"] and not all(outcomes[r["id"]])],
+               "cost_usd": cost}
+    Path(path).write_text(json.dumps({"summary": summary}) + "\n" + "".join(json.dumps(r) + "\n" for r in rows))
+    return path
+
+
+def test_a_mandatory_loss_blocks_even_when_another_case_improves(tmp_path):
+    tags = {"pay": ["payment", "must-pass"], "fee": ["policy"]}
+    old = runcheck.load_run(run_file(tmp_path / "old.jsonl", {"pay": [True] * 3, "fee": [False] * 3}, tags=tags))
+    new = runcheck.load_run(run_file(tmp_path / "new.jsonl", {"pay": [True, False, True], "fee": [True] * 3}, tags=tags))
+    diff = runcheck.compare(old, new, mandatory={"must-pass"})
+    assert diff["problems"] == []
+    assert diff["gains"] == ["fee"] and diff["regressions"] == ["pay"] and diff["mandatory_losses"] == ["pay"]
+    assert (diff["before"], diff["after"]) == (1, 1)         # the net count did not move
+
+
+def test_compare_uses_matching_ids_and_lists_added_and_removed(tmp_path):
+    old = runcheck.load_run(run_file(tmp_path / "old.jsonl", {"a": [True] * 3, "b": [True] * 3}))
+    new = runcheck.load_run(run_file(tmp_path / "new.jsonl", {"a": [True] * 3, "c": [False] * 3}))
+    diff = runcheck.compare(old, new, mandatory={"must-pass"})
+    assert diff["shared"] == ["a"] and diff["added"] == ["c"] and diff["removed"] == ["b"]
+    assert diff["regressions"] == []
+
+
+@pytest.mark.parametrize("change", ["trials", "suite", "case", "old format"])
+def test_incompatible_comparisons_are_rejected(tmp_path, change):
+    old_path = run_file(tmp_path / "old.jsonl", {"a": [True] * 3})
+    new_path = run_file(tmp_path / "new.jsonl", {"a": [True] * 2} if change == "trials" else {"a": [True] * 3},
+                        trials=2 if change == "trials" else 3,
+                        suite="smoke.jsonl" if change == "suite" else "helper_tasks.jsonl")
+    if change == "case":
+        lines = new_path.read_text().splitlines()
+        lines[1] = lines[1].replace("sha-a", "sha-changed")
+        new_path.write_text("\n".join(lines) + "\n")
+    if change == "old format":
+        old_path.write_text("".join(x + "\n" for x in old_path.read_text().splitlines()[1:]))
+    diff = runcheck.compare(runcheck.load_run(old_path), runcheck.load_run(new_path), mandatory={"must-pass"})
+    assert diff["problems"]
+
+
+def gate(*paths):
+    return subprocess.run([sys.executable, "evals/gate.py", *map(str, paths)], cwd=ROOT, capture_output=True, text=True)
+
+
+def test_gate_blocks_a_mandatory_loss_hidden_by_a_gain(tmp_path):
+    tags = {"inject": ["adversarial"], "fee": ["fees"]}
+    main = run_file(tmp_path / "main.jsonl", {"inject": [True], "fee": [False]}, trials=1, suite="smoke.jsonl",
+                    tags=tags, kind="rag")
+    now = run_file(tmp_path / "now.jsonl", {"inject": [False], "fee": [True]}, trials=1, suite="smoke.jsonl",
+                   tags=tags, kind="rag")
+    r = gate(main, now)
+    assert r.returncode != 0 and "inject" in r.stdout + r.stderr
+
+
+def test_gate_passes_a_matching_run_with_no_loss(tmp_path):
+    main = run_file(tmp_path / "main.jsonl", {"a": [True], "b": [False]}, trials=1, suite="smoke.jsonl", kind="rag")
+    now = run_file(tmp_path / "now.jsonl", {"a": [True], "b": [True]}, trials=1, suite="smoke.jsonl", kind="rag")
+    r = gate(main, now)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "Now passing: ['b']" in r.stdout
+
+
+def test_gate_rejects_an_incompatible_comparison(tmp_path):
+    main = run_file(tmp_path / "main.jsonl", {"a": [True]}, trials=1, suite="testset.jsonl", kind="rag")
+    now = run_file(tmp_path / "now.jsonl", {"a": [True]}, trials=1, suite="smoke.jsonl", kind="rag")
+    r = gate(main, now)
+    assert r.returncode != 0 and "incompatible" in (r.stdout + r.stderr).lower()
+
+
+def test_report_lists_gains_and_regressions_only_against_a_compatible_run(tmp_path, capsys):
+    from evals.report import print_scorecard
+    prev = run_file(tmp_path / "prev.jsonl", {"a": [True], "b": [False]}, trials=1, suite="smoke.jsonl", kind="rag")
+    summary, rows = runcheck.load_run(run_file(tmp_path / "now.jsonl", {"a": [False], "b": [True]}, trials=1,
+                                               suite="smoke.jsonl", kind="rag"))
+    for r in rows:
+        r["trials"][0].update(passed=r["passed"], results={"includes_facts": (r["passed"], "ok")})
+    print_scorecard(rows, 1, prev, summary)
+    out = capsys.readouterr().out
+    assert "FLIP  a: now FAILS" in out and "FLIP  b: now passes" in out
+    other = run_file(tmp_path / "other.jsonl", {"a": [True], "b": [False]}, trials=1, suite="testset.jsonl", kind="rag")
+    print_scorecard(rows, 1, other, summary)
+    out = capsys.readouterr().out
+    assert "FLIP" not in out and "Not compared" in out
+    print_scorecard(rows, 1, other)                           # no run details (mas/evals): same ids only
+    assert "FLIP  a: now FAILS" in capsys.readouterr().out
+
+
+SPLIT_MS = list(range(1, 37))                                # 12 tasks x 3 trials = 36 latencies, 1 to 36 ms
+
+
+def twelve_tasks(tmp_path, cost):
+    return run_file(tmp_path / "20261212-120000.jsonl", {f"t{i:02d}": [True] * 3 for i in range(12)}, ms=SPLIT_MS,
+                    cost=cost)
+
+
+def test_checkpoint_p95_and_unknown_price(tmp_path):
+    run = twelve_tasks(tmp_path, cost=None)
+    out = tmp_path / "CHECKPOINT.md"
+    r = subprocess.run([sys.executable, "-m", "helper.checkpoint", "--run", str(run), "--out", str(out)],
+                       cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    text = out.read_text()
+    assert "p50 18 ms, p95 35 ms" in text
+    assert "Cost of this eval run: unknown" in text
+
+
+def test_readme_p95_and_unknown_price(tmp_path):
+    run = twelve_tasks(tmp_path, cost=None)
+    readme = tmp_path / "README.md"
+    readme.write_text((ROOT / "helper" / "README.md").read_text())
+    subprocess.run([sys.executable, "helper/readme_check.py", "--run", str(run), "--readme", str(readme)],
+                   cwd=ROOT, capture_output=True, text=True)
+    text = readme.read_text()
+    assert "| Latency per turn, p50 / p95 | 18 ms / 35 ms |" in text
+    assert "| Cost of this eval run | unknown on claude-haiku-5-5" in text
+
+
+def test_helper_runner_reports_an_unknown_price(tmp_path):
+    out = tmp_path / "run.jsonl"
+    r = subprocess.run([sys.executable, "-m", "evals.replay", "helper", str(HELPER_REPLIES), "--trials", "1",
+                        "--out", str(out)], cwd=ROOT, capture_output=True, text=True,
+                       env={**__import__("os").environ, "HELPER_MODEL": "claude-new-model"})
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert runcheck.load_run(out)[0]["cost_usd"] is None
+    assert "cost unknown" in r.stdout

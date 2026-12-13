@@ -43,7 +43,8 @@ def run_case(case):
         results = {fn.__name__: fn(case, out) for fn in checks}
         trials.append({"trial": i, **out, "results": results, "passed": all(ok for ok, _ in results.values())})
     return {"id": case["id"], "type": case["type"], "question": case["question"], "tags": case.get("tags", []),
-            "trials": trials, "passed": all(t["passed"] for t in trials)}   # pass^k: every trial must pass
+            "case_sha": runcheck.case_hash(case), "trials": trials,
+            "passed": runcheck.pass_hat_k([t["passed"] for t in trials])}   # pass^k: every trial must pass
 
 
 def add_judge(rows):
@@ -73,12 +74,17 @@ if args.judge:
     add_judge(rows)
 path = Path(args.out) if args.out else RESULTS / f"{datetime.now():%Y%m%d-%H%M%S}.jsonl"
 path.parent.mkdir(parents=True, exist_ok=True)
-previous = sorted(path.parent.glob("*.jsonl"))
-rate = print_scorecard(rows, args.trials, previous[-1] if previous else None)
-path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+summary = {"runner": "rag", "suite": Path(args.set).name, "suite_sha256": runcheck.file_hash(args.set),
+           "trials": args.trials, "tasks": len(rows)}
+same = [p for p in sorted(path.parent.glob("*.jsonl")) if not runcheck.compare(
+        runcheck.load_run(p), (summary, rows), set())["problems"]]              # the last run of the same set
+rate = print_scorecard(rows, args.trials, same[-1] if same else None, summary)
+blocked = sorted({r["id"] for r in rows if not r["passed"] and MUST_PASS_TAGS & set(r["tags"])})
+summary.update(pass_k=rate, must_pass_failures=blocked)
+path.write_text(json.dumps({"summary": summary}) + "\n" + "".join(json.dumps(r) + "\n" for r in rows),
+                encoding="utf-8")
 print(f"Saved {path}")
 
-blocked = sorted({r["id"] for r in rows if not r["passed"] and MUST_PASS_TAGS & set(r["tags"])})
 if blocked:
     print(f"BLOCKED: must-pass cases failed: {blocked}")
 if rate < MIN_PASS:

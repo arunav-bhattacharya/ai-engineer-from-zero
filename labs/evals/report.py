@@ -5,6 +5,8 @@ import math
 from collections import defaultdict
 from pathlib import Path
 
+from evals.runcheck import compare, load_run, pass_at_k
+
 CALIBRATION = Path(__file__).parent / "judge_calibration.json"
 
 
@@ -19,7 +21,7 @@ def show(title, groups):
         print(f"  {name:<24} {sum(oks):>3}/{len(oks):<3} {sum(oks) / len(oks):4.0%}")
 
 
-def print_scorecard(rows, k, previous_file):
+def print_scorecard(rows, k, previous_file, summary=None):
     by_check, by_tag = defaultdict(list), defaultdict(list)
     for r in rows:
         for t in r["trials"]:
@@ -30,11 +32,15 @@ def print_scorecard(rows, k, previous_file):
     show("Checks, over every trial", by_check.items())
     show("Cases by tag", sorted(by_tag.items()))
 
-    if previous_file:   # which cases changed since the last saved run?
-        before = {r["id"]: r["passed"] for r in map(json.loads, open(previous_file, encoding="utf-8"))}
-        for r in rows:
-            if r["id"] in before and before[r["id"]] != r["passed"]:
-                print(f"  FLIP  {r['id']}: {'now passes' if r['passed'] else 'now FAILS'} (vs {previous_file.name})")
+    if previous_file:   # which cases changed since the last saved run of the same set? Same ids only.
+        d = compare(load_run(previous_file), (summary or {}, rows), set(), check_suite=summary is not None)
+        if d["problems"]:
+            print(f"\nNot compared with {previous_file.name}: {'; '.join(d['problems'])}")
+        else:
+            print(f"\nSince {previous_file.name}: {d['before']} -> {d['after']} of {len(d['shared'])} shared cases pass,"
+                  f" {len(d['regressions'])} now fail, {len(d['gains'])} now pass")
+            for tid in d["regressions"] + d["gains"]:
+                print(f"  FLIP  {tid}: {'now passes' if tid in d['gains'] else 'now FAILS'} (vs {previous_file.name})")
 
     judged = [r["judge"]["passed"] for r in rows if "judge" in r]
     if judged:
@@ -48,7 +54,9 @@ def print_scorecard(rows, k, previous_file):
 
     n, trials = len(rows), [t["passed"] for r in rows for t in r["trials"]]
     rate = sum(r["passed"] for r in rows) / n
+    any_rate = sum(pass_at_k([t["passed"] for t in r["trials"]]) for r in rows) / n
     print(f"\nTrials passed: {sum(trials)}/{len(trials)} = {sum(trials) / len(trials):.0%}")
     print(f"Cases that passed every trial ({k} per case): {sum(r['passed'] for r in rows)}/{n} = {rate:.0%}"
           f"  (margin about +/- {margin(rate, n):.0%})")
+    print(f"Cases that passed at least one trial: {any_rate:.0%}   (pass^{k} counts every trial, pass@{k} one)")
     return rate

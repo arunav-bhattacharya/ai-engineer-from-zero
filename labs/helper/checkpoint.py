@@ -2,26 +2,26 @@
 """Turn the newest eval run into the numbers you will defend, next to your targets. Writes helper/CHECKPOINT.md.
 Run from the repo root after: uv run python -m evals.run_helper --trials 3
   uv run python -m helper.checkpoint     (or run every step in order: zsh helper/checkpoint.sh)
+  uv run python -m helper.checkpoint --run evals/helper_results/RUN.jsonl --out CHECKPOINT.md
 """
-import json
-import statistics
+import argparse
 import time
 from pathlib import Path
 
+from evals.runcheck import load_run, nearest_rank
+
 ROOT = Path(__file__).parent.parent
 RESULTS = ROOT / "evals" / "helper_results"
-SCOPE, OUT = ROOT / "helper" / "SCOPE.md", ROOT / "helper" / "CHECKPOINT.md"
+SCOPE = ROOT / "helper" / "SCOPE.md"
 
-latest = sorted(RESULTS.glob("2*.jsonl"))[-1]
-lines = [json.loads(x) for x in latest.read_text(encoding="utf-8").splitlines()]
-summary, rows = lines[0]["summary"], lines[1:]
-
-
-def pct(values, p):
-    """Nearest-rank percentile. Fine for tens of values; use a real library for thousands."""
-    ordered = sorted(values)
-    return ordered[max(0, round(p / 100 * len(ordered)) - 1)]
-
+ap = argparse.ArgumentParser()
+ap.add_argument("--run", help="the scorecard to report on (default: the newest)")
+ap.add_argument("--out", default=str(ROOT / "helper" / "CHECKPOINT.md"))
+args = ap.parse_args()
+latest = Path(args.run) if args.run else sorted(RESULTS.glob("2*.jsonl"))[-1]
+OUT = Path(args.out)
+summary, rows = load_run(latest)
+cost = "unknown" if summary["cost_usd"] is None else f"${summary['cost_usd']:.4f}"
 
 by_tag = {}
 for r in rows:
@@ -40,8 +40,8 @@ Eval run `{latest.name}`: {summary['tasks']} tasks x {summary['trials']} trials,
 ## Numbers
 - pass^{summary['trials']}: {summary['pass_k']:.0%}   (pass@{summary['trials']}: {summary['pass_at_k']:.0%})
 - Must-pass failures: {', '.join(summary['must_pass_failures']) or 'none'}
-- Latency per turn: p50 {statistics.median(ms):.0f} ms, p95 {pct(ms, 95):.0f} ms
-- Cost of this eval run: ${summary['cost_usd']:.4f}
+- Latency per turn: p50 {nearest_rank(ms, 50):.0f} ms, p95 {nearest_rank(ms, 95):.0f} ms   (nearest rank)
+- Cost of this eval run: {cost}
 
 ## By tag (pass^k)
 """ + "\n".join(f"- {tag}: {sum(v)}/{len(v)}" for tag, v in sorted(by_tag.items())) + """
@@ -57,4 +57,4 @@ Eval run `{latest.name}`: {summary['tasks']} tasks x {summary['trials']} trials,
 """
 OUT.write_text(report, encoding="utf-8")
 print(report)
-print(f"Wrote {OUT.relative_to(ROOT)}")
+print(f"Wrote {OUT}")
