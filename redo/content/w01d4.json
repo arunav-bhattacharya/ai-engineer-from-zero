@@ -6,10 +6,10 @@
  "guess": {
   "q": "You ask a plain chat model about the late-fee rule of your company. The model never saw that rule. What does it most likely do?",
   "options": [
-   "It gives a confident rule that sounds right and can be wrong",
-   "It says that it cannot know your rule",
-   "It searches the documents of your company",
-   "It refuses to answer"
+   "It states a likely rule with confidence, right or not",
+   "It says that it cannot know the rules of your company",
+   "It searches the web for the documents of your company",
+   "It refuses, because the rule is not in its training data"
   ],
   "answer": 0,
   "why": "The model has no rule in its weights and no rule in its prompt. The next-token loop still writes text that sounds right. RAG puts the real rule into the prompt."
@@ -223,9 +223,9 @@
    "q": "Users search for \"error E-4012\". RAG keeps the wrong doc on top, and one doc contains that exact code. What helps most?",
    "options": [
     "Add keyword search next to the embedding search",
-    "Use a bigger chat model",
-    "Raise the temperature",
-    "Remove the \"answer only from context\" line"
+    "Use a bigger embedding model with more dimensions",
+    "Raise top-k, so the right doc gets into the top 20",
+    "Use a bigger chat model to pick the right doc"
    ],
    "answer": 0,
    "why": "Exact codes match poorly by meaning. Keyword search catches exact strings."
@@ -233,10 +233,10 @@
   {
    "q": "Your whole policy set is 30 pages (about 20,000 tokens) and rarely changes. You use a hosted model with a large context window. What is the simplest thing to try first?",
    "options": [
-    "Build a vector database before anything else",
-    "Fine-tune the model on the pages",
-    "Put all the pages in the prompt and use prompt caching",
-    "Split every page into single sentences"
+    "Build a vector database first, as most RAG guides say",
+    "Fine-tune the model on the pages, so it knows them",
+    "Put all the pages in the prompt, with prompt caching",
+    "Split the pages into chunks, and retrieve the top five"
    ],
    "answer": 2,
    "why": "Anthropic says that a knowledge base under about 200,000 tokens can go straight into the prompt. Caching keeps the cost down."
