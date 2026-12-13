@@ -271,8 +271,8 @@
    "q": "mypy says `Item \"None\" of \"str | None\" has no attribute \"strip\"`. What is the best fix?",
    "options": [
     "Change the hint to `str`, and keep the code",
-    "Check `if note is None:`, and handle it before you call `.strip()`",
-    "Add `# type: ignore` to the line",
+    "Handle `note is None` first, then call `.strip()`",
+    "Add `# type: ignore` to the line, since it works",
     "Wrap the call in `try` and `except AttributeError`"
    ],
    "answer": 1,
@@ -281,10 +281,10 @@
   {
    "q": "A reply fails with two errors whose `type` values are `missing` and `greater_than`. What do they tell you?",
    "options": [
-    "A required field is absent, and a number is not above its minimum",
-    "The JSON text is broken",
-    "The model refused to answer",
-    "Two fields have the wrong names, and their values are good"
+    "A required field is absent, and a number is too small",
+    "The JSON text is broken, so nothing parses at all",
+    "The model refused, so the reply has no fields at all",
+    "Two fields have the wrong names, but their values are good"
    ],
    "answer": 0,
    "why": "`missing` means that the reply has no value for a required field, and `greater_than` means that a `gt=` rule failed. Broken syntax gives `json_invalid`."
