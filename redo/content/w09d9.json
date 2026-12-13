@@ -6,10 +6,10 @@
  "guess": {
   "q": "Your coordinator keeps sending the same ticket back to the billing agent. LangGraph runs with its defaults. What stops the loop first?",
   "options": [
-   "LangGraph stops any node that runs twice in a row",
-   "The model sees the repeat and finishes",
+   "LangGraph stops any node that runs twice in a row, so the loop ends at the second call",
+   "The model sees the repeat in its history and finishes the run with a final answer",
    "Nothing soon: the default recursion limit is 10,007 steps, so you add your own limits in code",
-   "The checkpointer refuses to save the same state twice"
+   "The checkpointer refuses to save the same state twice in a row, so the graph stops with an error"
   ],
   "answer": 2,
   "why": "The default recursion limit of LangGraph is 10,007 steps, which is far too late for paid model calls. A cap on the visits of each worker and a total budget, in your own code, stop the loop early."
@@ -314,10 +314,10 @@
   {
    "q": "You add a third worker that reads the statements of the user in parallel with the help agent. Both write `notes` in the same step. What happens?",
    "options": [
-    "The later write wins with no error",
+    "The later write wins with no error, and the earlier notes are lost",
     "LangGraph raises `InvalidUpdateError`, unless `notes` has a reducer",
-    "LangGraph merges the two lists for you",
-    "The checkpointer keeps both versions"
+    "LangGraph merges the two lists for you, in the order the workers finish",
+    "The checkpointer keeps both versions, and the next node picks one"
    ],
    "answer": 1,
    "why": "A key with no reducer takes one value in each step, so give it a reducer such as `operator.add`."
@@ -326,9 +326,9 @@
    "q": "A user asks: \"Did PAY-0042 post, and what is the late fee?\" The coordinator sends the help agent the whole question. What is the main risk?",
    "options": [
     "The help agent can try account tools for the payment part, so give it only its part and no write tools",
-    "None, because extra context always helps",
-    "The help agent refuses every question",
-    "The ticket gets too long for the model"
+    "None, because extra context always helps, and the help agent ignores the parts that are not about policy",
+    "The help agent refuses every question that mentions a payment id like PAY-0042",
+    "The ticket gets too long for the model, so the help agent drops the late-fee part"
    ],
    "answer": 0,
    "why": "A worker can act on anything that its ticket says, so scope the tickets and the tools to the job of the worker."
@@ -336,10 +336,10 @@
   {
    "q": "The runner crashed while it waited for an approval. The user starts it again with a new thread id. What happens?",
    "options": [
-    "It resumes the paused payment",
-    "It pays the bill and does not ask",
+    "It resumes the paused payment, because the runner finds the open approval",
+    "It pays the bill and does not ask again, because the approval step already ran once",
     "It starts a new conversation, and the paused run keeps waiting on the old thread",
-    "LangGraph merges the two threads"
+    "LangGraph merges the two threads, so the user sees the old approval again"
    ],
    "answer": 2,
    "why": "LangGraph finds saved state by its thread id, so only the same thread id resumes that pause."
