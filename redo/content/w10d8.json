@@ -6,10 +6,10 @@
  "guess": {
   "q": "A user presses stop in the middle of a streamed answer. What must the page do with the words already on screen?",
   "options": [
-   "Delete them, because the answer is incomplete",
+   "Delete them, because an incomplete answer can mislead the user more than no answer",
    "Keep them, mark the answer as stopped, and close the stream so the server stops the model",
-   "Keep streaming in the background, so the answer is complete next time",
-   "Replace them with a general error message"
+   "Keep streaming in the background, so the full answer is ready the next time the user looks",
+   "Replace them with a general error message, and offer a button to ask again"
   ],
   "answer": 1,
   "why": "Partial text can still help, but it must be labelled as incomplete. Closing the connection lets the server stop the model, so you stop paying for words nobody reads."
@@ -258,10 +258,10 @@
   {
    "q": "A teammate builds the page with the browser's `EventSource`, pointed at `POST /ask/stream`. No answer ever arrives. What is wrong?",
    "options": [
-    "The server must send JSON instead of SSE",
+    "The server must send JSON instead of SSE, because EventSource reads only JSON",
     "`EventSource` only opens a URL, so it cannot send the question in a POST body",
-    "SSE does not work across different ports",
-    "The browser needs a WebSocket to receive a stream"
+    "SSE does not work across different ports, so the page and the API must share one",
+    "The browser needs a WebSocket to receive a stream, because SSE is one-way"
    ],
    "answer": 1,
    "why": "Read the stream with `fetch` instead, which can send a POST body and be stopped with an `AbortController`."
@@ -269,8 +269,8 @@
   {
    "q": "On the Streamlit page, no answer streams. A user clicks thumbs up on an old answer. What runs?",
    "options": [
-    "Only the `send_feedback` callback",
-    "Nothing, until the user sends a new message",
+    "Only the `send_feedback` callback, and the page stays as it is",
+    "Nothing, until the user sends a new message in the chat",
     "Only the part of the script that draws the feedback widget",
     "The callback first, then the whole script again from the top"
    ],
@@ -281,9 +281,9 @@
    "q": "An answer finishes streaming. The `done` event says it cites no source, and its best match scored 0.55 against a warning level of 0.6. What does the page show?",
    "options": [
     "The answer, with a plain low-confidence warning and no source chips",
-    "An error, with the answer removed",
-    "A refusal, with the answer removed",
-    "The answer as normal, with the raw score 0.55 under it"
+    "An error, with the answer removed, because the score is below the warning level",
+    "A refusal in place of the answer, because it cites no source",
+    "The answer as normal, with the raw score 0.55 shown under it"
    ],
    "answer": 0,
    "why": "Keep the answer but warn in words; the People + AI Guidebook notes that raw confidence numbers are hard for users to read."
