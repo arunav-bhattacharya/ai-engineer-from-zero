@@ -35,7 +35,7 @@
         { id: 'read', kind: 'step', x: -70, y: -60, text: 'The model reads the blocks', mat: 'blue', maxW: 130 },
         { id: 'ans', kind: 'ask', x: 150, y: -60, text: 'Answer in the blocks?' },
         { id: 'same', kind: 'end', x: 150, y: 60, text: 'The model: the same refusal sentence', mat: 'green' },
-        { id: 'reply', kind: 'end', x: 370, y: -60, text: 'A reply that cites [n]', mat: 'blue', maxW: 170 }],
+        { id: 'reply', kind: 'end', x: 356, y: -60, text: 'A reply that cites [n]', mat: 'blue', maxW: 170 }],
       edges: [{ from: 'q', to: 'pass' }, { from: 'pass', to: 'code', label: 'no' }, { from: 'pass', to: 'read', label: 'yes' },
         { from: 'read', to: 'ans' }, { from: 'ans', to: 'same', label: 'no' }, { from: 'ans', to: 'reply', label: 'yes' }],
       upto: [0, 1, 2, 5][b], hot: [['pass'], ['code'], ['read'], ['ans', 'same']][b],
