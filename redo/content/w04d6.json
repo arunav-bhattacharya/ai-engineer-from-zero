@@ -6,10 +6,10 @@
  "guess": {
   "q": "OpenAI compared two models on a fact quiz. Model A said \"I do not know\" on about half the questions. Model B almost never did. Which one made more errors?",
   "options": [
-   "Model A, because it answered fewer questions",
-   "About the same",
+   "Model A, because it skipped about half of the questions",
+   "About the same, because their accuracy was close",
    "Model B, with 75 percent wrong against 26 percent",
-   "Neither made many errors"
+   "Neither, because both got under 10 percent wrong"
   ],
   "answer": 2,
   "why": "The o4-mini model almost never abstained, and it got 75 percent wrong. The gpt-5-thinking-mini model abstained 52 percent of the time and got 26 percent wrong, with nearly the same accuracy."
@@ -296,10 +296,10 @@
   {
    "q": "After a prompt change, wrong answers fall from 20 percent to 5 percent. But \"I do not know\" rises from 2 percent to 60 percent. What is the fair conclusion?",
    "options": [
-    "The bot is safer but much less useful. Tune the fallback rule, and track both numbers",
-    "It is strictly better, so ship it",
-    "The test set is broken",
-    "Raise the temperature to get more answers"
+    "It is safer but much less useful, so tune it and track both rates",
+    "It is strictly better, because wrong answers fell by three quarters",
+    "The test set is broken, because such a jump is not real",
+    "Raise the temperature, so the bot gives more answers"
    ],
    "answer": 0,
    "why": "Both counts matter. A bot that abstains on most questions avoids errors, and it is useless too."
@@ -307,10 +307,10 @@
   {
    "q": "You want Claude to cite exact source text and also return a strict JSON schema in the same call. What happens?",
    "options": [
-    "It works, and the citations appear inside the JSON",
-    "The citations drop out without a warning",
-    "The schema is ignored",
-    "The API returns a 400 error, so split it into two steps or use quotes from the prompt"
+    "It works, and the citations appear as extra fields in the JSON",
+    "The citations drop out of the reply without a warning",
+    "The schema is ignored, and the reply comes back as text",
+    "The API returns a 400 error, so split the work into two calls"
    ],
    "answer": 3,
    "why": "Citations and structured outputs cannot go together in one call on Claude."
@@ -318,10 +318,10 @@
   {
    "q": "A customer asks the bot for the current balance of their card. What is the safest design?",
    "options": [
-    "Ask the model to recall it",
-    "Raise the effort so it tries harder",
-    "Fetch the balance with a tool or code, and let the model only phrase the reply",
-    "Tell the model to estimate if unsure"
+    "Ask the model to recall it from the earlier chat history",
+    "Raise the effort, so the model works harder to get it right",
+    "Fetch it with a tool, and let the model phrase the reply",
+    "Tell the model to give an estimate when it is unsure"
    ],
    "answer": 2,
    "why": "Exact account facts must come from your systems, because the model has no way to know them."
