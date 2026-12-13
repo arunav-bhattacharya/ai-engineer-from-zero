@@ -248,4 +248,13 @@ The plan is redo/UPGRADE_PLAN.md (owner decisions D1 to D7). Task ids (1.1, 2.4,
     - Fixed by the first run: course.json minutes (7 missing, 2 old; the route page read them) and golive.sh now git-adds web/route.
     - Known and accepted: lint finds 2 errors in the w06d10-events video script (a "would" and a 27-word line). They are voiced and rendered, so they stay until that video is re-rendered.
     - Not run, with the reason in the file: live model evals, rag.ingest (Ollama not running here), the Temporal agent, and the audio and video length match (done on Mac 2).
-14. Next: Phase 6 release candidate (6.1 to 6.6), then Phase 7 optional lessons (D5) when the owner selects them.
+14. Phase 6 release candidate (84284295): status LOCAL_CHECKS_PASS / RELEASE_PENDING. `RC_REMOTE=1 bash redo/pipeline/rc_check.sh OUT` passes all 12 steps; the open manual checks, with owners, are in redo/RELEASE_CHECKLIST.md.
+    - 6.1 labs/helper/review: REVIEW.md and review.sh (clean copy of the committed files, no key, report with commands and exit codes). Private submission by repo invite or zip.
+    - 6.2 labs/helper/transfer: two unseen dispute cases, a grader and a worked answer (`bill_changed`). The reference payments fail them on purpose; a learner meets them in w13d7. The Dispute desk and On-call options are labelled design exercises in w12d1.
+    - 6.3 and 6.4 rubric.py: 100 points, pass at 80, four blockers, file evidence for run, transfer and drill; strong example 95 PASS, weak 48 FAIL; CHANGE_REQUEST.md for the changed requirement.
+    - 6.5 w14d7 and `w14/mock.py --block 1|2`: two 45-minute blocks. timebudget.py: core lists 88.9 h, about 25.6 h reading (200 wpm placeholder), 44.7 h practice, 18.4 h video; README counts checked from data.
+    - 6.6 rc_check.sh and RELEASE_CHECKLIST.md with the site rollback (wrangler rollback, then revert and --rebuild).
+    - 6.7 redo/PILOT.md: script and timing sheet, PENDING until the owner names learners.
+    - Found and fixed: no lesson shipped evals/runcheck.py (imported from w07d7 on) or helper/spend.py (from w13d1 on), so a learner who copied the code got an import error. redo/pipeline/importcheck.py now checks every local import in every code box.
+    - Known: some code boxes are lesson-stage versions that later lessons extend (w13d1 main.py, w13d7 ship_check.py, w14d7 interviewer.py); importcheck checks imports, not equality.
+15. Next: Phase 7 optional lessons (D5), when the owner selects them. The pilot and the media wave stay open.

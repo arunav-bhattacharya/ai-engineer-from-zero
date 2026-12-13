@@ -31,7 +31,7 @@ step "review from a clean copy, with negative tests" "cd labs && REVIEW_CLEAN=1 
 step "negative: payments without bill_changed fail the transfer cases" "cd labs && ! .venv/bin/python -m helper.transfer.grade"
 if [ "${RC_REMOTE:-0}" = 1 ]; then
   W=$(grep -m1 '^WRANGLER=' redo/pipeline/golive.sh | cut -d= -f2)
-  step "rollback target: earlier deployments exist" "$W deployments list 2>&1 | grep -c 'Created' | awk '\$1 >= 2 {ok=1} END {exit !ok}'"
+  step "rollback target: earlier deployments exist" "n=\$($W deployments list 2>&1 | grep -c Created); echo \"\$n deployment lines\"; [ \"\$n\" -ge 2 ]"
 fi
 printf '\nSteps failed: %s. Logs in `%s`.\n' "$fails" "$OUT" >> "$R"
 echo "report: $R ($fails failed)"
