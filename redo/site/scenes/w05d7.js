@@ -6,6 +6,10 @@
    answer; the sources run from the hit list to the answer with one bend.
    Step 4: question -(V)-> index -(U)-> ask.py, which asks one of two chat models (V: Ollama, U: Claude).
    Step 5: smoke.py -(U)-> retrieve with MIN_SCORE -(V)-> a results grid, one row per question.
+   Each iso step is centred on the stage: step 0 on ask.py (its four spokes are two mirror pairs), step 1 near the
+   model, steps 3 to 5 on the middle of their chains. The notes stand in two columns at the same distance either side
+   of the centre, in two rows above the objects (step 0: one row above and one below). In step 3 the source line
+   sits 30 px below the middle of the bent sources link.
    Each step is a run of beats (content/w05d7.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
@@ -57,10 +61,10 @@
     var pk = '', anims = [], ents = '', over_ = '', L = {};
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); };
-    var notes = function (list, nx) { list.forEach(function (n, k) { if (at(k)) over_ += note(k ? nx : -60, k ? -150 + 40 * k : -150, n[0], n[1], k); }); };  // nx: the note column of this step, so the step sits centred
+    var notes = function (list, d, y2) { list.forEach(function (n, k) { if (at(k)) over_ += note(k % 2 ? d : -d, k < 2 ? -150 : y2 || -116, n[0], n[1], k); }); };  // two columns at -d and +d, two rows
 
     if (s === 0) {
-      var Q = G.person(-350, 35), S = G.form(-350, -77), A = G.app(-238, -21), T = G.table(-126, -77, 4, 3), R = G.receipt(-126, 35);
+      var Q = G.person(-112, 42), S = G.form(-112, -70), A = G.app(0, -14), T = G.table(112, -70, 4, 3), R = G.receipt(112, 42);
       L.qa = D.Connect(Q, A, { id: 'qa', variant: 'solid' });
       L.sa = D.Connect(S, A, { id: 'sa', variant: at(3) ? 'solid' : 'dashed' });
       L.at = D.Connect(A, T, { id: 'at', variant: at(2) ? 'solid' : 'dashed' });
@@ -69,9 +73,9 @@
         D.App({ x: A.x, y: A.y, highlight: now(0) || now(1) }) + D.Table({ x: T.x, y: T.y, rows: 4, cols: 3, header: false, hl: now(2) ? [0, 1] : null, highlight: now(2) }) +
         D.Receipt({ x: R.x, y: R.y, lines: 3, total: '[1]', highlight: now(1) });
       over_ += name(Q, 'Question') + P({ x: S.x, y: S.y - 30, text: 'smoke.py', tone: now(3) ? 'mint' : 'plain' }) + name(A, 'ask.py', now(0) ? 'violet' : 'plain') +
-        P({ x: T.x, y: T.y - 34, text: 'retrieve(): hits', tone: now(2) ? 'mint' : 'plain' }) + name(R, '(text, hits)', now(1) ? 'mint' : 'plain');
+        P({ x: T.x, y: T.y - 42, text: 'retrieve(): hits', tone: now(2) ? 'mint' : 'plain' }) + P({ x: R.x + 76, y: R.y + 20, text: '(text, hits)', tone: now(1) ? 'mint' : 'plain' });
       notes([['two files join rag/: ask.py and smoke.py', 'violet'], ['answer(question) returns (text, hits)', 'mint'],
-        ['a hit: one chunk from retrieve(), with its score', 'sand'], ['smoke.py: 8 questions, the expected doc?', 'ink']], 252);
+        ['a hit: one chunk from retrieve(), with its score', 'sand'], ['smoke.py: 8 questions, the expected doc?', 'ink']], 262, 142);
       if (now(0)) go('qa', 'q', 'req');
       if (now(1)) go('ar', 'r', 'back');
       if (now(2)) { go('at', 'q', 'req', { duration: 800 }); go('at', 'r', 'back', { duration: 800, delay: 800, back: true }); }
@@ -80,7 +84,7 @@
     }
 
     if (s === 1) {
-      var Sy = G.form(-210, -91), C = G.chunks(-210, 21, 2), Q1 = G.person(-322, 77), M = G.model(-98, -35), R1 = G.receipt(14, 21);
+      var Sy = G.form(-84, -84), C = G.chunks(-84, 28, 2), Q1 = G.person(-196, 84), M = G.model(28, -28), R1 = G.receipt(140, 28);
       L.sm = D.Connect(Sy, M, { id: 'sm', variant: now(1) ? 'dashed' : 'solid' });
       L.qc = D.Connect(Q1, C, { id: 'qc', variant: at(1) ? 'solid' : 'dashed' });
       L.cm = D.Connect(C, M, { id: 'cm', variant: at(1) ? 'solid' : 'dashed' });
@@ -88,10 +92,10 @@
       ents += D.Form({ x: Sy.x, y: Sy.y, rows: [{ label: 'only blocks' }, { label: 'cite [n]' }, { label: 'refusal' }, { label: '< 80 words' }], highlight: now(0) || now(2) }) +
         D.Chunks({ x: C.x, y: C.y, cards: [{ c: '#b79ce6', head: true, n: 1 }, { c: '#a9c5e8', head: true, n: 2 }], highlight: now(1) }) + D.Person({ x: Q1.x, y: Q1.y }) +
         D.Model({ x: M.x, y: M.y, highlight: now(3) }) + D.Receipt({ x: R1.x, y: R1.y, lines: 3, total: '[1]', dim: !now(3) });
-      over_ += P({ x: Sy.x - 70, y: Sy.y + 20, text: 'System prompt', tone: now(0) ? 'violet' : 'plain' }) + P({ x: C.x - 30, y: C.y + 56, text: 'User message: [1] [2]', tone: now(1) ? 'violet' : 'plain' }) +
+      over_ += P({ x: Sy.x - 70, y: Sy.y + 20, text: 'System prompt', tone: now(0) ? 'violet' : 'plain' }) + P({ x: C.x + 64, y: C.y + 44, text: 'User message: [1] [2]', tone: now(1) ? 'violet' : 'plain' }) +
         name(Q1, 'Can I pay with a credit card?') + name(M, 'Chat model', now(3) ? 'mint' : 'plain') + P({ x: R1.x + 70, y: R1.y + 20, text: 'Answer', tone: 'plain' });
       notes([['the rules: the same for every question', 'violet'], ['[1] (source > heading), then Question:', 'ink'],
-        ['only blocks · cite [n] · one refusal · under 80 words', 'sand'], ['temperature=0: the most likely token, best effort', 'mint']], 250);
+        ['only blocks · cite [n] · one refusal · under 80 words', 'sand'], ['temperature=0: the most likely token, best effort', 'mint']], 256);
       if (now(0)) go('sm', 'p', 'msg');
       if (now(1)) { go('qc', 'q', 'req', { duration: 800 }); go('cm', 'p', 'mine', { duration: 800, delay: 800 }); }
       if (now(2)) go('sm', 'p', 'msg');
@@ -100,7 +104,7 @@
     }
 
     if (s === 3) {
-      var Q2 = G.person(-350, 35), T2 = G.table(-238, -21, 4, 3), H = G.docs(-126, 35), M2 = G.model(-14, -21), R2 = G.receipt(98, 35);
+      var Q2 = G.person(-224, 42), T2 = G.table(-112, -14, 4, 3), H = G.docs(0, 42), M2 = G.model(112, -14), R2 = G.receipt(224, 42);
       var cite3 = b < 2;
       L.qt = D.Connect(Q2, T2, { id: 'qt', variant: 'solid' });
       L.tg = D.Connect(T2, H, { id: 'tg', variant: 'solid' });
@@ -111,20 +115,21 @@
       ents += D.Docs({ x: H.x, y: H.y, count: 2, highlight: now(2) });
       ents += D.Model({ x: M2.x, y: M2.y, mat: cite3 ? 'orange' : 'blue', dim: false, highlight: now(1) }) +
         D.Receipt({ x: R2.x, y: R2.y, lines: at(3) ? 2 : 3, total: cite3 ? '[1] [3]' : '[1]', highlight: now(3) });
-      over_ += P({ x: Q2.x + 40, y: G.under(Q2), text: 'Can I pay with a credit card?', tone: 'plain' }) + P({ x: T2.x, y: T2.y - 34, text: 'Index', tone: 'plain' }) +
-        name(H, 'Hit list: 2 blocks', at(2) ? 'mint' : 'plain') +
+      over_ += P({ x: Q2.x, y: G.under(Q2), text: 'Can I pay with a credit card?', tone: 'plain' }) + P({ x: T2.x, y: T2.y - 42, text: 'Index', tone: 'plain' }) +
+        P({ x: H.x - 40, y: G.under(H), text: 'Hit list: 2 blocks', tone: at(2) ? 'mint' : 'plain' })  // left of the sources link
+        +
         name(M2, 'Chat model', cite3 ? 'danger' : 'plain') +
         P({ x: R2.x + 76, y: R2.y + 20, text: cite3 ? 'cites [3]?' : 'Answer [1]', tone: cite3 ? 'danger' : 'plain' });
-      if (at(3)) over_ += P({ x: 30, y: 128, text: '[1] payment-methods.md > Not accepted (score 0.74)', tone: 'mint' });
+      if (at(3)) { var hm = G.pathMid(L.hr.pts); over_ += P({ x: hm[0], y: hm[1] + 30, text: '[1] payment-methods.md > Not accepted (score 0.74)', tone: 'mint' }); }  // 30 px below the bend
       notes([['you sent 2 blocks · the reply cites [1] and [3]', 'danger'], ['the model writes [n] like any other words', 'sand'],
-        ['print the sources from your own hit list', 'mint'], ['one line per hit: doc > heading (score)', 'ink']], 280);
+        ['print the sources from your own hit list', 'mint'], ['one line per hit: doc > heading (score)', 'ink']], 262);
       if (now(0)) go('mr', 'r', 'poison');
       if (now(2) || now(3)) go('hr', 'p', 'back');
       return out(L, ents, over_);
     }
 
     if (s === 4) {
-      var Q4 = G.person(-350, 35), T4 = G.table(-238, -21, 4, 3), A4 = G.app(-126, 35), Lo = G.model(-14, -21), Cl = G.model(-14, 91);
+      var Q4 = G.person(-182, 35), T4 = G.table(-70, -21, 4, 3), A4 = G.app(42, 35), Lo = G.model(154, -21), Cl = G.model(154, 91);
       var full = now(3);
       L.qt = D.Connect(Q4, T4, { id: 'qt', variant: 'solid' });
       L.ta = D.Connect(T4, A4, { id: 'ta', variant: 'solid' });
@@ -132,10 +137,10 @@
       L.ac = D.Connect(A4, Cl, { id: 'ac', variant: now(0) || now(1) ? 'solid' : 'off' });
       ents += D.Person({ x: Q4.x, y: Q4.y }) + D.Table({ x: T4.x, y: T4.y, rows: 4, cols: 3, header: false, highlight: now(1) }) + D.App({ x: A4.x, y: A4.y }) +
         D.Model({ x: Lo.x, y: Lo.y, highlight: now(2) || full, mat: full ? 'orange' : 'blue' }) + D.Model({ x: Cl.x, y: Cl.y, mat: 'purple', highlight: now(0), dim: at(2) });
-      over_ += P({ x: Q4.x + 30, y: G.under(Q4), text: 'How much is the late fee?', tone: 'plain' }) + P({ x: T4.x, y: T4.y - 34, text: 'nomic-embed-text (meta.json)', tone: now(1) ? 'mint' : 'plain' }) + name(A4, 'ask.py') +
-        P({ x: Lo.x, y: G.under(Lo), text: full ? 'Ollama: prompt cut' : 'Ollama · 4096', tone: full ? 'danger' : now(2) ? 'sand' : 'plain' }) + P({ x: Cl.x + 70, y: Cl.y + 10, text: 'Claude', tone: now(0) ? 'violet' : 'plain' });
+      over_ += P({ x: Q4.x + 30, y: G.under(Q4), text: 'How much is the late fee?', tone: 'plain' }) + P({ x: T4.x, y: T4.y - 42, text: 'nomic-embed-text (meta.json)', tone: now(1) ? 'mint' : 'plain' }) + name(A4, 'ask.py') +
+        P({ x: Lo.x + 40, y: G.under(Lo), text: full ? 'Ollama: prompt cut' : 'Ollama · 4096', tone: full ? 'danger' : now(2) ? 'sand' : 'plain' }) + P({ x: Cl.x + 70, y: Cl.y + 10, text: 'Claude', tone: now(0) ? 'violet' : 'plain' });
       notes([['LLM_PROVIDER picks the chat model', 'violet'], ['meta.json keeps the embeddings: same sources', 'mint'],
-        ['under 24 GB of GPU memory: about 4,000 tokens', 'sand'], ['20 chunks: about 4,000 tokens · cut, no warning', 'danger']], 266);
+        ['under 24 GB of GPU memory: about 4,000 tokens', 'sand'], ['20 chunks: about 4,000 tokens · cut, no warning', 'danger']], 262);
       if (now(0)) go('ac', 'p', 'req');
       if (now(1)) go('qt', 'q', 'req');
       if (now(2)) go('al', 'p', 'req');
@@ -144,16 +149,16 @@
     }
 
     // s === 5: the smoke test
-    var Sm = G.app(-364, 14), G5 = G.gate(-252, 70), Res = G.table(-140, 14, 8, 3);
+    var Sm = G.app(-140, 42), G5 = G.gate(-28, 98), Res = G.table(84, 42, 8, 3);
     var stat = [['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'bad'], ['ok', 'bad', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok'], ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'bad'], ['bad', 'bad', 'bad', 'bad', 'bad', 'bad', 'bad', 'ok']][b];
     L.sg = D.Connect(Sm, G5, { id: 'sg', variant: 'solid' });
     L.gr = D.Connect(G5, Res, { id: 'gr', variant: 'solid' });
     ents += D.App({ x: Sm.x, y: Sm.y, highlight: now(0) }) + D.Gate({ x: G5.x, y: G5.y, state: 'open', highlight: now(2) || now(3) }) +
       D.Table({ x: Res.x, y: Res.y, rows: 8, cols: 3, header: false, status: stat, hl: now(1) ? 1 : now(2) ? 7 : null, highlight: now(0) });
     over_ += name(Sm, 'smoke.py') + P({ x: G5.x, y: G5.y - 44, text: now(3) ? 'MIN_SCORE 0.9' : 'MIN_SCORE', tone: now(3) ? 'danger' : now(2) ? 'sand' : 'plain' }) +
-      P({ x: Res.x + 100, y: Res.y + 30, text: now(3) ? '1/8 passed' : now(1) ? 'MISS: a real question' : now(2) ? 'MISS: off-topic' : '7/8 passed', tone: now(3) || now(1) || now(2) ? 'danger' : 'mint' });
+      P({ x: Res.x + 140, y: Res.y + 46, text: now(3) ? '1/8 passed' : now(1) ? 'MISS: a real question' : now(2) ? 'MISS: off-topic' : '7/8 passed', tone: now(3) || now(1) || now(2) ? 'danger' : 'mint' });
     notes([['PASS: the expected doc is among the hits', 'mint'], ['MISS, real question: the right chunk scored too low', 'sand'],
-      ['MISS, off-topic question: MIN_SCORE is too low', 'sand'], ['MIN_SCORE 0.9: it looks like a broken bot', 'danger']], 244);
+      ['MISS, off-topic question: MIN_SCORE is too low', 'sand'], ['MIN_SCORE 0.9: it looks like a broken bot', 'danger']], 262);
     if (now(0)) { go('sg', 'q', 'req', { duration: 800 }); go('gr', 'r', 'back', { duration: 800, delay: 800 }); }
     if (now(3)) go('sg', 'q', 'poison');
     return out(L, ents, over_);

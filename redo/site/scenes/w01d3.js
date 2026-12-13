@@ -1,7 +1,9 @@
 /* w01d3 · Your first local LLM call: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    The hub has the shape of w01d2: You -(-V, 10 cells)-> Your script, Your script -(U, 10)-> Ollama (the local model).
    The long document feeds the script along U (10 cells). The hosted API of w03d1 sits on the script's -V line (10 cells).
-   Each object shows only in the steps that need it. Checks, usage and context numbers are pills in a column on the right.
+   Each object shows only in the steps that need it. Notes are pills in two columns at x -262 and 262: the left one on
+   the top rows (the speech takes the top right), the right one under the speech. With an odd count the extra note goes
+   on the side with fewer objects.
    Each step is a run of beats (content/w01d3.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -9,7 +11,7 @@
     app: G.app(-84, -14), you: G.person(56, -84), llm: G.model(56, 56),
     docs: G.docs(-224, -84), host: G.server(-224, 56, 40)
   };
-  var YOU_SAY = { x: 188, y: -162 }, BOT_SAY = { x: 206, y: -114 };
+  var YOU_SAY = { x: 188, y: -162 }, BOT_SAY = { x: 224, y: -114 };  // the long reply clears your head
   var COL = 262, SC = [-40, -10, 20, 50], LEFT = -262, ROWS = [-160, -132, -104, -76];
   var NAMES = { app: 'Your script', you: 'You', llm: 'Ollama · qwen3.5:4b', docs: 'Long document', host: 'Hosted API (later)' };
   var STEPS = [
@@ -52,22 +54,22 @@
     var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 300, enter: now(k) }); };
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
-    var col = function (i, text, tone, k) { return note(COL - (s >= 4 ? 30 : 0), SC[i], text, tone, k); };  // steps 5 and 6: 30 px in
+    var col = function (i, text, tone, k) { return note(COL, SC[i], text, tone, k); };
     var left = function (i, text, tone, k) { return note(LEFT, ROWS[i], text, tone, k); };
     if (s === 0) {
       over += left(0, 'from openai import OpenAI', 'ink', 0);
-      if (at(1)) over += col(0, 'base_url = localhost:11434/v1', 'violet', 1);
-      if (at(2)) over += col(1, 'the GPU of your Mac · $0 a call', 'mint', 2);
-      if (at(3)) over += col(2, 'Later: a new address and model name', 'sand', 3) + col(3, 'the code stays the same', 'sand', 3);
+      if (at(1)) over += left(1, 'base_url = localhost:11434/v1', 'violet', 1);
+      if (at(2)) over += col(0, 'the GPU of your Mac · $0 a call', 'mint', 2);
+      if (at(3)) over += col(1, 'Later: a new address and model name', 'sand', 3) + col(2, 'the code stays the same', 'sand', 3);
       if (now(1)) go('al', 'm', 'req');
       if (now(2)) go('al', 'a', 'back', { back: true });
     }
     if (s === 1) {
       over += left(0, 'four checks, in the Terminal', 'ink', -1);
-      over += col(0, '1 · ollama --version → 0.40 or newer', at(1) ? 'mint' : 'violet', 0);
-      if (at(1)) over += col(1, '2 · ollama ls → the exact model names', at(2) ? 'mint' : 'violet', 1);
-      if (at(2)) over += col(2, '3 · /v1/models → the same list', at(3) ? 'mint' : 'violet', 2) + left(1, 'Connection refused = the app is not running', 'danger', 2);
-      if (at(3)) over += col(3, '4 · ollama ps → 100% GPU', 'violet', 3);
+      over += left(1, '1 · ollama --version → 0.40 or newer', at(1) ? 'mint' : 'violet', 0);
+      if (at(1)) over += left(2, '2 · ollama ls → the exact model names', at(2) ? 'mint' : 'violet', 1);
+      if (at(2)) over += col(0, '3 · /v1/models → the same list', at(3) ? 'mint' : 'violet', 2) + col(2, 'Connection refused = the app is not running', 'danger', 2);
+      if (at(3)) over += col(1, '4 · ollama ps → 100% GPU', 'violet', 3);
       if (now(0)) go('ya', 'v', 'req', { back: true, duration: 1100 });
       if (now(1) || now(2)) { go('ya', 'q', 'req', { duration: 900 }); go('al', 'q2', 'req', { duration: 900, delay: 900 }); go('al', 'r', 'back', { duration: 900, back: true, delay: 1800 }); }
       if (now(3)) go('al', 'p', 'msg', { duration: 1100 });
@@ -76,7 +78,7 @@
       over += left(0, 'system: Answer in two sentences.', 'sand', 0) + left(1, 'user: What is a late fee?', 'sand', 0);
       if (at(1)) over += say(BOT_SAY, 'A late fee is a charge for a late payment.', 'bot', 1) + col(0, 'choices[0].message.content', 'violet', 1);
       if (at(2)) over += col(1, 'usage: 31 in · 58 out (example)', 'sand', 2);
-      if (at(3)) over += col(2, 'reasoning_effort="none" → a direct answer', 'mint', 3);
+      if (at(3)) over += left(2, 'reasoning_effort="none" → a direct answer', 'mint', 3);
       if (now(0)) go('al', 'm', 'msg');
       if (now(1)) go('al', 'a', 'back', { back: true });
       if (now(3)) { go('al', 'm2', 'msg', { duration: 900 }); go('al', 'a2', 'back', { duration: 700, back: true, delay: 900 }); }
@@ -95,20 +97,20 @@
     }
     if (s === 4 || s === 5) {
       var lost = s === 4 && at(2);
-      over += note(-280, -142, lost ? 'Rule 0: BLUE-7 · dropped' : 'Rule 0: … BLUE-7', lost ? 'danger' : 'mint', s === 4 ? (lost ? 2 : 0) : -1);
-      over += col(0, 'sent: about 7,000 tokens (rough)', 'sand', s === 4 ? 0 : -1);
+      over += left(0, lost ? 'Rule 0: BLUE-7 · dropped' : 'Rule 0: … BLUE-7', lost ? 'danger' : 'mint', s === 4 ? (lost ? 2 : 0) : -1);
+      over += left(1, 'sent: about 7,000 tokens (rough)', 'sand', s === 4 ? 0 : -1);
       if (s === 4) {
-        if (at(1)) over += col(1, 'default context: 4,096 tokens', 'violet', 1);
-        if (at(2)) over += col(2, 'no error, no warning', 'danger', 2);
+        if (at(1)) over += col(0, 'default context: 4,096 tokens', 'violet', 1);
+        if (at(2)) over += col(1, 'no error, no warning', 'danger', 2);
         if (at(3)) over += say(BOT_SAY, 'A sure answer, without BLUE-7.', 'bad', 3);
         if (now(0)) go('da', 'd', 'write');
         if (now(1)) go('al', 'd2', 'write', { duration: 1500 });
         if (now(3)) go('al', 'a', 'back', { back: true });
       } else {
-        over += col(1, 'context length: 32k (the Ollama app slider)', 'mint', 0);
-        if (at(1)) over += col(2, 'read: the whole prompt', 'mint', 1);
+        over += col(0, 'context length: 32k (the Ollama app slider)', 'mint', 0);
+        if (at(1)) over += col(1, 'read: the whole prompt', 'mint', 1);
         if (at(2)) over += say(BOT_SAY, 'BLUE-7', 'good', 2);
-        if (at(3)) over += col(3, 'ollama ps · CONTEXT 32768', 'violet', 3);
+        if (at(3)) over += col(2, 'ollama ps · CONTEXT 32768', 'violet', 3);
         if (now(1)) { go('da', 'd', 'write', { duration: 1000 }); go('al', 'd2', 'write', { duration: 1200, delay: 1000 }); }
         if (now(2)) go('al', 'a', 'back', { back: true });
       }

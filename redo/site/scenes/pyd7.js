@@ -3,6 +3,9 @@
    output (a Receipt), sits 10 cells up V. summary.py, or another output (a Receipt), sits 10 cells down -V. client.py
    (a Gate) sits 5 cells down U, and the fake API (a Tool) 5 cells more. The rows step puts a Signpost 6 cells down U, with
    routes of 8 cells to the skipped rows (V) and the valid rows (U), as Receipts.
+   The stage centre is the hub (x -84): the files stand in a diamond round it. Notes stand in two columns 280 px either
+   side of the hub, at the corner of the spoke they belong to (TOP, LOW) or as pairs on one row; a step's odd note stands
+   on the centre line.
    Each step is a run of beats (content/pyd7.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
@@ -12,7 +15,7 @@
     gate: G.gate(-14, 21), seT: G.tool(56, 56), seR: G.receipt(56, 56),
     or: G.signpost(0, 28), up: G.receipt(112, -28), dn: G.receipt(112, 84)
   };
-  var COL = 262, SC = [-40, -10, 20, 50, 80];
+  var CX = -84, LX = CX - 280, RX = CX + 280, TOP = [-142, -114], LOW = 176, MID = [-40, -10];
   var STEPS = [
     { t: 'Four files, one job each', short: 'uv', sec: 0 },
     { t: 'uv init, add, run', short: 'Rows', sec: 1 },
@@ -31,7 +34,7 @@
     var put = function (o, svg, fade) { E.push([o.y, o.x, fade ? '<g opacity=".4">' + svg + '</g>' : svg]); };
     var name = function (o, text, tone) { over += P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
-    var col = function (i, text, tone, k) { over += note(COL, SC[i], text, tone, k); };
+    var nt = function (x, y, text, tone, k) { over += note(x, y, text, tone, k); };
     var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1200 }, o || {})]); };
     var app = function (text, hi, tone) { put(O.app, D.App({ x: O.app.x, y: O.app.y, highlight: hi })); name(O.app, text, hi ? (tone || 'mint') : 'plain'); };
     var docs = function (text, hi) { put(O.nwD, D.Docs({ x: O.nwD.x, y: O.nwD.y, highlight: hi })); name(O.nwD, text, hi ? 'mint' : 'plain'); };
@@ -52,10 +55,11 @@
       rec(O.swR, '$1,777.45', 'summary.py', now(2), null, 3);
       gate(now(3), 'client.py');
       tool(O.seT, 'the fake API', now(3));
-      col(0, '10 rows of fake bill payments', 'sand', 0);
-      if (at(1)) col(1, 'the shapes: Payment, Summary', 'violet', 1);
-      if (at(2)) col(2, 'the logic: check rows, add totals', 'violet', 2);
-      if (at(3)) col(3, 'only client.py touches the network', 'mint', 3);
+      // each file's job at the corner of its spoke: payments.json NW, models.py NE, summary.py SW, client.py SE
+      nt(LX, TOP[0], '10 rows of fake bill payments', 'sand', 0);
+      if (at(1)) nt(RX, TOP[0], 'the shapes: Payment, Summary', 'violet', 1);
+      if (at(2)) nt(LX, LOW, 'the logic: check rows, add totals', 'violet', 2);
+      if (at(3)) nt(RX, LOW, 'only client.py touches the network', 'mint', 3);
       if (now(0)) go('da', 'w', 'write', { duration: 1400 });
       if (now(1)) go('ma', 'm', 'msg', { back: true });
       if (now(2)) go('as', 's', 'write');
@@ -69,10 +73,11 @@
       rec(O.neR, 'deps', 'pyproject.toml', now(1) || now(2), null, 3, !at(1));
       rec(O.swR, 'lock', 'uv.lock', now(1), null, 3, !at(1));
       rec(O.seR, 'Hello', at(3) ? 'Hello from billsum!' : 'the greeting', now(3), null, 2, !at(3));
-      col(0, 'uv init --python 3.13 --no-workspace', 'violet', 0);
-      if (at(1)) col(1, 'uv add pydantic httpx · uv add --dev pytest', 'violet', 1);
-      if (at(2)) col(2, '[project.scripts] billsum = "billsum:main"', 'sand', 2);
-      if (at(3)) col(3, 'uv run billsum', 'mint', 3);
+      // the uv commands by uv and uv.lock (left), the project entries by pyproject.toml and the greeting (right)
+      nt(LX, TOP[0], 'uv init --python 3.13 --no-workspace', 'violet', 0);
+      if (at(1)) nt(LX, LOW, 'uv add pydantic httpx · uv add --dev pytest', 'violet', 1);
+      if (at(2)) nt(RX, TOP[0], '[project.scripts] billsum = "billsum:main"', 'sand', 2);
+      if (at(3)) nt(RX, LOW, 'uv run billsum', 'mint', 3);
       if (now(0)) go('ta', 'i', 'write', { duration: 1400 });
       if (now(1)) { go('ap', 'p', 'write'); go('al', 'l', 'write', { delay: 300 }); }
       if (now(3)) go('ar', 'h', 'back', { duration: 1400 });
@@ -83,13 +88,14 @@
       docs('payments.json', now(0));
       app('load_payments', now(0));
       put(O.or, D.Signpost({ x: O.or.x, y: O.or.y, arms: [{ dir: 'V', label: 'skip', on: at(1) }, { dir: 'U', label: 'valid', on: at(3) }], highlight: now(1) || now(2) || now(3) }));
-      over += P({ x: O.or.x - 40, y: O.or.y + 64, text: 'model_validate(row)', tone: b > 0 ? 'mint' : 'plain' });
+      over += P({ x: O.or.x - 40, y: O.or.y + 70, text: 'model_validate(row)', tone: b > 0 ? 'mint' : 'plain' });  // clear of the signpost's base
       rec(O.up, now(1) ? 'row 9' : '2 rows', now(1) ? 'row 9' : 'rows 9 and 10', now(1) || now(2), now(1) || now(2) ? 'danger' : null, 2, !at(1));
       rec(O.dn, '$1,777.45', '8 valid', now(3), null, 3, !at(3));
-      col(0, 'enumerate(rows, start=1)', 'violet', 0);
-      if (at(1)) col(1, 'row 9: bad amount', 'danger', 1);
-      if (at(2)) col(2, 'row 10: three bad fields', 'danger', 2);
-      if (at(3)) { col(3, '8 valid, 2 skipped', 'mint', 3); col(4, 'settled total: $1,777.45', 'mint', 3); }
+      // the loop on the centre line, the two bad rows face each other, then the two results
+      nt(CX, TOP[0], 'enumerate(rows, start=1)', 'violet', 0);
+      if (at(1)) nt(LX, TOP[1], 'row 9: bad amount', 'danger', 1);
+      if (at(2)) nt(RX, TOP[1], 'row 10: three bad fields', 'danger', 2);
+      if (at(3)) { nt(LX, TOP[1] + 28, '8 valid, 2 skipped', 'mint', 3); nt(RX, TOP[1] + 28, 'settled total: $1,777.45', 'mint', 3); }
       if (now(0)) go('fa', 'w', 'write', { duration: 1400 });
       if (now(1) || now(2)) { go('ao', 'a', 'req', { duration: 800 }); go('ou', 'x', 'poison', { duration: 900, delay: 800 }); }
       if (now(3)) { go('ao', 'a', 'req', { duration: 800 }); go('od', 'g', 'back', { duration: 900, delay: 800 }); }
@@ -103,10 +109,11 @@
       tool(O.seT, now(1) ? 'MockTransport: 503' : ok ? 'MockTransport: 201' : 'MockTransport', b > 0, now(1) ? 'danger' : null);
       rec(O.swR, '[0.2]', 'the fake sleep: waits [0.2]', now(1), null, 2, !at(1));
       rec(O.neR, '4 passed', '4 passed', now(3), null, 2, !at(3));
-      col(0, 'post_summary(client, url, summary, key, sleep=…)', 'violet', 0);
-      if (at(1)) col(1, '503 → wait 0.2 s, no real wait', now(1) ? 'danger' : 'plain', 1);
-      if (at(2)) col(2, '201 · the same Idempotency-Key', 'mint', 2);
-      if (at(3)) col(3, 'no network at all', 'mint', 3);
+      // the call over the stage, the retry (by the fake sleep) faces the success (by the mock), the moral under the stage
+      nt(CX, TOP[0], 'post_summary(client, url, summary, key, sleep=…)', 'violet', 0);
+      if (at(1)) nt(LX, TOP[1], '503 → wait 0.2 s, no real wait', now(1) ? 'danger' : 'plain', 1);
+      if (at(2)) nt(RX, TOP[1], '201 · the same Idempotency-Key', 'mint', 2);
+      if (at(3)) nt(CX, LOW, 'no network at all', 'mint', 3);
       if (now(0)) go('ag', 'q', 'req');
       if (now(1)) { go('ag', 'q', 'req', { duration: 800 }); go('gt', 'g', 'req', { duration: 800, delay: 800 }); go('gt', 'e', 'poison', { back: true, duration: 800, delay: 1600 }); go('aw', 'w', 'write', { delay: 2400 }); }
       if (now(2)) { go('ag', 'q', 'req', { duration: 800 }); go('gt', 'g', 'req', { duration: 800, delay: 800 }); go('gt', 'o', 'back', { back: true, duration: 800, delay: 1600 }); }
@@ -117,10 +124,11 @@
       app('cli.py: main()', now(0) || now(1));
       rec(O.swR, 'row 9', 'stderr: the skipped rows', now(0), now(0) ? 'danger' : null, 2);
       rec(O.neR, '{ }', 'stdout: the report', now(1) || now(2) || now(3), null, 3, !at(1));
-      col(0, 'print(msg, file=sys.stderr)', 'danger', 0);
-      if (at(1)) col(1, 'print(report)', 'mint', 1);
-      if (at(2)) col(2, '--json | python3 -m json.tool', 'violet', 2);
-      if (at(3)) col(3, 'only stdout: valid JSON', 'mint', 3);
+      // stderr faces stdout beside the stage, the pipe faces the rule under them
+      nt(LX, MID[0], 'print(msg, file=sys.stderr)', 'danger', 0);
+      if (at(1)) nt(RX, MID[0], 'print(report)', 'mint', 1);
+      if (at(2)) nt(LX, MID[1], '--json | python3 -m json.tool', 'violet', 2);
+      if (at(3)) nt(RX, MID[1], 'only stdout: valid JSON', 'mint', 3);
       if (now(0)) go('ae', 'e', 'poison');
       if (now(1) || now(2) || now(3)) go('ao', 'o', 'back');
     }
@@ -133,10 +141,11 @@
       gate(now(0) || now(3), 'Idempotency-Key');
       tool(O.seT, 'the fake API', now(1) || now(2));
       rec(O.neR, 'S-0001', 'posted: S-0001', now(1) || now(2), dup ? 'sand' : null, 2, !at(1));
-      over += note(COL, SC[0] + 80, 'key = sha256(the bytes of the file)', 'violet', 0);
-      if (at(1)) over += note(COL, SC[1] + 80, 'posted: S-0001 (duplicate: False)', 'mint', 1);
-      if (at(2)) over += note(COL, SC[2] + 80, 'posted: S-0001 (duplicate: True)', 'sand', 2);
-      if (at(3)) over += note(COL, SC[3] + 80, 'a replayed file never counts twice', 'mint', 3);
+      // the key over the stage, the first post faces the replay, the moral under the stage
+      nt(CX, TOP[0], 'key = sha256(the bytes of the file)', 'violet', 0);
+      if (at(1)) nt(LX, TOP[1], 'posted: S-0001 (duplicate: False)', 'mint', 1);
+      if (at(2)) nt(RX, TOP[1], 'posted: S-0001 (duplicate: True)', 'sand', 2);
+      if (at(3)) nt(CX, LOW, 'a replayed file never counts twice', 'mint', 3);
       if (now(0)) go('fa', 'w', 'write', { duration: 1400 });
       if (now(1) || now(2)) { go('ag', 'q', 'req', { duration: 800 }); go('gt', 'g', 'req', { duration: 800, delay: 800 }); go('ap', 'r', 'back', { delay: 1600 }); }
     }
@@ -171,7 +180,7 @@
   window.LESSON_STAGE = {
     id: 'pyd7', title: 'Build: a bill-summary CLI', level: 'Beginner',
     legend: [['data in', '#efb041', 1], ['a request', '#f3b47f'], ['a good answer', '#9fd28f'], ['an error', '#e5534b', 1]],
-    viewBox: [-388, -145, 880, 372],
+    viewBox: [-524, -160, 880, 372],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

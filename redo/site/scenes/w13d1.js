@@ -2,16 +2,20 @@
    The helper (an app) sits where two axis lines cross, at the centre of an X of 8-cell spokes: the customer up the -U
    line, the local model along V (it serves the router call and the answer call), the policy docs along -V and the trace
    file (a ledger) along U. Step 3 adds a stack of open spans (the ContextVar); step 5 adds Phoenix and Langfuse on the
-   ledger's own axis lines, 8 cells each, a mirror pair. Each step is a run of beats (content/w13d1.tour.json). */
+   ledger's own axis lines, 8 cells each, a mirror pair. The viewBox is centred on the helper (x = CX); notes stand in two
+   columns at CX ± 270; a step's lone object (the open spans, the card, the lens) stands on the centre line below the
+   helper. Each step is a run of beats (content/w13d1.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = { user: G.person(-196, -98), app: G.app(-84, -42), model: G.model(28, -98), docs: G.shelf(-196, 14), led: G.ledger(28, 14),
-    phx: G.server(140, -42), team: G.server(140, 70), lens: G.lens(98, -21), card: G.card(-294, -21) };
-  var USER_SAY = { x: -194, y: -160 }, BOT_SAY = { x: -194, y: -152 };   // the two bubbles never show at once
-  var R = function (i) { return { x: 300, y: -88 + i * 34 }; };   // the right column of notes
-  var R2 = function (i) { return { x: 322, y: -88 + i * 34 }; };  // step 5: the column moves right, clear of Phoenix
-  var STK = { x: 224, y: -126, hu: 34, hv: 34, t: 10, gap: 24 };   // step 3: the open spans, top first
-  var LOW = { x: 262, y: 138 };
+    phx: G.server(140, -42), team: G.server(140, 70), lens: G.lens(-84, 84), card: G.card(-84, 84) };
+  var USER_SAY = { x: -194, y: -150 }, BOT_SAY = { x: -194, y: -142 };   // the two bubbles never show at once
+  var CX = -84, ROWS = [-47, -13, 21, 55], TOPS = [-160, -132];   // the helper's x (the stage centre line); note rows
+  var LN = function (i) { return { x: CX - 270, y: ROWS[i] }; }, RN = function (i) { return { x: CX + 270, y: ROWS[i] }; };   // the two columns of notes
+  var LT = function (i) { return { x: CX - 270, y: TOPS[i] }; }, RT = function (i) { return { x: CX + 270, y: TOPS[i] }; };   // step 5: the columns move up, clear of Phoenix; its first note stands on the centre line (MID)
+  var MID = { x: CX, y: TOPS[0] };
+  var STK = { x: CX, y: 84, hu: 34, hv: 34, t: 10, gap: 24 };   // step 3: the open spans, top first, on the centre line below the helper
+  var LOW = { x: CX, y: -150 };   // step 3: its note, on the centre line above the helper
   var STEPS = [
     { t: 'One line per turn hides the step', short: 'Tree of spans', sec: 0 },
     { t: 'A turn is a tree of spans', short: 'Open and close', sec: 0 },
@@ -68,33 +72,33 @@
     var over = P({ x: O.user.x - 64, y: O.user.y + 20, text: 'Customer', tone: tone('user') }) +
       P({ x: O.app.x, y: G.under(O.app), text: 'The helper', tone: tone('app') }) +
       P({ x: O.model.x + 76, y: O.model.y - 4, text: 'qwen3.5:4b', tone: tone('model') }) +
-      P({ x: O.docs.x, y: G.under(O.docs), text: 'policy docs', tone: tone('docs') }) +
+      P({ x: O.docs.x - (s === 2 ? 20 : 0), y: G.under(O.docs), text: 'policy docs', tone: tone('docs') }) +
       P({ x: O.led.x - (ledName.length > 14 ? 36 : (s === 4 ? 20 : 0)), y: G.under(O.led), text: ledName, tone: ledTone });
     if (s === 4) {
       over += P({ x: O.phx.x + 4, y: G.under(O.phx) + 6, text: 'Phoenix :6006', tone: tone('phx') });
       if (at(2)) over += P({ x: O.team.x + 4, y: G.under(O.team) + 6, text: 'Langfuse Cloud Hobby', tone: tone('team') });
     }
     if (s === 3 && at(2)) over += P({ x: O.card.x, y: O.card.y + 34, text: 'a card number', tone: now(2) ? 'danger' : 'plain' });
-    if (s === 2) over += P({ x: STK.x + 40, y: -172, text: 'open spans (the ContextVar)', tone: 'sand' });
+    if (s === 2) over += P({ x: STK.x - 140, y: 150, text: 'open spans (the ContextVar)', tone: 'sand' });
     var pk = '', anims = [];
     var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 250, enter: now(k) }); };
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); };
     if (s === 0) {
       if (now(0)) over += say(USER_SAY, 'How much is the late fee?', 'ask', 0);
-      if (at(1)) { over += note(R(0), 'router: chat qwen3.5:4b · policy', 'mint', 1); over += note(R(1), 'retrieval: 4 chunks kept', 'mint', 1); over += note(R(2), 'answer: chat qwen3.5:4b', 'mint', 1); }
-      if (at(2)) { over += note(R(3), 'the reply cites a chunk it never got', 'danger', 2); if (b < 3) over += say(BOT_SAY, 'I cannot answer that from the docs.', 'bad', 2); }
-      if (at(3)) { over += note(R(4), 'one line: policy · 1508 ms · refused', 'sand', 3); over += note(R(5), 'which step failed?', 'danger', 3); }
+      if (at(1)) { over += note(LN(0), 'router: chat qwen3.5:4b · policy', 'mint', 1); over += note(LN(1), 'retrieval: 4 chunks kept', 'mint', 1); over += note(LN(2), 'answer: chat qwen3.5:4b', 'mint', 1); }
+      if (at(2)) { over += note(RN(0), 'the reply cites a chunk it never got', 'danger', 2); if (b < 3) over += say(BOT_SAY, 'I cannot answer that from the docs.', 'bad', 2); }
+      if (at(3)) { over += note(RN(1), 'one line: policy · 1508 ms · refused', 'sand', 3); over += note(RN(2), 'which step failed?', 'danger', 3); }
       if (now(0)) go('ua', 'q', 'req');
       if (now(1)) { go('am', 'm', 'msg'); go('am', 'm2', 'back', { back: true, delay: 1000 }); go('ad', 'd', 'msg', { delay: 2000 }); go('ad', 'd2', 'back', { back: true, delay: 3000 }); go('am', 'm3', 'msg', { delay: 4000 }); }
       if (now(2)) go('ua', 'r', 'poison', { back: true });
       if (now(3)) go('al', 'l', 'mine');
     }
     if (s === 1) {
-      over += note(R(0), 'invoke_agent bill-pay-helper · 2.1 s', 'violet', 0);
-      if (at(1)) { over += note(R(1), '  chat qwen3.5:4b · router · 0.3 s', 'mint', 1); over += note(R(2), '  retrieval policy-docs · 0.1 s', 'mint', 1); over += note(R(3), '  chat qwen3.5:4b · answer · 1.7 s', 'mint', 1); }
-      if (at(2)) over += note(R(4), 'account: chat + execute_tool pairs', 'sand', 2);
-      if (at(3)) over += note(R(5), 'one trace id for every span', 'violet', 3);
+      over += note(LN(0), 'invoke_agent bill-pay-helper · 2.1 s', 'violet', 0);
+      if (at(1)) { over += note(LN(1), '  chat qwen3.5:4b · router · 0.3 s', 'mint', 1); over += note(LN(2), '  retrieval policy-docs · 0.1 s', 'mint', 1); over += note(LN(3), '  chat qwen3.5:4b · answer · 1.7 s', 'mint', 1); }
+      if (at(2)) over += note(RN(1), 'account: chat + execute_tool pairs', 'sand', 2);
+      if (at(3)) over += note(RN(2), 'one trace id for every span', 'violet', 3);
       if (now(0)) go('al', 'l', 'mine');
       if (now(1)) { go('am', 'm', 'msg'); go('am', 'm2', 'back', { back: true, delay: 1000 }); go('ad', 'd', 'msg', { delay: 2000 }); go('ad', 'd2', 'back', { back: true, delay: 3000 }); go('am', 'm3', 'msg', { delay: 4000 }); }
       if (now(3)) { go('al', 'l', 'mine'); go('al', 'l2', 'mine', { delay: 500 }); go('al', 'l3', 'mine', { delay: 1000 }); go('al', 'l4', 'mine', { delay: 1500 }); }
@@ -106,31 +110,31 @@
       if (now(3)) go('am', 'm', 'poison');
     }
     if (s === 3) {
-      over += note(R(0), 'gen_ai.request.model', 'mint', 0);
-      over += note(R(1), 'gen_ai.usage: tokens in and out', 'mint', 0);
-      over += note(R(2), 'gen_ai.response.finish_reasons', 'mint', 0);
-      if (at(1)) over += note(R(3), 'text: only with HELPER_TRACE_CONTENT=1', 'sand', 1);
+      over += note(LN(0), 'gen_ai.request.model', 'mint', 0);
+      over += note(LN(1), 'gen_ai.usage: tokens in and out', 'mint', 0);
+      over += note(LN(2), 'gen_ai.response.finish_reasons', 'mint', 0);
+      if (at(1)) over += note(RN(0), 'text: only with HELPER_TRACE_CONTENT=1', 'sand', 1);
       if (now(2)) over += say(USER_SAY, 'My card is 4111 1111 1111 1111.', 'ask', 2);
-      if (at(2)) over += note(R(4), 'clean(): masks cards · cuts at 300', 'mint', 2);
-      if (at(3)) over += note(R(5), 'trace id: 32 hex, 13 digits in a row', 'danger', 3);
+      if (at(2)) over += note(RN(1), 'clean(): masks cards · cuts at 300', 'mint', 2);
+      if (at(3)) over += note(RN(2), 'trace id: 32 hex, 13 digits in a row', 'danger', 3);
       if (now(0)) { go('am', 'm', 'msg'); go('am', 'm2', 'back', { back: true, delay: 1000 }); go('al', 'l', 'mine', { delay: 2000 }); }
       if (now(2)) { go('ua', 'q', 'poison'); go('al', 'l', 'mine', { delay: 1200 }); }
       if (now(3)) go('al', 'l', 'mine');
     }
     if (s === 4) {
-      over += note(R2(0), 'the source of truth: a tree view', 'violet', 0);
-      if (at(1)) over += note(R2(1), 'OTLP to Phoenix: same trace id', 'mint', 1);
-      if (at(2)) over += note(R2(2), 'Langfuse: 50k units, 30 days', 'sand', 2);
-      if (at(3)) { over += note(R2(3), 'an account turn: about 7 units', 'sand', 3); over += note(R2(4), '50k units: about 7,000 turns', 'violet', 3); }
+      over += note(MID, 'the source of truth: a tree view', 'violet', 0);
+      if (at(1)) over += note(LT(0), 'OTLP to Phoenix: same trace id', 'mint', 1);
+      if (at(2)) over += note(LT(1), 'Langfuse: 50k units, 30 days', 'sand', 2);
+      if (at(3)) { over += note(RT(0), 'an account turn: about 7 units', 'sand', 3); over += note(RT(1), '50k units: about 7,000 turns', 'violet', 3); }
       if (now(1)) go('lp', 'p', 'mine');
       if (now(2) || now(3)) go('lt', 't', 'mine');
     }
     if (s === 5) {
-      over += note(R(0), 'root: invoke_agent · route=policy', 'violet', 0);
-      over += note(R(1), 'router: policy · right', 'mint', 0);
-      if (at(1)) over += note(R(2), 'retrieval: kept late-fees.md#1 · ok', 'mint', 1);
-      if (at(2)) over += note(R(3), 'answer: cited late-fees.md#9 · gate 2', 'danger', 2);
-      if (at(3)) { over += note(R(4), 'the fault: the answer step', 'violet', 3); over += note(R(5), 'write it in FAILURES.md', 'sand', 3); }
+      over += note(LN(0), 'root: invoke_agent · route=policy', 'violet', 0);
+      over += note(LN(1), 'router: policy · right', 'mint', 0);
+      if (at(1)) over += note(LN(2), 'retrieval: kept late-fees.md#1 · ok', 'mint', 1);
+      if (at(2)) over += note(RN(0), 'answer: cited late-fees.md#9 · gate 2', 'danger', 2);
+      if (at(3)) { over += note(RN(1), 'the fault: the answer step', 'violet', 3); over += note(RN(2), 'write it in FAILURES.md', 'sand', 3); }
       if (now(1)) { go('ad', 'd', 'msg'); go('ad', 'd2', 'back', { back: true, delay: 1000 }); }
       if (now(2)) { go('am', 'm', 'msg'); go('am', 'm2', 'poison', { back: true, delay: 1000 }); }
       if (now(3)) go('al', 'l', 'mine');
@@ -154,7 +158,7 @@
   window.LESSON_STAGE = {
     id: 'w13d1', title: 'Tracing', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['model call', '#efb041', 1], ['span', '#b79ce6'], ['wrong or sensitive', '#e5534b', 1]],
-    viewBox: [-380, -188, 880, 365],
+    viewBox: [-524, -183, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

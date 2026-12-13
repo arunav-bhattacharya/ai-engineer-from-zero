@@ -1,19 +1,19 @@
 /* w07d3 · Building a test set: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   The test set (a table) sits in the middle. Fail notes -(U, 10 cells)-> Test set; You -(V, 10)-> Test set.
-   Facts reach you from the docs -(U, 8)-> You, and synthetic drafts from a model -(V, 8)-> You (step 4).
+   The test set (a table) is the hub, on the stage centre line (x = 0). Fail notes -(U, 10 cells)-> Test set and
+   You -(V, 14)-> Test set mirror the holdout (V, 10) and the bot (U, 14) on the right.
+   Facts reach you from the docs -(U, 10)-> You, and synthetic drafts from a model -(V, 6)-> You (step 4).
    Test set -(U, 14)-> Bot runs the cases; in step 6 a linter gate sits halfway on that line (7 cells), and the holdout
    table sits on the V line past the test set: Test set -(V, 10)-> Holdout. In step 1 a form at that spot shows one case.
-   Each step is a run of beats (content/w07d3.tour.json). */
+   Notes stand in two rows over the stage: a pair at x ± 260, an odd one centred over the hub or on the side with
+   fewer objects (step 6: below the hub, clear of the holdout). Each step is a run of beats (content/w07d3.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
-    log: G.ledger(-140, -84), set: G.table(0, -14, 6, 3), you: G.person(-140, 56), docs: G.docs(-252, 0),
-    model: G.model(-252, 112), hold: G.table(140, -84, 3, 3), form: G.form(140, -84), bot: G.person(196, 84), gate: G.gate(98, 35)
+    log: G.ledger(-140, -98), set: G.table(0, -28, 6, 3), you: G.person(-196, 70), docs: G.docs(-336, 0),
+    model: G.model(-280, 112), hold: G.table(140, -98, 3, 3), form: G.form(140, -98), bot: G.person(196, 70), gate: G.gate(98, 21)
   };
   // free cells for notes and bubbles (checked against every object's outline)
-  var TOP = { x: 0, y: -158 }, TOP2 = { x: 0, y: -126 }, LOW = { x: 0, y: 156 }, LOWL = { x: -60, y: 156 };
-  // the docs and the model weigh on the left, so steps without the bot carry notes on the right
-  var TR2 = { x: 180, y: -126 }, LR = { x: 180, y: 156 };
+  var T = function (r, c) { return { x: 260 * c, y: -158 + 28 * r }; };   // c = -1, 0, 1
   var STEPS = [
     { t: 'One case, one line', short: 'Sources', sec: 0 },
     { t: 'Real failures first', short: 'Twins', sec: 1 },
@@ -73,42 +73,42 @@
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
-      over += note(TOP, '9 pm question: missed the on-time rule', 'danger', 0);
-      if (at(2)) over += note(LOW, 'facts and sources, never a full answer', 'mint', 2);
+      over += note(T(0, -1), '9 pm question: missed the on-time rule', 'danger', 0);
+      if (at(2)) over += note(T(0, 1), 'facts and sources, never a full answer', 'mint', 2);
       if (now(1)) go('ls', 'c', 'mine');
     }
     if (s === 1) {
-      over += note(TOP, '1 fail notes · 2 tickets · 3 common questions · 4 synthetic', 'sand', 0);
-      if (at(1)) over += note(TOP2, 'a golden case fails: the release waits', 'danger', 1);
-      if (at(2)) over += note(LR, 'you copy each fact from the docs', 'mint', 2);
+      over += note(T(0, 0), '1 fail notes · 2 tickets · 3 common questions · 4 synthetic', 'sand', 0);
+      if (at(1)) over += note(T(1, -1), 'a golden case fails: the release waits', 'danger', 1);
+      if (at(2)) over += note(T(1, 1), 'you copy each fact from the docs', 'mint', 2);
       if (now(0)) go('ls', 'c', 'mine');
       if (now(2)) { go('dy', 'f', 'msg', { duration: 1100 }); go('ys', 'c2', 'mine', { duration: 1100, delay: 1100 }); }
     }
     if (s === 2) {
-      over += note(TOP, 'typos · two questions in one · pushy input', 'violet', 0);
-      if (at(1)) over += S({ x: 275, y: -50, text: '9 pm: it posts the next business day.', from: 'bot', verdict: 'right', tail: 'bl', max: 190, enter: now(1) });
-      if (at(2)) over += S({ x: 275, y: 10, text: '7 pm: it posts the next business day.', from: 'bot', verdict: 'wrong', tail: 'bl', max: 190, enter: now(2) });
-      if (at(3)) over += note(LOWL, 'a twin changes one detail, and the answer flips', 'mint', 3);
+      over += note(T(0, -1), 'typos · two questions in one · pushy input', 'violet', 0);
+      if (at(1)) over += S({ x: 275, y: -64, text: '9 pm: it posts the next business day.', from: 'bot', verdict: 'right', tail: 'bl', max: 190, enter: now(1) });
+      if (at(2)) over += S({ x: 275, y: -4, text: '7 pm: it posts the next business day.', from: 'bot', verdict: 'wrong', tail: 'bl', max: 190, enter: now(2) });
+      if (at(3)) over += note(T(0, 1), 'a twin changes one detail, and the answer flips', 'mint', 3);
       if (now(1)) go('sb', 'q', 'req');
       if (now(2)) go('sb', 'q2', 'req');
     }
     if (s === 3) {
-      over += note(TOP, 'dimensions: topic × style', 'sand', 0);
-      if (at(1)) over += note(TR2, '3 topics × 3 styles = 9 tuples', 'violet', 1);
-      if (at(2)) over += note(LR, 'expected facts: from you, never the model', 'danger', 2);
+      over += note(T(0, -1), 'dimensions: topic × style', 'sand', 0);
+      if (at(1)) over += note(T(0, 1), '3 topics × 3 styles = 9 tuples', 'violet', 1);
+      if (at(2)) over += note(T(1, 1), 'expected facts: from you, never the model', 'danger', 2);
       if (now(1)) { go('my', 'd', 'req', { duration: 1000 }); go('my', 'd2', 'req', { duration: 1000, delay: 500 }); go('my', 'd3', 'req', { duration: 1000, delay: 1000 }); }
       if (now(2)) go('ys', 'c', 'mine');
     }
     if (s === 4) {
-      over += note(TOP, 'start with 20 to 50 cases', 'sand', 0);
-      if (at(1)) over += note(TR2, '16 of 20 = 80%, give or take 18 points', 'danger', 1);
-      if (at(2)) over += note(LOWL, '4 × the cases, ½ the margin · 400 cases: ± 4 points', 'mint', 2);
+      over += note(T(0, -1), 'start with 20 to 50 cases', 'sand', 0);
+      if (at(1)) over += note(T(0, 1), '16 of 20 = 80%, give or take 18 points', 'danger', 1);
+      if (at(2)) over += note(T(1, 1), '4 × the cases, ½ the margin · 400 cases: ± 4 points', 'mint', 2);
       if (now(0)) { go('sb', 'q', 'req', { duration: 1000 }); go('sb', 'q2', 'req', { duration: 1000, delay: 500 }); }
     }
     if (s === 5) {
-      over += note(TOP, 'a fifth of the cases, rarely read', 'sand', 0);
-      if (at(1)) over += note(TR2, 'main set 95% · holdout 70%: the fixes overfit', 'danger', 1);
-      if (at(2)) over += note(LOWL, 'each fact checked against its source', 'mint', 2);
+      over += note(T(0, -1), 'a fifth of the cases, rarely read', 'sand', 0);
+      if (at(1)) over += note(T(0, 1), 'main set 95% · holdout 70%: the fixes overfit', 'danger', 1);
+      if (at(2)) over += note({ x: 0, y: 156 }, 'each fact checked against its source', 'mint', 2);
       if (now(0)) go('sh', 'c', 'mine');
       if (now(2)) go('sg', 'c2', 'mine');
     }
@@ -129,7 +129,7 @@
   window.LESSON_STAGE = {
     id: 'w07d3', title: 'Building a test set', level: 'Intermediate',
     legend: [['test case', '#b79ce6'], ['fact from the docs', '#efb041', 1], ['question or draft', '#f3b47f']],
-    viewBox: [-420, -177, 880, 365],
+    viewBox: [-440, -177, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

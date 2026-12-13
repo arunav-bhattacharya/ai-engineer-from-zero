@@ -9,10 +9,10 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var T1 = { model: G.model(-238, 63), tray: G.budget(0, -56, 21) };
-  var T2 = { x: G.brick(-308, 0, 2), w: G.table(-84, -112, 5, 5), a: G.table(-140, 84, 1, 5), b: G.table(-28, 28, 5, 1), y: G.brick(84, -28, 2) };
-  var T3 = { task: G.form(-308, -42), ad: G.brick(-140, 42, 4), gauge: G.gauge(56, -56) };
-  var T4 = { base: G.model(-84, 0), a: G.brick(-224, -70, 3), b: G.brick(-224, 70, 3), c: G.brick(56, -70, 3), merged: G.model(56, 70), other: G.model(196, 0) };
-  var T6 = { form: G.form(-252, 28), model: G.model(-112, -42), gauge: G.gauge(28, 28) };
+  var T2 = { x: G.brick(-168, 0, 2), w: G.table(56, -112, 5, 5), a: G.table(0, 84, 1, 5), b: G.table(112, 28, 5, 1), y: G.brick(224, -28, 2) };   // centred on the stage (x 18)
+  var T3 = { task: G.form(-168, -42), ad: G.brick(0, 42, 4), gauge: G.gauge(196, -56) };
+  var T4 = { base: G.model(28, 0), a: G.brick(-112, -70, 3), b: G.brick(-112, 70, 3), c: G.brick(168, -70, 3), merged: G.model(168, 70), other: G.model(308, 0) };   // the hub on the centre
+  var T6 = { form: G.form(-112, 28), model: G.model(28, -42), gauge: G.gauge(168, 28) };
   var COL = 300;
   var STEPS = [
     { t: 'Training needs far more memory', short: 'A thin patch', sec: 0 },
@@ -31,8 +31,10 @@
     items.forEach(function (t, i) { out += P({ x: x, y: y0 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
-  function col(items, on, from, d) { d = d || [0, 0]; return list(COL + d[0], -150 + d[1], items, on, from); }   // d: a step's own offset for its notes
-  function low(items, on, from) { return list(COL - 70, 25, items, on, from); }  // under the far end of the memory tray
+  // notes in two columns at the same distance either side of the stage centre (x 18): left ('L') or right, from row `from`
+  function side(items, on, s, from, y0) { return list(s === 'L' ? 36 - COL : COL, y0 === undefined ? -150 : y0, items, on, from); }
+  function low(items, on, from) { return list(COL, 25, items, on, from); }   // under the far end of the memory tray
+  function up(items, on, from) { return list(36 - COL, -150, items, on, from); }   // its mirror, above the near end
   function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
   function mover() {
     var pk = '', anims = [];
@@ -52,9 +54,9 @@
         .concat(at(2) ? [{ n: 6, label: 'activations', mat: 'green' }] : []);
     var ents = D.Model({ x: T1.model.x, y: T1.model.y, mat: 'blue', highlight: now(0) }) + tray(parts, at(1));
     var over = pill(T1.model, '2B model') + P({ x: -84, y: -112, text: 'the GPU share: about 21 GB', tone: 'plain' });
-    if (now(0)) over += low([['serving: 2 bytes per weight', 'mint'], ['2 billion × 2 bytes = 4 GB', 'mint']], true);
-    if (at(1)) over += low([['weight 4 + gradient 4 + Adam 8', 'violet'], ['about 16 bytes per weight: 32 GB', 'danger']], now(1));
-    if (at(2)) over += low([['activations: batch and length', 'danger']], now(2), 2);
+    if (now(0)) over += up([['serving: 2 bytes per weight', 'mint']], true) + low([['2 billion × 2 bytes = 4 GB', 'mint']], true);
+    if (at(1)) over += up([['weight 4 + gradient 4 + Adam 8', 'violet']], now(1)) + low([['about 16 bytes per weight: 32 GB', 'danger']], now(1));
+    if (at(2)) over += low([['activations: batch and length', 'danger']], now(2), 1);
     var m = mover();
     m.go('mt', 'w1', 'write'); m.go('mt', 'w2', 'write', { delay: 500 });
     if (at(1)) m.go('mt', 'w3', 'write', { delay: 1000 });
@@ -79,9 +81,9 @@
       D.Brick({ x: T2.y.x, y: T2.y.y, n: 2, mat: 'green', label: 'y' });
     var over = pill(T2.x, 'input x') + P({ x: T2.w.x, y: -170, text: 'W: frozen, 16.8 million numbers', tone: 'plain' }) + pill(T2.y, 'output: W·x + B·A·x', at(1) ? 'mint' : 'plain');
     if (at(1)) over += enterG(now(1), pill(T2.a, 'A: 8 by 4,096', 'violet') + P({ x: T2.b.x + 70, y: T2.b.y + 52, text: 'B: 4,096 by 8', tone: 'violet' }));
-    if (now(0)) over += col([['every token: one big multiply', 'plain']], true);
-    if (now(1)) over += col([['only A and B train', 'mint'], ['W never changes', 'mint']], true);
-    if (at(2)) over += col([['B starts at zero: no change at first', 'sand'], ['rank 8: 65,536 numbers', 'mint'], ['about 0.4% of W', 'mint']], true);
+    if (now(0)) over += side([['every token: one big multiply', 'plain']], true, 'L');
+    if (now(1)) over += side([['only A and B train', 'mint']], true, 'L') + side([['W never changes', 'mint']], true, 'R');
+    if (at(2)) over += side([['B starts at zero: no change at first', 'sand']], true, 'L') + side([['rank 8: 65,536 numbers', 'mint'], ['about 0.4% of W', 'mint']], true, 'R');
     var m = mover();
     m.go('xw', 'p1', 'req'); m.go('wy', 'p2', 'back', { delay: 1200 });
     if (at(1)) { m.go('xa', 'p3', 'req'); m.go('ab', 'p4', 'req', { delay: 1200 }); m.go('by', 'p5', 'back', { delay: 2400 }); }
@@ -99,9 +101,9 @@
       D.Gauge({ x: T3.gauge.x, y: T3.gauge.y, value: at(1) ? .04 : .72, highlight: now(1) });
     var over = pill(T3.task, 'the task: 2 directions') + pill(T3.ad, 'the adapter: rank ' + r, at(1) ? 'mint' : 'sand') +
       pill(T3.gauge, at(1) ? 'loss: zero' : 'loss: stops near half', at(1) ? 'mint' : 'danger');
-    over += col([['rank 1: 0.8% of W, half the change', now(0) ? 'danger' : 'plain']], true);
-    if (at(1)) over += col([['rank 2: 1.6% of W, all of it', now(1) ? 'mint' : 'plain']], now(1), 1);
-    if (at(2)) over += col([['rank 4: 3.1% of W, no better', 'sand'], ['rank = capacity', 'violet']], true, 2);
+    over += side([['rank 1: 0.8% of W, half the change', now(0) ? 'danger' : 'plain']], true, 'L');
+    if (at(1)) over += side([['rank 2: 1.6% of W, all of it', now(1) ? 'mint' : 'plain']], now(1), 'R');
+    if (at(2)) over += side([['rank 4: 3.1% of W, no better', 'sand']], true, 'L', 1) + side([['rank = capacity', 'violet']], true, 'R', 1);
     var m = mover();
     m.go('ta', 'e1', 'mine'); m.go('ag', 'e2', 'mine', { delay: 1200 });
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,
@@ -127,10 +129,10 @@
     if (at(2)) over += pill(T4.b, 'adapter: receipts') + pill(T4.c, 'adapter: tone');
     if (at(1)) over += pill(T4.merged, 'merged model', now(1) ? 'violet' : 'plain');
     if (at(3)) over += pill(T4.other, 'another base', 'danger');
-    if (now(0)) over += col([['rank 16, all layers, 2B model', 'mint'], ['about 67 MB', 'mint']], true, 0, [-70, 0]);
-    if (now(1)) over += col([['merge: W + B·A, one time', 'violet'], ['no extra latency', 'mint']], true, 0, [-70, 0]);
-    if (now(2)) over += col([['each request names its adapter', 'mint'], ['one small extra multiply per layer', 'sand']], true, 0, [-70, 0]);
-    if (now(3)) over += col([['does not match model parameter shape', 'danger'], ['same shapes: unpredictable', 'danger']], true, 0, [-70, 0]);
+    if (now(0)) over += side([['rank 16, all layers, 2B model', 'mint']], true, 'L') + side([['about 67 MB', 'mint']], true, 'R');
+    if (now(1)) over += side([['merge: W + B·A, one time', 'violet']], true, 'L') + side([['no extra latency', 'mint']], true, 'R');
+    if (now(2)) over += side([['each request names its adapter', 'mint']], true, 'L') + side([['one small extra multiply per layer', 'sand']], true, 'R');
+    if (now(3)) over += side([['does not match model parameter shape', 'danger']], true, 'L') + side([['same shapes: unpredictable', 'danger']], true, 'R');
     var m = mover();
     if (now(0)) m.go('a', 'w1', 'mine');
     if (now(1)) { m.go('a', 'w1', 'mine'); m.go('m', 'w2', 'write', { delay: 1200 }); }
@@ -149,10 +151,10 @@
     var ents = D.Model({ x: T1.model.x, y: T1.model.y, mat: 'blue', highlight: now(0) }) + tray(parts, now(1)) +
       (at(2) ? enterG(true, D.Stopwatch({ x: -280, y: -42, highlight: true })) : '');
     var over = pill(T1.model, '8B model') + P({ x: -84, y: -112, text: 'the GPU share: about 21 GB', tone: 'plain' });
-    if (now(0)) over += low([['LoRA, bf16 base: about 17 GB', 'sand'], ['plus activations: tight', 'danger']], true);
-    if (at(1)) over += low([['QLoRA, 4-bit base: about 6 GB', 'mint'], ['room for the activations', 'mint']], now(1));
+    if (now(0)) over += up([['LoRA, bf16 base: about 17 GB', 'sand']], true) + low([['plus activations: tight', 'danger']], true);
+    if (at(1)) over += up([['QLoRA, 4-bit base: about 6 GB', 'mint']], now(1)) + low([['room for the activations', 'mint']], now(1));
     if (at(2)) over += enterG(true, P({ x: -280, y: 14, text: 'one 7B test', tone: 'plain' })) +
-      low([['memory: 21.33 GB to 14.18 GB', 'mint'], ['time: 1.85 h to 2.79 h', 'sand']], true, 2);
+      up([['memory: 21.33 GB to 14.18 GB', 'mint']], true, 1) + low([['time: 1.85 h to 2.79 h', 'sand']], true, 1);
     var m = mover();
     m.go('mt', 'w1', 'write'); m.go('mt', 'w2', 'write', { delay: 600 });
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,
@@ -167,9 +169,9 @@
       D.Model({ x: T6.model.x, y: T6.model.y, mat: at(2) ? 'green' : 'blue' }) +
       D.Gauge({ x: T6.gauge.x, y: T6.gauge.y, value: at(2) ? .35 : .5, highlight: now(2), dim: !at(2) });
     var over = pill(T6.form, 'the settings') + pill(T6.model, 'LoRA run') + pill(T6.gauge, 'validation loss', at(2) ? 'mint' : 'plain');
-    over += col([['rank 16, alpha 32', 'mint'], ['all linear layers, MLP too', 'mint']], now(0), 0, [-56, 28]);
-    if (at(1)) over += col([['learning rate near 2e-4', 'violet'], ['about 10 times the full rate', 'violet']], now(1), 2, [-56, 28]);
-    if (at(2)) over += col([['1 to 3 epochs: stop when it rises', 'sand']], now(2), 4, [-56, 28]);
+    over += side([['rank 16, alpha 32', 'mint']], now(0), 'L', 0, -122) + side([['all linear layers, MLP too', 'mint']], now(0), 'R', 0, -122);
+    if (at(1)) over += side([['learning rate near 2e-4', 'violet']], now(1), 'L', 1, -122) + side([['about 10 times the full rate', 'violet']], now(1), 'R', 1, -122);
+    if (at(2)) over += side([['1 to 3 epochs: stop when it rises', 'sand']], now(2), 'R', 2, -122);
     var m = mover();
     m.go('fm', 's1', 'mine');
     if (at(2)) m.go('mg', 's2', 'back', { delay: 1200 });

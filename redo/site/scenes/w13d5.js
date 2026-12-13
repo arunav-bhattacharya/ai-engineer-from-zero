@@ -2,13 +2,18 @@
    The demo (a framed picture) sits where two axis lines cross. The reviewer is 12 cells up the -U line. Along the V line
    behind it run the VHS camera and the tape, so a script makes the GIF. In front, on the -V line, stand the shot list,
    then the privacy lens, then the trace ids, one per step. Step 3 adds the two candidate failure scenes: a gate that
-   always blocks, and a die that blocks only sometimes. Each step is a run of beats (content/w13d5.tour.json). */
+   always blocks, and a die that blocks only sometimes. The demo stands on the stage centre line (the viewBox is centred
+   on it): the reviewer and the tape are a mirror pair about it, the stopwatch (step 1) and the shot list (step 2) stand
+   on the centre line above it, the gate and the die are a mirror pair below it, and the lens and the trace ids mirror the camera
+   through it. The notes stand in two columns at the demo's x ± 280, above the reviewer and the tape.
+   Each step is a run of beats (content/w13d5.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var O = { user: G.person(-266, -77), demo: G.photo(-98, 7), cam: G.camera(-14, -35), tape: G.docs(70, -77),
-    watch: G.stopwatch(-182, -91), list: G.form(-182, 49), lens: G.lens(-182, 49), log: G.ledger(-182, 49),
-    gate: G.gate(42, 63), dice: G.dice(154, 7) };
-  var R = function (i) { return { x: 300, y: -81 + i * 34 }; };   // the right column of notes
+    watch: G.stopwatch(-98, -91), list: G.form(-98, -105), lens: G.lens(-182, 49), log: G.ledger(-182, 49),
+    gate: G.gate(-210, 49), dice: G.dice(14, 49) };
+  var CX = -98, ROWS = [-147, -121];   // the demo's x (the stage centre line); the note rows, above the reviewer and the tape
+  var LN = function (i) { return { x: CX - 280, y: ROWS[i] }; }, RN = function (i) { return { x: CX + 280, y: ROWS[i] }; };   // the two columns of notes
   var STEPS = [
     { t: 'A demo is a trailer', short: 'Shot list', sec: 0 },
     { t: 'A shot list and a talk track', short: 'The failure scene', sec: 1 },
@@ -51,7 +56,7 @@
     if (s >= 3) over += P({ x: O.tape.x + 72, y: O.tape.y - 6, text: 'demo.tape', tone: tone('tape') }) +
       P({ x: O.cam.x + 76, y: O.cam.y + 26, text: 'VHS', tone: tone('cam') });
     if (s === 0) over += P({ x: O.watch.x + 98, y: O.watch.y + 16, text: 'about two minutes', tone: 'sand' });
-    if (s === 1) over += P({ x: O.list.x - 8, y: G.under(O.list) + 2, text: 'shot list', tone: tone('list') });
+    if (s === 1) over += P({ x: O.list.x + 70, y: O.list.y + 14, text: 'shot list', tone: tone('list') });
     if (s === 2) over += P({ x: O.gate.x + 4, y: G.under(O.gate) + 6, text: 'the injection: blocked every time', tone: now(2) ? 'plain' : 'mint' }) +
       P({ x: O.dice.x + 6, y: G.under(O.dice) + 8, text: 'late fee: 1 time in 3', tone: hi.dice ? 'danger' : 'plain' });
     if (s === 4 && at(2)) over += P({ x: O.lens.x - 6, y: O.lens.y + 68, text: 'preflight.py', tone: tone('lens') });
@@ -60,45 +65,45 @@
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); };
     if (s === 0) {
-      over += note(R(0), 'one job: make them believe the README', 'violet', 0);
-      if (at(1)) over += note(R(1), '1. a cited answer, then an approval', 'mint', 1);
-      if (at(2)) over += note(R(2), '2. a failure the system handles', 'sand', 2);
-      if (at(3)) over += note(R(3), '3. the eval numbers', 'mint', 3);
+      over += note(LN(0), 'one job: make them believe the README', 'violet', 0);
+      if (at(1)) over += note(LN(1), '1. a cited answer, then an approval', 'mint', 1);
+      if (at(2)) over += note(RN(0), '2. a failure the system handles', 'sand', 2);
+      if (at(3)) over += note(RN(1), '3. the eval numbers', 'mint', 3);
       if (now(0)) go('ud', 'r', 'req');
     }
     if (s === 1) {
-      over += note(R(0), 'one line per screen, with a time', 'violet', 0);
-      if (at(1)) over += note(R(1), 'seven shots: 0:00 to 1:55', 'mint', 1);
-      if (at(2)) over += note(R(2), 'talk track: 1 or 2 sentences a shot', 'mint', 2);
-      if (at(3)) over += note(R(3), 'say why, not how', 'sand', 3);
+      over += note(LN(0), 'one line per screen, with a time', 'violet', 0);
+      if (at(1)) over += note(LN(1), 'seven shots: 0:00 to 1:55', 'mint', 1);
+      if (at(2)) over += note(RN(0), 'talk track: 1 or 2 sentences a shot', 'mint', 2);
+      if (at(3)) over += note(RN(1), 'say why, not how', 'sand', 3);
     }
     if (s === 2) {
-      over += note(R(0), 'you record it again and again', 'violet', 0);
-      if (at(1)) over += note(R(1), 'the injection: 3 runs, 3 blocks', 'mint', 1);
-      if (at(2)) over += note(R(2), 'one time in three: ten takes', 'danger', 2);
-      if (at(3)) over += note(R(3), 'fails the same way every time', 'mint', 3);
+      over += note(LN(0), 'you record it again and again', 'violet', 0);
+      if (at(1)) over += note(LN(1), 'the injection: 3 runs, 3 blocks', 'mint', 1);
+      if (at(2)) over += note(RN(0), 'one time in three: ten takes', 'danger', 2);
+      if (at(3)) over += note(RN(1), 'fails the same way every time', 'mint', 3);
     }
     if (s === 3) {
-      over += note(R(0), 'a .tape script in a real terminal', 'violet', 0);
-      if (at(1)) over += note(R(1), 'Type · Enter · Sleep', 'mint', 1);
-      if (at(2)) over += note(R(2), 'Hide the reset · keys from the shell', 'sand', 2);
-      if (at(3)) over += note(R(3), 'a code change: run the tape again', 'mint', 3);
+      over += note(LN(0), 'a .tape script in a real terminal', 'violet', 0);
+      if (at(1)) over += note(LN(1), 'Type · Enter · Sleep', 'mint', 1);
+      if (at(2)) over += note(RN(0), 'Hide the reset · keys from the shell', 'sand', 2);
+      if (at(3)) over += note(RN(1), 'a code change: run the tape again', 'mint', 3);
       if (now(0) || now(1)) go('tc', 't', 'msg');
       if (now(0) || now(3)) go('cd', 'g', 'msg', { delay: now(0) ? 1000 : 0 });
       if (now(2)) go('tc', 't', 'mine');
     }
     if (s === 4) {
-      over += note(R(0), 'GIF and free video: 10 MB', 'sand', 0);
-      if (at(1)) over += note(R(1), 'keys, names, notifications on screen', 'danger', 1);
-      if (at(2)) over += note(R(2), 'preflight: size, keys, card numbers', 'mint', 2);
-      if (at(3)) over += note(R(3), 'no pixels: watch it once yourself', 'violet', 3);
+      over += note(LN(0), 'GIF and free video: 10 MB', 'sand', 0);
+      if (at(1)) over += note(LN(1), 'keys, names, notifications on screen', 'danger', 1);
+      if (at(2)) over += note(RN(0), 'preflight: size, keys, card numbers', 'mint', 2);
+      if (at(3)) over += note(RN(1), 'no pixels: watch it once yourself', 'violet', 3);
       if (now(0)) go('ud', 'r', 'req');
     }
     if (s === 5) {
-      over += note(R(0), 'demo notes: show, say, recover', 'violet', 0);
-      if (at(1)) over += note(R(1), 'reset the data · call /health first', 'mint', 1);
-      if (at(2)) over += note(R(2), 'the video in a spare tab', 'sand', 2);
-      if (at(3)) over += note(R(3), '"Let me show you the trace."', 'mint', 3);
+      over += note(LN(0), 'demo notes: show, say, recover', 'violet', 0);
+      if (at(1)) over += note(LN(1), 'reset the data · call /health first', 'mint', 1);
+      if (at(2)) over += note(RN(0), 'the video in a spare tab', 'sand', 2);
+      if (at(3)) over += note(RN(1), '"Let me show you the trace."', 'mint', 3);
       if (now(1) || now(3)) go('ud', 'r', 'req');
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
@@ -120,7 +125,7 @@
   window.LESSON_STAGE = {
     id: 'w13d5', title: 'Demo notes', level: 'Intermediate',
     legend: [['viewer', '#f3b47f'], ['script', '#9fd28f'], ['recording', '#efb041', 1], ['key', '#b79ce6']],
-    viewBox: [-420, -176, 880, 365],
+    viewBox: [-538, -207, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

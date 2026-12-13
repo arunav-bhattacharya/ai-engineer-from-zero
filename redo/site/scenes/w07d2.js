@@ -3,7 +3,9 @@
    You stand on the V line below the lens: Lens -(-V, 10)-> You, so each trace reaches you through the lens.
    In step 4 a funnel sits halfway (7 cells) on the Log -> Lens line (it picks the traces to read); in step 3 a card sits on the
    U line past the trays: Trays -(U, 10)-> Card (the one leaked card number).
-   The tally of groups is a column of pills on the right. Each step is a run of beats (content/w07d2.tour.json). */
+   The chain from the log to the card is centred on the stage (x = 0). The tally of groups is a column of pills on the
+   right (x 300); the notes of those steps stand in its mirror column (x -300). The other steps put a pair of notes at
+   x ± 260 in the top row, an odd one on the side with fewer objects. Each step is a run of beats (content/w07d2.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
@@ -11,9 +13,9 @@
     trays: G.trays(168, 14), card: G.card(308, 84), funnel: G.funnel(-210, -35)
   };
   // free cells for notes and bubbles (checked against every object's outline)
-  var TOP = { x: 28, y: -158 }, TOP2 = { x: 28, y: -126 }, LOW = { x: 28, y: 156 }, TALLY = 330;
-  // the chain grows to the right step by step: until the groups and the tally fill the right, the notes stand there
-  var TR = { x: 260, y: -158 }, TR2 = { x: 260, y: -126 }, LR = { x: 260, y: 156 };
+  var T = function (r, c) { return { x: 260 * c, y: -158 + 28 * r }; };   // c = -1, 0, 1
+  var TALLY = 300, TL = function (i) { return { x: -TALLY, y: -150 + 30 * i }; };   // the tally's mirror column
+  var LONE = { x: 308, y: -150 };   // step 2's one note: the mirror of the log, level with the bot's bubble
   var STEPS = [
     { t: 'Read before you measure', short: 'One note', sec: 0 },
     { t: 'One note per trace', short: 'Groups', sec: 1 },
@@ -74,42 +76,42 @@
       return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + out + '</g>';
     };
     if (s === 0) {
-      if (at(1)) over += note(TR, 'helpfulness: 1 to 5?', 'sand', 1);
-      if (at(3)) over += note(LR, 'one team: date questions failed 66%', 'danger', 3);
+      if (at(1)) over += note(T(0, -1), 'helpfulness: 1 to 5?', 'sand', 1);
+      if (at(3)) over += note(T(0, 1), 'one team: date questions failed 66%', 'danger', 3);
       if (now(2)) { go('ll', 't', 'msg', { duration: 1000 }); go('ly', 't2', 'msg', { duration: 1000, delay: 1000 }); }
     }
     if (s === 1) {
       over += S({ x: -222, y: -152, text: 'AutoPay runs on your due date.', from: 'bot', verdict: 'wrong', tail: 'bl', max: 200, enter: now(0) });
       if (at(2)) over += S({ x: -112, y: 142, text: 'said due date; the doc says 2 days before', from: 'person', tail: 'tl', max: 210, enter: now(2) });
-      if (at(3)) over += note(TR, 'only the first failure', 'mint', 3);
+      if (at(3)) over += note(LONE, 'only the first failure', 'mint', 3);
       if (now(0)) { go('ll', 't', 'msg', { duration: 1000 }); go('ly', 't2', 'msg', { duration: 1000, delay: 1000 }); }
       if (now(1)) go('lt', 'f', 'mine');
       if (now(2)) go('lt', 'n', 'mine');
     }
     if (s === 2) {
-      over += note(TOP, '13 fail notes', 'sand', 0);
-      if (at(1)) over += note(LOW, 'a good name hints at the fix', 'mint', 1);
+      over += note(TL(0), '13 fail notes', 'sand', 0);
+      if (at(1)) over += note(TL(1), 'a good name hints at the fix', 'mint', 1);
       if (at(2)) over += tally(2, false);
       if (now(0)) { go('tg', 'n', 'mine', { duration: 1000 }); go('tg', 'n2', 'mine', { duration: 1000, delay: 1000 }); }
     }
     if (s === 3) {
       over += tally(-1, at(1) ? 'leak' : true);
-      over += note(TOP, 'top 2 groups: 9 of 13 fails (69%)', 'mint', 0);
-      if (at(2)) over += note(LOW, 'rare but harmful: a must-pass check', 'danger', 2);
+      over += note(TL(0), 'top 2 groups: 9 of 13 fails (69%)', 'mint', 0);
+      if (at(2)) over += note(TL(1), 'rare but harmful: a must-pass check', 'danger', 2);
       if (now(1)) go('gc', 'p', 'poison');
     }
     if (s === 4) {
       over += P({ x: O.funnel.x, y: G.under(O.funnel), text: 'Pick traces', tone: hi.funnel ? 'mint' : 'plain' });
-      over += note(TR, 'at least 30 at random', 'sand', 0);
-      if (at(1)) over += note(TR2, '+ the longest · + the slowest', 'violet', 1);
-      if (at(2)) over += note(LR, 'no new failure types: saturation', 'mint', 2);
+      over += note(T(0, -1), 'at least 30 at random', 'sand', 0);
+      if (at(1)) over += note(T(0, 1), '+ the longest · + the slowest', 'violet', 1);
+      if (at(2)) over += note(T(1, 1), 'no new failure types: saturation', 'mint', 2);
       if (now(0)) { go('lf', 'r', 'msg', { duration: 900 }); go('ll', 'r2', 'msg', { duration: 900, delay: 900 }); }
       if (now(1)) { go('lf', 'x', 'msg', { duration: 900 }); go('ll', 'x2', 'msg', { duration: 900, delay: 900 }); }
     }
     if (s === 5) {
-      over += note(TR, 'the final call on each label: you', 'mint', 0);
-      if (at(1)) over += note(TR2, 'p pass · f fail · c chunks · q quit · 12 of 30', 'violet', 1);
-      if (at(2)) over += note(LR, 'never to a model: the first look · the taxonomy', 'danger', 2);
+      over += note(T(0, -1), 'the final call on each label: you', 'mint', 0);
+      if (at(1)) over += note(T(0, 1), 'p pass · f fail · c chunks · q quit · 12 of 30', 'violet', 1);
+      if (at(2)) over += note(T(1, 1), 'never to a model: the first look · the taxonomy', 'danger', 2);
       if (now(0)) go('ly', 't', 'msg');
       if (now(1)) go('lt', 'l', 'mine');
     }
@@ -130,7 +132,7 @@
   window.LESSON_STAGE = {
     id: 'w07d2', title: 'Error analysis', level: 'Intermediate',
     legend: [['trace', '#efb041', 1], ['label or note', '#b79ce6'], ['leak', '#e8584a', 1]],
-    viewBox: [-432, -188, 880, 365],
+    viewBox: [-440, -188, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

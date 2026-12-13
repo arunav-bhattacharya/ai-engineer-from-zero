@@ -1,19 +1,23 @@
 /* w08d1 · Tool calling: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   Your app is the hub: User -(-V, 5 steps of 28)-> App, App -(U)-> Model.
-   The tool chain runs down one V line: App -(-V)-> (Gate) -(-V)-> get_bill, then get_bill -(-U)-> Bills.
+   Your app is the hub, on the stage centre line (x = 28): User -(-V, 10 cells)-> App, App -(U, 10)-> Model.
+   The tool chain runs down one V line, the mirror of the model: App -(-V, 5)-> (Gate) -(-V, 5)-> get_bill, then
+   get_bill -(-U, 8)-> Bills.
    The gate exists only on the last beat of step 5; before it, App -> Tool is one straight link through the gate's node.
    Each step is a run of beats (content/w08d1.tour.json): scene(step, beat) draws the moment a beat is spoken.
-   Speech is a Say bubble, stacked as one chat column on the right: the user's at USER_SAY, the bot's reply under it at BOT_SAY. */
+   Speech is a Say bubble, stacked as one chat column on the right: the user's at USER_SAY, the bot's reply under it at BOT_SAY.
+   Notes stand in the mirror column top left (x 28 - 272), as a pair in the bottom row (x 28 ± 272), and in steps with no
+   chat as a pair in the top row. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
     app: G.app(28, -14), user: G.person(168, -84), llm: G.model(168, 56),
-    gate: G.gate(-84, 42), tool: G.tool(-168, 84), db: G.dot(-280, 28, 34)
+    gate: G.gate(-42, 21), tool: G.tool(-112, 56), db: G.dot(-224, 0, 34)
   };
   // free cells for notes and bubbles (checked against every object's outline)
-  var USER_SAY = { x: 300, y: -162 }, BOT_SAY = { x: 312, y: -114 }, TOOLS = { x: -236, y: -118 }, CALL = { x: 316, y: 28 },
-    FACT = { x: -280, y: -44 }, RESULT = { x: -150, y: 2 }, MSGS = { x: 40, y: 150 }, TURN = { x: 316, y: -36 }, NOTE_T = { x: -236, y: -150 },
-    TOPR = { x: 290, y: -150 };   // step 6 has no chat column: its notes stand where the bubbles stood
+  var C = 28, LX = C - 272, RX = C + 272;
+  var USER_SAY = { x: RX, y: -162 }, BOT_SAY = { x: 312, y: -114 };
+  var TL = function (r) { return { x: LX, y: -150 + 28 * r }; }, TR = { x: RX, y: -150 };
+  var BL = { x: LX, y: 150 }, BR = { x: RX, y: 150 }, BC = { x: C, y: 150 };
   var NAMES = { app: 'Your app', user: 'User', llm: 'Model', gate: 'Check', tool: 'get_bill', db: 'Bills' };
   var STEPS = [
     { t: 'A model with no tool can only guess', short: 'One tool', sec: 0 },
@@ -57,7 +61,8 @@
     var names = Object.assign({}, NAMES, s === 5 ? { llm: PROV[b] } : {});
     var over = Object.keys(names).map(function (k) {
       if (k === 'gate' && !guard) return '';
-      var o = O[k], tone = hi[k] ? 'mint' : 'plain', p = P({ x: o.x, y: G.under(o), text: names[k], tone: tone });
+      // the cylinder on a dot outline reaches about 18 px lower than geo.under allows for: the Bills name goes 18 px lower
+      var o = O[k], tone = hi[k] ? 'mint' : 'plain', p = P({ x: o.x, y: G.under(o, k === 'db' ? 18 : 0), text: names[k], tone: tone });
       return (k === 'tool' && !hasTool) ? '<g opacity=".35">' + p + '</g>' : p;
     }).join('');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
@@ -66,20 +71,20 @@
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
       over += say(USER_SAY, 'How much is BILL-1001?', 'ask', 'bl', 0);
-      if (at(1)) over += note(MSGS, 'sent: the question, no tools', 'sand', 1);
+      if (at(1)) over += note(BR, 'sent: the question, no tools', 'sand', 1);
       if (at(2)) over += say(BOT_SAY, 'I cannot see your bills.', 'bot', 'bl', 2);
-      if (at(2)) over += note(FACT, 'Your data: BILL-1001 = $84.20', 'mint', 2);
-      if (at(3)) over += note(NOTE_T, 'LOOKUP line + regex: no match', 'danger', 3);
+      if (at(2)) over += note(BL, 'Your data: BILL-1001 = $84.20', 'mint', 2);
+      if (at(3)) over += note(TL(0), 'LOOKUP line + regex: no match', 'danger', 3);
       if (now(0)) go('ua', 'q', 'req');
       if (now(1)) go('al', 'q', 'req');
       if (now(2)) { go('al', 'a', 'back', { duration: 1100, back: true }); go('ua', 'a2', 'back', { duration: 1100, back: true, delay: 1100 }); }
     }
     if (s === 1) {
       over += say(USER_SAY, 'How much is BILL-1001?', 'ask', 'bl', -1);
-      over += note(TOOLS, 'tools: get_bill(bill_id)', 'violet', 0);
-      if (at(1)) over += note(CALL, 'tool_use: get_bill(BILL-1001)', 'violet', 1);
-      if (at(1)) over += note(TURN, 'stop_reason: tool_use', 'sand', 1);
-      if (at(3)) over += note(RESULT, 'City Power · $84.20 · UNPAID', 'mint', 3);
+      over += note(TL(0), 'tools: get_bill(bill_id)', 'violet', 0);
+      if (at(1)) over += note(BR, 'tool_use: get_bill(BILL-1001)', 'violet', 1);
+      if (at(1)) over += note(TL(1), 'stop_reason: tool_use', 'sand', 1);
+      if (at(3)) over += note(BL, 'City Power · $84.20 · UNPAID', 'mint', 3);
       if (now(0)) go('al', 'q', 'msg');
       if (now(1)) go('al', 'c', 'mine', { back: true });
       if (now(2)) go('at', 'c', 'mine');
@@ -87,20 +92,20 @@
     }
     if (s === 2) {
       over += say(USER_SAY, 'How much is BILL-1001?', 'ask', 'bl', -1);
-      over += note(MSGS, at(1) ? 'messages: question · tool_use · tool_result' : 'messages: question · tool_use', 'sand', at(1) ? 1 : 0);
-      if (at(1)) over += note(CALL, 'tool_result: same ID, toolu_01', 'mint', 1);
+      over += note(BL, at(1) ? 'messages: question · tool_use · tool_result' : 'messages: question · tool_use', 'sand', at(1) ? 1 : 0);
+      if (at(1)) over += note(BR, 'tool_result: same ID, toolu_01', 'mint', 1);
       if (at(2)) over += say(BOT_SAY, 'BILL-1001 is $84.20, unpaid.', 'good', 'bl', 2);
-      if (at(2)) over += note(TURN, 'stop_reason: end_turn', 'mint', 2);
+      if (at(2)) over += note(TL(0), 'stop_reason: end_turn', 'mint', 2);
       if (now(0)) go('at', 'r', 'msg', { duration: 1200, back: true });
       if (now(1)) go('al', 'm', 'msg', { duration: 1300 });
       if (now(2)) { go('al', 'a', 'back', { duration: 1100, back: true }); go('ua', 'a2', 'back', { duration: 1100, back: true, delay: 1100 }); }
     }
     if (s === 3) {
       over += say({ x: 270, y: USER_SAY.y }, 'What do I owe on BILL-1001 and BILL-1009?', 'ask', 'bl', 0);
-      if (at(1)) over += note(CALL, '2 tool_use blocks: toolu_01, toolu_02', 'violet', 1);
-      if (at(2)) over += note(RESULT, 'BILL-1009: is_error', 'danger', 2);
-      if (at(2)) over += note(FACT, 'BILL-1001: $84.20', 'mint', 2);
-      if (at(3)) over += note(MSGS, '1 user message: both results, first', 'sand', 3);
+      if (at(1)) over += note(BR, '2 tool_use blocks: toolu_01, toolu_02', 'violet', 1);
+      if (at(2)) over += note(TL(1), 'BILL-1009: is_error', 'danger', 2);
+      if (at(2)) over += note(TL(0), 'BILL-1001: $84.20', 'mint', 2);
+      if (at(3)) over += note(BL, '1 user message: both results, first', 'sand', 3);
       if (at(3)) over += say(BOT_SAY, 'BILL-1001: $84.20. Check BILL-1009?', 'good', 'bl', 3);
       if (now(0)) go('ua', 'q', 'req');
       if (now(1)) { go('al', 'c', 'mine', { duration: 1100, back: true }); go('al', 'c2', 'mine', { duration: 1100, back: true, delay: 500 }); }
@@ -108,22 +113,22 @@
       if (now(3)) { go('al', 'm', 'msg', { duration: 1100 }); go('al', 'a', 'back', { duration: 1100, back: true, delay: 1100 }); go('ua', 'a2', 'back', { duration: 1100, back: true, delay: 2200 }); }
     }
     if (s === 4) {
-      over += note(TOOLS, at(2) ? 'tool_choice: auto · strict: true' : 'tool_choice: any', at(2) ? 'mint' : 'violet', at(2) ? 2 : 0);
-      if (at(1)) over += note(TURN, 'Claude Sonnet 5.5', 'sand', 1);
-      if (now(1)) over += note(CALL, 'HTTP 400: forced tool choice', 'danger', 1);
-      if (at(3)) over += note(CALL, 'get_bill(BILL-1002): valid shape', 'violet', 3);
-      if (at(3)) over += note(NOTE_T, 'the right bill? your code checks', 'ink', 3);
+      over += note(TL(0), at(2) ? 'tool_choice: auto · strict: true' : 'tool_choice: any', at(2) ? 'mint' : 'violet', at(2) ? 2 : 0);
+      if (at(1)) over += note(TR, 'Claude Sonnet 5.5', 'sand', 1);
+      if (now(1)) over += note(BR, 'HTTP 400: forced tool choice', 'danger', 1);
+      if (at(3)) over += note(BR, 'get_bill(BILL-1002): valid shape', 'violet', 3);
+      if (at(3)) over += note(BL, 'the right bill? your code checks', 'ink', 3);
       if (now(0)) go('al', 'q', 'msg');
       if (now(1)) go('al', 'x', 'poison', { back: true });
       if (now(2)) { go('al', 'q2', 'msg', { duration: 1100 }); go('al', 'c', 'mine', { duration: 1100, back: true, delay: 1100 }); }
       if (now(3)) go('ag', 'c2', 'mine', { duration: 1200 });
     }
     if (s === 5) {
-      over += note(TOPR, 'same round trip · 3 wire formats', 'sand', 0);
+      over += note(TR, 'same round trip · 3 wire formats', 'sand', 0);
       var F = [null, ['tool_use → tool_result + tool_use_id', 'ID ties result to request', 'violet'],
         ['function_call → function_call_output', 'arguments: a JSON string', 'danger'],
         ['tool_calls → one role "tool" message each', 'arguments: an object', 'mint']];
-      if (at(1)) { over += note(MSGS, F[b][0], 'violet', b); over += note(TURN, F[b][1], F[b][2], b); }
+      if (at(1)) { over += note(BC, F[b][0], 'violet', b); over += note(TL(0), F[b][1], F[b][2], b); }
       if (now(0)) { go('al', 'q', 'msg', { duration: 1100 }); go('at', 'c', 'mine', { duration: 1100, delay: 1100 }); }
       if (at(1)) { go('al', 'c' + b, 'mine', { duration: 1200, back: true }); go('al', 'r' + b, 'msg', { duration: 1200, delay: 1300 }); }
     }
@@ -144,7 +149,7 @@
   window.LESSON_STAGE = {
     id: 'w08d1', title: 'Tool calling', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['tool call', '#b79ce6'], ['result', '#efb041', 1], ['error', '#e5534b', 1]],
-    viewBox: [-401, -192, 880, 365],
+    viewBox: [-412, -192, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

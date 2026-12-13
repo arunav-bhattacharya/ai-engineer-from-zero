@@ -1,9 +1,11 @@
 /* pyd3 · Types and validation: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    The hub: payments.json from a partner -(U, 10 cells)-> Your code (Python), You -(-V, 10)-> Your code. On the code's
    U line: the add_fee function (a Tool), the None check (a Signpost, 6 cells, with routes of 8 cells to two Receipts), or the
-   Pydantic model (a Gate at 5 cells, then the Payment Form at 10). On the code's -V line (10 cells): the joined total
-   (a Receipt), the type checker (a Lens), the dataclass (a Form) or the list of errors (a Receipt). In the step with
-   three records, the TypedDict (a Form) takes the place of You on the V line.
+   Pydantic model (a Gate at 7 cells, then the Payment Form at 12). On the code's -V line: the joined total (a Receipt)
+   and the type checker (a Lens) at 10 cells, facing add_fee; the dataclass (a Form) and the list of errors (a Receipt)
+   at 12, facing the Payment Form. In the step with three records, the TypedDict (a Form) takes the place of You on the V line.
+   The stage centre is the middle of the objects (x -20). Notes stand in two columns 270 px either side of it, on the top
+   band or beside the objects where the file leaves room, as pairs on one row; a step's odd note stands on the centre line.
    Each step is a run of beats (content/pyd3.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
@@ -11,9 +13,9 @@
     py: G.app(-84, -14), you: G.person(56, -84), file: G.docs(-224, -84),
     fn: G.tool(56, 56), sum: G.receipt(-224, 56), lens: G.lens(-224, 56),
     or: G.signpost(0, 28), up: G.receipt(112, -28), unk: G.receipt(112, 84),
-    td: G.form(56, -84), dc: G.form(-224, 56), gate: G.gate(-14, 21), pm: G.form(56, 56), errs: G.receipt(-224, 56)
+    td: G.form(56, -84), dc: G.form(-252, 70), gate: G.gate(14, 35), pm: G.form(84, 70), errs: G.receipt(-252, 70)
   };
-  var COL = 262, SC = [-40, -10, 20, 50, 80], LEFT = -262, ROWS = [-160, -132];
+  var CX = -20, LX = CX - 270, RX = CX + 270, TOP = [-160, -132], MID = [-40, -10, 20, 50];
   var STEPS = [
     { t: 'Python ignores the hint', short: 'mypy', sec: 0 },
     { t: 'mypy reads the hints before a run', short: 'str | None', sec: 0 },
@@ -83,57 +85,66 @@
     var pk = '', anims = [];
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
-    var col = function (i, text, tone, k) { return note(COL, SC[i], text, tone, k); };
-    var left = function (i, text, tone, k) { return note(LEFT, ROWS[i], text, tone, k); };
+    var lt = function (i, text, tone, k) { return note(LX, TOP[i], text, tone, k); };
+    var rt = function (i, text, tone, k) { return note(RX, TOP[i], text, tone, k); };
+    var lm = function (i, text, tone, k) { return note(LX, MID[i], text, tone, k); };
+    var rm = function (i, text, tone, k) { return note(RX, MID[i], text, tone, k); };
     if (s === 0) {
-      over += left(0, 'A partner sends payments as JSON', 'sand', 0) + left(1, 'Your code adds a fee to each one', 'sand', 0);
-      if (at(1)) over += col(0, 'def add_fee(amount: float, fee: float) -> float:', now(1) ? 'mint' : 'violet', 1);
-      if (at(2)) over += col(1, 'add_fee("100", "1.5") → "1001.5"', 'danger', 2);
-      if (at(3)) over += col(2, 'type hints: labels on warehouse boxes', 'sand', 3) + col(3, 'nobody checks them at the door', 'sand', 3);
+      // the file and the total fill the left side: the story faces the code on the top band, the analogy runs under the stage
+      over += lt(0, 'A partner sends payments as JSON', 'sand', 0) + lt(1, 'Your code adds a fee to each one', 'sand', 0);
+      if (at(1)) over += rt(0, 'def add_fee(amount: float, fee: float) -> float:', now(1) ? 'mint' : 'violet', 1);
+      if (at(2)) over += rt(1, 'add_fee("100", "1.5") → "1001.5"', 'danger', 2);
+      if (at(3)) over += note(LX, 170, 'type hints: labels on warehouse boxes', 'sand', 3) + note(RX, 170, 'nobody checks them at the door', 'sand', 3);
       if (now(0)) go('fp', 'f', 'write', { duration: 1400 });
       if (now(2)) { go('pf', 'c', 'req', { duration: 900 }); go('ps', 'r', 'poison', { duration: 900, delay: 1000 }); }
     }
     if (s === 1) {
-      over += col(0, 'a type checker reads the hints · runs nothing', 'violet', 0);
-      if (at(1)) over += col(1, 'uv run --with mypy mypy pya/hints_demo.py', now(1) ? 'mint' : 'plain', 1);
-      if (at(2)) over += col(2, 'line 7: Argument 1 has type "str" [arg-type]', 'danger', 2) + col(3, 'Found 2 errors in 1 file', 'danger', 2);
-      if (at(3)) over += note(O.lens.x, G.under(O.lens) + 30, 'add_fee(100.0, 1.5) → 101.5 · no issues', 'mint', 3);
+      // the checker and its command face what it found; the clean run goes on the side with fewer objects, under the lens
+      over += lm(0, 'a type checker reads the hints · runs nothing', 'violet', 0);
+      if (at(1)) over += lm(1, 'uv run --with mypy mypy pya/hints_demo.py', now(1) ? 'mint' : 'plain', 1);
+      if (at(2)) over += rm(0, 'line 7: Argument 1 has type "str" [arg-type]', 'danger', 2) + rm(1, 'Found 2 errors in 1 file', 'danger', 2);
+      if (at(3)) over += note(LX, 136, 'add_fee(100.0, 1.5) → 101.5 · no issues', 'mint', 3);
       if (now(1) || now(2)) { go('lp', 'q', 'req', { duration: 1000 }); go('lp', 'a', at(2) ? 'poison' : 'back', { duration: 1000, back: true, delay: 1100 }); }
       if (now(3)) go('pf', 'c', 'req', { duration: 1100 });
     }
     if (s === 2) {
-      over += left(0, 'Kotlin: String?', 'plain', 0) + left(1, 'Python: str | None', 'violet', 0);
-      var lo = function (i, text, tone, k) { return note(-250, 40 + i * 30, text, tone, k); };
+      // Kotlin faces Python on the top band; the bug (left) faces the fix (right), 282 px out to clear the two receipts
+      var lo = function (i, text, tone, k) { return note(CX - 282, MID[i], text, tone, k); };
+      var ro = function (i, text, tone, k) { return note(CX + 282, MID[i], text, tone, k); };
+      over += note(CX - 282, TOP[0], 'Kotlin: String?', 'plain', 0) + note(CX + 282, TOP[0], 'Python: str | None', 'violet', 0);
       if (at(1)) over += lo(0, 'biller = None', 'sand', 1) + lo(1, 'biller.upper() → AttributeError', at(3) ? 'plain' : 'danger', 1);
       if (at(2)) over += lo(2, 'mypy: "None" has no attribute "upper"', 'danger', 2);
-      if (at(3)) over += col(0, 'if biller is None: return "UNKNOWN"', 'mint', 3) + col(1, 'return biller.upper() → "POWER CO"', 'mint', 3);
+      if (at(3)) over += ro(0, 'if biller is None: return "UNKNOWN"', 'mint', 3) + ro(1, 'return biller.upper() → "POWER CO"', 'mint', 3);
       if (now(1)) { go('po', 'n', 'empty', { duration: 900 }); go('ou', 'x', 'poison', { duration: 900, delay: 900 }); }
       if (now(3)) { go('po', 'a', 'req', { duration: 900 }); go('ou', 'b', 'back', { duration: 900, delay: 900 }); go('on', 'c', 'back', { duration: 900, delay: 900 }); }
     }
     if (s === 3) {
-      over += left(0, 'row = {"id": "B-107", "amount": "oops"}', 'sand', 0);
-      if (at(1)) over += col(1, 'TypedDict: a plain dict at run time', 'plain', 1);
-      if (at(2)) over += col(2, 'dataclass: checks no types', 'plain', 2);
-      if (at(3)) over += col(3, 'Pydantic: Input should be a valid number', 'mint', 3);
+      // the row faces the TypedDict on the top band; the dataclass faces Pydantic between the file and the forms
+      over += lt(0, 'row = {"id": "B-107", "amount": "oops"}', 'sand', 0);
+      if (at(1)) over += rt(0, 'TypedDict: a plain dict at run time', 'plain', 1);
+      if (at(2)) over += lm(2, 'dataclass: checks no types', 'plain', 2);
+      if (at(3)) over += rm(2, 'Pydantic: Input should be a valid number', 'mint', 3);
       if (now(0)) go('fp', 'f', 'poison', { duration: 1400 });
       if (now(1)) go('pt', 'r', 'poison', { duration: 1100 });
       if (now(2)) go('pd', 'r', 'poison', { duration: 1100 });
       if (now(3)) { go('pg', 'r', 'poison', { duration: 900 }); go('pg', 'n', 'back', { duration: 900, back: true, delay: 1000 }); }
     }
     if (s === 4) {
-      over += note(LEFT + 32, ROWS[0], 'the receiving desk', 'sand', 0) + note(LEFT + 32, ROWS[1], 'each delivery, checked against the order form', 'sand', 0);
-      if (at(1)) over += col(0, 'Payment.model_validate_json(text)', now(1) ? 'mint' : 'plain', 1) + col(1, '"84.20" → Decimal(\'84.20\')', 'violet', 1);
-      if (at(2)) over += col(2, 'payment_id: P- and four digits', 'plain', 2) + col(3, 'biller: min_length=1 · amount: gt=0', 'plain', 2);
-      if (at(3)) over += col(4, 'p.model_dump_json() → JSON, Decimal as text', 'violet', 3);
+      // the desk faces the validate call on the top band; the rules face the dump; the left side, with one object, has the extra note
+      over += lt(0, 'the receiving desk', 'sand', 0) + lt(1, 'each delivery, checked against the order form', 'sand', 0);
+      if (at(1)) over += rt(0, 'Payment.model_validate_json(text)', now(1) ? 'mint' : 'plain', 1) + rt(1, '"84.20" → Decimal(\'84.20\')', 'violet', 1);
+      if (at(2)) over += lm(2, 'payment_id: P- and four digits', 'plain', 2) + lm(3, 'biller: min_length=1 · amount: gt=0', 'plain', 2);
+      if (at(3)) over += rm(2, 'p.model_dump_json() → JSON, Decimal as text', 'violet', 3);
       if (now(0)) go('fp', 'f', 'write', { duration: 1400 });
       if (now(1) || now(2)) { go('pg', 'r', 'req', { duration: 900 }); go('gm', 's', 'req', { duration: 900, delay: 900 }); }
       if (now(3)) { go('gm', 'j', 'back', { duration: 900, back: true }); go('pg', 'k', 'back', { duration: 900, back: true, delay: 900 }); }
     }
     if (s === 5) {
-      over += note(19, ROWS[0], 'payment_id "1001" · biller "" · amount -5 · status "done"', 'sand', 0);
-      if (at(1)) over += col(1, 'loc · type · msg, for each field', 'violet', 1) + col(2, '(\'amount\',) greater_than', 'danger', 1);
-      if (at(2)) over += col(3, 'a lost } → json_invalid', 'danger', 2);
-      if (at(3)) over += col(4, 'send the msg lines back to the model', 'mint', 3);
+      // the bad record on the centre line; the error's shape faces its example, the broken JSON faces the way back
+      over += note(CX, TOP[0], 'payment_id "1001" · biller "" · amount -5 · status "done"', 'sand', 0);
+      if (at(1)) over += lt(1, 'loc · type · msg, for each field', 'violet', 1) + rt(1, '(\'amount\',) greater_than', 'danger', 1);
+      if (at(2)) over += lm(2, 'a lost } → json_invalid', 'danger', 2);
+      if (at(3)) over += rm(2, 'send the msg lines back to the model', 'mint', 3);
       if (now(0)) { go('pg', 'r', 'poison', { duration: 900 }); go('pg', 'n', 'back', { duration: 900, back: true, delay: 1000 }); }
       if (now(1)) go('pe', 'e', 'write', { duration: 1200 });
       if (now(2)) go('fp', 'f', 'poison', { duration: 1300 });
@@ -167,7 +178,7 @@
   window.LESSON_STAGE = {
     id: 'pyd3', title: 'Types and validation', level: 'Beginner',
     legend: [['a call', '#f3b47f'], ['a checked result', '#9fd28f'], ['bad data or an error', '#e5534b', 1], ['data in', '#efb041', 1]],
-    viewBox: [-421, -181, 880, 372],
+    viewBox: [-460, -181, 880, 372],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

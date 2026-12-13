@@ -5,6 +5,10 @@
    Step 2: binary and the rescore. Question -(V)-> bit codes -(U)-> candidates -(V)-> full vectors -(U)-> top 10.
    Step 3: PQ. Vector -(U)-> cut into pieces -(V)-> codebook -(U)-> PQ code.
    Step 4: a shorter vector, 768 -(V)-> 256 (13 cells: a brick is long along V, so the arrow meets its end), then the trap apart: 50,000 rows -(V)-> oversample -(U)-> top 10.
+   Each step is centred on the stage (viewBox x0 -440): step 0 on the index, with the float32 brick on the centre
+   line above it, between the note columns; steps 1 to 4 on the middle of their chains. The notes stand in two columns at -262 and +262, in
+   two rows above the objects; where the first note is too long for a column (steps 2 and 4) it is centred on top,
+   and the last note is centred between the pair below it.
    Each step is a run of beats (content/w05d8.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
@@ -24,17 +28,20 @@
     var pk = '', anims = [], ents = '', over_ = '', L = {};
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); };
-    var notes = function (list) { list.forEach(function (n, k) { if (at(k)) over_ += note(k ? 280 : -60, k ? -150 + 40 * k : -120, n[0], n[1], k); }); };
+    var notes = function (list, mid) {  // mid: the first note centred on top, the last one centred between the pair below
+      var at2 = mid ? [[0, -150], [-262, -116], [262, -116], [0, -116]] : [[-262, -150], [262, -150], [-262, -116], [262, -116]];
+      list.forEach(function (n, k) { if (at(k)) over_ += note(at2[k][0], at2[k][1], n[0], n[1], k); });
+    };
 
     if (s === 0) {
-      var Q = G.person(-350, 35), V = G.vdb(-238, -21), Gg = G.gauge(-126, 35), Br = G.brick(0, -14, 4);
+      var Q = G.person(-112, 70), V = G.vdb(0, 14), Gg = G.gauge(112, 70), Br = G.brick(0, -140, 4);
       L.qv = D.Connect(Q, V, { id: 'qv', variant: 'solid' });
       L.vg = D.Connect(V, Gg, { id: 'vg', variant: at(3) ? 'solid' : 'dashed' });
       ents += D.Person({ x: Q.x, y: Q.y, highlight: now(0) }) + D.VectorDB({ x: V.x, y: V.y, highlight: now(1) || now(2) }) +
         D.Gauge({ x: Gg.x, y: Gg.y, value: at(3) ? 0.97 : at(2) ? 0.9 : at(1) ? 0.82 : 0.3, highlight: now(3) }) +
         D.Brick({ x: Br.x, y: Br.y, n: 4, label: 'float32', mat: 'purple', highlight: now(1), dim: !at(1) });
       over_ += name(Q, now(0) ? 'Search 10 years of tickets' : 'Product manager', now(0) ? 'sand' : 'plain') +
-        P({ x: V.x + 84, y: V.y + 2, text: now(2) ? '+ HNSW links' : 'Index', tone: now(2) ? 'sand' : 'plain' }) +
+        P({ x: V.x + 90, y: V.y + 2, text: now(2) ? '+ HNSW links' : 'Index', tone: now(2) ? 'sand' : 'plain' }) +
         name(Gg, at(3) ? 'RAM: about 3.3 TB' : 'RAM', at(3) ? 'danger' : 'plain') +
         name(Br, 'float32: 4 bytes per number', now(1) ? 'violet' : 'plain');
       notes([['about one billion chunks, 768 numbers each', 'violet'], ['768 × 4 bytes: 3,072 bytes per vector', 'ink'],
@@ -45,7 +52,7 @@
     }
 
     if (s === 1) {
-      var F4 = G.brick(-336, -28, 4), T = G.table(-224, 28, 4, 3), I8 = G.brick(-112, -28, 1), Pd = G.podium(0, 28);
+      var F4 = G.brick(-168, 28, 4), T = G.table(-56, 84, 4, 3), I8 = G.brick(56, 28, 1), Pd = G.podium(168, 84);
       L.ft = D.Connect(F4, T, { id: 'ft', variant: 'solid' });
       L.ti = D.Connect(T, I8, { id: 'ti', variant: at(1) ? 'solid' : 'dashed' });
       L.ip = D.Connect(I8, Pd, { id: 'ip', variant: at(3) ? 'solid' : 'dashed' });
@@ -54,7 +61,7 @@
         D.Brick({ x: I8.x, y: I8.y, n: 1, mat: 'green', highlight: now(1) || now(2), dim: !at(1) }) +
         D.Podium({ x: Pd.x, y: Pd.y, highlight: now(3), dim: !at(3) });
       over_ += name(F4, 'float32: 4 bytes') + name(T, 'Calibration set', now(0) ? 'violet' : 'plain') +
-        name(I8, now(1) ? 'step 160' : 'int8: 1 byte', at(1) ? 'mint' : 'plain') + name(Pd, at(3) ? 'Top 10: 0.915' : 'Top 10', at(3) ? 'sand' : 'plain');
+        P({ x: I8.x, y: G.under(I8) + 10, text: now(1) ? 'step 160' : 'int8: 1 byte', tone: at(1) ? 'mint' : 'plain' })  // below the two links' V + name(Pd, at(3) ? 'Top 10: 0.915' : 'Top 10', at(3) ? 'sand' : 'plain');
       notes([['the range of each number on a sample of vectors', 'violet'], ['255 steps · 0.031 → 160 → 0.0306', 'ink'],
         ['61.4 MB → 15.4 MB', 'mint'], ['recall@10 0.915: 1 in 12 lost', 'sand']]);
       if (now(0)) go('ft', 'p', 'mine');
@@ -64,7 +71,7 @@
     }
 
     if (s === 2) {
-      var Q2 = G.person(-350, 35), B = G.vdb(-238, -21), Fn = G.funnel(-126, 35), Fv = G.table(-14, -21, 4, 3), Tp = G.podium(98, 35);
+      var Q2 = G.person(-224, 84), B = G.vdb(-112, 28), Fn = G.funnel(0, 84), Fv = G.table(112, 28, 4, 3), Tp = G.podium(224, 84);
       var res = at(2);
       L.qb = D.Connect(Q2, B, { id: 'qb', variant: 'solid' });
       L.bf = D.Connect(B, Fn, { id: 'bf', variant: 'solid' });
@@ -76,10 +83,10 @@
         D.Podium({ x: Tp.x, y: Tp.y, highlight: now(3), dim: !at(1) });
       over_ += name(Q2, 'Question') + P({ x: B.x, y: B.y - 40, text: 'Bit codes in RAM', tone: now(0) ? 'violet' : 'plain' }) +
         name(Fn, res ? '3 × k candidates' : 'Top 10 by bits', now(1) ? 'danger' : now(2) ? 'sand' : 'plain') +
-        P({ x: Fv.x, y: Fv.y - 34, text: 'Full vectors on disk', tone: res ? 'mint' : 'plain' }) +
+        P({ x: Fv.x, y: Fv.y - 42, text: 'Full vectors on disk', tone: res ? 'mint' : 'plain' }) +
         name(Tp, at(3) ? 'Top 10: 0.881' : now(1) ? 'Top 10: 0.422' : 'Top 10', at(3) ? 'mint' : now(1) ? 'danger' : 'plain');
       notes([['1 bit per number: 96 bytes · compare with XOR and a bit count', 'violet'], ['bits alone: recall@10 0.422', 'danger'],
-        ['oversample: 3 × k candidates', 'ink'], ['rescore with full vectors: 0.881', 'mint']]);
+        ['oversample: 3 × k candidates', 'ink'], ['rescore with full vectors: 0.881', 'mint']], true);
       if (now(0)) go('qb', 'q', 'req');
       if (now(1)) go('bf', 'p', 'mine', { duration: 900 });
       if (now(2)) go('ff', 'p', 'mine');
@@ -88,7 +95,7 @@
     }
 
     if (s === 3) {
-      var V6 = G.brick(-336, -28, 6), C = G.chunker(-224, 28), Cb = G.table(-112, -28, 6, 3), Pq = G.brick(0, 28, 3);
+      var V6 = G.brick(-140, 28, 6), C = G.chunker(-28, 84), Cb = G.table(84, 28, 6, 3), Pq = G.brick(196, 84, 3);
       L.vc = D.Connect(V6, C, { id: 'vc', variant: 'solid' });
       L.cc = D.Connect(C, Cb, { id: 'cc', variant: at(1) ? 'solid' : 'dashed' });
       L.cp = D.Connect(Cb, Pq, { id: 'cp', variant: at(2) ? 'solid' : 'dashed' });
@@ -96,7 +103,7 @@
         D.Table({ x: Cb.x, y: Cb.y, rows: 6, cols: 3, header: true, hl: at(2) ? 3 : null, highlight: now(1), dim: !at(1) }) +
         D.Brick({ x: Pq.x, y: Pq.y, n: 3, label: '96 codes', mat: 'green', highlight: now(2) || now(3), dim: !at(2) });
       over_ += name(V6, 'One vector') + name(C, '96 pieces of 8', now(0) ? 'violet' : 'plain') +
-        P({ x: Cb.x, y: Cb.y - 40, text: 'Codebook: 256 centers', tone: now(1) ? 'violet' : 'plain' }) +
+        P({ x: Cb.x, y: Cb.y - 50, text: 'Codebook: 256 centers', tone: now(1) ? 'violet' : 'plain' }) +
         name(Pq, at(3) ? 'PQ code: 0.551 · 0.965' : 'PQ code: 96 bytes', at(3) ? 'mint' : 'plain');
       notes([['cut each vector into 96 pieces of 8 numbers', 'violet'], ['k-means: 256 centers per piece', 'ink'],
         ['a code is a foreign key into it', 'sand'], ['PQ 0.551 · rescored 0.965', 'mint']]);
@@ -107,7 +114,7 @@
     }
 
     // s === 4: a Matryoshka cut, then the trap: more rows need a longer short list
-    var M6 = G.brick(-350, 21, 6), M2 = G.brick(-168, -70, 2), Rw = G.table(-140, 84, 7, 3), Ov = G.funnel(-28, 28), Tk = G.podium(84, 84);
+    var M6 = G.brick(-182, 35, 6), M2 = G.brick(0, -56, 2), Rw = G.table(28, 98, 7, 3), Ov = G.funnel(140, 42), Tk = G.podium(252, 98);
     var grow = at(2);
     L.mm = D.Connect(M6, M2, { id: 'mm', variant: 'solid' });
     L.ro = D.Connect(Rw, Ov, { id: 'ro', variant: grow ? 'solid' : 'off' });
@@ -117,12 +124,12 @@
       D.Table({ x: Rw.x, y: Rw.y, rows: 7, cols: 3, header: false, highlight: now(2), dim: !grow }) +
       D.Funnel({ x: Ov.x, y: Ov.y, in: 7, out: now(3) ? 5 : 2, highlight: grow, dim: !grow }) +
       D.Podium({ x: Tk.x, y: Tk.y, highlight: now(3), dim: !grow });
-    over_ += name(M2, now(1) ? 'int8: 256 bytes' : 'First 256, normalized', grow ? 'plain' : now(1) ? 'mint' : 'violet') +
+    over_ += P({ x: M2.x + 70, y: G.under(M2), text: now(1) ? 'int8: 256 bytes' : 'First 256, normalized', tone: grow ? 'plain' : now(1) ? 'mint' : 'violet' })  // right of the cut link +
       name(Rw, 'Binary + rescore · 50,000 rows', grow ? 'sand' : 'plain') +
       P({ x: Ov.x, y: Ov.y - 30, text: now(3) ? 'Oversample 10' : 'Oversample 3', tone: now(3) ? 'mint' : now(2) ? 'danger' : 'plain' }) +
       name(Tk, now(3) ? 'Top 10: 0.994' : now(2) ? 'Top 10: 0.549' : 'Top 10', now(3) ? 'mint' : now(2) ? 'danger' : 'plain');
     notes([['first 256 numbers, normalized again: recall 0.770', 'violet'], ['in int8: 256 bytes, 12 × smaller', 'ink'],
-      ['50,000 rows, oversample 3: 0.549', 'danger'], ['oversample 10: 0.994', 'mint']]);
+      ['50,000 rows, oversample 3: 0.549', 'danger'], ['oversample 10: 0.994', 'mint']], true);
     if (now(0)) go('mm', 'p', 'mine');
     if (now(2)) go('ro', 'p', 'poison');
     if (now(3)) { go('ro', 'p', 'mine', { duration: 800 }); go('ot', 'q', 'back', { duration: 800, delay: 800 }); }
@@ -149,7 +156,7 @@
   window.LESSON_STAGE = {
     id: 'w05d8', title: 'Shrinking vectors', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['small codes', '#b79ce6'], ['full-vector results', '#a9c5e8'], ['lost matches', '#f2a7a0']],
-    viewBox: [-457, -181, 880, 365],
+    viewBox: [-440, -181, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

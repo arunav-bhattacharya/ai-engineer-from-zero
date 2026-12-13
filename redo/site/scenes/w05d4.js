@@ -3,9 +3,13 @@
    the second hop at B = A + 10 U = P + 10 U + 10 V; results at C = B + 10 V.
    Step 2 and step 5 add the slow road: P -(U, 10)-> X -(V, 10)-> B, a full scan that skips the index.
    Step 4 and step 5 add a source at S = A - 10 U: new chunks (step 4) or the vector pool (step 5).
+   The stage centre is on A's line (CX); step 3 (the longer chain to C) moves 4 cells left (DX) so that its middle
+   is there too. The notes stand in two columns at CX - 270 and CX + 270: one row above and one below the
+   objects, or two rows below them where the source S fills the top left.
    Each step is a run of beats (content/w05d4.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  var CX = -182, DX = [0, 0, 0, -56, 0, 0];
   var at0 = { P: [-322, 21], A: [-182, -49], B: [-42, 21], C: [98, -49], X: [-182, 91], S: [-322, -119] };
   var STEPS = [
     { t: 'A numpy array is often enough', short: 'pgvector', sec: 0 },
@@ -20,15 +24,17 @@
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
-    var you = G.person(at0.P[0], at0.P[1]);
+    var at1 = {};
+    Object.keys(at0).forEach(function (k) { at1[k] = [at0[k][0] + DX[s], at0[k][1]]; });
+    var you = G.person(at1.P[0], at1.P[1]);
     var O = {};
     // what stands where in this step
-    if (s === 0) { O.a = G.table(at0.A[0], at0.A[1], 5, 3); if (at(3)) O.b = G.vdb(at0.B[0], at0.B[1]); }
-    if (s === 1) { O.a = G.vdb(at0.A[0], at0.A[1]); O.b = G.docs(at0.B[0], at0.B[1]); }
-    if (s === 2) { O.a = G.funnel(at0.A[0], at0.A[1]); O.b = G.vdb(at0.B[0], at0.B[1]); O.x = G.hourglass(at0.X[0], at0.X[1]); }
-    if (s === 3) { O.a = G.funnel(at0.A[0], at0.A[1]); O.b = G.gate(at0.B[0], at0.B[1]); O.c = G.docs(at0.C[0], at0.C[1]); }
-    if (s === 4) { O.a = G.vdb(at0.A[0], at0.A[1]); O.b = G.docs(at0.B[0], at0.B[1]); O.s = G.docs(at0.S[0], at0.S[1]); }
-    if (s === 5) { O.a = G.funnel(at0.A[0], at0.A[1]); O.b = G.vdb(at0.B[0], at0.B[1]); O.s = G.bucket(at0.S[0], at0.S[1]); O.x = G.hourglass(at0.X[0], at0.X[1]); }
+    if (s === 0) { O.a = G.table(at1.A[0], at1.A[1], 5, 3); if (at(3)) O.b = G.vdb(at1.B[0], at1.B[1]); }
+    if (s === 1) { O.a = G.vdb(at1.A[0], at1.A[1]); O.b = G.docs(at1.B[0], at1.B[1]); }
+    if (s === 2) { O.a = G.funnel(at1.A[0], at1.A[1]); O.b = G.vdb(at1.B[0], at1.B[1]); O.x = G.hourglass(at1.X[0], at1.X[1]); }
+    if (s === 3) { O.a = G.funnel(at1.A[0], at1.A[1]); O.b = G.gate(at1.B[0], at1.B[1]); O.c = G.docs(at1.C[0], at1.C[1]); }
+    if (s === 4) { O.a = G.vdb(at1.A[0], at1.A[1]); O.b = G.docs(at1.B[0], at1.B[1]); O.s = G.docs(at1.S[0], at1.S[1]); }
+    if (s === 5) { O.a = G.funnel(at1.A[0], at1.A[1]); O.b = G.vdb(at1.B[0], at1.B[1]); O.s = G.bucket(at1.S[0], at1.S[1]); O.x = G.hourglass(at1.X[0], at1.X[1]); }
 
     // links: solid while they carry traffic in this beat
     var HOT = {
@@ -45,7 +51,7 @@
     var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
 
     var ents = D.Person({ x: you.x, y: you.y, highlight: now(0) && s !== 5 });
-    var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
+    var name = function (o, text, tone, dx) { return P({ x: o.x + (dx || 0), y: G.under(o) + (o.r ? 8 : 0), text: text, tone: tone || 'plain' }); };  // a drum's name clears its side
     var over_ = name(you, 'Question');
     if (s === 0) {
       ents += D.Table({ x: O.a.x, y: O.a.y, rows: 5, cols: 3, hl: now(1) ? 0 : null, status: at(2) ? ['ok', 'ok', 'ok', 'ok', 'ok'] : null, highlight: now(2) });
@@ -74,7 +80,7 @@
       ents += D.Bucket({ x: O.s.x, y: O.s.y, fill: at(1) ? .75 : 0, highlight: b < 2 }) +
         D.Funnel({ x: O.a.x, y: O.a.y, in: 7, out: 2, mat: b < 1 ? 'orange' : null, dim: now(2), highlight: now(3) }) +
         D.Hourglass({ x: O.x.x, y: O.x.y, highlight: now(2), dim: !now(2) }) + D.VectorDB({ x: O.b.x, y: O.b.y });
-      over_ += name(O.s, 'Vector pool: ' + (at(1) ? 'sized' : '0'), at(1) ? 'mint' : 'danger') + name(O.a, 'HNSW index', b < 1 ? 'danger' : 'plain') +
+      over_ += name(O.s, 'Vector pool: ' + (at(1) ? 'sized' : '0'), at(1) ? 'mint' : 'danger', -34) + name(O.a, 'HNSW index', b < 1 ? 'danger' : 'plain') +
         name(O.x, 'Exact search', now(2) ? 'sand' : 'plain') + name(O.b, 'Oracle 26ai');
     }
 
@@ -82,52 +88,52 @@
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1200 }, o || {})]); };
     if (s === 0) {
-      over_ += note(-60, -120, 'stack every chunk vector as one row', 'violet', 0);
-      if (at(1)) over_ += note(280, -110, 'one multiply: [0.82, 0.31, 0.47] · chunk 1 wins', 'mint', 1);
-      if (at(2)) over_ += note(280, -70, 'exact: 32,254 vectors in about 1 ms', 'sand', 2);
-      if (at(3)) over_ += note(280, -30, 'a database: filters, updates, backups, an index', 'ink', 3);
+      over_ += note(CX - 270, -142, 'stack every chunk vector as one row', 'violet', 0);
+      if (at(1)) over_ += note(CX + 270, -142, 'one multiply: [0.82, 0.31, 0.47] · chunk 1 wins', 'mint', 1);
+      if (at(2)) over_ += note(CX - 270, 154, 'exact: 32,254 vectors in about 1 ms', 'sand', 2);
+      if (at(3)) over_ += note(CX + 270, 154, 'a database: filters, updates, backups, an index', 'ink', 3);
       if (now(1) || now(2)) go('pa', 'q', 'req');
       if (now(3)) go('ab', 'v', 'mine');
     }
     if (s === 1) {
-      over_ += note(-60, -120, 'a vector(n) column: each chunk is a row', 'violet', 0);
-      if (at(1)) over_ += note(280, -110, '<=> cosine · <-> L2 · <#> negative dot · <+> L1', 'sand', 1);
-      if (at(2)) over_ += note(280, -70, 'distance 0.031 · similarity 0.969', 'mint', 2);
-      if (at(3)) over_ += note(280, -30, 'pgvector 0.8.7 or newer', 'danger', 3);
+      over_ += note(CX - 270, -142, 'a vector(n) column: each chunk is a row', 'violet', 0);
+      if (at(1)) over_ += note(CX + 270, -142, '<=> cosine · <-> L2 · <#> negative dot · <+> L1', 'sand', 1);
+      if (at(2)) over_ += note(CX - 270, 154, 'distance 0.031 · similarity 0.969', 'mint', 2);
+      if (at(3)) over_ += note(CX + 270, 154, 'pgvector 0.8.7 or newer', 'danger', 3);
       if (now(1)) go('pa', 'q', 'req');
       if (now(2)) { go('pa', 'q', 'req', { duration: 900 }); go('ab', 'r', 'back', { duration: 900, delay: 900 }); }
     }
     if (s === 2) {
-      over_ += note(-60, -120, 'an index visits only the rows likely to be close', 'violet', 0);
-      if (at(1)) over_ += note(280, -110, 'ORDER BY <=> … LIMIT 5: Index Scan', 'mint', 1);
-      if (at(2)) over_ += note(280, -70, 'ORDER BY <-> on a cosine index: Seq Scan', 'danger', 2);
-      if (at(3)) over_ += note(280, -30, 'recall: the index found 4 of the exact 5', 'sand', 3);
+      over_ += note(CX - 270, -142, 'an index visits only the rows likely to be close', 'violet', 0);
+      if (at(1)) over_ += note(CX + 270, -142, 'ORDER BY <=> … LIMIT 5: Index Scan', 'mint', 1);
+      if (at(2)) over_ += note(CX - 270, 154, 'ORDER BY <-> on a cosine index: Seq Scan', 'danger', 2);
+      if (at(3)) over_ += note(CX + 270, 154, 'recall: the index found 4 of the exact 5', 'sand', 3);
       if (now(0) || now(1)) { go('pa', 'q', 'req', { duration: 900 }); go('ab', 'r', 'mine', { duration: 900, delay: 900 }); }
       if (now(2)) { go('px', 'q', 'poison', { duration: 1300 }); go('xb', 'r', 'poison', { duration: 1300, delay: 1300 }); }
       if (now(3)) { go('pa', 'q', 'req', { duration: 900 }); go('px', 'q2', 'req', { duration: 1300 }); }
     }
     if (s === 3) {
-      over_ += note(-60, -120, 'top 10, only for AutoPay', 'violet', 0);
-      if (at(1)) over_ += note(280, -110, 'hnsw.ef_search = 40 candidates first', 'sand', 1);
-      if (at(2)) over_ += note(280, -70, '10% match: about 4 rows survive', 'danger', 2);
-      if (at(3)) over_ += note(280, -30, 'hnsw.iterative_scan: keep going to 10', 'mint', 3);
+      over_ += note(CX - 270, -142, 'top 10, only for AutoPay', 'violet', 0);
+      if (at(1)) over_ += note(CX + 270, -142, 'hnsw.ef_search = 40 candidates first', 'sand', 1);
+      if (at(2)) over_ += note(CX - 270, 154, '10% match: about 4 rows survive', 'danger', 2);
+      if (at(3)) over_ += note(CX + 270, 154, 'hnsw.iterative_scan: keep going to 10', 'mint', 3);
       if (now(0) || now(1)) go('pa', 'q', 'req');
       if (now(2)) { go('ab', 'c', 'msg', { duration: 900 }); go('bc', 'r', 'back', { duration: 900, delay: 900 }); }
       if (now(3)) { go('pa', 'q', 'req', { duration: 800 }); go('ab', 'c', 'msg', { duration: 800, delay: 800 }); go('bc', 'r', 'back', { duration: 800, delay: 1600 }); }
     }
     if (s === 4) {
-      over_ += note(-60, -120, 'VECTOR(768, FLOAT32): 4 bytes per number', 'violet', 0);
-      if (at(1)) over_ += note(280, -110, '4 numbers into VECTOR(768): ORA-51803', 'danger', 1);
-      if (at(2)) over_ += note(280, -70, 'ORDER BY VECTOR_DISTANCE(…, COSINE)', 'mint', 2);
-      if (at(3)) over_ += note(280, -30, "WHERE product = 'autopay' in the same statement", 'sand', 3);
+      over_ += note(CX - 270, 120, 'VECTOR(768, FLOAT32): 4 bytes per number', 'violet', 0);
+      if (at(1)) over_ += note(CX + 270, 120, '4 numbers into VECTOR(768): ORA-51803', 'danger', 1);
+      if (at(2)) over_ += note(CX - 270, 154, 'ORDER BY VECTOR_DISTANCE(…, COSINE)', 'mint', 2);
+      if (at(3)) over_ += note(CX + 270, 154, "WHERE product = 'autopay' in the same statement", 'sand', 3);
       if (now(1)) go('sa', 'w', 'poison');
       if (now(2) || now(3)) { go('pa', 'q', 'req', { duration: 900 }); go('ab', 'r', 'back', { duration: 900, delay: 900 }); }
     }
     if (s === 5) {
-      over_ += note(-60, -120, 'VECTOR_MEMORY_SIZE = 0: ORA-51962', 'danger', 0);
-      if (at(1)) over_ += note(280, -110, 'a DBA sizes the pool: the index builds', 'mint', 1);
-      if (at(2)) over_ += note(280, -70, 'EUCLIDEAN query, COSINE index: exact search', 'sand', 2);
-      if (at(3)) over_ += note(280, -30, 'plan: VECTOR INDEX HNSW SCAN', 'ink', 3);
+      over_ += note(CX - 270, 120, 'VECTOR_MEMORY_SIZE = 0: ORA-51962', 'danger', 0);
+      if (at(1)) over_ += note(CX + 270, 120, 'a DBA sizes the pool: the index builds', 'mint', 1);
+      if (at(2)) over_ += note(CX - 270, 154, 'EUCLIDEAN query, COSINE index: exact search', 'sand', 2);
+      if (at(3)) over_ += note(CX + 270, 154, 'plan: VECTOR INDEX HNSW SCAN', 'ink', 3);
       if (now(1)) go('sa', 'm', 'mine');
       if (now(2)) { go('px', 'q', 'req', { duration: 1300 }); go('xb', 'r', 'req', { duration: 1300, delay: 1300 }); }
       if (now(3)) { go('pa', 'q', 'req', { duration: 900 }); go('ab', 'r', 'mine', { duration: 900, delay: 900 }); }
@@ -151,7 +157,7 @@
   window.LESSON_STAGE = {
     id: 'w05d4', title: 'Vector databases (pgvector, Oracle)', level: 'Beginner',
     legend: [['question', '#f3b47f'], ['vector', '#b79ce6'], ['rows back', '#a9c5e8'], ['wrong road', '#f2a7a0']],
-    viewBox: [-415, -176, 880, 365],
+    viewBox: [-622, -176, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

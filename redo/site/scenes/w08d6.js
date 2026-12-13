@@ -1,19 +1,21 @@
 /* w08d6 · Memory: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   One straight V line: Your code -(V, 11 cells)-> the prompt of this call (a Budget tray, 12 cells) -(V, 12)-> the model.
-   The customer sits 7 cells down the -U line from your code. The store sits 13 cells along U from your code: a ledger of
-   threads, a memory folder, or saved facts; on steps 5 and 6 a filter gate stands on that line, 7 cells from your code and
-   6 from the store (your code is the larger object, so its arrow needs the extra cell). The store is low on the stage, so
-   its name stands beside it, as the names of the tray and the gate do. A tool (a PDF on step 6) sits 7 cells along -V
-   from your code.
-   The chat steps put their bubbles top left; the steps with no chat put notes there instead (LN), so every step is even.
+   One straight V line: Your code -(V, 11 cells)-> the prompt of this call (a Budget tray, 12 cells) -(V, 13)-> the model.
+   Your code is a hub with two mirror pairs of spokes (mirrored across its own horizontal line): the customer 8 cells
+   along -U and a tool (a PDF on step 6) 8 cells along -V; the tray 11 cells along V and the store 11 cells along U, so
+   the tray and the store both stand on the stage centre line (x = 0). The store is a ledger of threads, a memory folder,
+   or saved facts; on steps 5 and 6 a filter gate stands on its line, 5 cells from your code and 6 from the store (an
+   arrow of 5 cells to the low store stops short of it). The store is low on the stage, so its name stands
+   beside it, as the names of the tray and the gate do.
+   The chat steps put their bubbles in a column top left (x -284); the steps with no chat put notes there instead (LN),
+   and the right column of notes (x 284) is its mirror, so every step is even.
    Each step is a run of beats (content/w08d6.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { app: G.app(-154, 35), win: G.budget(0, -42, 12), llm: G.model(168, -126), user: G.person(-252, -14),
-    ledger: G.ledger(28, 126), docs: G.docs(28, 126), gate: G.gate(-56, 84), tool: G.tool(-252, 84), pdf: G.docs(-252, 84) };
-  var USER_SAY = { x: -296, y: -136 }, BOT_SAY = { x: -296, y: -90 }, TOP = { x: -10, y: -168 }, TOP1 = { x: 10, y: -140 }, WIN_NAME = { x: 98, y: 4 }, GATE_NAME = { x: -2, y: 71 }, STORE_NAME = { x: 150, y: 133 };
-  var R = function (i) { return { x: 300, y: -40 + i * 34 }; };   // the right column of notes
-  var LN = function (i) { return { x: -270, y: -136 + i * 32 }; };  // the left column, where the bubbles stand in the chat steps
+  var O = { app: G.app(-154, 35), win: G.budget(0, -42, 12), llm: G.model(182, -133), user: G.person(-266, -21),
+    ledger: G.ledger(0, 112), docs: G.docs(0, 112), gate: G.gate(-84, 70), tool: G.tool(-266, 91), pdf: G.docs(-266, 91) };
+  var USER_SAY = { x: -284, y: -136 }, BOT_SAY = { x: -284, y: -90 }, TOP = { x: -10, y: -168 }, TOP1 = { x: 10, y: -140 }, WIN_NAME = { x: 98, y: 4 }, GATE_NAME = { x: -30, y: 57 }, STORE_NAME = { x: 122, y: 119 };
+  var R = function (i) { return { x: 284, y: -40 + i * 34 }; };   // the right column of notes
+  var LN = function (i) { return { x: -284, y: -136 + i * 32 }; };  // the left column, where the bubbles stand in the chat steps
   var STEPS = [
     { t: 'The model forgets between calls', short: 'Window and summary', sec: 0 },
     { t: 'A window and a summary keep the prompt small', short: 'Threads', sec: 1 },
@@ -98,7 +100,7 @@
     }
     if (s === 2) {
       over += note(TOP, 'load: summary + newest messages', 'violet', 0);
-      if (at(1)) over += note({ x: 260, y: -40 }, 'save: question + reply in 1 transaction', 'mint', 1);
+      if (at(1)) over += note(R(0), 'save: question + reply in 1 transaction', 'mint', 1);
       if (now(2)) { over += say(USER_SAY, 'Show me thread T-1001.', 'ask', 2); over += note(R(1), 'another user asks: refused', 'danger', 2); }
       if (now(3)) over += note(LN(0), 'delete: thread, summary, messages', 'danger', 3);
       if (now(0)) { go('as', 'l', 'mine', { back: true }); go('aw', 'p', 'msg', { delay: 1000 }); }

@@ -2,16 +2,18 @@
    The tool chain runs up the V axis: Homebrew -V(10)-> uv -V(10)-> Your code -V(10)-> Ollama app.
    The key chain: Keychain -V(10)-> direnv -U(10)-> Your code.
    Your code -U(10)-> Postgres. An app in a container reaches Ollama along -U (10 cells): host.docker.internal.
-   Phoenix sits with the containers and links to nothing on the stage.
+   Phoenix sits with the containers and links to nothing on the stage: it stands at the mirror of Homebrew.
+   Notes are rows of mirror pairs 260 px either side of Your code (x 0), on the top band (y -170 and -142) or on the
+   bottom row (y 160); a step's first claim stands on the centre line.
    Each step is a run of beats (content/w00s.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var B = function (x, y) { return { x: x, y: y, a: 30, t: 24 }; };
   var O = {
     brew: B(-280, 112), uv: B(-140, 42), code: G.app(0, -28), ollama: G.model(140, -98),
-    key: B(-280, -28), direnv: G.gate(-140, -98), pg: { x: 140, y: 42, a: 34, t: 30 }, phx: B(280, 84), capp: B(280, -28)
+    key: B(-280, -28), direnv: G.gate(-140, -98), pg: { x: 140, y: 42, a: 34, t: 30 }, phx: B(280, 112), capp: B(280, -28)
   };
-  var CX = 0, CY = [134, 160, 186], TY = [-172, -144];
+  var NX = 260, LOW = 160, TY = [-170, -142];
   var STEPS = [
     { t: 'Three layers on one Mac', short: 'Homebrew', sec: 0 },
     { t: 'Homebrew installs the other tools', short: 'uv and the repo', sec: 1 },
@@ -64,49 +66,50 @@
     var go = function (link, id, kind, opt) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, opt || {})]); };
     if (s === 0) {
       over += note(0, TY[0], 'everything runs on one Mac', 'sand', 0);
-      if (at(1)) over += note(CX, CY[0], '1 · tools, straight on macOS', 'mint', 1);
-      if (at(2)) over += note(CX, CY[1], '2 · services, in containers', 'mint', 2);
-      if (at(3)) over += note(CX, CY[2], '3 · secrets, in the Keychain', 'mint', 3);
+      // the three layers read left to right on one row: 1 | 2 | 3
+      if (at(1)) over += note(-NX, TY[1], '1 · tools, straight on macOS', 'mint', 1);
+      if (at(2)) over += note(0, TY[1], '2 · services, in containers', 'mint', 2);
+      if (at(3)) over += note(NX, TY[1], '3 · secrets, in the Keychain', 'mint', 3);
       if (now(1)) { go('co', 'q', 'req'); go('co', 'a', 'back', { delay: 1300, back: true }); }
       if (now(2)) { go('cp', 'q', 'req'); go('cp', 'a', 'back', { delay: 1300, back: true }); }
       if (now(3)) { go('kd', 'k', 'msg'); go('dc', 'k2', 'msg', { delay: 1300 }); }
     }
     if (s === 1) {
-      over += note(CX, CY[0], 'one command installs or updates a tool', 'sand', 0);
-      if (at(1)) over += note(200, TY[0], 'Apple Silicon: /opt/homebrew', 'mint', 1);
-      if (at(2)) over += note(CX, CY[1], 'git · uv · direnv · Temporal CLI · VS Code', 'violet', 2);
-      if (at(3)) over += note(CX, CY[2], 'brew --prefix → /usr/local: Intel mode, emulated', 'danger', 3);
+      over += note(-NX, TY[0], 'one command installs or updates a tool', 'sand', 0);
+      if (at(1)) over += note(-NX, TY[1], 'Apple Silicon: /opt/homebrew', 'mint', 1);
+      if (at(2)) over += note(NX, TY[0], 'git · uv · direnv · Temporal CLI · VS Code', 'violet', 2);
+      if (at(3)) over += note(NX, TY[1], 'brew --prefix → /usr/local: Intel mode, emulated', 'danger', 3);
       if (now(2)) { go('bu', 't', 'write'); go('bu', 't2', 'write', { delay: 500 }); }
     }
     if (s === 2) {
       over += note(0, TY[0], 'Python 3.13 for the project', 'mint', 0);
-      if (at(1)) over += note(CX, CY[0], '.venv · exact versions in uv.lock', 'violet', 1);
-      if (at(2)) over += note(CX, CY[1], 'uv sync · uv add · uv run python', 'violet', 2);
-      if (at(3)) over += note(CX, CY[2], 'envs/: frameworks that clash', 'sand', 3) + note(220, TY[1], 'never pip install', 'danger', 3);
+      if (at(1)) over += note(-NX, TY[0], '.venv · exact versions in uv.lock', 'violet', 1);
+      if (at(2)) over += note(NX, TY[0], 'uv sync · uv add · uv run python', 'violet', 2);
+      if (at(3)) over += note(-NX, TY[1], 'envs/: frameworks that clash', 'sand', 3) + note(NX, TY[1], 'never pip install', 'danger', 3);
       if (now(1)) go('bu', 'p', 'write');
       if (now(2)) { go('uc', 'r', 'msg'); go('uc', 'r2', 'msg', { delay: 500 }); }
     }
     if (s === 3) {
       over += note(0, TY[0], 'the Apple GPU, through Metal', 'mint', 0);
-      if (at(1)) over += note(0, TY[1], 'localhost:11434 · OpenAI format', 'violet', 1);
-      if (at(2)) over += note(CX, CY[0], '32 GB unified memory: one pool for CPU and GPU', 'sand', 2) + note(CX, CY[1], 'GPU share: about 21 GB by default', 'sand', 2);
-      if (at(3)) over += note(CX, CY[2], 'default context: 4,096 tokens · longer input cut, no error', 'danger', 3);
+      if (at(1)) over += note(-NX, TY[0], 'localhost:11434 · OpenAI format', 'violet', 1);
+      if (at(2)) over += note(-NX, LOW, '32 GB unified memory: one pool for CPU and GPU', 'sand', 2) + note(NX, LOW, 'GPU share: about 21 GB by default', 'sand', 2);
+      if (at(3)) over += note(NX, TY[0], 'default context: 4,096 tokens · longer input cut, no error', 'danger', 3);
       if (now(1)) { go('co', 'q', 'req'); go('co', 'a', 'back', { delay: 1300, back: true }); }
       if (now(3)) go('co', 'big', 'heavy');
     }
     if (s === 4) {
-      over += note(-260, TY[0], 'containers: a Linux VM with no GPU', 'sand', 0);
-      if (at(1)) over += note(CX, CY[0], 'make up: Postgres · Phoenix · Oracle on request', 'violet', 1);
-      if (at(2)) over += note(-260, TY[1], 'every port binds to 127.0.0.1', 'mint', 2);
-      if (at(3)) over += note(CX, CY[1], 'in a container, localhost = that container', 'danger', 3) + note(CX, CY[2], 'to your Mac: host.docker.internal:11434', 'mint', 3);
+      over += note(0, TY[0], 'containers: a Linux VM with no GPU', 'sand', 0);
+      if (at(1)) over += note(NX, TY[0], 'make up: Postgres · Phoenix · Oracle on request', 'violet', 1);
+      if (at(2)) over += note(-NX, TY[0], 'every port binds to 127.0.0.1', 'mint', 2);
+      if (at(3)) over += note(-NX, TY[1], 'in a container, localhost = that container', 'danger', 3) + note(NX, TY[1], 'to your Mac: host.docker.internal:11434', 'mint', 3);
       if (now(1)) { go('cp', 'q', 'req'); go('cp', 'a', 'back', { delay: 1300, back: true }); }
       if (now(3)) go('ao', 'q', 'req');
     }
     if (s === 5) {
-      over += note(CX, CY[0], 'the API key, encrypted', 'sand', 0);
-      if (at(1)) over += note(-300, TY[0], 'cd into the repo → direnv runs .envrc', 'violet', 1);
-      if (at(2)) over += note(300, TY[0], 'ANTHROPIC_API_KEY → the SDK', 'violet', 2);
-      if (at(3)) over += note(CX, CY[1], 'make doctor: red FAIL → fix it first', 'danger', 3) + note(CX, CY[2], 'yellow warn → it can wait', 'sand', 3);
+      over += note(0, TY[0], 'the API key, encrypted', 'sand', 0);
+      if (at(1)) over += note(-NX, TY[0], 'cd into the repo → direnv runs .envrc', 'violet', 1);
+      if (at(2)) over += note(NX, TY[0], 'ANTHROPIC_API_KEY → the SDK', 'violet', 2);
+      if (at(3)) over += note(-NX, LOW, 'make doctor: red FAIL → fix it first', 'danger', 3) + note(NX, LOW, 'yellow warn → it can wait', 'sand', 3);
       if (now(1)) go('kd', 'k', 'msg');
       if (now(2)) { go('dc', 'k', 'msg'); go('co', 'q', 'req', { delay: 1300 }); }
     }

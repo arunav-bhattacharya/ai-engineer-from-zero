@@ -10,10 +10,10 @@
    Numbers come from w11/kv_calc.py, w11/block_table.py, w11/flash_tiles.py and the worked example. All steps are iso. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var T1 = { cfg: G.form(-308, 0), app: G.app(-196, 56), gpu: G.gpu(-84, 0) };
-  var T5 = { hbm: G.gpu(-308, 42), chip: G.model(-196, -14), scores: G.table(-84, 42, 6, 6) };
-  var T6 = { user: G.person(-364, 98), gate: G.gate(-252, 42) };
-  var T4 = { s: [G.form(-364, -14), G.form(-308, 14), G.form(-252, 42)], b: [G.brick(-168, 70, 2), G.brick(-98, 35, 2), G.brick(-28, 0, 2), G.brick(14, 21, 2), G.brick(56, 42, 2)] };
+  var T1 = { cfg: G.form(-112, 0), app: G.app(0, 56), gpu: G.gpu(112, 0) };   // centred on the stage (x -1)
+  var T5 = { hbm: G.gpu(-112, 42), chip: G.model(0, -14), scores: G.table(112, 42, 6, 6) };
+  var T6 = { user: G.person(-252, 98), gate: G.gate(-140, 42) };
+  var T4 = { s: [G.form(-224, -14), G.form(-168, 14), G.form(-112, 42)], b: [G.brick(-28, 70, 2), G.brick(42, 35, 2), G.brick(112, 0, 2), G.brick(154, 21, 2), G.brick(196, 42, 2)] };
   var STEPS = [
     { t: 'Bytes per token, from a config', short: 'Reserve the maximum', sec: 0 },
     { t: 'Reserve the maximum', short: 'Blocks and a block table', sec: 1 },
@@ -32,7 +32,8 @@
     items.forEach(function (t, i) { out += P({ x: x, y: y0 + ((from || 0) + i) * 30, text: t[0], tone: t[1] }); });
     return enterG(on, out);
   }
-  function col(items, on, from, d) { d = d || [0, 0]; return list(290 + d[0], -150 + d[1], items, on, from); }   // d: a step's own offset for its notes
+  // notes in two columns at the same distance either side of the stage centre (x -1): left ('L') or right, from row `from`
+  function side(items, on, s, from, y0) { return list(s === 'L' ? -292 : 290, y0 === undefined ? -150 : y0, items, on, from); }
   function links(L) { return Object.keys(L).map(function (k) { return L[k] ? L[k].svg : ''; }).join(''); }
   function mover() {
     var pk = '', anims = [];
@@ -71,9 +72,9 @@
       D.App({ x: T1.app.x, y: T1.app.y, highlight: now(1) }) +
       D.Gpu({ x: T1.gpu.x, y: T1.gpu.y, memory: mem, highlight: now(0) || now(2) });
     var over = pill(T1.cfg, 'config.json') + pill(T1.app, 'the KV formula') + pill(T1.gpu, 'one GPU: 80 GB');
-    over += col([['weights, 4-bit: 42.5 GB', 'violet'], ['the load test: 12 users', 'danger']], now(0), 0, [-28, 28]);
-    if (at1(1)) over += col([['80 layers, 8 KV heads, head 128', 'plain'], ['2 × 80 × 8 × 128 × 2 = 320 KiB', 'mint']], now(1), 2, [-28, 28]);
-    if (at1(2)) over += col([['runtime: 5 GB', 'plain'], ['cache: 32.5 GB, about 99,000 tokens', 'sand']], now(2), 4, [-28, 28]);
+    over += side([['weights, 4-bit: 42.5 GB', 'violet']], now(0), 'L', 0, -122) + side([['the load test: 12 users', 'danger']], now(0), 'R', 0, -122);
+    if (at1(1)) over += side([['80 layers, 8 KV heads, head 128', 'plain']], now(1), 'L', 1, -122) + side([['2 × 80 × 8 × 128 × 2 = 320 KiB', 'mint']], now(1), 'R', 1, -122);
+    if (at1(2)) over += side([['runtime: 5 GB', 'plain']], now(2), 'L', 2, -122) + side([['cache: 32.5 GB, about 99,000 tokens', 'sand']], now(2), 'R', 2, -122);
     var m = mover();
     if (now(1)) { m.go('ca', 'c1', 'req'); m.go('ca', 'c2', 'req', { delay: 400 }); }
     if (now(2)) { m.go('ag', 'c3', 'mine'); m.go('ag', 'c4', 'mine', { delay: 400 }); }
@@ -82,25 +83,25 @@
   }
 
   // Step 2: version one reserves a full row for every request; most slots stay empty, and user 13 waits
-  var F2 = { x0: -280, y0: 28, cols: 4 };
+  var F2 = { x0: -196, y0: 28, cols: 4 };
   function reserve(b) {
     var now = function (k) { return b === k; }, at1 = function (k) { return b >= k; };
     var owner = 'AAAABBBBCCCCDDDD'.split(''), pale = [];
     for (var k = 0; k < 16; k++) if (!at1(2) || k % 4 !== 0) pale.push(k);
     var ents = floor(F2.x0, F2.y0, F2.cols, owner, { pale: pale, hi: now(2) ? [0, 4, 8, 12] : null, labels: at1(2) ? { 0: 'used', 4: 'used', 8: 'used', 12: 'used' } : null });
-    var wait = G.person(154, 84);
+    var wait = G.person(238, 84);
     if (at1(1)) ents += D.Person({ x: wait.x, y: wait.y, role: 'customer', face: 'left', hold: 'phone', highlight: now(1), enter: now(1) });
-    var over = P({ x: -202, y: -112, text: 'one row: one request, 8,192 slots', tone: 'plain' });
-    over += col([['reserved before the reply exists', 'sand']], now(0), 0, [-56, 0]);
-    if (at1(1)) over += enterG(now(1), pill(wait, 'user 13 waits', 'danger') + S({ x: 196, y: 20, text: 'Any room for me?', from: 'person', tail: 'bl' })) +
-      col([['99,000 ÷ 8,192 = 12 requests', 'danger']], now(1), 1, [-56, 0]);
-    if (at1(2)) over += col([['1,500 used of 8,192 slots', 'plain'], ['less than a fifth holds data', 'danger']], now(2), 2, [-56, 0]);
+    var over = P({ x: F2.x0 + 106, y: -112, text: 'one row: one request, 8,192 slots', tone: 'plain' });
+    over += side([['reserved before the reply exists', 'sand']], now(0), 'L');
+    if (at1(1)) over += enterG(now(1), pill(wait, 'user 13 waits', 'danger') + S({ x: wait.x + 42, y: 20, text: 'Any room for me?', from: 'person', tail: 'bl' })) +
+      side([['99,000 ÷ 8,192 = 12 requests', 'danger']], now(1), 'R');
+    if (at1(2)) over += side([['1,500 used of 8,192 slots', 'plain']], now(2), 'L', 1) + side([['less than a fifth holds data', 'danger']], now(2), 'R', 1);
     return { links: '', ents: ents, packets: '', over: over, anims: [],
       label: 'Version one reserves a full row of 8,192 token slots for every request. Only 12 requests fit, so user 13 waits. A typical request uses 1,500 tokens, and the rest of its row holds nothing.' };
   }
 
   // Step 3: version two hands out blocks anywhere; the block table of A maps logical 0, 1, 2 to physical 5, 2, 11
-  var F3 = { x0: -196, y0: 28, cols: 4 }, TAB = G.form(-336, -14);
+  var F3 = { x0: -84, y0: 28, cols: 4 }, TAB = G.form(-224, -14);
   function blocks(b) {
     var now = function (k) { return b === k; }, at1 = function (k) { return b >= k; };
     var owner = new Array(16).fill('');
@@ -110,9 +111,9 @@
     var labs = { 5: '0', 2: '1' }; if (at1(1)) labs[11] = '2';
     var ents = floor(F3.x0, F3.y0, F3.cols, owner, { labels: labs, hi: now(1) ? [5, 2, 11] : (now(0) ? [2] : null), fresh: now(0) ? [2] : (now(1) ? [11] : null) });
     if (at1(1)) ents += D.Form({ x: TAB.x, y: TAB.y, title: 'A', rows: [{ label: '5' }, { label: '2' }, { label: '11' }], highlight: now(1), enter: now(1) });
-    var over = col([['a new block when the last one is full', 'mint']], now(0), 0, [0, 14]);
-    if (at1(1)) over += enterG(now(1), pill(TAB, 'block table of A')) + col([['logical 0, 1, 2 → physical 5, 2, 11', 'violet']], now(1), 1, [0, 14]);
-    if (at1(2)) over += col([['1,500 tokens: 94 blocks', 'plain'], ['65 requests fit, not 12', 'mint'], ['waste: part of one block', 'mint']], now(2), 2, [0, 14]);
+    var over = side([['a new block when the last one is full', 'mint']], now(0), 'L', 0, -136);
+    if (at1(1)) over += enterG(now(1), pill(TAB, 'block table of A')) + side([['logical 0, 1, 2 → physical 5, 2, 11', 'violet']], now(1), 'R', 0, -136);
+    if (at1(2)) over += side([['1,500 tokens: 94 blocks', 'plain']], now(2), 'L', 1, -136) + side([['65 requests fit, not 12', 'mint'], ['waste: part of one block', 'mint']], now(2), 'R', 1, -136);
     return { links: '', ents: ents, packets: '', over: over, anims: [],
       label: 'Version two hands out blocks of 16 tokens anywhere in GPU memory, one at a time. The block table of request A maps logical blocks 0, 1 and 2 to physical blocks 5, 2 and 11. Now 65 requests fit instead of 12.' };
   }
@@ -127,10 +128,10 @@
     [2, 1, 0].forEach(function (k) { var o = T4.b[k]; ents += D.Brick({ x: o.x, y: o.y, n: 2, mat: 'purple', label: String(k), highlight: now(1) && k === 2 }); });
     if (at1(2)) [3, 4].forEach(function (k) { var o = T4.b[k]; ents += D.Brick({ x: o.x, y: o.y, n: 2, mat: 'green', label: String(k), highlight: now(2), enter: now(2) }); });
     var over = pill(T4.s[2], 'three samples, one prompt');
-    over += P({ x: -98, y: -32, text: at1(2) ? 'blocks 0, 1: count 3; block 2: count 1' : 'count 3 on each block', tone: 'violet' });
-    over += col([['full blocks never change: safe to share', 'mint']], now(0), 0, [-14, 28]);
-    if (at1(1)) over += col([['s1 writes into the half-full block 2', 'sand'], ['copy that one block first', 'plain']], now(1), 1, [-14, 28]);
-    if (at1(2)) over += col([['5 blocks instead of 9', 'mint']], now(2), 3, [-14, 28]) + enterG(now(2), P({ x: 118, y: 80, text: 'copies for s1 and s2', tone: 'plain' }));
+    over += P({ x: T4.b[1].x, y: -32, text: at1(2) ? 'blocks 0, 1: count 3; block 2: count 1' : 'count 3 on each block', tone: 'violet' });
+    over += side([['full blocks never change: safe to share', 'mint']], now(0), 'L', 0, -122);
+    if (at1(1)) over += side([['s1 writes into the half-full block 2', 'sand'], ['copy that one block first', 'plain']], now(1), 'R', 0, -122);
+    if (at1(2)) over += side([['5 blocks instead of 9', 'mint']], now(2), 'L', 1, -122) + enterG(now(2), P({ x: T4.b[4].x + 62, y: 80, text: 'copies for s1 and s2', tone: 'plain' }));
     return { links: '', ents: ents, packets: '', over: over, anims: [],
       label: 'Three samples of one prompt point at the same blocks 0, 1 and 2. When a sample writes into the half-full block 2, the server copies that block first. Two samples get copies 3 and 4, so the server holds 5 blocks instead of 9.' };
   }
@@ -147,9 +148,9 @@
       '<g opacity="' + (at1(1) ? .3 : 1) + '">' + D.Table({ x: T5.scores.x, y: T5.scores.y, rows: 6, cols: 6, header: false, highlight: now(0) }) + '</g>';
     var over = pill(T5.hbm, 'HBM: 1.5 to 2 TB/s') + P({ x: T5.chip.x, y: T5.chip.y - 44, text: 'the chip: SRAM, 19 TB/s', tone: 'plain' });
     over += pill(T5.scores, at1(1) ? 'never written' : 'N × N scores: 2 GiB per head', at1(1) ? 'mint' : 'danger');
-    over += col([['32,768 tokens, one head, fp16', 'plain'], ['write it, then read it twice', 'danger']], now(0), 0, [0, 28]);
-    if (at1(1)) over += col([['one tile of keys and values', 'violet']], now(1), 2, [0, 28]);
-    if (at1(2)) over += col([['largest score so far', 'plain'], ['running sum, running output', 'plain'], ['exact: difference under 1e-15', 'mint']], now(2), 3, [0, 28]);
+    over += side([['32,768 tokens, one head, fp16', 'plain']], now(0), 'L', 0, -122) + side([['write it, then read it twice', 'danger']], now(0), 'R', 0, -122);
+    if (at1(1)) over += side([['one tile of keys and values', 'violet']], now(1), 'L', 1, -122);
+    if (at1(2)) over += side([['largest score so far', 'plain'], ['running sum, running output', 'plain']], now(2), 'R', 1, -122) + side([['exact: difference under 1e-15', 'mint']], now(2), 'L', 2, -122);
     var m = mover();
     if (now(0)) { m.go('hc', 't1', 'mine'); m.go('cs', 't2', 'req', { delay: 700 }); m.go('cs', 't3', 'req', { delay: 1100 }); }
     if (now(1)) { m.go('hc', 't4', 'mine'); m.go('hc', 't5', 'mine', { delay: 400 }); m.go('hc', 't6', 'mine', { delay: 800 }); }
@@ -159,7 +160,7 @@
   }
 
   // Step 6: one long request still holds a third of the cache; a gate sets the maximum context
-  var F6 = { x0: -182, y0: 21, cols: 4 };
+  var F6 = { x0: -70, y0: 21, cols: 4 };
   function limits(b) {
     var now = function (k) { return b === k; }, at1 = function (k) { return b >= k; };
     var owner = 'LLLLABCDBC D'.split('').map(function (c) { return c === ' ' ? '' : c; });
@@ -167,11 +168,11 @@
     var L = { ug: at1(2) ? D.Connect(T6.user, T6.gate, { id: 'ug', variant: 'solid' }) : null };
     if (at1(2)) ents += D.Person({ x: T6.user.x, y: T6.user.y, role: 'customer', face: 'right', hold: 'phone', enter: now(2) }) +
       D.Gate({ x: T6.gate.x, y: T6.gate.y, state: 'closed', highlight: now(2), enter: now(2) });
-    var over = P({ x: -98, y: -122, text: 'one request, 32,768 tokens: 10 GiB', tone: 'danger' });
-    over += col([['about a third of the 32.5 GB', 'danger']], now(0));
-    if (at1(1)) over += col([['blocks cut waste', 'mint'], ['tiles cut memory trips', 'mint'], ['a long request: full size', 'sand']], now(1), 1);
-    if (at1(2)) over += enterG(now(2), pill(T6.gate, 'maximum context', 'violet') + S({ x: -336, y: 0, text: '128k tokens, please', from: 'person', tail: 'bl' })) +
-      col([['size for weights + the longest cache', 'violet']], now(2), 4);
+    var over = P({ x: F6.x0 + 84, y: -122, text: 'one request, 32,768 tokens: 10 GiB', tone: 'danger' });
+    over += side([['about a third of the 32.5 GB', 'danger']], now(0), 'R');
+    if (at1(1)) over += side([['blocks cut waste', 'mint'], ['tiles cut memory trips', 'mint']], now(1), 'L') + side([['a long request: full size', 'sand']], now(1), 'R', 1);
+    if (at1(2)) over += enterG(now(2), pill(T6.gate, 'maximum context', 'violet') + S({ x: T6.user.x + 28, y: 0, text: '128k tokens, please', from: 'person', tail: 'bl' })) +
+      side([['size for weights + the longest cache', 'violet']], now(2), 'R', 2);
     var m = mover();
     if (now(2) && L.ug) m.go('ug', 'u1', 'req');
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,

@@ -1,17 +1,20 @@
 /* pyd1 · Reading Python as a Kotlin developer: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    The hub: the file late_fee.py -(U, 10 cells)-> Your code (Python), You -(-V, 10)-> Your code, and one object on the
-   code's U line (10 cells) that changes with the step: the late_fee function (a Tool), Asha's bill (a Receipt),
-   the or that picks a value (a Signpost, 8 cells, with two routes), the loop (a Conveyor).
+   code's U line (10 cells) that changes with the step: the late_fee function (a Tool, 12 cells), Asha's bill (a Receipt),
+   the or that picks a value (a Signpost, 8 cells, with two routes), the loop (a Conveyor). The bare * gate stands
+   7 cells down the same line, so it clears the code's name and the function's platform.
    Code lines are pills; a block's lines are pills pushed right by their indent, so the indent shows what belongs where.
+   The stage centre is the middle of the objects (x -20). Notes stand in two columns 270 px either side of it, as pairs on
+   one row where they compare (7 / 2 | 7 // 2), and a code block keeps its lines together in its column.
    Each step is a run of beats (content/pyd1.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var O = {
     py: G.app(-84, -14), you: G.person(56, -84), file: G.docs(-224, -84),
-    fn: G.tool(56, 56), bill: G.receipt(56, 56), or: G.signpost(28, 42), keep: G.receipt(140, -14), dflt: G.coins(140, 98, 1),
-    loop: G.conveyor(56, 56, 6, 'U'), gate: G.gate(-14, 21)
+    fn: G.tool(84, 70), bill: G.receipt(56, 56), or: G.signpost(28, 42), keep: G.receipt(140, -14), dflt: G.coins(140, 98, 1),
+    loop: G.conveyor(56, 56, 6, 'U'), gate: G.gate(14, 35)
   };
-  var COL = 262, SC = [-40, -10, 20, 50, 80], LEFT = -262, ROWS = [-160, -132, 112, 140];
+  var CX = -20, LX = CX - 270, RX = CX + 270, MID = [-40, -10, 20], HIGH = [-140, -112, -84], ROWS = [-160, -132, 112, 140];
   var NAMES = { py: 'Your code (Python)', you: 'You', file: 'late_fee.py', fn: 'late_fee()', bill: 'Asha’s bill', or: 'fee or 25',
     keep: 'the fee: 0', dflt: 'the default: 25', loop: 'for attempt in range(1, 4)' };
   var STEPS = [
@@ -72,60 +75,61 @@
     var pk = '', anims = [];
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
-    var col = function (i, text, tone, k) { return note(COL, SC[i], text, tone, k); };
-    var left = function (i, text, tone, k) { return note(LEFT, ROWS[i], text, tone, k); };
-    var right = function (i, text, tone, k) { return note(-LEFT, ROWS[i], text, tone, k); };
+    var lm = function (i, text, tone, k) { return note(LX, MID[i], text, tone, k); };
+    var rm = function (i, text, tone, k) { return note(RX, MID[i], text, tone, k); };
+    var left = function (i, text, tone, k) { return note(LX, ROWS[i], text, tone, k); };
+    var right = function (i, text, tone, k) { return note(RX, ROWS[i], text, tone, k); };
     if (s === 0) {
-      var X0 = 140, R = [-62, -34, -6, 22, 50];
+      var X0 = RX - 102, R = [-62, -34, -6, 22, 50];  // the block's widest line (the def) is 203 px: centred on RX
       over += codeLine(X0, R[0], 0, 'def late_fee(balance, days_late, ...):', at(1) ? 'violet' : 'plain', now(0));
       over += left(2, 'runs from the top · no main()', 'sand', 0);
       if (at(1)) over += codeLine(X0, R[1], 1, 'if days_late <= 0:', now(1) ? 'mint' : 'violet', now(1)) + left(3, 'a colon opens a block', 'violet', 1);
       if (at(2)) over += codeLine(X0, R[2], 2, 'return 0.0', 'plain', now(2)) + codeLine(X0, R[3], 1, 'fee = balance * rate', now(2) ? 'mint' : 'plain', now(2)) +
-        codeLine(X0, R[4], 1, 'return round(min(fee, cap), 2)', 'plain', now(2)) + col(4, '4 spaces · never tabs', 'sand', 2);
+        codeLine(X0, R[4], 1, 'return round(min(fee, cap), 2)', 'plain', now(2)) + note(RX, 80, '4 spaces · never tabs', 'sand', 2);
       if (at(3)) over += left(0, 'a rental car abroad: the same road', 'sand', 3) + left(1, 'a few controls in odd places', 'sand', 3);
       if (now(0)) go('fp', 'f', 'write', { duration: 1400 });
       if (now(3)) go('yp', 'y', 'req', { duration: 1100 });
     }
     if (s === 1) {
-      over += col(0, 'total = 120', now(0) ? 'mint' : 'plain', 0);
-      if (at(0)) over += col(1, 'total = "paid"  · the same name, now text', 'plain', 0);
-      if (at(1)) over += note(LEFT, ROWS[0] + 36, '"1" + 1 → TypeError', 'danger', 1) + note(LEFT, ROWS[1] + 36, 'Python refuses to mix types', 'violet', 1);
-      if (at(2)) over += col(2, '7 / 2 → 3.5 · one slash: a float', 'violet', 2) + col(3, '7 // 2 → 3', 'plain', 2);
-      if (at(3)) over += col(4, '-7 // 2 → -4 · Kotlin: -3', 'danger', 3);
+      over += lm(0, 'total = 120', now(0) ? 'mint' : 'plain', 0);
+      if (at(0)) over += rm(0, 'total = "paid"  · the same name, now text', 'plain', 0);
+      if (at(1)) over += lm(1, '"1" + 1 → TypeError', 'danger', 1) + rm(1, 'Python refuses to mix types', 'violet', 1);
+      if (at(2)) over += lm(2, '7 / 2 → 3.5 · one slash: a float', 'violet', 2) + rm(2, '7 // 2 → 3', 'plain', 2);
+      if (at(3)) over += note(CX, 112, '-7 // 2 → -4 · Kotlin: -3', 'danger', 3);  // the odd one: on the centre line under the stage
       if (now(0) || now(2)) { go('yp', 'q', 'req', { duration: 900 }); go('yp', 'a', 'back', { duration: 900, back: true, delay: 1000 }); }
       if (now(1)) { go('yp', 'q', 'req', { duration: 900 }); go('yp', 'e', 'poison', { duration: 900, back: true, delay: 1000 }); }
       if (now(3)) go('yp', 'q', 'req', { duration: 900 });
     }
     if (s === 2) {
-      over += note(LEFT, ROWS[0] + 22, 'def late_fee(balance, days_late,', 'plain', -1) + note(LEFT, ROWS[1] + 22, guard ? '*, rate=0.015, cap=25.0):' : 'rate=0.015, cap=25.0):', guard ? 'mint' : 'plain', guard ? 3 : -1);
-      over += col(0, 'late_fee(400.0, 3) → 6.0', now(0) ? 'mint' : 'plain', 0);
-      if (at(1)) over += col(1, 'late_fee(400.0, 3, rate=0.05) → 20.0', now(1) ? 'mint' : 'plain', 1);
-      if (at(2)) over += col(2, 'late_fee(days_late=10, balance=2000.0) → 25.0', now(2) ? 'mint' : 'plain', 2) + col(3, 'the cap: 25.0', 'sand', 2);
-      if (at(3)) over += col(4, 'late_fee(400.0, 3, 25.0) → TypeError', 'danger', 3);
+      over += note(CX, -148, 'def late_fee(balance, days_late,', 'plain', -1) + note(CX, -120, guard ? '*, rate=0.015, cap=25.0):' : 'rate=0.015, cap=25.0):', guard ? 'mint' : 'plain', guard ? 3 : -1);
+      over += lm(0, 'late_fee(400.0, 3) → 6.0', now(0) ? 'mint' : 'plain', 0);
+      if (at(1)) over += lm(1, 'late_fee(400.0, 3, rate=0.05) → 20.0', now(1) ? 'mint' : 'plain', 1);
+      if (at(2)) over += rm(0, 'late_fee(days_late=10, balance=2000.0) → 25.0', now(2) ? 'mint' : 'plain', 2) + rm(1, 'the cap: 25.0', 'sand', 2);
+      if (at(3)) over += rm(2, 'late_fee(400.0, 3, 25.0) → TypeError', 'danger', 3);
       if (now(0) || now(1) || now(2)) { go('pf', 'c', 'req', { duration: 1000 }); go('pf', 'r', 'back', { duration: 1000, back: true, delay: 1100 }); }
       if (now(3)) go('pg', 'c', 'poison', { duration: 1000 });
     }
     if (s === 3) {
-      over += col(0, 'f"{name} owes ${amount:.2f}"', now(0) ? 'mint' : 'plain', 0) + col(1, '→ Asha owes $84.20', 'violet', 0);
-      if (at(1)) over += left(0, 'f"{amount:,.2f}" → 1,234.50', now(1) ? 'mint' : 'plain', 1);
-      if (at(2)) over += col(2, '0.1 + 0.2 → 0.30000000000000004', 'danger', 2);
-      if (at(3)) over += col(3, 'Decimal("0.10") + Decimal("0.20")', 'mint', 3) + col(4, '→ Decimal(\'0.30\')', 'mint', 3);
+      over += note(LX, HIGH[0], 'f"{name} owes ${amount:.2f}"', now(0) ? 'mint' : 'plain', 0) + note(LX, HIGH[1], '→ Asha owes $84.20', 'violet', 0);
+      if (at(1)) over += note(LX, HIGH[2], 'f"{amount:,.2f}" → 1,234.50', now(1) ? 'mint' : 'plain', 1);
+      if (at(2)) over += note(RX, HIGH[0], '0.1 + 0.2 → 0.30000000000000004', 'danger', 2);
+      if (at(3)) over += note(RX, HIGH[1], 'Decimal("0.10") + Decimal("0.20")', 'mint', 3) + note(RX, HIGH[2], '→ Decimal(\'0.30\')', 'mint', 3);
       if (now(0) || now(1)) go('pb', 'm', 'msg', { duration: 1200 });
       if (now(3)) go('pb', 'd', 'back', { duration: 1200 });
     }
     if (s === 4) {
       over += left(0, 'fee = 0  ·  a bill with no fee', 'sand', 0) + left(1, at(3) ? '25 if fee is None else fee' : 'fee or 25', at(3) ? 'mint' : 'violet', at(3) ? 3 : 0);
-      if (at(1) && !at(3)) over += note(-200, 84, 'a real zero, lost: the fee is 25', 'danger', 1);
+      if (at(1) && !at(3)) over += note(2 * CX - O.dflt.x, G.under(O.dflt), 'a real zero, lost: the fee is 25', 'danger', 1);  // the mirror of the default's name
       if (at(2)) over += right(0, 'falsy: None · False · 0 · 0.0', 'violet', 2) + right(1, 'and empty things: "" · [] · {} · set()', 'violet', 2);
       if (now(0)) go('po', 'f', 'req', { duration: 1100 });
       if (now(1)) { go('po', 'f', 'req', { duration: 900 }); go('od', 'g', 'req', { duration: 900, delay: 900 }); }
       if (now(3)) { go('po', 'f', 'req', { duration: 900 }); go('ok', 'g', 'back', { duration: 900, delay: 900 }); }
     }
     if (s === 5) {
-      over += col(0, 'range(1, 4) → 1, 2, 3', 'violet', 0);
-      if (at(1)) over += col(1, 'the stop value, 4: left out', 'danger', 1) + col(2, 'Kotlin: 1 until 4 · not 1..4', 'sand', 1);
-      if (at(2)) over += left(0, 'the REPL: uv run python', 'violet', 2) + left(1, '>>> one line, one result', 'plain', 2);
-      if (at(3)) over += col(3, 'type(x) · dir(x) · help(str.split)', 'mint', 3);
+      over += rm(0, 'range(1, 4) → 1, 2, 3', 'violet', 0);
+      if (at(1)) over += rm(1, 'the stop value, 4: left out', 'danger', 1) + rm(2, 'Kotlin: 1 until 4 · not 1..4', 'sand', 1);
+      if (at(2)) over += lm(0, 'the REPL: uv run python', 'violet', 2) + lm(1, '>>> one line, one result', 'plain', 2);
+      if (at(3)) over += lm(2, 'type(x) · dir(x) · help(str.split)', 'mint', 3);
       if (now(0)) go('pl', 'i', 'req', { duration: 1500 });
       if (now(2) || now(3)) { go('yp', 'q', 'req', { duration: 900 }); go('yp', 'a', 'back', { duration: 900, back: true, delay: 1000 }); }
     }
@@ -157,7 +161,7 @@
   window.LESSON_STAGE = {
     id: 'pyd1', title: 'Reading Python as a Kotlin developer', level: 'Beginner',
     legend: [['a line you run', '#f3b47f'], ['a result', '#9fd28f'], ['an error', '#e5534b', 1], ['text out', '#efb041', 1]],
-    viewBox: [-429, -188, 880, 372],
+    viewBox: [-460, -188, 880, 372],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

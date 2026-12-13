@@ -3,17 +3,22 @@
    The search runs up the -U line: App -(-U, 7)-> Reranker (a funnel) -(-U, 8)-> Hybrid search.
    The reranker appears in step 2; before it, App -> Hybrid search is one straight link through its node.
    In steps 4 and 5 a side object hangs off the reranker on the -V line (8 cells): a hosted API, then the chat model.
+   The objects sit 2 cells left of the first pass, so that the span from the search to the customer is centred.
+   The two bubbles are a mirror pair about the centre, and the notes stand in two columns at the same distance
+   either side (an odd note goes to the right, the side with fewer objects, or on the centre line at the bottom).
    Each step is a run of beats (content/w06d2.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
-    app: G.app(84, 0), cust: G.person(196, -56), llm: G.model(196, 56),
-    rr: G.funnel(-14, -49), vdb: G.vdb(-126, -105), api: G.globe(-126, 7), judge: G.model(-126, 7)
+    app: G.app(56, 0), cust: G.person(168, -56), llm: G.model(168, 56),
+    rr: G.funnel(-42, -49), vdb: G.vdb(-154, -105), api: G.globe(-154, 7), judge: G.model(-154, 7)
   };
   // free cells for notes and bubbles (checked against every object's outline)
-  var CUST_SAY = { x: 316, y: -153 }, BOT_SAY = { x: 316, y: -105 }, ASIDE = { x: 324, y: -50 }, VEC = { x: -126, y: -160 }, SIDE = { x: -126, y: 90 },
+  var CUST_SAY = { x: 300, y: -144 }, BOT_SAY = { x: -300, y: -144, tail: 'br' }, ASIDE = { x: 324, y: -50 }, VEC = { x: -126, y: -160 }, SIDE = { x: -154, y: 90 },
     TOP = { x: 40, y: -125 }, LEFT_U = { x: -310, y: -80 }, LEFT_D = { x: -310, y: 30 }, LOW = { x: 40, y: 132 },
-    TR = { x: 290, y: -150 }, LOW_L = { x: -250, y: 132 };  // TR: top right, clear of the customer; LOW_L: bottom left, for a wide note
+    TR = { x: 290, y: -150 }, LOW_L = { x: -250, y: 132 };
+  var NL0 = { x: -300, y: -150 }, NR0 = { x: 300, y: -150 }, NL1 = { x: -310, y: -94 }, NR1 = { x: 310, y: -94 }, BC = { x: 0, y: 124 },
+    WL = { x: -280, y: -150 }, WR = { x: 280, y: -150 };  // mirror columns (row 1 under the bubbles), the centre line, and a pair for wide notes
   var NAMES = { app: 'Your app', cust: 'Customer', llm: 'LLM', rr: 'Reranker', vdb: 'Hybrid search', api: 'Hosted reranker', judge: 'Chat model as judge' };
   var STEPS = [
     { t: 'Rank 6 is as bad as not found', short: 'Two stages', sec: 0 },
@@ -82,17 +87,17 @@
     var over = Object.keys(NAMES).map(function (k) {
       if ((k === 'rr' && !hasRr) || ((k === 'api' || k === 'judge') && side !== k)) return '';
       var o = O[k], tone = hi[k] ? 'mint' : 'plain';
-      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
+      return P({ x: o.x, y: G.under(o) + (k === 'vdb' ? 8 : 0), text: NAMES[k], tone: tone });  // the drum's name clears its side
     }).join('');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
-    var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 190, enter: now(k) }); };
+    var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: where.tail || 'bl', max: where.max || 190, enter: now(k) }); };
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     var Q = 'Can I get my money back if a payment fails?';
     if (s === 0) {
       over += say(CUST_SAY, Q, 'ask', 0);
-      if (at(1)) over += note(LEFT_U, 'failed-payments.md: rank 6', 'violet', 1);
-      if (at(2)) over += note(LOW, 'the LLM gets only the top 4', 'danger', 2);
+      if (at(1)) over += note(NL1, 'failed-payments.md: rank 6', 'violet', 1);
+      if (at(2)) over += note(NR1, 'the LLM gets only the top 4', 'danger', 2);
       if (at(3)) over += say(BOT_SAY, 'A vague reply about refunds.', 'bad', 3);
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) { go('av', 'q', 'req', { duration: 1200 }); go('av', 'r', 'msg', { duration: 1200, back: true, delay: 1200 }); }
@@ -101,9 +106,9 @@
     }
     if (s === 1) {
       over += say(CUST_SAY, Q, 'ask', -1);
-      over += note(VEC, 'pool: top 20 from search', 'violet', 0);
-      if (at(1)) over += note(LEFT_D, 'score each chunk again, carefully', 'sand', 1);
-      if (at(2)) over += note(LOW, 'best 4: failed-payments.md is 1st', 'mint', 2);
+      over += note(NL1, 'pool: top 20 from search', 'violet', 0);
+      if (at(1)) over += note(NR1, 'score each chunk again, carefully', 'sand', 1);
+      if (at(2)) over += note(BC, 'best 4: failed-payments.md is 1st', 'mint', 2);
       if (at(2)) over += say(BOT_SAY, 'Here is what happens when a payment fails.', 'good', 2);
       if (now(0)) go('rv', 'pool', 'heavy', { back: true });
       if (now(2)) { go('ar', 'b4', 'msg', { duration: 1000, back: true }); go('al', 'p', 'msg', { duration: 1000, delay: 1000 }); }
@@ -116,25 +121,25 @@
     }
     if (s === 3) {
       over += note(SIDE, 'Cohere · Voyage AI', 'plain', 0);
-      if (at(1)) over += note(LOW_L, 'rerank-3: $0.86 per 1,000 questions (example)', 'sand', 1);
-      if (at(2)) over += note(TR, 'a score of 0.8 is not 80 percent', 'danger', 2);
+      if (at(1)) over += note(WL, 'rerank-3: $0.86 per 1,000 questions (example)', 'sand', 1);
+      if (at(2)) over += note(WR, 'a score of 0.8 is not 80 percent', 'danger', 2);
       if (now(0)) { go('rs', 'p', 'msg', { duration: 1100 }); go('rs', 's', 'back', { duration: 1100, back: true, delay: 1100 }); }
       if (now(1)) go('rs', 'c', 'msg', { duration: 1100 });
     }
     if (s === 4) {
-      over += note(TR, 'score each passage from 0 to 10', 'sand', 0);
+      over += note(NL0, 'score each passage from 0 to 10', 'sand', 0);
       if (at(1)) over += note(SIDE, '{"p0": 7, "p1": 0}', 'mint', 1);
-      if (at(2)) over += S({ x: -290, y: -25, text: 'Sure! Passage p2 looks best to me.', tone: 'bad', tail: 'br', max: 190, enter: now(2) });
-      if (at(3)) over += note(LOW, 'no JSON: keep the hybrid order', 'mint', 3);
+      if (at(2)) over += S({ x: -306, y: -25, text: 'Sure! Passage p2 looks best to me.', tone: 'bad', tail: 'br', max: 190, enter: now(2) });
+      if (at(3)) over += note(NR0, 'no JSON: keep the hybrid order', 'mint', 3);
       if (now(0)) go('rs', 'p', 'msg');
       if (now(1)) go('rs', 'j', 'back', { back: true });
       if (now(2)) go('rs', 'x', 'poison', { back: true });
       if (now(3)) { go('ar', 'b4', 'msg', { duration: 1000, back: true }); go('al', 'p2', 'msg', { duration: 1000, delay: 1000 }); go('ca', 'a', 'back', { duration: 1000, back: true, delay: 2000 }); }
     }
     if (s === 5) {
-      over += note(VEC, 'right chunk: rank 35', 'danger', 0);
-      if (at(1)) over += note(LEFT_D, 'a pool of 20 never holds rank 35', 'danger', 1);
-      if (at(2)) over += note(TR, 'print the pool first, then widen it', 'mint', 2);
+      over += note(NL0, 'right chunk: rank 35', 'danger', 0);
+      if (at(1)) over += note(NR0, 'a pool of 20 never holds rank 35', 'danger', 1);
+      if (at(2)) over += note(BC, 'print the pool first, then widen it', 'mint', 2);
       if (now(0)) go('rv', 'pool', 'heavy', { back: true });
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,

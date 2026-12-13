@@ -2,7 +2,10 @@
    One zigzag chain: Bot -(U, 14 cells)-> checks.py -(V, 10)-> Scorecard -(U, 10)-> Rates per check (a table).
    The chunks that search sent reach the checks on the V line from below: Chunks -(V, 8)-> checks.py.
    In step 6 a guardrail gate sits halfway (7 cells) on the Bot -> checks line, and a customer stands on the V line
-   from the gate: Gate -(V, 9)-> Customer. The kinds of rule are a column of pills on the right.
+   from the gate: Gate -(V, 9)-> Customer. The chain is centred on the stage (x = -56). The kinds of rule are a column of
+   pills on the right (x -56 + 260), the notes of that step stand in its mirror column (x -56 - 260). The bot's bubble
+   stands top left: a note mirrors it top right, and the others stand as a pair in the bottom row (x -56 ± 260).
+   Step 1's one note mirrors the chunks' name.
    Each step is a run of beats (content/w07d4.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -11,9 +14,10 @@
     form: G.form(28, -42), tab: G.table(168, 28, 6, 4), cust: G.person(-84, -84)
   };
   // free cells for notes and bubbles (checked against every object's outline)
-  var TOP = { x: 28, y: -158 }, TOP2 = { x: 28, y: -126 }, LOW = { x: 28, y: 156 }, COL = 330, BUB = { x: -262, y: -152 };
-  // steps without the column of pills carry their later notes on the right instead
-  var TR2 = { x: 240, y: -126 }, LR = { x: 240, y: 156 };
+  var C = -56, COL = C + 260, BUB = { x: -262, y: -152 };
+  var T = function (r, c) { return { x: C + 260 * c, y: -158 + 28 * r }; };   // c = -1, 0, 1
+  var LOWP = function (c) { return { x: C + 260 * c, y: 156 }; }, TRB = { x: 2 * C - BUB.x, y: -158 };   // TRB: the bubble's mirror
+  var DOCM = { x: 2 * C + 224, y: 156 };   // step 1's one note: the mirror of the chunks' name, too wide for the top row
   var STEPS = [
     { t: 'Code first', short: 'What code checks', sec: 0 },
     { t: 'What code can check', short: 'One rule', sec: 1 },
@@ -76,44 +80,44 @@
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
       over += S({ x: BUB.x, y: BUB.y, text: 'The late fee is $30 [5].', from: 'bot', tail: 'bl', max: 190, enter: now(0) });
-      if (at(1)) over += note(LOW, 'a code check: free, and the same verdict every run', 'mint', 1);
+      if (at(1)) over += note(DOCM, 'a code check: free, and the same verdict every run', 'mint', 1);
       if (at(2)) over += col([['1 · code checks', 'mint'], ['2 · an LLM judge', 'violet'], ['root · a human', 'sand']], 2);
       if (now(1)) { go('ba', 'a', 'req', { duration: 1200 }); go('da', 'c', 'msg', { duration: 1200 }); go('af', 'r', 'mine', { duration: 1000, delay: 1200 }); }
     }
     if (s === 1) {
-      over += note(TOP, 'your failure groups from error analysis', 'sand', 0);
+      over += note(T(0, -1), 'your failure groups from error analysis', 'sand', 0);
       if (at(1)) over += col(KINDS, 1);
-      if (at(2)) over += note(LOW, 'agents: check the end state, such as a payment row', 'violet', 2);
+      if (at(2)) over += note(T(1, -1), 'agents: check the end state, such as a payment row', 'violet', 2);
       if (now(1)) go('ba', 'a', 'req');
     }
     if (s === 2) {
-      over += note(TOP, "includes_facts: missing ['$30']", 'danger', 0);
-      if (at(1)) over += note(TR2, 'pass-all: one failed check fails the case', 'sand', 1);
-      if (at(3)) over += note(LR, 'test_checks.py: a good output · a bad one · a tricky one', 'mint', 3);
+      over += note(T(0, -1), "includes_facts: missing ['$30']", 'danger', 0);
+      if (at(1)) over += note(T(0, 1), 'pass-all: one failed check fails the case', 'sand', 1);
+      if (at(3)) over += note(LOWP(0), 'test_checks.py: a good output · a bad one · a tricky one', 'mint', 3);
       if (now(0)) go('af', 'r', 'mine');
       if (now(2)) go('ft', 'r', 'mine');
     }
     if (s === 3) {
       over += S({ x: BUB.x, y: BUB.y, text: 'The late fee is $30 [1].', from: 'bot', verdict: 'right', tail: 'bl', max: 190 });
-      over += note(TOP, "'$3' in answer: True, a false match", 'danger', 0);
-      if (at(1)) over += note(TR2, '(?<!\\d)\\$3(?!\\d): no match, as it must be', 'mint', 1);
-      if (at(2)) over += note(LR, 'known variants: 2 days|two days', 'violet', 2);
+      over += note(TRB, "'$3' in answer: True, a false match", 'danger', 0);
+      if (at(1)) over += note(LOWP(-1), '(?<!\\d)\\$3(?!\\d): no match, as it must be', 'mint', 1);
+      if (at(2)) over += note(LOWP(1), 'known variants: 2 days|two days', 'violet', 2);
       if (now(0)) go('ba', 'a', 'req');
     }
     if (s === 4) {
-      over += note(TOP, 'reference: "The late fee is $30."', 'sand', 0);
+      over += note(LOWP(-1), 'reference: "The late fee is $30."', 'sand', 0);
       if (at(1)) {
         over += S({ x: BUB.x, y: BUB.y, text: 'The late fee is $300.', from: 'bot', verdict: 'wrong', tail: 'bl', max: 190, enter: now(1) });
         over += col([['wrong $300: ROUGE-1 0.80', 'danger'], ['right, new words: ROUGE-1 0.12', 'mint']], 1);
       }
-      if (at(2)) over += note(LOW, 'facts: a code check · meaning: a judge', 'mint', 2);
+      if (at(2)) over += note(LOWP(1), 'facts: a code check · meaning: a judge', 'mint', 2);
       if (now(1)) go('ba', 'a', 'req');
     }
     if (s === 5) {
       over += S({ x: BUB.x, y: BUB.y, text: 'Your card 4111 1111 1111 1111 is fine.', from: 'bot', verdict: 'wrong', tail: 'bl', max: 200, enter: now(0) });
-      over += note(TOP, 'guardrail: inline, before the customer sees it', 'violet', 0);
-      if (at(1)) over += note(TR2, 'evaluator: after the reply, in a batch', 'sand', 1);
-      if (at(2)) over += note(LR, 'a leaked card number fails the build, at any rate', 'danger', 2);
+      over += note(TRB, 'guardrail: inline, before the customer sees it', 'violet', 0);
+      if (at(1)) over += note(LOWP(-1), 'evaluator: after the reply, in a batch', 'sand', 1);
+      if (at(2)) over += note(LOWP(1), 'a leaked card number fails the build, at any rate', 'danger', 2);
       if (now(0)) go('bg', 'p', 'poison');
       if (now(1)) go('ga', 'p2', 'poison');
     }
@@ -135,7 +139,7 @@
   window.LESSON_STAGE = {
     id: 'w07d4', title: 'Code checks', level: 'Intermediate',
     legend: [['answer', '#f3b47f'], ['chunk', '#efb041', 1], ['check result', '#b79ce6'], ['leak', '#e8584a', 1]],
-    viewBox: [-421, -188, 880, 365],
+    viewBox: [-496, -188, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

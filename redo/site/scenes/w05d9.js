@@ -5,6 +5,9 @@
    Step 3: shards. A diamond: query -(U and V)-> two shards -(V and U)-> merge -(U)-> filter -(V)-> hits.
    Step 4: the workload. Person -(V)-> five questions -(U)-> signpost -(V)-> Postgres, -(U)-> engine;
    Postgres -(U)-> outbox -(-V)-> engine: the sync.
+   Each step is centred on the stage (viewBox x0 -440) on the middle of its chain or diamond, a few rows lower than
+   before for the vertical balance; the RAM gauge and the stopwatch stand on the centre line below the chain. The notes
+   stand in two columns at the same distance either side of the centre, in two rows above the objects.
    Each step is a run of beats (content/w05d9.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
@@ -20,14 +23,14 @@
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
-    var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
+    var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o) + (o.r ? 8 : 0), text: text, tone: tone || 'plain' }); };  // a drum's name clears its side
     var pk = '', anims = [], ents = '', over_ = '', L = {};
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); };
-    var notes = function (list) { list.forEach(function (n, k) { if (at(k)) over_ += note(k ? 280 : -60, k ? -150 + 40 * k : -120, n[0], n[1], k); }); };
+    var notes = function (list, d) { list.forEach(function (n, k) { if (at(k)) over_ += note(k % 2 ? d : -d, k < 2 ? -150 : -116, n[0], n[1], k); }); };  // two columns at -d and +d, two rows
 
     if (s === 0) {
-      var A = G.app(-336, -28), W = G.ledger(-224, 28), Sg = G.table(-112, -28, 4, 3), Sl = G.vdb(0, 28);
+      var A = G.app(-168, 28), W = G.ledger(-56, 84), Sg = G.table(56, 28, 4, 3), Sl = G.vdb(168, 84);
       L.aw = D.Connect(A, W, { id: 'aw', variant: 'solid' });
       L.ws = D.Connect(W, Sg, { id: 'ws', variant: at(1) ? 'solid' : 'dashed' });
       L.ss = D.Connect(Sg, Sl, { id: 'ss', variant: at(2) ? 'solid' : 'dashed' });
@@ -35,10 +38,10 @@
         D.Table({ x: Sg.x, y: Sg.y, rows: 4, cols: 3, header: false, hl: now(1) ? 3 : null, highlight: now(1), dim: !at(1) }) +
         D.VectorDB({ x: Sl.x, y: Sl.y, highlight: now(2) || now(3), dim: !at(2) });
       over_ += name(A, 'Insert') + name(W, 'WAL', now(0) ? 'violet' : 'plain') +
-        P({ x: Sg.x, y: Sg.y - 34, text: 'Appendable segment', tone: now(1) ? 'violet' : 'plain' }) +
+        P({ x: Sg.x, y: Sg.y - 42, text: 'Appendable segment', tone: now(1) ? 'violet' : 'plain' }) +
         name(Sl, now(3) ? '10 sealed segments' : 'Sealed + HNSW', at(2) ? 'mint' : 'plain');
       notes([['every change gets a sequence number in the WAL', 'violet'], ['new points: an appendable segment, no index', 'ink'],
-        ['past the threshold: sealed, with HNSW', 'mint'], ['a search covers all 10 segments', 'sand']]);
+        ['past the threshold: sealed, with HNSW', 'mint'], ['a search covers all 10 segments', 'sand']], 262);
       if (now(0)) go('aw', 'p', 'req');
       if (now(1)) go('ws', 'p', 'mine');
       if (now(2)) go('ss', 'p', 'mine');
@@ -46,7 +49,7 @@
     }
 
     if (s === 1) {
-      var Dl = G.app(-336, -28), Tb = G.table(-224, 28, 5, 3), Cv = G.conveyor(-112, -28, 6, 'V'), Lv = G.table(0, 28, 3, 3), Gg = G.gauge(-336, 84);
+      var Dl = G.app(-168, -42), Tb = G.table(-56, 14, 5, 3), Cv = G.conveyor(56, -42, 6, 'V'), Lv = G.table(168, 14, 3, 3), Gg = G.gauge(0, 98);
       var dead = at(1) ? ['bad', 'ok', 'bad', 'bad', 'ok'] : ['bad', 'ok', 'bad', 'ok', 'ok'];
       L.dt = D.Connect(Dl, Tb, { id: 'dt', variant: 'solid' });
       L.tc = D.Connect(Tb, Cv, { id: 'tc', variant: at(2) ? 'solid' : 'dashed' });
@@ -56,12 +59,12 @@
         D.Conveyor({ x: Cv.x, y: Cv.y, cells: 6, axis: 'V', items: at(2) ? ['purple', 'purple'] : [], highlight: now(2), dim: !at(2) }) +
         D.Table({ x: Lv.x, y: Lv.y, rows: 3, cols: 3, header: false, status: ['ok', 'ok', 'ok'], highlight: now(3), dim: !at(3) }) +
         D.Gauge({ x: Gg.x, y: Gg.y, value: at(3) ? 0.45 : 0.85, highlight: now(3) });
-      over_ += name(Dl, now(1) ? 'Delete 30%, update 10%' : 'Delete 30%', now(0) || now(1) ? 'sand' : 'plain') +
+      over_ += P({ x: Dl.x - (now(1) ? 36 : 0), y: G.under(Dl), text: now(1) ? 'Delete 30%, update 10%' : 'Delete 30%', tone: now(0) || now(1) ? 'sand' : 'plain' })  // the long name clears the table +
         name(Tb, at(1) ? '11,000 rows · 4,000 dead' : 'Tombstones', now(1) ? 'danger' : now(0) ? 'sand' : 'plain') +
         name(Cv, 'Compaction', now(2) ? 'violet' : 'plain') + name(Lv, '7,000 live rows', at(3) ? 'mint' : 'plain') +
         name(Gg, at(3) ? 'RAM falls now' : 'RAM: no change', at(3) ? 'mint' : 'danger');
       notes([['a delete marks the point: a tombstone', 'violet'], ['an update adds a row: 36% of the rows are dead', 'danger'],
-        ['vacuum at 20% dead · merge small ones', 'ink'], ['7,000 live rows in 7 segments', 'mint']]);
+        ['vacuum at 20% dead · merge small ones', 'ink'], ['7,000 live rows in 7 segments', 'mint']], 262);
       if (now(0)) go('dt', 'p', 'poison');
       if (now(2)) go('tc', 'p', 'mine');
       if (now(3)) go('cl', 'p', 'back');
@@ -69,7 +72,7 @@
     }
 
     if (s === 2) {
-      var Q = G.person(-350, 35), Pc = G.brick(-238, -21, 3), Sd = G.table(-126, 35, 4, 3), Tk = G.podium(-14, -21), Sw = G.stopwatch(-14, 91);
+      var Q = G.person(-182, 35), Pc = G.brick(-70, -21, 3), Sd = G.table(42, 35, 4, 3), Tk = G.podium(154, -21), Sw = G.stopwatch(0, 112);
       var slow = now(0);
       L.qp = D.Connect(Q, Pc, { id: 'qp', variant: 'solid' });
       L.ps = D.Connect(Pc, Sd, { id: 'ps', variant: slow ? 'dashed' : 'solid' });
@@ -81,9 +84,9 @@
       over_ += name(Q, 'Question') + P({ x: Pc.x, y: Pc.y - 34, text: 'RAM', tone: now(1) ? 'mint' : 'plain' }) +
         name(Sd, now(2) ? 'One 4 KB sector per node' : 'SSD', now(2) ? 'sand' : slow ? 'danger' : 'plain') +
         P({ x: Tk.x, y: Tk.y - 40, text: 'Top k', tone: at(2) ? 'mint' : 'plain' }) +
-        P({ x: Sw.x + 74, y: Sw.y + 15, text: slow ? 'a random read per hop' : at(3) ? 'under 3 ms' : 'p95', tone: slow ? 'danger' : at(3) ? 'mint' : 'plain' });
+        P({ x: Sw.x + (slow ? 96 : 74), y: Sw.y + 15, text: slow ? 'a random read per hop' : at(3) ? 'under 3 ms' : 'p95', tone: slow ? 'danger' : at(3) ? 'mint' : 'plain' });
       notes([['plain HNSW on disk: a random SSD read per hop', 'danger'], ['PQ codes in RAM guide the search', 'ink'],
-        ['one read: neighbors + full vector', 'sand'], ['1 billion vectors, 64 GB of RAM', 'mint']]);
+        ['one read: neighbors + full vector', 'sand'], ['1 billion vectors, 64 GB of RAM', 'mint']], 262);
       if (now(0)) go('ps', 'p', 'poison');
       if (now(1)) go('qp', 'q', 'req');
       if (now(2)) go('ps', 'p', 'mine');
@@ -92,7 +95,7 @@
     }
 
     if (s === 3) {
-      var Ap = G.app(-336, -14), S1 = G.vdb(-224, 42), S2 = G.vdb(-224, -70), F = G.funnel(-112, -14), Gt = G.gate(0, 42), Hd = G.docs(84, 0);
+      var Ap = G.app(-196, 14), S1 = G.vdb(-84, 70), S2 = G.vdb(-84, -42), F = G.funnel(28, 14), Gt = G.gate(140, 70), Hd = G.docs(224, 28);
       var filt = at(2);
       L.a1 = D.Connect(Ap, S1, { id: 'a1', variant: 'solid' });
       L.a2 = D.Connect(Ap, S2, { id: 'a2', variant: 'solid' });
@@ -104,10 +107,10 @@
         D.Funnel({ x: F.x, y: F.y, in: 7, out: 3, highlight: now(1) }) + D.Gate({ x: Gt.x, y: Gt.y, state: now(3) ? 'open' : 'closed', highlight: filt, dim: !filt }) +
         D.Docs({ x: Hd.x, y: Hd.y, count: now(2) ? 4 : now(3) ? 10 : null, highlight: filt, dim: !filt });
       over_ += name(Ap, 'Query') + name(S1, 'Shard 2') + P({ x: S2.x - 84, y: S2.y + 2, text: 'Shard 1', tone: 'plain' }) +
-        name(F, 'Merge', now(1) ? 'sand' : 'plain') + P({ x: Gt.x, y: Gt.y - 44, text: now(3) ? 'Payload index' : 'Filter after scan', tone: now(3) ? 'mint' : now(2) ? 'danger' : 'plain' }) +
+        name(F, 'Merge', now(1) ? 'sand' : 'plain') + P({ x: Gt.x - 10, y: Gt.y - 44, text: now(3) ? 'Payload index' : 'Filter after scan', tone: now(3) ? 'mint' : now(2) ? 'danger' : 'plain' }) +
         name(Hd, now(2) ? 'About 4 of 40' : 'Hits', now(2) ? 'danger' : now(3) ? 'mint' : 'plain');
       notes([['a query goes to every shard · a replica is a copy', 'violet'], ['the slowest shard sets the latency', 'sand'],
-        ['filter after the scan: about 4 of 40', 'danger'], ['payload index first, then load data', 'mint']]);
+        ['filter after the scan: about 4 of 40', 'danger'], ['payload index first, then load data', 'mint']], 262);
       if (now(0)) { go('a1', 'p', 'req', { duration: 900 }); go('a2', 'q', 'req', { duration: 900 }); }
       if (now(1)) { go('f1', 'p', 'back', { duration: 700 }); go('f2', 'q', 'back', { duration: 1300 }); }
       if (now(2)) go('fg', 'p', 'poison');
@@ -116,7 +119,7 @@
     }
 
     // s === 4: five questions pick the store; a second store needs a sync
-    var Pr = G.person(-350, 21), Fm = G.form(-238, -35), Sp = G.signpost(-126, 21), Pg = G.table(-14, -35, 4, 3), En = G.vdb(-14, 77), Ob = G.ledger(98, 21);
+    var Pr = G.person(-238, 21), Fm = G.form(-126, -35), Sp = G.signpost(-14, 21), Pg = G.table(98, -35, 4, 3), En = G.vdb(98, 77), Ob = G.ledger(210, 21);
     L.pf = D.Connect(Pr, Fm, { id: 'pf', variant: 'solid' });
     L.fs = D.Connect(Fm, Sp, { id: 'fs', variant: at(1) ? 'solid' : 'dashed' });
     L.sp = D.Connect(Sp, Pg, { id: 'sp', variant: now(1) || now(3) ? 'solid' : at(1) ? 'dashed' : 'off' });
@@ -130,10 +133,10 @@
       D.VectorDB({ x: En.x, y: En.y, highlight: now(2), dim: !at(2) }) +
       D.Ledger({ x: Ob.x, y: Ob.y, rows: 5, highlight: now(3), dim: !at(3) });
     over_ += name(Pr, 'Your team') + name(Fm, 'Workload: 5 questions', now(0) ? 'violet' : 'plain') +
-      P({ x: Pg.x, y: Pg.y - 34, text: 'Postgres: next to the rows', tone: now(1) ? 'mint' : 'plain' }) +
+      P({ x: Pg.x, y: Pg.y - 42, text: 'Postgres: next to the rows', tone: now(1) ? 'mint' : 'plain' }) +
       name(En, 'Engine: shards + codes', now(2) ? 'mint' : 'plain') + name(Ob, 'Outbox', now(3) ? 'sand' : 'plain');
     notes([['rows · bytes · churn · filters · p95 · your database', 'violet'], ['up to 10 million, a Postgres shop: one store', 'mint'],
-      ['bigger: shards, int8 or binary codes in RAM', 'ink'], ['two stores: an outbox syncs every change', 'sand']]);
+      ['bigger: shards, int8 or binary codes in RAM', 'ink'], ['two stores: an outbox syncs every change', 'sand']], 258);
     if (now(0)) go('pf', 'p', 'req');
     if (now(1)) go('sp', 'p', 'req');
     if (now(2)) go('se', 'p', 'req');
@@ -162,7 +165,7 @@
   window.LESSON_STAGE = {
     id: 'w05d9', title: 'Inside a vector database', level: 'Intermediate',
     legend: [['write', '#f3b47f'], ['data', '#b79ce6'], ['results', '#a9c5e8'], ['dead rows', '#f2a7a0']],
-    viewBox: [-430, -183, 880, 365],
+    viewBox: [-440, -183, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

@@ -5,10 +5,12 @@
    client. Each step is a run of beats (content/w10d8.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { user: G.person(-336, 56), page: G.device(-196, -14), app: G.app(-56, 56), docs: G.shelf(84, -14), model: G.model(56, 112),
-    log: G.ledger(-168, 112) };
-  var SAY = { x: -18, y: -102 };   // the bubbles on the page: the question, then what the page shows (up and right of it, clear of the screen)
-  var R = function (i) { return { x: 312, y: -74 + i * 34 }; };   // the right column of notes
+  // the drawing, centred on the stage (x 29)
+  var O = { user: G.person(-224, 56), page: G.device(-84, -14), app: G.app(56, 56), docs: G.shelf(196, -14), model: G.model(168, 112),
+    log: G.ledger(-56, 112) };
+  var SAY = { x: 94, y: -102 };   // the bubbles on the page: the question, then what the page shows (up and right of it, clear of the screen)
+  // notes in two columns 290 px either side of the stage centre, from y -134: two left, two right
+  var R = function (i) { return { x: i < 2 ? -261 : 319, y: -134 + 34 * (i % 2) }; };
   var STEPS = [
     { t: 'Named events, in order', short: 'One thread', sec: 0 },
     { t: 'One thread, six messages', short: 'Reruns', sec: 0 },

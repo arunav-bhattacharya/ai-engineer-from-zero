@@ -3,6 +3,9 @@
    Across it, along U: Your docs -U(10)-> Your app -U(10)-> Tools, and Your examples -U(10)-> LLM -U(10)-> Evals.
    Past one agent (step 6): the MCP server sits -U(12) from your app, with a check -U(5) on the way, and a chat app
    -V(10) from the server; two worker agents sit where the examples and the traces were, -U(10) and +V(10) from the LLM.
+   The stage centre is the middle of the objects (x -42). A step's claims stand on the centre line at the top; the other
+   notes sit 290 px either side of it, at x -332 (above your docs) and 248 (between and under Traces and Evals), or
+   beside the second claim on the top band.
    Each step is a run of beats (content/w00.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
@@ -11,7 +14,7 @@
     vdb: G.vdb(-252, -28), tool: G.tool(28, 112), ex: G.docs(-112, -98), evals: G.gate(168, 42),
     srv: G.socket(56, 126, 3), chat: G.app(196, 56), check: G.gate(-42, 77), w1: G.person(-112, -98), w2: G.person(168, -98)
   };
-  var TY = [-172, -146], RX = 316, RY = [-40, -12, 16], BX = 270, BY = [138, 164, 190];
+  var CX = -42, TY = [-172, -146], LX = -332, LY = [-100, -72], RX = 248, RY = [-11, 140];
   var STEPS = [
     { t: 'One call sits in the middle of the map', short: 'Tokens', sec: 0 },
     { t: 'The model writes one token at a time', short: 'One call', sec: 1 },
@@ -64,66 +67,67 @@
       srv: 'MCP server', chat: 'Chat app', check: 'Your check', w1: 'Worker agent', w2: 'Worker agent' };
     var over = Object.keys(names).map(function (k) {
       if (!show[k]) return '';
-      var q = O[k]; return P({ x: q.x, y: G.under(q), text: names[k], tone: hi[k] ? 'mint' : 'plain' });
+      var q = O[k]; return P({ x: q.x, y: G.under(q) + (k === 'vdb' ? 11 : 0), text: names[k], tone: hi[k] ? 'mint' : 'plain' });  // the drawn cylinder ends below its outline
     }).join('');
     var pk = '', anims = [];
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, opt) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, opt || {})]); };
     if (s === 0) {
-      over += note(0, TY[0], 'a model: one part of the product', 'sand', 0);
-      if (at(1)) over += note(RX, RY[0], '1 · build a prompt', 'violet', 1) + note(RX, RY[1], '2 · send it through an API', 'violet', 1) + note(RX, RY[2], '3 · get an answer back', 'violet', 1);
-      if (at(2)) over += note(0, TY[1], 'RAG, agents feed it · evals check it · production runs it', 'mint', 2);
-      if (at(3)) over += note(BX, BY[0], '889 postings: ~70% apps on models', 'mint', 3) + note(BX, BY[1], 'under 2%: model training', 'sand', 3);
+      over += note(CX, TY[0], 'a model: one part of the product', 'sand', 0);
+      if (at(1)) over += note(LX, LY[0], '1 · build a prompt', 'violet', 1) + note(LX, LY[1], '2 · send it through an API', 'violet', 1) + note(RX, RY[0], '3 · get an answer back', 'violet', 1);
+      if (at(2)) over += note(CX, TY[1], 'RAG, agents feed it · evals check it · production runs it', 'mint', 2);
+      if (at(3)) over += note(RX, TY[1], '889 postings: ~70% apps on models', 'mint', 3) + note(LX, TY[1], 'under 2%: model training', 'sand', 3);
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) { go('al', 'p', 'msg'); go('al', 'a', 'back', { delay: 1300, back: true }); }
     }
     if (s === 1) {
-      over += note(0, TY[0], '"Your bill is due on the" → 15th 30% · 1st 20% · last 8%', 'violet', 0);
+      over += note(CX, TY[0], '"Your bill is due on the" → 15th 30% · 1st 20% · last 8%', 'violet', 0);
       if (at(1)) over += note(RX, RY[0], 'pick one token, add it, go again', 'mint', 1);
-      if (at(2)) over += note(BX, BY[0], 'temperature 0: 80 completions from 1,000 runs', 'danger', 2) + note(BX, BY[1], 'cause: batching on the server', 'sand', 2);
-      if (at(3)) over += note(-260, -98, 'weights: fixed after training', 'sand', 3);
+      if (at(2)) over += note(LX, LY[1], 'temperature 0: 80 completions from 1,000 runs', 'danger', 2) + note(RX, RY[1], 'cause: batching on the server', 'sand', 2);
+      if (at(3)) over += note(LX, LY[0], 'weights: fixed after training', 'sand', 3);
       if (now(1)) { go('al', 't1', 'back', { back: true, duration: 700 }); go('al', 't2', 'back', { back: true, duration: 700, delay: 700 }); go('al', 't3', 'back', { back: true, duration: 700, delay: 1400 }); }
     }
     if (s === 2) {
-      over += note(0, TY[0], 'messages out as JSON · text and token counts back', 'violet', 0);
-      if (at(1)) over += note(RX - 26, RY[0], 'call 2, no history: it cannot know', 'danger', 1) + note(RX - 26, RY[1], 'call 3, history sent again: it knows', 'mint', 1);
-      if (at(2)) over += note(BX, BY[0], 'old tokens billed again on every turn', 'sand', 2);
-      if (at(3)) over += note(BX, BY[1], 'output ≈ 5 × input · top model ≈ 100 × smallest', 'sand', 3);
+      over += note(CX, TY[0], 'messages out as JSON · text and token counts back', 'violet', 0);
+      if (at(1)) over += note(LX, LY[0], 'call 2, no history: it cannot know', 'danger', 1) + note(RX, RY[0], 'call 3, history sent again: it knows', 'mint', 1);
+      if (at(2)) over += note(LX, LY[1], 'old tokens billed again on every turn', 'sand', 2);
+      if (at(3)) over += note(RX, RY[1], 'output ≈ 5 × input · top model ≈ 100 × smallest', 'sand', 3);
       if (now(0)) { go('al', 'p', 'msg'); go('al', 'a', 'back', { delay: 1300, back: true }); }
       if (now(1)) { go('ca', 'q', 'req'); go('al', 'h', 'heavy', { delay: 1300 }); }
     }
     if (s === 3) {
-      over += note(0, TY[0], 'your fee policy: never in the training text', 'sand', 0);
-      if (at(1)) over += note(-252, -110, 'chunks + embeddings, ahead of time', 'violet', 1);
-      if (at(2)) over += note(RX, RY[0], 'closest chunks → into the prompt', 'mint', 2);
-      if (at(3)) over += note(RX, RY[1], 'answer from the chunks, with citations', 'mint', 3) + note(BX, BY[0], 'the model itself never changes', 'violet', 3);
+      over += note(CX, TY[0], 'your fee policy: never in the training text', 'sand', 0);
+      if (at(1)) over += note(LX, LY[0], 'chunks + embeddings, ahead of time', 'violet', 1);
+      if (at(2)) over += note(LX, LY[1], 'closest chunks → into the prompt', 'mint', 2);
+      if (at(3)) over += note(RX, RY[0], 'answer from the chunks, with citations', 'mint', 3) + note(RX, RY[1], 'the model itself never changes', 'violet', 3);
       if (now(1)) { go('va', 'w', 'write'); }
       if (now(2)) { go('ca', 'q', 'req'); go('va', 'r', 'req', { delay: 1300 }); go('va', 'c', 'back', { delay: 2600, back: true }); }
       if (now(3)) { go('al', 'p', 'msg'); go('al', 'a', 'back', { delay: 1300, back: true }); }
     }
     if (s === 4) {
-      over += note(0, TY[0], 'tools: the model asks your code to act', 'sand', 0);
-      if (at(1)) over += note(RX - 56, RY[0], 'get_payment_status {"payment_id": "P-123"}', 'violet', 1);
-      if (at(2)) over += note(BX - 20, BY[0], 'your code: permissions · inputs · logs', 'mint', 2);
-      if (at(3)) over += note(BX - 20, BY[1], 'an agent: tools in a loop · a step limit, a cost cap', 'sand', 3);
+      over += note(CX, TY[0], 'tools: the model asks your code to act', 'sand', 0);
+      if (at(1)) over += note(RX, RY[0], 'get_payment_status {"payment_id": "P-123"}', 'violet', 1);
+      if (at(2)) over += note(LX, LY[0], 'your code: permissions · inputs · logs', 'mint', 2);
+      if (at(3)) over += note(LX, LY[1], 'an agent: tools in a loop · a step limit, a cost cap', 'sand', 3);
       if (now(1)) go('al', 'r', 'msg', { back: true });
       if (now(2)) { go('at', 'c', 'req'); go('at', 'v', 'back', { delay: 1300, back: true }); go('al', 'p', 'msg', { delay: 2600 }); }
     }
     if (s === 5) {
-      over += note(0, TY[0], 'MCP: one server, and any MCP app can call its tools', 'sand', 0);
-      if (at(1)) over += note(RX, RY[0], 'MCP only moves messages', 'violet', 1) + note(RX, RY[1], 'your code checks every call', 'mint', 1);
-      if (at(2)) over += note(BX, BY[1], 'a framework: loop · state · approvals · tracing', 'violet', 2) + note(BX, BY[2], 'log the exact requests it sends', 'mint', 2);
-      if (at(3)) over += note(0, TY[1], 'a team of agents: only when the parts stand alone', 'sand', 3) + note(RX, RY[2], 'one setup: about 15× the tokens', 'danger', 3);
+      over += note(CX, TY[0], 'MCP: one server, and any MCP app can call its tools', 'sand', 0);
+      if (at(1)) over += note(LX, LY[0], 'MCP only moves messages', 'violet', 1) + note(LX, LY[1], 'your code checks every call', 'mint', 1);
+      // the right side is full of the server and the chat app here: the framework notes go under them
+      if (at(2)) over += note(RX, 152, 'a framework: loop · state · approvals · tracing', 'violet', 2) + note(RX, 178, 'log the exact requests it sends', 'mint', 2);
+      if (at(3)) over += note(CX, TY[1], 'a team of agents: only when the parts stand alone', 'sand', 3) + note(LX, TY[1], 'one setup: about 15× the tokens', 'danger', 3);
       if (now(0)) { go('as', 'm', 'msg'); go('cs', 'm2', 'msg', { delay: 700 }); }
       if (now(1)) { go('ag', 'c', 'msg'); go('gs', 'c2', 'msg', { delay: 1300 }); }
       if (now(2)) { go('al', 'p', 'msg'); go('al', 'a', 'back', { delay: 1300, back: true }); }
       if (now(3)) { go('l1', 'w', 'msg'); go('l2', 'w2', 'msg'); go('l1', 'r', 'back', { delay: 1500, back: true }); go('l2', 'r2', 'back', { delay: 1500, back: true }); }
     }
     if (s === 6) {
-      over += note(RX, RY[2] + 30, 'pass or fail · read traces first', 'mint', 0);
-      if (at(1)) over += note(0, TY[0], '100,000 calls a day at $2 and $10 per million: $700', 'sand', 1);
-      if (at(2)) over += note(BX, BY[0], 'never give one agent all three:', 'danger', 2) + note(BX, BY[1], 'private data · untrusted input · a way out', 'danger', 2);
-      if (at(3)) over += note(0, TY[1], 'fine-tuning: the only box that changes the weights', 'violet', 3);
+      over += note(RX, RY[0], 'pass or fail · read traces first', 'mint', 0);
+      if (at(1)) over += note(CX, TY[0], '100,000 calls a day at $2 and $10 per million: $700', 'sand', 1);
+      if (at(2)) over += note(LX, LY[0], 'never give one agent all three:', 'danger', 2) + note(LX, LY[1], 'private data · untrusted input · a way out', 'danger', 2);
+      if (at(3)) over += note(CX, TY[1], 'fine-tuning: the only box that changes the weights', 'violet', 3);
       if (now(0)) go('le', 'e', 'msg');
       if (now(1)) { go('lt', 't', 'write'); go('lt', 't2', 'write', { delay: 500 }); }
       if (now(3)) { go('el', 'x', 'write'); go('el', 'x2', 'write', { delay: 500 }); }
@@ -149,7 +153,7 @@
   window.LESSON_STAGE = {
     id: 'w00', title: 'The whole map, in one sitting', level: 'Beginner',
     legend: [['request', '#f3b47f'], ['answer', '#9fd28f'], ['prompt', '#efb041', 1], ['data', '#5d5466', 1]],
-    viewBox: [-391, -190, 880, 392],
+    viewBox: [-482, -190, 880, 392],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();

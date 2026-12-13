@@ -2,18 +2,22 @@
    Your app is the hub: Customer -(-V, 8 cells)-> App, App -(U, 8)-> LLM.
    The search runs up the -U line: App -(-U, 7)-> Rewriter -(-U, 8)-> Hybrid search.
    The rewriter appears in step 2; before it, App -> Hybrid search is one straight link through its node.
-   In step 6 a search plan (a form) hangs off the rewriter on the -V line (8 cells).
+   In step 6 a search plan (a form) hangs off the rewriter on the -V line (8 cells); its link is drawn from beat 1, with the form.
+   The objects sit 2 cells left of the first pass, so that the span from the search to the customer is centred.
+   The two bubbles are a mirror pair about the centre, and the notes stand in pairs at the same distance either side
+   (the bottom row at y 138 clears the LLM's name; an odd note goes on the centre line or on the side with fewer objects).
    Each step is a run of beats (content/w06d3.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
-    app: G.app(84, 0), cust: G.person(196, -56), llm: G.model(196, 56),
-    rw: G.model(-14, -49), vdb: G.vdb(-126, -105), plan: G.form(-126, 7)
+    app: G.app(56, 0), cust: G.person(168, -56), llm: G.model(168, 56),
+    rw: G.model(-42, -49), vdb: G.vdb(-154, -105), plan: G.form(-154, 7)
   };
   // free cells for notes and bubbles (checked against every object's outline)
-  var CUST_SAY = { x: 316, y: -160 }, BOT_SAY = { x: 316, y: -112 }, VEC = { x: -126, y: -160 }, SIDE = { x: -300, y: 110 },
+  var CUST_SAY = { x: 290, y: -160 }, BOT_SAY = { x: -290, y: -160, tail: 'br' }, VEC = { x: -126, y: -160 }, SIDE = { x: -300, y: 110 },
     TOP = { x: 70, y: -128 }, LEFT_U = { x: -310, y: -80 }, LEFT_D = { x: -270, y: 34 }, LOW = { x: 40, y: 132 },
-    TR = { x: 250, y: -150 }, VEC_L = { x: -215, y: -160 }, LEFT_D2 = { x: -250, y: 34 };  // TR: top right; VEC_L: a wide note still over the search; LEFT_D2: a wide note clear of the edge
+    TR = { x: 250, y: -150 }, VEC_L = { x: -215, y: -160 }, LEFT_D2 = { x: -250, y: 34 };  // the old spots, unused now
+  var at2 = function (x, y) { return { x: x, y: y }; }, TC = at2(0, -150), BC = at2(0, 138);  // the centre line, top and bottom
   var NAMES = { app: 'Your app', cust: 'Customer', llm: 'LLM', rw: 'Rewriter (LLM)', vdb: 'Hybrid search', plan: 'Search plan' };
   var STEPS = [
     { t: 'A follow-up gives search nothing to match', short: 'Standalone', sec: 0 },
@@ -45,7 +49,7 @@
     } else {
       L.av = D.Connect(O.app, O.vdb, { id: 'av', heads: 'both', variant: v('av') });
     }
-    if (hasPlan) L.rp = D.Connect(O.rw, O.plan, { id: 'rp', variant: v('rp') });
+    if (hasPlan && b >= 1) L.rp = D.Connect(O.rw, O.plan, { id: 'rp', variant: v('rp') });  // with the form, so no arrow points at nothing
     var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
     var wrong = s === 0 && b === 3;
     var ents =
@@ -58,17 +62,17 @@
     var over = Object.keys(NAMES).map(function (k) {
       if ((k === 'rw' && !hasRw) || (k === 'plan' && !(hasPlan && b >= 1))) return '';
       var o = O[k], tone = hi[k] ? 'mint' : 'plain';
-      return P({ x: o.x, y: G.under(o), text: s === 5 && k === 'vdb' && b >= 2 ? 'Bills, filtered first' : NAMES[k], tone: tone });
+      return P({ x: o.x, y: G.under(o) + (k === 'vdb' ? 8 : 0), text: s === 5 && k === 'vdb' && b >= 2 ? 'Bills, filtered first' : NAMES[k], tone: tone });
     }).join('');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
-    var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: 'bl', max: 190, enter: now(k) }); };
+    var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: where.tail || 'bl', max: 190, enter: now(k) }); };
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
       over += say(CUST_SAY, b < 2 ? 'What time do I pay by for same-day posting?' : 'And on weekends?', 'ask', b < 2 ? 0 : 2);
       if (at(1) && b < 3) over += say(BOT_SAY, 'Pay before the cutoff time.', 'good', 1);
-      if (at(2)) over += note(LEFT_U, 'search gets: "and on weekends?"', 'danger', 2);
-      if (at(3)) over += note(LOW, 'random weekend text: a confident wrong answer', 'danger', 3);
+      if (at(2)) over += note(at2(-280, 138), 'search gets: "and on weekends?"', 'danger', 2);
+      if (at(3)) over += note(at2(280, 138), 'random weekend text: a confident wrong answer', 'danger', 3);
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) { go('av', 'q', 'req', { duration: 900 }); go('av', 'r', 'msg', { duration: 900, back: true, delay: 900 }); go('al', 'p', 'msg', { duration: 900, delay: 1800 }); }
       if (now(2)) { go('ca', 'q2', 'req', { duration: 1000 }); go('av', 'q3', 'req', { duration: 1000, delay: 1000 }); }
@@ -76,9 +80,9 @@
     }
     if (s === 1) {
       over += say(CUST_SAY, 'And on weekends?', 'ask', -1);
-      over += note(LEFT_D, 'history: the last 6 messages + the new question', 'sand', 0);
-      if (at(1)) over += note(TOP, 'Do payments made on weekends post the same day?', 'mint', 1);
-      if (at(2)) over += note(LOW, 'log the raw and the rewritten question', 'violet', 2);
+      over += note(at2(-276, 138), 'history: the last 6 messages + the new question', 'sand', 0);
+      if (at(1)) over += note(at2(276, 138), 'Do payments made on weekends post the same day?', 'mint', 1);
+      if (at(2)) over += note(TC, 'log the raw and the rewritten question', 'violet', 2);
       if (at(2)) over += say(BOT_SAY, 'Here is how weekend payments post.', 'good', 2);
       if (now(0)) go('ar', 'h', 'msg');
       if (now(1)) go('ar', 'w', 'back', { back: true });
@@ -86,11 +90,11 @@
     }
     if (s === 2) {
       over += say(CUST_SAY, 'My payment bounced. Will you try it again?', 'ask', 0);
-      if (at(1)) over += note(LEFT_U, 'bank returned my payment', 'violet', 1);
-      if (at(1)) over += note({ x: LEFT_U.x, y: LEFT_U.y + 32 }, 'returned payment fee', 'violet', 1);
-      if (at(1)) over += note({ x: LEFT_U.x, y: LEFT_U.y + 64 }, 'retry a returned payment', 'violet', 1);
-      if (at(2)) over += note(VEC, '4 phrasings × 2 searches = 8 lists', 'sand', 2);
-      if (at(3)) over += note(LOW, 'RRF: chunks in many lists win', 'mint', 3);
+      if (at(1)) over += note(at2(-310, -79), 'bank returned my payment', 'violet', 1);
+      if (at(1)) over += note(at2(-310, -47), 'returned payment fee', 'violet', 1);
+      if (at(1)) over += note(at2(-310, -15), 'retry a returned payment', 'violet', 1);
+      if (at(2)) over += note(at2(310, -79), '4 phrasings × 2 searches = 8 lists', 'sand', 2);
+      if (at(3)) over += note(at2(310, -47), 'RRF: chunks in many lists win', 'mint', 3);
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) go('ar', 'q2', 'req');
       if (now(2)) { go('rv', 'p1', 'req', { duration: 1100 }); go('rv', 'l1', 'heavy', { duration: 1100, back: true, delay: 1100 }); }
@@ -98,23 +102,23 @@
     }
     if (s === 3) {
       over += say(CUST_SAY, 'Fees?', 'ask', 0);
-      if (at(1)) over += note(TOP, 'fake: "A returned payment fee of $15 applies..."', 'sand', 1);
-      if (at(2)) over += note(VEC_L, 'vectors: the fake answer · BM25: the real question', 'violet', 2);
-      if (at(2)) over += note(LOW, 'never show the fake answer, never cite it', 'danger', 2);
+      if (at(1)) over += note(TC, 'fake: "A returned payment fee of $15 applies..."', 'sand', 1);
+      if (at(2)) over += note(at2(-266, 138), 'vectors: the fake answer · BM25: the real question', 'violet', 2);
+      if (at(2)) over += note(at2(266, 138), 'never show the fake answer, never cite it', 'danger', 2);
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) go('ar', 'q2', 'req');
       if (now(2)) { go('rv', 'p1', 'write', { duration: 1100 }); go('rv', 'l1', 'msg', { duration: 1100, back: true, delay: 1100 }); }
     }
     if (s === 4) {
-      over += note(TR, 'HyDE paper (2022): big gains, with a weak model', 'sand', 0);
-      if (at(1)) over += note(LEFT_D2, '24 retrievers: the stronger, the smaller the gain', 'violet', 1);
-      if (at(2)) over += note(LOW, 'standalone: always · multi-query and HyDE: measure first', 'mint', 2);
+      over += note(at2(268, -150), 'HyDE paper (2022): big gains, with a weak model', 'sand', 0);
+      if (at(1)) over += note(at2(-268, -150), '24 retrievers: the stronger, the smaller the gain', 'violet', 1);
+      if (at(2)) over += note(BC, 'standalone: always · multi-query and HyDE: measure first', 'mint', 2);
     }
     if (s === 5) {
       over += say(CUST_SAY, 'Bills from last March over $200', 'ask', 0);
-      if (at(1)) over += note(SIDE, 'query: bills · March 2026 · min 200', 'sand', 1);
-      if (at(2)) over += note(VEC, 'filter first: bill-01, bill-03', 'mint', 2);
-      if (at(3)) over += note(LOW, 'untrusted input: check every field in code', 'danger', 3);
+      if (at(1)) over += note(at2(-280, 138), 'query: bills · March 2026 · min 200', 'sand', 1);
+      if (at(2)) over += note(at2(-290, -150), 'filter first: bill-01, bill-03', 'mint', 2);
+      if (at(3)) over += note(at2(280, 138), 'untrusted input: check every field in code', 'danger', 3);
       if (now(0)) { go('ca', 'q', 'req', { duration: 1000 }); go('ar', 'q2', 'req', { duration: 1000, delay: 1000 }); }
       if (now(1)) go('rp', 'pl', 'write');
       if (now(2)) { go('rv', 'f', 'req', { duration: 1100 }); go('rv', 'r', 'msg', { duration: 1100, back: true, delay: 1100 }); }
@@ -142,7 +146,7 @@
   window.LESSON_STAGE = {
     id: 'w06d3', title: 'Query rewriting', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['prompt', '#efb041', 1], ['chunk list', '#e8834d', 1]],
-    viewBox: [-444, -204, 880, 365],
+    viewBox: [-440, -204, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();
