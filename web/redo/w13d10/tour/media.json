@@ -1,0 +1,132 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 39.983,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 10.438,
+     "text": "The helper runs version 1.0.0. Now version 1.1.0 goes out with a new billing client, to a quarter of the traffic."
+    },
+    {
+     "t": 11.688,
+     "d": 8.672,
+     "text": "The new client reads the bill in cents as dollars. So a bill of $84.20 becomes $8,420.00."
+    },
+    {
+     "t": 21.11,
+     "d": 7.698,
+     "text": "That amount is under the $10,000 limit, so the money rules let it through. A payment request goes into the list."
+    },
+    {
+     "t": 29.558,
+     "d": 9.124,
+     "text": "At the next check, ten seconds after the release, the result check sees the wrong amount. It raises an alert, and the recovery clock starts."
+    }
+   ]
+  },
+  {
+   "dur": 26.005,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.28,
+     "text": "Moving the traffic back takes thirty seconds. New requests arrive, and a quarter of them still reach the new version."
+    },
+    {
+     "t": 7.53,
+     "d": 5.771,
+     "text": "The starter moves the traffic first. In those thirty seconds, three more wrong payment requests arrive."
+    },
+    {
+     "t": 14.051,
+     "d": 5.276,
+     "text": "So the runbook starts with the kill switch. It is one setting, and every version reads it."
+    },
+    {
+     "t": 20.077,
+     "d": 4.629,
+     "text": "One second later, no version proposes a payment. Questions still get answers."
+    }
+   ]
+  },
+  {
+   "dur": 29.447,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 7.758,
+     "text": "Each deploy made a revision, and a revision never changes. So the old version is still there, exactly as it was."
+    },
+    {
+     "t": 9.008,
+     "d": 6.726,
+     "text": "The router now sends all traffic to the old revision. The change reaches every instance after thirty seconds."
+    },
+    {
+     "t": 16.484,
+     "d": 4.086,
+     "text": "The new revision stays, with no traffic, so the team can debug it later."
+    },
+    {
+     "t": 21.32,
+     "d": 6.826,
+     "text": "Watch one detail. The traffic is now pinned to the old revision, so the next release needs an extra step."
+    }
+   ]
+  },
+  {
+   "dur": 28.224,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.839,
+     "text": "The release added two things: a tag called canary, and a scheduled job. Both point at the bad revision."
+    },
+    {
+     "t": 8.089,
+     "d": 5.385,
+     "text": "The runbook removes the tag and deletes the job. The bad revision keeps no way in."
+    },
+    {
+     "t": 14.225,
+     "d": 5.621,
+     "text": "Then it cancels the payment request that the bad revision made. It leaves the good requests alone."
+    },
+    {
+     "t": 20.596,
+     "d": 6.327,
+     "text": "Last, it compares the inventory with the one saved before the release. Only the kept revision differs."
+    }
+   ]
+  },
+  {
+   "dur": 27.948,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.696,
+     "text": "Now the tests run again, on the restored version. They are test calls, so they write nothing."
+    },
+    {
+     "t": 7.946,
+     "d": 5.832,
+     "text": "Both tests pass. Only then does the kill switch go off, and payments start again."
+    },
+    {
+     "t": 14.528,
+     "d": 6.171,
+     "text": "The recovery time runs from the alert to the resume. In this drill, it is forty-one seconds."
+    },
+    {
+     "t": 21.449,
+     "d": 5.2,
+     "text": "The drill writes one line in the runbook log. Next time, you know what normal looks like."
+    }
+   ]
+  }
+ ]
+}

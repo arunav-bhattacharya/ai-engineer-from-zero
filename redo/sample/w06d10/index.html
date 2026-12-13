@@ -29,6 +29,9 @@ html[data-tfont]:not([data-tfont="Comfortaa"]) { --w-head: 500; --w-label: 500; 
 /* Diagram boldness (style.js sets --diagram-bold, -200 to 200): each weight of the diagram text moves by it. CSS wins over
    the font-weight attributes on the SVG text, so each weight that the library writes has a rule here. */
 .ido-stage-svg { font-weight: calc(400 + var(--diagram-bold, 0)); }
+/* Proportional digits in every SVG label: the canvas measure (style.js) cannot apply tabular-nums, which lesson.css sets on the
+   body, and Inter's tabular digits are wider. Without this rule a bubble or pill with many digits is too narrow for its text. */
+svg text { font-variant-numeric: normal; }
 .ido-stage-svg text[font-weight="300"] { font-weight: calc(300 + var(--diagram-bold, 0)); }
 .ido-stage-svg text[font-weight="400"], .ido-stage-svg text[font-weight="normal"] { font-weight: calc(400 + var(--diagram-bold, 0)); }
 .ido-stage-svg text[font-weight="500"] { font-weight: calc(500 + var(--diagram-bold, 0)); }
