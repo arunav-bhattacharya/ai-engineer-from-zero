@@ -74,23 +74,6 @@ def speckle(rgb, strength):
             "</filter><rect width='100%' height='100%' filter='url(#f)'/></svg>")
 
 
-def threads(rgb, strength, across):
-    """Long thin streaks in one direction, like the threads of a woven cloth. Two of these make linen."""
-    freq = '.012 .85' if across else '.85 .012'
-    return ("<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'>"
-            "<filter id='f' x='0' y='0' width='100%' height='100%'>"
-            "<feTurbulence type='fractalNoise' baseFrequency='" + freq + "' numOctaves='2' seed='" + ('5' if across else '9') + "' stitchTiles='stitch'/>"
-            + matrix(rgb, strength, -strength * 0.40) +
-            "</filter><rect width='100%' height='100%' filter='url(#f)'/></svg>")
-
-
-def iso(rgb, opacity):
-    """The floor grid of the isometric diagrams: 2:1 diamonds, 56 x 28."""
-    col = 'rgb(%d,%d,%d)' % tuple(int(c * 255) for c in rgb)
-    return ("<svg xmlns='http://www.w3.org/2000/svg' width='56' height='28'>"
-            "<path d='M0 14 L28 0 L56 14 L28 28 Z' fill='none' stroke='%s' stroke-opacity='%s' stroke-width='1'/></svg>") % (col, opacity)
-
-
 def rule(name, body, dark_body=None):
     sel = 'html[data-paper="%s"] body, .o-paper--%s' % (name, name)
     out = sel + ' { ' + body + ' }\n'
@@ -99,8 +82,6 @@ def rule(name, body, dark_body=None):
         out += dsel + ' { ' + dark_body + ' }\n'
     return out
 
-
-PRUSSIAN = (0.09, 0.14, 0.25)   # #17233F, for ruled textures
 
 
 def build():
@@ -111,12 +92,7 @@ def build():
                 'background-image: %s;' % uri(fibre(LIGHT, 0.105)))
     css += rule('speckle', 'background-image: %s, %s; background-size: 260px 260px, 220px 220px;' % (uri(speckle(INK, 0.24)), uri(grain(INK, 0.14))),
                 'background-image: %s, %s;' % (uri(speckle(LIGHT, 0.15)), uri(grain(LIGHT, 0.09))))
-    css += rule('linen', 'background-image: %s, %s; background-size: 240px 240px;' % (uri(threads(INK, 0.17, True)), uri(threads(INK, 0.17, False))),
-                'background-image: %s, %s;' % (uri(threads(LIGHT, 0.10, True)), uri(threads(LIGHT, 0.10, False))))
-    css += rule('laid', 'background-image: repeating-linear-gradient(0deg, var(--tex-line) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, var(--tex-line) 0 1px, transparent 1px 32px);')
     css += rule('grid', 'background-image: linear-gradient(var(--tex-line) 1px, transparent 1px), linear-gradient(90deg, var(--tex-line) 1px, transparent 1px); background-size: 24px 24px;')
-    css += rule('iso', 'background-image: %s; background-size: 56px 28px;' % uri(iso(PRUSSIAN, 0.07)),
-                'background-image: %s;' % uri(iso(LIGHT, 0.07)))
     return css
 
 

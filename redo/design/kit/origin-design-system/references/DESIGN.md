@@ -5,7 +5,7 @@ description: >
   The design system for "AI Engineer, from zero": lesson pages, diagrams, video frames and text.
   One sheet, two views. Prussian ink on white paper with a little warmth, one accent (marigold),
   and a diagram language in which every object has a flat drawing and an isometric drawing that
-  look like the same thing. Draft 0.6, December 2026. Not yet applied to the live site.
+  look like the same thing. Draft 0.7, December 2026. Not yet applied to the live site.
 colors:
   primary: "#17233F"          # Prussian ink: text, outlines, primary buttons
   accent: "#F5B400"           # marigold: the one place to look. A fill only. Always touches ink.
@@ -14,10 +14,13 @@ colors:
   accent-options:             # the reader or the author may pick one: <html data-accent="teal">
     marigold: "#F5B400"       # default
     coral: "#FF7A59"
-    teal: "#2CC5A0"
+    mint: "#2CC5A0"
     cobalt: "#5B95FF"
     violet: "#9C82F5"
     pink: "#FF7FB0"
+    teal: "#0F766E"           # deep: the text on it is white
+    navy: "#27458F"           # deep
+    graphite: "#4A5160"       # deep, no colour
   good: "#187045"
   good-wash: "#E0F1E3"
   warn: "#8F5600"
@@ -60,10 +63,7 @@ paper:                        # <html data-paper="grain">. A texture is a small 
   grain: "fine specks, like uncoated paper"
   fibre: "specks and a few short hairs, like recycled paper"
   speckle: "a few darker flecks, like egg-shell paper"
-  linen: "fine threads in two directions, like a book cover"
-  laid: "fine lines, like letter paper"
   grid: "a faint 24 px grid, like drafting paper"
-  iso: "the 2:1 floor grid of the isometric diagrams"
 paper-color:                  # <html data-tone="white">
   warm: "#FDFCF9"             # default: white with a little warmth
   white: "#FFFFFF"            # pure white
@@ -71,10 +71,22 @@ text-size:                    # <html style="--fs: 1.1">. A factor: 1 is 18 px (
   least: 0.85
   normal: 1                   # default
   most: 1.3
-text-weight:                  # <html style="--tw: 450">. Bold text is 300 more.
+text-weight:                  # <html style="--tw: 450">. Bold text is 300 more. Titles move with it.
   least: 200
   normal: 400                 # default
   most: 600
+diagram-text-size:            # <html style="--dfs: 1.1">. A factor for every label in a figure.
+  least: 0.85
+  normal: 1                   # default
+  most: 1.15
+diagram-text-weight:          # <html style="--dtw: 450">. The weight of a note. A name tag is 200 more, a strong note 300 more.
+  least: 200
+  normal: 400                 # default
+  most: 600
+code-theme:                   # <html data-code="dark">, or on one .o-code block
+  page: "the theme of the page (default)"
+  light: "Islands Light on any page"
+  dark: "Islands Dark on any page"
 fonts:                        # three jobs. One choice sets titles and text together.
   text: { variable: "--font-text", default: "Atkinson Hyperlegible Next" }
   title: { variable: "--font-display", default: "Mali", note: "follows the text font when the text font is not the default" }
@@ -165,8 +177,8 @@ Key characteristics:
 - **Paper, sheet, raised.** The page is paper. A figure or a code block is a sheet, one tone deeper, so it reads as a drawing placed on the page. The sheet is a see-through tint, so a paper texture runs under it. A menu is raised to white. There are only these three surfaces.
 - **Marigold (`{colors.accent}`)** is a fill, never a text colour. On paper it has only 1.8:1 contrast, so it must always touch ink: an ink outline, ink text on top, or an ink line through it. Use `accent-ink` when the accent must be text or an underline.
 - **Scope of the accent:** the current step mark, the one thing that changed in a figure, the highlighted code line, a `<mark>` in prose, the key idea block. Nothing else.
-- **Accent options.** Marigold is the default. Coral, teal, cobalt, violet and pink are options: `<html data-accent="teal">`. Each has its own `accent-ink` and `accent-wash`, in both themes. Text on the accent is always ink. Pick one accent for a whole course, not one per lesson. Coral is close to the error red and teal is close to the "correct" green, so take extra care with those two.
-- **Paper options.** `<html data-paper="grain">` adds a texture to the page: `plain` (default), `grain`, `fibre`, `speckle`, `linen`, `laid`, `grid`, `iso`. The paper colour is a second choice: white with a little warmth (default) or pure white, `<html data-tone="white">`. A texture is very faint. Text must stay as easy to read as on plain paper. The tiles are made by `scripts/textures.py`.
+- **Accent options.** Marigold is the default. Coral, mint, cobalt, violet and pink are the other bright options. Teal, navy and graphite are deep options: `<html data-accent="teal">`. Each has its own `accent-ink` and `accent-wash`, in both themes. Text on a bright accent is ink. Text on a deep accent is white: use `var(--on-accent)`, never a fixed colour. On dark paper a deep accent gets lighter, so it still shows. Navy and graphite are close to the ink of the outlines, so "look here" is quieter with them. Pick one accent for a whole course, not one per lesson. Coral is close to the error red and mint is close to the "correct" green, so take extra care with those two.
+- **Paper options.** `<html data-paper="grain">` adds a texture to the page: `plain` (default), `grain`, `fibre`, `speckle`, `grid`. The paper colour is a second choice: white with a little warmth (default) or pure white, `<html data-tone="white">`. A texture is very faint. Text must stay as easy to read as on plain paper. The tiles are made by `scripts/textures.py`.
 - **Status colours** (good, warn, error) always come with a word or an icon. Colour is never the only signal.
 - **Materials** are for diagrams only. Each has three flat tones (top, left, right). Flat drawings use the first tone. Never use a material as a text colour or a page background.
 - **Dark theme** is a second mapping of the same roles, not an inversion. Objects keep their light tints and dark outlines. Links, labels and the floor grid turn light. Text that sits on a tint uses `on-tint` in both themes.
@@ -185,11 +197,13 @@ Three jobs, three choices.
 
 **Titles and text are one choice.** The default is a pair: Mali titles with Atkinson text. When a reader picks another text font, the titles use that font too. So the Style menu has three font lists, not four. An author can still set the two apart with `window.OriginDefaults = { text: 'Inter', title: 'Fraunces' }`.
 
-The Style menu offers the full font list of the main site (106 faces) for text and diagrams, and the 15 mono faces for code. `@options.html` shows six good picks for each job. When the title face changes, four small numbers change with it (`--dw` weight, `--dt` tracking, `--dlh` line height, `--ds` size), so every face sits well. `OriginStyle.fit` holds them.
+The Style menu offers 78 faces for text and diagrams, and the 11 mono faces for code. It is the font list of the main site, less the 28 faces that the user took out. The list is in alphabetical order, with no groups, and it shows every name in its own face (see "Style menu"). `@options.html` shows six good picks for each job. When the title face changes, four small numbers change with it (`--dw` weight, `--dt` tracking, `--dlh` line height, `--ds` size), so every face sits well. `OriginStyle.fit` holds them.
 
-**Text size** is a slider from 85% to 130%, in steps of 5%. It sets `--fs` on `<html>` (1 is 18 px). Everything in the reading column follows: titles, text, labels, captions and code. Drawings, the top bar and the Style menu do not change. The column stays 700 px wide, so a larger size gives fewer characters in a line. With a size under 100% the column gets narrower with the text, and the figures get smaller with it.
+**Text size** is a slider from 85% to 130%, in steps of 5%. It sets `--fs` on `<html>` (1 is 18 px). Everything in the reading column follows: titles, text, labels, captions and code. Drawings have their own size. The top bar and the Style menu do not change. The column stays 700 px wide, so a larger size gives fewer characters in a line. With a size under 100% the column gets narrower with the text, and the figures get smaller with it.
 
-**Text weight** is a slider from 200 to 600, in steps of 10. It sets `--tw` on `<html>` (400 is the default). It changes running text only. Bold words are 300 heavier than the text. A font with a weight axis shows every step. A font with fixed weights shows its nearest one, and many fonts have nothing under 400.
+**Text weight** is a slider from 200 to 600, in steps of 10. It sets `--tw` on `<html>` (400 is the default). Bold words are 300 heavier than the text. Titles move with it: a title has the weight `--dw + (--tw - 400) × 1.5`, so text at 200 gives a title that is 300 lighter. A title can only get as heavy as its font allows: Mali stops at 700, so with Mali the titles get lighter but not heavier. A font with a weight axis shows every step. A font with fixed weights shows its nearest one, and many fonts have nothing under 400.
+
+**Diagram text** has its own two sliders, because a reader who wants larger text in a paragraph does not always want larger labels. Size is from 85% to 115% in steps of 5% (`--dfs`). Weight is from 200 to 600 (`--dtw`): a note has this weight, a name tag 200 more, a strong note and a step number 300 more. Name tags, step marks and the legend under a phone drawing grow with the size. A drawing has less spare room than a page, so the size stops at 115%, and a figure must still be clear there.
 
 Rules:
 
@@ -253,7 +267,7 @@ Inside an isometric diagram, depth comes from three flat tones and one soft cont
 
 **Note.** Sheet tint, no border. Use rarely. If the text is needed to follow the lesson, it is prose, not a note.
 
-**Code block** (`code-block`). The look of the IntelliJ Islands theme, light and dark. A frame (`#E9EAEE`, dark `#26282C`) holds a bar and one island (`#FFFFFF`, dark `#191A1C`, radius 10 px, 6 px from the frame). The bar has the file name on the left, the run command on the right and a copy button: an icon, which turns into a check mark for a moment after a click. 14 px mono, 1.65 line height. The line to look at takes the accent wash and a 3 px accent left edge. Long lines scroll sideways inside the block; the page never scrolls sideways. Keep a block to about 25 lines.
+**Code block** (`code-block`). The look of the IntelliJ Islands theme, light and dark. A frame (`#E9EAEE`, dark `#26282C`) holds a bar and one island (`#FFFFFF`, dark `#191A1C`, radius 10 px, 6 px from the frame). The bar has the file name on the left, the run command on the right and a copy button: an icon, which turns into a check mark for a moment after a click. 14 px mono, 1.65 line height. The line to look at takes the accent wash and a 3 px accent left edge. A block follows the theme of the page. `<html data-code="dark">` or `data-code="light"` keeps all blocks in one theme on any page, and the same attribute on one `.o-code` does it for that block. Long lines scroll sideways inside the block; the page never scrolls sideways. Keep a block to about 25 lines.
 
 **Figure.** `FIG. n` on its own line, a claim title, a sheet with no border, a legend on phones, a caption. See Diagrams.
 
@@ -269,7 +283,7 @@ Inside an isometric diagram, depth comes from three flat tones and one soft cont
 
 **Sliders.** A 4 px track, ink up to the knob. The knob is the Origin dot: an 18 px accent circle with a 1.5 px ink outline. The value is on the right of the heading.
 
-**Style menu.** One button opens it. Theme (light, dark), accent (six dots), paper colour (warm white, pure white), paper texture (eight tiles), text size and text weight (two sliders), three font lists (text, diagrams, code), and "Reset to the Origin defaults". On a phone it opens from the bottom of the screen. The choice is saved on the reader's device. An author sets the course default with `window.OriginDefaults = { accent: 'teal', paper: 'grain', size: 110, weight: 450 }` before `origin-style.js` loads.
+**Style menu.** One button opens it. Theme (light, dark), accent (nine dots: six bright, three deep), paper colour (warm white, pure white), paper texture (five tiles), then one part named "Font, size and weight", and "Reset to the Origin defaults". That part has one switch: Text, Diagrams, Code. Under it are the controls of the chosen one only: a font list, a size slider and a weight slider for text and for diagrams; a font list and a theme switch (as the page, light, dark) for code. So the menu shows one list and two sliders at a time, not three lists and four sliders. The font list is a button that shows the current font in its own face. It opens in place. Every row shows its name in its own face, in alphabetical order, with a check mark on the current one. A search box is on top. A click sets the font and the list stays open, so the reader can try several and watch the page. Arrow keys, Enter and Esc work. The previews cost one small request, sent when a list opens for the first time: it brings only the letters of the names. A whole font loads only when the reader picks it. A font of the device (SF Pro, Palatino) shows only where it is installed. On a phone it opens from the bottom of the screen. The choice is saved on the reader's device. An author sets the course default with `window.OriginDefaults = { accent: 'teal', paper: 'grain', size: 110, weight: 450, dsize: 105, codetheme: 'dark' }` before `origin-style.js` loads.
 
 ## Do's and Don'ts
 
@@ -423,12 +437,12 @@ Above: `FIG. n`, then a claim title. Below: a caption that starts with a bold in
 
 ## Known Gaps
 
-- Draft 0.6. Only three figure kinds are drawn so far (sequence, anatomy, system). Compare, flow, chart and map follow the same parts and are not drawn yet.
+- Draft 0.7. Only three figure kinds are drawn so far (sequence, anatomy, system). Compare, flow, chart and map follow the same parts and are not drawn yet.
 - A phone drawing is made by hand for each figure. There is no automatic layout yet.
 - The comment colour of the light code theme (#8C8C8C) has 3.4:1 on white. It is the colour of the theme. A comment that the reader must read belongs in the prose.
-- The Light text weight needs a font that has a 300 weight. Many fonts in the list start at 400.
+- A weight under 400 needs a font that has one. Many fonts in the list start at 400. Mali has no weight over 700, so a heavier text weight does not make Mali titles heavier.
 - The paper textures are tuned by eye on two screens. They are not tested on a low-contrast or e-ink screen.
-- Not every one of the 106 fonts has been checked in every job. The six picks per job in `@options.html` have been.
+- Not every one of the 78 fonts has been checked in every job. The six picks per job in `@options.html` have been.
 - The step-through stage (controls, caption, narration highlight) is not redrawn yet.
 - Chart colours for more than six series are not defined.
 - The type choices rest on legibility guidance and on our own side-by-side test, not on a reader study. No study has compared isometric and flat versions of the same software diagram.

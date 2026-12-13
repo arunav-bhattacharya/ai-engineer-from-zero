@@ -6,7 +6,7 @@
 <title>Origin: the options</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800&family=Mali:wght@500;600;700&family=JetBrains+Mono:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800&family=Mali:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="origin.css">
 <script src="origin-style.js"></script>
 <style>
@@ -26,6 +26,7 @@
   .uses li { counter-increment: u; display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.4; color: var(--ink-2); }
   .uses li::before { content: counter(u); flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font: 700 13px/1 var(--font-text); color: var(--ink); }
   .acc { grid-template-columns: repeat(3, 1fr); }
+  .acc .card h3 small { white-space: nowrap; }
   .acc .demo { margin-top: 14px; display: grid; gap: 12px; }
   .acc .row { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
   .acc .row > b { flex: none; width: 18px; font: 700 12px/1 var(--font-mono); color: var(--muted); }
@@ -35,10 +36,13 @@
   .acc .key span { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font: 600 12px/1 var(--font-mono); letter-spacing: .09em; color: var(--accent-ink); }
   .acc .key span i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 1.5px solid var(--ink); }
   .card[data-accent="coral"]  { --accent: #FF7A59; --accent-ink: #A2371A; --accent-wash: #FFE4DB; }
-  .card[data-accent="teal"]   { --accent: #2CC5A0; --accent-ink: #0C6B56; --accent-wash: #D8F5EC; }
+  .card[data-accent="mint"]   { --accent: #2CC5A0; --accent-ink: #0C6B56; --accent-wash: #D8F5EC; }
   .card[data-accent="cobalt"] { --accent: #5B95FF; --accent-ink: #1F4FB5; --accent-wash: #DFEAFF; }
   .card[data-accent="violet"] { --accent: #9C82F5; --accent-ink: #4C35B5; --accent-wash: #EAE4FF; }
   .card[data-accent="pink"]   { --accent: #FF7FB0; --accent-ink: #A3245A; --accent-wash: #FFE2EE; }
+  .card[data-accent="teal"]     { --accent: #0F766E; --accent-ink: #0F766E; --accent-wash: #D6EFEC; --on-accent: #FFFFFF; }
+  .card[data-accent="navy"]     { --accent: #27458F; --accent-ink: #27458F; --accent-wash: #E1E7F6; --on-accent: #FFFFFF; }
+  .card[data-accent="graphite"] { --accent: #4A5160; --accent-ink: #4A5160; --accent-wash: #E9EBEF; --on-accent: #FFFFFF; }
 
   /* fonts */
   .job { margin: 0 0 8px; font: 700 20px/1.3 var(--font-text); color: var(--ink); }
@@ -52,6 +56,7 @@
   .faces.text .t { margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
   .faces.size { grid-template-columns: repeat(4, 1fr); }
   .faces.weight { grid-template-columns: repeat(5, 1fr); }
+  .faces.weight .h { margin-bottom: 6px; color: var(--ink); line-height: 1.3; }
   .faces.weight .t, .faces.size .t { font-size: 16px; line-height: 1.55; color: var(--ink-2); }
   .faces.code .t { font-size: 12.5px; line-height: 1.6; white-space: pre; overflow: hidden; }
   .faces.diagram .t { margin-top: 12px; }
@@ -68,7 +73,7 @@
   .badges { margin-top: 14px; }
 
   /* paper */
-  .papers { grid-template-columns: repeat(4, 1fr); }
+  .papers { grid-template-columns: repeat(5, 1fr); }
   .tones { grid-template-columns: repeat(2, 1fr); margin-bottom: 16px; }
   .tones .paper { height: auto; }
   .paper { height: 236px; padding: 20px 22px; border-radius: 14px; background-color: var(--paper); box-shadow: 0 0 0 1px var(--hair-2); }
@@ -88,7 +93,7 @@
 <section class="opt" id="accent">
   <div class="o-eyebrow">Option 1</div>
   <h1>The accent colour</h1>
-  <p class="sub">Almost everything on a page is dark blue ink on white. The <b>accent</b> is the one bright colour. It has one job: it tells the reader <b>“look here”</b>. It appears in only four places. Marigold is the default. Each other colour is one attribute: <code>data-accent="teal"</code>.</p>
+  <p class="sub">Almost everything on a page is dark blue ink on white. The <b>accent</b> is the one colour that stands out. It has one job: it tells the reader <b>“look here”</b>. It appears in only four places. Marigold is the default. Six accents are bright. Three are deep: teal, navy and graphite. Each other colour is one attribute: <code>data-accent="teal"</code>.</p>
   <ol class="uses">
     <li><span>The <b>current step</b> in a diagram</span></li>
     <li><span>The <b>one thing that changed</b> in a diagram</span></li>
@@ -101,7 +106,7 @@
 <section class="opt" id="fonts">
   <div class="o-eyebrow">Option 2</div>
   <h1>Three fonts, three jobs</h1>
-  <p class="sub">One choice sets titles and text together. Diagrams and code have their own choice. The Style menu offers all 106 fonts of the main site for text and diagrams, and its 15 mono fonts for code. These are six good picks for each job. Small labels (“Part 1 of 6”, “On this page”) use the text font.</p>
+  <p class="sub">One choice sets titles and text together. Diagrams and code have their own choice. The Style menu offers 78 fonts for text and diagrams, and 11 mono fonts for code. Its list shows every name in its own font. These are six good picks for each job. Small labels (“Part 1 of 6”, “On this page”) use the text font.</p>
   <div id="faceRows"></div>
 </section>
 
@@ -142,7 +147,7 @@
 <section class="opt" id="paper">
   <div class="o-eyebrow">Option 4</div>
   <h1>The paper</h1>
-  <p class="sub">Two colours: white with a little warmth, or pure white (<code>data-tone="white"</code>). Eight textures: <code>data-paper="grain"</code>. Every texture is quiet, so text keeps its contrast. Figures sit on a see-through tint, so the texture runs under them.</p>
+  <p class="sub">Two colours: white with a little warmth, or pure white (<code>data-tone="white"</code>). Plain, or one of four textures: <code>data-paper="grain"</code>. Every texture is quiet, so text keeps its contrast. Figures sit on a see-through tint, so the texture runs under them.</p>
   <div class="grid tones" id="toneGrid"></div>
   <div class="grid papers" id="paperGrid"></div>
 </section>
@@ -150,10 +155,12 @@
 <section class="opt" id="code">
   <div class="o-eyebrow">Option 5</div>
   <h1>The code theme</h1>
-  <p class="sub">Code blocks use the colours of the IntelliJ Islands theme, light and dark: a quiet frame, and one rounded island that holds the code. The copy button is an icon.</p>
+  <p class="sub">Code blocks use the colours of the IntelliJ Islands theme, light and dark: a quiet frame, and one rounded island that holds the code. The copy button is an icon. A code block follows the theme of the page. The Style menu can keep code light or dark on any page: <code>data-code="dark"</code>.</p>
   <div class="grid codes">
     <div data-theme="light"><h3>Islands Light</h3><div class="o-code" id="codeL"></div></div>
     <div data-theme="dark"><h3>Islands Dark</h3><div class="o-code" id="codeD"></div></div>
+    <div data-theme="light"><h3>Dark code on a light page</h3><div class="o-code" data-code="dark" id="codeLD"></div></div>
+    <div data-theme="dark"><h3>Light code on a dark page</h3><div class="o-code" data-code="light" id="codeDL"></div></div>
   </div>
 </section>
 
@@ -164,20 +171,24 @@
 (function () {
   var O = Origin, S = OriginStyle, F = OriginFigures;
   var JOBS = [
-    ['text', 'Text', 'titles and everything you read in a paragraph', ['Atkinson Hyperlegible Next', 'Inter', 'Lexend', 'Nunito', 'Source Serif 4', 'Mali']],
-    ['size', 'Text size', 'a slider from 85% to 130%. Drawings stay the same.', ['85', '100', '115', '130']],
-    ['weight', 'Text weight', 'a slider from 200 to 600. Bold words are 300 heavier.', ['200', '300', '400', '500', '600']],
-    ['diagram', 'Diagrams', 'every label inside a figure', ['Atkinson Hyperlegible Next', 'Comfortaa', 'Nunito', 'Inter', 'Kalam', 'Patrick Hand']],
-    ['code', 'Code', 'code blocks, file names, commands', ['JetBrains Mono', 'Fira Code', 'IBM Plex Mono', 'Source Code Pro', 'Geist Mono', 'Victor Mono']]
+    ['text', 'Text', 'titles and everything you read in a paragraph', ['Atkinson Hyperlegible Next', 'Inter', 'Figtree', 'Nunito', 'Source Serif 4', 'Mali']],
+    ['size', 'Text size', 'a slider from 85% to 130%. Drawings have their own slider.', ['85', '100', '115', '130']],
+    ['weight', 'Text weight', 'a slider from 200 to 600. Bold words are 300 heavier. Titles get lighter and heavier with the text.', ['200', '300', '400', '500', '600']],
+    ['diagram', 'Diagrams', 'every label inside a figure', ['Atkinson Hyperlegible Next', 'Comfortaa', 'Nunito', 'Inter', 'Playpen Sans', 'Quicksand']],
+    ['dlabel', 'Diagram size and weight', 'two sliders of their own: size from 85% to 115%, weight from 200 to 600', ['s85', 's100', 's115', 'w200', 'w300', 'w600']],
+    ['code', 'Code', 'code blocks, file names, commands', ['JetBrains Mono', 'Fira Code', 'IBM Plex Mono', 'Source Code Pro', 'Geist Mono', 'Google Sans Code']]
   ];
-  var all = []; JOBS.forEach(function (j) { if (j[0] !== 'weight' && j[0] !== 'size') j[3].forEach(function (n) { if (all.indexOf(n) < 0) all.push(n); }); });
+  var all = []; JOBS.forEach(function (j) { if (j[0] !== 'weight' && j[0] !== 'size' && j[0] !== 'dlabel') j[3].forEach(function (n) { if (all.indexOf(n) < 0) all.push(n); }); });
 
   S.ready.then(function () { return Promise.all(all.map(S.load)); }).then(function () {
     /* ---- accent cards ---- */
     var why = {
       marigold: 'Warm and friendly. Easy to tell from blue for colour-blind readers. No other AI brand uses it.',
       coral: 'Warm and lively. A little close to the red that marks mistakes.',
-      teal: 'Fresh and calm. A little close to the green that marks “correct”.',
+      mint: 'Fresh and calm. A little close to the green that marks “correct”.',
+      teal: 'Deep and calm. Clear on white paper. The text on it is white.',
+      navy: 'Serious and steady. Close to the ink of the outlines, so a step mark stands out less.',
+      graphite: 'No colour at all. The quietest page. “Look here” is only a darker mark.',
       cobalt: 'Classic tech blue. Close to the blue of “your code” blocks in diagrams.',
       violet: 'Soft and modern. Many AI products already use purple.',
       pink: 'Playful and bold. Stands apart from every diagram colour.'
@@ -209,8 +220,8 @@
       var grid = document.createElement('div'); grid.className = 'grid faces ' + j[0]; host.appendChild(grid);
       j[3].forEach(function (n, i) {
         var c = document.createElement('div'); c.className = 'card';
-        var isDef = j[0] === 'weight' ? n === '400' : j[0] === 'size' ? n === '100' : i === 0;
-        var name = j[0] === 'weight' ? n : j[0] === 'size' ? n + '%' : n.replace('Atkinson Hyperlegible Next', i === 0 && j[0] === 'text' ? 'Mali + Atkinson' : 'Atkinson Hyperlegible');
+        var isDef = j[0] === 'weight' ? n === '400' : j[0] === 'size' ? n === '100' : j[0] === 'dlabel' ? n === 's100' : i === 0;
+        var name = j[0] === 'weight' ? n : j[0] === 'size' ? n + '%' : j[0] === 'dlabel' ? (n.charAt(0) === 's' ? 'Size ' + n.slice(1) + '%' : 'Weight ' + n.slice(1)) : n.replace('Atkinson Hyperlegible Next', i === 0 && j[0] === 'text' ? 'Mali + Atkinson' : 'Atkinson Hyperlegible');
         c.innerHTML = '<h3>' + name + (isDef ? '<em>default</em>' : '') + '</h3>';
         var t = document.createElement('div'); t.className = 't';
         if (j[0] === 'text') {
@@ -219,12 +230,20 @@
           c.appendChild(hd);
           t.style.fontFamily = S.stack(n); t.textContent = 'The model knows none of that. So when your prompt leaves a gap, the model fills it with a likely guess.';
         }
+        if (j[0] === 'weight') {
+          var hw = document.createElement('div'); hw.className = 'h';
+          hw.style.cssText = 'font-family:var(--font-display);font-size:20px;font-weight:' + Math.max(400, Math.min(700, 700 + (Number(n) - 400) * 1.5)); hw.textContent = 'A prompt with gaps';
+          c.appendChild(hw);
+        }
         if (j[0] === 'weight') { t.style.fontWeight = n; t.innerHTML = 'The model knows none of that. So when your prompt leaves a gap, the model fills it with <b style="font-weight:' + Math.min(800, Number(n) + 300) + '">a likely guess</b>.'; }
         if (j[0] === 'size') { t.style.fontSize = (16 * Number(n) / 100) + 'px'; t.textContent = 'The model knows none of that. So when your prompt leaves a gap, the model fills it with a likely guess.'; }
         if (j[0] === 'code') { t.style.fontFamily = S.stack(n); t.textContent = 'reply = chat(\n  messages,\n  system=SYS)\n# 0O 1lI {}[]'; }
-        if (j[0] === 'diagram') {
-          c.style.setProperty('--font-diagram', S.stack(n));
-          document.documentElement.style.setProperty('--font-diagram', S.stack(n));   // tags are measured in the page font
+        if (j[0] === 'diagram' || j[0] === 'dlabel') {
+          var de = document.documentElement, pr = j[0] === 'diagram' ? '--font-diagram' : n.charAt(0) === 's' ? '--dfs' : '--dtw';
+          var pv = j[0] === 'diagram' ? S.stack(n) : n.charAt(0) === 's' ? Number(n.slice(1)) / 100 : n.slice(1);
+          ['--font-diagram', '--dfs', '--dtw'].forEach(function (x) { de.style.removeProperty(x); });
+          c.style.setProperty(pr, pv);
+          de.style.setProperty(pr, pv);   // tags are measured with the values of the page
           var sv = O.svg(196, 92, 'Labels', [O.fBox(46, 24, 52, 34, 'sky', O.glyphs.code), O.link([[78, 24], [126, 24]], 'call'), O.fChip(152, 24), O.step(101, 24, 3), O.tag(46, 60, 'Your app'), O.tag(152, 60, 'LLM'), O.note(98, 86, 'prompt + ticket', { anchor: 'middle' })]);
           sv.setAttribute('class', ''); sv.style.cssText = 'display:block;width:100%;height:auto';
           t.appendChild(sv);
@@ -232,7 +251,7 @@
         c.appendChild(t); grid.appendChild(c);
       });
     });
-    document.documentElement.style.removeProperty('--font-diagram');
+    ['--font-diagram', '--dfs', '--dtw'].forEach(function (x) { document.documentElement.style.removeProperty(x); });
 
     /* ---- characters on a phone ---- */
     document.getElementById('shrunk').appendChild(F.kinds.system(false).svg);
@@ -257,7 +276,7 @@
       document.getElementById('toneGrid').appendChild(d);
     });
     var note = { plain: 'Clean. The best for long reading.', grain: 'Fine specks, like drawing paper.', fibre: 'A few small hairs, like recycled paper.', speckle: 'Darker flecks, like egg-shell paper.',
-      linen: 'Fine threads, like a book cover.', laid: 'Fine lines, like letter paper.', grid: 'Graph paper, like an engineer’s pad.', iso: 'The floor grid of the isometric diagrams.' };
+      grid: 'Graph paper, like an engineer’s pad.' };
     S.PAPERS.forEach(function (p, i) {
       var d = document.createElement('div'); d.className = 'paper o-paper--' + p[0];
       d.innerHTML = '<h3>' + p[1] + (i === 0 ? '<em>default</em>' : '') + '</h3><p>Every gap in a prompt is a guess that the model makes for you.</p><div>' + note[p[0]] + '</div>';
@@ -267,7 +286,7 @@
     /* ---- code theme ---- */
     var CODE = '<div class="o-code__bar"><b>app.py</b><span>python app.py</span><button type="button" aria-label="Copy code"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="a"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M3.5 10.5 H3.3 A0.8 0.8 0 0 1 2.5 9.7 V3.3 A0.8 0.8 0 0 1 3.3 2.5 H9.7 A0.8 0.8 0 0 1 10.5 3.3 V3.5"/></g><path class="b" d="M3.5 8.5 L6.5 11.5 L12.5 4.5"/></svg></button></div>' +
       '<pre><span class="l"><span class="t-com"># Keep the rules in the system prompt.</span></span><span class="l"><span class="t-ann">@retry</span>(times=<span class="t-num">3</span>)</span><span class="l"><span class="t-kw">def</span> <span class="t-fn">summarize</span>(ticket: <span class="t-kw">str</span>) -> <span class="t-kw">str</span>:</span><span class="l hl">    reply = chat(messages(ticket), system=<span class="t-const">SYSTEM</span>)</span><span class="l">    <span class="t-kw">return</span> reply[:<span class="t-const">MAX_CHARS</span>] <span class="t-kw">or</span> <span class="t-str">"unknown"</span></span></pre>';
-    document.getElementById('codeL').innerHTML = CODE; document.getElementById('codeD').innerHTML = CODE;
+    ['codeL', 'codeD', 'codeLD', 'codeDL'].forEach(function (id) { document.getElementById(id).innerHTML = CODE; });
     document.documentElement.setAttribute('data-ready', '1');
   });
 })();

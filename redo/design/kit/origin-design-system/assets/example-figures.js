@@ -78,7 +78,7 @@
           // Text that sits on a material tint keeps the light-theme ink in both themes.
           kids.push(styled(O.note(X + 42, t + 22, r[0], { strong: true }), 'fill:var(--on-tint)'));
           kids.push(styled(O.note(X + 42, t + 38, r[1], { code: true }), 'fill:var(--on-tint-2)'));
-          kids.push(styled(O.note(X + 42, t + 53, 'Without it: ' + r[2]), 'fill:var(--on-tint-2);font-size:12.5px'));
+          kids.push(styled(O.note(X + 42, t + 53, 'Without it: ' + r[2]), 'fill:var(--on-tint-2);font-size:calc(12.5px * var(--dfs))'));
         });
       };
       card(36, ROWS.slice(0, 5), 1, 'lilac', 'System prompt', 'stays the same');
@@ -87,7 +87,7 @@
       return { svg: O.svg(W, 536, ANATOMY, kids) };
     }
     // The card sits on the centre line. The labels on the left and the notes on the right get the same room (SIDE).
-    var W2 = 700, H2 = 408, CW2 = 320, X2 = (W2 - CW2) / 2, Y2 = 62, RH2 = 46, SIDE = 34;
+    var W2 = 700, H2 = 408, CW2 = 344, X2 = (W2 - CW2) / 2, Y2 = 62, RH2 = 46, SIDE = 34;
     var clip = 'cl' + Math.random().toString(36).slice(2, 7);
     kids.push(el('defs', {}, [el('clipPath', { id: clip }, [el('rect', { x: X2, y: Y2, width: CW2, height: RH2 * 7, rx: 9 })])]));
     kids.push(g({ 'clip-path': 'url(#' + clip + ')' }, [

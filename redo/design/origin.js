@@ -107,7 +107,7 @@
   function chip(cx, cy, a) {
     a = a || 2.5;
     var h = 3.6 * a, w = 14 * a, d = 7 * a, dots = [];
-    for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) dots.push(el('circle', { cx: i * 0.52, cy: j * 0.52, r: 0.13, fill: (i === 0 && j === 0) ? 'var(--accent)' : 'var(--d-chip-dot)' }));
+    for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) dots.push(el('circle', { cx: i * 0.52, cy: j * 0.52, r: 0.13, fill: (i === 0 && j === 0) ? 'var(--accent-lit, var(--accent))' : 'var(--d-chip-dot)' }));
     function up(p) { return [p[0], p[1] - h]; }
     var L = [cx - w, cy], R = [cx + w, cy], F = [cx, cy + d], B = [cx, cy - d];
     return g({ class: 'o-obj' }, [
@@ -155,7 +155,7 @@
       kids.push(el('path', { d: 'M' + (x + o) + ' ' + (y - 5) + ' v5 M' + (x + o) + ' ' + (y + s) + ' v5 M' + (x - 5) + ' ' + (y + o) + ' h5 M' + (x + s) + ' ' + (y + o) + ' h5', stroke: INK, 'stroke-width': SW, 'stroke-linecap': 'round' }));
     }
     kids.push(el('rect', { x: x, y: y, width: s, height: s, rx: 6, fill: 'var(--d-chip-1)', stroke: INK, 'stroke-width': SW }));
-    for (i = -1; i <= 1; i++) for (j = -1; j <= 1; j++) kids.push(el('circle', { cx: cx + i * 8.5, cy: cy + j * 8.5, r: 2.1, fill: (i === 0 && j === 0) ? 'var(--accent)' : 'var(--d-chip-dot)' }));
+    for (i = -1; i <= 1; i++) for (j = -1; j <= 1; j++) kids.push(el('circle', { cx: cx + i * 8.5, cy: cy + j * 8.5, r: 2.1, fill: (i === 0 && j === 0) ? 'var(--accent-lit, var(--accent))' : 'var(--d-chip-dot)' }));
     return g({ class: 'o-obj' }, kids);
   }
 
@@ -214,17 +214,20 @@
   function textW(s, font) { if (!ctx) ctx = document.createElement('canvas').getContext('2d'); ctx.font = font; return ctx.measureText(s).width; }
   function cssVar(n, d) { var v = getComputedStyle(document.documentElement).getPropertyValue(n); return (v && v.trim()) || d; }
   // Labels are measured in the fonts that the page sets, so after a font change a figure only needs a new drawing.
-  function labelFont() { return '600 12.5px ' + cssVar('--font-diagram', '"Atkinson Hyperlegible Next", system-ui, sans-serif'); }
+  // Their size and weight are two numbers of the page too: --dfs (1 is 100%) and --dtw (the weight of a note; a name tag is 200 more).
+  function cssNum(n, d) { var v = parseFloat(cssVar(n, '')); return v === v ? v : d; }
+  function labelScale() { return cssNum('--dfs', 1); }
+  function labelFont() { return Math.min(900, cssNum('--dtw', 400) + 200) + ' ' + (12.5 * labelScale()) + 'px ' + cssVar('--font-diagram', '"Atkinson Hyperlegible Next", system-ui, sans-serif'); }
 
   // Every text in a figure uses one font: --font-diagram. Also quoted code and prompts.
   // A name tag: paper fill, ink hairline, square-ish corners. tone: plain | accent | quiet | bad | good
   function tag(x, y, s, opts) {
     opts = opts || {};
-    var tone = opts.tone || 'plain', f = labelFont();
-    var w = Math.ceil(textW(s, f)) + 16, h = 22, ax = opts.anchor === 'start' ? x : opts.anchor === 'end' ? x - w : x - w / 2;
+    var tone = opts.tone || 'plain', f = labelFont(), k = labelScale();
+    var w = Math.ceil(textW(s, f)) + 16, h = Math.round(22 * k), ax = opts.anchor === 'start' ? x : opts.anchor === 'end' ? x - w : x - w / 2;
     return g({ class: 'o-tag o-tag--' + tone }, [
       el('rect', { x: ax, y: y - h / 2, width: w, height: h, rx: 5 }),
-      el('text', { x: ax + w / 2, y: y + 4.3, 'text-anchor': 'middle' }, [s])
+      el('text', { x: ax + w / 2, y: y + 4.3 * k, 'text-anchor': 'middle' }, [s])
     ]);
   }
   // Plain text on the sheet: for notes that do not name an object. opts: anchor, strong (the current step),
@@ -235,7 +238,8 @@
   }
   // A step mark: the one saturated colour on the sheet.
   function step(x, y, n, quiet) {
-    return g({ class: 'o-step' + (quiet ? ' o-step--quiet' : '') }, [el('circle', { cx: x, cy: y, r: 10 }), el('text', { x: x, y: y + 4.3, 'text-anchor': 'middle' }, [String(n)])]);
+    var k = labelScale();
+    return g({ class: 'o-step' + (quiet ? ' o-step--quiet' : '') }, [el('circle', { cx: x, cy: y, r: Math.round(100 * k) / 10 }), el('text', { x: x, y: y + 4.3 * k, 'text-anchor': 'middle' }, [String(n)])]);
   }
   function arrowDefs() {
     return el('defs', {}, [
@@ -276,7 +280,8 @@
     item.phone = phone;
     host.textContent = ''; host.appendChild(r.svg || r);
     var b = balance(r.svg || r);
-    if (b && Math.abs(b.left - b.right) > 16 && root.console) console.warn('Origin: the figure "' + String((r.svg || r).getAttribute('aria-label')).slice(0, 40) + '…" is off centre. Left margin ' + b.left + ', right margin ' + b.right + '. Move it ' + Math.round(Math.abs(b.left - b.right) / 2) + ' px to the ' + (b.left > b.right ? 'left' : 'right') + '.');
+    // The check is for the author. It runs at the normal label size: a reader who makes the labels larger moves the margins a little.
+    if (b && labelScale() === 1 && Math.abs(b.left - b.right) > 16 && root.console) console.warn('Origin: the figure "' + String((r.svg || r).getAttribute('aria-label')).slice(0, 40) + '…" is off centre. Left margin ' + b.left + ', right margin ' + b.right + '. Move it ' + Math.round(Math.abs(b.left - b.right) / 2) + ' px to the ' + (b.left > b.right ? 'left' : 'right') + '.');
     var next = host.nextElementSibling, old = next && next.classList.contains('o-legend') ? next : null;
     if (old) old.parentNode.removeChild(old);
     if (r.legend) {

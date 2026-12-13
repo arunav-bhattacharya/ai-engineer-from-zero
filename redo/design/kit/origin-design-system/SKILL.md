@@ -29,7 +29,7 @@ The user chose Origin as the default for every web page. You do not wait for the
 | `assets/origin.css` | Tokens, page, blocks, code, figures, the Style menu. |
 | `assets/origin.js` | The diagram kit (`window.Origin`). Plain JavaScript, no build step. |
 | `assets/characters.js` | The people (customer, engineer, agent, student, librarian, teacher, bot, person). |
-| `assets/origin-style.js` | The page controls: the Style menu (theme, accent, paper, text size, text weight, fonts), the "On this page" button, the copy buttons, and the top bar that hides on a scroll down. Optional. |
+| `assets/origin-style.js` | The page controls: the Style menu (theme, accent, paper, and font, size and weight for text and for diagrams, code font and code theme), the "On this page" button, the copy buttons, and the top bar that hides on a scroll down. Optional. |
 | `assets/starter.html` | A short page with every block and one figure. Start here. |
 | `assets/example-lesson.html`, `assets/example-figures.js` | A full lesson with three figures (sequence, anatomy, isometric system), each with a wide and a phone drawing. |
 | `assets/options.html`, `assets/specimen.html` | The options side by side, and the specimen sheet. Open them to see the system. |
@@ -90,17 +90,20 @@ The user chose these defaults. Change them only when the user asks.
 | Option | Default | How to change |
 |---|---|---|
 | Theme | light | `<html data-theme="dark">` |
-| Accent | marigold | `<html data-accent="coral">`, `teal`, `cobalt`, `violet`, `pink` |
+| Accent | marigold | `<html data-accent="coral">`, `mint`, `cobalt`, `violet`, `pink`, and three deep ones: `teal`, `navy`, `graphite`. Text on an accent fill is `var(--on-accent)`. |
 | Paper colour | warm white | `<html data-tone="white">` for pure white |
-| Paper texture | plain | `<html data-paper="grain">`, `fibre`, `speckle`, `linen`, `laid`, `grid`, `iso` |
+| Paper texture | plain | `<html data-paper="grain">`, `fibre`, `speckle`, `grid` |
 | Text size | 1 (18 px) | `<html style="--fs: 1.1">`, from 0.85 to 1.3 |
-| Text weight | 400 | `<html style="--tw: 450">`, from 200 to 600 |
+| Text weight | 400 | `<html style="--tw: 450">`, from 200 to 600. Titles get lighter and heavier with it. |
+| Diagram text size | 1 | `<html style="--dfs: 1.1">`, from 0.85 to 1.15. For every label in a figure. |
+| Diagram text weight | 400 | `<html style="--dtw: 450">`, from 200 to 600 |
+| Code block theme | the theme of the page | `<html data-code="dark">` or `"light"`. Also on one `.o-code`. |
 | "On this page" | shown | `<html data-toc="off">` |
 | Text font | Atkinson Hyperlegible Next, with Mali for titles | `--font-text` and `--font-display`. One choice: another text font is also the title font. |
 | Diagram font | Atkinson Hyperlegible Next | `--font-diagram` |
 | Code font | JetBrains Mono | `--font-mono` |
 
-With `origin-style.js` on the page, the reader gets one Style button (an icon) with all of these. Size and weight are sliders. To set the defaults of a course, put this before the script: `<script>window.OriginDefaults = { accent: 'teal', paper: 'grain', tone: 'white', size: 110, weight: 450 };</script>`. Keys: `theme`, `accent`, `tone`, `paper`, `size` (85 to 130), `weight` (200 to 600), `toc`, `text`, `title`, `diagram`, `code`.
+With `origin-style.js` on the page, the reader gets one Style button (an icon) with all of these. Font, size and weight sit under one switch: Text, Diagrams, Code. The font list shows every name in its own font. To set the defaults of a course, put this before the script: `<script>window.OriginDefaults = { accent: 'teal', paper: 'grain', tone: 'white', size: 110, weight: 450 };</script>`. Keys: `theme`, `accent`, `tone`, `paper`, `size` (85 to 130), `weight` (200 to 600), `dsize` (85 to 115), `dweight` (200 to 600), `codetheme` (`page`, `light`, `dark`), `toc`, `text`, `title`, `diagram`, `code`.
 
 Without `origin-style.js`, set the attributes and the CSS variables by hand, and load the fonts yourself.
 
@@ -108,6 +111,8 @@ Without `origin-style.js`, set the attributes and the CSS variables by hand, and
 
 - Screenshot at 1280 px and 390 px, light and dark. Look at each one.
 - No label is cut, no arrow goes through a tag, no page scrolls sideways.
+- Labels can grow. Open the page with `?dsize=115&dweight=600` and look at every figure again: no label is cut, none runs over an outline or another label. Leave about 15% spare room next to a long label when you draw.
+- When the reader changes the diagram font, size or weight, the figures must be drawn again, because name tags are measured: `OriginStyle.on(function (what) { if (what === 'font' || what === 'reset') OriginFigures.redraw(); })`, or call `Origin.redraw()` for figures made with `Origin.mount`.
 - The right edge of the text, the code and the figures is one line. Measure it: `getBoundingClientRect().right` is the same for a paragraph, a `.o-sheet` and a `.o-code`.
 - Every figure is balanced. The browser console has no "off centre" warning from `Origin.mount`. Then look: is the main object on the centre line, and are pairs mirrored?
 - The accent appears once in each figure.

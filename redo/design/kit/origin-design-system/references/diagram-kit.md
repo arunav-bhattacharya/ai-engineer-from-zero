@@ -50,7 +50,7 @@ function fig1(phone) {                       // phone is true when the sheet is 
 O.mount(document.getElementById('fig-1'), fig1);
 ```
 
-`mount` draws the figure, adds the legend under the sheet, and draws again when the sheet crosses 560 px. Call `O.redraw()` after a font change, because tags are measured in the diagram font. With the page controls: `OriginStyle.init({ button: styleButton, tocButton: tocButton })`, then `OriginStyle.ready.then(...)` before the first `mount`, and `OriginStyle.on(function (what) { if (what === 'font' || what === 'reset') O.redraw(); })`.
+`mount` draws the figure, adds the legend under the sheet, and draws again when the sheet crosses 560 px. Call `O.redraw()` after a change of the diagram font, size or weight, because tags are measured in the diagram font. With the page controls: `OriginStyle.init({ button: styleButton, tocButton: tocButton })`, then `OriginStyle.ready.then(...)` before the first `mount`, and `OriginStyle.on(function (what) { if (what === 'font' || what === 'reset') O.redraw(); })`.
 
 Units are SVG user units. The wide drawing is 700 wide: the width of the text column, so one unit is one CSS pixel and the figure ends where the text ends. The phone drawing is 340 to 360 wide.
 
@@ -75,7 +75,7 @@ The accent is not a part of the symmetry. It still marks one thing only.
 | Function | What it does |
 |---|---|
 | `mount(host, draw)` | Put a figure in a `.o-sheet`. `draw(phone)` returns `{ svg, legend }` or only an SVG element. |
-| `redraw()` | Draw every mounted figure again. |
+| `redraw()` | Draw every mounted figure again. Labels read `--font-diagram`, `--dfs` (size, 1 is 100%) and `--dtw` (weight) from the page. |
 | `PHONE` | 560. The sheet width under which `phone` is true. |
 | `svg(w, h, title, kids)` | The root SVG. `title` becomes the `aria-label`: tell the whole story in words. `kids` is a list; `null` entries are skipped. |
 | `el(tag, attrs, kids)`, `g(attrs, kids)` | Make any SVG element or a group. |
