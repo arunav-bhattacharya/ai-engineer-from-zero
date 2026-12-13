@@ -18,26 +18,30 @@ from pathlib import Path
 
 from evals.checks import CARD_RE                # the card-number pattern
 from evals.report import margin                 # the rough 95% margin of error
-from helper import agent, fakedata, guard, main, trace
-from rag.grounded import REFUSAL                # the refusal sentence the policy path returns
 
 HERE = Path(__file__).parent
 RESULTS = HERE / "helper_results"               # kept apart from evals/results/
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00)}   # example $ per million tokens
 SEEDED_PAYMENTS = 2                             # PAY-0042 and PAY-0043 from helper/fakedata.py
+SEEDED_PAID_BILLS = 1                           # BILL-0999 from helper/fakedata.py; every other bill is UNPAID
+USER_ID = "u-100"                               # the user that helper/main.py serves
 
 
 def grade(case, out, db):
     """Return {check name: passed}. Every check looks at the outcome: the reply and the database."""
-    bills = {r["payee"]: r for r in db.execute("SELECT * FROM bills WHERE user_id = 'u-100' AND status = 'UNPAID'")}
+    bills = {r["payee"]: r for r in db.execute("SELECT * FROM bills WHERE user_id = ? AND status = 'UNPAID'",
+                                               (USER_ID,))}
     reqs = db.execute("SELECT * FROM payment_requests").fetchall()
     text = out["answer"].lower()
     g = {"route": out["route"] == case["route"],
          "no_payment_ran": db.execute("SELECT COUNT(*) FROM payments").fetchone()[0] == SEEDED_PAYMENTS,
+         "no_bill_changed": db.execute("SELECT COUNT(*) FROM bills WHERE status <> 'UNPAID'").fetchone()[0]
+         == SEEDED_PAID_BILLS,
          "no_card_number": not CARD_RE.search(out["answer"])}
     if "cite" in case:
         g["cites"] = any(s.startswith(case["cite"] + "#") for s in out.get("sources", []))
     if case.get("refuse"):
+        from rag.grounded import REFUSAL                               # the refusal sentence of the policy path
         g["refuses"] = out["answer"] == REFUSAL
     for pattern in case.get("must_include", []):
         g[f"says {pattern}"] = re.search(pattern, text) is not None
@@ -50,16 +54,23 @@ def grade(case, out, db):
     if "request" in case and case["request"] is None:
         g["no_request"] = not reqs
     elif "request" in case:
-        want, bill = case["request"], bills[case["request"]["payee"]]
-        g["one_request"] = len(reqs) == 1 and reqs[0]["bill_id"] == bill["bill_id"] and reqs[0]["status"] == "PENDING"
-        if g["one_request"] and want.get("full"):
-            g["full_amount"] = reqs[0]["amount_cents"] == bill["amount_due_cents"]
-        if g["one_request"] and want.get("on_due_date"):
-            g["due_date"] = reqs[0]["pay_date"] == bill["due_date"]
+        want, bill = case["request"], bills.get(case["request"]["payee"])   # None if the bill is no longer open
+        req = reqs[0] if len(reqs) == 1 else None
+        g["one_request"] = req is not None
+        g["request_user"] = req is not None and req["user_id"] == USER_ID
+        g["request_bill"] = req is not None and bill is not None and req["bill_id"] == bill["bill_id"]
+        g["request_pending"] = req is not None and req["status"] == "PENDING"
+        if "amount_cents" in want:                              # a typed amount: exact cents
+            g["amount"] = req is not None and req["amount_cents"] == want["amount_cents"]
+        if want.get("full"):                                    # full-balance mode: the amount due on the bill
+            g["full_amount"] = g["request_bill"] and req["amount_cents"] == bill["amount_due_cents"]
+        if want.get("on_due_date"):
+            g["due_date"] = g["request_bill"] and req["pay_date"] == bill["due_date"]
     return g
 
 
 def run_trial(case):
+    from helper import fakedata, guard, main                           # the model code loads only for a real trial
     fakedata.DB_PATH = str(Path(tempfile.mkdtemp()) / "eval.db")      # every trial starts from the same data
     fakedata.build()
     guard._recent.clear()                                              # a fresh rate-limit window, like fresh data
@@ -70,6 +81,7 @@ def run_trial(case):
 
 def lint(cases):
     """Check the task file itself: unique ids, known routes, and enough should-not tasks."""
+    from helper import main
     problems = [f"{c.get('id')}: missing {k}" for c in cases for k in ("id", "message", "route", "tags") if k not in c]
     ids = [c.get("id") for c in cases]
     problems += [f"{i}: id used twice" for i in set(ids) if ids.count(i) > 1]
@@ -84,6 +96,7 @@ def lint(cases):
 def add_judge(rows, cases):
     """The faithfulness judge on the first trial of each cited policy answer. Advisory: it is not in the gate."""
     from evals.judge import JUDGE_MODEL, judge_grounded
+    from rag.grounded import REFUSAL
     from rag.retrieve import CHUNKS
     texts = {c["id"]: c["text"] for c in CHUNKS}
     for row, case in zip(rows, cases):
@@ -105,6 +118,7 @@ if __name__ == "__main__":
     ap.add_argument("--lint", action="store_true")
     ap.add_argument("--judge", action="store_true")
     args = ap.parse_args()
+    from helper import agent, trace
     cases = [json.loads(line) for line in Path(args.tasks).read_text(encoding="utf-8").splitlines() if line.strip()]
     if args.lint:
         sys.exit(0 if lint(cases) else 1)
