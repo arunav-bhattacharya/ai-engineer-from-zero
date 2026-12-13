@@ -6,10 +6,10 @@
  "guess": {
   "q": "A staff-only runbook sits in the same index as your public help docs. Which control really stops a customer from getting it?",
   "options": [
-   "A system prompt that says \"never reveal staff documents\"",
-   "A stronger chat model that follows rules better",
-   "A filter on the role of the user inside retrieval, before ranking",
-   "A temperature of 0"
+   "A system prompt that says \"never reveal staff documents to users\"",
+   "A stronger chat model that follows its rules better",
+   "A filter on the user role inside retrieval, before ranking",
+   "A check on each answer that blocks the word \"staff\""
   ],
   "answer": 2,
   "why": "Text that the model never sees cannot leak. A prompt rule is a request, and users can talk the model out of it."
@@ -265,9 +265,9 @@
    "q": "`diagnose.py` shows the right doc at hybrid rank 15, and the model sees the top 4. What do you try first?",
    "options": [
     "Widen the pool and rerank, or rewrite the query",
-    "Make the system prompt stricter",
-    "Switch to a bigger chat model",
-    "Lower the temperature"
+    "Make the system prompt stricter about the docs",
+    "Switch to a bigger chat model with a longer context",
+    "Lower the temperature, so the model reads closer"
    ],
    "answer": 0,
    "why": "The failure is in the ranking of retrieval, so changes to the prompt or the model cannot fix it."
@@ -275,9 +275,9 @@
   {
    "q": "After a fee change, the bot gives the old fee about half the time. What is the most likely cause?",
    "options": [
-    "The embedding model forgot the new fee",
-    "The temperature is too high",
-    "BM25 cannot handle dollar amounts",
+    "The embedding model still remembers the old fee",
+    "The temperature is too high, so the fee varies",
+    "BM25 cannot match a dollar amount in a chunk",
     "The index holds both the old and the new chunk"
    ],
    "answer": 3,
@@ -286,10 +286,10 @@
   {
    "q": "You filter staff chunks out after you take the top 4 hybrid results. The top 4 of a customer had 3 staff chunks. What goes wrong?",
    "options": [
-    "Nothing, because the filter still works",
-    "The customer now gets only 1 chunk, so answers get worse or refuse",
-    "Staff chunks leak anyway",
-    "RRF scores become negative"
+    "Nothing, because the filter still removes the staff chunks",
+    "The customer gets only 1 chunk, so answers get worse",
+    "The staff chunks leak anyway, because the model saw them",
+    "RRF scores become negative once chunks are removed"
    ],
    "answer": 1,
    "why": "A filter after ranking shrinks the result. So filter before ranking, and fill every slot with allowed chunks."
