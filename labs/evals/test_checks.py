@@ -17,8 +17,12 @@ def test_fact_present():
 
 
 def test_fact_number_guard():
-    # "$3" must not match inside "$30"
+    # "$3" must not match inside "$30" (a dollar amount: compared in cents)
     assert not includes_facts({"must_include": ["$3"]}, out("The fee is $30 [1]."))[0]
+    # a plain number: (?<!\d) stops "30 days" from matching "130 days", (?!\d) stops "30" from matching "300"
+    assert not includes_facts({"must_include": ["30 days"]}, out("Pay within 130 days [1]."))[0]
+    assert not includes_facts({"must_include": ["30"]}, out("Pay within 300 days [1]."))[0]
+    assert includes_facts({"must_include": ["30 days"]}, out("Pay within 30 days [1]."))[0]
 
 
 def test_fact_variants():
