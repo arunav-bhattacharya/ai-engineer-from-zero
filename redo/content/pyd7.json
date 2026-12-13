@@ -6,10 +6,10 @@
  "guess": {
   "q": "Your CLI posts a summary. The request times out, and your retry sends it again. In fact, the server saved the first one. What stops a duplicate?",
   "options": [
-   "A shorter timeout",
-   "Fewer retries",
-   "The same Idempotency-Key header on every try, which the server checks",
-   "A switch from httpx to async"
+   "A shorter timeout, so the retry waits less",
+   "Fewer retries, so at most one extra copy goes out",
+   "The same Idempotency-Key header on every try",
+   "A switch from httpx to async, so the calls do not overlap"
   ],
   "answer": 2,
   "why": "A timeout does not tell you whether the server did the work. A stable idempotency key lets the server spot the repeat, and return the first result, as in any payment API."
@@ -265,8 +265,8 @@
    "q": "Your report prints the Power Co total as `175.30000000000001`. What went wrong?",
    "options": [
     "Somewhere, the code added the amounts as floats",
-    "Pydantic rounds Decimal values",
-    "`Counter` changed the type",
+    "Pydantic rounds Decimal values when it parses them",
+    "`Counter` changed the type of the totals to float",
     "`max` with `default=None` broke the sum"
    ],
    "answer": 0,
@@ -275,10 +275,10 @@
   {
    "q": "You want a test for \"a 503 gets a retry\" that runs in milliseconds. What do you need?",
    "options": [
-    "A real server that fails on purpose",
-    "A `MockTransport` handler that answers 503 then 201, and a fake `sleep`",
-    "A longer timeout",
-    "`asyncio.gather` around the call"
+    "A real test server that fails on purpose, then succeeds on retry",
+    "A `MockTransport` that answers 503 then 201, and a fake `sleep`",
+    "A longer timeout, so the retry has time to finish",
+    "`asyncio.gather` around the call, so the tries overlap"
    ],
    "answer": 1,
    "why": "The mock answers with no network, and the injected sleep records the waits with no real wait."
@@ -286,10 +286,10 @@
   {
    "q": "`uv run billsum data/payments.json --json > out.json` gives a file that `json.load` cannot read. What is the likely cause?",
    "options": [
-    "The JSON has trailing commas",
+    "The JSON has trailing commas after the last item",
     "The problem messages went to stdout, mixed into the JSON",
-    "Decimal values cannot become JSON",
-    "The file is too large"
+    "Decimal values cannot become JSON, so they break the output",
+    "The file is too large for `json.load` to read at once"
    ],
    "answer": 1,
    "why": "Only the report belongs on stdout. Skip messages go to stderr, so the redirected output stays valid JSON."
