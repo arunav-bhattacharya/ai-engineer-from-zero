@@ -311,10 +311,10 @@
   {
    "q": "The deployed build switches from nomic-embed-text to text-embedding-3-small. What do you do before you trust the policy answers?",
    "options": [
-    "Nothing, because cosine scores mean the same thing for every model",
-    "Double TOP_K, to be safe",
+    "Nothing, because cosine scores mean the same thing for every embedding model and index",
+    "Double TOP_K, so that the right chunk still comes back with the new model",
     "Rebuild the index with the new model, re-run the evals, and retune MIN_SCORE",
-    "Move the router to Claude"
+    "Move the router to Claude, so that it handles the new embeddings better"
    ],
    "answer": 2,
    "why": "Each embedding model has its own score scale, so the old threshold may keep too much or too little."
@@ -323,9 +323,9 @@
    "q": "A demo on Render's free tier gets its first visitor after a quiet afternoon. What happens?",
    "options": [
     "The service wakes up, and the first answer takes about a minute",
-    "The request fails with a 503",
-    "It answers at once, like any other request",
-    "Render bills you for the idle hours"
+    "The request fails with a 503, and the visitor must reload the page",
+    "It answers at once, because Render keeps free services warm",
+    "Render bills you for the idle hours, and then the service answers"
    ],
    "answer": 0,
    "why": "Free instances spin down after 15 minutes idle and take about a minute to wake."
@@ -333,10 +333,10 @@
   {
    "q": "A build step needs a token to install a private package. How do you pass it?",
    "options": [
-    "As an ARG, deleted in a later layer",
+    "As an ARG, and delete it in a later layer so the final image is clean",
     "As a build secret: docker build --secret, read with RUN --mount=type=secret",
-    "As an ENV in the build stage only",
-    "Hard-coded, because the registry is private"
+    "As an ENV in the build stage only, so the runtime stage never sees it",
+    "Hard-coded in the Dockerfile, because the registry and the image are private"
    ],
    "answer": 1,
    "why": "A secret mount exposes the token to one instruction only, and nothing of it stays in the image."
