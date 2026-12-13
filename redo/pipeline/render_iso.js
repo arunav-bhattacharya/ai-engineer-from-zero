@@ -18,7 +18,9 @@ const SCENE_FONT = /setupMeasure[^\n]*\bInter\b/.test(fs.readFileSync(sceneJs, '
 const ORIGIN = opt.theme === 'origin';
 const FONT = ORIGIN ? 'Inter' : SCENE_FONT;
 const VIDEO_PAPER = process.env.VIDEO_PAPER || '#FAF5EA';
-const WEIGHT = (fs.readFileSync(sceneJs, 'utf8').match(/c\.font = '(\d+) /) || [0, '700'])[1];
+const SCENE_WEIGHT = (fs.readFileSync(sceneJs, 'utf8').match(/c\.font = '(\d+) /) || [0, '700'])[1];
+// Origin frames draw bold labels one step lighter (700 to 600, owner) and measure them at that weight, so pills fit.
+const WEIGHT = ORIGIN ? '600' : SCENE_WEIGHT;
 const ORIGIN_SLAB = ['#F1EDE3', '#E7E2D6', '#DDD7C9', '#C9C2B1'];
 // A new video (Inter) also draws on the Clean theme, the site default: frame-clean.css holds its light tokens and CLEAN_SLAB
 // its plain slab (style.js slabOf for Clean). A Comfortaa video keeps frame-ds.css and the house slab. --theme=house|clean
@@ -35,7 +37,7 @@ function framePage() {
   return `<!doctype html><html data-theme="light"><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT.replace(/ /g, '+')}:wght@400..700&display=swap">
 <style>${css}
-${ORIGIN ? `:root{--paper:${VIDEO_PAPER}}` : ''}
+${ORIGIN ? `:root{--paper:${VIDEO_PAPER}} #f svg text[font-weight="700"]{font-weight:600} #f svg text[font-weight="800"]{font-weight:700} .beat{font-weight:600!important}` : ''}
 html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:var(--paper)}
 #f{position:relative;width:1280px;height:720px;font-family:'${FONT}',system-ui,sans-serif}
 #f .ido-stage-svg, #f .ido-stage-svg text{font-family:'${FONT}',system-ui,sans-serif}
