@@ -3,7 +3,7 @@
 #
 #   .github/ci/checks.sh CHECK [BASE]
 #
-# CHECK is one of: json order lessons js lock lint tests smoke whitespace all
+# CHECK is one of: json order lessons quiz js lock lint tests smoke whitespace all
 # BASE is the commit to compare with, for "lessons" and "whitespace" (default HEAD~1).
 # No check needs a key, a model, the network after uv sync, or a deployment.
 set -euo pipefail
@@ -29,6 +29,10 @@ run() {
         python3 redo/pipeline/lint.py "$lid" | tail -1 || fail=1
       done
       return $fail ;;
+    quiz)
+      # Invalid quiz items fail (no answer 0 to 3, not four distinct choices, a lesson id that names no lesson).
+      # Key-length bias is a report: a rise above redo/pipeline/quiz_baseline.json only warns.
+      python3 redo/pipeline/test_quizcheck.py && python3 redo/pipeline/quizcheck.py ;;
     js)
       # Read it as an ES module: "node --check worker/index.js" passes a broken file that has "export".
       node --input-type=module --check < worker/index.js && echo "js: worker/index.js parses" ;;
@@ -43,13 +47,13 @@ run() {
     whitespace)
       base_ok || BASE=HEAD
       git diff --check "$BASE" -- . ':!*.md' && echo "whitespace: no whitespace errors since ${BASE:0:8}" ;;
-    *) echo "usage: $0 {json|order|lessons|js|lock|lint|tests|smoke|whitespace|all} [BASE]" >&2; return 2 ;;
+    *) echo "usage: $0 {json|order|lessons|quiz|js|lock|lint|tests|smoke|whitespace|all} [BASE]" >&2; return 2 ;;
   esac
 }
 
 if [ "$CHECK" = all ]; then
   failed=""
-  for c in json order lessons js lock lint tests smoke whitespace; do
+  for c in json order lessons quiz js lock lint tests smoke whitespace; do
     echo "== $c"; run "$c" || failed="$failed $c"
   done
   [ -z "$failed" ] || { echo "FAILED:$failed"; exit 1; }

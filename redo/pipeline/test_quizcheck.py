@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Short tests for quizcheck.py. Run: python3 redo/pipeline/test_quizcheck.py   (or pytest on this file)"""
+import contextlib
+import io
+import json
 import pathlib
 import sys
+import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import quizcheck as Q  # noqa: E402
@@ -38,6 +42,28 @@ def test_bias_measures():
     assert b["unique longest"] and not b["over 10%"] and not b["1.25x mean"]
     b = Q.bias(item(["short", "a much longer distractor", "b", "c"], answer=0))     # the key is not the longest
     assert not b["unique longest"] and not b["tied longest"]
+
+
+
+def test_baseline_compare_only_warns():
+    base = {"unique longest": 20, "tied longest": 14, "over 10%": 20, "1.25x mean": 33}
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        assert Q.compare({**base, "unique longest": 21}, base) is True        # a rise: True, and a warning
+        assert Q.compare(base, base) is False
+    assert "unique longest 21 is above the baseline 20" in out.getvalue()   # "WARNING: ", or "::warning" in Actions
+
+
+def test_load_baseline_accepted_needs_a_reason():
+    with tempfile.TemporaryDirectory() as d:
+        path = pathlib.Path(d) / "quiz_baseline.json"
+        path.write_text(json.dumps({"counts": {"unique longest": 3},
+                                    "accepted": [{"item": "w00s.check[2]", "reason": "Fixed list of hosts."},
+                                                 {"item": "w01d1.guess", "reason": " "}]}))
+        counts, accepted, bad = Q.load_baseline(path)
+        assert counts == {"unique longest": 3} and accepted == {"w00s.check[2]": "Fixed list of hosts."}
+        assert len(bad) == 1 and "w01d1.guess" in bad[0]
+        assert Q.load_baseline(pathlib.Path(d) / "none.json") == (None, {}, [])
 
 
 if __name__ == "__main__":

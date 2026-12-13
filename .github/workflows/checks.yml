@@ -39,6 +39,8 @@ jobs:
         run: .github/ci/checks.sh order
       - name: Changed lessons pass the lesson lint
         run: .github/ci/checks.sh lessons "$BASE"
+      - name: Quiz items are valid (key-length bias only warns)
+        run: .github/ci/checks.sh quiz
       - name: Worker JavaScript parses
         run: .github/ci/checks.sh js
       - name: Dependency lock agrees with pyproject.toml
