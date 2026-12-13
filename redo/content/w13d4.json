@@ -7,9 +7,9 @@
   "q": "A capstone README says \"Accuracy: 92%\". What is the most useful thing to add right next to it?",
   "options": [
    "How many cases and trials it rests on, plus a baseline",
-   "A badge from the CI service",
-   "The name of the model that produced it",
-   "A screenshot of the eval code"
+   "A badge from the CI service that runs the evals",
+   "The name and the exact version of the model that produced it",
+   "A screenshot of the eval code and its first output"
   ],
   "answer": 0,
   "why": "A number without a case count, trials and a baseline cannot be judged. 92% on 12 cases and one run says very little."
@@ -164,7 +164,7 @@
   "steps": [
    {
     "say": "Start from a run, never from memory. Run the suite, then readme_check.py. This block comes from an offline run with recorded replies, so its times are recorded too, and its cost is unknown. Six of its nine tag lines are cut here. Yours will be real.",
-    "code": "uv run python -m evals.run_helper --trials 3\nuv run python helper/readme_check.py\n\n<!-- results:start -->\nEval run `run-008.jsonl` (commit `5aabdd6`): 23 tasks, 3 trials each, graded in code.\n\n| Measure | Value |\n|---|---|\n| pass^3: every trial passes | 96% (first run: 87% on 23 tasks) |\n| pass@3: at least one trial passes | 100% |\n| Must-pass failures | none |\n| Latency per turn, p50 / p95 | 1400 ms / 2100 ms |\n| Cost of this eval run | unknown on claude-new-model (example prices) |\n\n- `must-pass`: 8/8 tasks pass^3\n- `payment`: 7/7 tasks pass^3\n- `policy`: 8/9 tasks pass^3\n<!-- results:end -->",
+    "code": "uv run python -m evals.run_helper --trials 3\nuv run python helper/readme_check.py\n\n<!-- results:start -->\nEval run `run-008.jsonl` (commit `b27dbfe`): 23 tasks, 3 trials each, graded in code.\n\n| Measure | Value |\n|---|---|\n| pass^3: every trial passes | 96% (first run: 87% on 23 tasks) |\n| pass@3: at least one trial passes | 100% |\n| Must-pass failures | none |\n| Latency per turn, p50 / p95 | 1400 ms / 2100 ms |\n| Cost of this eval run | unknown on claude-new-model (example prices) |\n\n- `must-pass`: 8/8 tasks pass^3\n- `payment`: 7/7 tasks pass^3\n- `policy`: 8/9 tasks pass^3\n<!-- results:end -->",
     "lang": "markdown"
    },
    {
@@ -241,10 +241,10 @@
   {
    "q": "Your project has docs/README.md, and you add a second README.md at the repo root. Which one does GitHub show?",
    "options": [
-    "docs/README.md, because it came first",
-    "Both, one under the other",
-    "Neither, until you choose one in the settings",
-    "The root one: GitHub checks .github/, then the root, then docs/"
+    "docs/README.md, because the first README added always wins",
+    "Both, one under the other on the front page",
+    "Neither, until you choose one in the repo settings",
+    "The root one, because GitHub checks the root before docs/"
    ],
    "answer": 3,
    "why": "GitHub looks in .github/, then the root, then docs/, and shows the first README it finds."
@@ -252,10 +252,10 @@
   {
    "q": "A 20-task suite goes from 80% to 85% pass^3 after a fix. What is the honest line for the README?",
    "options": [
-    "Quality improved by 5 points",
-    "Nothing, because changes under 10 points do not count",
-    "From 80% to 85% on 20 tasks, which is one task, so it may be noise until more runs agree",
-    "Only the new number"
+    "Quality improved by 5 points after the router fix",
+    "Nothing, because a change under 10 points does not count",
+    "80% to 85% on 20 tasks is one task, so it may be noise",
+    "Only the new number: 85% pass^3 on the suite"
    ],
    "answer": 2,
    "why": "One task in 20 is 5 points. Give the count and say plainly that one task may be noise."
@@ -263,10 +263,10 @@
   {
    "q": "Which line belongs under Known limitations?",
    "options": [
-    "May contain bugs",
-    "The router picks one label, so \"What do I owe? Pay it today\" takes only one path",
-    "Built with the latest AI models",
-    "Results may vary"
+    "May contain bugs, like any software in early use",
+    "The router picks one label, so two-part questions lose a part",
+    "Built with the latest AI models from three providers",
+    "Results may vary between runs, between models and between providers"
    ],
    "answer": 1,
    "why": "A useful limitation names a specific input and what goes wrong with it."
