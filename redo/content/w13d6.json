@@ -258,9 +258,9 @@
    "q": "The answer step sometimes writes \"about 30 dollars\" where the doc says \"$30\". The prompt never asked for exact figures. What is the first fix?",
    "options": [
     "Add \"quote amounts exactly as the source writes them\" to the prompt, since it is a spec gap",
-    "Build an LLM judge for amounts",
-    "Raise TOP_K so more chunks come back",
-    "Ignore it as model noise"
+    "Build an LLM judge for amounts, and fail every answer where the judge sees a mismatch",
+    "Raise TOP_K so more chunks come back, and the model sees the exact figure more often",
+    "Ignore it as model noise, because \"about 30 dollars\" means the same thing to a user as \"$30\""
    ],
    "answer": 0,
    "why": "The rule was never written down, so the cheapest fix is to write it."
