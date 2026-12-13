@@ -6,10 +6,10 @@
  "guess": {
   "q": "Your team stores its production prompts in the hosted prompt objects of OpenAI, and calls them by ID. What is the current advice of OpenAI?",
   "options": [
-   "Keep them, since they are the recommended way",
-   "Copy them into a shared spreadsheet",
-   "Fine-tune a model instead",
-   "Move the prompts into your application code, because that endpoint shuts down"
+   "Keep them, because OpenAI recommends hosted prompt objects for teams",
+   "Copy them into a shared spreadsheet that the team can edit",
+   "Rebuild them as a fine-tuned model, so no prompt is needed",
+   "Move the prompts into your code, because that endpoint shuts down"
   ],
   "answer": 3,
   "why": "OpenAI shuts down its stored prompt objects at the end of November 2026. It now says to store production prompts in your code. There, they get the same review and tests as other changes."
@@ -321,10 +321,10 @@
   {
    "q": "You move from Claude Haiku to Claude Sonnet and keep the same prompt version. What comes first?",
    "options": [
-    "Run the golden set again, because a prompt is tuned to the model it was tested on",
-    "Nothing, since both are Claude models",
-    "Delete the old prompt versions",
-    "Raise the effort to max"
+    "Run the golden set again, because prompts are tuned to one model",
+    "Nothing, because both models come from the same vendor and family",
+    "Delete the old prompt versions, so nobody uses them",
+    "Raise the effort to max, so the bigger model does its best"
    ],
    "answer": 0,
    "why": "Vendors say that techniques are specific to a model, so a model change needs the same tests as a prompt change."
@@ -332,10 +332,10 @@
   {
    "q": "Your prompt text holds a JSON example, and you fill in the ticket with `str.format` in Python. What goes wrong?",
    "options": [
-    "Nothing goes wrong",
-    "The model ignores the JSON",
-    "The token count doubles",
-    "The braces in the JSON are read as slots, so the fill fails"
+    "Nothing, because `str.format` skips braces inside quotes",
+    "The model ignores the JSON, because it looks like code",
+    "The quotes in the JSON are escaped twice in the output",
+    "The JSON braces are read as slots, so the fill fails"
    ],
    "answer": 3,
    "why": "`str.format` treats every brace pair as a slot, so keep fixed text plain and add the data separately."
