@@ -2,18 +2,26 @@
 """The last gate before you tag a release. Every line must say PASS.
 Run from the repo root: uv run python helper/ship_check.py
 Set HELPER_URL (and HELPER_DEMO_KEY) to smoke test the live service too.
+For the offline tests: HELPER_RESULTS and HELPER_README move the outputs, and HELPER_EVAL_REPLAY=FILE runs the
+suite on recorded replies (evals/replay.py). A replayed run never counts as a release.
 """
 import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 KEY = re.compile(r"sk-ant-[\w-]{10,}|sk-[\w-]{20,}|AKIA[0-9A-Z]{16}")
+RUN_ID = time.strftime("%Y%m%d-%H%M%S")
+RUN = Path(os.getenv("HELPER_RESULTS", ROOT / "evals" / "helper_results")) / f"{RUN_ID}.jsonl"   # this run only
+SUITE = ([sys.executable, "-m", "evals.replay", "helper", os.environ["HELPER_EVAL_REPLAY"]]
+         if os.getenv("HELPER_EVAL_REPLAY") else [sys.executable, "-m", "evals.run_helper"])
 GATES = [("money rules", [sys.executable, "-m", "pytest", "tests/test_payments.py", "-q"]),
-         ("evals, must-pass gate", [sys.executable, "-m", "evals.run_helper", "--trials", "3"]),
-         ("README results and links", [sys.executable, "helper/readme_check.py"])]
+         ("evals, must-pass gate", [*SUITE, "--trials", "3", "--run-id", RUN_ID, "--out", str(RUN)]),
+         ("README results and links", [sys.executable, "helper/readme_check.py", "--run", str(RUN),
+                                       "--readme", os.getenv("HELPER_README", str(ROOT / "helper" / "README.md"))])]
 if os.getenv("HELPER_URL"):
     GATES.append(("live smoke test", [sys.executable, "helper/smoke.py", os.environ["HELPER_URL"]]))
 failed = []
@@ -41,7 +49,7 @@ for name, cmd in GATES:
 
 if failed:
     sys.exit(f"\nNot ready: fix {', '.join(failed)}, then run again.")
-newest = sorted((ROOT / "evals" / "helper_results").glob("2*.jsonl"))[-1].relative_to(ROOT)
+newest = RUN.relative_to(ROOT) if RUN.is_relative_to(ROOT) else RUN       # the run these gates just checked
 print("\nReady. Commit the refreshed README with its scorecard, then tag and cut a release:")
 print(f'  git add helper/README.md {newest} && git commit -m "Results for v1.0.0"')
 print('  git tag -a v1.0.0 -m "Bill-pay helper v1.0.0"')

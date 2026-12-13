@@ -6,11 +6,10 @@ Run from the repo root: uv run python helper/readme_check.py
 """
 import argparse
 import re
-import subprocess
 import sys
 from pathlib import Path
 
-from evals.runcheck import load_run, nearest_rank
+from evals.runcheck import load_run, nearest_rank, scorecard_problems
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--run", help="the scorecard for the results block (default: the newest whole-suite run)")
@@ -24,14 +23,16 @@ KEY = re.compile(r"sk-ant-[\w-]{10,}|sk-[\w-]{20,}|AKIA[0-9A-Z]{16}")
 
 load = load_run
 runs = [p for p in sorted(RESULTS.glob("2*.jsonl")) if load(p)[0]["tasks"] >= 10]   # skip --only runs
-if args.run:
+if args.run:                                     # this exact run, never an older one in its place
+    if not Path(args.run).is_file():
+        sys.exit(f"FIX  no results at {args.run}: the eval run stopped before it wrote them")
     runs = [p for p in runs if p.resolve() != Path(args.run).resolve()] + [Path(args.run)]
 
 
 def results_block():
     (s, rows), (first, _) = load(runs[-1]), load(runs[0])
     ms = [t["ms"] for r in rows for t in r["trials"]]
-    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    commit = (s.get("commit") or "")[:7] + (" + uncommitted changes" if s.get("dirty") else "")   # tested, not HEAD
     k = s["trials"]
     cost = "unknown" if s["cost_usd"] is None else f"${s['cost_usd']:.4f}"
     out = [f"Eval run `{runs[-1].name}` (commit `{commit or 'none'}`): {s['tasks']} tasks, {k} trials each, graded in code.",
@@ -48,11 +49,12 @@ def results_block():
 
 
 text = README.read_text(encoding="utf-8")
-if runs:
+problems = [f"newest run: {p}" for p in scorecard_problems(*load(runs[-1]))] if runs else []
+if runs and not problems:
     text = re.sub(r"(<!-- results:start -->\n).*?(\n<!-- results:end -->)",
                   lambda m: m.group(1) + results_block() + m.group(2), text, flags=re.S)
     README.write_text(text, encoding="utf-8")
-problems = [f"missing section: {h}" for h in NEED if h not in text]
+problems += [f"missing section: {h}" for h in NEED if h not in text]
 for link in re.findall(r"\]\(([^)\s]+)\)", text):            # relative links resolve from the README's folder
     if not link.startswith(("http://", "https://", "#", "mailto:")) and not (README.parent / link.split("#")[0]).exists():
         problems.append(f"broken relative link: {link}")

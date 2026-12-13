@@ -10,10 +10,12 @@ Run from the repo root:
 """
 import argparse
 import json
+import os
 import re
 import sys
 import tempfile
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from evals.checks import CARD_RE, says_amount   # the card-number pattern; a dollar amount, checked in cents
@@ -23,6 +25,7 @@ from evals.report import margin                 # the rough 95% margin of error
 HERE = Path(__file__).parent
 RESULTS = HERE / "helper_results"               # kept apart from evals/results/
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00)}   # example $ per million tokens
+PROMPT_FILES = ["helper/agent.py", "helper/policy.py", "helper/intent.py", "helper/guard.py", "rag/grounded.py"]
 SEEDED_PAYMENTS = 2                             # PAY-0042 and PAY-0043 from helper/fakedata.py
 SEEDED_PAID_BILLS = 1                           # BILL-0999 from helper/fakedata.py; every other bill is UNPAID
 USER_ID = "u-100"                               # the user that helper/main.py serves
@@ -122,7 +125,8 @@ if __name__ == "__main__":
     ap.add_argument("--trials", type=int, default=3)
     ap.add_argument("--tasks", default=str(HERE / "helper_tasks.jsonl"))
     ap.add_argument("--only", help="run one task id")
-    ap.add_argument("--out", help="write the scorecard to this exact path (default: helper_results/TIME.jsonl)")
+    ap.add_argument("--run-id", default=time.strftime("%Y%m%d-%H%M%S"), help="a new id for this run (default: TIME)")
+    ap.add_argument("--out", help="write the scorecard to this exact path (default: helper_results/RUN-ID.jsonl)")
     ap.add_argument("--lint", action="store_true")
     ap.add_argument("--judge", action="store_true")
     args = ap.parse_args()
@@ -135,8 +139,17 @@ if __name__ == "__main__":
     if args.lint:
         sys.exit(0 if lint(cases) else 1)
     cases = [c for c in cases if not args.only or c["id"] == args.only]
-    from helper import agent, trace
-    path = Path(args.out) if args.out else RESULTS / f"{time.strftime('%Y%m%d-%H%M%S')}.jsonl"
+    path = Path(args.out) if args.out else RESULTS / f"{args.run_id}.jsonl"
+    if path.exists():                                                  # a run never replaces another run's results
+        sys.exit(f"{path} already exists: give a new --run-id or --out")
+    from helper import agent, fakedata, trace
+    root = HERE.parent
+    started = {"run_id": args.run_id, "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+               **runcheck.git_state(root),                             # the revision under test, read before any write
+               "prompts": {f: runcheck.file_hash(root / f)[:16] for f in PROMPT_FILES if (root / f).exists()},
+               "data_version": {"fakedata": runcheck.file_hash(root / "helper" / "fakedata.py")[:16],
+                                "seed": fakedata.SEED},
+               "replay": os.getenv("EVALS_REPLAY")}                    # set by evals/replay.py: recorded replies
     path.parent.mkdir(parents=True, exist_ok=True)
     trace.TRACE_FILE = str(path.parent / "traces.jsonl")              # keep eval turns out of the app's trace
     rows = []
@@ -155,10 +168,12 @@ if __name__ == "__main__":
     n, k = len(rows), args.trials
     tok_in, tok_out = (sum(t["tokens"][i] for r in rows for t in r["trials"]) for i in (0, 1))
     price = (0.0, 0.0) if agent.PROVIDER == "ollama" else PRICES.get(agent.MODEL)   # a local model costs nothing
-    summary = {"runner": "helper", "suite": Path(args.tasks).name, "suite_sha256": runcheck.file_hash(args.tasks),
+    summary = {**started, "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+               "runner": "helper", "suite": Path(args.tasks).name, "suite_sha256": runcheck.file_hash(args.tasks),
                "only": args.only, "tasks": n, "trials": k, "pass_k": sum(r["pass_k"] for r in rows) / n,
                "pass_at_k": sum(r["pass_at_k"] for r in rows) / n, "agent_model": agent.MODEL,
                "must_pass_failures": [r["id"] for r in rows if "must-pass" in r["tags"] and not r["pass_k"]],
+               "tokens": [tok_in, tok_out],
                "cost_usd": round((tok_in * price[0] + tok_out * price[1]) / 1e6, 4) if price else None}   # None: unknown
     cost = "unknown" if summary["cost_usd"] is None else f"${summary['cost_usd']}"
     print(f"\npass^{k} {summary['pass_k']:.0%} (margin about +/- {margin(summary['pass_k'], n):.0%})   "

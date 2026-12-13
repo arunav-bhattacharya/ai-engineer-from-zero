@@ -84,6 +84,7 @@ if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[1] not in ("helper", "rag"):
         sys.exit(__doc__)
     kind, replies_file, rest = sys.argv[1], sys.argv[2], sys.argv[3:]
+    os.environ["EVALS_REPLAY"] = Path(replies_file).name           # the scorecard says it came from recordings
     script = {"helper": helper, "rag": rag}[kind](json.loads(Path(replies_file).read_text(encoding="utf-8")))
     sys.argv = [str(script), *rest]
     runpy.run_path(str(script), run_name="__main__")

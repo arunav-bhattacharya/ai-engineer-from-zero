@@ -6,6 +6,7 @@ Every function returns a list of problems. An empty list means valid.
 import hashlib
 import json
 import math
+import subprocess
 from pathlib import Path
 
 HELPER_ROUTES = ("policy", "account", "other")          # the keys of PATHS in helper/main.py
@@ -148,3 +149,24 @@ def compare(old, new, mandatory, check_suite=True):
             "mandatory_losses": [i for i in losses if mandatory & set(new_rows[i].get("tags", []))],
             "added": sorted(new_rows.keys() - old_rows.keys()), "removed": sorted(old_rows.keys() - new_rows.keys()),
             "before": sum(row_passed(old_rows[i]) for i in shared), "after": sum(row_passed(new_rows[i]) for i in shared)}
+
+
+def git_state(root):
+    """The tested revision: {"commit": full id or None, "dirty": True if tracked or new files differ}.
+    Files under helper_results/ do not count: they are the runs themselves."""
+    def git(*a):
+        r = subprocess.run(["git", *a], cwd=root, capture_output=True, text=True)
+        return r.stdout if r.returncode == 0 else None
+    commit, status = git("rev-parse", "HEAD"), git("status", "--porcelain", "--", ".")
+    if commit is None or status is None:
+        return {"commit": None, "dirty": None}
+    changed = [line for line in status.splitlines() if "helper_results/" not in line]
+    return {"commit": commit.strip(), "dirty": bool(changed)}
+
+
+def scorecard_problems(summary, rows):
+    """A saved scorecard is whole: it has its run details, and every task ran every trial once."""
+    if not summary.get("run_id"):
+        return ["the scorecard has no run id (an older or hand-made file)"]
+    return completeness_problems(rows, [r.get("id") for r in rows], summary.get("trials", 0)) + (
+        [] if len(rows) == summary.get("tasks") else [f"{len(rows)} tasks in the file, the summary says {summary.get('tasks')}"])

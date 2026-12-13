@@ -334,7 +334,8 @@ def run_file(path, outcomes, trials=3, suite="helper_tasks.jsonl", tags=None, ms
             row["passed"] = all(passed)
         rows.append(row)
     n = len(rows)
-    summary = {"runner": kind, "suite": suite, "suite_sha256": "s1", "trials": trials, "tasks": n,
+    summary = {"run_id": Path(path).stem, "commit": "abc1234def", "dirty": False, "started_at": "T0",
+               "finished_at": "T1", "runner": kind, "suite": suite, "suite_sha256": "s1", "trials": trials, "tasks": n,
                "pass_k": sum(all(p) for p in outcomes.values()) / n,
                "pass_at_k": sum(any(p) for p in outcomes.values()) / n, "agent_model": "claude-haiku-5-5",
                "must_pass_failures": [r["id"] for r in rows if "must-pass" in r["tags"] and not all(outcomes[r["id"]])],
@@ -462,3 +463,121 @@ def test_helper_runner_reports_an_unknown_price(tmp_path):
     assert r.returncode == 0, r.stdout + r.stderr
     assert runcheck.load_run(out)[0]["cost_usd"] is None
     assert "cost unknown" in r.stdout
+
+
+# 1.5: an exact run id and path, failures kept, and the run's own provenance.
+
+import os  # noqa: E402
+import shutil  # noqa: E402
+
+FAKE_UV = """#!/bin/bash
+# Stand-in for uv in the tests: the eval suite runs on recorded replies, other python commands run as they are.
+shift
+case "$*" in "python -m helper.fakedata"|"pytest tests/test_payments.py -q"|"python evals/retrieval_eval.py") exit 0;; esac
+if [ "$1 $2 $3" = "python -m evals.run_helper" ]; then shift 3; exec "$TEST_PY" -m evals.replay helper "$REPLIES" "$@"; fi
+if [ "$1" = python ]; then shift; exec "$TEST_PY" "$@"; fi
+exit 99
+"""
+
+
+def replies_with(tmp_path, change):
+    """A copy of the recorded replies with one change: 'crash' drops a reply, 'wrong' pays 4100 cents."""
+    doc = json.loads(HELPER_REPLIES.read_text())
+    if change == "crash":
+        del doc["replies"]["Pay my City Power bill in full on its due date"]
+    if change == "wrong":
+        doc["replies"]["Pay $40 to Metro Water on its due date"]["calls"][0]["amount"] = 4100
+    path = tmp_path / f"replies-{change}.json"
+    path.write_text(json.dumps(doc))
+    return path
+
+
+@pytest.fixture
+def old_passing_report(tmp_path):
+    results = tmp_path / "results"
+    r = replay("helper", HELPER_REPLIES, "--trials", "3", "--run-id", "20261201-000000",
+               "--out", str(results / "20261201-000000.jsonl"))
+    assert r.returncode == 0, r.stdout + r.stderr
+    return results
+
+
+def checkpoint_sh(tmp_path, replies, results):
+    (tmp_path / "bin").mkdir(exist_ok=True)
+    (tmp_path / "bin" / "uv").write_text(FAKE_UV)
+    (tmp_path / "bin" / "uv").chmod(0o755)
+    env = {**os.environ, "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}", "TEST_PY": sys.executable,
+           "REPLIES": str(replies), "HELPER_RESULTS": str(results), "HELPER_CHECKPOINT": str(tmp_path / "CP.md")}
+    shell = shutil.which("zsh") or "bash"
+    return subprocess.run([shell, "helper/checkpoint.sh"], cwd=ROOT, env=env, capture_output=True, text=True)
+
+
+def test_checkpoint_sh_fails_when_the_new_run_writes_nothing(tmp_path, old_passing_report):
+    r = checkpoint_sh(tmp_path, replies_with(tmp_path, "crash"), old_passing_report)
+    assert r.returncode != 0
+    assert "wrote no results" in r.stdout
+    assert not (tmp_path / "CP.md").exists()                 # no checkpoint from the old passing report
+
+
+def test_checkpoint_sh_keeps_the_report_of_a_complete_failed_run(tmp_path, old_passing_report):
+    r = checkpoint_sh(tmp_path, replies_with(tmp_path, "wrong"), old_passing_report)
+    assert r.returncode != 0
+    report = (tmp_path / "CP.md").read_text()
+    new_runs = [p for p in old_passing_report.glob("*.jsonl") if p.stem != "20261201-000000"]
+    assert len(new_runs) == 1 and new_runs[0].stem in report
+    assert "pay-water-40" in report and "Must-pass failures: pay-water-40" in report
+
+
+def test_checkpoint_sh_passes_a_good_run(tmp_path, old_passing_report):
+    r = checkpoint_sh(tmp_path, HELPER_REPLIES, old_passing_report)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "Must-pass failures: none" in (tmp_path / "CP.md").read_text()
+
+
+def ship_check(tmp_path, replies, results):
+    readme = tmp_path / "README.md"
+    readme.write_text((ROOT / "helper" / "README.md").read_text())
+    env = {**os.environ, "HELPER_EVAL_REPLAY": str(replies), "HELPER_RESULTS": str(results),
+           "HELPER_README": str(readme)}
+    return subprocess.run([sys.executable, "helper/ship_check.py"], cwd=ROOT, env=env, capture_output=True, text=True)
+
+
+def test_ship_check_fails_when_the_new_run_writes_nothing(tmp_path, old_passing_report):
+    r = ship_check(tmp_path, replies_with(tmp_path, "crash"), old_passing_report)
+    assert r.returncode != 0
+    assert "FAIL  evals, must-pass gate" in r.stdout and "FAIL  README results and links" in r.stdout
+
+
+def test_ship_check_fails_a_complete_failed_run_and_keeps_its_results(tmp_path, old_passing_report):
+    r = ship_check(tmp_path, replies_with(tmp_path, "wrong"), old_passing_report)
+    assert r.returncode != 0
+    assert "FAIL  evals, must-pass gate" in r.stdout
+    new_runs = [p for p in old_passing_report.glob("*.jsonl") if p.stem != "20261201-000000"]
+    assert len(new_runs) == 1 and runcheck.load_run(new_runs[0])[0]["must_pass_failures"] == ["pay-water-40"]
+
+
+def test_a_run_saves_its_provenance_at_run_time(tmp_path):
+    out = tmp_path / "run.jsonl"
+    r = replay("helper", HELPER_REPLIES, "--trials", "1", "--run-id", "test-run", "--out", str(out))
+    assert r.returncode == 0, r.stdout + r.stderr
+    s = runcheck.load_run(out)[0]
+    assert s["run_id"] == "test-run"
+    assert {k: s[k] for k in ("commit", "dirty")} == runcheck.git_state(ROOT)
+    assert s["suite_sha256"] == runcheck.file_hash(ROOT / "evals" / "helper_tasks.jsonl")
+    assert set(s["prompts"]) >= {"helper/agent.py", "rag/grounded.py"} and s["data_version"]["seed"] == 4321
+    assert s["agent_model"] == "claude-haiku-5-5" and s["cost_usd"] is not None and s["replay"]
+    assert s["started_at"] <= s["finished_at"]
+
+
+def test_a_run_never_replaces_another_run(tmp_path):
+    out = tmp_path / "run.jsonl"
+    out.write_text("an earlier run\n")
+    r = replay("helper", HELPER_REPLIES, "--trials", "1", "--out", str(out))
+    assert r.returncode != 0 and out.read_text() == "an earlier run\n"
+
+
+def test_checkpoint_rejects_a_partial_scorecard(tmp_path):
+    run = run_file(tmp_path / "20261212-120000.jsonl", {f"t{i}": [True] * 3 for i in range(12)})
+    run.write_text("\n".join(run.read_text().splitlines()[:-1]) + "\n")      # the last task is missing
+    r = subprocess.run([sys.executable, "-m", "helper.checkpoint", "--run", str(run), "--out", str(tmp_path / "CP.md")],
+                       cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode != 0 and not (tmp_path / "CP.md").exists()

@@ -5,10 +5,11 @@ Run from the repo root after: uv run python -m evals.run_helper --trials 3
   uv run python -m helper.checkpoint --run evals/helper_results/RUN.jsonl --out CHECKPOINT.md
 """
 import argparse
+import sys
 import time
 from pathlib import Path
 
-from evals.runcheck import load_run, nearest_rank
+from evals.runcheck import load_run, nearest_rank, scorecard_problems
 
 ROOT = Path(__file__).parent.parent
 RESULTS = ROOT / "evals" / "helper_results"
@@ -21,6 +22,9 @@ args = ap.parse_args()
 latest = Path(args.run) if args.run else sorted(RESULTS.glob("2*.jsonl"))[-1]
 OUT = Path(args.out)
 summary, rows = load_run(latest)
+problems = scorecard_problems(summary, rows)
+if problems:                                     # a partial or hand-made file gives no checkpoint
+    sys.exit(f"FAIL: {latest} is not a whole run, no checkpoint written:\n" + "\n".join(f"  {p}" for p in problems))
 cost = "unknown" if summary["cost_usd"] is None else f"${summary['cost_usd']:.4f}"
 
 by_tag = {}
@@ -35,7 +39,9 @@ targets = [f"{line}\n  now: ____   next: ____" for line in scope.strip().splitli
 
 report = f"""# Checkpoint, {time.strftime('%Y-%m-%d')}
 
-Eval run `{latest.name}`: {summary['tasks']} tasks x {summary['trials']} trials, account agent {summary['agent_model']}.
+Eval run `{summary['run_id']}` (`{latest.name}`): {summary['tasks']} tasks x {summary['trials']} trials, account agent {summary['agent_model']}.
+Tested commit `{summary['commit'] or 'unknown'}`{' with uncommitted changes' if summary['dirty'] else ''}, \
+suite {summary['suite']} (`{summary['suite_sha256'][:12]}`), run {summary['started_at']} to {summary['finished_at']}.
 
 ## Numbers
 - pass^{summary['trials']}: {summary['pass_k']:.0%}   (pass@{summary['trials']}: {summary['pass_at_k']:.0%})
@@ -58,3 +64,5 @@ Eval run `{latest.name}`: {summary['tasks']} tasks x {summary['trials']} trials,
 OUT.write_text(report, encoding="utf-8")
 print(report)
 print(f"Wrote {OUT}")
+if summary["must_pass_failures"]:                # the report is written, and the failure is kept
+    sys.exit(f"FAIL: run {summary['run_id']} has must-pass failures: {', '.join(summary['must_pass_failures'])}")
