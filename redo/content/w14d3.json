@@ -6,10 +6,10 @@
  "guess": {
   "q": "The worker of an agent crashes right after the payments API confirms a charge, before it saves the result. On restart, what stops a second charge?",
   "options": [
-   "A lower temperature, so the model does not repeat itself",
-   "A stable idempotency key, built from the run and the step, sent with the payment call",
-   "A line in the system prompt that says \"never pay twice\"",
-   "A restart of the conversation from the first message"
+   "A lower temperature, so that the model does not repeat the call",
+   "An idempotency key from the run and the step, sent with the payment",
+   "A rule in the system prompt that forbids the model to pay a bill twice",
+   "A check in the agent that asks the model if it already paid"
   ],
   "answer": 1,
   "why": "Only the payments service can see a repeat, and only if the retry carries the same key. Prompts and sampling settings are not controls. Also, the current Claude models reject a non-default temperature."
