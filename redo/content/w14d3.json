@@ -331,9 +331,9 @@
    "q": "A research agent ran 40 steps, and one run cost about $4. What do you add first?",
    "options": [
     "A spend cap checked before each model call, plus a summary of old steps",
-    "A larger context window",
-    "A second agent to review the first one",
-    "A lower temperature setting"
+    "A larger context window, so that all 40 steps fit without any summary",
+    "A second agent to review the first one after every step of the run",
+    "A lower temperature setting, so that the agent takes fewer and shorter steps"
    ],
    "answer": 0,
    "why": "Every step sends the history again, so the cost grows fast. A cap checked before each call and compaction set a bound on it in code."
@@ -341,10 +341,10 @@
   {
    "q": "Your platform runs code that customers upload. The interviewer asks how you isolate it. Which answer is strongest?",
    "options": [
-    "We run it in Docker",
-    "We trust customers who signed the terms",
+    "We run it in a standard Docker container with the default settings, which isolates customer code well enough",
+    "We trust customers who signed the terms, and we ban any account that abuses the platform",
     "A threat model first, then a microVM or gVisor sandbox, with no network by default and with resource limits",
-    "We review each upload by hand"
+    "We review each upload by hand before it runs, and we scan it with an antivirus tool first"
    ],
    "answer": 2,
    "why": "\"We use Docker\" with no threat model is a named mistake. A strong answer names the threat, the isolation and the rule for outbound traffic."
