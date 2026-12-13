@@ -325,10 +325,10 @@
   {
    "q": "Compliance updates the late-fee rules every month, and the bot must apply the current ones. What fits best?",
    "options": [
-    "A new fine-tune every month on the new rules",
+    "A new fine-tune every month on the new rules, before each rule change starts",
     "Keep the rules in retrieved docs or in the prompt, and leave the model as it is",
-    "DPO on old rules against new rules",
-    "A higher learning rate, so that the rules stay"
+    "DPO each month on old rules against new rules, so that the model prefers the new ones",
+    "A higher learning rate, so that the rules stay in the weights for longer"
    ],
    "answer": 1,
    "why": "Rules that change often are facts. They belong in data that you can update, and they do not belong in weights."
@@ -336,9 +336,9 @@
   {
    "q": "You have 5,000 support replies. A lead approved or rewrote each one, and the team saved each rewrite. Which method fits this data best?",
    "options": [
-    "RFT with a grader",
-    "SFT on the questions only",
-    "More pretraining on the replies",
+    "RFT with a grader, because a lead reviewed and scored each reply",
+    "SFT on the questions only, since the replies already exist",
+    "More pretraining on the replies, so the model learns the domain",
     "DPO, because each item is a pair of a better and a worse answer"
    ],
    "answer": 3,
@@ -348,9 +348,9 @@
    "q": "Your fine-tuned 1B model scores 96%, and a prompted frontier model scores 90% on your test set. What do you check first?",
    "options": [
     "That no test items leaked into training, and that both models ran on the same held-out set",
-    "The size of the adapter file",
-    "Whether the license of the 1B model is permissive",
-    "Only the curve of the training loss"
+    "The size of the adapter file, to make sure that the fine-tune actually saved",
+    "Whether the license of the 1B model is permissive enough to ship the fine-tune in production",
+    "Only the curve of the training loss, to see whether the model converged well"
    ],
    "answer": 0,
    "why": "Leakage and test sets that do not match are the usual reasons why a small model looks too good."
