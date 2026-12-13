@@ -11,7 +11,7 @@
   // k < SPL[scene] (the first line of the scene), right for the rest.
   // CENX: scenes with a hub between a mirror pair keep the hub on the centre line (symfit fits only y there).
   window.CENX = { trap: -112, case1: -112, case2: -112, case3: -112, fix: -112, when: -112, plain: -112, voices: -112, moral: -112 };
-  window.CEN = { pickup: [-177, 144], trap: [-112, 99], case1: [-112, 99], case2: [-112, 99], case3: [-112, 129], fix: [-112, 149], when: [-112, 150], plain: [-112, 150], voices: [-112, 146], moral: [-112, 150] };
+  window.CEN = { pickup: [-176, 143], trap: [-112, 98], case1: [-112, 98], case2: [-112, 98], case3: [-112, 112], fix: [-112, 148], when: [-112, 149], plain: [-112, 149], voices: [-112, 145], moral: [-112, 149] };
   var CX = 0, CY = 11, NS = '';
   var NL = { pickup: [190, 218, -63], trap: [190, 161, -65], case1: [190, 161, -65], case2: [190, 161, -65], case3: [190, 218, -63], fix: [190, 231, -65], when: [190, 235, -67], plain: [190, 235, -67], voices: [190, 182, -53], moral: [190, 235, -67] };
   var SPL = {pickup: 5,  trap: 4,  case1: 4,  case2: 4,  case3: 3,  fix: 4,  when: 5,  plain: 5,  voices: 6,  moral: 5};
@@ -130,7 +130,7 @@
       var a = D.Connect(Tc.app, Tc.old, {}), b = D.Connect(Tc.app, Tc.neu, {}), c = D.Connect(Tc.old, Tc.gpt, {}), d = D.Connect(Tc.neu, Tc.gpt, {});
       var ents = D.App({ x: Tc.app.x, y: Tc.app.y }) + D.Model({ x: Tc.old.x, y: Tc.old.y, highlight: lt < f(0, .5) }) + D.Model({ x: Tc.neu.x, y: Tc.neu.y, highlight: lt >= f(0, .5) && lt < L[1] }) +
         D.Model({ x: Tc.gpt.x, y: Tc.gpt.y, highlight: lt >= L[1] });
-      var over = name(Tc.app, 'Your code', 'user') + name(Tc.old, 'OpenAI class, older') + name(Tc.neu, 'OpenAIResponses') + name(Tc.gpt, 'gpt-6-luna');
+      var over = name(Tc.app, 'Your code', 'user') + P({ x: Tc.old.x, y: Tc.old.y - 40, text: 'OpenAI class, older', tone: 'plain' }) + name(Tc.neu, 'OpenAIResponses') + name(Tc.gpt, 'gpt-6-luna');
       over += col(0, 'older class: a temperature', 'danger', inA(lt, f(0, .3)));
       over += col(1, 'OpenAIResponses: none sent', 'mint', inA(lt, f(0, .8)), 'check');
       over += col(3, 'GPT-6 pages: no temperature', 'sand', inA(lt, f(1, .2)));
